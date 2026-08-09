@@ -92,6 +92,8 @@ Route::softDeletes('quickLinks', QuickLinkController::class);
 Route::softDeletes('resources', ResourceController::class);
 Route::softDeletes('studyPrograms', StudyProgramController::class);
 Route::softDeletes('studySets', StudySetController::class);
+Route::softDeletes('surveys', SurveyController::class);
+Route::softDeletes('surveyQuestionTemplates', SurveyQuestionTemplateController::class);
 Route::softDeletes('tags', TagController::class);
 Route::softDeletes('users', UserController::class);
 
@@ -149,6 +151,13 @@ Route::delete('notification/{id}', [UserNotificationsController::class, 'destroy
 Route::delete('notifications', [UserNotificationsController::class, 'destroyAll'])->name('notifications.destroy-all');
 
 Route::resource('eventTypes', EventTypeController::class)->only(['index', 'store', 'update', 'destroy']);
+
+// Surveys: drafted and approved here, delivered by LimeSurvey.
+Route::resource('surveys', SurveyController::class);
+Route::put('surveys/{survey}/questions', [SurveyController::class, 'syncQuestions'])->name('surveys.syncQuestions');
+Route::post('surveys/{survey}/request-approval', [SurveyController::class, 'requestApproval'])->name('surveys.requestApproval');
+Route::post('surveys/{survey}/resync', [SurveyController::class, 'resync'])->name('surveys.resync');
+Route::resource('surveyQuestionTemplates', SurveyQuestionTemplateController::class)->except(['show']);
 Route::resource('calendar', CalendarController::class)
     ->names(['show' => 'calendar.view'])
     ->middleware(HandlePrecognitiveRequests::class);

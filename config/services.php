@@ -91,4 +91,16 @@ return [
         'archives_password' => env('MAILMAN_ARCHIVES_PASSWORD'),
     ],
 
+    /*
+     * LimeSurvey 7 RemoteControl 2 (JSON-RPC). `url` is how the app reaches it, `public_url` is
+     * what respondents open. Staging must keep LIMESURVEY_ENABLED false (StagingIsolationService).
+     */
+    'limesurvey' => [
+        'enabled' => (bool) env('LIMESURVEY_ENABLED', false),
+        'url' => env('LIMESURVEY_URL'),
+        'public_url' => env('LIMESURVEY_PUBLIC_URL'),
+        'username' => env('LIMESURVEY_RPC_USER'),
+        'password' => env('LIMESURVEY_RPC_PASSWORD'),
+    ],
+
 ];

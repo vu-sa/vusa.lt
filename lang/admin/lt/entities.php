@@ -135,6 +135,12 @@ return [
         'model' => '{1} balsavimas|[2,9] balsavimai|[10,*] balsavimų',
         'gender' => 'm',
     ],
+    'survey' => [
+        'model' => '{1} apklausa|[2,9] apklausos|[10,*] apklausų',
+    ],
+    'survey_question_template' => [
+        'model' => '{1} klausimo šablonas|[2,9] klausimų šablonai|[10,*] klausimų šablonų',
+    ],
     'tenant' => [
         'model' => '{1} padalinys|[2,9] padaliniai|[10,*] padalinių',
         'gender' => 'm',

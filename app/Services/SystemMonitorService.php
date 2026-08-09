@@ -640,6 +640,15 @@ class SystemMonitorService
                 'tenant_id' => config('filesystems.sharepoint.tenant_id'),
                 'status' => $spConfigured ? 'configured' : 'missing',
             ],
+            'limesurvey' => [
+                'configured' => ! empty(config('services.limesurvey.url')) &&
+                              ! empty(config('services.limesurvey.username')),
+                'url' => config('services.limesurvey.url'),
+                'credentials_set' => ! empty(config('services.limesurvey.username')) &&
+                                   ! empty(config('services.limesurvey.password')),
+                'status' => (! empty(config('services.limesurvey.url')) &&
+                           ! empty(config('services.limesurvey.username'))) ? 'configured' : 'missing',
+            ],
             'mail' => [
                 'driver' => config('mail.default'),
                 'host' => config('mail.mailers.smtp.host'),
