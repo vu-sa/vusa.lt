@@ -113,6 +113,8 @@ class Season
         [$month, $day] = array_map(intval(...), explode('-', $monthDay));
         $dateYear = $monthDay < $this->settings->starts_on ? $year + 1 : $year;
 
-        return CarbonImmutable::create($dateYear, $month, $day, 0, 0, 0, config('app.timezone'));
+        $firstOfMonth = CarbonImmutable::create($dateYear, $month, 1, 0, 0, 0, config('app.timezone'));
+
+        return $firstOfMonth->day(min($day, $firstOfMonth->daysInMonth));
     }
 }

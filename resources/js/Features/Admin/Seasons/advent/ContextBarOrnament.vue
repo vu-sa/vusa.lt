@@ -4,7 +4,7 @@
     <svg viewBox="0 0 40 14" class="season-enter-drop absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
       <DecorOrnament :x="20" :y="0" :thread="0" :scale="0.24" egg :sparkle="sparkling" />
     </svg>
-    <SnowEggButton class="absolute inset-0" @sparkle="sparkle" />
+    <SnowEggButton class="absolute inset-0 pointer-coarse:inset-auto pointer-coarse:top-0 pointer-coarse:left-1/2 pointer-coarse:size-11 pointer-coarse:-translate-x-1/2" @sparkle="sparkle" />
   </div>
 </template>
 

@@ -14,8 +14,8 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const advent = { key: 'advent', year: 2026, treeLocked: false };
 
-const mountWeather = async (weatherOn: boolean) => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true, data: null }))));
+const mountWeather = async (weatherOn: boolean, body: unknown = { success: true, data: null }) => {
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(JSON.stringify(body))));
   vi.stubGlobal('route', (name: string) => `/mocked/${name}`);
   vi.mocked(usePage).mockReturnValue(createMockPage({ season: advent, auth: { user: { ui_preferences: { seasonal_weather: weatherOn } } } }));
   const Host = defineComponent({
@@ -35,8 +35,13 @@ describe('HeroWeather', () => {
   });
 
   it('shows only while the winter background is on', async () => {
-    expect((await mountWeather(true)).find('[data-slot="hero-weather"]').exists()).toBe(true);
-    expect((await mountWeather(false)).find('[data-slot="hero-weather"]').exists()).toBe(false);
+    const enabled = await mountWeather(true);
+    expect(enabled.find('[data-slot="hero-weather"]').exists()).toBe(true);
+    enabled.unmount();
+
+    const disabled = await mountWeather(false);
+    expect(disabled.find('[data-slot="hero-weather"]').exists()).toBe(false);
+    disabled.unmount();
   });
 
   it('changes the city the whole season follows', async () => {
@@ -46,5 +51,21 @@ describe('HeroWeather', () => {
     await flushPromises();
 
     expect(wrapper.findComponent(WeatherNote).props('city')).toBe('kaunas');
+    wrapper.unmount();
+  });
+
+  it('clears the previous weather when the next city request fails', async () => {
+    const weather = { temperature: -2, snow: 1, wind: 2, isDay: true };
+    const wrapper = await mountWeather(true, { success: true, data: weather });
+    const note = wrapper.getComponent(WeatherNote);
+    note.vm.$emit('choose', note.props('city') === 'vilnius' ? 'kaunas' : 'vilnius');
+    await flushPromises();
+    expect(note.props('weather')).toEqual(weather);
+
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(new Response(null, { status: 503 }));
+    note.vm.$emit('choose', 'siauliai');
+    await flushPromises();
+    expect(note.props('weather')).toBeNull();
+    wrapper.unmount();
   });
 });

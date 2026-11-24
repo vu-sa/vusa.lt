@@ -1,4 +1,4 @@
-import { router, usePage } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, reactive, ref } from 'vue';
 
@@ -25,8 +25,7 @@ export interface SeasonTreeProps {
 
 /** Everything the tree page knows and does: the ornaments, your own, hearts and the live channel. */
 export function useSeasonTree(props: SeasonTreeProps) {
-  const page = usePage();
-  const ornaments = reactive(new Map<string, TreeOrnamentData>(props.ornaments.map((o) => [o.id, o])));
+  const ornaments = reactive(new Map<string, TreeOrnamentData>(props.ornaments.map(o => [o.id, o])));
   const hearted = ref(new Set(props.heartedIds));
   const mine = ref<SeasonTreeMine>(props.mine);
   const advent = ref<AdventData | null>(props.advent ?? null);
@@ -72,23 +71,27 @@ export function useSeasonTree(props: SeasonTreeProps) {
         ornaments.set(id, { ...ornament, hearts });
       }
     },
-    onCarry: (carry) => carried.set(carry.user.id, carry),
-    onDrop: (userId) => carried.delete(userId),
+    onCarry: carry => carried.set(carry.user.id, carry),
+    onDrop: userId => carried.delete(userId),
     onPoke: ({ id, direction, by }) => {
       pokes.value = { id, direction, at: Date.now(), by };
     },
   });
 
-  const api = seasonTreeApi(props.year, () => String((page.props as { csrf_token?: string }).csrf_token ?? ''), channel.socketId);
+  const api = seasonTreeApi(props.year, channel.socketId);
 
-  const run = async <T>(action: () => Promise<T>): Promise<T | null> => {
+  const showError = (message: string) => {
+    error.value = message;
+  };
+
+  const run = async <T>(action: () => Promise<T>, onError = showError): Promise<T | null> => {
     busy.value = true;
     error.value = null;
     try {
       return await action();
     }
     catch (caught) {
-      error.value = caught instanceof SeasonTreeApiError && caught.message ? caught.message : $t('season.tree.error');
+      onError(caught instanceof SeasonTreeApiError && caught.message ? caught.message : $t('season.tree.error'));
       return null;
     }
     finally {
@@ -113,7 +116,12 @@ export function useSeasonTree(props: SeasonTreeProps) {
       markFresh(saved.id);
       mine.value = { ...mine.value, ornament: saved };
       // The adjust window and cooldown are the server's to say.
-      router.reload({ only: ['mine'], onSuccess: (visit) => { mine.value = (visit.props as unknown as SeasonTreeProps).mine; } });
+      router.reload({
+        only: ['mine'],
+        onSuccess: (visit) => {
+          mine.value = (visit.props as unknown as SeasonTreeProps).mine;
+        },
+      });
     }
     channel.whisperDrop(props.me.id);
     return saved;
@@ -132,15 +140,18 @@ export function useSeasonTree(props: SeasonTreeProps) {
     return opened?.kind ?? null;
   };
 
-  const greet = async (greeting: string, border?: CardBorder) => {
-    const saved = await run(() => api.greet(greeting.trim() === '' ? null : greeting, border));
+  const greet = async (greeting: string, border?: CardBorder): Promise<string | null> => {
+    let saveError: string | null = null;
+    const saved = await run(() => api.greet(greeting.trim() === '' ? null : greeting, border), (message) => {
+      saveError = message;
+    });
     if (saved) {
       ornaments.set(saved.id, saved);
       mine.value = { ...mine.value, ornament: saved };
       // A later re-hang keeps the card as it is now.
       draft.border = saved.border;
     }
-    return saved !== null;
+    return saveError;
   };
 
   const toggleHeart = async (id: string) => {

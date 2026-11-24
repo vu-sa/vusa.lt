@@ -132,7 +132,7 @@
     </div>
 
     <!-- A found ornament up close, swinging gently in the light. -->
-    <Dialog :open="inspecting !== null" @update:open="(open) => !open && (inspecting = null)">
+    <Dialog :open="inspecting !== null" @update:open="open => !open && (inspecting = null)">
       <DialogContent :class="['sm:max-w-md', revealing ? 'is-reveal' : undefined]" data-slot="advent-inspect">
         <template v-if="inspecting && inspecting.kind">
           <DialogHeader class="advent-reveal-text" style="--delay: 2.3s">
@@ -193,7 +193,7 @@ const props = withDefaults(defineProps<{
   /** The tree is still open, so a found ornament can go straight onto it. */
   canHang?: boolean;
   error?: string | null;
-  /** Preview only: the moment to judge which doors are ready. */
+  /** The moment to judge which doors are ready. */
   now?: number;
 }>(), {
   canHang: true,

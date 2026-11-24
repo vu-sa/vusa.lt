@@ -64,7 +64,9 @@ class SeasonTreeApiController extends ApiController
 
     private function saved(Request $request, TreeOrnament $ornament): JsonResponse
     {
-        $this->broadcast($request, new SeasonTreeBroadcast($ornament->year, 'saved', TreeOrnamentPresenter::ornament($ornament)));
+        if ($ornament->wasRecentlyCreated || $ornament->wasChanged()) {
+            $this->broadcast($request, new SeasonTreeBroadcast($ornament->year, 'saved', TreeOrnamentPresenter::ornament($ornament)));
+        }
 
         return $this->jsonSuccess(TreeOrnamentPresenter::ornament($ornament, $request->user()));
     }

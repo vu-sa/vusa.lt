@@ -58,7 +58,7 @@
           :max="STRING_LENGTH.max"
           :step="2"
           :aria-label="$t('season.tree.string')"
-          @update:model-value="(value) => value?.[0] !== undefined && (stringLength = value[0])"
+          @update:model-value="value => value?.[0] !== undefined && (stringLength = value[0])"
         />
       </div>
 

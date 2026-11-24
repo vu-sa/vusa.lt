@@ -66,7 +66,7 @@ const page = `
 
 export const OnAWorkingPage: Story = {
   name: 'On a working page (controls)',
-  render: (args) => ({
+  render: args => ({
     components: { WinterSky },
     setup: () => {
       createUIPreferencesProvider();

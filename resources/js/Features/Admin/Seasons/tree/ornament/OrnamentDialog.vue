@@ -1,5 +1,5 @@
 <template>
-  <Dialog :open="ornament !== null" @update:open="(open) => !open && emit('close')">
+  <Dialog :open="ornament !== null" @update:open="open => !open && emit('close')">
     <!-- The dialog is the greeting card: it wears the frame its owner picked. -->
     <DialogContent
       :class="['max-h-[94svh] overflow-y-auto pt-0 sm:max-w-4xl border-(--card-frame)', shownBorder === 'gilded' ? 'border-3 border-double' : undefined]"
@@ -65,6 +65,7 @@
                   :id="`${uid}-greeting`"
                   v-model="text"
                   :maxlength="140"
+                  :disabled="saving"
                   rows="3"
                   class="min-h-20 resize-none text-sm"
                   :placeholder="$t('season.tree.greeting_placeholder')"
@@ -87,6 +88,7 @@
                     type="button"
                     role="radio"
                     :aria-checked="pickedBorder === option"
+                    :disabled="saving"
                     :aria-disabled="!allowedBorders.includes(option) || undefined"
                     :aria-label="allowedBorders.includes(option) ? $t(`season.tree.border_${option}`) : `${$t(`season.tree.border_${option}`)}. ${tierText(tierOf('border', option), rewards)}`"
                     :data-option="option"
@@ -116,9 +118,10 @@
                   </template>
                 </p>
 
+                <p v-if="saveError" role="alert" class="text-sm text-destructive">{{ saveError }}</p>
                 <div class="flex items-center justify-end gap-2">
                   <span v-if="saved" class="mr-auto text-xs text-muted-foreground" role="status">{{ $t('season.tree.greeting_saved') }}</span>
-                  <Button type="submit" variant="brand" size="sm" :disabled="!dirty" data-slot="ornament-greeting-save">
+                  <Button type="submit" variant="brand" size="sm" :disabled="!dirty || saving" data-slot="ornament-greeting-save">
                     {{ $t('season.tree.greeting_save') }}
                   </Button>
                 </div>
@@ -191,6 +194,7 @@ const props = withDefaults(defineProps<{
   canHeart?: boolean;
   /** The tree is open and it is yours: the greeting and border can be changed here. */
   canGreet?: boolean;
+  saveGreeting?: (greeting: string, border: CardBorder) => Promise<string | null>;
   canModerate?: boolean;
   allowedBorders?: CardBorder[];
   rewards?: SeasonRewardsData | null;
@@ -208,14 +212,13 @@ const emit = defineEmits<{
   close: [];
   heart: [];
   moderate: [];
-  greet: [greeting: string, border: CardBorder];
 }>();
 
 const uid = useId();
 /** Little knots tie the frame's corners, as on the hover card. */
 const CORNERS = ['top-0.5 left-0.5', 'top-0.5 right-0.5', 'bottom-0.5 left-0.5', 'bottom-0.5 right-0.5'];
 
-const editable = computed(() => props.own && props.canGreet);
+const editable = computed(() => props.own && props.canGreet && Boolean(props.saveGreeting));
 /** A hidden greeting stays readable to its author and moderators. */
 const shownGreeting = computed(() => props.ornament?.greeting ?? (props.own || props.canModerate ? props.ornament?.greeting_original ?? null : null));
 const hiddenNote = computed(() => (props.ornament?.greeting_hidden && (props.own || props.canModerate) ? $t('season.tree.greeting_hidden') : null));
@@ -224,16 +227,19 @@ const text = ref('');
 const pickedBorder = ref<CardBorder>('straw');
 const lockedBorder = ref<CardBorder | null>(null);
 const saved = ref(false);
+const saving = ref(false);
+const saveError = ref<string | null>(null);
 
 /** Fresh from the ornament each time it opens or is saved. */
-watch(() => [props.ornament?.id, props.ornament?.greeting, props.ornament?.border], () => {
-  text.value = props.ornament?.greeting_original ?? props.ornament?.greeting ?? '';
-  pickedBorder.value = props.ornament?.border ?? 'straw';
+watch([() => props.ornament?.id, shownGreeting, () => props.ornament?.border], ([, greeting, border]) => {
+  text.value = greeting ?? '';
+  pickedBorder.value = border ?? 'straw';
   lockedBorder.value = null;
 }, { immediate: true });
-watch(() => props.ornament?.id, () => {
+watch([() => props.ornament?.id, text, pickedBorder], () => {
   saved.value = false;
-});
+  saveError.value = null;
+}, { flush: 'sync' });
 
 const shownBorder = computed(() => (editable.value ? pickedBorder.value : props.ornament?.border ?? 'straw'));
 const dirty = computed(() => text.value !== (props.ornament?.greeting_original ?? props.ornament?.greeting ?? '')
@@ -248,9 +254,24 @@ const pickBorder = (option: CardBorder) => {
   pickedBorder.value = option;
 };
 
-const save = () => {
-  emit('greet', text.value, pickedBorder.value);
-  saved.value = true;
+const save = async () => {
+  if (!props.saveGreeting || !dirty.value || saving.value) {
+    return;
+  }
+
+  const id = props.ornament?.id;
+  saving.value = true;
+  saveError.value = null;
+  try {
+    const error = await props.saveGreeting(text.value, pickedBorder.value);
+    if (props.ornament?.id === id) {
+      saveError.value = error;
+      saved.value = error === null;
+    }
+  }
+  finally {
+    saving.value = false;
+  }
 };
 </script>
 

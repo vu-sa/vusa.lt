@@ -35,7 +35,7 @@ export function clampBulbColor(color: string): string {
     return color;
   }
   const hex = match[1];
-  const [r, g, b] = [0, 2, 4].map((i) => toLinear(Number.parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number];
+  const [r, g, b] = [0, 2, 4].map(i => toLinear(Number.parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number];
 
   // sRGB → OKLab (Björn Ottosson).
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
@@ -64,5 +64,5 @@ export function clampBulbColor(color: string): string {
     -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3,
     -0.0041960863 * l3 - 0.7034186147 * m3 + 1.707614701 * s3,
   ];
-  return `#${rgb.map((c) => Math.round(Math.min(1, Math.max(0, toGamma(c))) * 255).toString(16).padStart(2, '0')).join('')}`;
+  return `#${rgb.map(c => Math.round(Math.min(1, Math.max(0, toGamma(c))) * 255).toString(16).padStart(2, '0')).join('')}`;
 }

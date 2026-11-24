@@ -11,10 +11,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * The tree's earned looks. Personal: every institution you sit in is green. Padalinys: at least
- * 80 % of a padalinys's counted institutions are green (vacant ones included), any of yours will
- * do. Green is whatever the institution status already says; a tier, once reached, is kept for
- * the season.
+ * The tree's earned looks. Personal: every counted institution you sit in is green. Padalinys: at least
+ * 80 % of a padalinys's counted institutions are green (vacant ones included), any of yours will do.
+ * Counted means RepStatisticsScope, as on Pradžia; a tier, once reached, is kept for the season.
  */
 class SeasonRewards
 {
@@ -37,8 +36,11 @@ class SeasonRewards
     {
         $unlocks = SeasonUnlock::query()->where('year', $year)->where('user_id', $user->id)
             ->with('tenant:id,shortname')->get()->keyBy('tier');
-        $personal = $this->personal($user);
-        $padaliniai = $this->padaliniai($user);
+        $institutionIds = $user->current_duties()->pluck('institution_id')->filter()->unique()->values()->all();
+        $personal = $institutionIds === []
+            ? ['green' => 0, 'total' => 0]
+            : $this->tally(RepStatisticsScope::institutions()->whereKey($institutionIds));
+        $padaliniai = $institutionIds === [] ? collect() : $this->padaliniai($institutionIds);
 
         if ($record && ! $unlocks->has(SeasonUnlock::PERSONAL) && $personal['total'] > 0 && $personal['green'] === $personal['total']) {
             $unlocks->put(SeasonUnlock::PERSONAL, $this->unlock($user, $year, SeasonUnlock::PERSONAL, null));
@@ -73,22 +75,9 @@ class SeasonRewards
         ]));
     }
 
-    /** @return array{green: int, total: int} */
-    private function personal(User $user): array
-    {
-        $ids = $user->current_duties()->pluck('institution_id')->filter()->unique();
-
-        if ($ids->isEmpty()) {
-            return ['green' => 0, 'total' => 0];
-        }
-
-        return $this->tally(Institution::query()->whereKey($ids));
-    }
-
     /** @return Collection<int, array{id: int, name: string, green: int, total: int, needed: int}> */
-    private function padaliniai(User $user): Collection
+    private function padaliniai(array $institutionIds): Collection
     {
-        $institutionIds = $user->current_duties()->pluck('institution_id')->filter()->unique();
         $tenantIds = Institution::query()->whereKey($institutionIds)->pluck('tenant_id')->filter()->unique();
 
         return Tenant::query()->whereKey($tenantIds)->orderBy('shortname')->get(['id', 'shortname'])

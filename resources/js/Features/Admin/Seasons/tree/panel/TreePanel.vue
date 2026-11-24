@@ -189,6 +189,7 @@
         <AdventCalendar
           :doors="advent.doors"
           :today="advent.today"
+          :now
           :open="openDoor"
           :can-hang="!locked && canMove"
           :error
@@ -244,7 +245,7 @@
             variant="ghost"
             size="sm"
             voice="sentence"
-            class="mt-2 mr-1 h-8 shrink-0 gap-1 px-2 text-xs"
+            class="mt-2 mr-1 h-8 shrink-0 gap-1 px-2 text-xs pointer-coarse:min-w-11"
             :aria-pressed="hearted.has(ornament.id)"
             :aria-label="$t(hearted.has(ornament.id) ? 'season.tree.heart_remove' : 'season.tree.heart_add')"
             data-slot="timeline-heart"
@@ -305,6 +306,7 @@ const props = defineProps<{
   rewards: SeasonRewardsData | null;
   /** This season's calendar; absent on an old tree. */
   advent: AdventData | null;
+  now: number;
   openDoor: (day: number) => Promise<OrnamentKind | null>;
   /** Ornaments you have given a heart. */
   hearted: Set<string>;
@@ -340,7 +342,7 @@ const todayWaiting = computed(() => {
   return door && !door.opened && !door.empty ? door.day : null;
 });
 
-const isFuture = (iso: string) => new Date(iso).getTime() > Date.now();
+const isFuture = (iso: string) => Date.parse(iso) > props.now;
 
 /** Before the first hang, inside the adjust window, or once the cooldown is over. */
 const canMove = computed(() => {

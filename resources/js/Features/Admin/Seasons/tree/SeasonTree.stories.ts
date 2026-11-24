@@ -18,7 +18,7 @@ const meta: Meta<typeof SeasonTree> = {
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
   args: { label: 'Eglutė 2026' },
-  render: (args) => ({
+  render: args => ({
     components: { SeasonTree },
     setup: () => ({ args }),
     template: '<div class="mx-auto max-w-xl p-6"><SeasonTree v-bind="args" /></div>',
@@ -65,7 +65,7 @@ const HangingPlayground = defineComponent({
     const stage = ref<HTMLElement | null>(null);
     const tree = ref<{ layer: SVGGElement | null; rotation: number; unproject: (p: Point) => Point; project: (p: Point) => Point & { depth: number } } | null>(null);
     const layer = computed(() => tree.value?.layer ?? null);
-    const ornament = useHangingOrnament(layer, (seen) => tree.value?.unproject(seen) ?? seen);
+    const ornament = useHangingOrnament(layer, seen => tree.value?.unproject(seen) ?? seen);
     const kind = ref<OrnamentKind>('straw');
     const color = ref('#e0a03a');
     const inspected = ref<number | null>(null);
@@ -185,7 +185,7 @@ const HangingPlayground = defineComponent({
                 :label="other.name + ' žaisliukas'"
                 :active="shown === i"
                 :weight="physics.top(String(i))"
-                @inspect="(direction) => inspect(i, direction)"
+                @inspect="direction => inspect(i, direction)"
                 @release="inspected = null"
                 @select="select(i)"
               />
@@ -222,7 +222,7 @@ export const SnowRotation: StoryObj<{ rotation: number; snow: number }> = {
     rotation: { control: { type: 'range', min: 0, max: Math.PI * 2, step: 0.01 } },
     snow: { control: { type: 'range', min: 0, max: 1, step: 0.01 } },
   },
-  render: (args) => ({
+  render: args => ({
     components: { FirTree },
     setup: () => ({ args, shape: treeShape() }),
     template: '<svg viewBox="0 0 1000 1200" height="800" role="img" aria-label="Eglutė"><FirTree :shape :rotation="args.rotation" :snow="args.snow" /></svg>',

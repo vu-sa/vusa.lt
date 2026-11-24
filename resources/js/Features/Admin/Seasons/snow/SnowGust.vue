@@ -10,6 +10,7 @@
     ]"
     aria-hidden="true"
     data-slot="season-snow-gust"
+    data-seasonal-quiet
     @transitionend.self="shown = gusting"
   >
     <SnowFall :intensity="3" :wind="5" from-top />

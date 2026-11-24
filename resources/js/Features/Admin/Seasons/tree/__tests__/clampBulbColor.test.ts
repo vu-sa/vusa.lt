@@ -4,7 +4,7 @@ import { BULB_SWATCHES, clampBulbColor } from '../ornament/types';
 
 describe('clampBulbColor', () => {
   it('leaves the picker swatches alone', () => {
-    for (const swatch of BULB_SWATCHES.filter((color) => color !== '#f4f1ea')) {
+    for (const swatch of BULB_SWATCHES.filter(color => color !== '#f4f1ea')) {
       expect(clampBulbColor(swatch)).toBe(swatch);
     }
   });

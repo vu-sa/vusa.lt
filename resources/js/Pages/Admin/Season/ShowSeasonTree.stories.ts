@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { ALL_KINDS } from '@/Features/Admin/Seasons/tree/ornament/types';
+import { parseDate, todayIso } from '@/Utils/dateTime';
 
 import type { AdventData, AllowedLooks, SeasonRewardsData, TreeOrnamentData } from '@/Features/Admin/Seasons/tree/live/types';
 
@@ -55,8 +56,7 @@ const rewards: SeasonRewardsData = {
 
 /** Today is the 10th door, whatever day Storybook runs on; five doors are already open. */
 const advent: AdventData = (() => {
-  const midnight = new Date();
-  midnight.setHours(0, 0, 0, 0);
+  const midnight = parseDate(`${todayIso()} 00:00`)!;
   const found: Record<number, TreeOrnamentData['kind']> = { 1: 'logo-kd', 2: 'logo-knf', 3: 'logo-coins', 5: 'logo-varna', 8: 'logo-midi' };
   return {
     today: 10,
@@ -101,7 +101,7 @@ export const OpenDark: Story = { args: { locked: false }, globals: { surface: 'a
 export const Locked: Story = {};
 
 const mine = { ...ornaments[2]!, user: { id: 'me', name: 'Test User' } };
-const withMine = [...ornaments.filter((other) => other.id !== 'c'), mine];
+const withMine = [...ornaments.filter(other => other.id !== 'c'), mine];
 const hung = { ornament: mine, allowedKinds: ALL_KINDS, allowedLooks: personal, adjustUntil: null, rehangAt: null };
 
 /** Your ornament is hung: "Rasti mano" swings it and lights it up for a moment, without opening it. */
@@ -216,7 +216,7 @@ export const SeasonAndWeather: StoryObj<WeatherArgs> = {
     cloudCover: { control: { type: 'range', min: 0, max: 100, step: 5 }, description: 'Cloud cover, % of the sky' },
     wind: { control: { type: 'range', min: 0, max: 15, step: 0.5 }, description: 'Wind in m/s (drifts the falling snow)' },
   },
-  render: (args) => ({
+  render: args => ({
     components: { ShowSeasonTree },
     setup: () => ({ args, base: meta.args }),
     template: `

@@ -62,7 +62,7 @@ export function gardenStrawOrnament(center: Point, radius: number, spin: number)
     const corner = { x: center.x + x * radius, y: center.y + z * radius * 0.15 };
     const hangs = { x: corner.x, y: corner.y + radius * 0.75 };
     const thread: OrnamentStraw = { from: corner, to: { x: hangs.x, y: hangs.y - radius * 0.4 * 1.25 }, depth: (z + 1) / 2 };
-    return [thread, ...project(VERTICES, EDGES, hangs, radius * 0.4, -spin * 1.5).map((straw) => ({ ...straw, depth: straw.depth * 0.5 + (z + 1) / 4 }))];
+    return [thread, ...project(VERTICES, EDGES, hangs, radius * 0.4, -spin * 1.5).map(straw => ({ ...straw, depth: straw.depth * 0.5 + (z + 1) / 4 }))];
   });
   return byDepth([...big, ...smalls]);
 }

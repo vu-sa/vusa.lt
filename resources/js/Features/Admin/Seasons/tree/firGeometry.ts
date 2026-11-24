@@ -106,7 +106,7 @@ function outline(tier: Tier, centerX: number, tips: Tip[], lift: number): { path
   const left: Tip = { x: centerX - tier.halfWidth, y: edgeY, notch: 0, depth: 0, snow: 1 };
   const right: Tip = { x: centerX + tier.halfWidth, y: edgeY, notch: 0, depth: 0, snow: 1 };
   // A tip turning toward the silhouette slides into the edge point instead of popping out of view.
-  const all = [left, ...tips.map((tip) => ({ ...tip, y: edgeY + (tip.y - height * lift - edgeY) * tip.depth })), right];
+  const all = [left, ...tips.map(tip => ({ ...tip, y: edgeY + (tip.y - height * lift - edgeY) * tip.depth })), right];
 
   const control = (tip: Point): Point => ({ x: centerX + (tip.x - centerX) * 0.78, y: tier.top.y + height * 0.5 });
 
@@ -143,7 +143,7 @@ function herringbone(tips: Tip[], tier: Tier, centerX: number): string {
   const length = Math.max(7, height * 0.08);
   const sweep = (35 * Math.PI) / 180;
 
-  return tips.slice(1, -1).filter((tip) => tip.depth > 0.05).flatMap((tip) => {
+  return tips.slice(1, -1).filter(tip => tip.depth > 0.05).flatMap((tip) => {
     const base = branchBase(tip, tier, centerX);
     const dx = base.x - tip.x;
     const dy = base.y - tip.y;
@@ -330,7 +330,7 @@ export function firSnow(shape: TreeShape, tiers: FirTier[], cover: number): Map<
       const belly = [to, outward(to, 0.4), { x: at.x, y: at.y + thick * 0.15 }, outward(from, 0.4), from];
       const d = `M ${point(from)} ${smoothThrough(crest)} ${smoothThrough(belly)} Z`;
       // The cap's lower edge runs a little under the crest, always above the branch's edges.
-      const sunk = crest.slice(1, -1).map((p) => ({ x: p.x, y: p.y + thick * 0.55 })).reverse();
+      const sunk = crest.slice(1, -1).map(p => ({ x: p.x, y: p.y + thick * 0.55 })).reverse();
       const cap = `M ${point(from)} ${smoothThrough(crest)} ${smoothThrough([to, ...sunk, from])} Z`;
       parts.push({ d, cap, opacity });
     };
@@ -374,19 +374,19 @@ export function firSnow(shape: TreeShape, tiers: FirTier[], cover: number): Map<
       const leftSide = sideOf(tier.edge[0]!);
       const rightSide = sideOf(tier.edge[tier.edge.length - 1]!);
       const down = 0.32 * Math.sqrt(cover);
-      const steps = [0, 0.25, 0.5, 0.75, 1].map((k) => k * down);
+      const steps = [0, 0.25, 0.5, 0.75, 1].map(k => k * down);
       const rightEdge = steps.map(rightSide);
       const leftEdge = steps.map(leftSide).reverse();
       const from = rightEdge[rightEdge.length - 1]!;
       const to = leftEdge[0]!;
       // A soft, uneven hem between the two sides, a little higher in the middle.
-      const hem = [0.25, 0.5, 0.75].map((share) => ({
+      const hem = [0.25, 0.5, 0.75].map(share => ({
         x: from.x + (to.x - from.x) * share,
         y: from.y + (to.y - from.y) * share - height * (0.02 + 0.012 * Math.sin(tier.rotation + share * Math.PI * 2)) * Math.sqrt(cover),
       }));
       parts.push({
-        d: `M ${point(rightEdge[0]!)} ${rightEdge.slice(1).map((p) => `L ${point(p)}`).join(' ')} `
-          + `${smoothThrough([from, ...hem, to])} ${leftEdge.slice(1).map((p) => `L ${point(p)}`).join(' ')} Z`,
+        d: `M ${point(rightEdge[0]!)} ${rightEdge.slice(1).map(p => `L ${point(p)}`).join(' ')} `
+          + `${smoothThrough([from, ...hem, to])} ${leftEdge.slice(1).map(p => `L ${point(p)}`).join(' ')} Z`,
         opacity: 1,
       });
     }

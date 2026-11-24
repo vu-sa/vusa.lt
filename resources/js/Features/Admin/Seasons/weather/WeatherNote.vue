@@ -16,7 +16,7 @@
         <ChevronDown class="size-3" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" class="rounded-none">
-        <DropdownMenuRadioGroup :model-value="city" @update:model-value="(value) => emit('choose', value as SeasonCity)">
+        <DropdownMenuRadioGroup :model-value="city" @update:model-value="value => emit('choose', value as SeasonCity)">
           <DropdownMenuRadioItem v-for="option in SEASON_CITIES" :key="option" :value="option" class="rounded-none">
             {{ $t(`season.tree.city_${option}`) }}
           </DropdownMenuRadioItem>

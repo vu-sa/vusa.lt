@@ -6,7 +6,7 @@
       'pointer-events-auto cursor-pointer bg-transparent',
       'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
     ]"
-    :aria-label="$t('season.snow_easter_egg')"
+    :aria-label="$t(!reducedMotion && gusting ? 'season.snow_easter_egg_stop' : 'season.snow_easter_egg')"
     data-slot="snow-egg"
     @click.stop.prevent="shake"
   />
@@ -21,13 +21,13 @@ import { useSeasonSnow } from '../useSeasonSnow';
 const emit = defineEmits<{ sparkle: [] }>();
 
 const { reducedMotion } = useSeason();
-const snow = useSeasonSnow();
+const { gusting, toggle } = useSeasonSnow();
 
 const shake = () => {
   if (reducedMotion.value) {
     emit('sparkle');
     return;
   }
-  snow.start();
+  toggle();
 };
 </script>

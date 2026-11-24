@@ -159,6 +159,8 @@ Puslapių pasirinkimo laukas ne superadministratoriams rodo tik jų pačių pada
 
 Sezono nustatymuose galima įjungti žiemos papuošimus ir pasirinkti sezono pradžią, eglutės uždarymo bei sezono pabaigos datas. Taip pat nustatomas laikas papuošimui pataisyti ir pertrauka prieš jį perkabinant. Pradžioje savaitę iki sezono pradžios rodomas atgalinis skaičiavimas.
 
+Jei pasirinkta vasario 29 d., nekeliamaisiais metais naudojama vasario 28 d.
+
 ## Veiksmai
 
 1. Atverk **Nustatymai** ir pasirink reikiamą sritį.

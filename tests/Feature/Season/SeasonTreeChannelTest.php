@@ -46,6 +46,14 @@ test('only this season\'s tree has a live channel', function (string $year): voi
     ])->assertForbidden();
 })->with(['last year' => '2025', 'next year' => '2027', 'not a year' => 'abc']);
 
+test('the current season stops accepting presence members at the tree lock', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-12-25 00:00:00', 'Europe/Vilnius'));
+
+    asUser(User::factory()->create())->postJson('/broadcasting/auth', [
+        'channel_name' => 'presence-season-tree.2026', 'socket_id' => '123.456',
+    ])->assertForbidden();
+});
+
 test('guests cannot join the tree presence channel', function (): void {
     $this->postJson('/broadcasting/auth', [
         'channel_name' => 'presence-season-tree.2026', 'socket_id' => '123.456',

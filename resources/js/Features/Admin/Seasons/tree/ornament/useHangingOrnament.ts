@@ -14,7 +14,7 @@ const IDLE_SPIN = 0.35;
 export function useHangingOrnament(
   layer: Ref<SVGGraphicsElement | null>,
   /** Maps a point seen on the (possibly turned) tree to where it rests; identity by default. */
-  toRest: (seen: Point) => Point = (seen) => seen,
+  toRest: (seen: Point) => Point = seen => seen,
 ) {
   const reducedMotion = usePreferredReducedMotion();
   const outline = treeOutline().map(({ x, y }): [number, number] => [x * TREE_VIEWBOX.width, y * TREE_VIEWBOX.height]);

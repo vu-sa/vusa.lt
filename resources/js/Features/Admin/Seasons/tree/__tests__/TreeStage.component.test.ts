@@ -45,7 +45,7 @@ function mountStage(overrides: { carrying?: boolean; carried?: CarriedOrnament[]
 }
 
 const hungLabels = (wrapper: ReturnType<typeof mount>) =>
-  wrapper.findAll('[data-slot="tree-ornament"][role="button"]').map((node) => node.attributes('aria-label'));
+  wrapper.findAll('[data-slot="tree-ornament"][role="button"]').map(node => node.attributes('aria-label'));
 
 describe('TreeStage', () => {
   it('shows every hung ornament while nobody is moving one', () => {
@@ -95,6 +95,8 @@ describe('TreeStage', () => {
   });
 
   describe('carrying with the keyboard', () => {
+    const control = (wrapper: ReturnType<typeof mount>) => wrapper.get('[data-slot="tree-placement-control"]');
+
     const carryingStage = async () => {
       const wrapper = mountStage();
       await wrapper.setProps({ carrying: true });
@@ -104,7 +106,7 @@ describe('TreeStage', () => {
     it('moves the ornament with the arrow keys', async () => {
       const wrapper = await carryingStage();
 
-      await wrapper.trigger('keydown', { key: 'ArrowLeft' });
+      await control(wrapper).trigger('keydown', { key: 'ArrowLeft' });
 
       expect(wrapper.emitted('carry')).toHaveLength(1);
       expect(wrapper.find('[data-slot="tree-placement-status"]').text()).toBe('season.tree.placement_inside');
@@ -113,7 +115,7 @@ describe('TreeStage', () => {
     it('hangs it with Enter where it is', async () => {
       const wrapper = await carryingStage();
 
-      await wrapper.trigger('keydown', { key: 'Enter' });
+      await control(wrapper).trigger('keydown', { key: 'Enter' });
 
       expect(wrapper.emitted('hang')).toHaveLength(1);
     });
@@ -121,7 +123,7 @@ describe('TreeStage', () => {
     it('cancels with Escape', async () => {
       const wrapper = await carryingStage();
 
-      await wrapper.trigger('keydown', { key: 'Escape' });
+      await control(wrapper).trigger('keydown', { key: 'Escape' });
 
       expect(wrapper.emitted('cancel')).toHaveLength(1);
     });
@@ -130,9 +132,9 @@ describe('TreeStage', () => {
       const wrapper = await carryingStage();
 
       for (let i = 0; i < 20; i++) {
-        await wrapper.trigger('keydown', { key: 'ArrowLeft', shiftKey: true });
+        await control(wrapper).trigger('keydown', { key: 'ArrowLeft', shiftKey: true });
       }
-      await wrapper.trigger('keydown', { key: 'Enter' });
+      await control(wrapper).trigger('keydown', { key: 'Enter' });
 
       expect(wrapper.emitted('hang')).toBeUndefined();
       expect(wrapper.find('[data-slot="tree-placement-status"]').text()).toBe('season.tree.placement_outside');

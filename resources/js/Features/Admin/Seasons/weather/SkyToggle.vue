@@ -77,7 +77,7 @@ const changeSky = async () => {
   }
 
   setting.value = true;
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await new Promise(resolve => setTimeout(resolve, 500));
   document.documentElement.classList.add('season-dusk');
   try {
     await transition.call(document, flip).finished;

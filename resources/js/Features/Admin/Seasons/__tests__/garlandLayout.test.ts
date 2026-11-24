@@ -14,7 +14,7 @@ describe('garlandLayout', () => {
   it('stays shallow enough to fit the page top padding', () => {
     const { ornaments, lights } = garlandLayout(820);
 
-    expect(Math.max(...ornaments.map((o) => o.y), ...lights.map((l) => l.y))).toBeLessThanOrEqual(6);
+    expect(Math.max(...ornaments.map(o => o.y), ...lights.map(l => l.y))).toBeLessThanOrEqual(6);
   });
 
   it('draws nothing before the bar has a width', () => {

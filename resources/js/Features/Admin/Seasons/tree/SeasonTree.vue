@@ -73,7 +73,7 @@ const svg = useTemplateRef<SVGSVGElement>('svg');
 const layer = useTemplateRef<SVGGElement>('layer');
 const reducedMotion = usePreferredReducedMotion();
 
-const sway = ref(0);
+const swayOffset = ref(0);
 const rotation = ref(0);
 let spun = 0;
 
@@ -84,7 +84,7 @@ const onPointerMove = (event: PointerEvent) => {
     return;
   }
   const across = ((event.clientX - box.left) / box.width) * 2 - 1;
-  sway.value = Math.max(-1, Math.min(1, across)) * MAX_SWAY;
+  swayOffset.value = Math.max(-1, Math.min(1, across)) * MAX_SWAY;
   start();
 };
 
@@ -120,7 +120,7 @@ const tick = (time: number) => {
     spun += dt * 0.25;
   }
   // Ease toward the pointer so the tree turns smoothly instead of snapping.
-  const target = spun + sway.value;
+  const target = spun + swayOffset.value;
   const gap = target - rotation.value;
   if (!props.spin && Math.abs(gap) < SETTLED) {
     // At rest: settle exactly and stop asking for frames until the pointer moves again.
@@ -140,7 +140,7 @@ const start = () => {
 };
 
 const onPointerLeave = () => {
-  sway.value = 0;
+  swayOffset.value = 0;
   start();
 };
 

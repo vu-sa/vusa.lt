@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -78,18 +78,20 @@ describe('OrnamentDialog', () => {
   });
 
   it('lets you write your own greeting, picking up a hidden one where it was', async () => {
-    const wrapper = open({ ornament: ornament({ greeting: null, greeting_hidden: true, greeting_original: 'Senas' }), own: true, canGreet: true });
+    const saveGreeting = vi.fn().mockResolvedValue(null);
+    const wrapper = open({ ornament: ornament({ greeting: null, greeting_hidden: true, greeting_original: 'Senas' }), own: true, canGreet: true, saveGreeting });
 
     expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('Senas');
     expect(wrapper.find('[data-slot="ornament-heart"]').exists()).toBe(false);
 
     await wrapper.find('textarea').setValue('Gražių švenčių!');
     await wrapper.find('[data-slot="ornament-greeting-form"]').trigger('submit');
-    expect(wrapper.emitted('greet')).toEqual([['Gražių švenčių!', 'straw']]);
+    expect(saveGreeting).toHaveBeenCalledWith('Gražių švenčių!', 'straw');
   });
 
   it('picks an earned border, wears it at once and saves it with the greeting', async () => {
-    const wrapper = open({ ornament: ornament(), own: true, canGreet: true, allowedBorders: ['straw', 'snow', 'fir'] });
+    const saveGreeting = vi.fn().mockResolvedValue(null);
+    const wrapper = open({ ornament: ornament(), own: true, canGreet: true, allowedBorders: ['straw', 'snow', 'fir'], saveGreeting });
     const option = (border: string) => wrapper.find(`[data-slot="ornament-greeting-form"] [data-option="${border}"]`);
 
     // Locked: it stays unpicked and says what is missing.
@@ -101,7 +103,12 @@ describe('OrnamentDialog', () => {
     expect(wrapper.find('[data-slot="ornament-dialog-view"]').attributes('data-border')).toBe('snow');
 
     await wrapper.find('[data-slot="ornament-greeting-form"]').trigger('submit');
-    expect(wrapper.emitted('greet')).toEqual([['Ramių švenčių!', 'snow']]);
+    expect(saveGreeting).toHaveBeenCalledWith('Ramių švenčių!', 'snow');
+    await flushPromises();
+    expect(wrapper.get('[role="status"]').text()).toBe('season.tree.greeting_saved');
+
+    await option('fir').trigger('click');
+    expect(wrapper.find('[role="status"]').exists()).toBe(false);
   });
 
   it('offers moderators the hide action', async () => {

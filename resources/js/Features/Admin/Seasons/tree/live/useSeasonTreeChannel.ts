@@ -41,8 +41,7 @@ export function useSeasonTreeChannel(year: number, handlers: SeasonTreeChannelHa
   const isConnected = ref(false);
 
   let echo: Echo<'reverb'> | null = null;
-  // Echo's channel types don't expose whisper/listenForWhisper on the joined presence channel.
-  let channel: any = null;
+  let channel: ReturnType<Echo<'reverb'>['join']> | null = null;
   const channelName = `season-tree.${year}`;
 
   async function connect() {
@@ -53,10 +52,14 @@ export function useSeasonTreeChannel(year: number, handlers: SeasonTreeChannelHa
       const { initEcho } = await import('@/echo');
       echo = initEcho();
       channel = echo.join(channelName)
-        .here((users: TreeMember[]) => { members.value = users; })
-        .joining((user: TreeMember) => { members.value = [...members.value, user]; })
+        .here((users: TreeMember[]) => {
+          members.value = users;
+        })
+        .joining((user: TreeMember) => {
+          members.value = [...members.value, user];
+        })
         .leaving((user: TreeMember) => {
-          members.value = members.value.filter((member) => member.id !== user.id);
+          members.value = members.value.filter(member => member.id !== user.id);
           handlers.onDrop?.(user.id);
         })
         .listen('.ornament.saved', (ornament: TreeOrnamentData) => handlers.onSaved?.(ornament))

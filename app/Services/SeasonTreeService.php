@@ -34,7 +34,11 @@ class SeasonTreeService
                 throw ValidationException::withMessages(['kind' => __('season-tree.kind_unavailable')]);
             }
 
-            $data += self::LOOKS + ['second_color' => null];
+            $data += ($ornament?->only(array_keys(self::LOOKS)) ?? self::LOOKS) + ['second_color' => null];
+            if (! in_array($data['kind'], ResolveOrnamentKinds::LOGOS, true)) {
+                $data['finish'] = self::LOOKS['finish'];
+            }
+
             $this->ensureLooksEarned($user, $year, $ornament, $data);
 
             $ornament ??= new TreeOrnament(['year' => $year, 'user_id' => $user->id, 'hung_at' => now()]);
@@ -99,7 +103,6 @@ class SeasonTreeService
 
         return DB::transaction(function () use ($user, $ornament): TreeOrnament {
             $ornament = TreeOrnament::query()->whereKey($ornament->id)->lockForUpdate()->firstOrFail();
-            $this->ensureOpen($ornament->year);
             $ornament->update(['greeting_hidden_at' => $ornament->greeting_hidden_at === null ? now() : null]);
             activity()->performedOn($ornament)->causedBy($user)->event(ActivityEvent::Updated)
                 ->withProperties(['greeting_hidden' => $ornament->greeting_hidden_at !== null])

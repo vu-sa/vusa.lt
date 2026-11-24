@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
-import { defineComponent, ref } from 'vue';
-import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, nextTick, ref } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
 
 import { commonStubs } from '@/tests/stubs';
+import { parseDate, todayIso } from '@/Utils/dateTime';
 
 import ShowSeasonTree from '@/Pages/Admin/Season/ShowSeasonTree.vue';
 import type { AllowedLooks, TreeOrnamentData } from '@/Features/Admin/Seasons/tree/live/types';
@@ -16,7 +17,7 @@ vi.mock('@/Features/Admin/Seasons/tree/live/useSeasonTreeChannel', () => ({
     whisperCarry: vi.fn(),
     whisperDrop: vi.fn(),
     whisperPoke: vi.fn(),
-    socketId: () => null,
+    socketId: () => '123.456',
   }),
 }));
 
@@ -49,12 +50,12 @@ const ornament = (overrides: Partial<TreeOrnamentData> = {}): TreeOrnamentData =
 const EVERYONE: AllowedLooks = { finish: ['plywood'], cord: ['twine'], border: ['straw'] };
 
 /** Door 10 is today's and shut; door 3 was opened; door 11 is tomorrow's. */
-const advent = () => ({
+const advent = (midnight = parseDate(`${todayIso()} 00:00`)!.getTime()) => ({
   today: 10,
   doors: Array.from({ length: 24 }, (_, index) => ({
     day: index + 1,
     kind: index + 1 === 3 ? 'logo-coins' : null,
-    opensAt: new Date(Date.now() + (index + 1 - 10) * 86_400_000 - 3_600_000).toISOString(),
+    opensAt: new Date(midnight + (index + 1 - 10) * 86_400_000).toISOString(),
     opened: index + 1 === 3,
     empty: false,
   })),
@@ -76,6 +77,7 @@ function mountPage(overrides: Record<string, unknown> = {}) {
       canModerate: false,
       me: { id: 'u1', name: 'Test User' },
       locksAt: '2026-12-24 00:00',
+      weather: null,
       ...overrides,
     },
     global: { stubs: { ...overlayStubs, Slider: SliderStub } },
@@ -83,6 +85,11 @@ function mountPage(overrides: Record<string, unknown> = {}) {
 }
 
 describe('ShowSeasonTree', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
   it('stands outside the admin shell', () => {
     expect('layout' in ShowSeasonTree).toBe(true);
     expect((ShowSeasonTree as { layout?: unknown }).layout).toBeUndefined();
@@ -152,7 +159,10 @@ describe('ShowSeasonTree', () => {
 
     await door(10).trigger('click');
     await vi.waitFor(() => expect(door(10).attributes('data-state')).toBe('opened'));
-    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('seasonTree.doors.open'), expect.objectContaining({ method: 'POST' }));
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('seasonTree.doors.open'), expect.objectContaining({
+      method: 'POST',
+      headers: expect.objectContaining({ 'X-Socket-ID': '123.456' }),
+    }));
     // Once the door has swung, the found ornament is shown up close in its own dialog.
     await vi.waitFor(() => expect(wrapper.find('[data-slot="advent-inspect"]').text()).toContain('season.calendar.found'), { timeout: 5000 });
 
@@ -167,6 +177,49 @@ describe('ShowSeasonTree', () => {
     const allOpen = advent();
     allOpen.doors = allOpen.doors.map(door => (Date.parse(door.opensAt) <= Date.now() ? { ...door, opened: true, kind: 'logo-kd' } : door));
     expect(mountPage({ advent: allOpen }).find('[data-slot="advent-launcher"]').attributes('data-waiting')).toBeUndefined();
+  });
+
+  it('opens up the next advent door at Vilnius midnight without a reload', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date('2026-12-10T23:59:50+02:00'));
+    const wrapper = mountPage({ advent: advent(Date.parse('2026-12-10T00:00:00+02:00')) });
+    await wrapper.get('[data-slot="advent-open"]').trigger('click');
+    const tomorrow = wrapper.get('[data-slot="advent-calendar"] [data-day="11"]');
+    expect(tomorrow.attributes('data-state')).toBe('later');
+
+    vi.advanceTimersByTime(15_000);
+    await nextTick();
+
+    expect(tomorrow.attributes('data-state')).toBe('ready');
+    expect(tomorrow.classes()).toContain('is-today');
+    wrapper.unmount();
+  });
+
+  it('updates hanging controls through the adjust and cooldown boundaries', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date('2026-12-10T12:00:00+02:00'));
+    const mine = ornament({ user: { id: 'u1', name: 'Test User' } });
+    const wrapper = mountPage({
+      ornaments: [mine],
+      mine: {
+        ornament: mine,
+        allowedKinds: ['bulb'],
+        allowedLooks: EVERYONE,
+        adjustUntil: '2026-12-10T12:00:10+02:00',
+        rehangAt: '2026-12-10T12:00:25+02:00',
+      },
+    });
+
+    expect(wrapper.find('[data-slot="tree-hang"]').exists()).toBe(true);
+    expect(wrapper.text()).toContain('season.tree.adjust_until');
+    vi.advanceTimersByTime(15_000);
+    await nextTick();
+    expect(wrapper.find('[data-slot="tree-hang"]').exists()).toBe(false);
+    expect(wrapper.text()).toContain('season.tree.rehang_at');
+    vi.advanceTimersByTime(15_000);
+    await nextTick();
+    expect(wrapper.find('[data-slot="tree-hang"]').exists()).toBe(true);
+    wrapper.unmount();
   });
 
   it('opens an ornament in its dialog from the tree; "Rasti mano" only shows where yours hangs', async () => {
@@ -201,6 +254,7 @@ describe('ShowSeasonTree', () => {
     const heart = () => wrapper.find('[data-slot="timeline-heart"]');
 
     expect(heart().attributes('aria-pressed')).toBe('false');
+    expect(heart().classes()).toContain('pointer-coarse:min-w-11');
     await heart().trigger('click');
     await vi.waitFor(() => expect(heart().attributes('aria-pressed')).toBe('true'));
     expect(heart().text()).toBe('4');
@@ -233,6 +287,54 @@ describe('ShowSeasonTree', () => {
     expect(wrapper.find('[data-slot="tree-yours"] textarea').exists()).toBe(false);
     expect(wrapper.find('[data-slot="tree-greeting"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="tree-find-mine"]').exists()).toBe(true);
+  });
+
+  it('shows a rejected greeting inside the dialog and confirms only a successful save', async () => {
+    const mine = ornament({ user: { id: 'u1', name: 'Test User' }, greeting: null });
+    const greeting = 'Gražių švenčių!';
+    const request = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(JSON.stringify({ errors: { greeting: ['Greeting declined'] } }), { status: 422 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ success: true, data: { ...mine, greeting } })));
+    const wrapper = mountPage({
+      ornaments: [mine],
+      mine: { ornament: mine, allowedKinds: ['bulb'], allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null },
+    });
+    await wrapper.get('[data-slot="tree-ornament"][role="button"]').trigger('click');
+    const form = wrapper.get('[data-slot="ornament-greeting-form"]');
+    await form.get('textarea').setValue(greeting);
+    await form.trigger('submit');
+    await flushPromises();
+
+    expect(form.get('[role="alert"]').text()).toBe('Greeting declined');
+    expect(form.find('[role="status"]').exists()).toBe(false);
+    expect(wrapper.get('[data-slot="ornament-greeting-save"]').attributes('disabled')).toBeUndefined();
+
+    await form.trigger('submit');
+    await flushPromises();
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(form.find('[role="alert"]').exists()).toBe(false);
+    expect(form.get('[role="status"]').text()).toBe('season.tree.greeting_saved');
+    await form.get('textarea').setValue('A new draft');
+    expect(form.find('[role="status"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('lets a moderator hide a greeting on a locked tree', async () => {
+    const archived = ornament();
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({
+      success: true,
+      data: { ...archived, greeting: null, greeting_original: archived.greeting, greeting_hidden: true },
+    })));
+    const wrapper = mountPage({ year: 2025, locked: true, canModerate: true, ornaments: [archived] });
+    await wrapper.get('[data-slot="tree-ornament"][role="button"]').trigger('click');
+    const moderate = wrapper.get('[data-slot="ornament-moderate"]');
+    await moderate.trigger('click');
+    await flushPromises();
+
+    expect(request).toHaveBeenCalledWith(expect.stringContaining('seasonTree.ornaments.hideGreeting'), expect.objectContaining({ method: 'POST' }));
+    expect(moderate.text()).toBe('season.tree.show_greeting');
+    expect(wrapper.get('[data-slot="ornament-dialog-greeting"]').text()).toContain(archived.greeting);
+    wrapper.unmount();
   });
 
   it('hides hanging once the tree is locked but keeps the greetings', () => {

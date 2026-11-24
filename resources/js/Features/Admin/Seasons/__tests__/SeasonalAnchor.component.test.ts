@@ -8,6 +8,7 @@ import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import SeasonalAnchor from '../SeasonalAnchor.vue';
+import { useSeasonSnow } from '../useSeasonSnow';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -61,5 +62,28 @@ describe('SeasonalAnchor', () => {
     // The piece is a lazy chunk; under a parallel run its import can take over the default second.
     await vi.waitFor(() => expect(wrapper.find('[data-slot="context-bar-ornament"]').exists()).toBe(true), { timeout: 3000 });
     expect(wrapper.find('[data-anchor="context-bar"]').exists()).toBe(true);
+    expect(wrapper.get('[data-slot="snow-egg"]').classes()).toContain('pointer-coarse:size-11');
+    wrapper.unmount();
+  });
+
+  it('toggles the snowfall from the phone ornament and updates its label', async () => {
+    const snow = useSeasonSnow();
+    snow.stop();
+    const wrapper = await mountAnchor(advent);
+    await vi.waitFor(() => expect(wrapper.find('[data-slot="snow-egg"]').exists()).toBe(true), { timeout: 3000 });
+    const egg = wrapper.get('[data-slot="snow-egg"]');
+    try {
+      await egg.trigger('click');
+      expect(snow.gusting.value).toBe(true);
+      expect(egg.attributes('aria-label')).toBe('season.snow_easter_egg_stop');
+
+      await egg.trigger('click');
+      expect(snow.gusting.value).toBe(false);
+      expect(egg.attributes('aria-label')).toBe('season.snow_easter_egg');
+    }
+    finally {
+      snow.stop();
+      wrapper.unmount();
+    }
   });
 });

@@ -85,8 +85,10 @@ Po užduotimis rodomos iki trijų tau gautų galiojančių neatsakytų veiklos u
 | Visos tavo institucijos žalios | paauksuota, porcelianas | dryžuota virvutė, atlaso juostelė | snaigės, eglės šakelė |
 | Bent 80 % bet kurio tavo padalinio institucijų žalios (skaičiuojamos ir institucijos be atstovų) | vitražas, krištolas | auksinė virvelė, karoliukai | tautinė juosta, auksiniai raštai |
 
-Kiek institucijų dar trūksta, rodoma prie užrakintų puošmenų, o padalinio puošmena nurodo, kuris padalinys ją atrakino.
+Puošmenoms atrakinti skaičiuojamos tik aktyvios institucijos, įtrauktos į atstovavimo statistiką. Kiek institucijų dar trūksta, rodoma prie užrakintų puošmenų, o padalinio puošmena nurodo, kuris padalinys ją atrakino.
 
 Paspaudus žaisliuką eglutėje (arba įrašą eglutės istorijoje) jis atsiveria didesniame lange: matai, kas jį pakabino, sveikinimą ir širdeles. Savo žaisliuko lange parašai ar pakeiti sveikinimą ir pasirenki kortelės rėmelį – tai žaisliuko nepajudina. Širdelę kito sveikinimui gali padovanoti ir tiesiai iš eglutės istorijos; jei jau padovanojai, širdelė užpildyta. „Rasti mano“ tik parodo, kur kabo tavo žaisliukas: jis sujuda ir sušvinta.
 
-Sniegas ant šakų kaupiasi sezonui einant; krintantis sniegas priklauso nuo orų Vilniuje.
+Išsaugojus sveikinimą kortelėje rodoma „Išsaugota“. Jei išsaugoti nepavyksta, klaida rodoma tame pačiame lange. Superadministratoriai gali paslėpti ir vėl parodyti sveikinimus bei peržiūrėti paslėptą tekstą ir uždarytose eglutėse. Advento durelių būsena ir žaisliuko perkabinimo laikas atsinaujina atvertame puslapyje.
+
+Sniegas ant šakų kaupiasi sezonui einant. Krintantis sniegas priklauso nuo pasirinkto miesto orų. Palietus mažą žaisliuką po telefono antrašte, prasideda snygis, o palietus dar kartą jis sustoja.

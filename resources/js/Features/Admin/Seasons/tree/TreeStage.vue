@@ -3,22 +3,17 @@
     ref="stage"
     :class="[
       'relative h-full w-full touch-none overflow-hidden',
-      'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
       carrying ? '[&_svg]:cursor-none' : undefined,
       !carrying && zoom.zoomed.value ? 'cursor-grab active:cursor-grabbing' : undefined,
     ]"
-    :tabindex="carrying ? 0 : undefined"
-    :aria-label="carrying ? $t('season.tree.keyboard_hint') : undefined"
     data-slot="tree-stage"
-    @click="onStageClick"
-    @keydown="onKeydown"
     @pointerover.capture="lastPointer = $event.pointerType"
     @pointerdown.capture="lastPointer = $event.pointerType"
     @pointerup="onPointerUp"
     v-on="zoom.handlers"
   >
     <div class="h-full w-full origin-top-left" :style="{ transform: zoom.transform.value }" data-slot="tree-zoom">
-      <SeasonTree ref="tree" :label sway fill :snow @pointermove="onPointerMove">
+      <SeasonTree ref="tree" :label sway fill :snow @click="onStageClick" @pointermove="onPointerMove">
       <template #default="{ project, coverMask }">
         <g
           v-for="ornament in hanging"
@@ -39,7 +34,7 @@
             :active="shown === ornament.id || opened === ornament.id || pointedAt === ornament.id || glinting === ornament.id"
             :cover-mask="coverMask(toTree(ornament), ornament.string_length)"
             dim-at-night
-            @inspect="(direction) => inspect(ornament.id, direction)"
+            @inspect="direction => inspect(ornament.id, direction)"
             @release="hovered = null"
             @select="select(ornament.id)"
           />
@@ -126,6 +121,16 @@
       </Button>
     </div>
 
+    <button
+      v-if="carrying"
+      ref="placementControl"
+      type="button"
+      class="pointer-events-none absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      :aria-label="$t('season.tree.keyboard_hint')"
+      data-slot="tree-placement-control"
+      @keydown="onKeydown"
+      @click="placeFromKeyboard"
+    />
     <p v-if="carrying" class="sr-only" aria-live="polite" data-slot="tree-placement-status">
       {{ placementStatus }}
     </p>
@@ -146,13 +151,13 @@
       :hearted="opened !== null && hearted.has(opened)"
       :can-heart="canGreet"
       :can-greet="canGreet"
+      :save-greeting="saveGreeting"
       :can-moderate="canModerate && Boolean(openedOrnament?.greeting || openedOrnament?.greeting_original)"
       :allowed-borders="allowedBorders"
       :rewards
       @close="opened = null"
       @heart="opened && emit('heart', opened)"
       @moderate="opened && emit('moderate', opened)"
-      @greet="(greeting, border) => emit('greet', greeting, border)"
     />
   </div>
 </template>
@@ -200,6 +205,7 @@ const props = defineProps<{
   weather?: SeasonWeather | null;
   /** The tree is open, so your own ornament's card lets you write its greeting. */
   canGreet?: boolean;
+  saveGreeting?: (greeting: string, border: CardBorder) => Promise<string | null>;
   /** For your own card: the borders you may pick, and how far you are from the rest. */
   allowedBorders?: CardBorder[];
   rewards?: SeasonRewardsData | null;
@@ -218,31 +224,31 @@ const emit = defineEmits<{
   moderate: [id: string];
   poke: [id: string, direction: number];
   cancel: [];
-  greet: [greeting: string, border: CardBorder];
 }>();
 
 const uid = useId();
 const stage = ref<HTMLElement | null>(null);
+const placementControl = ref<HTMLButtonElement | null>(null);
 const tree = ref<{ layer: SVGGElement | null; rotation: number; project: (p: Point) => Point & { depth: number }; unproject: (p: Point) => Point } | null>(null);
 const layer = computed(() => tree.value?.layer ?? null);
 
 // Dragging to pan would fight the hand while an ornament is carried.
 const zoom = usePinchZoom(stage, () => !props.carrying);
-const hand = useHangingOrnament(layer, (seen) => tree.value?.unproject(seen) ?? seen);
+const hand = useHangingOrnament(layer, seen => tree.value?.unproject(seen) ?? seen);
 /** An ornament being moved is lifted off the tree: yours while you carry it, others' while they do. */
 const hanging = computed(() => {
-  const lifted = new Set(props.carried.map((carry) => carry.user.id));
+  const lifted = new Set(props.carried.map(carry => carry.user.id));
   if (props.carrying) {
     lifted.add(props.meId);
   }
-  return props.ornaments.filter((ornament) => !lifted.has(ornament.user.id));
+  return props.ornaments.filter(ornament => !lifted.has(ornament.user.id));
 });
 
 // Ornaments only move when people move them: a touch, a poke, or turning the tree under them.
 const physics = useHangingPhysics(() => {
   const current = tree.value;
   return current
-    ? hanging.value.map((ornament) => ({ id: ornament.id, anchor: current.project(toTree(ornament)), length: ornament.string_length }))
+    ? hanging.value.map(ornament => ({ id: ornament.id, anchor: current.project(toTree(ornament)), length: ornament.string_length }))
     : [];
 });
 watch(() => [tree.value?.rotation, hanging.value.length], () => physics.wake(), { immediate: true });
@@ -250,20 +256,22 @@ watch(() => [tree.value?.rotation, hanging.value.length], () => physics.wake(), 
 /** Hearts drifting up from ornaments, whoever gave them. */
 const floatingHearts = ref<{ key: number; x: number; y: number }[]>([]);
 let heartKey = 0;
-const knownHearts = new Map(props.ornaments.map((ornament) => [ornament.id, ornament.hearts]));
+const knownHearts = new Map(props.ornaments.map(ornament => [ornament.id, ornament.hearts]));
 
-watch(() => props.ornaments.map((ornament) => [ornament.id, ornament.hearts] as const), (counts) => {
+watch(() => props.ornaments.map(ornament => [ornament.id, ornament.hearts] as const), (counts) => {
   for (const [id, hearts] of counts) {
     const before = knownHearts.get(id);
     knownHearts.set(id, hearts);
-    const ornament = props.ornaments.find((candidate) => candidate.id === id);
+    const ornament = props.ornaments.find(candidate => candidate.id === id);
     if (before === undefined || hearts <= before || !ornament || !tree.value) {
       continue;
     }
     const seen = tree.value.project(toTree(ornament));
     const heart = { key: heartKey++, x: seen.x, y: seen.y + ornament.string_length + 30 };
     floatingHearts.value = [...floatingHearts.value, heart];
-    setTimeout(() => { floatingHearts.value = floatingHearts.value.filter((h) => h.key !== heart.key); }, 1600);
+    setTimeout(() => {
+      floatingHearts.value = floatingHearts.value.filter(heartOnTree => heartOnTree.key !== heart.key);
+    }, 1600);
   }
 });
 
@@ -324,7 +332,7 @@ const showFace = async (id: string, by: string) => {
   }, 1600);
 };
 
-const remote = useRemoteCarries(() => props.carried, (rest) => tree.value?.project(rest) ?? rest);
+const remote = useRemoteCarries(() => props.carried, rest => tree.value?.project(rest) ?? rest);
 
 const hovered = ref<string | null>(null);
 /** The ornament open in its dialog; while one is, the hover card rests. */
@@ -355,13 +363,15 @@ watch(() => props.carrying, (carrying) => {
     hand.length.value = props.draft.string_length;
     hand.pickUp();
     // Keyboard users carry from here; pointer users never notice the focus.
-    nextTick(() => stage.value?.focus({ preventScroll: true }));
+    nextTick(() => placementControl.value?.focus({ preventScroll: true }));
   }
   else {
     hand.putDown();
   }
 });
-watch(() => props.draft.string_length, (length) => { hand.length.value = length; });
+watch(() => props.draft.string_length, (length) => {
+  hand.length.value = length;
+});
 watch(() => props.poke, (poke) => {
   if (!poke) {
     return;
@@ -485,6 +495,15 @@ const onPointerUp = (event: PointerEvent) => {
 const KEYBOARD_START: Point = { x: TREE_VIEWBOX.width / 2, y: TREE_VIEWBOX.height * 0.55 };
 const ARROWS: Record<string, Point> = { ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 }, ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 } };
 
+const placeFromKeyboard = () => {
+  if (!hand.anchor.value) {
+    hand.moveTo(KEYBOARD_START);
+  }
+  if (hand.hangHere()) {
+    emitPlaced();
+  }
+};
+
 const onKeydown = (event: KeyboardEvent) => {
   lastPointer.value = 'keyboard';
   if (event.key === 'Escape') {
@@ -509,12 +528,7 @@ const onKeydown = (event: KeyboardEvent) => {
   }
   else if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault();
-    if (!hand.anchor.value) {
-      hand.moveTo(KEYBOARD_START);
-    }
-    if (hand.hangHere()) {
-      emitPlaced();
-    }
+    placeFromKeyboard();
   }
 };
 
@@ -529,7 +543,7 @@ const card = computed(() => {
   // Read so the card follows the tree when it is zoomed or panned.
   void [zoom.view.scale, zoom.view.x, zoom.view.y];
   const id = shown.value;
-  const ornament = id ? props.ornaments.find((candidate) => candidate.id === id) : undefined;
+  const ornament = id ? props.ornaments.find(candidate => candidate.id === id) : undefined;
   const matrix = layer.value?.getScreenCTM?.();
   const box = stage.value?.getBoundingClientRect();
   if (!ornament || !matrix || !box || !tree.value) {

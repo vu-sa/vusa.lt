@@ -10,7 +10,9 @@ export function useSparkle(duration = 1200) {
     if (timer !== null) {
       clearTimeout(timer);
     }
-    timer = setTimeout(() => { sparkling.value = false; }, duration);
+    timer = setTimeout(() => {
+      sparkling.value = false;
+    }, duration);
   };
 
   return { sparkling, sparkle };

@@ -1,6 +1,8 @@
 import { useStorage } from '@vueuse/core';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
+import { apiRequest } from '@/Composables/useApi';
+
 import { SEASON_CITIES, type SeasonCity, type SeasonWeather } from './types';
 
 /** Matches the server's cache window; asking more often would only return the same answer. */
@@ -15,7 +17,7 @@ let timer: ReturnType<typeof setInterval> | null = null;
 let loadedFor: SeasonCity | null = null;
 let loadedAt = 0;
 
-const wanted = () => [...consumers].some((enabled) => enabled());
+const wanted = () => [...consumers].some(enabled => enabled());
 
 const load = async (force = false) => {
   if (!wanted()) {
@@ -31,18 +33,15 @@ const load = async (force = false) => {
   loadedFor = asked;
   loadedAt = Date.now();
   try {
-    const response = await fetch(route('api.v1.admin.seasonTree.weather', { city: asked }), {
-      credentials: 'same-origin',
-      headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-    });
-    const payload = (await response.json()) as { success?: boolean; data?: SeasonWeather | null };
+    const result = await apiRequest<SeasonWeather>(route('api.v1.admin.seasonTree.weather', { city: asked }));
     if (city.value === asked) {
-      weather.value = response.ok && payload.success ? payload.data ?? null : null;
+      weather.value = result.ok ? result.data : null;
     }
   }
   catch {
-    // No weather is fine: the snow simply stays away.
-    weather.value = null;
+    if (city.value === asked) {
+      weather.value = null;
+    }
   }
 };
 

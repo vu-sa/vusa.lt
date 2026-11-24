@@ -47,7 +47,7 @@ export function useRemoteCarries(carried: () => CarriedOrnament[], project: (res
     }
 
     for (const id of shown.keys()) {
-      if (!carried().some((carry) => carry.user.id === id)) {
+      if (!carried().some(carry => carry.user.id === id)) {
         shown.delete(id);
         weights.delete(id);
       }

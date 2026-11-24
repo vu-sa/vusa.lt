@@ -16,6 +16,7 @@ describe('SnowGust', () => {
     useSeasonSnow().start();
     await wrapper.vm.$nextTick();
     expect(layer(wrapper).classes()).toContain('opacity-100');
+    expect(layer(wrapper).attributes('data-seasonal-quiet')).toBe('');
 
     useSeasonSnow().stop();
     await wrapper.vm.$nextTick();

@@ -5,7 +5,7 @@ import { type Point, TREE_VIEWBOX, treeOutline, treeShape } from '../treeShape';
 
 /** One path per layer, as the geometry checks read it. */
 const firSnow = (...args: Parameters<typeof firSnowClumps>): Map<number, string> =>
-  new Map([...firSnowClumps(...args)].map(([index, clumps]) => [index, clumps.map((clump) => clump.d).join(' ')]));
+  new Map([...firSnowClumps(...args)].map(([index, clumps]) => [index, clumps.map(clump => clump.d).join(' ')]));
 
 const numbersIn = (path: string): number[] => (path.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
 
@@ -40,7 +40,7 @@ describe('tree geometry', () => {
       expect(point.y).toBeLessThanOrEqual(1);
     }
 
-    const xs = outline.map((point) => point.x);
+    const xs = outline.map(point => point.x);
     expect(Math.min(...xs) + Math.max(...xs)).toBeCloseTo(1, 5);
   });
 });
@@ -48,7 +48,7 @@ describe('tree geometry', () => {
 describe('firSnow', () => {
   const shape = treeShape();
   const tiers = firTiers(shape);
-  const ys = (path: string) => [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((match) => Number(match[2]));
+  const ys = (path: string) => [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(match => Number(match[2]));
 
   it('settles only where the sky reaches: never under the overhang of the layer above', () => {
     const snow = firSnow(shape, tiers, 1);
@@ -69,7 +69,7 @@ describe('firSnow', () => {
         // The crown's cap is a peak by design; only the clumps on branch ends are checked.
         const clumps = path.split('M ').slice(1);
         for (const clump of (index === 0 ? clumps.slice(0, -1) : clumps)) {
-          const points = [...clump.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((match) => [Number(match[1]), Number(match[2])] as const);
+          const points = [...clump.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(match => [Number(match[1]), Number(match[2])] as const);
           const width = Math.max(...points.map(([x]) => x)) - Math.min(...points.map(([x]) => x));
           const tall = Math.max(...points.map(([, y]) => y)) - Math.min(...points.map(([, y]) => y));
           expect(width, `layer ${index}, turned ${rotation.toFixed(3)}`).toBeGreaterThanOrEqual(tall * 0.5);
@@ -83,7 +83,7 @@ describe('firSnow', () => {
   });
 
   it('settles branch by branch: early in the season only some branches carry any', () => {
-    const snowy = (cover: number) => tiers.flatMap((tier) => tier.tips.slice(1, -1)).filter((tip) => cover > tip.snow * 0.55).length;
+    const snowy = (cover: number) => tiers.flatMap(tier => tier.tips.slice(1, -1)).filter(tip => cover > tip.snow * 0.55).length;
     const all = tiers.reduce((sum, tier) => sum + tier.tips.length - 2, 0);
 
     expect(snowy(0.15)).toBeGreaterThan(0);
@@ -95,7 +95,7 @@ describe('firSnow', () => {
 it('the crown snow grows continuously from no coverage', () => {
   const shape = treeShape();
   const path = firSnow(shape, firTiers(shape), 0.000001).get(0)!;
-  const ys = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((match) => Number(match[2]));
+  const ys = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(match => Number(match[2]));
   expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(1);
 });
 
@@ -109,14 +109,14 @@ it('wraps each clump round its own branch tip, never hanging far below it, where
       const clumps = snow.get(tier.index)!.split('M ').slice(1);
       for (const clump of (tier.index === 0 ? clumps.slice(0, -1) : clumps)) {
         // On-curve points: the crest's six segments, then the belly's; its middle sits under the tip.
-        const points = [...clump.matchAll(/C (?:\S+ ){4}(-?[\d.]+) (-?[\d.]+)/g)].map((match) => ({ x: Number(match[1]), y: Number(match[2]) }));
+        const points = [...clump.matchAll(/C (?:\S+ ){4}(-?[\d.]+) (-?[\d.]+)/g)].map(match => ({ x: Number(match[1]), y: Number(match[2]) }));
         const bottom = points[7]!;
-        const tip = tips.find((corner) => Math.abs(corner.x - bottom.x) < 0.2);
+        const tip = tips.find(corner => Math.abs(corner.x - bottom.x) < 0.2);
         expect(tip, `layer ${tier.index}, turned ${rotation}`).toBeDefined();
         expect(bottom.y - tip!.y).toBeGreaterThanOrEqual(-0.1);
         // The belly rounds just past the tip, never a drip hanging below the layer.
         const layer = shape.tiers[tier.index]!;
-        expect(Math.max(...points.map((p) => p.y)) - tip!.y).toBeLessThan((layer.bottomY - layer.top.y) * 0.05);
+        expect(Math.max(...points.map(p => p.y)) - tip!.y).toBeLessThan((layer.bottomY - layer.top.y) * 0.05);
       }
     }
   }
@@ -128,7 +128,7 @@ it('joins neighbouring clumps into one band by the end of the season', () => {
   const snow = firSnow(shape, tiers, 1);
   for (const tier of tiers.slice(1)) {
     const spans = snow.get(tier.index)!.split('M ').slice(1).map((clump) => {
-      const xs = [...clump.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((match) => Number(match[1]));
+      const xs = [...clump.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(match => Number(match[1]));
       return [Math.min(...xs), Math.max(...xs)] as const;
     }).sort((a, b) => a[0] - b[0]);
     // Among the branches facing the viewer, each clump reaches its neighbour.
@@ -143,7 +143,7 @@ it('fades snow in and out at the silhouette instead of popping it', () => {
     const tiers = firTiers(shape, 2026, rotation);
     const snow = firSnowClumps(shape, tiers, 1);
     for (const tier of tiers) {
-      for (const clump of snow.get(tier.index)!.filter((clump) => clump.opacity < 1)) {
+      for (const clump of snow.get(tier.index)!.filter(clump => clump.opacity < 1)) {
         // A fading clump belongs to a branch near the silhouette.
         const [x] = clump.d.slice(2).split(' ').map(Number);
         expect(Math.abs(x! - shape.centerX)).toBeGreaterThan(shape.tiers[tier.index]!.halfWidth * 0.6);

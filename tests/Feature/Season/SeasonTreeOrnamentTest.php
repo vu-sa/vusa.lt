@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\MergeUsers;
 use App\Actions\ResolveOrnamentKinds;
 use App\Events\SeasonTreeBroadcast;
 use App\Models\Activity;
@@ -115,7 +116,7 @@ test('each ornament attribute obeys the cooldown', function (array $change): voi
     'position' => [['y' => 0.61]],
 ]);
 
-test('an unchanged PUT during cooldown preserves hung_at', function (): void {
+test('an unchanged PUT during cooldown preserves hung_at without broadcasting', function (): void {
     $user = makeUser(Tenant::query()->first());
     $ornament = TreeOrnament::factory()->for($user)->create(['hung_at' => now()->subHour()]);
     Event::fake([SeasonTreeBroadcast::class]);
@@ -123,7 +124,21 @@ test('an unchanged PUT during cooldown preserves hung_at', function (): void {
     asUser($user)->putJson(route('api.v1.admin.seasonTree.ornament.save', 2026), treeOrnamentInput())->assertOk();
 
     expect($ornament->fresh()->hung_at->equalTo($ornament->hung_at))->toBeTrue();
-    Event::assertDispatched(SeasonTreeBroadcast::class);
+    Event::assertNotDispatched(SeasonTreeBroadcast::class);
+});
+
+test('omitting looks keeps earned finishes, cords and borders except on switching to a craft ornament', function (): void {
+    $user = User::factory()->create();
+    TreeOrnament::factory()->for($user)->create([
+        'kind' => 'logo-knf', 'color' => null, 'finish' => 'gilded', 'cord' => 'ribbon', 'border' => 'snow',
+    ]);
+    $url = route('api.v1.admin.seasonTree.ornament.save', 2026);
+
+    asUser($user)->putJson($url, treeOrnamentInput(['kind' => 'logo-knf', 'color' => null, 'x' => 0.51]))->assertOk()
+        ->assertJsonPath('data.finish', 'gilded')->assertJsonPath('data.cord', 'ribbon')->assertJsonPath('data.border', 'snow');
+
+    asUser($user)->putJson($url, treeOrnamentInput(['kind' => 'straw', 'color' => null]))->assertOk()
+        ->assertJsonPath('data.finish', 'plywood')->assertJsonPath('data.cord', 'ribbon')->assertJsonPath('data.border', 'snow');
 });
 
 test('ornament timing follows the configured adjustment and cooldown settings', function (): void {
@@ -150,7 +165,7 @@ test('ornament timing follows the configured adjustment and cooldown settings', 
     Event::assertDispatchedTimes(SeasonTreeBroadcast::class, 2);
 });
 
-test('closed trees refuse every write with 422 and no broadcast', function (string $date, bool $enabled, int $year): void {
+test('closed trees refuse hanging, greeting edits and hearts with 422 and no broadcast', function (string $date, bool $enabled, int $year): void {
     $user = makeAdminUser();
     $other = User::factory()->create();
     $mine = TreeOrnament::factory()->for($user)->create(['year' => $year]);
@@ -164,7 +179,6 @@ test('closed trees refuse every write with 422 and no broadcast', function (stri
     asUser($user)->putJson(route('api.v1.admin.seasonTree.ornament.save', $year), treeOrnamentInput(['x' => 0.51]))->assertUnprocessable();
     asUser($user)->patchJson(route('api.v1.admin.seasonTree.ornament.greeting', $year), ['greeting' => 'Hello'])->assertUnprocessable();
     asUser($user)->postJson(route('api.v1.admin.seasonTree.ornaments.heart', $ornament))->assertUnprocessable();
-    asUser($user)->postJson(route('api.v1.admin.seasonTree.ornaments.hideGreeting', $ornament))->assertUnprocessable();
 
     expect($mine->fresh()->greeting)->toBeNull()
         ->and($ornament->fresh()->greeting_hidden_at)->toBeNull();
@@ -225,7 +239,7 @@ test('the straw garden is everyone\'s now', function (): void {
 
 test('greetings are trimmed plain text and empty becomes null without moving the ornament', function (?string $input, ?string $stored): void {
     $user = makeUser(Tenant::query()->first());
-    $ornament = TreeOrnament::factory()->for($user)->create(['hung_at' => now()->subHour()]);
+    $ornament = TreeOrnament::factory()->for($user)->create(['greeting' => null, 'hung_at' => now()->subHour()]);
     Event::fake([SeasonTreeBroadcast::class]);
 
     asUser($user)->patchJson(route('api.v1.admin.seasonTree.ornament.greeting', 2026), ['greeting' => $input])
@@ -233,7 +247,12 @@ test('greetings are trimmed plain text and empty becomes null without moving the
 
     expect($ornament->fresh()->greeting)->toBe($stored)
         ->and($ornament->fresh()->hung_at->equalTo($ornament->hung_at))->toBeTrue();
-    Event::assertDispatched(SeasonTreeBroadcast::class, fn ($event): bool => $event->action === 'saved' && $event->payload['greeting'] === $stored);
+
+    if ($stored === null) {
+        Event::assertNotDispatched(SeasonTreeBroadcast::class);
+    } else {
+        Event::assertDispatched(SeasonTreeBroadcast::class, fn ($event): bool => $event->action === 'saved' && $event->payload['greeting'] === $stored);
+    }
 })->with([
     'trim' => ['  Linkėjimai!  ', 'Linkėjimai!'],
     'plain text markup' => [' <b>Hello</b> ', '<b>Hello</b>'],
@@ -290,6 +309,20 @@ test('hearts toggle once per member across tenants and broadcast the total witho
     Event::assertDispatched(SeasonTreeBroadcast::class, fn ($event): bool => $event->payload === ['id' => $ornament->id, 'hearts' => 1]);
 });
 
+test('an inherited ornament loses the new owner’s heart when accounts merge', function (): void {
+    $kept = User::factory()->create();
+    $source = User::factory()->create(['name' => $kept->name]);
+    $ornament = TreeOrnament::factory()->for($source)->create();
+    TreeOrnamentHeart::factory()->for($ornament)->for($kept)->create();
+
+    MergeUsers::execute($kept, collect([$source]), $kept->email);
+
+    asUser($kept)->get(route('seasonTree.show'))->assertInertia(fn (Assert $page) => $page
+        ->where('mine.ornament.id', $ornament->id)
+        ->where('mine.ornament.hearts', 0)
+        ->where('heartedIds', []));
+});
+
 test('a member cannot heart their own ornament or moderate a greeting', function (): void {
     $user = makeUser(Tenant::query()->first());
     $ornament = TreeOrnament::factory()->for($user)->create(['greeting' => 'Hello']);
@@ -303,9 +336,10 @@ test('a member cannot heart their own ornament or moderate a greeting', function
     Event::assertNotDispatched(SeasonTreeBroadcast::class);
 });
 
-test('super admins hide and restore greetings with an audit trail and redacted broadcasts', function (): void {
+test('super admins hide and restore greetings with an audit trail and redacted broadcasts', function (string $date): void {
     $admin = makeAdminUser();
-    $ornament = TreeOrnament::factory()->create(['greeting' => 'Private greeting']);
+    $ornament = TreeOrnament::factory()->create(['year' => 2026, 'greeting' => 'Private greeting']);
+    $this->travelTo(CarbonImmutable::parse($date, 'Europe/Vilnius'));
     Event::fake([SeasonTreeBroadcast::class]);
     $url = route('api.v1.admin.seasonTree.ornaments.hideGreeting', $ornament);
 
@@ -321,6 +355,29 @@ test('super admins hide and restore greetings with an audit trail and redacted b
     expect($ornament->fresh()->greeting_hidden_at)->toBeNull();
     expect(Activity::forSubject($ornament)->causedBy($admin)->count())->toBe(2);
     Event::assertDispatched(SeasonTreeBroadcast::class, fn ($event): bool => $event->payload['greeting'] === 'Private greeting');
+})->with([
+    'open' => '2026-12-10 12:00:00',
+    'locked' => '2026-12-25 00:00:00',
+    'after season' => '2027-02-01 12:00:00',
+]);
+
+test('tree writes share a per-user limit that leaves weather available', function (): void {
+    [$first, $second] = User::factory()->count(2)->create();
+    $door = route('api.v1.admin.seasonTree.doors.open', [2026, 1]);
+    $ornament = route('api.v1.admin.seasonTree.ornament.save', 2026);
+    Event::fake([SeasonTreeBroadcast::class]);
+
+    asUser($first);
+    for ($attempt = 0; $attempt < 29; $attempt++) {
+        $this->postJson($door)->assertOk();
+    }
+    $this->putJson($ornament, treeOrnamentInput())->assertOk();
+    $this->postJson($door)->assertTooManyRequests();
+    $this->getJson(route('api.v1.admin.seasonTree.weather', ['city' => 'invalid']))
+        ->assertUnprocessable()->assertJsonValidationErrors('city');
+
+    asUser($second)->putJson($ornament, treeOrnamentInput())->assertOk();
+    Event::assertDispatchedTimes(SeasonTreeBroadcast::class, 2);
 });
 
 test('page props include my ornament windows hearts kinds and identity', function (): void {

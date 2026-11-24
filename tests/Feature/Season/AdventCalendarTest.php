@@ -141,7 +141,7 @@ describe('earned looks', function (): void {
     });
 
     test('all your institutions green earns the personal looks, and they stay earned', function (): void {
-        $tenant = Tenant::query()->first();
+        $tenant = Tenant::factory()->create(['type' => 'padalinys']);
         [$first, $second] = Institution::factory()->for($tenant)->count(2)->create();
         $user = adventRep($first, $second);
         AdventDoor::factory()->for($user)->create(['day' => 2]);
@@ -164,6 +164,20 @@ describe('earned looks', function (): void {
         asUser($user)->get(route('seasonTree.show'))->assertInertia(fn (Assert $page) => $page
             ->where('rewards.personal.unlocked', true)->where('rewards.personal.green', 0)
             ->where('mine.allowedLooks.finish', ['plywood', 'gilded', 'porcelain']));
+    });
+
+    test('an inactive institution does not block the personal unlock', function (): void {
+        $tenant = Tenant::factory()->create(['type' => 'padalinys']);
+        $active = Institution::factory()->for($tenant)->create();
+        $inactive = Institution::factory()->for($tenant)->create();
+        $user = adventRep($active, $inactive);
+        $inactive->updateQuietly(['is_active' => false]);
+        makeGreen($active);
+
+        expect($user->current_duties()->pluck('institution_id'))->toContain($inactive->id);
+
+        asUser($user)->get(route('seasonTree.show'))->assertInertia(fn (Assert $page) => $page
+            ->where('rewards.personal', ['green' => 1, 'total' => 1, 'unlocked' => true]));
     });
 
     test('80 % of a padalinys green earns the padalinys looks for everyone in it, naming the padalinys', function (): void {

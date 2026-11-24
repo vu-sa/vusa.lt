@@ -55,6 +55,17 @@ test('forYear resolves configured dates even while disabled', function (): void 
         ]);
 });
 
+test('a February 29 setting uses the last day of February', function (): void {
+    $settings = app(SeasonSettings::class);
+    $settings->tree_locks_on = '02-29';
+    $settings->ends_on = '03-01';
+    $settings->save();
+    $season = app(Season::class);
+
+    expect($season->forYear(2026)->treeLocksAt->toDateString())->toBe('2027-02-28')
+        ->and($season->forYear(2027)->treeLocksAt->toDateString())->toBe('2028-02-29');
+});
+
 test('current respects custom dates within one calendar year', function (): void {
     $settings = app(SeasonSettings::class);
     $settings->enabled = true;

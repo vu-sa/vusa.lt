@@ -22,11 +22,11 @@
         :snow="snowCover ?? 0"
         :weather
         :can-greet="!locked"
+        :save-greeting="tree.greet"
         :allowed-borders="tree.mine.value.allowedLooks.border"
         :members="tree.members.value"
         :rewards="rewards ?? null"
         @hang="onHang"
-        @greet="tree.greet"
         @carry="tree.carry"
         @heart="tree.toggleHeart"
         @moderate="tree.toggleGreetingHidden"
@@ -75,7 +75,8 @@
         :fresh="tree.fresh.value"
         :can-moderate="canModerate"
         :rewards="rewards ?? null"
-        :advent="tree.advent.value"
+        :advent="calendar"
+        :now
         :open-door="tree.openDoor"
         :hearted="tree.hearted.value"
         :me-id="me.id"
@@ -93,6 +94,7 @@
 
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
+import { useIntervalFn } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, useTemplateRef } from 'vue';
 
@@ -108,6 +110,7 @@ import SkyClouds from '@/Features/Admin/Seasons/weather/SkyClouds.vue';
 import { shownCloudCover, type SeasonWeather } from '@/Features/Admin/Seasons/weather/types';
 import { useSeasonWeather } from '@/Features/Admin/Seasons/weather/useSeasonWeather';
 import WeatherNote from '@/Features/Admin/Seasons/weather/WeatherNote.vue';
+import { isSameDay } from '@/Utils/dateTime';
 
 // A page of its own: declaring the layout (as none) keeps admin.ts from wrapping it in the shell.
 defineOptions({ layout: undefined });
@@ -125,12 +128,24 @@ const sky = useSeasonWeather(() => !props.locked && props.weather === undefined)
 const weather = computed(() => (props.weather === undefined ? sky.weather.value : props.weather));
 const carrying = ref(false);
 const panel = useTemplateRef<InstanceType<typeof TreePanel>>('panel');
+const now = ref(Date.now());
+useIntervalFn(() => {
+  now.value = Date.now();
+}, 15_000);
+
+const calendar = computed(() => {
+  const data = tree.advent.value;
+  if (!data) {
+    return null;
+  }
+  const today = data.doors.find(door => Date.parse(door.opensAt) <= now.value && isSameDay(door.opensAt, now.value));
+  return { ...data, today: today?.day ?? null };
+});
 
 /** Doors whose day has come and that are still shut, and whether today's is one of them. */
 const advent = computed(() => {
-  const now = Date.now();
-  const waiting = (tree.advent.value?.doors ?? []).filter(door => !door.opened && !door.empty && Date.parse(door.opensAt) <= now);
-  const today = tree.advent.value?.today ?? null;
+  const waiting = (calendar.value?.doors ?? []).filter(door => !door.opened && !door.empty && Date.parse(door.opensAt) <= now.value);
+  const today = calendar.value?.today ?? null;
   return { waiting: waiting.length, today: waiting.some(door => door.day === today) ? today : null };
 });
 const focus = ref<string | null>(null);
@@ -159,6 +174,8 @@ const findOrnament = (id: string) => {
 const focusOrnament = (id: string) => {
   // Re-set so picking the same greeting twice still re-pins it.
   focus.value = null;
-  requestAnimationFrame(() => { focus.value = id; });
+  requestAnimationFrame(() => {
+    focus.value = id;
+  });
 };
 </script>

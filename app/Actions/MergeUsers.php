@@ -6,6 +6,7 @@ use App\Events\DutiableChanged;
 use App\Models\Comment;
 use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
+use App\Models\TreeOrnamentHeart;
 use App\Models\User;
 use App\Observers\RepStatisticsObserver;
 use App\Services\ContactSearchIndexSynchronizer;
@@ -15,6 +16,7 @@ use App\Services\UserMergeDutyEmails;
 use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MergeRepointer;
 use App\Support\MorphMap;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -181,6 +183,10 @@ class MergeUsers
         foreach (self::REPOINT_DEDUPED as $table => $sharedColumns) {
             MergeRepointer::deduped($table, 'user_id', $sharedColumns, $keptUser->id, $mergedUser->id);
         }
+
+        TreeOrnamentHeart::query()->where('user_id', $keptUser->id)
+            ->whereHas('treeOrnament', fn (Builder $ornaments): Builder => $ornaments->where('user_id', $keptUser->id))
+            ->delete();
 
         foreach (self::REPOINT_MORPH as $table => [$morph, $sharedColumns]) {
             MergeRepointer::morph($table, $morph, $sharedColumns, MorphMap::alias(User::class), $keptUser->id, $mergedUser->id);

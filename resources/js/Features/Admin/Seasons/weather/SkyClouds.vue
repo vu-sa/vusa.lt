@@ -79,7 +79,7 @@ const slots = (() => {
     // A long low puff fills the underside so the base reads as one soft line.
     puffs.push({ x: center, y: base + width * 0.12, r: width * 0.2 });
 
-    const tallest = Math.max(...puffs.map((puff) => puff.r * 1.6));
+    const tallest = Math.max(...puffs.map(puff => puff.r * 1.6));
     return {
       key: k,
       puffs,

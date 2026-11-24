@@ -77,9 +77,9 @@ export function treeOutline(shape: TreeShape = treeShape()): Point[] {
   const left = right
     .slice(1)
     .reverse()
-    .map((point) => ({ x: 2 * shape.centerX - point.x, y: point.y }));
+    .map(point => ({ x: 2 * shape.centerX - point.x, y: point.y }));
 
-  return [...right, ...left].map((point) => ({
+  return [...right, ...left].map(point => ({
     x: point.x / TREE_VIEWBOX.width,
     y: point.y / TREE_VIEWBOX.height,
   }));
