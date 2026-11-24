@@ -21,15 +21,16 @@ test('emblem text follows the current locale and supports a missing hanging line
     ]);
 
     app()->setLocale('en');
-    $emblems = EmblemPresenter::forKinds();
+    $emblems = EmblemPresenter::forKinds(['logo-test', 'logo-turtle', 'bulb']);
 
     expect($emblems['logo-test'])->toBe([
         'name' => 'Badge',
         'description' => 'A metal badge.',
         'hung' => null,
-    ])->and($emblems['logo-turtle']['hung'])->toBe('hung Klėja');
+    ])->and($emblems['logo-turtle']['hung'])->toBe('hung Klėja')
+        ->and(array_keys($emblems))->toBe(['logo-test', 'logo-turtle']);
 
     app()->setLocale('lt');
 
-    expect(EmblemPresenter::forKinds()['logo-turtle']['hung'])->toBe('pakabino Klėją');
+    expect(EmblemPresenter::forKinds(['logo-turtle'])['logo-turtle']['hung'])->toBe('pakabino Klėją');
 });

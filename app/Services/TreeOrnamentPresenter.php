@@ -39,22 +39,27 @@ class TreeOrnamentPresenter
     }
 
     /** @param Collection<int, TreeOrnament> $ornaments
-     * @return list<array{id: string, user: array{id: string, name: string, profile_photo_path: string|null}, tenant: string|null, kind: string, color: string|null, second_color: string|null, finish: string, cord: string, border: string, string_length: int, x: float, y: float, greeting: string|null, greeting_hidden: bool, hearts: int, hung_at: string, greeting_original?: string|null}>
+     * @param  array<string, array{name: string, description: string, hung: string|null}>|null  $emblems
+     * @return list<array{id: string, user: array{id: string, name: string, profile_photo_path: string|null}, tenant: string|null, kind: string, emblem: array{name: string, description: string, hung: string|null}|null, color: string|null, second_color: string|null, finish: string, cord: string, border: string, string_length: int, x: float, y: float, greeting: string|null, greeting_hidden: bool, hearts: int, hung_at: string, greeting_original?: string|null}>
      */
-    public static function ornaments(Collection $ornaments, User $viewer): array
+    public static function ornaments(Collection $ornaments, User $viewer, ?array $emblems = null): array
     {
+        $emblems ??= EmblemPresenter::forKinds($ornaments->pluck('kind')->all());
         $payload = [];
 
         foreach ($ornaments as $ornament) {
-            $payload[] = self::ornament($ornament, $viewer);
+            $payload[] = self::ornament($ornament, $viewer, $emblems);
         }
 
         return $payload;
     }
 
-    /** @return array{id: string, user: array{id: string, name: string, profile_photo_path: string|null}, tenant: string|null, kind: string, color: string|null, second_color: string|null, finish: string, cord: string, border: string, string_length: int, x: float, y: float, greeting: string|null, greeting_hidden: bool, hearts: int, hung_at: string, greeting_original?: string|null} */
-    public static function ornament(TreeOrnament $ornament, ?User $viewer = null): array
+    /** @param array<string, array{name: string, description: string, hung: string|null}>|null $emblems
+     * @return array{id: string, user: array{id: string, name: string, profile_photo_path: string|null}, tenant: string|null, kind: string, emblem: array{name: string, description: string, hung: string|null}|null, color: string|null, second_color: string|null, finish: string, cord: string, border: string, string_length: int, x: float, y: float, greeting: string|null, greeting_hidden: bool, hearts: int, hung_at: string, greeting_original?: string|null}
+     */
+    public static function ornament(TreeOrnament $ornament, ?User $viewer = null, ?array $emblems = null): array
     {
+        $emblems ??= EmblemPresenter::forKinds([$ornament->kind]);
         $ornament->loadMissing('user.current_duties.institution.tenant');
 
         if (! array_key_exists('hearts_count', $ornament->getAttributes())) {
@@ -68,6 +73,7 @@ class TreeOrnamentPresenter
             'user' => ['id' => (string) $ornament->user->id, 'name' => $ornament->user->name, 'profile_photo_path' => $ornament->user->profile_photo_path],
             'tenant' => $tenant?->shortname,
             'kind' => $ornament->kind,
+            'emblem' => $emblems[$ornament->kind] ?? null,
             'color' => $ornament->color,
             'second_color' => $ornament->second_color,
             'finish' => $ornament->finish ?? 'plywood',

@@ -1,13 +1,16 @@
 import { router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, reactive, ref } from 'vue';
 
-import type { CardBorder } from '../ornament/premium';
 import { apiRequest } from '@/Composables/useApi';
+
+import { setOrnamentBadge } from '../../avatar/useOrnamentBadges';
+import type { EmblemTexts } from '../ornament/ornamentText';
+import type { CardBorder } from '../ornament/premium';
 
 import { STRING_LENGTH } from '../ornament/stringPhysics';
 import type { OrnamentKind } from '../ornament/types';
-import { BULB_SWATCHES, isBulbKind, isLogoKind, VUSA_BAUBLE } from '../ornament/types';
+import { BULB_SWATCHES, isBulbKind, isLogoKind, vusaBaubleColorway } from '../ornament/types';
 import { seasonTreeApi, SeasonTreeApiError } from './seasonTreeApi';
 import type { AdventData, CarriedOrnament, OrnamentDraft, SeasonRewardsData, SeasonTreeMine, TreeOrnamentData } from './types';
 import { useSeasonTreeChannel } from './useSeasonTreeChannel';
@@ -35,6 +38,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
   const hearted = ref(new Set(props.heartedIds));
   const mine = ref<SeasonTreeMine>(props.mine);
   const advent = ref<AdventData | null>(props.advent ?? null);
+  const revealedEmblems = reactive<EmblemTexts>({});
   const carried = reactive(new Map<string, CarriedOrnament>());
   const error = ref<string | null>(null);
   const busy = ref(false);
@@ -61,7 +65,9 @@ export function useSeasonTree(props: SeasonTreeProps) {
   const firstKind: OrnamentKind = props.mine.ornament?.kind ?? props.mine.allowedKinds[0] ?? 'bulb';
   const draft = reactive<OrnamentDraft>({
     kind: firstKind,
-    color: props.mine.ornament?.color ?? (firstKind === 'bulb' ? BULB_SWATCHES[0] : firstKind === 'bulb-vusa' ? VUSA_BAUBLE[0].glass : null),
+    color: firstKind === 'bulb-vusa'
+      ? vusaBaubleColorway(props.mine.ornament?.color).glass
+      : props.mine.ornament?.color ?? (firstKind === 'bulb' ? BULB_SWATCHES[0] : null),
     second_color: props.mine.ornament?.second_color ?? null,
     finish: props.mine.ornament?.finish ?? 'plywood',
     cord: props.mine.ornament?.cord ?? 'twine',
@@ -71,6 +77,10 @@ export function useSeasonTree(props: SeasonTreeProps) {
 
   const channel = useSeasonTreeChannel(props.year, {
     onSaved: (ornament) => {
+      const emblem = ornament.emblem_locales?.[getActiveLanguage()] ?? ornament.emblem;
+      if (emblem) {
+        revealedEmblems[ornament.kind] = emblem;
+      }
       const moved = ornaments.get(ornament.id)?.hung_at !== ornament.hung_at;
       ornaments.set(ornament.id, ornament);
       carried.delete(ornament.user.id);
@@ -133,6 +143,12 @@ export function useSeasonTree(props: SeasonTreeProps) {
     if (saved) {
       ornaments.set(saved.id, saved);
       markFresh(saved.id);
+      setOrnamentBadge(saved.user.id, {
+        kind: saved.kind,
+        color: saved.color,
+        second_color: saved.second_color,
+        finish: saved.finish,
+      });
       mine.value = { ...mine.value, ornament: saved };
       // The adjust window and cooldown are the server's to say.
       router.reload({
@@ -150,11 +166,18 @@ export function useSeasonTree(props: SeasonTreeProps) {
   const openDoor = async (day: number) => {
     const opened = await run(() => api.openDoor(day));
     if (opened && advent.value) {
+      if (opened.emblem) {
+        revealedEmblems[opened.kind] = opened.emblem;
+      }
       advent.value = {
         ...advent.value,
         doors: advent.value.doors.map(door => (door.day === day ? { ...door, kind: opened.kind, opened: true } : door)),
       };
-      mine.value = { ...mine.value, allowedKinds: opened.allowedKinds };
+      const ownKind = mine.value.ornament?.kind;
+      const allowedKinds = ownKind && !opened.allowedKinds.includes(ownKind)
+        ? [...opened.allowedKinds, ownKind]
+        : opened.allowedKinds;
+      mine.value = { ...mine.value, allowedKinds };
     }
     return opened?.kind ?? null;
   };
@@ -232,6 +255,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
     hearted,
     mine,
     advent,
+    revealedEmblems,
     draft,
     carried,
     error,

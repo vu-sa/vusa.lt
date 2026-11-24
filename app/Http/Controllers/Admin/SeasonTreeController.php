@@ -47,18 +47,24 @@ class SeasonTreeController extends AdminController
         $live = $current?->year === $tree->year;
         $progress = $live ? $rewards->progress($user, $tree->year, record: true) : null;
 
+        $allowedKinds = ResolveOrnamentKinds::execute($user, $tree->year);
+        $emblems = EmblemPresenter::forKinds([...$allowedKinds, ...$ornaments->pluck('kind')->all()]);
+        if ($own !== null && ! in_array($own->kind, $allowedKinds, true)) {
+            $allowedKinds[] = $own->kind;
+        }
+
         return Inertia::render('Admin/Season/ShowSeasonTree', [
             'year' => $tree->year,
             'locked' => $locked,
             'locksAt' => $tree->treeLocksAt->toIso8601String(),
             'snowCover' => $tree->snowCover($now),
-            'emblems' => EmblemPresenter::forKinds(),
-            'ornaments' => TreeOrnamentPresenter::ornaments($ornaments, $user),
+            'emblems' => $emblems,
+            'ornaments' => TreeOrnamentPresenter::ornaments($ornaments, $user, $emblems),
             'heartedIds' => TreeOrnamentHeart::query()->where('user_id', $user->id)
                 ->whereIn('tree_ornament_id', $ornaments->modelKeys())->pluck('tree_ornament_id')->all(),
             'mine' => [
-                'ornament' => $own === null ? null : TreeOrnamentPresenter::ornament($own, $user),
-                'allowedKinds' => $locked ? [] : ResolveOrnamentKinds::execute($user, $tree->year),
+                'ornament' => $own === null ? null : TreeOrnamentPresenter::ornament($own, $user, $emblems),
+                'allowedKinds' => $locked ? [] : $allowedKinds,
                 'allowedLooks' => OrnamentLooks::allowed($progress === null ? [] : array_keys(array_filter([
                     SeasonUnlock::PERSONAL => $progress['personal']['unlocked'],
                     SeasonUnlock::PADALINYS => $progress['padalinys']['unlocked'],

@@ -100,7 +100,7 @@ Paspaudus žaisliuką eglutėje (arba įrašą eglutės istorijoje) jis atsiveri
 
 Skiltyje *VU SA žaisliukai* yra ir **VU SA burbulas** – stiklinis burbulas su Vilniaus universiteto antspaudu, renkamas iš keturių VU SA spalvų: raudonas su baltu antspaudu, geltonas su tamsiu, baltas su raudonu arba tamsus su geltonu.
 
-Sezono metu tavo pakabintas žaisliukas matomas ir mažame ženkliuke kampe prie tavo nuotraukos visoje Mano VU SA (pvz., komentaruose, narių sąrašuose), bet ne persidengiančiose nuotraukų grupėse ir ne mažiausiose nuotraukose. Išjungus **Šventines dekoracijas**, ženkliukų nematai.
+Sezono metu tavo pakabintas žaisliukas matomas ir mažame ženkliuke kampe prie tavo nuotraukos visoje Mano VU SA (pvz., komentaruose, narių sąrašuose), bet ne persidengiančiose nuotraukų grupėse ir ne mažiausiose nuotraukose. Pakabinus ar pakeitus žaisliuką, ženkliukas atsinaujina iš karto. Išjungus **Šventines dekoracijas**, ženkliukų nematai.
 
 Superadministratoriai gali paslėpti netinkamą sveikinimą ir vėl jį parodyti, taip pat ir uždarytoje eglutėje. Paslėptą tekstą mato tik jo autorius ir superadministratoriai.
 
@@ -108,7 +108,7 @@ Sniegas ant šakų kaupiasi sezonui einant. Gruodžio 25 d. eglutė uždaroma: �
 
 ### Advento kalendorius ir puošmenos {#advento-kalendorius}
 
-Eglutės puslapyje yra **advento kalendorius**. Nuo gruodžio 1 d. kasdien gali atverti tos dienos dureles, jei už jų jau yra ženkliukas. Jis atsiranda žaisliukų dėžutėje, skiltyje „Istoriniai VU SA ženkliukai“. Prie neatidarytų durelių rodoma jų atidarymo data, o prie dar ruošiamų ženkliukų rodoma „Netrukus“. Praleistas dureles gali atidaryti iki sezono pabaigos. Kol turi neatidarytų durelių, Pradžioje šalia kelio į eglutę tai primenama.
+Eglutės puslapyje yra **advento kalendorius**. Nuo gruodžio 1 d. kasdien gali atverti tos dienos dureles, jei už jų jau yra ženkliukas. Jis atsiranda žaisliukų dėžutėje, skiltyje „Istoriniai VU SA ženkliukai“. Prie neatidarytų durelių rodoma jų atidarymo data, o prie dar ruošiamų ženkliukų rodoma „Netrukus“. Praleistas dureles gali atidaryti iki sezono pabaigos. Jau pakabintą istorinį ženkliuką gali vėl rinktis iš dėžutės, net jei jo durelės uždarytos. Kol turi neatidarytų durelių, Pradžioje šalia kelio į eglutę tai primenama.
 
 Žaisliuką galima papuošti: VU SA ženklui pasirinkti medžiagą, bet kuriam žaisliukui – siūlą ir kortelės rėmelį. Dažyta fanera, virvutė ir šiaudinukų rėmelis skirti visiems. Kitos puošmenos atrakinamos ir lieka atrakintos visam sezonui:
 

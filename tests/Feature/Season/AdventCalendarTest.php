@@ -67,12 +67,21 @@ describe('doors', function (): void {
         asUser($user)->putJson($url, adventOrnament(['kind' => $kind]))->assertOk()->assertJsonPath('data.kind', $kind);
     })->with([1, 10]);
 
-    test('future, empty and out-of-range doors stay shut', function (int $day): void {
+    test('future and out-of-range doors stay shut', function (int $day): void {
         asUser(User::factory()->create())->postJson(route('api.v1.admin.seasonTree.doors.open', [2026, $day]))
             ->assertUnprocessable()->assertJsonValidationErrors('day');
 
         $this->assertDatabaseCount('advent_doors', 0);
-    })->with(['tomorrow' => 11, 'not drawn yet' => 15, 'past the calendar' => 25]);
+    })->with(['tomorrow' => 11, 'past the calendar' => 25]);
+
+    test('empty doors stay shut once their date has come', function (int $day): void {
+        $this->travelTo(CarbonImmutable::parse('2026-12-24 18:00:00', 'Europe/Vilnius'));
+
+        asUser(User::factory()->create())->postJson(route('api.v1.admin.seasonTree.doors.open', [2026, $day]))
+            ->assertUnprocessable()->assertJsonValidationErrors('day');
+
+        $this->assertDatabaseCount('advent_doors', 0);
+    })->with([23, 24]);
 
     test('doors open only in the current season', function (string $date, int $year): void {
         $this->travelTo(CarbonImmutable::parse($date, 'Europe/Vilnius'));
@@ -89,29 +98,55 @@ describe('doors', function (): void {
         $this->travelTo(CarbonImmutable::parse('2026-12-24 18:00:00', 'Europe/Vilnius'));
         $user = User::factory()->create();
 
-        asUser($user)->postJson(route('api.v1.admin.seasonTree.doors.open', [2026, 14]))->assertOk()->assertJsonPath('data.kind', 'logo-csklp');
-        asUser($user)->putJson(route('api.v1.admin.seasonTree.ornament.save', 2026), adventOrnament(['kind' => 'logo-csklp']))->assertOk();
+        $opened = asUser($user)->postJson(route('api.v1.admin.seasonTree.doors.open', [2026, 22]))->assertOk()
+            ->assertJsonPath('data.kind', 'logo-uki')->assertJsonPath('data.emblem.name', 'VU SA UKI')
+            ->assertJsonStructure(['data' => ['emblem' => ['name', 'description', 'hung']]]);
+
+        asUser($user)->putJson(route('api.v1.admin.seasonTree.ornament.save', 2026), adventOrnament(['kind' => 'logo-uki']))->assertOk();
+        Event::assertDispatched(SeasonTreeBroadcast::class, fn (SeasonTreeBroadcast $event): bool => $event->broadcastAs() === 'ornament.saved'
+            && $event->broadcastWith()['kind'] === 'logo-uki'
+            && $event->broadcastWith()['emblem'] === $opened->json('data.emblem')
+            && $event->broadcastWith()['emblem_locales']['en']['hung'] === 'hung the VU SA UKI sign');
     });
 
     test('doors still open after the tree locks', function (): void {
         $this->travelTo(CarbonImmutable::parse('2026-12-27 09:00:00', 'Europe/Vilnius'));
 
-        asUser(User::factory()->create())->postJson(route('api.v1.admin.seasonTree.doors.open', [2026, 14]))
-            ->assertOk()->assertJsonPath('data.kind', 'logo-csklp');
+        asUser(User::factory()->create())->postJson(route('api.v1.admin.seasonTree.doors.open', [2026, 22]))
+            ->assertOk()->assertJsonPath('data.kind', 'logo-uki');
     });
 
     test('the page lists every door, keeping unopened ones a surprise', function (): void {
         $user = User::factory()->create();
         AdventDoor::factory()->for($user)->create(['day' => 3]);
+        $other = User::factory()->create();
+        AdventDoor::factory()->for($other)->create(['day' => 2]);
+        TreeOrnament::factory()->for($other)->create(['kind' => 'logo-knf', 'color' => null]);
 
         asUser($user)->get(route('seasonTree.show'))->assertOk()->assertInertia(fn (Assert $page) => $page
             ->where('advent.today', 10)
             ->has('advent.doors', 24)
             ->where('advent.doors.2', ['day' => 3, 'kind' => 'logo-varna', 'opensAt' => '2026-12-03T00:00:00+02:00', 'opened' => true, 'empty' => false])
+            ->where('advent.doors.0.kind', null)
             ->where('advent.doors.3.kind', null)
+            ->has('emblems.logo-coins')
+            ->has('emblems.logo-varna')
+            ->has('emblems.logo-knf')
+            ->missing('emblems.logo-mf')
+            ->missing('emblems.logo-uki')
             ->where('advent.doors.22.empty', true)
             ->whereContains('mine.allowedKinds', ['logo-varna', 'logo-coins'])
             ->where('mine.allowedKinds', fn ($kinds): bool => ! $kinds->contains('logo-mf')));
+    });
+
+    test('a hung calendar kind remains selectable even without its door', function (): void {
+        $user = User::factory()->create();
+        TreeOrnament::factory()->for($user)->create(['kind' => 'logo-knf', 'color' => null]);
+
+        asUser($user)->get(route('seasonTree.show'))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('advent.doors.0.opened', false)
+            ->where('advent.doors.0.kind', null)
+            ->whereContains('mine.allowedKinds', ['logo-knf']));
     });
 
     test('an old tree has no calendar and earns nothing', function (): void {

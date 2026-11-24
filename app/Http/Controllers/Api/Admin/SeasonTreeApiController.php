@@ -12,6 +12,7 @@ use App\Http\Requests\Api\Admin\ToggleTreeOrnamentHeartRequest;
 use App\Http\Requests\Api\Admin\UpdateTreeOrnamentGreetingRequest;
 use App\Models\TreeOrnament;
 use App\Services\CityWeather;
+use App\Services\EmblemPresenter;
 use App\Services\SeasonTreeService;
 use App\Services\TreeOrnamentPresenter;
 use App\Support\Season;
@@ -54,7 +55,9 @@ class SeasonTreeApiController extends ApiController
     /** Opens a door of the viewer's advent calendar; nobody else sees it, so nothing is broadcast. */
     public function openDoor(OpenAdventDoorRequest $request, int $year, int $day, SeasonTreeService $tree): JsonResponse
     {
-        return $this->jsonSuccess($tree->openDoor($request->user(), $year, $day));
+        $opened = $tree->openDoor($request->user(), $year, $day);
+
+        return $this->jsonSuccess([...$opened, 'emblem' => EmblemPresenter::forKind($opened['kind'])]);
     }
 
     /** The weather the tree follows, for the city the viewer picked (Vilnius by default). */
@@ -72,11 +75,19 @@ class SeasonTreeApiController extends ApiController
 
     private function saved(Request $request, TreeOrnament $ornament): JsonResponse
     {
+        $translations = EmblemPresenter::translationsForKind($ornament->kind);
+        $emblem = $translations[app()->getLocale()] ?? null;
+        $emblems = $emblem === null ? [] : [$ornament->kind => $emblem];
+
         if ($ornament->wasRecentlyCreated || $ornament->wasChanged()) {
-            $this->broadcast($request, new SeasonTreeBroadcast($ornament->year, 'saved', TreeOrnamentPresenter::ornament($ornament)));
+            $payload = TreeOrnamentPresenter::ornament($ornament, null, $emblems);
+            if ($translations !== []) {
+                $payload['emblem_locales'] = $translations;
+            }
+            $this->broadcast($request, new SeasonTreeBroadcast($ornament->year, 'saved', $payload));
         }
 
-        return $this->jsonSuccess(TreeOrnamentPresenter::ornament($ornament, $request->user()));
+        return $this->jsonSuccess(TreeOrnamentPresenter::ornament($ornament, $request->user(), $emblems));
     }
 
     private function broadcast(Request $request, SeasonTreeBroadcast $event): void

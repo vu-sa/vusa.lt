@@ -13,26 +13,46 @@ export interface OrnamentBadge {
 }
 
 /** Matches the server's cache; the map is shared by every avatar on the page. */
-const REFRESH_MS = 10 * 60 * 1000;
+const REFRESH_MS = 5 * 60 * 1000;
 
 const badges = ref<Record<string, OrnamentBadge>>({});
-let loadedAt = 0;
-let loading: Promise<void> | null = null;
+let loadedAt: number | null = null;
+let changesWhileLoading: Map<string, OrnamentBadge | null> | null = null;
+
+export function setOrnamentBadge(userId: string, badge: OrnamentBadge | null): void {
+  if (badge) {
+    badges.value[userId] = badge;
+  }
+  else {
+    delete badges.value[userId];
+  }
+  changesWhileLoading?.set(userId, badge);
+}
 
 const load = () => {
-  if (loading || Date.now() - loadedAt < REFRESH_MS) {
+  if (changesWhileLoading || (loadedAt !== null && Date.now() - loadedAt < REFRESH_MS)) {
     return;
   }
-  loading = apiRequest<Record<string, OrnamentBadge>>(route('api.v1.admin.seasonTree.badges'))
+  const changes = new Map<string, OrnamentBadge | null>();
+  changesWhileLoading = changes;
+  void apiRequest<Record<string, OrnamentBadge>>(route('api.v1.admin.seasonTree.badges'))
     .then((result) => {
+      if (changesWhileLoading !== changes) {
+        return;
+      }
+      changesWhileLoading = null;
       if (result.ok && result.data) {
         badges.value = result.data;
+        for (const [userId, badge] of changes) {
+          setOrnamentBadge(userId, badge);
+        }
+        loadedAt = Date.now();
       }
-      loadedAt = Date.now();
     })
-    .catch(() => {})
-    .finally(() => {
-      loading = null;
+    .catch(() => {
+      if (changesWhileLoading === changes) {
+        changesWhileLoading = null;
+      }
     });
 };
 
@@ -50,6 +70,6 @@ export function useOrnamentBadges(enabled: Ref<boolean>) {
 /** For tests: forget what was loaded. */
 export function resetOrnamentBadges() {
   badges.value = {};
-  loadedAt = 0;
-  loading = null;
+  loadedAt = null;
+  changesWhileLoading = null;
 }

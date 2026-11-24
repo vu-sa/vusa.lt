@@ -41,6 +41,7 @@ const ornament = (overrides: Partial<TreeOrnamentData> = {}): TreeOrnamentData =
   user: { id: 'u1', name: 'Gabija Petrauskaitė', profile_photo_path: null },
   tenant: 'VU SA MIF',
   kind: 'logo-knf',
+  emblem: null,
   color: null,
   second_color: null,
   finish: 'gilded',

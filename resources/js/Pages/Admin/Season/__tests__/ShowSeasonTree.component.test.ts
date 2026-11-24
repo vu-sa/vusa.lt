@@ -1,19 +1,26 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, nextTick, ref } from 'vue';
+import { defineComponent, effectScope, nextTick, ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 
 import { commonStubs } from '@/tests/stubs';
 import { parseDate, todayIso } from '@/Utils/dateTime';
 
 import ShowSeasonTree from '@/Pages/Admin/Season/ShowSeasonTree.vue';
+import { resetOrnamentBadges, useOrnamentBadges } from '@/Features/Admin/Seasons/avatar/useOrnamentBadges';
+import TreeStage from '@/Features/Admin/Seasons/tree/TreeStage.vue';
+import type { SeasonTreeChannelHandlers } from '@/Features/Admin/Seasons/tree/live/useSeasonTreeChannel';
 import type { AdventData, AllowedLooks, TreeOrnamentData } from '@/Features/Admin/Seasons/tree/live/types';
 import { ORNAMENT_CATEGORIES } from '@/Features/Admin/Seasons/tree/ornament/types';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+const receiveSaved = vi.hoisted(() => vi.fn<NonNullable<SeasonTreeChannelHandlers['onSaved']>>());
+
 vi.mock('@/Features/Admin/Seasons/tree/live/useSeasonTreeChannel', () => ({
-  useSeasonTreeChannel: () => ({
+  useSeasonTreeChannel: (_year: number, handlers: SeasonTreeChannelHandlers) => ({
     members: ref([]),
-    connect: vi.fn(),
+    connect: () => {
+      receiveSaved.mockImplementation(ornament => handlers.onSaved?.(ornament));
+    },
     whisperCarry: vi.fn(),
     whisperDrop: vi.fn(),
     whisperPoke: vi.fn(),
@@ -32,6 +39,7 @@ const ornament = (overrides: Partial<TreeOrnamentData> = {}): TreeOrnamentData =
   user: { id: 'u2', name: 'Gabija Petrauskaitė' },
   tenant: 'VU SA MIF',
   kind: 'bulb',
+  emblem: null,
   color: '#d94a3d',
   second_color: null,
   finish: 'plywood',
@@ -57,7 +65,7 @@ const advent = (midnight = parseDate(`${todayIso()} 00:00`)!.getTime()): AdventD
     kind: index + 1 === 3 ? 'logo-varna' : null,
     opensAt: new Date(midnight + (index + 1 - 10) * 86_400_000).toISOString(),
     opened: index + 1 === 3,
-    empty: index + 1 >= 15,
+    empty: index + 1 >= 23,
   })),
 });
 
@@ -77,7 +85,6 @@ function mountPage(overrides: Record<string, unknown> = {}) {
       emblems: {
         'logo-turtle': { name: 'Klėja', description: 'A turtle in a Santa hat.', hung: 'hung Klėja' },
         'logo-varna': { name: 'FsF crow', description: 'A crow with a red bow tie.', hung: 'hung the crow' },
-        'logo-ff': { name: 'FF SA robot', description: 'A little robot.', hung: 'hung the robot' },
       },
       heartedIds: [],
       mine: { ornament: null, allowedKinds: basicKinds, allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null },
@@ -94,6 +101,8 @@ function mountPage(overrides: Record<string, unknown> = {}) {
 describe('ShowSeasonTree', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    receiveSaved.mockReset();
+    resetOrnamentBadges();
     vi.useRealTimers();
   });
 
@@ -116,7 +125,7 @@ describe('ShowSeasonTree', () => {
 
     const historic = wrapper.get('[data-category="historic"]');
     expect(historic.findAll('button[data-kind]').map(option => option.attributes('data-kind'))).toEqual(['logo-varna']);
-    expect(historic.findAll('time')).toHaveLength(13);
+    expect(historic.findAll('time')).toHaveLength(21);
     expect(historic.get('time[datetime="2026-12-04T22:00:00.000Z"]').attributes('aria-label')).toBe('gruodžio 5 d.');
     expect(historic.text()).toContain('season.tree.coming_soon');
     expect(tile('bulb').attributes('aria-checked')).toBe('true');
@@ -134,6 +143,68 @@ describe('ShowSeasonTree', () => {
     await wrapper.find('[data-slot="ornament-dialog-hang"]').trigger('click');
     expect(wrapper.find('[data-slot="ornament-chooser"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="tree-yours"]').text()).toContain('season.tree.carrying_hint');
+  });
+
+  it('lets you pick your already-hung historic logo with its door still shut', async () => {
+    const mine = ornament({ kind: 'logo-knf', color: null, user: { id: 'u1', name: 'Test User' } });
+    const wrapper = mountPage({
+      advent: advent(),
+      ornaments: [mine],
+      mine: { ornament: mine, allowedKinds: [...basicKinds, 'logo-knf', 'logo-varna'], allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null },
+    });
+
+    await wrapper.get('[data-slot="ornament-box"]').trigger('click');
+    const historic = wrapper.get('[data-category="historic"]');
+    const tile = historic.get('button[data-kind="logo-knf"]');
+    await historic.get('button[data-kind="logo-varna"]').trigger('click');
+    await tile.trigger('click');
+
+    expect(tile.attributes('aria-checked')).toBe('true');
+    expect(historic.findAll('time')).toHaveLength(21);
+    wrapper.unmount();
+  });
+
+  it('names a logo hung live when its text was absent from the page', async () => {
+    const wrapper = mountPage();
+    receiveSaved({
+      ...ornament({
+        id: 'live',
+        kind: 'logo-uki',
+        color: null,
+        emblem: { name: 'VU SA UKI', description: 'UKI logo', hung: 'hung the VU SA UKI sign' },
+      }),
+      emblem_locales: { lt: { name: 'VU SA UKI', description: 'UKI ženklas', hung: 'pakabino VU SA UKI ženklą' } },
+    });
+    await nextTick();
+
+    expect(wrapper.get('[data-slot="tree-timeline"]').text()).toContain('pakabino VU SA UKI ženklą');
+    await wrapper.get('[data-slot="tree-ornament"][data-kind="logo-uki"][role="button"]').trigger('click');
+    expect(wrapper.get('[data-slot="ornament-dialog-view"]').text()).toContain('VU SA UKI');
+    wrapper.unmount();
+  });
+
+  it('updates the shared badge from the saved ornament look', async () => {
+    const scope = effectScope();
+    let resolveStale: (response: Response) => void = () => {};
+    const stalePromise = new Promise<Response>((resolve) => {
+      resolveStale = resolve;
+    });
+    const saved = ornament({ kind: 'bulb-vusa', color: '#bb061e', user: { id: 'u1', name: 'Test User' } });
+    vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(stalePromise)
+      .mockResolvedValueOnce(new Response(JSON.stringify({ success: true, data: saved })));
+    const badges = scope.run(() => useOrnamentBadges(ref(true)))!;
+    const wrapper = mountPage();
+
+    wrapper.getComponent(TreeStage).vm.$emit('hang', { x: saved.x, y: saved.y });
+    await flushPromises();
+
+    expect(badges.value.u1).toEqual({ kind: 'bulb-vusa', color: '#bb061e', second_color: null, finish: 'plywood' });
+
+    resolveStale(new Response(JSON.stringify({ success: true, data: {} })));
+    await flushPromises();
+    expect(badges.value.u1?.color).toBe('#bb061e');
+    scope.stop();
+    wrapper.unmount();
   });
 
   it('offers only the earned looks, saying exactly what a locked one still needs', async () => {
@@ -157,7 +228,16 @@ describe('ShowSeasonTree', () => {
   it('opens today\'s door, shows what was behind it and takes it to the box', async () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: true,
-      json: async () => ({ success: true, data: { day: 10, kind: 'logo-ff', opened_at: '2026-12-10T09:00:00+02:00', allowedKinds: ['bulb', 'straw', 'logo-ff'] } }),
+      json: async () => ({
+        success: true,
+        data: {
+          day: 10,
+          kind: 'logo-ff',
+          emblem: { name: 'FF SA robot', description: 'A little robot.', hung: 'hung the robot' },
+          opened_at: '2026-12-10T09:00:00+02:00',
+          allowedKinds: [...basicKinds, 'logo-varna', 'logo-ff'],
+        },
+      }),
     } as Response);
     const wrapper = mountPage({ advent: advent() });
     const door = (day: number) => wrapper.find(`[data-slot="advent-calendar"] [data-day="${day}"]`);
@@ -185,7 +265,9 @@ describe('ShowSeasonTree', () => {
     expect(wrapper.get('[data-slot="advent-inspect"]').text()).toContain('A little robot.');
 
     await wrapper.find('[data-slot="advent-choose"]').trigger('click');
-    expect(wrapper.find('[data-slot="ornament-chooser"] button[data-kind="logo-ff"]').attributes('aria-checked')).toBe('true');
+    const found = wrapper.get('[data-slot="ornament-chooser"] button[data-kind="logo-ff"]');
+    expect(found.attributes('aria-checked')).toBe('true');
+    expect(found.attributes('aria-label')).toBe('FF SA robot');
     fetch.mockRestore();
   });
 

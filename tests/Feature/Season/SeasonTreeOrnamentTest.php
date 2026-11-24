@@ -8,9 +8,11 @@ use App\Models\Tenant;
 use App\Models\TreeOrnament;
 use App\Models\TreeOrnamentHeart;
 use App\Models\User;
+use App\Services\TreeOrnamentPresenter;
 use App\Settings\SeasonSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -72,6 +74,42 @@ test('hanging and changing an ornament refresh the cached badge map', function (
     $this->putJson($save, treeOrnamentInput(['color' => '#3f86c9']))->assertOk();
     $this->getJson($badges)->assertOk()->assertJsonPath("data.{$user->id}.color", '#3f86c9');
     Event::assertDispatchedTimes(SeasonTreeBroadcast::class, 2);
+});
+
+test('deleting an ornament clears its cached badge after commit', function (bool $cascade): void {
+    $viewer = User::factory()->create();
+    $owner = User::factory()->create();
+    $ornament = TreeOrnament::factory()->for($owner)->create();
+    $url = route('api.v1.admin.seasonTree.badges');
+
+    asUser($viewer)->getJson($url)->assertOk()->assertJsonPath("data.{$owner->id}.kind", 'bulb');
+
+    DB::transaction(function () use ($owner, $ornament, $cascade): void {
+        if ($cascade) {
+            $owner->forceDelete();
+        } else {
+            $ornament->delete();
+        }
+
+        expect(TreeOrnamentPresenter::badges(2026))->toHaveKey($owner->id);
+    });
+
+    $this->getJson($url)->assertOk()->assertJsonMissingPath("data.{$owner->id}");
+})->with(['directly' => false, 'when the owner is permanently deleted' => true]);
+
+test('merging accounts refreshes the badge maps for each affected year', function (): void {
+    $kept = User::factory()->create();
+    $source = User::factory()->create(['name' => $kept->name]);
+    TreeOrnament::factory()->for($source)->create();
+    TreeOrnament::factory()->for($source)->create(['year' => 2025]);
+
+    expect(TreeOrnamentPresenter::badges(2026))->toHaveKey($source->id)
+        ->and(TreeOrnamentPresenter::badges(2025))->toHaveKey($source->id);
+
+    MergeUsers::execute($kept, collect([$source]), $kept->email);
+
+    expect(array_keys(TreeOrnamentPresenter::badges(2026)))->toBe([$kept->id])
+        ->and(array_keys(TreeOrnamentPresenter::badges(2025)))->toBe([$kept->id]);
 });
 
 test('guests cannot read tree badges', function (): void {
@@ -255,6 +293,7 @@ test('invalid ornament input is rejected with 422 without creating a row', funct
     'missing x' => [['x' => null], 'x'],
     'array coordinate' => [['y' => []], 'y'],
     'bulb missing colour' => [['color' => null], 'color'],
+    'array VU SA bauble colour' => [['kind' => 'bulb-vusa', 'color' => ['#bb061e']], 'color'],
     'invalid hex' => [['color' => '#fffffg'], 'color'],
     'straw with colour' => [['kind' => 'straw'], 'color'],
     'unknown kind' => [['kind' => 'star'], 'kind'],
@@ -519,7 +558,7 @@ test('a bauble can blend into a second colour, other ornaments cannot', function
     Event::fake([SeasonTreeBroadcast::class]);
     $url = route('api.v1.admin.seasonTree.ornament.save', 2026);
 
-    asUser($user)->putJson($url, treeOrnamentInput(['second_color' => '#3f86c9']))
+    asUser($user)->putJson($url, treeOrnamentInput(['second_color' => '#3F86C9']))
         ->assertOk()->assertJsonPath('data.color', '#c82032')->assertJsonPath('data.second_color', '#3f86c9');
     asUser(User::factory()->create())->putJson($url, treeOrnamentInput(['kind' => 'straw', 'color' => null, 'second_color' => '#3f86c9']))
         ->assertUnprocessable()->assertJsonValidationErrors('second_color');
@@ -539,6 +578,16 @@ test('the VU SA bauble is everyone\'s and comes only in its four colourways', fu
     'dark' => ['#1a1512', true],
     'any other colour' => ['#c82032', false],
 ]);
+
+test('an uppercase VU SA bauble colour is stored in lowercase', function (): void {
+    $user = User::factory()->create();
+    Event::fake([SeasonTreeBroadcast::class]);
+
+    asUser($user)->putJson(route('api.v1.admin.seasonTree.ornament.save', 2026), treeOrnamentInput(['kind' => 'bulb-vusa', 'color' => '#BB061E']))
+        ->assertOk()->assertJsonPath('data.color', '#bb061e');
+
+    $this->assertDatabaseHas('tree_ornaments', ['user_id' => $user->id, 'color' => '#bb061e']);
+});
 
 test('the VU SA bauble takes no second colour', function (): void {
     asUser(makeUser(Tenant::query()->first()))

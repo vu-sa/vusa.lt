@@ -149,7 +149,7 @@ import OrnamentString from './OrnamentString.vue';
 import type { Point } from '../treeShape';
 import { gardenStrawOrnament, strawOrnament, tallStrawOrnament } from './strawOrnament';
 import type { OrnamentCord, OrnamentFinish } from './premium';
-import { clampBulbColor, isBulbKind, isLogoKind, vusaSealColor, type OrnamentKind } from './types';
+import { clampBulbColor, isBulbKind, isLogoKind, vusaBaubleColorway, type OrnamentKind } from './types';
 
 const props = withDefaults(defineProps<{
   anchor: Point;
@@ -227,9 +227,9 @@ const capRidges = computed(() => [-0.18, -0.06, 0.06, 0.18]
   .map(x => `M${props.radius * x} ${props.radius * 0.1}V${props.radius * 0.4}`)
   .join(''));
 
-/** The VU SA bauble keeps its brand colours exactly; a plain one is kept visible on the fir. */
-const seal = computed(() => (props.kind === 'bulb-vusa' ? vusaSealColor(props.color) : null));
-const shown = computed(() => (seal.value ? props.color : clampBulbColor(props.color)));
+const colorway = computed(() => (props.kind === 'bulb-vusa' ? vusaBaubleColorway(props.color) : null));
+const seal = computed(() => colorway.value?.seal ?? null);
+const shown = computed(() => colorway.value?.glass ?? clampBulbColor(props.color));
 const blend = computed(() => (props.secondColor && !seal.value ? clampBulbColor(props.secondColor) : null));
 const litColor = computed(() => (isBulbKind(props.kind) ? shown.value : 'var(--season-straw-light)'));
 

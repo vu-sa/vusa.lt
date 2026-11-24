@@ -12,6 +12,7 @@ const ornament = (id: string, userId: string): TreeOrnamentData => ({
   user: { id: userId, name: userId },
   tenant: null,
   kind: 'bulb',
+  emblem: null,
   color: '#d94a3d',
   second_color: null,
   finish: 'plywood',

@@ -58,6 +58,27 @@ describe('UserAvatar ornament badge', () => {
     expect(hasBadge(await render(props, stacked))).toBe(false);
   });
 
+  it('skips badge loading for an empty user id', async () => {
+    inSeason({ key: 'advent', year: 2026, treeLocked: false });
+    const wrapper = await render({ user: { id: '', name: 'Ieva' }, size: 40 });
+
+    expect(hasBadge(wrapper)).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('retries badge loading for the next avatar after a failed request', async () => {
+    inSeason({ key: 'advent', year: 2026, treeLocked: false });
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 503 }));
+    const first = await render({ user: { id: 7, name: 'Ieva' }, size: 40 });
+    expect(hasBadge(first)).toBe(false);
+
+    const next = await render({ user: { id: 7, name: 'Ieva' }, size: 40 });
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(hasBadge(next)).toBe(true);
+    expect(hasBadge(first)).toBe(true);
+  });
+
   it('asks for nothing outside the season', async () => {
     inSeason(null);
     const wrapper = await render({ user: { id: 7, name: 'Ieva' }, size: 40 });

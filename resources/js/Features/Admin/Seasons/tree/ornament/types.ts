@@ -1,9 +1,9 @@
 export const LOGO_KINDS = [
-  'logo-ff', 'logo-filf', 'logo-gmc', 'logo-if', 'logo-knf', 'logo-mf', 'logo-tf',
-  'logo-tspmi', 'logo-vm', 'logo-vm-sa', 'logo-kd', 'logo-csklp', 'logo-chgidk',
-  'logo-gmf', 'logo-varna', 'logo-coins', 'logo-fiesta', 'logo-kodi', 'logo-midi',
-  'logo-saziningai', 'logo-turtle',
-  'logo-efsa', 'logo-filf-sa', 'logo-filf-lape', 'logo-fsf-sa', 'logo-kf-sa', 'logo-mif-sa', 'logo-susa', 'logo-uki',
+  'logo-chgidk', 'logo-coins', 'logo-csklp', 'logo-efsa', 'logo-ff', 'logo-fiesta',
+  'logo-filf', 'logo-filf-lape', 'logo-filf-sa', 'logo-fsf-sa', 'logo-gmc', 'logo-gmf',
+  'logo-if', 'logo-kd', 'logo-kf-sa', 'logo-knf', 'logo-kodi', 'logo-mf',
+  'logo-midi', 'logo-mif-sa', 'logo-saziningai', 'logo-susa', 'logo-tf', 'logo-tspmi',
+  'logo-turtle', 'logo-uki', 'logo-varna', 'logo-vm', 'logo-vm-sa',
 ] as const;
 
 export type LogoOrnamentKind = typeof LOGO_KINDS[number];
@@ -35,8 +35,10 @@ export const VUSA_BAUBLE = [
   { glass: '#1a1512', seal: '#ffb113' },
 ] as const;
 
-export const vusaSealColor = (glass: string | null | undefined): string =>
-  VUSA_BAUBLE.find(way => way.glass === glass)?.seal ?? VUSA_BAUBLE[0].seal;
+export const vusaBaubleColorway = (glass: string | null | undefined) =>
+  VUSA_BAUBLE.find(way => way.glass === glass?.toLowerCase()) ?? VUSA_BAUBLE[0];
+
+export const vusaSealColor = (glass: string | null | undefined): string => vusaBaubleColorway(glass).seal;
 
 /** Picker swatches for bulbs; a custom colour is allowed too. */
 export const BULB_SWATCHES = ['#d94a3d', '#e0a03a', '#f2cf5b', '#5aa469', '#3f86c9', '#7a5cc4', '#d9579b', '#f4f1ea'] as const;

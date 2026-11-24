@@ -98,7 +98,7 @@
 import { Head } from '@inertiajs/vue3';
 import { useIntervalFn } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, provide, ref, toRef, useTemplateRef } from 'vue';
+import { computed, provide, ref, useTemplateRef } from 'vue';
 
 import type { SeasonTreeProps } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
 import { useSeasonTree } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
@@ -127,9 +127,8 @@ const props = defineProps<SeasonTreeProps & {
   weather?: SeasonWeather | null;
 }>();
 
-provide(emblemTextsKey, toRef(props, 'emblems'));
-
 const tree = useSeasonTree(props);
+provide(emblemTextsKey, computed(() => ({ ...props.emblems, ...tree.revealedEmblems })));
 const sky = useSeasonWeather(() => !props.locked && props.weather === undefined);
 const weather = computed(() => (props.weather === undefined ? sky.weather.value : props.weather));
 const carrying = ref(false);

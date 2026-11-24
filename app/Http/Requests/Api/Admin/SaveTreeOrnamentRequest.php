@@ -17,6 +17,18 @@ class SaveTreeOrnamentRequest extends FormRequest
         return $this->user() !== null;
     }
 
+    #[\Override]
+    protected function prepareForValidation(): void
+    {
+        foreach (['color', 'second_color'] as $field) {
+            $color = $this->input($field);
+
+            if (is_string($color)) {
+                $this->merge([$field => strtolower($color)]);
+            }
+        }
+    }
+
     public function rules(): array
     {
         return [
@@ -41,7 +53,8 @@ class SaveTreeOrnamentRequest extends FormRequest
                 $validator->errors()->add('color', __('season-tree.color_bulb_only'));
             }
 
-            if ($this->input('kind') === 'bulb-vusa' && ! in_array(strtolower((string) $this->input('color')), ResolveOrnamentKinds::VUSA_BAUBLE_COLORS, true)) {
+            if ($this->input('kind') === 'bulb-vusa' && ! $validator->errors()->has('color')
+                && ! in_array($this->input('color'), ResolveOrnamentKinds::VUSA_BAUBLE_COLORS, true)) {
                 $validator->errors()->add('color', __('season-tree.color_vusa_bauble'));
             }
 

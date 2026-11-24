@@ -1,7 +1,13 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { inject, type InjectionKey, type Ref } from 'vue';
 
-export type EmblemTexts = Record<string, { name: string; description: string; hung: string | null }>;
+export interface EmblemText {
+  name: string;
+  description: string;
+  hung: string | null;
+}
+
+export type EmblemTexts = Record<string, EmblemText>;
 
 type OrnamentTextField = 'kind' | 'desc' | 'hung';
 

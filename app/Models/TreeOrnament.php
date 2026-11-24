@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\TreeOrnamentPresenter;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,15 @@ class TreeOrnament extends Model
     public const int MIN_STRING_LENGTH = 24;
 
     public const int MAX_STRING_LENGTH = 74;
+
+    #[\Override]
+    protected static function booted(): void
+    {
+        static::deleted(function (TreeOrnament $ornament): void {
+            $year = $ornament->year;
+            $ornament->getConnection()->afterCommit(fn () => TreeOrnamentPresenter::forgetBadges($year));
+        });
+    }
 
     protected function casts(): array
     {

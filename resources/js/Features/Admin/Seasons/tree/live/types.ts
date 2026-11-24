@@ -1,3 +1,4 @@
+import type { EmblemText } from '../ornament/ornamentText';
 import type { CardBorder, OrnamentCord, OrnamentFinish } from '../ornament/premium';
 import type { OrnamentKind } from '../ornament/types';
 
@@ -7,6 +8,7 @@ export interface TreeOrnamentData {
   user: { id: string; name: string; profile_photo_path?: string | null };
   tenant: string | null;
   kind: OrnamentKind;
+  emblem: EmblemText | null;
   color: string | null;
   /** A bauble's second colour, blended in toward the bottom. */
   second_color: string | null;

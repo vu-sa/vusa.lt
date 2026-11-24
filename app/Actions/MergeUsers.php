@@ -6,12 +6,14 @@ use App\Events\DutiableChanged;
 use App\Models\Comment;
 use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
+use App\Models\TreeOrnament;
 use App\Models\TreeOrnamentHeart;
 use App\Models\User;
 use App\Observers\RepStatisticsObserver;
 use App\Services\ContactSearchIndexSynchronizer;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\Media\LegacyImageImporter;
+use App\Services\TreeOrnamentPresenter;
 use App\Services\UserMergeDutyEmails;
 use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MergeRepointer;
@@ -108,6 +110,9 @@ class MergeUsers
 
             self::copyDutyPhotos($keptUser, $sources);
 
+            $ornamentYears = TreeOrnament::query()->whereIn('user_id', $sources->pluck('id'))
+                ->distinct()->pluck('year');
+
             foreach ($sources as $source) {
                 $movedRows = $movedRows->concat(self::moveDutiables($keptUser, $source));
                 self::moveRows($keptUser, $source);
@@ -137,7 +142,11 @@ class MergeUsers
                 ->withProperties(['merged' => $merged, 'preserved_dutiable_emails' => $preservedEmails])
                 ->log('users_merged');
 
-            DB::afterCommit(function () use ($keptUser, $movedRows): void {
+            DB::afterCommit(function () use ($keptUser, $movedRows, $ornamentYears): void {
+                foreach ($ornamentYears as $year) {
+                    TreeOrnamentPresenter::forgetBadges($year);
+                }
+
                 Dutiable::query()->whereKey($movedRows->pluck('id')->all())
                     ->where('dutiable_id', $keptUser->id)
                     ->each(function (Dutiable $row): void {

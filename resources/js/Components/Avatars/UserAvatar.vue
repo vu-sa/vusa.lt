@@ -80,6 +80,6 @@ const pixelSize = computed(() => PIXELS[avatarSize.value]);
 const { decorationsOn } = useSeason();
 const inStack = useInAvatarStack();
 /** In season only, on single avatars big enough for an ornament to read as one. */
-const showBadge = computed(() => decorationsOn.value && !inStack && props.user?.id != null && pixelSize.value >= 32);
+const showBadge = computed(() => decorationsOn.value && !inStack && Boolean(props.user?.id) && pixelSize.value >= 32);
 
 </script>

@@ -9,6 +9,7 @@ import { useThrottleFn } from '@vueuse/core';
 import { onUnmounted, ref } from 'vue';
 import type Echo from 'laravel-echo';
 
+import type { EmblemTexts } from '../ornament/ornamentText';
 import type { CarriedOrnament, TreeOrnamentData } from './types';
 
 export interface TreeMember {
@@ -17,8 +18,10 @@ export interface TreeMember {
   profile_photo_path: string | null;
 }
 
+type SavedOrnament = TreeOrnamentData & { emblem_locales?: EmblemTexts };
+
 export interface SeasonTreeChannelHandlers {
-  onSaved?: (ornament: TreeOrnamentData) => void;
+  onSaved?: (ornament: SavedOrnament) => void;
   onHearts?: (update: { id: string; hearts: number }) => void;
   onCarry?: (carried: CarriedOrnament) => void;
   onDrop?: (userId: string) => void;
@@ -62,7 +65,7 @@ export function useSeasonTreeChannel(year: number, handlers: SeasonTreeChannelHa
           members.value = members.value.filter(member => member.id !== user.id);
           handlers.onDrop?.(user.id);
         })
-        .listen('.ornament.saved', (ornament: TreeOrnamentData) => handlers.onSaved?.(ornament))
+        .listen('.ornament.saved', (ornament: SavedOrnament) => handlers.onSaved?.(ornament))
         .listen('.ornament.hearts', (update: { id: string; hearts: number }) => handlers.onHearts?.(update))
         .listenForWhisper('carry', (carried: CarriedOrnament) => handlers.onCarry?.(carried))
         .listenForWhisper('drop', ({ userId }: { userId: string }) => handlers.onDrop?.(userId))

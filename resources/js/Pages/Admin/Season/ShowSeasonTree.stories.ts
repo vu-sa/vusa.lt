@@ -15,6 +15,7 @@ const ornament = (id: string, name: string, tenant: string, rest: Partial<TreeOr
   user: { id: `u-${id}`, name },
   tenant,
   kind: 'bulb',
+  emblem: null,
   color: '#d94a3d',
   second_color: null,
   finish: 'plywood',

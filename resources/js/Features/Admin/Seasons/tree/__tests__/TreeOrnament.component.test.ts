@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import TreeOrnament from '../ornament/TreeOrnament.vue';
 import { CORDS, FINISHES } from '../ornament/premium';
-import { LOGO_KINDS, type OrnamentKind } from '../ornament/types';
+import { LOGO_KINDS, vusaSealColor, type OrnamentKind } from '../ornament/types';
 
 describe('craft ornaments', () => {
   it.each<OrnamentKind>(['paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird'])('renders and selects %s', async (kind) => {
@@ -23,6 +23,19 @@ describe('the VU SA bauble', () => {
     expect(seal.exists()).toBe(true);
     expect(seal.find('path').attributes('fill')).toBe('#ffb113');
     expect(wrapper.find('circle[fill="#1a1512"]').exists()).toBe(true);
+  });
+
+  it('uses the first glass and seal together for an off-brand colour', async () => {
+    const wrapper = mount(TreeOrnament, { props: { kind: 'bulb-vusa', color: '#d94a3d', anchor: { x: 50, y: 50 } } });
+    await vi.dynamicImportSettled();
+
+    expect(wrapper.get('[data-slot="vusa-seal"] path').attributes('fill')).toBe('#f9f4ee');
+    expect(wrapper.find('circle[fill="#bb061e"]').exists()).toBe(true);
+    expect(wrapper.find('circle[fill="#d94a3d"]').exists()).toBe(false);
+  });
+
+  it('looks up seal colours case-insensitively', () => {
+    expect(vusaSealColor('#FFB113')).toBe('#1a1512');
   });
 
   it('leaves a plain bauble without the seal', async () => {

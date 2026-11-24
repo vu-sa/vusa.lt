@@ -93,14 +93,20 @@ const categories = computed(() => {
     tiles: category.kinds.filter(isAllowed).map(option => ({ key: option, kind: option, opensAt: null })),
   }));
 
-  if (props.doors) {
-    const tiles = props.doors.flatMap((door): Tile[] => {
-      if (door.empty || !door.opened) {
-        return [{ key: door.day, kind: null, opensAt: door.empty ? null : door.opensAt }];
-      }
+  const tiles = (props.doors ?? []).flatMap((door): Tile[] => {
+    if (door.empty || !door.opened) {
+      return [{ key: door.day, kind: null, opensAt: door.empty ? null : door.opensAt }];
+    }
 
-      return door.kind && isAllowed(door.kind) ? [{ key: door.day, kind: door.kind, opensAt: null }] : [];
-    });
+    return door.kind && isAllowed(door.kind) ? [{ key: door.day, kind: door.kind, opensAt: null }] : [];
+  });
+  const shownKinds = new Set([...groups.flatMap(group => group.tiles), ...tiles].map(tile => tile.kind));
+  for (const option of props.allowedKinds) {
+    if (!shownKinds.has(option)) {
+      tiles.push({ key: option, kind: option, opensAt: null });
+    }
+  }
+  if (tiles.length > 0) {
     groups.push({ key: 'historic', tiles });
   }
 

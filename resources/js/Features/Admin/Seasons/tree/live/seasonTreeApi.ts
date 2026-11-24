@@ -1,5 +1,6 @@
 import { apiRequest } from '@/Composables/useApi';
 
+import type { EmblemText } from '../ornament/ornamentText';
 import type { CardBorder } from '../ornament/premium';
 import type { OrnamentKind } from '../ornament/types';
 import type { OrnamentDraft, TreeOrnamentData } from './types';
@@ -29,7 +30,7 @@ export function seasonTreeApi(year: number, socketId: () => string | null) {
     heart: (id: string) =>
       send<{ id: string; hearts: number; hearted: boolean }>(route('api.v1.admin.seasonTree.ornaments.heart', { treeOrnament: id }), 'POST', socketId()),
     openDoor: (day: number) =>
-      send<{ day: number; kind: OrnamentKind; opened_at: string; allowedKinds: OrnamentKind[] }>(route('api.v1.admin.seasonTree.doors.open', { year, day }), 'POST', socketId()),
+      send<{ day: number; kind: OrnamentKind; emblem: EmblemText | null; opened_at: string; allowedKinds: OrnamentKind[] }>(route('api.v1.admin.seasonTree.doors.open', { year, day }), 'POST', socketId()),
     hideGreeting: (id: string) =>
       send<TreeOrnamentData>(route('api.v1.admin.seasonTree.ornaments.hideGreeting', { treeOrnament: id }), 'POST', socketId()),
   };
