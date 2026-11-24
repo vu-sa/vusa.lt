@@ -139,7 +139,7 @@ return [
         'greeting_hidden' => 'Sveikinimas paslėptas',
         'error' => 'Nepavyko. Bandyk dar kartą.',
         'kind_bulb-vusa' => 'VU SA burbulas',
-        'desc_bulb-vusa' => 'Stiklinis burbulas su Vilniaus universiteto antspaudu – raudonas, geltonas, baltas arba tamsus.',
+        'desc_bulb-vusa' => 'Stiklinis burbulas su VU SA logotipu – raudonas, geltonas, baltas arba tamsus.',
         'hung_bulb-vusa' => 'pakabino VU SA burbulą',
         'desc_bulb' => 'Stiklinis burbulas bet kokia spalva – arba dviem, susiliejančiomis viena į kitą. Naktį jis šviečia.',
         'desc_straw' => 'Klasikinis šiaudinukas – aštuonsienis iš dvylikos šiaudelių.',

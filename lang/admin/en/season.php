@@ -139,7 +139,7 @@ return [
         'greeting_hidden' => 'Greeting hidden',
         'error' => 'That didn’t work. Try again.',
         'kind_bulb-vusa' => 'VU SA bauble',
-        'desc_bulb-vusa' => 'A glass bauble with the Vilnius University seal – red, amber, white or dark.',
+        'desc_bulb-vusa' => 'A glass bauble with the VU SR logo – red, amber, white or dark.',
         'hung_bulb-vusa' => 'hung the VU SA bauble',
         'desc_bulb' => 'A glass bauble in any colour – or two, melting into each other. At night it glows.',
         'desc_straw' => 'A classic straw ornament – an octahedron of twelve straws.',

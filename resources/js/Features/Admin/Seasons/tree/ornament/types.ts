@@ -27,12 +27,12 @@ export const ORNAMENT_CATEGORIES: { key: string; kinds: OrnamentKind[] }[] = [
 /** Glass baubles: the plain one in any colour, the VU SA one in its brand colourways. */
 export const isBulbKind = (kind: string): kind is 'bulb' | 'bulb-vusa' => kind === 'bulb' || kind === 'bulb-vusa';
 
-/** The VU SA bauble's colourways: the glass, and the seal painted on it. Mirrors ResolveOrnamentKinds::VUSA_BAUBLE. */
+/** The VU SA bauble's colourways: the glass, and the logo painted on it — only ever black or white. Mirrors ResolveOrnamentKinds::VUSA_BAUBLE. */
 export const VUSA_BAUBLE = [
-  { glass: '#bb061e', seal: '#f9f4ee' },
-  { glass: '#ffb113', seal: '#1a1512' },
-  { glass: '#f9f4ee', seal: '#bb061e' },
-  { glass: '#1a1512', seal: '#ffb113' },
+  { glass: '#bb061e', seal: '#ffffff' },
+  { glass: '#ffb113', seal: '#000000' },
+  { glass: '#f9f4ee', seal: '#000000' },
+  { glass: '#1a1512', seal: '#ffffff' },
 ] as const;
 
 export const vusaBaubleColorway = (glass: string | null | undefined) =>
