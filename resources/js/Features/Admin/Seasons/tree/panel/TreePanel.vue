@@ -36,7 +36,7 @@
         @update:model-value="emit('turtle', $event)"
       >
         <span class="flex items-center gap-2.5">
-          <img :src="TURTLE_FACE" alt="" class="size-7 shrink-0 object-contain">
+          <img :src="TURTLE_FACE" alt="" class="h-7 w-10 shrink-0 object-contain">
           <span>
             <span class="block text-sm">{{ $t('season.tree.alias_toggle') }}</span>
             <span class="mt-0.5 block text-xs font-normal text-muted-foreground">{{ $t('season.tree.alias_hint') }}</span>
