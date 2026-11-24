@@ -140,10 +140,10 @@
               {{ dateOf(inspecting) }}
             </p>
             <DialogTitle>
-              {{ justFound === inspecting.day ? $t('season.calendar.found', { name: $t(`season.tree.kind_${inspecting.kind}`) }) : $t(`season.tree.kind_${inspecting.kind}`) }}
+              {{ justFound === inspecting.day ? $t('season.calendar.found', { name: ornamentText(inspecting.kind, 'kind') }) : ornamentText(inspecting.kind, 'kind') }}
             </DialogTitle>
             <DialogDescription>
-              {{ $t(`season.tree.desc_${inspecting.kind}`) }}
+              {{ ornamentText(inspecting.kind, 'desc') }}
             </DialogDescription>
           </DialogHeader>
           <div class="advent-stage relative h-64 overflow-hidden border border-border" aria-hidden="true">
@@ -181,9 +181,12 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { formatDate } from '@/Utils/dateTime';
 
 import type { AdventDoorData } from '../live/types';
+import { useOrnamentText } from '../ornament/ornamentText';
 import type { OrnamentKind } from '../ornament/types';
 import TreeOrnament from '../ornament/TreeOrnament.vue';
 import OrnamentPreview from '../panel/OrnamentPreview.vue';
+
+const ornamentText = useOrnamentText();
 
 const props = withDefaults(defineProps<{
   doors: AdventDoorData[];
@@ -281,7 +284,7 @@ const doorLabel = (door: AdventDoorData) => {
   const name = $t('season.calendar.door_label', { day: String(door.day) });
   switch (stateOf(door)) {
     case 'opened':
-      return `${name}: ${$t(`season.tree.kind_${door.kind}`)}`;
+      return door.kind ? `${name}: ${ornamentText(door.kind, 'kind')}` : name;
     case 'ready':
       return `${name}, ${door.day === props.today ? $t('season.calendar.door_today') : $t('season.calendar.door_ready')}`;
     case 'empty':

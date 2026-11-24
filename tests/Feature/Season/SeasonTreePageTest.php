@@ -29,7 +29,12 @@ test('a plain member opens the current tree during the season', function (): voi
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Season/ShowSeasonTree')
             ->where('year', 2026)
-            ->where('locked', false));
+            ->where('locked', false)
+            ->whereType('emblems', 'array')
+            ->has('emblems.logo-turtle', fn (Assert $emblem) => $emblem
+                ->whereType('name', 'string')
+                ->whereType('description', 'string')
+                ->whereType('hung', 'string|null')));
 });
 
 test('the page says whether you play as the turtle', function (bool $alias): void {

@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
-import { ALL_KINDS } from '@/Features/Admin/Seasons/tree/ornament/types';
+import { sampleAdventRoster } from '@/Features/Admin/Seasons/tree/ornament/sampleAdventRoster';
+import { sampleEmblems } from '@/Features/Admin/Seasons/tree/ornament/sampleEmblems';
+import { ORNAMENT_CATEGORIES } from '@/Features/Admin/Seasons/tree/ornament/types';
 import { parseDate, todayIso } from '@/Utils/dateTime';
 
 import type { AdventData, AllowedLooks, SeasonRewardsData, TreeOrnamentData } from '@/Features/Admin/Seasons/tree/live/types';
@@ -57,21 +59,24 @@ const rewards: SeasonRewardsData = {
 /** Today is the 10th door, whatever day Storybook runs on; five doors are already open. */
 const advent: AdventData = (() => {
   const midnight = parseDate(`${todayIso()} 00:00`)!;
-  const found: Record<number, TreeOrnamentData['kind']> = { 1: 'logo-kd', 2: 'logo-knf', 3: 'logo-coins', 5: 'logo-varna', 8: 'logo-midi' };
+  const openedDays = [1, 2, 3, 5, 8];
   return {
     today: 10,
-    doors: Array.from({ length: 24 }, (_, index) => {
+    doors: sampleAdventRoster.map((kind, index) => {
       const day = index + 1;
+      const opened = openedDays.includes(day);
       return {
         day,
-        kind: found[day] ?? null,
+        kind: opened ? kind : null,
         opensAt: new Date(midnight.getTime() + (day - 10) * 86_400_000).toISOString(),
-        opened: day in found,
-        empty: day >= 21 && day <= 23,
+        opened,
+        empty: kind === null,
       };
     }),
   };
 })();
+
+const allowedKinds = [...ORNAMENT_CATEGORIES.flatMap(category => category.kinds), ...advent.doors.flatMap(door => door.kind ? [door.kind] : [])];
 
 const meta: Meta<typeof ShowSeasonTree> = {
   title: 'Seasons/Tree page',
@@ -83,8 +88,9 @@ const meta: Meta<typeof ShowSeasonTree> = {
     locked: true,
     locksAt: '2026-12-24T00:00:00+02:00',
     ornaments,
+    emblems: sampleEmblems,
     heartedIds: [],
-    mine: { ornament: null, allowedKinds: ALL_KINDS, allowedLooks: personal, adjustUntil: null, rehangAt: null },
+    mine: { ornament: null, allowedKinds, allowedLooks: personal, adjustUntil: null, rehangAt: null },
     advent,
     rewards,
     canModerate: false,
@@ -102,7 +108,7 @@ export const Locked: Story = {};
 
 const mine = { ...ornaments[2]!, user: { id: 'me', name: 'Test User' } };
 const withMine = [...ornaments.filter(other => other.id !== 'c'), mine];
-const hung = { ornament: mine, allowedKinds: ALL_KINDS, allowedLooks: personal, adjustUntil: null, rehangAt: null };
+const hung = { ornament: mine, allowedKinds, allowedLooks: personal, adjustUntil: null, rehangAt: null };
 
 /** Your ornament is hung: "Rasti mano" swings it and lights it up for a moment, without opening it. */
 export const FindMine: Story = {
@@ -127,11 +133,11 @@ export const LastDay: Story = {
 
 /** The box opens the whole collection, VU SA logos included, with the materials, strings and card borders earned so far. */
 export const ChooseOrnament: Story = {
-  args: { locked: false, mine: { ornament: null, allowedKinds: ALL_KINDS, allowedLooks: personal, adjustUntil: null, rehangAt: null } },
+  args: { locked: false, mine: { ornament: null, allowedKinds, allowedLooks: personal, adjustUntil: null, rehangAt: null } },
   play: async ({ canvasElement }) => {
     await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-slot="ornament-box"]')!);
     await waitFor(() => expect(document.querySelector('[data-slot="ornament-chooser"]')).not.toBeNull());
-    for (const kind of ['paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird', 'logo-tspmi', 'logo-ff']) {
+    for (const kind of ['paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird', 'logo-turtle', 'logo-knf']) {
       const option = document.querySelector<HTMLElement>(`[role="radio"][data-kind="${kind}"]`)!;
       await expect(option).not.toHaveAttribute('aria-disabled', 'true');
       await userEvent.click(option);
@@ -144,7 +150,7 @@ export const ChooseOrnament: Story = {
 export const LooksLocked: Story = {
   args: {
     locked: false,
-    mine: { ornament: null, allowedKinds: ALL_KINDS.filter(kind => kind !== 'logo-mf'), allowedLooks: everyone, adjustUntil: null, rehangAt: null },
+    mine: { ornament: null, allowedKinds, allowedLooks: everyone, adjustUntil: null, rehangAt: null },
     rewards: {
       personal: { unlocked: false, green: 1, total: 2 },
       padalinys: { unlocked: false, tenant: null, tenants: [{ name: 'VU SA MIF', green: 15, total: 21, needed: 2 }] },

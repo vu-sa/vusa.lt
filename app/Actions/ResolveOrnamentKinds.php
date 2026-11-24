@@ -11,15 +11,18 @@ class ResolveOrnamentKinds
 {
     public const array CLASSIC = ['bulb', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird'];
 
-    /** Wooden cut-outs of VU SA logos, drawn in `logoOrnaments.ts`. */
-    public const array LOGOS = ['logo-ff', 'logo-filf', 'logo-gmc', 'logo-if', 'logo-knf', 'logo-mf', 'logo-tf', 'logo-tspmi', 'logo-vm', 'logo-vm-sa', 'logo-kd', 'logo-csklp', 'logo-chgidk', 'logo-gmf', 'logo-varna', 'logo-coins', 'logo-fiesta', 'logo-kodi', 'logo-midi', 'logo-saziningai', 'logo-turtle'];
+    public const array OPEN_LOGOS = ['logo-turtle', 'logo-chgidk', 'logo-midi', 'logo-coins', 'logo-fiesta', 'logo-kd', 'logo-kodi'];
+
+    public const array CALENDAR_LOGOS = ['logo-knf', 'logo-mf', 'logo-varna', 'logo-gmc', 'logo-if', 'logo-tf', 'logo-filf', 'logo-vm', 'logo-tspmi', 'logo-ff', 'logo-gmf', 'logo-vm-sa', 'logo-saziningai', 'logo-csklp'];
+
+    public const array LOGOS = [...self::OPEN_LOGOS, ...self::CALENDAR_LOGOS];
 
     public const array ALL = [...self::CLASSIC, ...self::LOGOS];
 
-    /** @return list<string> the classics and every logo that is not behind a calendar door */
+    /** @return list<string> */
     public static function basic(): array
     {
-        return [...self::CLASSIC, ...array_values(array_diff(self::LOGOS, AdventCalendar::kinds()))];
+        return [...self::CLASSIC, ...self::OPEN_LOGOS];
     }
 
     /** @return list<string> */

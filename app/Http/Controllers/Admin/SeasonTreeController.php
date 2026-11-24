@@ -9,6 +9,7 @@ use App\Models\SeasonUnlock;
 use App\Models\TreeOrnament;
 use App\Models\TreeOrnamentHeart;
 use App\Models\User;
+use App\Services\EmblemPresenter;
 use App\Services\SeasonRewards;
 use App\Services\TreeOrnamentPresenter;
 use App\Settings\SeasonSettings;
@@ -51,6 +52,7 @@ class SeasonTreeController extends AdminController
             'locked' => $locked,
             'locksAt' => $tree->treeLocksAt->toIso8601String(),
             'snowCover' => $tree->snowCover($now),
+            'emblems' => EmblemPresenter::forKinds(),
             'ornaments' => TreeOrnamentPresenter::ornaments($ornaments, $user),
             'heartedIds' => TreeOrnamentHeart::query()->where('user_id', $user->id)
                 ->whereIn('tree_ornament_id', $ornaments->modelKeys())->pluck('tree_ornament_id')->all(),

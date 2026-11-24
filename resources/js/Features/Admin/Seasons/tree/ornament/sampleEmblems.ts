@@ -1,0 +1,25 @@
+import type { EmblemTexts } from './ornamentText';
+
+export const sampleEmblems: EmblemTexts = {
+  'logo-ff': { name: 'FF SA robotukas', description: 'Robotukas su FF SA ant pilvo.', hung: 'pridėjo robotiškumo VU SA eglutei' },
+  'logo-filf': { name: 'Perbraukta paukščio pėdutė', description: 'Legenda sako, kad Filologijos fakultete filologės taip išreiškė, ką galvoja apie vieną į paukštį panašų gyvūną. Ar kada nors pavyks sulaukti atleidimo..?', hung: 'pakabino (perbrauktą) dinozauro pėdutę...' },
+  'logo-gmc': { name: 'GMF SA logotipo lapas', description: 'Oranžinis lapas su trimis taškais iš GMF SA ženklo.', hung: 'pakabino GMF lapą' },
+  'logo-if': { name: 'Istorikų peliukas', description: 'Peliukas ant jonėninės kolonos (iš IF SA ženklo).', hung: 'pakabino istorikų peliuką' },
+  'logo-knf': { name: 'KnF pelėda', description: 'Žalia pelėda iš istorinio KHF SA ženklo.', hung: 'pakabino KnF pelėdą' },
+  'logo-mf': { name: 'Medikas ir slaugytoja', description: 'Gydytojas ir slaugytoja iš istorinio MF SA ženklo.', hung: 'pakabino mediką ir slaugytoją' },
+  'logo-tf': { name: 'T', description: 'Vingiuota T raidė iš istorinio TF SA ženklo.', hung: 'pakabino teisininkų T' },
+  'logo-tspmi': { name: 'TSPMI SA susikabinę kampai', description: 'Du susikabinę kampai (?) iš istorinio TSPMI SA ženklo.', hung: 'pakabino TSPMI ženklą' },
+  'logo-vm': { name: 'Istorinis TVM SA ženklas Nr. 1', description: 'Raudonas ovalas su auksinėmis TVM SA raidėmis.', hung: 'pakabino TVM ženklą' },
+  'logo-vm-sa': { name: 'Istorinis TVM SA rombas', description: 'Geltonas rombas su TVM SA užrašu.', hung: 'pakabino TVM rombą' },
+  'logo-kd': { name: 'Karjeros laiptai', description: 'Raudoni VU karjeros dienų laiptai.', hung: 'pakabino karjeros laiptus' },
+  'logo-csklp': { name: 'Istorinis CSK LP ženklas', description: 'Chemikų studentų klubo „LP“ – VU SA CHGF pirmtako – ženklas su letenėle.', hung: 'pakabino CSK LP ženklą' },
+  'logo-chgidk': { name: 'CHGIDK tigras', description: 'Šuoliuojantis tigras su CHGIDK užrašu ant šono.', hung: 'pakabino CHGIDK tigrą' },
+  'logo-gmf': { name: 'GMF bebras', description: 'Bebras su VU SA GMF užrašu – senasis VU SA Gamtos mokslų fakulteto ženklas.', hung: 'pakabino GMF bebrą' },
+  'logo-varna': { name: 'FsF varna', description: 'Filosofų varna su raudona peteliške.', hung: 'pakabino FsF varną' },
+  'logo-coins': { name: 'COINS obuolys', description: 'Žemės obuolys su lapeliu iš tarptautinės konferencijos „The COINS“ ženklo.', hung: 'pakabino COINS obuolį' },
+  'logo-fiesta': { name: 'Fiesta Personæ paukštis', description: 'Liepsnojantis „Fiesta Personæ“ paukštis violetinių ir koralinių atspalvių.', hung: 'pakabino Fiesta Personæ paukštį' },
+  'logo-kodi': { name: 'KoDi ženklas', description: 'KoDi rėmelis su trispalvės juostele.', hung: 'pakabino KoDi ženklą' },
+  'logo-midi': { name: 'MIDI ženklas', description: 'MIDI raidės su strėle.', hung: 'pakabino MIDI ženklą' },
+  'logo-saziningai': { name: 'Sąžiningai', description: 'Du studentai su studentų kepurėmis iš akcijos „Sąžiningai“ – vienas ilga nosimi. Neilgai gyvavęs logotipas.', hung: 'pakabino „Sąžiningai“ studentus' },
+  'logo-turtle': { name: 'Klėja su Kalėdų kepure', description: 'VU SA vėžlė Klėja su raudona Kalėdų senelio kepure.', hung: 'pakabino Klėją' },
+};

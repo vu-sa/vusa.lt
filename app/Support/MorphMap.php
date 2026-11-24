@@ -111,6 +111,7 @@ final class MorphMap
         'tree_ornament' => Models\TreeOrnament::class,
         'tree_ornament_heart' => Models\TreeOrnamentHeart::class,
         'advent_door' => Models\AdventDoor::class,
+        'emblem' => Models\Emblem::class,
         'season_unlock' => Models\SeasonUnlock::class,
         'type' => Models\Type::class,
         'institution_type' => Models\InstitutionType::class,

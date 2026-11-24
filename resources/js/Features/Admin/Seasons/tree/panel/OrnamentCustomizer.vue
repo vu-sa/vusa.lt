@@ -23,10 +23,10 @@
       </div>
       <div class="min-w-0">
         <p class="font-semibold">
-          {{ $t(`season.tree.kind_${kind}`) }}
+          {{ ornamentText(kind, 'kind') }}
         </p>
         <p class="mt-1 text-sm text-muted-foreground">
-          {{ $t(`season.tree.desc_${kind}`) }}
+          {{ ornamentText(kind, 'desc') }}
         </p>
       </div>
     </div>
@@ -74,6 +74,7 @@ import { Slider } from '@/Components/ui/slider';
 
 import FirBough from '../../advent/FirBough.vue';
 import { along, STEM_BEND } from '../../advent/firBough';
+import { useOrnamentText } from '../ornament/ornamentText';
 import { STRING_LENGTH } from '../ornament/stringPhysics';
 import TreeOrnament from '../ornament/TreeOrnament.vue';
 import type { OrnamentCord, OrnamentFinish } from '../ornament/premium';
@@ -81,6 +82,8 @@ import { BULB_SWATCHES, type OrnamentKind } from '../ornament/types';
 import type { AllowedLooks, SeasonRewardsData } from '../live/types';
 import BulbSwatches from './BulbSwatches.vue';
 import OrnamentLooks from './OrnamentLooks.vue';
+
+const ornamentText = useOrnamentText();
 
 defineProps<{
   kind: OrnamentKind;

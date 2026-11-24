@@ -52,7 +52,22 @@ test('the string length limits match', function (): void {
     expect([(int) $limits[1], (int) $limits[2]])->toBe([TreeOrnament::MIN_STRING_LENGTH, TreeOrnament::MAX_STRING_LENGTH]);
 });
 
-test('every calendar door holds a logo the server knows', function (): void {
-    expect(AdventCalendar::kinds())->each->toBeIn(ResolveOrnamentKinds::LOGOS)
-        ->and(array_keys(AdventCalendar::ROSTER))->toBe(range(1, AdventCalendar::DOORS));
+test('classics and the open logos are available without the calendar', function (): void {
+    preg_match('/export const OPEN_LOGO_KINDS = (\[[^\]]*\])/', seasonSource('types.ts'), $open);
+
+    expect(ResolveOrnamentKinds::basic())->toBe([...ResolveOrnamentKinds::CLASSIC, ...ResolveOrnamentKinds::OPEN_LOGOS])
+        ->and(array_intersect(ResolveOrnamentKinds::basic(), ResolveOrnamentKinds::CALENDAR_LOGOS))->toBeEmpty()
+        ->and(quotedIn($open[1]))->toBe(ResolveOrnamentKinds::OPEN_LOGOS);
+});
+
+test('the first fourteen doors hold all calendar logos and the remaining doors are empty', function (): void {
+    preg_match('/export const sampleAdventRoster = (\[[^\]]*\])/', seasonSource('sampleAdventRoster.ts'), $mirror);
+    preg_match_all("/'logo-[a-z-]+'|\bnull\b/", $mirror[1], $matches);
+    $slots = array_map(fn (string $slot): ?string => $slot === 'null' ? null : trim($slot, "'"), $matches[0]);
+    $expected = [...ResolveOrnamentKinds::CALENDAR_LOGOS, ...array_fill(0, 10, null)];
+
+    expect(AdventCalendar::kinds())->toBe(ResolveOrnamentKinds::CALENDAR_LOGOS)
+        ->and(array_keys(AdventCalendar::ROSTER))->toBe(range(1, AdventCalendar::DOORS))
+        ->and(array_values(AdventCalendar::ROSTER))->toBe($expected)
+        ->and($slots)->toBe($expected);
 });

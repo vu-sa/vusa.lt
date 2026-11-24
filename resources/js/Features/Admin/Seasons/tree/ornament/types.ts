@@ -14,10 +14,13 @@ export const isLogoKind = (kind: string): kind is LogoOrnamentKind => LOGO_KINDS
 /** Every kind there is; which of them someone may hang is the server's to say. */
 export const ALL_KINDS: OrnamentKind[] = ['bulb', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird', ...LOGO_KINDS];
 
-/** The collection, grouped as the picker shows it. `upcoming` reserves room for ornaments not drawn yet. */
-export const ORNAMENT_CATEGORIES: { key: string; kinds: OrnamentKind[]; upcoming?: number }[] = [
+export const OPEN_LOGO_KINDS = [
+  'logo-turtle', 'logo-chgidk', 'logo-midi', 'logo-coins', 'logo-fiesta', 'logo-kd', 'logo-kodi',
+] as const satisfies readonly LogoOrnamentKind[];
+
+export const ORNAMENT_CATEGORIES: { key: string; kinds: OrnamentKind[] }[] = [
   { key: 'classic', kinds: ['bulb', 'straw', 'straw-tall', 'straw-garden', 'wood-bird', 'paper-star', 'felt-mitten', 'ceramic-bell'] },
-  { key: 'vusa', kinds: [...LOGO_KINDS] },
+  { key: 'vusa', kinds: [...OPEN_LOGO_KINDS] },
 ];
 
 /** Picker swatches for bulbs; a custom colour is allowed too. */

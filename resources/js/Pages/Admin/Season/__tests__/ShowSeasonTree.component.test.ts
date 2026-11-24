@@ -6,8 +6,8 @@ import { commonStubs } from '@/tests/stubs';
 import { parseDate, todayIso } from '@/Utils/dateTime';
 
 import ShowSeasonTree from '@/Pages/Admin/Season/ShowSeasonTree.vue';
-import type { AllowedLooks, TreeOrnamentData } from '@/Features/Admin/Seasons/tree/live/types';
-import { LOGO_KINDS } from '@/Features/Admin/Seasons/tree/ornament/types';
+import type { AdventData, AllowedLooks, TreeOrnamentData } from '@/Features/Admin/Seasons/tree/live/types';
+import { ORNAMENT_CATEGORIES } from '@/Features/Admin/Seasons/tree/ornament/types';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Features/Admin/Seasons/tree/live/useSeasonTreeChannel', () => ({
@@ -50,16 +50,18 @@ const ornament = (overrides: Partial<TreeOrnamentData> = {}): TreeOrnamentData =
 const EVERYONE: AllowedLooks = { finish: ['plywood'], cord: ['twine'], border: ['straw'] };
 
 /** Door 10 is today's and shut; door 3 was opened; door 11 is tomorrow's. */
-const advent = (midnight = parseDate(`${todayIso()} 00:00`)!.getTime()) => ({
+const advent = (midnight = parseDate(`${todayIso()} 00:00`)!.getTime()): AdventData => ({
   today: 10,
   doors: Array.from({ length: 24 }, (_, index) => ({
     day: index + 1,
-    kind: index + 1 === 3 ? 'logo-coins' : null,
+    kind: index + 1 === 3 ? 'logo-varna' : null,
     opensAt: new Date(midnight + (index + 1 - 10) * 86_400_000).toISOString(),
     opened: index + 1 === 3,
-    empty: false,
+    empty: index + 1 >= 15,
   })),
 });
+
+const basicKinds = ORNAMENT_CATEGORIES.flatMap(category => category.kinds);
 
 const rewards = {
   personal: { unlocked: false, green: 1, total: 2 },
@@ -72,8 +74,13 @@ function mountPage(overrides: Record<string, unknown> = {}) {
       year: 2026,
       locked: false,
       ornaments: [ornament()],
+      emblems: {
+        'logo-turtle': { name: 'Klėja', description: 'A turtle in a Santa hat.', hung: 'hung Klėja' },
+        'logo-varna': { name: 'FsF crow', description: 'A crow with a red bow tie.', hung: 'hung the crow' },
+        'logo-ff': { name: 'FF SA robot', description: 'A little robot.', hung: 'hung the robot' },
+      },
       heartedIds: [],
-      mine: { ornament: null, allowedKinds: ['bulb', 'straw'], allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null },
+      mine: { ornament: null, allowedKinds: basicKinds, allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null },
       canModerate: false,
       me: { id: 'u1', name: 'Test User' },
       locksAt: '2026-12-24 00:00',
@@ -95,20 +102,29 @@ describe('ShowSeasonTree', () => {
     expect((ShowSeasonTree as { layout?: unknown }).layout).toBeUndefined();
   });
 
-  it('opens the whole collection from the box, customises there, and hangs from it', async () => {
-    const wrapper = mountPage();
+  it('shows the historic ornament only after its door opens, with dates for shut doors', async () => {
+    const wrapper = mountPage({
+      advent: advent(Date.parse('2026-12-10T00:00:00+02:00')),
+      mine: { ornament: null, allowedKinds: [...basicKinds, 'logo-varna'], allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null },
+    });
     const tile = (kind: string) => wrapper.find(`[data-slot="ornament-chooser"] button[data-kind="${kind}"]`);
 
     expect(wrapper.find('[data-slot="ornament-chooser"]').exists()).toBe(false);
-    await wrapper.find('[data-slot="ornament-box"]').trigger('click');
-    expect(wrapper.findAll('[data-slot="ornament-chooser"] button[data-kind]')).toHaveLength(8 + LOGO_KINDS.length);
-    expect(wrapper.findAll('[data-category="vusa"] button[data-kind^="logo-"]')).toHaveLength(LOGO_KINDS.length);
+    await wrapper.get('[data-slot="ornament-box"]').trigger('click');
+    expect(wrapper.findAll('[data-category="classic"] button[data-kind]')).toHaveLength(8);
+    expect(wrapper.findAll('[data-category="vusa"] button[data-kind]')).toHaveLength(7);
 
-    // Not yours yet: it stays unpicked and says where to find it.
-    await tile('logo-knf').trigger('click');
-    expect(tile('logo-knf').attributes('aria-disabled')).toBe('true');
-    expect(wrapper.find('[data-slot="ornament-locked-note"]').text()).toContain('season.tree.locked_kind');
+    const historic = wrapper.get('[data-category="historic"]');
+    expect(historic.findAll('button[data-kind]').map(option => option.attributes('data-kind'))).toEqual(['logo-varna']);
+    expect(historic.findAll('time')).toHaveLength(13);
+    expect(historic.get('time[datetime="2026-12-04T22:00:00.000Z"]').text()).toBe('gruodžio 5 d.');
+    expect(historic.text()).toContain('season.tree.coming_soon');
     expect(tile('bulb').attributes('aria-checked')).toBe('true');
+
+    await tile('logo-varna').trigger('click');
+    expect(tile('logo-varna').attributes('aria-checked')).toBe('true');
+    expect(tile('logo-varna').attributes('aria-label')).toBe('FsF crow');
+    expect(wrapper.get('[data-slot="ornament-customizer"]').text()).toContain('A crow with a red bow tie.');
 
     // Clicking the drawing, not just the tile edge, picks it; the customiser follows in the dialog.
     await tile('straw').find('[data-slot="tree-ornament"]').trigger('click');
@@ -121,9 +137,10 @@ describe('ShowSeasonTree', () => {
   });
 
   it('offers only the earned looks, saying exactly what a locked one still needs', async () => {
-    const wrapper = mountPage({ rewards, mine: { ornament: null, allowedKinds: ['bulb', 'logo-knf'], allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null } });
+    const wrapper = mountPage({ rewards, mine: { ornament: null, allowedKinds: ['bulb', 'logo-turtle'], allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null } });
     await wrapper.find('[data-slot="ornament-box"]').trigger('click');
-    await wrapper.find('[data-slot="ornament-chooser"] button[data-kind="logo-knf"]').trigger('click');
+    expect(wrapper.find('[data-category="historic"]').exists()).toBe(false);
+    await wrapper.get('[data-slot="ornament-chooser"] button[data-kind="logo-turtle"]').trigger('click');
     const option = (look: string, value: string) => wrapper.find(`[data-look="${look}"] [data-option="${value}"]`);
 
     await option('finish', 'gilded').trigger('click');
@@ -140,7 +157,7 @@ describe('ShowSeasonTree', () => {
   it('opens today\'s door, shows what was behind it and takes it to the box', async () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: true,
-      json: async () => ({ success: true, data: { day: 10, kind: 'logo-tf', opened_at: '2026-12-10T09:00:00+02:00', allowedKinds: ['bulb', 'straw', 'logo-tf'] } }),
+      json: async () => ({ success: true, data: { day: 10, kind: 'logo-ff', opened_at: '2026-12-10T09:00:00+02:00', allowedKinds: ['bulb', 'straw', 'logo-ff'] } }),
     } as Response);
     const wrapper = mountPage({ advent: advent() });
     const door = (day: number) => wrapper.find(`[data-slot="advent-calendar"] [data-day="${day}"]`);
@@ -165,9 +182,10 @@ describe('ShowSeasonTree', () => {
     }));
     // Once the door has swung, the found ornament is shown up close in its own dialog.
     await vi.waitFor(() => expect(wrapper.find('[data-slot="advent-inspect"]').text()).toContain('season.calendar.found'), { timeout: 5000 });
+    expect(wrapper.get('[data-slot="advent-inspect"]').text()).toContain('A little robot.');
 
     await wrapper.find('[data-slot="advent-choose"]').trigger('click');
-    expect(wrapper.find('[data-slot="ornament-chooser"] button[data-kind="logo-tf"]').attributes('aria-checked')).toBe('true');
+    expect(wrapper.find('[data-slot="ornament-chooser"] button[data-kind="logo-ff"]').attributes('aria-checked')).toBe('true');
     fetch.mockRestore();
   });
 
@@ -175,7 +193,7 @@ describe('ShowSeasonTree', () => {
     expect(mountPage({ advent: advent() }).find('[data-slot="advent-launcher"]').attributes('data-waiting')).toBe('true');
 
     const allOpen = advent();
-    allOpen.doors = allOpen.doors.map(door => (Date.parse(door.opensAt) <= Date.now() ? { ...door, opened: true, kind: 'logo-kd' } : door));
+    allOpen.doors = allOpen.doors.map(door => (Date.parse(door.opensAt) <= Date.now() ? { ...door, opened: true, kind: 'logo-ff' } : door));
     expect(mountPage({ advent: allOpen }).find('[data-slot="advent-launcher"]').attributes('data-waiting')).toBeUndefined();
   });
 

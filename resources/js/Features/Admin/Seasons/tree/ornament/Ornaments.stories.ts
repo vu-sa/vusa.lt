@@ -3,10 +3,13 @@ import { expect, waitFor } from 'storybook/test';
 
 import OrnamentPreview from '../panel/OrnamentPreview.vue';
 
+import { ornamentText } from './ornamentText';
+import { sampleAdventRoster } from './sampleAdventRoster';
+import { sampleEmblems } from './sampleEmblems';
 import OrnamentCard from './OrnamentCard.vue';
 import { BORDERS, CORDS, FINISHES, PREMIUM_TIERS } from './premium';
 import TreeOrnament from './TreeOrnament.vue';
-import { LOGO_KINDS, ORNAMENT_CATEGORIES } from './types';
+import { LOGO_KINDS, OPEN_LOGO_KINDS, ORNAMENT_CATEGORIES } from './types';
 
 const meta: Meta = {
   title: 'Seasons/Eglutė/Žaisliukai',
@@ -17,13 +20,15 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
+const ornamentName = (kind: string) => ornamentText(kind, 'kind', sampleEmblems);
+
 const dark = { surface: 'admin', theme: 'dark' } as const;
 
-/** The whole collection as the picker groups it. */
+/** The ornaments available to everyone, grouped as in the picker. */
 export const Collection: Story = {
   render: () => ({
     components: { OrnamentPreview },
-    setup: () => ({ categories: ORNAMENT_CATEGORIES }),
+    setup: () => ({ ornamentName, categories: ORNAMENT_CATEGORIES }),
     template: `
       <div class="flex flex-col gap-6 p-6">
         <section v-for="category in categories" :key="category.key">
@@ -31,14 +36,14 @@ export const Collection: Story = {
           <div class="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-3">
             <figure v-for="kind in category.kinds" :key="kind" :data-kind="kind" class="flex flex-col items-center gap-1 border border-border bg-background p-2">
               <OrnamentPreview :kind class="size-24" />
-              <figcaption class="text-center text-xs text-muted-foreground">{{ $t('season.tree.kind_' + kind) }}</figcaption>
+              <figcaption class="text-center text-xs text-muted-foreground">{{ ornamentName(kind) }}</figcaption>
             </figure>
           </div>
         </section>
       </div>`,
   }),
   play: async ({ canvasElement }) => {
-    for (const kind of LOGO_KINDS) {
+    for (const kind of OPEN_LOGO_KINDS) {
       await waitFor(() => expect(canvasElement.querySelector(`[data-kind="${kind}"] [data-logo="${kind}"]`)).not.toBeNull());
     }
   },
@@ -46,20 +51,37 @@ export const Collection: Story = {
 
 export const CollectionDark: Story = { ...Collection, globals: dark };
 
+export const CalendarOrder: Story = {
+  name: 'Kalendoriaus eilė',
+  render: () => ({
+    components: { OrnamentPreview },
+    setup: () => ({ ornamentName, roster: sampleAdventRoster }),
+    template: `
+      <ol class="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-3 p-6">
+        <li v-for="(kind, index) in roster" :key="index" class="flex flex-col items-center gap-1 border border-border bg-background p-2">
+          <span class="font-semibold tabular-nums">{{ index + 1 }}</span>
+          <OrnamentPreview v-if="kind" :kind class="size-24" />
+          <span v-else aria-hidden="true" class="grid size-24 place-items-center text-muted-foreground">—</span>
+          <span class="text-center text-xs text-muted-foreground">{{ kind ? ornamentName(kind) : $t('season.tree.coming_soon') }}</span>
+        </li>
+      </ol>`,
+  }),
+};
+
 /** The VU SA logo cut-outs large, then at the size they hang on the tree. */
 export const LogoCutouts: Story = {
   render: () => ({
     components: { TreeOrnament },
-    setup: () => ({ kinds: LOGO_KINDS }),
+    setup: () => ({ ornamentName, kinds: LOGO_KINDS }),
     template: `
       <div class="flex flex-col gap-6 bg-muted/40 p-6">
         <div class="flex flex-wrap gap-4">
-          <svg v-for="kind in kinds" :key="kind" viewBox="-36 -6 72 72" class="size-40" role="img" :aria-label="$t('season.tree.kind_' + kind)">
+          <svg v-for="kind in kinds" :key="kind" viewBox="-36 -6 72 72" class="size-40" role="img" :aria-label="ornamentName(kind)">
             <TreeOrnament :anchor="{ x: 0, y: -6 }" :thread="6" :kind :radius="24" />
           </svg>
         </div>
         <div class="flex flex-wrap gap-2">
-          <svg v-for="kind in kinds" :key="kind" viewBox="-36 -6 72 72" class="size-14" role="img" :aria-label="$t('season.tree.kind_' + kind)">
+          <svg v-for="kind in kinds" :key="kind" viewBox="-36 -6 72 72" class="size-14" role="img" :aria-label="ornamentName(kind)">
             <TreeOrnament :anchor="{ x: 0, y: -6 }" :thread="6" :kind :radius="24" />
           </svg>
         </div>
@@ -73,10 +95,10 @@ export const LogoCutoutsDark: Story = { ...LogoCutouts, globals: dark };
 export const Materials: Story = {
   render: () => ({
     components: { TreeOrnament },
-    setup: () => ({ kinds: ['bulb', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird'] as const }),
+    setup: () => ({ ornamentName, kinds: ['bulb', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird'] as const }),
     template: `
       <div class="flex flex-wrap gap-4 bg-muted/40 p-6">
-        <svg v-for="kind in kinds" :key="kind" viewBox="-40 -6 80 96" class="h-56 w-48" role="img" :aria-label="$t('season.tree.kind_' + kind)">
+        <svg v-for="kind in kinds" :key="kind" viewBox="-40 -6 80 96" class="h-56 w-48" role="img" :aria-label="ornamentName(kind)">
           <TreeOrnament :anchor="{ x: 0, y: -6 }" :thread="6" :kind color="#3f86c9" :radius="26" />
         </svg>
       </div>`,
@@ -92,6 +114,7 @@ export const PremiumLooks: Story = {
   render: () => ({
     components: { TreeOrnament, OrnamentCard },
     setup: () => ({
+      ornamentName,
       logos: ['logo-turtle', 'logo-knf', 'logo-fiesta', 'logo-vm-sa', 'logo-coins'] as const,
       FINISHES,
       CORDS,
@@ -108,7 +131,7 @@ export const PremiumLooks: Story = {
               <p class="text-[0.7rem] text-muted-foreground">{{ $t('season.tree.tier_' + tier('finish', finish)) }}</p>
             </figure>
             <template v-for="kind in logos" :key="kind">
-              <svg v-for="finish in FINISHES" :key="kind + finish" viewBox="-36 -6 72 72" class="size-36 overflow-visible" role="img" :aria-label="$t('season.tree.kind_' + kind) + ', ' + $t('season.tree.finish_' + finish)">
+              <svg v-for="finish in FINISHES" :key="kind + finish" viewBox="-36 -6 72 72" class="size-36 overflow-visible" role="img" :aria-label="ornamentName(kind) + ', ' + $t('season.tree.finish_' + finish)">
                 <TreeOrnament :anchor="{ x: 0, y: -6 }" :thread="6" :kind :finish :radius="24" />
               </svg>
             </template>
@@ -129,7 +152,7 @@ export const PremiumLooks: Story = {
         <section class="flex flex-wrap gap-4">
           <figure v-for="border in BORDERS" :key="border" class="m-0 w-64">
             <div class="relative h-40">
-              <OrnamentCard :name="$t('season.tree.kind_logo-turtle')" tenant="VU SA MIF" hung-at="2026-12-03T10:00:00+02:00" greeting="Gražių švenčių visiems!" :x="128" :y="160" :border />
+              <OrnamentCard :name="ornamentName('logo-turtle')" tenant="VU SA MIF" hung-at="2026-12-03T10:00:00+02:00" greeting="Gražių švenčių visiems!" :x="128" :y="160" :border />
             </div>
             <figcaption class="text-center text-xs font-semibold">{{ $t('season.tree.border_' + border) }}</figcaption>
             <p class="text-center text-[0.7rem] text-muted-foreground">{{ $t('season.tree.tier_' + tier('border', border)) }}</p>

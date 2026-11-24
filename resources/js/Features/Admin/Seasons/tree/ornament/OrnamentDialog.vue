@@ -52,8 +52,8 @@
                 </div>
               </div>
               <DialogDescription>
-                <span class="font-semibold text-foreground">{{ $t(`season.tree.kind_${ornament.kind}`) }}</span>
-                · {{ $t(`season.tree.desc_${ornament.kind}`) }}
+                <span class="font-semibold text-foreground">{{ ornamentText(ornament.kind, 'kind') }}</span>
+                · {{ ornamentText(ornament.kind, 'desc') }}
               </DialogDescription>
             </DialogHeader>
 
@@ -181,8 +181,11 @@ import { formatNearDate } from '@/Utils/dateTime';
 import type { SeasonRewardsData, TreeOrnamentData } from '../live/types';
 import { tierText } from '../panel/tierText';
 import CardBand from './CardBand.vue';
+import { useOrnamentText } from './ornamentText';
 import { BORDERS, CARD_FRAME, tierOf, type CardBorder } from './premium';
 import TreeOrnament from './TreeOrnament.vue';
+
+const ornamentText = useOrnamentText();
 
 const props = withDefaults(defineProps<{
   /** The ornament to show; the dialog is open while there is one. */

@@ -98,11 +98,12 @@
 import { Head } from '@inertiajs/vue3';
 import { useIntervalFn } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, provide, ref, toRef, useTemplateRef } from 'vue';
 
 import type { SeasonTreeProps } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
 import { useSeasonTree } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
 import AdventLauncher from '@/Features/Admin/Seasons/tree/calendar/AdventLauncher.vue';
+import { emblemTextsKey, type EmblemTexts } from '@/Features/Admin/Seasons/tree/ornament/ornamentText';
 import TreePanel from '@/Features/Admin/Seasons/tree/panel/TreePanel.vue';
 import ForestBackdrop from '@/Features/Admin/Seasons/weather/ForestBackdrop.vue';
 import TreeCountdown from '@/Features/Admin/Seasons/tree/TreeCountdown.vue';
@@ -118,12 +119,15 @@ import { isSameDay } from '@/Utils/dateTime';
 defineOptions({ layout: undefined });
 
 const props = defineProps<SeasonTreeProps & {
+  emblems: EmblemTexts;
   locksAt?: string | null;
   /** 0 at the season's start, 1 at the lock: how much snow has settled. */
   snowCover?: number;
   /** Preview only (Storybook): weather to show instead of fetching the chosen city's. */
   weather?: SeasonWeather | null;
 }>();
+
+provide(emblemTextsKey, toRef(props, 'emblems'));
 
 const tree = useSeasonTree(props);
 const sky = useSeasonWeather(() => !props.locked && props.weather === undefined);

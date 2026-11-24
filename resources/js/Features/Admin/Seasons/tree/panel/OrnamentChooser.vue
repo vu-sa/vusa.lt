@@ -1,82 +1,68 @@
 <template>
   <TooltipProvider :delay-duration="150">
     <div class="flex min-h-0 flex-col gap-3" data-slot="ornament-chooser">
-      <!-- On wide screens the collection takes the column's full height and scrolls on its own. -->
       <div class="-mr-2 flex min-h-0 flex-col gap-8 pr-2 md:flex-1 md:overflow-y-auto" data-slot="ornament-collection">
-        <section v-for="category in ORNAMENT_CATEGORIES" :key="category.key" :data-category="category.key">
-          <h3 class="mb-3 flex items-baseline gap-2 text-xs font-semibold">
+        <section v-for="category in categories" :key="category.key" :data-category="category.key">
+          <h3 class="mb-3 text-xs font-semibold">
             {{ $t(`season.tree.category_${category.key}`) }}
-            <span v-if="category.upcoming" class="font-normal text-muted-foreground">{{ $t('season.tree.coming_soon') }}</span>
           </h3>
 
           <div
             class="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-2"
-            :role="category.kinds.length > 0 ? 'radiogroup' : undefined"
-            :aria-label="$t(`season.tree.category_${category.key}`)"
+            :role="category.hasChoices ? 'radiogroup' : undefined"
+            :aria-label="category.hasChoices ? $t(`season.tree.category_${category.key}`) : undefined"
           >
-            <Tooltip v-for="option in category.kinds" :key="option">
-              <TooltipTrigger as-child>
-                <button
-                  type="button"
-                  role="radio"
-                  :aria-checked="kind === option"
-                  :aria-disabled="!isAllowed(option) || undefined"
-                  :aria-label="$t(`season.tree.kind_${option}`)"
-                  :data-kind="option"
-                  :data-locked="!isAllowed(option) || undefined"
-                  :class="[
-                    'relative aspect-square border p-1.5 transition-colors',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                    !isAllowed(option)
-                      ? 'cursor-not-allowed border-dashed border-border bg-muted/40'
-                      : kind === option ? 'border-brand bg-brand/5' : 'border-border bg-background hover:border-foreground/40',
-                  ]"
-                  @click="choose(option)"
-                >
-                  <OrnamentPreview :kind="option" :color :second-color="secondColor" :class="['size-full', isAllowed(option) ? undefined : 'opacity-35 grayscale']" />
-                  <Lock v-if="!isAllowed(option)" class="absolute top-1 right-1 size-3 text-muted-foreground" aria-hidden="true" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent class="max-w-56">
-                <p class="font-semibold">
-                  {{ $t(`season.tree.kind_${option}`) }}
-                </p>
-                <p v-if="!isAllowed(option)">
-                  {{ $t('season.tree.locked_kind') }}
-                </p>
-              </TooltipContent>
-            </Tooltip>
-
-            <!-- Room kept for ornaments still being drawn. -->
-            <span
-              v-for="slot in category.upcoming ?? 0"
-              :key="`upcoming-${slot}`"
-              class="flex aspect-square items-center justify-center border border-dashed border-border/70 text-muted-foreground/50"
-              aria-hidden="true"
-              data-slot="ornament-upcoming"
-            >
-              <Sparkle class="size-3.5" />
-            </span>
+            <template v-for="tile in category.tiles" :key="tile.key">
+              <Tooltip v-if="tile.kind !== null">
+                <TooltipTrigger as-child>
+                  <button
+                    type="button"
+                    role="radio"
+                    :aria-checked="kind === tile.kind"
+                    :aria-label="ornamentText(tile.kind, 'kind')"
+                    :data-kind="tile.kind"
+                    :class="[
+                      'relative aspect-square border p-1.5 transition-colors',
+                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                      kind === tile.kind ? 'border-brand bg-brand/5' : 'border-border bg-background hover:border-foreground/40',
+                    ]"
+                    @click="choose(tile.kind)"
+                  >
+                    <OrnamentPreview :kind="tile.kind" :color :second-color="secondColor" class="size-full" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent class="max-w-56">
+                  {{ ornamentText(tile.kind, 'kind') }}
+                </TooltipContent>
+              </Tooltip>
+              <div
+                v-else
+                class="flex aspect-square flex-col items-center justify-center gap-1 border border-dashed border-border bg-muted/40 p-1 text-center text-xs text-muted-foreground"
+              >
+                <template v-if="tile.opensAt">
+                  <Lock class="size-3.5" aria-hidden="true" />
+                  <time :datetime="tile.opensAt" class="first-letter:uppercase">{{ formatDate(tile.opensAt, { format: 'short', locale: getActiveLanguage() }) }}</time>
+                </template>
+                <span v-else>{{ $t('season.tree.coming_soon') }}</span>
+              </div>
+            </template>
           </div>
         </section>
       </div>
-
-      <!-- On touch there is no hover: tapping a locked one says who it is for. -->
-      <p v-if="lockedPicked" class="flex items-start gap-1.5 text-xs text-muted-foreground" data-slot="ornament-locked-note" aria-live="polite">
-        <Lock class="mt-px size-3.5 shrink-0" aria-hidden="true" />
-        {{ $t('season.tree.locked_kind') }}
-      </p>
     </div>
   </TooltipProvider>
 </template>
 
 <script setup lang="ts">
-import { Lock, Sparkle } from '@lucide/vue';
-import { trans as $t } from 'laravel-vue-i18n';
-import { ref } from 'vue';
+import { Lock } from '@lucide/vue';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
+import { formatDate } from '@/Utils/dateTime';
 
+import type { AdventDoorData } from '../live/types';
+import { useOrnamentText } from '../ornament/ornamentText';
 import { ORNAMENT_CATEGORIES, type OrnamentKind } from '../ornament/types';
 import OrnamentPreview from './OrnamentPreview.vue';
 
@@ -84,17 +70,40 @@ const props = defineProps<{
   allowedKinds: OrnamentKind[];
   color: string | null;
   secondColor?: string | null;
+  doors?: AdventDoorData[];
 }>();
 
 const kind = defineModel<OrnamentKind>('kind', { required: true });
-
-const lockedPicked = ref(false);
-
+const ornamentText = useOrnamentText();
 const isAllowed = (option: OrnamentKind) => props.allowedKinds.includes(option);
 
-const choose = (option: OrnamentKind) => {
-  lockedPicked.value = !isAllowed(option);
-  if (!lockedPicked.value) {
+interface Tile {
+  key: string | number;
+  kind: OrnamentKind | null;
+  opensAt: string | null;
+}
+
+const categories = computed(() => {
+  const groups: { key: string; tiles: Tile[] }[] = ORNAMENT_CATEGORIES.map(category => ({
+    key: category.key,
+    tiles: category.kinds.filter(isAllowed).map(option => ({ key: option, kind: option, opensAt: null })),
+  }));
+
+  if (props.doors) {
+    const tiles = props.doors.flatMap((door): Tile[] => {
+      if (door.empty || !door.opened) {
+        return [{ key: door.day, kind: null, opensAt: door.empty ? null : door.opensAt }];
+      }
+
+      return door.kind && isAllowed(door.kind) ? [{ key: door.day, kind: door.kind, opensAt: null }] : [];
+    });
+    groups.push({ key: 'historic', tiles });
+  }
+
+  return groups.map(group => ({ ...group, hasChoices: group.tiles.some(tile => tile.kind !== null) }));
+});
+const choose = (option: OrnamentKind | null) => {
+  if (option !== null) {
     kind.value = option;
   }
 };

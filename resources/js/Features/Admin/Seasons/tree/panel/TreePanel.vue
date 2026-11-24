@@ -97,7 +97,7 @@
         <div class="flex min-w-0 flex-1 flex-col gap-2">
           <div>
             <p class="text-sm font-semibold" data-slot="tree-yours-kind">
-              {{ $t(`season.tree.kind_${canMove ? draft.kind : mine.ornament?.kind ?? draft.kind}`) }}
+              {{ ornamentText(canMove ? draft.kind : mine.ornament?.kind ?? draft.kind, 'kind') }}
             </p>
             <p class="text-xs text-muted-foreground">
               <template v-if="mine.adjustUntil && isFuture(mine.adjustUntil)">
@@ -133,7 +133,13 @@
             <DialogDescription>{{ $t('season.tree.choose_description') }}</DialogDescription>
           </DialogHeader>
           <div class="-mx-1 grid min-h-0 flex-1 gap-8 overflow-y-auto px-1 md:grid-cols-2 md:gap-10 md:overflow-hidden">
-            <OrnamentChooser v-model:kind="working.kind" :color="working.color" :second-color="working.second_color" :allowed-kinds="allowedKinds" />
+            <OrnamentChooser
+              v-model:kind="working.kind"
+              :color="working.color"
+              :second-color="working.second_color"
+              :allowed-kinds="allowedKinds"
+              :doors="advent?.doors"
+            />
             <OrnamentCustomizer
               v-model:color="working.color"
               v-model:second-color="working.second_color"
@@ -247,7 +253,7 @@
             <span class="flex min-w-0 flex-col gap-0.5">
               <span class="text-sm">
                 <span class="font-semibold">{{ ornament.user.name }}</span>
-                {{ $t(`season.tree.hung_${ornament.kind}`) }}
+                {{ ornamentText(ornament.kind, 'hung') }}
               </span>
               <span class="text-xs text-muted-foreground">
                 <template v-if="ornament.tenant">{{ ornament.tenant }} · </template>{{ formatNearDate(ornament.hung_at) }}
@@ -293,6 +299,7 @@ import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { formatNearDate, formatTime } from '@/Utils/dateTime';
 
+import { useOrnamentText } from '../ornament/ornamentText';
 import type { OrnamentKind } from '../ornament/types';
 import { BULB_SWATCHES } from '../ornament/types';
 import AdventCalendar from '../calendar/AdventCalendar.vue';
@@ -303,6 +310,8 @@ import OrnamentBox from './OrnamentBox.vue';
 import OrnamentChooser from './OrnamentChooser.vue';
 import OrnamentCustomizer from './OrnamentCustomizer.vue';
 import OrnamentPreview from './OrnamentPreview.vue';
+
+const ornamentText = useOrnamentText();
 
 const props = defineProps<{
   year: number;
