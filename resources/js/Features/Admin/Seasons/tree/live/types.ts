@@ -50,7 +50,8 @@ export interface SeasonTreeMine {
 
 /** Someone else carrying an ornament right now (whispered, never stored). */
 export interface CarriedOrnament extends OrnamentDraft {
-  user: { id: string; name: string };
+  /** `alias`: the carrier chose to play as the turtle; `id` is then a per-visit one. */
+  user: { id: string; name: string; alias?: boolean };
   x: number;
   y: number;
 }

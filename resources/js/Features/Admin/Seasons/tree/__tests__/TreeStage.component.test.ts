@@ -94,6 +94,17 @@ describe('TreeStage', () => {
     expect(hungLabels(mountStage({ carried: [carriedBy('them')] }))).toEqual(['season.tree.yours']);
   });
 
+  it('shows the turtle over a carry played as the turtle, and lifts nobody\'s ornament', async () => {
+    const turtle: CarriedOrnament = { ...carriedBy('turtle-abc'), user: { id: 'turtle-abc', name: 'season.tree.alias_name', alias: true } };
+    const wrapper = mountStage();
+    await wrapper.setProps({ carried: [turtle] });
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    await flushPromises();
+
+    expect(wrapper.find('[data-slot="carried-turtle"]').exists()).toBe(true);
+    expect(hungLabels(wrapper)).toHaveLength(2);
+  });
+
   describe('carrying with the keyboard', () => {
     const control = (wrapper: ReturnType<typeof mount>) => wrapper.get('[data-slot="tree-placement-control"]');
 

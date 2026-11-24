@@ -129,6 +129,28 @@ describe('seasonal decorations', function (): void {
     });
 });
 
+describe('season tree alias', function (): void {
+    test('defaults to off', function (): void {
+        expect($this->user->ui_preferences['season_tree_alias'])->toBeFalse();
+    });
+
+    test('the endpoint saves the preference', function (bool $on): void {
+        $this->user->setSeasonTreeAlias(! $on);
+
+        asUser($this->user)->patchJson(route('api.v1.admin.user-preferences.update'), [
+            'season_tree_alias' => $on,
+        ])->assertNoContent();
+
+        expect($this->user->fresh()->ui_preferences['season_tree_alias'])->toBe($on);
+    })->with([false, true]);
+
+    test('rejects a non-boolean preference with 422', function (): void {
+        asUser($this->user)->patchJson(route('api.v1.admin.user-preferences.update'), [
+            'season_tree_alias' => 'maybe',
+        ])->assertUnprocessable()->assertJsonValidationErrors('season_tree_alias');
+    });
+});
+
 describe('seasonal weather', function (): void {
     test('defaults to true', function (): void {
         expect($this->user->ui_preferences['seasonal_weather'])->toBeTrue();

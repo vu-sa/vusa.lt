@@ -68,7 +68,7 @@ class SeasonTreeController extends AdminController
             'advent' => $live ? $this->advent($tree, $user, $now) : null,
             'canModerate' => $user->isSuperAdmin(),
             'stringLength' => ['min' => TreeOrnament::MIN_STRING_LENGTH, 'max' => TreeOrnament::MAX_STRING_LENGTH],
-            'me' => ['id' => $user->id, 'name' => $user->name],
+            'me' => ['id' => $user->id, 'name' => $user->name, 'alias' => ($user->ui_preferences['season_tree_alias'] ?? false) === true],
         ]);
     }
 

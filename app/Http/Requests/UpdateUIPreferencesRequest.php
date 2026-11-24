@@ -27,6 +27,7 @@ class UpdateUIPreferencesRequest extends FormRequest
         return [
             'seasonal_decorations' => ['sometimes', 'boolean'],
             'seasonal_weather' => ['sometimes', 'boolean'],
+            'season_tree_alias' => ['sometimes', 'boolean'],
             'pinned_pages' => ['nullable', 'array'],
             'pinned_pages.*.route' => ['required_with:pinned_pages', 'string'],
             'pinned_pages.*.params' => ['nullable', 'array'],

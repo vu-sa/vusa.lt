@@ -22,6 +22,7 @@ trait HasUIPreferences
             'recent_pages' => [],
             'seasonal_decorations' => true,
             'seasonal_weather' => true,
+            'season_tree_alias' => false,
         ];
     }
 
@@ -139,6 +140,11 @@ trait HasUIPreferences
     public function setSeasonalWeather(bool $on): void
     {
         $this->saveUiPreferences('seasonal_weather', fn (): bool => $on);
+    }
+
+    public function setSeasonTreeAlias(bool $on): void
+    {
+        $this->saveUiPreferences('season_tree_alias', fn (): bool => $on);
     }
 
     /** Saves quietly under a row lock so concurrent preference writes survive. */

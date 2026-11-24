@@ -32,6 +32,16 @@ test('a plain member opens the current tree during the season', function (): voi
             ->where('locked', false));
 });
 
+test('the page says whether you play as the turtle', function (bool $alias): void {
+    travelToVilnius('2026-12-10 12:00');
+    $this->user->setSeasonTreeAlias($alias);
+
+    asUser($this->user)->get(route('seasonTree.show'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('me.id', $this->user->id)
+            ->where('me.alias', $alias));
+})->with([true, false]);
+
 test('the tree reports locked from Christmas Day onwards', function (): void {
     travelToVilnius('2026-12-25 00:00');
 

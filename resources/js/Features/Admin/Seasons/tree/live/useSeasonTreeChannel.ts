@@ -22,7 +22,7 @@ export interface SeasonTreeChannelHandlers {
   onHearts?: (update: { id: string; hearts: number }) => void;
   onCarry?: (carried: CarriedOrnament) => void;
   onDrop?: (userId: string) => void;
-  onPoke?: (poke: { id: string; direction: number; by?: string }) => void;
+  onPoke?: (poke: { id: string; direction: number; by?: string; alias?: boolean }) => void;
 }
 
 /**
@@ -66,7 +66,7 @@ export function useSeasonTreeChannel(year: number, handlers: SeasonTreeChannelHa
         .listen('.ornament.hearts', (update: { id: string; hearts: number }) => handlers.onHearts?.(update))
         .listenForWhisper('carry', (carried: CarriedOrnament) => handlers.onCarry?.(carried))
         .listenForWhisper('drop', ({ userId }: { userId: string }) => handlers.onDrop?.(userId))
-        .listenForWhisper('poke', (poke: { id: string; direction: number; by?: string }) => handlers.onPoke?.(poke));
+        .listenForWhisper('poke', (poke: { id: string; direction: number; by?: string; alias?: boolean }) => handlers.onPoke?.(poke));
       isConnected.value = true;
     }
     catch (error) {
@@ -85,8 +85,8 @@ export function useSeasonTreeChannel(year: number, handlers: SeasonTreeChannelHa
 
   const whisperCarry = useThrottleFn((carried: CarriedOrnament) => channel?.whisper('carry', carried), () => carryInterval(members.value.length), true);
   const whisperDrop = (userId: string) => channel?.whisper('drop', { userId });
-  /** `by` puts a face to the poke on the others' screens. */
-  const whisperPoke = (id: string, direction: number, by: string) => channel?.whisper('poke', { id, direction, by });
+  /** `by` puts a face to the poke on the others' screens; `alias` makes that face the turtle. */
+  const whisperPoke = (id: string, direction: number, by: string, alias = false) => channel?.whisper('poke', { id, direction, by, ...(alias ? { alias } : {}) });
   const socketId = (): string | null => echo?.socketId() ?? null;
 
   onUnmounted(disconnect);

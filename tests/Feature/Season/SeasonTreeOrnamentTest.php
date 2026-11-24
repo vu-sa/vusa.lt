@@ -393,7 +393,7 @@ test('page props include my ornament windows hearts kinds and identity', functio
         ->where('mine.adjustUntil', '2026-12-10T12:05:00+02:00')
         ->where('mine.rehangAt', '2026-12-11T12:00:00+02:00')
         ->where('canModerate', false)->where('stringLength', ['min' => 24, 'max' => 74])
-        ->where('me', ['id' => $user->id, 'name' => $user->name]));
+        ->where('me', ['id' => $user->id, 'name' => $user->name, 'alias' => false]));
 });
 
 test('a page without my ornament has null windows and an empty tree', function (): void {

@@ -60,6 +60,15 @@
             font-size="20"
             style="fill: var(--foreground); stroke: var(--background); stroke-width: 5px; paint-order: stroke"
           >{{ other.carried.user.name }}</text>
+          <image
+            v-if="other.carried.user.alias"
+            :href="TURTLE_FACE"
+            :x="other.anchor.x - 16"
+            :y="other.anchor.y - 62"
+            width="32"
+            height="28"
+            data-slot="carried-turtle"
+          />
         </g>
 
         <TreeOrnament
@@ -83,7 +92,16 @@
               <circle r="15" />
             </clipPath>
             <circle r="17" style="fill: var(--background); stroke: var(--season-straw)" stroke-width="2" />
-            <image v-if="face.photo" :href="face.photo" x="-15" y="-15" width="30" height="30" preserveAspectRatio="xMidYMid slice" :clip-path="`url(#${uid}-face-${face.key})`" />
+            <image
+              v-if="face.photo"
+              :href="face.photo"
+              x="-15"
+              y="-15"
+              width="30"
+              height="30"
+              :preserveAspectRatio="face.turtle ? 'xMidYMid meet' : 'xMidYMid slice'"
+              :clip-path="`url(#${uid}-face-${face.key})`"
+            />
             <text v-else text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" style="fill: var(--foreground)">{{ face.initials }}</text>
           </g>
         </g>
@@ -196,7 +214,7 @@ const props = defineProps<{
   carrying: boolean;
   draft: OrnamentDraft;
   /** The latest poke from someone else, to swing that ornament here too. */
-  poke: { id: string; direction: number; at: number; by?: string } | null;
+  poke: { id: string; direction: number; at: number; by?: string; alias?: boolean } | null;
   /** Pin this ornament's card from outside, e.g. from the greetings list. */
   focus?: string | null;
   /** Snow settled on the branches, 0–1. */
@@ -276,7 +294,9 @@ watch(() => props.ornaments.map(ornament => [ornament.id, ornament.hearts] as co
 });
 
 /** Faces of others floating up from what they touched; one per person and ornament every few seconds. */
-const floatingFaces = ref<{ key: number; x: number; y: number; photo: string | null; initials: string }[]>([]);
+const floatingFaces = ref<{ key: number; x: number; y: number; photo: string | null; initials: string; turtle: boolean }[]>([]);
+/** Whoever plays as the turtle shows its face instead of their own. */
+const TURTLE_FACE = '/logos/emblems/turtle-santa.svg';
 const lastFace = new Map<string, number>();
 let faceKey = 0;
 const FACE_GAP_MS = 3000;
@@ -310,9 +330,11 @@ watch(() => (props.members ?? []).map(member => member.profile_photo_path), (url
   }
 }, { immediate: true });
 
-const showFace = async (id: string, by: string) => {
+const showFace = async (id: string, by: string, turtle = false) => {
   const ornament = props.ornaments.find(candidate => candidate.id === id);
-  const member = (props.members ?? []).find(candidate => candidate.id === by);
+  const member = turtle
+    ? { name: $t('season.tree.alias_name'), profile_photo_path: TURTLE_FACE }
+    : (props.members ?? []).find(candidate => candidate.id === by);
   const now = Date.now();
   if (!ornament || !member || now - (lastFace.get(`${by}:${id}`) ?? 0) < FACE_GAP_MS) {
     return;
@@ -325,7 +347,7 @@ const showFace = async (id: string, by: string) => {
   // Placed after the wait, so the face rises from where the ornament hangs now.
   const seen = tree.value.project(toTree(ornament));
   const initials = member.name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
-  const face = { key: faceKey++, x: seen.x, y: seen.y + ornament.string_length - 4, photo, initials };
+  const face = { key: faceKey++, x: seen.x, y: seen.y + ornament.string_length - 4, photo, initials, turtle };
   floatingFaces.value = [...floatingFaces.value, face];
   setTimeout(() => {
     floatingFaces.value = floatingFaces.value.filter(other => other.key !== face.key);
@@ -378,7 +400,7 @@ watch(() => props.poke, (poke) => {
   }
   physics.push(poke.id, poke.direction, 'brush');
   if (poke.by && poke.by !== props.meId) {
-    void showFace(poke.id, poke.by);
+    void showFace(poke.id, poke.by, poke.alias === true);
   }
 });
 const glinting = ref<string | null>(null);

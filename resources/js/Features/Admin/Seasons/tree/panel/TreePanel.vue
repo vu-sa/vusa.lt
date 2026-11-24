@@ -27,6 +27,22 @@
           <UsersAvatarGroup :users="watchers" :max="5" :size="26" :clickable="false" />
         </div>
       </div>
+      <CheckControl
+        v-if="!locked"
+        :model-value="asTurtle"
+        size="sm"
+        class="mt-3 -mx-1 gap-3 px-1 py-2 hover:bg-transparent md:mx-0 md:px-0"
+        data-slot="tree-turtle"
+        @update:model-value="emit('turtle', $event)"
+      >
+        <span class="flex items-center gap-2.5">
+          <img :src="TURTLE_FACE" alt="" class="size-7 shrink-0 object-contain">
+          <span>
+            <span class="block text-sm">{{ $t('season.tree.alias_toggle') }}</span>
+            <span class="mt-0.5 block text-xs font-normal text-muted-foreground">{{ $t('season.tree.alias_hint') }}</span>
+          </span>
+        </span>
+      </CheckControl>
     </header>
 
     <!-- No pane of its own: one compact row, so the history below gets the room. -->
@@ -271,6 +287,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
+import CheckControl from '@/Components/Shared/CheckControl.vue';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { formatNearDate, formatTime } from '@/Utils/dateTime';
@@ -293,6 +310,8 @@ const props = defineProps<{
   backHref: string;
   ornamentCount: number;
   watchers: TreeMember[];
+  /** Playing as the turtle: others see it, not you, carrying and touching ornaments. */
+  asTurtle?: boolean;
   mine: SeasonTreeMine;
   allowedKinds: OrnamentKind[];
   carrying: boolean;
@@ -315,6 +334,9 @@ const props = defineProps<{
 
 const draft = defineModel<OrnamentDraft>('draft', { required: true });
 
+/** Public file, bound so the bundler leaves the path alone. */
+const TURTLE_FACE = '/logos/emblems/turtle-santa.svg';
+
 const emit = defineEmits<{
   start: [];
   cancel: [];
@@ -325,6 +347,7 @@ const emit = defineEmits<{
   /** Pointing at a line in the history points at its ornament on the tree. */
   inspect: [id: string];
   release: [id: string];
+  turtle: [on: boolean];
 }>();
 
 /** Frosted panes over the winter sky: still square and hairlined, but the forest shows through. */

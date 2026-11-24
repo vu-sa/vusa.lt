@@ -66,6 +66,7 @@
         :back-href="route('dashboard')"
         :ornament-count="tree.ornaments.value.length"
         :watchers="tree.members.value"
+        :as-turtle="tree.asTurtle.value"
         :mine="tree.mine.value"
         :allowed-kinds="tree.mine.value.allowedKinds"
         :carrying
@@ -80,6 +81,7 @@
         :open-door="tree.openDoor"
         :hearted="tree.hearted.value"
         :me-id="me.id"
+        @turtle="tree.setAsTurtle"
         @heart="tree.toggleHeart"
         @inspect="id => (pointedAt = id)"
         @release="id => pointedAt === id && (pointedAt = null)"

@@ -3,6 +3,8 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, reactive, ref } from 'vue';
 
 import type { CardBorder } from '../ornament/premium';
+import { apiRequest } from '@/Composables/useApi';
+
 import { STRING_LENGTH } from '../ornament/stringPhysics';
 import type { OrnamentKind } from '../ornament/types';
 import { BULB_SWATCHES, isLogoKind } from '../ornament/types';
@@ -20,8 +22,12 @@ export interface SeasonTreeProps {
   advent?: AdventData | null;
   rewards?: SeasonRewardsData | null;
   canModerate: boolean;
-  me: { id: string; name: string };
+  /** `alias`: carries and pokes go out as the turtle (`season_tree_alias` preference). */
+  me: { id: string; name: string; alias?: boolean };
 }
+
+/** An unseen turtle's carry is dropped after this much silence: it has no presence id to leave with. */
+const ALIAS_CARRY_TTL_MS = 10_000;
 
 /** Everything the tree page knows and does: the ornaments, your own, hearts and the live channel. */
 export function useSeasonTree(props: SeasonTreeProps) {
@@ -32,7 +38,14 @@ export function useSeasonTree(props: SeasonTreeProps) {
   const carried = reactive(new Map<string, CarriedOrnament>());
   const error = ref<string | null>(null);
   const busy = ref(false);
-  const pokes = ref<{ id: string; direction: number; at: number; by?: string } | null>(null);
+  const pokes = ref<{ id: string; direction: number; at: number; by?: string; alias?: boolean } | null>(null);
+  const asTurtle = ref(props.me.alias === true);
+  /** New each visit, so a turtle can't be matched to a person or to their hung ornament. */
+  const turtleId = `turtle-${Math.random().toString(36).slice(2, 10)}`;
+  const hand = computed(() => (asTurtle.value
+    ? { id: turtleId, name: $t('season.tree.alias_name'), alias: true }
+    : { id: props.me.id, name: props.me.name }));
+  const aliasTimers = new Map<string, ReturnType<typeof setTimeout>>();
   /** Ornaments hung or moved in the last few seconds, highlighted in the timeline as they arrive. */
   const fresh = ref(new Set<string>());
 
@@ -71,10 +84,16 @@ export function useSeasonTree(props: SeasonTreeProps) {
         ornaments.set(id, { ...ornament, hearts });
       }
     },
-    onCarry: carry => carried.set(carry.user.id, carry),
+    onCarry: (carry) => {
+      carried.set(carry.user.id, carry);
+      if (carry.user.alias) {
+        clearTimeout(aliasTimers.get(carry.user.id));
+        aliasTimers.set(carry.user.id, setTimeout(() => carried.delete(carry.user.id), ALIAS_CARRY_TTL_MS));
+      }
+    },
     onDrop: userId => carried.delete(userId),
-    onPoke: ({ id, direction, by }) => {
-      pokes.value = { id, direction, at: Date.now(), by };
+    onPoke: ({ id, direction, by, alias }) => {
+      pokes.value = { id, direction, at: Date.now(), by, alias };
     },
   });
 
@@ -123,7 +142,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
         },
       });
     }
-    channel.whisperDrop(props.me.id);
+    channel.whisperDrop(hand.value.id);
     return saved;
   };
 
@@ -179,9 +198,22 @@ export function useSeasonTree(props: SeasonTreeProps) {
     }
   };
 
-  const carry = (rest: { x: number; y: number }) => channel.whisperCarry({ ...draft, user: props.me, x: rest.x, y: rest.y });
-  const dropCarry = () => channel.whisperDrop(props.me.id);
-  const poke = (id: string, direction: number) => channel.whisperPoke(id, direction, props.me.id);
+  const carry = (rest: { x: number; y: number }) => channel.whisperCarry({ ...draft, user: hand.value, x: rest.x, y: rest.y });
+  const dropCarry = () => channel.whisperDrop(hand.value.id);
+  const poke = (id: string, direction: number) => channel.whisperPoke(id, direction, hand.value.id, asTurtle.value);
+
+  /** Saved like the other switches; the old identity's carry is dropped first so no ghost stays behind. */
+  const setAsTurtle = async (on: boolean) => {
+    if (on === asTurtle.value) {
+      return;
+    }
+    channel.whisperDrop(hand.value.id);
+    asTurtle.value = on;
+    const result = await apiRequest(route('api.v1.admin.user-preferences.update'), { method: 'PATCH', body: { season_tree_alias: on } });
+    if (!result.ok && asTurtle.value === on) {
+      asTurtle.value = !on;
+    }
+  };
 
   const list = computed(() => [...ornaments.values()]);
   /** Every hanging, newest first; the greeting rides along when there is one. */
@@ -206,6 +238,8 @@ export function useSeasonTree(props: SeasonTreeProps) {
     busy,
     pokes,
     members: channel.members,
+    asTurtle,
+    setAsTurtle,
     hang,
     greet,
     openDoor,

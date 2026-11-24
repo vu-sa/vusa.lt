@@ -14,6 +14,7 @@ interface User extends Omit<App.Entities.User, 'tenants' | 'ui_preferences'> {
   ui_preferences?: {
     seasonal_decorations?: boolean;
     seasonal_weather?: boolean;
+    season_tree_alias?: boolean;
     pinned_pages?: Array<{ route: string; params?: Record<string, unknown>; title?: string | null; url?: string | null }>;
     recent_pages?: Array<{ route: string; params?: Record<string, unknown>; title?: string; url?: string; visited_at: string }>;
   };
