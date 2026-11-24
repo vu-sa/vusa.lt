@@ -132,6 +132,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
     */
     Route::prefix('admin')->name('admin.')->middleware(['web', 'auth', 'throttle:admin'])->withoutMiddleware('throttle:api')->group(function (): void {
         Route::get('season-tree/weather', [SeasonTreeApiController::class, 'weather'])->name('seasonTree.weather');
+        Route::get('season-tree/badges', [SeasonTreeApiController::class, 'badges'])->name('seasonTree.badges');
         Route::middleware('throttle:seasonTree')->group(function (): void {
             Route::put('season-tree/{year}/ornament', [SeasonTreeApiController::class, 'save'])->whereNumber('year')->name('seasonTree.ornament.save');
             Route::patch('season-tree/{year}/ornament/greeting', [SeasonTreeApiController::class, 'greeting'])->whereNumber('year')->name('seasonTree.ornament.greeting');

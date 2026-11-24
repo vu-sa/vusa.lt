@@ -55,6 +55,10 @@ class SeasonTreeService
 
             $ornament->save();
 
+            if ($ornament->wasRecentlyCreated || $ornament->wasChanged(['kind', 'color', 'second_color', 'finish'])) {
+                DB::afterCommit(fn () => TreeOrnamentPresenter::forgetBadges($year));
+            }
+
             return $ornament;
         });
     }

@@ -14,6 +14,7 @@ use App\Models\TreeOrnament;
 use App\Services\CityWeather;
 use App\Services\SeasonTreeService;
 use App\Services\TreeOrnamentPresenter;
+use App\Support\Season;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -60,6 +61,13 @@ class SeasonTreeApiController extends ApiController
     public function weather(ShowSeasonWeatherRequest $request, CityWeather $weather): JsonResponse
     {
         return $this->jsonSuccess($weather->current($request->validated('city') ?? 'vilnius'));
+    }
+
+    public function badges(Season $season): JsonResponse
+    {
+        $current = $season->current();
+
+        return $this->jsonSuccess((object) ($current === null ? [] : TreeOrnamentPresenter::badges($current->year)));
     }
 
     private function saved(Request $request, TreeOrnament $ornament): JsonResponse

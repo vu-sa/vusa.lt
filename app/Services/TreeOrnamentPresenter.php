@@ -5,9 +5,39 @@ namespace App\Services;
 use App\Models\TreeOrnament;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class TreeOrnamentPresenter
 {
+    /** @return array<string, array{kind: string, color: string|null, second_color: string|null, finish: string}> */
+    public static function badges(int $year): array
+    {
+        return Cache::remember(self::badgeCacheKey($year), now()->addMinutes(5), function () use ($year): array {
+            $badges = [];
+
+            foreach (TreeOrnament::query()->where('year', $year)->get(['user_id', 'kind', 'color', 'second_color', 'finish']) as $ornament) {
+                $badges[(string) $ornament->user_id] = [
+                    'kind' => $ornament->kind,
+                    'color' => $ornament->color,
+                    'second_color' => $ornament->second_color,
+                    'finish' => $ornament->finish ?? 'plywood',
+                ];
+            }
+
+            return $badges;
+        });
+    }
+
+    public static function forgetBadges(int $year): void
+    {
+        Cache::forget(self::badgeCacheKey($year));
+    }
+
+    private static function badgeCacheKey(int $year): string
+    {
+        return "season:tree-badges:{$year}";
+    }
+
     /** @param Collection<int, TreeOrnament> $ornaments
      * @return list<array{id: string, user: array{id: string, name: string, profile_photo_path: string|null}, tenant: string|null, kind: string, color: string|null, second_color: string|null, finish: string, cord: string, border: string, string_length: int, x: float, y: float, greeting: string|null, greeting_hidden: bool, hearts: int, hung_at: string, greeting_original?: string|null}>
      */

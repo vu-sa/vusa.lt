@@ -31,6 +31,53 @@ function treeOrnamentInput(array $overrides = []): array
     return array_replace(['kind' => 'bulb', 'color' => '#c82032', 'string_length' => 54, 'x' => 0.5, 'y' => 0.6], $overrides);
 }
 
+test('signed-in users receive only the current tree badge looks keyed by user id', function (): void {
+    [$first, $second] = User::factory()->count(2)->create();
+    TreeOrnament::factory()->for($first)->create(['second_color' => '#3f86c9', 'greeting' => 'Hello']);
+    TreeOrnament::factory()->for($second)->create(['kind' => 'logo-turtle', 'color' => null, 'finish' => 'gilded']);
+    TreeOrnament::factory()->for($first)->create(['year' => 2025]);
+
+    asUser($first)->getJson(route('api.v1.admin.seasonTree.badges'))->assertOk()->assertExactJson([
+        'success' => true,
+        'data' => [
+            $first->id => ['kind' => 'bulb', 'color' => '#c82032', 'second_color' => '#3f86c9', 'finish' => 'plywood'],
+            $second->id => ['kind' => 'logo-turtle', 'color' => null, 'second_color' => null, 'finish' => 'gilded'],
+        ],
+    ]);
+});
+
+test('badges serialize as an empty object outside the season even with a cached tree', function (): void {
+    $user = User::factory()->create();
+    TreeOrnament::factory()->for($user)->create();
+    $url = route('api.v1.admin.seasonTree.badges');
+    $this->travelTo(CarbonImmutable::parse('2027-01-06 23:59:00', 'Europe/Vilnius'));
+    asUser($user)->getJson($url)->assertOk()->assertJsonPath("data.{$user->id}.kind", 'bulb');
+    $this->travel(2)->minutes();
+
+    $response = $this->getJson($url)->assertOk();
+
+    expect(json_decode($response->getContent())->data)->toEqual((object) []);
+});
+
+test('hanging and changing an ornament refresh the cached badge map', function (): void {
+    $user = User::factory()->create();
+    $badges = route('api.v1.admin.seasonTree.badges');
+    $save = route('api.v1.admin.seasonTree.ornament.save', 2026);
+    Event::fake([SeasonTreeBroadcast::class]);
+
+    asUser($user)->getJson($badges)->assertOk()->assertJsonPath('data', []);
+    $this->putJson($save, treeOrnamentInput())->assertOk();
+    $this->getJson($badges)->assertOk()->assertJsonPath("data.{$user->id}.color", '#c82032');
+
+    $this->putJson($save, treeOrnamentInput(['color' => '#3f86c9']))->assertOk();
+    $this->getJson($badges)->assertOk()->assertJsonPath("data.{$user->id}.color", '#3f86c9');
+    Event::assertDispatchedTimes(SeasonTreeBroadcast::class, 2);
+});
+
+test('guests cannot read tree badges', function (): void {
+    $this->getJson(route('api.v1.admin.seasonTree.badges'))->assertUnauthorized();
+});
+
 test('hanging an ornament returns the shared payload and broadcasts it to other sockets', function (): void {
     $user = makeUser(Tenant::query()->first());
     Event::fake([SeasonTreeBroadcast::class]);
