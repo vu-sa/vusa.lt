@@ -1,11 +1,12 @@
 import type { DriveStep, PopoverDOM } from 'driver.js';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, onMounted, onUnmounted } from 'vue';
+import { computed, getCurrentInstance, h, onMounted, onUnmounted, render, type Component } from 'vue';
 
 import { useProductTour } from '@/Composables/useProductTour';
 import { globalProgress, initProgress, isInitialized } from '@/Composables/useTutorialProgress';
 import { useUIPreferences } from '@/Composables/useUIPreferences';
 
+import type { ThumbnailOrnament } from '../SeasonTreeThumbnail.vue';
 import { useSeason } from '../useSeason';
 
 /** Pradžia's own tour comes first: a new member never gets two at once. */
@@ -20,6 +21,22 @@ const firButtonVisible = () => [...document.querySelectorAll(FIR_BUTTON)].some(e
 
 /** Lets the shell and the first cards settle before driver.js measures them, as on Pradžia. */
 const START_DELAY_MS = 1000;
+
+/** Only open kinds: a locked calendar logo here would give the surprise away. */
+const DRESSED_TREE: ThumbnailOrnament[] = Array.from({ length: 18 }, (_, i) => {
+  const kinds = ['bulb', 'straw', 'bulb-vusa', 'paper-star', 'ceramic-bell', 'logo-turtle', 'wood-bird', 'felt-mitten'] as const;
+  const colors = ['#d94a3d', '#3f86c9', '#e0a03a', '#5aa469'];
+  const kind = kinds[i % kinds.length] ?? 'bulb';
+  const row = Math.floor(i / 5);
+  const half = 0.08 + row * 0.05;
+  return {
+    kind,
+    color: kind === 'bulb' ? colors[i % colors.length] ?? null : kind === 'bulb-vusa' ? '#bb061e' : null,
+    string_length: 36 + ((i * 7) % 24),
+    x: 0.5 - half + ((i % 5) / 4) * half * 2,
+    y: 0.32 + row * 0.13,
+  };
+});
 
 interface Switch {
   key: string;
@@ -59,6 +76,30 @@ function switchRow(item: Switch): HTMLLabelElement {
 /** The season's first-visit tour: a few dialogs, the switches in the first, the tree at the end. */
 export function useSeasonIntro() {
   const { season, decorationsOn } = useSeason();
+  const appContext = getCurrentInstance()?.appContext ?? null;
+  const drawn: HTMLElement[] = [];
+
+  const clearDrawings = () => {
+    drawn.splice(0).forEach(el => render(null, el));
+  };
+
+  /** One of the season's own drawings above the dialog's title, loaded only when the tour runs. */
+  const illustrate = (load: () => Promise<{ default: Component }>, props: () => Record<string, unknown>) => (popover: PopoverDOM) => {
+    clearDrawings();
+    const art = document.createElement('div');
+    art.className = 'season-intro-art';
+    art.setAttribute('aria-hidden', 'true');
+    popover.title.before(art);
+    drawn.push(art);
+    void load().then(({ default: drawing }) => {
+      if (!art.isConnected) {
+        return;
+      }
+      const vnode = h(drawing, props());
+      vnode.appContext = appContext;
+      render(vnode, art);
+    });
+  };
   const { seasonalDecorations, setSeasonalDecorations, seasonalWeather, setSeasonalWeather } = useUIPreferences();
 
   const tourId = computed(() => (season.value ? `season-${season.value.key}-${season.value.year}` : 'season-none'));
@@ -81,6 +122,7 @@ export function useSeasonIntro() {
   ];
 
   const withSwitches = (popover: PopoverDOM) => {
+    clearDrawings();
     const box = document.createElement('div');
     box.className = 'season-intro-switches';
     box.append(...switches().map(switchRow));
@@ -88,6 +130,7 @@ export function useSeasonIntro() {
   };
 
   const withTreeLink = (popover: PopoverDOM) => {
+    clearDrawings();
     const link = document.createElement('a');
     link.className = 'season-intro-link';
     link.href = route('seasonTree.show');
@@ -97,9 +140,27 @@ export function useSeasonIntro() {
 
   const steps = (): DriveStep[] => [
     { popover: { title: $t('season.intro.welcome_title'), description: $t('season.intro.welcome'), onPopoverRender: withSwitches } },
-    { popover: { title: $t('season.intro.tree_title'), description: $t('season.intro.tree') } },
-    { popover: { title: $t('season.intro.ornament_title'), description: $t('season.intro.ornament') } },
-    { popover: { title: $t('season.intro.calendar_title'), description: $t('season.intro.calendar') } },
+    {
+      popover: {
+        title: $t('season.intro.tree_title'),
+        description: $t('season.intro.tree'),
+        onPopoverRender: illustrate(() => import('../SeasonTreeThumbnail.vue'), () => ({ label: $t('season.card.title'), ornaments: DRESSED_TREE, snow: 0.3 })),
+      },
+    },
+    {
+      popover: {
+        title: $t('season.intro.ornament_title'),
+        description: $t('season.intro.ornament'),
+        onPopoverRender: illustrate(() => import('../tree/panel/OrnamentBox.vue'), () => ({ kind: 'bulb-vusa', color: '#bb061e' })),
+      },
+    },
+    {
+      popover: {
+        title: $t('season.intro.calendar_title'),
+        description: $t('season.intro.calendar'),
+        onPopoverRender: illustrate(() => import('../tree/calendar/AdventHouseIcon.vue'), () => ({ today: null })),
+      },
+    },
     {
       // On phones the fir button sits in the menu, so the last dialog is centred instead of dropped.
       ...(firButtonVisible() ? { element: FIR_BUTTON } : {}),
@@ -137,6 +198,7 @@ export function useSeasonIntro() {
     if (timer) {
       clearTimeout(timer);
     }
+    clearDrawings();
   });
 
   return { tourId, steps, shouldStart };
