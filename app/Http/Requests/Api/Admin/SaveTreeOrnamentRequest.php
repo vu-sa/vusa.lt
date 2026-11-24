@@ -21,7 +21,7 @@ class SaveTreeOrnamentRequest extends FormRequest
     {
         return [
             'kind' => ['required', 'string', Rule::in(ResolveOrnamentKinds::ALL)],
-            'color' => ['present', 'nullable', 'required_if:kind,bulb', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'color' => ['present', 'nullable', 'required_if:kind,bulb,bulb-vusa', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'second_color' => ['sometimes', 'nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'finish' => ['sometimes', 'string', Rule::in(OrnamentLooks::all('finish'))],
             'cord' => ['sometimes', 'string', Rule::in(OrnamentLooks::all('cord'))],
@@ -35,8 +35,14 @@ class SaveTreeOrnamentRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
-            if ($this->input('kind') !== 'bulb' && $this->input('color') !== null) {
+            $bauble = in_array($this->input('kind'), ['bulb', 'bulb-vusa'], true);
+
+            if (! $bauble && $this->input('color') !== null) {
                 $validator->errors()->add('color', __('season-tree.color_bulb_only'));
+            }
+
+            if ($this->input('kind') === 'bulb-vusa' && ! in_array(strtolower((string) $this->input('color')), ResolveOrnamentKinds::VUSA_BAUBLE_COLORS, true)) {
+                $validator->errors()->add('color', __('season-tree.color_vusa_bauble'));
             }
 
             if ($this->input('kind') !== 'bulb' && $this->input('second_color') !== null) {

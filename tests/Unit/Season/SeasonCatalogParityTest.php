@@ -71,3 +71,10 @@ test('the calendar logos fill the first doors in order and the last two are empt
         ->and(array_values(AdventCalendar::ROSTER))->toBe($expected)
         ->and($slots)->toBe($expected);
 });
+
+test('the VU SA bauble offers the same colourways on both sides', function (): void {
+    preg_match('/export const VUSA_BAUBLE = \\[(.*?)\\] as const;/s', seasonSource('types.ts'), $mirror);
+    preg_match_all("/glass: '(#[0-9a-f]{6})'/", $mirror[1], $glass);
+
+    expect($glass[1])->toBe(ResolveOrnamentKinds::VUSA_BAUBLE_COLORS);
+});

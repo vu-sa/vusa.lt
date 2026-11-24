@@ -14,6 +14,25 @@ describe('craft ornaments', () => {
   });
 });
 
+describe('the VU SA bauble', () => {
+  it('paints the seal in the colour that goes with its glass, exactly as picked', async () => {
+    const wrapper = mount(TreeOrnament, { props: { kind: 'bulb-vusa', color: '#1a1512', anchor: { x: 50, y: 50 } } });
+    await vi.dynamicImportSettled();
+
+    const seal = wrapper.find('[data-slot="vusa-seal"]');
+    expect(seal.exists()).toBe(true);
+    expect(seal.find('path').attributes('fill')).toBe('#ffb113');
+    expect(wrapper.find('circle[fill="#1a1512"]').exists()).toBe(true);
+  });
+
+  it('leaves a plain bauble without the seal', async () => {
+    const wrapper = mount(TreeOrnament, { props: { kind: 'bulb', color: '#1a1512', anchor: { x: 50, y: 50 } } });
+    await vi.dynamicImportSettled();
+
+    expect(wrapper.find('[data-slot="vusa-seal"]').exists()).toBe(false);
+  });
+});
+
 describe('logo ornaments', () => {
   it.each(LOGO_KINDS)('cuts %s from wood and paints the logo on it', async (kind) => {
     const wrapper = mount(TreeOrnament, { props: { kind, anchor: { x: 50, y: 50 } } });

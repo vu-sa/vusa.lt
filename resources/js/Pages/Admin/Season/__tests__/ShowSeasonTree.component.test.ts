@@ -112,7 +112,7 @@ describe('ShowSeasonTree', () => {
     expect(wrapper.find('[data-slot="ornament-chooser"]').exists()).toBe(false);
     await wrapper.get('[data-slot="ornament-box"]').trigger('click');
     expect(wrapper.findAll('[data-category="classic"] button[data-kind]')).toHaveLength(8);
-    expect(wrapper.findAll('[data-category="vusa"] button[data-kind]')).toHaveLength(7);
+    expect(wrapper.findAll('[data-category="vusa"] button[data-kind]')).toHaveLength(8);
 
     const historic = wrapper.get('[data-category="historic"]');
     expect(historic.findAll('button[data-kind]').map(option => option.attributes('data-kind'))).toEqual(['logo-varna']);

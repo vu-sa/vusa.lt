@@ -8,12 +8,12 @@ export const LOGO_KINDS = [
 
 export type LogoOrnamentKind = typeof LOGO_KINDS[number];
 
-export type OrnamentKind = 'bulb' | 'straw' | 'straw-tall' | 'straw-garden' | 'paper-star' | 'felt-mitten' | 'ceramic-bell' | 'wood-bird' | LogoOrnamentKind;
+export type OrnamentKind = 'bulb' | 'bulb-vusa' | 'straw' | 'straw-tall' | 'straw-garden' | 'paper-star' | 'felt-mitten' | 'ceramic-bell' | 'wood-bird' | LogoOrnamentKind;
 
 export const isLogoKind = (kind: string): kind is LogoOrnamentKind => LOGO_KINDS.some(logo => logo === kind);
 
 /** Every kind there is; which of them someone may hang is the server's to say. */
-export const ALL_KINDS: OrnamentKind[] = ['bulb', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird', ...LOGO_KINDS];
+export const ALL_KINDS: OrnamentKind[] = ['bulb', 'bulb-vusa', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird', ...LOGO_KINDS];
 
 export const OPEN_LOGO_KINDS = [
   'logo-turtle', 'logo-chgidk', 'logo-midi', 'logo-coins', 'logo-fiesta', 'logo-kd', 'logo-kodi',
@@ -21,8 +21,22 @@ export const OPEN_LOGO_KINDS = [
 
 export const ORNAMENT_CATEGORIES: { key: string; kinds: OrnamentKind[] }[] = [
   { key: 'classic', kinds: ['bulb', 'straw', 'straw-tall', 'straw-garden', 'wood-bird', 'paper-star', 'felt-mitten', 'ceramic-bell'] },
-  { key: 'vusa', kinds: [...OPEN_LOGO_KINDS] },
+  { key: 'vusa', kinds: ['bulb-vusa', ...OPEN_LOGO_KINDS] },
 ];
+
+/** Glass baubles: the plain one in any colour, the VU SA one in its brand colourways. */
+export const isBulbKind = (kind: string): kind is 'bulb' | 'bulb-vusa' => kind === 'bulb' || kind === 'bulb-vusa';
+
+/** The VU SA bauble's colourways: the glass, and the seal painted on it. Mirrors ResolveOrnamentKinds::VUSA_BAUBLE. */
+export const VUSA_BAUBLE = [
+  { glass: '#bb061e', seal: '#f9f4ee' },
+  { glass: '#ffb113', seal: '#1a1512' },
+  { glass: '#f9f4ee', seal: '#bb061e' },
+  { glass: '#1a1512', seal: '#ffb113' },
+] as const;
+
+export const vusaSealColor = (glass: string | null | undefined): string =>
+  VUSA_BAUBLE.find(way => way.glass === glass)?.seal ?? VUSA_BAUBLE[0].seal;
 
 /** Picker swatches for bulbs; a custom colour is allowed too. */
 export const BULB_SWATCHES = ['#d94a3d', '#e0a03a', '#f2cf5b', '#5aa469', '#3f86c9', '#7a5cc4', '#d9579b', '#f4f1ea'] as const;

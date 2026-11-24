@@ -9,7 +9,10 @@ use App\Support\AdventCalendar;
 /** The ornaments someone may hang: everyone's, plus the logos behind the calendar doors they opened. */
 class ResolveOrnamentKinds
 {
-    public const array CLASSIC = ['bulb', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird'];
+    public const array CLASSIC = ['bulb', 'bulb-vusa', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird'];
+
+    /** The VU SA bauble's glass colours (each with its own seal colour in `types.ts`). */
+    public const array VUSA_BAUBLE_COLORS = ['#bb061e', '#ffb113', '#f9f4ee', '#1a1512'];
 
     public const array OPEN_LOGOS = ['logo-turtle', 'logo-chgidk', 'logo-midi', 'logo-coins', 'logo-fiesta', 'logo-kd', 'logo-kodi'];
 

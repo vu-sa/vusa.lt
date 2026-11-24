@@ -7,7 +7,7 @@ import { apiRequest } from '@/Composables/useApi';
 
 import { STRING_LENGTH } from '../ornament/stringPhysics';
 import type { OrnamentKind } from '../ornament/types';
-import { BULB_SWATCHES, isLogoKind } from '../ornament/types';
+import { BULB_SWATCHES, isBulbKind, isLogoKind, VUSA_BAUBLE } from '../ornament/types';
 import { seasonTreeApi, SeasonTreeApiError } from './seasonTreeApi';
 import type { AdventData, CarriedOrnament, OrnamentDraft, SeasonRewardsData, SeasonTreeMine, TreeOrnamentData } from './types';
 import { useSeasonTreeChannel } from './useSeasonTreeChannel';
@@ -61,7 +61,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
   const firstKind: OrnamentKind = props.mine.ornament?.kind ?? props.mine.allowedKinds[0] ?? 'bulb';
   const draft = reactive<OrnamentDraft>({
     kind: firstKind,
-    color: props.mine.ornament?.color ?? (firstKind === 'bulb' ? BULB_SWATCHES[0] : null),
+    color: props.mine.ornament?.color ?? (firstKind === 'bulb' ? BULB_SWATCHES[0] : firstKind === 'bulb-vusa' ? VUSA_BAUBLE[0].glass : null),
     second_color: props.mine.ornament?.second_color ?? null,
     finish: props.mine.ornament?.finish ?? 'plywood',
     cord: props.mine.ornament?.cord ?? 'twine',
@@ -121,7 +121,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
   const hang = async (rest: { x: number; y: number }) => {
     const saved = await run(() => api.hang({
       kind: draft.kind,
-      color: draft.kind === 'bulb' ? draft.color : null,
+      color: isBulbKind(draft.kind) ? draft.color : null,
       second_color: draft.kind === 'bulb' ? draft.second_color : null,
       finish: isLogoKind(draft.kind) ? draft.finish : 'plywood',
       cord: draft.cord,

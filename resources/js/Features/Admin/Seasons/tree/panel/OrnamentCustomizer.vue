@@ -33,7 +33,19 @@
 
     <!-- The controls scroll under the preview on wide screens. -->
     <div class="-mr-2 flex flex-col gap-7 pr-2 md:min-h-0 md:flex-1 md:overflow-y-auto" data-slot="ornament-controls">
-      <div v-if="kind === 'bulb'" class="flex flex-col gap-4" data-slot="bulb-colors">
+      <div v-if="kind === 'bulb-vusa'" data-slot="vusa-bauble-colors">
+        <p class="u-eyebrow mb-2">
+          {{ $t('season.tree.color') }}
+        </p>
+        <BulbSwatches
+          v-model="color"
+          :label="$t('season.tree.color')"
+          :swatches="VUSA_BAUBLE.map(way => way.glass)"
+          :marks="Object.fromEntries(VUSA_BAUBLE.map(way => [way.glass, way.seal]))"
+          :custom="false"
+        />
+      </div>
+      <div v-else-if="kind === 'bulb'" class="flex flex-col gap-4" data-slot="bulb-colors">
         <div>
           <p class="u-eyebrow mb-2">
             {{ $t('season.tree.color') }}
@@ -78,7 +90,7 @@ import { useOrnamentText } from '../ornament/ornamentText';
 import { STRING_LENGTH } from '../ornament/stringPhysics';
 import TreeOrnament from '../ornament/TreeOrnament.vue';
 import type { OrnamentCord, OrnamentFinish } from '../ornament/premium';
-import { BULB_SWATCHES, type OrnamentKind } from '../ornament/types';
+import { BULB_SWATCHES, VUSA_BAUBLE, type OrnamentKind } from '../ornament/types';
 import type { AllowedLooks, SeasonRewardsData } from '../live/types';
 import BulbSwatches from './BulbSwatches.vue';
 import OrnamentLooks from './OrnamentLooks.vue';

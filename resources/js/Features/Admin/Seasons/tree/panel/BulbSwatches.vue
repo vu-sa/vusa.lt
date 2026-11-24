@@ -18,7 +18,7 @@
       <span class="absolute top-1/2 left-1/2 h-px w-[140%] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-muted-foreground" aria-hidden="true" />
     </button>
     <button
-      v-for="swatch in BULB_SWATCHES"
+      v-for="swatch in swatches"
       :key="swatch"
       type="button"
       role="radio"
@@ -31,8 +31,11 @@
       :style="{ backgroundColor: swatch }"
       :data-swatch="swatch"
       @click="color = swatch"
-    />
+    >
+      <span v-if="marks?.[swatch]" class="mx-auto block size-2.5 rounded-full" :style="{ backgroundColor: marks[swatch] }" aria-hidden="true" />
+    </button>
     <label
+      v-if="custom"
       :class="[
         'relative flex size-8 cursor-pointer items-center justify-center border border-dashed border-border pointer-coarse:size-11',
         isCustom ? 'outline-2 outline-offset-2 outline-brand' : undefined,
@@ -59,15 +62,23 @@ import { computed } from 'vue';
 
 import { BULB_SWATCHES } from '../ornament/types';
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   label: string;
   /** Offers "none" first. */
   optional?: boolean;
+  swatches?: readonly string[];
+  /** A colour picker after the swatches. */
+  custom?: boolean;
+  /** A dot on a swatch: the VU SA bauble shows its seal colour this way. */
+  marks?: Readonly<Record<string, string>>;
 }>(), {
   optional: false,
+  swatches: () => BULB_SWATCHES,
+  custom: true,
+  marks: undefined,
 });
 
 const color = defineModel<string | null>({ required: true });
 
-const isCustom = computed(() => color.value !== null && !(BULB_SWATCHES as readonly string[]).includes(color.value));
+const isCustom = computed(() => color.value !== null && !props.swatches.includes(color.value));
 </script>

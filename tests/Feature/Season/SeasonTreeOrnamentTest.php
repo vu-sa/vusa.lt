@@ -479,3 +479,22 @@ test('a bauble can blend into a second colour, other ornaments cannot', function
     asUser(User::factory()->create())->putJson($url, treeOrnamentInput(['second_color' => 'blue']))
         ->assertUnprocessable()->assertJsonValidationErrors('second_color');
 });
+
+test('the VU SA bauble is everyone\'s and comes only in its four colourways', function (string $color, bool $accepted): void {
+    $response = asUser(makeUser(Tenant::query()->first()))
+        ->putJson(route('api.v1.admin.seasonTree.ornament.save', 2026), treeOrnamentInput(['kind' => 'bulb-vusa', 'color' => $color]));
+
+    $accepted
+        ? $response->assertOk()->assertJsonPath('data.kind', 'bulb-vusa')->assertJsonPath('data.color', $color)
+        : $response->assertUnprocessable()->assertJsonValidationErrors('color');
+})->with([
+    'red' => ['#bb061e', true],
+    'dark' => ['#1a1512', true],
+    'any other colour' => ['#c82032', false],
+]);
+
+test('the VU SA bauble takes no second colour', function (): void {
+    asUser(makeUser(Tenant::query()->first()))
+        ->putJson(route('api.v1.admin.seasonTree.ornament.save', 2026), treeOrnamentInput(['kind' => 'bulb-vusa', 'color' => '#bb061e', 'second_color' => '#ffb113']))
+        ->assertUnprocessable()->assertJsonValidationErrors('second_color');
+});

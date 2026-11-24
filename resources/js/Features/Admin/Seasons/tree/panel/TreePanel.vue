@@ -301,7 +301,7 @@ import { formatNearDate, formatTime } from '@/Utils/dateTime';
 
 import { useOrnamentText } from '../ornament/ornamentText';
 import type { OrnamentKind } from '../ornament/types';
-import { BULB_SWATCHES } from '../ornament/types';
+import { BULB_SWATCHES, VUSA_BAUBLE } from '../ornament/types';
 import AdventCalendar from '../calendar/AdventCalendar.vue';
 import AdventHouseIcon from '../calendar/AdventHouseIcon.vue';
 import type { AdventData, OrnamentDraft, SeasonRewardsData, SeasonTreeMine, TreeOrnamentData } from '../live/types';
@@ -419,10 +419,14 @@ const hangFromBox = () => {
   emit('start');
 };
 
-// Switching to a bauble needs a colour; the other kinds ignore it.
+// Switching to a bauble needs a colour it can have; the other kinds ignore it.
 watch(() => working.value.kind, (kind) => {
   if (kind === 'bulb' && !working.value.color) {
     working.value.color = BULB_SWATCHES[0];
+  }
+  if (kind === 'bulb-vusa' && !VUSA_BAUBLE.some(way => way.glass === working.value.color)) {
+    working.value.color = VUSA_BAUBLE[0].glass;
+    working.value.second_color = null;
   }
 });
 

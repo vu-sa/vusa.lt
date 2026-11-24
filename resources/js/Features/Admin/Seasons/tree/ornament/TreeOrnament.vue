@@ -41,12 +41,12 @@
       <!-- At night a hung ornament sits in the tree's shade; a bauble keeps its own glow. -->
       <g
         :transform="active ? `translate(0 ${radius * 1.2}) scale(1.12) translate(0 ${-radius * 1.2})` : undefined"
-        :class="dimAtNight && kind !== 'bulb' ? 'dark:brightness-[0.78]' : undefined"
+        :class="dimAtNight && !isBulbKind(kind) ? 'dark:brightness-[0.78]' : undefined"
         data-slot="ornament-body"
       >
         <CraftOrnament v-if="craftKind" :kind="craftKind" :radius />
         <LogoOrnament v-else-if="isLogoKind(kind)" :kind :radius :finish />
-        <g v-else-if="kind !== 'bulb'">
+        <g v-else-if="!isBulbKind(kind)">
           <line
             v-for="(straw, i) in straws"
             :key="i"
@@ -89,17 +89,15 @@
               <stop offset="100%" :style="{ stopColor: shown, stopOpacity: 0.8 }" />
             </radialGradient>
             <!-- Two colours: one melts into the other from the cap down, under the same shine. -->
-            <template v-else>
-              <linearGradient :id="`${uid}-glass`" x1="0.2" y1="0" x2="0.65" y2="1">
-                <stop offset="15%" :style="{ stopColor: shown }" />
-                <stop offset="85%" :style="{ stopColor: blend }" />
-              </linearGradient>
-              <radialGradient :id="`${uid}-shine`" cx="0.35" cy="0.35" r="0.75">
-                <stop offset="0%" style="stop-color: white; stop-opacity: 0.85" />
-                <stop offset="35%" style="stop-color: white; stop-opacity: 0" />
-                <stop offset="100%" style="stop-color: black; stop-opacity: 0.12" />
-              </radialGradient>
-            </template>
+            <linearGradient v-else :id="`${uid}-glass`" x1="0.2" y1="0" x2="0.65" y2="1">
+              <stop offset="15%" :style="{ stopColor: shown }" />
+              <stop offset="85%" :style="{ stopColor: blend }" />
+            </linearGradient>
+            <radialGradient v-if="blend || seal" :id="`${uid}-shine`" cx="0.35" cy="0.35" r="0.75">
+              <stop offset="0%" style="stop-color: white; stop-opacity: 0.85" />
+              <stop offset="35%" style="stop-color: white; stop-opacity: 0" />
+              <stop offset="100%" style="stop-color: black; stop-opacity: 0.12" />
+            </radialGradient>
           </defs>
           <!-- Only lit at night; by day it is a plain glass bauble. -->
           <circle class="hidden dark:inline" data-glow cx="0" :cy="bulbCenter" :r="radius * 2.4" :fill="`url(#${uid}-glow)`" />
@@ -111,13 +109,14 @@
             cx="0"
             :cy="bulbCenter"
             :r="radius * 0.85"
-            :fill="`url(#${uid}-glass)`"
+            :fill="seal ? shown : `url(#${uid}-glass)`"
             style="stroke: var(--season-fir-edge)"
             stroke-opacity="0.35"
             stroke-width="1"
             vector-effect="non-scaling-stroke"
           />
-          <circle v-if="blend" cx="0" :cy="bulbCenter" :r="radius * 0.85" :fill="`url(#${uid}-shine)`" />
+          <VusaSealDecal v-if="seal" :cy="bulbCenter" :size="radius * 1.1" :color="seal" />
+          <circle v-if="blend || seal" cx="0" :cy="bulbCenter" :r="radius * 0.85" :fill="`url(#${uid}-shine)`" />
           <!-- A window reflected on the far side of the glass. -->
           <path
             :d="`M${radius * 0.38} ${bulbCenter + radius * 0.5}q${radius * 0.28} ${-radius * 0.22} ${radius * 0.3} ${-radius * 0.6}`"
@@ -137,6 +136,8 @@
 import { defineAsyncComponent } from 'vue';
 
 const LogoOrnament = defineAsyncComponent(() => import('./LogoOrnament.vue'));
+/** The seal's paths are heavy, so they load only when a VU SA bauble is drawn. */
+const VusaSealDecal = defineAsyncComponent(() => import('./VusaSealDecal.vue'));
 </script>
 
 <script setup lang="ts">
@@ -148,7 +149,7 @@ import OrnamentString from './OrnamentString.vue';
 import type { Point } from '../treeShape';
 import { gardenStrawOrnament, strawOrnament, tallStrawOrnament } from './strawOrnament';
 import type { OrnamentCord, OrnamentFinish } from './premium';
-import { clampBulbColor, isLogoKind, type OrnamentKind } from './types';
+import { clampBulbColor, isBulbKind, isLogoKind, vusaSealColor, type OrnamentKind } from './types';
 
 const props = withDefaults(defineProps<{
   anchor: Point;
@@ -226,9 +227,11 @@ const capRidges = computed(() => [-0.18, -0.06, 0.06, 0.18]
   .map(x => `M${props.radius * x} ${props.radius * 0.1}V${props.radius * 0.4}`)
   .join(''));
 
-const shown = computed(() => clampBulbColor(props.color));
-const blend = computed(() => (props.secondColor ? clampBulbColor(props.secondColor) : null));
-const litColor = computed(() => (props.kind === 'bulb' ? shown.value : 'var(--season-straw-light)'));
+/** The VU SA bauble keeps its brand colours exactly; a plain one is kept visible on the fir. */
+const seal = computed(() => (props.kind === 'bulb-vusa' ? vusaSealColor(props.color) : null));
+const shown = computed(() => (seal.value ? props.color : clampBulbColor(props.color)));
+const blend = computed(() => (props.secondColor && !seal.value ? clampBulbColor(props.secondColor) : null));
+const litColor = computed(() => (isBulbKind(props.kind) ? shown.value : 'var(--season-straw-light)'));
 
 const straws = computed(() => {
   if (props.kind === 'straw-tall') {

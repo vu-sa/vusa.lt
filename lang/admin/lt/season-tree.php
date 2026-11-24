@@ -4,6 +4,7 @@ return [
     'closed' => 'Šių metų eglutės puošti nebegalima.',
     'cooldown' => 'Žaisliuką galėsi perkelti pasibaigus laukimo laikui.',
     'kind_unavailable' => 'Šį žaisliuką gausi, kai atidarysi jo advento kalendoriaus dureles.',
+    'color_vusa_bauble' => 'VU SA burbulą galima rinktis tik viena iš keturių VU SA spalvų.',
     'color_bulb_only' => 'Spalvą gali turėti tik burbulas.',
     'outside_outline' => 'Pakabink žaisliuką eglutės viduje.',
     'hang_first' => 'Pirmiausia pakabink savo žaisliuką.',
