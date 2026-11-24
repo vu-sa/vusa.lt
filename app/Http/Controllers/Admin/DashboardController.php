@@ -22,6 +22,7 @@ use App\Services\InstitutionRelationService;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\RepStatisticsScope;
 use App\Services\Reservations\ReservationPresenter;
+use App\Services\SeasonTreeHomePresenter;
 use App\Settings\FormSettings;
 use App\Support\Season;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -106,8 +107,14 @@ class DashboardController extends AdminController
             $secondary,
         );
 
+        $season = app(Season::class)->current();
+
         return Inertia::render('Admin/ShowAdminHome', [
-            'seasonCountdown' => fn () => app(Season::class)->countdown(),
+            ...($season !== null ? [
+                'seasonTree' => Inertia::defer(fn () => SeasonTreeHomePresenter::summary($season, $user()), 'season'),
+            ] : [
+                'seasonCountdown' => fn () => app(Season::class)->countdown(),
+            ]),
             'activeActivityRequests' => fn () => $activityRequests->activeSummary($user()),
             'actionWindowLaunch' => fn () => $request->actionWindowLaunch($user()),
             'taskStats' => fn () => $taskStats(),

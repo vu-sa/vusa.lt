@@ -54,7 +54,8 @@ createInertiaApp({
         return import('./Pages/NotFound.vue');
       }
 
-      if (name.startsWith('Admin/') && name !== 'Admin/LoginForm') {
+      // A page that declares its own layout (even `null`, for a full-screen page) keeps it.
+      if (name.startsWith('Admin/') && name !== 'Admin/LoginForm' && !('layout' in module.default)) {
         module.default.layout = AdminLayout;
       }
     });

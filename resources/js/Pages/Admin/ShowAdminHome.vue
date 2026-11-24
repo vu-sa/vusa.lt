@@ -2,8 +2,17 @@
   <OverviewPage :title="$t('Mano VU SA')">
     <template #hero>
       <HomeHero :greeting :image="heroImage" :summary="taskSummary">
-        <template v-if="seasonCountdown" #aside>
-          <SeasonCountdown :starts-at="seasonCountdown.startsAt" />
+        <template v-if="season && weatherOn" #meta>
+          <SeasonHeroWeather />
+        </template>
+        <template v-if="(season && decorationsOn) || seasonCountdown" #aside>
+          <Deferred v-if="season && decorationsOn" data="seasonTree">
+            <template #fallback>
+              <span />
+            </template>
+            <SeasonTreeHero v-if="seasonTree" :tree="seasonTree" />
+          </Deferred>
+          <SeasonCountdown v-else-if="seasonCountdown" :starts-at="seasonCountdown.startsAt" />
         </template>
       </HomeHero>
     </template>
@@ -56,6 +65,13 @@
       </div>
 
       <aside class="flex min-w-0 flex-col gap-10 lg:gap-14">
+        <!-- Below md the hero has no room for the tree, so it comes down here as a card. -->
+        <Deferred v-if="season && decorationsOn" data="seasonTree">
+          <template #fallback>
+            <CollectionSkeleton :rows="1" class="md:hidden" />
+          </template>
+          <SeasonTreeCard v-if="seasonTree" :tree="seasonTree" class="md:hidden" />
+        </Deferred>
         <Deferred :data="deferredProps">
           <template #fallback>
             <CollectionSkeleton :rows="3" />
@@ -106,8 +122,8 @@ import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import type { ReservationCartSummary } from '@/Components/Reservations/types';
 import ReservationDraftSummary from '@/Components/Reservations/ReservationDraftSummary.vue';
 import { CollectionSkeleton, OverviewStatusList } from '@/Components/Patterns';
-import { SeasonCountdown } from '@/Features/Admin/Seasons';
 import { addressivize } from '@/Utils/String';
+import { SeasonCountdown, SeasonHeroWeather, SeasonTreeCard, SeasonTreeHero, useSeason, type SeasonTreeSummary } from '@/Features/Admin/Seasons';
 import { useProductTour } from '@/Composables/useProductTour';
 import { useIsMobile } from '@/Composables/useIsMobile';
 import { provideTour } from '@/Composables/useTourProvider';
@@ -137,9 +153,13 @@ const props = defineProps<{
   registrationForms: HomeRegistrationForm[];
   /** The user's unfinished reservation, so a started one is one tap away. */
   reservationDraft: ReservationCartSummary | null;
+  /** Only in the winter season, deferred on its own. */
+  seasonTree?: SeasonTreeSummary;
   /** The week before the season: when it starts. */
   seasonCountdown?: { startsAt: string } | null;
 }>();
+
+const { season, decorationsOn, weatherOn } = useSeason();
 
 const deferredProps = ['institutionsNeedingAttention', 'upcomingCalendarEvents', 'latestNews', 'recentlyEdited', 'followedInstitutions'];
 const visibleTasks = computed(() => props.upcomingTasks.slice(0, 3));

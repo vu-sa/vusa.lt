@@ -25,6 +25,8 @@ class UpdateUIPreferencesRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'seasonal_decorations' => ['sometimes', 'boolean'],
+            'seasonal_weather' => ['sometimes', 'boolean'],
             'pinned_pages' => ['nullable', 'array'],
             'pinned_pages.*.route' => ['required_with:pinned_pages', 'string'],
             'pinned_pages.*.params' => ['nullable', 'array'],

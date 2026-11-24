@@ -1,0 +1,68 @@
+import { LOGO_ORNAMENTS, type LogoOrnamentKind } from './logoOrnaments';
+
+export type OrnamentKind = 'bulb' | 'straw' | 'straw-tall' | 'straw-garden' | 'paper-star' | 'felt-mitten' | 'ceramic-bell' | 'wood-bird' | LogoOrnamentKind;
+
+/** Wooden cut-outs of VU SA logos. */
+export const LOGO_KINDS = Object.keys(LOGO_ORNAMENTS) as LogoOrnamentKind[];
+
+export const isLogoKind = (kind: string): kind is LogoOrnamentKind => kind in LOGO_ORNAMENTS;
+
+/** Every kind there is; which of them someone may hang is the server's to say. */
+export const ALL_KINDS: OrnamentKind[] = ['bulb', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird', ...LOGO_KINDS];
+
+/** The collection, grouped as the picker shows it. `upcoming` reserves room for ornaments not drawn yet. */
+export const ORNAMENT_CATEGORIES: { key: string; kinds: OrnamentKind[]; upcoming?: number }[] = [
+  { key: 'classic', kinds: ['bulb', 'straw', 'straw-tall', 'straw-garden', 'wood-bird', 'paper-star', 'felt-mitten', 'ceramic-bell'] },
+  { key: 'vusa', kinds: LOGO_KINDS },
+];
+
+/** Picker swatches for bulbs; a custom colour is allowed too. */
+export const BULB_SWATCHES = ['#d94a3d', '#e0a03a', '#f2cf5b', '#5aa469', '#3f86c9', '#7a5cc4', '#d9579b', '#f4f1ea'] as const;
+
+const BULB_LIGHTNESS = { min: 0.45, max: 0.88 } as const;
+const BULB_MIN_CHROMA = 0.04;
+
+const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const toGamma = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+
+/**
+ * Keeps any picked bauble colour visible on the fir and against the snow: too dark or too pale a
+ * colour is pulled into a mid lightness, and a grey gets a hint of its hue. Non-hex values pass through.
+ */
+export function clampBulbColor(color: string): string {
+  const match = /^#([0-9a-f]{6})$/i.exec(color);
+  if (!match?.[1]) {
+    return color;
+  }
+  const hex = match[1];
+  const [r, g, b] = [0, 2, 4].map((i) => toLinear(Number.parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number];
+
+  // sRGB → OKLab (Björn Ottosson).
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const lightness = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  let a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  let bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+
+  const chroma = Math.hypot(a, bb);
+  if (chroma < BULB_MIN_CHROMA && chroma > 1e-6) {
+    a *= BULB_MIN_CHROMA / chroma;
+    bb *= BULB_MIN_CHROMA / chroma;
+  }
+  const L = Math.min(BULB_LIGHTNESS.max, Math.max(BULB_LIGHTNESS.min, lightness));
+  if (L === lightness && chroma >= BULB_MIN_CHROMA) {
+    return color.toLowerCase();
+  }
+
+  // OKLab → sRGB.
+  const l3 = (L + 0.3963377774 * a + 0.2158037573 * bb) ** 3;
+  const m3 = (L - 0.1055613458 * a - 0.0638541728 * bb) ** 3;
+  const s3 = (L - 0.0894841775 * a - 1.291485548 * bb) ** 3;
+  const rgb = [
+    4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3,
+    -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3,
+    -0.0041960863 * l3 - 0.7034186147 * m3 + 1.707614701 * s3,
+  ];
+  return `#${rgb.map((c) => Math.round(Math.min(1, Math.max(0, toGamma(c))) * 255).toString(16).padStart(2, '0')).join('')}`;
+}

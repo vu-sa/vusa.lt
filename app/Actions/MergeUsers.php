@@ -67,6 +67,11 @@ class MergeUsers
         'step_user' => ['step_id'],
         'support_request_user' => ['support_request_id'],
         'task_user' => ['task_id'],
+        // The season's tree: the kept account's ornament, hearts, opened doors and earned tiers win.
+        'tree_ornaments' => ['year'],
+        'tree_ornament_hearts' => ['tree_ornament_id'],
+        'advent_doors' => ['year', 'day'],
+        'season_unlocks' => ['year', 'tier'],
     ];
 
     /** Polymorphic owners: table => [morph name, columns shared with an existing kept row]. */

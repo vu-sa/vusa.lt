@@ -20,6 +20,8 @@ trait HasUIPreferences
         return [
             'pinned_pages' => [],
             'recent_pages' => [],
+            'seasonal_decorations' => true,
+            'seasonal_weather' => true,
         ];
     }
 
@@ -129,12 +131,17 @@ trait HasUIPreferences
         $this->saveUiPreferences('recent_pages', fn () => []);
     }
 
-    /**
-     * Written on every admin navigation, so it skips model events. Re-reads the row under a lock
-     * and changes only `$key`, so a recent-page write cannot erase a pin saved at the same moment.
-     *
-     * @param  callable(array<int, mixed>): array<int, mixed>  $update
-     */
+    public function setSeasonalDecorations(bool $on): void
+    {
+        $this->saveUiPreferences('seasonal_decorations', fn (): bool => $on);
+    }
+
+    public function setSeasonalWeather(bool $on): void
+    {
+        $this->saveUiPreferences('seasonal_weather', fn (): bool => $on);
+    }
+
+    /** Saves quietly under a row lock so concurrent preference writes survive. */
     private function saveUiPreferences(string $key, callable $update): void
     {
         DB::transaction(function () use ($key, $update): void {

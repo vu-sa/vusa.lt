@@ -3,8 +3,9 @@
     v-if="workspace && workspace.sections.length > 1"
     data-slot="section-tabs"
     :aria-label="$t('shell.chrome.sections_nav')"
-    class="shrink-0 border-b border-(--border-opaque) bg-secondary/50 [.a11y-contrast_&]:bg-background"
+    class="relative shrink-0 border-b border-(--border-opaque) bg-secondary/50 [.a11y-contrast_&]:bg-background"
   >
+    <SeasonalAnchor name="section-tabs" class="absolute inset-x-0 top-full z-10 mt-px" />
     <div class="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto_auto] px-2 sm:px-4 lg:px-6">
       <!-- Tabs that do not fit stay in the flow (so the measurement is stable) but hidden; the
            Daugiau menu lists exactly those. -->
@@ -193,6 +194,7 @@ import { useOverflowingItems } from '@/Composables/useOverflowingItems';
 import { useRecordTrail } from '@/Composables/useRecordTrail';
 import { sectionIcon } from '@/Constants/adminSections';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
+import { SeasonalAnchor } from '@/Features/Admin/Seasons';
 
 import TaskCountBadge from './TaskCountBadge.vue';
 

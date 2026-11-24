@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\Pivots\AgendaItem;
+use App\Models\User;
 use App\Support\Commentables;
+use App\Support\Season;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Gate;
 
@@ -17,6 +19,14 @@ use Illuminate\Support\Facades\Gate;
 */
 
 Broadcast::channel('App.Models.User.{id}', fn ($user, $id) => (int) $user->id === (int) $id);
+
+// Only this season's tree is live; any other year has nobody to meet.
+Broadcast::channel('season-tree.{year}', fn (User $user, string $year): array|false => ctype_digit($year)
+    && app(Season::class)->current()?->year === (int) $year ? [
+        'id' => $user->id,
+        'name' => $user->name,
+        'profile_photo_path' => $user->profile_photo_path,
+    ] : false);
 
 /*
  * Presence channel for the private real-time collaborative agenda-item notes.

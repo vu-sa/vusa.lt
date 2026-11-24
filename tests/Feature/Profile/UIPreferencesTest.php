@@ -90,6 +90,99 @@ describe('HasUIPreferences trait', function (): void {
     });
 });
 
+describe('seasonal decorations', function (): void {
+    test('defaults to true', function (): void {
+        expect($this->user->ui_preferences['seasonal_decorations'])->toBeTrue();
+    });
+
+    test('the endpoint saves the preference without changing pins or recent pages', function (bool $on): void {
+        $this->user->setSeasonalDecorations(! $on);
+        $this->user->setPinnedPages([['route' => 'users.index']]);
+        $this->user->pushRecentPage('news.index');
+
+        asUser($this->user)->patchJson(route('api.v1.admin.user-preferences.update'), [
+            'seasonal_decorations' => $on,
+        ])->assertNoContent();
+
+        $this->user->refresh();
+        expect($this->user->ui_preferences['seasonal_decorations'])->toBe($on)
+            ->and(array_column($this->user->getPinnedPages(), 'route'))->toBe(['users.index'])
+            ->and(array_column($this->user->getRecentPages(), 'route'))->toBe(['news.index']);
+    })->with([false, true]);
+
+    test('rejects a non-boolean preference with 422', function (): void {
+        asUser($this->user)->patchJson(route('api.v1.admin.user-preferences.update'), [
+            'seasonal_decorations' => 'no thanks',
+        ])->assertUnprocessable()->assertJsonValidationErrors('seasonal_decorations');
+
+        expect($this->user->fresh()->ui_preferences['seasonal_decorations'])->toBeTrue();
+    });
+
+    test('pin and recent writes from stale instances preserve the seasonal preference', function (): void {
+        $stale = $this->user->fresh();
+        $this->user->setSeasonalDecorations(false);
+
+        $stale->setPinnedPages([['route' => 'users.index']]);
+        $stale->pushRecentPage('news.index');
+
+        expect($this->user->fresh()->ui_preferences['seasonal_decorations'])->toBeFalse();
+    });
+});
+
+describe('seasonal weather', function (): void {
+    test('defaults to true', function (): void {
+        expect($this->user->ui_preferences['seasonal_weather'])->toBeTrue();
+    });
+
+    test('the endpoint saves the preference without changing pins or recent pages', function (bool $on): void {
+        $this->user->setSeasonalWeather(! $on);
+        $this->user->setPinnedPages([['route' => 'users.index']]);
+        $this->user->pushRecentPage('news.index');
+
+        asUser($this->user)->patchJson(route('api.v1.admin.user-preferences.update'), [
+            'seasonal_weather' => $on,
+        ])->assertNoContent();
+
+        $this->user->refresh();
+        expect($this->user->ui_preferences['seasonal_weather'])->toBe($on)
+            ->and(array_column($this->user->getPinnedPages(), 'route'))->toBe(['users.index'])
+            ->and(array_column($this->user->getRecentPages(), 'route'))->toBe(['news.index']);
+    })->with([false, true]);
+
+    test('rejects a non-boolean preference with 422', function (): void {
+        asUser($this->user)->patchJson(route('api.v1.admin.user-preferences.update'), [
+            'seasonal_weather' => 'no thanks',
+        ])->assertUnprocessable()->assertJsonValidationErrors('seasonal_weather');
+
+        expect($this->user->fresh()->ui_preferences['seasonal_weather'])->toBeTrue();
+    });
+
+    test('pin and recent writes from stale instances preserve the seasonal preference', function (): void {
+        $stale = $this->user->fresh();
+        $this->user->setSeasonalWeather(false);
+
+        $stale->setPinnedPages([['route' => 'users.index']]);
+        $stale->pushRecentPage('news.index');
+
+        expect($this->user->fresh()->ui_preferences['seasonal_weather'])->toBeFalse();
+    });
+
+    test('seasonal preferences preserve each other on stale instances', function (): void {
+        $stale = $this->user->fresh();
+        $this->user->setSeasonalWeather(false);
+        $stale->setSeasonalDecorations(false);
+
+        asUser($this->user)->patchJson(route('api.v1.admin.user-preferences.update'), [
+            'seasonal_weather' => true,
+        ])->assertNoContent();
+
+        expect($this->user->fresh()->ui_preferences)->toMatchArray([
+            'seasonal_weather' => true,
+            'seasonal_decorations' => false,
+        ]);
+    });
+});
+
 describe('pinned pages', function (): void {
     test('defaults to an empty list', function (): void {
         expect($this->user->getPinnedPages())->toBe([]);

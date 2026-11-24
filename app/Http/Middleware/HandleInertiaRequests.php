@@ -17,6 +17,7 @@ use App\Services\Typesense\TypesenseManager;
 use App\Settings\SiteSettings;
 use App\Support\AuthorityCacheExpiry;
 use App\Support\ContentKeyedOnceProp;
+use App\Support\Season;
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -108,6 +109,12 @@ class HandleInertiaRequests extends Middleware
             'eventTypes' => fn () => $onAdmin ? $this->getEventTypesForInertia()->toArray() : [],
             'institutionTypes' => fn () => $this->getInstitutionTypesForInertia()->toArray(),
             'curatorDutyTypeIds' => fn () => $onAdmin ? app(SystemDutyTypes::class)->curatorIds() : [],
+            // Sent again only when they change: the season starting or locking, or an old tree to look back at.
+            // The login page wears the season too, as the way into Mano VU SA.
+            'season' => fn () => $onAdmin || $request->routeIs('login') ? app(Season::class)->current()?->toArray(now()) : null,
+            ...($onAdmin ? [
+                'seasonArchive' => fn () => ($year = app(Season::class)->lastTreeYear()) !== null ? ['year' => $year] : null,
+            ] : []),
             'organization' => fn () => [
                 'contacts' => config('vusa.contacts'),
                 'social' => config('vusa.social'),

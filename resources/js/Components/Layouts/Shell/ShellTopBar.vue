@@ -50,8 +50,9 @@
           {{ $t('shell.chrome.actions') }}
         </Button>
 
-        <!-- Phones get notifications from the bottom bar. -->
-        <div class="hidden md:block">
+        <!-- Phones get these from the bottom bar and the menu. -->
+        <div class="hidden md:flex md:items-center md:gap-2">
+          <SeasonSettingsButton />
           <NotificationsIndicator />
         </div>
         <div data-tour="account-menu" class="hidden md:block">
@@ -73,6 +74,7 @@ import NotificationsIndicator from '@/Components/Layouts/Shell/NotificationsIndi
 import { Button } from '@/Components/ui/button';
 import { SHELL_PREFETCH_CACHE_FOR, type AdminSection, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 import { SHELL_FORM_BAR_ID } from '@/Composables/useShellFocus';
+import { SeasonSettingsButton } from '@/Features/Admin/Seasons';
 import { getAppLogoSrc } from '@/Utils/AppLogo';
 
 import WorkspacePicker from './WorkspacePicker.vue';

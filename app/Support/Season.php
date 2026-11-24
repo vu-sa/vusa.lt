@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\TreeOrnament;
+use App\Models\User;
 use App\Settings\SeasonSettings;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -15,6 +17,19 @@ class Season
     public const int COUNTDOWN_DAYS = 7;
 
     public function __construct(private readonly SeasonSettings $settings) {}
+
+    /**
+     * The season's key for the page's <html>, for someone who has not switched the decorations off.
+     * Only decoration: when the settings cannot be read the page simply renders without it.
+     */
+    public function decorationKey(?User $user): ?string
+    {
+        if (($user?->ui_preferences['seasonal_decorations'] ?? true) === false) {
+            return null;
+        }
+
+        return rescue(fn (): ?string => $this->current()?->key, null, report: false);
+    }
 
     /** New dates can turn a tree into last year's, or back: work it out again. */
     public static function forgetLastTreeYear(): void
@@ -40,6 +55,26 @@ class Season
 
         return null;
     }
+
+    public function lastTreeYear(): ?int
+    {
+        if ($this->current() !== null) {
+            return null;
+        }
+
+        return Cache::remember(self::LAST_TREE_YEAR_KEY, now()->addHour(), function (): ?int {
+            foreach (TreeOrnament::query()->select('year')->distinct()->orderByDesc('year')->pluck('year') as $year) {
+                if ($this->forYear((int) $year)->endsAt->lessThanOrEqualTo(now())) {
+                    return (int) $year;
+                }
+            }
+
+            return null;
+        });
+    }
+
+    /** Days the countdown on Pradžia shows before the season starts. */
+    public const int COUNTDOWN_DAYS = 7;
 
     /**
      * When the next season starts, while that is at most a week away; null otherwise.

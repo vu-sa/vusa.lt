@@ -126,7 +126,7 @@ describe('LearningStepRow', () => {
   it.each([
     [LearningImportance.Essential, 'bg-brand-fill', 'uppercase'],
     [LearningImportance.Recommended, 'border-border', 'uppercase'],
-    [LearningImportance.Optional, 'hover:bg-accent', 'normal-case'],
+    [LearningImportance.Optional, 'hover:bg-foreground/[0.07]', 'normal-case'],
   ])('weighs the %s action button by importance', (importance, look, voice) => {
     const wrapper = render(step({ kind: LearningStepKind.Action, actionUrl: '/mano/profile', importance }));
     const classes = wrapper.get('[data-slot="learning-step-action"]').classes();

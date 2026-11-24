@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Controllers\Api\Admin;
+
+use App\Events\SeasonTreeBroadcast;
+use App\Http\Controllers\Api\ApiController;
+use App\Http\Requests\Api\Admin\OpenAdventDoorRequest;
+use App\Http\Requests\Api\Admin\SaveTreeOrnamentRequest;
+use App\Http\Requests\Api\Admin\ShowSeasonWeatherRequest;
+use App\Http\Requests\Api\Admin\ToggleTreeOrnamentGreetingVisibilityRequest;
+use App\Http\Requests\Api\Admin\ToggleTreeOrnamentHeartRequest;
+use App\Http\Requests\Api\Admin\UpdateTreeOrnamentGreetingRequest;
+use App\Models\TreeOrnament;
+use App\Services\CityWeather;
+use App\Services\SeasonTreeService;
+use App\Services\TreeOrnamentPresenter;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class SeasonTreeApiController extends ApiController
+{
+    public function save(SaveTreeOrnamentRequest $request, int $year, SeasonTreeService $tree): JsonResponse
+    {
+        $ornament = $tree->save($request->user(), $year, $request->validated());
+
+        return $this->saved($request, $ornament);
+    }
+
+    public function greeting(UpdateTreeOrnamentGreetingRequest $request, int $year, SeasonTreeService $tree): JsonResponse
+    {
+        $ornament = $tree->greeting($request->user(), $year, $request->validated('greeting'), $request->validated('border'));
+
+        return $this->saved($request, $ornament);
+    }
+
+    public function heart(ToggleTreeOrnamentHeartRequest $request, TreeOrnament $treeOrnament, SeasonTreeService $tree): JsonResponse
+    {
+        $payload = $tree->toggleHeart($request->user(), $treeOrnament);
+        $this->broadcast($request, new SeasonTreeBroadcast($treeOrnament->year, 'hearts', [
+            'id' => $payload['id'], 'hearts' => $payload['hearts'],
+        ]));
+
+        return $this->jsonSuccess($payload);
+    }
+
+    public function hideGreeting(ToggleTreeOrnamentGreetingVisibilityRequest $request, TreeOrnament $treeOrnament, SeasonTreeService $tree): JsonResponse
+    {
+        $ornament = $tree->toggleGreetingVisibility($request->user(), $treeOrnament);
+
+        return $this->saved($request, $ornament);
+    }
+
+    /** Opens a door of the viewer's advent calendar; nobody else sees it, so nothing is broadcast. */
+    public function openDoor(OpenAdventDoorRequest $request, int $year, int $day, SeasonTreeService $tree): JsonResponse
+    {
+        return $this->jsonSuccess($tree->openDoor($request->user(), $year, $day));
+    }
+
+    /** The weather the tree follows, for the city the viewer picked (Vilnius by default). */
+    public function weather(ShowSeasonWeatherRequest $request, CityWeather $weather): JsonResponse
+    {
+        return $this->jsonSuccess($weather->current($request->validated('city') ?? 'vilnius'));
+    }
+
+    private function saved(Request $request, TreeOrnament $ornament): JsonResponse
+    {
+        $this->broadcast($request, new SeasonTreeBroadcast($ornament->year, 'saved', TreeOrnamentPresenter::ornament($ornament)));
+
+        return $this->jsonSuccess(TreeOrnamentPresenter::ornament($ornament, $request->user()));
+    }
+
+    private function broadcast(Request $request, SeasonTreeBroadcast $event): void
+    {
+        $pending = broadcast($event);
+
+        if ($request->hasHeader('X-Socket-ID')) {
+            $pending->toOthers();
+        }
+    }
+}

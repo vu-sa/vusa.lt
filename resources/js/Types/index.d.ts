@@ -4,7 +4,19 @@ import type { NavFooterColumn, NavItem } from '@/Components/Public/Nav/types';
 
 import type { LocaleEnum, ModelEnum } from './enums';
 
-interface User extends Omit<App.Entities.User, 'tenants'> {
+export interface ActiveSeason {
+  key: 'advent';
+  year: number;
+  treeLocked: boolean;
+}
+
+interface User extends Omit<App.Entities.User, 'tenants' | 'ui_preferences'> {
+  ui_preferences?: {
+    seasonal_decorations?: boolean;
+    seasonal_weather?: boolean;
+    pinned_pages?: Array<{ route: string; params?: Record<string, unknown>; title?: string | null; url?: string | null }>;
+    recent_pages?: Array<{ route: string; params?: Record<string, unknown>; title?: string; url?: string; visited_at: string }>;
+  };
   /** Units of the user's current and upcoming terms. */
   tenants: Pick<App.Entities.Tenant, 'id' | 'shortname' | 'alias'>[];
   isSuperAdmin: boolean;
@@ -17,6 +29,8 @@ interface User extends Omit<App.Entities.User, 'tenants'> {
 }
 
 export type PageProps<T extends Record<string, unknown> = Record<string, unknown>> = T & {
+  season: ActiveSeason | null;
+  seasonArchive?: { year: number } | null;
   alias?: string;
   publicAssets?: {
     logoSrc: string;

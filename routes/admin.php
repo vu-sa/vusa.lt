@@ -379,6 +379,7 @@ Route::post('knowledge/sections/{knowledgeSection}/items/reorder', [KnowledgeSec
 Route::resource('knowledge/sections', KnowledgeSectionController::class)->parameters(['sections' => 'knowledgeSection'])->names('knowledgeSections')->only(['show', 'store', 'update', 'destroy']);
 Route::resource('knowledge/items', KnowledgeItemController::class)->parameters(['items' => 'knowledgeItem'])->names('knowledgeItems')->except('index');
 Route::get('learning', [LearningPathController::class, 'show'])->name('learningPath.show');
+Route::get('eglute/{year?}', [SeasonTreeController::class, 'show'])->whereNumber('year')->name('seasonTree.show');
 // Mano kelias → Atstovai moved to ViSAK → Atstovai; bookmarks and sent links still land.
 Route::get('learning/reps', fn () => redirect()->route('representatives.index', status: 301));
 Route::get('learning/reps/{user}', fn (string $user) => redirect()->route('representatives.show', $user, 301));

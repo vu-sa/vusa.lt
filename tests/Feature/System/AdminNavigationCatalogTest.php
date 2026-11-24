@@ -46,6 +46,7 @@ const EXCLUDED_FROM_CATALOG = [
     'mySupportRequests.index' => 'Pagalba entry point, not a workspace section (PR 4.4)',
     'settings.cadences.index' => 'reached from within Nustatymai, not a top-level section',
     'search.index' => 'legacy redirect; cross-entity search lives in the command palette',
+    'seasonTree.show' => 'the winter tree is reached from the Pradžia hero and the account menu, only in season',
 ];
 
 /**
@@ -53,6 +54,7 @@ const EXCLUDED_FROM_CATALOG = [
  * menu or Pagalba, or are legacy redirects that never render (`SearchController`'s own docblocks).
  */
 const WORKSPACELESS_ROUTES = [
+    'seasonTree.show',
     'administration', 'profile', 'profile.notifications', 'mySupportRequests.index', 'mySupportRequests.create',
     'search.index', 'search.agendaItems', 'search.institutions',
     'search.meetings', 'search.resources',

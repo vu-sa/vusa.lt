@@ -5,8 +5,7 @@
         variant="ghost"
         voice="plain"
         data-slot="account-menu-trigger"
-        class="u-touch h-8 gap-2 border-l border-border pl-3 pr-2.5 transition-colors hover:bg-secondary focus-visible:bg-secondary"
-        :class="{ 'bg-secondary': isOpen }"
+        class="u-touch h-8 gap-2 border-l border-border pl-3 pr-2.5 transition-colors focus-visible:bg-foreground/[0.07]"
         :aria-label="$t('shell.chrome.account')"
       >
         <Avatar class="size-6 rounded-none">
@@ -71,6 +70,7 @@
               <Moon v-else class="size-4 shrink-0" />
               <span>{{ $t(isDark ? 'shell.account.light' : 'shell.account.dark') }}</span>
             </DropdownMenuItem>
+            <SeasonAccountMenuItems />
             <DropdownMenuItem data-slot="accessibility-settings-open" class="gap-3 px-3.5 py-2 rounded-none cursor-pointer text-sm font-medium" @select="openAccessibilitySettings">
               <IFluentAccessibility24Regular class="size-4 shrink-0" />
               <span>{{ $t('accessibility.menu_title') }}</span>
@@ -225,6 +225,8 @@ import { useLogout } from '@/Composables/useLogout';
 import { useStartFm } from '@/Composables/useStartFm';
 import { useTour } from '@/Composables/useTourProvider';
 import { useDocsUpdateIndicator } from '@/Composables/useDocsUpdateIndicator';
+import { SeasonAccountMenuItems } from '@/Features/Admin/Seasons';
+import type { PageProps } from '@/Types';
 import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
 import { initials } from '@/Utils/String';
 

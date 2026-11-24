@@ -1,17 +1,5 @@
 /**
- * useUIPreferences - Single source of truth for the admin's pinned and recently
- * visited pages.
- *
- * Server-backed (users.ui_preferences JSON column, shared via
- * HandleInertiaRequests as auth.user.ui_preferences). Provide/inject pattern,
- * following useCommandPalette.ts.
- *
- * @example
- * // In AdminLayout.vue (provider):
- * const ui = createUIPreferencesProvider()
- *
- * // In any component (consumer):
- * const { pinnedPages, recentPages } = useUIPreferences()
+ * Server-backed admin UI preferences (users.ui_preferences, shared as auth.user.ui_preferences).
  */
 
 import {
@@ -25,6 +13,7 @@ import { apiRequest } from '@/Composables/apiRequest';
 import { safeHref } from '@/Utils/safeHref';
 import { resolveActive, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 import type { RecentItem } from '@/Composables/useCommandPalette';
+import type { PageProps } from '@/Types';
 
 interface StoredRecentPage {
   route: string;
@@ -42,6 +31,10 @@ interface StoredPinnedPage {
 }
 
 interface UIPreferencesContext {
+  seasonalDecorations: ComputedRef<boolean>;
+  setSeasonalDecorations: (on: boolean) => void;
+  seasonalWeather: ComputedRef<boolean>;
+  setSeasonalWeather: (on: boolean) => void;
   recentPages: ComputedRef<RecentItem[]>;
   trackVisit: (routeName: string, params?: Record<string, unknown>, title?: string, url?: string) => void;
   clearRecent: () => void;
@@ -57,20 +50,18 @@ const MAX_RECENT = 15;
 const MAX_PINNED = 10;
 
 interface ServerPrefs {
+  seasonalDecorations: boolean;
+  seasonalWeather: boolean;
   pinned: StoredPinnedPage[];
   recent: StoredRecentPage[];
 }
 
 function readServerPrefs(): ServerPrefs {
-  const page = usePage();
-  const prefs = (page.props.auth as { user?: { ui_preferences?: unknown } })?.user?.ui_preferences as
-    | {
-      pinned_pages?: StoredPinnedPage[];
-      recent_pages?: StoredRecentPage[];
-    }
-    | undefined;
+  const prefs = usePage<PageProps>().props.auth?.user?.ui_preferences;
 
   return {
+    seasonalDecorations: prefs?.seasonal_decorations !== false,
+    seasonalWeather: prefs?.seasonal_weather !== false,
     pinned: prefs?.pinned_pages ?? [],
     recent: prefs?.recent_pages ?? [],
   };
@@ -144,6 +135,20 @@ function persist(routeName: string, body: Record<string, unknown>): void {
  */
 export function createUIPreferencesProvider(): UIPreferencesContext {
   const server = readServerPrefs();
+  const seasonalDecorationsRaw = ref(server.seasonalDecorations);
+  const seasonalDecorations = computed(() => seasonalDecorationsRaw.value);
+  const seasonalWeatherRaw = ref(server.seasonalWeather);
+  const seasonalWeather = computed(() => seasonalWeatherRaw.value !== false);
+
+  const setSeasonalDecorations = (on: boolean) => {
+    seasonalDecorationsRaw.value = on;
+    persist('api.v1.admin.user-preferences.update', { seasonal_decorations: on });
+  };
+
+  const setSeasonalWeather = (on: boolean) => {
+    seasonalWeatherRaw.value = on;
+    persist('api.v1.admin.user-preferences.update', { seasonal_weather: on });
+  };
 
   // Recently visited — local mirror, seeded from server, kept in sync optimistically.
   const recentRaw = ref<StoredRecentPage[]>([...server.recent]);
@@ -237,6 +242,10 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
   };
 
   const context: UIPreferencesContext = {
+    seasonalDecorations,
+    setSeasonalDecorations,
+    seasonalWeather,
+    setSeasonalWeather,
     recentPages,
     trackVisit,
     clearRecent,
@@ -258,13 +267,18 @@ export function useUIPreferences(): UIPreferencesContext {
   const context = inject(UI_PREFERENCES_INJECTION_KEY, null);
 
   if (!context) {
-    if (import.meta.env.DEV) {
+    // Guests (the login page) have no preferences to provide; everything falls back to on.
+    if (import.meta.env.DEV && usePage().props.auth?.user) {
       console.warn('useUIPreferences: No provider found. Make sure AdminLayout uses createUIPreferencesProvider.');
     }
 
     const noop = () => {};
 
     return {
+      seasonalDecorations: computed(() => true),
+      setSeasonalDecorations: noop,
+      seasonalWeather: computed(() => true),
+      setSeasonalWeather: noop,
       recentPages: computed(() => []) as ComputedRef<RecentItem[]>,
       trackVisit: noop,
       clearRecent: noop,

@@ -1,8 +1,9 @@
 ---
 doc_status: reviewed
 title: Mano
-last_reviewed: 2026-11-09
+last_reviewed: 2026-11-12
 tests:
+  - tests/Feature/Season/SeasonTreeOrnamentTest.php
   - tests/Feature/Admin/Management/UserActivityRequestsTest.php
   - resources/js/Pages/Admin/__tests__/ShowAdminHome.component.test.ts
   - resources/js/Components/Home/__tests__/SiteContentLists.component.test.ts
@@ -72,3 +73,20 @@ Po užduotimis rodomos iki trijų tau gautų galiojančių neatsakytų veiklos u
   neturi), nerodomi, o likę užima jų vietą.
 - Kad puslapis telpa telefone, planšetėje ir kompiuteryje (390, 820, 1180 ir 1440 px pločio ekranuose,
   šviesia ir tamsia tema), tikrina `AdminHomeLayoutTest`.
+
+## Sezoninė eglutė
+
+Įjungus kalėdinį sezoną, prisijungę nariai gali papuošti bendrą eglutę. Visi gali rinktis stiklinį burbulą (vienos arba dviejų susiliejančių spalvų), šiaudinuką, aukštą šiaudinuką, šiaudinį sodą, popierinę žvaigždę, veltinio pirštinę, keraminį varpelį arba medinį paukštelį. Skiltyje *VU SA žaisliukai* – iš faneros išpjauti ir nudažyti VU SA ženklai, tarp jų ir istoriniai (pvz., KnF pelėda, GMF bebras, FsF varna, VU SA vėžliukas su Kalėdų kepure). Juos randi **advento kalendoriuje**: nuo gruodžio 1 d. kasdien atsidaro vienos durelės, o už jų esantis ženklas atsiduria tavo dėžutėje. Praleistas dureles gali atidaryti bet kada, būsimos lieka uždarytos; kabinti vis tiek gali vieną žaisliuką. Kol turi neatidarytų langelių, Pradžioje šalia kelio į eglutę tai primenama.
+
+Žaisliuką galima papuošti: VU SA ženklui pasirinkti medžiagą, bet kuriam žaisliukui – siūlą ir kortelės rėmelį. Dažyta fanera, virvutė ir šiaudinukų rėmelis skirti visiems. Kitos puošmenos atrakinamos ir lieka atrakintos visam sezonui:
+
+| Kada atrakinama | Medžiaga | Siūlas | Kortelės rėmelis |
+|---|---|---|---|
+| Visos tavo institucijos žalios | paauksuota, porcelianas | dryžuota virvutė, atlaso juostelė | snaigės, eglės šakelė |
+| Bent 80 % bet kurio tavo padalinio institucijų žalios (skaičiuojamos ir institucijos be atstovų) | vitražas, krištolas | auksinė virvelė, karoliukai | tautinė juosta, auksiniai raštai |
+
+Kiek institucijų dar trūksta, rodoma prie užrakintų puošmenų, o padalinio puošmena nurodo, kuris padalinys ją atrakino.
+
+Paspaudus žaisliuką eglutėje (arba įrašą eglutės istorijoje) jis atsiveria didesniame lange: matai, kas jį pakabino, sveikinimą ir širdeles. Savo žaisliuko lange parašai ar pakeiti sveikinimą ir pasirenki kortelės rėmelį – tai žaisliuko nepajudina. Širdelę kito sveikinimui gali padovanoti ir tiesiai iš eglutės istorijos; jei jau padovanojai, širdelė užpildyta. „Rasti mano“ tik parodo, kur kabo tavo žaisliukas: jis sujuda ir sušvinta.
+
+Sniegas ant šakų kaupiasi sezonui einant; krintantis sniegas priklauso nuo orų Vilniuje.

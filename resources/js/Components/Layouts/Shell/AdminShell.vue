@@ -4,7 +4,7 @@
     data-slot="admin-shell"
     :data-focused="focused || undefined"
     :class="[
-      'flex h-dvh flex-col bg-background text-foreground',
+      'isolate flex h-dvh flex-col bg-background text-foreground',
       !focused && 'max-md:[--shell-bottom-bar:calc(3.5rem_+_env(safe-area-inset-bottom,0px))]',
     ]"
   >
@@ -19,6 +19,7 @@
       {{ $t('accessibility.skip_to_main_content') }}
     </a>
 
+    <SeasonalRoot />
     <StagingWatermark />
     <!-- Here, not on Pradžia, so a snowfall started from the countdown keeps falling across pages. -->
     <SeasonSnowGust v-if="snowStarted" />
@@ -106,7 +107,7 @@ import { useActionWindow } from '@/Composables/useActionWindow';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import StartFmPlayer from '@/Components/Shared/StartFmPlayer.vue';
 import { useStartFm } from '@/Composables/useStartFm';
-import { SeasonSnowGust, useSeasonSnow } from '@/Features/Admin/Seasons';
+import { SeasonSnowGust, SeasonalRoot, useSeasonSnow } from '@/Features/Admin/Seasons';
 import { SHELL_MOBILE_ACTIONS_ID, useShellFocus } from '@/Composables/useShellFocus';
 
 import SystemAnnouncement from './SystemAnnouncement.vue';

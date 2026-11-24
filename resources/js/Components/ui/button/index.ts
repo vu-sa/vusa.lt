@@ -20,7 +20,8 @@ const buttonVariantClasses = cva(
         'brand': 'bg-brand-fill text-brand-foreground hover:bg-brand-fill/90 focus-visible:ring-brand/30',
         'outline': 'border border-border bg-transparent text-foreground hover:border-brand hover:text-brand aria-expanded:border-brand aria-expanded:text-brand',
         'secondary': 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        'ghost': 'text-foreground hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent',
+        // A translucent ink tint, not a paper fill, so the hover sits on whatever is behind (the winter sky, a tinted band).
+        'ghost': 'text-foreground hover:bg-foreground/[0.07] hover:backdrop-blur-sm aria-expanded:bg-foreground/[0.07] aria-expanded:backdrop-blur-sm',
         'link': 'h-auto px-0 text-brand underline-offset-4 hover:underline',
         'destructive': 'bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/30',
         'success': 'border border-status-success-border bg-status-success-surface text-status-success hover:border-status-success',

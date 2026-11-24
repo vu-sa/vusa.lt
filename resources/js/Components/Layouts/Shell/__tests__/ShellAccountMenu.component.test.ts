@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { loadLanguageAsync } from 'laravel-vue-i18n';
+import { usePage } from '@inertiajs/vue3';
 
 import { commonStubs } from '@/tests/stubs';
 import { router } from '@/mocks/inertia.mock';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import ShellAccountMenu from '../ShellAccountMenu.vue';
 
@@ -23,6 +25,26 @@ const mountMenu = () => mount(ShellAccountMenu, {
 });
 
 describe('ShellAccountMenu', () => {
+  it.each([
+    { season: null, visible: false },
+    { season: { key: 'advent', year: 2026, treeLocked: false }, visible: true },
+  ])('shows the tree link only while a season is present: $visible', ({ season, visible }) => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({ season }));
+    const wrapper = mountMenu();
+
+    expect(wrapper.find('[data-slot="season-tree-link"]').exists()).toBe(visible);
+    wrapper.unmount();
+  });
+
+  it('after the season keeps only a link to last winter\'s tree', () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({ season: null, seasonArchive: { year: 2026 } }));
+    const wrapper = mountMenu();
+
+    expect(wrapper.find('[data-slot="season-tree-link"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="season-tree-archive-link"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
   it('renders user initials and name in the trigger button', () => {
     const wrapper = mountMenu();
     const trigger = wrapper.find('button');

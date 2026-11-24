@@ -1,0 +1,164 @@
+<template>
+  <div class="relative flex h-svh flex-col overflow-hidden bg-background text-foreground" data-slot="season-tree-page">
+    <Head :title="$t('season.tree.label', { year: String(year) })" />
+    <ForestBackdrop class="absolute inset-0 h-full w-full" />
+    <SkyClouds :cover="shownCloudCover(weather)" class="absolute inset-x-0 top-0 h-[60svh] w-full md:right-[27rem] md:w-auto" />
+
+    <!-- The tree takes the page; on wider screens it centres in the space left of the cards. -->
+    <main class="relative z-10 h-[55svh] shrink-0 md:h-full md:pr-[27rem]">
+      <TreeStage
+        :label="$t('season.tree.label', { year: String(year) })"
+        :ornaments="tree.ornaments.value"
+        :carried="[...tree.carried.values()]"
+        :hearted="tree.hearted.value"
+        :me-id="me.id"
+        :can-moderate="canModerate"
+        :carrying
+        :draft="tree.draft"
+        :poke="tree.pokes.value"
+        :focus
+        :pointed-at="pointedAt"
+        :find="found"
+        :snow="snowCover ?? 0"
+        :weather
+        :can-greet="!locked"
+        :allowed-borders="tree.mine.value.allowedLooks.border"
+        :members="tree.members.value"
+        :rewards="rewards ?? null"
+        @hang="onHang"
+        @greet="tree.greet"
+        @carry="tree.carry"
+        @heart="tree.toggleHeart"
+        @moderate="tree.toggleGreetingHidden"
+        @poke="tree.poke"
+        @cancel="cancel"
+      />
+      <AdventLauncher
+        v-if="tree.advent.value"
+        :today="advent.today"
+        :waiting="advent.waiting"
+        class="absolute top-1/2 left-6 z-10 hidden -translate-y-1/2 md:flex"
+        @open="panel?.openCalendar()"
+      />
+      <!-- One on each side of the trunk, narrow enough to wrap rather than reach it on a phone. -->
+      <WeatherNote
+        v-if="!locked"
+        :city="sky.city.value"
+        :weather
+        stacked
+        class="absolute bottom-3 left-3 z-10 max-w-[calc(50%-2.75rem)] flex-wrap md:max-w-xs"
+        @choose="sky.choose"
+      />
+      <TreeCountdown
+        v-if="!locked && locksAt"
+        :locks-at="locksAt"
+        class="absolute right-3 bottom-3 z-10 max-w-[calc(50%-2.75rem)] flex-wrap justify-end text-right md:right-[27.75rem] md:max-w-xs"
+      />
+    </main>
+
+    <aside class="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-3 md:absolute md:inset-y-6 md:right-10 md:w-[22.5rem] md:p-0">
+      <TreePanel
+        ref="panel"
+        v-model:draft="tree.draft"
+        :year
+        :locked
+        :locks-at="locksAt ?? null"
+        :back-href="route('dashboard')"
+        :ornament-count="tree.ornaments.value.length"
+        :watchers="tree.members.value"
+        :mine="tree.mine.value"
+        :allowed-kinds="tree.mine.value.allowedKinds"
+        :carrying
+        :busy="tree.busy.value"
+        :error="tree.error.value"
+        :timeline="tree.timeline.value"
+        :fresh="tree.fresh.value"
+        :can-moderate="canModerate"
+        :rewards="rewards ?? null"
+        :advent="tree.advent.value"
+        :open-door="tree.openDoor"
+        :hearted="tree.hearted.value"
+        :me-id="me.id"
+        @heart="tree.toggleHeart"
+        @inspect="id => (pointedAt = id)"
+        @release="id => pointedAt === id && (pointedAt = null)"
+        @start="carrying = true"
+        @cancel="cancel"
+        @focus="focusOrnament"
+        @find="findOrnament"
+      />
+    </aside>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { Head } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, useTemplateRef } from 'vue';
+
+import type { SeasonTreeProps } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
+import { useSeasonTree } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
+import AdventLauncher from '@/Features/Admin/Seasons/tree/calendar/AdventLauncher.vue';
+import TreePanel from '@/Features/Admin/Seasons/tree/panel/TreePanel.vue';
+import ForestBackdrop from '@/Features/Admin/Seasons/weather/ForestBackdrop.vue';
+import TreeCountdown from '@/Features/Admin/Seasons/tree/TreeCountdown.vue';
+import TreeStage from '@/Features/Admin/Seasons/tree/TreeStage.vue';
+import type { Point } from '@/Features/Admin/Seasons/tree/treeShape';
+import SkyClouds from '@/Features/Admin/Seasons/weather/SkyClouds.vue';
+import { shownCloudCover, type SeasonWeather } from '@/Features/Admin/Seasons/weather/types';
+import { useSeasonWeather } from '@/Features/Admin/Seasons/weather/useSeasonWeather';
+import WeatherNote from '@/Features/Admin/Seasons/weather/WeatherNote.vue';
+
+// A page of its own: declaring the layout (as none) keeps admin.ts from wrapping it in the shell.
+defineOptions({ layout: undefined });
+
+const props = defineProps<SeasonTreeProps & {
+  locksAt?: string | null;
+  /** 0 at the season's start, 1 at the lock: how much snow has settled. */
+  snowCover?: number;
+  /** Preview only (Storybook): weather to show instead of fetching the chosen city's. */
+  weather?: SeasonWeather | null;
+}>();
+
+const tree = useSeasonTree(props);
+const sky = useSeasonWeather(() => !props.locked && props.weather === undefined);
+const weather = computed(() => (props.weather === undefined ? sky.weather.value : props.weather));
+const carrying = ref(false);
+const panel = useTemplateRef<InstanceType<typeof TreePanel>>('panel');
+
+/** Doors whose day has come and that are still shut, and whether today's is one of them. */
+const advent = computed(() => {
+  const now = Date.now();
+  const waiting = (tree.advent.value?.doors ?? []).filter(door => !door.opened && !door.empty && Date.parse(door.opensAt) <= now);
+  const today = tree.advent.value?.today ?? null;
+  return { waiting: waiting.length, today: waiting.some(door => door.day === today) ? today : null };
+});
+const focus = ref<string | null>(null);
+/** The ornament whose line in the history is being pointed at. */
+const pointedAt = ref<string | null>(null);
+
+const onHang = async (rest: Point) => {
+  const saved = await tree.hang(rest);
+  carrying.value = false;
+  if (saved) {
+    focus.value = saved.id;
+  }
+};
+
+const cancel = () => {
+  carrying.value = false;
+  tree.dropCarry();
+};
+
+/** "Rasti mano": the ornament swings and lights up for a moment, nothing opens. */
+const found = ref<{ id: string; at: number } | null>(null);
+const findOrnament = (id: string) => {
+  found.value = { id, at: Date.now() };
+};
+
+const focusOrnament = (id: string) => {
+  // Re-set so picking the same greeting twice still re-pins it.
+  focus.value = null;
+  requestAnimationFrame(() => { focus.value = id; });
+};
+</script>

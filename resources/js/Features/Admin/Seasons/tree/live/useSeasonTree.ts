@@ -1,0 +1,207 @@
+import { router, usePage } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, onMounted, reactive, ref } from 'vue';
+
+import type { CardBorder } from '../ornament/premium';
+import { STRING_LENGTH } from '../ornament/stringPhysics';
+import type { OrnamentKind } from '../ornament/types';
+import { BULB_SWATCHES, isLogoKind } from '../ornament/types';
+import { seasonTreeApi, SeasonTreeApiError } from './seasonTreeApi';
+import type { AdventData, CarriedOrnament, OrnamentDraft, SeasonRewardsData, SeasonTreeMine, TreeOrnamentData } from './types';
+import { useSeasonTreeChannel } from './useSeasonTreeChannel';
+
+export interface SeasonTreeProps {
+  year: number;
+  locked: boolean;
+  ornaments: TreeOrnamentData[];
+  heartedIds: string[];
+  mine: SeasonTreeMine;
+  /** This season's calendar; absent on an old tree. */
+  advent?: AdventData | null;
+  rewards?: SeasonRewardsData | null;
+  canModerate: boolean;
+  me: { id: string; name: string };
+}
+
+/** Everything the tree page knows and does: the ornaments, your own, hearts and the live channel. */
+export function useSeasonTree(props: SeasonTreeProps) {
+  const page = usePage();
+  const ornaments = reactive(new Map<string, TreeOrnamentData>(props.ornaments.map((o) => [o.id, o])));
+  const hearted = ref(new Set(props.heartedIds));
+  const mine = ref<SeasonTreeMine>(props.mine);
+  const advent = ref<AdventData | null>(props.advent ?? null);
+  const carried = reactive(new Map<string, CarriedOrnament>());
+  const error = ref<string | null>(null);
+  const busy = ref(false);
+  const pokes = ref<{ id: string; direction: number; at: number; by?: string } | null>(null);
+  /** Ornaments hung or moved in the last few seconds, highlighted in the timeline as they arrive. */
+  const fresh = ref(new Set<string>());
+
+  const markFresh = (id: string) => {
+    fresh.value = new Set(fresh.value).add(id);
+    setTimeout(() => {
+      const next = new Set(fresh.value);
+      next.delete(id);
+      fresh.value = next;
+    }, 6000);
+  };
+
+  const firstKind: OrnamentKind = props.mine.ornament?.kind ?? props.mine.allowedKinds[0] ?? 'bulb';
+  const draft = reactive<OrnamentDraft>({
+    kind: firstKind,
+    color: props.mine.ornament?.color ?? (firstKind === 'bulb' ? BULB_SWATCHES[0] : null),
+    second_color: props.mine.ornament?.second_color ?? null,
+    finish: props.mine.ornament?.finish ?? 'plywood',
+    cord: props.mine.ornament?.cord ?? 'twine',
+    border: props.mine.ornament?.border ?? 'straw',
+    string_length: props.mine.ornament?.string_length ?? STRING_LENGTH.default,
+  });
+
+  const channel = useSeasonTreeChannel(props.year, {
+    onSaved: (ornament) => {
+      const moved = ornaments.get(ornament.id)?.hung_at !== ornament.hung_at;
+      ornaments.set(ornament.id, ornament);
+      carried.delete(ornament.user.id);
+      if (moved) {
+        markFresh(ornament.id);
+      }
+    },
+    onHearts: ({ id, hearts }) => {
+      const ornament = ornaments.get(id);
+      if (ornament) {
+        ornaments.set(id, { ...ornament, hearts });
+      }
+    },
+    onCarry: (carry) => carried.set(carry.user.id, carry),
+    onDrop: (userId) => carried.delete(userId),
+    onPoke: ({ id, direction, by }) => {
+      pokes.value = { id, direction, at: Date.now(), by };
+    },
+  });
+
+  const api = seasonTreeApi(props.year, () => String((page.props as { csrf_token?: string }).csrf_token ?? ''), channel.socketId);
+
+  const run = async <T>(action: () => Promise<T>): Promise<T | null> => {
+    busy.value = true;
+    error.value = null;
+    try {
+      return await action();
+    }
+    catch (caught) {
+      error.value = caught instanceof SeasonTreeApiError && caught.message ? caught.message : $t('season.tree.error');
+      return null;
+    }
+    finally {
+      busy.value = false;
+    }
+  };
+
+  const hang = async (rest: { x: number; y: number }) => {
+    const saved = await run(() => api.hang({
+      kind: draft.kind,
+      color: draft.kind === 'bulb' ? draft.color : null,
+      second_color: draft.kind === 'bulb' ? draft.second_color : null,
+      finish: isLogoKind(draft.kind) ? draft.finish : 'plywood',
+      cord: draft.cord,
+      border: draft.border,
+      string_length: draft.string_length,
+      x: rest.x,
+      y: rest.y,
+    }));
+    if (saved) {
+      ornaments.set(saved.id, saved);
+      markFresh(saved.id);
+      mine.value = { ...mine.value, ornament: saved };
+      // The adjust window and cooldown are the server's to say.
+      router.reload({ only: ['mine'], onSuccess: (visit) => { mine.value = (visit.props as unknown as SeasonTreeProps).mine; } });
+    }
+    channel.whisperDrop(props.me.id);
+    return saved;
+  };
+
+  /** Opens a calendar door; its ornament joins the collection. Returns what was behind it. */
+  const openDoor = async (day: number) => {
+    const opened = await run(() => api.openDoor(day));
+    if (opened && advent.value) {
+      advent.value = {
+        ...advent.value,
+        doors: advent.value.doors.map(door => (door.day === day ? { ...door, kind: opened.kind, opened: true } : door)),
+      };
+      mine.value = { ...mine.value, allowedKinds: opened.allowedKinds };
+    }
+    return opened?.kind ?? null;
+  };
+
+  const greet = async (greeting: string, border?: CardBorder) => {
+    const saved = await run(() => api.greet(greeting.trim() === '' ? null : greeting, border));
+    if (saved) {
+      ornaments.set(saved.id, saved);
+      mine.value = { ...mine.value, ornament: saved };
+      // A later re-hang keeps the card as it is now.
+      draft.border = saved.border;
+    }
+    return saved !== null;
+  };
+
+  const toggleHeart = async (id: string) => {
+    const result = await run(() => api.heart(id));
+    if (result) {
+      const ornament = ornaments.get(id);
+      if (ornament) {
+        ornaments.set(id, { ...ornament, hearts: result.hearts });
+      }
+      const next = new Set(hearted.value);
+      if (result.hearted) {
+        next.add(id);
+      }
+      else {
+        next.delete(id);
+      }
+      hearted.value = next;
+    }
+  };
+
+  const toggleGreetingHidden = async (id: string) => {
+    const saved = await run(() => api.hideGreeting(id));
+    if (saved) {
+      ornaments.set(saved.id, saved);
+    }
+  };
+
+  const carry = (rest: { x: number; y: number }) => channel.whisperCarry({ ...draft, user: props.me, x: rest.x, y: rest.y });
+  const dropCarry = () => channel.whisperDrop(props.me.id);
+  const poke = (id: string, direction: number) => channel.whisperPoke(id, direction, props.me.id);
+
+  const list = computed(() => [...ornaments.values()]);
+  /** Every hanging, newest first; the greeting rides along when there is one. */
+  const timeline = computed(() => [...list.value].sort((a, b) => b.hung_at.localeCompare(a.hung_at)));
+
+  onMounted(() => {
+    if (!props.locked) {
+      channel.connect();
+    }
+  });
+
+  return {
+    ornaments: list,
+    timeline,
+    fresh,
+    hearted,
+    mine,
+    advent,
+    draft,
+    carried,
+    error,
+    busy,
+    pokes,
+    members: channel.members,
+    hang,
+    greet,
+    openDoor,
+    toggleHeart,
+    toggleGreetingHidden,
+    carry,
+    dropCarry,
+    poke,
+  };
+}

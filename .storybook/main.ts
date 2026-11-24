@@ -43,7 +43,11 @@ const config: StorybookConfig = {
     const { mergeConfig } = await import('vite');
     const path = await import('path');
     
-    return mergeConfig(config, {
+    // Aliased mocks must stay source modules: the app's vite.config pre-bundles these packages, and
+    // pre-bundled, the mocks froze the translations (new keys showed raw) and became a second
+    // usePage that stories' mockImplementation never reached.
+    const mocked = ['laravel-vue-i18n', '@inertiajs/vue3'];
+    const merged = mergeConfig(config, {
       resolve: {
         alias: {
           "@": path.resolve(projectRoot, 'resources/js'),
@@ -59,8 +63,12 @@ const config: StorybookConfig = {
           // render the key itself. Long unbreakable keys also distort layout review.
           "laravel-vue-i18n": path.resolve(projectRoot, 'resources/js/mocks/i18n.ts'),
         }
-      }
+      },
+      optimizeDeps: { exclude: mocked },
     });
+    merged.optimizeDeps = { ...merged.optimizeDeps, include: (merged.optimizeDeps?.include ?? []).filter((name: string) => !mocked.includes(name)) };
+
+    return merged;
   }
 };
 

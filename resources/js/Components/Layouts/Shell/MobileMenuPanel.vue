@@ -147,6 +147,9 @@
                   </span>
                 </button>
               </li>
+              <li v-if="season">
+                <SeasonSettingsButton variant="row" />
+              </li>
             </ul>
           </div>
 
@@ -259,6 +262,7 @@ import { useDocsUpdateIndicator } from '@/Composables/useDocsUpdateIndicator';
 import { useLogout } from '@/Composables/useLogout';
 import { useStartFm } from '@/Composables/useStartFm';
 import { useTour } from '@/Composables/useTourProvider';
+import { SeasonSettingsButton, useSeason } from '@/Features/Admin/Seasons';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
 
 import TaskCountBadge from './TaskCountBadge.vue';
@@ -283,6 +287,7 @@ const scrollLock = useScrollLock(typeof document === 'undefined' ? null : docume
 const { logout, logoutMicrosoft } = useLogout();
 const startFm = useStartFm();
 const isDark = useDark();
+const { season } = useSeason();
 
 const { docsBase, changelogHref } = useDocsUpdateIndicator();
 const reportProblemHref = computed(() => {

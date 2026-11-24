@@ -3,10 +3,11 @@
   <div
     data-slot="mobile-context-bar"
     :class="[
-      'shrink-0 border-b border-(--border-opaque) bg-background/90 md:hidden',
+      'relative shrink-0 border-b border-(--border-opaque) bg-background/90 md:hidden',
       '[.a11y-contrast_&]:bg-background',
     ]"
   >
+    <SeasonalAnchor name="context-bar" class="absolute top-full right-14 z-10 mt-px" />
     <div class="flex h-12 items-stretch">
       <slot name="staging-warning" />
 
@@ -115,6 +116,7 @@ import { useRecordTrail } from '@/Composables/useRecordTrail';
 import { sectionIcon } from '@/Constants/adminSections';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
+import { SeasonalAnchor } from '@/Features/Admin/Seasons';
 
 import TaskCountBadge from './TaskCountBadge.vue';
 

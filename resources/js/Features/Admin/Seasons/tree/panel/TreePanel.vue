@@ -1,0 +1,410 @@
+<template>
+  <div class="flex flex-col gap-4 md:h-full" data-slot="tree-panel">
+    <!-- The heading stands on the sky itself; only the working parts get a pane. -->
+    <header class="px-1 pb-2 md:px-0" data-slot="tree-header">
+      <Button as-child variant="ghost" size="sm" voice="sentence" class="-ml-2.5 mb-3 gap-1.5">
+        <Link :href="backHref" data-slot="tree-back">
+          <ArrowLeft class="size-4" aria-hidden="true" />
+          {{ $t('season.tree.back') }}
+        </Link>
+      </Button>
+      <h1 class="u-display text-3xl">
+        {{ $t('season.tree.heading') }}
+      </h1>
+      <p class="mt-2.5 text-xs leading-relaxed text-foreground/80" data-slot="tree-intro">
+        {{ locked ? $t('season.tree.intro_locked') : $t('season.tree.intro') }}
+      </p>
+      <!-- While open, the countdown under the tree says when it closes. -->
+      <p v-if="locked" class="mt-3 text-sm font-semibold" data-slot="season-tree-status">
+        {{ $t('season.tree.locked', { year: String(year) }) }}
+      </p>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs text-muted-foreground">
+          {{ $t('season.tree.count', { count: String(ornamentCount) }) }}
+        </p>
+        <div v-if="!locked && watchers.length > 0" class="flex items-center gap-2" data-slot="tree-watchers">
+          <span class="text-xs text-muted-foreground">{{ $t('season.tree.watching', { count: String(watchers.length) }) }}</span>
+          <UsersAvatarGroup :users="watchers" :max="5" :size="26" :clickable="false" />
+        </div>
+      </div>
+    </header>
+
+    <!-- No pane of its own: one compact row, so the history below gets the room. -->
+    <section v-if="!locked" class="border-t border-border/60 px-1 pt-3 md:px-0" data-slot="tree-yours">
+      <div class="mb-2 flex min-h-8 items-center justify-between gap-2">
+        <h2 class="u-eyebrow">
+          {{ $t('season.tree.yours') }}
+        </h2>
+        <Button
+          v-if="mine.ornament && !carrying"
+          variant="ghost"
+          size="sm"
+          voice="sentence"
+          class="h-8 gap-1.5 text-xs"
+          data-slot="tree-find-mine"
+          @click="emit('find', mine.ornament.id)"
+        >
+          <LocateFixed class="size-3.5" aria-hidden="true" />
+          {{ $t('season.tree.find_mine') }}
+        </Button>
+      </div>
+
+      <div v-if="carrying" class="flex items-center justify-between gap-3">
+        <p class="text-sm" role="status">
+          {{ $t('season.tree.carrying_hint') }}
+        </p>
+        <Button variant="outline" size="sm" voice="sentence" class="shrink-0" @click="emit('cancel')">
+          {{ $t('season.tree.cancel') }}
+        </Button>
+      </div>
+
+      <div v-else class="flex items-center gap-3">
+        <button
+          v-if="canMove"
+          type="button"
+          :class="[
+            'group w-24 shrink-0',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          ]"
+          :aria-label="$t('season.tree.choose_other')"
+          data-slot="ornament-box"
+          @click="openBox"
+        >
+          <OrnamentBox :kind="draft.kind" :color="draft.color" :second-color="draft.second_color" :finish="draft.finish" :cord="draft.cord" :open="choosing" />
+        </button>
+        <OrnamentBox
+          v-else-if="mine.ornament"
+          :kind="mine.ornament.kind"
+          :color="mine.ornament.color"
+          :second-color="mine.ornament.second_color"
+          :finish="mine.ornament.finish"
+          :cord="mine.ornament.cord"
+          class="w-24 shrink-0"
+        />
+
+        <div class="flex min-w-0 flex-1 flex-col gap-2">
+          <div>
+            <p class="text-sm font-semibold" data-slot="tree-yours-kind">
+              {{ $t(`season.tree.kind_${canMove ? draft.kind : mine.ornament?.kind ?? draft.kind}`) }}
+            </p>
+            <p class="text-xs text-muted-foreground">
+              <template v-if="mine.adjustUntil && isFuture(mine.adjustUntil)">
+                {{ $t('season.tree.adjust_until', { time: formatTime(mine.adjustUntil) }) }}
+              </template>
+              <template v-else-if="mine.rehangAt && isFuture(mine.rehangAt)">
+                {{ $t('season.tree.rehang_at', { when: formatNearDate(mine.rehangAt) }) }}
+              </template>
+              <template v-else>
+                {{ $t('season.tree.box_hint') }}
+              </template>
+            </p>
+          </div>
+          <Button v-if="canMove" variant="brand" size="sm" class="w-full" :disabled="busy" data-slot="tree-hang" @click="emit('start')">
+            {{ mine.ornament ? $t('season.tree.rehang') : $t('season.tree.hang') }}
+          </Button>
+        </div>
+      </div>
+      <p v-if="error" class="mt-2 text-sm text-status-danger" role="alert">
+        {{ error }}
+      </p>
+
+      <Dialog v-model:open="choosing">
+        <!-- Focus stays on the dialog itself: landing on the first tile would pop its tooltip open. -->
+        <!-- The collection and the controls scroll on their own, so the buttons to hang it always stay in view. -->
+        <DialogContent
+          class="flex max-h-[94svh] flex-col gap-4 overflow-hidden sm:max-w-5xl md:h-[min(94svh,48rem)]"
+          data-slot="ornament-dialog"
+          @open-auto-focus.prevent
+        >
+          <DialogHeader>
+            <DialogTitle>{{ $t('season.tree.choose_title') }}</DialogTitle>
+            <DialogDescription>{{ $t('season.tree.choose_description') }}</DialogDescription>
+          </DialogHeader>
+          <div class="-mx-1 grid min-h-0 flex-1 gap-8 overflow-y-auto px-1 md:grid-cols-2 md:gap-10 md:overflow-hidden">
+            <OrnamentChooser v-model:kind="working.kind" :color="working.color" :second-color="working.second_color" :allowed-kinds="allowedKinds" />
+            <OrnamentCustomizer
+              v-model:color="working.color"
+              v-model:second-color="working.second_color"
+              v-model:string-length="working.string_length"
+              v-model:finish="working.finish"
+              v-model:cord="working.cord"
+              :kind="working.kind"
+              :allowed-looks="mine.allowedLooks"
+              :rewards
+            />
+          </div>
+          <DialogFooter class="shrink-0 gap-2 border-t border-border pt-3">
+            <Button variant="ghost" voice="sentence" @click="choosing = false">
+              {{ $t('season.tree.cancel') }}
+            </Button>
+            <Button variant="brand" :disabled="busy" data-slot="ornament-dialog-hang" @click="hangFromBox">
+              {{ mine.ornament ? $t('season.tree.rehang') : $t('season.tree.hang') }}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </section>
+
+    <!-- The advent calendar, a door a day. On wide screens its house stands beside the tree instead (AdventLauncher). -->
+    <section v-if="advent" class="border-t border-border/60 px-1 pt-3 md:hidden" data-slot="tree-advent">
+      <h2 class="u-eyebrow mb-2">
+        {{ $t('season.calendar.title') }}
+      </h2>
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          :class="[
+            'group w-24 shrink-0 transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          ]"
+          :aria-label="$t('season.calendar.open')"
+          data-slot="advent-open-icon"
+          @click="calendarOpen = true"
+        >
+          <AdventHouseIcon :today="todayWaiting" class="mx-auto w-20" />
+        </button>
+        <div class="flex min-w-0 flex-1 flex-col gap-2">
+          <div>
+            <p class="text-sm font-semibold" data-slot="advent-status">
+              {{ todayWaiting ? $t('season.calendar.today_hint', { day: String(todayWaiting) }) : $t('season.calendar.all_open') }}
+            </p>
+            <p class="text-xs text-muted-foreground">
+              {{ $t('season.calendar.opened_count', { count: String(advent.doors.filter(door => door.opened).length) }) }}
+            </p>
+          </div>
+          <Button :variant="todayWaiting ? 'brand' : 'outline'" size="sm" class="w-full" data-slot="advent-open" @click="calendarOpen = true">
+            {{ $t('season.calendar.open') }}
+          </Button>
+        </div>
+      </div>
+    </section>
+    <Dialog v-if="advent" v-model:open="calendarOpen">
+      <DialogContent class="max-h-[94svh] overflow-y-auto sm:max-w-lg" data-slot="advent-dialog" @open-auto-focus.prevent>
+        <DialogHeader>
+          <DialogTitle>{{ $t('season.calendar.title') }}</DialogTitle>
+          <DialogDescription class="sr-only">
+            {{ $t('season.calendar.intro') }}
+          </DialogDescription>
+        </DialogHeader>
+        <AdventCalendar
+          :doors="advent.doors"
+          :today="advent.today"
+          :open="openDoor"
+          :can-hang="!locked && canMove"
+          :error
+          @choose="chooseFound"
+        />
+      </DialogContent>
+    </Dialog>
+
+    <section :class="[pane, 'md:min-h-0 md:flex-1 md:overflow-y-auto']" data-slot="tree-timeline">
+      <h2 class="u-eyebrow mb-2">
+        {{ $t('season.tree.timeline') }}
+      </h2>
+      <p v-if="timeline.length === 0" class="text-sm text-muted-foreground">
+        {{ $t('season.tree.timeline_empty') }}
+      </p>
+      <TransitionGroup v-else tag="ol" name="season-timeline" class="-mx-2 flex flex-col divide-y divide-border">
+        <li v-for="ornament in timeline" :key="ornament.id" class="flex items-start" :data-fresh="fresh.has(ornament.id) || undefined">
+          <button
+            type="button"
+            :class="[
+              'flex min-w-0 flex-1 gap-3 px-2 py-3 text-left transition-colors duration-700',
+              'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+              fresh.has(ornament.id) ? 'bg-brand/5' : undefined,
+            ]"
+            @pointerenter="emit('inspect', ornament.id)"
+            @pointerleave="emit('release', ornament.id)"
+            @focus="emit('inspect', ornament.id)"
+            @blur="emit('release', ornament.id)"
+            @click="emit('focus', ornament.id)"
+          >
+            <OrnamentPreview
+              :kind="ornament.kind"
+              :color="ornament.color"
+              :second-color="ornament.second_color"
+              :finish="ornament.finish"
+              class="mt-0.5 h-10 w-8 shrink-0"
+            />
+            <span class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-sm">
+                <span class="font-semibold">{{ ornament.user.name }}</span>
+                {{ $t(`season.tree.hung_${ornament.kind}`) }}
+              </span>
+              <span class="text-xs text-muted-foreground">
+                <template v-if="ornament.tenant">{{ ornament.tenant }} · </template>{{ formatNearDate(ornament.hung_at) }}
+              </span>
+              <span v-if="ornament.greeting" class="mt-1 text-sm">„{{ ornament.greeting }}“</span>
+              <span v-else-if="ornament.greeting_hidden && canModerate" class="mt-1 text-xs italic text-muted-foreground">{{ $t('season.tree.greeting_hidden') }}</span>
+            </span>
+          </button>
+          <!-- Hearts: given right from the list, filled once you have. -->
+          <Button
+            v-if="!locked && ornament.user.id !== meId"
+            variant="ghost"
+            size="sm"
+            voice="sentence"
+            class="mt-2 mr-1 h-8 shrink-0 gap-1 px-2 text-xs"
+            :aria-pressed="hearted.has(ornament.id)"
+            :aria-label="$t(hearted.has(ornament.id) ? 'season.tree.heart_remove' : 'season.tree.heart_add')"
+            data-slot="timeline-heart"
+            @click="emit('heart', ornament.id)"
+          >
+            <Heart :class="['size-3.5', hearted.has(ornament.id) ? 'fill-brand text-brand' : 'text-muted-foreground']" aria-hidden="true" />
+            <span class="tabular-nums">{{ ornament.hearts }}</span>
+          </Button>
+          <span v-else-if="ornament.hearts > 0" class="mt-3.5 mr-3 inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+            <Heart :class="['size-3.5', hearted.has(ornament.id) ? 'fill-brand text-brand' : undefined]" aria-hidden="true" />
+            <span class="tabular-nums">{{ ornament.hearts }}</span>
+          </span>
+        </li>
+      </TransitionGroup>
+    </section>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+import { ArrowLeft, Heart, LocateFixed } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
+
+import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
+import { Button } from '@/Components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { formatNearDate, formatTime } from '@/Utils/dateTime';
+
+import type { OrnamentKind } from '../ornament/types';
+import { BULB_SWATCHES } from '../ornament/types';
+import AdventCalendar from '../calendar/AdventCalendar.vue';
+import AdventHouseIcon from '../calendar/AdventHouseIcon.vue';
+import type { AdventData, OrnamentDraft, SeasonRewardsData, SeasonTreeMine, TreeOrnamentData } from '../live/types';
+import type { TreeMember } from '../live/useSeasonTreeChannel';
+import OrnamentBox from './OrnamentBox.vue';
+import OrnamentChooser from './OrnamentChooser.vue';
+import OrnamentCustomizer from './OrnamentCustomizer.vue';
+import OrnamentPreview from './OrnamentPreview.vue';
+
+const props = defineProps<{
+  year: number;
+  locked: boolean;
+  locksAt: string | null;
+  backHref: string;
+  ornamentCount: number;
+  watchers: TreeMember[];
+  mine: SeasonTreeMine;
+  allowedKinds: OrnamentKind[];
+  carrying: boolean;
+  busy: boolean;
+  error: string | null;
+  /** Every hanging, newest first. */
+  timeline: TreeOrnamentData[];
+  /** Just hung or moved, highlighted for a few seconds. */
+  fresh: Set<string>;
+  canModerate: boolean;
+  rewards: SeasonRewardsData | null;
+  /** This season's calendar; absent on an old tree. */
+  advent: AdventData | null;
+  openDoor: (day: number) => Promise<OrnamentKind | null>;
+  /** Ornaments you have given a heart. */
+  hearted: Set<string>;
+  meId: string;
+}>();
+
+const draft = defineModel<OrnamentDraft>('draft', { required: true });
+
+const emit = defineEmits<{
+  start: [];
+  cancel: [];
+  focus: [id: string];
+  /** "Rasti mano": just show where yours hangs. */
+  find: [id: string];
+  heart: [id: string];
+  /** Pointing at a line in the history points at its ornament on the tree. */
+  inspect: [id: string];
+  release: [id: string];
+}>();
+
+/** Frosted panes over the winter sky: still square and hairlined, but the forest shows through. */
+const pane = [
+  'border border-border/70 bg-card/55 p-5 backdrop-blur-md',
+  'shadow-[0_10px_30px_-12px_rgb(0_0_0/0.18)] dark:bg-card/45 dark:shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)]',
+].join(' ');
+
+const choosing = ref(false);
+const calendarOpen = ref(false);
+
+/** Today's door, while it is still shut. */
+const todayWaiting = computed(() => {
+  const door = props.advent?.doors.find(candidate => candidate.day === props.advent?.today);
+  return door && !door.opened && !door.empty ? door.day : null;
+});
+
+const isFuture = (iso: string) => new Date(iso).getTime() > Date.now();
+
+/** Before the first hang, inside the adjust window, or once the cooldown is over. */
+const canMove = computed(() => {
+  if (!props.mine.ornament) {
+    return true;
+  }
+  if (props.mine.adjustUntil && isFuture(props.mine.adjustUntil)) {
+    return true;
+  }
+  return !(props.mine.rehangAt && isFuture(props.mine.rehangAt));
+});
+
+/** The dialog works on a copy, so closing it without hanging changes nothing. */
+const working = ref<OrnamentDraft>({ ...draft.value });
+
+const openBox = () => {
+  working.value = { ...draft.value };
+  choosing.value = true;
+};
+
+/** A found ornament goes straight into the box's dialog, ready to dress and hang. */
+const chooseFound = (kind: OrnamentKind) => {
+  calendarOpen.value = false;
+  working.value = { ...draft.value, kind };
+  choosing.value = true;
+};
+
+const openCalendar = () => {
+  calendarOpen.value = true;
+};
+
+defineExpose({ openCalendar });
+
+const hangFromBox = () => {
+  Object.assign(draft.value, working.value);
+  choosing.value = false;
+  emit('start');
+};
+
+// Switching to a bauble needs a colour; the other kinds ignore it.
+watch(() => working.value.kind, (kind) => {
+  if (kind === 'bulb' && !working.value.color) {
+    working.value.color = BULB_SWATCHES[0];
+  }
+});
+
+</script>
+
+<style scoped>
+/* New entries slide in at the top of the timeline; nothing moves under reduced motion. */
+.season-timeline-enter-active,
+.season-timeline-move {
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+.season-timeline-enter-from {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-timeline-enter-active,
+  .season-timeline-move {
+    transition: none;
+  }
+}
+</style>

@@ -1,0 +1,32 @@
+/* Seasonal decorations stay off pages where people are filling something in or working closely:
+   forms, sheet forms and workbenches keep the winter sky but lose the falling snow and ornaments. */
+[data-slot='admin-shell']:has(:is([data-slot='form-page'], [data-slot='sheet-form'], [data-slot='workbench'])) :is([data-seasonal-quiet], [data-seasonal-anchor]:not([data-anchor='winter-sky'])) {
+  display: none;
+}
+
+/* Lazy pieces ease in instead of popping up when their chunk arrives. Reduced motion skips straight to the end. */
+@keyframes season-enter-fade {
+  from { opacity: 0; }
+}
+
+/* An ornament lowered onto its string. */
+@keyframes season-enter-drop {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+/* A bough reaching in from its corner. */
+@keyframes season-enter-reach {
+  from { opacity: 0; transform: translate(-18px, -14px) rotate(-2deg); }
+}
+
+.season-enter-fade {
+  animation: season-enter-fade 0.9s ease-out both;
+}
+
+.season-enter-drop {
+  animation: season-enter-drop 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.season-enter-reach {
+  animation: season-enter-reach 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

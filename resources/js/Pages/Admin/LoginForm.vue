@@ -29,6 +29,8 @@
       <!-- Gradient scrim overlay to guarantee text contrast -->
       <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/45 to-ink/60" />
 
+      <SeasonalAnchor name="login-photo" />
+
       <!-- Hero overlay content -->
       <div class="pointer-events-none absolute inset-0 flex flex-col justify-between p-10 text-brand-fixed-foreground z-10">
         <div class="flex items-center">
@@ -47,7 +49,8 @@
     </section>
 
     <!-- Auth panel -->
-    <section class="flex flex-col justify-center px-6 py-12 sm:px-10 lg:px-14">
+    <section class="relative flex flex-col justify-center px-6 py-12 sm:px-10 lg:px-14">
+      <SeasonalAnchor name="login-corner" class="lg:hidden" />
       <div class="mx-auto w-full max-w-sm">
         <!-- Mobile brand mark -->
         <div class="mb-10 flex items-center lg:hidden">
@@ -282,6 +285,7 @@ import { useMotionAwareAutoplay } from '@/Composables/useMotionAwareAutoplay';
 import type { UnwrapRefCarouselApi } from '@/Components/ui/carousel/interface';
 import { usePWA } from '@/Composables/usePWA';
 import { communityPhotos } from '@/Constants/communityPhotos';
+import { SeasonalAnchor } from '@/Features/Admin/Seasons';
 import { getAppLogoSrc } from '@/Utils/AppLogo';
 
 defineProps<{
