@@ -61,6 +61,19 @@ test('an empty current tree has no hung ornament', function (): void {
             ));
 });
 
+test('the home tree is omitted for users who switched decorations off', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-12-10 12:00:00', 'Europe/Vilnius'));
+    $user = makeUser(Tenant::query()->first());
+    $user->setSeasonalDecorations(false);
+
+    $response = asUserWithInertia($user)->get(route('dashboard'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->missing('seasonTree')
+            ->reload(fn (Assert $partial) => $partial->missing('seasonTree'), only: 'seasonTree'));
+
+    expect($response->json('deferredProps'))->not->toHaveKey('season');
+});
+
 test('Pradžia mentions unopened doors until every door so far is open', function (array $opened, bool $unopened): void {
     $this->travelTo(CarbonImmutable::parse('2026-12-10 12:00:00', 'Europe/Vilnius'));
     $user = makeUser(Tenant::query()->first());

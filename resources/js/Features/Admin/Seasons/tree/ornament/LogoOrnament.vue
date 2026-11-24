@@ -154,7 +154,8 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 
-import { LOGO_ORNAMENTS, type LogoOrnamentKind, type LogoOrnamentShape } from './logoOrnaments';
+import { LOGO_ORNAMENTS, type LogoOrnamentShape } from './logoOrnaments';
+import type { LogoOrnamentKind } from './types';
 import type { OrnamentFinish } from './premium';
 import { GRAIN, WOOD } from './wood';
 

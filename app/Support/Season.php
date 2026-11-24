@@ -24,11 +24,16 @@ class Season
      */
     public function decorationKey(?User $user): ?string
     {
-        if (($user?->ui_preferences['seasonal_decorations'] ?? true) === false) {
+        if (! self::decorationsEnabled($user)) {
             return null;
         }
 
         return rescue(fn (): ?string => $this->current()?->key, null, report: false);
+    }
+
+    public static function decorationsEnabled(?User $user): bool
+    {
+        return ($user?->ui_preferences['seasonal_decorations'] ?? true) !== false;
     }
 
     /** New dates can turn a tree into last year's, or back: work it out again. */
@@ -62,15 +67,17 @@ class Season
             return null;
         }
 
-        return Cache::remember(self::LAST_TREE_YEAR_KEY, now()->addHour(), function (): ?int {
+        $year = (int) Cache::remember(self::LAST_TREE_YEAR_KEY, now()->addHour(), function (): int {
             foreach (TreeOrnament::query()->select('year')->distinct()->orderByDesc('year')->pluck('year') as $year) {
                 if ($this->forYear((int) $year)->endsAt->lessThanOrEqualTo(now())) {
                     return (int) $year;
                 }
             }
 
-            return null;
+            return 0;
         });
+
+        return $year === 0 ? null : $year;
     }
 
     /**

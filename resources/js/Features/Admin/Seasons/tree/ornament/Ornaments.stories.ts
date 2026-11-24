@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import OrnamentPreview from '../panel/OrnamentPreview.vue';
 
@@ -39,7 +39,7 @@ export const Collection: Story = {
   }),
   play: async ({ canvasElement }) => {
     for (const kind of LOGO_KINDS) {
-      await expect(canvasElement.querySelector(`[data-kind="${kind}"] [data-logo="${kind}"]`)).not.toBeNull();
+      await waitFor(() => expect(canvasElement.querySelector(`[data-kind="${kind}"] [data-logo="${kind}"]`)).not.toBeNull());
     }
   },
 };

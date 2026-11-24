@@ -1,11 +1,15 @@
-import { LOGO_ORNAMENTS, type LogoOrnamentKind } from './logoOrnaments';
+export const LOGO_KINDS = [
+  'logo-ff', 'logo-filf', 'logo-gmc', 'logo-if', 'logo-knf', 'logo-mf', 'logo-tf',
+  'logo-tspmi', 'logo-vm', 'logo-vm-sa', 'logo-kd', 'logo-csklp', 'logo-chgidk',
+  'logo-gmf', 'logo-varna', 'logo-coins', 'logo-fiesta', 'logo-kodi', 'logo-midi',
+  'logo-saziningai', 'logo-turtle',
+] as const;
+
+export type LogoOrnamentKind = typeof LOGO_KINDS[number];
 
 export type OrnamentKind = 'bulb' | 'straw' | 'straw-tall' | 'straw-garden' | 'paper-star' | 'felt-mitten' | 'ceramic-bell' | 'wood-bird' | LogoOrnamentKind;
 
-/** Wooden cut-outs of VU SA logos. */
-export const LOGO_KINDS = Object.keys(LOGO_ORNAMENTS) as LogoOrnamentKind[];
-
-export const isLogoKind = (kind: string): kind is LogoOrnamentKind => kind in LOGO_ORNAMENTS;
+export const isLogoKind = (kind: string): kind is LogoOrnamentKind => LOGO_KINDS.some(logo => logo === kind);
 
 /** Every kind there is; which of them someone may hang is the server's to say. */
 export const ALL_KINDS: OrnamentKind[] = ['bulb', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird', ...LOGO_KINDS];
@@ -13,7 +17,7 @@ export const ALL_KINDS: OrnamentKind[] = ['bulb', 'straw', 'straw-tall', 'straw-
 /** The collection, grouped as the picker shows it. `upcoming` reserves room for ornaments not drawn yet. */
 export const ORNAMENT_CATEGORIES: { key: string; kinds: OrnamentKind[]; upcoming?: number }[] = [
   { key: 'classic', kinds: ['bulb', 'straw', 'straw-tall', 'straw-garden', 'wood-bird', 'paper-star', 'felt-mitten', 'ceramic-bell'] },
-  { key: 'vusa', kinds: LOGO_KINDS },
+  { key: 'vusa', kinds: [...LOGO_KINDS] },
 ];
 
 /** Picker swatches for bulbs; a custom colour is allowed too. */

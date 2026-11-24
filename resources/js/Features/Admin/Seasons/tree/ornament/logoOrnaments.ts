@@ -1,3 +1,5 @@
+import type { LogoOrnamentKind } from './types';
+
 // Generated from the logos in public/logos/emblems: a small trace per colour plus the plywood cut around it.
 export interface LogoOrnamentShape {
   width: number;
@@ -236,6 +238,4 @@ export const LOGO_ORNAMENTS = {
       { fill: '#c42b2b', d: 'M73 18C80 22 85 28 88 36C88 38 89 40 89 42C85 43 82 43 78 42C74 42 72 42 69 45C68 45 68 45 67 45C67 46 67 46 66 48C59 47 52 46 45 44C43 44 41 44 39 43C38 43 37 43 36 42C35 42 34 42 32 42C32 42 31 41 30 41C30 40 29 40 29 39C33 29 38 22 47 17C56 13 64 14 73 18Z' },
     ],
   },
-} as const satisfies Record<string, LogoOrnamentShape>;
-
-export type LogoOrnamentKind = keyof typeof LOGO_ORNAMENTS;
+} as const satisfies Record<LogoOrnamentKind, LogoOrnamentShape>;

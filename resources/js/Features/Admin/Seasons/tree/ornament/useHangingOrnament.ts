@@ -40,31 +40,43 @@ export function useHangingOrnament(
     return { x: point.x, y: point.y };
   };
 
+  const stop = () => {
+    if (frame !== null) {
+      cancelAnimationFrame(frame);
+      frame = null;
+    }
+    lastTime = 0;
+  };
+
   const tick = (time: number) => {
+    frame = null;
+    const point = anchor.value;
+    if (!point) {
+      stop();
+      return;
+    }
+
     const dt = lastTime ? (time - lastTime) / 1000 : 1 / 60;
     lastTime = time;
 
-    if (anchor.value) {
-      if (reducedMotion.value === 'reduce' || !state) {
-        state = restingWeight(anchor.value, length.value);
-      }
-      else {
-        state = stepWeight(state, anchor.value, length.value, dt);
-        spin.value += (IDLE_SPIN + state.vx * 0.004) * dt;
-      }
-      weight.value = { x: state.x, y: state.y };
+    if (reducedMotion.value === 'reduce' || !state) {
+      state = restingWeight(point, length.value);
     }
+    else {
+      state = stepWeight(state, point, length.value, dt);
+      spin.value += (IDLE_SPIN + state.vx * 0.004) * dt;
+    }
+    weight.value = { x: state.x, y: state.y };
 
-    if (!carrying.value && anchor.value && state && isAtRest(state, anchor.value, length.value)) {
-      frame = null;
-      lastTime = 0;
+    if (!carrying.value && isAtRest(state, point, length.value)) {
+      stop();
       return;
     }
     frame = requestAnimationFrame(tick);
   };
 
   const run = () => {
-    if (frame === null && typeof requestAnimationFrame !== 'undefined') {
+    if (anchor.value && frame === null && typeof requestAnimationFrame !== 'undefined') {
       frame = requestAnimationFrame(tick);
     }
   };
@@ -80,6 +92,7 @@ export function useHangingOrnament(
 
   /** Stops carrying without hanging, e.g. when the user cancels. */
   const putDown = () => {
+    stop();
     carrying.value = false;
     anchor.value = null;
     weight.value = null;
@@ -89,6 +102,7 @@ export function useHangingOrnament(
   const onPointerMove = (event: PointerEvent) => {
     if (carrying.value) {
       anchor.value = toTree(event);
+      run();
     }
   };
 
@@ -119,11 +133,7 @@ export function useHangingOrnament(
     return point;
   };
 
-  onBeforeUnmount(() => {
-    if (frame !== null) {
-      cancelAnimationFrame(frame);
-    }
-  });
+  onBeforeUnmount(stop);
 
   return { anchor, weight, length, carrying, placed, spin, pickUp, putDown, onPointerMove, moveTo, hang, hangHere, inside };
 }

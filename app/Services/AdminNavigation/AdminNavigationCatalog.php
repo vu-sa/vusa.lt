@@ -49,7 +49,7 @@ use Illuminate\Support\Facades\Cache;
 class AdminNavigationCatalog
 {
     /** Bump the suffix when the payload shape or a gate changes, so a deploy never serves the old menu from cache. */
-    public const string CACHE_PREFIX = 'admin-navigation-v16-';
+    public const string CACHE_PREFIX = 'admin-navigation-v15-';
 
     private const int CACHE_TTL = 1800;
 

@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import TreeOrnament from '../ornament/TreeOrnament.vue';
 import { CORDS, FINISHES } from '../ornament/premium';
@@ -15,8 +15,9 @@ describe('craft ornaments', () => {
 });
 
 describe('logo ornaments', () => {
-  it.each(LOGO_KINDS)('cuts %s from wood and paints the logo on it', (kind) => {
+  it.each(LOGO_KINDS)('cuts %s from wood and paints the logo on it', async (kind) => {
     const wrapper = mount(TreeOrnament, { props: { kind, anchor: { x: 50, y: 50 } } });
+    await vi.dynamicImportSettled();
     const logo = wrapper.find(`[data-logo="${kind}"]`);
     expect(logo.exists()).toBe(true);
     // The plywood edge, its face and at least one painted colour.
@@ -25,8 +26,9 @@ describe('logo ornaments', () => {
 });
 
 describe('earned looks', () => {
-  it.each(FINISHES)('dresses a logo in %s', (finish) => {
+  it.each(FINISHES)('dresses a logo in %s', async (finish) => {
     const wrapper = mount(TreeOrnament, { props: { kind: 'logo-knf', finish, anchor: { x: 50, y: 50 } } });
+    await vi.dynamicImportSettled();
     const logo = wrapper.find(`[data-logo="logo-knf"][data-finish="${finish}"]`);
     expect(logo.exists()).toBe(true);
     expect(logo.findAll('path').length).toBeGreaterThan(3);

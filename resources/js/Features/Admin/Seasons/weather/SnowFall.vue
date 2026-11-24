@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import { usePreferredReducedMotion } from '@vueuse/core';
+import { useElementSize, usePreferredReducedMotion } from '@vueuse/core';
 import { onBeforeUnmount, ref, watch } from 'vue';
 
 const props = withDefaults(defineProps<{
@@ -43,9 +43,7 @@ const COLOUR_MS = 2000;
 
 const reducedMotion = usePreferredReducedMotion();
 const canvas = ref<HTMLCanvasElement | null>(null);
-// Read straight from the element each frame: flakes spread before layout would all start in one corner.
-const width = { value: 0 };
-const height = { value: 0 };
+const { width, height } = useElementSize(canvas, undefined, { box: 'border-box' });
 
 let flakes: Flake[] = [];
 let frame: number | null = null;
@@ -62,35 +60,39 @@ const spawn = (start: 'scatter' | 'above' | 'edge'): Flake => ({
   phase: Math.random() * Math.PI * 2,
 });
 
+const stop = () => {
+  if (frame !== null) {
+    cancelAnimationFrame(frame);
+    frame = null;
+  }
+  lastTime = 0;
+};
+
 const tick = (time: number) => {
-  const context = canvas.value?.getContext('2d');
-  if (!context || !canvas.value) {
-    frame = requestAnimationFrame(tick);
+  frame = null;
+  const element = canvas.value;
+  if (!element || width.value === 0 || height.value === 0) {
+    stop();
+    return;
+  }
+  const context = element.getContext('2d');
+  if (!context) {
     return;
   }
   const dt = lastTime ? Math.min((time - lastTime) / 1000, 1 / 20) : 0;
   lastTime = time;
 
-  const resized = canvas.value.clientWidth !== width.value || canvas.value.clientHeight !== height.value;
-  width.value = canvas.value.clientWidth;
-  height.value = canvas.value.clientHeight;
-  if (width.value === 0 || height.value === 0) {
-    frame = requestAnimationFrame(tick);
-    return;
-  }
-  if (resized) {
-    flakes = [];
-  }
-
   const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-  if (canvas.value.width !== Math.round(width.value * ratio)) {
-    canvas.value.width = Math.round(width.value * ratio);
-    canvas.value.height = Math.round(height.value * ratio);
+  const pixelWidth = Math.round(width.value * ratio);
+  const pixelHeight = Math.round(height.value * ratio);
+  if (element.width !== pixelWidth || element.height !== pixelHeight) {
+    element.width = pixelWidth;
+    element.height = pixelHeight;
   }
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   context.clearRect(0, 0, width.value, height.value);
   if (time - colourReadAt > COLOUR_MS) {
-    colour = getComputedStyle(canvas.value).getPropertyValue('--season-snowflake') || '#ffffff';
+    colour = getComputedStyle(element).getPropertyValue('--season-snowflake') || '#ffffff';
     colourReadAt = time;
   }
   context.fillStyle = colour;
@@ -124,20 +126,15 @@ const tick = (time: number) => {
   frame = requestAnimationFrame(tick);
 };
 
-watch(canvas, (element) => {
-  if (element && frame === null) {
-    frame = requestAnimationFrame(tick);
+watch([canvas, width, height], ([element, measuredWidth, measuredHeight]) => {
+  flakes = [];
+  if (!element || measuredWidth === 0 || measuredHeight === 0) {
+    stop();
   }
-  if (!element && frame !== null) {
-    cancelAnimationFrame(frame);
-    frame = null;
-    flakes = [];
+  else if (frame === null) {
+    frame = requestAnimationFrame(tick);
   }
 });
 
-onBeforeUnmount(() => {
-  if (frame !== null) {
-    cancelAnimationFrame(frame);
-  }
-});
+onBeforeUnmount(stop);
 </script>

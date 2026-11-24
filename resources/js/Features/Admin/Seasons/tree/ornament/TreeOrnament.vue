@@ -133,11 +133,16 @@
   </g>
 </template>
 
+<script lang="ts">
+import { defineAsyncComponent } from 'vue';
+
+const LogoOrnament = defineAsyncComponent(() => import('./LogoOrnament.vue'));
+</script>
+
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 
 import CraftOrnament from './CraftOrnament.vue';
-import LogoOrnament from './LogoOrnament.vue';
 import OrnamentString from './OrnamentString.vue';
 
 import type { Point } from '../treeShape';

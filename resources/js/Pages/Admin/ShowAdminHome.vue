@@ -92,9 +92,9 @@
 </template>
 
 <script setup lang="ts">
-import { Deferred, usePage } from '@inertiajs/vue3';
+import { Deferred, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import type { DriveStep } from 'driver.js';
 
 import MyActivityRequests, { type ActiveActivityRequests } from '@/Components/Home/MyActivityRequests.vue';
@@ -128,6 +128,7 @@ import { useProductTour } from '@/Composables/useProductTour';
 import { useIsMobile } from '@/Composables/useIsMobile';
 import { provideTour } from '@/Composables/useTourProvider';
 import { useActionWindow, type ActionWindowInstitutionRef } from '@/Composables/useActionWindow';
+import { useUIPreferences } from '@/Composables/useUIPreferences';
 
 interface TaskStats {
   total: number;
@@ -160,6 +161,13 @@ const props = defineProps<{
 }>();
 
 const { season, decorationsOn, weatherOn } = useSeason();
+const { savingSeasonalDecorations } = useUIPreferences();
+
+watch(() => decorationsOn.value && !savingSeasonalDecorations.value, (ready) => {
+  if (ready && props.seasonTree === undefined) {
+    router.reload({ only: ['seasonTree'] });
+  }
+});
 
 const deferredProps = ['institutionsNeedingAttention', 'upcomingCalendarEvents', 'latestNews', 'recentlyEdited', 'followedInstitutions'];
 const visibleTasks = computed(() => props.upcomingTasks.slice(0, 3));

@@ -1,7 +1,9 @@
-import { mount } from '@vue/test-utils';
-import { usePage } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { router, usePage } from '@inertiajs/vue3';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h } from 'vue';
 
+import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import ShowAdminHome from '@/Pages/Admin/ShowAdminHome.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -60,6 +62,34 @@ beforeEach(() => {
 });
 
 describe('ShowAdminHome', () => {
+  it('reloads the tree after enabling decorations is saved', async () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({
+      season: { key: 'advent', year: 2026, treeLocked: false },
+      auth: { user: { ui_preferences: { seasonal_decorations: false, seasonal_weather: false } } },
+    }));
+    let resolveSave: (response: Response) => void = () => {};
+    vi.mocked(fetch).mockReturnValueOnce(new Promise<Response>((resolve) => {
+      resolveSave = resolve;
+    }));
+    const wrapper = mount(defineComponent({
+      setup() {
+        const { setSeasonalDecorations } = createUIPreferencesProvider();
+        return () => h('div', [
+          h('button', { onClick: () => setSeasonalDecorations(true) }),
+          h(ShowAdminHome, baseProps),
+        ]);
+      },
+    }), { global: { stubs: { ...stubs, SeasonalAnchor: true } } });
+
+    await wrapper.get('button').trigger('click');
+    expect(router.reload).not.toHaveBeenCalled();
+
+    resolveSave(new Response(null, { status: 204 }));
+    await flushPromises();
+    expect(router.reload).toHaveBeenCalledExactlyOnceWith({ only: ['seasonTree'] });
+    wrapper.unmount();
+  });
+
   it('keeps own pending requests in the primary section even without representation access', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: { create: { meeting: false } } } }) as ReturnType<typeof usePage>);
     const wrapper = mountPage({ activeActivityRequests: { total: 1, data: [] } });

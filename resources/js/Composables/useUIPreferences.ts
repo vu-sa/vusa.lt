@@ -32,6 +32,7 @@ interface StoredPinnedPage {
 
 interface UIPreferencesContext {
   seasonalDecorations: ComputedRef<boolean>;
+  savingSeasonalDecorations: ComputedRef<boolean>;
   setSeasonalDecorations: (on: boolean) => void;
   seasonalWeather: ComputedRef<boolean>;
   setSeasonalWeather: (on: boolean) => void;
@@ -137,12 +138,33 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
   const server = readServerPrefs();
   const seasonalDecorationsRaw = ref(server.seasonalDecorations);
   const seasonalDecorations = computed(() => seasonalDecorationsRaw.value);
+  const savingDecorations = ref(false);
+  let savedDecorations = server.seasonalDecorations;
   const seasonalWeatherRaw = ref(server.seasonalWeather);
   const seasonalWeather = computed(() => seasonalWeatherRaw.value !== false);
 
-  const setSeasonalDecorations = (on: boolean) => {
+  const setSeasonalDecorations = async (on: boolean) => {
     seasonalDecorationsRaw.value = on;
-    persist('api.v1.admin.user-preferences.update', { seasonal_decorations: on });
+    if (savingDecorations.value) {
+      return;
+    }
+
+    savingDecorations.value = true;
+    do {
+      const requested = seasonalDecorationsRaw.value;
+      const result = await apiRequest(route('api.v1.admin.user-preferences.update'), {
+        method: 'PATCH',
+        body: { seasonal_decorations: requested },
+      }).catch(() => null);
+      if (result?.ok) {
+        savedDecorations = requested;
+      }
+      else if (seasonalDecorationsRaw.value === requested) {
+        seasonalDecorationsRaw.value = savedDecorations;
+        break;
+      }
+    } while (seasonalDecorationsRaw.value !== savedDecorations);
+    savingDecorations.value = false;
   };
 
   const setSeasonalWeather = (on: boolean) => {
@@ -243,6 +265,7 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
 
   const context: UIPreferencesContext = {
     seasonalDecorations,
+    savingSeasonalDecorations: computed(() => savingDecorations.value),
     setSeasonalDecorations,
     seasonalWeather,
     setSeasonalWeather,
@@ -276,6 +299,7 @@ export function useUIPreferences(): UIPreferencesContext {
 
     return {
       seasonalDecorations: computed(() => true),
+      savingSeasonalDecorations: computed(() => false),
       setSeasonalDecorations: noop,
       seasonalWeather: computed(() => true),
       setSeasonalWeather: noop,
