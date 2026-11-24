@@ -98,6 +98,10 @@ Eglutė gyva: matyti, kas šiuo metu ją žiūri, kaip kiti neša ir kabina žai
 
 Paspaudus žaisliuką eglutėje (arba įrašą eglutės istorijoje) jis atsiveria didesniame lange: matai, kas jį pakabino, sveikinimą ir širdeles. Savo žaisliuko lange parašai ar pakeiti sveikinimą ir pasirenki kortelės rėmelį – tai žaisliuko nepajudina. Išsaugojus rodoma „Išsaugota“, o nepavykus – klaida tame pačiame lange. Širdelę kito sveikinimui gali padovanoti ir tiesiai iš eglutės istorijos; savo žaisliukui širdelės dovanoti negalima. „Rasti mano“ parodo, kur kabo tavo žaisliukas: jis sujuda ir sušvinta.
 
+Skiltyje *VU SA žaisliukai* yra ir **VU SA burbulas** – stiklinis burbulas su Vilniaus universiteto antspaudu, renkamas iš keturių VU SA spalvų: raudonas su baltu antspaudu, geltonas su tamsiu, baltas su raudonu arba tamsus su geltonu.
+
+Sezono metu tavo pakabintas žaisliukas matomas ir mažame ženkliuke kampe prie tavo nuotraukos visoje Mano VU SA (pvz., komentaruose, narių sąrašuose), bet ne persidengiančiose nuotraukų grupėse ir ne mažiausiose nuotraukose. Išjungus **Šventines dekoracijas**, ženkliukų nematai.
+
 Superadministratoriai gali paslėpti netinkamą sveikinimą ir vėl jį parodyti, taip pat ir uždarytoje eglutėje. Paslėptą tekstą mato tik jo autorius ir superadministratoriai.
 
 Sniegas ant šakų kaupiasi sezonui einant. Gruodžio 25 d. eglutė uždaroma: žaisliukų nebegalima kabinti, perkabinti ar dovanoti širdelių. Po sezono eglutę galima peržiūrėti per paskyros meniu.
