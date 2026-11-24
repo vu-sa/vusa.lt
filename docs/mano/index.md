@@ -1,9 +1,12 @@
 ---
 doc_status: reviewed
 title: Mano
-last_reviewed: 2026-11-12
+last_reviewed: 2026-11-24
 tests:
   - tests/Feature/Season/SeasonTreeOrnamentTest.php
+  - tests/Feature/Season/AdventCalendarTest.php
+  - tests/Feature/Season/SeasonTreeChannelTest.php
+  - tests/Feature/Season/SeasonSharedPropTest.php
   - tests/Feature/Admin/Management/UserActivityRequestsTest.php
   - resources/js/Pages/Admin/__tests__/ShowAdminHome.component.test.ts
   - resources/js/Components/Home/__tests__/SiteContentLists.component.test.ts
@@ -67,16 +70,41 @@ istorija pateikiama puslapyje [Paskyra ir prieiga](/mano/paskyra-ir-prieiga), o 
 
 Po užduotimis rodomos iki trijų tau gautų galiojančių neatsakytų veiklos užklausų, pirmiausia tos, kurių terminas baigsis greičiausiai. **Atsakyti** atveria atsakymo puslapį, o nuoroda **Visos veiklos užklausos** – [visą tavo istoriją](/mano/paskyra-ir-prieiga#veiklos-uzklausos). Atsakytos, užbaigtos ir pasibaigusios užklausos Pradžioje neberodomos, bet lieka asmeninėje istorijoje.
 
-## Techninė informacija {#technine-informacija}
+## Žiemos šventės {#ziemos-sventes}
 
-- Pradžios puslapis – `ShowAdminHome.vue`; skyriai, kurių tau nereikia (pvz., institucijos, kai jų
-  neturi), nerodomi, o likę užima jų vietą.
-- Kad puslapis telpa telefone, planšetėje ir kompiuteryje (390, 820, 1180 ir 1440 px pločio ekranuose,
-  šviesia ir tamsia tema), tikrina `AdminHomeLayoutTest`.
+Nuo gruodžio 1 d. iki sausio 6 d. Mano VU SA pasipuošia žiemos šventėms. Sezono datas ir tai, ar jis vyksta, nustato administratoriai ([Žiemos sezonas](/sistema/nustatymai#ziemos-sezonas)).
 
-## Sezoninė eglutė
+<ChangelogNote date="2026-11-28" title="Žiemos šventės Mano VU SA">
 
-Įjungus kalėdinį sezoną, prisijungę nariai gali papuošti bendrą eglutę. Visi gali rinktis stiklinį burbulą (vienos arba dviejų susiliejančių spalvų), šiaudinuką, aukštą šiaudinuką, šiaudinį sodą, popierinę žvaigždę, veltinio pirštinę, keraminį varpelį arba medinį paukštelį. Skiltyje *VU SA žaisliukai* – iš faneros išpjauti ir nudažyti VU SA ženklai, tarp jų ir istoriniai (pvz., KnF pelėda, GMF bebras, FsF varna, VU SA vėžliukas su Kalėdų kepure). Juos randi **advento kalendoriuje**: nuo gruodžio 1 d. kasdien atsidaro vienos durelės, o už jų esantis ženklas atsiduria tavo dėžutėje. Praleistas dureles gali atidaryti bet kada, būsimos lieka uždarytos; kabinti vis tiek gali vieną žaisliuką. Kol turi neatidarytų langelių, Pradžioje šalia kelio į eglutę tai primenama.
+Papuošimai, žiemos fonas, bendra eglutė, advento kalendorius ir atrakinamos puošmenos.
+
+</ChangelogNote>
+
+### Papuošimai ir žiemos fonas {#papuosimai}
+
+**Šventinės dekoracijos** – šiaudinė girlianda virš skirtukų (tamsioje temoje – šiltos lemputės), mažas žaisliukas telefone po antrašte, eglutė Pradžioje ir puslapio įkėlimo vėžliukas su žiemine kepure. Prisijungimo puslapį puošia eglės šaka. **Žiemos fonas** – už puslapio rodomas dangus, debesys ir blankus miškas, o sniegas krenta pagal pasirinkto miesto (Vilniaus, Kauno ar Šiaulių) orą; miestą galima pakeisti orų eilutėje Pradžioje.
+
+Formose ir darbo lentose (pvz., redaguojant naujieną) sniegas ir žaisliukai nerodomi, lieka tik dangus.
+
+Abu jungikliai yra eglutės mygtuke šalia varpelio (telefone – meniu), taip pat profilio puslapyje. Jie veikia atskirai: išjungus dekoracijas, žiemos fonas lieka, ir atvirkščiai.
+
+Paspaudus vidurinį girliandos žaisliuką, žaisliuką telefone po antrašte ar žaisliuką Pradžioje, kurį laiką smarkiai sninga; paspaudus dar kartą, snygis sustoja. Jei įrenginyje įjungtas judesio mažinimas, žaisliukas tik sublizga.
+
+### Bendra eglutė {#eglute}
+
+Eglutė (`/mano/eglute`) bendra visiems prisijungusiems nariams. Ji pasiekiama iš Pradžios ir paskyros meniu. Kiekvienas gali pakabinti vieną žaisliuką: stiklinį burbulą (vienos arba dviejų susiliejančių spalvų), šiaudinuką, aukštą šiaudinuką, šiaudinį sodą, popierinę žvaigždę, veltinio pirštinę, keraminį varpelį, medinį paukštelį arba iš advento kalendoriaus gautą VU SA ženklą. Žaisliuką galima perkabinti iki eglutės uždarymo.
+
+Eglutė gyva: matyti, kas šiuo metu ją žiūri, kaip kiti neša ir kabina žaisliukus, o nauji sveikinimai ir širdelės atsiranda neperkrovus puslapio.
+
+Paspaudus žaisliuką eglutėje (arba įrašą eglutės istorijoje) jis atsiveria didesniame lange: matai, kas jį pakabino, sveikinimą ir širdeles. Savo žaisliuko lange parašai ar pakeiti sveikinimą ir pasirenki kortelės rėmelį – tai žaisliuko nepajudina. Išsaugojus rodoma „Išsaugota“, o nepavykus – klaida tame pačiame lange. Širdelę kito sveikinimui gali padovanoti ir tiesiai iš eglutės istorijos; savo žaisliukui širdelės dovanoti negalima. „Rasti mano“ parodo, kur kabo tavo žaisliukas: jis sujuda ir sušvinta.
+
+Superadministratoriai gali paslėpti netinkamą sveikinimą ir vėl jį parodyti, taip pat ir uždarytoje eglutėje. Paslėptą tekstą mato tik jo autorius ir superadministratoriai.
+
+Sniegas ant šakų kaupiasi sezonui einant. Gruodžio 25 d. eglutė uždaroma: žaisliukų nebegalima kabinti, perkabinti ar dovanoti širdelių. Po sezono eglutę galima peržiūrėti per paskyros meniu.
+
+### Advento kalendorius ir puošmenos {#advento-kalendorius}
+
+Eglutės puslapyje yra **advento kalendorius**: nuo gruodžio 1 d. kasdien atsidaro vienos durelės, o už jų esantis iš faneros išpjautas VU SA ženklas (tarp jų ir istoriniai, pvz., KnF pelėda, GMF bebras, FsF varna, VU SA vėžliukas su Kalėdų kepure) atsiduria tavo dėžutėje. Praleistas dureles gali atidaryti bet kada iki sezono pabaigos, būsimos lieka uždarytos; kabinti vis tiek gali vieną žaisliuką. Kol turi neatidarytų durelių, Pradžioje šalia kelio į eglutę tai primenama.
 
 Žaisliuką galima papuošti: VU SA ženklui pasirinkti medžiagą, bet kuriam žaisliukui – siūlą ir kortelės rėmelį. Dažyta fanera, virvutė ir šiaudinukų rėmelis skirti visiems. Kitos puošmenos atrakinamos ir lieka atrakintos visam sezonui:
 
@@ -87,8 +115,11 @@ Po užduotimis rodomos iki trijų tau gautų galiojančių neatsakytų veiklos u
 
 Puošmenoms atrakinti skaičiuojamos tik aktyvios institucijos, įtrauktos į atstovavimo statistiką. Kiek institucijų dar trūksta, rodoma prie užrakintų puošmenų, o padalinio puošmena nurodo, kuris padalinys ją atrakino.
 
-Paspaudus žaisliuką eglutėje (arba įrašą eglutės istorijoje) jis atsiveria didesniame lange: matai, kas jį pakabino, sveikinimą ir širdeles. Savo žaisliuko lange parašai ar pakeiti sveikinimą ir pasirenki kortelės rėmelį – tai žaisliuko nepajudina. Širdelę kito sveikinimui gali padovanoti ir tiesiai iš eglutės istorijos; jei jau padovanojai, širdelė užpildyta. „Rasti mano“ tik parodo, kur kabo tavo žaisliukas: jis sujuda ir sušvinta.
+## Techninė informacija {#technine-informacija}
 
-Išsaugojus sveikinimą kortelėje rodoma „Išsaugota“. Jei išsaugoti nepavyksta, klaida rodoma tame pačiame lange. Superadministratoriai gali paslėpti ir vėl parodyti sveikinimus bei peržiūrėti paslėptą tekstą ir uždarytose eglutėse. Advento durelių būsena ir žaisliuko perkabinimo laikas atsinaujina atvertame puslapyje.
-
-Sniegas ant šakų kaupiasi sezonui einant. Krintantis sniegas priklauso nuo pasirinkto miesto orų. Palietus mažą žaisliuką po telefono antrašte, prasideda snygis, o palietus dar kartą jis sustoja.
+- Pradžios puslapis – `ShowAdminHome.vue`; skyriai, kurių tau nereikia (pvz., institucijos, kai jų
+  neturi), nerodomi, o likę užima jų vietą.
+- Kad puslapis telpa telefone, planšetėje ir kompiuteryje (390, 820, 1180 ir 1440 px pločio ekranuose,
+  šviesia ir tamsia tema), tikrina `AdminHomeLayoutTest`.
+- Žiemos šventės: datos ir jungiklis – `SeasonSettings`, sezono būsena – `App\Support\Season`; eglutės
+  gyvas vaizdas eina per Reverb kanalą `season-tree.{metai}`, orai – Open-Meteo (talpinama 15 min.).
