@@ -14,6 +14,10 @@ export const WELCOME_TOUR_ID = 'admin-welcome-v2';
 /** The same quiet pages `seasonal.css` keeps undecorated. */
 const QUIET_PAGES = '[data-slot="form-page"], [data-slot="sheet-form"], [data-slot="workbench"]';
 
+const FIR_BUTTON = '[data-slot="season-settings-open"]';
+
+const firButtonVisible = () => [...document.querySelectorAll(FIR_BUTTON)].some(el => el.getClientRects().length > 0);
+
 /** Lets the shell and the first cards settle before driver.js measures them, as on Pradžia. */
 const START_DELAY_MS = 1000;
 
@@ -97,7 +101,8 @@ export function useSeasonIntro() {
     { popover: { title: $t('season.intro.ornament_title'), description: $t('season.intro.ornament') } },
     { popover: { title: $t('season.intro.calendar_title'), description: $t('season.intro.calendar') } },
     {
-      element: '[data-slot="season-settings-open"]',
+      // On phones the fir button sits in the menu, so the last dialog is centred instead of dropped.
+      ...(firButtonVisible() ? { element: FIR_BUTTON } : {}),
       popover: { title: $t('season.intro.always_title'), description: $t('season.intro.always'), onPopoverRender: withTreeLink },
     },
   ];

@@ -105,13 +105,23 @@ describe('useSeasonIntro', () => {
     expect(JSON.parse(String(init?.body))).toEqual({ seasonal_decorations: false });
   });
 
-  it('ends at the fir button with a link to the tree', () => {
+  it('ends with a link to the tree, centred when the fir button is out of sight', () => {
     mountIntro();
     const last = tour.options!.steps().at(-1)!;
     const dom = popover();
     last.popover!.onPopoverRender!(dom, {} as never);
 
-    expect(last.element).toBe('[data-slot="season-settings-open"]');
+    expect(last.element).toBeUndefined();
     expect(dom.wrapper.querySelector('a')?.getAttribute('href')).toContain('seasonTree.show');
+  });
+
+  it('points the last dialog at the fir button when it is on screen', () => {
+    const fir = document.createElement('button');
+    fir.dataset.slot = 'season-settings-open';
+    fir.getClientRects = () => [{}] as unknown as DOMRectList;
+    document.body.append(fir);
+    mountIntro();
+
+    expect(tour.options!.steps().at(-1)!.element).toBe('[data-slot="season-settings-open"]');
   });
 });
