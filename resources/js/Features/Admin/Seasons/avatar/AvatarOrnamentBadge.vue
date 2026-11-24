@@ -1,13 +1,13 @@
 <template>
   <span
     v-if="badge"
-    class="pointer-events-none absolute -right-1 -bottom-1 flex items-center justify-center rounded-full bg-background ring-1 ring-border"
+    class="pointer-events-none absolute -right-2 -bottom-1.5 flex items-center justify-center"
     :style="{ width: `${disc}px`, height: `${disc}px` }"
     aria-hidden="true"
     data-slot="avatar-ornament-badge"
     :data-kind="badge.kind"
   >
-    <svg viewBox="-30 -6 60 62" class="size-full overflow-visible p-px">
+    <svg viewBox="-30 -6 60 62" class="size-full overflow-visible">
       <TreeOrnament
         :anchor="{ x: 0, y: 0 }"
         :thread="1"
@@ -36,6 +36,6 @@ const props = defineProps<{
 
 const badges = useOrnamentBadges(ref(true));
 const badge = computed(() => badges.value[props.userId] ?? null);
-/** About two fifths of the avatar, never smaller than a legible 14px. */
-const disc = computed(() => Math.max(14, Math.round(props.size * 0.42)));
+/** Just the ornament at the avatar's corner: about half its size, never smaller than a legible 14px. */
+const disc = computed(() => Math.max(14, Math.round(props.size * 0.5)));
 </script>
