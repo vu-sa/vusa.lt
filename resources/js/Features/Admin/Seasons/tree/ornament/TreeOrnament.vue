@@ -115,7 +115,7 @@
             stroke-width="1"
             vector-effect="non-scaling-stroke"
           />
-          <VusaSealDecal v-if="seal" :cy="bulbCenter" :size="radius * 1.1" :color="seal" />
+          <VusaSealDecal v-if="seal" :cy="bulbCenter" :size="radius * 1.32" :color="seal" />
           <circle v-if="blend || seal" cx="0" :cy="bulbCenter" :r="radius * 0.85" :fill="`url(#${uid}-shine)`" />
           <!-- A window reflected on the far side of the glass. -->
           <path

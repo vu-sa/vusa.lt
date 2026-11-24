@@ -22,7 +22,7 @@ export const sampleEmblems: EmblemTexts = {
   'logo-midi': { name: 'MIDI ženklas', description: 'MIDI raidės su strėle.', hung: 'pakabino MIDI ženklą' },
   'logo-saziningai': { name: 'Sąžiningai', description: 'Du studentai su studentų kepurėmis iš akcijos „Sąžiningai“ – vienas ilga nosimi. Neilgai gyvavęs logotipas.', hung: 'pakabino „Sąžiningai“ studentus' },
   'logo-turtle': { name: 'Klėja su Kalėdų kepure', description: 'VU SA vėžlė Klėja su raudona Kalėdų senelio kepure.', hung: 'pakabino Klėją' },
-  'logo-efsa': { name: 'EFSA švirkštas', description: 'EF SA ženklas – oranžinės „efsa“ raidės su švirkštu.', hung: 'pakabino EFSA švirkštą' },
+  'logo-efsa': { name: 'EF SA ženklas', description: 'Oranžinės „efsa“ raidės iš istorinio EF SA ženklo.', hung: 'pakabino EF SA ženklą' },
   'logo-filf-sa': { name: 'FilF SA knyga', description: 'Atversta knyga su „FilF“ ir oranžiniu SA ratuku.', hung: 'pakabino FilF SA knygą' },
   'logo-filf-lape': { name: 'Filologų lapė', description: 'Koralinė lapė su lapų uodega iš filologų ženklo.', hung: 'pakabino filologų lapę' },
   'logo-fsf-sa': { name: 'FsF SA', description: 'Raudona ir mėlyna Filosofijos fakulteto SA ženklo dalys.', hung: 'pakabino FsF SA ženklą' },

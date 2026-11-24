@@ -112,9 +112,9 @@ return new class extends Migration
             'hung_line' => ['lt' => 'pakabino Klėją', 'en' => 'hung Klėja'],
         ],
         'efsa' => [
-            'name' => ['lt' => 'EFSA švirkštas', 'en' => 'EFSA syringe'],
-            'description' => ['lt' => 'EF SA ženklas – oranžinės „efsa“ raidės su švirkštu.', 'en' => 'The EF SA sign – orange "efsa" letters with a syringe.'],
-            'hung_line' => ['lt' => 'pakabino EFSA švirkštą', 'en' => 'hung the EFSA syringe'],
+            'name' => ['lt' => 'EF SA ženklas', 'en' => 'EF SA sign'],
+            'description' => ['lt' => 'Oranžinės „efsa“ raidės iš istorinio EF SA ženklo.', 'en' => 'The orange "efsa" letters from the historic EF SA sign.'],
+            'hung_line' => ['lt' => 'pakabino EF SA ženklą', 'en' => 'hung the EF SA sign'],
         ],
         'filf-sa' => [
             'name' => ['lt' => 'FilF SA knyga', 'en' => 'FilF SA book'],
