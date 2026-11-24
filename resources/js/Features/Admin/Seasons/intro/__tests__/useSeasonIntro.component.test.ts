@@ -105,6 +105,20 @@ describe('useSeasonIntro', () => {
     expect(JSON.parse(String(init?.body))).toEqual({ seasonal_decorations: false });
   });
 
+  it.each([[1, 'season-tree'], [2, 'ornament-box'], [3, 'advent-house']])('draws step %i above its title', async (index) => {
+    mountIntro();
+    const dom = popover();
+    const title = document.createElement('header');
+    dom.wrapper.prepend(title);
+    (dom as unknown as { title: HTMLElement }).title = title;
+    tour.options!.steps()[index]!.popover!.onPopoverRender!(dom, {} as never);
+    document.body.append(dom.wrapper);
+    await vi.dynamicImportSettled();
+    await vi.waitFor(() => expect(dom.wrapper.querySelector('.season-intro-art')?.children.length).toBeGreaterThan(0));
+
+    expect(dom.wrapper.firstElementChild?.className).toBe('season-intro-art');
+  });
+
   it('ends with a link to the tree, centred when the fir button is out of sight', () => {
     mountIntro();
     const last = tour.options!.steps().at(-1)!;
