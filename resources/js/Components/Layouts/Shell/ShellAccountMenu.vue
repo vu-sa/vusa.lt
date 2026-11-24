@@ -230,10 +230,10 @@ import { useStartFm } from '@/Composables/useStartFm';
 import { useTour } from '@/Composables/useTourProvider';
 import { useDocsUpdateIndicator } from '@/Composables/useDocsUpdateIndicator';
 import { SeasonAccountMenuItems, SeasonAvatarBadge, useSeason } from '@/Features/Admin/Seasons';
-import type { PageProps } from '@/Types';
 import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
 import { initials } from '@/Utils/String';
 
+import type { PageProps } from '@/Types';
 import ISimpleIconsMicrosoft from '~icons/simple-icons/microsoft';
 import ISimpleIconsGithub from '~icons/simple-icons/github';
 import IFluentAccessibility24Regular from '~icons/fluent/accessibility-24-regular';
