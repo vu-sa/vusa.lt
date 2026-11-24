@@ -18,14 +18,9 @@
       <p v-if="locked" class="mt-3 text-sm font-semibold" data-slot="season-tree-status">
         {{ $t('season.tree.locked', { year: String(year) }) }}
       </p>
-      <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <p class="text-xs text-muted-foreground">
-          {{ $t('season.tree.count', { count: String(ornamentCount) }) }}
-        </p>
-        <div v-if="!locked && watchers.length > 0" class="flex items-center gap-2" data-slot="tree-watchers">
-          <span class="text-xs text-muted-foreground">{{ $t('season.tree.watching', { count: String(watchers.length) }) }}</span>
-          <UsersAvatarGroup :users="watchers" :max="5" :size="26" :clickable="false" />
-        </div>
+      <div v-if="!locked && watchers.length > 0" class="mt-3 flex items-center gap-2" data-slot="tree-watchers">
+        <span class="text-xs text-muted-foreground">{{ $t('season.tree.watching', { count: String(watchers.length) }) }}</span>
+        <UsersAvatarGroup :users="watchers" :max="5" :size="26" :clickable="false" />
       </div>
       <CheckControl
         v-if="!locked"
@@ -35,11 +30,11 @@
         data-slot="tree-turtle"
         @update:model-value="emit('turtle', $event)"
       >
-        <span class="flex items-center gap-2.5">
+        <span class="flex min-w-0 items-center gap-2.5">
           <img :src="TURTLE_FACE" alt="" class="h-7 w-10 shrink-0 object-contain">
-          <span>
+          <span class="min-w-0">
             <span class="block text-sm">{{ $t('season.tree.alias_toggle') }}</span>
-            <span class="mt-0.5 block text-xs font-normal text-muted-foreground">{{ $t('season.tree.alias_hint') }}</span>
+            <span class="block truncate text-xs font-normal text-muted-foreground">{{ $t('season.tree.alias_hint') }}</span>
           </span>
         </span>
       </CheckControl>
@@ -81,6 +76,7 @@
           :class="[
             'group w-24 shrink-0',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+            !mine.ornament && !boxOpened ? 'ornament-box-glow' : undefined,
           ]"
           :aria-label="$t('season.tree.choose_other')"
           data-slot="ornament-box"
@@ -215,9 +211,14 @@
     </Dialog>
 
     <section :class="[pane, 'md:min-h-0 md:flex-1 md:overflow-y-auto']" data-slot="tree-timeline">
-      <h2 class="u-eyebrow mb-2">
-        {{ $t('season.tree.timeline') }}
-      </h2>
+      <div class="mb-2 flex items-baseline justify-between gap-2">
+        <h2 class="u-eyebrow">
+          {{ $t('season.tree.timeline') }}
+        </h2>
+        <span class="text-xs text-muted-foreground" data-slot="tree-count">
+          {{ $t('season.tree.count', { count: String(ornamentCount) }) }}
+        </span>
+      </div>
       <p v-if="timeline.length === 0" class="text-sm text-muted-foreground">
         {{ $t('season.tree.timeline_empty') }}
       </p>
@@ -381,7 +382,11 @@ const canMove = computed(() => {
 /** The dialog works on a copy, so closing it without hanging changes nothing. */
 const working = ref<OrnamentDraft>({ ...draft.value });
 
+/** The box glows like the advent house until it has been opened once, so it reads as something to press. */
+const boxOpened = ref(false);
+
 const openBox = () => {
+  boxOpened.value = true;
   working.value = { ...draft.value };
   choosing.value = true;
 };
@@ -415,6 +420,22 @@ watch(() => working.value.kind, (kind) => {
 </script>
 
 <style scoped>
+.ornament-box-glow {
+  animation: ornament-box-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes ornament-box-glow {
+  0%, 100% { filter: drop-shadow(0 0 2px color-mix(in oklch, var(--season-light-glow) 40%, transparent)); }
+  50% { filter: drop-shadow(0 0 8px color-mix(in oklch, var(--season-light-glow) 60%, transparent)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ornament-box-glow {
+    animation: none;
+    filter: drop-shadow(0 0 6px color-mix(in oklch, var(--season-light-glow) 50%, transparent));
+  }
+}
+
 /* New entries slide in at the top of the timeline; nothing moves under reduced motion. */
 .season-timeline-enter-active,
 .season-timeline-move {

@@ -94,7 +94,7 @@ Paspaudus vidurinį girliandos žaisliuką, žaisliuką telefone po antrašte ar
 
 Eglutė (`/mano/eglute`) bendra visiems prisijungusiems nariams. Ji pasiekiama iš Pradžios ir paskyros meniu. Kiekvienas gali pakabinti vieną žaisliuką: stiklinį burbulą (vienos arba dviejų susiliejančių spalvų), šiaudinuką, aukštą šiaudinuką, šiaudinį sodą, popierinę žvaigždę, veltinio pirštinę, keraminį varpelį, medinį paukštelį arba iš advento kalendoriaus gautą VU SA ženklą. Žaisliuką galima perkabinti iki eglutės uždarymo.
 
-Eglutė gyva: matyti, kas šiuo metu ją žiūri, kaip kiti neša ir kabina žaisliukus, o nauji sveikinimai ir širdelės atsiranda neperkrovus puslapio. Pažymėjus **Žaisti vėžliuku**, kiti, kai neši ar paliesi žaisliuką, mato vėžliuką, o ne tavo vardą ir nuotrauką; sąraše „Dabar žiūri“ lieki savimi. Pasirinkimas įsimenamas.
+Eglutė gyva: matyti, kas šiuo metu ją žiūri, kaip kiti neša ir kabina žaisliukus, o nauji sveikinimai ir širdelės atsiranda neperkrovus puslapio. Pažymėjus **Rodytis vėžliuku**, kiti, kai neši ar paliesi žaisliuką, mato vėžliuką, o ne tavo vardą ir nuotrauką; sąraše „Dabar žiūri“ lieki savimi. Pasirinkimas įsimenamas.
 
 Paspaudus žaisliuką eglutėje (arba įrašą eglutės istorijoje) jis atsiveria didesniame lange: matai, kas jį pakabino, sveikinimą ir širdeles. Savo žaisliuko lange parašai ar pakeiti sveikinimą ir pasirenki kortelės rėmelį – tai žaisliuko nepajudina. Išsaugojus rodoma „Išsaugota“, o nepavykus – klaida tame pačiame lange. Širdelę kito sveikinimui gali padovanoti ir tiesiai iš eglutės istorijos; savo žaisliukui širdelės dovanoti negalima. „Rasti mano“ parodo, kur kabo tavo žaisliukas: jis sujuda ir sušvinta.
 
