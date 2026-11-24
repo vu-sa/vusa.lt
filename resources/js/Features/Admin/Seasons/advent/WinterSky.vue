@@ -17,7 +17,6 @@
 import { computed } from 'vue';
 
 import { useSeason } from '../useSeason';
-import { useSeasonSnow } from '../useSeasonSnow';
 import ForestBackdrop from '../weather/ForestBackdrop.vue';
 import SkyClouds from '../weather/SkyClouds.vue';
 import SnowFall from '../weather/SnowFall.vue';
@@ -30,12 +29,11 @@ const props = defineProps<{
 }>();
 
 const { weatherOn } = useSeason();
-const { gusting } = useSeasonSnow();
 const sky = useSeasonWeather(() => weatherOn.value && props.preview === undefined);
 const weather = computed(() => (props.preview === undefined ? sky.weather.value : props.preview));
 
-/** A gust from the easter egg snows hard even when the weather is off or it isn't snowing outside. */
-const intensity = computed(() => (gusting.value ? 3 : (weatherOn.value ? weather.value?.snow ?? 0 : 0)));
-const wind = computed(() => (gusting.value ? Math.max(weather.value?.wind ?? 0, 5) : weather.value?.wind ?? 0));
-const density = computed(() => (gusting.value ? 1 : 0.4));
+/** The easter egg's gust is the shell's `SnowGust`, so this layer only follows the weather. */
+const intensity = computed(() => (weatherOn.value ? weather.value?.snow ?? 0 : 0));
+const wind = computed(() => weather.value?.wind ?? 0);
+const density = 0.4;
 </script>

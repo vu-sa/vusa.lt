@@ -9,6 +9,7 @@ import { usePage } from '@/mocks/inertia.storybook';
 
 import { sampleOrnaments } from '../sampleOrnaments';
 import SeasonTreeHero from '../SeasonTreeHero.vue';
+import SnowGust from '../snow/SnowGust.vue';
 import WinterSky from './WinterSky.vue';
 
 // Captured before any story re-mocks it, so each story adds the season to the usual props.
@@ -78,14 +79,15 @@ export const HeroTree: Story = {
 
 export const HeroTreeDark: Story = { ...HeroTree, globals: { surface: 'admin', theme: 'dark' } };
 
-/** The easter egg: touch the middle ornament and it snows for twelve seconds. */
+/** The easter egg: touch the middle ornament and the shell's snow gust falls for a while. */
 export const SnowEasterEgg: Story = {
   render: () => ({
-    components: { SectionTabs, WinterSky },
+    components: { SectionTabs, SnowGust, WinterSky },
     setup: () => ({ workspace: pradzia, activeSection: pradzia.sections[0] }),
     template: `
       <div class="isolate min-h-96 bg-background text-foreground">
         <WinterSky :preview="null" />
+        <SnowGust />
         <SectionTabs :workspace :active-section />${page}
       </div>
     `,
@@ -97,6 +99,6 @@ export const SnowEasterEgg: Story = {
       return found!;
     });
     await userEvent.click(egg);
-    await waitFor(() => expect(canvasElement.querySelector('[data-slot="snow-fall"]')).not.toBeNull());
+    await waitFor(() => expect(canvasElement.querySelector('[data-slot="season-snow-gust"] [data-slot="snow-fall"]')).not.toBeNull());
   },
 };
