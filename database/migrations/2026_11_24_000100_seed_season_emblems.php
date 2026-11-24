@@ -111,6 +111,46 @@ return new class extends Migration
             'description' => ['lt' => 'VU SA vėžlė Klėja su raudona Kalėdų senelio kepure.', 'en' => 'Klėja, the VU SA turtle, in a red Santa hat.'],
             'hung_line' => ['lt' => 'pakabino Klėją', 'en' => 'hung Klėja'],
         ],
+        'efsa' => [
+            'name' => ['lt' => 'EFSA švirkštas', 'en' => 'EFSA syringe'],
+            'description' => ['lt' => 'EF SA ženklas – oranžinės „efsa“ raidės su švirkštu.', 'en' => 'The EF SA sign – orange "efsa" letters with a syringe.'],
+            'hung_line' => ['lt' => 'pakabino EFSA švirkštą', 'en' => 'hung the EFSA syringe'],
+        ],
+        'filf-sa' => [
+            'name' => ['lt' => 'FilF SA knyga', 'en' => 'FilF SA book'],
+            'description' => ['lt' => 'Atversta knyga su „FilF“ ir oranžiniu SA ratuku.', 'en' => 'An open book with "FilF" and an orange SA circle.'],
+            'hung_line' => ['lt' => 'pakabino FilF SA knygą', 'en' => 'hung the FilF SA book'],
+        ],
+        'filf-lape' => [
+            'name' => ['lt' => 'Filologų lapė', 'en' => 'Philologists\' fox'],
+            'description' => ['lt' => 'Koralinė lapė su lapų uodega iš filologų ženklo.', 'en' => 'The coral fox with a leafy tail from the philologists\' sign.'],
+            'hung_line' => ['lt' => 'pakabino filologų lapę', 'en' => 'hung the philologists\' fox'],
+        ],
+        'fsf-sa' => [
+            'name' => ['lt' => 'FsF SA', 'en' => 'FsF SA'],
+            'description' => ['lt' => 'Raudona ir mėlyna Filosofijos fakulteto SA ženklo dalys.', 'en' => 'The red and blue blocks of the Faculty of Philosophy SA sign.'],
+            'hung_line' => ['lt' => 'pakabino FsF SA ženklą', 'en' => 'hung the FsF SA sign'],
+        ],
+        'kf-sa' => [
+            'name' => ['lt' => 'KF SA', 'en' => 'KF SA'],
+            'description' => ['lt' => 'Mėlynos ir oranžinės KF SA raidės.', 'en' => 'The blue and orange KF SA letters.'],
+            'hung_line' => ['lt' => 'pakabino KF SA ženklą', 'en' => 'hung the KF SA sign'],
+        ],
+        'mif-sa' => [
+            'name' => ['lt' => 'MIF SA', 'en' => 'MIF SA'],
+            'description' => ['lt' => 'Oranžinės „mif“ raidės ir juodas „sa“ blokas.', 'en' => 'Orange "mif" letters and a black "sa" block.'],
+            'hung_line' => ['lt' => 'pakabino MIF SA ženklą', 'en' => 'hung the MIF SA sign'],
+        ],
+        'susa' => [
+            'name' => ['lt' => 'ŠUSA ranka', 'en' => 'ŠUSA hand'],
+            'description' => ['lt' => 'Mėlyna ranka iš Šiaulių universiteto studentų atstovybės ženklo.', 'en' => 'The blue hand from the Šiauliai University students\' representation sign.'],
+            'hung_line' => ['lt' => 'pakabino ŠUSA ranką', 'en' => 'hung the ŠUSA hand'],
+        ],
+        'uki' => [
+            'name' => ['lt' => 'VU SA UKI', 'en' => 'VU SA UKI'],
+            'description' => ['lt' => 'Juodas burbulas su raudonu VU SA ir baltu UKI.', 'en' => 'A black blob with red VU SA and white UKI.'],
+            'hung_line' => ['lt' => 'pakabino VU SA UKI ženklą', 'en' => 'hung the VU SA UKI sign'],
+        ],
     ];
 
     public function up(): void

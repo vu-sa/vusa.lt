@@ -109,7 +109,7 @@ describe('doors', function (): void {
             ->has('advent.doors', 24)
             ->where('advent.doors.2', ['day' => 3, 'kind' => 'logo-varna', 'opensAt' => '2026-12-03T00:00:00+02:00', 'opened' => true, 'empty' => false])
             ->where('advent.doors.3.kind', null)
-            ->where('advent.doors.14.empty', true)
+            ->where('advent.doors.22.empty', true)
             ->whereContains('mine.allowedKinds', ['logo-varna', 'logo-coins'])
             ->where('mine.allowedKinds', fn ($kinds): bool => ! $kinds->contains('logo-mf')));
     });

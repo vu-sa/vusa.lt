@@ -60,11 +60,11 @@ test('classics and the open logos are available without the calendar', function 
         ->and(quotedIn($open[1]))->toBe(ResolveOrnamentKinds::OPEN_LOGOS);
 });
 
-test('the first fourteen doors hold all calendar logos and the remaining doors are empty', function (): void {
+test('the calendar logos fill the first doors in order and the last two are empty', function (): void {
     preg_match('/export const sampleAdventRoster = (\[[^\]]*\])/', seasonSource('sampleAdventRoster.ts'), $mirror);
     preg_match_all("/'logo-[a-z-]+'|\bnull\b/", $mirror[1], $matches);
     $slots = array_map(fn (string $slot): ?string => $slot === 'null' ? null : trim($slot, "'"), $matches[0]);
-    $expected = [...ResolveOrnamentKinds::CALENDAR_LOGOS, ...array_fill(0, 10, null)];
+    $expected = [...ResolveOrnamentKinds::CALENDAR_LOGOS, ...array_fill(0, AdventCalendar::DOORS - count(ResolveOrnamentKinds::CALENDAR_LOGOS), null)];
 
     expect(AdventCalendar::kinds())->toBe(ResolveOrnamentKinds::CALENDAR_LOGOS)
         ->and(array_keys(AdventCalendar::ROSTER))->toBe(range(1, AdventCalendar::DOORS))

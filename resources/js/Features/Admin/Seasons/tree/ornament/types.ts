@@ -3,6 +3,7 @@ export const LOGO_KINDS = [
   'logo-tspmi', 'logo-vm', 'logo-vm-sa', 'logo-kd', 'logo-csklp', 'logo-chgidk',
   'logo-gmf', 'logo-varna', 'logo-coins', 'logo-fiesta', 'logo-kodi', 'logo-midi',
   'logo-saziningai', 'logo-turtle',
+  'logo-efsa', 'logo-filf-sa', 'logo-filf-lape', 'logo-fsf-sa', 'logo-kf-sa', 'logo-mif-sa', 'logo-susa', 'logo-uki',
 ] as const;
 
 export type LogoOrnamentKind = typeof LOGO_KINDS[number];
