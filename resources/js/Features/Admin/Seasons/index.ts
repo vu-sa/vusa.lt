@@ -11,6 +11,8 @@ export { default as SeasonAccountMenuItems } from './SeasonAccountMenuItems.vue'
 export { default as SeasonSettingsButton } from './SeasonSettingsButton.vue';
 export { default as SeasonProfileFields } from './SeasonProfileFields.vue';
 export { useSeason } from './useSeason';
+/** The ornament someone hung this season, in the corner of their avatar. */
+export const SeasonAvatarBadge = defineAsyncComponent(() => import('./avatar/AvatarOrnamentBadge.vue'));
 export type { SeasonTreeSummary } from './SeasonTreeCard.vue';
 
 /** Pradžia's tree: the card on phones and the hero's tree on wider screens, loaded only in season. */

@@ -131,6 +131,7 @@ import { ChevronDown } from '@lucide/vue';
 import { Avatar, AvatarFallback, avatarSizeClasses, mapPixelToSize, avatarTextSizes, type AvatarSize } from '@/Components/ui/avatar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 
+import { provideAvatarStack } from './avatarStack';
 import type { AvatarUser } from './UserAvatar.vue';
 import UserPopover from './UserPopover.vue';
 import UserAvatar from './UserAvatar.vue';
@@ -207,4 +208,6 @@ const popoverAvatarSize = computed<AvatarSize>(() => {
   // Popup rows stay at least 24px to keep names readable.
   return sizeOrder[Math.max(1, currentIndex - 1)] ?? 'xs';
 });
+
+provideAvatarStack();
 </script>
