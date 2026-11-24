@@ -1,7 +1,7 @@
 <template>
   <span
     v-if="badge"
-    class="pointer-events-none absolute -right-2 -bottom-1.5 flex items-center justify-center"
+    class="pointer-events-none absolute -right-2 -bottom-1.5 flex items-center justify-center dark:[filter:drop-shadow(0_0_1px_rgb(255_255_255/0.55))]"
     :style="{ width: `${disc}px`, height: `${disc}px` }"
     aria-hidden="true"
     data-slot="avatar-ornament-badge"
