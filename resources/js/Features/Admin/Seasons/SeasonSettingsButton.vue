@@ -77,7 +77,7 @@ import { ArrowRight } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ref } from 'vue';
 
-import CheckControl from '@/Components/Public/Base/CheckControl.vue';
+import CheckControl from '@/Components/Shared/CheckControl.vue';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/Components/ui/dialog';
 import { useUIPreferences } from '@/Composables/useUIPreferences';

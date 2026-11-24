@@ -73,9 +73,6 @@ class Season
         });
     }
 
-    /** Days the countdown on Pradžia shows before the season starts. */
-    public const int COUNTDOWN_DAYS = 7;
-
     /**
      * When the next season starts, while that is at most a week away; null otherwise.
      *

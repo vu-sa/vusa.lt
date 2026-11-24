@@ -62,6 +62,7 @@ const READ_ROUTE_EXEMPTIONS = [
     'profile.notifications' => 'Reads the acting user’s notification preferences and email choices.',
     'dashboard.reservations' => 'Queries the actor’s reservations and reservations with resources in tenants they manage.',
     'notifications.index' => 'Loads notifications through the acting user’s relation.',
+    'seasonTree.show' => 'The shared season tree is open to every signed-in user; the actor sees only their own ornament controls and progress.',
     'search.meetings' => 'Redirects a bookmark to the authorized meetings collection.',
     'search.agendaItems' => 'Redirects a bookmark to the authorized agenda items collection.',
     'search.institutions' => 'Redirects a bookmark to the authorized institutions collection.',
