@@ -65,6 +65,13 @@ const config: StorybookConfig = {
         }
       },
       optimizeDeps: { exclude: mocked },
+      // builder-vite sets its own server options, so the app config's watch list never reaches
+      // it; without this it watches every worktree's vendor/ and runs out of inotify watches.
+      server: {
+        watch: {
+          ignored: ['**/.worktrees/**', '**/vendor/**', '**/storage/**', '**/public/**', '**/docs/**', '**/bootstrap/cache/**'],
+        },
+      },
     });
     merged.optimizeDeps = { ...merged.optimizeDeps, include: (merged.optimizeDeps?.include ?? []).filter((name: string) => !mocked.includes(name)) };
 
