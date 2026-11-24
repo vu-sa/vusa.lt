@@ -43,8 +43,8 @@
                 <template v-if="tile.opensAt">
                   <Lock class="absolute top-1 right-1 size-3" aria-hidden="true" />
                   <time :datetime="tile.opensAt" :aria-label="formatDate(tile.opensAt, { format: 'short', locale: getActiveLanguage() })" class="flex flex-col items-center leading-none">
-                    <span class="text-lg font-bold text-foreground/70 tabular-nums">{{ formatDateWith(tile.opensAt, { day: 'numeric' }, { locale: getActiveLanguage() }) }}</span>
-                    <span class="mt-0.5 text-xs">{{ formatDateWith(tile.opensAt, { month: 'short' }, { locale: getActiveLanguage() }) }}</span>
+                    <span class="text-lg font-bold text-foreground/70 tabular-nums">{{ Number(formatDateWith(tile.opensAt, { day: 'numeric' }, { locale: getActiveLanguage() })) }}</span>
+                    <span class="mt-0.5 text-xs">{{ formatDateWith(tile.opensAt, { month: 'long' }, { locale: getActiveLanguage() }) }}</span>
                   </time>
                 </template>
                 <span v-else class="text-xs">{{ $t('season.tree.coming_soon') }}</span>
