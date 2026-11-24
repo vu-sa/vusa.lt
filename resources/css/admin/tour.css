@@ -125,3 +125,57 @@
   /* Matches the tour's stagePadding, so the frame sits at the cut-out's edge, not on the content. */
   outline-offset: 12px !important;
 }
+
+/* The season intro's own controls: the two switches in its first dialog and the tree link in its last. */
+.season-intro-switches {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.season-intro-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.season-intro-switch-title {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.season-intro-switch-description {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+.season-intro-switch input {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--brand-fill);
+  cursor: pointer;
+}
+
+.season-intro-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

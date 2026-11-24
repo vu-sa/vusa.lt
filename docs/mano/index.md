@@ -86,7 +86,7 @@ Papuošimai, žiemos fonas, bendra eglutė, advento kalendorius ir atrakinamos p
 
 Formose ir darbo lentose (pvz., redaguojant naujieną) sniegas ir žaisliukai nerodomi, lieka tik dangus.
 
-Abu jungikliai yra eglutės mygtuke šalia varpelio (telefone – meniu), taip pat profilio puslapyje. Jie veikia atskirai: išjungus dekoracijas, žiemos fonas lieka, ir atvirkščiai.
+Pirmą kartą sezono metu atvėrus Mano VU SA, keli trumpi langai pristato papuošimus, eglutę, žaisliuką su palinkėjimu ir advento kalendorių; pirmajame iškart galima išjungti papuošimus ar žiemos foną. Abu jungikliai yra ir eglutės mygtuke šalia varpelio (telefone – meniu), taip pat profilio puslapyje. Jie veikia atskirai: išjungus dekoracijas, žiemos fonas lieka, ir atvirkščiai.
 
 Paspaudus vidurinį girliandos žaisliuką, žaisliuką telefone po antrašte ar žaisliuką Pradžioje, kurį laiką smarkiai sninga; paspaudus dar kartą, snygis sustoja. Jei įrenginyje įjungtas judesio mažinimas, žaisliukas tik sublizga.
 

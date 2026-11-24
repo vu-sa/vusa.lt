@@ -7,9 +7,11 @@
 import { watch } from 'vue';
 
 import SeasonalAnchor from './SeasonalAnchor.vue';
+import { useSeasonIntro } from './intro/useSeasonIntro';
 import { useSeason } from './useSeason';
 
 const { season, decorationsOn } = useSeason();
+useSeasonIntro();
 
 // The server sets these on first load; this keeps them right when the season or the switch changes.
 watch([() => season.value?.key, decorationsOn], ([key, on]) => {
