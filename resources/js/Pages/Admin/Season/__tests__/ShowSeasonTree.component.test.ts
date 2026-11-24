@@ -117,7 +117,7 @@ describe('ShowSeasonTree', () => {
     const historic = wrapper.get('[data-category="historic"]');
     expect(historic.findAll('button[data-kind]').map(option => option.attributes('data-kind'))).toEqual(['logo-varna']);
     expect(historic.findAll('time')).toHaveLength(13);
-    expect(historic.get('time[datetime="2026-12-04T22:00:00.000Z"]').text()).toBe('gruodžio 5 d.');
+    expect(historic.get('time[datetime="2026-12-04T22:00:00.000Z"]').attributes('aria-label')).toBe('gruodžio 5 d.');
     expect(historic.text()).toContain('season.tree.coming_soon');
     expect(tile('bulb').attributes('aria-checked')).toBe('true');
 

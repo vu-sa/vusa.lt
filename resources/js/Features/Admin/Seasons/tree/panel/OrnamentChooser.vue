@@ -35,15 +35,19 @@
                   {{ ornamentText(tile.kind, 'kind') }}
                 </TooltipContent>
               </Tooltip>
+              <!-- A shut door is a calendar page: its day, and nothing about what is behind it. -->
               <div
                 v-else
-                class="flex aspect-square flex-col items-center justify-center gap-1 border border-dashed border-border bg-muted/40 p-1 text-center text-xs text-muted-foreground"
+                class="relative flex aspect-square flex-col items-center justify-center border border-dashed border-border bg-muted/40 p-1 text-center text-muted-foreground"
               >
                 <template v-if="tile.opensAt">
-                  <Lock class="size-3.5" aria-hidden="true" />
-                  <time :datetime="tile.opensAt" class="first-letter:uppercase">{{ formatDate(tile.opensAt, { format: 'short', locale: getActiveLanguage() }) }}</time>
+                  <Lock class="absolute top-1 right-1 size-3" aria-hidden="true" />
+                  <time :datetime="tile.opensAt" :aria-label="formatDate(tile.opensAt, { format: 'short', locale: getActiveLanguage() })" class="flex flex-col items-center leading-none">
+                    <span class="text-lg font-bold text-foreground/70 tabular-nums">{{ formatDateWith(tile.opensAt, { day: 'numeric' }, { locale: getActiveLanguage() }) }}</span>
+                    <span class="mt-0.5 text-xs">{{ formatDateWith(tile.opensAt, { month: 'short' }, { locale: getActiveLanguage() }) }}</span>
+                  </time>
                 </template>
-                <span v-else>{{ $t('season.tree.coming_soon') }}</span>
+                <span v-else class="text-xs">{{ $t('season.tree.coming_soon') }}</span>
               </div>
             </template>
           </div>
@@ -59,7 +63,7 @@ import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
-import { formatDate } from '@/Utils/dateTime';
+import { formatDate, formatDateWith } from '@/Utils/dateTime';
 
 import type { AdventDoorData } from '../live/types';
 import { useOrnamentText } from '../ornament/ornamentText';
