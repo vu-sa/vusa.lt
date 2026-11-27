@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-4 md:h-full" data-slot="tree-panel">
+  <div class="flex flex-col gap-4 md:h-full md:landscape:[@media(max-height:500px)]:h-auto" data-slot="tree-panel">
     <!-- The heading stands on the sky itself; only the working parts get a pane. -->
     <header class="px-1 pb-2 md:px-0" data-slot="tree-header">
       <Button as-child variant="ghost" size="sm" voice="sentence" class="-ml-2.5 mb-3 gap-1.5">
@@ -164,24 +164,24 @@
     </section>
 
     <!-- The advent calendar, a door a day. On wide screens its house stands beside the tree instead (AdventLauncher). -->
-    <section v-if="advent" class="border-t border-border/60 px-1 pt-3 md:hidden" data-slot="tree-advent">
-      <h2 class="u-eyebrow mb-2">
+    <section v-if="advent" class="border-t border-border/60 px-1 pt-2 md:hidden" data-slot="tree-advent">
+      <h2 class="u-eyebrow mb-1">
         {{ $t('season.calendar.title') }}
       </h2>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
         <button
           type="button"
           :class="[
-            'group w-24 shrink-0 transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none',
+            'group w-16 shrink-0 transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           ]"
           :aria-label="$t('season.calendar.open')"
           data-slot="advent-open-icon"
           @click="calendarOpen = true"
         >
-          <AdventHouseIcon :today="todayWaiting" class="mx-auto w-20" />
+          <AdventHouseIcon :today="todayWaiting" class="mx-auto w-14" />
         </button>
-        <div class="flex min-w-0 flex-1 flex-col gap-2">
+        <div class="flex min-w-0 flex-1 flex-col gap-1">
           <div>
             <p class="text-sm font-semibold" data-slot="advent-status">
               {{ todayWaiting ? $t('season.calendar.today_hint', { day: String(todayWaiting) }) : $t('season.calendar.all_open') }}

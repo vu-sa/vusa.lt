@@ -1,11 +1,18 @@
 <template>
-  <div class="relative flex h-svh flex-col overflow-hidden bg-background text-foreground" data-slot="season-tree-page">
+  <div
+    :class="[
+      'relative flex h-svh flex-col overflow-hidden bg-background text-foreground',
+      '[--tree-panel-width:22.5rem] [--tree-side-space:calc(var(--tree-panel-width)+4.5rem)]',
+      'md:landscape:[@media(max-height:500px)]:[--tree-panel-width:25rem]',
+    ]"
+    data-slot="season-tree-page"
+  >
     <Head :title="$t('season.tree.label', { year: String(year) })" />
     <ForestBackdrop class="absolute inset-0 h-full w-full" />
-    <SkyClouds :cover="shownCloudCover(weather)" class="absolute inset-x-0 top-0 h-[60svh] w-full md:right-[27rem] md:w-auto" />
+    <SkyClouds :cover="shownCloudCover(weather)" class="absolute inset-x-0 top-0 h-[60svh] w-full md:right-(--tree-side-space) md:w-auto" />
 
     <!-- The tree takes the page; on wider screens it centres in the space left of the cards. -->
-    <main class="relative z-10 h-[55svh] shrink-0 md:h-full md:pr-[27rem]">
+    <main class="relative z-10 h-[55svh] shrink-0 md:h-full md:pr-(--tree-side-space)">
       <TreeStage
         :label="$t('season.tree.label', { year: String(year) })"
         :ornaments="tree.ornaments.value"
@@ -52,11 +59,11 @@
       <TreeCountdown
         v-if="!locked && locksAt"
         :locks-at="locksAt"
-        class="absolute right-3 bottom-3 z-10 max-w-[calc(50%-2.75rem)] flex-wrap justify-end text-right md:right-[27.75rem] md:max-w-xs"
+        class="absolute right-3 bottom-3 z-10 max-w-[calc(50%-2.75rem)] flex-wrap justify-end text-right md:right-[calc(var(--tree-side-space)+0.75rem)] md:max-w-xs"
       />
     </main>
 
-    <aside class="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-3 md:absolute md:inset-y-6 md:right-10 md:w-[22.5rem] md:p-0">
+    <aside class="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-3 md:absolute md:inset-y-6 md:right-10 md:w-(--tree-panel-width) md:p-0">
       <TreePanel
         ref="panel"
         v-model:draft="tree.draft"
