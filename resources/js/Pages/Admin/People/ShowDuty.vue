@@ -33,7 +33,7 @@
     <template #alert>
       <div
         v-if="isVacant"
-        class="flex items-start gap-3 border border-[var(--status-attention-border)] bg-[var(--status-attention-surface)] p-4 text-[var(--status-attention)]"
+        class="flex items-start gap-3 border border-status-attention-border bg-status-attention-surface p-4 text-status-attention"
         data-testid="duty-vacancy-alert"
       >
         <UserX class="mt-0.5 size-5 shrink-0" />
@@ -562,7 +562,8 @@ interface PredecessorTerm {
   id: string;
   name: string;
   profile_photo_path: string | null;
-  pivot: { id: string; start_date: string; end_date: string | null };
+  profile_photo_focal_point: string | null;
+  pivot: Pick<DutyTerm, 'id' | 'start_date' | 'end_date' | 'additional_photo' | 'additional_photo_focal_point'>;
   duty_name: string | null;
   via_duty_id: string;
 }

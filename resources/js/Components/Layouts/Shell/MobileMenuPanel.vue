@@ -17,7 +17,7 @@
         :aria-label="$t('shell.chrome.menu')"
       >
         <div class="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
-          <span class="flex items-baseline gap-1 text-sm font-bold uppercase tracking-wide">
+          <span class="flex items-baseline gap-1 text-sm font-semibold uppercase tracking-wide">
             <span>Mano</span>
             <span class="text-brand">VU SA</span>
           </span>
@@ -33,7 +33,7 @@
                 type="button"
                 :class="[
                   'flex w-full items-center justify-between gap-3 px-4 py-4 text-left',
-                  'text-base font-bold uppercase tracking-wide text-foreground',
+                  'text-base font-semibold uppercase tracking-wide text-foreground',
                   'transition-colors hover:text-brand',
                   'focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring',
                 ]"
@@ -90,7 +90,7 @@
           </ul>
 
           <div class="border-b border-border py-2">
-            <p class="px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <p class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {{ $t('shell.chrome.account') }}
             </p>
             <div v-if="user" class="px-4 py-1.5">
@@ -126,7 +126,7 @@
           </div>
 
           <div class="border-b border-border py-2">
-            <p class="px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <p class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {{ $t('shell.account.appearance') }}
             </p>
             <ul>
@@ -154,7 +154,7 @@
           </div>
 
           <div class="border-b border-border py-2">
-            <p class="px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <p class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {{ $t('shell.account.help') }}
             </p>
             <ul>
@@ -174,12 +174,6 @@
                 <Link :href="reportProblemHref" prefetch class="u-touch flex items-center gap-3 px-4 py-3 text-sm text-foreground" @click="close">
                   <Bug class="size-5 text-muted-foreground" />
                   {{ $t('shell.account.report_problem') }}
-                </Link>
-              </li>
-              <li>
-                <Link :href="route('mySupportRequests.index')" prefetch class="u-touch flex items-center gap-3 px-4 py-3 text-sm text-foreground" @click="close">
-                  <MessagesSquare class="size-5 text-muted-foreground" />
-                  {{ $t('shell.account.my_requests') }}
                 </Link>
               </li>
               <li>
@@ -236,7 +230,6 @@ import {
   Languages,
   LogOut,
   Map,
-  MessagesSquare,
   Moon,
   Plus,
   Radio,
@@ -247,6 +240,7 @@ import {
 } from '@lucide/vue';
 import { computed, nextTick, ref, watch } from 'vue';
 
+import type { PageProps } from '@/Types/index';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';

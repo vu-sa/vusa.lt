@@ -68,10 +68,12 @@ export const HeroTree: Story = {
     components: { HomeHero, SeasonTreeHero },
     setup: () => ({ tree: { year: 2026, count: 36, mineHung: false, locked: false, snowCover: 0.4, ornaments: sampleOrnaments, unopenedDoors: true } }),
     template: `
-      <div class="mx-auto max-w-7xl bg-background p-8 text-foreground">
-        <HomeHero greeting="Labas, Gabija" :image="null" summary="Šiandien 2 užduotys">
-          <template #aside><SeasonTreeHero :tree /></template>
-        </HomeHero>
+      <div class="@container/shell bg-background text-foreground">
+        <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 md:pt-6 lg:px-8">
+          <HomeHero greeting="Labas, Gabija" :image="null">
+            <template #aside><SeasonTreeHero :tree /></template>
+          </HomeHero>
+        </div>
       </div>
     `,
   }),

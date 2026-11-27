@@ -93,7 +93,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Direct role users and role duties intersected with the actor's current duties.
     'app/Actions/Responsibilities/GrantableResponsibilities.php' => ["'users'" => 1, "'duties" => 3],
     // Writes date-scoped assignees to task_user.
-    'app/Actions/ResyncTaskAssigneesForCadence.php' => ['->users' => 2],
+    'app/Actions/ResyncTaskAssigneesForCadence.php' => ['->users' => 1],
     // Eager-loads explicit task assignees from task_user.
     'app/Actions/Schedulable/TaskNotifier.php' => ["'users'" => 1],
     // Reservation participants and the actor's resource-management tenant scope.
@@ -189,7 +189,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Fail-closed historical containment, blocking tenant names, and the actor's ModelAuthorizer scope.
     'app/Policies/UserPolicy.php' => ['->tenants' => 7, "'tenants'" => 1],
     // Duty route names and route patterns for admin navigation.
-    'app/Services/AdminNavigation/AdminNavigationCatalog.php' => ["'duties" => 4],
+    'app/Services/AdminNavigation/AdminNavigationCatalog.php' => ["'duties" => 5],
     // Agenda item tenants are the meeting's institution tenants.
     'app/Services/AgendaItemPresenter.php' => ['->tenants' => 1, "'tenants'" => 2],
     // Gantt shows all terms and reuses the meeting's institution tenants for its agenda.
@@ -221,7 +221,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Registration options check vacancies through duties.current_users.
     'app/Services/FormOptionResolver.php' => ["'duties" => 1],
     // Institution duty catalog, current-holder displays, and the assignment picker's historical and upcoming periods.
-    'app/Services/InstitutionPresenter.php' => ['->duties' => 5, "'duties" => 3, '->users' => 1],
+    'app/Services/Institutions/InstitutionPresenter.php' => ['->duties' => 5, "'duties" => 3, '->users' => 1],
     // Related institutions load term history for the Gantt and join the tenant table for graph edges.
     'app/Services/InstitutionRelationService.php' => ["'tenants'" => 1, "'duties" => 2],
     // Term history feeds Gantt coverage.
@@ -244,6 +244,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/NotificationRouter.php' => ["'duties" => 1],
     // ModelAuthorizer supplies tenants for the requested permission.
     'app/Services/PermissionService.php' => ['->tenants' => 1],
+    // Permission resource keys used for matrix grouping and scope labels.
+    'app/Services/Permissions/PermissionMatrixPresenter.php' => ["'users'" => 1, "'duties" => 2],
     // Role duties come from the responsibility projection.
     'app/Services/Permissions/ResponsibilityPermissionGaps.php' => ['->duties' => 1],
     // Institution duty catalog and a count of duties with current holders.
@@ -265,7 +267,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Duplicate candidates count terms across the whole record.
     'app/Services/UserSimilarityFinder.php' => ["'duties" => 1],
     // Task assignees come from task_user.
-    'app/Tasks/Handlers/AgendaCompletionTaskHandler.php' => ['->users' => 1, "'users'" => 1],
+    'app/Tasks/Handlers/AgendaCompletionTaskHandler.php' => ["'users'" => 1],
     // Task assignees come from task_user.
     'app/Tasks/Handlers/AgendaCreationTaskHandler.php' => ["'users'" => 1],
     // Explicit task input assignees and the task_user relation.
@@ -280,6 +282,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Tasks/Handlers/PickupTaskHandler.php' => ["'users'" => 1],
     // Task assignees come from task_user.
     'app/Tasks/Handlers/ReturnTaskHandler.php' => ["'users'" => 1],
+    // Refreshes the saved meeting agenda roster in task_user.
+    'app/Tasks/MeetingAgendaTaskRoster.php' => ['->users' => 1, "'users'" => 1],
     // Task assignees come from task_user.
     'app/Tasks/Synchronizers/ReservationReviewTaskSynchronizer.php' => ['->users' => 3, "'users'" => 1],
     // Syncs reservation participants from reservation_user to task assignees in task_user.

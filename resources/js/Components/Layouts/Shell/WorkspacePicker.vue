@@ -11,9 +11,9 @@
         @blur="scheduleClose"
       >
         <Button
-          variant="ghost"
+          variant="outline"
           size="xs"
-          class="gap-2 border border-border px-3 text-xs font-bold uppercase tracking-wide pointer-coarse:h-11 hover:border-brand hover:bg-transparent hover:text-brand"
+          class="gap-2 px-3 text-xs font-semibold uppercase tracking-wide pointer-coarse:h-11"
         >
           <component :is="workspaceIcon(activeWorkspace?.key ?? 'pradzia')" class="size-4 text-brand" />
           <span>{{ activeWorkspace ? $t(activeWorkspace.label) : $t('shell.chrome.workspaces') }}</span>
@@ -51,38 +51,13 @@
               <component :is="workspaceIcon(workspace.key)" class="mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand group-focus-visible:text-brand" />
               <span class="min-w-0">
                 <span class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs font-bold uppercase tracking-wide transition-colors group-hover:text-brand group-focus-visible:text-brand">{{ $t(workspace.label) }}</span>
+                  <span class="text-xs font-semibold uppercase tracking-wide transition-colors group-hover:text-brand group-focus-visible:text-brand">{{ $t(workspace.label) }}</span>
                   <Badge v-if="workspace.experimental" variant="outline" class="text-[11px]" data-testid="workspace-experimental">{{ $t('shell.chrome.experimental') }}</Badge>
                 </span>
                 <span class="block text-sm text-muted-foreground">{{ $t(workspace.description) }}</span>
               </span>
               <TaskCountBadge v-if="workspace.key === 'pradzia'" class="ml-auto mt-0.5" />
             </Link>
-
-            <ul
-              v-if="workspace.key === activeWorkspace?.key"
-              class="flex flex-wrap gap-x-4 gap-y-1 border-l-2 border-brand-fill pb-3 pl-11 pr-4"
-            >
-              <li
-                v-for="(section, index) in workspace.sections"
-                :key="section.key"
-                :class="index > 0 && section.startsGroup && 'border-l border-border pl-4'"
-              >
-                <Link
-                  :href="sectionHref(section)"
-                  prefetch
-                  :cache-for="SHELL_PREFETCH_CACHE_FOR"
-                  v-bind="ariaCurrent(section.key === activeSection?.key)"
-                  :class="[
-                    'text-sm underline-offset-4 hover:underline',
-                    section.key === activeSection?.key ? 'font-semibold text-brand' : 'text-muted-foreground hover:text-foreground',
-                  ]"
-                  @click="close"
-                >
-                  {{ $t(section.label) }}
-                </Link>
-              </li>
-            </ul>
           </li>
         </ul>
 
@@ -114,10 +89,8 @@ import { Button } from '@/Components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import {
-  sectionHref,
   SHELL_PREFETCH_CACHE_FOR,
   workspaceHref,
-  type AdminSection,
   type AdminWorkspace,
 } from '@/Composables/useAdminNavigation';
 import { useHoverPopover } from '@/Composables/useHoverPopover';
@@ -128,7 +101,6 @@ import TaskCountBadge from './TaskCountBadge.vue';
 const props = defineProps<{
   workspaces: AdminWorkspace[];
   activeWorkspace?: AdminWorkspace;
-  activeSection?: AdminSection;
   /** Whether the user may open `/mano/administration` (Visi skyriai). */
   showAllSections?: boolean;
 }>();

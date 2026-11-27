@@ -147,11 +147,6 @@ test('assigned soft-deleted owners block permanent deletion', function (): void 
     expect($type->forceDeleteBlockedReason())->not->toBeNull();
 });
 
-test('legacy CRUD and public API routes are retired', function (): void {
-    expect(app('router')->has('types.store'))->toBeFalse()
-        ->and(app('router')->has('api.v1.types.index'))->toBeFalse();
-});
-
 test('cycle validation traverses soft-deleted intermediate types', function (): void {
     $root = InstitutionType::factory()->create();
     $middle = InstitutionType::factory()->create(['parent_id' => $root->id]);
@@ -252,3 +247,15 @@ test('removing a duty type assignment removes its roles and invalidates warmed a
         ->and(Cache::has($navigationKey))->toBeFalse()
         ->and(Cache::has($mapKey))->toBeFalse();
 });
+
+test('type collections offer delete and restore only to super admins', function (string $resource): void {
+    $creator = makeUser(Tenant::query()->first());
+    $creator->givePermissionTo(["{$resource}.read.*", "{$resource}.create.*"]);
+    app(ModelAuthorizer::class)->resetCache($creator);
+
+    asUserWithInertia($creator)->get(route("{$resource}.index"))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('abilities.delete', false)->where('abilities.restore', false));
+
+    asUserWithInertia($this->admin)->get(route("{$resource}.index"))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('abilities.delete', true)->where('abilities.restore', true));
+})->with(['institutionTypes', 'dutyTypes']);

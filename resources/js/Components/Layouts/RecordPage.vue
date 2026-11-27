@@ -14,7 +14,7 @@
           </div>
 
           <div :class="['min-w-0 flex-1', actionsBesideTitle && 'lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-6']">
-            <p :class="['flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-brand', actionsBesideTitle && 'lg:col-span-2']" data-slot="record-eyebrow">
+            <p :class="['flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-brand', actionsBesideTitle && 'lg:col-span-2']" data-slot="record-eyebrow">
               <component :is="entityDefinition.icon" v-if="entityDefinition" class="size-4 shrink-0" aria-hidden="true" />
               {{ $t(entityLabel) }}
               <template v-if="eyebrowSuffix">
@@ -63,7 +63,7 @@
               </div>
 
               <div class="flex shrink-0 flex-wrap items-center gap-2 lg:ml-auto">
-                <div v-if="navigation" class="flex h-11 items-center border border-border">
+                <div v-if="navigation" class="flex h-11 items-center rounded-md border border-border">
                   <Button
                     variant="ghost"
                     :size="navigation.previousLabel ? 'default' : 'icon-lg'"
@@ -120,7 +120,7 @@
           ]"
           :data-status-role="fact.status?.role"
         >
-          <dt :class="['text-[11px] font-bold uppercase tracking-[0.18em]', fact.labelClass ?? 'text-muted-foreground']" :aria-label="fact.labelIcon ? fact.label : undefined">
+          <dt :class="['text-[11px] font-semibold uppercase tracking-[0.06em]', fact.labelClass ?? 'text-muted-foreground']" :aria-label="fact.labelIcon ? fact.label : undefined">
             <component :is="fact.labelIcon" v-if="fact.labelIcon" class="size-3.5" aria-hidden="true" />
             <template v-else>
               {{ fact.label }}
@@ -174,12 +174,12 @@
         v-if="hasTabs"
         ref="tabsNav"
         :class="[
-          'sticky top-[var(--shell-chrome-height,0px)] z-30 mt-8 hidden border-b border-border md:block',
+          'sticky top-[var(--shell-chrome-height,0px)] z-30 mt-8 hidden shadow-[inset_0_-1px_var(--border)] md:block',
           'bg-background/95 backdrop-blur-sm [.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none',
         ]"
         :aria-label="$t('Įrašo skyriai')"
       >
-        <div ref="tabList" role="tablist" class="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div ref="tabList" role="tablist" class="flex overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             v-for="section in sections"
             :id="`record-tab-${recordId}-${section.value}`"
@@ -191,8 +191,8 @@
             :tabindex="section.value === currentSection ? 0 : -1"
             :data-section="section.value"
             :class="[
-              '-mb-px inline-flex h-10 shrink-0 items-center gap-2 border-b-2 px-3 pointer-coarse:h-11',
-              'text-xs font-bold uppercase tracking-wide whitespace-nowrap',
+              'inline-flex h-10 shrink-0 items-center gap-2 border-b-2 px-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:h-11',
+              'text-xs font-semibold uppercase tracking-wide whitespace-nowrap',
               section.value === currentSection
                 ? 'border-brand text-foreground'
                 : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -209,7 +209,7 @@
 
       <!-- The phone selector and desktop tabs share the same section state. -->
       <div v-if="hasTabs" class="sticky top-[var(--shell-chrome-height,0px)] z-30 mt-8 border-b border-border bg-background py-3 md:hidden" data-slot="record-section-switcher">
-        <label :for="switcherId" class="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+        <label :for="switcherId" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
           {{ $t('Rodyti') }}
         </label>
         <NativeSelect :id="switcherId" :model-value="mobileSection" :options="switcherOptions" @update:model-value="pickMobileSection" @change="selectSection(($event.target as HTMLSelectElement).value)" />

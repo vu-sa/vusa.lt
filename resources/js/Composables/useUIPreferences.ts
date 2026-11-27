@@ -13,22 +13,7 @@ import { apiRequest } from '@/Composables/apiRequest';
 import { safeHref } from '@/Utils/safeHref';
 import { resolveActive, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 import type { RecentItem } from '@/Composables/useCommandPalette';
-import type { PageProps } from '@/Types';
-
-interface StoredRecentPage {
-  route: string;
-  params?: Record<string, unknown>;
-  title?: string;
-  url?: string;
-  visited_at: string;
-}
-
-interface StoredPinnedPage {
-  route: string;
-  params?: Record<string, unknown>;
-  title?: string | null;
-  url?: string | null;
-}
+import type { PageProps, StoredPage, StoredRecentPage } from '@/Types';
 
 interface UIPreferencesContext {
   seasonalDecorations: ComputedRef<boolean>;
@@ -53,7 +38,7 @@ const MAX_PINNED = 10;
 interface ServerPrefs {
   seasonalDecorations: boolean;
   seasonalWeather: boolean;
-  pinned: StoredPinnedPage[];
+  pinned: StoredPage[];
   recent: StoredRecentPage[];
 }
 
@@ -74,20 +59,12 @@ function prettifyRoute(routeName: string): string {
   return last.charAt(0).toUpperCase() + last.slice(1);
 }
 
-interface StoredPageLike {
-  route: string;
-  params?: Record<string, unknown>;
-  title?: string | null;
-  url?: string | null;
-  visited_at?: string;
-}
-
 function navigationWorkspaces(): AdminWorkspace[] {
   return (usePage().props.adminNavigation?.workspaces ?? []) as AdminWorkspace[];
 }
 
 /** Stored recent or pinned pages as navigable items, skipping those whose URL no longer resolves. */
-function mapStoredPages(stored: StoredPageLike[], workspaces: AdminWorkspace[]): RecentItem[] {
+function mapStoredPages(stored: (StoredPage & { visited_at?: string })[], workspaces: AdminWorkspace[]): RecentItem[] {
   const items: RecentItem[] = [];
 
   for (const entry of stored) {
@@ -176,13 +153,13 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
   const recentRaw = ref<StoredRecentPage[]>([...server.recent]);
 
   // Pinned pages — local mirror, seeded from server, kept in sync optimistically.
-  const pinnedRaw = ref<StoredPinnedPage[]>([...server.pinned]);
+  const pinnedRaw = ref<StoredPage[]>([...server.pinned]);
 
   const recentPages = computed<RecentItem[]>(() => mapStoredPages(recentRaw.value, navigationWorkspaces()));
 
   const pinnedPages = computed<RecentItem[]>(() => mapStoredPages(pinnedRaw.value, navigationWorkspaces()));
 
-  const pinnedIdentity = (e: StoredPinnedPage) =>
+  const pinnedIdentity = (e: StoredPage) =>
     e.url ?? `${e.route}|${JSON.stringify(e.params ?? {})}`;
 
   const isPinned = (item: { routeName?: string; href?: string }): boolean => {

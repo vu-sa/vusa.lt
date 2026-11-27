@@ -1,19 +1,13 @@
+import { usePage } from '@inertiajs/vue3';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { ref } from 'vue';
-import type * as Inertia from '@inertiajs/vue3';
 
+import { createMockPage } from '@/tests/helpers/createMockPage';
+import LinkTargetField from '@/Components/AdminForms/LinkTargetField.vue';
 import QuickLinkForm from '@/Components/AdminForms/QuickLinkForm.vue';
 
-// Real useForm (reactive) — the global inertia mock's useForm returns a plain object,
-// which would silently break `form.link` reactivity in the template.
-vi.mock('@inertiajs/vue3', async () => {
-  const actual = await vi.importActual<typeof Inertia>('@inertiajs/vue3');
-  return {
-    ...actual,
-    usePage: () => ({ props: { app: { locale: 'lt', url: 'https://vusa.test' } } }),
-  };
-});
+vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const resolveUrlData = ref<{ url: string } | null>(null);
 const executeResolveUrl = vi.fn(async () => {});
@@ -25,6 +19,10 @@ vi.mock('@/Composables/useApi', () => ({
     data: resolveUrlData,
     error: ref(null),
   })),
+  apiRequest: vi.fn(async () => {
+    await executeResolveUrl();
+    return { ok: resolveUrlData.value !== null, data: resolveUrlData.value };
+  }),
 }));
 
 const formStubs = {
@@ -92,6 +90,7 @@ describe('QuickLinkForm.vue', () => {
   let wrapper: ReturnType<typeof mount>;
 
   beforeEach(() => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({ app: { url: 'https://vusa.test' } }));
     vi.clearAllMocks();
     resolveUrlData.value = null;
   });
@@ -111,8 +110,9 @@ describe('QuickLinkForm.vue', () => {
     wrapper = createWrapper();
     resolveUrlData.value = { url: '/lt/naujiena/nauja-stipendija' };
 
+    expect(wrapper.findComponent(LinkTargetField).exists()).toBe(true);
     await wrapper.find('[data-testid="confirm-picker"]').trigger('click');
-    await wrapper.vm.$nextTick();
+    await flushPromises();
 
     expect(executeResolveUrl).toHaveBeenCalled();
     const linkInput = wrapper.find('#link');
@@ -125,7 +125,7 @@ describe('QuickLinkForm.vue', () => {
 
     const topicSelect = wrapper.findAll('select').find(s => s.findAll('option').some(o => o.text() === 'Parama'));
     await topicSelect?.setValue('3');
-    await wrapper.vm.$nextTick();
+    await flushPromises();
 
     expect(executeResolveUrl).toHaveBeenCalled();
     const linkInput = wrapper.find('#link');
@@ -149,7 +149,7 @@ describe('QuickLinkForm.vue', () => {
     wrapper = createWrapper({ enableDelete: true, quickLink: { id: 5, text: 'Nuoroda', link: 'https://vu.lt' } });
 
     // Click delete button to open confirm dialog
-    const deleteBtn = wrapper.find('button.border-destructive\\/40');
+    const deleteBtn = wrapper.find('[data-slot="form-danger-zone"] button');
     expect(deleteBtn.exists()).toBe(true);
     await deleteBtn.trigger('click');
 

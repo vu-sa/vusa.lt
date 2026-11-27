@@ -338,7 +338,7 @@ describe('ActivityRequestReviewScreen.vue', () => {
     expect(wrapper.text()).not.toContain('activity_requests.skip_section');
     const editButtons = wrapper.findAll('button').filter(button => /change_campaign|change_institutions/.test(button.text()));
     expect(editButtons).toHaveLength(2);
-    editButtons.forEach(button => expect(button.classes()).toContain('border-border'));
+    editButtons.forEach(button => expect(button.classes()).toContain('border-(--button-outline-border)'));
     expect(wrapper.find('h2 svg').classes()).toContain('text-brand');
     window.updateActivityRequest({ campaignType: 'missing_meetings' });
     await flushPromises();
@@ -487,8 +487,12 @@ describe('preview validity', () => {
     preview.value = [entry];
     const { wrapper } = mountScreen(ActivityRequestReviewScreen, { flow: 'activity.request', institutions });
     await flushPromises();
-    expect(wrapper.text()).toContain('activity_requests.send_section', 'activity_requests.skip_section');
-    expect(wrapper.find('[data-slot="activity-request-exclusions"]').text()).toContain('activity_requests.delivery.digest');
+    const send = wrapper.get('[data-slot="activity-request-preview"]');
+    const exclusions = wrapper.get('[data-slot="activity-request-exclusions"]');
+    expect(send.element.closest('section')?.querySelector('h2')?.textContent).toContain('activity_requests.send_section');
+    expect(exclusions.element.closest('section')?.querySelector('h2')?.textContent).toContain('activity_requests.skip_section');
+    expect(send.get('[data-slot="activity-request-row"]').text()).toContain('Rep');
+    expect(exclusions.text()).toContain('Rep · activity_requests.delivery.digest');
   });
 
   it('cannot submit a failed or loading preview', async () => {

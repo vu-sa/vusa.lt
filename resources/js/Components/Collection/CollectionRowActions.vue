@@ -1,5 +1,9 @@
 <template>
-  <div v-if="actions.length" :class="['flex shrink-0 items-center gap-2', emphasis ? 'justify-start' : 'justify-end']" data-slot="collection-row-actions">
+  <div
+    v-if="actions.length"
+    :class="['flex shrink-0 items-center gap-2', layout === 'preview' ? 'justify-start' : 'justify-end']"
+    data-slot="collection-row-actions"
+  >
     <template v-for="action in visibleActions" :key="action.key">
       <component
         :is="action.href && !action.external && !action.plain ? Link : action.href ? 'a' : 'button'"
@@ -23,11 +27,11 @@
         ]"
         @click="event => activate(action, event)"
       >
-        <component :is="action.icon" v-if="action.icon" :class="['size-4 shrink-0', action.loading && 'animate-spin']" aria-hidden="true" />
+        <component :is="action.icon" v-if="action.icon" :class="[action === labelledAction ? 'size-3' : 'size-4', 'shrink-0', action.loading && 'animate-spin']" aria-hidden="true" />
         <span v-if="action === labelledAction" class="min-w-0 truncate">{{ fullLabels || stacked ? action.label : (action.shortLabel ?? action.label) }}</span>
       </component>
     </template>
-    <RecordActionMenu :actions="overflowActions" :spotlight trigger-size="compact" @select="emit('select', $event)" @navigate="emit('navigate', $event)" />
+    <RecordActionMenu :actions="overflowActions" :spotlight trigger-size="row" @select="emit('select', $event)" @navigate="emit('navigate', $event)" />
   </div>
 </template>
 
@@ -47,8 +51,7 @@ const props = defineProps<{
   actions: CollectionRowAction[];
   fullLabels?: boolean;
   spotlight?: boolean;
-  /** Fills the primary action, for a pane where it is the region's one call to action. */
-  emphasis?: boolean;
+  layout?: 'preview';
   /** For `CollectionRow`: the title opens the record, so only a primary open action stays, and only on a wide row. */
   stacked?: boolean;
   /** Moves the primary action to the top of the menu, for a row too narrow to show it. */
@@ -63,7 +66,7 @@ const labelledAction = computed(() =>
   ?? (props.stacked ? undefined : availableActions.value.find(action => action.role === 'open')),
 );
 const visibleActions = computed(() => {
-  if (props.stacked || props.emphasis) {
+  if (props.stacked || props.layout === 'preview') {
     return labelledAction.value && !props.foldPrimary ? [labelledAction.value] : [];
   }
 
@@ -97,12 +100,8 @@ const emit = defineEmits<{
 function actionHoverClass(action: CollectionRowAction): string {
   const labelled = action === labelledAction.value;
 
-  if (props.emphasis && labelled) {
-    return 'border-brand-fill bg-brand-fill text-brand-foreground hover:opacity-90';
-  }
-
   return [
-    labelled && 'border-border text-foreground',
+    labelled && 'border-(--button-outline-border) bg-(--button-outline-fill) text-foreground active:bg-(--button-outline-active-fill)',
     action.destructive ? 'hover:border-destructive hover:text-destructive' : rowActionHoverClass,
   ].filter(Boolean).join(' ');
 }

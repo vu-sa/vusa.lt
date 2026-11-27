@@ -4,17 +4,7 @@ import { mount } from '@vue/test-utils';
 import BannerForm from '@/Components/AdminForms/BannerForm.vue';
 import { commonStubs } from '@/tests/stubs';
 
-vi.mock('@inertiajs/vue3', async () => {
-  const actual = await vi.importActual('@inertiajs/vue3');
-  return {
-    ...actual,
-    usePage: () => ({
-      props: {
-        app: { locale: 'lt' },
-      },
-    }),
-  };
-});
+vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 describe('BannerForm.vue', () => {
   let wrapper: ReturnType<typeof mount>;
@@ -68,11 +58,6 @@ describe('BannerForm.vue', () => {
     wrapper?.unmount();
   });
 
-  it('renders the form', () => {
-    wrapper = createWrapper();
-    expect(wrapper.find('form').exists()).toBe(true);
-  });
-
   it('reflects the initial is_active state in ContentPublishPanel', () => {
     wrapper = createWrapper({ banner: { ...defaultBanner, is_active: 1 } });
     const vm = wrapper.vm as unknown as { form: { is_active: number } };
@@ -95,7 +80,7 @@ describe('BannerForm.vue', () => {
   it('emits delete when confirm delete is clicked', async () => {
     wrapper = createWrapper({ enableDelete: true, banner: { ...defaultBanner, id: 10 } });
 
-    const deleteBtn = wrapper.find('button.border-destructive\\/40');
+    const deleteBtn = wrapper.find('[data-slot="form-danger-zone"] button');
     expect(deleteBtn.exists()).toBe(true);
     await deleteBtn.trigger('click');
 

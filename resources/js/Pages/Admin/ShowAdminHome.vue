@@ -1,7 +1,7 @@
 <template>
   <OverviewPage :title="$t('Mano VU SA')">
     <template #hero>
-      <HomeHero :greeting :image="heroImage" :summary="taskSummary">
+      <HomeHero :greeting :image="heroImage">
         <template v-if="season && weatherOn" #meta>
           <SeasonHeroWeather />
         </template>
@@ -17,9 +17,10 @@
       </HomeHero>
     </template>
 
-    <!-- Phones have no hero band, so the countdown sits right under the greeting. -->
+    <!-- Below md the countdown sits under the hero. -->
     <SeasonCountdown v-if="seasonCountdown" :starts-at="seasonCountdown.startsAt" variant="row" class="md:hidden" />
 
+    <!-- One grid: the sidebar keeps its place whatever the main column holds; phones stack it after. -->
     <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16" data-slot="home-primary-section">
       <div class="flex min-w-0 flex-col gap-10 lg:gap-14">
         <AttentionQueue
@@ -41,30 +42,25 @@
           />
         </Deferred>
 
-        <ReservationDraftSummary v-if="reservationDraft" :draft="reservationDraft" variant="home" />
-
-        <QuickAccess v-if="!hasPrimaryContent" :registration-forms :columns="2" data-slot="home-destinations-section" />
-      </div>
-
-      <aside class="min-w-0">
-        <CreateShortcuts />
-      </aside>
-    </div>
-
-    <QuickAccess v-if="hasPrimaryContent" :registration-forms data-slot="home-destinations-section" />
-
-    <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16" data-slot="home-secondary-section">
-      <div class="flex min-w-0 flex-col gap-10 lg:gap-14">
         <UpcomingMeetingsList
           v-if="hasAtstovavimas"
           :meetings="upcomingMeetings"
           :total="upcomingMeetingsTotal"
           :href="route('dashboard.atstovavimas')"
         />
+
+        <Deferred :data="deferredProps">
+          <template #fallback>
+            <CollectionSkeleton :rows="3" />
+          </template>
+          <SiteContentLists :events="upcomingCalendarEvents ?? []" :news="latestNews ?? []" />
+        </Deferred>
+
         <OverviewStatusList />
       </div>
 
-      <aside class="flex min-w-0 flex-col gap-10 lg:gap-14">
+      <aside class="flex min-w-0 flex-col gap-10 lg:gap-14" data-slot="home-sidebar">
+        <CreateShortcuts :reservation-draft />
         <!-- Below md the hero has no room for the tree, so it comes down here as a card. -->
         <Deferred v-if="season && decorationsOn" data="seasonTree">
           <template #fallback>
@@ -81,13 +77,11 @@
             :followed="followedInstitutions"
           />
           <RecentlyEditedList :records="recentlyEdited ?? []" />
-          <SiteContentLists
-            :events="upcomingCalendarEvents ?? []"
-            :news="latestNews ?? []"
-          />
         </Deferred>
       </aside>
     </div>
+
+    <QuickAccess :registration-forms data-slot="home-destinations-section" />
   </OverviewPage>
 </template>
 
@@ -120,7 +114,6 @@ import type {
 } from '@/Components/Home/types';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import type { ReservationCartSummary } from '@/Components/Reservations/types';
-import ReservationDraftSummary from '@/Components/Reservations/ReservationDraftSummary.vue';
 import { CollectionSkeleton, OverviewStatusList } from '@/Components/Patterns';
 import { addressivize } from '@/Utils/String';
 import { SeasonCountdown, SeasonHeroWeather, SeasonTreeCard, SeasonTreeHero, useSeason, type SeasonTreeSummary } from '@/Features/Admin/Seasons';
@@ -129,6 +122,8 @@ import { useIsMobile } from '@/Composables/useIsMobile';
 import { provideTour } from '@/Composables/useTourProvider';
 import { useActionWindow, type ActionWindowInstitutionRef } from '@/Composables/useActionWindow';
 import { useUIPreferences } from '@/Composables/useUIPreferences';
+
+import type { PageProps } from '@/Types';
 
 interface TaskStats {
   total: number;
@@ -178,13 +173,6 @@ const page = usePage<PageProps>();
 const hasAtstovavimas = computed(() => Boolean(
   props.upcomingMeetings?.length
   || page.props.auth?.can?.create?.meeting,
-));
-
-const hasPrimaryContent = computed(() => Boolean(
-  visibleTasks.value.length
-  || props.activeActivityRequests?.total
-  || props.reservationDraft
-  || (hasAtstovavimas.value && (props.institutionsNeedingAttention === undefined || props.institutionsNeedingAttention.length > 0)),
 ));
 
 const actionWindow = useActionWindow();
@@ -253,18 +241,6 @@ const greeting = computed(() => {
   const firstName = page.props.auth?.user?.name?.split(' ')[0];
   if (!firstName) return $t('Labas');
   return `${$t('Labas')}, ${page.props.app.locale === 'lt' ? addressivize(firstName) : firstName}`;
-});
-
-const taskSummary = computed(() => {
-  if (props.taskStats.total === 0) {
-    return null;
-  }
-
-  const waiting = $t('home.summary.waiting', { count: String(props.taskStats.total) });
-
-  return props.taskStats.overdue > 0
-    ? `${waiting} · ${$t('home.summary.overdue', { count: String(props.taskStats.overdue) })}`
-    : waiting;
 });
 
 const recordActivityFor = (institution: InstitutionActivityInsight) => {

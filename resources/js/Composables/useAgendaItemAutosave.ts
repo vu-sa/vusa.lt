@@ -187,7 +187,10 @@ export function useAgendaItemAutosave(
         onSuccess: (page) => {
           saved = true;
           const baseline = JSON.parse(sent) as AgendaItemFormData;
-          adoptCreatedVoteIds(baseline, sentVotes, page.props.flash?.data?.voteIds);
+          const flashData = page.props.flash?.data;
+          if (flashData && typeof flashData === 'object' && 'voteIds' in flashData) {
+            adoptCreatedVoteIds(baseline, sentVotes, flashData.voteIds);
+          }
           sent = JSON.stringify(baseline);
           form.defaults(baseline);
           lastSavedAt.value = new Date();

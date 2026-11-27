@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { ref } from 'vue';
 
 import { TagChip } from '@/Components/Brand';
+import MediaFrame from '@/Components/Brand/MediaFrame.vue';
 import { Button } from '@/Components/ui/button';
 
 import CheckControl from '../../Shared/CheckControl.vue';
@@ -10,7 +13,9 @@ import AccessibilityMenu from './AccessibilityMenu.vue';
 import HairlineList from './HairlineList.vue';
 import HairlineRow from './HairlineRow.vue';
 import HeaderWordmark from './HeaderWordmark.vue';
-import MediaFrame from './MediaFrame.vue';
+import PublicEmptyState from './PublicEmptyState.vue';
+import PublicSearchInput from './PublicSearchInput.vue';
+import PublicSortMenu from './PublicSortMenu.vue';
 import ReadingSizeControl from './ReadingSizeControl.vue';
 import SectionBand from './SectionBand.vue';
 import ShareButton from './ShareButton.vue';
@@ -234,6 +239,58 @@ export const Share: Story = {
         <div class="flex flex-wrap items-center gap-4">
           <ShareButton title="Pradedama kandidatų registracija" />
           <ShareButton title="Pradedama kandidatų registracija" variant="brand" />
+        </div>
+      </SectionBand>
+    `,
+  }),
+};
+
+/** The controls above a public listing: the search field, the sort menu and the empty result. */
+export const ListingControls: Story = {
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', { name: 'Rikiuoti' });
+    const body = within(canvasElement.ownerDocument.body);
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+
+    const relevance = await body.findByRole('menuitemradio', { name: 'Pagal aktualumą' });
+    const newest = body.getByRole('menuitemradio', { name: 'Naujausi viršuje' });
+    await waitFor(() => expect(relevance).toHaveFocus());
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}');
+    await expect(newest).toHaveFocus();
+    await expect(relevance).toHaveAttribute('aria-checked', 'true');
+    await expect(newest).toHaveAttribute('aria-checked', 'false');
+
+    await userEvent.keyboard(' ');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(await body.findByRole('menuitemradio', { name: 'Naujausi viršuje' })).toHaveAttribute('aria-checked', 'true');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  },
+  render: () => ({
+    components: { PublicEmptyState, PublicSearchInput, PublicSortMenu, SectionBand, Button },
+    setup: () => ({
+      query: ref('Studentų atstovai'),
+      sort: ref('relevance'),
+      sortOptions: [
+        { value: 'relevance', label: 'Pagal aktualumą' },
+        { value: 'newest', label: 'Naujausi viršuje' },
+        { value: 'oldest', label: 'Seniausi viršuje' },
+      ],
+    }),
+    template: `
+      <SectionBand spacing="tight">
+        <div class="flex flex-col gap-6">
+          <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <PublicSearchInput v-model="query" placeholder="Ieškoti naujienų..." />
+            <PublicSortMenu v-model="sort" :options="sortOptions" default-value="relevance" />
+          </div>
+          <PublicEmptyState title="Naujienų nerasta" description="Pabandyk kitą paieškos frazę arba išvalyk filtrus.">
+            <Button voice="brand" variant="outline" size="sm">Išvalyti filtrus</Button>
+          </PublicEmptyState>
         </div>
       </SectionBand>
     `,

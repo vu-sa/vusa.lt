@@ -1,6 +1,9 @@
+import { usePage } from '@inertiajs/vue3';
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import { effectScope, nextTick, reactive, ref } from 'vue';
 import { toast } from 'vue-sonner';
+
+import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import { useToasts } from '../useToasts';
 
@@ -10,45 +13,42 @@ vi.mock('vue-sonner', () => ({
     success: vi.fn(),
     error: vi.fn(),
     info: vi.fn(),
+    warning: vi.fn(),
   },
 }));
 
 const mockToast = vi.mocked(toast);
 
 // Simple reactive mock - just like Inertia would provide
-const mockPageProps = reactive({
+const createPage = () => reactive(createMockPage({
   flash: {
     success: null,
     error: null,
     info: null,
-  },
+    warning: null,
+  } as Partial<Record<'success' | 'error' | 'info' | 'warning', string | null>>,
   app: {
     env: 'local',
   },
   errors: {},
-});
+}));
+let mockPageProps: ReturnType<typeof createPage>['props'];
 
 // Mock Inertia usePage - keep it simple
-vi.mock('@inertiajs/vue3', () => ({
-  usePage: () => ({ props: mockPageProps }),
-}));
 
 describe('useToasts', () => {
   let scope: ReturnType<typeof effectScope>;
   beforeEach(() => {
     scope = effectScope();
     vi.clearAllMocks();
-    // Reset flash messages and errors
-    mockPageProps.flash.success = null;
-    mockPageProps.flash.error = null;
-    mockPageProps.flash.info = null;
-    mockPageProps.errors = {};
-    mockPageProps.app.env = 'local';
+    const page = createPage();
+    mockPageProps = page.props;
+    vi.mocked(usePage).mockReturnValue(page);
   });
 
   afterEach(() => {
     scope.stop();
-    vi.clearAllTimers();
+    vi.useRealTimers();
   });
 
   describe('showToast functionality', () => {
@@ -74,8 +74,6 @@ describe('useToasts', () => {
       vi.advanceTimersByTime(1000);
       showToast('success', 'Duplicate message');
       expect(mockToast.success).toHaveBeenCalledTimes(3);
-
-      vi.useRealTimers();
     });
   });
 
@@ -116,6 +114,27 @@ describe('useToasts', () => {
       await nextTick();
       expect(mockToast.info).toHaveBeenCalledWith('Flash info');
       expect(mockPageProps.flash.info).toBeNull();
+    });
+
+    test('shows a flash already present when the layout mounts (a full page load)', async () => {
+      mockPageProps.flash = { success: 'Saved before load', error: null, info: null, warning: null };
+      const { initializeToasts } = useToasts();
+      scope.run(() => initializeToasts());
+      await nextTick();
+
+      expect(mockToast.success).toHaveBeenCalledWith('Saved before load');
+    });
+
+    test('shows a flashed warning alongside a success message', async () => {
+      const { initializeToasts } = useToasts();
+      scope.run(() => initializeToasts());
+      await nextTick();
+
+      mockPageProps.flash = { success: 'Moved', error: null, info: null, warning: 'Some files were skipped' };
+      await nextTick();
+      expect(mockToast.success).toHaveBeenCalledWith('Moved');
+      expect(mockToast.warning).toHaveBeenCalledWith('Some files were skipped');
+      expect(mockPageProps.flash.warning).toBeNull();
     });
   });
 
