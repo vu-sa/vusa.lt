@@ -13,6 +13,8 @@
   box-shadow: none !important;
   padding: 1.25rem !important;
   max-width: 380px !important;
+  max-height: 85svh !important;
+  overflow-y: auto !important;
   font-family: inherit !important;
 }
 
@@ -178,6 +180,23 @@
   color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.season-intro-link:focus-visible,
+.driver-popover-prev-btn:focus-visible,
+.driver-popover-next-btn:focus-visible,
+.driver-popover-close-btn:focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+@media (pointer: coarse) {
+  .driver-popover-close-btn,
+  .driver-popover-prev-btn,
+  .driver-popover-next-btn {
+    min-width: 2.75rem !important;
+    min-height: 2.75rem !important;
+  }
 }
 
 /* A season drawing above an intro dialog's title; the fixed height keeps the dialog from jumping as it loads. */

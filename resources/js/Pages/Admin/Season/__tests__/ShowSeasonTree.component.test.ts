@@ -129,10 +129,10 @@ describe('ShowSeasonTree', () => {
     expect(historic.findAll('time')).toHaveLength(21);
     expect(historic.get('time[datetime="2026-12-04T22:00:00.000Z"]').attributes('aria-label')).toBe('gruodžio 5 d.');
     expect(historic.text()).toContain('season.tree.coming_soon');
-    expect(tile('bulb').attributes('aria-checked')).toBe('true');
+    expect(tile('bulb').attributes('aria-pressed')).toBe('true');
 
     await tile('logo-varna').trigger('click');
-    expect(tile('logo-varna').attributes('aria-checked')).toBe('true');
+    expect(tile('logo-varna').attributes('aria-pressed')).toBe('true');
     expect(tile('logo-varna').attributes('aria-label')).toBe('FsF crow');
     expect(wrapper.get('[data-slot="ornament-customizer"]').text()).toContain('A crow with a red bow tie.');
 
@@ -160,7 +160,7 @@ describe('ShowSeasonTree', () => {
     await historic.get('button[data-kind="logo-varna"]').trigger('click');
     await tile.trigger('click');
 
-    expect(tile.attributes('aria-checked')).toBe('true');
+    expect(tile.attributes('aria-pressed')).toBe('true');
     expect(historic.findAll('time')).toHaveLength(21);
     wrapper.unmount();
   });
@@ -216,14 +216,30 @@ describe('ShowSeasonTree', () => {
     const option = (look: string, value: string) => wrapper.find(`[data-look="${look}"] [data-option="${value}"]`);
 
     await option('finish', 'gilded').trigger('click');
-    expect(option('finish', 'gilded').attributes('aria-checked')).toBe('false');
+    expect(option('finish', 'gilded').attributes('aria-pressed')).toBe('false');
     expect(wrapper.find('[data-look="finish"] [data-slot="ornament-look-note"]').text()).toContain('season.tree.tier_personal_progress');
     expect(wrapper.find('[data-slot="ornament-rewards"] [data-tier="padalinys"]').text()).toContain('season.tree.tier_padalinys_progress');
 
     // A string is for every kind; a material only for the VU SA cut-outs.
     await wrapper.find('[data-slot="ornament-chooser"] button[data-kind="bulb"]').trigger('click');
     expect(wrapper.find('[data-look="finish"]').exists()).toBe(false);
-    expect(option('cord', 'twine').attributes('aria-checked')).toBe('true');
+    expect(option('cord', 'twine').attributes('aria-pressed')).toBe('true');
+  });
+
+  it('hides unreachable personal looks when the viewer has no counted representation duties', async () => {
+    const noPersonal = {
+      personal: { unlocked: false, green: 0, total: 0 },
+      padalinys: { unlocked: false, tenant: null, tenants: [{ name: 'VU SA MIF', green: 15, total: 21, needed: 2 }] },
+    };
+    const wrapper = mountPage({ rewards: noPersonal, mine: { ornament: null, allowedKinds: ['bulb', 'logo-coins'], allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null } });
+    await wrapper.find('[data-slot="ornament-box"]').trigger('click');
+    await wrapper.get('[data-slot="ornament-chooser"] button[data-kind="logo-coins"]').trigger('click');
+
+    expect(wrapper.find('[data-look="finish"] [data-option="gilded"]').exists()).toBe(false);
+    expect(wrapper.find('[data-look="finish"] [data-option="stained-glass"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="ornament-rewards"] [data-tier="personal"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="ornament-rewards"] [data-tier="padalinys"]').exists()).toBe(true);
+    wrapper.unmount();
   });
 
   it('opens today\'s door, shows what was behind it and takes it to the box', async () => {
@@ -267,7 +283,7 @@ describe('ShowSeasonTree', () => {
 
     await wrapper.find('[data-slot="advent-choose"]').trigger('click');
     const found = wrapper.get('[data-slot="ornament-chooser"] button[data-kind="logo-ff"]');
-    expect(found.attributes('aria-checked')).toBe('true');
+    expect(found.attributes('aria-pressed')).toBe('true');
     expect(found.attributes('aria-label')).toBe('FF SA robot');
     fetch.mockRestore();
   });

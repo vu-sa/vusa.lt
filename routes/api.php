@@ -137,9 +137,11 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::middleware('throttle:seasonTree')->group(function (): void {
             Route::put('season-tree/{year}/ornament', [SeasonTreeApiController::class, 'save'])->whereNumber('year')->name('seasonTree.ornament.save');
             Route::patch('season-tree/{year}/ornament/greeting', [SeasonTreeApiController::class, 'greeting'])->whereNumber('year')->name('seasonTree.ornament.greeting');
+            Route::post('season-tree/ornaments/{treeOrnament}/hide-greeting', [SeasonTreeApiController::class, 'hideGreeting'])->name('seasonTree.ornaments.hideGreeting');
+        });
+        Route::middleware('throttle:seasonTreeInteractive')->group(function (): void {
             Route::post('season-tree/ornaments/{treeOrnament}/heart', [SeasonTreeApiController::class, 'heart'])->name('seasonTree.ornaments.heart');
             Route::post('season-tree/{year}/doors/{day}', [SeasonTreeApiController::class, 'openDoor'])->whereNumber(['year', 'day'])->name('seasonTree.doors.open');
-            Route::post('season-tree/ornaments/{treeOrnament}/hide-greeting', [SeasonTreeApiController::class, 'hideGreeting'])->name('seasonTree.ornaments.hideGreeting');
         });
 
         // Database-backed collection pages refresh these records without an Inertia visit.

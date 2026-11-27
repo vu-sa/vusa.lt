@@ -148,7 +148,7 @@
                 </button>
               </li>
               <li v-if="season">
-                <SeasonSettingsButton variant="row" />
+                <SeasonSettingsButton variant="row" @navigate="close" />
               </li>
             </ul>
           </div>

@@ -113,7 +113,7 @@ class DashboardController extends AdminController
             ...($season !== null && Season::decorationsEnabled($user()) ? [
                 'seasonTree' => Inertia::defer(fn () => SeasonTreeHomePresenter::summary($season, $user()), 'season'),
             ] : []),
-            ...($season === null ? [
+            ...($season === null && Season::decorationsEnabled($user()) ? [
                 'seasonCountdown' => fn () => app(Season::class)->countdown(),
             ] : []),
             'activeActivityRequests' => fn () => $activityRequests->activeSummary($user()),

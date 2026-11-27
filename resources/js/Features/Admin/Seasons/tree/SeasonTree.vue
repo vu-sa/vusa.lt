@@ -36,7 +36,8 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue';
-import { usePreferredReducedMotion } from '@vueuse/core';
+
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
 import { projectOnCone, unprojectFromCone } from './coneProjection';
 import { firTiers, threadCoverTier } from './firGeometry';
@@ -71,7 +72,7 @@ const MAX_SWAY = 0.35;
 const shape = treeShape();
 const svg = useTemplateRef<SVGSVGElement>('svg');
 const layer = useTemplateRef<SVGGElement>('layer');
-const reducedMotion = usePreferredReducedMotion();
+const { isReducedMotion } = useAccessibilityPreferences();
 
 const swayOffset = ref(0);
 const rotation = ref(0);
@@ -111,7 +112,7 @@ const tick = (time: number) => {
   lastTime = time;
 
   // With reduced motion the tree stands still, so there is nothing to draw.
-  if (reducedMotion.value === 'reduce') {
+  if (isReducedMotion.value) {
     frame = null;
     lastTime = 0;
     return;

@@ -168,7 +168,8 @@ describe('earned looks', function (): void {
 
     test('all your institutions green earns the personal looks, and they stay earned', function (): void {
         $tenant = Tenant::factory()->create(['type' => 'padalinys']);
-        [$first, $second] = Institution::factory()->for($tenant)->count(2)->create();
+        // A third institution in the padalinys stays red so the unit stays below 80 % (2/3) while personal hits 100 %.
+        [$first, $second] = Institution::factory()->for($tenant)->count(3)->create();
         $user = adventRep($first, $second);
         AdventDoor::factory()->for($user)->create(['day' => 1]);
         $url = route('api.v1.admin.seasonTree.ornament.save', 2026);
@@ -218,9 +219,8 @@ describe('earned looks', function (): void {
             ->where('mine.allowedLooks.cord', ['twine']));
 
         makeGreen($institutions[3]);
-        // The padalinys tally is shared and cached for a few minutes.
-        $this->travel(11)->minutes();
 
+        // Recording a check-in flushes the padalinys tally immediately, with no 10-minute wait.
         asUser($user)->get(route('seasonTree.show'))->assertInertia(fn (Assert $page) => $page
             ->where('rewards.padalinys.unlocked', true)->where('rewards.padalinys.tenant', 'VU SA TEST')
             ->where('rewards.padalinys.tenants.0.needed', 0)

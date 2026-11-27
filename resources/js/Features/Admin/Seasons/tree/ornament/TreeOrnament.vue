@@ -3,10 +3,10 @@
     data-slot="tree-ornament"
     :data-kind="kind"
     :opacity="ghost ? 0.85 : 1"
-    :tabindex="label ? 0 : undefined"
+    :tabindex="label && focusable ? 0 : undefined"
     :role="label ? 'button' : undefined"
     :aria-label="label"
-    :class="label ? 'cursor-pointer outline-none' : undefined"
+    :class="label ? 'cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring' : undefined"
     :mask="active ? undefined : coverMask"
     @pointerenter="label && emit('inspect', Math.sign($event.movementX) || 1)"
     @pointerleave="label && emit('release')"
@@ -38,10 +38,10 @@
         :fill="`url(#${uid}-lit)`"
         data-slot="ornament-lit"
       />
-      <!-- At night a hung ornament sits in the tree's shade; a bauble keeps its own glow. -->
+      <!-- At night a hung ornament sits in the tree's shade; baubles and stained glass keep their own glow. -->
       <g
         :transform="active ? `translate(0 ${radius * 1.2}) scale(1.12) translate(0 ${-radius * 1.2})` : undefined"
-        :class="dimAtNight && !isBulbKind(kind) ? 'dark:brightness-[0.78]' : undefined"
+        :class="dimAtNight && !isBulbKind(kind) && finish !== 'stained-glass' ? 'dark:brightness-[0.78]' : undefined"
         data-slot="ornament-body"
       >
         <CraftOrnament v-if="craftKind" :kind="craftKind" :radius />
@@ -166,6 +166,8 @@ const props = withDefaults(defineProps<{
   ghost?: boolean;
   /** Who hung it; makes the ornament focusable and inspectable. */
   label?: string;
+  /** False while carrying or rotated behind the tree so focus stays on visible targets. */
+  focusable?: boolean;
   active?: boolean;
   /**
    * The branches it hangs behind: the string and the top of the ornament disappear into them.
@@ -187,6 +189,7 @@ const props = withDefaults(defineProps<{
   radius: 22,
   ghost: false,
   label: undefined,
+  focusable: true,
   active: false,
   coverMask: undefined,
   dimAtNight: false,

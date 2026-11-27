@@ -4,7 +4,7 @@
     data-slot="mobile-context-bar"
     class="relative shrink-0 border-b border-(--border-opaque) bg-background md:hidden"
   >
-    <SeasonalAnchor name="context-bar" class="absolute top-full right-14 z-10 mt-px" />
+    <SeasonalAnchor name="context-bar" class="pointer-events-none absolute inset-x-0 top-full z-10 mt-px" />
     <div class="flex h-12 items-stretch">
       <slot name="staging-warning" />
 

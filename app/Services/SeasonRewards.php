@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\SeasonUnlock;
 use App\Models\Tenant;
@@ -22,7 +23,16 @@ class SeasonRewards
 
     private const int SHARE_DENOMINATOR = 5;
 
+    private const string CACHE_PREFIX = 'season:padalinys-green:v1:';
+
     public function __construct(private InstitutionActivityStatusService $statuses) {}
+
+    public static function forgetTenant(?int $tenantId): void
+    {
+        if ($tenantId !== null) {
+            Cache::forget(self::CACHE_PREFIX.$tenantId);
+        }
+    }
 
     /**
      * Where the viewer stands, recording any tier reached just now when `$record` is set.
@@ -36,11 +46,16 @@ class SeasonRewards
     {
         $unlocks = SeasonUnlock::query()->where('year', $year)->where('user_id', $user->id)
             ->with('tenant:id,shortname')->get()->keyBy('tier');
-        $institutionIds = $user->current_duties()->pluck('institution_id')->filter()->unique()->values()->all();
+        $dutyTable = (new Duty)->getTable();
+        $duties = $user->current_duties()
+            ->where("{$dutyTable}.is_active", true)
+            ->get(["{$dutyTable}.id", "{$dutyTable}.institution_id"]);
+        $institutionIds = $duties->pluck('institution_id')->filter()->unique()->values()->all();
+        $quotaTenantIds = $duties->pluck('pivot.tenant_id')->filter()->unique()->values()->all();
         $personal = $institutionIds === []
             ? ['green' => 0, 'total' => 0]
             : $this->tally(RepStatisticsScope::institutions()->whereKey($institutionIds));
-        $padaliniai = $institutionIds === [] ? collect() : $this->padaliniai($institutionIds);
+        $padaliniai = ($institutionIds === [] && $quotaTenantIds === []) ? collect() : $this->padaliniai($institutionIds, $quotaTenantIds);
 
         if ($record && ! $unlocks->has(SeasonUnlock::PERSONAL) && $personal['total'] > 0 && $personal['green'] === $personal['total']) {
             $unlocks->put(SeasonUnlock::PERSONAL, $this->unlock($user, $year, SeasonUnlock::PERSONAL, null));
@@ -75,15 +90,22 @@ class SeasonRewards
         ]));
     }
 
-    /** @return Collection<int, array{id: int, name: string, green: int, total: int, needed: int}> */
-    private function padaliniai(array $institutionIds): Collection
+    /**
+     * @param  list<string>  $institutionIds
+     * @param  list<int>  $quotaTenantIds
+     * @return Collection<int, array{id: int, name: string, green: int, total: int, needed: int}>
+     */
+    private function padaliniai(array $institutionIds, array $quotaTenantIds = []): Collection
     {
-        $tenantIds = Institution::query()->whereKey($institutionIds)->pluck('tenant_id')->filter()->unique();
+        $tenantIds = Institution::query()->whereKey($institutionIds)->pluck('tenant_id')
+            ->merge($quotaTenantIds)
+            ->filter()
+            ->unique();
 
         return Tenant::query()->whereKey($tenantIds)->orderBy('shortname')->get(['id', 'shortname'])
             ->map(function (Tenant $tenant): array {
-                // Shared by everyone in the padalinys and slow to work out, so a few minutes stale is fine.
-                $tally = Cache::remember("season:padalinys-green:v1:{$tenant->id}", now()->addMinutes(10),
+                // Shared by everyone in the padalinys and flushed when meetings or check-ins change.
+                $tally = Cache::remember(self::CACHE_PREFIX.$tenant->id, now()->addMinutes(10),
                     fn (): array => $this->tally(RepStatisticsScope::institutions([$tenant->id])));
                 $required = intdiv($tally['total'] * self::SHARE_NUMERATOR + self::SHARE_DENOMINATOR - 1, self::SHARE_DENOMINATOR);
 

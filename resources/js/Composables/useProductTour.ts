@@ -230,6 +230,17 @@ export function useProductTour(options: ProductTourOptions) {
     driverInstance?.moveTo(index);
   }
 
+  /** Close an active tour cleanly and persist completion. */
+  function closeTour(): void {
+    if (!driverInstance) return;
+    if (!hasMarkedComplete) {
+      hasMarkedComplete = true;
+      void markCompleted();
+      onComplete?.();
+    }
+    driverInstance.destroy();
+  }
+
   watch(isReducedMotion, (reduced) => {
     if (!driverInstance) return;
     driverInstance.setConfig({
@@ -271,5 +282,6 @@ export function useProductTour(options: ProductTourOptions) {
     startTourIfNew,
     resetTour,
     goToStep,
+    closeTour,
   };
 }

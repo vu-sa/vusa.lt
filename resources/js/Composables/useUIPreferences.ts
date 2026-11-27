@@ -119,6 +119,8 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
   let savedDecorations = server.seasonalDecorations;
   const seasonalWeatherRaw = ref(server.seasonalWeather);
   const seasonalWeather = computed(() => seasonalWeatherRaw.value !== false);
+  const savingWeather = ref(false);
+  let savedWeather = server.seasonalWeather;
 
   const setSeasonalDecorations = async (on: boolean) => {
     seasonalDecorationsRaw.value = on;
@@ -144,9 +146,28 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
     savingDecorations.value = false;
   };
 
-  const setSeasonalWeather = (on: boolean) => {
+  const setSeasonalWeather = async (on: boolean) => {
     seasonalWeatherRaw.value = on;
-    persist('api.v1.admin.user-preferences.update', { seasonal_weather: on });
+    if (savingWeather.value) {
+      return;
+    }
+
+    savingWeather.value = true;
+    do {
+      const requested = seasonalWeatherRaw.value;
+      const result = await apiRequest(route('api.v1.admin.user-preferences.update'), {
+        method: 'PATCH',
+        body: { seasonal_weather: requested },
+      }).catch(() => null);
+      if (result?.ok) {
+        savedWeather = requested;
+      }
+      else if (seasonalWeatherRaw.value === requested) {
+        seasonalWeatherRaw.value = savedWeather;
+        break;
+      }
+    } while (seasonalWeatherRaw.value !== savedWeather);
+    savingWeather.value = false;
   };
 
   // Recently visited — local mirror, seeded from server, kept in sync optimistically.

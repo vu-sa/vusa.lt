@@ -17,7 +17,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import TreeOrnament from '../ornament/TreeOrnament.vue';
 import type { OrnamentFinish } from '../ornament/premium';
@@ -78,6 +78,23 @@ const fit = async () => {
   }
 };
 
-onMounted(fit);
+let observer: MutationObserver | null = null;
+
+onMounted(() => {
+  void fit();
+  // Async children (LogoOrnament, VusaSealDecal) arrive after first mount on cold cache; re-fit once they render.
+  if (body.value && typeof MutationObserver !== 'undefined') {
+    observer = new MutationObserver(() => {
+      void fit();
+    });
+    observer.observe(body.value, { childList: true, subtree: true });
+  }
+});
+
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  observer = null;
+});
+
 watch(() => [props.kind, props.finish], fit);
 </script>

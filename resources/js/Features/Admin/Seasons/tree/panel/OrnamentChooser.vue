@@ -9,7 +9,6 @@
 
           <div
             class="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-2"
-            :role="category.hasChoices ? 'radiogroup' : undefined"
             :aria-label="category.hasChoices ? $t(`season.tree.category_${category.key}`) : undefined"
           >
             <template v-for="tile in category.tiles" :key="tile.key">
@@ -17,8 +16,7 @@
                 <TooltipTrigger as-child>
                   <button
                     type="button"
-                    role="radio"
-                    :aria-checked="kind === tile.kind"
+                    :aria-pressed="kind === tile.kind"
                     :aria-label="ornamentText(tile.kind, 'kind')"
                     :data-kind="tile.kind"
                     :class="[
@@ -35,7 +33,22 @@
                   {{ ornamentText(tile.kind, 'kind') }}
                 </TooltipContent>
               </Tooltip>
-              <!-- A shut door is a calendar page: its day, and nothing about what is behind it. -->
+              <!-- A shut door whose day has already come leads straight to the advent calendar. -->
+              <button
+                v-else-if="tile.ready && tile.opensAt"
+                type="button"
+                class="relative flex aspect-square cursor-pointer flex-col items-center justify-center border border-brand/60 bg-brand/5 p-1 text-center text-foreground transition-colors hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                :aria-label="`${formatDate(tile.opensAt, { format: 'short', locale: getActiveLanguage() })} — ${$t('season.calendar.open')}`"
+                data-slot="ornament-ready-door"
+                @click="emit('open-calendar')"
+              >
+                <Gift class="absolute top-1 right-1 size-3 text-brand" aria-hidden="true" />
+                <time :datetime="tile.opensAt" class="flex flex-col items-center leading-none">
+                  <span class="text-lg font-bold tabular-nums">{{ Number(formatDateWith(tile.opensAt, { day: 'numeric' }, { locale: getActiveLanguage() })) }}</span>
+                  <span class="mt-0.5 text-[11px] text-muted-foreground">{{ formatDateWith(tile.opensAt, { month: 'long' }, { locale: getActiveLanguage() }) }}</span>
+                </time>
+              </button>
+              <!-- A future shut door is a calendar page: its day, and nothing about what is behind it. -->
               <div
                 v-else
                 class="relative flex aspect-square flex-col items-center justify-center border border-dashed border-border bg-muted/40 p-1 text-center text-muted-foreground"
@@ -58,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { Lock } from '@lucide/vue';
+import { Gift, Lock } from '@lucide/vue';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
@@ -75,7 +88,10 @@ const props = defineProps<{
   color: string | null;
   secondColor?: string | null;
   doors?: AdventDoorData[];
+  now?: number;
 }>();
+
+const emit = defineEmits<{ 'open-calendar': [] }>();
 
 const kind = defineModel<OrnamentKind>('kind', { required: true });
 const ornamentText = useOrnamentText();
@@ -85,25 +101,32 @@ interface Tile {
   key: string | number;
   kind: OrnamentKind | null;
   opensAt: string | null;
+  ready: boolean;
 }
 
 const categories = computed(() => {
+  const nowMs = props.now ?? Date.now();
   const groups: { key: string; tiles: Tile[] }[] = ORNAMENT_CATEGORIES.map(category => ({
     key: category.key,
-    tiles: category.kinds.filter(isAllowed).map(option => ({ key: option, kind: option, opensAt: null })),
+    tiles: category.kinds.filter(isAllowed).map(option => ({ key: option, kind: option, opensAt: null, ready: false })),
   }));
 
   const tiles = (props.doors ?? []).flatMap((door): Tile[] => {
     if (door.empty || !door.opened) {
-      return [{ key: door.day, kind: null, opensAt: door.empty ? null : door.opensAt }];
+      return [{
+        key: door.day,
+        kind: null,
+        opensAt: door.empty ? null : door.opensAt,
+        ready: !door.empty && Date.parse(door.opensAt) <= nowMs,
+      }];
     }
 
-    return door.kind && isAllowed(door.kind) ? [{ key: door.day, kind: door.kind, opensAt: null }] : [];
+    return door.kind && isAllowed(door.kind) ? [{ key: door.day, kind: door.kind, opensAt: null, ready: false }] : [];
   });
   const shownKinds = new Set([...groups.flatMap(group => group.tiles), ...tiles].map(tile => tile.kind));
   for (const option of props.allowedKinds) {
     if (!shownKinds.has(option)) {
-      tiles.push({ key: option, kind: option, opensAt: null });
+      tiles.push({ key: option, kind: option, opensAt: null, ready: false });
     }
   }
   if (tiles.length > 0) {

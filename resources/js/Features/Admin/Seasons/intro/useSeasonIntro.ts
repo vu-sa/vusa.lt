@@ -1,9 +1,11 @@
+import { router } from '@inertiajs/vue3';
 import type { DriveStep, PopoverDOM } from 'driver.js';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, getCurrentInstance, h, onMounted, onUnmounted, render, type Component } from 'vue';
+import { computed, getCurrentInstance, h, onMounted, onUnmounted, render, watch, type Component, type WatchStopHandle } from 'vue';
+import { toast } from 'vue-sonner';
 
 import { useProductTour } from '@/Composables/useProductTour';
-import { globalProgress, initProgress, isInitialized } from '@/Composables/useTutorialProgress';
+import { completeProgress, globalProgress, initProgress, isInitialized } from '@/Composables/useTutorialProgress';
 import { useUIPreferences } from '@/Composables/useUIPreferences';
 
 import type { ThumbnailOrnament } from '../SeasonTreeThumbnail.vue';
@@ -12,17 +14,17 @@ import { useSeason } from '../useSeason';
 /** Pradžia's own tour comes first: a new member never gets two at once. */
 export const WELCOME_TOUR_ID = 'admin-welcome-v2';
 
-/** The same quiet pages `seasonal.css` keeps undecorated. */
-const QUIET_PAGES = '[data-slot="form-page"], [data-slot="sheet-form"], [data-slot="workbench"]';
+/** Quiet pages and open modals where even an announcement toast stays out of the way. */
+const QUIET_PAGES = '[data-slot="form-page"], [data-slot="sheet-form"], [data-slot="workbench"], [role="dialog"]';
 
 const FIR_BUTTON = '[data-slot="season-settings-open"]';
 
 const firButtonVisible = () => [...document.querySelectorAll(FIR_BUTTON)].some(el => el.getClientRects().length > 0);
 
-/** Lets the shell and the first cards settle before driver.js measures them, as on Pradžia. */
+/** Lets the shell and toaster settle before showing the first-visit toast. */
 const START_DELAY_MS = 1000;
 
-/** Only open kinds: a locked calendar logo here would give the surprise away. */
+/** Only open kinds (plus Klėja for the preview thumbnail). */
 const DRESSED_TREE: ThumbnailOrnament[] = Array.from({ length: 18 }, (_, i) => {
   const kinds = ['bulb', 'straw', 'bulb-vusa', 'paper-star', 'ceramic-bell', 'logo-turtle', 'wood-bird', 'felt-mitten'] as const;
   const colors = ['#d94a3d', '#3f86c9', '#e0a03a', '#5aa469'];
@@ -50,7 +52,7 @@ interface Switch {
  * One native checkbox row. The popover lives outside the Vue tree, so these call the preference
  * setters captured in setup rather than mounting `CheckControl` there.
  */
-function switchRow(item: Switch): HTMLLabelElement {
+function switchRow(item: Switch, stops: WatchStopHandle[]): HTMLLabelElement {
   const row = document.createElement('label');
   row.className = 'season-intro-switch';
   row.dataset.preference = item.key;
@@ -68,19 +70,27 @@ function switchRow(item: Switch): HTMLLabelElement {
   input.type = 'checkbox';
   input.checked = item.value();
   input.addEventListener('change', () => item.set(input.checked));
+  stops.push(watch(item.value, (on) => {
+    input.checked = on;
+  }));
 
   row.append(text, input);
   return row;
 }
 
-/** The season's first-visit tour: a few dialogs, the switches in the first, the tree at the end. */
+/**
+ * The season's first-visit intro: a persistent, user-dismissible toast (no auto-dismiss timer)
+ * with a button that opens the multi-step tour dialogs.
+ */
 export function useSeasonIntro() {
   const { season, decorationsOn } = useSeason();
   const appContext = getCurrentInstance()?.appContext ?? null;
   const drawn: HTMLElement[] = [];
+  const switchWatchers: WatchStopHandle[] = [];
 
   const clearDrawings = () => {
     drawn.splice(0).forEach(el => render(null, el));
+    switchWatchers.splice(0).forEach(stop => stop());
   };
 
   /** One of the season's own drawings above the dialog's title, loaded only when the tour runs. */
@@ -98,7 +108,7 @@ export function useSeasonIntro() {
       const vnode = h(drawing, props());
       vnode.appContext = appContext;
       render(vnode, art);
-    });
+    }).catch(() => {});
   };
   const { seasonalDecorations, setSeasonalDecorations, seasonalWeather, setSeasonalWeather } = useUIPreferences();
 
@@ -125,52 +135,66 @@ export function useSeasonIntro() {
     clearDrawings();
     const box = document.createElement('div');
     box.className = 'season-intro-switches';
-    box.append(...switches().map(switchRow));
+    box.append(...switches().map(item => switchRow(item, switchWatchers)));
     popover.description.after(box);
   };
+
+  let closeActiveTour = () => {};
 
   const withTreeLink = (popover: PopoverDOM) => {
     clearDrawings();
     const link = document.createElement('a');
     link.className = 'season-intro-link';
-    link.href = route('seasonTree.show');
+    const href = route('seasonTree.show');
+    link.href = href;
     link.textContent = $t('season.intro.open_tree');
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      closeActiveTour();
+      router.visit(href);
+    });
     popover.description.after(link);
   };
 
-  const steps = (): DriveStep[] => [
-    { popover: { title: $t('season.intro.welcome_title'), description: $t('season.intro.welcome'), onPopoverRender: withSwitches } },
-    {
-      popover: {
-        title: $t('season.intro.tree_title'),
-        description: $t('season.intro.tree'),
-        onPopoverRender: illustrate(() => import('../SeasonTreeThumbnail.vue'), () => ({ label: $t('season.card.title'), ornaments: DRESSED_TREE, snow: 0.3 })),
+  const steps = (): DriveStep[] => {
+    const locked = season.value?.treeLocked === true;
+    return [
+      { popover: { title: $t('season.intro.welcome_title'), description: $t('season.intro.welcome'), onPopoverRender: withSwitches } },
+      {
+        popover: {
+          title: $t('season.intro.tree_title'),
+          description: $t(locked ? 'season.intro.tree_locked' : 'season.intro.tree'),
+          onPopoverRender: illustrate(() => import('../SeasonTreeThumbnail.vue'), () => ({ label: $t('season.card.title'), ornaments: DRESSED_TREE, snow: 0.3 })),
+        },
       },
-    },
-    {
-      popover: {
-        title: $t('season.intro.ornament_title'),
-        description: $t('season.intro.ornament'),
-        onPopoverRender: illustrate(() => import('../tree/panel/OrnamentBox.vue'), () => ({ kind: 'bulb-vusa', color: '#bb061e' })),
+      ...(!locked
+        ? [{
+            popover: {
+              title: $t('season.intro.ornament_title'),
+              description: $t('season.intro.ornament'),
+              onPopoverRender: illustrate(() => import('../tree/panel/OrnamentBox.vue'), () => ({ kind: 'bulb-vusa', color: '#bb061e' })),
+            },
+          }]
+        : []),
+      {
+        popover: {
+          title: $t('season.intro.calendar_title'),
+          description: $t('season.intro.calendar'),
+          onPopoverRender: illustrate(() => import('../tree/calendar/AdventHouseIcon.vue'), () => ({ today: null })),
+        },
       },
-    },
-    {
-      popover: {
-        title: $t('season.intro.calendar_title'),
-        description: $t('season.intro.calendar'),
-        onPopoverRender: illustrate(() => import('../tree/calendar/AdventHouseIcon.vue'), () => ({ today: null })),
+      {
+        // On phones the fir button sits in the menu, so the last dialog is centred instead of dropped.
+        ...(firButtonVisible() ? { element: FIR_BUTTON } : {}),
+        popover: { title: $t('season.intro.always_title'), description: $t('season.intro.always'), onPopoverRender: withTreeLink },
       },
-    },
-    {
-      // On phones the fir button sits in the menu, so the last dialog is centred instead of dropped.
-      ...(firButtonVisible() ? { element: FIR_BUTTON } : {}),
-      popover: { title: $t('season.intro.always_title'), description: $t('season.intro.always'), onPopoverRender: withTreeLink },
-    },
-  ];
+    ];
+  };
 
-  const { startTour } = useProductTour({ tourId: tourId.value, steps });
+  const { startTour, closeTour } = useProductTour({ tourId: tourId.value, steps });
+  closeActiveTour = closeTour;
 
-  /** In season, decorations still on, Pradžia's tour seen, this one not yet, and not over a form. */
+  /** In season, decorations still on, Pradžia's tour seen, this one not yet, and not over a form or open dialog. */
   const shouldStart = () => {
     if (!isInitialized()) {
       initProgress();
@@ -182,6 +206,36 @@ export function useSeasonIntro() {
   };
 
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let shownToastId: string | null = null;
+  let dismissedByProgram = false;
+
+  const showToast = () => {
+    const id = tourId.value;
+    shownToastId = id;
+    dismissedByProgram = false;
+    const locked = season.value?.treeLocked === true;
+    toast($t('season.intro.welcome_title'), {
+      id,
+      description: $t(locked ? 'season.intro.toast_locked' : 'season.intro.toast'),
+      duration: Infinity,
+      closeButton: true,
+      action: {
+        label: $t('season.intro.toast_action'),
+        onClick: () => {
+          dismissedByProgram = true;
+          toast.dismiss(id);
+          shownToastId = null;
+          void startTour(true);
+        },
+      },
+      onDismiss: () => {
+        shownToastId = null;
+        if (!dismissedByProgram) {
+          void completeProgress(id, 'Failed to sync season intro dismissal:');
+        }
+      },
+    });
+  };
 
   onMounted(() => {
     if (!season.value) {
@@ -189,7 +243,7 @@ export function useSeasonIntro() {
     }
     timer = setTimeout(() => {
       if (shouldStart()) {
-        void startTour(true);
+        showToast();
       }
     }, START_DELAY_MS);
   });
@@ -198,8 +252,13 @@ export function useSeasonIntro() {
     if (timer) {
       clearTimeout(timer);
     }
+    if (shownToastId !== null) {
+      dismissedByProgram = true;
+      toast.dismiss(shownToastId);
+      shownToastId = null;
+    }
     clearDrawings();
   });
 
-  return { tourId, steps, shouldStart };
+  return { tourId, steps, shouldStart, startTour };
 }

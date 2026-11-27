@@ -31,6 +31,7 @@
             :spin="spinOf(ornament.id)"
             :weight="physics.top(ornament.id)"
             :label="ornamentLabel(ornament)"
+            :focusable="!carrying && visibility(project(toTree(ornament)).depth) > 0"
             :active="shown === ornament.id || opened === ornament.id || pointedAt === ornament.id || glinting === ornament.id"
             :cover-mask="coverMask(toTree(ornament), ornament.string_length)"
             dim-at-night
@@ -149,6 +150,14 @@
       @keydown="onKeydown"
       @click="placeFromKeyboard"
     />
+    <p
+      v-if="carrying && outsideNotice"
+      class="pointer-events-none absolute top-4 left-1/2 z-20 -translate-x-1/2 border border-border bg-popover/95 px-3 py-1.5 text-xs font-medium text-popover-foreground shadow-sm"
+      role="status"
+      data-slot="tree-outside-notice"
+    >
+      {{ $t('season.tree.placement_outside') }}
+    </p>
     <p v-if="carrying" class="sr-only" aria-live="polite" data-slot="tree-placement-status">
       {{ placementStatus }}
     </p>
@@ -182,13 +191,15 @@
 
 <script setup lang="ts">
 import { Maximize, Minus, Plus } from '@lucide/vue';
+import { useEventListener } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, nextTick, ref, useId, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 
 import OrnamentCard from './ornament/OrnamentCard.vue';
 import OrnamentDialog from './ornament/OrnamentDialog.vue';
+import { useOrnamentText } from './ornament/ornamentText';
 import TreeOrnament from './ornament/TreeOrnament.vue';
 import { useHangingOrnament } from './ornament/useHangingOrnament';
 import { useHangingPhysics } from './ornament/useHangingPhysics';
@@ -245,6 +256,7 @@ const emit = defineEmits<{
 }>();
 
 const uid = useId();
+const ornamentText = useOrnamentText();
 const stage = ref<HTMLElement | null>(null);
 const placementControl = ref<HTMLButtonElement | null>(null);
 const tree = ref<{ layer: SVGGElement | null; rotation: number; project: (p: Point) => Point & { depth: number }; unproject: (p: Point) => Point } | null>(null);
@@ -375,8 +387,12 @@ const visibility = (depth: number) => Math.max(0, Math.min(1, depth * 3));
 /** A stable, per-ornament resting turn so straw ornaments don't all face the same way. */
 const spinOf = (id: string) => [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 628 / 100;
 
-const ornamentLabel = (ornament: TreeOrnamentData) =>
-  ornament.user.id === props.meId ? $t('season.tree.yours') : `${ornament.user.name}${ornament.tenant ? `, ${ornament.tenant}` : ''}`;
+const ornamentLabel = (ornament: TreeOrnamentData) => {
+  const who = ornament.user.id === props.meId
+    ? $t('season.tree.yours')
+    : `${ornament.user.name}${ornament.tenant ? `, ${ornament.tenant}` : ''}`;
+  return `${who} — ${ornamentText(ornament.kind, 'kind')}`;
+};
 
 watch(() => props.carrying, (carrying) => {
   if (carrying) {
@@ -488,8 +504,35 @@ const openPinned = () => {
   pinned.value = null;
 };
 
+const outsideNotice = ref(false);
+let outsideTimer: ReturnType<typeof setTimeout> | null = null;
+const flashOutside = () => {
+  outsideNotice.value = true;
+  if (outsideTimer !== null) {
+    clearTimeout(outsideTimer);
+  }
+  outsideTimer = setTimeout(() => {
+    outsideNotice.value = false;
+    outsideTimer = null;
+  }, 1800);
+};
+onBeforeUnmount(() => {
+  if (outsideTimer !== null) {
+    clearTimeout(outsideTimer);
+  }
+  if (glintTimer !== null) {
+    clearTimeout(glintTimer);
+  }
+});
+
+let lastTouchHangAt = 0;
+
 const onStageClick = (event: MouseEvent) => {
   if (zoom.gesturing.value) {
+    return;
+  }
+  // Suppress the synthetic click that follows a touch pointerup hang.
+  if (performance.now() - lastTouchHangAt < 450) {
     return;
   }
   // A tap beside the ornaments lets a pinned card go.
@@ -497,6 +540,9 @@ const onStageClick = (event: MouseEvent) => {
   if (props.carrying) {
     if (hand.hang(event)) {
       emitPlaced();
+    }
+    else {
+      flashOutside();
     }
     return;
   }
@@ -509,9 +555,19 @@ const onPointerUp = (event: PointerEvent) => {
   }
   hand.onPointerMove(event);
   if (hand.hang(event)) {
+    lastTouchHangAt = performance.now();
     emitPlaced();
   }
+  else {
+    flashOutside();
+  }
 };
+
+useEventListener(typeof window === 'undefined' ? null : window, 'keydown', (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && props.carrying) {
+    emit('cancel');
+  }
+});
 
 /** Where the keyboard starts carrying from: the middle of the tree. */
 const KEYBOARD_START: Point = { x: TREE_VIEWBOX.width / 2, y: TREE_VIEWBOX.height * 0.55 };
@@ -576,6 +632,16 @@ const card = computed(() => {
   const own = ornament.user.id === props.meId;
   const hidden = ornament.greeting_hidden;
 
+  const rawX = screen.x - box.left;
+  const rawY = screen.y - box.top;
+  const cardHalf = 128;
+  const edgePad = 12;
+  const clampedX = box.width > (cardHalf + edgePad) * 2
+    ? Math.max(cardHalf + edgePad, Math.min(box.width - cardHalf - edgePad, rawX))
+    : box.width / 2;
+  const arrowOffset = Math.max(-108, Math.min(108, Math.round(rawX - clampedX)));
+  const below = rawY < 185 && box.height - rawY > 185;
+
   return {
     id: ornament.id,
     props: {
@@ -585,8 +651,10 @@ const card = computed(() => {
       border: ornament.border,
       greeting: ornament.greeting ?? (hidden && (own || props.canModerate) ? ornament.greeting_original ?? undefined : undefined),
       hiddenNote: hidden && (own || props.canModerate) ? $t('season.tree.greeting_hidden') : undefined,
-      x: screen.x - box.left,
-      y: screen.y - box.top - 8,
+      x: clampedX,
+      y: below ? rawY + 34 : rawY - 8,
+      below,
+      arrowOffset,
       hearts: ornament.hearts,
       hearted: props.hearted.has(ornament.id),
     },
@@ -613,5 +681,10 @@ const card = computed(() => {
     animation: none;
     opacity: 0;
   }
+}
+
+:global(html.reduce-motion) .season-floating-heart {
+  animation: none;
+  opacity: 0;
 }
 </style>

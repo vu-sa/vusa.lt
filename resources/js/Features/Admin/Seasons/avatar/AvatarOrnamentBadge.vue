@@ -1,10 +1,11 @@
 <template>
   <span
     v-if="badge"
-    class="pointer-events-none absolute -right-2 -bottom-1.5 flex items-center justify-center dark:[filter:drop-shadow(0_0_1px_rgb(255_255_255/0.55))]"
+    class="pointer-events-none absolute -right-2 -bottom-1.5 flex items-center justify-center [filter:drop-shadow(0_0_1px_rgb(0_0_0/0.28))] dark:[filter:drop-shadow(0_0_1px_rgb(255_255_255/0.55))]"
     :style="{ width: `${disc}px`, height: `${disc}px` }"
     aria-hidden="true"
     data-slot="avatar-ornament-badge"
+    data-seasonal-quiet
     :data-kind="badge.kind"
   >
     <svg viewBox="-30 -6 60 62" class="size-full overflow-visible">

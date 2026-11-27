@@ -2,21 +2,31 @@ import type { DriveStep, PopoverDOM } from 'driver.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { mount } from '@vue/test-utils';
-import { usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
-import { resetInitialization } from '@/Composables/useTutorialProgress';
+import { globalProgress, resetInitialization } from '@/Composables/useTutorialProgress';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import { useSeasonIntro, WELCOME_TOUR_ID } from '../useSeasonIntro';
 
-const tour = vi.hoisted(() => ({ startTour: vi.fn(), options: null as { tourId: string; steps: () => DriveStep[] } | null }));
+const tour = vi.hoisted(() => ({
+  startTour: vi.fn(),
+  closeTour: vi.fn(),
+  options: null as { tourId: string; steps: () => DriveStep[] } | null,
+}));
+const sonner = vi.hoisted(() => {
+  const fn = vi.fn();
+  const dismiss = vi.fn();
+  return { toast: Object.assign(fn, { dismiss }), fn, dismiss };
+});
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+vi.mock('vue-sonner', () => ({ toast: sonner.toast }));
 vi.mock('@/Composables/useProductTour', () => ({
   useProductTour: (options: { tourId: string; steps: () => DriveStep[] }) => {
     tour.options = options;
-    return { startTour: tour.startTour };
+    return { startTour: tour.startTour, closeTour: tour.closeTour };
   },
 }));
 
@@ -55,19 +65,42 @@ describe('useSeasonIntro', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     tour.startTour.mockReset();
+    tour.closeTour.mockReset();
     tour.options = null;
+    sonner.fn.mockReset();
+    sonner.dismiss.mockReset();
     resetInitialization();
     document.body.innerHTML = '';
   });
 
   afterEach(() => vi.useRealTimers());
 
-  it('opens once in season, as a closable tour named after the season and year', () => {
+  it('shows a persistent dismissible toast in season and opens the tour when clicked', () => {
     mountIntro();
     vi.advanceTimersByTime(1000);
 
     expect(tour.options?.tourId).toBe('season-advent-2026');
+    expect(tour.startTour).not.toHaveBeenCalled();
+    expect(sonner.fn).toHaveBeenCalledTimes(1);
+
+    const [, options] = sonner.fn.mock.calls[0] as [string, { duration: number; closeButton: boolean; action: { onClick: () => void }; onDismiss: () => void }];
+    expect(options.duration).toBe(Number.POSITIVE_INFINITY);
+    expect(options.closeButton).toBe(true);
+
+    options.action.onClick();
+    expect(sonner.dismiss).toHaveBeenCalledWith('season-advent-2026');
     expect(tour.startTour).toHaveBeenCalledWith(true);
+  });
+
+  it('marks the intro completed when the user dismisses the toast', () => {
+    vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 204 }));
+    mountIntro();
+    vi.advanceTimersByTime(1000);
+
+    const [, options] = sonner.fn.mock.calls[0] as [string, { onDismiss: () => void }];
+    options.onDismiss();
+
+    expect(globalProgress.value['season-advent-2026']).toBeTruthy();
   });
 
   it.each([
@@ -79,11 +112,22 @@ describe('useSeasonIntro', () => {
       document.body.innerHTML = '<div data-slot="form-page"></div>';
       mountIntro();
     }],
+    ['over an open dialog (such as ActionWindow)', () => {
+      document.body.innerHTML = '<div role="dialog"></div>';
+      mountIntro();
+    }],
   ])('stays shut %s', (_, setup) => {
     setup();
     vi.advanceTimersByTime(1000);
 
+    expect(sonner.fn).not.toHaveBeenCalled();
     expect(tour.startTour).not.toHaveBeenCalled();
+  });
+
+  it('omits the ornament hanging step once the tree is locked', () => {
+    mountIntro({ ...ADVENT, treeLocked: true });
+
+    expect(tour.options!.steps()).toHaveLength(4);
   });
 
   it('puts both season switches in the first dialog and saves a change', async () => {
@@ -119,14 +163,20 @@ describe('useSeasonIntro', () => {
     expect(dom.wrapper.firstElementChild?.className).toBe('season-intro-art');
   });
 
-  it('ends with a link to the tree, centred when the fir button is out of sight', () => {
+  it('ends with a tree link that closes the tour and navigates via Inertia', () => {
+    const visitSpy = vi.spyOn(router, 'visit').mockImplementation(() => {});
     mountIntro();
     const last = tour.options!.steps().at(-1)!;
     const dom = popover();
     last.popover!.onPopoverRender!(dom, {} as never);
 
     expect(last.element).toBeUndefined();
-    expect(dom.wrapper.querySelector('a')?.getAttribute('href')).toContain('seasonTree.show');
+    const link = dom.wrapper.querySelector('a')!;
+    expect(link.getAttribute('href')).toContain('seasonTree.show');
+
+    link.dispatchEvent(new MouseEvent('click', { cancelable: true }));
+    expect(tour.closeTour).toHaveBeenCalledTimes(1);
+    expect(visitSpy).toHaveBeenCalledWith(link.getAttribute('href'));
   });
 
   it('points the last dialog at the fir button when it is on screen', () => {

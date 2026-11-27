@@ -44,12 +44,12 @@
         v-if="tree.advent.value"
         :today="advent.today"
         :waiting="advent.waiting"
-        class="absolute top-1/2 left-6 z-10 hidden -translate-y-1/2 md:flex"
+        class="absolute top-1/2 left-6 z-10 hidden -translate-y-1/2 xl:flex"
         @open="panel?.openCalendar()"
       />
       <!-- One on each side of the trunk, narrow enough to wrap rather than reach it on a phone. -->
       <WeatherNote
-        v-if="!locked"
+        v-if="liveSeason"
         :city="sky.city.value"
         :weather
         stacked
@@ -79,6 +79,7 @@
         :carrying
         :busy="tree.busy.value"
         :error="tree.error.value"
+        :calendar-error="tree.calendarError.value"
         :timeline="tree.timeline.value"
         :fresh="tree.fresh.value"
         :can-moderate="canModerate"
@@ -136,7 +137,8 @@ const props = defineProps<SeasonTreeProps & {
 
 const tree = useSeasonTree(props);
 provide(emblemTextsKey, computed(() => ({ ...props.emblems, ...tree.revealedEmblems })));
-const sky = useSeasonWeather(() => !props.locked && props.weather === undefined);
+const liveSeason = computed(() => Boolean(tree.advent.value));
+const sky = useSeasonWeather(() => liveSeason.value && props.weather === undefined);
 const weather = computed(() => (props.weather === undefined ? sky.weather.value : props.weather));
 const carrying = ref(false);
 const panel = useTemplateRef<InstanceType<typeof TreePanel>>('panel');
@@ -165,6 +167,9 @@ const focus = ref<string | null>(null);
 const pointedAt = ref<string | null>(null);
 
 const onHang = async (rest: Point) => {
+  if (tree.busy.value) {
+    return;
+  }
   const saved = await tree.hang(rest);
   carrying.value = false;
   if (saved) {

@@ -25,6 +25,8 @@ class CityWeather
 
     private const int CACHE_MINUTES = 15;
 
+    private const int FAILURE_CACHE_MINUTES = 2;
+
     /** Bump when the cached shape changes, so a deploy never serves an entry missing a field. */
     private const string CACHE_VERSION = 'v3';
 
@@ -50,14 +52,18 @@ class CityWeather
     {
         $city = array_key_exists($city, self::CITIES) ? $city : 'vilnius';
 
-        // A failed lookup is cached as `false` too, so an outage costs one request per window, not one per view.
-        $cached = Cache::remember(
-            'season-tree:weather:'.self::CACHE_VERSION.':'.$city,
-            now()->addMinutes(self::CACHE_MINUTES),
-            fn () => $this->fetch($city) ?? false,
-        );
+        $key = 'season-tree:weather:'.self::CACHE_VERSION.':'.$city;
+        $cached = Cache::get($key);
 
-        return is_array($cached) ? $cached : null;
+        if ($cached !== null) {
+            return is_array($cached) ? $cached : null;
+        }
+
+        $fresh = $this->fetch($city);
+        // Failed lookups cache briefly so a single transient timeout does not blank weather city-wide for 15 minutes.
+        Cache::put($key, $fresh ?? false, now()->addMinutes($fresh === null ? self::FAILURE_CACHE_MINUTES : self::CACHE_MINUTES));
+
+        return $fresh;
     }
 
     /**

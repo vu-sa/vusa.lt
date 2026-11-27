@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\Tenant;
+use App\Models\TreeOrnament;
 use App\Services\AdminNavigation\AdminNavigationCatalog;
 use App\Settings\SeasonSettings;
+use App\Support\Season;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -67,6 +69,15 @@ test('a finished year stays readable and locked after the season', function (): 
     asUser($this->user)->get(route('seasonTree.show'))->assertNotFound();
     asUser($this->user)->get(route('seasonTree.show', 2026))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('year', 2026)->where('locked', true));
+});
+
+test('the bare tree link redirects to the latest archived year after the season when ornaments exist', function (): void {
+    TreeOrnament::factory()->for($this->user)->create(['year' => 2026]);
+    Season::forgetLastTreeYear();
+    travelToVilnius('2027-03-01 12:00');
+
+    asUser($this->user)->get(route('seasonTree.show'))
+        ->assertRedirect(route('seasonTree.show', ['year' => 2026]));
 });
 
 test('years before the first tree and future years are not found', function (): void {

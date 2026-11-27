@@ -447,18 +447,19 @@ test('super admins hide and restore greetings with an audit trail and redacted b
     'after season' => '2027-02-01 12:00:00',
 ]);
 
-test('tree writes share a per-user limit that leaves weather available', function (): void {
+test('tree writes enforce per-user limits while allowing catch-up door opens and leaving weather available', function (): void {
     [$first, $second] = User::factory()->count(2)->create();
     $door = route('api.v1.admin.seasonTree.doors.open', [2026, 1]);
     $ornament = route('api.v1.admin.seasonTree.ornament.save', 2026);
     Event::fake([SeasonTreeBroadcast::class]);
 
     asUser($first);
-    for ($attempt = 0; $attempt < 29; $attempt++) {
-        $this->postJson($door)->assertOk();
+    for ($attempt = 0; $attempt < 30; $attempt++) {
+        $this->putJson($ornament, treeOrnamentInput())->assertOk();
     }
-    $this->putJson($ornament, treeOrnamentInput())->assertOk();
-    $this->postJson($door)->assertTooManyRequests();
+    $this->putJson($ornament, treeOrnamentInput())->assertTooManyRequests();
+    // Interactive catch-up actions (opening doors / hearting) keep their own headroom.
+    $this->postJson($door)->assertOk();
     $this->getJson(route('api.v1.admin.seasonTree.weather', ['city' => 'invalid']))
         ->assertUnprocessable()->assertJsonValidationErrors('city');
 

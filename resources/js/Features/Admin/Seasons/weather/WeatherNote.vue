@@ -1,5 +1,5 @@
 <template>
-  <div class="inline-flex items-center gap-1.5 text-xs text-muted-foreground" data-slot="weather-note">
+  <div class="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground" data-slot="weather-note">
     <component :is="icon" class="size-3.5 shrink-0" aria-hidden="true" />
     <DropdownMenu>
       <DropdownMenuTrigger

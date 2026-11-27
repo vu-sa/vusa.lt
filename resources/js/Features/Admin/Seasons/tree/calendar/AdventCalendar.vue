@@ -131,11 +131,11 @@
       </p>
     </div>
 
-    <!-- A found ornament up close, swinging gently in the light. -->
+    <!-- A found ornament up close, swinging gently in the light. Tapping anywhere skips the reveal animation. -->
     <Dialog :open="inspecting !== null" @update:open="open => !open && (inspecting = null)">
-      <DialogContent :class="['sm:max-w-md', revealing ? 'is-reveal' : undefined]" data-slot="advent-inspect">
+      <DialogContent :class="['sm:max-w-md', revealing ? 'is-reveal' : undefined]" data-slot="advent-inspect" @click="revealing = false">
         <template v-if="inspecting && inspecting.kind">
-          <DialogHeader class="advent-reveal-text" style="--delay: 2.3s">
+          <DialogHeader class="advent-reveal-text" style="--delay: 0.6s">
             <p class="u-eyebrow">
               {{ dateOf(inspecting) }}
             </p>
@@ -151,7 +151,7 @@
             <span v-for="(twinkle, i) in TWINKLES" :key="i" class="advent-twinkle" :style="twinkle" />
             <svg viewBox="-60 -8 120 104" class="relative h-full w-full">
               <path d="M-60 -6Q0 -2 60 -7" fill="none" style="stroke: var(--season-bark)" stroke-width="3" stroke-linecap="round" />
-              <!-- Found just now: it is lowered into the light slowly, before anything else is said. -->
+              <!-- Found just now: it is lowered into the light, before the text settles. -->
               <g class="advent-drop">
                 <g class="advent-swing">
                   <TreeOrnament :anchor="{ x: 0, y: -4 }" :thread="14" :kind="inspecting.kind" :radius="34" />
@@ -159,9 +159,9 @@
               </g>
             </svg>
           </div>
-          <DialogFooter class="advent-reveal-text items-center gap-3 sm:justify-between" style="--delay: 2.9s">
-            <span class="text-xs text-muted-foreground">{{ $t('season.calendar.in_box') }}</span>
-            <Button v-if="canHang" variant="brand" size="sm" data-slot="advent-choose" @click="choose(inspecting.kind)">
+          <DialogFooter class="advent-reveal-text items-center gap-3 sm:justify-between" style="--delay: 0.9s">
+            <span class="text-xs text-muted-foreground">{{ $t(canHang ? 'season.calendar.in_box' : 'season.calendar.in_collection') }}</span>
+            <Button v-if="canHang" variant="brand" size="sm" data-slot="advent-choose" @click.stop="choose(inspecting.kind)">
               {{ $t('season.calendar.choose') }}
             </Button>
           </DialogFooter>
@@ -173,11 +173,11 @@
 
 <script setup lang="ts">
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { usePreferredReducedMotion } from '@vueuse/core';
-import { computed, ref, useId, watch } from 'vue';
+import { computed, onUnmounted, ref, useId, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import { formatDate } from '@/Utils/dateTime';
 
 import type { AdventDoorData } from '../live/types';
@@ -213,13 +213,13 @@ const uid = useId();
 /** Where each door sits: muddled like a real calendar's, with the 24th a double door at the bottom. */
 const LAYOUT = [7, 15, 1, 22, 11, 18, 3, 20, 9, 13, 5, 12, 23, 16, 2, 21, 8, 14, 4, 19, 10, 24, 6, 17];
 
-/** Painted fronts, taken round in turn; the ink keeps each number readable. */
+/** Painted fronts, taken round in turn; high-contrast ink keeps numbers ≥4.5:1 in both light and dark modes. */
 const PAINTS = [
-  { ground: 'var(--season-hat)', ink: 'var(--season-snow)' },
-  { ground: 'var(--season-fir-mid)', ink: 'var(--season-snow)' },
+  { ground: 'var(--season-hat)', ink: '#ffffff' },
+  { ground: 'var(--season-fir-mid)', ink: '#ffffff' },
   { ground: 'var(--season-straw)', ink: 'var(--season-bark)' },
-  { ground: 'var(--season-fir-frost)', ink: 'var(--season-snow)' },
-  { ground: 'var(--season-snow)', ink: 'var(--season-hat)' },
+  { ground: 'var(--season-fir-frost)', ink: '#ffffff' },
+  { ground: 'var(--season-snow)', ink: 'oklch(0.36 0.16 27)' },
 ] as const;
 
 /** Little motifs in a door's corner: a star, a snowflake, a straw rhomb, a sprig and a bell. */
@@ -245,21 +245,27 @@ const TWINKLES = [
   { top: '10%', left: '64%', animationDelay: '1.5s' },
 ];
 
-/** How long the door takes to swing before the ornament is shown up close. */
-const SWING_MS = 1150;
-/** A held breath after the swing, while the light in the niche builds, before the find is shown. */
-const SUSPENSE_MS = 900;
-const reducedMotion = usePreferredReducedMotion();
+/** Snappy door swing and pause before showing the found ornament up close. */
+const RATTLE_MS = 250;
+const SWING_MS = 650;
+const SUSPENSE_MS = 250;
+const { isReducedMotion } = useAccessibilityPreferences();
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 const selected = ref<number | null>(null);
 const rattling = ref<number | null>(null);
+const opening = ref<number | null>(null);
 const justOpened = ref<number | null>(null);
 /** Found this time, rather than looked at again: the dialog says so. */
 const justFound = ref<number | null>(null);
 const inspecting = ref<AdventDoorData | null>(null);
-/** The inspect dialog is showing a find for the first time, so it reveals it slowly. */
+/** The inspect dialog is showing a find for the first time, so it reveals it smoothly. */
 const revealing = ref(false);
+let unmounted = false;
+
+onUnmounted(() => {
+  unmounted = true;
+});
 
 const byDay = computed(() => new Map(props.doors.map(door => [door.day, door])));
 const placed = computed(() => LAYOUT.map(day => byDay.value.get(day)).filter((door): door is AdventDoorData => door !== undefined));
@@ -296,27 +302,40 @@ const doorLabel = (door: AdventDoorData) => {
 
 const onDoor = async (door: AdventDoorData) => {
   selected.value = door.day;
+  if (opening.value !== null) {
+    return;
+  }
   if (door.opened) {
     revealing.value = false;
     inspecting.value = door;
     return;
   }
-  if (stateOf(door) !== 'ready' || rattling.value !== null) {
+  if (stateOf(door) !== 'ready') {
     return;
   }
-  // The latch rattles a moment even when the server is quick, so the opening has a beat to it.
-  const still = reducedMotion.value === 'reduce';
+  // Hold `opening` across the whole swing so a second tap never hijacks the inspect dialog.
+  const still = isReducedMotion.value;
+  opening.value = door.day;
   rattling.value = door.day;
-  const [kind] = await Promise.all([props.open(door.day), wait(still ? 0 : 450)]);
-  rattling.value = null;
-  if (!kind) {
-    return;
+  try {
+    const [kind] = await Promise.all([props.open(door.day), wait(still ? 0 : RATTLE_MS)]);
+    rattling.value = null;
+    if (!kind || unmounted) {
+      return;
+    }
+    justOpened.value = door.day;
+    justFound.value = door.day;
+    await wait(still ? 0 : SWING_MS + SUSPENSE_MS);
+    if (unmounted) {
+      return;
+    }
+    revealing.value = !still;
+    inspecting.value = byDay.value.get(door.day) ?? null;
   }
-  justOpened.value = door.day;
-  justFound.value = door.day;
-  await wait(still ? 0 : SWING_MS + SUSPENSE_MS);
-  revealing.value = !still;
-  inspecting.value = byDay.value.get(door.day) ?? null;
+  finally {
+    rattling.value = null;
+    opening.value = null;
+  }
 };
 
 watch(inspecting, (door) => {
@@ -362,8 +381,13 @@ const choose = (kind: OrnamentKind) => {
   transform: rotateY(-9deg);
 }
 
-/* Today's door pulses softly until it is opened; earlier doors still shut glow more quietly. */
-.is-today .advent-face {
+/* Today's door pulses softly via composited opacity on a glow pseudo-element; earlier shut doors glow quietly. */
+.is-today .advent-face::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  box-shadow: 0 0 12px 2px color-mix(in oklch, var(--season-light-glow) 75%, transparent);
   animation: advent-glow 2.6s ease-in-out infinite;
 }
 
@@ -374,7 +398,7 @@ const choose = (kind: OrnamentKind) => {
 /* Opening: the door swings out on its hinge, overshoots a little and settles, while light pours out of the niche. */
 .is-opening .advent-leaf.is-open {
   transition: none;
-  animation: advent-swing-open 1.1s cubic-bezier(0.25, 0.9, 0.35, 1) both;
+  animation: advent-swing-open 0.65s cubic-bezier(0.25, 0.9, 0.35, 1) both;
 }
 
 .advent-light {
@@ -423,8 +447,8 @@ const choose = (kind: OrnamentKind) => {
 }
 
 @keyframes advent-glow {
-  0%, 100% { box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.12), 0 0 4px 0 color-mix(in oklch, var(--season-light-glow) 50%, transparent); }
-  50% { box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.28), 0 0 12px 2px color-mix(in oklch, var(--season-light-glow) 75%, transparent); }
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
 }
 
 @keyframes advent-swing-open {
@@ -448,20 +472,20 @@ const choose = (kind: OrnamentKind) => {
 }
 
 .is-reveal .advent-stage-glow {
-  animation: advent-swell 1.6s 0.2s ease-out both;
+  animation: advent-swell 0.8s 0.1s ease-out both;
 }
 
 .is-reveal .advent-drop {
   transform-box: view-box;
-  animation: advent-drop 1.9s 0.7s cubic-bezier(0.22, 0.9, 0.3, 1.08) both;
+  animation: advent-drop 0.85s 0.15s cubic-bezier(0.22, 0.9, 0.3, 1.08) both;
 }
 
 .is-reveal .advent-twinkle {
-  animation-delay: 2s;
+  animation-delay: 0.7s;
 }
 
 .is-reveal .advent-reveal-text {
-  animation: advent-fade-up 0.7s var(--delay) ease-out both;
+  animation: advent-fade-up 0.45s var(--delay) ease-out both;
 }
 
 @keyframes advent-swell {
@@ -510,7 +534,7 @@ const choose = (kind: OrnamentKind) => {
     transition: none;
   }
 
-  .is-today .advent-face,
+  .is-today .advent-face::after,
   .is-rattling .advent-leaf,
   .is-opening .advent-leaf.is-open,
   .advent-pop,
@@ -527,5 +551,29 @@ const choose = (kind: OrnamentKind) => {
   .advent-spark {
     display: none;
   }
+}
+
+:global(html.reduce-motion) .advent-leaf {
+  transition: none;
+}
+
+:global(html.reduce-motion) :is(
+  .is-today .advent-face::after,
+  .is-rattling .advent-leaf,
+  .is-opening .advent-leaf.is-open,
+  .advent-pop,
+  .advent-spark,
+  .advent-light,
+  .advent-swing,
+  .advent-twinkle,
+  .is-reveal .advent-drop,
+  .is-reveal .advent-stage-glow,
+  .is-reveal .advent-reveal-text
+) {
+  animation: none;
+}
+
+:global(html.reduce-motion) .advent-spark {
+  display: none;
 }
 </style>

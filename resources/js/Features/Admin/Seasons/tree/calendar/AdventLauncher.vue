@@ -54,4 +54,9 @@ const emit = defineEmits<{ open: [] }>();
     filter: drop-shadow(0 0 6px color-mix(in oklch, var(--season-light-glow) 50%, transparent));
   }
 }
+
+:global(html.reduce-motion) .advent-launcher-glow {
+  animation: none;
+  filter: drop-shadow(0 0 6px color-mix(in oklch, var(--season-light-glow) 50%, transparent));
+}
 </style>

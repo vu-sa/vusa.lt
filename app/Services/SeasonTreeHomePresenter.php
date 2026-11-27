@@ -7,6 +7,7 @@ use App\Models\TreeOrnament;
 use App\Models\User;
 use App\Support\ActiveSeason;
 use App\Support\AdventCalendar;
+use Carbon\CarbonInterface;
 
 /** The season's tree on Pradžia: the small tree in the hero, its count and the way in. */
 class SeasonTreeHomePresenter
@@ -19,14 +20,17 @@ class SeasonTreeHomePresenter
      */
     public static function summary(ActiveSeason $season, User $user): array
     {
+        $now = now();
+        $locked = $season->treeLocked($now);
+
         return [
             'year' => $season->year,
             'count' => TreeOrnament::query()->where('year', $season->year)->count(),
             'mineHung' => TreeOrnament::query()->where('year', $season->year)->where('user_id', $user->id)->exists(),
-            'locked' => $season->treeLocked(now()),
-            'snowCover' => $season->snowCover(now()),
+            'locked' => $locked,
+            'snowCover' => $season->snowCover($now),
             'ornaments' => self::ornaments($season->year),
-            'unopenedDoors' => self::hasUnopenedDoors($season, $user),
+            'unopenedDoors' => ! $locked && self::hasUnopenedDoors($season, $user, $now),
         ];
     }
 
@@ -55,11 +59,11 @@ class SeasonTreeHomePresenter
     }
 
     /** Whether a door that can already be opened is still shut: Pradžia says so beside the way to the tree. */
-    private static function hasUnopenedDoors(ActiveSeason $season, User $user): bool
+    private static function hasUnopenedDoors(ActiveSeason $season, User $user, CarbonInterface $now): bool
     {
         $openable = array_values(array_filter(
             range(1, AdventCalendar::DOORS),
-            fn (int $day): bool => AdventCalendar::canOpen($season, $day, now()),
+            fn (int $day): bool => AdventCalendar::canOpen($season, $day, $now),
         ));
 
         if ($openable === []) {

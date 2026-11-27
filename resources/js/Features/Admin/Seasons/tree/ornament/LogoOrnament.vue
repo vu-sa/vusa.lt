@@ -26,9 +26,9 @@
         </radialGradient>
       </template>
       <linearGradient v-else-if="finish === 'crystal'" :id="`${uid}-face`" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#f4fbff" stop-opacity="0.9" />
-        <stop offset="0.5" stop-color="#b7d6e8" stop-opacity="0.55" />
-        <stop offset="1" stop-color="#e6f3fa" stop-opacity="0.9" />
+        <stop offset="0" stop-color="#e7f5fe" stop-opacity="0.95" />
+        <stop offset="0.5" stop-color="#9ec5dc" stop-opacity="0.72" />
+        <stop offset="1" stop-color="#d7ecf9" stop-opacity="0.95" />
       </linearGradient>
       <template v-else-if="finish === 'stained-glass'">
         <radialGradient :id="`${uid}-glow`">
@@ -153,7 +153,7 @@
           <image v-if="shape.raster" :href="shape.raster" :width="shape.width" :height="shape.height" preserveAspectRatio="none" :filter="`url(#${uid}-frost)`" />
         </g>
       </g>
-      <path :transform="placed" :d="shape.outline" fill="none" stroke="#9fc3d9" :stroke-width="0.8 / fit" />
+      <path :transform="placed" :d="shape.outline" fill="none" stroke="#6c9ab8" :stroke-width="0.95 / fit" />
       <path d="M-14 12l1 3 3 1-3 1-1 3-1-3-3-1 3-1z M15 30l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="white" />
       <circle cy="3" r="2.2" fill="none" stroke="#b9c4cc" stroke-width="1.1" />
     </template>
@@ -181,19 +181,34 @@ const uid = useId();
 const shape = computed<LogoOrnamentShape>(() => LOGO_ORNAMENTS[props.kind]);
 const gradient = computed(() => shape.value.gradient);
 
-/** Crystal keeps one tone, so light and dark paint become two strengths of frost to stay legible. */
-const isLight = (fill: string) => {
-  if (gradient.value || !/^#[0-9a-f]{6}$/i.test(fill)) {
-    return false;
+const luminance = (fill: string): number | null => {
+  if (!/^#[0-9a-f]{6}$/i.test(fill)) {
+    return null;
   }
   const [r, g, b] = [1, 3, 5].map(at => parseInt(fill.slice(at, at + 2), 16));
-  return 0.299 * r! + 0.587 * g! + 0.114 * b! > 150;
+  return 0.299 * r! + 0.587 * g! + 0.114 * b!;
+};
+
+/** Crystal keeps one tone, so light and dark paint become two strengths of frost to stay legible. */
+const isLight = (fill: string) => {
+  if (gradient.value) {
+    return false;
+  }
+  const lum = luminance(fill);
+  return lum !== null && lum > 150;
 };
 
 const paintFill = (fill: string) => (gradient.value ? `url(#${uid}-paint)` : fill);
 
-// The pane that covers most of the logo tints the glow behind stained glass.
-const glowColour = computed(() => gradient.value?.[0] ?? shape.value.paths[0]?.fill ?? '#f2c14e');
+// Pick the first luminous colour so stained glass never emits a black/brown halo on dark-ink logos.
+const glowColour = computed(() => {
+  const candidates = [...(gradient.value ?? []), ...shape.value.paths.map(path => path.fill)];
+  const bright = candidates.find((fill) => {
+    const lum = luminance(fill);
+    return lum !== null && lum >= 65;
+  });
+  return bright ?? '#f2c14e';
+});
 
 /** Fine parallel strokes across the gold, a little uneven. */
 const BRUSHED = Array.from({ length: 34 }, (_, i) => `M${-40 + i * 2.6} -6l${18 + (i % 3) * 4} 72`).join('');

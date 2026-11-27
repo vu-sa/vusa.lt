@@ -1,6 +1,6 @@
 <template>
   <canvas
-    v-if="intensity > 0 && reducedMotion !== 'reduce'"
+    v-if="intensity > 0 && !isReducedMotion"
     ref="canvas"
     class="pointer-events-none absolute inset-0 h-full w-full"
     aria-hidden="true"
@@ -9,8 +9,10 @@
 </template>
 
 <script setup lang="ts">
-import { useElementSize, usePreferredReducedMotion } from '@vueuse/core';
+import { useDark, useDocumentVisibility, useElementSize } from '@vueuse/core';
 import { onBeforeUnmount, ref, watch } from 'vue';
+
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
 const props = withDefaults(defineProps<{
   /** 0 none, 1 light, 2 moderate, 3 heavy — as the weather reports it. */
@@ -41,7 +43,9 @@ const MAX_PIXEL_RATIO = 1.5;
 /** How often the flake colour is read again (it follows the theme); reading styles every frame forces a recalc. */
 const COLOUR_MS = 2000;
 
-const reducedMotion = usePreferredReducedMotion();
+const { isReducedMotion } = useAccessibilityPreferences();
+const isDark = useDark();
+const visibility = useDocumentVisibility();
 const canvas = ref<HTMLCanvasElement | null>(null);
 const { width, height } = useElementSize(canvas, undefined, { box: 'border-box' });
 
@@ -50,6 +54,8 @@ let frame: number | null = null;
 let lastTime = 0;
 let colour = '#ffffff';
 let colourReadAt = -Infinity;
+let lastWidth = 0;
+let lastHeight = 0;
 
 /** `scatter` spreads flakes over the sky; `above` staggers them in a band just over it, so they arrive soon but not as one line. */
 const spawn = (start: 'scatter' | 'above' | 'edge'): Flake => ({
@@ -71,7 +77,7 @@ const stop = () => {
 const tick = (time: number) => {
   frame = null;
   const element = canvas.value;
-  if (!element || width.value === 0 || height.value === 0) {
+  if (!element || width.value === 0 || height.value === 0 || visibility.value === 'hidden' || isReducedMotion.value) {
     stop();
     return;
   }
@@ -126,12 +132,37 @@ const tick = (time: number) => {
   frame = requestAnimationFrame(tick);
 };
 
-watch([canvas, width, height], ([element, measuredWidth, measuredHeight]) => {
-  flakes = [];
-  if (!element || measuredWidth === 0 || measuredHeight === 0) {
+// Re-read flake colour right away when dark mode flips.
+watch(isDark, () => {
+  colourReadAt = -Infinity;
+});
+
+watch([canvas, width, height, visibility, isReducedMotion], ([element, measuredWidth, measuredHeight, vis, reduced], [prevElement]) => {
+  if (!element || measuredWidth === 0 || measuredHeight === 0 || vis === 'hidden' || reduced) {
     stop();
+    if (!element) {
+      flakes = [];
+      lastWidth = 0;
+      lastHeight = 0;
+    }
+    return;
   }
-  else if (frame === null) {
+  if (element !== prevElement || lastWidth === 0 || lastHeight === 0) {
+    flakes = [];
+  }
+  else if (measuredWidth !== lastWidth || measuredHeight !== lastHeight) {
+    // Preserve flakes across mobile browser URL-bar height changes instead of wiping the sky.
+    const scaleX = measuredWidth / lastWidth;
+    for (const flake of flakes) {
+      flake.x = Math.min(measuredWidth, flake.x * scaleX);
+      if (flake.y > measuredHeight + 4) {
+        flake.y = Math.random() * measuredHeight;
+      }
+    }
+  }
+  lastWidth = measuredWidth;
+  lastHeight = measuredHeight;
+  if (frame === null) {
     frame = requestAnimationFrame(tick);
   }
 });

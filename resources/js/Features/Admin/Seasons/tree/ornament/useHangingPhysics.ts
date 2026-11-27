@@ -1,5 +1,6 @@
 import { onBeforeUnmount, reactive } from 'vue';
-import { usePreferredReducedMotion } from '@vueuse/core';
+
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
 import type { Point } from '../treeShape';
 import { isAtRest, restingWeight, stepWeight, type Weight } from './stringPhysics';
@@ -19,7 +20,7 @@ const PUSH = { brush: 140, push: 260 } as const;
  * ornaments lag and swing; a touch gives one a sideways push. The loop sleeps once all is still.
  */
 export function useHangingPhysics(hung: () => Hung[]) {
-  const reducedMotion = usePreferredReducedMotion();
+  const { isReducedMotion } = useAccessibilityPreferences();
   const weights = new Map<string, Weight>();
   const tops = reactive(new Map<string, Point>());
   const anchors = new Map<string, Point>();
@@ -36,7 +37,7 @@ export function useHangingPhysics(hung: () => Hung[]) {
       seen.add(id);
       const previousAnchor = anchors.get(id);
       anchors.set(id, anchor);
-      const weight = reducedMotion.value === 'reduce'
+      const weight = isReducedMotion.value
         ? restingWeight(anchor, length)
         : stepWeight(weights.get(id) ?? restingWeight(anchor, length), anchor, length, dt);
       weights.set(id, weight);
@@ -72,7 +73,7 @@ export function useHangingPhysics(hung: () => Hung[]) {
   /** `direction` -1 pushes left, 1 right. */
   const push = (id: string, direction: number, strength: keyof typeof PUSH = 'push') => {
     const weight = weights.get(id);
-    if (!weight || reducedMotion.value === 'reduce') {
+    if (!weight || isReducedMotion.value) {
       return;
     }
     weights.set(id, { ...weight, vx: weight.vx + PUSH[strength] * Math.sign(direction || 1) });

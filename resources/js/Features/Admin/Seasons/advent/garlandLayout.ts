@@ -13,12 +13,21 @@ export interface GarlandLayout {
   lights: Point[];
 }
 
+export interface GarlandOptions {
+  swag?: number;
+  sag?: number;
+  lightsPerSwag?: number;
+}
+
 /** Shallow swags across `width` pixels, tied at the top edge. */
-export function garlandLayout(width: number): GarlandLayout {
+export function garlandLayout(width: number, options: GarlandOptions = {}): GarlandLayout {
   if (width <= 0) {
     return { wire: '', ornaments: [], lights: [] };
   }
-  const count = Math.max(1, Math.round(width / SWAG));
+  const swag = options.swag ?? SWAG;
+  const sag = options.sag ?? SAG;
+  const lightsPerSwag = options.lightsPerSwag ?? LIGHTS_PER_SWAG;
+  const count = Math.max(1, Math.round(width / swag));
   const span = width / count;
   const top = 1;
 
@@ -29,11 +38,11 @@ export function garlandLayout(width: number): GarlandLayout {
   for (let i = 0; i < count; i++) {
     const from = i * span;
     // A quadratic whose control sits at twice the sag bottoms out at exactly the sag.
-    wire += ` Q ${from + span / 2} ${top + SAG * 2} ${from + span} ${top}`;
-    ornaments.push({ x: from + span / 2, y: top + SAG, tall: i % 3 === 1 });
-    for (let j = 0; j < LIGHTS_PER_SWAG; j++) {
-      const t = (j + 0.5) / LIGHTS_PER_SWAG;
-      lights.push({ x: from + t * span, y: top + 4 * SAG * t * (1 - t) });
+    wire += ` Q ${from + span / 2} ${top + sag * 2} ${from + span} ${top}`;
+    ornaments.push({ x: from + span / 2, y: top + sag, tall: i % 3 === 1 });
+    for (let j = 0; j < lightsPerSwag; j++) {
+      const t = (j + 0.5) / lightsPerSwag;
+      lights.push({ x: from + t * span, y: top + 4 * sag * t * (1 - t) });
     }
   }
 

@@ -30,10 +30,11 @@ const props = defineProps<{ locksAt: string }>();
 const COUNTDOWN_DAYS = 7;
 
 const now = ref(Date.now());
+const left = computed(() => Math.max(0, new Date(props.locksAt).getTime() - now.value));
+const tickMs = computed(() => (left.value >= COUNTDOWN_DAYS * 86_400_000 ? 60_000 : 1000));
 useIntervalFn(() => {
   now.value = Date.now();
-}, 1000);
-const left = computed(() => Math.max(0, new Date(props.locksAt).getTime() - now.value));
+}, tickMs);
 
 const parts = computed(() => {
   const seconds = Math.floor(left.value / 1000);

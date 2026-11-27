@@ -54,7 +54,7 @@ describe('TreeStage', () => {
   });
 
   it('lifts your ornament off the tree while you carry it to a new spot', () => {
-    expect(hungLabels(mountStage({ carrying: true }))).toEqual(['them']);
+    expect(hungLabels(mountStage({ carrying: true }))).toEqual(['them — season.tree.kind_bulb']);
   });
 
   it('floats a heart up from an ornament when its count goes up', async () => {
@@ -83,7 +83,7 @@ describe('TreeStage', () => {
     ['mouse', 'theirs'],
   ])('a %s tap on an ornament opens its dialog only for a mouse (touch pins its card)', async (pointerType, opened) => {
     const wrapper = mountStage();
-    const theirs = wrapper.find('[data-slot="tree-ornament"][aria-label="them"]');
+    const theirs = wrapper.find('[data-slot="tree-ornament"][aria-label="them — season.tree.kind_bulb"]');
 
     await theirs.trigger('pointerdown', { pointerType });
     await theirs.trigger('click');
@@ -92,7 +92,7 @@ describe('TreeStage', () => {
   });
 
   it('lifts someone else\'s ornament while they carry it', () => {
-    expect(hungLabels(mountStage({ carried: [carriedBy('them')] }))).toEqual(['season.tree.yours']);
+    expect(hungLabels(mountStage({ carried: [carriedBy('them')] }))).toEqual(['season.tree.yours — season.tree.kind_bulb']);
   });
 
   it('shows the turtle over a carry played as the turtle, and lifts nobody\'s ornament', async () => {

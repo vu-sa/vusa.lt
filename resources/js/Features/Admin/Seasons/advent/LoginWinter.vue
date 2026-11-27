@@ -51,4 +51,14 @@ const ORNAMENTS = [
   transform-box: view-box;
   transform-origin: 100% 0;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .season-login-bough {
+    animation: none;
+  }
+}
+
+:global(html.reduce-motion) .season-login-bough {
+  animation: none;
+}
 </style>

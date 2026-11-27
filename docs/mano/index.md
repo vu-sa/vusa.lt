@@ -84,13 +84,13 @@ Papuošimai, žiemos fonas, bendra eglutė, advento kalendorius ir atrakinamos p
 
 ### Papuošimai ir žiemos fonas {#papuosimai}
 
-**Šventinės dekoracijos** – šiaudinė girlianda virš skirtukų (tamsioje temoje – šiltos lemputės), mažas žaisliukas telefone po antrašte, eglutė Pradžioje ir puslapio įkėlimo vėžliukas su žiemine kepure. Prisijungimo puslapį puošia eglės šaka. **Žiemos fonas** – už puslapio rodomas dangus, debesys ir blankus miškas, o sniegas krenta pagal pasirinkto miesto (Vilniaus, Kauno ar Šiaulių) orą; miestą galima pakeisti orų eilutėje Pradžioje.
+**Šventinės dekoracijos** – šiaudinė girlianda virš skirtukų ir telefone po antrašte (tamsioje temoje – šiltos lemputės), eglutė Pradžioje ir puslapio įkėlimo vėžliukas su žiemine kepure. Prisijungimo puslapį puošia eglės šaka. **Žiemos fonas** – už puslapio rodomas dangus, debesys ir blankus miškas, o sniegas krenta pagal pasirinkto miesto (Vilniaus, Kauno ar Šiaulių) orą; miestą galima pakeisti orų eilutėje Pradžioje arba eglutės puslapyje.
 
 Formose ir darbo lentose (pvz., redaguojant naujieną) sniegas ir žaisliukai nerodomi, lieka tik dangus.
 
-Pirmą kartą sezono metu atvėrus Mano VU SA, keli trumpi langai pristato papuošimus, eglutę, žaisliuką su palinkėjimu ir advento kalendorių; pirmajame iškart galima išjungti papuošimus ar žiemos foną. Abu jungikliai yra ir eglutės mygtuke šalia varpelio (telefone – meniu), taip pat profilio puslapyje. Jie veikia atskirai: išjungus dekoracijas, žiemos fonas lieka, ir atvirkščiai.
+Pirmą kartą sezono metu atvėrus Mano VU SA, pasirodo uždaromas pranešimas su mygtuku **Peržiūrėti**, atveriančiu trumpą švenčių pristatymą su papuošimų jungikliais. Abu jungikliai yra eglutės mygtuke šalia varpelio, paskyros ir telefono meniu skiltyje **Išvaizda**, taip pat profilio puslapyje. Jie veikia atskirai: išjungus dekoracijas, žiemos fonas lieka, ir atvirkščiai.
 
-Paspaudus vidurinį girliandos žaisliuką, žaisliuką telefone po antrašte ar žaisliuką Pradžioje, kurį laiką smarkiai sninga; paspaudus dar kartą, snygis sustoja. Jei įrenginyje įjungtas judesio mažinimas, žaisliukas tik sublizga.
+Paspaudus vidurinį girliandos žaisliuką (kompiuteryje) ar žaisliuką Pradžioje, kurį laiką smarkiai sninga; paspaudus dar kartą, snygis sustoja. Jei įrenginyje ar Mano VU SA įjungtas judesio mažinimas, žaisliukas tik sublizga.
 
 ### Bendra eglutė {#eglute}
 

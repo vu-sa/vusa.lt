@@ -1,11 +1,13 @@
 <template>
   <!-- A glance on hover: who hung it and what they wrote. Clicking the ornament opens it in full. -->
   <div
-    role="status"
     :aria-label="name"
     data-slot="ornament-card"
     :style="{ left: `${x}px`, top: `${y}px` }"
-    class="pointer-events-none absolute z-10 w-64 -translate-x-1/2 -translate-y-full pb-3"
+    :class="[
+      'pointer-events-none absolute z-10 w-64 -translate-x-1/2',
+      below ? 'pt-3' : '-translate-y-full pb-3',
+    ]"
   >
     <div
       :class="[
@@ -58,11 +60,14 @@
         :class="['absolute size-1.5 rotate-45 bg-(--card-frame)', corner]"
       />
     </div>
-    <!-- A diamond pointing down to the ornament. -->
+    <!-- A diamond pointing toward the ornament (below by default, above when flipped). -->
     <span
       aria-hidden="true"
-      class="absolute bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 border-b border-r border-(--card-frame) bg-popover"
-      :style="{ '--card-frame': CARD_FRAME[border] }"
+      :class="[
+        'absolute left-1/2 size-3 -translate-x-1/2 rotate-45 bg-popover',
+        below ? 'top-1.5 border-t border-l border-(--card-frame)' : 'bottom-1.5 border-b border-r border-(--card-frame)',
+      ]"
+      :style="{ '--card-frame': CARD_FRAME[border], marginLeft: `${arrowOffset}px` }"
     />
   </div>
 </template>
@@ -81,9 +86,13 @@ withDefaults(defineProps<{
   tenant: string;
   hungAt: string;
   greeting?: string;
-  /** Position of the ornament within the positioned parent, in pixels; the card sits above it. */
+  /** Position of the ornament within the positioned parent, in pixels; the card sits above or below it. */
   x: number;
   y: number;
+  /** Flip below the ornament when it hangs near the top edge of the stage. */
+  below?: boolean;
+  /** Horizontal shift of the pointer diamond when the card is clamped inside stage bounds. */
+  arrowOffset?: number;
   hearts?: number;
   hearted?: boolean;
   hiddenNote?: string;
@@ -92,6 +101,8 @@ withDefaults(defineProps<{
   openable?: boolean;
 }>(), {
   greeting: undefined,
+  below: false,
+  arrowOffset: 0,
   hearts: 0,
   hearted: false,
   hiddenNote: undefined,

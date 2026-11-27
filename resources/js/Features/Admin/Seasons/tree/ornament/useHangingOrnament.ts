@@ -1,6 +1,7 @@
 import { polygonContains } from 'd3';
 import { onBeforeUnmount, ref, watch, type Ref } from 'vue';
-import { usePreferredReducedMotion } from '@vueuse/core';
+
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
 import { TREE_VIEWBOX, treeOutline, type Point } from '../treeShape';
 import { STRING_LENGTH, isAtRest, restingWeight, stepWeight, type Weight } from './stringPhysics';
@@ -16,7 +17,7 @@ export function useHangingOrnament(
   /** Maps a point seen on the (possibly turned) tree to where it rests; identity by default. */
   toRest: (seen: Point) => Point = seen => seen,
 ) {
-  const reducedMotion = usePreferredReducedMotion();
+  const { isReducedMotion } = useAccessibilityPreferences();
   const outline = treeOutline().map(({ x, y }): [number, number] => [x * TREE_VIEWBOX.width, y * TREE_VIEWBOX.height]);
 
   const anchor = ref<Point | null>(null);
@@ -59,7 +60,7 @@ export function useHangingOrnament(
     const dt = lastTime ? (time - lastTime) / 1000 : 1 / 60;
     lastTime = time;
 
-    if (reducedMotion.value === 'reduce' || !state) {
+    if (isReducedMotion.value || !state) {
       state = restingWeight(point, length.value);
     }
     else {
@@ -68,7 +69,7 @@ export function useHangingOrnament(
     }
     weight.value = { x: state.x, y: state.y };
 
-    if (!carrying.value && isAtRest(state, point, length.value)) {
+    if (isReducedMotion.value || (!carrying.value && isAtRest(state, point, length.value))) {
       stop();
       return;
     }

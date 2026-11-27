@@ -23,9 +23,9 @@
       />
     </svg>
 
-    <!-- A little snow falling in the band itself, with the weather switch. -->
-    <div v-if="weatherOn" class="season-enter-fade absolute inset-0 -z-5" data-slot="hero-snow">
-      <SnowFall :intensity="1" :wind="1.5" :density="0.5" />
+    <!-- Snow in the band follows the chosen city's actual weather. -->
+    <div v-if="weatherOn && (weather?.snow ?? 0) > 0" class="season-enter-fade absolute inset-0 -z-5" data-slot="hero-snow">
+      <SnowFall :intensity="weather?.snow ?? 0" :wind="weather?.wind ?? 0" :density="0.5" />
     </div>
 
     <!-- A fir bough from the top-left corner; short strings keep the ornaments above the greeting. -->
@@ -38,6 +38,9 @@
           </g>
         </g>
       </svg>
+    </div>
+    <!-- The egg hit target sits above the hero text container so pointers can actually reach the hanging straw garden. -->
+    <div class="pointer-events-none absolute top-0 left-0 z-10 h-40 w-80">
       <SnowEggButton class="absolute size-11" :style="{ left: `${320 - EGG.x - 22}px`, top: `${EGG.y}px` }" @sparkle="sparkle" />
     </div>
 
@@ -68,6 +71,7 @@ import { seededRandom } from '../tree/seededRandom';
 import type { OrnamentKind } from '../tree/ornament/types';
 import { useSeason } from '../useSeason';
 import SnowFall from '../weather/SnowFall.vue';
+import { useSeasonWeather } from '../weather/useSeasonWeather';
 import DecorOrnament from './DecorOrnament.vue';
 import FirBough from './FirBough.vue';
 import { along, STEM_BEND, type Bend } from './firBough';
@@ -118,6 +122,7 @@ const BOKEH = Array.from({ length: 11 }, () => ({
 
 const uid = useId();
 const { weatherOn } = useSeason();
+const { weather } = useSeasonWeather(() => weatherOn.value);
 const { sparkling, sparkle } = useSparkle();
 </script>
 
@@ -148,5 +153,10 @@ const { sparkling, sparkle } = useSparkle();
   .season-hero-bokeh {
     animation: none;
   }
+}
+
+:global(html.reduce-motion) .season-bough,
+:global(html.reduce-motion) .season-hero-bokeh {
+  animation: none;
 }
 </style>

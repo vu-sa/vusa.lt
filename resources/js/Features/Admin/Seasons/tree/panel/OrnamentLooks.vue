@@ -1,16 +1,15 @@
 <template>
-  <div class="flex flex-col gap-7" data-slot="ornament-looks">
+  <div v-if="rows.length > 0 || visibleTiers.length > 0" class="flex flex-col gap-7" data-slot="ornament-looks">
     <div v-for="row in rows" :key="row.look" :data-look="row.look">
       <p class="u-eyebrow mb-2">
         {{ $t(`season.tree.look_${row.look}`) }}
       </p>
-      <div class="grid grid-cols-5 gap-1.5" role="radiogroup" :aria-label="$t(`season.tree.look_${row.look}`)">
+      <div class="grid grid-cols-5 gap-1.5" :aria-label="$t(`season.tree.look_${row.look}`)">
         <button
           v-for="option in row.options"
           :key="option"
           type="button"
-          role="radio"
-          :aria-checked="row.value === option"
+          :aria-pressed="row.value === option"
           :aria-disabled="!isAllowed(row.look, option) || undefined"
           :aria-label="optionLabel(row.look, option)"
           :data-option="option"
@@ -19,7 +18,7 @@
             'relative flex aspect-square items-center justify-center border p-1 transition-colors',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
             !isAllowed(row.look, option)
-              ? 'cursor-not-allowed border-dashed border-border bg-muted/40'
+              ? 'cursor-pointer border-dashed border-border bg-muted/40 hover:border-foreground/30'
               : row.value === option ? 'border-brand bg-brand/5' : 'border-border bg-background hover:border-foreground/40',
           ]"
           @click="pick(row.look, option)"
@@ -46,12 +45,12 @@
     </div>
 
     <!-- Exactly what is still missing, so a locked look is never a mystery. -->
-    <div v-if="rewards" class="border-t border-border pt-4" data-slot="ornament-rewards">
+    <div v-if="rewards && visibleTiers.length > 0" class="border-t border-border pt-4" data-slot="ornament-rewards">
       <p class="u-eyebrow mb-2">
         {{ $t('season.tree.rewards_title') }}
       </p>
       <ul class="flex flex-col gap-2 text-xs">
-        <li v-for="tier in (['personal', 'padalinys'] as const)" :key="tier" class="flex items-start gap-2" :data-tier="tier">
+        <li v-for="tier in visibleTiers" :key="tier" class="flex items-start gap-2" :data-tier="tier">
           <component
             :is="rewards[tier].unlocked ? LockOpen : Lock"
             :class="['mt-px size-3.5 shrink-0', rewards[tier].unlocked ? 'text-status-success' : 'text-muted-foreground']"
@@ -99,13 +98,38 @@ const cord = defineModel<OrnamentCord>('cord', { required: true });
 /** The locked look last tapped in each row: on touch there is no hover to say who it is for. */
 const tapped = reactive<Partial<Record<Look, string>>>({});
 
-const rows = computed(() => [
-  // Only the VU SA cut-outs come in other materials.
-  ...(isLogoKind(props.kind) ? [{ look: 'finish' as const, options: FINISHES, value: finish.value }] : []),
-  { look: 'cord' as const, options: CORDS, value: cord.value },
-]);
-
 const isAllowed = (look: Look, option: string) => (props.allowed[look] as string[]).includes(option);
+
+/** Hide representational categories when the viewer holds no counted duties for them (unless already unlocked). */
+const isCategoryReachable = (tier: PremiumTier): boolean => {
+  if (tier === 'everyone' || !props.rewards) {
+    return true;
+  }
+  if (tier === 'personal') {
+    return props.rewards.personal.unlocked || props.rewards.personal.total > 0;
+  }
+  return props.rewards.padalinys.unlocked || props.rewards.padalinys.tenants.length > 0;
+};
+
+const visibleOptions = <T extends string>(look: Look, options: readonly T[]): T[] =>
+  options.filter(option => isAllowed(look, option) || isCategoryReachable(tierOf(look, option)));
+
+const visibleTiers = computed(() => (['personal', 'padalinys'] as const).filter(isCategoryReachable));
+
+const rows = computed(() => {
+  const list: { look: Look; options: readonly string[]; value: string }[] = [];
+  if (isLogoKind(props.kind)) {
+    const finishes = visibleOptions('finish', FINISHES);
+    if (finishes.length > 1) {
+      list.push({ look: 'finish', options: finishes, value: finish.value });
+    }
+  }
+  const cords = visibleOptions('cord', CORDS);
+  if (cords.length > 1) {
+    list.push({ look: 'cord', options: cords, value: cord.value });
+  }
+  return list;
+});
 
 const pick = (look: Look, option: string) => {
   if (!isAllowed(look, option)) {

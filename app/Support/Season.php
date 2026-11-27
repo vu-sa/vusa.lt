@@ -68,7 +68,7 @@ class Season
         }
 
         $year = (int) Cache::remember(self::LAST_TREE_YEAR_KEY, now()->addHour(), function (): int {
-            foreach (TreeOrnament::query()->select('year')->distinct()->orderByDesc('year')->pluck('year') as $year) {
+            foreach (TreeOrnament::query()->where('year', '>=', 2026)->select('year')->distinct()->orderByDesc('year')->pluck('year') as $year) {
                 if ($this->forYear((int) $year)->endsAt->lessThanOrEqualTo(now())) {
                     return (int) $year;
                 }

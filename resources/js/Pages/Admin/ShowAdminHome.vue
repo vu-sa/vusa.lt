@@ -1,27 +1,27 @@
 <template>
   <OverviewPage
     :title="$t('Mano VU SA')"
-    class="[&_:is([data-slot=collection-row-list],[data-slot=navigation-tiles-frame],[data-slot=overview-status-list]>ul)]:backdrop-blur-sm"
+    :class="weatherOn && '[&_:is([data-slot=collection-row-list],[data-slot=navigation-tiles-frame],[data-slot=overview-status-list]>ul)]:backdrop-blur-sm'"
   >
     <template #hero>
       <HomeHero :greeting :image="heroImage">
         <template v-if="season && weatherOn" #meta>
           <SeasonHeroWeather />
         </template>
-        <template v-if="(season && decorationsOn) || seasonCountdown" #aside>
+        <template v-if="isDesktopHome && ((season && decorationsOn) || (seasonCountdown && decorationsOn))" #aside>
           <Deferred v-if="season && decorationsOn" data="seasonTree">
             <template #fallback>
               <span />
             </template>
             <SeasonTreeHero v-if="seasonTree" :tree="seasonTree" />
           </Deferred>
-          <SeasonCountdown v-else-if="seasonCountdown" :starts-at="seasonCountdown.startsAt" />
+          <SeasonCountdown v-else-if="seasonCountdown && decorationsOn" :starts-at="seasonCountdown.startsAt" />
         </template>
       </HomeHero>
     </template>
 
     <!-- Below md the countdown sits under the hero. -->
-    <SeasonCountdown v-if="seasonCountdown" :starts-at="seasonCountdown.startsAt" variant="row" class="md:hidden" />
+    <SeasonCountdown v-if="!isDesktopHome && seasonCountdown && decorationsOn" :starts-at="seasonCountdown.startsAt" variant="row" class="md:hidden" />
 
     <!-- One grid: the sidebar keeps its place whatever the main column holds; phones stack it after. -->
     <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16" data-slot="home-primary-section">
@@ -65,7 +65,7 @@
       <aside class="flex min-w-0 flex-col gap-10 lg:gap-14" data-slot="home-sidebar">
         <CreateShortcuts :reservation-draft />
         <!-- Below md the hero has no room for the tree, so it comes down here as a card. -->
-        <Deferred v-if="season && decorationsOn" data="seasonTree">
+        <Deferred v-if="!isDesktopHome && season && decorationsOn" data="seasonTree">
           <template #fallback>
             <CollectionSkeleton :rows="1" class="md:hidden" />
           </template>
@@ -90,6 +90,7 @@
 
 <script setup lang="ts">
 import { Deferred, router, usePage } from '@inertiajs/vue3';
+import { useMediaQuery } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, watch } from 'vue';
 import type { DriveStep } from 'driver.js';
@@ -159,6 +160,7 @@ const props = defineProps<{
 }>();
 
 const { season, decorationsOn, weatherOn } = useSeason();
+const isDesktopHome = useMediaQuery('(min-width: 768px)');
 const { savingSeasonalDecorations } = useUIPreferences();
 
 watch(() => decorationsOn.value && !savingSeasonalDecorations.value, (ready) => {

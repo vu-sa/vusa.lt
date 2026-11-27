@@ -158,6 +158,7 @@ class AppServiceProvider extends ServiceProvider
         // Mano VU SA's API applies this after `auth`, so bursty dashboards are capped per person, not per shared IP.
         RateLimiter::for('admin', fn (Request $request) => Limit::perMinute(300)->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('seasonTree', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));
+        RateLimiter::for('seasonTreeInteractive', fn (Request $request) => Limit::perMinute(90)->by($request->user()?->id ?: $request->ip()));
 
         // The file manager fires one thumbnail request per visible image, so its routes
         // exclude throttle:api and carry this cap instead (see routes/api.php).

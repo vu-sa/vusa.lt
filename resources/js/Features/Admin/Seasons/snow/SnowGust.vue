@@ -11,25 +11,49 @@
     aria-hidden="true"
     data-slot="season-snow-gust"
     data-seasonal-quiet
-    @transitionend.self="shown = gusting"
+    @transitionend.self="finishFade"
+    @transitioncancel.self="finishFade"
   >
     <SnowFall :intensity="3" :wind="5" from-top />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { onUnmounted, ref, watch } from 'vue';
 
 import { useSeasonSnow } from '../useSeasonSnow';
 import SnowFall from '../weather/SnowFall.vue';
+
+const FADE_FALLBACK_MS = 2600;
 
 const { gusting } = useSeasonSnow();
 
 /** Outlives `gusting` by the fade, so the flakes keep falling while they disappear. */
 const shown = ref(gusting.value);
+let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+const clearFallback = () => {
+  if (fallbackTimer !== null) {
+    clearTimeout(fallbackTimer);
+    fallbackTimer = null;
+  }
+};
+
+const finishFade = () => {
+  clearFallback();
+  shown.value = gusting.value;
+};
+
 watch(gusting, (snowing) => {
+  clearFallback();
   if (snowing) {
     shown.value = true;
   }
+  else {
+    // Hidden by `display: none` on quiet pages skips `transitionend`, so unmount via fallback timer.
+    fallbackTimer = setTimeout(finishFade, FADE_FALLBACK_MS);
+  }
 });
+
+onUnmounted(clearFallback);
 </script>

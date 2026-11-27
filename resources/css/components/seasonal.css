@@ -1,6 +1,11 @@
 /* Seasonal decorations stay off pages where people are filling something in or working closely:
-   forms, sheet forms and workbenches keep the winter sky but lose the falling snow and ornaments. */
-[data-slot='admin-shell']:has(:is([data-slot='form-page'], [data-slot='sheet-form'], [data-slot='workbench'])) :is([data-seasonal-quiet], [data-seasonal-anchor]:not([data-anchor='winter-sky'])) {
+   forms, sheet forms (portaled to body) and workbenches keep the winter sky but lose the falling snow and ornaments. */
+:is([data-slot='admin-shell']:has(:is([data-slot='form-page'], [data-slot='workbench'])), body:has([data-slot='sheet-form'])) :is([data-seasonal-quiet], [data-seasonal-anchor]:not([data-anchor='winter-sky'])) {
+  display: none;
+}
+
+/* High-contrast mode keeps a pure paper background without sky tint, clouds or foreground snow. */
+html.a11y-contrast [data-slot='winter-sky'] {
   display: none;
 }
 

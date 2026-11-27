@@ -76,7 +76,11 @@ class SeasonTreeService
                 throw ValidationException::withMessages(['border' => __('season-tree.look_unavailable')]);
             }
 
-            $ornament->update(['greeting' => $greeting, 'border' => $border ?? $ornament->border]);
+            $ornament->update([
+                'greeting' => $greeting,
+                'border' => $border ?? $ornament->border,
+                ...($greeting === null ? ['greeting_hidden_at' => null] : []),
+            ]);
 
             return $ornament;
         });
@@ -149,9 +153,17 @@ class SeasonTreeService
             return;
         }
 
+        // Skip querying rewards under the user row lock when every changed look is already open to everyone.
+        $everyone = OrnamentLooks::allowed([]);
+        $needsTier = array_filter($changed, fn (string $look): bool => ! in_array($data[$look], $everyone[$look], true));
+
+        if ($needsTier === []) {
+            return;
+        }
+
         $allowed = OrnamentLooks::allowed($this->rewards->tiers($user, $year));
 
-        foreach ($changed as $look) {
+        foreach ($needsTier as $look) {
             if (! in_array($data[$look], $allowed[$look], true)) {
                 throw ValidationException::withMessages([$look => __('season-tree.look_unavailable')]);
             }

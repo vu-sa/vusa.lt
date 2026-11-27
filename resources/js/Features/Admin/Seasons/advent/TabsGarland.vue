@@ -43,7 +43,7 @@
 
     <SnowEggButton
       v-if="garland.ornaments[egg]"
-      class="absolute top-0 h-[22px] w-7"
+      class="absolute top-0 h-[22px] w-7 pointer-coarse:hidden"
       :style="{ left: `${garland.ornaments[egg]!.x - 14}px` }"
       @sparkle="sparkle"
     />
@@ -85,5 +85,9 @@ const { sparkling, sparkle } = useSparkle();
   .season-garland-light {
     animation: none;
   }
+}
+
+:global(html.reduce-motion) .season-garland-light {
+  animation: none;
 }
 </style>

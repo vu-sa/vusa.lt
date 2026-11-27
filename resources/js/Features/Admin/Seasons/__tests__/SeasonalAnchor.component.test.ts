@@ -50,35 +50,48 @@ describe('SeasonalAnchor', () => {
     expect(wrapper.find('[data-anchor="winter-sky"]').exists()).toBe(true);
   });
 
-  it('drops the winter sky when both switches are off', async () => {
-    const wrapper = await mountAnchor(advent, { seasonal_decorations: false, seasonal_weather: false }, 'winter-sky');
+  it('drops the winter sky when the winter background switch is off', async () => {
+    const wrapper = await mountAnchor(advent, { seasonal_decorations: true, seasonal_weather: false }, 'winter-sky');
 
     expect(wrapper.find('[data-seasonal-anchor]').exists()).toBe(false);
   });
 
-  it('loads the season piece for its place in season', async () => {
+  it('loads the visual-only mobile garland for context-bar in season', async () => {
     const wrapper = await mountAnchor(advent);
 
     // The piece is a lazy chunk; under a parallel run its import can take over the default second.
     await vi.waitFor(() => expect(wrapper.find('[data-slot="context-bar-ornament"]').exists()).toBe(true), { timeout: 3000 });
     expect(wrapper.find('[data-anchor="context-bar"]').exists()).toBe(true);
-    expect(wrapper.get('[data-slot="snow-egg"]').classes()).toContain('pointer-coarse:size-11');
+    expect(wrapper.find('[data-slot="snow-egg"]').exists()).toBe(false);
     wrapper.unmount();
   });
 
-  it('toggles the snowfall from the phone ornament and updates its label', async () => {
+  it('toggles the snowfall from the hero ornament and updates its label', async () => {
     const snow = useSeasonSnow();
     snow.stop();
-    const wrapper = await mountAnchor(advent);
+    vi.mocked(usePage).mockReturnValue(createMockPage({
+      season: advent,
+      auth: { user: { ui_preferences: {} } },
+    }));
+    const Host = defineComponent({
+      setup: () => {
+        createUIPreferencesProvider();
+        return () => h(SeasonalAnchor, { name: 'home-hero' });
+      },
+    });
+    const wrapper = mount(Host);
+    await flushPromises();
     await vi.waitFor(() => expect(wrapper.find('[data-slot="snow-egg"]').exists()).toBe(true), { timeout: 3000 });
     const egg = wrapper.get('[data-slot="snow-egg"]');
     try {
       await egg.trigger('click');
       expect(snow.gusting.value).toBe(true);
+      expect(egg.attributes('aria-pressed')).toBe('true');
       expect(egg.attributes('aria-label')).toBe('season.snow_easter_egg_stop');
 
       await egg.trigger('click');
       expect(snow.gusting.value).toBe(false);
+      expect(egg.attributes('aria-pressed')).toBe('false');
       expect(egg.attributes('aria-label')).toBe('season.snow_easter_egg');
     }
     finally {

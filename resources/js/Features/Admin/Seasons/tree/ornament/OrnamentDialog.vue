@@ -6,7 +6,6 @@
       :style="{ '--card-frame': CARD_FRAME[shownBorder] }"
       :data-border="shownBorder"
       data-slot="ornament-dialog-view"
-      @open-auto-focus.prevent
     >
       <template v-if="ornament">
         <CardBand :border="shownBorder" class="-mx-6 block w-[calc(100%+3rem)] border-b border-(--card-frame)/50" data-slot="ornament-dialog-band" />
@@ -78,45 +77,46 @@
                   {{ hiddenNote }}
                 </p>
 
-                <p class="u-eyebrow mt-2">
-                  {{ $t('season.tree.look_border') }}
-                </p>
-                <div class="grid grid-cols-5 gap-1.5" role="radiogroup" :aria-label="$t('season.tree.look_border')">
-                  <button
-                    v-for="option in BORDERS"
-                    :key="option"
-                    type="button"
-                    role="radio"
-                    :aria-checked="pickedBorder === option"
-                    :disabled="saving"
-                    :aria-disabled="!allowedBorders.includes(option) || undefined"
-                    :aria-label="allowedBorders.includes(option) ? $t(`season.tree.border_${option}`) : `${$t(`season.tree.border_${option}`)}. ${tierText(tierOf('border', option), rewards)}`"
-                    :data-option="option"
-                    :class="[
-                      'relative flex aspect-[4/3] items-center justify-center border p-1 transition-colors',
-                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                      !allowedBorders.includes(option)
-                        ? 'cursor-not-allowed border-dashed border-border bg-muted/40'
-                        : pickedBorder === option ? 'border-brand bg-brand/5' : 'border-border bg-background hover:border-foreground/40',
-                    ]"
-                    @click="pickBorder(option)"
-                  >
-                    <span :class="['flex w-full flex-col border bg-popover', allowedBorders.includes(option) ? undefined : 'opacity-55']" :style="{ borderColor: CARD_FRAME[option] }">
-                      <CardBand :border="option" class="block h-2! w-full" />
-                      <span class="m-1 h-0.5 w-3/4 bg-muted-foreground/40" />
-                    </span>
-                    <Lock v-if="!allowedBorders.includes(option)" class="absolute top-0.5 right-0.5 size-3 text-muted-foreground" aria-hidden="true" />
-                  </button>
-                </div>
-                <p class="min-h-4 text-xs text-muted-foreground" aria-live="polite" data-slot="card-border-note">
-                  <template v-if="lockedBorder">
-                    <span class="font-semibold text-foreground">{{ $t(`season.tree.border_${lockedBorder}`) }}</span>
-                    · {{ tierText(tierOf('border', lockedBorder), rewards) }}
-                  </template>
-                  <template v-else>
-                    {{ $t(`season.tree.border_${pickedBorder}`) }}
-                  </template>
-                </p>
+                <template v-if="visibleBorders.length > 1">
+                  <p class="u-eyebrow mt-2">
+                    {{ $t('season.tree.look_border') }}
+                  </p>
+                  <div class="grid grid-cols-5 gap-1.5" :aria-label="$t('season.tree.look_border')">
+                    <button
+                      v-for="option in visibleBorders"
+                      :key="option"
+                      type="button"
+                      :aria-pressed="pickedBorder === option"
+                      :disabled="saving"
+                      :aria-disabled="!allowedBorders.includes(option) || undefined"
+                      :aria-label="allowedBorders.includes(option) ? $t(`season.tree.border_${option}`) : `${$t(`season.tree.border_${option}`)}. ${tierText(tierOf('border', option), rewards)}`"
+                      :data-option="option"
+                      :class="[
+                        'relative flex aspect-[4/3] min-h-11 items-center justify-center border p-1 transition-colors',
+                        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                        !allowedBorders.includes(option)
+                          ? 'cursor-pointer border-dashed border-border bg-muted/40 hover:border-foreground/30'
+                          : pickedBorder === option ? 'border-brand bg-brand/5' : 'border-border bg-background hover:border-foreground/40',
+                      ]"
+                      @click="pickBorder(option)"
+                    >
+                      <span :class="['flex w-full flex-col border bg-popover', allowedBorders.includes(option) ? undefined : 'opacity-55']" :style="{ borderColor: CARD_FRAME[option] }">
+                        <CardBand :border="option" class="block h-2! w-full" />
+                        <span class="m-1 h-0.5 w-3/4 bg-muted-foreground/40" />
+                      </span>
+                      <Lock v-if="!allowedBorders.includes(option)" class="absolute top-0.5 right-0.5 size-3 text-muted-foreground" aria-hidden="true" />
+                    </button>
+                  </div>
+                  <p class="min-h-4 text-xs text-muted-foreground" aria-live="polite" data-slot="card-border-note">
+                    <template v-if="lockedBorder">
+                      <span class="font-semibold text-foreground">{{ $t(`season.tree.border_${lockedBorder}`) }}</span>
+                      · {{ tierText(tierOf('border', lockedBorder), rewards) }}
+                    </template>
+                    <template v-else>
+                      {{ $t(`season.tree.border_${pickedBorder}`) }}
+                    </template>
+                  </p>
+                </template>
 
                 <p v-if="saveError" role="alert" class="text-sm text-destructive">{{ saveError }}</p>
                 <div class="flex items-center justify-end gap-2">
@@ -182,7 +182,7 @@ import type { SeasonRewardsData, TreeOrnamentData } from '../live/types';
 import { tierText } from '../panel/tierText';
 import CardBand from './CardBand.vue';
 import { useOrnamentText } from './ornamentText';
-import { BORDERS, CARD_FRAME, tierOf, type CardBorder } from './premium';
+import { BORDERS, CARD_FRAME, tierOf, type CardBorder, type PremiumTier } from './premium';
 import TreeOrnament from './TreeOrnament.vue';
 
 const ornamentText = useOrnamentText();
@@ -244,6 +244,19 @@ watch([() => props.ornament?.id, text, pickedBorder], () => {
   saveError.value = null;
 }, { flush: 'sync' });
 
+const isCategoryReachable = (tier: PremiumTier): boolean => {
+  if (tier === 'everyone' || !props.rewards) {
+    return true;
+  }
+  if (tier === 'personal') {
+    return props.rewards.personal.unlocked || props.rewards.personal.total > 0;
+  }
+  return props.rewards.padalinys.unlocked || props.rewards.padalinys.tenants.length > 0;
+};
+
+const visibleBorders = computed(() =>
+  BORDERS.filter(option => props.allowedBorders.includes(option) || isCategoryReachable(tierOf('border', option))));
+
 const shownBorder = computed(() => (editable.value ? pickedBorder.value : props.ornament?.border ?? 'straw'));
 const dirty = computed(() => text.value !== (props.ornament?.greeting_original ?? props.ornament?.greeting ?? '')
   || pickedBorder.value !== (props.ornament?.border ?? 'straw'));
@@ -298,5 +311,9 @@ const save = async () => {
   .ornament-swing {
     animation: none;
   }
+}
+
+:global(html.reduce-motion) .ornament-swing {
+  animation: none;
 }
 </style>

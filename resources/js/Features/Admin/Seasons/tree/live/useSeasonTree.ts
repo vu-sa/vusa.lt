@@ -41,7 +41,9 @@ export function useSeasonTree(props: SeasonTreeProps) {
   const revealedEmblems = reactive<EmblemTexts>({});
   const carried = reactive(new Map<string, CarriedOrnament>());
   const error = ref<string | null>(null);
+  const calendarError = ref<string | null>(null);
   const busy = ref(false);
+  const hearting = reactive(new Set<string>());
   const pokes = ref<{ id: string; direction: number; at: number; by?: string; alias?: boolean } | null>(null);
   const asTurtle = ref(props.me.alias === true);
   /** New each visit, so a turtle can't be matched to a person or to their hung ornament. */
@@ -81,11 +83,18 @@ export function useSeasonTree(props: SeasonTreeProps) {
       if (emblem) {
         revealedEmblems[ornament.kind] = emblem;
       }
-      const moved = ornaments.get(ornament.id)?.hung_at !== ornament.hung_at;
-      ornaments.set(ornament.id, ornament);
-      carried.delete(ornament.user.id);
+      const existing = ornaments.get(ornament.id);
+      const merged = ornament.user.id === props.me.id && ornament.greeting_hidden && !ornament.greeting_original && existing?.greeting_original
+        ? { ...ornament, greeting_original: existing.greeting_original }
+        : ornament;
+      const moved = existing?.hung_at !== merged.hung_at;
+      ornaments.set(merged.id, merged);
+      if (merged.user.id === props.me.id) {
+        mine.value = { ...mine.value, ornament: merged };
+      }
+      carried.delete(merged.user.id);
       if (moved) {
-        markFresh(ornament.id);
+        markFresh(merged.id);
       }
     },
     onHearts: ({ id, hearts }) => {
@@ -129,6 +138,9 @@ export function useSeasonTree(props: SeasonTreeProps) {
   };
 
   const hang = async (rest: { x: number; y: number }) => {
+    if (busy.value) {
+      return null;
+    }
     const saved = await run(() => api.hang({
       kind: draft.kind,
       color: isBulbKind(draft.kind) ? draft.color : null,
@@ -164,7 +176,10 @@ export function useSeasonTree(props: SeasonTreeProps) {
 
   /** Opens a calendar door; its ornament joins the collection. Returns what was behind it. */
   const openDoor = async (day: number) => {
-    const opened = await run(() => api.openDoor(day));
+    calendarError.value = null;
+    const opened = await run(() => api.openDoor(day), (message) => {
+      calendarError.value = message;
+    });
     if (opened && advent.value) {
       if (opened.emblem) {
         revealedEmblems[opened.kind] = opened.emblem;
@@ -173,11 +188,13 @@ export function useSeasonTree(props: SeasonTreeProps) {
         ...advent.value,
         doors: advent.value.doors.map(door => (door.day === day ? { ...door, kind: opened.kind, opened: true } : door)),
       };
-      const ownKind = mine.value.ornament?.kind;
-      const allowedKinds = ownKind && !opened.allowedKinds.includes(ownKind)
-        ? [...opened.allowedKinds, ownKind]
-        : opened.allowedKinds;
-      mine.value = { ...mine.value, allowedKinds };
+      if (!props.locked) {
+        const ownKind = mine.value.ornament?.kind;
+        const allowedKinds = ownKind && !opened.allowedKinds.includes(ownKind)
+          ? [...opened.allowedKinds, ownKind]
+          : opened.allowedKinds;
+        mine.value = { ...mine.value, allowedKinds };
+      }
     }
     return opened?.kind ?? null;
   };
@@ -197,20 +214,29 @@ export function useSeasonTree(props: SeasonTreeProps) {
   };
 
   const toggleHeart = async (id: string) => {
-    const result = await run(() => api.heart(id));
-    if (result) {
-      const ornament = ornaments.get(id);
-      if (ornament) {
-        ornaments.set(id, { ...ornament, hearts: result.hearts });
+    if (hearting.has(id)) {
+      return;
+    }
+    hearting.add(id);
+    try {
+      const result = await run(() => api.heart(id));
+      if (result) {
+        const ornament = ornaments.get(id);
+        if (ornament) {
+          ornaments.set(id, { ...ornament, hearts: result.hearts });
+        }
+        const next = new Set(hearted.value);
+        if (result.hearted) {
+          next.add(id);
+        }
+        else {
+          next.delete(id);
+        }
+        hearted.value = next;
       }
-      const next = new Set(hearted.value);
-      if (result.hearted) {
-        next.add(id);
-      }
-      else {
-        next.delete(id);
-      }
-      hearted.value = next;
+    }
+    finally {
+      hearting.delete(id);
     }
   };
 
@@ -259,6 +285,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
     draft,
     carried,
     error,
+    calendarError,
     busy,
     pokes,
     members: channel.members,
