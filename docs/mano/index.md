@@ -30,12 +30,13 @@ Sritis rodoma **visiems** naudotojams.
 | Pranešimai (varpelis) | `/mano/notifications` | Visi – tik savo pranešimus |
 | [Mano kelias](/mano/kelias) | `/mano/learning` | Visi |
 
-<DocScreenshot name="admin-home" alt="Mano VU SA pradžia: tavo užduotys, greiti veiksmai ir artimiausi posėdžiai" caption="Pradžia – užduotys ir artimiausi tavo posėdžiai vienoje vietoje." href="/mano" />
+<DocScreenshot name="admin-home" alt="Mano VU SA pradžia: tavo užduotys, greiti veiksmai ir artimiausi posėdžiai" caption="Virš tavo užduočių ir artimiausių posėdžių matyti nuotraukos juosta su data ir pasisveikinimu." href="/mano" />
 
 <DocScreenshot name="admin-home-phone" phone alt="Pradžia telefone: užduotys, institucijos ir apatinė juosta su Mano, Užduotys, Veiksmai, Pranešimai ir Meniu" caption="Telefone skiltys ir Veiksmai perkeliami į apatinę juostą." />
 
 Pradžios puslapio turinys priklauso nuo tavo pareigybių: studentų atstovas mato savo institucijų
 posėdžius ir jų užduotis, išteklių valdytojas – tvirtinimo laukiančias rezervacijas.
+Žiemos fonas už sąrašų ir nuorodų plytelių švelniai suliejamas.
 
 **Naujausios naujienos** ir **Artimiausi renginiai** veda į viešą svetainę. Paspaudus įrašą,
 jo viešas puslapis atveriamas tame pačiame naršyklės skirtuke; atgal galima grįžti naršyklės mygtuku.

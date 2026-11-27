@@ -175,7 +175,7 @@
         ref="tabsNav"
         :class="[
           'sticky top-[var(--shell-chrome-height,0px)] z-30 mt-8 hidden shadow-[inset_0_-1px_var(--border)] md:block',
-          'bg-background/95 backdrop-blur-sm [.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none',
+          'bg-transparent backdrop-blur-sm [.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none',
         ]"
         :aria-label="$t('Įrašo skyriai')"
       >

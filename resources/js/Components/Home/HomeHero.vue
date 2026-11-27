@@ -2,7 +2,7 @@
   <!-- Edge to edge across the scroll area (100cqw of the shell's container), straight under the
        chrome; the text keeps the page measure. -->
   <section
-    class="relative isolate ml-[calc(50%-50cqw)] flex min-h-32 w-[100cqw] flex-col overflow-hidden bg-background text-foreground -mt-4 sm:min-h-36 md:-mt-6"
+    class="relative isolate ml-[calc(50%-50cqw)] flex min-h-36 w-[100cqw] flex-col overflow-hidden bg-background text-foreground -mt-4 sm:min-h-40 md:-mt-6"
     data-slot="home-hero"
   >
     <img

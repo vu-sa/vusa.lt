@@ -20,7 +20,7 @@
       />
     </template>
 
-    <CollectionRowList :items="visibleMeetings" frame="box" :item-key="meeting => meeting.id" data-slot="upcoming-meetings">
+    <CollectionRowList :items="visibleMeetings" frame="box" :item-key="meeting => meeting.id" class="backdrop-blur-sm" data-slot="upcoming-meetings">
       <template #default="{ item: meeting }">
         <UpcomingMeetingRow :meeting />
       </template>

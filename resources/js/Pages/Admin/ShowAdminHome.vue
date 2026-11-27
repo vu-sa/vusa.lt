@@ -1,5 +1,8 @@
 <template>
-  <OverviewPage :title="$t('Mano VU SA')">
+  <OverviewPage
+    :title="$t('Mano VU SA')"
+    class="[&_:is([data-slot=collection-row-list],[data-slot=navigation-tiles-frame],[data-slot=overview-status-list]>ul)]:backdrop-blur-sm"
+  >
     <template #hero>
       <HomeHero :greeting :image="heroImage">
         <template v-if="season && weatherOn" #meta>
