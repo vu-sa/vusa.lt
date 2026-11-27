@@ -40,6 +40,10 @@
           <stop offset="1" stop-color="#fff6d8" stop-opacity="0" />
         </radialGradient>
       </template>
+      <!-- A raster logo etched in frost: its ink turned white. -->
+      <filter v-if="finish === 'crystal' && shape.raster" :id="`${uid}-frost`">
+        <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.85 0" />
+      </filter>
     </defs>
 
     <!-- Painted plywood: the cut edge peeking out below, the face, the logo painted over the grain. -->
@@ -50,6 +54,7 @@
         <path :d="GRAIN" fill="none" :stroke="WOOD.grain" stroke-width="0.45" opacity="0.5" />
         <g :transform="placed" opacity="0.93">
           <path v-for="(paint, i) in shape.paths" :key="i" :d="paint.d" :fill="paintFill(paint.fill)" />
+          <image v-if="shape.raster" :href="shape.raster" :width="shape.width" :height="shape.height" preserveAspectRatio="none" />
         </g>
         <path :d="GRAIN" fill="none" :stroke="WOOD.grainDark" stroke-width="0.35" opacity="0.18" />
       </g>
@@ -74,6 +79,7 @@
             :stroke-width="0.45 / fit"
             opacity="0.95"
           />
+          <image v-if="shape.raster" :href="shape.raster" :width="shape.width" :height="shape.height" preserveAspectRatio="none" opacity="0.95" />
         </g>
         <path d="M-44 34 30 -12 37 -5 -37 41Z" fill="white" opacity="0.28" />
         <path d="M-44 44 30 -2 32 0 -42 46Z" fill="white" opacity="0.2" />
@@ -89,6 +95,7 @@
       <g :clip-path="`url(#${uid})`">
         <g :transform="placed" opacity="0.9">
           <path v-for="(paint, i) in shape.paths" :key="i" :d="paint.d" :fill="paintFill(paint.fill)" />
+          <image v-if="shape.raster" :href="shape.raster" :width="shape.width" :height="shape.height" preserveAspectRatio="none" />
         </g>
         <!-- The glaze: rounded shading toward the edges, a soft gloss and one crisp highlight. -->
         <path :transform="placed" :d="shape.outline" fill="none" stroke="#9c9282" :stroke-width="5 / fit" opacity="0.22" />
@@ -116,6 +123,7 @@
             stroke="#3a3a3c"
             :stroke-width="0.35 / fit"
           />
+          <image v-if="shape.raster" :href="shape.raster" :width="shape.width" :height="shape.height" preserveAspectRatio="none" opacity="0.82" />
         </g>
         <!-- Light through the glass, brightest in the middle, and the ripples of hand-rolled sheet. -->
         <rect x="-40" y="-10" width="80" height="80" :fill="`url(#${uid}-light)`" />
@@ -142,6 +150,7 @@
             stroke="#8fb5cc"
             :stroke-width="0.5 / fit"
           />
+          <image v-if="shape.raster" :href="shape.raster" :width="shape.width" :height="shape.height" preserveAspectRatio="none" :filter="`url(#${uid}-frost)`" />
         </g>
       </g>
       <path :transform="placed" :d="shape.outline" fill="none" stroke="#9fc3d9" :stroke-width="0.8 / fit" />
@@ -197,5 +206,5 @@ const SEEDS = [[-14, 12], [9, 8], [-5, 22], [16, 26], [-19, 33], [4, 37], [-9, 4
 const fit = computed(() => Math.min(56 / (shape.value.width + 10), 50 / (shape.value.height + 10)));
 
 // Centred on the string, with the screw eye biting into the top of the cut.
-const placed = computed(() => `translate(${(-shape.value.width * fit.value) / 2} ${4.6 - shape.value.hang * fit.value}) scale(${fit.value})`);
+const placed = computed(() => `translate(${-(shape.value.hangX ?? shape.value.width / 2) * fit.value} ${4.6 - shape.value.hang * fit.value}) scale(${fit.value})`);
 </script>

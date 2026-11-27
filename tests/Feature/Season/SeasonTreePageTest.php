@@ -31,7 +31,7 @@ test('a plain member opens the current tree during the season', function (): voi
             ->where('year', 2026)
             ->where('locked', false)
             ->whereType('emblems', 'array')
-            ->has('emblems.logo-turtle', fn (Assert $emblem) => $emblem
+            ->has('emblems.logo-coins', fn (Assert $emblem) => $emblem
                 ->whereType('name', 'string')
                 ->whereType('description', 'string')
                 ->whereType('hung', 'string|null')));

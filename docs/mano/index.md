@@ -93,7 +93,7 @@ Paspaudus vidurinį girliandos žaisliuką, žaisliuką telefone po antrašte ar
 
 ### Bendra eglutė {#eglute}
 
-Eglutė (`/mano/eglute`) bendra visiems prisijungusiems nariams. Ji pasiekiama iš Pradžios ir paskyros meniu. Kiekvienas gali pakabinti vieną žaisliuką: stiklinį burbulą (vienos arba dviejų susiliejančių spalvų), šiaudinuką, aukštą šiaudinuką, šiaudinį sodą, popierinę žvaigždę, veltinio pirštinę, keraminį varpelį, medinį paukštelį, iškart prieinamą VU SA žaisliuką, pavyzdžiui, Klėją su Kalėdų kepure, arba iš advento kalendoriaus gautą istorinį VU SA ženkliuką. Žaisliuką galima perkabinti iki eglutės uždarymo.
+Eglutė (`/mano/eglute`) bendra visiems prisijungusiems nariams. Ji pasiekiama iš Pradžios ir paskyros meniu. Kiekvienas gali pakabinti vieną žaisliuką: stiklinį burbulą (vienos arba dviejų susiliejančių spalvų), šiaudinuką, aukštą šiaudinuką, šiaudinį sodą, popierinę žvaigždę, veltinio pirštinę, keraminį varpelį, medinį paukštelį, iškart prieinamą VU SA žaisliuką, pavyzdžiui, COINS obuolį, studentų klubo ar iniciatyvos ženklą (skiltis „Klubų ir iniciatyvų žaisliukai“), pavyzdžiui, ESN žvaigždę ar Kendo klubo herbą, arba iš advento kalendoriaus gautą istorinį VU SA ženkliuką. Žaisliuką galima perkabinti iki eglutės uždarymo.
 
 Eglutė gyva: matyti, kas šiuo metu ją žiūri, kaip kiti neša ir kabina žaisliukus, o nauji sveikinimai ir širdelės atsiranda neperkrovus puslapio. Pažymėjus **Apsimesti vėžliuku**, kiti, kai neši ar paliesi žaisliuką, mato vėžliuką, o ne tavo vardą ir nuotrauką; sąraše „Dabar žiūri“ lieki savimi. Pasirinkimas įsimenamas.
 
@@ -109,7 +109,7 @@ Sniegas ant šakų kaupiasi sezonui einant. Gruodžio 25 d. eglutė uždaroma: �
 
 ### Advento kalendorius ir puošmenos {#advento-kalendorius}
 
-Eglutės puslapyje yra **advento kalendorius**. Nuo gruodžio 1 d. kasdien gali atverti tos dienos dureles, jei už jų jau yra ženkliukas. Jis atsiranda žaisliukų dėžutėje, skiltyje „Istoriniai VU SA ženkliukai“. Prie neatidarytų durelių rodoma jų atidarymo data, o prie dar ruošiamų ženkliukų rodoma „Netrukus“. Praleistas dureles gali atidaryti iki sezono pabaigos. Jau pakabintą istorinį ženkliuką gali vėl rinktis iš dėžutės, net jei jo durelės uždarytos. Kol turi neatidarytų durelių, Pradžioje šalia kelio į eglutę tai primenama.
+Eglutės puslapyje yra **advento kalendorius**. Nuo gruodžio 1 d. kasdien gali atverti tos dienos dureles – už kiekvienų laukia istorinis VU SA ženkliukas, pavyzdžiui, KnF pelėda ar VU SA OC tigras. Už paskutiniųjų, 24-ųjų, durelių laukia Klėja su Kalėdų kepure. Jis atsiranda žaisliukų dėžutėje, skiltyje „Istoriniai VU SA ženkliukai“. Prie neatidarytų durelių rodoma jų atidarymo data. Praleistas dureles gali atidaryti iki sezono pabaigos. Jau pakabintą istorinį ženkliuką gali vėl rinktis iš dėžutės, net jei jo durelės uždarytos. Kol turi neatidarytų durelių, Pradžioje šalia kelio į eglutę tai primenama.
 
 Žaisliuką galima papuošti: VU SA ženklui pasirinkti medžiagą, bet kuriam žaisliukui – siūlą ir kortelės rėmelį. Dažyta fanera, virvutė ir šiaudinukų rėmelis skirti visiems. Kitos puošmenos atrakinamos ir lieka atrakintos visam sezonui:
 

@@ -60,6 +60,7 @@ return [
         'choose_description' => 'Rinkis iš klasikinių ir VU SA žaisliukų. Istoriniai VU SA ženklai – tik iš advento kalendoriaus. Medžiagas, siūlus ir kortelės rėmelius atrakinsi, kai bus atnaujinta institucijų veikla: užregistruoti posėdžiai ar pranešta, kad jų nebuvo.',
         'category_classic' => 'Žaisliukai',
         'category_vusa' => 'VU SA žaisliukai',
+        'category_clubs' => 'Klubų ir iniciatyvų žaisliukai',
         'category_historic' => 'Istoriniai VU SA ženkliukai',
         'coming_soon' => 'Netrukus',
         'greeting_write' => 'Parašyti sveikinimą',

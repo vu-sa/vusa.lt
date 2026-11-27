@@ -2,8 +2,8 @@ import type { LogoOrnamentKind } from './types';
 
 // Mirrors AdventCalendar::ROSTER for Storybook.
 export const sampleAdventRoster = [
-  'logo-knf', 'logo-mf', 'logo-varna', 'logo-gmc', 'logo-if', 'logo-tf',
-  'logo-filf', 'logo-vm', 'logo-tspmi', 'logo-ff', 'logo-gmf', 'logo-vm-sa',
-  'logo-saziningai', 'logo-csklp', 'logo-efsa', 'logo-filf-sa', 'logo-filf-lape', 'logo-fsf-sa',
-  'logo-kf-sa', 'logo-mif-sa', 'logo-susa', 'logo-uki', null, null,
+  'logo-knf', 'logo-kf-sa', 'logo-tf', 'logo-varna', 'logo-vm-sa', 'logo-ff-laidas',
+  'logo-if', 'logo-gmc', 'logo-startfm', 'logo-ff', 'logo-csklp', 'logo-filf-sa',
+  'logo-gmf', 'logo-filf', 'logo-tspmi', 'logo-filf-lape', 'logo-mif-sa', 'logo-khf',
+  'logo-mf', 'logo-susa', 'logo-saoc', 'logo-uki', 'logo-efsa', 'logo-turtle',
 ] as const satisfies readonly (LogoOrnamentKind | null)[];

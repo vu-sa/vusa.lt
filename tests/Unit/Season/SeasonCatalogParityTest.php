@@ -60,17 +60,31 @@ test('classics and the open logos are available without the calendar', function 
         ->and(quotedIn($open[1]))->toBe(ResolveOrnamentKinds::OPEN_LOGOS);
 });
 
-test('the calendar logos fill the first doors in order and the last two are empty', function (): void {
+test('the calendar puts each calendar logo behind exactly one door', function (): void {
     preg_match('/export const sampleAdventRoster = (\[[^\]]*\])/', seasonSource('sampleAdventRoster.ts'), $mirror);
     preg_match_all("/'logo-[a-z-]+'|\bnull\b/", $mirror[1], $matches);
     $slots = array_map(fn (string $slot): ?string => $slot === 'null' ? null : trim($slot, "'"), $matches[0]);
-    $expected = [...ResolveOrnamentKinds::CALENDAR_LOGOS, ...array_fill(0, AdventCalendar::DOORS - count(ResolveOrnamentKinds::CALENDAR_LOGOS), null)];
+    $roster = array_values(AdventCalendar::ROSTER);
 
-    expect(AdventCalendar::kinds())->toBe(ResolveOrnamentKinds::CALENDAR_LOGOS)
-        ->and(array_keys(AdventCalendar::ROSTER))->toBe(range(1, AdventCalendar::DOORS))
-        ->and(array_values(AdventCalendar::ROSTER))->toBe($expected)
-        ->and($slots)->toBe($expected);
+    expect(AdventCalendar::kinds())->toEqualCanonicalizing(ResolveOrnamentKinds::CALENDAR_LOGOS);
+    expect(array_keys(AdventCalendar::ROSTER))->toBe(range(1, AdventCalendar::DOORS));
+    expect($roster)->toBe(AdventCalendar::kinds());
+    expect($slots)->toBe($roster);
 });
+
+test('the featured ornaments unlock on their scheduled days', function (int $day, string $kind): void {
+    expect(AdventCalendar::kindFor($day))->toBe($kind);
+})->with([
+    'pelėda' => [1, 'logo-knf'],
+    'KF SA' => [2, 'logo-kf-sa'],
+    'varna' => [4, 'logo-varna'],
+    'FF SA laidas' => [6, 'logo-ff-laidas'],
+    'peliukas' => [7, 'logo-if'],
+    'robotukas' => [10, 'logo-ff'],
+    'bebras' => [13, 'logo-gmf'],
+    'lapė' => [16, 'logo-filf-lape'],
+    'Klėja' => [24, 'logo-turtle'],
+]);
 
 test('the VU SA bauble offers the same colourways on both sides', function (): void {
     preg_match('/export const VUSA_BAUBLE = \\[(.*?)\\] as const;/s', seasonSource('types.ts'), $mirror);

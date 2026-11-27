@@ -46,11 +46,6 @@ return new class extends Migration
             'description' => ['lt' => 'Du susikabinę kampai (?) iš istorinio TSPMI SA ženklo.', 'en' => 'Two interlocking corners (?) from the historic TSPMI SA logo.'],
             'hung_line' => ['lt' => 'pakabino TSPMI ženklą', 'en' => 'hung the TSPMI sign'],
         ],
-        'vm' => [
-            'name' => ['lt' => 'Istorinis TVM SA ženklas Nr. 1', 'en' => 'Historic TVM SA badge No. 1'],
-            'description' => ['lt' => 'Raudonas ovalas su auksinėmis TVM SA raidėmis.', 'en' => 'The red oval with gold TVM SA letters.'],
-            'hung_line' => ['lt' => 'pakabino TVM ženklą', 'en' => 'hung the TVM badge'],
-        ],
         'vm-sa' => [
             'name' => ['lt' => 'Istorinis TVM SA rombas', 'en' => 'Historic TVM SA diamond'],
             'description' => ['lt' => 'Geltonas rombas su TVM SA užrašu.', 'en' => 'The yellow diamond sign of TVM SA.'],
@@ -101,14 +96,9 @@ return new class extends Migration
             'description' => ['lt' => 'MIDI raidės su strėle.', 'en' => 'The MIDI letters with their arrow.'],
             'hung_line' => ['lt' => 'pakabino MIDI ženklą', 'en' => 'hung the MIDI sign'],
         ],
-        'saziningai' => [
-            'name' => ['lt' => 'Sąžiningai', 'en' => 'Sąžiningai'],
-            'description' => ['lt' => 'Du studentai su studentų kepurėmis iš akcijos „Sąžiningai“ – vienas ilga nosimi. Neilgai gyvavęs logotipas.', 'en' => 'Two students in student caps from the Sąžiningai ("Honestly") campaign, one with a long nose. A short-lived logo.'],
-            'hung_line' => ['lt' => 'pakabino „Sąžiningai“ studentus', 'en' => 'hung the Sąžiningai students'],
-        ],
         'turtle' => [
             'name' => ['lt' => 'Klėja su Kalėdų kepure', 'en' => 'Klėja in a Santa hat'],
-            'description' => ['lt' => 'VU SA vėžlė Klėja su raudona Kalėdų senelio kepure.', 'en' => 'Klėja, the VU SA turtle, in a red Santa hat.'],
+            'description' => ['lt' => 'VU SA vėžliukė Klėja su Kalėdų senelio kepure. Logotipu ji niekada nebuvo, tačiau pati yra gyva istorija.', 'en' => 'Klėja, the VU SA turtle, in a Santa hat. She was never a logo, but she is living history herself.'],
             'hung_line' => ['lt' => 'pakabino Klėją', 'en' => 'hung Klėja'],
         ],
         'efsa' => [
@@ -125,11 +115,6 @@ return new class extends Migration
             'name' => ['lt' => 'Filologų lapė', 'en' => 'Philologists\' fox'],
             'description' => ['lt' => 'Koralinė lapė su lapų uodega iš filologų ženklo.', 'en' => 'The coral fox with a leafy tail from the philologists\' sign.'],
             'hung_line' => ['lt' => 'pakabino filologų lapę', 'en' => 'hung the philologists\' fox'],
-        ],
-        'fsf-sa' => [
-            'name' => ['lt' => 'FsF SA', 'en' => 'FsF SA'],
-            'description' => ['lt' => 'Raudona ir mėlyna Filosofijos fakulteto SA ženklo dalys.', 'en' => 'The red and blue blocks of the Faculty of Philosophy SA sign.'],
-            'hung_line' => ['lt' => 'pakabino FsF SA ženklą', 'en' => 'hung the FsF SA sign'],
         ],
         'kf-sa' => [
             'name' => ['lt' => 'KF SA', 'en' => 'KF SA'],
@@ -150,6 +135,101 @@ return new class extends Migration
             'name' => ['lt' => 'VU SA UKI', 'en' => 'VU SA UKI'],
             'description' => ['lt' => 'Juodas burbulas su raudonu VU SA ir baltu UKI.', 'en' => 'A black blob with red VU SA and white UKI.'],
             'hung_line' => ['lt' => 'pakabino VU SA UKI ženklą', 'en' => 'hung the VU SA UKI sign'],
+        ],
+        'khf' => [
+            'name' => ['lt' => 'KHF lapė', 'en' => 'KHF fox'],
+            'description' => ['lt' => 'Lapė su VU KHF megztiniu iš istorinio Kauno humanitarinio fakulteto ženklo.', 'en' => 'A fox in a VU KHF jumper from the historic Kaunas Faculty of Humanities sign.'],
+            'hung_line' => ['lt' => 'pakabino KHF lapę', 'en' => 'hung the KHF fox'],
+        ],
+        'saoc' => [
+            'name' => ['lt' => 'VU SA OC tigras', 'en' => 'VU SA OC tiger'],
+            'description' => ['lt' => 'Tigro snukis iš istorinio VU SA OC ženklo.', 'en' => 'The tiger\'s face from the historic VU SA OC sign.'],
+            'hung_line' => ['lt' => 'pakabino VU SA OC tigrą', 'en' => 'hung the VU SA OC tiger'],
+        ],
+        'ff-laidas' => [
+            'name' => ['lt' => 'FF SA laidas', 'en' => 'FF SA cord'],
+            'description' => ['lt' => 'Istorinis FF SA ženklas: „ffsa“, parašyta elektros laidu su kištukais abiejuose galuose.', 'en' => 'The historic FF SA sign: "ffsa" written as an electric cord with a plug at each end.'],
+            'hung_line' => ['lt' => 'pakabino FF SA laidą', 'en' => 'hung the FF SA cord'],
+        ],
+        'ff-lempute' => [
+            'name' => ['lt' => 'FFSA lemputė', 'en' => 'FFSA light bulb'],
+            'description' => ['lt' => 'Istorinis FFSA ženklas su kaitrine lempute vietoj S.', 'en' => 'The historic FFSA sign with a light bulb in place of the S.'],
+            'hung_line' => ['lt' => 'pakabino FFSA lemputę', 'en' => 'hung the FFSA light bulb'],
+        ],
+        'startfm' => [
+            'name' => ['lt' => 'Start FM', 'en' => 'Start FM'],
+            'description' => ['lt' => 'Studentų radijo „Start FM“ ženklas.', 'en' => 'The sign of the student radio Start FM.'],
+            'hung_line' => ['lt' => 'pakabino Start FM', 'en' => 'hung Start FM'],
+        ],
+        'antroklubas' => [
+            'name' => ['lt' => 'Antro klubas', 'en' => 'Antro klubas'],
+            'description' => ['lt' => 'Žydras „Antro klubas“ ženklas geltonomis raidėmis.', 'en' => 'The teal Antro klubas sign with yellow letters.'],
+            'hung_line' => ['lt' => 'pakabino Antro klubo ženklą', 'en' => 'hung the Antro klubas sign'],
+        ],
+        'esn' => [
+            'name' => ['lt' => 'ESN VU žvaigždė', 'en' => 'ESN VU star'],
+            'description' => ['lt' => 'Spalvota ESN žvaigždė.', 'en' => 'The colourful ESN star.'],
+            'hung_line' => ['lt' => 'pakabino ESN žvaigždę', 'en' => 'hung the ESN star'],
+        ],
+        'kuratoriai' => [
+            'name' => ['lt' => 'Kuratorių ranka', 'en' => 'Mentors\' hand'],
+            'description' => ['lt' => '„Viskas gerai“ ranka iš VU SA kuratorių ženklo.', 'en' => 'The OK hand from the VU SA mentors\' sign.'],
+            'hung_line' => ['lt' => 'pakabino kuratorių ranką', 'en' => 'hung the mentors\' hand'],
+        ],
+        'saziningai-sirdis' => [
+            'name' => ['lt' => 'Sąžiningai širdis', 'en' => 'Sąžiningai heart'],
+            'description' => ['lt' => 'Širdis su ranka iš akcijos „Sąžiningai“ ženklo.', 'en' => 'A heart with a hand from the Sąžiningai ("Honestly") campaign sign.'],
+            'hung_line' => ['lt' => 'pakabino „Sąžiningai“ širdį', 'en' => 'hung the Sąžiningai heart'],
+        ],
+        'debatai' => [
+            'name' => ['lt' => 'VU debatų klubas', 'en' => 'VU Debate Society'],
+            'description' => ['lt' => 'Violetinis VU debatų klubo ženklas su dviem kardais, plunksna ir knyga.', 'en' => 'The purple VU Debate Society sign with two swords, a pen and a book.'],
+            'hung_line' => ['lt' => 'pakabino debatų klubo ženklą', 'en' => 'hung the Debate Society sign'],
+        ],
+        'siff' => [
+            'name' => ['lt' => 'SIFF jautis', 'en' => 'SIFF bull'],
+            'description' => ['lt' => 'Mėlynas jautis iš SIFF ženklo.', 'en' => 'The blue bull from the SIFF sign.'],
+            'hung_line' => ['lt' => 'pakabino SIFF jautį', 'en' => 'hung the SIFF bull'],
+        ],
+        'smms' => [
+            'name' => ['lt' => 'SMMS kubai', 'en' => 'SMMS cubes'],
+            'description' => ['lt' => 'Raudoni ir geltoni SMMS kubai.', 'en' => 'The red and yellow SMMS cubes.'],
+            'hung_line' => ['lt' => 'pakabino SMMS kubus', 'en' => 'hung the SMMS cubes'],
+        ],
+        'ekologiska' => [
+            'name' => ['lt' => '(EKO) LOGIŠKA', 'en' => '(EKO) LOGIŠKA'],
+            'description' => ['lt' => 'Tvarumo ambasadorių galva su vingiuota mintimi ir „(EKO) LOGIŠKA“.', 'en' => 'The sustainability ambassadors\' head with a winding thought and "(EKO) LOGIŠKA".'],
+            'hung_line' => ['lt' => 'pakabino (EKO) LOGIŠKA ženklą', 'en' => 'hung the (EKO) LOGIŠKA sign'],
+        ],
+        'uygl' => [
+            'name' => ['lt' => 'UYGL', 'en' => 'UYGL'],
+            'description' => ['lt' => 'Spalvoti spinduliai ir UYGL raidės.', 'en' => 'Coloured rays and the UYGL letters.'],
+            'hung_line' => ['lt' => 'pakabino UYGL ženklą', 'en' => 'hung the UYGL sign'],
+        ],
+        'kendo' => [
+            'name' => ['lt' => 'VU Kendo klubas', 'en' => 'VU Kendo club'],
+            'description' => ['lt' => 'Vilniaus universiteto Kendo klubo herbas, „anno 2008“.', 'en' => 'The crest of the Vilnius University Kendo club, "anno 2008".'],
+            'hung_line' => ['lt' => 'pakabino Kendo klubo herbą', 'en' => 'hung the Kendo club crest'],
+        ],
+        'jek' => [
+            'name' => ['lt' => 'JEK ženklas', 'en' => 'JEK sign'],
+            'description' => ['lt' => 'Raudonas JEK ženklas su vėjo malūnu ir klaustuku.', 'en' => 'The red JEK sign with a wind turbine and a question mark.'],
+            'hung_line' => ['lt' => 'pakabino JEK ženklą', 'en' => 'hung the JEK sign'],
+        ],
+        'rasytojai' => [
+            'name' => ['lt' => 'Rašytojų klubo lankas', 'en' => 'Writers\' club bow'],
+            'description' => ['lt' => 'Lankas su strėle, kurios smaigalys – plunksna, iš Rašytojų klubo ženklo.', 'en' => 'A bow with an arrow tipped by a pen nib, from the Writers\' club sign.'],
+            'hung_line' => ['lt' => 'pakabino Rašytojų klubo lanką', 'en' => 'hung the Writers\' club bow'],
+        ],
+        'zurnalistai' => [
+            'name' => ['lt' => 'Žurnalistų plunksna', 'en' => 'Journalists\' nib'],
+            'description' => ['lt' => 'Plunksnos smaigalys rate iš žurnalistų ženklo.', 'en' => 'A pen nib in a ring from the journalists\' sign.'],
+            'hung_line' => ['lt' => 'pakabino žurnalistų plunksną', 'en' => 'hung the journalists\' nib'],
+        ],
+        'be-etikeciu' => [
+            'name' => ['lt' => 'Be etikečių žirklės', 'en' => 'Be etikečių scissors'],
+            'description' => ['lt' => 'Spalvotos žirklės iš akcijos „Be etikečių“ ženklo.', 'en' => 'The colourful scissors from the Be etikečių ("No labels") campaign sign.'],
+            'hung_line' => ['lt' => 'pakabino „Be etikečių“ žirkles', 'en' => 'hung the Be etikečių scissors'],
         ],
     ];
 

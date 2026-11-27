@@ -74,15 +74,6 @@ describe('doors', function (): void {
         $this->assertDatabaseCount('advent_doors', 0);
     })->with(['tomorrow' => 11, 'past the calendar' => 25]);
 
-    test('empty doors stay shut once their date has come', function (int $day): void {
-        $this->travelTo(CarbonImmutable::parse('2026-12-24 18:00:00', 'Europe/Vilnius'));
-
-        asUser(User::factory()->create())->postJson(route('api.v1.admin.seasonTree.doors.open', [2026, $day]))
-            ->assertUnprocessable()->assertJsonValidationErrors('day');
-
-        $this->assertDatabaseCount('advent_doors', 0);
-    })->with([23, 24]);
-
     test('doors open only in the current season', function (string $date, int $year): void {
         $this->travelTo(CarbonImmutable::parse($date, 'Europe/Vilnius'));
 
@@ -118,7 +109,7 @@ describe('doors', function (): void {
 
     test('the page lists every door, keeping unopened ones a surprise', function (): void {
         $user = User::factory()->create();
-        AdventDoor::factory()->for($user)->create(['day' => 3]);
+        AdventDoor::factory()->for($user)->create(['day' => 4]);
         $other = User::factory()->create();
         AdventDoor::factory()->for($other)->create(['day' => 2]);
         TreeOrnament::factory()->for($other)->create(['kind' => 'logo-knf', 'color' => null]);
@@ -126,17 +117,16 @@ describe('doors', function (): void {
         asUser($user)->get(route('seasonTree.show'))->assertOk()->assertInertia(fn (Assert $page) => $page
             ->where('advent.today', 10)
             ->has('advent.doors', 24)
-            ->where('advent.doors.2', ['day' => 3, 'kind' => 'logo-varna', 'opensAt' => '2026-12-03T00:00:00+02:00', 'opened' => true, 'empty' => false])
+            ->where('advent.doors.3', ['day' => 4, 'kind' => 'logo-varna', 'opensAt' => '2026-12-04T00:00:00+02:00', 'opened' => true, 'empty' => false])
             ->where('advent.doors.0.kind', null)
-            ->where('advent.doors.3.kind', null)
+            ->where('advent.doors.1.kind', null)
             ->has('emblems.logo-coins')
             ->has('emblems.logo-varna')
             ->has('emblems.logo-knf')
-            ->missing('emblems.logo-mf')
-            ->missing('emblems.logo-uki')
-            ->where('advent.doors.22.empty', true)
+            ->missing('emblems.logo-kf-sa')
+            ->missing('emblems.logo-filf-sa')
             ->whereContains('mine.allowedKinds', ['logo-varna', 'logo-coins'])
-            ->where('mine.allowedKinds', fn ($kinds): bool => ! $kinds->contains('logo-mf')));
+            ->where('mine.allowedKinds', fn ($kinds): bool => ! $kinds->contains('logo-kf-sa')));
     });
 
     test('a hung calendar kind remains selectable even without its door', function (): void {

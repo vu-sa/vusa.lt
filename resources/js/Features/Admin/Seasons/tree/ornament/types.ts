@@ -1,9 +1,12 @@
 export const LOGO_KINDS = [
-  'logo-chgidk', 'logo-coins', 'logo-csklp', 'logo-efsa', 'logo-ff', 'logo-fiesta',
-  'logo-filf', 'logo-filf-lape', 'logo-filf-sa', 'logo-fsf-sa', 'logo-gmc', 'logo-gmf',
-  'logo-if', 'logo-kd', 'logo-kf-sa', 'logo-knf', 'logo-kodi', 'logo-mf',
-  'logo-midi', 'logo-mif-sa', 'logo-saziningai', 'logo-susa', 'logo-tf', 'logo-tspmi',
-  'logo-turtle', 'logo-uki', 'logo-varna', 'logo-vm', 'logo-vm-sa',
+  'logo-antroklubas', 'logo-be-etikeciu', 'logo-chgidk', 'logo-coins', 'logo-csklp', 'logo-debatai',
+  'logo-efsa', 'logo-ekologiska', 'logo-esn', 'logo-ff', 'logo-ff-laidas', 'logo-ff-lempute',
+  'logo-fiesta', 'logo-filf', 'logo-filf-lape', 'logo-filf-sa', 'logo-gmc', 'logo-gmf',
+  'logo-if', 'logo-jek', 'logo-kd', 'logo-kendo', 'logo-kf-sa', 'logo-khf',
+  'logo-knf', 'logo-kodi', 'logo-kuratoriai', 'logo-mf', 'logo-midi', 'logo-mif-sa',
+  'logo-rasytojai', 'logo-saoc', 'logo-saziningai-sirdis', 'logo-siff', 'logo-smms', 'logo-startfm',
+  'logo-susa', 'logo-tf', 'logo-tspmi', 'logo-turtle', 'logo-uki', 'logo-uygl',
+  'logo-varna', 'logo-vm-sa', 'logo-zurnalistai',
 ] as const;
 
 export type LogoOrnamentKind = typeof LOGO_KINDS[number];
@@ -16,12 +19,23 @@ export const isLogoKind = (kind: string): kind is LogoOrnamentKind => LOGO_KINDS
 export const ALL_KINDS: OrnamentKind[] = ['bulb', 'bulb-vusa', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird', ...LOGO_KINDS];
 
 export const OPEN_LOGO_KINDS = [
-  'logo-turtle', 'logo-chgidk', 'logo-midi', 'logo-coins', 'logo-fiesta', 'logo-kd', 'logo-kodi',
+  'logo-chgidk', 'logo-midi', 'logo-coins', 'logo-fiesta', 'logo-kd', 'logo-kodi',
+  'logo-ff-lempute', 'logo-antroklubas', 'logo-esn', 'logo-kuratoriai', 'logo-saziningai-sirdis', 'logo-debatai',
+  'logo-siff', 'logo-smms', 'logo-ekologiska', 'logo-uygl', 'logo-kendo', 'logo-jek',
+  'logo-rasytojai', 'logo-zurnalistai', 'logo-be-etikeciu',
 ] as const satisfies readonly LogoOrnamentKind[];
+
+/** Open logos of clubs and initiatives, grouped apart from VU SA's own in the picker. */
+const CLUB_LOGO_KINDS: readonly LogoOrnamentKind[] = [
+  'logo-antroklubas', 'logo-esn', 'logo-kuratoriai', 'logo-saziningai-sirdis', 'logo-debatai', 'logo-siff',
+  'logo-smms', 'logo-ekologiska', 'logo-uygl', 'logo-kendo', 'logo-jek', 'logo-rasytojai',
+  'logo-zurnalistai', 'logo-be-etikeciu',
+];
 
 export const ORNAMENT_CATEGORIES: { key: string; kinds: OrnamentKind[] }[] = [
   { key: 'classic', kinds: ['bulb', 'straw', 'straw-tall', 'straw-garden', 'wood-bird', 'paper-star', 'felt-mitten', 'ceramic-bell'] },
-  { key: 'vusa', kinds: ['bulb-vusa', ...OPEN_LOGO_KINDS] },
+  { key: 'vusa', kinds: ['bulb-vusa', ...OPEN_LOGO_KINDS.filter(kind => !CLUB_LOGO_KINDS.includes(kind))] },
+  { key: 'clubs', kinds: [...CLUB_LOGO_KINDS] },
 ];
 
 /** Glass baubles: the plain one in any colour, the VU SA one in its brand colourways. */

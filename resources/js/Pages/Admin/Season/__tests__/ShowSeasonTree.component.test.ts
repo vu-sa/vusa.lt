@@ -122,6 +122,7 @@ describe('ShowSeasonTree', () => {
     await wrapper.get('[data-slot="ornament-box"]').trigger('click');
     expect(wrapper.findAll('[data-category="classic"] button[data-kind]')).toHaveLength(8);
     expect(wrapper.findAll('[data-category="vusa"] button[data-kind]')).toHaveLength(8);
+    expect(wrapper.findAll('[data-category="clubs"] button[data-kind]')).toHaveLength(14);
 
     const historic = wrapper.get('[data-category="historic"]');
     expect(historic.findAll('button[data-kind]').map(option => option.attributes('data-kind'))).toEqual(['logo-varna']);
@@ -208,10 +209,10 @@ describe('ShowSeasonTree', () => {
   });
 
   it('offers only the earned looks, saying exactly what a locked one still needs', async () => {
-    const wrapper = mountPage({ rewards, mine: { ornament: null, allowedKinds: ['bulb', 'logo-turtle'], allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null } });
+    const wrapper = mountPage({ rewards, mine: { ornament: null, allowedKinds: ['bulb', 'logo-coins'], allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null } });
     await wrapper.find('[data-slot="ornament-box"]').trigger('click');
     expect(wrapper.find('[data-category="historic"]').exists()).toBe(false);
-    await wrapper.get('[data-slot="ornament-chooser"] button[data-kind="logo-turtle"]').trigger('click');
+    await wrapper.get('[data-slot="ornament-chooser"] button[data-kind="logo-coins"]').trigger('click');
     const option = (look: string, value: string) => wrapper.find(`[data-look="${look}"] [data-option="${value}"]`);
 
     await option('finish', 'gilded').trigger('click');

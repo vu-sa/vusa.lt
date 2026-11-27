@@ -60,6 +60,7 @@ return [
         'choose_description' => 'Pick from classic and VU SA ornaments. Historic VU SA logos come only from the advent calendar. Materials, strings and card borders unlock once institution activity is up to date: meetings recorded, or reported that none took place.',
         'category_classic' => 'Ornaments',
         'category_vusa' => 'VU SA ornaments',
+        'category_clubs' => 'Club and initiative ornaments',
         'category_historic' => 'Historic VU SA badges',
         'coming_soon' => 'Coming soon',
         'greeting_write' => 'Write a greeting',
