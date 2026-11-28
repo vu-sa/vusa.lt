@@ -2,7 +2,7 @@
   <div class="flex flex-col gap-4 md:h-full md:landscape:[@media(max-height:500px)]:h-auto" data-slot="tree-panel">
     <!-- The heading stands on the sky itself; only the working parts get a pane. -->
     <header class="px-1 pb-2 md:px-0" data-slot="tree-header">
-      <Button as-child variant="ghost" size="sm" voice="sentence" class="-ml-2.5 mb-3 gap-1.5">
+      <Button as-child variant="ghost" size="sm" voice="sentence" class="mb-3 gap-1.5">
         <Link :href="backHref" data-slot="tree-back">
           <ArrowLeft class="size-4" aria-hidden="true" />
           {{ $t('season.tree.back') }}
@@ -18,26 +18,41 @@
       <p v-if="locked" class="mt-3 text-sm font-semibold" data-slot="season-tree-status">
         {{ $t('season.tree.locked', { year: String(year) }) }}
       </p>
-      <div v-if="!locked && watchers.length > 0" class="mt-3 flex items-center gap-2" data-slot="tree-watchers">
-        <span class="text-xs text-muted-foreground">{{ $t('season.tree.watching', { count: String(watchers.length) }) }}</span>
-        <UsersAvatarGroup :users="watchers" :max="5" :size="26" :clickable="false" />
+      <div v-if="!locked && shownWatchers.length > 0" class="mt-3 flex items-center gap-2" data-slot="tree-watchers">
+        <span class="text-xs text-muted-foreground">{{ $t('season.tree.watching', { count: String(shownWatchers.length) }) }}</span>
+        <div class="inline-flex flex-row items-center py-0.5" role="group" :aria-label="$t('Naudotojai')">
+          <div
+            v-for="(watcher, index) in visibleWatchers"
+            :key="watcher.id || index"
+            class="relative flex items-center"
+            :class="watcherGapClass(index)"
+            :style="{ zIndex: index + 1 }"
+          >
+            <img
+              v-if="watcher.alias"
+              :src="watcher.profile_photo_path ?? TURTLE_FACE"
+              :alt="watcher.name"
+              :title="watcher.name"
+              :class="[
+                'h-5 w-8 shrink-0 object-contain',
+                index > 0 ? '[filter:drop-shadow(-1.5px_0_0_var(--background))_drop-shadow(0_-1px_0_var(--background))_drop-shadow(0_1px_0_var(--background))]' : undefined,
+              ]"
+              data-slot="tree-watcher-turtle"
+            >
+            <UserAvatar v-else :user="watcher" :size="26" />
+          </div>
+          <Avatar
+            v-if="hiddenWatcherCount > 0"
+            size="xs"
+            class="relative -ml-2 ring-2 ring-background"
+            :style="{ zIndex: visibleWatchers.length + 1 }"
+          >
+            <AvatarFallback class="text-[10px] font-medium">
+              +{{ hiddenWatcherCount }}
+            </AvatarFallback>
+          </Avatar>
+        </div>
       </div>
-      <CheckControl
-        v-if="!locked"
-        :model-value="asTurtle"
-        size="sm"
-        class="mt-3 -mx-1 gap-3 px-1 py-2 hover:bg-transparent md:mx-0 md:px-0"
-        data-slot="tree-turtle"
-        @update:model-value="emit('turtle', $event)"
-      >
-        <span class="flex min-w-0 items-center gap-2.5">
-          <img :src="TURTLE_FACE" alt="" class="h-7 w-10 shrink-0 object-contain">
-          <span class="min-w-0">
-            <span class="block text-sm">{{ $t('season.tree.alias_toggle') }}</span>
-            <span class="block text-xs leading-snug font-normal text-muted-foreground">{{ $t('season.tree.alias_hint') }}</span>
-          </span>
-        </span>
-      </CheckControl>
     </header>
 
     <!-- No pane of its own: one compact row, so the history below gets the room. Keeps "Rasti mano" on locked trees too. -->
@@ -133,7 +148,7 @@
               variant="ghost"
               size="sm"
               voice="sentence"
-              class="h-8 justify-start px-2 text-xs text-muted-foreground hover:text-foreground pointer-coarse:min-h-11"
+              class="h-8 justify-start text-xs text-muted-foreground hover:text-foreground pointer-coarse:min-h-11"
               data-slot="tree-edit-greeting"
               @click="emit('focus', mine.ornament.id)"
             >
@@ -354,19 +369,62 @@
         </li>
       </TransitionGroup>
     </section>
+
+    <div
+      v-if="!locked"
+      class="flex shrink-0 items-center justify-between gap-2 px-1 py-0.5 md:px-0"
+      data-slot="tree-turtle"
+    >
+      <div class="flex min-w-0 flex-1 items-center gap-1.5">
+        <label :for="turtleControlId" class="flex min-w-0 cursor-pointer items-center gap-2 py-1">
+          <img :src="TURTLE_FACE" alt="" class="h-4 w-7 shrink-0 object-contain">
+          <span class="truncate text-xs font-medium text-foreground/85">{{ $t('season.tree.alias_toggle') }}</span>
+        </label>
+        <TooltipProvider :delay-duration="150">
+          <Tooltip>
+            <TooltipTrigger as-child>
+              <button
+                type="button"
+                :class="[
+                  'relative inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors',
+                  'hover:bg-foreground/[0.07] hover:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                ]"
+                :aria-label="$t('season.tree.alias_hint')"
+                data-slot="tree-turtle-hint"
+              >
+                <Info class="size-3.5" aria-hidden="true" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent class="max-w-xs" data-slot="tree-turtle-tooltip">
+              {{ $t('season.tree.alias_hint') }}
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+      <Checkbox
+        :id="turtleControlId"
+        :model-value="asTurtle"
+        size="md"
+        class="border-foreground/25 bg-transparent"
+        @update:model-value="emit('turtle', $event === true)"
+      />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ArrowLeft, Heart, LocateFixed, MessageSquare } from '@lucide/vue';
+import { ArrowLeft, Heart, Info, LocateFixed, MessageSquare } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 
-import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
-import CheckControl from '@/Components/Shared/CheckControl.vue';
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
+import { Avatar, AvatarFallback } from '@/Components/ui/avatar';
 import { Button } from '@/Components/ui/button';
+import { Checkbox } from '@/Components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { formatNearDate, formatTime } from '@/Utils/dateTime';
 
 import { useOrnamentText } from '../ornament/ornamentText';
@@ -417,6 +475,27 @@ const draft = defineModel<OrnamentDraft>('draft', { required: true });
 
 /** Public file, bound so the bundler leaves the path alone. */
 const TURTLE_FACE = '/logos/emblems/turtle-santa.svg';
+const MAX_WATCHERS = 5;
+const turtleControlId = useId();
+
+/** Localise masked watchers to the viewer's own language and keep the turtle face attached. */
+const shownWatchers = computed(() => props.watchers.map(watcher => (watcher.alias
+  ? { ...watcher, name: $t('season.tree.alias_name'), profile_photo_path: watcher.profile_photo_path ?? TURTLE_FACE }
+  : watcher)));
+const visibleWatchers = computed(() => shownWatchers.value.slice(0, MAX_WATCHERS));
+const hiddenWatcherCount = computed(() => Math.max(0, shownWatchers.value.length - MAX_WATCHERS));
+
+const watcherGapClass = (index: number) => {
+  if (index === 0) {
+    return '';
+  }
+  const current = visibleWatchers.value[index];
+  const previous = visibleWatchers.value[index - 1];
+  if (current?.alias && previous?.alias) {
+    return '-ml-3.5';
+  }
+  return '-ml-2 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background';
+};
 
 const emit = defineEmits<{
   start: [];

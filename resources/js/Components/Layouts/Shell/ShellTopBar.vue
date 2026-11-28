@@ -2,7 +2,7 @@
   <header
     data-slot="shell-top-bar"
     :class="[
-      'shrink-0 border-b border-(--border-opaque) bg-background',
+      'shrink-0 border-b border-(--border-opaque) bg-background/94 [.a11y-contrast_&]:bg-background',
       // Phones get the context bar instead; a form still needs this bar for its editor controls.
       !focused && 'max-md:hidden',
     ]"

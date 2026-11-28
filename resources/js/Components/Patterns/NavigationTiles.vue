@@ -8,7 +8,7 @@
           prefetch
           :class="[
             'group flex w-full items-start gap-3 p-4 text-left sm:p-5',
-            'transition-colors hover:bg-secondary/40',
+            'transition-colors hover:bg-foreground/[0.05]',
             'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
           ]"
           :data-tile="item.key"

@@ -3,7 +3,7 @@
     :for="controlId"
     :class="cn(
       'flex w-full cursor-pointer items-center justify-between gap-4 px-4 py-3.5 text-left transition-colors',
-      'hover:bg-secondary/60 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-ring',
+      'hover:bg-foreground/[0.05] has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-ring',
       props.class,
     )"
     data-slot="check-control"

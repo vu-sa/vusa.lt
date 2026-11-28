@@ -3,7 +3,7 @@
     <!-- Behind everything: a faint sky, clouds and forest, the tree page's backdrop turned down. -->
     <div v-if="weatherOn" class="pointer-events-none fixed inset-0 -z-10" aria-hidden="true" data-slot="winter-sky-backdrop">
       <ForestBackdrop strength="ambient" class="absolute inset-0 h-full w-full" />
-      <SkyClouds strength="ambient" :cover="shownCloudCover(weather)" class="absolute inset-x-0 top-0 h-[55vh] w-full" />
+      <SkyClouds strength="ambient" :cover="shownCloudCover(weather)" class="absolute inset-x-0 top-12 h-[55vh] w-full md:top-20" />
     </div>
 
     <!-- In front of the content but under the chrome and dialogs: the real snow, thinned for working pages. -->

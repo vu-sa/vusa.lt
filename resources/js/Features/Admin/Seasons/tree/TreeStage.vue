@@ -89,21 +89,33 @@
         <!-- Whoever else touches an ornament shows for a moment above it, like a heart. -->
         <g v-for="face in floatingFaces" :key="face.key" :transform="`translate(${face.x} ${face.y})`" data-slot="floating-avatar">
           <g class="season-floating-heart">
-            <clipPath :id="`${uid}-face-${face.key}`">
-              <circle r="15" />
-            </clipPath>
-            <circle r="17" style="fill: var(--background); stroke: var(--season-straw)" stroke-width="2" />
             <image
-              v-if="face.photo"
+              v-if="face.turtle && face.photo"
               :href="face.photo"
-              x="-15"
-              y="-15"
-              width="30"
-              height="30"
-              :preserveAspectRatio="face.turtle ? 'xMidYMid meet' : 'xMidYMid slice'"
-              :clip-path="`url(#${uid}-face-${face.key})`"
+              x="-22"
+              y="-12"
+              width="44"
+              height="24"
+              preserveAspectRatio="xMidYMid meet"
+              data-slot="floating-turtle"
             />
-            <text v-else text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" style="fill: var(--foreground)">{{ face.initials }}</text>
+            <template v-else>
+              <clipPath :id="`${uid}-face-${face.key}`">
+                <circle r="15" />
+              </clipPath>
+              <circle r="17" style="fill: var(--background); stroke: var(--season-straw)" stroke-width="2" />
+              <image
+                v-if="face.photo"
+                :href="face.photo"
+                x="-15"
+                y="-15"
+                width="30"
+                height="30"
+                preserveAspectRatio="xMidYMid slice"
+                :clip-path="`url(#${uid}-face-${face.key})`"
+              />
+              <text v-else text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" style="fill: var(--foreground)">{{ face.initials }}</text>
+            </template>
           </g>
         </g>
 
@@ -352,7 +364,7 @@ const showFace = async (id: string, by: string, turtle = false) => {
     return;
   }
   lastFace.set(`${by}:${id}`, now);
-  const photo = member.profile_photo_path ? await loadPhoto(member.profile_photo_path) : null;
+  const photo = turtle ? TURTLE_FACE : (member.profile_photo_path ? await loadPhoto(member.profile_photo_path) : null);
   if (!tree.value) {
     return;
   }

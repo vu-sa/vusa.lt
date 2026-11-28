@@ -2,24 +2,28 @@
   <!-- Edge to edge across the scroll area (100cqw of the shell's container), straight under the
        chrome; the text keeps the page measure. -->
   <section
-    class="relative isolate ml-[calc(50%-50cqw)] flex min-h-36 w-[100cqw] flex-col overflow-hidden bg-background text-foreground -mt-4 sm:min-h-40 md:-mt-6 md:min-h-44"
+    class="relative isolate ml-[calc(50%-50cqw)] flex min-h-36 w-[100cqw] flex-col overflow-hidden text-foreground -mt-4 sm:min-h-40 md:-mt-6 md:min-h-44"
     data-slot="home-hero"
   >
-    <img
-      :src="photo.src"
-      :srcset="photo.srcset ?? undefined"
-      sizes="100vw"
-      :alt="photo.alt"
-      :style="{ objectPosition: photo.focalPoint }"
-      loading="lazy"
-      class="absolute inset-0 -z-10 size-full object-cover opacity-65"
-    >
-    <!-- Phones: faded up from the bottom so the greeting reads over any photo. -->
-    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/70 to-background/15 sm:hidden" aria-hidden="true" />
-    <!-- Wider screens fade the photo into the page from both sides and the bottom, so light mode stays paper. -->
-    <div class="absolute inset-0 -z-10 hidden bg-gradient-to-r from-background/95 from-0% via-background/68 via-32% to-background/22 to-62% sm:block" aria-hidden="true" />
-    <div class="absolute inset-0 -z-10 hidden bg-gradient-to-l from-background/95 from-0% via-background/68 via-32% to-transparent to-62% sm:block" aria-hidden="true" />
-    <div class="absolute inset-0 -z-10 hidden bg-gradient-to-t from-background from-0% via-transparent via-60% to-background/18 sm:block" aria-hidden="true" />
+    <!-- Opaque hero ground + 65% photo + edge gradients inside one bottom-feathered layer:
+         hides drifting clouds behind the hero while aligning its tint with paper, dark, or winter sky. -->
+    <div class="home-hero-backdrop absolute inset-0 -z-10" data-slot="home-hero-backdrop">
+      <img
+        :src="photo.src"
+        :srcset="photo.srcset ?? undefined"
+        sizes="100vw"
+        :alt="photo.alt"
+        :style="{ objectPosition: photo.focalPoint }"
+        loading="lazy"
+        class="size-full object-cover opacity-70"
+      >
+      <!-- Phones: faded up from the bottom so the greeting reads over any photo. -->
+      <div class="home-hero-scrim-mobile absolute inset-0 sm:hidden" aria-hidden="true" />
+      <!-- Wider screens fade the photo into the hero's ground from both sides and the bottom. -->
+      <div class="home-hero-scrim-left absolute inset-0 hidden sm:block" aria-hidden="true" />
+      <div class="home-hero-scrim-right absolute inset-0 hidden sm:block" aria-hidden="true" />
+      <div class="home-hero-scrim-bottom absolute inset-0 hidden sm:block" aria-hidden="true" />
+    </div>
 
     <SeasonalAnchor name="home-hero" class="pointer-events-none absolute inset-0 max-md:hidden" />
 
@@ -31,11 +35,11 @@
       </div>
 
       <div :class="['min-w-0', $slots.aside && 'md:pr-[22rem]']">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground" data-testid="hero-date">
-            {{ today }}
-          </p>
-          <!-- Beside the date, for a line about the day (the season's weather). -->
+        <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground" data-testid="hero-date">
+          {{ today }}
+        </p>
+        <!-- On its own line under the date, for a note about the day (the season's weather). -->
+        <div v-if="$slots.meta" class="mt-1">
           <slot name="meta" />
         </div>
         <h1 class="u-display mt-2 text-balance text-2xl text-foreground sm:text-3xl" data-tour="greeting-section">
@@ -81,3 +85,55 @@ const today = computed(() => new Intl.DateTimeFormat(locale.value, {
 }).format(new Date()));
 
 </script>
+
+<style scoped>
+.home-hero-backdrop {
+  --home-hero-ground: var(--background);
+  background-color: var(--home-hero-ground);
+  mask-image: linear-gradient(to top, transparent 0%, black 24px, black 100%);
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 24px, black 100%);
+}
+
+/* Match the ambient winter sky's upper-viewport tint so the opaque hero backdrop blocks
+   drifting clouds behind the photo without leaving a warm-paper seam against the blue sky. */
+:global([data-slot="admin-shell"]:has([data-slot="winter-sky-backdrop"])) .home-hero-backdrop {
+  --home-hero-ground: color-mix(in oklab, var(--season-sky-ambient) 27%, var(--background));
+}
+
+.home-hero-scrim-mobile {
+  background-image: linear-gradient(
+    to top,
+    var(--home-hero-ground) 0%,
+    color-mix(in oklab, var(--home-hero-ground) 70%, transparent) 50%,
+    color-mix(in oklab, var(--home-hero-ground) 15%, transparent) 100%
+  );
+}
+
+.home-hero-scrim-left {
+  background-image: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--home-hero-ground) 95%, transparent) 0%,
+    color-mix(in oklab, var(--home-hero-ground) 68%, transparent) 32%,
+    color-mix(in oklab, var(--home-hero-ground) 22%, transparent) 62%,
+    transparent 100%
+  );
+}
+
+.home-hero-scrim-right {
+  background-image: linear-gradient(
+    to left,
+    color-mix(in oklab, var(--home-hero-ground) 95%, transparent) 0%,
+    color-mix(in oklab, var(--home-hero-ground) 68%, transparent) 32%,
+    transparent 62%
+  );
+}
+
+.home-hero-scrim-bottom {
+  background-image: linear-gradient(
+    to top,
+    var(--home-hero-ground) 0%,
+    transparent 60%,
+    color-mix(in oklab, var(--home-hero-ground) 18%, transparent) 100%
+  );
+}
+</style>

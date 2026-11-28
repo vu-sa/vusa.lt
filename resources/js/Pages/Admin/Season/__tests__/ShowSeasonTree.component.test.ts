@@ -14,13 +14,15 @@ import { ORNAMENT_CATEGORIES } from '@/Features/Admin/Seasons/tree/ornament/type
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 const receiveSaved = vi.hoisted(() => vi.fn<NonNullable<SeasonTreeChannelHandlers['onSaved']>>());
+const channelMembers = vi.hoisted(() => ({ current: [] as Array<{ id: string; name: string; profile_photo_path: string | null; alias?: boolean }> }));
 
 vi.mock('@/Features/Admin/Seasons/tree/live/useSeasonTreeChannel', () => ({
   useSeasonTreeChannel: (_year: number, handlers: SeasonTreeChannelHandlers) => ({
-    members: ref([]),
+    members: ref(channelMembers.current),
     connect: () => {
       receiveSaved.mockImplementation(ornament => handlers.onSaved?.(ornament));
     },
+    disconnect: vi.fn(),
     whisperCarry: vi.fn(),
     whisperDrop: vi.fn(),
     whisperPoke: vi.fn(),
@@ -102,6 +104,7 @@ describe('ShowSeasonTree', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     receiveSaved.mockReset();
+    channelMembers.current = [];
     resetOrnamentBadges();
     vi.useRealTimers();
   });
@@ -471,5 +474,41 @@ describe('ShowSeasonTree', () => {
     expect(entries).toHaveLength(2);
     expect(entries[0]?.text()).toContain('Lukas');
     expect(entries[1]?.text()).toContain('Ramių švenčių!');
+  });
+
+  it('renders aliased watchers as a plain turtle without a circular avatar and keeps the turtle toggle compact below the history with a tooltip', () => {
+    channelMembers.current = [
+      { id: 'turtle-abc', name: 'Vėžliukas', profile_photo_path: '/logos/emblems/turtle-santa.svg', alias: true },
+    ];
+    const wrapper = mountPage();
+    const watchers = wrapper.get('[data-slot="tree-watchers"]');
+    const turtleImg = watchers.get('[data-slot="tree-watcher-turtle"]');
+
+    expect(watchers.text()).toContain('season.tree.watching');
+    expect(turtleImg.attributes('src')).toBe('/logos/emblems/turtle-santa.svg');
+    expect(turtleImg.attributes('alt')).toBe('season.tree.alias_name');
+    expect(watchers.find('[data-slot="avatar"]').exists()).toBe(false);
+
+    const panel = wrapper.get('[data-slot="tree-panel"]');
+    const timeline = panel.get('[data-slot="tree-timeline"]').element;
+    const turtleControl = panel.get('[data-slot="tree-turtle"]').element;
+    expect(timeline.compareDocumentPosition(turtleControl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(panel.get('[data-slot="tree-turtle-hint"]').attributes('aria-label')).toBe('season.tree.alias_hint');
+    expect(panel.get('[data-slot="tree-back"]').classes()).not.toContain('-ml-2.5');
+    wrapper.unmount();
+  });
+
+  it('offers the Pride rainbow bauble swatch and hides the second colour while selected', async () => {
+    const wrapper = mountPage();
+    await wrapper.get('[data-slot="ornament-box"]').trigger('click');
+
+    expect(wrapper.find('[data-slot="bulb-second-color"]').exists()).toBe(true);
+    const rainbowSwatch = wrapper.get('[data-slot="bulb-colors"] button[data-swatch="rainbow"]');
+    await rainbowSwatch.trigger('click');
+
+    expect(rainbowSwatch.attributes('aria-pressed')).toBe('true');
+    expect(wrapper.find('[data-slot="bulb-second-color"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="ornament-customizer-preview"] [data-slot="rainbow-bulb-gradient"]').exists()).toBe(true);
+    wrapper.unmount();
   });
 });

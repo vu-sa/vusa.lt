@@ -52,11 +52,11 @@
           </p>
           <BulbSwatches v-model="color" :label="$t('season.tree.color')" />
         </div>
-        <div data-slot="bulb-second-color">
+        <div v-if="!isRainbowBulb(color)" data-slot="bulb-second-color">
           <p class="u-eyebrow mb-2">
             {{ $t('season.tree.second_color') }}
           </p>
-          <BulbSwatches v-model="secondColor" :label="$t('season.tree.second_color')" optional />
+          <BulbSwatches v-model="secondColor" :label="$t('season.tree.second_color')" :swatches="BULB_SOLID_SWATCHES" optional />
         </div>
       </div>
 
@@ -81,6 +81,7 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
+import { watch } from 'vue';
 
 import { Slider } from '@/Components/ui/slider';
 
@@ -90,7 +91,7 @@ import { useOrnamentText } from '../ornament/ornamentText';
 import { STRING_LENGTH } from '../ornament/stringPhysics';
 import TreeOrnament from '../ornament/TreeOrnament.vue';
 import type { OrnamentCord, OrnamentFinish } from '../ornament/premium';
-import { BULB_SWATCHES, VUSA_BAUBLE, type OrnamentKind } from '../ornament/types';
+import { BULB_SOLID_SWATCHES, BULB_SWATCHES, isRainbowBulb, VUSA_BAUBLE, type OrnamentKind } from '../ornament/types';
 import type { AllowedLooks, SeasonRewardsData } from '../live/types';
 import BulbSwatches from './BulbSwatches.vue';
 import OrnamentLooks from './OrnamentLooks.vue';
@@ -109,6 +110,12 @@ const cord = defineModel<OrnamentCord>('cord', { required: true });
 const color = defineModel<string | null>('color', { required: true });
 const secondColor = defineModel<string | null>('secondColor', { required: true });
 const stringLength = defineModel<number>('stringLength', { required: true });
+
+watch(color, (value) => {
+  if (isRainbowBulb(value)) {
+    secondColor.value = null;
+  }
+});
 
 // Mirrored like the hero's, and moved so the string leaves the stem at the origin.
 const [hangX, hangY] = along(STEM_BEND, 0.72);

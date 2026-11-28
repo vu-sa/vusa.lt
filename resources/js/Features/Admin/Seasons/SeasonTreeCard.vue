@@ -4,7 +4,7 @@
     <Link
       :href="route('seasonTree.show', { year: tree.year })"
       :class="[
-        'group flex items-center gap-5 px-3 py-2 hover:bg-secondary/40',
+        'group flex items-center gap-5 px-3 py-2 hover:bg-foreground/[0.05]',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
       ]"
     >

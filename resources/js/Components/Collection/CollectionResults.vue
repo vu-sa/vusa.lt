@@ -125,7 +125,7 @@
                 v-for="row in table.getRowModel().rows"
                 :key="row.id"
                 :data-state="row.getIsSelected() ? 'selected' : undefined"
-                :class="['group hover:bg-secondary data-[state=selected]:bg-secondary', rowMuted?.(row.original) && 'opacity-60']"
+                :class="['group hover:bg-foreground/[0.05] data-[state=selected]:bg-foreground/[0.07]', rowMuted?.(row.original) && 'opacity-60']"
               >
                 <TableCell
                   v-for="cell in row.getVisibleCells()"

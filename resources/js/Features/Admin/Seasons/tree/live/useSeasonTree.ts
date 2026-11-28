@@ -10,7 +10,7 @@ import type { CardBorder } from '../ornament/premium';
 
 import { STRING_LENGTH } from '../ornament/stringPhysics';
 import type { OrnamentKind } from '../ornament/types';
-import { BULB_SWATCHES, isBulbKind, isLogoKind, vusaBaubleColorway } from '../ornament/types';
+import { BULB_SWATCHES, isBulbKind, isLogoKind, isRainbowBulb, vusaBaubleColorway } from '../ornament/types';
 import { seasonTreeApi, SeasonTreeApiError } from './seasonTreeApi';
 import type { AdventData, CarriedOrnament, OrnamentDraft, SeasonRewardsData, SeasonTreeMine, TreeOrnamentData } from './types';
 import { useSeasonTreeChannel } from './useSeasonTreeChannel';
@@ -25,7 +25,7 @@ export interface SeasonTreeProps {
   advent?: AdventData | null;
   rewards?: SeasonRewardsData | null;
   canModerate: boolean;
-  /** `alias`: carries and pokes go out as the turtle (`season_tree_alias` preference). */
+  /** `alias`: presence, carries and pokes go out as the turtle (`season_tree_alias` preference). */
   me: { id: string; name: string; alias?: boolean };
 }
 
@@ -144,7 +144,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
     const saved = await run(() => api.hang({
       kind: draft.kind,
       color: isBulbKind(draft.kind) ? draft.color : null,
-      second_color: draft.kind === 'bulb' ? draft.second_color : null,
+      second_color: draft.kind === 'bulb' && !isRainbowBulb(draft.color) ? draft.second_color : null,
       finish: isLogoKind(draft.kind) ? draft.finish : 'plywood',
       cord: draft.cord,
       border: draft.border,
@@ -251,7 +251,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
   const dropCarry = () => channel.whisperDrop(hand.value.id);
   const poke = (id: string, direction: number) => channel.whisperPoke(id, direction, hand.value.id, asTurtle.value);
 
-  /** Saved like the other switches; the old identity's carry is dropped first so no ghost stays behind. */
+  /** Saved like the other switches; rejoining the presence channel swaps your watcher avatar too. */
   const setAsTurtle = async (on: boolean) => {
     if (on === asTurtle.value) {
       return;
@@ -259,8 +259,15 @@ export function useSeasonTree(props: SeasonTreeProps) {
     channel.whisperDrop(hand.value.id);
     asTurtle.value = on;
     const result = await apiRequest(route('api.v1.admin.user-preferences.update'), { method: 'PATCH', body: { season_tree_alias: on } });
-    if (!result.ok && asTurtle.value === on) {
-      asTurtle.value = !on;
+    if (!result.ok) {
+      if (asTurtle.value === on) {
+        asTurtle.value = !on;
+      }
+      return;
+    }
+    if (!props.locked && asTurtle.value === on) {
+      channel.disconnect();
+      await channel.connect();
     }
   };
 

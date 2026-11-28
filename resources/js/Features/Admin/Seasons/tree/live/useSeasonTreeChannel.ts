@@ -16,6 +16,7 @@ export interface TreeMember {
   id: string;
   name: string;
   profile_photo_path: string | null;
+  alias?: boolean;
 }
 
 type SavedOrnament = TreeOrnamentData & { emblem_locales?: EmblemTexts };
@@ -59,7 +60,7 @@ export function useSeasonTreeChannel(year: number, handlers: SeasonTreeChannelHa
           members.value = users;
         })
         .joining((user: TreeMember) => {
-          members.value = [...members.value, user];
+          members.value = [...members.value.filter(member => member.id !== user.id), user];
         })
         .leaving((user: TreeMember) => {
           members.value = members.value.filter(member => member.id !== user.id);

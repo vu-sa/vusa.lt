@@ -76,6 +76,19 @@ describe('TreeStage', () => {
     await wrapper.setProps({ poke: { id: 'mine', direction: 1, at: 2, by: 'them' } });
     await flushPromises();
     expect(wrapper.find('[data-slot="floating-avatar"]').text()).toBe('GP');
+    expect(wrapper.find('[data-slot="floating-avatar"] circle').exists()).toBe(true);
+  });
+
+  it('floats the turtle plainly without a circle when an aliased member pokes an ornament', async () => {
+    const wrapper = mountStage();
+    await wrapper.setProps({ poke: { id: 'mine', direction: 1, at: 3, by: 'turtle-abc', alias: true } });
+    await flushPromises();
+
+    const floating = wrapper.get('[data-slot="floating-avatar"]');
+    const image = floating.get('[data-slot="floating-turtle"]');
+    expect(image.attributes('href')).toBe('/logos/emblems/turtle-santa.svg');
+    expect(image.attributes('clip-path')).toBeUndefined();
+    expect(floating.find('circle').exists()).toBe(false);
   });
 
   it.each([

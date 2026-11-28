@@ -40,6 +40,25 @@ test('any signed in member can join the tree presence channel with their id, nam
     ]);
 });
 
+test('a member pretending to be the turtle joins the presence channel as the turtle without leaking name or photo', function (): void {
+    $user = User::factory()->create([
+        'name' => 'Ieva Petraitytė',
+        'profile_photo_path' => '/images/ieva.jpg',
+        'ui_preferences' => ['season_tree_alias' => true],
+    ]);
+
+    $response = asUser($user)->postJson('/broadcasting/auth', [
+        'channel_name' => 'presence-season-tree.2026', 'socket_id' => '123.456',
+    ])->assertOk();
+
+    $info = json_decode($response->json('channel_data'), true, flags: JSON_THROW_ON_ERROR)['user_info'];
+
+    expect($info['id'])->toStartWith('turtle-')->not->toBe($user->id)
+        ->and($info['name'])->toBe(__('season.tree.alias_name'))
+        ->and($info['profile_photo_path'])->toBe('/logos/emblems/turtle-santa.svg')
+        ->and($info['alias'])->toBeTrue();
+});
+
 test('only this season\'s tree has a live channel', function (string $year): void {
     asUser(User::factory()->create())->postJson('/broadcasting/auth', [
         'channel_name' => "presence-season-tree.{$year}", 'socket_id' => '123.456',

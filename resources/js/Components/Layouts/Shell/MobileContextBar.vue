@@ -2,7 +2,7 @@
   <!-- Phones: one row says where you are and doubles as the section switcher (the tab row would overflow). -->
   <div
     data-slot="mobile-context-bar"
-    class="relative shrink-0 border-b border-(--border-opaque) bg-background md:hidden"
+    class="relative shrink-0 border-b border-(--border-opaque) bg-background/94 md:hidden [.a11y-contrast_&]:bg-background"
   >
     <SeasonalAnchor name="context-bar" class="pointer-events-none absolute inset-x-0 top-full z-10 mt-px" />
     <div class="flex h-12 items-stretch">
@@ -131,7 +131,7 @@ const { toggle: toggleSearch } = useCommandPalette();
 
 // Both halves of the bar are the same kind of control: flat, full height, one hover.
 const barButtonClass = [
-  'u-touch flex items-center transition-colors hover:bg-secondary/40 hover:text-foreground',
+  'u-touch flex items-center transition-colors hover:bg-foreground/[0.06] hover:text-foreground',
   'focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring',
 ];
 

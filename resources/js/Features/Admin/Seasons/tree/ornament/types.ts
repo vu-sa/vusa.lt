@@ -54,8 +54,16 @@ export const vusaBaubleColorway = (glass: string | null | undefined) =>
 
 export const vusaSealColor = (glass: string | null | undefined): string => vusaBaubleColorway(glass).seal;
 
-/** Picker swatches for bulbs; a custom colour is allowed too. */
-export const BULB_SWATCHES = ['#d94a3d', '#e0a03a', '#f2cf5b', '#5aa469', '#3f86c9', '#7a5cc4', '#d9579b', '#f4f1ea'] as const;
+/** Six-stripe Pride rainbow bauble option; stored in `color` as `'rainbow'`. */
+export const RAINBOW_BULB_COLOR = 'rainbow';
+export const RAINBOW_BULB_STOPS = ['#e40303', '#ff8c00', '#ffed00', '#008026', '#24408e', '#732982'] as const;
+export const isRainbowBulb = (color: string | null | undefined): boolean => color?.toLowerCase() === RAINBOW_BULB_COLOR;
+
+/** Solid picker swatches for bulbs; also offered as the second blend colour. */
+export const BULB_SOLID_SWATCHES = ['#d94a3d', '#e0a03a', '#f2cf5b', '#5aa469', '#3f86c9', '#7a5cc4', '#d9579b', '#f4f1ea'] as const;
+
+/** Picker swatches for bulbs; includes the rainbow variant and a custom colour picker. */
+export const BULB_SWATCHES = [...BULB_SOLID_SWATCHES, RAINBOW_BULB_COLOR] as const;
 
 const BULB_LIGHTNESS = { min: 0.45, max: 0.88 } as const;
 const BULB_MIN_CHROMA = 0.04;

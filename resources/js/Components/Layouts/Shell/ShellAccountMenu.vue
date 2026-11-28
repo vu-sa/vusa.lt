@@ -5,8 +5,7 @@
         variant="ghost"
         voice="plain"
         data-slot="account-menu-trigger"
-        class="u-touch h-8 gap-2 pl-3 pr-2.5 transition-colors hover:bg-secondary focus-visible:bg-secondary"
-        :class="{ 'bg-secondary': isOpen }"
+        class="u-touch h-8 gap-2 pl-3 pr-2.5 transition-colors focus-visible:bg-foreground/[0.07]"
         :aria-label="$t('shell.chrome.account')"
       >
         <span class="relative inline-flex">

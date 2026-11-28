@@ -28,6 +28,15 @@ Broadcast::channel('season-tree.{year}', function (User $user, string $year): ar
         return false;
     }
 
+    if (($user->ui_preferences['season_tree_alias'] ?? false) === true) {
+        return [
+            'id' => 'turtle-'.substr(hash_hmac('sha256', (string) $user->id, (string) config('app.key')), 0, 12),
+            'name' => __('season.tree.alias_name'),
+            'profile_photo_path' => '/logos/emblems/turtle-santa.svg',
+            'alias' => true,
+        ];
+    }
+
     return [
         'id' => $user->id,
         'name' => $user->name,

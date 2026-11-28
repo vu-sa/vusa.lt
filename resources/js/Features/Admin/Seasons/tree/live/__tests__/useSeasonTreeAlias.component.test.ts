@@ -5,6 +5,8 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { useSeasonTree, type SeasonTreeProps } from '../useSeasonTree';
 
 const channel = vi.hoisted(() => ({
+  connect: vi.fn(),
+  disconnect: vi.fn(),
   whisperCarry: vi.fn(),
   whisperDrop: vi.fn(),
   whisperPoke: vi.fn(),
@@ -12,12 +14,12 @@ const channel = vi.hoisted(() => ({
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('../useSeasonTreeChannel', () => ({
-  useSeasonTreeChannel: () => ({ members: ref([]), connect: vi.fn(), socketId: () => null, ...channel }),
+  useSeasonTreeChannel: () => ({ members: ref([]), socketId: () => null, ...channel }),
 }));
 
-const props = (alias: boolean): SeasonTreeProps => ({
+const props = (alias: boolean, locked = true): SeasonTreeProps => ({
   year: 2026,
-  locked: true,
+  locked,
   ornaments: [],
   heartedIds: [],
   mine: { ornament: null, allowedKinds: ['bulb'], allowedLooks: { finish: ['plywood'], cord: ['twine'], border: ['straw'] }, adjustUntil: null, rehangAt: null },
@@ -25,11 +27,11 @@ const props = (alias: boolean): SeasonTreeProps => ({
   me: { id: 'u1', name: 'Ieva Petraitytė', alias },
 });
 
-function setup(alias: boolean) {
+function setup(alias: boolean, locked = true) {
   let tree!: ReturnType<typeof useSeasonTree>;
   mount(defineComponent({
     setup() {
-      tree = useSeasonTree(props(alias));
+      tree = useSeasonTree(props(alias, locked));
       return () => h('div');
     },
   }));
@@ -61,9 +63,11 @@ describe('playing as the turtle', () => {
     expect(channel.whisperDrop).toHaveBeenCalledWith(user?.id);
   });
 
-  it('switching drops the old identity\'s carry and saves the choice', async () => {
+  it('switching drops the old identity\'s carry, saves the choice and rejoins the live presence channel', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 204 }));
-    const tree = setup(false);
+    const tree = setup(false, false);
+    channel.connect.mockClear();
+    channel.disconnect.mockClear();
 
     await tree.setAsTurtle(true);
     await flushPromises();
@@ -72,15 +76,21 @@ describe('playing as the turtle', () => {
     expect(tree.asTurtle.value).toBe(true);
     const [, init] = vi.mocked(fetch).mock.calls.at(-1)!;
     expect(JSON.parse(String(init?.body))).toEqual({ season_tree_alias: true });
+    expect(channel.disconnect).toHaveBeenCalledTimes(1);
+    expect(channel.connect).toHaveBeenCalledTimes(1);
   });
 
-  it('goes back when saving fails', async () => {
+  it('goes back without rejoining when saving fails', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ message: 'no' }), { status: 500 }));
-    const tree = setup(false);
+    const tree = setup(false, false);
+    channel.connect.mockClear();
+    channel.disconnect.mockClear();
 
     await tree.setAsTurtle(true);
     await flushPromises();
 
     expect(tree.asTurtle.value).toBe(false);
+    expect(channel.disconnect).not.toHaveBeenCalled();
+    expect(channel.connect).not.toHaveBeenCalled();
   });
 });

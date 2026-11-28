@@ -29,7 +29,7 @@
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         color === swatch ? 'outline-2 outline-offset-2 outline-brand' : undefined,
       ]"
-      :style="{ backgroundColor: swatch }"
+      :style="swatchStyle(swatch)"
       :data-swatch="swatch"
       @click="color = swatch"
     >
@@ -49,7 +49,7 @@
       <input
         type="color"
         class="absolute inset-0 cursor-pointer opacity-0"
-        :value="color ?? '#000000'"
+        :value="color && color.startsWith('#') ? color : '#000000'"
         :aria-label="$t('season.tree.custom_color')"
         @input="color = ($event.target as HTMLInputElement).value"
       >
@@ -62,7 +62,7 @@ import { Pipette } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import { BULB_SWATCHES } from '../ornament/types';
+import { BULB_SWATCHES, isRainbowBulb, RAINBOW_BULB_STOPS } from '../ornament/types';
 
 const props = withDefaults(defineProps<{
   label: string;
@@ -84,19 +84,34 @@ const color = defineModel<string | null>({ required: true });
 
 const isCustom = computed(() => color.value !== null && !props.swatches.includes(color.value));
 
+const RAINBOW_SWATCH_BACKGROUND = `linear-gradient(180deg, ${RAINBOW_BULB_STOPS.map((stop, index) => {
+  const start = (index * 100) / RAINBOW_BULB_STOPS.length;
+  const end = ((index + 1) * 100) / RAINBOW_BULB_STOPS.length;
+  return `${stop} ${start.toFixed(2)}%, ${stop} ${end.toFixed(2)}%`;
+}).join(', ')})`;
+
+const swatchStyle = (swatch: string) => (isRainbowBulb(swatch)
+  ? { backgroundImage: RAINBOW_SWATCH_BACKGROUND }
+  : { backgroundColor: swatch });
+
 const SWATCH_NAMES: Readonly<Record<string, string>> = {
   '#bb061e': 'red',
   '#d94a3d': 'red',
   '#e0a03a': 'gold',
+  '#f2cf5b': 'gold',
   '#f4b41a': 'gold',
+  '#f4f1ea': 'white',
   '#f5f3ee': 'white',
   '#1d1d1f': 'dark',
   '#5aa469': 'green',
   '#3f86c9': 'blue',
+  '#7a5cc4': 'purple',
   '#8b63b8': 'purple',
+  '#d9579b': 'pink',
   '#d97b93': 'pink',
   '#d9d4c7': 'cream',
   '#2f3b4a': 'navy',
+  'rainbow': 'rainbow',
 };
 
 const swatchLabel = (swatch: string, index: number) => {

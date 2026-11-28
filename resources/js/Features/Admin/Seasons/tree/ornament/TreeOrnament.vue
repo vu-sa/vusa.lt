@@ -75,15 +75,22 @@
         <g v-else>
           <defs>
             <radialGradient :id="`${uid}-glow`">
-              <stop offset="0%" :style="{ stopColor: shown, stopOpacity: 0.55 }" />
-              <stop offset="100%" :style="{ stopColor: shown, stopOpacity: 0 }" />
+              <stop offset="0%" :style="{ stopColor: glowColor, stopOpacity: 0.55 }" />
+              <stop offset="100%" :style="{ stopColor: glowColor, stopOpacity: 0 }" />
             </radialGradient>
             <linearGradient :id="`${uid}-cap`" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stop-color="#8f7442" />
               <stop offset="40%" stop-color="#f0d99a" />
               <stop offset="100%" stop-color="#9c7f45" />
             </linearGradient>
-            <radialGradient v-if="!blend" :id="`${uid}-glass`" cx="0.35" cy="0.35" r="0.75">
+            <!-- Six-stripe Pride rainbow glass, under the same glossy highlight. -->
+            <linearGradient v-if="rainbow" :id="`${uid}-glass`" x1="0" y1="0.06" x2="0" y2="0.94" data-slot="rainbow-bulb-gradient">
+              <template v-for="(stop, index) in RAINBOW_BULB_STOPS" :key="stop">
+                <stop :offset="`${(index * 100) / RAINBOW_BULB_STOPS.length}%`" :stop-color="stop" />
+                <stop :offset="`${((index + 1) * 100) / RAINBOW_BULB_STOPS.length}%`" :stop-color="stop" />
+              </template>
+            </linearGradient>
+            <radialGradient v-else-if="!blend" :id="`${uid}-glass`" cx="0.35" cy="0.35" r="0.75">
               <stop offset="0%" style="stop-color: white; stop-opacity: 0.85" />
               <stop offset="35%" :style="{ stopColor: shown }" />
               <stop offset="100%" :style="{ stopColor: shown, stopOpacity: 0.8 }" />
@@ -93,7 +100,7 @@
               <stop offset="15%" :style="{ stopColor: shown }" />
               <stop offset="85%" :style="{ stopColor: blend }" />
             </linearGradient>
-            <radialGradient v-if="blend || seal" :id="`${uid}-shine`" cx="0.35" cy="0.35" r="0.75">
+            <radialGradient v-if="blend || seal || rainbow" :id="`${uid}-shine`" cx="0.35" cy="0.35" r="0.75">
               <stop offset="0%" style="stop-color: white; stop-opacity: 0.85" />
               <stop offset="35%" style="stop-color: white; stop-opacity: 0" />
               <stop offset="100%" style="stop-color: black; stop-opacity: 0.12" />
@@ -116,7 +123,7 @@
             vector-effect="non-scaling-stroke"
           />
           <VusaSealDecal v-if="seal" :cy="bulbCenter" :size="radius * 1.32" :color="seal" />
-          <circle v-if="blend || seal" cx="0" :cy="bulbCenter" :r="radius * 0.85" :fill="`url(#${uid}-shine)`" />
+          <circle v-if="blend || seal || rainbow" cx="0" :cy="bulbCenter" :r="radius * 0.85" :fill="`url(#${uid}-shine)`" />
           <!-- A window reflected on the far side of the glass. -->
           <path
             :d="`M${radius * 0.38} ${bulbCenter + radius * 0.5}q${radius * 0.28} ${-radius * 0.22} ${radius * 0.3} ${-radius * 0.6}`"
@@ -149,7 +156,7 @@ import OrnamentString from './OrnamentString.vue';
 import type { Point } from '../treeShape';
 import { gardenStrawOrnament, strawOrnament, tallStrawOrnament } from './strawOrnament';
 import type { OrnamentCord, OrnamentFinish } from './premium';
-import { clampBulbColor, isBulbKind, isLogoKind, vusaBaubleColorway, type OrnamentKind } from './types';
+import { clampBulbColor, isBulbKind, isLogoKind, isRainbowBulb, RAINBOW_BULB_STOPS, vusaBaubleColorway, type OrnamentKind } from './types';
 
 const props = withDefaults(defineProps<{
   anchor: Point;
@@ -232,9 +239,11 @@ const capRidges = computed(() => [-0.18, -0.06, 0.06, 0.18]
 
 const colorway = computed(() => (props.kind === 'bulb-vusa' ? vusaBaubleColorway(props.color) : null));
 const seal = computed(() => colorway.value?.seal ?? null);
+const rainbow = computed(() => props.kind === 'bulb' && isRainbowBulb(props.color));
 const shown = computed(() => colorway.value?.glass ?? clampBulbColor(props.color));
-const blend = computed(() => (props.secondColor && !seal.value ? clampBulbColor(props.secondColor) : null));
-const litColor = computed(() => (isBulbKind(props.kind) ? shown.value : 'var(--season-straw-light)'));
+const glowColor = computed(() => (rainbow.value ? '#f2cf5b' : shown.value));
+const blend = computed(() => (props.secondColor && !seal.value && !rainbow.value ? clampBulbColor(props.secondColor) : null));
+const litColor = computed(() => (isBulbKind(props.kind) ? glowColor.value : 'var(--season-straw-light)'));
 
 const straws = computed(() => {
   if (props.kind === 'straw-tall') {

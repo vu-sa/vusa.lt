@@ -23,9 +23,11 @@
       />
     </svg>
 
-    <!-- Snow in the band follows the chosen city's actual weather. -->
-    <div v-if="weatherOn && (weather?.snow ?? 0) > 0" class="season-enter-fade absolute inset-0 -z-5" data-slot="hero-snow">
-      <SnowFall :intensity="weather?.snow ?? 0" :wind="weather?.wind ?? 0" :density="0.5" />
+    <!-- Snow in the band follows the chosen city's actual weather, concentrated around the fir tree. -->
+    <div v-if="weatherOn && (weather?.snow ?? 0) > 0" class="season-enter-fade pointer-events-none absolute inset-0 -z-5 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8" data-slot="hero-snow">
+      <div class="hero-tree-snow relative ml-auto h-full w-80 -mr-4 sm:-mr-6 lg:-mr-8">
+        <SnowFall :intensity="weather?.snow ?? 0" :wind="weather?.wind ?? 0" :density="0.5" />
+      </div>
     </div>
 
     <!-- A fir bough from the top-left corner; short strings keep the ornaments above the greeting. -->
@@ -44,23 +46,37 @@
       <SnowEggButton class="absolute size-11" :style="{ left: `${320 - EGG.x - 22}px`, top: `${EGG.y}px` }" @sparkle="sparkle" />
     </div>
 
-    <!-- A snowdrift along the bottom edge; the tree stands in it. -->
-    <svg
-      viewBox="0 0 1000 40"
-      preserveAspectRatio="none"
-      class="season-enter-fade absolute inset-x-0 bottom-0 z-1 h-8 w-full"
-      aria-hidden="true"
-      data-slot="hero-snowdrift"
-    >
-      <defs>
-        <linearGradient :id="`${uid}-drift`" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style="stop-color: var(--season-snow)" />
-          <stop offset="100%" style="stop-color: var(--season-snow-shade)" />
-        </linearGradient>
-      </defs>
-      <path :d="DRIFT" :fill="`url(#${uid}-drift)`" class="opacity-95 dark:opacity-55" />
-      <path :d="DRIFT_EDGE" fill="none" style="stroke: var(--season-snow-shade)" stroke-width="1" vector-effect="non-scaling-stroke" class="opacity-70" />
-    </svg>
+    <!-- A soft snow mound concentrated right around the fir tree on the right edge of the measure. -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 z-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <svg
+        viewBox="0 0 280 40"
+        preserveAspectRatio="none"
+        class="season-enter-fade ml-auto -mr-4 h-9 w-72 sm:-mr-6 lg:-mr-8"
+        aria-hidden="true"
+        data-slot="hero-snowdrift"
+      >
+        <defs>
+          <linearGradient :id="`${uid}-drift`" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" style="stop-color: var(--season-snow)" />
+            <stop offset="68%" style="stop-color: var(--season-snow-shade); stop-opacity: 0.72" />
+            <stop offset="100%" style="stop-color: var(--season-snow-shade); stop-opacity: 0" />
+          </linearGradient>
+          <linearGradient :id="`${uid}-drift-fade`" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="white" stop-opacity="0" />
+            <stop offset="28%" stop-color="white" stop-opacity="1" />
+            <stop offset="86%" stop-color="white" stop-opacity="1" />
+            <stop offset="100%" stop-color="white" stop-opacity="0" />
+          </linearGradient>
+          <mask :id="`${uid}-drift-mask`">
+            <rect width="280" height="40" :fill="`url(#${uid}-drift-fade)`" />
+          </mask>
+        </defs>
+        <g :mask="`url(#${uid}-drift-mask)`">
+          <path :d="DRIFT" :fill="`url(#${uid}-drift)`" class="opacity-95 dark:opacity-55" />
+          <path :d="DRIFT_EDGE" fill="none" style="stroke: var(--season-snow-shade)" stroke-width="1" vector-effect="non-scaling-stroke" class="opacity-70" />
+        </g>
+      </svg>
+    </div>
   </div>
 </template>
 
@@ -94,13 +110,15 @@ const EGG = (() => {
   return { x: egg.x, y: egg.y + egg.thread - 6 };
 })();
 
-/** Soft mounds along the bottom, piled higher where the tree stands on the right. */
+/** Soft snow mound clustered beneath the fir tree on the right; feathered at both edges by the mask. */
 const driftTop = (() => {
   const bumps = seededRandom(2412);
-  return Array.from({ length: 26 }, (_, i) => {
-    const x = i * 40;
-    const mound = 14 * Math.exp(-(((x - 930) / 90) ** 2));
-    return { x, y: 26 - bumps() * 7 - mound };
+  return Array.from({ length: 15 }, (_, i) => {
+    const x = i * 20;
+    const primary = 22 * Math.exp(-(((x - 186) / 62) ** 2));
+    const shoulder = 8 * Math.exp(-(((x - 118) / 48) ** 2));
+    const envelope = Math.exp(-(((x - 170) / 105) ** 2));
+    return { x, y: 39 - (primary + shoulder + bumps() * 4 * envelope) };
   });
 })();
 const DRIFT_EDGE = driftTop.reduce((path, point, i) => {
@@ -108,9 +126,9 @@ const DRIFT_EDGE = driftTop.reduce((path, point, i) => {
     return `M ${point.x} ${point.y}`;
   }
   const previous = driftTop[i - 1]!;
-  return `${path} Q ${previous.x + 20} ${Math.min(previous.y, point.y) - 3} ${point.x} ${point.y}`;
+  return `${path} Q ${previous.x + 10} ${Math.min(previous.y, point.y) - 2} ${point.x} ${point.y}`;
 }, '');
-const DRIFT = `${DRIFT_EDGE} L 1000 40 L 0 40 Z`;
+const DRIFT = `${DRIFT_EDGE} L 280 40 L 0 40 Z`;
 
 const bokehRandom = seededRandom(1207);
 const BOKEH = Array.from({ length: 11 }, () => ({
@@ -127,6 +145,12 @@ const { sparkling, sparkle } = useSparkle();
 </script>
 
 <style scoped>
+/* Softly feathers the falling snow around the fir tree so there is no rectangular cutoff. */
+.hero-tree-snow {
+  mask-image: linear-gradient(to right, transparent 0%, black 28%, black 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 28%, black 88%, transparent 100%);
+}
+
 /* Keyframes are the one thing utilities can't express here. */
 @keyframes season-bough-sway {
   from { transform: rotate(-0.6deg); }
