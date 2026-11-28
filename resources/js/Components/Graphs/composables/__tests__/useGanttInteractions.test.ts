@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import * as d3 from 'd3';
 
 import { useGanttInteractions } from '../useGanttInteractions';
@@ -56,5 +56,32 @@ describe('useGanttInteractions', () => {
     interactions.onScroll();
 
     expect(interactions.extraBefore.value - before).toBe(1000);
+  });
+
+  it('stops at fixed minBound and maxBound without extending on init, zoom out, or edge scroll', () => {
+    const rightScroll = ref<HTMLElement | null>(document.createElement('div'));
+    Object.defineProperty(rightScroll.value!, 'clientWidth', { value: 1000 });
+    Object.defineProperty(rightScroll.value!, 'scrollWidth', { value: 5000 });
+    const dayWidthPx = ref(3);
+    const minBound = computed(() => new Date(2024, 0, 1));
+    const maxBound = computed(() => new Date(2027, 11, 31));
+
+    const interactions = useGanttInteractions(
+      { daysBefore: 60, daysAfter: 60, infiniteScroll: true, extendThresholdPx: 200, extendStepDays: 30, minBound, maxBound },
+      { rightScroll, leftLabels: ref(null), curX: ref(null), dayWidthPx },
+      { afterRender: callback => callback() },
+    );
+
+    interactions.applyInitialExtension();
+    interactions.onScaleChange(1);
+    rightScroll.value!.scrollLeft = 0;
+    interactions.onScroll();
+    rightScroll.value!.scrollLeft = 4000;
+    interactions.onScroll();
+
+    expect(interactions.minTime.value).toEqual(minBound.value);
+    expect(interactions.maxTime.value).toEqual(maxBound.value);
+    expect(interactions.extraBefore.value).toBe(0);
+    expect(interactions.extraAfter.value).toBe(0);
   });
 });

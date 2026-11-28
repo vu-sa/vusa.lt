@@ -4,7 +4,7 @@
  * The chart renders on the next animation frame, so anything that must read the new scale
  * (keeping the viewport anchored after a zoom or a leftward extension) goes through `afterRender`.
  */
-import { ref, computed, type Ref } from 'vue';
+import { ref, computed, type ComputedRef, type Ref } from 'vue';
 import * as d3 from 'd3';
 
 import { snapToZoomStop, stepZoomStop } from '../ganttZoom';
@@ -19,6 +19,9 @@ export interface GanttInteractionOptions {
   extendStepDays: number;
   /** Persisted center date to restore */
   centerDateTimestamp?: Ref<number | null>;
+  /** Fixed timeline edges; when both are present the chart stops at them instead of extending forever. */
+  minBound?: ComputedRef<Date | null>;
+  maxBound?: ComputedRef<Date | null>;
 }
 
 export interface GanttInteractionRefs {
@@ -57,13 +60,17 @@ export function useGanttInteractions(
   const baseMin = () => d3.timeDay.offset(today(), -options.daysBefore);
   const baseMax = () => d3.timeDay.offset(today(), options.daysAfter);
 
-  const minTime = computed(() => d3.timeDay.offset(baseMin(), -extraBefore.value));
-  const maxTime = computed(() => d3.timeDay.offset(baseMax(), extraAfter.value));
+  const isBounded = computed(() => options.minBound?.value != null && options.maxBound?.value != null);
+
+  const minTime = computed(() => options.minBound?.value ?? d3.timeDay.offset(baseMin(), -extraBefore.value));
+  const maxTime = computed(() => options.maxBound?.value ?? d3.timeDay.offset(baseMax(), extraAfter.value));
 
   const viewportDays = (width = dayWidthPx.value) => Math.ceil((refs.rightScroll.value?.clientWidth ?? 1200) / width);
 
   /** Widen the range so it spans the viewport plus one more viewport on each side of `anchor`. */
   function ensureCoverage(anchor: Date, width = dayWidthPx.value): void {
+    if (isBounded.value) return;
+
     const reach = Math.ceil(viewportDays(width) * 1.5) + COVERAGE_BUFFER_DAYS;
     const neededMin = d3.timeDay.offset(anchor, -reach);
     const neededMax = d3.timeDay.offset(anchor, reach);
@@ -112,7 +119,7 @@ export function useGanttInteractions(
   }
 
   function onScroll(): void {
-    if (!options.infiniteScroll || extending) return;
+    if (!options.infiniteScroll || isBounded.value || extending) return;
     const el = refs.rightScroll.value;
     if (!el) return;
 

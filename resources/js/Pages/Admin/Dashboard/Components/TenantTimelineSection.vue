@@ -60,6 +60,7 @@
           :show-activity-status="filters.showActivityStatusTenant.value"
           :activity-requests :show-activity-requests="filters.showActivityRequestsTenant.value"
           :loading-segments :agenda-loader :members-pending :meetings-loading="meetingsLoading || filters.tenantInstitutionsLoading.value"
+          :timeline-bounds
           :empty-message="$t('Šiame padalinyje nėra institucijų')" @create-meeting="$emit('create-meeting', $event)"
           @create-check-in="$emit('create-check-in', $event)"
           @fullscreen="toggle"
@@ -77,7 +78,7 @@ import { CalendarRange } from '@lucide/vue';
 import FocusModeFrame from '@/Components/Patterns/FocusModeFrame.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 
-import type { GanttAgendaLoader, GanttLoadingSegment } from '@/Components/Graphs/types';
+import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from '@/Components/Graphs/types';
 import type {
   GanttMeeting,
   AtstovavimasGap,
@@ -118,6 +119,7 @@ defineProps<{
   representativeActivity?: RepresentativeActivityData;
   activityRequests?: GanttActivityRequest[];
   showActivityRequestsOption?: boolean;
+  timelineBounds?: GanttTimelineBounds;
 }>();
 
 defineEmits<{

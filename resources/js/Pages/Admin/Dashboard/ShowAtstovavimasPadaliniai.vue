@@ -60,7 +60,7 @@
 
     <!-- The timeline is a workbench: it renders only once it is near the viewport, and never on a phone. -->
     <section v-if="isAtLeastMd" :aria-label="$t('visak.overview.timeline.title')">
-      <div ref="timelineAnchor" class="min-h-64">
+      <div ref="timelineAnchor">
         <TimelineGanttSkeleton v-if="!timelineVisible || !ganttRows.loadedResult.value" />
         <TenantTimelineSection
           v-else
@@ -82,6 +82,7 @@
           :representative-activity
           :activity-requests="ganttActivityRequests.data.value ?? []"
           :show-activity-requests-option="canAskAboutActivity || (ganttActivityRequests.data.value?.length ?? 0) > 0"
+          :timeline-bounds
           @create-meeting="onCreateMeeting"
           @create-check-in="actions.onGapCreateCheckIn"
           @range-changed="onTenantRangeChanged"
@@ -130,6 +131,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { provideGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
+import type { GanttTimelineBounds } from '@/Components/Graphs/types';
 import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import WorkspaceSectionTiles from '@/Components/Overview/WorkspaceSectionTiles.vue';
@@ -162,6 +164,7 @@ const props = defineProps<{
   /** Every padalinys: the Gantt shows public meetings anywhere, plus the user's own bodies. */
   ganttTenants: AtstovavimasTenant[];
   defaultGanttTenantIds: string[];
+  timelineBounds?: GanttTimelineBounds;
   /** May read ViSAK → Užduotys; the open-task number counts the selected padaliniai's tasks. */
   canViewTenantTasks: boolean;
   canAskAboutActivity?: boolean;
@@ -297,7 +300,7 @@ const readyTenantKey = computed(() => {
   const key = ganttTenantKey.value;
   return ganttActive.value && key === ganttRows.loadedResult.value?.tenantKey && ganttInstitutionsData.value.length ? key : '';
 });
-const tenantMeetings = useTenantMeetings(() => readyTenantKey.value ? ganttTenantIds.value : []);
+const tenantMeetings = useTenantMeetings(() => readyTenantKey.value ? ganttTenantIds.value : [], () => props.timelineBounds);
 const ganttData = useGanttChartData(ganttInstitutionsData, props.ganttTenants, tenantMeetings.meetings, memberRows);
 
 function retryGanttData(): void {
