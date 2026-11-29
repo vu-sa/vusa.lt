@@ -491,8 +491,13 @@ jo klausiama, kai suėjus jo paties terminui praėjo ir [mėnuo nuo paskutinės 
 
 Institucijos skiltyje **Užklausos atstovams** koordinatorius mato visas institucijos
 užklausas, gavėjas – tik savąsias; kiti skaitytojai jų nemato. Naujausios siuntimo grupės rodomos
-pirmos, pagal užklausos rūšį. Rodomas siuntėjas arba automatinis šaltinis, laikotarpis, žinutė, gavėjas,
-atsakymas, laikai ir užfiksuoti rezultatai. Koordinatoriui nerodomos gavėjo atsakymo nuorodos.
+pirmos. Siuntėjas arba automatinis šaltinis, siuntimo laikas ir bendra žinutė rodomi vieną kartą.
+Kiekvienos rūšies gavėjai sugrupuoti pagal laikotarpį, apie kurį jų klausta. Prie gavėjo matoma
+būsena, atsakymas arba užbaigimo priežastis ir susiję posėdžiai ar pranešimai „Posėdžio nebuvo“.
+Gavėjai, kurių užklausos turi tą pačią būseną ir baigtį, rodomi vienoje eilutėje. Paspaudus jų nuotraukų grupę, atsiveria vardų sąrašas. Asmeniniai atsakymai
+rodomi atskirai. Jei vieno atstovo atsakymas užbaigia kitų gavėjų užklausas, jų vardai rodomi prie to atsakymo.
+Kai sistema užbaigia užklausas kartu su veiklos pranešimo užduotimi, nurodomas
+jos užbaigimo laikas. Šiam užbaigimui atskiro patvirtinimo nėra. Koordinatoriui nerodomos gavėjo atsakymo nuorodos.
 
 <DocScreenshot name="activity-request-history" alt="Institucijos skiltis Užklausos atstovams: užklausos rūšis, gavėjas, būsena, laikotarpis, siuntėjas, žinutė ir galiojimo pabaiga" caption="Koordinatoriaus vaizdas: kam ir kada išsiųsta užklausa ir ar jau atsakyta." />
 

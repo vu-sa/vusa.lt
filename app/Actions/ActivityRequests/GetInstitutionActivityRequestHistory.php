@@ -8,6 +8,7 @@ use App\Models\InstitutionCheckIn;
 use App\Models\User;
 use App\Support\ActivityRequests\ActivityRequestHistoryMapper;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 class GetInstitutionActivityRequestHistory
 {
@@ -34,7 +35,18 @@ class GetInstitutionActivityRequestHistory
 
         return ['data' => $batches->getCollection()->map(fn ($batch) => [
             'id' => $batch->send_id,
-            'campaigns' => $requests->get($batch->send_id, collect())->groupBy('campaign_type')->map(fn ($campaignRequests) => $campaignRequests->map(fn (InstitutionActivityRequest $request) => $this->mapper->map($request, $user))->values()->all())->all(),
+            'campaigns' => $requests->get($batch->send_id, collect())->groupBy('campaign_type')->map(fn (Collection $campaignRequests) => $this->campaign($campaignRequests, $user))->all(),
         ])->values()->all(), 'next_page' => $batches->hasMorePages() ? $batches->currentPage() + 1 : null];
+    }
+
+    /** @param Collection<int, InstitutionActivityRequest> $requests */
+    private function campaign(Collection $requests, User $user): array
+    {
+        $visible = $requests->keyBy('id');
+
+        return $requests->map(fn (InstitutionActivityRequest $request) => [
+            ...$this->mapper->map($request, $user),
+            'resolved_by_request_id' => $request->resolved_by_request_id !== null && $visible->has($request->resolved_by_request_id) ? $request->resolved_by_request_id : null,
+        ])->values()->all();
     }
 }

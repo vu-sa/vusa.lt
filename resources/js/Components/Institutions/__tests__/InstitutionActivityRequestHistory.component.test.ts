@@ -62,9 +62,106 @@ describe('institution request history', () => {
     expect(wrapper.findAll('blockquote')).toHaveLength(1);
     const recipients = wrapper.findAll('[data-slot=activity-request-recipient]');
     expect(recipients).toHaveLength(2);
-    expect(recipients[0].find('[data-slot=status-badge]').attributes('data-status-role')).toBe('attention');
-    expect(recipients[1].find('[data-slot=status-badge]').attributes('data-status-role')).toBe('success');
-    expect(recipients[1].find('a').attributes('href')).toBe('/mano/meetings/m1');
+    expect(recipients[0]?.find('[data-slot=status-badge]').attributes('data-status-role')).toBe('attention');
+    expect(recipients[1]?.find('[data-slot=status-badge]').attributes('data-status-role')).toBe('success');
+    expect(recipients[1]?.find('a').attributes('href')).toBe('/mano/meetings/m1');
+  });
+
+  it('shows shared sending details once while keeping exact periods and deadlines with the right recipients', () => {
+    const { campaigns } = batch('first', [
+      request({ recipient: 'Ieva' }),
+      request({ recipient: 'Jonas' }),
+      request({ recipient: 'Aistė', period_start: '2026-09-20', period_end: null }),
+    ]);
+    const wrapper = mountHistory({
+      data: [{ id: 'first', campaigns: {
+        ...campaigns,
+        missing_meetings: [request({ recipient: 'Rasa', status: 'expired' })],
+      } }],
+      next_page: null,
+    });
+
+    expect(wrapper.findAll('[data-slot=activity-request-sending]')).toHaveLength(1);
+    expect(wrapper.findAll('blockquote')).toHaveLength(1);
+    expect(wrapper.findAll('h3').map(heading => heading.text())).toEqual([
+      'activity_requests.campaigns.activity_confirmation',
+      'activity_requests.campaigns.missing_meetings',
+    ]);
+    const periods = wrapper.findAll('[data-slot=activity-request-period]');
+    expect(periods).toHaveLength(3);
+    expect(periods[1]?.text()).toContain('activity_requests.legacy_period');
+    const groups = wrapper.findAll('[data-slot=collection-row-list]');
+    expect(groups[0]?.findComponent({ name: 'UsersAvatarGroup' }).props('users')).toEqual([
+      expect.objectContaining({ name: 'Ieva' }), expect.objectContaining({ name: 'Jonas' }),
+    ]);
+    expect(groups[1]?.text()).toContain('Aistė');
+    expect(wrapper.findAll('[data-slot=activity-request-deadline]')).toHaveLength(2);
+  });
+
+  it('keeps differing messages and deadlines on the recipient rows', () => {
+    const wrapper = mountHistory({
+      data: [batch('first', [
+        request({ note: 'Pirma žinutė' }),
+        request({ note: 'Antra žinutė', expires_at: '2026-10-20T18:59:00Z' }),
+      ])],
+      next_page: null,
+    });
+
+    const recipients = wrapper.findAll('[data-slot=activity-request-recipient]');
+    expect(recipients.map(row => row.get('blockquote').text())).toEqual(['Pirma žinutė', 'Antra žinutė']);
+    expect(recipients.map(row => row.get('[data-slot=activity-request-deadline] time').attributes('datetime')))
+      .toEqual(['2026-10-19T18:59:00Z', '2026-10-20T18:59:00Z']);
+  });
+
+  it('shows a shared automatic closure once and keeps individual replies with their authors', () => {
+    const at = '2026-10-06T08:00:00Z';
+    const closure = { status: 'resolved', resolved_at: at, resolution_source: 'task_completed' } as const;
+    const reply = { status: 'answered', answer: 'complete', answered_at: at } as const;
+    const wrapper = mountHistory({
+      data: [batch('first', [
+        request({ recipient: 'Ieva', ...closure }),
+        request({ recipient: 'Jonas', ...closure }),
+        request({ recipient: 'Aistė', ...reply }),
+        request({ recipient: 'Rasa', ...reply }),
+        request({ recipient: 'Tomas', ...closure, resolved_at: '2026-10-06T09:00:00Z' }),
+      ])],
+      next_page: null,
+    });
+
+    const rows = wrapper.findAll('[data-slot=activity-request-recipient]');
+    expect(rows).toHaveLength(4);
+    expect(rows[0]?.findComponent({ name: 'UsersAvatarGroup' }).props('users')).toEqual([
+      expect.objectContaining({ name: 'Ieva' }), expect.objectContaining({ name: 'Jonas' }),
+    ]);
+    expect(rows[0]?.get('[data-slot=status-badge]').text()).toContain('activity_requests.resolved');
+    expect(rows[0]?.get('[data-slot=activity-request-outcome]').text()).toContain('activity_requests.resolution.task_completed');
+    expect(rows[0]?.findAll('time')).toHaveLength(1);
+    expect(rows[1]?.text()).toContain('Aistė');
+    expect(rows[2]?.text()).toContain('Rasa');
+    expect(rows[3]?.text()).toContain('Tomas');
+  });
+
+  it('puts a no-meeting reply and the requests it closes in one outcome with recipient avatars', () => {
+    const at = '2026-10-06T08:00:00Z';
+    const checkIns = [{ id: 'report', start: '2026-09-06', end: '2026-10-06' }];
+    const wrapper = mountHistory({
+      data: [batch('first', [
+        request({ recipient: 'Ieva', status: 'answered', answer: 'not_met', answered_at: at, check_ins: checkIns }),
+        request({ recipient: 'Jonas', status: 'resolved', resolution_source: 'check_in', resolved_at: at, check_ins: checkIns }),
+        request({ recipient: 'Rasa', status: 'resolved', resolution_source: 'task_completed', resolved_at: at }),
+      ])],
+      next_page: null,
+    });
+
+    const rows = wrapper.findAll('[data-slot=activity-request-recipient]');
+    expect(rows).toHaveLength(2);
+    const group = rows[0];
+    expect(group?.text()).toContain('activity_requests.history.answers.not_met');
+    expect(group?.get('[data-slot=activity-request-linked-closures]').text()).toContain('Jonas');
+    expect(group?.findAll('[data-slot=avatar]')).toHaveLength(2);
+    expect(group?.findAll('time')).toHaveLength(1);
+    expect(group?.text()).not.toContain('activity_requests.history.check_in_requested_period');
+    expect(rows[1]?.text()).toContain('activity_requests.resolution.task_completed');
   });
 
   it('names the colleague whose answer closed a recipient question', () => {
@@ -77,7 +174,8 @@ describe('institution request history', () => {
     });
 
     const recipients = wrapper.findAll('[data-slot=activity-request-recipient]');
-    expect(recipients[0].text()).toContain('activity_requests.history.resolved_by');
-    expect(recipients[1].text()).not.toContain('activity_requests.history.resolved_by');
+    expect(recipients[0]?.text()).toContain('activity_requests.history.resolved_by');
+    expect(recipients[0]?.get('[data-slot=status-badge]').text()).toContain('activity_requests.resolved');
+    expect(recipients[1]?.text()).not.toContain('activity_requests.history.resolved_by');
   });
 });

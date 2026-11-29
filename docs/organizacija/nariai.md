@@ -279,7 +279,7 @@ Sujungus:
 
 Nario puslapio skiltis **Veiklos užklausos** rodo jam gautas užklausas apie tas institucijas, kurių veiklos gali klausti. Padalinio studentų atstovų ir komunikacijos koordinatoriai mato savo administruojamų institucijų užklausas, o Centrinio biuro atitinkami koordinatoriai – visų padalinių. Institucijai studentų atstovų koordinavimo atsakomybę turintis narys mato tos institucijos užklausas, jei gali atverti nario puslapį. Vien nario profilio skaitymo prieigos nepakanka.
 
-Jei narys dirba keliuose padaliniuose, kito padalinio užklausos savaime neatskleidžiamos. Skiltis nerodoma, kai nėra matomų užklausų. Koordinatorius mato būsenas ir rezultatus; atsakyti kito gavėjo vardu negalima. Savo gautas užklausas kiekvienas narys pasiekia per [Mano veiklos užklausas](/mano/paskyra-ir-prieiga#veiklos-uzklausos).
+Jei narys dirba keliuose padaliniuose, kito padalinio užklausos savaime neatskleidžiamos. Skiltis nerodoma, kai nėra matomų užklausų. Po institucijos pavadinimu rodoma, ko klausta ir už kokį laikotarpį. Koordinatorius mato būseną, atsakymą arba užbaigimo priežastį ir susijusius įrašus; atsakyti kito gavėjo vardu negalima. Savo gautas užklausas kiekvienas narys pasiekia per [Mano veiklos užklausas](/mano/paskyra-ir-prieiga#veiklos-uzklausos).
 
 ## Kas ką gali {#teises}
 
