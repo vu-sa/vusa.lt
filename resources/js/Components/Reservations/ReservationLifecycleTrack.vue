@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-1.5" data-slot="reservation-lifecycle-track" :data-state="state">
+  <div class="space-y-1" data-slot="reservation-lifecycle-track" :data-state="state">
     <!-- Terminal exceptions leave the 4-step chain; show the single outcome cleanly. -->
     <div v-if="isTerminal" class="flex flex-wrap items-center gap-2 text-xs">
       <StatusText :status="currentStatus" class="font-medium" />
@@ -20,29 +20,46 @@
         </span>
       </div>
 
-      <ol
-        class="flex max-w-44 items-center gap-1"
-        :aria-label="$t('reservations.record.lifecycle_aria')"
-        data-slot="lifecycle-steps"
-      >
-        <li
-          v-for="(step, index) in LIFECYCLE_STEPS"
-          :key="step"
-          class="flex-1"
-          :aria-current="index === activeIndex ? 'step' : undefined"
-          :data-step="step"
-          :data-step-status="index < activeIndex ? 'done' : index === activeIndex ? 'current' : 'upcoming'"
-          :title="$t(reservationResourceStatuses[step].label)"
+      <TooltipProvider :delay-duration="150">
+        <ol
+          class="grid max-w-64 grid-cols-4 items-center gap-1"
+          :aria-label="$t('reservations.record.lifecycle_aria')"
+          data-slot="lifecycle-steps"
         >
-          <span
-            :class="[
-              'block h-1 w-full',
-              segmentClass(step, index),
-            ]"
-            aria-hidden="true"
-          />
-        </li>
-      </ol>
+          <li
+            v-for="(step, index) in LIFECYCLE_STEPS"
+            :key="step"
+            :aria-current="index === activeIndex ? 'step' : undefined"
+            :data-step="step"
+            :data-step-status="stepStatus(index)"
+          >
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <button
+                  type="button"
+                  :class="[
+                    'flex w-full items-center gap-1 py-1',
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  ]"
+                  :aria-label="$t(reservationResourceStatuses[step].label)"
+                >
+                  <span :class="['h-0.5 flex-1', lineClass(step, index)]" aria-hidden="true" />
+                  <component
+                    :is="reservationResourceStatuses[step].icon"
+                    :class="['size-3.5 shrink-0', iconClass(step, index)]"
+                    data-slot="lifecycle-step-icon"
+                    aria-hidden="true"
+                  />
+                  <span :class="['h-0.5 flex-1', lineClass(step, index)]" aria-hidden="true" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {{ $t(reservationResourceStatuses[step].label) }}
+              </TooltipContent>
+            </Tooltip>
+          </li>
+        </ol>
+      </TooltipProvider>
     </template>
   </div>
 </template>
@@ -52,7 +69,8 @@ import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { StatusText } from '@/Components/Patterns';
-import { reservationResourceStatuses, type ReservationResourceStatus } from '@/Constants/statusIcons';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
+import { reservationResourceStatuses, statusRoleParts, type ReservationResourceStatus } from '@/Constants/statusIcons';
 import { getStatusDotClass, type ReservationResourceState } from '@/Utils/ReservationStatus';
 
 const LIFECYCLE_STEPS: readonly ReservationResourceStatus[] = [
@@ -81,7 +99,19 @@ const currentStatus = computed(() =>
   ?? reservationResourceStatuses.created,
 );
 
-function segmentClass(step: ReservationResourceStatus, index: number): string {
+function stepStatus(index: number): 'done' | 'current' | 'upcoming' {
+  if (index < activeIndex.value) {
+    return 'done';
+  }
+
+  if (index === activeIndex.value) {
+    return 'current';
+  }
+
+  return 'upcoming';
+}
+
+function lineClass(step: ReservationResourceStatus, index: number): string {
   if (props.state === 'returned') {
     return 'bg-status-success/60';
   }
@@ -95,5 +125,13 @@ function segmentClass(step: ReservationResourceStatus, index: number): string {
   }
 
   return 'bg-border';
+}
+
+function iconClass(step: ReservationResourceStatus, index: number): string {
+  if (index === activeIndex.value) {
+    return statusRoleParts[reservationResourceStatuses[step].role].text;
+  }
+
+  return index < activeIndex.value ? 'text-muted-foreground' : 'text-muted-foreground/45';
 }
 </script>
