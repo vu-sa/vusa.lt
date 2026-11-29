@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Support\MorphMap;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
 use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
@@ -83,10 +85,25 @@ class PublicNews extends News
     #[\Override]
     public function shouldBeSearchable(): bool
     {
-        return ! $this->trashed() &&
-               ! $this->draft &&
-               $this->publish_time &&
-               $this->publish_time->isPast();
+        return $this->isPubliclyVisible();
+    }
+
+    #[\Override]
+    public static function makeAllSearchable($chunk = null)
+    {
+        static::makeAllSearchableQuery()->select('id')
+            ->chunkById($chunk ?? config('scout.chunk.searchable', 500), function ($articles): void {
+                DB::transaction(function () use ($articles): void {
+                    static::query()->publiclyVisible()->whereKey($articles->modelKeys())
+                        ->withSearchableRelations()->orderBy('id')->lockForUpdate()->get()->searchableSync();
+                });
+            });
+    }
+
+    #[\Override]
+    protected function makeAllSearchableUsing(Builder $query)
+    {
+        return parent::makeAllSearchableUsing($query)->publiclyVisible();
     }
 
     /**
@@ -96,6 +113,10 @@ class PublicNews extends News
     #[\Override]
     public function toSearchableArray(): array
     {
+        if (! $this->isPubliclyVisible()) {
+            return [];
+        }
+
         $array = parent::toSearchableArray();
         unset($array['draft']);
         $array['public_url'] = $this->publicUrl();

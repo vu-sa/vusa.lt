@@ -41,8 +41,7 @@ final class NewsBlockResolver implements ResolvesContentPart
 
         $query = News::query()
             ->where('lang', $context->locale)
-            ->where('draft', false)
-            ->where('publish_time', '<=', now())
+            ->publiclyVisible()
             ->orderByDesc('publish_time');
 
         if (is_string($topicAlias) && $topicAlias !== '') {

@@ -30,7 +30,9 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
 use Spatie\Feed\Feedable;
@@ -156,7 +158,9 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
     #[\Override]
     protected static function booted()
     {
-        static::saving(function ($news): void {
+        static::saving(function (News $news): void {
+            $news->evictBeforeRestrictingPublication();
+
             // Ensure highlights is limited to 3 items
             if (is_array($news->highlights) && count($news->highlights) > 3) {
                 $news->highlights = array_slice($news->highlights, 0, 3);
@@ -164,39 +168,12 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
         });
 
         static::saved(function ($news): void {
-            Cache::tags(PublicCacheTags::newsOf($news))->flush();
-            Cache::tags([ContentPartResolver::CACHE_TAG])->flush();
-
-            // A freshly inserted row's `lang` attribute isn't hydrated from the column's DB
-            // default until the model is refreshed — guard here rather than in publicUrl(),
-            // which trusts an already-persisted, freshly-queried row (true for every other
-            // caller, e.g. NormalizePermalinks).
-            if (! is_string($news->lang)) {
-                return;
-            }
-
-            if (! $news->wasChanged(['permalink', 'tenant_id', 'lang'])) {
-                return;
-            }
-
-            // A throwaway instance carrying the pre-save attributes, so publicUrl() can compute
-            // the URL this article used to have. On a fresh create getOriginal() is empty
-            // (Eloquent syncs original before fill() in the constructor), so this resolves to
-            // null and no legacy row is written — there is no "old" URL to preserve yet.
-            $original = (new self)->setRawAttributes($news->getRawOriginal(), true);
-            $oldUrl = $original->publicUrl();
-            $newUrl = $news->publicUrl();
-
-            if ($oldUrl === null || $oldUrl === $newUrl) {
-                return;
-            }
-
-            app(PublicUrlService::class)->recordLegacyUrl($news, $news->lang, $oldUrl);
+            $news->flushPublicationCachesAfterCommit();
+            $news->recordRetiredUrl();
         });
 
-        static::deleted(function ($news): void {
-            Cache::tags(PublicCacheTags::newsOf($news))->flush();
-            Cache::tags([ContentPartResolver::CACHE_TAG])->flush();
+        static::deleted(function (News $news): void {
+            $news->flushPublicationCachesAfterCommit();
         });
 
         static::deleting(function (News $news): void {
@@ -217,9 +194,94 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
         });
     }
 
+    private function recordRetiredUrl(): void
+    {
+        // A freshly inserted row's `lang` attribute isn't hydrated from the column's DB
+        // default until the model is refreshed — guard here rather than in publicUrl(),
+        // which trusts an already-persisted, freshly-queried row (true for every other
+        // caller, e.g. NormalizePermalinks).
+        if (! is_string($this->lang)) {
+            return;
+        }
+
+        if (! $this->wasChanged(['permalink', 'tenant_id', 'lang'])) {
+            return;
+        }
+
+        // A throwaway instance carrying the pre-save attributes, so publicUrl() can compute
+        // the URL this article used to have. On a fresh create getOriginal() is empty
+        // (Eloquent syncs original before fill() in the constructor), so this resolves to
+        // null and no legacy row is written — there is no "old" URL to preserve yet.
+        $original = (new self)->setRawAttributes($this->getRawOriginal(), true);
+        $oldUrl = $original->publicUrl();
+        $newUrl = $this->publicUrl();
+
+        if ($oldUrl === null || $oldUrl === $newUrl) {
+            return;
+        }
+
+        app(PublicUrlService::class)->recordLegacyUrl($this, $this->lang, $oldUrl);
+    }
+
+    private function isRestrictingPublication(): bool
+    {
+        return $this->exists && $this->isDirty(['draft', 'publish_time'])
+            && ! $this->isPubliclyVisible()
+            && (new self)->setRawAttributes($this->getRawOriginal())->isPubliclyVisible();
+    }
+
+    private function evictBeforeRestrictingPublication(): void
+    {
+        if (! $this->isRestrictingPublication()) {
+            return;
+        }
+
+        try {
+            self::removeFromPublicSearch($this->id);
+        } catch (\Exception $exception) {
+            report($exception);
+
+            throw ValidationException::withMessages([
+                'publish_time' => __('editor.news_search_removal_failed'),
+            ]);
+        }
+    }
+
+    private function flushPublicationCachesAfterCommit(): void
+    {
+        $tags = [...PublicCacheTags::newsOf($this), ContentPartResolver::CACHE_TAG];
+        $otherTenant = $this->other_language_news()->value('tenant_id');
+        if ($otherTenant !== null) {
+            $tags[] = PublicCacheTags::newsSitemap($otherTenant);
+        }
+
+        DB::afterCommit(fn () => Cache::tags(array_unique($tags))->flush());
+    }
+
+    public function syncPublicSearchIndex(): void
+    {
+        if ($this->isRestrictingPublication()) {
+            return;
+        }
+
+        DB::afterCommit(fn () => DB::transaction(function (): void {
+            $article = PublicNews::query()->lockForUpdate()->find($this->id);
+            if ($article?->isPubliclyVisible()) {
+                $article->searchableSync();
+            } else {
+                self::removeFromPublicSearch($this->id);
+            }
+        }));
+    }
+
     protected static function publicSearchMirror(): string
     {
         return PublicNews::class;
+    }
+
+    public static function removeFromPublicSearch(int|string $key): void
+    {
+        (new PublicNews)->forceFill(['id' => $key])->unsearchableSync();
     }
 
     /**
@@ -315,6 +377,33 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
         $words = count(preg_split('/\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: []);
 
         return max(1, (int) ceil($words / self::WORDS_PER_MINUTE));
+    }
+
+    #[Scope]
+    protected function publiclyVisible(Builder $query): void
+    {
+        $query->where('draft', false)->where('publish_time', '<=', now());
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        return ! $this->trashed()
+            && $this->draft !== null && ! $this->draft
+            && $this->publish_time !== null && $this->publish_time->lte(now());
+    }
+
+    public static function publicationCacheSeconds(int $maximum, Carbon $observedAt): int
+    {
+        $next = static::query()->where('draft', false)->where('publish_time', '>', $observedAt)->min('publish_time');
+
+        return $next === null ? $maximum : min($maximum, max(0, Carbon::parse($next)->timestamp - now()->timestamp - 1));
+    }
+
+    public function publicTranslation(): ?self
+    {
+        $other = $this->other_language_news;
+
+        return $other?->isPubliclyVisible() && filled($other->permalink) ? $other : null;
     }
 
     public function toFeedItem(): FeedItem
@@ -424,15 +513,10 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
      */
     protected function getFeedAlternateLinks(): array
     {
-        if (! $this->other_language_news) {
-            return [];
-        }
+        $other = $this->publicTranslation();
 
-        $other = $this->other_language_news;
-        $prefix = $other->lang === 'lt' ? 'naujiena/' : 'news/';
-
-        return [
-            ['hreflang' => $other->lang, 'href' => url($prefix.$other->permalink)],
+        return $other === null ? [] : [
+            ['hreflang' => $other->lang, 'href' => $other->publicUrl()],
         ];
     }
 
@@ -514,7 +598,7 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
     public static function getFeedItems()
     {
         return News::query()
-            ->where('draft', false)
+            ->publiclyVisible()
             ->orderByDesc('publish_time')
             ->take(15)
             ->with(['tags', 'content.parts', 'tenant', 'other_language_news', 'media'])
@@ -609,11 +693,9 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
         }
 
         // Add alternate language links if available
-        if ($this->other_language_news) {
-            $otherLangUrl = $this->other_language_news->lang === 'lt' ? '/naujiena/' : '/news/';
-            $otherLangUrl .= $this->other_language_news->permalink;
-
-            $sitemapUrl->addAlternate(url($otherLangUrl), $this->other_language_news->lang);
+        $other = $this->publicTranslation();
+        if ($other !== null && ($url = $other->publicUrl()) !== null) {
+            $sitemapUrl->addAlternate($url, $other->lang);
         }
 
         return $sitemapUrl;

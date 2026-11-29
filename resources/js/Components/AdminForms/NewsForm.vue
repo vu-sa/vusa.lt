@@ -20,7 +20,7 @@
     @submit="editor.save()"
   >
     <template v-if="!isCreate && news" #title-status>
-      <StatusBadge :status="editor.savedRecord.value.draft ? contentStatuses.draft : contentStatuses.published" />
+      <StatusBadge :status="newsStatus(editor.savedRecord.value)" />
     </template>
 
     <ContentRecoveryPanel :editor />
@@ -62,6 +62,7 @@
       />
       <PublicUrlHistoryCard
         :urls="news.public_urls ?? []"
+        :links-inactive="!publicNewsUrl"
         :destroy-route="(id) => route('news.publicUrls.destroy', [news!.id, id])"
       />
     </div>
@@ -162,7 +163,7 @@
       <ContentPublishPanel
         :published="!form.draft"
         :publish-time="form.publish_time"
-        :time-hint="$t('Nuo šio laiko naujiena rodoma paieškoje ir naujienų sąrašuose.')"
+        :time-hint="$t('Nuo šio laiko naujieną gali atidaryti visi svetainės lankytojai.')"
         :publish-time-error="form.errors.publish_time"
         :callout="statusCallout"
         test-id-prefix="news"
@@ -246,6 +247,7 @@ import { OrderedListInput } from '@/Components/ui/ordered-list-input';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import type { ImageData } from '@/Types/media';
 import { contentStatuses } from '@/Constants/statusIcons';
+import { newsStatus } from '@/Search/admin/Utils/newsStatus';
 import { resolveTenantPublicHost, resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { newsTemplate } from '@/Types/formTemplates';
@@ -342,9 +344,8 @@ const newsBaseUrl = computed(() => {
 });
 
 const publicNewsUrl = computed(() => {
-  // A saved draft 404s publicly, so there is nothing to open yet.
   const saved = editor.savedRecord.value;
-  if (!saved.id || saved.draft || !saved.permalink || !saved.tenant_id) return undefined;
+  if (!saved.id || newsStatus(saved) !== contentStatuses.published || !saved.permalink || !saved.tenant_id) return undefined;
 
   return localizedRoute('news', {
     subdomain: resolveTenantSubdomain(saved.tenant_id as number),
@@ -368,7 +369,6 @@ function updatePublishTime(value: string | null | undefined) {
   }
 }
 
-// A future publish_time only keeps the article out of search and listings; its link already works.
 const statusCallout = computed(() => {
   if (form.draft) {
     return $t('Juodraštis matomas tik sistemoje. Svetainės lankytojai jo negali atidaryti net turėdami dabartinę ar ankstesnę nuorodą.');
@@ -376,8 +376,12 @@ const statusCallout = computed(() => {
 
   const publishTime = form.publish_time ? new Date(form.publish_time as string) : null;
 
-  if (publishTime && publishTime.getTime() > Date.now()) {
-    return $t('Naujiena jau pasiekiama pagal nuorodą, o paieškoje ir naujienų sąrašuose pasirodys nuo :date.', {
+  if (!publishTime) {
+    return $t('editor.news_publish_time_required');
+  }
+
+  if (publishTime.getTime() > Date.now()) {
+    return $t('Naujiena taps vieša :date. Nuo tada veiks ir jos nuoroda.', {
       date: formatDateTime(publishTime),
     });
   }

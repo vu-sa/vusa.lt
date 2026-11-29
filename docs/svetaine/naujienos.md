@@ -42,9 +42,15 @@ Viešame naujienų archyve išvalius padalinio filtrą rodomos visų padalinių 
 
 ### Naujienos duomenys ir skelbimo laikas
 
+<ChangelogNote date="2026-11-30" title="Suplanuotos naujienos">
+
+Naujiena ir jos nuorodos tampa viešos tik atėjus paskelbimo laikui.
+
+</ChangelogNote>
+
 Nuo įprastų [puslapių](/svetaine/puslapiai) naujienos skiriasi keliais esminiais bruožais:
 
-- **Paskelbimo laikas (`publish_time`):** kiekviena naujiena turi nustatytą datą ir valandą. Jei nurodai ateities laiką, naujiena tampa „suplanuota“ – jos tiesioginė nuoroda jau veikia, tačiau viešuose naujienų srautuose, pradiniame puslapyje ir paieškoje ji pasirodys tik sulaukus nurodyto laiko.
+- **Paskelbimo laikas (`publish_time`):** Skelbdamas naujieną nurodyk datą ir valandą. Jei laikas ateityje, būsena bus **Suplanuota**. Iki to laiko naujieną gali peržiūrėti Mano VU SA, o svetainėje jos rasti ar atidaryti negalima.
 - **Trumpas įvadas:** įvadiniame tekste leidžiama iki 200 matomų simbolių. Šis tekstas pateikiamas naujienų kortelėse, socialinių tinklų peržiūrose ir paieškos rezultatuose.
 - **Viršelis:** reprezentacinis vaizdas, rodomas sąrašuose ir straipsnio viršuje.
 - **Žymos:** teminės etiketės, leidžiančios naujienai atsidurti atitinkamuose [Temos puslapiuose](/svetaine/zymos#temos-puslapis).
@@ -56,7 +62,8 @@ Nuo įprastų [puslapių](/svetaine/puslapiai) naujienos skiriasi keliais esmini
 | Būsena | Reikšmė | Matomumas |
 |---|---|---|
 | **Juodraštis** (`draft`) | Straipsnis ruošiamas arba koreguojamas. | Matomas tik administravimo aplinkoje redaktoriams. |
-| **Paskelbta** (`published`) | Straipsnis paruoštas skaitytojams. | Pasiekiamas viešai. Jei skelbimo laikas praeityje – rodomas sraute iškart; jei ateityje – suplanuotas. |
+| **Suplanuota** | Naujiena paruošta paskelbti ateityje. | Vieša nuo nurodytos datos ir laiko. |
+| **Paskelbta** (`published`) | Paskelbimo laikas jau atėjo. | Pasiekiama visiems lankytojams. |
 
 ## Turinio redagavimas {#turinio-redagavimas}
 
@@ -66,7 +73,7 @@ Naujienos turinio blokai redaguojami taip pat kaip [puslapiuose](/svetaine/pusla
 
 Sėkmingą išsaugojimą patvirtina pranešimas **Išsaugota**, taip pat ir pakeitus tik nuotrauką, jos autorių ar fokusavimo tašką. Nuotraukos apdorojimas nesukelia netikro versijų neatitikimo: jei kitų pakeitimų nėra, galima išsaugoti dar kartą be įspėjimo.
 
-**Juodraštis** matomas tik sistemoje: jo viešoji ir ankstesnės nuorodos grąžina 404, net jei naujiena anksčiau buvo paskelbta. Pasirinkus **Paskelbta** ir išsaugojus, naujiena tampa pasiekiama pagal viešą nuorodą. Jei paskelbimo laikas ateityje, paieškoje ir naujienų sąrašuose ji pasirodys nuo pasirinkto laiko; pati nuoroda jau veikia.
+**Juodraštis** matomas tik sistemoje: jo viešoji ir ankstesnės nuorodos grąžina 404, net jei naujiena anksčiau buvo paskelbta. Pasirinkus **Paskelbta** ir išsaugojus, naujiena tampa vieša nuo nustatyto laiko. Iki tol dabartinė ir ankstesnės nuorodos grąžina 404. Svetainės paieškoje naujiena atsiranda po artimiausio indeksavimo, kuris vyksta kas penkias minutes.
 
 Įvadiniame tekste gali būti iki 200 matomų simbolių. Formatavimo žymos į šį skaičių neįtraukiamos. Senesnį ilgesnį įvadą gali palikti nepakeistą; pakeistas įvadas turi tilpti į ribą. Viso ekrano **Išsaugoti** išsaugo ir likusius naujienos laukus.
 
@@ -113,7 +120,7 @@ Norėdamas sukurti panašią naujieną (pvz., kitos savaitės ataskaitą):
 
 Pažymėjęs kelias naujienas varnelėmis, viršutinėje juostoje gali atlikti grupinius veiksmus:
 
-- **Keisti būseną:** pakeisti pažymėtų naujienų būseną į „Paskelbta“ arba „Juodraštis“.
+- **Keisti būseną:** pakeisti pažymėtų naujienų būseną į „Paskelbta“ arba „Juodraštis“. Prieš skelbdamas nustatyk kiekvienos naujienos paskelbimo laiką. Ateities datos išsaugomos.
 - **Ištrinti:** perkelti pažymėtas naujienas į šiukšlinę.
 
 ### Šalinimas ir atkūrimas

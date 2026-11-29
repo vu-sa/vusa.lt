@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Models\PublicUrl;
 use App\Support\LocalizedRouteSlugs;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class PublicUrlService
 {
@@ -33,6 +34,52 @@ class PublicUrlService
             'locale' => $locale,
             'url' => $url,
         ]);
+    }
+
+    /** @param iterable<string|null> $urls
+     * @return array<string, true>
+     */
+    public function hiddenNewsLinks(iterable $urls, string $subdomain): array
+    {
+        $baseHost = parse_url(config('app.url'), PHP_URL_HOST);
+        $domain = Str::after((string) $baseHost, '.');
+        $candidates = [];
+
+        foreach ($urls as $url) {
+            if (! is_string($url) || ! preg_match('~^/(lt|en)/(naujiena|news)/([^/]+)/?$~', (string) parse_url($url, PHP_URL_PATH), $match)) {
+                continue;
+            }
+
+            $host = parse_url($url, PHP_URL_HOST);
+            if ($host !== null && (! is_string($host) || ! str_ends_with($host, '.'.$domain))) {
+                continue;
+            }
+
+            $alias = $host === null ? $subdomain : Str::before($host, '.');
+            $origin = $host === null
+                ? Str::replaceFirst((string) $baseHost, $subdomain.'.'.$domain, config('app.url'))
+                : Str::before($url, $host).$host;
+            $href = $origin.rtrim($match[0], '/');
+            $candidates[$url] = [$alias, rawurldecode($match[3]), $href];
+        }
+
+        if ($candidates === []) {
+            return [];
+        }
+
+        $live = News::query()->publiclyVisible()->whereIn('permalink', array_column($candidates, 1))
+            ->with('tenant')->get()->keyBy(fn (News $article) => $article->tenant->subdomain().'/'.$article->permalink);
+        $retired = PublicUrl::query()->where('urlable_type', (new News)->getMorphClass())
+            ->whereIn('url', array_column($candidates, 2))->with('urlable')->get()->keyBy('url');
+
+        $hidden = [];
+        foreach ($candidates as $url => [$alias, $permalink, $href]) {
+            if (! $live->has($alias.'/'.$permalink) && ! $this->isPubliclyReachable($retired->get($href)?->urlable)) {
+                $hidden[$url] = true;
+            }
+        }
+
+        return $hidden;
     }
 
     public function resolve(string $url): ?PublicUrl
@@ -113,7 +160,7 @@ class PublicUrlService
     {
         return match (true) {
             $model instanceof Calendar => ! $model->is_draft,
-            $model instanceof News => ! $model->draft && ($model->publish_time === null || $model->publish_time->isPast()),
+            $model instanceof News => $model->isPubliclyVisible(),
             $model instanceof Page => $model->is_active,
             $model instanceof Institution => (bool) $model->is_active && ! $model->trashed(),
             default => false,

@@ -106,3 +106,17 @@ test('search:sync-public updates public institution when an assignment starts or
     expect($updatedDoc['current_user_names'])->not->toContain('Expiring Member')
         ->and($updatedDoc['contacts'])->toBeEmpty();
 });
+
+test('rebuilding the news index respects rescheduling and drafts', function (): void {
+    $this->freezeTime();
+    $article = News::factory()->create(['publish_time' => now()->subHour()]);
+    $draft = News::factory()->create(['draft' => true, 'publish_time' => now()->subHour()]);
+
+    expect(publicSyncSearchHitIds($article->title))->toContain((string) $article->id);
+
+    $article->update(['publish_time' => now()->addHour()]);
+    PublicNews::makeAllSearchable();
+
+    expect(publicSyncSearchHitIds($article->title))->not->toContain((string) $article->id)
+        ->and(publicSyncSearchHitIds($draft->title))->not->toContain((string) $draft->id);
+});

@@ -22,6 +22,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class NewsController extends AdminController
@@ -129,7 +130,19 @@ class NewsController extends AdminController
         $news = $request->records();
         $isDraft = ! $request->boolean('published');
 
-        DB::transaction(fn () => $news->each(fn (News $article) => $article->update(['draft' => $isDraft])));
+        DB::transaction(function () use ($news, $isDraft, $request): void {
+            $articles = News::whereKey($news->modelKeys())->orderBy('id')->lockForUpdate()->get();
+            abort_unless($articles->count() === $news->count(), 404);
+            abort_unless($articles->every(fn (News $article) => $request->user()->can('update', $article)), 403);
+
+            if (! $isDraft && $articles->contains(fn (News $article) => $article->publish_time === null)) {
+                throw ValidationException::withMessages([
+                    'publish_time' => __('editor.news_publish_time_required'),
+                ]);
+            }
+
+            $articles->each(fn (News $article) => $article->update(['draft' => $isDraft]));
+        });
 
         return back()->with('success', __('messages.bulk_updated', ['count' => $news->count()]));
     }

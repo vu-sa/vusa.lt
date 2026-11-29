@@ -90,3 +90,23 @@ it('opens an activity answer and home news and events outside the admin Inertia 
     $page->assertSee($event->getTranslation('title', 'lt'))->assertNoJavaScriptErrors();
     expect($page->script('window.adminLinkProbe === undefined'))->toBeTrue();
 });
+
+it('shows the scheduled release in the news editor and hides its public action', function (string $locale, string $status, string $message): void {
+    config(['app.locale' => $locale]);
+    $tenant = Tenant::main();
+    $editor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $news = News::factory()->for($tenant)->create([
+        'lang' => $locale,
+        'publish_time' => now()->addDay(),
+    ]);
+
+    $page = loginAsAdmin($editor, '/mano/news/'.$news->id.'/edit', 1440, 900);
+    waitForInertiaRender($page, '[data-testid=news-status-callout]');
+    $page->assertSee($status)
+        ->assertSee($message)
+        ->assertMissing('a[href$="/'.$news->permalink.'"]')
+        ->assertNoJavaScriptErrors();
+})->with([
+    'Lithuanian' => ['lt', 'Suplanuota', 'Naujiena taps vieša'],
+    'English' => ['en', 'Scheduled', 'The article and its link will become public'],
+]);

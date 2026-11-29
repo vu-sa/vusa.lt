@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'news_search_removal_failed' => 'Public search could not be updated. Try saving the publication change again.',
+    'news_publish_time_required' => 'Set a publication date and time before publishing.',
     'record_conflict' => 'Someone saved a newer version. Your edits are kept; review both copies before saving.',
     'summary_limit' => 'The introduction may contain up to 200 visible characters.',
     'pairing_changed' => 'Review and confirm the affected language links before saving. They may have changed since your selection.',

@@ -65,7 +65,14 @@ class SyncPublicSearchIndex extends Command
         $query->where(function (Builder $q) use ($scheduled): void {
             $q->where('updated_at', '>=', now()->subHours(self::WINDOW_HOURS))
                 ->when($scheduled, fn (Builder $q) => $q->orWhereBetween('publish_time', [now()->subHours(self::WINDOW_HOURS), now()->addHours(self::WINDOW_HOURS)]));
-        })->chunkById(200, function ($models) use (&$synced): void {
+        })->chunkById(200, function ($models) use (&$synced, $scheduled): void {
+            if ($scheduled) {
+                $models->each->syncPublicSearchIndex();
+                $synced += $models->count();
+
+                return;
+            }
+
             [$in, $out] = $models->partition(fn ($model) => $model->shouldBeSearchable());
 
             $in->searchable();

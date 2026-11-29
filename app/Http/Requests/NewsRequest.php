@@ -44,7 +44,7 @@ class NewsRequest extends FormRequest
             'title' => 'required|string|max:255',
             'lang' => 'required|in:lt,en',
             'other_lang_id' => ['nullable', 'integer', SoftDeleteRules::existsLive('news')],
-            'draft' => 'nullable|boolean',
+            'draft' => 'sometimes|required|boolean',
             'publish_time' => 'required_unless:draft,true|nullable|date',
             'show_breadcrumbs' => ['boolean'],
             'highlights' => 'nullable|array|max:3',

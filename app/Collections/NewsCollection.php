@@ -70,8 +70,7 @@ class NewsCollection extends Collection
     {
         $query = News::query()
             ->where('lang', $lang)
-            ->where('draft', false)
-            ->where('publish_time', '<=', now());
+            ->publiclyVisible();
 
         if ($tenantId !== null) {
             $query->where('tenant_id', $tenantId);
