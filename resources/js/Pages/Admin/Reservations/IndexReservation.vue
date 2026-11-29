@@ -11,7 +11,7 @@
     :columns
     table-fixed
     actions-width="w-44"
-    table-min-width="min-w-[80rem]"
+    table-min-width="min-w-[74rem]"
     :selectable="managesResources"
     :can-select="isReservationSelectable"
     :quick-filters
@@ -228,9 +228,9 @@ const source = useDatabaseCollectionSource<ReservationTableRow>({
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Rezervacija'), sortField: 'name' },
-  { key: 'requester', label: $t('Prašytojas'), class: 'w-44' },
-  { key: 'resources', label: $t('Ištekliai'), class: 'w-64' },
-  { key: 'period', label: $t('Laikas'), class: 'w-36', sortField: 'start_time' },
+  { key: 'requester', label: $t('Prašytojas'), class: 'w-48' },
+  { key: 'resources', label: $t('Ištekliai'), class: 'w-72' },
+  { key: 'period', label: $t('Laikas'), class: 'w-40', sortField: 'start_time' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
