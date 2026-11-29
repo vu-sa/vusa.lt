@@ -14,46 +14,54 @@
         data-slot="activity-request-sending"
       >
         <header class="flex flex-col gap-2 bg-secondary/45 px-3 py-3 sm:px-4">
-          <div v-if="sending.titleCampaign" class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <h3 class="flex min-w-0 items-center gap-2 text-sm font-semibold leading-snug text-foreground">
-              <component
-                :is="sending.titleCampaign === 'missing_meetings' ? ListChecks : MailQuestion"
-                class="size-4 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <span class="wrap-anywhere">{{ $t(`activity_requests.campaigns.${sending.titleCampaign}`) }}</span>
-            </h3>
-            <p
-              v-if="sending.headerPeriod"
-              class="inline-flex max-w-full items-center gap-1.5 rounded-sm border border-border bg-card px-2 py-0.5 text-xs font-medium text-foreground tabular-nums"
-              data-slot="activity-request-period"
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+            <div v-if="sending.titleCampaign" class="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+              <h3 class="flex min-w-0 items-center gap-2 text-sm font-semibold leading-snug text-foreground">
+                <component
+                  :is="sending.titleCampaign === 'missing_meetings' ? ListChecks : MailQuestion"
+                  class="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <span class="wrap-anywhere">{{ $t(`activity_requests.campaigns.${sending.titleCampaign}`) }}</span>
+              </h3>
+              <p
+                v-if="sending.headerPeriod"
+                class="inline-flex max-w-full items-center gap-1.5 rounded-sm border border-border bg-card px-2 py-0.5 text-xs leading-4 font-medium text-foreground tabular-nums"
+                data-slot="activity-request-period"
+              >
+                <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <span class="sr-only">{{ $t('activity_requests.history.period') }}: </span>
+                <span class="wrap-anywhere">
+                  {{ formatRequestPeriod(sending.headerPeriod.start, sending.headerPeriod.end, locale, $t('activity_requests.legacy_period')) }}
+                </span>
+              </p>
+            </div>
+            <div
+              :class="[
+                'flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground',
+                sending.titleCampaign && 'sm:ml-auto sm:justify-end',
+              ]"
             >
-              <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span class="sr-only">{{ $t('activity_requests.history.period') }}: </span>
-              <span class="wrap-anywhere">
-                {{ formatRequestPeriod(sending.headerPeriod.start, sending.headerPeriod.end, locale, $t('activity_requests.legacy_period')) }}
+              <span :class="['inline-flex min-w-0 items-center gap-1.5', !sending.titleCampaign && 'text-sm font-medium text-foreground']">
+                <UserAvatar v-if="sending.requesterPerson" :user="sending.requesterPerson" size="xxs" class="shrink-0" aria-hidden="true" />
+                <Cog v-else-if="sending.automatic" class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <span class="wrap-anywhere">{{ requestSender(sending) }}</span>
               </span>
-            </p>
+              <template v-if="sending.sentAt">
+                <span aria-hidden="true" class="text-muted-foreground/60">·</span>
+                <time :datetime="sending.sentAt" class="whitespace-nowrap tabular-nums">{{ formatDateTime(sending.sentAt) }}</time>
+              </template>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            <span :class="['inline-flex min-w-0 items-center gap-1.5', !sending.titleCampaign && 'text-sm font-medium text-foreground']">
-              <UserAvatar v-if="sending.requesterPerson" :user="sending.requesterPerson" size="xxs" class="shrink-0" aria-hidden="true" />
-              <Cog v-else-if="sending.automatic" class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span class="wrap-anywhere">{{ requestSender(sending) }}</span>
-            </span>
-            <template v-if="sending.sentAt">
-              <span aria-hidden="true" class="text-muted-foreground/60">·</span>
-              <time :datetime="sending.sentAt" class="whitespace-nowrap tabular-nums">{{ formatDateTime(sending.sentAt) }}</time>
-            </template>
-            <template v-if="sending.headerDeadline">
-              <span aria-hidden="true" class="text-muted-foreground/60">·</span>
-              <span class="inline-flex items-center gap-1.5 tabular-nums" data-slot="activity-request-deadline">
-                <CalendarClock class="size-3.5 shrink-0" aria-hidden="true" />
-                <span>{{ $t(sending.headerDeadline.status === 'pending' ? 'activity_requests.valid_until' : 'activity_requests.history.expired_at') }}</span>
-                <time :datetime="sending.headerDeadline.at">{{ formatDateTime(sending.headerDeadline.at) }}</time>
-              </span>
-            </template>
-          </div>
+          <p
+            v-if="sending.headerDeadline"
+            class="inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums"
+            data-slot="activity-request-deadline"
+          >
+            <CalendarClock class="size-3.5 shrink-0" aria-hidden="true" />
+            <span>{{ $t(sending.headerDeadline.status === 'pending' ? 'activity_requests.valid_until' : 'activity_requests.history.expired_at') }}</span>
+            <time :datetime="sending.headerDeadline.at">{{ formatDateTime(sending.headerDeadline.at) }}</time>
+          </p>
           <blockquote
             v-if="sending.note"
             :class="[

@@ -112,6 +112,9 @@ it('opens request history from an institution record against the built bundle', 
         'resolution_source' => 'task_completed',
     ]);
     $automatic->replicate()->forceFill(['recipient_id' => $colleague->id, 'created_at' => $automatic->created_at])->save();
+    User::factory()->count(8)->create()->each(function (User $extra) use ($automatic): void {
+        $automatic->replicate()->forceFill(['recipient_id' => $extra->id, 'created_at' => $automatic->created_at])->save();
+    });
     $page = loginAsAdmin($user, route('institutions.show', $institution, absolute: false));
     waitForInertiaRender($page, '[data-slot=admin-shell]');
     $page->click('[role=tab]:has-text("Užklausos atstovams")');

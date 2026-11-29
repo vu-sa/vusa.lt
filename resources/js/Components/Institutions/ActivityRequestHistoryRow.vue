@@ -16,7 +16,7 @@
               {{ heading }}
             </p>
           </template>
-          <div v-else-if="people.length > 1" class="-my-1 -ml-1 w-fit">
+          <div v-else-if="people.length >= RECIPIENT_GROUP_THRESHOLD" class="-my-1 -ml-1 w-fit">
             <UsersAvatarGroup
               :users="people"
               :max="3"
@@ -32,9 +32,13 @@
               </template>
             </UsersAvatarGroup>
           </div>
-          <div v-else class="flex min-h-6 min-w-0 items-center gap-2.5">
-            <UserAvatar v-if="people[0]?.name" :user="people[0]" size="xs" class="shrink-0" aria-hidden="true" />
-            <span class="text-sm font-semibold leading-snug wrap-anywhere text-foreground">{{ people[0]?.name ?? $t('activity_requests.history.unknown_recipient') }}</span>
+          <div v-else class="flex min-h-6 min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5">
+            <div v-for="(person, index) in people" :key="person.id ?? `${person.name ?? 'unknown'}-${index}`" class="flex min-w-0 items-center gap-2">
+              <UserAvatar v-if="person.name" :user="person" size="xs" class="shrink-0" aria-hidden="true" />
+              <span class="text-sm font-semibold leading-snug wrap-anywhere text-foreground">
+                {{ person.name ?? $t('activity_requests.history.unknown_recipient') }}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -126,7 +130,7 @@
               <span>{{ $t('activity_requests.history.closed_by_reply') }}</span>
             </span>
             <UsersAvatarGroup
-              v-if="closedRecipients.length > 1"
+              v-if="closedRecipients.length >= RECIPIENT_GROUP_THRESHOLD"
               :users="closedRecipients"
               :max="3"
               size="xs"
@@ -140,7 +144,12 @@
                 </span>
               </template>
             </UsersAvatarGroup>
-            <div v-for="person in closedRecipients" v-else :key="person.id" class="inline-flex min-w-0 items-center gap-1.5">
+            <div
+              v-for="(person, index) in closedRecipients"
+              v-else
+              :key="person.id ?? `${person.name ?? 'unknown'}-${index}`"
+              class="inline-flex min-w-0 items-center gap-1.5"
+            >
               <UserAvatar :user="person" size="xxs" class="shrink-0" aria-hidden="true" />
               <span class="wrap-anywhere font-medium text-foreground">
                 {{ person.name ?? $t('activity_requests.history.unknown_recipient') }}
@@ -218,6 +227,7 @@ const props = defineProps<{
   noteInHeader?: boolean;
 }>();
 const emit = defineEmits<{ answer: [] }>();
+const RECIPIENT_GROUP_THRESHOLD = 10;
 const { locale, formatDate, formatDateTime } = useDateFormatter();
 const recordLinkClass = 'hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 const heading = computed(() => props.request.institution?.name ?? $t('activity_requests.personal.unavailable_institution'));

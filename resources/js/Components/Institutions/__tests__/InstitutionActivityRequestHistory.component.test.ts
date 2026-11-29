@@ -91,9 +91,9 @@ describe('institution request history', () => {
     expect(periods).toHaveLength(3);
     expect(periods[1]?.text()).toContain('activity_requests.legacy_period');
     const groups = wrapper.findAll('[data-slot=collection-row-list]');
-    expect(groups[0]?.findComponent({ name: 'UsersAvatarGroup' }).props('users')).toEqual([
-      expect.objectContaining({ name: 'Ieva' }), expect.objectContaining({ name: 'Jonas' }),
-    ]);
+    expect(groups[0]?.findComponent({ name: 'UsersAvatarGroup' }).exists()).toBe(false);
+    expect(groups[0]?.text()).toContain('Ieva');
+    expect(groups[0]?.text()).toContain('Jonas');
     expect(groups[1]?.text()).toContain('Aistė');
     expect(wrapper.findAll('[data-slot=activity-request-deadline]')).toHaveLength(2);
   });
@@ -130,15 +130,27 @@ describe('institution request history', () => {
 
     const rows = wrapper.findAll('[data-slot=activity-request-recipient]');
     expect(rows).toHaveLength(4);
-    expect(rows[0]?.findComponent({ name: 'UsersAvatarGroup' }).props('users')).toEqual([
-      expect.objectContaining({ name: 'Ieva' }), expect.objectContaining({ name: 'Jonas' }),
-    ]);
+    expect(rows[0]?.findComponent({ name: 'UsersAvatarGroup' }).exists()).toBe(false);
+    expect(rows[0]?.text()).toContain('Ieva');
+    expect(rows[0]?.text()).toContain('Jonas');
+    expect(rows[0]?.findAll('[data-slot=avatar]')).toHaveLength(2);
     expect(rows[0]?.get('[data-slot=status-badge]').text()).toContain('activity_requests.resolved');
     expect(rows[0]?.get('[data-slot=activity-request-outcome]').text()).toContain('activity_requests.resolution.task_completed');
     expect(rows[0]?.findAll('time')).toHaveLength(1);
     expect(rows[1]?.text()).toContain('Aistė');
     expect(rows[2]?.text()).toContain('Rasa');
     expect(rows[3]?.text()).toContain('Tomas');
+  });
+
+  it('collapses shared recipients into an expandable avatar group at ten or more recipients', () => {
+    const names = Array.from({ length: 10 }, (_, index) => `Atstovas ${index + 1}`);
+    const wrapper = mountHistory({
+      data: [batch('first', names.map(recipient => request({ recipient })))],
+      next_page: null,
+    });
+
+    const row = wrapper.get('[data-slot=activity-request-recipient]');
+    expect(row.findComponent({ name: 'UsersAvatarGroup' }).props('users')).toHaveLength(10);
   });
 
   it('puts a no-meeting reply and the requests it closes in one outcome with recipient avatars', () => {
