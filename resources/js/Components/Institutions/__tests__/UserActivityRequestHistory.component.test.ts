@@ -64,6 +64,7 @@ describe('received activity requests', () => {
     await wrapper.setProps({ request: request('one', { status: 'expired' }) });
     expect(wrapper.find('a').exists()).toBe(false);
     expect(wrapper.get('[data-slot=status-badge]').attributes('data-status-role')).toBe('neutral');
+    expect(wrapper.get('[data-slot=activity-request-deadline]').text()).toContain('activity_requests.history.expired_at');
   });
 
   it.each(['met', 'not_met', 'not_mine', 'complete'])('shows the %s reply and answer time', (answer) => {

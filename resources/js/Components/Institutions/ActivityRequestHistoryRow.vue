@@ -1,99 +1,130 @@
 <template>
-  <CollectionRow class="px-3 py-3 sm:px-4" data-slot="activity-request-recipient">
+  <CollectionRow class="bg-card px-3 py-3 sm:px-4" data-slot="activity-request-recipient">
     <div class="@container min-w-0">
-      <div class="grid gap-3 @min-[34rem]:grid-cols-[minmax(0,1fr)_auto]">
+      <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2">
         <div class="min-w-0">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <template v-if="request.institution">
-                <p class="text-base font-semibold leading-snug wrap-anywhere text-foreground">
-                  <Link v-if="request.institution.url" :href="request.institution.url" :class="recordLinkClass" class="inline-flex items-center pointer-coarse:min-h-11">
-                    {{ heading }}
-                  </Link>
-                  <span v-else>{{ heading }}</span>
-                </p>
+          <template v-if="request.institution">
+            <Link
+              v-if="request.institution.url"
+              :href="request.institution.url"
+              :class="recordLinkClass"
+              class="inline-flex items-center text-sm font-semibold leading-snug wrap-anywhere text-foreground pointer-coarse:min-h-11"
+            >
+              {{ heading }}
+            </Link>
+            <p v-else class="text-sm font-semibold leading-snug wrap-anywhere text-foreground">
+              {{ heading }}
+            </p>
+          </template>
+          <div v-else-if="people.length > 1" class="-my-1 -ml-1 w-fit">
+            <UsersAvatarGroup
+              :users="people"
+              :max="3"
+              size="xs"
+              expandable
+              :popover-title="$t('activity_requests.history.recipients')"
+              :trigger-label="`${$t('activity_requests.history.recipients')} · ${people.length}`"
+            >
+              <template #trigger-suffix>
+                <span class="text-sm font-semibold leading-snug text-foreground">
+                  {{ $t('activity_requests.history.recipients') }} · {{ people.length }}
+                </span>
               </template>
-              <div v-else-if="people.length > 1" class="-ml-1 w-fit">
-                <UsersAvatarGroup
-                  :users="people"
-                  :max="2"
-                  size="xs"
-                  expandable
-                  :popover-title="$t('activity_requests.history.recipients')"
-                  :trigger-label="`${$t('activity_requests.history.recipients')} · ${people.length}`"
-                >
-                  <template #trigger-prefix>
-                    <span class="hidden text-xs font-semibold text-foreground @min-[19rem]:inline">{{ $t('activity_requests.history.recipients') }}</span>
-                  </template>
-                </UsersAvatarGroup>
-              </div>
-              <div v-else class="flex min-h-6 min-w-0 items-center gap-2">
-                <UserAvatar v-if="people[0]?.name" :user="people[0]" size="xs" class="shrink-0" aria-hidden="true" />
-                <span class="text-sm font-semibold leading-snug wrap-anywhere text-foreground">{{ people[0]?.name ?? $t('activity_requests.history.unknown_recipient') }}</span>
-              </div>
-            </div>
-            <StatusBadge v-if="!statusInHeader" :status="activityRequestStatuses[request.status]" voice="sentence" class="mt-0.5 shrink-0" />
+            </UsersAvatarGroup>
           </div>
-          <div v-if="request.institution" class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs" data-slot="activity-request-period">
-            <span class="inline-flex items-start gap-1.5">
+          <div v-else class="flex min-h-6 min-w-0 items-center gap-2.5">
+            <UserAvatar v-if="people[0]?.name" :user="people[0]" size="xs" class="shrink-0" aria-hidden="true" />
+            <span class="text-sm font-semibold leading-snug wrap-anywhere text-foreground">{{ people[0]?.name ?? $t('activity_requests.history.unknown_recipient') }}</span>
+          </div>
+        </div>
+
+        <StatusBadge :status="activityRequestStatuses[request.status]" voice="sentence" class="shrink-0 justify-self-end" />
+
+        <div
+          v-if="hasBody"
+          :class="['min-w-0 flex flex-col gap-2', hasAnswerAction ? 'col-span-2 @min-[34rem]:col-span-1' : 'col-span-2']"
+        >
+          <div v-if="request.institution" class="flex flex-wrap items-center gap-1.5" data-slot="activity-request-period">
+            <Badge variant="secondary" voice="sentence" class="gap-1.5 py-0.5 text-xs leading-4 font-medium">
               <component :is="request.campaign_type === 'missing_meetings' ? ListChecks : MailQuestion" class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>{{ $t(`activity_requests.campaigns.${request.campaign_type}`) }}</span>
-            </span>
-            <span class="inline-flex items-start gap-1.5 text-muted-foreground">
-              <CalendarRange class="size-3.5 shrink-0" aria-hidden="true" />
+            </Badge>
+            <span class="inline-flex items-center gap-1.5 rounded-sm border border-border/80 bg-background px-2 py-0.5 text-xs leading-4 font-medium text-foreground tabular-nums">
+              <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>{{ period }}</span>
             </span>
           </div>
-          <p v-if="!request.institution && !periodInHeader" class="mt-1.5 flex items-start gap-1.5 text-xs text-muted-foreground" data-slot="activity-request-period">
-            <CalendarRange class="size-3.5 shrink-0" aria-hidden="true" />
-            <span>{{ $t('activity_requests.history.period') }} · {{ period }}</span>
+
+          <p
+            v-if="!request.institution && !periodInHeader"
+            class="inline-flex w-fit items-center gap-1.5 rounded-sm border border-border/80 bg-background px-2 py-0.5 text-xs leading-4 font-medium text-foreground tabular-nums"
+            data-slot="activity-request-period"
+          >
+            <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span class="sr-only">{{ $t('activity_requests.history.period') }}: </span>
+            <span>{{ period }}</span>
           </p>
-          <div v-if="outcome || outcomeAt || (deadline && !deadlineInHeader)"
-            class="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-muted-foreground"
-            data-slot="activity-request-outcome">
-            <span v-if="outcome" class="inline-flex min-w-0 items-start gap-1.5">
-              <component :is="outcomeIcon" v-if="outcomeIcon" class="size-3.5 shrink-0" aria-hidden="true" />
-              <span>{{ outcome }}</span>
+
+          <div
+            v-if="hasOutcomeLine"
+            class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground"
+            data-slot="activity-request-outcome"
+          >
+            <span v-if="outcome" class="inline-flex min-w-0 items-start gap-1.5 text-sm leading-5 font-medium text-foreground">
+              <component :is="outcomeIcon" v-if="outcomeIcon" class="mt-[3px] size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span class="wrap-anywhere">{{ outcome }}</span>
             </span>
-            <div v-if="request.status === 'resolved' && request.resolved_by" class="inline-flex items-center gap-1.5 text-xs wrap-anywhere text-muted-foreground">
+            <span v-if="hasResolvedBy" class="inline-flex items-center gap-1.5 wrap-anywhere text-xs text-muted-foreground">
               <UserAvatar v-if="request.resolved_by_person" :user="request.resolved_by_person" size="xxs" class="shrink-0" aria-hidden="true" />
-              {{ $t('activity_requests.history.resolved_by', { name: request.resolved_by }) }}
-            </div>
-            <time v-if="outcomeAt" :datetime="outcomeAt" class="text-xs text-muted-foreground">{{ formatDateTime(outcomeAt) }}</time>
-            <span v-if="deadline && !deadlineInHeader" class="inline-flex items-start gap-1.5" data-slot="activity-request-deadline">
+              <span>{{ $t('activity_requests.history.resolved_by', { name: request.resolved_by ?? '' }) }}</span>
+            </span>
+            <time v-if="outcomeAt" :datetime="outcomeAt" class="text-xs text-muted-foreground tabular-nums">{{ formatDateTime(outcomeAt) }}</time>
+            <span v-if="deadline && !deadlineInHeader" class="inline-flex items-center gap-1.5 tabular-nums" data-slot="activity-request-deadline">
               <CalendarClock class="size-3.5 shrink-0" aria-hidden="true" />
-              <span class="flex flex-wrap items-baseline gap-x-1">
-                <span v-if="deadline === 'pending'">{{ $t('activity_requests.valid_until') }}</span>
-                <time :datetime="request.expires_at">{{ formatDateTime(request.expires_at) }}</time>
-              </span>
+              <span>{{ $t(deadline === 'pending' ? 'activity_requests.valid_until' : 'activity_requests.history.expired_at') }}</span>
+              <time :datetime="request.expires_at">{{ formatDateTime(request.expires_at) }}</time>
             </span>
           </div>
 
           <ul
             v-if="results.length"
-            class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs"
+            class="flex flex-wrap items-center gap-1.5"
             :aria-label="$t('activity_requests.history.results')"
           >
-            <li v-for="result in results" :key="result.key" class="min-w-0">
-              <component
-                :is="result.url ? Link : 'span'"
-                :href="result.url ?? undefined"
+            <li v-for="result in results" :key="result.key" class="min-w-0 max-w-full">
+              <Link
+                v-if="result.url"
+                :href="result.url"
                 :class="[
-                  'inline-flex items-center gap-1.5 wrap-anywhere',
-                  result.url ? ['min-h-8 py-1 pointer-coarse:min-h-11', recordLinkClass, 'underline underline-offset-4'] : 'py-1 text-muted-foreground',
+                  'inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-sm border border-border bg-secondary/45 px-2.5 py-1',
+                  'text-xs font-medium text-foreground tabular-nums transition-colors',
+                  'hover:border-foreground/35 hover:bg-secondary/75 hover:text-brand pointer-coarse:min-h-11',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                 ]"
               >
+                <component :is="result.icon" class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <span class="wrap-anywhere">{{ result.label }}</span>
+                <ArrowUpRight class="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </Link>
+              <span
+                v-else
+                class="inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-sm border border-border/70 bg-muted/30 px-2.5 py-1 text-xs text-muted-foreground tabular-nums"
+              >
                 <component :is="result.icon" class="size-3.5 shrink-0" aria-hidden="true" />
-                <span>{{ result.label }}</span>
-              </component>
+                <span class="wrap-anywhere">{{ result.label }}</span>
+              </span>
             </li>
           </ul>
+
           <div
             v-if="closedRecipients?.length"
-            class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 border-l border-border pl-2 text-xs"
+            class="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-border/60 pt-2 text-xs text-muted-foreground"
             data-slot="activity-request-linked-closures"
           >
-            <span class="text-muted-foreground">{{ $t('activity_requests.history.closed_by_reply') }}</span>
+            <span class="inline-flex items-center gap-1.5">
+              <CheckCheck class="size-3.5 shrink-0 text-status-success" aria-hidden="true" />
+              <span>{{ $t('activity_requests.history.closed_by_reply') }}</span>
+            </span>
             <UsersAvatarGroup
               v-if="closedRecipients.length > 1"
               :users="closedRecipients"
@@ -104,39 +135,56 @@
               :trigger-label="`${$t('activity_requests.history.recipients')} · ${closedRecipients.length}`"
             >
               <template #user-additional-info="{ user }">
-                <span v-if="user.period" class="text-xs text-muted-foreground">
+                <span v-if="user.period" class="text-xs text-muted-foreground tabular-nums">
                   {{ formatRequestPeriod(user.period.start, user.period.end, locale, $t('activity_requests.legacy_period')) }}
                 </span>
               </template>
             </UsersAvatarGroup>
-            <div v-for="person in closedRecipients" v-else :key="person.id" class="flex min-w-0 items-center gap-1.5">
+            <div v-for="person in closedRecipients" v-else :key="person.id" class="inline-flex min-w-0 items-center gap-1.5">
               <UserAvatar :user="person" size="xxs" class="shrink-0" aria-hidden="true" />
-              <span class="wrap-anywhere">
+              <span class="wrap-anywhere font-medium text-foreground">
                 {{ person.name ?? $t('activity_requests.history.unknown_recipient') }}
-                <span v-if="person.period" class="text-muted-foreground">
+                <span v-if="person.period" class="font-normal text-muted-foreground tabular-nums">
                   · {{ formatRequestPeriod(person.period.start, person.period.end, locale, $t('activity_requests.legacy_period')) }}
                 </span>
               </span>
             </div>
           </div>
 
-          <div v-if="request.institution" class="mt-2 flex items-center gap-1.5 text-xs wrap-anywhere text-muted-foreground">
+          <div v-if="request.institution" class="flex items-center gap-1.5 text-xs wrap-anywhere text-muted-foreground">
             <UserAvatar v-if="request.requester_person" :user="request.requester_person" size="xxs" class="shrink-0" aria-hidden="true" />
             <Cog v-else-if="request.automatic" class="size-3.5 shrink-0" aria-hidden="true" />
-            {{ sender }}
+            <span>{{ sender }}</span>
           </div>
 
-          <blockquote v-if="!noteInHeader && request.note?.trim()" class="mt-2 whitespace-pre-line wrap-anywhere border-l-2 border-border pl-3 text-sm">
+          <blockquote
+            v-if="hasNote"
+            :class="[
+              'whitespace-pre-line wrap-anywhere rounded-sm border border-border/70 border-l-2 border-l-foreground/30',
+              'bg-secondary/25 px-3 py-2 text-xs leading-relaxed text-foreground/90',
+            ]"
+          >
             {{ request.note }}
           </blockquote>
         </div>
-        <Button
-          v-if="request.status === 'pending' && request.answer_url"
-          as-child variant="outline" voice="sentence"
-          class="min-h-11 self-start justify-self-start"
+
+        <div
+          v-if="hasAnswerAction"
+          class="col-span-2 flex @min-[34rem]:col-span-1 @min-[34rem]:justify-end @min-[34rem]:self-start"
         >
-          <a :href="request.answer_url" @click="emit('answer')">{{ $t('activity_requests.personal.answer') }}</a>
-        </Button>
+          <Button
+            as-child
+            variant="outline"
+            size="sm"
+            voice="sentence"
+            class="min-h-8 pointer-coarse:min-h-11"
+          >
+            <a :href="request.answer_url!" @click="emit('answer')">
+              <MessageSquareReply class="size-3.5 shrink-0" aria-hidden="true" />
+              {{ $t('activity_requests.personal.answer') }}
+            </a>
+          </Button>
+        </div>
       </div>
     </div>
   </CollectionRow>
@@ -146,12 +194,13 @@
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { CalendarClock, CalendarDays, CalendarRange, CalendarX, Cog, ListChecks, MailQuestion } from '@lucide/vue';
+import { ArrowUpRight, CalendarClock, CalendarDays, CalendarRange, CalendarX, CheckCheck, Cog, ListChecks, MailQuestion, MessageSquareReply } from '@lucide/vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { StatusBadge } from '@/Components/Patterns';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { activityRequestStatuses } from '@/Constants/statusIcons';
@@ -165,7 +214,6 @@ const props = defineProps<{
   recipients?: RequestPerson[];
   closedRecipients?: ClosedRequestRecipient[];
   periodInHeader?: boolean;
-  statusInHeader?: boolean;
   deadlineInHeader?: boolean;
   noteInHeader?: boolean;
 }>();
@@ -179,6 +227,9 @@ const period = computed(() => formatRequestPeriod(
   props.request.period_start, props.request.period_end, locale.value, $t('activity_requests.legacy_period'),
 ));
 const deadline = computed(() => requestDeadline(props.request));
+const hasAnswerAction = computed(() => props.request.status === 'pending' && Boolean(props.request.answer_url));
+const hasResolvedBy = computed(() => props.request.status === 'resolved' && Boolean(props.request.resolved_by));
+const hasNote = computed(() => !props.noteInHeader && Boolean(props.request.note?.trim()));
 const outcomeAt = computed(() => {
   const { status, answered_at, resolved_at } = props.request;
   return status === 'answered' ? answered_at : status === 'resolved' ? resolved_at : null;
@@ -208,6 +259,8 @@ const outcomeIcon = computed(() => {
   return null;
 });
 
+const hasOutcomeLine = computed(() => Boolean(outcome.value || hasResolvedBy.value || outcomeAt.value || (deadline.value && !props.deadlineInHeader)));
+
 const results = computed(() => {
   const { meetings, check_ins, period_start, period_end } = props.request;
   return [
@@ -233,4 +286,13 @@ const results = computed(() => {
     })),
   ].sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
 });
+
+const hasBody = computed(() => Boolean(
+  props.request.institution
+  || !props.periodInHeader
+  || hasOutcomeLine.value
+  || results.value.length > 0
+  || (props.closedRecipients?.length ?? 0) > 0
+  || hasNote.value,
+));
 </script>

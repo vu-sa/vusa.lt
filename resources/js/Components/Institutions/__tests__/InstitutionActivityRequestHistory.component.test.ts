@@ -178,4 +178,26 @@ describe('institution request history', () => {
     expect(recipients[0]?.get('[data-slot=status-badge]').text()).toContain('activity_requests.resolved');
     expect(recipients[1]?.text()).not.toContain('activity_requests.history.resolved_by');
   });
+
+  it('shows an empty state when no sendings exist', () => {
+    const wrapper = mountHistory({ data: [], next_page: null });
+    expect(wrapper.find('[data-slot=empty-state]').exists()).toBe(true);
+    expect(wrapper.text()).toContain('activity_requests.history_empty');
+  });
+
+  it('keeps the status badge on the outcome row and puts a single-campaign shared deadline in the header', () => {
+    const wrapper = mountHistory({
+      data: [batch('first', [
+        request({ recipient: 'Ieva', status: 'expired' }),
+        request({ recipient: 'Jonas', status: 'expired' }),
+      ])],
+      next_page: null,
+    });
+
+    expect(wrapper.find('header [data-slot=status-badge]').exists()).toBe(false);
+    expect(wrapper.get('[data-slot=activity-request-recipient] [data-slot=status-badge]').attributes('data-status-role')).toBe('neutral');
+    const deadline = wrapper.get('header [data-slot=activity-request-deadline]');
+    expect(deadline.text()).toContain('activity_requests.history.expired_at');
+    expect(wrapper.findAll('[data-slot=activity-request-deadline]')).toHaveLength(1);
+  });
 });

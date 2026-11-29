@@ -1,35 +1,66 @@
 <template>
   <div data-slot="activity-request-history">
-    <p v-if="!sendings.length" class="text-sm text-muted-foreground">
-      {{ $t('activity_requests.history_empty') }}
-    </p>
-    <ol v-else :class="ROW_LIST_BOX_CLASS">
-      <li v-for="sending in sendings" :key="sending.id" class="min-w-0 first:[&>header]:rounded-t-md" data-slot="activity-request-sending">
-        <header class="space-y-2 bg-muted/30 px-3 py-3 sm:px-4">
-          <div v-if="sending.titleCampaign || sending.headerRequest" class="flex items-start justify-between gap-3">
-            <h3 v-if="sending.titleCampaign" class="min-w-0 text-base font-semibold leading-snug text-foreground">
-              {{ $t(`activity_requests.campaigns.${sending.titleCampaign}`) }}
+    <EmptyState
+      v-if="!sendings.length"
+      :title="$t('activity_requests.history_empty')"
+      :icon="MailQuestion"
+      class="py-10"
+    />
+    <ol v-else class="flex flex-col gap-4">
+      <li
+        v-for="sending in sendings"
+        :key="sending.id"
+        class="min-w-0 overflow-hidden rounded-md border border-border bg-card"
+        data-slot="activity-request-sending"
+      >
+        <header class="flex flex-col gap-2 bg-secondary/45 px-3 py-3 sm:px-4">
+          <div v-if="sending.titleCampaign" class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <h3 class="flex min-w-0 items-center gap-2 text-sm font-semibold leading-snug text-foreground">
+              <component
+                :is="sending.titleCampaign === 'missing_meetings' ? ListChecks : MailQuestion"
+                class="size-4 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span class="wrap-anywhere">{{ $t(`activity_requests.campaigns.${sending.titleCampaign}`) }}</span>
             </h3>
-            <StatusBadge v-if="sending.headerRequest" :status="activityRequestStatuses[sending.headerRequest.status]" voice="sentence" class="ml-auto shrink-0" />
-          </div>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
-            <div class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
-              <UserAvatar v-if="sending.requesterPerson" :user="sending.requesterPerson" size="xxs" aria-hidden="true" />
-              <Cog v-else-if="sending.automatic" class="size-3.5 shrink-0" aria-hidden="true" />
-              <span class="wrap-anywhere">{{ requestSender(sending) }}</span>
-              <span v-if="sending.sentAt" class="whitespace-nowrap">
-                · <time :datetime="sending.sentAt">{{ formatDateTime(sending.sentAt) }}</time>
-              </span>
-            </div>
-            <p v-if="sending.headerPeriod" class="flex min-w-0 items-start gap-1.5" data-slot="activity-request-period">
-              <CalendarRange class="size-3.5 shrink-0" aria-hidden="true" />
-              <span>
-                {{ $t('activity_requests.history.period') }} ·
+            <p
+              v-if="sending.headerPeriod"
+              class="inline-flex max-w-full items-center gap-1.5 rounded-sm border border-border bg-card px-2 py-0.5 text-xs font-medium text-foreground tabular-nums"
+              data-slot="activity-request-period"
+            >
+              <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span class="sr-only">{{ $t('activity_requests.history.period') }}: </span>
+              <span class="wrap-anywhere">
                 {{ formatRequestPeriod(sending.headerPeriod.start, sending.headerPeriod.end, locale, $t('activity_requests.legacy_period')) }}
               </span>
             </p>
           </div>
-          <blockquote v-if="sending.note" class="whitespace-pre-line wrap-anywhere border-l-2 border-border pl-3 text-sm">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            <span :class="['inline-flex min-w-0 items-center gap-1.5', !sending.titleCampaign && 'text-sm font-medium text-foreground']">
+              <UserAvatar v-if="sending.requesterPerson" :user="sending.requesterPerson" size="xxs" class="shrink-0" aria-hidden="true" />
+              <Cog v-else-if="sending.automatic" class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span class="wrap-anywhere">{{ requestSender(sending) }}</span>
+            </span>
+            <template v-if="sending.sentAt">
+              <span aria-hidden="true" class="text-muted-foreground/60">·</span>
+              <time :datetime="sending.sentAt" class="whitespace-nowrap tabular-nums">{{ formatDateTime(sending.sentAt) }}</time>
+            </template>
+            <template v-if="sending.headerDeadline">
+              <span aria-hidden="true" class="text-muted-foreground/60">·</span>
+              <span class="inline-flex items-center gap-1.5 tabular-nums" data-slot="activity-request-deadline">
+                <CalendarClock class="size-3.5 shrink-0" aria-hidden="true" />
+                <span>{{ $t(sending.headerDeadline.status === 'pending' ? 'activity_requests.valid_until' : 'activity_requests.history.expired_at') }}</span>
+                <time :datetime="sending.headerDeadline.at">{{ formatDateTime(sending.headerDeadline.at) }}</time>
+              </span>
+            </template>
+          </div>
+          <blockquote
+            v-if="sending.note"
+            :class="[
+              'whitespace-pre-line wrap-anywhere rounded-sm border border-border/70 border-l-2 border-l-foreground/30',
+              'bg-card px-3 py-2 text-xs leading-relaxed text-foreground/90',
+            ]"
+          >
             {{ sending.note }}
           </blockquote>
         </header>
@@ -37,22 +68,36 @@
         <section
           v-for="campaign in sending.campaigns"
           :key="campaign.type"
-          :class="['[&+section]:border-t [&+section]:border-border', sending.headerPeriod ? 'border-t border-border' : 'space-y-2 py-2']"
+          class="border-t border-border"
         >
-          <div v-if="!sending.titleCampaign || campaign.deadline" class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 sm:px-4">
-            <h3 v-if="!sending.titleCampaign" class="font-semibold text-foreground">
-              {{ $t(`activity_requests.campaigns.${campaign.type}`) }}
+          <div
+            v-if="!sending.titleCampaign"
+            class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-border/70 bg-muted/25 px-3 py-2 sm:px-4"
+          >
+            <h3 class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-foreground">
+              <component
+                :is="campaign.type === 'missing_meetings' ? ListChecks : MailQuestion"
+                class="size-3.5 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span class="wrap-anywhere">{{ $t(`activity_requests.campaigns.${campaign.type}`) }}</span>
             </h3>
-            <p v-if="campaign.deadline" class="flex items-start gap-1.5 text-xs text-muted-foreground" data-slot="activity-request-deadline">
+            <p v-if="campaign.deadline" class="inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums" data-slot="activity-request-deadline">
               <CalendarClock class="size-3.5 shrink-0" aria-hidden="true" />
-              <span class="flex flex-wrap items-baseline gap-x-1">
-                <span>{{ $t(campaign.deadline.status === 'pending' ? 'activity_requests.valid_until' : 'activity_requests.history.expired_at') }}</span>
-                <time :datetime="campaign.deadline.at">{{ formatDateTime(campaign.deadline.at) }}</time>
-              </span>
+              <span>{{ $t(campaign.deadline.status === 'pending' ? 'activity_requests.valid_until' : 'activity_requests.history.expired_at') }}</span>
+              <time :datetime="campaign.deadline.at">{{ formatDateTime(campaign.deadline.at) }}</time>
             </p>
           </div>
-          <div v-for="period in campaign.periods" :key="period.key" class="space-y-1.5">
-            <p v-if="!sending.headerPeriod" class="flex items-start gap-1.5 px-3 text-xs text-muted-foreground sm:px-4" data-slot="activity-request-period">
+          <div
+            v-for="(period, periodIndex) in campaign.periods"
+            :key="period.key"
+            :class="periodIndex > 0 && 'border-t border-border/70'"
+          >
+            <p
+              v-if="!sending.headerPeriod"
+              class="flex items-center gap-1.5 border-b border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium text-muted-foreground tabular-nums sm:px-4"
+              data-slot="activity-request-period"
+            >
               <CalendarRange class="size-3.5 shrink-0" aria-hidden="true" />
               <span>
                 {{ $t('activity_requests.history.period') }} ·
@@ -63,7 +108,7 @@
               :items="period.outcomes"
               :item-key="outcome => outcome.request.id"
               :row-hover="() => false"
-              :class="sending.headerPeriod ? 'border-y-0' : 'border-b-0'"
+              class="border-y-0"
             >
               <template #default="{ item }">
                 <ActivityRequestHistoryRow
@@ -71,9 +116,8 @@
                   :recipients="item.recipients"
                   :closed-recipients="item.closedRecipients"
                   period-in-header
-                  :status-in-header="!!sending.headerRequest"
-                  :deadline-in-header="!!campaign.deadline"
-                  :note-in-header="!!sending.note"
+                  :deadline-in-header="Boolean(sending.headerDeadline || campaign.deadline)"
+                  :note-in-header="Boolean(sending.note)"
                 />
               </template>
             </CollectionRowList>
@@ -91,15 +135,13 @@
 import { computed, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { CalendarClock, CalendarRange, Cog } from '@lucide/vue';
+import { CalendarClock, CalendarRange, Cog, ListChecks, MailQuestion } from '@lucide/vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import { ROW_LIST_BOX_CLASS } from '@/Components/Collection/rowList';
-import { StatusBadge } from '@/Components/Patterns';
+import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
-import { activityRequestStatuses } from '@/Constants/statusIcons';
 import type { ActivityRequestStatus } from '@/Constants/statuses';
 import type { MeetingTypeValue } from '@/Types/MeetingType';
 
@@ -217,13 +259,13 @@ const sendings = computed(() => batches.value.flatMap((batch) => {
     deadline: sharedDeadline(items),
     periods: groupPeriods(items),
   }));
-  const outcomes = sections.flatMap(section => section.periods.flatMap(period => period.outcomes));
+  const titleCampaign = campaigns.length === 1 ? campaigns[0]?.[0] ?? null : null;
 
   return [{
     id: batch.id,
-    headerRequest: outcomes.length === 1 ? outcomes[0]?.request : null,
     headerPeriod: sections.length === 1 && sections[0]?.periods.length === 1 ? sections[0].periods[0] : null,
-    titleCampaign: campaigns.length === 1 ? campaigns[0]?.[0] : null,
+    headerDeadline: titleCampaign ? sections[0]?.deadline ?? null : null,
+    titleCampaign,
     requester: first.requester,
     requesterPerson: first.requester_person,
     automatic: first.automatic,

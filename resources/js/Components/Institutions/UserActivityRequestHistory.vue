@@ -1,7 +1,19 @@
 <template>
   <div data-slot="user-activity-request-history">
-    <EmptyState v-if="!requests.length" :title="$t('activity_requests.personal.empty_title')" :description="$t('activity_requests.personal.empty_description')" />
-    <CollectionRowList v-else :items="requests" :item-key="request => request.id" :row-hover="() => false" frame="box">
+    <EmptyState
+      v-if="!requests.length"
+      :title="$t('activity_requests.personal.empty_title')"
+      :description="$t('activity_requests.personal.empty_description')"
+      :icon="MailQuestion"
+    />
+    <CollectionRowList
+      v-else
+      :items="requests"
+      :item-key="request => request.id"
+      :row-hover="() => false"
+      frame="box"
+      class="overflow-hidden bg-card"
+    >
       <template #default="{ item }">
         <ActivityRequestHistoryRow :request="item" @answer="spotlight.dismiss()" />
       </template>
@@ -16,6 +28,7 @@
 import { ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { MailQuestion } from '@lucide/vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { EmptyState } from '@/Components/Patterns';
