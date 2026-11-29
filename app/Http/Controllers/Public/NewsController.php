@@ -138,10 +138,9 @@ class NewsController extends PublicController
             ]);
 
         $allTenants = Tenant::query()
-            ->whereHas('news', function ($q): void {
-                $q->publiclyVisible()
-                    ->where('lang', app()->getLocale());
-            })
+            ->whereIn('id', News::query()->publiclyVisible()
+                ->where('lang', app()->getLocale())
+                ->select('tenant_id'))
             ->select('id', 'shortname')
             ->orderBy('shortname')
             ->get()

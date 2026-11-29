@@ -200,7 +200,8 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
         // default until the model is refreshed — guard here rather than in publicUrl(),
         // which trusts an already-persisted, freshly-queried row (true for every other
         // caller, e.g. NormalizePermalinks).
-        if (! is_string($this->lang)) {
+        $lang = $this->getAttributes()['lang'] ?? null;
+        if (! is_string($lang)) {
             return;
         }
 
@@ -220,7 +221,7 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
             return;
         }
 
-        app(PublicUrlService::class)->recordLegacyUrl($this, $this->lang, $oldUrl);
+        app(PublicUrlService::class)->recordLegacyUrl($this, $lang, $oldUrl);
     }
 
     private function isRestrictingPublication(): bool
@@ -379,8 +380,7 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
         return max(1, (int) ceil($words / self::WORDS_PER_MINUTE));
     }
 
-    #[Scope]
-    protected function publiclyVisible(Builder $query): void
+    public function scopePubliclyVisible(Builder $query): void
     {
         $query->where('draft', false)->where('publish_time', '<=', now());
     }
