@@ -156,7 +156,7 @@ class ReservationController extends AdminController
         $user = $request->user();
 
         $reservation->load('users:id,name,email,phone,profile_photo_path', 'resources.media', 'resources.tenant:id,shortname');
-        LoadReservationResourceApprovals::execute([$reservation], ['approvals.user:id,name', 'approvals.revertedBy:id,name']);
+        LoadReservationResourceApprovals::execute([$reservation], ['approvals.user:id,name,profile_photo_path', 'approvals.revertedBy:id,name,profile_photo_path']);
 
         return Inertia::render('Admin/Reservations/ShowReservation', [
             'reservation' => ReservationPresenter::record($reservation, $user, $this->authorizer),

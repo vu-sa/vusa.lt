@@ -78,8 +78,8 @@ export interface ReservationRecordApproval {
   created_at: string;
   reverted_at: string | null;
   reversion_notes: string | null;
-  user: { id: string; name: string } | null;
-  reverted_by: { id: string; name: string } | null;
+  user: { id: string; name: string; profile_photo_path?: string | null } | null;
+  reverted_by: { id: string; name: string; profile_photo_path?: string | null } | null;
 }
 
 export interface ReservationRecordResource extends ReservationResource {

@@ -28,22 +28,23 @@
               {{ reservation.name }}
             </Link>
 
-            <p class="truncate text-xs text-muted-foreground">
-              <template v-if="requesterSummary(reservation)">
-                <span class="font-medium text-foreground/80">{{ requesterSummary(reservation) }}</span>
-                <span aria-hidden="true"> · </span>
-              </template>
-              <span>{{ resourceSummary(reservation) }}</span>
+            <p class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+              <span v-if="reservation.users?.[0]" class="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground/85">
+                <UserAvatar :user="reservation.users[0]" size="xxs" class="shrink-0" />
+                <span class="truncate">{{ requesterSummary(reservation) }}</span>
+              </span>
+              <span v-if="reservation.users?.[0]" aria-hidden="true">·</span>
+              <span class="truncate">{{ resourceSummary(reservation) }}</span>
             </p>
 
-            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs tabular-nums">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs">
               <span class="text-muted-foreground">
-                {{ formatReservationPeriod(reservation.start_time, reservation.end_time) }}
+                {{ periodSummary(reservation) }}
               </span>
 
               <span
                 v-if="isOverdue(reservation)"
-                class="inline-flex items-center gap-1 font-medium text-status-danger"
+                class="inline-flex items-center gap-1 font-medium text-status-danger tabular-nums"
                 data-slot="queue-overdue-badge"
               >
                 <TriangleAlert class="size-3.5 shrink-0" aria-hidden="true" />
@@ -74,14 +75,16 @@
 </template>
 
 <script setup lang="ts">
-import type { Component } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { computed, type Component } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Clock, TriangleAlert } from '@lucide/vue';
 
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { OverviewSection, StatusText } from '@/Components/Patterns';
 import { reservationResourceStatuses, type StatusPresentation } from '@/Constants/statusIcons';
+import { formatEventDateSpan } from '@/Utils/dateTime';
 import {
   getPrimaryAction,
   getReservationStates,
@@ -91,7 +94,6 @@ import {
   type DashboardReservation,
 } from '@/Utils/ReservationStatus';
 
-import { formatReservationPeriod } from './reservationPeriod';
 import ReservationRowActions from './ReservationRowActions.vue';
 import type { ReservationDecision } from './types';
 
@@ -117,6 +119,13 @@ withDefaults(defineProps<{
 const emit = defineEmits<{
   decide: [decision: ReservationDecision, reservation: DashboardReservation];
 }>();
+
+const page = usePage();
+const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');
+
+function periodSummary(reservation: DashboardReservation): string {
+  return formatEventDateSpan(reservation.start_time, reservation.end_time, { locale: locale.value }).primary;
+}
 
 function requesterSummary(reservation: DashboardReservation): string {
   const users = reservation.users ?? [];

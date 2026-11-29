@@ -9,14 +9,19 @@
     :href-label="$t('reservations.overview.all_resources')"
     data-slot="reservation-browse-categories"
   >
-    <ul class="grid grid-cols-1 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2">
-      <li v-for="category in categories" :key="category.id" class="bg-card">
+    <ul
+      :class="[
+        'grid grid-cols-1 divide-y divide-border/60 overflow-hidden rounded-md border border-border',
+        'sm:grid-cols-2 sm:divide-y-0 [&>li:nth-child(n+3)]:sm:border-t [&>li:nth-child(even)]:sm:border-l [&>li]:border-border/60',
+      ]"
+    >
+      <li v-for="category in categories" :key="category.id">
         <Link
           :href="route('resources.index', { category_name: category.filter_value, is_reservable: 'true' })"
           prefetch
           :class="[
             'group flex min-h-11 items-center justify-between gap-3 px-4 py-3 transition-colors',
-            'hover:bg-secondary/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+            'hover:bg-secondary/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
           ]"
         >
           <span class="min-w-0">

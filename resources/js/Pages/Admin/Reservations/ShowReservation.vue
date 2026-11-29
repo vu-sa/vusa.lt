@@ -11,8 +11,8 @@
   >
     <template #lead>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <ReservationStateSummary :states="reservationStates" :unresolved="isUnresolved" />
-        <span class="inline-flex items-center gap-1.5 text-sm text-foreground tabular-nums">
+        <ReservationStateSummary :states="reservationStates" />
+        <span class="inline-flex items-center gap-1.5 text-sm text-foreground">
           <Calendar class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           {{ periodSummary }}
         </span>
@@ -145,7 +145,6 @@
         :end-time="reservation.end_time"
         :users="reservation.users"
         :is-unresolved
-        :days-late
         :can-add-users
         @add-user="handleAddUser"
       />
@@ -211,7 +210,7 @@
 import { useClipboard } from '@vueuse/core';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed, ref, watch, capitalize } from 'vue';
-import { router, useForm } from '@inertiajs/vue3';
+import { router, useForm, usePage } from '@inertiajs/vue3';
 import {
   AlertCircle,
   Ban,
@@ -234,7 +233,6 @@ import RecordPage, { type RecordPageSection } from '@/Components/Layouts/RecordP
 import { ConfirmDialog, OverviewSection, SheetForm } from '@/Components/Patterns';
 import PeopleSearchField from '@/Components/Pickers/PeopleSearchField.vue';
 import type { MemberHit } from '@/Components/Pickers/UserSearchField.vue';
-import { formatReservationPeriod } from '@/Components/Reservations/reservationPeriod';
 import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';
 import ReservationDetailsSidebar from '@/Components/Reservations/ReservationDetailsSidebar.vue';
 import ReservationResourceList from '@/Components/Reservations/ReservationResourceList.vue';
@@ -248,7 +246,7 @@ import { useIsMobile } from '@/Composables/useIsMobile';
 import { RESERVATION_CARD_MODAL_TITLES } from '@/Constants/I18n/CardModalTitles';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import { ModelEnum } from '@/Types/enums';
-import { formatNearDate } from '@/Utils/dateTime';
+import { formatEventDateSpan, formatNearDate } from '@/Utils/dateTime';
 import {
   getActionablePivotIds,
   getCancellablePivotIds,
@@ -316,8 +314,11 @@ const hasOverbooked = computed(() => (props.reservation.resources ?? []).some(
   resource => ['created', 'reserved'].includes(resource.pivot.state) && (resource.lowestCapacityAtDateTimeRange ?? 0) < 0,
 ));
 
+const page = usePage();
+const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');
+
 const periodSummary = computed(() =>
-  formatReservationPeriod(props.reservation.start_time, props.reservation.end_time),
+  formatEventDateSpan(props.reservation.start_time, props.reservation.end_time, { locale: locale.value }).primary,
 );
 
 // --- Unit filter -------------------------------------------------------------------------------

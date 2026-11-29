@@ -13,12 +13,12 @@
       <section
         v-for="group in groupedResources"
         :key="group.key"
-        class="overflow-hidden rounded-md border border-border bg-card"
+        class="overflow-hidden rounded-md border border-border"
         data-slot="reservation-unit-group"
         :data-unit-approvable="group.hasApprovable || undefined"
       >
-        <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-secondary/40 px-4 py-2.5">
-          <div class="min-w-0 space-y-1">
+        <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-2.5">
+          <div class="min-w-0 space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
               <h3 class="text-xs font-semibold uppercase tracking-[0.06em] text-foreground">
                 {{ group.shortname }}
@@ -37,12 +37,13 @@
 
             <div
               v-if="group.managers.length > 0"
-              class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground"
+              class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground"
               data-slot="resource-managers"
             >
               <span>{{ $t('reservations.record.unit_managers') }}:</span>
-              <ul class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-foreground">
-                <li v-for="manager in group.managers" :key="manager.id">
+              <ul class="flex flex-wrap items-center gap-x-3 gap-y-1 text-foreground">
+                <li v-for="manager in group.managers" :key="manager.id" class="inline-flex items-center gap-1.5">
+                  <UserAvatar :user="manager" size="xxs" class="shrink-0" />
                   <a
                     v-if="manager.email"
                     :href="`mailto:${manager.email}`"
@@ -72,14 +73,14 @@
           <li
             v-for="resource in group.items"
             :key="resource.pivot.id"
-            class="px-4 py-3.5 transition-colors hover:bg-secondary/25"
+            class="px-4 py-3.5 transition-colors hover:bg-secondary/40"
             data-slot="reservation-resource-row"
           >
             <div class="flex items-start gap-3.5">
               <!-- Thumbnail grounds physical equipment without adding card-in-card chrome. -->
               <Link
                 :href="route('resources.show', resource.id)"
-                class="flex size-12 shrink-0 items-center justify-center overflow-hidden border border-border bg-secondary"
+                class="flex size-12 shrink-0 items-center justify-center overflow-hidden border border-border bg-secondary/50"
               >
                 <span class="sr-only">{{ resource.name }}</span>
                 <img
@@ -115,7 +116,7 @@
                     </div>
 
                     <div
-                      v-if="hasCustomPeriod(resource) || isItemOverdue(resource) || isOverbooked(resource)"
+                      v-if="hasCustomPeriod(resource) || showItemOverdue(resource) || isOverbooked(resource)"
                       class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs"
                     >
                       <span
@@ -124,16 +125,16 @@
                         data-testid="custom-period"
                       >
                         <CalendarClock class="size-3.5 shrink-0" aria-hidden="true" />
-                        {{ formatReservationPeriod(resource.pivot.start_time!, resource.pivot.end_time!) }}
+                        {{ formatCustomPeriod(resource.pivot.start_time!, resource.pivot.end_time!) }}
                       </span>
 
                       <span
-                        v-if="isItemOverdue(resource)"
+                        v-if="showItemOverdue(resource)"
                         class="inline-flex items-center gap-1 font-medium text-status-danger"
                         data-testid="item-overdue"
                       >
                         <TriangleAlert class="size-3.5 shrink-0" aria-hidden="true" />
-                        {{ overdueLabel(resource) }}
+                        {{ $t('reservations.overview.numbers.overdue') }}
                       </span>
 
                       <span
@@ -182,12 +183,14 @@
                     data-testid="decision-history-list"
                   >
                     <li v-for="approval in approvalsOf(resource)" :key="approval.id" class="space-y-0.5 text-xs">
-                      <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                      <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                         <span :class="approval.reverted_at ? 'text-muted-foreground line-through' : 'font-medium text-foreground'">
                           {{ decisionLabel(approval.decision) }}
                         </span>
-                        <span :class="approval.reverted_at ? 'text-muted-foreground line-through' : 'text-muted-foreground'">
-                          — {{ approval.user?.name ?? $t('Nežinomas') }}
+                        <span aria-hidden="true" class="text-muted-foreground">—</span>
+                        <span :class="['inline-flex items-center gap-1.5', approval.reverted_at ? 'text-muted-foreground line-through' : 'text-foreground']">
+                          <UserAvatar v-if="approval.user" :user="approval.user" size="xxs" class="shrink-0" />
+                          <span>{{ approval.user?.name ?? $t('Nežinomas') }}</span>
                         </span>
                         <span class="text-muted-foreground tabular-nums">
                           · {{ formatDateTime(approval.created_at) }}
@@ -237,25 +240,24 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { AlertCircle, CalendarClock, CheckCheck, ChevronRight, Pencil, Trash2, TriangleAlert } from '@lucide/vue';
 
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { ResourceIcon } from '@/Components/icons';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import {
-  daysUnresolved,
   getPrimaryAction,
   getPrimaryActionLabelKey,
   isPivotUnresolved,
   type DashboardReservation,
 } from '@/Utils/ReservationStatus';
-import { formatDateTime } from '@/Utils/dateTime';
+import { formatDateTime, formatEventDateSpan } from '@/Utils/dateTime';
 
-import { formatReservationPeriod } from './reservationPeriod';
 import { reservationRowActions } from './reservationRowActions';
 import ReservationDecisionDialog from './ReservationDecisionDialog.vue';
 import ReservationLifecycleTrack from './ReservationLifecycleTrack.vue';
@@ -294,9 +296,30 @@ const emit = defineEmits<{
   'changed': [];
 }>();
 
+const page = usePage();
+const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');
+
 const viewerManagesAny = computed(() =>
   props.target.resources.some(resource => resource.pivot.approvable),
 );
+
+/**
+ * Only mark individual items as overdue when a multi-item reservation mixes overdue and
+ * non-overdue items; otherwise the page's top `#alert` callout already states it once.
+ */
+const hasMixedOverdue = computed(() => {
+  const items = props.resources as ListResource[];
+  if (items.length <= 1) {
+    return false;
+  }
+
+  const overdueCount = items.filter(resource => isPivotUnresolved(resource.pivot)).length;
+
+  return overdueCount > 0 && overdueCount < items.length;
+});
+
+const showItemOverdue = (resource: ListResource) =>
+  hasMixedOverdue.value && isPivotUnresolved(resource.pivot);
 
 interface UnitGroup {
   key: string;
@@ -367,16 +390,6 @@ const isRemovable = (resource: ListResource) => ['created', 'reserved'].includes
 const isOverbooked = (resource: ListResource) =>
   isRemovable(resource) && (resource.lowestCapacityAtDateTimeRange ?? 0) < 0;
 
-const isItemOverdue = (resource: ListResource) => isPivotUnresolved(resource.pivot);
-
-const overdueLabel = (resource: ListResource) => {
-  const days = daysUnresolved(resource.pivot);
-
-  return days > 0
-    ? $tChoice('reservations.unresolved_days', days, { count: String(days) })
-    : $t('reservations.record.overdue_today');
-};
-
 const MINUTE_MS = 60_000;
 
 /** Only print a per-item period when it actually differs from the reservation's overall window. */
@@ -393,6 +406,12 @@ function hasCustomPeriod(resource: ListResource): boolean {
   const endDiff = Math.abs(new Date(resource.pivot.end_time).getTime() - new Date(props.reservationEndTime).getTime());
 
   return startDiff > MINUTE_MS || endDiff > MINUTE_MS;
+}
+
+function formatCustomPeriod(start: string, end: string): string {
+  const span = formatEventDateSpan(start, end, { locale: locale.value });
+
+  return span.secondary ? `${span.primary} · ${span.secondary}` : span.primary;
 }
 
 const approvalsOf = (resource: ListResource): ReservationRecordApproval[] =>

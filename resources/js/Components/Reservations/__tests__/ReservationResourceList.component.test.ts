@@ -89,7 +89,7 @@ describe('ReservationResourceList', () => {
     const withoutPhoto = item('2', 'lent');
     const wrapper = mountList([withPhoto, withoutPhoto]);
 
-    const roles = wrapper.findAll('[data-slot="reservation-resource-row"] [data-slot="lifecycle-steps"] [data-slot="status-badge"]')
+    const roles = wrapper.findAll('[data-slot="reservation-resource-row"] [data-slot="status-text"]')
       .map(badge => badge.attributes('data-status-role'));
 
     expect(roles).toEqual(['info', 'progress']);

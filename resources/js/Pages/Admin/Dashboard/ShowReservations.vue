@@ -123,10 +123,10 @@
                     <span class="block truncate text-xs text-muted-foreground">
                       {{ ownResourceSummary(reservation) }}
                     </span>
-                    <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 text-xs tabular-nums">
-                      <span class="text-muted-foreground">{{ formatReservationPeriod(reservation.start_time, reservation.end_time) }}</span>
+                    <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 text-xs">
+                      <span class="text-muted-foreground">{{ ownPeriodSummary(reservation) }}</span>
                       <StatusText v-if="ownStatusOf(reservation)" :status="ownStatusOf(reservation)!" />
-                      <span v-if="isReservationUnresolved(reservation)" class="inline-flex items-center gap-1 font-medium text-status-danger">
+                      <span v-if="isReservationUnresolved(reservation)" class="inline-flex items-center gap-1 font-medium text-status-danger tabular-nums">
                         <TriangleAlert class="size-3 shrink-0" aria-hidden="true" />
                         {{ ownOverdueLabel(reservation) }}
                       </span>
@@ -200,10 +200,10 @@
                     <span class="block truncate text-xs text-muted-foreground">
                       {{ ownResourceSummary(reservation) }}
                     </span>
-                    <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 text-xs tabular-nums">
-                      <span class="text-muted-foreground">{{ formatReservationPeriod(reservation.start_time, reservation.end_time) }}</span>
+                    <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 text-xs">
+                      <span class="text-muted-foreground">{{ ownPeriodSummary(reservation) }}</span>
                       <StatusText v-if="ownStatusOf(reservation)" :status="ownStatusOf(reservation)!" />
-                      <span v-if="isReservationUnresolved(reservation)" class="inline-flex items-center gap-1 font-medium text-status-danger">
+                      <span v-if="isReservationUnresolved(reservation)" class="inline-flex items-center gap-1 font-medium text-status-danger tabular-nums">
                         <TriangleAlert class="size-3 shrink-0" aria-hidden="true" />
                         {{ ownOverdueLabel(reservation) }}
                       </span>
@@ -233,7 +233,7 @@
           variant="home"
           content-ruled
         >
-          <div class="divide-y divide-border/60 rounded-md border border-border bg-card">
+          <div class="divide-y divide-border/60 rounded-md border border-border">
             <ol class="divide-y divide-border/60">
               <li v-for="(step, index) in howItWorksSteps" :key="step.key" class="flex items-start gap-3 px-4 py-3.5">
                 <span class="flex size-6 shrink-0 items-center justify-center border border-border bg-secondary text-xs font-semibold tabular-nums text-foreground">
@@ -283,7 +283,7 @@
 </template>
 
 <script setup lang="ts">
-import { Deferred, Link, router } from '@inertiajs/vue3';
+import { Deferred, Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import {
   ArrowRight,
@@ -305,7 +305,6 @@ import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
 import { CollectionSkeleton, EmptyState, OverviewSection, StatusText } from '@/Components/Patterns';
-import { formatReservationPeriod } from '@/Components/Reservations/reservationPeriod';
 import ReservationBrowseCategories from '@/Components/Reservations/ReservationBrowseCategories.vue';
 import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';
 import ReservationDraftSummary from '@/Components/Reservations/ReservationDraftSummary.vue';
@@ -319,6 +318,7 @@ import type {
 import { Button } from '@/Components/ui/button';
 import { useDocsHref } from '@/Composables/useDocsHref';
 import { reservationResourceStatuses, type StatusPresentation } from '@/Constants/statusIcons';
+import { formatEventDateSpan } from '@/Utils/dateTime';
 import {
   getReservationStates,
   isReservationUnresolved,
@@ -443,6 +443,13 @@ const howItWorksSteps = computed(() => [
     description: $t('reservations.overview.how_it_works.step_3_description'),
   },
 ]);
+
+const page = usePage();
+const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');
+
+function ownPeriodSummary(reservation: DashboardReservation): string {
+  return formatEventDateSpan(reservation.start_time, reservation.end_time, { locale: locale.value }).primary;
+}
 
 function ownResourceSummary(reservation: DashboardReservation): string {
   const shown = reservation.resources.slice(0, 2).map(resource =>

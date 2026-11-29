@@ -100,8 +100,8 @@ final class ReservationPresenter
      *             approvals: list<array{
      *                 id: string, decision: string, step: int, notes: string|null,
      *                 created_at: string, reverted_at: string|null, reversion_notes: string|null,
-     *                 user: array{id: string, name: string}|null,
-     *                 reverted_by: array{id: string, name: string}|null
+     *                 user: array{id: string, name: string, profile_photo_path: string|null}|null,
+     *                 reverted_by: array{id: string, name: string, profile_photo_path: string|null}|null
      *             }>
      *         }
      *     }>
@@ -306,8 +306,8 @@ final class ReservationPresenter
      *         approvals: list<array{
      *             id: string, decision: string, step: int, notes: string|null,
      *             created_at: string, reverted_at: string|null, reversion_notes: string|null,
-     *             user: array{id: string, name: string}|null,
-     *             reverted_by: array{id: string, name: string}|null
+     *             user: array{id: string, name: string, profile_photo_path: string|null}|null,
+     *             reverted_by: array{id: string, name: string, profile_photo_path: string|null}|null
      *         }>
      *     }
      * }
@@ -360,8 +360,8 @@ final class ReservationPresenter
      * @return list<array{
      *     id: string, decision: string, step: int, notes: string|null,
      *     created_at: string, reverted_at: string|null, reversion_notes: string|null,
-     *     user: array{id: string, name: string}|null,
-     *     reverted_by: array{id: string, name: string}|null
+     *     user: array{id: string, name: string, profile_photo_path: string|null}|null,
+     *     reverted_by: array{id: string, name: string, profile_photo_path: string|null}|null
      * }>
      */
     private static function formatApprovals(Collection $approvals): array
@@ -379,10 +379,12 @@ final class ReservationPresenter
                 'user' => $approval->user ? [
                     'id' => (string) $approval->user->id,
                     'name' => $approval->user->name,
+                    'profile_photo_path' => $approval->user->profile_photo_path,
                 ] : null,
                 'reverted_by' => $approval->revertedBy ? [
                     'id' => (string) $approval->revertedBy->id,
                     'name' => $approval->revertedBy->name,
+                    'profile_photo_path' => $approval->revertedBy->profile_photo_path,
                 ] : null,
             ])
             ->values()

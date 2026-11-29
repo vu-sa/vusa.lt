@@ -214,12 +214,15 @@ describe('ShowReservation.vue', () => {
     expect(createWrapper().find('[data-testid="state-summary"]').exists()).toBe(true);
   });
 
-  it('surfaces an overdue alert banner when an active item is past its end time', () => {
+  it('surfaces an overdue alert banner once without repeating the red triangle in the status summary or sidebar', () => {
     const overdue = resourceFromTenant('r1', 1, 'VU SA MIF', 'lent', { start_time: pastStart, end_time: pastEnd });
     const wrapper = createWrapper({}, [overdue]);
 
     expect(wrapper.find('[data-testid="reservation-overdue-alert"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="overdue-resolve-action"]').exists()).toBe(true);
+    expect(wrapper.findComponent({ name: 'ReservationStateSummary' }).exists()).toBe(false);
+    expect(wrapper.get('[data-testid="state-summary"]').attributes('unresolved')).toBeUndefined();
+    expect(wrapper.get('[data-slot="reservation-details-aside"]').text()).not.toContain('reservations.unresolved_days');
   });
 
   it('hides the tenant filter when every resource belongs to the same tenant', () => {

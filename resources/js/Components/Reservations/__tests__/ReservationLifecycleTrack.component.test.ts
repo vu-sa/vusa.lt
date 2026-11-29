@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import ReservationLifecycleTrack from '../ReservationLifecycleTrack.vue';
 
 describe('ReservationLifecycleTrack', () => {
-  it('marks earlier steps done, current step active, and later steps upcoming', () => {
+  it('marks earlier steps done, current step active, and later steps upcoming on the 4-segment bar', () => {
     const wrapper = mount(ReservationLifecycleTrack, {
       props: { state: 'lent' },
     });
@@ -20,23 +20,26 @@ describe('ReservationLifecycleTrack', () => {
       ['lent', 'current'],
       ['returned', 'upcoming'],
     ]);
+    expect(wrapper.get('[data-slot="status-text"]').attributes('data-status-role')).toBe('progress');
+    expect(wrapper.find('[data-slot="lifecycle-step-count"]').exists()).toBe(true);
   });
 
-  it('renders terminal rejected and cancelled states as a single status badge with note', () => {
+  it('omits the step counter once the item is returned', () => {
+    const wrapper = mount(ReservationLifecycleTrack, {
+      props: { state: 'returned' },
+    });
+
+    expect(wrapper.find('[data-slot="lifecycle-step-count"]').exists()).toBe(false);
+    expect(wrapper.get('[data-slot="status-text"]').text()).toContain('Grąžinta');
+  });
+
+  it('renders terminal rejected and cancelled states cleanly with inline note and no progress rail', () => {
     const wrapper = mount(ReservationLifecycleTrack, {
       props: { state: 'rejected', terminalNote: 'Įranga remontuojama' },
     });
 
     expect(wrapper.find('[data-slot="lifecycle-steps"]').exists()).toBe(false);
-    expect(wrapper.get('[data-slot="status-badge"]').attributes('data-status-role')).toBe('danger');
+    expect(wrapper.get('[data-slot="status-text"]').attributes('data-status-role')).toBe('danger');
     expect(wrapper.text()).toContain('Įranga remontuojama');
-  });
-
-  it('provides a compact step summary for narrow screens', () => {
-    const wrapper = mount(ReservationLifecycleTrack, {
-      props: { state: 'reserved' },
-    });
-
-    expect(wrapper.get('[data-slot="lifecycle-compact"]').text()).toContain('Rezervuota');
   });
 });

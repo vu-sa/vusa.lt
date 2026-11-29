@@ -6,18 +6,16 @@
     :icon="ClipboardList"
     data-slot="reservation-details-aside"
   >
-    <div class="divide-y divide-border/60 rounded-md border border-border bg-card">
-      <div class="space-y-1.5 p-4">
+    <div class="divide-y divide-border/60 rounded-md border border-border">
+      <div class="space-y-1 p-4">
         <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
           {{ $t('Laikotarpis') }}
         </p>
-        <p class="text-sm font-medium text-foreground tabular-nums">
-          {{ formatDateTime(startTime) }}
-          <span class="mx-1 text-muted-foreground">→</span>
-          {{ formatDateTime(endTime) }}
+        <p class="text-sm font-medium text-foreground">
+          {{ dateSpan.primary }}
         </p>
-        <p :class="['text-xs tabular-nums', isUnresolved ? 'font-medium text-status-danger' : 'text-muted-foreground']">
-          {{ durationLabel }} · {{ timingCue }}
+        <p class="text-xs text-muted-foreground tabular-nums">
+          {{ periodMeta }}
         </p>
       </div>
 
@@ -98,6 +96,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { ClipboardList, Info } from '@lucide/vue';
@@ -105,7 +104,7 @@ import { ClipboardList, Info } from '@lucide/vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import { OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import { useDocsHref } from '@/Composables/useDocsHref';
-import { formatDateTime } from '@/Utils/dateTime';
+import { formatEventDateSpan } from '@/Utils/dateTime';
 
 import type { ReservationRecordUser } from './types';
 
@@ -119,7 +118,6 @@ const props = defineProps<{
   endTime: string;
   users: ReservationRecordUser[];
   isUnresolved: boolean;
-  daysLate: number;
   canAddUsers: boolean;
 }>();
 
@@ -127,8 +125,15 @@ const emit = defineEmits<{
   'add-user': [];
 }>();
 
+const page = usePage();
+const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');
+
 const statusesHref = useDocsHref('/rezervacijos/rezervacijos#busenos');
 const rulesHref = useDocsHref('/rezervacijos/rezervacijos#susitarimai');
+
+const dateSpan = computed(() =>
+  formatEventDateSpan(props.startTime, props.endTime, { locale: locale.value }),
+);
 
 const durationLabel = computed(() => {
   const start = new Date(props.startTime).getTime();
@@ -144,16 +149,15 @@ const durationLabel = computed(() => {
   return $tChoice('reservations.record.duration_days', days, { count: String(days) });
 });
 
-const timingCue = computed(() => {
+/** Overdue is already stated in the page's top `#alert` callout — never repeat it here. */
+const nonOverdueTimingCue = computed<string | null>(() => {
+  if (props.isUnresolved) {
+    return null;
+  }
+
   const now = Date.now();
   const start = new Date(props.startTime).getTime();
   const end = new Date(props.endTime).getTime();
-
-  if (props.isUnresolved) {
-    return props.daysLate > 0
-      ? $tChoice('reservations.unresolved_days', props.daysLate, { count: String(props.daysLate) })
-      : $t('reservations.record.overdue_today');
-  }
 
   if (now > end) {
     return $t('reservations.record.timing_ended');
@@ -169,4 +173,8 @@ const timingCue = computed(() => {
     ? $t('reservations.record.timing_starts_soon')
     : $tChoice('reservations.record.timing_starts_in', daysUntil, { count: String(daysUntil) });
 });
+
+const periodMeta = computed(() =>
+  [dateSpan.value.secondary, durationLabel.value, nonOverdueTimingCue.value].filter(Boolean).join(' · '),
+);
 </script>
