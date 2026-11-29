@@ -52,14 +52,14 @@
                 <a
                   v-if="participant.email"
                   :href="`mailto:${participant.email}`"
-                  class="truncate underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground"
+                  :class="[CONTACT_LINK_CLASS, 'truncate']"
                 >
                   {{ participant.email }}
                 </a>
                 <a
                   v-if="participant.phone"
                   :href="`tel:${participant.phone}`"
-                  class="whitespace-nowrap tabular-nums underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground"
+                  :class="[CONTACT_LINK_CLASS, 'whitespace-nowrap tabular-nums']"
                 >
                   {{ participant.phone }}
                 </a>
@@ -104,9 +104,14 @@ import { ClipboardList, Info } from '@lucide/vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import { OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import { useDocsHref } from '@/Composables/useDocsHref';
-import { formatEventDateSpan } from '@/Utils/dateTime';
+import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
 
 import type { ReservationRecordUser } from './types';
+
+const CONTACT_LINK_CLASS = [
+  'inline-flex items-center underline decoration-border underline-offset-4',
+  'hover:text-foreground hover:decoration-foreground pointer-coarse:min-h-11',
+].join(' ');
 
 const HELP_LINK_CLASS = [
   'inline-flex items-center gap-1 text-muted-foreground underline decoration-border underline-offset-4',
@@ -136,8 +141,13 @@ const dateSpan = computed(() =>
 );
 
 const durationLabel = computed(() => {
-  const start = new Date(props.startTime).getTime();
-  const end = new Date(props.endTime).getTime();
+  const start = parseDate(props.startTime)?.getTime();
+  const end = parseDate(props.endTime)?.getTime();
+
+  if (start === undefined || end === undefined) {
+    return null;
+  }
+
   const hours = Math.max(1, Math.round((end - start) / (1000 * 60 * 60)));
 
   if (hours < 24) {
@@ -156,8 +166,12 @@ const nonOverdueTimingCue = computed<string | null>(() => {
   }
 
   const now = Date.now();
-  const start = new Date(props.startTime).getTime();
-  const end = new Date(props.endTime).getTime();
+  const start = parseDate(props.startTime)?.getTime();
+  const end = parseDate(props.endTime)?.getTime();
+
+  if (start === undefined || end === undefined) {
+    return null;
+  }
 
   if (now > end) {
     return $t('reservations.record.timing_ended');

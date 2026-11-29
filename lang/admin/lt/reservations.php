@@ -111,7 +111,6 @@ return [
         'timing_ongoing' => 'vyksta dabar',
         'timing_starts_soon' => 'prasideda šiandien arba rytoj',
         'timing_starts_in' => '{1} prasideda po :count d.|[2,*] prasideda po :count d.',
-        'step_of' => ':current iš :total',
         'lifecycle_aria' => 'Ištekliaus rezervacijos eiga',
     ],
     'actions' => [

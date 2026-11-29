@@ -48,7 +48,7 @@
               <button
                 type="button"
                 :class="[
-                  'flex w-full items-center gap-1 py-1',
+                  'flex w-full items-center gap-1 py-1 pointer-coarse:min-h-11',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                 ]"
                 :aria-label="$t(reservationResourceStatuses[step].label)"

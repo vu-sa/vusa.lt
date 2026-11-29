@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class ReservationsDashboardController extends AdminController
 {
@@ -27,7 +28,7 @@ class ReservationsDashboardController extends AdminController
         public Authorizer $authorizer,
     ) {}
 
-    public function reservations()
+    public function reservations(): Response
     {
         $user = User::query()->find(Auth::id()) ?? abort(404);
 

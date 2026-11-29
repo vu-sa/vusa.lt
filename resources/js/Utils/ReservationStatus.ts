@@ -11,6 +11,8 @@
  * (`created`, `reserved`, or `lent`) whose reserved time window has already passed.
  */
 
+import { parseDate } from '@/Utils/dateTime';
+
 export type ReservationResourceState
   = | 'created'
     | 'reserved'
@@ -354,9 +356,9 @@ export function isReservationStartingSoon(
   hours = 48,
   now: Date = new Date(),
 ): boolean {
-  const start = new Date(reservation.start_time);
+  const start = parseDate(reservation.start_time);
 
-  return start >= now && start.getTime() <= now.getTime() + hours * 60 * 60 * 1000;
+  return start !== null && start >= now && start.getTime() <= now.getTime() + hours * 60 * 60 * 1000;
 }
 
 /**

@@ -256,7 +256,7 @@ import {
   isPivotUnresolved,
   type DashboardReservation,
 } from '@/Utils/ReservationStatus';
-import { formatDateTime, formatEventDateSpan } from '@/Utils/dateTime';
+import { formatDateTime, formatEventDateSpan, parseDate } from '@/Utils/dateTime';
 
 import { reservationRowActions } from './reservationRowActions';
 import ReservationDecisionDialog from './ReservationDecisionDialog.vue';
@@ -402,10 +402,16 @@ function hasCustomPeriod(resource: ListResource): boolean {
     return true;
   }
 
-  const startDiff = Math.abs(new Date(resource.pivot.start_time).getTime() - new Date(props.reservationStartTime).getTime());
-  const endDiff = Math.abs(new Date(resource.pivot.end_time).getTime() - new Date(props.reservationEndTime).getTime());
+  const itemStart = parseDate(resource.pivot.start_time)?.getTime();
+  const itemEnd = parseDate(resource.pivot.end_time)?.getTime();
+  const parentStart = parseDate(props.reservationStartTime)?.getTime();
+  const parentEnd = parseDate(props.reservationEndTime)?.getTime();
 
-  return startDiff > MINUTE_MS || endDiff > MINUTE_MS;
+  if (itemStart === undefined || itemEnd === undefined || parentStart === undefined || parentEnd === undefined) {
+    return true;
+  }
+
+  return Math.abs(itemStart - parentStart) > MINUTE_MS || Math.abs(itemEnd - parentEnd) > MINUTE_MS;
 }
 
 function formatCustomPeriod(start: string, end: string): string {

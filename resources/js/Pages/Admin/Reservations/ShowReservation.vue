@@ -1,209 +1,211 @@
 <template>
-  <RecordPage
-    :history-subject="{ type: 'reservation', id: reservation.id }"
-    :title="reservation.name"
-    :entity-type="ModelEnum.RESERVATION"
-    :sections
-    :primary-action
-    :overflow-actions
-    actions-beside-title
-    @action="handleRecordAction"
-  >
-    <template #lead>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <ReservationStateSummary :states="reservationStates" />
-        <span class="inline-flex items-center gap-1.5 text-sm text-foreground">
-          <Calendar class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          {{ periodSummary }}
-        </span>
-        <span class="text-xs text-muted-foreground">
-          · {{ $t('reservations.record.submitted_on', { date: formatNearDate(reservation.created_at) }) }}
-        </span>
-      </div>
-    </template>
+  <div>
+    <RecordPage
+      :history-subject="{ type: 'reservation', id: reservation.id }"
+      :title="reservation.name"
+      :entity-type="ModelEnum.RESERVATION"
+      :sections
+      :primary-action
+      :overflow-actions
+      actions-beside-title
+      @action="handleRecordAction"
+    >
+      <template #lead>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <ReservationStateSummary :states="reservationStates" />
+          <span class="inline-flex items-center gap-1.5 text-sm text-foreground">
+            <Calendar class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            {{ periodSummary }}
+          </span>
+          <span class="text-xs text-muted-foreground">
+            · {{ $t('reservations.record.submitted_on', { date: formatNearDate(reservation.created_at) }) }}
+          </span>
+        </div>
+      </template>
 
-    <template v-if="isUnresolved || hasOverbooked" #alert>
-      <div class="space-y-3">
-        <div
-          v-if="isUnresolved"
-          class="flex flex-wrap items-center justify-between gap-4 border-l-2 border-status-danger bg-status-danger-surface px-4 py-3 text-sm"
-          data-testid="reservation-overdue-alert"
-        >
-          <div class="flex items-start gap-3">
-            <TriangleAlert class="mt-0.5 size-4 shrink-0 text-status-danger" aria-hidden="true" />
-            <div>
-              <p class="font-semibold text-foreground">
-                {{ overdueAlertTitle }}
-              </p>
-              <p class="mt-0.5 text-muted-foreground">
-                {{ canAdminAction ? $t('reservations.record.overdue_hint_admin') : $t('reservations.record.overdue_hint_requester') }}
-              </p>
-            </div>
-          </div>
-          <Button
-            v-if="canAdminAction"
-            variant="outline"
-            size="sm"
-            voice="sentence"
-            class="pointer-coarse:h-11"
-            data-testid="overdue-resolve-action"
-            @click="openDecision(overdueActionDecision)"
+      <template v-if="isUnresolved || hasOverbooked" #alert>
+        <div class="space-y-3">
+          <div
+            v-if="isUnresolved"
+            class="flex flex-wrap items-center justify-between gap-4 border-l-2 border-status-danger bg-status-danger-surface px-4 py-3 text-sm"
+            data-testid="reservation-overdue-alert"
           >
-            <CheckCheck class="size-4" aria-hidden="true" />
-            {{ overdueActionLabel }}
-          </Button>
-        </div>
-
-        <div
-          v-if="hasOverbooked"
-          class="flex items-start gap-3 border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-sm"
-          data-testid="reservation-overbooked-alert"
-        >
-          <AlertCircle class="mt-0.5 size-4 shrink-0 text-status-attention" aria-hidden="true" />
-          <div>
-            <p class="font-semibold text-foreground">
-              {{ $t('reservations.record.overbooked_title') }}
-            </p>
-            <p class="mt-0.5 text-muted-foreground">
-              {{ $t('reservations.record.overbooked_hint') }}
-            </p>
-          </div>
-        </div>
-      </div>
-    </template>
-
-    <template #content>
-      <div class="space-y-8">
-        <OverviewSection
-          v-if="reservation.description?.trim()"
-          variant="home"
-          :title="$t('reservations.record.purpose')"
-          :icon="FileText"
-          data-slot="reservation-description"
-        >
-          <p class="max-w-prose whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-            {{ reservation.description }}
-          </p>
-        </OverviewSection>
-
-        <OverviewSection
-          variant="home"
-          content-ruled
-          :title="capitalize($tChoice('entities.resource.model', 2))"
-          :icon="ResourceIcon"
-          :count="reservation.resources.length"
-        >
-          <template v-if="resourceTenants.length > 1" #actions>
-            <div class="flex flex-wrap items-center gap-1.5" role="group" :aria-label="$t('reservations.dashboard.filters.tenant')" data-testid="tenant-filter">
-              <button
-                v-for="option in tenantFilterOptions"
-                :key="option.value"
-                type="button"
-                :class="controlVariants({ size: 'sm', active: tenantFilter === option.value, voice: 'sentence' })"
-                :aria-pressed="tenantFilter === option.value"
-                :data-tenant-filter="option.value"
-                @click="tenantFilter = option.value"
-              >
-                {{ option.label }}
-              </button>
+            <div class="flex items-start gap-3">
+              <TriangleAlert class="mt-0.5 size-4 shrink-0 text-status-danger" aria-hidden="true" />
+              <div>
+                <p class="font-semibold text-foreground">
+                  {{ overdueAlertTitle }}
+                </p>
+                <p class="mt-0.5 text-muted-foreground">
+                  {{ canAdminAction ? $t('reservations.record.overdue_hint_admin') : $t('reservations.record.overdue_hint_requester') }}
+                </p>
+              </div>
             </div>
-          </template>
-
-          <div v-if="hasNoResourcesForTenant" class="flex flex-col items-center gap-3 border border-border py-8" data-testid="filtered-out">
-            <p class="text-sm text-muted-foreground">
-              {{ $t('reservations.show.no_resources_for_tenant') }}
-            </p>
-            <Button variant="outline" size="sm" voice="sentence" @click="tenantFilter = 'all'">
-              {{ $t('reservations.dashboard.filters.clear') }}
+            <Button
+              v-if="canAdminAction"
+              variant="outline"
+              size="sm"
+              voice="sentence"
+              class="pointer-coarse:h-11"
+              data-testid="overdue-resolve-action"
+              @click="openDecision(overdueActionDecision)"
+            >
+              <CheckCheck class="size-4" aria-hidden="true" />
+              {{ overdueActionLabel }}
             </Button>
           </div>
-          <ReservationResourceList
-            v-else
-            :resources="visibleResources"
-            :target="decisionTarget"
-            :reservation-start-time="reservation.start_time"
-            :reservation-end-time="reservation.end_time"
-            :can-edit="can.update"
-            @add-resource="handleAddResource"
-            @edit="editReservationResource"
-          />
-        </OverviewSection>
-      </div>
-    </template>
 
-    <template #activity>
-      <RecordActivity
-        commentable-type="reservation"
-        :commentable-id="reservation.id"
-        :mentionables-key="reservation.users.map(user => user.id).join(',')"
-      />
-    </template>
+          <div
+            v-if="hasOverbooked"
+            class="flex items-start gap-3 border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-sm"
+            data-testid="reservation-overbooked-alert"
+          >
+            <AlertCircle class="mt-0.5 size-4 shrink-0 text-status-attention" aria-hidden="true" />
+            <div>
+              <p class="font-semibold text-foreground">
+                {{ $t('reservations.record.overbooked_title') }}
+              </p>
+              <p class="mt-0.5 text-muted-foreground">
+                {{ $t('reservations.record.overbooked_hint') }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </template>
 
-    <template #aside>
-      <ReservationDetailsSidebar
-        :start-time="reservation.start_time"
-        :end-time="reservation.end_time"
-        :users="reservation.users"
-        :is-unresolved
-        :can-add-users
-        @add-user="handleAddUser"
-      />
-    </template>
-  </RecordPage>
+      <template #content>
+        <div class="space-y-8">
+          <OverviewSection
+            v-if="reservation.description?.trim()"
+            variant="home"
+            :title="$t('reservations.record.purpose')"
+            :icon="FileText"
+            data-slot="reservation-description"
+          >
+            <p class="max-w-prose whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+              {{ reservation.description }}
+            </p>
+          </OverviewSection>
 
-  <Sheet :open="showReservationResourceCreateModal" @update:open="showReservationResourceCreateModal = $event">
-    <SheetContent
-      :side="isMobile ? 'bottom' : 'right'"
-      :class="['flex flex-col p-0', isMobile ? 'h-[92dvh] max-h-[92dvh]' : 'w-full sm:max-w-xl']"
-      data-slot="reservation-resource-sheet"
-    >
-      <SheetHeader class="border-b border-border px-6 py-4">
-        <SheetTitle class="text-xl font-semibold tracking-tight text-foreground">
-          {{ RESERVATION_CARD_MODAL_TITLES.create_reservation_resource[$page.props.app.locale][reservationResourceFormRouteName] }}
-        </SheetTitle>
-      </SheetHeader>
-      <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-        <ReservationResourceForm
-          :reservation-resource-form
-          :all-resources
-          :reservation-resource-form-route-name
-          :currently-used-capacity
-          @success="showReservationResourceCreateModal = false"
+          <OverviewSection
+            variant="home"
+            content-ruled
+            :title="capitalize($tChoice('entities.resource.model', 2))"
+            :icon="ResourceIcon"
+            :count="reservation.resources.length"
+          >
+            <template v-if="resourceTenants.length > 1" #actions>
+              <div class="flex flex-wrap items-center gap-1.5" role="group" :aria-label="$t('reservations.dashboard.filters.tenant')" data-testid="tenant-filter">
+                <button
+                  v-for="option in tenantFilterOptions"
+                  :key="option.value"
+                  type="button"
+                  :class="controlVariants({ size: 'sm', active: tenantFilter === option.value, voice: 'sentence' })"
+                  :aria-pressed="tenantFilter === option.value"
+                  :data-tenant-filter="option.value"
+                  @click="tenantFilter = option.value"
+                >
+                  {{ option.label }}
+                </button>
+              </div>
+            </template>
+
+            <div v-if="hasNoResourcesForTenant" class="flex flex-col items-center gap-3 border border-border py-8" data-testid="filtered-out">
+              <p class="text-sm text-muted-foreground">
+                {{ $t('reservations.show.no_resources_for_tenant') }}
+              </p>
+              <Button variant="outline" size="sm" voice="sentence" @click="tenantFilter = 'all'">
+                {{ $t('reservations.dashboard.filters.clear') }}
+              </Button>
+            </div>
+            <ReservationResourceList
+              v-else
+              :resources="visibleResources"
+              :target="decisionTarget"
+              :reservation-start-time="reservation.start_time"
+              :reservation-end-time="reservation.end_time"
+              :can-edit="can.update"
+              @add-resource="handleAddResource"
+              @edit="editReservationResource"
+            />
+          </OverviewSection>
+        </div>
+      </template>
+
+      <template #activity>
+        <RecordActivity
+          commentable-type="reservation"
+          :commentable-id="reservation.id"
+          :mentionables-key="reservation.users.map(user => user.id).join(',')"
         />
+      </template>
+
+      <template #aside>
+        <ReservationDetailsSidebar
+          :start-time="reservation.start_time"
+          :end-time="reservation.end_time"
+          :users="reservation.users"
+          :is-unresolved
+          :can-add-users
+          @add-user="handleAddUser"
+        />
+      </template>
+    </RecordPage>
+
+    <Sheet :open="showReservationResourceCreateModal" @update:open="showReservationResourceCreateModal = $event">
+      <SheetContent
+        :side="isMobile ? 'bottom' : 'right'"
+        :class="['flex flex-col p-0', isMobile ? 'h-[92dvh] max-h-[92dvh]' : 'w-full sm:max-w-xl']"
+        data-slot="reservation-resource-sheet"
+      >
+        <SheetHeader class="border-b border-border px-6 py-4">
+          <SheetTitle class="text-xl font-semibold tracking-tight text-foreground">
+            {{ RESERVATION_CARD_MODAL_TITLES.create_reservation_resource[$page.props.app.locale][reservationResourceFormRouteName] }}
+          </SheetTitle>
+        </SheetHeader>
+        <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+          <ReservationResourceForm
+            :reservation-resource-form
+            :all-resources
+            :reservation-resource-form-route-name
+            :currently-used-capacity
+            @success="showReservationResourceCreateModal = false"
+          />
+        </div>
+      </SheetContent>
+    </Sheet>
+
+    <SheetForm
+      v-model:open="showReservationAddUserModal"
+      :title="$t('reservations.record.add_participant_title')"
+      :description="$t('reservations.record.add_participant_description')"
+      :save-label="$t('Pridėti')"
+      :processing="reservationUserForm.processing"
+      :disabled="selectedUsersList.length === 0"
+      :dirty="selectedUsersList.length > 0"
+      @submit="handleSubmitUserForm"
+    >
+      <div class="space-y-2">
+        <Label for="reservation-add-users">{{ $t('reservations.show.participants') }}</Label>
+        <PeopleSearchField v-model="selectedUsersList" input-id="reservation-add-users" />
       </div>
-    </SheetContent>
-  </Sheet>
+    </SheetForm>
 
-  <SheetForm
-    v-model:open="showReservationAddUserModal"
-    :title="$t('reservations.record.add_participant_title')"
-    :description="$t('reservations.record.add_participant_description')"
-    :save-label="$t('Pridėti')"
-    :processing="reservationUserForm.processing"
-    :disabled="selectedUsersList.length === 0"
-    :dirty="selectedUsersList.length > 0"
-    @submit="handleSubmitUserForm"
-  >
-    <div class="space-y-2">
-      <Label for="reservation-add-users">{{ $t('reservations.show.participants') }}</Label>
-      <PeopleSearchField v-model="selectedUsersList" input-id="reservation-add-users" />
-    </div>
-  </SheetForm>
+    <ReservationDecisionDialog
+      v-model:open="decideAllOpen"
+      :decision="decisionKind"
+      :targets="[decisionTarget]"
+    />
 
-  <ReservationDecisionDialog
-    v-model:open="decideAllOpen"
-    :decision="decisionKind"
-    :targets="[decisionTarget]"
-  />
-
-  <ConfirmDialog
-    v-model:open="deleteOpen"
-    :title="$t('Ištrinti rezervaciją?')"
-    :description="$t('Rezervacija bus perkelta į šiukšlinę.')"
-    :confirm-label="$t('Ištrinti')"
-    destructive
-    @confirm="deleteReservation"
-  />
+    <ConfirmDialog
+      v-model:open="deleteOpen"
+      :title="$t('Ištrinti rezervaciją?')"
+      :description="$t('Rezervacija bus perkelta į šiukšlinę.')"
+      :confirm-label="$t('Ištrinti')"
+      destructive
+      @confirm="deleteReservation"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -246,7 +248,7 @@ import { useIsMobile } from '@/Composables/useIsMobile';
 import { RESERVATION_CARD_MODAL_TITLES } from '@/Constants/I18n/CardModalTitles';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import { ModelEnum } from '@/Types/enums';
-import { formatEventDateSpan, formatNearDate } from '@/Utils/dateTime';
+import { formatEventDateSpan, formatNearDate, parseDate } from '@/Utils/dateTime';
 import {
   getActionablePivotIds,
   getCancellablePivotIds,
@@ -468,8 +470,8 @@ const reservationResourceForm = useForm({
   resource_id: null as string | null,
   reservation_id: props.reservation.id,
   quantity: 1,
-  start_time: new Date(props.reservation.start_time).getTime(),
-  end_time: new Date(props.reservation.end_time).getTime(),
+  start_time: parseDate(props.reservation.start_time)?.getTime() ?? Date.now(),
+  end_time: parseDate(props.reservation.end_time)?.getTime() ?? Date.now(),
 });
 
 const reservationResourceFormRouteName = ref('reservationResources.store');
@@ -516,8 +518,8 @@ const editReservationResource = ({ id, pivot }: {
   reservationResourceForm.id = String(pivot.id);
   reservationResourceForm.resource_id = String(pivot.resource_id ?? id);
   reservationResourceForm.quantity = Number(pivot.quantity);
-  reservationResourceForm.start_time = new Date(String(pivot.start_time)).getTime();
-  reservationResourceForm.end_time = new Date(String(pivot.end_time)).getTime();
+  reservationResourceForm.start_time = parseDate(pivot.start_time)?.getTime() ?? Date.now();
+  reservationResourceForm.end_time = parseDate(pivot.end_time)?.getTime() ?? Date.now();
 
   reservationResourceFormRouteName.value = 'reservationResources.update';
   currentlyUsedCapacity.value = Number(pivot.quantity);

@@ -111,7 +111,6 @@ return [
         'timing_ongoing' => 'in progress',
         'timing_starts_soon' => 'starts today or tomorrow',
         'timing_starts_in' => '{1} starts in :count day|[2,*] starts in :count days',
-        'step_of' => ':current of :total',
         'lifecycle_aria' => 'Resource reservation progress',
     ],
     'actions' => [
