@@ -6,7 +6,6 @@
       :source
       :quick-filters
       collection="resources"
-      :eyebrow
       :title="capitalize($tChoice('entities.resource.model', 2))"
       :lead="$t('reservations.resource.index_lead')"
       default-view="cards"
@@ -255,8 +254,6 @@ const page = usePage();
 
 const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.resource));
 const canReserve = computed(() => Boolean(page.props.auth?.can?.create?.reservation));
-
-const eyebrow = computed(() => $t('shell.workspaces.rezervacijos.title'));
 
 const source = useTypesenseCollectionSource<ResourceSearchResult>({
   collection: 'resources',

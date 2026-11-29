@@ -58,6 +58,8 @@ return [
         'overdue_section' => 'Overdue for return',
         'active_loans_section' => 'Pickups and lent equipment',
         'active_loans_empty' => 'nothing is lent out or waiting for pickup',
+        'cleanup_section' => 'Needs cleanup',
+        'cleanup_description' => 'Reservations that ended more than 14 days ago – resolve or mark them as returned.',
         'starting_soon' => 'Starts soon',
         'browse_categories' => 'What can you borrow?',
         'all_resources' => 'All resources',

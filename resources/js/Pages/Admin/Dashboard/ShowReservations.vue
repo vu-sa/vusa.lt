@@ -1,6 +1,5 @@
 <template>
   <OverviewPage
-    :eyebrow="$t('shell.workspaces.rezervacijos.title')"
     :title="$t('reservations.overview.title')"
     :head-title="`${$t('shell.workspaces.rezervacijos.title')} · ${$t('shell.sections.apzvalga')}`"
     :lead="managesResources ? $t('reservations.overview.lead') : $t('reservations.overview.lead_requester')"
@@ -82,6 +81,25 @@
             show-status
             list-slot="reservations-active-loans"
             :href="route('reservations.index', { scope: 'administered' })"
+            :href-label="$t('Visos')"
+            @decide="openDecision"
+          />
+        </Deferred>
+
+        <Deferred data="cleanupForMe">
+          <template #fallback>
+            <CollectionSkeleton v-if="(counts.cleanup ?? 0) > 0" :rows="2" />
+          </template>
+          <ReservationQueueSection
+            :title="$t('reservations.overview.cleanup_section')"
+            :description="$t('reservations.overview.cleanup_description')"
+            :icon="Archive"
+            :reservations="cleanupForMe ?? []"
+            hide-when-empty
+            include-resolve
+            show-status
+            list-slot="reservations-cleanup"
+            :href="route('reservations.index', { scope: 'administered', overdue: 1 })"
             :href-label="$t('Visos')"
             @decide="openDecision"
           />
@@ -286,6 +304,7 @@
 import { Deferred, Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import {
+  Archive,
   ArrowRight,
   BookOpen,
   CalendarClock,
@@ -335,18 +354,21 @@ const props = withDefaults(defineProps<{
     readyForPickup: number;
     lentOut: number;
     overdue: number;
+    cleanup?: number;
     mine: number;
     myOverdue: number;
   };
   overdueForMe?: ReservationTableRow[];
   waitingForMe?: ReservationTableRow[];
   activeLoansForMe?: ReservationTableRow[];
+  cleanupForMe?: ReservationTableRow[];
   myUpcoming?: ReservationTableRow[];
 }>(), {
   browseCategories: () => [],
   overdueForMe: undefined,
   waitingForMe: undefined,
   activeLoansForMe: undefined,
+  cleanupForMe: undefined,
   myUpcoming: undefined,
 });
 
@@ -492,6 +514,6 @@ function openDecision(next: ReservationDecision, target: DashboardReservation): 
 }
 
 function reload(): void {
-  router.reload({ only: ['counts', 'overdueForMe', 'waitingForMe', 'activeLoansForMe', 'myUpcoming'] });
+  router.reload({ only: ['counts', 'overdueForMe', 'waitingForMe', 'activeLoansForMe', 'cleanupForMe', 'myUpcoming'] });
 }
 </script>

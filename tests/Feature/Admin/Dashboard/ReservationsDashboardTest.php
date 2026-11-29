@@ -103,6 +103,9 @@ describe('overview counts', function (): void {
         $overdue = Reservation::factory()->create();
         attachResource($overdue, $this->myResource, 'lent', ['end_time' => now()->subDay()]);
 
+        $stale = Reservation::factory()->create(['start_time' => now()->subDays(25), 'end_time' => now()->subDays(20)]);
+        attachResource($stale, $this->myResource, 'created', ['start_time' => now()->subDays(25), 'end_time' => now()->subDays(20)]);
+
         $own = Reservation::factory()->hasAttached($this->manager)->create();
         attachResource($own, $this->myResource, 'created');
 
@@ -110,9 +113,11 @@ describe('overview counts', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->where('counts.readyForPickup', 1)
                 ->where('counts.overdue', 1)
+                ->where('counts.cleanup', 1)
                 ->missing('overdueForMe')
                 ->missing('waitingForMe')
                 ->missing('activeLoansForMe')
+                ->missing('cleanupForMe')
                 ->missing('myUpcoming')
                 ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred
                     ->has('overdueForMe', 1)
@@ -120,6 +125,8 @@ describe('overview counts', function (): void {
                     ->has('waitingForMe', 2)
                     ->has('activeLoansForMe', 1)
                     ->where('activeLoansForMe.0.id', $ready->id)
+                    ->has('cleanupForMe', 1)
+                    ->where('cleanupForMe.0.id', $stale->id)
                     ->has('myUpcoming', 1)
                     ->where('myUpcoming.0.id', $own->id)
                 )

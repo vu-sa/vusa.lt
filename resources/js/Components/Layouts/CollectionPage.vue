@@ -154,7 +154,7 @@ const props = withDefaults(defineProps<{
   source: CollectionSource<T>;
   /** Stable name; scopes the remembered view and filter-bar state. */
   collection: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   lead?: string;
   defaultView: CollectionViewMode;
@@ -184,6 +184,7 @@ const props = withDefaults(defineProps<{
   tableMinWidth?: string;
   rowMuted?: (item: T) => boolean;
 }>(), {
+  eyebrow: undefined,
   lead: undefined,
   quickFilters: undefined,
   columns: undefined,

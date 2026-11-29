@@ -58,6 +58,8 @@ return [
         'overdue_section' => 'Vėluoja grąžinti',
         'active_loans_section' => 'Išdavimas ir paskolinta įranga',
         'active_loans_empty' => 'šiuo metu nieko neišduota ir neparuošta',
+        'cleanup_section' => 'Reikia sutvarkyti',
+        'cleanup_description' => 'Rezervacijos, pasibaigusios daugiau nei prieš 14 d. – užbaik arba pažymėk kaip grąžintas.',
         'starting_soon' => 'Prasideda greitai',
         'browse_categories' => 'Ką gali pasiskolinti?',
         'all_resources' => 'Visi ištekliai',

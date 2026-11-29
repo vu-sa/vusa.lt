@@ -11,6 +11,9 @@
     :href
     :href-label
   >
+    <p v-if="description && reservations.length > 0" class="-mt-1 text-xs text-muted-foreground">
+      {{ description }}
+    </p>
     <CollectionRowList
       :items="reservations"
       :item-key="item => item.id"
@@ -99,6 +102,7 @@ import type { ReservationDecision } from './types';
 
 withDefaults(defineProps<{
   title: string;
+  description?: string;
   icon: Component;
   reservations: DashboardReservation[];
   emptyText?: string;
@@ -110,6 +114,7 @@ withDefaults(defineProps<{
   includeResolve?: boolean;
   showStatus?: boolean;
 }>(), {
+  description: undefined,
   emptyText: undefined,
   href: undefined,
   hrefLabel: undefined,

@@ -92,6 +92,7 @@ describe('ShowReservations overview', () => {
       overdueForMe: [reservation('0', 'Vėluojanti įranga', 'lent')],
       waitingForMe: [reservation('1', 'Kalėdų šventė', 'created')],
       activeLoansForMe: [reservation('3', 'Konferencija', 'reserved')],
+      cleanupForMe: [reservation('4', 'Sena rezervacija', 'created')],
       myUpcoming: [reservation('2', 'Stovykla', 'reserved')],
       reservationCart: { name: 'Stovykla', count: 1, start_time: null, end_time: null, problemCount: 0, description: null, expiresAt: null, ttlDays: 14, items: [] },
     });
@@ -102,6 +103,7 @@ describe('ShowReservations overview', () => {
     const mainHtml = main.html();
     expect(mainHtml.indexOf('Vėluojanti įranga')).toBeLessThan(mainHtml.indexOf('Kalėdų šventė'));
     expect(mainHtml.indexOf('Kalėdų šventė')).toBeLessThan(mainHtml.indexOf('Konferencija'));
+    expect(mainHtml.indexOf('Konferencija')).toBeLessThan(mainHtml.indexOf('Sena rezervacija'));
     expect(main.text()).toContain('Jonas Jonaitis');
 
     expect(sidebar.find('[data-slot="reservation-draft-summary"]').exists()).toBe(true);
