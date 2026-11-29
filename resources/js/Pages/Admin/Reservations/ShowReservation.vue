@@ -1,124 +1,199 @@
 <template>
   <RecordPage
-    v-model:section="currentSection"
     :history-subject="{ type: 'reservation', id: reservation.id }"
     :title="reservation.name"
     :entity-type="ModelEnum.RESERVATION"
-    :facts="recordFacts"
-    :sections="tabs"
+    :sections
     :primary-action
     :overflow-actions
     actions-beside-title
     @action="handleRecordAction"
   >
-    <!-- One item can be approved while another waits, so the badge reports every state, not one. -->
-    <template #subtitle>
-      <div class="flex flex-wrap items-center gap-2">
+    <template #lead>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <ReservationStateSummary :states="reservationStates" :unresolved="isUnresolved" />
-        <Button as-child variant="ghost" size="icon-sm" class="size-6 pointer-coarse:size-11">
-          <a :href="statusesHref" target="_blank" rel="noopener noreferrer">
-            <Info class="size-4 text-muted-foreground" aria-hidden="true" />
-            <span class="sr-only">{{ $t('Būsenų informacija') }}</span>
-          </a>
-        </Button>
+        <span class="inline-flex items-center gap-1.5 text-sm text-foreground tabular-nums">
+          <Calendar class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          {{ periodSummary }}
+        </span>
+        <span class="text-xs text-muted-foreground">
+          · {{ $t('reservations.record.submitted_on', { date: formatNearDate(reservation.created_at) }) }}
+        </span>
       </div>
     </template>
 
-    <template #fact-participants>
-      <div v-if="reservation.users?.length" class="flex items-center gap-2">
-        <UsersAvatarGroup :users="reservation.users" :max="3" size="xxs" />
-        <span class="text-sm text-muted-foreground tabular-nums">{{ reservation.users.length }}</span>
-      </div>
-      <span v-else>—</span>
-    </template>
-
-    <template #resources>
+    <template v-if="isUnresolved || hasOverbooked" #alert>
       <div class="space-y-3">
-        <!-- Only worth showing once the reservation spans more than one unit. -->
-        <div v-if="resourceTenants.length > 1" class="flex items-center justify-end">
-          <NativeSelect
-            v-model="tenantFilter"
-            class="w-[170px]"
-            data-testid="tenant-filter"
-            :aria-label="$t('reservations.dashboard.filters.tenant')"
-            :options="tenantFilterOptions"
-          />
-        </div>
-
-        <!-- The filter hid everything — distinct from a reservation that simply has no resources. -->
-        <div v-if="hasNoResourcesForTenant" class="flex flex-col items-center gap-3 py-8" data-testid="filtered-out">
-          <p class="text-sm text-muted-foreground">
-            {{ $t('reservations.show.no_resources_for_tenant') }}
-          </p>
-          <Button variant="outline" size="sm" @click="tenantFilter = 'all'">
-            {{ $t('reservations.dashboard.filters.clear') }}
+        <div
+          v-if="isUnresolved"
+          class="flex flex-wrap items-center justify-between gap-4 border-l-2 border-status-danger bg-status-danger-surface px-4 py-3 text-sm"
+          data-testid="reservation-overdue-alert"
+        >
+          <div class="flex items-start gap-3">
+            <TriangleAlert class="mt-0.5 size-4 shrink-0 text-status-danger" aria-hidden="true" />
+            <div>
+              <p class="font-semibold text-foreground">
+                {{ overdueAlertTitle }}
+              </p>
+              <p class="mt-0.5 text-muted-foreground">
+                {{ canAdminAction ? $t('reservations.record.overdue_hint_admin') : $t('reservations.record.overdue_hint_requester') }}
+              </p>
+            </div>
+          </div>
+          <Button
+            v-if="canAdminAction"
+            variant="outline"
+            size="sm"
+            voice="sentence"
+            class="pointer-coarse:h-11"
+            data-testid="overdue-resolve-action"
+            @click="openDecision(overdueActionDecision)"
+          >
+            <CheckCheck class="size-4" aria-hidden="true" />
+            {{ overdueActionLabel }}
           </Button>
         </div>
-        <ReservationResourceList
-          v-else
-          :resources="visibleResources"
-          :target="decisionTarget"
-          :can-edit="can.update"
-          @add-resource="handleAddResource"
-          @edit="editReservationResource"
-        />
+
+        <div
+          v-if="hasOverbooked"
+          class="flex items-start gap-3 border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-sm"
+          data-testid="reservation-overbooked-alert"
+        >
+          <AlertCircle class="mt-0.5 size-4 shrink-0 text-status-attention" aria-hidden="true" />
+          <div>
+            <p class="font-semibold text-foreground">
+              {{ $t('reservations.record.overbooked_title') }}
+            </p>
+            <p class="mt-0.5 text-muted-foreground">
+              {{ $t('reservations.record.overbooked_hint') }}
+            </p>
+          </div>
+        </div>
       </div>
     </template>
 
-    <template #description>
-      <p v-if="reservation.description" class="max-w-prose whitespace-pre-wrap text-sm text-foreground">
-        {{ reservation.description }}
-      </p>
-      <p v-else class="text-sm italic text-muted-foreground">
-        {{ $t('Aprašymas nepateiktas.') }}
-      </p>
+    <template #content>
+      <div class="space-y-8">
+        <OverviewSection
+          v-if="reservation.description?.trim()"
+          variant="home"
+          :title="$t('reservations.record.purpose')"
+          :icon="FileText"
+          data-slot="reservation-description"
+        >
+          <p class="max-w-prose whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+            {{ reservation.description }}
+          </p>
+        </OverviewSection>
+
+        <OverviewSection
+          variant="home"
+          content-ruled
+          :title="capitalize($tChoice('entities.resource.model', 2))"
+          :icon="ResourceIcon"
+          :count="reservation.resources.length"
+        >
+          <template v-if="resourceTenants.length > 1" #actions>
+            <div class="flex flex-wrap items-center gap-1.5" role="group" :aria-label="$t('reservations.dashboard.filters.tenant')" data-testid="tenant-filter">
+              <button
+                v-for="option in tenantFilterOptions"
+                :key="option.value"
+                type="button"
+                :class="controlVariants({ size: 'sm', active: tenantFilter === option.value, voice: 'sentence' })"
+                :aria-pressed="tenantFilter === option.value"
+                :data-tenant-filter="option.value"
+                @click="tenantFilter = option.value"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+          </template>
+
+          <div v-if="hasNoResourcesForTenant" class="flex flex-col items-center gap-3 border border-border py-8" data-testid="filtered-out">
+            <p class="text-sm text-muted-foreground">
+              {{ $t('reservations.show.no_resources_for_tenant') }}
+            </p>
+            <Button variant="outline" size="sm" voice="sentence" @click="tenantFilter = 'all'">
+              {{ $t('reservations.dashboard.filters.clear') }}
+            </Button>
+          </div>
+          <ReservationResourceList
+            v-else
+            :resources="visibleResources"
+            :target="decisionTarget"
+            :reservation-start-time="reservation.start_time"
+            :reservation-end-time="reservation.end_time"
+            :can-edit="can.update"
+            @add-resource="handleAddResource"
+            @edit="editReservationResource"
+          />
+        </OverviewSection>
+      </div>
     </template>
 
     <template #activity>
-      <RecordActivity commentable-type="reservation" :commentable-id="reservation.id" :mentionables-key="reservation.users?.map(user => user.id).join(',')" />
+      <RecordActivity
+        commentable-type="reservation"
+        :commentable-id="reservation.id"
+        :mentionables-key="reservation.users.map(user => user.id).join(',')"
+      />
+    </template>
+
+    <template #aside>
+      <ReservationDetailsSidebar
+        :start-time="reservation.start_time"
+        :end-time="reservation.end_time"
+        :users="reservation.users"
+        :is-unresolved
+        :days-late
+        :can-add-users
+        @add-user="handleAddUser"
+      />
     </template>
   </RecordPage>
 
-  <Dialog :open="showReservationResourceCreateModal" @update:open="showReservationResourceCreateModal = $event">
-    <DialogContent class="max-h-[90vh] max-w-3xl overflow-y-auto">
-      <DialogHeader>
-        <DialogTitle>
+  <Sheet :open="showReservationResourceCreateModal" @update:open="showReservationResourceCreateModal = $event">
+    <SheetContent
+      :side="isMobile ? 'bottom' : 'right'"
+      :class="['flex flex-col p-0', isMobile ? 'h-[92dvh] max-h-[92dvh]' : 'w-full sm:max-w-xl']"
+      data-slot="reservation-resource-sheet"
+    >
+      <SheetHeader class="border-b border-border px-6 py-4">
+        <SheetTitle class="text-xl font-semibold tracking-tight text-foreground">
           {{ RESERVATION_CARD_MODAL_TITLES.create_reservation_resource[$page.props.app.locale][reservationResourceFormRouteName] }}
-        </DialogTitle>
-      </DialogHeader>
-      <ReservationResourceForm
-        :reservation-resource-form
-        :all-resources
-        :reservation-resource-form-route-name
-        :currently-used-capacity
-        @success="showReservationResourceCreateModal = false"
-      />
-    </DialogContent>
-  </Dialog>
-
-  <Dialog :open="showReservationAddUserModal" @update:open="showReservationAddUserModal = $event">
-    <DialogContent class="max-w-lg">
-      <DialogHeader>
-        <DialogTitle>
-          {{ RESERVATION_CARD_MODAL_TITLES.attach_user_to_reservation[$page.props.app.locale] }}
-        </DialogTitle>
-      </DialogHeader>
-      <div class="space-y-4">
-        <div class="space-y-2">
-          <Label for="reservation-add-users">{{ $t('Naudotojai') }}</Label>
-          <PeopleSearchField v-model="selectedUsersList" input-id="reservation-add-users" />
-        </div>
-        <Button variant="brand" :disabled="selectedUsersList.length === 0 || reservationUserForm.processing" @click="handleSubmitUserForm">
-          <Check v-if="!reservationUserForm.processing" class="size-4" aria-hidden="true" />
-          {{ $t("forms.submit") }}
-        </Button>
+        </SheetTitle>
+      </SheetHeader>
+      <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+        <ReservationResourceForm
+          :reservation-resource-form
+          :all-resources
+          :reservation-resource-form-route-name
+          :currently-used-capacity
+          @success="showReservationResourceCreateModal = false"
+        />
       </div>
-    </DialogContent>
-  </Dialog>
+    </SheetContent>
+  </Sheet>
+
+  <SheetForm
+    v-model:open="showReservationAddUserModal"
+    :title="$t('reservations.record.add_participant_title')"
+    :description="$t('reservations.record.add_participant_description')"
+    :save-label="$t('Pridėti')"
+    :processing="reservationUserForm.processing"
+    :disabled="selectedUsersList.length === 0"
+    :dirty="selectedUsersList.length > 0"
+    @submit="handleSubmitUserForm"
+  >
+    <div class="space-y-2">
+      <Label for="reservation-add-users">{{ $t('reservations.show.participants') }}</Label>
+      <PeopleSearchField v-model="selectedUsersList" input-id="reservation-add-users" />
+    </div>
+  </SheetForm>
 
   <ReservationDecisionDialog
     v-model:open="decideAllOpen"
-    decision="approved"
+    :decision="decisionKind"
     :targets="[decisionTarget]"
   />
 
@@ -133,74 +208,83 @@
 </template>
 
 <script setup lang="ts">
+import { useClipboard } from '@vueuse/core';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed, ref, watch, capitalize } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
-import { Check, CheckCheck, Info, Plus, Trash2, UserPlus } from '@lucide/vue';
+import {
+  AlertCircle,
+  Ban,
+  Calendar,
+  CheckCheck,
+  FileText,
+  Link2,
+  Plus,
+  Trash2,
+  TriangleAlert,
+  UserPlus,
+  X,
+} from '@lucide/vue';
+import { toast } from 'vue-sonner';
 
-import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
-import ReservationResourceForm from '@/Components/AdminForms/ReservationResourceForm.vue';
-import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
-import { ConfirmDialog } from '@/Components/Patterns';
-import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';
-import ReservationResourceList from '@/Components/Reservations/ReservationResourceList.vue';
-import type { ReservationTableRow } from '@/Components/Reservations/types';
-import ReservationStateSummary from '@/Components/Reservations/ReservationStateSummary.vue';
-import { Button } from '@/Components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
-import { Label } from '@/Components/ui/label';
-import { NativeSelect } from '@/Components/ui/native-select';
-import { useDocsHref } from '@/Composables/useDocsHref';
-import { RESERVATION_CARD_MODAL_TITLES } from '@/Constants/I18n/CardModalTitles';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
+import ReservationResourceForm from '@/Components/AdminForms/ReservationResourceForm.vue';
+import { ResourceIcon } from '@/Components/icons';
+import RecordPage, { type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
+import { ConfirmDialog, OverviewSection, SheetForm } from '@/Components/Patterns';
 import PeopleSearchField from '@/Components/Pickers/PeopleSearchField.vue';
 import type { MemberHit } from '@/Components/Pickers/UserSearchField.vue';
+import { formatReservationPeriod } from '@/Components/Reservations/reservationPeriod';
+import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';
+import ReservationDetailsSidebar from '@/Components/Reservations/ReservationDetailsSidebar.vue';
+import ReservationResourceList from '@/Components/Reservations/ReservationResourceList.vue';
+import ReservationStateSummary from '@/Components/Reservations/ReservationStateSummary.vue';
+import type { ReservationDecision, ReservationRecordPayload, ReservationTableRow } from '@/Components/Reservations/types';
+import { Button } from '@/Components/ui/button';
+import { controlVariants } from '@/Components/ui/control';
+import { Label } from '@/Components/ui/label';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
+import { useIsMobile } from '@/Composables/useIsMobile';
+import { RESERVATION_CARD_MODAL_TITLES } from '@/Constants/I18n/CardModalTitles';
+import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import { ModelEnum } from '@/Types/enums';
-import type { ReservationResourceState } from '@/Utils/ReservationStatus';
-import { getPrimaryAction, isPivotUnresolved, summarizeStates } from '@/Utils/ReservationStatus';
-import { formatDateTime } from '@/Utils/dateTime';
-
-type RecordResource = NonNullable<App.Entities.Reservation['resources']>[number];
+import { formatNearDate } from '@/Utils/dateTime';
+import {
+  getActionablePivotIds,
+  getCancellablePivotIds,
+  getPrimaryAction,
+  getPrimaryActionLabelKey,
+  getRejectablePivotIds,
+  isPivotUnresolved,
+  reservationDaysUnresolved,
+  summarizeStates,
+  type ReservationResourceState,
+} from '@/Utils/ReservationStatus';
 
 const props = defineProps<{
-  reservation: App.Entities.Reservation;
+  reservation: ReservationRecordPayload;
   /** The same reservation with the server's approve / backtrack / cancel flags per item. */
   decisionTarget: ReservationTableRow;
-  can: { update: boolean; delete: boolean };
+  can: { update: boolean; delete: boolean; addUsers?: boolean };
   allResources?: App.Entities.Resource[];
 }>();
 
-// --- Sections and key facts -------------------------------------------------------------------
+const isMobile = useIsMobile();
+const { copy: copyUrl } = useClipboard({ legacy: true });
 
-const currentSection = ref('resources');
+const canAddUsers = computed(() => props.can.addUsers ?? props.can.update);
 
-const tabs = computed<RecordPageSection[]>(() => [
+// Single stacked body beside `#aside`: no artificial tabs, no duplicate heading.
+const sections = computed<RecordPageSection[]>(() => [
   {
-    value: 'resources',
+    value: 'content',
     label: capitalize($tChoice('entities.resource.model', 2)),
-    count: props.reservation.resources?.length ?? 0,
+    hideHeading: true,
   },
-  { value: 'description', label: $t('Aprašymas') },
 ]);
 
-const period = computed(() => `${formatDateTime(props.reservation.start_time)} – ${formatDateTime(props.reservation.end_time)}`);
-const resourcesCount = computed(() => props.reservation.resources?.length ?? 0);
-const pendingCount = computed(() => (props.reservation.resources ?? []).filter(
-  resource => resource.pivot?.state === 'created' || resource.pivot?.state === 'reserved',
-).length);
+// --- Status, timing & alerts -------------------------------------------------------------------
 
-const recordFacts = computed<RecordFact[]>(() => [
-  { key: 'period', label: $t('Laikotarpis'), value: period.value },
-  { key: 'resources', label: capitalize($tChoice('entities.resource.model', 2)), value: String(resourcesCount.value) },
-  ...(pendingCount.value > 0 ? [{ key: 'pending', label: $t('laukia'), value: String(pendingCount.value) }] : []),
-  { key: 'participants', label: $t('reservations.show.participants'), value: '' },
-]);
-
-/**
- * The reservation's overall state, reported the way the reservation hub reports it: every state
- * its items are in, rather than one label that has to guess which of them matters.
- */
 const reservationStates = computed(() => summarizeStates(
   (props.reservation.resources ?? [])
     .map(resource => resource.pivot?.state)
@@ -211,17 +295,44 @@ const isUnresolved = computed(() => (props.reservation.resources ?? []).some(
   resource => resource.pivot != null && isPivotUnresolved(resource.pivot),
 ));
 
+const unresolvedItemCount = computed(() => (props.reservation.resources ?? []).filter(
+  resource => resource.pivot != null && isPivotUnresolved(resource.pivot),
+).length);
+
+const daysLate = computed(() => reservationDaysUnresolved(props.decisionTarget));
+
+const overdueAlertTitle = computed(() => {
+  const latePart = daysLate.value > 0
+    ? $tChoice('reservations.unresolved_days', daysLate.value, { count: String(daysLate.value) })
+    : $t('reservations.record.overdue_today');
+
+  return $tChoice('reservations.record.overdue_title', unresolvedItemCount.value, {
+    count: String(unresolvedItemCount.value),
+    late: latePart,
+  });
+});
+
+const hasOverbooked = computed(() => (props.reservation.resources ?? []).some(
+  resource => ['created', 'reserved'].includes(resource.pivot.state) && (resource.lowestCapacityAtDateTimeRange ?? 0) < 0,
+));
+
+const periodSummary = computed(() =>
+  formatReservationPeriod(props.reservation.start_time, props.reservation.end_time),
+);
+
 // --- Unit filter -------------------------------------------------------------------------------
 
-// A reservation can pull resources from several units, and a manager usually only cares about their own.
 const tenantFilter = ref<string>('all');
 
 const resourceTenants = computed(() => {
-  const tenants = new Map<string, { id: string; shortname: string }>();
+  const tenants = new Map<string, { id: string; shortname: string; count: number }>();
 
   props.reservation.resources?.forEach((resource) => {
     if (resource.tenant) {
-      tenants.set(String(resource.tenant.id), { id: String(resource.tenant.id), shortname: resource.tenant.shortname ?? '' });
+      const id = String(resource.tenant.id);
+      const current = tenants.get(id) ?? { id, shortname: resource.tenant.shortname ?? '', count: 0 };
+      current.count += 1;
+      tenants.set(id, current);
     }
   });
 
@@ -229,29 +340,55 @@ const resourceTenants = computed(() => {
 });
 
 const tenantFilterOptions = computed(() => [
-  { value: 'all', label: $t('reservations.dashboard.filters.tenant_all') },
+  { value: 'all', label: `${$t('reservations.dashboard.filters.tenant_all')} · ${props.reservation.resources.length}` },
   ...resourceTenants.value.map(tenant => ({
     value: tenant.id,
-    label: $t(tenant.shortname),
+    label: `${$t(tenant.shortname)} · ${tenant.count}`,
   })),
 ]);
 
 const visibleResources = computed(() => (props.reservation.resources ?? []).filter(
   resource => tenantFilter.value === 'all' || String(resource.tenant?.id) === tenantFilter.value,
-) as unknown as InstanceType<typeof ReservationResourceList>['$props']['resources']);
+));
 
 const hasNoResourcesForTenant = computed(() =>
   Boolean(props.reservation.resources?.length) && visibleResources.value.length === 0);
 
 // --- Actions -----------------------------------------------------------------------------------
 
-/** Deciding the whole reservation in one go is the only decision worth a button of its own. */
 const decideAllOpen = ref(false);
-const canDecideAll = computed(() => getPrimaryAction(props.decisionTarget)?.pivotIds.length ?? 0);
+const decisionKind = ref<ReservationDecision>('approved');
+
+const primaryDecision = computed(() => getPrimaryAction(props.decisionTarget));
+const actionablePivotIds = computed(() => getActionablePivotIds(props.decisionTarget));
+const rejectablePivotIds = computed(() => getRejectablePivotIds(props.decisionTarget));
+const cancellablePivotIds = computed(() => getCancellablePivotIds(props.decisionTarget));
+const canAdminAction = computed(() => actionablePivotIds.value.length > 0);
+
+const overdueActionDecision = computed<ReservationDecision>(() =>
+  primaryDecision.value?.state === 'lent' ? 'approved' : 'resolved',
+);
+
+const overdueActionLabel = computed(() => (overdueActionDecision.value === 'approved'
+  ? $t('reservations.actions.mark_returned')
+  : $t('reservations.actions.resolve')));
+
+const showDecisionAsPrimary = computed(() => {
+  const count = primaryDecision.value?.pivotIds.length ?? 0;
+
+  return count > 1 || (count === 1 && !props.can.update);
+});
 
 const primaryAction = computed<ActionDescriptor | undefined>(() => {
-  if (canDecideAll.value > 1) {
-    return { key: 'decide-all', label: $t('reservations.actions.approve'), icon: CheckCheck };
+  if (showDecisionAsPrimary.value && primaryDecision.value) {
+    const verb = $t(getPrimaryActionLabelKey(primaryDecision.value.state));
+    const count = primaryDecision.value.pivotIds.length;
+
+    return {
+      key: 'decide-all',
+      label: count > 1 ? `${verb} (${count})` : verb,
+      icon: CheckCheck,
+    };
   }
 
   return props.can.update ? { key: 'add-resource', label: $t('Pridėti išteklių'), icon: Plus } : undefined;
@@ -260,13 +397,23 @@ const primaryAction = computed<ActionDescriptor | undefined>(() => {
 const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
-  if (props.can.update) {
-    if (canDecideAll.value > 1) {
-      actions.push({ key: 'add-resource', label: $t('Pridėti išteklių'), icon: Plus });
-    }
-
-    actions.push({ key: 'add-user', label: $t('Pridėti valdytoją'), icon: UserPlus });
+  if (props.can.update && showDecisionAsPrimary.value) {
+    actions.push({ key: 'add-resource', label: $t('Pridėti išteklių'), icon: Plus });
   }
+
+  if (canAddUsers.value) {
+    actions.push({ key: 'add-user', label: $t('reservations.record.add_participant'), icon: UserPlus });
+  }
+
+  if (rejectablePivotIds.value.length > 1) {
+    actions.push({ key: 'reject-all', label: $t('reservations.actions.reject'), icon: X, destructive: true });
+  }
+
+  if (cancellablePivotIds.value.length > 0) {
+    actions.push({ key: 'cancel-all', label: $t('reservations.actions.cancel_reservation'), icon: Ban, destructive: true });
+  }
+
+  actions.push({ key: 'copy-link', label: $t('reservations.resource.copy_link'), icon: Link2 });
 
   if (props.can.delete) {
     actions.push({ key: 'delete', label: $t('Ištrinti rezervaciją'), icon: Trash2, destructive: true });
@@ -275,16 +422,31 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   return actions;
 });
 
-const handleRecordAction = (key: string) => {
+function openDecision(next: ReservationDecision): void {
+  decisionKind.value = next;
+  decideAllOpen.value = true;
+}
+
+const handleRecordAction = async (key: string) => {
   switch (key) {
     case 'decide-all':
-      decideAllOpen.value = true;
+      openDecision('approved');
+      break;
+    case 'reject-all':
+      openDecision('rejected');
+      break;
+    case 'cancel-all':
+      openDecision('cancelled');
       break;
     case 'add-resource':
       handleAddResource();
       break;
     case 'add-user':
       handleAddUser();
+      break;
+    case 'copy-link':
+      await copyUrl(window.location.href);
+      toast.success($t('reservations.resource.link_copied'));
       break;
     case 'delete':
       deleteOpen.value = true;
@@ -295,11 +457,10 @@ const handleRecordAction = (key: string) => {
 const deleteOpen = ref(false);
 const deleteReservation = () => router.delete(route('reservations.destroy', props.reservation.id));
 
-// --- Resource and manager forms ----------------------------------------------------------------
+// --- Resource and participant sheets -----------------------------------------------------------
 
 const showReservationResourceCreateModal = ref(false);
 const showReservationAddUserModal = ref(false);
-const statusesHref = useDocsHref('/rezervacijos/rezervacijos#busenos');
 
 const reservationResourceForm = useForm({
   id: undefined as string | undefined,
@@ -331,11 +492,13 @@ const handleAddResource = () => {
 };
 
 const handleAddUser = () => {
+  selectedUsersList.value = [];
   showReservationAddUserModal.value = true;
 };
 
 const handleSubmitUserForm = () => {
   reservationUserForm.put(route('reservations.add-users', { reservation: props.reservation.id }), {
+    preserveScroll: true,
     onSuccess: () => {
       reservationUserForm.reset();
       selectedUsersList.value = [];
@@ -344,20 +507,20 @@ const handleSubmitUserForm = () => {
   });
 };
 
-const editReservationResource = (resource: RecordResource | { pivot: Record<string, unknown>; id: string }) => {
-  const pivot = resource.pivot as Record<string, unknown>;
-
+const editReservationResource = ({ id, pivot }: {
+  id: string;
+  pivot: { id: number | string; resource_id?: string; quantity: number; start_time: string | null; end_time: string | null };
+}) => {
   reservationResourceForm.reset();
-  reservationResourceForm.id = pivot.id;
-  reservationResourceForm.resource_id = pivot.resource_id;
-  reservationResourceForm.quantity = pivot.quantity;
-  reservationResourceForm.start_time = new Date(pivot.start_time).getTime();
-  reservationResourceForm.end_time = new Date(pivot.end_time).getTime();
+  reservationResourceForm.id = String(pivot.id);
+  reservationResourceForm.resource_id = String(pivot.resource_id ?? id);
+  reservationResourceForm.quantity = Number(pivot.quantity);
+  reservationResourceForm.start_time = new Date(String(pivot.start_time)).getTime();
+  reservationResourceForm.end_time = new Date(String(pivot.end_time)).getTime();
 
   reservationResourceFormRouteName.value = 'reservationResources.update';
-  currentlyUsedCapacity.value = pivot.quantity;
+  currentlyUsedCapacity.value = Number(pivot.quantity);
 
   showReservationResourceCreateModal.value = true;
 };
-
 </script>

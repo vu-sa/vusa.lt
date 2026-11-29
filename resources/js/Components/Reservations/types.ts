@@ -61,3 +61,60 @@ export interface ResourceManager {
   facebook_url: string | null;
   profile_photo_path: string | null;
 }
+
+export interface ReservationRecordUser {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  profile_photo_path: string | null;
+}
+
+export interface ReservationRecordApproval {
+  id: string;
+  decision: string;
+  step: number;
+  notes: string | null;
+  created_at: string;
+  reverted_at: string | null;
+  reversion_notes: string | null;
+  user: { id: string; name: string } | null;
+  reverted_by: { id: string; name: string } | null;
+}
+
+export interface ReservationRecordResource extends ReservationResource {
+  image_url: string | null;
+  location: string | null;
+  identifier: string | null;
+  capacity: number;
+  tenant: { id: number; shortname: string } | null;
+  managers: ResourceManager[];
+  lowestCapacityAtDateTimeRange: number;
+  can_edit: boolean;
+  pivot: ReservationPivot & {
+    id: number;
+    reservation_id: string;
+    resource_id: string;
+    created_at: string;
+    approvals: ReservationRecordApproval[];
+  };
+}
+
+export interface ReservationRecordPayload {
+  id: string;
+  name: string;
+  description: string | null;
+  start_time: string;
+  end_time: string;
+  created_at: string;
+  updated_at: string;
+  users: ReservationRecordUser[];
+  resources: ReservationRecordResource[];
+}
+
+export interface BrowseCategoryItem {
+  id: number;
+  name: string;
+  filter_value: string;
+  count: number;
+}

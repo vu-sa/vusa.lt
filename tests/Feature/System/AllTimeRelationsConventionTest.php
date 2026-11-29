@@ -97,7 +97,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Eager-loads explicit task assignees from task_user.
     'app/Actions/Schedulable/TaskNotifier.php' => ["'users'" => 1],
     // Reservation participants and the actor's resource-management tenant scope.
-    'app/Services/Reservations/ReservationPresenter.php' => ['->tenants' => 1, '->users' => 2, "'users'" => 1],
+    'app/Services/Reservations/ReservationPresenter.php' => ['->tenants' => 1, '->users' => 3, "'users'" => 2],
     // Eager-loads explicit reservation participants for the view policy.
     'app/Services/Reservations/ResourcePresenter.php' => ["'users'" => 1],
     // Duty permission keys and ModelAuthorizer::tenants() for the editable assignable tenants.

@@ -2,10 +2,11 @@ import type * as VueUse from '@vueuse/core';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
 import { ref } from 'vue';
-import { commonStubs } from '@/tests/stubs';
 
+import { commonStubs } from '@/tests/stubs';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import ShowReservation from '@/Pages/Admin/Reservations/ShowReservation.vue';
+import type { ReservationRecordPayload } from '@/Components/Reservations/types';
 import type { ReservationResourceState } from '@/Utils/ReservationStatus';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
@@ -46,14 +47,15 @@ const stubs = {
     template: `
       <div>
         <h1>{{ title }}</h1>
-        <div data-testid="tabs">{{ sections.map(s => s.value + ':' + (s.count ?? '')).join('|') }}</div>
-        <div data-testid="facts">{{ facts.map(f => f.key).join('|') }}</div>
+        <div data-testid="tabs">{{ (sections ?? []).map(s => s.value + ':' + (s.count ?? '')).join('|') }}</div>
+        <div data-testid="facts">{{ (facts ?? []).map(f => f.key).join('|') }}</div>
         <button v-if="primaryAction" data-testid="primary" @click="$emit('action', primaryAction.key)">{{ primaryAction.label }}</button>
         <button v-for="a in overflowActions" :key="a.key" :data-testid="'overflow-' + a.key" @click="$emit('action', a.key)">{{ a.label }}</button>
-        <slot name="subtitle" />
-        <slot name="resources" />
-        <slot name="description" />
+        <slot name="lead" />
+        <slot name="alert" />
+        <slot name="content" />
         <slot name="activity" />
+        <slot name="aside" />
       </div>
     `,
   },
@@ -61,22 +63,18 @@ const stubs = {
     props: ['subjectType', 'subjectId', 'commentableType', 'commentableId'],
     template: '<div data-testid="record-activity" :data-commentable-type="commentableType" :data-commentable-id="commentableId" />',
   },
-  UsersAvatarGroup: {
-    props: ['users', 'max', 'size'],
-    template: '<div data-testid="users-avatar-group" />',
-  },
   ReservationStateSummary: {
     props: ['states', 'unresolved'],
     template: '<div data-testid="state-summary" />',
   },
   ReservationResourceList: {
     name: 'ReservationResourceList',
-    props: ['resources', 'target', 'canEdit'],
+    props: ['resources', 'target', 'canEdit', 'reservationStartTime', 'reservationEndTime'],
     template: '<div data-testid="resource-list" />',
   },
   ReservationDecisionDialog: {
     props: ['open', 'decision', 'targets'],
-    template: '<div data-testid="decision-dialog" :data-open="open" />',
+    template: '<div data-testid="decision-dialog" :data-open="open" :data-decision="decision" />',
   },
   ConfirmDialog: true,
   ReservationResourceForm: {
@@ -86,23 +84,43 @@ const stubs = {
     props: ['user', 'size'],
     template: '<span class="user-avatar" />',
   },
-  Dialog: {
+  Sheet: {
     props: ['open'],
-    template: '<div data-testid="dialog"><slot /></div>',
+    template: '<div v-if="open" data-testid="sheet"><slot /></div>',
   },
-  DialogContent: commonStubs.DialogContent,
-  DialogHeader: commonStubs.DialogHeader,
-  DialogTitle: commonStubs.DialogTitle,
-  MultiSelect: {
-    props: ['modelValue', 'options'],
-    template: '<div data-testid="multi-select" />',
+  SheetContent: { template: '<div><slot /></div>' },
+  SheetHeader: { template: '<div><slot /></div>' },
+  SheetTitle: { template: '<div><slot /></div>' },
+  SheetForm: {
+    props: ['open', 'title'],
+    template: '<div v-if="open" data-testid="sheet-form">{{ title }}<slot /></div>',
   },
+  PeopleSearchField: { template: '<div data-testid="people-search" />' },
+  ...commonStubs,
 };
 
-const resourceFromTenant = (id: string, tenantId: number, tenantShortname: string, state: ReservationResourceState = 'created') => ({
+const futureStart = new Date(Date.now() + 86400000).toISOString();
+const futureEnd = new Date(Date.now() + 3 * 86400000).toISOString();
+const pastStart = new Date(Date.now() - 4 * 86400000).toISOString();
+const pastEnd = new Date(Date.now() - 2 * 86400000).toISOString();
+
+const resourceFromTenant = (
+  id: string,
+  tenantId: number,
+  tenantShortname: string,
+  state: ReservationResourceState = 'created',
+  overrides: { start_time?: string; end_time?: string; lowestCapacityAtDateTimeRange?: number } = {},
+) => ({
   id,
   name: `Resource ${id}`,
+  image_url: null,
+  location: 'Kab. 204',
+  identifier: null,
+  capacity: 5,
   tenant: { id: tenantId, shortname: tenantShortname },
+  managers: [],
+  lowestCapacityAtDateTimeRange: overrides.lowestCapacityAtDateTimeRange ?? 5,
+  can_edit: true,
   pivot: {
     id: Number(id.replace(/\D/g, '')),
     reservation_id: 'res1',
@@ -110,40 +128,49 @@ const resourceFromTenant = (id: string, tenantId: number, tenantShortname: strin
     state,
     state_properties: { tagType: 'default', description: '' },
     quantity: 1,
-    start_time: '2026-09-20T10:00:00Z',
-    end_time: '2026-09-21T10:00:00Z',
+    start_time: overrides.start_time ?? futureStart,
+    end_time: overrides.end_time ?? futureEnd,
     returned_at: null,
-    updated_at: '2026-09-20T10:00:00Z',
+    created_at: futureStart,
+    updated_at: futureStart,
+    approvable: true,
+    backtrackable: false,
+    cancellable: false,
+    approvals: [],
   },
 });
 
-const baseReservation = {
+const baseReservation: Omit<ReservationRecordPayload, 'resources'> = {
   id: 'res1',
   name: 'Test Reservation',
-  description: 'A test reservation',
-  start_time: new Date().toISOString(),
-  end_time: new Date(Date.now() + 86400000).toISOString(),
-  resources: [] as ReturnType<typeof resourceFromTenant>[],
-  users: [],
+  description: 'Reikia renginiui vasario 5 d.',
+  start_time: futureStart,
+  end_time: futureEnd,
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+  users: [
+    { id: 'u1', name: 'Ona Onaitė', email: 'ona@vusa.lt', phone: '+37060000000', profile_photo_path: null },
+  ],
 };
 
-/** The server's flagged copy of the reservation, one entry per item. */
-const targetFor = (resources: ReturnType<typeof resourceFromTenant>[], approvable = true) => ({
+const targetFor = (resources: ReturnType<typeof resourceFromTenant>[], approvable = true, cancellable = false) => ({
   ...baseReservation,
-  created_at: baseReservation.start_time,
-  updated_at: baseReservation.start_time,
   resources: resources.map(resource => ({
     ...resource,
-    pivot: { ...resource.pivot, approvable, backtrackable: false, cancellable: false },
+    pivot: { ...resource.pivot, approvable, backtrackable: false, cancellable },
   })),
 });
 
-function createWrapper(props: Record<string, unknown> = {}, resources: ReturnType<typeof resourceFromTenant>[] = []) {
+function createWrapper(
+  props: Record<string, unknown> = {},
+  resources: ReturnType<typeof resourceFromTenant>[] = [],
+  { approvable = true, cancellable = false } = {},
+) {
   return mount(ShowReservation, {
     props: {
-      reservation: { ...baseReservation, resources } as unknown as App.Entities.Reservation,
-      decisionTarget: targetFor(resources),
-      can: { update: true, delete: true },
+      reservation: { ...baseReservation, resources } as unknown as ReservationRecordPayload,
+      decisionTarget: targetFor(resources, approvable, cancellable),
+      can: { update: true, delete: true, addUsers: true },
       ...props,
     },
     global: { stubs },
@@ -158,25 +185,41 @@ describe('ShowReservation.vue', () => {
     vi.clearAllMocks();
   });
 
-  it('closes with the reservation-bound activity feed, not a separate comments tab', () => {
+  it('drops the top mini-card facts strip and separate description tab, showing description inline', () => {
+    const wrapper = createWrapper({}, [resourceFromTenant('r1', 1, 'VU SA MIF')]);
+
+    expect(wrapper.find('[data-testid="facts"]').text()).toBe('');
+    expect(wrapper.find('[data-testid="tabs"]').text()).toBe('content:');
+    expect(wrapper.find('[data-slot="reservation-description"]').text()).toContain('Reikia renginiui vasario 5 d.');
+  });
+
+  it('shows named participants with contact links in the details sidebar', () => {
+    const wrapper = createWrapper({}, [resourceFromTenant('r1', 1, 'VU SA MIF')]);
+    const sidebar = wrapper.get('[data-slot="reservation-details-aside"]');
+
+    expect(sidebar.text()).toContain('Ona Onaitė');
+    expect(sidebar.find('a[href="mailto:ona@vusa.lt"]').exists()).toBe(true);
+    expect(sidebar.find('a[href="tel:+37060000000"]').exists()).toBe(true);
+  });
+
+  it('closes with the reservation-bound activity feed', () => {
     const wrapper = createWrapper();
     const activity = wrapper.find('[data-testid="record-activity"]');
 
     expect(activity.attributes('data-commentable-type')).toBe('reservation');
     expect(activity.attributes('data-commentable-id')).toBe('res1');
-    expect(wrapper.find('[data-testid="tabs"]').text()).not.toContain('Komentarai');
   });
 
-  it('renders the name, the period and the resource count as the title band', () => {
-    const wrapper = createWrapper({}, [resourceFromTenant('r1', 1, 'VU SA MIF')]);
-
-    expect(wrapper.text()).toContain('Test Reservation');
-    expect(wrapper.find('[data-testid="facts"]').text()).toContain('period');
-    expect(wrapper.find('[data-testid="tabs"]').text()).toBe('resources:1|description:');
-  });
-
-  it('shows the state summary in the title band', () => {
+  it('shows the state summary in the lead band', () => {
     expect(createWrapper().find('[data-testid="state-summary"]').exists()).toBe(true);
+  });
+
+  it('surfaces an overdue alert banner when an active item is past its end time', () => {
+    const overdue = resourceFromTenant('r1', 1, 'VU SA MIF', 'lent', { start_time: pastStart, end_time: pastEnd });
+    const wrapper = createWrapper({}, [overdue]);
+
+    expect(wrapper.find('[data-testid="reservation-overdue-alert"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="overdue-resolve-action"]').exists()).toBe(true);
   });
 
   it('hides the tenant filter when every resource belongs to the same tenant', () => {
@@ -188,7 +231,7 @@ describe('ShowReservation.vue', () => {
     expect(wrapper.find('[data-testid="tenant-filter"]').exists()).toBe(false);
   });
 
-  it('filters the resource list down to the selected tenant', async () => {
+  it('filters the resource list down to the selected unit chip', async () => {
     const wrapper = createWrapper({}, [
       resourceFromTenant('r1', 1, 'VU SA MIF'),
       resourceFromTenant('r2', 2, 'VU SA CHGF'),
@@ -198,7 +241,7 @@ describe('ShowReservation.vue', () => {
     expect(wrapper.find('[data-testid="tenant-filter"]').exists()).toBe(true);
     expect(visibleIds(wrapper)).toEqual(['r1', 'r2', 'r3']);
 
-    await wrapper.find('select[data-testid="tenant-filter"]').setValue(2);
+    await wrapper.get('[data-tenant-filter="2"]').trigger('click');
 
     expect(visibleIds(wrapper)).toEqual(['r2', 'r3']);
   });
@@ -211,31 +254,46 @@ describe('ShowReservation.vue', () => {
   });
 
   describe('actions', () => {
-    it('offers adding a resource as the one primary action to someone who may update', () => {
+    it('offers adding a resource as primary to a participant when fewer than two items await their decision', () => {
       const wrapper = createWrapper({}, [resourceFromTenant('r1', 1, 'VU SA MIF')]);
 
       expect(wrapper.find('[data-testid="primary"]').text()).toBe('Pridėti išteklių');
       expect(wrapper.find('[data-testid="overflow-add-user"]').exists()).toBe(true);
     });
 
-    it('makes approving everything the primary action once several items wait on this user', async () => {
+    it('uses the real next-stage verb on the primary button when multiple items await hand-over or return', async () => {
       const wrapper = createWrapper({}, [
-        resourceFromTenant('r1', 1, 'VU SA MIF'),
-        resourceFromTenant('r2', 1, 'VU SA MIF'),
+        resourceFromTenant('r1', 1, 'VU SA MIF', 'reserved'),
+        resourceFromTenant('r2', 1, 'VU SA MIF', 'reserved'),
       ]);
 
-      expect(wrapper.find('[data-testid="primary"]').text()).toBe('reservations.actions.approve');
+      expect(wrapper.find('[data-testid="primary"]').text()).toContain('reservations.actions.hand_over');
       expect(wrapper.find('[data-testid="decision-dialog"]').attributes('data-open')).toBe('false');
 
       await wrapper.find('[data-testid="primary"]').trigger('click');
 
       expect(wrapper.find('[data-testid="decision-dialog"]').attributes('data-open')).toBe('true');
+      expect(wrapper.find('[data-testid="decision-dialog"]').attributes('data-decision')).toBe('approved');
+    });
+
+    it('offers the single decision as primary for a read-only manager viewing one actionable item', () => {
+      const wrapper = createWrapper({ can: { update: false, delete: false, addUsers: false } }, [
+        resourceFromTenant('r1', 1, 'VU SA MIF', 'created'),
+      ]);
+
+      expect(wrapper.find('[data-testid="primary"]').text()).toBe('reservations.actions.approve');
+    });
+
+    it('offers cancelling the reservation in overflow when cancellable items exist', () => {
+      const wrapper = createWrapper({}, [resourceFromTenant('r1', 1, 'VU SA MIF', 'created')], { approvable: false, cancellable: true });
+
+      expect(wrapper.find('[data-testid="overflow-cancel-all"]').exists()).toBe(true);
     });
 
     it('offers no editing actions to someone who may only view', () => {
-      const wrapper = createWrapper({ can: { update: false, delete: false } }, [
+      const wrapper = createWrapper({ can: { update: false, delete: false, addUsers: false } }, [
         resourceFromTenant('r1', 1, 'VU SA MIF', 'reserved'),
-      ]);
+      ], { approvable: false });
 
       expect(wrapper.find('[data-testid="primary"]').exists()).toBe(false);
       expect(wrapper.find('[data-testid="overflow-add-user"]').exists()).toBe(false);

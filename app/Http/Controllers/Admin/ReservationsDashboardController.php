@@ -17,7 +17,7 @@ class ReservationsDashboardController extends AdminController
     /** Item states that still need someone: neither returned, rejected nor cancelled. */
     private const array IN_FLIGHT = ['created', 'reserved', 'lent'];
 
-    private const int LIST_SIZE = 5;
+    private const int LIST_SIZE = 6;
 
     public function __construct(
         public Authorizer $authorizer,
@@ -31,30 +31,80 @@ class ReservationsDashboardController extends AdminController
             ->tenants($user, config('permission.resource_managership_indicating_permission'))
             ->pluck('id');
 
-        // Counts are aggregates and stay on the first paint; the two lists are the secondary group.
+        $managesResources = $managedTenantIds->isNotEmpty();
+
+        // Counts and equipment categories stay on first paint; operational queues defer together.
         return Inertia::render('Admin/Dashboard/ShowReservations', [
-            'managesResources' => $managedTenantIds->isNotEmpty(),
+            'managesResources' => $managesResources,
             'reservationCart' => ReservationPresenter::cart($user),
+            'browseCategories' => ReservationPresenter::browseCategories(),
             'counts' => [
-                'waitingForMe' => $this->administered($managedTenantIds, ['created'])->count(),
-                'lentOut' => $this->administered($managedTenantIds, ['lent'])->count(),
-                'overdue' => $this->administered($managedTenantIds, self::IN_FLIGHT, overdue: true)->count(),
+                'waitingForMe' => $managesResources ? $this->administered($managedTenantIds, ['created'])->count() : 0,
+                'readyForPickup' => $managesResources ? $this->administered($managedTenantIds, ['reserved'])->count() : 0,
+                'lentOut' => $managesResources ? $this->administered($managedTenantIds, ['lent'])->count() : 0,
+                'overdue' => $managesResources ? $this->administered($managedTenantIds, self::IN_FLIGHT, overdue: true)->count() : 0,
                 'mine' => $this->mine($user, self::IN_FLIGHT)->count(),
                 'myOverdue' => $this->mine($user, self::IN_FLIGHT, overdue: true)->count(),
             ],
-            'waitingForMe' => Inertia::defer(fn () => ReservationPresenter::tableRows(
-                $this->administered($managedTenantIds, ['created'])->orderBy('start_time')
-                    ->with(ReservationPresenter::EAGER_LOADS)->take(self::LIST_SIZE)->get(),
-                $user,
-                $this->authorizer,
-            ), 'secondary'),
+            'overdueForMe' => Inertia::defer(fn () => $managesResources
+                ? ReservationPresenter::tableRows(
+                    $this->administered($managedTenantIds, self::IN_FLIGHT, overdue: true)
+                        ->orderBy('end_time')
+                        ->with(ReservationPresenter::EAGER_LOADS)
+                        ->take(self::LIST_SIZE)
+                        ->get(),
+                    $user,
+                    $this->authorizer,
+                )
+                : [], 'secondary'),
+            'waitingForMe' => Inertia::defer(fn () => $managesResources
+                ? ReservationPresenter::tableRows(
+                    $this->administered($managedTenantIds, ['created'])
+                        ->orderBy('start_time')
+                        ->with(ReservationPresenter::EAGER_LOADS)
+                        ->take(self::LIST_SIZE)
+                        ->get(),
+                    $user,
+                    $this->authorizer,
+                )
+                : [], 'secondary'),
+            'activeLoansForMe' => Inertia::defer(fn () => $managesResources
+                ? ReservationPresenter::tableRows(
+                    $this->administeredActiveLoans($managedTenantIds)
+                        ->orderBy('start_time')
+                        ->with(ReservationPresenter::EAGER_LOADS)
+                        ->take(self::LIST_SIZE)
+                        ->get(),
+                    $user,
+                    $this->authorizer,
+                )
+                : [], 'secondary'),
             'myUpcoming' => Inertia::defer(fn () => ReservationPresenter::tableRows(
-                $this->mine($user, self::IN_FLIGHT)->orderBy('start_time')
-                    ->with(ReservationPresenter::EAGER_LOADS)->take(self::LIST_SIZE)->get(),
+                $this->mine($user, self::IN_FLIGHT)
+                    ->orderBy('start_time')
+                    ->with(ReservationPresenter::EAGER_LOADS)
+                    ->take(self::LIST_SIZE)
+                    ->get(),
                 $user,
                 $this->authorizer,
             ), 'secondary'),
         ]);
+    }
+
+    /**
+     * Approved or currently lent reservations that are not yet overdue, so they do not repeat in `overdueForMe`.
+     *
+     * @param  Collection<int, int|string>  $managedTenantIds
+     * @return Builder<Reservation>
+     */
+    private function administeredActiveLoans(Collection $managedTenantIds): Builder
+    {
+        return $this->administered($managedTenantIds, ['reserved', 'lent'])
+            ->whereDoesntHave('resources', function ($resources) use ($managedTenantIds): void {
+                $resources->whereIn('resources.tenant_id', $managedTenantIds)
+                    ->whereIn('reservation_resource.state', self::IN_FLIGHT)
+                    ->where('reservation_resource.end_time', '<', now());
+            });
     }
 
     /**
