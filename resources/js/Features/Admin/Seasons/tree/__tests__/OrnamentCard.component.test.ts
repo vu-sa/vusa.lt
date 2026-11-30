@@ -112,6 +112,16 @@ describe('OrnamentDialog', () => {
     expect(wrapper.find('[role="status"]').exists()).toBe(false);
   });
 
+  it('closes on save when nothing was changed', async () => {
+    const saveGreeting = vi.fn().mockResolvedValue(null);
+    const wrapper = open({ ornament: ornament(), own: true, canGreet: true, saveGreeting });
+
+    expect(wrapper.get('[data-slot="ornament-greeting-save"]').attributes('disabled')).toBeUndefined();
+    await wrapper.find('[data-slot="ornament-greeting-form"]').trigger('submit');
+    expect(saveGreeting).not.toHaveBeenCalled();
+    expect(wrapper.emitted('close')).toHaveLength(1);
+  });
+
   it('offers moderators the hide action', async () => {
     const wrapper = open({ ornament: ornament(), canModerate: true });
 

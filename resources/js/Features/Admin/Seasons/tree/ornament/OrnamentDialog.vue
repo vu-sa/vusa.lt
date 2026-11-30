@@ -121,7 +121,7 @@
                 <p v-if="saveError" role="alert" class="text-sm text-destructive">{{ saveError }}</p>
                 <div class="flex items-center justify-end gap-2">
                   <span v-if="saved" class="mr-auto text-xs text-muted-foreground" role="status">{{ $t('season.tree.greeting_saved') }}</span>
-                  <Button type="submit" variant="brand" size="sm" :disabled="!dirty || saving" data-slot="ornament-greeting-save">
+                  <Button type="submit" variant="brand" size="sm" :disabled="saving" data-slot="ornament-greeting-save">
                     {{ $t('season.tree.greeting_save') }}
                   </Button>
                 </div>
@@ -271,7 +271,11 @@ const pickBorder = (option: CardBorder) => {
 };
 
 const save = async () => {
-  if (!props.saveGreeting || !dirty.value || saving.value) {
+  if (!props.saveGreeting || saving.value) {
+    return;
+  }
+  if (!dirty.value) {
+    emit('close');
     return;
   }
 

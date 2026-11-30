@@ -1,6 +1,7 @@
 <template>
-  <TooltipProvider :delay-duration="150">
-    <div class="flex min-h-0 flex-col gap-3" data-slot="ornament-chooser">
+  <!-- TooltipProvider renders no element, so as the root it would drop the parent's class. -->
+  <div class="flex min-h-0 flex-col gap-3" data-slot="ornament-chooser">
+    <TooltipProvider :delay-duration="150">
       <div class="-mr-2 flex min-h-0 flex-col gap-8 pr-2 md:flex-1 md:u-scrollbar-thin md:overflow-y-scroll" data-slot="ornament-collection">
         <section v-for="category in categories" :key="category.key" :data-category="category.key">
           <h3 class="mb-3 text-xs font-semibold">
@@ -66,8 +67,8 @@
           </div>
         </section>
       </div>
-    </div>
-  </TooltipProvider>
+    </TooltipProvider>
+  </div>
 </template>
 
 <script setup lang="ts">
