@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\Survey;
-use App\Models\SurveyQuestionTemplate;
+use App\Models\SurveyTemplate;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -14,7 +14,7 @@ beforeEach(function (): void {
 
 test('members without survey access get no list', function (string $route): void {
     asUser(makeUser($this->tenant))->getJson(route($route))->assertForbidden();
-})->with(['api.v1.admin.surveys.index', 'api.v1.admin.surveyQuestionTemplates.index']);
+})->with(['api.v1.admin.surveys.index', 'api.v1.admin.surveyTemplates.index']);
 
 test('filters surveys and leaves deleted ones to the trash', function (): void {
     $draft = Survey::factory()->for($this->tenant)->create();
@@ -44,10 +44,10 @@ test('lists only the surveys of the chosen author', function (): void {
         ->assertJsonPath('data.items.0.author', $this->admin->name);
 });
 
-test('lists shared question templates', function (): void {
-    $shared = SurveyQuestionTemplate::factory()->create();
+test('lists shared survey templates', function (): void {
+    $shared = SurveyTemplate::factory()->create();
 
-    asUser($this->admin)->getJson(route('api.v1.admin.surveyQuestionTemplates.index'))
+    asUser($this->admin)->getJson(route('api.v1.admin.surveyTemplates.index'))
         ->assertOk()
         ->assertJsonPath('data.items.0.id', $shared->id);
 });

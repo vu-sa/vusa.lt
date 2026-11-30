@@ -8,13 +8,15 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
-use App\Models\SurveyQuestionTemplate;
 use App\Models\SurveySection;
+use App\Models\SurveyTemplate;
+use App\Models\SurveyTemplateVersion;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\Surveys\SurveyFlow;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
@@ -207,9 +209,9 @@ describe('authorized access', function (): void {
     });
 
     test('can view a survey with its questions and templates', function (): void {
-        $template = SurveyQuestionTemplate::factory()->for($this->tenant)->create();
-        SurveyQuestionTemplate::factory()->for(Tenant::factory())->create();
-        SurveyQuestion::factory()->for($this->survey)->for($template, 'template')->create(['title' => 'K1']);
+        $version = SurveyTemplateVersion::factory()->question()->create();
+        $key = $version->tree['sections'][0]['questions'][0]['key'];
+        SurveyQuestion::factory()->for($this->survey)->for($version, 'templateVersion')->create(['title' => 'K1', 'template_key' => $key]);
 
         asUser($this->admin)->get(route('surveys.show', $this->survey))
             ->assertStatus(200)
@@ -218,8 +220,10 @@ describe('authorized access', function (): void {
                 ->has('survey.sections', 1)
                 ->has('survey.sections.0.questions', 1)
                 ->has('questionTypes')
-                ->has('questionTemplates', 1)
-                ->where('questionTemplates.0.id', $template->id)
+                ->missing('questionTemplates')
+                ->where('survey.sections.0.questions.0.template.version_id', $version->id)
+                ->where('survey.sections.0.questions.0.template.key', $key)
+                ->where('survey.sections.0.questions.0.template.number', 1)
                 ->whereType('survey.name', 'string')
                 ->whereType('survey.sections.0.questions.0.question.lt', 'string')
                 ->where('survey.is_editable', true)
@@ -375,75 +379,103 @@ test('the index hides surveys owned by a different tenant', function (): void {
         ->assertInertia(fn (Assert $page) => $page->has('surveys.data', 1)->where('surveys.data.0.id', $this->survey->id));
 });
 
-test('question sync validates template availability against the survey tenant', function (string $state): void {
-    $template = SurveyQuestionTemplate::factory()->create(match ($state) {
-        'other tenant' => ['tenant_id' => Tenant::factory()],
-        'inactive' => ['tenant_id' => $this->tenant->id, 'is_active' => false],
-        'deleted', 'available' => ['tenant_id' => $this->tenant->id],
-        'shared' => ['tenant_id' => null],
-    });
-
-    if ($state === 'deleted') {
+test('question sync refuses unavailable and invalid template links', function (string $case): void {
+    $template = SurveyTemplate::factory()->section()->create([
+        'tenant_id' => $case === 'foreign' ? Tenant::factory() : $this->tenant->id,
+        'is_active' => $case !== 'inactive',
+    ]);
+    $version = $case === 'draft' ? null : SurveyTemplateVersion::factory()->for($template, 'template')->create();
+    if ($case === 'trashed') {
         $template->delete();
     }
 
+    $section = $template->draft['sections'][0];
+    $link = [
+        'version_id' => match ($case) {
+            'forged' => (string) Str::ulid(),
+            'draft' => $template->id,
+            default => $version->id,
+        },
+        'key' => match ($case) {
+            'wrong key' => (string) Str::ulid(),
+            'wrong node type' => $section['key'],
+            default => $section['questions'][0]['key'],
+        },
+    ];
     $existing = SurveyQuestion::factory()->for($this->survey)->create();
-    $response = asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([[
-        'survey_question_template_id' => $template->id,
-        'title' => 'K1',
-        'type' => SurveyQuestionType::LongText->value,
-        'question' => ['lt' => 'Naujas klausimas'],
-    ]]));
 
-    if (in_array($state, ['available', 'shared'], true)) {
-        $response->assertSessionHasNoErrors();
-        expect($this->survey->questions()->sole()->survey_question_template_id)->toBe($template->id);
-    } else {
-        $response->assertSessionHasErrors('sections.0.questions.0.survey_question_template_id');
-        expect($this->survey->questions()->sole()->id)->toBe($existing->id);
-    }
-})->with(['other tenant', 'inactive', 'deleted', 'available', 'shared']);
+    asUser($this->admin)->putJson(route('surveys.syncQuestions', $this->survey), surveyTree([
+        surveyQuestionInput('new', 'K1', ['template' => $link]),
+    ]))->assertUnprocessable()->assertJsonValidationErrors('sections.0.questions.0.template');
 
-test('question sync keeps the provenance of a template already used by the survey', function (bool $trash): void {
-    $template = SurveyQuestionTemplate::factory()->for($this->tenant)->create();
-    SurveyQuestion::factory()->for($this->survey)->for($template, 'template')->create();
+    expect($this->survey->questions()->sole()->id)->toBe($existing->id);
+})->with(['foreign', 'inactive', 'trashed', 'draft', 'forged', 'wrong key', 'wrong node type']);
 
-    if ($trash) {
-        $template->delete();
-    } else {
-        $template->update(['is_active' => false]);
-    }
+test('survey sync accepts multiple copies of the same section and question keys', function (): void {
+    $version = SurveyTemplateVersion::factory()->section()->create();
+    $source = $version->tree['sections'][0];
+    $sectionLink = ['version_id' => $version->id, 'key' => $source['key']];
+    $questionLink = ['version_id' => $version->id, 'key' => $source['questions'][0]['key']];
 
-    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([[
-        'survey_question_template_id' => $template->id,
-        'title' => 'K1',
-        'type' => SurveyQuestionType::LongText->value,
-        'question' => ['lt' => 'Pakeistas klausimas'],
-    ]]))->assertSessionHasNoErrors();
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+        surveySectionInput('A', [surveyQuestionInput('one', 'K1', ['template' => $questionLink])], ['template' => $sectionLink]),
+        surveySectionInput('B', [surveyQuestionInput('two', 'K2', ['template' => $questionLink])], ['template' => $sectionLink]),
+    ]])->assertSessionHasNoErrors();
 
-    $question = $this->survey->questions()->sole();
-    expect($question->survey_question_template_id)->toBe($template->id)
-        ->and($question->getTranslation('question', 'lt'))->toBe('Pakeistas klausimas');
-})->with(['inactive' => [false], 'trashed' => [true]]);
+    expect($this->survey->sections()->pluck('template_key')->all())->toBe([$source['key'], $source['key']])
+        ->and($this->survey->questions()->pluck('template_key')->all())->toBe([$questionLink['key'], $questionLink['key']]);
+    expect($this->survey->questionOutline())->toContain('iš šablono „'.$version->template->getTranslation('name', 'lt').'“, 1 versija');
+});
 
-test('moving a survey keeps its questions and detaches unavailable template provenance', function (): void {
-    $template = SurveyQuestionTemplate::factory()->for($this->tenant)->create();
-    $question = SurveyQuestion::factory()->for($this->survey)->for($template, 'template')->create();
-    $sharedTemplate = SurveyQuestionTemplate::factory()->create(['tenant_id' => null]);
-    $sharedQuestion = SurveyQuestion::factory()->for($this->survey)->for($sharedTemplate, 'template')->create();
+test('existing provenance survives edits, moving questions and moving the survey to another tenant', function (): void {
+    $version = SurveyTemplateVersion::factory()->for(SurveyTemplate::factory()->for($this->tenant)->section(), 'template')->create();
+    $source = $version->tree['sections'][0];
+    $first = $this->survey->sections()->sole();
+    $first->update(['survey_template_version_id' => $version->id, 'template_key' => $source['key']]);
+    $question = SurveyQuestion::factory()->for($first, 'section')->for($version, 'templateVersion')->create([
+        'template_key' => $source['questions'][0]['key'],
+    ]);
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+        surveySectionInput('first', [], ['id' => $first->id, 'template' => null]),
+        surveySectionInput('second', [surveyQuestionInput('key', 'Edited', [
+            'id' => $question->id,
+            'template' => ['version_id' => (string) Str::ulid(), 'key' => (string) Str::ulid()],
+        ])]),
+    ]])->assertSessionHasNoErrors();
+
     $destination = Tenant::factory()->create();
-    $editor = makeSurveyManager($this->tenant, '*');
-
-    asUser($editor)->patch(route('surveys.update', $this->survey), [
+    asUser(makeSurveyManager($this->tenant, '*'))->patch(route('surveys.update', $this->survey), [
         'tenant_id' => $destination->id,
         'name' => ['lt' => 'Apklausa'],
     ])->assertSessionHasNoErrors();
 
     expect($this->survey->fresh()->tenant_id)->toBe($destination->id)
-        ->and($question->fresh()->survey_question_template_id)->toBeNull()
-        ->and($question->fresh()->getTranslations('question'))->toBe($question->getTranslations('question'))
-        ->and($sharedQuestion->fresh()->survey_question_template_id)->toBe($sharedTemplate->id);
+        ->and($first->fresh()->survey_template_version_id)->toBe($version->id)
+        ->and($first->fresh()->template_key)->toBe($source['key'])
+        ->and($question->fresh()->survey_section_id)->not->toBe($first->id)
+        ->and($question->fresh()->title)->toBe('Edited')
+        ->and($question->fresh()->survey_template_version_id)->toBe($version->id)
+        ->and($question->fresh()->template_key)->toBe($source['questions'][0]['key']);
 });
+
+test('a previous survey link can be reinserted while its template is unavailable', function (bool $trash): void {
+    $version = SurveyTemplateVersion::factory()->question()->create();
+    $key = $version->tree['sections'][0]['questions'][0]['key'];
+    $old = SurveyQuestion::factory()->for($this->survey)->for($version, 'templateVersion')->create(['template_key' => $key]);
+    if ($trash) {
+        $version->template->delete();
+    } else {
+        $version->template->update(['is_active' => false]);
+    }
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([
+        surveyQuestionInput('key', 'K1', ['template' => ['version_id' => $version->id, 'key' => $key]]),
+    ]))->assertSessionHasNoErrors();
+
+    expect($this->survey->questions()->sole()->id)->not->toBe($old->id)
+        ->and($this->survey->questions()->sole()->template_key)->toBe($key);
+})->with(['inactive' => [false], 'trashed' => [true]]);
 
 test('a question code cannot contain an underscore', function (): void {
     asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([[

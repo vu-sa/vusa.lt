@@ -277,7 +277,7 @@ describe('per-persona visibility', function (): void {
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'atstovai', 'uzduociu_suvestine', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'pareigybiu_laikotarpiai', 'institucijos_grafas', 'problemu_kategorijos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai', 'kategorijos'],
             'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'baneriai', 'navigacija', 'greitosios_nuorodos', 'renginiu_tipai', 'zymos', 'failai', 'dokumentai', 'studiju_rinkiniai'],
-            'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'padaliniai', 'studiju_programos', 'konferencijos', 'kelio_zingsniai', 'formos', 'apklausos', 'klausimu_bankas'],
+            'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'padaliniai', 'studiju_programos', 'konferencijos', 'kelio_zingsniai', 'formos', 'apklausos', 'apklausu_sablonai'],
             'sistema' => ['apzvalga', 'roles', 'leidimai', 'tipai', 'instituciju_tipai', 'pareigybiu_tipai', 'nustatymai', 'sistemos_busena', 'laisku_eile', 'laisku_perziura', 'pagalbos_uzklausos'],
         ]);
     });
@@ -366,10 +366,10 @@ describe('per-persona visibility', function (): void {
 
         $organization = collect($this->catalog->for($creator)['workspaces'])->firstWhere('key', 'organizacija');
 
-        expect(array_column($organization['sections'], 'key'))->not->toContain('apklausos', 'klausimu_bankas')
+        expect(array_column($organization['sections'], 'key'))->not->toContain('apklausos', 'apklausu_sablonai')
             ->and(collect($organization['createActions'])->pluck('target.routeName', 'key')->all())->toMatchArray([
                 'new_survey' => 'surveys.create',
-                'new_survey_question_template' => 'surveyQuestionTemplates.create',
+                'new_survey_template' => 'surveyTemplates.create',
             ]);
     });
 
@@ -503,7 +503,7 @@ describe('route resolution', function (): void {
         'reservation resource' => ['reservationResources.show', 'rezervacijos', 'rezervacijos'],
         'news editor' => ['news.edit', 'svetaine', 'naujienos'],
         'survey record' => ['surveys.show', 'organizacija', 'apklausos'],
-        'question bank editor' => ['surveyQuestionTemplates.edit', 'organizacija', 'klausimu_bankas'],
+        'survey template' => ['surveyTemplates.show', 'organizacija', 'apklausu_sablonai'],
         'duty record' => ['duties.show', 'organizacija', 'pareigybes'],
         'occupancy edit' => ['dutiables.edit', 'organizacija', 'pareigybes'],
         'the duty wizard beats the duties wildcard' => ['duties.updateUsersWizard', 'organizacija', 'pareigybiu_atnaujinimas'],

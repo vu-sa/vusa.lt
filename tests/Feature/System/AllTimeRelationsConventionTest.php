@@ -260,6 +260,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/StagingAccountScrubber.php' => ["'users'" => 3],
     // Queue statistics field for waiting users.
     'app/Services/SystemMonitorService.php' => ['->users' => 1],
+    // The viewer's survey-read tenant scope.
+    'app/Services/Surveys/SurveyTemplateUsage.php' => ['->tenants' => 1],
     // Relation name checks qualify the tenant ID in scoped table queries.
     'app/Services/TanstackTableService.php' => ["'tenants'" => 2],
     // Typesense collection names and a duty-read permission key.

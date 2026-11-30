@@ -2,15 +2,15 @@
 
 namespace App\Policies;
 
-use App\Models\SurveyQuestionTemplate;
+use App\Models\SurveyTemplate;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
-class SurveyQuestionTemplatePolicy extends ModelPolicy
+class SurveyTemplatePolicy extends ModelPolicy
 {
     protected ?string $pluralModelName = 'surveys';
 
-    /** @param SurveyQuestionTemplate $model */
+    /** @param SurveyTemplate $model */
     #[\Override]
     public function view(User $user, Model $model): bool
     {

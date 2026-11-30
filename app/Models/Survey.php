@@ -26,6 +26,7 @@ use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property string $id
+ * @property string|null $survey_template_version_id
  * @property int $tenant_id
  * @property string|null $created_by_id
  * @property string|null $submitted_by_id
@@ -84,14 +85,9 @@ class Survey extends Model implements Approvable
         ];
     }
 
-    protected static function booted(): void
+    public function templateVersion(): BelongsTo
     {
-        static::created(function (self $survey): void {
-            $survey->sections()->create(['title' => [
-                'lt' => trans('surveys.default_group', [], 'lt'),
-                'en' => trans('surveys.default_group', [], 'en'),
-            ]]);
-        });
+        return $this->belongsTo(SurveyTemplateVersion::class, 'survey_template_version_id');
     }
 
     public function sections(): HasMany
@@ -157,7 +153,7 @@ class Survey extends Model implements Approvable
     /** The questions as text, so the history shows what changed in the list that is saved as a whole. */
     public function questionOutline(): string
     {
-        return SurveyOutline::render($this->sections()->with('questions')->get());
+        return SurveyOutline::render($this->sections()->with(['templateVersion.template', 'questions.templateVersion.template'])->get());
     }
 
     public function onApprovalComplete(ApprovalDecision $decision, int $step): void

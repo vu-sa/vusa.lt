@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
+ * @property string|null $template_key
+ * @property string|null $survey_template_version_id
  * @property string $survey_id
  * @property array|string|null $title
  * @property array|string|null $intro
@@ -27,7 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['survey_id', 'title', 'intro', 'order', 'next_section_id', 'ends_survey', 'decides_by_question_id', 'branches'])]
+#[Fillable(['survey_id', 'survey_template_version_id', 'template_key', 'title', 'intro', 'order', 'next_section_id', 'ends_survey', 'decides_by_question_id', 'branches'])]
 class SurveySection extends Model
 {
     use HasFactory, HasTranslations, HasUlids;
@@ -40,6 +42,11 @@ class SurveySection extends Model
     protected function casts(): array
     {
         return ['order' => 'integer', 'ends_survey' => 'boolean', 'branches' => 'array'];
+    }
+
+    public function templateVersion(): BelongsTo
+    {
+        return $this->belongsTo(SurveyTemplateVersion::class, 'survey_template_version_id');
     }
 
     public function survey(): BelongsTo

@@ -13,7 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property string $id
  * @property string $survey_id
- * @property string|null $survey_question_template_id
+ * @property string|null $template_key
+ * @property string|null $survey_template_version_id
  * @property string $survey_section_id
  * @property array{match: 'all'|'any', rules: list<array{question_id: string, row?: string, operator: string, value: string|int|float|list<string>|null}>}|null $visible_if
  * @property string $title
@@ -30,13 +31,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $order
  * @property-read Survey|null $survey
  * @property-read SurveySection|null $section
- * @property-read SurveyQuestionTemplate|null $template
+ * @property-read SurveyTemplateVersion|null $templateVersion
  *
  * @method static SurveyQuestionFactory factory($count = null, $state = [])
  *
  * @mixin \Eloquent
  */
-#[Fillable(['survey_id', 'survey_question_template_id', 'survey_section_id', 'visible_if', 'title', 'type', 'question', 'help', 'options', 'rows', 'has_other', 'number_min', 'number_max', 'is_integer', 'is_required', 'order'])]
+#[Fillable(['survey_id', 'survey_template_version_id', 'template_key', 'survey_section_id', 'visible_if', 'title', 'type', 'question', 'help', 'options', 'rows', 'has_other', 'number_min', 'number_max', 'is_integer', 'is_required', 'order'])]
 class SurveyQuestion extends Model
 {
     use HasFactory, HasTranslations, HasUlids;
@@ -89,6 +90,11 @@ class SurveyQuestion extends Model
         ));
     }
 
+    public function templateVersion(): BelongsTo
+    {
+        return $this->belongsTo(SurveyTemplateVersion::class, 'survey_template_version_id');
+    }
+
     public function survey(): BelongsTo
     {
         return $this->belongsTo(Survey::class);
@@ -97,11 +103,6 @@ class SurveyQuestion extends Model
     public function section(): BelongsTo
     {
         return $this->belongsTo(SurveySection::class, 'survey_section_id');
-    }
-
-    public function template(): BelongsTo
-    {
-        return $this->belongsTo(SurveyQuestionTemplate::class, 'survey_question_template_id');
     }
 
     /** @return list<array{code: string, label: array<string, string>}> */

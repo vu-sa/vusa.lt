@@ -2,10 +2,10 @@
 
 namespace App\Http\Traits;
 
-use App\Http\Requests\IndexSurveyQuestionTemplateRequest;
 use App\Http\Requests\IndexSurveyRequest;
+use App\Http\Requests\IndexSurveyTemplateRequest;
 use App\Models\Survey;
-use App\Models\SurveyQuestionTemplate;
+use App\Models\SurveyTemplate;
 use App\Services\Surveys\SurveyAccessService;
 use App\Services\TanstackTableService;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,14 +31,14 @@ trait ListsSurveys
         );
     }
 
-    /** @return Builder<SurveyQuestionTemplate> */
-    private function templateIndexQuery(IndexSurveyQuestionTemplateRequest $request): Builder
+    /** @return Builder<SurveyTemplate> */
+    private function templateIndexQuery(IndexSurveyTemplateRequest $request): Builder
     {
         return $this->applyTanstackFilters(
-            SurveyQuestionTemplate::query()->with('tenant'),
+            SurveyTemplate::query()->with(['tenant', 'latestVersion:id,survey_template_versions.survey_template_id,number']),
             $request,
             app(TanstackTableService::class),
-            ['title', 'question'],
+            ['name', 'category'],
             [
                 'tenantRelation' => 'tenant',
                 'permission' => 'surveys.read.padalinys',

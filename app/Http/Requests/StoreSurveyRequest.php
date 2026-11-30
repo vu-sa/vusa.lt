@@ -52,6 +52,12 @@ class StoreSurveyRequest extends FormRequest
 
             'is_anonymous' => ['boolean'],
             'is_listed' => ['boolean'],
+            ...$this->templateRules(),
         ];
+    }
+
+    protected function templateRules(): array
+    {
+        return ['survey_template_version_id' => ['nullable', 'ulid']];
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\GetTenantsForUpserts;
+use App\Actions\Surveys\CreateSurveyFromTemplate;
 use App\Actions\Surveys\DeleteSurvey;
 use App\Actions\Surveys\RequestSurveyApproval;
 use App\Actions\Surveys\SyncSurveyQuestions;
@@ -20,17 +21,14 @@ use App\Http\Traits\ListsSurveys;
 use App\Jobs\PublishSurveyToLimeSurveyJob;
 use App\Jobs\SyncSurveyStatsJob;
 use App\Models\Survey;
-use App\Models\SurveyQuestionTemplate;
 use App\Services\LimeSurvey\LimeSurveyClient;
 use App\Services\ModelAuthorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\Surveys\SurveyPresenter;
-use App\Services\Surveys\SurveyQuestionTemplatePresenter;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -66,11 +64,9 @@ class SurveyController extends AdminController
     }
 
     #[Authorize('create', Survey::class)]
-    public function store(StoreSurveyRequest $request, PostCreateRedirect $redirect): RedirectResponse
+    public function store(StoreSurveyRequest $request, CreateSurveyFromTemplate $create, PostCreateRedirect $redirect): RedirectResponse
     {
-        $survey = new Survey($request->validated());
-        $survey->createdBy()->associate($request->user());
-        DB::transaction(fn () => $survey->save());
+        $survey = $create->execute($request->user(), $request->validated());
 
         return redirect($redirect->url($request->user(), $survey, 'surveys.show', 'view', 'surveys.index'))
             ->with('success', $this->entityMessage('created', 'survey'));
@@ -79,16 +75,12 @@ class SurveyController extends AdminController
     #[Authorize('view', 'survey')]
     public function show(Request $request, Survey $survey, LimeSurveyClient $client): Response
     {
-        $survey->loadMissing(['tenant', 'createdBy', 'sections.questions', 'approvals.user']);
-        $templates = $request->user()->can('update', $survey)
-            ? SurveyQuestionTemplate::query()->availableTo($survey->tenant_id)->orderBy('order')->get()
-            : collect();
+        $survey->loadMissing(['tenant', 'createdBy', 'approvals.user']);
 
         return Inertia::render('Admin/Surveys/ShowSurvey', [
             'survey' => SurveyPresenter::show($survey, $request->user()),
             'questionTypes' => SurveyQuestionType::options(),
             'scales' => SurveyScale::options(),
-            'questionTemplates' => SurveyQuestionTemplatePresenter::choices($templates),
             'limeSurveyConfigured' => $client->isConfigured(),
         ]);
     }

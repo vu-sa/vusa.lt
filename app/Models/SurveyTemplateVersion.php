@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\SurveyTemplateVersionFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use LogicException;
+
+/**
+ * @property string $id
+ * @property string $survey_template_id
+ * @property int $number
+ * @property array<string, mixed> $tree
+ * @property-read SurveyTemplate $template
+ *
+ * @method static SurveyTemplateVersionFactory factory($count = null, $state = [])
+ */
+#[Fillable(['survey_template_id', 'number', 'tree', 'created_by_id'])]
+class SurveyTemplateVersion extends Model
+{
+    use HasFactory, HasUlids;
+
+    public const UPDATED_AT = null;
+
+    #[\Override]
+    public function save(array $options = []): bool
+    {
+        if ($this->exists) {
+            throw new LogicException('A published survey template version cannot be updated.');
+        }
+
+        return parent::save($options);
+    }
+
+    #[\Override]
+    public function delete(): ?bool
+    {
+        throw new LogicException('A published survey template version cannot be deleted.');
+    }
+
+    #[\Override]
+    protected function incrementOrDecrement($column, $amount, $extra, $method): never
+    {
+        throw new LogicException('A published survey template version cannot be updated.');
+    }
+
+    #[\Override]
+    protected function incrementOrDecrementEach(array $columns, array $extra, string $method): never
+    {
+        throw new LogicException('A published survey template version cannot be updated.');
+    }
+
+    #[\Override]
+    protected function casts(): array
+    {
+        return ['number' => 'integer', 'tree' => 'array'];
+    }
+
+    public function template(): BelongsTo
+    {
+        return $this->belongsTo(SurveyTemplate::class, 'survey_template_id')->withTrashed();
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}

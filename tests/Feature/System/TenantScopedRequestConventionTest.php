@@ -7,6 +7,7 @@ use App\Http\Requests\KnowledgeSectionRequest;
 use App\Http\Requests\PreviewContentPartsRequest;
 use App\Http\Requests\ShowSvetaineDashboardRequest;
 use App\Http\Requests\StoreDutiableRequest;
+use App\Http\Requests\SurveyTemplateChoicesRequest;
 use App\Http\Requests\UpdateDutiableRequest;
 use App\Http\Requests\UpdateQuickLinkOrderRequest;
 use Illuminate\Foundation\Http\FormRequest;
@@ -20,6 +21,7 @@ const TENANT_ID_EXEMPTIONS = [
     PreviewContentPartsRequest::class => 'The authorize() method limits previews to the editable record’s tenant or the actor’s create or update scope.',
     ShowSvetaineDashboardRequest::class => 'SvetaineDashboardController selects the tenant from the actor’s authorized page-update tenants.',
     StoreDutiableRequest::class => 'quotaTenantRules() permits only assignable tenants and requires the assignQuota ability.',
+    SurveyTemplateChoicesRequest::class => 'The authorize() method scopes choices to an editable survey or a padalinys reached by the actor’s survey permissions.',
     UpdateDutiableRequest::class => 'quotaTenantRules() permits only assignable tenants and requires the assignQuota ability.',
     UpdateQuickLinkOrderRequest::class => 'The tenant is only a redirect filter, and each reordered link is authorized independently.',
 ];

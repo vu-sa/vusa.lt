@@ -45,8 +45,8 @@ use App\Http\Controllers\Api\Admin\ResourceCategoryApiController;
 use App\Http\Controllers\Api\Admin\SearchApiController;
 use App\Http\Controllers\Api\Admin\SupportRequestCollectionApiController;
 use App\Http\Controllers\Api\Admin\SurveyApiController;
-use App\Http\Controllers\Api\Admin\SurveyQuestionTemplateApiController;
 use App\Http\Controllers\Api\Admin\SurveyResultApiController;
+use App\Http\Controllers\Api\Admin\SurveyTemplateApiController;
 use App\Http\Controllers\Api\Admin\TagApiController;
 use App\Http\Controllers\Api\Admin\TaskApiController;
 use App\Http\Controllers\Api\Admin\TextBoxSubmissionApiController;
@@ -146,7 +146,10 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('surveys', [SurveyApiController::class, 'index'])->name('surveys.index');
         Route::get('surveys/{survey}/results', [SurveyResultApiController::class, 'index'])->name('surveys.results.index');
         Route::get('surveys/{survey}/results/{position}', [SurveyResultApiController::class, 'show'])->where('position', '[1-9][0-9]{0,8}')->name('surveys.results.show');
-        Route::get('surveyQuestionTemplates', [SurveyQuestionTemplateApiController::class, 'index'])->name('surveyQuestionTemplates.index');
+        Route::get('surveyTemplates', [SurveyTemplateApiController::class, 'index'])->name('surveyTemplates.index');
+        Route::get('surveyTemplates/choices', [SurveyTemplateApiController::class, 'choices'])->name('surveyTemplates.choices');
+        Route::get('surveyTemplates/{surveyTemplate}/versions/{version}', [SurveyTemplateApiController::class, 'showVersion'])
+            ->scopeBindings()->name('surveyTemplates.versions.show');
         Route::get('banners', [BannerApiController::class, 'index'])->name('banners.index');
         Route::get('eventTypes', [EventTypeApiController::class, 'index'])->name('eventTypes.index');
         Route::get('calendar', [CalendarApiController::class, 'index'])->name('calendar.index');

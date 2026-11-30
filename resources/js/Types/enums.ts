@@ -420,6 +420,11 @@ export enum SurveyStatus {
     Active = 'active',
     Closed = 'closed',
 }
+export enum SurveyTemplateKind {
+    Question = 'question',
+    Section = 'section',
+    Survey = 'survey',
+}
 export enum SystemDutyType {
     Coordinator = 'coordinator',
     Curator = 'curator',

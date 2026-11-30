@@ -11,6 +11,8 @@ return new class extends Migration
         Schema::create('survey_sections', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('survey_id')->constrained()->cascadeOnDelete();
+            $table->foreignUlid('survey_template_version_id')->nullable()->constrained()->restrictOnDelete();
+            $table->char('template_key', 26)->nullable();
             $table->json('title');
             $table->json('intro')->nullable();
             $table->unsignedInteger('order')->default(0);
@@ -19,6 +21,7 @@ return new class extends Migration
             $table->json('branches');
             $table->timestamps();
 
+            $table->index('survey_template_version_id');
             $table->index(['survey_id', 'order']);
         });
     }

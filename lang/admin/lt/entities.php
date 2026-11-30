@@ -111,7 +111,7 @@ return [
             'closed' => 'Baigta',
         ],
     ],
-    'surveyQuestionTemplate' => ['model' => '{1} klausimo šablonas|[2,9] klausimų šablonai|[10,*] klausimų šablonų', 'gender' => 'm'],
+    'surveyTemplate' => ['model' => '{1} šablonas|[2,9] šablonai|[10,*] šablonų', 'gender' => 'm'],
     'form' => [
         'model' => '{1} forma|[2,9] formos|[10,*] formų',
         'gender' => 'f',

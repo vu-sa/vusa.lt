@@ -3,6 +3,7 @@
 namespace App\Support\Surveys;
 
 use App\Models\SurveySection;
+use App\Models\SurveyTemplateVersion;
 use Illuminate\Support\Collection;
 
 final class SurveyOutline
@@ -17,14 +18,14 @@ final class SurveyOutline
         $lines = [];
 
         foreach ($sections as $section) {
-            $lines[] = 'Skiltis '.$titles[$section->id];
+            $lines[] = 'Skiltis '.$titles[$section->id].self::template($section->templateVersion);
             $intro = implode(' / ', array_filter($section->getTranslations('intro'), filled(...)));
             if ($intro !== '') {
                 $lines[] = $intro;
             }
 
             foreach ($section->questions as $question) {
-                $lines[] = $question->outline();
+                $lines[] = $question->outline().self::template($question->templateVersion);
                 if ($question->visible_if !== null) {
                     $join = $question->visible_if['match'] === 'all' ? ' ir ' : ' arba ';
                     $rules = array_map(fn (array $rule): string => self::rule($rule, $codes), $question->visible_if['rules']);
@@ -43,6 +44,14 @@ final class SurveyOutline
         }
 
         return implode("\n", $lines);
+    }
+
+    private static function template(?SurveyTemplateVersion $version): string
+    {
+        return $version === null ? '' : ' ('.trans('surveys.template.outline', [
+            'name' => $version->template->getTranslation('name', 'lt'),
+            'number' => $version->number,
+        ], 'lt').')';
     }
 
     private static function destination(?string $id, bool $ends, array $titles): string

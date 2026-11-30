@@ -93,7 +93,7 @@ Route::softDeletes('resources', ResourceController::class);
 Route::softDeletes('studyPrograms', StudyProgramController::class);
 Route::softDeletes('studySets', StudySetController::class);
 Route::softDeletes('surveys', SurveyController::class);
-Route::softDeletes('surveyQuestionTemplates', SurveyQuestionTemplateController::class);
+Route::softDeletes('surveyTemplates', SurveyTemplateController::class);
 Route::softDeletes('tags', TagController::class);
 Route::softDeletes('users', UserController::class);
 
@@ -157,7 +157,9 @@ Route::resource('surveys', SurveyController::class);
 Route::put('surveys/{survey}/questions', [SurveyController::class, 'syncQuestions'])->name('surveys.syncQuestions');
 Route::post('surveys/{survey}/request-approval', [SurveyController::class, 'requestApproval'])->name('surveys.requestApproval');
 Route::post('surveys/{survey}/resync', [SurveyController::class, 'resync'])->name('surveys.resync');
-Route::resource('surveyQuestionTemplates', SurveyQuestionTemplateController::class)->except(['show']);
+Route::resource('surveyTemplates', SurveyTemplateController::class)->except(['edit']);
+Route::put('surveyTemplates/{surveyTemplate}/content', [SurveyTemplateController::class, 'content'])->name('surveyTemplates.content');
+Route::post('surveyTemplates/{surveyTemplate}/publish', [SurveyTemplateController::class, 'publish'])->name('surveyTemplates.publish');
 Route::resource('calendar', CalendarController::class)
     ->names(['show' => 'calendar.view'])
     ->middleware(HandlePrecognitiveRequests::class);

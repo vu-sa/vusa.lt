@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('surveys', function (Blueprint $table) {
             $table->ulid('id')->primary();
+            $table->foreignUlid('survey_template_version_id')->nullable()->constrained()->restrictOnDelete();
 
             $table->unsignedInteger('tenant_id');
             $table->foreign('tenant_id')->references('id')->on('tenants')->restrictOnDelete();
@@ -41,6 +42,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
+            $table->index('survey_template_version_id');
             $table->index(['tenant_id', 'status']);
         });
     }

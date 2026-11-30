@@ -39,7 +39,6 @@ class SurveyQuestionFactory extends Factory
                 return $section instanceof SurveySection ? $section->survey_id : SurveySection::query()->findOrFail($section)->survey_id;
             },
             'survey_section_id' => $defaultSection,
-            'survey_question_template_id' => null,
             'title' => 'K'.$this->faker->unique()->numberBetween(1, 9999),
             'type' => SurveyQuestionType::LongText,
             'question' => $this->translatable(),

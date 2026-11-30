@@ -33,6 +33,16 @@ class SurveyFactory extends Factory
         ];
     }
 
+    public function configure(): static
+    {
+        return $this->afterCreating(function (Survey $survey): void {
+            $survey->sections()->create(['title' => [
+                'lt' => trans('surveys.default_group', [], 'lt'),
+                'en' => trans('surveys.default_group', [], 'en'),
+            ]]);
+        });
+    }
+
     public function pendingApproval(): static
     {
         return $this->state(['status' => SurveyStatus::PendingApproval]);

@@ -107,7 +107,7 @@ return [
             'closed' => 'Closed',
         ],
     ],
-    'surveyQuestionTemplate' => ['model' => '{1} question template|[2,*] question templates', 'gender' => 'm'],
+    'surveyTemplate' => ['model' => '{1} template|[2,*] templates', 'gender' => 'm'],
     'form' => [
         'model' => '{1} form|[2,*] forms',
         'gender' => 'f',

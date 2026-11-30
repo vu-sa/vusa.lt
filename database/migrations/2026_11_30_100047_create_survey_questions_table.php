@@ -13,8 +13,8 @@ return new class extends Migration
 
             $table->foreignUlid('survey_id')->constrained()->cascadeOnDelete();
 
-            $table->foreignUlid('survey_question_template_id')->nullable()
-                ->constrained('survey_question_templates')->nullOnDelete();
+            $table->foreignUlid('survey_template_version_id')->nullable()->constrained()->restrictOnDelete();
+            $table->char('template_key', 26)->nullable();
 
             $table->foreignUlid('survey_section_id')->constrained()->cascadeOnDelete();
             $table->json('visible_if')->nullable();
@@ -33,6 +33,7 @@ return new class extends Migration
 
             $table->timestamps();
 
+            $table->index('survey_template_version_id');
             $table->index(['survey_section_id', 'order']);
             $table->unique(['survey_id', 'title']);
         });
