@@ -66,8 +66,8 @@ patikrinama, ar LimeSurvey pritaikė anonimiškumo nuostatą.
 
 ### Viešas sąrašas {#viesas-sarasas}
 
-Apklausa apklausų puslapyje rodoma tik pažymėjus **Rodyti viešame apklausų sąraše**. Nepažymėtą
-apklausą pasiekia tik turintys nuorodą. Pateikus tvirtinti, šios nuostatos keisti nebegalima.
+Apklausa apklausų puslapyje rodoma tik pažymėjus **Rodyti viešame apklausų sąraše**. Nepažymėta
+apklausa sąraše nerodoma, bet ją gali pildyti kiekvienas, turintis nuorodą. Pateikus tvirtinti, šios nuostatos keisti nebegalima.
 
 ## Veiksmai
 

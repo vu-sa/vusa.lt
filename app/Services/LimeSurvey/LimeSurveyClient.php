@@ -15,14 +15,27 @@ class LimeSurveyClient
     /** Comfortably under LimeSurvey's own session lifetime. */
     private const int SESSION_TTL = 60 * 30;
 
-    private const int TIMEOUT = 30;
+    private const int TIMEOUT = 20;
+
+    private const array LOCAL_HOSTS = ['limesurvey', 'localhost', '127.0.0.1'];
 
     public function isConfigured(): bool
     {
         return (bool) config('services.limesurvey.enabled')
+            && $this->mayReachServer()
             && filled(config('services.limesurvey.url'))
             && filled(config('services.limesurvey.username'))
             && filled(config('services.limesurvey.password'));
+    }
+
+    /** A copied production .env must not publish from staging or a developer's machine. */
+    private function mayReachServer(): bool
+    {
+        return match (true) {
+            app()->environment('staging') => false,
+            app()->environment('local') => in_array(parse_url((string) config('services.limesurvey.url'), PHP_URL_HOST), self::LOCAL_HOSTS, true),
+            default => true,
+        };
     }
 
     public function endpoint(): string

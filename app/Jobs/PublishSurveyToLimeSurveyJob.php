@@ -10,14 +10,18 @@ use App\Services\LimeSurvey\LimeSurveyException;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 
 class PublishSurveyToLimeSurveyJob implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
-    public int $tries = 3;
+    public int $tries = 10;
 
-    public int $timeout = 120;
+    public int $maxExceptions = 3;
+
+    /** Below the queue's retry_after, or a slow run would be handed to a second worker. */
+    public int $timeout = 80;
 
     public int $uniqueFor = 900;
 
@@ -29,6 +33,12 @@ class PublishSurveyToLimeSurveyJob implements ShouldBeUnique, ShouldQueue
     public function __construct(public Survey $survey)
     {
         $this->afterCommit();
+    }
+
+    /** @return list<object> */
+    public function middleware(): array
+    {
+        return [(new WithoutOverlapping($this->survey->id))->releaseAfter(30)->expireAfter(180)];
     }
 
     public function uniqueId(): string
@@ -45,7 +55,7 @@ class PublishSurveyToLimeSurveyJob implements ShouldBeUnique, ShouldQueue
         $problem = match (true) {
             ! $client->isConfigured() => __('surveys.publish_errors.not_configured'),
             $this->survey->questions()->doesntExist() => __('surveys.publish_errors.no_questions'),
-            $this->survey->ends_at?->isPast() === true => __('surveys.publish_errors.already_ended'),
+            $this->survey->limesurvey_survey_id === null && $this->survey->ends_at?->isPast() === true => __('surveys.publish_errors.already_ended'),
             default => null,
         };
 

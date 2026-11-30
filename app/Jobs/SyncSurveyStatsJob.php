@@ -17,7 +17,7 @@ class SyncSurveyStatsJob implements ShouldQueue
 
     public int $tries = 2;
 
-    public int $timeout = 90;
+    public int $timeout = 80;
 
     public bool $deleteWhenMissingModels = true;
 
@@ -46,8 +46,13 @@ class SyncSurveyStatsJob implements ShouldQueue
 
         // LimeSurvey decides whether answers are accepted; an expired survey stays "active" there.
         $open = ($remote['active'] ?? null) === 'Y' && LimeSurveyTime::parse($remote['expires'] ?? null)?->isPast() !== true;
-        $attributes['status'] = $open ? SurveyStatus::Active : SurveyStatus::Closed;
+        // Closed surveys are no longer synced, so closing waits for the final count.
+        if ($open || $summary !== null || $remote === null) {
+            $attributes['status'] = $open ? SurveyStatus::Active : SurveyStatus::Closed;
+        }
 
-        $this->survey->forceFill($attributes)->save();
+        if ($attributes !== []) {
+            $this->survey->forceFill($attributes)->save();
+        }
     }
 }

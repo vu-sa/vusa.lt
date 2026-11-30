@@ -160,7 +160,7 @@ describe('questions', function (): void {
 });
 
 describe('grouping', function (): void {
-    test('splits questions into groups by group name and keeps order', function (): void {
+    test('starts a new group when the name changes, so the saved order is kept', function (): void {
         $survey = Survey::factory()->create();
 
         SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'group_name' => ['lt' => 'Pirma', 'en' => 'First'], 'title' => 'Q1', 'order' => 0]);
@@ -169,15 +169,14 @@ describe('grouping', function (): void {
 
         $doc = new SimpleXMLElement((new LimeSurveyLssBuilder)->build($survey->fresh('questions')));
 
-        expect($doc->groups->rows->row->count())->toBe(2);
+        expect($doc->groups->rows->row->count())->toBe(3);
 
         $gids = [];
         foreach ($doc->questions->rows->row as $row) {
             $gids[(string) $row->title] = (string) $row->gid;
         }
 
-        expect($gids['Q1'])->toBe($gids['Q3']);
-        expect($gids['Q2'])->not->toBe($gids['Q1']);
+        expect($gids)->toBe(['Q1' => '1', 'Q2' => '2', 'Q3' => '3']);
     });
 });
 

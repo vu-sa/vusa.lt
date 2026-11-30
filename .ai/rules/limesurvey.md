@@ -16,7 +16,7 @@ Checked against LimeSurvey 7.12 in Docker (`docker/limesurvey/seed.sh`). Recheck
 - `import_survey` gives a taken id a random replacement, so the returned id must be compared.
 
 ## Publishing repeats safely
-The id is reserved and saved before the import, so `limesurvey_survey_id` does not mean "published" (`Survey::isPublished()` does). Nothing is deleted in LimeSurvey; an import that does not match stops for a person. Activation is irreversible and locks the questions.
+The id is reserved and saved before the import, so `limesurvey_survey_id` does not mean "published" (`Survey::isPublished()` does). The `admin` field carries `LimeSurveyLssBuilder::marker()`, so a retry never adopts another survey. Nothing is deleted in LimeSurvey; an import that does not match stops for a person. Activation is irreversible and locks the questions.
 
 ## Document format
 - Multiple choice options are `subquestions`; only list answers are `answers`.
@@ -24,7 +24,7 @@ The id is reserved and saved before the import, so `limesurvey_survey_id` does n
 - Times are UTC without a zone (`LimeSurveyTime`). An expired survey stays `active = Y`; `full_responses` counts unfinished rows too.
 
 ## Never reach the real server from a dev machine
-`LIMESURVEY_ENABLED` is off by default and refused on staging. The Docker service has its own fixed login, never `LIMESURVEY_RPC_*`.
+`LIMESURVEY_ENABLED` is off by default; the client refuses staging, and any host but the Docker one when `APP_ENV=local`. The Docker service has its own fixed login, never `LIMESURVEY_RPC_*`.
 
 ## Theme
 `docker/limesurvey/theme/vusa` extends LimeSurvey's `vanilla` and repeats the site's colour tokens by value; change both together. Production copies it to `upload/themes/survey/vusa` and installs it under Themes.

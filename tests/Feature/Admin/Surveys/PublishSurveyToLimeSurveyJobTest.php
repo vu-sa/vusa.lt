@@ -59,6 +59,7 @@ class FakeLimeSurvey
 
     private function import_survey(string $document, string $type, ?string $name, int $id): int
     {
+        $id = isset($this->surveys[$id]) ? $id + 1 : $id;
         $xml = new SimpleXMLElement(base64_decode($document));
         $questions = [];
         $answers = [];
@@ -74,7 +75,7 @@ class FakeLimeSurvey
         }
 
         $this->surveys[$id] = [
-            'properties' => ['active' => 'N', 'anonymized' => (string) $xml->surveys->rows->row[0]->anonymized, 'expires' => null, 'startdate' => null],
+            'properties' => [...array_map(strval(...), (array) $xml->surveys->rows->row[0]), 'active' => 'N'],
             'questions' => $questions,
             'answers' => $this->loseAnswers ? [] : $answers,
         ];
@@ -116,9 +117,11 @@ class FakeLimeSurvey
         return ['status' => 'OK'];
     }
 
+    public bool $summaryFails = false;
+
     private function get_summary(): array
     {
-        return ['completed_responses' => 3, 'incomplete_responses' => 1, 'full_responses' => 4];
+        return $this->summaryFails ? ['status' => 'No permission', 'error_code' => 'ERR_NO_PERMISSION'] : ['completed_responses' => 3, 'incomplete_responses' => 1, 'full_responses' => 4];
     }
 }
 
@@ -206,6 +209,60 @@ test('only an approved survey is published', function (): void {
 
     Http::assertNothingSent();
 });
+
+test('never adopts another survey that took the reserved id', function (): void {
+    $this->survey->forceFill(['limesurvey_survey_id' => 123456])->save();
+    $this->limeSurvey->surveys[123456] = ['properties' => ['active' => 'N', 'admin' => 'kitas'], 'questions' => [], 'answers' => []];
+
+    expect(fn () => runPublishJob($this->survey))->toThrow(LimeSurveyException::class, 'another survey');
+    runPublishJob($this->survey->fresh());
+
+    expect($this->survey->fresh()->status)->toBe(SurveyStatus::Active)
+        ->and($this->survey->fresh()->limesurvey_survey_id)->not->toBe(123456)
+        ->and($this->limeSurvey->surveys[123456]['properties']['active'])->toBe('N');
+});
+
+test('a survey that went live before its end date is recorded even when the retry comes later', function (): void {
+    $this->limeSurvey->dropAnswer = ['activate_survey'];
+    $this->survey->forceFill(['ends_at' => now()->addHour()])->save();
+
+    expect(fn () => runPublishJob($this->survey))->toThrow(LimeSurveyException::class);
+    $this->travel(2)->hours();
+    runPublishJob($this->survey->fresh());
+
+    expect($this->survey->fresh()->status)->toBe(SurveyStatus::Closed)
+        ->and($this->survey->fresh()->sync_status)->toBe('synced');
+});
+
+test('a live survey that logs addresses is not accepted as published', function (): void {
+    $this->limeSurvey->dropAnswer = ['activate_survey'];
+    expect(fn () => runPublishJob($this->survey))->toThrow(LimeSurveyException::class);
+
+    $id = $this->survey->fresh()->limesurvey_survey_id;
+    $this->limeSurvey->surveys[$id]['properties']['ipaddr'] = 'Y';
+
+    expect(fn () => runPublishJob($this->survey->fresh()))->toThrow(LimeSurveyException::class, 'privacy settings');
+    expect($this->survey->fresh()->status)->toBe(SurveyStatus::Approved);
+});
+
+test('an expired survey stays open for syncing until its final count arrives', function (): void {
+    runPublishJob($this->survey);
+    $survey = $this->survey->fresh();
+    $this->limeSurvey->surveys[$survey->limesurvey_survey_id]['properties']['expires'] = now('UTC')->subMinute()->format('Y-m-d H:i:s');
+    $this->limeSurvey->summaryFails = true;
+
+    app()->call([new SyncSurveyStatsJob($survey), 'handle']);
+
+    expect($survey->fresh()->status)->toBe(SurveyStatus::Active);
+});
+
+test('local and staging apps never reach a real LimeSurvey', function (string $environment): void {
+    app()->detectEnvironment(fn (): string => $environment);
+
+    runPublishJob($this->survey);
+
+    Http::assertNothingSent();
+})->with(['local', 'staging']);
 
 test('statistics close a survey once it has expired', function (): void {
     runPublishJob($this->survey);

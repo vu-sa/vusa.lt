@@ -258,7 +258,7 @@ services:
         image: 'martialblog/limesurvey:7.12.0-261124-apache'
         profiles: [limesurvey]
         ports:
-            - '${FORWARD_LIMESURVEY_PORT:-8096}:8080'
+            - '127.0.0.1:${FORWARD_LIMESURVEY_PORT:-8096}:8080'
         environment:
             DB_TYPE: mysql
             DB_HOST: limesurvey-db
