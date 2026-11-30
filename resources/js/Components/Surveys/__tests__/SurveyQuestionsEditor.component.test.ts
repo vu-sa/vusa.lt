@@ -221,6 +221,28 @@ describe('SurveyQuestionsEditor', () => {
     expect(wrapper.findAll('[data-testid="question-row-missing"]')).toHaveLength(1);
   });
 
+  it('shows the other language under each field that has it', async () => {
+    mountEditor({
+      initialQuestions: [makeQuestion({
+        type: SurveyQuestionType.List,
+        group_name: { lt: 'Grupė', en: '' },
+        question: { lt: 'Kaip sekasi?', en: '' },
+        help: { lt: '', en: '' },
+        options: [{ code: 'A1', label: { lt: 'Gerai', en: 'Well' } }],
+      })],
+    });
+    await wrapper.get('[data-testid="toggle-question-row"]').trigger('click');
+    const others = () => wrapper.findAll('[data-testid="other-locale-text"]').map(text => [text.attributes('lang'), text.text()]);
+
+    expect(others()).toEqual([['en', 'EN:Well']]);
+    expect(wrapper.find('[data-testid="advanced-missing"]').exists()).toBe(false);
+
+    await wrapper.get('[data-testid="form-locale-en"]').trigger('click');
+
+    expect(others()).toEqual([['lt', 'LT:Kaip sekasi?'], ['lt', 'LT:Gerai'], ['lt', 'LT:Grupė']]);
+    expect(wrapper.find('[data-testid="advanced-missing"]').exists()).toBe(true);
+  });
+
   it('opens the failing question, switches locale and exits reorder mode on server validation error', async () => {
     mountEditor({
       initialQuestions: [

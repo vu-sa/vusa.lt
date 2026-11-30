@@ -1,3 +1,4 @@
+export { default as OtherLocaleText } from './OtherLocaleText.vue';
 export { default as SurveyApprovalHistory } from './SurveyApprovalHistory.vue';
 export { default as SurveyDecisionDialog } from './SurveyDecisionDialog.vue';
 export { default as SurveyQuestionFields } from './SurveyQuestionFields.vue';

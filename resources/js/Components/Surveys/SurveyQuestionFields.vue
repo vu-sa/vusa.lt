@@ -13,6 +13,7 @@
         rows="2"
         :disabled
       />
+      <OtherLocaleText :value="draft.question" :locale />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -42,6 +43,7 @@
         variant="surface"
         :disabled
       />
+      <OtherLocaleText :value="draft.help" :locale />
     </FormFieldWrapper>
 
     <div class="flex min-h-11 w-fit items-center gap-2.5 text-sm font-medium text-foreground">
@@ -93,6 +95,7 @@
               <Trash2 class="size-4 text-muted-foreground hover:text-destructive" aria-hidden="true" />
             </Button>
           </div>
+          <OtherLocaleText :value="option.label" :locale class="pl-8" />
           <p v-if="optionError(optionIndex)" class="pl-8 text-xs text-destructive">
             {{ optionError(optionIndex) }}
           </p>
@@ -129,7 +132,17 @@
           'tracking-[0.06em] text-muted-foreground select-none hover:text-foreground',
         ]"
       >
-        <span>{{ $t('Papildomi nustatymai') }}</span>
+        <span class="inline-flex items-center gap-2">
+          {{ $t('Papildomi nustatymai') }}
+          <span
+            v-if="!draft.group_name[locale].trim()"
+            class="inline-block size-1.5 bg-destructive"
+            :title="$t('Trūksta vertimų')"
+            data-testid="advanced-missing"
+          >
+            <span class="sr-only">{{ $t('Trūksta vertimų') }}</span>
+          </span>
+        </span>
         <ChevronDown class="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
 
@@ -146,6 +159,7 @@
             variant="surface"
             :disabled
           />
+          <OtherLocaleText :value="draft.group_name" :locale />
         </FormFieldWrapper>
 
         <FormFieldWrapper
@@ -219,6 +233,7 @@ import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';
 import type { SurveyQuestionType } from '@/Types/enums';
 
+import OtherLocaleText from './OtherLocaleText.vue';
 import {
   emptyLocalizedText,
   generateAnswerCode,

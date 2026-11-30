@@ -28,6 +28,7 @@
         v-model="form.name[activeLocale]"
         variant="surface"
       />
+      <OtherLocaleText :value="form.name" :locale="activeLocale" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -41,6 +42,7 @@
         variant="surface"
         rows="3"
       />
+      <OtherLocaleText :value="form.description" :locale="activeLocale" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -55,6 +57,7 @@
         variant="surface"
         rows="3"
       />
+      <OtherLocaleText :value="form.welcome_text" :locale="activeLocale" />
     </FormFieldWrapper>
 
     <template #aside>
@@ -136,7 +139,7 @@ import { computed, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormPanel, FormToggleRow } from '@/Components/Patterns';
-import { emptyLocalizedText, type LocalizedText, type SurveyEdit, type SurveyLocale, type TenantOption } from '@/Components/Surveys';
+import { emptyLocalizedText, OtherLocaleText, type LocalizedText, type SurveyEdit, type SurveyLocale, type TenantOption } from '@/Components/Surveys';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { DateTimePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';

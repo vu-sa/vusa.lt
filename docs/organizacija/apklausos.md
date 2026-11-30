@@ -58,7 +58,8 @@ vertinimas 1–5. Klausimų ir atsakymų kodai sukuriami automatiškai. Jei klau
 
 Šalia LT ir EN jungiklio rodoma, kiek laukų ta kalba neužpildyta, o prie kiekvieno klausimo – kiek
 trūksta jame. Skaičiuojami klausimai, atsakymų variantai ir grupės pavadinimas, o pagalbos tekstas – tik
-jei įrašytas kita kalba. Privaloma tik lietuvių kalba.
+jei įrašytas kita kalba. Po laukais rodomas tas pats tekstas kita
+kalba, jei jis įrašytas. Privaloma tik lietuvių kalba.
 
 Visi tekstai yra paprasti: HTML žymos ir `{…}` respondentui rodomi taip, kaip įrašyti.
 
