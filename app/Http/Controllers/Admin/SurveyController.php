@@ -29,6 +29,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -68,7 +69,7 @@ class SurveyController extends AdminController
     {
         $survey = new Survey($request->validated());
         $survey->createdBy()->associate($request->user());
-        $survey->save();
+        DB::transaction(fn () => $survey->save());
 
         return redirect($redirect->url($request->user(), $survey, 'surveys.show', 'view', 'surveys.index'))
             ->with('success', $this->entityMessage('created', 'survey'));
@@ -77,7 +78,7 @@ class SurveyController extends AdminController
     #[Authorize('view', 'survey')]
     public function show(Request $request, Survey $survey, LimeSurveyClient $client): Response
     {
-        $survey->loadMissing(['tenant', 'createdBy', 'questions', 'approvals.user']);
+        $survey->loadMissing(['tenant', 'createdBy', 'sections.questions', 'approvals.user']);
         $templates = $request->user()->can('update', $survey)
             ? SurveyQuestionTemplate::query()->availableTo($survey->tenant_id)->orderBy('order')->get()
             : collect();
@@ -140,7 +141,7 @@ class SurveyController extends AdminController
     #[Authorize('update', 'survey')]
     public function syncQuestions(SyncSurveyQuestionsRequest $request, Survey $survey, SyncSurveyQuestions $sync): RedirectResponse
     {
-        $sync->execute($survey, $request->user(), $request->validated('questions'));
+        $sync->execute($survey, $request->user(), $request->validated());
 
         return back()->with('success', __('surveys.flash.questions_saved'));
     }

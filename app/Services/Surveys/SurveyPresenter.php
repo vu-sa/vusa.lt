@@ -9,6 +9,7 @@ use App\Enums\SurveyStatus;
 use App\Models\Approval;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
+use App\Models\SurveySection;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -66,7 +67,7 @@ final class SurveyPresenter
      *     approvers: list<array{id: string, name: string, profile_photo_path: string|null}>|null,
      *     limesurvey_survey_id: int|null, limesurvey_url: string|null, sync_status: string|null, sync_error_message: string|null,
      *     response_stats: array{completed: int, incomplete: int, total: int}|null, stats_synced_at: string|null,
-     *     questions: list<array{id: string, survey_question_template_id: string|null, group_name: array{lt: string, en: string}, title: string, type: SurveyQuestionType, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int}>,
+     *     sections: list<array{id: string, title: array{lt: string, en: string}, intro: array{lt: string, en: string}, order: int, next: array{type: 'next'|'section'|'end', section_id: string|null}, decides_by_question_id: string|null, branches: list<array{code: string, to: array{type: 'next'|'section'|'end', section_id: string|null}}>, questions: list<array{id: string, survey_question_template_id: string|null, title: string, type: SurveyQuestionType, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int, visible_if: array{match: 'all'|'any', rules: list<array{question_id: string, row: string|null, operator: string, value: string|int|float|list<string>|null}>}|null}>}>,
      *     approvals: list<array{id: string, decision: ApprovalDecision, step: int, notes: string|null, created_at: string|null, reverted_at: string|null, reverted_by_id: string|null, reversion_notes: string|null, user: array{id: string, name: string, profile_photo_path: string|null}|null}>,
      *     can: array{update: bool, delete: bool, requestApproval: bool, resync: bool}
      * }
@@ -107,7 +108,7 @@ final class SurveyPresenter
                 'total' => (int) ($stats['total'] ?? 0),
             ],
             'stats_synced_at' => $survey->stats_synced_at?->toISOString(),
-            'questions' => $survey->questions->map(self::question(...))->values()->all(),
+            'sections' => $survey->sections->map(self::section(...))->values()->all(),
             'approvals' => $survey->approvals->map(self::approval(...))->values()->all(),
             'can' => [
                 'update' => $canUpdate,
@@ -156,13 +157,39 @@ final class SurveyPresenter
         ];
     }
 
-    /** @return array{id: string, survey_question_template_id: string|null, group_name: array{lt: string, en: string}, title: string, type: SurveyQuestionType, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int} */
+    /** @return array{id: string, title: array{lt: string, en: string}, intro: array{lt: string, en: string}, order: int, next: array{type: 'next'|'section'|'end', section_id: string|null}, decides_by_question_id: string|null, branches: list<array{code: string, to: array{type: 'next'|'section'|'end', section_id: string|null}}>, questions: list<array{id: string, survey_question_template_id: string|null, title: string, type: SurveyQuestionType, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int, visible_if: array{match: 'all'|'any', rules: list<array{question_id: string, row: string|null, operator: string, value: string|int|float|list<string>|null}>}|null}>} */
+    private static function section(SurveySection $section): array
+    {
+        return [
+            'id' => $section->id,
+            'title' => SurveyQuestionTemplatePresenter::translations($section->getTranslations('title')),
+            'intro' => SurveyQuestionTemplatePresenter::translations($section->getTranslations('intro')),
+            'order' => $section->order,
+            'next' => self::destination($section->next_section_id, $section->ends_survey),
+            'decides_by_question_id' => $section->decides_by_question_id,
+            'branches' => array_map(fn (array $branch): array => [
+                'code' => $branch['code'],
+                'to' => self::destination($branch['section_id'], $branch['ends']),
+            ], $section->branches ?? []),
+            'questions' => $section->questions->map(self::question(...))->values()->all(),
+        ];
+    }
+
+    /** @return array{type: 'next'|'section'|'end', section_id: string|null} */
+    private static function destination(?string $sectionId, bool $ends): array
+    {
+        return [
+            'type' => $ends ? 'end' : ($sectionId === null ? 'next' : 'section'),
+            'section_id' => $sectionId,
+        ];
+    }
+
+    /** @return array{id: string, survey_question_template_id: string|null, title: string, type: SurveyQuestionType, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int, visible_if: array{match: 'all'|'any', rules: list<array{question_id: string, row: string|null, operator: string, value: string|int|float|list<string>|null}>}|null} */
     private static function question(SurveyQuestion $question): array
     {
         return [
             'id' => $question->id,
             'survey_question_template_id' => $question->survey_question_template_id,
-            'group_name' => SurveyQuestionTemplatePresenter::translations($question->getTranslations('group_name')),
             'title' => $question->title,
             'type' => $question->type,
             'question' => SurveyQuestionTemplatePresenter::translations($question->getTranslations('question')),
@@ -170,6 +197,23 @@ final class SurveyPresenter
             'options' => SurveyQuestionTemplatePresenter::options($question->options),
             'is_required' => $question->is_required,
             'order' => $question->order,
+            'visible_if' => self::visibility($question),
+        ];
+    }
+
+    /** @return array{match: 'all'|'any', rules: list<array{question_id: string, row: string|null, operator: string, value: string|int|float|list<string>|null}>}|null */
+    private static function visibility(SurveyQuestion $question): ?array
+    {
+        $visibility = $question->visible_if;
+
+        return $visibility === null ? null : [
+            'match' => $visibility['match'],
+            'rules' => array_map(fn (array $rule): array => [
+                'question_id' => $rule['question_id'],
+                'row' => $rule['row'] ?? null,
+                'operator' => $rule['operator'],
+                'value' => $rule['value'],
+            ], $visibility['rules']),
         ];
     }
 

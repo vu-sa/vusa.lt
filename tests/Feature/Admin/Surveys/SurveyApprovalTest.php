@@ -3,6 +3,7 @@
 use App\Enums\ApprovalDecision;
 use App\Enums\NotificationType;
 use App\Enums\ResponsibilityPurpose;
+use App\Enums\SurveyQuestionType;
 use App\Enums\SurveyStatus;
 use App\Events\ApprovalRequested;
 use App\Jobs\PublishSurveyToLimeSurveyJob;
@@ -10,6 +11,7 @@ use App\Jobs\ReconcileReservationReviews;
 use App\Models\Role;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
+use App\Models\SurveySection;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\ApprovalRequestedNotification;
@@ -152,7 +154,7 @@ test('a survey without questions cannot be submitted', function (): void {
     $empty = Survey::factory()->for($this->tenant)->create();
 
     asUser(makeSurveySubmitter($this->tenant))->post(route('surveys.requestApproval', $empty))
-        ->assertRedirect()->assertSessionHas('error', __('surveys.flash.no_questions'));
+        ->assertRedirect()->assertSessionHas('error', __('surveys.flash.empty_sections', ['sections' => $empty->sections()->sole()->title]));
 
     expect($empty->fresh()->status)->toBe(SurveyStatus::Draft);
     Event::assertNotDispatched(ApprovalRequested::class);
@@ -261,10 +263,19 @@ test('reconciling a survey nobody can be asked about creates no empty task', fun
 test('the history shows the questions, the submission and the decision with who made them', function (): void {
     $submitter = makeSurveySubmitter($this->tenant);
     $approver = makeSurveyApprover($this->tenant);
-    $question = fn (string $text): array => ['title' => 'Q1', 'type' => 'S', 'group_name' => ['lt' => 'Grupė'], 'question' => ['lt' => $text]];
+    $payload = ['sections' => [[
+        'id' => $this->survey->sections()->sole()->id,
+        'key' => 'group',
+        'title' => ['lt' => 'Grupė'],
+        'next' => ['type' => 'end'],
+        'decides_by' => null,
+        'branches' => [],
+        'questions' => [['key' => 'first', 'title' => 'K1', 'type' => 'S', 'question' => ['lt' => 'Pirma versija?']]],
+    ]]];
 
-    asUser($submitter)->put(route('surveys.syncQuestions', $this->survey), ['questions' => [$question('Pirma versija?')]])->assertSessionHasNoErrors();
-    asUser($submitter)->put(route('surveys.syncQuestions', $this->survey), ['questions' => [$question('Pirma versija?')]])->assertSessionHasNoErrors();
+    asUser($submitter)->put(route('surveys.syncQuestions', $this->survey), $payload)->assertSessionHasNoErrors();
+    $payload['sections'][0]['questions'][0]['id'] = $this->survey->questions()->sole()->id;
+    asUser($submitter)->put(route('surveys.syncQuestions', $this->survey), $payload)->assertSessionHasNoErrors();
     asUser($submitter)->post(route('surveys.requestApproval', $this->survey));
     asUser($approver)->post(route('approvals.store'), [
         'approvable_type' => 'survey', 'approvable_id' => $this->survey->id, 'decision' => 'approved', 'submission' => 1,
@@ -278,7 +289,7 @@ test('the history shows the questions, the submission and the decision with who 
     ));
 
     expect($changes->where('key', 'questions'))->toHaveCount(1)
-        ->and($changes->firstWhere('key', 'questions')['new_display'])->toContain('Pirma versija?')
+        ->and($changes->firstWhere('key', 'questions')['new_display'])->toContain('Grupė', 'Pirma versija?', 'apklausos pabaiga')
         ->and($changes->firstWhere('key', 'questions')['causer'])->toBe($submitter->id)
         ->and($changes->where('key', 'status')->pluck('causer', 'new_display')->all())->toBe([
             'Patvirtinta' => $approver->id,
@@ -372,4 +383,43 @@ test('a survey reader also sees reviews they can decide in another unit', functi
         ->assertInertia(fn ($page) => $page
             ->has('surveys.data', 2)
             ->where('surveys.data', fn ($rows) => collect($rows)->pluck('id')->contains($review->id)));
+});
+
+test('submitting names sections that have no questions or cannot be reached', function (): void {
+    $submitter = makeSurveySubmitter($this->tenant);
+    makeSurveyApprover($this->tenant);
+    $first = $this->survey->sections()->sole();
+    $first->update(['ends_survey' => true]);
+    $skipped = SurveySection::factory()->for($this->survey)->create(['title' => ['lt' => 'Nepasiekiamas']]);
+    SurveyQuestion::factory()->for($this->survey)->create(['survey_section_id' => $skipped->id]);
+    SurveySection::factory()->for($this->survey)->create(['title' => ['lt' => 'Tuščias']]);
+
+    asUser($submitter)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('error', implode(' ', [
+        __('surveys.flash.empty_sections', ['sections' => 'Tuščias']),
+        __('surveys.flash.unreachable_sections', ['sections' => 'Nepasiekiamas, Tuščias']),
+    ]));
+
+    expect($this->survey->fresh()->status)->toBe(SurveyStatus::Draft);
+});
+
+test('submitting rejects a relevance expression longer than LimeSurvey can store', function (): void {
+    $submitter = makeSurveySubmitter($this->tenant);
+    makeSurveyApprover($this->tenant);
+    $options = array_map(
+        fn (int $index): array => ['code' => str_repeat('A', 18).str_pad((string) $index, 2, '0', STR_PAD_LEFT), 'label' => ['lt' => 'Variantas']],
+        range(0, 49),
+    );
+    $sources = SurveyQuestion::factory()->count(3)->ofType(SurveyQuestionType::MultipleChoice)->for($this->survey)->create(['options' => $options]);
+    SurveyQuestion::factory()->for($this->survey)->create([
+        'order' => 1,
+        'visible_if' => [
+            'match' => 'all',
+            'rules' => $sources->map(fn (SurveyQuestion $question): array => ['question_id' => $question->id, 'operator' => 'answered', 'value' => null])->all(),
+        ],
+    ]);
+
+    asUser($submitter)->post(route('surveys.requestApproval', $this->survey))
+        ->assertSessionHas('error', __('surveys.flash.relevance_too_long'));
+
+    expect($this->survey->fresh()->status)->toBe(SurveyStatus::Draft);
 });

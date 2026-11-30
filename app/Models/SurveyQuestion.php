@@ -14,28 +14,30 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $survey_id
  * @property string|null $survey_question_template_id
- * @property string|null $group_name
+ * @property string $survey_section_id
+ * @property array{match: 'all'|'any', rules: list<array{question_id: string, row?: string, operator: string, value: string|int|float|list<string>|null}>}|null $visible_if
  * @property string $title
  * @property SurveyQuestionType $type
- * @property string|null $question
- * @property string|null $help
- * @property array<array-key, mixed>|null $options
+ * @property array|string|null $question
+ * @property array|string|null $help
+ * @property list<array{code: string, label: array{lt: string, en?: string|null}}>|null $options
  * @property bool $is_required
  * @property int $order
  * @property-read Survey|null $survey
+ * @property-read SurveySection|null $section
  * @property-read SurveyQuestionTemplate|null $template
  *
  * @method static SurveyQuestionFactory factory($count = null, $state = [])
  *
  * @mixin \Eloquent
  */
-#[Fillable(['survey_id', 'survey_question_template_id', 'group_name', 'title', 'type', 'question', 'help', 'options', 'is_required', 'order'])]
+#[Fillable(['survey_id', 'survey_question_template_id', 'survey_section_id', 'visible_if', 'title', 'type', 'question', 'help', 'options', 'is_required', 'order'])]
 class SurveyQuestion extends Model
 {
     use HasFactory, HasTranslations, HasUlids;
 
     /** @var array<int, string> */
-    public $translatable = ['group_name', 'question', 'help'];
+    public $translatable = ['question', 'help'];
 
     #[\Override]
     protected function casts(): array
@@ -43,6 +45,8 @@ class SurveyQuestion extends Model
         return [
             'type' => SurveyQuestionType::class,
             'options' => 'array',
+            'visible_if' => 'array',
+            'order' => 'integer',
             'is_required' => 'boolean',
         ];
     }
@@ -50,15 +54,14 @@ class SurveyQuestion extends Model
     public function outline(): string
     {
         $text = implode(' / ', array_filter($this->getTranslations('question')));
-        $group = $this->getTranslation('group_name', 'lt', false);
         $options = implode('; ', array_map(
-            fn (array $option): string => implode(' / ', array_filter($option['label'])),
+            fn (array $option): string => $option['code'].' '.implode(' / ', array_filter($option['label'])),
             $this->normalizedOptions(),
         ));
         $help = implode(' / ', array_filter($this->getTranslations('help')));
 
         return ($this->order + 1).". {$text}".($this->is_required ? ' *' : '')
-            ." [{$this->type->label()}, {$group}]"
+            .' ['.$this->title.', '.$this->type->label('lt').']'
             .($help !== '' ? " ({$help})" : '')
             .($options !== '' ? ": {$options}" : '');
     }
@@ -66,6 +69,11 @@ class SurveyQuestion extends Model
     public function survey(): BelongsTo
     {
         return $this->belongsTo(Survey::class);
+    }
+
+    public function section(): BelongsTo
+    {
+        return $this->belongsTo(SurveySection::class, 'survey_section_id');
     }
 
     public function template(): BelongsTo

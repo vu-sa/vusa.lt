@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
 use App\Models\SurveyQuestionTemplate;
+use App\Models\SurveySection;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,6 +36,34 @@ function makeSurveyManager(Tenant $tenant, string $scope = 'padalinys'): User
     $user->duties()->first()->assignRole($role);
 
     return $user;
+}
+
+function surveySectionInput(string $key, array $questions, array $overrides = []): array
+{
+    return array_replace([
+        'key' => $key,
+        'title' => ['lt' => $key],
+        'next' => ['type' => 'next'],
+        'decides_by' => null,
+        'branches' => [],
+        'questions' => $questions,
+    ], $overrides);
+}
+
+function surveyQuestionInput(string $key, string $title, array $overrides = []): array
+{
+    return array_replace(['key' => $key, 'title' => $title, 'type' => 'S', 'question' => ['lt' => 'Klausimas']], $overrides);
+}
+
+function surveyTree(array $questions): array
+{
+    $questions = array_map(
+        fn (array $question, int $index): array => $question + ['key' => 'question-'.$index],
+        $questions,
+        array_keys($questions),
+    );
+
+    return ['sections' => [surveySectionInput('Bendra', $questions)]];
 }
 
 beforeEach(function (): void {
@@ -81,7 +110,7 @@ describe('unauthorized access', function (): void {
     });
 
     test('cannot sync questions', function (): void {
-        asUser($this->user)->put(route('surveys.syncQuestions', $this->survey), ['questions' => []])
+        asUser($this->user)->put(route('surveys.syncQuestions', $this->survey), surveyTree([]))
             ->assertStatus(403);
     });
 
@@ -131,7 +160,8 @@ describe('authorized access', function (): void {
             ->and($survey->created_by_id)->toBe($this->admin->id)
             ->and($survey->limesurvey_survey_id)->toBeNull()
             ->and($survey->sync_status)->toBeNull();
-        expect($survey->getTranslation('name', 'en'))->toBe('Study quality');
+        expect($survey->getTranslation('name', 'en'))->toBe('Study quality')
+            ->and($survey->sections()->sole()->getTranslations('title'))->toBe(['lt' => 'Klausimai', 'en' => 'Questions']);
     });
 
     test('rejects an end date before the start date', function (): void {
@@ -178,18 +208,19 @@ describe('authorized access', function (): void {
     test('can view a survey with its questions and templates', function (): void {
         $template = SurveyQuestionTemplate::factory()->for($this->tenant)->create();
         SurveyQuestionTemplate::factory()->for(Tenant::factory())->create();
-        SurveyQuestion::factory()->for($this->survey)->for($template, 'template')->create(['title' => 'Q1']);
+        SurveyQuestion::factory()->for($this->survey)->for($template, 'template')->create(['title' => 'K1']);
 
         asUser($this->admin)->get(route('surveys.show', $this->survey))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/Surveys/ShowSurvey')
-                ->has('survey.questions', 1)
+                ->has('survey.sections', 1)
+                ->has('survey.sections.0.questions', 1)
                 ->has('questionTypes')
                 ->has('questionTemplates', 1)
                 ->where('questionTemplates.0.id', $template->id)
                 ->whereType('survey.name', 'string')
-                ->whereType('survey.questions.0.question.lt', 'string')
+                ->whereType('survey.sections.0.questions.0.question.lt', 'string')
                 ->where('survey.is_editable', true)
             );
     });
@@ -206,85 +237,69 @@ describe('question syncing', function (): void {
     test('replaces the whole question list in order', function (): void {
         SurveyQuestion::factory()->create(['survey_id' => $this->survey->id, 'title' => 'OLD']);
 
-        asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
-            'questions' => [
-                [
-                    'title' => 'Q1',
-                    'type' => SurveyQuestionType::FivePoint->value,
-                    'group_name' => ['lt' => 'Bendra', 'en' => 'General'],
-                    'question' => ['lt' => 'Kaip sekasi?', 'en' => 'How are you?'],
-                    'is_required' => true,
-                ],
-                [
-                    'title' => 'Q2',
-                    'type' => SurveyQuestionType::List->value,
-                    'group_name' => ['lt' => 'Bendra', 'en' => 'General'],
-                    'question' => ['lt' => 'Kursas?', 'en' => 'Year?'],
-                    'is_required' => false,
-                    'options' => [
-                        ['code' => 'K1', 'label' => ['lt' => 'Pirmas', 'en' => 'First']],
-                    ],
+        asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([
+            [
+                'title' => 'K1',
+                'type' => SurveyQuestionType::FivePoint->value,
+                'question' => ['lt' => 'Kaip sekasi?', 'en' => 'How are you?'],
+                'is_required' => true,
+            ],
+            [
+                'title' => 'K2',
+                'type' => SurveyQuestionType::List->value,
+                'question' => ['lt' => 'Kursas?', 'en' => 'Year?'],
+                'is_required' => false,
+                'options' => [
+                    ['code' => 'K1', 'label' => ['lt' => 'Pirmas', 'en' => 'First']],
                 ],
             ],
-        ])->assertRedirect();
+        ]))->assertRedirect();
 
         $questions = $this->survey->fresh('questions')->questions;
 
         expect($questions)->toHaveCount(2);
-        expect($questions->pluck('title')->all())->toBe(['Q1', 'Q2']);
+        expect($questions->pluck('title')->all())->toBe(['K1', 'K2']);
         expect($questions->pluck('order')->all())->toBe([0, 1]);
     });
 
     test('drops options that the question type cannot use', function (): void {
-        asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
-            'questions' => [[
-                'title' => 'Q1',
-                'type' => SurveyQuestionType::LongText->value,
-                'group_name' => ['lt' => 'Bendra'],
-                'question' => ['lt' => 'Komentaras'],
-                'options' => [['code' => 'X', 'label' => ['lt' => 'Nereikalingas']]],
-            ]],
-        ])->assertRedirect();
+        asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([[
+            'title' => 'K1',
+            'type' => SurveyQuestionType::LongText->value,
+            'question' => ['lt' => 'Komentaras'],
+            'options' => [['code' => 'X', 'label' => ['lt' => 'Nereikalingas']]],
+        ]]))->assertRedirect();
 
         expect($this->survey->fresh('questions')->questions->first()->options)->toBeNull();
     });
 
     test('rejects duplicate question codes', function (): void {
         $payload = [
-            'title' => 'Q1',
+            'title' => 'K1',
             'type' => SurveyQuestionType::LongText->value,
-            'group_name' => ['lt' => 'Bendra'],
             'question' => ['lt' => 'Klausimas'],
         ];
 
-        asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
-            'questions' => [$payload, array_replace($payload, ['title' => 'q1'])],
-        ])->assertSessionHasErrors('questions');
+        asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([$payload, array_replace($payload, ['title' => 'k1'])]))->assertSessionHasErrors('sections.0.questions.1.title');
 
         expect($this->survey->fresh('questions')->questions)->toHaveCount(0);
     });
 
     test('requires options for choice questions', function (): void {
-        asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
-            'questions' => [[
-                'title' => 'Q1',
-                'type' => SurveyQuestionType::List->value,
-                'group_name' => ['lt' => 'Bendra'],
-                'question' => ['lt' => 'Klausimas'],
-                'options' => [],
-            ]],
-        ])->assertSessionHasErrors('questions.0.options');
+        asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([[
+            'title' => 'K1',
+            'type' => SurveyQuestionType::List->value,
+            'question' => ['lt' => 'Klausimas'],
+            'options' => [],
+        ]]))->assertSessionHasErrors('sections.0.questions.0.options');
     });
 
     test('rejects a question code LimeSurvey would not accept as a column name', function (): void {
-        asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
-            'questions' => [[
-                'title' => '1 bad-code',
-                'type' => SurveyQuestionType::LongText->value,
-                'group_name' => ['lt' => 'Bendra'],
-                'question' => ['lt' => 'Klausimas'],
-            ]],
-        ])->assertSessionHasErrors('questions.0.title');
+        asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([[
+            'title' => '1 bad-code',
+            'type' => SurveyQuestionType::LongText->value,
+            'question' => ['lt' => 'Klausimas'],
+        ]]))->assertSessionHasErrors('sections.0.questions.0.title');
     });
 });
 
@@ -305,7 +320,7 @@ describe('published surveys are frozen', function (): void {
     });
 
     test('cannot have their questions replaced', function (): void {
-        asUser($this->admin)->put(route('surveys.syncQuestions', $this->published), ['questions' => []])
+        asUser($this->admin)->put(route('surveys.syncQuestions', $this->published), surveyTree([]))
             ->assertStatus(403);
     });
 
@@ -372,21 +387,18 @@ test('question sync validates template availability against the survey tenant', 
     }
 
     $existing = SurveyQuestion::factory()->for($this->survey)->create();
-    $response = asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
-        'questions' => [[
-            'survey_question_template_id' => $template->id,
-            'title' => 'Q1',
-            'type' => SurveyQuestionType::LongText->value,
-            'group_name' => ['lt' => 'Bendra'],
-            'question' => ['lt' => 'Naujas klausimas'],
-        ]],
-    ]);
+    $response = asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([[
+        'survey_question_template_id' => $template->id,
+        'title' => 'K1',
+        'type' => SurveyQuestionType::LongText->value,
+        'question' => ['lt' => 'Naujas klausimas'],
+    ]]));
 
     if (in_array($state, ['available', 'shared'], true)) {
         $response->assertSessionHasNoErrors();
         expect($this->survey->questions()->sole()->survey_question_template_id)->toBe($template->id);
     } else {
-        $response->assertSessionHasErrors('questions.0.survey_question_template_id');
+        $response->assertSessionHasErrors('sections.0.questions.0.survey_question_template_id');
         expect($this->survey->questions()->sole()->id)->toBe($existing->id);
     }
 })->with(['other tenant', 'inactive', 'deleted', 'available', 'shared']);
@@ -401,15 +413,12 @@ test('question sync keeps the provenance of a template already used by the surve
         $template->update(['is_active' => false]);
     }
 
-    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
-        'questions' => [[
-            'survey_question_template_id' => $template->id,
-            'title' => 'Q1',
-            'type' => SurveyQuestionType::LongText->value,
-            'group_name' => ['lt' => 'Bendra'],
-            'question' => ['lt' => 'Pakeistas klausimas'],
-        ]],
-    ])->assertSessionHasNoErrors();
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([[
+        'survey_question_template_id' => $template->id,
+        'title' => 'K1',
+        'type' => SurveyQuestionType::LongText->value,
+        'question' => ['lt' => 'Pakeistas klausimas'],
+    ]]))->assertSessionHasNoErrors();
 
     $question = $this->survey->questions()->sole();
     expect($question->survey_question_template_id)->toBe($template->id)
@@ -436,36 +445,28 @@ test('moving a survey keeps its questions and detaches unavailable template prov
 });
 
 test('a question code cannot contain an underscore', function (): void {
-    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
-        'questions' => [[
-            'title' => 'Q_1',
-            'type' => SurveyQuestionType::LongText->value,
-            'group_name' => ['lt' => 'Bendra'],
-            'question' => ['lt' => 'Klausimas'],
-        ]],
-    ])->assertSessionHasErrors('questions.0.title');
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([[
+        'title' => 'K_1',
+        'type' => SurveyQuestionType::LongText->value,
+        'question' => ['lt' => 'Klausimas'],
+    ]]))->assertSessionHasErrors('sections.0.questions.0.title');
 });
 
 test('answer code uniqueness is case-insensitive and scoped to each question', function (): void {
     $first = [
-        'title' => 'Q1',
+        'title' => 'K1',
         'type' => SurveyQuestionType::List->value,
-        'group_name' => ['lt' => 'Bendra'],
         'question' => ['lt' => 'Klausimas'],
         'options' => [['code' => 'A1', 'label' => ['lt' => 'Taip']]],
     ];
-    $second = array_replace($first, ['title' => 'Q2']);
+    $second = array_replace($first, ['title' => 'K2']);
     $second['options'][] = ['code' => 'a1', 'label' => ['lt' => 'Ne']];
 
-    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
-        'questions' => [$first, $second],
-    ])->assertSessionHasErrors('questions.1.options.1.code');
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([$first, $second]))->assertSessionHasErrors('sections.0.questions.1.options.1.code');
 
     array_pop($second['options']);
 
-    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
-        'questions' => [$first, $second],
-    ])->assertSessionHasNoErrors();
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([$first, $second]))->assertSessionHasNoErrors();
 
     expect($this->survey->questions()->count())->toBe(2);
 });
@@ -535,3 +536,222 @@ test('a reserved draft is still editable and cannot be resynced', function (): v
 
     Queue::assertNotPushed(PublishSurveyToLimeSurveyJob::class);
 });
+
+test('sync keeps ids across code swaps and section moves and returns references by id', function (): void {
+    $first = $this->survey->sections()->sole();
+    $removed = SurveySection::factory()->for($this->survey)->create();
+    $decider = SurveyQuestion::factory()->ofType(SurveyQuestionType::List)->for($this->survey)->create(['title' => 'K1', 'is_required' => true]);
+    $moved = SurveyQuestion::factory()->for($this->survey)->create(['survey_section_id' => $removed->id, 'title' => 'K2']);
+    $discarded = SurveyQuestion::factory()->for($this->survey)->create(['survey_section_id' => $removed->id, 'title' => 'K3']);
+    $first->update(['next_section_id' => $removed->id]);
+    $condition = ['match' => 'all', 'rules' => [['question' => 'decider', 'operator' => 'is', 'value' => 'A1']]];
+
+    $payload = ['sections' => [
+        surveySectionInput('first', [
+            surveyQuestionInput('decider', 'K2', [
+                'id' => $decider->id,
+                'type' => 'L',
+                'is_required' => true,
+                'options' => $decider->options,
+            ]),
+        ], [
+            'id' => $first->id,
+            'decides_by' => 'decider',
+            'next' => ['type' => 'section', 'key' => 'second'],
+            'branches' => [['code' => 'A2', 'to' => ['type' => 'end']]],
+        ]),
+        surveySectionInput('second', [
+            surveyQuestionInput('moved', 'K1', ['id' => $moved->id, 'visible_if' => $condition]),
+        ], ['intro' => ['en' => 'New introduction']]),
+    ]];
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), $payload)->assertSessionHasNoErrors();
+
+    $second = $this->survey->sections()->where('order', 1)->sole();
+    expect($decider->fresh()->title)->toBe('K2')
+        ->and($moved->fresh()->title)->toBe('K1')
+        ->and($moved->fresh()->survey_section_id)->toBe($second->id)
+        ->and($discarded->fresh())->toBeNull()
+        ->and($removed->fresh())->toBeNull();
+
+    asUser($this->admin)->get(route('surveys.show', $this->survey))
+        ->assertInertia(fn (Assert $page) => $page
+            ->missing('survey.questions')
+            ->where('survey.sections.0.next', ['type' => 'section', 'section_id' => $second->id])
+            ->where('survey.sections.0.decides_by_question_id', $decider->id)
+            ->where('survey.sections.0.branches.0.to', ['type' => 'end', 'section_id' => null])
+            ->where('survey.sections.1.intro', ['lt' => '', 'en' => 'New introduction'])
+            ->where('survey.sections.1.questions.0.visible_if.rules.0', [
+                'question_id' => $decider->id, 'row' => null, 'operator' => 'is', 'value' => 'A1',
+            ]));
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+        surveySectionInput('first', [surveyQuestionInput('moved', 'K1', ['id' => $moved->id])], ['id' => $first->id]),
+    ]])->assertSessionHasNoErrors();
+
+    expect($first->fresh()->next_section_id)->toBeNull()
+        ->and($first->fresh()->decides_by_question_id)->toBeNull()
+        ->and($first->fresh()->branches)->toBe([])
+        ->and($second->fresh())->toBeNull()
+        ->and($decider->fresh())->toBeNull()
+        ->and($moved->fresh()->visible_if)->toBeNull();
+});
+
+test('a question factory can use a section without creating another survey', function (): void {
+    $section = $this->survey->sections()->sole();
+
+    $question = SurveyQuestion::factory()->for($section, 'section')->create();
+
+    expect($question->survey_id)->toBe($this->survey->id)
+        ->and($question->survey_section_id)->toBe($section->id)
+        ->and(Survey::count())->toBe(1);
+});
+
+test('sync refuses ids that belong to a different survey', function (string $kind): void {
+    $other = Survey::factory()->for($this->tenant)->create();
+    $section = $other->sections()->sole();
+    $question = SurveyQuestion::factory()->for($other)->create();
+    $payload = surveyTree([surveyQuestionInput('question', 'K1')]);
+
+    if ($kind === 'section') {
+        $payload['sections'][0]['id'] = $section->id;
+    } else {
+        $payload['sections'][0]['questions'][0]['id'] = $question->id;
+    }
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), $payload)->assertForbidden();
+
+    expect($other->sections()->sole()->id)->toBe($section->id)
+        ->and($other->questions()->sole()->id)->toBe($question->id)
+        ->and($this->survey->questions()->count())->toBe(0);
+})->with(['section', 'question']);
+
+test('sync refuses references to removed sections and questions before making changes', function (): void {
+    $first = $this->survey->sections()->sole();
+    $second = SurveySection::factory()->for($this->survey)->create();
+    $question = SurveyQuestion::factory()->for($this->survey)->create(['survey_section_id' => $second->id]);
+    $payload = ['sections' => [surveySectionInput('first', [
+        surveyQuestionInput('kept', 'K1', [
+            'visible_if' => ['match' => 'all', 'rules' => [['question' => 'removed-question', 'operator' => 'answered', 'value' => null]]],
+        ]),
+    ], [
+        'id' => $first->id,
+        'next' => ['type' => 'section', 'key' => 'removed-section'],
+    ])]];
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), $payload)->assertSessionHasErrors([
+        'sections.0.next.key',
+        'sections.0.questions.0.visible_if.rules.0.question',
+    ]);
+
+    expect($second->fresh())->not->toBeNull()
+        ->and($question->fresh())->not->toBeNull();
+});
+
+test('sync requires at least one section and a Lithuanian title', function (): void {
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => []])->assertSessionHasErrors('sections');
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
+        'sections' => [surveySectionInput('draft', [], ['title' => ['en' => 'Title']])],
+    ])->assertSessionHasErrors('sections.0.title.lt');
+
+    expect($this->survey->sections()->count())->toBe(1);
+});
+
+test('sync validates visibility operators and values against the earlier question', function (
+    string $type, string $operator, mixed $value, array $ruleChanges, ?string $error,
+): void {
+    $options = [['code' => 'A1', 'label' => ['lt' => 'Taip']], ['code' => 'A2', 'label' => ['lt' => 'Ne']]];
+    $rule = array_replace(['question' => 'source', 'operator' => $operator, 'value' => $value], $ruleChanges);
+    $payload = ['sections' => [
+        surveySectionInput('source-section', [surveyQuestionInput('source', 'K1', ['type' => $type, 'options' => $options])]),
+        surveySectionInput('target-section', [surveyQuestionInput('target', 'K2', [
+            'visible_if' => ['match' => 'any', 'rules' => [$rule]],
+        ])]),
+    ]];
+
+    $response = asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), $payload);
+
+    if ($error === null) {
+        $response->assertSessionHasNoErrors();
+        expect($this->survey->questions()->where('title', 'K2')->sole()->visible_if['rules'][0]['question_id'])
+            ->toBe($this->survey->questions()->where('title', 'K1')->sole()->id);
+    } else {
+        $response->assertSessionHasErrors('sections.1.questions.0.visible_if.rules.0.'.$error);
+    }
+})->with([
+    'future or self' => ['S', 'answered', null, ['question' => 'target'], 'question'],
+    'choice is' => ['L', 'is', 'A1', [], null],
+    'choice is not' => ['L', 'is_not', 'A2', [], null],
+    'choice any of' => ['L', 'any_of', ['A1', 'A2'], [], null],
+    'choice any of invalid' => ['L', 'any_of', ['A1', 'A3'], [], 'value'],
+    'choice unknown code' => ['L', 'is', '-oth-', [], 'value'],
+    'multiple includes' => ['M', 'includes', 'A1', [], null],
+    'multiple excludes' => ['M', 'excludes', 'A2', [], null],
+    'multiple cannot use is' => ['M', 'is', 'A1', [], 'operator'],
+    'rating at least' => ['5', 'gte', 4, [], null],
+    'rating at most' => ['5', 'lte', 4, [], null],
+    'rating is not' => ['5', 'is_not', '4', [], null],
+    'rating out of range' => ['5', 'is', 6, [], 'value'],
+    'rating fractional' => ['5', 'lte', 2.5, [], 'value'],
+    'text answered' => ['S', 'answered', null, [], null],
+    'text not answered' => ['T', 'not_answered', null, [], null],
+    'text cannot compare' => ['T', 'is', 'A1', [], 'operator'],
+    'row on a scalar' => ['5', 'gte', 4, ['row' => 'R1'], 'row'],
+]);
+
+test('sync limits visibility to one through ten rules', function (int $count): void {
+    $payload = surveyTree([
+        surveyQuestionInput('source', 'K1'),
+        surveyQuestionInput('target', 'K2', [
+            'visible_if' => [
+                'match' => 'all',
+                'rules' => array_fill(0, $count, ['question' => 'source', 'operator' => 'answered', 'value' => null]),
+            ],
+        ]),
+    ]);
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), $payload)
+        ->assertSessionHasErrors('sections.0.questions.1.visible_if.rules');
+})->with([0, 11]);
+
+test('sync validates a section decision and each branch destination and code', function (string $case, string $error): void {
+    $options = [['code' => 'A1', 'label' => ['lt' => 'Taip']]];
+    $decider = surveyQuestionInput('decider', 'K2', ['type' => 'L', 'is_required' => true, 'options' => $options]);
+    $section = surveySectionInput('first', [surveyQuestionInput('other', 'K1'), $decider], [
+        'decides_by' => 'decider',
+        'branches' => [['code' => 'A1', 'to' => ['type' => 'section', 'key' => 'second']]],
+    ]);
+
+    match ($case) {
+        'different section' => $section['decides_by'] = 'outside',
+        'optional' => $section['questions'][1]['is_required'] = false,
+        'wrong type' => $section['questions'][1]['type'] = 'M',
+        'conditional' => $section['questions'][1]['visible_if'] = ['match' => 'all', 'rules' => [['question' => 'other', 'operator' => 'answered', 'value' => null]]],
+        'unknown branch code' => $section['branches'][0]['code'] = 'A2',
+        'duplicate branch code' => $section['branches'][] = $section['branches'][0],
+        'self branch' => $section['branches'][0]['to']['key'] = 'first',
+        'self default' => $section['next'] = ['type' => 'section', 'key' => 'first'],
+        'cross-kind duplicate key' => $section['questions'][0]['key'] = 'first',
+    };
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+        $section,
+        surveySectionInput('second', [surveyQuestionInput('outside', 'K3')]),
+    ]])->assertSessionHasErrors('sections.0.'.$error);
+})->with([
+    ['different section', 'decides_by'], ['optional', 'decides_by'], ['wrong type', 'decides_by'], ['conditional', 'decides_by'],
+    ['unknown branch code', 'branches.0.code'], ['duplicate branch code', 'branches.1.code'], ['self branch', 'branches.0.to.key'],
+    ['self default', 'next.key'], ['cross-kind duplicate key', 'questions.0.key'],
+]);
+
+test('sync refuses question codes reserved by LimeSurvey', function (string $code): void {
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([surveyQuestionInput('q', $code)]))
+        ->assertSessionHasErrors('sections.0.questions.0.title');
+})->with(['Q1', 'q2Suffix', 'ID', 'Token', 'submitdate', 'lastpage', 'startlanguage', 'seed', 'startdate', 'datestamp', 'ipaddr', 'refurl', 'quota_exit', 'other', 'time', 'comment']);
+
+test('sync refuses reserved option codes', function (string $code): void {
+    $question = surveyQuestionInput('multi', 'K1', ['type' => 'M', 'options' => [['code' => $code, 'label' => ['lt' => 'Variantas']]]]);
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([$question]))
+        ->assertSessionHasErrors('sections.0.questions.0.options.0.code');
+})->with(['Other', 'otherchecked', 'Time', 'COMMENT']);

@@ -30,6 +30,9 @@ class StoreSurveyQuestionTemplateRequest extends FormRequest
         return [
             'tenant_id' => ['nullable', 'integer', 'exists:tenants,id', $this->tenantIdInAuthorizedScope(static::TENANT_PERMISSION)],
             ...$this->questionRules(),
+            'category' => ['required', 'array:lt,en'],
+            'category.lt' => ['required', 'string', 'max:255'],
+            'category.en' => ['nullable', 'string', 'max:255'],
             'is_active' => ['boolean'],
             'order' => ['integer', 'min:0', 'max:4294967295'],
         ];
@@ -40,7 +43,7 @@ class StoreSurveyQuestionTemplateRequest extends FormRequest
     {
         return [function (Validator $validator): void {
             if ($validator->errors()->isEmpty()) {
-                $this->validateAnswerCodes($validator, $validator->validated());
+                $this->validateQuestionCodes($validator, $validator->validated());
             }
         }];
     }

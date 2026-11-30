@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property string $id
  * @property int|null $tenant_id
- * @property string|null $group_name
+ * @property array|string|null $category
  * @property string $title
  * @property SurveyQuestionType $type
  * @property string|null $question
@@ -35,13 +35,13 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['tenant_id', 'group_name', 'title', 'type', 'question', 'help', 'options', 'is_required', 'order', 'is_active'])]
+#[Fillable(['tenant_id', 'category', 'title', 'type', 'question', 'help', 'options', 'is_required', 'order', 'is_active'])]
 class SurveyQuestionTemplate extends Model
 {
     use HasFactory, HasTranslations, HasUlids, SoftDeletes;
 
     /** @var array<int, string> */
-    public $translatable = ['group_name', 'question', 'help'];
+    public $translatable = ['category', 'question', 'help'];
 
     #[\Override]
     protected function casts(): array

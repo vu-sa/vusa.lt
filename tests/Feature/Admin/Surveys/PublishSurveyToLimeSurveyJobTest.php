@@ -6,6 +6,7 @@ use App\Jobs\PublishSurveyToLimeSurveyJob;
 use App\Jobs\SyncSurveyStatsJob;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
+use App\Models\SurveySection;
 use App\Services\LimeSurvey\LimeSurveyException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -27,6 +28,10 @@ class FakeLimeSurvey
     public array $dropAnswer = [];
 
     public bool $loseAnswers = false;
+
+    public ?string $importMismatch = null;
+
+    public bool $omitListedQuestionRelevance = false;
 
     public function handle(Request $request): mixed
     {
@@ -61,12 +66,17 @@ class FakeLimeSurvey
     {
         $id = isset($this->surveys[$id]) ? $id + 1 : $id;
         $xml = new SimpleXMLElement(base64_decode($document));
+        $groups = [];
+        foreach ($xml->groups->rows->row as $row) {
+            $groups[] = ['gid' => (int) $row->gid + 10, 'group_order' => (int) $row->group_order, 'grelevance' => (string) $row->grelevance];
+        }
+
         $questions = [];
         $answers = [];
 
         foreach (['questions', 'subquestions'] as $section) {
             foreach ($xml->{$section}->rows->row ?? [] as $row) {
-                $questions[] = ['qid' => (int) $row->qid, 'parent_qid' => (int) $row->parent_qid, 'title' => (string) $row->title, 'type' => (string) $row->type];
+                $questions[] = ['qid' => (int) $row->qid, 'parent_qid' => (int) $row->parent_qid, 'title' => (string) $row->title, 'type' => (string) $row->type, 'gid' => (int) $row->gid + 10, 'relevance' => (string) $row->relevance];
             }
         }
 
@@ -74,8 +84,17 @@ class FakeLimeSurvey
             $answers[(int) $row->qid][(string) $row->code] = ['answer' => ''];
         }
 
+        match ($this->importMismatch) {
+            'group order' => [$groups[0]['group_order'], $groups[1]['group_order']] = [$groups[1]['group_order'], $groups[0]['group_order']],
+            'group relevance' => $groups[1]['grelevance'] = '0',
+            'question relevance' => $questions[0]['relevance'] = '0',
+            'question group' => $questions[0]['gid'] = $groups[1]['gid'],
+            default => null,
+        };
+
         $this->surveys[$id] = [
             'properties' => [...array_map(strval(...), (array) $xml->surveys->rows->row[0]), 'active' => 'N'],
+            'groups' => array_reverse($groups),
             'questions' => $questions,
             'answers' => $this->loseAnswers ? [] : $answers,
         ];
@@ -83,20 +102,35 @@ class FakeLimeSurvey
         return $id;
     }
 
-    private function list_questions(int $id): array
+    private function list_groups(int $id): array
     {
-        return $this->surveys[$id]['questions'] ?: ['status' => 'No questions found'];
+        return $this->surveys[$id]['groups'];
     }
 
-    private function get_question_properties(int $qid): array
+    private function list_questions(int $id): array
+    {
+        $questions = $this->surveys[$id]['questions'];
+        if ($this->omitListedQuestionRelevance) {
+            $questions = array_map(fn (array $question): array => array_diff_key($question, ['relevance' => true]), $questions);
+        }
+
+        return $questions ?: ['status' => 'No questions found'];
+    }
+
+    private function get_question_properties(int $qid, array $properties): array
     {
         foreach ($this->surveys as $survey) {
-            if (isset($survey['answers'][$qid])) {
-                return ['answeroptions' => $survey['answers'][$qid]];
+            foreach ($survey['questions'] as $question) {
+                if ($question['qid'] === $qid) {
+                    return array_intersect_key([
+                        'relevance' => $question['relevance'],
+                        'answeroptions' => $survey['answers'][$qid] ?? 'No available answer options',
+                    ], array_flip($properties));
+                }
             }
         }
 
-        return ['answeroptions' => 'No available answer options'];
+        return [];
     }
 
     private function set_survey_properties(int $id, array $properties): array
@@ -145,7 +179,7 @@ beforeEach(function (): void {
 
     foreach (SurveyQuestionType::cases() as $index => $type) {
         SurveyQuestion::factory()->ofType($type)->create([
-            'survey_id' => $this->survey->id, 'title' => "Q{$index}", 'order' => $index,
+            'survey_id' => $this->survey->id, 'title' => "K{$index}", 'order' => $index,
         ]);
     }
 });
@@ -188,6 +222,35 @@ test('does not activate a survey whose answers were lost on import', function ()
         ->and($this->survey->fresh()->status)->toBe(SurveyStatus::Approved)
         ->and($this->survey->fresh()->sync_error_message)->toContain('do not match');
 });
+
+test('publishes a branching survey when question relevance is returned through question properties', function (): void {
+    $this->limeSurvey->omitListedQuestionRelevance = true;
+    $first = $this->survey->sections()->sole();
+    $second = SurveySection::factory()->for($this->survey)->create();
+    $decider = $first->questions()->where('type', SurveyQuestionType::List->value)->sole();
+    $decider->update(['is_required' => true]);
+    $first->update(['decides_by_question_id' => $decider->id, 'branches' => [
+        ['code' => 'A1', 'section_id' => null, 'ends' => true],
+    ]]);
+    $this->survey->questions()->where('title', 'K4')->update(['survey_section_id' => $second->id]);
+
+    runPublishJob($this->survey);
+
+    $survey = $this->survey->fresh();
+    expect($survey->status)->toBe(SurveyStatus::Active)
+        ->and($this->limeSurvey->surveys[$survey->limesurvey_survey_id]['groups'][0]['grelevance'])->toBe('(!(K2.NAOK == "A1"))');
+});
+
+test('stops before activation when LimeSurvey changes the imported flow', function (string $mismatch): void {
+    $second = SurveySection::factory()->for($this->survey)->create();
+    $this->survey->questions()->where('title', 'K4')->update(['survey_section_id' => $second->id]);
+    $this->limeSurvey->importMismatch = $mismatch;
+
+    expect(fn () => runPublishJob($this->survey))->toThrow(LimeSurveyException::class, 'do not match');
+
+    expect($this->limeSurvey->calls)->not->toHaveKey('activate_survey')
+        ->and($this->survey->fresh()->status)->toBe(SurveyStatus::Approved);
+})->with(['group order', 'group relevance', 'question relevance', 'question group']);
 
 test('refuses to publish without contacting LimeSurvey', function (string $case): void {
     match ($case) {

@@ -11,20 +11,33 @@ enum SurveyQuestionType: string
     case MultipleChoice = 'M';
     case FivePoint = '5';
 
-    public function label(): string
+    public function label(?string $locale = null): string
     {
         return match ($this) {
-            self::ShortText => __('surveys.question_type.short_text'),
-            self::LongText => __('surveys.question_type.long_text'),
-            self::List => __('surveys.question_type.list'),
-            self::MultipleChoice => __('surveys.question_type.multiple_choice'),
-            self::FivePoint => __('surveys.question_type.five_point'),
+            self::ShortText => trans('surveys.question_type.short_text', [], $locale),
+            self::LongText => trans('surveys.question_type.long_text', [], $locale),
+            self::List => trans('surveys.question_type.list', [], $locale),
+            self::MultipleChoice => trans('surveys.question_type.multiple_choice', [], $locale),
+            self::FivePoint => trans('surveys.question_type.five_point', [], $locale),
         };
     }
 
     public function hasOptions(): bool
     {
         return in_array($this, [self::List, self::MultipleChoice], true);
+    }
+
+    /** @return list<string> */
+    public function visibilityOperators(): array
+    {
+        $operators = match ($this) {
+            self::List => ['is', 'is_not', 'any_of'],
+            self::MultipleChoice => ['includes', 'excludes'],
+            self::FivePoint => ['is', 'is_not', 'gte', 'lte'],
+            default => [],
+        };
+
+        return [...$operators, 'answered', 'not_answered'];
     }
 
     public function themeName(): string

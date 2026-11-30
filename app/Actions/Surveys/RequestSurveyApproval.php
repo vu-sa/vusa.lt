@@ -6,8 +6,11 @@ use App\Enums\SurveyStatus;
 use App\Models\Survey;
 use App\Models\User;
 use App\Services\ApprovalService;
+use App\Support\Surveys\RelevanceCompiler;
+use App\Support\Surveys\SurveyFlow;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use LengthException;
 
 class RequestSurveyApproval
 {
@@ -19,8 +22,9 @@ class RequestSurveyApproval
             $locked = Survey::query()->lockForUpdate()->findOrFail($survey->id);
             Gate::forUser($submitter)->authorize('requestApproval', $locked);
 
-            if (! $locked->questions()->exists()) {
-                return __('surveys.flash.no_questions');
+            $error = $this->validateFlow($locked);
+            if ($error !== null) {
+                return $error;
             }
 
             $locked->submitted_by_id = $submitter->id;
@@ -42,5 +46,42 @@ class RequestSurveyApproval
 
             return null;
         });
+    }
+
+    private function validateFlow(Survey $survey): ?string
+    {
+        $flow = new SurveyFlow($survey->sections()->with('questions')->get());
+        $reachable = array_fill_keys($flow->reachableSections(), true);
+        $empty = [];
+        $unreachable = [];
+
+        foreach ($flow->sections as $id => $section) {
+            $title = $section->getTranslation('title', app()->getLocale()) ?: $section->getTranslation('title', 'lt', false);
+
+            if ($section->questions->isEmpty()) {
+                $empty[] = $title;
+            }
+
+            if (! isset($reachable[$id])) {
+                $unreachable[] = $title;
+            }
+        }
+
+        $errors = array_filter([
+            $empty === [] ? null : __('surveys.flash.empty_sections', ['sections' => implode(', ', $empty)]),
+            $unreachable === [] ? null : __('surveys.flash.unreachable_sections', ['sections' => implode(', ', $unreachable)]),
+        ]);
+
+        if ($errors !== []) {
+            return implode(' ', $errors);
+        }
+
+        try {
+            (new RelevanceCompiler($flow))->compile();
+        } catch (LengthException) {
+            return __('surveys.flash.relevance_too_long');
+        }
+
+        return null;
     }
 }

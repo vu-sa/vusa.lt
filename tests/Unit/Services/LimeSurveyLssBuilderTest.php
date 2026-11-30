@@ -3,6 +3,7 @@
 use App\Enums\SurveyQuestionType;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
+use App\Models\SurveySection;
 use App\Services\LimeSurvey\LimeSurveyLssBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -28,13 +29,12 @@ function buildDocument(?Survey $survey = null): SimpleXMLElement
     foreach (SurveyQuestionType::cases() as $type) {
         SurveyQuestion::factory()->ofType($type)->create([
             'survey_id' => $survey->id,
-            'group_name' => ['lt' => 'Bendra', 'en' => 'General'],
-            'title' => 'Q'.($order + 1),
+            'title' => 'K'.($order + 1),
             'order' => $order++,
         ]);
     }
 
-    $xml = (new LimeSurveyLssBuilder)->build($survey->fresh('questions'));
+    $xml = (new LimeSurveyLssBuilder)->build($survey->fresh('sections.questions'));
 
     return new SimpleXMLElement($xml);
 }
@@ -145,38 +145,58 @@ describe('questions', function (): void {
 
     test('marks required questions mandatory', function (): void {
         $survey = Survey::factory()->create();
-        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'is_required' => true, 'title' => 'Q1', 'order' => 0]);
-        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'is_required' => false, 'title' => 'Q2', 'order' => 1]);
+        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'is_required' => true, 'title' => 'K1', 'order' => 0]);
+        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'is_required' => false, 'title' => 'K2', 'order' => 1]);
 
-        $doc = new SimpleXMLElement((new LimeSurveyLssBuilder)->build($survey->fresh('questions')));
+        $doc = new SimpleXMLElement((new LimeSurveyLssBuilder)->build($survey->fresh('sections.questions')));
 
         $mandatory = [];
         foreach ($doc->questions->rows->row as $row) {
             $mandatory[(string) $row->title] = (string) $row->mandatory;
         }
 
-        expect($mandatory)->toBe(['Q1' => 'Y', 'Q2' => 'N']);
+        expect($mandatory)->toBe(['K1' => 'Y', 'K2' => 'N']);
     });
 });
 
 describe('grouping', function (): void {
-    test('starts a new group when the name changes, so the saved order is kept', function (): void {
+    test('emits each section and its relevance, including repeated titles and escaped intros', function (): void {
         $survey = Survey::factory()->create();
+        $first = $survey->sections()->sole();
+        $second = SurveySection::factory()->for($survey)->create([
+            'title' => $first->getTranslations('title'),
+            'intro' => ['lt' => '<b>{1}</b>'],
+        ]);
+        $third = SurveySection::factory()->for($survey)->create();
+        $decider = SurveyQuestion::factory()->ofType(SurveyQuestionType::List)->for($survey)->create([
+            'title' => 'K1', 'is_required' => true,
+        ]);
+        $first->update([
+            'decides_by_question_id' => $decider->id,
+            'branches' => [['code' => 'A1', 'section_id' => $third->id, 'ends' => false]],
+        ]);
+        SurveyQuestion::factory()->for($survey)->create(['survey_section_id' => $second->id, 'title' => 'K2']);
+        SurveyQuestion::factory()->for($survey)->create([
+            'survey_section_id' => $third->id,
+            'title' => 'K3',
+            'visible_if' => ['match' => 'all', 'rules' => [['question_id' => $decider->id, 'operator' => 'is', 'value' => 'A1']]],
+        ]);
 
-        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'group_name' => ['lt' => 'Pirma', 'en' => 'First'], 'title' => 'Q1', 'order' => 0]);
-        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'group_name' => ['lt' => 'Antra', 'en' => 'Second'], 'title' => 'Q2', 'order' => 1]);
-        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'group_name' => ['lt' => 'Pirma', 'en' => 'First'], 'title' => 'Q3', 'order' => 2]);
+        $doc = new SimpleXMLElement((new LimeSurveyLssBuilder)->build($survey->fresh('sections.questions')));
 
-        $doc = new SimpleXMLElement((new LimeSurveyLssBuilder)->build($survey->fresh('questions')));
-
-        expect($doc->groups->rows->row->count())->toBe(3);
+        expect($doc->groups->rows->row->count())->toBe(3)
+            ->and((string) $doc->surveys->rows->row[0]->showgroupinfo)->toBe('B')
+            ->and((string) $doc->groups->rows->row[1]->grelevance)->toBe('(!(K1.NAOK == "A1"))')
+            ->and((string) $doc->groups->rows->row[2]->grelevance)->toBe('1')
+            ->and((string) $doc->questions->rows->row[2]->relevance)->toBe('(K1.NAOK == "A1")')
+            ->and((string) $doc->group_l10ns->rows->row[2]->description)->toBe('&lt;b&gt;&#123;1&#125;&lt;/b&gt;');
 
         $gids = [];
         foreach ($doc->questions->rows->row as $row) {
             $gids[(string) $row->title] = (string) $row->gid;
         }
 
-        expect($gids)->toBe(['Q1' => '1', 'Q2' => '2', 'Q3' => '3']);
+        expect($gids)->toBe(['K1' => '1', 'K2' => '2', 'K3' => '3']);
     });
 });
 
@@ -186,12 +206,12 @@ describe('escaping', function (): void {
 
         SurveyQuestion::factory()->create([
             'survey_id' => $survey->id,
-            'title' => 'Q1',
+            'title' => 'K1',
             'question' => ['lt' => 'Ar patinka ]]> tai?', 'en' => 'Do you like ]]> this?'],
             'order' => 0,
         ]);
 
-        $xml = (new LimeSurveyLssBuilder)->build($survey->fresh('questions'));
+        $xml = (new LimeSurveyLssBuilder)->build($survey->fresh('sections.questions'));
 
         // Parses at all — the real assertion, since a broken CDATA makes this throw.
         $doc = new SimpleXMLElement($xml);
@@ -205,12 +225,12 @@ describe('escaping', function (): void {
 
         SurveyQuestion::factory()->create([
             'survey_id' => $survey->id,
-            'title' => 'Q1',
+            'title' => 'K1',
             'question' => ['lt' => "<b>Kaip</b> & {1+1}\nkodėl?", 'en' => '<strong>How</strong> & why?'],
             'order' => 0,
         ]);
 
-        $doc = new SimpleXMLElement((new LimeSurveyLssBuilder)->build($survey->fresh('questions')));
+        $doc = new SimpleXMLElement((new LimeSurveyLssBuilder)->build($survey->fresh('sections.questions')));
 
         expect((string) $doc->question_l10ns->rows->row[0]->question)->toBe("&lt;b&gt;Kaip&lt;/b&gt; &amp; &#123;1+1&#125;<br>\nkodėl?");
     });
@@ -219,9 +239,9 @@ describe('escaping', function (): void {
 describe('survey settings', function (): void {
     test('writes times in UTC, which LimeSurvey compares against', function (): void {
         $survey = Survey::factory()->create(['starts_at' => '2026-12-01 10:00:00']);
-        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'title' => 'Q1']);
+        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'title' => 'K1']);
 
-        $doc = new SimpleXMLElement($this->builder->build($survey->fresh('questions')));
+        $doc = new SimpleXMLElement($this->builder->build($survey->fresh('sections.questions')));
 
         expect((string) $doc->surveys->rows->row[0]->startdate)->toBe('2026-12-01 08:00:00');
     });
@@ -232,9 +252,9 @@ describe('survey settings', function (): void {
             'starts_at' => '2026-09-01 08:00:00',
             'ends_at' => '2026-09-30 20:00:00',
         ]);
-        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'title' => 'Q1', 'order' => 0]);
+        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'title' => 'K1', 'order' => 0]);
 
-        $doc = new SimpleXMLElement((new LimeSurveyLssBuilder)->build($survey->fresh('questions')));
+        $doc = new SimpleXMLElement((new LimeSurveyLssBuilder)->build($survey->fresh('sections.questions')));
         $row = $doc->surveys->rows->row[0];
 
         expect((string) $row->anonymized)->toBe('Y');
@@ -245,9 +265,9 @@ describe('survey settings', function (): void {
 
     test('a non-anonymous survey is datestamped', function (): void {
         $survey = Survey::factory()->create(['is_anonymous' => false]);
-        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'title' => 'Q1', 'order' => 0]);
+        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'title' => 'K1', 'order' => 0]);
 
-        $doc = new SimpleXMLElement((new LimeSurveyLssBuilder)->build($survey->fresh('questions')));
+        $doc = new SimpleXMLElement((new LimeSurveyLssBuilder)->build($survey->fresh('sections.questions')));
 
         expect((string) $doc->surveys->rows->row[0]->anonymized)->toBe('N');
         expect((string) $doc->surveys->rows->row[0]->datestamp)->toBe('Y');
@@ -255,9 +275,9 @@ describe('survey settings', function (): void {
 
     test('is on the public list only when the author asked for it', function (bool $listed, string $expected): void {
         $survey = Survey::factory()->create(['is_listed' => $listed]);
-        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'title' => 'Q1']);
+        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'title' => 'K1']);
 
-        $doc = new SimpleXMLElement($this->builder->build($survey->fresh('questions')));
+        $doc = new SimpleXMLElement($this->builder->build($survey->fresh('sections.questions')));
 
         expect((string) $doc->surveys->rows->row[0]->listpublic)->toBe($expected);
     })->with([[true, 'Y'], [false, 'N']]);

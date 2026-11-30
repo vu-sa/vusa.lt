@@ -11,6 +11,7 @@ use App\Models\Traits\HasApprovals;
 use App\Models\Traits\HasTasks;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
+use App\Support\Surveys\SurveyOutline;
 use Database\Factories\SurveyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -48,6 +49,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $deleted_at
  * @property-read Tenant|null $tenant
  * @property-read EloquentCollection<int, SurveyQuestion> $questions
+ * @property-read EloquentCollection<int, SurveySection> $sections
  * @property-read EloquentCollection<int, Approval> $approvals
  *
  * @method static SurveyFactory factory($count = null, $state = [])
@@ -80,6 +82,21 @@ class Survey extends Model implements Approvable
             'response_stats' => 'array',
             'stats_synced_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::created(function (self $survey): void {
+            $survey->sections()->create(['title' => [
+                'lt' => trans('surveys.default_group', [], 'lt'),
+                'en' => trans('surveys.default_group', [], 'en'),
+            ]]);
+        });
+    }
+
+    public function sections(): HasMany
+    {
+        return $this->hasMany(SurveySection::class)->orderBy('order')->orderBy('id');
     }
 
     public function tenant(): BelongsTo
@@ -140,7 +157,7 @@ class Survey extends Model implements Approvable
     /** The questions as text, so the history shows what changed in the list that is saved as a whole. */
     public function questionOutline(): string
     {
-        return $this->questions()->get()->map(fn (SurveyQuestion $question): string => $question->outline())->implode("\n");
+        return SurveyOutline::render($this->sections()->with('questions')->get());
     }
 
     public function onApprovalComplete(ApprovalDecision $decision, int $step): void

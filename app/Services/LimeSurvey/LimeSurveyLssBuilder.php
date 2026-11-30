@@ -5,6 +5,9 @@ namespace App\Services\LimeSurvey;
 use App\Enums\SurveyQuestionType;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
+use App\Models\SurveySection;
+use App\Support\Surveys\RelevanceCompiler;
+use App\Support\Surveys\SurveyFlow;
 use XMLWriter;
 
 /**
@@ -38,9 +41,10 @@ class LimeSurveyLssBuilder
         $this->nextQid = 1;
         $this->nextAid = 1;
 
-        $languages = $this->languages($survey);
+        $flow = new SurveyFlow($survey->loadMissing('sections.questions')->sections);
+        $relevance = (new RelevanceCompiler($flow))->compile();
+        $languages = $this->languages($survey, $flow);
         $baseLanguage = $languages[0];
-        $groups = $this->groupQuestions($survey);
 
         $writer = new XMLWriter;
         $writer->openMemory();
@@ -60,8 +64,8 @@ class LimeSurveyLssBuilder
 
         $this->writeSurveys($writer, $survey, $languages, $baseLanguage);
         $this->writeLanguageSettings($writer, $survey, $languages);
-        $this->writeGroups($writer, $groups, $languages, $baseLanguage);
-        $this->writeQuestions($writer, $groups, $languages, $baseLanguage);
+        $this->writeGroups($writer, $flow->sections, $languages, $baseLanguage, $relevance['sections']);
+        $this->writeQuestions($writer, $flow->sections, $languages, $baseLanguage, $relevance['questions']);
 
         $writer->endElement(); // document
         $writer->endDocument();
@@ -75,13 +79,13 @@ class LimeSurveyLssBuilder
      *
      * @return list<string>
      */
-    private function languages(Survey $survey): array
+    private function languages(Survey $survey, SurveyFlow $flow): array
     {
         $base = self::BASE_LANGUAGE;
         $languages = [$base];
 
         foreach (config('app.locales', ['lt', 'en']) as $locale) {
-            if ($locale !== $base && $this->hasContentIn($survey, $locale)) {
+            if ($locale !== $base && $this->hasContentIn($survey, $flow, $locale)) {
                 $languages[] = $locale;
             }
         }
@@ -89,39 +93,12 @@ class LimeSurveyLssBuilder
         return $languages;
     }
 
-    private function hasContentIn(Survey $survey, string $locale): bool
+    private function hasContentIn(Survey $survey, SurveyFlow $flow, string $locale): bool
     {
-        if (filled($survey->getTranslation('name', $locale, false))) {
-            return true;
-        }
-
-        return $survey->questions->contains(
-            fn (SurveyQuestion $question): bool => filled($question->getTranslation('question', $locale, false))
-        );
-    }
-
-    /**
-     * A group is a run of neighbouring questions with the same name, so the saved order is kept.
-     *
-     * @return list<list<SurveyQuestion>>
-     */
-    private function groupQuestions(Survey $survey): array
-    {
-        $groups = [];
-        $previous = null;
-
-        foreach ($survey->questions->sortBy('order') as $question) {
-            $name = (string) $question->getTranslation('group_name', self::BASE_LANGUAGE, false);
-
-            if ($name !== $previous) {
-                $groups[] = [];
-                $previous = $name;
-            }
-
-            $groups[array_key_last($groups)][] = $question;
-        }
-
-        return $groups;
+        return filled($survey->getTranslation('name', $locale, false))
+            || array_any($flow->sections, fn (SurveySection $section): bool => filled($section->getTranslation('title', $locale, false))
+                || filled($section->getTranslation('intro', $locale, false)))
+            || array_any($flow->questions, fn (SurveyQuestion $question): bool => filled($question->getTranslation('question', $locale, false)));
     }
 
     /**
@@ -152,7 +129,7 @@ class LimeSurveyLssBuilder
             'showprogress' => 'Y',
             'allowprev' => 'Y',
             'showxquestions' => 'N',
-            'showgroupinfo' => 'N',
+            'showgroupinfo' => 'B',
             'shownoanswer' => 'N',
             // Saving for later asks for a name and an email, which an anonymous survey must not.
             'allowsave' => 'N',
@@ -182,30 +159,31 @@ class LimeSurveyLssBuilder
     }
 
     /**
-     * @param  list<list<SurveyQuestion>>  $groups
+     * @param  array<string, SurveySection>  $sections
      * @param  list<string>  $languages
+     * @param  array<string, string>  $relevance
      */
-    private function writeGroups(XMLWriter $writer, array $groups, array $languages, string $baseLanguage): void
+    private function writeGroups(XMLWriter $writer, array $sections, array $languages, string $baseLanguage, array $relevance): void
     {
         $groupRows = [];
         $l10nRows = [];
         $gid = 1;
 
-        foreach ($groups as $questions) {
+        foreach ($sections as $section) {
             $groupRows[] = [
                 'gid' => $gid,
                 'sid' => 1,
                 'group_order' => $gid,
                 'randomization_group' => '',
-                'grelevance' => '1',
+                'grelevance' => $relevance[$section->id],
             ];
 
             foreach ($languages as $language) {
                 $l10nRows[] = [
                     'id' => count($l10nRows) + 1,
                     'gid' => $gid,
-                    'group_name' => $this->text($this->translatedGroupName($questions, $language)),
-                    'description' => '',
+                    'group_name' => $this->text($this->firstFilled($section->getTranslation('title', $language, false), $section->getTranslation('title', $baseLanguage, false))),
+                    'description' => $this->text($section->getTranslation('intro', $language, false)),
                     'language' => $language,
                 ];
             }
@@ -218,26 +196,11 @@ class LimeSurveyLssBuilder
     }
 
     /**
-     * @param  list<SurveyQuestion>  $questions
-     */
-    private function translatedGroupName(array $questions, string $language): string
-    {
-        foreach ($questions as $question) {
-            $translated = $question->getTranslation('group_name', $language, false);
-
-            if (filled($translated)) {
-                return (string) $translated;
-            }
-        }
-
-        return (string) ($questions[0]->getTranslation('group_name', self::BASE_LANGUAGE, false) ?: __('surveys.default_group'));
-    }
-
-    /**
-     * @param  list<list<SurveyQuestion>>  $groups
+     * @param  array<string, SurveySection>  $sections
      * @param  list<string>  $languages
+     * @param  array<string, string>  $relevance
      */
-    private function writeQuestions(XMLWriter $writer, array $groups, array $languages, string $baseLanguage): void
+    private function writeQuestions(XMLWriter $writer, array $sections, array $languages, string $baseLanguage, array $relevance): void
     {
         $questionRows = [];
         $subquestionRows = [];
@@ -248,10 +211,10 @@ class LimeSurveyLssBuilder
 
         $gid = 1;
 
-        foreach ($groups as $questions) {
+        foreach ($sections as $section) {
             $order = 1;
 
-            foreach ($questions as $question) {
+            foreach ($section->questions as $question) {
                 $qid = $this->nextQid++;
 
                 $questionRows[] = [
@@ -267,7 +230,7 @@ class LimeSurveyLssBuilder
                     'question_order' => $order,
                     'scale_id' => 0,
                     'same_default' => 0,
-                    'relevance' => '1',
+                    'relevance' => $relevance[$question->id],
                     'question_theme_name' => $question->type->themeName(),
                 ];
 

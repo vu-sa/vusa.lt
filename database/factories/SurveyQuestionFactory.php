@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\SurveyQuestionType;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
+use App\Models\SurveySection;
 use Database\Factories\Concerns\HasTranslatableFactory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -20,11 +21,25 @@ class SurveyQuestionFactory extends Factory
      */
     public function definition(): array
     {
+        $defaultSection = fn (array $attributes): string => Survey::query()
+            ->findOrFail($attributes['survey_id'])->sections()->firstOrFail()->id;
+
         return [
-            'survey_id' => Survey::factory(),
+            'survey_id' => function (array $attributes) use ($defaultSection): string {
+                $section = $attributes['survey_section_id'];
+                if ($section === $defaultSection) {
+                    return Survey::factory()->create()->id;
+                }
+
+                if (is_callable($section)) {
+                    $section = $section($attributes);
+                }
+
+                return $section instanceof SurveySection ? $section->survey_id : SurveySection::query()->findOrFail($section)->survey_id;
+            },
+            'survey_section_id' => $defaultSection,
             'survey_question_template_id' => null,
-            'group_name' => $this->translatableWords(2),
-            'title' => 'Q'.$this->faker->unique()->numberBetween(1, 9999),
+            'title' => 'K'.$this->faker->unique()->numberBetween(1, 9999),
             'type' => SurveyQuestionType::LongText,
             'question' => $this->translatable(),
             'help' => $this->translatable(),

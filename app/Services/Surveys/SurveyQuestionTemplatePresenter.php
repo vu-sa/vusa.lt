@@ -42,14 +42,14 @@ final class SurveyQuestionTemplatePresenter
 
     /**
      * @param  Collection<int, SurveyQuestionTemplate>  $templates
-     * @return list<array{id: string, tenant_id: int|null, title: string, type: SurveyQuestionType, group_name: array{lt: string, en: string}, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int, is_active: bool}>
+     * @return list<array{id: string, tenant_id: int|null, title: string, type: SurveyQuestionType, category: array{lt: string, en: string}, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int, is_active: bool}>
      */
     public static function choices(Collection $templates): array
     {
         return $templates->map(self::edit(...))->values()->all();
     }
 
-    /** @return array{id: string, tenant_id: int|null, title: string, type: SurveyQuestionType, group_name: array{lt: string, en: string}, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int, is_active: bool} */
+    /** @return array{id: string, tenant_id: int|null, title: string, type: SurveyQuestionType, category: array{lt: string, en: string}, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int, is_active: bool} */
     public static function edit(SurveyQuestionTemplate $template): array
     {
         return [
@@ -57,7 +57,7 @@ final class SurveyQuestionTemplatePresenter
             'tenant_id' => $template->tenant_id,
             'title' => $template->title,
             'type' => $template->type,
-            'group_name' => self::translations($template->getTranslations('group_name')),
+            'category' => self::translations($template->getTranslations('category')),
             'question' => self::translations($template->getTranslations('question')),
             'help' => self::translations($template->getTranslations('help')),
             'options' => self::options($template->options),

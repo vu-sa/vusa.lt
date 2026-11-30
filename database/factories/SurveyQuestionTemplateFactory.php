@@ -22,7 +22,7 @@ class SurveyQuestionTemplateFactory extends Factory
         return [
             // Global by default — the common case for a shared question bank.
             'tenant_id' => null,
-            'group_name' => $this->translatableWords(2),
+            'category' => $this->translatableWords(2),
             'title' => 'T'.$this->faker->unique()->numberBetween(1, 9999),
             'type' => SurveyQuestionType::FivePoint,
             'question' => $this->translatable(),

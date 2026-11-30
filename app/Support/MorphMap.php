@@ -104,6 +104,7 @@ final class MorphMap
         'survey' => Models\Survey::class,
         'survey_question' => Models\SurveyQuestion::class,
         'survey_question_template' => Models\SurveyQuestionTemplate::class,
+        'survey_section' => Models\SurveySection::class,
         'tag' => Models\Tag::class,
         'taggable' => Models\Taggable::class,
         'task' => Models\Task::class,

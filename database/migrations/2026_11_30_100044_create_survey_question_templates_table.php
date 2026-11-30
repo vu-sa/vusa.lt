@@ -14,8 +14,8 @@ return new class extends Migration
             $table->unsignedInteger('tenant_id')->nullable();
             $table->foreign('tenant_id')->references('id')->on('tenants')->restrictOnDelete();
 
-            $table->json('group_name');
-            $table->string('title', 20)->comment('LimeSurvey question code, e.g. Q01');
+            $table->json('category');
+            $table->string('title', 20)->comment('LimeSurvey question code, e.g. K01');
             $table->string('type', 5);
             $table->json('question');
             $table->json('help')->nullable();

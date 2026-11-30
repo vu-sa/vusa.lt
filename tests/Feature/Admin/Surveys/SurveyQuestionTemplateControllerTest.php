@@ -21,7 +21,7 @@ beforeEach(function (): void {
         'tenant_id' => $this->tenant->id,
         'title' => 'T1',
         'type' => SurveyQuestionType::FivePoint->value,
-        'group_name' => ['lt' => 'Bendra'],
+        'category' => ['lt' => 'Bendra'],
         'question' => ['lt' => 'Kaip vertini?'],
     ];
 });
@@ -55,6 +55,7 @@ test('a unit editor can create and edit a local question template', function ():
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Surveys/EditSurveyQuestionTemplate')
             ->where('template.id', $template->id)
+            ->where('template.category', ['lt' => 'Bendra', 'en' => ''])
             ->where('template.question', ['lt' => 'Kaip vertini?', 'en' => ''])
             ->where('canShareGlobally', false)
         );

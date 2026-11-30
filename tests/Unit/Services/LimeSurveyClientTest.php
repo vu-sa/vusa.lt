@@ -233,3 +233,15 @@ describe('importSurvey', function (): void {
             ->toThrow(LimeSurveyException::class, 'did not return a survey id');
     });
 });
+
+test('lists groups using the survey id and keeps the relevance and order', function (): void {
+    $groups = [['gid' => '31', 'group_order' => '0', 'grelevance' => '(K1.NAOK == "A1")']];
+    fakeRpcSequence([
+        Http::response(['result' => 'session-abc', 'error' => null, 'id' => 1]),
+        Http::response(['result' => $groups, 'error' => null, 'id' => 1]),
+    ]);
+
+    expect($this->client->listGroups(12))->toBe($groups);
+    Http::assertSent(fn ($request): bool => $request->data()['method'] === 'list_groups'
+        && $request->data()['params'] === ['session-abc', 12]);
+});

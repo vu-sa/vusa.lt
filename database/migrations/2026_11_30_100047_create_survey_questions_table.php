@@ -16,7 +16,8 @@ return new class extends Migration
             $table->foreignUlid('survey_question_template_id')->nullable()
                 ->constrained('survey_question_templates')->nullOnDelete();
 
-            $table->json('group_name');
+            $table->foreignUlid('survey_section_id')->constrained()->cascadeOnDelete();
+            $table->json('visible_if')->nullable();
             $table->string('title', 20);
             $table->string('type', 5);
             $table->json('question');
@@ -27,13 +28,21 @@ return new class extends Migration
 
             $table->timestamps();
 
-            $table->index(['survey_id', 'order']);
+            $table->index(['survey_section_id', 'order']);
             $table->unique(['survey_id', 'title']);
+        });
+
+        Schema::table('survey_sections', function (Blueprint $table) {
+            $table->foreignUlid('decides_by_question_id')->nullable()->constrained('survey_questions')->nullOnDelete();
         });
     }
 
     public function down(): void
     {
+        Schema::table('survey_sections', function (Blueprint $table) {
+            $table->dropConstrainedForeignId('decides_by_question_id');
+        });
+
         Schema::dropIfExists('survey_questions');
     }
 };

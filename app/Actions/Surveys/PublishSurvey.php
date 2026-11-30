@@ -10,6 +10,8 @@ use App\Services\LimeSurvey\LimeSurveyClient;
 use App\Services\LimeSurvey\LimeSurveyException;
 use App\Services\LimeSurvey\LimeSurveyLssBuilder;
 use App\Services\LimeSurvey\LimeSurveyTime;
+use App\Support\Surveys\RelevanceCompiler;
+use App\Support\Surveys\SurveyFlow;
 
 /**
  * Every step can be repeated: the LimeSurvey id is reserved before the import, so a retry finds
@@ -29,7 +31,7 @@ class PublishSurvey
      */
     public function execute(Survey $survey): void
     {
-        $survey->loadMissing('questions');
+        $survey->loadMissing('sections.questions');
         $surveyId = $this->reserveId($survey);
         $remote = $this->client->findSurvey($surveyId, self::PROPERTIES);
 
@@ -97,34 +99,64 @@ class PublishSurvey
         return $imported;
     }
 
-    /** The importer drops or renames what it dislikes and still reports success. */
     private function verifyQuestions(Survey $survey, int $surveyId): void
     {
-        $remote = collect($this->client->listQuestions($surveyId));
-        $parents = $remote->filter(fn (array $row): bool => (int) $row['parent_qid'] === 0)->keyBy('title');
+        $flow = new SurveyFlow($survey->sections);
+        $relevance = (new RelevanceCompiler($flow))->compile();
+        $groups = collect($this->client->listGroups($surveyId))->sortBy('group_order')->values();
+        $groupIds = $groups->pluck('gid');
+        $orders = $groups->pluck('group_order');
 
-        $matches = $parents->count() === $survey->questions->count()
-            && $survey->questions->every(function (SurveyQuestion $question) use ($parents, $remote): bool {
-                $row = $parents->get($question->title);
-
-                if ($row === null || $row['type'] !== $question->type->value) {
-                    return false;
-                }
-
-                $expected = array_column($question->normalizedOptions(), 'code');
-
-                $actual = match ($question->type) {
-                    SurveyQuestionType::MultipleChoice => $remote->where('parent_qid', $row['qid'])->pluck('title')->all(),
-                    SurveyQuestionType::List => $this->client->answerCodes((int) $row['qid']),
-                    default => [],
-                };
-
-                return collect($expected)->sort()->values()->all() === collect($actual)->map(strval(...))->sort()->values()->all();
-            });
-
-        if (! $matches) {
-            throw new LimeSurveyException("The questions of LimeSurvey survey {$surveyId} do not match. Check it in LimeSurvey before retrying.", method: 'list_questions');
+        if ($groups->count() !== count($flow->sections) || $groupIds->containsStrict(null) || $orders->containsStrict(null)
+            || $groupIds->unique()->count() !== $groups->count() || $orders->unique()->count() !== $groups->count()) {
+            $this->sectionMismatch($surveyId);
         }
+
+        $remote = collect($this->client->listQuestions($surveyId));
+        $parents = $remote->filter(fn (array $row): bool => (string) ($row['parent_qid'] ?? '') === '0');
+        $byCode = $parents->keyBy('title');
+        if ($parents->count() !== count($flow->questions)) {
+            $this->questionMismatch($surveyId);
+        }
+
+        foreach (array_values($flow->sections) as $position => $section) {
+            $group = $groups[$position];
+            if ((string) ($group['grelevance'] ?? '') !== $relevance['sections'][$section->id]) {
+                $this->sectionMismatch($surveyId);
+            }
+
+            foreach ($section->questions as $question) {
+                $row = $byCode->get($question->title);
+                if ($row === null || ! isset($row['qid']) || ($row['type'] ?? null) !== $question->type->value
+                    || (string) ($row['gid'] ?? '') !== (string) $group['gid']
+                    || (string) ($row['relevance'] ?? $this->client->questionRelevance((int) $row['qid'])) !== $relevance['questions'][$question->id]
+                    || ! $this->optionsMatch($question, $row, $remote->where('parent_qid', $row['qid'])->pluck('title')->all())) {
+                    $this->questionMismatch($surveyId);
+                }
+            }
+        }
+    }
+
+    private function optionsMatch(SurveyQuestion $question, array $row, array $subquestions): bool
+    {
+        $expected = array_column($question->normalizedOptions(), 'code');
+        $actual = match ($question->type) {
+            SurveyQuestionType::MultipleChoice => $subquestions,
+            SurveyQuestionType::List => $this->client->answerCodes((int) $row['qid']),
+            default => [],
+        };
+
+        return collect($expected)->sort()->values()->all() === collect($actual)->map(strval(...))->sort()->values()->all();
+    }
+
+    private function sectionMismatch(int $surveyId): never
+    {
+        throw new LimeSurveyException("The sections of LimeSurvey survey {$surveyId} do not match. Check it in LimeSurvey before retrying.", method: 'list_groups');
+    }
+
+    private function questionMismatch(int $surveyId): never
+    {
+        throw new LimeSurveyException("The questions of LimeSurvey survey {$surveyId} do not match. Check it in LimeSurvey before retrying.", method: 'list_questions');
     }
 
     private function activate(Survey $survey, int $surveyId): void

@@ -117,6 +117,14 @@ class LimeSurveyClient
         return $result;
     }
 
+    /** @return list<array<string, mixed>> */
+    public function listGroups(int $surveyId): array
+    {
+        $groups = $this->call('list_groups', [$surveyId]);
+
+        return is_array($groups) ? array_values($groups) : [];
+    }
+
     /**
      * @return list<array<string, mixed>> Questions and subquestions.
      *
@@ -135,6 +143,14 @@ class LimeSurveyClient
         }
 
         return is_array($questions) ? array_values($questions) : [];
+    }
+
+    public function questionRelevance(int $questionId): ?string
+    {
+        $result = $this->call('get_question_properties', [$questionId, ['relevance']]);
+        $relevance = is_array($result) ? ($result['relevance'] ?? null) : null;
+
+        return is_string($relevance) || is_int($relevance) ? (string) $relevance : null;
     }
 
     /**
