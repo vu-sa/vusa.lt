@@ -8,20 +8,20 @@
         <template v-if="season && weatherOn" #meta>
           <SeasonHeroWeather />
         </template>
-        <template v-if="isDesktopHome && ((season && decorationsOn) || (seasonCountdown && decorationsOn))" #aside>
+        <template v-if="isDesktopHome && ((season && decorationsOn) || (seasonCountdown && seasonalDecorations))" #aside>
           <Deferred v-if="season && decorationsOn" data="seasonTree">
             <template #fallback>
               <span />
             </template>
             <SeasonTreeHero v-if="seasonTree" :tree="seasonTree" />
           </Deferred>
-          <SeasonCountdown v-else-if="seasonCountdown && decorationsOn" :starts-at="seasonCountdown.startsAt" />
+          <SeasonCountdown v-else-if="seasonCountdown && seasonalDecorations" :starts-at="seasonCountdown.startsAt" />
         </template>
       </HomeHero>
     </template>
 
     <!-- Below md the countdown sits under the hero. -->
-    <SeasonCountdown v-if="!isDesktopHome && seasonCountdown && decorationsOn" :starts-at="seasonCountdown.startsAt" variant="row" class="md:hidden" />
+    <SeasonCountdown v-if="!isDesktopHome && seasonCountdown && seasonalDecorations" :starts-at="seasonCountdown.startsAt" variant="row" class="md:hidden" />
 
     <!-- One grid: the sidebar keeps its place whatever the main column holds; phones stack it after. -->
     <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16" data-slot="home-primary-section">
@@ -161,7 +161,8 @@ const props = defineProps<{
 
 const { season, decorationsOn, weatherOn } = useSeason();
 const isDesktopHome = useMediaQuery('(min-width: 768px)');
-const { savingSeasonalDecorations } = useUIPreferences();
+// Not `decorationsOn`: it needs an active season, and the countdown only runs before one.
+const { savingSeasonalDecorations, seasonalDecorations } = useUIPreferences();
 
 watch(() => decorationsOn.value && !savingSeasonalDecorations.value, (ready) => {
   if (ready && props.seasonTree === undefined) {
