@@ -1,9 +1,26 @@
+{# The public list offers every LimeSurvey language and has no form to post, so it links to ours instead. #}
 {% if aSurveyInfo.alanguageChanger.show == true %}
     {% set aLCD = aSurveyInfo.alanguageChanger.datas %}
-    {% for value, lang in aLCD.aListLang %}
-        <li class="ls-no-js-hidden form-change-lang vu-lang">
-            <a href="#" data-limesurvey-lang="{{ value }}" lang="{{ value }}" title="{{ lang }}" class="ls-language-link{% if value == aLCD.sSelected %} is-current{% endif %}"{% if value == aLCD.sSelected %} aria-current="true"{% endif %}>{{ value|upper }}</a>
+    {% set aNative = {'lt': 'Lietuvių', 'en': 'English'} %}
+    {% set bList = aSurveyInfo.publicSurveys is defined %}
+    {% set aChoices = bList ? aNative : aLCD.aListLang %}
+    {% if aChoices|length > 1 %}
+        <li class="ls-no-js-hidden form-change-lang">
+            <details class="vu-lang">
+                <summary aria-label="{{ aSurveyInfo.languagecode == 'en' ? 'Language' : 'Kalba' }}: {{ aNative[aLCD.sSelected]|default(aLCD.sSelected) }}">
+                    <span>{{ aLCD.sSelected|upper }}</span>
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.5 6 8.5l4-4"/></svg>
+                </summary>
+                <ul>
+                    {% for value, lang in aChoices %}
+                        {% set bCurrent = value == aLCD.sSelected %}
+                        <li><a href="{{ bList ? '?lang=' ~ value : '#' }}" lang="{{ value }}"{% if not bList %} data-limesurvey-lang="{{ value }}"{% endif %} class="{% if not bList %}ls-language-link{% endif %}{% if bCurrent %} is-current{% endif %}"{% if bCurrent %} aria-current="true"{% endif %}>{{ aNative[value]|default(lang) }}</a></li>
+                    {% endfor %}
+                </ul>
+            </details>
         </li>
-    {% endfor %}
+    {% endif %}
+    {% if not bList %}
+        {{ registerScript("BasicThemeScripts-TopLanguageChanger", "basicThemeScripts.initTopMenuLanguageChanger('.ls-language-link ', 'form#limesurvey'); ", "POS_POSTSCRIPT") }}
+    {% endif %}
 {% endif %}
-{{ registerScript("BasicThemeScripts-TopLanguageChanger", "basicThemeScripts.initTopMenuLanguageChanger('.ls-language-link ', 'form#limesurvey'); ", "POS_POSTSCRIPT") }}

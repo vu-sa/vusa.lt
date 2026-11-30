@@ -25,7 +25,10 @@ REPLACE INTO lime_settings_global (stg_name, stg_value) VALUES
     ('RPCInterface', 'json'),
     ('defaultlang', 'lt'),
     ('timeadjust', '+0 hours'),
-    ('defaulttheme', 'vusa');
+    ('defaulttheme', 'vusa'),
+    ('restrictToLanguages', 'en lt'),
+    ('sitename', 'VU SA apklausos'),
+    ('siteadminemail', 'it@vusa.lt');
 
 -- What "Themes -> Install" does in the admin for a theme found in upload/themes/survey.
 DELETE FROM lime_template_configuration WHERE template_name = 'vusa' AND sid IS NULL AND gsid IS NULL AND uid IS NULL;

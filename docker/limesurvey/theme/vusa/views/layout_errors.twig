@@ -1,0 +1,44 @@
+{% set bEn = aSurveyInfo.languagecode == 'en' %}
+{# LimeSurvey passes the error at the top level from a survey and inside aSurveyInfo from elsewhere. #}
+{% set aErr = aError is defined ? aError : aSurveyInfo.aError|default({}) %}
+{% set bMissing = '404' in (aErr.error|default('') ~ ' ' ~ aErr.title|default('')) %}
+{% set sTitle = bMissing ? (bEn ? 'Survey not found' : 'Apklausa nerasta') : (aErr.error|default('') ~ ' ' ~ aErr.title|default(''))|trim|default(bEn ? 'Something went wrong' : 'Įvyko klaida') %}
+<!DOCTYPE html>
+<html lang="{{ aSurveyInfo.htmllanguagecode }}" dir="{{ aSurveyInfo.dir }}" class="{{ aSurveyInfo.languagecode }} {{ aSurveyInfo.class.html }}" {{ aSurveyInfo.attr.html }}>
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ sTitle }}</title>
+    {% if imageSrc('./files/favicon.ico') %}<link rel="shortcut icon" href="{{ imageSrc('./files/favicon.ico') }}">{% endif %}
+</head>
+<body class="{{ aSurveyInfo.class.body }} lang-{{ aSurveyInfo.languagecode }}" {{ aSurveyInfo.attr.body }}>
+<div id="content">
+    <header role="banner" class="vu-header">
+        <div class="vu-header__inner">
+            <a class="vu-wordmark" href="https://www.vusa.lt/{{ bEn ? 'en' : 'lt' }}">
+                <span class="vu-wordmark__primary">{{ bEn ? 'Vilnius University' : 'Vilniaus universiteto' }}</span>
+                <span class="vu-wordmark__secondary">{{ bEn ? 'Students’ Representation' : 'Studentų atstovybė' }}</span>
+            </a>
+        </div>
+    </header>
+    <main role="main" class="outerframe">
+        <div class="vu-hero">
+            <p class="vu-eyebrow">{{ bMissing ? '404' : (bEn ? 'Error' : 'Klaida') }}</p>
+            <h1 class="vu-display vu-display--small">{{ sTitle }}</h1>
+        </div>
+        <div class="vu-prose">
+            {% if bMissing %}
+                <p>{{ bEn ? 'The survey may have been removed, or the link is incomplete. Check the link you received.' : 'Apklausa galėjo būti pašalinta arba nuoroda nepilna. Patikrink gautą nuorodą.' }}</p>
+            {% else %}
+                {{ aErr.message|default('') }}
+                {% if aErr.URL %}<p>{{ aErr.URL }}</p>{% endif %}
+                {% if aErr.contact %}{{ aErr.contact }}{% endif %}
+            {% endif %}
+        </div>
+        <a class="btn btn-outline-secondary" href="/">{{ bEn ? 'All surveys' : 'Visos apklausos' }}</a>
+        {% if aErr.trace is not empty %}<pre>{{ aErr.trace }}</pre>{% endif %}
+    </main>
+</div>
+{{ include('./subviews/footer/footer.twig') }}
+</body>
+</html>

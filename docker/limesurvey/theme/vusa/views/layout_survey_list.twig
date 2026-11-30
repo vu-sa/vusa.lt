@@ -1,0 +1,52 @@
+{% set bEn = aSurveyInfo.languagecode == 'en' %}
+<!DOCTYPE html>
+<html lang="{{ aSurveyInfo.htmllanguagecode }}" dir="{{ aSurveyInfo.dir }}" class="{{ aSurveyInfo.languagecode }} dir-{{ aSurveyInfo.dir }} {{ aSurveyInfo.class.html }}" {{ aSurveyInfo.attr.html }}>
+{{ include('./subviews/header/head.twig') }}
+<body class="{{ aSurveyInfo.class.body }} font-{{ aSurveyInfo.options.font }} lang-{{ aSurveyInfo.languagecode }}" {{ aSurveyInfo.attr.body }}>
+<div id="beginScripts" class="script-container">
+    <###begin###>
+</div>
+<div id="content">
+    <div id="{{ aSurveyInfo.id.dynamicreload }}">
+        {{ include('./subviews/header/nav_bar.twig') }}
+        <main role="main" class="outerframe" id="outerframeContainer">
+            {{ include('./subviews/messages/no_js_alert.twig') }}
+            <div class="vu-hero">
+                <p class="vu-eyebrow">VU SA</p>
+                <h1 class="vu-display">{{ bEn ? 'Surveys' : 'Apklausos' }}</h1>
+                <p class="vu-lead">{{ bEn ? 'Tell us what you think. Your answers help us represent students.' : 'Pasakyk, ką manai. Tavo atsakymai padeda atstovauti studentams.' }}</p>
+            </div>
+            <section aria-labelledby="vu-open">
+                <h2 id="vu-open" class="vu-section">{{ bEn ? 'Open now' : 'Vyksta dabar' }}</h2>
+                {% if aSurveyInfo.publicSurveys|length > 0 %}
+                    <ul class="vu-list">
+                        {% for oSurvey in aSurveyInfo.publicSurveys %}
+                            <li>
+                                <a href="{{ oSurvey.sSurveyUrl }}" lang="{{ getHtmlLangAttributeValue(oSurvey.language) }}">
+                                    <span class="vu-list__text">
+                                        <span class="vu-list__title">{{ oSurvey.localizedTitle }}</span>
+                                        <span class="vu-list__meta" lang="{{ aSurveyInfo.languagecode }}">{% if oSurvey['expires'] %}{{ bEn ? 'Open until' : 'Iki' }} {{ oSurvey['expires']|date('Y-m-d H:i') }}{% else %}{{ bEn ? 'No closing date' : 'Pabaigos data nenustatyta' }}{% endif %}</span>
+                                    </span>
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="vu-empty">{{ bEn ? 'There are no public surveys right now. If you received a link to a survey, open that link.' : 'Šiuo metu viešų apklausų nėra. Jei gavai apklausos nuorodą, atidaryk ją.' }}</p>
+                {% endif %}
+            </section>
+            {% if aSurveyInfo.sSiteAdminEmail %}
+                <p class="vu-contact">{{ bEn ? 'Something not working? Write to' : 'Kažkas neveikia? Parašyk' }} <a href="mailto:{{ aSurveyInfo.sSiteAdminEmail }}">{{ aSurveyInfo.sSiteAdminEmail }}</a>.</p>
+            {% endif %}
+        </main>
+        {{ registerScript("BasicThemeScripts", "if(window.basicThemeScripts === undefined){ window.basicThemeScripts = new ThemeScripts(); } basicThemeScripts.initGlobal();", "POS_END") }}
+    </div>
+</div>
+{{ include('./subviews/footer/footer.twig') }}
+<div id="bottomScripts" class="script-container">
+    <###end###>
+</div>
+<script>window.basicThemeScripts.init();</script>
+</body>
+</html>
