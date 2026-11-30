@@ -1,3 +1,6 @@
+export { default as SurveyComparisonSummary } from './comparison/SurveyComparisonSummary.vue';
+export { default as SurveyComparisonView } from './comparison/SurveyComparisonView.vue';
+export type { SurveyComparisonData } from './comparison/types';
 export { default as SurveyResultsTab } from './results/SurveyResultsTab.vue';
 export { default as OtherLocaleText } from './OtherLocaleText.vue';
 export { default as SurveyApprovalHistory } from './SurveyApprovalHistory.vue';

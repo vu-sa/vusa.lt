@@ -8,7 +8,7 @@
     >
       {{ $t(`surveys.comparison.marks.${mark.key}`) }}
     </span>
-    <span v-if="row.source && row.status !== 'removed' && row.status !== 'same'" class="text-muted-foreground">
+    <span v-if="row.source && isOtherSource" class="text-muted-foreground">
       {{ $t('surveys.comparison.from', { name: row.source.name[locale] || row.source.name.lt, number: String(row.source.number) }) }}
     </span>
   </span>
@@ -20,7 +20,7 @@ import { computed } from 'vue';
 
 import type { SurveyLocale } from '../types';
 
-import type { ComparisonQuestion, ComparisonSection } from './types';
+import type { ComparisonQuestion, ComparisonSection, ComparisonSource } from './types';
 
 const CLASSES: Record<string, string> = {
   changed: 'bg-status-attention-surface text-status-attention',
@@ -32,7 +32,11 @@ const CLASSES: Record<string, string> = {
 const props = defineProps<{
   row: ComparisonQuestion | ComparisonSection;
   locale: SurveyLocale;
+  /** The survey's own template, named once above the list. */
+  main: ComparisonSource | null;
 }>();
+
+const isOtherSource = computed(() => props.row.source?.name.lt !== props.main?.name.lt || props.row.source?.number !== props.main?.number);
 
 const marks = computed(() => [
   ...(props.row.status === 'added' ? ['added'] : []),

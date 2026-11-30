@@ -3,12 +3,20 @@
     <div v-for="(change, index) in changes" :key="index">
       <dt class="text-xs font-medium text-muted-foreground">
         {{ $t(`surveys.comparison.parts.${change.part}`) }}
+        <span v-if="change.status !== 'changed'" data-testid="comparison-change-status">
+          · {{ $t(`surveys.comparison.marks.${change.status}`) }}
+        </span>
         <span v-if="otherLocaleOnly(change)" data-testid="comparison-other-locale">
           · {{ $t('surveys.comparison.only_other_locale', { locale: otherLocale.toUpperCase() }) }}
         </span>
       </dt>
       <dd class="mt-0.5 text-sm text-foreground">
-        <ActivityTextDiff :old="side(change.old, change)" :new="side(change.new, change)" />
+        <p v-if="isValue(change)" class="break-words">
+          <del class="text-muted-foreground">{{ side(change.old, change) || '–' }}</del>
+          <span aria-hidden="true"> → </span>
+          <ins class="font-medium no-underline">{{ side(change.new, change) || '–' }}</ins>
+        </p>
+        <ActivityTextDiff v-else :old="side(change.old, change)" :new="side(change.new, change)" />
       </dd>
     </div>
   </dl>
@@ -28,6 +36,11 @@ const props = defineProps<{
   changes: ComparisonChange[];
   locale: SurveyLocale;
 }>();
+
+/** Parts whose whole value is replaced, where marking single words would only run the two together. */
+const VALUE_PARTS = new Set(['type', 'has_other', 'is_required', 'is_integer', 'is_anonymous', 'number_min', 'number_max', 'row_order', 'option_order', 'path', 'visible_if']);
+
+const isValue = (change: ComparisonChange): boolean => VALUE_PARTS.has(change.part);
 
 const otherLocale = computed<SurveyLocale>(() => (props.locale === 'lt' ? 'en' : 'lt'));
 

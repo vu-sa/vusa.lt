@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 
-import type { SurveyDetail } from '@/Components/Surveys';
+import type { SurveyComparisonData, SurveyDetail } from '@/Components/Surveys';
 import {
   ALL_QUESTION_TYPES,
   makeServerQuestion,
@@ -99,12 +99,13 @@ describe('ShowSurvey', () => {
     wrapper?.unmount();
   });
 
-  function mountPage(surveyOverrides: Partial<SurveyDetail> = {}, limeSurveyConfigured = true) {
+  function mountPage(surveyOverrides: Partial<SurveyDetail> = {}, limeSurveyConfigured = true, comparison: SurveyComparisonData | null = null) {
     wrapper = mount(ShowSurvey, {
       props: {
         survey: makeSurvey(surveyOverrides),
         questionTypes: ALL_QUESTION_TYPES,
         scales: TEST_SCALES,
+        comparison,
         limeSurveyConfigured,
       },
       global: {
@@ -329,5 +330,26 @@ describe('ShowSurvey', () => {
       {},
       expect.objectContaining({ preserveScroll: true }),
     );
+  });
+
+  it('shows the comparison with the template as a fact, a view of the questions and in the approval dialog', async () => {
+    const none = { changed: 0, added: 0, removed: 0, moved: 0 };
+    mountPage({ status: SurveyStatus.PendingApproval, can_approve: true, is_editable: false }, true, {
+      source: { name: { lt: 'Šablonas', en: '' }, number: 1 },
+      counts: { questions: { ...none, changed: 2 }, sections: none, settings: 0 },
+      is_anonymity_removed: true,
+      settings: [],
+      sections: [],
+    });
+
+    expect(wrapper.findAll('[data-testid="comparison-anonymity"]').length).toBeGreaterThan(0);
+    await wrapper.get('[data-testid="show-comparison"]').trigger('click');
+    expect(wrapper.find('[data-testid="survey-comparison"]').exists()).toBe(true);
+  });
+
+  it('offers no comparison for a survey without templates', () => {
+    mountPage();
+
+    expect(wrapper.find('[data-testid="show-comparison"]').exists()).toBe(false);
   });
 });

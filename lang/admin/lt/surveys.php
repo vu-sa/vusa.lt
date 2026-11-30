@@ -465,6 +465,9 @@ return [
     ],
 
     'comparison' => [
+        'fact' => 'Pakeitimai nuo šablono',
+        'view' => 'Rodinys',
+        'show' => 'Rodyti pakeitimus',
         'questions' => 'Klausimai',
         'sections' => 'Skiltys',
         'questions_changed' => ':count pakeistas|:count pakeisti|:count pakeistų',

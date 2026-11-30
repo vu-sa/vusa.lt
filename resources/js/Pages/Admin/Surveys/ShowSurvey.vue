@@ -26,6 +26,21 @@
         <span v-else data-testid="survey-template-name">{{ templateFactText }}</span>
       </template>
 
+      <template v-if="comparison" #fact-comparison>
+        <SurveyComparisonSummary :comparison />
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          voice="sentence"
+          class="mt-1 h-auto px-0"
+          data-testid="show-comparison"
+          @click="showComparison"
+        >
+          {{ $t('surveys.comparison.show') }}
+        </Button>
+      </template>
+
       <template v-if="survey.author" #fact-author>
         <UsersFactList :users="[survey.author]" />
       </template>
@@ -101,14 +116,31 @@
       </template>
 
       <template #questions>
-        <SurveyQuestionsEditor
-          :picker-context="{ surveyId: survey.id }"
-          :initial-sections="survey.sections"
-          :question-types
-          :scales
-          :editable="canEditQuestions"
-          :state="questionsState"
-        />
+        <div class="space-y-5">
+          <FormSegmentedControl
+            v-if="comparison"
+            v-model="questionsView"
+            class="sm:max-w-md"
+            :options="questionsViews"
+            :label="$t('surveys.comparison.view')"
+            test-id-prefix="questions-view"
+          />
+          <template v-if="comparison && questionsView === 'comparison'">
+            <p v-if="questionsState.isDirty.value" class="border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-sm text-foreground" data-testid="comparison-unsaved">
+              {{ $t('surveys.comparison.unsaved') }}
+            </p>
+            <SurveyComparisonView :comparison :question-types />
+          </template>
+          <SurveyQuestionsEditor
+            v-show="!comparison || questionsView === 'survey'"
+            :picker-context="{ surveyId: survey.id }"
+            :initial-sections="survey.sections"
+            :question-types
+            :scales
+            :editable="canEditQuestions"
+            :state="questionsState"
+          />
+        </div>
       </template>
 
       <template v-if="survey.can.viewResults" #results>
@@ -133,6 +165,7 @@
       :survey-name="survey.name"
       :submission="survey.submission"
       :initial-decision="decisionChoice"
+      :comparison
     />
 
     <ConfirmDialog
@@ -185,19 +218,23 @@ import { toast } from 'vue-sonner';
 
 import UsersFactList from '@/Components/Avatars/UsersFactList.vue';
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { ConfirmDialog, RecordNextActions, type RecordNextAction } from '@/Components/Patterns';
+import { ConfirmDialog, FormSegmentedControl, RecordNextActions, type RecordNextAction } from '@/Components/Patterns';
 import {
   SurveyApprovalHistory,
+  SurveyComparisonSummary,
+  SurveyComparisonView,
   SurveyDecisionDialog,
   SurveyQuestionsEditor,
   SurveyResultsTab,
   SurveySummaryTab,
   useSurveyEditor,
+  type SurveyComparisonData,
   type QuestionTypeOption,
   type SurveyDetail,
   type SurveyScaleOptions,
 } from '@/Components/Surveys';
 import type { SurveyDecisionChoice } from '@/Components/Surveys/SurveyDecisionDialog.vue';
+import { Button } from '@/Components/ui/button';
 import { surveyStatuses } from '@/Constants/statusIcons';
 import { ApprovalDecision, ModelEnum, SurveyStatus } from '@/Types/enums';
 import { formatDateTime } from '@/Utils/dateTime';
@@ -206,6 +243,7 @@ const props = defineProps<{
   survey: SurveyDetail;
   questionTypes: QuestionTypeOption[];
   scales: SurveyScaleOptions;
+  comparison: SurveyComparisonData | null;
   limeSurveyConfigured: boolean;
 }>();
 
@@ -236,6 +274,19 @@ const isSuperAdmin = computed(() => Boolean(usePage().props.auth?.user?.isSuperA
 
 const currentSection = ref(questionsState.restoredFromDraft.value ? 'questions' : 'summary');
 const { leaveDialogOpen } = questionsState;
+
+type QuestionsView = 'survey' | 'comparison';
+
+const questionsView = ref<QuestionsView>('survey');
+const questionsViews = computed<{ value: QuestionsView; label: string }[]>(() => [
+  { value: 'survey', label: $t('surveys.comparison.survey_view') },
+  { value: 'comparison', label: $t('surveys.comparison.title') },
+]);
+
+function showComparison(): void {
+  questionsView.value = 'comparison';
+  currentSection.value = 'questions';
+}
 
 const isPublishFailed = computed(() =>
   props.survey.status === SurveyStatus.Approved && props.survey.sync_status === 'failed',
@@ -290,6 +341,10 @@ const recordFacts = computed<RecordFact[]>(() => {
 
   if (props.survey.template) {
     list.push({ key: 'template', label: $t('surveys.facts.template') });
+  }
+
+  if (props.comparison) {
+    list.push({ key: 'comparison', label: $t('surveys.comparison.fact') });
   }
 
   list.push(

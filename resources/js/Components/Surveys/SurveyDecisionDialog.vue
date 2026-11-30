@@ -9,6 +9,13 @@
       </DialogHeader>
 
       <div class="flex flex-col gap-4">
+        <div v-if="comparison" class="border-y border-border py-3">
+          <p class="mb-1 text-xs font-medium text-muted-foreground">
+            {{ $t('surveys.comparison.title') }}
+          </p>
+          <SurveyComparisonSummary :comparison />
+        </div>
+
         <FormSegmentedControl
           v-model="decision"
           :options="decisionOptions"
@@ -83,6 +90,9 @@ import {
 import { Textarea } from '@/Components/ui/textarea';
 import { statusRoleClasses } from '@/Constants/statuses';
 
+import SurveyComparisonSummary from './comparison/SurveyComparisonSummary.vue';
+import type { SurveyComparisonData } from './comparison/types';
+
 export type SurveyDecisionChoice = 'approved' | 'rejected';
 
 const props = withDefaults(defineProps<{
@@ -91,8 +101,10 @@ const props = withDefaults(defineProps<{
   surveyName: string;
   submission: number;
   initialDecision?: SurveyDecisionChoice;
+  comparison?: SurveyComparisonData | null;
 }>(), {
   initialDecision: 'approved',
+  comparison: null,
 });
 
 const emit = defineEmits<{

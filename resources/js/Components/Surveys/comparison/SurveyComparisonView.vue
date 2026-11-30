@@ -26,7 +26,7 @@
           <h3 :class="['text-base font-semibold', section.status === 'removed' ? 'text-muted-foreground line-through' : 'text-foreground']">
             {{ text(section.title) }}
           </h3>
-          <SurveyComparisonMarks :row="section" :locale />
+          <SurveyComparisonMarks :row="section" :locale :main="comparison.source" />
         </div>
         <SurveyComparisonChanges v-if="section.changes.length > 0" :changes="section.changes" :locale />
       </header>
@@ -43,7 +43,7 @@
             <p :class="['min-w-0 text-sm font-semibold break-words', question.status === 'removed' ? 'text-muted-foreground line-through' : 'text-foreground']">
               {{ text(question.text) || $t('surveys.editor.untitled_question') }}
             </p>
-            <SurveyComparisonMarks :row="question" :locale />
+            <SurveyComparisonMarks :row="question" :locale :main="comparison.source" />
           </div>
           <p class="text-xs text-muted-foreground">
             <span class="font-mono">{{ question.code }}</span> · {{ typeLabel(question.type) }}

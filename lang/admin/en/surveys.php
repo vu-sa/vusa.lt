@@ -465,6 +465,9 @@ return [
     ],
 
     'comparison' => [
+        'fact' => 'Changes from the template',
+        'view' => 'View',
+        'show' => 'Show changes',
         'questions' => 'Questions',
         'sections' => 'Sections',
         'questions_changed' => ':count changed|:count changed',
