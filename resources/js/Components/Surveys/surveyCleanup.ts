@@ -7,7 +7,7 @@ import {
   summarizeRule,
   type Translator,
 } from './surveyFlow';
-import { convertQuestionType } from './surveyTree';
+import { convertQuestionType, keepsAnswers } from './surveyTree';
 import type {
   DependencyNotice,
   EditorQuestion,
@@ -164,6 +164,10 @@ export function ruleValidForQuestion(
   return typeof rule.value === 'string' && validCodes.includes(rule.value);
 }
 
+function checksPresenceOnly(rule: EditorVisibilityRule): boolean {
+  return rule.operator === 'answered' || rule.operator === 'not_answered';
+}
+
 export function dependentsOfTypeChange(
   sections: readonly EditorSection[],
   questionKey: string,
@@ -185,13 +189,14 @@ export function dependentsOfTypeChange(
   };
   convertQuestionType(simulated, nextType, scales);
 
+  const kept = keepsAnswers(source.type, nextType);
   const nextCodes = answerCodesForQuestion(simulated, typeMap);
   const nextCanDecide = Boolean(typeMap[nextType]?.canDecide);
   const notices: DependencyNotice[] = [];
 
   sections.forEach((section, si) => {
     if (section.decidesByKey === questionKey) {
-      const breaksBranch = !nextCanDecide || section.branches.some(branch => !nextCodes.includes(branch.code));
+      const breaksBranch = !nextCanDecide || (!kept && section.branches.length > 0) || section.branches.some(branch => !nextCodes.includes(branch.code));
       if (breaksBranch) {
         notices.push({
           kind: 'branch',
@@ -201,7 +206,7 @@ export function dependentsOfTypeChange(
     }
     for (const question of section.questions) {
       for (const rule of question.visible_if?.rules ?? []) {
-        if (rule.questionKey === questionKey && !ruleValidForQuestion(rule, simulated, typeMap)) {
+        if (rule.questionKey === questionKey && ((!kept && !checksPresenceOnly(rule)) || !ruleValidForQuestion(rule, simulated, typeMap))) {
           notices.push({
             kind: 'rule',
             label: t('surveys.flow.dep_question_rule', {
@@ -220,6 +225,7 @@ export function dependentsOfTypeChange(
 export function cleanDependentsAfterTypeChange(
   sections: EditorSection[],
   questionKey: string,
+  previousType: SurveyQuestionType,
   typeMap: Record<string, QuestionTypeOption>,
 ): void {
   const updated = findQuestionByKey(sections, questionKey);
@@ -227,7 +233,8 @@ export function cleanDependentsAfterTypeChange(
     return;
   }
 
-  const nextCodes = answerCodesForQuestion(updated, typeMap);
+  const kept = keepsAnswers(previousType, updated.type);
+  const nextCodes = kept ? answerCodesForQuestion(updated, typeMap) : [];
   const nextCanDecide = Boolean(typeMap[updated.type]?.canDecide);
 
   for (const section of sections) {
@@ -243,8 +250,42 @@ export function cleanDependentsAfterTypeChange(
     for (const question of section.questions) {
       filterQuestionRules(
         question,
-        rule => rule.questionKey !== questionKey || ruleValidForQuestion(rule, updated, typeMap),
+        rule => rule.questionKey !== questionKey
+          || ((kept || checksPresenceOnly(rule)) && ruleValidForQuestion(rule, updated, typeMap)),
       );
+    }
+  }
+}
+
+export function remapAnswerCodes(
+  sections: EditorSection[],
+  questionKey: string,
+  codes: ReadonlyMap<string, string>,
+): void {
+  const remap = (code: string): string => codes.get(code) ?? code;
+
+  for (const section of sections) {
+    if (section.decidesByKey === questionKey) {
+      for (const branch of section.branches) {
+        branch.code = remap(branch.code);
+      }
+    }
+    for (const rule of section.questions.flatMap(question => question.visible_if?.rules ?? [])) {
+      if (rule.questionKey === questionKey && rule.value !== null) {
+        rule.value = Array.isArray(rule.value) ? rule.value.map(remap) : remap(String(rule.value));
+      }
+    }
+  }
+}
+
+/** Drops whatever names a particular answer of the question; "answered" rules stay. */
+export function cleanAnswerDependents(sections: EditorSection[], questionKey: string): void {
+  for (const section of sections) {
+    if (section.decidesByKey === questionKey) {
+      section.branches = [];
+    }
+    for (const question of section.questions) {
+      filterQuestionRules(question, rule => rule.questionKey !== questionKey || checksPresenceOnly(rule));
     }
   }
 }
@@ -284,22 +325,13 @@ export function followRenamedCodes(
     if (!option && !row) {
       continue;
     }
-    for (const section of sections) {
-      if (option && section.decidesByKey === questionKey) {
-        for (const branch of section.branches.filter(item => item.code === option.from)) {
-          branch.code = option.to;
-        }
-      }
-      const rules = section.questions.flatMap(question => question.visible_if?.rules ?? []);
-      for (const rule of rules.filter(item => item.questionKey === questionKey)) {
-        if (row && rule.row === row.from) {
-          rule.row = row.to;
-        }
-        if (option) {
-          rule.value = Array.isArray(rule.value)
-            ? rule.value.map(code => (code === option.from ? option.to : code))
-            : (rule.value === option.from ? option.to : rule.value);
-        }
+    if (option) {
+      remapAnswerCodes(sections, questionKey, new Map([[option.from, option.to]]));
+    }
+    if (row) {
+      const rules = sections.flatMap(section => section.questions.flatMap(question => question.visible_if?.rules ?? []));
+      for (const rule of rules.filter(item => item.questionKey === questionKey && item.row === row.from)) {
+        rule.row = row.to;
       }
     }
   }

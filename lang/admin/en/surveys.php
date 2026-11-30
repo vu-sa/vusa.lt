@@ -172,6 +172,7 @@ return [
     ],
 
     'actions' => [
+        'detach_template' => 'Keep without the bank link',
         'create' => 'New survey',
         'create_template' => 'New question template',
         'add_question' => 'Add question',
@@ -220,7 +221,7 @@ return [
         'untitled_question' => 'Untitled question',
         'untitled_section' => 'Untitled section',
         'section_eyebrow' => 'Section :number',
-        'section_question_count' => '{0} 0 questions|{1} 1 question|[2,*] :count questions',
+        'section_question_count' => ':count question|:count questions',
         'section_empty' => 'There are no questions in this section yet.',
         'section_title_placeholder' => 'Section title',
         'section_intro_placeholder' => 'Short note shown to respondents before this section’s questions…',
@@ -317,6 +318,7 @@ return [
         'confirm_remove_section_title' => 'Remove section?',
         'confirm_remove_option_title' => 'Remove answer option?',
         'confirm_remove_row_title' => 'Remove statement?',
+        'confirm_replace_scale_title' => 'Change the scale?',
         'confirm_change_type_title' => 'Change question type?',
         'confirm_make_optional_title' => 'Make question optional?',
         'confirm_remove_other_title' => 'Turn off “Other” option?',

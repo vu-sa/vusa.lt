@@ -101,6 +101,7 @@
         @request-remove-option="(idx, apply) => emit('request-remove-option', idx, apply)"
         @request-toggle-other="emit('request-toggle-other', $event)"
         @request-remove-row="emit('request-remove-row', $event)"
+        @request-replace-scale="emit('request-replace-scale', $event)"
       />
 
       <div class="mt-5 flex justify-end border-t border-border pt-3">
@@ -168,5 +169,6 @@ const emit = defineEmits<{
   'request-remove-option': [index: number, apply: () => void];
   'request-toggle-other': [enabled: boolean];
   'request-remove-row': [index: number];
+  'request-replace-scale': [apply: () => void];
 }>();
 </script>

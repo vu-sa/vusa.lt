@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-4xl space-y-5" data-slot="survey-questions-editor">
+  <div class="max-w-4xl space-y-5" data-slot="survey-questions-editor" :inert="form.processing">
     <div
       v-if="!editable"
       class="border-l-2 border-status-neutral-border bg-status-neutral-surface px-4 py-3 text-sm text-muted-foreground"
@@ -79,12 +79,14 @@
     </div>
 
     <div
-      v-if="formErrors.sections"
+      v-if="generalErrors.length > 0"
       role="alert"
       class="border border-status-danger-border bg-status-danger-surface px-4 py-3 text-sm text-status-danger"
       data-testid="questions-general-error"
     >
-      {{ formErrors.sections }}
+      <p v-for="message in generalErrors" :key="message">
+        {{ message }}
+      </p>
     </div>
 
     <div
@@ -162,6 +164,7 @@
         @request-toggle-required="(qi, req) => requestToggleRequired(sectionIndex, qi, req)"
         @request-remove-option="(qi, optIdx, apply) => requestRemoveOption(sectionIndex, qi, optIdx, apply)"
         @request-toggle-other="(qi, enabled) => requestToggleOther(sectionIndex, qi, enabled)"
+        @request-replace-scale="(qi, apply) => requestReplaceScale(sectionIndex, qi, apply)"
         @request-remove-row="(qi, rowIdx) => requestRemoveRow(sectionIndex, qi, rowIdx)"
       />
 
@@ -290,7 +293,7 @@ const {
   errorsForSection, errorsForQuestion, toggleExpand, enterReorderMode, addSection,
   addQuestion, addFromTemplate, updateQuestion, requestRemoveQuestion, requestRemoveSection,
   requestChangeQuestionType, requestToggleRequired, requestRemoveOption, requestToggleOther,
-  requestRemoveRow, moveQuestion, moveSection, confirmPendingAction, discardChanges,
+  requestRemoveRow, requestReplaceScale, moveQuestion, moveSection, confirmPendingAction, discardChanges,
   saveQuestions, confirmLeave,
 } = editor;
 
@@ -332,6 +335,12 @@ function onConfirmOpenChange(open: boolean): void {
     pendingConfirm.value = null;
   }
 }
+
+const FIELD_ERROR = /^sections\.\d+\.(?:title|intro|next|decides_by|branches|questions\.\d+\.)/;
+
+const generalErrors = computed(() => [...new Set(
+  Object.entries(formErrors.value).filter(([key]) => !FIELD_ERROR.test(key)).map(([, message]) => message),
+)]);
 
 watch(isDirty, value => emit('dirtyChange', value), { immediate: true });
 

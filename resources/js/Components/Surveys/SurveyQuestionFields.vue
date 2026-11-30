@@ -1,5 +1,22 @@
 <template>
   <div class="space-y-5" data-slot="survey-question-fields">
+    <div
+      v-if="errors.survey_question_template_id"
+      class="flex flex-wrap items-center justify-between gap-2 border-l-2 border-status-danger bg-status-danger-surface px-3 py-2.5 text-xs text-foreground"
+      data-testid="template-unavailable"
+    >
+      <span>{{ errors.survey_question_template_id }}</span>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        voice="sentence"
+        @click="draft.survey_question_template_id = null"
+      >
+        {{ $t('surveys.actions.detach_template') }}
+      </Button>
+    </div>
+
     <FormFieldWrapper
       :id="`${idPrefix}-question`"
       :label="$t('surveys.fields.question')"
@@ -116,7 +133,7 @@
             :id="`${idPrefix}-number-min`"
             :model-value="draft.number_min ?? ''"
             type="number"
-            :step="draft.is_integer ? '1' : 'any'"
+            step="any"
             variant="surface"
             :disabled
             data-testid="question-number-min"
@@ -133,7 +150,7 @@
             :id="`${idPrefix}-number-max`"
             :model-value="draft.number_max ?? ''"
             type="number"
-            :step="draft.is_integer ? '1' : 'any'"
+            step="any"
             variant="surface"
             :disabled
             data-testid="question-number-max"
@@ -253,6 +270,7 @@ const emit = defineEmits<{
   'request-remove-option': [index: number, apply: () => void];
   'request-toggle-other': [enabled: boolean];
   'request-remove-row': [index: number];
+  'request-replace-scale': [apply: () => void];
 }>();
 
 const typeMap = computed<Record<string, QuestionTypeOption>>(() =>
@@ -334,6 +352,15 @@ function onToggleOther(enabled: boolean): void {
 }
 
 function applyScalePreset(preset: ScalePreset): void {
+  const apply = () => replaceScale(preset);
+  if (props.guardChanges) {
+    emit('request-replace-scale', apply);
+    return;
+  }
+  apply();
+}
+
+function replaceScale(preset: ScalePreset): void {
   const naOption = draft.value.options.at(-1)?.code === NO_OPINION_CODE ? draft.value.options.at(-1)! : null;
   const next = preset.points.map(point => ({ code: point.code, label: emptyLocalizedText(point.label) }));
   if (naOption) {

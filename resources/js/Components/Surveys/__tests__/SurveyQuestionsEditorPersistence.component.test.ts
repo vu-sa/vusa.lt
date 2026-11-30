@@ -251,4 +251,20 @@ describe('SurveyQuestionsEditor reorder, translations, guard and draft storage',
     const { questions } = (form as unknown as { sections: { questions: { id: string | null }[] }[] }).sections[0]!;
     expect(questions.map(question => question.id)).toEqual(['q-new', null]);
   });
+
+  it('keeps the draft dirty when a forbidden save comes back as a redirect with an error', async () => {
+    mountEditor('survey-f', [makeServerSection({ id: 'sec-1', questions: [] })]);
+    await wrapper.get('[data-testid="add-question"]').trigger('click');
+
+    const onSaved = vi.fn();
+    lastCreatedForm().put.mockImplementationOnce((_url: string, options?: Record<string, (value?: unknown) => void>) => {
+      options?.onSuccess?.({ props: { flash: { error: 'Neturi teisės' } } });
+      options?.onFinish?.();
+    });
+    (wrapper.vm as unknown as { saveQuestions: (callback: () => void) => void }).saveQuestions(onSaved);
+    await nextTick();
+
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(wrapper.emitted('dirtyChange')?.at(-1)).toEqual([true]);
+  });
 });

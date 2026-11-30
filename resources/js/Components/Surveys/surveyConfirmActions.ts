@@ -1,12 +1,14 @@
 import { SurveyQuestionType } from '@/Types/enums';
 
-import { OTHER_ANSWER_CODE, OTHER_BOX_CODE } from './questionCodes';
+import { NO_OPINION_CODE, OTHER_ANSWER_CODE, OTHER_BOX_CODE } from './questionCodes';
 import {
+  cleanAnswerDependents,
   cleanDependentsAfterTypeChange,
   cleanOptionDependents,
   cleanRowDependents,
   clearDeciderForQuestion,
   dependentsOfTypeChange,
+  remapAnswerCodes,
   removeQuestionAndCleanDeps,
   removeSectionAndCleanDeps,
 } from './surveyCleanup';
@@ -110,8 +112,9 @@ export function planChangeType(
   }
   const deps = dependentsOfTypeChange(ctx.sections, question.localKey, nextType, ctx.scales, ctx.locale, ctx.typeMap, ctx.t);
   const run = () => {
+    const previousType = question.type;
     convertQuestionType(question, nextType, ctx.scales);
-    cleanDependentsAfterTypeChange(ctx.sections, question.localKey, ctx.typeMap);
+    cleanDependentsAfterTypeChange(ctx.sections, question.localKey, previousType, ctx.typeMap);
   };
   if (deps.length === 0) {
     run();
@@ -166,8 +169,13 @@ export function planRemoveOption(
   }
   const deps = dependentsOfOption(ctx.sections, question.localKey, option.code, ctx.locale, ctx.typeMap, ctx.t);
   const run = () => {
-    apply();
     cleanOptionDependents(ctx.sections, question.localKey, option.code);
+    if (ctx.typeMap[question.type]?.hasScale) {
+      // The points after it move down by one, so what names them follows.
+      const later = question.options.slice(optionIndex + 1).filter(item => item.code !== NO_OPINION_CODE);
+      remapAnswerCodes(ctx.sections, question.localKey, new Map(later.map(item => [item.code, String(Number(item.code) - 1)])));
+    }
+    apply();
   };
   if (deps.length === 0) {
     run();
@@ -178,6 +186,38 @@ export function planRemoveOption(
     description: ctx.t('surveys.flow.confirm_dependents_description'),
     confirmLabel: ctx.t('surveys.flow.confirm_remove_action'),
     items: deps.map(dep => dep.label),
+    run,
+  };
+}
+
+export function planReplaceScale(
+  ctx: ConfirmContext,
+  si: number,
+  qi: number,
+  apply: () => void,
+): PendingConfirmAction | null {
+  const question = ctx.sections[si]?.questions[qi];
+  if (!question) {
+    return null;
+  }
+  const seen = new Set<string>();
+  const items = question.options
+    .flatMap(option => dependentsOfOption(ctx.sections, question.localKey, option.code, ctx.locale, ctx.typeMap, ctx.t))
+    .map(dep => dep.label)
+    .filter(label => !seen.has(label) && seen.add(label));
+  const run = () => {
+    cleanAnswerDependents(ctx.sections, question.localKey);
+    apply();
+  };
+  if (items.length === 0) {
+    run();
+    return null;
+  }
+  return {
+    title: ctx.t('surveys.flow.confirm_replace_scale_title'),
+    description: ctx.t('surveys.flow.confirm_dependents_description'),
+    confirmLabel: ctx.t('surveys.flow.confirm_change_action'),
+    items,
     run,
   };
 }

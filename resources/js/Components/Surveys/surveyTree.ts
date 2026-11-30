@@ -376,6 +376,13 @@ export function createQuestionFromTemplate(
   };
 }
 
+/** Whether a question of the new type still offers the answers it had. */
+export function keepsAnswers(previousType: SurveyQuestionType, nextType: SurveyQuestionType): boolean {
+  return previousType === nextType
+    || (CHOICE_TYPES.has(previousType) && CHOICE_TYPES.has(nextType))
+    || (SCALE_TYPES.has(previousType) && SCALE_TYPES.has(nextType));
+}
+
 /** Keeps compatible data across choice types or across Likert types; otherwise starts clean. */
 export function convertQuestionType<T extends QuestionDraft>(
   draft: T,

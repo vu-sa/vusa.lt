@@ -199,10 +199,10 @@ function sectionBranches(section: EditorSection): { code: string; text: string }
   );
   return section.branches.map(branch => ({
     code: branch.code,
-    text: $t('surveys.flow.branch_line', {
+    text: `${decider.title}. ${$t('surveys.flow.branch_line', {
       answer: choiceLabel.get(branch.code) ?? branch.code,
       destination: summarizeDestination(branch.to, props.sections, props.locale, $t),
-    }),
+    })}`,
   }));
 }
 </script>

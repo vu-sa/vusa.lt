@@ -172,6 +172,7 @@ return [
     ],
 
     'actions' => [
+        'detach_template' => 'Palikti be ryšio su banku',
         'create' => 'Nauja apklausa',
         'create_template' => 'Naujas klausimo šablonas',
         'add_question' => 'Pridėti klausimą',
@@ -220,7 +221,7 @@ return [
         'untitled_question' => 'Be klausimo teksto',
         'untitled_section' => 'Be pavadinimo',
         'section_eyebrow' => ':number skiltis',
-        'section_question_count' => '{0} 0 klausimų|{1} 1 klausimas|[2,9] :count klausimai|[10,*] :count klausimų',
+        'section_question_count' => ':count klausimas|:count klausimai|:count klausimų',
         'section_empty' => 'Šioje skiltyje dar nėra klausimų.',
         'section_title_placeholder' => 'Skilties pavadinimas',
         'section_intro_placeholder' => 'Trumpas paaiškinimas respondentams prieš šios skilties klausimus…',
@@ -317,6 +318,7 @@ return [
         'confirm_remove_section_title' => 'Pašalinti skiltį?',
         'confirm_remove_option_title' => 'Pašalinti atsakymo variantą?',
         'confirm_remove_row_title' => 'Pašalinti teiginį?',
+        'confirm_replace_scale_title' => 'Pakeisti skalę?',
         'confirm_change_type_title' => 'Pakeisti klausimo tipą?',
         'confirm_make_optional_title' => 'Padaryti klausimą neprivalomą?',
         'confirm_remove_other_title' => 'Išjungti variantą „Kita“?',

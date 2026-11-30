@@ -149,6 +149,7 @@
         @request-remove-option="(optIdx, apply) => emit('request-remove-option', questionIndex, optIdx, apply)"
         @request-toggle-other="emit('request-toggle-other', questionIndex, $event)"
         @request-remove-row="emit('request-remove-row', questionIndex, $event)"
+        @request-replace-scale="emit('request-replace-scale', questionIndex, $event)"
       />
     </ol>
     <p v-else class="border-y border-border py-4 text-xs text-muted-foreground" data-testid="section-empty-notice">
@@ -185,7 +186,7 @@
     </div>
 
     <SurveySectionRouting
-      v-if="sections.length >= 2 && sectionIndex < sections.length - 1"
+      v-if="hasRouting"
       v-model:section="section"
       :section-index
       :sections
@@ -269,6 +270,7 @@ const emit = defineEmits<{
   'request-remove-option': [questionIndex: number, optionIndex: number, apply: () => void];
   'request-toggle-other': [questionIndex: number, enabled: boolean];
   'request-remove-row': [questionIndex: number, rowIndex: number];
+  'request-replace-scale': [questionIndex: number, apply: () => void];
 }>();
 
 const introRevealed = ref(false);
@@ -290,6 +292,10 @@ const showIntro = computed(() =>
   || Boolean(section.value.intro.lt.trim() || section.value.intro.en.trim())
   || Boolean(props.sectionErrors.intro || props.sectionErrors['intro.lt'] || props.sectionErrors['intro.en']),
 );
+
+/** A section moved to the end keeps showing a path set earlier, or it would hide there until a section follows it. */
+const hasRouting = computed(() => props.sections.length >= 2
+  && (props.sectionIndex < props.sections.length - 1 || section.value.next.type === 'end' || section.value.branches.length > 0));
 
 const canMoveUp = computed(() => canMoveSection(props.sections, props.sectionIndex, -1, $t));
 const canMoveDown = computed(() => canMoveSection(props.sections, props.sectionIndex, 1, $t));

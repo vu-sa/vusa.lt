@@ -22,6 +22,7 @@
               variant="surface"
               class="flex-1"
               :placeholder="$t('surveys.editor.row_placeholder')"
+              :aria-label="`${$t('surveys.editor.row_placeholder')} ${rowIndex + 1}`"
               :disabled
               :aria-invalid="Boolean(rowError(rowIndex))"
             />
@@ -124,6 +125,7 @@
               variant="surface"
               class="flex-1"
               :placeholder="$t('surveys.editor.point_placeholder')"
+              :aria-label="`${$t('surveys.editor.point_placeholder')} ${point.code}`"
               :disabled
               :aria-invalid="Boolean(optionError(pointIndex))"
             />

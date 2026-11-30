@@ -260,6 +260,7 @@ export interface QuestionDraft {
   is_integer: boolean;
   is_required: boolean;
   visible_if?: EditorVisibleIf | null;
+  survey_question_template_id?: string | null;
 }
 
 export interface EditorQuestion extends QuestionDraft {

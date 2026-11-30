@@ -29,6 +29,7 @@
         <NativeSelect
           v-if="rules.length >= 2"
           :id="`${idPrefix}-visible-match`"
+          :aria-label="$t('surveys.flow.show_only_when')"
           :model-value="visibleIf?.match ?? 'all'"
           :options="matchOptions"
           size="sm"
@@ -51,133 +52,132 @@
           data-testid="visibility-rule-row"
         >
           <div class="min-w-0 flex-1 space-y-2.5">
-          <div class="grid gap-2 sm:grid-cols-12">
-            <div :class="sourceHasRows(rule) ? 'sm:col-span-5' : 'sm:col-span-8'">
-              <NativeSelect
-                :id="`${idPrefix}-rule-${ruleIndex}-question`"
-                :model-value="rule.questionKey"
-                :placeholder="$t('surveys.flow.select_question')"
-                :disabled
-                :error="Boolean(errors[`visible_if.rules.${ruleIndex}.question`])"
-                :aria-label="$t('surveys.flow.rule_question')"
-                data-testid="rule-question-select"
-                @update:model-value="onSourceChange(ruleIndex, String($event ?? ''))"
-              >
-                <optgroup
-                  v-for="group in earlierGroups"
-                  :key="group.sectionKey"
-                  :label="group.sectionLabel"
-                >
-                  <option
-                    v-for="sourceQ in group.questions"
-                    :key="sourceQ.localKey"
-                    :value="sourceQ.localKey"
-                    class="text-foreground"
-                  >
-                    {{ questionOptionLabel(sourceQ) }}
-                  </option>
-                </optgroup>
-              </NativeSelect>
-            </div>
-
-            <div v-if="sourceHasRows(rule)" class="sm:col-span-4">
-              <NativeSelect
-                :id="`${idPrefix}-rule-${ruleIndex}-row`"
-                :model-value="rule.row ?? ''"
-                :options="rowOptionsFor(rule)"
-                :placeholder="$t('surveys.flow.select_row')"
-                :disabled
-                :error="Boolean(errors[`visible_if.rules.${ruleIndex}.row`])"
-                :aria-label="$t('surveys.flow.rule_row')"
-                data-testid="rule-row-select"
-                @update:model-value="updateRule(ruleIndex, { row: $event ? String($event) : null })"
-              />
-            </div>
-
-            <div :class="sourceHasRows(rule) ? 'sm:col-span-3' : 'sm:col-span-4'">
-              <NativeSelect
-                :id="`${idPrefix}-rule-${ruleIndex}-operator`"
-                :model-value="rule.operator"
-                :options="operatorOptionsFor(rule)"
-                :disabled
-                :error="Boolean(errors[`visible_if.rules.${ruleIndex}.operator`])"
-                :aria-label="$t('surveys.flow.rule_operator')"
-                data-testid="rule-operator-select"
-                @update:model-value="onOperatorChange(ruleIndex, String($event) as VisibilityOperator)"
-              />
-            </div>
-
-          </div>
-
-          <div v-if="needsValue(rule.operator)" class="space-y-1">
-            <Input
-              v-if="isNumericSource(rule)"
-              :id="`${idPrefix}-rule-${ruleIndex}-value`"
-              :model-value="typeof rule.value === 'string' ? rule.value : ''"
-              type="number"
-              step="any"
-              variant="surface"
-              :disabled
-              :aria-label="$t('surveys.flow.rule_value')"
-              :aria-invalid="Boolean(errors[`visible_if.rules.${ruleIndex}.value`])"
-              data-testid="rule-value-input"
-              @update:model-value="updateRule(ruleIndex, { value: String($event) })"
-            />
-
-            <div
-              v-else-if="rule.operator === 'any_of'"
-              class="flex flex-wrap gap-x-4 gap-y-2 py-1"
-              data-testid="rule-value-checkboxes"
-            >
-              <label
-                v-for="choice in valueChoicesFor(rule)"
-                :key="choice.code"
-                class="flex min-h-9 cursor-pointer items-center gap-2 text-sm text-foreground"
-              >
-                <Checkbox
-                  :model-value="Array.isArray(rule.value) && rule.value.includes(choice.code)"
+            <div class="grid gap-2 sm:grid-cols-12">
+              <div :class="sourceHasRows(rule) ? 'sm:col-span-5' : 'sm:col-span-8'">
+                <NativeSelect
+                  :id="`${idPrefix}-rule-${ruleIndex}-question`"
+                  :model-value="rule.questionKey"
+                  :placeholder="$t('surveys.flow.select_question')"
                   :disabled
-                  @update:model-value="toggleAnyOfValue(ruleIndex, choice.code, $event === true)"
+                  :error="Boolean(errors[`visible_if.rules.${ruleIndex}.question`])"
+                  :aria-label="$t('surveys.flow.rule_question')"
+                  data-testid="rule-question-select"
+                  @update:model-value="onSourceChange(ruleIndex, String($event ?? ''))"
+                >
+                  <optgroup
+                    v-for="group in earlierGroups"
+                    :key="group.sectionKey"
+                    :label="group.sectionLabel"
+                  >
+                    <option
+                      v-for="sourceQ in group.questions"
+                      :key="sourceQ.localKey"
+                      :value="sourceQ.localKey"
+                      class="text-foreground"
+                    >
+                      {{ questionOptionLabel(sourceQ) }}
+                    </option>
+                  </optgroup>
+                </NativeSelect>
+              </div>
+
+              <div v-if="sourceHasRows(rule)" class="sm:col-span-4">
+                <NativeSelect
+                  :id="`${idPrefix}-rule-${ruleIndex}-row`"
+                  :model-value="rule.row ?? ''"
+                  :options="rowOptionsFor(rule)"
+                  :placeholder="$t('surveys.flow.select_row')"
+                  :disabled
+                  :error="Boolean(errors[`visible_if.rules.${ruleIndex}.row`])"
+                  :aria-label="$t('surveys.flow.rule_row')"
+                  data-testid="rule-row-select"
+                  @update:model-value="updateRule(ruleIndex, { row: $event ? String($event) : null })"
                 />
-                <span>{{ choice.label }}</span>
-              </label>
+              </div>
+
+              <div :class="sourceHasRows(rule) ? 'sm:col-span-3' : 'sm:col-span-4'">
+                <NativeSelect
+                  :id="`${idPrefix}-rule-${ruleIndex}-operator`"
+                  :model-value="rule.operator"
+                  :options="operatorOptionsFor(rule)"
+                  :disabled
+                  :error="Boolean(errors[`visible_if.rules.${ruleIndex}.operator`])"
+                  :aria-label="$t('surveys.flow.rule_operator')"
+                  data-testid="rule-operator-select"
+                  @update:model-value="onOperatorChange(ruleIndex, String($event) as VisibilityOperator)"
+                />
+              </div>
             </div>
 
-            <NativeSelect
-              v-else
-              :id="`${idPrefix}-rule-${ruleIndex}-value`"
-              :model-value="typeof rule.value === 'string' ? rule.value : ''"
-              :options="valueChoicesFor(rule).map(choice => ({ value: choice.code, label: choice.label }))"
-              :placeholder="$t('surveys.flow.select_value')"
-              :disabled
-              :error="Boolean(errors[`visible_if.rules.${ruleIndex}.value`])"
-              :aria-label="$t('surveys.flow.rule_value')"
-              data-testid="rule-value-select"
-              @update:model-value="updateRule(ruleIndex, { value: String($event ?? '') })"
-            />
-          </div>
+            <div v-if="needsValue(rule.operator)" class="space-y-1">
+              <Input
+                v-if="isNumericSource(rule)"
+                :id="`${idPrefix}-rule-${ruleIndex}-value`"
+                :model-value="typeof rule.value === 'string' ? rule.value : ''"
+                type="number"
+                step="any"
+                variant="surface"
+                :disabled
+                :aria-label="$t('surveys.flow.rule_value')"
+                :aria-invalid="Boolean(errors[`visible_if.rules.${ruleIndex}.value`])"
+                data-testid="rule-value-input"
+                @update:model-value="updateRule(ruleIndex, { value: String($event) })"
+              />
 
-          <div v-if="ruleErrors(ruleIndex).length > 0" class="space-y-0.5">
-            <p
-              v-for="(message, errIdx) in ruleErrors(ruleIndex)"
-              :key="errIdx"
-              class="text-xs text-destructive"
-            >
-              {{ message }}
-            </p>
-          </div>
-          </div>
-              <Button
-                v-if="!disabled"
-                type="button"
-                variant="ghost"
-                size="icon-lg"
-                :aria-label="$t('surveys.actions.remove_rule')"
-                data-testid="remove-visibility-rule"
-                @click="removeRule(ruleIndex)"
+              <div
+                v-else-if="rule.operator === 'any_of'"
+                class="flex flex-wrap gap-x-4 gap-y-2 py-1"
+                data-testid="rule-value-checkboxes"
               >
-                <Trash2 class="size-4 text-muted-foreground hover:text-destructive" aria-hidden="true" />
-              </Button>
+                <label
+                  v-for="choice in valueChoicesFor(rule)"
+                  :key="choice.code"
+                  class="flex min-h-9 cursor-pointer items-center gap-2 text-sm text-foreground"
+                >
+                  <Checkbox
+                    :model-value="Array.isArray(rule.value) && rule.value.includes(choice.code)"
+                    :disabled
+                    @update:model-value="toggleAnyOfValue(ruleIndex, choice.code, $event === true)"
+                  />
+                  <span>{{ choice.label }}</span>
+                </label>
+              </div>
+
+              <NativeSelect
+                v-else
+                :id="`${idPrefix}-rule-${ruleIndex}-value`"
+                :model-value="typeof rule.value === 'string' ? rule.value : ''"
+                :options="valueChoicesFor(rule).map(choice => ({ value: choice.code, label: choice.label }))"
+                :placeholder="$t('surveys.flow.select_value')"
+                :disabled
+                :error="Boolean(errors[`visible_if.rules.${ruleIndex}.value`])"
+                :aria-label="$t('surveys.flow.rule_value')"
+                data-testid="rule-value-select"
+                @update:model-value="updateRule(ruleIndex, { value: String($event ?? '') })"
+              />
+            </div>
+
+            <div v-if="ruleErrors(ruleIndex).length > 0" class="space-y-0.5">
+              <p
+                v-for="(message, errIdx) in ruleErrors(ruleIndex)"
+                :key="errIdx"
+                class="text-xs text-destructive"
+              >
+                {{ message }}
+              </p>
+            </div>
+          </div>
+          <Button
+            v-if="!disabled"
+            type="button"
+            variant="ghost"
+            size="icon-lg"
+            :aria-label="$t('surveys.actions.remove_rule')"
+            data-testid="remove-visibility-rule"
+            @click="removeRule(ruleIndex)"
+          >
+            <Trash2 class="size-4 text-muted-foreground hover:text-destructive" aria-hidden="true" />
+          </Button>
         </div>
       </div>
 

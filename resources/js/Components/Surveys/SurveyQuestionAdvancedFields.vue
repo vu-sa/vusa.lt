@@ -58,7 +58,7 @@
                 :disabled
                 :aria-label="`${$t('surveys.fields.option_code')} ${optionIndex + 1}`"
                 data-testid="option-code-input"
-                @change="option.code = ($event.target as HTMLInputElement).value"
+                @change="retypeCode(draft.options, optionIndex, $event)"
               />
               <span class="min-w-0 flex-1 truncate text-xs text-muted-foreground">
                 {{ option.label[locale] || option.label.lt || `${optionIndex + 1}.` }}
@@ -95,7 +95,7 @@
                 :disabled
                 :aria-label="`${$t('surveys.fields.row_code')} ${rowIndex + 1}`"
                 data-testid="row-code-input"
-                @change="row.code = ($event.target as HTMLInputElement).value"
+                @change="retypeCode(draft.rows, rowIndex, $event)"
               />
               <span class="min-w-0 flex-1 truncate text-xs text-muted-foreground">
                 {{ row.label[locale] || row.label.lt || `${rowIndex + 1}.` }}
@@ -125,7 +125,7 @@ import {
   QUESTION_CODE_MAX,
   ROW_CODE_MAX,
 } from './questionCodes';
-import type { QuestionDraft, SurveyLocale } from './types';
+import type { AnswerOption, QuestionDraft, SurveyLocale } from './types';
 
 const draft = defineModel<QuestionDraft>({ required: true });
 
@@ -157,5 +157,18 @@ function onAdvancedToggle(event: Event): void {
   if (details) {
     advancedOpen.value = details.open;
   }
+}
+
+/** Conditions follow a code, so one that another answer already has is put back. */
+function retypeCode(items: AnswerOption[], index: number, event: Event): void {
+  const input = event.target as HTMLInputElement;
+  const item = items[index]!;
+  const code = input.value.trim();
+
+  if (items.some((other, position) => position !== index && other.code.toLowerCase() === code.toLowerCase())) {
+    input.value = item.code;
+    return;
+  }
+  item.code = code;
 }
 </script>

@@ -12,6 +12,7 @@ import {
   planRemoveQuestion,
   planRemoveRow,
   planRemoveSection,
+  planReplaceScale,
   planToggleOther,
   planToggleRequired,
 } from './surveyConfirmActions';
@@ -112,18 +113,21 @@ export function useSurveyEditor(options: UseSurveyEditorOptions) {
 
   watch(() => codesByQuestion(sections.value), (after, before) => followRenamedCodes(sections.value, before, after));
 
+  function storeDraft(): void {
+    writeStoredDraft(toValue(options.surveyId), {
+      version: 2,
+      baseServerSignature: baseServerSignature.value,
+      sections: serializeSections(sections.value, typeMap.value),
+    });
+  }
+
   watch([currentSnapshot, isDirty], ([, dirty]) => {
-    const surveyId = toValue(options.surveyId);
     if (dirty) {
-      writeStoredDraft(surveyId, {
-        version: 2,
-        baseServerSignature: baseServerSignature.value,
-        sections: serializeSections(sections.value, typeMap.value),
-      });
+      storeDraft();
     }
     else {
       restoredFromDraft.value = false;
-      clearStoredDraft(surveyId);
+      clearStoredDraft(toValue(options.surveyId));
     }
   });
 
@@ -290,6 +294,9 @@ export function useSurveyEditor(options: UseSurveyEditorOptions) {
   }
 
   function discardChanges(): void {
+    if (form.processing) {
+      return;
+    }
     const fresh = toEditorSections(toValue(options.initialSections));
     sections.value = fresh;
     savedSnapshot.value = positionalSnapshot(fresh, typeMap.value);
@@ -306,7 +313,8 @@ export function useSurveyEditor(options: UseSurveyEditorOptions) {
     void nextTick(() => {
       const el = document.querySelector<HTMLElement>(selector);
       el?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-      el?.focus?.();
+      const control = el?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? el?.querySelector<HTMLElement>('input, textarea, select, button');
+      (control ?? el)?.focus?.();
     });
   }
 
@@ -358,7 +366,11 @@ export function useSurveyEditor(options: UseSurveyEditorOptions) {
 
     form.put(route('surveys.syncQuestions', toValue(options.surveyId)), {
       preserveScroll: true,
-      onSuccess: () => {
+      onSuccess: (page) => {
+        // A forbidden save comes back as a redirect with an error message, which Inertia calls a success.
+        if ((page as { props?: { flash?: { error?: string | null } } } | undefined)?.props?.flash?.error) {
+          return;
+        }
         const incoming = toValue(options.initialSections);
         adoptServerIds(sections.value, savedLayout, incoming);
         baseServerSignature.value = serverTreeSignature(incoming);
@@ -366,6 +378,9 @@ export function useSurveyEditor(options: UseSurveyEditorOptions) {
         if (!isDirty.value) {
           restoredFromDraft.value = false;
           clearStoredDraft(toValue(options.surveyId));
+        }
+        else {
+          storeDraft();
         }
         onSaved?.();
       },
@@ -419,6 +434,9 @@ export function useSurveyEditor(options: UseSurveyEditorOptions) {
     },
     requestRemoveOption: (si: number, qi: number, optionIndex: number, apply: () => void) => {
       pendingConfirm.value = planRemoveOption(confirmCtx(), si, qi, optionIndex, apply);
+    },
+    requestReplaceScale: (si: number, qi: number, apply: () => void) => {
+      pendingConfirm.value = planReplaceScale(confirmCtx(), si, qi, apply);
     },
     requestToggleOther: (si: number, qi: number, enabled: boolean) => {
       pendingConfirm.value = planToggleOther(confirmCtx(), si, qi, enabled);
