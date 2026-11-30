@@ -173,7 +173,7 @@ return new class extends Migration
         ],
         'saziningai-sirdis' => [
             'name' => ['lt' => 'Sąžiningai širdis', 'en' => 'Sąžiningai heart'],
-            'description' => ['lt' => 'Širdis su ranka iš akcijos „Sąžiningai“ ženklo.', 'en' => 'A heart with a hand from the Sąžiningai ("Honestly") campaign sign.'],
+            'description' => ['lt' => 'Širdis su ranka iš programos „Sąžiningai“ ženklo.', 'en' => 'A heart with a hand from the Sąžiningai ("Honestly") program sign.'],
             'hung_line' => ['lt' => 'pakabino „Sąžiningai“ širdį', 'en' => 'hung the Sąžiningai heart'],
         ],
         'debatai' => [
@@ -182,9 +182,9 @@ return new class extends Migration
             'hung_line' => ['lt' => 'pakabino debatų klubo ženklą', 'en' => 'hung the Debate Society sign'],
         ],
         'siff' => [
-            'name' => ['lt' => 'SIFF jautis', 'en' => 'SIFF bull'],
-            'description' => ['lt' => 'Mėlynas jautis iš SIFF ženklo.', 'en' => 'The blue bull from the SIFF sign.'],
-            'hung_line' => ['lt' => 'pakabino SIFF jautį', 'en' => 'hung the SIFF bull'],
+            'name' => ['lt' => 'VU SIF jautis', 'en' => 'SIF bull'],
+            'description' => ['lt' => 'Mėlynas jautis iš SIF ženklo.', 'en' => 'The blue bull from the SIF sign.'],
+            'hung_line' => ['lt' => 'pakabino SIF jautį', 'en' => 'hung the SIF bull'],
         ],
         'smms' => [
             'name' => ['lt' => 'SMMS kubai', 'en' => 'SMMS cubes'],
@@ -223,7 +223,7 @@ return new class extends Migration
         ],
         'be-etikeciu' => [
             'name' => ['lt' => 'Be etikečių žirklės', 'en' => 'Be etikečių scissors'],
-            'description' => ['lt' => 'Spalvotos žirklės iš akcijos „Be etikečių“ ženklo.', 'en' => 'The colourful scissors from the Be etikečių ("No labels") campaign sign.'],
+            'description' => ['lt' => 'Spalvotos žirklės iš programos „Be etikečių“ ženklo.', 'en' => 'The colourful scissors from the Be etikečių ("No labels") program.'],
             'hung_line' => ['lt' => 'pakabino „Be etikečių“ žirkles', 'en' => 'hung the Be etikečių scissors'],
         ],
     ];
