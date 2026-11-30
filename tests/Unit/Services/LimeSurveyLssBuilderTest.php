@@ -3,7 +3,7 @@
 use App\Enums\SurveyQuestionType;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
-use App\Services\LimeSurveyLssBuilder;
+use App\Services\LimeSurvey\LimeSurveyLssBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);

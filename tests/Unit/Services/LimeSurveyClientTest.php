@@ -1,7 +1,7 @@
 <?php
 
-use App\Exceptions\LimeSurveyException;
-use App\Services\LimeSurveyClient;
+use App\Services\LimeSurvey\LimeSurveyException;
+use App\Services\LimeSurvey\LimeSurveyClient;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 

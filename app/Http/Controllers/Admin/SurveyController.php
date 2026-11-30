@@ -17,7 +17,7 @@ use App\Jobs\SyncSurveyStatsJob;
 use App\Models\Survey;
 use App\Models\SurveyQuestionTemplate;
 use App\Services\ApprovalService;
-use App\Services\LimeSurveyClient;
+use App\Services\LimeSurvey\LimeSurveyClient;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\TanstackTableService;
 use Illuminate\Http\RedirectResponse;

@@ -252,6 +252,54 @@ services:
             test: ["CMD-SHELL", "pg_isready -U mailman -d mailman"]
             retries: 5
             timeout: 5s
+    # Apklausos: a local LimeSurvey 7. Opt-in: add "limesurvey" to COMPOSE_PROFILES in .env, then
+    # `sail up -d` and docker/limesurvey/seed.sh.
+    limesurvey:
+        image: 'martialblog/limesurvey:7.12.0-261124-apache'
+        profiles: [limesurvey]
+        ports:
+            - '${FORWARD_LIMESURVEY_PORT:-8096}:8080'
+        environment:
+            DB_TYPE: mysql
+            DB_HOST: limesurvey-db
+            DB_NAME: limesurvey
+            DB_USERNAME: limesurvey
+            DB_PASSWORD: limesurvey
+            # The image defaults to MyISAM, which cannot roll back a failed import.
+            DB_MYSQL_ENGINE: InnoDB
+            ADMIN_USER: '${LIMESURVEY_RPC_USER:-vusa-app}'
+            ADMIN_PASSWORD: '${LIMESURVEY_RPC_PASSWORD:-vusa-local}'
+            ADMIN_NAME: 'VU SA'
+            ADMIN_EMAIL: it@vusa.lt
+            # Throwaway keys: without fixed ones every new container would generate its own.
+            ENCRYPT_NONCE: 62e30c44143720a8f877c23e738fec58a16226d5c2910a0a
+            ENCRYPT_SECRET_BOX_KEY: 62e30c44143720a8f877c23e738fec58a16226d5c2910a0a5a55fc4daa4d9767
+            PUBLIC_URL: '${LIMESURVEY_PUBLIC_URL:-http://localhost:8096}'
+            TZ: Europe/Vilnius
+        volumes:
+            - 'sail-limesurvey-upload:/var/www/html/upload'
+            - './docker/limesurvey/theme/vusa:/var/www/html/upload/themes/survey/vusa:ro'
+        depends_on:
+            limesurvey-db:
+                condition: service_healthy
+        networks:
+            - sail
+    limesurvey-db:
+        image: 'mariadb:10.11'
+        profiles: [limesurvey]
+        environment:
+            MYSQL_DATABASE: limesurvey
+            MYSQL_USER: limesurvey
+            MYSQL_PASSWORD: limesurvey
+            MYSQL_ROOT_PASSWORD: limesurvey
+        volumes:
+            - 'sail-limesurvey-db:/var/lib/mysql'
+        networks:
+            - sail
+        healthcheck:
+            test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+            retries: 10
+            timeout: 5s
 networks:
     sail:
         driver: bridge
@@ -271,4 +319,8 @@ volumes:
     sail-mailman-web:
         driver: local
     sail-mailman-db:
+        driver: local
+    sail-limesurvey-upload:
+        driver: local
+    sail-limesurvey-db:
         driver: local

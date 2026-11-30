@@ -4,7 +4,7 @@ namespace App\Jobs;
 
 use App\Enums\SurveyStatus;
 use App\Models\Survey;
-use App\Services\LimeSurveyClient;
+use App\Services\LimeSurvey\LimeSurveyClient;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

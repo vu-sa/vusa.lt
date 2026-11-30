@@ -3,10 +3,10 @@
 namespace App\Jobs;
 
 use App\Enums\SurveyStatus;
-use App\Exceptions\LimeSurveyException;
+use App\Services\LimeSurvey\LimeSurveyException;
 use App\Models\Survey;
-use App\Services\LimeSurveyClient;
-use App\Services\LimeSurveyLssBuilder;
+use App\Services\LimeSurvey\LimeSurveyClient;
+use App\Services\LimeSurvey\LimeSurveyLssBuilder;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

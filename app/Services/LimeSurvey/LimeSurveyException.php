@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Exceptions;
+namespace App\Services\LimeSurvey;
 
 /**
  * Raised when a LimeSurvey RemoteControl call that the user explicitly asked for fails.

@@ -1,12 +1,12 @@
 <?php
 
 use App\Enums\SurveyStatus;
-use App\Exceptions\LimeSurveyException;
+use App\Services\LimeSurvey\LimeSurveyException;
 use App\Jobs\PublishSurveyToLimeSurveyJob;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
-use App\Services\LimeSurveyClient;
-use App\Services\LimeSurveyLssBuilder;
+use App\Services\LimeSurvey\LimeSurveyClient;
+use App\Services\LimeSurvey\LimeSurveyLssBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;

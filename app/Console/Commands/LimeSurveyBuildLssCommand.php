@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Survey;
-use App\Services\LimeSurveyLssBuilder;
+use App\Services\LimeSurvey\LimeSurveyLssBuilder;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
