@@ -86,6 +86,7 @@ describe('CalendarForm.vue — create tenant default', () => {
       global: { stubs: {
         FormPage: { emits: ['submit'], template: `<form @submit.prevent="$emit('submit')"><slot name="aside" /></form>` },
         FormPanel: { template: '<section><slot /></section>' },
+        ContentPublishPanel: { template: '<div><slot /></div>' },
         FormFieldWrapper: { template: '<div><slot /></div>' },
         NativeSelect: false,
       } },
@@ -520,5 +521,120 @@ describe('CalendarForm.vue — event type from title', () => {
     await wrapper.vm.$nextTick();
 
     expect(vm.form.event_type_id).toBe(2);
+  });
+});
+
+describe('CalendarForm.vue — optional fields', () => {
+  let wrapper: ReturnType<typeof mount>;
+
+  function createWrapper(calendar: Record<string, unknown> = {}, props: Record<string, unknown> = {}) {
+    return mount(CalendarForm, {
+      shallow: true,
+      props: {
+        calendar: { id: 5, title: { lt: 'Renginys', en: '' }, date: '2026-05-01 10:00:00', ...calendar } as unknown as CalendarEventForm,
+        eventTypes: [],
+        assignableTenants: [],
+        submitUrl: '/mano/calendar/5',
+        submitMethod: 'patch',
+        ...props,
+      },
+      global: { stubs: {
+        FormPage: { template: '<div><slot /><slot name="aside" /></div>' },
+        FormPanel: { name: 'FormPanel', props: ['title', 'collapsible', 'summary', 'invalid'], template: '<section><slot /></section>' },
+        ContentPublishPanel: { template: '<div data-testid="publish"><slot /></div>' },
+        FormFieldWrapper: { props: ['id', 'hint'], template: '<div :data-field="id"><slot /></div>' },
+        FormFillActions: false,
+        FillActionButton: false,
+        Button: { template: '<button type="button"><slot /></button>' },
+        CalendarGalleryField: { template: '<div data-field="images" />' },
+        Input: { props: ['modelValue'], template: '<input>' },
+      } },
+    });
+  }
+
+  const hasField = (id: string) => wrapper.find(`[data-field="${id}"]`).exists();
+
+  afterEach(() => wrapper?.unmount());
+
+  it.each(['images', 'cto_url', 'facebook_url'])('reveals %s with its own button', async (field) => {
+    wrapper = createWrapper();
+    expect(hasField(field)).toBe(false);
+
+    await wrapper.get(`[data-testid="form-fill-${field}"]`).trigger('click');
+
+    expect(hasField(field)).toBe(true);
+    expect(wrapper.find(`[data-testid="form-fill-${field}"]`).exists()).toBe(false);
+    expect(wrapper.findAll('[data-slot="form-fill-actions"] li')).toHaveLength(2);
+  });
+
+  it('shows filled fields without a button, whichever language holds the link', () => {
+    wrapper = createWrapper({
+      end_date: '2026-05-01 12:00:00',
+      cto_url: { lt: '', en: 'https://example.test' },
+      facebook_url: 'https://facebook.com/events/1',
+      images: [{ id: 1, url: '/a.jpg' }],
+    });
+
+    expect(['end_date', 'cto_url', 'facebook_url', 'images'].every(hasField)).toBe(true);
+    expect(wrapper.find('[data-slot="form-fill-actions"]').exists()).toBe(false);
+  });
+
+  it('reveals the end date and keeps it once emptied', async () => {
+    wrapper = createWrapper();
+    await wrapper.get('[data-testid="calendar-add-end"]').trigger('click');
+    expect(hasField('end_date')).toBe(true);
+
+    const vm = wrapper.vm as unknown as { form: { end_date: string | null } };
+    vm.form.end_date = null;
+    await wrapper.vm.$nextTick();
+    expect(hasField('end_date')).toBe(true);
+  });
+
+  it('opens a hidden field that fails validation', async () => {
+    wrapper = createWrapper();
+    const vm = wrapper.vm as unknown as { form: { errors: Record<string, string> } };
+    vm.form.errors = { 'cto_url.lt': 'Netinkama nuoroda' };
+    await wrapper.vm.$nextTick();
+
+    expect(hasField('cto_url')).toBe(true);
+  });
+
+  it.each([
+    ['read-only forms', { readOnly: true }],
+    ['a meeting-owned time', { meeting: { id: 'm1', title: 'Posėdis', start_time: '', trashed: false, agenda_items_count: 0, institution_name: null } }],
+  ])('offers no end date in %s', (_, props) => {
+    wrapper = createWrapper({}, props);
+
+    expect(wrapper.find('[data-testid="calendar-add-end"]').exists()).toBe(false);
+  });
+
+  it('offers no fill buttons to a read-only viewer', () => {
+    wrapper = createWrapper({}, { readOnly: true });
+
+    expect(wrapper.find('[data-slot="form-fill-actions"]').exists()).toBe(false);
+  });
+
+  it('hides the address of a remote event but keeps its value', async () => {
+    wrapper = createWrapper({ location: { lt: 'Universiteto g. 3', en: '' } });
+    expect(wrapper.find('input#location').exists()).toBe(true);
+
+    const vm = wrapper.vm as unknown as { isRemote: boolean; form: { location: { lt: string }; is_remote: boolean } };
+    vm.isRemote = true;
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.find('input#location').exists()).toBe(false);
+    expect(vm.form).toMatchObject({ is_remote: true, location: { lt: 'Universiteto g. 3' } });
+  });
+
+  it('keeps the type with publishing and collapses the two settings panels', () => {
+    wrapper = createWrapper({ organizer: { lt: 'VU SA MIF', en: '' }, is_international: false });
+
+    expect(wrapper.find('[data-testid="publish"] [data-field="event_type"]').exists()).toBe(true);
+    const panels = wrapper.findAllComponents({ name: 'FormPanel' });
+    expect(panels.map(panel => [panel.props('title'), panel.props('collapsible')])).toEqual([
+      ['Renginio nustatymai', ''],
+      ['Papildomi nustatymai', ''],
+    ]);
+    expect(panels.map(panel => panel.props('summary'))[0]).toBe('VU SA MIF · Tik LT');
   });
 });

@@ -90,4 +90,31 @@ describe('PermalinkField.vue', () => {
     expect(wrapper.emitted('update:permalink')).toHaveLength(1);
     expect(wrapper.emitted('update:permalink')![0]).toEqual(['new-permalink']);
   });
+
+  describe('collapsible', () => {
+    it('shows only the address until the link is edited', async () => {
+      wrapper = createWrapper({ collapsible: true });
+
+      expect(wrapper.find('input').exists()).toBe(false);
+      expect(wrapper.get('[data-testid="permalink-collapsed"]').text()).toContain('www.vusa.test/test-permalink');
+
+      await wrapper.get('[data-testid="permalink-edit"]').trigger('click');
+
+      expect(wrapper.find('input').exists()).toBe(true);
+    });
+
+    it('offers no editing when disabled', () => {
+      wrapper = createWrapper({ collapsible: true, disabled: true });
+
+      expect(wrapper.find('[data-testid="permalink-edit"]').exists()).toBe(false);
+    });
+
+    it('opens on an invalid permalink and stays open once it is corrected', async () => {
+      wrapper = createWrapper({ collapsible: true });
+      await wrapper.setProps({ invalid: true });
+      await wrapper.setProps({ invalid: false });
+
+      expect(wrapper.find('input').exists()).toBe(true);
+    });
+  });
 });

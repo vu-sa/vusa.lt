@@ -410,7 +410,7 @@ class InstitutionPresenter
             : null;
     }
 
-    /** @return array{data: list<array{id: string, campaigns: array<string, list<array{id: string, campaign_type: InstitutionActivityCampaign, requester: string|null, automatic: bool, recipient: string|null, period_start: string, period_end: string|null, legacy: bool, note: string|null, answer: InstitutionActivityAnswer|null, created_at: string|null, answered_at: string|null, resolved_at: string|null, expires_at: string, resolution_source: string|null, resolved_by: string|null, status: 'pending'|'answered'|'resolved'|'expired', meetings: list<array{id: string, date: string, url: string|null}>, check_ins: list<array{id: string, start: string, end: string}>}>>}>, next_page: int|null} */
+    /** @return array{data: list<array{id: string, campaigns: array<string, list<array{id: string, campaign_type: InstitutionActivityCampaign, requester: string|null, requester_person: array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null}|null, automatic: bool, recipient: string|null, recipient_person: array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null}|null, period_start: string, period_end: string|null, legacy: bool, note: string|null, answer: InstitutionActivityAnswer|null, created_at: string|null, answered_at: string|null, resolved_at: string|null, expires_at: string, resolution_source: string|null, resolved_by: string|null, resolved_by_person: array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null}|null, resolved_by_request_id: string|null, status: 'pending'|'answered'|'resolved'|'expired', meetings: list<array{id: string, date: string, url: string|null, start_time?: string, type?: string|null}>, check_ins: list<array{id: string, start: string, end: string}>}>>}>, next_page: int|null} */
     public static function activityRequests(Institution $institution, User $user, int $page): array
     {
         $history = app(GetInstitutionActivityRequestHistory::class)->execute($institution, $user, $page);
@@ -424,8 +424,10 @@ class InstitutionPresenter
                         'id' => $row['id'],
                         'campaign_type' => InstitutionActivityCampaign::from($row['campaign_type']),
                         'requester' => $row['requester'],
+                        'requester_person' => $row['requester_person'],
                         'automatic' => $row['automatic'],
                         'recipient' => $row['recipient'],
+                        'recipient_person' => $row['recipient_person'],
                         'period_start' => $row['period_start'],
                         'period_end' => $row['period_end'],
                         'legacy' => $row['legacy'],
@@ -437,6 +439,8 @@ class InstitutionPresenter
                         'expires_at' => $row['expires_at'],
                         'resolution_source' => $row['resolution_source'],
                         'resolved_by' => $row['resolved_by'],
+                        'resolved_by_person' => $row['resolved_by_person'],
+                        'resolved_by_request_id' => $row['resolved_by_request_id'],
                         'status' => $row['status'],
                         'meetings' => $row['meetings'],
                         'check_ins' => $row['check_ins'],

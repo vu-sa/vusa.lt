@@ -2,14 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Actions\Calendar\ResolveCalendarPermalink;
 use App\Enums\CalendarHeroStyleEnum;
 use App\Http\Requests\Concerns\HasImageValidation;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\Calendar;
 use App\Rules\SafeUrl;
 use App\Rules\SoftDeleteRules;
-use App\Services\PublicUrlService;
-use App\Support\LocalizedRouteSlugs;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -106,25 +105,8 @@ class CalendarRequest extends FormRequest
         }
     }
 
-    protected function permalinkAvailable(string $locale, string $value, string $year): bool
+    private function permalinkAvailable(string $locale, string $value, string $year): bool
     {
-        $query = Calendar::withTrashed()
-            ->whereYear('date', $year)
-            ->where("permalink->{$locale}", $value);
-
-        $current = $this->route('calendar');
-
-        if ($current instanceof Calendar) {
-            $query->whereKeyNot($current);
-        }
-
-        if ($query->exists()) {
-            return false;
-        }
-
-        $url = LocalizedRouteSlugs::route('calendar.show', ['year' => $year, 'permalink' => $value], $locale);
-        $exceptId = $current instanceof Calendar ? $current->id : null;
-
-        return ! app(PublicUrlService::class)->isRetiredByAnother($url, (new Calendar)->getMorphClass(), $exceptId);
+        return app(ResolveCalendarPermalink::class)->isAvailable($value, $locale, $year, $this->calendar());
     }
 }

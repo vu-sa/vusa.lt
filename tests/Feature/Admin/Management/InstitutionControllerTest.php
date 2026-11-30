@@ -491,6 +491,8 @@ describe('authorized access', function (): void {
                     ->where('activityRequests.data.0.id', $history->send_id)
                     ->where('activityRequests.data.0.campaigns.activity_confirmation.0.campaign_type', 'activity_confirmation')
                     ->where('activityRequests.data.0.campaigns.activity_confirmation.0.answer', null)
+                    ->where('activityRequests.data.0.campaigns.activity_confirmation.0.recipient_person.id', $history->recipient_id)
+                    ->has('activityRequests.data.0.campaigns.activity_confirmation.0.recipient_person.profile_photo_path')
                     ->whereType('activityRequests.data.0.campaigns.activity_confirmation.0.automatic', 'boolean')
                     ->where('activityRequests.next_page', null)));
     })->with([

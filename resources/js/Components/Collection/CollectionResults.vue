@@ -132,7 +132,7 @@
                   :key="cell.id"
                   :class="[
                     cell.column.id === SELECT_COLUMN_ID ? 'w-12' : columnOf(cell.column.id)?.class,
-                    cell.column.id === ACTIONS_COLUMN_ID ? ['sticky right-0 z-10 whitespace-nowrap text-right', hasHiddenColumns && ['bg-background/70 group-hover:bg-secondary/70 group-data-[state=selected]:bg-secondary/70', STUCK], actionsColumnWidth] : '',
+                    cell.column.id === ACTIONS_COLUMN_ID ? ['sticky right-0 z-10 whitespace-nowrap text-right transition-colors', hasHiddenColumns && ['bg-background/70 group-hover:bg-secondary/70 group-data-[state=selected]:bg-secondary/70', STUCK], actionsColumnWidth] : '',
                   ]"
                 >
                   <Checkbox

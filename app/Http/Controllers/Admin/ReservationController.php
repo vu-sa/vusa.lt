@@ -13,17 +13,14 @@ use App\Http\Requests\ShowReservationRequest;
 use App\Http\Requests\StoreReservationRequest;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Reservation;
-use App\Models\Resource;
 use App\Notifications\AssignedToResourceNotification;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\Reservations\ReservationPresenter;
-use App\Services\Reservations\ResourcePresenter;
 use App\Services\TanstackTableService;
 /* use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests; */
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class ReservationController extends AdminController
@@ -149,8 +146,6 @@ class ReservationController extends AdminController
     {
         $this->authorize('view', [Reservation::class, $reservation, $this->authorizer]);
 
-        $modelName = Str::of(class_basename($reservation))->camel()->plural();
-
         $dateTimeRange = [
             'start' => $request->validated('dateTimeRange.start') ?? $reservation->start_time,
             'end' => $request->validated('dateTimeRange.end') ?? $reservation->end_time,
@@ -160,48 +155,24 @@ class ReservationController extends AdminController
 
         $user = $request->user();
 
-        $reservation->load('users', 'resources.media', 'resources.tenant');
-        LoadReservationResourceApprovals::execute([$reservation], ['approvals.user', 'approvals.revertedBy']);
+        $reservation->load('users:id,name,email,phone,profile_photo_path', 'resources.media', 'resources.tenant:id,shortname');
+        LoadReservationResourceApprovals::execute([$reservation], ['approvals.user:id,name,profile_photo_path', 'approvals.revertedBy:id,name,profile_photo_path']);
 
         return Inertia::render('Admin/Reservations/ShowReservation', [
-            'reservation' => [
-                ...$reservation->toArray(),
-                'resources' => $reservation->resources->map(function ($resource) use ($reservation, $user) {
-
-                    // This is used to update the left capacity of resources already attached to the reservation
-                    $capacityAtDateTimeRange = $resource->getCapacityAtDateTimeRange($reservation->start_time, $reservation->end_time);
-
-                    return [
-                        ...$resource->toArray(),
-                        'managers' => ResourcePresenter::managers($resource),
-                        'pivot' => $resource->pivot->append('approvable')->toArray(),
-                        'lowestCapacityAtDateTimeRange' => $resource->lowestCapacityAtDateTimeRange($capacityAtDateTimeRange),
-                        // Per resource: `resources.update.padalinys` is tenant-scoped, so one flag would be wrong.
-                        'can_edit' => $user->can('update', $resource),
-                    ];
-                }),
-            ],
+            'reservation' => ReservationPresenter::record($reservation, $user, $this->authorizer),
             // The same payload the collection page reads, so a row's approve / reject / backtrack /
             // cancel flags cannot disagree with the list the user came from.
             'decisionTarget' => ReservationPresenter::tableRows([$reservation], $user, $this->authorizer)[0],
             'can' => [
                 'update' => $user->can('update', $reservation),
                 'delete' => $user->can('delete', $reservation),
+                'addUsers' => $user->can('addUsers', $reservation),
             ],
-            'allResources' => Inertia::optional(fn () => Resource::query()->with('tenant')->select(['id', 'name', 'is_reservable', 'capacity', 'tenant_id'])->get()->map(function ($resource) use ($dateTimeRange, $exceptResources, $exceptReservations) {
-
-                $capacityAtDateTimeRange = $resource->getCapacityAtDateTimeRange($dateTimeRange['start'], $dateTimeRange['end'], $exceptReservations, $exceptResources);
-
-                return [
-                    ...$resource->toArray(),
-                    'tenant' => [
-                        'id' => $resource->tenant->id,
-                        'shortname' => __($resource->tenant->shortname),
-                    ],
-                    'capacityAtDateTimeRange' => $capacityAtDateTimeRange,
-                    'lowestCapacityAtDateTimeRange' => $resource->lowestCapacityAtDateTimeRange($capacityAtDateTimeRange),
-                ];
-            })),
+            'allResources' => Inertia::optional(fn () => ReservationPresenter::availableResources(
+                $dateTimeRange,
+                $exceptReservations,
+                $exceptResources,
+            )),
         ]);
     }
 

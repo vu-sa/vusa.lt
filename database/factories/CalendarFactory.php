@@ -48,7 +48,7 @@ class CalendarFactory extends Factory
     }
 
     /**
-     * A remote event: no map, no address to geocode.
+     * A remote event: no address.
      */
     public function remote(): static
     {

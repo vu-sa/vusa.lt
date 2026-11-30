@@ -11,6 +11,8 @@
  * (`created`, `reserved`, or `lent`) whose reserved time window has already passed.
  */
 
+import { parseDate } from '@/Utils/dateTime';
+
 export type ReservationResourceState
   = | 'created'
     | 'reserved'
@@ -334,18 +336,42 @@ export function matchesStatusFilter(
   return hasState(reservation, filter, options);
 }
 
+const PRIMARY_ACTION_LABEL_KEYS: Record<ReservationResourceState, string> = {
+  created: 'reservations.actions.approve',
+  reserved: 'reservations.actions.hand_over',
+  lent: 'reservations.actions.mark_returned',
+  returned: 'reservations.actions.approve',
+  rejected: 'reservations.actions.approve',
+  cancelled: 'reservations.actions.approve',
+};
+
+/** Translation key for the verb that advances an item from the given state to its next stage. */
+export function getPrimaryActionLabelKey(state: ReservationResourceState): string {
+  return PRIMARY_ACTION_LABEL_KEYS[state] ?? 'reservations.actions.approve';
+}
+
+/** Whether a reservation starts within the next `hours` (default 48h) and has not yet started. */
+export function isReservationStartingSoon(
+  reservation: Pick<DashboardReservation, 'start_time'>,
+  hours = 48,
+  now: Date = new Date(),
+): boolean {
+  const start = parseDate(reservation.start_time);
+
+  return start !== null && start >= now && start.getTime() <= now.getTime() + hours * 60 * 60 * 1000;
+}
+
 /**
- * The dot colour that stands for each status across the page — the KPI tiles and the status
- * dropdown use the same one, so a selected filter is recognisable at a glance rather than only
- * from a subtle background change.
+ * The dot colour that stands for each status across the page — mapped to the shared admin status
+ * tokens so light and dark themes stay consistent with StatusBadge and StatusText.
  */
 const STATUS_DOT_CLASSES: Record<ReservationRowStatus, string> = {
-  created: 'bg-amber-500',
-  reserved: 'bg-sky-500',
-  lent: 'bg-zinc-900 dark:bg-zinc-100',
-  returned: 'bg-emerald-500',
-  rejected: 'bg-rose-600',
-  cancelled: 'bg-zinc-400',
+  created: 'bg-status-info',
+  reserved: 'bg-status-success',
+  lent: 'bg-status-progress',
+  returned: 'bg-status-neutral',
+  rejected: 'bg-status-danger',
+  cancelled: 'bg-status-neutral',
 };
 
 export function getStatusDotClass(status: ReservationRowStatus): string {

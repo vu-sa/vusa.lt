@@ -68,7 +68,8 @@ export function useCollectionRecordActions(options: RecordActionOptions) {
       });
     }
     else if (kind === 'duplicate') {
-      router.post(route(`${options.routePrefix}.duplicate`, id));
+      // The redirect may land on this same list, whose source reads its rows and sort only on mount.
+      router.post(route(`${options.routePrefix}.duplicate`, id), {}, { preserveState: 'errors' });
     }
     else if (kind === 'delete' || kind === 'forceDelete') {
       pending.value = { kind, id, name, blockedReason };

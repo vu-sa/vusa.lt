@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Rezervacijos
-last_reviewed: 2026-11-20
+last_reviewed: 2026-11-29
 tests:
   - tests/Feature/Responsibilities/ReservationHandlingTest.php
   - tests/Feature/Tasks/Subscribers/ApprovalTaskSubscriberTest.php
@@ -15,7 +15,10 @@ tests:
   - tests/Feature/Tasks/Subscribers/ReservationTaskSubscriberTest.php
   - resources/js/Components/Reservations/__tests__/ReservationCart.component.test.ts
   - resources/js/Components/Reservations/__tests__/ReservationDecisionDialog.component.test.ts
+  - resources/js/Components/Reservations/__tests__/ReservationLifecycleTrack.component.test.ts
   - resources/js/Components/Reservations/__tests__/ReservationResourceList.component.test.ts
+  - resources/js/Components/Reservations/__tests__/ReservationStateSummary.component.test.ts
+  - resources/js/Pages/Admin/Dashboard/__tests__/ShowReservations.component.test.ts
   - resources/js/Pages/Admin/Reservations/__tests__/ShowReservation.component.test.ts
   - resources/js/Utils/__tests__/ReservationStatus.test.ts
   - tests/Browser/ReservationPagesTest.php
@@ -153,6 +156,22 @@ Rezervacijų sąraše (`/mano/reservations`) pateikiama visų pasiekiamų rezerv
 
 Šoniniuose filtruose galima papildomai filtruoti pagal konkrečią būseną arba pasirinkti **Vėluoja grąžinti**.
 
+### Rezervacijos puslapis {#rezervacijos-puslapis}
+
+<ChangelogNote date="2026-12-01" title="Atnaujintas rezervacijos puslapis">
+
+Aprašymas rodomas tiesiai puslapyje virš išteklių, ištekliai grupuojami pagal padalinį su atsakingais žmonėmis ir 4 žingsnių eigos juosta, o dalyvių kontaktai ir laikotarpis pateikiami šoniniame skydelyje **Informacija**.
+
+</ChangelogNote>
+
+Rezervacijos puslapyje (`/mano/reservations/{id}`) svarbiausia informacija pateikiama viename vaizde:
+
+- **Kam reikia?** – rezervacijos aprašymas matomas iškart virš išteklių sąrašo.
+- **Ištekliai pagal padalinį** – kiekvieno padalinio grupės viršuje vieną kartą rodomi **Atsakingi** su nuotraukomis ir, kai aktualu, bendras padalinio veiksmas (pvz., **Tvirtinti**, **Išduoti**, **Grąžinti**).
+- **Kiekvieno ištekliaus eiga** – 4 žingsnių juosta (pateikta → rezervuota → paskolinta → grąžinta) su būsenų piktogramomis, paaiškinimais užvedus ar bakstelėjus ir paryškinta dabartine būsena. Atskiras laikotarpis rodomas tik tada, kai jis skiriasi nuo visos rezervacijos laikotarpio; sprendimų istorija išskleidžiama čia pat prie ištekliaus.
+- **Informacija** – šoniniame skydelyje rodomas bendras laikotarpis, pateikimo data ir **Rezervacijos dalyviai** su el. paštu bei telefono numeriu. Išteklių pridėjimas ar redagavimas ir dalyvių pridėjimas atveriami šoniniame lange.
+- **Įspėjimai** – jei rezervacijos laikas pasibaigęs, o dalis išteklių neuždaryti, puslapio viršuje rodomas vienas bendras vėlavimo pranešimas.
+
 ### Valdytojo sprendimai
 
 <ChangelogNote date="2026-09-14" title="Klaidingą sprendimą galima grąžinti vienu žingsniu">
@@ -239,7 +258,7 @@ administravimo teisių.
 
 ### Dabartiniai kontaktai ir istorija {#kontaktai-ir-istorija}
 
-Išteklio puslapyje ir prie kiekvieno rezervacijos daikto rodomi **Dabartiniai administratoriai**.
+Išteklio puslapyje rodomi **Dabartiniai administratoriai**, o rezervacijos puslapyje prie kiekvieno padalinio išteklių grupės – **Atsakingi**.
 Jie parenkami pagal dabartinę atsakomybę, todėl kontaktai atsinaujina ir senose rezervacijose.
 **Rezervacijos dalyviai** yra užsakymą pateikę ar prie jo pridėti žmonės.
 

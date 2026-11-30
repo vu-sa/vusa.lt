@@ -7,6 +7,7 @@ use App\Models\Reservation;
 use App\Models\ReservationDraft;
 use App\Models\ReservationDraftItem;
 use App\Models\Resource;
+use App\Models\ResourceCategory;
 use App\Models\Tenant;
 use App\Support\MorphMap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -96,19 +97,132 @@ describe('overview counts', function (): void {
         $waiting = Reservation::factory()->create();
         attachResource($waiting, $this->myResource, 'created');
 
+        $ready = Reservation::factory()->create();
+        attachResource($ready, $this->myResource, 'reserved');
+
+        $overdue = Reservation::factory()->create();
+        attachResource($overdue, $this->myResource, 'lent', ['end_time' => now()->subDay()]);
+
+        $stale = Reservation::factory()->create(['start_time' => now()->subDays(25), 'end_time' => now()->subDays(20)]);
+        attachResource($stale, $this->myResource, 'created', ['start_time' => now()->subDays(25), 'end_time' => now()->subDays(20)]);
+
         $own = Reservation::factory()->hasAttached($this->manager)->create();
         attachResource($own, $this->myResource, 'created');
 
         asUserWithInertia($this->manager)->get(route('dashboard.reservations'))
             ->assertInertia(fn (Assert $page) => $page
+                ->where('counts.readyForPickup', 1)
+                ->where('counts.overdue', 1)
+                ->where('counts.cleanup', 1)
+                ->missing('overdueForMe')
                 ->missing('waitingForMe')
+                ->missing('activeLoansForMe')
+                ->missing('cleanupForMe')
                 ->missing('myUpcoming')
                 ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred
+                    ->has('overdueForMe', 1)
+                    ->where('overdueForMe.0.id', $overdue->id)
                     ->has('waitingForMe', 2)
+                    ->has('activeLoansForMe', 1)
+                    ->where('activeLoansForMe.0.id', $ready->id)
+                    ->has('cleanupForMe', 1)
+                    ->where('cleanupForMe.0.id', $stale->id)
                     ->has('myUpcoming', 1)
                     ->where('myUpcoming.0.id', $own->id)
                 )
             );
+    });
+
+    test('every number counts the same reservations as the list it links to', function (): void {
+        $windows = ['open' => now()->addDay(), 'late' => now()->subDays(3), 'stale' => now()->subDays(20)];
+
+        foreach ($windows as $end) {
+            foreach (['created', 'reserved', 'lent', 'returned'] as $state) {
+                attachResource(Reservation::factory()->create(), $this->myResource, $state, ['start_time' => $end->copy()->subDay(), 'end_time' => $end]);
+            }
+        }
+        attachResource(Reservation::factory()->create(), $this->foreignResource, 'created');
+
+        $total = fn (array $filters): int => asUser($this->manager)
+            ->getJson(route('api.v1.admin.reservations.index', ['scope' => 'administered', ...$filters]))
+            ->assertOk()->json('data.total');
+
+        asUserWithInertia($this->manager)->get(route('dashboard.reservations'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('counts.waitingForMe', 1)
+                ->where('counts.readyForPickup', 1)
+                ->where('counts.lentOut', 3)
+                ->where('counts.activeLoans', 2)
+                ->where('counts.overdue', 3)
+                ->where('counts.cleanup', 3)
+            );
+
+        expect($total(['state' => ['created'], 'period' => 'open']))->toBe(1)
+            ->and($total(['state' => ['reserved'], 'period' => 'open']))->toBe(1)
+            ->and($total(['state' => ['lent']]))->toBe(3)
+            ->and($total(['state' => ['reserved', 'lent'], 'period' => 'open']))->toBe(2)
+            ->and($total(['period' => 'late']))->toBe(3)
+            ->and($total(['period' => 'stale']))->toBe(3);
+    });
+
+    test('a queue row holds only that queue\'s items, so no item is in two queues', function (): void {
+        $mixed = Reservation::factory()->create();
+        $late = Resource::factory()->for($this->tenant)->create();
+        $stale = Resource::factory()->for($this->tenant)->create();
+        attachResource($mixed, $this->myResource, 'created');
+        attachResource($mixed, $late, 'created', ['end_time' => now()->subDays(2)]);
+        attachResource($mixed, $stale, 'lent', ['end_time' => now()->subDays(20)]);
+        attachResource($mixed, $this->foreignResource, 'created');
+
+        asUserWithInertia($this->manager)->get(route('dashboard.reservations'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred
+                    ->has('waitingForMe.0.resources', 1)
+                    ->where('waitingForMe.0.resources.0.id', $this->myResource->id)
+                    ->has('overdueForMe.0.resources', 1)
+                    ->where('overdueForMe.0.resources.0.id', $late->id)
+                    ->has('cleanupForMe.0.resources', 1)
+                    ->where('cleanupForMe.0.resources.0.id', $stale->id)
+                    ->has('activeLoansForMe', 0)
+                )
+            );
+    });
+
+    test('someone who manages nothing gets empty queues', function (): void {
+        attachResource(Reservation::factory()->create(), $this->myResource, 'created');
+
+        asUserWithInertia($this->admin)->get(route('dashboard.reservations'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('managesResources', false)
+                ->where('counts.waitingForMe', 0)
+                ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred->has('waitingForMe', 0)->etc())
+            );
+    });
+
+    test('browseCategories lists only categories with reservable resources', function (): void {
+        $category = ResourceCategory::factory()->create(['name' => ['lt' => 'Garso technika', 'en' => 'Audio']]);
+        $emptyCategory = ResourceCategory::factory()->create(['name' => ['lt' => 'Tuščia', 'en' => 'Empty']]);
+
+        Resource::factory()->for($this->tenant)->create([
+            'resource_category_id' => $category->id,
+            'is_reservable' => true,
+        ]);
+        Resource::factory()->for($this->tenant)->create([
+            'resource_category_id' => $emptyCategory->id,
+            'is_reservable' => false,
+        ]);
+
+        asUserWithInertia($this->admin)->get(route('dashboard.reservations'))
+            ->assertInertia(function (Assert $page) use ($category, $emptyCategory): void {
+                $categories = collect($page->toArray()['props']['browseCategories']);
+
+                expect($categories->pluck('id'))->toContain($category->id)
+                    ->not->toContain($emptyCategory->id);
+
+                $matched = $categories->firstWhere('id', $category->id);
+                expect($matched['filter_value'])->toBe('Garso technika')
+                    ->and($matched['count'])->toBe(1);
+            });
     });
 });
 

@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Actions\Calendar\ResolveCalendarPermalink;
 use App\Models\Calendar;
 use App\Support\StagingProtection;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,7 @@ class DuplicateCalendarAction
     {
         return DB::transaction(function () use ($calendar) {
             // Eager load relationships to avoid N+1 queries
-            $calendar->load(['media']);
+            $calendar->load(['media', 'tags']);
 
             // Replicate the calendar item
             $newCalendar = $calendar->replicate();
@@ -30,8 +31,18 @@ class DuplicateCalendarAction
                 $newCalendar->title = ($newCalendar->title ?? '').' '.__('(kopija)');
             }
 
+            $permalinks = app(ResolveCalendarPermalink::class);
+
+            foreach (['lt', 'en'] as $locale) {
+                $newCalendar->setTranslation('permalink', $locale, $permalinks->forCopy($calendar, $locale));
+            }
+
+            // A meeting has one announcement; publishing a second one would also open its agenda.
+            $newCalendar->meeting_id = null;
             $newCalendar->is_draft = true;
             $newCalendar->save();
+
+            $newCalendar->tags()->attach($calendar->tags->modelKeys());
 
             // Copy media files if they exist
             if ($calendar->media->isNotEmpty()) {
@@ -43,7 +54,7 @@ class DuplicateCalendarAction
                 }
             }
 
-            $newCalendar->unsetRelation('media');
+            $newCalendar->unsetRelations();
 
             return $newCalendar;
         });

@@ -236,6 +236,7 @@
               :aria-labelledby="hasTabs && isDesktop ? `record-tab-${recordId}-${section.value}` : `record-section-${recordId}-${section.value}`"
             >
               <h2
+                v-if="!section.hideHeading"
                 :id="`record-section-${recordId}-${section.value}`"
                 :class="[
                   'mb-4 flex items-center gap-2 text-xl font-semibold text-foreground',
@@ -309,6 +310,8 @@ export interface RecordPageSection {
   label: string;
   count?: number | null;
   icon?: Component;
+  /** Suppresses the mobile section heading when the slot renders its own `OverviewSection`s. */
+  hideHeading?: boolean;
 }
 
 export interface RecordFact {

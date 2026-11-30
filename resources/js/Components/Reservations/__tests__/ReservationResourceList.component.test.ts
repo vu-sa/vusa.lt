@@ -13,7 +13,6 @@ vi.stubGlobal('route', (name?: string, params?: Record<string, unknown>) =>
 
 const stubs = {
   ...commonStubs,
-  ReservationPeriod: true,
   ReservationDecisionDialog: {
     props: ['open', 'decision', 'targets'],
     template: '<div data-testid="decision-dialog" :data-open="open" :data-decision="decision" :data-pivots="targets.flatMap(t => t.resources.map(r => r.pivot.id)).join(\',\')" />',
@@ -27,12 +26,18 @@ const stubs = {
 
 interface Flags { approvable?: boolean; backtrackable?: boolean; cancellable?: boolean }
 
+const futureStart = '2027-09-20T10:00:00Z';
+const futureEnd = '2027-09-21T10:00:00Z';
+
 const pivot = (id: string, state: string, flags: Flags = {}, extra: Record<string, unknown> = {}) => ({
   id,
   state,
   quantity: 1,
-  start_time: '2026-09-20T10:00:00Z',
-  end_time: '2026-09-21T10:00:00Z',
+  start_time: futureStart,
+  end_time: futureEnd,
+  returned_at: null,
+  created_at: futureStart,
+  updated_at: futureStart,
   approvable: false,
   backtrackable: false,
   cancellable: false,
@@ -43,6 +48,8 @@ const pivot = (id: string, state: string, flags: Flags = {}, extra: Record<strin
 const item = (id: string, state: string, flags: Flags = {}, extra: Record<string, unknown> = {}) => ({
   id: `res-${id}`,
   name: `Resource ${id}`,
+  image_url: null as string | null,
+  location: null as string | null,
   tenant: { id: 1, shortname: 'MIF' },
   can_edit: true,
   lowestCapacityAtDateTimeRange: 5,
@@ -50,12 +57,19 @@ const item = (id: string, state: string, flags: Flags = {}, extra: Record<string
 });
 
 const target = (items: ReturnType<typeof item>[]) => ({
-  id: 'r1', name: 'Rezervacija', description: null, start_time: '', end_time: '', created_at: '', users: [], resources: items,
+  id: 'r1', name: 'Rezervacija', description: null, start_time: futureStart, end_time: futureEnd, created_at: futureStart, users: [], resources: items,
 });
 
 const mountList = (items: ReturnType<typeof item>[], props: Record<string, unknown> = {}) =>
   mount(ReservationResourceList, {
-    props: { resources: items, target: target(items), canEdit: true, ...props } as never,
+    props: {
+      resources: items,
+      target: target(items),
+      reservationStartTime: futureStart,
+      reservationEndTime: futureEnd,
+      canEdit: true,
+      ...props,
+    } as never,
     global: { stubs },
   });
 
@@ -70,38 +84,68 @@ describe('ReservationResourceList', () => {
     expect(wrapper.text()).toContain('Ištekliai dar nepridėti');
   });
 
-  it('names each item with its status badge', () => {
-    const wrapper = mountList([item('1', 'created'), item('2', 'lent')]);
-    const roles = wrapper.findAll('[data-slot="status-badge"]').map(badge => badge.attributes('data-status-role'));
+  it('renders each item with its lifecycle status role and thumbnail', () => {
+    const withPhoto = { ...item('1', 'created'), image_url: '/img/speaker.jpg' };
+    const withoutPhoto = item('2', 'lent');
+    const wrapper = mountList([withPhoto, withoutPhoto]);
+
+    const roles = wrapper.findAll('[data-slot="reservation-resource-row"] [data-slot="status-text"]')
+      .map(badge => badge.attributes('data-status-role'));
 
     expect(roles).toEqual(['info', 'progress']);
+    expect(wrapper.find('img[src="/img/speaker.jpg"]').exists()).toBe(true);
   });
 
-  it('shows current contacts independently of historical decision makers', () => {
-    const resource = {
-      ...item('1', 'returned', {}, { approvals: [{ id: 'a1', decision: 'approved', created_at: '2026-09-20T09:00:00Z', user: { name: 'Buvęs administratorius' } }] }),
-      managers: [{ id: 'new', name: 'Dabartinis administratorius', email: 'dabartinis@vusa.lt' }],
+  it('groups items by unit, lists managers once per unit, and puts manageable units first', () => {
+    const foreign = {
+      ...item('1', 'created', { approvable: false }),
+      tenant: { id: 2, shortname: 'CHGF' },
+      managers: [{ id: 'm2', name: 'Petras', email: 'petras@vusa.lt' }],
     };
-    const wrapper = mountList([resource]);
-    const contacts = wrapper.get('[data-slot="resource-managers"]');
-    expect(contacts.text()).toContain('Dabartinis administratorius');
-    expect(contacts.text()).not.toContain('Buvęs administratorius');
-    expect(contacts.get('a').attributes('href')).toBe('mailto:dabartinis@vusa.lt');
-    expect(wrapper.get('details').text()).toContain('Buvęs administratorius');
+    const mineA = {
+      ...item('2', 'created', { approvable: true }),
+      tenant: { id: 1, shortname: 'MIF' },
+      managers: [{ id: 'm1', name: 'Dabartinis administratorius', email: 'dabartinis@vusa.lt' }],
+    };
+    const mineB = {
+      ...item('3', 'created', { approvable: true }),
+      tenant: { id: 1, shortname: 'MIF' },
+      managers: [{ id: 'm1', name: 'Dabartinis administratorius', email: 'dabartinis@vusa.lt' }],
+    };
+
+    const wrapper = mountList([foreign, mineA, mineB]);
+    const groups = wrapper.findAll('[data-slot="reservation-unit-group"]');
+
+    expect(groups).toHaveLength(2);
+    expect(groups[0]!.text()).toContain('MIF');
+    expect(groups[0]!.findAll('[data-slot="resource-managers"] a')).toHaveLength(1);
+    expect(groups[0]!.find('[data-testid="unit-bulk-action"]').exists()).toBe(true);
+    expect(groups[1]!.text()).toContain('CHGF');
+    expect(groups[1]!.find('[data-slot="foreign-unit-note"]').exists()).toBe(true);
+  });
+
+  it('shows item period only when it differs from the parent reservation period', () => {
+    const same = item('1', 'created');
+    const custom = item('2', 'created', {}, { start_time: '2027-09-20T14:00:00Z', end_time: '2027-09-22T18:00:00Z' });
+    const wrapper = mountList([same, custom]);
+    const rows = wrapper.findAll('[data-slot="reservation-resource-row"]');
+
+    expect(rows[0]!.find('[data-testid="custom-period"]').exists()).toBe(false);
+    expect(rows[1]!.find('[data-testid="custom-period"]').exists()).toBe(true);
   });
 
   it('offers the approve action only where the server flagged the item approvable', () => {
     const wrapper = mountList([item('1', 'created', { approvable: true }), item('2', 'created', { approvable: false })]);
     const rows = wrapper.findAll('[data-slot="reservation-resource-row"]');
 
-    expect(rows[0].find('[data-slot="reservation-row-actions"]').text()).toContain('reservations.actions.approve');
-    expect(rows[1].find('[data-slot="reservation-row-actions"]').text()).not.toContain('reservations.actions.approve');
+    expect(rows[0]!.find('[data-slot="reservation-row-actions"]').text()).toContain('reservations.actions.approve');
+    expect(rows[1]!.find('[data-slot="reservation-row-actions"]').text()).not.toContain('reservations.actions.approve');
   });
 
   it('opens the decision dialog for that one item, not the whole reservation', async () => {
     const wrapper = mountList([item('1', 'created', { approvable: true }), item('2', 'created', { approvable: true })]);
 
-    await wrapper.findAll('[data-slot="reservation-resource-row"]')[1]
+    await wrapper.findAll('[data-slot="reservation-resource-row"]')[1]!
       .find('[data-slot="reservation-row-actions"] button').trigger('click');
 
     const dialog = wrapper.find('[data-testid="decision-dialog"]');
@@ -110,13 +154,14 @@ describe('ReservationResourceList', () => {
     expect(dialog.attributes('data-pivots')).toBe('2');
   });
 
-  it('keeps the main decision visible and groups rejection, cancellation, edit, and removal', async () => {
+  it('keeps the main decision visible and groups reject, resolve, cancel, edit, and remove', async () => {
     const wrapper = mountList([item('1', 'created', { approvable: true, cancellable: true })]);
     const actions = wrapper.get('[data-slot="reservation-row-actions"]');
 
     expect(actions.get('[aria-label="Daugiau veiksmų"]').exists()).toBe(true);
     expect(actions.text()).toContain('reservations.actions.approve');
     expect(actions.get('[data-testid="dropdown-menu-content"]').text()).toContain('reservations.actions.reject');
+    expect(actions.get('[data-testid="dropdown-menu-content"]').text()).toContain('reservations.actions.resolve');
     expect(actions.get('[data-testid="dropdown-menu-content"]').text()).toContain('reservations.actions.cancel_reservation');
 
     await actions.findAll('[data-testid="dropdown-menu-content"] button')
@@ -146,21 +191,12 @@ describe('ReservationResourceList', () => {
     expect(mountList([item('1', 'created')]).find('[data-action="edit"]').exists()).toBe(true);
   });
 
-  it('keeps edit and remove in the menu without linking back to the current reservation', () => {
-    const wrapper = mountList([item('1', 'created', { approvable: true })]);
-    const actions = wrapper.get('[data-slot="reservation-row-actions"]');
-    expect(actions.find('[data-action="open"]').exists()).toBe(false);
-    expect(actions.get('[data-testid="dropdown-menu-content"] [data-action="edit"]').exists()).toBe(true);
-    expect(actions.get('[data-testid="dropdown-menu-content"] [data-action="remove"]').exists()).toBe(true);
-    expect(actions.get('[data-action="approved"]').exists()).toBe(true);
-  });
-
   it('emits the resource to edit', async () => {
     const wrapper = mountList([item('1', 'created')]);
 
     await wrapper.find('[data-action="edit"]').trigger('click');
 
-    expect((wrapper.emitted('edit')?.[0][0] as { id: string }).id).toBe('res-1');
+    expect((wrapper.emitted('edit')?.[0]?.[0] as { id: string }).id).toBe('res-1');
   });
 
   it('asks before removing an item, then deletes its pivot', async () => {
@@ -187,32 +223,23 @@ describe('ReservationResourceList', () => {
     expect(done.find('[data-testid="overbooked"]').exists()).toBe(false);
   });
 
-  it('links every resource to its record, which everyone may view', () => {
-    const wrapper = mountList([item('1', 'created'), { ...item('2', 'created'), can_edit: false }]);
-    const rows = wrapper.findAll('[data-slot="reservation-resource-row"]');
-
-    expect(rows[0].find('a').exists()).toBe(true);
-    expect(rows[1].find('a').exists()).toBe(true);
-  });
-
-  it('tucks the decision history behind a disclosure, crossing out what was undone', () => {
+  it('reveals decision history with notes and reverted details on click', async () => {
     const wrapper = mountList([item('1', 'reserved', {}, {
       approvals: [
-        { id: 'a1', decision: 'approved', reverted_at: null, created_at: '2026-09-20T09:00:00Z', user: { name: 'Ona' } },
-        { id: 'a2', decision: 'approved', reverted_at: '2026-09-20T10:00:00Z', created_at: '2026-09-20T08:00:00Z', user: { name: 'Jonas' } },
+        { id: 'a1', decision: 'approved', notes: 'Atsiimk 204 kab.', reverted_at: null, created_at: '2026-09-20T09:00:00Z', user: { id: 'u1', name: 'Ona' }, reverted_by: null },
+        { id: 'a2', decision: 'approved', notes: null, reverted_at: '2026-09-20T10:00:00Z', reversion_notes: 'Klaida', created_at: '2026-09-20T08:00:00Z', user: { id: 'u2', name: 'Jonas' }, reverted_by: { id: 'u1', name: 'Ona' } },
       ],
     }), item('2', 'created')]);
-    const rows = wrapper.findAll('[data-slot="reservation-resource-row"]');
 
-    expect(rows[0].find('details').exists()).toBe(true);
-    expect(rows[0].findAll('details li')).toHaveLength(2);
-    expect(rows[0].findAll('details li span.line-through')).toHaveLength(1);
-    expect(rows[1].find('details').exists()).toBe(false);
-  });
-  it('hides editing for an approved item while retaining removal and backtracking', () => {
-    const wrapper = mountList([item('1', 'reserved', { approvable: true, backtrackable: true })]);
-    expect(wrapper.find('[data-action="edit"]').exists()).toBe(false);
-    expect(wrapper.find('[data-action="remove"]').exists()).toBe(true);
-    expect(wrapper.text()).toContain('reservations.actions.backtrack');
+    const rows = wrapper.findAll('[data-slot="reservation-resource-row"]');
+    expect(rows[0]!.find('[data-testid="decision-history-toggle"]').exists()).toBe(true);
+    expect(rows[1]!.find('[data-testid="decision-history-toggle"]').exists()).toBe(false);
+
+    await rows[0]!.get('[data-testid="decision-history-toggle"]').trigger('click');
+
+    const history = rows[0]!.get('[data-testid="decision-history-list"]');
+    expect(history.findAll('li')).toHaveLength(2);
+    expect(history.text()).toContain('Atsiimk 204 kab.');
+    expect(history.find('[data-testid="approval-reverted"]').exists()).toBe(true);
   });
 });

@@ -264,9 +264,11 @@ class CalendarController extends AdminController
     {
         abort_unless($this->authorizer->scope(auth()->user(), 'calendars.create.padalinys')->allowsTenant($calendar->tenant), 403);
 
-        $newCalendar = DuplicateCalendarAction::execute($calendar);
+        DuplicateCalendarAction::execute($calendar);
 
-        return redirect()->route('calendar.edit', $newCalendar->id);
+        // Newest first: the copy keeps the original's date, so the default order could bury it.
+        return redirect()->route('calendar.index', ['sort' => 'created_at:desc'])
+            ->with('success', __('messages.calendar.duplicated'));
     }
 
     /**

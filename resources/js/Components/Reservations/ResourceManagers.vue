@@ -26,6 +26,7 @@ export interface ResourceManagerContact {
   id: string;
   name: string;
   email: string | null;
+  profile_photo_path?: string | null;
 }
 
 defineProps<{ managers: ResourceManagerContact[]; hideLabel?: boolean }>();
