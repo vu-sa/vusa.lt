@@ -25,6 +25,7 @@ beforeEach(function (): void {
     $keys = [
         'app.env',
         'app.staging_user',
+        'services.limesurvey.enabled',
         'app.staging_password',
         'app.staging_basic_auth_enabled',
         'app.files_read_only',
@@ -121,12 +122,14 @@ test('the staging isolation command reports every unsafe boundary', function ():
         'scout.prefix' => '',
         'mail.default' => 'smtp',
         'services.umami.website_id' => 'production-site',
+        'services.limesurvey.enabled' => true,
     ]);
 
     $this->artisan('staging:verify-isolation')
         ->expectsOutputToContain('STAGING_USER must be set')
         ->expectsOutputToContain('REDIS_DB must be 2')
         ->expectsOutputToContain('SCOUT_PREFIX must be staging_')
+        ->expectsOutputToContain('LIMESURVEY_ENABLED must be false')
         ->expectsOutputToContain('staging mailer must be log')
         ->expectsOutputToContain('UMAMI_WEBSITE_ID must be empty')
         ->assertExitCode(1);
