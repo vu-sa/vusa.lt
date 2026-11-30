@@ -16,6 +16,8 @@ use App\Models\Problem;
 use App\Models\Reservation;
 use App\Models\Role;
 use App\Models\Tenant;
+use App\Models\TreeOrnament;
+use App\Models\TreeOrnamentHeart;
 use App\Models\User;
 use App\Services\ModelAuthorizer;
 use App\Services\RepStatisticsCache;
@@ -433,6 +435,19 @@ describe('merging dutiables', function (): void {
 });
 
 describe('transferring related records', function (): void {
+    test('removes self-hearts and keeps hearts on other ornaments', function (): void {
+        $kept = makeNamedUser($this->tenant);
+        $source = makeNamedUser($this->tenant);
+        $keptOrnament = TreeOrnament::factory()->for($kept)->create(['year' => 2026]);
+        $selfHeart = TreeOrnamentHeart::factory()->for($keptOrnament)->for($source)->create();
+        $otherHeart = TreeOrnamentHeart::factory()->for($source)->create();
+
+        mergeUsers($this->admin, $kept, $source)->assertSessionHasNoErrors();
+
+        $this->assertModelMissing($selfHeart);
+        expect($otherHeart->fresh()->user_id)->toBe($kept->id);
+    });
+
     test('adopts profile media without changing its files or focal point', function (): void {
         Storage::fake('spatieMediaLibrary');
         $kept = makeNamedUser($this->tenant);

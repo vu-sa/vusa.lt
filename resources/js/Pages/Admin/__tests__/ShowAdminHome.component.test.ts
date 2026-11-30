@@ -1,9 +1,12 @@
-import { mount } from '@vue/test-utils';
-import { usePage } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { router, usePage } from '@inertiajs/vue3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h } from 'vue';
 
+import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import ShowAdminHome from '@/Pages/Admin/ShowAdminHome.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -60,7 +63,76 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers());
 
+const { stubGlobal, restoreGlobals } = scopedGlobals();
+
 describe('ShowAdminHome', () => {
+  it('reloads the tree after enabling decorations is saved', async () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({
+      season: { key: 'advent', year: 2026, treeLocked: false },
+      auth: { user: { ui_preferences: { seasonal_decorations: false, seasonal_weather: false } } },
+    }));
+    let resolveSave: (response: Response) => void = () => {};
+    vi.mocked(fetch).mockReturnValueOnce(new Promise<Response>((resolve) => {
+      resolveSave = resolve;
+    }));
+    const wrapper = mount(defineComponent({
+      setup() {
+        const { setSeasonalDecorations } = createUIPreferencesProvider();
+        return () => h('div', [
+          h('button', { onClick: () => setSeasonalDecorations(true) }),
+          h(ShowAdminHome, baseProps),
+        ]);
+      },
+    }), { global: { stubs: { ...stubs, SeasonalAnchor: true } } });
+
+    await wrapper.get('button').trigger('click');
+    expect(router.reload).not.toHaveBeenCalled();
+
+    resolveSave(new Response(null, { status: 204 }));
+    await flushPromises();
+    expect(router.reload).toHaveBeenCalledExactlyOnceWith({ only: ['seasonTree'] });
+    wrapper.unmount();
+  });
+
+  describe.each([
+    ['desktop', true, 'hero'],
+    ['phone', false, 'row'],
+  ])('the countdown before the season on %s', (_, desktop, variant) => {
+    const countdownSlots = async (seasonalDecorations: boolean) => {
+      stubGlobal('matchMedia', (query: string) => ({
+        matches: desktop && query.includes('min-width'), media: query, onchange: null,
+        addListener: vi.fn(), removeListener: vi.fn(),
+        addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn(),
+      }));
+      vi.mocked(usePage).mockReturnValue(createMockPage({
+        season: null,
+        auth: { user: { ui_preferences: { seasonal_decorations: seasonalDecorations } } },
+      }));
+
+      const wrapper = mount(defineComponent({
+        setup() {
+          createUIPreferencesProvider();
+          return () => h(ShowAdminHome, { ...baseProps, seasonCountdown: { startsAt: '2026-12-01T00:00:00+02:00' } });
+        },
+      }), { global: { stubs } });
+      await vi.dynamicImportSettled();
+      await flushPromises();
+      const slots = wrapper.findAll('[role="timer"]').map(timer => timer.element.closest('[data-slot="season-countdown-hero"], [data-slot="season-countdown-row"]')?.getAttribute('data-slot'));
+      wrapper.unmount();
+      return slots;
+    };
+
+    afterEach(restoreGlobals);
+
+    it('shows once, while no season is active yet', async () => {
+      expect(await countdownSlots(true)).toEqual([`season-countdown-${variant}`]);
+    });
+
+    it('stays hidden for someone who switched the decorations off', async () => {
+      expect(await countdownSlots(false)).toEqual([]);
+    });
+  });
+
   it('keeps own pending requests in the primary section even without representation access', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: { create: { meeting: false } } } }) as ReturnType<typeof usePage>);
     const wrapper = mountPage({ activeActivityRequests: { total: 1, data: [] } });

@@ -83,7 +83,7 @@
       :class="view === 'preview' ? 'grid min-w-0 max-w-full gap-6 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]' : ''"
     >
       <div class="min-w-0">
-        <div v-if="view === 'table'" ref="tableEl" class="min-w-0 max-w-full overflow-x-auto rounded-md border border-border" data-slot="collection-table">
+        <div v-if="view === 'table'" ref="tableEl" class="min-w-0 max-w-full overflow-x-auto rounded-md border border-border backdrop-blur-sm" data-slot="collection-table">
           <Table :class="tableFixed ? ['table-fixed', tableMinWidth ?? 'min-w-[52rem]'] : undefined">
             <TableHeader>
               <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
@@ -92,7 +92,7 @@
                   :key="header.id"
                   :class="[
                     header.id === SELECT_COLUMN_ID ? 'w-12' : columnOf(header.id)?.class,
-                    header.id === ACTIONS_COLUMN_ID ? ['sticky right-0 z-10 whitespace-nowrap bg-[color-mix(in_srgb,var(--secondary)_50%,var(--background))] text-right', stuckEdgeClass, actionsColumnWidth] : 'whitespace-nowrap',
+                    header.id === ACTIONS_COLUMN_ID ? ['sticky right-0 z-10 whitespace-nowrap text-right', hasHiddenColumns && ['bg-secondary/40', STUCK], actionsColumnWidth] : 'whitespace-nowrap',
                   ]"
                   :aria-sort="ariaSort(header.column.getIsSorted())"
                 >
@@ -125,14 +125,14 @@
                 v-for="row in table.getRowModel().rows"
                 :key="row.id"
                 :data-state="row.getIsSelected() ? 'selected' : undefined"
-                :class="['group hover:bg-secondary data-[state=selected]:bg-secondary', rowMuted?.(row.original) && 'opacity-60']"
+                :class="['group hover:bg-foreground/[0.05] data-[state=selected]:bg-foreground/[0.07]', rowMuted?.(row.original) && 'opacity-60']"
               >
                 <TableCell
                   v-for="cell in row.getVisibleCells()"
                   :key="cell.id"
                   :class="[
                     cell.column.id === SELECT_COLUMN_ID ? 'w-12' : columnOf(cell.column.id)?.class,
-                    cell.column.id === ACTIONS_COLUMN_ID ? ['sticky right-0 z-10 whitespace-nowrap bg-background group-hover:bg-secondary group-data-[state=selected]:bg-secondary text-right', stuckEdgeClass, actionsColumnWidth] : '',
+                    cell.column.id === ACTIONS_COLUMN_ID ? ['sticky right-0 z-10 whitespace-nowrap text-right', hasHiddenColumns && ['bg-background/70 group-hover:bg-secondary/70 group-data-[state=selected]:bg-secondary/70', STUCK], actionsColumnWidth] : '',
                   ]"
                 >
                   <Checkbox
@@ -374,10 +374,11 @@ const isPinned = (item: T) => pinnedList.value.some(candidate => props.itemKey(c
 const rowsEl = ref<HTMLElement | null>(null);
 const tableEl = ref<HTMLElement | null>(null);
 
-// The pinned column only reads as a separate layer while rows actually slide beneath it. A pseudo
-// element, because `border-collapse` leaves a sticky cell's own border behind when it scrolls.
+// The pinned column is a layer only while rows actually slide beneath it: then it frosts what passes
+// under it; otherwise it stays see-through like the rest of the row. The edge is a pseudo element,
+// because `border-collapse` leaves a sticky cell's own border behind when it scrolls.
 const hasHiddenColumns = ref(false);
-const stuckEdgeClass = computed(() => (hasHiddenColumns.value ? 'before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border' : ''));
+const STUCK = 'backdrop-blur-md [.a11y-contrast_&]:bg-background before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border';
 
 function measureTableScroll(): void {
   const table = tableEl.value;

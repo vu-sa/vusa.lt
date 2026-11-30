@@ -22,7 +22,7 @@
       v-for="(_, key) in modelValue"
       :key
       data-slot="slider-thumb"
-      class="block size-4 shrink-0 cursor-grab rounded-full border-2 border-foreground bg-background transition-[color,box-shadow] outline-none hover:ring-[3px] hover:ring-ring/20 focus-visible:ring-[3px] focus-visible:ring-ring/40 active:cursor-grabbing disabled:pointer-events-none disabled:opacity-50 pointer-coarse:size-6"
+      class="relative block size-4 shrink-0 cursor-grab rounded-full border-2 border-foreground bg-background transition-[color,box-shadow] outline-none hover:ring-[3px] hover:ring-ring/20 focus-visible:ring-[3px] focus-visible:ring-ring/40 active:cursor-grabbing disabled:pointer-events-none disabled:opacity-50 pointer-coarse:size-6 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5"
     />
   </SliderRoot>
 </template>

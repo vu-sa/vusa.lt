@@ -4,6 +4,7 @@ use App\Settings\SeasonSettings;
 use App\Support\Season;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 pest()->use(RefreshDatabase::class);
 
@@ -15,6 +16,26 @@ test('a disabled season is not current', function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-12-10 12:00:00', 'Europe/Vilnius'));
 
     expect(app(Season::class)->current())->toBeNull();
+});
+
+test('the empty tree archive is queried once across two lookups', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-11-30 12:00:00', 'Europe/Vilnius'));
+    $season = app(Season::class);
+    Season::forgetLastTreeYear();
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    try {
+        expect($season->lastTreeYear())->toBeNull()
+            ->and($season->lastTreeYear())->toBeNull();
+
+        expect(collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'tree_ornaments')))
+            ->toHaveCount(1);
+    } finally {
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+        Season::forgetLastTreeYear();
+    }
 });
 
 test('season boundaries use Vilnius time and the starting year', function (string $date, ?int $year, ?bool $locked): void {
@@ -53,6 +74,17 @@ test('forYear resolves configured dates even while disabled', function (): void 
         ->and($season->toArray(CarbonImmutable::parse('2027-01-02', 'Europe/Vilnius')))->toBe([
             'key' => 'advent', 'year' => 2026, 'treeLocked' => true,
         ]);
+});
+
+test('a February 29 setting uses the last day of February', function (): void {
+    $settings = app(SeasonSettings::class);
+    $settings->tree_locks_on = '02-29';
+    $settings->ends_on = '03-01';
+    $settings->save();
+    $season = app(Season::class);
+
+    expect($season->forYear(2026)->treeLocksAt->toDateString())->toBe('2027-02-28')
+        ->and($season->forYear(2027)->treeLocksAt->toDateString())->toBe('2028-02-29');
 });
 
 test('current respects custom dates within one calendar year', function (): void {

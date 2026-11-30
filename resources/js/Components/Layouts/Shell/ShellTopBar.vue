@@ -2,7 +2,7 @@
   <header
     data-slot="shell-top-bar"
     :class="[
-      'shrink-0 border-b border-(--border-opaque) bg-background',
+      'shrink-0 border-b border-(--border-opaque) bg-background/94 [.a11y-contrast_&]:bg-background',
       // Phones get the context bar instead; a form still needs this bar for its editor controls.
       !focused && 'max-md:hidden',
     ]"
@@ -48,8 +48,9 @@
           {{ $t('shell.chrome.actions') }}
         </Button>
 
-        <!-- Phones get notifications from the bottom bar. -->
-        <div class="hidden md:block">
+        <!-- Phones get these from the bottom bar and the menu. -->
+        <div class="hidden md:flex md:items-center md:gap-2">
+          <SeasonSettingsButton />
           <NotificationsIndicator />
         </div>
         <div data-tour="account-menu" class="hidden md:block">
@@ -72,6 +73,7 @@ import NotificationsIndicator from '@/Components/Layouts/Shell/NotificationsIndi
 import { Button } from '@/Components/ui/button';
 import { SHELL_PREFETCH_CACHE_FOR, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 import { SHELL_FORM_BAR_ID } from '@/Composables/useShellFocus';
+import { SeasonSettingsButton } from '@/Features/Admin/Seasons';
 import { getAppLogoSrc } from '@/Utils/AppLogo';
 
 import WorkspacePicker from './WorkspacePicker.vue';

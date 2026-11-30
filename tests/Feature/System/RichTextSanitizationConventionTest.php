@@ -37,6 +37,9 @@ const PLAIN_TEXT_COLUMNS = [
     'documents.summary' => 'synced from SharePoint metadata',
     'documents.sync_error_message' => 'error text written by code',
     'dutiables.study_program_note' => 'plain input',
+    'emblems.description' => 'plain ornament description',
+    'emblems.hung_line' => 'plain ornament timeline text',
+    'emblems.name' => 'plain ornament label',
     'event_types.description' => 'MultiLocaleInput textarea',
     'fileable_files.description' => 'plain input',
     'goals.expected_result' => 'plain input; description and evaluation are the Tiptap fields',
@@ -146,7 +149,10 @@ test('every rich-named column strips a script when set, or is listed', function 
 });
 
 test('every listed column still exists', function (): void {
-    $known = array_keys(richColumns());
+    foreach (array_keys(PLAIN_TEXT_COLUMNS) as $key) {
+        [$table, $column] = explode('.', $key);
+        expect(Schema::hasColumn($table, $column))->toBeTrue($key);
+    }
 
-    expect(array_values(array_diff([...array_keys(PLAIN_TEXT_COLUMNS), ...array_keys(SANITIZED_ELSEWHERE)], $known)))->toBeEmpty();
+    expect(array_values(array_diff(array_keys(SANITIZED_ELSEWHERE), array_keys(richColumns()))))->toBeEmpty();
 });

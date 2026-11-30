@@ -4,9 +4,15 @@
 {{-- Both surfaces share one palette; `data-surface` only scopes the few rules that differ
      (resources/css/admin/surface.css, public prose colour). Resolved once server-side so this
      attribute and the public-only @head/Umami checks below agree. --}}
-@php($designSurface = \App\Support\DesignSurface::for($page['component'] ?? null))
+@php
+    $designSurface = \App\Support\DesignSurface::for($page['component'] ?? null);
+    $seasonLoaderKey = app(\App\Support\Season::class)->decorationKey(auth()->user());
+    $seasonKey = $designSurface === 'admin' ? $seasonLoaderKey : null;
+@endphp
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
-    @if ($designSurface) data-surface="{{ $designSurface }}" @endif>
+    @if ($designSurface) data-surface="{{ $designSurface }}" @endif
+    @if ($seasonKey) data-season="{{ $seasonKey }}" @endif
+    @if ($seasonLoaderKey) data-season-loader="{{ $seasonLoaderKey }}" @endif>
 
 <head>
     <meta charset="utf-8">

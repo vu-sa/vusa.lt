@@ -9,16 +9,25 @@ use Illuminate\Http\Response;
 
 class UserPreferencesApiController extends ApiController
 {
-    /**
-     * Update the user's pinned pages.
-     */
     public function updateUIPreferences(UpdateUIPreferencesRequest $request): Response
     {
         $user = $this->requireAuth($request);
 
-        $pinnedPages = $request->input('pinned_pages');
+        $pinnedPages = $request->validated('pinned_pages');
         if (is_array($pinnedPages)) {
             $user->setPinnedPages($pinnedPages);
+        }
+
+        if ($request->safe()->has('seasonal_decorations')) {
+            $user->setSeasonalDecorations($request->safe()->boolean('seasonal_decorations'));
+        }
+
+        if ($request->safe()->has('seasonal_weather')) {
+            $user->setSeasonalWeather($request->safe()->boolean('seasonal_weather'));
+        }
+
+        if ($request->safe()->has('season_tree_alias')) {
+            $user->setSeasonTreeAlias($request->safe()->boolean('season_tree_alias'));
         }
 
         return response()->noContent();

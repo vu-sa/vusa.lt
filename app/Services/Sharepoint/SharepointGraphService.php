@@ -415,6 +415,8 @@ class SharepointGraphService
             $requestBody = new CreateLinkPostRequestBody;
             $requestBody->setType(SharepointPermissionTypeEnum::VIEW->label());
             $requestBody->setScope(SharepointScopeEnum::ANONYMOUS->label());
+            // The SDK defaults to false, which strips the folder's permissions from the file on its first share.
+            $requestBody->setRetainInheritedPermissions(true);
 
             if ($datetime !== false) {
                 $requestBody->setExpirationDateTime($datetime);
@@ -565,6 +567,33 @@ class SharepointGraphService
      */
     public function getListItemsForDriveItems(array $driveItemIds, int $maxThrottleRetries = 6, ?\Closure $progress = null): array
     {
+        return $this->lookUpInBatches($driveItemIds, $this->postListItemBatch(...), $this->parseListItem(...), $maxThrottleRetries, $progress);
+    }
+
+    /**
+     * Permissions of many drive items, read-only, with the same batching and failure handling as list items.
+     *
+     * @param  list<string>  $driveItemIds
+     * @return array{items: array<string, list<Models\Permission>>, transient: list<string>}
+     *
+     * @throws SharepointThrottledException
+     */
+    public function getPermissionsForDriveItems(array $driveItemIds, int $maxThrottleRetries = 6): array
+    {
+        return $this->lookUpInBatches($driveItemIds, $this->postPermissionsBatch(...), $this->parsePermissions(...), $maxThrottleRetries);
+    }
+
+    /**
+     * @template TItem
+     *
+     * @param  list<string>  $driveItemIds
+     * @param  \Closure(list<string>): BatchResponseContent  $post
+     * @param  \Closure(BatchResponseContent, string, int): (TItem|null)  $parse
+     * @param  (\Closure(string, int): void)|null  $progress
+     * @return array{items: array<string, TItem>, transient: list<string>}
+     */
+    private function lookUpInBatches(array $driveItemIds, \Closure $post, \Closure $parse, int $maxThrottleRetries, ?\Closure $progress = null): array
+    {
         $result = [];
         $transient = [];
         $pending = $driveItemIds;
@@ -582,7 +611,7 @@ class SharepointGraphService
                     continue;
                 }
 
-                $response = $this->postListItemBatch($chunk);
+                $response = $post($chunk);
 
                 foreach ($chunk as $driveItemId) {
                     $item = $response->getResponse($driveItemId);
@@ -596,16 +625,16 @@ class SharepointGraphService
                     }
 
                     if ($status === null || $status >= 500 || $status === 401 || $status === 403) {
-                        $this->logWarning('List item lookup failed in batch, will retry', ['drive_item_id' => $driveItemId, 'status' => $status]);
+                        $this->logWarning('Drive item lookup failed in batch, will retry', ['drive_item_id' => $driveItemId, 'status' => $status]);
                         $transient[] = $driveItemId;
 
                         continue;
                     }
 
-                    $listItem = $this->parseListItem($response, $driveItemId, $status);
+                    $parsed = $parse($response, $driveItemId, $status);
 
-                    if ($listItem !== null) {
-                        $result[$driveItemId] = $listItem;
+                    if ($parsed !== null) {
+                        $result[$driveItemId] = $parsed;
                     }
                 }
 
@@ -620,14 +649,14 @@ class SharepointGraphService
                     throw new SharepointThrottledException($waitSeconds);
                 }
 
-                $this->logInfo('SharePoint throttled list item lookups, waiting', ['items' => count($pending), 'seconds' => $waitSeconds]);
+                $this->logInfo('SharePoint throttled drive item lookups, waiting', ['items' => count($pending), 'seconds' => $waitSeconds]);
                 $progress?->__invoke('throttled', $waitSeconds);
                 Sleep::for($waitSeconds)->seconds();
             }
         }
 
         if ($pending !== []) {
-            $this->logWarning('List item lookups still throttled after retries', ['items' => count($pending)]);
+            $this->logWarning('Drive item lookups still throttled after retries', ['items' => count($pending)]);
             array_push($transient, ...$pending);
         }
 
@@ -682,6 +711,48 @@ class SharepointGraphService
         $fields = $listItem->getFields()?->getAdditionalData() ?? [];
 
         return ['eTag' => $fields['@odata.etag'] ?? $listItem->getETag(), 'fields' => $fields];
+    }
+
+    /**
+     * @param  list<string>  $driveItemIds
+     */
+    private function postPermissionsBatch(array $driveItemIds): BatchResponseContent
+    {
+        $batch = new BatchRequestContent(array_map(fn (string $driveItemId): BatchRequestItem => new BatchRequestItem(
+            $this->graph->drives()->byDriveId($this->driveId)->items()->byDriveItemId($driveItemId)->permissions()->toGetRequestInformation(),
+            $driveItemId,
+        ), $driveItemIds));
+
+        return $this->executeWithRetry(
+            fn () => new BatchRequestBuilder($this->graph->getRequestAdapter())->postAsync($batch)->wait(),
+            'getPermissionsForDriveItems',
+        );
+    }
+
+    /**
+     * @return list<Models\Permission>|null
+     */
+    private function parsePermissions(BatchResponseContent $response, string $driveItemId, int $status): ?array
+    {
+        if ($status >= 300) {
+            $this->logWarning('Permission lookup failed in batch', ['drive_item_id' => $driveItemId, 'status' => $status]);
+
+            return null;
+        }
+
+        try {
+            $permissions = $response->getResponseBody($driveItemId, PermissionCollectionResponse::class);
+        } catch (\Throwable $e) {
+            $this->logWarning('Permission lookup failed in batch', ['drive_item_id' => $driveItemId, 'error' => $e->getMessage()]);
+
+            return null;
+        }
+
+        if (! $permissions instanceof PermissionCollectionResponse || $permissions->getValue() === null) {
+            return null;
+        }
+
+        return array_values($permissions->getValue());
     }
 
     /**

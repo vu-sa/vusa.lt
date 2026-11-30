@@ -252,6 +252,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/PublicInstitutionSearchIndexBuilder.php' => ['->duties' => 1, "'duties" => 2],
     // Duty catalog queries and responsibility lookups with date-scoped holders.
     'app/Services/ResponsibilityResolver.php' => ['->users' => 1, '->duties' => 1, "'duties" => 9],
+    // The padaliniai progress payload's key, not a relation.
+    'app/Services/SeasonRewards.php' => ["'tenants'" => 1],
     // User table updates scrub all staging accounts.
     'app/Services/StagingAccountScrubber.php' => ["'users'" => 3],
     // Queue statistics field for waiting users.

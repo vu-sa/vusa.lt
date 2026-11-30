@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { computed, ref } from 'vue';
 
 import type { GanttGroupBy } from '@/Components/Graphs/composables/useGanttSettings';
 
-import { useGanttLayout, type GanttInstitutionMeta } from '../useGanttLayout';
+import { resetScrollbarSizeCache } from '../../scrollbarSize';
+import { GANTT_AXIS_HEIGHT, GANTT_ROW_HEIGHT, OVERLAY_SCROLLBAR_CLEARANCE_PX, useGanttLayout, type GanttInstitutionMeta } from '../useGanttLayout';
 
 const institutions: GanttInstitutionMeta[] = [
   { id: 'senatas', tenant_id: 1, types: [{ id: 't-council', title: 'Taryba' }, { id: 't-senate', title: 'Senatas ir jo komitetai' }] },
@@ -86,5 +87,70 @@ describe('useGanttLayout upcoming sections', () => {
     // Monday the 26th: next week runs 2–8 November.
     expect(lateInMonth.slice(lateInMonth.indexOf('# visak.gantt.upcoming_groups.next_week'), -1).slice(0, 3))
       .toEqual(['# visak.gantt.upcoming_groups.next_week', 'later', '# visak.gantt.upcoming_groups.past']);
+  });
+});
+
+describe('useGanttLayout height sizing', () => {
+  afterEach(() => {
+    resetScrollbarSizeCache();
+    vi.restoreAllMocks();
+  });
+
+  const layoutFor = (count: number, options: { groupBy?: GanttGroupBy; height?: string; maxHeight?: number } = {}) => {
+    const items: GanttInstitutionMeta[] = Array.from({ length: count }, (_, i) => ({ id: `inst-${i}`, tenant_id: 1 }));
+
+    return useGanttLayout(
+      { groupBy: ref<GanttGroupBy>(options.groupBy ?? 'none'), height: () => options.height, maxHeight: options.maxHeight },
+      {
+        institutions: computed(() => items.map(i => i.id)),
+        institutionsMeta: () => items,
+        tenantNames: computed(() => ({ 1: 'VU SA' })),
+      },
+    );
+  };
+
+  it('reserves overlay scrollbar clearance below a single ungrouped row without an artificial floor', () => {
+    const layout = layoutFor(1, { groupBy: 'none' });
+    const expected = GANTT_ROW_HEIGHT + GANTT_AXIS_HEIGHT + 3 + OVERLAY_SCROLLBAR_CLEARANCE_PX;
+
+    expect(layout.contentHeight.value).toBe(GANTT_ROW_HEIGHT);
+    expect(layout.overlayScrollbarClearance.value).toBe(OVERLAY_SCROLLBAR_CLEARANCE_PX);
+    expect(layout.naturalHeight.value).toBe(expected);
+    expect(layout.containerHeight.value).toBe(`${expected}px`);
+  });
+
+  it('adds no extra overlay clearance when a classic scrollbar already takes layout space', () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(100);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(85);
+
+    const layout = layoutFor(1, { groupBy: 'none' });
+    const expected = GANTT_ROW_HEIGHT + GANTT_AXIS_HEIGHT + 3 + 15;
+
+    expect(layout.overlayScrollbarClearance.value).toBe(0);
+    expect(layout.naturalHeight.value).toBe(expected);
+    expect(layout.containerHeight.value).toBe(`${expected}px`);
+  });
+
+  it('keeps one row of room when filters hide every institution', () => {
+    const layout = layoutFor(0, { groupBy: 'none' });
+    const expected = GANTT_ROW_HEIGHT + GANTT_AXIS_HEIGHT + 3 + OVERLAY_SCROLLBAR_CLEARANCE_PX;
+
+    expect(layout.contentHeight.value).toBe(0);
+    expect(layout.naturalHeight.value).toBe(expected);
+    expect(layout.containerHeight.value).toBe(`${expected}px`);
+  });
+
+  it('caps inline containerHeight at maxHeight while keeping naturalHeight uncapped', () => {
+    const layout = layoutFor(30, { groupBy: 'none', maxHeight: 400 });
+
+    expect(layout.naturalHeight.value).toBe(30 * GANTT_ROW_HEIGHT + GANTT_AXIS_HEIGHT + 3 + OVERLAY_SCROLLBAR_CLEARANCE_PX);
+    expect(layout.containerHeight.value).toBe('400px');
+  });
+
+  it('leaves containerHeight unset in fullscreen mode while exposing naturalHeight for capping', () => {
+    const layout = layoutFor(2, { groupBy: 'none', height: '100%' });
+
+    expect(layout.containerHeight.value).toBeUndefined();
+    expect(layout.naturalHeight.value).toBe(2 * GANTT_ROW_HEIGHT + GANTT_AXIS_HEIGHT + 3 + OVERLAY_SCROLLBAR_CLEARANCE_PX);
   });
 });

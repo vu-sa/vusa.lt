@@ -32,4 +32,13 @@ describe('HomeHero', () => {
     expect(communityPhotos.map(photo => photo.src)).toContain(wrapper.find('img').attributes('src'));
     expect(wrapper.find('[data-testid="hero-date"]').text()).not.toBe('');
   });
+
+  it('layers the 70% photo and scrims inside an opaque, ground-matched hero backdrop', () => {
+    const wrapper = mount(HomeHero, { props: { greeting: 'Labas', image } });
+
+    expect(wrapper.get('[data-slot="home-hero"]').classes()).not.toContain('bg-background');
+    expect(wrapper.get('[data-slot="home-hero-backdrop"]').classes()).toContain('home-hero-backdrop');
+    expect(wrapper.get('img').classes()).toContain('opacity-70');
+    expect(wrapper.find('[class*="from-background"]').exists()).toBe(false);
+  });
 });

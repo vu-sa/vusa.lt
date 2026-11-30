@@ -295,6 +295,7 @@ Kai viskas gerai, ženkliuko dažniausiai nėra – rodoma tik tai, į ką verta
 - Platforma pagal nutylėjimą atsidaro **šviesia tema**, net jei tavo įrenginys nustatytas tamsiai.
   Tamsią temą galima įjungti pasirinkus savo vardą → **Išvaizda → Tamsi tema**; pasirinkimas išsaugomas.
 - **Išvaizda → Prieinamumas** leidžia padidinti tekstą, paryškinti linijas ir pabraukti nuorodas.
+- Už lentelių ir kai kurių sąrašų žiemos fonas švelniai suliejamas. Įrašų skirtukų juosta skaidri, o įjungus didesnį kontrastą rodoma vientisu fonu.
 - Telefone ir planšetėje galima atlikti tą patį, ką kompiuteryje: telefone mygtukas **Veiksmai** ir
   pranešimai persikelia į apatinę juostą, o niekas nepasiekiama tik užvedus pelę.
 - Klaviatūra: **?** parodo sparčiųjų klavišų sąrašą, **/** perkelia į sąrašo paiešką.

@@ -64,6 +64,8 @@ describe('atstovavimas dashboard', function (): void {
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('initialMeetingsWindow', ['from' => '2026-07-21', 'to' => '2027-01-21'])
+                ->whereType('timelineBounds.min', 'string')
+                ->whereType('timelineBounds.max', 'string')
                 ->missing('relatedInstitutions')
                 ->has('userInstitutions', 1, fn (Assert $row) => $row
                     ->where('id', $institution->id)
@@ -251,6 +253,8 @@ describe('atstovavimas dashboard', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->where('statsTenants', fn ($tenants) => collect($tenants)->pluck('id')->all() === [$ownTenantId])
                 ->where('defaultGanttTenantIds', [(string) $ownTenantId])
+                ->whereType('timelineBounds.min', 'string')
+                ->whereType('timelineBounds.max', 'string')
                 ->where('canViewTenantTasks', false)
             );
     });

@@ -7,6 +7,8 @@ tests:
   - tests/Feature/Admin/Resources/DocumentPublicationTest.php
   - tests/Feature/Admin/Resources/DocumentPickTest.php
   - tests/Feature/DocumentLinkConcurrencyTest.php
+  - tests/Unit/Services/Sharepoint/SharepointPublicLinkTest.php
+  - tests/Feature/Console/AuditDocumentPermissionsTest.php
   - tests/Feature/Services/SharepointDocumentDiscoveryTest.php
   - tests/Feature/Services/SharepointDocumentFieldsTest.php
   - tests/Feature/DocumentShortcutSyncTest.php
@@ -103,6 +105,9 @@ Failo būsena rodoma atskirame stulpelyje; paspaudus ją galima pasirinkti **Pas
 **Paslėptas**. Pažymėjus kelis failus, apačioje atsiranda **Paskelbti** ir **Paslėpti** visiems iš
 karto. Iš SharePoint pašalinti failai pažymėti ženklu ir išblukinti. Prie failo nurodomas jo poaplankis atidaryto aplanko atžvilgiu; ilgas kelias sutrumpinamas,
 o visas rodomas užvedus pelę. **Pašalinti iš SharePoint** visada rodo viso archyvo tokius failus.
+
+Paskelbiant failui sukuriama vieša peržiūros nuoroda, o jo aplanko teisės SharePoint išlieka: kas
+failą galėjo matyti ar redaguoti anksčiau, gali ir toliau.
 
 Paslėpus anksčiau rodytą failą, jo vieša SharePoint nuoroda atšaukiama ir nustoja veikti. Vėl
 parodžius sukuriama nauja nuoroda; trumpoji `vusa.lt/d/…` nuoroda lieka ta pati. Prie failo
@@ -295,6 +300,8 @@ paskelbtas dokumentas nepraranda nuorodos.
   dokumentų nuorodas. Nepakitęs (`eTag`) paskelbtas dokumentas be nuorodos vis tiek sinchronizuojamas.
 - Typesense: `Document::toSearchableArray()` grąžina `[]` nepaskelbtam dokumentui, nes eilės
   `MakeSearchable` iš naujo `shouldBeSearchable()` neklausia.
+- Failus, kurių aplanko teisės prarastos anksčiau kuriant nuorodas, išvardija (nieko nekeisdama)
+  `sharepoint:audit-document-permissions {--status=} {--limit=} {--csv=}`.
 - Aplanką nurodo `SHAREPOINT_DOCUMENT_DISCOVERY_FOLDER` (numatytasis – `Dokumentų sistema`). Graph `delta` veikia tik
   bibliotekos šaknyje, todėl skaitoma visa biblioteka, o nauji įrašai kuriami tik iš šio aplanko ir
   tik `filesystems.sharepoint.document_discovery_extensions` failų tipams. `SharepointDocumentDiscovery`

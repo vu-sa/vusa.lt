@@ -1,9 +1,14 @@
 <?php
 
 use App\Services\Sharepoint\SharepointGraphService;
+use Http\Promise\FulfilledPromise;
+use Microsoft\Graph\Generated\Drives\Item\Items\Item\CreateLink\CreateLinkPostRequestBody;
+use Microsoft\Graph\Generated\Models\DriveItem;
+use Microsoft\Graph\Generated\Models\File;
 use Microsoft\Graph\Generated\Models\Permission;
 use Microsoft\Graph\Generated\Models\PermissionCollectionResponse;
 use Microsoft\Graph\Generated\Models\SharingLink;
+use Microsoft\Graph\GraphServiceClient;
 
 /**
  * Builds a service whose Graph call is replaced by a fixed permission list.
@@ -75,5 +80,26 @@ describe('getDriveItemPublicLink', function (): void {
         ]);
 
         expect($service->getDriveItemPublicLink('drive-item-id'))->toBeNull();
+    });
+});
+
+describe('createPublicPermission', function (): void {
+    test('keeps the permissions the file inherits from its folder', function (): void {
+        $file = new DriveItem;
+        $file->setFile(new File);
+
+        $graph = Mockery::mock(GraphServiceClient::class);
+        $item = 'drives->byDriveId->items->byDriveItemId';
+        $graph->shouldReceive("{$item}->get")->andReturn(new FulfilledPromise($file));
+        $graph->shouldReceive("{$item}->createLink->withUrl->post")->once()
+            ->withArgs(fn (CreateLinkPostRequestBody $body): bool => $body->getRetainInheritedPermissions() === true
+                && $body->getScope() === 'anonymous'
+                && $body->getType() === 'view')
+            ->andReturn(new FulfilledPromise(anonymousPermission('new', 'https://vusa.sharepoint.com/:b:/s/new')));
+
+        $service = new SharepointGraphService(siteId: 'test-site', driveId: 'test-drive');
+        new ReflectionProperty($service, 'graph')->setValue($service, $graph);
+
+        expect($service->createPublicPermission('test-site', 'drive-item-id', false)->getId())->toBe('new');
     });
 });

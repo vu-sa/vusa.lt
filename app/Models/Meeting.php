@@ -21,6 +21,8 @@ use App\Models\Traits\LogsRelationshipChanges;
 use App\Services\AgendaItemPresenter;
 use App\Services\MeetingCompletionService;
 use App\Services\MeetingRepresentativeResolver;
+use App\Services\Meetings\GanttTimelineBounds;
+use App\Services\SeasonRewards;
 use App\Services\Typesense\MeetingSearchEngine;
 use App\Services\Typesense\SearchText;
 use App\Services\VoteStatisticsCalculator;
@@ -592,6 +594,13 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
         static::saved(function (Meeting $meeting): void {
             $meeting->syncCalendarEventTiming();
             $meeting->syncAnchoredCadences();
+            $meeting->institutions()->pluck('tenant_id')->filter()->unique()->each(
+                fn (int $tenantId) => SeasonRewards::forgetTenant($tenantId),
+            );
+
+            if ($meeting->wasRecentlyCreated || $meeting->wasChanged('start_time')) {
+                GanttTimelineBounds::forget();
+            }
 
             // Agenda keys admit former members by meeting_start_time, private items included.
             if ($meeting->wasChanged('start_time')) {
@@ -600,11 +609,22 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
         });
 
         static::deleted(function (Meeting $meeting): void {
+            GanttTimelineBounds::forget();
+
             // A soft delete keeps the items (see `deleting`), so only their index entries go.
             $meeting->agendaItems()->get()->unsearchable();
+            $meeting->institutions()->pluck('tenant_id')->filter()->unique()->each(
+                fn (int $tenantId) => SeasonRewards::forgetTenant($tenantId),
+            );
         });
 
-        static::restored(fn (Meeting $meeting) => $meeting->agendaItems()->get()->searchable());
+        static::restored(function (Meeting $meeting): void {
+            GanttTimelineBounds::forget();
+            $meeting->agendaItems()->get()->searchable();
+            $meeting->institutions()->pluck('tenant_id')->filter()->unique()->each(
+                fn (int $tenantId) => SeasonRewards::forgetTenant($tenantId),
+            );
+        });
 
         static::deleting(function (Meeting $meeting): void {
             // A soft delete has to stay reversible. Agenda items are not soft-deletable

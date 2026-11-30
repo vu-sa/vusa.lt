@@ -193,3 +193,28 @@ html #nprogress .peg {
     0 0 10px var(--brand),
     0 0 5px var(--brand);
 }
+
+/* In season the turtle turns fir green and puts on a winter hat; only the turtle changes, the
+   progress bar keeps the brand colour. `data-season-loader` is set server-side on every surface. */
+.turtle-loader__hat {
+  display: none;
+}
+
+html[data-season-loader] .turtle-loader {
+  color: var(--season-loader);
+}
+
+html[data-season-loader] .turtle-loader__hat {
+  display: inline;
+}
+
+.turtle-loader__hat-cap {
+  fill: var(--season-hat);
+}
+
+.turtle-loader__hat-trim {
+  fill: var(--season-snow);
+  stroke: var(--season-fir-edge);
+  stroke-opacity: 0.35;
+  stroke-width: 0.6;
+}

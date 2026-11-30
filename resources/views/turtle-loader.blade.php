@@ -64,6 +64,12 @@
                     <rect x="10" y="19" width="15" height="8" rx="4" />
                     <ellipse cx="9" cy="21.5" rx="5.5" ry="4.6" />
                     <circle class="turtle-loader__eye" cx="6.6" cy="20.3" r="1.05" />
+                    {{-- Winter hat, shown only in season (html[data-season-loader]). --}}
+                    <g class="turtle-loader__hat">
+                        <path class="turtle-loader__hat-cap" d="M4.2 16.4 C4.6 11.6 7.4 8.4 11.2 8.1 C13.6 7.9 15.6 9 16.6 10.9 C14.6 10.6 13.4 12.2 13.9 16.4 Z" />
+                        <rect class="turtle-loader__hat-trim" x="3.6" y="15.3" width="11" height="2.6" rx="1.3" />
+                        <circle class="turtle-loader__hat-trim" cx="17" cy="11.4" r="1.9" />
+                    </g>
                 </g>
             </g>
 

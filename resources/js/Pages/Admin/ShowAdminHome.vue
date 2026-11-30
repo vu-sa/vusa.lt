@@ -1,15 +1,27 @@
 <template>
-  <OverviewPage :title="$t('Mano VU SA')">
+  <OverviewPage
+    :title="$t('Mano VU SA')"
+    :class="weatherOn && '[&_:is([data-slot=collection-row-list],[data-slot=navigation-tiles-frame],[data-slot=overview-status-list]>ul)]:backdrop-blur-sm'"
+  >
     <template #hero>
       <HomeHero :greeting :image="heroImage">
-        <template v-if="seasonCountdown" #aside>
-          <SeasonCountdown :starts-at="seasonCountdown.startsAt" />
+        <template v-if="season && weatherOn" #meta>
+          <SeasonHeroWeather />
+        </template>
+        <template v-if="isDesktopHome && ((season && decorationsOn) || (seasonCountdown && seasonalDecorations))" #aside>
+          <Deferred v-if="season && decorationsOn" data="seasonTree">
+            <template #fallback>
+              <span />
+            </template>
+            <SeasonTreeHero v-if="seasonTree" :tree="seasonTree" />
+          </Deferred>
+          <SeasonCountdown v-else-if="seasonCountdown && seasonalDecorations" :starts-at="seasonCountdown.startsAt" />
         </template>
       </HomeHero>
     </template>
 
-    <!-- Phones have no hero band, so the countdown sits right under the greeting. -->
-    <SeasonCountdown v-if="seasonCountdown" :starts-at="seasonCountdown.startsAt" variant="row" class="md:hidden" />
+    <!-- Below md the countdown sits under the hero. -->
+    <SeasonCountdown v-if="!isDesktopHome && seasonCountdown && seasonalDecorations" :starts-at="seasonCountdown.startsAt" variant="row" class="md:hidden" />
 
     <!-- One grid: the sidebar keeps its place whatever the main column holds; phones stack it after. -->
     <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16" data-slot="home-primary-section">
@@ -52,7 +64,13 @@
 
       <aside class="flex min-w-0 flex-col gap-10 lg:gap-14" data-slot="home-sidebar">
         <CreateShortcuts :reservation-draft />
-
+        <!-- Below md the hero has no room for the tree, so it comes down here as a card. -->
+        <Deferred v-if="!isDesktopHome && season && decorationsOn" data="seasonTree">
+          <template #fallback>
+            <CollectionSkeleton :rows="1" class="md:hidden" />
+          </template>
+          <SeasonTreeCard v-if="seasonTree" :tree="seasonTree" class="md:hidden" />
+        </Deferred>
         <Deferred :data="deferredProps">
           <template #fallback>
             <CollectionSkeleton :rows="3" />
@@ -71,12 +89,12 @@
 </template>
 
 <script setup lang="ts">
-import { Deferred, usePage } from '@inertiajs/vue3';
+import { Deferred, router, usePage } from '@inertiajs/vue3';
+import { useMediaQuery } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import type { DriveStep } from 'driver.js';
 
-import type { PageProps } from '@/Types/index';
 import MyActivityRequests, { type ActiveActivityRequests } from '@/Components/Home/MyActivityRequests.vue';
 import AttentionQueue from '@/Components/Home/AttentionQueue.vue';
 import CreateShortcuts from '@/Components/Home/CreateShortcuts.vue';
@@ -101,12 +119,15 @@ import type {
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import type { ReservationCartSummary } from '@/Components/Reservations/types';
 import { CollectionSkeleton, OverviewStatusList } from '@/Components/Patterns';
-import { SeasonCountdown } from '@/Features/Admin/Seasons';
 import { addressivize } from '@/Utils/String';
+import { SeasonCountdown, SeasonHeroWeather, SeasonTreeCard, SeasonTreeHero, useSeason, type SeasonTreeSummary } from '@/Features/Admin/Seasons';
 import { useProductTour } from '@/Composables/useProductTour';
 import { useIsMobile } from '@/Composables/useIsMobile';
 import { provideTour } from '@/Composables/useTourProvider';
 import { useActionWindow, type ActionWindowInstitutionRef } from '@/Composables/useActionWindow';
+import { useUIPreferences } from '@/Composables/useUIPreferences';
+
+import type { PageProps } from '@/Types';
 
 interface TaskStats {
   total: number;
@@ -132,9 +153,22 @@ const props = defineProps<{
   registrationForms: HomeRegistrationForm[];
   /** The user's unfinished reservation, so a started one is one tap away. */
   reservationDraft: ReservationCartSummary | null;
+  /** Only in the winter season, deferred on its own. */
+  seasonTree?: SeasonTreeSummary;
   /** The week before the season: when it starts. */
   seasonCountdown?: { startsAt: string } | null;
 }>();
+
+const { season, decorationsOn, weatherOn } = useSeason();
+const isDesktopHome = useMediaQuery('(min-width: 768px)');
+// Not `decorationsOn`: it needs an active season, and the countdown only runs before one.
+const { savingSeasonalDecorations, seasonalDecorations } = useUIPreferences();
+
+watch(() => decorationsOn.value && !savingSeasonalDecorations.value, (ready) => {
+  if (ready && props.seasonTree === undefined) {
+    router.reload({ only: ['seasonTree'] });
+  }
+});
 
 const deferredProps = ['institutionsNeedingAttention', 'upcomingCalendarEvents', 'latestNews', 'recentlyEdited', 'followedInstitutions'];
 const visibleTasks = computed(() => props.upcomingTasks.slice(0, 3));

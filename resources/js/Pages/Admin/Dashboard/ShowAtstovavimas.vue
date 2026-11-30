@@ -44,8 +44,8 @@
       data-tour="visak-timeline"
       :aria-label="$t('visak.overview.timeline.title')"
     >
-      <div ref="timelineAnchor" class="min-h-64">
-        <TimelineGanttSkeleton v-if="!timelineVisible" />
+      <div ref="timelineAnchor">
+        <TimelineGanttSkeleton v-if="!timelineVisible" :rows="userScopedInstitutions.length" />
         <UserTimelineSection
           v-else
           :institutions="userScopedInstitutions"
@@ -64,6 +64,7 @@
           :loading-segments="institutionMeetings.loadingSegments.value"
           :meetings-loading="meetingsLoadingVisible"
           :agenda-loader="institutionMeetings.loadAgenda"
+          :timeline-bounds
           @create-meeting="actions.onGapCreateMeeting"
           @create-check-in="actions.onGapCreateCheckIn"
           @range-changed="(min: Date, max: Date) => institutionMeetings.ensureRange(min, max)"
@@ -112,6 +113,7 @@ import { ArrowRight, Eye } from '@lucide/vue';
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { provideGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
+import type { GanttTimelineBounds } from '@/Components/Graphs/types';
 import { Button } from '@/Components/ui/button';
 import { OverviewStatusList } from '@/Components/Patterns';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
@@ -149,6 +151,7 @@ const props = defineProps<{
   userInstitutions: AtstovavimasInstitution[];
   /** Meetings fetched first; the Gantt asks for more as it scrolls. */
   initialMeetingsWindow: { from: string; to: string };
+  timelineBounds?: GanttTimelineBounds;
   relatedInstitutions?: AtstovavimasInstitution[];
   mayHaveRelatedInstitutions?: boolean;
   canViewTenantOverview: boolean;
@@ -208,7 +211,7 @@ const meetingInstitutionIds = computed(() => [
   ...new Set([...atstovavimasData.institutions.value.map(institution => String(institution.id)), ...shownRelatedInstitutionIds.value]),
 ].sort());
 
-const institutionMeetings = useInstitutionMeetings(() => meetingInstitutionIds.value);
+const institutionMeetings = useInstitutionMeetings(() => meetingInstitutionIds.value, () => props.timelineBounds);
 
 const userScopedGanttMeetings = computed(() => {
   const shown = new Set([...userScopedInstitutionIds.value, ...shownRelatedInstitutionIds.value]);
