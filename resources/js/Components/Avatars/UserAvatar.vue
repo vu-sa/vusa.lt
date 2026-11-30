@@ -25,6 +25,7 @@
         {{ initials(user.name) }}
       </AvatarFallback>
     </Avatar>
+    <SeasonAvatarBadge v-if="showBadge" :user-id="String(user?.id)" :size="pixelSize" />
   </div>
 </template>
 
@@ -32,7 +33,10 @@
 import { computed } from 'vue';
 
 import { Avatar, AvatarImage, AvatarFallback, mapPixelToSize, avatarTextSizes, type AvatarSize } from '@/Components/ui/avatar';
+import { SeasonAvatarBadge, useSeason } from '@/Features/Admin/Seasons';
 import { initials } from '@/Utils/String';
+
+import { useInAvatarStack } from './avatarStack';
 
 export interface AvatarUser {
   id?: string | number | null;
@@ -69,4 +73,13 @@ const avatarSize = computed<AvatarSize>(() => {
 const textSizeClass = computed(() => {
   return avatarTextSizes[avatarSize.value];
 });
+
+const PIXELS: Record<AvatarSize, number> = { xxs: 20, xs: 24, sm: 32, default: 40, lg: 48, xl: 56 };
+const pixelSize = computed(() => PIXELS[avatarSize.value]);
+
+const { decorationsOn } = useSeason();
+const inStack = useInAvatarStack();
+/** In season only, on single avatars big enough for an ornament to read as one. */
+const showBadge = computed(() => decorationsOn.value && !inStack && Boolean(props.user?.id) && pixelSize.value >= 32);
+
 </script>

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { defineComponent } from 'vue';
 import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
@@ -27,7 +27,7 @@ function mountProvider() {
     template: '<div />',
   });
   const wrapper = mount(Harness);
-  return (wrapper.vm as any).ctx as ReturnType<typeof createUIPreferencesProvider>;
+  return wrapper.vm.ctx;
 }
 
 beforeEach(() => {
@@ -48,7 +48,7 @@ beforeEach(() => {
           },
         },
       },
-    }) as any,
+    }),
   );
 });
 
@@ -81,7 +81,7 @@ describe('recentPages', () => {
             },
           },
         },
-      }) as any,
+      }),
     );
     const ctx = mountProvider();
     const recent = ctx.recentPages.value;
@@ -139,7 +139,7 @@ describe('pinned pages', () => {
             },
           },
         },
-      }) as any,
+      }),
     );
     const ctx = mountProvider();
     expect(ctx.pinnedPages.value).toHaveLength(1);
@@ -175,4 +175,33 @@ it('uses the route fallback for a stored page with an unsupported URL', () => {
   const ctx = mountProvider();
 
   expect(ctx.recentPages.value[0].href).toBe(route('meetings.index'));
+});
+
+afterEach(() => {
+  document.documentElement.removeAttribute('data-season');
+});
+
+describe('seasonal decorations', () => {
+  it('defaults to enabled and saves the switch immediately', () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({
+      season: { key: 'advent', year: 2026, treeLocked: false },
+    }));
+    const ctx = mountProvider();
+
+    expect(ctx.seasonalDecorations.value).toBe(true);
+
+    ctx.setSeasonalDecorations(false);
+
+    expect(ctx.seasonalDecorations.value).toBe(false);
+    expect(lastFetch().body).toEqual({ seasonal_decorations: false });
+  });
+
+  it('respects an account opt-out on initial render', () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({
+      season: { key: 'advent', year: 2026, treeLocked: false },
+      auth: { user: { ui_preferences: { seasonal_decorations: false } } },
+    }));
+
+    expect(mountProvider().seasonalDecorations.value).toBe(false);
+  });
 });

@@ -1,17 +1,5 @@
 /**
- * useUIPreferences - Single source of truth for the admin's pinned and recently
- * visited pages.
- *
- * Server-backed (users.ui_preferences JSON column, shared via
- * HandleInertiaRequests as auth.user.ui_preferences). Provide/inject pattern,
- * following useCommandPalette.ts.
- *
- * @example
- * // In AdminLayout.vue (provider):
- * const ui = createUIPreferencesProvider()
- *
- * // In any component (consumer):
- * const { pinnedPages, recentPages } = useUIPreferences()
+ * Server-backed admin UI preferences (users.ui_preferences, shared as auth.user.ui_preferences).
  */
 
 import {
@@ -25,23 +13,14 @@ import { apiRequest } from '@/Composables/apiRequest';
 import { safeHref } from '@/Utils/safeHref';
 import { resolveActive, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 import type { RecentItem } from '@/Composables/useCommandPalette';
-
-interface StoredRecentPage {
-  route: string;
-  params?: Record<string, unknown>;
-  title?: string;
-  url?: string;
-  visited_at: string;
-}
-
-interface StoredPinnedPage {
-  route: string;
-  params?: Record<string, unknown>;
-  title?: string | null;
-  url?: string | null;
-}
+import type { PageProps, StoredPage, StoredRecentPage } from '@/Types';
 
 interface UIPreferencesContext {
+  seasonalDecorations: ComputedRef<boolean>;
+  savingSeasonalDecorations: ComputedRef<boolean>;
+  setSeasonalDecorations: (on: boolean) => void;
+  seasonalWeather: ComputedRef<boolean>;
+  setSeasonalWeather: (on: boolean) => void;
   recentPages: ComputedRef<RecentItem[]>;
   trackVisit: (routeName: string, params?: Record<string, unknown>, title?: string, url?: string) => void;
   clearRecent: () => void;
@@ -57,20 +36,18 @@ const MAX_RECENT = 15;
 const MAX_PINNED = 10;
 
 interface ServerPrefs {
-  pinned: StoredPinnedPage[];
+  seasonalDecorations: boolean;
+  seasonalWeather: boolean;
+  pinned: StoredPage[];
   recent: StoredRecentPage[];
 }
 
 function readServerPrefs(): ServerPrefs {
-  const page = usePage();
-  const prefs = (page.props.auth as { user?: { ui_preferences?: unknown } })?.user?.ui_preferences as
-    | {
-      pinned_pages?: StoredPinnedPage[];
-      recent_pages?: StoredRecentPage[];
-    }
-    | undefined;
+  const prefs = usePage<PageProps>().props.auth?.user?.ui_preferences;
 
   return {
+    seasonalDecorations: prefs?.seasonal_decorations !== false,
+    seasonalWeather: prefs?.seasonal_weather !== false,
     pinned: prefs?.pinned_pages ?? [],
     recent: prefs?.recent_pages ?? [],
   };
@@ -82,20 +59,12 @@ function prettifyRoute(routeName: string): string {
   return last.charAt(0).toUpperCase() + last.slice(1);
 }
 
-interface StoredPageLike {
-  route: string;
-  params?: Record<string, unknown>;
-  title?: string | null;
-  url?: string | null;
-  visited_at?: string;
-}
-
 function navigationWorkspaces(): AdminWorkspace[] {
   return (usePage().props.adminNavigation?.workspaces ?? []) as AdminWorkspace[];
 }
 
 /** Stored recent or pinned pages as navigable items, skipping those whose URL no longer resolves. */
-function mapStoredPages(stored: StoredPageLike[], workspaces: AdminWorkspace[]): RecentItem[] {
+function mapStoredPages(stored: (StoredPage & { visited_at?: string })[], workspaces: AdminWorkspace[]): RecentItem[] {
   const items: RecentItem[] = [];
 
   for (const entry of stored) {
@@ -144,18 +113,74 @@ function persist(routeName: string, body: Record<string, unknown>): void {
  */
 export function createUIPreferencesProvider(): UIPreferencesContext {
   const server = readServerPrefs();
+  const seasonalDecorationsRaw = ref(server.seasonalDecorations);
+  const seasonalDecorations = computed(() => seasonalDecorationsRaw.value);
+  const savingDecorations = ref(false);
+  let savedDecorations = server.seasonalDecorations;
+  const seasonalWeatherRaw = ref(server.seasonalWeather);
+  const seasonalWeather = computed(() => seasonalWeatherRaw.value !== false);
+  const savingWeather = ref(false);
+  let savedWeather = server.seasonalWeather;
+
+  const setSeasonalDecorations = async (on: boolean) => {
+    seasonalDecorationsRaw.value = on;
+    if (savingDecorations.value) {
+      return;
+    }
+
+    savingDecorations.value = true;
+    do {
+      const requested = seasonalDecorationsRaw.value;
+      const result = await apiRequest(route('api.v1.admin.user-preferences.update'), {
+        method: 'PATCH',
+        body: { seasonal_decorations: requested },
+      }).catch(() => null);
+      if (result?.ok) {
+        savedDecorations = requested;
+      }
+      else if (seasonalDecorationsRaw.value === requested) {
+        seasonalDecorationsRaw.value = savedDecorations;
+        break;
+      }
+    } while (seasonalDecorationsRaw.value !== savedDecorations);
+    savingDecorations.value = false;
+  };
+
+  const setSeasonalWeather = async (on: boolean) => {
+    seasonalWeatherRaw.value = on;
+    if (savingWeather.value) {
+      return;
+    }
+
+    savingWeather.value = true;
+    do {
+      const requested = seasonalWeatherRaw.value;
+      const result = await apiRequest(route('api.v1.admin.user-preferences.update'), {
+        method: 'PATCH',
+        body: { seasonal_weather: requested },
+      }).catch(() => null);
+      if (result?.ok) {
+        savedWeather = requested;
+      }
+      else if (seasonalWeatherRaw.value === requested) {
+        seasonalWeatherRaw.value = savedWeather;
+        break;
+      }
+    } while (seasonalWeatherRaw.value !== savedWeather);
+    savingWeather.value = false;
+  };
 
   // Recently visited — local mirror, seeded from server, kept in sync optimistically.
   const recentRaw = ref<StoredRecentPage[]>([...server.recent]);
 
   // Pinned pages — local mirror, seeded from server, kept in sync optimistically.
-  const pinnedRaw = ref<StoredPinnedPage[]>([...server.pinned]);
+  const pinnedRaw = ref<StoredPage[]>([...server.pinned]);
 
   const recentPages = computed<RecentItem[]>(() => mapStoredPages(recentRaw.value, navigationWorkspaces()));
 
   const pinnedPages = computed<RecentItem[]>(() => mapStoredPages(pinnedRaw.value, navigationWorkspaces()));
 
-  const pinnedIdentity = (e: StoredPinnedPage) =>
+  const pinnedIdentity = (e: StoredPage) =>
     e.url ?? `${e.route}|${JSON.stringify(e.params ?? {})}`;
 
   const isPinned = (item: { routeName?: string; href?: string }): boolean => {
@@ -237,6 +262,11 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
   };
 
   const context: UIPreferencesContext = {
+    seasonalDecorations,
+    savingSeasonalDecorations: computed(() => savingDecorations.value),
+    setSeasonalDecorations,
+    seasonalWeather,
+    setSeasonalWeather,
     recentPages,
     trackVisit,
     clearRecent,
@@ -258,13 +288,19 @@ export function useUIPreferences(): UIPreferencesContext {
   const context = inject(UI_PREFERENCES_INJECTION_KEY, null);
 
   if (!context) {
-    if (import.meta.env.DEV) {
+    // Guests (the login page) have no preferences to provide; everything falls back to on.
+    if (import.meta.env.DEV && usePage().props.auth?.user) {
       console.warn('useUIPreferences: No provider found. Make sure AdminLayout uses createUIPreferencesProvider.');
     }
 
     const noop = () => {};
 
     return {
+      seasonalDecorations: computed(() => true),
+      savingSeasonalDecorations: computed(() => false),
+      setSeasonalDecorations: noop,
+      seasonalWeather: computed(() => true),
+      setSeasonalWeather: noop,
       recentPages: computed(() => []) as ComputedRef<RecentItem[]>,
       trackVisit: noop,
       clearRecent: noop,

@@ -46,6 +46,7 @@ const EXCLUDED_FROM_CATALOG = [
     'profile.notifications' => 'Pranešimų nustatymai, reached from the account menu and Paskyra (PR 9.9)',
     'settings.cadences.index' => 'reached from within Nustatymai, not a top-level section',
     'search.index' => 'legacy redirect; cross-entity search lives in the command palette',
+    'seasonTree.show' => 'the winter tree is reached from the Pradžia hero and the account menu, only in season',
 ];
 
 /**
@@ -54,6 +55,7 @@ const EXCLUDED_FROM_CATALOG = [
  */
 const WORKSPACELESS_ROUTES = [
     'administration', 'profile', 'profile.notifications',
+    'seasonTree.show',
     'search.index', 'search.agendaItems', 'search.institutions',
     'search.meetings', 'search.resources',
     // The notification bell and the phone bottom bar open it; Pradžia has no tab for it.

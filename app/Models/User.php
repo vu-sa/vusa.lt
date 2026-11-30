@@ -16,6 +16,7 @@ use App\Models\Traits\LogsRelationshipChanges;
 use App\Services\ContactSearchIndexSynchronizer;
 use App\Services\ModelAuthorizer;
 use App\Services\NotificationRouter;
+use App\Services\TreeOrnamentPresenter;
 use App\Services\Typesense\SearchText;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -394,6 +395,9 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
         return parent::save($options);
     }
 
+    /** @var list<int> */
+    private array $cascadingOrnamentYears = [];
+
     #[\Override]
     protected static function booted(): void
     {
@@ -405,6 +409,22 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
 
         static::deleted(fn (User $user) => app(ContactSearchIndexSynchronizer::class)->userChanged($user));
         static::restored(fn (User $user) => app(ContactSearchIndexSynchronizer::class)->userChanged($user));
+
+        static::forceDeleting(function (User $user): void {
+            $user->cascadingOrnamentYears = TreeOrnament::query()->where('user_id', $user->id)->pluck('year')->all();
+        });
+        static::forceDeleted(function (User $user): void {
+            $years = $user->cascadingOrnamentYears;
+            $user->cascadingOrnamentYears = [];
+
+            if ($years !== []) {
+                $user->getConnection()->afterCommit(function () use ($years): void {
+                    foreach ($years as $year) {
+                        TreeOrnamentPresenter::forgetBadges($year);
+                    }
+                });
+            }
+        });
     }
 
     /** @return MorphMany<Dutiable, $this> */

@@ -43,6 +43,7 @@ use App\Http\Controllers\Api\Admin\ResourceApiController;
 use App\Http\Controllers\Api\Admin\ResourceAvailabilityApiController;
 use App\Http\Controllers\Api\Admin\ResourceCategoryApiController;
 use App\Http\Controllers\Api\Admin\SearchApiController;
+use App\Http\Controllers\Api\Admin\SeasonTreeApiController;
 use App\Http\Controllers\Api\Admin\SupportRequestCollectionApiController;
 use App\Http\Controllers\Api\Admin\TagApiController;
 use App\Http\Controllers\Api\Admin\TaskApiController;
@@ -131,6 +132,18 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
     |
     */
     Route::prefix('admin')->name('admin.')->middleware(['web', 'auth', 'throttle:admin'])->withoutMiddleware('throttle:api')->group(function (): void {
+        Route::get('season-tree/weather', [SeasonTreeApiController::class, 'weather'])->name('seasonTree.weather');
+        Route::get('season-tree/badges', [SeasonTreeApiController::class, 'badges'])->name('seasonTree.badges');
+        Route::middleware('throttle:seasonTree')->group(function (): void {
+            Route::put('season-tree/{year}/ornament', [SeasonTreeApiController::class, 'save'])->whereNumber('year')->name('seasonTree.ornament.save');
+            Route::patch('season-tree/{year}/ornament/greeting', [SeasonTreeApiController::class, 'greeting'])->whereNumber('year')->name('seasonTree.ornament.greeting');
+            Route::post('season-tree/ornaments/{treeOrnament}/hide-greeting', [SeasonTreeApiController::class, 'hideGreeting'])->name('seasonTree.ornaments.hideGreeting');
+        });
+        Route::middleware('throttle:seasonTreeInteractive')->group(function (): void {
+            Route::post('season-tree/ornaments/{treeOrnament}/heart', [SeasonTreeApiController::class, 'heart'])->name('seasonTree.ornaments.heart');
+            Route::post('season-tree/{year}/doors/{day}', [SeasonTreeApiController::class, 'openDoor'])->whereNumber(['year', 'day'])->name('seasonTree.doors.open');
+        });
+
         // Database-backed collection pages refresh these records without an Inertia visit.
         Route::get('reservations', [ReservationApiController::class, 'index'])->name('reservations.index');
         Route::get('tags', [TagApiController::class, 'index'])->name('tags.index');

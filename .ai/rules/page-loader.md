@@ -14,3 +14,6 @@ The corner spinner is our own turtle (resources/views/turtle-loader.blade.php + 
 It has no JavaScript. Inertia's progress component adds `nprogress-busy` to `<html>` after its 250 ms delay and removes it when the bar finishes; that class is the only show/hide signal. If a future Inertia release renames it, the turtle silently never appears — check `progress-component.ts` in `@inertiajs/core`.
 
 The markup lives in app.blade.php outside the Inertia root so it survives page swaps and reaches every surface (admin, public, auth, errors). Colour is `var(--brand)`, so it follows the theme; turtle-loader.css also re-points `#nprogress .bar` at `--brand`, because the `color` passed to `setupProgress` is baked in at boot and cannot follow a theme toggle.
+
+## In season the turtle wears a hat
+During an active season `app.blade.php` puts `data-season-loader` on `<html>` on every surface (public included), unless the signed-in user switched seasonal decorations off. Under it, turtle-loader.css turns the turtle `--season-loader` green and shows the `turtle-loader__hat` group; the progress bar keeps `--brand`. Still no JavaScript.

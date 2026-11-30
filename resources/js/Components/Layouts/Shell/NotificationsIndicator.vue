@@ -70,7 +70,7 @@
           <div
             v-for="notification in notifications"
             :key="notification.id"
-            class="group relative flex items-start gap-3 p-3.5 transition-colors hover:bg-secondary/60 sm:gap-3.5"
+            class="group relative flex items-start gap-3 p-3.5 transition-colors hover:bg-foreground/[0.05] sm:gap-3.5"
             :class="notification.read_at ? '' : 'bg-secondary/30'"
           >
             <!-- Square category icon box -->
@@ -196,7 +196,7 @@
         :href="route('notifications.index')"
         :class="[
           'block shrink-0 border-t border-border px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide',
-          'text-brand transition-colors hover:bg-secondary/60 pointer-coarse:min-h-11',
+          'text-brand transition-colors hover:bg-foreground/[0.05] pointer-coarse:min-h-11',
         ]"
         @click="isOpen = false"
       >

@@ -20,7 +20,8 @@ const buttonVariantClasses = cva(
         'brand': 'bg-brand-fill text-brand-foreground hover:bg-[color-mix(in_oklab,var(--brand-fill)_var(--button-hover-mix),var(--button-fill-tint))] active:bg-[color-mix(in_oklab,var(--brand-fill)_var(--button-active-mix),var(--button-fill-tint))] focus-visible:ring-brand/30',
         'outline': 'border border-(--button-outline-border) bg-(--button-outline-fill) text-foreground hover:border-(--button-outline-hover-border) hover:bg-(--button-outline-hover-fill) hover:text-(--button-outline-hover-text) aria-expanded:border-(--button-outline-hover-border) aria-expanded:bg-(--button-outline-hover-fill) aria-expanded:text-(--button-outline-hover-text) active:bg-(--button-outline-active-fill) [[data-surface=admin]_&]:backdrop-blur-sm',
         'secondary': 'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary)_var(--button-hover-mix),var(--button-fill-tint))] active:bg-[color-mix(in_oklab,var(--secondary)_var(--button-active-mix),var(--button-fill-tint))]',
-        'ghost': 'text-foreground hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent',
+        // A translucent ink tint, not an opaque paper fill, so hover sits naturally on white paper and tinted skies alike.
+        'ghost': 'text-foreground hover:bg-foreground/[0.07] hover:backdrop-blur-sm active:bg-foreground/[0.12] aria-expanded:bg-foreground/[0.07] aria-expanded:backdrop-blur-sm',
         'link': 'h-auto px-0 text-brand underline-offset-4 hover:underline',
         'destructive': 'bg-destructive text-white hover:bg-[color-mix(in_oklab,var(--destructive)_var(--button-hover-mix),var(--button-fill-tint))] active:bg-[color-mix(in_oklab,var(--destructive)_var(--button-active-mix),var(--button-fill-tint))] focus-visible:ring-destructive/30',
         // An irreversible action that should not shout until pointed at (form danger zones).

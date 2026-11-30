@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\Pivots\AgendaItem;
+use App\Models\User;
 use App\Support\Commentables;
+use App\Support\Season;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Gate;
 
@@ -17,6 +19,30 @@ use Illuminate\Support\Facades\Gate;
 */
 
 Broadcast::channel('App.Models.User.{id}', fn ($user, $id) => (int) $user->id === (int) $id);
+
+Broadcast::channel('season-tree.{year}', function (User $user, string $year): array|false {
+    $now = now();
+    $current = app(Season::class)->current($now);
+
+    if (! ctype_digit($year) || $current === null || $current->year !== (int) $year || $current->treeLocked($now)) {
+        return false;
+    }
+
+    if (($user->ui_preferences['season_tree_alias'] ?? false) === true) {
+        return [
+            'id' => 'turtle-'.substr(hash_hmac('sha256', "season-tree:{$year}:{$user->id}", (string) config('app.key')), 0, 32),
+            'name' => __('season.tree.alias_name'),
+            'profile_photo_path' => '/logos/emblems/turtle-santa.svg',
+            'alias' => true,
+        ];
+    }
+
+    return [
+        'id' => $user->id,
+        'name' => $user->name,
+        'profile_photo_path' => $user->profile_photo_path,
+    ];
+});
 
 /*
  * Presence channel for the private real-time collaborative agenda-item notes.

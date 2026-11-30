@@ -134,6 +134,8 @@ export default defineConfig({
             '@inertiajs/vue3': path.resolve(__dirname, 'resources/js/mocks/inertia.storybook.ts'),
           },
         },
+        // Storybook's renderer and Reka UI must share the same Vue runtime.
+        optimizeDeps: { include: ['vue', '@vue/runtime-core'] },
         // A git worktree symlinks node_modules from the main checkout; Vite only serves files under
         // the root, so the browser could not load the Storybook setup from the symlink's target.
         server: {

@@ -1,6 +1,6 @@
 <template>
   <canvas
-    v-if="intensity > 0 && reducedMotion !== 'reduce'"
+    v-if="intensity > 0 && !isReducedMotion"
     ref="canvas"
     class="pointer-events-none absolute inset-0 h-full w-full"
     aria-hidden="true"
@@ -9,8 +9,10 @@
 </template>
 
 <script setup lang="ts">
-import { usePreferredReducedMotion } from '@vueuse/core';
+import { useDark, useDocumentVisibility, useElementSize } from '@vueuse/core';
 import { onBeforeUnmount, ref, watch } from 'vue';
+
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
 const props = withDefaults(defineProps<{
   /** 0 none, 1 light, 2 moderate, 3 heavy — as the weather reports it. */
@@ -41,17 +43,19 @@ const MAX_PIXEL_RATIO = 1.5;
 /** How often the flake colour is read again (it follows the theme); reading styles every frame forces a recalc. */
 const COLOUR_MS = 2000;
 
-const reducedMotion = usePreferredReducedMotion();
+const { isReducedMotion } = useAccessibilityPreferences();
+const isDark = useDark();
+const visibility = useDocumentVisibility();
 const canvas = ref<HTMLCanvasElement | null>(null);
-// Read straight from the element each frame: flakes spread before layout would all start in one corner.
-const width = { value: 0 };
-const height = { value: 0 };
+const { width, height } = useElementSize(canvas, undefined, { box: 'border-box' });
 
 let flakes: Flake[] = [];
 let frame: number | null = null;
 let lastTime = 0;
 let colour = '#ffffff';
 let colourReadAt = -Infinity;
+let lastWidth = 0;
+let lastHeight = 0;
 
 /** `scatter` spreads flakes over the sky; `above` staggers them in a band just over it, so they arrive soon but not as one line. */
 const spawn = (start: 'scatter' | 'above' | 'edge'): Flake => ({
@@ -62,35 +66,39 @@ const spawn = (start: 'scatter' | 'above' | 'edge'): Flake => ({
   phase: Math.random() * Math.PI * 2,
 });
 
+const stop = () => {
+  if (frame !== null) {
+    cancelAnimationFrame(frame);
+    frame = null;
+  }
+  lastTime = 0;
+};
+
 const tick = (time: number) => {
-  const context = canvas.value?.getContext('2d');
-  if (!context || !canvas.value) {
-    frame = requestAnimationFrame(tick);
+  frame = null;
+  const element = canvas.value;
+  if (!element || width.value === 0 || height.value === 0 || visibility.value === 'hidden' || isReducedMotion.value) {
+    stop();
+    return;
+  }
+  const context = element.getContext('2d');
+  if (!context) {
     return;
   }
   const dt = lastTime ? Math.min((time - lastTime) / 1000, 1 / 20) : 0;
   lastTime = time;
 
-  const resized = canvas.value.clientWidth !== width.value || canvas.value.clientHeight !== height.value;
-  width.value = canvas.value.clientWidth;
-  height.value = canvas.value.clientHeight;
-  if (width.value === 0 || height.value === 0) {
-    frame = requestAnimationFrame(tick);
-    return;
-  }
-  if (resized) {
-    flakes = [];
-  }
-
   const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-  if (canvas.value.width !== Math.round(width.value * ratio)) {
-    canvas.value.width = Math.round(width.value * ratio);
-    canvas.value.height = Math.round(height.value * ratio);
+  const pixelWidth = Math.round(width.value * ratio);
+  const pixelHeight = Math.round(height.value * ratio);
+  if (element.width !== pixelWidth || element.height !== pixelHeight) {
+    element.width = pixelWidth;
+    element.height = pixelHeight;
   }
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   context.clearRect(0, 0, width.value, height.value);
   if (time - colourReadAt > COLOUR_MS) {
-    colour = getComputedStyle(canvas.value).getPropertyValue('--season-snowflake') || '#ffffff';
+    colour = getComputedStyle(element).getPropertyValue('--season-snowflake') || '#ffffff';
     colourReadAt = time;
   }
   context.fillStyle = colour;
@@ -124,20 +132,40 @@ const tick = (time: number) => {
   frame = requestAnimationFrame(tick);
 };
 
-watch(canvas, (element) => {
-  if (element && frame === null) {
-    frame = requestAnimationFrame(tick);
+// Re-read flake colour right away when dark mode flips.
+watch(isDark, () => {
+  colourReadAt = -Infinity;
+});
+
+watch([canvas, width, height, visibility, isReducedMotion], ([element, measuredWidth, measuredHeight, vis, reduced], [prevElement]) => {
+  if (!element || measuredWidth === 0 || measuredHeight === 0 || vis === 'hidden' || reduced) {
+    stop();
+    if (!element) {
+      flakes = [];
+      lastWidth = 0;
+      lastHeight = 0;
+    }
+    return;
   }
-  if (!element && frame !== null) {
-    cancelAnimationFrame(frame);
-    frame = null;
+  if (element !== prevElement || lastWidth === 0 || lastHeight === 0) {
     flakes = [];
+  }
+  else if (measuredWidth !== lastWidth || measuredHeight !== lastHeight) {
+    // Preserve flakes across mobile browser URL-bar height changes instead of wiping the sky.
+    const scaleX = measuredWidth / lastWidth;
+    for (const flake of flakes) {
+      flake.x = Math.min(measuredWidth, flake.x * scaleX);
+      if (flake.y > measuredHeight + 4) {
+        flake.y = Math.random() * measuredHeight;
+      }
+    }
+  }
+  lastWidth = measuredWidth;
+  lastHeight = measuredHeight;
+  if (frame === null) {
+    frame = requestAnimationFrame(tick);
   }
 });
 
-onBeforeUnmount(() => {
-  if (frame !== null) {
-    cancelAnimationFrame(frame);
-  }
-});
+onBeforeUnmount(stop);
 </script>

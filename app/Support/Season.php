@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\TreeOrnament;
+use App\Models\User;
 use App\Settings\SeasonSettings;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -15,6 +17,24 @@ class Season
     public const int COUNTDOWN_DAYS = 7;
 
     public function __construct(private readonly SeasonSettings $settings) {}
+
+    /**
+     * The season's key for the page's <html>, for someone who has not switched the decorations off.
+     * Only decoration: when the settings cannot be read the page simply renders without it.
+     */
+    public function decorationKey(?User $user): ?string
+    {
+        if (! self::decorationsEnabled($user)) {
+            return null;
+        }
+
+        return rescue(fn (): ?string => $this->current()?->key, null, report: false);
+    }
+
+    public static function decorationsEnabled(?User $user): bool
+    {
+        return ($user?->ui_preferences['seasonal_decorations'] ?? true) !== false;
+    }
 
     /** New dates can turn a tree into last year's, or back: work it out again. */
     public static function forgetLastTreeYear(): void
@@ -39,6 +59,25 @@ class Season
         }
 
         return null;
+    }
+
+    public function lastTreeYear(): ?int
+    {
+        if ($this->current() !== null) {
+            return null;
+        }
+
+        $year = (int) Cache::remember(self::LAST_TREE_YEAR_KEY, now()->addHour(), function (): int {
+            foreach (TreeOrnament::query()->where('year', '>=', 2026)->select('year')->distinct()->orderByDesc('year')->pluck('year') as $year) {
+                if ($this->forYear((int) $year)->endsAt->lessThanOrEqualTo(now())) {
+                    return (int) $year;
+                }
+            }
+
+            return 0;
+        });
+
+        return $year === 0 ? null : $year;
     }
 
     /**
@@ -81,6 +120,8 @@ class Season
         [$month, $day] = array_map(intval(...), explode('-', $monthDay));
         $dateYear = $monthDay < $this->settings->starts_on ? $year + 1 : $year;
 
-        return CarbonImmutable::create($dateYear, $month, $day, 0, 0, 0, config('app.timezone'));
+        $firstOfMonth = CarbonImmutable::create($dateYear, $month, 1, 0, 0, 0, config('app.timezone'));
+
+        return $firstOfMonth->day(min($day, $firstOfMonth->daysInMonth));
     }
 }

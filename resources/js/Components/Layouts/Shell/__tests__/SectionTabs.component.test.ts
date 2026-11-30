@@ -103,7 +103,7 @@ describe('SectionTabs', () => {
     const wrapper = mount(SectionTabs, { props: { workspace: atstovavimas } });
     const nav = wrapper.find('nav');
 
-    expect(nav.classes()).toContain('bg-secondary/50');
+    expect(nav.classes()).toContain('bg-secondary/65');
     expect(nav.classes()).not.toContain('backdrop-blur-sm');
     expect(nav.classes()).toContain('[.a11y-contrast_&]:bg-background');
   });

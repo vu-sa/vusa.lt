@@ -226,6 +226,7 @@
               </DialogTrigger>
             </SpotlightPopover>
           </div>
+          <SeasonProfileFields />
         </FormPanel>
 
         <DialogContent class="w-80 gap-0 p-0" data-slot="admin-accessibility-dialog">
@@ -324,6 +325,7 @@ import type { ImageData } from '@/Types/media';
 import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
 import { useApiMutation } from '@/Composables/useApi';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
+import { SeasonProfileFields } from '@/Features/Admin/Seasons';
 import { resetInitialization } from '@/Composables/useTutorialProgress';
 import { ModelEnum } from '@/Types/enums';
 

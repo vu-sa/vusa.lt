@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 2 64 34">
+  <defs>
+    <path id="leg" d="M3.8 -6 C4.4 -1 4.3 3.2 3.6 5.2 C3.3 6.3 2.1 6.9 0.2 6.9 L-2.4 6.9 C-3.4 6.7 -3.9 6 -3.9 5 C-4 2.5 -4 -1 -3.6 -6 Z" />
+  </defs>
+  <g fill="#2f7a50">
+    <use href="#leg" transform="translate(26.75 28) scale(0.88)" />
+    <use href="#leg" transform="translate(42.75 28) scale(0.88)" />
+    <use href="#leg" transform="translate(23.25 27.5)" />
+    <use href="#leg" transform="translate(47 27.5) scale(1.05)" />
+    <path d="M47 25.4 C51.5 25.2 56.4 25.6 60.6 26.7 C55.6 28.4 51 28.9 47 28.4 Z" />
+    <g transform="rotate(12 22 23.5)">
+      <rect x="10" y="19" width="15" height="8" rx="4" />
+      <ellipse cx="9" cy="21.5" rx="5.5" ry="4.6" />
+    </g>
+    <path d="M19 23 C18.5 27.2 25 29 35 29 C44 29 48 27 47 23 Z" />
+    <path d="M13 25 A22 16 0 0 1 57 25 C48.5 27.6 21.5 27.6 13 25 Z" />
+  </g>
+  <path fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" d="M15.5 23.2 C24 19.5 46 19.5 54.5 23.2 M28 12.8 C27.3 16 27.1 19 27.3 21.2 M42 12.8 C42.7 16 42.9 19 42.7 21.2" />
+  <g transform="rotate(12 22 23.5)">
+    <circle cx="6.6" cy="20.3" r="1.15" fill="#ffffff" />
+    <g transform="translate(9 17) scale(0.88) translate(-9 -17)">
+    <path fill="#c42b2b" d="M4.4 16.4 C4.4 9.6 9 5.4 14.2 6.2 C18 6.8 20.8 9.8 21.6 13.8 C19 11.6 15.8 11.8 14.4 16.4 Z" />
+    <rect fill="#f3eee4" x="3.2" y="15.1" width="12.4" height="3.2" rx="1.6" />
+    <circle fill="#f3eee4" cx="21.6" cy="14.2" r="2.3" />
+    </g>
+  </g>
+</svg>

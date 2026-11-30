@@ -1,7 +1,7 @@
 <template>
   <label
     :class="cn(
-      'flex cursor-pointer items-start justify-between gap-3 border-b border-border px-4 py-3 transition-colors last:border-b-0 hover:bg-secondary/40',
+      'flex cursor-pointer items-start justify-between gap-3 border-b border-border px-4 py-3 transition-colors last:border-b-0 hover:bg-foreground/[0.05]',
       props.class,
     )"
     data-slot="form-toggle-row"

@@ -6,15 +6,19 @@ use App\Events\DutiableChanged;
 use App\Models\Comment;
 use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
+use App\Models\TreeOrnament;
+use App\Models\TreeOrnamentHeart;
 use App\Models\User;
 use App\Observers\RepStatisticsObserver;
 use App\Services\ContactSearchIndexSynchronizer;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\Media\LegacyImageImporter;
+use App\Services\TreeOrnamentPresenter;
 use App\Services\UserMergeDutyEmails;
 use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MergeRepointer;
 use App\Support\MorphMap;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -67,6 +71,11 @@ class MergeUsers
         'step_user' => ['step_id'],
         'support_request_user' => ['support_request_id'],
         'task_user' => ['task_id'],
+        // The season's tree: the kept account's ornament, hearts, opened doors and earned tiers win.
+        'tree_ornaments' => ['year'],
+        'tree_ornament_hearts' => ['tree_ornament_id'],
+        'advent_doors' => ['year', 'day'],
+        'season_unlocks' => ['year', 'tier'],
     ];
 
     /** Polymorphic owners: table => [morph name, columns shared with an existing kept row]. */
@@ -101,6 +110,9 @@ class MergeUsers
 
             self::copyDutyPhotos($keptUser, $sources);
 
+            $ornamentYears = TreeOrnament::query()->whereIn('user_id', $sources->pluck('id'))
+                ->distinct()->pluck('year');
+
             foreach ($sources as $source) {
                 $movedRows = $movedRows->concat(self::moveDutiables($keptUser, $source));
                 self::moveRows($keptUser, $source);
@@ -130,7 +142,11 @@ class MergeUsers
                 ->withProperties(['merged' => $merged, 'preserved_dutiable_emails' => $preservedEmails])
                 ->log('users_merged');
 
-            DB::afterCommit(function () use ($keptUser, $movedRows): void {
+            DB::afterCommit(function () use ($keptUser, $movedRows, $ornamentYears): void {
+                foreach ($ornamentYears as $year) {
+                    TreeOrnamentPresenter::forgetBadges($year);
+                }
+
                 Dutiable::query()->whereKey($movedRows->pluck('id')->all())
                     ->where('dutiable_id', $keptUser->id)
                     ->each(function (Dutiable $row): void {
@@ -176,6 +192,10 @@ class MergeUsers
         foreach (self::REPOINT_DEDUPED as $table => $sharedColumns) {
             MergeRepointer::deduped($table, 'user_id', $sharedColumns, $keptUser->id, $mergedUser->id);
         }
+
+        TreeOrnamentHeart::query()->where('user_id', $keptUser->id)
+            ->whereHas('treeOrnament', fn (Builder $ornaments): Builder => $ornaments->where('user_id', $keptUser->id))
+            ->delete();
 
         foreach (self::REPOINT_MORPH as $table => [$morph, $sharedColumns]) {
             MergeRepointer::morph($table, $morph, $sharedColumns, MorphMap::alias(User::class), $keptUser->id, $mergedUser->id);

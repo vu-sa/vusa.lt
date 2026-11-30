@@ -11,6 +11,12 @@ import type { ZiggyContext } from '@/Utils/ziggyConfig';
 
 import type { LocaleEnum, ModelEnum } from './enums';
 
+export interface ActiveSeason {
+  key: 'advent';
+  year: number;
+  treeLocked: boolean;
+}
+
 type UserTenant = Pick<App.Entities.Tenant, 'id' | 'shortname' | 'alias'>;
 
 interface SharedTenant extends Pick<App.Entities.Tenant, 'id' | 'alias' | 'shortname' | 'fullname' | 'type' | 'primary_institution_id'> {
@@ -22,12 +28,14 @@ interface SharedTenant extends Pick<App.Entities.Tenant, 'id' | 'alias' | 'short
   } | null;
 }
 
-interface StoredPage {
+export interface StoredPage {
   route: string;
   params?: Record<string, unknown> | [];
   title?: string | null;
   url?: string | null;
 }
+
+export type StoredRecentPage = StoredPage & { visited_at: string };
 
 interface NotificationPreview extends Omit<Notification, 'data'> {
   data: Pick<NotificationData, 'category' | 'modelClass' | 'title' | 'body' | 'excerpt' | 'url' | 'color' | 'text' | 'message' | 'primaryAction'> & {
@@ -51,8 +59,11 @@ interface User extends Pick<App.Entities.User,
   overdue_tasks_count?: number;
   tutorial_progress: Record<string, string> | [];
   ui_preferences: {
+    seasonal_decorations?: boolean;
+    seasonal_weather?: boolean;
+    season_tree_alias?: boolean;
     pinned_pages: StoredPage[];
-    recent_pages: Array<StoredPage & { visited_at: string }>;
+    recent_pages: StoredRecentPage[];
   };
 }
 
@@ -60,6 +71,8 @@ interface User extends Pick<App.Entities.User,
 type PermissionMap = Partial<Record<string, boolean>>;
 
 export type PageProps<T extends Record<string, unknown> = Record<string, unknown>> = T & {
+  season?: ActiveSeason | null;
+  seasonArchive?: { year: number } | null;
   alias?: string;
   publicAssets?: {
     logoSrc: string;
@@ -111,7 +124,7 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
   } | null;
   csrf_token: string;
   flash: {
-    data: any;
+    data: unknown;
     info: string | null;
     success: string | null;
     warning: string | null;

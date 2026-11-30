@@ -2,7 +2,7 @@
   <!-- The week before the season: a fir and the time left, nothing more. -->
   <div
     v-if="remaining"
-    :class="['flex items-center gap-2', variant === 'hero' ? 'h-full items-end pb-7' : 'border-b border-border pb-4']"
+    :class="['flex gap-2', variant === 'hero' ? 'h-full items-end pb-7' : 'items-center border-b border-border pb-4']"
     :data-slot="`season-countdown-${variant}`"
   >
     <span class="flex items-center gap-2 text-sm font-semibold text-foreground tabular-nums">
@@ -14,6 +14,7 @@
           'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
           'pointer-coarse:size-11 pointer-coarse:-m-3.5',
         ]"
+        :aria-pressed="gusting"
         :aria-label="gusting ? $t('season_countdown.snow_stop') : $t('season_countdown.snow')"
         data-slot="season-countdown-snow"
         @click="toggle"

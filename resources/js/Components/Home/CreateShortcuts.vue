@@ -26,7 +26,7 @@
             v-for="shortcut in row.items"
             :key="shortcut.id"
             type="button"
-            :class="cn(ROW_LINK_CLASS, 'group items-center gap-2 px-3 transition-colors hover:bg-secondary/40 sm:px-3.5')"
+            :class="cn(ROW_LINK_CLASS, 'group items-center gap-2 px-3 transition-colors hover:bg-foreground/[0.05] sm:px-3.5')"
             :data-shortcut="shortcut.id"
             :data-leading="shortcut.leading || undefined"
             @click="shortcut.action?.()"

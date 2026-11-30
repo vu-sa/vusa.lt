@@ -5,16 +5,17 @@
         variant="ghost"
         voice="plain"
         data-slot="account-menu-trigger"
-        class="u-touch h-8 gap-2 pl-3 pr-2.5 transition-colors hover:bg-secondary focus-visible:bg-secondary"
-        :class="{ 'bg-secondary': isOpen }"
+        class="u-touch h-8 gap-2 pl-3 pr-2.5 transition-colors focus-visible:bg-foreground/[0.07]"
         :aria-label="$t('shell.chrome.account')"
       >
-        <Avatar class="size-6">
-          <AvatarImage v-if="user?.profile_photo_path" :src="user.profile_photo_path" :alt="user.name" />
-          <AvatarFallback class="bg-brand-fill text-xs font-semibold text-brand-foreground dark:bg-brand-fill dark:text-brand-foreground">
-            {{ initials(user?.name) }}
-          </AvatarFallback>
-        </Avatar>
+        <span class="relative inline-flex">
+          <Avatar class="size-6">
+            <AvatarImage v-if="user?.profile_photo_path" :src="user.profile_photo_path" :alt="user.name" />
+            <AvatarFallback class="bg-brand-fill text-xs font-semibold text-brand-foreground dark:bg-brand-fill dark:text-brand-foreground">
+              {{ initials(user?.name) }}
+            </AvatarFallback>
+          </Avatar>
+        </span>
         <span class="hidden max-w-28 truncate text-xs font-semibold text-foreground lg:inline">{{ user?.name }}</span>
         <ChevronDown
           class="hidden size-3.5 text-muted-foreground transition-transform duration-200 lg:inline"
@@ -71,6 +72,7 @@
               <Moon v-else class="size-4 shrink-0" />
               <span>{{ $t(isDark ? 'shell.account.light' : 'shell.account.dark') }}</span>
             </DropdownMenuItem>
+            <SeasonAccountMenuItems />
             <DropdownMenuItem data-slot="accessibility-settings-open" class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium" @select="openAccessibilitySettings">
               <IFluentAccessibility24Regular class="size-4 shrink-0" />
               <span>{{ $t('accessibility.menu_title') }}</span>
@@ -200,7 +202,6 @@ import {
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
-import type { PageProps } from '@/Types/index';
 import { Avatar, AvatarFallback, AvatarImage } from '@/Components/ui/avatar';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/Components/ui/dialog';
@@ -219,9 +220,11 @@ import { useLogout } from '@/Composables/useLogout';
 import { useStartFm } from '@/Composables/useStartFm';
 import { useTour } from '@/Composables/useTourProvider';
 import { useDocsUpdateIndicator } from '@/Composables/useDocsUpdateIndicator';
+import { SeasonAccountMenuItems } from '@/Features/Admin/Seasons';
 import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
 import { initials } from '@/Utils/String';
 
+import type { PageProps } from '@/Types';
 import ISimpleIconsMicrosoft from '~icons/simple-icons/microsoft';
 import ISimpleIconsGithub from '~icons/simple-icons/github';
 import IFluentAccessibility24Regular from '~icons/fluent/accessibility-24-regular';

@@ -5,6 +5,13 @@
   animation-timing-function: ease-out;
 }
 
+/* The winter tree's sun and moon change the theme as a slow dusk or dawn, not a 200 ms blink. */
+html.season-dusk::view-transition-old(root),
+html.season-dusk::view-transition-new(root) {
+  animation-duration: 1500ms;
+  animation-timing-function: ease-in-out;
+}
+
 /* News image transitions - smoother morph with no flash */
 [style*="view-transition-name: news-image"] {
   /* Reset any transforms before transition starts */

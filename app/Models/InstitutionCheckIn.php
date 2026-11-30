@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\DateOnly;
+use App\Services\SeasonRewards;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -35,6 +36,17 @@ use Laravel\Scout\Searchable;
 class InstitutionCheckIn extends Model
 {
     use HasFactory, HasUlids, Searchable;
+
+    #[\Override]
+    protected static function booted(): void
+    {
+        $forget = static function (InstitutionCheckIn $checkIn): void {
+            SeasonRewards::forgetTenant($checkIn->tenant_id ?? $checkIn->institution()->value('tenant_id'));
+        };
+
+        static::saved($forget);
+        static::deleted($forget);
+    }
 
     #[\Override]
     protected function casts(): array

@@ -12,7 +12,7 @@
     @action="onAction"
   >
     <template #identity>
-      <UserAvatar :user="{ name: rep.name, profile_photo_path: rep.photo }" size="xl" border class="size-12 shrink-0 sm:size-14" />
+      <UserAvatar :user="{ id: rep.id, name: rep.name, profile_photo_path: rep.photo }" size="xl" border class="size-12 shrink-0 sm:size-14" />
     </template>
 
     <template #subtitle>

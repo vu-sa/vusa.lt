@@ -4,7 +4,7 @@
     data-slot="admin-shell"
     :data-focused="focused || undefined"
     :class="[
-      'flex h-dvh flex-col bg-background text-foreground',
+      'isolate flex h-dvh flex-col bg-background text-foreground',
       !focused && 'max-md:[--shell-bottom-bar:calc(3.5rem_+_env(safe-area-inset-bottom,0px))]',
     ]"
   >
@@ -19,53 +19,63 @@
       {{ $t('accessibility.skip_to_main_content') }}
     </a>
 
+    <SeasonalRoot />
     <StagingWatermark />
     <!-- Here, not on Pradžia, so a snowfall started from the countdown keeps falling across pages. -->
     <SeasonSnowGust v-if="snowStarted" />
     <StagingBanner v-model:dismissed="stagingDismissed" />
     <ImpersonateBanner />
 
-    <div
-      data-slot="shell-chrome"
-      class="relative z-40 shrink-0 [view-transition-name:admin-chrome]"
-    >
-      <ShellTopBar
-        :workspaces
-        :active-workspace
-        :show-all-sections
-        :can-create
-        :focused
-        @create="actionWindow.open()"
+    <div class="relative flex min-h-0 flex-1 flex-col">
+      <!-- A view-transition name creates a backdrop root, so the chrome itself owns the blur
+           over both scrolled content and the winter sky behind the tab bar. -->
+      <div
+        ref="chromeRef"
+        data-slot="shell-chrome"
+        class="absolute inset-x-0 top-0 z-40 backdrop-blur-sm [view-transition-name:admin-chrome] [.a11y-contrast_&]:backdrop-blur-none"
       >
-        <template #staging-warning>
-          <StagingBanner v-model:dismissed="stagingDismissed" compact />
-        </template>
-      </ShellTopBar>
-      <template v-if="!focused">
-        <MobileContextBar :active-workspace :active-section @menu="menuOpen = true">
+        <ShellTopBar
+          :workspaces
+          :active-workspace
+          :show-all-sections
+          :can-create
+          :focused
+          @create="actionWindow.open()"
+        >
           <template #staging-warning>
             <StagingBanner v-model:dismissed="stagingDismissed" compact />
           </template>
-        </MobileContextBar>
-        <SectionTabs :workspace="activeWorkspace" :active-section class="max-md:hidden" />
-      </template>
-    </div>
+        </ShellTopBar>
+        <template v-if="!focused">
+          <MobileContextBar :active-workspace :active-section @menu="menuOpen = true">
+            <template #staging-warning>
+              <StagingBanner v-model:dismissed="stagingDismissed" compact />
+            </template>
+          </MobileContextBar>
+          <SectionTabs :workspace="activeWorkspace" :active-section class="max-md:hidden" />
+        </template>
+      </div>
 
-    <div
-      ref="scrollArea"
-      scroll-region
-      data-slot="admin-scroll-area"
-      class="@container/shell min-h-0 flex flex-1 flex-col overflow-auto overscroll-y-contain"
-      :style="scrollAreaHeight ? {
-        '--shell-chrome-height': '0px',
-        '--shell-scroll-height': `${scrollAreaHeight}px`,
-      } : undefined"
-    >
-      <main id="main-content" tabindex="-1" class="min-w-0 flex-1 outline-none">
-        <div class="mx-auto min-h-full min-w-0 w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 md:pt-6 md:pb-32" data-slot="admin-page-measure">
-          <slot />
-        </div>
-      </main>
+      <div
+        ref="scrollArea"
+        scroll-region
+        data-slot="admin-scroll-area"
+        :class="[
+          '@container/shell min-h-0 flex flex-1 flex-col overflow-auto overscroll-y-contain',
+          focused
+            ? '[--shell-chrome-height:3.5625rem] md:[--shell-chrome-height:4.0625rem]'
+            : hasSectionTabs
+              ? '[--shell-chrome-height:3.0625rem] md:[--shell-chrome-height:6.625rem]'
+              : '[--shell-chrome-height:3.0625rem] md:[--shell-chrome-height:4.0625rem]',
+        ]"
+        :style="scrollAreaStyle"
+      >
+        <main id="main-content" tabindex="-1" class="min-w-0 flex-1 pt-(--shell-chrome-height) outline-none">
+          <div class="mx-auto min-h-full min-w-0 w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 md:pt-6 md:pb-32" data-slot="admin-page-measure">
+            <slot />
+          </div>
+        </main>
+      </div>
     </div>
 
     <div ref="bottomStack" class="shrink-0 md:contents" data-slot="shell-bottom-stack">
@@ -104,7 +114,7 @@ import { useActionWindowCatalog } from '@/Composables/useActionWindowCatalog';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import StartFmPlayer from '@/Components/Shared/StartFmPlayer.vue';
 import { useStartFm } from '@/Composables/useStartFm';
-import { SeasonSnowGust, useSeasonSnow } from '@/Features/Admin/Seasons';
+import { SeasonSnowGust, SeasonalRoot, useSeasonSnow } from '@/Features/Admin/Seasons';
 import { SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID, useShellFocus } from '@/Composables/useShellFocus';
 
 import ShellTopBar from './ShellTopBar.vue';
@@ -125,6 +135,8 @@ watch(bottomHeight, (height) => {
 
 const page = usePage<PageProps>();
 const stagingDismissed = useLocalStorage(`admin-staging-warning:${page.props.auth?.user?.id ?? 'guest'}`, false, { writeDefaults: false });
+const chromeRef = ref<HTMLElement | null>(null);
+const { height: chromeHeight } = useElementSize(chromeRef, undefined, { box: 'border-box' });
 const scrollArea = ref<HTMLElement | null>(null);
 const { height: scrollAreaHeight } = useElementSize(scrollArea);
 const { workspaces, activeWorkspace, activeSection } = useAdminNavigation();
@@ -132,6 +144,17 @@ const actionWindow = useActionWindow();
 
 const shellFocus = useShellFocus();
 const focused = computed(() => shellFocus?.isFocused.value ?? false);
+const hasSectionTabs = computed(() => !focused.value && (activeWorkspace.value?.sections.length ?? 0) > 1);
+const scrollAreaStyle = computed(() => {
+  const vars: Record<string, string> = {};
+  if (chromeHeight.value > 0) {
+    vars['--shell-chrome-height'] = `${chromeHeight.value}px`;
+  }
+  if (scrollAreaHeight.value > 0) {
+    vars['--shell-scroll-height'] = `${scrollAreaHeight.value}px`;
+  }
+  return Object.keys(vars).length > 0 ? vars : undefined;
+});
 
 const menuOpen = ref(false);
 const { hasAnyAction: canCreate } = useActionWindowCatalog();

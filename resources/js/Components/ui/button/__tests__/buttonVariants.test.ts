@@ -31,4 +31,12 @@ describe('buttonVariants', () => {
     expect(buttonVariants({ voice: 'sentence', size: 'sm' })).not.toContain('min-h-10');
     expect(buttonVariants({ variant: 'brand' })).not.toContain('min-h-10');
   });
+
+  it('uses a translucent ink tint on ghost hover so it works on tinted backgrounds', () => {
+    const classes = buttonVariants({ variant: 'ghost' }).split(' ');
+
+    expect(classes).toContain('hover:bg-foreground/[0.07]');
+    expect(classes).toContain('hover:backdrop-blur-sm');
+    expect(classes).not.toContain('hover:bg-accent');
+  });
 });
