@@ -24,6 +24,7 @@ use App\Models\Survey;
 use App\Services\LimeSurvey\LimeSurveyClient;
 use App\Services\ModelAuthorizer;
 use App\Services\PostCreateRedirect;
+use App\Services\Surveys\SurveyComparisonService;
 use App\Services\Surveys\SurveyPresenter;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -81,6 +82,7 @@ class SurveyController extends AdminController
             'survey' => SurveyPresenter::show($survey, $request->user()),
             'questionTypes' => SurveyQuestionType::options(),
             'scales' => SurveyScale::options(),
+            'comparison' => SurveyComparisonService::for($survey)->result(),
             'limeSurveyConfigured' => $client->isConfigured(),
         ]);
     }
