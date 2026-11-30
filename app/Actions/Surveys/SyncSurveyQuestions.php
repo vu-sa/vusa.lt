@@ -19,14 +19,18 @@ class SyncSurveyQuestions
             $locked = Survey::query()->lockForUpdate()->findOrFail($survey->id);
             Gate::forUser($actor)->authorize('update', $locked);
 
-            $templateIds = array_column($questions, 'survey_question_template_id');
+            $existingTemplateIds = $locked->questions()->whereNotNull('survey_question_template_id')
+                ->reorder()->distinct()->pluck('survey_question_template_id');
+            $newTemplateIds = collect(array_column($questions, 'survey_question_template_id'))
+                ->filter()->diff($existingTemplateIds)->values();
             $available = SurveyQuestionTemplate::query()->availableTo($locked->tenant_id)
-                ->whereKey(array_filter($templateIds))->sharedLock()->pluck('id')->flip();
+                ->whereKey($newTemplateIds)->sharedLock()->pluck('id');
+            $allowed = $existingTemplateIds->concat($available)->flip();
 
             $questionsToCreate = [];
             foreach ($questions as $order => $question) {
                 $templateId = $question['survey_question_template_id'] ?? null;
-                if ($templateId !== null && ! $available->has($templateId)) {
+                if ($templateId !== null && ! $allowed->has($templateId)) {
                     throw ValidationException::withMessages([
                         "questions.{$order}.survey_question_template_id" => __('surveys.validation.template_unavailable'),
                     ]);

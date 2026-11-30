@@ -69,19 +69,4 @@ class SurveyQuestionTemplate extends Model
         return $query->where('is_active', true)
             ->where(fn ($q) => $q->whereNull('tenant_id')->orWhere('tenant_id', $tenantId));
     }
-
-    /** @return array<string, mixed> */
-    public function toSurveyQuestionAttributes(): array
-    {
-        return [
-            'survey_question_template_id' => $this->id,
-            'group_name' => $this->getTranslations('group_name'),
-            'title' => $this->title,
-            'type' => $this->type,
-            'question' => $this->getTranslations('question'),
-            'help' => $this->getTranslations('help'),
-            'options' => $this->options,
-            'is_required' => $this->is_required,
-        ];
-    }
 }

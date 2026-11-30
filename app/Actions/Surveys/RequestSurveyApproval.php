@@ -34,6 +34,7 @@ class RequestSurveyApproval
             ]);
 
             $locked->status = SurveyStatus::PendingApproval;
+            $locked->submission++;
             $locked->save();
 
             DB::afterCommit(fn () => $this->approvals->requestApproval($locked));

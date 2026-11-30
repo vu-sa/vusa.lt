@@ -6,6 +6,7 @@ use App\Enums\ResponsibilityPurpose;
 use App\Enums\SurveyStatus;
 use App\Events\ApprovalRequested;
 use App\Jobs\PublishSurveyToLimeSurveyJob;
+use App\Jobs\ReconcileReservationReviews;
 use App\Models\Role;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
@@ -15,10 +16,13 @@ use App\Notifications\ApprovalRequestedNotification;
 use App\Services\ApprovalService;
 use App\Services\Notifications\NotificationAudience;
 use App\Tasks\Enums\ActionType;
+use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
 
@@ -63,6 +67,7 @@ test('submitting creates a review task and notifies the current approver', funct
     $task = $survey->tasks()->sole();
 
     expect($survey->status)->toBe(SurveyStatus::PendingApproval)
+        ->and($survey->submission)->toBe(1)
         ->and($survey->submitted_by_id)->toBe($submitter->id)
         ->and($survey->getApprovalFlow())->toBeNull()
         ->and($task->taskable_type)->toBe('survey')
@@ -76,6 +81,41 @@ test('submitting creates a review task and notifies the current approver', funct
     Notification::assertNotSentTo([$submitter, $futureApprover, $foreignApprover], ApprovalRequestedNotification::class);
 
     asUser($approver)->get(route('surveys.show', $survey))->assertOk();
+});
+
+test('an open survey review follows the current purpose holder into their task list and home queue', function (): void {
+    $this->freezeTime();
+    Bus::fake([ReconcileReservationReviews::class]);
+    $submitter = makeSurveySubmitter($this->tenant);
+    $original = makeSurveyApprover($this->tenant);
+    $replacement = makeUser($this->tenant);
+    $reviewDuty = $original->current_duties()->firstOrFail();
+    $replacement->dutiables()->create(['duty_id' => $reviewDuty->id, 'start_date' => today()->addDay()]);
+    asUser($submitter)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+    $task = $this->survey->tasks()->sole();
+
+    $original->dutiables()->where('duty_id', $reviewDuty->id)->firstOrFail()
+        ->update(['end_date' => today()->subDay()]);
+    $replacement->dutiables()->where('duty_id', $reviewDuty->id)->firstOrFail()
+        ->update(['start_date' => today()]);
+
+    Bus::assertDispatched(ReconcileReservationReviews::class, fn (ReconcileReservationReviews $job): bool => $job->afterCommit === true);
+    (new ReconcileReservationReviews)->handle(app(ReservationReviewTaskSynchronizer::class));
+
+    expect($this->survey->tasks()->sole()->id)->toBe($task->id)
+        ->and($task->fresh()->users->modelKeys())->toBe([$replacement->id]);
+
+    asUser($replacement)->get(route('tasks.index', ['item' => $task->id]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('linkedTask.taskable_type', 'survey')
+            ->where('linkedTask.taskable_id', $this->survey->id)
+            ->where('linkedTask.taskable.name', $this->survey->name));
+    asUser($replacement)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('upcomingTasks.0.taskable_type', 'survey')
+            ->where('upcomingTasks.0.taskable_id', $this->survey->id));
+    asUser($replacement)->get(route('surveys.show', $this->survey))->assertOk();
+    asUser($original)->get(route('surveys.show', $this->survey))->assertForbidden();
 });
 
 test('a survey without questions cannot be submitted', function (): void {
@@ -112,13 +152,13 @@ test('approving queues publishing after commit and only records one decision', f
     $this->survey->forceFill(['status' => SurveyStatus::PendingApproval])->save();
     $staleSurvey = $this->survey->fresh();
 
-    $decision = $this->approvals->approve($this->survey, $approver, ApprovalDecision::Approved);
+    $decision = $this->approvals->approve($this->survey, $approver, ApprovalDecision::Approved, submission: $this->survey->submission);
 
     expect($decision->approvable_type)->toBe('survey')
         ->and($this->survey->fresh()->status)->toBe(SurveyStatus::Approved)
         ->and($this->survey->fresh()->sync_status)->toBe('pending');
 
-    expect(fn () => $this->approvals->approve($staleSurvey, $secondApprover, ApprovalDecision::Approved))
+    expect(fn () => $this->approvals->approve($staleSurvey, $secondApprover, ApprovalDecision::Approved, submission: $staleSurvey->submission))
         ->toThrow(InvalidArgumentException::class);
     expect($this->survey->approvals()->count())->toBe(1);
 
@@ -130,7 +170,7 @@ test('approving queues publishing after commit and only records one decision', f
 test('a draft cannot receive a decision', function (): void {
     $approver = makeSurveyApprover($this->tenant);
 
-    expect(fn () => $this->approvals->approve($this->survey, $approver, ApprovalDecision::Approved))
+    expect(fn () => $this->approvals->approve($this->survey, $approver, ApprovalDecision::Approved, submission: $this->survey->submission))
         ->toThrow(InvalidArgumentException::class);
     expect($this->survey->approvals()->exists())->toBeFalse();
 });
@@ -150,7 +190,7 @@ test('the author, the submitter and an unassigned super admin cannot decide', fu
     ])->save();
 
     foreach ([$author, $submitter, $unassignedAdmin, $reader] as $actor) {
-        expect(fn () => $this->approvals->approve($this->survey, $actor, ApprovalDecision::Approved))
+        expect(fn () => $this->approvals->approve($this->survey, $actor, ApprovalDecision::Approved, submission: $this->survey->submission))
             ->toThrow(InvalidArgumentException::class);
     }
 
@@ -169,18 +209,45 @@ test('the author, the submitter and an unassigned super admin cannot decide', fu
     Queue::assertNotPushed(PublishSurveyToLimeSurveyJob::class);
 });
 
-test('a bulk decision cannot use a different step', function (): void {
+test('a reviewer can only decide on surveys individually', function (string $endpoint, array $decision): void {
     $approver = makeSurveyApprover($this->tenant);
     $this->survey->forceFill(['status' => SurveyStatus::PendingApproval])->save();
 
-    asUser($approver)->post(route('approvals.bulkStore'), [
+    asUser($approver)->post(route($endpoint), [
         'approvable_type' => 'survey',
         'approvable_ids' => [$this->survey->id],
-        'decision' => 'rejected',
-        'step' => 2,
-    ])->assertRedirect()->assertSessionHas('error');
+        ...$decision,
+    ])->assertRedirect()->assertSessionHas('error', __('surveys.flash.single_decision_only'));
 
     expect($this->survey->approvals()->exists())->toBeFalse();
+})->with([
+    'bulk' => ['approvals.bulkStore', ['decision' => 'rejected']],
+    'resolve' => ['approvals.resolve', []],
+]);
+
+test('a decision requires the current submission even after the author resubmits', function (): void {
+    $author = makeSurveySubmitter($this->tenant);
+    $firstReviewer = makeSurveyApprover($this->tenant);
+    $secondReviewer = makeSurveyApprover($this->tenant);
+    $this->survey->createdBy()->associate($author)->save();
+    $target = ['approvable_type' => 'survey', 'approvable_id' => $this->survey->id];
+
+    asUser($author)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+    asUser($firstReviewer)->get(route('surveys.show', $this->survey))
+        ->assertInertia(fn (Assert $page) => $page->where('survey.submission', 1));
+    asUser($secondReviewer)->post(route('approvals.store'), $target + ['decision' => 'rejected', 'submission' => 1])
+        ->assertSessionHas('success');
+    asUser($author)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+
+    asUser($firstReviewer)->post(route('approvals.store'), $target + ['decision' => 'approved', 'submission' => 1])
+        ->assertSessionHas('error', __('surveys.flash.stale_submission'));
+    asUser($firstReviewer)->post(route('approvals.store'), $target + ['decision' => 'approved'])
+        ->assertSessionHas('error', __('surveys.flash.stale_submission'));
+
+    expect($this->survey->fresh()->status)->toBe(SurveyStatus::PendingApproval)
+        ->and($this->survey->fresh()->submission)->toBe(2)
+        ->and($this->survey->approvals()->count())->toBe(1);
+    Queue::assertNotPushed(PublishSurveyToLimeSurveyJob::class);
 });
 
 test('resubmission clears the earlier decision and the same approver may review again', function (
@@ -191,7 +258,7 @@ test('resubmission clears the earlier decision and the same approver may review 
     $submitter = makeSurveySubmitter($this->tenant);
 
     asUser($submitter)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
-    $earlier = $this->approvals->approve($this->survey, $approver, $decision);
+    $earlier = $this->approvals->approve($this->survey, $approver, $decision, submission: 1);
 
     expect($this->survey->fresh()->status)->toBe($afterDecision)
         ->and($this->survey->fresh()->isEditable())->toBeTrue()
@@ -207,7 +274,7 @@ test('resubmission clears the earlier decision and the same approver may review 
         ->and($resubmitted->getFinalDecision())->toBeNull()
         ->and($resubmitted->canBeApprovedBy($approver))->toBeTrue();
 
-    $this->approvals->approve($resubmitted, $approver, ApprovalDecision::Approved);
+    $this->approvals->approve($resubmitted, $approver, ApprovalDecision::Approved, submission: 2);
 
     expect($resubmitted->fresh()->status)->toBe(SurveyStatus::Approved)
         ->and($resubmitted->approvals()->count())->toBe(2);

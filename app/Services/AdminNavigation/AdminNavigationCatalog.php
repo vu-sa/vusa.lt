@@ -52,7 +52,7 @@ use Illuminate\Support\Facades\Cache;
 class AdminNavigationCatalog
 {
     /** Bump the suffix when the payload shape or a gate changes, so a deploy never serves the old menu from cache. */
-    public const string CACHE_PREFIX = 'admin-navigation-v18-';
+    public const string CACHE_PREFIX = 'admin-navigation-v19-';
 
     /** Canonical workspace order shared by the shell and the permission matrix editor. */
     public const array WORKSPACE_KEYS = ['pradzia', 'atstovavimas', 'rezervacijos', 'svetaine', 'organizacija', 'sistema', 'wiki'];
@@ -358,8 +358,8 @@ class AdminNavigationCatalog
                 CreateAction::route('new_duty', 'shell.actions.new_duty.title', null, 'duty', 'duties.create', Visibility::can('create', Duty::class), paletteOnly: true),
                 CreateAction::route('new_study_program', 'shell.actions.new_study_program.title', null, 'study_program', 'studyPrograms.create', Visibility::can('create', StudyProgram::class), paletteOnly: true),
                 CreateAction::route('new_form', 'shell.actions.new_form.title', null, 'form', 'forms.create', Visibility::can('create', Form::class), paletteOnly: true),
-                CreateAction::route('new_survey', 'shell.actions.new_survey.title', null, 'survey', 'surveys.create', Visibility::can('create', Survey::class), paletteOnly: true),
-                CreateAction::route('new_survey_question_template', 'shell.actions.new_survey_question_template.title', null, 'survey', 'surveyQuestionTemplates.create', Visibility::can('create', SurveyQuestionTemplate::class), paletteOnly: true),
+                CreateAction::route('new_survey', 'shell.actions.new_survey.title', null, 'survey', 'surveys.create', Visibility::can('create', Survey::class)),
+                CreateAction::route('new_survey_question_template', 'shell.actions.new_survey_question_template.title', null, 'survey', 'surveyQuestionTemplates.create', Visibility::can('create', SurveyQuestionTemplate::class)),
                 CreateAction::route('new_mailing_list', 'shell.actions.new_mailing_list.title', null, 'mailing_list', 'mailingLists.create', Visibility::can('create', MailingList::class), paletteOnly: true),
                 CreateAction::route('new_tenant', 'shell.actions.new_tenant.title', null, 'tenant', 'tenants.index', Visibility::callback(fn (User $user): bool => $user->can('viewAny', Tenant::class) && $user->can('create', Tenant::class)), paletteOnly: true, routeParams: ['create' => '1']),
                 CreateAction::route('duty_update', 'shell.actions.duty_update.title', 'shell.actions.duty_update.description', 'duty', 'duties.updateUsersWizard', Visibility::can('create', Duty::class), createsRecord: false),
@@ -432,7 +432,7 @@ class AdminNavigationCatalog
             }
         }
 
-        if ($sections === []) {
+        if ($sections === [] && $shortcuts === []) {
             return null;
         }
 

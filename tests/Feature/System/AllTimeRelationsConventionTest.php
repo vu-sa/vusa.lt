@@ -290,6 +290,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Tasks/Synchronizers/ReservationReviewTaskSynchronizer.php' => ['->users' => 3, "'users'" => 1],
     // Syncs reservation participants from reservation_user to task assignees in task_user.
     'app/Tasks/Synchronizers/ReservationTaskSynchronizer.php' => ['->users' => 4, "'users'" => 2],
+    // Stores current survey reviewers in task_user.
+    'app/Tasks/Synchronizers/SurveyReviewTaskSynchronizer.php' => ['->users' => 1],
 ];
 
 test('default-named term relation references stay within the justified allowance', function (): void {

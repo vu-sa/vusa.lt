@@ -60,7 +60,7 @@ final class SurveyPresenter
      * @return array{
      *     id: string, tenant_id: int, tenant: array{id: int, shortname: string}|null,
      *     name: string, description: string, welcome_text: string, starts_at: string|null, ends_at: string|null, is_anonymous: bool, is_listed: bool,
-     *     status: SurveyStatus, created_by_id: string|null, submitted_by_id: string|null, is_editable: bool, is_published: bool, can_approve: bool,
+     *     status: SurveyStatus, submission: int, created_by_id: string|null, submitted_by_id: string|null, is_editable: bool, is_published: bool, can_approve: bool,
      *     limesurvey_survey_id: int|null, limesurvey_url: string|null, sync_status: string|null, sync_error_message: string|null,
      *     response_stats: array{completed: int, incomplete: int, total: int}|null, stats_synced_at: string|null,
      *     questions: list<array{id: string, survey_question_template_id: string|null, group_name: array{lt: string, en: string}, title: string, type: SurveyQuestionType, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int}>,
@@ -86,6 +86,7 @@ final class SurveyPresenter
             'is_anonymous' => $survey->is_anonymous,
             'is_listed' => $survey->is_listed,
             'status' => $survey->status,
+            'submission' => $survey->submission,
             'created_by_id' => $survey->created_by_id,
             'submitted_by_id' => $survey->submitted_by_id,
             'is_editable' => $survey->isEditable(),
@@ -121,8 +122,8 @@ final class SurveyPresenter
             'name' => SurveyQuestionTemplatePresenter::translations($survey->getTranslations('name')),
             'description' => SurveyQuestionTemplatePresenter::translations($survey->getTranslations('description')),
             'welcome_text' => SurveyQuestionTemplatePresenter::translations($survey->getTranslations('welcome_text')),
-            'starts_at' => $survey->starts_at?->toISOString(),
-            'ends_at' => $survey->ends_at?->toISOString(),
+            'starts_at' => $survey->starts_at?->toDateTimeString(),
+            'ends_at' => $survey->ends_at?->toDateTimeString(),
             'is_anonymous' => $survey->is_anonymous,
             'is_listed' => $survey->is_listed,
         ];

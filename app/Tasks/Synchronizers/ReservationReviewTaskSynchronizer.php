@@ -62,6 +62,8 @@ class ReservationReviewTaskSynchronizer
                 ->whereHas('resources', fn (Builder $resources) => $resources->where('reservation_resource.state', 'created'))
                 ->orWhereHas('tasks', fn (Builder $tasks) => $tasks->where('action_type', ActionType::Approval)->whereNull('completed_at')))
             ->eachById(fn (Reservation $reservation) => $this->reconcile($reservation, $notify), 100);
+
+        app(SurveyReviewTaskSynchronizer::class)->reconcileAll();
     }
 
     public function reconcile(Reservation $reservation, bool $notify = true): void

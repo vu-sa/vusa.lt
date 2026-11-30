@@ -197,7 +197,6 @@ return [
 
     'validation' => [
         'template_unavailable' => 'This question template is unavailable for your survey.',
-        'move_template_unavailable' => 'The survey uses question templates that the selected unit cannot use.',
         'list_option_code_length' => 'Single-choice answer codes can have up to 5 characters.',
         'duplicate_option_codes' => 'Use a different code for each answer to this question.',
         'duplicate_titles' => 'Question codes must be unique.',
@@ -205,6 +204,8 @@ return [
     ],
 
     'flash' => [
+        'stale_submission' => 'The survey has changed since you opened it. Review it again.',
+        'single_decision_only' => 'Decide on each survey individually.',
         'no_approver' => 'Nobody else in the unit can review this survey.',
         'cannot_decide' => 'You cannot make a decision on this survey right now.',
         'questions_saved' => 'Questions saved.',

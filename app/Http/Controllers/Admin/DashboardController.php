@@ -12,9 +12,7 @@ use App\Http\Requests\ShowAdminHomeRequest;
 use App\Models\Calendar;
 use App\Models\Form;
 use App\Models\Institution;
-use App\Models\Meeting;
 use App\Models\News;
-use App\Models\Reservation;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\InstitutionActivityStatusService;
@@ -22,9 +20,9 @@ use App\Services\InstitutionRelationService;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\RepStatisticsScope;
 use App\Services\Reservations\ReservationPresenter;
+use App\Services\Tasks\TaskPresenter;
 use App\Settings\FormSettings;
 use App\Support\Season;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -72,8 +70,6 @@ class DashboardController extends AdminController
             ];
         });
 
-        $upcomingTasks = fn () => once(fn () => $this->upcomingTasks($user()));
-
         $upcomingMeetings = fn () => once(fn () => GetUpcomingMeetingsForUser::execute($user()));
 
         // These panels share a deferred request to keep the attention queue available first.
@@ -111,7 +107,7 @@ class DashboardController extends AdminController
             'activeActivityRequests' => fn () => $activityRequests->activeSummary($user()),
             'actionWindowLaunch' => fn () => $request->actionWindowLaunch($user()),
             'taskStats' => fn () => $taskStats(),
-            'upcomingTasks' => fn () => $upcomingTasks(),
+            'upcomingTasks' => fn () => TaskPresenter::upcoming($user()),
             'upcomingMeetings' => fn () => $upcomingMeetings()['items'],
             'upcomingMeetingsTotal' => fn () => $upcomingMeetings()['total'],
             'heroImage' => function () use ($heroImage): ?array {
@@ -127,36 +123,6 @@ class DashboardController extends AdminController
             'registrationForms' => fn () => $this->registrationForms($user()),
             'reservationDraft' => fn () => ReservationPresenter::cartSummary($user()),
         ]);
-    }
-
-    private function upcomingTasks(User $user): Collection
-    {
-        return $user->tasks()
-            ->whereNull('completed_at')
-            ->where('due_date', '<=', now()->addDays(14))
-            ->orderBy('due_date')
-            ->orderBy('tasks.id')
-            ->with(['taskable' => fn (MorphTo $morphTo) => $morphTo->constrain([
-                Institution::class => fn ($query) => $query->select('id', 'name'),
-                Meeting::class => fn ($query) => $query->select('id', 'title'),
-                Reservation::class => fn ($query) => $query->select('id', 'name'),
-                User::class => fn ($query) => $query->select('id', 'name'),
-            ])])
-            ->take(3)
-            ->get()
-            ->map(fn (Task $task) => [
-                'id' => $task->id,
-                'name' => $task->name,
-                'due_date' => $task->due_date?->toISOString(),
-                'is_overdue' => $task->isOverdue(),
-                'taskable_type' => $task->taskable_type ?? '',
-                'taskable_id' => $task->taskable_id,
-                'taskable' => $task->taskable === null ? null : [
-                    'id' => (string) $task->taskable_id,
-                    'name' => $task->taskable->getAttribute('title') ?? $task->taskable->getAttribute('name'),
-                ],
-                'action_type' => $task->action_type?->value,
-            ]);
     }
 
     public function institutionGraph()

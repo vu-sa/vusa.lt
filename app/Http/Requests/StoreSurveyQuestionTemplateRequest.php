@@ -31,7 +31,7 @@ class StoreSurveyQuestionTemplateRequest extends FormRequest
             'tenant_id' => ['nullable', 'integer', 'exists:tenants,id', $this->tenantIdInAuthorizedScope(static::TENANT_PERMISSION)],
             ...$this->questionRules(),
             'is_active' => ['boolean'],
-            'order' => ['integer', 'min:0'],
+            'order' => ['integer', 'min:0', 'max:4294967295'],
         ];
     }
 

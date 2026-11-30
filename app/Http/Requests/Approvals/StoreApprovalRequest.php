@@ -20,6 +20,7 @@ class StoreApprovalRequest extends ApprovableRequest
             'notes' => 'nullable|string|max:1000',
             'step' => 'nullable|integer|min:1',
             'quantity' => 'nullable|integer|min:1',
+            'submission' => 'nullable|integer|min:0|max:4294967295',
         ]);
     }
 }

@@ -21,12 +21,13 @@ return new class extends Migration
             $table->json('description')->nullable();
             $table->json('welcome_text')->nullable();
 
-            $table->timestamp('starts_at')->nullable();
-            $table->timestamp('ends_at')->nullable();
+            $table->dateTime('starts_at')->nullable();
+            $table->dateTime('ends_at')->nullable();
             $table->boolean('is_anonymous')->default(true);
             $table->boolean('is_listed')->default(false);
 
             $table->string('status', 30)->default('draft');
+            $table->unsignedInteger('submission')->default(0);
 
             $table->unsignedInteger('limesurvey_survey_id')->nullable()->unique();
             $table->string('limesurvey_url')->nullable();
@@ -35,7 +36,7 @@ return new class extends Migration
             $table->text('sync_error_message')->nullable();
 
             $table->json('response_stats')->nullable();
-            $table->timestamp('stats_synced_at')->nullable();
+            $table->dateTime('stats_synced_at')->nullable();
 
             $table->timestamps();
             $table->softDeletes();

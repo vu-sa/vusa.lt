@@ -37,7 +37,7 @@ class ApprovalService
      *
      * @param  ApprovableModel  $approvable
      *
-     * @throws \InvalidArgumentException If user cannot approve at the given step
+     * @throws \InvalidArgumentException If the decision is unavailable or the submission is stale
      */
     public function approve(
         Model&Approvable $approvable,
@@ -45,11 +45,17 @@ class ApprovalService
         ApprovalDecision $decision,
         ?string $notes = null,
         ?int $step = null,
-        ?int $approvedQuantity = null
+        ?int $approvedQuantity = null,
+        ?int $submission = null,
     ): Approval {
-        return DB::transaction(function () use ($approvable, $user, $decision, $notes, $step, $approvedQuantity): Approval {
+        return DB::transaction(function () use ($approvable, $user, $decision, $notes, $step, $approvedQuantity, $submission): Approval {
             if ($approvable instanceof ReservationResource || $approvable instanceof Survey) {
                 $locked = $approvable->newQuery()->lockForUpdate()->findOrFail($approvable->getKey());
+
+                if ($locked instanceof Survey && $locked->submission !== $submission) {
+                    throw new \InvalidArgumentException(__('surveys.flash.stale_submission'));
+                }
+
                 $approvable->setRawAttributes($locked->getAttributes(), true);
                 $approvable->unsetRelations();
             }

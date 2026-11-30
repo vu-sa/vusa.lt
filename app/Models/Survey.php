@@ -35,6 +35,7 @@ use Illuminate\Support\Collection;
  * @property bool $is_anonymous
  * @property bool $is_listed
  * @property SurveyStatus $status
+ * @property int $submission
  * @property int|null $limesurvey_survey_id
  * @property string|null $limesurvey_url
  * @property string|null $sync_status
@@ -60,7 +61,7 @@ class Survey extends Model implements Approvable
 {
     use HasApprovals, HasFactory, HasTasks, HasTranslations, HasUlids, LogsModelActivity, SoftDeletes;
 
-    protected $attributes = ['status' => SurveyStatus::Draft->value];
+    protected $attributes = ['status' => SurveyStatus::Draft->value, 'submission' => 0];
 
     /** @var array<int, string> */
     public $translatable = ['name', 'description', 'welcome_text'];
@@ -70,6 +71,7 @@ class Survey extends Model implements Approvable
     {
         return [
             'status' => SurveyStatus::class,
+            'submission' => 'integer',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'is_anonymous' => 'boolean',

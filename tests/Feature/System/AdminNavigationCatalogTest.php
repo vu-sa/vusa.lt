@@ -11,6 +11,7 @@
  *      it grants nothing a controller does not already allow)
  */
 
+use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\AdminNavigation\AdminNavigationCatalog;
@@ -355,6 +356,21 @@ describe('per-persona visibility', function (): void {
         $atstovavimas = collect($this->catalog->for(makeAdminUser($this->tenant))['workspaces'])->firstWhere('key', 'atstovavimas');
 
         expect(collect($atstovavimas['sections'])->where('startsGroup', true)->pluck('key')->all())->toBe(['institucijos']);
+    });
+
+    test('survey create actions are available to creators without survey read access', function (): void {
+        $creator = makeUser($this->tenant);
+        $role = Role::firstOrCreate(['name' => 'Survey creator', 'guard_name' => 'web']);
+        $role->syncPermissions(['surveys.create.padalinys']);
+        $creator->current_duties()->firstOrFail()->assignRole($role);
+
+        $organization = collect($this->catalog->for($creator)['workspaces'])->firstWhere('key', 'organizacija');
+
+        expect(array_column($organization['sections'], 'key'))->not->toContain('apklausos', 'klausimu_bankas')
+            ->and(collect($organization['createActions'])->pluck('target.routeName', 'key')->all())->toMatchArray([
+                'new_survey' => 'surveys.create',
+                'new_survey_question_template' => 'surveyQuestionTemplates.create',
+            ]);
     });
 
     test('every section but an overview carries a tile description', function (): void {

@@ -116,6 +116,7 @@ describe('authorized access', function (): void {
             'name' => ['lt' => 'Studijų kokybė', 'en' => 'Study quality'],
             'description' => ['lt' => 'Aprašymas', 'en' => 'Description'],
             'status' => 'active',
+            'submission' => 50,
             'limesurvey_survey_id' => 111222,
             'sync_status' => 'synced',
             'is_anonymous' => true,
@@ -125,6 +126,7 @@ describe('authorized access', function (): void {
         $survey = Survey::query()->where('name->lt', 'Studijų kokybė')->sole();
 
         expect($survey->status)->toBe(SurveyStatus::Draft)
+            ->and($survey->submission)->toBe(0)
             ->and($survey->is_listed)->toBeTrue()
             ->and($survey->created_by_id)->toBe($this->admin->id)
             ->and($survey->limesurvey_survey_id)->toBeNull()
@@ -139,6 +141,38 @@ describe('authorized access', function (): void {
             'starts_at' => now()->addWeek()->toDateTimeString(),
             'ends_at' => now()->toDateTimeString(),
         ])->assertSessionHasErrors('ends_at');
+    });
+
+    test('round-trips survey dates as Vilnius wall time', function (string $start, string $end): void {
+        $attributes = [
+            'tenant_id' => $this->tenant->id,
+            'name' => ['lt' => 'Apklausa'],
+            'starts_at' => $start,
+            'ends_at' => $end,
+        ];
+
+        asUser($this->admin)->patch(route('surveys.update', $this->survey), $attributes)
+            ->assertSessionHasNoErrors();
+
+        $survey = $this->survey->fresh();
+        expect($survey->getRawOriginal('starts_at'))->toBe('2040-07-15 14:30:00');
+        expect($survey->getRawOriginal('ends_at'))->toBe('2040-07-15 15:30:00');
+        asUser($this->admin)->get(route('surveys.edit', $survey))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('survey.starts_at', '2040-07-15 14:30:00')
+                ->where('survey.ends_at', '2040-07-15 15:30:00'));
+    })->with([
+        'wall clock from the editor' => ['2040-07-15 14:30:00', '2040-07-15 15:30:00'],
+        'ISO with an offset' => ['2040-07-15T07:30:00-04:00', '2040-07-15T06:30:00-06:00'],
+    ]);
+
+    test('rejects survey dates outside the supported years', function (): void {
+        asUser($this->admin)->post(route('surveys.store'), [
+            'tenant_id' => $this->tenant->id,
+            'name' => ['lt' => 'Apklausa'],
+            'starts_at' => '1899-12-31 23:59:59',
+            'ends_at' => '2101-01-01 00:00:00',
+        ])->assertSessionHasErrors(['starts_at', 'ends_at']);
     });
 
     test('can view a survey with its questions and templates', function (): void {
@@ -357,19 +391,48 @@ test('question sync validates template availability against the survey tenant', 
     }
 })->with(['other tenant', 'inactive', 'deleted', 'available', 'shared']);
 
-test('even a global editor cannot move a survey to a tenant that cannot use its template', function (): void {
+test('question sync keeps the provenance of a template already used by the survey', function (bool $trash): void {
+    $template = SurveyQuestionTemplate::factory()->for($this->tenant)->create();
+    SurveyQuestion::factory()->for($this->survey)->for($template, 'template')->create();
+
+    if ($trash) {
+        $template->delete();
+    } else {
+        $template->update(['is_active' => false]);
+    }
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
+        'questions' => [[
+            'survey_question_template_id' => $template->id,
+            'title' => 'Q1',
+            'type' => SurveyQuestionType::LongText->value,
+            'group_name' => ['lt' => 'Bendra'],
+            'question' => ['lt' => 'Pakeistas klausimas'],
+        ]],
+    ])->assertSessionHasNoErrors();
+
+    $question = $this->survey->questions()->sole();
+    expect($question->survey_question_template_id)->toBe($template->id)
+        ->and($question->getTranslation('question', 'lt'))->toBe('Pakeistas klausimas');
+})->with(['inactive' => [false], 'trashed' => [true]]);
+
+test('moving a survey keeps its questions and detaches unavailable template provenance', function (): void {
     $template = SurveyQuestionTemplate::factory()->for($this->tenant)->create();
     $question = SurveyQuestion::factory()->for($this->survey)->for($template, 'template')->create();
+    $sharedTemplate = SurveyQuestionTemplate::factory()->create(['tenant_id' => null]);
+    $sharedQuestion = SurveyQuestion::factory()->for($this->survey)->for($sharedTemplate, 'template')->create();
     $destination = Tenant::factory()->create();
     $editor = makeSurveyManager($this->tenant, '*');
 
     asUser($editor)->patch(route('surveys.update', $this->survey), [
         'tenant_id' => $destination->id,
         'name' => ['lt' => 'Apklausa'],
-    ])->assertSessionHasErrors('tenant_id');
+    ])->assertSessionHasNoErrors();
 
-    expect($this->survey->fresh()->tenant_id)->toBe($this->tenant->id)
-        ->and($question->fresh()->survey_question_template_id)->toBe($template->id);
+    expect($this->survey->fresh()->tenant_id)->toBe($destination->id)
+        ->and($question->fresh()->survey_question_template_id)->toBeNull()
+        ->and($question->fresh()->getTranslations('question'))->toBe($question->getTranslations('question'))
+        ->and($sharedQuestion->fresh()->survey_question_template_id)->toBe($sharedTemplate->id);
 });
 
 test('a question code cannot contain an underscore', function (): void {

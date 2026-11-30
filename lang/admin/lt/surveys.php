@@ -197,7 +197,6 @@ return [
 
     'validation' => [
         'template_unavailable' => 'Šis klausimo šablonas nepasiekiamas tavo apklausai.',
-        'move_template_unavailable' => 'Apklausoje yra klausimų šablonų, kurių pasirinktas padalinys negali naudoti.',
         'list_option_code_length' => 'Vieno pasirinkimo atsakymo kodą gali sudaryti iki 5 ženklų.',
         'duplicate_option_codes' => 'Šio klausimo atsakymų kodai turi skirtis.',
         'duplicate_titles' => 'Klausimų kodai turi būti unikalūs.',
@@ -205,6 +204,8 @@ return [
     ],
 
     'flash' => [
+        'stale_submission' => 'Apklausa pakeista nuo tada, kai ją atidarei. Peržiūrėk ją iš naujo.',
+        'single_decision_only' => 'Sprendimą dėl kiekvienos apklausos priimk atskirai.',
         'no_approver' => 'Padalinyje nėra kito žmogaus, kuris gali tvirtinti šią apklausą.',
         'cannot_decide' => 'Šiuo metu negali priimti sprendimo dėl šios apklausos.',
         'questions_saved' => 'Klausimai išsaugoti.',

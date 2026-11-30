@@ -66,6 +66,13 @@ test('a unit editor can create and edit a local question template', function ():
     expect($template->fresh()->title)->toBe('T2');
 });
 
+test('question template order fits the unsigned integer column', function (): void {
+    asUser($this->editor)->post(route('surveyQuestionTemplates.store'), $this->attributes + ['order' => 4294967296])
+        ->assertSessionHasErrors('order');
+
+    expect(SurveyQuestionTemplate::count())->toBe(0);
+});
+
 test('unit writers cannot create or move a template outside that unit', function (): void {
     $template = SurveyQuestionTemplate::factory()->for($this->tenant)->create();
     $foreignTenant = Tenant::factory()->create();
