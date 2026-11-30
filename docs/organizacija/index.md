@@ -27,6 +27,8 @@ priklauso ir jų teisės platformoje.
 | Konferencijos | `/mano/mailingLists` | Turintys teisę matyti konferencijas |
 | Narių / studentų atstovų registracija | `/mano/forms/{id}` | Galintys peržiūrėti atitinkamą formą (nustatoma nustatymuose) |
 | Formos | `/mano/forms` | Turintys teisę matyti formas |
+| Apklausos | `/mano/surveys` | Turintys teisę matyti apklausas |
+| Klausimų bankas | `/mano/surveyQuestionTemplates` | Turintys teisę matyti apklausas |
 
 Mygtukas **Veiksmai** šioje srityje siūlo **Pareigybių atnaujinimas**, **Pareigybių
 laikotarpiai** ir **Konferencija**.

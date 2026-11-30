@@ -201,6 +201,9 @@ describe('SurveyQuestionsEditor', () => {
 
     await wrapper.get('[data-testid="toggle-reorder"]').trigger('click');
 
+    // Saving is offered only for a changed list.
+    await wrapper.findAll('[data-testid="move-question-down"]')[0]!.trigger('click');
+
     const form = lastCreatedForm();
     form.put.mockImplementationOnce((_url: string, options?: { onError?: (errors: Record<string, string>) => void }) => {
       const serverErrors = { 'questions.1.question.en': 'English text is required' };

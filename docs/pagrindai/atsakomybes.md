@@ -66,6 +66,7 @@ Kelios atsakomybės dar nurodo sistemai, ką rasti:
 | Studentų atstovavimas | Kas laikomas studentų atstovu: rodomas posėdžiuose, gauna užduotis, kai institucija neturi sekretoriaus, ir veiklos užklausas. |
 | Studentų atstovų koordinavimas | Į ką kreipiasi VU organų studentų atstovai, kas gauna jų registracijas ir posėdžių pranešimus. |
 | Narių registracija | Kas gauna ir mato naujų narių registracijas savo padalinyje. |
+| Apklausų tvirtinimas | Kas gauna padalinio [apklausas](/organizacija/apklausos) ir sprendžia, ar jas patvirtinti. |
 | Rezervacijų administravimas | Kas rodomas kaip dabartinis išteklių kontaktas ir gauna padalinio rezervacijų peržiūras bei jų priminimus. |
 
 Kuri atsakomybė atlieka kurią paskirtį, nustatoma

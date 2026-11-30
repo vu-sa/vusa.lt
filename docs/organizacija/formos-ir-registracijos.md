@@ -26,7 +26,8 @@ tests:
 
 **Formos ir registracijos** – tai anketų kūrimo ir atsakymų valdymo sistema. Skiltis skirta registracijoms
 į renginius, vidinėms apklausoms, grįžtamojo ryšio rinkimui bei dviem specialioms organizacijos anketoms:
-**narių registracijai** ir **studentų atstovų registracijai**.
+**narių registracijai** ir **studentų atstovų registracijai**. Studentų nuomonei rinkti skirtos
+[apklausos](/organizacija/apklausos#kuri-iranki-rinktis).
 
 Formų sąrašas pasiekiamas adresu `/mano/forms`, o kiekviena forma atveriama adresu `/mano/forms/{id}`.
 

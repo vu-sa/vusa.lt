@@ -13,8 +13,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  *
  * Spelling is `Str::snake(class_basename())`, matching {@see ModelEnum} and the frontend.
  * Never re-spell an existing alias without a data migration — the alias *is* the stored value.
- * `requireMorphMap()` is deliberately off. Merging a branch cut before the map, and the rest of
- * the rules: `.ai/rules/support.md`.
+ * `requireMorphMap()` is deliberately off; the rest of the rules: `.ai/rules/support.md`.
  */
 final class MorphMap
 {
