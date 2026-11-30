@@ -21,6 +21,25 @@
   }
 }
 
+/* A thin scrollbar that stays in view: styling the pseudo-elements opts WebKit and Blink out of
+   auto-hiding overlay bars. The standard properties would turn that off again, so only Firefox gets them. */
+@utility u-scrollbar-thin {
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: var(--muted);
+  }
+  &::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--muted-foreground) 55%, transparent);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 55%, transparent) var(--muted);
+  }
+}
+
 /* The admin shell is the viewport and scrolls inside itself. A scrollable window lets iOS rubber-band
    or keyboard scrolling carry the whole shell off screen in the installed app. Login has no shell. */
 html:has([data-slot="admin-shell"]),

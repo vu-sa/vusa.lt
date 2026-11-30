@@ -2,11 +2,11 @@ import type { EmblemTexts } from './ornamentText';
 
 export const sampleEmblems: EmblemTexts = {
   'logo-ff': { name: 'FF SA robotukas', description: 'Robotukas su FF SA ant pilvo.', hung: 'pridėjo robotiškumo VU SA eglutei' },
-  'logo-filf': { name: 'Perbraukta paukščio pėdutė', description: 'Legenda sako, kad Filologijos fakultete filologės taip išreiškė, ką galvoja apie vieną į paukštį panašų gyvūną. Ar kada nors pavyks sulaukti atleidimo..?', hung: 'pakabino (perbrauktą) dinozauro pėdutę...' },
+  'logo-filf': { name: 'Perbraukta paukščio pėdutė', description: 'Legenda sako, kad Filologijos fakultete taip buvo išreikšta, ką galvojama apie vieną į paukštį panašų gyvūną. Ar kada nors pavyks sulaukti atleidimo..?', hung: 'pakabino (perbrauktą) dinozauro pėdutę...' },
   'logo-gmc': { name: 'GMF SA logotipo lapas', description: 'Oranžinis lapas su trimis taškais iš GMF SA ženklo.', hung: 'pakabino GMF lapą' },
   'logo-if': { name: 'Istorikų peliukas', description: 'Peliukas ant jonėninės kolonos (iš IF SA ženklo).', hung: 'pakabino istorikų peliuką' },
   'logo-knf': { name: 'KnF pelėda', description: 'Žalia pelėda iš istorinio KHF SA ženklo.', hung: 'pakabino KnF pelėdą' },
-  'logo-mf': { name: 'Medikas ir slaugytoja', description: 'Gydytojas ir slaugytoja iš istorinio MF SA ženklo.', hung: 'pakabino mediką ir slaugytoją' },
+  'logo-mf': { name: 'MF SA ženklas', description: 'Dvi medicinos figūros iš istorinio MF SA logotipo.', hung: 'pakabino MF SA ženklą' },
   'logo-tf': { name: 'T', description: 'Vingiuota T raidė iš istorinio TF SA ženklo.', hung: 'pakabino teisininkų T' },
   'logo-tspmi': { name: 'TSPMI SA susikabinę kampai', description: 'Du susikabinę kampai (?) iš istorinio TSPMI SA ženklo.', hung: 'pakabino TSPMI ženklą' },
   'logo-vm-sa': { name: 'Istorinis TVM SA rombas', description: 'Geltonas rombas su TVM SA užrašu.', hung: 'pakabino TVM rombą' },

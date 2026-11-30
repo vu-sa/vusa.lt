@@ -32,7 +32,7 @@
     </div>
 
     <!-- The controls scroll under the preview on wide screens. -->
-    <div class="-mx-2 flex flex-col gap-7 px-2 md:min-h-0 md:flex-1 md:overflow-y-auto" data-slot="ornament-controls">
+    <div class="-mx-2 flex flex-col gap-7 px-2 md:min-h-0 md:flex-1 md:u-scrollbar-thin md:overflow-y-scroll" data-slot="ornament-controls">
       <div v-if="kind === 'bulb-vusa'" data-slot="vusa-bauble-colors">
         <p class="u-eyebrow mb-2">
           {{ $t('season.tree.color') }}
