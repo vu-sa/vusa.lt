@@ -26,7 +26,22 @@
       :icon="BarChart3"
       :title="isAnonymous ? $t('surveys.results.too_few_title') : $t('surveys.results.none_title')"
       :description="isAnonymous ? $t('surveys.results.too_few_hint', { minimum: String(data.minimum) }) : ''"
-    />
+    >
+      <template #action>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          voice="sentence"
+          :disabled="isFetching"
+          data-testid="check-again"
+          @click="execute()"
+        >
+          <RefreshCw :class="['size-4', isFetching && 'animate-spin']" aria-hidden="true" />
+          {{ $t('surveys.results.refresh') }}
+        </Button>
+      </template>
+    </EmptyState>
 
     <template v-else>
       <RuledGrid as="dl" :columns="{ base: 1, sm: 3 }">
@@ -103,8 +118,8 @@ const props = defineProps<{
   surveyId: string;
   isAnonymous: boolean;
   questionTypes: QuestionTypeOption[];
-  /** Last synced by the hourly job; the results themselves hold completed responses only. */
-  incomplete: number | null;
+  /** From the hourly sync; the results themselves hold completed responses only. */
+  stats: { completed: number; incomplete: number; total: number } | null;
 }>();
 
 type ResultView = 'statistics' | 'responses';
@@ -114,7 +129,7 @@ const view = ref<ResultView>('statistics');
 
 const { data, error, isFetching, execute } = useApi<SurveyResultsData>(
   route('api.v1.admin.surveys.results.index', { survey: props.surveyId }),
-  { showErrorToast: false },
+  { showErrorToast: false, updateDataOnError: true },
 );
 
 const viewOptions = computed<{ value: ResultView; label: string }[]>(() => [
@@ -124,15 +139,15 @@ const viewOptions = computed<{ value: ResultView; label: string }[]>(() => [
 
 const facts = computed(() => {
   const completed = data.value?.is_available ? data.value.completed : 0;
-  const { incomplete } = props;
+  const { stats } = props;
 
   return [
     { label: $t('surveys.publishing.completed'), value: String(completed) },
-    ...(incomplete === null
+    ...(stats === null
       ? []
       : [
-          { label: $t('surveys.publishing.incomplete'), value: String(incomplete) },
-          { label: $t('surveys.results.completion_rate'), value: formatShare(completed, completed + incomplete) },
+          { label: $t('surveys.publishing.incomplete'), value: String(stats.incomplete) },
+          { label: $t('surveys.results.completion_rate'), value: formatShare(stats.completed, stats.completed + stats.incomplete) },
         ]),
   ];
 });

@@ -103,7 +103,7 @@ test('an anonymous response carries no id, time or language and keeps a fixed or
     expect($order($anonymous))->toBe($order(surveyResults($flow, $rows)))
         ->not->toBe(array_column($rows, 'K1'))
         ->not->toBe($order(surveyResults($flow, $rows, secret: 'another')))
-        ->and(array_keys($anonymous->response(1)))->toBe(['position', 'total', 'submitted_at', 'sections'])
+        ->and(array_keys($anonymous->response(1)))->toBe(['is_available', 'position', 'total', 'submitted_at', 'sections'])
         ->and($anonymous->response(1)['submitted_at'])->toBeNull()
         ->and(json_encode($anonymous->response(1)))->not->toContain('123456')
         ->and($anonymous->response(0))->toBeNull()

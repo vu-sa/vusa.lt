@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ResponsibilityPurpose;
+use App\Enums\SurveyQuestionType;
 use App\Models\Activity;
 use App\Models\Role;
 use App\Models\Survey;
@@ -134,11 +135,15 @@ test('a survey that is not anonymous needs one response', function (): void {
 test('a survey that was changed or replaced in LimeSurvey shows a plain message', function (string $case): void {
     match ($case) {
         'another survey' => $this->remoteMarker = 'kitas',
+        'repeated id' => $this->rows[1]['id'] = 1,
+        'missing column in a later row' => $this->rows[4] = ['id' => 5, 'submitdate' => '1980-01-01 00:00:00'],
+        'unfinished row' => $this->rows[2]['submitdate'] = null,
+        'nested value' => $this->rows[3]['K1'] = ['x'],
         'missing question' => $this->rows = array_map(fn (array $row): array => ['id' => $row['id'], 'KX' => 'x'], $this->rows),
     };
 
     surveyResultsOf($this->admin, $this->survey)->assertConflict()->assertJsonPath('code', 'changed')->assertJsonMissingPath('data');
-})->with(['another survey', 'missing question']);
+})->with(['another survey', 'missing question', 'repeated id', 'missing column in a later row', 'unfinished row', 'nested value']);
 
 test('an unreachable LimeSurvey shows a plain message', function (): void {
     $this->exportStatus = 504;
@@ -180,3 +185,20 @@ test('opening results is recorded once a day per person, without content', funct
     surveyResultsOf($this->admin, $this->survey);
     expect(Activity::query()->where('event', 'results_viewed')->count())->toBe(2);
 });
+
+test('an answer the survey does not offer shows a plain message instead of wrong shares', function (): void {
+    $this->survey->questions()->sole()->update(['type' => SurveyQuestionType::YesNo]);
+    $this->rows = array_map(fn (array $row): array => [...$row, 'K1' => 'Y'], $this->rows);
+    surveyResultsOf($this->admin, $this->survey)->assertOk();
+
+    $this->rows[0]['K1'] = 'A9';
+    surveyResultsOf($this->admin, $this->survey)->assertConflict();
+});
+
+test('debug tools never see the results routes', function (): void {
+    expect(config('debugbar.except'))->toContain('api/v1/admin/surveys/*/results*');
+});
+
+test('an impossible position is not found', function (string $position): void {
+    asUser($this->admin)->getJson("/api/v1/admin/surveys/{$this->survey->id}/results/{$position}")->assertNotFound();
+})->with(['0', '99999999999999999999']);

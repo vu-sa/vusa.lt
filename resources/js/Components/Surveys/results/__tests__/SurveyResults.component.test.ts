@@ -42,7 +42,7 @@ function mountTab(data: unknown, error: string | null = null, questions?: Result
   vi.mocked(useApi).mockReturnValue({ data: ref(error ? null : value), error: ref(error), isFetching: ref(false), execute } as never);
 
   return mount(SurveyResultsTab, {
-    props: { surveyId: 'survey-1', isAnonymous: true, questionTypes: ALL_QUESTION_TYPES, incomplete: 10 },
+    props: { surveyId: 'survey-1', isAnonymous: true, questionTypes: ALL_QUESTION_TYPES, stats: { completed: 10, incomplete: 10, total: 20 } },
   });
 }
 
@@ -94,6 +94,7 @@ describe('SurveyResultsTab', () => {
     const wrapper = mountTab(null, null, [question()]);
     vi.mocked(useApi).mockReturnValue({
       data: ref({
+        is_available: true,
         position: 1,
         total: 10,
         submitted_at: null,
@@ -116,5 +117,6 @@ describe('SurveyResultsTab', () => {
     await wrapper.get('[data-testid="next-response"]').trigger('click');
     await nextTick();
     expect(url.value).not.toBe(first);
+    expect(wrapper.get('[data-testid="result-responses"]').text()).not.toContain('Studijuoju');
   });
 });

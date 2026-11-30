@@ -61,8 +61,11 @@ export interface ResponseQuestion {
 }
 
 export interface SurveyResponseData {
+  is_available: true;
   position: number;
   total: number;
   submitted_at: string | null;
   sections: { id: string; title: string; questions: ResponseQuestion[] }[];
 }
+
+export type SurveyResponseResult = SurveyResponseData | UnavailableResults;

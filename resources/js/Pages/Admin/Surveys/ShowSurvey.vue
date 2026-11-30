@@ -201,10 +201,12 @@
 
       <template v-if="survey.can.viewResults" #results>
         <SurveyResultsTab
+          v-if="currentSection === 'results'"
+          :key="survey.id"
           :survey-id="survey.id"
           :is-anonymous="survey.is_anonymous"
           :question-types
-          :incomplete="survey.response_stats?.incomplete ?? null"
+          :stats="survey.response_stats"
         />
       </template>
 

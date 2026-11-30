@@ -65,6 +65,36 @@ final class SurveyResults
         return $columns;
     }
 
+    /**
+     * Columns that hold one of a known set of answers.
+     *
+     * @return array<string, list<string>>
+     */
+    public static function allowedAnswers(SurveyFlow $flow): array
+    {
+        $allowed = [];
+        foreach ($flow->questions as $question) {
+            $codes = $question->answerCodes();
+            if ($codes === []) {
+                continue;
+            }
+
+            if ($question->type === SurveyQuestionType::MultipleChoice) {
+                foreach ($question->normalizedOptions() as $option) {
+                    $allowed["{$question->title}_{$option['code']}"] = ['Y'];
+                }
+            } elseif ($question->type->hasRows()) {
+                foreach ($question->normalizedRows() as $row) {
+                    $allowed["{$question->title}_{$row['code']}"] = $codes;
+                }
+            } else {
+                $allowed[$question->title] = $codes;
+            }
+        }
+
+        return $allowed;
+    }
+
     /** `K2[A1]` in the export is `K2_A1` in conditions. */
     public static function column(string $exported): string
     {
@@ -94,7 +124,7 @@ final class SurveyResults
     }
 
     /**
-     * @return array{position: int, total: int, submitted_at: string|null, sections: list<array{id: string, title: string, questions: list<array{id: string, code: string, text: string, shown: bool, answers: list<array{label: string|null, value: string}>}>}>}|null
+     * @return array{is_available: true, position: int, total: int, submitted_at: string|null, sections: list<array{id: string, title: string, questions: list<array{id: string, code: string, text: string, shown: bool, answers: list<array{label: string|null, value: string}>}>}>}|null
      */
     public function response(int $position): ?array
     {
@@ -123,6 +153,7 @@ final class SurveyResults
         }
 
         return [
+            'is_available' => true,
             'position' => $position,
             'total' => $this->count(),
             'submitted_at' => $response['submitted_at'],
@@ -339,7 +370,7 @@ final class SurveyResults
      */
     private function numbers(array $answers): array
     {
-        return array_map(floatval(...), array_values(array_filter($answers, is_numeric(...))));
+        return array_values(array_filter(array_map(floatval(...), array_filter($answers, is_numeric(...))), is_finite(...)));
     }
 
     /** @param list<float> $numbers */

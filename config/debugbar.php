@@ -17,6 +17,8 @@ return [
     'enabled' => env('DEBUGBAR_ENABLED', null),
     'hide_empty_tabs' => env('DEBUGBAR_HIDE_EMPTY_TABS', true), // Hide tabs until they have content
     'except' => [
+        // Survey answers must not reach debug storage.
+        'api/v1/admin/surveys/*/results*',
         'telescope*',
         'horizon*',
         '_boost/browser-logs',
