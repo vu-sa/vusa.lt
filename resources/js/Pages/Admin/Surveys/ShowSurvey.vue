@@ -190,6 +190,7 @@
       v-model:open="decisionOpen"
       :survey-id="survey.id"
       :survey-name="survey.name"
+      :submission="survey.submission"
       :initial-decision="decisionChoice"
     />
 
@@ -269,7 +270,6 @@ const props = defineProps<{
   limeSurveyConfigured: boolean;
 }>();
 
-const currentSection = ref('summary');
 const decisionOpen = ref(false);
 const decisionChoice = ref<SurveyDecisionChoice>('approved');
 const unsavedSubmitOpen = ref(false);
@@ -287,6 +287,7 @@ const questionsState = useSurveyQuestions({
   },
 });
 
+const currentSection = ref(questionsState.restoredFromDraft.value ? 'questions' : 'summary');
 const { leaveDialogOpen } = questionsState;
 
 const isPublishFailed = computed(() =>

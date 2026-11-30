@@ -105,6 +105,7 @@ export interface SurveyDetail extends Omit<SurveyEdit, 'name' | 'description' | 
   welcome_text: string;
   tenant: { id: number; shortname: string } | null;
   status: SurveyStatus;
+  submission: number;
   created_by_id: string | null;
   submitted_by_id: string | null;
   is_editable: boolean;

@@ -62,6 +62,7 @@ function makeSurvey(overrides: Partial<SurveyDetail> = {}): SurveyDetail {
     is_anonymous: true,
     is_listed: false,
     status: SurveyStatus.Draft,
+    submission: 1,
     created_by_id: 'user-1',
     submitted_by_id: null,
     is_editable: true,
@@ -103,6 +104,7 @@ describe('ShowSurvey', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    window.sessionStorage.clear();
     vi.mocked(usePage).mockReturnValue(createMockPage({ app: { url: '/mano/surveys/survey-1' } }));
   });
 

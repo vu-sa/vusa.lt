@@ -75,6 +75,7 @@
             id="survey-starts-at"
             variant="popover"
             clearable
+            wall-clock
             :model-value="startsAtDate"
             :minute-step="5"
             @update:model-value="onStartsAtChange"
@@ -90,6 +91,7 @@
             id="survey-ends-at"
             variant="popover"
             clearable
+            wall-clock
             :model-value="endsAtDate"
             :minute-step="5"
             @update:model-value="onEndsAtChange"
@@ -140,7 +142,7 @@ import { DateTimePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
 import { ModelEnum } from '@/Types/enums';
-import { parseDate, toNaiveDateTimeString } from '@/Utils/dateTime';
+import { getZonedParts, parseDate, toNaiveDateTimeString } from '@/Utils/dateTime';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
@@ -181,8 +183,30 @@ const form = useForm<SurveyFormData>({
   is_listed: props.survey?.is_listed ?? false,
 });
 
-const startsAtDate = ref<Date | null>(parseDate(form.starts_at));
-const endsAtDate = ref<Date | null>(parseDate(form.ends_at));
+const WALL_CLOCK_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/;
+
+function wallClockToPickerDate(value: string | null): Date | null {
+  if (!value) {
+    return null;
+  }
+
+  const match = WALL_CLOCK_RE.exec(value.trim());
+  if (match) {
+    const [year, month, day, hour, minute, second] = match.slice(1, 7).map(part => Number(part ?? 0));
+    return new Date(year!, month! - 1, day!, hour!, minute!, second!);
+  }
+
+  const parsed = parseDate(value);
+  if (!parsed) {
+    return null;
+  }
+
+  const parts = getZonedParts(parsed);
+  return new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+}
+
+const startsAtDate = ref<Date | null>(wallClockToPickerDate(form.starts_at));
+const endsAtDate = ref<Date | null>(wallClockToPickerDate(form.ends_at));
 
 function onStartsAtChange(date: Date | null): void {
   startsAtDate.value = date;
@@ -197,12 +221,12 @@ function onEndsAtChange(date: Date | null): void {
 const pageTitle = computed(() =>
   form.name[activeLocale.value].trim()
   || form.name.lt.trim()
-  || (isEditing.value ? $t('Apklausa') : $t('surveys.actions.create')),
+  || (isEditing.value ? $t('surveys.singular') : $t('surveys.actions.create')),
 );
 
 const barTitle = computed(() =>
   isEditing.value
-    ? (props.survey?.name?.lt || props.survey?.name?.en || $t('Apklausa'))
+    ? (props.survey?.name?.lt || props.survey?.name?.en || $t('surveys.singular'))
     : $t('surveys.actions.create'),
 );
 

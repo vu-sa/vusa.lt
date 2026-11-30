@@ -85,6 +85,14 @@ describe('links', () => {
     expect(getMeetingAgendaUrl(makeTask({ action_type: TaskActionType.AgendaCompletion }))).toContain('tab=agenda');
   });
 
+  it('links a survey task to its survey page', () => {
+    expect(getTaskableUrl(makeTask({
+      taskable_type: 'survey',
+      taskable_id: 'survey-42',
+      taskable: { id: 'survey-42', name: 'Rudens apklausa' },
+    }))).toContain('surveys.show');
+  });
+
   it('opens the add-item flow only for an agenda creation task', () => {
     expect(getMeetingAgendaUrl(makeTask({ action_type: TaskActionType.AgendaCreation }))).toContain('action=add');
     expect(getMeetingAgendaUrl(makeTask({ action_type: TaskActionType.AgendaCompletion }))).not.toContain('action=add');

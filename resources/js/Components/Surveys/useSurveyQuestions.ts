@@ -32,12 +32,61 @@ export interface SerializedSurveyQuestion {
   options: { code: string; label: { lt: string; en: string } }[] | null;
 }
 
+interface StoredQuestionDraft {
+  baseSnapshot: string;
+  questions: SerializedSurveyQuestion[];
+}
+
 export interface UseSurveyQuestionsOptions {
   surveyId: MaybeRefOrGetter<string>;
   initialQuestions: MaybeRefOrGetter<SurveyQuestion[]>;
   questionTypes: MaybeRefOrGetter<QuestionTypeOption[]>;
   editable: MaybeRefOrGetter<boolean>;
   onValidationError?: () => void;
+}
+
+export function surveyQuestionDraftKey(surveyId: string): string {
+  return `survey-questions-draft:${surveyId}`;
+}
+
+function readStoredDraft(surveyId: string): StoredQuestionDraft | null {
+  try {
+    const raw = window.sessionStorage.getItem(surveyQuestionDraftKey(surveyId));
+    if (!raw) {
+      return null;
+    }
+
+    const parsed = JSON.parse(raw) as Partial<StoredQuestionDraft> | null;
+    if (!parsed || typeof parsed.baseSnapshot !== 'string' || !Array.isArray(parsed.questions)) {
+      return null;
+    }
+
+    return {
+      baseSnapshot: parsed.baseSnapshot,
+      questions: parsed.questions as SerializedSurveyQuestion[],
+    };
+  }
+  catch {
+    return null;
+  }
+}
+
+function writeStoredDraft(surveyId: string, draft: StoredQuestionDraft): void {
+  try {
+    window.sessionStorage.setItem(surveyQuestionDraftKey(surveyId), JSON.stringify(draft));
+  }
+  catch {
+    // Storage may be unavailable or full; editing continues in memory.
+  }
+}
+
+function clearStoredDraft(surveyId: string): void {
+  try {
+    window.sessionStorage.removeItem(surveyQuestionDraftKey(surveyId));
+  }
+  catch {
+    // Storage may be unavailable in restricted contexts.
+  }
 }
 
 let localKeyCounter = 0;
@@ -51,7 +100,7 @@ export function useSurveyQuestions(options: UseSurveyQuestionsOptions) {
   const typeHasOptions = (type: string): boolean => typeMap.value[type]?.hasOptions ?? false;
   const typeLabel = (type: string): string => typeMap.value[type]?.label ?? type;
 
-  function toEditorQuestion(source: SurveyQuestion): EditorQuestion {
+  function toEditorQuestion(source: Omit<SurveyQuestion, 'id' | 'order'>): EditorQuestion {
     const types = toValue(options.questionTypes);
 
     return {
@@ -88,14 +137,58 @@ export function useSurveyQuestions(options: UseSurveyQuestionsOptions) {
     }));
   }
 
+  const initialEditorQuestions = toValue(options.initialQuestions).map(toEditorQuestion);
+  const initialSavedSnapshot = JSON.stringify(serializePayload(initialEditorQuestions));
+
+  const restoredFromDraft = ref(false);
+  let startingQuestions = initialEditorQuestions;
+
+  if (toValue(options.editable)) {
+    const surveyId = toValue(options.surveyId);
+    const stored = readStoredDraft(surveyId);
+
+    if (stored) {
+      if (stored.baseSnapshot === initialSavedSnapshot) {
+        const restored = stored.questions.map(toEditorQuestion);
+        if (JSON.stringify(serializePayload(restored)) !== initialSavedSnapshot) {
+          startingQuestions = restored;
+          restoredFromDraft.value = true;
+        }
+        else {
+          clearStoredDraft(surveyId);
+        }
+      }
+      else {
+        clearStoredDraft(surveyId);
+      }
+    }
+  }
+
   const activeLocale = ref<SurveyLocale>('lt');
-  const questions = ref<EditorQuestion[]>(toValue(options.initialQuestions).map(toEditorQuestion));
+  const questions = ref<EditorQuestion[]>(startingQuestions);
   const expandedKey = ref<string | null>(null);
   const reordering = ref(false);
 
-  const savedSnapshot = ref(JSON.stringify(serializePayload(questions.value)));
+  const savedSnapshot = ref(initialSavedSnapshot);
   const currentSnapshot = computed(() => JSON.stringify(serializePayload(questions.value)));
   const isDirty = computed(() => toValue(options.editable) && currentSnapshot.value !== savedSnapshot.value);
+
+  watch(
+    [currentSnapshot, isDirty],
+    ([, dirty]) => {
+      const surveyId = toValue(options.surveyId);
+      if (dirty) {
+        writeStoredDraft(surveyId, {
+          baseSnapshot: savedSnapshot.value,
+          questions: serializePayload(questions.value),
+        });
+      }
+      else {
+        restoredFromDraft.value = false;
+        clearStoredDraft(surveyId);
+      }
+    },
+  );
 
   watch(
     () => toValue(options.initialQuestions),
@@ -105,6 +198,8 @@ export function useSurveyQuestions(options: UseSurveyQuestionsOptions) {
       if (!isDirty.value || incomingSnapshot === currentSnapshot.value) {
         questions.value = next;
         savedSnapshot.value = incomingSnapshot;
+        restoredFromDraft.value = false;
+        clearStoredDraft(toValue(options.surveyId));
       }
     },
   );
@@ -225,6 +320,8 @@ export function useSurveyQuestions(options: UseSurveyQuestionsOptions) {
   function discardChanges(): void {
     questions.value = toValue(options.initialQuestions).map(toEditorQuestion);
     savedSnapshot.value = JSON.stringify(serializePayload(questions.value));
+    restoredFromDraft.value = false;
+    clearStoredDraft(toValue(options.surveyId));
     expandedKey.value = null;
     reordering.value = false;
     form.clearErrors();
@@ -261,6 +358,8 @@ export function useSurveyQuestions(options: UseSurveyQuestionsOptions) {
       preserveScroll: true,
       onSuccess: () => {
         savedSnapshot.value = JSON.stringify(payload);
+        restoredFromDraft.value = false;
+        clearStoredDraft(toValue(options.surveyId));
         onSaved?.();
       },
       onError: (errors) => {
@@ -314,8 +413,25 @@ export function useSurveyQuestions(options: UseSurveyQuestionsOptions) {
       return;
     }
 
+    const resetBypass = () => {
+      allowNextVisit = false;
+    };
+
     allowNextVisit = true;
-    router.visit(destination);
+    try {
+      router.visit(destination, {
+        onSuccess: () => {
+          clearStoredDraft(toValue(options.surveyId));
+        },
+        onFinish: resetBypass,
+        onCancel: resetBypass,
+        onError: resetBypass,
+      });
+    }
+    catch (error) {
+      allowNextVisit = false;
+      throw error;
+    }
   }
 
   onMounted(() => {
@@ -333,6 +449,7 @@ export function useSurveyQuestions(options: UseSurveyQuestionsOptions) {
     expandedKey,
     reordering,
     isDirty,
+    restoredFromDraft,
     form,
     formErrors,
     leaveDialogOpen,

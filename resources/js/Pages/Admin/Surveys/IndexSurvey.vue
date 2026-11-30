@@ -154,7 +154,7 @@ const source = useDatabaseCollectionSource<SurveyRow>({
   },
   defaultSort: 'created_at:desc',
   sortOptions: () => [
-    { value: 'created_at:desc', label: $t('Naujausios sukurtos') },
+    { value: 'created_at:desc', label: $t('surveys.sort.newest') },
     { value: 'created_at:asc', label: $t('Seniausios sukurtos') },
     { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)') },
     { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)') },
@@ -200,10 +200,10 @@ function rowActions(item: SurveyRow): CollectionRowAction[] {
   if (isDeleted.value) {
     return [
       ...(item.can.restore
-        ? [{ key: `restore:${item.id}`, label: $t('Atkurti'), icon: RotateCcw, primary: !item.can.forceDelete }]
+        ? [{ key: `restore:${item.id}`, label: $t('trash.restore'), icon: RotateCcw, primary: !item.can.forceDelete }]
         : []),
       ...(item.can.forceDelete
-        ? [{ key: `forceDelete:${item.id}:${item.name}`, label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }]
+        ? [{ key: `forceDelete:${item.id}:${item.name}`, label: $t('trash.permanently_delete'), icon: Trash2, destructive: true }]
         : []),
     ];
   }

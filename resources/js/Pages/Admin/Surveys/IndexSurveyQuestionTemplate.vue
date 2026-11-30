@@ -170,8 +170,8 @@ const source = useDatabaseCollectionSource<TemplateRow>({
   },
   defaultSort: 'order:asc',
   sortOptions: () => [
-    { value: 'order:asc', label: $t('Pagal tvarką') },
-    { value: 'order:desc', label: $t('Pagal tvarką (atvirkščiai)') },
+    { value: 'order:asc', label: $t('Eilės tvarka') },
+    { value: 'order:desc', label: $t('Eilės tvarka (atvirkščiai)') },
     { value: 'title:asc', label: $t('Pagal pavadinimą (A–Z)') },
     { value: 'title:desc', label: $t('Pagal pavadinimą (Z–A)') },
   ],
@@ -213,10 +213,10 @@ function rowActions(item: TemplateRow): CollectionRowAction[] {
   if (isDeleted.value) {
     return [
       ...(item.can.restore
-        ? [{ key: `restore:${item.id}`, label: $t('Atkurti'), icon: RotateCcw, primary: !item.can.forceDelete }]
+        ? [{ key: `restore:${item.id}`, label: $t('trash.restore'), icon: RotateCcw, primary: !item.can.forceDelete }]
         : []),
       ...(item.can.forceDelete
-        ? [{ key: `forceDelete:${item.id}:${item.question || item.title}`, label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }]
+        ? [{ key: `forceDelete:${item.id}:${item.question || item.title}`, label: $t('trash.permanently_delete'), icon: Trash2, destructive: true }]
         : []),
     ];
   }

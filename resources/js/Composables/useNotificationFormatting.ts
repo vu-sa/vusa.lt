@@ -520,7 +520,7 @@ export function getNotificationCategoryTag(notification: Notification): string {
       case 'FORM':
         return $t('Forma');
       case 'SURVEY':
-        return $t('Apklausa');
+        return $t('surveys.singular');
       case 'INSTITUTION':
         return $t('Institucija');
     }

@@ -8,6 +8,7 @@ import { SurveyQuestionType } from '@/Types/enums';
 
 import SurveyQuestionsEditor from '../SurveyQuestionsEditor.vue';
 import type { QuestionTypeOption, SurveyQuestion, TemplateEdit } from '../types';
+import { surveyQuestionDraftKey } from '../useSurveyQuestions';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -88,6 +89,7 @@ describe('SurveyQuestionsEditor', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    window.sessionStorage.clear();
   });
 
   afterEach(() => {
@@ -200,8 +202,6 @@ describe('SurveyQuestionsEditor', () => {
     });
 
     await wrapper.get('[data-testid="toggle-reorder"]').trigger('click');
-
-    // Saving is offered only for a changed list.
     await wrapper.findAll('[data-testid="move-question-down"]')[0]!.trigger('click');
 
     const form = lastCreatedForm();
@@ -221,27 +221,111 @@ describe('SurveyQuestionsEditor', () => {
     expect(wrapper.get('[data-testid="editor-locale-en"]').attributes('aria-pressed')).toBe('true');
   });
 
-  it('guards against leaving with unsaved changes and proceeds after confirmation', async () => {
+  it('guards against leaving with unsaved changes and re-arms after the confirmed visit finishes, cancels or fails', async () => {
     mountEditor({
       initialQuestions: [makeQuestion()],
     });
 
-    const cleanEvent = { detail: { visit: { method: 'get', prefetch: false, url: new URL('https://vusa.test/mano/surveys') } }, preventDefault: vi.fn() };
+    const makeNavEvent = () => ({
+      detail: { visit: { method: 'get', prefetch: false, url: new URL('https://vusa.test/mano/surveys') } },
+      preventDefault: vi.fn(),
+    });
+
+    const cleanEvent = makeNavEvent();
     triggerRouterBefore(cleanEvent);
     expect(cleanEvent.preventDefault).not.toHaveBeenCalled();
 
     await wrapper.get('[data-testid="add-question"]').trigger('click');
     expect(wrapper.emitted('dirtyChange')?.at(-1)).toEqual([true]);
 
-    const dirtyEvent = { detail: { visit: { method: 'get', prefetch: false, url: new URL('https://vusa.test/mano/surveys') } }, preventDefault: vi.fn() };
-    triggerRouterBefore(dirtyEvent);
+    for (const callbackName of ['onFinish', 'onCancel', 'onError'] as const) {
+      const dirtyEvent = makeNavEvent();
+      triggerRouterBefore(dirtyEvent);
+      await nextTick();
+
+      expect(dirtyEvent.preventDefault).toHaveBeenCalledTimes(1);
+      expect(wrapper.find('[data-testid="alert-dialog"]').exists()).toBe(true);
+
+      vi.mocked(router.visit).mockImplementationOnce(((_url: string, options?: Record<string, () => void>) => {
+        options?.[callbackName]?.();
+      }) as never);
+
+      await wrapper.get('[data-slot="confirm-dialog-action"]').trigger('click');
+      expect(router.visit).toHaveBeenCalledWith(
+        'https://vusa.test/mano/surveys',
+        expect.objectContaining({
+          onFinish: expect.any(Function),
+          onCancel: expect.any(Function),
+          onError: expect.any(Function),
+        }),
+      );
+
+      // Guard must be active again once the confirmed visit ended.
+      const followUp = makeNavEvent();
+      triggerRouterBefore(followUp);
+      expect(followUp.preventDefault).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('persists dirty drafts in sessionStorage, restores them on remount with a notice, and clears on discard or save', async () => {
+    const initial = [makeQuestion({ id: 'q-1', title: 'Q1', question: { lt: 'Originalus', en: '' } })];
+    mountEditor({ surveyId: 'survey-7', initialQuestions: initial });
+
+    await wrapper.get('[data-testid="add-question"]').trigger('click');
+    await wrapper.get('#survey-q-1-question').setValue('Neišsaugotas klausimas');
     await nextTick();
 
-    expect(dirtyEvent.preventDefault).toHaveBeenCalledTimes(1);
-    expect(wrapper.find('[data-testid="alert-dialog"]').exists()).toBe(true);
+    const storedRaw = window.sessionStorage.getItem(surveyQuestionDraftKey('survey-7'));
+    expect(storedRaw).not.toBeNull();
 
-    await wrapper.get('[data-slot="confirm-dialog-action"]').trigger('click');
-    expect(router.visit).toHaveBeenCalledWith('https://vusa.test/mano/surveys');
+    // Simulate leaving via browser Back and returning on a fresh mount.
+    wrapper.unmount();
+    mountEditor({ surveyId: 'survey-7', initialQuestions: initial });
+
+    expect(wrapper.find('[data-testid="restored-draft-notice"]').exists()).toBe(true);
+    expect(wrapper.findAll('[data-testid="editable-question-item"]')).toHaveLength(2);
+    expect(wrapper.text()).toContain('Neišsaugotas klausimas');
+
+    // Discard restores server questions and clears sessionStorage.
+    await wrapper.get('[data-testid="discard-restored-draft"]').trigger('click');
+    expect(wrapper.find('[data-testid="restored-draft-notice"]').exists()).toBe(false);
+    expect(wrapper.findAll('[data-testid="editable-question-item"]')).toHaveLength(1);
+    expect(window.sessionStorage.getItem(surveyQuestionDraftKey('survey-7'))).toBeNull();
+
+    // Saving also clears the stored draft.
+    await wrapper.get('[data-testid="add-question"]').trigger('click');
+    await nextTick();
+    expect(window.sessionStorage.getItem(surveyQuestionDraftKey('survey-7'))).not.toBeNull();
+
+    const form = lastCreatedForm();
+    form.put.mockImplementationOnce((_url: string, options?: { onSuccess?: () => void }) => {
+      options?.onSuccess?.();
+    });
+
+    await wrapper.get('[data-testid="save-questions"]').trigger('click');
+    await nextTick();
+    expect(window.sessionStorage.getItem(surveyQuestionDraftKey('survey-7'))).toBeNull();
+  });
+
+  it('ignores and clears a stored draft whose base snapshot is older than the server questions', async () => {
+    const original = [makeQuestion({ id: 'q-1', title: 'Q1', question: { lt: 'Senas klausimas', en: '' } })];
+    mountEditor({ surveyId: 'survey-8', initialQuestions: original });
+
+    await wrapper.get('[data-testid="add-question"]').trigger('click');
+    await nextTick();
+    expect(window.sessionStorage.getItem(surveyQuestionDraftKey('survey-8'))).not.toBeNull();
+
+    wrapper.unmount();
+
+    const updatedServerQuestions = [
+      makeQuestion({ id: 'q-1', title: 'Q1', question: { lt: 'Atnaujintas serveryje', en: '' } }),
+    ];
+    mountEditor({ surveyId: 'survey-8', initialQuestions: updatedServerQuestions });
+
+    expect(wrapper.find('[data-testid="restored-draft-notice"]').exists()).toBe(false);
+    expect(wrapper.findAll('[data-testid="editable-question-item"]')).toHaveLength(1);
+    expect(wrapper.text()).toContain('Atnaujintas serveryje');
+    expect(window.sessionStorage.getItem(surveyQuestionDraftKey('survey-8'))).toBeNull();
   });
 
   it('drops options only on save when a question changes to a type without options', async () => {

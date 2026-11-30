@@ -65,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Check, X } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
@@ -89,6 +89,7 @@ const props = withDefaults(defineProps<{
   open: boolean;
   surveyId: string;
   surveyName: string;
+  submission: number;
   initialDecision?: SurveyDecisionChoice;
 }>(), {
   initialDecision: 'approved',
@@ -99,6 +100,7 @@ const emit = defineEmits<{
   'done': [];
 }>();
 
+const currentPage = usePage();
 const decision = ref<SurveyDecisionChoice>(props.initialDecision);
 const notes = ref('');
 const notesError = ref<string | undefined>(undefined);
@@ -147,10 +149,20 @@ function submit(): void {
     decision: decision.value,
     notes: trimmedNotes || null,
     step: 1,
+    submission: props.submission,
   }, {
     preserveScroll: true,
-    onSuccess: () => {
+    onSuccess: (page) => {
+      const flashError = (page?.props as { flash?: { error?: string | null } } | undefined)?.flash?.error
+        ?? currentPage.props.flash?.error
+        ?? null;
       emit('update:open', false);
+      if (flashError) {
+        if (flashError === $t('surveys.flash.stale_submission')) {
+          router.reload();
+        }
+        return;
+      }
       emit('done');
     },
     onFinish: () => {

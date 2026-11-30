@@ -3,6 +3,7 @@ import { defineComponent, h } from 'vue';
 import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
 
+import { SurveyIcon, SurveyQuestionTemplateIcon } from '@/Components/icons';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { useActionWindowCatalog } from '@/Composables/useActionWindowCatalog';
 
@@ -87,4 +88,34 @@ it('shows the campaign chooser under the coordinator persona only when catalogue
   const resolved = resolveCatalog();
   expect(resolved.findPersona('coordinator')?.actions[0]?.target).toEqual({ kind: 'screen', screen: 'activity.campaign' });
   expect(resolved.findPersona('representative')).toBeUndefined();
+});
+
+it('groups survey and question template creation under the coordinator persona with icons', () => {
+  vi.mocked(usePage).mockReturnValue(createMockPage({
+    adminNavigation: catalog([
+      action('new_survey', { kind: 'route', routeName: 'surveys.create' }),
+      action('new_survey_question_template', { kind: 'route', routeName: 'surveyQuestionTemplates.create' }),
+    ]),
+  }));
+
+  const resolved = resolveCatalog();
+  const coordinator = resolved.findPersona('coordinator');
+
+  expect(coordinator?.actions.map(item => item.key)).toEqual([
+    'new_survey',
+    'new_survey_question_template',
+    'manage_info',
+  ]);
+  expect(coordinator?.actions[0]).toMatchObject({
+    key: 'new_survey',
+    icon: SurveyIcon,
+    target: { kind: 'route', route: 'surveys.create' },
+  });
+  expect(coordinator?.actions[1]).toMatchObject({
+    key: 'new_survey_question_template',
+    icon: SurveyQuestionTemplateIcon,
+    target: { kind: 'route', route: 'surveyQuestionTemplates.create' },
+  });
+  expect(resolved.findPersona('representative')).toBeUndefined();
+  expect(resolved.findPersona('member')).toBeUndefined();
 });

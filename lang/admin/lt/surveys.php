@@ -2,6 +2,7 @@
 
 return [
     'title' => 'Apklausos',
+    'singular' => 'Apklausa',
     'lead' => 'Ruošk apklausas, pateik jas tvirtinti ir sek paskelbtų apklausų atsakymus.',
     'trash_title' => 'Ištrintos apklausos',
     'trash_lead' => 'Peržiūrėk ištrintas apklausas, atkurk jas arba pašalink visam laikui.',
@@ -133,6 +134,7 @@ return [
         'required_tag' => 'Privalomas',
         'unsaved' => 'Yra neišsaugotų pakeitimų',
         'saved' => 'Klausimai išsaugoti',
+        'draft_restored' => 'Atkurtas neišsaugotas klausimų juodraštis.',
         'unsaved_leave_title' => 'Palikti neišsaugotus klausimus?',
         'unsaved_leave_description' => 'Turi neišsaugotų klausimų pakeitimų. Jei išeisi dabar, jie bus prarasti.',
         'unsaved_submit_title' => 'Klausimai dar neišsaugoti',
@@ -188,6 +190,10 @@ return [
         'bank_description' => 'Išsaugok dažnai naudojamus klausimus vienoje vietoje, kad nereikėtų jų perrašinėti.',
         'bank_trash_title' => 'Ištrintų klausimų šablonų nėra',
         'bank_trash_description' => 'Šiukšlinėje nėra pašalintų klausimų šablonų.',
+    ],
+
+    'sort' => [
+        'newest' => 'Naujausios sukurtos',
     ],
 
     'delete' => [

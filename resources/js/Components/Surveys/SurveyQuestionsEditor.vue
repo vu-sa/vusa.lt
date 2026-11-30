@@ -8,6 +8,25 @@
       {{ $t('surveys.helpers.locked') }}
     </div>
 
+    <div
+      v-if="editable && restoredFromDraft"
+      role="status"
+      class="flex flex-wrap items-center justify-between gap-3 border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-sm text-foreground"
+      data-testid="restored-draft-notice"
+    >
+      <span>{{ $t('surveys.editor.draft_restored') }}</span>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        voice="sentence"
+        data-testid="discard-restored-draft"
+        @click="discardChanges"
+      >
+        {{ $t('surveys.actions.discard_changes') }}
+      </Button>
+    </div>
+
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div :class="segmentGroupClass" role="group" :aria-label="$t('Kalba')">
         <button
@@ -331,6 +350,7 @@ const {
   expandedKey,
   reordering,
   isDirty,
+  restoredFromDraft,
   form,
   formErrors,
   leaveDialogOpen,

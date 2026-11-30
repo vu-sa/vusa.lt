@@ -193,6 +193,8 @@ export function getTaskableUrl(task: Pick<TaskDisplayData, 'taskable' | 'taskabl
       return route('institutions.show', task.taskable_id);
     case 'user':
       return route('users.show', task.taskable_id);
+    case 'survey':
+      return route('surveys.show', task.taskable_id);
     default:
       return null;
   }

@@ -77,7 +77,7 @@ export const entityTypeRegistry: Record<ModelEnum, EntityTypeDefinition> = {
   [ModelEnum.ROLE]: entry(ModelEnum.ROLE, 'responsibilities.entity.singular', 'responsibilities.entity.plural', SquareUser, 4),
   [ModelEnum.STUDY_PROGRAM]: entry(ModelEnum.STUDY_PROGRAM, 'Studijų programa', 'Studijų programos', GraduationCap, 8),
   [ModelEnum.STUDY_SET]: entry(ModelEnum.STUDY_SET, 'Studijų komplektas', 'Studijų komplektai', NotebookPen, 8),
-  [ModelEnum.SURVEY]: entry(ModelEnum.SURVEY, 'Apklausa', 'Apklausos', ListTodo, 6),
+  [ModelEnum.SURVEY]: entry(ModelEnum.SURVEY, 'surveys.singular', 'surveys.title', ListTodo, 6),
   [ModelEnum.TAG]: entry(ModelEnum.TAG, 'Žyma', 'Žymos', Tag, 5),
   [ModelEnum.TASK]: entry(ModelEnum.TASK, 'Užduotis', 'Užduotys', ListChecks, 6),
   [ModelEnum.TENANT]: entry(ModelEnum.TENANT, 'Padalinys', 'Padaliniai', UserSearch, 8),

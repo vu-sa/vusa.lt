@@ -2,6 +2,7 @@
 
 return [
     'title' => 'Surveys',
+    'singular' => 'Survey',
     'lead' => 'Prepare surveys, submit them for approval and track responses once published.',
     'trash_title' => 'Deleted surveys',
     'trash_lead' => 'Review deleted surveys, restore them or remove them permanently.',
@@ -133,6 +134,7 @@ return [
         'required_tag' => 'Required',
         'unsaved' => 'Unsaved changes',
         'saved' => 'Questions saved',
+        'draft_restored' => 'Restored an unsaved draft of your questions.',
         'unsaved_leave_title' => 'Leave unsaved questions?',
         'unsaved_leave_description' => 'You have unsaved question changes. If you leave now, they will be lost.',
         'unsaved_submit_title' => 'Questions are not saved yet',
@@ -188,6 +190,10 @@ return [
         'bank_description' => 'Keep commonly used questions in one place so you do not have to rewrite them.',
         'bank_trash_title' => 'No deleted question templates',
         'bank_trash_description' => 'There are no deleted question templates in trash.',
+    ],
+
+    'sort' => [
+        'newest' => 'Newest created',
     ],
 
     'delete' => [

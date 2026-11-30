@@ -37,7 +37,6 @@ describe('SurveyForm', () => {
       global: {
         stubs: {
           ...commonStubs,
-          DateTimePicker: { template: '<div data-testid="date-time-picker" />' },
           LocaleFlag: { template: '<span />' },
           Teleport: true,
         },
@@ -82,5 +81,27 @@ describe('SurveyForm', () => {
     await wrapper.get('[data-testid="survey-is-listed"]').trigger('click');
     await wrapper.get('form').trigger('submit');
     expect(emittedForm().is_listed).toBe(false);
+  });
+
+  it('displays Vilnius wall-time dates verbatim and submits untouched values unchanged', async () => {
+    mountForm({
+      id: 'survey-12',
+      tenant_id: 1,
+      name: { lt: 'Rudens apklausa', en: 'Autumn survey' },
+      description: { lt: '', en: '' },
+      welcome_text: { lt: '', en: '' },
+      starts_at: '2026-09-15 14:30:00',
+      ends_at: '2026-09-30 23:55:00',
+      is_anonymous: true,
+      is_listed: false,
+    });
+
+    expect(wrapper.text()).toContain('2026-09-15 14:30');
+    expect(wrapper.text()).toContain('2026-09-30 23:55');
+
+    await wrapper.get('form').trigger('submit');
+    const submitted = emittedForm();
+    expect(submitted.starts_at).toBe('2026-09-15 14:30:00');
+    expect(submitted.ends_at).toBe('2026-09-30 23:55:00');
   });
 });

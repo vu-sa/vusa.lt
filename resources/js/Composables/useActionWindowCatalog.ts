@@ -17,6 +17,7 @@ import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Building2, CalendarOff, CalendarPlus, CalendarRange, GraduationCap, Landmark, LayoutGrid, MailQuestion, MessageSquareWarning, PencilLine, Settings2, Target, UserCog, type LucideIcon } from '@lucide/vue';
 
+import { SurveyIcon, SurveyQuestionTemplateIcon } from '@/Components/icons';
 import type { ScreenId } from '@/Composables/useActionWindow';
 import { changeDutyNameEndings } from '@/Utils/String';
 
@@ -156,6 +157,20 @@ export function buildPersonas(): ActionWindowPersona[] {
           // exists for, and gating on manage-settings would offer it to nobody else.
           requiresPermission: can => !!can.index.duty,
           target: { kind: 'route', route: 'dutiables.timeline' },
+        },
+        {
+          key: 'new_survey',
+          title: $t('shell.actions.new_survey.title'),
+          icon: SurveyIcon,
+          requiresPermission: can => !!can.create.survey,
+          target: { kind: 'route', route: 'surveys.create' },
+        },
+        {
+          key: 'new_survey_question_template',
+          title: $t('shell.actions.new_survey_question_template.title'),
+          icon: SurveyQuestionTemplateIcon,
+          requiresPermission: can => !!can.create.surveyQuestionTemplate,
+          target: { kind: 'route', route: 'surveyQuestionTemplates.create' },
         },
         {
           key: 'manage_info',

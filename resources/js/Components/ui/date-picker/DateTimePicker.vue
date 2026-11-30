@@ -104,7 +104,7 @@ import { Button } from '@/Components/ui/button';
 import { Calendar } from '@/Components/ui/calendar';
 import { Popover, PopoverContent, PopoverFooterAction, PopoverTrigger } from '@/Components/ui/popover';
 import { TimePicker, type TimeValue } from '@/Components/ui/time-picker';
-import { formatDateTime } from '@/Utils/dateTime';
+import { formatDateTime, toNaiveDateTimeString } from '@/Utils/dateTime';
 import { cn } from '@/Utils/Shadcn/utils';
 
 import DatePicker from './DatePicker.vue';
@@ -119,12 +119,15 @@ const props = withDefaults(defineProps<{
   variant?: 'inline' | 'popover';
   hourRange?: [number, number];
   minuteStep?: number;
+  /** The value's local parts are the time to show, whatever timezone the browser is in. */
+  wallClock?: boolean;
   class?: HTMLAttributes['class'];
 }>(), {
   hourRange: () => [0, 23],
   minuteStep: 5,
   variant: 'inline',
   clearable: false,
+  wallClock: false,
 });
 
 const emit = defineEmits<{
@@ -150,7 +153,9 @@ const modelDate = computed(() => {
 
 const formattedDisplay = computed(() => {
   if (!modelDate.value) return '';
-  return formatDateTime(modelDate.value, { format: 'iso' });
+  return props.wallClock
+    ? toNaiveDateTimeString(modelDate.value).slice(0, 16)
+    : formatDateTime(modelDate.value, { format: 'iso' });
 });
 
 const calendarValue = computed<CalendarDate | undefined>(() => {
