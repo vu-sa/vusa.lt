@@ -6,6 +6,7 @@ import { usePage } from '@inertiajs/vue3';
 import { commonStubs } from '@/tests/stubs';
 import { router } from '@/mocks/inertia.mock';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
+import { SeasonAvatarBadge } from '@/Features/Admin/Seasons';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import ShellAccountMenu from '../ShellAccountMenu.vue';
@@ -42,6 +43,17 @@ describe('ShellAccountMenu', () => {
 
     expect(wrapper.find('[data-slot="season-tree-link"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="season-tree-archive-link"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it.each([
+    { season: null, visible: false },
+    { season: { key: 'advent', year: 2026, treeLocked: false }, visible: true },
+  ])('puts your ornament on the avatar only in season: $visible', ({ season, visible }) => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({ season }));
+    const wrapper = mountMenu();
+
+    expect(wrapper.findComponent(SeasonAvatarBadge).exists()).toBe(visible);
     wrapper.unmount();
   });
 
