@@ -131,7 +131,7 @@ import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Com
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatRecordDate } from '@/Utils/dateTime';
 
-type FormTranslation = { lt: string; en: string };
+interface FormTranslation { lt: string; en: string }
 
 interface FormRow {
   id: string;

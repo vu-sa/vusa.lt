@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Kalendorius
-last_reviewed: 2026-11-01
+last_reviewed: 2026-11-30
 tests:
   - resources/js/Pages/Admin/__tests__/ContentCollectionPublishing.component.test.ts
   - resources/js/Components/Collection/__tests__/CollectionStatusIcon.component.test.ts
@@ -12,6 +12,7 @@ tests:
   - tests/Feature/Meetings/MeetingCalendarEventTest.php
   - tests/Unit/Actions/DuplicateCalendarActionTest.php
   - resources/js/Components/AdminForms/__tests__/CalendarForm.component.test.ts
+  - resources/js/Components/Patterns/__tests__/FormPanel.component.test.ts
   - resources/js/Utils/__tests__/eventTypeFromTitle.test.ts
   - resources/js/Pages/Public/__tests__/CalendarEvent.component.test.ts
 ---
@@ -69,26 +70,33 @@ Sąraše (`/mano/calendar`) pateikiami visi tavo pasiekiami renginiai:
 - **Būsenos rodikliai:** matoma, ar renginys aktyvus, kokiam padaliniui priklauso ir kokia jo data.
 - **Peržiūra:** paspaudęs renginio pavadinimo iškart atidarai jo redagavimo langą.
 
-### Naujo renginio kūrimas
+### Naujo renginio kūrimas {#naujo-renginio-kurimas}
 
 Viršuje spausk **Naujas renginys** (arba eik adresu `/mano/calendar/create`):
 
-1. **Padalinys** – jei turi teises keliuose padaliniuose, pasirink, kurio padalinio vardu skelbiamas renginys.
-2. **Pavadinimas** – įrašyk renginio pavadinimą lietuviškai ir angliškai.
-3. **Data ir laikas** – nurodyk renginio pradžią (data ir valanda). Jei renginys turi aiškią pabaigą, įvesk ir pabaigos laiką.
-4. **Vieta** – nurodyk fizinę vietą (pvz., „VU Didžioji aula, Universiteto g. 3“) arba nuotolinio susitikimo nuorodą (pvz., „MS Teams“).
-5. **Renginio tipas** – rašant pavadinimą tipas parenkamas pagal raktinius žodžius (pvz., „posėdis“, „mokymai“, „stovykla“), kol pats jo nepakeiti; automatiškai parinktas tipas pažymimas. Patikrink ir, jei reikia, parink kitą tipą arba **Be tipo** (jei reikia naujo tipo, jį sukuria centrinis biuras skiltyje [Renginių tipai](/svetaine/renginiu-tipai)).
-6. **Žymos** – priskirk aktualias žymas iš bendro žymų sąrašo.
-7. **Aprašymas** – naudodamasis raiškiojo teksto redaktoriumi pateik išsamią renginio programą, registracijos reikalavimus ir kitą svarbią informaciją.
-8. **Viršelis ir nuotraukos** – įkelk pagrindinį plakatą / viršelį, kuris bus rodomas kalendoriaus kortelėje, bei papildomus vaizdus.
+1. **Pavadinimas** – įrašyk renginio pavadinimą lietuviškai ir, jei reikia, angliškai.
+2. **Pagrindinė nuotrauka** – rodoma renginio kortelėje ir renginio puslapio viršuje.
+3. **Data ir laikas** – nurodyk pradžią. Jei renginys turi aiškią pabaigą, spausk **Pridėti pabaigą**.
+4. **Vieta** – pasirink **Vietoje** ir įrašyk adresą arba **Nuotoliniu**. Nuotolinio renginio prisijungimo nuorodą įrašyk kaip renginio nuorodą. Viešame puslapyje prie adreso rodoma nuoroda į „Google Maps“.
+5. **Aprašymas** – pateik programą, registracijos reikalavimus ir kitą svarbią informaciją.
+6. **Papildomi laukai** – formos apačioje atskirais mygtukais pridėk galerijos nuotraukų, renginio (registracijos) nuorodą ar Facebook nuorodą. Užpildyti laukai rodomi iškart.
+7. **Paskelbimas** – pasirink būseną, padalinį ir renginio tipą. Rašant pavadinimą tipas parenkamas pagal raktinius žodžius (pvz., „posėdis“, „mokymai“, „stovykla“), kol pats jo nepakeiti; automatiškai parinktas tipas pažymimas. Patikrink ir, jei reikia, parink kitą tipą arba **Be tipo** (jei reikia naujo tipo, jį sukuria centrinis biuras skiltyje [Renginių tipai](/svetaine/renginiu-tipai)).
+8. **Renginio nustatymai** ir **Papildomi nustatymai** – suskleistose skiltyse keičiamas organizatorius, auditorija, žymos ir renginio vaizdas. Dabartiniai pasirinkimai matomi skilties antraštėje. Jei renginys skirtas ir tarptautiniams studentams, pasirink auditoriją **Visi studentai**.
 9. Spausk **Išsaugoti**.
 
-### Panašūs ir pasikartojantys renginiai
+Redaguojant renginį jo nuoroda rodoma viena eilute; spausk **Keisti**, kad ją pakeistum arba matytum ankstesnius viešus adresus.
 
-Kiekvienam pasikartojančio renginio kartui sukurk atskirą įrašą su jo data ir laiku.
-Dabartinėje formoje nėra periodinių renginių tvarkyklės ar dubliavimo veiksmo.
-Naudok ankstesnio renginio informaciją kaip pavyzdį, bet prieš skelbdamas patikrink vietą,
-registracijos nuorodą ir kalbų versijas.
+<ChangelogNote date="2026-12-01" title="Trumpesnė renginio forma">
+
+Retesni laukai pridedami mygtukais, o rečiau keičiami nustatymai suskleisti. Viešame renginio puslapyje žemėlapis neberodomas.
+
+</ChangelogNote>
+
+### Panašūs ir pasikartojantys renginiai {#dubliavimas}
+
+Renginių sąraše pasirink **Dubliuoti**. Sukuriamas juodraštis su prierašu „(kopija)“, tomis pačiomis nuotraukomis ir žymomis, o sąrašas išrikiuojamas taip, kad kopija būtų pirma. Kopijos nuoroda gauna kitą laisvą numerį (pvz., `renginys-2`), ryšys su posėdžiu nekopijuojamas.
+
+Kopijos data lieka tokia pati kaip originalo, tad prieš skelbdamas pakeisk datą, pavadinimą ir patikrink vietą, registracijos nuorodą bei kalbų versijas. Periodinių renginių tvarkyklės nėra – kiekvienam kartui sukurk atskirą įrašą.
 
 ### Posėdžių susiejimas su kalendoriaus renginiais
 
@@ -134,6 +142,6 @@ Galima ir atvirkščiai: renginio formoje paspaudus **Sukurti posėdį iš rengi
 
 - Modelis: `App\Models\Calendar`, naudojantis Spatie translatable savybes (`title`, `description`, `location`), Spatie MediaLibrary nuotraukoms (`main_image`, `images`) ir `SoftDeletes`.
 - Užklausų formavimas: `App\Actions\BuildCalendarIndexQuery` apdoroja filtrus, padalinių apribojimus ir TanStack lentelės parametrus.
-- Dubliavimas: `App\Actions\DuplicateCalendarAction` nukopijuoja renginio duomenis, prideda žymas ir sukuria naują juodraštį.
+- Dubliavimas: `App\Actions\DuplicateCalendarAction` nukopijuoja renginio duomenis, nuotraukas ir žymas į naują juodraštį be ryšio su posėdžiu. Nuorodos unikalumą užtikrina `App\Actions\Calendar\ResolveCalendarPermalink`.
 - Posėdžių integracija: `App\Http\Controllers\Admin\MeetingCalendarController` sukuria kalendoriaus įrašą tiesiai iš `Meeting` modelio duomenų.
 - Kanoninės nuorodos ir peradresavimai tikrinami per `App\Support\LocalizedRouteSlugs` ir `PublicPageController::calendarCanonical`.

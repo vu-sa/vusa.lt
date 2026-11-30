@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-last_reviewed: 2026-10-25
+last_reviewed: 2026-11-29
 title: Rezervacijos
 ---
 
@@ -78,16 +78,25 @@ Antra šiame skyriuje minima rolė nėra sistemos rolė: **teikėjas** yra rezer
 prie jos pridėtas narys. Jis gali keisti ir atšaukti savo rezervaciją.
 :::
 
-## Apžvalga
+## Apžvalga {#apzvalga}
+
+<ChangelogNote date="2026-12-01" title="Atnaujinta rezervacijų apžvalga">
+
+Išteklių administratoriams apžvalgoje rodomos darbų eilės pagal skubumą (artėjančios ir nesenos rezervacijos viršuje, senesnės nei 14 d. – atskirtoje skiltyje **Reikia sutvarkyti**). Nariams rodomas pradėtas juodraštis, aktyvios rezervacijos, išteklių kategorijos ir trumpa rezervacijos eiga.
+
+</ChangelogNote>
 
 <DocScreenshot name="reservations-overview" alt="Rezervacijų apžvalga: skaičiai, tavo rezervacijos ir laukiančios tavo sprendimo" caption="Išteklių administratoriaus apžvalga – laukiančias užklausas galima patvirtinti iš karto." href="/mano/dashboard/reservations" />
 
-Apžvalgos puslapyje matyti:
+Apžvalgos puslapis (`/mano/dashboard/reservations`) prisitaiko pagal tavo rolę:
 
-- ištekliai, **laukiantys tavo sprendimo** (tik valdytojams);
-- kiek daiktų šiuo metu išduota;
-- kiek daiktų vėluoja grąžinti;
-- tavo aktyvios ir vėluojančios rezervacijos.
+- **Išteklių administratoriams** viršuje rodomi suvestinės skaičiai (**Laukia sprendimo**, **Paruošta išdavimui**, **Šiuo metu išduota**, **Vėluoja grąžinti**) ir suskirstytos darbo eilės su greitaisiais veiksmais:
+  - **Vėluoja grąžinti** – per pastarąsias 14 dienų pasibaigusios, bet dar neuždarytos rezervacijos;
+  - **Laukia tavo sprendimo** – pateiktos užklausos, kurių terminas dar nepasibaigė (prasidedančios per 48 val. pažymėtos „Prasideda greitai“);
+  - **Išdavimas ir paskolinta įranga** – paruošti atsiėmimui ir šiuo metu išduoti daiktai;
+  - **Reikia sutvarkyti** – rezervacijos, pasibaigusios daugiau nei prieš 14 dienų, kad seni neuždaryti įrašai neužgožtų aktualių darbų; jas galima užbaigti vienu paspaudimu (**Užbaigti**).
+  Kiekvienas daiktas rodomas tik vienoje eilėje, o eilės veiksmai taikomi tik joje rodomiems daiktams. Skaičius ir nuoroda **Visos** atveria tą patį sąrašą, kurį galima filtruoti pagal **Neužbaigtos pagal terminą**.
+- **Nariams** rodomas pradėtas rezervacijos juodraštis (jei yra), aktyvios **Mano rezervacijos**, skyrius **Ką gali pasiskolinti?** su išteklių kategorijomis ir trijų žingsnių atmintinė **Kaip veikia rezervacija?**.
 
 Vėluojanti rezervacija yra ta, kurios numatytas pabaigos laikas praėjo, o bent vienas išteklius vis
 dar yra būsenos „pateikta“, „rezervuota“ arba „paskolinta“.

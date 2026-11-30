@@ -3,6 +3,8 @@
 export type MeetingSearchSort = 'relevance' | 'date_desc' | 'date_asc';
 
 // Core search interfaces
+// A type, not an interface: only a type satisfies BaseSearchFilters' index signature without loosening its keys.
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type MeetingSearchFilters = {
   query: string;
   tenants: string[];

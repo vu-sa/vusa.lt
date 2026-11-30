@@ -882,8 +882,8 @@ test('removing assignable tenant end-dates all active reps including future end_
         'assignable_tenants' => [],
     ])->assertRedirect()->assertSessionHasNoErrors();
 
-    expect($assignment->refresh()->end_date?->toDateString())->toBe(today()->subDay()->toDateString());
-    expect($this->duty->assignableTenants()->whereKey($this->assignableTenant->id)->exists())->toBeFalse();
+    expect($assignment->refresh()->end_date?->toDateString())->toBe(today()->subDay()->toDateString())
+        ->and($this->duty->assignableTenants()->whereKey($this->assignableTenant->id)->exists())->toBeFalse();
 });
 
 describe('store (Priskirti sheet)', function (): void {

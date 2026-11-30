@@ -10,6 +10,7 @@ import { onUnmounted, ref } from 'vue';
 import type Echo from 'laravel-echo';
 
 import type { EmblemTexts } from '../ornament/ornamentText';
+
 import type { CarriedOrnament, TreeOrnamentData } from './types';
 
 export interface TreeMember {

@@ -25,7 +25,7 @@ class SeasonRewards
 
     private const string CACHE_PREFIX = 'season:padalinys-green:v1:';
 
-    public function __construct(private InstitutionActivityStatusService $statuses) {}
+    public function __construct(private readonly InstitutionActivityStatusService $statuses) {}
 
     public static function forgetTenant(?int $tenantId): void
     {

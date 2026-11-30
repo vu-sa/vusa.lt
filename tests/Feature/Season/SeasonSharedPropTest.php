@@ -45,11 +45,9 @@ test('direct admin HTML includes the season only when active and opted in', func
     $response = asUser($user)->get(route('dashboard'))->assertOk();
 
     if ($expected) {
-        $response->assertSee('data-season="advent"', false)
-            ->assertSee('data-season-loader="advent"', false);
+        $response->assertSeeHtml('data-season="advent"')->assertSeeHtml('data-season-loader="advent"');
     } else {
-        $response->assertDontSee('data-season=', false)
-            ->assertDontSee('data-season-loader=', false);
+        $response->assertDontSeeHtml('data-season=')->assertDontSeeHtml('data-season-loader=');
     }
 })->with([
     'active and opted in' => ['2026-12-10 12:00:00', true, true],

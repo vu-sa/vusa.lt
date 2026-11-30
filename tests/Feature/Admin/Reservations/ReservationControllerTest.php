@@ -306,6 +306,13 @@ describe('auth: reservation manager', function (): void {
                 ->etc())
             ->has('can.update')
             ->has('can.delete')
+            ->has('can.addUsers')
+            ->whereType('reservation.id', 'string')
+            ->whereType('reservation.name', 'string')
+            ->whereType('reservation.users.0.phone', 'string|null')
+            ->whereType('reservation.resources.0.image_url', 'string|null')
+            ->whereType('reservation.resources.0.managers', 'array')
+            ->whereType('reservation.resources.0.pivot.approvals', 'array')
             ->has('reservation.resources.0.can_edit'));
     });
 

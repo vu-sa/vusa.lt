@@ -100,7 +100,6 @@ export interface MeetingRepresentative {
   profile_photo_focal_point: string | null;
 }
 
-
 export interface AttachableMeetingInstitution {
   id: string;
   name: string | null;

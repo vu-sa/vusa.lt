@@ -78,3 +78,9 @@ it('does not promise restoration for records deleted permanently', () => {
   actions.select('delete:r1:Atsakomybė');
   expect(actions.dialog.value?.description).toBe('Šis veiksmas negrįžtamas.');
 });
+
+it('remounts the list after duplicating, so it reads the order it was redirected to', () => {
+  const actions = useCollectionRecordActions({ routePrefix: 'calendar', source: { refresh: vi.fn() } });
+  actions.select('duplicate:5');
+  expect(vi.mocked(router.post).mock.calls.at(-1)?.[2]).toEqual({ preserveState: 'errors' });
+});

@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import { commonStubs } from '@/tests/stubs';
 
+import { commonStubs } from '@/tests/stubs';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import NavigationBuilder from '@/Features/Admin/NavigationBuilder/NavigationBuilder.vue';
 import type { AdminNavigationRoot } from '@/Features/Admin/NavigationBuilder/types';

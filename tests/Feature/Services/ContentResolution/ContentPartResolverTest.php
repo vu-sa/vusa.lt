@@ -73,9 +73,9 @@ describe('ContentPartResolver::resolveAll', function (): void {
             DB::disableQueryLog();
         }
 
-        expect($pageQueries)->toHaveCount(1);
-        expect(array_column($resolved[1]['items'], 'id'))->toBe([$first->id]);
-        expect(array_column($resolved[2]['items'], 'id'))->toBe([$second->id]);
+        expect($pageQueries)->toHaveCount(1)
+            ->and(array_column($resolved[1]['items'], 'id'))->toBe([$first->id])
+            ->and(array_column($resolved[2]['items'], 'id'))->toBe([$second->id]);
     });
 });
 

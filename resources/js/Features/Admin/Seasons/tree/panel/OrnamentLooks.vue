@@ -79,6 +79,7 @@ import {
 } from '../ornament/premium';
 import { isLogoKind, type OrnamentKind } from '../ornament/types';
 import type { AllowedLooks, SeasonRewardsData } from '../live/types';
+
 import OrnamentPreview from './OrnamentPreview.vue';
 import { tierText as tierTextFor } from './tierText';
 

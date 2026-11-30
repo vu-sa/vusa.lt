@@ -7,10 +7,10 @@ import { apiRequest } from '@/Composables/useApi';
 import { setOrnamentBadge } from '../../avatar/useOrnamentBadges';
 import type { EmblemTexts } from '../ornament/ornamentText';
 import type { CardBorder } from '../ornament/premium';
-
 import { STRING_LENGTH } from '../ornament/stringPhysics';
 import type { OrnamentKind } from '../ornament/types';
 import { BULB_SWATCHES, isBulbKind, isLogoKind, isRainbowBulb, vusaBaubleColorway } from '../ornament/types';
+
 import { seasonTreeApi, SeasonTreeApiError } from './seasonTreeApi';
 import type { AdventData, CarriedOrnament, OrnamentDraft, SeasonRewardsData, SeasonTreeMine, TreeOrnamentData } from './types';
 import { useSeasonTreeChannel } from './useSeasonTreeChannel';

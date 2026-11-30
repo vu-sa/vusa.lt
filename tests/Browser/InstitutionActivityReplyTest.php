@@ -8,6 +8,7 @@ use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionActivityRequest;
+use App\Models\InstitutionCheckIn;
 use App\Models\Meeting;
 use App\Models\Tenant;
 use App\Models\User;
@@ -77,20 +78,69 @@ it('opens request history from an institution record against the built bundle', 
     $tenant = Tenant::query()->first();
     $user = makeTenantUserWithRole('Studentų atstovų koordinatorius', $tenant);
     $institution = Institution::factory()->for($tenant)->create();
+    $report = InstitutionCheckIn::factory()->create([
+        'institution_id' => $institution->id,
+        'start_date' => today()->subMonth(),
+        'end_date' => today(),
+    ]);
     $request = InstitutionActivityRequest::factory()->create([
         'institution_id' => $institution->id,
         'requested_by_id' => $user->id,
+        'period_start' => today()->subMonth(),
         'period_end' => today(),
+        'answered_at' => now(),
+        'answer' => InstitutionActivityAnswer::NotMet,
+        'check_in_id' => $report->id,
     ]);
+    $colleague = User::factory()->create(['name' => 'Aleksandra Marija Petrauskaitė-Kazlauskaitė']);
+    $request->replicate()->forceFill([
+        'recipient_id' => $colleague->id,
+        'period_start' => today()->subWeeks(2),
+        'answered_at' => null,
+        'answer' => null,
+        'resolved_at' => now(),
+        'resolution_source' => 'check_in',
+        'resolved_by_request_id' => $request->id,
+    ])->save();
+    $automatic = InstitutionActivityRequest::factory()->create([
+        'institution_id' => $institution->id,
+        'requested_by_id' => null,
+        'period_start' => today()->subMonths(2),
+        'period_end' => today()->subMonth(),
+        'created_at' => now()->subMonth(),
+        'resolved_at' => now()->subWeeks(2),
+        'resolution_source' => 'task_completed',
+    ]);
+    $automatic->replicate()->forceFill(['recipient_id' => $colleague->id, 'created_at' => $automatic->created_at])->save();
+    User::factory()->count(8)->create()->each(function (User $extra) use ($automatic): void {
+        $automatic->replicate()->forceFill(['recipient_id' => $extra->id, 'created_at' => $automatic->created_at])->save();
+    });
     $page = loginAsAdmin($user, route('institutions.show', $institution, absolute: false));
     waitForInertiaRender($page, '[data-slot=admin-shell]');
     $page->click('[role=tab]:has-text("Užklausos atstovams")');
-    $page->assertSee($request->recipient->name)->assertNoJavaScriptErrors();
+    $page->assertSee($request->recipient->name)
+        ->assertSeeIn('[data-slot=activity-request-linked-closures]', $colleague->name)
+        ->assertNoJavaScriptErrors();
+    $page->resize(390, 900);
+    $page->click('[data-slot=activity-request-history] [data-slot=users-avatar-group]')
+        ->assertSeeIn('[data-slot=users-avatar-group-popover]', $automatic->recipient->name)
+        ->assertSeeIn('[data-slot=users-avatar-group-popover]', $colleague->name);
+    $page->click('[data-slot=activity-request-history] [data-slot=users-avatar-group]')
+        ->assertNotPresent('[data-slot=users-avatar-group-popover]');
     foreach ([390, 820, 1180, 1440] as $width) {
         $page->resize($width, 900);
         foreach (['light', 'dark'] as $theme) {
             $page->script('document.documentElement.classList.toggle("dark", '.($theme === 'dark' ? 'true' : 'false').')');
-            expect($page->script('document.documentElement.scrollWidth <= innerWidth'))->toBeTrue();
+            expect($page->script('document.documentElement.scrollWidth <= innerWidth'))->toBeTrue()
+                ->and($page->script(<<<'JS'
+                (() => {
+                    const entries = [...document.querySelectorAll('[data-slot=activity-request-sending]')];
+                    const [first, second] = entries.map(entry => entry.getBoundingClientRect());
+                    return first.left === second.left
+                        && first.bottom <= second.top
+                        && entries.every(entry => entry.scrollWidth <= entry.clientWidth);
+                })()
+                JS))->toBeTrue();
         }
     }
 });

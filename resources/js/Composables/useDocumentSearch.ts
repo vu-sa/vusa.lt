@@ -9,6 +9,7 @@ import { DocumentSearchService } from '@/Search/public/DocumentSearchService';
 import { usePublicSearchService } from '@/Search/public/composables/usePublicSearchService';
 import { readSearchParams, replaceSearchParams } from '@/Search/public/searchUrl';
 import type { DocumentEffectStatusValue, DocumentSearchFilters, DocumentSearchSort, DocumentFacet, DocumentSearchPreferences, DocumentSearchController } from '@/Types/DocumentSearchTypes';
+
 import type { PageProps } from '@/Types/index';
 
 export const useDocumentSearch = (): DocumentSearchController => {

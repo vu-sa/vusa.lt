@@ -77,6 +77,7 @@ use Spatie\Sitemap\Tags\Url;
  * @method static Builder<static>|News newModelQuery()
  * @method static Builder<static>|News newQuery()
  * @method static Builder<static>|News onlyTrashed()
+ * @method static Builder<static>|News publiclyVisible()
  * @method static Builder<static>|News query()
  * @method static Builder<static>|News withSearchableRelations()
  * @method static Builder<static>|News withTrashed(bool $withTrashed = true)
@@ -380,7 +381,8 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
         return max(1, (int) ceil($words / self::WORDS_PER_MINUTE));
     }
 
-    public function scopePubliclyVisible(Builder $query): void
+    #[Scope]
+    protected function publiclyVisible(Builder $query): void
     {
         $query->where('draft', false)->where('publish_time', '<=', now());
     }

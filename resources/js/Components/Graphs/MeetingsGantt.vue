@@ -87,7 +87,6 @@
 </template>
 
 <script setup lang="ts">
-import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from './types';
 import { computed, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
@@ -97,6 +96,7 @@ import { Globe, Link2, Lock, MailQuestion } from '@lucide/vue';
 import { useVacationPeriods } from '@/Composables/useVacationPeriods';
 import { useGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
 
+import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from './types';
 import { getGanttColors, isDarkModeActive } from './ganttColors';
 import MeetingsGanttToolbar from './MeetingsGanttToolbar.vue';
 import {

@@ -16,6 +16,9 @@ paths:
 - Exception to relations-on-the-record: `UserForm` on create asks for at least one initial duty, because a user cannot exist without one.
 - Order is a mode: "Keisti tvarką" with ↑/↓ buttons (plus drag), then Išsaugoti tvarką / Atšaukti. Never always-on drag.
 
+## Rarely changed aside settings are collapsible panels
+`FormPanel` with `collapsible` starts closed behind a chevron. Give it a `summary` when a hidden default has consequences (the event audience) and `invalid` so a failing field opens it. Publishing and fields the form fills in for the author (event type) stay in an open panel. Reference: `CalendarForm.vue`.
+
 ## Use field hints and one required-field note
 Put concise field guidance in FormFieldWrapper’s `hint` prop; do not add hints that merely repeat the label, turn field hints into standalone lead paragraphs, or repeat context in section headings, badges and descriptions. Mark required fields with an asterisk and show one translated note near the start via `FormPage`'s `requiredNote` prop (key `forms.required_note`: “Žvaigždute (*) pažymėti laukai yra privalomi; kitus gali praleisti.”). Only show the note on forms having both required and optional fields. Never append “(neprivaloma)” or "(optional)" to optional field labels or placeholders.
 

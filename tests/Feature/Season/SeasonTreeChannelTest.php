@@ -58,10 +58,10 @@ test('a member pretending to be the turtle has an aliased signed presence identi
         ->and($data['user_id'])->toBe($info['id'])
         ->and($info['name'])->toBe(__('season.tree.alias_name'))
         ->and($info['profile_photo_path'])->toBe('/logos/emblems/turtle-santa.svg')
-        ->and($info['alias'])->toBeTrue();
-    expect($response->json('auth'))->toBe('tree-key:'.hash_hmac(
-        'sha256', '123.456:presence-season-tree.2026:'.$response->json('channel_data'), 'tree-secret',
-    ));
+        ->and($info['alias'])->toBeTrue()
+        ->and($response->json('auth'))->toBe('tree-key:'.hash_hmac(
+            'sha256', '123.456:presence-season-tree.2026:'.$response->json('channel_data'), 'tree-secret',
+        ));
 });
 
 test('only this season\'s tree has a live channel', function (string $year): void {

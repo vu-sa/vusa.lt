@@ -205,7 +205,7 @@ describe('TaskOverdueNotification', function (): void {
             Task::factory()->create(['name' => 'Task 3']),
         ]);
 
-        expect((new TaskOverdueNotification($threeTasks))->body($user))
+        expect(new TaskOverdueNotification($threeTasks)->body($user))
             ->toBe('Task 1, Task 2, Task 3');
 
         $fiveTasks = $threeTasks->concat([
@@ -213,7 +213,7 @@ describe('TaskOverdueNotification', function (): void {
             Task::factory()->create(['name' => 'Task 5']),
         ]);
 
-        expect((new TaskOverdueNotification($fiveTasks))->body($user))
+        expect(new TaskOverdueNotification($fiveTasks)->body($user))
             ->toBe(__('notifications.task_overdue_body_multiple_more', [
                 'tasks' => 'Task 1, Task 2, Task 3',
                 'count' => 2,

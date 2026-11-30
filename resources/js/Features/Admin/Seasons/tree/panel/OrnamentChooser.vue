@@ -27,7 +27,7 @@
                     ]"
                     @click="choose(tile.kind)"
                   >
-                    <OrnamentPreview :kind="tile.kind" :color :second-color="secondColor" class="size-full" />
+                    <OrnamentPreview :kind="tile.kind" :color :second-color class="size-full" />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent class="max-w-56">
@@ -82,6 +82,7 @@ import { formatDate, formatDateWith } from '@/Utils/dateTime';
 import type { AdventDoorData } from '../live/types';
 import { useOrnamentText } from '../ornament/ornamentText';
 import { ORNAMENT_CATEGORIES, type OrnamentKind } from '../ornament/types';
+
 import OrnamentPreview from './OrnamentPreview.vue';
 
 const props = defineProps<{

@@ -9,12 +9,14 @@
         :aria-label="$t('shell.chrome.account')"
       >
         <span class="relative inline-flex">
-          <Avatar class="size-6">
+          <Avatar class="size-7">
             <AvatarImage v-if="user?.profile_photo_path" :src="user.profile_photo_path" :alt="user.name" />
             <AvatarFallback class="bg-brand-fill text-xs font-semibold text-brand-foreground dark:bg-brand-fill dark:text-brand-foreground">
               {{ initials(user?.name) }}
             </AvatarFallback>
           </Avatar>
+          <!-- Your own ornament shows here below the 32px other avatars need. -->
+          <SeasonAvatarBadge v-if="decorationsOn && user?.id" :user-id="String(user.id)" :size="28" />
         </span>
         <span class="hidden max-w-28 truncate text-xs font-semibold text-foreground lg:inline">{{ user?.name }}</span>
         <ChevronDown
@@ -220,7 +222,7 @@ import { useLogout } from '@/Composables/useLogout';
 import { useStartFm } from '@/Composables/useStartFm';
 import { useTour } from '@/Composables/useTourProvider';
 import { useDocsUpdateIndicator } from '@/Composables/useDocsUpdateIndicator';
-import { SeasonAccountMenuItems } from '@/Features/Admin/Seasons';
+import { SeasonAccountMenuItems, SeasonAvatarBadge, useSeason } from '@/Features/Admin/Seasons';
 import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
 import { initials } from '@/Utils/String';
 
@@ -231,6 +233,8 @@ import IFluentAccessibility24Regular from '~icons/fluent/accessibility-24-regula
 
 const page = usePage<PageProps>();
 const user = computed(() => page.props.auth?.user);
+
+const { decorationsOn } = useSeason();
 
 const isOpen = ref(false);
 const accessibilityOpen = ref(false);

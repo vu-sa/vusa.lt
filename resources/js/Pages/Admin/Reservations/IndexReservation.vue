@@ -4,7 +4,6 @@
     :row-actions="actionsFor"
     :source
     collection="reservations"
-    :eyebrow="$t('shell.workspaces.rezervacijos.title')"
     :title="$t('Rezervacijos')"
     :lead="$t('Stebėk prašymus, patvirtink išdavimą ir pažymėk grąžinimą.')"
     default-view="table"
@@ -12,7 +11,7 @@
     :columns
     table-fixed
     actions-width="w-44"
-    table-min-width="min-w-[80rem]"
+    table-min-width="min-w-[74rem]"
     :selectable="managesResources"
     :can-select="isReservationSelectable"
     :quick-filters
@@ -202,6 +201,12 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
     values: STATES.map(state => ({ value: state, label: capitalize($t(`state.status.${state}`)) })),
   },
   { field: 'overdue', label: $t('Terminas'), single: true, values: [{ value: '1', label: $t('Vėluoja grąžinti') }] },
+  {
+    field: 'period',
+    label: $t('reservations.period_filter.label'),
+    single: true,
+    values: ['open', 'late', 'stale'].map(value => ({ value, label: $t(`reservations.period_filter.${value}`) })),
+  },
 ]);
 
 const source = useDatabaseCollectionSource<ReservationTableRow>({
@@ -229,9 +234,9 @@ const source = useDatabaseCollectionSource<ReservationTableRow>({
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Rezervacija'), sortField: 'name' },
-  { key: 'requester', label: $t('Prašytojas'), class: 'w-44' },
-  { key: 'resources', label: $t('Ištekliai'), class: 'w-64' },
-  { key: 'period', label: $t('Laikas'), class: 'w-36', sortField: 'start_time' },
+  { key: 'requester', label: $t('Prašytojas'), class: 'w-48' },
+  { key: 'resources', label: $t('Ištekliai'), class: 'w-72' },
+  { key: 'period', label: $t('Laikas'), class: 'w-40', sortField: 'start_time' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },

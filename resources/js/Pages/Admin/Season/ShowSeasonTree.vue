@@ -19,12 +19,12 @@
         :carried="[...tree.carried.values()]"
         :hearted="tree.hearted.value"
         :me-id="me.id"
-        :can-moderate="canModerate"
+        :can-moderate
         :carrying
         :draft="tree.draft"
         :poke="tree.pokes.value"
         :focus
-        :pointed-at="pointedAt"
+        :pointed-at
         :find="found"
         :snow="snowCover ?? 0"
         :weather
@@ -58,7 +58,7 @@
       />
       <TreeCountdown
         v-if="!locked && locksAt"
-        :locks-at="locksAt"
+        :locks-at
         class="absolute right-3 bottom-3 z-10 max-w-[calc(50%-2.75rem)] flex-wrap justify-end text-right md:right-[calc(var(--tree-side-space)+0.75rem)] md:max-w-xs"
       />
     </main>
@@ -82,7 +82,7 @@
         :calendar-error="tree.calendarError.value"
         :timeline="tree.timeline.value"
         :fresh="tree.fresh.value"
-        :can-moderate="canModerate"
+        :can-moderate
         :rewards="rewards ?? null"
         :advent="calendar"
         :now

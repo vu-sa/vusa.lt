@@ -76,7 +76,6 @@ const PAGE_PAYLOAD_HOLDOUTS = [
     'QuickLinkController@create',
     'QuickLinkController@edit',
     'RepresentativesController@index',
-    'ReservationController@show',
     'ResourceCategoryController@index',
     'ResourceController@edit',
     'ResourceController@show',

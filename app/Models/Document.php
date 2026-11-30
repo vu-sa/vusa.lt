@@ -54,7 +54,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property string|null $sharepoint_institution_label
  * @property Carbon $created_at
  * @property Carbon|null $checked_at
- * @property string $sync_status Status of SharePoint sync, including legacy imported values
+ * @property string $sync_status Status of SharePoint sync: pending, syncing, success, failed
  * @property string|null $sync_error_message Error message from failed sync attempts
  * @property int $sync_attempts Number of sync attempts made
  * @property Carbon|null $last_sync_attempt_at Timestamp of last sync attempt

@@ -3,6 +3,7 @@ import { usePage } from '@inertiajs/vue3';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import { useUIPreferences } from '@/Composables/useUIPreferences';
+
 import type { ActiveSeason, PageProps } from '@/Types';
 
 export function useSeason() {

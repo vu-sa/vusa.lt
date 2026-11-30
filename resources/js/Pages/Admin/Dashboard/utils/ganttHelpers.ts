@@ -46,7 +46,6 @@ export function extractDutyMembers(institutions: AtstovavimasInstitution[]): Gan
         end_date: period.end_date ? parseDateOnly(period.end_date) : null,
       });
     }
-
   }
 
   return members;

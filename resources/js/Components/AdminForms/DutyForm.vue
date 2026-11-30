@@ -137,10 +137,10 @@
       v-if="showAssignableTenants"
       v-model:rows="form.assignable_tenants"
       :tenants="assignableTenants"
-      :can-edit-duty="canEditDuty"
+      :can-edit-duty
       :acting-tenant-ids="actingAssignableTenantIds"
       :picked-users="assignableTenantUsers"
-      :ex-officio-members="exOfficioMembers"
+      :ex-officio-members
       @clear="clearAssignableTenants"
     />
 

@@ -4,10 +4,11 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { toast } from 'vue-sonner';
 
 import { apiRequest, type ApiResult } from '@/Composables/apiRequest';
-import type { PageProps } from '@/Types/index';
 import type { ImageData } from '@/Types/media';
 
 import { recoveryStorage, type RecoveryCopy } from './contentEditorStorage';
+
+import type { PageProps } from '@/Types/index';
 
 export type ContentKind = 'pages' | 'news';
 export interface ContentEditorData extends Record<string, unknown> {

@@ -28,7 +28,9 @@
           {{ name }}
         </p>
         <p class="text-xs text-muted-foreground">
-          <template v-if="tenant">{{ tenant }} · </template>{{ formatNearDate(hungAt, { granularity: 'day' }) }}
+          <template v-if="tenant">
+            {{ tenant }} ·
+          </template>{{ formatNearDate(hungAt, { granularity: 'day' }) }}
         </p>
         <p v-if="greeting" class="mt-2 text-sm leading-snug">
           „{{ greeting }}“

@@ -1,5 +1,5 @@
 import { nextTick } from 'vue';
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 
 import CalendarFilterPopover, { type FilterOption } from '@/Components/Public/Calendar/CalendarFilterPopover.vue';
@@ -43,7 +43,7 @@ describe('Calendar/CalendarFilterPopover.vue', () => {
     expect(document.body.querySelector('[role="dialog"]')).toBeNull();
 
     await trigger.trigger('click');
-    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
+    await vi.waitFor(() => expect(document.body.querySelector('[role="dialog"]')).not.toBeNull());
   });
 
   it('renders option list with labels and counts when open', async () => {

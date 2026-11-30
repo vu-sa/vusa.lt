@@ -131,8 +131,8 @@ describe('TypesenseScopedKeyService', function (): void {
         expect(array_keys($collections))->toEqualCanonicalizing(array_keys(TypesenseCollectionConfig::getAdminCollections()));
 
         foreach ($collections as $collection) {
-            expect($collection['has_access'])->toBeTrue();
-            expect(scopedKeyParams($collection['key']))->not->toHaveKey('filter_by');
+            expect($collection['has_access'])->toBeTrue()
+                ->and(scopedKeyParams($collection['key']))->not->toHaveKey('filter_by');
         }
     });
 
@@ -180,9 +180,9 @@ describe('Search API endpoints', function (): void {
             ->json('collections');
 
         expect($config)->toHaveKeys(['meetings', 'documents', 'resources'])
-            ->not->toHaveKey('news');
-        expect(scopedKeyParams($config['documents']['key']))->not->toHaveKey('filter_by');
-        expect(scopedKeyParams($config['resources']['key']))->not->toHaveKey('filter_by');
+            ->not->toHaveKey('news')
+            ->and(scopedKeyParams($config['documents']['key']))->not->toHaveKey('filter_by')
+            ->and(scopedKeyParams($config['resources']['key']))->not->toHaveKey('filter_by');
     });
 
     test('unauthenticated user cannot fetch search config', function (): void {

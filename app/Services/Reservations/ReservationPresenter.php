@@ -5,10 +5,12 @@ namespace App\Services\Reservations;
 use App\Actions\LoadReservationResourceApprovals;
 use App\Enums\ApprovalDecision;
 use App\Models\Approval;
+use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
 use App\Models\ReservationDraft;
 use App\Models\ReservationDraftItem;
 use App\Models\Resource;
+use App\Models\ResourceCategory;
 use App\Models\User;
 use App\Services\ModelAuthorizer;
 use App\Services\ResourceCapacityCalculator;
@@ -46,9 +48,7 @@ final class ReservationPresenter
         ]);
 
         // Resolve once instead of repeating authorization queries for every pivot.
-        $managedTenantIds = $authorizer
-            ->tenants($user, config('permission.resource_managership_indicating_permission'))
-            ->pluck('id');
+        $managedTenantIds = self::managedTenantIds($user, $authorizer);
 
         return $reservations->map(function (Reservation $reservation) use ($managedTenantIds, $user): array {
             $isParticipant = $reservation->users->contains('id', $user->id);
@@ -79,6 +79,176 @@ final class ReservationPresenter
     }
 
     /**
+     * Full payload for the reservation record page (`ShowReservation.vue`).
+     *
+     * @return array{
+     *     id: string, name: string, description: string|null,
+     *     start_time: string, end_time: string, created_at: string, updated_at: string,
+     *     users: list<array{id: string, name: string, email: string|null, phone: string|null, profile_photo_path: string|null}>,
+     *     resources: list<array{
+     *         id: string, name: string, image_url: string|null, location: string|null, identifier: string|null, capacity: int,
+     *         tenant: array{id: int, shortname: string},
+     *         managers: list<array{id: string, name: string, email: string|null, phone: string|null, facebook_url: string|null, profile_photo_path: string|null}>,
+     *         lowestCapacityAtDateTimeRange: int,
+     *         can_edit: bool,
+     *         pivot: array{
+     *             id: int, reservation_id: string, resource_id: string,
+     *             start_time: string|null, end_time: string|null, returned_at: string|null,
+     *             created_at: string, updated_at: string,
+     *             quantity: int, state: string,
+     *             approvable: bool, backtrackable: bool, cancellable: bool,
+     *             approvals: list<array{
+     *                 id: string, decision: string, step: int, notes: string|null,
+     *                 created_at: string, reverted_at: string|null, reversion_notes: string|null,
+     *                 user: array{id: string, name: string, profile_photo_path: string|null}|null,
+     *                 reverted_by: array{id: string, name: string, profile_photo_path: string|null}|null
+     *             }>
+     *         }
+     *     }>
+     * }
+     */
+    public static function record(Reservation $reservation, User $user, ModelAuthorizer $authorizer): array
+    {
+        $managedTenantIds = self::managedTenantIds($user, $authorizer);
+        $participants = $reservation->users;
+        $isParticipant = $participants->contains('id', $user->id);
+
+        return [
+            'id' => $reservation->id,
+            'name' => $reservation->name,
+            'description' => $reservation->description,
+            'start_time' => $reservation->start_time->toJSON(),
+            'end_time' => $reservation->end_time->toJSON(),
+            'created_at' => $reservation->created_at->toJSON(),
+            'updated_at' => $reservation->updated_at->toJSON(),
+            'users' => $participants
+                ->map(fn (User $participant): array => [
+                    'id' => (string) $participant->id,
+                    'name' => $participant->name,
+                    'email' => $participant->email,
+                    'phone' => $participant->phone,
+                    'profile_photo_path' => $participant->profile_photo_path,
+                ])
+                ->values()
+                ->all(),
+            'resources' => $reservation->resources
+                ->map(fn (Resource $resource): array => self::recordResourceRow($reservation, $resource, $user, $managedTenantIds, $isParticipant))
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * Reservable resources with calculated remaining capacity for the add/edit resource sheet.
+     *
+     * @param  array{start: mixed, end: mixed}  $dateTimeRange
+     * @param  list<string>  $exceptReservations
+     * @param  list<string>  $exceptResources
+     * @return list<array{
+     *     id: string, name: string, is_reservable: bool, capacity: int, tenant_id: int,
+     *     tenant: array{id: int, shortname: string},
+     *     capacityAtDateTimeRange: array<int, array<string, mixed>>,
+     *     lowestCapacityAtDateTimeRange: int
+     * }>
+     */
+    public static function availableResources(array $dateTimeRange, array $exceptReservations, array $exceptResources): array
+    {
+        $resources = Resource::query()
+            ->with('tenant')
+            ->select(['id', 'name', 'is_reservable', 'capacity', 'tenant_id'])
+            ->get();
+
+        $rows = [];
+
+        foreach ($resources as $resource) {
+            $capacityAtDateTimeRange = $resource->getCapacityAtDateTimeRange(
+                $dateTimeRange['start'],
+                $dateTimeRange['end'],
+                $exceptReservations,
+                $exceptResources,
+            );
+
+            $rows[] = [
+                'id' => (string) $resource->id,
+                'name' => (string) $resource->name,
+                'is_reservable' => (bool) $resource->is_reservable,
+                'capacity' => (int) $resource->capacity,
+                'tenant_id' => (int) $resource->tenant_id,
+                'tenant' => [
+                    'id' => (int) $resource->tenant->id,
+                    'shortname' => __($resource->tenant->shortname),
+                ],
+                'capacityAtDateTimeRange' => $capacityAtDateTimeRange,
+                'lowestCapacityAtDateTimeRange' => (int) $resource->lowestCapacityAtDateTimeRange($capacityAtDateTimeRange),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Equipment categories that hold at least one reservable item, for quick browsing on the overview.
+     *
+     * @return list<array{id: int, name: string, filter_value: string, count: int}>
+     */
+    public static function browseCategories(): array
+    {
+        $categories = ResourceCategory::query()
+            ->whereHas('resources', fn ($query) => $query->where('is_reservable', true))
+            ->withCount(['resources as reservable_count' => fn ($query) => $query->where('is_reservable', true)])
+            ->orderByDesc('reservable_count')
+            ->get();
+
+        $rows = [];
+
+        foreach ($categories as $category) {
+            $filterValue = (string) $category->getTranslation('name', 'lt');
+
+            if ($filterValue === '') {
+                continue;
+            }
+
+            $rows[] = [
+                'id' => (int) $category->id,
+                'name' => (string) $category->name,
+                'filter_value' => $filterValue,
+                'count' => (int) $category->getAttribute('reservable_count'),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /** @return Collection<int, int|string> */
+    private static function managedTenantIds(User $user, ModelAuthorizer $authorizer): Collection
+    {
+        return $authorizer
+            ->tenants($user, config('permission.resource_managership_indicating_permission'))
+            ->pluck('id');
+    }
+
+    /**
+     * @param  Collection<int, int|string>  $managedTenantIds
+     * @return array{approvable: bool, backtrackable: bool, cancellable: bool}
+     */
+    private static function pivotFlags(ReservationResource $pivot, Resource $resource, Collection $managedTenantIds, bool $isParticipant): array
+    {
+        $state = $pivot->state->getValue();
+        $managed = $managedTenantIds->contains($resource->tenant_id);
+
+        return [
+            'approvable' => $managed,
+            'backtrackable' => $managed
+                && in_array($state, ['reserved', 'lent', 'returned'], true)
+                && $pivot->approvals->contains(
+                    fn (Approval $approval): bool => $approval->decision === ApprovalDecision::Approved
+                        && $approval->reverted_at === null
+                ),
+            'cancellable' => $isParticipant && in_array($state, ['created', 'reserved'], true),
+        ];
+    }
+
+    /**
      * @param  Collection<int, int|string>  $managedTenantIds
      * @return array{
      *     id: string, name: string, tenant: array{id: int, shortname: string},
@@ -93,8 +263,7 @@ final class ReservationPresenter
     private static function tableResourceRow(Resource $resource, Collection $managedTenantIds, bool $isParticipant): array
     {
         $pivot = $resource->pivot;
-        $state = $pivot->state->getValue();
-        $managed = $managedTenantIds->contains($resource->tenant_id);
+        $flags = self::pivotFlags($pivot, $resource, $managedTenantIds, $isParticipant);
 
         return [
             'id' => $resource->id,
@@ -113,18 +282,113 @@ final class ReservationPresenter
                 // Fallback for returned_at, which is only stamped on items returned since it started being written.
                 'updated_at' => $pivot->updated_at->toJSON(),
                 'quantity' => $pivot->quantity,
-                'state' => $state,
+                'state' => $pivot->state->getValue(),
                 'state_properties' => $pivot->state_properties,
-                'approvable' => $managed,
-                'backtrackable' => $managed
-                    && in_array($state, ['reserved', 'lent', 'returned'], true)
-                    && $pivot->approvals->contains(
-                        fn (Approval $approval): bool => $approval->decision === ApprovalDecision::Approved
-                            && $approval->reverted_at === null
-                    ),
-                'cancellable' => $isParticipant && in_array($state, ['created', 'reserved'], true),
+                ...$flags,
             ],
         ];
+    }
+
+    /**
+     * @param  Collection<int, int|string>  $managedTenantIds
+     * @return array{
+     *     id: string, name: string, image_url: string|null, location: string|null, identifier: string|null, capacity: int,
+     *     tenant: array{id: int, shortname: string},
+     *     managers: list<array{id: string, name: string, email: string|null, phone: string|null, facebook_url: string|null, profile_photo_path: string|null}>,
+     *     lowestCapacityAtDateTimeRange: int,
+     *     can_edit: bool,
+     *     pivot: array{
+     *         id: int, reservation_id: string, resource_id: string,
+     *         start_time: string|null, end_time: string|null, returned_at: string|null,
+     *         created_at: string, updated_at: string,
+     *         quantity: int, state: string,
+     *         approvable: bool, backtrackable: bool, cancellable: bool,
+     *         approvals: list<array{
+     *             id: string, decision: string, step: int, notes: string|null,
+     *             created_at: string, reverted_at: string|null, reversion_notes: string|null,
+     *             user: array{id: string, name: string, profile_photo_path: string|null}|null,
+     *             reverted_by: array{id: string, name: string, profile_photo_path: string|null}|null
+     *         }>
+     *     }
+     * }
+     */
+    private static function recordResourceRow(
+        Reservation $reservation,
+        Resource $resource,
+        User $user,
+        Collection $managedTenantIds,
+        bool $isParticipant,
+    ): array {
+        $pivot = $resource->pivot;
+        $flags = self::pivotFlags($pivot, $resource, $managedTenantIds, $isParticipant);
+        $capacityAtRange = $resource->getCapacityAtDateTimeRange($reservation->start_time, $reservation->end_time);
+
+        return [
+            'id' => (string) $resource->id,
+            'name' => (string) $resource->name,
+            'image_url' => $resource->getFirstMediaUrl('images') ?: null,
+            'location' => $resource->location,
+            'identifier' => $resource->identifier,
+            'capacity' => (int) $resource->capacity,
+            'tenant' => [
+                'id' => (int) $resource->tenant->id,
+                'shortname' => (string) $resource->tenant->shortname,
+            ],
+            'managers' => ResourcePresenter::managers($resource),
+            'lowestCapacityAtDateTimeRange' => (int) $resource->lowestCapacityAtDateTimeRange($capacityAtRange),
+            // Per resource: `resources.update.padalinys` is tenant-scoped, so one flag would be wrong.
+            'can_edit' => $user->can('update', $resource),
+            'pivot' => [
+                'id' => (int) $pivot->id,
+                'reservation_id' => (string) $pivot->reservation_id,
+                'resource_id' => (string) $pivot->resource_id,
+                'start_time' => $pivot->start_time?->toJSON(),
+                'end_time' => $pivot->end_time?->toJSON(),
+                'returned_at' => $pivot->returned_at?->toJSON(),
+                'created_at' => $pivot->created_at->toJSON(),
+                'updated_at' => $pivot->updated_at->toJSON(),
+                'quantity' => (int) $pivot->quantity,
+                'state' => $pivot->state->getValue(),
+                ...$flags,
+                'approvals' => self::formatApprovals($pivot->approvals),
+            ],
+        ];
+    }
+
+    /**
+     * @param  Collection<int, Approval>  $approvals
+     * @return list<array{
+     *     id: string, decision: string, step: int, notes: string|null,
+     *     created_at: string, reverted_at: string|null, reversion_notes: string|null,
+     *     user: array{id: string, name: string, profile_photo_path: string|null}|null,
+     *     reverted_by: array{id: string, name: string, profile_photo_path: string|null}|null
+     * }>
+     */
+    private static function formatApprovals(Collection $approvals): array
+    {
+        return $approvals
+            ->sortByDesc('created_at')
+            ->map(fn (Approval $approval): array => [
+                'id' => (string) $approval->id,
+                'decision' => $approval->decision->value,
+                'step' => (int) $approval->step,
+                'notes' => $approval->notes,
+                'created_at' => $approval->created_at->toJSON(),
+                'reverted_at' => $approval->reverted_at?->toJSON(),
+                'reversion_notes' => $approval->reversion_notes,
+                'user' => $approval->user ? [
+                    'id' => (string) $approval->user->id,
+                    'name' => $approval->user->name,
+                    'profile_photo_path' => $approval->user->profile_photo_path,
+                ] : null,
+                'reverted_by' => $approval->revertedBy ? [
+                    'id' => (string) $approval->revertedBy->id,
+                    'name' => $approval->revertedBy->name,
+                    'profile_photo_path' => $approval->revertedBy->profile_photo_path,
+                ] : null,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

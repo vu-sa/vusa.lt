@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Actions\Calendar\ResolveCalendarPermalink;
 use App\Rules\SoftDeleteRules;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 
 class StoreCalendarRequest extends CalendarRequest
 {
@@ -21,6 +21,8 @@ class StoreCalendarRequest extends CalendarRequest
 
         $year = Carbon::parse($this->input('date'))->format('Y');
 
+        $permalinks = app(ResolveCalendarPermalink::class);
+
         foreach (['lt', 'en'] as $locale) {
             $permalink = $this->input("permalink.{$locale}");
 
@@ -31,24 +33,17 @@ class StoreCalendarRequest extends CalendarRequest
                     continue;
                 }
 
-                $permalink = Str::substr(Str::slug($title), 0, 255);
-                $permalink = $permalink !== '' ? $permalink : 'event';
+                $permalink = $permalinks->fromTitle($title);
             }
 
             if (! is_string($permalink)) {
                 continue;
             }
 
-            $permalink = Str::substr($permalink, 0, 255);
-            $candidate = $permalink;
-            $suffix = 2;
-
-            while (! $this->permalinkAvailable($locale, $candidate, $year)) {
-                $ending = '-'.$suffix++;
-                $candidate = Str::substr($permalink, 0, 255 - strlen($ending)).$ending;
-            }
-
-            $this->merge(['permalink' => array_replace((array) $this->input('permalink', []), [$locale => $candidate])]);
+            $this->merge(['permalink' => array_replace(
+                (array) $this->input('permalink', []),
+                [$locale => $permalinks->execute($permalink, $locale, $year)],
+            )]);
         }
     }
 

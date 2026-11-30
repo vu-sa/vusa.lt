@@ -3,8 +3,10 @@
 use App\Actions\ActivityRequests\GetUserActivityRequests;
 use App\Enums\InstitutionActivityAnswer;
 use App\Enums\InstitutionActivityCampaign;
+use App\Enums\MeetingType;
 use App\Models\Institution;
 use App\Models\InstitutionActivityRequest;
+use App\Models\Meeting;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -132,6 +134,31 @@ test('history preserves both campaign types and status precedence', function (ar
     'resolved wins' => [fn () => ['resolved_at' => now(), 'expires_at' => today()->subDay()], 'resolved'],
     'expired' => [fn () => ['expires_at' => today()->subDay()], 'expired'],
 ]);
+
+test('meeting results keep the date but omit the link and exact details when the meeting is restricted', function (): void {
+    $meeting = Meeting::factory()->create(['type' => MeetingType::Email]);
+    $request = InstitutionActivityRequest::factory()->answered()->create([
+        'recipient_id' => $this->recipient->id,
+        'institution_id' => $this->institution->id,
+        'meeting_id' => $meeting->id,
+    ]);
+    $request->meetings()->attach($meeting);
+
+    $restricted = $this->history->history($this->recipient, $this->recipient)['data'][0]['meetings'];
+    $visible = $this->history->history($this->recipient, makeAdminUser($this->tenant))['data'][0]['meetings'];
+
+    expect($restricted)->toBe([[
+        'id' => $meeting->id,
+        'date' => $meeting->start_time->toDateString(),
+        'url' => null,
+    ]])->and($visible)->toBe([[
+        'id' => $meeting->id,
+        'date' => $meeting->start_time->toDateString(),
+        'url' => route('meetings.show', $meeting),
+        'start_time' => $meeting->start_time->toISOString(),
+        'type' => 'email',
+    ]]);
+});
 
 test('history puts pending requests first and paginates twenty at a time', function (): void {
     InstitutionActivityRequest::factory()->count(20)->answered()->create(['recipient_id' => $this->recipient->id, 'institution_id' => $this->institution->id]);

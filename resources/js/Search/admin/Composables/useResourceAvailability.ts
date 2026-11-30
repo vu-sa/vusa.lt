@@ -10,7 +10,6 @@
 import { computed, ref, watch } from 'vue';
 
 import { useApiMutation } from '@/Composables/useApi';
-
 import type { ReservationAvailabilityRow } from '@/Utils/ReservationStatus';
 
 export interface ResourceAvailability {

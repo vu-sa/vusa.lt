@@ -182,9 +182,9 @@ describe('reservation notifications', function (): void {
             ReservationStatusChangedNotification::class,
             function ($notification) use ($user, $reservationResource) {
                 $data = $notification->toArray($user);
-                expect($data['category'])->toBe('reservation');
-                expect($notification->body($user))->toContain($reservationResource->resource->name);
-                expect($notification->icon())->toBe('✅');
+                expect($data['category'])->toBe('reservation')
+                    ->and($notification->body($user))->toContain($reservationResource->resource->name)
+                    ->and($notification->icon())->toBe('✅');
 
                 return true;
             }

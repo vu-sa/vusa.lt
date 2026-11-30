@@ -4,7 +4,6 @@ use App\Models\Calendar;
 use App\Models\EventType;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
@@ -31,45 +30,7 @@ function calendarEventUrl(Calendar $calendar): string
     ]);
 }
 
-test('the page passes geocoded coordinates for the event location', function (): void {
-    Http::fake([
-        'nominatim.openstreetmap.org/*' => Http::response([
-            ['lat' => '54.6871', 'lon' => '25.2797', 'display_name' => 'Vilnius'],
-        ]),
-    ]);
-
-    $event = Calendar::factory()->create([
-        'tenant_id' => $this->tenant->id,
-        'is_draft' => false,
-        'location' => ['lt' => 'Universiteto g. 3, Vilnius', 'en' => 'Universiteto st. 3, Vilnius'],
-    ]);
-
-    $this->get(calendarEventUrl($event))
-        ->assertOk()
-        ->assertInertia(
-            fn (Assert $page) => $page
-                ->component('Public/CalendarEvent')
-                ->where('eventLocation.lat', 54.6871)
-                ->where('eventLocation.lng', 25.2797)
-        );
-});
-
-test('eventLocation is null when the location cannot be geocoded', function (): void {
-    Http::fake(['nominatim.openstreetmap.org/*' => Http::response([])]);
-
-    $event = Calendar::factory()->create([
-        'tenant_id' => $this->tenant->id,
-        'is_draft' => false,
-    ]);
-
-    $this->get(calendarEventUrl($event))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('eventLocation', null));
-});
-
 test('the event type is eager loaded so the hero can label the event', function (): void {
-    Http::fake(['nominatim.openstreetmap.org/*' => Http::response([])]);
-
     $eventType = EventType::factory()->create([
         'name' => ['lt' => 'Konferencija', 'en' => 'Conference'],
     ]);
@@ -86,8 +47,6 @@ test('the event type is eager loaded so the hero can label the event', function 
 });
 
 test('the registration URL reaches the page as cto_url', function (): void {
-    Http::fake(['nominatim.openstreetmap.org/*' => Http::response([])]);
-
     $event = Calendar::factory()->create([
         'tenant_id' => $this->tenant->id,
         'is_draft' => false,
@@ -100,8 +59,6 @@ test('the registration URL reaches the page as cto_url', function (): void {
 });
 
 test('the hero style reaches the public event page', function (): void {
-    Http::fake(['nominatim.openstreetmap.org/*' => Http::response([])]);
-
     $event = Calendar::factory()->create([
         'tenant_id' => $this->tenant->id,
         'is_draft' => false,
@@ -118,8 +75,6 @@ test('the hero style reaches the public event page', function (): void {
  * surfaced whatever was furthest in the future rather than what is about to happen.
  */
 test('the other events are the soonest upcoming ones', function (): void {
-    Http::fake(['nominatim.openstreetmap.org/*' => Http::response([])]);
-
     $event = Calendar::factory()->create([
         'tenant_id' => $this->tenant->id,
         'is_draft' => false,
@@ -147,8 +102,6 @@ test('the other events are the soonest upcoming ones', function (): void {
 });
 
 test('past events fill the list only when little is coming up', function (): void {
-    Http::fake(['nominatim.openstreetmap.org/*' => Http::response([])]);
-
     $event = Calendar::factory()->create([
         'tenant_id' => $this->tenant->id,
         'is_draft' => false,
@@ -168,8 +121,6 @@ test('past events fill the list only when little is coming up', function (): voi
 });
 
 test('a draft event is never offered alongside another', function (): void {
-    Http::fake(['nominatim.openstreetmap.org/*' => Http::response([])]);
-
     $event = Calendar::factory()->create([
         'tenant_id' => $this->tenant->id,
         'is_draft' => false,

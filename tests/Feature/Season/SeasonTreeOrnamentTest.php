@@ -432,14 +432,14 @@ test('super admins hide and restore greetings with an audit trail and redacted b
     asUser($admin)->postJson($url)->assertOk()->assertJsonPath('data.greeting', null)
         ->assertJsonPath('data.greeting_hidden', true)->assertJsonPath('data.greeting_original', 'Private greeting');
 
-    expect($ornament->fresh()->greeting_hidden_at)->not->toBeNull();
-    expect(Activity::forSubject($ornament)->causedBy($admin)->latest('id')->first()->properties->get('greeting_hidden'))->toBeTrue();
+    expect($ornament->fresh()->greeting_hidden_at)->not->toBeNull()
+        ->and(Activity::forSubject($ornament)->causedBy($admin)->latest('id')->first()->properties->get('greeting_hidden'))->toBeTrue();
     Event::assertDispatched(SeasonTreeBroadcast::class, fn ($event): bool => $event->payload['greeting_hidden']
         && $event->payload['greeting'] === null && ! array_key_exists('greeting_original', $event->payload));
 
     asUser($admin)->postJson($url)->assertOk()->assertJsonPath('data.greeting', 'Private greeting')->assertJsonPath('data.greeting_hidden', false);
-    expect($ornament->fresh()->greeting_hidden_at)->toBeNull();
-    expect(Activity::forSubject($ornament)->causedBy($admin)->count())->toBe(2);
+    expect($ornament->fresh()->greeting_hidden_at)->toBeNull()
+        ->and(Activity::forSubject($ornament)->causedBy($admin)->count())->toBe(2);
     Event::assertDispatched(SeasonTreeBroadcast::class, fn ($event): bool => $event->payload['greeting'] === 'Private greeting');
 })->with([
     'open' => '2026-12-10 12:00:00',

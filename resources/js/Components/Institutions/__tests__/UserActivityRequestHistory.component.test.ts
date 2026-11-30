@@ -64,6 +64,82 @@ describe('received activity requests', () => {
     await wrapper.setProps({ request: request('one', { status: 'expired' }) });
     expect(wrapper.find('a').exists()).toBe(false);
     expect(wrapper.get('[data-slot=status-badge]').attributes('data-status-role')).toBe('neutral');
+    expect(wrapper.get('[data-slot=activity-request-deadline]').text()).toContain('activity_requests.history.expired_at');
+  });
+
+  it.each(['met', 'not_met', 'not_mine', 'complete'])('shows the %s reply and answer time', (answer) => {
+    const answered_at = '2026-10-05T10:00:00Z';
+    const wrapper = mount(ActivityRequestHistoryRow, {
+      props: { request: request('one', { status: 'answered', answer, answered_at, answer_url: '/stale-link' }) },
+      global: { stubs: commonStubs },
+    });
+    const outcome = wrapper.get('[data-slot=activity-request-outcome]');
+    expect(outcome.text()).toContain(`activity_requests.history.answers.${answer}`);
+    expect(outcome.get('time').attributes('datetime')).toBe(answered_at);
+    expect(wrapper.find('a').exists()).toBe(false);
+  });
+
+  it.each(['meeting', 'check_in', 'confirmed_period', 'task_completed', null])('shows a resolved request with source %s', (resolution_source) => {
+    const resolved_at = '2026-10-05T10:00:00Z';
+    const wrapper = mount(ActivityRequestHistoryRow, {
+      props: { request: request('one', {
+        status: 'resolved', resolved_at, resolution_source,
+        institution: { id: 'old', name: null, url: null },
+        requester: null, automatic: true, created_at: null,
+      }) },
+      global: { stubs: commonStubs },
+    });
+    const outcome = wrapper.get('[data-slot=activity-request-outcome]');
+    expect(outcome.get('time').attributes('datetime')).toBe(resolved_at);
+    if (resolution_source) {
+      expect(outcome.text()).toContain(`activity_requests.resolution.${resolution_source}`);
+    }
+    else {
+      expect(outcome.text()).not.toContain('activity_requests.resolution.');
+    }
+    expect(wrapper.text()).toContain('activity_requests.personal.unavailable_institution');
+    expect(wrapper.text()).toContain('activity_requests.automatic');
+  });
+
+  it('shows dated evidence in order with links only for readable records', () => {
+    const wrapper = mount(ActivityRequestHistoryRow, {
+      props: { request: request('one', {
+        status: 'resolved', resolved_at: '2026-10-05T10:00:00Z',
+        meetings: [
+          { id: 'private', date: '2026-09-18', url: null },
+          { id: 'email', date: '2026-09-10', url: '/meetings/email', type: 'email', start_time: '2026-09-10T20:59:00Z' },
+        ],
+        check_ins: [
+          { id: 'covered', start: '2026-09-01', end: '2026-10-01' },
+          { id: 'additional', start: '2026-09-22', end: '2026-09-26' },
+        ],
+      }) },
+      global: { stubs: commonStubs },
+    });
+    const results = wrapper.findAll('li');
+    expect(results.map(result => result.text())).toEqual([
+      'activity_requests.history.check_in_requested_period',
+      'activity_requests.history.email_decision',
+      'activity_requests.history.meeting',
+      'activity_requests.history.check_in_period',
+    ]);
+    expect(wrapper.findAll('a').map(link => link.attributes('href'))).toEqual(['/meetings/email']);
+    expect(wrapper.get('[data-slot=activity-request-outcome]').text()).toContain('activity_requests.resolution.meeting');
+  });
+
+  it('keeps the reporting period and answer time visible without repeating the sending time or full-period report', () => {
+    const wrapper = mount(ActivityRequestHistoryRow, {
+      props: { request: request('one', {
+        status: 'answered', answer: 'not_met', answered_at: '2026-10-05T10:00:00Z',
+        check_ins: [{ id: 'covered', start: '2026-09-01', end: '2026-10-01' }],
+      }) },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.get('[data-slot=activity-request-period]').text()).toContain('activity_requests.campaigns.activity_confirmation');
+    expect(wrapper.get('time').attributes('datetime')).toBe('2026-10-05T10:00:00Z');
+    expect(wrapper.findAll('time')).toHaveLength(1);
+    expect(wrapper.text()).not.toContain('activity_requests.history.check_in_requested_period');
   });
 
   it('hides the home section without requests and offers valid requests without a representation gate', async () => {

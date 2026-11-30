@@ -1,10 +1,10 @@
 <template>
   <header class="py-3 md:py-5 lg:py-8" data-slot="collection-title-band">
-    <p class="text-xs font-semibold uppercase tracking-[0.06em] text-brand">
+    <p v-if="eyebrow" class="text-xs font-semibold uppercase tracking-[0.06em] text-brand">
       {{ eyebrow }}
     </p>
 
-    <div class="mt-2 flex flex-col gap-3 sm:mt-3 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
+    <div :class="['flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-5', eyebrow && 'mt-2 sm:mt-3']">
       <div class="min-w-0">
         <h1 class="u-display text-balance text-3xl leading-[1.08] text-foreground sm:text-4xl lg:text-5xl">
           {{ title }}
@@ -25,8 +25,8 @@
 
 <script setup lang="ts">
 defineProps<{
-  /** The workspace, e.g. "ViSAK"; the headline already names the section. */
-  eyebrow: string;
+  /** The workspace, e.g. "ViSAK"; omitted when the workspace already matches the section. */
+  eyebrow?: string;
   title: string;
   lead?: string;
 }>();

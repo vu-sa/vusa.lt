@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import PollBlock from '@/Components/Discussions/PollBlock.vue';
 import type { PollData } from '@/Types/discussions';
@@ -41,7 +41,7 @@ describe('PollBlock', () => {
 
     await wrapper.findAll('button').find(button => button.text() === 'discussions.poll.who_voted')!.trigger('click');
 
-    expect(document.body.textContent).toContain('Ada, Ben');
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Ada, Ben'));
     wrapper.unmount();
   });
 

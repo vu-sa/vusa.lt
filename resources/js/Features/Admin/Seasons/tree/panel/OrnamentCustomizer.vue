@@ -93,6 +93,7 @@ import TreeOrnament from '../ornament/TreeOrnament.vue';
 import type { OrnamentCord, OrnamentFinish } from '../ornament/premium';
 import { BULB_SOLID_SWATCHES, BULB_SWATCHES, isRainbowBulb, VUSA_BAUBLE, type OrnamentKind } from '../ornament/types';
 import type { AllowedLooks, SeasonRewardsData } from '../live/types';
+
 import BulbSwatches from './BulbSwatches.vue';
 import OrnamentLooks from './OrnamentLooks.vue';
 

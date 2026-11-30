@@ -4,7 +4,6 @@ import { usePage } from '@inertiajs/vue3';
 import { defineComponent, h } from 'vue';
 
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
-
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import HeroWeather from '../weather/HeroWeather.vue';

@@ -36,6 +36,7 @@
 import { computed } from 'vue';
 
 import type { Point } from '../treeShape';
+
 import type { OrnamentCord } from './premium';
 
 const props = withDefaults(defineProps<{

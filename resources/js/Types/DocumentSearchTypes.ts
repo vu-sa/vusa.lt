@@ -10,6 +10,8 @@ export type DocumentSearchSort = 'relevance' | 'date_desc' | 'date_asc';
 export type DocumentEffectStatusValue = 'true' | 'false' | 'unknown';
 
 // Core search interfaces
+// A type, not an interface: only a type satisfies BaseSearchFilters' index signature without loosening its keys.
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type DocumentSearchFilters = {
   query: string;
   tenants: string[];

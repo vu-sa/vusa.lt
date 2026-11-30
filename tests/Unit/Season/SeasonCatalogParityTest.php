@@ -66,10 +66,10 @@ test('the calendar puts each calendar logo behind exactly one door', function ()
     $slots = array_map(fn (string $slot): ?string => $slot === 'null' ? null : trim($slot, "'"), $matches[0]);
     $roster = array_values(AdventCalendar::ROSTER);
 
-    expect(AdventCalendar::kinds())->toEqualCanonicalizing(ResolveOrnamentKinds::CALENDAR_LOGOS);
-    expect(array_keys(AdventCalendar::ROSTER))->toBe(range(1, AdventCalendar::DOORS));
-    expect($roster)->toBe(AdventCalendar::kinds());
-    expect($slots)->toBe($roster);
+    expect(AdventCalendar::kinds())->toEqualCanonicalizing(ResolveOrnamentKinds::CALENDAR_LOGOS)
+        ->and(array_keys(AdventCalendar::ROSTER))->toBe(range(1, AdventCalendar::DOORS))
+        ->and($roster)->toBe(AdventCalendar::kinds())
+        ->and($slots)->toBe($roster);
 });
 
 test('the featured ornaments unlock on their scheduled days', function (int $day, string $kind): void {

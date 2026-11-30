@@ -262,8 +262,8 @@ describe('digest processing command', function (): void {
         Mail::assertSent(NotificationDigest::class,
             // The mail should be queued to the correct user
             function (NotificationDigest $mail) use ($user): bool {
-                expect(array_column($mail->groupedItems['comment'], 'title'))->toBe(['Comment 1', 'Comment 2']);
-                expect(array_column($mail->groupedItems['task'], 'title'))->toBe(['Task 1']);
+                expect(array_column($mail->groupedItems['comment'], 'title'))->toBe(['Comment 1', 'Comment 2'])
+                    ->and(array_column($mail->groupedItems['task'], 'title'))->toBe(['Task 1']);
 
                 return $mail->hasTo($user->notificationEmails()[0]);
             });

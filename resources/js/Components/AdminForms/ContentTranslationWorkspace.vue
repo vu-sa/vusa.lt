@@ -29,13 +29,14 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { usePage } from '@inertiajs/vue3';
 
 import { apiRequest } from '@/Composables/apiRequest';
-import type { PageProps } from '@/Types/index';
 import { CONTENT_EDITOR_CONTEXT } from '@/Components/RichContent/contentEditorContext';
 import { blankTranslation, contentEditorRequestError, type ContentEditorData } from '@/Composables/useContentEditor';
 import { Dialog, DialogContent, DialogTitle } from '@/Components/ui/dialog';
 import { Button } from '@/Components/ui/button';
 
 import ContentTranslationPane from './ContentTranslationPane.vue';
+
+import type { PageProps } from '@/Types/index';
 
 const props = defineProps<{ counterpartId?: number | null }>();
 const open = defineModel<boolean>('open', { default: false });

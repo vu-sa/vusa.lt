@@ -65,8 +65,8 @@ it('caches database extremes across calls and still advances the today window ac
     expect(GanttTimelineBounds::resolve())->toBe([
         'min' => '2024-05-01',
         'max' => '2027-11-30',
-    ]);
-    expect(Cache::has(GanttTimelineBounds::CACHE_KEY))->toBeTrue();
+    ])
+        ->and(Cache::has(GanttTimelineBounds::CACHE_KEY))->toBeTrue();
 
     $queries = 0;
     DB::listen(function () use (&$queries): void {
@@ -78,8 +78,8 @@ it('caches database extremes across calls and still advances the today window ac
     expect(GanttTimelineBounds::resolve())->toBe([
         'min' => '2024-05-01',
         'max' => '2027-12-31',
-    ]);
-    expect($queries)->toBe(0);
+    ])
+        ->and($queries)->toBe(0);
 });
 
 it('invalidates the cache when meetings are created, rescheduled, soft-deleted, or restored', function (): void {

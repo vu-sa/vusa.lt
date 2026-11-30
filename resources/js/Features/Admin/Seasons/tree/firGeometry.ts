@@ -335,7 +335,7 @@ export function firSnow(shape: TreeShape, tiers: FirTier[], cover: number): Map<
       parts.push({ d, cap, opacity });
     };
 
-    const edge = tier.edge;
+    const { edge } = tier;
     tier.tips.forEach((tip, j) => {
       if (j === 0 || j === tier.tips.length - 1) {
         return;

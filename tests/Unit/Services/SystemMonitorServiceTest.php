@@ -131,8 +131,8 @@ describe('SystemMonitorService', function (): void {
             expect($status)
                 ->status->toBe('error')
                 ->connected->toBeFalse()
-                ->error->toBe('The database health check failed.');
-            expect(json_encode($status))->not->toContain('test-connection-secret');
+                ->error->toBe('The database health check failed.')
+                ->and(json_encode($status))->not->toContain('test-connection-secret');
         });
     });
 

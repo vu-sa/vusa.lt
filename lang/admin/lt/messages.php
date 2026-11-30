@@ -170,6 +170,7 @@ return [
     ],
 
     'calendar' => [
+        'duplicated' => 'Renginys nukopijuotas kaip juodraštis!',
         'image_deleted' => 'Nuotrauka ištrinta!',
     ],
 

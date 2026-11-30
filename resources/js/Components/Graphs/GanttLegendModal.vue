@@ -336,7 +336,6 @@ import { Bell, Globe, Link2, CalendarOff, MailQuestion } from '@lucide/vue';
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Button } from '@/Components/ui/button';
-
 import { InstitutionIcon, MeetingIcon } from '@/Components/icons';
 import { meetingAlignmentStatuses, meetingCompletionStatuses } from '@/Constants/statuses';
 

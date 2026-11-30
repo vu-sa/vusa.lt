@@ -27,7 +27,6 @@
     </CollectionRowList>
 
     <template v-if="hasMore">
-
       <Dialog v-model:open="dialogOpen">
         <DialogContent class="flex max-h-[85vh] flex-col gap-4 sm:max-w-2xl">
           <DialogHeader>

@@ -143,10 +143,9 @@ describe('SystemStatus: Security', function (): void {
         $response = asUser($this->user)->get(route('systemStatus'))->assertOk();
         $integrations = $response->getOriginalContent()->getData()['page']['props']['status']['integrations'];
 
-        expect($integrations['microsoft']['client_secret_set'])->toBeTrue();
-        expect($integrations['sharepoint']['client_secret_set'])->toBeTrue();
-        expect(json_encode($integrations))->not->toContain('test-microsoft-secret-marker')
-            ->not->toContain('test-sharepoint-secret-marker');
+        expect($integrations['microsoft']['client_secret_set'])->toBeTrue()
+            ->and($integrations['sharepoint']['client_secret_set'])->toBeTrue()
+            ->and(json_encode($integrations))->not->toContain('test-microsoft-secret-marker')->not->toContain('test-sharepoint-secret-marker');
     });
 
 });

@@ -42,9 +42,10 @@ import { computed } from 'vue';
 
 import { DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator } from '@/Components/ui/dropdown-menu';
 import { useUIPreferences } from '@/Composables/useUIPreferences';
-import type { PageProps } from '@/Types';
 
 import { useSeason } from './useSeason';
+
+import type { PageProps } from '@/Types';
 
 /** The account menu's own item styling. */
 const ITEM = 'gap-3 px-3.5 py-2 rounded-none cursor-pointer text-sm font-medium';

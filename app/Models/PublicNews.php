@@ -50,13 +50,14 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read Tenant $tenant
  * @property-read User|null $user
  *
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicNews newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicNews newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicNews onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicNews query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicNews withSearchableRelations()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicNews withTrashed(bool $withTrashed = true)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicNews withoutTrashed()
+ * @method static Builder<static>|PublicNews newModelQuery()
+ * @method static Builder<static>|PublicNews newQuery()
+ * @method static Builder<static>|PublicNews onlyTrashed()
+ * @method static Builder<static>|PublicNews publiclyVisible()
+ * @method static Builder<static>|PublicNews query()
+ * @method static Builder<static>|PublicNews withSearchableRelations()
+ * @method static Builder<static>|PublicNews withTrashed(bool $withTrashed = true)
+ * @method static Builder<static>|PublicNews withoutTrashed()
  *
  * @mixin \Eloquent
  */

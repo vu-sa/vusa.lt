@@ -54,7 +54,6 @@ describe('Public/CalendarEvent.vue', () => {
         event: makeEvent(),
         calendar: [],
         googleLink: 'https://calendar.google.com/event?eid=abc',
-        eventLocation: null,
         ...props,
       },
       global: { stubs },

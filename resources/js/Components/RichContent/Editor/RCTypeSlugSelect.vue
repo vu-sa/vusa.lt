@@ -12,8 +12,9 @@
 import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 
-import type { PageProps } from '@/Types/index';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
+
+import type { PageProps } from '@/Types/index';
 
 const modelValue = defineModel<string | undefined>();
 

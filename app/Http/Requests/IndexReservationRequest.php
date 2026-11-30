@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Reservations\ReservationItemPeriod;
 use Illuminate\Validation\Rule;
 
 class IndexReservationRequest extends BaseIndexRequest
@@ -42,6 +43,7 @@ class IndexReservationRequest extends BaseIndexRequest
             'state' => ['nullable', 'array'],
             'state.*' => ['string', Rule::in(self::STATES)],
             'overdue' => ['nullable', 'boolean'],
+            'period' => ['nullable', Rule::enum(ReservationItemPeriod::class)],
         ];
     }
 
@@ -56,6 +58,11 @@ class IndexReservationRequest extends BaseIndexRequest
     public function getStates(): array
     {
         return $this->validated('state') ?? [];
+    }
+
+    public function getPeriod(): ?ReservationItemPeriod
+    {
+        return ReservationItemPeriod::tryFrom((string) $this->validated('period'));
     }
 
     public function getOverdue(): bool
