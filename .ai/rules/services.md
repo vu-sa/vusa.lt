@@ -48,4 +48,4 @@ Tenant access is derived from not-ended duties only (`loadDuties()`), never from
 - Managing links is the global `relationships.{create,update,delete}.*` permission only: a link grants data access across tenants.
 
 ## Every Graph createLink body sets retainInheritedPermissions(true)
-The Graph PHP SDK constructor defaults it to false (the API default is true), and SharePoint then removes the folder's permissions from the file on its first share: everyone lost edit access to a document when it was published. It only acts on that first share, so a later sync never restores a stripped file, and revoking the link does not bring inheritance back.
+The Graph PHP SDK constructor defaults it to false (the API default is true), and SharePoint then removes the folder's permissions from the file on its first share: everyone lost edit access to a document when it was published. It only acts on that first share, so a later sync never restores a stripped file, and revoking the link does not bring inheritance back. `sharepoint:audit-document-permissions` lists likely stripped files.
