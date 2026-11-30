@@ -8,7 +8,7 @@ use App\Models\InstitutionCheckIn;
 use App\Models\User;
 use App\Support\ActivityRequests\ActivityRequestHistoryMapper;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 class GetInstitutionActivityRequestHistory
 {
