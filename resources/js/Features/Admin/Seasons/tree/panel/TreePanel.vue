@@ -212,7 +212,7 @@
                 </button>
               </div>
             </div>
-            <div class="-mx-1 grid min-h-0 flex-1 gap-8 overflow-y-auto px-1 md:grid-cols-2 md:gap-10 md:overflow-hidden">
+            <div class="-mx-2 grid min-h-0 flex-1 gap-8 overflow-y-auto px-2 md:grid-cols-2 md:gap-10 md:overflow-hidden">
               <OrnamentChooser
                 v-model:kind="working.kind"
                 :class="mobileBoxTab !== 'choose' && 'max-md:hidden'"
