@@ -9,6 +9,10 @@ return [
     ],
 
     'purposes' => [
+        'survey_approval' => [
+            'label' => 'Survey approval',
+            'drives' => 'Current holders receive surveys from the unit and decide whether to approve them. Authors and submitters sit out the decision.',
+        ],
         'reservation_handling' => [
             'label' => 'Reservation handling',
             'drives' => 'Who receives reservation approval requests and outstanding review tasks, and appears as the current resource contact. Decisions require separate permissions.',

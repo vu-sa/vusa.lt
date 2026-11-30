@@ -122,6 +122,7 @@ class Task extends Model
         'institution',
         'meeting',
         'reservation',
+        'survey',
         'user',
     ];
 
@@ -130,6 +131,7 @@ class Task extends Model
         Institution::class => 'institutions.read.padalinys',
         Meeting::class => 'meetings.read.padalinys',
         Reservation::class => 'reservations.read.padalinys',
+        Survey::class => 'surveys.read.padalinys',
     ];
 
     public function taskable(): MorphTo
@@ -167,7 +169,7 @@ class Task extends Model
         return match (true) {
             $taskable instanceof Institution => new Collection(array_filter([$taskable->loadMissing('tenant')->tenant])),
             $taskable instanceof Meeting => $taskable->loadMissing('tenants')->tenants,
-            $taskable instanceof Reservation => $taskable->owningTenants(),
+            $taskable instanceof Reservation, $taskable instanceof Survey => $taskable->owningTenants(),
             $taskable === null && ! $this->taskable()->withTrashed()->exists() => $this->loadMissing('tenants')->tenants,
             default => new Collection,
         };
@@ -184,6 +186,7 @@ class Task extends Model
                 Institution::class => ['tenant'],
                 Meeting::class => ['tenants'],
                 Reservation::class => Reservation::TENANT_RELATIONS,
+                Survey::class => ['tenant'],
             ]),
         ]);
     }
@@ -205,6 +208,7 @@ class Task extends Model
                         Institution::class => $taskable->whereIn('institutions.tenant_id', $ids),
                         Meeting::class => $taskable->whereHas('tenants', fn (Builder $tenants) => $tenants->whereIn('tenants.id', $ids)),
                         Reservation::class => $taskable->inTenants($ids),
+                        Survey::class => $taskable->whereIn('surveys.tenant_id', $ids),
                     });
                 }
             }

@@ -83,6 +83,8 @@ return [
         'model' => '{1} event type|[2,*] event types',
         'gender' => 'm',
     ],
+    'survey' => ['model' => '{1} survey|[2,*] surveys', 'gender' => 'f'],
+    'surveyQuestionTemplate' => ['model' => '{1} question template|[2,*] question templates', 'gender' => 'm'],
     'form' => [
         'model' => '{1} form|[2,*] forms',
         'gender' => 'f',
@@ -192,12 +194,6 @@ return [
     'meta' => [
         'model_list' => ':model list',
         'help' => 'How :model work?',
-    ],
-    'survey' => [
-        'model' => '{1} survey|[2,*] surveys',
-    ],
-    'survey_question_template' => [
-        'model' => '{1} question template|[2,*] question templates',
     ],
     'problem' => [
         'model' => '{1} problem|[2,*] problems',

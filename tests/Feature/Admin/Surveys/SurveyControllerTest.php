@@ -2,23 +2,21 @@
 
 use App\Enums\SurveyQuestionType;
 use App\Enums\SurveyStatus;
+use App\Jobs\PublishSurveyToLimeSurveyJob;
+use App\Jobs\SyncSurveyStatsJob;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
+use App\Models\SurveyQuestionTemplate;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
 
-/**
- * A user who may manage surveys for one tenant.
- *
- * No seeded role carries the survey permissions yet, so the smallest role that covers the
- * case has to be built here rather than reused.
- */
 function makeSurveyManager(Tenant $tenant, string $scope = 'padalinys'): User
 {
     $user = makeUser($tenant);
@@ -30,6 +28,7 @@ function makeSurveyManager(Tenant $tenant, string $scope = 'padalinys'): User
             "surveys.read.{$scope}",
             "surveys.update.{$scope}",
             "surveys.delete.{$scope}",
+            "surveys.forceDelete.{$scope}",
         ])->get()
     );
 
@@ -98,7 +97,9 @@ describe('authorized access', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/Surveys/IndexSurvey')
                 ->has('surveys')
-                ->has('surveys.data')
+                ->has('surveys.data', 1)
+                ->whereType('surveys.data.0.name', 'string')
+                ->where('surveys.data.0.question_count', 0)
                 ->has('statusOptions')
             );
     });
@@ -114,13 +115,18 @@ describe('authorized access', function (): void {
             'tenant_id' => $this->tenant->id,
             'name' => ['lt' => 'Studijų kokybė', 'en' => 'Study quality'],
             'description' => ['lt' => 'Aprašymas', 'en' => 'Description'],
+            'status' => 'active',
+            'limesurvey_survey_id' => 111222,
+            'sync_status' => 'synced',
             'is_anonymous' => true,
         ])->assertSessionHasNoErrors()->assertRedirect();
 
-        // Not latest('created_at') — the fixture survey shares the same timestamp.
         $survey = Survey::query()->where('name->lt', 'Studijų kokybė')->sole();
 
-        expect($survey->status)->toBe(SurveyStatus::Draft);
+        expect($survey->status)->toBe(SurveyStatus::Draft)
+            ->and($survey->created_by_id)->toBe($this->admin->id)
+            ->and($survey->limesurvey_survey_id)->toBeNull()
+            ->and($survey->sync_status)->toBeNull();
         expect($survey->getTranslation('name', 'en'))->toBe('Study quality');
     });
 
@@ -134,7 +140,9 @@ describe('authorized access', function (): void {
     });
 
     test('can view a survey with its questions and templates', function (): void {
-        SurveyQuestion::factory()->create(['survey_id' => $this->survey->id, 'title' => 'Q1']);
+        $template = SurveyQuestionTemplate::factory()->for($this->tenant)->create();
+        SurveyQuestionTemplate::factory()->for(Tenant::factory())->create();
+        SurveyQuestion::factory()->for($this->survey)->for($template, 'template')->create(['title' => 'Q1']);
 
         asUser($this->admin)->get(route('surveys.show', $this->survey))
             ->assertStatus(200)
@@ -142,7 +150,10 @@ describe('authorized access', function (): void {
                 ->component('Admin/Surveys/ShowSurvey')
                 ->has('survey.questions', 1)
                 ->has('questionTypes')
-                ->has('questionTemplates')
+                ->has('questionTemplates', 1)
+                ->where('questionTemplates.0.id', $template->id)
+                ->whereType('survey.name', 'string')
+                ->whereType('survey.questions.0.question.lt', 'string')
                 ->where('survey.is_editable', true)
             );
     });
@@ -211,7 +222,7 @@ describe('question syncing', function (): void {
         ];
 
         asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
-            'questions' => [$payload, $payload],
+            'questions' => [$payload, array_replace($payload, ['title' => 'q1'])],
         ])->assertSessionHasErrors('questions');
 
         expect($this->survey->fresh('questions')->questions)->toHaveCount(0);
@@ -292,4 +303,170 @@ describe('tenant isolation', function (): void {
             'name' => ['lt' => 'Kita'],
         ])->assertStatus(403);
     });
+});
+
+test('create and update reject a tenant outside the writing scope', function (): void {
+    $foreignTenant = Tenant::factory()->create();
+    $attributes = ['tenant_id' => $foreignTenant->id, 'name' => ['lt' => 'Kita apklausa']];
+
+    asUser($this->admin)->post(route('surveys.store'), $attributes)->assertSessionHasErrors('tenant_id');
+    asUser($this->admin)->patch(route('surveys.update', $this->survey), $attributes)->assertSessionHasErrors('tenant_id');
+
+    expect($this->survey->fresh()->tenant_id)->toBe($this->tenant->id)
+        ->and(Survey::query()->whereBelongsTo($foreignTenant)->exists())->toBeFalse();
+});
+
+test('the index hides surveys owned by a different tenant', function (): void {
+    Survey::factory()->create();
+
+    asUser($this->admin)->get(route('surveys.index'))
+        ->assertInertia(fn (Assert $page) => $page->has('surveys.data', 1)->where('surveys.data.0.id', $this->survey->id));
+});
+
+test('question sync validates template availability against the survey tenant', function (string $state): void {
+    $template = SurveyQuestionTemplate::factory()->create(match ($state) {
+        'other tenant' => ['tenant_id' => Tenant::factory()],
+        'inactive' => ['tenant_id' => $this->tenant->id, 'is_active' => false],
+        'deleted', 'available' => ['tenant_id' => $this->tenant->id],
+        'shared' => ['tenant_id' => null],
+    });
+
+    if ($state === 'deleted') {
+        $template->delete();
+    }
+
+    $existing = SurveyQuestion::factory()->for($this->survey)->create();
+    $response = asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
+        'questions' => [[
+            'survey_question_template_id' => $template->id,
+            'title' => 'Q1',
+            'type' => SurveyQuestionType::LongText->value,
+            'group_name' => ['lt' => 'Bendra'],
+            'question' => ['lt' => 'Naujas klausimas'],
+        ]],
+    ]);
+
+    if (in_array($state, ['available', 'shared'], true)) {
+        $response->assertSessionHasNoErrors();
+        expect($this->survey->questions()->sole()->survey_question_template_id)->toBe($template->id);
+    } else {
+        $response->assertSessionHasErrors('questions.0.survey_question_template_id');
+        expect($this->survey->questions()->sole()->id)->toBe($existing->id);
+    }
+})->with(['other tenant', 'inactive', 'deleted', 'available', 'shared']);
+
+test('even a global editor cannot move a survey to a tenant that cannot use its template', function (): void {
+    $template = SurveyQuestionTemplate::factory()->for($this->tenant)->create();
+    $question = SurveyQuestion::factory()->for($this->survey)->for($template, 'template')->create();
+    $destination = Tenant::factory()->create();
+    $editor = makeSurveyManager($this->tenant, '*');
+
+    asUser($editor)->patch(route('surveys.update', $this->survey), [
+        'tenant_id' => $destination->id,
+        'name' => ['lt' => 'Apklausa'],
+    ])->assertSessionHasErrors('tenant_id');
+
+    expect($this->survey->fresh()->tenant_id)->toBe($this->tenant->id)
+        ->and($question->fresh()->survey_question_template_id)->toBe($template->id);
+});
+
+test('a question code cannot contain an underscore', function (): void {
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
+        'questions' => [[
+            'title' => 'Q_1',
+            'type' => SurveyQuestionType::LongText->value,
+            'group_name' => ['lt' => 'Bendra'],
+            'question' => ['lt' => 'Klausimas'],
+        ]],
+    ])->assertSessionHasErrors('questions.0.title');
+});
+
+test('answer code uniqueness is case-insensitive and scoped to each question', function (): void {
+    $first = [
+        'title' => 'Q1',
+        'type' => SurveyQuestionType::List->value,
+        'group_name' => ['lt' => 'Bendra'],
+        'question' => ['lt' => 'Klausimas'],
+        'options' => [['code' => 'A1', 'label' => ['lt' => 'Taip']]],
+    ];
+    $second = array_replace($first, ['title' => 'Q2']);
+    $second['options'][] = ['code' => 'a1', 'label' => ['lt' => 'Ne']];
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
+        'questions' => [$first, $second],
+    ])->assertSessionHasErrors('questions.1.options.1.code');
+
+    array_pop($second['options']);
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
+        'questions' => [$first, $second],
+    ])->assertSessionHasNoErrors();
+
+    expect($this->survey->questions()->count())->toBe(2);
+});
+
+test('survey trash guards bind managers and super admins', function (SurveyStatus $status, ?int $remoteId): void {
+    $survey = Survey::factory()->for($this->tenant)->create([
+        'status' => $status,
+        'limesurvey_survey_id' => $remoteId,
+    ]);
+    $superAdmin = makeAdminUser($this->tenant);
+
+    foreach ([$this->admin, $superAdmin] as $actor) {
+        asUser($actor)->delete(route('surveys.destroy', $survey))->assertForbidden();
+    }
+
+    expect($survey->fresh()->trashed())->toBeFalse();
+    $survey->forceFill(['deleted_at' => now()])->save();
+
+    foreach ([$this->admin, $superAdmin] as $actor) {
+        asUser($actor)->delete(route('surveys.forceDelete', $survey))->assertForbidden();
+    }
+
+    expect($survey->fresh())->not->toBeNull();
+})->with([
+    'reserved draft' => [SurveyStatus::Draft, 123456],
+    'pending approval' => [SurveyStatus::PendingApproval, null],
+    'approved' => [SurveyStatus::Approved, null],
+    'active' => [SurveyStatus::Active, 123456],
+    'closed' => [SurveyStatus::Closed, 123456],
+]);
+
+test('a draft can be trashed and then permanently deleted', function (): void {
+    asUser($this->admin)->delete(route('surveys.forceDelete', $this->survey))->assertForbidden();
+    asUser($this->admin)->delete(route('surveys.destroy', $this->survey))->assertRedirect(route('surveys.index'));
+    $this->assertSoftDeleted($this->survey);
+    asUser($this->admin)->delete(route('surveys.forceDelete', $this->survey))->assertRedirect();
+    $this->assertModelMissing($this->survey);
+});
+
+test('resync retries an approved survey with a reserved ID and refreshes published surveys', function (
+    SurveyStatus $status,
+    bool $published,
+    string $job,
+): void {
+    Queue::fake();
+    $survey = Survey::factory()->for($this->tenant)->create([
+        'status' => $status,
+        'limesurvey_survey_id' => 123456,
+    ]);
+
+    expect($survey->isPublished())->toBe($published);
+    asUser($this->admin)->post(route('surveys.resync', $survey))->assertRedirect()->assertSessionHas('info');
+
+    Queue::assertPushed($job);
+})->with([
+    'reserved' => [SurveyStatus::Approved, false, PublishSurveyToLimeSurveyJob::class],
+    'active' => [SurveyStatus::Active, true, SyncSurveyStatsJob::class],
+    'closed' => [SurveyStatus::Closed, true, SyncSurveyStatsJob::class],
+]);
+
+test('a reserved draft is still editable and cannot be resynced', function (): void {
+    Queue::fake();
+    $this->survey->forceFill(['limesurvey_survey_id' => 123456])->save();
+
+    expect($this->survey->isEditable())->toBeTrue();
+    asUser(makeAdminUser($this->tenant))->post(route('surveys.resync', $this->survey))->assertForbidden();
+
+    Queue::assertNotPushed(PublishSurveyToLimeSurveyJob::class);
 });

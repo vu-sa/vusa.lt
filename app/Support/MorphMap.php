@@ -102,6 +102,9 @@ final class MorphMap
         'support_request_type' => Models\SupportRequestType::class,
         'support_service' => Models\SupportService::class,
         'step' => Models\Step::class,
+        'survey' => Models\Survey::class,
+        'survey_question' => Models\SurveyQuestion::class,
+        'survey_question_template' => Models\SurveyQuestionTemplate::class,
         'tag' => Models\Tag::class,
         'taggable' => Models\Taggable::class,
         'task' => Models\Task::class,
@@ -146,7 +149,7 @@ final class MorphMap
     }
 
     /**
-     * The class an alias resolves to, or null — `survey` has no class yet, and historic rows
+     * The class an alias resolves to, or null. Historic rows
      * can outlive theirs.
      *
      * @return class-string|null

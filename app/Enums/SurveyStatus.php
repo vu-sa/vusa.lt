@@ -2,22 +2,7 @@
 
 namespace App\Enums;
 
-/**
- * Lifecycle of a survey in vusa.lt.
- *
- * Deliberately a plain backed enum rather than spatie/laravel-model-states, which
- * ReservationResource uses. That model has a genuinely branching lifecycle (reserved →
- * lent → returned, each with its own guards); a survey moves in one direction, and the
- * only real gate — approval — is already enforced by the Approvable contract.
- *
- * Draft ─▶ PendingApproval ─▶ Approved ─▶ Active ─▶ Closed
- *                          └─▶ Rejected
- *
- * Approved means "cleared to publish"; the queued job moves it to Active once LimeSurvey
- * has accepted and activated the survey.
- *
- * @typescript
- */
+/** @typescript */
 enum SurveyStatus: string
 {
     case Draft = 'draft';
@@ -39,9 +24,6 @@ enum SurveyStatus: string
         };
     }
 
-    /**
-     * Badge colour, matching the convention in ApprovalDecision::tagType().
-     */
     public function tagType(): string
     {
         return match ($this) {
@@ -53,12 +35,6 @@ enum SurveyStatus: string
         };
     }
 
-    /**
-     * Whether the questions and settings may still be edited.
-     *
-     * Once a survey exists in LimeSurvey its structure is locked there, so vusa.lt must
-     * stop pretending it can be changed.
-     */
     public function isEditable(): bool
     {
         return in_array($this, [self::Draft, self::Rejected], true);

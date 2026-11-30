@@ -1,14 +1,16 @@
 <?php
 
-use App\Services\LimeSurvey\LimeSurveyException;
 use App\Services\LimeSurvey\LimeSurveyClient;
+use App\Services\LimeSurvey\LimeSurveyException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 beforeEach(function (): void {
     Cache::flush();
 
+    config()->set('services.limesurvey.enabled', true);
     config()->set('services.limesurvey.url', 'https://apklausos.test');
+    config()->set('services.limesurvey.public_url', 'https://viesa.test/');
     config()->set('services.limesurvey.username', 'rpcuser');
     config()->set('services.limesurvey.password', 'secret');
 
@@ -43,6 +45,12 @@ describe('configuration', function (): void {
         expect($this->client->isConfigured())->toBeFalse();
     });
 
+    test('the enabled flag alone turns it off', function (): void {
+        config()->set('services.limesurvey.enabled', false);
+
+        expect($this->client->isConfigured())->toBeFalse();
+    });
+
     test('reads do not hit the network when unconfigured', function (): void {
         config()->set('services.limesurvey.url', null);
         Http::fake();
@@ -54,12 +62,12 @@ describe('configuration', function (): void {
     test('writes fail loudly when unconfigured', function (): void {
         config()->set('services.limesurvey.url', null);
 
-        expect(fn () => $this->client->activateSurvey(1))->toThrow(LimeSurveyException::class);
+        expect(fn () => $this->client->activateSurvey(1, []))->toThrow(LimeSurveyException::class);
     });
 
     test('derives the remotecontrol endpoint from the base url', function (): void {
         expect($this->client->endpoint())->toBe('https://apklausos.test/index.php/admin/remotecontrol');
-        expect($this->client->participationUrl(42))->toBe('https://apklausos.test/index.php/42');
+        expect($this->client->participationUrl(42))->toBe('https://viesa.test/index.php/42');
     });
 });
 
@@ -71,8 +79,8 @@ describe('transport', function (): void {
             Http::response(['result' => ['completed_responses' => '13', 'incomplete_responses' => '3', 'full_responses' => '16'], 'error' => null, 'id' => 1]),
         ]);
 
-        expect($this->client->getSummary(1))->toBe(['completed' => 12, 'incomplete' => 3, 'full' => 15]);
-        expect($this->client->getSummary(1))->toBe(['completed' => 13, 'incomplete' => 3, 'full' => 16]);
+        expect($this->client->getSummary(1))->toBe(['completed' => 12, 'incomplete' => 3, 'total' => 15]);
+        expect($this->client->getSummary(1))->toBe(['completed' => 13, 'incomplete' => 3, 'total' => 16]);
 
         // Three requests, not four: the second getSummary reused the session key.
         Http::assertSentCount(3);
@@ -110,7 +118,7 @@ describe('transport', function (): void {
             Http::response(['result' => ['completed_responses' => '1'], 'error' => null, 'id' => 1]),
         ]);
 
-        expect($this->client->getSummary(1))->toBe(['completed' => 1, 'incomplete' => 0, 'full' => 0]);
+        expect($this->client->getSummary(1))->toBe(['completed' => 1, 'incomplete' => 0, 'total' => 0]);
 
         Http::assertSentCount(4);
     });
@@ -122,7 +130,7 @@ describe('transport', function (): void {
         ]);
 
         try {
-            $this->client->activateSurvey(99);
+            $this->client->activateSurvey(99, []);
             $this->fail('Expected a LimeSurveyException.');
         } catch (LimeSurveyException $e) {
             expect($e->errorCode)->toBe('ERR_NO_PERMISSION');
@@ -136,7 +144,7 @@ describe('transport', function (): void {
             Http::response(['result' => ['status' => 'OK'], 'error' => null, 'id' => 1]),
         ]);
 
-        $this->client->activateSurvey(99);
+        $this->client->activateSurvey(99, []);
     })->throwsNoExceptions();
 
     test('surfaces a JSON-RPC error member', function (): void {
@@ -145,7 +153,7 @@ describe('transport', function (): void {
             Http::response(['result' => null, 'error' => 'Method not found', 'id' => 1]),
         ]);
 
-        expect(fn () => $this->client->activateSurvey(99))
+        expect(fn () => $this->client->activateSurvey(99, []))
             ->toThrow(LimeSurveyException::class, 'Method not found');
     });
 
@@ -165,8 +173,32 @@ describe('transport', function (): void {
         ]);
 
         expect($this->client->getSummary(1))->toBeNull();
-        expect(Cache::get('limesurvey.session_key'))->toBeNull();
+        expect($this->client->getSummary(1))->toBeNull();
+        Http::assertSentCount(2);
     });
+});
+
+describe('findSurvey', function (): void {
+    test('tells a missing survey apart from an unreachable server', function (): void {
+        fakeRpcSequence([
+            Http::response(['result' => 'session-abc', 'error' => null, 'id' => 1]),
+            Http::response(['result' => ['status' => 'Error: Invalid survey ID', 'error_code' => 'ERR_INVALID_SURVEY'], 'error' => null, 'id' => 1]),
+            Http::response(null, 500),
+        ]);
+
+        expect($this->client->findSurvey(1, ['active']))->toBeNull();
+        expect(fn () => $this->client->findSurvey(1, ['active']))->toThrow(LimeSurveyException::class);
+    });
+});
+
+test('a survey setting LimeSurvey refuses is an error even in a successful answer', function (): void {
+    fakeRpcSequence([
+        Http::response(['result' => 'session-abc', 'error' => null, 'id' => 1]),
+        Http::response(['result' => ['expires' => true, 'anonymized' => false], 'error' => null, 'id' => 1]),
+    ]);
+
+    expect(fn () => $this->client->setSurveyProperties(1, ['expires' => '2026-12-31 10:00:00', 'anonymized' => 'Y']))
+        ->toThrow(LimeSurveyException::class, 'anonymized');
 });
 
 describe('importSurvey', function (): void {
@@ -176,7 +208,7 @@ describe('importSurvey', function (): void {
             Http::response(['result' => 918273, 'error' => null, 'id' => 1]),
         ]);
 
-        expect($this->client->importSurvey('<document/>'))->toBe(918273);
+        expect($this->client->importSurvey('<document/>', 918273))->toBe(918273);
 
         Http::assertSent(function ($request): bool {
             $body = $request->data();
@@ -186,7 +218,8 @@ describe('importSurvey', function (): void {
             }
 
             return $body['params'][1] === base64_encode('<document/>')
-                && $body['params'][2] === 'lss';
+                && $body['params'][2] === 'lss'
+                && $body['params'][4] === 918273;
         });
     });
 
@@ -196,7 +229,7 @@ describe('importSurvey', function (): void {
             Http::response(['result' => null, 'error' => null, 'id' => 1]),
         ]);
 
-        expect(fn () => $this->client->importSurvey('<document/>'))
+        expect(fn () => $this->client->importSurvey('<document/>', 918273))
             ->toThrow(LimeSurveyException::class, 'did not return a survey id');
     });
 });

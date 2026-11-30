@@ -87,6 +87,8 @@ return [
         'model' => '{1} renginio tipas|[2,9] renginio tipai|[10,*] renginio tipų',
         'gender' => 'm',
     ],
+    'survey' => ['model' => '{1} apklausa|[2,9] apklausos|[10,*] apklausų', 'gender' => 'f'],
+    'surveyQuestionTemplate' => ['model' => '{1} klausimo šablonas|[2,9] klausimų šablonai|[10,*] klausimų šablonų', 'gender' => 'm'],
     'form' => [
         'model' => '{1} forma|[2,9] formos|[10,*] formų',
         'gender' => 'f',
@@ -134,12 +136,6 @@ return [
     'vote' => [
         'model' => '{1} balsavimas|[2,9] balsavimai|[10,*] balsavimų',
         'gender' => 'm',
-    ],
-    'survey' => [
-        'model' => '{1} apklausa|[2,9] apklausos|[10,*] apklausų',
-    ],
-    'survey_question_template' => [
-        'model' => '{1} klausimo šablonas|[2,9] klausimų šablonai|[10,*] klausimų šablonų',
     ],
     'tenant' => [
         'model' => '{1} padalinys|[2,9] padaliniai|[10,*] padalinių',

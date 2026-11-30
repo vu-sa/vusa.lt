@@ -4,13 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * The questions of one survey.
- *
- * Content is copied here, never referenced: `survey_question_template_id` records where a
- * question came from, but a null value is equally valid and simply means the author wrote
- * it themselves. That is what lets one survey mix bank questions with custom ones.
- */
 return new class extends Migration
 {
     public function up(): void
@@ -20,8 +13,6 @@ return new class extends Migration
 
             $table->foreignUlid('survey_id')->constrained()->cascadeOnDelete();
 
-            // Provenance only. Nulled rather than cascaded when the template is removed,
-            // so deleting a bank entry never destroys questions on an existing survey.
             $table->foreignUlid('survey_question_template_id')->nullable()
                 ->constrained('survey_question_templates')->nullOnDelete();
 

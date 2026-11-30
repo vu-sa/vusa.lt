@@ -4,13 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * The reusable question bank.
- *
- * A template is a blueprint only. Attaching one to a survey copies its content into
- * survey_questions rather than referencing it, so editing a template next year cannot
- * retroactively change a survey that has already been pushed to LimeSurvey.
- */
 return new class extends Migration
 {
     public function up(): void
@@ -18,9 +11,8 @@ return new class extends Migration
         Schema::create('survey_question_templates', function (Blueprint $table) {
             $table->ulid('id')->primary();
 
-            // Null means the template is available to every tenant.
             $table->unsignedInteger('tenant_id')->nullable();
-            $table->foreign('tenant_id')->references('id')->on('tenants')->nullOnDelete();
+            $table->foreign('tenant_id')->references('id')->on('tenants')->restrictOnDelete();
 
             $table->json('group_name');
             $table->string('title', 20)->comment('LimeSurvey question code, e.g. Q01');

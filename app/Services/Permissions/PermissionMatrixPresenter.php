@@ -42,6 +42,7 @@ final class PermissionMatrixPresenter
         'mailingLists' => 'organizacija',
         'learningSteps' => 'organizacija',
         'forms' => 'organizacija',
+        'surveys' => 'organizacija',
         'roles' => 'sistema',
         'permissions' => 'sistema',
         'institutionTypes' => 'sistema',

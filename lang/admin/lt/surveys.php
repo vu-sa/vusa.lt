@@ -48,9 +48,9 @@ return [
     'helpers' => [
         'anonymous' => 'LimeSurvey nesaugos atsakymų sąsajos su respondentu.',
         'question_code' => 'Trumpas kodas, naudojamas LimeSurvey rezultatų stulpelyje (pvz. Q01).',
-        'no_questions_yet' => 'Klausimų dar nėra. Pridėkite iš banko arba sukurkite naują.',
-        'locked' => 'Apklausa publikuota, todėl klausimų keisti nebegalima.',
-        'global_template' => 'Palikite tuščią, kad šablonas būtų prieinamas visiems padaliniams.',
+        'no_questions_yet' => 'Klausimų dar nėra. Pridėk iš banko arba sukurk naują.',
+        'locked' => 'Klausimus gali keisti, kol apklausa yra juodraštis arba atmesta.',
+        'global_template' => 'Palik lauką tuščią, kad šablonas būtų prieinamas visiems padaliniams.',
     ],
 
     'sections' => [
@@ -81,27 +81,36 @@ return [
         'completed' => 'Užpildyta',
         'incomplete' => 'Pradėta',
         'full' => 'Iš viso',
-        'locked_notice' => 'Apklausa jau publikuota — LimeSurvey neleidžia keisti jos struktūros.',
+        'locked_notice' => 'Paskelbtos apklausos klausimai užrakinti.',
     ],
 
     'validation' => [
+        'template_unavailable' => 'Šis klausimo šablonas nepasiekiamas tavo apklausai.',
+        'move_template_unavailable' => 'Apklausoje yra klausimų šablonų, kurių pasirinktas padalinys negali naudoti.',
+        'list_option_code_length' => 'Vieno pasirinkimo atsakymo kodą gali sudaryti iki 5 ženklų.',
+        'duplicate_option_codes' => 'Šio klausimo atsakymų kodai turi skirtis.',
         'duplicate_titles' => 'Klausimų kodai turi būti unikalūs.',
-        'options_required' => 'Šis klausimo tipas reikalauja bent vieno atsakymo varianto.',
+        'options_required' => 'Pridėk bent vieną atsakymo variantą.',
     ],
 
     'flash' => [
+        'no_approver' => 'Padalinyje nėra kito žmogaus, kuris gali tvirtinti šią apklausą.',
+        'cannot_decide' => 'Šiuo metu negali priimti sprendimo dėl šios apklausos.',
         'created' => 'Apklausa sukurta.',
         'updated' => 'Apklausa atnaujinta.',
         'deleted' => 'Apklausa ištrinta.',
         'questions_saved' => 'Klausimai išsaugoti.',
         'approval_requested' => 'Apklausa pateikta tvirtinti.',
-        'no_questions' => 'Apklausa neturi klausimų.',
-        'no_flow' => 'Nerastas apklausų tvirtinimo procesas. Paleiskite ApprovalFlowSeeder.',
-        'not_approved' => 'Apklausa dar nepatvirtinta.',
+        'no_questions' => 'Prieš teikdamas apklausą tvirtinti, pridėk bent vieną klausimą.',
         'publish_queued' => 'Publikavimas įtrauktas į eilę.',
         'stats_queued' => 'Statistikos atnaujinimas įtrauktas į eilę.',
         'template_created' => 'Klausimo šablonas sukurtas.',
         'template_updated' => 'Klausimo šablonas atnaujintas.',
         'template_deleted' => 'Klausimo šablonas ištrintas.',
+    ],
+    'publish_errors' => [
+        'not_configured' => 'LimeSurvey neprijungta.',
+        'no_questions' => 'Apklausa neturi klausimų.',
+        'already_ended' => 'Apklausos pabaigos data jau praėjo.',
     ],
 ];

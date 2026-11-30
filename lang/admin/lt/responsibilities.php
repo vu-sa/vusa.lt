@@ -9,6 +9,10 @@ return [
     ],
 
     'purposes' => [
+        'survey_approval' => [
+            'label' => 'Apklausų tvirtinimas',
+            'drives' => 'Atsakomybę einantys žmonės gauna padalinio apklausas ir sprendžia, ar jas patvirtinti. Savo sukurtų ar pateiktų apklausų jie netvirtina.',
+        ],
         'reservation_handling' => [
             'label' => 'Rezervacijų administravimas',
             'drives' => 'Kas gauna prašymus patvirtinti rezervacijas ir nebaigtas peržiūros užduotis bei rodomas kaip dabartinis išteklių kontaktas. Sprendimams reikia atskirų teisių.',

@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Actions\Surveys;
+
+use App\Enums\SurveyStatus;
+use App\Models\Survey;
+use App\Models\User;
+use App\Services\ApprovalService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+
+class RequestSurveyApproval
+{
+    public function __construct(private ApprovalService $approvals) {}
+
+    public function execute(Survey $survey, User $submitter): ?string
+    {
+        return DB::transaction(function () use ($survey, $submitter): ?string {
+            $locked = Survey::query()->lockForUpdate()->findOrFail($survey->id);
+            Gate::forUser($submitter)->authorize('requestApproval', $locked);
+
+            if (! $locked->questions()->exists()) {
+                return __('surveys.flash.no_questions');
+            }
+
+            $locked->submitted_by_id = $submitter->id;
+            if ($locked->getApproversForStep(1)->isEmpty()) {
+                return __('surveys.flash.no_approver');
+            }
+
+            $locked->approvals()->whereNull('reverted_at')->update([
+                'reverted_at' => now(),
+                'reverted_by_id' => $submitter->id,
+            ]);
+
+            $locked->status = SurveyStatus::PendingApproval;
+            $locked->save();
+
+            DB::afterCommit(fn () => $this->approvals->requestApproval($locked));
+
+            return null;
+        });
+    }
+}

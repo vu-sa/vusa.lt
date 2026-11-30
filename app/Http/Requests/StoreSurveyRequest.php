@@ -2,15 +2,14 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Survey;
+use App\Http\Requests\Concerns\ValidatesTenantScope;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreSurveyRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return $this->user()->can('create', Survey::class);
-    }
+    use ValidatesTenantScope;
+
+    protected const string TENANT_PERMISSION = 'surveys.create.padalinys';
 
     /**
      * @return array<string, mixed>
@@ -18,17 +17,17 @@ class StoreSurveyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tenant_id' => ['required', 'exists:tenants,id'],
+            'tenant_id' => ['required', 'integer', 'exists:tenants,id', $this->tenantIdInAuthorizedScope(static::TENANT_PERMISSION)],
 
-            'name' => ['required', 'array'],
+            'name' => ['required', 'array:lt,en'],
             'name.lt' => ['required', 'string', 'max:255'],
             'name.en' => ['nullable', 'string', 'max:255'],
 
-            'description' => ['nullable', 'array'],
+            'description' => ['nullable', 'array:lt,en'],
             'description.lt' => ['nullable', 'string'],
             'description.en' => ['nullable', 'string'],
 
-            'welcome_text' => ['nullable', 'array'],
+            'welcome_text' => ['nullable', 'array:lt,en'],
             'welcome_text.lt' => ['nullable', 'string'],
             'welcome_text.en' => ['nullable', 'string'],
 

@@ -46,7 +46,8 @@ class NotificationAudience
             // Reps carrying the agenda task hear about a new meeting; the filled-in agenda is their own work.
             NotificationType::MeetingCreated => $this->hasCurrentDuty($user) || $this->isMeetingOverseer($user),
             NotificationType::MeetingAgendaCompleted => $this->isMeetingOverseer($user),
-            NotificationType::ApprovalRequested => $this->isResourceManager($user),
+            NotificationType::ApprovalRequested => $this->isResourceManager($user)
+                || app(ResponsibilityResolver::class)->tenantIdsFor($user, ResponsibilityPurpose::SurveyApproval, requireLiveInstitution: true)->isNotEmpty(),
             NotificationType::MemberRegistration => app(ResponsibilityResolver::class)->holdsAnywhere($user, ResponsibilityPurpose::MemberRegistration),
             NotificationType::StudentRepRegistration => $this->coordinates($user),
             // Whoever may send "Ar vyko posėdis?" hears back when it reached the wrong person.

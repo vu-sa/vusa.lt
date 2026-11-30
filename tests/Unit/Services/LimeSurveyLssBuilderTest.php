@@ -104,22 +104,30 @@ describe('questions', function (): void {
         }
 
         expect(array_keys($byLanguage))->toEqualCanonicalizing(['lt', 'en']);
-        expect($byLanguage['lt'])->toHaveCount(5);
-        expect($byLanguage['en'])->toHaveCount(5);
+        expect($byLanguage['lt'])->toHaveCount(7);
+        expect($byLanguage['en'])->toHaveCount(7);
     });
 
-    test('only option-bearing types produce answer rows', function (): void {
+    test('writes multiple choice options as subquestions of their question', function (): void {
         $doc = buildDocument();
 
-        // List and MultipleChoice carry two options each; the other three carry none.
-        expect($doc->answers->rows->row->count())->toBe(4);
-
-        $qids = [];
-        foreach ($doc->answers->rows->row as $row) {
-            $qids[] = (string) $row->qid;
+        $parents = [];
+        foreach ($doc->questions->rows->row as $row) {
+            $parents[(string) $row->type] = (string) $row->qid;
         }
 
-        expect(array_unique($qids))->toHaveCount(2);
+        $subquestions = [];
+        foreach ($doc->subquestions->rows->row as $row) {
+            $subquestions[(string) $row->title] = (string) $row->parent_qid;
+        }
+
+        $answerParents = [];
+        foreach ($doc->answers->rows->row as $row) {
+            $answerParents[] = (string) $row->qid;
+        }
+
+        expect($subquestions)->toBe(['A1' => $parents['M'], 'A2' => $parents['M']])
+            ->and($answerParents)->toBe([$parents['L'], $parents['L']]);
     });
 
     test('links every answer_l10n to an answer that exists', function (): void {
@@ -190,26 +198,36 @@ describe('escaping', function (): void {
         $doc = new SimpleXMLElement($xml);
 
         $text = (string) $doc->question_l10ns->rows->row[0]->question;
-        expect($text)->toBe('Ar patinka ]]> tai?');
+        expect($text)->toBe('Ar patinka ]]&gt; tai?');
     });
 
-    test('survives HTML in question text', function (): void {
+    test('escapes HTML and expressions in author text', function (): void {
         $survey = Survey::factory()->create();
 
         SurveyQuestion::factory()->create([
             'survey_id' => $survey->id,
             'title' => 'Q1',
-            'question' => ['lt' => '<strong>Kaip</strong> & kodėl?', 'en' => '<strong>How</strong> & why?'],
+            'question' => ['lt' => "<b>Kaip</b> & {1+1}\nkodėl?", 'en' => '<strong>How</strong> & why?'],
             'order' => 0,
         ]);
 
         $doc = new SimpleXMLElement((new LimeSurveyLssBuilder)->build($survey->fresh('questions')));
 
-        expect((string) $doc->question_l10ns->rows->row[0]->question)->toBe('<strong>Kaip</strong> & kodėl?');
+        expect((string) $doc->question_l10ns->rows->row[0]->question)->toBe("&lt;b&gt;Kaip&lt;/b&gt; &amp; &#123;1+1&#125;<br>\nkodėl?");
     });
 });
 
 describe('survey settings', function (): void {
+    test('writes times in the timezone of the LimeSurvey server', function (): void {
+        config()->set('services.limesurvey.timezone', 'UTC');
+        $survey = Survey::factory()->create(['starts_at' => '2026-12-01 10:00:00']);
+        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'title' => 'Q1']);
+
+        $doc = new SimpleXMLElement($this->builder->build($survey->fresh('questions')));
+
+        expect((string) $doc->surveys->rows->row[0]->startdate)->toBe('2026-12-01 08:00:00');
+    });
+
     test('carries anonymity and the response window into the surveys row', function (): void {
         $survey = Survey::factory()->create([
             'is_anonymous' => true,

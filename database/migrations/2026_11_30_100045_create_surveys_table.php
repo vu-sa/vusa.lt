@@ -4,12 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * One survey: drafted and approved here, delivered by LimeSurvey.
- *
- * No response data is stored. `response_stats` holds aggregate counters pulled back from
- * LimeSurvey so the admin can see uptake without student answers ever leaving LimeSurvey.
- */
 return new class extends Migration
 {
     public function up(): void
@@ -18,7 +12,10 @@ return new class extends Migration
             $table->ulid('id')->primary();
 
             $table->unsignedInteger('tenant_id');
-            $table->foreign('tenant_id')->references('id')->on('tenants')->cascadeOnDelete();
+            $table->foreign('tenant_id')->references('id')->on('tenants')->restrictOnDelete();
+
+            $table->foreignUlid('created_by_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUlid('submitted_by_id')->nullable()->constrained('users')->nullOnDelete();
 
             $table->json('name');
             $table->json('description')->nullable();
@@ -30,8 +27,6 @@ return new class extends Migration
 
             $table->string('status', 30)->default('draft');
 
-            // Set once the survey exists in LimeSurvey. Its presence is what makes the
-            // record read-only, and what makes a job retry reconcile instead of re-import.
             $table->unsignedInteger('limesurvey_survey_id')->nullable()->unique();
             $table->string('limesurvey_url')->nullable();
 

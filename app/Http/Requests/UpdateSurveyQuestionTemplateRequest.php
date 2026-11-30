@@ -4,9 +4,7 @@ namespace App\Http\Requests;
 
 class UpdateSurveyQuestionTemplateRequest extends StoreSurveyQuestionTemplateRequest
 {
-    #[\Override]
-    public function authorize(): bool
-    {
-        return $this->user()->can('update', $this->route('survey_question_template'));
-    }
+    protected const string TENANT_PERMISSION = 'surveys.update.padalinys';
+
+    protected const string GLOBAL_PERMISSION = 'surveys.update.*';
 }

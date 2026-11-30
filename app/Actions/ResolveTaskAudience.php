@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\Institution;
 use App\Models\Meeting;
+use App\Models\Survey;
 use App\Models\Task;
 use App\Models\User;
 use App\Tasks\Enums\ActionType;
@@ -40,6 +41,12 @@ class ResolveTaskAudience
 
         if ($assignees->isEmpty() || self::isManual($task)) {
             return $assignees;
+        }
+
+        if ($task->action_type === ActionType::Approval && $task->taskable instanceof Survey) {
+            $approverIds = $task->taskable->getApproversForStep(1)->pluck('id');
+
+            return $assignees->whereIn('id', $approverIds)->values();
         }
 
         $institutions = self::institutionsFor($task);

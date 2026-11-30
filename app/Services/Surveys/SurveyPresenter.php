@@ -1,0 +1,167 @@
+<?php
+
+namespace App\Services\Surveys;
+
+use App\Enums\ApprovalDecision;
+use App\Enums\SurveyQuestionType;
+use App\Enums\SurveyStatus;
+use App\Models\Approval;
+use App\Models\Survey;
+use App\Models\SurveyQuestion;
+use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+final class SurveyPresenter
+{
+    /**
+     * @param  LengthAwarePaginator<int, Survey>  $page
+     * @return array{data: list<array{id: string, name: string, tenant_id: int, tenant: string|null, status: SurveyStatus, question_count: int, created_at: string|null, deleted_at: string|null, can: array{view: bool, update: bool, delete: bool, restore: bool, forceDelete: bool}}>, meta: array{total: int, per_page: int, current_page: int, last_page: int, from: int|null, to: int|null}}
+     */
+    public static function index(LengthAwarePaginator $page, User $user): array
+    {
+        $rows = [];
+        foreach ($page as $survey) {
+            $rows[] = [
+                'id' => $survey->id,
+                'name' => (string) $survey->name,
+                'tenant_id' => $survey->tenant_id,
+                'tenant' => $survey->tenant?->shortname,
+                'status' => $survey->status,
+                'question_count' => (int) $survey->questions_count,
+                'created_at' => $survey->created_at?->toISOString(),
+                'deleted_at' => $survey->deleted_at?->toISOString(),
+                'can' => [
+                    'view' => ! $survey->trashed(),
+                    'update' => ! $survey->trashed() && $user->can('update', $survey),
+                    'delete' => ! $survey->trashed() && $user->can('delete', $survey),
+                    'restore' => $survey->trashed() && $user->can('restore', $survey),
+                    'forceDelete' => $survey->trashed() && $user->can('forceDelete', $survey),
+                ],
+            ];
+        }
+
+        return ['data' => $rows, 'meta' => self::pagination($page)];
+    }
+
+    /** @return array{total: int, per_page: int, current_page: int, last_page: int, from: int|null, to: int|null} */
+    public static function pagination(LengthAwarePaginator $page): array
+    {
+        return [
+            'total' => $page->total(),
+            'per_page' => $page->perPage(),
+            'current_page' => $page->currentPage(),
+            'last_page' => $page->lastPage(),
+            'from' => $page->firstItem(),
+            'to' => $page->lastItem(),
+        ];
+    }
+
+    /**
+     * @return array{
+     *     id: string, tenant_id: int, tenant: array{id: int, shortname: string}|null,
+     *     name: string, description: string, welcome_text: string, starts_at: string|null, ends_at: string|null, is_anonymous: bool,
+     *     status: SurveyStatus, created_by_id: string|null, submitted_by_id: string|null, is_editable: bool, is_published: bool, can_approve: bool,
+     *     limesurvey_survey_id: int|null, limesurvey_url: string|null, sync_status: string|null, sync_error_message: string|null,
+     *     response_stats: array{completed: int, incomplete: int, total: int}|null, stats_synced_at: string|null,
+     *     questions: list<array{id: string, survey_question_template_id: string|null, group_name: array{lt: string, en: string}, title: string, type: SurveyQuestionType, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int}>,
+     *     approvals: list<array{id: string, decision: ApprovalDecision, step: int, notes: string|null, created_at: string|null, reverted_at: string|null, reverted_by_id: string|null, reversion_notes: string|null, user: array{id: string, name: string, profile_photo_path: string|null}|null}>,
+     *     can: array{update: bool, delete: bool, requestApproval: bool, resync: bool}
+     * }
+     */
+    public static function show(Survey $survey, User $user): array
+    {
+        $tenant = $survey->tenant;
+        $stats = $survey->response_stats;
+        $canUpdate = $user->can('update', $survey);
+
+        return [
+            'id' => $survey->id,
+            'tenant_id' => $survey->tenant_id,
+            'tenant' => $tenant === null ? null : ['id' => $tenant->id, 'shortname' => $tenant->shortname],
+            'name' => (string) $survey->name,
+            'description' => (string) $survey->description,
+            'welcome_text' => (string) $survey->welcome_text,
+            'starts_at' => $survey->starts_at?->toISOString(),
+            'ends_at' => $survey->ends_at?->toISOString(),
+            'is_anonymous' => $survey->is_anonymous,
+            'status' => $survey->status,
+            'created_by_id' => $survey->created_by_id,
+            'submitted_by_id' => $survey->submitted_by_id,
+            'is_editable' => $survey->isEditable(),
+            'is_published' => $survey->isPublished(),
+            'can_approve' => $survey->canBeApprovedBy($user),
+            'limesurvey_survey_id' => $survey->limesurvey_survey_id,
+            'limesurvey_url' => $survey->limesurvey_url,
+            'sync_status' => $survey->sync_status,
+            'sync_error_message' => $survey->sync_error_message,
+            'response_stats' => $stats === null ? null : [
+                'completed' => (int) ($stats['completed'] ?? 0),
+                'incomplete' => (int) ($stats['incomplete'] ?? 0),
+                'total' => (int) ($stats['total'] ?? 0),
+            ],
+            'stats_synced_at' => $survey->stats_synced_at?->toISOString(),
+            'questions' => $survey->questions->map(self::question(...))->values()->all(),
+            'approvals' => $survey->approvals->map(self::approval(...))->values()->all(),
+            'can' => [
+                'update' => $canUpdate,
+                'delete' => $user->can('delete', $survey),
+                'requestApproval' => $canUpdate,
+                'resync' => $user->can('resync', $survey),
+            ],
+        ];
+    }
+
+    /** @return array{id: string, tenant_id: int, name: array{lt: string, en: string}, description: array{lt: string, en: string}, welcome_text: array{lt: string, en: string}, starts_at: string|null, ends_at: string|null, is_anonymous: bool} */
+    public static function edit(Survey $survey): array
+    {
+        return [
+            'id' => $survey->id,
+            'tenant_id' => $survey->tenant_id,
+            'name' => SurveyQuestionTemplatePresenter::translations($survey->getTranslations('name')),
+            'description' => SurveyQuestionTemplatePresenter::translations($survey->getTranslations('description')),
+            'welcome_text' => SurveyQuestionTemplatePresenter::translations($survey->getTranslations('welcome_text')),
+            'starts_at' => $survey->starts_at?->toISOString(),
+            'ends_at' => $survey->ends_at?->toISOString(),
+            'is_anonymous' => $survey->is_anonymous,
+        ];
+    }
+
+    /** @return array{id: string, survey_question_template_id: string|null, group_name: array{lt: string, en: string}, title: string, type: SurveyQuestionType, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int} */
+    private static function question(SurveyQuestion $question): array
+    {
+        return [
+            'id' => $question->id,
+            'survey_question_template_id' => $question->survey_question_template_id,
+            'group_name' => SurveyQuestionTemplatePresenter::translations($question->getTranslations('group_name')),
+            'title' => $question->title,
+            'type' => $question->type,
+            'question' => SurveyQuestionTemplatePresenter::translations($question->getTranslations('question')),
+            'help' => SurveyQuestionTemplatePresenter::translations($question->getTranslations('help')),
+            'options' => SurveyQuestionTemplatePresenter::options($question->options),
+            'is_required' => $question->is_required,
+            'order' => $question->order,
+        ];
+    }
+
+    /** @return array{id: string, decision: ApprovalDecision, step: int, notes: string|null, created_at: string|null, reverted_at: string|null, reverted_by_id: string|null, reversion_notes: string|null, user: array{id: string, name: string, profile_photo_path: string|null}|null} */
+    private static function approval(Approval $approval): array
+    {
+        $user = $approval->user;
+
+        return [
+            'id' => $approval->id,
+            'decision' => $approval->decision,
+            'step' => $approval->step,
+            'notes' => $approval->notes,
+            'created_at' => $approval->created_at?->toISOString(),
+            'reverted_at' => $approval->reverted_at?->toISOString(),
+            'reverted_by_id' => $approval->reverted_by_id,
+            'reversion_notes' => $approval->reversion_notes,
+            'user' => $user === null ? null : [
+                'id' => $user->id,
+                'name' => $user->name,
+                'profile_photo_path' => $user->profile_photo_path,
+            ],
+        ];
+    }
+}

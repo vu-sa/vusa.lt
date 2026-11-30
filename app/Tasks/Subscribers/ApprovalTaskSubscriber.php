@@ -3,14 +3,18 @@
 namespace App\Tasks\Subscribers;
 
 use App\Contracts\Approvable;
+use App\Enums\SurveyStatus;
 use App\Events\ApprovalDecisionMade;
 use App\Events\ApprovalRequested;
 use App\Models\Pivots\ReservationResource;
+use App\Models\Survey;
 use App\Tasks\DTOs\CreateTaskData;
+use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\ApprovalTaskHandler;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Events\Dispatcher;
+use Illuminate\Support\Facades\DB;
 
 class ApprovalTaskSubscriber
 {
@@ -42,7 +46,24 @@ class ApprovalTaskSubscriber
             return;
         }
 
-        /** @var Approvable&Model $approvable */
+        if ($approvable instanceof Survey) {
+            DB::transaction(function () use ($approvable, $step): void {
+                $survey = Survey::query()->lockForUpdate()->find($approvable->id);
+
+                if ($survey?->status === SurveyStatus::PendingApproval
+                    && ! $survey->tasks()->where('action_type', ActionType::Approval)->whereNull('completed_at')->exists()) {
+                    $this->createReviewTask($survey, $step);
+                }
+            });
+
+            return;
+        }
+
+        $this->createReviewTask($approvable, $step);
+    }
+
+    private function createReviewTask(Approvable&Model $approvable, int $step): void
+    {
         $approvers = $approvable->getApproversForStep($step);
 
         if ($approvers->isEmpty()) {

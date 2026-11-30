@@ -47,6 +47,8 @@ class MergeUsers
         ['steps', 'created_by'],
         ['support_requests', 'assigned_to'],
         ['support_requests', 'created_by'],
+        ['surveys', 'created_by_id'],
+        ['surveys', 'submitted_by_id'],
         ['text_box_submissions', 'user_id'],
         ['user_microsoft_identities', 'user_id'],
     ];

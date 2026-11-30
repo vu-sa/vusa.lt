@@ -3,50 +3,57 @@
 namespace App\Http\Requests;
 
 use App\Enums\SurveyQuestionType;
-use App\Models\SurveyQuestionTemplate;
+use App\Http\Requests\Concerns\ValidatesSurveyQuestions;
+use App\Http\Requests\Concerns\ValidatesTenantScope;
+use App\Services\ModelAuthorizer;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class StoreSurveyQuestionTemplateRequest extends FormRequest
 {
-    public function authorize(): bool
+    use ValidatesSurveyQuestions, ValidatesTenantScope;
+
+    protected const string TENANT_PERMISSION = 'surveys.create.padalinys';
+
+    protected const string GLOBAL_PERMISSION = 'surveys.create.*';
+
+    public function authorize(ModelAuthorizer $authorizer): bool
     {
-        return $this->user()->can('create', SurveyQuestionTemplate::class);
+        $tenantId = $this->input('tenant_id', $this->route('surveyQuestionTemplate')?->tenant_id);
+
+        return $tenantId !== null || $authorizer->allows($this->user(), static::GLOBAL_PERMISSION);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
-            // Null means the template is shared with every tenant.
-            'tenant_id' => ['nullable', 'exists:tenants,id'],
-
-            'title' => ['required', 'string', 'max:20', 'regex:/^[A-Za-z][A-Za-z0-9_]*$/'],
-            'type' => ['required', Rule::enum(SurveyQuestionType::class)],
-
-            'group_name' => ['required', 'array'],
-            'group_name.lt' => ['required', 'string', 'max:255'],
-            'group_name.en' => ['nullable', 'string', 'max:255'],
-
-            'question' => ['required', 'array'],
-            'question.lt' => ['required', 'string'],
-            'question.en' => ['nullable', 'string'],
-
-            'help' => ['nullable', 'array'],
-            'help.lt' => ['nullable', 'string'],
-            'help.en' => ['nullable', 'string'],
-
-            'options' => ['nullable', 'array', 'max:50'],
-            'options.*.code' => ['required', 'string', 'max:20', 'regex:/^[A-Za-z0-9_]+$/'],
-            'options.*.label' => ['required', 'array'],
-            'options.*.label.lt' => ['required', 'string', 'max:255'],
-            'options.*.label.en' => ['nullable', 'string', 'max:255'],
-
-            'is_required' => ['boolean'],
+            'tenant_id' => ['nullable', 'integer', 'exists:tenants,id', $this->tenantIdInAuthorizedScope(static::TENANT_PERMISSION)],
+            ...$this->questionRules(),
             'is_active' => ['boolean'],
             'order' => ['integer', 'min:0'],
         ];
+    }
+
+    /** @return list<\Closure(Validator): void> */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isEmpty()) {
+                $this->validateAnswerCodes($validator, $validator->validated());
+            }
+        }];
+    }
+
+    /** @return array<string, mixed> */
+    public function attributesForTemplate(): array
+    {
+        $attributes = $this->validated();
+
+        if (! SurveyQuestionType::from($attributes['type'])->hasOptions()) {
+            $attributes['options'] = null;
+        }
+
+        return $attributes;
     }
 }

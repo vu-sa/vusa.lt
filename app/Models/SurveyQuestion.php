@@ -11,12 +11,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One question belonging to one survey.
- *
- * Either copied from a SurveyQuestionTemplate (survey_question_template_id set, for
- * provenance) or written from scratch (null). Both are first-class — the whole point of
- * keeping the bank in vusa.lt is that a survey can mix them.
- *
  * @property string $id
  * @property string $survey_id
  * @property string|null $survey_question_template_id
@@ -64,11 +58,6 @@ class SurveyQuestion extends Model
     }
 
     /**
-     * Answer options normalised for the .lss builder.
-     *
-     * Tolerates half-filled rows from the admin UI: an option without a code or without any
-     * label is dropped rather than emitted as a broken answer row.
-     *
      * @return list<array{code: string, label: array<string, string>}>
      */
     public function normalizedOptions(): array

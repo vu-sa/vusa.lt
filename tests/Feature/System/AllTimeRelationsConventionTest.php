@@ -76,6 +76,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/GetResourceManagers.php' => ['->duties' => 1],
     // ModelAuthorizer supplies the tenants for the upsert permission.
     'app/Actions/GetTenantsForUpserts.php' => ['->tenants' => 1],
+    // Responsibility resolver selects the duties that approve surveys for this tenant.
+    'app/Actions/Surveys/GetSurveyApprovers.php' => ['->duties' => 1],
     // Duty record route.
     'app/Actions/GetUserAccessSummary.php' => ["'duties" => 1],
     // Duty merge audit event and log message.
@@ -164,6 +166,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Http/Requests/UpdateInstitutionSecretariesRequest.php' => ["'users'" => 1],
     // Translation placeholder for blocked tenants and validation against the user and duty tables.
     'app/Http/Requests/UpdateUserRequest.php' => ["'tenants'" => 1, "'users'" => 1, "'duties" => 1],
+    // Responsibility resolver selects the duties that approve surveys for this tenant.
+    'app/Actions/Surveys/GetSurveyApprovers.php' => ['->duties' => 1],
     // Duty record route.
     'app/Notifications/DutyExpiringNotification.php' => ["'duties" => 1],
     // Reservation participants come from reservation_user.

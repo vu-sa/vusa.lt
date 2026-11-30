@@ -11,101 +11,108 @@ use App\Http\Requests\UpdateSurveyQuestionTemplateRequest;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\SurveyQuestionTemplate;
-use App\Services\ModelAuthorizer as Authorizer;
+use App\Services\ModelAuthorizer;
+use App\Services\Surveys\SurveyQuestionTemplatePresenter;
 use App\Services\TanstackTableService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Inertia\Inertia;
 use Inertia\Response;
 
-/**
- * CRUD for the reusable survey question bank.
- */
 class SurveyQuestionTemplateController extends AdminController
 {
     use HandlesSoftDeletes, HasTanstackTables;
 
-    public function __construct(
-        public Authorizer $authorizer,
-        private TanstackTableService $tableService,
-    ) {}
+    public function __construct(private ModelAuthorizer $authorizer) {}
 
-    public function index(IndexSurveyQuestionTemplateRequest $request): Response
+    #[Authorize('viewAny', SurveyQuestionTemplate::class)]
+    public function index(IndexSurveyQuestionTemplateRequest $request, TanstackTableService $tables): Response
     {
-        $this->handleAuthorization('viewAny', SurveyQuestionTemplate::class);
-
-        $query = SurveyQuestionTemplate::query()->with('tenant');
-
+        $user = $request->user();
         $query = $this->applyTanstackFilters(
-            $query,
+            SurveyQuestionTemplate::query()->with('tenant'),
             $request,
-            $this->tableService,
-            ['title'],
-            ['applySortBeforePagination' => true],
+            $tables,
+            ['title', 'question'],
+            [
+                'tenantRelation' => 'tenant',
+                'permission' => 'surveys.read.padalinys',
+                'permissionOrInclude' => fn (Builder $query) => $query->orWhereNull('tenant_id'),
+            ],
         );
 
-        $templates = $query->paginate($request->input('per_page', 20))->withQueryString();
-
-        return $this->inertiaResponse('Admin/Surveys/IndexSurveyQuestionTemplate', [
-            'templates' => [
-                'data' => $templates->getCollection()->map(fn (SurveyQuestionTemplate $template): array => [
-                    ...$template->toFullArray(),
-                    'tenant' => $template->tenant?->shortname,
-                ]),
-                'meta' => [
-                    'total' => $templates->total(),
-                    'per_page' => $templates->perPage(),
-                    'current_page' => $templates->currentPage(),
-                    'last_page' => $templates->lastPage(),
-                    'from' => $templates->firstItem(),
-                    'to' => $templates->lastItem(),
-                ],
-            ],
+        return Inertia::render('Admin/Surveys/IndexSurveyQuestionTemplate', [
+            'templates' => SurveyQuestionTemplatePresenter::index($query->paginate($request->getPerPage())->withQueryString(), $user),
             'filters' => $request->getFilters(),
             'sorting' => $request->getSorting(),
+            'showDeleted' => $request->getShowDeleted(),
+            'deletedCount' => $this->getTrashedCount($query),
             'questionTypes' => SurveyQuestionType::options(),
+            'canCreate' => $user->can('create', SurveyQuestionTemplate::class),
         ]);
     }
 
-    public function create(): Response
+    #[Authorize('create', SurveyQuestionTemplate::class)]
+    public function create(Request $request): Response
     {
-        $this->handleAuthorization('create', SurveyQuestionTemplate::class);
-
-        return $this->inertiaResponse('Admin/Surveys/CreateSurveyQuestionTemplate', [
-            'assignableTenants' => GetTenantsForUpserts::execute('surveys.create.padalinys', $this->authorizer),
+        return Inertia::render('Admin/Surveys/CreateSurveyQuestionTemplate', [
+            'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'surveys.create.padalinys', $this->authorizer),
             'questionTypes' => SurveyQuestionType::options(),
+            'canShareGlobally' => $this->authorizer->allows($request->user(), 'surveys.create.*'),
         ]);
     }
 
+    #[Authorize('create', SurveyQuestionTemplate::class)]
     public function store(StoreSurveyQuestionTemplateRequest $request): RedirectResponse
     {
-        SurveyQuestionTemplate::create($request->validated());
+        // Authorized in StoreSurveyQuestionTemplateRequest: sharing requires global create scope.
+        SurveyQuestionTemplate::create($request->attributesForTemplate());
 
-        return $this->redirectToIndexWithSuccess('surveyQuestionTemplates', __('surveys.flash.template_created'));
+        return redirect()->route('surveyQuestionTemplates.index')
+            ->with('success', $this->entityMessage('created', 'surveyQuestionTemplate'));
     }
 
-    public function edit(SurveyQuestionTemplate $surveyQuestionTemplate): Response
+    #[Authorize('update', 'surveyQuestionTemplate')]
+    public function edit(Request $request, SurveyQuestionTemplate $surveyQuestionTemplate): Response
     {
-        $this->handleAuthorization('update', $surveyQuestionTemplate);
-
-        return $this->inertiaResponse('Admin/Surveys/EditSurveyQuestionTemplate', [
-            'template' => $surveyQuestionTemplate->toFullArray(),
-            'assignableTenants' => GetTenantsForUpserts::execute('surveys.update.padalinys', $this->authorizer),
+        return Inertia::render('Admin/Surveys/EditSurveyQuestionTemplate', [
+            'template' => SurveyQuestionTemplatePresenter::edit($surveyQuestionTemplate),
+            'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'surveys.update.padalinys', $this->authorizer),
             'questionTypes' => SurveyQuestionType::options(),
+            'canShareGlobally' => $this->authorizer->allows($request->user(), 'surveys.update.*'),
         ]);
     }
 
+    #[Authorize('update', 'surveyQuestionTemplate')]
     public function update(UpdateSurveyQuestionTemplateRequest $request, SurveyQuestionTemplate $surveyQuestionTemplate): RedirectResponse
     {
-        $surveyQuestionTemplate->update($request->validated());
+        // Authorized in UpdateSurveyQuestionTemplateRequest: sharing requires global update scope.
+        $surveyQuestionTemplate->update($request->attributesForTemplate());
 
-        return $this->redirectToIndexWithSuccess('surveyQuestionTemplates', __('surveys.flash.template_updated'));
+        return redirect()->route('surveyQuestionTemplates.index')
+            ->with('success', $this->entityMessage('updated', 'surveyQuestionTemplate'));
     }
 
+    #[Authorize('delete', 'surveyQuestionTemplate')]
     public function destroy(SurveyQuestionTemplate $surveyQuestionTemplate): RedirectResponse
     {
-        $this->handleAuthorization('delete', $surveyQuestionTemplate);
-
         $surveyQuestionTemplate->delete();
 
-        return $this->redirectToIndexWithSuccess('surveyQuestionTemplates', __('surveys.flash.template_deleted'));
+        return redirect()->route('surveyQuestionTemplates.index')
+            ->with('info', $this->entityMessage('deleted', 'surveyQuestionTemplate'));
+    }
+
+    #[Authorize('restore', 'surveyQuestionTemplate')]
+    public function restore(SurveyQuestionTemplate $surveyQuestionTemplate): RedirectResponse
+    {
+        return $this->restoreModel($surveyQuestionTemplate);
+    }
+
+    #[Authorize('forceDelete', 'surveyQuestionTemplate')]
+    public function forceDelete(SurveyQuestionTemplate $surveyQuestionTemplate): RedirectResponse
+    {
+        return $this->forceDeleteModel($surveyQuestionTemplate);
     }
 }

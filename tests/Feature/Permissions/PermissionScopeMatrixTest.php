@@ -36,6 +36,7 @@ use App\Models\ResourceCategory;
 use App\Models\Role;
 use App\Models\StudyProgram;
 use App\Models\StudySet;
+use App\Models\Survey;
 use App\Models\Tag;
 use App\Models\Task;
 use App\Models\Tenant;
@@ -79,6 +80,7 @@ function subjectIn(string $resource, Tenant $tenant): mixed
         'meetings' => Meeting::factory()->hasAttached(Institution::factory()->for($tenant))->create(),
         'calendars' => Calendar::factory()->create(['tenant_id' => $tenant->id]),
         'forms' => Form::factory()->create(['tenant_id' => $tenant->id]),
+        'surveys' => Survey::factory()->for($tenant)->create(),
         'banners' => Banner::factory()->create(['tenant_id' => $tenant->id]),
         'problems' => Problem::factory()->create(['tenant_id' => $tenant->id]),
         'studyPrograms' => StudyProgram::factory()->create(['tenant_id' => $tenant->id]),
@@ -116,6 +118,8 @@ describe('padalinys scope', function (): void {
         ['calendars', 'delete'],
         ['forms', 'update'],
         ['forms', 'delete'],
+        ['surveys', 'update'],
+        ['surveys', 'delete'],
         ['banners', 'update'],
         ['banners', 'delete'],
         ['problems', 'update'],
@@ -142,7 +146,7 @@ describe('padalinys scope', function (): void {
 
         expect(Gate::forUser($actor)->allows('view', subjectIn($resource, $this->tenantA)))->toBeTrue()
             ->and(Gate::forUser($actor)->allows('view', subjectIn($resource, $this->tenantB)))->toBeFalse();
-    })->with(['news', 'calendars', 'forms', 'banners', 'studyPrograms', 'quickLinks', 'studySets', 'pages', 'mailingLists']);
+    })->with(['news', 'calendars', 'forms', 'surveys', 'banners', 'studyPrograms', 'quickLinks', 'studySets', 'pages', 'mailingLists']);
 
     test('restores with delete and permanently deletes with forceDelete', function (string $resource, string $ability, string $action): void {
         $actor = actorGranted($this->tenantA, ["{$resource}.{$action}.padalinys"]);
@@ -152,6 +156,8 @@ describe('padalinys scope', function (): void {
     })->with([
         ['news', 'restore', 'delete'],
         ['news', 'forceDelete', 'forceDelete'],
+        ['surveys', 'restore', 'delete'],
+        ['surveys', 'forceDelete', 'forceDelete'],
         ['pages', 'restore', 'delete'],
         ['problems', 'restore', 'delete'],
         ['problems', 'forceDelete', 'forceDelete'],
@@ -185,6 +191,9 @@ describe('all (*) scope', function (): void {
         ['calendars', 'delete'],
         ['forms', 'update'],
         ['forms', 'delete'],
+        ['surveys', 'update'],
+        ['surveys', 'delete'],
+        ['surveys', 'forceDelete'],
         ['banners', 'update'],
         ['banners', 'delete'],
         ['problems', 'update'],
@@ -309,6 +318,8 @@ describe('no permission at all', function (): void {
         ['calendars', 'delete'],
         ['forms', 'update'],
         ['forms', 'delete'],
+        ['surveys', 'update'],
+        ['surveys', 'delete'],
         ['banners', 'update'],
         ['banners', 'delete'],
         ['problems', 'update'],

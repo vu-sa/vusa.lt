@@ -2,18 +2,7 @@
 
 namespace App\Enums;
 
-/**
- * The subset of LimeSurvey question types this integration can generate.
- *
- * Values are LimeSurvey's own one-character type codes and go straight into the `type`
- * column of the generated .lss document — do not rename them.
- *
- * Array types (F, A, ...) are intentionally absent: they need `subquestions` rows in the
- * .lss on top of `answers`, which is a second dimension the prototype does not model. Add
- * them by extending LimeSurveyLssBuilder, not by adding a case here alone.
- *
- * @typescript
- */
+/** @typescript */
 enum SurveyQuestionType: string
 {
     case ShortText = 'S';
@@ -33,19 +22,11 @@ enum SurveyQuestionType: string
         };
     }
 
-    /**
-     * Whether the question carries author-defined answer options.
-     *
-     * FivePoint does not: LimeSurvey renders the 1–5 scale itself.
-     */
     public function hasOptions(): bool
     {
         return in_array($this, [self::List, self::MultipleChoice], true);
     }
 
-    /**
-     * LimeSurvey 6+ addresses question types by theme name as well as type code.
-     */
     public function themeName(): string
     {
         return match ($this) {

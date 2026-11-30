@@ -20,6 +20,7 @@ class TestSeeder extends Seeder
         $this->call(RoleCentralStudentRepresentativeCoordinatorSeeder::class);
         $this->call(RoleResourceManagerSeeder::class);
         $this->call(RoleReservationHandlerSeeder::class);
+        $this->call(RoleSurveyApproverSeeder::class);
         $this->call(RoleCentralResourceManagerSeeder::class);
         $this->call(RolePageEditorSeeder::class);
         $this->call(RoleProblemEditorSeeder::class);

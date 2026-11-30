@@ -9,6 +9,7 @@ use App\Events\ApprovalFlowCompleted;
 use App\Events\ApprovalRequested;
 use App\Models\Approval;
 use App\Models\Pivots\ReservationResource;
+use App\Models\Survey;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
@@ -47,8 +48,8 @@ class ApprovalService
         ?int $approvedQuantity = null
     ): Approval {
         return DB::transaction(function () use ($approvable, $user, $decision, $notes, $step, $approvedQuantity): Approval {
-            if ($approvable instanceof ReservationResource) {
-                $locked = ReservationResource::query()->lockForUpdate()->findOrFail($approvable->getKey());
+            if ($approvable instanceof ReservationResource || $approvable instanceof Survey) {
+                $locked = $approvable->newQuery()->lockForUpdate()->findOrFail($approvable->getKey());
                 $approvable->setRawAttributes($locked->getAttributes(), true);
                 $approvable->unsetRelations();
             }
@@ -56,7 +57,9 @@ class ApprovalService
             $step ??= $approvable->currentApprovalStep();
 
             if (! $approvable->canBeApprovedBy($user, $step, $decision)) {
-                throw new \InvalidArgumentException('User cannot approve this item at the given step.');
+                throw new \InvalidArgumentException($approvable instanceof Survey
+                    ? __('surveys.flash.cannot_decide')
+                    : 'User cannot approve this item at the given step.');
             }
 
             if (! $approvable->isDecisionAllowed($decision)) {

@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 class GetTenantsForUpserts
 {
     /**
-     * Inertia callers compare the tenant type against strings.
+     * @return Collection<int, array{id: int, shortname: string, type: string|null}>
      */
     public static function execute(User $user, string $permission, ModelAuthorizer $authorizer): Collection
     {

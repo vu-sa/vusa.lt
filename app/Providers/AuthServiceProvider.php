@@ -10,6 +10,7 @@ use App\Models\InstitutionCheckIn;
 use App\Models\KnowledgeItem;
 use App\Models\KnowledgeSection;
 use App\Models\LearningStep;
+use App\Models\Survey;
 use App\Models\User;
 use App\Policies\FileableFilePolicy;
 use App\Policies\InstitutionCheckInPolicy;
@@ -51,7 +52,8 @@ class AuthServiceProvider extends ServiceProvider
         Gate::before(function (User $user, $ability, array $arguments) {
             // These policies enforce invariants even for super admins.
             if (($arguments[0] ?? null) === Goal::class || ($arguments[0] ?? null) instanceof Goal
-                || ($arguments[0] ?? null) instanceof LearningStep) {
+                || ($arguments[0] ?? null) instanceof LearningStep
+                || ($arguments[0] ?? null) instanceof Survey) {
                 return null;
             }
 

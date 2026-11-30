@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\GetTenantsForUpserts;
+use App\Actions\Surveys\DeleteSurvey;
+use App\Actions\Surveys\RequestSurveyApproval;
+use App\Actions\Surveys\SyncSurveyQuestions;
+use App\Actions\Surveys\UpdateSurvey;
 use App\Enums\SurveyQuestionType;
 use App\Enums\SurveyStatus;
 use App\Http\Controllers\AdminController;
@@ -16,214 +20,165 @@ use App\Jobs\PublishSurveyToLimeSurveyJob;
 use App\Jobs\SyncSurveyStatsJob;
 use App\Models\Survey;
 use App\Models\SurveyQuestionTemplate;
-use App\Services\ApprovalService;
 use App\Services\LimeSurvey\LimeSurveyClient;
-use App\Services\ModelAuthorizer as Authorizer;
+use App\Services\ModelAuthorizer;
+use App\Services\PostCreateRedirect;
+use App\Services\Surveys\SurveyAccessService;
+use App\Services\Surveys\SurveyPresenter;
+use App\Services\Surveys\SurveyQuestionTemplatePresenter;
 use App\Services\TanstackTableService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Inertia\Inertia;
 use Inertia\Response;
 
 class SurveyController extends AdminController
 {
     use HandlesSoftDeletes, HasTanstackTables;
 
-    public function __construct(
-        public Authorizer $authorizer,
-        private TanstackTableService $tableService,
-        private ApprovalService $approvalService,
-    ) {}
+    public function __construct(private ModelAuthorizer $authorizer) {}
 
-    public function index(IndexSurveyRequest $request): Response
+    #[Authorize('viewAny', Survey::class)]
+    public function index(IndexSurveyRequest $request, TanstackTableService $tables, SurveyAccessService $access): Response
     {
-        $this->handleAuthorization('viewAny', Survey::class);
-
-        $query = Survey::query()->with('tenant');
-
+        $user = $request->user();
         $query = $this->applyTanstackFilters(
-            $query,
+            Survey::query()->with('tenant')->withCount('questions'),
             $request,
-            $this->tableService,
+            $tables,
             ['name'],
-            ['applySortBeforePagination' => true],
+            [
+                'tenantRelation' => 'tenant',
+                'permission' => 'surveys.read.padalinys',
+                'permissionOrInclude' => fn (Builder $query) => $access->includePendingReviews($query, $user),
+            ],
         );
 
-        $deletedCount = $this->getTrashedCount($query);
-
-        $surveys = $query->paginate($request->input('per_page', 15))->withQueryString();
-
-        return $this->inertiaResponse('Admin/Surveys/IndexSurvey', [
-            'surveys' => [
-                'data' => $surveys->getCollection()->map(fn (Survey $survey): array => [
-                    ...$survey->toFullArray(),
-                    'tenant' => $survey->tenant?->shortname,
-                    'question_count' => $survey->questions()->count(),
-                ]),
-                'meta' => [
-                    'total' => $surveys->total(),
-                    'per_page' => $surveys->perPage(),
-                    'current_page' => $surveys->currentPage(),
-                    'last_page' => $surveys->lastPage(),
-                    'from' => $surveys->firstItem(),
-                    'to' => $surveys->lastItem(),
-                ],
-            ],
+        return Inertia::render('Admin/Surveys/IndexSurvey', [
+            'surveys' => SurveyPresenter::index($query->paginate($request->getPerPage())->withQueryString(), $user),
             'filters' => $request->getFilters(),
             'sorting' => $request->getSorting(),
-            'showDeleted' => $request->boolean('showDeleted', false),
-            'deletedCount' => $deletedCount,
+            'showDeleted' => $request->getShowDeleted(),
+            'deletedCount' => $this->getTrashedCount($query),
             'statusOptions' => SurveyStatus::options(),
+            'canCreate' => $user->can('create', Survey::class),
         ]);
     }
 
-    public function create(): Response
+    #[Authorize('create', Survey::class)]
+    public function create(Request $request): Response
     {
-        $this->handleAuthorization('create', Survey::class);
-
-        return $this->inertiaResponse('Admin/Surveys/CreateSurvey', [
-            'assignableTenants' => GetTenantsForUpserts::execute('surveys.create.padalinys', $this->authorizer),
+        return Inertia::render('Admin/Surveys/CreateSurvey', [
+            'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'surveys.create.padalinys', $this->authorizer),
         ]);
     }
 
-    public function store(StoreSurveyRequest $request): RedirectResponse
+    #[Authorize('create', Survey::class)]
+    public function store(StoreSurveyRequest $request, PostCreateRedirect $redirect): RedirectResponse
     {
         $survey = new Survey($request->validated());
-        $survey->status = SurveyStatus::Draft;
+        $survey->createdBy()->associate($request->user());
         $survey->save();
 
-        return $this->redirectWithSuccess('surveys.show', __('surveys.flash.created'), $survey->id);
+        return redirect($redirect->url($request->user(), $survey, 'surveys.show', 'view', 'surveys.index'))
+            ->with('success', $this->entityMessage('created', 'survey'));
     }
 
-    public function show(Survey $survey, LimeSurveyClient $client): Response
+    #[Authorize('view', 'survey')]
+    public function show(Request $request, Survey $survey, LimeSurveyClient $client): Response
     {
-        $this->handleAuthorization('view', $survey);
+        $survey->loadMissing(['tenant', 'questions', 'approvals.user']);
+        $templates = $request->user()->can('update', $survey)
+            ? SurveyQuestionTemplate::query()->availableTo($survey->tenant_id)->orderBy('order')->get()
+            : collect();
 
-        $survey->load(['tenant', 'questions', 'approvals.user']);
-
-        return $this->inertiaResponse('Admin/Surveys/ShowSurvey', [
-            'survey' => [
-                ...$survey->toFullArray(),
-                'tenant' => $survey->tenant?->toArray(),
-                'questions' => $survey->questions->map->toFullArray(),
-                'is_editable' => $survey->isEditable(),
-                'is_published' => $survey->isPublished(),
-                'approvals' => $survey->approvals->map(fn ($approval): array => [
-                    ...$approval->toArray(),
-                    'user' => $approval->user?->only(['id', 'name', 'profile_photo_path']),
-                ]),
-                'can_approve' => auth()->user() !== null && $survey->canBeApprovedBy(auth()->user()),
-            ],
+        return Inertia::render('Admin/Surveys/ShowSurvey', [
+            'survey' => SurveyPresenter::show($survey, $request->user()),
             'questionTypes' => SurveyQuestionType::options(),
-            'questionTemplates' => SurveyQuestionTemplate::query()
-                ->availableTo($survey->tenant_id)
-                ->orderBy('order')
-                ->get()
-                ->map->toFullArray(),
+            'questionTemplates' => SurveyQuestionTemplatePresenter::choices($templates),
             'limeSurveyConfigured' => $client->isConfigured(),
         ]);
     }
 
-    public function edit(Survey $survey): Response
+    #[Authorize('update', 'survey')]
+    public function edit(Request $request, Survey $survey): Response
     {
-        $this->handleAuthorization('update', $survey);
-
-        return $this->inertiaResponse('Admin/Surveys/EditSurvey', [
-            'survey' => $survey->toFullArray(),
-            'assignableTenants' => GetTenantsForUpserts::execute('surveys.update.padalinys', $this->authorizer),
+        return Inertia::render('Admin/Surveys/EditSurvey', [
+            'survey' => SurveyPresenter::edit($survey),
+            'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'surveys.update.padalinys', $this->authorizer),
         ]);
     }
 
-    public function update(UpdateSurveyRequest $request, Survey $survey): RedirectResponse
+    #[Authorize('update', 'survey')]
+    public function update(UpdateSurveyRequest $request, Survey $survey, UpdateSurvey $update, PostCreateRedirect $redirect): RedirectResponse
     {
-        $survey->update($request->validated());
+        $update->execute($survey, $request->user(), $request->validated());
+        $survey->refresh();
 
-        return $this->redirectWithSuccess('surveys.show', __('surveys.flash.updated'), $survey->id);
+        return redirect($redirect->url($request->user(), $survey, 'surveys.show', 'view', 'surveys.index'))
+            ->with('success', $this->entityMessage('updated', 'survey'));
     }
 
-    public function destroy(Survey $survey): RedirectResponse
+    #[Authorize('delete', 'survey')]
+    public function destroy(Request $request, Survey $survey, DeleteSurvey $delete): RedirectResponse
     {
-        $this->handleAuthorization('delete', $survey);
+        $delete->execute($survey, $request->user());
 
-        $survey->delete();
-
-        return $this->redirectToIndexWithSuccess('surveys', __('surveys.flash.deleted'));
+        return redirect()->route('surveys.index')->with('info', $this->entityMessage('deleted', 'survey'));
     }
 
-    /**
-     * Replace the survey's question list.
-     *
-     * The whole list arrives at once, so this deletes and rewrites rather than diffing —
-     * simpler, and safe because a published survey can never reach here (the policy stops
-     * it) and therefore no LimeSurvey state depends on the old rows.
-     */
-    public function syncQuestions(SyncSurveyQuestionsRequest $request, Survey $survey): RedirectResponse
+    #[Authorize('restore', 'survey')]
+    public function restore(Survey $survey): RedirectResponse
     {
-        DB::transaction(function () use ($request, $survey): void {
-            $survey->questions()->delete();
-
-            foreach ($request->validated('questions') as $order => $question) {
-                $type = SurveyQuestionType::from($question['type']);
-
-                $survey->questions()->create([
-                    'survey_question_template_id' => $question['survey_question_template_id'] ?? null,
-                    'group_name' => $question['group_name'],
-                    'title' => $question['title'],
-                    'type' => $type,
-                    'question' => $question['question'],
-                    'help' => $question['help'] ?? null,
-                    // Drop options that the type cannot use, so the .lss never carries
-                    // answer rows for a free-text question.
-                    'options' => $type->hasOptions() ? ($question['options'] ?? []) : null,
-                    'is_required' => $question['is_required'] ?? false,
-                    'order' => $order,
-                ]);
-            }
-        });
-
-        return $this->redirectBackWithSuccess(__('surveys.flash.questions_saved'));
+        return $this->restoreModel($survey);
     }
 
-    /**
-     * Submit the survey for approval.
-     */
-    public function requestApproval(Survey $survey): RedirectResponse
+    #[Authorize('forceDelete', 'survey')]
+    public function forceDelete(Request $request, Survey $survey, DeleteSurvey $delete): RedirectResponse
     {
-        $this->handleAuthorization('requestApproval', $survey);
+        try {
+            $delete->execute($survey, $request->user(), permanently: true);
+        } catch (QueryException $exception) {
+            report($exception);
 
-        if ($survey->questions()->count() === 0) {
-            return $this->redirectBackWithError(__('surveys.flash.no_questions'));
+            return back()->with('error', __('trash.blocked.has_related_records'));
         }
 
-        if ($survey->getApprovalFlow() === null) {
-            return $this->redirectBackWithError(__('surveys.flash.no_flow'));
-        }
-
-        $survey->forceFill(['status' => SurveyStatus::PendingApproval])->save();
-
-        $this->approvalService->requestApproval($survey);
-
-        return $this->redirectBackWithSuccess(__('surveys.flash.approval_requested'));
+        return back()->with('success', __('trash.permanently_deleted'));
     }
 
-    /**
-     * Retry a failed publish, or refresh the statistics of a live survey.
-     */
+    #[Authorize('update', 'survey')]
+    public function syncQuestions(SyncSurveyQuestionsRequest $request, Survey $survey, SyncSurveyQuestions $sync): RedirectResponse
+    {
+        $sync->execute($survey, $request->user(), $request->validated('questions'));
+
+        return back()->with('success', __('surveys.flash.questions_saved'));
+    }
+
+    #[Authorize('requestApproval', 'survey')]
+    public function requestApproval(Request $request, Survey $survey, RequestSurveyApproval $submit): RedirectResponse
+    {
+        $error = $submit->execute($survey, $request->user());
+
+        return $error === null
+            ? back()->with('success', __('surveys.flash.approval_requested'))
+            : back()->with('error', $error);
+    }
+
+    #[Authorize('resync', 'survey')]
     public function resync(Survey $survey): RedirectResponse
     {
-        $this->handleAuthorization('resync', $survey);
-
         if ($survey->isPublished()) {
             SyncSurveyStatsJob::dispatch($survey);
 
-            return $this->redirectBackWithInfo(__('surveys.flash.stats_queued'));
-        }
-
-        if ($survey->status !== SurveyStatus::Approved) {
-            return $this->redirectBackWithError(__('surveys.flash.not_approved'));
+            return back()->with('info', __('surveys.flash.stats_queued'));
         }
 
         PublishSurveyToLimeSurveyJob::dispatch($survey);
 
-        return $this->redirectBackWithInfo(__('surveys.flash.publish_queued'));
+        return back()->with('info', __('surveys.flash.publish_queued'));
     }
 }

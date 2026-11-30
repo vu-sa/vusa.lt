@@ -92,9 +92,13 @@ class ResponsibilityResolver
      *
      * @return SupportCollection<int, int>
      */
-    public function tenantIdsFor(User $user, ResponsibilityPurpose $purpose, bool $includeScheduled = false): SupportCollection
-    {
-        return $this->assignmentsReaching($user, $purpose, $includeScheduled)
+    public function tenantIdsFor(
+        User $user,
+        ResponsibilityPurpose $purpose,
+        bool $includeScheduled = false,
+        bool $requireLiveInstitution = false,
+    ): SupportCollection {
+        return $this->assignmentsReaching($user, $purpose, $includeScheduled, $requireLiveInstitution)
             ->where('scope_type', ResponsibilityScope::Tenant->value)
             ->pluck('scope_id')
             ->map(fn (string $id): int => (int) $id)
@@ -265,11 +269,15 @@ class ResponsibilityResolver
     /**
      * @return SupportCollection<int, array{scope_type: string|null, scope_id: string|null, duty_ids: list<string>}>
      */
-    private function assignmentsReaching(User $user, ResponsibilityPurpose $purpose, bool $includeScheduled = false): SupportCollection
-    {
-        $dutyIds = $includeScheduled
-            ? $user->current_or_upcoming_duties()->pluck('duties.id')->map(strval(...))->all()
-            : $this->currentDutyIds($user);
+    private function assignmentsReaching(
+        User $user,
+        ResponsibilityPurpose $purpose,
+        bool $includeScheduled = false,
+        bool $requireLiveInstitution = false,
+    ): SupportCollection {
+        $duties = $includeScheduled ? $user->current_or_upcoming_duties() : $user->current_duties();
+        $dutyIds = $duties->when($requireLiveInstitution, fn ($query) => $query->whereHas('institution'))
+            ->pluck('duties.id')->map(strval(...))->all();
 
         return $this->assignments($purpose)
             ->filter(fn (array $assignment): bool => array_intersect($assignment['duty_ids'], $dutyIds) !== [])
