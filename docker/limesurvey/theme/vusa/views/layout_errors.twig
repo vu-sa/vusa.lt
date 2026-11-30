@@ -2,7 +2,7 @@
 {# LimeSurvey passes the error at the top level from a survey and inside aSurveyInfo from elsewhere. #}
 {% set aErr = aError is defined ? aError : aSurveyInfo.aError|default({}) %}
 {% set bMissing = '404' in (aErr.error|default('') ~ ' ' ~ aErr.title|default('')) %}
-{% set sTitle = bMissing ? (bEn ? 'Survey not found' : 'Apklausa nerasta') : (aErr.error|default('') ~ ' ' ~ aErr.title|default(''))|trim|default(bEn ? 'Something went wrong' : 'Įvyko klaida') %}
+{% set sTitle = bMissing ? (bEn ? 'Survey not found' : 'Apklausa nerasta') : (aError is defined ? (bEn ? 'Survey unavailable' : 'Apklausa neprieinama') : (bEn ? 'Something went wrong' : 'Įvyko klaida')) %}
 <!DOCTYPE html>
 <html lang="{{ aSurveyInfo.htmllanguagecode }}" dir="{{ aSurveyInfo.dir }}" class="{{ aSurveyInfo.languagecode }} {{ aSurveyInfo.class.html }}" {{ aSurveyInfo.attr.html }}>
 <head>

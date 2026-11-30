@@ -131,7 +131,6 @@ beforeEach(function (): void {
         'public_url' => 'https://apklausos.test',
         'username' => 'rpcuser',
         'password' => 'secret',
-        'timezone' => 'Europe/Vilnius',
         'theme' => 'vusa',
     ]);
 
@@ -216,7 +215,7 @@ test('statistics close a survey once it has expired', function (): void {
     expect($survey->fresh()->status)->toBe(SurveyStatus::Active)
         ->and($survey->fresh()->response_stats)->toEqual(['completed' => 3, 'incomplete' => 1, 'total' => 4]);
 
-    $this->limeSurvey->surveys[$survey->limesurvey_survey_id]['properties']['expires'] = now()->subMinute()->format('Y-m-d H:i:s');
+    $this->limeSurvey->surveys[$survey->limesurvey_survey_id]['properties']['expires'] = now('UTC')->subMinute()->format('Y-m-d H:i:s');
 
     app()->call([new SyncSurveyStatsJob($survey->fresh()), 'handle']);
     expect($survey->fresh()->status)->toBe(SurveyStatus::Closed);

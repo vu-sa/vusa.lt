@@ -25,7 +25,7 @@
                                 <a href="{{ oSurvey.sSurveyUrl }}" lang="{{ getHtmlLangAttributeValue(oSurvey.language) }}">
                                     <span class="vu-list__text">
                                         <span class="vu-list__title">{{ oSurvey.localizedTitle }}</span>
-                                        <span class="vu-list__meta" lang="{{ aSurveyInfo.languagecode }}">{% if oSurvey['expires'] %}{{ bEn ? 'Open until' : 'Iki' }} {{ oSurvey['expires']|date('Y-m-d H:i') }}{% else %}{{ bEn ? 'No closing date' : 'Pabaigos data nenustatyta' }}{% endif %}</span>
+                                        <span class="vu-list__meta" lang="{{ aSurveyInfo.languagecode }}">{% if oSurvey['expires'] %}{{ bEn ? 'Open until' : 'Iki' }} {{ oSurvey['expires']|date('Y-m-d H:i', 'Europe/Vilnius') }}{% else %}{{ bEn ? 'No closing date' : 'Pabaigos data nenustatyta' }}{% endif %}</span>
                                     </span>
                                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
                                 </a>

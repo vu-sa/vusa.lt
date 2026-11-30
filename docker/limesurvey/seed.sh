@@ -24,7 +24,7 @@ docker compose exec -T limesurvey-db mariadb -ulimesurvey -plimesurvey limesurve
 REPLACE INTO lime_settings_global (stg_name, stg_value) VALUES
     ('RPCInterface', 'json'),
     ('defaultlang', 'lt'),
-    ('timeadjust', '+0 hours'),
+    ('displayTimezone', 'Europe/Vilnius'),
     ('defaulttheme', 'vusa'),
     ('restrictToLanguages', 'en lt'),
     ('sitename', 'VU SA apklausos'),

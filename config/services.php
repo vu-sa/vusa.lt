@@ -101,8 +101,6 @@ return [
         'public_url' => env('LIMESURVEY_PUBLIC_URL'),
         'username' => env('LIMESURVEY_RPC_USER'),
         'password' => env('LIMESURVEY_RPC_PASSWORD'),
-        // date.timezone of the LimeSurvey server, which stores times without a zone.
-        'timezone' => env('LIMESURVEY_TIMEZONE', 'Europe/Vilnius'),
         'theme' => env('LIMESURVEY_THEME', 'vusa'),
     ],
 

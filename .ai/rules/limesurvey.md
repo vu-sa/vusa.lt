@@ -21,7 +21,7 @@ The id is reserved and saved before the import, so `limesurvey_survey_id` does n
 ## Document format
 - Multiple choice options are `subquestions`; only list answers are `answers`.
 - Text is HTML and `{…}` runs as an expression: plain text goes through `LimeSurveyLssBuilder::text()`.
-- Times carry no zone (`LimeSurveyTime`, `LIMESURVEY_TIMEZONE`). An expired survey stays `active = Y`; `full_responses` counts unfinished rows too.
+- Times are UTC without a zone (`LimeSurveyTime`). An expired survey stays `active = Y`; `full_responses` counts unfinished rows too.
 
 ## Never reach the real server from a dev machine
 `LIMESURVEY_ENABLED` is off by default and refused on staging. The Docker service has its own fixed login, never `LIMESURVEY_RPC_*`.

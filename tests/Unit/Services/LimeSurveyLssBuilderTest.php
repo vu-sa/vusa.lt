@@ -218,8 +218,7 @@ describe('escaping', function (): void {
 });
 
 describe('survey settings', function (): void {
-    test('writes times in the timezone of the LimeSurvey server', function (): void {
-        config()->set('services.limesurvey.timezone', 'UTC');
+    test('writes times in UTC, which LimeSurvey compares against', function (): void {
         $survey = Survey::factory()->create(['starts_at' => '2026-12-01 10:00:00']);
         SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'title' => 'Q1']);
 
@@ -241,8 +240,8 @@ describe('survey settings', function (): void {
 
         expect((string) $row->anonymized)->toBe('Y');
         expect((string) $row->active)->toBe('N');
-        expect((string) $row->startdate)->toBe('2026-09-01 08:00:00');
-        expect((string) $row->expires)->toBe('2026-09-30 20:00:00');
+        expect((string) $row->startdate)->toBe('2026-09-01 05:00:00');
+        expect((string) $row->expires)->toBe('2026-09-30 17:00:00');
     });
 
     test('a non-anonymous survey is datestamped', function (): void {
