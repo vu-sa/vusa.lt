@@ -13,6 +13,18 @@
       actions-beside-title
       @action="handleRecordAction"
     >
+      <template v-if="survey.approvers" #fact-approvers>
+        <UsersFactList v-if="survey.approvers.length > 0" :users="survey.approvers" :inline-limit="2" />
+        <div v-else data-testid="no-approvers">
+          <p class="text-status-attention">
+            {{ $t('surveys.facts.no_approvers') }}
+          </p>
+          <p class="mt-0.5 text-xs font-normal text-muted-foreground">
+            {{ $t('surveys.facts.no_approvers_hint') }}
+          </p>
+        </div>
+      </template>
+
       <template v-if="hasAlert" #alert>
         <div
           v-if="isPublishFailed"
@@ -245,6 +257,7 @@ import {
 import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
 
+import UsersFactList from '@/Components/Avatars/UsersFactList.vue';
 import { RuledGrid } from '@/Components/Brand';
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, RecordNextActions, type RecordNextAction } from '@/Components/Patterns';
@@ -352,6 +365,10 @@ const recordFacts = computed<RecordFact[]>(() => {
       value: String(props.survey.questions.length),
     },
   );
+
+  if (props.survey.approvers) {
+    list.push({ key: 'approvers', label: $t('surveys.facts.approvers') });
+  }
 
   if (props.survey.is_published) {
     const stats = props.survey.response_stats;

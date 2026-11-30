@@ -68,6 +68,7 @@ function makeSurvey(overrides: Partial<SurveyDetail> = {}): SurveyDetail {
     is_editable: true,
     is_published: false,
     can_approve: false,
+    approvers: [],
     limesurvey_survey_id: null,
     limesurvey_url: null,
     sync_status: null,
@@ -136,6 +137,17 @@ describe('ShowSurvey', () => {
   function identityHeader() {
     return wrapper.get('[data-slot="record-identity"]');
   }
+
+  it('names the approvers, warns when there are none and drops them after the decision', async () => {
+    mountPage({ approvers: [{ id: 'u-1', name: 'Ona Onaitė', profile_photo_path: null }] });
+    expect(wrapper.text()).toContain('Ona Onaitė');
+
+    await wrapper.setProps({ survey: makeSurvey({ approvers: [] }) });
+    expect(wrapper.find('[data-testid="no-approvers"]').exists()).toBe(true);
+
+    await wrapper.setProps({ survey: makeSurvey({ status: SurveyStatus.Active, approvers: null }) });
+    expect(wrapper.find('[data-testid="no-approvers"]').exists()).toBe(false);
+  });
 
   it('points to adding the first question instead of a primary action on an empty draft', () => {
     mountPage({ status: SurveyStatus.Draft, questions: [] });

@@ -2,6 +2,7 @@
 
 namespace App\Services\Surveys;
 
+use App\Actions\Surveys\GetSurveyApprovers;
 use App\Enums\ApprovalDecision;
 use App\Enums\SurveyQuestionType;
 use App\Enums\SurveyStatus;
@@ -61,6 +62,7 @@ final class SurveyPresenter
      *     id: string, tenant_id: int, tenant: array{id: int, shortname: string}|null,
      *     name: string, description: string, welcome_text: string, starts_at: string|null, ends_at: string|null, is_anonymous: bool, is_listed: bool,
      *     status: SurveyStatus, submission: int, created_by_id: string|null, submitted_by_id: string|null, is_editable: bool, is_published: bool, can_approve: bool,
+     *     approvers: list<array{id: string, name: string, profile_photo_path: string|null}>|null,
      *     limesurvey_survey_id: int|null, limesurvey_url: string|null, sync_status: string|null, sync_error_message: string|null,
      *     response_stats: array{completed: int, incomplete: int, total: int}|null, stats_synced_at: string|null,
      *     questions: list<array{id: string, survey_question_template_id: string|null, group_name: array{lt: string, en: string}, title: string, type: SurveyQuestionType, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int}>,
@@ -92,6 +94,7 @@ final class SurveyPresenter
             'is_editable' => $survey->isEditable(),
             'is_published' => $survey->isPublished(),
             'can_approve' => $survey->canBeApprovedBy($user),
+            'approvers' => self::approvers($survey, $canUpdate ? $user : null),
             'limesurvey_survey_id' => $survey->limesurvey_survey_id,
             'limesurvey_url' => $survey->limesurvey_url,
             'sync_status' => $survey->sync_status,
@@ -111,6 +114,26 @@ final class SurveyPresenter
                 'resync' => $user->can('resync', $survey),
             ],
         ];
+    }
+
+    /**
+     * Null once nobody decides any more. A draft lists who could decide if the viewer submitted it.
+     *
+     * @return list<array{id: string, name: string, profile_photo_path: string|null}>|null
+     */
+    private static function approvers(Survey $survey, ?User $submitter): ?array
+    {
+        $users = match ($survey->status) {
+            SurveyStatus::Draft, SurveyStatus::Rejected => GetSurveyApprovers::ifSubmittedBy($survey, $submitter),
+            SurveyStatus::PendingApproval => GetSurveyApprovers::execute($survey),
+            default => null,
+        };
+
+        return $users?->map(fn (User $user): array => [
+            'id' => $user->id,
+            'name' => $user->name,
+            'profile_photo_path' => $user->profile_photo_path,
+        ])->values()->all();
     }
 
     /** @return array{id: string, tenant_id: int, name: array{lt: string, en: string}, description: array{lt: string, en: string}, welcome_text: array{lt: string, en: string}, starts_at: string|null, ends_at: string|null, is_anonymous: bool, is_listed: bool} */

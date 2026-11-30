@@ -59,6 +59,9 @@ return [
     ],
 
     'facts' => [
+        'approvers' => 'Can approve',
+        'no_approvers' => 'Nobody can approve it',
+        'no_approvers_hint' => 'Nobody else in this unit holds the “Survey approval” responsibility. Ask a platform administrator.',
         'period' => 'Period',
         'no_period' => 'Not set',
         'from_date' => 'From :date',

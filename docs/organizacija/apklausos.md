@@ -89,7 +89,8 @@ Atmestos apklausos puslapyje matoma tvirtintojo pastaba. Ankstesni sprendimai li
 | Kurti visiems padaliniams bendrus banko klausimus | Turintys apklausų teises visuose padaliniuose |
 | Ištrinti paskelbtą apklausą | Niekas: jos atsakymai lieka LimeSurvey |
 
-Jei padalinyje nėra kito žmogaus, galinčio tvirtinti, apklausos pateikti negalima.
+Apklausos puslapyje **Gali tvirtinti** rodo, kas gali priimti sprendimą. Sąraše nėra apklausos
+autoriaus ir to, kas ją pateikia. Jei jame nieko nėra, apklausos pateikti negalima.
 
 ## Pranešimai ir automatizavimas
 
@@ -97,6 +98,8 @@ Tvirtintojai gauna pranešimą ir užduotį. Atsakymų skaičius atnaujinamas ka
 ⋯ meniu veiksmu **Atnaujinti atsakymų skaičių**.
 
 ## Techninė informacija
+
+Visa sandara aprašyta kūrėjų puslapyje `/kurejams/apklausu-sistema`.
 
 Ryšys su LimeSurvey 7 veikia per „RemoteControl 2“ (JSON-RPC) ir įjungiamas `LIMESURVEY_ENABLED`.
 Vietinė aplinka paleidžiama `COMPOSE_PROFILES=limesurvey`, po to – `docker/limesurvey/seed.sh`.

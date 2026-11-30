@@ -148,6 +148,7 @@ export const developerGuide: GuideChapter = {
     { text: 'Užklausos kelias', link: '/kurejams/uzklausos-kelias' },
     { text: 'Pavyzdys: renginys', link: '/kurejams/pavyzdys-renginys' },
     { text: 'Pirmas pakeitimas', link: '/kurejams/pirmas-pakeitimas' },
+    { text: 'Apklausų sistema', link: '/kurejams/apklausu-sistema' },
   ],
 }
 

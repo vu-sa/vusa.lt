@@ -59,6 +59,9 @@ return [
     ],
 
     'facts' => [
+        'approvers' => 'Gali tvirtinti',
+        'no_approvers' => 'Nėra kam tvirtinti',
+        'no_approvers_hint' => 'Šiame padalinyje niekas kitas neina atsakomybės „Apklausų tvirtinimas“. Kreipkis į platformos administratorių.',
         'period' => 'Laikotarpis',
         'no_period' => 'Nenurodytas',
         'from_date' => 'Nuo :date',

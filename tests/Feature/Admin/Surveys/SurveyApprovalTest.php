@@ -118,6 +118,33 @@ test('an open survey review follows the current purpose holder into their task l
     asUser($original)->get(route('surveys.show', $this->survey))->assertForbidden();
 });
 
+test('the survey page names who can decide, leaving out the author and the submitter', function (): void {
+    $author = makeSurveySubmitter($this->tenant);
+    $colleague = makeSurveySubmitter($this->tenant);
+    $approver = makeSurveyApprover($this->tenant);
+    makeSurveyApprover(Tenant::factory()->create());
+    foreach ([$author, $colleague] as $user) {
+        grantPurpose($user->current_duties()->firstOrFail(), ResponsibilityPurpose::SurveyApproval);
+    }
+    $this->survey->forceFill(['created_by_id' => $author->id])->save();
+
+    $shows = fn (User $viewer, array $expected) => asUser($viewer)->get(route('surveys.show', $this->survey))
+        ->assertInertia(fn (Assert $page) => $page->where(
+            'survey.approvers',
+            fn ($approvers): bool => collect($approvers)->pluck('id')->sort()->values()->all() === collect($expected)->pluck('id')->sort()->values()->all(),
+        ));
+
+    $shows($author, [$colleague, $approver]);
+    $shows($colleague, [$approver]);
+
+    asUser($colleague)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+    $shows($author, [$approver]);
+
+    $this->survey->fresh()->forceFill(['status' => SurveyStatus::Approved])->save();
+    asUser($author)->get(route('surveys.show', $this->survey))
+        ->assertInertia(fn (Assert $page) => $page->where('survey.approvers', null));
+});
+
 test('a survey without questions cannot be submitted', function (): void {
     Event::fake([ApprovalRequested::class]);
     makeSurveyApprover($this->tenant);

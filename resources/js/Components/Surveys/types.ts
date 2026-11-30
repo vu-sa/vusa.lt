@@ -111,6 +111,8 @@ export interface SurveyDetail extends Omit<SurveyEdit, 'name' | 'description' | 
   is_editable: boolean;
   is_published: boolean;
   can_approve: boolean;
+  /** Null once nobody decides any more. */
+  approvers: { id: string; name: string; profile_photo_path: string | null }[] | null;
   limesurvey_survey_id: number | null;
   limesurvey_url: string | null;
   sync_status: string | null;
