@@ -9,7 +9,7 @@ use Illuminate\Validation\ValidationException;
 
 final class SurveyTemplateLinks
 {
-    public static function validate(array $sections, ?int $tenantId, array $sectionLinks = [], array $questionLinks = []): void
+    public static function validate(array $sections, ?int $tenantId, array $sectionLinks = [], array $questionLinks = [], ?string $exceptTemplateId = null): void
     {
         $requests = [];
 
@@ -26,6 +26,7 @@ final class SurveyTemplateLinks
 
         $versionIds = array_unique(array_column(array_column($requests, 'link'), 'version_id'));
         $templates = SurveyTemplate::query()->availableTo($tenantId)
+            ->when($exceptTemplateId, fn ($query, string $id) => $query->whereKeyNot($id))
             ->whereIn('id', SurveyTemplateVersion::query()->whereKey($versionIds)->select('survey_template_id'))
             ->orderBy('id')->sharedLock()->pluck('id');
         $versions = SurveyTemplateVersion::query()->whereKey($versionIds)->whereIn('survey_template_id', $templates)

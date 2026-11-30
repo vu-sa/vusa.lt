@@ -179,6 +179,25 @@ describe('ShowSurveyTemplate', () => {
     expect(editorForm().revision).toBe(7);
   });
 
+  it('does not publish or call itself saved when a colleague saved between the write and the reload', async () => {
+    mountPage({ kind: 'survey', revision: 5 });
+    await wrapper.get('[data-testid="template-settings-description"]').setValue('Mano tekstas');
+    const form = editorForm();
+    form.put.mockImplementationOnce((_url: string, options?: { onSuccess?: () => void; onFinish?: () => void }) => {
+      void wrapper.setProps({ revision: 7 } as never).then(() => {
+        options?.onSuccess?.();
+        options?.onFinish?.();
+      });
+    });
+
+    await wrapper.get('[data-testid="save-questions"]').trigger('click');
+    await flushPromises();
+    await wrapper.get('[data-testid="save-questions"]').trigger('click');
+
+    expect(form.revision).toBe(5);
+    expect(router.post).not.toHaveBeenCalled();
+  });
+
   it('publishes after confirmation, offers save-and-publish when editor has unsaved changes, and surfaces publish errors', async () => {
     mountPage({ is_dirty: true });
 
@@ -196,7 +215,7 @@ describe('ShowSurveyTemplate', () => {
 
     const form = editorForm();
     form.put.mockImplementationOnce((_url: string, options?: { onSuccess?: () => void }) => {
-      options?.onSuccess?.();
+      void wrapper.setProps({ revision: 6 } as never).then(() => options?.onSuccess?.());
     });
     vi.mocked(router.post).mockImplementationOnce(((_url: string, _data: unknown, options?: { onError?: (errors: Record<string, string>) => void }) => {
       options?.onError?.({ sections: 'Pridėk klausimų šiose skiltyse.' });
@@ -204,12 +223,12 @@ describe('ShowSurveyTemplate', () => {
     }) as never);
 
     await wrapper.get('[data-slot="confirm-dialog-action"]').trigger('click');
-    await nextTick();
+    await flushPromises();
 
     expect(form.put).toHaveBeenCalledWith(expect.stringContaining('/mocked-route/surveyTemplates.content'), expect.any(Object));
     expect(router.post).toHaveBeenCalledWith(
       expect.stringContaining('/mocked-route/surveyTemplates.publish'),
-      {},
+      { revision: 6 },
       expect.objectContaining({ preserveScroll: true }),
     );
     expect(wrapper.get('[data-testid="template-publish-error"]').text()).toContain('Pridėk klausimų šiose skiltyse.');

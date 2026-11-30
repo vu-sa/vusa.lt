@@ -156,8 +156,8 @@ test('draft saves allocate permanent keys and versions preserve them', function 
     $first = $template->fresh()->draft['sections'][0];
     expect(Str::isUlid($first['key']))->toBeTrue()
         ->and(Str::isUlid($first['questions'][0]['key']))->toBeTrue();
-    asUser($editor)->post($publishRoute)->assertSessionHasNoErrors();
-    asUser($editor)->postJson($publishRoute)->assertUnprocessable()->assertJsonValidationErrors('sections');
+    asUser($editor)->post($publishRoute, ['revision' => $template->fresh()->revision])->assertSessionHasNoErrors();
+    asUser($editor)->postJson($publishRoute, ['revision' => $template->fresh()->revision])->assertUnprocessable()->assertJsonValidationErrors('sections');
 
     $payload = surveyTemplateDraft(['id' => $first['key'], 'key' => 'different'], [
         'id' => $first['questions'][0]['key'],
@@ -173,7 +173,7 @@ test('draft saves allocate permanent keys and versions preserve them', function 
         ->where('draft.sections.0.id', $first['key'])
         ->where('draft.sections.0.questions.0.id', $first['questions'][0]['key'])
         ->where('latestVersion.author', $editor->name));
-    asUser($editor)->post($publishRoute)->assertSessionHasNoErrors();
+    asUser($editor)->post($publishRoute, ['revision' => $template->fresh()->revision])->assertSessionHasNoErrors();
 
     [$previous, $published] = $template->versions()->orderBy('number')->get()->all();
     expect($previous->tree['sections'][0])->toBe($first)
@@ -266,7 +266,7 @@ test('publishing rejects a blank draft or a draft with empty or unreachable sect
         asUser($editor)->put(route('surveyTemplates.content', $template), $payload)->assertSessionHasNoErrors();
     }
 
-    asUser($editor)->postJson(route('surveyTemplates.publish', $template))->assertUnprocessable()
+    asUser($editor)->postJson(route('surveyTemplates.publish', $template), ['revision' => $template->fresh()->revision])->assertUnprocessable()
         ->assertJsonPath('errors.sections.0', __($flash, ['sections' => $case === 'empty section' ? 'Skiltis' : 'Pabaiga']));
 
     expect($template->versions()->exists())->toBeFalse();
@@ -304,7 +304,7 @@ test('draft origins are validated for new nodes and preserved for existing nodes
     $edited = surveyTemplateDraft(['id' => $section['key']], ['id' => $section['questions'][0]['key'], 'template' => null]);
     $edited['revision'] = 1;
     asUser($editor)->put(route('surveyTemplates.content', $local), $edited)->assertSessionHasNoErrors();
-    asUser($editor)->post(route('surveyTemplates.publish', $local))->assertSessionHasNoErrors();
+    asUser($editor)->post(route('surveyTemplates.publish', $local), ['revision' => $local->fresh()->revision])->assertSessionHasNoErrors();
 
     expect($local->versions()->sole()->tree['sections'][0]['questions'][0]['origin'])->toBe($origin);
 });
@@ -397,7 +397,7 @@ test('creating a survey copies the published tree, remaps references and links e
     $template = SurveyTemplate::factory()->for($tenant)->survey()->create();
 
     asUser($editor)->put(route('surveyTemplates.content', $template), surveyTemplateBranchingDraft())->assertSessionHasNoErrors();
-    asUser($editor)->post(route('surveyTemplates.publish', $template))->assertSessionHasNoErrors();
+    asUser($editor)->post(route('surveyTemplates.publish', $template), ['revision' => $template->fresh()->revision])->assertSessionHasNoErrors();
     $version = $template->versions()->sole();
     asUser($editor)->post(route('surveys.store'), [
         'tenant_id' => $tenant->id,
@@ -647,8 +647,51 @@ test('publishing rejects overly long relevance expressions', function (): void {
 
     asUser($editor)->put(route('surveyTemplates.content', $template), surveyTemplateDraft(['questions' => $questions]))
         ->assertSessionHasNoErrors();
-    asUser($editor)->postJson(route('surveyTemplates.publish', $template))->assertUnprocessable()
+    asUser($editor)->postJson(route('surveyTemplates.publish', $template), ['revision' => $template->fresh()->revision])->assertUnprocessable()
         ->assertJsonPath('errors.sections.0', __('surveys.flash.relevance_too_long'));
 
     expect($template->versions()->exists())->toBeFalse();
+});
+
+test('publishing refuses a draft someone changed after the author saw it', function (): void {
+    $tenant = Tenant::query()->firstOrFail();
+    $editor = surveyTemplateEditor($tenant);
+    $template = SurveyTemplate::factory()->for($tenant)->survey()->create();
+    $seen = $template->revision;
+    $template->forceFill(['revision' => $seen + 1])->save();
+
+    asUser($editor)->post(route('surveyTemplates.publish', $template), ['revision' => $seen])->assertSessionHasErrors('revision');
+    expect($template->versions()->count())->toBe(0);
+});
+
+test('a reader is not sent the unpublished draft', function (): void {
+    $tenant = Tenant::query()->firstOrFail();
+    $shared = SurveyTemplate::factory()->survey()->create(['tenant_id' => null]);
+
+    asUser(surveyTemplateEditor($tenant))->get(route('surveyTemplates.show', $shared))
+        ->assertInertia(fn (Assert $page) => $page->where('can.update', false)->has('draft.sections', 0));
+});
+
+test('a template cannot be its own source', function (): void {
+    $tenant = Tenant::query()->firstOrFail();
+    $editor = surveyTemplateEditor($tenant);
+    $template = SurveyTemplate::factory()->for($tenant)->question()->published()->create();
+    $version = $template->latestVersion;
+
+    asUser($editor)->put(route('surveyTemplates.content', $template), [...surveyTemplateDraft(question: [
+        'template' => ['version_id' => $version->id, 'key' => $version->tree['sections'][0]['questions'][0]['key']],
+    ]), 'revision' => $template->revision])->assertSessionHasErrors('sections.0.questions.0.template');
+});
+
+test('whoever may create surveys in a padalinys can read what they would copy', function (): void {
+    [$home, $other] = Tenant::query()->limit(2)->get()->all();
+    $template = SurveyTemplate::factory()->for($other)->survey()->published()->create();
+    $user = makeUser($other);
+    $role = Role::firstOrCreate(['name' => 'Survey creator only', 'guard_name' => 'web']);
+    $role->syncPermissions(['surveys.create.padalinys']);
+    $user->current_duties()->firstOrFail()->assignRole($role);
+    $route = route('api.v1.admin.surveyTemplates.versions.show', [$template, $template->latestVersion]);
+
+    asUser($user)->getJson($route)->assertOk();
+    asUser(surveyTemplateEditor($home))->getJson($route)->assertForbidden();
 });

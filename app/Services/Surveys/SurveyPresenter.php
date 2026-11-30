@@ -65,7 +65,7 @@ final class SurveyPresenter
      * @return array{
      *     id: string, tenant_id: int, tenant: array{id: int, shortname: string}|null,
      *     name: string, description: string, welcome_text: string, starts_at: string|null, ends_at: string|null, is_anonymous: bool, is_listed: bool,
-     *     status: SurveyStatus, submission: int, author: array{id: string, name: string, profile_photo_path: string|null}|null, created_by_id: string|null, submitted_by_id: string|null, is_editable: bool, is_published: bool, can_approve: bool,
+     *     status: SurveyStatus, submission: int, content_revision: int, author: array{id: string, name: string, profile_photo_path: string|null}|null, created_by_id: string|null, submitted_by_id: string|null, is_editable: bool, is_published: bool, can_approve: bool,
      *     approvers: list<array{id: string, name: string, profile_photo_path: string|null}>|null,
      *     limesurvey_survey_id: int|null, limesurvey_url: string|null, sync_status: string|null, sync_error_message: string|null,
      *     response_stats: array{completed: int, incomplete: int, total: int}|null, stats_synced_at: string|null,
@@ -102,6 +102,7 @@ final class SurveyPresenter
             'is_listed' => $survey->is_listed,
             'status' => $survey->status,
             'submission' => $survey->submission,
+            'content_revision' => $survey->content_revision,
             'author' => $survey->createdBy === null ? null : self::person($survey->createdBy),
             'created_by_id' => $survey->created_by_id,
             'submitted_by_id' => $survey->submitted_by_id,

@@ -11,6 +11,7 @@ use App\Enums\SurveyScale;
 use App\Enums\SurveyTemplateKind;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\IndexSurveyTemplateRequest;
+use App\Http\Requests\PublishSurveyTemplateRequest;
 use App\Http\Requests\SaveSurveyTemplateDraftRequest;
 use App\Http\Requests\StoreSurveyTemplateRequest;
 use App\Http\Requests\UpdateSurveyTemplateRequest;
@@ -86,7 +87,7 @@ class SurveyTemplateController extends AdminController
         return Inertia::render('Admin/Surveys/ShowSurveyTemplate', [
             'template' => SurveyTemplatePresenter::meta($surveyTemplate),
             'kind' => $surveyTemplate->kind,
-            'draft' => SurveyTemplatePresenter::draft(SurveyTree::fromArray($surveyTemplate->draft)),
+            'draft' => SurveyTemplatePresenter::draft($can['update'] ? SurveyTree::fromArray($surveyTemplate->draft) : SurveyTree::fromArray(['sections' => []])),
             'revision' => $surveyTemplate->revision,
             'latestVersion' => $latest === null ? null : SurveyTemplatePresenter::versionSummary($latest),
             'versions' => SurveyTemplatePresenter::versions($surveyTemplate),
@@ -122,9 +123,9 @@ class SurveyTemplateController extends AdminController
     }
 
     #[Authorize('update', 'surveyTemplate')]
-    public function publish(Request $request, SurveyTemplate $surveyTemplate, PublishSurveyTemplate $publish): RedirectResponse
+    public function publish(PublishSurveyTemplateRequest $request, SurveyTemplate $surveyTemplate, PublishSurveyTemplate $publish): RedirectResponse
     {
-        $version = $publish->execute($surveyTemplate, $request->user());
+        $version = $publish->execute($surveyTemplate, $request->user(), $request->integer('revision'));
 
         return back()->with('success', __('surveys.flash.template_published', ['number' => $version->number]));
     }

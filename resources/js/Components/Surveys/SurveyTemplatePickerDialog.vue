@@ -196,6 +196,8 @@ function buildChoicesUrl(kind: PickerKind): string {
   return route('api.v1.admin.surveyTemplates.choices', params);
 }
 
+let pickSequence = 0;
+
 async function loadChoices(): Promise<void> {
   const token = ++fetchSequence;
   loading.value = true;
@@ -219,6 +221,7 @@ async function loadChoices(): Promise<void> {
 
 watch(open, (isOpen) => {
   if (!isOpen) {
+    pickSequence += 1;
     search.value = '';
     pickError.value = null;
     pickingVersionId.value = null;
@@ -298,12 +301,18 @@ async function pick(choice: SurveyTemplateChoice): Promise<void> {
   }
   pickingVersionId.value = choice.version_id;
   pickError.value = null;
+  const token = pickSequence;
 
   const url = route('api.v1.admin.surveyTemplates.versions.show', {
     surveyTemplate: choice.id,
     version: choice.version_id,
   });
   const result = await apiRequest<SurveyTemplateVersionPayload>(url);
+
+  // Closed meanwhile: the dialog may be open again for another section.
+  if (token !== pickSequence) {
+    return;
+  }
 
   if (!result.ok || !result.data) {
     pickingVersionId.value = null;

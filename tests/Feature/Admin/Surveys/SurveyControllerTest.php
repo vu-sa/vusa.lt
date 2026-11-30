@@ -859,3 +859,12 @@ test('sync answers malformed and repeated ids with a validation error', function
         surveySectionInput('second', [], ['id' => strtoupper($section->id)]),
     ]])->assertSessionHasErrors('sections.1.id');
 });
+
+test('sync refuses a tree based on an outdated copy instead of deleting what another tab added', function (): void {
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [...surveyTree([surveyQuestionInput('q', 'K1')]), 'revision' => 0])
+        ->assertSessionHasNoErrors();
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [...surveyTree([]), 'revision' => 0])
+        ->assertSessionHasErrors('revision');
+
+    expect($this->survey->questions()->count())->toBe(1)->and($this->survey->fresh()->content_revision)->toBe(1);
+});

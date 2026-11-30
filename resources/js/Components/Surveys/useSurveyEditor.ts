@@ -451,6 +451,11 @@ export function useSurveyEditor(options: UseSurveyEditorOptions) {
         if ((page as { props?: { flash?: { error?: string | null } } } | undefined)?.props?.flash?.error) {
           return;
         }
+        // Someone saved between our write and this reload: the rows shown are theirs, so ids cannot be matched by position.
+        if (options.revision !== undefined && toValue(options.revision) !== baseRevision + 1) {
+          form.setError('revision' as never, $t(editorKind.value === 'survey' ? 'surveys.validation.survey_revision' : 'surveys.validation.template_revision'));
+          return;
+        }
         const incoming = toValue(options.initialSections);
         const incomingSettings = toValue(options.initialSettings) ?? null;
         adoptServerIds(sections.value, savedLayout, incoming);
@@ -476,6 +481,7 @@ export function useSurveyEditor(options: UseSurveyEditorOptions) {
   }
 
   return {
+    currentRevision: () => baseRevision,
     editorKind,
     activeLocale,
     sections,

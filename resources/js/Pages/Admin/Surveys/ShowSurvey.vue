@@ -265,6 +265,8 @@ const questionsState = useSurveyEditor({
   scales: () => props.scales,
   editable: canEditQuestions,
   kind: 'survey',
+  revision: () => props.survey.content_revision,
+  extraPayload: (_settings, revision) => ({ revision }),
   onValidationError: () => {
     currentSection.value = 'questions';
   },

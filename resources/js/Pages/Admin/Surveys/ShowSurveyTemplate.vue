@@ -350,7 +350,7 @@ const overflowActions = computed<RecordAction[]>(() => {
 
 function postPublish(): void {
   publishError.value = null;
-  router.post(route('surveyTemplates.publish', props.template.id), {}, {
+  router.post(route('surveyTemplates.publish', props.template.id), { revision: editorState.currentRevision() }, {
     preserveScroll: true,
     onError: (errors) => {
       publishError.value = (errors as Record<string, string>).sections

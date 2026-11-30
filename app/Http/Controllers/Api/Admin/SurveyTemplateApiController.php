@@ -49,7 +49,7 @@ class SurveyTemplateApiController extends ApiController
         return $this->jsonSuccess(SurveyTemplateChoiceResource::collection($templates));
     }
 
-    #[Authorize('view', 'surveyTemplate')]
+    #[Authorize('useInSurvey', 'surveyTemplate')]
     public function showVersion(SurveyTemplate $surveyTemplate, SurveyTemplateVersion $version): JsonResponse
     {
         return $this->jsonSuccess([

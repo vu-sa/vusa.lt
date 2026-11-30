@@ -29,6 +29,7 @@ return new class extends Migration
 
             $table->string('status', 30)->default('draft');
             $table->unsignedInteger('submission')->default(0);
+            $table->unsignedInteger('content_revision')->default(0);
 
             $table->unsignedInteger('limesurvey_survey_id')->nullable()->unique();
             $table->string('limesurvey_url')->nullable();

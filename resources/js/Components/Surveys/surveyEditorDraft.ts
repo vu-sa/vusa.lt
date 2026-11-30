@@ -91,7 +91,10 @@ export function serverStateSignature(
   serverSections: readonly SurveySection[],
   serverSettings: SurveyTreeSettings | null | undefined,
 ): string {
-  return JSON.stringify({ sections: serverSections, settings: serverSettings ?? null });
+  // Without template names: renaming a template is no reason to drop someone's unsaved work.
+  return JSON.stringify({ sections: serverSections, settings: serverSettings ?? null }, (key, value) => (
+    key === 'template' && value ? { version_id: value.version_id, key: value.key } : value
+  ));
 }
 
 export function restoreEditorState(params: {

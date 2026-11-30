@@ -1,5 +1,5 @@
 import { router, useForm, usePage } from '@inertiajs/vue3';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 
@@ -48,6 +48,7 @@ function makeSurvey(overrides: Partial<SurveyDetail> = {}): SurveyDetail {
     is_listed: false,
     status: SurveyStatus.Draft,
     submission: 1,
+    content_revision: 0,
     created_by_id: 'user-1',
     submitted_by_id: null,
     is_editable: true,
@@ -314,12 +315,13 @@ describe('ShowSurvey', () => {
 
     const form = lastCreatedForm();
     form.put.mockImplementationOnce((_url: string, options?: { onSuccess?: () => void }) => {
-      options?.onSuccess?.();
+      void wrapper.setProps({ survey: makeSurvey({ content_revision: 1 }) } as never).then(() => options?.onSuccess?.());
     });
 
     const confirmButtons = wrapper.findAll('[data-slot="confirm-dialog-action"]');
     const saveAndSubmitButton = confirmButtons.find(btn => btn.text().includes('surveys.actions.save_and_submit'))!;
     await saveAndSubmitButton.trigger('click');
+    await flushPromises();
 
     expect(form.put).toHaveBeenCalledWith(
       expect.stringContaining('/mocked-route/surveys.syncQuestions'),

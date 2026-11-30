@@ -8,18 +8,23 @@ use App\Services\Surveys\SurveyTemplateLinks;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Enums\ActivityEvent;
 
 final readonly class SyncSurveyQuestions
 {
     public function __construct(private WriteSurveyTree $write) {}
 
-    /** @param array{sections: list<array<string, mixed>>} $tree */
+    /** @param array{sections: list<array<string, mixed>>, revision?: int} $tree */
     public function execute(Survey $survey, User $actor, array $tree): void
     {
         DB::transaction(function () use ($survey, $actor, $tree): void {
             $locked = Survey::query()->lockForUpdate()->findOrFail($survey->id);
             Gate::forUser($actor)->authorize('update', $locked);
+
+            if (isset($tree['revision']) && $locked->content_revision !== (int) $tree['revision']) {
+                throw ValidationException::withMessages(['revision' => __('surveys.validation.survey_revision')]);
+            }
 
             $sections = $tree['sections'];
             $questions = array_merge(...array_column($sections, 'questions'));
@@ -31,6 +36,7 @@ final readonly class SyncSurveyQuestions
 
             $before = $locked->questionOutline();
             $this->write->execute($locked, $sections, $existingSections, $existingQuestions);
+            $locked->increment('content_revision');
             $after = $locked->questionOutline();
 
             if ($before !== $after) {

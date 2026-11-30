@@ -69,8 +69,8 @@ return [
         'blank_survey' => 'Tuščia apklausa',
         'unavailable_cleared' => 'Pasirinktas šablonas šiame padalinyje nepasiekiamas, todėl atžymėtas.',
         'will_copy' => 'Bus nukopijuota: :sections, :questions',
-        'section_count' => '{1} :count skiltis|[2,9] :count skiltys|[10,*] :count skilčių',
-        'question_count' => '{1} :count klausimas|[2,9] :count klausimai|[10,*] :count klausimų',
+        'section_count' => ':count skiltis|:count skiltys|:count skilčių',
+        'question_count' => ':count klausimas|:count klausimai|:count klausimų',
         'prefill_conflict' => 'Kai kuriuos nustatymus jau pakeitei. Ar pakeisti juos šablono reikšmėmis?',
         'keep_mine' => 'Palikti mano',
         'use_template_values' => 'Pakeisti iš šablono',
@@ -561,6 +561,7 @@ return [
     'validation' => [
         'template_one_section' => 'Šablone turi būti tik viena skiltis.',
         'template_one_question' => 'Klausimo šablone turi būti vienas klausimas be rodymo sąlygų ir perėjimų.',
+        'survey_revision' => 'Apklausos klausimai pakeisti kitame lange. Įkelk juos iš naujo, kad neperrašytum pakeitimų.',
         'template_revision' => 'Šablonas jau pakeistas. Įkelk iš naujo ir bandyk dar kartą.',
         'template_unchanged' => 'Nuo :number versijos niekas nepasikeitė.',
         'template_stale_version' => 'Paskelbta naujesnė šablono versija. Pasirink šabloną dar kartą.',

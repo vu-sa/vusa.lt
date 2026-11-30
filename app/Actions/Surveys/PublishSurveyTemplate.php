@@ -15,11 +15,16 @@ use Illuminate\Validation\ValidationException;
 
 final class PublishSurveyTemplate
 {
-    public function execute(SurveyTemplate $template, User $actor): SurveyTemplateVersion
+    public function execute(SurveyTemplate $template, User $actor, int $revision): SurveyTemplateVersion
     {
-        return DB::transaction(function () use ($template, $actor): SurveyTemplateVersion {
+        return DB::transaction(function () use ($template, $actor, $revision): SurveyTemplateVersion {
             $locked = SurveyTemplate::query()->lockForUpdate()->findOrFail($template->id);
             Gate::forUser($actor)->authorize('update', $locked);
+
+            // Only what the author saw is published, not a colleague's later save.
+            if ($locked->revision !== $revision) {
+                throw ValidationException::withMessages(['revision' => __('surveys.validation.template_revision')]);
+            }
 
             $draft = SurveyTree::fromArray($locked->draft);
             $error = SurveyFlowValidation::check(new SurveyFlow(SurveyTreeModels::sections($draft)));

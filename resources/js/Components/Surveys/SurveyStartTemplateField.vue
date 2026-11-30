@@ -7,12 +7,12 @@
     >
       <NativeSelect
         id="survey-template"
-        :model-value="modelValue ?? ''"
+        :model-value="pendingVersionId ?? modelValue ?? ''"
         :options="selectOptions"
         :placeholder="$t('surveys.template.blank_survey')"
         placeholder-selectable
         placeholder-value=""
-        :disabled="loadingChoices"
+        :disabled="loadingChoices || loadingVersion"
         :error="Boolean(error)"
         data-testid="survey-template-select"
         @update:model-value="onSelectChange"
@@ -91,6 +91,9 @@ import type { SurveyTemplateChoice, SurveyTemplateVersionPayload, SurveyTreeSett
 
 const modelValue = defineModel<string | null>({ required: true });
 
+/** While true, the form must not be submitted: the choice and its settings change together. */
+const loadingVersion = defineModel<boolean>('loading', { default: false });
+
 const props = defineProps<{
   tenantId: number | null;
   error?: string;
@@ -109,6 +112,7 @@ const loadingChoices = ref(false);
 const clearedNotice = ref(false);
 const loadError = ref<string | null>(null);
 const copySummary = ref<string | null>(null);
+const pendingVersionId = ref<string | null>(null);
 let choicesSeq = 0;
 let versionSeq = 0;
 
@@ -154,16 +158,26 @@ async function loadChoices(tenantId: number | null): Promise<void> {
 }
 
 watch(() => props.tenantId, (tenantId) => {
+  versionSeq += 1;
+  pendingVersionId.value = null;
+  loadingVersion.value = false;
   void loadChoices(tenantId);
 }, { immediate: true });
 
+watch(() => props.error, (error) => {
+  if (error) {
+    void loadChoices(props.tenantId);
+  }
+});
+
 async function onSelectChange(raw: string | number | null | undefined): Promise<void> {
   const versionId = raw ? String(raw) : null;
+  const token = ++versionSeq;
   clearedNotice.value = false;
   loadError.value = null;
-  modelValue.value = versionId;
 
   if (!versionId) {
+    modelValue.value = null;
     copySummary.value = null;
     emit('cleared');
     return;
@@ -171,27 +185,29 @@ async function onSelectChange(raw: string | number | null | undefined): Promise<
 
   const choice = choices.value.find(item => item.version_id === versionId);
   if (!choice) {
-    copySummary.value = null;
     return;
   }
 
-  const token = ++versionSeq;
+  pendingVersionId.value = versionId;
+  loadingVersion.value = true;
   const result = await apiRequest<SurveyTemplateVersionPayload>(
     route('api.v1.admin.surveyTemplates.versions.show', {
       surveyTemplate: choice.id,
       version: choice.version_id,
     }),
   );
-  if (token !== versionSeq || modelValue.value !== versionId) {
+  if (token !== versionSeq) {
     return;
   }
+  pendingVersionId.value = null;
+  loadingVersion.value = false;
 
   if (!result.ok || !result.data) {
-    copySummary.value = null;
     loadError.value = result.message ?? $t('surveys.template.picker_pick_error');
     return;
   }
 
+  modelValue.value = versionId;
   const sectionsCount = result.data.tree.sections.length;
   const questionsCount = result.data.tree.sections.reduce((sum, sec) => sum + sec.questions.length, 0);
   copySummary.value = $t('surveys.template.will_copy', {

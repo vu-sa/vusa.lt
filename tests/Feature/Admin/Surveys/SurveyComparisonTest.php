@@ -39,7 +39,7 @@ test('an edit by the author shows, a later edit of the template does not', funct
     $draft = $this->template->draft;
     $draft['sections'][0]['questions'][0]['question'] = ['lt' => 'Šablono tekstas', 'en' => ''];
     $this->template->forceFill(['draft' => $draft])->save();
-    app(PublishSurveyTemplate::class)->execute($this->template, $this->admin);
+    app(PublishSurveyTemplate::class)->execute($this->template, $this->admin, $this->template->revision);
     $this->template->delete();
     $after = SurveyComparisonService::for($this->survey->fresh())->result();
 

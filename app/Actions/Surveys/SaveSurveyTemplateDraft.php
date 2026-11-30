@@ -29,7 +29,7 @@ final class SaveSurveyTemplateDraft
             $sectionKeys = $this->keys($sections, $existingSections);
             $questionKeys = $this->keys(array_merge(...array_column($sections, 'questions')), $existingQuestions);
 
-            SurveyTemplateLinks::validate($sections, $locked->tenant_id);
+            SurveyTemplateLinks::validate($sections, $locked->tenant_id, exceptTemplateId: $locked->id);
 
             $draft = SurveyTree::fromArray([
                 'settings' => $payload['settings'] ?? null,

@@ -20,6 +20,7 @@
     <SurveyStartTemplateField
       v-if="!isEditing"
       v-model="form.survey_template_version_id"
+      v-model:loading="templateLoading"
       :tenant-id="form.tenant_id"
       :error="form.errors.survey_template_version_id"
       :has-prefill-conflict="Boolean(pendingTemplateSettings)"
@@ -216,6 +217,7 @@ const touched = reactive({
   is_anonymous: false,
 });
 
+const templateLoading = ref(false);
 const pendingTemplateSettings = ref<SurveyTreeSettings | null>(null);
 
 function onDescriptionInput(value: string | number): void {
@@ -361,6 +363,9 @@ const fieldIds = {
 };
 
 function submit(): void {
+  if (templateLoading.value) {
+    return;
+  }
   emit('submit:form', form);
 }
 </script>

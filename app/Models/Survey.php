@@ -65,7 +65,7 @@ class Survey extends Model implements Approvable
 {
     use HasApprovals, HasFactory, HasTasks, HasTranslations, HasUlids, LogsModelActivity, SoftDeletes;
 
-    protected $attributes = ['status' => SurveyStatus::Draft->value, 'submission' => 0];
+    protected $attributes = ['status' => SurveyStatus::Draft->value, 'submission' => 0, 'content_revision' => 0];
 
     /** @var array<int, string> */
     public $translatable = ['name', 'description', 'welcome_text'];
@@ -76,6 +76,7 @@ class Survey extends Model implements Approvable
         return [
             'status' => SurveyStatus::class,
             'submission' => 'integer',
+            'content_revision' => 'integer',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'is_anonymous' => 'boolean',
