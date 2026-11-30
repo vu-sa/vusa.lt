@@ -2,126 +2,76 @@
 
 namespace App\Jobs;
 
+use App\Actions\Surveys\PublishSurvey;
 use App\Enums\SurveyStatus;
-use App\Services\LimeSurvey\LimeSurveyException;
 use App\Models\Survey;
 use App\Services\LimeSurvey\LimeSurveyClient;
-use App\Services\LimeSurvey\LimeSurveyLssBuilder;
-use Illuminate\Bus\Queueable;
+use App\Services\LimeSurvey\LimeSurveyException;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Foundation\Queue\Queueable;
 
-/**
- * Push an approved survey to LimeSurvey and take it live.
- *
- * Runs on a queue rather than inline because a slow or unreachable LimeSurvey must not
- * block the approver's request, and because the import is worth retrying.
- *
- * Retry safety matters more than usual here: import_survey creates a new survey every time
- * it succeeds, so a retry after a *later* step failed must not import a second copy. The
- * survey id is therefore persisted the instant it is known, and handle() resumes from
- * whatever stage the record shows.
- */
-class PublishSurveyToLimeSurveyJob implements ShouldQueue
+class PublishSurveyToLimeSurveyJob implements ShouldBeUnique, ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Queueable;
 
-    public $tries = 3;
+    public int $tries = 3;
 
-    public $timeout = 120;
+    public int $timeout = 120;
+
+    public int $uniqueFor = 900;
+
+    /** @var list<int> */
+    public array $backoff = [30, 120];
+
+    public bool $deleteWhenMissingModels = true;
 
     public function __construct(public Survey $survey)
     {
-        $this->queue = 'limesurvey';
+        $this->afterCommit();
     }
 
-    public function handle(LimeSurveyClient $client, LimeSurveyLssBuilder $builder): void
+    public function uniqueId(): string
     {
-        if (! $client->isConfigured()) {
-            $this->markFailed('LimeSurvey is not configured.');
+        return $this->survey->id;
+    }
+
+    public function handle(LimeSurveyClient $client, PublishSurvey $publish): void
+    {
+        if ($this->survey->status !== SurveyStatus::Approved) {
+            return;
+        }
+
+        $problem = match (true) {
+            ! $client->isConfigured() => __('surveys.publish_errors.not_configured'),
+            $this->survey->questions()->doesntExist() => __('surveys.publish_errors.no_questions'),
+            $this->survey->ends_at?->isPast() === true => __('surveys.publish_errors.already_ended'),
+            default => null,
+        };
+
+        if ($problem !== null) {
+            $this->survey->forceFill(['sync_status' => 'failed', 'sync_error_message' => $problem])->save();
 
             return;
         }
 
-        if ($this->survey->status === SurveyStatus::Active) {
-            return;
-        }
-
-        if ($this->survey->questions()->count() === 0) {
-            $this->markFailed('The survey has no questions.');
-
-            return;
-        }
-
-        $this->survey->forceFill(['sync_status' => 'syncing'])->save();
+        $this->survey->forceFill(['sync_status' => 'syncing', 'sync_error_message' => null])->save();
 
         try {
-            $surveyId = $this->survey->limesurvey_survey_id ?? $this->import($client, $builder);
+            $publish->execute($this->survey);
+        } catch (LimeSurveyException $exception) {
+            $this->survey->forceFill(['sync_error_message' => $exception->getMessage()])->save();
 
-            $client->setSurveyProperties($surveyId, array_filter([
-                'startdate' => $this->survey->starts_at?->format('Y-m-d H:i:s'),
-                'expires' => $this->survey->ends_at?->format('Y-m-d H:i:s'),
-                'anonymized' => $this->survey->is_anonymous ? 'Y' : 'N',
-            ]));
-
-            $client->activateSurvey($surveyId);
-
-            $this->survey->forceFill([
-                'status' => SurveyStatus::Active,
-                'sync_status' => 'synced',
-                'sync_error_message' => null,
-                'limesurvey_url' => $client->participationUrl($surveyId),
-            ])->save();
-
-            Log::info('Survey published to LimeSurvey', [
-                'survey_id' => $this->survey->id,
-                'limesurvey_survey_id' => $surveyId,
-            ]);
-        } catch (LimeSurveyException $e) {
-            // Rethrow so the queue retries; failed() records the terminal state.
-            $this->survey->forceFill(['sync_error_message' => $e->getMessage()])->save();
-
-            throw $e;
+            throw $exception;
         }
     }
 
-    /**
-     * Create the survey in LimeSurvey, persisting the id before anything else can fail.
-     *
-     * @throws LimeSurveyException
-     */
-    private function import(LimeSurveyClient $client, LimeSurveyLssBuilder $builder): int
+    public function failed(?\Throwable $exception): void
     {
-        $this->survey->loadMissing('questions');
-
-        $surveyId = $client->importSurvey($builder->build($this->survey));
-
-        $this->survey->forceFill(['limesurvey_survey_id' => $surveyId])->save();
-
-        return $surveyId;
-    }
-
-    private function markFailed(string $message): void
-    {
-        $this->survey->forceFill([
+        // Only approved surveys are waiting to be published; a late failure must not touch a live one.
+        Survey::query()->whereKey($this->survey->id)->where('status', SurveyStatus::Approved)->update([
             'sync_status' => 'failed',
-            'sync_error_message' => $message,
-        ])->save();
-
-        Log::warning('Survey publish aborted', [
-            'survey_id' => $this->survey->id,
-            'reason' => $message,
+            'sync_error_message' => $exception?->getMessage(),
         ]);
-    }
-
-    public function failed(\Throwable $exception): void
-    {
-        $this->survey->forceFill([
-            'sync_status' => 'failed',
-            'sync_error_message' => 'Job failed after '.$this->tries.' attempts: '.$exception->getMessage(),
-        ])->save();
     }
 }

@@ -8,34 +8,15 @@ use App\Models\SurveyQuestion;
 use XMLWriter;
 
 /**
- * Renders a Survey as a LimeSurvey .lss document.
- *
- * This exists because RemoteControl 2 has no add_question() and no add_answer(): surveys
- * can be created empty, but questions and answer options can only enter LimeSurvey through
- * an XML import. Since vusa.lt owns the question bank *and* must support freely authored
- * questions, generating the XML is the only route that supports both.
- *
- * The document is built with XMLWriter rather than string concatenation so that CDATA
- * escaping is handled in exactly one place — every value here is author-supplied text that
- * could otherwise close a CDATA section and corrupt the document.
- *
- * Structure follows the modern (LimeSurvey 4+) layout the LS7 importer expects: question
- * and group text live in *_l10ns sections keyed by language, not inline on the row. The
- * importer reads these sections in order and is tolerant of columns it does not know, but
- * not of missing linkage ids.
+ * Renders a Survey as a LimeSurvey .lss document: RemoteControl cannot add questions or answers,
+ * so an XML import is the only way in. Traps: `.ai/rules/limesurvey.md`.
  */
 class LimeSurveyLssBuilder
 {
-    /**
-     * Only needs to exceed the importer's legacy-mapping thresholds (it branches on
-     * < 145 and < 156 to rename old columns). Any modern value behaves identically.
-     */
-    private const int DB_VERSION = 620;
+    /** Above the importer's legacy column mapping. */
+    private const int DB_VERSION = 720;
 
-    /**
-     * Ids are local to the document — LimeSurvey remaps them all on import. They only have
-     * to be internally consistent.
-     */
+    /** Document-local ids; LimeSurvey remaps them. Subquestions share the question id space. */
     private int $nextQid = 1;
 
     private int $nextAid = 1;
@@ -148,9 +129,17 @@ class LimeSurveyLssBuilder
             'datestamp' => $survey->is_anonymous ? 'N' : 'Y',
             'ipaddr' => 'N',
             'refurl' => 'N',
-            'startdate' => $survey->starts_at?->format('Y-m-d H:i:s'),
-            'expires' => $survey->ends_at?->format('Y-m-d H:i:s'),
+            'startdate' => LimeSurveyTime::format($survey->starts_at),
+            'expires' => LimeSurveyTime::format($survey->ends_at),
+            'template' => config('services.limesurvey.theme'),
             'showwelcome' => 'Y',
+            'showprogress' => 'Y',
+            'allowprev' => 'Y',
+            'showxquestions' => 'N',
+            'showgroupinfo' => 'N',
+            'shownoanswer' => 'N',
+            // Saving for later asks for a name and an email, which an anonymous survey must not.
+            'allowsave' => 'N',
             'allowregister' => 'N',
             'listpublic' => 'N',
         ]]);
@@ -167,10 +156,10 @@ class LimeSurveyLssBuilder
             $rows[] = [
                 'surveyls_survey_id' => 1,
                 'surveyls_language' => $language,
-                'surveyls_title' => $survey->getTranslation('name', $language, false)
-                    ?: $survey->getTranslation('name', $languages[0], false),
-                'surveyls_description' => $survey->getTranslation('description', $language, false),
-                'surveyls_welcometext' => $survey->getTranslation('welcome_text', $language, false),
+                'surveyls_title' => $this->text($survey->getTranslation('name', $language, false)
+                    ?: $survey->getTranslation('name', $languages[0], false)),
+                'surveyls_description' => $this->text($survey->getTranslation('description', $language, false)),
+                'surveyls_welcometext' => $this->text($survey->getTranslation('welcome_text', $language, false)),
             ];
         }
 
@@ -200,7 +189,7 @@ class LimeSurveyLssBuilder
                 $l10nRows[] = [
                     'id' => count($l10nRows) + 1,
                     'gid' => $gid,
-                    'group_name' => $this->translatedGroupName($questions, $language, $name),
+                    'group_name' => $this->text($this->translatedGroupName($questions, $language, $name)),
                     'description' => '',
                     'language' => $language,
                 ];
@@ -236,6 +225,7 @@ class LimeSurveyLssBuilder
     private function writeQuestions(XMLWriter $writer, array $groups, array $languages, string $baseLanguage): void
     {
         $questionRows = [];
+        $subquestionRows = [];
         $questionL10ns = [];
         $answerRows = [];
         $answerL10ns = [];
@@ -270,9 +260,9 @@ class LimeSurveyLssBuilder
                     $questionL10ns[] = [
                         'id' => count($questionL10ns) + 1,
                         'qid' => $qid,
-                        'question' => $question->getTranslation('question', $language, false)
-                            ?: $question->getTranslation('question', $baseLanguage, false),
-                        'help' => $question->getTranslation('help', $language, false),
+                        'question' => $this->text($question->getTranslation('question', $language, false)
+                            ?: $question->getTranslation('question', $baseLanguage, false)),
+                        'help' => $this->text($question->getTranslation('help', $language, false)),
                         'script' => '',
                         'language' => $language,
                     ];
@@ -287,16 +277,50 @@ class LimeSurveyLssBuilder
                     ];
                 }
 
-                $sortOrder = 0;
+                $options = $question->normalizedOptions();
 
-                foreach ($question->normalizedOptions() as $option) {
+                // Multiple choice options are subquestions in LimeSurvey; only list answers are answers.
+                if ($question->type === SurveyQuestionType::MultipleChoice) {
+                    foreach ($options as $index => $option) {
+                        $subQid = $this->nextQid++;
+
+                        $subquestionRows[] = [
+                            'qid' => $subQid,
+                            'parent_qid' => $qid,
+                            'sid' => 1,
+                            'gid' => $gid,
+                            'type' => 'T',
+                            'title' => $option['code'],
+                            'mandatory' => 'N',
+                            'question_order' => $index + 1,
+                            'scale_id' => 0,
+                            'same_default' => 0,
+                            'relevance' => '1',
+                        ];
+
+                        foreach ($languages as $language) {
+                            $questionL10ns[] = [
+                                'id' => count($questionL10ns) + 1,
+                                'qid' => $subQid,
+                                'question' => $this->text($this->optionLabel($option, $language, $baseLanguage)),
+                                'help' => '',
+                                'script' => '',
+                                'language' => $language,
+                            ];
+                        }
+                    }
+
+                    $options = [];
+                }
+
+                foreach ($options as $index => $option) {
                     $aid = $this->nextAid++;
 
                     $answerRows[] = [
                         'aid' => $aid,
                         'qid' => $qid,
                         'code' => $option['code'],
-                        'sortorder' => $sortOrder++,
+                        'sortorder' => $index,
                         'assessment_value' => 0,
                         'scale_id' => 0,
                     ];
@@ -305,7 +329,7 @@ class LimeSurveyLssBuilder
                         $answerL10ns[] = [
                             'id' => count($answerL10ns) + 1,
                             'aid' => $aid,
-                            'answer' => $option['label'][$language] ?? $option['label'][$baseLanguage] ?? $option['code'],
+                            'answer' => $this->text($this->optionLabel($option, $language, $baseLanguage)),
                             'language' => $language,
                         ];
                     }
@@ -318,6 +342,7 @@ class LimeSurveyLssBuilder
         }
 
         $this->writeSection($writer, 'questions', $questionRows);
+        $this->writeSection($writer, 'subquestions', $subquestionRows);
         $this->writeSection($writer, 'question_l10ns', $questionL10ns);
 
         if ($answerRows !== []) {
@@ -328,6 +353,22 @@ class LimeSurveyLssBuilder
         if ($attributeRows !== []) {
             $this->writeSection($writer, 'question_attributes', $attributeRows);
         }
+    }
+
+    /**
+     * @param  array{code: string, label: array<string, string>}  $option
+     */
+    private function optionLabel(array $option, string $language, string $baseLanguage): string
+    {
+        return ($option['label'][$language] ?? '') ?: ($option['label'][$baseLanguage] ?? '') ?: $option['code'];
+    }
+
+    /** Our texts are plain; LimeSurvey renders HTML and evaluates `{…}` as an expression. */
+    private function text(?string $value): string
+    {
+        $escaped = nl2br(htmlspecialchars((string) $value, ENT_QUOTES | ENT_XML1, 'UTF-8'), false);
+
+        return str_replace(['{', '}'], ['&#123;', '&#125;'], $escaped);
     }
 
     /**

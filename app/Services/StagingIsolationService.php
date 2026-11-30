@@ -35,6 +35,7 @@ class StagingIsolationService
             ...$this->pushErrors(),
             ! $this->missing(config('services.umami.website_id')) ? 'UMAMI_WEBSITE_ID must be empty.' : null,
             config('services.mailman.enabled') === true ? 'MAILMAN_ENABLED must be false.' : null,
+            config('services.limesurvey.enabled') === true ? 'LIMESURVEY_ENABLED must be false.' : null,
         ]));
     }
 

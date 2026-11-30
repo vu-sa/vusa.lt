@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\LimeSurvey\LimeSurveyClient;
+use App\Services\LimeSurvey\LimeSurveyException;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -22,19 +23,18 @@ class LimeSurveyPingCommand extends Command
     {
         if (! $client->isConfigured()) {
             $this->error('LimeSurvey is not configured.');
-            $this->line('Set LIMESURVEY_URL, LIMESURVEY_RPC_USER and LIMESURVEY_RPC_PASSWORD in .env.');
+            $this->line('Set LIMESURVEY_ENABLED, LIMESURVEY_URL, LIMESURVEY_RPC_USER and LIMESURVEY_RPC_PASSWORD in .env.');
 
             return self::FAILURE;
         }
 
         $this->line('Endpoint: '.$client->endpoint());
 
-        $surveys = $client->listSurveys();
-
-        if ($surveys === null) {
-            $this->error('Could not list surveys. Check storage/logs/laravel.log for the reason.');
-            $this->line('Most common causes: the JSON-RPC interface is disabled in LimeSurvey');
-            $this->line('(Global settings -> Interfaces), or the credentials are wrong.');
+        try {
+            $surveys = $client->listSurveys();
+        } catch (LimeSurveyException $exception) {
+            $this->error($exception->getMessage());
+            $this->line('Check that Global settings -> Interfaces -> RPC interface is JSON-RPC and the login is right.');
 
             return self::FAILURE;
         }

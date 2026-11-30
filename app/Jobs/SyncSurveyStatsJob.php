@@ -5,57 +5,48 @@ namespace App\Jobs;
 use App\Enums\SurveyStatus;
 use App\Models\Survey;
 use App\Services\LimeSurvey\LimeSurveyClient;
-use Illuminate\Bus\Queueable;
+use App\Services\LimeSurvey\LimeSurveyException;
+use App\Services\LimeSurvey\LimeSurveyTime;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\SerializesModels;
+use Illuminate\Foundation\Queue\Queueable;
 
-/**
- * Pull aggregate response counters for one published survey.
- *
- * Counts only — individual responses are deliberately never copied into vusa.lt, so the
- * personal data stays in one system.
- *
- * Failures are silent by design: this only feeds a statistics panel, and LimeSurvey being
- * briefly unavailable should leave the last known numbers in place rather than blank them.
- */
+/** Counts only; the answers stay in LimeSurvey. A failed read keeps the last known numbers. */
 class SyncSurveyStatsJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Queueable;
 
-    public $tries = 2;
+    public int $tries = 2;
 
-    public $timeout = 60;
+    public int $timeout = 90;
 
-    public function __construct(public Survey $survey)
-    {
-        $this->queue = 'limesurvey';
-    }
+    public bool $deleteWhenMissingModels = true;
+
+    public function __construct(public Survey $survey) {}
 
     public function handle(LimeSurveyClient $client): void
     {
-        if (! $this->survey->isPublished()) {
+        $surveyId = $this->survey->limesurvey_survey_id;
+
+        if ($surveyId === null || ! $client->isConfigured() || ! $this->survey->isPublished()) {
             return;
         }
 
-        $summary = $client->getSummary($this->survey->limesurvey_survey_id);
-
-        if ($summary === null) {
+        try {
+            $remote = $client->findSurvey($surveyId, ['active', 'expires']);
+        } catch (LimeSurveyException) {
             return;
         }
 
-        $properties = $client->getSurveyProperties($this->survey->limesurvey_survey_id, ['active', 'expires']);
+        $attributes = [];
+        $summary = $client->getSummary($surveyId);
 
-        $attributes = [
-            'response_stats' => $summary,
-            'stats_synced_at' => now(),
-        ];
-
-        // LimeSurvey is the authority on whether the survey is still taking responses.
-        if (is_array($properties) && ($properties['active'] ?? null) === 'N' && $this->survey->status === SurveyStatus::Active) {
-            $attributes['status'] = SurveyStatus::Closed;
+        if ($summary !== null) {
+            $attributes = ['response_stats' => $summary, 'stats_synced_at' => now()];
         }
+
+        // LimeSurvey decides whether answers are accepted; an expired survey stays "active" there.
+        $open = ($remote['active'] ?? null) === 'Y' && LimeSurveyTime::parse($remote['expires'] ?? null)?->isPast() !== true;
+        $attributes['status'] = $open ? SurveyStatus::Active : SurveyStatus::Closed;
 
         $this->survey->forceFill($attributes)->save();
     }

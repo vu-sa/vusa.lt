@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\SurveyStatus;
 use App\Jobs\SyncSurveyStatsJob;
 use App\Models\Survey;
 use Illuminate\Console\Attributes\Description;
@@ -20,7 +21,8 @@ class SyncSurveyStatsCommand extends Command
     public function handle(): int
     {
         $surveys = Survey::query()
-            ->whereNotNull('limesurvey_survey_id')
+            ->where('status', SurveyStatus::Active)
+            ->oldest('stats_synced_at')
             ->limit((int) $this->option('limit'))
             ->get();
 
@@ -44,9 +46,8 @@ class SyncSurveyStatsCommand extends Command
             return self::SUCCESS;
         }
 
-        foreach ($surveys as $survey) {
-            SyncSurveyStatsJob::dispatch($survey);
-        }
+        $this->withProgressBar($surveys, fn (Survey $survey) => SyncSurveyStatsJob::dispatch($survey));
+        $this->newLine();
 
         $this->info(sprintf('Queued %d survey(s).', $surveys->count()));
 

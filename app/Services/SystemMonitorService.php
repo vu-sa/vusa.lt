@@ -11,6 +11,7 @@ use App\Services\Mailman\HyperkittyClient;
 use App\Services\Mailman\MailmanClient;
 use App\Services\Typesense\TypesenseManager;
 use App\Settings\DocumentDiscoverySettings;
+use App\Services\LimeSurvey\LimeSurveyClient;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -641,13 +642,9 @@ class SystemMonitorService
                 'status' => $spConfigured ? 'configured' : 'missing',
             ],
             'limesurvey' => [
-                'configured' => ! empty(config('services.limesurvey.url')) &&
-                              ! empty(config('services.limesurvey.username')),
+                'configured' => app(LimeSurveyClient::class)->isConfigured(),
                 'url' => config('services.limesurvey.url'),
-                'credentials_set' => ! empty(config('services.limesurvey.username')) &&
-                                   ! empty(config('services.limesurvey.password')),
-                'status' => (! empty(config('services.limesurvey.url')) &&
-                           ! empty(config('services.limesurvey.username'))) ? 'configured' : 'missing',
+                'status' => app(LimeSurveyClient::class)->isConfigured() ? 'configured' : 'missing',
             ],
             'mail' => [
                 'driver' => config('mail.default'),

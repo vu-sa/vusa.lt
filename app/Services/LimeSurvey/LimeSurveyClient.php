@@ -7,165 +7,179 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Client for the LimeSurvey 7 RemoteControl 2 interface (JSON-RPC v1).
- *
- * Written against Laravel's Http facade rather than the jsonrpcphp package the LimeSurvey
- * manual suggests: that package talks raw sockets, which cannot be faked in tests, and it
- * would be a new dependency for roughly eighty lines of code.
- *
- * Two deliberate behaviours:
- * - Reads (listSurveys, getSummary, getSurveyProperties) log and return null on failure.
- *   A statistics panel degrading to an empty state must never break an admin page.
- * - Writes (importSurvey, setSurveyProperties, activateSurvey) throw LimeSurveyException.
- *   These only run from a queued job the user triggered; failing silently would leave a
- *   survey that looks published but does not exist.
- *
- * Protocol notes, all of which are easy to get wrong:
- * - JSON-RPC **v1**: `params` is a positional array, not an object. Argument order matters.
- * - The Content-Type must be application/json; LimeSurvey answers with a 200 and an `error`
- *   member rather than an HTTP error status, so `$response->failed()` is not enough.
- * - Several methods signal failure inside a successful `result` — an array shaped
- *   `{status: "...", error_code: "..."}` instead of the value. That is checked centrally.
- * - The session key expires server-side. On ERR_INVALID_SESSION the cached key is dropped
- *   and the call retried exactly once.
+ * LimeSurvey 7 RemoteControl 2 (JSON-RPC v1: params are positional). Reads used for display return
+ * null on failure; everything publishing depends on throws. Traps: `.ai/rules/limesurvey.md`.
  */
 class LimeSurveyClient
 {
-    private const string SESSION_CACHE_KEY = 'limesurvey.session_key';
-
-    /** Comfortably under LimeSurvey's own session lifetime, so a cached key is not served past expiry. */
-    private const SESSION_TTL = 60 * 30;
+    /** Comfortably under LimeSurvey's own session lifetime. */
+    private const int SESSION_TTL = 60 * 30;
 
     private const int TIMEOUT = 30;
 
-    /**
-     * Whether the integration is configured at all. Staging and CI leave it empty.
-     */
     public function isConfigured(): bool
     {
-        return filled(config('services.limesurvey.url'))
+        return (bool) config('services.limesurvey.enabled')
+            && filled(config('services.limesurvey.url'))
             && filled(config('services.limesurvey.username'))
             && filled(config('services.limesurvey.password'));
     }
 
-    /**
-     * The RemoteControl endpoint, derived from the configured base URL.
-     */
     public function endpoint(): string
     {
         return rtrim((string) config('services.limesurvey.url'), '/').'/index.php/admin/remotecontrol';
     }
 
-    /**
-     * The public participation URL for a survey.
-     */
     public function participationUrl(int $surveyId): string
     {
-        return rtrim((string) config('services.limesurvey.url'), '/').'/index.php/'.$surveyId;
+        $base = config('services.limesurvey.public_url') ?: config('services.limesurvey.url');
+
+        return rtrim((string) $base, '/').'/index.php/'.$surveyId;
     }
 
     /**
-     * Surveys visible to the RPC user. Null when unreachable.
+     * @return list<array<string, mixed>>
      *
-     * @return list<array<string, mixed>>|null
+     * @throws LimeSurveyException
      */
-    public function listSurveys(): ?array
+    public function listSurveys(): array
     {
-        return $this->read('list_surveys', []);
+        try {
+            $surveys = $this->call('list_surveys', []);
+        } catch (LimeSurveyException $exception) {
+            // An empty instance is reported as an error status without an error code.
+            if (str_contains($exception->getMessage(), 'No surveys found')) {
+                return [];
+            }
+
+            throw $exception;
+        }
+
+        return is_array($surveys) ? array_values($surveys) : [];
     }
 
     /**
-     * Response counters for one survey.
-     *
-     * LimeSurvey returns every value as a string; they are normalised to ints here so
-     * callers and the frontend never have to care.
-     *
-     * @return array{completed: int, incomplete: int, full: int}|null
+     * @return array{completed: int, incomplete: int, total: int}|null
      */
     public function getSummary(int $surveyId): ?array
     {
         $summary = $this->read('get_summary', [$surveyId, 'all']);
 
-        if (! is_array($summary)) {
+        if (! is_array($summary) || ! isset($summary['completed_responses'])) {
             return null;
         }
 
         return [
-            'completed' => (int) ($summary['completed_responses'] ?? 0),
+            'completed' => (int) $summary['completed_responses'],
             'incomplete' => (int) ($summary['incomplete_responses'] ?? 0),
-            'full' => (int) ($summary['full_responses'] ?? 0),
+            // LimeSurvey's "full_responses" counts every row, unfinished ones included.
+            'total' => (int) ($summary['full_responses'] ?? 0),
         ];
     }
 
     /**
-     * Selected survey properties, e.g. ['active', 'expires', 'startdate'].
+     * Null means the survey does not exist; an unreachable LimeSurvey throws.
      *
      * @param  list<string>  $properties
      * @return array<string, mixed>|null
-     */
-    public function getSurveyProperties(int $surveyId, array $properties): ?array
-    {
-        $result = $this->read('get_survey_properties', [$surveyId, $properties]);
-
-        return is_array($result) ? $result : null;
-    }
-
-    /**
-     * Import a complete survey from an .lss document and return the new LimeSurvey id.
-     *
-     * The XML goes over the wire base64-encoded — LimeSurvey decodes it with
-     * base64_decode(chunk_split(...)) on the other side.
      *
      * @throws LimeSurveyException
      */
-    public function importSurvey(string $lssXml, ?string $newTitle = null): int
+    public function findSurvey(int $surveyId, array $properties): ?array
     {
-        $surveyId = $this->write('import_survey', [
-            base64_encode($lssXml),
-            'lss',
-            $newTitle,
-        ]);
+        try {
+            $result = $this->call('get_survey_properties', [$surveyId, $properties]);
+        } catch (LimeSurveyException $exception) {
+            if ($exception->errorCode === LimeSurveyException::INVALID_SURVEY) {
+                return null;
+            }
 
-        if (! is_numeric($surveyId)) {
-            throw new LimeSurveyException('LimeSurvey did not return a survey id from import_survey.');
+            throw $exception;
         }
 
-        return (int) $surveyId;
+        if (! is_array($result)) {
+            throw new LimeSurveyException('LimeSurvey returned invalid survey properties.', method: 'get_survey_properties');
+        }
+
+        return $result;
     }
 
     /**
-     * Update survey-level settings such as start/expiry dates and anonymity.
+     * @return list<array<string, mixed>> Questions and subquestions.
      *
-     * @param  array<string, mixed>  $properties
+     * @throws LimeSurveyException
+     */
+    public function listQuestions(int $surveyId): array
+    {
+        try {
+            $questions = $this->call('list_questions', [$surveyId]);
+        } catch (LimeSurveyException $exception) {
+            if (str_contains($exception->getMessage(), 'No questions found')) {
+                return [];
+            }
+
+            throw $exception;
+        }
+
+        return is_array($questions) ? array_values($questions) : [];
+    }
+
+    /**
+     * @return list<string>
+     *
+     * @throws LimeSurveyException
+     */
+    public function answerCodes(int $questionId): array
+    {
+        $result = $this->call('get_question_properties', [$questionId, ['answeroptions']]);
+        $options = is_array($result) ? ($result['answeroptions'] ?? []) : [];
+
+        return is_array($options) ? array_map(strval(...), array_keys($options)) : [];
+    }
+
+    /**
+     * LimeSurvey answers a taken id with a random one, so the caller must compare.
+     *
+     * @throws LimeSurveyException
+     */
+    public function importSurvey(string $lssXml, int $surveyId): int
+    {
+        $imported = $this->call('import_survey', [base64_encode($lssXml), 'lss', null, $surveyId]);
+
+        if (! is_numeric($imported)) {
+            throw new LimeSurveyException('LimeSurvey did not return a survey id.', method: 'import_survey');
+        }
+
+        return (int) $imported;
+    }
+
+    /**
+     * @param  array<string, string>  $properties
      *
      * @throws LimeSurveyException
      */
     public function setSurveyProperties(int $surveyId, array $properties): void
     {
-        $this->write('set_survey_properties', [$surveyId, $properties]);
+        $result = $this->call('set_survey_properties', [$surveyId, $properties]);
+
+        // Each field is saved on its own; a refused one is `false` or missing in a successful answer.
+        foreach (array_keys($properties) as $property) {
+            if (! is_array($result) || ($result[$property] ?? false) !== true) {
+                throw new LimeSurveyException("LimeSurvey did not save the survey setting {$property}.", method: 'set_survey_properties');
+            }
+        }
     }
 
     /**
-     * Take a survey live.
+     * Irreversible: LimeSurvey locks the questions of an active survey.
      *
-     * Irreversible in practice: LimeSurvey locks the question structure of an active
-     * survey, and deactivating archives the responses collected so far.
-     *
-     * @throws LimeSurveyException
-     */
-    public function activateSurvey(int $surveyId): void
-    {
-        $this->write('activate_survey', [$surveyId]);
-    }
-
-    /**
-     * Delete a survey. Only used to clean up after a failed publish.
+     * @param  array<string, string>  $settings
      *
      * @throws LimeSurveyException
      */
-    public function deleteSurvey(int $surveyId): void
+    public function activateSurvey(int $surveyId, array $settings): void
     {
-        $this->write('delete_survey', [$surveyId]);
+        $this->call('activate_survey', [$surveyId, $settings]);
     }
 
     // =========================================================================
@@ -179,33 +193,13 @@ class LimeSurveyClient
      */
     private function read(string $method, array $params): mixed
     {
-        if (! $this->isConfigured()) {
-            return null;
-        }
-
         try {
             return $this->call($method, $params);
-        } catch (\Throwable $e) {
+        } catch (LimeSurveyException $e) {
             Log::warning('LimeSurvey read failed', ['method' => $method, 'message' => $e->getMessage()]);
 
             return null;
         }
-    }
-
-    /**
-     * A call whose failure the caller must hear about.
-     *
-     * @param  list<mixed>  $params
-     *
-     * @throws LimeSurveyException
-     */
-    private function write(string $method, array $params): mixed
-    {
-        if (! $this->isConfigured()) {
-            throw new LimeSurveyException('LimeSurvey is not configured.', method: $method);
-        }
-
-        return $this->call($method, $params);
     }
 
     /**
@@ -217,10 +211,14 @@ class LimeSurveyClient
      */
     private function call(string $method, array $params): mixed
     {
+        if (! $this->isConfigured()) {
+            throw new LimeSurveyException('LimeSurvey is not configured.', method: $method);
+        }
+
         $result = $this->dispatch($method, array_merge([$this->sessionKey()], $params));
 
         if ($this->isExpiredSession($result)) {
-            Cache::forget(self::SESSION_CACHE_KEY);
+            Cache::forget($this->sessionCacheKey());
             $result = $this->dispatch($method, array_merge([$this->sessionKey()], $params));
         }
 
@@ -322,7 +320,7 @@ class LimeSurveyClient
      */
     private function sessionKey(): string
     {
-        $key = Cache::get(self::SESSION_CACHE_KEY);
+        $key = Cache::get($this->sessionCacheKey());
 
         if (is_string($key) && $key !== '') {
             return $key;
@@ -338,8 +336,14 @@ class LimeSurveyClient
             throw new LimeSurveyException('LimeSurvey refused the RPC credentials.', method: 'get_session_key');
         }
 
-        Cache::put(self::SESSION_CACHE_KEY, $key, self::SESSION_TTL);
+        Cache::put($this->sessionCacheKey(), $key, self::SESSION_TTL);
 
         return $key;
+    }
+
+    /** Keyed by server and user, so a changed .env never reuses another server's session. */
+    private function sessionCacheKey(): string
+    {
+        return 'limesurvey.session.'.sha1($this->endpoint().'|'.config('services.limesurvey.username'));
     }
 }
