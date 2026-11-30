@@ -1,0 +1,7 @@
+{% set bEn = aSurveyInfo.languagecode == 'en' %}
+<footer role="contentinfo" class="vu-footer">
+    <div class="vu-footer__inner">
+        <span>{{ bEn ? 'Vilnius University Students’ Representation' : 'Vilniaus universiteto Studentų atstovybė' }}</span>
+        <a href="https://www.vusa.lt/{{ bEn ? 'en' : 'lt' }}">vusa.lt</a>
+    </div>
+</footer>

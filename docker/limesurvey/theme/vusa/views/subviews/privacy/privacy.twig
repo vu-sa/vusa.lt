@@ -1,0 +1,12 @@
+{# Vanilla's note without the access-code paragraph: we never create participant codes. #}
+<div class="{{ aSurveyInfo.class.privacycontainer }} vu-privacy" {{ aSurveyInfo.attr.privacycontainer }}>
+    {% if aSurveyInfo.options.hideprivacyinfo == "off" and aSurveyInfo.anonymized == "Y" %}
+        <p class="vu-privacy__head">{{ gT("This survey is anonymous.") }}</p>
+        <p>{{ gT("The record of your survey responses does not contain any identifying information about you, unless a specific survey question explicitly asked for it.") }}</p>
+    {% endif %}
+    {% if aSurveyInfo.showsurveypolicynotice == 1 %}
+        {{ include('./subviews/privacy/privacy_text.twig') }}
+    {% elseif aSurveyInfo.showsurveypolicynotice == 2 %}
+        {{ include('./subviews/privacy/privacy_modal.twig') }}
+    {% endif %}
+</div>

@@ -1,0 +1,9 @@
+{% if aSurveyInfo.alanguageChanger.show == true %}
+    {% set aLCD = aSurveyInfo.alanguageChanger.datas %}
+    {% for value, lang in aLCD.aListLang %}
+        <li class="ls-no-js-hidden form-change-lang vu-lang">
+            <a href="#" data-limesurvey-lang="{{ value }}" lang="{{ value }}" title="{{ lang }}" class="ls-language-link{% if value == aLCD.sSelected %} is-current{% endif %}"{% if value == aLCD.sSelected %} aria-current="true"{% endif %}>{{ value|upper }}</a>
+        </li>
+    {% endfor %}
+{% endif %}
+{{ registerScript("BasicThemeScripts-TopLanguageChanger", "basicThemeScripts.initTopMenuLanguageChanger('.ls-language-link ', 'form#limesurvey'); ", "POS_POSTSCRIPT") }}

@@ -278,6 +278,7 @@ services:
             PUBLIC_URL: 'http://localhost:${FORWARD_LIMESURVEY_PORT:-8096}'
             TZ: Europe/Vilnius
         volumes:
+            - './docker/limesurvey/php.ini:/usr/local/etc/php/conf.d/vusa.ini:ro'
             - 'sail-limesurvey-upload:/var/www/html/upload'
             - './docker/limesurvey/theme/vusa:/var/www/html/upload/themes/survey/vusa:ro'
         depends_on:

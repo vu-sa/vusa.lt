@@ -1,0 +1,7 @@
+{% if aSurveyInfo.showprogress == 'Y' and aSurveyInfo.format != 'A' and not aSurveyInfo.aCompleted and aSurveyInfo.include_content == 'main' %}
+    {% set progressValue = aSurveyInfo.progress.value %}
+    <aside class="vu-progress">
+        <div class="visually-hidden">{{ sprintf(gT('You have completed %s%% of this survey'), progressValue) }}</div>
+        <div class="vu-progress__track" aria-hidden="true"><div class="vu-progress__bar" style="width: {{ progressValue }}%"></div></div>
+    </aside>
+{% endif %}

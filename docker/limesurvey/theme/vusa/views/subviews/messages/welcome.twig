@@ -1,0 +1,8 @@
+<div id="{{ aSurveyInfo.id.welcomecontainer }}" class="{{ aSurveyInfo.class.welcomecontainer }} vu-welcome" {{ aSurveyInfo.attr.welcomecontainer }}>
+    <div class="vu-hero">
+        <p class="vu-eyebrow">{{ aSurveyInfo.languagecode == 'en' ? 'Survey' : 'Apklausa' }}</p>
+        <h1 class="{{ aSurveyInfo.class.surveyname }} vu-display" {{ aSurveyInfo.attr.surveyname }}>{{ processString(aSurveyInfo.name,1) }}</h1>
+        <div class="{{ aSurveyInfo.class.description }} vu-lead" {{ aSurveyInfo.attr.description }}>{{ processString(aSurveyInfo.description,1) }}</div>
+    </div>
+    <div class="{{ aSurveyInfo.class.welcome }} vu-prose" {{ aSurveyInfo.attr.welcome }}>{{ processString(aSurveyInfo.welcome,1) }}</div>
+</div>
