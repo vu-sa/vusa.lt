@@ -5,7 +5,9 @@ last_reviewed: 2026-11-30
 tests:
   - tests/Feature/Admin/Surveys/SurveyControllerTest.php
   - tests/Feature/Admin/Surveys/SurveyApprovalTest.php
-  - tests/Feature/Admin/Surveys/SurveyQuestionTemplateControllerTest.php
+  - tests/Feature/Admin/Surveys/SurveyTemplateControllerTest.php
+  - tests/Feature/Admin/Surveys/SurveyComparisonTest.php
+  - tests/Unit/Support/SurveyComparisonTest.php
   - tests/Feature/Admin/Surveys/PublishSurveyToLimeSurveyJobTest.php
   - tests/Feature/Api/Admin/SurveyApiControllerTest.php
   - tests/Feature/Api/Admin/SurveyResultApiControllerTest.php
@@ -22,11 +24,11 @@ tests:
 patvirtina, o atsakymai renkami LimeSurvey sistemoje. Platforma atsakymų nesaugo: rezultatai
 parodomi gavus juos iš LimeSurvey tuo metu, kai jie atveriami.
 
-Apklausų sąrašas pasiekiamas adresu `/mano/surveys`, o klausimų bankas – `/mano/surveyQuestionTemplates`.
+Apklausų sąrašas pasiekiamas adresu `/mano/surveys`, o šablonai – `/mano/surveyTemplates`.
 
 <ChangelogNote date="2026-11-30" title="Apklausos">
 
-Naujos skiltys **Apklausos** ir **Klausimų bankas** darbo srityje **Organizacija**.
+Naujos skiltys **Apklausos** ir **Šablonai** darbo srityje **Organizacija**.
 
 </ChangelogNote>
 
@@ -70,8 +72,8 @@ Jei paskelbti nepavyksta, apklausa lieka patvirtinta, o jos puslapyje rodoma kla
 
 Prie pasirinkimų galima leisti įrašyti savo atsakymą (**Kita**). Skalei yra paruošti sutikimo,
 pasitenkinimo, dažnumo ir kokybės variantai; jų tekstai nukopijuojami į klausimą, todėl juos galima
-keisti. **Neturiu nuomonės** į vidurkį neįskaičiuojama. Klausimų ir atsakymų kodai sukuriami automatiškai. Jei klausimas pridedamas iš banko,
-į apklausą nukopijuojamas jo tekstas, todėl vėlesni banko pakeitimai apklausos nekeičia.
+keisti. **Neturiu nuomonės** į vidurkį neįskaičiuojama. Klausimų ir atsakymų kodai sukuriami automatiškai. Jei klausimas pridedamas iš šablono,
+jis nukopijuojamas, todėl vėlesni šablono pakeitimai apklausos nekeičia.
 
 Šalia LT ir EN jungiklio rodoma, kiek laukų ta kalba neužpildyta, o prie kiekvieno klausimo – kiek
 trūksta jame. Skaičiuojami skilčių pavadinimai, klausimai, teiginiai ir atsakymų variantai, o skilties
@@ -79,6 +81,35 @@ trūksta jame. Skaičiuojami skilčių pavadinimai, klausimai, teiginiai ir atsa
 kalba, jei jis įrašytas. Privaloma tik lietuvių kalba.
 
 Visi tekstai yra paprasti: HTML žymos ir `{…}` respondentui rodomi taip, kaip įrašyti.
+
+### Šablonai {#sablonai}
+
+<ChangelogNote date="2026-11-30" title="Šablonai">
+
+Klausimus, skiltis ir visas apklausas galima kurti iš šablonų ir palyginti su jais.
+
+</ChangelogNote>
+
+Šablonas gali būti **klausimas**, **skiltis** arba **visa apklausa**. Jis priklauso padaliniui arba yra
+bendras visiems. Šablono turinys keičiamas jo puslapyje, o kitiems tampa prieinamas paspaudus
+**Paskelbti versiją**. Paskelbta versija nebesikeičia: pakeitus šabloną, skelbiama nauja.
+
+Iš šablono turinys nukopijuojamas, ir viską galima keisti: tekstus, atsakymus, sąlygas, tvarką. Ryšys su
+šablonu išlieka, kol klausimas ar skiltis neištrinami, net perkėlus juos į kitą skiltį ar pakeitus
+apklausos padalinį. Apklausoje rodoma, iš kurio šablono ir versijos kas paimta, o šablono skirtuke
+**Naudojama** – kur jis panaudotas. Panaudoto šablono visam laikui ištrinti negalima.
+
+Paskelbus naujesnę versiją, apklausa lieka su sava, o jos puslapyje apie tai pranešama.
+
+### Palyginimas su šablonu {#palyginimas}
+
+Apklausos puslapyje rodoma, kiek klausimų ir skilčių pakeista, pridėta, pašalinta ar perkelta, o skirtuke
+**Klausimai** galima įjungti **Palyginimas su šablonu**. Tą patį mato ir tvirtintojas, taip pat sprendimo
+lange. Atskirai įspėjama, jei šablone apklausa anoniminė, o čia anonimiškumas išjungtas.
+
+Lyginama su ta versija, iš kurios apklausa sukurta, todėl vėlesni šablono pakeitimai autoriui
+nepriskiriami. Pavadinimas, datos, padalinys ir viešas sąrašas nelyginami. Nepakeista apklausa vis tiek
+tvirtinama.
 
 ### Skiltys {#skiltys}
 
@@ -141,8 +172,9 @@ apklausa sąraše nerodoma, bet ją gali pildyti kiekvienas, turintis nuorodą. 
 
 ## Veiksmai
 
-1. Paspausk **Nauja apklausa** ir įrašyk pavadinimą, padalinį, datas ir privatumo nuostatas.
-2. Skirtuke **Klausimai** pridėk klausimų arba pasirink juos iš banko. Jei reikia, pridėk skilčių ir sąlygų.
+1. Paspausk **Nauja apklausa**, jei nori, pasirink šabloną, ir įrašyk pavadinimą, padalinį, datas ir
+   privatumo nuostatas.
+2. Skirtuke **Klausimai** pridėk klausimų arba pasirink juos iš šablonų. Jei reikia, pridėk skilčių ir sąlygų.
    Paspausk **Išsaugoti klausimus**.
 3. Paspausk **Teikti tvirtinti**.
 4. Patvirtinus apklausą, jos puslapyje atsiranda **Atidaryti apklausą**, o ⋯ meniu – nuoroda dalytis.
@@ -159,7 +191,8 @@ Atmestos apklausos puslapyje matoma tvirtintojo pastaba. Ankstesni sprendimai li
 | Tvirtinti | Einantys atsakomybę **Apklausų tvirtinimas** apklausos padalinyje |
 | Tvirtinti bet kurią apklausą, įskaitant savo | Platformos administratorius (-ė) |
 | Matyti rezultatus | Autorius (-ė), kol mato apklausą; turintys teisę keisti padalinio apklausas; platformos administratorius (-ė) |
-| Kurti visiems padaliniams bendrus banko klausimus | Turintys apklausų teises visuose padaliniuose |
+| Kurti ir keisti padalinio šablonus | Turintys apklausų teises savo padalinyje |
+| Kurti ir keisti visiems padaliniams bendrus šablonus | Turintys apklausų teises visuose padaliniuose |
 | Ištrinti paskelbtą apklausą | Niekas: jos atsakymai lieka LimeSurvey |
 
 Apklausos puslapyje **Gali tvirtinti** rodo, kas gali priimti sprendimą. Sąraše nėra apklausos

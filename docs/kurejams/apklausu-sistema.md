@@ -5,7 +5,9 @@ title: Apklausų sistema
 tests:
   - tests/Feature/Admin/Surveys/SurveyControllerTest.php
   - tests/Feature/Admin/Surveys/SurveyApprovalTest.php
-  - tests/Feature/Admin/Surveys/SurveyQuestionTemplateControllerTest.php
+  - tests/Feature/Admin/Surveys/SurveyTemplateControllerTest.php
+  - tests/Feature/Admin/Surveys/SurveyComparisonTest.php
+  - tests/Unit/Support/SurveyComparisonTest.php
   - tests/Feature/Admin/Surveys/PublishSurveyToLimeSurveyJobTest.php
   - tests/Feature/Api/Admin/SurveyResultApiControllerTest.php
   - tests/Unit/Support/SurveyFlowTest.php
@@ -26,7 +28,7 @@ tests:
 
 | Mano VU SA | LimeSurvey 7 |
 |---|---|
-| Apklausos tekstai, klausimai, klausimų bankas | Respondento puslapiai |
+| Apklausos tekstai, klausimai, šablonai | Respondento puslapiai |
 | Kas gali kurti ir kas tvirtina | Atsakymai |
 | Būsena ir atsakymų **skaičius** | Pradžios ir pabaigos laikas paskelbus |
 
@@ -40,11 +42,25 @@ klausimus, todėl tvirtinama prieš paskelbimą.
 | `Survey` | Apklausa: padalinys, tekstai (LT ir EN), laikas, anonimiškumas, viešas sąrašas, būsena |
 | `SurveySection` | Skiltis: pavadinimas, įvadas ir kas po jos. Apklausa visada turi bent vieną |
 | `SurveyQuestion` | Skilties klausimas. Visas medis išsaugomas vienu kartu, o ID išlieka |
-| `SurveyQuestionTemplate` | Banko klausimas. Tuščias `tenant_id` – bendras visiems padaliniams |
+| `SurveyTemplate` | Klausimo, skilties ar apklausos šablonas. Tuščias `tenant_id` – bendras visiems padaliniams |
+| `SurveyTemplateVersion` | Paskelbta versija: visas medis JSON. Niekada nekeičiama |
 | `Approval` | Sprendimas; bendra lentelė su rezervacijomis |
 
-Banko klausimas į apklausą **kopijuojamas**. `survey_question_template_id` tik rodo, iš kur jis
-atsirado, todėl banko pakeitimai apklausos nekeičia.
+Šablonas į apklausą **kopijuojamas**. Apklausa, skiltis ir klausimas turi `survey_template_version_id`, o
+skiltis ir klausimas – dar ir `template_key`, nuolatinį mazgo raktą, vienodą visose versijose.
+
+## Šablonai ir ryšys {#sablonai}
+
+Redaguojamas `draft` (su `revision`, kad du žmonės neperrašytų vienas kito), o `PublishSurveyTemplate` iš jo
+padaro versiją po tų pačių patikrų kaip teikiant apklausą. Naudoti galima tik versijas. Versijos saugomos
+JSON, nes turi likti tokios, kokios buvo nukopijuotos, ir niekada nepatekti į apklausų sąrašus, tvirtinimą ar
+statistiką.
+
+Ryšį nustato serveris: esamai eilutei paliekamas turimas, naujai tikrinama, ar versija prieinama ir turi tokį
+raktą (`SurveyTemplateLinks`). Panaudotos versijos saugo išorinis raktas ir `SurveyTemplateUsage`.
+
+`SurveyComparison` lygina du `SurveyTree`: apklausos ir versijos. Kiekviena eilutė lyginama su savo šaltiniu,
+niekas nesaugoma. ID nelyginami: sąlygos ir keliai prieš lyginant perrašomi šablono raktais.
 
 ## Kelias nuo juodraščio iki atsakymų {#kelias}
 
@@ -104,7 +120,7 @@ Apklausos puslapyje **Gali tvirtinti** rodomas tas pats sąrašas. Juodraštyje 
 lyg apklausą teiktų ją atsivertęs žmogus. Kai tvirtintojai pasikeičia, atviras užduotis perskirsto
 `SurveyReviewTaskSynchronizer`.
 
-Kurti, keisti ir trinti leidžia `surveys.*` teisės; klausimų bankas naudoja tas pačias.
+Kurti, keisti ir trinti leidžia `surveys.*` teisės; šablonai naudoja tas pačias.
 
 ## Istorija {#istorija}
 

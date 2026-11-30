@@ -31,6 +31,9 @@ The id is reserved and saved before the import, so `limesurvey_survey_id` does n
 ## Conditions exist three times
 `RelevanceCompiler` (LimeSurvey), `RuleEvaluator` (statistics) and `surveyFlow.ts` (editor) must agree. `SurveyFlowTest` runs the first two against each other over all answers; add a case for every new operator or type.
 
+## Template versions never change
+A published `SurveyTemplateVersion` is what surveys were copied from and are compared with, so its model refuses updates and deletes; new content is a new version. The server decides links (`SurveyTemplateLinks`), never the client. `SurveyComparison` compares with the linked version, never the latest.
+
 ## Answers pass through memory only
 Results come from `export_responses` per request: never cache, queue, log, store or put them in Inertia props (history state). `SurveyResultApiControllerTest` guards it. In the export "not shown" is `null`, but so is an unanswered number or date, so `SurveyResults` replays our rules.
 
