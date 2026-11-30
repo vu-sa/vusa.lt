@@ -28,6 +28,8 @@ class SurveyQuestionTemplateFactory extends Factory
             'question' => $this->translatable(),
             'help' => $this->translatable(),
             'options' => null,
+            'has_other' => false,
+            'is_integer' => false,
             'is_required' => true,
             'order' => 0,
             'is_active' => true,

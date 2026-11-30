@@ -17,7 +17,7 @@ final class SurveyOutline
         $lines = [];
 
         foreach ($sections as $section) {
-            $lines[] = 'Skyrius '.$titles[$section->id];
+            $lines[] = 'Skiltis '.$titles[$section->id];
             $intro = implode(' / ', array_filter($section->getTranslations('intro')));
             if ($intro !== '') {
                 $lines[] = $intro;
@@ -47,7 +47,7 @@ final class SurveyOutline
 
     private static function destination(?string $id, bool $ends, array $titles): string
     {
-        return $ends ? 'apklausos pabaiga' : ($titles[$id] ?? 'kitas skyrius');
+        return $ends ? 'apklausos pabaiga' : ($titles[$id] ?? 'kita skiltis');
     }
 
     private static function rule(array $rule, array $codes): string

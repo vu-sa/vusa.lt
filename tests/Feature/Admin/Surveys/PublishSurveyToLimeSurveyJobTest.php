@@ -76,7 +76,7 @@ class FakeLimeSurvey
 
         foreach (['questions', 'subquestions'] as $section) {
             foreach ($xml->{$section}->rows->row ?? [] as $row) {
-                $questions[] = ['qid' => (int) $row->qid, 'parent_qid' => (int) $row->parent_qid, 'title' => (string) $row->title, 'type' => (string) $row->type, 'gid' => (int) $row->gid + 10, 'relevance' => (string) $row->relevance];
+                $questions[] = ['qid' => (int) $row->qid, 'parent_qid' => (int) $row->parent_qid, 'title' => (string) $row->title, 'type' => (string) $row->type, 'other' => (string) ($row->other ?? 'N') ?: 'N', 'gid' => (int) $row->gid + 10, 'relevance' => (string) $row->relevance];
             }
         }
 
@@ -88,6 +88,8 @@ class FakeLimeSurvey
             'group order' => [$groups[0]['group_order'], $groups[1]['group_order']] = [$groups[1]['group_order'], $groups[0]['group_order']],
             'group relevance' => $groups[1]['grelevance'] = '0',
             'question relevance' => $questions[0]['relevance'] = '0',
+            'other choice' => $questions[0]['other'] = 'Y',
+            'matrix statement' => array_pop($questions),
             'question group' => $questions[0]['gid'] = $groups[1]['gid'],
             default => null,
         };
@@ -227,7 +229,7 @@ test('publishes a branching survey when question relevance is returned through q
     $this->limeSurvey->omitListedQuestionRelevance = true;
     $first = $this->survey->sections()->sole();
     $second = SurveySection::factory()->for($this->survey)->create();
-    $decider = $first->questions()->where('type', SurveyQuestionType::List->value)->sole();
+    $decider = $first->questions()->where('type', SurveyQuestionType::SingleChoice->value)->sole();
     $decider->update(['is_required' => true]);
     $first->update(['decides_by_question_id' => $decider->id, 'branches' => [
         ['code' => 'A1', 'section_id' => null, 'ends' => true],
@@ -250,7 +252,7 @@ test('stops before activation when LimeSurvey changes the imported flow', functi
 
     expect($this->limeSurvey->calls)->not->toHaveKey('activate_survey')
         ->and($this->survey->fresh()->status)->toBe(SurveyStatus::Approved);
-})->with(['group order', 'group relevance', 'question relevance', 'question group']);
+})->with(['group order', 'group relevance', 'question relevance', 'question group', 'other choice', 'matrix statement']);
 
 test('refuses to publish without contacting LimeSurvey', function (string $case): void {
     match ($case) {

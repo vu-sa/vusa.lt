@@ -12,6 +12,7 @@ use App\Models\SurveyQuestionTemplate;
 use App\Models\SurveySection;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\Surveys\SurveyFlow;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -52,7 +53,7 @@ function surveySectionInput(string $key, array $questions, array $overrides = []
 
 function surveyQuestionInput(string $key, string $title, array $overrides = []): array
 {
-    return array_replace(['key' => $key, 'title' => $title, 'type' => 'S', 'question' => ['lt' => 'Klausimas']], $overrides);
+    return array_replace(['key' => $key, 'title' => $title, 'type' => 'short_text', 'question' => ['lt' => 'Klausimas']], $overrides);
 }
 
 function surveyTree(array $questions): array
@@ -246,7 +247,7 @@ describe('question syncing', function (): void {
             ],
             [
                 'title' => 'K2',
-                'type' => SurveyQuestionType::List->value,
+                'type' => SurveyQuestionType::SingleChoice->value,
                 'question' => ['lt' => 'Kursas?', 'en' => 'Year?'],
                 'is_required' => false,
                 'options' => [
@@ -288,7 +289,7 @@ describe('question syncing', function (): void {
     test('requires options for choice questions', function (): void {
         asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([[
             'title' => 'K1',
-            'type' => SurveyQuestionType::List->value,
+            'type' => SurveyQuestionType::SingleChoice->value,
             'question' => ['lt' => 'Klausimas'],
             'options' => [],
         ]]))->assertSessionHasErrors('sections.0.questions.0.options');
@@ -455,7 +456,7 @@ test('a question code cannot contain an underscore', function (): void {
 test('answer code uniqueness is case-insensitive and scoped to each question', function (): void {
     $first = [
         'title' => 'K1',
-        'type' => SurveyQuestionType::List->value,
+        'type' => SurveyQuestionType::SingleChoice->value,
         'question' => ['lt' => 'Klausimas'],
         'options' => [['code' => 'A1', 'label' => ['lt' => 'Taip']]],
     ];
@@ -540,7 +541,7 @@ test('a reserved draft is still editable and cannot be resynced', function (): v
 test('sync keeps ids across code swaps and section moves and returns references by id', function (): void {
     $first = $this->survey->sections()->sole();
     $removed = SurveySection::factory()->for($this->survey)->create();
-    $decider = SurveyQuestion::factory()->ofType(SurveyQuestionType::List)->for($this->survey)->create(['title' => 'K1', 'is_required' => true]);
+    $decider = SurveyQuestion::factory()->ofType(SurveyQuestionType::SingleChoice)->for($this->survey)->create(['title' => 'K1', 'is_required' => true]);
     $moved = SurveyQuestion::factory()->for($this->survey)->create(['survey_section_id' => $removed->id, 'title' => 'K2']);
     $discarded = SurveyQuestion::factory()->for($this->survey)->create(['survey_section_id' => $removed->id, 'title' => 'K3']);
     $first->update(['next_section_id' => $removed->id]);
@@ -550,7 +551,7 @@ test('sync keeps ids across code swaps and section moves and returns references 
         surveySectionInput('first', [
             surveyQuestionInput('decider', 'K2', [
                 'id' => $decider->id,
-                'type' => 'L',
+                'type' => 'single_choice',
                 'is_required' => true,
                 'options' => $decider->options,
             ]),
@@ -658,12 +659,16 @@ test('sync requires at least one section and a Lithuanian title', function (): v
 });
 
 test('sync validates visibility operators and values against the earlier question', function (
-    string $type, string $operator, mixed $value, array $ruleChanges, ?string $error,
+    string $type, string $operator, mixed $value, array $ruleChanges, ?string $error, bool $hasOther = false,
 ): void {
-    $options = [['code' => 'A1', 'label' => ['lt' => 'Taip']], ['code' => 'A2', 'label' => ['lt' => 'Ne']]];
+    $codes = SurveyQuestionType::from($type)->hasScale() ? ['1', '2', 'NA'] : ['A1', 'A2'];
+    $options = array_map(fn (string $code): array => ['code' => $code, 'label' => ['lt' => $code]], $codes);
     $rule = array_replace(['question' => 'source', 'operator' => $operator, 'value' => $value], $ruleChanges);
     $payload = ['sections' => [
-        surveySectionInput('source-section', [surveyQuestionInput('source', 'K1', ['type' => $type, 'options' => $options])]),
+        surveySectionInput('source-section', [surveyQuestionInput('source', 'K1', [
+            'type' => $type, 'options' => $options, 'has_other' => $hasOther,
+            'rows' => [['code' => 'R1', 'label' => ['lt' => 'Teiginys']]],
+        ])]),
         surveySectionInput('target-section', [surveyQuestionInput('target', 'K2', [
             'visible_if' => ['match' => 'any', 'rules' => [$rule]],
         ])]),
@@ -679,24 +684,37 @@ test('sync validates visibility operators and values against the earlier questio
         $response->assertSessionHasErrors('sections.1.questions.0.visible_if.rules.0.'.$error);
     }
 })->with([
-    'future or self' => ['S', 'answered', null, ['question' => 'target'], 'question'],
-    'choice is' => ['L', 'is', 'A1', [], null],
-    'choice is not' => ['L', 'is_not', 'A2', [], null],
-    'choice any of' => ['L', 'any_of', ['A1', 'A2'], [], null],
-    'choice any of invalid' => ['L', 'any_of', ['A1', 'A3'], [], 'value'],
-    'choice unknown code' => ['L', 'is', '-oth-', [], 'value'],
-    'multiple includes' => ['M', 'includes', 'A1', [], null],
-    'multiple excludes' => ['M', 'excludes', 'A2', [], null],
-    'multiple cannot use is' => ['M', 'is', 'A1', [], 'operator'],
-    'rating at least' => ['5', 'gte', 4, [], null],
-    'rating at most' => ['5', 'lte', 4, [], null],
-    'rating is not' => ['5', 'is_not', '4', [], null],
-    'rating out of range' => ['5', 'is', 6, [], 'value'],
-    'rating fractional' => ['5', 'lte', 2.5, [], 'value'],
-    'text answered' => ['S', 'answered', null, [], null],
-    'text not answered' => ['T', 'not_answered', null, [], null],
-    'text cannot compare' => ['T', 'is', 'A1', [], 'operator'],
-    'row on a scalar' => ['5', 'gte', 4, ['row' => 'R1'], 'row'],
+    'future or self' => ['short_text', 'answered', null, ['question' => 'target'], 'question'],
+    'choice is' => ['single_choice', 'is', 'A1', [], null],
+    'choice is not' => ['single_choice', 'is_not', 'A2', [], null],
+    'choice any of' => ['single_choice', 'any_of', ['A1', 'A2'], [], null],
+    'choice any of invalid' => ['single_choice', 'any_of', ['A1', 'A3'], [], 'value'],
+    'choice unknown code' => ['single_choice', 'is', '-oth-', [], 'value'],
+    'multiple includes' => ['multiple_choice', 'includes', 'A1', [], null],
+    'multiple excludes' => ['multiple_choice', 'excludes', 'A2', [], null],
+    'multiple cannot use is' => ['multiple_choice', 'is', 'A1', [], 'operator'],
+    'rating at least' => ['five_point', 'gte', 4, [], null],
+    'rating at most' => ['five_point', 'lte', 4, [], null],
+    'rating is not' => ['five_point', 'is_not', '4', [], null],
+    'rating out of range' => ['five_point', 'is', 6, [], 'value'],
+    'rating fractional' => ['five_point', 'lte', 2.5, [], 'value'],
+    'text answered' => ['short_text', 'answered', null, [], null],
+    'text not answered' => ['long_text', 'not_answered', null, [], null],
+    'text cannot compare' => ['long_text', 'is', 'A1', [], 'operator'],
+    'Other in a list' => ['dropdown', 'is', '-oth-', [], null, true],
+    'Other box' => ['multiple_choice', 'includes', 'other', [], null, true],
+    'Other box that is not offered' => ['multiple_choice', 'includes', 'other', [], 'value'],
+    'yes or no' => ['yes_no', 'is', 'Y', [], null],
+    'yes or no unknown' => ['yes_no', 'is', 'A1', [], 'value'],
+    'number at least' => ['number', 'gte', -2.5, [], null],
+    'number text' => ['number', 'gte', '1 || 1', [], 'value'],
+    'scale no opinion' => ['likert', 'is', 'NA', [], null],
+    'scale at least no opinion' => ['likert', 'gte', 'NA', [], 'value'],
+    'matrix row' => ['likert_matrix', 'gte', 2, ['row' => 'R1'], null],
+    'matrix without a row' => ['likert_matrix', 'gte', 2, [], 'row'],
+    'matrix unknown row' => ['likert_matrix', 'gte', 2, ['row' => 'R9'], 'row'],
+    'date cannot compare' => ['date', 'is', '2026-01-01', [], 'operator'],
+    'row on a scalar' => ['five_point', 'gte', 4, ['row' => 'R1'], 'row'],
 ]);
 
 test('sync limits visibility to one through ten rules', function (int $count): void {
@@ -716,7 +734,7 @@ test('sync limits visibility to one through ten rules', function (int $count): v
 
 test('sync validates a section decision and each branch destination and code', function (string $case, string $error): void {
     $options = [['code' => 'A1', 'label' => ['lt' => 'Taip']]];
-    $decider = surveyQuestionInput('decider', 'K2', ['type' => 'L', 'is_required' => true, 'options' => $options]);
+    $decider = surveyQuestionInput('decider', 'K2', ['type' => 'single_choice', 'is_required' => true, 'options' => $options]);
     $section = surveySectionInput('first', [surveyQuestionInput('other', 'K1'), $decider], [
         'decides_by' => 'decider',
         'branches' => [['code' => 'A1', 'to' => ['type' => 'section', 'key' => 'second']]],
@@ -725,7 +743,7 @@ test('sync validates a section decision and each branch destination and code', f
     match ($case) {
         'different section' => $section['decides_by'] = 'outside',
         'optional' => $section['questions'][1]['is_required'] = false,
-        'wrong type' => $section['questions'][1]['type'] = 'M',
+        'wrong type' => $section['questions'][1]['type'] = 'multiple_choice',
         'conditional' => $section['questions'][1]['visible_if'] = ['match' => 'all', 'rules' => [['question' => 'other', 'operator' => 'answered', 'value' => null]]],
         'unknown branch code' => $section['branches'][0]['code'] = 'A2',
         'duplicate branch code' => $section['branches'][] = $section['branches'][0],
@@ -750,8 +768,47 @@ test('sync refuses question codes reserved by LimeSurvey', function (string $cod
 })->with(['Q1', 'q2Suffix', 'ID', 'Token', 'submitdate', 'lastpage', 'startlanguage', 'seed', 'startdate', 'datestamp', 'ipaddr', 'refurl', 'quota_exit', 'other', 'time', 'comment']);
 
 test('sync refuses reserved option codes', function (string $code): void {
-    $question = surveyQuestionInput('multi', 'K1', ['type' => 'M', 'options' => [['code' => $code, 'label' => ['lt' => 'Variantas']]]]);
+    $question = surveyQuestionInput('multi', 'K1', ['type' => 'multiple_choice', 'options' => [['code' => $code, 'label' => ['lt' => 'Variantas']]]]);
 
     asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([$question]))
         ->assertSessionHasErrors('sections.0.questions.0.options.0.code');
 })->with(['Other', 'otherchecked', 'Time', 'COMMENT']);
+
+test('sync validates scales, matrix statements and number limits', function (array $fields, string $error): void {
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([surveyQuestionInput('q', 'K1', $fields)]))
+        ->assertSessionHasErrors('sections.0.questions.0.'.$error);
+})->with([
+    'gap in the points' => [['type' => 'likert', 'options' => [['code' => '1', 'label' => ['lt' => 'a']], ['code' => '3', 'label' => ['lt' => 'b']]]], 'options'],
+    'no opinion alone' => [['type' => 'likert', 'options' => [['code' => 'NA', 'label' => ['lt' => 'a']]]], 'options'],
+    'matrix without statements' => [['type' => 'likert_matrix', 'options' => [['code' => '1', 'label' => ['lt' => 'a']], ['code' => '2', 'label' => ['lt' => 'b']]]], 'rows'],
+    'reversed limits' => [['type' => 'number', 'number_min' => 5, 'number_max' => 1], 'number_max'],
+]);
+
+test('a question keeps only the fields its type uses', function (): void {
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([
+        surveyQuestionInput('text', 'K1', ['has_other' => true, 'number_min' => 1, 'options' => [['code' => 'A1', 'label' => ['lt' => 'a']]]]),
+        surveyQuestionInput('number', 'K2', ['type' => 'number', 'number_min' => 1, 'number_max' => 2.5, 'is_integer' => true]),
+    ]))->assertSessionHasNoErrors();
+
+    [$text, $number] = $this->survey->questions()->get()->sortBy('title')->values()->all();
+
+    expect($text->only(['has_other', 'number_min', 'options', 'rows']))->toBe(['has_other' => false, 'number_min' => null, 'options' => null, 'rows' => null])
+        ->and($number->only(['number_min', 'number_max', 'is_integer']))->toBe(['number_min' => 1.0, 'number_max' => 2.5, 'is_integer' => true]);
+});
+
+test('a yes or no question with a branch for each answer leaves no default path', function (): void {
+    $decider = surveyQuestionInput('decider', 'K1', ['type' => 'yes_no', 'is_required' => true]);
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+        surveySectionInput('first', [$decider], ['decides_by' => 'decider', 'branches' => [
+            ['code' => 'Y', 'to' => ['type' => 'section', 'key' => 'third']],
+            ['code' => 'N', 'to' => ['type' => 'end']],
+        ]]),
+        surveySectionInput('second', [surveyQuestionInput('b', 'K2')]),
+        surveySectionInput('third', [surveyQuestionInput('c', 'K3')]),
+    ]])->assertSessionHasNoErrors();
+
+    $flow = new SurveyFlow($this->survey->sections()->with('questions')->get());
+
+    expect($flow->reachableSections())->toHaveCount(2);
+});

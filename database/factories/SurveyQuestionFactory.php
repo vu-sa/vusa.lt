@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\SurveyQuestionType;
+use App\Enums\SurveyScale;
 use App\Models\Survey;
 use App\Models\SurveyQuestion;
 use App\Models\SurveySection;
@@ -44,6 +45,8 @@ class SurveyQuestionFactory extends Factory
             'question' => $this->translatable(),
             'help' => $this->translatable(),
             'options' => null,
+            'has_other' => false,
+            'is_integer' => false,
             'is_required' => false,
             'order' => 0,
         ];
@@ -53,7 +56,15 @@ class SurveyQuestionFactory extends Factory
     {
         return $this->state(fn (): array => [
             'type' => $type,
-            'options' => $type->hasOptions() ? $this->sampleOptions() : null,
+            'options' => match (true) {
+                $type->hasScale() => SurveyScale::Agreement->points(),
+                $type->hasOptions() => $this->sampleOptions(),
+                default => null,
+            },
+            'rows' => $type->hasRows() ? [
+                ['code' => 'R1', 'label' => ['lt' => 'Paskaitos naudingos', 'en' => 'Lectures are useful']],
+                ['code' => 'R2', 'label' => ['lt' => 'Krūvis tinkamas', 'en' => 'The workload is right']],
+            ] : null,
         ]);
     }
 

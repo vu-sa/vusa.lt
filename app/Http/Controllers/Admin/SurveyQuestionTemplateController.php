@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\GetTenantsForUpserts;
 use App\Enums\SurveyQuestionType;
+use App\Enums\SurveyScale;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\IndexSurveyQuestionTemplateRequest;
 use App\Http\Requests\StoreSurveyQuestionTemplateRequest;
@@ -38,6 +39,7 @@ class SurveyQuestionTemplateController extends AdminController
             'showDeleted' => $request->getShowDeleted(),
             'deletedCount' => $this->getTrashedCount($query),
             'questionTypes' => SurveyQuestionType::options(),
+            'scales' => SurveyScale::options(),
             'canCreate' => $user->can('create', SurveyQuestionTemplate::class),
         ]);
     }
@@ -48,6 +50,7 @@ class SurveyQuestionTemplateController extends AdminController
         return Inertia::render('Admin/Surveys/CreateSurveyQuestionTemplate', [
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'surveys.create.padalinys', $this->authorizer),
             'questionTypes' => SurveyQuestionType::options(),
+            'scales' => SurveyScale::options(),
             'canShareGlobally' => $this->authorizer->allows($request->user(), 'surveys.create.*'),
         ]);
     }
@@ -69,6 +72,7 @@ class SurveyQuestionTemplateController extends AdminController
             'template' => SurveyQuestionTemplatePresenter::edit($surveyQuestionTemplate),
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'surveys.update.padalinys', $this->authorizer),
             'questionTypes' => SurveyQuestionType::options(),
+            'scales' => SurveyScale::options(),
             'canShareGlobally' => $this->authorizer->allows($request->user(), 'surveys.update.*'),
         ]);
     }

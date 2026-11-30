@@ -38,7 +38,7 @@ class SyncSurveyQuestionsRequest extends FormRequest
             $branch.'code' => ['required', 'string', 'max:20'],
             ...$this->destinationRules($branch.'to'),
             $section.'questions' => ['present', 'array', 'list', 'max:200'],
-            $section.'questions.*' => ['required', 'array:id,key,title,type,question,help,is_required,options,survey_question_template_id,visible_if'],
+            $section.'questions.*' => ['required', 'array:id,key,title,type,question,help,is_required,options,rows,has_other,number_min,number_max,is_integer,survey_question_template_id,visible_if'],
             $question.'id' => ['nullable', 'ulid', 'distinct:ignore_case'],
             $question.'key' => $key,
             $question.'survey_question_template_id' => ['nullable', 'ulid'],
@@ -131,14 +131,14 @@ class SyncSurveyQuestionsRequest extends FormRequest
     private function validateBranches(Validator $validator, array $section, array $positions, int $position, string $path): void
     {
         $decider = collect($section['questions'])->firstWhere('key', '===', $section['decides_by']);
-        $valid = $decider !== null && $decider['type'] === SurveyQuestionType::List->value
+        $valid = $decider !== null && SurveyQuestionType::from($decider['type'])->canDecide()
             && ($decider['is_required'] ?? false) && ($decider['visible_if'] ?? null) === null;
 
         if (! $valid && ($section['decides_by'] !== null || $section['branches'] !== [])) {
             $this->error($validator, $path.'.decides_by', 'invalid_decider');
         }
 
-        $options = array_column($decider['options'] ?? [], 'code');
+        $options = $decider === null ? [] : $this->answerCodes($decider);
         $seen = [];
 
         foreach ($section['branches'] as $index => $branch) {
@@ -165,8 +165,9 @@ class SyncSurveyQuestionsRequest extends FormRequest
         }
 
         $type = SurveyQuestionType::from($source['type']);
-        if (($rule['row'] ?? null) !== null) {
-            $this->error($validator, $path.'.row', 'unexpected_row');
+        $row = $rule['row'] ?? null;
+        if ($type->hasRows() ? ! in_array($row, array_column($source['rows'] ?? [], 'code'), true) : $row !== null) {
+            $this->error($validator, $path.'.row', $type->hasRows() ? 'row_required' : 'unexpected_row');
         }
 
         if (! in_array($rule['operator'], $type->visibilityOperators(), true)) {
@@ -176,19 +177,38 @@ class SyncSurveyQuestionsRequest extends FormRequest
         }
 
         $value = $rule['value'];
-        $options = array_column($source['options'] ?? [], 'code');
+        $options = $this->answerCodes($source);
         $valid = match ($rule['operator']) {
             'answered', 'not_answered' => $value === null,
             'any_of' => is_array($value) && array_is_list($value) && $value !== []
                 && array_all($value, fn (mixed $code): bool => in_array($code, $options, true)),
-            default => $type === SurveyQuestionType::FivePoint
-                ? is_numeric($value) && in_array((float) $value, [1.0, 2.0, 3.0, 4.0, 5.0], true)
-                : in_array($value, $options, true),
+            'gte', 'lte' => $type === SurveyQuestionType::Number ? $this->isNumber($value) : $this->isPoint($value, $options),
+            default => match ($type) {
+                SurveyQuestionType::Number => $this->isNumber($value),
+                SurveyQuestionType::FivePoint => $this->isPoint($value, $options),
+                default => in_array($value, $options, true),
+            },
         };
 
         if (! $valid) {
             $this->error($validator, $path.'.value', 'invalid_rule_value');
         }
+    }
+
+    /** @return list<string> */
+    private function answerCodes(array $question): array
+    {
+        return SurveyQuestionType::from($question['type'])->answerCodes($question['options'] ?? [], $question['has_other'] ?? false);
+    }
+
+    private function isNumber(mixed $value): bool
+    {
+        return is_numeric($value) && abs((float) $value) <= 999_999_999;
+    }
+
+    private function isPoint(mixed $value, array $codes): bool
+    {
+        return is_numeric($value) && in_array((string) $value, array_filter($codes, is_numeric(...)), true);
     }
 
     private function error(Validator $validator, string $path, string $key): void

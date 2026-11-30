@@ -61,7 +61,7 @@ class SyncSurveyQuestions
                         'survey_section_id' => $model->id,
                         'survey_question_template_id' => $question['survey_question_template_id'] ?? null,
                         'type' => $type,
-                        'options' => $type->hasOptions() ? $question['options'] : null,
+                        ...$type->fields($question),
                         'is_required' => $question['is_required'] ?? false,
                         'order' => $position,
                     ])->save();

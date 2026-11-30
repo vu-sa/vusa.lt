@@ -3,6 +3,7 @@
 namespace App\Services\Surveys;
 
 use App\Enums\SurveyQuestionType;
+use App\Models\SurveyQuestion;
 use App\Models\SurveyQuestionTemplate;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -42,14 +43,14 @@ final class SurveyQuestionTemplatePresenter
 
     /**
      * @param  Collection<int, SurveyQuestionTemplate>  $templates
-     * @return list<array{id: string, tenant_id: int|null, title: string, type: SurveyQuestionType, category: array{lt: string, en: string}, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int, is_active: bool}>
+     * @return list<array{id: string, tenant_id: int|null, title: string, type: SurveyQuestionType, category: array{lt: string, en: string}, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, rows: list<array{code: string, label: array{lt: string, en: string}}>|null, has_other: bool, number_min: float|null, number_max: float|null, is_integer: bool, is_required: bool, order: int, is_active: bool}>
      */
     public static function choices(Collection $templates): array
     {
         return $templates->map(self::edit(...))->values()->all();
     }
 
-    /** @return array{id: string, tenant_id: int|null, title: string, type: SurveyQuestionType, category: array{lt: string, en: string}, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, is_required: bool, order: int, is_active: bool} */
+    /** @return array{id: string, tenant_id: int|null, title: string, type: SurveyQuestionType, category: array{lt: string, en: string}, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, rows: list<array{code: string, label: array{lt: string, en: string}}>|null, has_other: bool, number_min: float|null, number_max: float|null, is_integer: bool, is_required: bool, order: int, is_active: bool} */
     public static function edit(SurveyQuestionTemplate $template): array
     {
         return [
@@ -60,7 +61,7 @@ final class SurveyQuestionTemplatePresenter
             'category' => self::translations($template->getTranslations('category')),
             'question' => self::translations($template->getTranslations('question')),
             'help' => self::translations($template->getTranslations('help')),
-            'options' => self::options($template->options),
+            ...self::answerFields($template),
             'is_required' => $template->is_required,
             'order' => $template->order,
             'is_active' => $template->is_active,
@@ -73,8 +74,21 @@ final class SurveyQuestionTemplatePresenter
         return ['lt' => (string) ($translations['lt'] ?? ''), 'en' => (string) ($translations['en'] ?? '')];
     }
 
+    /** @return array{options: list<array{code: string, label: array{lt: string, en: string}}>|null, rows: list<array{code: string, label: array{lt: string, en: string}}>|null, has_other: bool, number_min: float|null, number_max: float|null, is_integer: bool} */
+    public static function answerFields(SurveyQuestion|SurveyQuestionTemplate $question): array
+    {
+        return [
+            'options' => self::options($question->options),
+            'rows' => self::options($question->rows),
+            'has_other' => $question->has_other,
+            'number_min' => $question->number_min,
+            'number_max' => $question->number_max,
+            'is_integer' => $question->is_integer,
+        ];
+    }
+
     /** @return list<array{code: string, label: array{lt: string, en: string}}>|null */
-    public static function options(?array $options): ?array
+    private static function options(?array $options): ?array
     {
         if ($options === null) {
             return null;

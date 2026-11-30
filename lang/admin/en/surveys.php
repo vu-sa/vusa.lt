@@ -31,9 +31,51 @@ return [
     'question_type' => [
         'short_text' => 'Short text',
         'long_text' => 'Long text',
-        'list' => 'Single choice',
+        'single_choice' => 'Single choice',
+        'dropdown' => 'Dropdown',
         'multiple_choice' => 'Multiple choice',
+        'yes_no' => 'Yes / No',
         'five_point' => 'Rating 1–5',
+        'likert' => 'Likert scale',
+        'likert_matrix' => 'Likert scale for several statements',
+        'number' => 'Number',
+        'date' => 'Date',
+    ],
+
+    'scales' => [
+        'no_opinion' => 'No opinion',
+        'agreement' => [
+            'name' => 'Agreement',
+            '1' => 'Strongly disagree',
+            '2' => 'Disagree',
+            '3' => 'Neither agree nor disagree',
+            '4' => 'Agree',
+            '5' => 'Strongly agree',
+        ],
+        'satisfaction' => [
+            'name' => 'Satisfaction',
+            '1' => 'Very dissatisfied',
+            '2' => 'Dissatisfied',
+            '3' => 'Neither satisfied nor dissatisfied',
+            '4' => 'Satisfied',
+            '5' => 'Very satisfied',
+        ],
+        'frequency' => [
+            'name' => 'Frequency',
+            '1' => 'Never',
+            '2' => 'Rarely',
+            '3' => 'Sometimes',
+            '4' => 'Often',
+            '5' => 'Always',
+        ],
+        'quality' => [
+            'name' => 'Quality',
+            '1' => 'Very poor',
+            '2' => 'Poor',
+            '3' => 'Average',
+            '4' => 'Good',
+            '5' => 'Excellent',
+        ],
     ],
 
     'fields' => [
@@ -227,6 +269,10 @@ return [
         'list_option_code_length' => 'Single-choice answer codes can have up to 5 characters.',
         'duplicate_option_codes' => 'Use a different code for each answer to this question.',
         'duplicate_titles' => 'Question codes must be unique.',
+        'rows_required' => 'Add at least one statement.',
+        'row_required' => 'Choose the statement the condition checks.',
+        'scale_codes' => 'Number the scale points from 1 in order, with 2 to 10 points.',
+        'number_range' => 'The maximum cannot be below the minimum.',
         'options_required' => 'This question type needs at least one answer option.',
     ],
 

@@ -149,6 +149,8 @@ class LimeSurveyLssBuilder
             $rows[] = [
                 'surveyls_survey_id' => 1,
                 'surveyls_language' => $language,
+                // Lithuanian writes 2,5; with the default LimeSurvey refuses it.
+                'surveyls_numberformat' => $language === self::BASE_LANGUAGE ? 1 : 0,
                 'surveyls_title' => $this->text($this->firstFilled($survey->getTranslation('name', $language, false), $survey->getTranslation('name', $languages[0], false))),
                 'surveyls_description' => $this->text($survey->getTranslation('description', $language, false)),
                 'surveyls_welcometext' => $this->text($survey->getTranslation('welcome_text', $language, false)),
@@ -222,10 +224,10 @@ class LimeSurveyLssBuilder
                     'parent_qid' => 0,
                     'sid' => 1,
                     'gid' => $gid,
-                    'type' => $question->type->value,
+                    'type' => $question->type->limeSurveyType(),
                     'title' => $question->title,
                     'preg' => '',
-                    'other' => 'N',
+                    'other' => $question->has_other ? 'Y' : 'N',
                     'mandatory' => $question->is_required ? 'Y' : 'N',
                     'question_order' => $order,
                     'scale_id' => 0,
@@ -245,49 +247,45 @@ class LimeSurveyLssBuilder
                     ];
                 }
 
-                // Long free text gets a usable box instead of LimeSurvey's default height.
-                if ($question->type === SurveyQuestionType::LongText) {
-                    $attributeRows[] = [
-                        'qid' => $qid,
-                        'attribute' => 'display_rows',
-                        'value' => '5',
-                    ];
+                foreach ($this->attributes($question) as $attribute => $value) {
+                    $attributeRows[] = ['qid' => $qid, 'attribute' => $attribute, 'value' => $value];
                 }
 
                 $options = $question->normalizedOptions();
 
-                // Multiple choice options are subquestions in LimeSurvey; only list answers are answers.
+                // Multiple choice options and matrix statements are subquestions in LimeSurvey; the rest are answers.
+                $subquestions = $question->type->hasRows() ? $question->normalizedRows() : [];
                 if ($question->type === SurveyQuestionType::MultipleChoice) {
-                    foreach ($options as $index => $option) {
-                        $subQid = $this->nextQid++;
+                    [$subquestions, $options] = [$options, []];
+                }
 
-                        $subquestionRows[] = [
+                foreach ($subquestions as $index => $option) {
+                    $subQid = $this->nextQid++;
+
+                    $subquestionRows[] = [
+                        'qid' => $subQid,
+                        'parent_qid' => $qid,
+                        'sid' => 1,
+                        'gid' => $gid,
+                        'type' => 'T',
+                        'title' => $option['code'],
+                        'mandatory' => 'N',
+                        'question_order' => $index + 1,
+                        'scale_id' => 0,
+                        'same_default' => 0,
+                        'relevance' => '1',
+                    ];
+
+                    foreach ($languages as $language) {
+                        $questionL10ns[] = [
+                            'id' => count($questionL10ns) + 1,
                             'qid' => $subQid,
-                            'parent_qid' => $qid,
-                            'sid' => 1,
-                            'gid' => $gid,
-                            'type' => 'T',
-                            'title' => $option['code'],
-                            'mandatory' => 'N',
-                            'question_order' => $index + 1,
-                            'scale_id' => 0,
-                            'same_default' => 0,
-                            'relevance' => '1',
+                            'question' => $this->text($this->optionLabel($option, $language, $baseLanguage)),
+                            'help' => '',
+                            'script' => '',
+                            'language' => $language,
                         ];
-
-                        foreach ($languages as $language) {
-                            $questionL10ns[] = [
-                                'id' => count($questionL10ns) + 1,
-                                'qid' => $subQid,
-                                'question' => $this->text($this->optionLabel($option, $language, $baseLanguage)),
-                                'help' => '',
-                                'script' => '',
-                                'language' => $language,
-                            ];
-                        }
                     }
-
-                    $options = [];
                 }
 
                 foreach ($options as $index => $option) {
@@ -330,6 +328,21 @@ class LimeSurveyLssBuilder
         if ($attributeRows !== []) {
             $this->writeSection($writer, 'question_attributes', $attributeRows);
         }
+    }
+
+    /** @return array<string, string> */
+    private function attributes(SurveyQuestion $question): array
+    {
+        return array_filter(match ($question->type) {
+            SurveyQuestionType::LongText => ['display_rows' => '5'],
+            SurveyQuestionType::Date => ['date_format' => 'yyyy-mm-dd'],
+            SurveyQuestionType::Number => [
+                'min_num_value_n' => $question->number_min === null ? null : (string) $question->number_min,
+                'max_num_value_n' => $question->number_max === null ? null : (string) $question->number_max,
+                'num_value_int_only' => $question->is_integer ? '1' : null,
+            ],
+            default => [],
+        }, fn (?string $value): bool => $value !== null);
     }
 
     /**

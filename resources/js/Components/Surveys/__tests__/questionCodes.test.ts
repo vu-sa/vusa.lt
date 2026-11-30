@@ -43,17 +43,17 @@ describe('questionCodes', () => {
   });
 
   it('generates answer codes respecting type-specific length limits', () => {
-    expect(maxAnswerCodeLength(SurveyQuestionType.List)).toBe(LIST_OPTION_CODE_MAX);
+    expect(maxAnswerCodeLength(SurveyQuestionType.SingleChoice)).toBe(LIST_OPTION_CODE_MAX);
     expect(maxAnswerCodeLength(SurveyQuestionType.MultipleChoice)).toBe(MULTI_OPTION_CODE_MAX);
 
-    expect(generateAnswerCode([], SurveyQuestionType.List)).toBe('A1');
-    expect(generateAnswerCode(['A1', 'a2'], SurveyQuestionType.List)).toBe('A3');
+    expect(generateAnswerCode([], SurveyQuestionType.SingleChoice)).toBe('A1');
+    expect(generateAnswerCode(['A1', 'a2'], SurveyQuestionType.SingleChoice)).toBe('A3');
 
-    const truncated = generateAnswerCode([], SurveyQuestionType.List, 'VERY_LONG_OPTION');
+    const truncated = generateAnswerCode([], SurveyQuestionType.SingleChoice, 'VERY_LONG_OPTION');
     expect(truncated).toBe('VERYL');
     expect(truncated).toHaveLength(LIST_OPTION_CODE_MAX);
 
-    const collision = generateAnswerCode(['VERYL'], SurveyQuestionType.List, 'VERY_LONG_OPTION');
+    const collision = generateAnswerCode(['VERYL'], SurveyQuestionType.SingleChoice, 'VERY_LONG_OPTION');
     expect(collision).toBe('VERY2');
     expect(collision).toHaveLength(LIST_OPTION_CODE_MAX);
   });
@@ -65,7 +65,7 @@ describe('questionCodes', () => {
         { code: 'OPTION_BETA', label: { lt: 'Antras', en: 'Second' } },
         { code: 'OPTION_GAMMA', label: { lt: 'Trečias', en: 'Third' } },
       ],
-      SurveyQuestionType.List,
+      SurveyQuestionType.SingleChoice,
     );
 
     const codes = normalized.map(option => option.code);

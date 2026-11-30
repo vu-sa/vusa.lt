@@ -400,11 +400,17 @@ export enum SupportRequestVisibility {
     Public = 'public',
 }
 export enum SurveyQuestionType {
-    ShortText = 'S',
-    LongText = 'T',
-    List = 'L',
-    MultipleChoice = 'M',
-    FivePoint = '5',
+    ShortText = 'short_text',
+    LongText = 'long_text',
+    SingleChoice = 'single_choice',
+    Dropdown = 'dropdown',
+    MultipleChoice = 'multiple_choice',
+    YesNo = 'yes_no',
+    FivePoint = 'five_point',
+    Likert = 'likert',
+    LikertMatrix = 'likert_matrix',
+    Number = 'number',
+    Date = 'date',
 }
 export enum SurveyStatus {
     Draft = 'draft',

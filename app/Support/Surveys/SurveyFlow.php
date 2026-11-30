@@ -70,7 +70,7 @@ final class SurveyFlow
             }
 
             $codes = array_merge(...array_values($mapped));
-            if ($codes === [] || count($codes) < count($this->questions[$decider]->normalizedOptions())) {
+            if ($codes === [] || count($codes) < count($this->questions[$decider]->answerCodes())) {
                 $target = $section->ends_survey ? null : ($section->next_section_id ?? $next);
                 $edges[$id][] = ['from' => $id, 'to' => $target, 'question_id' => $decider, 'codes' => $codes, 'default' => true];
             }

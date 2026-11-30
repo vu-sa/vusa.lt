@@ -270,7 +270,7 @@ test('the history shows the questions, the submission and the decision with who 
         'next' => ['type' => 'end'],
         'decides_by' => null,
         'branches' => [],
-        'questions' => [['key' => 'first', 'title' => 'K1', 'type' => 'S', 'question' => ['lt' => 'Pirma versija?']]],
+        'questions' => [['key' => 'first', 'title' => 'K1', 'type' => 'short_text', 'question' => ['lt' => 'Pirma versija?']]],
     ]]];
 
     asUser($submitter)->put(route('surveys.syncQuestions', $this->survey), $payload)->assertSessionHasNoErrors();

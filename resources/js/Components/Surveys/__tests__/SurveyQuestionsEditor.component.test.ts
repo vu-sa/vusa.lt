@@ -16,7 +16,7 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const QUESTION_TYPES: QuestionTypeOption[] = [
   { value: SurveyQuestionType.ShortText, label: 'Trumpas tekstas', hasOptions: false },
-  { value: SurveyQuestionType.List, label: 'Vienas pasirinkimas', hasOptions: true },
+  { value: SurveyQuestionType.SingleChoice, label: 'Vienas pasirinkimas', hasOptions: true },
   { value: SurveyQuestionType.MultipleChoice, label: 'Keli pasirinkimai', hasOptions: true },
 ];
 
@@ -58,7 +58,7 @@ function makeTemplate(overrides: Partial<TemplateEdit> = {}): TemplateEdit {
     tenant_id: null,
     is_active: true,
     title: 'Q1',
-    type: SurveyQuestionType.List,
+    type: SurveyQuestionType.SingleChoice,
     group_name: { lt: 'Kokybė', en: 'Quality' },
     question: { lt: 'Kaip vertini kursą?', en: 'How do you rate the course?' },
     help: { lt: 'Pasirink vieną', en: 'Choose one' },
@@ -202,7 +202,7 @@ describe('SurveyQuestionsEditor', () => {
         makeQuestion({
           id: 'q-2',
           title: 'Q2',
-          type: SurveyQuestionType.List,
+          type: SurveyQuestionType.SingleChoice,
           group_name: { lt: 'Grupė', en: '' },
           question: { lt: 'Antras', en: '' },
           options: [{ code: 'A1', label: { lt: 'Taip', en: 'Yes' } }, { code: 'A2', label: { lt: 'Ne', en: '' } }],
@@ -224,7 +224,7 @@ describe('SurveyQuestionsEditor', () => {
   it('shows the other language under each field that has it', async () => {
     mountEditor({
       initialQuestions: [makeQuestion({
-        type: SurveyQuestionType.List,
+        type: SurveyQuestionType.SingleChoice,
         group_name: { lt: 'Grupė', en: '' },
         question: { lt: 'Kaip sekasi?', en: '' },
         help: { lt: '', en: '' },
@@ -396,13 +396,13 @@ describe('SurveyQuestionsEditor', () => {
     await wrapper.get('[data-testid="toggle-question-row"]').trigger('click');
 
     // Switching to List auto-shortens >5 char option codes.
-    await wrapper.get('#survey-q-0-type').setValue(SurveyQuestionType.List);
+    await wrapper.get('#survey-q-0-type').setValue(SurveyQuestionType.SingleChoice);
     const listCodes = wrapper.findAll('[data-testid="option-code-input"]').map(i => (i.element as HTMLInputElement).value);
     expect(listCodes.every(code => code.length <= 5)).toBe(true);
 
     // Switching to ShortText keeps options in memory while editing, then drops them on save.
     await wrapper.get('#survey-q-0-type').setValue(SurveyQuestionType.ShortText);
-    await wrapper.get('#survey-q-0-type').setValue(SurveyQuestionType.List);
+    await wrapper.get('#survey-q-0-type').setValue(SurveyQuestionType.SingleChoice);
     expect(wrapper.findAll('[data-testid="question-option-row"]')).toHaveLength(2);
 
     await wrapper.get('#survey-q-0-type').setValue(SurveyQuestionType.ShortText);

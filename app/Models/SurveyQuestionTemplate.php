@@ -23,6 +23,11 @@ use Illuminate\Support\Carbon;
  * @property string|null $question
  * @property string|null $help
  * @property array<array-key, mixed>|null $options
+ * @property list<array{code: string, label: array{lt: string, en?: string|null}}>|null $rows
+ * @property bool $has_other
+ * @property float|null $number_min
+ * @property float|null $number_max
+ * @property bool $is_integer
  * @property bool $is_required
  * @property int $order
  * @property bool $is_active
@@ -35,10 +40,12 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['tenant_id', 'category', 'title', 'type', 'question', 'help', 'options', 'is_required', 'order', 'is_active'])]
+#[Fillable(['tenant_id', 'category', 'title', 'type', 'question', 'help', 'options', 'rows', 'has_other', 'number_min', 'number_max', 'is_integer', 'is_required', 'order', 'is_active'])]
 class SurveyQuestionTemplate extends Model
 {
     use HasFactory, HasTranslations, HasUlids, SoftDeletes;
+
+    protected $attributes = ['has_other' => false, 'is_integer' => false, 'is_required' => false];
 
     /** @var array<int, string> */
     public $translatable = ['category', 'question', 'help'];
@@ -49,6 +56,11 @@ class SurveyQuestionTemplate extends Model
         return [
             'type' => SurveyQuestionType::class,
             'options' => 'array',
+            'rows' => 'array',
+            'has_other' => 'boolean',
+            'number_min' => 'float',
+            'number_max' => 'float',
+            'is_integer' => 'boolean',
             'is_required' => 'boolean',
             'is_active' => 'boolean',
         ];

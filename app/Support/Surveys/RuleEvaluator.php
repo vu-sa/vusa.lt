@@ -75,7 +75,7 @@ final class RuleEvaluator
         $answer = (string) ($answers[$code] ?? '');
         $value = $rule['value'];
         $answered = $question->type === SurveyQuestionType::MultipleChoice
-            ? array_any($question->normalizedOptions(), fn (array $option): bool => ($answers[$code.'_'.$option['code']] ?? null) === 'Y')
+            ? array_any($question->answerCodes(), fn (string $box): bool => $this->ticked($answers, $code, $box))
             : $answer !== '';
 
         return match ($rule['operator']) {
@@ -84,17 +84,24 @@ final class RuleEvaluator
             'is' => $this->equals($question->type, $answer, $value),
             'is_not' => $answered && ! $this->equals($question->type, $answer, $value),
             'any_of' => in_array($answer, $value, true),
-            'includes' => ($answers["{$code}_{$value}"] ?? null) === 'Y',
-            'excludes' => $answered && ($answers["{$code}_{$value}"] ?? null) !== 'Y',
+            'includes' => $this->ticked($answers, $code, $value),
+            'excludes' => $answered && ! $this->ticked($answers, $code, $value),
             'gte' => is_numeric($answer) && (float) $answer >= (float) $value,
             'lte' => is_numeric($answer) && (float) $answer <= (float) $value,
         };
     }
 
+    private function ticked(array $answers, string $code, string $box): bool
+    {
+        $answer = (string) ($answers["{$code}_{$box}"] ?? '');
+
+        return $box === SurveyQuestionType::OTHER_BOX ? $answer !== '' : $answer === 'Y';
+    }
+
     private function equals(SurveyQuestionType $type, string $answer, string|int|float $value): bool
     {
-        return $type === SurveyQuestionType::FivePoint
+        return $type->isNumeric()
             ? is_numeric($answer) && (float) $answer === (float) $value
-            : $answer === $value;
+            : $answer === (string) $value;
     }
 }

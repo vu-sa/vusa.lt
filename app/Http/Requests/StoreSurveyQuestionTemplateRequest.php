@@ -53,10 +53,6 @@ class StoreSurveyQuestionTemplateRequest extends FormRequest
     {
         $attributes = $this->validated();
 
-        if (! SurveyQuestionType::from($attributes['type'])->hasOptions()) {
-            $attributes['options'] = null;
-        }
-
-        return $attributes;
+        return [...$attributes, ...SurveyQuestionType::from($attributes['type'])->fields($attributes)];
     }
 }

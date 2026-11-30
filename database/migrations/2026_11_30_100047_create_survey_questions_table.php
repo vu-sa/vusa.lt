@@ -19,10 +19,15 @@ return new class extends Migration
             $table->foreignUlid('survey_section_id')->constrained()->cascadeOnDelete();
             $table->json('visible_if')->nullable();
             $table->string('title', 20);
-            $table->string('type', 5);
+            $table->string('type', 20);
             $table->json('question');
             $table->json('help')->nullable();
             $table->json('options')->nullable();
+            $table->json('rows')->nullable()->comment('Matrix statements: [{code, label: {lt, en}}]');
+            $table->boolean('has_other')->default(false);
+            $table->decimal('number_min', 14, 4)->nullable();
+            $table->decimal('number_max', 14, 4)->nullable();
+            $table->boolean('is_integer')->default(false);
             $table->boolean('is_required')->default(false);
             $table->unsignedInteger('order')->default(0);
 

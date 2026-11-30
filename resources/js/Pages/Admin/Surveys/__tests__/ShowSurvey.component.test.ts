@@ -14,7 +14,7 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const QUESTION_TYPES: QuestionTypeOption[] = [
   { value: SurveyQuestionType.ShortText, label: 'Trumpas tekstas', hasOptions: false },
-  { value: SurveyQuestionType.List, label: 'Vienas pasirinkimas', hasOptions: true },
+  { value: SurveyQuestionType.SingleChoice, label: 'Vienas pasirinkimas', hasOptions: true },
 ];
 
 const alertDialogStubs = {

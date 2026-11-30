@@ -7,7 +7,7 @@ export const LIST_OPTION_CODE_MAX = 5;
 export const MULTI_OPTION_CODE_MAX = 20;
 
 export function maxAnswerCodeLength(questionType: SurveyQuestionType | string): number {
-  return questionType === SurveyQuestionType.List ? LIST_OPTION_CODE_MAX : MULTI_OPTION_CODE_MAX;
+  return questionType === SurveyQuestionType.SingleChoice ? LIST_OPTION_CODE_MAX : MULTI_OPTION_CODE_MAX;
 }
 
 export function sanitizeCode(raw: string, maxLength: number, requireLeadingLetter = false): string {

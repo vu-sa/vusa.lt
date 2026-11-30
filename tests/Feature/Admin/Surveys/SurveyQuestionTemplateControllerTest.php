@@ -130,11 +130,11 @@ test('the bank applies the answer code format for each question type', function 
         expect(array_column(SurveyQuestionTemplate::query()->sole()->options, 'code'))->toBe($codes);
     }
 })->with([
-    'list max length' => [SurveyQuestionType::List, ['Ab1234'], 'options.0.code'],
-    'list valid' => [SurveyQuestionType::List, ['Ab123'], null],
+    'list max length' => [SurveyQuestionType::SingleChoice, ['Ab1234'], 'options.0.code'],
+    'list valid' => [SurveyQuestionType::SingleChoice, ['Ab123'], null],
     'multiple choice max length' => [SurveyQuestionType::MultipleChoice, [str_repeat('A', 21)], 'options.0.code'],
     'multiple choice valid' => [SurveyQuestionType::MultipleChoice, [str_repeat('A', 20)], null],
     'invalid characters' => [SurveyQuestionType::MultipleChoice, ['A_1'], 'options.0.code'],
-    'duplicate case' => [SurveyQuestionType::List, ['A1', 'a1'], 'options.1.code'],
-    'empty choices' => [SurveyQuestionType::List, [], 'options'],
+    'duplicate case' => [SurveyQuestionType::SingleChoice, ['A1', 'a1'], 'options.1.code'],
+    'empty choices' => [SurveyQuestionType::SingleChoice, [], 'options'],
 ]);

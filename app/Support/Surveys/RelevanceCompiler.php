@@ -80,12 +80,12 @@ final class RelevanceCompiler
             'answered' => $answered,
             'not_answered' => '(!'.$answered.')',
             'any_of' => $this->equalsAny($variable, $value),
-            'includes' => $this->equalsAny("{$code}_{$value}.NAOK", ['Y']),
-            'excludes' => $this->both([$answered, "({$code}_{$value}.NAOK != \"Y\")"]),
+            'includes' => $this->box($code, $value),
+            'excludes' => $this->both([$answered, '(!'.$this->box($code, $value).')']),
             'is' => $this->equals($variable, $value, $source->type),
             'is_not' => $this->both([$answered, $this->equals($variable, $value, $source->type, '!=')]),
-            'gte' => "(is_numeric({$variable}) && {$variable} >= ".(int) $value.')',
-            'lte' => "(is_numeric({$variable}) && {$variable} <= ".(int) $value.')',
+            'gte' => $this->compare($variable, '>=', $value),
+            'lte' => $this->compare($variable, '<=', $value),
         };
     }
 
@@ -95,23 +95,34 @@ final class RelevanceCompiler
             return "(!is_empty({$code}.NAOK))";
         }
 
-        return $this->either(array_map(
-            fn (array $option): string => $this->equalsAny($code.'_'.$option['code'].'.NAOK', ['Y']),
-            $question->normalizedOptions(),
-        ));
+        return $this->either(array_map(fn (string $answer): string => $this->box($code, $answer), $question->answerCodes()));
+    }
+
+    /** The "Kita" box is a text column, so it counts as ticked once something is written in it. */
+    private function box(string $code, string $answer): string
+    {
+        return $answer === SurveyQuestionType::OTHER_BOX
+            ? "(!is_empty({$code}_other.NAOK))"
+            : "({$code}_{$answer}.NAOK == \"Y\")";
     }
 
     private function equals(string $variable, string|int|float $value, SurveyQuestionType $type, string $operator = '=='): string
     {
-        $literal = $type === SurveyQuestionType::FivePoint ? (string) (int) $value : json_encode((string) $value, JSON_THROW_ON_ERROR);
+        return $type->isNumeric()
+            ? $this->compare($variable, $operator, $value)
+            : "({$variable} {$operator} ".json_encode((string) $value, JSON_THROW_ON_ERROR).')';
+    }
 
-        return "({$variable} {$operator} {$literal})";
+    /** "Neturiu nuomonės" is stored as text, which LimeSurvey would otherwise sort after every number. */
+    private function compare(string $variable, string $operator, string|int|float $value): string
+    {
+        return "(is_numeric({$variable}) && {$variable} {$operator} ".json_encode((float) $value, JSON_THROW_ON_ERROR).')';
     }
 
     /** @param list<string> $values */
     private function equalsAny(string $variable, array $values): string
     {
-        return $this->either(array_map(fn (string $value): string => $this->equals($variable, $value, SurveyQuestionType::List), $values));
+        return $this->either(array_map(fn (string $value): string => $this->equals($variable, $value, SurveyQuestionType::SingleChoice), $values));
     }
 
     /** @param list<string> $parts */

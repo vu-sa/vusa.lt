@@ -127,7 +127,7 @@ class PublishSurvey
 
             foreach ($section->questions as $question) {
                 $row = $byCode->get($question->title);
-                if ($row === null || ! isset($row['qid']) || ($row['type'] ?? null) !== $question->type->value
+                if ($row === null || ! isset($row['qid']) || ($row['type'] ?? null) !== $question->type->limeSurveyType() || ($row['other'] ?? 'N') !== ($question->has_other ? 'Y' : 'N')
                     || (string) ($row['gid'] ?? '') !== (string) $group['gid']
                     || (string) ($row['relevance'] ?? $this->client->questionRelevance((int) $row['qid'])) !== $relevance['questions'][$question->id]
                     || ! $this->optionsMatch($question, $row, $remote->where('parent_qid', $row['qid'])->pluck('title')->all())) {
@@ -139,14 +139,17 @@ class PublishSurvey
 
     private function optionsMatch(SurveyQuestion $question, array $row, array $subquestions): bool
     {
-        $expected = array_column($question->normalizedOptions(), 'code');
-        $actual = match ($question->type) {
-            SurveyQuestionType::MultipleChoice => $subquestions,
-            SurveyQuestionType::List => $this->client->answerCodes((int) $row['qid']),
-            default => [],
-        };
+        $options = array_column($question->normalizedOptions(), 'code');
+        $isMultiple = $question->type === SurveyQuestionType::MultipleChoice;
+        $answers = $question->type->hasAnswerOptions() ? $this->client->answerCodes((int) $row['qid']) : [];
 
-        return collect($expected)->sort()->values()->all() === collect($actual)->map(strval(...))->sort()->values()->all();
+        return $this->sameCodes($isMultiple ? $options : array_column($question->normalizedRows(), 'code'), $subquestions)
+            && $this->sameCodes($isMultiple ? [] : $options, $answers);
+    }
+
+    private function sameCodes(array $expected, array $actual): bool
+    {
+        return collect($expected)->map(strval(...))->sort()->values()->all() === collect($actual)->map(strval(...))->sort()->values()->all();
     }
 
     private function sectionMismatch(int $surveyId): never

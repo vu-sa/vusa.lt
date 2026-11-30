@@ -8,6 +8,7 @@ use App\Actions\Surveys\RequestSurveyApproval;
 use App\Actions\Surveys\SyncSurveyQuestions;
 use App\Actions\Surveys\UpdateSurvey;
 use App\Enums\SurveyQuestionType;
+use App\Enums\SurveyScale;
 use App\Enums\SurveyStatus;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\IndexSurveyRequest;
@@ -86,6 +87,7 @@ class SurveyController extends AdminController
         return Inertia::render('Admin/Surveys/ShowSurvey', [
             'survey' => SurveyPresenter::show($survey, $request->user()),
             'questionTypes' => SurveyQuestionType::options(),
+            'scales' => SurveyScale::options(),
             'questionTemplates' => SurveyQuestionTemplatePresenter::choices($templates),
             'limeSurveyConfigured' => $client->isConfigured(),
         ]);

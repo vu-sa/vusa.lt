@@ -92,7 +92,7 @@ describe('questions', function (): void {
             $types[] = (string) $row->type;
         }
 
-        expect($types)->toBe(['S', 'T', 'L', 'M', '5']);
+        expect($types)->toBe(['S', 'T', 'L', '!', 'M', 'Y', '5', 'L', 'F', 'N', 'D']);
     });
 
     test('puts question text in question_l10ns, once per language', function (): void {
@@ -104,30 +104,51 @@ describe('questions', function (): void {
         }
 
         expect(array_keys($byLanguage))->toEqualCanonicalizing(['lt', 'en']);
-        expect($byLanguage['lt'])->toHaveCount(7);
-        expect($byLanguage['en'])->toHaveCount(7);
+        expect($byLanguage['lt'])->toHaveCount(15);
+        expect($byLanguage['en'])->toHaveCount(15);
     });
 
-    test('writes multiple choice options as subquestions of their question', function (): void {
+    test('writes multiple choice options and matrix statements as subquestions, everything else as answers', function (): void {
         $doc = buildDocument();
 
-        $parents = [];
+        $themes = [];
         foreach ($doc->questions->rows->row as $row) {
-            $parents[(string) $row->type] = (string) $row->qid;
+            $themes[(string) $row->qid] = (string) $row->question_theme_name;
         }
 
         $subquestions = [];
         foreach ($doc->subquestions->rows->row as $row) {
-            $subquestions[(string) $row->title] = (string) $row->parent_qid;
+            $subquestions[$themes[(string) $row->parent_qid]][] = (string) $row->title;
         }
 
-        $answerParents = [];
+        $answers = [];
         foreach ($doc->answers->rows->row as $row) {
-            $answerParents[] = (string) $row->qid;
+            $answers[$themes[(string) $row->qid]][] = (string) $row->code;
         }
 
-        expect($subquestions)->toBe(['A1' => $parents['M'], 'A2' => $parents['M']])
-            ->and($answerParents)->toBe([$parents['L'], $parents['L']]);
+        expect($subquestions)->toBe(['multiplechoice' => ['A1', 'A2'], 'arrays/array' => ['R1', 'R2']])
+            ->and($answers)->toBe([
+                'listradio' => ['A1', 'A2', '1', '2', '3', '4', '5'],
+                'list_dropdown' => ['A1', 'A2'],
+                'arrays/array' => ['1', '2', '3', '4', '5'],
+            ]);
+    });
+
+    test('carries number limits, the date format and the Other choice', function (): void {
+        $survey = Survey::factory()->create();
+        SurveyQuestion::factory()->ofType(SurveyQuestionType::Number)->for($survey)->create(['title' => 'K1', 'number_min' => 0, 'number_max' => 2.5, 'is_integer' => true]);
+        SurveyQuestion::factory()->ofType(SurveyQuestionType::Date)->for($survey)->create(['title' => 'K2', 'order' => 1]);
+        SurveyQuestion::factory()->ofType(SurveyQuestionType::Dropdown)->for($survey)->create(['title' => 'K3', 'order' => 2, 'has_other' => true]);
+
+        $doc = new SimpleXMLElement((new LimeSurveyLssBuilder)->build($survey->fresh()));
+        $attributes = [];
+        foreach ($doc->question_attributes->rows->row as $row) {
+            $attributes[(string) $row->attribute] = (string) $row->value;
+        }
+
+        expect($attributes)->toBe(['min_num_value_n' => '0', 'max_num_value_n' => '2.5', 'num_value_int_only' => '1', 'date_format' => 'yyyy-mm-dd'])
+            ->and((string) $doc->questions->rows->row[2]->other)->toBe('Y')
+            ->and((string) $doc->questions->rows->row[0]->other)->toBe('N');
     });
 
     test('links every answer_l10n to an answer that exists', function (): void {
@@ -168,7 +189,7 @@ describe('grouping', function (): void {
             'intro' => ['lt' => '<b>{1}</b>'],
         ]);
         $third = SurveySection::factory()->for($survey)->create();
-        $decider = SurveyQuestion::factory()->ofType(SurveyQuestionType::List)->for($survey)->create([
+        $decider = SurveyQuestion::factory()->ofType(SurveyQuestionType::SingleChoice)->for($survey)->create([
             'title' => 'K1', 'is_required' => true,
         ]);
         $first->update([
@@ -281,6 +302,15 @@ describe('survey settings', function (): void {
 
         expect((string) $doc->surveys->rows->row[0]->listpublic)->toBe($expected);
     })->with([[true, 'Y'], [false, 'N']]);
+
+    test('Lithuanian respondents write decimals with a comma', function (): void {
+        $formats = [];
+        foreach (buildDocument()->surveys_languagesettings->rows->row as $row) {
+            $formats[(string) $row->surveyls_language] = (string) $row->surveyls_numberformat;
+        }
+
+        expect($formats)->toBe(['lt' => '1', 'en' => '0']);
+    });
 
     test('titles the survey per language', function (): void {
         $doc = buildDocument();

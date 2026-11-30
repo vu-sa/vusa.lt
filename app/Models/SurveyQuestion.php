@@ -21,6 +21,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property array|string|null $question
  * @property array|string|null $help
  * @property list<array{code: string, label: array{lt: string, en?: string|null}}>|null $options
+ * @property list<array{code: string, label: array{lt: string, en?: string|null}}>|null $rows
+ * @property bool $has_other
+ * @property float|null $number_min
+ * @property float|null $number_max
+ * @property bool $is_integer
  * @property bool $is_required
  * @property int $order
  * @property-read Survey|null $survey
@@ -31,10 +36,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['survey_id', 'survey_question_template_id', 'survey_section_id', 'visible_if', 'title', 'type', 'question', 'help', 'options', 'is_required', 'order'])]
+#[Fillable(['survey_id', 'survey_question_template_id', 'survey_section_id', 'visible_if', 'title', 'type', 'question', 'help', 'options', 'rows', 'has_other', 'number_min', 'number_max', 'is_integer', 'is_required', 'order'])]
 class SurveyQuestion extends Model
 {
     use HasFactory, HasTranslations, HasUlids;
+
+    protected $attributes = ['has_other' => false, 'is_integer' => false, 'is_required' => false];
 
     /** @var array<int, string> */
     public $translatable = ['question', 'help'];
@@ -45,6 +52,11 @@ class SurveyQuestion extends Model
         return [
             'type' => SurveyQuestionType::class,
             'options' => 'array',
+            'rows' => 'array',
+            'has_other' => 'boolean',
+            'number_min' => 'float',
+            'number_max' => 'float',
+            'is_integer' => 'boolean',
             'visible_if' => 'array',
             'order' => 'integer',
             'is_required' => 'boolean',
@@ -54,16 +66,27 @@ class SurveyQuestion extends Model
     public function outline(): string
     {
         $text = implode(' / ', array_filter($this->getTranslations('question')));
-        $options = implode('; ', array_map(
-            fn (array $option): string => $option['code'].' '.implode(' / ', array_filter($option['label'])),
-            $this->normalizedOptions(),
-        ));
+        $details = implode('. ', array_filter([
+            self::listed($this->normalizedRows()),
+            self::listed($this->normalizedOptions()).($this->has_other ? '; Kita' : ''),
+            $this->number_min === null ? '' : 'nuo '.$this->number_min,
+            $this->number_max === null ? '' : 'iki '.$this->number_max,
+            $this->is_integer ? 'sveikasis skaičius' : '',
+        ]));
         $help = implode(' / ', array_filter($this->getTranslations('help')));
 
         return ($this->order + 1).". {$text}".($this->is_required ? ' *' : '')
             .' ['.$this->title.', '.$this->type->label('lt').']'
             .($help !== '' ? " ({$help})" : '')
-            .($options !== '' ? ": {$options}" : '');
+            .($details !== '' ? ": {$details}" : '');
+    }
+
+    private static function listed(array $items): string
+    {
+        return implode('; ', array_map(
+            fn (array $item): string => $item['code'].' '.implode(' / ', array_filter($item['label'])),
+            $items,
+        ));
     }
 
     public function survey(): BelongsTo
@@ -81,35 +104,30 @@ class SurveyQuestion extends Model
         return $this->belongsTo(SurveyQuestionTemplate::class, 'survey_question_template_id');
     }
 
-    /**
-     * @return list<array{code: string, label: array<string, string>}>
-     */
+    /** @return list<array{code: string, label: array<string, string>}> */
     public function normalizedOptions(): array
     {
-        if (! $this->type->hasOptions() || ! is_array($this->options)) {
-            return [];
-        }
+        return $this->type->hasOptions() ? self::labelled($this->options) : [];
+    }
 
-        $normalized = [];
+    /** @return list<array{code: string, label: array<string, string>}> */
+    public function normalizedRows(): array
+    {
+        return $this->type->hasRows() ? self::labelled($this->rows) : [];
+    }
 
-        foreach ($this->options as $option) {
-            if (! is_array($option)) {
-                continue;
-            }
+    /** @return list<string> */
+    public function answerCodes(): array
+    {
+        return $this->type->answerCodes($this->normalizedOptions(), $this->has_other);
+    }
 
-            $code = isset($option['code']) ? trim((string) $option['code']) : '';
-            $label = $option['label'] ?? [];
-
-            if ($code === '' || ! is_array($label) || $label === []) {
-                continue;
-            }
-
-            $normalized[] = [
-                'code' => $code,
-                'label' => array_map(fn ($value): string => (string) $value, $label),
-            ];
-        }
-
-        return $normalized;
+    /** @return list<array{code: string, label: array<string, string>}> */
+    private static function labelled(?array $items): array
+    {
+        return array_map(fn (array $item): array => [
+            'code' => (string) $item['code'],
+            'label' => array_map(strval(...), $item['label']),
+        ], $items ?? []);
     }
 }
