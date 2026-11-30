@@ -190,8 +190,9 @@
       <template #questions>
         <SurveyQuestionsEditor
           :survey-id="survey.id"
-          :initial-questions="survey.questions"
+          :initial-sections="survey.sections"
           :question-types
+          :scales
           :question-templates
           :editable="canEditQuestions"
           :state="questionsState"
@@ -270,9 +271,10 @@ import {
   SurveyApprovalHistory,
   SurveyDecisionDialog,
   SurveyQuestionsEditor,
-  useSurveyQuestions,
+  useSurveyEditor,
   type QuestionTypeOption,
   type SurveyDetail,
+  type SurveyScaleOptions,
   type TemplateEdit,
 } from '@/Components/Surveys';
 import type { SurveyDecisionChoice } from '@/Components/Surveys/SurveyDecisionDialog.vue';
@@ -284,6 +286,7 @@ import { safeHref } from '@/Utils/safeHref';
 const props = defineProps<{
   survey: SurveyDetail;
   questionTypes: QuestionTypeOption[];
+  scales: SurveyScaleOptions;
   questionTemplates: TemplateEdit[];
   limeSurveyConfigured: boolean;
 }>();
@@ -294,11 +297,15 @@ const unsavedSubmitOpen = ref(false);
 const deleteOpen = ref(false);
 
 const canEditQuestions = computed(() => props.survey.is_editable && props.survey.can.update);
+const totalQuestionCount = computed(() =>
+  props.survey.sections.reduce((sum, section) => sum + section.questions.length, 0),
+);
 
-const questionsState = useSurveyQuestions({
+const questionsState = useSurveyEditor({
   surveyId: () => props.survey.id,
-  initialQuestions: () => props.survey.questions,
+  initialSections: () => props.survey.sections,
   questionTypes: () => props.questionTypes,
+  scales: () => props.scales,
   editable: canEditQuestions,
   onValidationError: () => {
     currentSection.value = 'questions';
@@ -369,7 +376,7 @@ const recordFacts = computed<RecordFact[]>(() => {
     {
       key: 'questions',
       label: $t('surveys.facts.question_count'),
-      value: String(props.survey.questions.length),
+      value: String(totalQuestionCount.value),
     },
   );
 
@@ -395,16 +402,16 @@ const recordFacts = computed<RecordFact[]>(() => {
 
 const tabs = computed<RecordPageSection[]>(() => [
   { value: 'summary', label: $t('surveys.tabs.summary') },
-  { value: 'questions', label: $t('surveys.tabs.questions'), count: props.survey.questions.length },
+  { value: 'questions', label: $t('surveys.tabs.questions'), count: totalQuestionCount.value },
   ...(props.survey.approvals.length > 0
     ? [{ value: 'approvals', label: $t('surveys.tabs.approval'), count: props.survey.approvals.length }]
     : []),
 ]);
 
 const primaryAction = computed<RecordAction | undefined>(() => {
-  const { status, can, questions, can_approve: canApprove, limesurvey_url: publicUrl } = props.survey;
+  const { status, can, can_approve: canApprove, limesurvey_url: publicUrl } = props.survey;
 
-  if ((status === SurveyStatus.Draft || status === SurveyStatus.Rejected) && can.requestApproval && questions.length > 0) {
+  if ((status === SurveyStatus.Draft || status === SurveyStatus.Rejected) && can.requestApproval && totalQuestionCount.value > 0) {
     return { key: 'request-approval', label: $t('surveys.actions.request_approval'), icon: Send };
   }
 
@@ -467,7 +474,7 @@ const nextActions = computed<RecordNextAction[]>(() => {
   if (
     (props.survey.status === SurveyStatus.Draft || props.survey.status === SurveyStatus.Rejected)
     && canEditQuestions.value
-    && props.survey.questions.length === 0
+    && totalQuestionCount.value === 0
   ) {
     list.push({
       key: 'add-first-question',

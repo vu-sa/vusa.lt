@@ -1,5 +1,9 @@
 <template>
-  <li :data-question-index="index" data-testid="editable-question-item">
+  <li
+    :data-question-index="questionIndex"
+    :data-question-key="question.localKey"
+    data-testid="editable-question-item"
+  >
     <div class="flex items-center gap-2 py-2">
       <button
         type="button"
@@ -12,7 +16,7 @@
         @click="emit('toggle')"
       >
         <span class="w-6 shrink-0 text-right font-mono text-xs tabular-nums text-muted-foreground">
-          {{ index + 1 }}.
+          {{ questionIndex + 1 }}.
         </span>
         <div class="min-w-0 flex-1">
           <p :class="['truncate text-sm font-medium', !hasText && 'italic text-muted-foreground']">
@@ -22,10 +26,24 @@
             </span>
           </p>
           <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+            <span class="font-mono">{{ question.title }}</span>
+            <span aria-hidden="true">·</span>
             <span>{{ typeLabel }}</span>
             <template v-if="question.survey_question_template_id">
               <span aria-hidden="true">·</span>
               <span>{{ $t('surveys.editor.from_bank') }}</span>
+            </template>
+            <template v-if="visibilitySummary">
+              <span aria-hidden="true">·</span>
+              <span class="text-foreground/80" data-testid="question-row-visibility">
+                {{ visibilitySummary }}
+              </span>
+            </template>
+            <template v-if="isDecider">
+              <span aria-hidden="true">·</span>
+              <span class="font-medium text-foreground" data-testid="question-row-decider">
+                {{ $t('surveys.flow.decides_path_badge') }}
+              </span>
             </template>
             <template v-if="missing > 0">
               <span aria-hidden="true">·</span>
@@ -69,9 +87,20 @@
         :model-value="question"
         :locale
         :question-types
+        :scales
         :errors
-        :id-prefix="`survey-q-${index}`"
+        :id-prefix="`survey-s-${sectionIndex}-q-${questionIndex}`"
+        show-conditions
+        guard-changes
+        :earlier-groups
+        :sections
+        :is-decider
         @update:model-value="emit('update:question', $event)"
+        @request-type-change="emit('request-type-change', $event)"
+        @request-toggle-required="emit('request-toggle-required', $event)"
+        @request-remove-option="(idx, apply) => emit('request-remove-option', idx, apply)"
+        @request-toggle-other="emit('request-toggle-other', $event)"
+        @request-remove-row="emit('request-remove-row', $event)"
       />
 
       <div class="mt-5 flex justify-end border-t border-border pt-3">
@@ -95,16 +124,31 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { AlertCircle, ChevronDown, Trash2 } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
+import type { SurveyQuestionType } from '@/Types/enums';
 
 import SurveyQuestionFields from './SurveyQuestionFields.vue';
-import type { EditorQuestion, QuestionDraft, QuestionTypeOption, SurveyLocale } from './types';
+import type { EarlierQuestionGroup } from './surveyFlow';
+import type {
+  EditorQuestion,
+  EditorSection,
+  QuestionDraft,
+  QuestionTypeOption,
+  SurveyLocale,
+  SurveyScaleOptions,
+} from './types';
 
 defineProps<{
   question: EditorQuestion;
-  index: number;
+  sectionIndex: number;
+  questionIndex: number;
   expanded: boolean;
   locale: SurveyLocale;
   questionTypes: QuestionTypeOption[];
+  scales: SurveyScaleOptions;
+  sections: EditorSection[];
+  earlierGroups: EarlierQuestionGroup[];
+  isDecider: boolean;
+  visibilitySummary: string | null;
   errors: Record<string, string>;
   hasErrors: boolean;
   /** Texts left empty in the shown language. */
@@ -119,5 +163,10 @@ const emit = defineEmits<{
   'close': [];
   'remove': [];
   'update:question': [next: QuestionDraft];
+  'request-type-change': [nextType: SurveyQuestionType];
+  'request-toggle-required': [required: boolean];
+  'request-remove-option': [index: number, apply: () => void];
+  'request-toggle-other': [enabled: boolean];
+  'request-remove-row': [index: number];
 }>();
 </script>

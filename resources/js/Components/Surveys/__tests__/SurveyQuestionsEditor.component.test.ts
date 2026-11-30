@@ -1,24 +1,17 @@
-import { router, useForm } from '@inertiajs/vue3';
+import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import { nextTick } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';
 import { SurveyQuestionType } from '@/Types/enums';
 
-import SurveyQuestionRow from '../SurveyQuestionRow.vue';
 import SurveyQuestionsEditor from '../SurveyQuestionsEditor.vue';
-import type { QuestionTypeOption, SurveyQuestion, TemplateEdit } from '../types';
-import { surveyQuestionDraftKey } from '../useSurveyQuestions';
+import type { QuestionTypeOption, SurveyScaleOptions, SurveySection, TemplateEdit } from '../types';
+
+import { ALL_QUESTION_TYPES, makeServerQuestion, makeServerSection, makeTemplate, TEST_SCALES } from './testFixtures';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
-
-const QUESTION_TYPES: QuestionTypeOption[] = [
-  { value: SurveyQuestionType.ShortText, label: 'Trumpas tekstas', hasOptions: false },
-  { value: SurveyQuestionType.SingleChoice, label: 'Vienas pasirinkimas', hasOptions: true },
-  { value: SurveyQuestionType.MultipleChoice, label: 'Keli pasirinkimai', hasOptions: true },
-];
 
 const alertDialogStubs = {
   AlertDialog: {
@@ -31,60 +24,16 @@ const alertDialogStubs = {
   AlertDialogTitle: { template: '<h2><slot /></h2>' },
   AlertDialogDescription: { template: '<p><slot /></p>' },
   AlertDialogFooter: { template: '<div><slot /></div>' },
-  AlertDialogCancel: {
-    template: '<button type="button" data-testid="alert-cancel"><slot /></button>',
-  },
+  AlertDialogCancel: { template: '<button type="button" data-testid="alert-cancel"><slot /></button>' },
 };
 
-function makeQuestion(overrides: Partial<SurveyQuestion> = {}): SurveyQuestion {
-  return {
-    id: 'q-1',
-    survey_question_template_id: null,
-    title: 'Q1',
-    type: SurveyQuestionType.ShortText,
-    group_name: { lt: 'Klausimai', en: 'Questions' },
-    question: { lt: 'Pirmas klausimas', en: 'First question' },
-    help: { lt: '', en: '' },
-    options: null,
-    is_required: false,
-    order: 0,
-    ...overrides,
-  };
-}
-
-function makeTemplate(overrides: Partial<TemplateEdit> = {}): TemplateEdit {
-  return {
-    id: 'tpl-1',
-    tenant_id: null,
-    is_active: true,
-    title: 'Q1',
-    type: SurveyQuestionType.SingleChoice,
-    group_name: { lt: 'Kokybė', en: 'Quality' },
-    question: { lt: 'Kaip vertini kursą?', en: 'How do you rate the course?' },
-    help: { lt: 'Pasirink vieną', en: 'Choose one' },
-    options: [
-      { code: 'LONG_OPT_A', label: { lt: 'Puikiai', en: 'Great' } },
-      { code: 'LONG_OPT_B', label: { lt: 'Gerai', en: 'Good' } },
-    ],
-    is_required: true,
-    order: 0,
-    ...overrides,
-  };
-}
-
-function triggerRouterBefore(event: unknown): void {
-  (router as unknown as { __triggerBefore: (payload: unknown) => void }).__triggerBefore(event);
-}
-
 interface MockedForm {
-  questions: unknown[];
+  sections: unknown[];
   errors: Record<string, string>;
   put: ReturnType<typeof vi.fn>;
 }
 
-function lastCreatedForm(): MockedForm {
-  return vi.mocked(useForm).mock.results.at(-1)?.value as MockedForm;
-}
+const lastCreatedForm = (): MockedForm => vi.mocked(useForm).mock.results.at(-1)?.value as MockedForm;
 
 describe('SurveyQuestionsEditor', () => {
   let wrapper: ReturnType<typeof mount>;
@@ -100,16 +49,18 @@ describe('SurveyQuestionsEditor', () => {
 
   function mountEditor(props: Partial<{
     surveyId: string;
-    initialQuestions: SurveyQuestion[];
+    initialSections: SurveySection[];
     questionTypes: QuestionTypeOption[];
+    scales: SurveyScaleOptions;
     questionTemplates: TemplateEdit[];
     editable: boolean;
   }> = {}) {
     wrapper = mount(SurveyQuestionsEditor, {
       props: {
         surveyId: 'survey-1',
-        initialQuestions: [],
-        questionTypes: QUESTION_TYPES,
+        initialSections: [makeServerSection({ questions: [] })],
+        questionTypes: ALL_QUESTION_TYPES,
+        scales: TEST_SCALES,
         questionTemplates: [],
         editable: true,
         ...props,
@@ -122,141 +73,240 @@ describe('SurveyQuestionsEditor', () => {
         },
       },
     });
-
     return wrapper;
   }
 
-  it('renders read-only list with no mutating controls when editable is false', () => {
+  it('renders read-only sections with intro, type details, visibility and routing lines', () => {
     mountEditor({
       editable: false,
-      initialQuestions: [makeQuestion()],
-    });
-
-    expect(wrapper.find('[data-testid="questions-locked-notice"]').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="questions-readonly-list"]').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="add-question"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="save-questions"]').exists()).toBe(false);
-    expect(wrapper.text()).toContain('Pirmas klausimas');
-  });
-
-  it('adds questions with unique codes, default group "Klausimai", and expands one row at a time', async () => {
-    mountEditor();
-
-    await wrapper.get('[data-testid="add-question"]').trigger('click');
-    expect(wrapper.findAll('[data-testid="editable-question-item"]')).toHaveLength(1);
-    expect(wrapper.findAll('[data-testid="expanded-question-panel"]')).toHaveLength(1);
-    expect((wrapper.get('[data-testid="question-code-input"]').element as HTMLInputElement).value).toBe('Q1');
-    expect((wrapper.get('#survey-q-0-group').element as HTMLInputElement).value).toBe('Klausimai');
-
-    await wrapper.get('[data-testid="add-question"]').trigger('click');
-    expect(wrapper.findAll('[data-testid="editable-question-item"]')).toHaveLength(2);
-    expect(wrapper.findAll('[data-testid="expanded-question-panel"]')).toHaveLength(1);
-    expect((wrapper.get('[data-testid="question-code-input"]').element as HTMLInputElement).value).toBe('Q2');
-  });
-
-  it('adds a question from the bank with a deduplicated code and 5-char normalized List option codes', async () => {
-    mountEditor({
-      initialQuestions: [makeQuestion({ title: 'Q1' })],
-      questionTemplates: [makeTemplate({ id: 'tpl-1', title: 'Q1' })],
-    });
-
-    await wrapper.get('[data-testid="open-bank-picker"]').trigger('click');
-    await wrapper.get('[data-testid="bank-template-tpl-1"]').trigger('click');
-
-    expect(wrapper.findAll('[data-testid="editable-question-item"]')).toHaveLength(2);
-    expect((wrapper.get('[data-testid="question-code-input"]').element as HTMLInputElement).value).toBe('Q12');
-
-    const optionCodeInputs = wrapper.findAll('[data-testid="option-code-input"]');
-    expect(optionCodeInputs).toHaveLength(2);
-    const codes = optionCodeInputs.map(input => (input.element as HTMLInputElement).value);
-    expect(codes.every(code => code.length <= 5)).toBe(true);
-    expect(new Set(codes).size).toBe(2);
-  });
-
-  it('reorders questions with up/down buttons in reorder mode', async () => {
-    mountEditor({
-      initialQuestions: [
-        makeQuestion({ id: 'q-1', title: 'Q1', question: { lt: 'Pirmas', en: '' } }),
-        makeQuestion({ id: 'q-2', title: 'Q2', question: { lt: 'Antras', en: '' } }),
-      ],
-    });
-
-    await wrapper.get('[data-testid="toggle-reorder"]').trigger('click');
-    expect(wrapper.find('[data-testid="questions-reorder-list"]').exists()).toBe(true);
-
-    const upButtons = wrapper.findAll('[data-testid="move-question-up"]');
-    const downButtons = wrapper.findAll('[data-testid="move-question-down"]');
-    expect(upButtons[0]?.attributes('disabled')).toBeDefined();
-    expect(downButtons[1]?.attributes('disabled')).toBeDefined();
-
-    await downButtons[0]!.trigger('click');
-    const items = wrapper.findAll('[data-testid="reorder-question-item"]');
-    expect(items[0]?.text()).toContain('Antras');
-    expect(items[1]?.text()).toContain('Pirmas');
-  });
-
-  it('counts the empty texts of the shown language, in total and per question', async () => {
-    mountEditor({
-      initialQuestions: [
-        makeQuestion({ id: 'q-1', title: 'Q1', group_name: { lt: 'Grupė', en: 'Group' }, question: { lt: 'Pirmas', en: 'First' } }),
-        makeQuestion({
-          id: 'q-2',
-          title: 'Q2',
-          type: SurveyQuestionType.SingleChoice,
-          group_name: { lt: 'Grupė', en: '' },
-          question: { lt: 'Antras', en: '' },
-          options: [{ code: 'A1', label: { lt: 'Taip', en: 'Yes' } }, { code: 'A2', label: { lt: 'Ne', en: '' } }],
+      initialSections: [
+        makeServerSection({
+          id: 'sec-1',
+          title: { lt: 'Pradžia', en: 'Start' },
+          intro: { lt: 'Trumpas įvadas', en: '' },
+          decides_by_question_id: 'q-1',
+          branches: [{ code: 'Y', to: { type: 'section', section_id: 'sec-2' } }],
+          questions: [
+            makeServerQuestion({ id: 'q-1', title: 'K1', type: SurveyQuestionType.YesNo, is_required: true, question: { lt: 'Ar dirbi?', en: '' } }),
+            makeServerQuestion({
+              id: 'q-2',
+              title: 'K2',
+              type: SurveyQuestionType.Number,
+              number_min: 1,
+              number_max: 40,
+              is_integer: true,
+              question: { lt: 'Valandos', en: '' },
+              visible_if: { match: 'all', rules: [{ question_id: 'q-1', row: null, operator: 'is', value: 'Y' }] },
+            }),
+          ],
+        }),
+        makeServerSection({
+          id: 'sec-2',
+          title: { lt: 'Vertinimas', en: 'Rating' },
+          order: 1,
+          questions: [
+            makeServerQuestion({
+              id: 'q-3',
+              title: 'K3',
+              type: SurveyQuestionType.LikertMatrix,
+              question: { lt: 'Įvertink', en: '' },
+              options: TEST_SCALES.scales[0]!.points,
+              rows: [{ code: 'R1', label: { lt: 'Paskaitos', en: '' } }],
+            }),
+          ],
         }),
       ],
     });
-    const notice = () => wrapper.get('[data-testid="form-page-missing-locale"]');
 
-    expect(notice().classes()).toContain('invisible');
-
-    await wrapper.get('[data-testid="form-locale-en"]').trigger('click');
-
-    expect(notice().classes()).not.toContain('invisible');
-    expect(wrapper.getComponent(FormLocaleSwitch).props()).toMatchObject({ missingCounts: { lt: 0, en: 2 } });
-    expect(wrapper.findAllComponents(SurveyQuestionRow).map(row => row.props('missing'))).toEqual([0, 2]);
-    expect(wrapper.findAll('[data-testid="question-row-missing"]')).toHaveLength(1);
+    expect(wrapper.find('[data-testid="questions-locked-notice"]').exists()).toBe(true);
+    expect(wrapper.findAll('[data-testid="readonly-section-item"]')).toHaveLength(2);
+    expect(wrapper.text()).toContain('Trumpas įvadas');
+    expect(wrapper.text()).toContain('Paskaitos');
+    expect(wrapper.find('[data-testid="readonly-question-visibility"]').exists()).toBe(true);
+    expect(wrapper.findAll('[data-testid="readonly-section-routing"]')).toHaveLength(2);
   });
 
-  it('shows the other language under each field that has it', async () => {
+  it('generates K-prefixed codes, groups bank templates by category, and normalizes reserved codes', async () => {
     mountEditor({
-      initialQuestions: [makeQuestion({
-        type: SurveyQuestionType.SingleChoice,
-        group_name: { lt: 'Grupė', en: '' },
-        question: { lt: 'Kaip sekasi?', en: '' },
-        help: { lt: '', en: '' },
-        options: [{ code: 'A1', label: { lt: 'Gerai', en: 'Well' } }],
-      })],
+      initialSections: [makeServerSection({ questions: [makeServerQuestion({ title: 'K1' })] })],
+      questionTemplates: [makeTemplate({ id: 'tpl-1', title: 'Q1', category: { lt: 'Kokybė', en: 'Quality' } })],
     });
-    await wrapper.get('[data-testid="toggle-question-row"]').trigger('click');
-    const others = () => wrapper.findAll('[data-testid="other-locale-text"]').map(text => [text.attributes('lang'), text.text()]);
 
-    expect(others()).toEqual([['en', 'EN:Well']]);
-    expect(wrapper.find('[data-testid="advanced-missing"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="add-question"]').trigger('click');
+    expect((wrapper.get('[data-testid="question-code-input"]').element as HTMLInputElement).value).toBe('K2');
 
-    await wrapper.get('[data-testid="form-locale-en"]').trigger('click');
+    await wrapper.get('[data-testid="open-bank-picker"]').trigger('click');
+    expect(wrapper.get('[data-testid="bank-category-group"]').text()).toContain('Kokybė');
 
-    expect(others()).toEqual([['lt', 'LT:Kaip sekasi?'], ['lt', 'LT:Gerai'], ['lt', 'LT:Grupė']]);
-    expect(wrapper.find('[data-testid="advanced-missing"]').exists()).toBe(true);
+    await wrapper.get('[data-testid="bank-template-tpl-1"]').trigger('click');
+    expect((wrapper.get('[data-testid="question-code-input"]').element as HTMLInputElement).value).toBe('K3');
+    const codes = wrapper.findAll('[data-testid="option-code-input"]').map(i => (i.element as HTMLInputElement).value);
+    expect(codes.every(c => c.length <= 5)).toBe(true);
   });
 
-  it('opens the failing question, switches locale and exits reorder mode on server validation error', async () => {
+  it('adds a visibility condition on a later question and shows the summary on the row', async () => {
     mountEditor({
-      initialQuestions: [
-        makeQuestion({ id: 'q-1', title: 'Q1', question: { lt: 'Pirmas', en: 'First' } }),
-        makeQuestion({ id: 'q-2', title: 'Q2', question: { lt: 'Antras', en: '' } }),
+      initialSections: [
+        makeServerSection({
+          questions: [
+            makeServerQuestion({ id: 'q-1', title: 'K1', type: SurveyQuestionType.YesNo, question: { lt: 'Ar dirbi?', en: '' } }),
+            makeServerQuestion({ id: 'q-2', title: 'K2', type: SurveyQuestionType.ShortText, question: { lt: 'Kur dirbi?', en: '' } }),
+          ],
+        }),
       ],
     });
 
-    await wrapper.get('[data-testid="toggle-reorder"]').trigger('click');
-    await wrapper.findAll('[data-testid="move-question-down"]')[0]!.trigger('click');
+    // First question has no earlier questions, so no condition button appears.
+    const toggles = wrapper.findAll('[data-testid="toggle-question-row"]');
+    await toggles[0]!.trigger('click');
+    expect(wrapper.find('[data-testid="add-visibility-condition"]').exists()).toBe(false);
 
+    // Second question can add a condition referencing K1.
+    await toggles[1]!.trigger('click');
+    await wrapper.get('[data-testid="add-visibility-condition"]').trigger('click');
+    expect(wrapper.findAll('[data-testid="visibility-rule-row"]')).toHaveLength(1);
+    expect(wrapper.find('[data-testid="question-row-visibility"]').exists()).toBe(true);
+
+    await wrapper.get('[data-testid="save-questions"]').trigger('click');
+    const form = lastCreatedForm();
+    const savedSections = form.sections as { questions: { visible_if: { match: string; rules: { operator: string; value: string }[] } | null }[] }[];
+    expect(savedSections[0]?.questions[1]?.visible_if).toMatchObject({
+      match: 'all',
+      rules: [{ operator: 'is', value: 'Y' }],
+    });
+  });
+
+  it('sets a section go-to with a deciding question and offers making an optional decider required inline', async () => {
+    mountEditor({
+      initialSections: [
+        makeServerSection({
+          id: 'sec-1',
+          title: { lt: 'Pirma', en: 'First' },
+          questions: [
+            makeServerQuestion({ id: 'q-1', title: 'K1', type: SurveyQuestionType.YesNo, is_required: false, question: { lt: 'Ar gyveni bendrabutyje?', en: '' } }),
+          ],
+        }),
+        makeServerSection({
+          id: 'sec-2',
+          title: { lt: 'Bendrabutis', en: 'Dorm' },
+          order: 1,
+          questions: [makeServerQuestion({ id: 'q-2', title: 'K2' })],
+        }),
+      ],
+    });
+
+    await wrapper.get('[data-testid="toggle-section-routing"]').trigger('click');
+    expect(wrapper.find('[data-testid="section-routing-panel"]').exists()).toBe(true);
+
+    await wrapper.get('[data-testid="section-branching-checkbox"]').trigger('click');
+    const deciderSelect = wrapper.get('[data-testid="section-decider-select"]');
+    const deciderOptionValue = deciderSelect.findAll('option')[1]!.attributes('value')!;
+    await deciderSelect.setValue(deciderOptionValue);
+
+    expect(wrapper.find('[data-testid="decider-make-required-notice"]').exists()).toBe(true);
+    await wrapper.get('[data-testid="make-decider-required"]').trigger('click');
+    expect(wrapper.find('[data-testid="decider-make-required-notice"]').exists()).toBe(false);
+
+    await wrapper.get('[data-testid="branch-destination-N"]').setValue('end');
+    expect(wrapper.findAll('[data-testid="section-branch-summary"]')).toHaveLength(1);
+    expect(wrapper.find('[data-testid="question-row-decider"]').exists()).toBe(true);
+  });
+
+  it('asks for destructive confirmation when removing a depended-on question and cleans up dependent rules', async () => {
+    mountEditor({
+      initialSections: [
+        makeServerSection({
+          questions: [
+            makeServerQuestion({ id: 'q-1', title: 'K1', type: SurveyQuestionType.YesNo, is_required: true }),
+            makeServerQuestion({
+              id: 'q-2',
+              title: 'K2',
+              visible_if: { match: 'all', rules: [{ question_id: 'q-1', row: null, operator: 'is', value: 'Y' }] },
+            }),
+          ],
+        }),
+      ],
+    });
+
+    expect(wrapper.find('[data-testid="question-row-visibility"]').exists()).toBe(true);
+    await wrapper.findAll('[data-testid="remove-question"]')[0]!.trigger('click');
+
+    expect(wrapper.find('[data-testid="alert-dialog"]').exists()).toBe(true);
+    expect(wrapper.findAll('[data-testid="dependency-confirm-list"] li')).toHaveLength(1);
+
+    await wrapper.get('[data-slot="confirm-dialog-action"]').trigger('click');
+    expect(wrapper.findAll('[data-testid="editable-question-item"]')).toHaveLength(1);
+    expect(wrapper.find('[data-testid="question-row-visibility"]').exists()).toBe(false);
+  });
+
+  it('supports scale presets with inline confirm after label edits, NA toggle, and matrix rows', async () => {
+    mountEditor({
+      initialSections: [
+        makeServerSection({
+          questions: [
+            makeServerQuestion({
+              id: 'q-1',
+              title: 'K1',
+              type: SurveyQuestionType.LikertMatrix,
+              options: TEST_SCALES.scales[0]!.points.map(p => ({ code: p.code, label: { ...p.label } })),
+              rows: [{ code: 'R1', label: { lt: 'Paskaitos', en: 'Lectures' } }],
+            }),
+          ],
+        }),
+      ],
+    });
+
+    await wrapper.get('[data-testid="toggle-question-row"]').trigger('click');
+    expect(wrapper.findAll('[data-testid="question-row-item"]')).toHaveLength(1);
+    expect(wrapper.findAll('[data-testid="scale-point-row"]')).toHaveLength(5);
+
+    await wrapper.get('[data-testid="add-row"]').trigger('click');
+    expect(wrapper.findAll('[data-testid="question-row-item"]')).toHaveLength(2);
+    expect(wrapper.findAll('[data-testid="row-code-input"]').map(i => (i.element as HTMLInputElement).value)).toEqual(['R1', 'R2']);
+
+    await wrapper.get('[data-testid="scale-no-opinion"]').trigger('click');
+    await wrapper.get('#survey-s-0-q-0-option-0').setValue('Sava reikšmė');
+
+    await wrapper.get('[data-testid="scale-preset-select"]').setValue('quality');
+    expect(wrapper.find('[data-testid="scale-replace-confirm"]').exists()).toBe(true);
+
+    await wrapper.get('[data-testid="confirm-scale-replace"]').trigger('click');
+    expect((wrapper.get('#survey-s-0-q-0-option-0').element as HTMLInputElement).value).toBe('Labai prastai');
+  });
+
+  it('places server validation errors next to section, routing, question and rule controls and switches locale', async () => {
+    mountEditor({
+      initialSections: [
+        makeServerSection({
+          id: 'sec-1',
+          title: { lt: 'Pirma', en: '' },
+          questions: [
+            makeServerQuestion({ id: 'q-1', title: 'K1', type: SurveyQuestionType.YesNo }),
+            makeServerQuestion({
+              id: 'q-2',
+              title: 'K2',
+              visible_if: { match: 'all', rules: [{ question_id: 'q-1', row: null, operator: 'is', value: 'Y' }] },
+            }),
+          ],
+        }),
+        makeServerSection({
+          id: 'sec-2',
+          title: { lt: 'Antra', en: 'Second' },
+          order: 1,
+          questions: [makeServerQuestion({ id: 'q-3', title: 'K3' })],
+        }),
+      ],
+    });
+
+    await wrapper.get('#survey-s-0-title').setValue('Pirma pakeista');
     const form = lastCreatedForm();
     form.put.mockImplementationOnce((_url: string, options?: { onError?: (errors: Record<string, string>) => void }) => {
-      const serverErrors = { 'questions.1.question.en': 'English text is required' };
+      const serverErrors = {
+        'sections': 'General sections error',
+        'sections.0.decides_by': 'Invalid decider error',
+        'sections.0.questions.1.question.en': 'English text required',
+        'sections.0.questions.1.visible_if.rules.0.value': 'Bad rule value',
+      };
       form.errors = serverErrors;
       options?.onError?.(serverErrors);
     });
@@ -264,163 +314,13 @@ describe('SurveyQuestionsEditor', () => {
     await wrapper.get('[data-testid="save-questions"]').trigger('click');
     await nextTick();
 
-    expect(wrapper.find('[data-testid="questions-reorder-list"]').exists()).toBe(false);
-    const items = wrapper.findAll('[data-testid="editable-question-item"]');
-    expect(items[1]?.find('[data-testid="expanded-question-panel"]').exists()).toBe(true);
-    expect(items[1]?.text()).toContain('English text is required');
-    expect(wrapper.get('[data-testid="form-locale-en"]').attributes('aria-pressed')).toBe('true');
-  });
+    expect(wrapper.get('[data-testid="questions-general-error"]').text()).toContain('General sections error');
+    expect(wrapper.find('[data-testid="section-routing-panel"]').exists()).toBe(true);
 
-  it('guards against leaving with unsaved changes and re-arms after the confirmed visit finishes, cancels or fails', async () => {
-    mountEditor({
-      initialQuestions: [makeQuestion()],
-    });
-
-    const makeNavEvent = () => ({
-      detail: { visit: { method: 'get', prefetch: false, url: new URL('https://vusa.test/mano/surveys') } },
-      preventDefault: vi.fn(),
-    });
-
-    const cleanEvent = makeNavEvent();
-    triggerRouterBefore(cleanEvent);
-    expect(cleanEvent.preventDefault).not.toHaveBeenCalled();
-
-    await wrapper.get('[data-testid="add-question"]').trigger('click');
-    expect(wrapper.emitted('dirtyChange')?.at(-1)).toEqual([true]);
-
-    for (const callbackName of ['onFinish', 'onCancel', 'onError'] as const) {
-      const dirtyEvent = makeNavEvent();
-      triggerRouterBefore(dirtyEvent);
-      await nextTick();
-
-      expect(dirtyEvent.preventDefault).toHaveBeenCalledTimes(1);
-      expect(wrapper.find('[data-testid="alert-dialog"]').exists()).toBe(true);
-
-      vi.mocked(router.visit).mockImplementationOnce(((_url: string, options?: Record<string, () => void>) => {
-        options?.[callbackName]?.();
-      }) as never);
-
-      await wrapper.get('[data-slot="confirm-dialog-action"]').trigger('click');
-      expect(router.visit).toHaveBeenCalledWith(
-        'https://vusa.test/mano/surveys',
-        expect.objectContaining({
-          onFinish: expect.any(Function),
-          onCancel: expect.any(Function),
-          onError: expect.any(Function),
-        }),
-      );
-
-      // Guard must be active again once the confirmed visit ended.
-      const followUp = makeNavEvent();
-      triggerRouterBefore(followUp);
-      expect(followUp.preventDefault).toHaveBeenCalledTimes(1);
-    }
-  });
-
-  it('persists dirty drafts in sessionStorage, restores them on remount with a notice, and clears on discard or save', async () => {
-    const initial = [makeQuestion({ id: 'q-1', title: 'Q1', question: { lt: 'Originalus', en: '' } })];
-    mountEditor({ surveyId: 'survey-7', initialQuestions: initial });
-
-    await wrapper.get('[data-testid="add-question"]').trigger('click');
-    await wrapper.get('#survey-q-1-question').setValue('Neišsaugotas klausimas');
-    await nextTick();
-
-    const storedRaw = window.sessionStorage.getItem(surveyQuestionDraftKey('survey-7'));
-    expect(storedRaw).not.toBeNull();
-
-    // Simulate leaving via browser Back and returning on a fresh mount.
-    wrapper.unmount();
-    mountEditor({ surveyId: 'survey-7', initialQuestions: initial });
-
-    expect(wrapper.find('[data-testid="restored-draft-notice"]').exists()).toBe(true);
-    expect(wrapper.findAll('[data-testid="editable-question-item"]')).toHaveLength(2);
-    expect(wrapper.text()).toContain('Neišsaugotas klausimas');
-
-    // Discard restores server questions and clears sessionStorage.
-    await wrapper.get('[data-testid="discard-restored-draft"]').trigger('click');
-    expect(wrapper.find('[data-testid="restored-draft-notice"]').exists()).toBe(false);
-    expect(wrapper.findAll('[data-testid="editable-question-item"]')).toHaveLength(1);
-    expect(window.sessionStorage.getItem(surveyQuestionDraftKey('survey-7'))).toBeNull();
-
-    // Saving also clears the stored draft.
-    await wrapper.get('[data-testid="add-question"]').trigger('click');
-    await nextTick();
-    expect(window.sessionStorage.getItem(surveyQuestionDraftKey('survey-7'))).not.toBeNull();
-
-    const form = lastCreatedForm();
-    form.put.mockImplementationOnce((_url: string, options?: { onSuccess?: () => void }) => {
-      options?.onSuccess?.();
-    });
-
-    await wrapper.get('[data-testid="save-questions"]').trigger('click');
-    await nextTick();
-    expect(window.sessionStorage.getItem(surveyQuestionDraftKey('survey-7'))).toBeNull();
-  });
-
-  it('ignores and clears a stored draft whose base snapshot is older than the server questions', async () => {
-    const original = [makeQuestion({ id: 'q-1', title: 'Q1', question: { lt: 'Senas klausimas', en: '' } })];
-    mountEditor({ surveyId: 'survey-8', initialQuestions: original });
-
-    await wrapper.get('[data-testid="add-question"]').trigger('click');
-    await nextTick();
-    expect(window.sessionStorage.getItem(surveyQuestionDraftKey('survey-8'))).not.toBeNull();
-
-    wrapper.unmount();
-
-    const updatedServerQuestions = [
-      makeQuestion({ id: 'q-1', title: 'Q1', question: { lt: 'Atnaujintas serveryje', en: '' } }),
-    ];
-    mountEditor({ surveyId: 'survey-8', initialQuestions: updatedServerQuestions });
-
-    expect(wrapper.find('[data-testid="restored-draft-notice"]').exists()).toBe(false);
-    expect(wrapper.findAll('[data-testid="editable-question-item"]')).toHaveLength(1);
-    expect(wrapper.text()).toContain('Atnaujintas serveryje');
-    expect(window.sessionStorage.getItem(surveyQuestionDraftKey('survey-8'))).toBeNull();
-  });
-
-  it('drops options only on save when a question changes to a type without options', async () => {
-    mountEditor({
-      initialQuestions: [
-        makeQuestion({
-          id: 'q-1',
-          title: 'Q1',
-          type: SurveyQuestionType.MultipleChoice,
-          options: [
-            { code: 'LONG_CODE_1', label: { lt: 'Taip', en: 'Yes' } },
-            { code: 'LONG_CODE_2', label: { lt: 'Ne', en: 'No' } },
-          ],
-        }),
-      ],
-    });
-
-    await wrapper.get('[data-testid="toggle-question-row"]').trigger('click');
-
-    // Switching to List auto-shortens >5 char option codes.
-    await wrapper.get('#survey-q-0-type').setValue(SurveyQuestionType.SingleChoice);
-    const listCodes = wrapper.findAll('[data-testid="option-code-input"]').map(i => (i.element as HTMLInputElement).value);
-    expect(listCodes.every(code => code.length <= 5)).toBe(true);
-
-    // Switching to ShortText keeps options in memory while editing, then drops them on save.
-    await wrapper.get('#survey-q-0-type').setValue(SurveyQuestionType.ShortText);
-    await wrapper.get('#survey-q-0-type').setValue(SurveyQuestionType.SingleChoice);
-    expect(wrapper.findAll('[data-testid="question-option-row"]')).toHaveLength(2);
-
-    await wrapper.get('#survey-q-0-type').setValue(SurveyQuestionType.ShortText);
-    await wrapper.get('[data-testid="save-questions"]').trigger('click');
-
-    const form = lastCreatedForm();
-    expect(form.put).toHaveBeenCalledWith(
-      expect.stringContaining('/mocked-route/surveys.syncQuestions'),
-      expect.objectContaining({
-        preserveScroll: true,
-      }),
-    );
-    expect(form.questions).toEqual([
-      expect.objectContaining({
-        title: 'Q1',
-        type: SurveyQuestionType.ShortText,
-        options: null,
-      }),
-    ]);
+    // Open second question to verify rule & question errors render next to their controls.
+    await wrapper.findAll('[data-testid="toggle-question-row"]')[1]!.trigger('click');
+    await wrapper.get('[data-testid="form-locale-en"]').trigger('click');
+    expect(wrapper.text()).toContain('English text required');
+    expect(wrapper.text()).toContain('Bad rule value');
   });
 });

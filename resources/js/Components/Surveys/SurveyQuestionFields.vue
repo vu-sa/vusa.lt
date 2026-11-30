@@ -25,11 +25,25 @@
       <NativeSelect
         :id="`${idPrefix}-type`"
         :model-value="draft.type"
-        :options="typeOptions"
         :disabled
         :error="Boolean(errors.type)"
         @update:model-value="onTypeChange"
-      />
+      >
+        <optgroup
+          v-for="group in typeGroups"
+          :key="group.key"
+          :label="group.label"
+        >
+          <option
+            v-for="item in group.items"
+            :key="item.value"
+            :value="item.value"
+            class="text-foreground"
+          >
+            {{ item.label }}
+          </option>
+        </optgroup>
+      </NativeSelect>
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -51,277 +65,342 @@
         :id="`${idPrefix}-required`"
         :model-value="draft.is_required"
         :disabled
-        @update:model-value="draft.is_required = $event === true"
+        data-testid="question-required-checkbox"
+        @update:model-value="onToggleRequired($event === true)"
       />
       <label :for="`${idPrefix}-required`" class="cursor-pointer">
         {{ $t('surveys.fields.is_required') }}
       </label>
     </div>
 
-    <div v-if="typeHasOptions" class="space-y-3 border-t border-border pt-4" data-testid="question-options-section">
-      <p class="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-        {{ $t('surveys.fields.options') }}
-      </p>
+    <SurveyChoiceOptionsFields
+      v-if="typeInfo.hasOptions && !typeInfo.hasScale"
+      :options="draft.options"
+      :has-other="draft.has_other"
+      :allows-other="typeInfo.allowsOther"
+      :locale
+      :errors
+      :id-prefix
+      :disabled
+      @add-option="addOption"
+      @remove-option="onRemoveOption"
+      @toggle-other="onToggleOther"
+    />
 
-      <div v-if="draft.options.length > 0" class="divide-y divide-border border-y border-border">
-        <div
-          v-for="(option, optionIndex) in draft.options"
-          :key="`${idPrefix}-opt-${optionIndex}`"
-          class="space-y-1.5 py-2.5"
-          data-testid="question-option-row"
+    <SurveyScaleFields
+      v-else-if="typeInfo.hasScale"
+      :options="draft.options"
+      :rows="draft.rows"
+      :has-rows="typeInfo.hasRows"
+      :scales
+      :locale
+      :errors
+      :id-prefix
+      :disabled
+      @apply-preset="applyScalePreset"
+      @add-point="addScalePoint"
+      @remove-point="onRemoveScalePoint"
+      @toggle-no-opinion="onToggleNoOpinion"
+      @add-row="addRow"
+      @remove-row="onRemoveRow"
+    />
+
+    <div v-else-if="typeInfo.isNumber" class="space-y-4 border-t border-border pt-4" data-testid="question-number-section">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <FormFieldWrapper
+          :id="`${idPrefix}-number-min`"
+          :label="$t('surveys.fields.number_min')"
+          :error="errors.number_min"
         >
-          <div class="flex items-center gap-2">
-            <span class="w-6 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-              {{ optionIndex + 1 }}.
-            </span>
-            <Input
-              :id="`${idPrefix}-option-${optionIndex}`"
-              v-model="option.label[locale]"
-              variant="surface"
-              class="flex-1"
-              :placeholder="$t('surveys.editor.option_placeholder')"
-              :disabled
-              :aria-invalid="Boolean(optionError(optionIndex))"
-            />
-            <Button
-              v-if="!disabled"
-              type="button"
-              variant="ghost"
-              size="icon-lg"
-              :aria-label="$t('surveys.actions.remove_option')"
-              data-testid="remove-option"
-              @click="removeOption(optionIndex)"
-            >
-              <Trash2 class="size-4 text-muted-foreground hover:text-destructive" aria-hidden="true" />
-            </Button>
-          </div>
-          <OtherLocaleText :value="option.label" :locale class="pl-8" />
-          <p v-if="optionError(optionIndex)" class="pl-8 text-xs text-destructive">
-            {{ optionError(optionIndex) }}
-          </p>
-        </div>
+          <Input
+            :id="`${idPrefix}-number-min`"
+            :model-value="draft.number_min ?? ''"
+            type="number"
+            :step="draft.is_integer ? '1' : 'any'"
+            variant="surface"
+            :disabled
+            data-testid="question-number-min"
+            @update:model-value="draft.number_min = parseNumberInput($event)"
+          />
+        </FormFieldWrapper>
+
+        <FormFieldWrapper
+          :id="`${idPrefix}-number-max`"
+          :label="$t('surveys.fields.number_max')"
+          :error="errors.number_max"
+        >
+          <Input
+            :id="`${idPrefix}-number-max`"
+            :model-value="draft.number_max ?? ''"
+            type="number"
+            :step="draft.is_integer ? '1' : 'any'"
+            variant="surface"
+            :disabled
+            data-testid="question-number-max"
+            @update:model-value="draft.number_max = parseNumberInput($event)"
+          />
+        </FormFieldWrapper>
       </div>
 
-      <p v-if="errors.options" class="text-xs text-destructive">
-        {{ errors.options }}
-      </p>
-
-      <Button
-        v-if="!disabled"
-        type="button"
-        variant="outline"
-        size="sm"
-        voice="sentence"
-        data-testid="add-option"
-        @click="addOption"
-      >
-        <Plus aria-hidden="true" />
-        {{ $t('surveys.actions.add_option') }}
-      </Button>
+      <div class="flex min-h-11 w-fit items-center gap-2.5 text-sm font-medium text-foreground">
+        <Checkbox
+          :id="`${idPrefix}-is-integer`"
+          :model-value="draft.is_integer"
+          :disabled
+          data-testid="question-is-integer"
+          @update:model-value="draft.is_integer = $event === true"
+        />
+        <label :for="`${idPrefix}-is-integer`" class="cursor-pointer">
+          {{ $t('surveys.fields.is_integer') }}
+        </label>
+      </div>
     </div>
 
-    <details
-      :open="advancedOpen"
-      class="group border-t border-border pt-4"
-      data-testid="question-advanced-settings"
-      @toggle="onAdvancedToggle"
-    >
-      <summary
-        :class="[
-          'flex min-h-11 cursor-pointer items-center justify-between text-xs font-semibold uppercase',
-          'tracking-[0.06em] text-muted-foreground select-none hover:text-foreground',
-        ]"
-      >
-        <span class="inline-flex items-center gap-2">
-          {{ $t('Papildomi nustatymai') }}
-          <span
-            v-if="!draft.group_name[locale].trim()"
-            class="inline-block size-1.5 bg-destructive"
-            :title="$t('Trūksta vertimų')"
-            data-testid="advanced-missing"
-          >
-            <span class="sr-only">{{ $t('Trūksta vertimų') }}</span>
-          </span>
-        </span>
-        <ChevronDown class="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-      </summary>
+    <SurveyVisibilityFields
+      v-if="showConditions"
+      :visible-if="draft.visible_if ?? null"
+      :earlier-groups
+      :sections
+      :type-map
+      :locale
+      :is-decider
+      :errors
+      :id-prefix
+      :disabled
+      @update:visible-if="draft.visible_if = $event"
+    />
 
-      <div class="mt-4 space-y-4">
-        <FormFieldWrapper
-          :id="`${idPrefix}-group`"
-          :label="$t('surveys.fields.group_name')"
-          :required="locale === 'lt'"
-          :error="errors[`group_name.${locale}`] ?? errors.group_name"
-        >
-          <Input
-            :id="`${idPrefix}-group`"
-            v-model="draft.group_name[locale]"
-            variant="surface"
-            :disabled
-          />
-          <OtherLocaleText :value="draft.group_name" :locale />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper
-          :id="`${idPrefix}-title`"
-          :label="$t('surveys.fields.title')"
-          required
-          :hint="$t('surveys.helpers.question_code')"
-          :error="errors.title"
-        >
-          <Input
-            :id="`${idPrefix}-title`"
-            v-model="draft.title"
-            variant="surface"
-            class="font-mono"
-            :maxlength="QUESTION_CODE_MAX"
-            :disabled
-            data-testid="question-code-input"
-          />
-        </FormFieldWrapper>
-
-        <div v-if="typeHasOptions && draft.options.length > 0" class="space-y-2">
-          <p class="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-            {{ $t('surveys.fields.option_code') }}
-          </p>
-          <p class="text-xs text-muted-foreground">
-            {{ $t('surveys.helpers.option_codes') }}
-          </p>
-          <div class="divide-y divide-border border-y border-border">
-            <div
-              v-for="(option, optionIndex) in draft.options"
-              :key="`${idPrefix}-code-${optionIndex}`"
-              class="space-y-1 py-2"
-            >
-              <div class="flex items-center gap-3">
-                <Input
-                  :id="`${idPrefix}-option-code-${optionIndex}`"
-                  v-model="option.code"
-                  variant="surface"
-                  size="sm"
-                  class="w-28 shrink-0 font-mono"
-                  :maxlength="optionCodeMaxLength"
-                  :disabled
-                  :aria-label="`${$t('surveys.fields.option_code')} ${optionIndex + 1}`"
-                  data-testid="option-code-input"
-                />
-                <span class="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                  {{ option.label[locale] || option.label.lt || `${optionIndex + 1}.` }}
-                </span>
-              </div>
-              <p v-if="errors[`options.${optionIndex}.code`]" class="text-xs text-destructive">
-                {{ errors[`options.${optionIndex}.code`] }}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </details>
+    <SurveyQuestionAdvancedFields
+      v-model="draft"
+      :locale
+      :show-option-codes="typeInfo.hasOptions && !typeInfo.hasScale"
+      :show-row-codes="typeInfo.hasRows"
+      :has-scale="typeInfo.hasScale"
+      :errors
+      :id-prefix
+      :disabled
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { ChevronDown, Plus, Trash2 } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';
-import type { SurveyQuestionType } from '@/Types/enums';
+import { SurveyQuestionType } from '@/Types/enums';
 
 import OtherLocaleText from './OtherLocaleText.vue';
-import {
-  emptyLocalizedText,
-  generateAnswerCode,
-  hasAdvancedQuestionErrors,
-  maxAnswerCodeLength,
-  normalizeAnswerCodesForType,
-  QUESTION_CODE_MAX,
-} from './questionCodes';
-import type { QuestionDraft, QuestionTypeOption, SurveyLocale } from './types';
+import { emptyLocalizedText, generateAnswerCode, generateRowCode, NO_OPINION_CODE } from './questionCodes';
+import SurveyChoiceOptionsFields from './SurveyChoiceOptionsFields.vue';
+import SurveyQuestionAdvancedFields from './SurveyQuestionAdvancedFields.vue';
+import SurveyScaleFields from './SurveyScaleFields.vue';
+import SurveyVisibilityFields from './SurveyVisibilityFields.vue';
+import type { EarlierQuestionGroup } from './surveyFlow';
+import { convertQuestionType } from './surveyTree';
+import type {
+  EditorSection,
+  QuestionDraft,
+  QuestionTypeOption,
+  ScalePreset,
+  SurveyLocale,
+  SurveyScaleOptions,
+} from './types';
+
+const TYPE_GROUPS: { key: string; types: SurveyQuestionType[] }[] = [
+  { key: 'text', types: [SurveyQuestionType.ShortText, SurveyQuestionType.LongText] },
+  {
+    key: 'choice',
+    types: [
+      SurveyQuestionType.SingleChoice,
+      SurveyQuestionType.Dropdown,
+      SurveyQuestionType.MultipleChoice,
+      SurveyQuestionType.YesNo,
+    ],
+  },
+  { key: 'scale', types: [SurveyQuestionType.FivePoint, SurveyQuestionType.Likert, SurveyQuestionType.LikertMatrix] },
+  { key: 'other', types: [SurveyQuestionType.Number, SurveyQuestionType.Date] },
+];
 
 const draft = defineModel<QuestionDraft>({ required: true });
 
 const props = withDefaults(defineProps<{
   locale: SurveyLocale;
   questionTypes: QuestionTypeOption[];
+  scales: SurveyScaleOptions;
   errors?: Record<string, string>;
   idPrefix?: string;
   disabled?: boolean;
+  showConditions?: boolean;
+  earlierGroups?: EarlierQuestionGroup[];
+  sections?: EditorSection[];
+  isDecider?: boolean;
+  guardChanges?: boolean;
 }>(), {
   errors: () => ({}),
   idPrefix: 'question',
+  earlierGroups: () => [],
+  sections: () => [],
 });
 
-const advancedOpen = ref(hasAdvancedQuestionErrors(props.errors));
+const emit = defineEmits<{
+  'request-type-change': [nextType: SurveyQuestionType];
+  'request-toggle-required': [required: boolean];
+  'request-remove-option': [index: number, apply: () => void];
+  'request-toggle-other': [enabled: boolean];
+  'request-remove-row': [index: number];
+}>();
 
-watch(
-  () => props.errors,
-  (nextErrors) => {
-    if (hasAdvancedQuestionErrors(nextErrors)) {
-      advancedOpen.value = true;
-    }
-  },
-  { deep: true },
+const typeMap = computed<Record<string, QuestionTypeOption>>(() =>
+  Object.fromEntries(props.questionTypes.map(type => [type.value, type])),
 );
 
-function onAdvancedToggle(event: Event): void {
-  const details = event.target as HTMLDetailsElement | null;
-  if (details) {
-    advancedOpen.value = details.open;
+const typeInfo = computed(() => typeMap.value[draft.value.type] ?? {
+  value: draft.value.type,
+  label: draft.value.type,
+  hasOptions: false,
+  hasRows: false,
+  hasScale: false,
+  allowsOther: false,
+  canDecide: false,
+  isNumber: draft.value.type === SurveyQuestionType.Number,
+  operators: ['answered', 'not_answered'] as const,
+});
+
+const typeGroups = computed(() =>
+  TYPE_GROUPS
+    .map(group => ({
+      key: group.key,
+      label: $t(`surveys.question_type_group.${group.key}`),
+      items: group.types.map(type => typeMap.value[type]).filter((item): item is QuestionTypeOption => Boolean(item)),
+    }))
+    .filter(group => group.items.length > 0),
+);
+
+function parseNumberInput(value: string | number): number | null {
+  if (value === '' || value === null || value === undefined) {
+    return null;
   }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
-const typeOptions = computed(() =>
-  props.questionTypes.map(type => ({ value: type.value, label: type.label })),
-);
-
-const typeHasOptions = computed(() =>
-  props.questionTypes.find(type => type.value === draft.value.type)?.hasOptions ?? false,
-);
-
-const optionCodeMaxLength = computed(() => maxAnswerCodeLength(draft.value.type));
-
 function onTypeChange(value: string | number | null | undefined): void {
-  if (!value) return;
+  if (!value) {
+    return;
+  }
   const nextType = String(value) as SurveyQuestionType;
-  draft.value.type = nextType;
-
-  const hasOptions = props.questionTypes.find(type => type.value === nextType)?.hasOptions ?? false;
-  if (!hasOptions) {
+  if (props.guardChanges) {
+    emit('request-type-change', nextType);
     return;
   }
+  convertQuestionType(draft.value, nextType, props.scales);
+}
 
-  if (draft.value.options.length === 0) {
-    const first = generateAnswerCode([], nextType);
-    const second = generateAnswerCode([first], nextType);
-    draft.value.options.push(
-      { code: first, label: emptyLocalizedText() },
-      { code: second, label: emptyLocalizedText() },
-    );
+function onToggleRequired(required: boolean): void {
+  if (props.guardChanges) {
+    emit('request-toggle-required', required);
     return;
   }
-
-  draft.value.options = normalizeAnswerCodesForType(draft.value.options, nextType);
+  draft.value.is_required = required;
 }
 
 function addOption(): void {
-  const existing = draft.value.options.map(option => option.code);
-  const code = generateAnswerCode(existing, draft.value.type);
+  const code = generateAnswerCode(draft.value.options.map(option => option.code), draft.value.type);
   draft.value.options.push({ code, label: emptyLocalizedText() });
 }
 
-function removeOption(index: number): void {
-  draft.value.options.splice(index, 1);
+function onRemoveOption(index: number): void {
+  const apply = () => {
+    draft.value.options.splice(index, 1);
+  };
+  if (props.guardChanges) {
+    emit('request-remove-option', index, apply);
+    return;
+  }
+  apply();
 }
 
-function optionError(optionIndex: number): string | undefined {
-  return props.errors[`options.${optionIndex}.label.${props.locale}`]
-    ?? props.errors[`options.${optionIndex}.label`]
-    ?? props.errors[`options.${optionIndex}.code`];
+function onToggleOther(enabled: boolean): void {
+  if (props.guardChanges) {
+    emit('request-toggle-other', enabled);
+    return;
+  }
+  draft.value.has_other = enabled;
+}
+
+function applyScalePreset(preset: ScalePreset): void {
+  const naOption = draft.value.options.at(-1)?.code === NO_OPINION_CODE ? draft.value.options.at(-1)! : null;
+  const next = preset.points.map(point => ({ code: point.code, label: emptyLocalizedText(point.label) }));
+  if (naOption) {
+    next.push(naOption);
+  }
+  draft.value.options = next;
+}
+
+function renumberScalePoints(): void {
+  const hasNa = draft.value.options.at(-1)?.code === NO_OPINION_CODE;
+  const limit = hasNa ? draft.value.options.length - 1 : draft.value.options.length;
+  for (let i = 0; i < limit; i += 1) {
+    draft.value.options[i]!.code = String(i + 1);
+  }
+}
+
+function addScalePoint(): void {
+  const hasNa = draft.value.options.at(-1)?.code === NO_OPINION_CODE;
+  const insertAt = hasNa ? draft.value.options.length - 1 : draft.value.options.length;
+  draft.value.options.splice(insertAt, 0, { code: String(insertAt + 1), label: emptyLocalizedText() });
+  renumberScalePoints();
+}
+
+function onRemoveScalePoint(index: number): void {
+  const apply = () => {
+    draft.value.options.splice(index, 1);
+    renumberScalePoints();
+  };
+  if (props.guardChanges) {
+    emit('request-remove-option', index, apply);
+    return;
+  }
+  apply();
+}
+
+function onToggleNoOpinion(enabled: boolean): void {
+  const hasNa = draft.value.options.at(-1)?.code === NO_OPINION_CODE;
+  if (enabled && !hasNa) {
+    draft.value.options.push({
+      code: NO_OPINION_CODE,
+      label: emptyLocalizedText(props.scales.no_opinion.label),
+    });
+    return;
+  }
+  if (!enabled && hasNa) {
+    const naIndex = draft.value.options.length - 1;
+    const apply = () => {
+      draft.value.options.splice(naIndex, 1);
+    };
+    if (props.guardChanges) {
+      emit('request-remove-option', naIndex, apply);
+      return;
+    }
+    apply();
+  }
+}
+
+function addRow(): void {
+  const code = generateRowCode(draft.value.rows.map(row => row.code));
+  draft.value.rows.push({ code, label: emptyLocalizedText() });
+}
+
+function onRemoveRow(index: number): void {
+  if (props.guardChanges) {
+    emit('request-remove-row', index);
+    return;
+  }
+  draft.value.rows.splice(index, 1);
 }
 </script>

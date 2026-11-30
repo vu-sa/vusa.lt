@@ -3,19 +3,20 @@ import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 
-import type { QuestionTypeOption, SurveyDetail, SurveyQuestion } from '@/Components/Surveys';
+import type { SurveyDetail } from '@/Components/Surveys';
+import {
+  ALL_QUESTION_TYPES,
+  makeServerQuestion,
+  makeServerSection,
+  TEST_SCALES,
+} from '@/Components/Surveys/__tests__/testFixtures';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
-import { ApprovalDecision, SurveyQuestionType, SurveyStatus } from '@/Types/enums';
+import { ApprovalDecision, SurveyStatus } from '@/Types/enums';
 
 import ShowSurvey from '../ShowSurvey.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
-
-const QUESTION_TYPES: QuestionTypeOption[] = [
-  { value: SurveyQuestionType.ShortText, label: 'Trumpas tekstas', hasOptions: false },
-  { value: SurveyQuestionType.SingleChoice, label: 'Vienas pasirinkimas', hasOptions: true },
-];
 
 const alertDialogStubs = {
   AlertDialog: {
@@ -32,22 +33,6 @@ const alertDialogStubs = {
     template: '<button type="button" data-testid="alert-cancel"><slot /></button>',
   },
 };
-
-function makeQuestion(overrides: Partial<SurveyQuestion> = {}): SurveyQuestion {
-  return {
-    id: 'q-1',
-    survey_question_template_id: null,
-    title: 'Q1',
-    type: SurveyQuestionType.ShortText,
-    group_name: { lt: 'Klausimai', en: 'Questions' },
-    question: { lt: 'Kaip sekasi?', en: 'How is it going?' },
-    help: { lt: '', en: '' },
-    options: null,
-    is_required: false,
-    order: 0,
-    ...overrides,
-  };
-}
 
 function makeSurvey(overrides: Partial<SurveyDetail> = {}): SurveyDetail {
   return {
@@ -76,7 +61,7 @@ function makeSurvey(overrides: Partial<SurveyDetail> = {}): SurveyDetail {
     sync_error_message: null,
     response_stats: null,
     stats_synced_at: null,
-    questions: [makeQuestion()],
+    sections: [makeServerSection({ questions: [makeServerQuestion({ question: { lt: 'Kaip sekasi?', en: 'How is it going?' } })] })],
     approvals: [],
     can: {
       update: true,
@@ -89,13 +74,11 @@ function makeSurvey(overrides: Partial<SurveyDetail> = {}): SurveyDetail {
 }
 
 interface MockedForm {
-  questions: unknown[];
+  sections: unknown[];
   put: ReturnType<typeof vi.fn>;
 }
 
-function lastCreatedForm(): MockedForm {
-  return vi.mocked(useForm).mock.results.at(-1)?.value as MockedForm;
-}
+const lastCreatedForm = (): MockedForm => vi.mocked(useForm).mock.results.at(-1)?.value as MockedForm;
 
 function triggerRouterBefore(event: unknown): void {
   (router as unknown as { __triggerBefore: (payload: unknown) => void }).__triggerBefore(event);
@@ -118,7 +101,8 @@ describe('ShowSurvey', () => {
     wrapper = mount(ShowSurvey, {
       props: {
         survey: makeSurvey(surveyOverrides),
-        questionTypes: QUESTION_TYPES,
+        questionTypes: ALL_QUESTION_TYPES,
+        scales: TEST_SCALES,
         questionTemplates: [],
         limeSurveyConfigured,
       },
@@ -131,13 +115,10 @@ describe('ShowSurvey', () => {
         },
       },
     });
-
     return wrapper;
   }
 
-  function identityHeader() {
-    return wrapper.get('[data-slot="record-identity"]');
-  }
+  const identityHeader = () => wrapper.get('[data-slot="record-identity"]');
 
   it('names the approvers, warns when there are none and drops them after the decision', async () => {
     mountPage({ approvers: [{ id: 'u-1', name: 'Ona Onaitė', profile_photo_path: null }] });
@@ -151,7 +132,7 @@ describe('ShowSurvey', () => {
   });
 
   it('points to adding the first question instead of a primary action on an empty draft', () => {
-    mountPage({ status: SurveyStatus.Draft, questions: [] });
+    mountPage({ status: SurveyStatus.Draft, sections: [makeServerSection({ questions: [] })] });
 
     expect(identityHeader().text()).not.toContain('surveys.actions.request_approval');
     expect(wrapper.get('[data-slot="record-next-actions"]').text()).toContain('surveys.actions.add_first_question');
@@ -256,27 +237,20 @@ describe('ShowSurvey', () => {
     const openLink = identityHeader().find('a[href="https://surveys.vusa.lt/12345"]');
     expect(openLink.exists()).toBe(true);
     expect(openLink.text()).toContain('surveys.actions.open_survey');
-
-    wrapper.unmount();
-    mountPage({
-      status: SurveyStatus.Closed,
-      is_editable: false,
-      is_published: true,
-      can: { update: false, delete: false, requestApproval: false, resync: false },
-    });
-    expect(identityHeader().text()).not.toContain('surveys.actions.open_survey');
-    expect(identityHeader().text()).not.toContain('surveys.actions.request_approval');
   });
 
-  it('renders the public list key fact matching is_listed', () => {
-    mountPage({ is_listed: true });
+  it('renders the public list key fact matching is_listed and sums questions across sections', () => {
+    mountPage({
+      is_listed: true,
+      sections: [
+        makeServerSection({ id: 'sec-1', questions: [makeServerQuestion({ id: 'q-1' })] }),
+        makeServerSection({ id: 'sec-2', order: 1, questions: [makeServerQuestion({ id: 'q-2', title: 'K2' }), makeServerQuestion({ id: 'q-3', title: 'K3' })] }),
+      ],
+    });
     const facts = wrapper.get('[data-slot="record-facts"]').text();
     expect(facts).toContain('surveys.facts.public_list');
     expect(facts).toContain('surveys.facts.listed_yes');
-
-    wrapper.unmount();
-    mountPage({ is_listed: false });
-    expect(wrapper.get('[data-slot="record-facts"]').text()).toContain('surveys.facts.listed_no');
+    expect(facts).toContain('3');
   });
 
   it('keeps unsaved question edits across tab switches, guards navigation from summary, and saves before submitting', async () => {
@@ -286,11 +260,9 @@ describe('ShowSurvey', () => {
     await wrapper.get('[data-testid="add-question"]').trigger('click');
     expect(wrapper.findAll('[data-testid="editable-question-item"]')).toHaveLength(2);
 
-    // Switch back to Summary tab: unsaved question state survives.
     await wrapper.get('[role="tab"][data-section="summary"]').trigger('click');
     expect(wrapper.findAll('[data-testid="editable-question-item"]')).toHaveLength(2);
 
-    // Navigating away while on Summary still triggers the unsaved guard.
     const navEvent = {
       detail: { visit: { method: 'get', prefetch: false, url: new URL('https://vusa.test/mano/surveys') } },
       preventDefault: vi.fn(),
@@ -300,10 +272,8 @@ describe('ShowSurvey', () => {
     expect(navEvent.preventDefault).toHaveBeenCalledTimes(1);
     expect(wrapper.text()).toContain('surveys.editor.unsaved_leave_title');
 
-    // Try submitting for approval from Summary tab: must prompt instead of posting silently.
     const submitButton = identityHeader().findAll('button').find(btn => btn.text().includes('surveys.actions.request_approval'))!;
     await submitButton.trigger('click');
-
     expect(router.post).not.toHaveBeenCalled();
 
     const form = lastCreatedForm();

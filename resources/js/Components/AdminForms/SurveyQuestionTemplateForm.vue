@@ -16,13 +16,32 @@
     @update:locale="activeLocale = $event"
     @submit="submit"
   >
-    <SurveyQuestionFields
-      v-model="questionDraft"
-      :locale="activeLocale"
-      :question-types
-      :errors="formErrors"
-      id-prefix="template"
-    />
+    <div class="space-y-5">
+      <FormFieldWrapper
+        id="template-category"
+        :label="$t('surveys.fields.category')"
+        :required="activeLocale === 'lt'"
+        :hint="$t('surveys.helpers.category')"
+        :error="formErrors[`category.${activeLocale}`] ?? formErrors.category"
+      >
+        <Input
+          id="template-category"
+          v-model="form.category[activeLocale]"
+          variant="surface"
+          data-testid="template-category-input"
+        />
+        <OtherLocaleText :value="form.category" :locale="activeLocale" />
+      </FormFieldWrapper>
+
+      <SurveyQuestionFields
+        v-model="questionDraft"
+        :locale="activeLocale"
+        :question-types
+        :scales
+        :errors="formErrors"
+        id-prefix="template"
+      />
+    </div>
 
     <template #aside>
       <FormPanel :title="$t('surveys.sections.availability')" :icon="SlidersHorizontal">
@@ -81,15 +100,17 @@ import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormPanel, FormToggleRow } from '@/Components/Patterns';
 import {
   emptyLocalizedText,
+  missingTemplateTexts,
+  OtherLocaleText,
   SurveyQuestionFields,
   type AnswerOption,
   type LocalizedText,
   type QuestionDraft,
   type QuestionTypeOption,
   type SurveyLocale,
+  type SurveyScaleOptions,
   type TemplateEdit,
   type TenantOption,
-  missingTexts,
 } from '@/Components/Surveys';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
@@ -102,10 +123,15 @@ export interface TemplateFormData {
   tenant_id: number | null;
   title: string;
   type: SurveyQuestionType;
-  group_name: LocalizedText;
+  category: LocalizedText;
   question: LocalizedText;
   help: LocalizedText;
   options: AnswerOption[];
+  rows: AnswerOption[];
+  has_other: boolean;
+  number_min: number | null;
+  number_max: number | null;
+  is_integer: boolean;
   is_required: boolean;
   is_active: boolean;
   order: number;
@@ -115,14 +141,13 @@ const props = withDefaults(defineProps<{
   template?: Partial<TemplateEdit>;
   assignableTenants: TenantOption[];
   questionTypes: QuestionTypeOption[];
+  scales: SurveyScaleOptions;
   canShareGlobally: boolean;
 }>(), {
   template: undefined,
 });
 
-const emit = defineEmits<{
-  (event: 'submit:form', form: InertiaForm<TemplateFormData>): void;
-}>();
+const emit = defineEmits<(event: 'submit:form', form: InertiaForm<TemplateFormData>) => void>();
 
 const isEditing = computed(() => Boolean(props.template?.id));
 const activeLocale = ref<SurveyLocale>('lt');
@@ -136,17 +161,23 @@ const defaultTenantId = (): number | null => {
 
 const form = useForm<TemplateFormData>({
   tenant_id: defaultTenantId(),
-  title: props.template?.title ?? 'Q1',
+  title: props.template?.title ?? 'K1',
   type: props.template?.type ?? props.questionTypes[0]?.value ?? SurveyQuestionType.ShortText,
-  group_name: props.template?.group_name
-    ? emptyLocalizedText(props.template.group_name)
-    : { lt: 'Klausimai', en: 'Questions' },
+  category: emptyLocalizedText(props.template?.category),
   question: emptyLocalizedText(props.template?.question),
   help: emptyLocalizedText(props.template?.help),
   options: (props.template?.options ?? []).map(option => ({
     code: option.code ?? '',
     label: emptyLocalizedText(option.label),
   })),
+  rows: (props.template?.rows ?? []).map(row => ({
+    code: row.code ?? '',
+    label: emptyLocalizedText(row.label),
+  })),
+  has_other: props.template?.has_other ?? false,
+  number_min: props.template?.number_min ?? null,
+  number_max: props.template?.number_max ?? null,
+  is_integer: props.template?.is_integer ?? false,
   is_required: props.template?.is_required ?? false,
   is_active: props.template?.is_active ?? true,
   order: props.template?.order ?? 0,
@@ -159,10 +190,14 @@ const questionDraft = computed<QuestionDraft>({
   set: (next) => {
     form.title = next.title;
     form.type = next.type;
-    form.group_name = next.group_name;
     form.question = next.question;
     form.help = next.help;
     form.options = next.options;
+    form.rows = next.rows;
+    form.has_other = next.has_other;
+    form.number_min = next.number_min;
+    form.number_max = next.number_max;
+    form.is_integer = next.is_integer;
     form.is_required = next.is_required;
   },
 });
@@ -178,8 +213,13 @@ const tenantModel = computed<string | number>({
   },
 });
 
-const typeHasOptions = computed(() =>
-  props.questionTypes.find(type => type.value === form.type)?.hasOptions ?? false,
+const typeInfo = computed(() =>
+  props.questionTypes.find(type => type.value === form.type) ?? {
+    hasOptions: false,
+    hasRows: false,
+    allowsOther: false,
+    isNumber: form.type === SurveyQuestionType.Number,
+  },
 );
 
 const pageTitle = computed(() =>
@@ -194,20 +234,21 @@ const barTitle = computed(() =>
     : $t('surveys.new_template'),
 );
 
-const missingLocaleCounts = computed(() => {
-  const count = (locale: SurveyLocale) => missingTexts(form, locale, typeHasOptions.value) + Number(form.group_name[locale].trim() === '');
-
-  return { lt: count('lt'), en: count('en') };
-});
+const missingLocaleCounts = computed(() => ({
+  lt: missingTemplateTexts(form, 'lt', typeInfo.value),
+  en: missingTemplateTexts(form, 'en', typeInfo.value),
+}));
 
 const fieldIds = {
+  'category.lt': 'template-category',
+  'category.en': 'template-category',
   'question.lt': 'template-question',
   'question.en': 'template-question',
   'type': 'template-type',
   'help.lt': 'template-help',
   'help.en': 'template-help',
-  'group_name.lt': 'template-group',
-  'group_name.en': 'template-group',
+  'number_min': 'template-number-min',
+  'number_max': 'template-number-max',
   'title': 'template-title',
   'tenant_id': 'template-tenant',
   'order': 'template-order',
@@ -216,7 +257,12 @@ const fieldIds = {
 function submit(): void {
   form.transform(data => ({
     ...data,
-    options: typeHasOptions.value ? data.options : null,
+    options: typeInfo.value.hasOptions ? data.options : null,
+    rows: typeInfo.value.hasRows ? data.rows : null,
+    has_other: Boolean(typeInfo.value.allowsOther && data.has_other),
+    number_min: typeInfo.value.isNumber ? data.number_min : null,
+    number_max: typeInfo.value.isNumber ? data.number_max : null,
+    is_integer: Boolean(typeInfo.value.isNumber && data.is_integer),
   }));
   emit('submit:form', form);
 }

@@ -35,47 +35,35 @@
       />
 
       <div v-if="editable" class="flex flex-wrap items-center gap-2">
-        <template v-if="reordering">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            voice="sentence"
-            data-testid="toggle-reorder"
-            @click="reordering = false"
-          >
-            <Check aria-hidden="true" />
-            {{ $t('surveys.actions.done_reordering') }}
-          </Button>
-        </template>
+        <Button
+          v-if="reordering"
+          type="button"
+          variant="outline"
+          size="sm"
+          voice="sentence"
+          data-testid="toggle-reorder"
+          @click="reordering = false"
+        >
+          <Check aria-hidden="true" />
+          {{ $t('surveys.actions.done_reordering') }}
+        </Button>
+
         <template v-else>
           <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            voice="sentence"
-            data-testid="add-question"
-            @click="addQuestion"
-          >
-            <Plus aria-hidden="true" />
-            {{ $t('surveys.actions.add_question') }}
-          </Button>
-
-          <Button
-            v-if="questionTemplates.length > 0"
+            v-if="sections.length === 0 && questionTemplates.length > 0"
             type="button"
             variant="outline"
             size="sm"
             voice="sentence"
             data-testid="open-bank-picker"
-            @click="bankOpen = true"
+            @click="openBankForSection(undefined)"
           >
             <Library aria-hidden="true" />
             {{ $t('surveys.actions.add_from_template') }}
           </Button>
 
           <Button
-            v-if="questions.length > 1"
+            v-if="canReorder"
             type="button"
             variant="outline"
             size="sm"
@@ -91,12 +79,23 @@
     </div>
 
     <div
-      v-if="formErrors.questions"
+      v-if="formErrors.sections"
       role="alert"
       class="border border-status-danger-border bg-status-danger-surface px-4 py-3 text-sm text-status-danger"
       data-testid="questions-general-error"
     >
-      {{ formErrors.questions }}
+      {{ formErrors.sections }}
+    </div>
+
+    <div
+      v-if="editable && problemLines.length > 0"
+      role="status"
+      class="space-y-1 border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-xs text-foreground"
+      data-testid="tree-problems-strip"
+    >
+      <p v-for="(line, idx) in problemLines" :key="idx">
+        {{ line }}
+      </p>
     </div>
 
     <p v-if="editable && reordering" class="text-sm text-muted-foreground">
@@ -104,173 +103,91 @@
     </p>
 
     <EmptyState
-      v-if="questions.length === 0"
+      v-if="sections.length === 0"
       mode="empty"
       :icon="SurveyIcon"
       :title="$t('surveys.helpers.no_questions_yet')"
       :action-label="editable ? $t('surveys.actions.add_question') : undefined"
-      @action="addQuestion"
+      @action="addQuestion()"
     />
 
-    <ol v-else-if="!editable" class="divide-y divide-border border-y border-border" data-testid="questions-readonly-list">
-      <li
-        v-for="(question, index) in questions"
-        :key="question.localKey"
-        class="space-y-2 py-4"
-        data-testid="readonly-question-item"
-      >
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <div class="flex min-w-0 items-baseline gap-2">
-            <span class="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-              {{ index + 1 }}.
-            </span>
-            <p class="text-sm font-semibold text-foreground">
-              {{ displayQuestionText(question) }}
-              <span v-if="question.is_required" class="text-destructive" :title="$t('surveys.editor.required_tag')">
-                *
-              </span>
-            </p>
-          </div>
-          <span class="shrink-0 text-xs text-muted-foreground">
-            {{ typeLabel(question.type) }}
-          </span>
-        </div>
+    <SurveyReadOnlyView
+      v-else-if="!editable"
+      :sections
+      :locale="activeLocale"
+      :type-map
+      :type-label
+    />
 
-        <p v-if="displayHelpText(question)" class="pl-6 text-xs text-muted-foreground">
-          {{ displayHelpText(question) }}
-        </p>
+    <SurveyReorderView
+      v-else-if="reordering"
+      :sections
+      :locale="activeLocale"
+      :announcement="reorderAnnouncement"
+      :type-label
+      @move-question="moveQuestion"
+      @move-section="moveSection"
+    />
 
-        <ul
-          v-if="typeHasOptions(question.type) && question.options.length > 0"
-          class="space-y-1 pl-6 text-sm text-muted-foreground"
-        >
-          <li
-            v-for="(option, optIndex) in question.options"
-            :key="`${question.localKey}-${optIndex}`"
-            class="flex items-center gap-2"
-          >
-            <span class="size-1.5 shrink-0 bg-muted-foreground/60" aria-hidden="true" />
-            <span>{{ option.label[activeLocale] || option.label.lt || option.code }}</span>
-          </li>
-        </ul>
-      </li>
-    </ol>
-
-    <ol v-else-if="reordering" class="divide-y divide-border border-y border-border" data-testid="questions-reorder-list">
-      <li
-        v-for="(question, index) in questions"
-        :key="question.localKey"
-        class="flex items-center gap-3 py-2.5"
-        data-testid="reorder-question-item"
-      >
-        <span class="w-6 shrink-0 text-right font-mono text-xs tabular-nums text-muted-foreground">
-          {{ index + 1 }}.
-        </span>
-        <div class="min-w-0 flex-1">
-          <p class="truncate text-sm font-medium text-foreground">
-            {{ displayQuestionText(question) }}
-          </p>
-          <p class="text-xs text-muted-foreground">
-            {{ typeLabel(question.type) }}
-          </p>
-        </div>
-        <div class="flex shrink-0 items-center gap-1">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-lg"
-            :disabled="index === 0"
-            :aria-label="$t('surveys.actions.move_up')"
-            data-testid="move-question-up"
-            @click="moveQuestion(index, -1)"
-          >
-            <ArrowUp class="size-4" aria-hidden="true" />
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-lg"
-            :disabled="index === questions.length - 1"
-            :aria-label="$t('surveys.actions.move_down')"
-            data-testid="move-question-down"
-            @click="moveQuestion(index, 1)"
-          >
-            <ArrowDown class="size-4" aria-hidden="true" />
-          </Button>
-        </div>
-      </li>
-    </ol>
-
-    <ol v-else class="divide-y divide-border border-y border-border" data-testid="questions-edit-list">
-      <SurveyQuestionRow
-        v-for="(question, index) in questions"
-        :key="question.localKey"
-        :question
-        :index
-        :expanded="expandedKey === question.localKey"
+    <div v-else class="space-y-6" data-testid="sections-edit-list">
+      <SurveySectionBand
+        v-for="(section, sectionIndex) in sections"
+        :key="section.localKey"
+        v-model:section="sections[sectionIndex]!"
+        :section-index
+        :sections
+        :expanded-key
+        :routing-open="openRoutingSectionKey === section.localKey"
         :locale="activeLocale"
         :question-types
-        :errors="errorsForQuestion(formErrors, index)"
-        :has-errors="questionHasErrors(index)"
-        :missing="missingPerQuestion[activeLocale][index] ?? 0"
-        :has-text="hasQuestionText(question)"
-        :display-text="displayQuestionText(question)"
-        :type-label="typeLabel(question.type)"
-        @toggle="toggleExpand(question.localKey)"
-        @close="expandedKey = null"
-        @remove="removeQuestion(index)"
-        @update:question="updateQuestion(index, $event)"
+        :type-map
+        :scales
+        :has-templates="questionTemplates.length > 0"
+        :unreachable="unreachableSet.has(section.localKey)"
+        :section-missing="missing[activeLocale].bySection[sectionIndex] ?? 0"
+        :question-missing="missing[activeLocale].byQuestion[sectionIndex] ?? []"
+        :section-errors="errorsForSection(sectionIndex)"
+        :errors-for-question
+        :type-label
+        @add-question="addQuestion(section.localKey)"
+        @open-bank="openBankForSection(section.localKey)"
+        @remove-section="requestRemoveSection(sectionIndex)"
+        @move-section="moveSection(sectionIndex, $event)"
+        @toggle-routing="toggleRouting(section.localKey)"
+        @toggle-question="toggleExpand"
+        @close-question="expandedKey = null"
+        @remove-question="requestRemoveQuestion(sectionIndex, $event)"
+        @update-question="(qi, next) => updateQuestion(sectionIndex, qi, next)"
+        @request-type-change="(qi, nextType) => requestChangeQuestionType(sectionIndex, qi, nextType)"
+        @request-toggle-required="(qi, req) => requestToggleRequired(sectionIndex, qi, req)"
+        @request-remove-option="(qi, optIdx, apply) => requestRemoveOption(sectionIndex, qi, optIdx, apply)"
+        @request-toggle-other="(qi, enabled) => requestToggleOther(sectionIndex, qi, enabled)"
+        @request-remove-row="(qi, rowIdx) => requestRemoveRow(sectionIndex, qi, rowIdx)"
       />
-    </ol>
 
-    <div
-      v-if="editable && (isDirty || form.recentlySuccessful)"
-      class="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background py-3"
-      data-testid="questions-save-bar"
-    >
-      <div class="text-xs" role="status" aria-live="polite">
-        <span
-          v-if="isDirty"
-          class="inline-flex items-center gap-1.5 font-medium text-status-attention"
-          data-testid="questions-unsaved-indicator"
-        >
-          <span class="size-1.5 bg-status-attention" aria-hidden="true" />
-          {{ $t('surveys.editor.unsaved') }}
-        </span>
-        <span v-else-if="form.recentlySuccessful" class="inline-flex items-center gap-1.5 text-status-success">
-          <Check class="size-3.5" aria-hidden="true" />
-          {{ $t('surveys.editor.saved') }}
-        </span>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="border-t border-border pt-4">
         <Button
-          v-if="isDirty"
           type="button"
-          variant="ghost"
+          variant="outline"
           size="sm"
           voice="sentence"
-          :disabled="form.processing"
-          data-testid="discard-questions"
-          @click="discardChanges"
+          data-testid="add-section"
+          @click="addSection"
         >
-          {{ $t('surveys.actions.discard_changes') }}
-        </Button>
-
-        <Button
-          v-if="isDirty"
-          type="button"
-          variant="brand"
-          :disabled="form.processing"
-          data-testid="save-questions"
-          @click="saveQuestions()"
-        >
-          <Loader2 v-if="form.processing" class="size-4 animate-spin" aria-hidden="true" />
-          <Save v-else class="size-4" aria-hidden="true" />
-          {{ $t('surveys.actions.save_questions') }}
+          <Plus aria-hidden="true" />
+          {{ $t('surveys.actions.add_section') }}
         </Button>
       </div>
     </div>
+
+    <SurveySaveBar
+      v-if="editable"
+      :is-dirty
+      :processing="form.processing"
+      :recently-successful="form.recentlySuccessful"
+      @discard="discardChanges"
+      @save="saveQuestions()"
+    />
 
     <SurveyTemplatePickerDialog
       v-if="editable"
@@ -278,8 +195,28 @@
       :templates="questionTemplates"
       :question-types
       :locale="activeLocale"
-      @select="addFromTemplate"
+      @select="onSelectTemplate"
     />
+
+    <ConfirmDialog
+      :open="Boolean(pendingConfirm)"
+      :title="pendingConfirm?.title ?? ''"
+      :description="pendingConfirm?.description"
+      :confirm-label="pendingConfirm?.confirmLabel ?? $t('surveys.flow.confirm_remove_action')"
+      destructive
+      @update:open="onConfirmOpenChange"
+      @confirm="confirmPendingAction"
+    >
+      <ul
+        v-if="pendingConfirm && pendingConfirm.items.length > 0"
+        class="list-disc space-y-1 pl-5 text-sm text-foreground"
+        data-testid="dependency-confirm-list"
+      >
+        <li v-for="(item, idx) in pendingConfirm.items" :key="idx">
+          {{ item }}
+        </li>
+      </ul>
+    </ConfirmDialog>
 
     <ConfirmDialog
       v-if="!ownsExternalState"
@@ -296,28 +233,38 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, Library, Loader2, Plus, Save } from '@lucide/vue';
-import { ref, watch } from 'vue';
+import { ArrowUpDown, Check, Library, Plus } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
 
 import { SurveyIcon } from '@/Components/icons';
 import { ConfirmDialog, EmptyState, FormLocaleSwitch } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 
-import { errorsForQuestion } from './questionCodes';
-import SurveyQuestionRow from './SurveyQuestionRow.vue';
+import { sectionDisplayTitle } from './surveyFlow';
+import SurveyReadOnlyView from './SurveyReadOnlyView.vue';
+import SurveyReorderView from './SurveyReorderView.vue';
+import SurveySaveBar from './SurveySaveBar.vue';
+import SurveySectionBand from './SurveySectionBand.vue';
 import SurveyTemplatePickerDialog from './SurveyTemplatePickerDialog.vue';
-import type { QuestionTypeOption, SurveyLocale, SurveyQuestion, TemplateEdit } from './types';
-import { useSurveyQuestions, type SurveyQuestionsState } from './useSurveyQuestions';
+import type {
+  QuestionTypeOption,
+  SurveyLocale,
+  SurveyScaleOptions,
+  SurveySection,
+  TemplateEdit,
+} from './types';
+import { useSurveyEditor, type SurveyEditorState } from './useSurveyEditor';
 
 const LOCALES: SurveyLocale[] = ['lt', 'en'];
 
 const props = defineProps<{
   surveyId: string;
-  initialQuestions: SurveyQuestion[];
+  initialSections: SurveySection[];
   questionTypes: QuestionTypeOption[];
+  scales: SurveyScaleOptions;
   questionTemplates: TemplateEdit[];
   editable: boolean;
-  state?: SurveyQuestionsState;
+  state?: SurveyEditorState;
 }>();
 
 const emit = defineEmits<{
@@ -326,43 +273,65 @@ const emit = defineEmits<{
 
 const ownsExternalState = Boolean(props.state);
 const bankOpen = ref(false);
+const bankTargetSectionKey = ref<string | undefined>(undefined);
 
-const editor = props.state ?? useSurveyQuestions({
+const editor = props.state ?? useSurveyEditor({
   surveyId: () => props.surveyId,
-  initialQuestions: () => props.initialQuestions,
+  initialSections: () => props.initialSections,
   questionTypes: () => props.questionTypes,
+  scales: () => props.scales,
   editable: () => props.editable,
 });
 
 const {
-  activeLocale,
-  missingPerQuestion,
-  missingLocaleCounts,
-  questions,
-  expandedKey,
-  reordering,
-  isDirty,
-  restoredFromDraft,
-  form,
-  formErrors,
-  leaveDialogOpen,
-  typeHasOptions,
-  typeLabel,
-  questionHasErrors,
-  hasQuestionText,
-  displayQuestionText,
-  displayHelpText,
-  toggleExpand,
-  enterReorderMode,
-  addQuestion,
-  addFromTemplate,
-  updateQuestion,
-  removeQuestion,
-  moveQuestion,
-  discardChanges,
-  saveQuestions,
-  confirmLeave,
+  activeLocale, sections, typeMap, expandedKey, openRoutingSectionKey, reordering,
+  reorderAnnouncement, pendingConfirm, isDirty, restoredFromDraft, totalQuestionCount,
+  missing, missingLocaleCounts, problems, form, formErrors, leaveDialogOpen, typeLabel,
+  errorsForSection, errorsForQuestion, toggleExpand, enterReorderMode, addSection,
+  addQuestion, addFromTemplate, updateQuestion, requestRemoveQuestion, requestRemoveSection,
+  requestChangeQuestionType, requestToggleRequired, requestRemoveOption, requestToggleOther,
+  requestRemoveRow, moveQuestion, moveSection, confirmPendingAction, discardChanges,
+  saveQuestions, confirmLeave,
 } = editor;
+
+const canReorder = computed(() => totalQuestionCount.value > 1 || sections.value.length > 1);
+const unreachableSet = computed(() => new Set(problems.value.unreachableSectionKeys));
+
+const problemLines = computed(() => {
+  if (sections.value.length === 0) {
+    return [];
+  }
+  const lines: string[] = [];
+  sections.value.forEach((section, index) => {
+    const label = `${index + 1}. ${sectionDisplayTitle(section, activeLocale.value, $t)}`;
+    if (unreachableSet.value.has(section.localKey)) {
+      lines.push($t('surveys.flow.section_problem_item', { section: label, problem: $t('surveys.flow.unreachable_section') }));
+    }
+    if (section.questions.length === 0) {
+      lines.push($t('surveys.flow.section_problem_item', { section: label, problem: $t('surveys.flow.empty_section_problem') }));
+    }
+  });
+  return lines;
+});
+
+function openBankForSection(sectionKey: string | undefined): void {
+  bankTargetSectionKey.value = sectionKey;
+  bankOpen.value = true;
+}
+
+function onSelectTemplate(template: TemplateEdit): void {
+  addFromTemplate(template, bankTargetSectionKey.value);
+}
+
+function toggleRouting(sectionKey: string): void {
+  openRoutingSectionKey.value = openRoutingSectionKey.value === sectionKey ? null : sectionKey;
+}
+
+function onConfirmOpenChange(open: boolean): void {
+  if (!open) {
+    pendingConfirm.value = null;
+  }
+}
 
 watch(isDirty, value => emit('dirtyChange', value), { immediate: true });
 

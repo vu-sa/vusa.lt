@@ -96,6 +96,7 @@ return [
         'status' => 'Status',
         'submitted_by' => 'Submitted by',
         'limesurvey_url' => 'Public link',
+        'sections' => 'Sections',
         'questions' => 'Questions',
         'status_options' => [
             'draft' => 'Draft',

@@ -100,6 +100,7 @@ return [
         'status' => 'Būsena',
         'submitted_by' => 'Pateikė tvirtinti',
         'limesurvey_url' => 'Vieša nuoroda',
+        'sections' => 'Skiltys',
         'questions' => 'Klausimai',
         'status_options' => [
             'draft' => 'Juodraštis',

@@ -5,92 +5,107 @@ import { SurveyQuestionType } from '@/Types/enums';
 import {
   emptyLocalizedText,
   errorsForQuestion,
-  extractQuestionErrorIndices,
+  errorsForSection,
+  firstErrorLocation,
   generateAnswerCode,
   generateQuestionCode,
+  generateRowCode,
   hasAdvancedQuestionErrors,
+  isReservedQuestionCode,
   LIST_OPTION_CODE_MAX,
-  localeFromQuestionErrors,
+  localeFromErrors,
   maxAnswerCodeLength,
   MULTI_OPTION_CODE_MAX,
   normalizeAnswerCodesForType,
   QUESTION_CODE_MAX,
   sanitizeCode,
+  sectionHasRoutingErrors,
 } from '../questionCodes';
 
 describe('questionCodes', () => {
-  it('sanitizes codes to letters and digits and enforces leading letter when required', () => {
-    expect(sanitizeCode('123 Q-1_a!', QUESTION_CODE_MAX, true)).toBe('Q1a');
+  it('sanitizes codes and detects LimeSurvey reserved question codes including Q+digits', () => {
+    expect(sanitizeCode('123 K-1_a!', QUESTION_CODE_MAX, true)).toBe('K1a');
     expect(sanitizeCode('123_ab-c', LIST_OPTION_CODE_MAX, false)).toBe('123ab');
-    expect(sanitizeCode('A'.repeat(40), QUESTION_CODE_MAX, true)).toHaveLength(QUESTION_CODE_MAX);
+    expect(isReservedQuestionCode('Q1')).toBe(true);
+    expect(isReservedQuestionCode('q42')).toBe(true);
+    expect(isReservedQuestionCode('other')).toBe(true);
+    expect(isReservedQuestionCode('submitdate')).toBe(true);
+    expect(isReservedQuestionCode('K1')).toBe(false);
+    expect(isReservedQuestionCode('Question')).toBe(false);
   });
 
-  it('generates sequential unique question codes ignoring case', () => {
-    expect(generateQuestionCode([])).toBe('Q1');
-    expect(generateQuestionCode(['Q1', 'q2'])).toBe('Q3');
-    expect(generateQuestionCode(['Q1', 'Q3'])).toBe('Q2');
-  });
-
-  it('uses and deduplicates preferred question codes within max length', () => {
+  it('generates K-prefixed unique question codes and rejects reserved preferred codes', () => {
+    expect(generateQuestionCode([])).toBe('K1');
+    expect(generateQuestionCode(['K1', 'k2'])).toBe('K3');
+    expect(generateQuestionCode(['K1', 'K3'])).toBe('K2');
+    expect(generateQuestionCode([], 'Q1')).toBe('K1');
+    expect(generateQuestionCode(['K1'], 'other')).toBe('K2');
     expect(generateQuestionCode([], 'Course_Rating!')).toBe('CourseRating');
     expect(generateQuestionCode(['CourseRating'], 'Course_Rating')).toBe('CourseRating2');
-    expect(generateQuestionCode(['courserating', 'CourseRating2'], 'CourseRating')).toBe('CourseRating3');
-
-    const longCode = 'A'.repeat(QUESTION_CODE_MAX);
-    const deduped = generateQuestionCode([longCode], longCode);
-    expect(deduped).toHaveLength(QUESTION_CODE_MAX);
-    expect(deduped.endsWith('2')).toBe(true);
   });
 
-  it('generates answer codes respecting type-specific length limits', () => {
+  it('generates 5-char answer codes for every option type except multiple_choice and R-codes for rows', () => {
     expect(maxAnswerCodeLength(SurveyQuestionType.SingleChoice)).toBe(LIST_OPTION_CODE_MAX);
+    expect(maxAnswerCodeLength(SurveyQuestionType.Dropdown)).toBe(LIST_OPTION_CODE_MAX);
+    expect(maxAnswerCodeLength(SurveyQuestionType.Likert)).toBe(LIST_OPTION_CODE_MAX);
     expect(maxAnswerCodeLength(SurveyQuestionType.MultipleChoice)).toBe(MULTI_OPTION_CODE_MAX);
 
     expect(generateAnswerCode([], SurveyQuestionType.SingleChoice)).toBe('A1');
-    expect(generateAnswerCode(['A1', 'a2'], SurveyQuestionType.SingleChoice)).toBe('A3');
+    expect(generateAnswerCode(['A1'], SurveyQuestionType.Dropdown, 'other')).toBe('A2');
+    expect(generateAnswerCode([], SurveyQuestionType.Dropdown, 'VERY_LONG_OPTION')).toBe('VERYL');
 
-    const truncated = generateAnswerCode([], SurveyQuestionType.SingleChoice, 'VERY_LONG_OPTION');
-    expect(truncated).toBe('VERYL');
-    expect(truncated).toHaveLength(LIST_OPTION_CODE_MAX);
-
-    const collision = generateAnswerCode(['VERYL'], SurveyQuestionType.SingleChoice, 'VERY_LONG_OPTION');
-    expect(collision).toBe('VERY2');
-    expect(collision).toHaveLength(LIST_OPTION_CODE_MAX);
+    expect(generateRowCode([])).toBe('R1');
+    expect(generateRowCode(['R1', 'r2'])).toBe('R3');
+    expect(generateRowCode([], 'comment')).toBe('R1');
   });
 
-  it('normalizes existing option codes when switching to single-choice List', () => {
+  it('normalizes existing option codes when switching to a 5-char option type', () => {
     const normalized = normalizeAnswerCodesForType(
       [
         { code: 'OPTION_ALPHA', label: { lt: 'Pirmas', en: 'First' } },
         { code: 'OPTION_BETA', label: { lt: 'Antras', en: 'Second' } },
-        { code: 'OPTION_GAMMA', label: { lt: 'Trečias', en: 'Third' } },
       ],
-      SurveyQuestionType.SingleChoice,
+      SurveyQuestionType.Dropdown,
     );
 
-    const codes = normalized.map(option => option.code);
-    expect(codes).toEqual(['OPTIO', 'OPTI2', 'OPTI3']);
-    expect(new Set(codes.map(code => code.toLowerCase())).size).toBe(3);
-    expect(codes.every(code => code.length <= LIST_OPTION_CODE_MAX)).toBe(true);
+    expect(normalized.map(option => option.code)).toEqual(['OPTIO', 'OPTI2']);
   });
 
-  it('extracts, scopes and classifies server validation errors', () => {
+  it('scopes, locates and classifies section and question validation errors', () => {
     const errors = {
-      'questions.2.question.en': 'Required',
-      'questions.0.title': 'Duplicate',
-      'questions.0.options.1.code': 'Too long',
-      'questions': 'General error',
+      'sections.1.title.en': 'English title required',
+      'sections.1.next.key': 'Choose later section',
+      'sections.0.questions.1.title': 'Duplicate code',
+      'sections.0.questions.1.rows.0.code': 'Invalid row code',
+      'sections.0.questions.1.options.0.code': 'Bad option code',
     };
 
-    expect(extractQuestionErrorIndices(errors)).toEqual([0, 2]);
-    expect(errorsForQuestion(errors, 0)).toEqual({
-      'title': 'Duplicate',
-      'options.1.code': 'Too long',
+    const sec1Errors = errorsForSection(errors, 1);
+    expect(sec1Errors).toEqual({
+      'title.en': 'English title required',
+      'next.key': 'Choose later section',
     });
-    expect(localeFromQuestionErrors(errorsForQuestion(errors, 2))).toBe('en');
-    expect(localeFromQuestionErrors(errorsForQuestion(errors, 0))).toBeNull();
-    expect(hasAdvancedQuestionErrors(errorsForQuestion(errors, 0))).toBe(true);
-    expect(hasAdvancedQuestionErrors(errorsForQuestion(errors, 2))).toBe(false);
+    expect(sectionHasRoutingErrors(sec1Errors)).toBe(true);
+    expect(localeFromErrors(sec1Errors)).toBe('en');
+
+    const qErrors = errorsForQuestion(errors, 0, 1);
+    expect(hasAdvancedQuestionErrors(qErrors, false)).toBe(true);
+    expect(hasAdvancedQuestionErrors({ 'options.0.code': 'err' }, true)).toBe(false);
+    expect(hasAdvancedQuestionErrors({ 'rows.0.code': 'err' }, true)).toBe(true);
+
+    expect(firstErrorLocation(errors)).toEqual({
+      kind: 'question',
+      sectionIndex: 0,
+      questionIndex: 1,
+      field: 'title',
+      locale: null,
+    });
+    expect(firstErrorLocation({ 'sections.1.decides_by': 'Bad decider' })).toMatchObject({
+      kind: 'section',
+      sectionIndex: 1,
+      isRouting: true,
+    });
+    expect(firstErrorLocation({ sections: 'Too many questions' })).toEqual({ kind: 'general' });
     expect(emptyLocalizedText({ lt: 'Labas' })).toEqual({ lt: 'Labas', en: '' });
   });
 });

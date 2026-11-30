@@ -2,6 +2,23 @@ import type { ApprovalDecision, SurveyQuestionType, SurveyStatus, TenantType } f
 
 export type SurveyLocale = 'lt' | 'en';
 
+export type VisibilityOperator
+  = | 'is'
+    | 'is_not'
+    | 'any_of'
+    | 'includes'
+    | 'excludes'
+    | 'gte'
+    | 'lte'
+    | 'answered'
+    | 'not_answered';
+
+export type SectionDestinationType = 'next' | 'section' | 'end';
+
+export type RuleMatch = 'all' | 'any';
+
+export type RuleValue = string | string[] | null;
+
 export interface SurveyPage<T> {
   data: T[];
   meta: {
@@ -24,6 +41,12 @@ export interface QuestionTypeOption {
   value: SurveyQuestionType;
   label: string;
   hasOptions: boolean;
+  hasRows: boolean;
+  hasScale: boolean;
+  allowsOther: boolean;
+  canDecide: boolean;
+  isNumber: boolean;
+  operators: VisibilityOperator[];
 }
 
 export interface LocalizedText {
@@ -34,6 +57,17 @@ export interface LocalizedText {
 export interface AnswerOption {
   code: string;
   label: LocalizedText;
+}
+
+export interface ScalePreset {
+  value: string;
+  label: string;
+  points: AnswerOption[];
+}
+
+export interface SurveyScaleOptions {
+  scales: ScalePreset[];
+  no_opinion: AnswerOption;
 }
 
 export interface TrashAbilities {
@@ -68,20 +102,61 @@ export interface SurveyEdit {
   is_listed: boolean;
 }
 
-export interface QuestionFields {
+export interface ServerDestination {
+  type: SectionDestinationType;
+  section_id: string | null;
+}
+
+export interface ServerBranch {
+  code: string;
+  to: ServerDestination;
+}
+
+export interface ServerVisibilityRule {
+  question_id: string;
+  row: string | null;
+  operator: VisibilityOperator;
+  value: string | number | string[] | null;
+}
+
+export interface ServerVisibleIf {
+  match: RuleMatch;
+  rules: ServerVisibilityRule[];
+}
+
+export interface QuestionAnswerFields {
+  options: AnswerOption[] | null;
+  rows: AnswerOption[] | null;
+  has_other: boolean;
+  number_min: number | null;
+  number_max: number | null;
+  is_integer: boolean;
+}
+
+export interface QuestionFields extends QuestionAnswerFields {
   id: string;
   title: string;
   type: SurveyQuestionType;
-  group_name: LocalizedText;
   question: LocalizedText;
   help: LocalizedText;
-  options: AnswerOption[] | null;
   is_required: boolean;
   order: number;
 }
 
 export interface SurveyQuestion extends QuestionFields {
   survey_question_template_id: string | null;
+  visible_if: ServerVisibleIf | null;
+}
+
+export interface SurveySection {
+  id: string;
+  title: LocalizedText;
+  intro: LocalizedText;
+  order: number;
+  next: ServerDestination;
+  decides_by_question_id: string | null;
+  branches: ServerBranch[];
+  questions: SurveyQuestion[];
 }
 
 export interface SurveyApproval {
@@ -121,7 +196,7 @@ export interface SurveyDetail extends Omit<SurveyEdit, 'name' | 'description' | 
   sync_error_message: string | null;
   response_stats: { completed: number; incomplete: number; total: number } | null;
   stats_synced_at: string | null;
-  questions: SurveyQuestion[];
+  sections: SurveySection[];
   approvals: SurveyApproval[];
   can: {
     update: boolean;
@@ -133,6 +208,7 @@ export interface SurveyDetail extends Omit<SurveyEdit, 'name' | 'description' | 
 
 export interface TemplateEdit extends QuestionFields {
   tenant_id: number | null;
+  category: LocalizedText;
   is_active: boolean;
 }
 
@@ -149,17 +225,137 @@ export interface TemplateRow {
   can: TrashAbilities;
 }
 
+export interface EditorDestination {
+  type: SectionDestinationType;
+  sectionKey: string | null;
+}
+
+export interface EditorBranch {
+  code: string;
+  to: EditorDestination;
+}
+
+export interface EditorVisibilityRule {
+  questionKey: string;
+  row: string | null;
+  operator: VisibilityOperator;
+  value: RuleValue;
+}
+
+export interface EditorVisibleIf {
+  match: RuleMatch;
+  rules: EditorVisibilityRule[];
+}
+
 export interface QuestionDraft {
   title: string;
   type: SurveyQuestionType;
-  group_name: LocalizedText;
   question: LocalizedText;
   help: LocalizedText;
   options: AnswerOption[];
+  rows: AnswerOption[];
+  has_other: boolean;
+  number_min: number | null;
+  number_max: number | null;
+  is_integer: boolean;
   is_required: boolean;
+  visible_if?: EditorVisibleIf | null;
 }
 
 export interface EditorQuestion extends QuestionDraft {
+  id: string | null;
   localKey: string;
   survey_question_template_id: string | null;
+  visible_if: EditorVisibleIf | null;
+}
+
+export interface EditorSection {
+  id: string | null;
+  localKey: string;
+  title: LocalizedText;
+  intro: LocalizedText;
+  next: EditorDestination;
+  decidesByKey: string | null;
+  branches: EditorBranch[];
+  questions: EditorQuestion[];
+}
+
+export type PayloadDestination
+  = | { type: 'next' }
+    | { type: 'end' }
+    | { type: 'section'; key: string };
+
+export interface PayloadBranch {
+  code: string;
+  to: PayloadDestination;
+}
+
+export interface PayloadVisibilityRule {
+  question: string;
+  row: string | null;
+  operator: VisibilityOperator;
+  value: RuleValue;
+}
+
+export interface PayloadVisibleIf {
+  match: RuleMatch;
+  rules: PayloadVisibilityRule[];
+}
+
+export interface SerializedSurveyQuestion {
+  id: string | null;
+  key: string;
+  title: string;
+  type: SurveyQuestionType;
+  question: LocalizedText;
+  help: LocalizedText;
+  options: AnswerOption[] | null;
+  rows: AnswerOption[] | null;
+  has_other: boolean;
+  number_min: number | null;
+  number_max: number | null;
+  is_integer: boolean;
+  is_required: boolean;
+  survey_question_template_id: string | null;
+  visible_if: PayloadVisibleIf | null;
+}
+
+export interface SerializedSurveySection {
+  id: string | null;
+  key: string;
+  title: LocalizedText;
+  intro: LocalizedText;
+  next: PayloadDestination;
+  decides_by: string | null;
+  branches: PayloadBranch[];
+  questions: SerializedSurveyQuestion[];
+}
+
+export interface AnswerChoice {
+  code: string;
+  label: string;
+  isNumericPoint?: boolean;
+}
+
+export interface DependencyNotice {
+  kind: 'rule' | 'branch' | 'destination';
+  label: string;
+}
+
+export interface MoveCheck {
+  allowed: boolean;
+  reason: string | null;
+}
+
+export interface TreeProblems {
+  unreachableSectionKeys: string[];
+  emptySectionKeys: string[];
+}
+
+export interface PendingConfirmAction {
+  title: string;
+  description: string;
+  confirmLabel: string;
+  items: string[];
+  run: () => void;
 }

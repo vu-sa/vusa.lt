@@ -1,40 +1,75 @@
-import type { EditorQuestion, SurveyLocale } from './types';
+import type { EditorQuestion, EditorSection, LocalizedText, SurveyLocale } from './types';
 
-type QuestionTexts = Pick<EditorQuestion, 'question' | 'help' | 'group_name' | 'options'>;
+export interface QuestionTypeCapabilities {
+  hasOptions: boolean;
+  hasRows: boolean;
+}
+
+type QuestionTexts = Pick<EditorQuestion, 'question' | 'help' | 'options' | 'rows'>;
 
 const isEmpty = (value: string | undefined): boolean => !value?.trim();
 
 /** The question's own empty texts. Help counts only once the other language has it. */
-export function missingTexts(question: QuestionTexts, locale: SurveyLocale, hasOptions: boolean): number {
+export function missingQuestionTexts(
+  question: QuestionTexts,
+  locale: SurveyLocale,
+  typeInfo: QuestionTypeCapabilities,
+): number {
   const other: SurveyLocale = locale === 'lt' ? 'en' : 'lt';
 
   return Number(isEmpty(question.question[locale]))
     + Number(isEmpty(question.help[locale]) && !isEmpty(question.help[other]))
-    + (hasOptions ? question.options.filter(option => isEmpty(option.label[locale])).length : 0);
+    + (typeInfo.hasOptions ? question.options.filter(option => isEmpty(option.label[locale])).length : 0)
+    + (typeInfo.hasRows ? question.rows.filter(row => isEmpty(row.label[locale])).length : 0);
 }
 
-/**
- * Missing texts per question. Neighbours with the same Lithuanian group name share one heading,
- * which any of them can translate, so it counts once, on the first.
- */
-export function missingByQuestion(
-  questions: EditorQuestion[],
+/** Section title always counts; intro counts only once the other language has it. */
+export function missingSectionOwnTexts(
+  section: Pick<EditorSection, 'title' | 'intro'>,
   locale: SurveyLocale,
-  hasOptions: (type: string) => boolean,
-): number[] {
-  const counts = questions.map(question => missingTexts(question, locale, hasOptions(question.type)));
+): number {
+  const other: SurveyLocale = locale === 'lt' ? 'en' : 'lt';
 
-  for (let start = 0; start < questions.length;) {
-    const name = questions[start]!.group_name.lt;
-    let end = start + 1;
-    while (end < questions.length && questions[end]!.group_name.lt === name) {
-      end += 1;
-    }
-    if (questions.slice(start, end).every(question => isEmpty(question.group_name[locale]))) {
-      counts[start]! += 1;
-    }
-    start = end;
+  return Number(isEmpty(section.title[locale]))
+    + Number(isEmpty(section.intro[locale]) && !isEmpty(section.intro[other]));
+}
+
+export interface TreeMissingCounts {
+  total: number;
+  bySection: number[];
+  byQuestion: number[][];
+}
+
+export function missingByTree(
+  sections: readonly EditorSection[],
+  locale: SurveyLocale,
+  typeInfoFor: (type: string) => QuestionTypeCapabilities,
+): TreeMissingCounts {
+  const bySection: number[] = [];
+  const byQuestion: number[][] = [];
+  let total = 0;
+
+  for (const section of sections) {
+    const sectionMissing = missingSectionOwnTexts(section, locale);
+    bySection.push(sectionMissing);
+    total += sectionMissing;
+
+    const questionCounts = section.questions.map((question) => {
+      const count = missingQuestionTexts(question, locale, typeInfoFor(question.type));
+      total += count;
+      return count;
+    });
+    byQuestion.push(questionCounts);
   }
 
-  return counts;
+  return { total, bySection, byQuestion };
+}
+
+export function missingTemplateTexts(
+  template: QuestionTexts & { category: LocalizedText },
+  locale: SurveyLocale,
+  typeInfo: QuestionTypeCapabilities,
+): number {
+  return missingQuestionTexts(template, locale, typeInfo)
+    + Number(isEmpty(template.category[locale]));
 }

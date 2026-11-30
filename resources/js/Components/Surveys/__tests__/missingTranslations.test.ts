@@ -2,43 +2,73 @@ import { describe, expect, it } from 'vitest';
 
 import { SurveyQuestionType } from '@/Types/enums';
 
-import { missingByQuestion, missingTexts } from '../missingTranslations';
-import type { EditorQuestion } from '../types';
+import { missingByTree, missingQuestionTexts, missingSectionOwnTexts, missingTemplateTexts } from '../missingTranslations';
+import { createDefaultSection, createEmptyQuestion } from '../surveyTree';
 
-function question(overrides: Partial<EditorQuestion> = {}): EditorQuestion {
-  return {
-    localKey: 'q',
-    survey_question_template_id: null,
-    title: 'Q1',
-    type: SurveyQuestionType.ShortText,
-    group_name: { lt: 'Grupė', en: 'Group' },
-    question: { lt: 'Klausimas', en: 'Question' },
-    help: { lt: '', en: '' },
-    is_required: false,
-    options: [],
-    ...overrides,
-  };
-}
+import { QUESTION_TYPE_MAP } from './testFixtures';
+
+const typeInfoFor = (type: string) => ({
+  hasOptions: QUESTION_TYPE_MAP[type]?.hasOptions ?? false,
+  hasRows: QUESTION_TYPE_MAP[type]?.hasRows ?? false,
+});
 
 describe('missingTranslations', () => {
-  it('counts help only once the other language has it', () => {
-    expect(missingTexts(question(), 'en', false)).toBe(0);
-    expect(missingTexts(question({ help: { lt: 'Pagalba', en: ' ' } }), 'en', false)).toBe(1);
+  it('counts question text, help when other language has it, option labels, scale points and matrix rows', () => {
+    const base = createEmptyQuestion([], SurveyQuestionType.ShortText);
+    base.question = { lt: 'Klausimas', en: 'Question' };
+    expect(missingQuestionTexts(base, 'en', { hasOptions: false, hasRows: false })).toBe(0);
+
+    base.help = { lt: 'Pagalba', en: '' };
+    expect(missingQuestionTexts(base, 'en', { hasOptions: false, hasRows: false })).toBe(1);
+
+    const matrix = createEmptyQuestion([], SurveyQuestionType.LikertMatrix);
+    matrix.question = { lt: 'Įvertink', en: '' };
+    matrix.options = [
+      { code: '1', label: { lt: 'Blogai', en: 'Bad' } },
+      { code: '2', label: { lt: 'Gerai', en: '' } },
+    ];
+    matrix.rows = [
+      { code: 'R1', label: { lt: 'Paskaitos', en: '' } },
+      { code: 'R2', label: { lt: 'Seminarai', en: '' } },
+    ];
+    expect(missingQuestionTexts(matrix, 'en', { hasOptions: true, hasRows: true })).toBe(4);
+    expect(missingQuestionTexts(matrix, 'lt', { hasOptions: true, hasRows: true })).toBe(0);
   });
 
-  it('counts options only for types that use them', () => {
-    const options = [{ code: 'A1', label: { lt: 'Taip', en: '' } }];
+  it('counts section title once per section, section intro when other language has it, and totals everything', () => {
+    const sec1 = createDefaultSection({ lt: 'Pirma', en: '' });
+    sec1.intro = { lt: 'Įvadas', en: '' };
+    const q1 = createEmptyQuestion([], SurveyQuestionType.SingleChoice);
+    q1.question = { lt: 'Ar dirbi?', en: 'Do you work?' };
+    q1.options = [
+      { code: 'A1', label: { lt: 'Taip', en: 'Yes' } },
+      { code: 'A2', label: { lt: 'Ne', en: '' } },
+    ];
+    sec1.questions = [q1];
 
-    expect(missingTexts(question({ options }), 'en', true)).toBe(1);
-    expect(missingTexts(question({ options }), 'en', false)).toBe(0);
+    const sec2 = createDefaultSection({ lt: 'Antra', en: 'Second' });
+    const q2 = createEmptyQuestion(['K1'], SurveyQuestionType.ShortText);
+    q2.question = { lt: 'Komentaras', en: '' };
+    sec2.questions = [q2];
+
+    expect(missingSectionOwnTexts(sec1, 'en')).toBe(2);
+    expect(missingSectionOwnTexts(sec1, 'lt')).toBe(0);
+
+    const enCounts = missingByTree([sec1, sec2], 'en', typeInfoFor);
+    expect(enCounts.bySection).toEqual([2, 0]);
+    expect(enCounts.byQuestion).toEqual([[1], [1]]);
+    expect(enCounts.total).toBe(4);
   });
 
-  it('counts a shared group heading once, unless a neighbour translates it', () => {
-    const untranslated = question({ group_name: { lt: 'Grupė', en: '' } });
-    const none = () => false;
-
-    expect(missingByQuestion([untranslated, untranslated], 'en', none)).toEqual([1, 0]);
-    expect(missingByQuestion([untranslated, question()], 'en', none)).toEqual([0, 0]);
-    expect(missingByQuestion([untranslated, question({ group_name: { lt: 'Kita', en: 'Other' } }), untranslated], 'en', none)).toEqual([1, 0, 1]);
+  it('includes template category in missingTemplateTexts', () => {
+    const tpl = {
+      category: { lt: 'Kokybė', en: '' },
+      question: { lt: 'Klausimas', en: 'Question' },
+      help: { lt: '', en: '' },
+      options: [],
+      rows: [],
+    };
+    expect(missingTemplateTexts(tpl, 'en', { hasOptions: false, hasRows: false })).toBe(1);
+    expect(missingTemplateTexts(tpl, 'lt', { hasOptions: false, hasRows: false })).toBe(0);
   });
 });

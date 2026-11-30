@@ -20,36 +20,48 @@
       </div>
 
       <div class="min-h-0 flex-1 overflow-y-auto border-y border-border">
-        <p v-if="filteredTemplates.length === 0" class="py-8 text-center text-sm text-muted-foreground">
+        <p v-if="groupedTemplates.length === 0" class="py-8 text-center text-sm text-muted-foreground">
           {{ $t('surveys.editor.bank_empty') }}
         </p>
 
-        <ul v-else class="divide-y divide-border">
-          <li v-for="template in filteredTemplates" :key="template.id">
-            <button
-              type="button"
-              :class="[
-                'flex min-h-11 w-full items-start justify-between gap-3 px-3 py-3 text-left transition-colors hover:bg-accent',
-                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-              ]"
-              :data-testid="`bank-template-${template.id}`"
-              @click="pick(template)"
-            >
-              <div class="min-w-0 flex-1">
-                <p class="text-sm font-medium text-foreground">
-                  {{ template.question[locale] || template.question.lt || template.title }}
-                </p>
-                <p class="mt-0.5 text-xs text-muted-foreground">
-                  {{ typeLabel(template.type) }}
-                  <template v-if="template.group_name[locale] || template.group_name.lt">
-                    · {{ template.group_name[locale] || template.group_name.lt }}
-                  </template>
-                </p>
-              </div>
-              <Plus class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-            </button>
-          </li>
-        </ul>
+        <div v-else class="divide-y divide-border">
+          <div
+            v-for="group in groupedTemplates"
+            :key="group.label"
+            class="py-2"
+            data-testid="bank-category-group"
+          >
+            <h4 class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              {{ group.label }}
+            </h4>
+            <ul class="divide-y divide-border">
+              <li v-for="template in group.items" :key="template.id">
+                <button
+                  type="button"
+                  :class="[
+                    'flex min-h-11 w-full items-start justify-between gap-3 px-3 py-3 text-left transition-colors hover:bg-accent',
+                    'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                  ]"
+                  :data-testid="`bank-template-${template.id}`"
+                  @click="pick(template)"
+                >
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium text-foreground">
+                      {{ template.question[locale] || template.question.lt || template.title }}
+                    </p>
+                    <p class="mt-0.5 text-xs text-muted-foreground">
+                      {{ typeLabel(template.type) }}
+                      <template v-if="template.title">
+                        · <span class="font-mono">{{ template.title }}</span>
+                      </template>
+                    </p>
+                  </div>
+                  <Plus class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
     </DialogContent>
   </Dialog>
@@ -107,8 +119,37 @@ const filteredTemplates = computed(() => {
     template.title.toLowerCase().includes(needle)
     || template.question.lt.toLowerCase().includes(needle)
     || template.question.en.toLowerCase().includes(needle)
-    || template.group_name.lt.toLowerCase().includes(needle),
+    || template.category.lt.toLowerCase().includes(needle)
+    || template.category.en.toLowerCase().includes(needle)
+    || typeLabel(template.type).toLowerCase().includes(needle),
   );
+});
+
+const groupedTemplates = computed(() => {
+  const uncategorized = $t('surveys.editor.uncategorized');
+  const groups = new Map<string, TemplateEdit[]>();
+  const uncategorizedItems: TemplateEdit[] = [];
+
+  for (const template of filteredTemplates.value) {
+    const label = template.category[props.locale].trim() || template.category.lt.trim();
+    if (!label) {
+      uncategorizedItems.push(template);
+      continue;
+    }
+    const existing = groups.get(label);
+    if (existing) {
+      existing.push(template);
+    }
+    else {
+      groups.set(label, [template]);
+    }
+  }
+
+  const ordered = [...groups.entries()].map(([label, items]) => ({ label, items }));
+  if (uncategorizedItems.length > 0) {
+    ordered.push({ label: uncategorized, items: uncategorizedItems });
+  }
+  return ordered;
 });
 
 function pick(template: TemplateEdit): void {

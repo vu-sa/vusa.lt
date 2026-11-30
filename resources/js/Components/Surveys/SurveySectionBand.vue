@@ -1,0 +1,296 @@
+<template>
+  <section
+    :class="['space-y-3', !isLightSingle && 'border-t border-border pt-5 first:border-t-0 first:pt-0']"
+    :data-section-index="sectionIndex"
+    data-testid="survey-section-band"
+  >
+    <div class="space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+          <span data-testid="section-eyebrow">{{ $t('surveys.editor.section_eyebrow', { number: String(sectionIndex + 1) }) }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ $tChoice('surveys.editor.section_question_count', section.questions.length, { count: String(section.questions.length) }) }}</span>
+          <template v-if="sectionMissing > 0">
+            <span aria-hidden="true">·</span>
+            <span class="normal-case tracking-normal text-status-attention" data-testid="section-header-missing">
+              {{ $t('surveys.editor.missing_fields', { count: String(sectionMissing) }) }}
+            </span>
+          </template>
+          <template v-if="unreachable">
+            <span aria-hidden="true">·</span>
+            <span class="normal-case tracking-normal text-status-attention" data-testid="section-unreachable-badge">
+              {{ $t('surveys.flow.unreachable_section') }}
+            </span>
+          </template>
+        </div>
+
+        <DropdownMenu v-if="sections.length > 1">
+          <DropdownMenuTrigger as-child>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              :aria-label="$t('surveys.actions.section_menu')"
+              data-testid="section-overflow-trigger"
+            >
+              <MoreHorizontal class="size-4" aria-hidden="true" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              :disabled="!canMoveUp.allowed"
+              data-testid="section-move-up"
+              @select="emit('move-section', -1)"
+            >
+              <ArrowUp class="size-4" aria-hidden="true" />
+              {{ $t('surveys.actions.move_section_up') }}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              :disabled="!canMoveDown.allowed"
+              data-testid="section-move-down"
+              @select="emit('move-section', 1)"
+            >
+              <ArrowDown class="size-4" aria-hidden="true" />
+              {{ $t('surveys.actions.move_section_down') }}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              class="text-destructive focus:text-destructive"
+              data-testid="section-remove"
+              @select="emit('remove-section')"
+            >
+              <Trash2 class="size-4" aria-hidden="true" />
+              {{ $t('surveys.actions.remove_section') }}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+
+      <div>
+        <Input
+          :id="`survey-s-${sectionIndex}-title`"
+          v-model="section.title[locale]"
+          variant="surface"
+          :class="['font-medium', isLightSingle && 'text-sm']"
+          :placeholder="$t('surveys.editor.section_title_placeholder')"
+          :aria-label="$t('surveys.fields.section_title')"
+          :aria-invalid="Boolean(titleError)"
+          data-testid="section-title-input"
+        />
+        <OtherLocaleText :value="section.title" :locale />
+        <p v-if="titleError" class="mt-1 text-xs text-destructive">
+          {{ titleError }}
+        </p>
+      </div>
+
+      <div v-if="showIntro">
+        <Textarea
+          :id="`survey-s-${sectionIndex}-intro`"
+          v-model="section.intro[locale]"
+          variant="surface"
+          rows="2"
+          :placeholder="$t('surveys.editor.section_intro_placeholder')"
+          :aria-label="$t('surveys.fields.section_intro')"
+          :aria-invalid="Boolean(introError)"
+          data-testid="section-intro-input"
+        />
+        <OtherLocaleText :value="section.intro" :locale />
+        <p v-if="introError" class="mt-1 text-xs text-destructive">
+          {{ introError }}
+        </p>
+      </div>
+      <div v-else>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          voice="sentence"
+          class="-ml-2 text-muted-foreground hover:text-foreground"
+          data-testid="add-section-intro"
+          @click="introRevealed = true"
+        >
+          <Plus aria-hidden="true" />
+          {{ $t('surveys.actions.add_intro') }}
+        </Button>
+      </div>
+    </div>
+
+    <ol
+      v-if="section.questions.length > 0"
+      class="divide-y divide-border border-y border-border"
+      data-testid="questions-edit-list"
+    >
+      <SurveyQuestionRow
+        v-for="(question, questionIndex) in section.questions"
+        :key="question.localKey"
+        :question
+        :section-index
+        :question-index
+        :expanded="expandedKey === question.localKey"
+        :locale
+        :question-types
+        :scales
+        :sections
+        :earlier-groups="earlierQuestionsFor(sections, sectionIndex, questionIndex, locale, $t)"
+        :is-decider="section.decidesByKey === question.localKey"
+        :visibility-summary="summarizeVisibility(question.visible_if, sections, locale, typeMap, $t)"
+        :errors="errorsForQuestion(sectionIndex, questionIndex)"
+        :has-errors="Object.keys(errorsForQuestion(sectionIndex, questionIndex)).length > 0"
+        :missing="questionMissing[questionIndex] ?? 0"
+        :has-text="Boolean(question.question[locale].trim() || question.question.lt.trim())"
+        :display-text="question.question[locale].trim() || question.question.lt.trim() || $t('surveys.editor.untitled_question')"
+        :type-label="typeLabel(question.type)"
+        @toggle="emit('toggle-question', question.localKey)"
+        @close="emit('close-question')"
+        @remove="emit('remove-question', questionIndex)"
+        @update:question="emit('update-question', questionIndex, $event)"
+        @request-type-change="emit('request-type-change', questionIndex, $event)"
+        @request-toggle-required="emit('request-toggle-required', questionIndex, $event)"
+        @request-remove-option="(optIdx, apply) => emit('request-remove-option', questionIndex, optIdx, apply)"
+        @request-toggle-other="emit('request-toggle-other', questionIndex, $event)"
+        @request-remove-row="emit('request-remove-row', questionIndex, $event)"
+      />
+    </ol>
+    <p v-else class="border-y border-border py-4 text-xs text-muted-foreground" data-testid="section-empty-notice">
+      {{ $t('surveys.editor.section_empty') }}
+    </p>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        voice="sentence"
+        class="-ml-2 text-muted-foreground hover:text-foreground"
+        data-testid="add-question"
+        @click="emit('add-question')"
+      >
+        <Plus aria-hidden="true" />
+        {{ $t('surveys.actions.add_question') }}
+      </Button>
+
+      <Button
+        v-if="hasTemplates"
+        type="button"
+        variant="ghost"
+        size="sm"
+        voice="sentence"
+        class="text-muted-foreground hover:text-foreground"
+        data-testid="open-bank-picker"
+        @click="emit('open-bank')"
+      >
+        <Library aria-hidden="true" />
+        {{ $t('surveys.editor.from_bank') }}
+      </Button>
+    </div>
+
+    <SurveySectionRouting
+      v-if="sections.length >= 2 && sectionIndex < sections.length - 1"
+      v-model:section="section"
+      :section-index
+      :sections
+      :type-map
+      :locale
+      :open="routingOpen"
+      :errors="sectionErrors"
+      @toggle-open="emit('toggle-routing')"
+    />
+    <p
+      v-else-if="sections.length >= 2"
+      class="border-t border-border pt-2.5 text-xs text-muted-foreground"
+      data-testid="last-section-end"
+    >
+      {{ $t('surveys.flow.next_line', { destination: $t('surveys.flow.survey_end') }) }}
+    </p>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { ArrowDown, ArrowUp, Library, MoreHorizontal, Plus, Trash2 } from '@lucide/vue';
+import { computed, ref } from 'vue';
+
+import { Button } from '@/Components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/Components/ui/dropdown-menu';
+import { Input } from '@/Components/ui/input';
+import { Textarea } from '@/Components/ui/textarea';
+import type { SurveyQuestionType } from '@/Types/enums';
+
+import OtherLocaleText from './OtherLocaleText.vue';
+import SurveyQuestionRow from './SurveyQuestionRow.vue';
+import SurveySectionRouting from './SurveySectionRouting.vue';
+import { canMoveSection, earlierQuestionsFor, summarizeVisibility } from './surveyFlow';
+import type {
+  EditorSection,
+  QuestionDraft,
+  QuestionTypeOption,
+  SurveyLocale,
+  SurveyScaleOptions,
+} from './types';
+
+const section = defineModel<EditorSection>('section', { required: true });
+
+const props = defineProps<{
+  sectionIndex: number;
+  sections: EditorSection[];
+  expandedKey: string | null;
+  routingOpen: boolean;
+  locale: SurveyLocale;
+  questionTypes: QuestionTypeOption[];
+  typeMap: Record<string, QuestionTypeOption>;
+  scales: SurveyScaleOptions;
+  hasTemplates: boolean;
+  unreachable: boolean;
+  sectionMissing: number;
+  questionMissing: number[];
+  sectionErrors: Record<string, string>;
+  errorsForQuestion: (si: number, qi: number) => Record<string, string>;
+  typeLabel: (type: string) => string;
+}>();
+
+const emit = defineEmits<{
+  'add-question': [];
+  'open-bank': [];
+  'remove-section': [];
+  'move-section': [delta: -1 | 1];
+  'toggle-routing': [];
+  'toggle-question': [key: string];
+  'close-question': [];
+  'remove-question': [questionIndex: number];
+  'update-question': [questionIndex: number, next: QuestionDraft];
+  'request-type-change': [questionIndex: number, nextType: SurveyQuestionType];
+  'request-toggle-required': [questionIndex: number, required: boolean];
+  'request-remove-option': [questionIndex: number, optionIndex: number, apply: () => void];
+  'request-toggle-other': [questionIndex: number, enabled: boolean];
+  'request-remove-row': [questionIndex: number, rowIndex: number];
+}>();
+
+const introRevealed = ref(false);
+
+const isLightSingle = computed(() =>
+  props.sections.length === 1 && section.value.title.lt.trim() === 'Klausimai',
+);
+
+const titleError = computed(() =>
+  props.sectionErrors[`title.${props.locale}`] ?? props.sectionErrors.title,
+);
+
+const introError = computed(() =>
+  props.sectionErrors[`intro.${props.locale}`] ?? props.sectionErrors.intro,
+);
+
+const showIntro = computed(() =>
+  introRevealed.value
+  || Boolean(section.value.intro.lt.trim() || section.value.intro.en.trim())
+  || Boolean(props.sectionErrors.intro || props.sectionErrors['intro.lt'] || props.sectionErrors['intro.en']),
+);
+
+const canMoveUp = computed(() => canMoveSection(props.sections, props.sectionIndex, -1, $t));
+const canMoveDown = computed(() => canMoveSection(props.sections, props.sectionIndex, 1, $t));
+</script>

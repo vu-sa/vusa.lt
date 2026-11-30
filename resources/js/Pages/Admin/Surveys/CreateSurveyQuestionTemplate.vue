@@ -2,6 +2,7 @@
   <SurveyQuestionTemplateForm
     :assignable-tenants
     :question-types
+    :scales
     :can-share-globally
     @submit:form="handleSubmit"
   />
@@ -11,11 +12,12 @@
 import type { InertiaForm } from '@inertiajs/vue3';
 
 import SurveyQuestionTemplateForm, { type TemplateFormData } from '@/Components/AdminForms/SurveyQuestionTemplateForm.vue';
-import type { QuestionTypeOption, TenantOption } from '@/Components/Surveys';
+import type { QuestionTypeOption, SurveyScaleOptions, TenantOption } from '@/Components/Surveys';
 
 defineProps<{
   assignableTenants: TenantOption[];
   questionTypes: QuestionTypeOption[];
+  scales: SurveyScaleOptions;
   canShareGlobally: boolean;
 }>();
 
