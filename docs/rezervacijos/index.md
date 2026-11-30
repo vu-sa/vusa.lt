@@ -80,7 +80,7 @@ prie jos pridėtas narys. Jis gali keisti ir atšaukti savo rezervaciją.
 
 ## Apžvalga {#apzvalga}
 
-<ChangelogNote date="2026-11-29" title="Atnaujinta rezervacijų apžvalga">
+<ChangelogNote date="2026-12-01" title="Atnaujinta rezervacijų apžvalga">
 
 Išteklių administratoriams apžvalgoje rodomos darbų eilės pagal skubumą (artėjančios ir nesenos rezervacijos viršuje, senesnės nei 14 d. – atskirtoje skiltyje **Reikia sutvarkyti**). Nariams rodomas pradėtas juodraštis, aktyvios rezervacijos, išteklių kategorijos ir trumpa rezervacijos eiga.
 

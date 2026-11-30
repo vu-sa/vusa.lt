@@ -87,7 +87,7 @@ final class ReservationPresenter
      *     users: list<array{id: string, name: string, email: string|null, phone: string|null, profile_photo_path: string|null}>,
      *     resources: list<array{
      *         id: string, name: string, image_url: string|null, location: string|null, identifier: string|null, capacity: int,
-     *         tenant: array{id: int, shortname: string}|null,
+     *         tenant: array{id: int, shortname: string},
      *         managers: list<array{id: string, name: string, email: string|null, phone: string|null, facebook_url: string|null, profile_photo_path: string|null}>,
      *         lowestCapacityAtDateTimeRange: int,
      *         can_edit: bool,
@@ -212,7 +212,7 @@ final class ReservationPresenter
                 'id' => (int) $category->id,
                 'name' => (string) $category->name,
                 'filter_value' => $filterValue,
-                'count' => (int) $category->reservable_count,
+                'count' => (int) $category->getAttribute('reservable_count'),
             ];
         }
 
@@ -293,7 +293,7 @@ final class ReservationPresenter
      * @param  Collection<int, int|string>  $managedTenantIds
      * @return array{
      *     id: string, name: string, image_url: string|null, location: string|null, identifier: string|null, capacity: int,
-     *     tenant: array{id: int, shortname: string}|null,
+     *     tenant: array{id: int, shortname: string},
      *     managers: list<array{id: string, name: string, email: string|null, phone: string|null, facebook_url: string|null, profile_photo_path: string|null}>,
      *     lowestCapacityAtDateTimeRange: int,
      *     can_edit: bool,
@@ -330,10 +330,10 @@ final class ReservationPresenter
             'location' => $resource->location,
             'identifier' => $resource->identifier,
             'capacity' => (int) $resource->capacity,
-            'tenant' => $resource->tenant ? [
+            'tenant' => [
                 'id' => (int) $resource->tenant->id,
                 'shortname' => (string) $resource->tenant->shortname,
-            ] : null,
+            ],
             'managers' => ResourcePresenter::managers($resource),
             'lowestCapacityAtDateTimeRange' => (int) $resource->lowestCapacityAtDateTimeRange($capacityAtRange),
             // Per resource: `resources.update.padalinys` is tenant-scoped, so one flag would be wrong.

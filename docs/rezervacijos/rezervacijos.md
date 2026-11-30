@@ -158,7 +158,7 @@ Rezervacijų sąraše (`/mano/reservations`) pateikiama visų pasiekiamų rezerv
 
 ### Rezervacijos puslapis {#rezervacijos-puslapis}
 
-<ChangelogNote date="2026-11-29" title="Atnaujintas rezervacijos puslapis">
+<ChangelogNote date="2026-12-01" title="Atnaujintas rezervacijos puslapis">
 
 Aprašymas rodomas tiesiai puslapyje virš išteklių, ištekliai grupuojami pagal padalinį su atsakingais žmonėmis ir 4 žingsnių eigos juosta, o dalyvių kontaktai ir laikotarpis pateikiami šoniniame skydelyje **Informacija**.
 

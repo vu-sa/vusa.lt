@@ -36,68 +36,59 @@ class ReservationsDashboardController extends AdminController
             ->tenants($user, config('permission.resource_managership_indicating_permission'))
             ->pluck('id');
 
-        $managesResources = $managedTenantIds->isNotEmpty();
         $staleCutoff = now()->subDays(self::STALE_AFTER_DAYS);
 
         // Counts and equipment categories stay on first paint; operational queues defer together.
         return Inertia::render('Admin/Dashboard/ShowReservations', [
-            'managesResources' => $managesResources,
+            'managesResources' => $managedTenantIds->isNotEmpty(),
             'reservationCart' => ReservationPresenter::cart($user),
             'browseCategories' => ReservationPresenter::browseCategories(),
             'counts' => [
-                'waitingForMe' => $managesResources ? $this->administered($managedTenantIds, ['created'], since: $staleCutoff)->count() : 0,
-                'readyForPickup' => $managesResources ? $this->administered($managedTenantIds, ['reserved'], since: $staleCutoff)->count() : 0,
-                'lentOut' => $managesResources ? $this->administered($managedTenantIds, ['lent'])->count() : 0,
-                'overdue' => $managesResources ? $this->administered($managedTenantIds, self::IN_FLIGHT, overdue: true, since: $staleCutoff)->count() : 0,
-                'cleanup' => $managesResources ? $this->administeredStale($managedTenantIds, $staleCutoff)->count() : 0,
+                'waitingForMe' => $this->administered($managedTenantIds, ['created'], since: $staleCutoff)->count(),
+                'readyForPickup' => $this->administered($managedTenantIds, ['reserved'], since: $staleCutoff)->count(),
+                'lentOut' => $this->administered($managedTenantIds, ['lent'])->count(),
+                'overdue' => $this->administered($managedTenantIds, self::IN_FLIGHT, overdue: true, since: $staleCutoff)->count(),
+                'cleanup' => $this->administeredStale($managedTenantIds, $staleCutoff)->count(),
                 'mine' => $this->mine($user, self::IN_FLIGHT)->count(),
                 'myOverdue' => $this->mine($user, self::IN_FLIGHT, overdue: true)->count(),
             ],
-            'overdueForMe' => Inertia::defer(fn () => $managesResources
-                ? ReservationPresenter::tableRows(
-                    $this->administered($managedTenantIds, self::IN_FLIGHT, overdue: true, since: $staleCutoff)
-                        ->orderByDesc('end_time')
-                        ->with(ReservationPresenter::EAGER_LOADS)
-                        ->take(self::LIST_SIZE)
-                        ->get(),
-                    $user,
-                    $this->authorizer,
-                )
-                : [], 'secondary'),
-            'waitingForMe' => Inertia::defer(fn () => $managesResources
-                ? ReservationPresenter::tableRows(
-                    $this->administered($managedTenantIds, ['created'], since: $staleCutoff)
-                        ->orderByRaw('CASE WHEN end_time >= ? THEN 0 ELSE 1 END', [now()])
-                        ->orderBy('start_time')
-                        ->with(ReservationPresenter::EAGER_LOADS)
-                        ->take(self::LIST_SIZE)
-                        ->get(),
-                    $user,
-                    $this->authorizer,
-                )
-                : [], 'secondary'),
-            'activeLoansForMe' => Inertia::defer(fn () => $managesResources
-                ? ReservationPresenter::tableRows(
-                    $this->administeredActiveLoans($managedTenantIds)
-                        ->orderBy('start_time')
-                        ->with(ReservationPresenter::EAGER_LOADS)
-                        ->take(self::LIST_SIZE)
-                        ->get(),
-                    $user,
-                    $this->authorizer,
-                )
-                : [], 'secondary'),
-            'cleanupForMe' => Inertia::defer(fn () => $managesResources
-                ? ReservationPresenter::tableRows(
-                    $this->administeredStale($managedTenantIds, $staleCutoff)
-                        ->orderByDesc('end_time')
-                        ->with(ReservationPresenter::EAGER_LOADS)
-                        ->take(self::LIST_SIZE)
-                        ->get(),
-                    $user,
-                    $this->authorizer,
-                )
-                : [], 'secondary'),
+            'overdueForMe' => Inertia::defer(fn () => ReservationPresenter::tableRows(
+                $this->administered($managedTenantIds, self::IN_FLIGHT, overdue: true, since: $staleCutoff)
+                    ->orderByDesc('end_time')
+                    ->with(ReservationPresenter::EAGER_LOADS)
+                    ->take(self::LIST_SIZE)
+                    ->get(),
+                $user,
+                $this->authorizer,
+            ), 'secondary'),
+            'waitingForMe' => Inertia::defer(fn () => ReservationPresenter::tableRows(
+                $this->administered($managedTenantIds, ['created'], since: $staleCutoff)
+                    ->orderByRaw('CASE WHEN end_time >= ? THEN 0 ELSE 1 END', [now()])
+                    ->orderBy('start_time')
+                    ->with(ReservationPresenter::EAGER_LOADS)
+                    ->take(self::LIST_SIZE)
+                    ->get(),
+                $user,
+                $this->authorizer,
+            ), 'secondary'),
+            'activeLoansForMe' => Inertia::defer(fn () => ReservationPresenter::tableRows(
+                $this->administeredActiveLoans($managedTenantIds)
+                    ->orderBy('start_time')
+                    ->with(ReservationPresenter::EAGER_LOADS)
+                    ->take(self::LIST_SIZE)
+                    ->get(),
+                $user,
+                $this->authorizer,
+            ), 'secondary'),
+            'cleanupForMe' => Inertia::defer(fn () => ReservationPresenter::tableRows(
+                $this->administeredStale($managedTenantIds, $staleCutoff)
+                    ->orderByDesc('end_time')
+                    ->with(ReservationPresenter::EAGER_LOADS)
+                    ->take(self::LIST_SIZE)
+                    ->get(),
+                $user,
+                $this->authorizer,
+            ), 'secondary'),
             'myUpcoming' => Inertia::defer(fn () => ReservationPresenter::tableRows(
                 $this->mine($user, self::IN_FLIGHT)
                     ->orderByRaw('CASE WHEN end_time >= ? THEN 0 ELSE 1 END', [$staleCutoff])
