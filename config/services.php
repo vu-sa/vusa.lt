@@ -102,6 +102,8 @@ return [
         'username' => env('LIMESURVEY_RPC_USER'),
         'password' => env('LIMESURVEY_RPC_PASSWORD'),
         'theme' => env('LIMESURVEY_THEME', 'vusa'),
+        // Below this many completed responses an anonymous survey shows no answers.
+        'minimum_responses' => 5,
     ],
 
 ];

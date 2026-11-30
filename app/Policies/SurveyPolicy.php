@@ -42,6 +42,13 @@ class SurveyPolicy extends ModelPolicy
         return $this->update($user, $survey);
     }
 
+    /** Whoever may edit the padalinys' surveys, and the author while they can still see the survey. */
+    public function viewResults(User $user, Survey $survey): bool
+    {
+        return $survey->isPublished()
+            && (parent::update($user, $survey) || ($survey->created_by_id === $user->id && parent::view($user, $survey)));
+    }
+
     public function resync(User $user, Survey $survey): bool
     {
         return $survey->canResync() && parent::update($user, $survey);

@@ -69,7 +69,7 @@ final class SurveyPresenter
      *     response_stats: array{completed: int, incomplete: int, total: int}|null, stats_synced_at: string|null,
      *     sections: list<array{id: string, title: array{lt: string, en: string}, intro: array{lt: string, en: string}, order: int, next: array{type: 'next'|'section'|'end', section_id: string|null}, decides_by_question_id: string|null, branches: list<array{code: string, to: array{type: 'next'|'section'|'end', section_id: string|null}}>, questions: list<array{id: string, survey_question_template_id: string|null, title: string, type: SurveyQuestionType, question: array{lt: string, en: string}, help: array{lt: string, en: string}, options: list<array{code: string, label: array{lt: string, en: string}}>|null, rows: list<array{code: string, label: array{lt: string, en: string}}>|null, has_other: bool, number_min: float|null, number_max: float|null, is_integer: bool, is_required: bool, order: int, visible_if: array{match: 'all'|'any', rules: list<array{question_id: string, row: string|null, operator: string, value: string|int|float|list<string>|null}>}|null}>}>,
      *     approvals: list<array{id: string, decision: ApprovalDecision, step: int, notes: string|null, created_at: string|null, reverted_at: string|null, reverted_by_id: string|null, reversion_notes: string|null, user: array{id: string, name: string, profile_photo_path: string|null}|null}>,
-     *     can: array{update: bool, delete: bool, requestApproval: bool, resync: bool}
+     *     can: array{update: bool, delete: bool, requestApproval: bool, resync: bool, viewResults: bool}
      * }
      */
     public static function show(Survey $survey, User $user): array
@@ -115,6 +115,7 @@ final class SurveyPresenter
                 'delete' => $user->can('delete', $survey),
                 'requestApproval' => $canUpdate,
                 'resync' => $user->can('resync', $survey),
+                'viewResults' => $user->can('viewResults', $survey),
             ],
         ];
     }

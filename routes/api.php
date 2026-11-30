@@ -46,6 +46,7 @@ use App\Http\Controllers\Api\Admin\SearchApiController;
 use App\Http\Controllers\Api\Admin\SupportRequestCollectionApiController;
 use App\Http\Controllers\Api\Admin\SurveyApiController;
 use App\Http\Controllers\Api\Admin\SurveyQuestionTemplateApiController;
+use App\Http\Controllers\Api\Admin\SurveyResultApiController;
 use App\Http\Controllers\Api\Admin\TagApiController;
 use App\Http\Controllers\Api\Admin\TaskApiController;
 use App\Http\Controllers\Api\Admin\TextBoxSubmissionApiController;
@@ -143,6 +144,8 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('problems', [ProblemApiController::class, 'index'])->name('problems.index');
         Route::get('forms', [FormApiController::class, 'index'])->name('forms.index');
         Route::get('surveys', [SurveyApiController::class, 'index'])->name('surveys.index');
+        Route::get('surveys/{survey}/results', [SurveyResultApiController::class, 'index'])->name('surveys.results.index');
+        Route::get('surveys/{survey}/results/{position}', [SurveyResultApiController::class, 'show'])->whereNumber('position')->name('surveys.results.show');
         Route::get('surveyQuestionTemplates', [SurveyQuestionTemplateApiController::class, 'index'])->name('surveyQuestionTemplates.index');
         Route::get('banners', [BannerApiController::class, 'index'])->name('banners.index');
         Route::get('eventTypes', [EventTypeApiController::class, 'index'])->name('eventTypes.index');

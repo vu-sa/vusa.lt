@@ -382,6 +382,14 @@ return [
         'description' => 'The survey will be moved to deleted items, where you can restore it.',
     ],
 
+    'results' => [
+        'yes' => 'Yes',
+        'no' => 'No',
+        'other' => 'Other',
+        'unreachable' => 'Could not get the answers from LimeSurvey. Try again later.',
+        'changed' => 'This survey was changed in LimeSurvey, so its results cannot be shown here. Look at them in LimeSurvey.',
+    ],
+
     'validation' => [
         'reserved_code' => 'Choose a code that LimeSurvey does not reserve.',
         'duplicate_key' => 'Use a different key for each section and question.',

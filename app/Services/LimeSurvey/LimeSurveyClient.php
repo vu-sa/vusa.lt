@@ -91,6 +91,34 @@ class LimeSurveyClient
     }
 
     /**
+     * Completed responses as `{column: code}` rows. They pass through memory only.
+     *
+     * @return list<array<string, mixed>>
+     *
+     * @throws LimeSurveyException
+     */
+    public function exportResponses(int $surveyId): array
+    {
+        try {
+            $export = $this->call('export_responses', [$surveyId, 'json', null, 'complete', 'code', 'short']);
+        } catch (LimeSurveyException $exception) {
+            if ($exception->errorCode === 'ERR_NO_DATA') {
+                return [];
+            }
+
+            throw $exception;
+        }
+
+        $decoded = is_string($export) ? json_decode((string) base64_decode($export, true), true) : null;
+
+        if (! is_array($decoded) || ! is_array($decoded['responses'] ?? null)) {
+            throw new LimeSurveyException('LimeSurvey returned an unreadable export.', method: 'export_responses');
+        }
+
+        return array_values(array_filter($decoded['responses'], is_array(...)));
+    }
+
+    /**
      * Null means the survey does not exist; an unreachable LimeSurvey throws.
      *
      * @param  list<string>  $properties

@@ -6,6 +6,9 @@ class LimeSurveyException extends \RuntimeException
 {
     public const string INVALID_SURVEY = 'ERR_INVALID_SURVEY';
 
+    /** Ours: the survey in LimeSurvey is not the one we published. */
+    public const string CHANGED = 'ERR_CHANGED';
+
     public const string SURVEY_ACTIVE = 'ERR_SURVEY_ACTIVE';
 
     public function __construct(

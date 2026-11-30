@@ -382,6 +382,14 @@ return [
         'description' => 'Apklausa bus perkelta į ištrintas – iš ten ją galėsi atkurti.',
     ],
 
+    'results' => [
+        'yes' => 'Taip',
+        'no' => 'Ne',
+        'other' => 'Kita',
+        'unreachable' => 'Nepavyko gauti atsakymų iš „LimeSurvey“. Pabandyk vėliau.',
+        'changed' => 'Ši apklausa „LimeSurvey“ sistemoje pakeista, todėl rezultatų čia parodyti nepavyks. Peržiūrėk juos „LimeSurvey“.',
+    ],
+
     'validation' => [
         'reserved_code' => 'Pasirink kodą, kurio „LimeSurvey“ nerezervuoja.',
         'duplicate_key' => 'Kiekvienai skilčiai ir klausimui naudok skirtingą raktą.',
