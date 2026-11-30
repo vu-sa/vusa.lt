@@ -124,8 +124,12 @@ describe('ShowSeasonTree', () => {
     expect(wrapper.find('[data-slot="ornament-chooser"]').exists()).toBe(false);
     await wrapper.get('[data-slot="ornament-box"]').trigger('click');
     expect(wrapper.findAll('[data-category="classic"] button[data-kind]')).toHaveLength(8);
-    expect(wrapper.findAll('[data-category="vusa"] button[data-kind]')).toHaveLength(8);
-    expect(wrapper.findAll('[data-category="clubs"] button[data-kind]')).toHaveLength(14);
+    const vusa = wrapper.get('[data-category="vusa"]');
+    expect(vusa.findAll('button[data-kind]')).toHaveLength(21);
+    expect(vusa.find('button[data-kind="logo-coins"]').exists()).toBe(true);
+    expect(vusa.find('button[data-kind="logo-kendo"]').exists()).toBe(true);
+    expect(wrapper.find('[data-category="clubs"]').exists()).toBe(false);
+    expect(tile('logo-ff-lempute').exists()).toBe(false);
 
     const historic = wrapper.get('[data-category="historic"]');
     expect(historic.findAll('button[data-kind]').map(option => option.attributes('data-kind'))).toEqual(['logo-varna']);
@@ -283,6 +287,7 @@ describe('ShowSeasonTree', () => {
     // Once the door has swung, the found ornament is shown up close in its own dialog.
     await vi.waitFor(() => expect(wrapper.find('[data-slot="advent-inspect"]').text()).toContain('season.calendar.found'), { timeout: 5000 });
     expect(wrapper.get('[data-slot="advent-inspect"]').text()).toContain('A little robot.');
+    expect(wrapper.get('[data-slot="advent-inspect"]').text()).not.toContain('season.calendar.in_box');
 
     await wrapper.find('[data-slot="advent-choose"]').trigger('click');
     const found = wrapper.get('[data-slot="ornament-chooser"] button[data-kind="logo-ff"]');

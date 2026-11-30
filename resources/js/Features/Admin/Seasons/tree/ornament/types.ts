@@ -20,22 +20,14 @@ export const ALL_KINDS: OrnamentKind[] = ['bulb', 'bulb-vusa', 'straw', 'straw-t
 
 export const OPEN_LOGO_KINDS = [
   'logo-chgidk', 'logo-midi', 'logo-coins', 'logo-fiesta', 'logo-kd', 'logo-kodi',
-  'logo-ff-lempute', 'logo-antroklubas', 'logo-esn', 'logo-kuratoriai', 'logo-saziningai-sirdis', 'logo-debatai',
+  'logo-antroklubas', 'logo-esn', 'logo-kuratoriai', 'logo-saziningai-sirdis', 'logo-debatai',
   'logo-siff', 'logo-smms', 'logo-ekologiska', 'logo-uygl', 'logo-kendo', 'logo-jek',
   'logo-rasytojai', 'logo-zurnalistai', 'logo-be-etikeciu',
 ] as const satisfies readonly LogoOrnamentKind[];
 
-/** Open logos of clubs and initiatives, grouped apart from VU SA's own in the picker. */
-const CLUB_LOGO_KINDS: readonly LogoOrnamentKind[] = [
-  'logo-antroklubas', 'logo-esn', 'logo-kuratoriai', 'logo-saziningai-sirdis', 'logo-debatai', 'logo-siff',
-  'logo-smms', 'logo-ekologiska', 'logo-uygl', 'logo-kendo', 'logo-jek', 'logo-rasytojai',
-  'logo-zurnalistai', 'logo-be-etikeciu',
-];
-
 export const ORNAMENT_CATEGORIES: { key: string; kinds: OrnamentKind[] }[] = [
   { key: 'classic', kinds: ['bulb', 'straw', 'straw-tall', 'straw-garden', 'wood-bird', 'paper-star', 'felt-mitten', 'ceramic-bell'] },
-  { key: 'vusa', kinds: ['bulb-vusa', ...OPEN_LOGO_KINDS.filter(kind => !CLUB_LOGO_KINDS.includes(kind))] },
-  { key: 'clubs', kinds: [...CLUB_LOGO_KINDS] },
+  { key: 'vusa', kinds: ['bulb-vusa', ...OPEN_LOGO_KINDS] },
 ];
 
 /** Glass baubles: the plain one in any colour, the VU SA one in its brand colourways. */

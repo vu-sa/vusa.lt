@@ -8,47 +8,47 @@ return new class extends Migration
     private const array EMBLEMS = [
         'ff' => [
             'name' => ['lt' => 'FF SA robotukas', 'en' => 'FF SA robot'],
-            'description' => ['lt' => 'Robotukas su FF SA ant pilvo.', 'en' => 'A little robot with FF SA on its belly.'],
+            'description' => ['lt' => 'Robotukas su FF SA ant pilvo iš istorinio FF SA logotipo.', 'en' => 'A little robot with FF SA on its belly.'],
             'hung_line' => ['lt' => 'pridėjo robotiškumo VU SA eglutei', 'en' => 'made the VU SA tree a bit more robotic'],
         ],
         'filf' => [
-            'name' => ['lt' => 'Perbraukta paukščio pėdutė', 'en' => 'Crossed-out bird track'],
-            'description' => ['lt' => 'Legenda sako, kad Filologijos fakultete filologės taip išreiškė, ką galvoja apie vieną į paukštį panašų gyvūną. Ar kada nors pavyks sulaukti atleidimo..?', 'en' => 'Legend has it the Faculty of Philology\'s philologists said this about a certain bird-like animal. Will it ever forgive them..?'],
-            'hung_line' => ['lt' => 'pakabino (perbrauktą) dinozauro pėdutę...', 'en' => 'hung a (crossed-out) dinosaur track...'],
+            'name' => ['lt' => 'Perbraukta paukščio pėdutė iš FilF SA logotipo', 'en' => 'Crossed-out bird track from the FilF SA logo'],
+            'description' => ['lt' => 'Iš istorinio FilF SA logotipo, kai kurie veteranai sako, kilęs iš to, jog tuometinė komanda norėjo akcentuoti, kad "filologynas - ne vištynas".'],
+            'hung_line' => ['lt' => 'pakabino (perbrauktą) paukščio pėdutę...', 'en' => 'hung a (crossed-out) bird track...'],
         ],
         'gmc' => [
             'name' => ['lt' => 'GMF SA logotipo lapas', 'en' => 'GMF SA logo leaf'],
-            'description' => ['lt' => 'Oranžinis lapas su trimis taškais iš GMF SA ženklo.', 'en' => 'The orange leaf with three dots from the GMF SA logo.'],
+            'description' => ['lt' => 'Oranžinis lapas iš istorinio GMF SA logotipo.', 'en' => 'The orange leaf with three dots from the GMF SA logo.'],
             'hung_line' => ['lt' => 'pakabino GMF lapą', 'en' => 'hung the GMF leaf'],
         ],
         'if' => [
             'name' => ['lt' => 'Istorikų peliukas', 'en' => 'Historians\' little mouse'],
-            'description' => ['lt' => 'Peliukas ant jonėninės kolonos (iš IF SA ženklo).', 'en' => 'A little mouse on an Ionic column (from the IF SA logo).'],
+            'description' => ['lt' => 'Peliukas ant jonėninės kolonos (iš istorinio IF SA ženklo).', 'en' => 'A little mouse on an Ionic column (from the IF SA logo).'],
             'hung_line' => ['lt' => 'pakabino istorikų peliuką', 'en' => 'hung the historians\' little mouse'],
         ],
         'knf' => [
             'name' => ['lt' => 'KnF pelėda', 'en' => 'KnF owl'],
-            'description' => ['lt' => 'Žalia pelėda iš istorinio KHF SA ženklo.', 'en' => 'The green owl from the KHF SA logo.'],
+            'description' => ['lt' => 'Žalia pelėda iš istorinio KHF SA logotipo.', 'en' => 'The green owl from the KHF SA logo.'],
             'hung_line' => ['lt' => 'pakabino KnF pelėdą', 'en' => 'hung the KnF owl'],
         ],
         'mf' => [
             'name' => ['lt' => 'Medikas ir slaugytoja', 'en' => 'Doctor and nurse'],
-            'description' => ['lt' => 'Gydytojas ir slaugytoja iš istorinio MF SA ženklo.', 'en' => 'The doctor and nurse from the historic MF SA logo.'],
+            'description' => ['lt' => 'Gydytojas ir slaugytoja iš istorinio MF SA logotipo.', 'en' => 'The doctor and nurse from the historic MF SA logo.'],
             'hung_line' => ['lt' => 'pakabino mediką ir slaugytoją', 'en' => 'hung the doctor and nurse'],
         ],
         'tf' => [
-            'name' => ['lt' => 'T', 'en' => 'T'],
-            'description' => ['lt' => 'Vingiuota T raidė iš istorinio TF SA ženklo.', 'en' => 'The swirling T from the historic TF SA logo.'],
+            'name' => ['lt' => 'TF', 'en' => 'T'],
+            'description' => ['lt' => 'Vingiuota T su F raidės iš istorinio TF SA ženklo.', 'en' => 'The swirling T from the historic TF SA logo.'],
             'hung_line' => ['lt' => 'pakabino teisininkų T', 'en' => 'hung the lawyers\' T'],
         ],
         'tspmi' => [
             'name' => ['lt' => 'TSPMI SA susikabinę kampai', 'en' => 'TSPMI SA interlocking corners'],
-            'description' => ['lt' => 'Du susikabinę kampai (?) iš istorinio TSPMI SA ženklo.', 'en' => 'Two interlocking corners (?) from the historic TSPMI SA logo.'],
+            'description' => ['lt' => 'Du susikabinę kampai iš istorinio TSPMI SA ženklo.', 'en' => 'Two interlocking corners (?) from the historic TSPMI SA logo.'],
             'hung_line' => ['lt' => 'pakabino TSPMI ženklą', 'en' => 'hung the TSPMI sign'],
         ],
         'vm-sa' => [
-            'name' => ['lt' => 'Istorinis TVM SA rombas', 'en' => 'Historic TVM SA diamond'],
-            'description' => ['lt' => 'Geltonas rombas su TVM SA užrašu.', 'en' => 'The yellow diamond sign of TVM SA.'],
+            'name' => ['lt' => 'TVM SA rombas', 'en' => 'Historic TVM SA diamond'],
+            'description' => ['lt' => 'Istorinis TVM SA logotipas', 'en' => 'The yellow diamond sign of TVM SA.'],
             'hung_line' => ['lt' => 'pakabino TVM rombą', 'en' => 'hung the TVM diamond'],
         ],
         'kd' => [
@@ -68,7 +68,7 @@ return new class extends Migration
         ],
         'gmf' => [
             'name' => ['lt' => 'GMF bebras', 'en' => 'GMF beaver'],
-            'description' => ['lt' => 'Bebras su VU SA GMF užrašu – senasis VU SA Gamtos mokslų fakulteto ženklas.', 'en' => 'The beaver with VU SA GMF on it, the old sign of VU SA at the Faculty of Natural Sciences.'],
+            'description' => ['lt' => 'Bebras iš istorinio VU SA GMF logotipo.', 'en' => 'The beaver with VU SA GMF on it, the old sign of VU SA at the Faculty of Natural Sciences.'],
             'hung_line' => ['lt' => 'pakabino GMF bebrą', 'en' => 'hung the GMF beaver'],
         ],
         'varna' => [
@@ -78,12 +78,12 @@ return new class extends Migration
         ],
         'coins' => [
             'name' => ['lt' => 'COINS obuolys', 'en' => 'COINS apple'],
-            'description' => ['lt' => 'Žemės obuolys su lapeliu iš tarptautinės konferencijos „The COINS“ ženklo.', 'en' => 'The globe apple with a leaf from the The COINS international conference logo.'],
+            'description' => ['lt' => 'Žemės obuolys su lapeliu iš tarptautinės konferencijos „The COINS“ logotipo.', 'en' => 'The globe apple with a leaf from the The COINS international conference logo.'],
             'hung_line' => ['lt' => 'pakabino COINS obuolį', 'en' => 'hung the COINS apple'],
         ],
         'fiesta' => [
             'name' => ['lt' => 'Fiesta Personæ paukštis', 'en' => 'Fiesta Personæ bird'],
-            'description' => ['lt' => 'Liepsnojantis „Fiesta Personæ“ paukštis violetinių ir koralinių atspalvių.', 'en' => 'The flaming Fiesta Personæ bird, shading from violet to coral.'],
+            'description' => ['lt' => 'Liepsnojantis „Fiesta Personæ“ paukštis.', 'en' => 'The flaming Fiesta Personæ bird, shading from violet to coral.'],
             'hung_line' => ['lt' => 'pakabino Fiesta Personæ paukštį', 'en' => 'hung the Fiesta Personæ bird'],
         ],
         'kodi' => [
@@ -103,7 +103,7 @@ return new class extends Migration
         ],
         'efsa' => [
             'name' => ['lt' => 'EF SA ženklas', 'en' => 'EF SA sign'],
-            'description' => ['lt' => 'Oranžinės „efsa“ raidės iš istorinio EF SA ženklo.', 'en' => 'The orange "efsa" letters from the historic EF SA sign.'],
+            'description' => ['lt' => 'Oranžinės „efsa“ raidės iš istorinio EF SA logotipo.', 'en' => 'The orange "efsa" letters from the historic EF SA sign.'],
             'hung_line' => ['lt' => 'pakabino EF SA ženklą', 'en' => 'hung the EF SA sign'],
         ],
         'filf-sa' => [
@@ -113,7 +113,7 @@ return new class extends Migration
         ],
         'filf-lape' => [
             'name' => ['lt' => 'Filologų lapė', 'en' => 'Philologists\' fox'],
-            'description' => ['lt' => 'Koralinė lapė su lapų uodega iš filologų ženklo.', 'en' => 'The coral fox with a leafy tail from the philologists\' sign.'],
+            'description' => ['lt' => 'Koralinė filologų lapė su lapų uodega.', 'en' => 'The coral fox with a leafy tail from the philologists\' sign.'],
             'hung_line' => ['lt' => 'pakabino filologų lapę', 'en' => 'hung the philologists\' fox'],
         ],
         'kf-sa' => [
@@ -123,7 +123,7 @@ return new class extends Migration
         ],
         'mif-sa' => [
             'name' => ['lt' => 'MIF SA', 'en' => 'MIF SA'],
-            'description' => ['lt' => 'Oranžinės „mif“ raidės ir juodas „sa“ blokas.', 'en' => 'Orange "mif" letters and a black "sa" block.'],
+            'description' => ['lt' => 'Istorinis MIF SA logotipas', 'en' => 'Orange "mif" letters and a black "sa" block.'],
             'hung_line' => ['lt' => 'pakabino MIF SA ženklą', 'en' => 'hung the MIF SA sign'],
         ],
         'susa' => [
@@ -138,23 +138,18 @@ return new class extends Migration
         ],
         'khf' => [
             'name' => ['lt' => 'KHF lapė', 'en' => 'KHF fox'],
-            'description' => ['lt' => 'Lapė su VU KHF megztiniu iš istorinio Kauno humanitarinio fakulteto ženklo.', 'en' => 'A fox in a VU KHF jumper from the historic Kaunas Faculty of Humanities sign.'],
+            'description' => ['lt' => 'Lapė su VU KHF megztiniu iš istorinio KHF SA ženklo.', 'en' => 'A fox in a VU KHF jumper from the historic Kaunas Faculty of Humanities sign.'],
             'hung_line' => ['lt' => 'pakabino KHF lapę', 'en' => 'hung the KHF fox'],
         ],
         'saoc' => [
             'name' => ['lt' => 'VU SA OC tigras', 'en' => 'VU SA OC tiger'],
-            'description' => ['lt' => 'Tigro snukis iš istorinio VU SA OC ženklo.', 'en' => 'The tiger\'s face from the historic VU SA OC sign.'],
+            'description' => ['lt' => 'Tigras iš istorinio VU SA OC ženklo.', 'en' => 'The tiger\'s face from the historic VU SA OC sign.'],
             'hung_line' => ['lt' => 'pakabino VU SA OC tigrą', 'en' => 'hung the VU SA OC tiger'],
         ],
         'ff-laidas' => [
             'name' => ['lt' => 'FF SA laidas', 'en' => 'FF SA cord'],
             'description' => ['lt' => 'Istorinis FF SA ženklas: „ffsa“, parašyta elektros laidu su kištukais abiejuose galuose.', 'en' => 'The historic FF SA sign: "ffsa" written as an electric cord with a plug at each end.'],
             'hung_line' => ['lt' => 'pakabino FF SA laidą', 'en' => 'hung the FF SA cord'],
-        ],
-        'ff-lempute' => [
-            'name' => ['lt' => 'FFSA lemputė', 'en' => 'FFSA light bulb'],
-            'description' => ['lt' => 'Istorinis FFSA ženklas su kaitrine lempute vietoj S.', 'en' => 'The historic FFSA sign with a light bulb in place of the S.'],
-            'hung_line' => ['lt' => 'pakabino FFSA lemputę', 'en' => 'hung the FFSA light bulb'],
         ],
         'startfm' => [
             'name' => ['lt' => 'Start FM', 'en' => 'Start FM'],

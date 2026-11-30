@@ -14,11 +14,12 @@ class ResolveOrnamentKinds
     /** The VU SA bauble's glass colours (each with its own seal colour in `types.ts`). */
     public const array VUSA_BAUBLE_COLORS = ['#bb061e', '#ffb113', '#f9f4ee', '#1a1512'];
 
-    public const array OPEN_LOGOS = ['logo-chgidk', 'logo-midi', 'logo-coins', 'logo-fiesta', 'logo-kd', 'logo-kodi', 'logo-ff-lempute', 'logo-antroklubas', 'logo-esn', 'logo-kuratoriai', 'logo-saziningai-sirdis', 'logo-debatai', 'logo-siff', 'logo-smms', 'logo-ekologiska', 'logo-uygl', 'logo-kendo', 'logo-jek', 'logo-rasytojai', 'logo-zurnalistai', 'logo-be-etikeciu'];
+    public const array OPEN_LOGOS = ['logo-chgidk', 'logo-midi', 'logo-coins', 'logo-fiesta', 'logo-kd', 'logo-kodi', 'logo-antroklubas', 'logo-esn', 'logo-kuratoriai', 'logo-saziningai-sirdis', 'logo-debatai', 'logo-siff', 'logo-smms', 'logo-ekologiska', 'logo-uygl', 'logo-kendo', 'logo-jek', 'logo-rasytojai', 'logo-zurnalistai', 'logo-be-etikeciu'];
 
     public const array CALENDAR_LOGOS = ['logo-knf', 'logo-kf-sa', 'logo-tf', 'logo-varna', 'logo-vm-sa', 'logo-ff-laidas', 'logo-if', 'logo-gmc', 'logo-startfm', 'logo-ff', 'logo-csklp', 'logo-filf-sa', 'logo-gmf', 'logo-filf', 'logo-tspmi', 'logo-filf-lape', 'logo-mif-sa', 'logo-khf', 'logo-mf', 'logo-susa', 'logo-saoc', 'logo-uki', 'logo-efsa', 'logo-turtle'];
 
-    public const array LOGOS = [...self::OPEN_LOGOS, ...self::CALENDAR_LOGOS];
+    /** Keep the retired FFSA logo valid for ornaments already hanging. */
+    public const array LOGOS = [...self::OPEN_LOGOS, ...self::CALENDAR_LOGOS, 'logo-ff-lempute'];
 
     public const array ALL = [...self::CLASSIC, ...self::LOGOS];
 

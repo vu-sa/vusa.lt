@@ -77,12 +77,13 @@ test('the featured ornaments unlock on their scheduled days', function (int $day
 })->with([
     'pelėda' => [1, 'logo-knf'],
     'KF SA' => [2, 'logo-kf-sa'],
-    'varna' => [4, 'logo-varna'],
+    'medikai' => [4, 'logo-mf'],
     'FF SA laidas' => [6, 'logo-ff-laidas'],
     'peliukas' => [7, 'logo-if'],
     'robotukas' => [10, 'logo-ff'],
     'bebras' => [13, 'logo-gmf'],
     'lapė' => [16, 'logo-filf-lape'],
+    'varna' => [19, 'logo-varna'],
     'Klėja' => [24, 'logo-turtle'],
 ]);
 

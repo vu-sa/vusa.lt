@@ -159,11 +159,11 @@
               </g>
             </svg>
           </div>
-          <DialogFooter class="advent-reveal-text items-center gap-3 sm:justify-between" style="--delay: 0.9s">
-            <span class="text-xs text-muted-foreground">{{ $t(canHang ? 'season.calendar.in_box' : 'season.calendar.in_collection') }}</span>
+          <DialogFooter class="advent-reveal-text items-center" style="--delay: 0.9s">
             <Button v-if="canHang" variant="brand" size="sm" data-slot="advent-choose" @click.stop="choose(inspecting.kind)">
               {{ $t('season.calendar.choose') }}
             </Button>
+            <span v-else class="text-xs text-muted-foreground sm:mr-auto">{{ $t('season.calendar.in_collection') }}</span>
           </DialogFooter>
         </template>
       </DialogContent>

@@ -554,6 +554,15 @@ test('members can save each new craft ornament', function (string $kind): void {
     $this->assertDatabaseHas('tree_ornaments', ['user_id' => $user->id, 'kind' => $kind]);
 })->with(['paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird', 'straw-garden']);
 
+test('members without a hung FFSA light bulb cannot choose one', function (): void {
+    $user = User::factory()->create();
+
+    asUser($user)->putJson(route('api.v1.admin.seasonTree.ornament.save', 2026), treeOrnamentInput(['kind' => 'logo-ff-lempute', 'color' => null]))
+        ->assertUnprocessable()->assertJsonValidationErrors('kind');
+
+    $this->assertDatabaseMissing('tree_ornaments', ['user_id' => $user->id]);
+});
+
 test('a bauble can blend into a second colour, other ornaments cannot', function (): void {
     $user = User::factory()->create();
     Event::fake([SeasonTreeBroadcast::class]);

@@ -138,11 +138,12 @@ export const ChooseOrnament: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-slot="ornament-box"]')!);
     await waitFor(() => expect(document.querySelector('[data-slot="ornament-chooser"]')).not.toBeNull());
-    for (const kind of ['paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird', 'logo-turtle', 'logo-knf']) {
-      const option = document.querySelector<HTMLElement>(`[role="radio"][data-kind="${kind}"]`)!;
-      await expect(option).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(document.querySelector('[data-category="vusa"] button[data-kind="logo-kendo"]')).toBeInTheDocument();
+    await expect(document.querySelector('[data-category="clubs"]')).not.toBeInTheDocument();
+    for (const kind of ['paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird', 'logo-kendo', 'logo-knf']) {
+      const option = document.querySelector<HTMLElement>(`[data-slot="ornament-chooser"] button[data-kind="${kind}"]`)!;
       await userEvent.click(option);
-      await expect(option).toHaveAttribute('aria-checked', 'true');
+      await expect(option).toHaveAttribute('aria-pressed', 'true');
     }
   },
 };
@@ -160,7 +161,7 @@ export const LooksLocked: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-slot="ornament-box"]')!);
     await waitFor(() => expect(document.querySelector('[data-slot="ornament-looks"]')).not.toBeNull());
-    await userEvent.click(document.querySelector<HTMLElement>('[role="radio"][data-kind="logo-knf"]')!);
+    await userEvent.click(document.querySelector<HTMLElement>('[data-slot="ornament-chooser"] button[data-kind="logo-knf"]')!);
     await userEvent.click(document.querySelector<HTMLElement>('[data-look="finish"] [data-option="stained-glass"]')!);
     await expect(document.querySelector('[data-look="finish"] [data-slot="ornament-look-note"]')?.textContent).toContain('15');
   },
@@ -172,6 +173,15 @@ export const AdventCalendar: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-slot="advent-open"]')!);
     await waitFor(() => expect(document.querySelector('[data-slot="advent-calendar"]')).not.toBeNull());
+    await userEvent.click(document.querySelector<HTMLElement>('[data-slot="advent-calendar"] button[data-day="1"]')!);
+    const reveal = await waitFor(() => {
+      const dialog = document.querySelector('[data-slot="advent-inspect"]');
+      expect(dialog).toBeInTheDocument();
+      return dialog!;
+    });
+    await expect(reveal).toHaveTextContent('KnF pelėda');
+    await expect(reveal).not.toHaveTextContent('Jau tavo dėžutėje.');
+    await expect(reveal.querySelector('[data-slot="advent-choose"]')).toBeVisible();
   },
 };
 

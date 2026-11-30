@@ -7,10 +7,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
-test('the migrated emblems match all drawn logo kinds', function (): void {
+test('the migrated emblems match the logos in the picker and calendar', function (): void {
     $kinds = Emblem::query()->pluck('alias')->map(fn (string $alias): string => 'logo-'.$alias)->all();
 
-    expect($kinds)->toEqualCanonicalizing(ResolveOrnamentKinds::LOGOS);
+    expect($kinds)->toEqualCanonicalizing([...ResolveOrnamentKinds::OPEN_LOGOS, ...ResolveOrnamentKinds::CALENDAR_LOGOS]);
 });
 
 test('emblem text follows the current locale and supports a missing hanging line', function (): void {

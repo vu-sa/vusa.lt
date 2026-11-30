@@ -117,15 +117,15 @@ describe('doors', function (): void {
         asUser($user)->get(route('seasonTree.show'))->assertOk()->assertInertia(fn (Assert $page) => $page
             ->where('advent.today', 10)
             ->has('advent.doors', 24)
-            ->where('advent.doors.3', ['day' => 4, 'kind' => 'logo-varna', 'opensAt' => '2026-12-04T00:00:00+02:00', 'opened' => true, 'empty' => false])
+            ->where('advent.doors.3', ['day' => 4, 'kind' => 'logo-mf', 'opensAt' => '2026-12-04T00:00:00+02:00', 'opened' => true, 'empty' => false])
             ->where('advent.doors.0.kind', null)
             ->where('advent.doors.1.kind', null)
             ->has('emblems.logo-coins')
-            ->has('emblems.logo-varna')
+            ->has('emblems.logo-mf')
             ->has('emblems.logo-knf')
             ->missing('emblems.logo-kf-sa')
             ->missing('emblems.logo-filf-sa')
-            ->whereContains('mine.allowedKinds', ['logo-varna', 'logo-coins'])
+            ->whereContains('mine.allowedKinds', ['logo-mf', 'logo-coins'])
             ->where('mine.allowedKinds', fn ($kinds): bool => ! $kinds->contains('logo-kf-sa')));
     });
 
