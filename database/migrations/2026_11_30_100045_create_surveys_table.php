@@ -24,6 +24,7 @@ return new class extends Migration
             $table->timestamp('starts_at')->nullable();
             $table->timestamp('ends_at')->nullable();
             $table->boolean('is_anonymous')->default(true);
+            $table->boolean('is_listed')->default(false);
 
             $table->string('status', 30)->default('draft');
 

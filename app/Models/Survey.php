@@ -33,6 +33,7 @@ use Illuminate\Support\Collection;
  * @property Carbon|null $starts_at
  * @property Carbon|null $ends_at
  * @property bool $is_anonymous
+ * @property bool $is_listed
  * @property SurveyStatus $status
  * @property int|null $limesurvey_survey_id
  * @property string|null $limesurvey_url
@@ -53,7 +54,7 @@ use Illuminate\Support\Collection;
  */
 #[Fillable([
     'tenant_id', 'name', 'description', 'welcome_text',
-    'starts_at', 'ends_at', 'is_anonymous',
+    'starts_at', 'ends_at', 'is_anonymous', 'is_listed',
 ])]
 class Survey extends Model implements Approvable
 {
@@ -72,6 +73,7 @@ class Survey extends Model implements Approvable
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'is_anonymous' => 'boolean',
+            'is_listed' => 'boolean',
             'response_stats' => 'array',
             'stats_synced_at' => 'datetime',
         ];

@@ -59,7 +59,7 @@ final class SurveyPresenter
     /**
      * @return array{
      *     id: string, tenant_id: int, tenant: array{id: int, shortname: string}|null,
-     *     name: string, description: string, welcome_text: string, starts_at: string|null, ends_at: string|null, is_anonymous: bool,
+     *     name: string, description: string, welcome_text: string, starts_at: string|null, ends_at: string|null, is_anonymous: bool, is_listed: bool,
      *     status: SurveyStatus, created_by_id: string|null, submitted_by_id: string|null, is_editable: bool, is_published: bool, can_approve: bool,
      *     limesurvey_survey_id: int|null, limesurvey_url: string|null, sync_status: string|null, sync_error_message: string|null,
      *     response_stats: array{completed: int, incomplete: int, total: int}|null, stats_synced_at: string|null,
@@ -84,6 +84,7 @@ final class SurveyPresenter
             'starts_at' => $survey->starts_at?->toISOString(),
             'ends_at' => $survey->ends_at?->toISOString(),
             'is_anonymous' => $survey->is_anonymous,
+            'is_listed' => $survey->is_listed,
             'status' => $survey->status,
             'created_by_id' => $survey->created_by_id,
             'submitted_by_id' => $survey->submitted_by_id,
@@ -111,7 +112,7 @@ final class SurveyPresenter
         ];
     }
 
-    /** @return array{id: string, tenant_id: int, name: array{lt: string, en: string}, description: array{lt: string, en: string}, welcome_text: array{lt: string, en: string}, starts_at: string|null, ends_at: string|null, is_anonymous: bool} */
+    /** @return array{id: string, tenant_id: int, name: array{lt: string, en: string}, description: array{lt: string, en: string}, welcome_text: array{lt: string, en: string}, starts_at: string|null, ends_at: string|null, is_anonymous: bool, is_listed: bool} */
     public static function edit(Survey $survey): array
     {
         return [
@@ -123,6 +124,7 @@ final class SurveyPresenter
             'starts_at' => $survey->starts_at?->toISOString(),
             'ends_at' => $survey->ends_at?->toISOString(),
             'is_anonymous' => $survey->is_anonymous,
+            'is_listed' => $survey->is_listed,
         ];
     }
 

@@ -28,6 +28,7 @@ class SurveyFactory extends Factory
             'starts_at' => now()->addDay(),
             'ends_at' => now()->addWeeks(2),
             'is_anonymous' => true,
+            'is_listed' => false,
             'status' => SurveyStatus::Draft,
         ];
     }

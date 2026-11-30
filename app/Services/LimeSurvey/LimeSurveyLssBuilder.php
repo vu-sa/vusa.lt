@@ -141,7 +141,7 @@ class LimeSurveyLssBuilder
             // Saving for later asks for a name and an email, which an anonymous survey must not.
             'allowsave' => 'N',
             'allowregister' => 'N',
-            'listpublic' => 'N',
+            'listpublic' => $survey->is_listed ? 'Y' : 'N',
         ]]);
     }
 

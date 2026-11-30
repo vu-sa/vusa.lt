@@ -119,11 +119,13 @@ describe('authorized access', function (): void {
             'limesurvey_survey_id' => 111222,
             'sync_status' => 'synced',
             'is_anonymous' => true,
+            'is_listed' => true,
         ])->assertSessionHasNoErrors()->assertRedirect();
 
         $survey = Survey::query()->where('name->lt', 'Studijų kokybė')->sole();
 
         expect($survey->status)->toBe(SurveyStatus::Draft)
+            ->and($survey->is_listed)->toBeTrue()
             ->and($survey->created_by_id)->toBe($this->admin->id)
             ->and($survey->limesurvey_survey_id)->toBeNull()
             ->and($survey->sync_status)->toBeNull();

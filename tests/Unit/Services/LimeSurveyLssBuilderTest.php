@@ -254,6 +254,15 @@ describe('survey settings', function (): void {
         expect((string) $doc->surveys->rows->row[0]->datestamp)->toBe('Y');
     });
 
+    test('is on the public list only when the author asked for it', function (bool $listed, string $expected): void {
+        $survey = Survey::factory()->create(['is_listed' => $listed]);
+        SurveyQuestion::factory()->create(['survey_id' => $survey->id, 'title' => 'Q1']);
+
+        $doc = new SimpleXMLElement($this->builder->build($survey->fresh('questions')));
+
+        expect((string) $doc->surveys->rows->row[0]->listpublic)->toBe($expected);
+    })->with([[true, 'Y'], [false, 'N']]);
+
     test('titles the survey per language', function (): void {
         $doc = buildDocument();
 

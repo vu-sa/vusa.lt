@@ -35,6 +35,7 @@ class StoreSurveyRequest extends FormRequest
             'ends_at' => ['nullable', 'date', 'after:starts_at'],
 
             'is_anonymous' => ['boolean'],
+            'is_listed' => ['boolean'],
         ];
     }
 }
