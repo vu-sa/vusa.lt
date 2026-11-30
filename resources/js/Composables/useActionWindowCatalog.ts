@@ -17,7 +17,7 @@ import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Building2, CalendarOff, CalendarPlus, CalendarRange, GraduationCap, Landmark, LayoutGrid, MailQuestion, MessageSquareWarning, PencilLine, Settings2, Target, UserCog, type LucideIcon } from '@lucide/vue';
 
-import { SurveyIcon, SurveyQuestionTemplateIcon } from '@/Components/icons';
+import { SurveyIcon, SurveyTemplateIcon } from '@/Components/icons';
 import type { ScreenId } from '@/Composables/useActionWindow';
 import { changeDutyNameEndings } from '@/Utils/String';
 
@@ -166,11 +166,11 @@ export function buildPersonas(): ActionWindowPersona[] {
           target: { kind: 'route', route: 'surveys.create' },
         },
         {
-          key: 'new_survey_question_template',
-          title: $t('shell.actions.new_survey_question_template.title'),
-          icon: SurveyQuestionTemplateIcon,
-          requiresPermission: can => !!can.create.surveyQuestionTemplate,
-          target: { kind: 'route', route: 'surveyQuestionTemplates.create' },
+          key: 'new_survey_template',
+          title: $t('shell.actions.new_survey_template.title'),
+          icon: SurveyTemplateIcon,
+          requiresPermission: can => !!can.create.surveyTemplate,
+          target: { kind: 'route', route: 'surveyTemplates.create' },
         },
         {
           key: 'manage_info',

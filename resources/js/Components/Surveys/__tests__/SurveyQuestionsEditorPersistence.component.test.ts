@@ -55,11 +55,11 @@ describe('SurveyQuestionsEditor reorder, translations, guard and draft storage',
   function mountEditor(surveyId: string, initialSections: SurveySection[]) {
     wrapper = mount(SurveyQuestionsEditor, {
       props: {
-        surveyId,
+        saveUrl: `/surveys/${surveyId}/questions`,
+        draftKey: surveyId,
         initialSections,
         questionTypes: ALL_QUESTION_TYPES,
         scales: TEST_SCALES,
-        questionTemplates: [],
         editable: true,
       },
       global: {
@@ -171,7 +171,7 @@ describe('SurveyQuestionsEditor reorder, translations, guard and draft storage',
     }
   });
 
-  it('persists drafts under v2 key, restores them when server tree matches, and drops them when server ids differ', async () => {
+  it('persists drafts, restores them when server tree matches, and drops them when server ids differ', async () => {
     const initial = [makeServerSection({ id: 'sec-1', questions: [makeServerQuestion({ id: 'q-1', question: { lt: 'Originalus', en: '' } })] })];
     mountEditor('survey-7', initial);
 

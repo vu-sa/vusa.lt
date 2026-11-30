@@ -176,6 +176,19 @@ export function errorsForQuestion(
   return scoped;
 }
 
+export function errorsForSettings(errors: Record<string, string>): Record<string, string> {
+  const prefix = 'settings.';
+  const scoped: Record<string, string> = {};
+
+  for (const [key, message] of Object.entries(errors)) {
+    if (key.startsWith(prefix)) {
+      scoped[key.slice(prefix.length)] = message;
+    }
+  }
+
+  return scoped;
+}
+
 export function sectionHasRoutingErrors(sectionErrors: Record<string, string>): boolean {
   return Object.keys(sectionErrors).some(key =>
     key === 'next'
@@ -206,11 +219,27 @@ export function hasAdvancedQuestionErrors(errors: Record<string, string>, hasSca
 }
 
 export type ErrorLocation
-  = | { kind: 'general' }
+  = | { kind: 'revision' }
+    | { kind: 'general' }
+    | { kind: 'settings'; field: string; locale: SurveyLocale | null }
     | { kind: 'section'; sectionIndex: number; field: string; locale: SurveyLocale | null; isRouting: boolean }
     | { kind: 'question'; sectionIndex: number; questionIndex: number; field: string; locale: SurveyLocale | null };
 
 export function firstErrorLocation(errors: Record<string, string>): ErrorLocation | null {
+  if (errors.revision) {
+    return { kind: 'revision' };
+  }
+
+  const settingsErrors = errorsForSettings(errors);
+  const firstSettingsField = Object.keys(settingsErrors)[0];
+  if (firstSettingsField) {
+    return {
+      kind: 'settings',
+      field: firstSettingsField,
+      locale: localeFromErrors(settingsErrors),
+    };
+  }
+
   let bestSection: { sectionIndex: number; field: string } | null = null;
   let bestQuestion: { sectionIndex: number; questionIndex: number; field: string } | null = null;
 

@@ -1,18 +1,21 @@
-import type { SerializedSurveySection } from './types';
+import type { TemplateMetaMap } from './surveyTree';
+import type { SerializedSurveySection, SurveyTreeSettings } from './types';
 
 export interface StoredSurveyDraft {
-  version: 2;
+  version: 3;
   baseServerSignature: string;
   sections: SerializedSurveySection[];
+  settings?: SurveyTreeSettings | null;
+  templateMeta?: TemplateMetaMap;
 }
 
-export function surveyDraftKey(surveyId: string): string {
-  return `survey-editor-draft:v2:${surveyId}`;
+export function surveyDraftKey(draftKey: string): string {
+  return `survey-editor-draft:v3:${draftKey}`;
 }
 
-export function readStoredDraft(surveyId: string): StoredSurveyDraft | null {
+export function readStoredDraft(draftKey: string): StoredSurveyDraft | null {
   try {
-    const raw = window.sessionStorage.getItem(surveyDraftKey(surveyId));
+    const raw = window.sessionStorage.getItem(surveyDraftKey(draftKey));
     if (!raw) {
       return null;
     }
@@ -20,7 +23,7 @@ export function readStoredDraft(surveyId: string): StoredSurveyDraft | null {
     const parsed = JSON.parse(raw) as Partial<StoredSurveyDraft> | null;
     if (
       !parsed
-      || parsed.version !== 2
+      || parsed.version !== 3
       || typeof parsed.baseServerSignature !== 'string'
       || !Array.isArray(parsed.sections)
     ) {
@@ -28,9 +31,11 @@ export function readStoredDraft(surveyId: string): StoredSurveyDraft | null {
     }
 
     return {
-      version: 2,
+      version: 3,
       baseServerSignature: parsed.baseServerSignature,
       sections: parsed.sections as SerializedSurveySection[],
+      settings: parsed.settings ?? null,
+      templateMeta: parsed.templateMeta,
     };
   }
   catch {
@@ -38,18 +43,18 @@ export function readStoredDraft(surveyId: string): StoredSurveyDraft | null {
   }
 }
 
-export function writeStoredDraft(surveyId: string, draft: StoredSurveyDraft): void {
+export function writeStoredDraft(draftKey: string, draft: StoredSurveyDraft): void {
   try {
-    window.sessionStorage.setItem(surveyDraftKey(surveyId), JSON.stringify(draft));
+    window.sessionStorage.setItem(surveyDraftKey(draftKey), JSON.stringify(draft));
   }
   catch {
     // Storage may be unavailable or full; editing continues in memory.
   }
 }
 
-export function clearStoredDraft(surveyId: string): void {
+export function clearStoredDraft(draftKey: string): void {
   try {
-    window.sessionStorage.removeItem(surveyDraftKey(surveyId));
+    window.sessionStorage.removeItem(surveyDraftKey(draftKey));
   }
   catch {
     // Storage may be unavailable in restricted contexts.

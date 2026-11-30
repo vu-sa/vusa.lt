@@ -12,9 +12,17 @@
     >
       <div class="flex items-center justify-between gap-3 border-b border-border pb-2">
         <div class="min-w-0 flex-1">
-          <p class="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-            {{ $t('surveys.editor.section_eyebrow', { number: String(sectionIndex + 1) }) }}
-          </p>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+            <span class="font-semibold uppercase tracking-[0.06em]">
+              {{ $t('surveys.editor.section_eyebrow', { number: String(sectionIndex + 1) }) }}
+            </span>
+            <template v-if="formatTemplateLink(section.template, $t)">
+              <span aria-hidden="true">·</span>
+              <span data-testid="reorder-section-template-meta">
+                {{ formatTemplateLink(section.template, $t) }}
+              </span>
+            </template>
+          </div>
           <p class="truncate text-sm font-semibold text-foreground">
             {{ sectionDisplayTitle(section, locale, $t) }}
           </p>
@@ -27,7 +35,7 @@
           </p>
         </div>
 
-        <div v-if="sections.length > 1" class="flex shrink-0 items-center gap-1">
+        <div v-if="allowSectionReorder && sections.length > 1" class="flex shrink-0 items-center gap-1">
           <Button
             type="button"
             variant="outline"
@@ -68,8 +76,14 @@
               <span class="mr-1.5 font-mono text-xs text-muted-foreground">{{ question.title }}</span>
               {{ question.question[locale].trim() || question.question.lt.trim() || $t('surveys.editor.untitled_question') }}
             </p>
-            <p class="text-xs text-muted-foreground">
-              {{ typeLabel(question.type) }}
+            <p class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+              <span>{{ typeLabel(question.type) }}</span>
+              <template v-if="formatTemplateLink(question.template, $t)">
+                <span aria-hidden="true">·</span>
+                <span data-testid="reorder-question-template-meta">
+                  {{ formatTemplateLink(question.template, $t) }}
+                </span>
+              </template>
             </p>
             <p
               v-if="questionBlockedReason(sectionIndex, questionIndex)"
@@ -119,14 +133,18 @@ import { ArrowDown, ArrowUp } from '@lucide/vue';
 import { Button } from '@/Components/ui/button';
 
 import { canMoveQuestion, canMoveSection, sectionDisplayTitle } from './surveyFlow';
+import { formatTemplateLink } from './surveyTree';
 import type { EditorSection, SurveyLocale } from './types';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   sections: EditorSection[];
   locale: SurveyLocale;
   announcement: string;
   typeLabel: (type: string) => string;
-}>();
+  allowSectionReorder?: boolean;
+}>(), {
+  allowSectionReorder: true,
+});
 
 const emit = defineEmits<{
   'move-question': [sectionIndex: number, questionIndex: number, delta: -1 | 1];
@@ -139,6 +157,9 @@ function questionBlockedReason(si: number, qi: number): string | null {
 }
 
 function sectionBlockedReason(si: number): string | null {
+  if (!props.allowSectionReorder) {
+    return null;
+  }
   return canMoveSection(props.sections, si, -1, $t).reason
     ?? canMoveSection(props.sections, si, 1, $t).reason;
 }

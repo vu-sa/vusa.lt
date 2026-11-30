@@ -5,7 +5,26 @@
       class="border-l-2 border-status-neutral-border bg-status-neutral-surface px-4 py-3 text-sm text-muted-foreground"
       data-testid="questions-locked-notice"
     >
-      {{ $t('surveys.helpers.locked') }}
+      {{ lockedNotice ?? $t('surveys.helpers.locked') }}
+    </div>
+
+    <div
+      v-if="editable && formErrors.revision"
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-3 border-l-2 border-status-danger bg-status-danger-surface px-4 py-3 text-sm text-foreground"
+      data-testid="stale-revision-banner"
+    >
+      <span>{{ formErrors.revision }}</span>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        voice="sentence"
+        data-testid="reload-stale-revision"
+        @click="reloadFromServer"
+      >
+        {{ $t('surveys.actions.reload') }}
+      </Button>
     </div>
 
     <div
@@ -14,7 +33,7 @@
       class="flex flex-wrap items-center justify-between gap-3 border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-sm text-foreground"
       data-testid="restored-draft-notice"
     >
-      <span>{{ $t('surveys.editor.draft_restored') }}</span>
+      <span>{{ isTemplateEditor ? $t('surveys.editor.template_changes_restored') : $t('surveys.editor.draft_restored') }}</span>
       <Button
         type="button"
         variant="outline"
@@ -34,7 +53,7 @@
         :missing-counts="editable ? missingLocaleCounts : undefined"
       />
 
-      <div v-if="editable" class="flex flex-wrap items-center gap-2">
+      <div v-if="editable && !isQuestionTemplate" class="flex flex-wrap items-center gap-2">
         <Button
           v-if="reordering"
           type="button"
@@ -50,16 +69,16 @@
 
         <template v-else>
           <Button
-            v-if="sections.length === 0 && questionTemplates.length > 0"
+            v-if="sections.length === 0"
             type="button"
             variant="outline"
             size="sm"
             voice="sentence"
-            data-testid="open-bank-picker"
-            @click="openBankForSection(undefined)"
+            data-testid="open-template-picker"
+            @click="openPicker(undefined, ['question', 'section'])"
           >
             <Library aria-hidden="true" />
-            {{ $t('surveys.actions.add_from_template') }}
+            {{ $t('surveys.actions.from_templates') }}
           </Button>
 
           <Button
@@ -78,6 +97,8 @@
       </div>
     </div>
 
+    <slot name="before-sections" :locale="activeLocale" />
+
     <div
       v-if="generalErrors.length > 0"
       role="alert"
@@ -90,7 +111,7 @@
     </div>
 
     <div
-      v-if="editable && problemLines.length > 0"
+      v-if="editable && !isQuestionTemplate && problemLines.length > 0"
       role="status"
       class="space-y-1 border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-xs text-foreground"
       data-testid="tree-problems-strip"
@@ -104,8 +125,25 @@
       {{ $t('surveys.editor.reorder_hint') }}
     </p>
 
+    <div
+      v-if="isQuestionTemplate && editable && singleQuestion"
+      class="border-t border-border pt-5"
+      data-testid="question-template-editor"
+    >
+      <SurveyQuestionFields
+        :model-value="singleQuestion"
+        :locale="activeLocale"
+        :question-types
+        :scales
+        :errors="errorsForQuestion(0, 0)"
+        id-prefix="survey-s-0-q-0"
+        :show-conditions="false"
+        @update:model-value="updateQuestion(0, 0, $event)"
+      />
+    </div>
+
     <EmptyState
-      v-if="sections.length === 0"
+      v-else-if="sections.length === 0"
       mode="empty"
       :icon="SurveyIcon"
       :title="$t('surveys.helpers.no_questions_yet')"
@@ -119,6 +157,7 @@
       :locale="activeLocale"
       :type-map
       :type-label
+      :hide-section-header="isQuestionTemplate"
     />
 
     <SurveyReorderView
@@ -127,6 +166,7 @@
       :locale="activeLocale"
       :announcement="reorderAnnouncement"
       :type-label
+      :allow-section-reorder="!isSectionTemplate"
       @move-question="moveQuestion"
       @move-section="moveSection"
     />
@@ -144,7 +184,9 @@
         :question-types
         :type-map
         :scales
-        :has-templates="questionTemplates.length > 0"
+        :allow-templates="true"
+        :allow-section-actions="!isSectionTemplate"
+        :allow-single-section-routing="isSectionTemplate"
         :unreachable="unreachableSet.has(section.localKey)"
         :section-missing="missing[activeLocale].bySection[sectionIndex] ?? 0"
         :question-missing="missing[activeLocale].byQuestion[sectionIndex] ?? []"
@@ -152,9 +194,11 @@
         :errors-for-question
         :type-label
         @add-question="addQuestion(section.localKey)"
-        @open-bank="openBankForSection(section.localKey)"
+        @open-template-picker="openPicker(section.localKey, ['question'])"
         @remove-section="requestRemoveSection(sectionIndex)"
         @move-section="moveSection(sectionIndex, $event)"
+        @unlink-section-template="unlinkSectionTemplate(sectionIndex)"
+        @unlink-question-template="unlinkQuestionTemplate(sectionIndex, $event)"
         @toggle-routing="toggleRouting(section.localKey)"
         @toggle-question="toggleExpand"
         @close-question="expandedKey = null"
@@ -168,7 +212,7 @@
         @request-remove-row="(qi, rowIdx) => requestRemoveRow(sectionIndex, qi, rowIdx)"
       />
 
-      <div class="border-t border-border pt-4">
+      <div v-if="!isSectionTemplate" class="flex flex-wrap items-center gap-2 border-t border-border pt-4">
         <Button
           type="button"
           variant="outline"
@@ -180,6 +224,18 @@
           <Plus aria-hidden="true" />
           {{ $t('surveys.actions.add_section') }}
         </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          voice="sentence"
+          data-testid="add-section-from-template"
+          @click="openPicker(undefined, ['section'])"
+        >
+          <Library aria-hidden="true" />
+          {{ $t('surveys.actions.add_section_from_template') }}
+        </Button>
       </div>
     </div>
 
@@ -188,14 +244,18 @@
       :is-dirty
       :processing="form.processing"
       :recently-successful="form.recentlySuccessful"
+      :save-label="isTemplateEditor ? $t('surveys.actions.save_changes') : undefined"
+      :saved-label="isTemplateEditor ? $t('surveys.editor.template_saved') : undefined"
       @discard="discardChanges"
       @save="saveQuestions()"
     />
 
     <SurveyTemplatePickerDialog
-      v-if="editable"
-      v-model:open="bankOpen"
-      :templates="questionTemplates"
+      v-if="editable && !isQuestionTemplate"
+      v-model:open="pickerOpen"
+      :context="pickerContext"
+      :allowed-kinds="pickerAllowedKinds"
+      :initial-kind="pickerAllowedKinds[0]"
       :question-types
       :locale="activeLocale"
       @select="onSelectTemplate"
@@ -224,8 +284,8 @@
     <ConfirmDialog
       v-if="!ownsExternalState"
       v-model:open="leaveDialogOpen"
-      :title="$t('surveys.editor.unsaved_leave_title')"
-      :description="$t('surveys.editor.unsaved_leave_description')"
+      :title="isTemplateEditor ? $t('surveys.editor.unsaved_template_leave_title') : $t('surveys.editor.unsaved_leave_title')"
+      :description="isTemplateEditor ? $t('surveys.editor.unsaved_template_leave_description') : $t('surveys.editor.unsaved_leave_description')"
       :confirm-label="$t('surveys.actions.leave_unsaved')"
       :cancel-label="$t('surveys.actions.stay')"
       destructive
@@ -244,6 +304,7 @@ import { ConfirmDialog, EmptyState, FormLocaleSwitch } from '@/Components/Patter
 import { Button } from '@/Components/ui/button';
 
 import { sectionDisplayTitle } from './surveyFlow';
+import SurveyQuestionFields from './SurveyQuestionFields.vue';
 import SurveyReadOnlyView from './SurveyReadOnlyView.vue';
 import SurveyReorderView from './SurveyReorderView.vue';
 import SurveySaveBar from './SurveySaveBar.vue';
@@ -251,53 +312,73 @@ import SurveySectionBand from './SurveySectionBand.vue';
 import SurveyTemplatePickerDialog from './SurveyTemplatePickerDialog.vue';
 import type {
   QuestionTypeOption,
+  SurveyEditorKind,
   SurveyLocale,
   SurveyScaleOptions,
   SurveySection,
-  TemplateEdit,
+  SurveyTemplateChoice,
+  SurveyTemplatePickerContext,
+  SurveyTemplateVersionPayload,
+  SurveyTreeSettings,
 } from './types';
 import { useSurveyEditor, type SurveyEditorState } from './useSurveyEditor';
 
 const LOCALES: SurveyLocale[] = ['lt', 'en'];
 
-const props = defineProps<{
-  surveyId: string;
+const props = withDefaults(defineProps<{
+  pickerContext?: SurveyTemplatePickerContext;
+  saveUrl?: string;
+  draftKey?: string;
   initialSections: SurveySection[];
+  initialSettings?: SurveyTreeSettings | null;
   questionTypes: QuestionTypeOption[];
   scales: SurveyScaleOptions;
-  questionTemplates: TemplateEdit[];
   editable: boolean;
+  kind?: SurveyEditorKind;
+  lockedNotice?: string;
   state?: SurveyEditorState;
-}>();
+}>(), {
+  kind: 'survey',
+});
 
 const emit = defineEmits<{
   dirtyChange: [dirty: boolean];
 }>();
 
 const ownsExternalState = Boolean(props.state);
-const bankOpen = ref(false);
-const bankTargetSectionKey = ref<string | undefined>(undefined);
+const pickerOpen = ref(false);
+const pickerTargetSectionKey = ref<string | undefined>(undefined);
+const pickerAllowedKinds = ref<('question' | 'section')[]>(['question']);
 
 const editor = props.state ?? useSurveyEditor({
-  surveyId: () => props.surveyId,
+  saveUrl: () => props.saveUrl ?? '',
+  draftKey: () => props.draftKey ?? 'editor',
   initialSections: () => props.initialSections,
+  initialSettings: () => props.initialSettings,
   questionTypes: () => props.questionTypes,
   scales: () => props.scales,
   editable: () => props.editable,
+  kind: () => props.kind,
 });
 
 const {
-  activeLocale, sections, typeMap, expandedKey, openRoutingSectionKey, reordering,
+  editorKind, activeLocale, sections, typeMap, expandedKey, openRoutingSectionKey, reordering,
   reorderAnnouncement, pendingConfirm, isDirty, restoredFromDraft, totalQuestionCount,
   missing, missingLocaleCounts, problems, form, formErrors, leaveDialogOpen, typeLabel,
   errorsForSection, errorsForQuestion, toggleExpand, enterReorderMode, addSection,
-  addQuestion, addFromTemplate, updateQuestion, requestRemoveQuestion, requestRemoveSection,
-  requestChangeQuestionType, requestToggleRequired, requestRemoveOption, requestToggleOther,
-  requestRemoveRow, requestReplaceScale, moveQuestion, moveSection, confirmPendingAction, discardChanges,
-  saveQuestions, confirmLeave,
+  addQuestion, insertTemplate, unlinkSectionTemplate, unlinkQuestionTemplate, updateQuestion,
+  requestRemoveQuestion, requestRemoveSection, requestChangeQuestionType, requestToggleRequired,
+  requestRemoveOption, requestToggleOther, requestRemoveRow, requestReplaceScale, moveQuestion,
+  moveSection, confirmPendingAction, discardChanges, reloadFromServer, saveQuestions, confirmLeave,
 } = editor;
 
-const canReorder = computed(() => totalQuestionCount.value > 1 || sections.value.length > 1);
+const isQuestionTemplate = computed(() => editorKind.value === 'template-question');
+const isSectionTemplate = computed(() => editorKind.value === 'template-section');
+const isTemplateEditor = computed(() => editorKind.value !== 'survey');
+const singleQuestion = computed(() => sections.value[0]?.questions[0] ?? null);
+const canReorder = computed(() =>
+  !isQuestionTemplate.value && (totalQuestionCount.value > 1 || (!isSectionTemplate.value && sections.value.length > 1)),
+);
 const unreachableSet = computed(() => new Set(problems.value.unreachableSectionKeys));
 
 const problemLines = computed(() => {
@@ -317,13 +398,14 @@ const problemLines = computed(() => {
   return lines;
 });
 
-function openBankForSection(sectionKey: string | undefined): void {
-  bankTargetSectionKey.value = sectionKey;
-  bankOpen.value = true;
+function openPicker(sectionKey: string | undefined, allowed: ('question' | 'section')[]): void {
+  pickerTargetSectionKey.value = sectionKey;
+  pickerAllowedKinds.value = allowed;
+  pickerOpen.value = true;
 }
 
-function onSelectTemplate(template: TemplateEdit): void {
-  addFromTemplate(template, bankTargetSectionKey.value);
+function onSelectTemplate(choice: SurveyTemplateChoice, version: SurveyTemplateVersionPayload): void {
+  insertTemplate(choice, version, pickerTargetSectionKey.value);
 }
 
 function toggleRouting(sectionKey: string): void {
@@ -336,10 +418,10 @@ function onConfirmOpenChange(open: boolean): void {
   }
 }
 
-const FIELD_ERROR = /^sections\.\d+\.(?:title|intro|next|decides_by|branches|questions\.\d+\.)/;
+const SCOPED_ERROR = /^(?:revision$|settings\.|sections\.\d+\.(?:title|intro|next|decides_by|branches|template|questions\.\d+\.))/;
 
 const generalErrors = computed(() => [...new Set(
-  Object.entries(formErrors.value).filter(([key]) => !FIELD_ERROR.test(key)).map(([, message]) => message),
+  Object.entries(formErrors.value).filter(([key]) => !SCOPED_ERROR.test(key)).map(([, message]) => message),
 )]);
 
 watch(isDirty, value => emit('dirtyChange', value), { immediate: true });

@@ -1,65 +1,118 @@
 <template>
-  <Dialog :open @update:open="emit('update:open', $event)">
-    <DialogContent class="flex max-h-[85vh] max-w-xl flex-col" data-slot="survey-template-picker-dialog">
+  <Dialog v-model:open="open">
+    <DialogContent class="max-w-lg" data-testid="template-picker-dialog">
       <DialogHeader>
-        <DialogTitle>{{ $t('surveys.editor.bank_dialog_title') }}</DialogTitle>
-        <DialogDescription>
-          {{ $t('surveys.editor.bank_dialog_description') }}
-        </DialogDescription>
+        <DialogTitle>{{ $t('surveys.editor.template_dialog_title') }}</DialogTitle>
+        <DialogDescription>{{ $t('surveys.editor.template_dialog_description') }}</DialogDescription>
       </DialogHeader>
 
-      <div class="relative">
-        <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <Input
-          v-model="search"
-          variant="surface"
-          class="pl-9"
-          :placeholder="$t('surveys.editor.bank_search_placeholder')"
-          data-testid="bank-picker-search"
+      <div class="space-y-3">
+        <FormSegmentedControl
+          v-if="allowedKinds.length > 1"
+          v-model="activeKind"
+          :options="kindOptions"
+          :label="$t('surveys.template.picker_kind_label')"
+          test-id-prefix="picker-kind"
         />
-      </div>
 
-      <div class="min-h-0 flex-1 overflow-y-auto border-y border-border">
-        <p v-if="groupedTemplates.length === 0" class="py-8 text-center text-sm text-muted-foreground">
-          {{ $t('surveys.editor.bank_empty') }}
-        </p>
+        <div class="relative">
+          <Search
+            class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            v-model="search"
+            variant="surface"
+            class="pl-9"
+            :placeholder="$t('surveys.editor.template_search_placeholder')"
+            data-testid="template-picker-search"
+          />
+        </div>
 
-        <div v-else class="divide-y divide-border">
+        <div
+          v-if="pickError"
+          role="alert"
+          class="border-l-2 border-status-danger bg-status-danger-surface px-3 py-2 text-xs text-foreground"
+          data-testid="template-picker-pick-error"
+        >
+          {{ pickError }}
+        </div>
+
+        <div class="max-h-96 space-y-4 overflow-y-auto pr-1">
+          <div v-if="loading" class="space-y-2 py-2" data-testid="template-picker-loading">
+            <Skeleton v-for="n in 4" :key="n" class="h-12 w-full" />
+          </div>
+
           <div
-            v-for="group in groupedTemplates"
-            :key="group.label"
-            class="py-2"
-            data-testid="bank-category-group"
+            v-else-if="loadError"
+            role="alert"
+            class="flex flex-wrap items-center justify-between gap-2 border-l-2 border-status-danger bg-status-danger-surface px-3 py-3 text-sm text-foreground"
+            data-testid="template-picker-error"
           >
-            <h4 class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            <span>{{ loadError }}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              voice="sentence"
+              data-testid="template-picker-retry"
+              @click="loadChoices"
+            >
+              {{ $t('surveys.results.retry') }}
+            </Button>
+          </div>
+
+          <div
+            v-else-if="grouped.length === 0"
+            class="space-y-2 py-8 text-center text-sm text-muted-foreground"
+            data-testid="template-picker-empty"
+          >
+            <p>{{ $t('surveys.editor.templates_empty') }}</p>
+            <Link
+              :href="route('surveyTemplates.index')"
+              class="inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline"
+              data-testid="template-picker-manage-link"
+            >
+              {{ $t('surveys.template.picker_manage_link') }}
+            </Link>
+          </div>
+
+          <div
+            v-for="group in grouped"
+            v-else
+            :key="group.label"
+            class="space-y-1"
+            data-testid="template-category-group"
+          >
+            <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
               {{ group.label }}
-            </h4>
-            <ul class="divide-y divide-border">
-              <li v-for="template in group.items" :key="template.id">
-                <button
-                  type="button"
-                  :class="[
-                    'flex min-h-11 w-full items-start justify-between gap-3 px-3 py-3 text-left transition-colors hover:bg-accent',
-                    'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-                  ]"
-                  :data-testid="`bank-template-${template.id}`"
-                  @click="pick(template)"
-                >
-                  <div class="min-w-0 flex-1">
-                    <p class="text-sm font-medium text-foreground">
-                      {{ template.question[locale] || template.question.lt || template.title }}
-                    </p>
-                    <p class="mt-0.5 text-xs text-muted-foreground">
-                      {{ typeLabel(template.type) }}
-                      <template v-if="template.title">
-                        · <span class="font-mono">{{ template.title }}</span>
-                      </template>
-                    </p>
-                  </div>
-                  <Plus class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-                </button>
-              </li>
-            </ul>
+            </p>
+            <div class="divide-y divide-border border-y border-border">
+              <button
+                v-for="choice in group.items"
+                :key="choice.id"
+                type="button"
+                :disabled="pickingVersionId !== null"
+                class="flex min-h-11 w-full items-start justify-between gap-3 py-2.5 text-left transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+                :data-testid="`template-choice-${choice.id}`"
+                @click="pick(choice)"
+              >
+                <span class="min-w-0 flex-1">
+                  <span class="block text-sm font-medium text-foreground">
+                    {{ choiceTitle(choice) }}
+                  </span>
+                  <span class="mt-0.5 block text-xs text-muted-foreground">
+                    {{ choiceMeta(choice) }}
+                  </span>
+                </span>
+                <Loader2
+                  v-if="pickingVersionId === choice.version_id"
+                  class="mt-0.5 size-4 shrink-0 animate-spin text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Plus v-else class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -68,10 +121,13 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
-import { Plus, Search } from '@lucide/vue';
+import { Link } from '@inertiajs/vue3';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { Loader2, Plus, Search } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
+import { FormSegmentedControl } from '@/Components/Patterns';
+import { Button } from '@/Components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -80,80 +136,183 @@ import {
   DialogTitle,
 } from '@/Components/ui/dialog';
 import { Input } from '@/Components/ui/input';
+import { Skeleton } from '@/Components/ui/skeleton';
+import { apiRequest } from '@/Composables/useApi';
 
-import type { QuestionTypeOption, SurveyLocale, TemplateEdit } from './types';
+import type {
+  QuestionTypeOption,
+  SurveyLocale,
+  SurveyTemplateChoice,
+  SurveyTemplatePickerContext,
+  SurveyTemplateVersionPayload,
+} from './types';
 
-const props = defineProps<{
-  open: boolean;
-  templates: TemplateEdit[];
+type PickerKind = 'question' | 'section';
+
+const open = defineModel<boolean>('open', { required: true });
+
+const props = withDefaults(defineProps<{
+  context?: SurveyTemplatePickerContext;
+  allowedKinds: PickerKind[];
+  initialKind?: PickerKind;
   questionTypes: QuestionTypeOption[];
   locale: SurveyLocale;
-}>();
-
-const emit = defineEmits<{
-  'update:open': [open: boolean];
-  'select': [template: TemplateEdit];
-}>();
-
-const search = ref('');
-
-watch(() => props.open, (isOpen) => {
-  if (isOpen) {
-    search.value = '';
-  }
+}>(), {
+  context: () => ({}),
 });
 
-const typeMap = computed(() =>
+const emit = defineEmits<{
+  select: [choice: SurveyTemplateChoice, version: SurveyTemplateVersionPayload];
+}>();
+
+const activeKind = ref<PickerKind>(props.initialKind ?? props.allowedKinds[0] ?? 'question');
+const search = ref('');
+const choices = ref<SurveyTemplateChoice[]>([]);
+const loading = ref(false);
+const loadError = ref<string | null>(null);
+const pickError = ref<string | null>(null);
+const pickingVersionId = ref<string | null>(null);
+let fetchSequence = 0;
+
+const typeLabelMap = computed(() =>
   Object.fromEntries(props.questionTypes.map(type => [type.value, type.label])),
 );
 
-const typeLabel = (type: string): string => typeMap.value[type] ?? type;
+const kindOptions = computed(() =>
+  props.allowedKinds.map(kind => ({
+    value: kind,
+    label: kind === 'section' ? $t('surveys.template.picker_sections') : $t('surveys.template.picker_questions'),
+  })),
+);
 
-const filteredTemplates = computed(() => {
-  const needle = search.value.trim().toLowerCase();
-  if (!needle) {
-    return props.templates;
+function buildChoicesUrl(kind: PickerKind): string {
+  const params: Record<string, string | number> = { kind };
+  if (props.context.surveyId) {
+    params.survey_id = props.context.surveyId;
+  }
+  else if (props.context.tenantId !== null && props.context.tenantId !== undefined) {
+    params.tenant_id = props.context.tenantId;
+  }
+  return route('api.v1.admin.surveyTemplates.choices', params);
+}
+
+async function loadChoices(): Promise<void> {
+  const token = ++fetchSequence;
+  loading.value = true;
+  loadError.value = null;
+  pickError.value = null;
+
+  const result = await apiRequest<SurveyTemplateChoice[]>(buildChoicesUrl(activeKind.value));
+  if (token !== fetchSequence) {
+    return;
+  }
+  loading.value = false;
+
+  if (!result.ok || !Array.isArray(result.data)) {
+    choices.value = [];
+    loadError.value = result.message ?? $t('surveys.template.picker_load_error');
+    return;
   }
 
-  return props.templates.filter(template =>
-    template.title.toLowerCase().includes(needle)
-    || template.question.lt.toLowerCase().includes(needle)
-    || template.question.en.toLowerCase().includes(needle)
-    || template.category.lt.toLowerCase().includes(needle)
-    || template.category.en.toLowerCase().includes(needle)
-    || typeLabel(template.type).toLowerCase().includes(needle),
-  );
+  choices.value = result.data;
+}
+
+watch(open, (isOpen) => {
+  if (!isOpen) {
+    search.value = '';
+    pickError.value = null;
+    pickingVersionId.value = null;
+    return;
+  }
+  const preferred = props.initialKind && props.allowedKinds.includes(props.initialKind)
+    ? props.initialKind
+    : (props.allowedKinds[0] ?? 'question');
+  if (activeKind.value !== preferred) {
+    activeKind.value = preferred;
+  }
+  else {
+    void loadChoices();
+  }
+}, { immediate: true });
+
+watch(activeKind, () => {
+  if (open.value) {
+    void loadChoices();
+  }
 });
 
-const groupedTemplates = computed(() => {
+const grouped = computed(() => {
+  const query = search.value.trim().toLowerCase();
+  const filtered = query
+    ? choices.value.filter(choice =>
+        choice.name.toLowerCase().includes(query)
+        || (choice.category ?? '').toLowerCase().includes(query)
+        || (choice.question?.lt ?? '').toLowerCase().includes(query)
+        || (choice.question?.en ?? '').toLowerCase().includes(query),
+      )
+    : choices.value;
+
+  const map = new Map<string, SurveyTemplateChoice[]>();
   const uncategorized = $t('surveys.editor.uncategorized');
-  const groups = new Map<string, TemplateEdit[]>();
-  const uncategorizedItems: TemplateEdit[] = [];
-
-  for (const template of filteredTemplates.value) {
-    const label = template.category[props.locale].trim() || template.category.lt.trim();
-    if (!label) {
-      uncategorizedItems.push(template);
-      continue;
-    }
-    const existing = groups.get(label);
-    if (existing) {
-      existing.push(template);
-    }
-    else {
-      groups.set(label, [template]);
-    }
+  for (const item of filtered) {
+    const label = item.category?.trim() || uncategorized;
+    const list = map.get(label) ?? [];
+    list.push(item);
+    map.set(label, list);
   }
 
-  const ordered = [...groups.entries()].map(([label, items]) => ({ label, items }));
-  if (uncategorizedItems.length > 0) {
-    ordered.push({ label: uncategorized, items: uncategorizedItems });
-  }
-  return ordered;
+  return Array.from(map.entries())
+    .sort(([a], [b]) => (a === uncategorized ? 1 : b === uncategorized ? -1 : a.localeCompare(b)))
+    .map(([label, items]) => ({ label, items }));
 });
 
-function pick(template: TemplateEdit): void {
-  emit('select', template);
-  emit('update:open', false);
+function choiceTitle(choice: SurveyTemplateChoice): string {
+  if (choice.kind === 'question') {
+    return choice.question?.[props.locale]?.trim() || choice.question?.lt?.trim() || choice.name;
+  }
+  return choice.name;
+}
+
+function choiceMeta(choice: SurveyTemplateChoice): string {
+  const parts: string[] = [];
+  if (choice.kind === 'question') {
+    if (choice.type) {
+      parts.push(typeLabelMap.value[choice.type] ?? choice.type);
+    }
+    if (choice.name && choice.name !== choiceTitle(choice)) {
+      parts.push(choice.name);
+    }
+  }
+  else {
+    parts.push($tChoice('surveys.editor.section_question_count', choice.question_count, {
+      count: String(choice.question_count),
+    }));
+  }
+  parts.push($t('surveys.template.version_number', { number: String(choice.version_number) }));
+  return parts.join(' · ');
+}
+
+async function pick(choice: SurveyTemplateChoice): Promise<void> {
+  if (pickingVersionId.value !== null) {
+    return;
+  }
+  pickingVersionId.value = choice.version_id;
+  pickError.value = null;
+
+  const url = route('api.v1.admin.surveyTemplates.versions.show', {
+    surveyTemplate: choice.id,
+    version: choice.version_id,
+  });
+  const result = await apiRequest<SurveyTemplateVersionPayload>(url);
+
+  if (!result.ok || !result.data) {
+    pickingVersionId.value = null;
+    pickError.value = result.message ?? $t('surveys.template.picker_pick_error');
+    return;
+  }
+
+  emit('select', choice, result.data);
+  open.value = false;
+  pickingVersionId.value = null;
 }
 </script>

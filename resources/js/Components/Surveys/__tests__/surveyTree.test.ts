@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { SurveyQuestionType } from '@/Types/enums';
 
+import { collectTemplateMeta } from '../surveyEditorDraft';
 import {
   adoptServerIds,
   buildSavedKeyLayout,
   convertQuestionType,
   createDefaultSection,
   createEmptyQuestion,
+  fromSerializedSections,
   moveQuestionStep,
   moveSectionStep,
   positionalSnapshot,
@@ -77,6 +79,42 @@ describe('surveyTree', () => {
     });
   });
 
+  it('sends template links as {version_id, key} and preserves them through edits, moves and draft restore', () => {
+    const linkSec = { version_id: 'ver-sec-1', key: 'src-sec', name: 'Skilties šablonas', number: 3 };
+    const linkQ = { version_id: 'ver-q-1', key: 'src-q', name: 'Klausimo šablonas', number: 2 };
+
+    const editor = toEditorSections([
+      makeServerSection({
+        id: 'sec-1',
+        template: linkSec,
+        questions: [
+          makeServerQuestion({ id: 'q-1', title: 'K1', template: linkQ }),
+          makeServerQuestion({ id: 'q-2', title: 'K2', template: null }),
+        ],
+      }),
+      makeServerSection({
+        id: 'sec-2',
+        order: 1,
+        questions: [],
+      }),
+    ]);
+
+    editor[0]!.questions[0]!.question.lt = 'Pakeistas tekstas';
+    moveQuestionStep(editor, 0, 0, 1);
+    moveSectionStep(editor, 0, 1);
+
+    const serialized = serializeSections(editor, QUESTION_TYPE_MAP);
+    expect(serialized[1]?.template).toEqual({ version_id: 'ver-sec-1', key: 'src-sec' });
+    expect(serialized[1]?.questions[1]?.template).toEqual({ version_id: 'ver-q-1', key: 'src-q' });
+    expect('name' in (serialized[1]!.template ?? {})).toBe(false);
+
+    const meta = collectTemplateMeta(editor);
+    const restored = fromSerializedSections(serialized, meta);
+    expect(restored[1]?.template).toEqual(linkSec);
+    expect(restored[1]?.questions[1]?.template).toEqual(linkQ);
+    expect(restored[1]?.questions[1]?.question.lt).toBe('Pakeistas tekstas');
+  });
+
   it('produces identical positional snapshots regardless of server ids or local keys', () => {
     const first = toEditorSections([
       makeServerSection({
@@ -130,7 +168,6 @@ describe('surveyTree', () => {
     const current = [sec];
     const savedLayout = buildSavedKeyLayout(current);
 
-    // Author keeps typing into q1 and adds a new question q2 while PUT is still in flight.
     q1.question.lt = 'Pirmas (pataisytas rašant)';
     const q2 = createEmptyQuestion(['K1'], SurveyQuestionType.ShortText);
     q2.question.lt = 'Pridėtas kol saugojo';

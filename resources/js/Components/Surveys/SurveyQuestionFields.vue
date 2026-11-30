@@ -1,22 +1,5 @@
 <template>
   <div class="space-y-5" data-slot="survey-question-fields">
-    <div
-      v-if="errors.survey_question_template_id"
-      class="flex flex-wrap items-center justify-between gap-2 border-l-2 border-status-danger bg-status-danger-surface px-3 py-2.5 text-xs text-foreground"
-      data-testid="template-unavailable"
-    >
-      <span>{{ errors.survey_question_template_id }}</span>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        voice="sentence"
-        @click="draft.survey_question_template_id = null"
-      >
-        {{ $t('surveys.actions.detach_template') }}
-      </Button>
-    </div>
-
     <FormFieldWrapper
       :id="`${idPrefix}-question`"
       :label="$t('surveys.fields.question')"
@@ -99,7 +82,7 @@
       :errors
       :id-prefix
       :disabled
-      @add-option="addOption"
+      @add-option="appendAnswerOption(draft)"
       @remove-option="onRemoveOption"
       @toggle-other="onToggleOther"
     />
@@ -115,10 +98,10 @@
       :id-prefix
       :disabled
       @apply-preset="applyScalePreset"
-      @add-point="addScalePoint"
+      @add-point="appendDraftScalePoint(draft)"
       @remove-point="onRemoveScalePoint"
       @toggle-no-opinion="onToggleNoOpinion"
-      @add-row="addRow"
+      @add-row="appendDraftRow(draft)"
       @remove-row="onRemoveRow"
     />
 
@@ -212,12 +195,19 @@ import { Textarea } from '@/Components/ui/textarea';
 import { SurveyQuestionType } from '@/Types/enums';
 
 import OtherLocaleText from './OtherLocaleText.vue';
-import { emptyLocalizedText, generateAnswerCode, generateRowCode, NO_OPINION_CODE } from './questionCodes';
+import { emptyLocalizedText, NO_OPINION_CODE } from './questionCodes';
 import SurveyChoiceOptionsFields from './SurveyChoiceOptionsFields.vue';
 import SurveyQuestionAdvancedFields from './SurveyQuestionAdvancedFields.vue';
 import SurveyScaleFields from './SurveyScaleFields.vue';
 import SurveyVisibilityFields from './SurveyVisibilityFields.vue';
 import type { EarlierQuestionGroup } from './surveyFlow';
+import {
+  appendAnswerOption,
+  appendDraftRow,
+  appendDraftScalePoint,
+  renumberDraftScalePoints,
+  replaceDraftScale,
+} from './surveyQuestionMutations';
 import { convertQuestionType } from './surveyTree';
 import type {
   EditorSection,
@@ -327,11 +317,6 @@ function onToggleRequired(required: boolean): void {
   draft.value.is_required = required;
 }
 
-function addOption(): void {
-  const code = generateAnswerCode(draft.value.options.map(option => option.code), draft.value.type);
-  draft.value.options.push({ code, label: emptyLocalizedText() });
-}
-
 function onRemoveOption(index: number): void {
   const apply = () => {
     draft.value.options.splice(index, 1);
@@ -352,7 +337,7 @@ function onToggleOther(enabled: boolean): void {
 }
 
 function applyScalePreset(preset: ScalePreset): void {
-  const apply = () => replaceScale(preset);
+  const apply = () => replaceDraftScale(draft.value, preset);
   if (props.guardChanges) {
     emit('request-replace-scale', apply);
     return;
@@ -360,34 +345,10 @@ function applyScalePreset(preset: ScalePreset): void {
   apply();
 }
 
-function replaceScale(preset: ScalePreset): void {
-  const naOption = draft.value.options.at(-1)?.code === NO_OPINION_CODE ? draft.value.options.at(-1)! : null;
-  const next = preset.points.map(point => ({ code: point.code, label: emptyLocalizedText(point.label) }));
-  if (naOption) {
-    next.push(naOption);
-  }
-  draft.value.options = next;
-}
-
-function renumberScalePoints(): void {
-  const hasNa = draft.value.options.at(-1)?.code === NO_OPINION_CODE;
-  const limit = hasNa ? draft.value.options.length - 1 : draft.value.options.length;
-  for (let i = 0; i < limit; i += 1) {
-    draft.value.options[i]!.code = String(i + 1);
-  }
-}
-
-function addScalePoint(): void {
-  const hasNa = draft.value.options.at(-1)?.code === NO_OPINION_CODE;
-  const insertAt = hasNa ? draft.value.options.length - 1 : draft.value.options.length;
-  draft.value.options.splice(insertAt, 0, { code: String(insertAt + 1), label: emptyLocalizedText() });
-  renumberScalePoints();
-}
-
 function onRemoveScalePoint(index: number): void {
   const apply = () => {
     draft.value.options.splice(index, 1);
-    renumberScalePoints();
+    renumberDraftScalePoints(draft.value);
   };
   if (props.guardChanges) {
     emit('request-remove-option', index, apply);
@@ -416,11 +377,6 @@ function onToggleNoOpinion(enabled: boolean): void {
     }
     apply();
   }
-}
-
-function addRow(): void {
-  const code = generateRowCode(draft.value.rows.map(row => row.code));
-  draft.value.rows.push({ code, label: emptyLocalizedText() });
 }
 
 function onRemoveRow(index: number): void {

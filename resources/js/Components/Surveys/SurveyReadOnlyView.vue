@@ -7,11 +7,20 @@
       data-testid="readonly-section-item"
     >
       <div v-if="showSectionHeader(section)" class="space-y-1">
-        <h3 class="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-          <template v-if="sections.length > 1">
-            {{ sectionIndex + 1 }}.
-          </template>{{ sectionDisplayTitle(section, locale, $t) }}
-        </h3>
+        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <h3 class="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            <template v-if="sections.length > 1">
+              {{ sectionIndex + 1 }}.
+            </template>{{ sectionDisplayTitle(section, locale, $t) }}
+          </h3>
+          <span
+            v-if="sectionTemplateMeta(section)"
+            class="text-xs text-muted-foreground"
+            data-testid="readonly-section-template-meta"
+          >
+            {{ sectionTemplateMeta(section) }}
+          </span>
+        </div>
         <p v-if="sectionIntro(section)" class="whitespace-pre-line text-sm text-muted-foreground">
           {{ sectionIntro(section) }}
         </p>
@@ -40,6 +49,14 @@
               <span class="font-mono">{{ question.title }}</span> · {{ typeLabel(question.type) }}
             </span>
           </div>
+
+          <p
+            v-if="questionTemplateMeta(question)"
+            class="pl-6 text-xs text-muted-foreground"
+            data-testid="readonly-question-template-meta"
+          >
+            {{ questionTemplateMeta(question) }}
+          </p>
 
           <p
             v-if="visibilityFor(question)"
@@ -102,7 +119,7 @@
       </p>
 
       <div
-        v-if="sections.length >= 2"
+        v-if="showSectionRouting(section)"
         class="space-y-0.5 text-xs text-muted-foreground"
         data-testid="readonly-section-routing"
       >
@@ -121,25 +138,38 @@
 import { trans as $t } from 'laravel-vue-i18n';
 
 import {
-  coversEveryAnswer,
   answerChoicesForQuestion,
+  coversEveryAnswer,
   sectionDisplayTitle,
   summarizeDestination,
   summarizeVisibility,
 } from './surveyFlow';
+import { formatTemplateLink } from './surveyTree';
 import type { EditorQuestion, EditorSection, QuestionTypeOption, SurveyLocale } from './types';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   sections: EditorSection[];
   locale: SurveyLocale;
   typeMap: Record<string, QuestionTypeOption>;
   typeLabel: (type: string) => string;
-}>();
+  hideSectionHeader?: boolean;
+}>(), {
+  hideSectionHeader: false,
+});
+
+const sectionTemplateMeta = (section: EditorSection) => formatTemplateLink(section.template, $t);
+const questionTemplateMeta = (question: EditorQuestion) => formatTemplateLink(question.template, $t);
 
 const showSectionHeader = (section: EditorSection) =>
-  props.sections.length > 1
-  || Boolean(section.intro.lt.trim() || section.intro.en.trim())
-  || section.title.lt.trim() !== 'Klausimai';
+  !props.hideSectionHeader
+  && (props.sections.length > 1
+    || Boolean(section.template)
+    || Boolean(section.intro.lt.trim() || section.intro.en.trim())
+    || section.title.lt.trim() !== 'Klausimai');
+
+const showSectionRouting = (section: EditorSection) =>
+  !props.hideSectionHeader
+  && (props.sections.length >= 2 || section.next.type === 'end' || section.branches.length > 0);
 
 const sectionIntro = (section: EditorSection) =>
   section.intro[props.locale].trim() || section.intro.lt.trim();
@@ -180,7 +210,7 @@ function numberSummary(question: EditorQuestion): string {
 }
 
 function sectionDestination(section: EditorSection, sectionIndex: number): string {
-  if (sectionIndex === props.sections.length - 1) {
+  if (props.sections.length >= 2 && sectionIndex === props.sections.length - 1) {
     return $t('surveys.flow.survey_end');
   }
   return summarizeDestination(section.next, props.sections, props.locale, $t);

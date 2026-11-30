@@ -1,4 +1,4 @@
-import type { EditorQuestion, EditorSection, LocalizedText, SurveyLocale } from './types';
+import type { EditorQuestion, EditorSection, SurveyLocale, SurveyTreeSettings } from './types';
 
 export interface QuestionTypeCapabilities {
   hasOptions: boolean;
@@ -34,6 +34,20 @@ export function missingSectionOwnTexts(
     + Number(isEmpty(section.intro[locale]) && !isEmpty(section.intro[other]));
 }
 
+/** Description and welcome text count only once the other language has text. */
+export function missingSettingsTexts(
+  settings: SurveyTreeSettings | null,
+  locale: SurveyLocale,
+): number {
+  if (!settings) {
+    return 0;
+  }
+  const other: SurveyLocale = locale === 'lt' ? 'en' : 'lt';
+
+  return Number(isEmpty(settings.description[locale]) && !isEmpty(settings.description[other]))
+    + Number(isEmpty(settings.welcome_text[locale]) && !isEmpty(settings.welcome_text[other]));
+}
+
 export interface TreeMissingCounts {
   total: number;
   bySection: number[];
@@ -44,13 +58,15 @@ export function missingByTree(
   sections: readonly EditorSection[],
   locale: SurveyLocale,
   typeInfoFor: (type: string) => QuestionTypeCapabilities,
+  options?: { includeSectionTexts?: boolean; settings?: SurveyTreeSettings | null },
 ): TreeMissingCounts {
+  const includeSectionTexts = options?.includeSectionTexts ?? true;
   const bySection: number[] = [];
   const byQuestion: number[][] = [];
-  let total = 0;
+  let total = missingSettingsTexts(options?.settings ?? null, locale);
 
   for (const section of sections) {
-    const sectionMissing = missingSectionOwnTexts(section, locale);
+    const sectionMissing = includeSectionTexts ? missingSectionOwnTexts(section, locale) : 0;
     bySection.push(sectionMissing);
     total += sectionMissing;
 
@@ -63,13 +79,4 @@ export function missingByTree(
   }
 
   return { total, bySection, byQuestion };
-}
-
-export function missingTemplateTexts(
-  template: QuestionTexts & { category: LocalizedText },
-  locale: SurveyLocale,
-  typeInfo: QuestionTypeCapabilities,
-): number {
-  return missingQuestionTexts(template, locale, typeInfo)
-    + Number(isEmpty(template.category[locale]));
 }

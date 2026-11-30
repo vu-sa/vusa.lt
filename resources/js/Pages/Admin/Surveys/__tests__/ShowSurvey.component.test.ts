@@ -61,6 +61,7 @@ function makeSurvey(overrides: Partial<SurveyDetail> = {}): SurveyDetail {
     sync_error_message: null,
     response_stats: null,
     stats_synced_at: null,
+    template: null,
     sections: [makeServerSection({ questions: [makeServerQuestion({ question: { lt: 'Kaip sekasi?', en: 'How is it going?' } })] })],
     approvals: [],
     can: {
@@ -104,7 +105,6 @@ describe('ShowSurvey', () => {
         survey: makeSurvey(surveyOverrides),
         questionTypes: ALL_QUESTION_TYPES,
         scales: TEST_SCALES,
-        questionTemplates: [],
         limeSurveyConfigured,
       },
       global: {
@@ -120,6 +120,40 @@ describe('ShowSurvey', () => {
   }
 
   const identityHeader = () => wrapper.get('[data-slot="record-identity"]');
+
+  it('shows the template fact (linked only when can_view) and the quiet newer-version notice', () => {
+    mountPage({
+      template: {
+        version_id: 'ver-1',
+        template_id: 'tpl-1',
+        name: 'Metinė apklausa',
+        number: 2,
+        latest_number: 4,
+        is_newer_available: true,
+        can_view: true,
+      },
+    });
+
+    expect(wrapper.get('[data-testid="survey-template-link"]').attributes('href')).toContain('surveyTemplates.show');
+    expect(wrapper.get('[data-testid="survey-template-newer-notice"]').text()).toContain('surveys.template.newer_available');
+
+    wrapper.unmount();
+    mountPage({
+      template: {
+        version_id: 'ver-1',
+        template_id: 'tpl-1',
+        name: 'Metinė apklausa',
+        number: 4,
+        latest_number: 4,
+        is_newer_available: false,
+        can_view: false,
+      },
+    });
+
+    expect(wrapper.find('[data-testid="survey-template-link"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="survey-template-name"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="survey-template-newer-notice"]').exists()).toBe(false);
+  });
 
   it('names the approvers, warns when there are none and drops them after the decision', async () => {
     mountPage({ approvers: [{ id: 'u-1', name: 'Ona Onaitė', profile_photo_path: null }] });

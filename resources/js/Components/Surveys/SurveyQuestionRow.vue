@@ -29,9 +29,9 @@
             <span class="font-mono">{{ question.title }}</span>
             <span aria-hidden="true">·</span>
             <span>{{ typeLabel }}</span>
-            <template v-if="question.survey_question_template_id">
+            <template v-if="templateMeta">
               <span aria-hidden="true">·</span>
-              <span>{{ $t('surveys.editor.from_bank') }}</span>
+              <span data-testid="question-template-meta">{{ templateMeta }}</span>
             </template>
             <template v-if="visibilitySummary">
               <span aria-hidden="true">·</span>
@@ -76,6 +76,14 @@
       >
         <Trash2 class="size-4 text-muted-foreground hover:text-destructive" aria-hidden="true" />
       </Button>
+    </div>
+
+    <div v-if="templateError" class="pb-2 pl-9">
+      <SurveyTemplateLinkError
+        :message="templateError"
+        :can-unlink="question.id === null"
+        @unlink="emit('unlink-template')"
+      />
     </div>
 
     <div
@@ -123,12 +131,15 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 import { AlertCircle, ChevronDown, Trash2 } from '@lucide/vue';
+import { computed } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import type { SurveyQuestionType } from '@/Types/enums';
 
 import SurveyQuestionFields from './SurveyQuestionFields.vue';
+import SurveyTemplateLinkError from './SurveyTemplateLinkError.vue';
 import type { EarlierQuestionGroup } from './surveyFlow';
+import { formatTemplateLink } from './surveyTree';
 import type {
   EditorQuestion,
   EditorSection,
@@ -138,7 +149,7 @@ import type {
   SurveyScaleOptions,
 } from './types';
 
-defineProps<{
+const props = defineProps<{
   question: EditorQuestion;
   sectionIndex: number;
   questionIndex: number;
@@ -163,6 +174,7 @@ const emit = defineEmits<{
   'toggle': [];
   'close': [];
   'remove': [];
+  'unlink-template': [];
   'update:question': [next: QuestionDraft];
   'request-type-change': [nextType: SurveyQuestionType];
   'request-toggle-required': [required: boolean];
@@ -171,4 +183,10 @@ const emit = defineEmits<{
   'request-remove-row': [index: number];
   'request-replace-scale': [apply: () => void];
 }>();
+
+const templateMeta = computed(() => formatTemplateLink(props.question.template, $t));
+
+const templateError = computed(() =>
+  props.errors.template ?? props.errors['template.version_id'] ?? props.errors['template.key'],
+);
 </script>

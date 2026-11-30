@@ -15,7 +15,7 @@
       </span>
       <span v-else-if="recentlySuccessful" class="inline-flex items-center gap-1.5 text-status-success">
         <Check class="size-3.5" aria-hidden="true" />
-        {{ $t('surveys.editor.saved') }}
+        {{ savedLabel ?? $t('surveys.editor.saved') }}
       </span>
     </div>
 
@@ -43,7 +43,7 @@
       >
         <Loader2 v-if="processing" class="size-4 animate-spin" aria-hidden="true" />
         <Save v-else class="size-4" aria-hidden="true" />
-        {{ $t('surveys.actions.save_questions') }}
+        {{ saveLabel ?? $t('surveys.actions.save_questions') }}
       </Button>
     </div>
   </div>
@@ -59,6 +59,8 @@ defineProps<{
   isDirty: boolean;
   processing: boolean;
   recentlySuccessful: boolean;
+  saveLabel?: string;
+  savedLabel?: string;
 }>();
 
 const emit = defineEmits<{

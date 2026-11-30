@@ -17,6 +17,18 @@
     @update:locale="activeLocale = $event"
     @submit="submit"
   >
+    <SurveyStartTemplateField
+      v-if="!isEditing"
+      v-model="form.survey_template_version_id"
+      :tenant-id="form.tenant_id"
+      :error="form.errors.survey_template_version_id"
+      :has-prefill-conflict="Boolean(pendingTemplateSettings)"
+      @loaded="onTemplateSettingsLoaded"
+      @cleared="resetUntouched"
+      @keep-mine="pendingTemplateSettings = null"
+      @use-template="applyAllTemplateSettings"
+    />
+
     <FormFieldWrapper
       id="survey-name"
       :label="$t('surveys.fields.name')"
@@ -38,9 +50,10 @@
     >
       <Textarea
         id="survey-description"
-        v-model="form.description[activeLocale]"
+        :model-value="form.description[activeLocale]"
         variant="surface"
         rows="3"
+        @update:model-value="onDescriptionInput"
       />
       <OtherLocaleText :value="form.description" :locale="activeLocale" />
     </FormFieldWrapper>
@@ -53,9 +66,10 @@
     >
       <Textarea
         id="survey-welcome-text"
-        v-model="form.welcome_text[activeLocale]"
+        :model-value="form.welcome_text[activeLocale]"
         variant="surface"
         rows="3"
+        @update:model-value="onWelcomeInput"
       />
       <OtherLocaleText :value="form.welcome_text" :locale="activeLocale" />
     </FormFieldWrapper>
@@ -104,9 +118,10 @@
 
       <FormPanel :title="$t('surveys.sections.privacy')" :icon="ShieldCheck" flush>
         <FormToggleRow
-          v-model="form.is_anonymous"
+          :model-value="form.is_anonymous"
           :label="$t('surveys.fields.is_anonymous')"
           :hint="$t('surveys.helpers.anonymous')"
+          @update:model-value="onAnonymousChange"
         />
 
         <div class="flex min-h-11 items-start gap-2.5 border-t border-border px-4 py-3 text-sm">
@@ -135,11 +150,20 @@
 import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ShieldCheck, SlidersHorizontal } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormPanel, FormToggleRow } from '@/Components/Patterns';
-import { emptyLocalizedText, OtherLocaleText, type LocalizedText, type SurveyEdit, type SurveyLocale, type TenantOption } from '@/Components/Surveys';
+import {
+  emptyLocalizedText,
+  OtherLocaleText,
+  SurveyStartTemplateField,
+  type LocalizedText,
+  type SurveyEdit,
+  type SurveyLocale,
+  type SurveyTreeSettings,
+  type TenantOption,
+} from '@/Components/Surveys';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { DateTimePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';
@@ -152,6 +176,7 @@ import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue'
 
 export interface SurveyFormData {
   tenant_id: number | null;
+  survey_template_version_id: string | null;
   name: LocalizedText;
   description: LocalizedText;
   welcome_text: LocalizedText;
@@ -168,15 +193,14 @@ const props = withDefaults(defineProps<{
   survey: undefined,
 });
 
-const emit = defineEmits<{
-  (event: 'submit:form', form: InertiaForm<SurveyFormData>): void;
-}>();
+const emit = defineEmits<(event: 'submit:form', form: InertiaForm<SurveyFormData>) => void>();
 
 const isEditing = computed(() => Boolean(props.survey?.id));
 const activeLocale = ref<SurveyLocale>('lt');
 
 const form = useForm<SurveyFormData>({
   tenant_id: props.survey?.tenant_id ?? pickDefaultTenantId(props.assignableTenants),
+  survey_template_version_id: null,
   name: emptyLocalizedText(props.survey?.name),
   description: emptyLocalizedText(props.survey?.description),
   welcome_text: emptyLocalizedText(props.survey?.welcome_text),
@@ -185,6 +209,91 @@ const form = useForm<SurveyFormData>({
   is_anonymous: props.survey?.is_anonymous ?? true,
   is_listed: props.survey?.is_listed ?? false,
 });
+
+const touched = reactive({
+  description: false,
+  welcome_text: false,
+  is_anonymous: false,
+});
+
+const pendingTemplateSettings = ref<SurveyTreeSettings | null>(null);
+
+function onDescriptionInput(value: string | number): void {
+  form.description[activeLocale.value] = String(value);
+  touched.description = true;
+}
+
+function onWelcomeInput(value: string | number): void {
+  form.welcome_text[activeLocale.value] = String(value);
+  touched.welcome_text = true;
+}
+
+function onAnonymousChange(value: boolean): void {
+  form.is_anonymous = value;
+  touched.is_anonymous = true;
+}
+
+function textDiffers(a: LocalizedText, b: LocalizedText): boolean {
+  return a.lt !== b.lt || a.en !== b.en;
+}
+
+function onTemplateSettingsLoaded(settings: SurveyTreeSettings | null): void {
+  pendingTemplateSettings.value = null;
+  if (!settings) {
+    return;
+  }
+
+  let hasConflict = false;
+  if (!touched.description) {
+    form.description = emptyLocalizedText(settings.description);
+  }
+  else if (textDiffers(form.description, emptyLocalizedText(settings.description))) {
+    hasConflict = true;
+  }
+
+  if (!touched.welcome_text) {
+    form.welcome_text = emptyLocalizedText(settings.welcome_text);
+  }
+  else if (textDiffers(form.welcome_text, emptyLocalizedText(settings.welcome_text))) {
+    hasConflict = true;
+  }
+
+  if (!touched.is_anonymous) {
+    form.is_anonymous = Boolean(settings.is_anonymous);
+  }
+  else if (form.is_anonymous !== Boolean(settings.is_anonymous)) {
+    hasConflict = true;
+  }
+
+  if (hasConflict) {
+    pendingTemplateSettings.value = settings;
+  }
+}
+
+/** Without a template its values go too; a non-anonymous one must not leave its setting behind. */
+function resetUntouched(): void {
+  pendingTemplateSettings.value = null;
+  if (!touched.description) {
+    form.description = emptyLocalizedText(props.survey?.description);
+  }
+  if (!touched.welcome_text) {
+    form.welcome_text = emptyLocalizedText(props.survey?.welcome_text);
+  }
+  if (!touched.is_anonymous) {
+    form.is_anonymous = props.survey?.is_anonymous ?? true;
+  }
+}
+
+function applyAllTemplateSettings(): void {
+  const settings = pendingTemplateSettings.value;
+  if (!settings) {
+    return;
+  }
+  form.description = emptyLocalizedText(settings.description);
+  form.welcome_text = emptyLocalizedText(settings.welcome_text);
+  form.is_anonymous = Boolean(settings.is_anonymous);
+  pendingTemplateSettings.value = null;
+}
 
 const WALL_CLOCK_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/;
 
@@ -239,6 +348,7 @@ const missingLocaleCounts = computed(() => ({
 }));
 
 const fieldIds = {
+  'survey_template_version_id': 'survey-template',
   'name.lt': 'survey-name',
   'name.en': 'survey-name',
   'description.lt': 'survey-description',

@@ -3,7 +3,7 @@ import { defineComponent, h } from 'vue';
 import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
 
-import { SurveyIcon, SurveyQuestionTemplateIcon } from '@/Components/icons';
+import { SurveyIcon, SurveyTemplateIcon } from '@/Components/icons';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { useActionWindowCatalog } from '@/Composables/useActionWindowCatalog';
 
@@ -90,11 +90,11 @@ it('shows the campaign chooser under the coordinator persona only when catalogue
   expect(resolved.findPersona('representative')).toBeUndefined();
 });
 
-it('groups survey and question template creation under the coordinator persona with icons', () => {
+it('groups survey and template creation under the coordinator persona with icons', () => {
   vi.mocked(usePage).mockReturnValue(createMockPage({
     adminNavigation: catalog([
       action('new_survey', { kind: 'route', routeName: 'surveys.create' }),
-      action('new_survey_question_template', { kind: 'route', routeName: 'surveyQuestionTemplates.create' }),
+      action('new_survey_template', { kind: 'route', routeName: 'surveyTemplates.create' }),
     ]),
   }));
 
@@ -103,7 +103,7 @@ it('groups survey and question template creation under the coordinator persona w
 
   expect(coordinator?.actions.map(item => item.key)).toEqual([
     'new_survey',
-    'new_survey_question_template',
+    'new_survey_template',
     'manage_info',
   ]);
   expect(coordinator?.actions[0]).toMatchObject({
@@ -112,9 +112,9 @@ it('groups survey and question template creation under the coordinator persona w
     target: { kind: 'route', route: 'surveys.create' },
   });
   expect(coordinator?.actions[1]).toMatchObject({
-    key: 'new_survey_question_template',
-    icon: SurveyQuestionTemplateIcon,
-    target: { kind: 'route', route: 'surveyQuestionTemplates.create' },
+    key: 'new_survey_template',
+    icon: SurveyTemplateIcon,
+    target: { kind: 'route', route: 'surveyTemplates.create' },
   });
   expect(resolved.findPersona('representative')).toBeUndefined();
   expect(resolved.findPersona('member')).toBeUndefined();

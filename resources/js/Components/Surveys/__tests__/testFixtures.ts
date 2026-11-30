@@ -5,7 +5,10 @@ import type {
   SurveyQuestion,
   SurveyScaleOptions,
   SurveySection,
-  TemplateEdit,
+  SurveyTemplateChoice,
+  SurveyTemplateMeta,
+  SurveyTemplateRow,
+  SurveyTemplateVersionPayload,
 } from '../types';
 
 export const ALL_QUESTION_TYPES: QuestionTypeOption[] = [
@@ -170,7 +173,7 @@ export const TEST_SCALES: SurveyScaleOptions = {
 export function makeServerQuestion(overrides: Partial<SurveyQuestion> = {}): SurveyQuestion {
   return {
     id: 'q-1',
-    survey_question_template_id: null,
+    template: null,
     title: 'K1',
     type: SurveyQuestionType.ShortText,
     question: { lt: 'Pirmas klausimas', en: 'First question' },
@@ -197,32 +200,104 @@ export function makeServerSection(overrides: Partial<SurveySection> = {}): Surve
     next: { type: 'next', section_id: null },
     decides_by_question_id: null,
     branches: [],
+    template: null,
     questions: [makeServerQuestion()],
     ...overrides,
   };
 }
 
-export function makeTemplate(overrides: Partial<TemplateEdit> = {}): TemplateEdit {
+export function makeTemplateChoice(overrides: Partial<SurveyTemplateChoice> = {}): SurveyTemplateChoice {
   return {
     id: 'tpl-1',
-    tenant_id: null,
-    is_active: true,
-    title: 'K1',
-    type: SurveyQuestionType.SingleChoice,
-    category: { lt: 'Kokybė', en: 'Quality' },
+    name: 'Kurso vertinimas',
+    kind: 'question',
+    category: 'Kokybė',
+    version_id: 'ver-1',
+    version_number: 2,
+    question_count: 1,
     question: { lt: 'Kaip vertini kursą?', en: 'How do you rate the course?' },
-    help: { lt: 'Pasirink vieną', en: 'Choose one' },
-    options: [
-      { code: 'LONG_OPT_A', label: { lt: 'Puikiai', en: 'Great' } },
-      { code: 'LONG_OPT_B', label: { lt: 'Gerai', en: 'Good' } },
-    ],
-    rows: null,
-    has_other: false,
-    number_min: null,
-    number_max: null,
-    is_integer: false,
-    is_required: true,
-    order: 0,
+    type: SurveyQuestionType.SingleChoice,
+    ...overrides,
+  };
+}
+
+export function makeTemplateVersion(overrides: Partial<SurveyTemplateVersionPayload> = {}): SurveyTemplateVersionPayload {
+  return {
+    id: 'ver-1',
+    template_id: 'tpl-1',
+    number: 2,
+    tree: {
+      settings: null,
+      sections: [
+        {
+          key: 'tpl-sec-1',
+          title: { lt: 'Klausimai', en: 'Questions' },
+          intro: { lt: '', en: '' },
+          next: { type: 'next' },
+          decides_by: null,
+          branches: [],
+          questions: [
+            {
+              key: 'tpl-q-1',
+              title: 'K1',
+              type: SurveyQuestionType.SingleChoice,
+              question: { lt: 'Kaip vertini kursą?', en: 'How do you rate the course?' },
+              help: { lt: 'Pasirink vieną', en: 'Choose one' },
+              options: [
+                { code: 'LONG_OPT_A', label: { lt: 'Puikiai', en: 'Great' } },
+                { code: 'LONG_OPT_B', label: { lt: 'Gerai', en: 'Good' } },
+              ],
+              rows: null,
+              has_other: false,
+              number_min: null,
+              number_max: null,
+              is_integer: false,
+              is_required: true,
+              visible_if: null,
+            },
+          ],
+        },
+      ],
+    },
+    ...overrides,
+  };
+}
+
+export function makeTemplateMeta(overrides: Partial<SurveyTemplateMeta> = {}): SurveyTemplateMeta {
+  return {
+    id: 'tpl-1',
+    kind: 'survey',
+    name: { lt: 'Metinė apklausa', en: 'Annual survey' },
+    category: { lt: 'Kokybė', en: 'Quality' },
+    tenant_id: 1,
+    tenant: { id: 1, shortname: 'VU SA' },
+    is_active: true,
+    created_at: '2026-09-01T10:00:00Z',
+    author: 'Autorė Autorienė',
+    updated_at: '2026-09-02T10:00:00Z',
+    ...overrides,
+  };
+}
+
+export function makeTemplateRow(overrides: Partial<SurveyTemplateRow> = {}): SurveyTemplateRow {
+  return {
+    id: 'tpl-1',
+    name: 'Metinė apklausa',
+    category: 'Kokybė',
+    kind: 'survey',
+    tenant_id: 1,
+    tenant: 'VU SA',
+    is_active: true,
+    latest_version_number: 2,
+    created_at: '2026-09-01T10:00:00Z',
+    deleted_at: null,
+    can: {
+      view: true,
+      update: true,
+      delete: true,
+      restore: false,
+      forceDelete: false,
+    },
     ...overrides,
   };
 }

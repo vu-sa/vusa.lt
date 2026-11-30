@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SurveyQuestionType } from '@/Types/enums';
 
-import { missingByTree, missingQuestionTexts, missingSectionOwnTexts, missingTemplateTexts } from '../missingTranslations';
+import { missingByTree, missingQuestionTexts, missingSectionOwnTexts, missingSettingsTexts } from '../missingTranslations';
 import { createDefaultSection, createEmptyQuestion } from '../surveyTree';
 
 import { QUESTION_TYPE_MAP } from './testFixtures';
@@ -60,15 +60,15 @@ describe('missingTranslations', () => {
     expect(enCounts.total).toBe(4);
   });
 
-  it('includes template category in missingTemplateTexts', () => {
-    const tpl = {
-      category: { lt: 'Kokybė', en: '' },
-      question: { lt: 'Klausimas', en: 'Question' },
-      help: { lt: '', en: '' },
-      options: [],
-      rows: [],
+  it('counts missing survey template settings translations when the other language has text', () => {
+    const settings = {
+      description: { lt: 'Aprašymas', en: '' },
+      welcome_text: { lt: '', en: 'Welcome' },
+      is_anonymous: true,
     };
-    expect(missingTemplateTexts(tpl, 'en', { hasOptions: false, hasRows: false })).toBe(1);
-    expect(missingTemplateTexts(tpl, 'lt', { hasOptions: false, hasRows: false })).toBe(0);
+
+    expect(missingSettingsTexts(settings, 'en')).toBe(1);
+    expect(missingSettingsTexts(settings, 'lt')).toBe(1);
+    expect(missingSettingsTexts(null, 'lt')).toBe(0);
   });
 });

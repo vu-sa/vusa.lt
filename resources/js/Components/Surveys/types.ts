@@ -1,5 +1,14 @@
 import type { ApprovalDecision, SurveyQuestionType, SurveyStatus, TenantType } from '@/Types/enums';
 
+import type {
+  NodeTemplateLink,
+  PayloadTemplateLink,
+  SurveyOriginTemplate,
+  SurveyTreeSettings,
+} from './templateTypes';
+
+export type * from './templateTypes';
+
 export type SurveyLocale = 'lt' | 'en';
 
 export type VisibilityOperator
@@ -144,7 +153,7 @@ export interface QuestionFields extends QuestionAnswerFields {
 }
 
 export interface SurveyQuestion extends QuestionFields {
-  survey_question_template_id: string | null;
+  template: NodeTemplateLink | null;
   visible_if: ServerVisibleIf | null;
 }
 
@@ -156,7 +165,13 @@ export interface SurveySection {
   next: ServerDestination;
   decides_by_question_id: string | null;
   branches: ServerBranch[];
+  template: NodeTemplateLink | null;
   questions: SurveyQuestion[];
+}
+
+export interface SurveyTemplateDraft {
+  settings: SurveyTreeSettings | null;
+  sections: SurveySection[];
 }
 
 export interface SurveyApproval {
@@ -196,6 +211,7 @@ export interface SurveyDetail extends Omit<SurveyEdit, 'name' | 'description' | 
   sync_error_message: string | null;
   response_stats: { completed: number; incomplete: number; total: number } | null;
   stats_synced_at: string | null;
+  template: SurveyOriginTemplate | null;
   sections: SurveySection[];
   approvals: SurveyApproval[];
   can: {
@@ -205,25 +221,6 @@ export interface SurveyDetail extends Omit<SurveyEdit, 'name' | 'description' | 
     resync: boolean;
     viewResults: boolean;
   };
-}
-
-export interface TemplateEdit extends QuestionFields {
-  tenant_id: number | null;
-  category: LocalizedText;
-  is_active: boolean;
-}
-
-export interface TemplateRow {
-  id: string;
-  tenant_id: number | null;
-  tenant: string | null;
-  title: string;
-  type: SurveyQuestionType;
-  question: string;
-  is_active: boolean;
-  order: number;
-  deleted_at: string | null;
-  can: TrashAbilities;
 }
 
 export interface EditorDestination {
@@ -261,13 +258,13 @@ export interface QuestionDraft {
   is_integer: boolean;
   is_required: boolean;
   visible_if?: EditorVisibleIf | null;
-  survey_question_template_id?: string | null;
+  template?: NodeTemplateLink | null;
 }
 
 export interface EditorQuestion extends QuestionDraft {
   id: string | null;
   localKey: string;
-  survey_question_template_id: string | null;
+  template: NodeTemplateLink | null;
   visible_if: EditorVisibleIf | null;
 }
 
@@ -279,6 +276,7 @@ export interface EditorSection {
   next: EditorDestination;
   decidesByKey: string | null;
   branches: EditorBranch[];
+  template: NodeTemplateLink | null;
   questions: EditorQuestion[];
 }
 
@@ -318,7 +316,7 @@ export interface SerializedSurveyQuestion {
   number_max: number | null;
   is_integer: boolean;
   is_required: boolean;
-  survey_question_template_id: string | null;
+  template: PayloadTemplateLink | null;
   visible_if: PayloadVisibleIf | null;
 }
 
@@ -330,6 +328,7 @@ export interface SerializedSurveySection {
   next: PayloadDestination;
   decides_by: string | null;
   branches: PayloadBranch[];
+  template: PayloadTemplateLink | null;
   questions: SerializedSurveyQuestion[];
 }
 

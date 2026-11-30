@@ -10,6 +10,12 @@
           <span data-testid="section-eyebrow">{{ $t('surveys.editor.section_eyebrow', { number: String(sectionIndex + 1) }) }}</span>
           <span aria-hidden="true">·</span>
           <span>{{ $tChoice('surveys.editor.section_question_count', section.questions.length, { count: String(section.questions.length) }) }}</span>
+          <template v-if="sectionTemplateMeta">
+            <span aria-hidden="true">·</span>
+            <span class="font-normal normal-case tracking-normal" data-testid="section-template-meta">
+              {{ sectionTemplateMeta }}
+            </span>
+          </template>
           <template v-if="sectionMissing > 0">
             <span aria-hidden="true">·</span>
             <span class="normal-case tracking-normal text-status-attention" data-testid="section-header-missing">
@@ -24,7 +30,7 @@
           </template>
         </div>
 
-        <DropdownMenu v-if="sections.length > 1">
+        <DropdownMenu v-if="allowSectionActions && sections.length > 1">
           <DropdownMenuTrigger as-child>
             <Button
               type="button"
@@ -64,6 +70,14 @@
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+      </div>
+
+      <div v-if="sectionTemplateError" :data-section-template-error="sectionIndex">
+        <SurveyTemplateLinkError
+          :message="sectionTemplateError"
+          :can-unlink="section.id === null"
+          @unlink="emit('unlink-section-template')"
+        />
       </div>
 
       <div>
@@ -143,6 +157,7 @@
         @toggle="emit('toggle-question', question.localKey)"
         @close="emit('close-question')"
         @remove="emit('remove-question', questionIndex)"
+        @unlink-template="emit('unlink-question-template', questionIndex)"
         @update:question="emit('update-question', questionIndex, $event)"
         @request-type-change="emit('request-type-change', questionIndex, $event)"
         @request-toggle-required="emit('request-toggle-required', questionIndex, $event)"
@@ -171,17 +186,17 @@
       </Button>
 
       <Button
-        v-if="hasTemplates"
+        v-if="allowTemplates"
         type="button"
         variant="ghost"
         size="sm"
         voice="sentence"
         class="text-muted-foreground hover:text-foreground"
-        data-testid="open-bank-picker"
-        @click="emit('open-bank')"
+        data-testid="open-template-picker"
+        @click="emit('open-template-picker')"
       >
         <Library aria-hidden="true" />
-        {{ $t('surveys.editor.from_bank') }}
+        {{ $t('surveys.actions.from_templates') }}
       </Button>
     </div>
 
@@ -226,7 +241,9 @@ import type { SurveyQuestionType } from '@/Types/enums';
 import OtherLocaleText from './OtherLocaleText.vue';
 import SurveyQuestionRow from './SurveyQuestionRow.vue';
 import SurveySectionRouting from './SurveySectionRouting.vue';
+import SurveyTemplateLinkError from './SurveyTemplateLinkError.vue';
 import { canMoveSection, earlierQuestionsFor, summarizeVisibility } from './surveyFlow';
+import { formatTemplateLink } from './surveyTree';
 import type {
   EditorSection,
   QuestionDraft,
@@ -237,7 +254,7 @@ import type {
 
 const section = defineModel<EditorSection>('section', { required: true });
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   sectionIndex: number;
   sections: EditorSection[];
   expandedKey: string | null;
@@ -246,20 +263,28 @@ const props = defineProps<{
   questionTypes: QuestionTypeOption[];
   typeMap: Record<string, QuestionTypeOption>;
   scales: SurveyScaleOptions;
-  hasTemplates: boolean;
+  allowTemplates?: boolean;
+  allowSectionActions?: boolean;
+  allowSingleSectionRouting?: boolean;
   unreachable: boolean;
   sectionMissing: number;
   questionMissing: number[];
   sectionErrors: Record<string, string>;
   errorsForQuestion: (si: number, qi: number) => Record<string, string>;
   typeLabel: (type: string) => string;
-}>();
+}>(), {
+  allowTemplates: true,
+  allowSectionActions: true,
+  allowSingleSectionRouting: false,
+});
 
 const emit = defineEmits<{
   'add-question': [];
-  'open-bank': [];
+  'open-template-picker': [];
   'remove-section': [];
   'move-section': [delta: -1 | 1];
+  'unlink-section-template': [];
+  'unlink-question-template': [questionIndex: number];
   'toggle-routing': [];
   'toggle-question': [key: string];
   'close-question': [];
@@ -279,6 +304,12 @@ const isLightSingle = computed(() =>
   props.sections.length === 1 && section.value.title.lt.trim() === 'Klausimai',
 );
 
+const sectionTemplateMeta = computed(() => formatTemplateLink(section.value.template, $t));
+
+const sectionTemplateError = computed(() =>
+  props.sectionErrors.template ?? props.sectionErrors['template.version_id'] ?? props.sectionErrors['template.key'],
+);
+
 const titleError = computed(() =>
   props.sectionErrors[`title.${props.locale}`] ?? props.sectionErrors.title,
 );
@@ -294,8 +325,9 @@ const showIntro = computed(() =>
 );
 
 /** A section moved to the end keeps showing a path set earlier, or it would hide there until a section follows it. */
-const hasRouting = computed(() => props.sections.length >= 2
-  && (props.sectionIndex < props.sections.length - 1 || section.value.next.type === 'end' || section.value.branches.length > 0));
+const hasRouting = computed(() => props.allowSingleSectionRouting
+  || (props.sections.length >= 2
+    && (props.sectionIndex < props.sections.length - 1 || section.value.next.type === 'end' || section.value.branches.length > 0)));
 
 const canMoveUp = computed(() => canMoveSection(props.sections, props.sectionIndex, -1, $t));
 const canMoveDown = computed(() => canMoveSection(props.sections, props.sectionIndex, 1, $t));

@@ -1,30 +1,27 @@
 import { SurveyQuestionType } from '@/Types/enums';
 
+import { emptyLocalizedText } from './questionCodes';
 import {
-  emptyLocalizedText,
-  generateAnswerCode,
-  generateQuestionCode,
-  generateRowCode,
-  normalizeAnswerCodesForType,
-} from './questionCodes';
+  cloneOptions,
+  nextQuestionKey,
+  nextSectionKey,
+  parseNullableNumber,
+} from './surveyQuestionFactory';
 import type {
-  AnswerOption,
   EditorDestination,
   EditorQuestion,
   EditorSection,
   EditorVisibilityRule,
-  LocalizedText,
+  NodeTemplateLink,
   PayloadDestination,
-  QuestionDraft,
+  PayloadTemplateLink,
   QuestionTypeOption,
   RuleValue,
   SerializedSurveyQuestion,
   SerializedSurveySection,
   ServerDestination,
   SurveyQuestion,
-  SurveyScaleOptions,
   SurveySection,
-  TemplateEdit,
 } from './types';
 
 export {
@@ -36,32 +33,67 @@ export {
   removeSectionAndCleanDeps,
 } from './surveyCleanup';
 
-let sectionCounter = 0;
-let questionCounter = 0;
-
-export const nextSectionKey = (): string => `sec-${sectionCounter += 1}`;
-export const nextQuestionKey = (): string => `q-${questionCounter += 1}`;
-
-const CHOICE_TYPES = new Set<SurveyQuestionType>([
-  SurveyQuestionType.SingleChoice,
-  SurveyQuestionType.Dropdown,
-  SurveyQuestionType.MultipleChoice,
-]);
-
-const SCALE_TYPES = new Set<SurveyQuestionType>([
-  SurveyQuestionType.Likert,
-  SurveyQuestionType.LikertMatrix,
-]);
+export {
+  cloneOptions,
+  cloneSurveySettings,
+  convertQuestionType,
+  createDefaultSection,
+  createEmptyQuestion,
+  defaultScalePoints,
+  emptySurveySettings,
+  keepsAnswers,
+  nextQuestionKey,
+  nextSectionKey,
+  parseNullableNumber,
+  seedEmptyOptions,
+  seedEmptyRows,
+} from './surveyQuestionFactory';
 
 export interface SavedKeyLayout {
   sections: { localKey: string; questionKeys: string[] }[];
 }
 
-function cloneOptions(list: readonly AnswerOption[] | null | undefined): AnswerOption[] {
-  return (list ?? []).map(item => ({ code: item.code ?? '', label: emptyLocalizedText(item.label) }));
+export type TemplateMetaMap = Record<string, { name: string; number: number }>;
+
+export function serializeTemplateLink(link: NodeTemplateLink | PayloadTemplateLink | null | undefined): PayloadTemplateLink | null {
+  if (!link) {
+    return null;
+  }
+  return { version_id: link.version_id, key: link.key };
 }
 
-function normalizeRuleValue(operator: EditorVisibilityRule['operator'], raw: string | number | string[] | null): RuleValue {
+export function hydrateTemplateLink(
+  raw: NodeTemplateLink | PayloadTemplateLink | null | undefined,
+  meta?: TemplateMetaMap,
+): NodeTemplateLink | null {
+  if (!raw) {
+    return null;
+  }
+  const known = meta?.[raw.version_id];
+  const name = 'name' in raw && raw.name ? raw.name : (known?.name ?? '');
+  const number = 'number' in raw && raw.number ? raw.number : (known?.number ?? 0);
+  return {
+    version_id: raw.version_id,
+    key: raw.key,
+    name,
+    number,
+  };
+}
+
+export function formatTemplateLink(
+  link: NodeTemplateLink | null | undefined,
+  t: (key: string, params?: Record<string, string>) => string,
+): string | null {
+  if (!link) {
+    return null;
+  }
+  if (link.name && link.number > 0) {
+    return t('surveys.editor.from_template_version', { name: link.name, number: String(link.number) });
+  }
+  return t('surveys.editor.from_template');
+}
+
+export function normalizeRuleValue(operator: EditorVisibilityRule['operator'], raw: string | number | string[] | null): RuleValue {
   if (operator === 'answered' || operator === 'not_answered') {
     return null;
   }
@@ -74,15 +106,7 @@ function normalizeRuleValue(operator: EditorVisibilityRule['operator'], raw: str
   return raw === null || raw === undefined ? '' : String(raw);
 }
 
-function parseNullableNumber(value: number | string | null | undefined): number | null {
-  if (value === null || value === undefined || value === '') {
-    return null;
-  }
-  const num = Number(value);
-  return Number.isFinite(num) ? num : null;
-}
-
-function mapDestination(type: string, targetId: string | null | undefined, map: Map<string, string>): EditorDestination {
+export function mapDestination(type: string, targetId: string | null | undefined, map: Map<string, string>): EditorDestination {
   if (type === 'section' && targetId) {
     const key = map.get(targetId);
     if (key) {
@@ -103,11 +127,12 @@ function hydrateQuestion(
   q: SurveyQuestion | SerializedSurveyQuestion,
   localKey: string,
   qKeyMap: Map<string, string>,
+  templateMeta?: TemplateMetaMap,
 ): EditorQuestion {
   return {
     id: q.id ?? null,
     localKey,
-    survey_question_template_id: q.survey_question_template_id ?? null,
+    template: hydrateTemplateLink(q.template, templateMeta),
     title: q.title ?? '',
     type: q.type,
     question: emptyLocalizedText(q.question),
@@ -150,11 +175,15 @@ export function toEditorSections(serverSections: readonly SurveySection[]): Edit
     next: mapDestination(sec.next.type, (sec.next as ServerDestination).section_id, secMap),
     decidesByKey: sec.decides_by_question_id ? (qMap.get(sec.decides_by_question_id) ?? null) : null,
     branches: (sec.branches ?? []).map(b => ({ code: b.code, to: mapDestination(b.to.type, b.to.section_id, secMap) })),
+    template: hydrateTemplateLink(sec.template),
     questions: sec.questions.map(q => hydrateQuestion(q, qMap.get(q.id)!, qMap)),
   }));
 }
 
-export function fromSerializedSections(serialized: readonly SerializedSurveySection[]): EditorSection[] {
+export function fromSerializedSections(
+  serialized: readonly SerializedSurveySection[],
+  templateMeta?: TemplateMetaMap,
+): EditorSection[] {
   const secMap = new Map(serialized.map(sec => [sec.key, nextSectionKey()]));
   const qMap = new Map(serialized.flatMap(sec => sec.questions.map(q => [q.key, nextQuestionKey()])));
 
@@ -169,7 +198,8 @@ export function fromSerializedSections(serialized: readonly SerializedSurveySect
       code: b.code,
       to: mapDestination(b.to.type, b.to.type === 'section' ? b.to.key : null, secMap),
     })),
-    questions: sec.questions.map(q => hydrateQuestion(q, qMap.get(q.key)!, qMap)),
+    template: hydrateTemplateLink(sec.template, templateMeta),
+    questions: sec.questions.map(q => hydrateQuestion(q, qMap.get(q.key)!, qMap, templateMeta)),
   }));
 }
 
@@ -184,7 +214,7 @@ function questionBody(
   const rules = q.visible_if?.rules ?? [];
 
   return {
-    survey_question_template_id: q.survey_question_template_id,
+    template: serializeTemplateLink(q.template),
     title: q.title,
     type: q.type,
     question: { lt: q.question.lt, en: q.question.en },
@@ -227,6 +257,7 @@ export function serializeSections(
     next: serializeDestination(sec.next),
     decides_by: sec.decidesByKey,
     branches: sec.branches.map(b => ({ code: b.code, to: serializeDestination(b.to) })),
+    template: serializeTemplateLink(sec.template),
     questions: sec.questions.map(q => ({
       id: q.id,
       key: q.localKey,
@@ -253,6 +284,7 @@ export function positionalSnapshot(
     next: destPos(sec.next),
     decides_by: sec.decidesByKey ? (qPos.get(sec.decidesByKey) ?? null) : null,
     branches: sec.branches.map(b => ({ code: b.code, to: destPos(b.to) })),
+    template: serializeTemplateLink(sec.template),
     questions: sec.questions.map(q => questionBody(q, typeMap, qByKey, key => qPos.get(key) ?? null)),
   })));
 }
@@ -273,155 +305,40 @@ export function adoptServerIds(
   savedLayout: SavedKeyLayout,
   serverSections: readonly SurveySection[],
 ): void {
-  const secIdByKey = new Map<string, string>();
-  const qIdByKey = new Map<string, string>();
+  const secByKey = new Map<string, SurveySection>();
+  const qByKey = new Map<string, SurveyQuestion>();
 
   savedLayout.sections.forEach((savedSec, si) => {
     const serverSec = serverSections[si];
     if (!serverSec) {
       return;
     }
-    secIdByKey.set(savedSec.localKey, serverSec.id);
+    secByKey.set(savedSec.localKey, serverSec);
     savedSec.questionKeys.forEach((qKey, qi) => {
       if (serverSec.questions[qi]) {
-        qIdByKey.set(qKey, serverSec.questions[qi]!.id);
+        qByKey.set(qKey, serverSec.questions[qi]!);
       }
     });
   });
 
   for (const sec of currentSections) {
-    if (secIdByKey.has(sec.localKey)) {
-      sec.id = secIdByKey.get(sec.localKey)!;
+    const serverSec = secByKey.get(sec.localKey);
+    if (serverSec) {
+      sec.id = serverSec.id;
+      if (serverSec.template) {
+        sec.template = hydrateTemplateLink(serverSec.template);
+      }
     }
     for (const q of sec.questions) {
-      if (qIdByKey.has(q.localKey)) {
-        q.id = qIdByKey.get(q.localKey)!;
+      const serverQ = qByKey.get(q.localKey);
+      if (serverQ) {
+        q.id = serverQ.id;
+        if (serverQ.template) {
+          q.template = hydrateTemplateLink(serverQ.template);
+        }
       }
     }
   }
-}
-
-export function createDefaultSection(title: LocalizedText = { lt: 'Klausimai', en: 'Questions' }): EditorSection {
-  return {
-    id: null,
-    localKey: nextSectionKey(),
-    title: emptyLocalizedText(title),
-    intro: emptyLocalizedText(),
-    next: { type: 'next', sectionKey: null },
-    decidesByKey: null,
-    branches: [],
-    questions: [],
-  };
-}
-
-export function defaultScalePoints(scales?: SurveyScaleOptions): AnswerOption[] {
-  const firstPreset = scales?.scales[0]?.points;
-  return firstPreset && firstPreset.length >= 2
-    ? cloneOptions(firstPreset)
-    : ['1', '2', '3', '4', '5'].map(code => ({ code, label: emptyLocalizedText() }));
-}
-
-export function seedEmptyRows(): AnswerOption[] {
-  const first = generateRowCode([]);
-  return [{ code: first, label: emptyLocalizedText() }, { code: generateRowCode([first]), label: emptyLocalizedText() }];
-}
-
-export function seedEmptyOptions(type: SurveyQuestionType): AnswerOption[] {
-  const first = generateAnswerCode([], type);
-  return [{ code: first, label: emptyLocalizedText() }, { code: generateAnswerCode([first], type), label: emptyLocalizedText() }];
-}
-
-export function createEmptyQuestion(existingCodes: readonly string[], defaultType = SurveyQuestionType.ShortText): EditorQuestion {
-  return {
-    id: null,
-    localKey: nextQuestionKey(),
-    survey_question_template_id: null,
-    title: generateQuestionCode(existingCodes),
-    type: defaultType,
-    question: emptyLocalizedText(),
-    help: emptyLocalizedText(),
-    options: [],
-    rows: [],
-    has_other: false,
-    number_min: null,
-    number_max: null,
-    is_integer: false,
-    is_required: false,
-    visible_if: null,
-  };
-}
-
-export function createQuestionFromTemplate(
-  template: TemplateEdit,
-  existingCodes: readonly string[],
-  typeMap: Record<string, QuestionTypeOption>,
-): EditorQuestion {
-  const info = typeMap[template.type];
-  const copiedOptions = template.options
-    ? (info?.hasScale ? cloneOptions(template.options) : normalizeAnswerCodesForType(template.options, template.type))
-    : [];
-  return {
-    ...createEmptyQuestion(existingCodes, template.type),
-    survey_question_template_id: template.id,
-    title: generateQuestionCode(existingCodes, template.title),
-    question: emptyLocalizedText(template.question),
-    help: emptyLocalizedText(template.help),
-    options: copiedOptions,
-    rows: cloneOptions(template.rows),
-    has_other: Boolean(template.has_other),
-    number_min: parseNullableNumber(template.number_min),
-    number_max: parseNullableNumber(template.number_max),
-    is_integer: Boolean(template.is_integer),
-    is_required: Boolean(template.is_required),
-  };
-}
-
-/** Whether a question of the new type still offers the answers it had. */
-export function keepsAnswers(previousType: SurveyQuestionType, nextType: SurveyQuestionType): boolean {
-  return previousType === nextType
-    || (CHOICE_TYPES.has(previousType) && CHOICE_TYPES.has(nextType))
-    || (SCALE_TYPES.has(previousType) && SCALE_TYPES.has(nextType));
-}
-
-/** Keeps compatible data across choice types or across Likert types; otherwise starts clean. */
-export function convertQuestionType<T extends QuestionDraft>(
-  draft: T,
-  nextType: SurveyQuestionType,
-  scales?: SurveyScaleOptions,
-): void {
-  const prevType = draft.type;
-  if (prevType === nextType) {
-    return;
-  }
-  draft.type = nextType;
-  draft.number_min = null;
-  draft.number_max = null;
-  draft.is_integer = false;
-
-  if (CHOICE_TYPES.has(nextType)) {
-    draft.options = CHOICE_TYPES.has(prevType) && draft.options.length > 0
-      ? normalizeAnswerCodesForType(draft.options, nextType)
-      : seedEmptyOptions(nextType);
-    draft.rows = [];
-    if (!CHOICE_TYPES.has(prevType)) {
-      draft.has_other = false;
-    }
-    return;
-  }
-
-  draft.has_other = false;
-  if (SCALE_TYPES.has(nextType)) {
-    draft.options = SCALE_TYPES.has(prevType) && draft.options.length >= 2
-      ? cloneOptions(draft.options)
-      : defaultScalePoints(scales);
-    draft.rows = nextType === SurveyQuestionType.LikertMatrix
-      ? (draft.rows.length > 0 ? cloneOptions(draft.rows) : seedEmptyRows())
-      : [];
-    return;
-  }
-
-  draft.options = [];
-  draft.rows = [];
 }
 
 export function moveQuestionStep(
