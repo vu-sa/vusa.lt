@@ -69,7 +69,7 @@ class AtstovavimasDashboardController extends AdminController
                 'from' => $today->copy()->subMonthsNoOverflow(4)->toDateString(),
                 'to' => $today->copy()->addMonthsNoOverflow(2)->toDateString(),
             ],
-            'timelineBounds' => fn () => GanttTimelineBounds::resolve(),
+            'timelineBounds' => GanttTimelineBounds::resolve(...),
             'canViewTenantOverview' => fn () => Gate::allows('viewAny', Meeting::class),
             // Duty and followed institutions alike; the page narrows it by the tenant selector.
             'upcomingMeetings' => fn () => GetUpcomingMeetingsForUser::execute($user()),
@@ -116,7 +116,7 @@ class AtstovavimasDashboardController extends AdminController
             'statsTenants' => $statsTenants,
             'ganttTenants' => $ganttTenants,
             'defaultGanttTenantIds' => $this->defaultGanttTenantIds($user, $statsTenants, $ganttTenants),
-            'timelineBounds' => fn () => GanttTimelineBounds::resolve(),
+            'timelineBounds' => GanttTimelineBounds::resolve(...),
             'canViewTenantTasks' => $user->can('viewAny', Task::class),
             'canAskAboutActivity' => $user->can('viewAny', InstitutionCheckIn::class),
             'countedScopes' => array_map(

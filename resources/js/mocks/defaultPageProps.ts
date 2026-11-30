@@ -1,4 +1,5 @@
 import { LocaleEnum, TenantType } from '@/Types/enums';
+
 import type { PageProps } from '@/Types/index';
 
 export function defaultPageProps(): PageProps {

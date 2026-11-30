@@ -199,13 +199,13 @@ test('accepts valid data for all field types', function (): void {
     $response->assertRedirect()->assertSessionHasNoErrors();
 
     $registration = Registration::query()->whereBelongsTo($this->form)->sole();
-    expect($registration->user_id)->toBe($user->id);
-    expect(FieldResponse::query()->whereBelongsTo($registration)->get()->mapWithKeys(
-        fn (FieldResponse $field) => [$field->form_field_id => $field->response['value']]
-    )->all())->toMatchArray([
-        $textField->id => 'Valid text',
-        $emailField->id => 'valid@example.com',
-        $numberField->id => '123',
-        $selectField->id => 'option1',
-    ]);
+    expect($registration->user_id)->toBe($user->id)
+        ->and(FieldResponse::query()->whereBelongsTo($registration)->get()->mapWithKeys(
+            fn (FieldResponse $field) => [$field->form_field_id => $field->response['value']]
+        )->all())->toMatchArray([
+            $textField->id => 'Valid text',
+            $emailField->id => 'valid@example.com',
+            $numberField->id => '123',
+            $selectField->id => 'option1',
+        ]);
 });

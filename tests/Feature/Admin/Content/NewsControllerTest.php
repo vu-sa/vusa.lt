@@ -691,8 +691,8 @@ describe('bulk actions', function (): void {
             ->patch(route('news.bulkStatus'), ['ids' => [$scheduled->id, $undated->id], 'published' => true])
             ->assertSessionHasErrors('publish_time');
 
-        expect((bool) $scheduled->fresh()->draft)->toBeTrue()
-            ->and((bool) $undated->fresh()->draft)->toBeTrue();
+        expect($scheduled->fresh()->draft)->toBeTruthy()
+            ->and($undated->fresh()->draft)->toBeTruthy();
     });
 
     test('bulk status refuses the whole batch when one article is outside the actor\'s tenant', function (): void {

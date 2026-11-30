@@ -16,11 +16,12 @@ import { reactive, ref, computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useLocalStorage, useDebounceFn } from '@vueuse/core';
 
-import type { PageProps } from '@/Types/index';
 import { documentWithMatch, type HighlightedHit } from '@/Search/core/matches';
 import { buildProfileParams } from '@/Search/core/profiles';
 import { ErrorUtils } from '@/Search/core/services/SearchErrorUtils';
 import { createSearchReporter } from '@/Search/core/searchReporter';
+
+import type { PageProps } from '@/Types/index';
 
 export type SearchCollectionId
   = | 'institutions'

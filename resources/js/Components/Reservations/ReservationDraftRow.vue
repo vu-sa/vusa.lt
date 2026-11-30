@@ -32,7 +32,6 @@ import { computed } from 'vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
 
 import { formatReservationPeriod } from './reservationPeriod';
-
 import type { ReservationDraftSummaryData } from './types';
 
 const props = defineProps<{

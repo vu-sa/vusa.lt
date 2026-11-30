@@ -1,8 +1,8 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach as unmountAfterEach, describe, it, expect, beforeEach, vi } from 'vitest';
 import { defineComponent, h, nextTick, reactive } from 'vue';
-import { commonStubs } from '@/tests/stubs';
 
+import { commonStubs } from '@/tests/stubs';
 import NavigationRootItem from '@/Features/Admin/NavigationBuilder/NavigationRootItem.vue';
 import type { AdminNavigationRoot } from '@/Features/Admin/NavigationBuilder/types';
 import { TooltipProvider } from '@/Components/ui/tooltip';

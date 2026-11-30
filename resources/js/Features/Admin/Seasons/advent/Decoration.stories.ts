@@ -10,6 +10,7 @@ import { usePage } from '@/mocks/inertia.storybook';
 import { sampleOrnaments } from '../sampleOrnaments';
 import SeasonTreeHero from '../SeasonTreeHero.vue';
 import SnowGust from '../snow/SnowGust.vue';
+
 import WinterSky from './WinterSky.vue';
 
 // Captured before any story re-mocks it, so each story adds the season to the usual props.

@@ -227,7 +227,7 @@
                 :class="mobileBoxTab !== 'choose' && 'max-md:hidden'"
                 :color="working.color"
                 :second-color="working.second_color"
-                :allowed-kinds="allowedKinds"
+                :allowed-kinds
                 :doors="advent?.doors"
                 :now
                 @open-calendar="openCalendarFromBox"
@@ -443,6 +443,7 @@ import AdventCalendar from '../calendar/AdventCalendar.vue';
 import AdventHouseIcon from '../calendar/AdventHouseIcon.vue';
 import type { AdventData, OrnamentDraft, SeasonRewardsData, SeasonTreeMine, TreeOrnamentData } from '../live/types';
 import type { TreeMember } from '../live/useSeasonTreeChannel';
+
 import OrnamentBox from './OrnamentBox.vue';
 import OrnamentChooser from './OrnamentChooser.vue';
 import OrnamentCustomizer from './OrnamentCustomizer.vue';

@@ -14,7 +14,6 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 import { commonStubs, stubIcon } from '@/tests/stubs';
 import { documentWithMatch, type SearchMatchDocument } from '@/Search/core/matches';
 import type { DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
-
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 import DocumentListItem from '../DocumentListItem.vue';

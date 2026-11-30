@@ -13,6 +13,7 @@ import { apiRequest } from '@/Composables/apiRequest';
 import { safeHref } from '@/Utils/safeHref';
 import { resolveActive, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 import type { RecentItem } from '@/Composables/useCommandPalette';
+
 import type { PageProps, StoredPage, StoredRecentPage } from '@/Types';
 
 interface UIPreferencesContext {

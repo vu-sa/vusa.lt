@@ -46,7 +46,9 @@
                     {{ own ? $t('season.tree.yours') : ornament.user.name }}
                   </DialogTitle>
                   <p class="text-sm text-muted-foreground">
-                    <template v-if="ornament.tenant">{{ ornament.tenant }} · </template>{{ formatNearDate(ornament.hung_at, { granularity: 'day' }) }}
+                    <template v-if="ornament.tenant">
+                      {{ ornament.tenant }} ·
+                    </template>{{ formatNearDate(ornament.hung_at, { granularity: 'day' }) }}
                   </p>
                 </div>
               </div>
@@ -118,7 +120,9 @@
                   </p>
                 </template>
 
-                <p v-if="saveError" role="alert" class="text-sm text-destructive">{{ saveError }}</p>
+                <p v-if="saveError" role="alert" class="text-sm text-destructive">
+                  {{ saveError }}
+                </p>
                 <div class="flex items-center justify-end gap-2">
                   <span v-if="saved" class="mr-auto text-xs text-muted-foreground" role="status">{{ $t('season.tree.greeting_saved') }}</span>
                   <Button type="submit" variant="brand" size="sm" :disabled="saving" data-slot="ornament-greeting-save">
@@ -180,6 +184,7 @@ import { formatNearDate } from '@/Utils/dateTime';
 
 import type { SeasonRewardsData, TreeOrnamentData } from '../live/types';
 import { tierText } from '../panel/tierText';
+
 import CardBand from './CardBand.vue';
 import { useOrnamentText } from './ornamentText';
 import { BORDERS, CARD_FRAME, tierOf, type CardBorder, type PremiumTier } from './premium';

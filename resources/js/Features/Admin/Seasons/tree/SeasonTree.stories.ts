@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 
 import OrnamentCard from './ornament/OrnamentCard.vue';

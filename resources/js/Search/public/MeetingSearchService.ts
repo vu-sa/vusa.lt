@@ -195,7 +195,7 @@ export class MeetingSearchService {
   private processFacets(facetCounts: RawFacet[]): MeetingFacet[] {
     const locale = this.getLocale();
 
-    return facetCounts.map(facetCount => {
+    return facetCounts.map((facetCount) => {
       const field = facetCount.field_name;
 
       // Determine label based on field

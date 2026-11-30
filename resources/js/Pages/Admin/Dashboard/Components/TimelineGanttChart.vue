@@ -46,8 +46,8 @@ import { ref } from 'vue';
 
 import MeetingsGantt from '@/Components/Graphs/MeetingsGantt.vue';
 import GanttLegendModal from '@/Components/Graphs/GanttLegendModal.vue';
-
 import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from '@/Components/Graphs/types';
+
 import type {
   GanttMeeting,
   GanttInstitution,

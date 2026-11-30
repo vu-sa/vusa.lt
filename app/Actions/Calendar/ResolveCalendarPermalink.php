@@ -12,7 +12,7 @@ class ResolveCalendarPermalink
 {
     private const int MAX_LENGTH = 255;
 
-    public function __construct(private PublicUrlService $publicUrls) {}
+    public function __construct(private readonly PublicUrlService $publicUrls) {}
 
     /** The given permalink, with `-2`, `-3`, … appended when it is taken. */
     public function execute(string $permalink, string $locale, string $year): string

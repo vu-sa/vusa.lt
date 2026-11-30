@@ -3,6 +3,7 @@ import { onBeforeUnmount, reactive } from 'vue';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
 import type { Point } from '../treeShape';
+
 import { isAtRest, restingWeight, stepWeight, type Weight } from './stringPhysics';
 
 export interface Hung {

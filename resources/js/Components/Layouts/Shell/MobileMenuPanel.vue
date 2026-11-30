@@ -240,7 +240,6 @@ import {
 } from '@lucide/vue';
 import { computed, nextTick, ref, watch } from 'vue';
 
-import type { PageProps } from '@/Types/index';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
@@ -261,6 +260,7 @@ import { ariaCurrent } from '@/Utils/ariaCurrent';
 
 import TaskCountBadge from './TaskCountBadge.vue';
 
+import type { PageProps } from '@/Types/index';
 import ISimpleIconsMicrosoft from '~icons/simple-icons/microsoft';
 
 const props = defineProps<{

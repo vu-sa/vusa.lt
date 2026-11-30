@@ -5,6 +5,7 @@
 
 <script setup lang="ts">
 import { useSeason } from '../useSeason';
+
 import { useSeasonWeather } from './useSeasonWeather';
 import WeatherNote from './WeatherNote.vue';
 

@@ -77,8 +77,8 @@ import { CalendarRange } from '@lucide/vue';
 
 import FocusModeFrame from '@/Components/Patterns/FocusModeFrame.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
-
 import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from '@/Components/Graphs/types';
+
 import type {
   GanttMeeting,
   AtstovavimasGap,

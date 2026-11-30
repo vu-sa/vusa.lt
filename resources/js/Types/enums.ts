@@ -324,6 +324,11 @@ export enum PermissionScopeEnum {
     PADALINYS = 'PADALINYS',
     ALL = 'ALL',
 }
+export enum ReservationItemPeriod {
+    Open = 'open',
+    Late = 'late',
+    Stale = 'stale',
+}
 export enum ResponsibilityPurpose {
     StudentRepresentation = 'student_representation',
     StudentRepCoordination = 'student_rep_coordination',

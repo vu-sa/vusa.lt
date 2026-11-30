@@ -140,7 +140,7 @@
 </template>
 
 <script lang="ts">
-import { defineAsyncComponent } from 'vue';
+import { defineAsyncComponent, computed, useId } from 'vue';
 
 const LogoOrnament = defineAsyncComponent(() => import('./LogoOrnament.vue'));
 /** The seal's paths are heavy, so they load only when a VU SA bauble is drawn. */
@@ -148,12 +148,11 @@ const VusaSealDecal = defineAsyncComponent(() => import('./VusaSealDecal.vue'));
 </script>
 
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+
+import type { Point } from '../treeShape';
 
 import CraftOrnament from './CraftOrnament.vue';
 import OrnamentString from './OrnamentString.vue';
-
-import type { Point } from '../treeShape';
 import { gardenStrawOrnament, strawOrnament, tallStrawOrnament } from './strawOrnament';
 import type { OrnamentCord, OrnamentFinish } from './premium';
 import { clampBulbColor, isBulbKind, isLogoKind, isRainbowBulb, RAINBOW_BULB_STOPS, vusaBaubleColorway, type OrnamentKind } from './types';

@@ -4,6 +4,7 @@ import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPrefe
 
 import { restingWeight, stepWeight, type Weight } from '../ornament/stringPhysics';
 import { TREE_VIEWBOX, type Point } from '../treeShape';
+
 import type { CarriedOrnament } from './types';
 
 export interface ShownCarry {

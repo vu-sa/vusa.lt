@@ -131,8 +131,8 @@ it('opens request history from an institution record against the built bundle', 
         $page->resize($width, 900);
         foreach (['light', 'dark'] as $theme) {
             $page->script('document.documentElement.classList.toggle("dark", '.($theme === 'dark' ? 'true' : 'false').')');
-            expect($page->script('document.documentElement.scrollWidth <= innerWidth'))->toBeTrue();
-            expect($page->script(<<<'JS'
+            expect($page->script('document.documentElement.scrollWidth <= innerWidth'))->toBeTrue()
+                ->and($page->script(<<<'JS'
                 (() => {
                     const entries = [...document.querySelectorAll('[data-slot=activity-request-sending]')];
                     const [first, second] = entries.map(entry => entry.getBoundingClientRect());

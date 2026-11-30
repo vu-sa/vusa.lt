@@ -88,6 +88,7 @@ import type { OrnamentKind } from '../tree/ornament/types';
 import { useSeason } from '../useSeason';
 import SnowFall from '../weather/SnowFall.vue';
 import { useSeasonWeather } from '../weather/useSeasonWeather';
+
 import DecorOrnament from './DecorOrnament.vue';
 import FirBough from './FirBough.vue';
 import { along, STEM_BEND, type Bend } from './firBough';

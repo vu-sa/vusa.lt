@@ -28,7 +28,7 @@
             <path :d="tier.path" fill="black" />
           </mask>
         </defs>
-        <slot :project :unproject :rotation :coverMask />
+        <slot :project :unproject :rotation :cover-mask />
       </g>
     </svg>
   </div>

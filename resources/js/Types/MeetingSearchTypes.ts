@@ -3,7 +3,7 @@
 export type MeetingSearchSort = 'relevance' | 'date_desc' | 'date_asc';
 
 // Core search interfaces
-export type MeetingSearchFilters = {
+export interface MeetingSearchFilters {
   query: string;
   tenants: string[];
   institutionTypes: string[];
@@ -16,7 +16,7 @@ export type MeetingSearchFilters = {
   };
   /** Optional so existing partial-filter object literals elsewhere keep type-checking. */
   sort?: MeetingSearchSort;
-};
+}
 
 export interface MeetingFacet {
   field: string;

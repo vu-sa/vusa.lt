@@ -18,7 +18,7 @@ class SeasonTreeService
 {
     private const array LOOKS = ['finish' => 'plywood', 'cord' => 'twine', 'border' => 'straw'];
 
-    public function __construct(private Season $season, private SeasonSettings $settings, private SeasonRewards $rewards) {}
+    public function __construct(private readonly Season $season, private readonly SeasonSettings $settings, private readonly SeasonRewards $rewards) {}
 
     /** @param array{kind: string, color: string|null, second_color?: string|null, finish?: string, cord?: string, border?: string, string_length: int|string, x: int|float|string, y: int|float|string} $data */
     public function save(User $user, int $year, array $data): TreeOrnament

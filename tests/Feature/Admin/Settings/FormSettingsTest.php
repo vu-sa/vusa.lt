@@ -46,7 +46,7 @@ test('a settings manager can configure and deactivate both registration forms', 
 
     expect($settings->member_registration_form_id)->toBeNull()
         ->and($settings->student_rep_registration_form_id)->toBeNull()
-        ->and($settings->getStudentRepInstitutionTypeIds()->all())->toBe([]);
+        ->and($settings->getStudentRepInstitutionTypeIds()->all())->toBeEmpty();
 });
 
 test('form settings reject soft-deleted or unknown forms', function (): void {

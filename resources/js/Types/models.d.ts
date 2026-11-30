@@ -26,6 +26,22 @@ declare global {
       // exists
     }
 
+    export interface AdventDoor {
+      // columns
+      id: string
+      year: number
+      user_id: string
+      day: number
+      opened_at: string
+      created_at?: string | null
+      updated_at?: string | null
+      // relations
+      user?: User
+      // counts
+      // exists
+      user_exists: boolean
+    }
+
     export interface AgendaItem {
       // columns
       id: string
@@ -730,6 +746,28 @@ declare global {
       // exists
       type_exists: boolean
       role_exists: boolean
+    }
+
+    export interface Emblem {
+      // columns
+      id: number
+      alias: string
+      name: Array<unknown>
+      description: Array<unknown>
+      hung_line?: Array<unknown> | null
+      tenant_id?: number | null
+      used_from?: number | null
+      used_until?: number | null
+      created_at?: string | null
+      updated_at?: string | null
+      // mutators
+      translatable_columns_from: Array<unknown>
+      translations: unknown
+      // relations
+      tenant?: Tenant
+      // counts
+      // exists
+      tenant_exists: boolean
     }
 
     export interface EventType {
@@ -2522,6 +2560,25 @@ declare global {
       type_exists: boolean
     }
 
+    export interface SeasonUnlock {
+      // columns
+      id: string
+      year: number
+      user_id: string
+      tier: string
+      tenant_id?: number | null
+      unlocked_at: string
+      created_at?: string | null
+      updated_at?: string | null
+      // relations
+      user?: User
+      tenant?: Tenant
+      // counts
+      // exists
+      user_exists: boolean
+      tenant_exists: boolean
+    }
+
     export interface SharepointFolder {
       // columns
       drive_item_id: string
@@ -2919,6 +2976,51 @@ declare global {
       // counts
       // exists
       content_part_exists: boolean
+      user_exists: boolean
+    }
+
+    export interface TreeOrnament {
+      // columns
+      id: string
+      year: number
+      user_id: string
+      kind: string
+      color?: string | null
+      second_color?: string | null
+      finish: string
+      cord: string
+      border: string
+      string_length: number
+      x: number
+      y: number
+      greeting?: string | null
+      greeting_hidden_at?: string | null
+      hung_at: string
+      created_at?: string | null
+      updated_at?: string | null
+      // relations
+      user?: User
+      hearts?: TreeOrnamentHeart[]
+      // counts
+      hearts_count: number
+      // exists
+      user_exists: boolean
+      hearts_exists: boolean
+    }
+
+    export interface TreeOrnamentHeart {
+      // columns
+      id: string
+      tree_ornament_id: string
+      user_id: string
+      created_at?: string | null
+      updated_at?: string | null
+      // relations
+      tree_ornament?: TreeOrnament
+      user?: User
+      // counts
+      // exists
+      tree_ornament_exists: boolean
       user_exists: boolean
     }
 

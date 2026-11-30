@@ -14,120 +14,124 @@
   >
     <div class="h-full w-full origin-top-left" :style="{ transform: zoom.transform.value }" data-slot="tree-zoom">
       <SeasonTree ref="tree" :label sway fill :snow @click="onStageClick" @pointermove="onPointerMove">
-      <template #default="{ project, coverMask }">
-        <g
-          v-for="ornament in hanging"
-          :key="ornament.id"
-          :opacity="visibility(project(toTree(ornament)).depth)"
-        >
-          <TreeOrnament
-            :anchor="project(toTree(ornament))"
-            :kind="ornament.kind"
-            :color="ornament.color ?? undefined"
-            :second-color="ornament.second_color ?? undefined"
-            :finish="ornament.finish"
-            :cord="ornament.cord"
-            :thread="ornament.string_length"
-            :spin="spinOf(ornament.id)"
-            :weight="physics.top(ornament.id)"
-            :label="ornamentLabel(ornament)"
-            :focusable="!carrying && visibility(project(toTree(ornament)).depth) > 0"
-            :active="shown === ornament.id || opened === ornament.id || pointedAt === ornament.id || glinting === ornament.id"
-            :cover-mask="coverMask(toTree(ornament), ornament.string_length)"
-            dim-at-night
-            @inspect="direction => inspect(ornament.id, direction)"
-            @release="hovered = null"
-            @select="select(ornament.id)"
-          />
-        </g>
+        <template #default="{ project, coverMask }">
+          <g
+            v-for="ornament in hanging"
+            :key="ornament.id"
+            :opacity="visibility(project(toTree(ornament)).depth)"
+          >
+            <TreeOrnament
+              :anchor="project(toTree(ornament))"
+              :kind="ornament.kind"
+              :color="ornament.color ?? undefined"
+              :second-color="ornament.second_color ?? undefined"
+              :finish="ornament.finish"
+              :cord="ornament.cord"
+              :thread="ornament.string_length"
+              :spin="spinOf(ornament.id)"
+              :weight="physics.top(ornament.id)"
+              :label="ornamentLabel(ornament)"
+              :focusable="!carrying && visibility(project(toTree(ornament)).depth) > 0"
+              :active="shown === ornament.id || opened === ornament.id || pointedAt === ornament.id || glinting === ornament.id"
+              :cover-mask="coverMask(toTree(ornament), ornament.string_length)"
+              dim-at-night
+              @inspect="direction => inspect(ornament.id, direction)"
+              @release="hovered = null"
+              @select="select(ornament.id)"
+            />
+          </g>
 
-        <!-- Others carrying an ornament right now, swinging on its string, with their name over it. -->
-        <g v-for="[id, other] in remote.shown" :key="id" opacity="0.8" data-slot="carried-ornament">
+          <!-- Others carrying an ornament right now, swinging on its string, with their name over it. -->
+          <g v-for="[id, other] in remote.shown" :key="id" opacity="0.8" data-slot="carried-ornament">
+            <TreeOrnament
+              :anchor="other.anchor"
+              :weight="other.weight"
+              :kind="other.carried.kind"
+              :color="other.carried.color ?? undefined"
+              :second-color="other.carried.second_color ?? undefined"
+              :finish="other.carried.finish"
+              :cord="other.carried.cord"
+              :thread="other.carried.string_length"
+              ghost
+            />
+            <text
+              :x="other.anchor.x"
+              :y="other.anchor.y - 12"
+              text-anchor="middle"
+              font-size="20"
+              style="fill: var(--foreground); stroke: var(--background); stroke-width: 5px; paint-order: stroke"
+            >
+              {{ other.carried.user.name }}
+            </text>
+            <image
+              v-if="other.carried.user.alias"
+              :href="TURTLE_FACE"
+              :x="other.anchor.x - 16"
+              :y="other.anchor.y - 62"
+              width="32"
+              height="28"
+              data-slot="carried-turtle"
+            />
+          </g>
+
           <TreeOrnament
-            :anchor="other.anchor"
-            :weight="other.weight"
-            :kind="other.carried.kind"
-            :color="other.carried.color ?? undefined"
-            :second-color="other.carried.second_color ?? undefined"
-            :finish="other.carried.finish"
-            :cord="other.carried.cord"
-            :thread="other.carried.string_length"
+            v-if="carrying && hand.anchor.value && hand.weight.value"
+            :anchor="hand.anchor.value"
+            :weight="hand.weight.value"
+            :thread="draft.string_length"
+            :spin="hand.spin.value"
+            :kind="draft.kind"
+            :color="draft.color ?? undefined"
+            :second-color="draft.second_color ?? undefined"
+            :finish="draft.finish"
+            :cord="draft.cord"
             ghost
           />
-          <text
-            :x="other.anchor.x"
-            :y="other.anchor.y - 12"
-            text-anchor="middle"
-            font-size="20"
-            style="fill: var(--foreground); stroke: var(--background); stroke-width: 5px; paint-order: stroke"
-          >{{ other.carried.user.name }}</text>
-          <image
-            v-if="other.carried.user.alias"
-            :href="TURTLE_FACE"
-            :x="other.anchor.x - 16"
-            :y="other.anchor.y - 62"
-            width="32"
-            height="28"
-            data-slot="carried-turtle"
-          />
-        </g>
 
-        <TreeOrnament
-          v-if="carrying && hand.anchor.value && hand.weight.value"
-          :anchor="hand.anchor.value"
-          :weight="hand.weight.value"
-          :thread="draft.string_length"
-          :spin="hand.spin.value"
-          :kind="draft.kind"
-          :color="draft.color ?? undefined"
-          :second-color="draft.second_color ?? undefined"
-          :finish="draft.finish"
-          :cord="draft.cord"
-          ghost
-        />
-
-        <!-- Whoever else touches an ornament shows for a moment above it, like a heart. -->
-        <g v-for="face in floatingFaces" :key="face.key" :transform="`translate(${face.x} ${face.y})`" data-slot="floating-avatar">
-          <g class="season-floating-heart">
-            <image
-              v-if="face.turtle && face.photo"
-              :href="face.photo"
-              x="-22"
-              y="-12"
-              width="44"
-              height="24"
-              preserveAspectRatio="xMidYMid meet"
-              data-slot="floating-turtle"
-            />
-            <template v-else>
-              <clipPath :id="`${uid}-face-${face.key}`">
-                <circle r="15" />
-              </clipPath>
-              <circle r="17" style="fill: var(--background); stroke: var(--season-straw)" stroke-width="2" />
+          <!-- Whoever else touches an ornament shows for a moment above it, like a heart. -->
+          <g v-for="face in floatingFaces" :key="face.key" :transform="`translate(${face.x} ${face.y})`" data-slot="floating-avatar">
+            <g class="season-floating-heart">
               <image
-                v-if="face.photo"
+                v-if="face.turtle && face.photo"
                 :href="face.photo"
-                x="-15"
-                y="-15"
-                width="30"
-                height="30"
-                preserveAspectRatio="xMidYMid slice"
-                :clip-path="`url(#${uid}-face-${face.key})`"
+                x="-22"
+                y="-12"
+                width="44"
+                height="24"
+                preserveAspectRatio="xMidYMid meet"
+                data-slot="floating-turtle"
               />
-              <text v-else text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" style="fill: var(--foreground)">{{ face.initials }}</text>
-            </template>
+              <template v-else>
+                <clipPath :id="`${uid}-face-${face.key}`">
+                  <circle r="15" />
+                </clipPath>
+                <circle r="17" style="fill: var(--background); stroke: var(--season-straw)" stroke-width="2" />
+                <image
+                  v-if="face.photo"
+                  :href="face.photo"
+                  x="-15"
+                  y="-15"
+                  width="30"
+                  height="30"
+                  preserveAspectRatio="xMidYMid slice"
+                  :clip-path="`url(#${uid}-face-${face.key})`"
+                />
+                <text v-else text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" style="fill: var(--foreground)">
+                  {{ face.initials }}
+                </text>
+              </template>
+            </g>
           </g>
-        </g>
 
-        <!-- A heart floats up from an ornament whenever anyone gives it one. -->
-        <g v-for="heart in floatingHearts" :key="heart.key" :transform="`translate(${heart.x} ${heart.y})`" data-slot="floating-heart">
-          <path
-            class="season-floating-heart"
-            d="M0 6 C -10 -2 -12 -10 -6 -13 C -2 -15 0 -12 0 -10 C 0 -12 2 -15 6 -13 C 12 -10 10 -2 0 6 Z"
-            style="fill: var(--brand)"
-          />
-        </g>
-      </template>
+          <!-- A heart floats up from an ornament whenever anyone gives it one. -->
+          <g v-for="heart in floatingHearts" :key="heart.key" :transform="`translate(${heart.x} ${heart.y})`" data-slot="floating-heart">
+            <path
+              class="season-floating-heart"
+              d="M0 6 C -10 -2 -12 -10 -6 -13 C -2 -15 0 -12 0 -10 C 0 -12 2 -15 6 -13 C 12 -10 10 -2 0 6 Z"
+              style="fill: var(--brand)"
+            />
+          </g>
+        </template>
       </SeasonTree>
     </div>
 
@@ -189,10 +193,10 @@
       :own="openedOrnament?.user.id === meId"
       :hearted="opened !== null && hearted.has(opened)"
       :can-heart="canGreet"
-      :can-greet="canGreet"
-      :save-greeting="saveGreeting"
+      :can-greet
+      :save-greeting
       :can-moderate="canModerate && Boolean(openedOrnament?.greeting || openedOrnament?.greeting_original)"
-      :allowed-borders="allowedBorders"
+      :allowed-borders
       :rewards
       @close="opened = null"
       @heart="opened && emit('heart', opened)"
@@ -209,6 +213,10 @@ import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 
+import SnowFall from '../weather/SnowFall.vue';
+import SkyToggle from '../weather/SkyToggle.vue';
+import type { SeasonWeather } from '../weather/types';
+
 import OrnamentCard from './ornament/OrnamentCard.vue';
 import OrnamentDialog from './ornament/OrnamentDialog.vue';
 import { useOrnamentText } from './ornament/ornamentText';
@@ -216,9 +224,6 @@ import TreeOrnament from './ornament/TreeOrnament.vue';
 import { useHangingOrnament } from './ornament/useHangingOrnament';
 import { useHangingPhysics } from './ornament/useHangingPhysics';
 import { useRemoteCarries } from './live/useRemoteCarries';
-import SnowFall from '../weather/SnowFall.vue';
-import SkyToggle from '../weather/SkyToggle.vue';
-import type { SeasonWeather } from '../weather/types';
 import type { CarriedOrnament, OrnamentDraft, SeasonRewardsData, TreeOrnamentData } from './live/types';
 import type { CardBorder } from './ornament/premium';
 import type { TreeMember } from './live/useSeasonTreeChannel';
@@ -556,7 +561,6 @@ const onStageClick = (event: MouseEvent) => {
     else {
       flashOutside();
     }
-    return;
   }
 };
 

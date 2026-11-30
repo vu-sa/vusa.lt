@@ -77,7 +77,7 @@
           :inactive-periods="ganttData.tenantInactivePeriods.value"
           :loading-segments="tenantMeetings.loadingSegments.value"
           :agenda-loader="tenantMeetings.loadAgenda"
-          :members-pending="membersPending"
+          :members-pending
           :meetings-loading="meetingsLoadingVisible"
           :representative-activity
           :activity-requests="ganttActivityRequests.data.value ?? []"
@@ -89,7 +89,9 @@
         />
         <div v-if="rowMembers.failed.value || tenantMeetings.lastError.value" class="flex flex-wrap items-center gap-2 text-sm" role="alert">
           <span>{{ $t(rowMembers.failed.value ? 'visak.gantt.members_load_failed' : 'visak.gantt.meetings_load_failed') }}</span>
-          <Button variant="outline" size="sm" voice="sentence" @click="retryGanttData">{{ $t('visak.gantt.retry') }}</Button>
+          <Button variant="outline" size="sm" voice="sentence" @click="retryGanttData">
+            {{ $t('visak.gantt.retry') }}
+          </Button>
         </div>
       </div>
     </section>

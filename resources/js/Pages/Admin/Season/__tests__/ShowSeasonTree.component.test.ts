@@ -4,7 +4,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 
 import { commonStubs } from '@/tests/stubs';
 import { parseDate, todayIso } from '@/Utils/dateTime';
-
 import ShowSeasonTree from '@/Pages/Admin/Season/ShowSeasonTree.vue';
 import { resetOrnamentBadges, useOrnamentBadges } from '@/Features/Admin/Seasons/avatar/useOrnamentBadges';
 import TreeStage from '@/Features/Admin/Seasons/tree/TreeStage.vue';

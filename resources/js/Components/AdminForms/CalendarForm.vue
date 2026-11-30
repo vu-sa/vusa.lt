@@ -229,7 +229,7 @@
         v-model:files="newGalleryImages"
         :calendar-id="calendar.id"
         :images="calendar.images"
-        :read-only="readOnly"
+        :read-only
       />
     </div>
 

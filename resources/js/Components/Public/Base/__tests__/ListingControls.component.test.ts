@@ -10,7 +10,7 @@ enableAutoUnmount(afterEach);
 
 describe('PublicSearchInput', () => {
   const mountInput = (modelValue: string) => mount(PublicSearchInput, {
-    props: { 'modelValue': modelValue, 'placeholder': 'Ieškoti naujienų', 'onUpdate:modelValue': () => {} },
+    props: { modelValue, 'placeholder': 'Ieškoti naujienų', 'onUpdate:modelValue': () => {} },
   });
 
   it('names the field by its placeholder and offers clearing only with text', async () => {

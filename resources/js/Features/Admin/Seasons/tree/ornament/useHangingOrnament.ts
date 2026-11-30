@@ -4,6 +4,7 @@ import { onBeforeUnmount, ref, watch, type Ref } from 'vue';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
 import { TREE_VIEWBOX, treeOutline, type Point } from '../treeShape';
+
 import { STRING_LENGTH, isAtRest, restingWeight, stepWeight, type Weight } from './stringPhysics';
 
 const IDLE_SPIN = 0.35;

@@ -11,9 +11,9 @@
 import { ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 
-import type { PageProps } from '@/Types/index';
-
 import { useApiMutation } from './useApi';
+
+import type { PageProps } from '@/Types/index';
 
 // Global reactive state - single instance shared across all composables
 export const globalProgress = ref<Record<string, string>>({});

@@ -27,10 +27,8 @@ test('the empty tree archive is queried once across two lookups', function (): v
 
     try {
         expect($season->lastTreeYear())->toBeNull()
-            ->and($season->lastTreeYear())->toBeNull();
-
-        expect(collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'tree_ornaments')))
-            ->toHaveCount(1);
+            ->and($season->lastTreeYear())->toBeNull()
+            ->and(collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'tree_ornaments')))->toHaveCount(1);
     } finally {
         DB::disableQueryLog();
         DB::flushQueryLog();

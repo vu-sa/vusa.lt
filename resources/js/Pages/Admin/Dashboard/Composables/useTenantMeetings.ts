@@ -4,7 +4,6 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { apiRequest } from '@/Composables/apiRequest';
 import { useToasts } from '@/Composables/useToasts';
 import { toNaiveDateTimeString } from '@/Utils/dateTime';
-
 import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from '@/Components/Graphs/types';
 
 import type { AtstovavimasTenantMeeting, GanttMeeting } from '../types';

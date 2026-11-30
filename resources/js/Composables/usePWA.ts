@@ -5,8 +5,9 @@ import { toast } from 'vue-sonner';
 import type { registerSW as RegisterSW } from 'virtual:pwa-register';
 
 import { apiRequest, SessionExpiredError } from '@/Composables/apiRequest';
-import type { PageProps } from '@/Types/index';
 import { describeDevice } from '@/Utils/pushDevice';
+
+import type { PageProps } from '@/Types/index';
 
 /**
  * PWA Composable
