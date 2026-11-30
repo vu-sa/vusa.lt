@@ -15,7 +15,7 @@ use App\Http\Requests\StoreSurveyRequest;
 use App\Http\Requests\SyncSurveyQuestionsRequest;
 use App\Http\Requests\UpdateSurveyRequest;
 use App\Http\Traits\HandlesSoftDeletes;
-use App\Http\Traits\HasTanstackTables;
+use App\Http\Traits\ListsSurveys;
 use App\Jobs\PublishSurveyToLimeSurveyJob;
 use App\Jobs\SyncSurveyStatsJob;
 use App\Models\Survey;
@@ -23,11 +23,8 @@ use App\Models\SurveyQuestionTemplate;
 use App\Services\LimeSurvey\LimeSurveyClient;
 use App\Services\ModelAuthorizer;
 use App\Services\PostCreateRedirect;
-use App\Services\Surveys\SurveyAccessService;
 use App\Services\Surveys\SurveyPresenter;
 use App\Services\Surveys\SurveyQuestionTemplatePresenter;
-use App\Services\TanstackTableService;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,25 +34,15 @@ use Inertia\Response;
 
 class SurveyController extends AdminController
 {
-    use HandlesSoftDeletes, HasTanstackTables;
+    use HandlesSoftDeletes, ListsSurveys;
 
     public function __construct(private ModelAuthorizer $authorizer) {}
 
     #[Authorize('viewAny', Survey::class)]
-    public function index(IndexSurveyRequest $request, TanstackTableService $tables, SurveyAccessService $access): Response
+    public function index(IndexSurveyRequest $request): Response
     {
         $user = $request->user();
-        $query = $this->applyTanstackFilters(
-            Survey::query()->with('tenant')->withCount('questions'),
-            $request,
-            $tables,
-            ['name'],
-            [
-                'tenantRelation' => 'tenant',
-                'permission' => 'surveys.read.padalinys',
-                'permissionOrInclude' => fn (Builder $query) => $access->includePendingReviews($query, $user),
-            ],
-        );
+        $query = $this->surveyIndexQuery($request);
 
         return Inertia::render('Admin/Surveys/IndexSurvey', [
             'surveys' => SurveyPresenter::index($query->paginate($request->getPerPage())->withQueryString(), $user),

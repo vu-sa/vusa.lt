@@ -9,12 +9,10 @@ use App\Http\Requests\IndexSurveyQuestionTemplateRequest;
 use App\Http\Requests\StoreSurveyQuestionTemplateRequest;
 use App\Http\Requests\UpdateSurveyQuestionTemplateRequest;
 use App\Http\Traits\HandlesSoftDeletes;
-use App\Http\Traits\HasTanstackTables;
+use App\Http\Traits\ListsSurveys;
 use App\Models\SurveyQuestionTemplate;
 use App\Services\ModelAuthorizer;
 use App\Services\Surveys\SurveyQuestionTemplatePresenter;
-use App\Services\TanstackTableService;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -23,25 +21,15 @@ use Inertia\Response;
 
 class SurveyQuestionTemplateController extends AdminController
 {
-    use HandlesSoftDeletes, HasTanstackTables;
+    use HandlesSoftDeletes, ListsSurveys;
 
     public function __construct(private ModelAuthorizer $authorizer) {}
 
     #[Authorize('viewAny', SurveyQuestionTemplate::class)]
-    public function index(IndexSurveyQuestionTemplateRequest $request, TanstackTableService $tables): Response
+    public function index(IndexSurveyQuestionTemplateRequest $request): Response
     {
         $user = $request->user();
-        $query = $this->applyTanstackFilters(
-            SurveyQuestionTemplate::query()->with('tenant'),
-            $request,
-            $tables,
-            ['title', 'question'],
-            [
-                'tenantRelation' => 'tenant',
-                'permission' => 'surveys.read.padalinys',
-                'permissionOrInclude' => fn (Builder $query) => $query->orWhereNull('tenant_id'),
-            ],
-        );
+        $query = $this->templateIndexQuery($request);
 
         return Inertia::render('Admin/Surveys/IndexSurveyQuestionTemplate', [
             'templates' => SurveyQuestionTemplatePresenter::index($query->paginate($request->getPerPage())->withQueryString(), $user),
