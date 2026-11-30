@@ -1,12 +1,14 @@
 // Institution search interfaces - adapted from DocumentSearchTypes
 
 // Core search interfaces
-export interface InstitutionSearchFilters {
+// A type, not an interface: only a type satisfies BaseSearchFilters' index signature without loosening its keys.
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+export type InstitutionSearchFilters = {
   query: string;
   tenants: string[];
   types: string[]; // Institution type slugs for filtering
   hasContacts: boolean | null; // Filter by whether institution has active contacts
-}
+};
 
 export interface InstitutionFacet {
   field: string;

@@ -205,9 +205,7 @@ describe('MobileNavigation.vue', () => {
   ])('keeps navigation open when Escape dismisses %s', async (triggerSelector, popupSelector) => {
     const wrapper = await openNav();
     (document.querySelector(triggerSelector) as HTMLElement).click();
-    await wrapper.vm.$nextTick();
-    await wrapper.vm.$nextTick();
-    expect(document.querySelector(popupSelector)).not.toBeNull();
+    await vi.waitFor(() => expect(document.querySelector(popupSelector)).not.toBeNull());
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await wrapper.vm.$nextTick();

@@ -55,6 +55,7 @@ describe('Onboarding/SpotlightPopover.vue', () => {
     mountPopover();
 
     await hover('pointerenter');
+    await vi.advanceTimersByTimeAsync(0);
     expect(panel()?.textContent).toContain('New feature');
     expect(panel()?.textContent).toContain('Try it out');
 

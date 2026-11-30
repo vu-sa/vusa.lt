@@ -3,7 +3,9 @@
 export type MeetingSearchSort = 'relevance' | 'date_desc' | 'date_asc';
 
 // Core search interfaces
-export interface MeetingSearchFilters {
+// A type, not an interface: only a type satisfies BaseSearchFilters' index signature without loosening its keys.
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+export type MeetingSearchFilters = {
   query: string;
   tenants: string[];
   institutionTypes: string[];
@@ -16,7 +18,7 @@ export interface MeetingSearchFilters {
   };
   /** Optional so existing partial-filter object literals elsewhere keep type-checking. */
   sort?: MeetingSearchSort;
-}
+};
 
 export interface MeetingFacet {
   field: string;
