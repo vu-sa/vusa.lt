@@ -63,7 +63,7 @@
       />
     </main>
 
-    <aside class="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-3 md:absolute md:inset-y-6 md:right-10 md:w-(--tree-panel-width) md:p-0">
+    <aside class="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto border-t border-foreground/20 p-3 md:absolute md:inset-y-6 md:right-10 md:w-(--tree-panel-width) md:border-t-0 md:p-0">
       <TreePanel
         ref="panel"
         v-model:draft="tree.draft"
