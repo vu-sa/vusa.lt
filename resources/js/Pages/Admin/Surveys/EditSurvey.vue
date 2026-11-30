@@ -1,24 +1,23 @@
 <template>
-  <PageContent :title="survey.name?.lt" :heading-icon="ClipboardList">
-    <UpsertModelLayout>
-      <SurveyForm
-        :survey="survey"
-        :assignable-tenants="assignableTenants"
-        @submit:form="(form) => form.patch(route('surveys.update', survey.id), { preserveScroll: true })"
-      />
-    </UpsertModelLayout>
-  </PageContent>
+  <SurveyForm
+    :survey
+    :assignable-tenants
+    @submit:form="handleSubmit"
+  />
 </template>
 
 <script setup lang="ts">
-import { ClipboardList } from 'lucide-vue-next';
+import type { InertiaForm } from '@inertiajs/vue3';
 
-import PageContent from '@/Components/Layouts/AdminContentPage.vue';
-import UpsertModelLayout from '@/Components/Layouts/FormUpsertLayout.vue';
-import SurveyForm from '@/Components/AdminForms/SurveyForm.vue';
+import SurveyForm, { type SurveyFormData } from '@/Components/AdminForms/SurveyForm.vue';
+import type { SurveyEdit, TenantOption } from '@/Components/Surveys';
 
-defineProps<{
-  survey: Record<string, any>;
-  assignableTenants: App.Entities.Tenant[];
+const props = defineProps<{
+  survey: SurveyEdit;
+  assignableTenants: TenantOption[];
 }>();
+
+function handleSubmit(form: InertiaForm<SurveyFormData>): void {
+  form.patch(route('surveys.update', props.survey.id));
+}
 </script>

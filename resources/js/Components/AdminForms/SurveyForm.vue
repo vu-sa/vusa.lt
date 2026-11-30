@@ -1,106 +1,229 @@
 <template>
-  <AdminForm :model="form" label-placement="top" @submit:form="$emit('submit:form', form)" @delete="$emit('delete')">
-    <FormElement>
-      <template #title>
-        {{ $t('forms.context.main_info') }}
-      </template>
+  <FormPage
+    :title="pageTitle"
+    :bar-title
+    :entity-type="ModelEnum.SURVEY"
+    required-note
+    :back-href="isEditing && survey?.id ? route('surveys.show', survey.id) : route('surveys.index')"
+    :back-label="isEditing ? $t('surveys.back_to_survey') : $t('surveys.title')"
+    :processing="form.processing"
+    :dirty="form.isDirty"
+    :errors="form.errors"
+    :field-ids
+    :mode="isEditing ? 'edit' : 'create'"
+    :locale="activeLocale"
+    :available-locales="['lt', 'en']"
+    :missing-locale-counts
+    @update:locale="activeLocale = $event"
+    @submit="submit"
+  >
+    <FormFieldWrapper
+      id="survey-name"
+      :label="$t('surveys.fields.name')"
+      :required="activeLocale === 'lt'"
+      :error="form.errors[`name.${activeLocale}`] ?? form.errors.name"
+    >
+      <Input
+        id="survey-name"
+        v-model="form.name[activeLocale]"
+        variant="surface"
+      />
+    </FormFieldWrapper>
 
-      <FormFieldWrapper id="name" :label="$t('surveys.fields.name')" required :error="form.errors.name">
-        <MultiLocaleInput v-model:input="form.name" />
-      </FormFieldWrapper>
+    <FormFieldWrapper
+      id="survey-description"
+      :label="$t('surveys.fields.description')"
+      :error="form.errors[`description.${activeLocale}`] ?? form.errors.description"
+    >
+      <Textarea
+        id="survey-description"
+        v-model="form.description[activeLocale]"
+        variant="surface"
+        rows="3"
+      />
+    </FormFieldWrapper>
 
-      <FormFieldWrapper id="description" :label="$t('surveys.fields.description')" :error="form.errors.description">
-        <MultiLocaleInput v-model:input="form.description" />
-      </FormFieldWrapper>
+    <FormFieldWrapper
+      id="survey-welcome-text"
+      :label="$t('surveys.fields.welcome_text')"
+      :hint="$t('surveys.helpers.welcome_text')"
+      :error="form.errors[`welcome_text.${activeLocale}`] ?? form.errors.welcome_text"
+    >
+      <Textarea
+        id="survey-welcome-text"
+        v-model="form.welcome_text[activeLocale]"
+        variant="surface"
+        rows="3"
+      />
+    </FormFieldWrapper>
 
-      <FormFieldWrapper
-        id="welcome_text"
-        :label="$t('surveys.fields.welcome_text')"
-        :error="form.errors.welcome_text"
-      >
-        <MultiLocaleInput v-model:input="form.welcome_text" />
-      </FormFieldWrapper>
-
-      <FormFieldWrapper id="tenant_id" :label="$t('surveys.fields.tenant')" required :error="form.errors.tenant_id">
-        <SingleSelect
-          v-model="selectedTenant"
-          :options="tenantOptions"
-          label-field="label"
-          value-field="value"
+    <template #aside>
+      <FormPanel :title="$t('surveys.sections.settings')" :icon="SlidersHorizontal">
+        <TenantSelectField
+          id="survey-tenant"
+          v-model="form.tenant_id"
+          :tenants="assignableTenants"
+          :error="form.errors.tenant_id"
         />
-      </FormFieldWrapper>
-    </FormElement>
 
-    <FormElement>
-      <template #title>
-        {{ $t('surveys.fields.starts_at') }} / {{ $t('surveys.fields.ends_at') }}
-      </template>
+        <FormFieldWrapper
+          id="survey-starts-at"
+          :label="$t('surveys.fields.starts_at')"
+          :error="form.errors.starts_at"
+        >
+          <DateTimePicker
+            id="survey-starts-at"
+            variant="popover"
+            clearable
+            :model-value="startsAtDate"
+            :minute-step="5"
+            @update:model-value="onStartsAtChange"
+          />
+        </FormFieldWrapper>
 
-      <FormFieldWrapper id="starts_at" :label="$t('surveys.fields.starts_at')" :error="form.errors.starts_at">
-        <DateTimePicker v-model="form.starts_at" :minute-step="5" />
-      </FormFieldWrapper>
+        <FormFieldWrapper
+          id="survey-ends-at"
+          :label="$t('surveys.fields.ends_at')"
+          :error="form.errors.ends_at"
+        >
+          <DateTimePicker
+            id="survey-ends-at"
+            variant="popover"
+            clearable
+            :model-value="endsAtDate"
+            :minute-step="5"
+            @update:model-value="onEndsAtChange"
+          />
+        </FormFieldWrapper>
+      </FormPanel>
 
-      <FormFieldWrapper id="ends_at" :label="$t('surveys.fields.ends_at')" :error="form.errors.ends_at">
-        <DateTimePicker v-model="form.ends_at" :minute-step="5" />
-      </FormFieldWrapper>
+      <FormPanel :title="$t('surveys.sections.privacy')" :icon="ShieldCheck" flush>
+        <FormToggleRow
+          v-model="form.is_anonymous"
+          :label="$t('surveys.fields.is_anonymous')"
+          :hint="$t('surveys.helpers.anonymous')"
+        />
 
-      <FormFieldWrapper id="is_anonymous" :label="$t('surveys.fields.is_anonymous')" :error="form.errors.is_anonymous">
-        <div class="flex items-center gap-2">
-          <Switch id="is_anonymous" v-model="form.is_anonymous" />
-          <span class="text-sm text-zinc-600 dark:text-zinc-400">
-            {{ $t('surveys.helpers.anonymous') }}
-          </span>
+        <div class="flex min-h-11 items-start gap-2.5 border-t border-border px-4 py-3 text-sm">
+          <Checkbox
+            id="survey-is-listed"
+            :model-value="form.is_listed"
+            class="mt-0.5 shrink-0"
+            data-testid="survey-is-listed"
+            @update:model-value="form.is_listed = $event === true"
+          />
+          <label for="survey-is-listed" class="min-w-0 cursor-pointer">
+            <span class="block font-medium text-foreground">
+              {{ $t('surveys.fields.is_listed') }}
+            </span>
+            <span class="mt-0.5 block text-xs text-muted-foreground">
+              {{ $t('surveys.helpers.is_listed') }}
+            </span>
+          </label>
         </div>
-      </FormFieldWrapper>
-    </FormElement>
-  </AdminForm>
+      </FormPanel>
+    </template>
+  </FormPage>
 </template>
 
 <script setup lang="ts">
+import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { ShieldCheck, SlidersHorizontal } from '@lucide/vue';
+import { computed, ref } from 'vue';
 
-import MultiLocaleInput from '../FormItems/MultiLocaleInput.vue';
-
-import AdminForm from './AdminForm.vue';
-import FormElement from './FormElement.vue';
-import FormFieldWrapper from './FormFieldWrapper.vue';
-
+import FormPage from '@/Components/Layouts/FormPage.vue';
+import { FormPanel, FormToggleRow } from '@/Components/Patterns';
+import { emptyLocalizedText, type LocalizedText, type SurveyEdit, type SurveyLocale, type TenantOption } from '@/Components/Surveys';
+import { Checkbox } from '@/Components/ui/checkbox';
 import { DateTimePicker } from '@/Components/ui/date-picker';
-import { SingleSelect } from '@/Components/ui/single-select';
-import { Switch } from '@/Components/ui/switch';
+import { Input } from '@/Components/ui/input';
+import { Textarea } from '@/Components/ui/textarea';
+import { ModelEnum } from '@/Types/enums';
+import { parseDate, toNaiveDateTimeString } from '@/Utils/dateTime';
 
-const { survey, assignableTenants } = defineProps<{
-  survey: Record<string, unknown>;
-  assignableTenants: App.Entities.Tenant[];
-}>();
+import FormFieldWrapper from './FormFieldWrapper.vue';
+import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
 
-defineEmits<{
-  (event: 'submit:form', form: unknown): void;
-  (event: 'delete'): void;
-}>();
+export interface SurveyFormData {
+  tenant_id: number | null;
+  name: LocalizedText;
+  description: LocalizedText;
+  welcome_text: LocalizedText;
+  starts_at: string | null;
+  ends_at: string | null;
+  is_anonymous: boolean;
+  is_listed: boolean;
+}
 
-const form = useForm('Survey', {
-  id: survey.id ?? null,
-  tenant_id: survey.tenant_id ?? null,
-  name: survey.name ?? { lt: '', en: '' },
-  description: survey.description ?? { lt: '', en: '' },
-  welcome_text: survey.welcome_text ?? { lt: '', en: '' },
-  starts_at: survey.starts_at ?? null,
-  ends_at: survey.ends_at ?? null,
-  is_anonymous: survey.is_anonymous ?? true,
+const props = withDefaults(defineProps<{
+  survey?: Partial<SurveyEdit>;
+  assignableTenants: TenantOption[];
+}>(), {
+  survey: undefined,
 });
 
-const tenantOptions = computed(() =>
-  assignableTenants.map(tenant => ({ label: tenant.shortname, value: tenant.id })),
+const emit = defineEmits<{
+  (event: 'submit:form', form: InertiaForm<SurveyFormData>): void;
+}>();
+
+const isEditing = computed(() => Boolean(props.survey?.id));
+const activeLocale = ref<SurveyLocale>('lt');
+
+const form = useForm<SurveyFormData>({
+  tenant_id: props.survey?.tenant_id ?? pickDefaultTenantId(props.assignableTenants),
+  name: emptyLocalizedText(props.survey?.name),
+  description: emptyLocalizedText(props.survey?.description),
+  welcome_text: emptyLocalizedText(props.survey?.welcome_text),
+  starts_at: props.survey?.starts_at ?? null,
+  ends_at: props.survey?.ends_at ?? null,
+  is_anonymous: props.survey?.is_anonymous ?? true,
+  is_listed: props.survey?.is_listed ?? false,
+});
+
+const startsAtDate = ref<Date | null>(parseDate(form.starts_at));
+const endsAtDate = ref<Date | null>(parseDate(form.ends_at));
+
+function onStartsAtChange(date: Date | null): void {
+  startsAtDate.value = date;
+  form.starts_at = date ? toNaiveDateTimeString(date) : null;
+}
+
+function onEndsAtChange(date: Date | null): void {
+  endsAtDate.value = date;
+  form.ends_at = date ? toNaiveDateTimeString(date) : null;
+}
+
+const pageTitle = computed(() =>
+  form.name[activeLocale.value].trim()
+  || form.name.lt.trim()
+  || (isEditing.value ? $t('Apklausa') : $t('surveys.actions.create')),
 );
 
-// Bridge: SingleSelect operates on full objects, form stores tenant_id for server submission
-const selectedTenant = computed({
-  get: () => tenantOptions.value.find(t => t.value === form.tenant_id) ?? null,
-  set: (val: { label: string; value: number } | null) => {
-    form.tenant_id = val?.value ?? null;
-  },
-});
+const barTitle = computed(() =>
+  isEditing.value
+    ? (props.survey?.name?.lt || props.survey?.name?.en || $t('Apklausa'))
+    : $t('surveys.actions.create'),
+);
+
+const missingLocaleCounts = computed(() => ({
+  lt: form.name.lt.trim() === '' ? 1 : 0,
+  en: form.name.en.trim() === '' ? 1 : 0,
+}));
+
+const fieldIds = {
+  'name.lt': 'survey-name',
+  'name.en': 'survey-name',
+  'description.lt': 'survey-description',
+  'description.en': 'survey-description',
+  'welcome_text.lt': 'survey-welcome-text',
+  'welcome_text.en': 'survey-welcome-text',
+  'tenant_id': 'survey-tenant',
+  'starts_at': 'survey-starts-at',
+  'ends_at': 'survey-ends-at',
+};
+
+function submit(): void {
+  emit('submit:form', form);
+}
 </script>

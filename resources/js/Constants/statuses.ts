@@ -1,4 +1,4 @@
-import { DocumentStatus, GoalStatus, InstitutionActivityStatus, LearningImportance, LearningStepKind, MailingListMode, MailingListSyncStatus, SupportRequestStatus, VoteValue } from '@/Types/enums';
+import { ApprovalDecision, DocumentStatus, GoalStatus, InstitutionActivityStatus, LearningImportance, LearningStepKind, MailingListMode, MailingListSyncStatus, SupportRequestStatus, SurveyStatus, VoteValue } from '@/Types/enums';
 
 export type StatusRole = 'neutral' | 'info' | 'progress' | 'attention' | 'success' | 'danger';
 
@@ -227,4 +227,19 @@ export function statusFor<K extends string, T extends StatusPresentation>(map: R
 /** A discussion topic: only a closed one carries a badge. */
 export const discussionTopicStatuses = {
   closed: status('discussions.topic.closed', 'success'),
+};
+
+export const surveyStatuses: Record<SurveyStatus, StatusPresentation> = {
+  [SurveyStatus.Draft]: status('surveys.status.draft', 'neutral'),
+  [SurveyStatus.PendingApproval]: status('surveys.status.pending_approval', 'attention'),
+  [SurveyStatus.Approved]: status('surveys.status.approved', 'success'),
+  [SurveyStatus.Rejected]: status('surveys.status.rejected', 'danger'),
+  [SurveyStatus.Active]: status('surveys.status.active', 'progress'),
+  [SurveyStatus.Closed]: status('surveys.status.closed', 'neutral'),
+};
+
+export const approvalDecisionStatuses: Record<ApprovalDecision, StatusPresentation> = {
+  [ApprovalDecision.Approved]: status('Patvirtinta', 'success'),
+  [ApprovalDecision.Rejected]: status('Atmesta', 'danger'),
+  [ApprovalDecision.Cancelled]: status('Atšaukta', 'neutral'),
 };

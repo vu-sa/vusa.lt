@@ -1,26 +1,27 @@
 <template>
-  <PageContent :title="template.title" :heading-icon="ListChecks">
-    <UpsertModelLayout>
-      <SurveyQuestionTemplateForm
-        :template="template"
-        :assignable-tenants="assignableTenants"
-        :question-types="questionTypes"
-        @submit:form="(form) => form.patch(route('surveyQuestionTemplates.update', template.id), { preserveScroll: true })"
-      />
-    </UpsertModelLayout>
-  </PageContent>
+  <SurveyQuestionTemplateForm
+    :template
+    :assignable-tenants
+    :question-types
+    :can-share-globally
+    @submit:form="handleSubmit"
+  />
 </template>
 
 <script setup lang="ts">
-import { ListChecks } from 'lucide-vue-next';
+import type { InertiaForm } from '@inertiajs/vue3';
 
-import PageContent from '@/Components/Layouts/AdminContentPage.vue';
-import UpsertModelLayout from '@/Components/Layouts/FormUpsertLayout.vue';
-import SurveyQuestionTemplateForm from '@/Components/AdminForms/SurveyQuestionTemplateForm.vue';
+import SurveyQuestionTemplateForm, { type TemplateFormData } from '@/Components/AdminForms/SurveyQuestionTemplateForm.vue';
+import type { QuestionTypeOption, TemplateEdit, TenantOption } from '@/Components/Surveys';
 
-defineProps<{
-  template: Record<string, any>;
-  assignableTenants: App.Entities.Tenant[];
-  questionTypes: { value: string; label: string; hasOptions: boolean }[];
+const props = defineProps<{
+  template: TemplateEdit;
+  assignableTenants: TenantOption[];
+  questionTypes: QuestionTypeOption[];
+  canShareGlobally: boolean;
 }>();
+
+function handleSubmit(form: InertiaForm<TemplateFormData>): void {
+  form.patch(route('surveyQuestionTemplates.update', props.template.id));
+}
 </script>

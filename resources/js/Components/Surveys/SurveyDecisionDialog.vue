@@ -1,0 +1,161 @@
+<template>
+  <Dialog :open @update:open="emit('update:open', $event)">
+    <DialogContent class="max-w-lg" data-slot="survey-decision-dialog">
+      <DialogHeader>
+        <DialogTitle>{{ $t('surveys.approval.dialog_title') }}</DialogTitle>
+        <DialogDescription>
+          {{ $t('surveys.approval.dialog_description', { name: surveyName }) }}
+        </DialogDescription>
+      </DialogHeader>
+
+      <div class="flex flex-col gap-4">
+        <FormSegmentedControl
+          v-model="decision"
+          :options="decisionOptions"
+          :label="$t('surveys.approval.decision_label')"
+          test-id-prefix="survey-decision"
+        />
+
+        <p class="text-sm text-muted-foreground">
+          {{ decision === 'approved' ? $t('surveys.approval.approve_hint') : $t('surveys.approval.reject_hint') }}
+        </p>
+
+        <FormFieldWrapper
+          id="survey-decision-notes"
+          :label="decision === 'rejected' ? $t('surveys.approval.reject_notes_label') : $t('surveys.approval.notes_label')"
+          :required="decision === 'rejected'"
+          :error="notesError"
+        >
+          <Textarea
+            id="survey-decision-notes"
+            v-model="notes"
+            variant="surface"
+            rows="3"
+            :placeholder="decision === 'rejected' ? $t('surveys.approval.reject_notes_placeholder') : $t('surveys.approval.notes_placeholder')"
+            @input="notesError = undefined"
+          />
+        </FormFieldWrapper>
+
+        <div class="flex justify-end gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            voice="sentence"
+            class="pointer-coarse:h-11"
+            @click="emit('update:open', false)"
+          >
+            {{ $t('Atšaukti') }}
+          </Button>
+          <Button
+            type="button"
+            :variant="decision === 'rejected' ? 'destructive' : 'brand'"
+            class="pointer-coarse:h-11"
+            :disabled="processing"
+            data-testid="survey-decision-submit"
+            @click="submit"
+          >
+            <Check v-if="decision === 'approved'" aria-hidden="true" />
+            <X v-else aria-hidden="true" />
+            {{ decision === 'approved' ? $t('surveys.actions.approve') : $t('surveys.actions.reject') }}
+          </Button>
+        </div>
+      </div>
+    </DialogContent>
+  </Dialog>
+</template>
+
+<script setup lang="ts">
+import { router } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
+import { Check, X } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
+
+import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import { FormSegmentedControl, type FormSegmentOption } from '@/Components/Patterns';
+import { Button } from '@/Components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
+import { Textarea } from '@/Components/ui/textarea';
+import { statusRoleClasses } from '@/Constants/statuses';
+
+export type SurveyDecisionChoice = 'approved' | 'rejected';
+
+const props = withDefaults(defineProps<{
+  open: boolean;
+  surveyId: string;
+  surveyName: string;
+  initialDecision?: SurveyDecisionChoice;
+}>(), {
+  initialDecision: 'approved',
+});
+
+const emit = defineEmits<{
+  'update:open': [open: boolean];
+  'done': [];
+}>();
+
+const decision = ref<SurveyDecisionChoice>(props.initialDecision);
+const notes = ref('');
+const notesError = ref<string | undefined>(undefined);
+const processing = ref(false);
+
+watch(() => props.open, (isOpen) => {
+  if (isOpen) {
+    decision.value = props.initialDecision;
+    notes.value = '';
+    notesError.value = undefined;
+  }
+});
+
+watch(decision, () => {
+  notesError.value = undefined;
+});
+
+const decisionOptions = computed<FormSegmentOption<SurveyDecisionChoice>[]>(() => [
+  {
+    value: 'approved',
+    label: $t('surveys.actions.approve'),
+    icon: Check,
+    activeClass: statusRoleClasses.success,
+  },
+  {
+    value: 'rejected',
+    label: $t('surveys.actions.reject'),
+    icon: X,
+    activeClass: statusRoleClasses.danger,
+  },
+]);
+
+function submit(): void {
+  const trimmedNotes = notes.value.trim();
+
+  if (decision.value === 'rejected' && trimmedNotes === '') {
+    notesError.value = $t('surveys.approval.reject_notes_required');
+    return;
+  }
+
+  processing.value = true;
+
+  router.post(route('approvals.store'), {
+    approvable_type: 'survey',
+    approvable_id: props.surveyId,
+    decision: decision.value,
+    notes: trimmedNotes || null,
+    step: 1,
+  }, {
+    preserveScroll: true,
+    onSuccess: () => {
+      emit('update:open', false);
+      emit('done');
+    },
+    onFinish: () => {
+      processing.value = false;
+    },
+  });
+}
+</script>

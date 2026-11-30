@@ -34,7 +34,7 @@ import {
   UserX,
 } from '@lucide/vue';
 
-import { DocumentStatus, GoalStatus, InstitutionActivityStatus, LearningImportance, LearningStepKind, MailingListMode, MailingListSyncStatus, SupportRequestStatus, VoteValue } from '@/Types/enums';
+import { ApprovalDecision, DocumentStatus, GoalStatus, InstitutionActivityStatus, LearningImportance, LearningStepKind, MailingListMode, MailingListSyncStatus, SupportRequestStatus, SurveyStatus, VoteValue } from '@/Types/enums';
 
 import * as data from './statuses';
 
@@ -206,4 +206,19 @@ function withIcon(presentation: data.StatusPresentation, icon: LucideIcon): Stat
 
 export const discussionTopicStatuses = {
   closed: withIcon(data.discussionTopicStatuses.closed, CircleCheck),
+};
+
+export const surveyStatuses: Record<SurveyStatus, StatusPresentation> = {
+  [SurveyStatus.Draft]: withIcon(data.surveyStatuses[SurveyStatus.Draft], FilePenLine),
+  [SurveyStatus.PendingApproval]: withIcon(data.surveyStatuses[SurveyStatus.PendingApproval], Clock3),
+  [SurveyStatus.Approved]: withIcon(data.surveyStatuses[SurveyStatus.Approved], CircleCheck),
+  [SurveyStatus.Rejected]: withIcon(data.surveyStatuses[SurveyStatus.Rejected], CircleX),
+  [SurveyStatus.Active]: withIcon(data.surveyStatuses[SurveyStatus.Active], CircleDot),
+  [SurveyStatus.Closed]: withIcon(data.surveyStatuses[SurveyStatus.Closed], CircleSlash),
+};
+
+export const approvalDecisionStatuses: Record<ApprovalDecision, StatusPresentation> = {
+  [ApprovalDecision.Approved]: withIcon(data.approvalDecisionStatuses[ApprovalDecision.Approved], CircleCheck),
+  [ApprovalDecision.Rejected]: withIcon(data.approvalDecisionStatuses[ApprovalDecision.Rejected], CircleX),
+  [ApprovalDecision.Cancelled]: withIcon(data.approvalDecisionStatuses[ApprovalDecision.Cancelled], Ban),
 };

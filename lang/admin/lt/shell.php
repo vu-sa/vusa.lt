@@ -215,7 +215,7 @@ return [
         'registracija_nariai' => 'Naujų narių prašymai',
         'registracija_atstovai' => 'Naujų studentų atstovų prašymai',
         'formos' => 'Anketos ir jų atsakymai',
-        'apklausos' => 'Renk ir teik apklausas tvirtinti',
+        'apklausos' => 'Ruošk ir teik apklausas tvirtinti',
         'klausimu_bankas' => 'Kurk daugkartinius apklausų klausimus',
         'roles' => 'Ką pareigybės daro ir kokias teises tam turi',
         'leidimai' => 'Atskiri sistemos leidimai',

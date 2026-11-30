@@ -190,6 +190,7 @@ export function getModelEnumKey(data: NotificationData): keyof typeof ModelEnum 
     Comment: 'COMMENT',
     Duty: 'DUTY',
     Form: 'FORM',
+    Survey: 'SURVEY',
     User: 'USER',
     Institution: 'INSTITUTION',
   };
@@ -518,6 +519,8 @@ export function getNotificationCategoryTag(notification: Notification): string {
         return $t('Narys');
       case 'FORM':
         return $t('Forma');
+      case 'SURVEY':
+        return $t('Apklausa');
       case 'INSTITUTION':
         return $t('Institucija');
     }

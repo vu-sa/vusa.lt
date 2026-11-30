@@ -1,146 +1,221 @@
 <template>
-  <AdminForm :model="form" label-placement="top" @submit:form="$emit('submit:form', form)" @delete="$emit('delete')">
-    <FormElement>
-      <template #title>
-        {{ $t('surveys.question_bank') }}
-      </template>
+  <FormPage
+    :title="pageTitle"
+    :bar-title
+    required-note
+    :back-href="route('surveyQuestionTemplates.index')"
+    :back-label="$t('surveys.question_bank')"
+    :processing="form.processing"
+    :dirty="form.isDirty"
+    :errors="formErrors"
+    :field-ids
+    :mode="isEditing ? 'edit' : 'create'"
+    :locale="activeLocale"
+    :available-locales="['lt', 'en']"
+    :missing-locale-counts
+    @update:locale="activeLocale = $event"
+    @submit="submit"
+  >
+    <SurveyQuestionFields
+      v-model="questionDraft"
+      :locale="activeLocale"
+      :question-types
+      :errors="formErrors"
+      id-prefix="template"
+    />
 
-      <FormFieldWrapper id="title" :label="$t('surveys.fields.title')" required :error="form.errors.title">
-        <Input id="title" v-model="form.title" />
-        <p class="mt-1 text-xs text-zinc-500">{{ $t('surveys.helpers.question_code') }}</p>
-      </FormFieldWrapper>
+    <template #aside>
+      <FormPanel :title="$t('surveys.sections.availability')" :icon="SlidersHorizontal">
+        <FormFieldWrapper
+          id="template-tenant"
+          :label="$t('surveys.fields.tenant')"
+          :required="!canShareGlobally"
+          :hint="canShareGlobally ? $t('surveys.helpers.global_template') : undefined"
+          :error="formErrors.tenant_id"
+        >
+          <NativeSelect
+            id="template-tenant"
+            v-model="tenantModel"
+            :options="tenantOptions"
+            :placeholder="canShareGlobally ? $t('surveys.all_tenants') : $t('forms.placeholders.select_tenant')"
+            :placeholder-selectable="canShareGlobally"
+            placeholder-value=""
+            :error="Boolean(formErrors.tenant_id)"
+            data-testid="template-tenant-select"
+          />
+        </FormFieldWrapper>
 
-      <FormFieldWrapper id="type" :label="$t('surveys.fields.type')" required :error="form.errors.type">
-        <Select v-model="form.type">
-          <SelectTrigger id="type">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem v-for="type in questionTypes" :key="type.value" :value="type.value">
-              {{ type.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </FormFieldWrapper>
+        <FormFieldWrapper
+          id="template-order"
+          :label="$t('surveys.fields.order')"
+          :error="formErrors.order"
+        >
+          <Input
+            id="template-order"
+            v-model.number="form.order"
+            type="number"
+            min="0"
+            variant="surface"
+          />
+        </FormFieldWrapper>
+      </FormPanel>
 
-      <FormFieldWrapper id="group_name" :label="$t('surveys.fields.group_name')" required :error="form.errors.group_name">
-        <MultiLocaleInput v-model:input="form.group_name" />
-      </FormFieldWrapper>
-
-      <FormFieldWrapper id="question" :label="$t('surveys.fields.question')" required :error="form.errors.question">
-        <MultiLocaleInput v-model:input="form.question" />
-      </FormFieldWrapper>
-
-      <FormFieldWrapper id="help" :label="$t('surveys.fields.help')" :error="form.errors.help">
-        <MultiLocaleInput v-model:input="form.help" />
-      </FormFieldWrapper>
-
-      <FormFieldWrapper id="tenant_id" :label="$t('surveys.fields.tenant')" :error="form.errors.tenant_id">
-        <SingleSelect
-          v-model="selectedTenant"
-          :options="tenantOptions"
-          label-field="label"
-          value-field="value"
+      <FormPanel :title="$t('surveys.fields.status')" :icon="CheckCircle2" flush>
+        <FormToggleRow
+          v-model="form.is_active"
+          :label="$t('surveys.fields.is_active')"
+          :hint="$t('surveys.helpers.template_active')"
         />
-        <p class="mt-1 text-xs text-zinc-500">{{ $t('surveys.helpers.global_template') }}</p>
-      </FormFieldWrapper>
-
-      <div class="flex items-center gap-4">
-        <div class="flex items-center gap-2">
-          <Switch id="is_required" v-model="form.is_required" />
-          <Label for="is_required">{{ $t('surveys.fields.is_required') }}</Label>
-        </div>
-        <div class="flex items-center gap-2">
-          <Switch id="is_active" v-model="form.is_active" />
-          <Label for="is_active">{{ $t('surveys.fields.is_active') }}</Label>
-        </div>
-      </div>
-    </FormElement>
-
-    <FormElement v-if="typeHasOptions">
-      <template #title>
-        {{ $t('surveys.fields.options') }}
-      </template>
-
-      <div v-for="(option, index) in form.options" :key="index" class="flex items-start gap-2">
-        <Input v-model="option.code" class="w-28" :placeholder="$t('surveys.fields.option_code')" />
-        <div class="flex-1">
-          <MultiLocaleInput v-model:input="option.label" />
-        </div>
-        <Button type="button" variant="ghost" size="icon" @click="form.options.splice(index, 1)">
-          <Trash2 class="size-4 text-red-600" />
-        </Button>
-      </div>
-
-      <Button type="button" variant="outline" size="sm" @click="addOption">
-        <Plus class="mr-1 size-4" />
-        {{ $t('surveys.actions.add_option') }}
-      </Button>
-    </FormElement>
-  </AdminForm>
+      </FormPanel>
+    </template>
+  </FormPage>
 </template>
 
 <script setup lang="ts">
+import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { useForm } from '@inertiajs/vue3';
-import { Plus, Trash2 } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { CheckCircle2, SlidersHorizontal } from '@lucide/vue';
+import { computed, ref } from 'vue';
 
-import MultiLocaleInput from '../FormItems/MultiLocaleInput.vue';
-
-import AdminForm from './AdminForm.vue';
-import FormElement from './FormElement.vue';
-import FormFieldWrapper from './FormFieldWrapper.vue';
-
-import { Button } from '@/Components/ui/button';
+import FormPage from '@/Components/Layouts/FormPage.vue';
+import { FormPanel, FormToggleRow } from '@/Components/Patterns';
+import {
+  emptyLocalizedText,
+  SurveyQuestionFields,
+  type AnswerOption,
+  type LocalizedText,
+  type QuestionDraft,
+  type QuestionTypeOption,
+  type SurveyLocale,
+  type TemplateEdit,
+  type TenantOption,
+} from '@/Components/Surveys';
 import { Input } from '@/Components/ui/input';
-import { Label } from '@/Components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { SingleSelect } from '@/Components/ui/single-select';
-import { Switch } from '@/Components/ui/switch';
+import { NativeSelect } from '@/Components/ui/native-select';
+import { SurveyQuestionType } from '@/Types/enums';
 
-const { template, assignableTenants, questionTypes } = defineProps<{
-  template: Record<string, any>;
-  assignableTenants: App.Entities.Tenant[];
-  questionTypes: { value: string; label: string; hasOptions: boolean }[];
-}>();
+import FormFieldWrapper from './FormFieldWrapper.vue';
+import { pickDefaultTenantId } from './TenantSelectField.vue';
 
-defineEmits<{
-  (event: 'submit:form', form: unknown): void;
-  (event: 'delete'): void;
-}>();
+export interface TemplateFormData {
+  tenant_id: number | null;
+  title: string;
+  type: SurveyQuestionType;
+  group_name: LocalizedText;
+  question: LocalizedText;
+  help: LocalizedText;
+  options: AnswerOption[];
+  is_required: boolean;
+  is_active: boolean;
+  order: number;
+}
 
-const form = useForm('SurveyQuestionTemplate', {
-  id: template.id ?? null,
-  tenant_id: template.tenant_id ?? null,
-  title: template.title ?? '',
-  type: template.type ?? questionTypes[0]?.value ?? 'T',
-  group_name: template.group_name ?? { lt: '', en: '' },
-  question: template.question ?? { lt: '', en: '' },
-  help: template.help ?? { lt: '', en: '' },
-  options: template.options ?? [],
-  is_required: template.is_required ?? false,
-  is_active: template.is_active ?? true,
-  order: template.order ?? 0,
+const props = withDefaults(defineProps<{
+  template?: Partial<TemplateEdit>;
+  assignableTenants: TenantOption[];
+  questionTypes: QuestionTypeOption[];
+  canShareGlobally: boolean;
+}>(), {
+  template: undefined,
 });
 
-const typeHasOptions = computed(
-  () => questionTypes.find(type => type.value === form.type)?.hasOptions ?? false,
-);
+const emit = defineEmits<{
+  (event: 'submit:form', form: InertiaForm<TemplateFormData>): void;
+}>();
 
-const tenantOptions = computed(() =>
-  assignableTenants.map(tenant => ({ label: tenant.shortname, value: tenant.id })),
-);
+const isEditing = computed(() => Boolean(props.template?.id));
+const activeLocale = ref<SurveyLocale>('lt');
 
-// Bridge: SingleSelect operates on full objects, form stores tenant_id for server submission
-const selectedTenant = computed({
-  get: () => tenantOptions.value.find(t => t.value === form.tenant_id) ?? null,
-  set: (val: { label: string; value: number } | null) => {
-    form.tenant_id = val?.value ?? null;
+const defaultTenantId = (): number | null => {
+  if (props.template && 'tenant_id' in props.template) {
+    return props.template.tenant_id ?? null;
+  }
+  return props.canShareGlobally ? null : pickDefaultTenantId(props.assignableTenants);
+};
+
+const form = useForm<TemplateFormData>({
+  tenant_id: defaultTenantId(),
+  title: props.template?.title ?? 'Q1',
+  type: props.template?.type ?? props.questionTypes[0]?.value ?? SurveyQuestionType.ShortText,
+  group_name: props.template?.group_name
+    ? emptyLocalizedText(props.template.group_name)
+    : { lt: 'Klausimai', en: '' },
+  question: emptyLocalizedText(props.template?.question),
+  help: emptyLocalizedText(props.template?.help),
+  options: (props.template?.options ?? []).map(option => ({
+    code: option.code ?? '',
+    label: emptyLocalizedText(option.label),
+  })),
+  is_required: props.template?.is_required ?? false,
+  is_active: props.template?.is_active ?? true,
+  order: props.template?.order ?? 0,
+});
+
+const formErrors = computed(() => form.errors as Record<string, string>);
+
+const questionDraft = computed<QuestionDraft>({
+  get: () => form,
+  set: (next) => {
+    form.title = next.title;
+    form.type = next.type;
+    form.group_name = next.group_name;
+    form.question = next.question;
+    form.help = next.help;
+    form.options = next.options;
+    form.is_required = next.is_required;
   },
 });
 
-const addOption = () => {
-  form.options.push({ code: `A${form.options.length + 1}`, label: { lt: '', en: '' } });
+const tenantOptions = computed(() =>
+  props.assignableTenants.map(tenant => ({ value: tenant.id, label: tenant.shortname })),
+);
+
+const tenantModel = computed<string | number>({
+  get: () => form.tenant_id ?? '',
+  set: (value) => {
+    form.tenant_id = value === '' ? null : Number(value);
+  },
+});
+
+const typeHasOptions = computed(() =>
+  props.questionTypes.find(type => type.value === form.type)?.hasOptions ?? false,
+);
+
+const pageTitle = computed(() =>
+  form.question[activeLocale.value].trim()
+  || form.question.lt.trim()
+  || (isEditing.value ? (props.template?.title ?? $t('surveys.question_bank')) : $t('surveys.new_template')),
+);
+
+const barTitle = computed(() =>
+  isEditing.value
+    ? (props.template?.question?.lt || props.template?.title || $t('surveys.question_bank'))
+    : $t('surveys.new_template'),
+);
+
+const missingLocaleCounts = computed(() => ({
+  lt: form.question.lt.trim() === '' ? 1 : 0,
+  en: form.question.en.trim() === '' ? 1 : 0,
+}));
+
+const fieldIds = {
+  'question.lt': 'template-question',
+  'question.en': 'template-question',
+  'type': 'template-type',
+  'help.lt': 'template-help',
+  'help.en': 'template-help',
+  'group_name.lt': 'template-group',
+  'group_name.en': 'template-group',
+  'title': 'template-title',
+  'tenant_id': 'template-tenant',
+  'order': 'template-order',
 };
+
+function submit(): void {
+  form.transform(data => ({
+    ...data,
+    options: typeHasOptions.value ? data.options : null,
+  }));
+  emit('submit:form', form);
+}
 </script>
