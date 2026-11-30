@@ -85,12 +85,19 @@ Atmestos apklausos puslapyje matoma tvirtintojo pastaba. Ankstesni sprendimai li
 |---|---|
 | Kurti, keisti ir teikti apklausas | Turintys apklausų teises savo padalinyje |
 | Tvirtinti | Einantys atsakomybę **Apklausų tvirtinimas** apklausos padalinyje |
-| Tvirtinti savo sukurtą ar pateiktą apklausą | Niekas, įskaitant platformos administratorius |
+| Tvirtinti bet kurią apklausą, įskaitant savo | Platformos administratorius (-ė) |
 | Kurti visiems padaliniams bendrus banko klausimus | Turintys apklausų teises visuose padaliniuose |
 | Ištrinti paskelbtą apklausą | Niekas: jos atsakymai lieka LimeSurvey |
 
 Apklausos puslapyje **Gali tvirtinti** rodo, kas gali priimti sprendimą. Sąraše nėra apklausos
-autoriaus ir to, kas ją pateikia. Jei jame nieko nėra, apklausos pateikti negalima.
+autoriaus ir to, kas ją pateikia. Jei jame nieko nėra, apklausą pateikti gali tik platformos
+administratorius (-ė). Administratoriams pranešimai ir užduotys apie apklausas nesiunčiami.
+
+### Autorius ir istorija {#istorija}
+
+Apklausos puslapyje ir sąraše rodoma, kas ją sukūrė, o filtras **Mano apklausos** palieka tik tavo.
+⋯ meniu **Pakeitimų istorija** rodo, kas ir kada keitė nuostatas bei klausimus, pateikė, patvirtino ar
+atmetė apklausą. Paskelbimas ir užbaigimas pažymimi kaip sistemos veiksmai.
 
 ## Pranešimai ir automatizavimas
 

@@ -24,7 +24,8 @@ class RequestSurveyApproval
             }
 
             $locked->submitted_by_id = $submitter->id;
-            if ($locked->getApproversForStep(1)->isEmpty()) {
+            // Super admins can decide but are not notified, so only they may submit with nobody to ask.
+            if (! $submitter->isSuperAdmin() && $locked->getApproversForStep(1)->isEmpty()) {
                 return __('surveys.flash.no_approver');
             }
 

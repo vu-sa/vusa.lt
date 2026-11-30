@@ -16,7 +16,7 @@ final class SurveyPresenter
 {
     /**
      * @param  LengthAwarePaginator<int, Survey>  $page
-     * @return array{data: list<array{id: string, name: string, tenant_id: int, tenant: string|null, status: SurveyStatus, question_count: int, created_at: string|null, deleted_at: string|null, can: array{view: bool, update: bool, delete: bool, restore: bool, forceDelete: bool}}>, meta: array{total: int, per_page: int, current_page: int, last_page: int, from: int|null, to: int|null}}
+     * @return array{data: list<array{id: string, name: string, tenant_id: int, tenant: string|null, author: string|null, status: SurveyStatus, question_count: int, created_at: string|null, deleted_at: string|null, can: array{view: bool, update: bool, delete: bool, restore: bool, forceDelete: bool}}>, meta: array{total: int, per_page: int, current_page: int, last_page: int, from: int|null, to: int|null}}
      */
     public static function index(LengthAwarePaginator $page, User $user): array
     {
@@ -27,6 +27,7 @@ final class SurveyPresenter
                 'name' => (string) $survey->name,
                 'tenant_id' => $survey->tenant_id,
                 'tenant' => $survey->tenant?->shortname,
+                'author' => $survey->createdBy?->name,
                 'status' => $survey->status,
                 'question_count' => (int) $survey->questions_count,
                 'created_at' => $survey->created_at?->toISOString(),
@@ -61,7 +62,7 @@ final class SurveyPresenter
      * @return array{
      *     id: string, tenant_id: int, tenant: array{id: int, shortname: string}|null,
      *     name: string, description: string, welcome_text: string, starts_at: string|null, ends_at: string|null, is_anonymous: bool, is_listed: bool,
-     *     status: SurveyStatus, submission: int, created_by_id: string|null, submitted_by_id: string|null, is_editable: bool, is_published: bool, can_approve: bool,
+     *     status: SurveyStatus, submission: int, author: array{id: string, name: string, profile_photo_path: string|null}|null, created_by_id: string|null, submitted_by_id: string|null, is_editable: bool, is_published: bool, can_approve: bool,
      *     approvers: list<array{id: string, name: string, profile_photo_path: string|null}>|null,
      *     limesurvey_survey_id: int|null, limesurvey_url: string|null, sync_status: string|null, sync_error_message: string|null,
      *     response_stats: array{completed: int, incomplete: int, total: int}|null, stats_synced_at: string|null,
@@ -89,6 +90,7 @@ final class SurveyPresenter
             'is_listed' => $survey->is_listed,
             'status' => $survey->status,
             'submission' => $survey->submission,
+            'author' => $survey->createdBy === null ? null : self::person($survey->createdBy),
             'created_by_id' => $survey->created_by_id,
             'submitted_by_id' => $survey->submitted_by_id,
             'is_editable' => $survey->isEditable(),
@@ -129,11 +131,13 @@ final class SurveyPresenter
             default => null,
         };
 
-        return $users?->map(fn (User $user): array => [
-            'id' => $user->id,
-            'name' => $user->name,
-            'profile_photo_path' => $user->profile_photo_path,
-        ])->values()->all();
+        return $users?->map(self::person(...))->values()->all();
+    }
+
+    /** @return array{id: string, name: string, profile_photo_path: string|null} */
+    private static function person(User $user): array
+    {
+        return ['id' => $user->id, 'name' => $user->name, 'profile_photo_path' => $user->profile_photo_path];
     }
 
     /** @return array{id: string, tenant_id: int, name: array{lt: string, en: string}, description: array{lt: string, en: string}, welcome_text: array{lt: string, en: string}, starts_at: string|null, ends_at: string|null, is_anonymous: bool, is_listed: bool} */

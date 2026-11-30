@@ -58,10 +58,16 @@ return [
         'order' => 'Order',
     ],
 
+    'filters' => [
+        'mine' => 'My surveys',
+    ],
+
     'facts' => [
         'approvers' => 'Can approve',
         'no_approvers' => 'Nobody can approve it',
-        'no_approvers_hint' => 'Nobody else in this unit holds the “Survey approval” responsibility. Ask a platform administrator.',
+        'no_approvers_hint' => 'Nobody else in this unit holds the “Survey approval” responsibility. Ask a platform administrator to assign it, or to submit and approve the survey.',
+        'no_approvers_hint_admin' => 'Nobody in this unit holds the “Survey approval” responsibility. As a platform administrator you can submit and approve this survey, but nobody will be notified.',
+        'author' => 'Author',
         'period' => 'Period',
         'no_period' => 'Not set',
         'from_date' => 'From :date',

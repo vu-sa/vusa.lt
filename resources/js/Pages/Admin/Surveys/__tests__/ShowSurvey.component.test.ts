@@ -68,6 +68,7 @@ function makeSurvey(overrides: Partial<SurveyDetail> = {}): SurveyDetail {
     is_editable: true,
     is_published: false,
     can_approve: false,
+    author: { id: 'user-1', name: 'Autorė Autorienė', profile_photo_path: null },
     approvers: [],
     limesurvey_survey_id: null,
     limesurvey_url: null,

@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property string $id
@@ -129,6 +130,19 @@ class Survey extends Model implements Approvable
         return $this->isEditable() && $this->limesurvey_survey_id === null;
     }
 
+    public function getActivitylogOptions(): LogOptions
+    {
+        return $this->defaultActivitylogOptions()
+            ->logOnly(['status', 'submitted_by_id', 'limesurvey_url'])
+            ->useAttributeRawValues($this->translatable);
+    }
+
+    /** The questions as text, so the history shows what changed in the list that is saved as a whole. */
+    public function questionOutline(): string
+    {
+        return $this->questions()->get()->map(fn (SurveyQuestion $question): string => $question->outline())->implode("\n");
+    }
+
     public function onApprovalComplete(ApprovalDecision $decision, int $step): void
     {
         match ($decision) {
@@ -170,9 +184,10 @@ class Survey extends Model implements Approvable
         return $this->status === SurveyStatus::PendingApproval;
     }
 
+    /** Super admins decide on any survey, their own included, but are never asked: see getApproversForStep(). */
     public function canBeApprovedBy(User $user, ?int $step = null, ?ApprovalDecision $decision = null): bool
     {
         return $this->status === SurveyStatus::PendingApproval
-            && $this->getApproversForStep($step ?? 1)->contains('id', $user->id);
+            && ($user->isSuperAdmin() || $this->getApproversForStep($step ?? 1)->contains('id', $user->id));
     }
 }

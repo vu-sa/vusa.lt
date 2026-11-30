@@ -31,6 +31,10 @@ class SurveyReviewTaskSynchronizer
             $approvers = $locked->getApproversForStep(1);
             $tasks = $locked->tasks()->where('action_type', ActionType::Approval)->whereNull('completed_at')->get();
 
+            if ($tasks->isEmpty() && $approvers->isEmpty()) {
+                return;
+            }
+
             if ($tasks->isEmpty()) {
                 $this->handler->create(CreateTaskData::approval(
                     name: __('Patvirtinti arba atmesti').': '.$locked->getApprovalDisplayName(),

@@ -17,6 +17,7 @@ use App\Services\ApprovalService;
 use App\Services\Notifications\NotificationAudience;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
+use App\Tasks\Synchronizers\SurveyReviewTaskSynchronizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
@@ -202,12 +203,10 @@ test('a draft cannot receive a decision', function (): void {
     expect($this->survey->approvals()->exists())->toBeFalse();
 });
 
-test('the author, the submitter and an unassigned super admin cannot decide', function (): void {
-    $author = makeAdminUser($this->tenant);
+test('the author, the submitter and a plain editor cannot decide', function (): void {
+    $author = makeSurveyApprover($this->tenant);
     $submitter = makeSurveyApprover($this->tenant);
-    $unassignedAdmin = makeAdminUser($this->tenant);
     $reader = makeSurveySubmitter($this->tenant);
-    grantPurpose($author->current_duties()->firstOrFail(), ResponsibilityPurpose::SurveyApproval);
     makeSurveyApprover($this->tenant);
 
     $this->survey->forceFill([
@@ -216,24 +215,75 @@ test('the author, the submitter and an unassigned super admin cannot decide', fu
         'submitted_by_id' => $submitter->id,
     ])->save();
 
-    foreach ([$author, $submitter, $unassignedAdmin, $reader] as $actor) {
+    foreach ([$author, $submitter, $reader] as $actor) {
         expect(fn () => $this->approvals->approve($this->survey, $actor, ApprovalDecision::Approved, submission: $this->survey->submission))
             ->toThrow(InvalidArgumentException::class);
     }
 
-    asUser($author)->post(route('approvals.resolve'), [
-        'approvable_type' => 'survey',
-        'approvable_ids' => [$this->survey->id],
-    ])->assertRedirect()->assertSessionHas('error');
-
-    asUser($author)->post(route('approvals.bulkStore'), [
-        'approvable_type' => 'survey',
-        'approvable_ids' => [$this->survey->id],
-        'decision' => 'approved',
-    ])->assertRedirect()->assertSessionHas('error');
-
     expect($this->survey->approvals()->exists())->toBeFalse();
     Queue::assertNotPushed(PublishSurveyToLimeSurveyJob::class);
+});
+
+test('a super admin can submit with nobody to ask and approve their own survey', function (): void {
+    $admin = makeAdminUser($this->tenant);
+    $this->survey->forceFill(['created_by_id' => $admin->id])->save();
+
+    asUser($admin)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+    asUser($admin)->post(route('approvals.store'), [
+        'approvable_type' => 'survey',
+        'approvable_id' => $this->survey->id,
+        'decision' => 'approved',
+        'submission' => 1,
+    ])->assertSessionHas('success');
+
+    expect($this->survey->fresh()->status)->toBe(SurveyStatus::Approved);
+    Queue::assertPushed(PublishSurveyToLimeSurveyJob::class, 1);
+});
+
+test('super admins are never asked to review', function (): void {
+    $admin = makeAdminUser($this->tenant);
+    $approver = makeSurveyApprover($this->tenant);
+
+    asUser(makeSurveySubmitter($this->tenant))->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+
+    expect($this->survey->tasks()->sole()->users->modelKeys())->toBe([$approver->id]);
+    Notification::assertNotSentTo($admin, ApprovalRequestedNotification::class);
+});
+
+test('reconciling a survey nobody can be asked about creates no empty task', function (): void {
+    $this->survey->forceFill(['status' => SurveyStatus::PendingApproval])->save();
+
+    app(SurveyReviewTaskSynchronizer::class)->reconcileAll();
+
+    expect($this->survey->tasks()->exists())->toBeFalse();
+});
+
+test('the history shows the questions, the submission and the decision with who made them', function (): void {
+    $submitter = makeSurveySubmitter($this->tenant);
+    $approver = makeSurveyApprover($this->tenant);
+    $question = fn (string $text): array => ['title' => 'Q1', 'type' => 'S', 'group_name' => ['lt' => 'Grupė'], 'question' => ['lt' => $text]];
+
+    asUser($submitter)->put(route('surveys.syncQuestions', $this->survey), ['questions' => [$question('Pirma versija?')]])->assertSessionHasNoErrors();
+    asUser($submitter)->put(route('surveys.syncQuestions', $this->survey), ['questions' => [$question('Pirma versija?')]])->assertSessionHasNoErrors();
+    asUser($submitter)->post(route('surveys.requestApproval', $this->survey));
+    asUser($approver)->post(route('approvals.store'), [
+        'approvable_type' => 'survey', 'approvable_id' => $this->survey->id, 'decision' => 'approved', 'submission' => 1,
+    ])->assertSessionHas('success');
+
+    $items = collect(asUser($submitter)->getJson(route('api.v1.admin.activityLog.index', ['subjectType' => 'survey', 'subjectId' => $this->survey->id]))
+        ->assertOk()->json('data'));
+    $changes = $items->flatMap(fn (array $item): array => array_map(
+        fn (array $change): array => [...$change, 'causer' => $item['causer']['id'] ?? null],
+        $item['changes'],
+    ));
+
+    expect($changes->where('key', 'questions'))->toHaveCount(1)
+        ->and($changes->firstWhere('key', 'questions')['new_display'])->toContain('Pirma versija?')
+        ->and($changes->firstWhere('key', 'questions')['causer'])->toBe($submitter->id)
+        ->and($changes->where('key', 'status')->pluck('causer', 'new_display')->all())->toBe([
+            'Patvirtinta' => $approver->id,
+            'Laukia patvirtinimo' => $submitter->id,
+        ]);
 });
 
 test('a reviewer can only decide on surveys individually', function (string $endpoint, array $decision): void {

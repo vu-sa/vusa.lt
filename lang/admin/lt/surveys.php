@@ -58,10 +58,16 @@ return [
         'order' => 'Eiliškumas',
     ],
 
+    'filters' => [
+        'mine' => 'Mano apklausos',
+    ],
+
     'facts' => [
         'approvers' => 'Gali tvirtinti',
         'no_approvers' => 'Nėra kam tvirtinti',
-        'no_approvers_hint' => 'Šiame padalinyje niekas kitas neina atsakomybės „Apklausų tvirtinimas“. Kreipkis į platformos administratorių.',
+        'no_approvers_hint' => 'Šiame padalinyje niekas kitas neina atsakomybės „Apklausų tvirtinimas“. Kreipkis į platformos administratorių – galima paskirti atsakomybę arba apklausą pateikti ir patvirtinti administratoriaus teisėmis.',
+        'no_approvers_hint_admin' => 'Šiame padalinyje niekas neina atsakomybės „Apklausų tvirtinimas“. Platformos administratoriaus teisėmis gali pateikti ir patvirtinti šią apklausą, tačiau niekas nebus informuotas.',
+        'author' => 'Autorius (-ė)',
         'period' => 'Laikotarpis',
         'no_period' => 'Nenurodytas',
         'from_date' => 'Nuo :date',

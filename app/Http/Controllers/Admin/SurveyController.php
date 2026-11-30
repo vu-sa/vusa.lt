@@ -77,7 +77,7 @@ class SurveyController extends AdminController
     #[Authorize('view', 'survey')]
     public function show(Request $request, Survey $survey, LimeSurveyClient $client): Response
     {
-        $survey->loadMissing(['tenant', 'questions', 'approvals.user']);
+        $survey->loadMissing(['tenant', 'createdBy', 'questions', 'approvals.user']);
         $templates = $request->user()->can('update', $survey)
             ? SurveyQuestionTemplate::query()->availableTo($survey->tenant_id)->orderBy('order')->get()
             : collect();

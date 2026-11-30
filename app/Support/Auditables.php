@@ -24,6 +24,7 @@ use App\Models\Problem;
 use App\Models\Reservation;
 use App\Models\Role;
 use App\Models\Step;
+use App\Models\Survey;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Vote;
@@ -64,6 +65,7 @@ class Auditables
         'user' => User::class,
         'tenant' => Tenant::class,
         'mailing_list' => MailingList::class,
+        'survey' => Survey::class,
     ];
 
     /**

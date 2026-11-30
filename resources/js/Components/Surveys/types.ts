@@ -47,6 +47,7 @@ export interface SurveyRow {
   id: string;
   name: string;
   tenant_id: number;
+  author: string | null;
   tenant: string | null;
   status: SurveyStatus;
   question_count: number;
@@ -106,6 +107,7 @@ export interface SurveyDetail extends Omit<SurveyEdit, 'name' | 'description' | 
   tenant: { id: number; shortname: string } | null;
   status: SurveyStatus;
   submission: number;
+  author: { id: string; name: string; profile_photo_path: string | null } | null;
   created_by_id: string | null;
   submitted_by_id: string | null;
   is_editable: boolean;

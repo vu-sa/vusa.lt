@@ -19,7 +19,7 @@ trait ListsSurveys
     private function surveyIndexQuery(IndexSurveyRequest $request): Builder
     {
         return $this->applyTanstackFilters(
-            Survey::query()->with('tenant')->withCount('questions'),
+            Survey::query()->with(['tenant', 'createdBy:id,name'])->withCount('questions'),
             $request,
             app(TanstackTableService::class),
             ['name'],

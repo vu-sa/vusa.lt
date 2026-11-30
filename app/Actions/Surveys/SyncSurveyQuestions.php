@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Enums\ActivityEvent;
 
 class SyncSurveyQuestions
 {
@@ -45,8 +46,18 @@ class SyncSurveyQuestions
                 ];
             }
 
+            $before = $locked->questionOutline();
+
             $locked->questions()->delete();
             $locked->questions()->createMany($questionsToCreate);
+
+            $after = $locked->questionOutline();
+
+            if ($before !== $after) {
+                activity()->performedOn($locked)->causedBy($actor)->event(ActivityEvent::Updated)
+                    ->withChanges(['attributes' => ['questions' => $after], 'old' => ['questions' => $before]])
+                    ->log('updated');
+            }
         });
     }
 }

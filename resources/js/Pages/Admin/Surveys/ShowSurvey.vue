@@ -3,6 +3,7 @@
     <RecordPage
       v-model:section="currentSection"
       section-query-key="tab"
+      :history-subject="{ type: 'survey', id: survey.id }"
       :title="survey.name || $t('Be pavadinimo')"
       :entity-type="ModelEnum.SURVEY"
       :status="surveyStatuses[survey.status]"
@@ -13,6 +14,10 @@
       actions-beside-title
       @action="handleRecordAction"
     >
+      <template v-if="survey.author" #fact-author>
+        <UsersFactList :users="[survey.author]" />
+      </template>
+
       <template v-if="survey.approvers" #fact-approvers>
         <UsersFactList v-if="survey.approvers.length > 0" :users="survey.approvers" :inline-limit="2" />
         <div v-else data-testid="no-approvers">
@@ -20,7 +25,7 @@
             {{ $t('surveys.facts.no_approvers') }}
           </p>
           <p class="mt-0.5 text-xs font-normal text-muted-foreground">
-            {{ $t('surveys.facts.no_approvers_hint') }}
+            {{ isSuperAdmin ? $t('surveys.facts.no_approvers_hint_admin') : $t('surveys.facts.no_approvers_hint') }}
           </p>
         </div>
       </template>
@@ -236,7 +241,7 @@
 </template>
 
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
@@ -299,6 +304,8 @@ const questionsState = useSurveyQuestions({
     currentSection.value = 'questions';
   },
 });
+
+const isSuperAdmin = computed(() => Boolean(usePage().props.auth?.user?.isSuperAdmin));
 
 const currentSection = ref(questionsState.restoredFromDraft.value ? 'questions' : 'summary');
 const { leaveDialogOpen } = questionsState;
@@ -365,6 +372,10 @@ const recordFacts = computed<RecordFact[]>(() => {
       value: String(props.survey.questions.length),
     },
   );
+
+  if (props.survey.author) {
+    list.push({ key: 'author', label: $t('surveys.facts.author') });
+  }
 
   if (props.survey.approvers) {
     list.push({ key: 'approvers', label: $t('surveys.facts.approvers') });

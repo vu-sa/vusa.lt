@@ -32,6 +32,18 @@ test('filters surveys and leaves deleted ones to the trash', function (): void {
         ->assertJsonPath('data.items.0.id', $deleted->id);
 });
 
+test('lists only the surveys of the chosen author', function (): void {
+    $mine = Survey::factory()->for($this->tenant)->create();
+    $mine->createdBy()->associate($this->admin)->save();
+    Survey::factory()->for($this->tenant)->create();
+
+    asUser($this->admin)->getJson(route('api.v1.admin.surveys.index', ['filters' => json_encode(['created_by_id' => [$this->admin->id]])]))
+        ->assertOk()
+        ->assertJsonPath('data.total', 1)
+        ->assertJsonPath('data.items.0.id', $mine->id)
+        ->assertJsonPath('data.items.0.author', $this->admin->name);
+});
+
 test('lists shared question templates', function (): void {
     $shared = SurveyQuestionTemplate::factory()->create();
 

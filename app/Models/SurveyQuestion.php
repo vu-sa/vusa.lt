@@ -47,6 +47,22 @@ class SurveyQuestion extends Model
         ];
     }
 
+    public function outline(): string
+    {
+        $text = implode(' / ', array_filter($this->getTranslations('question')));
+        $group = $this->getTranslation('group_name', 'lt', false);
+        $options = implode('; ', array_map(
+            fn (array $option): string => implode(' / ', array_filter($option['label'])),
+            $this->normalizedOptions(),
+        ));
+        $help = implode(' / ', array_filter($this->getTranslations('help')));
+
+        return ($this->order + 1).". {$text}".($this->is_required ? ' *' : '')
+            ." [{$this->type->label()}, {$group}]"
+            .($help !== '' ? " ({$help})" : '')
+            .($options !== '' ? ": {$options}" : '');
+    }
+
     public function survey(): BelongsTo
     {
         return $this->belongsTo(Survey::class);

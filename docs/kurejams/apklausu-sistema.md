@@ -45,7 +45,7 @@ atsirado, todėl banko pakeitimai apklausos nekeičia.
 ## Kelias nuo juodraščio iki atsakymų {#kelias}
 
 1. **Juodraštis.** Keisti galima tik juodraštį arba atmestą apklausą (`Survey::isEditable()`).
-2. **Teikimas** (`RequestSurveyApproval`). Reikia bent vieno klausimo ir bent vieno tvirtintojo.
+2. **Teikimas** (`RequestSurveyApproval`). Reikia bent vieno klausimo ir bent vieno tvirtintojo (administratoriui tvirtintojo nereikia).
    Padidinamas `submission` numeris, ankstesni sprendimai pažymimi atšauktais, tvirtintojai gauna
    užduotį ir pranešimą.
 3. **Sprendimas** (`ApprovalService::approve()`). Apklausos eilutė užrakinama ir palyginamas
@@ -59,13 +59,23 @@ atsirado, todėl banko pakeitimai apklausos nekeičia.
 
 Tvirtintojus nustato atsakomybės paskirtis `ResponsibilityPurpose::SurveyApproval`, o ne leidimas.
 `GetSurveyApprovers` paima šiandien tą atsakomybę einančius žmones apklausos padalinyje ir atmeta
-autorių bei teikėją. Tai galioja ir platformos administratoriams.
+autorių bei teikėją. Jie gauna užduotį ir pranešimą.
+
+Platformos administratoriai gali patvirtinti bet kurią apklausą, įskaitant savo
+(`Survey::canBeApprovedBy()`), bet niekada nėra kviečiami. Todėl apklausą be tvirtintojų gali pateikti
+tik administratorius: kito žmogaus pateikta liktų nepastebėta.
 
 Apklausos puslapyje **Gali tvirtinti** rodomas tas pats sąrašas. Juodraštyje jis skaičiuojamas taip,
 lyg apklausą teiktų ją atsivertęs žmogus. Kai tvirtintojai pasikeičia, atviras užduotis perskirsto
 `SurveyReviewTaskSynchronizer`.
 
 Kurti, keisti ir trinti leidžia `surveys.*` teisės; klausimų bankas naudoja tas pačias.
+
+## Istorija {#istorija}
+
+`Survey` registruoja savo nuostatas, būseną ir teikėją (`LogsModelActivity`). Klausimai išsaugomi visas
+sąrašas iš karto, todėl `SyncSurveyQuestions` įrašo jo tekstą prieš ir po (`Survey::questionOutline()`).
+Eilės darbų pakeitimai neturi autoriaus ir rodomi kaip sistemos.
 
 ## Paskelbimas {#paskelbimas}
 

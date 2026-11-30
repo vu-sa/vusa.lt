@@ -17,7 +17,7 @@
     :quick-filters
     :search-placeholder="$t('surveys.search_placeholder')"
     @row-action="(item, key) => selectRowAction(key, item)"
-    @quick-filter="id => source.toggleFilter('status', id)"
+    @quick-filter="selectQuickFilter"
   >
     <template #actions>
       <Button v-if="canCreate && !isDeleted" as-child variant="brand" size="lg" data-testid="create-survey-button">
@@ -61,6 +61,9 @@
       />
       <span v-else-if="column.key === 'tenant'" class="truncate text-xs">
         {{ item.tenant ?? '—' }}
+      </span>
+      <span v-else-if="column.key === 'author'" class="truncate text-xs">
+        {{ item.author ?? '—' }}
       </span>
       <span v-else-if="column.key === 'question_count'" class="tabular-nums">
         {{ item.question_count }}
@@ -128,17 +131,28 @@ const isDeleted = computed(() => Boolean(props.showDeleted));
 const surveyKey = (item: SurveyRow) => String(item.id);
 const tenants = computed(() => usePage().props.tenants ?? []);
 
+const MINE = 'mine';
+const userId = computed(() => String(usePage().props.auth?.user?.id ?? ''));
+
+// Getters: the source keeps these objects, and translations may load after the page mounts.
 const facets = computed<DatabaseFacetDefinition[]>(() => [
   {
     field: 'status',
-    label: $t('surveys.fields.status'),
+    get label() { return $t('surveys.fields.status'); },
     values: props.statusOptions.map(option => ({ value: option.value, label: option.label })),
   },
+  ...(userId.value
+    ? [{
+        field: 'created_by_id',
+        get label() { return $t('surveys.facts.author'); },
+        values: [{ value: userId.value, get label() { return $t('surveys.filters.mine'); } }],
+      }]
+    : []),
   ...(tenants.value.length > 0
     ? [{
         field: 'tenant.id',
-        label: $tChoice('entities.tenant.model', 1),
-        values: tenants.value.map(tenant => ({ value: String(tenant.id), label: $t(tenant.shortname) })),
+        get label() { return $tChoice('entities.tenant.model', 1); },
+        values: tenants.value.map(tenant => ({ value: String(tenant.id), get label() { return $t(tenant.shortname); } })),
       }]
     : []),
 ]);
@@ -165,6 +179,11 @@ const source = useDatabaseCollectionSource<SurveyRow>({
   facets: facets.value,
 });
 
+const selectedAuthors = computed(() => {
+  const raw = source.filters.value.created_by_id;
+  return Array.isArray(raw) ? raw.map(String) : raw ? [String(raw)] : [];
+});
+
 const selectedStatuses = computed(() => {
   const raw = source.filters.value.status;
   return Array.isArray(raw) ? raw.map(String) : raw ? [String(raw)] : [];
@@ -175,17 +194,31 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => {
     return [];
   }
 
-  return props.statusOptions.map(option => ({
-    id: option.value,
-    label: option.label,
-    active: selectedStatuses.value.includes(option.value),
-  }));
+  return [
+    ...(userId.value
+      ? [{ id: MINE, label: $t('surveys.filters.mine'), active: selectedAuthors.value.includes(userId.value) }]
+      : []),
+    ...props.statusOptions.map(option => ({
+      id: option.value,
+      label: option.label,
+      active: selectedStatuses.value.includes(option.value),
+    })),
+  ];
 });
+
+function selectQuickFilter(id: string): void {
+  if (id === MINE) {
+    source.toggleFilter('created_by_id', userId.value);
+    return;
+  }
+  source.toggleFilter('status', id);
+}
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('surveys.fields.name'), sortField: 'name' },
   { key: 'status', label: $t('surveys.fields.status'), class: 'w-44', sortField: 'status' },
   { key: 'tenant', label: $t('surveys.fields.tenant'), class: 'w-32' },
+  { key: 'author', label: $t('surveys.facts.author'), class: 'w-44' },
   { key: 'question_count', label: $t('surveys.facts.question_count'), class: 'w-28' },
   ...(isDeleted.value ? [{ key: 'deleted_at', label: $t('Ištrinta'), class: 'w-36' }] : []),
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
@@ -228,6 +261,7 @@ function selectRowAction(key: string, _item: SurveyRow): void {
 function rowMeta(item: SurveyRow): string {
   const parts = [
     item.tenant,
+    item.author,
     `${$t('surveys.facts.question_count')}: ${item.question_count}`,
     isDeleted.value && item.deleted_at
       ? `${$t('Ištrinta')}: ${formatRecordDate(item.deleted_at)}`

@@ -136,25 +136,26 @@ const typeLabels = computed(() =>
 
 const typeLabel = (type: string): string => typeLabels.value[type] ?? type;
 
+// Getters: the source keeps these objects, and translations may load after the page mounts.
 const facets = computed<DatabaseFacetDefinition[]>(() => [
   {
     field: 'type',
-    label: $t('surveys.fields.type'),
+    get label() { return $t('surveys.fields.type'); },
     values: props.questionTypes.map(type => ({ value: type.value, label: type.label })),
   },
   {
     field: 'is_active',
-    label: $t('surveys.fields.status'),
+    get label() { return $t('surveys.fields.status'); },
     values: [
-      { value: '1', label: $t('surveys.fields.is_active') },
-      { value: '0', label: $t('surveys.inactive_template') },
+      { value: '1', get label() { return $t('surveys.fields.is_active'); } },
+      { value: '0', get label() { return $t('surveys.inactive_template'); } },
     ],
   },
   ...(tenants.value.length > 0
     ? [{
         field: 'tenant.id',
-        label: $tChoice('entities.tenant.model', 1),
-        values: tenants.value.map(tenant => ({ value: String(tenant.id), label: $t(tenant.shortname) })),
+        get label() { return $tChoice('entities.tenant.model', 1); },
+        values: tenants.value.map(tenant => ({ value: String(tenant.id), get label() { return $t(tenant.shortname); } })),
       }]
     : []),
 ]);

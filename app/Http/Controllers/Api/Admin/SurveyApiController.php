@@ -27,7 +27,7 @@ class SurveyApiController extends ApiController
             'per_page' => $page->perPage(),
             'current_page' => $page->currentPage(),
             'last_page' => $page->lastPage(),
-            'facets' => CollectionFacetCounts::forRequest($request, ['status', 'tenant.id'], $query),
+            'facets' => CollectionFacetCounts::forRequest($request, ['status', 'created_by_id', 'tenant.id'], $query),
         ]);
     }
 }
