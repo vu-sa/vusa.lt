@@ -92,9 +92,10 @@ Apžvalgos puslapis (`/mano/dashboard/reservations`) prisitaiko pagal tavo rolę
 
 - **Išteklių administratoriams** viršuje rodomi suvestinės skaičiai (**Laukia sprendimo**, **Paruošta išdavimui**, **Šiuo metu išduota**, **Vėluoja grąžinti**) ir suskirstytos darbo eilės su greitaisiais veiksmais:
   - **Vėluoja grąžinti** – per pastarąsias 14 dienų pasibaigusios, bet dar neuždarytos rezervacijos;
-  - **Laukia tavo sprendimo** – pateiktos užklausos (pirmiausia artėjančios ir nesenos; prasidedančios per 48 val. pažymėtos „Prasideda greitai“);
+  - **Laukia tavo sprendimo** – pateiktos užklausos, kurių terminas dar nepasibaigė (prasidedančios per 48 val. pažymėtos „Prasideda greitai“);
   - **Išdavimas ir paskolinta įranga** – paruošti atsiėmimui ir šiuo metu išduoti daiktai;
   - **Reikia sutvarkyti** – rezervacijos, pasibaigusios daugiau nei prieš 14 dienų, kad seni neuždaryti įrašai neužgožtų aktualių darbų; jas galima užbaigti vienu paspaudimu (**Užbaigti**).
+  Kiekvienas daiktas rodomas tik vienoje eilėje, o eilės veiksmai taikomi tik joje rodomiems daiktams. Skaičius ir nuoroda **Visos** atveria tą patį sąrašą, kurį galima filtruoti pagal **Neužbaigtos pagal terminą**.
 - **Nariams** rodomas pradėtas rezervacijos juodraštis (jei yra), aktyvios **Mano rezervacijos**, skyrius **Ką gali pasiskolinti?** su išteklių kategorijomis ir trijų žingsnių atmintinė **Kaip veikia rezervacija?**.
 
 Vėluojanti rezervacija yra ta, kurios numatytas pabaigos laikas praėjo, o bent vienas išteklius vis

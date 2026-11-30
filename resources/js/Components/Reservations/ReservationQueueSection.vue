@@ -3,7 +3,7 @@
     v-if="!(hideWhenEmpty && reservations.length === 0)"
     :title
     :icon
-    :count="reservations.length > 0 ? reservations.length : undefined"
+    :count="count || undefined"
     variant="home"
     content-ruled
     :empty="reservations.length === 0"
@@ -104,6 +104,8 @@ withDefaults(defineProps<{
   title: string;
   description?: string;
   icon: Component;
+  /** Everything in the queue; `reservations` holds only its first rows. */
+  count: number;
   reservations: DashboardReservation[];
   emptyText?: string;
   /** Omit the section completely when empty instead of registering in OverviewStatusList. */

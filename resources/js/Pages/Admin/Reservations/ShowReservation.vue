@@ -37,18 +37,18 @@
                   {{ overdueAlertTitle }}
                 </p>
                 <p class="mt-0.5 text-muted-foreground">
-                  {{ canAdminAction ? $t('reservations.record.overdue_hint_admin') : $t('reservations.record.overdue_hint_requester') }}
+                  {{ canResolveOverdue ? $t('reservations.record.overdue_hint_admin') : $t('reservations.record.overdue_hint_requester') }}
                 </p>
               </div>
             </div>
             <Button
-              v-if="canAdminAction"
+              v-if="canResolveOverdue"
               variant="outline"
               size="sm"
               voice="sentence"
               class="pointer-coarse:h-11"
               data-testid="overdue-resolve-action"
-              @click="openDecision(overdueActionDecision)"
+              @click="openDecision(overdueActionDecision, overdueTarget)"
             >
               <CheckCheck class="size-4" aria-hidden="true" />
               {{ overdueActionLabel }}
@@ -194,7 +194,7 @@
     <ReservationDecisionDialog
       v-model:open="decideAllOpen"
       :decision="decisionKind"
-      :targets="[decisionTarget]"
+      :targets="[decisionScope]"
     />
 
     <ConfirmDialog
@@ -361,15 +361,21 @@ const hasNoResourcesForTenant = computed(() =>
 
 const decideAllOpen = ref(false);
 const decisionKind = ref<ReservationDecision>('approved');
+const decisionScope = ref<ReservationTableRow>(props.decisionTarget);
 
 const primaryDecision = computed(() => getPrimaryAction(props.decisionTarget));
-const actionablePivotIds = computed(() => getActionablePivotIds(props.decisionTarget));
 const rejectablePivotIds = computed(() => getRejectablePivotIds(props.decisionTarget));
 const cancellablePivotIds = computed(() => getCancellablePivotIds(props.decisionTarget));
-const canAdminAction = computed(() => actionablePivotIds.value.length > 0);
+
+// The overdue alert acts on the overdue items alone, never on the rest of the reservation.
+const overdueTarget = computed<ReservationTableRow>(() => ({
+  ...props.decisionTarget,
+  resources: props.decisionTarget.resources.filter(resource => isPivotUnresolved(resource.pivot)),
+}));
+const canResolveOverdue = computed(() => getActionablePivotIds(overdueTarget.value).length > 0);
 
 const overdueActionDecision = computed<ReservationDecision>(() =>
-  primaryDecision.value?.state === 'lent' ? 'approved' : 'resolved',
+  getPrimaryAction(overdueTarget.value)?.state === 'lent' ? 'approved' : 'resolved',
 );
 
 const overdueActionLabel = computed(() => (overdueActionDecision.value === 'approved'
@@ -425,8 +431,9 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   return actions;
 });
 
-function openDecision(next: ReservationDecision): void {
+function openDecision(next: ReservationDecision, scope: ReservationTableRow = props.decisionTarget): void {
   decisionKind.value = next;
+  decisionScope.value = scope;
   decideAllOpen.value = true;
 }
 
@@ -518,8 +525,8 @@ const editReservationResource = ({ id, pivot }: {
   reservationResourceForm.id = String(pivot.id);
   reservationResourceForm.resource_id = String(pivot.resource_id ?? id);
   reservationResourceForm.quantity = Number(pivot.quantity);
-  reservationResourceForm.start_time = parseDate(pivot.start_time)?.getTime() ?? Date.now();
-  reservationResourceForm.end_time = parseDate(pivot.end_time)?.getTime() ?? Date.now();
+  reservationResourceForm.start_time = parseDate(pivot.start_time ?? props.reservation.start_time)?.getTime() ?? Date.now();
+  reservationResourceForm.end_time = parseDate(pivot.end_time ?? props.reservation.end_time)?.getTime() ?? Date.now();
 
   reservationResourceFormRouteName.value = 'reservationResources.update';
   currentlyUsedCapacity.value = Number(pivot.quantity);

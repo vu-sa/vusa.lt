@@ -47,6 +47,12 @@ return [
         'managers' => '{1} :count manager|[2,*] :count managers',
         'not_yours' => 'This resource belongs to :tenant — you cannot approve it.',
     ],
+    'period_filter' => [
+        'label' => 'Unfinished by due date',
+        'open' => 'Not yet due',
+        'late' => 'Up to 14 days late',
+        'stale' => 'More than 14 days late',
+    ],
     'overview' => [
         'title' => 'Reservations',
         'lead' => 'Review requests, hand over equipment, and track returns.',

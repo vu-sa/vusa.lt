@@ -73,6 +73,7 @@ const stubs = {
     template: '<div data-testid="resource-list" />',
   },
   ReservationDecisionDialog: {
+    name: 'ReservationDecisionDialog',
     props: ['open', 'decision', 'targets'],
     template: '<div data-testid="decision-dialog" :data-open="open" :data-decision="decision" />',
   },
@@ -223,6 +224,39 @@ describe('ShowReservation.vue', () => {
     expect(wrapper.findComponent({ name: 'ReservationStateSummary' }).exists()).toBe(false);
     expect(wrapper.get('[data-testid="state-summary"]').attributes('unresolved')).toBeUndefined();
     expect(wrapper.get('[data-slot="reservation-details-aside"]').text()).not.toContain('reservations.unresolved_days');
+  });
+
+  it('resolves only the overdue items from the alert', async () => {
+    const overdue = resourceFromTenant('r1', 1, 'VU SA MIF', 'reserved', { start_time: pastStart, end_time: pastEnd });
+    const upcoming = resourceFromTenant('r2', 1, 'VU SA MIF', 'created');
+    const wrapper = createWrapper({}, [overdue, upcoming]);
+
+    await wrapper.get('[data-testid="overdue-resolve-action"]').trigger('click');
+
+    const dialog = wrapper.findComponent({ name: 'ReservationDecisionDialog' });
+    const targets = dialog.props('targets') as { resources: { id: string }[] }[];
+    expect(dialog.props('decision')).toBe('resolved');
+    expect(targets.flatMap(target => target.resources.map(resource => resource.id))).toEqual(['r1']);
+  });
+
+  it('does not offer to resolve an overdue item the viewer does not manage', () => {
+    const overdue = resourceFromTenant('r1', 1, 'VU SA MIF', 'lent', { start_time: pastStart, end_time: pastEnd });
+    const wrapper = createWrapper({}, [overdue], { approvable: false });
+
+    expect(wrapper.find('[data-testid="reservation-overdue-alert"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="overdue-resolve-action"]').exists()).toBe(false);
+  });
+
+  it('edits an item without its own period from the reservation\'s dates', async () => {
+    const resource = resourceFromTenant('r1', 1, 'VU SA MIF');
+    const wrapper = createWrapper({}, [resource]);
+    await wrapper.findComponent({ name: 'ReservationResourceList' }).vm.$emit('edit', {
+      id: 'r1', pivot: { ...resource.pivot, start_time: null, end_time: null },
+    });
+
+    const vm = wrapper.vm as unknown as { reservationResourceForm: { start_time: number; end_time: number } };
+    expect(vm.reservationResourceForm.start_time).toBe(new Date(futureStart).getTime());
+    expect(vm.reservationResourceForm.end_time).toBe(new Date(futureEnd).getTime());
   });
 
   it('hides the tenant filter when every resource belongs to the same tenant', () => {

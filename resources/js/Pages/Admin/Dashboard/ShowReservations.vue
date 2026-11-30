@@ -42,12 +42,13 @@
           <ReservationQueueSection
             :title="$t('reservations.overview.overdue_section')"
             :icon="TriangleAlert"
+            :count="counts.overdue"
             :reservations="overdueForMe ?? []"
             hide-when-empty
             include-resolve
             show-status
             list-slot="reservations-overdue"
-            :href="route('reservations.index', { scope: 'administered', overdue: 1 })"
+            :href="route('reservations.index', { scope: 'administered', period: 'late' })"
             :href-label="$t('Visos')"
             @decide="openDecision"
           />
@@ -60,10 +61,11 @@
           <ReservationQueueSection
             :title="$t('reservations.overview.attention')"
             :icon="Inbox"
+            :count="counts.waitingForMe"
             :reservations="waitingForMe ?? []"
             :empty-text="$t('reservations.overview.attention_empty')"
             list-slot="reservations-needing-decision"
-            :href="route('reservations.index', { scope: 'administered', state: 'created' })"
+            :href="route('reservations.index', { scope: 'administered', state: 'created', period: 'open' })"
             :href-label="$t('Visos')"
             @decide="openDecision"
           />
@@ -71,16 +73,17 @@
 
         <Deferred data="activeLoansForMe">
           <template #fallback>
-            <CollectionSkeleton v-if="counts.readyForPickup + counts.lentOut > 0" :rows="2" />
+            <CollectionSkeleton v-if="counts.activeLoans > 0" :rows="2" />
           </template>
           <ReservationQueueSection
             :title="$t('reservations.overview.active_loans_section')"
             :icon="PackageOpen"
+            :count="counts.activeLoans"
             :reservations="activeLoansForMe ?? []"
             :empty-text="$t('reservations.overview.active_loans_empty')"
             show-status
             list-slot="reservations-active-loans"
-            :href="route('reservations.index', { scope: 'administered' })"
+            :href="route('reservations.index', { scope: 'administered', state: 'reserved,lent', period: 'open' })"
             :href-label="$t('Visos')"
             @decide="openDecision"
           />
@@ -88,18 +91,19 @@
 
         <Deferred data="cleanupForMe">
           <template #fallback>
-            <CollectionSkeleton v-if="(counts.cleanup ?? 0) > 0" :rows="2" />
+            <CollectionSkeleton v-if="counts.cleanup > 0" :rows="2" />
           </template>
           <ReservationQueueSection
             :title="$t('reservations.overview.cleanup_section')"
             :description="$t('reservations.overview.cleanup_description')"
             :icon="Archive"
+            :count="counts.cleanup"
             :reservations="cleanupForMe ?? []"
             hide-when-empty
             include-resolve
             show-status
             list-slot="reservations-cleanup"
-            :href="route('reservations.index', { scope: 'administered', overdue: 1 })"
+            :href="route('reservations.index', { scope: 'administered', period: 'stale' })"
             :href-label="$t('Visos')"
             @decide="openDecision"
           />
@@ -116,7 +120,7 @@
           <OverviewSection
             :title="$t('reservations.overview.mine')"
             :icon="CalendarClock"
-            :count="(myUpcoming ?? []).length > 0 ? (myUpcoming ?? []).length : undefined"
+            :count="counts.mine || undefined"
             variant="home"
             content-ruled
             :empty="(myUpcoming ?? []).length === 0"
@@ -195,7 +199,7 @@
             v-if="(myUpcoming ?? []).length > 0"
             :title="$t('reservations.overview.mine')"
             :icon="CalendarClock"
-            :count="(myUpcoming ?? []).length"
+            :count="counts.mine"
             variant="home"
             content-ruled
             :href="route('reservations.index', { scope: 'mine' })"
@@ -353,8 +357,9 @@ const props = withDefaults(defineProps<{
     waitingForMe: number;
     readyForPickup: number;
     lentOut: number;
+    activeLoans: number;
     overdue: number;
-    cleanup?: number;
+    cleanup: number;
     mine: number;
     myOverdue: number;
   };
@@ -406,14 +411,14 @@ const numbers = computed<OverviewNumberItem[]>(() => {
       key: 'waiting',
       label: $t('reservations.overview.numbers.waiting'),
       value: props.counts.waitingForMe,
-      href: route('reservations.index', { scope: 'administered', state: 'created' }),
+      href: route('reservations.index', { scope: 'administered', state: 'created', period: 'open' }),
       tone: 'attention',
     },
     {
       key: 'ready',
       label: $t('reservations.overview.numbers.ready'),
       value: props.counts.readyForPickup,
-      href: route('reservations.index', { scope: 'administered', state: 'reserved' }),
+      href: route('reservations.index', { scope: 'administered', state: 'reserved', period: 'open' }),
       tone: 'info',
     },
     {
@@ -427,7 +432,7 @@ const numbers = computed<OverviewNumberItem[]>(() => {
       key: 'overdue',
       label: $t('reservations.overview.numbers.overdue'),
       value: props.counts.overdue,
-      href: route('reservations.index', { scope: 'administered', overdue: 1 }),
+      href: route('reservations.index', { scope: 'administered', period: 'late' }),
       tone: 'danger',
     },
   ];

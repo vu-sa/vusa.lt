@@ -42,7 +42,7 @@ class ReservationApiController extends ApiController
             'per_page' => $reservations->perPage(),
             'current_page' => $reservations->currentPage(),
             'last_page' => $reservations->lastPage(),
-            'facets' => CollectionFacetCounts::forRequest($request, ['scope', 'state', 'overdue'], $query),
+            'facets' => CollectionFacetCounts::forRequest($request, ['scope', 'state', 'overdue', 'period'], $query),
         ]);
     }
 }

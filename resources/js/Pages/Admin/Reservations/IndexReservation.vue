@@ -201,6 +201,12 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
     values: STATES.map(state => ({ value: state, label: capitalize($t(`state.status.${state}`)) })),
   },
   { field: 'overdue', label: $t('Terminas'), single: true, values: [{ value: '1', label: $t('Vėluoja grąžinti') }] },
+  {
+    field: 'period',
+    label: $t('reservations.period_filter.label'),
+    single: true,
+    values: ['open', 'late', 'stale'].map(value => ({ value, label: $t(`reservations.period_filter.${value}`) })),
+  },
 ]);
 
 const source = useDatabaseCollectionSource<ReservationTableRow>({

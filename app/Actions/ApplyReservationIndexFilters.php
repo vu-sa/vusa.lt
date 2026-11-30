@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
- * The reservation list's `scope`, `state` and `overdue` filters, shared by the Inertia page and its
+ * The reservation list's `scope`, `state`, `overdue` and `period` filters, shared by the Inertia page and its
  * API so a deep link from an overview and a later "Rodyti daugiau" page agree on the rows.
  *
  * Under `scope=administered` the state conditions apply to the items the user manages, not to the
@@ -33,6 +33,7 @@ class ApplyReservationIndexFilters
         $scope = $request->getScope();
         $states = $request->getStates();
         $overdue = $request->getOverdue();
+        $period = $request->getPeriod();
 
         if ($scope === 'mine') {
             $query->whereHas('users', fn (Builder|Relation $users) => $users->where('users.id', $user->id));
@@ -42,11 +43,11 @@ class ApplyReservationIndexFilters
             ? $authorizer->tenants($user, config('permission.resource_managership_indicating_permission'))->pluck('id')
             : null;
 
-        if ($managedTenantIds === null && $states === [] && ! $overdue) {
+        if ($managedTenantIds === null && $states === [] && ! $overdue && $period === null) {
             return $query;
         }
 
-        return $query->whereHas('resources', function (Builder|Relation $resources) use ($managedTenantIds, $states, $overdue): void {
+        return $query->whereHas('resources', function (Builder|Relation $resources) use ($managedTenantIds, $states, $overdue, $period): void {
             if ($managedTenantIds !== null) {
                 $resources->whereIn('resources.tenant_id', $managedTenantIds);
             }
@@ -59,6 +60,8 @@ class ApplyReservationIndexFilters
                 $resources->whereIn('reservation_resource.state', ['created', 'reserved', 'lent'])
                     ->where('reservation_resource.end_time', '<', now());
             }
+
+            $period?->constrain($resources);
         });
     }
 }

@@ -47,6 +47,12 @@ return [
         'managers' => '{1} :count valdytojas|[2,9] :count valdytojai|[10,*] :count valdytojų',
         'not_yours' => 'Šis išteklius priklauso padaliniui :tenant — jo tvirtinti negali.',
     ],
+    'period_filter' => [
+        'label' => 'Neužbaigtos pagal terminą',
+        'open' => 'Terminas nepasibaigęs',
+        'late' => 'Vėluoja iki 14 d.',
+        'stale' => 'Vėluoja ilgiau nei 14 d.',
+    ],
     'overview' => [
         'title' => 'Rezervacijos',
         'lead' => 'Peržiūrėk prašymus, išduok įrangą ir sek grąžinimus.',

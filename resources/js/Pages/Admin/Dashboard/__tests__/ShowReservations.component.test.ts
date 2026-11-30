@@ -19,7 +19,7 @@ beforeEach(() => {
   });
 });
 
-const counts = { waitingForMe: 3, readyForPickup: 2, lentOut: 5, overdue: 1, mine: 2, myOverdue: 0 };
+const counts = { waitingForMe: 3, readyForPickup: 2, lentOut: 5, activeLoans: 4, overdue: 1, cleanup: 12, mine: 2, myOverdue: 0 };
 
 function pivot(id: string, state: ReservationResourceState): ReservationPivot {
   return {
@@ -75,10 +75,10 @@ const hrefs = (wrapper: ReturnType<typeof mount>) =>
 describe('ShowReservations overview', () => {
   it('links every admin pipeline number to the filtered list it counts', () => {
     expect(hrefs(mountPage({}))).toEqual({
-      waiting: '/mocked/reservations.index?scope=administered&state=created',
-      ready: '/mocked/reservations.index?scope=administered&state=reserved',
+      waiting: '/mocked/reservations.index?scope=administered&state=created&period=open',
+      ready: '/mocked/reservations.index?scope=administered&state=reserved&period=open',
       lent: '/mocked/reservations.index?scope=administered&state=lent',
-      overdue: '/mocked/reservations.index?scope=administered&overdue=1',
+      overdue: '/mocked/reservations.index?scope=administered&period=late',
     });
   });
 
@@ -109,6 +109,13 @@ describe('ShowReservations overview', () => {
     expect(sidebar.find('[data-slot="reservation-draft-summary"]').exists()).toBe(true);
     expect(sidebar.find('[data-slot="my-reservations"]').text()).toContain('Stovykla');
     expect(sidebar.find('[data-slot="my-reservations"]').text()).toContain('Projektorius');
+  });
+
+  it('counts the whole queue, not the rows that were loaded', () => {
+    const wrapper = mountPage({ cleanupForMe: [reservation('4', 'Sena rezervacija', 'created')] });
+
+    expect(wrapper.findAllComponents({ name: 'ReservationQueueSection' })
+      .map(section => section.props('count'))).toEqual([1, 3, 4, 12]);
   });
 
   it('moves empty waiting and active queues to the status list while hiding empty overdue', async () => {
