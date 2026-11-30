@@ -3,6 +3,8 @@ paths:
   - 'app/Services/LimeSurvey/**'
   - 'app/Actions/Surveys/**'
   - 'app/Jobs/*Survey*'
+  - 'app/Services/Surveys/**'
+  - 'app/Support/Surveys/**'
   - 'docker/limesurvey/**'
 ---
 
@@ -19,9 +21,18 @@ Checked against LimeSurvey 7.12 in Docker (`docker/limesurvey/seed.sh`). Recheck
 The id is reserved and saved before the import, so `limesurvey_survey_id` does not mean "published" (`Survey::isPublished()` does). The `admin` field carries `LimeSurveyLssBuilder::marker()`, so a retry never adopts another survey. Nothing is deleted in LimeSurvey; an import that does not match stops for a person. Activation is irreversible and locks the questions.
 
 ## Document format
-- Multiple choice options are `subquestions`; only list answers are `answers`.
+- Multiple choice options and matrix statements are `subquestions`; other options are `answers`.
+- Inside conditions `Q1` is LimeSurvey's own column name and is renumbered on import, silently pointing at another question. Codes are `K1`; `ValidatesSurveyQuestions` refuses `Q` + digit and reserved names.
+- `>=`/`<=` need `is_numeric()`, or "NA" counts as above every number (`RelevanceCompiler::compare()`).
+- Without `surveyls_numberformat` 1 a Lithuanian cannot type `2,5`.
 - Text is HTML and `{…}` runs as an expression: plain text goes through `LimeSurveyLssBuilder::text()`.
 - Times are UTC without a zone (`LimeSurveyTime`). An expired survey stays `active = Y`; `full_responses` counts unfinished rows too.
+
+## Conditions exist three times
+`RelevanceCompiler` (LimeSurvey), `RuleEvaluator` (statistics) and `surveyFlow.ts` (editor) must agree. `SurveyFlowTest` runs the first two against each other over all answers; add a case for every new operator or type.
+
+## Answers pass through memory only
+Results come from `export_responses` per request: never cache, queue, log, store or put them in Inertia props (history state). `SurveyResultApiControllerTest` guards it. In the export "not shown" is `null`, but so is an unanswered number or date, so `SurveyResults` replays our rules.
 
 ## Never reach the real server from a dev machine
 `LIMESURVEY_ENABLED` is off by default; the client refuses staging, and any host but the Docker one when `APP_ENV=local`. The Docker service has its own fixed login, never `LIMESURVEY_RPC_*`.

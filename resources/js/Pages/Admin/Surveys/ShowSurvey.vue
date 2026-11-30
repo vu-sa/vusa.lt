@@ -199,6 +199,15 @@
         />
       </template>
 
+      <template v-if="survey.can.viewResults" #results>
+        <SurveyResultsTab
+          :survey-id="survey.id"
+          :is-anonymous="survey.is_anonymous"
+          :question-types
+          :incomplete="survey.response_stats?.incomplete ?? null"
+        />
+      </template>
+
       <template v-if="survey.approvals.length > 0" #approvals>
         <SurveyApprovalHistory :approvals="survey.approvals" />
       </template>
@@ -271,6 +280,7 @@ import {
   SurveyApprovalHistory,
   SurveyDecisionDialog,
   SurveyQuestionsEditor,
+  SurveyResultsTab,
   useSurveyEditor,
   type QuestionTypeOption,
   type SurveyDetail,
@@ -403,6 +413,7 @@ const recordFacts = computed<RecordFact[]>(() => {
 const tabs = computed<RecordPageSection[]>(() => [
   { value: 'summary', label: $t('surveys.tabs.summary') },
   { value: 'questions', label: $t('surveys.tabs.questions'), count: totalQuestionCount.value },
+  ...(props.survey.can.viewResults ? [{ value: 'results', label: $t('surveys.tabs.results') }] : []),
   ...(props.survey.approvals.length > 0
     ? [{ value: 'approvals', label: $t('surveys.tabs.approval'), count: props.survey.approvals.length }]
     : []),

@@ -1,0 +1,143 @@
+<template>
+  <div class="max-w-4xl space-y-6" data-testid="survey-results">
+    <div v-if="error" role="alert" class="flex flex-wrap items-center justify-between gap-3 border-l-2 border-status-danger bg-status-danger-surface px-4 py-3 text-sm">
+      <span class="text-foreground">{{ error }}</span>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        voice="sentence"
+        :disabled="isFetching"
+        data-testid="retry-results"
+        @click="execute()"
+      >
+        {{ $t('surveys.results.retry') }}
+      </Button>
+    </div>
+
+    <div v-else-if="!data" class="space-y-4" data-testid="results-loading">
+      <Skeleton class="h-10 w-64" />
+      <Skeleton v-for="index in 3" :key="index" class="h-32 w-full" />
+    </div>
+
+    <EmptyState
+      v-else-if="!data.is_available"
+      mode="empty"
+      :icon="BarChart3"
+      :title="isAnonymous ? $t('surveys.results.too_few_title') : $t('surveys.results.none_title')"
+      :description="isAnonymous ? $t('surveys.results.too_few_hint', { minimum: String(data.minimum) }) : ''"
+    />
+
+    <template v-else>
+      <RuledGrid as="dl" :columns="{ base: 1, sm: 3 }">
+        <div v-for="fact in facts" :key="fact.label" class="px-4 py-3">
+          <dt class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            {{ fact.label }}
+          </dt>
+          <dd class="mt-1 text-lg font-semibold tabular-nums text-foreground">
+            {{ fact.value }}
+          </dd>
+        </div>
+      </RuledGrid>
+
+      <p class="text-xs text-muted-foreground">
+        {{ $t('surveys.results.not_stored', { time: formatTime(data.fetched_at) }) }}
+        <template v-if="isAnonymous">
+          {{ $t('surveys.results.anonymous_hint') }}
+        </template>
+      </p>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <FormSegmentedControl v-model="view" class="sm:max-w-xs" :options="viewOptions" :label="$t('surveys.results.view')" />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          voice="sentence"
+          :disabled="isFetching"
+          data-testid="refresh-results"
+          @click="execute()"
+        >
+          <RefreshCw :class="['size-4', isFetching && 'animate-spin']" aria-hidden="true" />
+          {{ $t('surveys.results.refresh') }}
+        </Button>
+      </div>
+
+      <SurveyResultResponses v-if="view === 'responses'" :survey-id :initial-total="data.completed" />
+      <template v-else>
+        <section v-for="section in data.sections" :key="section.id">
+          <SectionHeading :title="section.title" />
+          <SurveyResultQuestion
+            v-for="question in section.questions"
+            :key="question.id"
+            :question
+            :type-label="typeLabel(question.type)"
+            :completed="data.completed"
+            :locale
+          />
+        </section>
+      </template>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { trans as $t, getActiveLanguage } from 'laravel-vue-i18n';
+import { BarChart3, RefreshCw } from '@lucide/vue';
+import { computed, ref } from 'vue';
+
+import { EmptyState, FormSegmentedControl, SectionHeading } from '@/Components/Patterns';
+import { Button } from '@/Components/ui/button';
+import { RuledGrid } from '@/Components/Brand';
+import { Skeleton } from '@/Components/ui/skeleton';
+import { useApi } from '@/Composables/useApi';
+
+import type { QuestionTypeOption } from '../types';
+
+import { formatShare } from './format';
+import SurveyResultQuestion from './SurveyResultQuestion.vue';
+import SurveyResultResponses from './SurveyResultResponses.vue';
+import type { SurveyResultsData } from './types';
+
+const props = defineProps<{
+  surveyId: string;
+  isAnonymous: boolean;
+  questionTypes: QuestionTypeOption[];
+  /** Last synced by the hourly job; the results themselves hold completed responses only. */
+  incomplete: number | null;
+}>();
+
+type ResultView = 'statistics' | 'responses';
+
+const locale = getActiveLanguage();
+const view = ref<ResultView>('statistics');
+
+const { data, error, isFetching, execute } = useApi<SurveyResultsData>(
+  route('api.v1.admin.surveys.results.index', { survey: props.surveyId }),
+  { showErrorToast: false },
+);
+
+const viewOptions = computed<{ value: ResultView; label: string }[]>(() => [
+  { value: 'statistics', label: $t('surveys.results.statistics') },
+  { value: 'responses', label: $t('surveys.results.responses') },
+]);
+
+const facts = computed(() => {
+  const completed = data.value?.is_available ? data.value.completed : 0;
+  const { incomplete } = props;
+
+  return [
+    { label: $t('surveys.publishing.completed'), value: String(completed) },
+    ...(incomplete === null
+      ? []
+      : [
+          { label: $t('surveys.publishing.incomplete'), value: String(incomplete) },
+          { label: $t('surveys.results.completion_rate'), value: formatShare(completed, completed + incomplete) },
+        ]),
+  ];
+});
+
+const typeLabel = (type: string): string => props.questionTypes.find(option => option.value === type)?.label ?? type;
+
+const formatTime = (value: string): string => new Date(value).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+</script>

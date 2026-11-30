@@ -8,6 +8,9 @@ tests:
   - tests/Feature/Admin/Surveys/SurveyQuestionTemplateControllerTest.php
   - tests/Feature/Admin/Surveys/PublishSurveyToLimeSurveyJobTest.php
   - tests/Feature/Api/Admin/SurveyApiControllerTest.php
+  - tests/Feature/Api/Admin/SurveyResultApiControllerTest.php
+  - tests/Unit/Support/SurveyFlowTest.php
+  - tests/Unit/Support/SurveyResultsTest.php
   - tests/Unit/Services/LimeSurveyLssBuilderTest.php
   - resources/js/Components/Surveys/__tests__/SurveyQuestionsEditor.component.test.ts
   - resources/js/Pages/Admin/Surveys/__tests__/ShowSurvey.component.test.ts
@@ -16,7 +19,8 @@ tests:
 # Apklausos
 
 **Apklausos** skirtos studentų nuomonei rinkti. Apklausa parengiama platformoje, kitas žmogus ją
-patvirtina, o atsakymai renkami LimeSurvey sistemoje. Platformoje matomas tik atsakymų skaičius.
+patvirtina, o atsakymai renkami LimeSurvey sistemoje. Platforma atsakymų nesaugo: rezultatai
+parodomi gavus juos iš LimeSurvey tuo metu, kai jie atveriami.
 
 Apklausų sąrašas pasiekiamas adresu `/mano/surveys`, o klausimų bankas – `/mano/surveyQuestionTemplates`.
 
@@ -52,16 +56,77 @@ Jei paskelbti nepavyksta, apklausa lieka patvirtinta, o jos puslapyje rodoma kla
 
 ### Klausimai {#klausimai}
 
-Galimi penki tipai: trumpas tekstas, ilgas tekstas, vienas pasirinkimas, keli pasirinkimai ir
-vertinimas 1–5. Klausimų ir atsakymų kodai sukuriami automatiškai. Jei klausimas pridedamas iš banko,
+| Tipas | Kam tinka |
+|---|---|
+| Trumpas, ilgas tekstas | Atsakymui savais žodžiais |
+| Vienas pasirinkimas, išskleidžiamas sąrašas | Vienam variantui; sąrašas – kai variantų daug |
+| Keli pasirinkimai | Keliems variantams |
+| Taip / Ne | Trumpam atsakymui |
+| Vertinimas 1–5 | Skaičiui be pavadinimų |
+| Likerto skalė | Vienam teiginiui su įvardytais taškais |
+| Likerto skalė keliems teiginiams | Lentelei: keli teiginiai, ta pati skalė |
+| Skaičius | Skaičiui; galima nurodyti ribas ir leisti tik sveikuosius |
+| Data | Datai |
+
+Prie pasirinkimų galima leisti įrašyti savo atsakymą (**Kita**). Skalei yra paruošti sutikimo,
+pasitenkinimo, dažnumo ir kokybės variantai; jų tekstai nukopijuojami į klausimą, todėl juos galima
+keisti. **Neturiu nuomonės** į vidurkį neįskaičiuojama. Klausimų ir atsakymų kodai sukuriami automatiškai. Jei klausimas pridedamas iš banko,
 į apklausą nukopijuojamas jo tekstas, todėl vėlesni banko pakeitimai apklausos nekeičia.
 
 Šalia LT ir EN jungiklio rodoma, kiek laukų ta kalba neužpildyta, o prie kiekvieno klausimo – kiek
-trūksta jame. Skaičiuojami klausimai, atsakymų variantai ir grupės pavadinimas, o pagalbos tekstas – tik
-jei įrašytas kita kalba. Po laukais rodomas tas pats tekstas kita
+trūksta jame. Skaičiuojami skilčių pavadinimai, klausimai, teiginiai ir atsakymų variantai, o skilties
+įvadas ir pagalbos tekstas – tik jei įrašyti kita kalba. Po laukais rodomas tas pats tekstas kita
 kalba, jei jis įrašytas. Privaloma tik lietuvių kalba.
 
 Visi tekstai yra paprasti: HTML žymos ir `{…}` respondentui rodomi taip, kaip įrašyti.
+
+### Skiltys {#skiltys}
+
+<ChangelogNote date="2026-11-30" title="Skiltys ir sąlygos">
+
+Klausimai dedami į skiltis, o apklausos kelias gali priklausyti nuo atsakymų.
+
+</ChangelogNote>
+
+Kiekvienas klausimas yra skiltyje. Respondentui viena skiltis yra vienas puslapis su pavadinimu ir, jei
+įrašytas, įvadu. Paprastai apklausai užtenka vienos skilties. Skilčių ir klausimų eiliškumas keičiamas
+mygtuku **Keisti tvarką**; klausimą galima perkelti ir į kitą skiltį.
+
+### Rodymo sąlygos ir keliai {#salygos}
+
+Yra du būdai parodyti ne viską visiems:
+
+- **Klausimo rodymo sąlyga** – klausimas rodomas tik tada, kai tinka ankstesnių klausimų atsakymai.
+  Sąlygų gali būti kelios: turi tikti visos arba bent viena.
+- **Skilties kelias** – po skilties galima eiti į kitą ar vėlesnę skiltį arba baigti apklausą. Kelias gali
+  priklausyti nuo vieno tos skilties klausimo. Jis turi būti privalomas ir rodomas visada.
+
+Kelias veda tik į priekį. Sąlyga „nėra“ ar „nepažymėta“ tinka tik atsakytam klausimui, todėl praleistas
+klausimas jos neatitinka. Jei keičiant ar šalinant klausimą sugestų kitų klausimų sąlygos, platforma
+parodo, kurios, ir paprašo patvirtinti.
+
+Grįžęs atgal ir pakeitęs atsakymą, kuris lemia kelią, respondentas eina nauju keliu, o palikto kelio
+atsakymai LimeSurvey ištrinami. Apklausos su skiltimi, į kurią niekas neveda, ar be klausimų pateikti
+negalima.
+
+### Rezultatai {#rezultatai}
+
+<ChangelogNote date="2026-11-30" title="Apklausų rezultatai">
+
+Paskelbtos apklausos puslapyje yra skirtukas **Rezultatai**.
+
+</ChangelogNote>
+
+Skirtuke **Rezultatai** rodoma kiekvieno klausimo statistika ir atskiri atsakymai. Skaičiuojami tik
+užbaigti atsakymai, o procentai – nuo tų, kurie į klausimą atsakė. Prie klausimo parašyta, keliems
+žmonėms jis rodytas.
+
+Atsakymai kiekvieną kartą gaunami iš LimeSurvey ir platformoje neišsaugomi. Jei LimeSurvey nepasiekiama
+arba apklausa ten pakeista, vietoj skaičių rodomas paaiškinimas.
+
+Anoniminės apklausos rezultatai rodomi nuo 5 užbaigtų atsakymų. Atskiri atsakymai neturi laiko ir rodomi
+atsitiktine tvarka. Vis dėlto žmogų kartais galima atpažinti iš to, ką jis parašė, todėl atsakymų
+neplatink.
 
 ### Anonimiškumas {#anonimiskumas}
 
@@ -77,9 +142,11 @@ apklausa sąraše nerodoma, bet ją gali pildyti kiekvienas, turintis nuorodą. 
 ## Veiksmai
 
 1. Paspausk **Nauja apklausa** ir įrašyk pavadinimą, padalinį, datas ir privatumo nuostatas.
-2. Skirtuke **Klausimai** pridėk klausimų arba pasirink juos iš banko. Paspausk **Išsaugoti klausimus**.
+2. Skirtuke **Klausimai** pridėk klausimų arba pasirink juos iš banko. Jei reikia, pridėk skilčių ir sąlygų.
+   Paspausk **Išsaugoti klausimus**.
 3. Paspausk **Teikti tvirtinti**.
 4. Patvirtinus apklausą, jos puslapyje atsiranda **Atidaryti apklausą**, o ⋯ meniu – nuoroda dalytis.
+5. Atsakymus žiūrėk skirtuke **Rezultatai**.
 
 Atmestos apklausos puslapyje matoma tvirtintojo pastaba. Ankstesni sprendimai lieka skirtuke
 **Patvirtinimas**.
@@ -91,6 +158,7 @@ Atmestos apklausos puslapyje matoma tvirtintojo pastaba. Ankstesni sprendimai li
 | Kurti, keisti ir teikti apklausas | Turintys apklausų teises savo padalinyje |
 | Tvirtinti | Einantys atsakomybę **Apklausų tvirtinimas** apklausos padalinyje |
 | Tvirtinti bet kurią apklausą, įskaitant savo | Platformos administratorius (-ė) |
+| Matyti rezultatus | Autorius (-ė), kol mato apklausą; turintys teisę keisti padalinio apklausas; platformos administratorius (-ė) |
 | Kurti visiems padaliniams bendrus banko klausimus | Turintys apklausų teises visuose padaliniuose |
 | Ištrinti paskelbtą apklausą | Niekas: jos atsakymai lieka LimeSurvey |
 
@@ -102,7 +170,7 @@ administratorius (-ė). Administratoriams pranešimai ir užduotys apie apklausa
 
 Apklausos puslapyje ir sąraše rodoma, kas ją sukūrė, o filtras **Mano apklausos** palieka tik tavo.
 ⋯ meniu **Pakeitimų istorija** rodo, kas ir kada keitė nuostatas bei klausimus, pateikė, patvirtino ar
-atmetė apklausą. Paskelbimas ir užbaigimas pažymimi kaip sistemos veiksmai.
+atmetė apklausą ir kas žiūrėjo rezultatus (kartą per dieną, be turinio). Paskelbimas ir užbaigimas pažymimi kaip sistemos veiksmai.
 
 ## Pranešimai ir automatizavimas
 

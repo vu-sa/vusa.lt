@@ -302,7 +302,7 @@ final class SurveyResults
             $value = match (true) {
                 $isOther => $columns["{$question->title}_other"] ?? '',
                 $question->type === SurveyQuestionType::Date => substr($code, 0, 10),
-                $question->type === SurveyQuestionType::Number => (string) ($this->numbers([$code])[0] ?? $code),
+                $question->type === SurveyQuestionType::Number => $this->label($question, (string) ($this->numbers([$code])[0] ?? $code)),
                 default => $this->label($question, $code),
             };
 
@@ -312,6 +312,10 @@ final class SurveyResults
 
     private function label(SurveyQuestion $question, string $code): string
     {
+        if ($question->type === SurveyQuestionType::Number) {
+            return app()->getLocale() === 'lt' ? str_replace('.', ',', $code) : $code;
+        }
+
         if ($question->type === SurveyQuestionType::YesNo) {
             return match ($code) {
                 'Y' => __('surveys.results.yes'),

@@ -1,3 +1,4 @@
+export { default as SurveyResultsTab } from './results/SurveyResultsTab.vue';
 export { default as OtherLocaleText } from './OtherLocaleText.vue';
 export { default as SurveyApprovalHistory } from './SurveyApprovalHistory.vue';
 export { default as SurveyChoiceOptionsFields } from './SurveyChoiceOptionsFields.vue';

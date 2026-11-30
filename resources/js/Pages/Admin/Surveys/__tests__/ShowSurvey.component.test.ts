@@ -68,6 +68,7 @@ function makeSurvey(overrides: Partial<SurveyDetail> = {}): SurveyDetail {
       delete: true,
       requestApproval: true,
       resync: false,
+      viewResults: false,
     },
     ...overrides,
   };
@@ -154,7 +155,7 @@ describe('ShowSurvey', () => {
     wrapper.unmount();
     mountPage({
       status: SurveyStatus.Draft,
-      can: { update: false, delete: false, requestApproval: false, resync: false },
+      can: { update: false, delete: false, requestApproval: false, resync: false, viewResults: false },
     });
     expect(identityHeader().text()).not.toContain('surveys.actions.request_approval');
   });
@@ -187,7 +188,7 @@ describe('ShowSurvey', () => {
       status: SurveyStatus.PendingApproval,
       is_editable: false,
       can_approve: true,
-      can: { update: false, delete: false, requestApproval: false, resync: false },
+      can: { update: false, delete: false, requestApproval: false, resync: false, viewResults: false },
     });
 
     const approveButton = identityHeader().findAll('button').find(btn => btn.text().includes('surveys.actions.approve'));
@@ -201,7 +202,7 @@ describe('ShowSurvey', () => {
       status: SurveyStatus.PendingApproval,
       is_editable: false,
       can_approve: false,
-      can: { update: false, delete: false, requestApproval: false, resync: false },
+      can: { update: false, delete: false, requestApproval: false, resync: false, viewResults: false },
     });
     expect(identityHeader().text()).not.toContain('surveys.actions.approve');
   });
@@ -212,7 +213,7 @@ describe('ShowSurvey', () => {
       is_editable: false,
       sync_status: 'failed',
       sync_error_message: 'Nepavyko prisijungti',
-      can: { update: false, delete: false, requestApproval: false, resync: true },
+      can: { update: false, delete: false, requestApproval: false, resync: true, viewResults: false },
     });
 
     const retryButton = identityHeader().findAll('button').find(btn => btn.text().includes('surveys.actions.retry_publish'));
@@ -231,7 +232,7 @@ describe('ShowSurvey', () => {
       is_editable: false,
       is_published: true,
       limesurvey_url: 'https://surveys.vusa.lt/12345',
-      can: { update: false, delete: false, requestApproval: false, resync: true },
+      can: { update: false, delete: false, requestApproval: false, resync: true, viewResults: false },
     });
 
     const openLink = identityHeader().find('a[href="https://surveys.vusa.lt/12345"]');

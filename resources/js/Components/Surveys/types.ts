@@ -203,6 +203,7 @@ export interface SurveyDetail extends Omit<SurveyEdit, 'name' | 'description' | 
     delete: boolean;
     requestApproval: boolean;
     resync: boolean;
+    viewResults: boolean;
   };
 }
 

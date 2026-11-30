@@ -7,6 +7,9 @@ tests:
   - tests/Feature/Admin/Surveys/SurveyApprovalTest.php
   - tests/Feature/Admin/Surveys/SurveyQuestionTemplateControllerTest.php
   - tests/Feature/Admin/Surveys/PublishSurveyToLimeSurveyJobTest.php
+  - tests/Feature/Api/Admin/SurveyResultApiControllerTest.php
+  - tests/Unit/Support/SurveyFlowTest.php
+  - tests/Unit/Support/SurveyResultsTest.php
   - tests/Unit/Services/LimeSurveyClientTest.php
   - tests/Unit/Services/LimeSurveyLssBuilderTest.php
   - tests/Feature/StagingIsolationTest.php
@@ -27,7 +30,7 @@ tests:
 | Kas gali kurti ir kas tvirtina | Atsakymai |
 | Būsena ir atsakymų **skaičius** | Pradžios ir pabaigos laikas paskelbus |
 
-Patys atsakymai į Mano VU SA niekada neperkeliami. LimeSurvey užrakina paskelbtos apklausos
+Atsakymai gaunami tik juos žiūrint ir niekur neišsaugomi (žr. [Rezultatai](#rezultatai)). LimeSurvey užrakina paskelbtos apklausos
 klausimus, todėl tvirtinama prieš paskelbimą.
 
 ## Duomenys {#duomenys}
@@ -35,7 +38,8 @@ klausimus, todėl tvirtinama prieš paskelbimą.
 | Modelis | Kas tai |
 |---|---|
 | `Survey` | Apklausa: padalinys, tekstai (LT ir EN), laikas, anonimiškumas, viešas sąrašas, būsena |
-| `SurveyQuestion` | Apklausos klausimas; visas sąrašas išsaugomas vienu kartu |
+| `SurveySection` | Skiltis: pavadinimas, įvadas ir kas po jos. Apklausa visada turi bent vieną |
+| `SurveyQuestion` | Skilties klausimas. Visas medis išsaugomas vienu kartu, o ID išlieka |
 | `SurveyQuestionTemplate` | Banko klausimas. Tuščias `tenant_id` – bendras visiems padaliniams |
 | `Approval` | Sprendimas; bendra lentelė su rezervacijomis |
 
@@ -54,6 +58,37 @@ atsirado, todėl banko pakeitimai apklausos nekeičia.
 4. **Paskelbimas** (`PublishSurveyToLimeSurveyJob` → `PublishSurvey`). Žr. žemiau.
 5. **Atsakymų skaičius** (`limesurvey:sync-stats`, kas valandą). Pasibaigus laikui apklausa tampa
    baigta, bet tik gavus galutinį skaičių.
+
+## Sąlygos ir keliai {#salygos}
+
+Taisyklės saugomos kaip duomenys, niekada kaip formulės.
+
+| Kur | Laukas |
+|---|---|
+| Klausimas | `visible_if`: `{match, rules: [{question_id, row?, operator, value}]}`, tik ankstesni klausimai |
+| Skiltis | `next_section_id`, `ends_survey`, `decides_by_question_id`, `branches` |
+
+`SurveyFlow` iš skilčių sudaro grafą, `RelevanceCompiler` paverčia jį LimeSurvey sąlygomis, o
+`RuleEvaluator` tas pačias taisykles pritaiko gautam atsakymui. Skilties sąlyga yra visų kelių į ją
+„arba“; kur keliai vėl susieina, imama išsiskyrimo vietos sąlyga. Ilgesnė nei 4000 ženklų neleidžiama.
+
+Naršyklėje tas pačias taisykles kartoja `surveyFlow.ts`; ką nors keičiant reikia keisti abi puses.
+
+## Klausimų tipai {#tipai}
+
+`SurveyQuestionType` turi savo reikšmes, o LimeSurvey kodą grąžina `limeSurveyType()`, nes vienas
+pasirinkimas ir Likerto skalė ten yra tas pats `L`. `SurveyScale` yra tik pradiniai tekstai: jie
+nukopijuojami į klausimą.
+
+## Rezultatai {#rezultatai}
+
+`SurveyResultsService` patikrina ženklą `admin` lauke, gauna užbaigtus atsakymus (`export_responses`) ir
+palygina stulpelius. `SurveyResults` viską suskaičiuoja atmintyje. Rezultatai grąžinami atskira užklausa,
+todėl nepatenka ir į naršyklės istoriją; atsakymas pažymėtas `no-store`, Telescope įrašymas sustabdomas.
+Nieko nerašoma į duomenų bazę, talpyklą, sesiją, eilę ar žurnalą (`SurveyResultApiControllerTest`).
+
+„Nerodyta“ nustatoma pagal mūsų taisykles, nes skaičiaus ir datos LimeSurvey neatskiria nuo neatsakytų.
+Mažiausias anoniminės apklausos atsakymų skaičius yra `services.limesurvey.minimum_responses`.
 
 ## Kas tvirtina {#kas-tvirtina}
 
@@ -87,8 +122,8 @@ Kiekvieną žingsnį galima kartoti:
 1. Numeris **rezervuojamas ir išsaugomas prieš importą**, todėl pakartojimas randa, ką sukūrė
    ankstesnis bandymas.
 2. Lauke `admin` įrašomas mūsų ženklas (`vusa.lt` ir apklausos ID). Svetima apklausa niekada neperimama.
-3. Po importo palyginami klausimai, variantai ir atsakymai, nes LimeSurvey netinkamus kodus tyliai
-   pakeičia arba išmeta.
+3. Po importo palyginama skilčių ir klausimų tvarka, sąlygos, privalomumas, ribos, variantai ir atsakymai,
+   nes LimeSurvey netinkamus kodus tyliai pakeičia arba išmeta.
 4. Nustatomos privatumo nuostatos ir laikas, apklausa aktyvuojama.
 5. Dar kartą perskaitomi anonimiškumas, IP, laiko žymos ir kitos privatumo nuostatos. Nesutapus
    apklausa nelaikoma paskelbta.
@@ -99,7 +134,8 @@ neskelbia. Nepavykus apklausa lieka patvirtinta su klaida, o bandyti galima iš 
 ## LimeSurvey spąstai {#spastai}
 
 - Klaida dažnai grąžinama kaip sėkmė (HTTP 200).
-- Keli pasirinkimai yra `subquestions`, o ne `answers`.
+- Keli pasirinkimai ir lentelės teiginiai yra `subquestions`, o ne `answers`.
+- Kodą `Q1` sąlygoje LimeSurvey laiko savo stulpeliu ir pakeičia numerį, todėl `Q` su skaičiumi draudžiamas.
 - Tekstas yra HTML, o `{…}` vykdomas kaip išraiška, todėl viskas užkoduojama.
 - Laikai lyginami UTC, be laiko juostos.
 
@@ -127,8 +163,8 @@ ar klaida dokumente, ar ryšyje.
 
 ## Ko sistema nedaro {#ribos}
 
-- Lentelinių (matricos) klausimų ir asmeninių kvietimo kodų.
-- Atsakymų eksporto ar analizės Mano VU SA: tam naudojamas LimeSurvey.
+- Asmeninių kvietimo kodų.
+- Atsakymų eksporto, grupių palyginimo ir viešų rezultatų: tam naudojamas LimeSurvey.
 - Nepažymėta „Rodyti viešame apklausų sąraše“ apklausa tik nerodoma sąraše. Turintis nuorodą ją gali pildyti.
 - Paskelbtos apklausos stabdymo iš Mano VU SA: tai daroma LimeSurvey.
 - CI neturi LimeSurvey, todėl testai naudoja jo imitaciją. Pakeitus LimeSurvey versiją, kelią reikia
