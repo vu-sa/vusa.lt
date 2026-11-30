@@ -99,8 +99,9 @@ class SitemapController extends Controller
 
         $cacheKey = "sitemap_news_{$tenant->id}";
 
+        $observedAt = now();
         $xmlContent = Cache::tags(['sitemap', PublicCacheTags::newsSitemap($tenant->id)])
-            ->remember($cacheKey, 3600, function () use ($tenant) {
+            ->remember($cacheKey, fn () => News::publicationCacheSeconds(3600, $observedAt), function () use ($tenant) {
                 $sitemap = Sitemap::create();
 
                 // Add the news archive in both languages — each is its own URL.
@@ -117,7 +118,7 @@ class SitemapController extends Controller
                 // Add individual news articles using model-based approach
                 $news = News::where('tenant_id', $tenant->id)
                     ->with(['tenant', 'media', 'other_language_news'])
-                    ->where('draft', false)
+                    ->publiclyVisible()
                     ->where('permalink', '!=', '')
                     ->orderBy('publish_time', 'desc')
                     ->take(1000) // Limit to recent articles
@@ -140,14 +141,15 @@ class SitemapController extends Controller
 
         $cacheKey = "sitemap_google_news_{$tenant->id}";
 
+        $observedAt = now();
         $xmlContent = Cache::tags(['sitemap', PublicCacheTags::newsSitemap($tenant->id)])
-            ->remember($cacheKey, 3600, function () use ($tenant) {
+            ->remember($cacheKey, fn () => News::publicationCacheSeconds(3600, $observedAt), function () use ($tenant) {
                 // Google News articles should be from the last 2 days
                 $cutoffDate = now()->subDays(2);
 
                 // Add recent news articles for Google News
                 $recentNews = News::where('tenant_id', $tenant->id)
-                    ->where('draft', false)
+                    ->publiclyVisible()
                     ->where('permalink', '!=', '')
                     ->where('publish_time', '>=', $cutoffDate)
                     ->orderBy('publish_time', 'desc')

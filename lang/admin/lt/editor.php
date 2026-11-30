@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'news_search_removal_failed' => 'Nepavyko atnaujinti viešosios paieškos. Pabandyk dar kartą išsaugoti paskelbimo pakeitimą.',
+    'news_publish_time_required' => 'Prieš paskelbdamas nurodyk paskelbimo datą ir laiką.',
     'record_conflict' => 'Kažkas išsaugojo naujesnę versiją. Tavo pakeitimai išliko; prieš išsaugodamas palygink abi kopijas.',
     'summary_limit' => 'Įvadiniame tekste gali būti iki 200 matomų simbolių.',
     'pairing_changed' => 'Prieš išsaugodamas peržiūrėk ir patvirtink keičiamus kalbų ryšius. Nuo pasirinkimo jie galėjo pasikeisti.',

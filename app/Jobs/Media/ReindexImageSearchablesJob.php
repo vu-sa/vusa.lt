@@ -35,9 +35,11 @@ class ReindexImageSearchablesJob implements ShouldQueue
 
     public function handle(): void
     {
-        foreach ([Calendar::class, News::class, PublicNews::class, Institution::class, PublicInstitution::class, Resource::class] as $model) {
+        foreach ([Calendar::class, News::class, Institution::class, PublicInstitution::class, Resource::class] as $model) {
             $model::query()->searchable();
         }
+
+        PublicNews::makeAllSearchable();
 
         // Caches that hold image URLs; the backfill fires no owner events to forget them.
         Cache::forget(HandleInertiaRequests::TENANTS_CACHE_KEY);

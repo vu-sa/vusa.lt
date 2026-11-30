@@ -185,3 +185,41 @@ test('returning published news to draft blocks its current and retired URLs', fu
     $this->get($currentUrl)->assertNotFound();
     $this->get($oldUrl)->assertNotFound();
 });
+
+test('scheduled news becomes visible across public entry points at its publication time', function (): void {
+    $this->freezeTime();
+    $publishTime = now()->addMinutes(5)->startOfSecond();
+    $news = News::factory()->for(Tenant::main())->create([
+        'lang' => 'lt',
+        'title' => 'Publication Boundary Article',
+        'publish_time' => $publishTime,
+    ]);
+    $oldUrl = newsArticleUrl($news);
+    $news->update(['permalink' => 'publication-boundary-article']);
+    $articleUrl = newsArticleUrl($news);
+    $archive = LocalizedRouteSlugs::route('newsArchive', ['subdomain' => 'www'], 'lt');
+    $listings = [
+        $archive, url('/lt/mainNews'), url('/feed'), url('/sitemap-news-google.xml'),
+        url('/api/v1/tenants/vusa/news?lang=lt'),
+    ];
+
+    $this->get($articleUrl)->assertNotFound();
+    $this->get($oldUrl)->assertNotFound();
+    foreach ($listings as $url) {
+        $this->get($url)->assertOk()->assertDontSee($news->title);
+    }
+    $this->get(url('/sitemap-news.xml'))->assertOk()->assertDontSee($news->permalink);
+
+    $this->travelTo($publishTime);
+    $this->get($articleUrl)->assertOk()->assertSee($news->title);
+    $this->get($oldUrl)->assertRedirect($articleUrl);
+    foreach ($listings as $url) {
+        $this->get($url)->assertOk()->assertSee($news->title);
+    }
+    $this->get(url('/sitemap-news.xml'))->assertOk()->assertSee($news->permalink);
+
+    $news->update(['publish_time' => now()->addDay()]);
+    $this->get($articleUrl)->assertNotFound();
+    $this->get($oldUrl)->assertNotFound();
+    $this->get(url('/sitemap-news.xml'))->assertOk()->assertDontSee($news->permalink);
+});

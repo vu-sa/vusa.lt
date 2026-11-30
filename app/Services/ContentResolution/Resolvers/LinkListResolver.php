@@ -8,6 +8,7 @@ use App\Models\News;
 use App\Models\Page;
 use App\Services\ContentResolution\ResolutionContext;
 use App\Services\ContentResolution\ResolvesContentPart;
+use App\Services\PublicUrlService;
 use App\Support\LocalizedRouteSlugs;
 use Illuminate\Support\Collection;
 
@@ -64,13 +65,15 @@ final class LinkListResolver implements ResolvesContentPart
 
         if ($source === 'manual') {
             $items = $this->resolveManualLinks($part);
+            $hidden = app(PublicUrlService::class)->hiddenNewsLinks(array_column($items, 'href'), $context->subdomain);
+            $items = array_values(array_filter($items, fn (array $item) => ! isset($hidden[$item['href']])));
         } elseif ($source === 'news') {
             $candidates = $mode === 'specific'
                 ? collect($this->intIds($options['newsIds'] ?? []))->map(fn ($id) => $newsById->get($id))->filter()
                 : $this->fetchLatestNews($options, $context, $limit);
 
             foreach ($candidates->take($limit) as $news) {
-                $resolvedNews = $this->followLocale($news, $context->locale, fn (News $n) => News::find($n->other_lang_id));
+                $resolvedNews = $this->followLocale($news, $context->locale, fn (News $n) => $n->publicTranslation());
                 if (! $resolvedNews) {
                     $droppedForLocale++;
 
@@ -177,9 +180,8 @@ final class LinkListResolver implements ResolvesContentPart
 
         return News::query()
             ->whereIn('id', array_slice($ids, 0, self::MAX_PINNED_IDS * 4))
-            ->where('draft', false)
-            ->where('publish_time', '<=', now())
-            ->with('media')
+            ->publiclyVisible()
+            ->with(['media', 'other_language_news.media'])
             ->get(['id', 'title', 'permalink', 'lang', 'other_lang_id', 'tenant_id', 'publish_time'])
             ->keyBy('id');
     }

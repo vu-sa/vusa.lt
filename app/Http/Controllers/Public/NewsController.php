@@ -24,8 +24,7 @@ class NewsController extends PublicController
         $news = News::query()->where([
             ['permalink', '=', $news],
             ['tenant_id', '=', $this->tenant->id],
-            ['draft', '=', false],
-        ])->with(['tenant', 'content', 'tags', 'other_language_news'])->first();
+        ])->publiclyVisible()->with(['tenant', 'content', 'tags', 'other_language_news'])->first();
 
         if ($news === null) {
             $publicUrl = $publicUrls->resolve(request()->url());
@@ -38,7 +37,7 @@ class NewsController extends PublicController
             abort(404);
         }
 
-        $other_lang_page = $news->other_language_news?->draft ? null : $news->other_language_news;
+        $other_lang_page = $news->publicTranslation();
 
         // A filesystem check per call; the page needs it three times.
         $imageUrl = $news->getImageUrl();
@@ -113,7 +112,7 @@ class NewsController extends PublicController
 
         $query = News::where('tenant_id', $this->tenant->id)
             ->where('lang', app()->getLocale())
-            ->where('draft', false);
+            ->publiclyVisible();
 
         // Match aliases and translated names so the initial list agrees with the browser filter.
         if (filled($tag)) {
@@ -139,10 +138,9 @@ class NewsController extends PublicController
             ]);
 
         $allTenants = Tenant::query()
-            ->whereHas('news', function ($q): void {
-                $q->where('draft', false)
-                    ->where('lang', app()->getLocale());
-            })
+            ->whereIn('id', News::query()->publiclyVisible()
+                ->where('lang', app()->getLocale())
+                ->select('tenant_id'))
             ->select('id', 'shortname')
             ->orderBy('shortname')
             ->get()
@@ -199,8 +197,7 @@ class NewsController extends PublicController
         $articles = News::where('tenant_id', $news->tenant_id)
             ->where('id', '!=', $news->id)
             ->where('lang', $news->lang)
-            ->where('draft', false)
-            ->where('publish_time', '<=', now())
+            ->publiclyVisible()
             ->orderByDesc('publish_time')
             ->take(3)
             ->with('media')

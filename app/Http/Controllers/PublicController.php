@@ -9,6 +9,7 @@ use App\Models\Banner;
 use App\Models\QuickLink;
 use App\Models\Tenant;
 use App\Services\PublicAssetService;
+use App\Services\PublicUrlService;
 use App\Support\LocalizedRouteSlugs;
 use App\Support\PublicCacheTags;
 use Carbon\CarbonInterface;
@@ -104,6 +105,9 @@ class PublicController extends Controller
                 ])
                 ->orderBy('order')
                 ->get(['id', 'link', 'text', 'icon', 'is_important']));
+
+        $hiddenLinks = app(PublicUrlService::class)->hiddenNewsLinks($quickLinks->pluck('link'), $this->subdomain);
+        $quickLinks = $quickLinks->reject(fn (QuickLink $link) => isset($hiddenLinks[$link->link]))->values();
 
         Inertia::share('tenant.links', $quickLinks);
         Inertia::share('publicAssets.icons', fn () => (object) $this->publicAssets->icons(
