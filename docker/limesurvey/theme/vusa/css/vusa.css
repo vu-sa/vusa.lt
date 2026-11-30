@@ -112,7 +112,8 @@ body .vu-section { margin: 3rem 0 0; padding-bottom: 0.875rem; border-bottom: 1p
 .vu-group { margin: 2.5rem 0 0; padding-bottom: 1.25rem; border-bottom: 1px solid var(--vu-border); }
 body .vu-group__title { margin: 0; padding: 0; text-align: left !important; font-size: 1.75rem; font-weight: 700; line-height: 1.15; text-transform: uppercase; letter-spacing: -0.01em; }
 body .vu-group .vu-eyebrow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: 0.16em; }
-body .group-description { padding: 1rem 0 0; color: var(--vu-prose); }
+body .group-description { display: block; margin: 0; padding: 1.25rem 0 0; color: var(--vu-prose); line-height: 1.7; }
+body .group-description .well { padding: 0; border: 0; background: transparent; box-shadow: none; }
 body .question-container { display: block; margin: 0; padding: 2.25rem 0; border: 0; border-bottom: 1px solid var(--vu-border); background: transparent; box-shadow: none; }
 body .question-title-container, body .question-valid-container, body .question-help-container, body .answer-container { width: 100%; padding: 0; background: transparent; }
 body .question-title-container { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 0.25rem; }
@@ -134,13 +135,13 @@ body .ls-em-tip.ls-em-error { font-weight: 600; }
 body main .alert { margin: 1.5rem 0 0; }
 
 /* Choices are full-width rows, the whole row clickable */
-body .answers-list.radio-list:not(.list-group-horizontal), body .answers-list.checkbox-list { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; }
+body ul.answers-list.radio-list:not(.list-group-horizontal), body ul.answers-list.checkbox-list { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; }
 body .answers-list .answer-item { margin: 0; padding: 0; }
 body .checkbox-item > .row { margin: 0; }
 body .checkbox-item > .row > div { flex: 1 1 100%; padding: 0; }
 body .radio-item input[type=radio], body .checkbox-item input[type=checkbox] { position: absolute; opacity: 0; width: 1px; height: 1px; }
 body .radio-item, body .checkbox-item { position: relative; }
-body .answers-list .radio-label, body .answers-list .checkbox-label {
+body .answers-list .radio-label, body .answers-list .checkbox-label, body .radio-text-item .label-radio {
     display: flex; align-items: flex-start; width: 100%; min-height: 3.25rem; margin: 0; padding: 0.8125rem 1rem 0.8125rem 3.125rem;
     position: relative; border: 1px solid var(--vu-border); background: var(--vu-card); color: var(--vu-fg);
     font-size: 1rem; font-weight: 400; line-height: 1.5; text-align: left; overflow-wrap: anywhere; cursor: pointer; transition: border-color 0.15s, background-color 0.15s;
@@ -160,6 +161,64 @@ body .answers-list input:checked + .checkbox-label::after {
     border: solid var(--vu-brand-fg); border-width: 0 2px 2px 0; background: none; transform: rotate(45deg);
 }
 body .answers-list input:focus-visible + label { outline: 3px solid color-mix(in oklab, var(--vu-brand) 45%, transparent); outline-offset: 2px; }
+
+/* "Kita": the choice row, then its text box right under it */
+body .checkbox-text-item > .row { display: block; margin: 0; }
+body .checkbox-text-item > .row > div { width: 100%; max-width: none; padding: 0; }
+body .checkbox-text-item .checkbox-item, body .radio-text-item .othertext-label-checkox-container { position: relative; width: 100%; padding: 0; }
+body .checkbox-text-item input.other-checkbox { position: absolute; opacity: 0; width: 1px; height: 1px; }
+body li.radio-text-item { display: block !important; }
+body .radio-text-item .label-radio::before { content: ''; position: absolute; left: 1rem; top: 0.9375rem; width: 1.25rem; height: 1.25rem; border: 1.5px solid var(--vu-input); border-radius: 50% !important; }
+body .answer-item.radio-text-item input[type="radio"] + .label-radio::after, body .answer-item.radio-text-item input[type="radio"]:checked + .label-radio::after { display: none !important; }
+body .radio-text-item .label-radio:hover { border-color: var(--vu-input); }
+body input:checked + .label-radio { border-color: var(--vu-brand) !important; box-shadow: inset 0 0 0 1px var(--vu-brand); font-weight: 600; }
+body input:checked + .label-radio::before { border: 6px solid var(--vu-brand-fill); }
+body .othertext-label-checkox-container input:focus-visible + label { outline: 3px solid color-mix(in oklab, var(--vu-brand) 45%, transparent); outline-offset: 2px; }
+body .other-text-item { width: 100%; margin-top: 0.5rem; padding: 0; }
+
+/* Dropdown and date */
+body .list-dropdown .col-auto, body .date-item > div { width: 100%; padding: 0; }
+body .date-timepicker-group { display: flex; max-width: 20rem; }
+body .date-timepicker-group .input-group-addon { display: inline-flex; align-items: center; min-height: 3.25rem; padding: 0 1rem; }
+body .numeric-item .form-control { max-width: 20rem; }
+body .help-block { margin: 0.375rem 0 0; font-size: 0.875rem; color: var(--vu-muted); }
+
+/* Matrix: a table from 48rem, one card of choices per statement below */
+body .ls-table-wrapper { overflow-x: auto; }
+body table.table-array-radio { width: 100%; margin: 0; border: 0; color: var(--vu-fg); }
+body .table-array-radio > :not(caption) > * > * { --bs-table-bg-state: transparent; --bs-table-bg-type: transparent; border: 0; border-bottom: 1px solid var(--vu-border); background: transparent; box-shadow: none; color: inherit; }
+body .table-array-radio tbody, body .table-array-radio tr, body .table-array-radio thead { border: 0 !important; }
+body .table-array-radio thead th { padding: 0 0.375rem 0.75rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.3; text-align: center; vertical-align: bottom; hyphens: auto; color: var(--vu-muted); }
+body .table-array-radio tbody th.answertext { padding: 1rem 1rem 1rem 0 !important; font-weight: 500; line-height: 1.4; text-align: left !important; vertical-align: middle; }
+body .table-array-radio td.radio-item { position: relative; padding: 0; text-align: center; vertical-align: middle; }
+/* Undoes vanilla's visually-hidden label and awesome-bootstrap-checkbox's offsets. */
+body .table-array-radio td.radio-item { padding: 0 !important; }
+body .table-array-radio td.radio-item label { display: flex; align-items: center; justify-content: center; position: static; width: 100% !important; height: auto !important; min-height: 3.25rem; margin: 0 !important; padding: 0; overflow: visible; clip: auto !important; text-indent: 0 !important; font-size: 0; cursor: pointer; }
+body .table-array-radio td.radio-item label::before { content: ''; position: static; flex: none; width: 1.375rem; min-width: 1.375rem; height: 1.375rem; min-height: 1.375rem; margin: 0; border: 1.5px solid var(--vu-input); border-radius: 50% !important; background: var(--vu-card); transform: none; }
+body .table-array-radio td.radio-item label::after { content: none; }
+body .table-array-radio td.radio-item label:hover::before { border-color: var(--vu-brand); }
+body .table-array-radio td.radio-item input:checked + label::before { border: 7px solid var(--vu-brand-fill); }
+body .table-array-radio td.radio-item input:focus-visible + label { outline: 3px solid color-mix(in oklab, var(--vu-brand) 45%, transparent); outline-offset: -3px; }
+@media (max-width: 47.99rem) {
+    body .table-array-radio colgroup, body .table-array-radio thead { display: none; }
+    body .table-array-radio, body .table-array-radio tbody { display: block; }
+    body .table-array-radio tbody tr { display: block; padding: 1.25rem 0; border-bottom: 1px solid var(--vu-border) !important; }
+    body .table-array-radio tbody tr:first-child { padding-top: 0; }
+    body .table-array-radio tbody tr:last-child { border-bottom: 0 !important; }
+    body .table-array-radio tbody th.answertext { display: block; width: 100%; padding: 0 0 0.75rem !important; border: 0; font-weight: 600; }
+    body .table-array-radio td.radio-item { display: block; width: 100% !important; margin-bottom: 0.375rem; border: 0; }
+    body .table-array-radio td.radio-item label { justify-content: flex-start; gap: 0.75rem; min-height: 3rem; padding: 0.625rem 1rem !important; border: 1px solid var(--vu-border); background: var(--vu-card); font-size: 1rem; text-align: left; }
+    body .table-array-radio td.radio-item label::before { flex: none; width: 1.25rem; height: 1.25rem; }
+    body .table-array-radio td.radio-item input:checked + label { border-color: var(--vu-brand); box-shadow: inset 0 0 0 1px var(--vu-brand); font-weight: 600; }
+    body .table-array-radio td.radio-item input:checked + label::before { border-width: 6px; }
+}
+
+body .table-array-radio td.radio-item label::before, body .radio-text-item .label-radio::before { margin-left: 0 !important; }
+body .table-array-radio td.radio-item label::before { position: static !important; }
+body .table-array-radio thead td, body .table-array-radio thead th { border-width: 0 0 1px !important; border-color: var(--vu-border) !important; }
+body .checkbox-text-item .checkbox-label, body .radio-text-item .label-radio { width: 100% !important; margin: 0 !important; }
+body .checkbox-text-item .d-flex { display: block !important; }
+@media (max-width: 47.99rem) { body .table-array-radio td.radio-item label { padding-left: 1rem !important; } }
 
 /* 1–5 scale */
 body .answers-list.list-group-horizontal { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; margin: 0; padding: 0; }
