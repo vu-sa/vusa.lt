@@ -27,4 +27,4 @@ REPLACE INTO lime_settings_global (stg_name, stg_value) VALUES
     ('timeadjust', '+0 hours');
 SQL
 
-echo "Done. Admin: $URL/index.php/admin (log in as ${LIMESURVEY_RPC_USER:-vusa-app} / ${LIMESURVEY_RPC_PASSWORD:-vusa-local})"
+echo "Done. Admin: $URL/index.php/admin (log in as vusa-app / vusa-local)"
