@@ -7,6 +7,7 @@ tests:
   - tests/Feature/Admin/Resources/DocumentPublicationTest.php
   - tests/Feature/Admin/Resources/DocumentPickTest.php
   - tests/Feature/DocumentLinkConcurrencyTest.php
+  - tests/Unit/Services/Sharepoint/SharepointPublicLinkTest.php
   - tests/Feature/Services/SharepointDocumentDiscoveryTest.php
   - tests/Feature/Services/SharepointDocumentFieldsTest.php
   - tests/Feature/DocumentShortcutSyncTest.php
@@ -103,6 +104,9 @@ Failo būsena rodoma atskirame stulpelyje; paspaudus ją galima pasirinkti **Pas
 **Paslėptas**. Pažymėjus kelis failus, apačioje atsiranda **Paskelbti** ir **Paslėpti** visiems iš
 karto. Iš SharePoint pašalinti failai pažymėti ženklu ir išblukinti. Prie failo nurodomas jo poaplankis atidaryto aplanko atžvilgiu; ilgas kelias sutrumpinamas,
 o visas rodomas užvedus pelę. **Pašalinti iš SharePoint** visada rodo viso archyvo tokius failus.
+
+Paskelbiant failui sukuriama vieša peržiūros nuoroda, o jo aplanko teisės SharePoint išlieka: kas
+failą galėjo matyti ar redaguoti anksčiau, gali ir toliau.
 
 Paslėpus anksčiau rodytą failą, jo vieša SharePoint nuoroda atšaukiama ir nustoja veikti. Vėl
 parodžius sukuriama nauja nuoroda; trumpoji `vusa.lt/d/…` nuoroda lieka ta pati. Prie failo

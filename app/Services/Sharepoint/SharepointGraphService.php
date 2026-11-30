@@ -415,6 +415,8 @@ class SharepointGraphService
             $requestBody = new CreateLinkPostRequestBody;
             $requestBody->setType(SharepointPermissionTypeEnum::VIEW->label());
             $requestBody->setScope(SharepointScopeEnum::ANONYMOUS->label());
+            // The SDK defaults to false, which strips the folder's permissions from the file on its first share.
+            $requestBody->setRetainInheritedPermissions(true);
 
             if ($datetime !== false) {
                 $requestBody->setExpirationDateTime($datetime);

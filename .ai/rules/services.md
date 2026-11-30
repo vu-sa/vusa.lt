@@ -46,3 +46,6 @@ Tenant access is derived from not-ended duties only (`loadDuties()`), never from
 - Type link X → Y is bounded by its `scope` (`InstitutionTypeLinkScope`): `same_tenant`; `main_to_units` (X in pagrindinis → Y in padaliniai); `all_tenants` (every tenant). X = Y relates same-type institutions (replaces the old sibling flags, which were `same_tenant` / `main_to_units` only). Institution-level `cross_tenant` in payloads is per pair: the two institutions sit in different tenants.
 - Any change to what feeds it (a link, a type assignment, an institution's tenant or trash state, a tenant's type, a type's trash state) must call `InstitutionRelationService::flush()`; the version stamp is part of the access-cache key and Typesense `visibilityVersion()`, so that one bump retires every derived cache.
 - Managing links is the global `relationships.{create,update,delete}.*` permission only: a link grants data access across tenants.
+
+## Every Graph createLink body sets retainInheritedPermissions(true)
+The Graph PHP SDK constructor defaults it to false (the API default is true), and SharePoint then removes the folder's permissions from the file on its first share: everyone lost edit access to a document when it was published. It only acts on that first share, so a later sync never restores a stripped file, and revoking the link does not bring inheritance back.
