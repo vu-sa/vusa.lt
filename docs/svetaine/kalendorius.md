@@ -86,7 +86,7 @@ Viršuje spausk **Naujas renginys** (arba eik adresu `/mano/calendar/create`):
 
 Redaguojant renginį jo nuoroda rodoma viena eilute; spausk **Keisti**, kad ją pakeistum arba matytum ankstesnius viešus adresus.
 
-<ChangelogNote date="2026-11-30" title="Trumpesnė renginio forma">
+<ChangelogNote date="2026-12-01" title="Trumpesnė renginio forma">
 
 Retesni laukai pridedami mygtukais, o rečiau keičiami nustatymai suskleisti. Viešame renginio puslapyje žemėlapis neberodomas.
 
