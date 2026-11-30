@@ -151,6 +151,13 @@ describe('ShowSeasonTree', () => {
     await wrapper.find('[data-slot="ornament-dialog-hang"]').trigger('click');
     expect(wrapper.find('[data-slot="ornament-chooser"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="tree-yours"]').text()).toContain('season.tree.carrying_hint');
+
+    // Phones are left with the hint and the way back; cancelling brings the selection and the rest back.
+    const header = () => wrapper.get('[data-slot="tree-header"]').classes();
+    expect(header()).toContain('max-md:hidden');
+    await wrapper.get('[data-slot="tree-cancel"]').trigger('click');
+    expect(header()).not.toContain('max-md:hidden');
+    expect(wrapper.find('[data-slot="ornament-box"]').exists()).toBe(true);
   });
 
   it('lets you pick your already-hung historic logo with its door still shut', async () => {

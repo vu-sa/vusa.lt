@@ -64,6 +64,7 @@ return [
         'countdown_days' => ':days d',
         'choose_title' => 'Choose your ornament',
         'choose_description' => 'Pick from classic and VU SR ornaments. Historic VU SR logos come only from the advent calendar. Materials, strings and card borders unlock once institution activity is up to date: meetings recorded, or reported that none took place.',
+        'choose_description_short' => 'Historic logos: in the advent calendar.',
         'category_classic' => 'Ornaments',
         'category_vusa' => 'VU SR ornaments',
         'category_historic' => 'Historic VU SR badges',

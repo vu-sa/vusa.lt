@@ -1,7 +1,8 @@
 <template>
   <div class="flex flex-col gap-4 md:h-full md:landscape:[@media(max-height:500px)]:h-auto" data-slot="tree-panel">
     <!-- The heading stands on the sky itself; only the working parts get a pane. -->
-    <header class="px-1 pb-2 md:px-0" data-slot="tree-header">
+    <!-- While hanging, phones keep only the hint and the way out below the tree. -->
+    <header :class="['px-1 pb-2 md:px-0', carrying && 'max-md:hidden']" data-slot="tree-header">
       <Button as-child variant="ghost" size="sm" voice="sentence" class="mb-3 gap-1.5">
         <Link :href="backHref" data-slot="tree-back">
           <ArrowLeft class="size-4" aria-hidden="true" />
@@ -56,8 +57,13 @@
     </header>
 
     <!-- No pane of its own: one compact row, so the history below gets the room. Keeps "Rasti mano" on locked trees too. -->
-    <section v-if="!locked || mine.ornament" class="border-t border-border/60 px-1 pt-3 md:px-0" data-slot="tree-yours">
-      <div class="mb-2 flex min-h-8 items-center justify-between gap-2">
+    <section
+      v-if="!locked || mine.ornament"
+      ref="yours"
+      :class="['border-t border-border/60 px-1 pt-3 md:px-0', carrying && 'max-md:border-t-0']"
+      data-slot="tree-yours"
+    >
+      <div :class="['mb-2 flex min-h-8 items-center justify-between gap-2', carrying && 'max-md:hidden']">
         <h2 class="u-eyebrow">
           {{ $t('season.tree.yours') }}
         </h2>
@@ -80,7 +86,7 @@
           <p class="text-sm" role="status">
             {{ $t('season.tree.carrying_hint') }}
           </p>
-          <Button variant="outline" size="sm" voice="sentence" class="shrink-0" @click="emit('cancel')">
+          <Button variant="outline" size="sm" voice="sentence" class="shrink-0 pointer-coarse:min-h-11" data-slot="tree-cancel" @click="cancelHanging">
             {{ $t('season.tree.cancel') }}
           </Button>
         </div>
@@ -169,7 +175,10 @@
           >
             <DialogHeader>
               <DialogTitle>{{ $t('season.tree.choose_title') }}</DialogTitle>
-              <DialogDescription>{{ $t('season.tree.choose_description') }}</DialogDescription>
+              <DialogDescription>
+                <span class="md:hidden">{{ $t('season.tree.choose_description_short') }}</span>
+                <span class="max-md:hidden">{{ $t('season.tree.choose_description') }}</span>
+              </DialogDescription>
             </DialogHeader>
             <!-- Phones: keep the chosen ornament visible at all times and toggle between collection and customization. -->
             <div class="flex shrink-0 items-center gap-3 border-y border-border py-2 md:hidden" data-slot="ornament-mobile-bar">
@@ -249,7 +258,7 @@
     </section>
 
     <!-- The advent calendar, a door a day. On wide screens (xl+) its house stands beside the tree instead (AdventLauncher). -->
-    <section v-if="advent" class="border-t border-border/60 px-1 pt-2 xl:hidden" data-slot="tree-advent">
+    <section v-if="advent" :class="['border-t border-border/60 px-1 pt-2 xl:hidden', carrying && 'max-md:hidden']" data-slot="tree-advent">
       <h2 class="u-eyebrow mb-1">
         {{ $t('season.calendar.title') }}
       </h2>
@@ -301,7 +310,7 @@
       </DialogContent>
     </Dialog>
 
-    <section :class="[pane, 'md:min-h-0 md:flex-1 md:overflow-y-auto']" data-slot="tree-timeline">
+    <section :class="[pane, 'md:min-h-0 md:flex-1 md:overflow-y-auto', carrying && 'max-md:hidden']" data-slot="tree-timeline">
       <div class="mb-2 flex items-baseline justify-between gap-2">
         <h2 class="u-eyebrow">
           {{ $t('season.tree.timeline') }}
@@ -372,7 +381,7 @@
 
     <div
       v-if="!locked"
-      class="flex shrink-0 items-center justify-between gap-2 px-1 py-0.5 md:px-0"
+      :class="['flex shrink-0 items-center justify-between gap-2 px-1 py-0.5 md:px-0', carrying && 'max-md:hidden']"
       data-slot="tree-turtle"
     >
       <div class="flex min-w-0 flex-1 items-center gap-1.5">
@@ -417,7 +426,7 @@
 import { Link } from '@inertiajs/vue3';
 import { ArrowLeft, Heart, Info, LocateFixed, MessageSquare } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, useId, watch } from 'vue';
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import { Avatar, AvatarFallback } from '@/Components/ui/avatar';
@@ -588,6 +597,15 @@ const openCalendar = () => {
 };
 
 defineExpose({ openCalendar });
+
+const yours = useTemplateRef<HTMLElement>('yours');
+
+/** Hiding the rest reset the phone's scroll, so bring the selection back into view. */
+const cancelHanging = async () => {
+  emit('cancel');
+  await nextTick();
+  yours.value?.scrollIntoView?.({ block: 'nearest' });
+};
 
 const hangFromBox = () => {
   Object.assign(draft.value, working.value);

@@ -64,6 +64,7 @@ return [
         'countdown_days' => ':days d.',
         'choose_title' => 'Pasirink žaisliuką',
         'choose_description' => 'Rinkis iš klasikinių ir VU SA žaisliukų. Istoriniai VU SA ženklai – tik iš advento kalendoriaus. Medžiagas, siūlus ir kortelės rėmelius atrakinsi, kai bus atnaujinta institucijų veikla: užregistruoti posėdžiai ar pranešta, kad jų nebuvo.',
+        'choose_description_short' => 'Istoriniai ženklai – advento kalendoriuje.',
         'category_classic' => 'Žaisliukai',
         'category_vusa' => 'VU SA žaisliukai',
         'category_historic' => 'Istoriniai VU SA ženkliukai',
