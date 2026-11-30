@@ -24,7 +24,8 @@ class MainController extends PublicController
         $tenant = Tenant::where('shortname', '=', 'VU SA')->first();
         $mainNews = News::select('id', 'title', 'short')
             ->with('media')
-            ->where([['tenant_id', '=', $tenant->id], ['draft', '=', 0]])
+            ->where('tenant_id', $tenant->id)
+            ->publiclyVisible()
             ->orderBy('publish_time', 'desc')
             ->take(4)
             ->get()

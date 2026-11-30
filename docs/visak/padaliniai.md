@@ -5,6 +5,7 @@ last_reviewed: 2026-11-21
 tests:
   - tests/Feature/Api/Admin/RecordActivityStatusTest.php
   - tests/Feature/Admin/Dashboard/AtstovavimasDashboardTest.php
+  - tests/Feature/Services/GanttTimelineBoundsTest.php
   - tests/Feature/Api/Admin/AtstovavimasApiControllerTest.php
   - tests/Feature/Api/Admin/RepStatisticsTest.php
   - tests/Feature/Admin/Core/AtstovavimasSettingsTest.php
@@ -146,9 +147,12 @@ reikia dėmesio, jų aktyvumą ir [atstovavimo rodiklius](/visak/atstovai#atstov
 
 ### Posėdžių laiko juosta
 
-Laiko juosta rodoma didesniame ekrane, o telefone siūloma nuoroda į posėdžių sąrašą. Narių
-istorija įkeliama visoms pasirinktų padalinių institucijoms vienu kartu. Keičiant matomą datų
-intervalą įkeliami dar neparsiųsti posėdžiai, pirmiausia arčiausiai ekrano vidurio.
+Laiko juosta rodoma didesniame ekrane, o telefone siūloma nuoroda į posėdžių sąrašą. Jos aukštis
+prisitaiko prie rodomų eilučių (ir viso ekrano rodinyje), o slinkti galima nuo anksčiausios
+kadencijos ar posėdžio iki vėliausios kadencijos ar posėdžio (paliekant bent metus į priekį
+būsimiems posėdžiams). Narių istorija įkeliama visoms pasirinktų padalinių institucijoms vienu
+kartu. Keičiant matomą datų intervalą įkeliami dar neparsiųsti posėdžiai, pirmiausia arčiausiai
+ekrano vidurio.
 
 Laiko juostos padaliniai pasirenkami mygtuku **Rodoma** šalia filtrų. Kai puslapio viršuje pakeičiamas
 rodiklių padalinių pasirinkimas, laiko juosta pradeda rodyti tuos pačius padalinius, taip pat ir kitą
@@ -218,7 +222,9 @@ pasirinkimu.
   atkurtas; `--repair-reconstructed` taiso tik atkurtas eilutes. Istorijos užklausa skaito pilnas išsaugotas dienas, trūkstamas perduoda foninei užduočiai, o šiandieną skaičiuoja gyvai.
 - Skaičiuojamas institucijas parenka `RepStatisticsScope::institutions()` (tipų išimtys ir `RepMetricSettings::counted_institution_scopes`, SQL filtras `InstitutionScopeResolver::constrainToScopes()`); laiko juosta šio filtro netaiko, eilutės pažymimos `in_summary`.
 - Puslapis – `AtstovavimasDashboardController::padaliniai` (`statsTenants`, `ganttTenants`,
-  `defaultGanttTenantIds`, `canViewTenantTasks`). Duomenys kraunami per
+  `defaultGanttTenantIds`, `timelineBounds`, `canViewTenantTasks`). Slenkamą datų rėžį skaičiuoja
+  ir talpykloje laiko `GanttTimelineBounds` (atnaujinama pasikeitus posėdžiams ar kadencijoms).
+  Duomenys kraunami per
   `/api/v1/admin/visak/{timeline,timeline/history,gantt,gantt/members,meetings,activity-requests}`
   (`AtstovavimasApiController`). Posėdžiai kraunami ne didesnėmis kaip 6 mėn. dalimis
   (`useTenantMeetings`); serveris priima iki 24 mėn.

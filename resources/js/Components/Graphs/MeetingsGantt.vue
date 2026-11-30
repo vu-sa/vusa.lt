@@ -8,17 +8,25 @@
       @update:group-by="groupBy = $event" @update:sort-by="sortBy = $event" @fullscreen="emit('fullscreen', true)" />
 
     <div ref="chartArea" class="relative isolate flex w-full min-w-0 max-w-full border border-border" data-slot="meetings-gantt"
-      :style="containerHeight ? { height: containerHeight, maxHeight: VIEWPORT_MAX_HEIGHT } : {}"
-      :class="{ 'flex-1 min-h-0 h-full': props.height === '100%' }">
+      :style="containerHeight
+        ? { height: containerHeight, maxHeight: VIEWPORT_MAX_HEIGHT }
+        : { maxHeight: `${naturalHeight}px` }"
+      :class="{ 'flex-1 min-h-0': props.height === '100%' }">
       <!-- Left: sticky labels -->
       <div ref="leftLabels" class="relative isolate z-[35] shrink-0 overflow-hidden border-r border-border bg-card"
         :style="{ width: `${labelWidthPx}px` }">
-        <div class="grid" :style="{ gridTemplateRows: `${GANTT_AXIS_HEIGHT}px repeat(${layoutRows.length}, ${GANTT_ROW_HEIGHT}px)` }">
-          <!-- header spacer (align with axis height) -->
+        <div
+          class="grid"
+          :style="{
+            gridTemplateRows: leftGridTemplateRows,
+            paddingBottom: overlayScrollbarClearance ? `${overlayScrollbarClearance}px` : undefined,
+          }"
+        >
+          <!-- header spacer (align with axis height + its bottom border) -->
           <div class="sticky top-0 z-20 border-b border-border bg-muted/40" />
           <template v-for="(row, idx) in layoutRows" :key="row.key">
             <div v-if="row.type === 'group'"
-              class="sticky top-[22px] z-[30] truncate border-b border-border bg-muted px-3 py-1 text-xs font-semibold text-foreground">
+              class="sticky top-[23px] z-[30] truncate border-b border-border bg-muted px-3 py-1 text-xs font-semibold text-foreground">
               {{ row.label }}
             </div>
             <div v-else class="flex items-center gap-2 truncate border-b px-3 text-sm" :class="[
@@ -67,18 +75,19 @@
       </div>
 
       <!-- Right: scrollable timeline with sticky header -->
-      <div ref="rightScroll" class="h-full w-0 min-w-0 flex-1 overflow-auto bg-background">
+      <div ref="rightScroll" class="h-full w-0 min-w-0 flex-1 overflow-auto bg-background [scrollbar-width:thin]">
         <div class="sticky top-0 isolate z-30 border-b border-border bg-background">
           <svg ref="axisEl" role="img" :aria-label="$t('Laiko ašis')" class="block" :style="{ height: `${GANTT_AXIS_HEIGHT}px` }" />
         </div>
-        <svg ref="svgEl" role="img" :aria-label="$t('visak.overview.timeline.title')" class="block" />
+        <svg ref="svgEl" :height="contentHeight" role="img" :aria-label="$t('visak.overview.timeline.title')" class="block" />
+        <div v-if="overlayScrollbarClearance" data-slot="gantt-scrollbar-clearance" :style="{ height: `${overlayScrollbarClearance}px` }" aria-hidden="true" />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { GanttAgendaLoader, GanttLoadingSegment } from './types';
+import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from './types';
 import { computed, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
@@ -173,6 +182,8 @@ const props = withDefaults(defineProps<{
   fullscreenActive?: boolean;
   activityRequests?: GanttActivityRequestInput[];
   showActivityRequests?: boolean;
+  /** Fixed scrollable date limits (YYYY-MM-DD); when omitted the chart extends on scroll. */
+  timelineBounds?: GanttTimelineBounds;
 }>(), {
   showLegend: true,
   showTodayLine: true,
@@ -272,10 +283,17 @@ const { mergedTenantNames, labelFor, rowDateFor, fmtDate, fmtDateWithYear, label
 const rowDates = computed(() => new Map(institutions.value.map(id => [String(id), rowDateFor(id)])));
 const rowDateTitle = ({ date, kind }: GanttRowDate) => `${$t(`visak.gantt.row_date.${kind}`)}: ${fmtDateWithYear.format(date)}`;
 
-const { layoutRows, rowTop, rowHeightFor, rowCenter, contentHeight, containerHeight } = useGanttLayout(
+const { layoutRows, rowTop, rowHeightFor, rowCenter, contentHeight, overlayScrollbarClearance, naturalHeight, containerHeight } = useGanttLayout(
   { groupBy, height: () => props.height, maxHeight: props.maxHeight },
   { institutions, institutionsMeta: () => props.institutions, tenantNames: mergedTenantNames },
 );
+
+// Matches the right axis wrapper (GANTT_AXIS_HEIGHT + 1px border-b) and avoids invalid `repeat(0, ...)`.
+const leftGridTemplateRows = computed(() => (
+  layoutRows.value.length > 0
+    ? `${GANTT_AXIS_HEIGHT + 1}px repeat(${layoutRows.value.length}, ${GANTT_ROW_HEIGHT}px)`
+    : `${GANTT_AXIS_HEIGHT + 1}px`
+));
 
 const rowIndexByKey = computed(() => new Map(layoutRows.value.map((row, index) => [row.key, index])));
 
@@ -298,6 +316,9 @@ function afterRender(callback: () => void): void {
   scheduleRender();
 }
 
+const minBound = computed(() => (props.timelineBounds ? new Date(`${props.timelineBounds.min}T00:00:00`) : null));
+const maxBound = computed(() => (props.timelineBounds ? new Date(`${props.timelineBounds.max}T00:00:00`) : null));
+
 const {
   extraBefore,
   extraAfter,
@@ -318,6 +339,8 @@ const {
     extendThresholdPx: 200,
     extendStepDays: 30,
     centerDateTimestamp,
+    minBound,
+    maxBound,
   },
   { rightScroll, leftLabels, curX: curXRef, dayWidthPx },
   { afterRender },
@@ -419,12 +442,14 @@ function render(): void {
   const colors = getGanttColors(isDark);
 
   const totalDays = Math.max(1, d3.timeDay.count(minTime.value, maxTime.value));
-  // Slightly wider than the viewport, so there is always a horizontal scrollbar to extend with.
-  const innerW = Math.max(totalDays * dayWidthPx.value, el.clientWidth + 50);
-  const height = Math.max(50, contentHeight.value);
+  const isBounded = minBound.value !== null && maxBound.value !== null;
+  // Unbounded charts stay slightly wider than the viewport so there is always a scrollbar to extend with.
+  const innerW = Math.max(totalDays * dayWidthPx.value, el.clientWidth + (isBounded ? 0 : 50));
+  const height = contentHeight.value;
   const innerWidth = innerW - margin.left - margin.right;
 
   svg.attr('width', innerW).attr('height', height);
+  if (leftLabels.value) leftLabels.value.scrollTop = el.scrollTop;
   svg.selectAll('*').remove();
   axisSvg.attr('width', innerW).attr('height', GANTT_AXIS_HEIGHT);
   axisSvg.selectAll('*').remove();
@@ -489,7 +514,7 @@ function render(): void {
       x,
       colors,
       marginLeft: margin.left,
-      axisHeight: GANTT_AXIS_HEIGHT,
+      axisHeight: GANTT_AXIS_HEIGHT + 1,
       locale: locale(),
       isDarkMode: isDark,
       onNavigateToToday: () => {
@@ -659,7 +684,7 @@ function render(): void {
     onCreateMeeting: createMeetingOn,
   });
 
-  emit('range-changed', x.invert(Math.max(0, visibleLeft)), x.invert(visibleRight));
+  emit('range-changed', x.invert(Math.max(0, visibleLeft)), x.invert(Math.min(innerWidth, visibleRight)));
 
   // Meeting responses redraw while the pointer rests on a meeting; its tooltip comes back instead of vanishing.
   container.querySelector('g.meeting-icon:hover')?.dispatchEvent(new MouseEvent('mouseenter', { clientX: lastPointer.x, clientY: lastPointer.y }));
@@ -670,7 +695,7 @@ function render(): void {
 watch(
   [
     parsedMeetings, parsedGaps, parsedDutyMembers, parsedInactivePeriods, institutions, layoutRows, vacationPeriods,
-    openRequests, extraBefore, extraAfter, dayWidthPx,
+    openRequests, extraBefore, extraAfter, minTime, maxTime, dayWidthPx,
     () => props.showDutyMembers, () => props.showActivityStatus, () => props.loadingSegments, () => props.membersPending, () => props.institutionPeriodicity,
   ],
   scheduleRender,

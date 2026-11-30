@@ -4,9 +4,14 @@
       <span class="u-eyebrow">{{ context.form.lang }}</span>
       <Input v-model="context.form.title" :aria-label="$t('forms.fields.title')" class="min-h-11 min-w-0 flex-1" />
       <label class="flex min-h-11 items-center gap-2 text-sm">
-        <Checkbox :model-value="published" @update:model-value="setPublished(Boolean($event))" />{{ $t('editor.published') }}
+        <Checkbox :model-value="published" @update:model-value="setPublished(Boolean($event))" />{{ kind === 'news' && status === contentStatuses.scheduled ? $t('Suplanuota') : $t('editor.published') }}
       </label>
       <DateTimePicker v-if="kind === 'news'" v-model="publishTimeDate" variant="popover" clearable :placeholder="$t('editor.publish_time')" />
+      <p v-if="kind === 'news' && published && status !== contentStatuses.published" class="w-full text-xs text-muted-foreground">
+        {{ publishTimeDate
+          ? $t('Naujiena taps vieša :date. Nuo tada veiks ir jos nuoroda.', { date: formatDateTime(publishTimeDate) })
+          : $t('editor.news_publish_time_required') }}
+      </p>
       <p v-if="Object.keys(context.form.errors).length" class="text-sm text-destructive" role="alert">
         {{ Object.values(context.form.errors).join(' · ') }}
       </p>
@@ -61,6 +66,9 @@ import { useManualRefHistory } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { cloneTranslation, TRANSLATION_TEXT_FIELDS, useContentEditor, type ContentEditorData, type ContentKind } from '@/Composables/useContentEditor';
+import { contentStatuses } from '@/Constants/statusIcons';
+import { newsStatus } from '@/Search/admin/Utils/newsStatus';
+import { formatDateTime } from '@/Utils/dateTime';
 import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
 import type { ContentPart } from '@/Components/RichContent/Types';
 import RCFullscreenEditor from '@/Components/RichContent/Editor/Fullscreen/RCFullscreenEditor.vue';
@@ -102,6 +110,7 @@ const parts = computed({ get: () => context.form.content?.parts as ContentPart[]
   context.form.content = { parts: value };
 } });
 const { commit, undo, redo, canUndo, canRedo } = useManualRefHistory(parts, { clone: true, capacity: 30 });
+const status = computed(() => newsStatus(context.form));
 const published = computed(() => props.kind === 'news' ? !context.form.draft : Boolean(context.form.is_active));
 const publishTimeDate = computed({
   get: () => context.form.publish_time ? new Date(context.form.publish_time as string) : undefined,

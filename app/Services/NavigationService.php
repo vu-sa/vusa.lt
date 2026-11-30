@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\Navigation;
+use App\Models\News;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class NavigationService
 {
@@ -24,67 +26,73 @@ class NavigationService
     {
         $locale = app()->getLocale();
 
-        return Cache::remember("navigation:public:{$locale}", self::CACHE_TTL, function () use ($locale) {
-            $navigation = Navigation::where('lang', $locale)
-                ->where('is_active', true)
-                ->orderBy('order')
-                ->get();
+        $observedAt = now();
+        $subdomain = Str::before(request()->getHost(), '.');
 
-            // Footer roots share the same `parent_id = 0` shape as header roots but are
-            // rendered separately (see getFooterNavigationForPublic()) — exclude them here
-            // so a footer column never also shows up as a header mega-menu trigger.
-            $rootNavigation = $navigation->where('parent_id', 0)
-                ->reject(fn (Navigation $root) => self::isFooterLocation($root))
-                ->values()
-                ->toArray();
+        return Cache::tags(['resolved_content'])->remember("navigation:public:{$subdomain}:{$locale}",
+            fn () => News::publicationCacheSeconds(self::CACHE_TTL, $observedAt), function () use ($locale, $subdomain) {
+                $navigation = Navigation::where('lang', $locale)
+                    ->where('is_active', true)
+                    ->orderBy('order')
+                    ->get();
+                $hidden = app(PublicUrlService::class)->hiddenNewsLinks($navigation->pluck('url'), $subdomain);
+                $navigation = $navigation->reject(fn (Navigation $item) => isset($hidden[$item->url]));
 
-            // Build children on root navigation elements
-            for ($i = 0; $i < count($rootNavigation); $i++) {
+                // Footer roots share the same `parent_id = 0` shape as header roots but are
+                // rendered separately (see getFooterNavigationForPublic()) — exclude them here
+                // so a footer column never also shows up as a header mega-menu trigger.
+                $rootNavigation = $navigation->where('parent_id', 0)
+                    ->reject(fn (Navigation $root) => self::isFooterLocation($root))
+                    ->values()
+                    ->toArray();
 
-                // Roots carry their own presentation settings too (e.g. `cols`,
-                // `icon` for the menubar trigger) — hoist the same way children get.
-                $rootNavigation[$i] = self::hoistExtraAttributes($rootNavigation[$i]);
+                // Build children on root navigation elements
+                for ($i = 0; $i < count($rootNavigation); $i++) {
 
-                // The structure that the UI uses is that the root navigation elements have a 'links' property which is an array of max. 3 arrays.
-                // Each array of the links array represents a column in the navigation.
-                // The information about which column the link should be in is stored in the 'extra_attributes->column' property of the link.
-                $rootNavigation[$i]['links'] = [];
+                    // Roots carry their own presentation settings too (e.g. `cols`,
+                    // `icon` for the menubar trigger) — hoist the same way children get.
+                    $rootNavigation[$i] = self::hoistExtraAttributes($rootNavigation[$i]);
 
-                // Get immediate children of root navigation element
-                $children = $navigation->where('parent_id', $rootNavigation[$i]['id'])->values()->toArray();
+                    // The structure that the UI uses is that the root navigation elements have a 'links' property which is an array of max. 3 arrays.
+                    // Each array of the links array represents a column in the navigation.
+                    // The information about which column the link should be in is stored in the 'extra_attributes->column' property of the link.
+                    $rootNavigation[$i]['links'] = [];
 
-                // Expand extra_attributes to own keys to make it easier to work with
-                // Other data in the extra_attributes array will be used in the UI
-                foreach ($children as $key => $child) {
-                    $children[$key] = self::hoistExtraAttributes($child);
+                    // Get immediate children of root navigation element
+                    $children = $navigation->where('parent_id', $rootNavigation[$i]['id'])->values()->toArray();
+
+                    // Expand extra_attributes to own keys to make it easier to work with
+                    // Other data in the extra_attributes array will be used in the UI
+                    foreach ($children as $key => $child) {
+                        $children[$key] = self::hoistExtraAttributes($child);
+                    }
+
+                    // Set the links of the root navigation by columns
+                    for ($j = 1; $j <= 3; $j++) {
+
+                        // Push array to root links, where extra_attributes['column'] == $j
+                        $rootNavigation[$i]['links'][] = array_filter($children, function ($child) use ($j) {
+
+                            // Also check if the column is not set, then it should be in the first column
+                            if (! isset($child['column'])) {
+                                return $j == 1;
+                            }
+
+                            return $child['column'] == $j;
+                        });
+
+                        $rootNavigation[$i]['links'][$j - 1] = array_values($rootNavigation[$i]['links'][$j - 1]);
+                    }
+
+                    // Remove empty arrays and re-index so the frontend receives a real array
+                    $rootNavigation[$i]['links'] = array_values(array_filter($rootNavigation[$i]['links']));
+
+                    // Add column count immediately for the front end
+                    $rootNavigation[$i]['cols'] = count($rootNavigation[$i]['links']);
                 }
 
-                // Set the links of the root navigation by columns
-                for ($j = 1; $j <= 3; $j++) {
-
-                    // Push array to root links, where extra_attributes['column'] == $j
-                    $rootNavigation[$i]['links'][] = array_filter($children, function ($child) use ($j) {
-
-                        // Also check if the column is not set, then it should be in the first column
-                        if (! isset($child['column'])) {
-                            return $j == 1;
-                        }
-
-                        return $child['column'] == $j;
-                    });
-
-                    $rootNavigation[$i]['links'][$j - 1] = array_values($rootNavigation[$i]['links'][$j - 1]);
-                }
-
-                // Remove empty arrays and re-index so the frontend receives a real array
-                $rootNavigation[$i]['links'] = array_values(array_filter($rootNavigation[$i]['links']));
-
-                // Add column count immediately for the front end
-                $rootNavigation[$i]['cols'] = count($rootNavigation[$i]['links']);
-            }
-
-            return $rootNavigation;
-        });
+                return $rootNavigation;
+            });
     }
 
     /**
@@ -100,32 +108,38 @@ class NavigationService
     {
         $locale = app()->getLocale();
 
-        return Cache::remember("navigation:footer:{$locale}", self::CACHE_TTL, function () use ($locale) {
-            $navigation = Navigation::where('lang', $locale)
-                ->where('is_active', true)
-                ->orderBy('order')
-                ->get();
+        $observedAt = now();
+        $subdomain = Str::before(request()->getHost(), '.');
 
-            return $navigation->where('parent_id', 0)
-                ->filter(fn (Navigation $root) => self::isFooterLocation($root))
-                ->values()
-                ->take(self::FOOTER_MAX_COLUMNS)
-                ->map(fn (Navigation $root): array => [
-                    'id' => $root->id,
-                    'name' => $root->name,
-                    'url' => $root->url,
-                    'links' => $navigation->where('parent_id', $root->id)
-                        ->values()
-                        ->map(fn (Navigation $link): array => [
-                            'id' => $link->id,
-                            'name' => $link->name,
-                            'url' => $link->url,
-                            'new_tab' => (bool) ($link->extra_attributes['new_tab'] ?? false),
-                        ])
-                        ->all(),
-                ])
-                ->all();
-        });
+        return Cache::tags(['resolved_content'])->remember("navigation:footer:{$subdomain}:{$locale}",
+            fn () => News::publicationCacheSeconds(self::CACHE_TTL, $observedAt), function () use ($locale, $subdomain) {
+                $navigation = Navigation::where('lang', $locale)
+                    ->where('is_active', true)
+                    ->orderBy('order')
+                    ->get();
+                $hidden = app(PublicUrlService::class)->hiddenNewsLinks($navigation->pluck('url'), $subdomain);
+                $navigation = $navigation->reject(fn (Navigation $item) => isset($hidden[$item->url]));
+
+                return $navigation->where('parent_id', 0)
+                    ->filter(fn (Navigation $root) => self::isFooterLocation($root))
+                    ->values()
+                    ->take(self::FOOTER_MAX_COLUMNS)
+                    ->map(fn (Navigation $root): array => [
+                        'id' => $root->id,
+                        'name' => $root->name,
+                        'url' => $root->url,
+                        'links' => $navigation->where('parent_id', $root->id)
+                            ->values()
+                            ->map(fn (Navigation $link): array => [
+                                'id' => $link->id,
+                                'name' => $link->name,
+                                'url' => $link->url,
+                                'new_tab' => (bool) ($link->extra_attributes['new_tab'] ?? false),
+                            ])
+                            ->all(),
+                    ])
+                    ->all();
+            });
     }
 
     /**
@@ -236,6 +250,8 @@ class NavigationService
      */
     public static function clearCache(): void
     {
+        Cache::tags(['resolved_content'])->flush();
+
         foreach (self::LOCALES as $locale) {
             Cache::forget("navigation:public:{$locale}");
             Cache::forget("navigation:footer:{$locale}");

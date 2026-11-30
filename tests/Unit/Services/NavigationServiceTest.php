@@ -35,7 +35,7 @@ describe('NavigationService caching', function (): void {
         app()->setLocale('lt');
 
         $result1 = NavigationService::getNavigationForPublic();
-        expect(Cache::has('navigation:public:lt'))->toBeTrue();
+        expect(Cache::tags(['resolved_content'])->has('navigation:public:'.str(request()->getHost())->before('.').':lt'))->toBeTrue();
 
         $queries = 0;
         DB::listen(function () use (&$queries): void {
@@ -84,15 +84,15 @@ describe('NavigationService caching', function (): void {
         NavigationService::getNavigationForPublic();
 
         // Verify caches exist
-        expect(Cache::has('navigation:public:lt'))->toBeTrue();
-        expect(Cache::has('navigation:public:en'))->toBeTrue();
+        expect(Cache::tags(['resolved_content'])->has('navigation:public:'.str(request()->getHost())->before('.').':lt'))->toBeTrue();
+        expect(Cache::tags(['resolved_content'])->has('navigation:public:'.str(request()->getHost())->before('.').':en'))->toBeTrue();
 
         // Clear caches
         NavigationService::clearCache();
 
         // Verify caches are cleared
-        expect(Cache::has('navigation:public:lt'))->toBeFalse();
-        expect(Cache::has('navigation:public:en'))->toBeFalse();
+        expect(Cache::tags(['resolved_content'])->has('navigation:public:'.str(request()->getHost())->before('.').':lt'))->toBeFalse();
+        expect(Cache::tags(['resolved_content'])->has('navigation:public:'.str(request()->getHost())->before('.').':en'))->toBeFalse();
     });
 
     test('cache is invalidated when navigation is saved', function (): void {
@@ -284,11 +284,11 @@ describe('footer navigation', function (): void {
         app()->setLocale('lt');
         NavigationService::getFooterNavigationForPublic();
 
-        expect(Cache::has('navigation:footer:lt'))->toBeTrue();
+        expect(Cache::tags(['resolved_content'])->has('navigation:footer:'.str(request()->getHost())->before('.').':lt'))->toBeTrue();
 
         NavigationService::clearCache();
 
-        expect(Cache::has('navigation:footer:lt'))->toBeFalse();
+        expect(Cache::tags(['resolved_content'])->has('navigation:footer:'.str(request()->getHost())->before('.').':lt'))->toBeFalse();
     });
 
     test('getFooterTreeForAdmin returns only footer-location roots, inactive included', function (): void {

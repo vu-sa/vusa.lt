@@ -176,6 +176,21 @@ describe('LinkListResolver — news source', function (): void {
             ->and($resolved[$part->id]['meta']['droppedForLocale'])->toBe(1);
     });
 
+    test('checks the publication time again when a pinned article follows its translation', function (): void {
+        $this->freezeTime();
+        $publishTime = now()->addHour()->startOfSecond();
+        $translation = News::factory()->for($this->tenant)->create(['lang' => 'lt', 'publish_time' => $publishTime]);
+        $source = News::factory()->for($this->tenant)->create(['lang' => 'en', 'other_lang_id' => $translation->id]);
+        $part = makeResolvablePart('link-list', [], ['source' => 'news', 'mode' => 'specific', 'newsIds' => [$source->id]]);
+
+        expect($this->resolver->resolveAll(collect([$part]), $this->context)[$part->id]['items'])->toBeEmpty();
+
+        $this->travelTo($publishTime);
+        $items = $this->resolver->resolveAll(collect([$part]), $this->context)[$part->id]['items'];
+
+        expect(array_column($items, 'id'))->toBe([$translation->id]);
+    });
+
     test('latest mode filters by topic alias and the current tenant', function (): void {
         $topic = Tag::factory()->create(['alias' => 'announcements', 'is_topic' => true]);
         $anotherTopic = Tag::factory()->create(['alias' => 'not-announcements', 'is_topic' => true]);

@@ -13,6 +13,7 @@ const baseNews = {
   permalink: 'mano-naujiena',
   lang: 'lt',
   tenant_id: 5,
+  publish_time: Date.parse('2026-11-01T00:00:00Z') / 1000,
 };
 
 const DRAFT = { draft: true };
@@ -56,6 +57,7 @@ describe('NewsPreview', () => {
     });
     expect(wrapper.text()).toContain('Suplanuota');
     expect(wrapper.text()).toContain('Tomorrow');
+    expect(publicLink(wrapper).exists()).toBe(false);
     await wrapper.setProps({ trashed: true, dateLabel: 'Ištrinta', date: 'Yesterday' });
     expect(wrapper.text()).toContain('Ištrinta');
     expect(wrapper.text()).toContain('Yesterday');

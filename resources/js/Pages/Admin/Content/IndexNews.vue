@@ -150,7 +150,7 @@ import {
 } from '@/Composables/useCollectionSource';
 import { stripHtml } from '@/Search/admin/Utils/html';
 import type { NewsSearchResult } from '@/Search/core/types';
-import { formatDate, formatRecordDate } from '@/Utils/dateTime';
+import { formatDate, formatDateTime, formatRecordDate } from '@/Utils/dateTime';
 
 type NewsRow = NewsSearchResult & {
   tenant_shortname?: string;
@@ -204,7 +204,7 @@ function dateOf(item: NewsRow): string {
     return formatDate(item.deleted_at);
   }
 
-  return item.publish_time ? formatDate(new Date(item.publish_time * 1000)) : '—';
+  return item.publish_time ? formatDateTime(new Date(item.publish_time * 1000)) : '—';
 }
 
 const columns = computed<CollectionColumn[]>(() => [
@@ -212,7 +212,7 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'tenant', label: $t('Padalinys'), class: 'w-32' },
   { key: 'lang', label: $t('Kalba'), class: 'w-28' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
-  { key: 'date', label: isTrash ? $t('Ištrinta') : $t('Paskelbta'), class: 'w-32', sortField: isTrash ? 'deleted_at' : 'publish_time' },
+  { key: 'date', label: isTrash ? $t('Ištrinta') : $t('Paskelbimo laikas'), class: 'w-32', sortField: isTrash ? 'deleted_at' : 'publish_time' },
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);

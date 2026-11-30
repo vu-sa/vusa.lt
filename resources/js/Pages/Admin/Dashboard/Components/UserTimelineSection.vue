@@ -27,7 +27,7 @@
         />
       </template>
 
-      <TimelineGanttSkeleton v-if="!isReady" />
+      <TimelineGanttSkeleton v-if="!isReady" :rows="formattedInstitutions.length" />
       <TimelineGanttChart v-else :class="active && 'min-h-0 flex-1'" :height="active ? '100%' : undefined" :fullscreen-active="active"
         :institutions="formattedInstitutions" :meetings="allMeetings" :gaps="allGaps"
         :show-only-with-activity="filters.showOnlyWithActivityUser.value"
@@ -39,6 +39,7 @@
         :duty-members="mergedDutyMembers" :inactive-periods="mergedInactivePeriods"
         :show-duty-members="filters.showDutyMembersUser.value"
         :activity-requests :show-activity-requests="filters.showActivityRequestsUser.value"
+        :timeline-bounds
         :empty-message="$t('Neturi tiesiogiai priskirtų institucijų')" @create-meeting="$emit('create-meeting', $event)"
         @create-check-in="$emit('create-check-in', $event)"
         @fullscreen="toggle"
@@ -55,7 +56,7 @@ import { CalendarRange } from '@lucide/vue';
 import FocusModeFrame from '@/Components/Patterns/FocusModeFrame.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 
-import type { GanttAgendaLoader, GanttLoadingSegment } from '@/Components/Graphs/types';
+import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from '@/Components/Graphs/types';
 import type {
   AtstovavimasInstitution,
   GanttMeeting,
@@ -93,6 +94,7 @@ interface Props {
   loadingSegments?: GanttLoadingSegment[];
   agendaLoader?: GanttAgendaLoader;
   meetingsLoading?: boolean;
+  timelineBounds?: GanttTimelineBounds;
 }
 
 const props = withDefaults(defineProps<Props>(), {

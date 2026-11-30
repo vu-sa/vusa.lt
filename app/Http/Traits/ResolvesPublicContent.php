@@ -4,6 +4,7 @@ namespace App\Http\Traits;
 
 use App\Models\Content;
 use App\Models\ContentPart;
+use App\Models\News;
 use App\Services\ContentHeadingAnchors;
 use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\ContentResolution\ResolutionContext;
@@ -45,9 +46,13 @@ trait ResolvesPublicContent
         // bounds time-relative modes (`upcoming`, `latest`); source-model saves flush the tag.
         $version = md5(serialize($parts->map(fn (ContentPart $part) => [$part->id, $part->type, $part->options, $part->json_content])->values()->all()));
 
+        $observedAt = now();
+
         return Cache::tags([ContentPartResolver::CACHE_TAG])->remember(
             "resolved_parts:{$this->tenant->id}:{$locale}:{$this->subdomain}:{$version}",
-            600,
+            fn () => $parts->contains(fn (ContentPart $part) => in_array($part->type, ['news', 'link-list'], true))
+                ? News::publicationCacheSeconds(600, $observedAt)
+                : 600,
             fn () => app(ContentPartResolver::class)->resolveAll($parts, new ResolutionContext(
                 tenant: $this->tenant,
                 locale: $locale,

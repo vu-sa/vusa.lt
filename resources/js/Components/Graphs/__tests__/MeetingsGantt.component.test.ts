@@ -33,8 +33,8 @@ describe('MeetingsGantt', () => {
     vi.useRealTimers();
   });
 
-  async function mountGantt(props: Record<string, unknown> = {}) {
-    localStorage.setItem('gantt-settings', JSON.stringify({ groupBy: 'type' }));
+  async function mountGantt(props: Record<string, unknown> = {}, groupBy: 'tenant' | 'type' | 'upcoming' | 'none' = 'type') {
+    localStorage.setItem('gantt-settings', JSON.stringify({ groupBy }));
     wrapper = mount(MeetingsGantt, {
       attachTo: document.body,
       props: {
@@ -161,5 +161,60 @@ describe('MeetingsGantt', () => {
 
     expect(labels.scrollTop).toBe(120);
     expect((labels.querySelector('.grid') as HTMLElement).style.transform).toBe('');
+  });
+
+  it('matches the SVG to a single ungrouped row and reserves bottom clearance for overlay scrollbars', async () => {
+    await mountGantt({ institutions: [institutions[0]], meetings: [] }, 'none');
+
+    const chartArea = wrapper.get('[data-slot="meetings-gantt"]').element as HTMLElement;
+    const timelineSvg = wrapper.get('[data-slot="meetings-gantt"] .overflow-auto > svg').element as SVGSVGElement;
+    const clearance = wrapper.get('[data-slot="gantt-scrollbar-clearance"]').element as HTMLElement;
+    const labelGrid = wrapper.get('[data-slot="meetings-gantt"] .grid').element as HTMLElement;
+
+    expect(timelineSvg.getAttribute('height')).toBe('28');
+    expect(clearance.style.height).toBe('14px');
+    expect(labelGrid.style.paddingBottom).toBe('14px');
+    expect(chartArea.style.height).toBe('67px');
+  });
+
+  it('keeps valid left-column grid rows and zero SVG height when filters hide every institution', async () => {
+    await mountGantt({ institutions: [institutions[0]], meetings: [], showOnlyWithActivity: true }, 'none');
+
+    const timelineSvg = wrapper.get('[data-slot="meetings-gantt"] .overflow-auto > svg').element as SVGSVGElement;
+    const labelGrid = wrapper.get('[data-slot="meetings-gantt"] .grid').element as HTMLElement;
+
+    expect(timelineSvg.getAttribute('height')).toBe('0');
+    expect(labelGrid.style.gridTemplateRows).toBe('23px');
+  });
+
+  it('caps fullscreen chart height to the shown rows instead of stretching to the whole viewport', async () => {
+    await mountGantt({ institutions: [institutions[0]], meetings: [], height: '100%' }, 'none');
+
+    const chartArea = wrapper.get('[data-slot="meetings-gantt"]');
+    const el = chartArea.element as HTMLElement;
+
+    expect(chartArea.classes()).toContain('flex-1');
+    expect(chartArea.classes()).not.toContain('h-full');
+    expect(el.style.height).toBe('');
+    expect(el.style.maxHeight).toBe('67px');
+  });
+
+  it('bounds the rendered timeline width to timelineBounds without extending on edge scroll', async () => {
+    await mountGantt({
+      institutions: [institutions[0]],
+      meetings: [],
+      timelineBounds: { min: '2026-01-01', max: '2027-01-01' },
+    }, 'none');
+
+    const scroller = wrapper.get('[data-slot="meetings-gantt"] .overflow-auto').element as HTMLElement;
+    const timelineSvg = wrapper.get('[data-slot="meetings-gantt"] .overflow-auto > svg').element as SVGSVGElement;
+    // 365 days * default 3px/day = 1095px (no +50px infinite-scroll overhang).
+    expect(timelineSvg.getAttribute('width')).toBe('1095');
+
+    scroller.scrollLeft = 0;
+    scroller.dispatchEvent(new Event('scroll'));
+    await nextFrame();
+
+    expect(timelineSvg.getAttribute('width')).toBe('1095');
   });
 });

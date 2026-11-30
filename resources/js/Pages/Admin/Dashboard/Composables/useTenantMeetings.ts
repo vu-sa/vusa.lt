@@ -5,7 +5,7 @@ import { apiRequest } from '@/Composables/apiRequest';
 import { useToasts } from '@/Composables/useToasts';
 import { toNaiveDateTimeString } from '@/Utils/dateTime';
 
-import type { GanttAgendaLoader, GanttLoadingSegment } from '@/Components/Graphs/types';
+import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from '@/Components/Graphs/types';
 
 import type { AtstovavimasTenantMeeting, GanttMeeting } from '../types';
 
@@ -58,11 +58,12 @@ interface WindowedMeetingsSource {
   request: (from: string, until: string, refresh: boolean, institutionIds: string[] | null) => { url: string; params: URLSearchParams };
   chunkMonths?: number;
   agendaParams: () => URLSearchParams;
+  bounds?: () => GanttTimelineBounds | undefined;
 }
 
 type AgendaItems = NonNullable<Awaited<ReturnType<GanttAgendaLoader>>>;
 
-export function useTenantMeetings(tenantIds: () => Array<string | number>) {
+export function useTenantMeetings(tenantIds: () => Array<string | number>, bounds?: () => GanttTimelineBounds | undefined) {
   return useWindowedMeetings({
     groups: () => tenantIds().length ? [null] : [],
     request: (from, until, refresh) => {
@@ -78,10 +79,11 @@ export function useTenantMeetings(tenantIds: () => Array<string | number>) {
       tenantIds().forEach(id => params.append('tenant_ids[]', String(id)));
       return params;
     },
+    bounds,
   });
 }
 
-export function useInstitutionMeetings(institutionIds: () => Array<string | number>) {
+export function useInstitutionMeetings(institutionIds: () => Array<string | number>, bounds?: () => GanttTimelineBounds | undefined) {
   return useWindowedMeetings({
     groups: () => {
       const ids = [...new Set(institutionIds().map(String))].sort();
@@ -100,6 +102,7 @@ export function useInstitutionMeetings(institutionIds: () => Array<string | numb
     },
     chunkMonths: 12,
     agendaParams: () => new URLSearchParams(),
+    bounds,
   });
 }
 
@@ -197,7 +200,12 @@ function useWindowedMeetings(source: WindowedMeetingsSource) {
 
   function ensureRange(from: Date, until: Date, { pad = true }: { pad?: boolean } = {}): void {
     const bufferMs = pad ? Math.max(MIN_BUFFER_DAYS * MS_PER_DAY, (until.getTime() - from.getTime()) / 4) : 0;
-    const next = { from: chunkStart(from.getTime() - bufferMs, chunkMonths), until: chunkEnd(until.getTime() + bufferMs, chunkMonths) };
+    const limits = source.bounds?.();
+    const minTs = limits ? new Date(`${limits.min}T00:00:00`).getTime() : -Infinity;
+    const maxTs = limits ? new Date(`${limits.max}T23:59:59`).getTime() : Infinity;
+    const clampedFrom = Math.max(minTs, from.getTime() - bufferMs);
+    const clampedUntil = Math.min(maxTs, until.getTime() + bufferMs);
+    const next = { from: chunkStart(clampedFrom, chunkMonths), until: chunkEnd(clampedUntil, chunkMonths) };
     if (next.from === range?.from && next.until === range.until) return;
 
     range = next;

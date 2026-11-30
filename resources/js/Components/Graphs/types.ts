@@ -15,3 +15,9 @@ export interface GanttLoadingSegment {
   from: Date;
   until: Date;
 }
+
+/** ISO date limits (YYYY-MM-DD) capping the meetings Gantt's scrollable range. */
+export interface GanttTimelineBounds {
+  min: string;
+  max: string;
+}

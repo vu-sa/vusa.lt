@@ -1,3 +1,4 @@
+import { toast } from 'vue-sonner';
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, reactive } from 'vue';
@@ -42,7 +43,9 @@ export function useCollectionPublishing<T extends { id: string | number }>(optio
     ids.forEach(id => pendingIds.add(id));
     return true;
   }
-  const finish = (ids: string[]) => { ids.forEach(id => pendingIds.delete(id)); };
+  const finish = (ids: string[]) => {
+    ids.forEach(id => pendingIds.delete(id));
+  };
   const idsOf = (items: readonly T[]) => items.map(item => String(item.id));
   const statusValue = (item: T) => (options.isPublished(item) ? 'published' : 'draft');
 
@@ -54,6 +57,9 @@ export function useCollectionPublishing<T extends { id: string | number }>(optio
       preserveScroll: true,
       preserveState: true,
       onSuccess: () => onDone?.(),
+      onError: (errors) => {
+        if (errors.publish_time) toast.error(String(errors.publish_time));
+      },
       onFinish: () => finish(ids),
     }, () => options.source.refresh()));
   }

@@ -21,6 +21,7 @@ use App\Models\Traits\LogsRelationshipChanges;
 use App\Services\AgendaItemPresenter;
 use App\Services\MeetingCompletionService;
 use App\Services\MeetingRepresentativeResolver;
+use App\Services\Meetings\GanttTimelineBounds;
 use App\Services\SeasonRewards;
 use App\Services\Typesense\MeetingSearchEngine;
 use App\Services\Typesense\SearchText;
@@ -597,6 +598,10 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
                 fn (int $tenantId) => SeasonRewards::forgetTenant($tenantId),
             );
 
+            if ($meeting->wasRecentlyCreated || $meeting->wasChanged('start_time')) {
+                GanttTimelineBounds::forget();
+            }
+
             // Agenda keys admit former members by meeting_start_time, private items included.
             if ($meeting->wasChanged('start_time')) {
                 $meeting->agendaItems()->withSearchableRelations()->get()->searchable();
@@ -604,6 +609,8 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
         });
 
         static::deleted(function (Meeting $meeting): void {
+            GanttTimelineBounds::forget();
+
             // A soft delete keeps the items (see `deleting`), so only their index entries go.
             $meeting->agendaItems()->get()->unsearchable();
             $meeting->institutions()->pluck('tenant_id')->filter()->unique()->each(
@@ -612,6 +619,7 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
         });
 
         static::restored(function (Meeting $meeting): void {
+            GanttTimelineBounds::forget();
             $meeting->agendaItems()->get()->searchable();
             $meeting->institutions()->pluck('tenant_id')->filter()->unique()->each(
                 fn (int $tenantId) => SeasonRewards::forgetTenant($tenantId),

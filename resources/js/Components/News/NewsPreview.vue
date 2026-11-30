@@ -58,7 +58,7 @@ import { contentStatuses } from '@/Constants/statusIcons';
 import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { stripHtml } from '@/Search/admin/Utils/html';
 import type { NewsSearchResult } from '@/Search/core/types';
-import { formatDate } from '@/Utils/dateTime';
+import { formatDateTime } from '@/Utils/dateTime';
 import { localizedRoute } from '@/Utils/LocalizedRoutes';
 import { newsStatus } from '@/Search/admin/Utils/newsStatus';
 
@@ -75,10 +75,10 @@ const editHref = computed(() => route('news.edit', props.news.id));
 const publicationLabel = computed(() => props.dateLabel ?? $t(newsStatus(props.news) === contentStatuses.scheduled ? 'Suplanuota' : 'Paskelbta'));
 const summary = computed(() => stripHtml(props.news.short));
 // Search documents store Unix seconds.
-const publishedAt = computed(() => (props.news.publish_time ? formatDate(props.news.publish_time * 1000) : null));
+const publishedAt = computed(() => (props.news.publish_time ? formatDateTime(props.news.publish_time * 1000) : null));
 
 const publicUrl = computed(() => {
-  if (!props.news.permalink || props.news.draft) {
+  if (props.trashed || !props.news.permalink || newsStatus(props.news) !== contentStatuses.published) {
     return undefined;
   }
 

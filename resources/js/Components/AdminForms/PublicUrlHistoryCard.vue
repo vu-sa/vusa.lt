@@ -11,6 +11,7 @@
             {{ row.locale.toUpperCase() }}
           </span>
           <a
+            v-if="!linksInactive"
             :href="row.url"
             target="_blank"
             rel="noopener noreferrer"
@@ -18,6 +19,7 @@
           >
             {{ row.url }}
           </a>
+          <span v-else class="truncate font-mono text-muted-foreground">{{ row.url }}</span>
         </div>
         <Button
           v-if="row.id"
@@ -64,6 +66,7 @@ export interface PublicUrlRow {
 }
 
 const props = defineProps<{
+  linksInactive?: boolean;
   /** Only retired permalinks are stored; the live URL is computed. */
   urls: PublicUrlRow[];
   /** Builds the destroy route for a given row id — kept caller-supplied so this stays entity-agnostic. */

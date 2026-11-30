@@ -6,6 +6,7 @@ use App\Actions\Cadences\CarrySecretariesIntoOverride;
 use App\Actions\Cadences\SyncCadenceDatesFromAnchors;
 use App\Actions\ForgetUserAccess;
 use App\Actions\ResyncTaskAssigneesForCadence;
+use App\Services\Meetings\GanttTimelineBounds;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
@@ -78,6 +79,8 @@ class Cadence extends Model
         // An institution's first override retires the shared ladder for it, so every staffed
         // term of that institution can change hands, not only the new one's window.
         static::created(function (Cadence $cadence): void {
+            GanttTimelineBounds::forget();
+
             if ($cadence->institution === null) {
                 return;
             }
@@ -91,6 +94,7 @@ class Cadence extends Model
                 return;
             }
 
+            GanttTimelineBounds::forget();
             ForgetUserAccess::execute($cadence->secretaryAssignments()->pluck('user_id'));
 
             $previousStart = Carbon::parse($cadence->getOriginal('start_date'));
@@ -111,6 +115,7 @@ class Cadence extends Model
         });
 
         static::deleted(function (Cadence $cadence): void {
+            GanttTimelineBounds::forget();
             ForgetUserAccess::execute($cadence->secretaryUserIds);
             ResyncTaskAssigneesForCadence::forTerm(
                 $cadence,

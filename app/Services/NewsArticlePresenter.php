@@ -27,7 +27,7 @@ class NewsArticlePresenter
             'title' => $news->title,
             'short' => $news->short,
             'lang' => $news->lang,
-            'other_lang_id' => $news->other_lang_id,
+            'other_lang_id' => $news->publicTranslation()?->id,
             'permalink' => $news->permalink,
             'publish_time' => $news->publish_time?->toJSON(),
             'content' => $news->content,

@@ -25,6 +25,7 @@
         :agenda-loader
         :members-pending
         :meetings-loading
+        :timeline-bounds
         @create-meeting="$emit('create-meeting', $event)"
         @create-check-in="$emit('create-check-in', $event)"
         @fullscreen="$emit('fullscreen')"
@@ -46,7 +47,7 @@ import { ref } from 'vue';
 import MeetingsGantt from '@/Components/Graphs/MeetingsGantt.vue';
 import GanttLegendModal from '@/Components/Graphs/GanttLegendModal.vue';
 
-import type { GanttAgendaLoader, GanttLoadingSegment } from '@/Components/Graphs/types';
+import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from '@/Components/Graphs/types';
 import type {
   GanttMeeting,
   GanttInstitution,
@@ -87,6 +88,7 @@ defineProps<{
   fullscreenActive?: boolean;
   activityRequests?: GanttActivityRequest[];
   showActivityRequests?: boolean;
+  timelineBounds?: GanttTimelineBounds;
 }>();
 
 defineEmits<{

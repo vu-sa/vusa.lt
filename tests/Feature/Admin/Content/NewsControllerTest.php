@@ -683,6 +683,18 @@ describe('bulk actions', function (): void {
         expect($drafts->map(fn (News $news) => (bool) $news->fresh()->draft)->all())->toBe([false, false]);
     });
 
+    test('bulk publishing requires a date for every selected article', function (): void {
+        $scheduled = News::factory()->for($this->managerTenant)->create(['draft' => true, 'publish_time' => now()->addDay()]);
+        $undated = News::factory()->for($this->managerTenant)->create(['draft' => true, 'publish_time' => null]);
+
+        asUser($this->newsManager)
+            ->patch(route('news.bulkStatus'), ['ids' => [$scheduled->id, $undated->id], 'published' => true])
+            ->assertSessionHasErrors('publish_time');
+
+        expect((bool) $scheduled->fresh()->draft)->toBeTrue()
+            ->and((bool) $undated->fresh()->draft)->toBeTrue();
+    });
+
     test('bulk status refuses the whole batch when one article is outside the actor\'s tenant', function (): void {
         $own = News::factory()->for($this->managerTenant)->create(['draft' => false]);
         $foreign = News::factory()->for(Tenant::query()->where('id', '!=', $this->managerTenant->id)->firstOrFail())->create(['draft' => false]);

@@ -76,7 +76,7 @@ Po užduotimis rodomos iki trijų tau gautų galiojančių neatsakytų veiklos u
 
 Nuo gruodžio 1 d. iki sausio 6 d. Mano VU SA pasipuošia žiemos šventėms. Sezono datas ir tai, ar jis vyksta, nustato administratoriai ([Žiemos sezonas](/sistema/nustatymai#ziemos-sezonas)).
 
-<ChangelogNote date="2026-11-28" title="Žiemos šventės Mano VU SA">
+<ChangelogNote date="2026-12-01" title="Žiemos šventės Mano VU SA">
 
 Papuošimai, žiemos fonas, bendra eglutė, advento kalendorius ir atrakinamos puošmenos.
 

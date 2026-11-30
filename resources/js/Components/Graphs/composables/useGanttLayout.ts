@@ -12,6 +12,8 @@ import { horizontalScrollbarSize } from '../scrollbarSize';
 
 export const GANTT_ROW_HEIGHT = 28;
 export const GANTT_AXIS_HEIGHT = 22;
+/** Room below the last row so overlay scrollbars float clear of it instead of covering its line. */
+export const OVERLAY_SCROLLBAR_CLEARANCE_PX = 14;
 
 const UNTYPED_GROUP = '__untyped__';
 
@@ -196,6 +198,18 @@ export function useGanttLayout(options: GanttLayoutOptions, data: GanttLayoutDat
 
   const contentHeight = computed(() => layoutRows.value.length * GANTT_ROW_HEIGHT);
 
+  const overlayScrollbarClearance = computed(() => (horizontalScrollbarSize() === 0 ? OVERLAY_SCROLLBAR_CLEARANCE_PX : 0));
+
+  // Outer borders (2px), the axis bottom border (1px) and the horizontal scrollbar strip (classic
+  // chrome or bottom clearance for overlay scrollbars); keeps one row's height when filters hide all rows.
+  const naturalHeight = computed(
+    () => Math.max(GANTT_ROW_HEIGHT, contentHeight.value)
+      + GANTT_AXIS_HEIGHT
+      + 3
+      + horizontalScrollbarSize()
+      + overlayScrollbarClearance.value,
+  );
+
   const containerHeight = computed(() => {
     const height = options.height();
     if (height === '100%') {
@@ -205,9 +219,7 @@ export function useGanttLayout(options: GanttLayoutOptions, data: GanttLayoutDat
       return height;
     }
 
-    // Borders plus the horizontal scrollbar's strip; without them a vertical scrollbar appears on a chart that fits.
-    const padded = contentHeight.value + GANTT_AXIS_HEIGHT + 3 + horizontalScrollbarSize();
-    return `${Math.min(Math.max(60, padded), options.maxHeight ?? Infinity)}px`;
+    return `${Math.min(naturalHeight.value, options.maxHeight ?? Infinity)}px`;
   });
 
   return {
@@ -217,6 +229,8 @@ export function useGanttLayout(options: GanttLayoutOptions, data: GanttLayoutDat
     rowHeightFor,
     rowCenter,
     contentHeight,
+    overlayScrollbarClearance,
+    naturalHeight,
     containerHeight,
   };
 }
