@@ -84,23 +84,19 @@ Papuošimai, žiemos fonas, bendra eglutė, advento kalendorius ir atrakinamos p
 
 ### Papuošimai ir žiemos fonas {#papuosimai}
 
-**Šventinės dekoracijos** – šiaudinė girlianda virš skirtukų ir telefone po antrašte (tamsioje temoje – šiltos lemputės), eglutė Pradžioje ir puslapio įkėlimo vėžliukas su žiemine kepure. Prisijungimo puslapį puošia eglės šaka. **Žiemos fonas** – už puslapio rodomas dangus, debesys ir blankus miškas, o sniegas krenta pagal pasirinkto miesto (Vilniaus, Kauno ar Šiaulių) orą; miestą galima pakeisti orų eilutėje Pradžioje arba eglutės puslapyje.
+**Šventinės dekoracijos** papuošia Mano VU SA puslapius ir prisijungimą. **Žiemos fonas** – žiemos vaizdas už puslapio, kuriame sniegas krenta pagal pasirinkto miesto (Vilniaus, Kauno ar Šiaulių) orą; miestą galima pakeisti orų eilutėje Pradžioje arba eglutės puslapyje.
 
 Formose ir darbo lentose (pvz., redaguojant naujieną) sniegas ir žaisliukai nerodomi, lieka tik dangus.
 
 Pirmą kartą sezono metu atvėrus Mano VU SA, pasirodo uždaromas pranešimas su mygtuku **Peržiūrėti**, atveriančiu trumpą švenčių pristatymą su papuošimų jungikliais. Abu jungikliai yra eglutės mygtuke šalia varpelio, paskyros ir telefono meniu skiltyje **Išvaizda**, taip pat profilio puslapyje. Jie veikia atskirai: išjungus dekoracijas, žiemos fonas lieka, ir atvirkščiai.
 
-Paspaudus vidurinį girliandos žaisliuką (kompiuteryje) ar žaisliuką Pradžioje, kurį laiką smarkiai sninga; paspaudus dar kartą, snygis sustoja. Jei įrenginyje ar Mano VU SA įjungtas judesio mažinimas, žaisliukas tik sublizga.
-
 ### Bendra eglutė {#eglute}
 
-Eglutė (`/mano/eglute`) bendra visiems prisijungusiems nariams. Ji pasiekiama iš Pradžios ir paskyros meniu. Laikant telefoną gulsčiai, eglutės istoriją galima slinkti kartu su šoninės juostos turiniu. Kiekvienas gali pakabinti vieną žaisliuką: stiklinį burbulą (vienos arba dviejų susiliejančių spalvų), šiaudinuką, aukštą šiaudinuką, šiaudinį sodą, popierinę žvaigždę, veltinio pirštinę, keraminį varpelį, medinį paukštelį, iškart prieinamą žaisliuką iš skilties „VU SA žaisliukai“, pavyzdžiui, COINS obuolį, ESN žvaigždę ar Kendo klubo herbą, arba iš advento kalendoriaus gautą istorinį VU SA ženkliuką. Žaisliuką galima perkabinti iki eglutės uždarymo.
+Eglutė (`/mano/eglute`) bendra visiems prisijungusiems nariams. Ji pasiekiama iš Pradžios ir paskyros meniu. Laikant telefoną gulsčiai, eglutės istoriją galima slinkti kartu su šoninės juostos turiniu. Kiekvienas gali pakabinti vieną žaisliuką iš dėžutės: ten yra įvairių žaisliukų, skiltis „VU SA žaisliukai“ ir advento kalendoriuje atverti ženkliukai. Žaisliuką galima perkabinti iki eglutės uždarymo.
 
 Eglutė gyva: matyti, kas šiuo metu ją žiūri, kaip kiti neša ir kabina žaisliukus, o nauji sveikinimai ir širdelės atsiranda neperkrovus puslapio. Pažymėjus **Apsimesti vėžliuku**, kiti sąraše „Dabar žiūri“ ir tada, kai neši ar paliesi žaisliuką, mato vėžliuką, o ne tavo vardą ir nuotrauką; pakabintas žaisliukas visada rodo tavo vardą. Pasirinkimas įsimenamas.
 
 Paspaudus žaisliuką eglutėje (arba įrašą eglutės istorijoje) jis atsiveria didesniame lange: matai, kas jį pakabino, sveikinimą ir širdeles. Savo žaisliuko lange parašai ar pakeiti sveikinimą ir pasirenki kortelės rėmelį – tai žaisliuko nepajudina. Išsaugojus rodoma „Išsaugota“, o nepavykus – klaida tame pačiame lange. Širdelę kito sveikinimui gali padovanoti ir tiesiai iš eglutės istorijos; savo žaisliukui širdelės dovanoti negalima. „Rasti mano“ parodo, kur kabo tavo žaisliukas: jis sujuda ir sušvinta.
-
-Skiltyje *VU SA žaisliukai* yra ir **VU SA burbulas** – stiklinis burbulas su VU SA logotipu, renkamas iš keturių VU SA spalvų: raudonas, geltonas, baltas arba tamsus. Logotipas visada baltas arba juodas.
 
 Sezono metu tavo pakabintas žaisliukas matomas ir mažame ženkliuke kampe prie tavo nuotraukos visoje Mano VU SA (pvz., komentaruose, narių sąrašuose), bet ne persidengiančiose nuotraukų grupėse ir ne mažiausiose nuotraukose. Pakabinus ar pakeitus žaisliuką, ženkliukas atsinaujina iš karto. Išjungus **Šventines dekoracijas**, ženkliukų nematai.
 
@@ -110,14 +106,12 @@ Sniegas ant šakų kaupiasi sezonui einant. Gruodžio 25 d. eglutė uždaroma: �
 
 ### Advento kalendorius ir puošmenos {#advento-kalendorius}
 
-Eglutės puslapyje yra **advento kalendorius**. Telefone jį galima atverti iš kompaktiškos eilutės po eglute. Nuo gruodžio 1 d. kasdien gali atverti tos dienos dureles – už kiekvienų laukia istorinis VU SA ženkliukas, pavyzdžiui, KnF pelėda ar VU SA OC tigras. Už paskutiniųjų, 24-ųjų, durelių laukia Klėja su Kalėdų kepure. Atvėrus dureles, parodomas ženkliukas ir jo aprašymas. Ženkliukas atsiranda žaisliukų dėžutėje, skiltyje „Istoriniai VU SA ženkliukai“. Prie neatidarytų durelių rodoma jų atidarymo data. Praleistas dureles gali atidaryti iki sezono pabaigos. Jau pakabintą istorinį ženkliuką gali vėl rinktis iš dėžutės, net jei jo durelės uždarytos. Kol turi neatidarytų durelių, Pradžioje šalia kelio į eglutę tai primenama.
+Eglutės puslapyje yra **advento kalendorius**. Telefone jį galima atverti iš kompaktiškos eilutės po eglute. Nuo gruodžio 1 d. kasdien gali atverti tos dienos dureles – kas už jų laukia, paaiškėja tik atvėrus. Atrastas ženkliukas ir jo aprašymas atsiranda žaisliukų dėžutėje. Prie neatidarytų durelių rodoma jų atidarymo data. Praleistas dureles gali atidaryti iki sezono pabaigos. Jau pakabintą ženkliuką gali vėl rinktis iš dėžutės, net jei jo durelės uždarytos. Kol turi neatidarytų durelių, Pradžioje šalia kelio į eglutę tai primenama.
 
-Žaisliuką galima papuošti: VU SA ženklui pasirinkti medžiagą, bet kuriam žaisliukui – siūlą ir kortelės rėmelį. Dažyta fanera, virvutė ir šiaudinukų rėmelis skirti visiems. Kitos puošmenos atrakinamos ir lieka atrakintos visam sezonui:
+Žaisliuką galima papuošti: VU SA ženklui pasirinkti medžiagą, bet kuriam žaisliukui – siūlą ir kortelės rėmelį. Dalis puošmenų skirta visiems. Kitos atrakinamos ir lieka atrakintos visam sezonui:
 
-| Kada atrakinama | Medžiaga | Siūlas | Kortelės rėmelis |
-|---|---|---|---|
-| Visų tavo institucijų veikla atnaujinta | paauksuota, porcelianas | dryžuota virvutė, atlaso juostelė | snaigės, eglės šakelė |
-| Bent 80 % bet kurio tavo padalinio institucijų veikla atnaujinta (skaičiuojamos ir institucijos be atstovų) | vitražas, krištolas | auksinė virvelė, karoliukai | tautinė juosta, auksiniai raštai |
+- kai visų tavo institucijų veikla atnaujinta;
+- kai atnaujinta bent 80 % bet kurio tavo padalinio institucijų veikla (skaičiuojamos ir institucijos be atstovų).
 
 Veikla atnaujinta, kai institucijoje užregistruotas posėdis arba pranešta, kad jo nebuvo – tai ta pati būsena, kurią rodo Pradžia ir ViSAK. Skaičiuojamos tik aktyvios institucijos, įtrauktos į atstovavimo statistiką. Kiek institucijų dar trūksta, rodoma prie užrakintų puošmenų, o padalinio puošmena nurodo, kuris padalinys ją atrakino.
 
