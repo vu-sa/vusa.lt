@@ -27,6 +27,12 @@
               <span aria-hidden="true">·</span>
               <span>{{ $t('surveys.editor.from_bank') }}</span>
             </template>
+            <template v-if="missing > 0">
+              <span aria-hidden="true">·</span>
+              <span class="font-medium text-status-attention" data-testid="question-row-missing">
+                {{ $t('surveys.editor.missing_fields', { count: String(missing) }) }}
+              </span>
+            </template>
             <template v-if="hasErrors">
               <span aria-hidden="true">·</span>
               <span class="inline-flex items-center gap-1 font-medium text-status-danger" data-testid="question-row-error-badge">
@@ -101,6 +107,8 @@ defineProps<{
   questionTypes: QuestionTypeOption[];
   errors: Record<string, string>;
   hasErrors: boolean;
+  /** Texts left empty in the shown language. */
+  missing: number;
   hasText: boolean;
   displayText: string;
   typeLabel: string;

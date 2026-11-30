@@ -4,6 +4,7 @@ export { default as SurveyQuestionFields } from './SurveyQuestionFields.vue';
 export { default as SurveyQuestionRow } from './SurveyQuestionRow.vue';
 export { default as SurveyQuestionsEditor } from './SurveyQuestionsEditor.vue';
 export { default as SurveyTemplatePickerDialog } from './SurveyTemplatePickerDialog.vue';
+export * from './missingTranslations';
 export * from './questionCodes';
 export * from './useSurveyQuestions';
 export type * from './types';

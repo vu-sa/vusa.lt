@@ -138,6 +138,7 @@ return [
     ],
 
     'editor' => [
+        'missing_fields' => 'Trūksta laukų: :count',
         'untitled_question' => 'Be klausimo teksto',
         'from_bank' => 'Iš banko',
         'required_tag' => 'Privalomas',

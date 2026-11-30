@@ -4,6 +4,7 @@ import { computed, onMounted, onUnmounted, ref, toValue, watch, type MaybeRefOrG
 
 import { SurveyQuestionType } from '@/Types/enums';
 
+import { missingByQuestion } from './missingTranslations';
 import {
   emptyLocalizedText,
   errorsForQuestion,
@@ -256,7 +257,7 @@ export function useSurveyQuestions(options: UseSurveyQuestionsOptions) {
       survey_question_template_id: null,
       title: code,
       type: types[0]?.value ?? SurveyQuestionType.ShortText,
-      group_name: { lt: 'Klausimai', en: '' },
+      group_name: { lt: 'Klausimai', en: 'Questions' },
       question: emptyLocalizedText(),
       help: emptyLocalizedText(),
       is_required: false,
@@ -443,8 +444,20 @@ export function useSurveyQuestions(options: UseSurveyQuestionsOptions) {
     window.removeEventListener('beforeunload', handleBeforeUnload);
   });
 
+  const missingPerQuestion = computed(() => ({
+    lt: missingByQuestion(questions.value, 'lt', typeHasOptions),
+    en: missingByQuestion(questions.value, 'en', typeHasOptions),
+  }));
+
+  const missingLocaleCounts = computed(() => ({
+    lt: missingPerQuestion.value.lt.reduce((sum, count) => sum + count, 0),
+    en: missingPerQuestion.value.en.reduce((sum, count) => sum + count, 0),
+  }));
+
   return {
     activeLocale,
+    missingPerQuestion,
+    missingLocaleCounts,
     questions,
     expandedKey,
     reordering,

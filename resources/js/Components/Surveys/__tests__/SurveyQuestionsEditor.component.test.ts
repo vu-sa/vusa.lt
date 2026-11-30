@@ -1,11 +1,13 @@
 import { router, useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import { nextTick } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';
 import { SurveyQuestionType } from '@/Types/enums';
 
+import SurveyQuestionRow from '../SurveyQuestionRow.vue';
 import SurveyQuestionsEditor from '../SurveyQuestionsEditor.vue';
 import type { QuestionTypeOption, SurveyQuestion, TemplateEdit } from '../types';
 import { surveyQuestionDraftKey } from '../useSurveyQuestions';
@@ -193,6 +195,32 @@ describe('SurveyQuestionsEditor', () => {
     expect(items[1]?.text()).toContain('Pirmas');
   });
 
+  it('counts the empty texts of the shown language, in total and per question', async () => {
+    mountEditor({
+      initialQuestions: [
+        makeQuestion({ id: 'q-1', title: 'Q1', group_name: { lt: 'Grupė', en: 'Group' }, question: { lt: 'Pirmas', en: 'First' } }),
+        makeQuestion({
+          id: 'q-2',
+          title: 'Q2',
+          type: SurveyQuestionType.List,
+          group_name: { lt: 'Grupė', en: '' },
+          question: { lt: 'Antras', en: '' },
+          options: [{ code: 'A1', label: { lt: 'Taip', en: 'Yes' } }, { code: 'A2', label: { lt: 'Ne', en: '' } }],
+        }),
+      ],
+    });
+    const notice = () => wrapper.get('[data-testid="form-page-missing-locale"]');
+
+    expect(notice().classes()).toContain('invisible');
+
+    await wrapper.get('[data-testid="form-locale-en"]').trigger('click');
+
+    expect(notice().classes()).not.toContain('invisible');
+    expect(wrapper.getComponent(FormLocaleSwitch).props()).toMatchObject({ missingCounts: { lt: 0, en: 2 } });
+    expect(wrapper.findAllComponents(SurveyQuestionRow).map(row => row.props('missing'))).toEqual([0, 2]);
+    expect(wrapper.findAll('[data-testid="question-row-missing"]')).toHaveLength(1);
+  });
+
   it('opens the failing question, switches locale and exits reorder mode on server validation error', async () => {
     mountEditor({
       initialQuestions: [
@@ -218,7 +246,7 @@ describe('SurveyQuestionsEditor', () => {
     const items = wrapper.findAll('[data-testid="editable-question-item"]');
     expect(items[1]?.find('[data-testid="expanded-question-panel"]').exists()).toBe(true);
     expect(items[1]?.text()).toContain('English text is required');
-    expect(wrapper.get('[data-testid="editor-locale-en"]').attributes('aria-pressed')).toBe('true');
+    expect(wrapper.get('[data-testid="form-locale-en"]').attributes('aria-pressed')).toBe('true');
   });
 
   it('guards against leaving with unsaved changes and re-arms after the confirmed visit finishes, cancels or fails', async () => {

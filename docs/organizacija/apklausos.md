@@ -56,6 +56,10 @@ Galimi penki tipai: trumpas tekstas, ilgas tekstas, vienas pasirinkimas, keli pa
 vertinimas 1–5. Klausimų ir atsakymų kodai sukuriami automatiškai. Jei klausimas pridedamas iš banko,
 į apklausą nukopijuojamas jo tekstas, todėl vėlesni banko pakeitimai apklausos nekeičia.
 
+Šalia LT ir EN jungiklio rodoma, kiek laukų ta kalba neužpildyta, o prie kiekvieno klausimo – kiek
+trūksta jame. Skaičiuojami klausimai, atsakymų variantai ir grupės pavadinimas, o pagalbos tekstas – tik
+jei įrašytas kita kalba. Privaloma tik lietuvių kalba.
+
 Visi tekstai yra paprasti: HTML žymos ir `{…}` respondentui rodomi taip, kaip įrašyti.
 
 ### Anonimiškumas {#anonimiskumas}

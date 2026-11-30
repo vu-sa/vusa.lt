@@ -138,6 +138,7 @@ return [
     ],
 
     'editor' => [
+        'missing_fields' => 'Missing fields: :count',
         'untitled_question' => 'Untitled question',
         'from_bank' => 'From bank',
         'required_tag' => 'Required',

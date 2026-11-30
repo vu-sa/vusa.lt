@@ -28,20 +28,11 @@
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div :class="segmentGroupClass" role="group" :aria-label="$t('Kalba')">
-        <button
-          v-for="loc in LOCALES"
-          :key="loc"
-          type="button"
-          :class="segmentVariants({ active: activeLocale === loc })"
-          :aria-pressed="activeLocale === loc"
-          :data-testid="`editor-locale-${loc}`"
-          @click="activeLocale = loc"
-        >
-          <LocaleFlag :locale="loc" />
-          <span>{{ loc.toUpperCase() }}</span>
-        </button>
-      </div>
+      <FormLocaleSwitch
+        v-model:locale="activeLocale"
+        :locales="LOCALES"
+        :missing-counts="editable ? missingLocaleCounts : undefined"
+      />
 
       <div v-if="editable" class="flex flex-wrap items-center gap-2">
         <template v-if="reordering">
@@ -221,6 +212,7 @@
         :question-types
         :errors="errorsForQuestion(formErrors, index)"
         :has-errors="questionHasErrors(index)"
+        :missing="missingPerQuestion[activeLocale][index] ?? 0"
         :has-text="hasQuestionText(question)"
         :display-text="displayQuestionText(question)"
         :type-label="typeLabel(question.type)"
@@ -308,10 +300,8 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Check, Library, Loader2, Plus, Save } 
 import { ref, watch } from 'vue';
 
 import { SurveyIcon } from '@/Components/icons';
-import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
-import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
+import { ConfirmDialog, EmptyState, FormLocaleSwitch } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { segmentGroupClass, segmentVariants } from '@/Components/ui/control';
 
 import { errorsForQuestion } from './questionCodes';
 import SurveyQuestionRow from './SurveyQuestionRow.vue';
@@ -346,6 +336,8 @@ const editor = props.state ?? useSurveyQuestions({
 
 const {
   activeLocale,
+  missingPerQuestion,
+  missingLocaleCounts,
   questions,
   expandedKey,
   reordering,

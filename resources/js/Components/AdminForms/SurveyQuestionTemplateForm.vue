@@ -89,6 +89,7 @@ import {
   type SurveyLocale,
   type TemplateEdit,
   type TenantOption,
+  missingTexts,
 } from '@/Components/Surveys';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
@@ -139,7 +140,7 @@ const form = useForm<TemplateFormData>({
   type: props.template?.type ?? props.questionTypes[0]?.value ?? SurveyQuestionType.ShortText,
   group_name: props.template?.group_name
     ? emptyLocalizedText(props.template.group_name)
-    : { lt: 'Klausimai', en: '' },
+    : { lt: 'Klausimai', en: 'Questions' },
   question: emptyLocalizedText(props.template?.question),
   help: emptyLocalizedText(props.template?.help),
   options: (props.template?.options ?? []).map(option => ({
@@ -193,10 +194,11 @@ const barTitle = computed(() =>
     : $t('surveys.new_template'),
 );
 
-const missingLocaleCounts = computed(() => ({
-  lt: form.question.lt.trim() === '' ? 1 : 0,
-  en: form.question.en.trim() === '' ? 1 : 0,
-}));
+const missingLocaleCounts = computed(() => {
+  const count = (locale: SurveyLocale) => missingTexts(form, locale, typeHasOptions.value) + Number(form.group_name[locale].trim() === '');
+
+  return { lt: count('lt'), en: count('en') };
+});
 
 const fieldIds = {
   'question.lt': 'template-question',
