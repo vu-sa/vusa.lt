@@ -46,8 +46,9 @@ export function useSeasonTree(props: SeasonTreeProps) {
   const hearting = reactive(new Set<string>());
   const pokes = ref<{ id: string; direction: number; at: number; by?: string; alias?: boolean } | null>(null);
   const asTurtle = ref(props.me.alias === true);
-  /** New each visit, so a turtle can't be matched to a person or to their hung ornament. */
-  const turtleId = `turtle-${Math.random().toString(36).slice(2, 10)}`;
+  // Keeps simultaneous carries in separate tabs independent.
+  const turtleId = `turtle-${crypto.randomUUID()}`;
+  let switchingAlias = false;
   const hand = computed(() => (asTurtle.value
     ? { id: turtleId, name: $t('season.tree.alias_name'), alias: true }
     : { id: props.me.id, name: props.me.name }));
@@ -247,27 +248,43 @@ export function useSeasonTree(props: SeasonTreeProps) {
     }
   };
 
-  const carry = (rest: { x: number; y: number }) => channel.whisperCarry({ ...draft, user: hand.value, x: rest.x, y: rest.y });
-  const dropCarry = () => channel.whisperDrop(hand.value.id);
-  const poke = (id: string, direction: number) => channel.whisperPoke(id, direction, hand.value.id, asTurtle.value);
+  const carry = (rest: { x: number; y: number }) => {
+    if (!switchingAlias) {
+      channel.whisperCarry({ ...draft, user: hand.value, x: rest.x, y: rest.y });
+    }
+  };
+  const dropCarry = () => {
+    if (!switchingAlias) {
+      channel.whisperDrop(hand.value.id);
+    }
+  };
+  const poke = (id: string, direction: number) => {
+    if (!switchingAlias) {
+      channel.whisperPoke(id, direction, hand.value.id, asTurtle.value);
+    }
+  };
 
   /** Saved like the other switches; rejoining the presence channel swaps your watcher avatar too. */
   const setAsTurtle = async (on: boolean) => {
-    if (on === asTurtle.value) {
+    if (switchingAlias || on === asTurtle.value) {
       return;
     }
-    channel.whisperDrop(hand.value.id);
-    asTurtle.value = on;
-    const result = await apiRequest(route('api.v1.admin.user-preferences.update'), { method: 'PATCH', body: { season_tree_alias: on } });
-    if (!result.ok) {
-      if (asTurtle.value === on) {
-        asTurtle.value = !on;
+    dropCarry();
+    // The current subscription still carries the previous signed identity.
+    switchingAlias = true;
+    try {
+      const result = await apiRequest(route('api.v1.admin.user-preferences.update'), { method: 'PATCH', body: { season_tree_alias: on } });
+      if (!result.ok) {
+        return;
       }
-      return;
+      asTurtle.value = on;
+      if (!props.locked) {
+        channel.disconnect();
+        await channel.connect(on);
+      }
     }
-    if (!props.locked && asTurtle.value === on) {
-      channel.disconnect();
-      await channel.connect();
+    finally {
+      switchingAlias = false;
     }
   };
 
@@ -277,7 +294,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
 
   onMounted(() => {
     if (!props.locked) {
-      channel.connect();
+      channel.connect(asTurtle.value);
     }
   });
 

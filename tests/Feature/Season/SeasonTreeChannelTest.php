@@ -10,16 +10,16 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     config([
-        'broadcasting.default' => 'pusher',
-        'broadcasting.connections.pusher' => [
-            'driver' => 'pusher',
+        'broadcasting.default' => 'reverb',
+        'broadcasting.connections.reverb' => [
+            'driver' => 'reverb',
             'key' => 'tree-key',
             'secret' => 'tree-secret',
             'app_id' => 'tree-app',
             'options' => ['cluster' => 'eu', 'useTLS' => true],
         ],
     ]);
-    Broadcast::purge('pusher');
+    Broadcast::purge('reverb');
     require base_path('routes/channels.php');
     config(['app.timezone' => 'Europe/Vilnius']);
     $this->travelTo(CarbonImmutable::parse('2026-12-10 12:00:00', 'Europe/Vilnius'));
@@ -40,7 +40,7 @@ test('any signed in member can join the tree presence channel with their id, nam
     ]);
 });
 
-test('a member pretending to be the turtle joins the presence channel as the turtle without leaking name or photo', function (): void {
+test('a member pretending to be the turtle has an aliased signed presence identity', function (): void {
     $user = User::factory()->create([
         'name' => 'Ieva Petraitytė',
         'profile_photo_path' => '/images/ieva.jpg',
@@ -51,12 +51,17 @@ test('a member pretending to be the turtle joins the presence channel as the tur
         'channel_name' => 'presence-season-tree.2026', 'socket_id' => '123.456',
     ])->assertOk();
 
-    $info = json_decode($response->json('channel_data'), true, flags: JSON_THROW_ON_ERROR)['user_info'];
+    $data = json_decode($response->json('channel_data'), true, flags: JSON_THROW_ON_ERROR);
+    $info = $data['user_info'];
 
     expect($info['id'])->toStartWith('turtle-')->not->toBe($user->id)
+        ->and($data['user_id'])->toBe($info['id'])
         ->and($info['name'])->toBe(__('season.tree.alias_name'))
         ->and($info['profile_photo_path'])->toBe('/logos/emblems/turtle-santa.svg')
         ->and($info['alias'])->toBeTrue();
+    expect($response->json('auth'))->toBe('tree-key:'.hash_hmac(
+        'sha256', '123.456:presence-season-tree.2026:'.$response->json('channel_data'), 'tree-secret',
+    ));
 });
 
 test('only this season\'s tree has a live channel', function (string $year): void {

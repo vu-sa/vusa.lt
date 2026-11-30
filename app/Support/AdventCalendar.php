@@ -15,10 +15,9 @@ final class AdventCalendar
     public const int DOORS = 24;
 
     /**
-     * Day => ornament kind (a `logo-*` kind from ResolveOrnamentKinds::LOGOS). A day without a kind
-     * stays shut ("coming soon") until its logo is drawn.
+     * Day => ornament kind. Omit a day while its logo is still being drawn.
      *
-     * @var array<int, string|null>
+     * @var array<int, string>
      */
     public const array ROSTER = [
         1 => 'logo-knf',
@@ -50,7 +49,7 @@ final class AdventCalendar
     /** @return list<string> */
     public static function kinds(): array
     {
-        return array_values(array_filter(self::ROSTER));
+        return array_values(self::ROSTER);
     }
 
     public static function kindFor(int $day): ?string

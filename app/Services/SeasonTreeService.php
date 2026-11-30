@@ -50,7 +50,7 @@ class SeasonTreeService
                     throw ValidationException::withMessages(['ornament' => __('season-tree.cooldown')]);
                 }
 
-                $ornament->hung_at = now();
+                $ornament->hung_at = now()->toImmutable();
             }
 
             $ornament->save();

@@ -93,7 +93,7 @@ class SeasonRewards
     /**
      * @param  list<string>  $institutionIds
      * @param  list<int>  $quotaTenantIds
-     * @return Collection<int, array{id: int, name: string, green: int, total: int, needed: int}>
+     * @return Collection<int, array{id: int, name: string, green: int, total: positive-int, needed: int}>
      */
     private function padaliniai(array $institutionIds, array $quotaTenantIds = []): Collection
     {

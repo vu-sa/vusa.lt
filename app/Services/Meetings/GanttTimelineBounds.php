@@ -69,27 +69,30 @@ class GanttTimelineBounds
         /** @var array{min: string|null, max: string|null} */
         return Cache::remember(self::CACHE_KEY, self::CACHE_TTL_SECONDS, static function (): array {
             $cadences = Cadence::query()
+                ->toBase()
                 ->selectRaw('MIN(start_date) as min_date, MAX(end_date) as max_date')
                 ->first();
 
             $meetings = Meeting::query()
+                ->toBase()
                 ->selectRaw('MIN(start_time) as min_date, MAX(start_time) as max_date')
                 ->first();
 
-            $minDates = array_values(array_filter([
-                $cadences?->min_date !== null ? Carbon::parse((string) $cadences->min_date)->toDateString() : null,
-                $meetings?->min_date !== null ? Carbon::parse((string) $meetings->min_date)->toDateString() : null,
-            ]));
-
-            $maxDates = array_values(array_filter([
-                $cadences?->max_date !== null ? Carbon::parse((string) $cadences->max_date)->toDateString() : null,
-                $meetings?->max_date !== null ? Carbon::parse((string) $meetings->max_date)->toDateString() : null,
-            ]));
+            $minDates = self::dateStrings($cadences?->min_date, $meetings?->min_date);
+            $maxDates = self::dateStrings($cadences?->max_date, $meetings?->max_date);
 
             return [
                 'min' => $minDates !== [] ? min($minDates) : null,
                 'max' => $maxDates !== [] ? max($maxDates) : null,
             ];
         });
+    }
+
+    /** @return list<string> */
+    private static function dateStrings(mixed ...$dates): array
+    {
+        $strings = array_filter($dates, is_string(...));
+
+        return array_values(array_map(static fn (string $date): string => Carbon::parse($date)->toDateString(), $strings));
     }
 }

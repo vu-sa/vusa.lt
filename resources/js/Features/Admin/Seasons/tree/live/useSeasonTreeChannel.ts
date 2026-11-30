@@ -46,18 +46,40 @@ export function useSeasonTreeChannel(year: number, handlers: SeasonTreeChannelHa
 
   let echo: Echo<'reverb'> | null = null;
   let channel: ReturnType<Echo<'reverb'>['join']> | null = null;
+  let connectionRevision = 0;
+  let carryRevision = 0;
   const channelName = `season-tree.${year}`;
 
-  async function connect() {
+  async function connect(asTurtle: boolean, retry = true) {
     if (channel) {
       return;
     }
+    const revision = ++connectionRevision;
     try {
       const { initEcho } = await import('@/echo');
+      if (revision !== connectionRevision) {
+        return;
+      }
       echo = initEcho();
       channel = echo.join(channelName)
-        .here((users: TreeMember[]) => {
-          members.value = users;
+        .on('pusher:subscription_succeeded', ({ me, members: subscribedMembers }: {
+          me: { id: string; info: TreeMember } | null;
+          members: Record<string, TreeMember>;
+        }) => {
+          if (revision !== connectionRevision) {
+            return;
+          }
+          isConnected.value = me !== null && me.id === me.info.id && (me.info.alias === true) === asTurtle;
+          members.value = Object.values(subscribedMembers);
+          if (!isConnected.value && retry) {
+            // Pusher can reuse a pending authorization from before the switch.
+            queueMicrotask(() => {
+              if (revision === connectionRevision) {
+                disconnect();
+                void connect(asTurtle, false);
+              }
+            });
+          }
         })
         .joining((user: TreeMember) => {
           members.value = [...members.value.filter(member => member.id !== user.id), user];
@@ -71,7 +93,6 @@ export function useSeasonTreeChannel(year: number, handlers: SeasonTreeChannelHa
         .listenForWhisper('carry', (carried: CarriedOrnament) => handlers.onCarry?.(carried))
         .listenForWhisper('drop', ({ userId }: { userId: string }) => handlers.onDrop?.(userId))
         .listenForWhisper('poke', (poke: { id: string; direction: number; by?: string; alias?: boolean }) => handlers.onPoke?.(poke));
-      isConnected.value = true;
     }
     catch (error) {
       console.error('[Reverb] Failed to join the tree channel:', error);
@@ -79,6 +100,8 @@ export function useSeasonTreeChannel(year: number, handlers: SeasonTreeChannelHa
   }
 
   function disconnect() {
+    connectionRevision++;
+    carryRevision++;
     if (echo && channel) {
       echo.leave(channelName);
       channel = null;
@@ -87,10 +110,20 @@ export function useSeasonTreeChannel(year: number, handlers: SeasonTreeChannelHa
     }
   }
 
-  const whisperCarry = useThrottleFn((carried: CarriedOrnament) => channel?.whisper('carry', carried), () => carryInterval(members.value.length), true);
-  const whisperDrop = (userId: string) => channel?.whisper('drop', { userId });
+  const subscribedChannel = () => isConnected.value && channel?.subscription.subscribed ? channel : null;
+  const sendCarry = useThrottleFn((carried: CarriedOrnament, revision: number) => {
+    if (revision === carryRevision) {
+      subscribedChannel()?.whisper('carry', carried);
+    }
+  }, () => carryInterval(members.value.length), true);
+  const whisperCarry = (carried: CarriedOrnament) => sendCarry(carried, carryRevision);
+  const whisperDrop = (userId: string) => {
+    carryRevision++;
+    subscribedChannel()?.whisper('drop', { userId });
+  };
   /** `by` puts a face to the poke on the others' screens; `alias` makes that face the turtle. */
-  const whisperPoke = (id: string, direction: number, by: string, alias = false) => channel?.whisper('poke', { id, direction, by, ...(alias ? { alias } : {}) });
+  const whisperPoke = (id: string, direction: number, by: string, alias = false) =>
+    subscribedChannel()?.whisper('poke', { id, direction, by, ...(alias ? { alias } : {}) });
   const socketId = (): string | null => echo?.socketId() ?? null;
 
   onUnmounted(disconnect);

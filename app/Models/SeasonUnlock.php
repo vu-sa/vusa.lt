@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * A reward tier someone earned for the season: kept once earned, even if an institution turns red
  * later. A padalinys unlock remembers which padalinys earned it.
+ *
+ * @method static Builder<static> query()
  */
 #[Fillable(['year', 'user_id', 'tier', 'tenant_id', 'unlocked_at'])]
 class SeasonUnlock extends Model

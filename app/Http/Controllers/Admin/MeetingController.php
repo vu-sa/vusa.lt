@@ -229,8 +229,7 @@ class MeetingController extends AdminController
                 $canCreateAgendaItems(),
             ),
             'completion' => fn () => MeetingPresenter::completion(
-                $readOnly() && $loadMeeting()->agendaItems->contains(fn ($item) => $item->is_private)
-                    ? null : $this->meetingCompletionService->calculate($loadMeeting()),
+                $this->completionStatus($loadMeeting(), $readOnly()),
                 $missingActions(),
             ),
             'publicVisibility' => fn () => MeetingPresenter::publicVisibility($loadMeeting(), app()->getLocale()),
@@ -247,6 +246,16 @@ class MeetingController extends AdminController
             // Loaded only when "Iš ankstesnio posėdžio" is opened in the add-items sheet.
             'recentAgendas' => Inertia::optional(fn () => $readOnly() ? [] : $this->recentAgendasFor($meeting)),
         ]);
+    }
+
+    /** @return 'complete'|'incomplete'|'no_items'|null */
+    private function completionStatus(Meeting $meeting, bool $readOnly): ?string
+    {
+        if ($readOnly && $meeting->agendaItems->contains(fn (AgendaItem $item): bool => $item->is_private)) {
+            return null;
+        }
+
+        return $this->meetingCompletionService->calculate($meeting);
     }
 
     /** @return array{position: int, total: int, previousHref: string|null, nextHref: string|null, previousLabel: string|null, nextLabel: string|null}|null */

@@ -58,7 +58,7 @@ describe('playing as the turtle', () => {
 
     const user = channel.whisperCarry.mock.lastCall?.[0]?.user;
     expect(user).toMatchObject({ name: 'season.tree.alias_name', alias: true });
-    expect(user?.id).toMatch(/^turtle-/);
+    expect(user?.id).toMatch(/^turtle-[\da-f-]{36}$/);
     expect(channel.whisperPoke).toHaveBeenCalledWith('o1', 1, user?.id, true);
     expect(channel.whisperDrop).toHaveBeenCalledWith(user?.id);
   });
@@ -92,5 +92,21 @@ describe('playing as the turtle', () => {
     expect(tree.asTurtle.value).toBe(false);
     expect(channel.disconnect).not.toHaveBeenCalled();
     expect(channel.connect).not.toHaveBeenCalled();
+  });
+
+  it('suspends live interactions while changing the signed identity', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 204 }));
+    const tree = setup(false, false);
+
+    const switching = tree.setAsTurtle(true);
+    tree.carry({ x: 0.5, y: 0.5 });
+    tree.poke('o1', 1);
+
+    expect(channel.whisperCarry).not.toHaveBeenCalled();
+    expect(channel.whisperPoke).not.toHaveBeenCalled();
+
+    await switching;
+    tree.poke('o1', 1);
+    expect(channel.whisperPoke).toHaveBeenCalledWith('o1', 1, expect.stringMatching(/^turtle-/), true);
   });
 });
