@@ -139,7 +139,6 @@
             <EventDetailsCard
               :event
               :google-link
-              :coordinates="eventLocation"
             />
           </div>
         </aside>
@@ -238,7 +237,6 @@ const props = defineProps<{
   event: App.Entities.Calendar;
   calendar: App.Entities.Calendar[];
   googleLink: string;
-  eventLocation: { lat: number; lng: number; display_name: string } | null;
   /**
    * Set only when this event announces a meeting — the agenda and the paperwork then live on
    * the same page as the announcement instead of three places at once.

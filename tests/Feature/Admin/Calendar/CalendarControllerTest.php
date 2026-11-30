@@ -365,9 +365,9 @@ describe('authorized access', function (): void {
         // Verify a new calendar item was created
         expect(Calendar::count())->toBe($initialCount + 1);
 
-        // Verify redirect to edit page
-        $response->assertRedirectContains('/mano/calendar/')
-            ->assertRedirectContains('/edit');
+        // Newest first, so the copy is the first row whatever its event date.
+        $response->assertRedirect(route('calendar.index', ['sort' => 'created_at:desc']))
+            ->assertSessionHas('success');
 
         // Find the duplicated calendar
         $duplicatedCalendar = Calendar::query()

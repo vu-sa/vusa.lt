@@ -15,15 +15,11 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\Tenant;
 use App\Settings\MeetingSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    // Calendar events geocode their location — never let that reach the network
-    Http::fake();
-
     $this->tenant = Tenant::query()->where('alias', 'vusa')->firstOrFail();
     $this->editor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
     $this->plainUser = makeUser($this->tenant);

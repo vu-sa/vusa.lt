@@ -77,31 +77,56 @@
     </FormFieldWrapper>
 
     <!-- Permalink & URL history -->
-    <div v-if="!isCreate" class="flex flex-col gap-2">
-      <PermalinkField
-        :permalink="form.permalink?.[activeLocale]"
-        :base-url="calendarBaseUrl"
-        :view-url="publicCalendarUrl"
-        :label="$t('Nuoroda')"
-        :disabled="readOnly"
-        :warning="permalinkChanged
-          ? $t('Pakeitus nuorodą, sena nuoroda ir toliau nukreips į šį puslapį — nebereikalingas senas nuorodas galėsi ištrinti.')
-          : undefined"
-        :validating="form.validating"
-        :valid="form.valid(`permalink.${activeLocale}`)"
-        :invalid="form.invalid(`permalink.${activeLocale}`)"
-        @update:permalink="form.permalink = { ...form.permalink, [activeLocale]: $event }"
-        @change="form.validate(`permalink.${activeLocale}`)"
-      />
+    <PermalinkField
+      v-if="!isCreate"
+      collapsible
+      :permalink="form.permalink?.[activeLocale]"
+      :base-url="calendarBaseUrl"
+      :view-url="publicCalendarUrl"
+      :label="$t('Nuoroda')"
+      :disabled="readOnly"
+      :warning="permalinkChanged
+        ? $t('Pakeitus nuorodą, sena nuoroda ir toliau nukreips į šį puslapį — nebereikalingas senas nuorodas galėsi ištrinti.')
+        : undefined"
+      :validating="form.validating"
+      :valid="form.valid(`permalink.${activeLocale}`)"
+      :invalid="form.invalid(`permalink.${activeLocale}`) || Boolean(form.errors[`permalink.${activeLocale}`])"
+      @update:permalink="form.permalink = { ...form.permalink, [activeLocale]: $event }"
+      @change="form.validate(`permalink.${activeLocale}`)"
+    >
       <PublicUrlHistoryCard
         :urls="combinedPublicUrls"
         :destroy-route="destroyPublicUrl"
       />
-    </div>
+    </PermalinkField>
     <PermalinkPreviewHint
       v-else
       :preview="permalinkPreview"
     />
+
+    <!-- Main photo -->
+    <FormFieldWrapper
+      v-if="!readOnly || existingMainImageUrl"
+      id="main_image_media"
+      :label="$t('Pagrindinė nuotrauka')"
+      :hint="$t('Rodoma renginio kortelėje ir viršuje')"
+      :error="form.errors['main_image_media.id']"
+    >
+      <ImageUpload
+        v-if="!readOnly"
+        v-model:image="form.main_image_media"
+        mode="media"
+        cropper
+        :compress="false"
+        focal-point
+      />
+      <img
+        v-else-if="existingMainImageUrl"
+        :src="existingMainImageUrl"
+        :alt="$t('Pagrindinė nuotrauka')"
+        class="aspect-video w-full border border-border object-cover"
+      >
+    </FormFieldWrapper>
 
     <!-- Date & Time + All-day toggle -->
     <div class="flex flex-col gap-3">
@@ -124,18 +149,25 @@
         </FormFieldWrapper>
 
         <FormFieldWrapper
+          v-if="showEndDate"
           id="end_date"
           :label="$t('Renginio pabaiga')"
           :error="form.errors.end_date"
           :hint="$t('Jeigu nenurodytas, renginys rodomas kaip 1 val. trukmės.')"
         >
-          <DateTimePicker
-            v-model="endDate"
-            variant="popover"
-            clearable
-            :disabled="readOnly || Boolean(meeting)"
-          />
+          <div ref="endDateField">
+            <DateTimePicker
+              v-model="endDate"
+              variant="popover"
+              clearable
+              :disabled="readOnly || Boolean(meeting)"
+            />
+          </div>
         </FormFieldWrapper>
+        <!-- Clears the start date's label, so the button sits beside its control. -->
+        <div v-else-if="!readOnly && !meeting" class="flex items-center sm:mt-5.5 sm:h-11">
+          <FillActionButton :label="$t('Pridėti pabaigą')" data-testid="calendar-add-end" @click="reveal('end_date')" />
+        </div>
       </div>
 
       <label for="is_all_day" class="flex items-center gap-2 text-sm text-muted-foreground select-none">
@@ -149,26 +181,28 @@
       </label>
     </div>
 
-    <!-- Location & Remote toggle -->
+    <!-- Place -->
     <FormFieldWrapper
       id="location"
       :label="$t('Renginio vieta')"
-      :hint="form.is_remote
-        ? $t('Nuotolinis renginys — nurodyta vieta nerodoma')
-        : $t('Kuo tikslesnis adresas, tuo tiksliau renginio puslapyje bus parodytas žemėlapis')"
+      :hint="form.is_remote ? $t('Prisijungimo nuorodą įrašyk kaip renginio nuorodą.') : undefined"
     >
+      <FormSegmentedControl
+        v-model="isRemote"
+        :options="placeOptions"
+        :disabled="readOnly"
+        :label="$t('Renginio vieta')"
+        test-id-prefix="calendar-place"
+      />
       <Input
+        v-if="!form.is_remote"
         id="location"
         v-model="form.location[activeLocale]"
         type="text"
         :placeholder="$t('pvz. Universiteto g. 3, Vilnius arba Teatro salė')"
         :class="['h-11', fieldSurfaceClass]"
-        :disabled="readOnly || form.is_remote"
+        :disabled="readOnly"
       />
-      <label for="is_remote" class="mt-2 flex items-center gap-2 text-sm text-muted-foreground select-none">
-        <Checkbox id="is_remote" v-model="form.is_remote" :disabled="readOnly" />
-        <span>{{ $t('Nuotolinis renginys') }}</span>
-      </label>
     </FormFieldWrapper>
 
     <!-- Description -->
@@ -189,80 +223,56 @@
       />
     </FormFieldWrapper>
 
-    <!-- Photos section -->
-    <FormPanel :title="$t('Nuotraukos')" :icon="Image">
-      <!-- Main Image -->
-      <FormFieldWrapper
-        id="main_image_media"
-        :label="$t('Pagrindinė nuotrauka')"
-        required
-        :hint="$t('Rodoma renginio kortelėje ir viršuje')"
-        :error="form.errors['main_image_media.id']"
-      >
-        <ImageUpload
-          v-if="!readOnly"
-          v-model:image="form.main_image_media"
-          mode="media"
-          cropper
-          :compress="false"
-          focal-point
-        />
-        <img
-          v-else-if="existingMainImageUrl"
-          :src="existingMainImageUrl"
-          :alt="$t('Pagrindinė nuotrauka')"
-          class="aspect-video w-full border border-border object-cover"
-        >
-      </FormFieldWrapper>
-
+    <!-- Optional fields, revealed by the buttons below -->
+    <div v-if="showGallery" ref="galleryField">
       <CalendarGalleryField
         v-model:files="newGalleryImages"
         :calendar-id="calendar.id"
         :images="calendar.images"
         :read-only="readOnly"
       />
-    </FormPanel>
+    </div>
 
-    <!-- Links and Promotion section -->
-    <FormPanel :title="$t('Nuorodos ir viešinimas')" :icon="Link2">
-      <FormFieldWrapper
+    <FormFieldWrapper
+      v-if="showCtoUrl"
+      id="cto_url"
+      :label="$t('Renginio nuoroda')"
+      :hint="$t('Nuoroda į pagrindinį renginio puslapį arba registracijos formą')"
+      :error="form.errors[`cto_url.${activeLocale}`]"
+    >
+      <Input
         id="cto_url"
-        :label="$t('Renginio nuoroda')"
-        :hint="$t('Nuoroda į pagrindinį renginio puslapį arba registracijos formą')"
-      >
-        <Input
-          id="cto_url"
-          v-model="form.cto_url[activeLocale]"
-          type="url"
-          placeholder="https://..."
-          :class="['h-11', fieldSurfaceClass]"
-          :disabled="readOnly"
-        />
-      </FormFieldWrapper>
+        v-model="form.cto_url[activeLocale]"
+        type="url"
+        placeholder="https://..."
+        :class="['h-11', fieldSurfaceClass]"
+        :disabled="readOnly"
+      />
+    </FormFieldWrapper>
 
-      <div class="grid gap-4 sm:grid-cols-2">
-        <FormFieldWrapper
+    <FormFieldWrapper
+      v-if="showFacebookUrl"
+      id="facebook_url"
+      :label="$t('forms.fields.facebook_url')"
+      :error="form.errors.facebook_url"
+      :valid="form.valid('facebook_url')"
+      :invalid="form.invalid('facebook_url')"
+    >
+      <div class="flex items-center gap-2">
+        <ISimpleIconsFacebook class="h-4 w-4 shrink-0 text-[#1877F2]" />
+        <Input
           id="facebook_url"
-          :label="$t('forms.fields.facebook_url')"
-          :error="form.errors.facebook_url"
-          :valid="form.valid('facebook_url')"
-          :invalid="form.invalid('facebook_url')"
-        >
-          <div class="flex items-center gap-2">
-            <ISimpleIconsFacebook class="h-4 w-4 shrink-0 text-[#1877F2]" />
-            <Input
-              id="facebook_url"
-              v-model="form.facebook_url"
-              type="url"
-              :disabled="readOnly"
-              placeholder="https://www.facebook.com/events/..."
-              :class="['h-11', fieldSurfaceClass]"
-              @change="form.validate('facebook_url')"
-            />
-          </div>
-        </FormFieldWrapper>
+          v-model="form.facebook_url"
+          type="url"
+          :disabled="readOnly"
+          placeholder="https://www.facebook.com/events/..."
+          :class="['h-11', fieldSurfaceClass]"
+          @change="form.validate('facebook_url')"
+        />
       </div>
-    </FormPanel>
+    </FormFieldWrapper>
+
+    <FormFillActions :actions="fillActions" />
 
     <!-- Aside column -->
     <template #aside>
@@ -283,11 +293,7 @@
           :disabled="readOnly"
           @update:model-value="form.validate('tenant_id')"
         />
-      </ContentPublishPanel>
 
-      <CalendarRelatedMeetingPanel v-if="meeting" :meeting :is-draft="Boolean(form.is_draft)" />
-
-      <FormPanel :title="$t('Renginio nustatymai')" :icon="SlidersHorizontal">
         <FormFieldWrapper
           id="event_type"
           :label="$t('Renginio tipas')"
@@ -316,7 +322,17 @@
             {{ $t('Parinkta automatiškai pagal pavadinimą') }}
           </p>
         </FormFieldWrapper>
+      </ContentPublishPanel>
 
+      <CalendarRelatedMeetingPanel v-if="meeting" :meeting :is-draft="Boolean(form.is_draft)" />
+
+      <FormPanel
+        :title="$t('Renginio nustatymai')"
+        :icon="SlidersHorizontal"
+        collapsible
+        :summary="settingsSummary"
+        :invalid="hasErrorIn('organizer', 'is_international')"
+      >
         <FormFieldWrapper
           id="organizer"
           :label="$t('Organizatorius')"
@@ -347,16 +363,20 @@
         </FormFieldWrapper>
       </FormPanel>
 
-      <FormPanel :title="$t('Temos')" :icon="Tags">
+      <FormPanel
+        :title="$t('Papildomi nustatymai')"
+        :icon="LayoutTemplate"
+        collapsible
+        :summary="additionalSummary"
+        :invalid="hasErrorIn('tags', 'hero_style')"
+      >
         <TagMultiSelect
           v-model="form.tags"
           :available-tags="props.availableTags"
           :disabled="readOnly"
         />
-      </FormPanel>
 
-      <FormPanel :title="$t('Rodymo nustatymai')" :icon="LayoutTemplate" flush>
-        <div class="flex flex-col gap-2 p-4" data-slot="form-field">
+        <div class="flex flex-col gap-2" data-slot="form-field">
           <Label class="text-sm font-semibold text-foreground">{{ $t('Renginio vaizdas') }}</Label>
           <VisualOptionSelect
             v-model="heroStyle"
@@ -381,23 +401,33 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
   ArrowUpRight,
   CalendarClock,
   Globe,
-  Image,
+  Images,
   LayoutTemplate,
   Link2,
+  MapPin,
   SlidersHorizontal,
-  Tags,
+  Video,
   WandSparkles,
 } from '@lucide/vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormDangerZone, FormPanel, FormSegmentedControl, StatusBadge, type FormSegmentOption } from '@/Components/Patterns';
+import {
+  FillActionButton,
+  FormDangerZone,
+  FormFillActions,
+  FormPanel,
+  FormSegmentedControl,
+  StatusBadge,
+  type FormFillAction,
+  type FormSegmentOption,
+} from '@/Components/Patterns';
 import { isSameDay, toNaiveDateTimeString } from '@/Utils/dateTime';
 import { guessEventTypeSlug } from '@/Utils/eventTypeFromTitle';
 import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
@@ -412,6 +442,7 @@ import { Checkbox } from '@/Components/ui/checkbox';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import VisualOptionSelect from '@/Components/AdminForms/VisualOptionSelect.vue';
+import type { ImageData } from '@/Types/media';
 import { contentStatuses } from '@/Constants/statusIcons';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { resolveTenantPublicHost } from '@/Composables/useTenantSubdomain';
@@ -472,6 +503,12 @@ const fieldIds: Record<string, string> = {
   'date': 'date',
   'end_date': 'end_date',
   'event_type_id': 'event_type',
+  'location.lt': 'location',
+  'location.en': 'location',
+  'organizer.lt': 'organizer',
+  'organizer.en': 'organizer',
+  'cto_url.lt': 'cto_url',
+  'cto_url.en': 'cto_url',
   'facebook_url': 'facebook_url',
   'permalink.lt': 'permalink',
   'permalink.en': 'permalink',
@@ -479,6 +516,30 @@ const fieldIds: Record<string, string> = {
 
 // Store existing main_image URL for display in MediaUpload
 const existingMainImageUrl = ref<string | null>(props.calendar.main_image_url ?? null);
+
+interface LocalizedText { lt: string; en: string }
+
+interface CalendarFormData {
+  title: LocalizedText;
+  permalink: LocalizedText;
+  description: LocalizedText;
+  location: LocalizedText;
+  organizer: LocalizedText;
+  cto_url: LocalizedText;
+  facebook_url: string | null;
+  date: string | null;
+  end_date: string | null;
+  tenant_id: number | null;
+  event_type_id: number | null;
+  is_draft: boolean;
+  is_all_day: boolean;
+  is_international: boolean;
+  is_remote: boolean;
+  hero_style: CalendarEventForm['hero_style'];
+  main_image_media: ImageData | null;
+  images: File[];
+  tags: number[];
+}
 
 // Prepare form data
 const formData = {
@@ -512,7 +573,7 @@ const formData = {
     ? { ...props.calendar.main_image_media, focal_point: props.calendar.main_image_media.focal_point ?? props.calendar.main_image_focal_point ?? null }
     : null,
   tags: props.calendar.tags ?? [],
-} as unknown as Record<string, unknown>;
+} as unknown as CalendarFormData;
 
 const form = props.rememberKey
   ? useForm(props.rememberKey, formData).withPrecognition(props.submitMethod, props.submitUrl)
@@ -574,6 +635,65 @@ function onEventTypePicked(): void {
   isEventTypeTouched.value = true;
   form.validate('event_type_id');
 }
+
+const hasErrorIn = (...fields: string[]) => Object.keys(form.errors)
+  .some(key => fields.some(field => key === field || key.startsWith(`${field}.`)));
+
+// Optional fields wait behind a button while empty; once shown they stay until the page reloads.
+type OptionalField = 'end_date' | 'images' | 'cto_url' | 'facebook_url';
+
+const optionalFieldFilled: Record<OptionalField, () => boolean> = {
+  end_date: () => Boolean(form.end_date),
+  images: () => Boolean(props.calendar.images?.length),
+  cto_url: () => Boolean(form.cto_url?.lt || form.cto_url?.en),
+  facebook_url: () => Boolean(form.facebook_url),
+};
+
+const revealed = ref<OptionalField[]>((Object.keys(optionalFieldFilled) as OptionalField[])
+  .filter(field => optionalFieldFilled[field]()));
+const isShown = (field: OptionalField) => revealed.value.includes(field) || hasErrorIn(field);
+
+const showEndDate = computed(() => isShown('end_date'));
+const showGallery = computed(() => isShown('images'));
+const showCtoUrl = computed(() => isShown('cto_url'));
+const showFacebookUrl = computed(() => isShown('facebook_url'));
+
+const endDateField = useTemplateRef<HTMLElement>('endDateField');
+const galleryField = useTemplateRef<HTMLElement>('galleryField');
+
+async function reveal(field: OptionalField): Promise<void> {
+  revealed.value.push(field);
+  await nextTick();
+  const containers: Partial<Record<OptionalField, HTMLElement | null>> = { end_date: endDateField.value, images: galleryField.value };
+  const container = containers[field];
+  (container ? container.querySelector<HTMLElement>('button, [tabindex="0"]') : document.getElementById(field))?.focus();
+}
+
+const fillActions = computed<FormFillAction[]>(() => {
+  if (props.readOnly) {
+    return [];
+  }
+
+  return [
+    { key: 'images', label: $t('Pridėti galerijos nuotraukų'), icon: Images, shown: showGallery.value },
+    { key: 'cto_url', label: $t('Pridėti renginio nuorodą'), icon: Link2, shown: showCtoUrl.value },
+    { key: 'facebook_url', label: $t('Pridėti Facebook nuorodą'), icon: ISimpleIconsFacebook, shown: showFacebookUrl.value },
+  ].filter(action => !action.shown).map(({ key, label, icon }) => ({
+    key, label, icon, run: () => void reveal(key as OptionalField),
+  }));
+});
+
+const isRemote = computed({
+  get: () => Boolean(form.is_remote),
+  set: (value: boolean) => {
+    form.is_remote = value;
+  },
+});
+
+const placeOptions = computed<FormSegmentOption<boolean>[]>(() => [
+  { value: false, label: $t('Vietoje'), icon: MapPin, testId: 'onsite' },
+  { value: true, label: $t('Nuotoliniu'), icon: Video, testId: 'remote' },
+]);
 
 const missingLocaleCounts = computed(() => ({
   lt: !form.title?.lt ? 1 : 0,
@@ -673,6 +793,16 @@ const audienceOptions = computed<FormSegmentOption<boolean>[]>(() => [
   { value: true, label: $t('Visi studentai'), icon: Globe, testId: 'audience-all' },
   { value: false, label: $t('Tik LT'), testId: 'audience-lt' },
 ]);
+
+const settingsSummary = computed(() => [
+  form.organizer?.[activeLocale.value] || defaultOrganizer.value,
+  audienceOptions.value.find(option => option.value === Boolean(form.is_international))?.label,
+].filter(Boolean).join(' · '));
+
+const additionalSummary = computed(() => [
+  form.tags?.length ? `${$t('Žymos')}: ${form.tags.length}` : null,
+  heroStyleOptions.find(option => option.value === heroStyle.value)?.label,
+].filter(Boolean).join(' · '));
 
 // Date pickers compatibility - convert string to Date
 const startDate = computed({

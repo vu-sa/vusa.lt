@@ -773,7 +773,6 @@
   "Kitų metų stovyklos": "Camps from other years",
   "Šiais metais stovyklų informacija dar neskelbiama.": "Camp information for this year has not been published yet.",
   "Stovyklos pagal padalinius": "Camps by unit",
-  "Kuo tikslesnis adresas, tuo tiksliau renginio puslapyje bus parodytas žemėlapis": "The more precise the address, the more accurately the map is shown on the event page",
   "Juodraštis": "Draft",
   "Suplanuota": "Scheduled",
   "Trūksta informacijos": "Missing information",
@@ -1511,7 +1510,6 @@
   "Vidinis inventoriaus ar ženklinimo numeris.": "Internal inventory or label number.",
   "Vieta ir kiekis": "Location and quantity",
   "Viešesnis matomumas (atsakomybėms arba visiems nariams) leidžia kitiems matyti žinomas problemas, išvengti pasikartojančių pranešimų ir numatyti galimus sistemos sutrikimus (regresijas).": "Broader visibility (to responsibilities or all members) helps others see known issues, avoid duplicate reports and anticipate possible system regressions.",
-  "Nuorodos ir viešinimas": "Links and promotion",
   "Renginio nuoroda": "Event link",
   "Renginio nustatymai": "Event settings",
   "Renginio vieta": "Event location",
@@ -1657,5 +1655,14 @@
     "Centruotas": "Centred",
     "Pildyti anglų kalbos laukelius": "Fill in the English fields",
     "Pildyti lietuvių kalbos laukelius": "Fill in the Lithuanian fields",
-    "Kartais atstovavimo organai posėdžiauja kartu. Jei šis posėdis bendras su kitomis institucijomis, pasirink jas iš susijusių.": "Representative bodies sometimes meet jointly. If this meeting is shared with other institutions, choose them from the related ones."
+    "Kartais atstovavimo organai posėdžiauja kartu. Jei šis posėdis bendras su kitomis institucijomis, pasirink jas iš susijusių.": "Representative bodies sometimes meet jointly. If this meeting is shared with other institutions, choose them from the related ones.",
+  "Pridėti pabaigą": "Add an end time",
+  "Vietoje": "On site",
+  "Nuotoliniu": "Online",
+  "Pridėti galerijos nuotraukų": "Add gallery photos",
+  "Pridėti renginio nuorodą": "Add an event link",
+  "Pridėti Facebook nuorodą": "Add a Facebook link",
+  "Keisti": "Change",
+  "Keisti nuorodą": "Change the link",
+  "Prisijungimo nuorodą įrašyk kaip renginio nuorodą.": "Enter the joining link as the event link."
 }

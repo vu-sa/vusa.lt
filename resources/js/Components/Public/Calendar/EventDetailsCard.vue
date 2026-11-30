@@ -60,14 +60,6 @@
             {{ location }}
           </dd>
 
-          <EventLocationMap
-            v-if="coordinates"
-            :latitude="coordinates.lat"
-            :longitude="coordinates.lng"
-            :label="location"
-            class="mt-3"
-          />
-
           <dd class="mt-2">
             <a
               :href="googleMapsUrl"
@@ -152,7 +144,6 @@ import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 
 import Button from '@/Components/ui/button/Button.vue';
-import EventLocationMap from '@/Components/Public/Calendar/EventLocationMap.vue';
 import { formatEventDateSpan } from '@/Utils/dateTime';
 import { useEventStatus } from '@/Composables/useEventStatus';
 import { LocaleEnum } from '@/Types/enums';
@@ -171,8 +162,6 @@ import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 const props = defineProps<{
   event: App.Entities.Calendar;
   googleLink?: string | null;
-  /** Server-side geocode of `event.location`; null when unresolvable. */
-  coordinates?: { lat: number; lng: number; display_name: string } | null;
   registrationUrl?: string | null;
 }>();
 

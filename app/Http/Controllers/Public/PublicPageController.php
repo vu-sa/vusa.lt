@@ -17,7 +17,6 @@ use App\Models\News;
 use App\Models\Page;
 use App\Models\Tenant;
 use App\Services\AgendaItemPresenter;
-use App\Services\LocationGeocoder;
 use App\Services\PublicUrlService;
 use App\Support\LocalizedRouteSlugs;
 use App\Support\PublicCacheTags;
@@ -362,9 +361,9 @@ class PublicPageController extends PublicController
         return $this->page();
     }
 
-    public function calendarEvent(Calendar $calendar, LocationGeocoder $geocoder)
+    public function calendarEvent(Calendar $calendar)
     {
-        return $this->calendarEventMain('lt', $calendar, $geocoder);
+        return $this->calendarEventMain('lt', $calendar);
     }
 
     public function calendarEventList(IndexPublicCalendarRequest $request)
@@ -515,7 +514,7 @@ class PublicPageController extends PublicController
         return redirect($calendar->publicUrl($lang) ?? route('calendar.list', ['lang' => $lang]), 301);
     }
 
-    public function calendarCanonical(string $lang, string $calendarString, string $year, string $permalink, LocationGeocoder $geocoder, PublicUrlService $publicUrls)
+    public function calendarCanonical(string $lang, string $calendarString, string $year, string $permalink, PublicUrlService $publicUrls)
     {
         $calendar = Calendar::query()
             ->whereYear('date', $year)
@@ -523,7 +522,7 @@ class PublicPageController extends PublicController
             ->first();
 
         if ($calendar !== null) {
-            return $this->calendarEventMain($lang, $calendar, $geocoder);
+            return $this->calendarEventMain($lang, $calendar);
         }
 
         // No event currently holds this permalink — it may be one the event has since moved on
@@ -539,7 +538,7 @@ class PublicPageController extends PublicController
         return redirect($destination, 301);
     }
 
-    public function calendarLegacy(string $lang, string $year, string $month, string $day, string $slug, LocationGeocoder $geocoder, PublicUrlService $publicUrls)
+    public function calendarLegacy(string $lang, string $year, string $month, string $day, string $slug, PublicUrlService $publicUrls)
     {
         // Deliberately not backed by a stored row: date + title are still on the row, so this
         // stays resolvable forever without ever writing to public_urls.
@@ -678,7 +677,7 @@ class PublicPageController extends PublicController
         ])->all();
     }
 
-    public function calendarEventMain($lang, Calendar $calendar, LocationGeocoder $geocoder)
+    public function calendarEventMain($lang, Calendar $calendar)
     {
         $this->getBanners();
         $this->getTenantLinks();
@@ -731,7 +730,6 @@ class PublicPageController extends PublicController
             ],
             'calendar' => $relatedEvents,
             'googleLink' => $calendar->googleLink(),
-            'eventLocation' => $calendar->is_remote ? null : $geocoder->coordinates($calendar->location),
             'meeting' => $meeting,
             'previousMeetingEvent' => $previousMeetingEvent,
             'nextMeetingEvent' => $nextMeetingEvent,

@@ -168,6 +168,7 @@ return [
     ],
 
     'calendar' => [
+        'duplicated' => 'Event duplicated as a draft!',
         'image_deleted' => 'Image deleted!',
     ],
 

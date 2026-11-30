@@ -76,6 +76,24 @@ export const FormWithAside: StoryObj = {
   }),
 };
 
+/** Rarely changed settings: closed, with their current values in the header. */
+export const CollapsiblePanels: StoryObj = {
+  render: () => ({
+    components: { FormFieldWrapper, FormPanel, Input },
+    setup: () => ({ Send, ListTree }),
+    template: `
+      <div class="max-w-sm space-y-6 p-6">
+        <FormPanel title="Renginio nustatymai" :icon="ListTree" collapsible summary="VU SA · Tik LT">
+          <FormFieldWrapper id="story-organizer" label="Organizatorius"><Input id="story-organizer" model-value="VU SA" /></FormFieldWrapper>
+        </FormPanel>
+        <FormPanel title="Papildomi nustatymai" :icon="Send" collapsible :open="true">
+          <FormFieldWrapper id="story-topics" label="Temos"><Input id="story-topics" /></FormFieldWrapper>
+        </FormPanel>
+      </div>
+    `,
+  }),
+};
+
 export const Sheet: StoryObj = {
   render: () => ({
     components: { SheetForm, FormSection, Input, Label },

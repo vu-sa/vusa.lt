@@ -3,6 +3,8 @@
 use App\Actions\DuplicateCalendarAction;
 use App\Actions\Media\AddImageMedia;
 use App\Models\Calendar;
+use App\Models\Meeting;
+use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -93,5 +95,76 @@ describe('DuplicateCalendarAction', function (): void {
         expect($copiedMedia)->not->toBeNull()
             ->and($copiedMedia->id)->not->toBe($originalMedia->id)
             ->and($copiedMedia->file_name)->toBe($originalMedia->file_name);
+    });
+
+    test('continues the permalink series in both languages', function (): void {
+        $original = Calendar::factory()->create([
+            'permalink' => ['lt' => 'renginys', 'en' => 'event'],
+            'date' => '2026-03-10',
+            'end_date' => null,
+        ]);
+
+        $copy = DuplicateCalendarAction::execute($original);
+        $copyOfCopy = DuplicateCalendarAction::execute($copy);
+
+        expect($copy->getTranslations('permalink'))->toBe(['lt' => 'renginys-2', 'en' => 'event-2'])
+            ->and($copyOfCopy->getTranslations('permalink'))->toBe(['lt' => 'renginys-3', 'en' => 'event-3'])
+            ->and($original->fresh()->getTranslation('permalink', 'lt'))->toBe('renginys');
+    });
+
+    test('keeps a trailing number that is part of the name', function (): void {
+        $original = Calendar::factory()->create([
+            'permalink' => ['lt' => 'konferencija-2026', 'en' => 'conference-2026'],
+            'date' => '2026-03-10',
+            'end_date' => null,
+        ]);
+
+        expect(DuplicateCalendarAction::execute($original)->getTranslations('permalink'))
+            ->toBe(['lt' => 'konferencija-2026-2', 'en' => 'conference-2026-2']);
+    });
+
+    test('skips permalinks held by trashed events and retired addresses', function (): void {
+        $original = Calendar::factory()->create([
+            'permalink' => ['lt' => 'renginys', 'en' => 'event'],
+            'date' => '2026-03-10',
+            'end_date' => null,
+        ]);
+        Calendar::factory()->create(['permalink' => ['lt' => 'renginys-2', 'en' => ''], 'date' => '2026-05-10', 'end_date' => null])->delete();
+        Calendar::factory()->create(['permalink' => ['lt' => 'renginys-3', 'en' => ''], 'date' => '2026-05-10', 'end_date' => null])
+            ->update(['permalink' => ['lt' => 'kitas', 'en' => '']]);
+
+        expect(DuplicateCalendarAction::execute($original)->getTranslations('permalink'))
+            ->toBe(['lt' => 'renginys-4', 'en' => 'event-2']);
+    });
+
+    test('builds a missing permalink from the title, and leaves an untranslated language without one', function (): void {
+        $original = Calendar::factory()->create([
+            'title' => ['lt' => 'Tarybos posėdis'],
+            'permalink' => null,
+            'date' => '2026-03-10',
+            'end_date' => null,
+        ]);
+
+        $copy = DuplicateCalendarAction::execute($original);
+
+        expect($copy->getTranslation('permalink', 'lt', false))->toBe('tarybos-posedis')
+            ->and($copy->publicUrl('en'))->toBeNull();
+    });
+
+    test('does not announce the original meeting a second time', function (): void {
+        $original = Calendar::factory()->for(Meeting::factory())->create();
+
+        $copy = DuplicateCalendarAction::execute($original);
+
+        expect($copy->fresh()->meeting_id)->toBeNull()
+            ->and($original->fresh()->meeting_id)->not->toBeNull();
+    });
+
+    test('copies the tags', function (): void {
+        $tag = Tag::factory()->create();
+        $original = Calendar::factory()->create();
+        $original->tags()->attach($tag);
+
+        expect(DuplicateCalendarAction::execute($original)->tags->modelKeys())->toBe([$tag->id]);
     });
 });
