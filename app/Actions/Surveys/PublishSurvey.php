@@ -125,11 +125,19 @@ class PublishSurvey
                 $this->sectionMismatch($surveyId);
             }
 
+            $remoteOrder = $parents->filter(fn (array $row): bool => (string) ($row['gid'] ?? '') === (string) $group['gid'])
+                ->sortBy(fn (array $row): int => (int) ($row['question_order'] ?? 0))->pluck('title')->all();
+            if ($remoteOrder !== $section->questions->pluck('title')->all()) {
+                $this->questionMismatch($surveyId);
+            }
+
             foreach ($section->questions as $question) {
                 $row = $byCode->get($question->title);
                 if ($row === null || ! isset($row['qid']) || ($row['type'] ?? null) !== $question->type->limeSurveyType() || ($row['other'] ?? 'N') !== ($question->has_other ? 'Y' : 'N')
                     || (string) ($row['gid'] ?? '') !== (string) $group['gid']
                     || (string) ($row['relevance'] ?? $this->client->questionRelevance((int) $row['qid'])) !== $relevance['questions'][$question->id]
+                    || ($row['mandatory'] ?? null) !== ($question->is_required ? 'Y' : 'N')
+                    || ! $this->attributesMatch($question, (int) $row['qid'])
                     || ! $this->optionsMatch($question, $row, $remote->where('parent_qid', $row['qid'])->pluck('title')->all())) {
                     $this->questionMismatch($surveyId);
                 }
@@ -145,6 +153,13 @@ class PublishSurvey
 
         return $this->sameCodes($isMultiple ? $options : array_column($question->normalizedRows(), 'code'), $subquestions)
             && $this->sameCodes($isMultiple ? [] : $options, $answers);
+    }
+
+    private function attributesMatch(SurveyQuestion $question, int $questionId): bool
+    {
+        $expected = LimeSurveyLssBuilder::attributes($question);
+
+        return $expected === [] || array_intersect_key($this->client->questionAttributes($questionId), $expected) == $expected;
     }
 
     private function sameCodes(array $expected, array $actual): bool

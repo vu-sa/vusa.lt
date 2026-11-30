@@ -272,7 +272,7 @@ return [
         'rows_required' => 'Add at least one statement.',
         'row_required' => 'Choose the statement the condition checks.',
         'scale_codes' => 'Number the scale points from 1 in order, with 2 to 10 points.',
-        'number_range' => 'The maximum cannot be below the minimum.',
+        'number_range' => 'At least one answer must fit between the minimum and the maximum.',
         'options_required' => 'This question type needs at least one answer option.',
     ],
 

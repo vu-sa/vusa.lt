@@ -272,7 +272,7 @@ return [
         'rows_required' => 'Pridėk bent vieną teiginį.',
         'row_required' => 'Pasirink teiginį, kurį tikrins sąlyga.',
         'scale_codes' => 'Skalės taškai turi būti sunumeruoti nuo 1 iš eilės, nuo 2 iki 10 taškų.',
-        'number_range' => 'Didžiausia reikšmė negali būti mažesnė už mažiausią.',
+        'number_range' => 'Tarp mažiausios ir didžiausios reikšmės turi tilpti bent vienas atsakymas.',
         'options_required' => 'Pridėk bent vieną atsakymo variantą.',
     ],
 

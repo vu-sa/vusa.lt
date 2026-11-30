@@ -98,7 +98,9 @@ class LimeSurveyLssBuilder
         return filled($survey->getTranslation('name', $locale, false))
             || array_any($flow->sections, fn (SurveySection $section): bool => filled($section->getTranslation('title', $locale, false))
                 || filled($section->getTranslation('intro', $locale, false)))
-            || array_any($flow->questions, fn (SurveyQuestion $question): bool => filled($question->getTranslation('question', $locale, false)));
+            || array_any($flow->questions, fn (SurveyQuestion $question): bool => filled($question->getTranslation('question', $locale, false))
+                || filled($question->getTranslation('help', $locale, false))
+                || array_any([...$question->normalizedOptions(), ...$question->normalizedRows()], fn (array $item): bool => filled($item['label'][$locale] ?? null)));
     }
 
     /**
@@ -247,7 +249,7 @@ class LimeSurveyLssBuilder
                     ];
                 }
 
-                foreach ($this->attributes($question) as $attribute => $value) {
+                foreach (self::attributes($question) as $attribute => $value) {
                     $attributeRows[] = ['qid' => $qid, 'attribute' => $attribute, 'value' => $value];
                 }
 
@@ -331,7 +333,7 @@ class LimeSurveyLssBuilder
     }
 
     /** @return array<string, string> */
-    private function attributes(SurveyQuestion $question): array
+    public static function attributes(SurveyQuestion $question): array
     {
         return array_filter(match ($question->type) {
             SurveyQuestionType::LongText => ['display_rows' => '5'],

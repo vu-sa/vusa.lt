@@ -76,7 +76,7 @@ class FakeLimeSurvey
 
         foreach (['questions', 'subquestions'] as $section) {
             foreach ($xml->{$section}->rows->row ?? [] as $row) {
-                $questions[] = ['qid' => (int) $row->qid, 'parent_qid' => (int) $row->parent_qid, 'title' => (string) $row->title, 'type' => (string) $row->type, 'other' => (string) ($row->other ?? 'N') ?: 'N', 'gid' => (int) $row->gid + 10, 'relevance' => (string) $row->relevance];
+                $questions[] = ['qid' => (int) $row->qid, 'parent_qid' => (int) $row->parent_qid, 'title' => (string) $row->title, 'type' => (string) $row->type, 'other' => (string) ($row->other ?? 'N') ?: 'N', 'gid' => (int) $row->gid + 10, 'relevance' => (string) $row->relevance, 'mandatory' => (string) $row->mandatory, 'question_order' => (int) $row->question_order];
             }
         }
 
@@ -84,10 +84,18 @@ class FakeLimeSurvey
             $answers[(int) $row->qid][(string) $row->code] = ['answer' => ''];
         }
 
+        $attributes = [];
+        foreach ($xml->question_attributes->rows->row ?? [] as $row) {
+            $attributes[(int) $row->qid][(string) $row->attribute] = (string) $row->value;
+        }
+
         match ($this->importMismatch) {
             'group order' => [$groups[0]['group_order'], $groups[1]['group_order']] = [$groups[1]['group_order'], $groups[0]['group_order']],
             'group relevance' => $groups[1]['grelevance'] = '0',
             'question relevance' => $questions[0]['relevance'] = '0',
+            'question order' => $questions[0]['question_order'] = 99,
+            'required' => $questions[0]['mandatory'] = 'Y',
+            'attributes' => $attributes = [],
             'other choice' => $questions[0]['other'] = 'Y',
             'matrix statement' => array_pop($questions),
             'question group' => $questions[0]['gid'] = $groups[1]['gid'],
@@ -98,6 +106,7 @@ class FakeLimeSurvey
             'properties' => [...array_map(strval(...), (array) $xml->surveys->rows->row[0]), 'active' => 'N'],
             'groups' => array_reverse($groups),
             'questions' => $questions,
+            'attributes' => $attributes,
             'answers' => $this->loseAnswers ? [] : $answers,
         ];
 
@@ -126,6 +135,7 @@ class FakeLimeSurvey
                 if ($question['qid'] === $qid) {
                     return array_intersect_key([
                         'relevance' => $question['relevance'],
+                        'attributes' => $survey['attributes'][$qid] ?? 'No available attributes',
                         'answeroptions' => $survey['answers'][$qid] ?? 'No available answer options',
                     ], array_flip($properties));
                 }
@@ -252,7 +262,7 @@ test('stops before activation when LimeSurvey changes the imported flow', functi
 
     expect($this->limeSurvey->calls)->not->toHaveKey('activate_survey')
         ->and($this->survey->fresh()->status)->toBe(SurveyStatus::Approved);
-})->with(['group order', 'group relevance', 'question relevance', 'question group', 'other choice', 'matrix statement']);
+})->with(['group order', 'group relevance', 'question relevance', 'question group', 'other choice', 'matrix statement', 'question order', 'required', 'attributes']);
 
 test('refuses to publish without contacting LimeSurvey', function (string $case): void {
     match ($case) {

@@ -67,9 +67,16 @@ trait ValidatesSurveyQuestions
             $this->validateScale($validator, $question['options'] ?? [], $prefix.'options');
         }
 
-        if ($type === SurveyQuestionType::Number && isset($question['number_min'], $question['number_max'])
-            && (float) $question['number_min'] > (float) $question['number_max']) {
-            $validator->errors()->add($prefix.'number_max', __('surveys.validation.number_range'));
+        if ($type === SurveyQuestionType::Number && isset($question['number_min'], $question['number_max'])) {
+            [$minimum, $maximum] = [(float) $question['number_min'], (float) $question['number_max']];
+
+            if ($question['is_integer'] ?? false) {
+                [$minimum, $maximum] = [ceil($minimum), floor($maximum)];
+            }
+
+            if ($minimum > $maximum) {
+                $validator->errors()->add($prefix.'number_max', __('surveys.validation.number_range'));
+            }
         }
     }
 

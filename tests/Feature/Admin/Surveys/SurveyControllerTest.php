@@ -781,6 +781,7 @@ test('sync validates scales, matrix statements and number limits', function (arr
     'gap in the points' => [['type' => 'likert', 'options' => [['code' => '1', 'label' => ['lt' => 'a']], ['code' => '3', 'label' => ['lt' => 'b']]]], 'options'],
     'no opinion alone' => [['type' => 'likert', 'options' => [['code' => 'NA', 'label' => ['lt' => 'a']]]], 'options'],
     'matrix without statements' => [['type' => 'likert_matrix', 'options' => [['code' => '1', 'label' => ['lt' => 'a']], ['code' => '2', 'label' => ['lt' => 'b']]]], 'rows'],
+    'no whole number between the limits' => [['type' => 'number', 'number_min' => 0.2, 'number_max' => 0.8, 'is_integer' => true], 'number_max'],
     'reversed limits' => [['type' => 'number', 'number_min' => 5, 'number_max' => 1], 'number_max'],
 ]);
 
@@ -811,4 +812,18 @@ test('a yes or no question with a branch for each answer leaves no default path'
     $flow = new SurveyFlow($this->survey->sections()->with('questions')->get());
 
     expect($flow->reachableSections())->toHaveCount(2);
+});
+
+test('sync answers malformed and repeated ids with a validation error', function (): void {
+    $section = $this->survey->sections()->sole();
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+        surveySectionInput('first', [], ['id' => $section->id]),
+        surveySectionInput('second', [], ['id' => []]),
+    ]])->assertSessionHasErrors('sections.1.id');
+
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+        surveySectionInput('first', [], ['id' => $section->id]),
+        surveySectionInput('second', [], ['id' => strtoupper($section->id)]),
+    ]])->assertSessionHasErrors('sections.1.id');
 });

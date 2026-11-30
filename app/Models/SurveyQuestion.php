@@ -65,7 +65,7 @@ class SurveyQuestion extends Model
 
     public function outline(): string
     {
-        $text = implode(' / ', array_filter($this->getTranslations('question')));
+        $text = implode(' / ', array_filter($this->getTranslations('question'), filled(...)));
         $details = implode('. ', array_filter([
             self::listed($this->normalizedRows()),
             self::listed($this->normalizedOptions()).($this->has_other ? '; Kita' : ''),
@@ -73,7 +73,7 @@ class SurveyQuestion extends Model
             $this->number_max === null ? '' : 'iki '.$this->number_max,
             $this->is_integer ? 'sveikasis skaičius' : '',
         ]));
-        $help = implode(' / ', array_filter($this->getTranslations('help')));
+        $help = implode(' / ', array_filter($this->getTranslations('help'), filled(...)));
 
         return ($this->order + 1).". {$text}".($this->is_required ? ' *' : '')
             .' ['.$this->title.', '.$this->type->label('lt').']'
@@ -84,7 +84,7 @@ class SurveyQuestion extends Model
     private static function listed(array $items): string
     {
         return implode('; ', array_map(
-            fn (array $item): string => $item['code'].' '.implode(' / ', array_filter($item['label'])),
+            fn (array $item): string => $item['code'].' '.implode(' / ', array_filter($item['label'], filled(...))),
             $items,
         ));
     }

@@ -167,6 +167,19 @@ class LimeSurveyClient
     }
 
     /**
+     * @return array<string, string>
+     *
+     * @throws LimeSurveyException
+     */
+    public function questionAttributes(int $questionId): array
+    {
+        $result = $this->call('get_question_properties', [$questionId, ['attributes']]);
+        $attributes = is_array($result) ? ($result['attributes'] ?? []) : [];
+
+        return is_array($attributes) ? array_map(strval(...), array_filter($attributes, is_scalar(...))) : [];
+    }
+
+    /**
      * LimeSurvey answers a taken id with a random one, so the caller must compare.
      *
      * @throws LimeSurveyException

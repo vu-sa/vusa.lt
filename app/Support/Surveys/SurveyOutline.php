@@ -11,14 +11,14 @@ final class SurveyOutline
     public static function render(Collection $sections): string
     {
         $titles = $sections->mapWithKeys(fn (SurveySection $section): array => [
-            $section->id => ($section->order + 1).'. '.implode(' / ', array_filter($section->getTranslations('title'))),
+            $section->id => ($section->order + 1).'. '.implode(' / ', array_filter($section->getTranslations('title'), filled(...))),
         ])->all();
         $codes = $sections->flatMap(fn (SurveySection $section) => $section->questions)->pluck('title', 'id')->all();
         $lines = [];
 
         foreach ($sections as $section) {
             $lines[] = 'Skiltis '.$titles[$section->id];
-            $intro = implode(' / ', array_filter($section->getTranslations('intro')));
+            $intro = implode(' / ', array_filter($section->getTranslations('intro'), filled(...)));
             if ($intro !== '') {
                 $lines[] = $intro;
             }

@@ -23,7 +23,7 @@ class SyncSurveyQuestionsRequest extends FormRequest
         return [
             'sections' => ['required', 'array', 'list', 'max:50'],
             'sections.*' => ['required', 'array:id,key,title,intro,next,decides_by,branches,questions'],
-            $section.'id' => ['nullable', 'ulid', 'distinct:ignore_case'],
+            $section.'id' => ['nullable', 'string', 'ulid'],
             $section.'key' => $key,
             $section.'title' => ['required', 'array:lt,en'],
             $section.'title.lt' => ['required', 'string', 'max:255'],
@@ -39,7 +39,7 @@ class SyncSurveyQuestionsRequest extends FormRequest
             ...$this->destinationRules($branch.'to'),
             $section.'questions' => ['present', 'array', 'list', 'max:200'],
             $section.'questions.*' => ['required', 'array:id,key,title,type,question,help,is_required,options,rows,has_other,number_min,number_max,is_integer,survey_question_template_id,visible_if'],
-            $question.'id' => ['nullable', 'ulid', 'distinct:ignore_case'],
+            $question.'id' => ['nullable', 'string', 'ulid'],
             $question.'key' => $key,
             $question.'survey_question_template_id' => ['nullable', 'ulid'],
             ...$this->questionRules($question),
@@ -80,17 +80,20 @@ class SyncSurveyQuestionsRequest extends FormRequest
         $sectionPositions = array_flip(array_column($sections, 'key'));
         $seenKeys = [];
         $seenCodes = [];
+        $seenIds = [];
         $earlier = [];
 
         foreach ($sections as $position => $section) {
             $path = "sections.{$position}";
             $this->rememberKey($validator, $seenKeys, $section['key'], $path);
+            $this->rememberId($validator, $seenIds, $section, $path);
             $this->validateDestination($validator, $section['next'], $sectionPositions, $position, $path.'.next');
             $this->validateBranches($validator, $section, $sectionPositions, $position, $path);
 
             foreach ($section['questions'] as $index => $question) {
                 $questionPath = "{$path}.questions.{$index}";
                 $this->rememberKey($validator, $seenKeys, $question['key'], $questionPath);
+                $this->rememberId($validator, $seenIds, $question, $questionPath);
                 $this->validateQuestionCodes($validator, $question, $questionPath.'.');
                 $code = strtolower($question['title']);
 
@@ -119,6 +122,17 @@ class SyncSurveyQuestionsRequest extends FormRequest
         }
 
         $seen[$key] = true;
+    }
+
+    /** Not `distinct`, which throws when a sibling id is an array. */
+    private function rememberId(Validator $validator, array &$seen, array $row, string $path): void
+    {
+        $id = strtolower($row['id'] ?? '');
+        if ($id !== '' && isset($seen[$id])) {
+            $this->error($validator, $path.'.id', 'duplicate_key');
+        }
+
+        $seen[$id] = true;
     }
 
     private function validateDestination(Validator $validator, array $destination, array $positions, int $position, string $path): void
