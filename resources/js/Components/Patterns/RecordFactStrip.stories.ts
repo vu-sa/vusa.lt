@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { CircleCheck, CircleDashed, Globe, TriangleAlert } from '@lucide/vue';
+import { CircleCheck } from '@lucide/vue';
 
 import RecordFactStrip, { type RecordFact } from './RecordFactStrip.vue';
 
 const meta: Meta<typeof RecordFactStrip> = {
-  title: 'Patterns/RecordFactStrip',
+  title: 'Record pages/Components/Facts',
   component: RecordFactStrip,
   tags: ['autodocs'],
   globals: { surface: 'admin' },
@@ -16,46 +16,29 @@ type Story = StoryObj<typeof RecordFactStrip>;
 
 const institutionFacts: RecordFact[] = [
   {
-    key: 'status',
-    label: 'Būsena',
-    status: { label: 'Aktyvi', role: 'success', icon: CircleCheck },
-    detail: 'Kitas posėdis spalio 15 d.',
-  },
-  {
     key: 'type',
-    group: 'status',
     label: 'VU SA organas',
     value: 'Taryba',
     detail: 'Vieši posėdžiai',
-    surfaceClass: 'bg-brand/5',
-    borderClass: 'border-brand/25',
     labelClass: 'text-brand',
   },
-  { key: 'tenant', label: 'Padalinys', value: 'MIF' },
+  { key: 'tenant', size: 'short', label: 'Padalinys', value: 'MIF' },
   { key: 'members', label: 'Nariai · 5', value: '5 atstovai' },
   { key: 'managers', label: 'Koordinatoriai', value: 'Rūta Petraitė' },
 ];
 
 const meetingFacts: RecordFact[] = [
   {
-    key: 'status',
-    label: 'Būsena',
-    status: { label: 'Neužpildyta', role: 'attention', icon: CircleDashed },
-  },
-  {
     key: 'visibility',
-    group: 'status',
     label: 'Matomumas',
-    labelIcon: Globe,
-    tone: 'success',
     value: 'Matoma vusa.lt',
   },
-  { key: 'time', label: 'Laikas', value: 'prieš 2 d. · 12:00' },
+  { key: 'time', size: 'short', label: 'Laikas', value: 'prieš 2 d. · 12:00' },
   {
     key: 'institution',
     label: 'Institucija',
     value: 'Vilniaus universiteto Matematikos ir informatikos fakulteto taryba',
-    truncate: true,
+    size: 'long',
   },
   { key: 'people', label: 'Atstovai', value: 'Jonas Jonaitis' },
 ];
@@ -76,7 +59,7 @@ export const InstitutionSummary: Story = {
   }),
 };
 
-export const MeetingSummaryWithEllipsis: Story = {
+export const MeetingWithLongName: Story = {
   args: { facts: meetingFacts },
   render: args => ({
     components: { RecordFactStrip },
@@ -94,17 +77,12 @@ export const MetadataOnly: Story = {
   }),
 };
 
-export const OverdueAlert: Story = {
+/** A secondary state keeps the value it happened at. The record's own status sits under its title. */
+export const SecondaryStatus: Story = {
   args: {
     facts: [
-      {
-        key: 'status',
-        label: 'Būsena',
-        status: { label: 'Vėluoja', role: 'danger', icon: TriangleAlert },
-        detail: 'Paskutinis posėdis prieš 45 d.',
-      },
-      { key: 'tenant', label: 'Padalinys', value: 'TSP' },
-      { key: 'responsible', label: 'Atsakingas asmuo', value: 'Ieva Kazlauskaitė' },
+      { key: 'members', size: 'short', label: 'Gavėjai', value: 50 },
+      { key: 'synced', label: 'Sinchronizuota', value: 'prieš 2 d.', status: { label: 'Pavyko', role: 'success', icon: CircleCheck } },
     ],
   },
   render: args => ({

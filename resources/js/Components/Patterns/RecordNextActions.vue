@@ -1,74 +1,84 @@
 <template>
-  <!-- Solid: a step the record needs. Dashed: an empty slot that would only enrich it. -->
-  <ul v-if="actions.length || fillActions.length" class="flex flex-wrap items-center gap-2" data-slot="record-next-action-list">
-    <li v-for="action in actions" :key="action.key">
-      <Button
-        variant="outline"
-        size="sm"
-        voice="sentence"
-        :class="[
-          'pointer-coarse:h-11 backdrop-blur-sm [.a11y-contrast_&]:backdrop-blur-none',
-          action.attention
-            ? 'border-brand bg-brand/5 text-brand hover:bg-brand/10 motion-safe:animate-attention-wash [.a11y-contrast_&]:bg-background'
-            : action.tone === 'attention'
-              ? 'border-status-attention-border bg-status-attention-surface/75 text-status-attention hover:border-status-attention hover:bg-status-attention-surface hover:text-status-attention [.a11y-contrast_&]:bg-status-attention-surface'
-              : 'bg-card/55 [.a11y-contrast_&]:bg-card',
-        ]"
-        :data-attention="action.attention || undefined"
-        :data-testid="`record-next-action-${action.key}`"
-        @click="action.run()"
-      >
-        <component :is="action.icon" v-if="action.icon" class="size-4" aria-hidden="true" />
-        <span>{{ action.label }}</span>
-        <span v-if="action.count != null" class="tabular-nums opacity-75">· {{ action.count }}</span>
+  <Button
+    v-for="action in actions"
+    :key="action.key"
+    variant="outline"
+    voice="sentence"
+    class="h-11 text-[13px]"
+    :data-testid="`record-next-action-${action.key}`"
+    @click="action.run()"
+  >
+    <component :is="action.icon" v-if="action.icon" class="size-4" aria-hidden="true" />
+    {{ action.label }}
+  </Button>
+
+  <!-- One optional addition names itself; several share a menu, so the bar stays short. -->
+  <Button
+    v-if="additions.length === 1"
+    variant="outline"
+    voice="sentence"
+    class="h-11 text-[13px]"
+    :data-testid="`record-fill-action-${additions[0]!.key}`"
+    @click="additions[0]!.run()"
+  >
+    <component :is="additions[0]!.icon ?? Plus" class="size-4" aria-hidden="true" />
+    {{ additions[0]!.label }}
+  </Button>
+  <DropdownMenu v-else-if="additions.length">
+    <DropdownMenuTrigger as-child>
+      <Button variant="outline" voice="sentence" class="h-11 text-[13px]" data-testid="record-add-menu">
+        <Plus class="size-4" aria-hidden="true" />
+        {{ $t('Pridėti') }}
+        <ChevronDown class="size-4" aria-hidden="true" />
       </Button>
-    </li>
-    <li v-if="actions.length && fillActions.length" role="separator" aria-orientation="vertical" class="mx-1 h-6 w-px bg-border" />
-    <li v-for="entry in fillActions" :key="entry.id">
-      <FillActionButton :label="entry.action.label" :icon="entry.action.icon" :data-testid="`record-fill-action-${entry.id}`" @click="entry.action.run()" />
-    </li>
-  </ul>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="start">
+      <DropdownMenuItem
+        v-for="addition in additions"
+        :key="addition.key"
+        class="pointer-coarse:min-h-11"
+        :data-testid="`record-fill-action-${addition.key}`"
+        @select="addition.run()"
+      >
+        <component :is="addition.icon ?? Plus" class="size-4" aria-hidden="true" />
+        {{ addition.label }}
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
 </template>
 
 <script setup lang="ts">
 import { computed, inject, type Component } from 'vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { ChevronDown, Plus } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
 
-import FillActionButton from './FillActionButton.vue';
-import { OVERVIEW_STATUS_KEY, type OverviewStatusEntry } from './overviewStatus';
+import { OVERVIEW_STATUS_KEY } from './overviewStatus';
 
 export interface RecordNextAction {
   key: string;
   label: string;
   icon?: Component;
-  /** Quiet inline count beside the label, e.g. incomplete tasks. */
-  count?: number | null;
-  /** The record is blocked on this step: outline it in brand, not as a second primary button. */
-  attention?: boolean;
-  /** Soft status tint for non-blocking workflow reminders (e.g. uploading a missing protocol). */
-  tone?: 'attention';
   run: () => void;
 }
 
 const props = withDefaults(defineProps<{
-  /** Steps the record needs, ahead of the empty sections' fill-in actions. */
+  /** Steps the record needs. */
   actions?: RecordNextAction[];
-  /** Fill-ins for parts the page hides while empty (a tab), beside those empty sections register. */
+  /** Optional additions, beside those that empty sections register. */
   fill?: RecordNextAction[];
 }>(), {
   actions: () => [],
   fill: () => [],
 });
 
-// Empty `OverviewSection`s register here through the page's status registry; one without an action
-// (a viewer who cannot fill it) is simply left out.
+// Empty `OverviewSection`s register here; one without an action (a viewer who cannot fill it) is left out.
 const registry = inject(OVERVIEW_STATUS_KEY, null);
 
-const fillActions = computed(() => [
-  ...props.fill.map(action => ({ id: action.key, action: { label: action.label, icon: action.icon, run: action.run } })),
-  ...[...(registry?.entries ?? [])]
-    .filter((pair): pair is [string, OverviewStatusEntry & { action: NonNullable<OverviewStatusEntry['action']> }] => Boolean(pair[1].action))
-    .map(([id, entry]) => ({ id, action: entry.action })),
+const additions = computed<RecordNextAction[]>(() => [
+  ...props.fill,
+  ...[...(registry?.entries ?? [])].flatMap(([key, { action }]) => (action ? [{ key, ...action }] : [])),
 ]);
 </script>

@@ -36,7 +36,7 @@
 
     <div
       v-if="duties || secretaries.length"
-      :class="['grid gap-10', duties && secretaries.length && 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-16']"
+      :class="['grid grid-cols-[minmax(0,1fr)] gap-10', duties && secretaries.length && 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-16']"
     >
       <InstitutionDutiesSection
         v-if="duties"

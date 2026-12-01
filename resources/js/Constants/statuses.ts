@@ -105,16 +105,6 @@ export const statusRoleParts: Record<StatusRole, { text: string; surface: string
   danger: { text: 'text-status-danger', surface: 'bg-status-danger-surface', border: 'border-status-danger-border', dot: 'bg-status-danger' },
 };
 
-/** Translucent status surfaces for backdrop-blurred cards, falling back to solid in high contrast. */
-export const statusRoleFrostedSurface: Record<StatusRole, string> = {
-  neutral: 'bg-status-neutral-surface/80 [.a11y-contrast_&]:bg-status-neutral-surface',
-  info: 'bg-status-info-surface/80 [.a11y-contrast_&]:bg-status-info-surface',
-  progress: 'bg-status-progress-surface/80 [.a11y-contrast_&]:bg-status-progress-surface',
-  attention: 'bg-status-attention-surface/80 [.a11y-contrast_&]:bg-status-attention-surface',
-  success: 'bg-status-success-surface/80 [.a11y-contrast_&]:bg-status-success-surface',
-  danger: 'bg-status-danger-surface/80 [.a11y-contrast_&]:bg-status-danger-surface',
-};
-
 export const taskStatuses: Record<TaskStatus, StatusPresentation> = {
   completed: status('Atlikta', 'success'),
   cancelled: status('tasks.cancelled', 'neutral'),

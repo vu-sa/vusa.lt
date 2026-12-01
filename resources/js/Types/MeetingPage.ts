@@ -1,4 +1,4 @@
-import type { MeetingMissingAction } from '@/Components/Meetings/MeetingCompletionChecklist.vue';
+import type { MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import type { MeetingCompletionStatus } from '@/Constants/statusIcons';
 import type { AgendaItemType, MeetingKind, MeetingType } from '@/Types/enums';
 

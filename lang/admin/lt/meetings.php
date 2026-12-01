@@ -126,12 +126,10 @@ return [
         'field_student_vote' => 'studentų pozicijos',
         'field_student_benefit' => 'naudos studentams',
         'items_missing' => 'Nepilnų punktų: :count',
-        'items_label' => 'Nepilni punktai',
         'walk' => 'Pildyti trūkstamus',
     ],
     'record' => [
         'after_meeting' => 'Po posėdžio',
-        'not_yet' => 'Dar neaktualu',
         'protocol' => 'Protokolas',
         'upload_protocol' => 'Įkelti protokolą',
         'report' => 'Ataskaita',

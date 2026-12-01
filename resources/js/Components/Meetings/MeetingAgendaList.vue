@@ -46,7 +46,8 @@
       class="border-y border-border"
     >
       <template v-if="canAdd" #default>
-        <Button variant="brand" @click="$emit('add', 'paste')">
+        <!-- Outline: the record header already holds the one brand action. -->
+        <Button variant="outline" voice="sentence" @click="$emit('add', 'paste')">
           <ClipboardPaste class="size-4" />
           {{ $t('meetings.agenda.paste_agenda') }}
         </Button>

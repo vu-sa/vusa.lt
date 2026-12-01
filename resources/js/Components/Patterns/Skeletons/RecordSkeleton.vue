@@ -8,41 +8,23 @@
       <!-- Eyebrow -->
       <div class="h-3 w-28 bg-secondary/80" />
 
-      <!-- Title + primary action row -->
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex items-center gap-3">
-          <div class="size-10 shrink-0 rounded-md border border-border bg-secondary" />
-          <div class="h-7 w-64 bg-secondary sm:w-80" />
-        </div>
+      <div class="flex items-center gap-3">
+        <div class="size-10 shrink-0 rounded-md border border-border bg-secondary" />
+        <div class="h-7 w-64 bg-secondary sm:w-80" />
+      </div>
 
-        <div class="flex items-center gap-2">
-          <div class="h-6 w-24 rounded-md border border-border bg-secondary/70" />
-          <div class="h-9 w-28 bg-secondary/90" />
-        </div>
+      <!-- Status, then the action bar -->
+      <div class="h-6 w-24 rounded-md border border-border bg-secondary/70" />
+      <div class="flex items-center gap-2">
+        <div class="h-11 w-32 rounded-md bg-secondary/90" />
+        <div class="size-11 rounded-md border border-border bg-secondary/70" />
       </div>
     </div>
 
-    <!-- Key facts strip: left status cards, right context cards -->
-    <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6" data-slot="record-skeleton-facts">
-      <div class="flex flex-wrap items-start gap-2.5">
-        <div
-          v-for="i in 2"
-          :key="`status-${i}`"
-          class="space-y-2 rounded-lg border border-border/80 bg-card/60 px-3.5 py-2.5 backdrop-blur-sm"
-        >
-          <div class="h-2.5 w-14 bg-secondary/60" />
-          <div class="h-4 w-28 bg-secondary" />
-        </div>
-      </div>
-      <div class="flex flex-wrap items-start gap-2.5 lg:justify-end">
-        <div
-          v-for="i in 3"
-          :key="`meta-${i}`"
-          class="space-y-2 rounded-lg border border-border/80 bg-card/60 px-3.5 py-2.5 backdrop-blur-sm"
-        >
-          <div class="h-2.5 w-14 bg-secondary/60" />
-          <div class="h-4 w-20 bg-secondary" />
-        </div>
+    <div class="rounded-lg border border-border/80 bg-card/60 md:flex md:flex-wrap md:gap-2.5 md:border-0 md:bg-transparent" data-slot="record-skeleton-facts">
+      <div v-for="i in 4" :key="i" class="space-y-2 px-3.5 py-2.5 md:rounded-lg md:border md:border-border/80 md:bg-card/60">
+        <div class="h-2.5 w-14 bg-secondary/60" />
+        <div class="h-4 w-24 bg-secondary" />
       </div>
     </div>
 

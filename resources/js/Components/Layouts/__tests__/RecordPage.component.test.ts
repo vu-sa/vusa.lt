@@ -64,18 +64,60 @@ describe('RecordPage', () => {
     wrapper.unmount();
   });
 
-  it('keeps the lead under the title, out of the column the actions sit in', () => {
+  it('reads identity, then status, then actions, then facts', () => {
     const wrapper = mount(RecordPage, {
-      props: { title: 'Komunikacija', entityType: 'role', actionsBesideTitle: true, primaryAction: { key: 'edit', label: 'Redaguoti' } },
-      slots: { lead: '<p data-testid="lead">Tvarko naujienas.</p>' },
+      props: {
+        title: 'Senato posėdis',
+        entityType: 'meeting',
+        status: { label: 'Neužpildyta', role: 'attention', icon: CircleCheck },
+        statusDetail: 'Nepilnų punktų: 8',
+        facts: [{ key: 'time', label: 'Laikas', value: '13:00' }],
+        primaryAction: { key: 'complete', label: 'Papildyti' },
+        nextActions: [{ key: 'upload', label: 'Įkelti protokolą', run: vi.fn() }],
+        overflowActions: [{ key: 'copy', label: 'Kopijuoti' }],
+        navigation: { position: 1, total: 2 },
+      },
+      slots: { lead: '<p>Aprašymas</p>', alert: '<p>Žinutė</p>' },
       global: { stubs: commonStubs },
     });
 
-    const lead = wrapper.get('[data-slot="record-lead"]');
-    expect(lead.get('[data-testid="lead"]').text()).toBe('Tvarko naujienas.');
-    expect(lead.classes()).toContain('lg:col-start-1');
-    expect(lead.element.previousElementSibling?.getAttribute('data-slot')).toBe('record-title');
-    wrapper.unmount();
+    const order = ['record-eyebrow', 'record-navigation', 'record-title', 'record-state', 'record-lead', 'record-actions', 'record-alert', 'record-facts'];
+    const positions = [...wrapper.element.querySelectorAll('[data-slot]')].map(element => element.getAttribute('data-slot'));
+    expect(positions.filter(slot => order.includes(slot!))).toEqual(order);
+    expect(wrapper.get('[data-slot="record-state"]').text()).toBe('NeužpildytaNepilnų punktų: 8');
+
+    const labels = wrapper.get('[data-slot="record-actions"]').findAll('button').map(button => button.text()).filter(Boolean);
+    expect(labels.slice(0, 2)).toEqual(['Papildyti', 'Įkelti protokolą']);
+  });
+
+  it('fills at most one action with the brand colour', () => {
+    const wrapper = mount(RecordPage, {
+      props: {
+        title: 'Senato posėdis',
+        entityType: 'meeting',
+        primaryAction: { key: 'complete', label: 'Papildyti' },
+        nextActions: [{ key: 'upload', label: 'Įkelti protokolą', run: vi.fn() }],
+        fillActions: [{ key: 'file', label: 'Pridėti failą', run: vi.fn() }],
+      },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.findAll('[data-slot="record-actions"] .bg-brand-fill')).toHaveLength(1);
+  });
+
+  it('gives a reader an empty action bar', () => {
+    const wrapper = mount(RecordPage, { props: { title: 'Senatas', entityType: 'institution' }, global: { stubs: commonStubs } });
+
+    expect(wrapper.get('[data-slot="record-actions"]').findAll('button, a')).toHaveLength(0);
+  });
+
+  it('names a type that has no model entry', () => {
+    const wrapper = mount(RecordPage, {
+      props: { title: 'Neveikia', entityType: 'support_request', entityLabel: 'Pagalbos užklausa' },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.get('[data-slot="record-eyebrow"]').text()).toBe('Pagalbos užklausa');
   });
 
   it('renders the canonical record anatomy', () => {
@@ -98,22 +140,6 @@ describe('RecordPage', () => {
     await wrapper.findAll('[role="tab"]')[1]!.trigger('click');
     expect(activity().classes()).toContain('md:hidden');
     expect(activity().find('[data-testid="activity"]').exists()).toBe(true);
-  });
-
-  it('places title actions beside the title when requested', async () => {
-    const wrapper = createWrapper();
-    await wrapper.setProps({ actionsBesideTitle: true });
-
-    expect(wrapper.find('[data-slot="record-title"]').classes()).toContain('lg:row-start-2');
-    expect(wrapper.find('[data-slot="record-identity"]').classes()).not.toContain('lg:min-h-42');
-    expect(wrapper.find('header').html()).toContain('lg:items-start');
-    expect(wrapper.find('header').html()).toContain('lg:col-start-2 lg:row-start-2');
-  });
-
-  it('reserves room for a three-line title only when the actions sit under it', () => {
-    const wrapper = createWrapper();
-
-    expect(wrapper.find('[data-slot="record-identity"]').classes()).toContain('lg:min-h-42');
   });
 
   it('wires the tabs to their panels and moves between them with the arrow keys', async () => {
@@ -213,42 +239,6 @@ describe('RecordPage', () => {
 
     await wrapper.findAll('[role="tab"]')[1]!.trigger('click');
     expect(router.push).not.toHaveBeenCalled();
-  });
-
-  it('renders facts as separated status and metadata mini-cards', () => {
-    const wrapper = mount(RecordPage, {
-      props: {
-        title: 'Faktų įrašas',
-        entityType: 'institution',
-        facts: [
-          { key: 'status', label: 'Būsena', status: { label: 'Aktyvi', role: 'success', icon: CircleCheck } },
-          ...Array.from({ length: 3 }, (_, index) => ({ key: `fact-${index}`, label: `Faktas ${index}`, value: index })),
-        ],
-      },
-      global: { stubs: commonStubs },
-    });
-
-    const strip = wrapper.get('[data-slot="record-facts"]');
-    expect(strip.get('[data-slot="record-facts-status"]').element.tagName).toBe('DL');
-    expect(strip.get('[data-slot="record-facts-meta"]').element.tagName).toBe('DL');
-    expect(strip.findAll('dl > div')).toHaveLength(4);
-    expect(strip.get('[data-fact="status"]').classes()).toEqual(expect.arrayContaining(['rounded-lg', 'backdrop-blur-sm']));
-  });
-
-  it('applies a fact surface and heading color', () => {
-    const wrapper = mount(RecordPage, {
-      props: {
-        title: 'VU Senatas',
-        entityType: 'institution',
-        facts: [{ key: 'type', group: 'status', label: 'VU organas', value: 'Senatas', surfaceClass: 'bg-[#78003F]/10', borderClass: 'border-[#78003F]/25', labelClass: 'text-[#78003F]' }],
-      },
-      global: { stubs: commonStubs },
-    });
-
-    const fact = wrapper.get('[data-slot="record-facts"] [data-fact="type"]');
-    expect(fact.classes()).toEqual(expect.arrayContaining(['bg-[#78003F]/10', 'border-[#78003F]/25']));
-    expect(fact.find('dt').classes()).toContain('text-[#78003F]');
-    expect(fact.find('dd').text()).toBe('Senatas');
   });
 
   it('keeps mobile sections mounted while showing only the selected section on desktop', async () => {

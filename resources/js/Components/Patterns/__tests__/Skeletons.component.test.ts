@@ -34,7 +34,7 @@ describe('Skeletons (Patterns)', () => {
       const wrapper = mount(RecordSkeleton);
 
       expect(wrapper.find('[data-slot="record-skeleton"]').exists()).toBe(true);
-      expect(wrapper.findAll('[data-slot="record-skeleton-facts"] > div > div')).toHaveLength(5);
+      expect(wrapper.findAll('[data-slot="record-skeleton-facts"] > div')).toHaveLength(4);
     });
   });
 

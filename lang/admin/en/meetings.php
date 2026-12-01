@@ -126,12 +126,10 @@ return [
         'field_student_vote' => 'student position',
         'field_student_benefit' => 'benefit to students',
         'items_missing' => 'Incomplete items: :count',
-        'items_label' => 'Incomplete items',
         'walk' => 'Fill in missing',
     ],
     'record' => [
         'after_meeting' => 'After the meeting',
-        'not_yet' => 'Not yet due',
         'protocol' => 'Minutes',
         'upload_protocol' => 'Upload minutes',
         'report' => 'Report',
