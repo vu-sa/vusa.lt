@@ -1,15 +1,16 @@
 <template>
   <div
-    :class="['flex shrink-0 flex-col border border-border bg-card text-center', navigation || time ? 'w-20 pointer-coarse:w-[5.625rem] sm:w-29 sm:pointer-coarse:w-32' : 'w-16']"
+    :class="['flex shrink-0 flex-col gap-1.5 text-center', navigation || time ? 'w-20 pointer-coarse:w-[5.625rem] sm:w-31 sm:pointer-coarse:w-32' : 'w-16']"
     data-slot="meeting-date-plate"
   >
-    <!-- One undivided group: the arrows below belong to neither the date nor the clock. -->
-    <time :datetime="date.toISOString()" class="flex h-[3.875rem] items-center justify-center gap-2.5 sm:gap-4">
+    <!-- A box apart from the arrows, which belong to neither the date nor the clock. -->
+    <time :datetime="date.toISOString()" class="flex h-16 items-center justify-center gap-1 border border-border bg-card pointer-coarse:gap-1.5 sm:gap-3 sm:pointer-coarse:gap-3">
       <!-- Month first, as Lithuanian dates are read ("RGS 24"). -->
       <span class="flex flex-col items-center justify-center">
         <span class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ month }}</span>
         <span class="mt-1 text-2xl font-semibold leading-none text-foreground">{{ day }}</span>
       </span>
+      <span v-if="time" class="h-7 w-px bg-border" aria-hidden="true" />
       <span v-if="time" class="flex flex-col items-center justify-center" data-slot="meeting-date-plate-time">
         <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke-linecap="round" aria-hidden="true">
           <circle cx="12" cy="12" r="11" class="stroke-muted-foreground/60" />
@@ -22,7 +23,8 @@
     </time>
 
     <!-- Both halves stay, so ‹ and › never swap places at either end of the series. -->
-    <div v-if="navigation" role="group" class="grid grid-cols-2 border-t border-border bg-secondary/60" :aria-label="$t('meetings.record.other_meetings')">
+    <div v-if="navigation" role="group" class="relative grid grid-cols-2 border border-border bg-card" :aria-label="$t('meetings.record.other_meetings')">
+      <span v-if="navigation.previousHref && navigation.nextHref" class="absolute top-1/2 left-1/2 h-3.5 w-px -translate-y-1/2 bg-border" aria-hidden="true" />
       <template v-for="step in steps" :key="step.key">
         <Link v-if="step.href" :href="step.href" :class="STEP_CLASS" :title="step.description" :data-step="step.key">
           <ChevronLeft v-if="step.key === 'previous'" class="size-3.5 shrink-0" aria-hidden="true" />

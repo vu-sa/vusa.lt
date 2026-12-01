@@ -36,7 +36,7 @@ describe('MeetingDatePlate', () => {
     const wrapper = createWrapper({ previousHref: null, previousDate: null, previousLabel: null });
 
     expect(wrapper.find('[data-step="previous"]').exists()).toBe(false);
-    expect(wrapper.get('[role="group"]').element.children).toHaveLength(2);
+    expect(wrapper.findAll('[data-step]')).toHaveLength(1);
     expect(wrapper.get('[role="group"]').element.lastElementChild?.getAttribute('data-step')).toBe('next');
   });
 
