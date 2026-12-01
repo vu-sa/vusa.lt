@@ -85,7 +85,7 @@ rodomi viename puslapyje, vienas po kito. Skirtukų perjungti nereikia; jei fail
 skiltyje **Failai** rodoma „Prisegtų failų nėra.“
 
 Užklausos puslapyje:
-- **Būsenos keitimas**: administratorius spaudžia būseną po užklausos pavadinimu ir pasirenka naują.
+- **Būsenos keitimas**: administratorius spaudžia būseną pirmoje kortelėje ir pasirenka naują.
 - **Atsakingo asmens priskyrimas**: administratorius priskiria užklausą komandos nariui arba pašalina priskyrimą.
 - **Susiję žmonės**: administratorius mygtuku **Susiję žmonės** prideda arba pašalina susijusius žmones.
 - **Redagavimas**: autorius (kol būsena yra „Naujas“) arba administratorius paspaudžia **Redaguoti**, kad pataisytų pavadinimą, aprašymą ar matomumą.

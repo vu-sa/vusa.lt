@@ -4,7 +4,8 @@
     :class="cn(
       'max-md:divide-y max-md:divide-border/60 max-md:rounded-lg max-md:border max-md:border-border/80 max-md:bg-card/60 max-md:backdrop-blur-sm',
       'max-md:[.a11y-contrast_&]:bg-card max-md:[.a11y-contrast_&]:backdrop-blur-none',
-      'md:flex md:flex-wrap md:items-stretch md:gap-2.5',
+      // Equal widths across the whole row, whatever each value's length; a wrapped last row fills up too.
+      'md:flex md:flex-wrap md:gap-2.5',
       props.class,
     )"
     data-slot="record-facts"
@@ -14,14 +15,13 @@
       v-for="fact in orderedFacts"
       :key="fact.key"
       :class="[
-        'min-w-0 px-3.5 py-2.5',
+        'min-w-0 px-3.5 py-2.5 max-md:first:rounded-t-[inherit] max-md:last:rounded-b-[inherit]',
         'max-md:grid max-md:grid-cols-[7.5rem_minmax(0,1fr)] max-md:items-baseline max-md:gap-x-3',
-        'md:flex md:max-w-full md:flex-col md:rounded-lg md:border md:border-border/80 md:bg-card/60 md:backdrop-blur-sm',
-        'md:[.a11y-contrast_&]:bg-card md:[.a11y-contrast_&]:backdrop-blur-none',
-        fact.size !== 'long' && 'md:max-w-[22rem]',
+        'md:flex md:flex-1 md:basis-44 md:flex-col md:rounded-lg md:border md:backdrop-blur-sm md:[.a11y-contrast_&]:backdrop-blur-none',
+        surfaceOf(fact),
       ]"
       :data-fact="fact.key"
-      :data-status-role="fact.status?.role"
+      :data-status-role="fact.status?.role ?? fact.tone"
     >
       <dt :class="['text-[11px] font-semibold uppercase tracking-[0.06em] md:leading-none', fact.labelClass ?? 'text-muted-foreground']">
         {{ fact.label }}
@@ -64,7 +64,7 @@ import { computed, type HTMLAttributes } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { statusRoleParts, type StatusPresentation } from '@/Constants/statusIcons';
+import { statusRoleFrostedSurface, statusRoleParts, type StatusPresentation, type StatusRole } from '@/Constants/statusIcons';
 import { safeHref } from '@/Utils/safeHref';
 import { cn } from '@/Utils/Shadcn/utils';
 
@@ -76,11 +76,16 @@ export interface RecordFact {
   value?: string | number | null;
   /** How long the value can get, not how long it is now, so the order is the same on every record of a type. */
   size?: RecordFactSize;
+  /** Tints the card in a role without a status word, e.g. who sees the record. */
+  tone?: StatusRole;
+  /** An identity tint, e.g. whose organ an institution is. */
+  surfaceClass?: string;
+  borderClass?: string;
   labelClass?: string;
   href?: string;
   /** Opens in a new tab (e.g. the public page); internal hrefs are Inertia visits. */
   external?: boolean;
-  /** A secondary state, e.g. a sync. The record's own status belongs under its title. */
+  /** Tints the card in the role and shows its icon and word. */
   status?: StatusPresentation;
   /** A quiet line under the value, e.g. what it rests on. */
   detail?: string | null;
@@ -95,6 +100,15 @@ const FACT_LINK_CLASS = 'text-brand underline decoration-brand/40 underline-offs
 
 const SIZE_ORDER: Record<RecordFactSize, number> = { short: 0, medium: 1, long: 2 };
 
-const orderedFacts = computed(() => [...props.facts].sort((a, b) =>
-  SIZE_ORDER[a.size ?? 'medium'] - SIZE_ORDER[b.size ?? 'medium']));
+/** The record's own status leads; the rest go by how long they can get. */
+const rank = (fact: RecordFact) => (fact.key === 'status' ? -1 : SIZE_ORDER[fact.size ?? 'medium']);
+const orderedFacts = computed(() => [...props.facts].sort((a, b) => rank(a) - rank(b)));
+
+const surfaceOf = (fact: RecordFact) => {
+  const role = fact.status?.role ?? fact.tone;
+
+  return role
+    ? [statusRoleFrostedSurface[role], statusRoleParts[role].border]
+    : [fact.surfaceClass ?? 'md:bg-card/60 md:[.a11y-contrast_&]:bg-card', fact.borderClass ?? 'md:border-border/80'];
+};
 </script>

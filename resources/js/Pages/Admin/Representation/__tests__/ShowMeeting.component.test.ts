@@ -422,7 +422,7 @@ describe('ShowMeeting.vue', () => {
     expect(sheet.attributes('data-mode')).toBe('paste');
   });
 
-  it('states the completion status under the title with how many items it rests on', () => {
+  it('states the completion status first among the facts, with how many items it rests on', () => {
     const wrapper = createWrapper({
       completion: {
         status: 'incomplete',
@@ -430,9 +430,9 @@ describe('ShowMeeting.vue', () => {
       },
     });
 
-    expect(wrapper.get('[data-slot="record-state"] [data-slot="status-badge"]').text()).toBe('Neužpildyta');
-    expect(wrapper.get('[data-slot="record-status-detail"]').text()).toBe('meetings.completion.items_missing');
-    expect(wrapper.find('[data-fact="status"]').exists()).toBe(false);
+    expect(wrapper.get('[data-fact="status"] dd').text()).toContain('Neužpildyta');
+    expect(wrapper.get('[data-fact="status"] [data-slot="fact-detail"]').text()).toBe('meetings.completion.items_missing');
+    expect(wrapper.findAll('[data-fact="status"]')).toHaveLength(1);
   });
 
   it('links each institution fact to the institution page, in full, instead of repeating it under the title', () => {

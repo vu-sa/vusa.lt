@@ -65,7 +65,7 @@ describe('RecordPage', () => {
     wrapper.unmount();
   });
 
-  it('reads identity, then status, then actions, then facts', () => {
+  it('keeps identity, every action and the facts in one order, the status first among the facts', () => {
     const wrapper = mount(RecordPage, {
       props: {
         title: 'Senato posėdis',
@@ -82,10 +82,12 @@ describe('RecordPage', () => {
       global: { stubs: commonStubs },
     });
 
-    const order = ['record-eyebrow', 'record-navigation', 'record-title', 'record-state', 'record-lead', 'record-actions', 'record-alert', 'record-facts'];
+    const order = ['record-eyebrow', 'record-title', 'record-lead', 'record-navigation', 'record-actions', 'record-facts', 'record-alert'];
     const positions = [...wrapper.element.querySelectorAll('[data-slot]')].map(element => element.getAttribute('data-slot'));
     expect(positions.filter(slot => order.includes(slot!))).toEqual(order);
-    expect(wrapper.get('[data-slot="record-state"]').text()).toBe('NeužpildytaNepilnų punktų: 8');
+    expect(wrapper.findAll('[data-fact]').map(fact => fact.attributes('data-fact'))).toEqual(['status', 'time']);
+    expect(wrapper.get('[data-fact="status"]').attributes('data-status-role')).toBe('attention');
+    expect(wrapper.get('[data-fact="status"] [data-slot="fact-detail"]').text()).toBe('Nepilnų punktų: 8');
 
     const labels = wrapper.get('[data-slot="record-actions"]').findAll('button').map(button => button.text()).filter(Boolean);
     expect(labels.slice(0, 2)).toEqual(['Papildyti', 'Įkelti protokolą']);

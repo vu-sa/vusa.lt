@@ -478,7 +478,7 @@ const recordFacts = computed<RecordFact[]>(() => {
   if (props.isRedacted) {
     return [
       { key: 'meeting', size: 'short', label: $t('meetings.item.meeting') },
-      { key: 'visibility', label: $t('Matomumas') },
+      { key: 'visibility', label: $t('Matomumas'), tone: 'neutral' },
     ];
   }
 
@@ -490,7 +490,7 @@ const recordFacts = computed<RecordFact[]>(() => {
     ...(form.brought_by_students
       ? [{ key: 'raised-by', size: 'short' as const, label: $t('meetings.item.raised_by'), value: $t('meetings.item.raised_by_students') }]
       : []),
-    { key: 'visibility', label: $t('Matomumas') },
+    { key: 'visibility', label: $t('Matomumas'), tone: meetingIsPublic.value && !form.is_private ? 'success' : 'neutral' },
     { key: 'institution', size: 'long', label: $t('meetings.item.institution') },
   ];
 });
@@ -506,8 +506,8 @@ const openTypeDialog = () => {
   typeDialogOpen.value = true;
 };
 
-const nextActions = computed<RecordNextAction[]>(() => (canUpdate.value && !form.type
-  ? [{ key: 'choose-type', label: $t('meetings.item.choose_type'), icon: Shapes, run: openTypeDialog }]
+const nextActions = computed<RecordNextAction[]>(() => (canUpdate.value
+  ? [{ key: 'change-type', label: form.type ? $t('meetings.item.change_type') : $t('meetings.item.choose_type'), icon: Shapes, run: openTypeDialog }]
   : []));
 
 const fillActions = computed<RecordNextAction[]>(() => (!timeRange.value && canUpdate.value
@@ -543,7 +543,6 @@ const primaryAction = computed<RecordAction | undefined>(() => (canUpdate.value
   : undefined));
 
 const overflowActions = computed<RecordAction[]>(() => [
-  ...(canUpdate.value && form.type ? [{ key: 'change-type', label: $t('meetings.item.change_type'), icon: Shapes }] : []),
   { key: 'copy-link', label: $t('Kopijuoti nuorodą'), icon: Copy },
   ...(props.abilities.delete ? [{ key: 'delete', label: $t('meetings.item.delete'), icon: Trash2, destructive: true }] : []),
 ]);
@@ -555,9 +554,6 @@ const handleRecordAction = (action: string) => {
   if (action === 'edit') {
     void privacySpotlight.dismiss();
     sheetOpen.value = true;
-  }
-  else if (action === 'change-type') {
-    openTypeDialog();
   }
   else if (action === 'copy-link') {
     void copyUrl(window.location.href).then(() => {

@@ -282,12 +282,13 @@ Kai viskas gerai, ženkliuko dažniausiai nėra – rodoma tik tai, į ką verta
 
 ### Įrašo puslapis {#iraso-puslapis}
 
-<ChangelogNote date="2026-12-01" title="Būsena ir veiksmai vienoje vietoje">
+<ChangelogNote date="2026-12-01" title="Veiksmai vienoje vietoje">
 
-Įrašo (posėdžio, institucijos, pareigybės ir kt.) puslapis visur skaitomas ta pačia tvarka: pavadinimas,
-po juo – **būsena**, tada viena **veiksmų eilė**. Pirmas mygtukas – pagrindinis veiksmas, toliau – tai, ko
-įrašui dar reikia, **Pridėti** (neprivalomi papildymai) ir **⋯** su kitais veiksmais. Žemiau – pagrindinė
-informacija: kompiuteryje kortelėmis, telefone vienu sąrašu.
+Įrašo (posėdžio, institucijos, pareigybės ir kt.) puslapyje visi **veiksmai** yra vienoje vietoje: kompiuteryje
+– dešinėje nuo pavadinimo, telefone – po juo. Pirmas mygtukas – pagrindinis veiksmas, toliau – tai, ko įrašui
+dar reikia, punktyrinis **Pridėti** (neprivalomi papildymai) ir **⋯** su kitais veiksmais. Žemiau – pagrindinė
+informacija: pirmoji kortelė nuspalvinta pagal **būseną**, kitos – vienodo pločio, o telefone viskas rodoma
+vienu sąrašu.
 
 </ChangelogNote>
 

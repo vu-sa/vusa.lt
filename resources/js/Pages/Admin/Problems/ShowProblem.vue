@@ -5,6 +5,7 @@
     :history-subject="{ type: 'problem', id: problem.id }"
     :title="localizedTitle"
     :entity-type="ModelEnum.PROBLEM"
+    :status="problemStatuses[problem.status as ProblemStatus]"
     :status-detail="durationText"
     :facts="recordFacts"
     :sections="tabs"

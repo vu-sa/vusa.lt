@@ -1,14 +1,17 @@
 <template>
-  <StatusBadge v-if="!editable || !current" :status="current ?? fallback" class="px-2.5 py-1.5 text-xs" />
+  <span v-if="!editable || !current" :class="['flex items-center gap-1.5 font-semibold', statusRoleParts[shown.role].text]" :data-status-role="shown.role" data-slot="record-status">
+    <component :is="shown.icon" class="size-4 shrink-0" aria-hidden="true" />
+    {{ $t(shown.label) }}
+  </span>
   <!-- aria-disabled, not disabled: the closing menu returns focus to its trigger while the change saves. -->
   <DropdownMenu v-else>
     <DropdownMenuTrigger as-child>
       <button
         type="button"
         :class="[
-          'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold leading-none transition-opacity hover:opacity-80 pointer-coarse:min-h-11',
+          'inline-flex items-center gap-1.5 rounded-md border bg-background/60 px-2.5 py-1.5 text-sm font-semibold leading-none transition-colors hover:bg-background pointer-coarse:min-h-11',
           'focus-visible:outline-2 focus-visible:outline-ring aria-disabled:opacity-60',
-          statusRoleClasses[current.role],
+          statusRoleParts[current.role].border, statusRoleParts[current.role].text,
         ]"
         :aria-disabled="pending || undefined"
         :aria-busy="pending || undefined"
@@ -16,7 +19,7 @@
         data-slot="record-status-menu"
         :data-status-role="current.role"
       >
-        <component :is="current.icon" class="size-3.5 shrink-0" aria-hidden="true" />
+        <component :is="current.icon" class="size-4 shrink-0" aria-hidden="true" />
         {{ $t(current.label) }}
         <ChevronDown class="size-3.5 shrink-0" aria-hidden="true" />
       </button>
@@ -44,9 +47,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Check, ChevronDown, CircleDashed } from '@lucide/vue';
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
-import { statusRoleClasses, statusRoleParts, type StatusPresentation } from '@/Constants/statusIcons';
-
-import StatusBadge from './StatusBadge.vue';
+import { statusRoleParts, type StatusPresentation } from '@/Constants/statusIcons';
 
 interface RecordStatusOption {
   value: string;
@@ -66,7 +67,7 @@ const props = defineProps<{
 const emit = defineEmits<{ change: [value: string] }>();
 
 const current = computed(() => props.options.find(option => option.value === props.value)?.status);
-const fallback = computed<StatusPresentation>(() => ({ label: props.value, role: 'neutral', icon: CircleDashed }));
+const shown = computed<StatusPresentation>(() => current.value ?? ({ label: props.value, role: 'neutral', icon: CircleDashed }));
 
 function pick(value: string): void {
   if (!props.pending && value !== props.value) emit('change', value);

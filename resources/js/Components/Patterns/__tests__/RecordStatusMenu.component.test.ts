@@ -30,10 +30,10 @@ describe('RecordStatusMenu', () => {
     expect(wrapper.emitted('change')).toEqual([['resolved']]);
   });
 
-  it('is a plain badge for a reader', () => {
+  it('is plain text for a reader', () => {
     const wrapper = mountMenu({ editable: false });
 
-    expect(wrapper.get('[data-slot="status-badge"]').text()).toBe('Atvira');
+    expect(wrapper.get('[data-slot="record-status"]').text()).toBe('Atvira');
     expect(wrapper.find('button').exists()).toBe(false);
   });
 

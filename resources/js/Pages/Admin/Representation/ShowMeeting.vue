@@ -443,7 +443,7 @@ const recordFacts = computed<RecordFact[]>(() => [
         value: hasProtocol.value ? $t('Įkeltas') : $t('Neįkeltas'),
       }]
     : []),
-  { key: 'visibility', label: $t('Matomumas'), value: meetingVisibilityLabel(props.publicVisibility) },
+  { key: 'visibility', label: $t('Matomumas'), tone: isShownPublicly(props.publicVisibility) ? 'success' : 'neutral', value: meetingVisibilityLabel(props.publicVisibility) },
   { key: 'people', label: $t('Atstovai') },
   { key: 'institution', size: 'long', label: $t('Institucija') },
 ]);

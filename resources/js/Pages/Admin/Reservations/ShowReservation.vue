@@ -9,10 +9,8 @@
       :overflow-actions
       @action="handleRecordAction"
     >
-      <template #status>
-        <ReservationStateSummary :states="reservationStates" />
-      </template>
       <template #subtitle>
+        <ReservationStateSummary :states="reservationStates" />
         <span class="inline-flex items-center gap-1.5">
           <Calendar class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           {{ periodSummary }}

@@ -133,7 +133,7 @@ Užregistravusio nario vardas lieka lauke **Sukūrė**.
 
 ### Keisti būseną {#busena}
 
-Problemos puslapyje spausk būseną po pavadinimu ir pasirink naują. Išsprendimo
+Problemos puslapyje spausk būseną pirmoje kortelėje ir pasirink naują. Išsprendimo
 data užpildoma ar išvaloma automatiškai (žr. [Būsenos](#busenos)).
 
 ### Susieti su darbotvarkės klausimu {#susieti}

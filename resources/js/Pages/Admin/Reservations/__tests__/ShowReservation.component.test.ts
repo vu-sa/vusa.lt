@@ -51,7 +51,6 @@ const stubs = {
         <div data-testid="facts">{{ (facts ?? []).map(f => f.key).join('|') }}</div>
         <button v-if="primaryAction" data-testid="primary" @click="$emit('action', primaryAction.key)">{{ primaryAction.label }}</button>
         <button v-for="a in overflowActions" :key="a.key" :data-testid="'overflow-' + a.key" @click="$emit('action', a.key)">{{ a.label }}</button>
-        <slot name="status" />
         <slot name="subtitle" />
         <slot name="alert" />
         <slot name="content" />
@@ -212,7 +211,7 @@ describe('ShowReservation.vue', () => {
     expect(activity.attributes('data-commentable-id')).toBe('res1');
   });
 
-  it('shows the state summary as the status under the title', () => {
+  it('shows the state summary under the title', () => {
     expect(createWrapper().find('[data-testid="state-summary"]').exists()).toBe(true);
   });
 

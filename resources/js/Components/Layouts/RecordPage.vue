@@ -5,57 +5,28 @@
     </Head>
 
     <div class="mx-auto w-full max-w-[90rem]">
-      <!-- Identity, then state, then what to do about it: one reading order on every record and width. -->
-      <header class="border-b border-border/70 pt-6 pb-5 sm:pt-8 sm:pb-6">
-        <div :class="['grid min-w-0 gap-x-4', $slots.identity ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)]']" data-slot="record-identity">
+      <!-- Identity beside everything there is to do; the status card leads the facts right under them. -->
+      <header class="pt-6 sm:pt-8">
+        <div
+          :class="[
+            'grid min-w-0 gap-x-4 lg:gap-x-6',
+            $slots.identity ? 'grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_auto]',
+          ]"
+          data-slot="record-identity"
+        >
           <div v-if="$slots.identity" class="shrink-0">
             <slot name="identity" />
           </div>
 
           <div class="min-w-0">
-            <!-- ‹ › keeps its place however long the title is, so stepping never moves the buttons. -->
-            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-brand" data-slot="record-eyebrow">
-                <component :is="entityDefinition.icon" v-if="entityDefinition" class="size-4 shrink-0" aria-hidden="true" />
-                {{ $t(resolvedEntityLabel) }}
-                <template v-if="eyebrowSuffix">
-                  <span aria-hidden="true">·</span>
-                  {{ eyebrowSuffix }}
-                </template>
-              </p>
-
-              <div v-if="navigation" class="flex h-11 items-center rounded-md border border-border md:-my-2.5" data-slot="record-navigation">
-                <Button
-                  variant="ghost"
-                  :size="navigation.previousLabel ? 'default' : 'icon-lg'"
-                  voice="plain"
-                  :class="['h-full', navigation.previousLabel ? 'gap-1 px-2 tabular-nums' : 'w-11']"
-                  :disabled="!navigation.previousHref"
-                  :aria-label="navigation.previousAriaLabel ?? $t('Ankstesnis įrašas')"
-                  @click="visit(navigation.previousHref)"
-                >
-                  <ChevronLeft class="size-4" />
-                  <span v-if="navigation.previousLabel" class="text-sm">{{ navigation.previousLabel }}</span>
-                </Button>
-                <slot name="navigation-label" :navigation>
-                  <span class="min-w-16 px-2 text-center text-sm font-medium text-muted-foreground">
-                    {{ navigation.label ?? `${navigation.position} / ${navigation.total}` }}
-                  </span>
-                </slot>
-                <Button
-                  variant="ghost"
-                  :size="navigation.nextLabel ? 'default' : 'icon-lg'"
-                  voice="plain"
-                  :class="['h-full', navigation.nextLabel ? 'gap-1 px-2 tabular-nums' : 'w-11']"
-                  :disabled="!navigation.nextHref"
-                  :aria-label="navigation.nextAriaLabel ?? $t('Kitas įrašas')"
-                  @click="visit(navigation.nextHref)"
-                >
-                  <span v-if="navigation.nextLabel" class="text-sm">{{ navigation.nextLabel }}</span>
-                  <ChevronRight class="size-4" />
-                </Button>
-              </div>
-            </div>
+            <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-brand" data-slot="record-eyebrow">
+              <component :is="entityDefinition.icon" v-if="entityDefinition" class="size-4 shrink-0" aria-hidden="true" />
+              {{ $t(resolvedEntityLabel) }}
+              <template v-if="eyebrowSuffix">
+                <span aria-hidden="true">·</span>
+                {{ eyebrowSuffix }}
+              </template>
+            </p>
 
             <h1
               ref="titleElement"
@@ -83,11 +54,7 @@
               {{ titleExpanded ? $t('Rodyti mažiau') : $t('Rodyti daugiau') }}
             </button>
 
-            <div v-if="status || statusDetail || $slots.status || $slots.subtitle" class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm" data-slot="record-state">
-              <slot name="status">
-                <StatusBadge v-if="status" :status class="px-2.5 py-1.5 text-xs" />
-              </slot>
-              <span v-if="statusDetail" class="text-muted-foreground" data-slot="record-status-detail">{{ statusDetail }}</span>
+            <div v-if="$slots.subtitle" class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm empty:hidden" data-slot="record-subtitle">
               <slot name="subtitle" />
             </div>
 
@@ -96,31 +63,71 @@
             </div>
           </div>
 
-          <!-- Full width on phones, where the identity column would squeeze the buttons. -->
-          <div :class="['mt-5 flex flex-wrap items-center gap-2 empty:hidden', $slots.identity && 'col-span-2 md:col-span-1 md:col-start-2']" data-slot="record-actions">
-            <slot v-if="primaryAction" name="primary-action" :action="primaryAction">
-              <ActionControl :action="primaryAction" primary @select="emit('action', $event)" />
-            </slot>
-            <RecordNextActions :actions="nextActions" :fill="fillActions" />
-            <slot name="actions" />
-            <RecordActionMenu :actions="menuActions" trigger-size="default" @select="selectOverflow" />
+          <!-- One group: beside the title where there is room, under it where the identity column would squeeze the buttons. -->
+          <div
+            :class="[
+              'mt-5 flex flex-wrap items-center gap-2 empty:hidden lg:mt-0 lg:max-w-[33rem] xl:max-w-[40rem] lg:flex-col lg:flex-nowrap lg:items-end lg:gap-3',
+              $slots.identity && 'col-span-2 lg:col-span-1',
+            ]"
+            data-slot="record-controls"
+          >
+            <div v-if="navigation" class="flex h-11 items-center rounded-md border border-border" data-slot="record-navigation">
+              <Button
+                variant="ghost"
+                :size="navigation.previousLabel ? 'default' : 'icon-lg'"
+                voice="plain"
+                :class="['h-full', navigation.previousLabel ? 'gap-1 px-2 tabular-nums' : 'w-11']"
+                :disabled="!navigation.previousHref"
+                :aria-label="navigation.previousAriaLabel ?? $t('Ankstesnis įrašas')"
+                @click="visit(navigation.previousHref)"
+              >
+                <ChevronLeft class="size-4" />
+                <span v-if="navigation.previousLabel" class="text-sm">{{ navigation.previousLabel }}</span>
+              </Button>
+              <slot name="navigation-label" :navigation>
+                <span class="min-w-16 px-2 text-center text-sm font-medium text-muted-foreground">
+                  {{ navigation.label ?? `${navigation.position} / ${navigation.total}` }}
+                </span>
+              </slot>
+              <Button
+                variant="ghost"
+                :size="navigation.nextLabel ? 'default' : 'icon-lg'"
+                voice="plain"
+                :class="['h-full', navigation.nextLabel ? 'gap-1 px-2 tabular-nums' : 'w-11']"
+                :disabled="!navigation.nextHref"
+                :aria-label="navigation.nextAriaLabel ?? $t('Kitas įrašas')"
+                @click="visit(navigation.nextHref)"
+              >
+                <span v-if="navigation.nextLabel" class="text-sm">{{ navigation.nextLabel }}</span>
+                <ChevronRight class="size-4" />
+              </Button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 empty:hidden lg:justify-end" data-slot="record-actions">
+              <slot v-if="primaryAction" name="primary-action" :action="primaryAction">
+                <ActionControl :action="primaryAction" primary @select="emit('action', $event)" />
+              </slot>
+              <RecordNextActions :actions="nextActions" :fill="fillActions" />
+              <slot name="actions" />
+              <RecordActionMenu :actions="menuActions" trigger-size="default" @select="selectOverflow" />
+            </div>
           </div>
         </div>
       </header>
 
-      <div v-if="$slots.alert" class="mt-4 empty:hidden" data-slot="record-alert">
-        <slot name="alert" />
-      </div>
-
-      <RecordFactStrip v-if="facts.length" :facts class="mt-4">
+      <RecordFactStrip v-if="allFacts.length" :facts="allFacts" class="mt-5">
         <template
-          v-for="fact in facts.filter(item => Boolean($slots[`fact-${item.key}`]))"
+          v-for="fact in allFacts.filter(item => Boolean($slots[slotOf(item)]))"
           :key="fact.key"
           #[`fact-${fact.key}`]="slotProps"
         >
-          <slot :name="`fact-${fact.key}`" v-bind="slotProps" />
+          <slot :name="slotOf(fact)" v-bind="slotProps" />
+          <span v-if="fact.key === 'status' && fact.detail" class="mt-1 block text-xs font-normal text-muted-foreground" data-slot="fact-detail">{{ fact.detail }}</span>
         </template>
       </RecordFactStrip>
+
+      <div v-if="$slots.alert" class="mt-4 empty:hidden" data-slot="record-alert">
+        <slot name="alert" />
+      </div>
 
       <div v-if="hasTabs" ref="tabsAnchor" aria-hidden="true" />
       <!-- Sticky under the shell chrome, at its section tabs' height and padding, so a long section never strands its tabs off screen. -->
@@ -249,7 +256,7 @@ import { ChevronLeft, ChevronRight, History } from '@lucide/vue';
 import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { QUIET_EMPTY_STATE_KEY } from '@/Components/Patterns/emptyState';
-import { RecordFactStrip, RecordNextActions, StatusBadge, type RecordFact, type RecordNextAction } from '@/Components/Patterns';
+import { RecordFactStrip, RecordNextActions, type RecordFact, type RecordNextAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
@@ -294,6 +301,7 @@ const props = withDefaults(defineProps<{
   status?: StatusPresentation;
   /** What the status rests on, in a few words beside it. */
   statusDetail?: string | null;
+  statusLabel?: string;
   facts?: RecordFact[];
   sections?: RecordPageSection[];
   sectionLayout?: 'auto' | 'stacked';
@@ -315,6 +323,7 @@ const props = withDefaults(defineProps<{
   eyebrowSuffix: undefined,
   status: undefined,
   statusDetail: undefined,
+  statusLabel: undefined,
   facts: () => [],
   sections: () => [],
   sectionLayout: 'auto',
@@ -517,6 +526,12 @@ const menuActions = computed<RecordAction[]>(() => {
     ? [...props.overflowActions, history]
     : [...props.overflowActions.slice(0, firstDestructive), history, ...props.overflowActions.slice(firstDestructive)];
 });
+
+const allFacts = computed<RecordFact[]>(() => (props.status
+  ? [{ key: 'status', label: props.statusLabel ?? $t('Būsena'), status: props.status, detail: props.statusDetail }, ...props.facts]
+  : props.facts));
+/** The status card is filled by `#status`, every other fact by `#fact-<key>`. */
+const slotOf = (fact: RecordFact) => (fact.key === 'status' ? 'status' : `fact-${fact.key}`);
 
 const entityDefinition = computed(() => getEntityTypeDefinition(props.entityType));
 const resolvedEntityLabel = computed(() => props.entityLabel ?? entityDefinition.value?.label ?? 'Įrašas');

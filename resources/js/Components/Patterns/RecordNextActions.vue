@@ -12,25 +12,18 @@
     {{ action.label }}
   </Button>
 
-  <!-- One optional addition names itself; several share a menu, so the bar stays short. -->
-  <Button
+  <!-- Dashed: an optional addition, never a required step. One names itself; several share a menu. -->
+  <FillActionButton
     v-if="additions.length === 1"
-    variant="outline"
-    voice="sentence"
-    class="h-11 text-[13px]"
+    :label="additions[0]!.label"
+    :icon="additions[0]!.icon"
+    class="h-11 px-4 text-[13px]"
     :data-testid="`record-fill-action-${additions[0]!.key}`"
     @click="additions[0]!.run()"
-  >
-    <component :is="additions[0]!.icon ?? Plus" class="size-4" aria-hidden="true" />
-    {{ additions[0]!.label }}
-  </Button>
+  />
   <DropdownMenu v-else-if="additions.length">
     <DropdownMenuTrigger as-child>
-      <Button variant="outline" voice="sentence" class="h-11 text-[13px]" data-testid="record-add-menu">
-        <Plus class="size-4" aria-hidden="true" />
-        {{ $t('Pridėti') }}
-        <ChevronDown class="size-4" aria-hidden="true" />
-      </Button>
+      <FillActionButton :label="$t('Pridėti')" class="h-11 px-4 text-[13px]" data-testid="record-add-menu" />
     </DropdownMenuTrigger>
     <DropdownMenuContent align="start">
       <DropdownMenuItem
@@ -50,11 +43,12 @@
 <script setup lang="ts">
 import { computed, inject, type Component } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ChevronDown, Plus } from '@lucide/vue';
+import { Plus } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
 
+import FillActionButton from './FillActionButton.vue';
 import { OVERVIEW_STATUS_KEY } from './overviewStatus';
 
 export interface RecordNextAction {

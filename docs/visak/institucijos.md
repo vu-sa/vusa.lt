@@ -77,7 +77,7 @@ Institucijų sąraše pavadinimai ir tipai rodomi pasirinkta Mano VU SA kalba. J
 
 ### Institucijos puslapis {#puslapis}
 
-Atvėrus instituciją iškart rodoma **Santrauka**: po pavadinimu – veiklos būklė, aprašymas (dvi eilutės, visas tekstas – paspaudus **Skaityti daugiau**) ir veiksmai, žemiau – iki trijų posėdžių kortelių (artimiausias būsimas ir du paskutiniai įvykę arba trys įvykę, jei būsimo nėra) ir iki trijų pareigybių peržiūra; visos pareigybės visada turi atskirą skirtuką. Kitų skirtukų turinys įkeliamas juos pirmą kartą pasirinkus; kol lauki, rodomas įkėlimo vietaženklis. Skirtukų juosta lieka matoma slenkant, o perjungus skirtuką puslapis nebeperšoka į kitą vietą. Naršyklės mygtukas „Atgal“ grąžina į ankstesnį skirtuką.
+Atvėrus instituciją iškart rodoma **Santrauka**: po pavadinimu – aprašymas (dvi eilutės, visas tekstas – paspaudus **Skaityti daugiau**), veiklos būklė ir kita pagrindinė informacija, žemiau – iki trijų posėdžių kortelių (artimiausias būsimas ir du paskutiniai įvykę arba trys įvykę, jei būsimo nėra) ir iki trijų pareigybių peržiūra; visos pareigybės visada turi atskirą skirtuką. Kitų skirtukų turinys įkeliamas juos pirmą kartą pasirinkus; kol lauki, rodomas įkėlimo vietaženklis. Skirtukų juosta lieka matoma slenkant, o perjungus skirtuką puslapis nebeperšoka į kitą vietą. Naršyklės mygtukas „Atgal“ grąžina į ankstesnį skirtuką.
 
 Institucijos puslapyje atvėrus **Priskirti**, nario pasirinkimui taikomos tos pačios
 [laikotarpių ir kvotų taisyklės](/organizacija/pareigybes#priskirti-nari) kaip pareigybės puslapyje.
@@ -261,8 +261,8 @@ narių skaičius ir koordinatoriai. Skirtukai:
 | **Užklausos atstovams** | Išsiųsti klausimai, ar vyko posėdis, ir atsakymai (žr. [Užklausos atstovams](#uzklausos)) |
 | **Kadencijos ir sekretoriai** | Kadencijos ir kiekvienos jų sekretoriai (tik galintiems redaguoti) |
 
-Kol ryšių ar failų nėra, tuščio skirtuko nerodoma: kas gali juos pridėti, veiksmų eilėje po
-pavadinimu mato **Pridėti ryšį** arba **Pridėti failą** (jei trūksta abiejų – **Pridėti**). Išsaugojus pirmąjį ryšį ar failą, skirtukas atsiranda ir atveriamas.
+Kol ryšių ar failų nėra, tuščio skirtuko nerodoma: kas gali juos pridėti, šalia kitų
+veiksmų mato **Pridėti ryšį** arba **Pridėti failą** (jei trūksta abiejų – **Pridėti**). Išsaugojus pirmąjį ryšį ar failą, skirtukas atsiranda ir atveriamas.
 Sekretoriai skirtuke **Santrauka** rodomi su vardu ir mygtuku **Parašyti**, kaip koordinatoriai
 atstovavimo apžvalgoje.
 

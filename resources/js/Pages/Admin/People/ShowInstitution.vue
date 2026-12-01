@@ -7,6 +7,7 @@
     :entity-type="ModelEnum.INSTITUTION"
     :status="activityStatus"
     :status-detail="activityDetail"
+    :status-label="$t('visak.institution_summary.status')"
     :facts="recordFacts"
     :sections="tabs"
     :primary-action
@@ -452,22 +453,29 @@ const activityDetail = computed(() => (props.institution.is_active !== false && 
 const recordFacts = computed<RecordFact[]>(() => {
   const facts: RecordFact[] = [];
 
-  if (props.institution.tenant?.shortname) {
-    facts.push({ key: 'tenant', size: 'short', label: $t('Padalinys'), value: props.institution.tenant.shortname });
-  }
-
   const scope = props.institution.governance_scope;
   const isVusa = scope === InstitutionScope.Vusa;
   facts.push({
     key: 'type',
+    size: 'short',
     label: scope ? $t(`forms.options.governance_scope_${scope}`) : $t('Institucijos tipas'),
     value: primaryType.value ?? '—',
     // Whether its meetings are public is a property of the type, so it reads under it.
     detail: props.institution.has_public_meetings ? $t('Vieši posėdžiai') : $t('Nevieši posėdžiai'),
+    surfaceClass: scope
+      ? (isVusa ? 'bg-brand/5' : 'bg-[#78003F]/10 dark:bg-[#78003F]/25')
+      : undefined,
+    borderClass: scope
+      ? (isVusa ? 'md:border-brand/25' : 'md:border-[#78003F]/25 md:dark:border-[#d99fbd]/30')
+      : undefined,
     labelClass: scope
       ? (isVusa ? 'text-brand' : 'text-[#78003F] dark:text-[#d99fbd]')
       : undefined,
   });
+
+  if (props.institution.tenant?.shortname) {
+    facts.push({ key: 'tenant', size: 'short', label: $t('Padalinys'), value: props.institution.tenant.shortname });
+  }
 
   facts.push({
     key: 'members',

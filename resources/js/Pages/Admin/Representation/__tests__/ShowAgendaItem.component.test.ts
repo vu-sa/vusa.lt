@@ -198,31 +198,21 @@ describe('ShowAgendaItem.vue', () => {
     expect(wrapper.find('[data-testid="sheet"]').exists()).toBe(false);
   });
 
-  it('keeps changing a set type in the overflow, opening the type window', async () => {
-    const wrapper = createWrapper();
-    const dialog = () => wrapper.findComponent({ name: 'AgendaItemTypeDialog' });
-
-    expect(wrapper.find('#agenda-item-type').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="record-next-action-choose-type"]').exists()).toBe(false);
-    expect(dialog().props('open')).toBe(false);
-
-    await wrapper.findAll('[data-action="change-type"]')[0]!.trigger('click');
-
-    expect(dialog().props('open')).toBe(true);
-  });
-
-  it('asks to choose a missing type, in one place and only those who can', async () => {
-    const unset = { ...baseAgendaItem, type: null, votes: [] };
-    const wrapper = createWrapper({ agendaItem: unset });
+  it.each([
+    ['voting', 'meetings.item.change_type'],
+    [null, 'meetings.item.choose_type'],
+  ])('keeps the type (%s) one press away for those who can change it', async (type, label) => {
+    const agendaItem = { ...baseAgendaItem, type, votes: [] };
+    const wrapper = createWrapper({ agendaItem });
     const dialog = () => wrapper.findComponent({ name: 'AgendaItemTypeDialog' });
 
     expect(dialog().props('open')).toBe(false);
-    expect(wrapper.find('[data-action="change-type"]').exists()).toBe(false);
-    await wrapper.get('[data-testid="record-next-action-choose-type"]').trigger('click');
+    expect(wrapper.get('[data-testid="record-next-action-change-type"]').text()).toBe(label);
+    await wrapper.get('[data-testid="record-next-action-change-type"]').trigger('click');
     expect(dialog().props('open')).toBe(true);
 
-    expect(createWrapper({ agendaItem: unset, abilities: { update: false, delete: false } })
-      .find('[data-testid="record-next-action-choose-type"]').exists()).toBe(false);
+    expect(createWrapper({ agendaItem, abilities: { update: false, delete: false } })
+      .find('[data-testid="record-next-action-change-type"]').exists()).toBe(false);
   });
 
   it('opens the type window when the meeting checklist links here for a missing type', () => {
@@ -305,7 +295,7 @@ describe('ShowAgendaItem.vue', () => {
       requiresStudentPerspective: false,
     });
 
-    expect(wrapper.get('[data-slot="record-state"] [data-slot="status-badge"]').text()).toBe('Priimtas');
+    expect(wrapper.get('[data-fact="status"] dd').text()).toBe('Priimtas');
   });
 
   it('still shows "Neaptartas" for an external body decision without a student vote', () => {
@@ -313,7 +303,7 @@ describe('ShowAgendaItem.vue', () => {
       agendaItem: { ...baseAgendaItem, votes: [vote({ decision: 'positive' })] },
     });
 
-    expect(wrapper.get('[data-slot="record-state"] [data-slot="status-badge"]').text()).toBe('Neaptartas');
+    expect(wrapper.get('[data-fact="status"] dd').text()).toBe('Neaptartas');
   });
 
   describe('start time suggestion', () => {
@@ -365,11 +355,12 @@ describe('ShowAgendaItem.vue', () => {
     });
   });
 
-  it('states the status under the title, not again as a fact', () => {
+  it('leads the facts with the status, once', () => {
     const wrapper = createWrapper();
 
-    expect(wrapper.get('[data-slot="record-state"] [data-slot="status-badge"]').attributes('data-status-role')).toBeTruthy();
-    expect(wrapper.find('[data-fact="status"]').exists()).toBe(false);
+    expect(wrapper.findAll('[data-fact]')[0]!.attributes('data-fact')).toBe('status');
+    expect(wrapper.findAll('[data-fact="status"]')).toHaveLength(1);
+    expect(wrapper.get('[data-fact="status"]').attributes('data-status-role')).toBeTruthy();
   });
 
   it('builds the title from the Lithuanian text, not the translation map', () => {
