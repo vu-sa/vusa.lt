@@ -15,6 +15,7 @@ export interface SeasonWeather {
   wind: number;
   isDay: boolean;
   temperature: number;
+  feelsLike?: number | null;
 }
 
 /** The cloud cover the sky draws: none when the weather reads clear (giedra), so the sky matches its label. */

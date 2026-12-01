@@ -142,6 +142,7 @@ import { getTaskActions, getTaskRowActions, type TaskAction, type TaskActionKey 
 import TaskCompletionControl from '@/Features/Admin/TaskManager/TaskCompletionControl.vue';
 import TaskPreview from '@/Features/Admin/TaskManager/TaskPreview.vue';
 import TaskRow from '@/Features/Admin/TaskManager/TaskRow.vue';
+import { TaskActionType } from '@/Types/TaskTypes';
 
 const TaskDetailDialog = defineAsyncComponent(() => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'));
 
@@ -200,8 +201,13 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
     ],
   },
   {
-    field: 'taskable_type',
+    field: 'action_type',
     label: $t('tasks.collection.facet_type'),
+    values: Object.values(TaskActionType).map(type => ({ value: type, label: $t(`tasks.collection.types.${type}`) })),
+  },
+  {
+    field: 'taskable_type',
+    label: $t('tasks.collection.facet_subject'),
     values: [
       { value: 'institution', label: $t('Institucijos') },
       { value: 'meeting', label: $t('Posėdžiai') },

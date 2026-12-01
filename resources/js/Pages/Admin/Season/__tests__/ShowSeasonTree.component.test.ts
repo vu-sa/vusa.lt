@@ -75,6 +75,7 @@ const basicKinds = ORNAMENT_CATEGORIES.flatMap(category => category.kinds);
 const rewards = {
   personal: { unlocked: false, green: 1, total: 2 },
   padalinys: { unlocked: false, tenant: null, tenants: [{ name: 'VU SA MIF', green: 15, total: 21, needed: 2 }] },
+  tasks: { mine: false, padalinys: false },
 };
 
 function mountPage(overrides: Record<string, unknown> = {}) {
@@ -243,6 +244,7 @@ describe('ShowSeasonTree', () => {
     const noPersonal = {
       personal: { unlocked: false, green: 0, total: 0 },
       padalinys: { unlocked: false, tenant: null, tenants: [{ name: 'VU SA MIF', green: 15, total: 21, needed: 2 }] },
+      tasks: { mine: false, padalinys: false },
     };
     const wrapper = mountPage({ rewards: noPersonal, mine: { ornament: null, allowedKinds: ['bulb', 'logo-coins'], allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null } });
     await wrapper.find('[data-slot="ornament-box"]').trigger('click');

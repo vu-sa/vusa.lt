@@ -54,6 +54,7 @@ const personal: AllowedLooks = { finish: ['plywood', 'gilded', 'porcelain'], cor
 const rewards: SeasonRewardsData = {
   personal: { unlocked: true, green: 3, total: 3 },
   padalinys: { unlocked: false, tenant: null, tenants: [{ name: 'VU SA MIF', green: 15, total: 21, needed: 2 }] },
+  tasks: { mine: true, padalinys: true },
 };
 
 /** Today is the 10th door, whatever day Storybook runs on; five doors are already open. */
@@ -155,6 +156,7 @@ export const LooksLocked: Story = {
     rewards: {
       personal: { unlocked: false, green: 1, total: 2 },
       padalinys: { unlocked: false, tenant: null, tenants: [{ name: 'VU SA MIF', green: 15, total: 21, needed: 2 }] },
+      tasks: { mine: true, padalinys: true },
     },
   },
   play: async ({ canvasElement }) => {
@@ -240,7 +242,7 @@ export const SeasonAndWeather: StoryObj<WeatherArgs> = {
         v-bind="base"
         :locked="false"
         :snow-cover="args.snowSettled / 100"
-        :weather="{ city: 'vilnius', snow: Number(args.snowfall), condition: Number(args.snowfall) > 0 ? 'snow' : (args.cloudCover > 30 ? 'cloudy' : 'clear'), cloudCover: args.cloudCover, wind: args.wind, isDay: true, temperature: -3 }"
+        :weather="{ city: 'vilnius', snow: Number(args.snowfall), condition: Number(args.snowfall) > 0 ? 'snow' : (args.cloudCover > 30 ? 'cloudy' : 'clear'), cloudCover: args.cloudCover, wind: args.wind, isDay: true, temperature: -3, feelsLike: -8 }"
       />
     `,
   }),

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Task;
+use App\Tasks\Enums\ActionType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
@@ -21,7 +22,7 @@ class IndexTasksRequest extends BaseIndexRequest
         parent::prepareForValidation();
 
         // A bookmarked or hand-typed URL carries `?taskable_type=meeting` or a comma list.
-        foreach (['taskable_type', 'tenant'] as $key) {
+        foreach (['action_type', 'taskable_type', 'tenant'] as $key) {
             if (is_string($this->input($key))) {
                 $this->merge([$key => explode(',', $this->input($key))]);
             }
@@ -37,6 +38,8 @@ class IndexTasksRequest extends BaseIndexRequest
         return array_merge(parent::rules(), [
             'scope' => ['nullable', 'string', Rule::in(['mine', 'tenant'])],
             'completion' => ['nullable', 'string', Rule::in(['pending', 'completed', 'all'])],
+            'action_type' => ['nullable', 'array'],
+            'action_type.*' => ['string', Rule::enum(ActionType::class)],
             'taskable_type' => ['nullable', 'array'],
             'taskable_type.*' => ['string', Rule::in(Task::TASKABLE_TYPES)],
             'tenant' => ['nullable', 'array'],

@@ -105,7 +105,8 @@ test('the tree gathers snow slowly at first and mostly in the last week', functi
         ->assertInertia(fn (Assert $page) => $page->where('snowCover', fn ($value): bool => abs($value - $snow) < 0.0005));
 })->with([
     'the first day' => ['2026-12-01 00:00', 0],
-    'half way to the lock' => ['2026-12-13 00:00', 0.182],
-    'a week before the lock' => ['2026-12-18 00:00', 0.386],
+    'a week in' => ['2026-12-08 00:00', 0.041],
+    'half way to the lock' => ['2026-12-13 00:00', 0.119],
+    'a week before the lock' => ['2026-12-18 00:00', 0.299],
     'locked' => ['2026-12-28 12:00', 1],
 ]);

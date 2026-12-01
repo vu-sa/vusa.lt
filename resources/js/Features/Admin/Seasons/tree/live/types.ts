@@ -83,4 +83,6 @@ export interface SeasonRewardsData {
     tenant: string | null;
     tenants: { name: string; green: number; total: number; needed: number }[];
   };
+  /** The task lists that would show the viewer what is missing. */
+  tasks: { mine: boolean; padalinys: boolean };
 }

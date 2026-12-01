@@ -36,7 +36,7 @@ class TaskApiController extends ApiController
             'per_page' => $tasks->perPage(),
             'current_page' => $tasks->currentPage(),
             'last_page' => $tasks->lastPage(),
-            'facets' => CollectionFacetCounts::forRequest($request, ['completion', 'taskable_type', 'tenant', 'overdue', 'auto', 'assigned', 'past_terms'], $query),
+            'facets' => CollectionFacetCounts::forRequest($request, ['completion', 'action_type', 'taskable_type', 'tenant', 'overdue', 'auto', 'assigned', 'past_terms'], $query),
         ]);
     }
 }

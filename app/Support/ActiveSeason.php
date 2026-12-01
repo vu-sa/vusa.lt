@@ -7,8 +7,8 @@ use Carbon\CarbonInterface;
 
 readonly class ActiveSeason
 {
-    /** How steeply the snow piles up toward the lock: ~18 % at half time, ~37 % a week before, then the rest. */
-    private const float SNOW_CURVE = 3.0;
+    /** How steeply the snow piles up toward the lock: ~4 % after a week, ~12 % at half time, ~30 % a week before, then the rest. */
+    private const float SNOW_CURVE = 4.0;
 
     public function __construct(
         public string $key,

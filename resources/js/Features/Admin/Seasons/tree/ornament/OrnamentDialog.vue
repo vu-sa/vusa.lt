@@ -113,6 +113,7 @@
                     <template v-if="lockedBorder">
                       <span class="font-semibold text-foreground">{{ $t(`season.tree.border_${lockedBorder}`) }}</span>
                       · {{ tierText(tierOf('border', lockedBorder), rewards) }}
+                      <TierTasksLink :tier="tierOf('border', lockedBorder)" :rewards plain />
                     </template>
                     <template v-else>
                       {{ $t(`season.tree.border_${pickedBorder}`) }}
@@ -184,6 +185,7 @@ import { formatNearDate } from '@/Utils/dateTime';
 
 import type { SeasonRewardsData, TreeOrnamentData } from '../live/types';
 import { tierText } from '../panel/tierText';
+import TierTasksLink from '../panel/TierTasksLink.vue';
 
 import CardBand from './CardBand.vue';
 import { useOrnamentText } from './ornamentText';

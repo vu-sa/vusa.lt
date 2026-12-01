@@ -53,6 +53,7 @@
         :city="sky.city.value"
         :weather
         stacked
+        attribution
         class="absolute bottom-3 left-3 z-10 max-w-[calc(50%-2.75rem)] flex-wrap md:max-w-xs"
         @choose="sky.choose"
       />
@@ -98,6 +99,7 @@
         @focus="focusOrnament"
         @find="findOrnament"
       />
+      <WeatherSource v-if="liveSeason && weather" class="mt-4 block px-1 md:hidden" />
     </aside>
   </div>
 </template>
@@ -121,6 +123,7 @@ import SkyClouds from '@/Features/Admin/Seasons/weather/SkyClouds.vue';
 import { shownCloudCover, type SeasonWeather } from '@/Features/Admin/Seasons/weather/types';
 import { useSeasonWeather } from '@/Features/Admin/Seasons/weather/useSeasonWeather';
 import WeatherNote from '@/Features/Admin/Seasons/weather/WeatherNote.vue';
+import WeatherSource from '@/Features/Admin/Seasons/weather/WeatherSource.vue';
 import { isSameDay } from '@/Utils/dateTime';
 
 // A page of its own: declaring the layout (as none) keeps admin.ts from wrapping it in the shell.

@@ -84,7 +84,7 @@ Papuošimai, žiemos fonas, bendra eglutė, advento kalendorius ir atrakinamos p
 
 ### Papuošimai ir žiemos fonas {#papuosimai}
 
-**Šventinės dekoracijos** papuošia Mano VU SA puslapius ir prisijungimą. **Žiemos fonas** – žiemos vaizdas už puslapio, kuriame sniegas krenta pagal pasirinkto miesto (Vilniaus, Kauno ar Šiaulių) orą; miestą galima pakeisti orų eilutėje Pradžioje arba eglutės puslapyje.
+**Šventinės dekoracijos** papuošia Mano VU SA puslapius ir prisijungimą. **Žiemos fonas** – žiemos vaizdas už puslapio, kuriame sniegas krenta pagal pasirinkto miesto (Vilniaus, Kauno ar Šiaulių) orą; miestą galima pakeisti orų eilutėje Pradžioje arba eglutės puslapyje. Rodomas stotyje išmatuotas oras (atnaujinamas kas valandą); paspaudus temperatūrą, rodoma jutiminė, ir pasirinkimas įsimenamas šioje naršyklėje. Duomenys: Lietuvos hidrometeorologijos tarnyba (meteo.lt).
 
 Formose ir darbo lentose (pvz., redaguojant naujieną) sniegas ir žaisliukai nerodomi, lieka tik dangus.
 
@@ -102,7 +102,7 @@ Sezono metu tavo pakabintas žaisliukas matomas ir mažame ženkliuke kampe prie
 
 Superadministratoriai gali paslėpti netinkamą sveikinimą ir vėl jį parodyti, taip pat ir uždarytoje eglutėje. Paslėptą tekstą mato tik jo autorius ir superadministratoriai.
 
-Sniegas ant šakų kaupiasi sezonui einant. Gruodžio 25 d. eglutė uždaroma: žaisliukų nebegalima kabinti, perkabinti ar dovanoti širdelių. Po sezono eglutę galima peržiūrėti per paskyros meniu.
+Sniegas ant šakų kaupiasi sezonui einant: pirmosiomis dienomis jo mažai, daugiausia prisninga paskutinę savaitę. Gruodžio 25 d. eglutė uždaroma: žaisliukų nebegalima kabinti, perkabinti ar dovanoti širdelių. Po sezono eglutę galima peržiūrėti per paskyros meniu.
 
 ### Advento kalendorius ir puošmenos {#advento-kalendorius}
 
@@ -115,6 +115,8 @@ Eglutės puslapyje yra **advento kalendorius**. Telefone jį galima atverti iš 
 
 Veikla atnaujinta, kai institucijoje užregistruotas posėdis arba pranešta, kad jo nebuvo – tai ta pati būsena, kurią rodo Pradžia ir ViSAK. Skaičiuojamos tik aktyvios institucijos, įtrauktos į atstovavimo statistiką. Kiek institucijų dar trūksta, rodoma prie užrakintų puošmenų, o padalinio puošmena nurodo, kuris padalinys ją atrakino.
 
+Jei turi neatliktų užduočių **Pranešti apie veiklą**, prie užrakintų puošmenų yra nuoroda **Rodyti mano užduotis** į [užduočių sąrašą](/mano/uzduotys#filtrai), kuriame rodomos tik jos. Galintys matyti padalinio užduotis ten pat ras ir **Rodyti padalinio užduotis**.
+
 ## Techninė informacija {#technine-informacija}
 
 - Pradžios puslapis – `ShowAdminHome.vue`; skyriai, kurių tau nereikia (pvz., institucijos, kai jų
@@ -122,4 +124,4 @@ Veikla atnaujinta, kai institucijoje užregistruotas posėdis arba pranešta, ka
 - Kad puslapis telpa telefone, planšetėje ir kompiuteryje (390, 820, 1180 ir 1440 px pločio ekranuose,
   šviesia ir tamsia tema), tikrina `AdminHomeLayoutTest`.
 - Žiemos šventės: datos ir jungiklis – `SeasonSettings`, sezono būsena – `App\Support\Season`; eglutės
-  gyvas vaizdas eina per Reverb kanalą `season-tree.{metai}`, orai – Open-Meteo (talpinama 15 min.).
+  gyvas vaizdas eina per Reverb kanalą `season-tree.{metai}`, orai – `CityWeather`, meteo.lt stočių stebėjimai (talpinama 10 min., vienu metu viena užklausa miestui).

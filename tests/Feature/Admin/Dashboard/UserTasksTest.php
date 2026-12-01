@@ -149,6 +149,36 @@ describe('task collection API', function (): void {
             ->assertInertia(fn (Assert $page) => $page->where('taskCounts.auto', 1));
     });
 
+    test('filters by task type, as a list, a plain value or a comma list', function (array|string $filter, array $expected): void {
+        // A subject outside the past-terms filter, which would hide an institution the user does not serve.
+        $subject = ['taskable_type' => 'reservation', 'taskable_id' => 'gone'];
+        $tasks = collect([
+            'report' => ActionType::PeriodicityGap,
+            'agenda' => ActionType::AgendaCompletion,
+            'manual' => ActionType::Manual,
+        ])->map(fn (ActionType $type) => Task::factory()->withActionType($type)->create($subject));
+        // A legacy task carries no type and counts as manual.
+        $tasks['legacy'] = Task::factory()->create([...$subject, 'action_type' => null]);
+        $tasks->each(fn (Task $task) => $task->users()->attach($this->user));
+
+        $response = asUser($this->user)
+            ->getJson(route('api.v1.admin.tasks.index', ['action_type' => $filter]))
+            ->assertOk();
+
+        expect(collect($response->json('data.items'))->pluck('id')->all())
+            ->toEqualCanonicalizing($tasks->only($expected)->pluck('id')->all());
+    })->with([
+        'one type from a link' => ['periodicity_gap', ['report']],
+        'several in a comma list' => ['periodicity_gap,agenda_completion', ['report', 'agenda']],
+        'manual with legacy tasks' => [['manual'], ['manual', 'legacy']],
+    ]);
+
+    test('rejects an unknown task type', function (): void {
+        asUser($this->user)
+            ->getJson(route('api.v1.admin.tasks.index', ['action_type' => ['nonsense']]))
+            ->assertUnprocessable();
+    });
+
     test('never counts a task without a due date or an already completed one as overdue', function (): void {
         $late = Task::factory()->overdue()->create();
         $late->users()->attach($this->user);
