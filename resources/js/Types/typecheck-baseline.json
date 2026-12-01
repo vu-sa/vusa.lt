@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 2154,
+  "total": 2151,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -403,7 +403,6 @@
     "resources/js/Components/Institutions/AddCheckInDialog.vue | TS2345 | Argument of type '{ only?: string[] | undefined; data?: Record<string, unknown> | undefined; }' is not assignable to parameter of type 'ReloadOptions<RequestPayload>'.": 1,
     "resources/js/Components/Institutions/InstitutionPreview.vue | TS2322 | Type '{ id: string; name: string; profile_photo_path: string | null; }[]' is not assignable to type 'User[]'.": 1,
     "resources/js/Components/Institutions/InstitutionPreview.vue | TS2367 | This comparison appears to be unintentional because the types 'boolean | undefined' and 'number' have no overlap.": 1,
-    "resources/js/Components/Institutions/__tests__/InstitutionActivityReply.component.test.ts | TS2532 | Object is possibly 'undefined'.": 3,
     "resources/js/Components/Layouts/AdminLayout.vue | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Components/Layouts/FormPage.vue | TS2339 | Property 'title' does not exist on type 'Readonly<__VLS_Slots> & __VLS_Slots'.": 1,
     "resources/js/Components/Layouts/FormPage.vue | TS7053 | Element implicitly has an 'any' type because expression of type '\"bar-title\"' can't be used to index type 'Readonly<__VLS_Slots> & __VLS_Slots'.": 1,

@@ -115,6 +115,10 @@ class InstitutionActivityNotification extends BaseNotification implements SendsM
     public function primaryAction(): ?array
     {
         if ($this->campaign() === InstitutionActivityCampaign::MissingMeetings) {
+            if ($this->isSingle() && $this->first()->incompleteMeetings()->isEmpty()) {
+                return ['label' => __('activity_requests.complete'), 'url' => $this->first()->answerUrl(InstitutionActivityAnswer::Complete)];
+            }
+
             return ['label' => __('activity_requests.edit_records'), 'url' => $this->url()];
         }
         if (! $this->isSingle()) {
@@ -137,7 +141,7 @@ class InstitutionActivityNotification extends BaseNotification implements SendsM
         $first = $this->first();
         if ($first->campaign_type === InstitutionActivityCampaign::MissingMeetings) {
             return $first->incompleteMeetings()->isEmpty()
-                ? ['label' => __('activity_requests.complete'), 'url' => $first->answerUrl(InstitutionActivityAnswer::Complete)]
+                ? ['label' => __('activity_requests.add_missing_meeting'), 'url' => $first->answerUrl(InstitutionActivityAnswer::Met)]
                 : null;
         }
 
