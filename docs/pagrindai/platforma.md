@@ -288,7 +288,9 @@ Kai viskas gerai, ženkliuko dažniausiai nėra – rodoma tik tai, į ką verta
 – dešinėje nuo pavadinimo, telefone – po juo. Pirmas mygtukas – pagrindinis veiksmas, toliau – tai, ko įrašui
 dar reikia, punktyrinis **Pridėti** (neprivalomi papildymai) ir **⋯** su kitais veiksmais. Žemiau – pagrindinė
 informacija: pirmoji kortelė nuspalvinta pagal **būseną**, kitos – vienodo pločio, o telefone viskas rodoma
-vienu sąrašu.
+vienu sąrašu. Darbotvarkės klausimo puslapyje tipo keitimas ir papildymai išvardyti eilutėje po kortelėmis.
+
+Užvedus pelę ant narių nuotraukų grupės, atsiveria jų sąrašas; telefone ir klaviatūra jis atveriamas paspaudus.
 
 </ChangelogNote>
 

@@ -1,11 +1,17 @@
 <template>
-  <Popover v-if="clickable !== false && expandable && (users.length || showWhenEmpty)" v-model:open="open">
+  <Popover v-if="clickable !== false && expandable && (users.length || showWhenEmpty)" :open @update:open="onOpenChange">
     <PopoverTrigger as-child>
       <button
         type="button"
         :data-slot="triggerSlot"
-        class="inline-flex min-w-0 shrink-0 items-center gap-2 px-1 py-1 text-left text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground data-[state=open]:bg-secondary data-[state=open]:text-foreground pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        :class="[
+          'inline-flex min-w-0 shrink-0 items-center gap-2 rounded-md text-left text-sm text-muted-foreground transition-colors',
+          'hover:bg-foreground/[0.07] hover:text-foreground data-[state=open]:bg-foreground/[0.07] data-[state=open]:text-foreground',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          compact ? 'relative -mx-1 -my-0.5 px-1 py-0.5 before:absolute before:-inset-y-3 before:inset-x-0' : 'px-1.5 py-1 pointer-coarse:min-h-11',
+        ]"
         :aria-label="triggerLabel ?? $t('Rodyti visus')"
+        v-on="triggerListeners"
       >
         <slot name="trigger-prefix" />
         <span v-if="users.length" :class="['items-center', hideAvatarsOnMobile ? 'hidden sm:flex' : 'flex']">
@@ -27,7 +33,7 @@
         <ChevronDown class="size-3.5 shrink-0" aria-hidden="true" />
       </button>
     </PopoverTrigger>
-    <PopoverContent class="w-[min(24rem,calc(100vw-2rem))] p-0" align="end" :data-slot="popoverSlot">
+    <PopoverContent class="w-[min(24rem,calc(100vw-2rem))] p-0" align="end" :data-slot="popoverSlot" v-on="contentListeners">
       <p class="border-b border-border px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
         {{ popoverTitle ?? $t('Naudotojai') }} · {{ users.length }}
       </p>
@@ -73,13 +79,14 @@
     </div>
 
     <div v-if="hasMoreUsers && clickable !== false" class="relative z-0 -ml-2 flex items-center pointer-coarse:ml-0">
-      <Popover v-model:open="open">
+      <Popover :open @update:open="onOpenChange">
         <PopoverTrigger as-child>
           <button
             type="button"
             data-slot="users-avatar-group-overflow"
-            class="inline-flex items-center justify-center leading-none pointer-coarse:min-h-11 pointer-coarse:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            class="inline-flex items-center justify-center rounded-md leading-none pointer-coarse:min-h-11 pointer-coarse:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             :aria-label="`${$t('Other users')} (+${remainingCount})`"
+            v-on="triggerListeners"
           >
             <Avatar :size="avatarSize" interactive class="ring-2 ring-background">
               <AvatarFallback class="font-medium" :class="textSizeClass">
@@ -88,7 +95,7 @@
             </Avatar>
           </button>
         </PopoverTrigger>
-        <PopoverContent class="w-[min(24rem,calc(100vw-2rem))] p-0" align="end" :data-slot="popoverSlot">
+        <PopoverContent class="w-[min(24rem,calc(100vw-2rem))] p-0" align="end" :data-slot="popoverSlot" v-on="contentListeners">
           <p class="border-b border-border px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
             {{ popoverTitle ?? $t('Other users') }} · {{ hiddenUsers.length }}
           </p>
@@ -135,6 +142,7 @@ import { provideAvatarStack } from './avatarStack';
 import type { AvatarUser } from './UserAvatar.vue';
 import UserPopover from './UserPopover.vue';
 import UserAvatar from './UserAvatar.vue';
+import { useHoverPopover } from './useHoverPopover';
 import { useUserLink } from './useUserLink';
 
 const props = withDefaults(defineProps<{
@@ -148,6 +156,8 @@ const props = withDefaults(defineProps<{
   clickable?: boolean;
   showWhenEmpty?: boolean;
   hideAvatarsOnMobile?: boolean;
+  /** No taller than a line of text, e.g. in a fact row; the touch area reaches past it. */
+  compact?: boolean;
   popoverTitle?: string;
   triggerLabel?: string;
   triggerSlot?: string;
@@ -169,6 +179,7 @@ defineSlots<{
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
+const { onOpenChange, triggerListeners, contentListeners } = useHoverPopover(open);
 
 const { hrefFor } = useUserLink();
 

@@ -246,8 +246,9 @@ viešumas**. Kalendoriuje paskelbtas posėdis pats savaime viešu netampa.
 
 Narių ir sekretorių nuotraukos rodomos mažos, kad sąrašuose ir kortelėse daugiau vietos liktų vardams bei pareigoms.
 
-Viršuje – veiklos būklė, rūšis ir tipas (po juo – ar posėdžiai vieši), padalinys, dabartinių
-narių skaičius ir koordinatoriai. Skirtukai:
+Viršuje – veiklos būklė, rūšis ir tipas (po juo – ar posėdžiai vieši), padalinys ir koordinatoriai.
+Šalia pavadinimo galintys redaguoti mato pieštuko mygtuką **Redaguoti instituciją**. Skirtuke **Santrauka** pirmiausia
+rodomos pareigybės su jas užimančiais nariais, po jų – posėdžiai. Skirtukai:
 
 | Skirtukas | Kas jame |
 |---|---|
@@ -257,12 +258,12 @@ narių skaičius ir koordinatoriai. Skirtukai:
 | **Užduotys** | Institucijos ir jos posėdžių užduotys; skaičius rodo neatliktas. Greitieji filtrai **Vėluoja**, **Automatinės** ir **Atliktos** – kaip užduočių sąraše |
 | **Problemos** | Su institucija susietos problemos, pirmiau neišspręstos (tik jei jų yra, žr. [Problemos](/visak/problemos#posedziai)) |
 | **Ryšiai** | Visos susijusios institucijos viename sąraše, sugrupuotos pagal kryptį; rodomas, kai ryšių yra (žr. [Ryšiai](/sistema/rysiai)) |
-| **Failai** | Institucijos darbo failai SharePoint; viešai nerodomi, skirtukas rodomas, kai failų yra (žr. [Įrašų failai](/visak/failai)) |
+| **Failai** | Institucijos darbo failai SharePoint; viešai nerodomi, skirtukas rodomas, kai failų yra arba gali juos įkelti (žr. [Įrašų failai](/visak/failai)) |
 | **Užklausos atstovams** | Išsiųsti klausimai, ar vyko posėdis, ir atsakymai (žr. [Užklausos atstovams](#uzklausos)) |
 | **Kadencijos ir sekretoriai** | Kadencijos ir kiekvienos jų sekretoriai (tik galintiems redaguoti) |
 
-Kol ryšių ar failų nėra, tuščio skirtuko nerodoma: kas gali juos pridėti, šalia kitų
-veiksmų mato **Pridėti ryšį** arba **Pridėti failą** (jei trūksta abiejų – **Pridėti**). Išsaugojus pirmąjį ryšį ar failą, skirtukas atsiranda ir atveriamas.
+Kol ryšių nėra, tuščio skirtuko nerodoma: kas gali juos pridėti, šalia kitų
+veiksmų mato **Pridėti ryšį**. Išsaugojus pirmąjį ryšį, skirtukas atsiranda ir atveriamas.
 Sekretoriai skirtuke **Santrauka** rodomi su vardu ir mygtuku **Parašyti**, kaip koordinatoriai
 atstovavimo apžvalgoje.
 

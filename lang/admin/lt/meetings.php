@@ -130,7 +130,6 @@ return [
     ],
     'record' => [
         'protocol' => 'Protokolas',
-        'upload_protocol' => 'Įkelti protokolą',
         'report' => 'Ataskaita',
         'coordinators' => 'Koordinatoriai',
         'representatives' => 'Atstovai',

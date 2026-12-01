@@ -93,6 +93,25 @@ describe('RecordPage', () => {
     expect(labels.slice(0, 2)).toEqual(['Papildyti', 'Įkelti protokolą']);
   });
 
+  it('can name its steps and additions under the facts instead of beside the title', () => {
+    const wrapper = mount(RecordPage, {
+      props: {
+        title: 'Klausimas',
+        entityType: 'agenda_item',
+        actionsPlacement: 'below',
+        primaryAction: { key: 'edit', label: 'Redaguoti' },
+        nextActions: [{ key: 'type', label: 'Keisti tipą', run: vi.fn() }],
+        fillActions: [{ key: 'time', label: 'Pridėti laiką', run: vi.fn() }],
+      },
+      slots: { 'next-actions': '<button>Užrašai</button>' },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.get('[data-slot="record-actions"]').text()).toBe('Redaguoti');
+    expect(wrapper.get('[data-slot="record-next-actions"]').findAll('button').map(button => button.text()))
+      .toEqual(['Keisti tipą', 'Užrašai', 'Pridėti laiką']);
+  });
+
   it('fills at most one action with the brand colour', () => {
     const wrapper = mount(RecordPage, {
       props: {

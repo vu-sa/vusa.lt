@@ -1,6 +1,6 @@
 <template>
-  <span v-if="!editable || !current" :class="['flex items-center gap-1.5 font-semibold', statusRoleParts[shown.role].text]" :data-status-role="shown.role" data-slot="record-status">
-    <component :is="shown.icon" class="size-4 shrink-0" aria-hidden="true" />
+  <span v-if="!editable || !current" :class="['flex items-center gap-1.5 text-[13px] leading-snug font-semibold', statusRoleParts[shown.role].text]" :data-status-role="shown.role" data-slot="record-status">
+    <component :is="shown.icon" class="size-3.5 shrink-0" aria-hidden="true" />
     {{ $t(shown.label) }}
   </span>
   <!-- aria-disabled, not disabled: the closing menu returns focus to its trigger while the change saves. -->
@@ -9,7 +9,7 @@
       <button
         type="button"
         :class="[
-          'inline-flex items-center gap-1.5 rounded-md border bg-background/60 px-2.5 py-1.5 text-sm font-semibold leading-none transition-colors hover:bg-background pointer-coarse:min-h-11',
+          'relative inline-flex items-center gap-1.5 rounded-md border bg-background/60 px-2 py-1 text-[13px] font-semibold leading-none transition-colors hover:bg-background before:absolute before:-inset-y-3 before:inset-x-0',
           'focus-visible:outline-2 focus-visible:outline-ring aria-disabled:opacity-60',
           statusRoleParts[current.role].border, statusRoleParts[current.role].text,
         ]"
@@ -19,7 +19,7 @@
         data-slot="record-status-menu"
         :data-status-role="current.role"
       >
-        <component :is="current.icon" class="size-4 shrink-0" aria-hidden="true" />
+        <component :is="current.icon" class="size-3.5 shrink-0" aria-hidden="true" />
         {{ $t(current.label) }}
         <ChevronDown class="size-3.5 shrink-0" aria-hidden="true" />
       </button>

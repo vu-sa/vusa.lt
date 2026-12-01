@@ -19,14 +19,18 @@
       <InstitutionAbout :description="institution.description" />
     </template>
 
+    <template v-if="can.update" #actions>
+      <Button as-child variant="outline" size="icon-lg" voice="sentence" :aria-label="$t('Redaguoti instituciją')" :title="$t('Redaguoti instituciją')" data-testid="institution-edit">
+        <Link :href="route('institutions.edit', institution.id)">
+          <Edit3 class="size-4" aria-hidden="true" />
+        </Link>
+      </Button>
+    </template>
+
     <template v-if="assignmentLoading" #alert>
       <p role="status" class="text-sm text-muted-foreground">
         {{ $t('Kraunami duomenys') }}
       </p>
-    </template>
-
-    <template #fact-members>
-      <UsersFactList :users="overview.current_users" :inline-limit="2" />
     </template>
 
     <template #fact-managers>
@@ -167,7 +171,7 @@
         <FileableFilesPanel
           :fileable="{ id: institution.id, type: 'Institution' }"
           :files
-          :can-upload="can.update && !!institution.sharepointPath"
+          :can-upload="canUploadFiles"
           :folder-url="institution.sharepointFolderUrl"
           :can-delete="can.update"
         />
@@ -215,12 +219,6 @@
     :kinds="relationKinds ?? []"
   />
 
-  <FileableUploadSheet
-    v-if="uploadSheetMounted"
-    v-model:open="uploadSheetOpen"
-    :fileable="{ id: institution.id, type: 'Institution' }"
-  />
-
   <AddCheckInDialog
     v-if="showCheckInModal"
     :open="showCheckInModal"
@@ -243,7 +241,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useIntersectionObserver } from '@vueuse/core';
-import { Deferred, WhenVisible, router, usePage } from '@inertiajs/vue3';
+import { Deferred, Link, WhenVisible, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
   Calendar as CalendarIcon,
@@ -275,6 +273,7 @@ import RecordPage, { type RecordFact, type RecordPageSection } from '@/Component
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import { OverviewSection, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
 import ProblemSummaryList from '@/Components/Problems/ProblemSummaryList.vue';
+import { Button } from '@/Components/ui/button';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { enterInstitution } from '@/Composables/useRecordTrail';
@@ -297,7 +296,6 @@ watch(() => props.institution.id, () => enterInstitution(props.institution), { i
 
 const AssignDutyUserSheet = defineAsyncComponent(() => import('@/Features/Admin/Occupancy/AssignDutyUserSheet.vue'));
 const FileableFilesPanel = defineAsyncComponent(() => import('@/Components/Files/FileableFilesPanel.vue'));
-const FileableUploadSheet = defineAsyncComponent(() => import('@/Components/Files/FileableUploadSheet.vue'));
 const RelationshipLinkSheet = defineAsyncComponent(() => import('@/Components/Relationships/RelationshipLinkSheet.vue'));
 const TaskDetailDialog = defineAsyncComponent(() => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'));
 const InstitutionRelationsList = defineAsyncComponent(() => import('@/Components/Institutions/InstitutionRelationsList.vue'));
@@ -312,6 +310,8 @@ const visitedOptionalSections = ref(new Set<string>());
 watch(currentSection, (value) => {
   if (value === 'files' || value === 'related') visitedOptionalSections.value.add(value);
 }, { immediate: true });
+
+const canUploadFiles = computed(() => props.can.update && !!props.institution.sharepointPath);
 
 const tabs = computed<RecordPageSection[]>(() => {
   const overview: RecordPageSection = { value: 'overview', label: $t('Santrauka'), icon: LayoutGrid };
@@ -342,25 +342,23 @@ const tabs = computed<RecordPageSection[]>(() => {
     meetings,
     { value: 'tasks', label: $t('Užduotys'), count: props.incompleteTasksCount, icon: entityIcon(ModelEnum.TASK) },
     ...problems,
-    // An empty Ryšiai or Failai tab gives way to an "add" action under the facts (see fillActions).
+    // An empty Ryšiai gives way to an "add" action (see fillActions); an empty Failai stays for those who can upload into it.
     ...((props.institution.related_institutions_count > 0 || visitedOptionalSections.value.has('related'))
       ? [{ value: 'related', label: $t('Ryšiai'), count: props.institution.related_institutions_count, icon: entityIcon(ModelEnum.RELATIONSHIP) }]
       : []),
-    ...((props.institution.has_files || visitedOptionalSections.value.has('files')) ? [{ value: 'files', label: $t('Failai'), icon: entityIcon(ModelEnum.FILE) }] : []),
+    ...((props.institution.has_files || canUploadFiles.value || visitedOptionalSections.value.has('files')) ? [{ value: 'files', label: $t('Failai'), icon: entityIcon(ModelEnum.FILE) }] : []),
     ...activityRequests,
     ...(props.can.update ? [{ value: 'terms', label: $t('Kadencijos ir sekretoriai'), icon: CalendarRange }] : []),
     { value: 'comments', label: $t('Komentarai'), icon: MessageSquare },
   ];
 });
 
-// --- Adding the first link or file: no empty tab, an action instead ------------------------------
+// --- Adding the first link: no empty tab, an action instead --------------------------------------
 
 const linkSheetOpen = ref(false);
 const linkSheetMounted = ref(false);
-const uploadSheetOpen = ref(false);
-const uploadSheetMounted = ref(false);
-/** The tab the first link or file will bring back, opened once the reload shows it. */
-const revealAfterAdding = ref<'related' | 'files' | null>(null);
+/** The first link brings Ryšiai back; it opens once the reload shows it. */
+const revealRelated = ref(false);
 
 const fillActions = computed<RecordNextAction[]>(() => [
   ...(props.can.manageLinks && props.institution.related_institutions_count === 0
@@ -371,37 +369,23 @@ const fillActions = computed<RecordNextAction[]>(() => [
         run: () => {
           linkSheetMounted.value = true;
           linkSheetOpen.value = true;
-          revealAfterAdding.value = 'related';
-        },
-      }]
-    : []),
-  ...(props.can.update && props.institution.sharepointPath && !props.institution.has_files
-    ? [{
-        key: 'add-file',
-        label: $t('Pridėti failą'),
-        icon: entityIcon(ModelEnum.FILE),
-        run: () => {
-          uploadSheetMounted.value = true;
-          uploadSheetOpen.value = true;
-          revealAfterAdding.value = 'files';
+          revealRelated.value = true;
         },
       }]
     : []),
 ]);
 
 // Closed without adding anything: nothing to reveal. A save closes the sheet after the reload, so the tab is back by then.
-watch([linkSheetOpen, uploadSheetOpen], ([linkOpen, uploadOpen]) => {
-  const target = revealAfterAdding.value;
-  if (!linkOpen && !uploadOpen && target && !tabs.value.some(tab => tab.value === target)) {
-    revealAfterAdding.value = null;
+watch(linkSheetOpen, (open) => {
+  if (!open && !tabs.value.some(tab => tab.value === 'related')) {
+    revealRelated.value = false;
   }
 });
 
 watch(tabs, (current) => {
-  const target = revealAfterAdding.value;
-  if (target && current.some(tab => tab.value === target)) {
-    currentSection.value = target;
-    revealAfterAdding.value = null;
+  if (revealRelated.value && current.some(tab => tab.value === 'related')) {
+    currentSection.value = 'related';
+    revealRelated.value = false;
   }
 });
 
@@ -440,8 +424,6 @@ const activityStatus = computed<StatusPresentation>(() => props.institution.is_a
     ? institutionActivityStatuses[props.overview.activity_status.status as InstitutionActivityStatus]
     : { label: 'Nerodoma', role: 'neutral', icon: EyeOff });
 
-const filledPositions = computed(() => props.overview.current_users.length);
-
 /** The same line the action window's institution picker shows. */
 const activityDetail = computed(() => (props.institution.is_active !== false && props.overview.activity_status
   ? describeInstitutionActivity(props.overview.activity_status, {
@@ -476,11 +458,6 @@ const recordFacts = computed<RecordFact[]>(() => {
   if (props.institution.tenant?.shortname) {
     facts.push({ key: 'tenant', size: 'short', label: $t('Padalinys'), value: props.institution.tenant.shortname });
   }
-
-  facts.push({
-    key: 'members',
-    label: `${$t('Nariai')} · ${filledPositions.value}`,
-  });
 
   if (props.institution.managers?.length) {
     facts.push({ key: 'managers', size: 'long', label: $t('Koordinatoriai') });
@@ -526,10 +503,6 @@ const publicUrl = computed(() => route('contacts.institution', {
 const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
-  if (props.can.update) {
-    actions.push({ key: 'edit', label: $t('Redaguoti instituciją'), icon: Edit3 });
-  }
-
   if (props.can.reportActivity) {
     actions.push({ key: 'check-in', label: $t('Pridėti pažymą'), icon: Clock });
   }
@@ -559,9 +532,6 @@ const handleRecordAction = (key: string) => {
   switch (key) {
     case 'activity':
       openActivityWindow();
-      break;
-    case 'edit':
-      router.visit(route('institutions.edit', props.institution.id));
       break;
     case 'check-in':
       openCheckInModal();

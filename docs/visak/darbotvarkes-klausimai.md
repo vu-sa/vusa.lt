@@ -62,8 +62,8 @@ savo puslapį `/mano/agendaItems/{id}`.
 ## Kaip tai veikia
 
 Neužpildytas aprašymas, studentų pozicija, susijusios problemos ar tikslai nerodomi kaip atskiri
-skyriai. Juos, taip pat laiką, galima pridėti šalia kitų klausimo veiksmų, pvz., „Pridėti aprašymą“
-ar „Susieti problemą“; keli galimi papildymai yra po mygtuku **Pridėti**. Paspaudus atsiveria
+skyriai. Juos, taip pat laiką, galima pridėti punktyriniais mygtukais po pagrindinės informacijos kortelėmis, pvz., „Pridėti aprašymą“
+ar „Susieti problemą“. Paspaudus atsiveria
 redagavimo langas su tuo lauku arba susiejimo langas. Kas klausimo redaguoti negali, tuščių skyrių nemato.
 Susiję tikslai matomi tik bandomojoje tikslų funkcijoje.
 
@@ -109,8 +109,8 @@ Redagavimo lange rodomas prieigos paaiškinimas ir viešos eilutės peržiūra.
 ### Klausimo tipas {#tipai}
 
 Kiekvienam klausimui pažymimas tipas. Kol jis nepažymėtas, klausimas laikomas nepilnu. Tipas
-matomas klausimo būsenoje; pasirenkamas ar keičiamas mygtuku **Pasirinkti tipą** / **Keisti tipą**,
-kuris atveria atskirą langą su penkiais variantais. Jį galima pakeisti ir lange **Redaguoti punktą**.
+matomas klausimo būsenoje; pasirenkamas ar keičiamas po kortelėmis esančiu mygtuku **Pasirinkti tipą** / **Keisti tipą**
+(kol tipo nėra, jis paryškintas), kuris atveria atskirą langą su penkiais variantais. Jį galima pakeisti ir lange **Redaguoti punktą**.
 Lango klausimas prisitaiko prie posėdžio: įvykusiam klausiama, kaip klausimas *buvo* svarstomas,
 būsimam – kaip *bus*, o sprendimui el. paštu – kaip jis sprendžiamas el. paštu.
 

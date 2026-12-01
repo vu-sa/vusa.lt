@@ -161,7 +161,6 @@ būsenai, užpildymo užduočiai ir darbotvarkės klausimų sąrašo filtrui **U
 ### Po posėdžio: protokolas {#protokolas}
 
 Praėjus parai po posėdžio, laukas **Protokolas** rodo, ar įkeltas protokolas (SharePoint failas su tipu „Protokolai“).
-Jei jo nėra, galintys įkelti vietoj lauko mato veiksmą **Įkelti protokolą**.
 Ataskaita neprivaloma, todėl jos būsena nerodoma, bet failą su tipu „Ataskaitos“ galima įkelti.
 Abu įkeliami skirtuke **Failai** (žr. [Įrašų failai](/visak/failai)).
 

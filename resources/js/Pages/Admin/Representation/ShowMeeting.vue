@@ -10,7 +10,6 @@
     :facts="recordFacts"
     :sections="tabs"
     :primary-action
-    :next-actions
     :overflow-actions
     :navigation="recordNavigation"
     @action="handleRecordAction"
@@ -55,7 +54,7 @@
         >
           <button
             type="button"
-            class="text-xs font-normal text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground pointer-coarse:min-h-11"
+            class="relative text-xs font-normal text-muted-foreground underline decoration-border underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 hover:text-foreground hover:decoration-foreground"
             data-testid="meeting-visibility-explain"
             @click="openVisibilityDialog"
           >
@@ -107,7 +106,6 @@
           </div>
         </template>
         <FileableFilesPanel
-          ref="filesPanel"
           :fileable="{ id: meeting.id, type: 'Meeting' }"
           :files
           :can-upload="canUploadFiles"
@@ -184,11 +182,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, defineAsyncComponent, nextTick } from 'vue';
+import { ref, computed, watch, onMounted, defineAsyncComponent } from 'vue';
 import { Link, router, WhenVisible } from '@inertiajs/vue3';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { CalendarPlus, CalendarX, Copy, Edit, Link2, Plus, Trash2, Upload } from '@lucide/vue';
+import { CalendarPlus, CalendarX, Copy, Edit, Link2, Plus, Trash2 } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { useToasts } from '@/Composables/useToasts';
@@ -202,7 +200,6 @@ import { formatMeetingDateTime, formatMeetingTimeOnly } from '@/Utils/MeetingDis
 import { useMeetingUrgency } from '@/Composables/useMeetingUrgency';
 import { meetingCompletionStatuses } from '@/Constants/statusIcons';
 import RecordPage, { type RecordAction, type RecordFact, type RecordNavigationContext } from '@/Components/Layouts/RecordPage.vue';
-import { Button } from '@/Components/ui/button';
 import { Skeleton } from '@/Components/ui/skeleton';
 import UsersFactList from '@/Components/Avatars/UsersFactList.vue';
 import MeetingAgendaPanel from '@/Components/Meetings/MeetingAgendaPanel.vue';
@@ -217,11 +214,10 @@ import AnnounceMeetingDialog from '@/Components/Meetings/AnnounceMeetingDialog.v
 import MeetingPublicVisibilityDialog from '@/Components/Meetings/MeetingPublicVisibilityDialog.vue';
 import { isShownPublicly, meetingVisibilityLabel, type MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
-import type { RecordNextAction } from '@/Components/Patterns';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import MeetingDocumentsPanel from '@/Components/Meetings/MeetingDocumentsPanel.vue';
 import { FileableFilesPanel, type DocumentFolderRow } from '@/Components/Files';
-import { MEETING_PRIMARY_FILE_TYPES, type FileableFileType } from '@/Constants/fileTypes';
+import { MEETING_PRIMARY_FILE_TYPES } from '@/Constants/fileTypes';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
 import { enterMeeting } from '@/Composables/useRecordTrail';
@@ -334,23 +330,6 @@ const meetingRelativeTime = computed(() => formatNearDate(props.meeting.start_ti
 const meetingStatus = computed(() => props.completion.status === null ? undefined : meetingCompletionStatuses[props.completion.status]);
 // The folder needs an institution with a padalinys; without one there is nowhere to upload.
 const canUploadFiles = computed(() => props.abilities.update && !!props.meeting.sharepointPath);
-const filesPanel = ref<InstanceType<typeof FileableFilesPanel> | null>(null);
-
-const pendingUploadType = ref<FileableFileType | null>(null);
-const openFilesUpload = async (type: FileableFileType) => {
-  pendingUploadType.value = type;
-  currentTab.value = 'files';
-  loadOptionalProps(['files']);
-  await nextTick();
-  openPendingUpload();
-};
-const openPendingUpload = () => {
-  if (pendingUploadType.value && filesPanel.value) {
-    filesPanel.value.openUpload(pendingUploadType.value);
-    pendingUploadType.value = null;
-  }
-};
-watch(filesPanel, openPendingUpload, { flush: 'post' });
 
 // Component state
 const showMeetingModal = ref(false);
@@ -411,15 +390,6 @@ watch(currentTab, (newTab) => {
   storedTab.value = newTab;
 });
 
-const nextActions = computed<RecordNextAction[]>(() => (isPastMeeting.value && !hasProtocol.value && canUploadFiles.value
-  ? [{
-      key: 'upload-protocol',
-      label: $t('meetings.record.upload_protocol'),
-      icon: Upload,
-      run: () => { void openFilesUpload('Protokolai'); },
-    }]
-  : []));
-
 /** The rows below mark which items these are, so the header only counts them. */
 const statusDetail = computed(() => {
   const incomplete = props.completion.missingActions.filter(isAgendaItemAction).length;
@@ -434,8 +404,7 @@ const recordFacts = computed<RecordFact[]>(() => [
     label: $t('Laikas'),
     value: [meetingRelativeTime.value, meetingTimeLabel.value].filter(Boolean).join(' · '),
   },
-  // A missing protocol is an upload action for those who can add it, and a fact for everyone else.
-  ...(isPastMeeting.value && (hasProtocol.value || !canUploadFiles.value)
+  ...(isPastMeeting.value
     ? [{
         key: 'protocol',
         size: 'short' as const,

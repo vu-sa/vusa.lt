@@ -106,7 +106,7 @@
               <slot v-if="primaryAction" name="primary-action" :action="primaryAction">
                 <ActionControl :action="primaryAction" primary @select="emit('action', $event)" />
               </slot>
-              <RecordNextActions :actions="nextActions" :fill="fillActions" />
+              <RecordNextActions v-if="actionsPlacement === 'title'" :actions="nextActions" :fill="fillActions" />
               <slot name="actions" />
               <RecordActionMenu :actions="menuActions" trigger-size="default" @select="selectOverflow" />
             </div>
@@ -121,9 +121,17 @@
           #[`fact-${fact.key}`]="slotProps"
         >
           <slot :name="slotOf(fact)" v-bind="slotProps" />
-          <span v-if="fact.key === 'status' && fact.detail" class="mt-1 block text-xs font-normal text-muted-foreground" data-slot="fact-detail">{{ fact.detail }}</span>
+          <span v-if="fact.key === 'status' && fact.detail" class="mt-0.5 block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-detail">{{ fact.detail }}</span>
         </template>
       </RecordFactStrip>
+
+      <div v-if="actionsPlacement === 'below'" class="mt-3 empty:hidden" data-slot="record-next-actions">
+        <RecordNextActions layout="strip" :actions="nextActions" :fill="fillActions">
+          <template v-if="$slots['next-actions']" #default>
+            <slot name="next-actions" />
+          </template>
+        </RecordNextActions>
+      </div>
 
       <div v-if="$slots.alert" class="mt-4 empty:hidden" data-slot="record-alert">
         <slot name="alert" />
@@ -308,8 +316,10 @@ const props = withDefaults(defineProps<{
   primaryAction?: RecordAction;
   /** Steps the record needs, beside the primary action. */
   nextActions?: RecordNextAction[];
-  /** Optional additions, gathered behind "+ Pridėti". */
+  /** Optional additions, gathered behind "+ Pridėti" beside the title. */
   fillActions?: RecordNextAction[];
+  /** 'below': steps and additions are named in a row under the facts (agenda items, which have many). */
+  actionsPlacement?: 'title' | 'below';
   overflowActions?: RecordAction[];
   navigation?: RecordNavigationContext;
   /** Adds "Pakeitimų istorija" to ⋯: rarely needed, so it never takes room in the page. */
@@ -330,6 +340,7 @@ const props = withDefaults(defineProps<{
   primaryAction: undefined,
   nextActions: () => [],
   fillActions: () => [],
+  actionsPlacement: 'title',
   overflowActions: () => [],
   navigation: undefined,
   historySubject: undefined,

@@ -38,6 +38,7 @@ const stubs = {
         <button v-if="primaryAction" data-testid="primary" @click="$emit('action', primaryAction.key)">{{ primaryAction.label }}</button>
         <button v-for="a in overflowActions" :key="a.key" :data-testid="'overflow-' + a.key" @click="$emit('action', a.key)">{{ a.label }}</button>
         <slot name="subtitle" />
+        <slot name="actions" />
         <template v-for="section in sections" :key="section.value">
           <slot :name="section.value" />
         </template>
@@ -71,7 +72,6 @@ const stubs = {
   AssignDutyUserSheet: { name: 'AssignDutyUserSheet', props: ['open', 'duty', 'dutiable', 'existingTerms', 'delegatedSeatTenants'], template: '<div data-testid="assign-sheet" :data-open="open" />' },
   AddCheckInDialog: true,
   RelationshipLinkSheet: { name: 'RelationshipLinkSheet', props: ['open'], template: '<div data-testid="link-sheet" :data-open="open" />' },
-  FileableUploadSheet: { name: 'FileableUploadSheet', props: ['open'], template: '<div data-testid="upload-sheet" :data-open="open" />' },
   ConfirmDialog: true,
   RecordActivity: { template: '<div data-testid="record-activity" />' },
   TaskManager: true,
@@ -257,24 +257,30 @@ describe('ShowInstitution.vue', () => {
     expect(tabs(createWrapper({ can: { update: true, delete: true, recordMeeting: true, reportActivity: true, manageLinks: true } }))).not.toContain('related');
   });
 
-  /** An empty Ryšiai or Failai tab is clutter: whoever can fill it gets an action instead. */
-  it('offers to add the first link or file instead of an empty tab, only to those who can', async () => {
-    const manager = createWrapper({
-      has_files: false,
-      sharepointPath: '/Institucijos/SA',
-      can: { update: true, delete: true, recordMeeting: true, reportActivity: true, manageLinks: true },
-    });
+  it('offers to add the first link instead of an empty tab, only to those who can', async () => {
+    const manager = createWrapper({ can: { update: true, delete: true, recordMeeting: true, reportActivity: true, manageLinks: true } });
 
-    expect(tabs(manager)).not.toContain('files');
     expect(tabs(manager)).not.toContain('related');
-
     await manager.get('[data-testid="record-fill-action-add-link"]').trigger('click');
     expect(manager.get('[data-testid="link-sheet"]').attributes('data-open')).toBe('true');
-    await manager.get('[data-testid="record-fill-action-add-file"]').trigger('click');
-    expect(manager.get('[data-testid="upload-sheet"]').attributes('data-open')).toBe('true');
 
-    const reader = createWrapper({ has_files: false, can: { update: false, delete: false, manageLinks: false } });
+    const reader = createWrapper({ can: { update: false, delete: false, manageLinks: false } });
     expect(record(reader).props('fillActions')).toEqual([]);
+  });
+
+  it.each([
+    ['an editor with a folder', true, '/Institucijos/SA', true],
+    ['an editor without a folder', true, null, false],
+    ['a reader', false, '/Institucijos/SA', false],
+  ])('keeps the empty files tab for those who can upload: %s', (_, update, sharepointPath, shown) => {
+    const wrapper = createWrapper({ has_files: false, sharepointPath, can: { update } });
+
+    expect(tabs(wrapper).includes('files')).toBe(shown);
+  });
+
+  it('offers editing beside the title, only to those who can', () => {
+    expect(createWrapper({ can: { update: true } }).get('[data-testid="institution-edit"]').attributes('aria-label')).toBe('Redaguoti instituciją');
+    expect(createWrapper({ can: { update: false } }).find('[data-testid="institution-edit"]').exists()).toBe(false);
   });
 
   it('opens the tab the first link brings back once the page reloads with it', async () => {
@@ -287,10 +293,10 @@ describe('ShowInstitution.vue', () => {
     expect(wrapper.findComponent({ name: 'RecordPage' }).props('section')).toBe('related');
   });
 
-  it('shows the tenant, member count and type as key facts', () => {
+  it('shows the tenant and type as key facts and leaves members to their duties', () => {
     const facts = record(createWrapper()).props('facts') as Array<{ key: string }>;
 
-    expect(facts.map(fact => fact.key)).toEqual(expect.arrayContaining(['tenant', 'members', 'type']));
+    expect(facts.map(fact => fact.key)).toEqual(['type', 'tenant']);
   });
 
   it('keeps incomplete tasks on the tasks tab instead of repeating a button in next-actions', () => {
@@ -351,7 +357,7 @@ describe('ShowInstitution.vue', () => {
     const wrapper = createWrapper();
 
     expect(wrapper.find('[data-testid="primary"]').text()).toBe('Fiksuoti veiklą');
-    expect(wrapper.find('[data-testid="overflow-edit"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="overflow-edit"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="overflow-timeline"]').exists()).toBe(true);
   });
 

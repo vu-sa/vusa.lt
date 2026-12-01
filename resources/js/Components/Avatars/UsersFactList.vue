@@ -6,8 +6,7 @@
       <span class="min-w-0 truncate">{{ user.name }}</span>
     </li>
   </ul>
-  <!-- The group pads itself for its rings; a fact value sits on the cell's baseline instead. -->
-  <UsersAvatarGroup v-else :users :max="5" size="xxs" expandable class="-my-1" />
+  <UsersAvatarGroup v-else :users :max="5" size="xxs" expandable compact />
 </template>
 
 <script setup lang="ts">

@@ -507,21 +507,16 @@ describe('ShowMeeting.vue', () => {
     expect(fact.find('dd').text()).toBe('Įkeltas');
   });
 
-  it('promotes a missing protocol upload into the action bar for editors and hides it for upcoming meetings', () => {
-    const pastEditable = createWrapper({
-      meeting: { ...baseMeeting, has_protocol: false, sharepointPath: '/Meetings/1' },
-      abilities: { update: true, delete: false, discard: false, createAgendaItems: true, reorderAgendaItems: false, attachInstitution: false },
-    });
-    expect(pastEditable.find('[data-fact="protocol"]').exists()).toBe(false);
-    expect(pastEditable.get('[data-testid="record-next-action-upload-protocol"]').text()).toContain('meetings.record.upload_protocol');
+  it('states a missing protocol to editors too, once the meeting is over', () => {
+    const abilities = { update: true, delete: false, discard: false, createAgendaItems: true, reorderAgendaItems: false, attachInstitution: false };
+    const meeting = { ...baseMeeting, has_protocol: false, sharepointPath: '/Meetings/1' };
 
-    const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-    const upcoming = createWrapper({
-      meeting: { ...baseMeeting, start_time: futureDate, has_protocol: false, sharepointPath: '/Meetings/1' },
-      abilities: { update: true, delete: false, discard: false, createAgendaItems: true, reorderAgendaItems: false, attachInstitution: false },
-    });
-    expect(upcoming.find('[data-fact="protocol"]').exists()).toBe(false);
-    expect(upcoming.find('[data-testid="record-next-action-upload-protocol"]').exists()).toBe(false);
+    const past = createWrapper({ meeting, abilities });
+    expect(past.get('[data-fact="protocol"] dd').text()).toBe('Neįkeltas');
+    expect(past.find('[data-testid^="record-next-action-"]').exists()).toBe(false);
+
+    const start_time = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    expect(createWrapper({ meeting: { ...meeting, start_time }, abilities }).find('[data-fact="protocol"]').exists()).toBe(false);
   });
 
   it('lets someone who may only update items complete them', () => {

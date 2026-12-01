@@ -11,6 +11,7 @@
     :primary-action
     :next-actions
     :fill-actions
+    actions-placement="below"
     :overflow-actions
     :navigation
     @action="handleRecordAction"
@@ -39,11 +40,12 @@
       <span v-else-if="!canUpdate" class="text-sm text-muted-foreground">{{ $t('meetings.item.view_only') }}</span>
     </template>
 
-    <template v-if="canUpdate && !isDesktop" #actions>
+    <template v-if="canUpdate && !isDesktop" #next-actions>
       <Button
         variant="outline"
+        size="sm"
         voice="sentence"
-        class="h-11 text-[13px]"
+        class="bg-card/55 backdrop-blur-sm pointer-coarse:h-11 [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none"
         @click="notesOpen = true"
       >
         <NotebookPen class="size-4" />
@@ -369,7 +371,7 @@ const props = withDefaults(defineProps<{
   requiresStudentPerspective: true,
 });
 
-// Empty parts leave the content and offer themselves as fill-in actions in the record's next-actions strip.
+// Empty parts leave the content and offer themselves in the row under the facts.
 provide(OVERVIEW_STATUS_KEY, createOverviewStatusRegistry());
 
 const LINK_CLASS = 'text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand';
@@ -483,7 +485,7 @@ const recordFacts = computed<RecordFact[]>(() => {
   }
 
   return [
-    // Only show time when set; editors can add it from the action bar.
+    // Only show time when set; editors can add it from the row under the facts.
     ...(timeRange.value ? [{ key: 'time', size: 'short' as const, label: $t('meetings.item.time'), value: timeRange.value }] : []),
     { key: 'meeting', size: 'short', label: $t('meetings.item.meeting') },
     // Only a question the reps raised says something; "—" on every other item was noise.
@@ -507,7 +509,7 @@ const openTypeDialog = () => {
 };
 
 const nextActions = computed<RecordNextAction[]>(() => (canUpdate.value
-  ? [{ key: 'change-type', label: form.type ? $t('meetings.item.change_type') : $t('meetings.item.choose_type'), icon: Shapes, run: openTypeDialog }]
+  ? [{ key: 'change-type', label: form.type ? $t('meetings.item.change_type') : $t('meetings.item.choose_type'), icon: Shapes, attention: !form.type, run: openTypeDialog }]
   : []));
 
 const fillActions = computed<RecordNextAction[]>(() => (!timeRange.value && canUpdate.value

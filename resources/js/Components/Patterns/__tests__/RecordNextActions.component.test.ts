@@ -34,7 +34,19 @@ describe('RecordNextActions', () => {
     expect(link).toHaveBeenCalledOnce();
   });
 
-  it('renders nothing when there is nothing to do', () => {
-    expect(mountActions({}).findAll('button')).toHaveLength(0);
+  it('names every step and addition in a strip, asking for attention only where the step needs it', () => {
+    const wrapper = mountActions({
+      layout: 'strip',
+      actions: [{ key: 'type', label: 'Pasirinkti tipą', attention: true, run: vi.fn() }, { key: 'other', label: 'Kita', run: vi.fn() }],
+      fill: [{ key: 'time', label: 'Pridėti laiką', run: vi.fn() }, { key: 'text', label: 'Pridėti aprašymą', run: vi.fn() }],
+    });
+
+    expect(wrapper.findAll('button').map(button => button.text())).toEqual(['Pasirinkti tipą', 'Kita', 'Pridėti laiką', 'Pridėti aprašymą']);
+    expect(wrapper.findAll('[data-attention]').map(button => button.text())).toEqual(['Pasirinkti tipą']);
+    expect(wrapper.findAll('[data-slot="record-next-action-separator"]')).toHaveLength(1);
+  });
+
+  it.each(['inline', 'strip'])('renders nothing when there is nothing to do (%s)', (layout) => {
+    expect(mountActions({ layout }).findAll('button, ul')).toHaveLength(0);
   });
 });

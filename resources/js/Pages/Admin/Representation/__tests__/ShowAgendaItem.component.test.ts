@@ -81,7 +81,7 @@ const createWrapper = (props: Record<string, unknown> = {}) =>
   });
 
 describe('ShowAgendaItem.vue', () => {
-  it('offers empty parts in the add menu, each opening its editor', async () => {
+  it('names every empty part in the row under the facts, each opening its editor', async () => {
     const wrapper = createWrapper({
       agendaItem: { ...baseAgendaItem, description: { lt: '', en: '' } },
       goalsExperiment: true,
@@ -93,7 +93,8 @@ describe('ShowAgendaItem.vue', () => {
     const action = (label: string) => actions.find(button => button.text() === label)!;
     const sheet = () => wrapper.findComponent({ name: 'AgendaItemSheetForm' });
 
-    expect(wrapper.find('[data-testid="record-add-menu"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="record-add-menu"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="record-actions"] [data-testid^="record-fill-action-"]').exists()).toBe(false);
     expect(actions.map(button => button.text())).toEqual([
       'meetings.item.time_add',
       'meetings.item.description_add',
@@ -208,6 +209,7 @@ describe('ShowAgendaItem.vue', () => {
 
     expect(dialog().props('open')).toBe(false);
     expect(wrapper.get('[data-testid="record-next-action-change-type"]').text()).toBe(label);
+    expect(wrapper.get('[data-testid="record-next-action-change-type"]').attributes('data-attention')).toBe(type ? undefined : 'true');
     await wrapper.get('[data-testid="record-next-action-change-type"]').trigger('click');
     expect(dialog().props('open')).toBe(true);
 

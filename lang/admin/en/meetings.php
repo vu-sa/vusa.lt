@@ -130,7 +130,6 @@ return [
     ],
     'record' => [
         'protocol' => 'Minutes',
-        'upload_protocol' => 'Upload minutes',
         'report' => 'Report',
         'coordinators' => 'Coordinators',
         'representatives' => 'Representatives',

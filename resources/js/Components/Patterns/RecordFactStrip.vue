@@ -29,8 +29,8 @@
 
       <dd class="min-w-0 text-sm font-medium leading-snug break-words text-foreground md:mt-1.5">
         <slot :name="`fact-${fact.key}`" :fact>
-          <span v-if="fact.status" :class="['flex items-center gap-1.5 font-semibold', statusRoleParts[fact.status.role].text]">
-            <component :is="fact.status.icon" class="size-4 shrink-0" aria-hidden="true" />
+          <span v-if="fact.status" :class="['flex items-center gap-1.5 text-[13px] leading-snug font-semibold', statusRoleParts[fact.status.role].text]">
+            <component :is="fact.status.icon" class="size-3.5 shrink-0" aria-hidden="true" />
             {{ $t(fact.status.label) }}
           </span>
           <a
@@ -47,10 +47,10 @@
           </Link>
           <span v-else>{{ fact.value }}</span>
           <!-- A status names the state; its value (when it happened) still has to be readable. -->
-          <span v-if="fact.status && fact.value != null" class="mt-0.5 block text-xs font-normal text-muted-foreground" data-slot="fact-value">
+          <span v-if="fact.status && fact.value != null" class="block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-value">
             {{ fact.value }}
           </span>
-          <span v-if="fact.detail" class="mt-0.5 block text-xs font-normal text-muted-foreground" data-slot="fact-detail">
+          <span v-if="fact.detail" class="block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-detail">
             {{ fact.detail }}
           </span>
         </slot>

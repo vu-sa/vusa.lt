@@ -217,6 +217,4 @@ const revokeLink = () => {
     router.delete(route('fileableFiles.revokePublicLink', file.id), { preserveScroll: true });
   }
 };
-
-defineExpose({ openUpload });
 </script>

@@ -1,4 +1,4 @@
-import { Clock, FileText, TriangleAlert, Upload } from '@lucide/vue';
+import { Clock, FileText, Shapes, TriangleAlert, Upload } from '@lucide/vue';
 import { fn } from 'storybook/test';
 import { ref } from 'vue';
 
@@ -57,6 +57,24 @@ export const Actions = meta.story({
       ],
     }),
     template: '<div class="flex flex-wrap gap-2 bg-background p-6"><RecordNextActions :actions :fill="fill.slice(0, args.additions)" /></div>',
+  }),
+});
+
+/** The agenda item's row under the facts: everything named, and the blocking step asks for attention. */
+export const ActionStrip = meta.story({
+  parameters: { controls: { include: ['additions'] } },
+  render: args => ({
+    components: { RecordNextActions },
+    setup: () => ({
+      args,
+      actions: [{ key: 'type', label: 'Pasirinkti tipą', icon: Shapes, attention: true, run: fn() }],
+      fill: [
+        { key: 'time', label: 'Pridėti laiką', icon: Clock, run: fn() },
+        { key: 'description', label: 'Pridėti aprašymą', icon: FileText, run: fn() },
+        { key: 'position', label: 'Įrašyti studentų poziciją', run: fn() },
+      ],
+    }),
+    template: '<div class="bg-background p-6"><RecordNextActions layout="strip" :actions :fill="fill.slice(0, args.additions)" /></div>',
   }),
 });
 
