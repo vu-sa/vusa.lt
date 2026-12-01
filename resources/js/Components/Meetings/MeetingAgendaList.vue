@@ -1,188 +1,120 @@
 <template>
-  <div data-slot="meeting-agenda-list" class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="ml-auto flex flex-wrap items-center gap-2">
-        <template v-if="ordering">
-          <Button variant="ghost" size="sm" voice="sentence" @click="cancelOrder">
-            {{ $t('Atšaukti') }}
-          </Button>
-          <Button size="sm" @click="persistOrder">
-            {{ $t('Išsaugoti tvarką') }}
-          </Button>
-        </template>
-        <!-- Quiet ghost controls: the list is read far more often than it is rearranged. -->
-        <template v-else>
-          <Button
-            v-if="canReorder && localItems.length > 1"
-            variant="ghost"
-            size="sm"
-            voice="sentence"
-            class="text-muted-foreground"
-            @click="ordering = true"
-          >
-            <ArrowUpDown class="size-4" />
-            {{ $t('Keisti tvarką') }}
-          </Button>
-          <Button
-            v-if="canAdd && localItems.length > 0"
-            variant="ghost"
-            size="sm"
-            voice="sentence"
-            class="text-muted-foreground"
-            @click="$emit('add', 'lines')"
-          >
-            <Plus class="size-4" />
-            {{ $t('meetings.agenda.add_items') }}
-          </Button>
-        </template>
-      </div>
-    </div>
+  <EmptyState
+    v-if="sortedItems.length === 0"
+    :icon="ListOrdered"
+    :title="$t('Darbotvarkės klausimų nėra')"
+    :description="canAdd ? $t('meetings.agenda.empty_description') : $t('meetings.agenda.empty_readonly')"
+    :class="['border-border backdrop-blur-sm', tabbed ? [ATTACH_TO_RECORD_TABS_CLASS, 'border-x border-b'] : 'border']"
+  >
+    <template v-if="canAdd" #default>
+      <!-- Outline: the record header already holds the one brand action. -->
+      <Button variant="outline" voice="sentence" @click="$emit('add', 'paste')">
+        <ClipboardPaste class="size-4" />
+        {{ $t('meetings.agenda.paste_agenda') }}
+      </Button>
+      <Button variant="outline" voice="sentence" @click="$emit('add', 'lines')">
+        <Plus class="size-4" />
+        {{ $t('meetings.agenda.add_one_by_one') }}
+      </Button>
+    </template>
+  </EmptyState>
 
-    <EmptyState
-      v-if="localItems.length === 0"
-      :icon="ListOrdered"
-      :title="$t('Darbotvarkės klausimų nėra')"
-      :description="canAdd ? $t('meetings.agenda.empty_description') : $t('meetings.agenda.empty_readonly')"
-      class="border-y border-border"
-    >
-      <template v-if="canAdd" #default>
-        <!-- Outline: the record header already holds the one brand action. -->
-        <Button variant="outline" voice="sentence" @click="$emit('add', 'paste')">
-          <ClipboardPaste class="size-4" />
-          {{ $t('meetings.agenda.paste_agenda') }}
-        </Button>
-        <Button variant="outline" voice="sentence" @click="$emit('add', 'lines')">
-          <Plus class="size-4" />
-          {{ $t('meetings.agenda.add_one_by_one') }}
-        </Button>
+  <OverviewSection
+    v-else
+    variant="home"
+    :title="$t('Darbotvarkė')"
+    :icon="ListOrdered"
+    :count="sortedItems.length"
+    data-slot="meeting-agenda-list"
+  >
+    <template v-if="canAdd || canReorder" #actions>
+      <template v-if="ordering">
+        <SectionHeaderAction tone="muted" :label="$t('Atšaukti')" :disabled="saving" @click="cancelOrder" />
+        <SectionHeaderAction :icon="Save" :label="$t('Išsaugoti tvarką')" :disabled="saving || !changed" @click="saveOrder" />
       </template>
-    </EmptyState>
+      <template v-else>
+        <SectionHeaderAction v-if="canReorder && sortedItems.length > 1" tone="muted" :icon="ArrowDownUp" :label="$t('Keisti tvarką')" @click="startOrder" />
+        <SectionHeaderAction v-if="canAdd" :icon="Plus" :label="$t('meetings.agenda.add_items')" @click="$emit('add', 'lines')" />
+      </template>
+    </template>
 
-    <ol v-else ref="listContainer" class="divide-y divide-border border-y border-border">
-      <li
-        v-for="(item, index) in localItems"
-        :key="item.id"
-        :data-id="item.id"
-        class="flex items-stretch"
-      >
-        <button
-          v-if="ordering"
-          type="button"
-          class="drag-handle hidden shrink-0 cursor-grab items-center px-2 text-muted-foreground hover:text-foreground pointer-fine:flex"
-          :aria-label="$t('Tempti')"
-        >
-          <GripVertical class="size-4" />
-        </button>
-
-        <component
-          :is="ordering ? 'div' : Link"
-          :href="ordering ? undefined : route('agendaItems.show', item.id)"
-          :class="[
-            'flex min-w-0 flex-1 items-start gap-3 py-3 pr-2 sm:gap-4',
-            ordering ? undefined : 'transition-colors hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:outline-none',
-          ]"
-        >
-          <span
-            :class="[
-              'flex size-7 shrink-0 items-center justify-center text-xs font-semibold tabular-nums',
-              item.is_redacted ? 'bg-muted text-muted-foreground' : getNumberBadgeClass(item as AgendaStatusItem, requiresStudentPerspective),
-            ]"
+    <component
+      :is="ordering ? SortableRowList : CollectionRowList"
+      v-bind="ordering ? { disabled: saving, itemLabel: (item: AgendaListItem) => item.title ?? '' } : {}"
+      :items="ordering ? draft : sortedItems"
+      frame="attached"
+      class="backdrop-blur-sm"
+      :item-key="(item: AgendaListItem) => item.id"
+      @update:items="draft = $event"
+    >
+      <template #default="{ item, index }">
+        <CollectionRow :actions="ordering ? [] : rowActions(item)" :class="ROW_PADDING_CLASS" data-slot="agenda-item-row" @select="$emit('edit', item)">
+          <component
+            :is="ordering ? 'div' : Link"
+            :href="ordering ? undefined : route('agendaItems.show', item.id)"
+            class="group/row flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            {{ index + 1 }}
-          </span>
-
-          <span class="min-w-0 flex-1">
-            <span class="block text-sm font-medium leading-snug text-foreground">
-              {{ item.title }}
+            <span
+              :class="[
+                'flex size-7 shrink-0 items-center justify-center text-xs font-semibold tabular-nums',
+                item.is_redacted ? 'bg-muted text-muted-foreground' : getNumberBadgeClass(item as AgendaStatusItem, requiresStudentPerspective),
+              ]"
+            >
+              {{ index + 1 }}
             </span>
 
-            <span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-              <span v-if="item.is_private">{{ $t('meetings.privacy.internal_only') }}</span>
-              <span v-if="!item.is_redacted" :class="['inline-flex items-center gap-1 font-medium', statusRoleParts[statusOf(item).role].text]" data-slot="agenda-status">
-                <component :is="statusOf(item).icon" class="size-3.5" aria-hidden="true" />
-                {{ $t(statusOf(item).label) }}
+            <span class="min-w-0 flex-1">
+              <span :class="['block font-semibold wrap-anywhere text-foreground', !ordering && 'group-hover/row:text-brand']">{{ item.title }}</span>
+
+              <!-- The dot trails its part, so a wrapped line starts flush with the title. -->
+              <span
+                class="mt-0.5 flex flex-wrap items-center gap-y-1 text-xs text-muted-foreground empty:hidden *:inline-flex *:items-center *:not-last:after:mx-1.5 *:not-last:after:content-['·']"
+              >
+                <span v-if="!item.is_redacted" data-slot="agenda-status"><StatusText :status="statusOf(item)" class="font-medium" /></span>
+                <!-- A decided item can still lack e.g. the benefit to students, which its status does not show. -->
+                <span v-if="missingLabel(item)" data-slot="agenda-missing">
+                  <span class="inline-flex items-center gap-1 font-medium text-status-attention"><CircleDashed class="size-3.5 shrink-0" aria-hidden="true" />{{ missingLabel(item) }}</span>
+                </span>
+                <span v-if="item.is_private">{{ $t('meetings.privacy.internal_only') }}</span>
+                <span v-if="!item.is_redacted && item.brought_by_students">
+                  <span class="inline-flex items-center gap-1"><Users class="size-3.5 shrink-0" aria-hidden="true" />{{ $t('Studentų klausimas') }}</span>
+                </span>
+                <span v-if="timeRange(item)" class="tabular-nums">{{ timeRange(item) }}</span>
+                <span v-if="voteCount(item) > 1">{{ voteCount(item) }} {{ $t('balsavimai') }}</span>
+                <span v-if="commentsCount(item)" :title="$t('Komentarai')">
+                  <span class="inline-flex items-center gap-1"><MessageSquare class="size-3.5 shrink-0" aria-hidden="true" /><span class="sr-only">{{ $t('Komentarai') }}:</span>{{ commentsCount(item) }}</span>
+                </span>
+                <span v-if="hasNotes(item)"><NotebookPen class="size-3.5" :aria-label="$t('Yra pastabų')" /></span>
               </span>
-              <!-- A decided item can still lack e.g. the benefit to students, which its status does not show. -->
-              <span v-if="missingLabel(item)" class="inline-flex items-center gap-1 font-medium text-status-attention" data-slot="agenda-missing">
-                <CircleDashed class="size-3.5" aria-hidden="true" />
-                {{ missingLabel(item) }}
-              </span>
-              <span v-if="!item.is_redacted && item.brought_by_students" class="inline-flex items-center gap-1">
-                <Users class="size-3.5" aria-hidden="true" />
-                {{ $t('Studentų klausimas') }}
-              </span>
-              <span v-if="timeRange(item)" class="tabular-nums">{{ timeRange(item) }}</span>
-              <span v-if="voteCount(item) > 1">{{ voteCount(item) }} {{ $t('balsavimai') }}</span>
-              <span v-if="commentsCount(item)" class="inline-flex items-center gap-1" :title="$t('Komentarai')">
-                <MessageSquare class="size-3.5" />{{ commentsCount(item) }}
-              </span>
-              <NotebookPen v-if="hasNotes(item)" class="size-3.5" :aria-label="$t('Yra pastabų')" />
             </span>
-
-          </span>
-
-          <ChevronRight v-if="!ordering" class="mt-1.5 size-4 shrink-0 text-muted-foreground" />
-        </component>
-
-        <div v-if="!ordering && item.can?.update" class="flex shrink-0 items-center pr-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            voice="sentence"
-            class="u-touch text-muted-foreground"
-            :disabled="loadingItemId === item.id"
-            :aria-label="$t('Redaguoti')"
-            data-testid="agenda-item-edit"
-            @click="$emit('edit', item)"
-          >
-            <Pencil class="size-4" aria-hidden="true" />
-            <span class="hidden sm:inline">{{ $t('Redaguoti') }}</span>
-          </Button>
-        </div>
-
-        <div v-if="ordering" class="flex shrink-0 items-center gap-1 pr-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            class="u-touch"
-            :disabled="index === 0"
-            :aria-label="$t('Perkelti aukštyn')"
-            @click="move(index, -1)"
-          >
-            <ChevronUp class="size-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            class="u-touch"
-            :disabled="index === localItems.length - 1"
-            :aria-label="$t('Perkelti žemyn')"
-            @click="move(index, 1)"
-          >
-            <ChevronDown class="size-4" />
-          </Button>
-        </div>
-      </li>
-    </ol>
-  </div>
+          </component>
+        </CollectionRow>
+      </template>
+    </component>
+  </OverviewSection>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from 'vue';
+import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowUpDown, ChevronDown, ChevronRight, ChevronUp, CircleDashed, ClipboardPaste, GripVertical, ListOrdered, MessageSquare, NotebookPen, Pencil, Plus, Users } from '@lucide/vue';
+import { ArrowDownUp, CircleDashed, ClipboardPaste, ListOrdered, MessageSquare, NotebookPen, Pencil, Plus, Save, Users } from '@lucide/vue';
 
-import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import SortableRowList from '@/Components/Collection/SortableRowList.vue';
+import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import { missingFieldsLabel, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
-import { EmptyState } from '@/Components/Patterns';
+import { EmptyState, OverviewSection, SectionHeaderAction, StatusText } from '@/Components/Patterns';
+import { ATTACH_TO_RECORD_TABS_CLASS } from '@/Components/Patterns/sectionSpacing';
 import { Button } from '@/Components/ui/button';
-import { agendaItemStatuses, statusRoleParts } from '@/Constants/statusIcons';
+import { agendaItemStatuses } from '@/Constants/statusIcons';
 import {
   type AgendaItem as AgendaStatusItem,
   getAgendaItemStatus,
   getNumberBadgeClass,
 } from '@/Composables/useAgendaItemStyling';
+import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 
 interface RedactedAgendaListItem {
   id: string;
@@ -222,13 +154,23 @@ const props = withDefaults(defineProps<{
   missingActions?: MeetingMissingAction[];
   /** The item whose edit sheet is loading. */
   loadingItemId?: string | null;
+  /** An empty agenda hangs from the record's tabs; without tabs it is a box of its own. */
+  tabbed?: boolean;
 }>(), {
   canAdd: false,
   canReorder: false,
   requiresStudentPerspective: true,
   missingActions: () => [],
   loadingItemId: null,
+  tabbed: false,
 });
+
+defineEmits<{
+  add: [mode: 'lines' | 'paste'];
+  edit: [item: AgendaListItem];
+}>();
+
+const sortedItems = computed(() => [...props.agendaItems].sort((a, b) => a.order - b.order));
 
 /** An item without a type already says so in its status. */
 const missingLabel = (item: AgendaListItem): string | null => {
@@ -236,23 +178,6 @@ const missingLabel = (item: AgendaListItem): string | null => {
 
   return action ? missingFieldsLabel(action) : null;
 };
-
-defineEmits<{
-  add: [mode: 'lines' | 'paste'];
-  edit: [item: AgendaListItem];
-}>();
-
-const ordering = ref(false);
-
-const localItems = ref<AgendaListItem[]>([]);
-
-watch(
-  () => props.agendaItems,
-  (items) => {
-    localItems.value = [...(items ?? [])].sort((a, b) => a.order - b.order);
-  },
-  { immediate: true, deep: true },
-);
 
 const statusOf = (item: FullAgendaListItem) =>
   agendaItemStatuses[getAgendaItemStatus({ id: item.id, type: item.type, votes: item.votes }, props.requiresStudentPerspective)];
@@ -268,49 +193,39 @@ const timeRange = (item: AgendaListItem) => {
   return start && end ? `${start}–${end}` : (start ?? '');
 };
 
-const listContainer = ref<HTMLElement | null>(null);
+// The title opens the record, so editing in place is the row's one action.
+const rowActions = (item: AgendaListItem): AdminRecordAction[] => item.can?.update
+  ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit', primary: true, loading: props.loadingItemId === item.id }]
+  : [];
 
-const sortable = useMotionAwareSortable(listContainer, localItems, {
-  handle: '.drag-handle',
-  animation: 200,
-  disabled: true,
-  onEnd: async () => { await nextTick(); },
-});
+const ordering = ref(false);
+const saving = ref(false);
+const draft = ref<AgendaListItem[]>([]);
 
-watch(ordering, (isOrdering) => {
-  sortable.option('disabled', !isOrdering);
-});
+const changed = computed(() => draft.value.some((item, index) => item.id !== sortedItems.value[index]?.id));
 
-const move = (index: number, direction: -1 | 1) => {
-  const destination = index + direction;
-  if (destination < 0 || destination >= localItems.value.length) {
-    return;
-  }
-  const next = [...localItems.value];
-  const [item] = next.splice(index, 1);
-  if (item) {
-    next.splice(destination, 0, item);
-    localItems.value = next;
-  }
+const startOrder = () => {
+  draft.value = [...sortedItems.value];
+  ordering.value = true;
 };
 
 const cancelOrder = () => {
-  localItems.value = [...props.agendaItems].sort((a, b) => a.order - b.order);
   ordering.value = false;
+  draft.value = [];
 };
 
-const persistOrder = () => {
+const saveOrder = () => {
+  saving.value = true;
+
   router.post(route('agendaItems.reorder'), {
     meeting_id: props.meetingId,
-    agenda_items: localItems.value.map((item, index) => ({ id: item.id, order: index + 1 })),
+    agenda_items: draft.value.map((item, index) => ({ id: item.id, order: index + 1 })),
   }, {
     preserveState: true,
     preserveScroll: true,
-    onSuccess: () => {
-      ordering.value = false;
-    },
-    onError: () => {
-      localItems.value = [...props.agendaItems].sort((a, b) => a.order - b.order);
+    onSuccess: cancelOrder,
+    onFinish: () => {
+      saving.value = false;
     },
   });
 };

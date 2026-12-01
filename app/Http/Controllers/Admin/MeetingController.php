@@ -17,7 +17,6 @@ use App\Http\Requests\UpdateMeetingRequest;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Calendar;
-use App\Models\FileableFile;
 use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
@@ -178,7 +177,6 @@ class MeetingController extends AdminController
                 },
             ])->loadExists([
                 'calendarEvent as calendar_event_exists',
-                'availableFiles as protocol_exists' => fn ($query) => $query->where('file_type', FileableFile::TYPE_PROTOCOL),
             ]);
 
             return $meeting;
@@ -258,7 +256,7 @@ class MeetingController extends AdminController
         return $this->meetingCompletionService->calculate($meeting);
     }
 
-    /** @return array{position: int, total: int, previousHref: string|null, nextHref: string|null, previousLabel: string|null, nextLabel: string|null}|null */
+    /** @return array{position: int, total: int, previousHref: string|null, nextHref: string|null, previousDate: string|null, nextDate: string|null, previousLabel: string|null, nextLabel: string|null}|null */
     private function institutionMeetingNavigation(Meeting $meeting, Institution $institution): ?array
     {
         $meetings = app(MeetingAccessService::class)->visibleMeetings($institution->meetings()->getQuery(), request()->user())
@@ -286,6 +284,8 @@ class MeetingController extends AdminController
             'total' => $meetings->count(),
             'previousHref' => $previous['href'] ?? null,
             'nextHref' => $next['href'] ?? null,
+            'previousDate' => $previous['start_time'] ?? null,
+            'nextDate' => $next['start_time'] ?? null,
             'previousLabel' => $this->shortMeetingDate($previous['start_time'] ?? null),
             'nextLabel' => $this->shortMeetingDate($next['start_time'] ?? null),
         ];

@@ -1,9 +1,14 @@
 import { mount } from '@vue/test-utils';
-import { describe, it, expect } from 'vitest';
+import { router } from '@inertiajs/vue3';
+import { describe, it, expect, vi } from 'vitest';
 
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import { ATTACH_TO_RECORD_TABS_CLASS } from '@/Components/Patterns/sectionSpacing';
 import { commonStubs } from '@/tests/stubs';
 
 import MeetingAgendaList from '../MeetingAgendaList.vue';
+
+vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const baseStubs = {
   ...commonStubs,
@@ -65,15 +70,25 @@ describe('MeetingAgendaList', () => {
       global: { stubs: baseStubs },
     });
 
-    const buttons = wrapper.findAll('[data-testid="agenda-item-edit"]');
-    expect(buttons).toHaveLength(1);
+    const [first, second] = wrapper.findAllComponents(CollectionRow);
+    expect(first!.props('actions')).toEqual([expect.objectContaining({ key: 'edit', primary: true, loading: false })]);
+    expect(second!.props('actions')).toEqual([]);
 
-    await buttons[0].trigger('click');
+    first!.vm.$emit('select', 'edit');
     expect(wrapper.emitted('edit')?.[0]).toEqual([expect.objectContaining({ id: editable.id })]);
   });
 
+  it('marks the item whose editor is loading', () => {
+    const wrapper = mount(MeetingAgendaList, {
+      props: { agendaItems: [makeItem()], meetingId: 'm1', loadingItemId: 'item-1' },
+      global: { stubs: baseStubs },
+    });
+
+    expect(wrapper.getComponent(CollectionRow).props('actions')).toEqual([expect.objectContaining({ loading: true })]);
+  });
+
   /** Deleting lives in the item's ⋯ now; the list only orders and adds. */
-  it('has no delete control, and shows drag handles only while ordering', async () => {
+  it('has no delete control, and saves a changed order from the ordering mode', async () => {
     const wrapper = mount(MeetingAgendaList, {
       props: {
         agendaItems: [makeItem(), makeItem({ id: 'item-2', order: 2 })],
@@ -84,13 +99,34 @@ describe('MeetingAgendaList', () => {
     });
 
     expect(wrapper.find('[aria-label="Šalinti"]').exists()).toBe(false);
-    expect(wrapper.find('.drag-handle').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="sortable-row-list"]').exists()).toBe(false);
 
-    await wrapper.findAll('button').find(button => button.text().includes('Keisti tvarką'))!.trigger('click');
+    const button = (label: string) => wrapper.findAll('button').find(candidate => candidate.text().includes(label))!;
+    await button('Keisti tvarką').trigger('click');
 
-    expect(wrapper.find('.drag-handle').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="sortable-row-list"]').exists()).toBe(true);
     expect(wrapper.find('a').exists()).toBe(false);
-    expect(wrapper.text()).toContain('Išsaugoti tvarką');
+    expect(button('Išsaugoti tvarką').attributes('disabled')).toBeDefined();
+
+    await wrapper.findAll('[aria-label="Perkelti žemiau"]')[0]!.trigger('click');
+    await button('Išsaugoti tvarką').trigger('click');
+
+    expect(router.post).toHaveBeenCalledWith(
+      expect.anything(),
+      { meeting_id: 'm1', agenda_items: [{ id: 'item-2', order: 1 }, { id: 'item-1', order: 2 }] },
+      expect.objectContaining({ preserveScroll: true }),
+    );
+  });
+
+  it('hangs an empty agenda from the record tabs, and boxes it without them', () => {
+    const emptyState = (tabbed: boolean) => mount(MeetingAgendaList, {
+      props: { agendaItems: [], meetingId: 'm1', tabbed },
+      global: { stubs: baseStubs },
+    }).get('[data-slot="empty-state"]').classes();
+
+    expect(emptyState(true)).toEqual(expect.arrayContaining([ATTACH_TO_RECORD_TABS_CLASS, 'border-x', 'border-b']));
+    expect(emptyState(false)).toContain('border');
+    expect(emptyState(false)).not.toContain(ATTACH_TO_RECORD_TABS_CLASS);
   });
 
   /** A compact coloured word, not a boxed badge or a "Trūksta: …" line under every title. */

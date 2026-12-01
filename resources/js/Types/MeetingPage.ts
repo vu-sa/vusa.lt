@@ -85,7 +85,19 @@ export interface MeetingRecord {
   sharepointFolderUrl: string | null;
   institutions: MeetingInstitution[];
   has_calendar_event: boolean;
-  has_protocol: boolean;
+}
+
+/** The neighbours among the primary institution's meetings the viewer may see. */
+export interface MeetingNavigation {
+  position: number;
+  total: number;
+  previousHref: string | null;
+  nextHref: string | null;
+  previousDate: string | null;
+  nextDate: string | null;
+  /** "10-28" */
+  previousLabel: string | null;
+  nextLabel: string | null;
 }
 
 export interface MeetingRepresentative {

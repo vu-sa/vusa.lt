@@ -909,6 +909,8 @@ describe('institution meeting navigation', function (): void {
                 ->where('recordNavigation.total', 3)
                 ->where('recordNavigation.previousHref', route('meetings.show', $earlier))
                 ->where('recordNavigation.nextHref', route('meetings.show', $later))
+                ->where('recordNavigation.previousDate', $earlier->start_time->toIso8601String())
+                ->where('recordNavigation.nextDate', $later->start_time->toIso8601String())
                 ->where('recordNavigation.previousLabel', '01-10')
                 ->where('recordNavigation.nextLabel', '03-10')
                 ->missing('recordNavigation.meetings')

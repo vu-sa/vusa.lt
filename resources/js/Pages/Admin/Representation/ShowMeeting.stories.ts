@@ -2,7 +2,7 @@ import preview from '#storybook/preview';
 import { at, dayAt, filesOf, people, tasksOf } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { AgendaItemType, InstitutionScope, MeetingKind, MeetingType } from '@/Types/enums';
-import type { AgendaListItem, FullAgendaItem, LinkedMeetingDocument, MeetingCompletion, MeetingInstitution, MeetingRecord, MeetingRepresentative, MeetingVote, RedactedAgendaItem } from '@/Types/MeetingPage';
+import type { AgendaListItem, FullAgendaItem, LinkedMeetingDocument, MeetingCompletion, MeetingInstitution, MeetingNavigation, MeetingRecord, MeetingRepresentative, MeetingVote, RedactedAgendaItem } from '@/Types/MeetingPage';
 
 import ShowMeeting from './ShowMeeting.vue';
 
@@ -61,6 +61,11 @@ interface Scenario {
 
 const PUBLIC = { mode: 'public_page', url: 'https://www.vusa.lt' };
 
+const NAVIGATION: MeetingNavigation = {
+  position: 19, total: 24, previousHref: '/previous', nextHref: '/next',
+  previousDate: '2026-10-28T13:00:00Z', nextDate: '2026-12-16T13:00:00Z', previousLabel: '10-28', nextLabel: '12-16',
+};
+
 const scenarios = {
   incomplete: { label: 'Types missing', agenda: TITLES.map((_, index) => item(index, { type: null })), completion: missingTypes },
   missing_votes: {
@@ -68,7 +73,7 @@ const scenarios = {
     agenda: [item(0), voted(1, vote(null, null, null)), voted(2, vote('positive', 'positive', null)), item(3)],
     completion: missingVotes,
   },
-  complete: { label: 'Complete', meeting: { has_protocol: true }, page: { publicVisibility: PUBLIC } },
+  complete: { label: 'Complete', page: { publicVisibility: PUBLIC } },
   mixed: {
     label: 'Every outcome',
     agenda: [
@@ -93,7 +98,11 @@ const scenarios = {
   email: { label: 'By email', meeting: { type: MeetingType.Email, type_label: 'El. paštu', start_time: `${dayAt(-4)}T21:59:00Z` } },
   in_person: { label: 'In person', meeting: { type: MeetingType.InPerson, type_label: 'Gyvas posėdis' } },
   untyped: { label: 'No meeting type', meeting: { type: null, type_label: null } },
-  protocol: { label: 'Protocol uploaded', meeting: { has_protocol: true } },
+  files: { label: 'With files', page: { files: filesOf({ type: 'Meeting', id: STORY_MEETING_ID }) } },
+  far: { label: 'Long past', meeting: { start_time: at(-200) } },
+  first: { label: 'First in the series', page: { recordNavigation: { ...NAVIGATION, position: 1, previousHref: null, previousDate: null, previousLabel: null } } },
+  only: { label: 'The only meeting', page: { recordNavigation: null } },
+  inactive: { label: 'Inactive institution', meeting: { institutions: [institution(1, 'VU Senato Studijų komitetas', { is_active: false })] } },
   no_folder: { label: 'No upload folder', meeting: { sharepointPath: null } },
   internal: { label: 'VU SA body', page: { governanceScope: InstitutionScope.Vusa, documents } },
   internal_draft: { label: 'VU SA body: draft event', meeting: { has_calendar_event: true }, page: { governanceScope: InstitutionScope.Vusa, publicVisibility: { mode: 'calendar_draft', url: null } } },
@@ -124,7 +133,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         id: STORY_MEETING_ID, title: 'Posėdis', meeting_kind: null, inherited_meeting_kind: MeetingKind.Sitting, title_noun: 'posėdis',
         type: MeetingType.Remote, type_label: 'Nuotolinis posėdis', description: { lt: '', en: '' },
         start_time: at(-4), end_time: null, created_at: at(-20), updated_at: at(-4),
-        sharepointPath: '/Posedziai/1', sharepointFolderUrl: null, has_calendar_event: false, has_protocol: false,
+        sharepointPath: '/Posedziai/1', sharepointFolderUrl: null, has_calendar_event: false,
         institutions: [institution(1, title('VU Senato Studijų komitetas'))],
         ...scenario.meeting,
         agenda_items: agenda.map(entry => ({ ...entry, can: editor ? entry.can : { update: false, delete: false } })),
@@ -139,8 +148,8 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         // The server lists only what this viewer may fill in.
         completion: editor ? completion : { ...completion, missingActions: [] },
         publicVisibility: { mode: 'internal', url: null },
-        recordNavigation: { position: 19, total: 24, previousHref: '/previous', nextHref: '/next', previousLabel: '10-28', nextLabel: '12-16' },
-        files: meeting.has_protocol ? filesOf({ type: 'Meeting', id: meeting.id }) : [],
+        recordNavigation: NAVIGATION,
+        files: [],
         tasks: args.tab === 'tasks' ? tasksOf(taskable) : [],
         documents: [], pendingDocuments: [], availableInstitutionsForAttach: [], incompleteTasksCount: 3, readOnly: !editor,
         ...page,
@@ -192,7 +201,15 @@ export const InPerson = meta.story({ args: { state: 'in_person' } });
 
 export const NoMeetingType = meta.story({ args: { state: 'untyped' } });
 
-export const ProtocolUploaded = meta.story({ args: { state: 'protocol' } });
+export const LongPast = meta.story({ args: { state: 'far' } });
+
+export const FirstInSeries = meta.story({ args: { state: 'first' } });
+
+export const FirstInSeriesPhone = meta.story({ args: { state: 'first' }, globals: PHONE });
+
+export const OnlyMeeting = meta.story({ args: { state: 'only' } });
+
+export const InactiveInstitution = meta.story({ args: { state: 'inactive' } });
 
 export const NoUploadFolder = meta.story({ args: { state: 'no_folder', tab: 'files' } });
 
@@ -217,10 +234,9 @@ export const ManyRepresentativesPhone = meta.story({ args: { state: 'many_people
 
 export const JustCreated = meta.story({ args: { state: 'discard' } });
 
-export const FilesTab = meta.story({ args: { state: 'protocol', tab: 'files' } });
+export const FilesTab = meta.story({ args: { state: 'files', tab: 'files' } });
 
-/** Where a missing protocol is uploaded now. */
-export const FilesTabWithoutProtocol = meta.story({ args: { state: 'in_person', tab: 'files' } });
+export const EmptyFilesTab = meta.story({ args: { state: 'in_person', tab: 'files' } });
 
 export const TasksTab = meta.story({ args: { state: 'complete', tab: 'tasks' } });
 

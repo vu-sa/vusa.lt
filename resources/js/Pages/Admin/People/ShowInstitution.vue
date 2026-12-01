@@ -53,25 +53,7 @@
     </template>
 
     <template #fact-managers>
-      <span v-if="institution.managers.length === 1" class="flex min-w-0 items-center gap-2">
-        <span class="shrink-0 font-normal text-muted-foreground">{{ $t('Koordinuoja') }}</span>
-        <UserAvatar :user="institution.managers[0]!" size="xs" class="shrink-0" />
-        <span class="min-w-0">{{ institution.managers[0]!.name }}</span>
-      </span>
-      <UsersAvatarGroup
-        v-else
-        :users="institution.managers"
-        :max="4"
-        size="xs"
-        expandable
-        compact
-        :popover-title="$t('Koordinatoriai')"
-        :trigger-label="`${$t('Koordinuoja')}: ${institution.managers.map(manager => manager.name).join(', ')}`"
-      >
-        <template #trigger-prefix>
-          <span class="text-[13px] whitespace-nowrap">{{ $t('Koordinuoja') }}</span>
-        </template>
-      </UsersAvatarGroup>
+      <LabelledUsersFact :label="$t('Koordinuoja')" :popover-title="$t('Koordinatoriai')" :users="institution.managers" />
     </template>
 
     <template #overview>
@@ -301,8 +283,7 @@ import { describeInstitutionRecordActivity } from '@/Components/Institutions/ins
 import { institutionScopeTextClass } from '@/Components/Institutions/institutionScope';
 import { SecretariesSection } from '@/Components/Institutions';
 import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
-import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
-import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
+import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import { OverviewSection, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';

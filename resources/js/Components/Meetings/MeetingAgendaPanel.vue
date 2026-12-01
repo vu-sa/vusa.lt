@@ -1,7 +1,6 @@
 <template>
   <div class="space-y-6">
     <MeetingAgendaList
-      v-model:editing="editing"
       :agenda-items="meeting.agenda_items ?? []"
       :meeting-id="meeting.id"
       :can-add
@@ -9,9 +8,9 @@
       :requires-student-perspective
       :missing-actions
       :loading-item-id="editorLoadingId"
+      :tabbed
       @add="emit('add', $event)"
       @edit="openEditor"
-      @delete="requestDelete"
     />
     <AgendaItemEditSheet
       v-if="editorItem"
@@ -67,11 +66,10 @@ const props = defineProps<{
   canReorder: boolean;
   requiresStudentPerspective: boolean;
   isPublic: boolean;
+  /** The agenda sits under the record's tabs, whose rule an empty one hangs from. */
+  tabbed?: boolean;
   missingActions?: MeetingMissingAction[];
 }>();
-
-/** Read-only by default; on while adding, reordering or deleting items. */
-const editing = defineModel<boolean>('editing', { default: false });
 
 const emit = defineEmits<{ add: [mode: AddAgendaMode] }>();
 

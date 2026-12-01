@@ -16,7 +16,7 @@ use Closure;
 
 class MeetingPresenter
 {
-    /** @return array{id: string, title: string, meeting_kind: MeetingKind|null, type: MeetingType|null, type_label: string|null, start_time: string, end_time: string|null, created_at: string, updated_at: string, description: array{lt: string, en: string}, title_noun: string, inherited_meeting_kind: MeetingKind, agenda_items: list<array{id: string, order: int, is_private: true, is_redacted: true, title: string, can: array{update: bool, delete: bool}}|array{id: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, is_private: bool, votes: list<array{is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null}>, comments_count: int, has_notes: bool, can: array{update: bool, delete: bool}}>, sharepointPath: string|null, sharepointFolderUrl: string|null, institutions: list<array{id: string, name: string|null, is_active: bool, tenant_id: int|null, tenant: array{shortname: string}|null}>, has_calendar_event: bool, has_protocol: bool} */
+    /** @return array{id: string, title: string, meeting_kind: MeetingKind|null, type: MeetingType|null, type_label: string|null, start_time: string, end_time: string|null, created_at: string, updated_at: string, description: array{lt: string, en: string}, title_noun: string, inherited_meeting_kind: MeetingKind, agenda_items: list<array{id: string, order: int, is_private: true, is_redacted: true, title: string, can: array{update: bool, delete: bool}}|array{id: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, is_private: bool, votes: list<array{is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null}>, comments_count: int, has_notes: bool, can: array{update: bool, delete: bool}}>, sharepointPath: string|null, sharepointFolderUrl: string|null, institutions: list<array{id: string, name: string|null, is_active: bool, tenant_id: int|null, tenant: array{shortname: string}|null}>, has_calendar_event: bool} */
     public static function forShow(Meeting $meeting, User $user, bool $readOnly, Closure $agendaItemAbilities): array
     {
         $agendaItems = [];
@@ -53,7 +53,6 @@ class MeetingPresenter
             'agenda_items' => $agendaItems,
             'institutions' => $institutions,
             'has_calendar_event' => (bool) $meeting->getAttribute('calendar_event_exists'),
-            'has_protocol' => (bool) $meeting->getAttribute('protocol_exists'),
             'sharepointPath' => $readOnly ? null : SharepointFileService::pathOrNull($meeting),
             'sharepointFolderUrl' => $readOnly ? null : SharepointFileService::folderUrlOrNull($meeting),
         ];

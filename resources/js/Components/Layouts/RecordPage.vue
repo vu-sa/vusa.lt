@@ -33,7 +33,8 @@
           <h1
             ref="titleElement"
             :class="[
-              'row-start-2 mt-3 min-w-0 self-center text-balance text-foreground',
+              // The clamp hides overflow; the padding keeps descenders and a link's underline on the last line.
+              'row-start-2 mt-3 -mb-[0.12em] min-w-0 self-center pb-[0.12em] text-balance text-foreground',
               titleVoice === 'sentence'
                 ? 'text-2xl leading-tight font-semibold tracking-tight sm:text-3xl'
                 : 'u-display text-2xl leading-[1.12] tracking-[0.02em] sm:text-3xl xl:text-[2.125rem]',
@@ -81,15 +82,14 @@
             >
               <Button
                 variant="ghost"
-                :size="navigation.previousLabel ? 'default' : 'icon-lg'"
+                size="icon-lg"
                 voice="plain"
-                :class="['h-full', navigation.previousLabel ? 'gap-1 px-2 tabular-nums' : 'w-11']"
+                class="h-full w-11"
                 :disabled="!navigation.previousHref"
-                :aria-label="navigation.previousAriaLabel ?? $t('Ankstesnis įrašas')"
+                :aria-label="$t('Ankstesnis įrašas')"
                 @click="visit(navigation.previousHref)"
               >
                 <ChevronLeft class="size-4" />
-                <span v-if="navigation.previousLabel" class="text-sm">{{ navigation.previousLabel }}</span>
               </Button>
               <slot name="navigation-label" :navigation>
                 <span class="min-w-16 px-2 text-center text-sm font-medium text-muted-foreground">
@@ -98,14 +98,13 @@
               </slot>
               <Button
                 variant="ghost"
-                :size="navigation.nextLabel ? 'default' : 'icon-lg'"
+                size="icon-lg"
                 voice="plain"
-                :class="['h-full', navigation.nextLabel ? 'gap-1 px-2 tabular-nums' : 'w-11']"
+                class="h-full w-11"
                 :disabled="!navigation.nextHref"
-                :aria-label="navigation.nextAriaLabel ?? $t('Kitas įrašas')"
+                :aria-label="$t('Kitas įrašas')"
                 @click="visit(navigation.nextHref)"
               >
-                <span v-if="navigation.nextLabel" class="text-sm">{{ navigation.nextLabel }}</span>
                 <ChevronRight class="size-4" />
               </Button>
             </div>
@@ -202,7 +201,7 @@
              the comments count towards it, so they follow the first section instead of a screen below it. -->
         <div :class="['min-w-0', hasTabs && 'md:min-h-[calc(var(--shell-scroll-height,100svh)-var(--shell-chrome-height,0px)-4.5rem)]']" data-slot="record-body">
           <div
-            :class="['mt-8 space-y-10', sectionLayout !== 'stacked' && 'md:space-y-0']"
+            :class="[RECORD_BODY_GAP_CLASS, 'space-y-10',sectionLayout !== 'stacked' && 'md:space-y-0']"
             data-slot="record-sections"
           >
             <section
@@ -229,7 +228,7 @@
                 <component :is="section.icon" v-if="section.icon" class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 {{ section.label }}
               </h2>
-              <slot :name="section.value" />
+              <slot :name="section.value" :tabbed="hasTabs" />
             </section>
           </div>
 
@@ -277,6 +276,7 @@ import { ChevronLeft, ChevronRight, History } from '@lucide/vue';
 import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { QUIET_EMPTY_STATE_KEY } from '@/Components/Patterns/emptyState';
+import { RECORD_BODY_GAP_CLASS } from '@/Components/Patterns/sectionSpacing';
 import { RecordFactStrip, RecordNextActions, type RecordFact, type RecordNextAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
@@ -306,11 +306,6 @@ export interface RecordNavigationContext {
   nextHref?: string | null;
   /** Replaces "3 / 12", e.g. while stepping through only the incomplete items. */
   label?: string;
-  /** Short text beside ‹ ›, e.g. the neighbouring meeting's date. */
-  previousLabel?: string | null;
-  nextLabel?: string | null;
-  previousAriaLabel?: string | null;
-  nextAriaLabel?: string | null;
 }
 
 const props = withDefaults(defineProps<{

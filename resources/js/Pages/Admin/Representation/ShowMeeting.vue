@@ -4,47 +4,79 @@
     section-query-key="tab"
     :title="meetingTitle"
     :entity-type="ModelEnum.MEETING"
-    :eyebrow-suffix="meeting.type_label"
+    :eyebrow="meeting.type_label ?? undefined"
     :status="meetingStatus"
     :status-detail="statusDetail"
     :facts="recordFacts"
+    facts-density="compact"
     :sections="tabs"
     :primary-action
     :overflow-actions
-    :navigation="recordNavigation"
     @action="handleRecordAction"
   >
     <template #identity>
-      <MeetingDatePlate :value="meeting.start_time" />
+      <MeetingDatePlate :value="meeting.start_time" :navigation="recordNavigation" />
+    </template>
+
+    <template #title>
+      {{ titleParts.before }}
+      <Link v-if="titleParts.institution && !readOnly" :href="route('institutions.show', titleParts.institution.id)" :class="INSTITUTION_LINK_CLASS">{{ titleParts.institution.name }}</Link>
+      <template v-else-if="titleParts.institution">
+        {{ titleParts.institution.name }}
+      </template>
+      {{ titleParts.after }}
+    </template>
+
+    <template v-if="soleInstitution && !soleInstitution.is_active" #subtitle>
+      <InactiveInstitutionBadge :active="false" />
+    </template>
+
+    <template v-if="abilities.update && primaryAction?.key !== 'edit'" #actions>
+      <Button
+        variant="outline"
+        size="icon-lg"
+        voice="sentence"
+        :aria-label="$t('Redaguoti posėdį')"
+        :title="$t('Redaguoti posėdį')"
+        data-testid="meeting-edit"
+        @click="showMeetingModal = true"
+      >
+        <Edit class="size-4" aria-hidden="true" />
+      </Button>
     </template>
 
     <template #fact-institution>
-      <div v-if="meeting.institutions?.length" class="flex min-w-0 flex-col gap-0.5">
-        <div v-for="institution in meeting.institutions" :key="institution.id" class="flex min-w-0 flex-wrap items-center gap-1.5">
-          <span v-if="readOnly" class="min-w-0">{{ institution.name }}</span>
-          <Link
-            v-else
-            :href="route('institutions.show', institution.id)"
-            class="min-w-0 text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
-          >
-            {{ institution.name }}
-          </Link>
-          <InactiveInstitutionBadge :active="institution.is_active" class="shrink-0" />
-        </div>
-      </div>
+      <span v-if="meeting.institutions.length" class="flex min-w-0 items-center gap-2">
+        <component :is="institutionIcon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <span v-for="institution in meeting.institutions" :key="institution.id" class="inline-flex min-w-0 flex-wrap items-center gap-1.5">
+            <span v-if="readOnly" class="min-w-0">{{ institution.name }}</span>
+            <Link v-else :href="route('institutions.show', institution.id)" :class="['relative min-w-0 before:absolute before:-inset-y-3 before:inset-x-0', INSTITUTION_LINK_CLASS]">{{ institution.name }}</Link>
+            <InactiveInstitutionBadge :active="institution.is_active" class="shrink-0" />
+          </span>
+        </span>
+      </span>
       <span v-else>{{ $t('Be institucijos') }}</span>
     </template>
 
     <template #fact-people>
-      <UsersFactList :users="representatives" :inline-limit="1" />
+      <LabelledUsersFact :label="$t('Atstovauja')" :popover-title="$t('Atstovai')" :users="representatives" />
     </template>
 
     <template #fact-visibility>
-      <div class="flex flex-wrap items-center gap-x-2">
-        <a v-if="publicVisibility.url" :href="publicVisibility.url" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-status-success underline underline-offset-4">
+      <div class="flex items-center gap-2">
+        <component :is="shownPublicly ? Eye : EyeOff" :class="['size-4 shrink-0', shownPublicly ? 'text-status-success' : 'text-muted-foreground']" aria-hidden="true" />
+        <a
+          v-if="publicVisibility.url"
+          :href="publicVisibility.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="relative inline-flex min-w-0 items-center gap-1.5 underline decoration-foreground/40 underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 hover:decoration-foreground"
+        >
           {{ meetingVisibilityLabel(publicVisibility) }}
+          <ExternalLink class="size-3.5 shrink-0" aria-hidden="true" />
         </a>
-        <span v-else>{{ meetingVisibilityLabel(publicVisibility) }}</span>
+        <span v-else class="min-w-0">{{ meetingVisibilityLabel(publicVisibility) }}</span>
         <SpotlightPopover
           v-if="!readOnly"
           :title="$t('meetings.visibility.spotlight_title')"
@@ -54,25 +86,27 @@
         >
           <button
             type="button"
-            class="relative text-xs font-normal text-muted-foreground underline decoration-border underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 hover:text-foreground hover:decoration-foreground"
+            class="relative -my-1 -mr-1.5 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground before:absolute before:-inset-2.5 hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            :aria-label="$t('meetings.visibility.trigger')"
+            :title="$t('meetings.visibility.trigger')"
             data-testid="meeting-visibility-explain"
             @click="openVisibilityDialog"
           >
-            {{ $t('meetings.visibility.trigger') }}
+            <CircleHelp class="size-4" aria-hidden="true" />
           </button>
         </SpotlightPopover>
       </div>
       <MeetingPublicVisibilityDialog v-model:open="showVisibilityDialog" :mode="publicVisibility.mode" />
     </template>
 
-    <template #agenda>
+    <template #agenda="{ tabbed }">
       <MeetingAgendaPanel
-        v-model:editing="agendaEditing"
         :meeting
+        :tabbed
         :can-add="abilities.createAgendaItems"
         :can-reorder="abilities.reorderAgendaItems"
         :requires-student-perspective="!isInternalBody"
-        :is-public="isShownPublicly(publicVisibility)"
+        :is-public="shownPublicly"
         :missing-actions="completion.missingActions"
         @add="openAgendaSheet"
       />
@@ -185,27 +219,28 @@
 import { ref, computed, watch, onMounted, defineAsyncComponent } from 'vue';
 import { Link, router, WhenVisible } from '@inertiajs/vue3';
 import { useClipboard, useStorage } from '@vueuse/core';
-import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { CalendarPlus, CalendarX, Copy, Edit, Link2, Plus, Trash2 } from '@lucide/vue';
+import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { CalendarPlus, CalendarX, CircleHelp, Clock, Copy, Edit, ExternalLink, Eye, EyeOff, Link2, Plus, Trash2 } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { useToasts } from '@/Composables/useToasts';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { InstitutionScope, LocaleEnum, ModelEnum } from '@/Types/enums';
-import type { AttachableMeetingInstitution, LinkedMeetingDocument, MeetingAbilities, MeetingCompletion, MeetingFile, MeetingInstitution, MeetingRecord, MeetingRepresentative } from '@/Types/MeetingPage';
+import type { AttachableMeetingInstitution, LinkedMeetingDocument, MeetingAbilities, MeetingCompletion, MeetingFile, MeetingInstitution, MeetingNavigation, MeetingRecord, MeetingRepresentative } from '@/Types/MeetingPage';
 import type { TaskRow } from '@/Types/TaskRow';
 import { genitivizeEveryWord } from '@/Utils/String';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatMeetingDateTime, formatMeetingTimeOnly } from '@/Utils/MeetingDisplay';
-import { useMeetingUrgency } from '@/Composables/useMeetingUrgency';
+import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { meetingCompletionStatuses } from '@/Constants/statusIcons';
-import RecordPage, { type RecordAction, type RecordFact, type RecordNavigationContext } from '@/Components/Layouts/RecordPage.vue';
+import RecordPage, { type RecordAction, type RecordFact } from '@/Components/Layouts/RecordPage.vue';
+import { Button } from '@/Components/ui/button';
 import { Skeleton } from '@/Components/ui/skeleton';
-import UsersFactList from '@/Components/Avatars/UsersFactList.vue';
+import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
 import MeetingAgendaPanel from '@/Components/Meetings/MeetingAgendaPanel.vue';
 import AttachMeetingInstitutionDialog from '@/Components/Meetings/AttachMeetingInstitutionDialog.vue';
 import { useOptionalPanelProps } from '@/Composables/useOptionalPanelProps';
-import { formatNearDate } from '@/Utils/dateTime';
+import { formatDateFact } from '@/Utils/dateTime';
 import { isAgendaItemAction, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import MeetingDatePlate from '@/Components/Meetings/MeetingDatePlate.vue';
 import AddAgendaItemsSheet, { type AddAgendaMode, type RecentAgenda } from '@/Components/Meetings/AddAgendaItemsSheet.vue';
@@ -232,7 +267,7 @@ const props = withDefaults(defineProps<{
   abilities: MeetingAbilities;
   completion: MeetingCompletion;
   publicVisibility: MeetingPublicVisibility;
-  recordNavigation?: RecordNavigationContext;
+  recordNavigation?: MeetingNavigation | null;
   tasks?: TaskRow[];
   documents?: LinkedMeetingDocument[];
   /** Unpublished SharePoint files this meeting could link. */
@@ -321,12 +356,14 @@ const handleUnlinkCalendarEvent = () => {
   });
 };
 
-// File availability is shown as facts, not completion requirements.
-const { hasProtocol, isPastMeeting } = useMeetingUrgency(() => props.meeting);
+const shownPublicly = computed(() => isShownPublicly(props.publicVisibility));
 
-// Hide HH:MM for email/electronic meetings (start_time is forced to 23:59 as a deadline marker)
-const meetingTimeLabel = computed(() => formatMeetingTimeOnly(props.meeting));
-const meetingRelativeTime = computed(() => formatNearDate(props.meeting.start_time));
+/** Only what the title and the plate do not say: how near it is, and the hour an e-mail decision lacks. */
+const timeFact = computed(() => {
+  const { isNear, relative } = formatDateFact(props.meeting.start_time, { locale: getActiveLanguage() });
+
+  return [isNear ? relative : null, formatMeetingTimeOnly(props.meeting)].filter(Boolean).join(' · ');
+});
 const meetingStatus = computed(() => props.completion.status === null ? undefined : meetingCompletionStatuses[props.completion.status]);
 // The folder needs an institution with a padalinys; without one there is nowhere to upload.
 const canUploadFiles = computed(() => props.abilities.update && !!props.meeting.sharepointPath);
@@ -342,11 +379,9 @@ const openAgendaSheet = (mode: AddAgendaMode) => {
   showAgendaSheet.value = true;
 };
 
-// Read-only by default; toggled on to add/reorder/delete agenda items
-const agendaEditing = ref(false);
-
 const tabs = computed(() => [
-  { value: 'agenda', label: $t('Darbotvarkė'), count: props.meeting.agenda_items?.length },
+  // A filled agenda draws its own section header.
+  { value: 'agenda', label: $t('Darbotvarkė'), count: props.meeting.agenda_items?.length, hideHeading: props.meeting.agenda_items.length > 0 },
   ...(props.readOnly ? [] : panelTabs.value),
 ]);
 
@@ -390,31 +425,27 @@ watch(currentTab, (newTab) => {
   storedTab.value = newTab;
 });
 
-/** The rows below mark which items these are, so the header only counts them. */
+/** The card shows no status word, so this reads on its own; the rows below mark which items are counted. */
 const statusDetail = computed(() => {
-  const incomplete = props.completion.missingActions.filter(isAgendaItemAction).length;
+  if (props.completion.status === 'complete') return $t('meetings.completion.agenda_complete');
+  if (props.completion.status !== 'incomplete') return null;
 
-  return incomplete ? $t('meetings.completion.items_missing', { count: String(incomplete) }) : null;
+  const incomplete = new Set(props.completion.missingActions.filter(isAgendaItemAction).map(action => action.agenda_item_id)).size;
+
+  return incomplete
+    ? $tChoice('meetings.completion.items_missing', incomplete, { count: String(incomplete) })
+    : $t('meetings.completion.agenda_incomplete');
 });
 
+const soleInstitution = computed(() => props.meeting.institutions.length === 1 ? props.meeting.institutions[0] : undefined);
+const institutionIcon = getEntityTypeDefinition(ModelEnum.INSTITUTION)?.icon;
+
 const recordFacts = computed<RecordFact[]>(() => [
-  {
-    key: 'time',
-    size: 'short',
-    label: $t('Laikas'),
-    value: [meetingRelativeTime.value, meetingTimeLabel.value].filter(Boolean).join(' · '),
-  },
-  ...(isPastMeeting.value
-    ? [{
-        key: 'protocol',
-        size: 'short' as const,
-        label: $t('meetings.record.protocol'),
-        value: hasProtocol.value ? $t('Įkeltas') : $t('Neįkeltas'),
-      }]
-    : []),
-  { key: 'visibility', label: $t('Matomumas'), tone: isShownPublicly(props.publicVisibility) ? 'success' : 'neutral', value: meetingVisibilityLabel(props.publicVisibility) },
-  { key: 'people', label: $t('Atstovai') },
-  { key: 'institution', size: 'long', label: $t('Institucija') },
+  ...(timeFact.value ? [{ key: 'time', size: 'short' as const, label: $t('Laikas'), icon: Clock, value: timeFact.value }] : []),
+  { key: 'visibility', label: $t('Matomumas'), tone: shownPublicly.value ? 'success' : 'neutral', value: meetingVisibilityLabel(props.publicVisibility) },
+  ...(props.representatives.length ? [{ key: 'people', label: $t('Atstovai') }] : []),
+  // The title names and links a sole institution.
+  ...(soleInstitution.value ? [] : [{ key: 'institution', size: 'long' as const, label: $t('Institucija') }]),
 ]);
 
 const primaryAction = computed<RecordAction | undefined>(() => {
@@ -432,10 +463,6 @@ const primaryAction = computed<RecordAction | undefined>(() => {
 
 const overflowActions = computed<RecordAction[]>(() => {
   const actions: RecordAction[] = [];
-
-  if (props.abilities.update && primaryAction.value?.key !== 'edit') {
-    actions.push({ key: 'edit', label: $t('Redaguoti posėdį'), icon: Edit });
-  }
 
   if (props.abilities.attachInstitution) {
     actions.push({ key: 'attach-institution', label: $t('Pridėti instituciją'), icon: Link2 });
@@ -492,7 +519,6 @@ onMounted(() => {
   if (urlAction === 'add' || urlAction === 'add-bulk') {
     currentTab.value = 'agenda';
     setTimeout(() => {
-      agendaEditing.value = true;
       openAgendaSheet(urlAction === 'add-bulk' ? 'paste' : 'lines');
       if (typeof window !== 'undefined') {
         const url = new URL(window.location.href);
@@ -507,7 +533,7 @@ onMounted(() => {
 const mainInstitution: MeetingInstitution | string
   = props.meeting.institutions?.[0] ?? 'Be institucijos';
 
-const meetingTitle = computed(() => {
+const titleParts = computed(() => {
   const locale = getActiveLanguage() === 'en' ? LocaleEnum.EN : LocaleEnum.LT;
   const datePart = formatMeetingDateTime(props.meeting, {
     year: 'numeric',
@@ -516,14 +542,21 @@ const meetingTitle = computed(() => {
   }, locale);
   const noun = props.meeting.title_noun ?? $t('posėdis');
 
-  if ((props.meeting.institutions?.length ?? 0) > 1) return `${datePart} ${noun}`;
+  const name = getTranslatedValue(soleInstitution.value?.name, locale);
 
-  const institution = props.meeting.institutions?.[0];
-  const name = getTranslatedValue(institution?.name, locale);
-  const institutionName = locale === LocaleEnum.LT ? genitivizeEveryWord(name) : name;
-
-  return [datePart, institutionName, noun].filter(Boolean).join(' ');
+  return {
+    before: datePart,
+    institution: soleInstitution.value && name
+      ? { id: soleInstitution.value.id, name: locale === LocaleEnum.LT ? genitivizeEveryWord(name) : name }
+      : null,
+    after: noun,
+  };
 });
+
+const meetingTitle = computed(() => [titleParts.value.before, titleParts.value.institution?.name, titleParts.value.after].filter(Boolean).join(' '));
+
+/** Underlined only: brand in a headline would compete with the primary action. */
+const INSTITUTION_LINK_CLASS = 'underline decoration-foreground/40 decoration-1 underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 watch(() => props.meeting.id, () => enterMeeting({
   ...props.meeting,
@@ -546,7 +579,6 @@ const handleDetachInstitution = (institutionId: string) => {
 const handleMissingAction = (action: MeetingMissingAction) => {
   if (action.type === 'agenda_missing') {
     currentTab.value = 'agenda';
-    agendaEditing.value = true;
     openAgendaSheet('paste');
     return;
   }

@@ -383,7 +383,7 @@ describe('RecordPage', () => {
     expect(triggers[1]).toContain('md:hidden');
   });
 
-  it('shows a section icon and the neighbours\' labels beside ‹ ›', () => {
+  it('shows a section icon', () => {
     const wrapper = mount(RecordPage, {
       props: {
         title: 'Senato posėdis',
@@ -393,23 +393,12 @@ describe('RecordPage', () => {
           { value: 'files', label: 'Failai' },
           { value: 'tasks', label: 'Užduotys' },
         ],
-        navigation: {
-          position: 2,
-          total: 3,
-          previousHref: '/previous',
-          nextHref: '/next',
-          previousLabel: '04-15',
-          nextLabel: '06-10',
-          previousAriaLabel: 'Ankstesnis posėdis: 2026 m. balandžio 15 d.',
-        },
       },
       global: { stubs: commonStubs },
     });
 
     expect(wrapper.findAll('[role="tab"]')[0]!.find('svg').exists()).toBe(true);
     expect(wrapper.findAll('[role="tab"]')[1]!.find('svg').exists()).toBe(false);
-    expect(wrapper.find('button[aria-label="Ankstesnis posėdis: 2026 m. balandžio 15 d."]').text()).toBe('04-15');
-    expect(wrapper.find('button[aria-label="Kitas įrašas"]').text()).toBe('06-10');
   });
 
   it('folds a title longer than three lines behind a toggle', async () => {
