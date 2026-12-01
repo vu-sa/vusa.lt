@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { effectScope, ref } from 'vue';
+import { effectScope, ref, type MaybeRefOrGetter } from 'vue';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { router as mockRouter } from '@/mocks/inertia.mock';
@@ -21,13 +21,13 @@ const respond = (items: unknown[] = []) => vi.fn().mockResolvedValue({
   json: async () => ({ success: true, data: { items, total: items.length, per_page: 20, current_page: 1, last_page: 1 } }),
 });
 
-function makeSource() {
+function makeSource(sourceFacets: MaybeRefOrGetter<DatabaseFacetDefinition[]> = facets) {
   return useDatabaseCollectionSource({
     endpoint: '/api/v1/admin/reservations',
     initial: { items: [], total: 0, perPage: 20, currentPage: 1, lastPage: 1 },
     sortOptions: [],
     defaultSort: 'start_time:desc',
-    facets,
+    facets: sourceFacets,
   });
 }
 
@@ -86,6 +86,33 @@ describe('useDatabaseCollectionSource filters', () => {
     expect(source.filters.value).toEqual({ state: ['lent'] });
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(lastUrl(fetchMock).searchParams.getAll('state[]')).toEqual(['lent']);
+  });
+
+  it('relabels its filters when translations load after the page mounts', () => {
+    window.history.replaceState({}, '', '/mano/reservations?state=lent');
+    const label = ref('reservations.state');
+    const source = makeSource(() => facets.map(facet => ({ ...facet, label: label.value })));
+
+    label.value = 'Būsena';
+
+    expect(source.chips.value.map(chip => chip.label)).toEqual(['Būsena: Išduota']);
+    expect(source.facets.value.map(facet => facet.label)).toEqual(['Būsena', 'Būsena']);
+  });
+
+  it('does not come back to a filter that asks to be forgotten', async () => {
+    stubGlobal('fetch', respond());
+    const withForgotten = facets.map(facet => ({ ...facet, forget: facet.field === 'scope' }));
+    const source = makeSource(withForgotten);
+    source.setFilter('scope', 'mine');
+    source.setFilter('state', ['lent']);
+    await vi.waitFor(() => expect(window.location.search).toContain('state=lent'));
+    expect(window.location.search).toContain('scope=mine');
+
+    window.history.replaceState({}, '', '/mano/reservations');
+    expect(makeSource(withForgotten).filters.value).toEqual({ state: ['lent'] });
+
+    window.history.replaceState({}, '', '/mano/reservations?scope=mine');
+    expect(makeSource(withForgotten).filters.value).toEqual({ scope: 'mine' });
   });
 
   it.each(['state=lent', 'search=Jonas', 'sort=name:asc', ''])('refreshes cached rows for %s on history navigation and removes its listener on disposal', async (query) => {

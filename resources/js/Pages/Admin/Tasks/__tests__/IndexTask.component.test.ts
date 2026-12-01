@@ -34,7 +34,7 @@ const task = (overrides: Partial<TaskDisplayData> = {}): TaskDisplayData => ({
   ...overrides,
 });
 
-const counts = { pending: 4, overdue: 2, auto: 1, assigned: 3, completed: 5 };
+const counts = { pending: 4, overdue: 2, auto: 1, assigned: 3, completed: 5, past_terms: 0 };
 
 const mountPage = (props: Record<string, unknown> = {}) => mount(IndexTask, {
   props: {
@@ -66,6 +66,24 @@ describe('IndexTask', () => {
       'tasks.collection.completed · 5',
     ]);
     expect(quickFilterLabels(mountPage({ scope: 'tenant' }))).toContain('tasks.collection.assigned_to_me · 3');
+  });
+
+  it('offers tasks of previous terms only on the personal list, and only when there are any', async () => {
+    const taskCounts = { ...counts, past_terms: 3 };
+    const label = 'tasks.collection.past_terms · 3';
+
+    expect(quickFilterLabels(mountPage()).join()).not.toContain('past_terms');
+    expect(quickFilterLabels(mountPage({ scope: 'tenant', taskCounts }))).not.toContain(label);
+
+    const wrapper = mountPage({ taskCounts });
+    expect(quickFilterLabels(wrapper)).toContain(label);
+
+    const collection = wrapper.findComponent(CollectionPageStub);
+    const source = collection.props('source') as { filters: { value: Record<string, unknown> } };
+    expect(source.filters.value.past_terms).toBeUndefined();
+    collection.vm.$emit('quickFilter', 'past_terms');
+    expect(source.filters.value.past_terms).toBe('1');
+    wrapper.unmount();
   });
 
   it('offers a padalinys filter only in the padalinys scope, and only with more than one to choose from', () => {

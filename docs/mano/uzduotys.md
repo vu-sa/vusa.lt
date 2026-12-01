@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Užduotys
-last_reviewed: 2026-11-27
+last_reviewed: 2026-12-01
 tests:
   - tests/Feature/Tasks/TaskProgressTest.php
   - tests/Browser/VisakOverviewPagesTest.php
@@ -10,6 +10,7 @@ tests:
   - tests/Feature/Tasks/TaskDeletionTest.php
   - tests/Feature/Tasks/TaskControllerAuthorizationTest.php
   - tests/Feature/Tasks/TaskNotificationAudienceTest.php
+  - tests/Feature/Tasks/CancelOwnerlessTasksTest.php
   - tests/Feature/Tasks/RepopulateInstitutionTasksTest.php
   - tests/Feature/Tasks/Handlers/PeriodicityGapTaskHandlerTest.php
   - tests/Feature/Tasks/Subscribers/MeetingTaskSubscriberTest.php
@@ -55,7 +56,7 @@ būdu negalima.
 | Užduotis | Kada sukuriama | Kam | Terminas | Kada užbaigiama |
 |---|---|---|---|---|
 | **Sukurti posėdžio darbotvarkės klausimus** | Užregistravus posėdį be darbotvarkės | Institucijos atstovams | 3 d. po posėdžio | Sukūrus pirmą darbotvarkės klausimą |
-| **Užpildyti darbotvarkės klausimų informaciją** | Užregistravus posėdį su darbotvarke | Institucijos atstovams | Posėdžio diena | Užpildžius visus klausimus. Eiga rodoma, pvz., „2 iš 3“ |
+| **Užpildyti darbotvarkės klausimų informaciją** | Užregistravus posėdį su darbotvarke | Institucijos atstovams | 7 d. po posėdžio | Užpildžius visus klausimus. Eiga rodoma, pvz., „2 iš 3“ |
 | **Pranešti apie veiklą: …** | Kasdien 10.00, kai institucijai artėja arba jau praėjo posėdžių [periodiškumo](/visak/apzvalga#busenos) terminas | Institucijos atstovams | Savaitė po to, kai institucija pradeda vėluoti; atostogų dienos neskaičiuojamos | Užregistravus posėdį arba pranešus apie veiklą |
 | **Rezervacijos tvirtinimas** | Pateikus rezervaciją | Rezervacijų administravimo paskirties turėtojams; nebaigta peržiūra perduodama dabartiniams nariams | Jei tvirtinimo eigoje nustatytas | Priėmus sprendimą. Plačiau – [Rezervacijos](/rezervacijos/rezervacijos#pranesimai) |
 | **Atsiimti / Grąžinti rezervacijos išteklius** | Patvirtinus / išdavus išteklių | Rezervacijos teikėjams | Atsiėmimo / grąžinimo laikas | Atsiėmus / grąžinus visus išteklius |
@@ -69,7 +70,26 @@ tik praėjus kiekvieno gavėjo terminui, ne vos sukūrus užduotį, ir ne dažni
 apie tą pačią instituciją. Atostogų dienos neskaičiuojamos. Kol periodiškumo užduotis atvira, jos
 atsakingieji kasdien atnaujinami pagal dabartinius institucijos atstovus ar sekretorius.
 
+### Ankstesnių kadencijų užduotys {#ankstesnes-kadencijos}
+
+<ChangelogNote date="2026-12-01" title="Ankstesnių kadencijų užduotys">
+
+Automatinė posėdžio ar institucijos užduotis laikoma ankstesnės kadencijos užduotimi, kai jos
+atsakingasis toje institucijoje nebeina pareigų ir nėra dabartinės kadencijos sekretorius. Ji
+nerodoma Pradžioje, neįskaičiuojama į meniu skaičių ir įprastą sąrašą, bet ją galima rasti pasirinkus
+filtrą **Ankstesnių kadencijų**. Pratęsus pareigas, užduotis grįžta į įprastą sąrašą.
+
+</ChangelogNote>
+
+Jei posėdis bendras kelioms institucijoms, užduotis lieka įprastame sąraše, kol pareigos einamos bent
+vienoje iš jų. Rankinės ir rezervacijų užduotys pasibaigus pareigoms nepasikeičia. Institucijos,
+posėdžio ir [suvestinės](/visak/uzduociu-suvestine) užduočių sąrašuose matomos visos užduotys.
+
 ### Atšauktos užduotys {#atsauktos}
+
+Posėdžio darbotvarkės užduotis **atšaukiama**, kai nė vienas jos atsakingasis toje institucijoje
+nebeina pareigų ir nėra jos sekretorius: pareigos baigėsi daugiau nei prieš 30 dienų, o naujos
+neprasidės. Tikrinama kasdien. Posėdį vis tiek galima užpildyti, bet nauja užduotis jam nebekuriama.
 
 Periodiškumo užduotis **atšaukiama**, kai ji nebeaktuali, nors niekas jos neatliko:
 
@@ -77,9 +97,9 @@ Periodiškumo užduotis **atšaukiama**, kai ji nebeaktuali, nors niekas jos nea
 - institucija pažymėta kaip neveikianti.
 
 Atšaukta užduotis dingsta iš neatliktų, joje rodoma žymė **Atšaukta**, o atstovų rodikliuose ji
-neskaičiuojama nei kaip atlikta, nei kaip neatlikta. Apie atšaukimą niekam nepranešama, o jos
-neatsakyti klausimai „Ar vyko posėdis?“ nebegalioja. Kai naujiems atstovams terminas artės, bus
-sukurta nauja užduotis – jau jiems.
+neskaičiuojama nei kaip atlikta, nei kaip neatlikta. Apie atšaukimą niekam nepranešama. Periodiškumo
+užduoties neatsakyti klausimai „Ar vyko posėdis?“ nebegalioja, o kai naujiems atstovams terminas
+artės, bus sukurta nauja užduotis – jau jiems.
 
 Pavyzdys ir bendros rankinių bei automatinių užklausų sąlygos – [Institucijų gide](/visak/institucijos#paklausti).
 
@@ -97,7 +117,8 @@ užduoties informacija), **lentelė** arba **eilutės**.
 
 - **Greitieji filtrai**: **Vėluoja**, **Automatinės**, **Atliktos**. Šalia filtro rodomas užduočių
   skaičius, jei jis didesnis už 0. Skaičiai skaičiuojami iš visų tavo užduočių, nepaisant kitų
-  pasirinktų filtrų.
+  pasirinktų filtrų. **Ankstesnių kadencijų** rodomas tik savo sąraše ir tik turint
+  [tokių užduočių](#ankstesnes-kadencijos).
 - **Būsena**: pagal nutylėjimą rodomos tik **neatliktos**. Galima pasirinkti **atliktas** arba **visas**.
 - **Tipas**: posėdžio, rezervacijos ar institucijos užduotys.
 - **Paieška** pagal pavadinimą.
@@ -156,8 +177,8 @@ institucijai užduoties sukurti negalima.
 | Pirmadieniais 14.30, jei per savaitę atsirado naujų vėluojančių užduočių arba po ankstesnio priminimo praėjo 4 savaitės | Žmonės, turintys vėluojančių užduočių | Priminimą apie vėluojančias užduotis, kuris numatytai įtraukiamas į pranešimų suvestinę |
 
 Automatinių posėdžio ir institucijos užduočių priminimai siunčiami tik tiems atsakingiems, kurie
-vis dar eina pareigas toje institucijoje. Pasibaigus kadencijai užduotis lieka, bet priminimų
-nebėra. Rankinės užduoties priminimus gauna visi, kuriuos priskyrė žmogus.
+vis dar eina pareigas toje institucijoje. [Ankstesnių kadencijų](#ankstesnes-kadencijos) užduočių
+priminimai nesiunčiami. Rankinės užduoties priminimus gauna visi, kuriuos priskyrė žmogus.
 
 ## Techninė informacija {#technine-informacija}
 
@@ -172,6 +193,8 @@ nebėra. Rankinės užduoties priminimus gauna visi, kuriuos priskyrė žmogus.
   (`TaskPolicy::update`). Ištrinti – `tasks.delete.{*|padalinys|own}`, automatines taip pat
   (`Task::isDeletableBy`). `.own` (tavo pareigybių bendradarbių užduotys) nė vienai standartinei
   rolei nepriskiriama.
+- Ankstesnių kadencijų užduotys – `Task::fromPastTermOf()`, filtras `past_terms`. Darbotvarkės užduotis
+  be dabartinių atsakingųjų atšaukia `tasks:cancel-ownerless` (kasdien 9.45).
 - Periodiškumo užduotis kuria `tasks:repopulate institution` (kasdien 10.00). Atšaukimas –
   `BaseTaskHandler::cancel()`: nustatomi ir `completed_at`, ir `cancelled_at`, todėl visos atvirų
   užduočių užklausos jos nebemato, o `RepStatisticsScope::tasks()` ją praleidžia. Priminimus

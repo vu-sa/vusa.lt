@@ -109,6 +109,11 @@ Schedule::command('notifications:task-overdue-reminders')
     ->weeklyOn(1, '14:30')
     ->name('task-overdue-reminders');
 
+Schedule::command('tasks:cancel-ownerless')
+    ->dailyAt('09:45')
+    ->name('cancel-ownerless-agenda-tasks')
+    ->withoutOverlapping();
+
 // Periodicity gap tasks - runs daily at 10 AM to create tasks for institutions approaching their
 // meeting periodicity threshold, and to ask "Ar vyko posėdis?" once they are overdue
 Schedule::command('tasks:repopulate institution')
