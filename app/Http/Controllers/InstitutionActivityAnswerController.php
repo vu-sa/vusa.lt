@@ -28,15 +28,15 @@ class InstitutionActivityAnswerController extends Controller
         if ($activityRequest->institution === null || $activityRequest->recipient === null || $activityRequest->expires_at->isPast()) {
             return view('activity-answers.unavailable');
         }
-        app()->setLocale(in_array($activityRequest->locale, ['lt', 'en'], true) ? $activityRequest->locale : app()->getLocale());
+        app()->setLocale($activityRequest->pageLocale());
 
+        $isMissing = $activityRequest->campaign_type === InstitutionActivityCampaign::MissingMeetings;
         $knownMeetings = $activityRequest->institution->meetings()
-            ->with(['agendaItems.votes', 'institutions.types'])
+            ->when($isMissing, fn ($query) => $query->with(['agendaItems.votes', 'institutions.types']))
             ->whereDate('start_time', '>=', $activityRequest->period_start)
             ->whereDate('start_time', '<=', $activityRequest->periodEnd())
             ->orderBy('start_time')
             ->get();
-        $isMissing = $activityRequest->campaign_type === InstitutionActivityCampaign::MissingMeetings;
         $incompleteMeetings = $isMissing
             ? $knownMeetings->reject(fn (Meeting $meeting): bool => $completion->calculate($meeting) === 'complete')->values()
             : collect();

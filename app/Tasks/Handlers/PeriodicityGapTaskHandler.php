@@ -71,13 +71,13 @@ class PeriodicityGapTaskHandler extends BaseTaskHandler
 
         $this->complete($task, $reason);
 
-        // Activity questions stay open while part of their period is unreported; record-completion
-        // questions stay open while any meeting in their period still has an unfinished agenda.
+        // Questions stay open while the answer would still add something: an unreported part of the period
+        // or, for records, an unfinished agenda or an unreported time after the last meeting.
         $open = InstitutionActivityRequest::query()->open()->where('task_id', $task->id)->with('institution')->get();
         $open->where('campaign_type', InstitutionActivityCampaign::MissingMeetings)
             ->loadMissing(['institution.meetings.agendaItems.votes', 'institution.meetings.institutions.types']);
         $closable = $open->filter(fn (InstitutionActivityRequest $request): bool => $request->campaign_type === InstitutionActivityCampaign::MissingMeetings
-            ? $request->incompleteMeetings()->isEmpty()
+            ? $request->incompleteMeetings()->isEmpty() && $request->uncoveredAfterLastMeeting() === []
             : $request->uncoveredPeriods() === []);
         InstitutionActivityRequest::query()->whereKey($closable->modelKeys())
             ->update(['resolved_at' => now(), 'resolution_source' => 'task_completed']);

@@ -394,7 +394,7 @@ test('missing meetings page shows completed meetings alongside incomplete ones a
         ->and($config['refreshUrl'])->toBeNull();
 });
 
-test('answering met with several meetings links every recorded meeting and any remaining incomplete ones', function (): void {
+test('answering met with several meetings links the ones whose agendas are still missing', function (): void {
     $this->activityRequest->update(['campaign_type' => 'missing_meetings', 'period_end' => today()]);
     $earlier = app(RecordMeeting::class)->execute($this->institution, now()->subWeeks(2));
     $this->post($this->activityRequest->submitUrl(), ['answer' => 'met', 'meetings' => [
@@ -407,8 +407,59 @@ test('answering met with several meetings links every recorded meeting and any r
         ->assertSee(route('meetings.show', $earlier));
     foreach ($this->activityRequest->fresh()->meetings as $recorded) {
         $response->assertSee(route('meetings.show', $recorded));
+        AgendaItem::factory()->create(['meeting_id' => $recorded->id, 'type' => 'informational']);
     }
+
+    AgendaItem::factory()->create(['meeting_id' => $earlier->id, 'type' => 'informational']);
+    $this->get($this->activityRequest->answerUrl())->assertOk()
+        ->assertDontSee(__('activity_requests.add_agendas_hint'))
+        ->assertDontSee(__('activity_requests.add_agenda'));
 });
+
+test('someone who does not represent the institution is not asked to add its agendas', function (): void {
+    $this->activityRequest->update(['campaign_type' => 'missing_meetings', 'period_end' => today(), 'answer' => 'not_mine', 'answered_at' => now()]);
+    foreach ([1, 2] as $weeks) {
+        app(RecordMeeting::class)->execute($this->institution, now()->subWeeks($weeks));
+    }
+
+    $this->get($this->activityRequest->answerUrl())->assertOk()
+        ->assertDontSee(__('activity_requests.add_agendas_hint'));
+});
+
+test('activity pages never reveal how complete a meeting is', function (bool $answered): void {
+    $this->activityRequest->update(['period_end' => today()]);
+    $meetings = collect([1, 2])->map(fn (int $weeks): Meeting => Meeting::factory()->hasAttached($this->institution)->create(['start_time' => now()->subWeeks($weeks)]));
+    if ($answered) {
+        $this->activityRequest->meetings()->attach($meetings->pluck('id'));
+        $this->activityRequest->update(['answer' => 'met', 'answered_at' => now()]);
+    }
+
+    $response = $this->get($this->activityRequest->answerUrl())->assertOk()
+        ->assertSee(route('meetings.show', $meetings[0]))
+        ->assertDontSee(__('activity_requests.meeting_status.no_items'))
+        ->assertDontSee(__('activity_requests.add_agendas_hint'));
+    if ($answered) {
+        $response->assertSee(__('activity_requests.recorded_meetings_hint'));
+    }
+})->with(['open' => false, 'answered' => true]);
+
+test('reply errors use the language of the request, not of the session', function (): void {
+    $this->activityRequest->update(['locale' => 'en', 'period_end' => today()]);
+
+    $this->withSession(['lang' => 'lt'])->post($this->activityRequest->submitUrl(), ['answer' => 'not_met', 'until' => 'custom', 'until_custom' => ''])
+        ->assertSessionHasErrors(['until' => __('activity_requests.until.custom_required', locale: 'en')]);
+});
+
+test('a confirmed period closes a request without a fixed end only when it reaches today', function (int $endedDaysAgo, bool $open): void {
+    $this->activityRequest->update(['period_end' => today()->subDays($endedDaysAgo)]);
+    $legacy = InstitutionActivityRequest::factory()->create([
+        'institution_id' => $this->institution->id, 'period_start' => today()->subWeeks(2), 'period_end' => null, 'created_at' => today()->subDays(7),
+    ]);
+
+    app(AnswerInstitutionActivityRequest::class)->execute($this->activityRequest, InstitutionActivityAnswer::NotMet);
+
+    expect($legacy->fresh()->isOpen())->toBe($open);
+})->with(['ended earlier' => [5, true], 'reaches today' => [0, false]]);
 
 test('activity confirmation disables not_met when a meeting already exists in the period and labels sibling campaigns', function (): void {
     $meeting = Meeting::factory()->create(['start_time' => now()->subDay()]);

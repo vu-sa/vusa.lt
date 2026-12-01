@@ -20,9 +20,11 @@
     $recordedMeetings = $activityRequest->meetings->isNotEmpty()
         ? $activityRequest->meetings->sortBy('start_time')->values()
         : collect([$activityRequest->meeting])->filter();
-    $postAnswerMeetings = $missing
-        ? $recordedMeetings->merge($incompleteMeetings)->unique('id')->sortBy('start_time')->values()
-        : $recordedMeetings;
+    $postAnswerMeetings = match (true) {
+        $activityRequest->answer === InstitutionActivityAnswer::NotMine => collect(),
+        $missing => $incompleteMeetings,
+        default => $recordedMeetings,
+    };
 
     $notMetHint = match (true) {
         $remaining === '' && $knownCheckIns->isNotEmpty() => __('activity_requests.not_met_already_covered_hint'),
@@ -68,14 +70,16 @@
                             {{ __('activity_requests.add_agenda') }} →
                         </a>
                     @elseif ($postAnswerMeetings->count() > 1)
-                        <p class="mt-3 text-sm text-muted-foreground">{{ __('activity_requests.add_agendas_hint') }}</p>
+                        <p class="mt-3 text-sm text-muted-foreground">{{ $missing ? __('activity_requests.add_agendas_hint') : __('activity_requests.recorded_meetings_hint') }}</p>
                         <ul class="mt-2 space-y-2">
                             @foreach ($postAnswerMeetings as $meeting)
                                 <li>
                                     <a class="flex min-h-11 items-center justify-between gap-3 border border-border px-3 py-2 text-sm hover:border-brand" href="{{ route('meetings.show', $meeting) }}">
                                         <span>
                                             <span class="font-medium text-foreground">{{ $meeting->start_time->toDateString() }}</span>
-                                            <span class="text-muted-foreground"> · {{ __('activity_requests.meeting_status.'.$meeting->completion_status) }}</span>
+                                            @if ($missing)
+                                                <span class="text-muted-foreground"> · {{ __('activity_requests.meeting_status.'.$meeting->completion_status) }}</span>
+                                            @endif
                                         </span>
                                         <span class="shrink-0 font-medium text-brand">{{ __('activity_requests.complete_in_mano') }} →</span>
                                     </a>
@@ -157,10 +161,7 @@
                         @foreach ($knownMeetings as $meeting)
                             <li>
                                 <a class="inline-flex min-h-11 items-center gap-2 text-brand underline-offset-4 hover:underline" href="{{ route('meetings.show', $meeting) }}">
-                                    <span>{{ __('activity_requests.history.meeting', ['date' => $meeting->start_time->toDateString()]) }}</span>
-                                    @if ($meeting->completion_status !== 'complete')
-                                        <span class="text-xs text-muted-foreground no-underline">({{ __('activity_requests.meeting_status.'.$meeting->completion_status) }})</span>
-                                    @endif
+                                    {{ __('activity_requests.history.meeting', ['date' => $meeting->start_time->toDateString()]) }}
                                 </a>
                             </li>
                         @endforeach

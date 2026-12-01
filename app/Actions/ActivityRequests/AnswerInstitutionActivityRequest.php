@@ -43,7 +43,7 @@ class AnswerInstitutionActivityRequest
 
             match ($answer) {
                 InstitutionActivityAnswer::Met => $this->recordMeetings($request, $institution, $meetings),
-                InstitutionActivityAnswer::NotMet, InstitutionActivityAnswer::Complete => $this->confirmPeriod($request, $institution, $answer, $known, $until),
+                InstitutionActivityAnswer::NotMet, InstitutionActivityAnswer::Complete => $this->confirmPeriod($request, $institution, $answer, $until),
                 InstitutionActivityAnswer::NotMine => null,
             };
 
@@ -109,23 +109,21 @@ class AnswerInstitutionActivityRequest
     /**
      * "Not met" / "records complete": check in the stretches nobody covered yet and close colleagues'
      * questions about the same period.
-     *
-     * @param  EloquentCollection<int, Meeting>  $known
      */
-    private function confirmPeriod(InstitutionActivityRequest $request, Institution $institution, InstitutionActivityAnswer $answer, EloquentCollection $known, ?Carbon $until): void
+    private function confirmPeriod(InstitutionActivityRequest $request, Institution $institution, InstitutionActivityAnswer $answer, ?Carbon $until): void
     {
-        $start = $request->period_start->copy();
         $end = $request->periodEnd();
-        // Complete records vouch for the time after the last meeting, not before it.
-        if ($answer === InstitutionActivityAnswer::Complete && $known->isNotEmpty()) {
-            $start = $known->first()->start_time->copy()->startOfDay()->addDay()->max($start);
+        $gaps = $answer === InstitutionActivityAnswer::Complete
+            ? $request->uncoveredAfterLastMeeting()
+            : $request->uncoveredPeriods(end: $until?->max($end));
+        foreach ($gaps as [$from, $to]) {
+            $this->recordGap($request, $from, $to);
         }
-        $this->recordUncoveredGap($request, $start, $answer === InstitutionActivityAnswer::NotMet ? $until?->max($end) : null);
 
         InstitutionActivityRequest::query()->open()->where('institution_id', $institution->id)
             ->where('campaign_type', $request->campaign_type)->whereKeyNot($request->id)
             ->whereDate('period_start', '>=', $request->period_start)
-            ->where(fn ($query) => $query->whereDate('period_end', '<=', $end)->orWhere(fn ($legacy) => $legacy->whereNull('period_end')->whereDate('created_at', '<=', $end)))
+            ->where(fn ($query) => $query->whereDate('period_end', '<=', $end)->when($end->gte(today()), fn ($reachesToday) => $reachesToday->orWhereNull('period_end')))
             ->update(['resolved_at' => now(), 'resolution_source' => 'confirmed_period', 'resolved_by_request_id' => $request->id]);
     }
 
@@ -134,13 +132,6 @@ class AnswerInstitutionActivityRequest
         $coordinators = $request->requestedBy !== null ? collect([$request->requestedBy]) : GetInstitutionManagers::execute($institution);
         $coordinators = $coordinators->reject(fn (User $user): bool => $user->is($request->recipient));
         Notification::send($coordinators, new InstitutionActivityNotMineNotification($request)->afterCommit());
-    }
-
-    private function recordUncoveredGap(InstitutionActivityRequest $request, Carbon $start, ?Carbon $until = null): void
-    {
-        foreach ($request->uncoveredPeriods($start, $until) as [$from, $to]) {
-            $this->recordGap($request, $from, $to);
-        }
     }
 
     private function recordGap(InstitutionActivityRequest $request, Carbon $start, Carbon $end): void

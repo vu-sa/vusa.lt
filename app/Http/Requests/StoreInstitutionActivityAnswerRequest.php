@@ -16,6 +16,10 @@ class StoreInstitutionActivityAnswerRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        /** @var InstitutionActivityRequest $activityRequest */
+        $activityRequest = $this->route('activityRequest');
+        app()->setLocale($activityRequest->pageLocale());
+
         if (! $this->has('meetings') && $this->filled('meeting_date')) {
             $this->merge(['meetings' => [['date' => $this->input('meeting_date'), 'type' => $this->input('meeting_type'), 'time' => $this->input('meeting_time')]]]);
         }

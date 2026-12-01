@@ -160,15 +160,15 @@
                 />
                 <input type="hidden" name="until_custom" :value="untilCustom">
               </template>
-              <p v-if="activeErrors.until" id="until-error" class="text-sm text-destructive">
-                {{ activeErrors.until }}
-              </p>
               <p class="text-xs text-muted-foreground">
                 {{ until.text.max_hint }}
               </p>
             </fieldset>
             <p v-else-if="until.plannedMeetingNote" class="text-xs text-muted-foreground" data-slot="planned-meeting-note">
               {{ until.plannedMeetingNote }}
+            </p>
+            <p v-if="activeErrors.until" id="until-error" role="alert" class="text-sm text-destructive">
+              {{ activeErrors.until }}
             </p>
           </template>
           <p v-if="activeErrors.answer" class="text-sm text-destructive">

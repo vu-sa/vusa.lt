@@ -104,7 +104,9 @@ describe('InstitutionActivityReply', () => {
       chosen: 'not_met',
       choices,
       until: { ...until, canExtend: false, plannedMeetingNote: 'A meeting is already planned on 2026-10-19.' },
+      errors: { until: 'Choose an earlier date.' },
     });
+    expect(nonExtendable.text().match(/Choose an earlier date\./g)).toHaveLength(1);
     expect(nonExtendable.find('fieldset').exists()).toBe(false);
     expect(nonExtendable.get('[data-slot=planned-meeting-note]').text()).toBe('A meeting is already planned on 2026-10-19.');
   });
