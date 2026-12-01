@@ -487,7 +487,10 @@ class RepopulateTasks extends Command
 
         // Build query - include past meetings if flag is set
         $query = Meeting::query()
-            ->withExists(['tasks as has_cancelled_agenda_task' => fn (Builder $tasks) => $tasks->cancelledAgenda()])
+            ->withExists(['tasks as has_cancelled_agenda_task' => function (Builder $tasks): void {
+                /** @var Builder<Task> $tasks */
+                $tasks->cancelledAgenda();
+            }])
             ->with(['institutions.tenant', 'institutions.types', 'agendaItems.votes']);
 
         if (! $includePast) {
@@ -509,11 +512,13 @@ class RepopulateTasks extends Command
                 continue;
             }
 
+            $hasCancelledAgendaTask = (bool) $meeting->getAttribute('has_cancelled_agenda_task');
+
             // Handle meetings without agenda items - need creation task
             if ($meeting->agendaItems->isEmpty()) {
                 $existingTask = $this->agendaCreationHandler->findExistingTask($meeting);
 
-                if ($existingTask || $meeting->has_cancelled_agenda_task) {
+                if ($existingTask || $hasCancelledAgendaTask) {
                     $skipped++;
 
                     continue;
@@ -539,7 +544,7 @@ class RepopulateTasks extends Command
                 // Has agenda items - check if completion task needed
                 $existingTask = $this->agendaCompletionHandler->findExistingTask($meeting);
 
-                if ($existingTask || $meeting->has_cancelled_agenda_task) {
+                if ($existingTask || $hasCancelledAgendaTask) {
                     // Resync so tasks written under older completion rules stop showing a stale percentage.
                     if ($existingTask && ! $dryRun) {
                         $this->agendaCompletionHandler->updateProgressForMeeting($meeting);

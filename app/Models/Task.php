@@ -123,6 +123,7 @@ class Task extends Model
                     ->whereDoesntHave('institutions', fn (Builder $institutions) => $institutions->withTrashed()
                         ->whereIn('institutions.id', $institutionIds)),
                 Institution::class => $taskable->withTrashed()->whereNotIn('institutions.id', $institutionIds),
+                default => throw new \LogicException("Unsupported past-term taskable type [{$type}]."),
             });
     }
 

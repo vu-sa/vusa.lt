@@ -15,6 +15,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\DB;
 
 #[Description('Cancel open agenda tasks whose assignees have left the meeting institutions')]
@@ -34,7 +35,7 @@ class CancelOwnerlessTasks extends Command
             ->whereNull('completed_at')
             ->whereNull('cancelled_at')
             ->with(['users:id', 'taskable' => fn (MorphTo $taskable) => $taskable->morphWith([
-                Meeting::class => ['institutions' => fn (BelongsToMany $institutions) => $institutions->withTrashed()],
+                Meeting::class => ['institutions' => fn (BelongsToMany $institutions) => $institutions->getQuery()->withoutGlobalScope(SoftDeletingScope::class)],
             ])]);
 
         $progress = $dryRun || $this->output->isVerbose() ? null : $this->output->createProgressBar($tasks->count());

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Support\MorphMap;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -27,7 +28,7 @@ final class HasNoCurrentAgendaAssignees
             return false;
         }
 
-        $meeting->loadMissing(['institutions' => fn (BelongsToMany $institutions) => $institutions->withTrashed()]);
+        $meeting->loadMissing(['institutions' => fn (BelongsToMany $institutions) => $institutions->getQuery()->withoutGlobalScope(SoftDeletingScope::class)]);
         if ($meeting->institutions->isEmpty()) {
             return false;
         }
