@@ -10,24 +10,20 @@
     :facts
     :sections
     :primary-action
+    :next-actions
     :overflow-actions
-    actions-beside-title
     @action="handleAction"
   >
     <template #subtitle>
       <span class="text-sm text-muted-foreground">{{ mailingList.address }}</span>
     </template>
 
-    <template v-if="can.update && !sources.length" #next-actions>
-      <RecordNextActions :actions="[{ key: 'sources', label: $t('mailing_lists.sources.add'), icon: Layers, run: showSources }]" />
-    </template>
-
     <template v-if="canView && (!mailmanConfigured || mailingList.last_sync_status === 'needs_review' || mailingList.last_sync_status === 'failed')" #alert>
-      <p class="rounded-lg border border-status-attention-border border-l-2 border-l-status-attention bg-status-attention-surface/75 px-4 py-3 text-sm backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface [.a11y-contrast_&]:backdrop-blur-none">
+      <RecordAlert :icon="TriangleAlert">
         {{ !mailmanConfigured ? $t('mailing_lists.not_configured') : mailingList.last_sync_status === 'failed'
           ? (mailingList.last_sync_error ?? $t('mailing_lists.messages.sync_failed'))
           : $t('mailing_lists.diff.needs_review') }}
-      </p>
+      </RecordAlert>
     </template>
 
     <template v-if="canView" #gavejai>
@@ -98,11 +94,11 @@
 import { onMounted, computed, ref, watch } from 'vue';
 import { Deferred, InfiniteScroll, router } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Copy, Hand, Layers, Pencil, RefreshCw } from '@lucide/vue';
+import { Copy, Hand, Layers, Pencil, RefreshCw, TriangleAlert } from '@lucide/vue';
 import { toast } from 'vue-sonner';
 
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { CollectionSkeleton, ConfirmDialog, RecordNextActions } from '@/Components/Patterns';
+import { CollectionSkeleton, ConfirmDialog, RecordAlert, type RecordNextAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { mailingListModes, mailingListSyncStatuses } from '@/Constants/statusIcons';
 import MailingListArchive from '@/Features/Admin/MailingLists/MailingListArchive.vue';
@@ -157,17 +153,17 @@ watch(() => props.diff?.preview_token, () => {
 const managed = computed(() => props.mailingList.mode === MailingListMode.Managed);
 
 const facts = computed<RecordFact[]>(() => [
-  { key: 'members', label: $t('mailing_lists.fields.members'), value: props.mailingList.member_count },
-  { key: 'tenant', label: $tChoice('entities.tenant.model', 1), value: props.mailingList.tenant?.shortname ?? '—' },
+  { key: 'members', size: 'short', label: $t('mailing_lists.fields.members'), value: props.mailingList.member_count },
+  { key: 'tenant', size: 'short', label: $tChoice('entities.tenant.model', 1), value: props.mailingList.tenant?.shortname ?? '—' },
   {
     key: 'last_post',
+    size: 'short',
     label: $t('mailing_lists.fields.last_post'),
     value: props.mailingList.last_post_at ? formatDate(props.mailingList.last_post_at) : '—',
   },
   ...(managed.value
     ? [{
         key: 'synced',
-        group: 'status' as const,
         label: $t('mailing_lists.fields.last_synced'),
         value: props.mailingList.last_synced_at ? formatNearDate(props.mailingList.last_synced_at) : '—',
         status: props.mailingList.last_sync_status ? mailingListSyncStatuses[props.mailingList.last_sync_status] : undefined,
@@ -179,6 +175,10 @@ const facts = computed<RecordFact[]>(() => [
     value: props.mailingList.archive_policy ? $t(`mailing_lists.archive_policies.${props.mailingList.archive_policy}`) : '—',
   },
 ]);
+
+const nextActions = computed<RecordNextAction[]>(() => (props.can.update && !props.sources.length
+  ? [{ key: 'sources', label: $t('mailing_lists.sources.add'), icon: Layers, run: showSources }]
+  : []));
 
 const sections = computed<RecordPageSection[]>(() => [
   ...(canView.value

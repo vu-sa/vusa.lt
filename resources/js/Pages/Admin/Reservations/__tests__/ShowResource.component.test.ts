@@ -20,13 +20,13 @@ beforeEach(() => {
 const stubs = {
   ...commonStubs,
   RecordPage: {
-    props: ['title', 'sections', 'facts', 'primaryAction', 'overflowActions'],
+    props: ['title', 'status', 'sections', 'facts', 'primaryAction', 'overflowActions'],
     emits: ['action'],
     template: `
       <div>
         <slot name="identity" />
         <h1>{{ title }}</h1>
-        <div data-testid="status">{{ facts.find(f => f.key === 'available')?.status?.role ?? '' }}</div>
+        <div data-testid="status">{{ status?.role ?? '' }}</div>
         <div data-testid="facts">{{ facts.map(f => f.key + '=' + (f.value ?? f.detail ?? '')).join('|') }}</div>
         <button v-if="primaryAction" data-testid="primary" @click="$emit('action', primaryAction.key)">{{ primaryAction.label }}</button>
         <button v-for="a in overflowActions" :key="a.key" :data-testid="'overflow-' + a.key" @click="$emit('action', a.key)">{{ a.label }}</button>
@@ -146,7 +146,7 @@ describe('ShowResource.vue', () => {
     const notice = wrapper.find('[data-testid="resource-overdue-alert"]');
 
     expect(notice.exists()).toBe(true);
-    expect(notice.classes()).toContain('border-l-status-attention');
+    expect(notice.attributes('data-tone')).toBe('attention');
     expect(wrapper.find('[data-testid="status"]').text()).toBe('');
     expect(wrapper.find('[data-slot="resource-booking-row"]').text()).not.toContain('overdue');
     expect(wrapper.find('[data-testid="primary"]').exists()).toBe(true);

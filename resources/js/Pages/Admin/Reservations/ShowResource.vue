@@ -4,11 +4,11 @@
       v-model:section="currentSection"
       :title="resource.name || $t('Be pavadinimo')"
       :entity-type="ModelEnum.RESOURCE"
+      :status
       :facts
       :sections
       :primary-action
       :overflow-actions
-      actions-beside-title
       @action="handleAction"
     >
       <!-- Without a photo there is no anchor: the eyebrow already names the type. -->
@@ -27,21 +27,14 @@
 
       <template #alert>
         <!-- The one place an overdue return is mentioned: it does not stop anyone reserving. -->
-        <div
+        <RecordAlert
           v-if="overdueLoans.length > 0"
-          class="flex items-start gap-3 rounded-lg border border-status-attention-border border-l-2 border-l-status-attention bg-status-attention-surface/75 px-4 py-3 text-sm backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface [.a11y-contrast_&]:backdrop-blur-none"
+          :icon="Clock"
+          :title="$tChoice('reservations.resource.overdue_notice', overdueLoans.length, { count: String(overdueLoans.length), date: overdueSince })"
           data-testid="resource-overdue-alert"
         >
-          <Clock class="mt-0.5 size-4 shrink-0 text-status-attention" aria-hidden="true" />
-          <div>
-            <p class="font-semibold text-foreground">
-              {{ $tChoice('reservations.resource.overdue_notice', overdueLoans.length, { count: String(overdueLoans.length), date: overdueSince }) }}
-            </p>
-            <p class="mt-0.5 text-muted-foreground">
-              {{ $t('reservations.resource.overdue_hint') }}
-            </p>
-          </div>
-        </div>
+          {{ $t('reservations.resource.overdue_hint') }}
+        </RecordAlert>
       </template>
 
       <template #availability>
@@ -163,7 +156,7 @@ import { capitalize, computed, ref, watch } from 'vue';
 import type { ImageData } from '@/Types/media';
 import MediaImage from '@/Components/Brand/MediaImage.vue';
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { ConfirmDialog, OverviewSection, OverviewStatusList } from '@/Components/Patterns';
+import { ConfirmDialog, OverviewSection, OverviewStatusList, RecordAlert } from '@/Components/Patterns';
 import ReservationCartBar from '@/Components/Reservations/ReservationCartBar.vue';
 import ResourceManagers from '@/Components/Reservations/ResourceManagers.vue';
 import ReservationCartSheet from '@/Components/Reservations/ReservationCartSheet.vue';
@@ -255,14 +248,11 @@ const status = computed<StatusPresentation | undefined>(() => {
 
 const facts = computed<RecordFact[]>(() => {
   const list: RecordFact[] = [
-    // A status (not reservable, all out) rides on the availability it explains; keep availability anchored left either way.
-    status.value
-      ? { key: 'available', group: 'status', label: $t('reservations.resource.available_now'), status: status.value, detail: `${props.availableNow} / ${props.resource.capacity}` }
-      : { key: 'available', group: 'status', label: $t('reservations.resource.available_now'), value: `${props.availableNow} / ${props.resource.capacity}` },
+    { key: 'available', size: 'short', label: $t('reservations.resource.available_now'), value: `${props.availableNow} / ${props.resource.capacity}` },
   ];
 
   if (props.resource.tenant) {
-    list.push({ key: 'tenant', label: $t('Padalinys'), value: props.resource.tenant.shortname });
+    list.push({ key: 'tenant', size: 'short', label: $t('Padalinys'), value: props.resource.tenant.shortname });
   }
 
   if (props.resource.category) {
@@ -270,14 +260,14 @@ const facts = computed<RecordFact[]>(() => {
   }
 
   if (props.resource.location) {
-    list.push({ key: 'location', label: $t('reservations.resource.location'), value: props.resource.location });
+    list.push({ key: 'location', size: 'long', label: $t('reservations.resource.location'), value: props.resource.location });
   }
 
   if (props.resource.identifier) {
     list.push({ key: 'identifier', label: $t('reservations.resource.identifier'), value: props.resource.identifier });
   }
 
-  list.push({ key: 'managers', label: $t('reservations.resource.managers') });
+  list.push({ key: 'managers', size: 'long', label: $t('reservations.resource.managers') });
 
   return list;
 });

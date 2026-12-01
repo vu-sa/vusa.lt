@@ -8,7 +8,6 @@
     :sections
     :primary-action
     :overflow-actions
-    actions-beside-title
     @action="handleAction"
   >
     <template #overview>

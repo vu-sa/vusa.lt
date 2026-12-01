@@ -6,18 +6,15 @@
     :title="goalTitle"
     :entity-type="ModelEnum.GOAL"
     :eyebrow-suffix="$t('goals.experimental')"
+    :status="goalStatuses[goal.status]"
     :facts
     :sections
     :primary-action
     :overflow-actions
-    actions-beside-title
     @action="handleAction"
   >
     <template v-if="goal.responsible_duty" #fact-duty>
-      <span
-        class="block truncate"
-        :title="[goal.responsible_duty.name, ...goal.responsible_duty.holders].join(' · ')"
-      >
+      <span>
         <Link :href="route('duties.show', goal.responsible_duty.id)" class="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
           <InflectedDutyName :name="goal.responsible_duty.name" />
         </Link>
@@ -187,11 +184,11 @@ const expectedResult = computed(() => translatedText(props.goal.expected_result,
 const evaluation = computed(() => translatedText(props.goal.evaluation, locale));
 
 const facts = computed<RecordFact[]>(() => [
-  { key: 'status', label: $t('Būsena'), status: goalStatuses[props.goal.status] },
-  { key: 'tenant', label: $tChoice('entities.tenant.model', 1), value: props.goal.tenant.shortname },
-  { key: 'cadence', label: $t('entities.goal.cadence'), value: props.goal.cadence?.label ?? '—' },
+  { key: 'tenant', size: 'short', label: $tChoice('entities.tenant.model', 1), value: props.goal.tenant.shortname },
+  { key: 'cadence', size: 'short', label: $t('entities.goal.cadence'), value: props.goal.cadence?.label ?? '—' },
   {
     key: 'duty',
+    size: 'long',
     label: $t('entities.goal.responsible_duty'),
     value: props.goal.responsible_duty
       ? [props.goal.responsible_duty.name, ...props.goal.responsible_duty.holders].join(' · ')

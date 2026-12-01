@@ -3,37 +3,28 @@
     section-layout="stacked"
     :title="supportRequest.title"
     entity-type="support_request"
+    :entity-label="capitalize($tChoice('entities.supportRequest.model', 1))"
     :facts
     :sections
     :primary-action
+    :next-actions
     :overflow-actions
-    actions-beside-title
     @action="handleAction"
   >
-    <template #alert>
-      <div
-        v-if="permissions.can_update_status || permissions.can_assign || permissions.can_manage_involved"
-        class="flex flex-wrap items-center gap-3 rounded-lg border border-border/80 bg-card/60 p-3 backdrop-blur-sm [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none"
-      >
-        <label v-if="permissions.can_update_status" class="flex items-center gap-2 text-sm font-medium">
-          {{ $t('Būsena') }}
-          <Select :model-value="statusValue" @update:model-value="changeStatus">
-            <SelectTrigger class="w-44"><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem v-for="status in availableStatuses" :key="status.value" :value="status.value">{{ status.label }}</SelectItem></SelectContent>
-          </Select>
-        </label>
-        <label v-if="permissions.can_assign" class="flex items-center gap-2 text-sm font-medium">
-          {{ $t('Priskirta') }}
-          <Select :model-value="supportRequest.assignedTo?.id ?? 'unassigned'" @update:model-value="assign">
-            <SelectTrigger class="w-52"><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem value="unassigned">{{ $t('Nepriskirta') }}</SelectItem><SelectItem v-for="assignee in assignees ?? []" :key="assignee.id" :value="assignee.id">{{ assignee.name }}</SelectItem></SelectContent>
-          </Select>
-        </label>
-        <Button v-if="permissions.can_manage_involved" variant="outline" voice="sentence" @click="openInvolvedSheet">
-          <UserPlus class="size-4" />
-          {{ $t('Susiję žmonės') }}
-        </Button>
-      </div>
+    <template #status>
+      <RecordStatusMenu
+        :label="$t('Būsena')"
+        :value="statusValue"
+        :options="statusOptions"
+        :editable="permissions.can_update_status"
+        @change="changeStatus"
+      />
+    </template>
+    <template v-if="permissions.can_assign" #fact-assignee>
+      <Select :model-value="supportRequest.assignedTo?.id ?? 'unassigned'" @update:model-value="assign">
+        <SelectTrigger class="h-8 w-full min-w-44 pointer-coarse:h-11" :aria-label="$t('Priskirta')"><SelectValue /></SelectTrigger>
+        <SelectContent><SelectItem value="unassigned">{{ $t('Nepriskirta') }}</SelectItem><SelectItem v-for="assignee in assignees ?? []" :key="assignee.id" :value="assignee.id">{{ assignee.name }}</SelectItem></SelectContent>
+      </Select>
     </template>
     <template #description>
       <div class="max-w-3xl space-y-6">
@@ -76,17 +67,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { capitalize, computed, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Edit, Trash2, UserPlus } from '@lucide/vue';
 
 import DiscussionPanel from '@/Components/Discussions/DiscussionPanel.vue';
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { ConfirmDialog, SheetForm } from '@/Components/Patterns';
+import { ConfirmDialog, RecordStatusMenu, SheetForm, type RecordNextAction } from '@/Components/Patterns';
 import InvolvedUsersPicker from '@/Components/SupportRequests/InvolvedUsersPicker.vue';
 import { supportRequestVisibility, supportRequestVisibilityLabel } from '@/Components/SupportRequests/visibility';
-import { Button } from '@/Components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { supportRequestStatuses } from '@/Constants/statusIcons';
 import type { SupportRequestStatus } from '@/Types/enums';
@@ -103,7 +93,6 @@ const props = defineProps<{
 }>();
 const deleteOpen = ref(false);
 const statusValue = computed(() => typeof props.supportRequest.status === 'object' ? props.supportRequest.status.value : props.supportRequest.status);
-const statusPresentation = computed(() => supportRequestStatuses[statusValue.value as SupportRequestStatus]);
 const page = usePage();
 const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');
 const visibilityValue = computed(() => {
@@ -114,14 +103,17 @@ const visibilityValue = computed(() => {
 const involvedUsers = computed(() => props.supportRequest.involved_users ?? []);
 const mentionablesKey = computed(() => [props.supportRequest.assigned_to, ...involvedUsers.value.map(user => user.id)].join(','));
 const creatorName = computed(() => props.supportRequest.creator?.name ?? props.supportRequest.reporter_name ?? $t('Svečias'));
+const statusOptions = computed(() => props.availableStatuses.map(({ value }) => ({ value, status: supportRequestStatuses[value as SupportRequestStatus] })));
+const nextActions = computed<RecordNextAction[]>(() => props.permissions.can_manage_involved
+  ? [{ key: 'involved', label: $t('Susiję žmonės'), icon: UserPlus, run: openInvolvedSheet }]
+  : []);
 const facts = computed<RecordFact[]>(() => [
-  { key: 'status', label: $t('Būsena'), status: statusPresentation.value },
+  { key: 'created', size: 'short', label: $t('Pateikta'), value: formatDate(props.supportRequest.created_at) },
+  { key: 'type', size: 'short', label: $t('Tipas'), value: typeof props.supportRequest.type?.name === 'string' ? props.supportRequest.type.name : props.supportRequest.type?.name?.[locale.value] ?? '—' },
   { key: 'creator', label: $t('Pateikė'), value: creatorName.value },
-  { key: 'created', label: $t('Pateikta'), value: formatDate(props.supportRequest.created_at) },
-  { key: 'visibility', label: $t('Matomumas'), value: visibilityValue.value },
   { key: 'assignee', label: $t('Priskirta'), value: props.supportRequest.assignedTo?.name ?? $t('Nepriskirta') },
-  ...(involvedUsers.value.length > 0 ? [{ key: 'involved', label: $t('Susiję žmonės'), value: involvedUsers.value.map(user => user.name).join(', ') }] : []),
-  { key: 'type', label: $t('Tipas'), value: typeof props.supportRequest.type?.name === 'string' ? props.supportRequest.type.name : props.supportRequest.type?.name?.[locale.value] ?? '—' },
+  { key: 'visibility', label: $t('Matomumas'), value: visibilityValue.value },
+  ...(involvedUsers.value.length > 0 ? [{ key: 'involved', size: 'long' as const, label: $t('Susiję žmonės'), value: involvedUsers.value.map(user => user.name).join(', ') }] : []),
 ]);
 const sections = computed<RecordPageSection[]>(() => [
   { value: 'description', label: $t('Aprašymas') },
