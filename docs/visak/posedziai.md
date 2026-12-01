@@ -54,7 +54,7 @@ sprendimas buvo palankus studentams.
 Posėdžių sąrašas pasiekiamas adresu `/mano/meetings`, o kiekvienas posėdis turi savo puslapį
 `/mano/meetings/{id}`.
 
-<DocScreenshot name="meeting-record" alt="Posėdžio puslapis: būsena „Neužpildyta“, matomumas, laikas, institucija, atstovai, protokolas ir ataskaita, nepilnų punktų sąrašas ir darbotvarkė" caption="Praėjęs posėdis: vienam darbotvarkės punktui dar trūksta informacijos." />
+<DocScreenshot name="meeting-record" alt="Posėdžio puslapis: būsena „Neužpildyta“, veiksmai, laikas, matomumas, atstovai, institucija ir darbotvarkė" caption="Praėjęs posėdis: vienam darbotvarkės punktui dar trūksta informacijos." />
 
 ## Susitarimai {#susitarimai}
 
@@ -155,11 +155,13 @@ Kada punktas laikomas užpildytu, aprašyta puslapyje
 [Darbotvarkės klausimai](/visak/darbotvarkes-klausimai#uzpildyta). Ta pati taisyklė taikoma
 būsenai, užpildymo užduočiai ir darbotvarkės klausimų sąrašo filtrui **Užpildymo būsena**.
 
-Po būsena rodoma **Nepilnų punktų: N** su nuorodomis į kiekvieną nepilną punktą.
+Šalia būsenos rodoma **Nepilnų punktų: N**, o patys punktai pažymėti darbotvarkėje. **Papildyti** atveria
+pirmąjį nepilną punktą.
 
 ### Po posėdžio: protokolas {#protokolas}
 
-Laukas **Po posėdžio** rodo, ar įkeltas posėdžio **protokolas** (SharePoint failas su tipu „Protokolai“).
+Praėjusio posėdžio laukas **Protokolas** rodo, ar įkeltas protokolas (SharePoint failas su tipu „Protokolai“).
+Jei jo nėra, galintys įkelti vietoj lauko mato veiksmą **Įkelti protokolą**.
 Ataskaita neprivaloma, todėl jos būsena nerodoma, bet failą su tipu „Ataskaitos“ galima įkelti.
 Abu įkeliami skirtuke **Failai** (žr. [Įrašų failai](/visak/failai)).
 

@@ -63,10 +63,10 @@ Sukūrus problemą, atveriamas jos puslapis, kuriame galima tęsti jos sprendimo
 | **Išspręsta** | Problema išspręsta |
 
 Išsprendimo data seka būseną: pažymėjus problemą **Išspręsta** be datos, įrašoma šiandienos data,
-o grąžinus į **Atvira** ar **Vykdoma** – data išvaloma. Tai galioja ir formoje, ir būsenos juostoje.
+o grąžinus į **Atvira** ar **Vykdoma** – data išvaloma. Tai galioja ir formoje, ir problemos puslapyje.
 Išsprendimo data negali būti ankstesnė už įvykio datą.
 
-Problemos puslapyje **Trukmė** rodo, kiek dienų problema atvira arba per kiek dienų ji išspręsta.
+Problemos puslapyje šalia būsenos rodoma, kiek dienų problema atvira arba per kiek dienų ji išspręsta.
 
 ### Kategorijos {#kategorijos}
 
@@ -133,7 +133,7 @@ Užregistravusio nario vardas lieka lauke **Sukūrė**.
 
 ### Keisti būseną {#busena}
 
-Problemos puslapyje būsenos juostoje spausk norimą būseną arba **⋯ → Pažymėti kaip**. Išsprendimo
+Problemos puslapyje spausk būseną po pavadinimu ir pasirink naują. Išsprendimo
 data užpildoma ar išvaloma automatiškai (žr. [Būsenos](#busenos)).
 
 ### Susieti su darbotvarkės klausimu {#susieti}

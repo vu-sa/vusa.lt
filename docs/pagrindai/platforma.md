@@ -253,7 +253,7 @@ savaitė rodomos kaip data (2026-09-19). Užduočių terminai skaičiuojami kale
 ## Spalvos, ženklai ir formos {#spalvos-zenklai-ir-formos}
 
 Mano VU SA turi atrodyti ramiai ir aiškiai: popieriaus spalvos fonas, tamsus tekstas, VU SA raudona
-(tamsioje temoje – gintarinė), kampai stačiakampiai, o sritis skiria plonos linijos, ne rėmeliai ir
+(tamsioje temoje – gintarinė), kampai beveik statūs, o sritis skiria plonos linijos, ne rėmeliai ir
 šešėliai. Kiekvienas ekranas pirmiausia atsako, *kas laukia tavęs*, ir tik tada – *kur gali eiti*.
 
 Spalva platformoje visada ką nors reiškia, o ką – nusako **forma**:
@@ -280,12 +280,23 @@ Raudona (VU SA spalva) niekada nereiškia būsenos, o būsenos spalva niekada n�
 
 Kai viskas gerai, ženkliuko dažniausiai nėra – rodoma tik tai, į ką verta atkreipti dėmesį.
 
+### Įrašo puslapis {#iraso-puslapis}
+
+<ChangelogNote date="2026-12-01" title="Būsena ir veiksmai vienoje vietoje">
+
+Įrašo (posėdžio, institucijos, pareigybės ir kt.) puslapis visur skaitomas ta pačia tvarka: pavadinimas,
+po juo – **būsena**, tada viena **veiksmų eilė**. Pirmas mygtukas – pagrindinis veiksmas, toliau – tai, ko
+įrašui dar reikia, **Pridėti** (neprivalomi papildymai) ir **⋯** su kitais veiksmais. Žemiau – pagrindinė
+informacija: kompiuteryje kortelėmis, telefone vienu sąrašu.
+
+</ChangelogNote>
+
 ### Didžiosios raidės ir kampai
 
 - **Didžiosiomis raidėmis** rašomi tik pagrindiniai kūrimo mygtukai, skilčių pavadinimai, formų laukų
   pavadinimai, virš antraščių esantys trumpi užrašai (pvz., „VISAK · POSĖDŽIAI“) ir skirtukai. Visi
   kiti mygtukai, filtrai ir būsenos rašomi įprastai.
-- **Kampai visada statūs.** Rėmelis aplink ką nors reiškia objektą, su kuriuo gali ką nors daryti;
+- **Kampai beveik statūs**, tik šiek tiek suapvalinti. Rėmelis aplink ką nors reiškia objektą, su kuriuo gali ką nors daryti;
   kortelių kortelėse nebūna.
 - **Grafikuose** (posėdžių ir pareigybių laiko juostose) tamsios juostos – tikri duomenys, pilkos –
   praeitis, gintarinės – tai, kas dar neišsaugota arba reikalauja dėmesio.
@@ -295,7 +306,7 @@ Kai viskas gerai, ženkliuko dažniausiai nėra – rodoma tik tai, į ką verta
 - Platforma pagal nutylėjimą atsidaro **šviesia tema**, net jei tavo įrenginys nustatytas tamsiai.
   Tamsią temą galima įjungti pasirinkus savo vardą → **Išvaizda → Tamsi tema**; pasirinkimas išsaugomas.
 - **Išvaizda → Prieinamumas** leidžia padidinti tekstą, paryškinti linijas ir pabraukti nuorodas.
-- Už lentelių ir kai kurių sąrašų žiemos fonas švelniai suliejamas. Įrašų skirtukų juosta skaidri, o įjungus didesnį kontrastą rodoma vientisu fonu.
+- Už lentelių, kai kurių sąrašų ir įrašų informacijos kortelių žiemos fonas švelniai suliejamas. Įrašų skirtukų juosta skaidri, o įjungus didesnį kontrastą rodoma vientisu fonu.
 - Telefone ir planšetėje galima atlikti tą patį, ką kompiuteryje: telefone mygtukas **Veiksmai** ir
   pranešimai persikelia į apatinę juostą, o niekas nepasiekiama tik užvedus pelę.
 - Klaviatūra: **?** parodo sparčiųjų klavišų sąrašą, **/** perkelia į sąrašo paiešką.
