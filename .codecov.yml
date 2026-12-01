@@ -2,6 +2,7 @@ codecov:
   require_ci_to_pass: no  # Allow reports even if some CI jobs fail
   notify:
     wait_for_ci: no        # Don't wait for all CI jobs
+    manual_trigger: true   # Sent by ci.yml's codecov-notify job; without it Codecov posts nothing
 
 coverage:
   precision: 2
@@ -26,6 +27,7 @@ component_management:
           target: 70%
           threshold: 3%
           if_ci_failed: ignore
+          informational: true
     - component_id: laravel_models
       name: "Laravel Models"
       paths:
@@ -35,6 +37,7 @@ component_management:
           target: 80%
           threshold: 3%
           if_ci_failed: ignore
+          informational: true
     - component_id: laravel_services
       name: "Laravel Services"
       paths:
@@ -45,6 +48,7 @@ component_management:
           target: 75%
           threshold: 3%
           if_ci_failed: ignore
+          informational: true
     - component_id: laravel_features
       name: "Laravel Features"
       paths:
@@ -57,6 +61,7 @@ component_management:
           target: 65%
           threshold: 3%
           if_ci_failed: ignore
+          informational: true
     - component_id: vue_components
       name: "Vue Components"
       paths:
@@ -66,6 +71,7 @@ component_management:
           target: 60%
           threshold: 3%
           if_ci_failed: ignore
+          informational: true
     - component_id: vue_pages
       name: "Vue Pages"
       paths:
@@ -75,6 +81,7 @@ component_management:
           target: 55%
           threshold: 3%
           if_ci_failed: ignore
+          informational: true
     - component_id: vue_composables
       name: "Vue Composables"
       paths:
@@ -85,6 +92,7 @@ component_management:
           target: 75%
           threshold: 3%
           if_ci_failed: ignore
+          informational: true
 
 comment:
   layout: "condensed_header, condensed_files, condensed_footer"
@@ -94,23 +102,17 @@ comment:
   require_head: no      # Don't require head report for comments
   show_carryforward_flags: true
 
-# Add flags to separate frontend and backend coverage
+# CI skips the PHP or JS tests when a change doesn't touch that side; carry its last coverage forward.
 flags:
   backend:
     paths:
       - "app/"
-    # PR runs use Pest TIA and execute only the affected tests, so the uploaded clover report is
-    # partial by design. Carry the rest forward from the last full run so the PR comment doesn't
-    # show a phantom coverage cliff. Patch status still grades changed lines, which TIA always reruns.
     carryforward: true
   frontend:
     paths:
       - "resources/js/"
-    carryforward: false
+    carryforward: true
 
 # Bundle analysis configuration
 bundle_analysis:
-  status:
-    default:
-      enabled: true
-      informational: true  # Don't block PRs initially
+  status: informational

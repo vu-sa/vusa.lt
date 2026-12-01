@@ -259,10 +259,12 @@ jobs:
       run: php artisan test --ci --shard=${{ matrix.shard }}/4 --parallel --coverage --coverage-clover ./coverage.xml --log-junit ./test-results.xml
 
     - name: Upload test results to Codecov
-      if: always()
-      uses: codecov/test-results-action@v1
+      if: ${{ !cancelled() }}
+      uses: codecov/codecov-action@v7
       with:
+        report_type: test_results
         files: ./test-results.xml
+        disable_search: true
       env:
         CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
@@ -315,10 +317,12 @@ jobs:
         fi
 
     - name: Upload test results to Codecov
-      if: always()
-      uses: codecov/test-results-action@v1
+      if: ${{ !cancelled() }}
+      uses: codecov/codecov-action@v7
       with:
+        report_type: test_results
         files: ./test-results.junit.xml
+        disable_search: true
       env:
         CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
@@ -329,6 +333,26 @@ jobs:
         files: ./coverage/clover.xml
         flags: frontend
         name: frontend-coverage
+      env:
+        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  # `.codecov.yml` sets manual_trigger, so Codecov reports once here instead of after the first shard.
+  # `setup` uploads the bundle report; waiting on it also covers runs that skip both test jobs.
+  codecov-notify:
+    needs: [changes, setup, php-tests, js-tests]
+    if: ${{ !cancelled() && needs.setup.result == 'success' }}
+    runs-on: ubuntu-latest
+    name: Codecov Notify
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Send Codecov notifications
+      uses: codecov/codecov-action@v7
+      with:
+        run_command: send-notifications
       env:
         CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
