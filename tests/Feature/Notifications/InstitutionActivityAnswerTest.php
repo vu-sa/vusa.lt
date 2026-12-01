@@ -4,7 +4,9 @@ use App\Actions\ActivityRequests\AnswerInstitutionActivityRequest;
 use App\Actions\ActivityRequests\GetInstitutionActivityRequestHistory;
 use App\Actions\RecordMeeting;
 use App\Enums\InstitutionActivityAnswer;
+use App\Enums\ResponsibilityPurpose;
 use App\Mail\NotificationDigest;
+use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\InstitutionActivityRequest;
 use App\Models\InstitutionCheckIn;
@@ -723,3 +725,25 @@ describe('no meetings until a later date', function (): void {
         expect(InstitutionCheckIn::query()->count())->toBe(0);
     });
 });
+
+test('the reply lists the last five meetings of the recipient term, including those before the asked period', function (bool $holdsDuty): void {
+    $this->travelTo('2026-11-20 12:00:00');
+    $this->activityRequest->update(['period_start' => '2026-11-10', 'period_end' => '2026-11-20', 'expires_at' => now()->addWeek(), 'locale' => 'lt']);
+    if ($holdsDuty) {
+        $duty = Duty::factory()->for($this->institution)->create();
+        grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+        $this->recipient->duties()->attach($duty, ['start_date' => '2026-09-01', 'end_date' => null]);
+    }
+    foreach (['2026-08-20', '2026-09-02', '2026-09-10', '2026-09-20', '2026-10-01', '2026-10-10', '2026-11-09', '2026-11-12', '2026-11-25'] as $date) {
+        Meeting::factory()->hasAttached($this->institution)->create(['start_time' => $date.' 14:00:00', 'type' => 'in-person']);
+    }
+
+    $response = $this->get($this->activityRequest->answerUrl())->assertOk();
+    preg_match('/<script type="application\/json" id="activity-reply-config">(.*?)<\/script>/s', $response->getContent(), $matches);
+    $config = json_decode($matches[1], true);
+
+    expect(array_column($config['recentMeetings'], 'date'))->toBe($holdsDuty
+        ? ['2026-11-12', '2026-11-09', '2026-10-10', '2026-10-01', '2026-09-20']
+        : ['2026-11-12'])
+        ->and($config['knownMeetings'])->toBe([['date' => '2026-11-12', 'detail' => '14:00 · Gyvas posėdis']]);
+})->with(['current representative' => true, 'no longer holds a duty' => false]);

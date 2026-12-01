@@ -26,6 +26,11 @@
         default => $recordedMeetings,
     };
 
+    $describeMeeting = fn ($meeting): array => [
+        'date' => $meeting->start_time->toDateString(),
+        'detail' => collect([$meeting->type?->isDateOnly() ? null : $meeting->start_time->format('H:i'), $meeting->type?->label(app()->getLocale())])->filter()->join(' · '),
+    ];
+
     $notMetHint = match (true) {
         $remaining === '' && $knownCheckIns->isNotEmpty() => __('activity_requests.not_met_already_covered_hint'),
         $remaining !== '' && $remaining !== $fullPeriod => __('activity_requests.not_met_uncovered_hint', ['institution' => $institution->name, 'periods' => $remaining]),
@@ -245,10 +250,11 @@
                         'choices' => $choices,
                         'refreshUrl' => $hasIncomplete ? $activityRequest->answerUrl() : null,
                         'types' => \App\Enums\MeetingType::toArray(app()->getLocale()),
-                        'text' => collect(['met_hint', 'known_meetings', 'meeting_date', 'meeting_time', 'meeting_type', 'remove_meeting', 'date_hint', 'meeting_time_hint', 'add_meeting', 'recheck_status'])
+                        'text' => collect(['met_hint', 'recent_meetings', 'no_recent_meetings', 'same_day_meeting', 'meeting_date', 'meeting_time', 'meeting_type', 'remove_meeting', 'date_hint', 'meeting_time_hint', 'add_meeting', 'recheck_status'])
                             ->mapWithKeys(fn ($key) => [$key => __('activity_requests.'.$key)])->all(),
                         'errors' => collect($errors->messages())->map(fn ($messages) => $messages[0])->all(),
-                        'knownDates' => $knownMeetings->map(fn ($meeting) => $meeting->start_time->toDateString())->all(),
+                        'knownMeetings' => $knownMeetings->map($describeMeeting)->values()->all(),
+                        'recentMeetings' => $recentMeetings->map($describeMeeting)->values()->all(),
                         'oldMeetings' => old('meetings', []),
                         'until' => [
                             'options' => $untilOptions,
@@ -292,6 +298,12 @@
                                     @csrf
                                     <input type="hidden" name="answer" value="{{ $choice['value'] }}">
                                     @if ($choice['value'] === 'met')
+                                        <p class="text-sm">{{ $recentMeetings->isEmpty() ? __('activity_requests.no_recent_meetings') : __('activity_requests.recent_meetings') }}</p>
+                                        <ul class="text-sm">
+                                            @foreach ($recentMeetings->map($describeMeeting) as $recent)
+                                                <li>{{ $recent['date'] }} · {{ $recent['detail'] }}</li>
+                                            @endforeach
+                                        </ul>
                                         @foreach (old('meetings', [['date' => '', 'type' => 'in-person', 'time' => '']]) as $index => $row)
                                             <label class="block text-sm">{{ __('activity_requests.meeting_date') }}
                                                 <input type="date" name="meetings[{{ $index }}][date]" value="{{ $row['date'] ?? '' }}" min="{{ $since }}" max="{{ $periodEnd }}" required class="{{ $inputClass }}">

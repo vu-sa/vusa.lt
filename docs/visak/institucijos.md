@@ -439,7 +439,9 @@ Nuorodos galioja **14 dienų**. Laiškas pradedamas pasisveikinimu vardu ir paai
 <DocScreenshot name="activity-request-email" narrow alt="Atstovui siunčiamas pranešimo el. laiškas su veiklos klausimu ir atsakymo mygtukais" caption="Pranešimo el. laiškas atstovui su pasirašytomis greitojo atsakymo nuorodomis." />
 
 - **Taip, vyko** – įrašomos vieno ar kelių posėdžių datos, formatai ir laikas. Sprendimui el. paštu
-  laiko nereikia. Užpildžius posėdį, atsiranda **Pridėti dar vieną posėdį**. Darbotvarkės pildomos prisijungus prie Mano VU SA.
+  laiko nereikia. Užpildžius posėdį, atsiranda **Pridėti dar vieną posėdį**.
+  Virš laukų rodomi iki penkių paskutinių atstovo kadencijos posėdžių, o pasirinkus dieną, kurią posėdis
+  jau užfiksuotas, apie tai įspėjama; įrašyti kitą tos dienos posėdį vis tiek galima. Darbotvarkės pildomos prisijungus prie Mano VU SA.
 - **Ne, nevyko** – veiklos užklausoje patvirtinama, kad visą nurodytą laikotarpį posėdžio nebuvo.
   Kaip ir [pranešime „Posėdžio nebuvo“](#posedzio-nebuvo), galima nurodyti, kad posėdžių nebus ir toliau:
   **Dar dvi savaites**, **Iki mėnesio pabaigos** arba iki pasirinktos datos, ne vėliau kaip po

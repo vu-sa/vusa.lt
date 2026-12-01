@@ -5,7 +5,9 @@ import InstitutionActivityReply, { type ActivityReplyChoice, type ActivityReplyU
 
 const baseText = {
   met_hint: 'Enter meeting details.',
-  known_meetings: 'Meetings already recorded',
+  recent_meetings: 'Latest recorded meetings of your term',
+  no_recent_meetings: 'No meetings yet.',
+  same_day_meeting: 'Already recorded on this day (:detail).',
   meeting_date: 'Date',
   meeting_time: 'Time',
   meeting_type: 'Format',
@@ -43,7 +45,8 @@ const mountReply = (overrides: Record<string, unknown> = {}) => mount(Institutio
     types: [{ value: 'in-person', label: 'In person' }, { value: 'email', label: 'Email' }],
     text: baseText,
     errors: {},
-    knownDates: [],
+    knownMeetings: [],
+    recentMeetings: [],
     oldMeetings: [],
     ...overrides,
   },
@@ -82,6 +85,23 @@ describe('InstitutionActivityReply', () => {
     ['a second row still empty', [{ date: '2026-09-10', type: 'email' }, {}], false],
   ])('offers another meeting only once every row is filled: %s', (_label, oldMeetings, offered) => {
     expect(mountReply({ chosen: 'met', oldMeetings }).find('[data-slot=add-meeting]').exists()).toBe(offered);
+  });
+
+  it('warns about a meeting recorded on the same day without blocking the reply', () => {
+    const wrapper = mountReply({
+      chosen: 'met',
+      knownMeetings: [{ date: '2026-09-10', detail: '14:00 · In person' }, { date: '2026-09-12', detail: 'Email' }],
+      oldMeetings: [{ date: '2026-09-10', type: 'in-person', time: '09:30' }, { date: '2026-09-11', type: 'email' }, {}],
+    });
+
+    expect(wrapper.findAll('[data-slot=same-day-warning]').map(warning => warning.text())).toEqual(['Already recorded on this day (14:00 · In person).']);
+    expect(wrapper.get('button[type=submit]').attributes('disabled')).toBeUndefined();
+  });
+
+  it('lists the latest recorded meetings or says there are none', () => {
+    expect(mountReply({ chosen: 'met', recentMeetings: [{ date: '2026-08-10', detail: '14:00 · In person' }] }).get('[data-slot=recent-meetings]').text())
+      .toContain('2026-08-10');
+    expect(mountReply({ chosen: 'met' }).get('[data-slot=recent-meetings]').text()).toBe('No meetings yet.');
   });
 
   it('hides the add button again after adding an empty row', async () => {

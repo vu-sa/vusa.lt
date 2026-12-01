@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ActivityRequests\AnswerInstitutionActivityRequest;
+use App\Actions\ActivityRequests\ResolveActivityRequestRecipients;
 use App\Enums\InstitutionActivityAnswer;
 use App\Enums\InstitutionActivityCampaign;
 use App\Enums\MeetingType;
@@ -22,7 +23,7 @@ use Illuminate\View\View;
  */
 class InstitutionActivityAnswerController extends Controller
 {
-    public function show(ShowInstitutionActivityAnswerRequest $request, InstitutionActivityRequest $activityRequest, MeetingCompletionService $completion): View
+    public function show(ShowInstitutionActivityAnswerRequest $request, InstitutionActivityRequest $activityRequest, MeetingCompletionService $completion, ResolveActivityRequestRecipients $recipients): View
     {
         $activityRequest->load(['institution', 'recipient', 'requestedBy', 'meeting', 'checkIn', 'meetings', 'resolvedByRequest.recipient']);
         if ($activityRequest->institution === null || $activityRequest->recipient === null || $activityRequest->expires_at->isPast()) {
@@ -50,6 +51,7 @@ class InstitutionActivityAnswerController extends Controller
             'others' => $this->otherOpenRequests($activityRequest),
             'meetingTypes' => MeetingType::cases(),
             'knownMeetings' => $knownMeetings,
+            'recentMeetings' => $this->recentMeetings($activityRequest, $recipients),
             'knownCheckIns' => $activityRequest->institution->checkIns()->whereDate('end_date', '>=', $activityRequest->period_start)->whereDate('start_date', '<=', $activityRequest->periodEnd())->orderBy('start_date')->get(),
             'uncovered' => $activityRequest->campaign_type === InstitutionActivityCampaign::ActivityConfirmation && $activityRequest->isOpen() ? $activityRequest->uncoveredPeriods() : [],
             'incompleteMeetings' => $incompleteMeetings,
@@ -74,6 +76,24 @@ class InstitutionActivityAnswerController extends Controller
         $answer->execute($activityRequest, $chosen, meetings: $request->validated('meetings', []), until: is_string($until) ? Carbon::parse($until) : null);
 
         return redirect()->to($activityRequest->answerUrl());
+    }
+
+    /**
+     * The last meetings of the recipient's term: an activity question starts after the latest one, so its own period shows none.
+     *
+     * @return Collection<int, Meeting>
+     */
+    private function recentMeetings(InstitutionActivityRequest $activityRequest, ResolveActivityRequestRecipients $recipients): Collection
+    {
+        $roles = $recipients->forInstitutions(collect([$activityRequest->institution_id]))[$activityRequest->institution_id];
+        $tenureStart = ($roles['secretaries'][$activityRequest->recipient_id] ?? $roles['representatives'][$activityRequest->recipient_id] ?? null)['start'] ?? null;
+
+        return $activityRequest->institution->meetings()
+            ->whereDate('start_time', '>=', $tenureStart === null ? $activityRequest->period_start : $activityRequest->period_start->min($tenureStart))
+            ->whereDate('start_time', '<=', $activityRequest->periodEnd())
+            ->orderByDesc('start_time')
+            ->limit(5)
+            ->get();
     }
 
     /**

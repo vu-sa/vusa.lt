@@ -65,9 +65,21 @@
             <p class="text-sm text-muted-foreground">
               {{ text.met_hint }}
             </p>
-            <p v-if="knownDates.length" class="text-sm">
-              {{ text.known_meetings }}: {{ knownDates.join(', ') }}
-            </p>
+            <div class="border-l-2 border-border pl-3 text-sm" data-slot="recent-meetings">
+              <template v-if="recentMeetings.length">
+                <p class="font-medium">
+                  {{ text.recent_meetings }}
+                </p>
+                <ul class="mt-1 space-y-0.5 text-muted-foreground">
+                  <li v-for="recent in recentMeetings" :key="`${recent.date} ${recent.detail}`">
+                    <span class="tabular-nums text-foreground">{{ recent.date }}</span> · {{ recent.detail }}
+                  </li>
+                </ul>
+              </template>
+              <p v-else class="text-muted-foreground">
+                {{ text.no_recent_meetings }}
+              </p>
+            </div>
             <fieldset v-for="(meeting, index) in meetings" :key="meeting.key" class="space-y-3 border-b border-border pb-4">
               <legend class="sr-only">
                 {{ text.meeting_date }} {{ index + 1 }}
@@ -83,12 +95,15 @@
                     :locale
                     required
                     :aria-invalid="!!activeErrors[`meetings.${index}.date`]"
-                    :aria-describedby="activeErrors[`meetings.${index}.date`] ? `date-error-${meeting.key}` : undefined"
+                    :aria-describedby="activeErrors[`meetings.${index}.date`] ? `date-error-${meeting.key}` : sameDayWarning(meeting.date) ? `date-warning-${meeting.key}` : undefined"
                     @update:model-value="meeting.date = $event?.toISOString().slice(0, 10) ?? ''"
                   />
                   <input type="hidden" :name="`meetings[${index}][date]`" :value="meeting.date">
                   <p v-if="activeErrors[`meetings.${index}.date`]" :id="`date-error-${meeting.key}`" class="text-sm text-destructive">
                     {{ activeErrors[`meetings.${index}.date`] }}
+                  </p>
+                  <p v-if="sameDayWarning(meeting.date)" :id="`date-warning-${meeting.key}`" role="status" class="mt-1 text-sm text-status-attention" data-slot="same-day-warning">
+                    {{ sameDayWarning(meeting.date) }}
                   </p>
                 </div>
                 <div v-if="meeting.type !== 'email'">
@@ -206,6 +221,11 @@ export interface ActivityReplyChoice {
   secondary?: boolean;
 }
 
+export interface ActivityReplyMeeting {
+  date: string;
+  detail: string;
+}
+
 export interface ActivityReplyUntil {
   options: Array<{ value: string; label: string }>;
   max: string;
@@ -229,7 +249,8 @@ const props = defineProps<{
   types: Array<{ value: string; label: string }>;
   text: Record<string, string>;
   errors: Record<string, string>;
-  knownDates: string[];
+  knownMeetings: ActivityReplyMeeting[];
+  recentMeetings: ActivityReplyMeeting[];
   oldMeetings: Array<{ date?: string; time?: string; type?: string }>;
   until?: ActivityReplyUntil;
 }>();
@@ -262,6 +283,10 @@ const toggleChoice = (value: string) => {
   selected.value = selected.value === value ? null : value;
 };
 
+const sameDayWarning = (date: string) => {
+  const recorded = props.knownMeetings.filter(meeting => meeting.date === date);
+  return date && recorded.length ? props.text.same_day_meeting?.replace(':detail', recorded.map(meeting => meeting.detail).join(', ')) : undefined;
+};
 const canAddMeeting = computed(() => meetings.value.length < 50
   && meetings.value.every(meeting => meeting.date && (meeting.type === 'email' || meeting.time)));
 const addMeeting = () => meetings.value.push({ key: nextKey++, date: '', time: '', type: 'in-person' });
