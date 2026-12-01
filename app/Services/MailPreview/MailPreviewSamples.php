@@ -108,6 +108,31 @@ class MailPreviewSamples
         ];
     }
 
+    public function mixedActivityRequests(): Collection
+    {
+        $user = $this->user();
+        $missingInstitution = $this->institution('Chemijos studijų programos komitetas', 'Chemistry study programme committee');
+        $incompleteMeeting = (new Models\Meeting)->forceFill([
+            'id' => self::ID, 'start_time' => '2026-10-12 14:00:00', 'type' => MeetingType::InPerson,
+        ])->setRelation('institutions', new Collection([$missingInstitution]))->setRelation('agendaItems', new Collection);
+        $missingInstitution->setRelation('meetings', new Collection([$incompleteMeeting]));
+
+        $missingRequest = (new Models\InstitutionActivityRequest)->forceFill([
+            'id' => self::ID, 'period_start' => '2026-10-01', 'period_end' => '2026-10-31',
+            'expires_at' => '2026-12-01', 'campaign_type' => InstitutionActivityCampaign::MissingMeetings,
+            'locale' => app()->getLocale(),
+        ])->setRelation('institution', $missingInstitution)->setRelation('recipient', $user)->setRelation('requestedBy', null);
+
+        $activityRequest = (new Models\InstitutionActivityRequest)->forceFill([
+            'id' => self::ID, 'period_start' => '2026-10-01', 'period_end' => '2026-10-31',
+            'expires_at' => '2026-12-01', 'campaign_type' => InstitutionActivityCampaign::ActivityConfirmation,
+            'locale' => app()->getLocale(),
+        ])->setRelation('institution', $this->institution('Fizikos studijų programos komitetas', 'Physics study programme committee'))
+            ->setRelation('recipient', $user)->setRelation('requestedBy', null);
+
+        return new Collection([$missingRequest, $activityRequest]);
+    }
+
     public function reservationChanges(): array
     {
         $reservation = (new Models\Reservation)->forceFill(['id' => self::ID, 'name' => $this->text('Pavyzdinė rezervacija', 'Sample reservation')]);

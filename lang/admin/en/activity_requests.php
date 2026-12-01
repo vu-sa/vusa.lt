@@ -38,6 +38,8 @@ return [
     'recipient_count' => 'Recipients: :count.',
     'change_campaign' => 'Change question',
     'edit_records' => 'Complete records',
+    'open_request' => 'Open request',
+    'email_meetings_hint' => 'First complete in Mano VU SA:',
     'review_missing_hint' => 'Recipients sign in to add agendas and decisions. They can confirm their reply without signing in.',
     'add_missing_meeting' => 'Add a missing meeting',
     'incomplete_meetings' => 'Meetings to complete',
@@ -99,6 +101,7 @@ return [
     'campaigns' => [
         'activity_confirmation' => 'Did a meeting take place?',
         'missing_meetings' => 'Complete meeting records',
+        'mixed' => 'Institution activity and meeting records',
     ],
     'descriptions' => [
         'activity_confirmation' => 'Ask whether meetings took place during this period.',

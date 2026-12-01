@@ -140,6 +140,35 @@ describe('the email asks and links to a confirmation page (U21)', function (): v
             ->and($text)->toContain($this->institution->name, $second->institution->name, '/atsakymas/'.$second->id);
     });
 
+    test('mixed campaign notifications use a mixed title, label each institution campaign, and omit premature complete actions', function (): void {
+        $missing = InstitutionActivityRequest::factory()->create([
+            'send_id' => $this->activityRequest->send_id,
+            'recipient_id' => $this->recipient->id,
+            'campaign_type' => 'missing_meetings',
+            'period_end' => today(),
+        ]);
+        $meeting = app(RecordMeeting::class)->execute($missing->institution, now()->subWeek());
+
+        $notification = activityNotification($missing, $this->activityRequest);
+        $mail = $notification->toMail($this->recipient);
+        $html = (string) $mail->render();
+        $text = (string) new Markdown(view(), config('mail.markdown'))->renderText($mail->markdown, $mail->data());
+
+        expect($notification->title($this->recipient))->toBe(__('activity_requests.campaigns.mixed'))
+            ->and($notification->secondaryAction())->toBeNull()
+            ->and($html)->toContain(
+                __('activity_requests.campaigns.missing_meetings'),
+                __('activity_requests.campaigns.activity_confirmation'),
+                __('activity_requests.open_request'),
+                route('meetings.show', $meeting),
+            )->not->toContain(__('activity_requests.complete'))
+            ->and($text)->toContain(
+                __('activity_requests.campaigns.missing_meetings'),
+                __('activity_requests.campaigns.activity_confirmation'),
+                route('meetings.show', $meeting),
+            )->not->toContain(__('activity_requests.complete'));
+    });
+
     test('the body explains the activity question and that sign-in is unnecessary', function (): void {
         $this->activityRequest->update(['task_id' => Task::factory()->create(['metadata' => ['effective_days_since_activity' => 41]])->id]);
 
@@ -327,8 +356,9 @@ test('record completion replies name incomplete meetings and cannot confirm unfi
         ->assertSee(__('activity_requests.add_missing_meeting'))
         ->assertDontSee(__('notifications.action_register_meeting'))->assertDontSee(__('notifications.action_report_activity'));
     expect($notification->primaryAction()['label'])->toBe(__('activity_requests.edit_records'))
-        ->and((string) $mail->render())->toContain(__('activity_requests.edit_records'), route('meetings.show', $meeting))
-        ->not->toContain(__('notifications.action_register_meeting'), __('notifications.action_report_activity'));
+        ->and($notification->secondaryAction())->toBeNull()
+        ->and((string) $mail->render())->toContain(__('activity_requests.open_request'), route('meetings.show', $meeting))
+        ->not->toContain(__('activity_requests.complete'), __('notifications.action_register_meeting'), __('notifications.action_report_activity'));
     $this->post($this->activityRequest->submitUrl(), ['answer' => 'complete'])->assertSessionHasErrors('answer');
     expect($this->activityRequest->fresh()->isOpen())->toBeTrue()->and(InstitutionCheckIn::query()->count())->toBe(0);
 });
@@ -354,9 +384,17 @@ test('digests preserve each institution signed actions and incomplete meeting li
                 expect((string) $content)->toContain($link);
             }
             foreach ([$this->activityRequest, $second] as $request) {
-                expect(html_entity_decode((string) $content))->toContain($request->answerUrl(InstitutionActivityAnswer::NotMine), $request->answerUrl($campaign === 'missing_meetings' ? InstitutionActivityAnswer::Complete : InstitutionActivityAnswer::NotMet));
+                expect(html_entity_decode((string) $content))->toContain($request->answerUrl(InstitutionActivityAnswer::NotMine));
+                if ($campaign === 'missing_meetings') {
+                    expect(html_entity_decode((string) $content))
+                        ->toContain($request->answerUrl())
+                        ->not->toContain('answer=complete');
+                } else {
+                    expect(html_entity_decode((string) $content))
+                        ->toContain($request->answerUrl(InstitutionActivityAnswer::NotMet));
+                }
             }
-            expect((string) $content)->toContain($campaign === 'missing_meetings' ? __('activity_requests.edit_records') : __('notifications.action_register_meeting'));
+            expect((string) $content)->toContain($campaign === 'missing_meetings' ? __('activity_requests.open_request') : __('notifications.action_register_meeting'));
         }
     }
 });

@@ -38,6 +38,8 @@ return [
     'recipient_count' => 'Gavėjų: :count.',
     'change_campaign' => 'Keisti užklausą',
     'edit_records' => 'Papildyti įrašus',
+    'open_request' => 'Atverti užklausą',
+    'email_meetings_hint' => 'Pirmiausia papildyk Mano VU SA:',
     'review_missing_hint' => 'Darbotvarkes ir sprendimus gavėjas papildys prisijungęs. Atsakymą galės patvirtinti neprisijungęs.',
     'add_missing_meeting' => 'Pridėti trūkstamą posėdį',
     'incomplete_meetings' => 'Posėdžiai, kuriuos reikia papildyti',
@@ -99,6 +101,7 @@ return [
     'campaigns' => [
         'activity_confirmation' => 'Ar vyko posėdis?',
         'missing_meetings' => 'Papildyk posėdžių įrašus',
+        'mixed' => 'Institucijų veikla ir posėdžių įrašai',
     ],
     'descriptions' => [
         'activity_confirmation' => 'Paklausk, ar nurodytu laikotarpiu vyko posėdžių.',
