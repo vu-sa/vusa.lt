@@ -37,7 +37,11 @@ describe('RecordStatusMenu', () => {
     expect(wrapper.find('button').exists()).toBe(false);
   });
 
-  it('cannot be used again while a change is saving', () => {
-    expect(mountMenu({ pending: true }).get('[data-slot="record-status-menu"]').attributes('disabled')).toBeDefined();
+  it('ignores another pick while a change is saving, keeping the trigger focusable', async () => {
+    const wrapper = mountMenu({ pending: true });
+
+    expect(wrapper.get('[data-slot="record-status-menu"]').attributes('disabled')).toBeUndefined();
+    await wrapper.get('[data-status-option="resolved"]').trigger('click');
+    expect(wrapper.emitted('change')).toBeUndefined();
   });
 });

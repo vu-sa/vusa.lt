@@ -129,7 +129,6 @@ return [
         'walk' => 'Fill in missing',
     ],
     'record' => [
-        'after_meeting' => 'After the meeting',
         'protocol' => 'Minutes',
         'upload_protocol' => 'Upload minutes',
         'report' => 'Report',

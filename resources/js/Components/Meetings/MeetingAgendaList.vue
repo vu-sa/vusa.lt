@@ -102,6 +102,11 @@
                 <component :is="statusOf(item).icon" class="size-3.5" aria-hidden="true" />
                 {{ $t(statusOf(item).label) }}
               </span>
+              <!-- A decided item can still lack e.g. the benefit to students, which its status does not show. -->
+              <span v-if="missingLabel(item)" class="inline-flex items-center gap-1 font-medium text-status-attention" data-slot="agenda-missing">
+                <CircleDashed class="size-3.5" aria-hidden="true" />
+                {{ missingLabel(item) }}
+              </span>
               <span v-if="!item.is_redacted && item.brought_by_students" class="inline-flex items-center gap-1">
                 <Users class="size-3.5" aria-hidden="true" />
                 {{ $t('Studentų klausimas') }}
@@ -166,22 +171,10 @@
 import { ref, computed, watch, nextTick } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import {
-  ArrowUpDown,
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  ClipboardPaste,
-  GripVertical,
-  ListOrdered,
-  MessageSquare,
-  NotebookPen,
-  Pencil,
-  Plus,
-  Users,
-} from '@lucide/vue';
+import { ArrowUpDown, ChevronDown, ChevronRight, ChevronUp, CircleDashed, ClipboardPaste, GripVertical, ListOrdered, MessageSquare, NotebookPen, Pencil, Plus, Users } from '@lucide/vue';
 
 import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
+import { missingFieldsLabel, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { agendaItemStatuses, statusRoleParts } from '@/Constants/statusIcons';
@@ -225,14 +218,24 @@ const props = withDefaults(defineProps<{
   canReorder?: boolean;
   /** False for VU SA's own bodies — a recorded decision alone means discussed. */
   requiresStudentPerspective?: boolean;
+  /** What items still need, for those the viewer may fill in. */
+  missingActions?: MeetingMissingAction[];
   /** The item whose edit sheet is loading. */
   loadingItemId?: string | null;
 }>(), {
   canAdd: false,
   canReorder: false,
   requiresStudentPerspective: true,
+  missingActions: () => [],
   loadingItemId: null,
 });
+
+/** An item without a type already says so in its status. */
+const missingLabel = (item: AgendaListItem): string | null => {
+  const action = props.missingActions.find(candidate => candidate.type === 'agenda_item_vote_missing' && candidate.agenda_item_id === item.id);
+
+  return action ? missingFieldsLabel(action) : null;
+};
 
 defineEmits<{
   add: [mode: 'lines' | 'paste'];

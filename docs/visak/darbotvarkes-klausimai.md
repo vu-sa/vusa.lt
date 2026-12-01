@@ -62,9 +62,9 @@ savo puslapį `/mano/agendaItems/{id}`.
 ## Kaip tai veikia
 
 Neužpildytas aprašymas, studentų pozicija, susijusios problemos ar tikslai nerodomi kaip atskiri
-skyriai. Juos, taip pat laiką, galima pridėti veiksmų eilėje po pavadinimu pasirinkus **Pridėti**,
-pvz., „Pridėti aprašymą“ ar „Susieti problemą“. Paspaudus atsiveria redagavimo langas su tuo lauku arba susiejimo langas. Kas klausimo redaguoti
-negali, tuščių skyrių nemato.
+skyriai. Juos, taip pat laiką, galima pridėti veiksmų eilėje po pavadinimu, pvz., „Pridėti aprašymą“
+ar „Susieti problemą“; keli galimi papildymai yra po mygtuku **Pridėti**. Paspaudus atsiveria
+redagavimo langas su tuo lauku arba susiejimo langas. Kas klausimo redaguoti negali, tuščių skyrių nemato.
 Susiję tikslai matomi tik bandomojoje tikslų funkcijoje.
 
 ### Matomumas: Rodoma tik ViSAK {#matomumas}

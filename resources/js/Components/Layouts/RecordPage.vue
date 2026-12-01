@@ -29,13 +29,13 @@
                   variant="ghost"
                   :size="navigation.previousLabel ? 'default' : 'icon-lg'"
                   voice="plain"
-                  :class="['h-full', navigation.previousLabel ? 'gap-1 px-2 tabular-nums max-md:w-11' : 'w-11']"
+                  :class="['h-full', navigation.previousLabel ? 'gap-1 px-2 tabular-nums' : 'w-11']"
                   :disabled="!navigation.previousHref"
                   :aria-label="navigation.previousAriaLabel ?? $t('Ankstesnis įrašas')"
                   @click="visit(navigation.previousHref)"
                 >
                   <ChevronLeft class="size-4" />
-                  <span v-if="navigation.previousLabel" class="text-sm max-md:hidden">{{ navigation.previousLabel }}</span>
+                  <span v-if="navigation.previousLabel" class="text-sm">{{ navigation.previousLabel }}</span>
                 </Button>
                 <slot name="navigation-label" :navigation>
                   <span class="min-w-16 px-2 text-center text-sm font-medium text-muted-foreground">
@@ -46,12 +46,12 @@
                   variant="ghost"
                   :size="navigation.nextLabel ? 'default' : 'icon-lg'"
                   voice="plain"
-                  :class="['h-full', navigation.nextLabel ? 'gap-1 px-2 tabular-nums max-md:w-11' : 'w-11']"
+                  :class="['h-full', navigation.nextLabel ? 'gap-1 px-2 tabular-nums' : 'w-11']"
                   :disabled="!navigation.nextHref"
                   :aria-label="navigation.nextAriaLabel ?? $t('Kitas įrašas')"
                   @click="visit(navigation.nextHref)"
                 >
-                  <span v-if="navigation.nextLabel" class="text-sm max-md:hidden">{{ navigation.nextLabel }}</span>
+                  <span v-if="navigation.nextLabel" class="text-sm">{{ navigation.nextLabel }}</span>
                   <ChevronRight class="size-4" />
                 </Button>
               </div>

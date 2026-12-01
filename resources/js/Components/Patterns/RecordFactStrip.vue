@@ -68,7 +68,7 @@ import { statusRoleParts, type StatusPresentation } from '@/Constants/statusIcon
 import { safeHref } from '@/Utils/safeHref';
 import { cn } from '@/Utils/Shadcn/utils';
 
-export type RecordFactSize = 'short' | 'medium' | 'long';
+type RecordFactSize = 'short' | 'medium' | 'long';
 
 export interface RecordFact {
   key: string;

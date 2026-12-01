@@ -1,15 +1,16 @@
 <template>
   <StatusBadge v-if="!editable || !current" :status="current ?? fallback" class="px-2.5 py-1.5 text-xs" />
+  <!-- aria-disabled, not disabled: the closing menu returns focus to its trigger while the change saves. -->
   <DropdownMenu v-else>
     <DropdownMenuTrigger as-child>
       <button
         type="button"
         :class="[
           'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold leading-none transition-opacity hover:opacity-80 pointer-coarse:min-h-11',
-          'focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60',
+          'focus-visible:outline-2 focus-visible:outline-ring aria-disabled:opacity-60',
           statusRoleClasses[current.role],
         ]"
-        :disabled="pending"
+        :aria-disabled="pending || undefined"
         :aria-busy="pending || undefined"
         :aria-label="`${label}: ${$t(current.label)}`"
         data-slot="record-status-menu"
@@ -47,7 +48,7 @@ import { statusRoleClasses, statusRoleParts, type StatusPresentation } from '@/C
 
 import StatusBadge from './StatusBadge.vue';
 
-export interface RecordStatusOption {
+interface RecordStatusOption {
   value: string;
   status: StatusPresentation;
 }
@@ -68,6 +69,6 @@ const current = computed(() => props.options.find(option => option.value === pro
 const fallback = computed<StatusPresentation>(() => ({ label: props.value, role: 'neutral', icon: CircleDashed }));
 
 function pick(value: string): void {
-  if (value !== props.value) emit('change', value);
+  if (!props.pending && value !== props.value) emit('change', value);
 }
 </script>

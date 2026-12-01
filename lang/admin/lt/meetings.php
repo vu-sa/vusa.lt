@@ -129,7 +129,6 @@ return [
         'walk' => 'Pildyti trūkstamus',
     ],
     'record' => [
-        'after_meeting' => 'Po posėdžio',
         'protocol' => 'Protokolas',
         'upload_protocol' => 'Įkelti protokolą',
         'report' => 'Ataskaita',

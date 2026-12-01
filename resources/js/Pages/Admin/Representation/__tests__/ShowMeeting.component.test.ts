@@ -524,6 +524,18 @@ describe('ShowMeeting.vue', () => {
     expect(upcoming.find('[data-testid="record-next-action-upload-protocol"]').exists()).toBe(false);
   });
 
+  it('lets someone who may only update items complete them', () => {
+    const wrapper = createWrapper({
+      abilities: { update: false, delete: false, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false },
+      completion: {
+        status: 'incomplete',
+        missingActions: [{ type: 'agenda_item_type_missing', agenda_item_id: 'a2', title: 'Biudžetas', position: 2 }],
+      },
+    });
+
+    expect(wrapper.get('[data-slot="record-actions"]').text()).toContain('Papildyti');
+  });
+
   it('opens the first incomplete item from the primary action', async () => {
     const wrapper = createWrapper({
       completion: {

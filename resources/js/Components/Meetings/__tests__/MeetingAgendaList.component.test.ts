@@ -41,6 +41,23 @@ describe('MeetingAgendaList', () => {
     expect(wrapper.text()).toContain('Test agenda item');
   });
 
+  it('names what a partly filled item still needs, as its status may already look done', () => {
+    const wrapper = mount(MeetingAgendaList, {
+      props: {
+        agendaItems: [makeItem(), makeItem({ id: 'item-2', order: 2, type: null })],
+        meetingId: 'm1',
+        missingActions: [
+          { type: 'agenda_item_vote_missing', agenda_item_id: 'item-1', title: 'Test agenda item', position: 1, missing_fields: ['student_benefit'] },
+          { type: 'agenda_item_type_missing', agenda_item_id: 'item-2', title: 'Test agenda item', position: 2 },
+        ],
+      },
+      global: { stubs: baseStubs },
+    });
+
+    expect(wrapper.findAll('[data-slot="agenda-missing"]')).toHaveLength(1);
+    expect(wrapper.findAll('li')[0]!.find('[data-slot="agenda-missing"]').exists()).toBe(true);
+  });
+
   it('offers editing only on items the user may update, beside the record link', async () => {
     const editable = makeItem({ can: { update: true, delete: true } });
     const wrapper = mount(MeetingAgendaList, {

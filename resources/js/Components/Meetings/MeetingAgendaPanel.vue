@@ -7,6 +7,7 @@
       :can-add
       :can-reorder
       :requires-student-perspective
+      :missing-actions
       :loading-item-id="editorLoadingId"
       @add="emit('add', $event)"
       @edit="openEditor"
@@ -47,6 +48,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import AgendaItemEditSheet from '@/Components/AgendaItems/AgendaItemEditSheet.vue';
 import MeetingAgendaList from '@/Components/Meetings/MeetingAgendaList.vue';
+import type { MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import { useApi } from '@/Composables/useApi';
 import type { EditableAgendaItemSource } from '@/Composables/useAgendaItemAutosave';
@@ -65,6 +67,7 @@ const props = defineProps<{
   canReorder: boolean;
   requiresStudentPerspective: boolean;
   isPublic: boolean;
+  missingActions?: MeetingMissingAction[];
 }>();
 
 /** Read-only by default; on while adding, reordering or deleting items. */

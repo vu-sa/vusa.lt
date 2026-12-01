@@ -17,12 +17,13 @@
         :value="statusValue"
         :options="statusOptions"
         :editable="permissions.can_update_status"
+        :pending="statusChanging"
         @change="changeStatus"
       />
     </template>
     <template v-if="permissions.can_assign" #fact-assignee>
       <Select :model-value="supportRequest.assignedTo?.id ?? 'unassigned'" @update:model-value="assign">
-        <SelectTrigger class="h-8 w-full min-w-44 pointer-coarse:h-11" :aria-label="$t('Priskirta')"><SelectValue /></SelectTrigger>
+        <SelectTrigger class="h-auto min-h-8 w-full py-1 md:min-w-44 pointer-coarse:min-h-11 [&>span]:whitespace-normal" :aria-label="$t('Priskirta')"><SelectValue /></SelectTrigger>
         <SelectContent><SelectItem value="unassigned">{{ $t('Nepriskirta') }}</SelectItem><SelectItem v-for="assignee in assignees ?? []" :key="assignee.id" :value="assignee.id">{{ assignee.name }}</SelectItem></SelectContent>
       </Select>
     </template>
@@ -92,6 +93,7 @@ const props = defineProps<{
   permissions: { can_update: boolean; can_update_status: boolean; can_assign: boolean; can_manage_involved: boolean; can_delete: boolean; can_restore: boolean };
 }>();
 const deleteOpen = ref(false);
+const statusChanging = ref(false);
 const statusValue = computed(() => typeof props.supportRequest.status === 'object' ? props.supportRequest.status.value : props.supportRequest.status);
 const page = usePage();
 const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');
@@ -124,7 +126,13 @@ const primaryAction = computed<RecordAction | undefined>(() => props.permissions
 const overflowActions = computed<RecordAction[]>(() => props.permissions.can_delete ? [{ key: 'delete', label: $t('Šalinti'), icon: Trash2, destructive: true }] : []);
 function changeStatus(value: string): void {
   if (value !== statusValue.value) {
-    router.patch(route('supportRequests.status.update', props.supportRequest.id), { status: value }, { preserveScroll: true });
+    statusChanging.value = true;
+    router.patch(route('supportRequests.status.update', props.supportRequest.id), { status: value }, {
+      preserveScroll: true,
+      onFinish: () => {
+        statusChanging.value = false;
+      },
+    });
   }
 }
 function assign(value: string): void {

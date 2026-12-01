@@ -155,12 +155,12 @@ Kada punktas laikomas užpildytu, aprašyta puslapyje
 [Darbotvarkės klausimai](/visak/darbotvarkes-klausimai#uzpildyta). Ta pati taisyklė taikoma
 būsenai, užpildymo užduočiai ir darbotvarkės klausimų sąrašo filtrui **Užpildymo būsena**.
 
-Šalia būsenos rodoma **Nepilnų punktų: N**, o patys punktai pažymėti darbotvarkėje. **Papildyti** atveria
-pirmąjį nepilną punktą.
+Šalia būsenos rodoma **Nepilnų punktų: N**, o prie pačių punktų darbotvarkėje – ko trūksta.
+**Papildyti** atveria pirmąjį nepilną punktą, o kai darbotvarkės dar nėra – jos įklijavimo langą.
 
 ### Po posėdžio: protokolas {#protokolas}
 
-Praėjusio posėdžio laukas **Protokolas** rodo, ar įkeltas protokolas (SharePoint failas su tipu „Protokolai“).
+Praėjus parai po posėdžio, laukas **Protokolas** rodo, ar įkeltas protokolas (SharePoint failas su tipu „Protokolai“).
 Jei jo nėra, galintys įkelti vietoj lauko mato veiksmą **Įkelti protokolą**.
 Ataskaita neprivaloma, todėl jos būsena nerodoma, bet failą su tipu „Ataskaitos“ galima įkelti.
 Abu įkeliami skirtuke **Failai** (žr. [Įrašų failai](/visak/failai)).

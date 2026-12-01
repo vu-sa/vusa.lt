@@ -74,6 +74,7 @@
         :can-reorder="abilities.reorderAgendaItems"
         :requires-student-perspective="!isInternalBody"
         :is-public="isShownPublicly(publicVisibility)"
+        :missing-actions="completion.missingActions"
         @add="openAgendaSheet"
       />
     </template>
@@ -448,7 +449,8 @@ const recordFacts = computed<RecordFact[]>(() => [
 ]);
 
 const primaryAction = computed<RecordAction | undefined>(() => {
-  if (props.completion.missingActions.length && props.abilities.createAgendaItems) {
+  // The server lists only what this viewer may fill in.
+  if (props.completion.missingActions.length) {
     return { key: 'complete', label: $t('Papildyti'), icon: Plus };
   }
 
