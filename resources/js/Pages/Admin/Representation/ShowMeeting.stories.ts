@@ -1,57 +1,149 @@
 import preview from '#storybook/preview';
-import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
-import { AgendaItemType, MeetingKind, MeetingType } from '@/Types/enums';
+import { at, dayAt, filesOf, people, tasksOf } from '@/Pages/Admin/recordPageFixtures';
+import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { AgendaItemType, InstitutionScope, MeetingKind, MeetingType } from '@/Types/enums';
+import type { AgendaListItem, FullAgendaItem, LinkedMeetingDocument, MeetingCompletion, MeetingInstitution, MeetingRecord, MeetingRepresentative, MeetingVote, RedactedAgendaItem } from '@/Types/MeetingPage';
 
 import ShowMeeting from './ShowMeeting.vue';
 
-const day = 24 * 60 * 60 * 1000;
-const at = (offset: number) => new Date(Date.now() + offset * day).toISOString();
+const TITLES = ['Darbotvarkės tvirtinimas', 'Dėl studijų programos pakeitimų', 'Dėl stipendijų tvarkos', 'Kiti klausimai'];
 
-const item = (order: number, title: string, type: AgendaItemType | null) => ({
-  id: `item-${order}`, order, title, type, is_private: false, brought_by_students: order === 2, start_time: null, end_time: null,
-  votes: type === AgendaItemType.Voting ? [{ is_main: true, is_consensus: false, student_vote: 'positive', decision: 'positive', student_benefit: 'positive' }] : [],
-  comments_count: order === 1 ? 2 : 0, has_notes: false, can: { update: true, delete: true },
+const vote = (decision: string | null, studentVote: string | null, benefit: string | null, overrides: Partial<MeetingVote> = {}): MeetingVote => ({
+  is_main: true, is_consensus: false, student_vote: studentVote, decision, student_benefit: benefit, ...overrides,
 });
 
-const titles = ['Darbotvarkės tvirtinimas', 'Dėl studijų programos pakeitimų', 'Dėl stipendijų tvarkos', 'Kiti klausimai'];
+const item = (index: number, overrides: Partial<FullAgendaItem> = {}): FullAgendaItem => ({
+  id: `item-${index + 1}`, order: index + 1, title: TITLES[index] ?? `Klausimas ${index + 1}`, type: AgendaItemType.Informational, is_private: false,
+  brought_by_students: index === 1, start_time: null, end_time: null, votes: [], comments_count: index === 0 ? 2 : 0, has_notes: index === 1, can: { update: true, delete: true }, ...overrides,
+});
+
+const voted = (index: number, ...votes: MeetingVote[]) => item(index, { type: AgendaItemType.Voting, votes });
+
+const redacted = (index: number): RedactedAgendaItem => ({ id: `item-${index + 1}`, order: index + 1, is_private: true, is_redacted: true, title: 'Vidinis klausimas', can: { update: false, delete: false } });
+
+const complete = [item(0), voted(1, vote('positive', 'positive', 'positive')), item(2), item(3)];
+
+const institution = (id: number, name: string, overrides: Partial<MeetingInstitution> = {}): MeetingInstitution => ({
+  id: `institution-${id}`, name, is_active: true, tenant_id: 1, tenant: { shortname: 'VU SA' }, ...overrides,
+});
+
+const representatives = (count: number): MeetingRepresentative[] => people(count).map(person => ({
+  ...person, email: null, phone: null, facebook_url: null, pronouns: null, show_pronouns: false,
+}));
+
+const documents: LinkedMeetingDocument[] = [
+  { id: 1, title: 'Nutarimas dėl studijų programos', name: 'nutarimas.pdf', content_type: 'Nutarimai', document_date: dayAt(-4), language_code: 'lt', anonymous_url: 'https://example.com/nutarimas' },
+  { id: 2, title: 'Posėdžio protokolas Nr. 4', name: 'protokolas.pdf', content_type: 'Protokolai', document_date: dayAt(-2), language_code: 'lt', anonymous_url: null },
+];
+
+const done: MeetingCompletion = { status: 'complete', missingActions: [] };
+const noItems: MeetingCompletion = { status: 'no_items', missingActions: [{ type: 'agenda_missing' }] };
+const missingTypes: MeetingCompletion = {
+  status: 'incomplete',
+  missingActions: TITLES.map((title, index) => ({ type: 'agenda_item_type_missing', agenda_item_id: `item-${index + 1}`, title, position: index + 1 })),
+};
+const missingVotes: MeetingCompletion = {
+  status: 'incomplete',
+  missingActions: [
+    { type: 'agenda_item_vote_missing', agenda_item_id: 'item-2', title: TITLES[1]!, position: 2, missing_fields: ['decision', 'student_vote', 'student_benefit'] },
+    { type: 'agenda_item_vote_missing', agenda_item_id: 'item-3', title: TITLES[2]!, position: 3, missing_fields: ['student_benefit'] },
+  ],
+};
+
+interface Scenario {
+  label: string;
+  meeting?: Partial<MeetingRecord>;
+  agenda?: AgendaListItem[];
+  completion?: MeetingCompletion;
+  representatives?: number;
+  page?: Record<string, unknown>;
+}
+
+const PUBLIC = { mode: 'public_page', url: 'https://www.vusa.lt' };
+
+const scenarios = {
+  incomplete: { label: 'Types missing', agenda: TITLES.map((_, index) => item(index, { type: null })), completion: missingTypes },
+  missing_votes: {
+    label: 'Votes missing',
+    agenda: [item(0), voted(1, vote(null, null, null)), voted(2, vote('positive', 'positive', null)), item(3)],
+    completion: missingVotes,
+  },
+  complete: { label: 'Complete', meeting: { has_protocol: true }, page: { publicVisibility: PUBLIC } },
+  mixed: {
+    label: 'Every outcome',
+    agenda: [
+      voted(0, vote('positive', 'positive', 'positive')),
+      voted(1, vote('positive', 'negative', 'negative')),
+      voted(2, vote('positive', 'positive', 'positive', { is_consensus: true })),
+      voted(3, vote('neutral', 'neutral', 'neutral')),
+      voted(4, vote('positive', 'positive', 'positive', { is_main: false }), vote('positive', 'negative', 'negative', { is_main: false })),
+      item(5, { type: AgendaItemType.Deferred }), item(6, { type: AgendaItemType.Break, title: 'Pertrauka' }), item(7, { type: AgendaItemType.Withdrawn }),
+    ],
+  },
+  long_agenda: { label: 'Long agenda', agenda: Array.from({ length: 24 }, (_, index) => item(index)) },
+  timed: {
+    label: 'Timed agenda',
+    agenda: complete.map((entry, index) => ({ ...entry, start_time: `1${3 + index}:00`, end_time: `1${3 + index}:45` })),
+  },
+  redacted: { label: 'Redacted items', agenda: [item(0), redacted(1), item(2, { is_private: true }), redacted(3)], page: { publicVisibility: PUBLIC } },
+  no_agenda: { label: 'No agenda', agenda: [], completion: noItems },
+  upcoming: { label: 'Upcoming, no agenda', meeting: { start_time: at(7) }, agenda: [], completion: noItems },
+  upcoming_ready: { label: 'Upcoming, agenda ready', meeting: { start_time: at(7) }, agenda: TITLES.map((_, index) => item(index, { type: null })), completion: { status: null, missingActions: [] } },
+  today: { label: 'Today', meeting: { start_time: at(0.1) }, agenda: TITLES.map((_, index) => item(index, { type: null })), completion: { status: null, missingActions: [] } },
+  email: { label: 'By email', meeting: { type: MeetingType.Email, type_label: 'El. paštu', start_time: `${dayAt(-4)}T21:59:00Z` } },
+  in_person: { label: 'In person', meeting: { type: MeetingType.InPerson, type_label: 'Gyvas posėdis' } },
+  untyped: { label: 'No meeting type', meeting: { type: null, type_label: null } },
+  protocol: { label: 'Protocol uploaded', meeting: { has_protocol: true } },
+  no_folder: { label: 'No upload folder', meeting: { sharepointPath: null } },
+  internal: { label: 'VU SA body', page: { governanceScope: InstitutionScope.Vusa, documents } },
+  internal_draft: { label: 'VU SA body: draft event', meeting: { has_calendar_event: true }, page: { governanceScope: InstitutionScope.Vusa, publicVisibility: { mode: 'calendar_draft', url: null } } },
+  internal_event: { label: 'VU SA body: published event', meeting: { has_calendar_event: true }, page: { governanceScope: InstitutionScope.Vusa, publicVisibility: { mode: 'calendar_event', url: 'https://www.vusa.lt' }, documents } },
+  joint: {
+    label: 'Joint, one inactive',
+    meeting: { title_noun: 'jungtinis posėdis', institutions: [institution(1, 'VU Senato Studijų komitetas'), institution(2, 'VU FsF Taryba', { is_active: false })] },
+  },
+  no_institution: { label: 'No institution', meeting: { institutions: [] } },
+  nobody: { label: 'No representatives', representatives: 0 },
+  one_person: { label: 'One representative', representatives: 1 },
+  many_people: { label: 'Twelve representatives', representatives: 12 },
+  discard: { label: 'Just created, empty', meeting: { created_at: at(0) }, agenda: [], completion: noItems, page: { discard: true } },
+} satisfies Record<string, Scenario>;
 
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowMeeting, {
-    states: { incomplete: 'Incomplete', complete: 'Complete', no_agenda: 'No agenda', upcoming: 'Upcoming' },
+    states: Object.fromEntries(Object.entries(scenarios).map(([key, { label }]) => [key, label])),
+    tabs: ['documents', 'files', 'tasks'],
     props: (args, title) => {
+      const scenario: Scenario = scenarios[args.state as keyof typeof scenarios];
       const editor = isEditor(args);
-      const incomplete = args.state === 'incomplete';
-      const empty = args.state === 'no_agenda' || args.state === 'upcoming';
+      const { discard = false, ...page } = scenario.page ?? {};
+      const taskable = { id: STORY_MEETING_ID, name: 'Posėdis', type: 'App\\Models\\Meeting' };
+      const agenda = scenario.agenda ?? complete;
+
+      const meeting: MeetingRecord = {
+        id: STORY_MEETING_ID, title: 'Posėdis', meeting_kind: null, inherited_meeting_kind: MeetingKind.Sitting, title_noun: 'posėdis',
+        type: MeetingType.Remote, type_label: 'Nuotolinis posėdis', description: { lt: '', en: '' },
+        start_time: at(-4), end_time: null, created_at: at(-20), updated_at: at(-4),
+        sharepointPath: '/Posedziai/1', sharepointFolderUrl: null, has_calendar_event: false, has_protocol: false,
+        institutions: [institution(1, title('VU Senato Studijų komitetas'))],
+        ...scenario.meeting,
+        agenda_items: agenda.map(entry => ({ ...entry, can: editor ? entry.can : { update: false, delete: false } })),
+      };
+
+      const completion = scenario.completion ?? done;
 
       return {
-        meeting: {
-          id: 'meeting-1', title: 'Posėdis', meeting_kind: null, inherited_meeting_kind: MeetingKind.Sitting, title_noun: 'posėdis',
-          type: MeetingType.Remote, type_label: 'Nuotolinis posėdis', description: { lt: '', en: '' },
-          start_time: at(args.state === 'upcoming' ? 7 : -4), end_time: null, created_at: at(-20), updated_at: at(-4),
-          agenda_items: empty
-            ? []
-            : titles.map((name, index) => ({
-                ...item(index + 1, name, incomplete ? null : index === 1 ? AgendaItemType.Voting : AgendaItemType.Informational),
-                can: { update: editor, delete: editor },
-              })),
-          sharepointPath: '/Posedziai/1', sharepointFolderUrl: null, has_calendar_event: false, has_protocol: args.state === 'complete',
-          institutions: [{ id: 'institution-1', name: title('VU Senato Studijų komitetas'), is_active: true, tenant_id: 1, tenant: { shortname: 'VU SA' } }],
-        },
-        representatives: ['Jonas Jonaitis', 'Ona Onaitė', 'Petras Petraitis'].map((name, index) => ({
-          id: `user-${index}`, name, email: null, phone: null, facebook_url: null, pronouns: null, show_pronouns: false, profile_photo_path: null, profile_photo_focal_point: null,
-        })),
-        abilities: { update: editor, delete: editor, discard: false, createAgendaItems: editor, reorderAgendaItems: editor, attachInstitution: editor },
-        completion: {
-          status: empty ? 'no_items' : incomplete ? 'incomplete' : 'complete',
-          missingActions: empty
-            ? [{ type: 'agenda_missing' }]
-            : incomplete
-              ? titles.map((name, index) => ({ type: 'agenda_item_type_missing', agenda_item_id: `item-${index + 1}`, title: name, position: index + 1 }))
-              : [],
-        },
-        publicVisibility: args.state === 'complete' ? { mode: 'public_page', url: 'https://www.vusa.lt' } : { mode: 'internal', url: null },
+        meeting,
+        representatives: representatives(scenario.representatives ?? 3),
+        abilities: { update: editor, delete: editor, discard: editor && discard, createAgendaItems: editor, reorderAgendaItems: editor, attachInstitution: editor },
+        // The server lists only what this viewer may fill in.
+        completion: editor ? completion : { ...completion, missingActions: [] },
+        publicVisibility: { mode: 'internal', url: null },
         recordNavigation: { position: 19, total: 24, previousHref: '/previous', nextHref: '/next', previousLabel: '10-28', nextLabel: '12-16' },
-        files: [], tasks: [], documents: [], pendingDocuments: [], availableInstitutionsForAttach: [], incompleteTasksCount: 1, readOnly: !editor,
+        files: meeting.has_protocol ? filesOf({ type: 'Meeting', id: meeting.id }) : [],
+        tasks: args.tab === 'tasks' ? tasksOf(taskable) : [],
+        documents: [], pendingDocuments: [], availableInstitutionsForAttach: [], incompleteTasksCount: 3, readOnly: !editor,
+        ...page,
       };
     },
   }),
@@ -61,13 +153,85 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
 
 export default meta;
 
+const PHONE = { viewport: { value: 'phone', isRotated: false } };
+
 export const Incomplete = meta.story();
 
+export const IncompletePhone = meta.story({ globals: PHONE });
+
+export const VotesMissing = meta.story({ args: { state: 'missing_votes' } });
+
 export const Complete = meta.story({ args: { state: 'complete' } });
+
+export const CompletePhone = meta.story({ args: { state: 'complete' }, globals: PHONE });
+
+export const EveryOutcome = meta.story({ args: { state: 'mixed' } });
+
+export const LongAgenda = meta.story({ args: { state: 'long_agenda' } });
+
+export const TimedAgenda = meta.story({ args: { state: 'timed' } });
+
+/** Internal items as a viewer outside the institution lists them. */
+export const RedactedItems = meta.story({ args: { state: 'redacted' } });
 
 /** One brand button per job: the empty agenda offers its own in outline. */
 export const NoAgenda = meta.story({ args: { state: 'no_agenda' } });
 
+export const NoAgendaReader = meta.story({ args: { state: 'no_agenda', access: 'reader' } });
+
 export const Upcoming = meta.story({ args: { state: 'upcoming' } });
 
+export const UpcomingWithAgenda = meta.story({ args: { state: 'upcoming_ready' } });
+
+export const Today = meta.story({ args: { state: 'today' } });
+
+/** The time is a placeholder, so only the day shows. */
+export const ByEmail = meta.story({ args: { state: 'email' } });
+
+export const InPerson = meta.story({ args: { state: 'in_person' } });
+
+export const NoMeetingType = meta.story({ args: { state: 'untyped' } });
+
+export const ProtocolUploaded = meta.story({ args: { state: 'protocol' } });
+
+export const NoUploadFolder = meta.story({ args: { state: 'no_folder', tab: 'files' } });
+
+/** VU SA's own bodies keep their documents on the meeting and may announce it in the calendar. */
+export const VusaBody = meta.story({ args: { state: 'internal' } });
+
+export const VusaBodyDraftEvent = meta.story({ args: { state: 'internal_draft' } });
+
+export const VusaBodyPublishedEvent = meta.story({ args: { state: 'internal_event' } });
+
+export const JointWithInactive = meta.story({ args: { state: 'joint' } });
+
+export const NoInstitution = meta.story({ args: { state: 'no_institution' } });
+
+export const NoRepresentatives = meta.story({ args: { state: 'nobody' } });
+
+export const OneRepresentative = meta.story({ args: { state: 'one_person' } });
+
+export const ManyRepresentatives = meta.story({ args: { state: 'many_people' } });
+
+export const ManyRepresentativesPhone = meta.story({ args: { state: 'many_people' }, globals: PHONE });
+
+export const JustCreated = meta.story({ args: { state: 'discard' } });
+
+export const FilesTab = meta.story({ args: { state: 'protocol', tab: 'files' } });
+
+/** Where a missing protocol is uploaded now. */
+export const FilesTabWithoutProtocol = meta.story({ args: { state: 'in_person', tab: 'files' } });
+
+export const TasksTab = meta.story({ args: { state: 'complete', tab: 'tasks' } });
+
+export const DocumentsTab = meta.story({ args: { state: 'internal', tab: 'documents' } });
+
+export const EmptyDocumentsTab = meta.story({ args: { state: 'internal_draft', tab: 'documents' } });
+
 export const Reader = meta.story({ args: { state: 'complete', access: 'reader' } });
+
+export const ReaderIncomplete = meta.story({ args: { access: 'reader' } });
+
+export const LongTitle = meta.story({ args: { longTitle: true } });
+
+export const LongTitlePhone = meta.story({ args: { longTitle: true }, globals: PHONE });

@@ -1,6 +1,7 @@
 import { spyOn } from 'storybook/test';
 import { computed, defineComponent, h, onBeforeUnmount, type Component } from 'vue';
 
+import { globalProgress } from '@/Composables/useTutorialProgress';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { ADVENT_ANCHORS } from '@/Features/Admin/Seasons';
 import { usePage } from '@/mocks/inertia.storybook';
@@ -16,9 +17,16 @@ export interface RecordStoryArgs {
   longTitle: boolean;
   highContrast: boolean;
   state: string;
+  /** The open tab, as `?tab=` would open it; empty for the first. */
+  tab: string;
+  /** "New feature" frames, as a user who has dismissed none sees them. */
+  spotlights: boolean;
 }
 
 const LONG_TITLE = 'Vilniaus universiteto Matematikos ir informatikos fakulteto bei Filosofijos fakulteto tarpkryptinių studijų programų komiteto posėdžio klausimas dėl studijų tvarkos aprašo pakeitimų ir naujų pasirenkamųjų dalykų tvirtinimo kitiems mokslo metams';
+
+/** The id every meeting story uses. */
+export const STORY_MEETING_ID = 'meeting-1';
 
 const defaults = usePage();
 
@@ -32,12 +40,14 @@ const emptyResponse = () => Promise.resolve(new Response(
   { status: 200, headers: { 'Content-Type': 'application/json' } },
 ));
 
+const everySpotlightDismissed = new Proxy<Record<string, string>>({}, { get: () => 'dismissed' });
+
 const Stage = defineComponent({
-  props: { winter: Boolean, snowfall: { type: Number, default: 0 }, cloudCover: { type: Number, default: 60 }, highContrast: Boolean },
+  props: { winter: Boolean, snowfall: { type: Number, default: 0 }, cloudCover: { type: Number, default: 60 }, highContrast: Boolean, tab: { type: String, default: '' }, spotlights: Boolean },
   setup(props, { slots }) {
     usePage.mockImplementation(() => ({
       ...defaults,
-      url: '/mano',
+      url: props.tab ? `/mano?tab=${props.tab}` : '/mano',
       props: { ...defaults.props, season: props.winter ? { key: 'advent', year: 2026, treeLocked: false } : null },
     }));
 
@@ -45,11 +55,15 @@ const Stage = defineComponent({
     root.classList.toggle('a11y-contrast', props.highContrast);
     const fetchSpy = spyOn(window, 'fetch').mockImplementation(emptyResponse);
     createUIPreferencesProvider();
+    globalProgress.value = props.spotlights ? {} : everySpotlightDismissed;
     localStorage.removeItem('show-meeting-tab');
+    // ShowMeeting returns to its agenda on a meeting it has not seen, over the tab the story asks for.
+    localStorage.setItem('last-visited-meeting-id', STORY_MEETING_ID);
 
     onBeforeUnmount(() => {
       root.classList.remove('a11y-contrast');
       fetchSpy.mockRestore();
+      globalProgress.value = {};
       usePage.mockImplementation(() => defaults);
     });
 
@@ -71,6 +85,8 @@ const Stage = defineComponent({
 interface RecordStoryOptions {
   /** The record's states, offered as a control: `{ value: label }`. */
   states?: Record<string, string>;
+  /** The record's tabs, offered as a control. */
+  tabs?: string[];
   props: (args: RecordStoryArgs, title: (short: string) => string) => Record<string, unknown>;
 }
 
@@ -78,7 +94,7 @@ interface RecordStoryOptions {
  * Shared CSF 4 meta config for a record page. Each story file declares `title` and `tags`
  * literally in `preview.meta({ ... })` so Storybook's static indexer picks them up directly.
  */
-export function recordPageMeta(page: Component, { states, props }: RecordStoryOptions) {
+export function recordPageMeta(page: Component, { states, tabs, props }: RecordStoryOptions) {
   const stateKeys = Object.keys(states ?? {});
 
   return {
@@ -92,13 +108,19 @@ export function recordPageMeta(page: Component, { states, props }: RecordStoryOp
       longTitle: false,
       highContrast: false,
       state: stateKeys[0] ?? 'default',
+      tab: '',
+      spotlights: false,
     },
     argTypes: {
       state: stateKeys.length > 1
         ? { control: 'select' as const, options: stateKeys, name: 'Record state', table: { category: 'Record' } }
         : { table: { disable: true } },
+      tab: tabs
+        ? { control: 'select' as const, options: ['', ...tabs], name: 'Open tab', table: { category: 'Record' } }
+        : { table: { disable: true } },
       access: { control: 'inline-radio' as const, options: ['editor', 'reader'], name: 'Viewer', table: { category: 'Record' } },
       longTitle: { control: 'boolean' as const, name: 'Long title', table: { category: 'Record' } },
+      spotlights: { control: 'boolean' as const, name: 'New-feature frames', table: { category: 'Appearance' } },
       winter: { control: 'boolean' as const, name: 'Winter background', table: { category: 'Appearance' } },
       snowfall: { control: 'inline-radio' as const, options: [0, 1, 2, 3], name: 'Snowfall', if: { arg: 'winter' }, table: { category: 'Appearance' } },
       cloudCover: { control: { type: 'range' as const, min: 0, max: 100, step: 5 }, name: 'Cloud cover', if: { arg: 'winter' }, table: { category: 'Appearance' } },
@@ -110,7 +132,7 @@ export function recordPageMeta(page: Component, { states, props }: RecordStoryOp
         const key = computed(() => JSON.stringify(args));
         const title = (short: string) => (args.longTitle ? LONG_TITLE : short);
 
-        return () => h(Stage, { key: key.value, winter: args.winter, snowfall: args.snowfall, cloudCover: args.cloudCover, highContrast: args.highContrast }, {
+        return () => h(Stage, { key: key.value, winter: args.winter, snowfall: args.snowfall, cloudCover: args.cloudCover, highContrast: args.highContrast, tab: args.tab, spotlights: args.spotlights }, {
           default: () => h(page, props(args, title)),
         });
       },
