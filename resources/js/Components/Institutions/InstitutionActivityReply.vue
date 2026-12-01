@@ -1,130 +1,192 @@
 <template>
-  <form method="POST" :action class="mt-8 space-y-3">
+  <form method="POST" :action class="mt-8 space-y-3" @submit="onSubmit">
     <input type="hidden" name="_token" :value="csrf">
-    <input type="hidden" name="answer" :value="selected">
-    <template v-for="choice in choices" :key="choice.value">
-      <Button type="button" variant="outline" voice="sentence" class="min-h-14 w-full justify-between whitespace-normal px-4 text-left"
-        :class="selected === choice.value ? 'border-brand bg-secondary' : ''" :aria-expanded="selected === choice.value"
-        :aria-controls="`answer-${choice.value}`" @click="selected = choice.value">
-        <span>{{ choice.label }}</span><span aria-hidden="true">{{ selected === choice.value ? '✓ −' : '+' }}</span>
+    <input type="hidden" name="answer" :value="selected ?? ''">
+    <p v-if="topLevelError" role="alert" class="border border-destructive/40 p-3 text-sm text-destructive">
+      {{ topLevelError }}
+    </p>
+    <template v-for="(choice, choiceIndex) in choices" :key="choice.value">
+      <div v-if="choice.secondary && choiceIndex > 0" class="pt-3 border-t border-border/70" />
+      <Button
+        type="button"
+        :variant="choice.secondary ? 'ghost' : 'outline'"
+        voice="sentence"
+        :class="[
+          'w-full justify-between gap-3 whitespace-normal px-4 text-left',
+          choice.secondary ? 'min-h-11 text-muted-foreground hover:text-foreground' : 'min-h-14',
+          selected === choice.value && !choice.disabled ? 'border-brand bg-secondary' : '',
+          choice.disabled ? 'border-dashed text-muted-foreground' : '',
+        ]"
+        :aria-expanded="selected === choice.value"
+        :aria-controls="`answer-${choice.value}`"
+        @click="toggleChoice(choice.value)"
+      >
+        <span class="min-w-0 flex-1">
+          <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span>{{ choice.label }}</span>
+            <span
+              v-if="choice.badge"
+              :class="[
+                'text-xs font-normal',
+                choice.disabled ? 'text-status-attention' : 'text-status-success',
+              ]"
+            >
+              · {{ choice.badge }}
+            </span>
+          </span>
+        </span>
+        <span class="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground" aria-hidden="true">
+          <Lock v-if="choice.disabled" class="size-4" />
+          <ChevronDown :class="['size-4 transition-transform', selected === choice.value ? 'rotate-180' : '']" />
+        </span>
       </Button>
       <div v-if="selected === choice.value" :id="`answer-${choice.value}`" class="space-y-4 border-x border-b border-border p-4">
-        <template v-if="choice.value === 'met'">
-          <p class="text-sm text-muted-foreground">
-            {{ text.met_hint }}
+        <template v-if="choice.disabled">
+          <p class="text-sm text-muted-foreground" data-slot="choice-disabled-reason">
+            {{ choice.disabledReason }}
           </p>
-          <p v-if="knownDates.length" class="text-sm">
-            {{ text.known_meetings }}: {{ knownDates.join(', ') }}
+          <p v-if="activeErrors.answer" class="text-sm text-destructive">
+            {{ activeErrors.answer }}
           </p>
-          <fieldset v-for="(meeting, index) in meetings" :key="meeting.key" class="space-y-3 border-b border-border pb-4">
-            <legend class="sr-only">
-              {{ text.meeting_date }} {{ index + 1 }}
-            </legend>
-            <div class="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label :for="`date-${meeting.key}`" class="text-sm">{{ text.meeting_date }}</label>
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <Button type="button" voice="sentence" disabled class="min-h-11 flex-1">
+              {{ choice.submit }}
+            </Button>
+            <Button v-if="refreshUrl && choice.value === 'complete'" as-child variant="outline" voice="sentence" class="min-h-11">
+              <a :href="refreshUrl">
+                <RefreshCw class="size-4 shrink-0" aria-hidden="true" />
+                {{ text.recheck_status }}
+              </a>
+            </Button>
+          </div>
+        </template>
+        <template v-else>
+          <template v-if="choice.value === 'met'">
+            <p class="text-sm text-muted-foreground">
+              {{ text.met_hint }}
+            </p>
+            <p v-if="knownDates.length" class="text-sm">
+              {{ text.known_meetings }}: {{ knownDates.join(', ') }}
+            </p>
+            <fieldset v-for="(meeting, index) in meetings" :key="meeting.key" class="space-y-3 border-b border-border pb-4">
+              <legend class="sr-only">
+                {{ text.meeting_date }} {{ index + 1 }}
+              </legend>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label :for="`date-${meeting.key}`" class="text-sm">{{ text.meeting_date }}</label>
+                  <DatePicker
+                    :id="`date-${meeting.key}`"
+                    :model-value="meeting.date"
+                    :min-date="parseDate(start)"
+                    :max-date="parseDate(end)"
+                    :locale
+                    required
+                    :aria-invalid="!!activeErrors[`meetings.${index}.date`]"
+                    :aria-describedby="activeErrors[`meetings.${index}.date`] ? `date-error-${meeting.key}` : undefined"
+                    @update:model-value="meeting.date = $event?.toISOString().slice(0, 10) ?? ''"
+                  />
+                  <input type="hidden" :name="`meetings[${index}][date]`" :value="meeting.date">
+                  <p v-if="activeErrors[`meetings.${index}.date`]" :id="`date-error-${meeting.key}`" class="text-sm text-destructive">
+                    {{ activeErrors[`meetings.${index}.date`] }}
+                  </p>
+                </div>
+                <div v-if="meeting.type !== 'email'">
+                  <label :for="`time-${meeting.key}`" class="text-sm">{{ text.meeting_time }}</label>
+                  <TimePicker
+                    :id="`time-${meeting.key}`"
+                    :model-value="timeValue(meeting.time)"
+                    placeholder="HH:mm"
+                    :minute-step="15"
+                    :suggest-from="{ hour: 8, minute: 0 }"
+                    :suggestion-hours="12"
+                    required
+                    :aria-invalid="!!activeErrors[`meetings.${index}.time`]"
+                    :aria-describedby="activeErrors[`meetings.${index}.time`] ? `time-error-${meeting.key}` : undefined"
+                    @update:model-value="meeting.time = $event ? `${String($event.hour).padStart(2, '0')}:${String($event.minute).padStart(2, '0')}` : ''"
+                  />
+                  <input type="hidden" :name="`meetings[${index}][time]`" :value="meeting.time">
+                  <p v-if="activeErrors[`meetings.${index}.time`]" :id="`time-error-${meeting.key}`" class="text-sm text-destructive">
+                    {{ activeErrors[`meetings.${index}.time`] }}
+                  </p>
+                </div>
+              </div>
+              <label :for="`type-${meeting.key}`" class="block text-sm">{{ text.meeting_type }}</label>
+              <NativeSelect :id="`type-${meeting.key}`" v-model="meeting.type" :options="types" :error="activeErrors[`meetings.${index}.type`]"
+                :aria-describedby="activeErrors[`meetings.${index}.type`] ? `type-error-${meeting.key}` : undefined" />
+              <input type="hidden" :name="`meetings[${index}][type]`" :value="meeting.type">
+              <p v-if="activeErrors[`meetings.${index}.type`]" :id="`type-error-${meeting.key}`" class="text-sm text-destructive">
+                {{ activeErrors[`meetings.${index}.type`] }}
+              </p>
+              <Button v-if="meetings.length > 1" type="button" variant="ghost" voice="sentence" @click="meetings.splice(index, 1)">
+                {{ text.remove_meeting }}
+              </Button>
+            </fieldset>
+            <p class="text-xs text-muted-foreground">
+              {{ text.date_hint }} {{ text.meeting_time_hint }}
+            </p>
+            <Button type="button" variant="outline" voice="sentence" :disabled="meetings.length >= 50" @click="addMeeting">
+              {{ text.add_meeting }}
+            </Button>
+          </template>
+          <p v-else class="text-sm text-muted-foreground">
+            {{ choice.hint }}
+          </p>
+          <template v-if="choice.value === 'not_met' && until">
+            <fieldset v-if="until.canExtend" class="space-y-2">
+              <legend class="text-sm font-semibold">
+                {{ until.text.title }}
+              </legend>
+              <RadioGroup v-model="untilChoice" class="gap-0">
+                <label v-for="option in [...until.options, { value: 'custom', label: until.text.custom }]" :key="option.value"
+                  class="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                  <RadioGroupItem :value="option.value" />
+                  {{ option.label }}
+                </label>
+              </RadioGroup>
+              <input type="hidden" name="until" :value="untilChoice">
+              <template v-if="untilChoice === 'custom'">
                 <DatePicker
-                  :id="`date-${meeting.key}`"
-                  :model-value="meeting.date"
-                  :min-date="parseDate(start)"
-                  :max-date="parseDate(end)"
+                  id="until-custom"
+                  :model-value="untilCustom"
+                  :min-date="parseDate(until.options[0]!.value)"
+                  :max-date="parseDate(until.max)"
                   :locale
                   required
-                  :aria-invalid="!!errors[`meetings.${index}.date`]"
-                  :aria-describedby="errors[`meetings.${index}.date`] ? `date-error-${meeting.key}` : undefined"
-                  @update:model-value="meeting.date = $event?.toISOString().slice(0, 10) ?? ''"
+                  :aria-label="until.text.custom"
+                  :aria-invalid="!!activeErrors.until"
+                  :aria-describedby="activeErrors.until ? 'until-error' : undefined"
+                  @update:model-value="onCustomUntilChange"
                 />
-                <input type="hidden" :name="`meetings[${index}][date]`" :value="meeting.date">
-                <p v-if="errors[`meetings.${index}.date`]" :id="`date-error-${meeting.key}`" class="text-sm text-destructive">
-                  {{ errors[`meetings.${index}.date`] }}
-                </p>
-              </div>
-              <div v-if="meeting.type !== 'email'">
-                <label :for="`time-${meeting.key}`" class="text-sm">{{ text.meeting_time }}</label>
-                <TimePicker
-                  :id="`time-${meeting.key}`"
-                  :model-value="timeValue(meeting.time)"
-                  placeholder="HH:mm"
-                  :minute-step="15"
-                  :suggest-from="{ hour: 8, minute: 0 }"
-                  :suggestion-hours="12"
-                  required
-                  :aria-invalid="!!errors[`meetings.${index}.time`]"
-                  :aria-describedby="errors[`meetings.${index}.time`] ? `time-error-${meeting.key}` : undefined"
-                  @update:model-value="meeting.time = $event ? `${String($event.hour).padStart(2, '0')}:${String($event.minute).padStart(2, '0')}` : ''"
-                />
-                <input type="hidden" :name="`meetings[${index}][time]`" :value="meeting.time">
-                <p v-if="errors[`meetings.${index}.time`]" :id="`time-error-${meeting.key}`" class="text-sm text-destructive">
-                  {{ errors[`meetings.${index}.time`] }}
-                </p>
-              </div>
-            </div>
-            <label :for="`type-${meeting.key}`" class="block text-sm">{{ text.meeting_type }}</label>
-            <NativeSelect :id="`type-${meeting.key}`" v-model="meeting.type" :options="types" :error="errors[`meetings.${index}.type`]"
-              :aria-describedby="errors[`meetings.${index}.type`] ? `type-error-${meeting.key}` : undefined" />
-            <input type="hidden" :name="`meetings[${index}][type]`" :value="meeting.type">
-            <p v-if="errors[`meetings.${index}.type`]" :id="`type-error-${meeting.key}`" class="text-sm text-destructive">
-              {{ errors[`meetings.${index}.type`] }}
+                <input type="hidden" name="until_custom" :value="untilCustom">
+              </template>
+              <p v-if="activeErrors.until" id="until-error" class="text-sm text-destructive">
+                {{ activeErrors.until }}
+              </p>
+              <p class="text-xs text-muted-foreground">
+                {{ until.text.max_hint }}
+              </p>
+            </fieldset>
+            <p v-else-if="until.plannedMeetingNote" class="text-xs text-muted-foreground" data-slot="planned-meeting-note">
+              {{ until.plannedMeetingNote }}
             </p>
-            <Button v-if="meetings.length > 1" type="button" variant="ghost" voice="sentence" @click="meetings.splice(index, 1)">
-              {{ text.remove_meeting }}
-            </Button>
-          </fieldset>
-          <p class="text-xs text-muted-foreground">
-            {{ text.date_hint }} {{ text.meeting_time_hint }}
+          </template>
+          <p v-if="activeErrors.answer" class="text-sm text-destructive">
+            {{ activeErrors.answer }}
           </p>
-          <Button type="button" variant="outline" voice="sentence" :disabled="meetings.length >= 50" @click="addMeeting">
-            {{ text.add_meeting }}
+          <Button type="submit" :variant="choice.secondary ? 'outline' : 'default'" voice="sentence" class="min-h-11 w-full">
+            {{ choice.submit }}
           </Button>
         </template>
-        <p v-else class="text-sm text-muted-foreground">
-          {{ choice.hint }}
-        </p>
-        <fieldset v-if="choice.value === 'not_met' && until" class="space-y-2">
-          <legend class="text-sm font-semibold">
-            {{ until.text.title }}
-          </legend>
-          <RadioGroup v-model="untilChoice" class="gap-0">
-            <label v-for="option in [...until.options, { value: 'custom', label: until.text.custom }]" :key="option.value"
-              class="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-              <RadioGroupItem :value="option.value" />
-              {{ option.label }}
-            </label>
-          </RadioGroup>
-          <input type="hidden" name="until" :value="untilChoice">
-          <template v-if="untilChoice === 'custom'">
-            <DatePicker
-              id="until-custom"
-              :model-value="untilCustom"
-              :min-date="parseDate(until.options[0]!.value)"
-              :max-date="parseDate(until.max)"
-              :locale
-              :aria-label="until.text.custom"
-              @update:model-value="untilCustom = $event?.toISOString().slice(0, 10) ?? ''"
-            />
-            <input type="hidden" name="until_custom" :value="untilCustom">
-          </template>
-          <p v-if="errors.until" class="text-sm text-destructive">
-            {{ errors.until }}
-          </p>
-          <p class="text-xs text-muted-foreground">
-            {{ until.text.max_hint }}
-          </p>
-        </fieldset>
-        <p v-if="errors.answer" class="text-sm text-destructive">
-          {{ errors.answer }}
-        </p>
-        <Button type="submit" voice="sentence" class="min-h-11 w-full">
-          {{ choice.submit }}
-        </Button>
       </div>
     </template>
   </form>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { parseDate } from '@internationalized/date';
+import { ChevronDown, Lock, RefreshCw } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
@@ -132,18 +194,92 @@ import { TimePicker } from '@/Components/ui/time-picker';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { RadioGroup, RadioGroupItem } from '@/Components/ui/radio-group';
 
+export interface ActivityReplyChoice {
+  value: string;
+  label: string;
+  hint: string;
+  submit: string;
+  disabled?: boolean;
+  disabledReason?: string | null;
+  badge?: string | null;
+  secondary?: boolean;
+}
+
+export interface ActivityReplyUntil {
+  options: Array<{ value: string; label: string }>;
+  max: string;
+  canExtend: boolean;
+  nextMeetingDate?: string | null;
+  plannedMeetingNote?: string | null;
+  old: string;
+  oldCustom: string;
+  text: Record<string, string>;
+}
+
 const props = defineProps<{
-  action: string; csrf: string; start: string; end: string; locale: string; chosen: string | null;
-  choices: Array<{ value: string; label: string; hint: string; submit: string }>;
-  types: Array<{ value: string; label: string }>; text: Record<string, string>; errors: Record<string, string>;
-  knownDates: string[]; oldMeetings: Array<{ date?: string; time?: string; type?: string }>;
-  until?: { options: Array<{ value: string; label: string }>; max: string; old: string; oldCustom: string; text: Record<string, string> };
+  action: string;
+  csrf: string;
+  start: string;
+  end: string;
+  locale: string;
+  chosen: string | null;
+  choices: ActivityReplyChoice[];
+  refreshUrl?: string | null;
+  types: Array<{ value: string; label: string }>;
+  text: Record<string, string>;
+  errors: Record<string, string>;
+  knownDates: string[];
+  oldMeetings: Array<{ date?: string; time?: string; type?: string }>;
+  until?: ActivityReplyUntil;
 }>();
-const selected = ref(props.chosen);
+
+const selected = ref<string | null>(props.chosen);
 const untilChoice = ref(props.until?.old ?? '');
 const untilCustom = ref(props.until?.oldCustom ?? '');
+const clientErrors = ref<Record<string, string>>({});
+
 let nextKey = 0;
-const meetings = ref((props.oldMeetings.length ? props.oldMeetings : [{}]).map(row => ({ key: nextKey++, date: row.date ?? '', time: row.time ?? '', type: row.type ?? 'in-person' })));
+const meetings = ref((props.oldMeetings.length ? props.oldMeetings : [{}]).map(row => ({
+  key: nextKey++,
+  date: row.date ?? '',
+  time: row.time ?? '',
+  type: row.type ?? 'in-person',
+})));
+
+const activeErrors = computed<Record<string, string>>(() => ({ ...props.errors, ...clientErrors.value }));
+const selectedChoice = computed(() => props.choices.find(choice => choice.value === selected.value) ?? null);
+
+// Only surface a form-top error if an error exists while no panel is open, or for top-level `meetings` errors.
+const topLevelError = computed(() => {
+  if (activeErrors.value.meetings) return activeErrors.value.meetings;
+  if (!selected.value && activeErrors.value.answer) return activeErrors.value.answer;
+  return null;
+});
+
+const toggleChoice = (value: string) => {
+  clientErrors.value = {};
+  selected.value = selected.value === value ? null : value;
+};
+
 const addMeeting = () => meetings.value.push({ key: nextKey++, date: '', time: '', type: 'in-person' });
 const timeValue = (value: string) => /^\d{2}:\d{2}$/.test(value) ? { hour: Number(value.slice(0, 2)), minute: Number(value.slice(3)) } : undefined;
+
+const onCustomUntilChange = (value: Date | null | undefined) => {
+  untilCustom.value = value?.toISOString().slice(0, 10) ?? '';
+  if (untilCustom.value && clientErrors.value.until) {
+    const { until: _cleared, ...rest } = clientErrors.value;
+    clientErrors.value = rest;
+  }
+};
+
+const onSubmit = (event: Event) => {
+  if (!selectedChoice.value || selectedChoice.value.disabled) {
+    event.preventDefault();
+    return;
+  }
+  if (selected.value === 'not_met' && props.until?.canExtend && untilChoice.value === 'custom' && !untilCustom.value) {
+    event.preventDefault();
+    clientErrors.value = { ...clientErrors.value, until: props.until.text.custom_required ?? '' };
+  }
+};
 </script>
