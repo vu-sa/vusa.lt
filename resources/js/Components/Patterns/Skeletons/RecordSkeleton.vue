@@ -22,15 +22,27 @@
       </div>
     </div>
 
-    <!-- Key facts strip -->
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 rounded-md border border-border bg-card p-4">
-      <div
-        v-for="i in 4"
-        :key="i"
-        class="space-y-1.5"
-      >
-        <div class="h-3 w-16 bg-secondary/60" />
-        <div class="h-4 w-28 bg-secondary" />
+    <!-- Key facts strip: left status cards, right context cards -->
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6" data-slot="record-skeleton-facts">
+      <div class="flex flex-wrap items-start gap-2.5">
+        <div
+          v-for="i in 2"
+          :key="`status-${i}`"
+          class="space-y-2 rounded-lg border border-border/80 bg-card/60 px-3.5 py-2.5 backdrop-blur-sm"
+        >
+          <div class="h-2.5 w-14 bg-secondary/60" />
+          <div class="h-4 w-28 bg-secondary" />
+        </div>
+      </div>
+      <div class="flex flex-wrap items-start gap-2.5 lg:justify-end">
+        <div
+          v-for="i in 3"
+          :key="`meta-${i}`"
+          class="space-y-2 rounded-lg border border-border/80 bg-card/60 px-3.5 py-2.5 backdrop-blur-sm"
+        >
+          <div class="h-2.5 w-14 bg-secondary/60" />
+          <div class="h-4 w-20 bg-secondary" />
+        </div>
       </div>
     </div>
 

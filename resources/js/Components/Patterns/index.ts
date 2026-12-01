@@ -24,6 +24,8 @@ export { default as PreviewFact } from './PreviewFact.vue';
 export { default as PreviewFacts } from './PreviewFacts.vue';
 export { default as PreviewPane } from './PreviewPane.vue';
 export { default as PreviewSection } from './PreviewSection.vue';
+export { default as RecordFactStrip } from './RecordFactStrip.vue';
+export type { RecordFact, RecordFactGroup } from './RecordFactStrip.vue';
 export { default as RecordNextActions } from './RecordNextActions.vue';
 export type { RecordNextAction } from './RecordNextActions.vue';
 export { default as SectionHeaderAction } from './SectionHeaderAction.vue';

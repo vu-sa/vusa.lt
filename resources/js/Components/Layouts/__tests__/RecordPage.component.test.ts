@@ -215,22 +215,24 @@ describe('RecordPage', () => {
     expect(router.push).not.toHaveBeenCalled();
   });
 
-  it('fits four facts into one wide row while retaining smaller breakpoint columns', () => {
+  it('renders facts as separated status and metadata mini-cards', () => {
     const wrapper = mount(RecordPage, {
       props: {
         title: 'Faktų įrašas',
         entityType: 'institution',
-        facts: Array.from({ length: 4 }, (_, index) => ({ key: `fact-${index}`, label: `Faktas ${index}`, value: index })),
+        facts: [
+          { key: 'status', label: 'Būsena', status: { label: 'Aktyvi', role: 'success', icon: CircleCheck } },
+          ...Array.from({ length: 3 }, (_, index) => ({ key: `fact-${index}`, label: `Faktas ${index}`, value: index })),
+        ],
       },
       global: { stubs: commonStubs },
     });
 
-    const grid = wrapper.find('[data-slot="record-facts"]');
-    expect(grid.element.tagName).toBe('DL');
-    expect(grid.findAll(':scope > div')).toHaveLength(4);
-    expect(grid.classes()).toEqual(expect.arrayContaining([
-      '[&>*]:basis-full', 'sm:[&>*]:basis-1/2', 'lg:[&>*]:basis-1/3', 'xl:[&>*]:basis-1/4',
-    ]));
+    const strip = wrapper.get('[data-slot="record-facts"]');
+    expect(strip.get('[data-slot="record-facts-status"]').element.tagName).toBe('DL');
+    expect(strip.get('[data-slot="record-facts-meta"]').element.tagName).toBe('DL');
+    expect(strip.findAll('dl > div')).toHaveLength(4);
+    expect(strip.get('[data-fact="status"]').classes()).toEqual(expect.arrayContaining(['rounded-lg', 'backdrop-blur-sm']));
   });
 
   it('applies a fact surface and heading color', () => {
@@ -238,13 +240,13 @@ describe('RecordPage', () => {
       props: {
         title: 'VU Senatas',
         entityType: 'institution',
-        facts: [{ key: 'type', label: 'VU organas', value: 'Senatas', surfaceClass: 'bg-[#78003F]/10', labelClass: 'text-[#78003F]' }],
+        facts: [{ key: 'type', group: 'status', label: 'VU organas', value: 'Senatas', surfaceClass: 'bg-[#78003F]/10', borderClass: 'border-[#78003F]/25', labelClass: 'text-[#78003F]' }],
       },
       global: { stubs: commonStubs },
     });
 
-    const fact = wrapper.find('[data-slot="record-facts"] > div');
-    expect(fact.classes()).toContain('bg-[#78003F]/10');
+    const fact = wrapper.get('[data-slot="record-facts"] [data-fact="type"]');
+    expect(fact.classes()).toEqual(expect.arrayContaining(['bg-[#78003F]/10', 'border-[#78003F]/25']));
     expect(fact.find('dt').classes()).toContain('text-[#78003F]');
     expect(fact.find('dd').text()).toBe('Senatas');
   });

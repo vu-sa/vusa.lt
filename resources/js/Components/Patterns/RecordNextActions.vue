@@ -6,13 +6,21 @@
         variant="outline"
         size="sm"
         voice="sentence"
-        :class="['pointer-coarse:h-11', action.attention && 'border-brand text-brand hover:bg-brand/10 motion-safe:animate-attention-wash']"
+        :class="[
+          'pointer-coarse:h-11 backdrop-blur-sm [.a11y-contrast_&]:backdrop-blur-none',
+          action.attention
+            ? 'border-brand bg-brand/5 text-brand hover:bg-brand/10 motion-safe:animate-attention-wash [.a11y-contrast_&]:bg-background'
+            : action.tone === 'attention'
+              ? 'border-status-attention-border bg-status-attention-surface/75 text-status-attention hover:border-status-attention hover:bg-status-attention-surface hover:text-status-attention [.a11y-contrast_&]:bg-status-attention-surface'
+              : 'bg-card/55 [.a11y-contrast_&]:bg-card',
+        ]"
         :data-attention="action.attention || undefined"
         :data-testid="`record-next-action-${action.key}`"
         @click="action.run()"
       >
         <component :is="action.icon" v-if="action.icon" class="size-4" aria-hidden="true" />
-        {{ action.label }}
+        <span>{{ action.label }}</span>
+        <span v-if="action.count != null" class="tabular-nums opacity-75">· {{ action.count }}</span>
       </Button>
     </li>
     <li v-if="actions.length && fillActions.length" role="separator" aria-orientation="vertical" class="mx-1 h-6 w-px bg-border" />
@@ -34,8 +42,12 @@ export interface RecordNextAction {
   key: string;
   label: string;
   icon?: Component;
+  /** Quiet inline count beside the label, e.g. incomplete tasks. */
+  count?: number | null;
   /** The record is blocked on this step: outline it in brand, not as a second primary button. */
   attention?: boolean;
+  /** Soft status tint for non-blocking workflow reminders (e.g. uploading a missing protocol). */
+  tone?: 'attention';
   run: () => void;
 }
 

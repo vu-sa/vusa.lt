@@ -5,7 +5,7 @@
     </Head>
 
     <div class="mx-auto w-full max-w-[90rem]">
-      <header class="border-b border-border pt-6 pb-6 sm:pt-10 sm:pb-8">
+      <header class="border-b border-border/70 pt-6 pb-6 sm:pt-10 sm:pb-8">
         <!-- Holds three clamped title lines plus the fold toggle on desktop so the facts strip and aside below do not jump between records.
              Beside-title actions keep the title to one row, where that reserve is only empty space. -->
         <div :class="['flex min-w-0 items-start gap-4', !actionsBesideTitle && 'lg:min-h-42']" data-slot="record-identity">
@@ -109,62 +109,22 @@
         </div>
       </header>
 
-      <RuledGrid v-if="facts.length" as="dl" :columns="factColumns" data-slot="record-facts">
-        <div
-          v-for="fact in facts"
+      <RecordFactStrip v-if="facts.length" :facts class="mt-4">
+        <template
+          v-for="fact in facts.filter(item => Boolean($slots[`fact-${item.key}`]))"
           :key="fact.key"
-          :class="[
-            'flex min-w-0 flex-col px-4 py-4',
-            fact.status ? statusRoleParts[fact.status.role].surface : undefined,
-            fact.surfaceClass,
-          ]"
-          :data-status-role="fact.status?.role"
+          #[`fact-${fact.key}`]="slotProps"
         >
-          <dt :class="['text-[11px] font-semibold uppercase tracking-[0.06em]', fact.labelClass ?? 'text-muted-foreground']" :aria-label="fact.labelIcon ? fact.label : undefined">
-            <component :is="fact.labelIcon" v-if="fact.labelIcon" class="size-3.5" aria-hidden="true" />
-            <template v-else>
-              {{ fact.label }}
-            </template>
-          </dt>
-          <dd class="mt-auto min-w-0 pt-1 text-sm font-medium text-foreground">
-            <slot :name="`fact-${fact.key}`" :fact>
-              <!-- Block-level, so the icon cannot stretch the line box past the other facts' values. -->
-              <template v-if="fact.status">
-                <span :class="['flex items-center gap-1.5 font-semibold', statusRoleParts[fact.status.role].text]">
-                  <component :is="fact.status.icon" class="size-4 shrink-0" aria-hidden="true" />
-                  {{ $t(fact.status.label) }}
-                </span>
-                <span v-if="fact.detail" class="mt-0.5 block text-xs font-normal text-muted-foreground" data-slot="fact-detail">
-                  {{ fact.detail }}
-                </span>
-              </template>
-              <a
-                v-else-if="safeHref(fact.href) && fact.external"
-                :href="safeHref(fact.href)"
-                target="_blank"
-                rel="noopener noreferrer"
-                :class="FACT_LINK_CLASS"
-              >
-                {{ fact.value }}
-              </a>
-              <Link v-else-if="safeHref(fact.href)" :href="safeHref(fact.href)" :class="FACT_LINK_CLASS">
-                {{ fact.value }}
-              </Link>
-              <span v-else>{{ fact.value }}</span>
-              <span v-if="!fact.status && fact.detail" class="mt-0.5 block text-xs font-normal text-muted-foreground" data-slot="fact-detail">
-                {{ fact.detail }}
-              </span>
-            </slot>
-          </dd>
-        </div>
-      </RuledGrid>
+          <slot :name="`fact-${fact.key}`" v-bind="slotProps" />
+        </template>
+      </RecordFactStrip>
 
-      <div v-if="$slots.alert" class="mt-6">
+      <div v-if="$slots.alert" class="mt-3 empty:hidden" data-slot="record-alert">
         <slot name="alert" />
       </div>
 
       <!-- `empty:` hides the gap when the strip has nothing to offer (a read-only viewer). -->
-      <div v-if="$slots['next-actions']" class="mt-6 empty:hidden" data-slot="record-next-actions">
+      <div v-if="$slots['next-actions']" class="mt-3 empty:hidden" data-slot="record-next-actions">
         <slot name="next-actions" />
       </div>
 
@@ -174,7 +134,7 @@
         v-if="hasTabs"
         ref="tabsNav"
         :class="[
-          'sticky top-[var(--shell-chrome-height,0px)] z-30 mt-8 hidden shadow-[inset_0_-1px_var(--border)] md:block',
+          'sticky top-[var(--shell-chrome-height,0px)] z-30 mt-7 hidden shadow-[inset_0_-1px_var(--border)] md:block',
           'bg-transparent backdrop-blur-sm [.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none',
         ]"
         :aria-label="$t('Įrašo skyriai')"
@@ -208,7 +168,7 @@
       </nav>
 
       <!-- The phone selector and desktop tabs share the same section state. -->
-      <div v-if="hasTabs" class="sticky top-[var(--shell-chrome-height,0px)] z-30 mt-8 border-b border-border bg-background py-3 md:hidden" data-slot="record-section-switcher">
+      <div v-if="hasTabs" class="sticky top-[var(--shell-chrome-height,0px)] z-30 mt-7 border-b border-border bg-background py-3 md:hidden" data-slot="record-section-switcher">
         <label :for="switcherId" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
           {{ $t('Rodyti') }}
         </label>
@@ -287,23 +247,23 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 import { computed, nextTick, ref, useId, watch } from 'vue';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, router, usePage } from '@inertiajs/vue3';
 import { useMediaQuery, useResizeObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronLeft, ChevronRight, History } from '@lucide/vue';
 
 import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
-import { RuledGrid, type RuledGridColumns } from '@/Components/Brand';
-import { StatusBadge } from '@/Components/Patterns';
+import { RecordFactStrip, StatusBadge, type RecordFact } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
-import { statusRoleParts, type StatusPresentation } from '@/Constants/statusIcons';
-import { safeHref } from '@/Utils/safeHref';
+import type { StatusPresentation } from '@/Constants/statusIcons';
 
 import ActionControl from './RecordPageAction.vue';
+
+export type { RecordFact, RecordFactGroup } from '@/Components/Patterns/RecordFactStrip.vue';
 
 export interface RecordPageSection {
   value: string;
@@ -312,22 +272,6 @@ export interface RecordPageSection {
   icon?: Component;
   /** Suppresses the mobile section heading when the slot renders its own `OverviewSection`s. */
   hideHeading?: boolean;
-}
-
-export interface RecordFact {
-  key: string;
-  label: string;
-  labelIcon?: Component;
-  value?: string | number | null;
-  surfaceClass?: string;
-  labelClass?: string;
-  href?: string;
-  /** Opens in a new tab (e.g. the public page); internal hrefs are Inertia visits. */
-  external?: boolean;
-  /** Renders the fact as a status: the cell takes the role's surface, the value its icon and ink. */
-  status?: StatusPresentation;
-  /** A quiet line under the value, e.g. what a status rests on. */
-  detail?: string | null;
 }
 
 export type RecordAction = AdminRecordAction;
@@ -566,15 +510,6 @@ const menuActions = computed<RecordAction[]>(() => {
     ? [...props.overflowActions, history]
     : [...props.overflowActions.slice(0, firstDestructive), history, ...props.overflowActions.slice(firstDestructive)];
 });
-
-const FACT_LINK_CLASS = 'text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand';
-
-const factColumns = computed<RuledGridColumns>(() => ({
-  base: 1,
-  sm: 2,
-  lg: 3,
-  xl: Math.max(1, Math.min(props.facts.length, 6)) as RuledGridColumns['base'],
-}));
 
 const entityDefinition = computed(() => getEntityTypeDefinition(props.entityType));
 const entityLabel = computed(() => entityDefinition.value?.label ?? 'Įrašas');
