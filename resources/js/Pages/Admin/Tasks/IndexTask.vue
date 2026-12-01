@@ -155,6 +155,7 @@ interface TaskCounts {
   auto: number;
   assigned: number;
   completed: number;
+  past_terms: number;
 }
 
 const props = defineProps<{
@@ -233,7 +234,13 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
         single: true,
         values: [{ value: 'me', label: $t('tasks.collection.assigned_to_me') }],
       }]
-    : []),
+    : [{
+        field: 'past_terms',
+        label: $t('tasks.collection.facet_term'),
+        single: true,
+        forget: true,
+        values: [{ value: '1', label: $t('tasks.collection.past_terms') }],
+      }]),
 ]);
 
 const source = useDatabaseCollectionSource<TaskDisplayData>({
@@ -282,6 +289,9 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => {
       : []),
     { id: 'auto', label: quickFilterLabel($t('tasks.collection.automatic'), props.taskCounts.auto), active: filters.auto === '1' },
     { id: 'completed', label: quickFilterLabel($t('tasks.collection.completed'), props.taskCounts.completed), active: filters.completion === 'completed' },
+    ...(props.scope === 'mine' && (props.taskCounts.past_terms > 0 || filters.past_terms === '1')
+      ? [{ id: 'past_terms', label: quickFilterLabel($t('tasks.collection.past_terms'), props.taskCounts.past_terms), active: filters.past_terms === '1' }]
+      : []),
   ];
 });
 
@@ -292,6 +302,7 @@ function toggleQuickFilter(id: string): void {
     assigned: ['assigned', 'me'],
     auto: ['auto', '1'],
     completed: ['completion', 'completed'],
+    past_terms: ['past_terms', '1'],
   };
   const [field, value] = values[id] ?? [];
 

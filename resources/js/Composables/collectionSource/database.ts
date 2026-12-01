@@ -39,6 +39,8 @@ export interface DatabaseFacetDefinition {
   values: { value: string; label: string }[];
   /** A single-choice filter (`scope`): choosing a value replaces the previous one. */
   single?: boolean;
+  /** Works from the URL but is not restored on the next visit. */
+  forget?: boolean;
 }
 
 interface DatabaseCollectionResponse<T> {
@@ -73,7 +75,8 @@ function readFiltersFromUrl(facets: DatabaseFacetDefinition[], params: URLSearch
  * sorting and "Rodyti daugiau" without replacing the page's history state.
  */
 export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSourceOptions<T>): CollectionSource<T> {
-  const filterMemory = useCollectionFilterMemory([...(options.facets ?? []).map(facet => facet.field), 'sort']);
+  const fieldsOf = (forget: boolean) => (options.facets ?? []).filter(facet => Boolean(facet.forget) === forget).map(facet => facet.field);
+  const filterMemory = useCollectionFilterMemory([...fieldsOf(false), 'sort'], ['q', 'search', ...fieldsOf(true)]);
   const fetchOnMount = options.fetchOnMount || filterMemory.restore().restored;
   const initialParams = new URLSearchParams(window.location.search);
   const items = ref<T[]>([...options.initial.items]);

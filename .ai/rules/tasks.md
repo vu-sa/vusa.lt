@@ -30,5 +30,11 @@ Regression coverage: `tests/Feature/Tasks/InstitutionSecretaryMailScopeTest.php`
 ## Notify a task's audience, not its assignee list
 Never send a task notification to $task->users — use $task->notifiableUsers() (App\Actions\ResolveTaskAudience). Assignment is snapshotted at the meeting's date by ResolveTaskAssignees, so backfilling an old sitting files the task on that term's roster; mailing it is wrong in both directions. The audience is the assignees who belong to the body (duty holder or nominated administrator) BOTH on the task's date and today. Deliberately unfiltered: manual tasks (a person picked those assignees) and tasks with no institution behind them (reservation pickup/return stays with the participants). Reservation approval tasks instead follow current reservation-handling purpose holders; reconcile them before reminders and preserve completed task assignees.
 
+## A person's own list shows current work; ended terms are derived, never unassigned
+`Task::fromPastTermOf($user)` (bodies from `GetInstitutionIdsUserServes`) hides automatic meeting and institution tasks of bodies the user has left from the badge, Pradžia and the `mine` list, where `past_terms=1` brings them back. Any new "my open tasks" read must exclude them too; record pages and the `tenant` scope must not. `task_user` is left alone, so an extended term restores the tasks.
+
+## A cancelled agenda task stays closed
+`tasks:cancel-ownerless` cancels agenda tasks nobody assigned can be asked about any more. Agenda edits must not reopen a cancelled one and nothing may create another for that meeting; otherwise the daily run and the next edit undo each other.
+
 ## Only a person-assigned task sends "Nauja užduotis"
 `HandleTaskCreated` skips every auto-completable `ActionType`. A system task is announced by whatever created it (the meeting notice, reservation status, approval request, "Ar vyko posėdis?"), and `TaskNotifier` reminds before the deadline. The meeting agenda task's carriers therefore get `MeetingCreatedNotification` (not the creator), so `NotificationAudience` lists `meeting_created` for duty holders. A meeting saved without an agenda used to put two "Nauja užduotis" digest lines per meeting, one already done.

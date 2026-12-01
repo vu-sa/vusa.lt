@@ -21,13 +21,13 @@ const respond = (items: unknown[] = []) => vi.fn().mockResolvedValue({
   json: async () => ({ success: true, data: { items, total: items.length, per_page: 20, current_page: 1, last_page: 1 } }),
 });
 
-function makeSource() {
+function makeSource(sourceFacets = facets) {
   return useDatabaseCollectionSource({
     endpoint: '/api/v1/admin/reservations',
     initial: { items: [], total: 0, perPage: 20, currentPage: 1, lastPage: 1 },
     sortOptions: [],
     defaultSort: 'start_time:desc',
-    facets,
+    facets: sourceFacets,
   });
 }
 
@@ -86,6 +86,22 @@ describe('useDatabaseCollectionSource filters', () => {
     expect(source.filters.value).toEqual({ state: ['lent'] });
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(lastUrl(fetchMock).searchParams.getAll('state[]')).toEqual(['lent']);
+  });
+
+  it('does not come back to a filter that asks to be forgotten', async () => {
+    stubGlobal('fetch', respond());
+    const withForgotten = facets.map(facet => ({ ...facet, forget: facet.field === 'scope' }));
+    const source = makeSource(withForgotten);
+    source.setFilter('scope', 'mine');
+    source.setFilter('state', ['lent']);
+    await vi.waitFor(() => expect(window.location.search).toContain('state=lent'));
+    expect(window.location.search).toContain('scope=mine');
+
+    window.history.replaceState({}, '', '/mano/reservations');
+    expect(makeSource(withForgotten).filters.value).toEqual({ state: ['lent'] });
+
+    window.history.replaceState({}, '', '/mano/reservations?scope=mine');
+    expect(makeSource(withForgotten).filters.value).toEqual({ scope: 'mine' });
   });
 
   it.each(['state=lent', 'search=Jonas', 'sort=name:asc', ''])('refreshes cached rows for %s on history navigation and removes its listener on disposal', async (query) => {
