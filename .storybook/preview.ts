@@ -1,25 +1,21 @@
-import type { Preview, Decorator } from '@storybook/vue3-vite';
-import { setup } from '@storybook/vue3-vite';
+import addonA11y from '@storybook/addon-a11y';
+import addonDocs from '@storybook/addon-docs';
+import addonVitest from '@storybook/addon-vitest';
+import { definePreview, setup, type Decorator } from '@storybook/vue3-vite';
 
 import '../resources/css/app.css';
-import './storybook.css'; // Storybook-specific overrides for dialogs, etc.
+import './storybook.css';
 
-// Unified mocks with real (Lithuanian) translations
 import { trans, transChoice } from '../resources/js/mocks/i18n';
-import { route } from '../resources/js/mocks/route';
-// inertia.storybook.ts, not inertia.mock.ts: it uses `fn()` from storybook/test rather than
-// vitest's `vi`, so it works in `storybook dev` as well as the browser-mode test project.
-// .storybook/main.ts and vitest.config.ts both alias `@inertiajs/vue3` to the same file.
 import { usePage } from '../resources/js/mocks/inertia.storybook';
+import { route } from '../resources/js/mocks/route';
 
 setup((app) => {
   app.config.globalProperties.$t = trans;
   app.config.globalProperties.$tChoice = transChoice;
   app.config.globalProperties.route = route;
-  // A getter, not a snapshot. Assigning `usePage()` once froze the *default* mock into every
-  // template, so a story that overrode `usePage.mockImplementation` still saw the defaults in
-  // `$page.props` (its `<script setup>` code saw the override, its template did not) — which is
-  // how the header story lost its tenant quick links. Re-reading per access keeps both in step.
+  // A getter, not a snapshot: stories overriding `usePage.mockImplementation` must be visible in
+  // templates (`$page.props`) as well as `<script setup>`.
   Object.defineProperty(app.config.globalProperties, '$page', {
     get: () => usePage(),
     configurable: true,
@@ -31,18 +27,8 @@ setup((app) => {
 });
 
 /**
- * Surface + theme switching.
- *
- * Mirrors production: `data-surface="public"` / `data-surface="admin"` (the few rules the
- * surfaces don't share) and `.dark`, both on <html> (see resources/css/app.css and
- * resources/views/app.blade.php). The decorator sets them on the story iframe's own
- * documentElement rather than on a wrapper div, so a story renders against the same cascade the
- * real page does — including the rules that are written against `html` itself, such as the a11y
- * font scale.
- *
- * This is the only place dark mode can be checked at all: jsdom does not implement the CSS
- * needed for Tailwind's `dark:` variant to resolve, so component tests can assert that a class
- * is bound but never that it renders (see AGENTS.md).
+ * Mirrors production: `data-surface="public"|"admin"` and `.dark` on `<html>`, plus syncing
+ * VueUse's `vueuse-color-scheme` key so components calling `useDark()` stay in step.
  */
 const withSurfaceAndTheme: Decorator = (story, context) => {
   const { surface, theme } = context.globals;
@@ -52,14 +38,11 @@ const withSurfaceAndTheme: Decorator = (story, context) => {
 
     if (surface === 'public' || surface === 'admin') {
       root.setAttribute('data-surface', surface);
-    } else {
+    }
+    else {
       root.removeAttribute('data-surface');
     }
 
-    // Any story containing DarkModeButton (the header, for one) runs VueUse's `useDark()`, which
-    // syncs <html>.dark from `vueuse-color-scheme` and will happily undo the line below. So drive
-    // that key too — the same one app.blade.php's FOUC script reads — and fire a storage event,
-    // because VueUse's shared ref only re-reads localStorage when it sees one.
     try {
       const key = 'vueuse-color-scheme';
       localStorage.setItem(key, theme as string);
@@ -68,24 +51,16 @@ const withSurfaceAndTheme: Decorator = (story, context) => {
         newValue: theme as string,
         storageArea: localStorage,
       }));
-    } catch {
+    }
+    catch {
       // Storage unavailable: the class toggle below still gets the story mostly right.
     }
 
     root.classList.toggle('dark', theme === 'dark');
   }
 
-  // The story gets its own painted wrapper rather than relying on <body>. In docs mode each
-  // story is embedded in Storybook's own light-themed docs page, so a dark story rendered onto
-  // the body would still sit on a white card; painting the wrapper works in both.
-  //
-  // The height differs by view mode on purpose. On the canvas the ground should fill the frame,
-  // or a short story leaves a pale band under it. In docs there are many previews down one
-  // scrolling page, so `min-h-screen` would turn each into a viewport-tall slab — there the
-  // block hugs its content and just takes padding.
-  const frameClass = context.viewMode === 'docs'
-    ? 'p-6'
-    : 'min-h-screen';
+  // Docs embeds multiple stories down one scrolling page, so hug content there; fill on Canvas.
+  const frameClass = context.viewMode === 'docs' ? 'p-6' : 'min-h-screen';
 
   return {
     components: { story },
@@ -93,11 +68,19 @@ const withSurfaceAndTheme: Decorator = (story, context) => {
   };
 };
 
-const preview: Preview = {
+export default definePreview({
+  addons: [addonA11y(), addonDocs(), addonVitest()],
+
+  tags: ['autodocs'],
+
+  initialGlobals: {
+    surface: 'public',
+    theme: 'light',
+  },
+
   globalTypes: {
     surface: {
-      description: 'Surface-specific rules — public prose colour, admin table numerals and progress bar',
-      defaultValue: 'public',
+      description: 'Surface-specific rules — public (square, Fluent) vs admin (soft corners, Lucide)',
       toolbar: {
         title: 'Surface',
         icon: 'globe',
@@ -110,7 +93,6 @@ const preview: Preview = {
     },
     theme: {
       description: 'Colour scheme',
-      defaultValue: 'light',
       toolbar: {
         title: 'Theme',
         icon: 'circlehollow',
@@ -127,6 +109,7 @@ const preview: Preview = {
 
   parameters: {
     controls: {
+      sort: 'requiredFirst',
       matchers: {
         color: /(background|color)$/i,
         date: /Date$/i,
@@ -134,18 +117,32 @@ const preview: Preview = {
     },
 
     docs: {
-      description: {
-        component: 'Component documentation',
+      toc: true,
+      codePanel: true,
+    },
+
+    viewport: {
+      options: {
+        phone: { name: 'Phone (390)', styles: { width: '390px', height: '844px' }, type: 'mobile' },
+        tablet: { name: 'Tablet (820)', styles: { width: '820px', height: '1180px' }, type: 'tablet' },
+        laptop: { name: 'Laptop (1180)', styles: { width: '1180px', height: '800px' }, type: 'desktop' },
+        desktop: { name: 'Desktop (1440)', styles: { width: '1440px', height: '900px' }, type: 'desktop' },
+      },
+    },
+
+    options: {
+      storySort: {
+        order: [
+          'Shared', ['Colour System', 'Brand', '*'],
+          'Public', ['Base', 'Chrome', 'Blocks', 'News', '*'],
+          'Admin', ['Surface', 'Patterns', 'Layouts', 'Forms', 'Features', 'Record pages', 'Seasons', '*'],
+        ],
       },
     },
 
     a11y: {
-      // 'todo' — report violations in the test UI without failing. Public/Base primitives opt
-      // up to 'error' in their own story files: they are new code with no legacy debt, so
-      // there is no reason to let an axe violation through there.
+      // 'todo' globally; design-system primitives and migrated surfaces opt up to 'error'.
       test: 'todo',
     },
   },
-};
-
-export default preview;
+});

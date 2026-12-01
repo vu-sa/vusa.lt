@@ -29,6 +29,9 @@
       "@/*": [
         "./resources/js/*"
       ],
+      "#storybook/preview": [
+        "./.storybook/preview.ts"
+      ],
       "ziggy-js": [
         "./vendor/tightenco/ziggy"
       ]
