@@ -102,7 +102,7 @@ Sezono metu tavo pakabintas žaisliukas matomas ir mažame ženkliuke kampe prie
 
 Superadministratoriai gali paslėpti netinkamą sveikinimą ir vėl jį parodyti, taip pat ir uždarytoje eglutėje. Paslėptą tekstą mato tik jo autorius ir superadministratoriai.
 
-Sniegas ant šakų kaupiasi sezonui einant. Gruodžio 25 d. eglutė uždaroma: žaisliukų nebegalima kabinti, perkabinti ar dovanoti širdelių. Po sezono eglutę galima peržiūrėti per paskyros meniu.
+Sniegas ant šakų kaupiasi sezonui einant: pirmosiomis dienomis jo mažai, daugiausia prisninga paskutinę savaitę. Gruodžio 25 d. eglutė uždaroma: žaisliukų nebegalima kabinti, perkabinti ar dovanoti širdelių. Po sezono eglutę galima peržiūrėti per paskyros meniu.
 
 ### Advento kalendorius ir puošmenos {#advento-kalendorius}
 
