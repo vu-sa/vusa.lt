@@ -1,10 +1,9 @@
-import type { Meta } from '@storybook/vue3-vite';
-
-import { isEditor, recordPageMeta, type RecordStory, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import preview from '#storybook/preview';
+import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 
 import ShowType from './ShowType.vue';
 
-const meta: Meta<RecordStoryArgs> = {
+const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowType, {
     states: { institutionType: 'Institution type', dutyType: 'Duty type' },
     props: (args, title) => ({
@@ -14,13 +13,14 @@ const meta: Meta<RecordStoryArgs> = {
       can: { update: isEditor(args), delete: isEditor(args), manageLinks: isEditor(args), manageAssignments: false, manageResponsibilities: false },
     }),
   }),
-  title: 'Record pages/Type',
-};
+  title: 'Admin/Record pages/Type',
+  tags: ['record-page', '!autodocs'],
+});
 
 export default meta;
 
-export const InstitutionType: RecordStory = { args: {} };
+export const InstitutionType = meta.story();
 
-export const DutyType: RecordStory = { args: { state: 'dutyType' } };
+export const DutyType = meta.story({ args: { state: 'dutyType' } });
 
-export const Reader: RecordStory = { args: { access: 'reader' } };
+export const Reader = meta.story({ args: { access: 'reader' } });

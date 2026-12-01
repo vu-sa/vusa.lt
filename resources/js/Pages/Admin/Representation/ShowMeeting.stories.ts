@@ -1,6 +1,5 @@
-import type { Meta } from '@storybook/vue3-vite';
-
-import { isEditor, recordPageMeta, type RecordStory, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import preview from '#storybook/preview';
+import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { AgendaItemType, MeetingKind, MeetingType } from '@/Types/enums';
 
 import ShowMeeting from './ShowMeeting.vue';
@@ -16,7 +15,7 @@ const item = (order: number, title: string, type: AgendaItemType | null) => ({
 
 const titles = ['Darbotvarkės tvirtinimas', 'Dėl studijų programos pakeitimų', 'Dėl stipendijų tvarkos', 'Kiti klausimai'];
 
-const meta: Meta<RecordStoryArgs> = {
+const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowMeeting, {
     states: { incomplete: 'Incomplete', complete: 'Complete', no_agenda: 'No agenda', upcoming: 'Upcoming' },
     props: (args, title) => {
@@ -56,18 +55,19 @@ const meta: Meta<RecordStoryArgs> = {
       };
     },
   }),
-  title: 'Record pages/Meeting',
-};
+  title: 'Admin/Record pages/Meeting',
+  tags: ['record-page', '!autodocs'],
+});
 
 export default meta;
 
-export const Incomplete: RecordStory = { args: {} };
+export const Incomplete = meta.story();
 
-export const Complete: RecordStory = { args: { state: 'complete' } };
+export const Complete = meta.story({ args: { state: 'complete' } });
 
 /** One brand button per job: the empty agenda offers its own in outline. */
-export const NoAgenda: RecordStory = { args: { state: 'no_agenda' } };
+export const NoAgenda = meta.story({ args: { state: 'no_agenda' } });
 
-export const Upcoming: RecordStory = { args: { state: 'upcoming' } };
+export const Upcoming = meta.story({ args: { state: 'upcoming' } });
 
-export const Reader: RecordStory = { args: { state: 'complete', access: 'reader' } };
+export const Reader = meta.story({ args: { state: 'complete', access: 'reader' } });

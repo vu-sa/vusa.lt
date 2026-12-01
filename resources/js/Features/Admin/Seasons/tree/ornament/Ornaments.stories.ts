@@ -1,31 +1,33 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, waitFor } from 'storybook/test';
+
+import preview from '#storybook/preview';
 
 import OrnamentPreview from '../panel/OrnamentPreview.vue';
 
+import OrnamentCard from './OrnamentCard.vue';
 import { ornamentText } from './ornamentText';
+import { BORDERS, CORDS, FINISHES, PREMIUM_TIERS } from './premium';
 import { sampleAdventRoster } from './sampleAdventRoster';
 import { sampleEmblems } from './sampleEmblems';
-import OrnamentCard from './OrnamentCard.vue';
-import { BORDERS, CORDS, FINISHES, PREMIUM_TIERS } from './premium';
 import TreeOrnament from './TreeOrnament.vue';
 import { LOGO_KINDS, OPEN_LOGO_KINDS, ORNAMENT_CATEGORIES } from './types';
 
-const meta: Meta = {
-  title: 'Seasons/Eglutė/Žaisliukai',
+/** Advent ornament collection: open roster, calendar doors, logo cutouts, materials, and earned looks. */
+const meta = preview.meta({
+  title: 'Admin/Seasons/Eglutė/Žaisliukai',
+  component: OrnamentPreview,
+  subcomponents: { TreeOrnament, OrnamentCard },
+  tags: ['seasonal'],
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' } },
-};
+});
 
 export default meta;
-type Story = StoryObj;
 
 const ornamentName = (kind: string) => ornamentText(kind, 'kind', sampleEmblems);
 
-const dark = { surface: 'admin', theme: 'dark' } as const;
-
 /** The ornaments available to everyone, grouped as in the picker. */
-export const Collection: Story = {
+export const Collection = meta.story({
   render: () => ({
     components: { OrnamentPreview },
     setup: () => ({ ornamentName, categories: ORNAMENT_CATEGORIES }),
@@ -47,11 +49,9 @@ export const Collection: Story = {
       await waitFor(() => expect(canvasElement.querySelector(`[data-kind="${kind}"] [data-logo="${kind}"]`)).not.toBeNull());
     }
   },
-};
+});
 
-export const CollectionDark: Story = { ...Collection, globals: dark };
-
-export const CalendarOrder: Story = {
+export const CalendarOrder = meta.story({
   name: 'Kalendoriaus eilė',
   render: () => ({
     components: { OrnamentPreview },
@@ -66,10 +66,10 @@ export const CalendarOrder: Story = {
         </li>
       </ol>`,
   }),
-};
+});
 
-/** The VU SA logo cut-outs large, then at the size they hang on the tree. */
-export const LogoCutouts: Story = {
+/** VU SA logo cut-outs large and at tree scale. */
+export const LogoCutouts = meta.story({
   render: () => ({
     components: { TreeOrnament },
     setup: () => ({ ornamentName, kinds: LOGO_KINDS }),
@@ -87,12 +87,10 @@ export const LogoCutouts: Story = {
         </div>
       </div>`,
   }),
-};
+});
 
-export const LogoCutoutsDark: Story = { ...LogoCutouts, globals: dark };
-
-/** The classic ornaments up close, to judge their materials: glass, straw, paper, felt, glaze and wood. */
-export const Materials: Story = {
+/** Classic ornaments up close: glass, straw, paper, felt, glaze, and wood. */
+export const Materials = meta.story({
   render: () => ({
     components: { TreeOrnament },
     setup: () => ({ ornamentName, kinds: ['bulb', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird'] as const }),
@@ -103,14 +101,12 @@ export const Materials: Story = {
         </svg>
       </div>`,
   }),
-};
-
-export const MaterialsDark: Story = { ...Materials, globals: dark };
+});
 
 const tierOf = (group: Record<string, readonly string[]>, look: string) => Object.keys(group).find(tier => group[tier]!.includes(look));
 
-/** The earned looks side by side: materials on a few logos, strings and card borders, each with the tier that opens it. */
-export const PremiumLooks: Story = {
+/** Earned looks side by side: materials, strings, and card borders with their unlock tiers. */
+export const PremiumLooks = meta.story({
   render: () => ({
     components: { TreeOrnament, OrnamentCard },
     setup: () => ({
@@ -160,6 +156,10 @@ export const PremiumLooks: Story = {
         </section>
       </div>`,
   }),
-};
+});
 
-export const PremiumLooksDark: Story = { ...PremiumLooks, globals: dark };
+export const CollectionDarkCheck = meta.story({
+  tags: ['dark-check'],
+  globals: { surface: 'admin', theme: 'dark' },
+  render: Collection.input.render,
+});

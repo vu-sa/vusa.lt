@@ -1,10 +1,9 @@
-import type { Meta } from '@storybook/vue3-vite';
-
-import { isEditor, recordPageMeta, type RecordStory, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import preview from '#storybook/preview';
+import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 
 import ShowResponsibility from './ShowResponsibility.vue';
 
-const meta: Meta<RecordStoryArgs> = {
+const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowResponsibility, {
     states: { purpose: 'With a purpose and gaps', plain: 'Plain' },
     props: (args, title) => {
@@ -22,13 +21,14 @@ const meta: Meta<RecordStoryArgs> = {
       };
     },
   }),
-  title: 'Record pages/Responsibility',
-};
+  title: 'Admin/Record pages/Responsibility',
+  tags: ['record-page', '!autodocs'],
+});
 
 export default meta;
 
-export const WithPurpose: RecordStory = { args: {} };
+export const WithPurpose = meta.story();
 
-export const Plain: RecordStory = { args: { state: 'plain' } };
+export const Plain = meta.story({ args: { state: 'plain' } });
 
-export const Reader: RecordStory = { args: { access: 'reader' } };
+export const Reader = meta.story({ args: { access: 'reader' } });

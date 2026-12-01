@@ -1,6 +1,5 @@
-import type { Meta } from '@storybook/vue3-vite';
-
-import { isEditor, recordPageMeta, type RecordStory, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import preview from '#storybook/preview';
+import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 
 import ShowDuty from './ShowDuty.vue';
 
@@ -9,7 +8,7 @@ const holder = {
   pivot: { id: 'term-1', duty_id: 'duty-1', dutiable_id: 'user-1', dutiable_type: 'user', start_date: '2026-07-01', end_date: null, via_dutiable_id: null, tenant_id: null, tenant: null, study_program: null },
 };
 
-const meta: Meta<RecordStoryArgs> = {
+const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowDuty, {
     states: { vacant: 'Vacant', occupied: 'Occupied', inactive: 'Inactive' },
     props: (args, title) => ({
@@ -23,15 +22,16 @@ const meta: Meta<RecordStoryArgs> = {
       otherDuties: [], studyPrograms: [], quotaTenants: [], lineage: { events: [], predecessorTerms: [], suggestedLinkDate: '2026-12-01' }, responsibilities: { items: [] }, files: [],
     }),
   }),
-  title: 'Record pages/Duty',
-};
+  title: 'Admin/Record pages/Duty',
+  tags: ['record-page', '!autodocs'],
+});
 
 export default meta;
 
-export const Vacant: RecordStory = { args: {} };
+export const Vacant = meta.story();
 
-export const Occupied: RecordStory = { args: { state: 'occupied' } };
+export const Occupied = meta.story({ args: { state: 'occupied' } });
 
-export const Inactive: RecordStory = { args: { state: 'inactive' } };
+export const Inactive = meta.story({ args: { state: 'inactive' } });
 
-export const Reader: RecordStory = { args: { access: 'reader' } };
+export const Reader = meta.story({ args: { access: 'reader' } });

@@ -1,12 +1,11 @@
-import type { Meta } from '@storybook/vue3-vite';
-
-import { isEditor, recordPageMeta, type RecordStory, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import preview from '#storybook/preview';
+import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 
 import ShowSupportRequest from './ShowSupportRequest.vue';
 
 const availableStatuses = ['new', 'reviewing', 'planned', 'in_progress', 'done', 'declined'].map(value => ({ value, label: value, badgeVariant: 'default' }));
 
-const meta: Meta<RecordStoryArgs> = {
+const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowSupportRequest, {
     states: { new: 'New', in_progress: 'In progress', done: 'Done' },
     props: (args, title) => ({
@@ -19,13 +18,14 @@ const meta: Meta<RecordStoryArgs> = {
       permissions: { can_update: isEditor(args), can_update_status: isEditor(args), can_assign: isEditor(args), can_manage_involved: isEditor(args), can_delete: isEditor(args), can_restore: false },
     }),
   }),
-  title: 'Record pages/Support request',
-};
+  title: 'Admin/Record pages/Support request',
+  tags: ['record-page', '!autodocs'],
+});
 
 export default meta;
 
-export const New: RecordStory = { args: {} };
+export const New = meta.story();
 
-export const Done: RecordStory = { args: { state: 'done' } };
+export const Done = meta.story({ args: { state: 'done' } });
 
-export const Reader: RecordStory = { args: { access: 'reader' } };
+export const Reader = meta.story({ args: { access: 'reader' } });

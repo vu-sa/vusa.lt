@@ -1,10 +1,9 @@
-import type { Meta } from '@storybook/vue3-vite';
-
-import { isEditor, recordPageMeta, type RecordStory, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import preview from '#storybook/preview';
+import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 
 import ShowProblem from './ShowProblem.vue';
 
-const meta: Meta<RecordStoryArgs> = {
+const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowProblem, {
     states: { open: 'Open', in_progress: 'In progress', resolved: 'Resolved' },
     props: (args, title) => ({
@@ -16,16 +15,17 @@ const meta: Meta<RecordStoryArgs> = {
       agendaItems: [], canUpdate: isEditor(args), canDelete: isEditor(args),
     }),
   }),
-  title: 'Record pages/Problem',
-};
+  title: 'Admin/Record pages/Problem',
+  tags: ['record-page', '!autodocs'],
+});
 
 export default meta;
 
 /** The status is the control: an editor changes it right there. */
-export const Open: RecordStory = { args: {} };
+export const Open = meta.story();
 
-export const InProgress: RecordStory = { args: { state: 'in_progress' } };
+export const InProgress = meta.story({ args: { state: 'in_progress' } });
 
-export const Resolved: RecordStory = { args: { state: 'resolved' } };
+export const Resolved = meta.story({ args: { state: 'resolved' } });
 
-export const Reader: RecordStory = { args: { access: 'reader' } };
+export const Reader = meta.story({ args: { access: 'reader' } });

@@ -1,11 +1,10 @@
-import type { Meta } from '@storybook/vue3-vite';
-
-import { isEditor, recordPageMeta, type RecordStory, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import preview from '#storybook/preview';
+import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { MailingListMode, MailingListSyncStatus } from '@/Types/enums';
 
 import ShowMailingList from './ShowMailingList.vue';
 
-const meta: Meta<RecordStoryArgs> = {
+const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowMailingList, {
     states: { unmanaged: 'Managed by hand', managed: 'Synced', review: 'Needs review' },
     props: (args, title) => {
@@ -23,16 +22,17 @@ const meta: Meta<RecordStoryArgs> = {
       };
     },
   }),
-  title: 'Record pages/Mailing list',
-};
+  title: 'Admin/Record pages/Mailing list',
+  tags: ['record-page', '!autodocs'],
+});
 
 export default meta;
 
-export const ManagedByHand: RecordStory = { args: {} };
+export const ManagedByHand = meta.story();
 
 /** The sync state and when it happened are both readable. */
-export const Synced: RecordStory = { args: { state: 'managed' } };
+export const Synced = meta.story({ args: { state: 'managed' } });
 
-export const NeedsReview: RecordStory = { args: { state: 'review' } };
+export const NeedsReview = meta.story({ args: { state: 'review' } });
 
-export const Reader: RecordStory = { args: { access: 'reader' } };
+export const Reader = meta.story({ args: { access: 'reader' } });

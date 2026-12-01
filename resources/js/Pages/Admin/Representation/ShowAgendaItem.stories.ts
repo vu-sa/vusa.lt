@@ -1,13 +1,12 @@
-import type { Meta } from '@storybook/vue3-vite';
-
-import { isEditor, recordPageMeta, type RecordStory, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import preview from '#storybook/preview';
+import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { AgendaItemType } from '@/Types/enums';
 
 import ShowAgendaItem from './ShowAgendaItem.vue';
 
 const vote = { id: 'vote-1', is_main: true, is_consensus: false, title: { lt: '', en: '' }, note: { lt: '', en: '' }, decision: 'positive', student_vote: 'positive', student_benefit: 'positive', order: 0 };
 
-const meta: Meta<RecordStoryArgs> = {
+const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowAgendaItem, {
     states: { unset: 'No type', voting: 'Voting', private: 'Redacted' },
     props: (args, title) => {
@@ -30,15 +29,16 @@ const meta: Meta<RecordStoryArgs> = {
       };
     },
   }),
-  title: 'Record pages/Agenda item',
-};
+  title: 'Admin/Record pages/Agenda item',
+  tags: ['record-page', '!autodocs'],
+});
 
 export default meta;
 
-export const WithoutType: RecordStory = { args: {} };
+export const WithoutType = meta.story();
 
-export const Voting: RecordStory = { args: { state: 'voting' } };
+export const Voting = meta.story({ args: { state: 'voting' } });
 
-export const Redacted: RecordStory = { args: { state: 'private', access: 'reader' } };
+export const Redacted = meta.story({ args: { state: 'private', access: 'reader' } });
 
-export const LongTitle: RecordStory = { args: { longTitle: true } };
+export const LongTitle = meta.story({ args: { longTitle: true } });

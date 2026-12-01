@@ -1,6 +1,5 @@
-import type { Meta } from '@storybook/vue3-vite';
-
-import { isEditor, recordPageMeta, type RecordStory, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import preview from '#storybook/preview';
+import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 
 import ShowUser from './ShowUser.vue';
 
@@ -9,7 +8,7 @@ const duty = (id: string, name: string, end: string | null) => ({
   pivot: { id: `term-${id}`, start_date: '2023-05-01', end_date: end },
 });
 
-const meta: Meta<RecordStoryArgs> = {
+const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowUser, {
     props: (args, title) => ({
       user: {
@@ -20,11 +19,12 @@ const meta: Meta<RecordStoryArgs> = {
       can: { update: isEditor(args), delete: isEditor(args), managePasswords: isEditor(args), updateSuperAdmin: false, viewActivityRequests: false },
     }),
   }),
-  title: 'Record pages/Member',
-};
+  title: 'Admin/Record pages/Member',
+  tags: ['record-page', '!autodocs'],
+});
 
 export default meta;
 
-export const Default: RecordStory = { args: {} };
+export const Default = meta.story();
 
-export const Reader: RecordStory = { args: { access: 'reader' } };
+export const Reader = meta.story({ args: { access: 'reader' } });

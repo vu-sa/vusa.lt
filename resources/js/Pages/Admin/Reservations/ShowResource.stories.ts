@@ -1,10 +1,9 @@
-import type { Meta } from '@storybook/vue3-vite';
-
-import { isEditor, recordPageMeta, type RecordStory, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import preview from '#storybook/preview';
+import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 
 import ShowResource from './ShowResource.vue';
 
-const meta: Meta<RecordStoryArgs> = {
+const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowResource, {
     states: { available: 'Available', all_out: 'All out', not_reservable: 'Not reservable', overdue: 'Overdue loan' },
     props: (args, title) => ({
@@ -20,15 +19,16 @@ const meta: Meta<RecordStoryArgs> = {
       can: { update: isEditor(args), delete: isEditor(args), reserve: args.state !== 'not_reservable' },
     }),
   }),
-  title: 'Record pages/Resource',
-};
+  title: 'Admin/Record pages/Resource',
+  tags: ['record-page', '!autodocs'],
+});
 
 export default meta;
 
-export const Available: RecordStory = { args: {} };
+export const Available = meta.story();
 
-export const AllOut: RecordStory = { args: { state: 'all_out' } };
+export const AllOut = meta.story({ args: { state: 'all_out' } });
 
-export const NotReservable: RecordStory = { args: { state: 'not_reservable' } };
+export const NotReservable = meta.story({ args: { state: 'not_reservable' } });
 
-export const OverdueLoan: RecordStory = { args: { state: 'overdue' } };
+export const OverdueLoan = meta.story({ args: { state: 'overdue' } });

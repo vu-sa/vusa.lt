@@ -1,11 +1,10 @@
-import type { Meta } from '@storybook/vue3-vite';
-
-import { isEditor, recordPageMeta, type RecordStory, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import preview from '#storybook/preview';
+import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { InstitutionActivityStatus } from '@/Types/enums';
 
 import ShowRepresentative from './ShowRepresentative.vue';
 
-const meta: Meta<RecordStoryArgs> = {
+const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowRepresentative, {
     states: { attention: 'Needs attention', fine: 'All good' },
     props: (args, title) => ({
@@ -18,11 +17,12 @@ const meta: Meta<RecordStoryArgs> = {
       path: null, tasks: { tasks_count: 4, overdue_tasks_count: 1, due_soon_tasks_count: 1 }, canViewMember: isEditor(args),
     }),
   }),
-  title: 'Record pages/Representative',
-};
+  title: 'Admin/Record pages/Representative',
+  tags: ['record-page', '!autodocs'],
+});
 
 export default meta;
 
-export const NeedsAttention: RecordStory = { args: {} };
+export const NeedsAttention = meta.story();
 
-export const AllGood: RecordStory = { args: { state: 'fine' } };
+export const AllGood = meta.story({ args: { state: 'fine' } });

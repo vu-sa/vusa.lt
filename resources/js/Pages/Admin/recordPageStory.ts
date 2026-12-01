@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { spyOn } from 'storybook/test';
 import { computed, defineComponent, h, onBeforeUnmount, type Component } from 'vue';
 
@@ -18,8 +17,6 @@ export interface RecordStoryArgs {
   highContrast: boolean;
   state: string;
 }
-
-export type RecordStory = StoryObj<RecordStoryArgs>;
 
 const LONG_TITLE = 'Vilniaus universiteto Matematikos ir informatikos fakulteto bei Filosofijos fakulteto tarpkryptinių studijų programų komiteto posėdžio klausimas dėl studijų tvarkos aprašo pakeitimų ir naujų pasirenkamųjų dalykų tvirtinimo kitiems mokslo metams';
 
@@ -77,26 +74,37 @@ interface RecordStoryOptions {
   props: (args: RecordStoryArgs, title: (short: string) => string) => Record<string, unknown>;
 }
 
-/** Shared meta for a record page. The story file spells out `title` itself, as Storybook indexes it statically. */
-export function recordPageMeta(page: Component, { states, props }: RecordStoryOptions): Meta<RecordStoryArgs> {
+/**
+ * Shared CSF 4 meta config for a record page. Each story file declares `title` and `tags`
+ * literally in `preview.meta({ ... })` so Storybook's static indexer picks them up directly.
+ */
+export function recordPageMeta(page: Component, { states, props }: RecordStoryOptions) {
   const stateKeys = Object.keys(states ?? {});
 
   return {
-    globals: { surface: 'admin' },
-    parameters: { layout: 'fullscreen', controls: { expanded: true } },
-    args: { winter: true, snowfall: 1, cloudCover: 60, access: 'editor', longTitle: false, highContrast: false, state: stateKeys[0] ?? 'default' },
+    globals: { surface: 'admin' as const },
+    parameters: { layout: 'fullscreen' as const, controls: { expanded: true } },
+    args: {
+      winter: true,
+      snowfall: 1 as const,
+      cloudCover: 60,
+      access: 'editor' as const,
+      longTitle: false,
+      highContrast: false,
+      state: stateKeys[0] ?? 'default',
+    },
     argTypes: {
       state: stateKeys.length > 1
-        ? { control: 'select', options: stateKeys, name: 'Record state', table: { category: 'Record' } }
+        ? { control: 'select' as const, options: stateKeys, name: 'Record state', table: { category: 'Record' } }
         : { table: { disable: true } },
-      access: { control: 'inline-radio', options: ['editor', 'reader'], name: 'Viewer', table: { category: 'Record' } },
-      longTitle: { control: 'boolean', name: 'Long title', table: { category: 'Record' } },
-      winter: { control: 'boolean', name: 'Winter background', table: { category: 'Appearance' } },
-      snowfall: { control: 'inline-radio', options: [0, 1, 2, 3], name: 'Snowfall', if: { arg: 'winter' }, table: { category: 'Appearance' } },
-      cloudCover: { control: { type: 'range', min: 0, max: 100, step: 5 }, name: 'Cloud cover', if: { arg: 'winter' }, table: { category: 'Appearance' } },
-      highContrast: { control: 'boolean', name: 'High contrast', table: { category: 'Appearance' } },
+      access: { control: 'inline-radio' as const, options: ['editor', 'reader'], name: 'Viewer', table: { category: 'Record' } },
+      longTitle: { control: 'boolean' as const, name: 'Long title', table: { category: 'Record' } },
+      winter: { control: 'boolean' as const, name: 'Winter background', table: { category: 'Appearance' } },
+      snowfall: { control: 'inline-radio' as const, options: [0, 1, 2, 3], name: 'Snowfall', if: { arg: 'winter' }, table: { category: 'Appearance' } },
+      cloudCover: { control: { type: 'range' as const, min: 0, max: 100, step: 5 }, name: 'Cloud cover', if: { arg: 'winter' }, table: { category: 'Appearance' } },
+      highContrast: { control: 'boolean' as const, name: 'High contrast', table: { category: 'Appearance' } },
     },
-    render: args => ({
+    render: (args: RecordStoryArgs) => ({
       setup() {
         // Remounted per change: pages read several props once, at setup.
         const key = computed(() => JSON.stringify(args));

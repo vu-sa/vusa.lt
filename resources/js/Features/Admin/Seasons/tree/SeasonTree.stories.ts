@@ -1,6 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 
+import preview from '#storybook/preview';
+
+import FirTree from './FirTree.vue';
 import OrnamentCard from './ornament/OrnamentCard.vue';
 import { STRING_LENGTH } from './ornament/stringPhysics';
 import TreeOrnament from './ornament/TreeOrnament.vue';
@@ -9,11 +11,13 @@ import { useHangingOrnament } from './ornament/useHangingOrnament';
 import { useHangingPhysics } from './ornament/useHangingPhysics';
 import SeasonTree from './SeasonTree.vue';
 import { treeShape, type Point } from './treeShape';
-import FirTree from './FirTree.vue';
 
-const meta: Meta<typeof SeasonTree> = {
-  title: 'Seasons/Eglutė',
+/** Interactive 3D-projected SVG fir tree with sway, rotation, snow coverage, and hanging physics. */
+const meta = preview.meta({
+  title: 'Admin/Seasons/Eglutė',
   component: SeasonTree,
+  subcomponents: { FirTree, TreeOrnament, OrnamentCard },
+  tags: ['seasonal'],
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
   args: { label: 'Eglutė 2026' },
@@ -22,19 +26,21 @@ const meta: Meta<typeof SeasonTree> = {
     setup: () => ({ args }),
     template: '<div class="mx-auto max-w-xl p-6"><SeasonTree v-bind="args" /></div>',
   }),
-};
+});
 
 export default meta;
-type Story = StoryObj<typeof meta>;
 
-const dark = { surface: 'admin', theme: 'dark' } as const;
+export const Fir = meta.story();
 
-export const Fir: Story = {};
-export const FirDark: Story = { globals: dark };
-export const FirTurns: Story = { name: 'Fir · turns toward the pointer', args: { sway: true } };
-export const FirTurnsDark: Story = { ...FirTurns, name: 'Fir · turns toward the pointer · dark', globals: dark };
-export const FirSpin: Story = { name: 'Fir · slow spin', args: { spin: true, snow: 0.8 } };
-export const FirSpinDark: Story = { ...FirSpin, name: 'Fir · slow spin · dark', globals: dark };
+export const FirTurns = meta.story({
+  name: 'Fir · turns toward the pointer',
+  args: { sway: true },
+});
+
+export const FirSpin = meta.story({
+  name: 'Fir · slow spin',
+  args: { spin: true, snow: 0.8 },
+});
 
 interface HungOrnament extends Point {
   kind: OrnamentKind;
@@ -48,7 +54,6 @@ interface HungOrnament extends Point {
   hearts: number;
 }
 
-/** Ornaments other people already hung, where they rest when the tree faces front. */
 const othersOrnaments: HungOrnament[] = [
   { x: 470, y: 330, kind: 'straw', thread: 40, spin: 0.3, name: 'Gabija Petrauskaitė', tenant: 'VU SA MIF', hungAt: '2026-12-02 18:40', greeting: 'Ramių švenčių visiems atstovams!', hearts: 4 },
   { x: 560, y: 520, kind: 'bulb', thread: 58, color: 'oklch(0.7 0.17 25)', name: 'Lukas Jankauskas', tenant: 'VU SA FsF', hungAt: '2026-12-04 09:12', greeting: 'Ačiū už metus, iki sesijos!', hearts: 2 },
@@ -110,10 +115,8 @@ const HangingPlayground = defineComponent({
       }
     };
 
-    /** Fades ornaments as they turn toward the silhouette; those behind the tree disappear. */
     const visibility = (depth: number) => Math.max(0, Math.min(1, depth * 3));
 
-    /** The shown ornament's anchor in stage pixels, for placing its card. */
     const card = computed(() => {
       const index = shown.value;
       if (index === null) {
@@ -137,7 +140,6 @@ const HangingPlayground = defineComponent({
       };
     });
 
-    /** The user's own ornament turns with the tree once hung; while carried it stays in the hand. */
     const own = (project: (p: Point) => Point & { depth: number }) => {
       const anchor = ornament.anchor.value;
       const weight = ornament.weight.value;
@@ -208,22 +210,27 @@ const HangingPlayground = defineComponent({
   `,
 });
 
-export const HangOrnament: Story = {
+export const HangOrnament = meta.story({
   name: 'Hang an ornament',
   render: () => ({ components: { HangingPlayground }, template: '<HangingPlayground />' }),
-};
-export const HangOrnamentDark: Story = { ...HangOrnament, name: 'Hang an ornament · dark', globals: dark };
+});
 
-export const SnowRotation: StoryObj<{ rotation: number; snow: number }> = {
+export const SnowRotation = meta.type<{ args: { rotation: number; snow: number } }>().story({
   name: 'Snow · rotation and coverage',
   args: { rotation: 0, snow: 0.8 },
   argTypes: {
     rotation: { control: { type: 'range', min: 0, max: Math.PI * 2, step: 0.01 } },
     snow: { control: { type: 'range', min: 0, max: 1, step: 0.01 } },
   },
+  parameters: { controls: { include: ['rotation', 'snow'] } },
   render: args => ({
     components: { FirTree },
     setup: () => ({ args, shape: treeShape() }),
     template: '<svg viewBox="0 0 1000 1200" height="800" role="img" aria-label="Eglutė"><FirTree :shape :rotation="args.rotation" :snow="args.snow" /></svg>',
   }),
-};
+});
+
+export const FirDarkCheck = meta.story({
+  tags: ['dark-check'],
+  globals: { surface: 'admin', theme: 'dark' },
+});
