@@ -213,7 +213,7 @@ darbotvarkės gale. Kaip pildyti punktus, aprašyta puslapyje
 - **Redaguoti posėdį** (pieštuko mygtukas, kai pagrindinis yra **Papildyti**) – šoninėje formoje pakeisti datą, tipą ir aprašymą. Jei uždarai formą
   neišsaugojęs pakeitimų, sistema paprašo patvirtinti. Aprašymą gali įrašyti lietuviškai ir angliškai.
 - **Kiti institucijos posėdžiai** – rodyklėmis po posėdžio data ir laiku pereiti prie ankstesnio ar kito tos pačios
-  institucijos posėdžio. Kompiuteryje ir planšetėje šalia rodyklių rodomos jų datos.
+  institucijos posėdžio. Užvedus pelę ant rodyklės, rodoma to posėdžio data ir laikas.
 - **Paskelbti kalendoriuje** (tik VU SA dariniams) – sukuriamas kalendoriaus įrašo juodraštis su
   posėdžio data ir padaliniu arba susiejamas jau esamas įrašas. Posėdį kalendoriuje galima
   paskelbti tik kartą. Pakeitus posėdžio laiką, įrašas pasislenka kartu; atsiejus – įrašas lieka.

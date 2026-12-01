@@ -899,8 +899,9 @@ describe('Posėdžiai collection', function (): void {
 
 describe('institution meeting navigation', function (): void {
     test('steps through the primary institution\'s meetings in date order', function (): void {
-        [$earlier, $middle, $later] = collect(['2026-01-10', '2026-02-10', '2026-03-10'])
-            ->map(fn (string $date) => Meeting::factory()->hasAttached($this->institution)->create(['start_time' => $date.' 10:00']))
+        [$earlier, $middle, $later] = collect(['2026-01-10' => 'email', '2026-02-10' => 'in-person', '2026-03-10' => 'remote'])
+            ->map(fn (string $type, string $date) => Meeting::factory()->hasAttached($this->institution)->create(['start_time' => $date.' 10:00', 'type' => $type]))
+            ->values()
             ->all();
 
         asUserWithInertia($this->admin)->get(route('meetings.show', $middle))
@@ -911,8 +912,8 @@ describe('institution meeting navigation', function (): void {
                 ->where('recordNavigation.nextHref', route('meetings.show', $later))
                 ->where('recordNavigation.previousDate', $earlier->start_time->toIso8601String())
                 ->where('recordNavigation.nextDate', $later->start_time->toIso8601String())
-                ->where('recordNavigation.previousLabel', '01-10')
-                ->where('recordNavigation.nextLabel', '03-10')
+                ->where('recordNavigation.previousType', 'email')
+                ->where('recordNavigation.nextType', 'remote')
                 ->missing('recordNavigation.meetings')
             );
     });

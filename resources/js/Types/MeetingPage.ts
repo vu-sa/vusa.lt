@@ -95,9 +95,8 @@ export interface MeetingNavigation {
   nextHref: string | null;
   previousDate: string | null;
   nextDate: string | null;
-  /** "10-28" */
-  previousLabel: string | null;
-  nextLabel: string | null;
+  previousType: MeetingType | null;
+  nextType: MeetingType | null;
 }
 
 export interface MeetingRepresentative {

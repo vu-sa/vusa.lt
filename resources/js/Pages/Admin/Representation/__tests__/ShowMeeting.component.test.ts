@@ -652,8 +652,8 @@ describe('ShowMeeting.vue', () => {
         nextHref: '/m/later',
         previousDate: '2026-02-04T10:00:00+02:00',
         nextDate: '2026-04-04T10:00:00+03:00',
-        previousLabel: '02-04',
-        nextLabel: '04-04',
+        previousType: MeetingType.Remote,
+        nextType: MeetingType.Email,
       },
     });
 

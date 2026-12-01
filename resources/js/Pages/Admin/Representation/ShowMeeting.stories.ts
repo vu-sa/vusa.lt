@@ -63,7 +63,7 @@ const PUBLIC = { mode: 'public_page', url: 'https://www.vusa.lt' };
 
 const NAVIGATION: MeetingNavigation = {
   position: 19, total: 24, previousHref: '/previous', nextHref: '/next',
-  previousDate: '2026-10-28T13:00:00Z', nextDate: '2026-12-16T13:00:00Z', previousLabel: '10-28', nextLabel: '12-16',
+  previousDate: '2026-10-28T13:00:00Z', nextDate: '2026-12-16T13:00:00Z', previousType: MeetingType.Remote, nextType: MeetingType.Email,
 };
 
 const scenarios = {
@@ -100,7 +100,7 @@ const scenarios = {
   untyped: { label: 'No meeting type', meeting: { type: null, type_label: null } },
   files: { label: 'With files', page: { files: filesOf({ type: 'Meeting', id: STORY_MEETING_ID }) } },
   far: { label: 'Long past', meeting: { start_time: at(-200) } },
-  first: { label: 'First in the series', page: { recordNavigation: { ...NAVIGATION, position: 1, previousHref: null, previousDate: null, previousLabel: null } } },
+  first: { label: 'First in the series', page: { recordNavigation: { ...NAVIGATION, position: 1, previousHref: null, previousDate: null, previousType: null } } },
   only: { label: 'The only meeting', page: { recordNavigation: null } },
   inactive: { label: 'Inactive institution', meeting: { institutions: [institution(1, 'VU Senato Studijų komitetas', { is_active: false })] } },
   no_folder: { label: 'No upload folder', meeting: { sharepointPath: null } },
