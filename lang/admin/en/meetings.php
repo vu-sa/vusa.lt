@@ -119,6 +119,15 @@ return [
         'picker_explainer' => 'Documents of this meeting\'s institutions, nearest to the meeting date first.',
         'none_available' => 'No unlinked documents for this institution.',
     ],
+    'form' => [
+        'type_in_person' => 'In person',
+        'type_remote' => 'Remote',
+        'type_email' => 'By email',
+        'type_other' => 'Other',
+        'when' => 'Date and time',
+        'email_hint' => 'The day by which the decision is made.',
+        'weekend' => 'This is a weekend day.',
+    ],
     'completion' => [
         'missing' => 'Missing: :fields',
         'field_type' => 'item type',

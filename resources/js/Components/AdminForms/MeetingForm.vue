@@ -1,75 +1,90 @@
 <template>
   <SheetForm
-    :created-at="meeting?.created_at"
-    :updated-at="meeting?.updated_at"
+    required-note
+    :created-at="meeting.created_at"
+    :updated-at="meeting.updated_at"
     :open
     :title="$t('Redaguoti posėdį')"
     :processing="form.processing"
     :dirty="form.isDirty"
+    initial-focus="meeting-start-time"
     @update:open="emit('update:open', $event)"
     @cancel="resetForm"
     @submit="save"
   >
     <FormFieldWrapper id="meeting-type" :label="$tChoice('forms.fields.type', 0)" :error="form.errors.type">
-      <RadioGroup :model-value="form.type" class="mt-2 space-y-2" @update:model-value="form.type = $event as MeetingTypeValue | '__null__'">
-        <div v-for="typeOption in meetingTypeOptions" :key="typeOption.value ?? 'null'" class="flex min-h-11 items-center gap-2">
-          <RadioGroupItem :id="`meeting-type-${typeOption.value ?? 'null'}`" :value="typeOption.value ?? '__null__'" />
-          <Label :for="`meeting-type-${typeOption.value ?? 'null'}`" class="flex cursor-pointer items-center gap-2">
-            {{ typeOption.label }}
-            <span v-if="typeOption.isDateOnly" class="text-xs text-muted-foreground">({{ $t('tik data') }})</span>
-          </Label>
-        </div>
-      </RadioGroup>
-    </FormFieldWrapper>
-
-    <FormFieldWrapper
-      v-if="!isEmailMeeting(form.type)"
-      id="meeting-kind"
-      :label="$t('forms.fields.meeting_kind_override')"
-      :hint="$t('forms.helpers.meeting_kind_meeting_hint')"
-      :error="form.errors.meeting_kind"
-    >
-      <NativeSelect
-        id="meeting-kind"
-        v-model="meetingKind"
-        :aria-label="$t('forms.fields.meeting_kind_override')"
-        :options="meetingKindChoices"
+      <FormSegmentedControl
+        v-model="form.type"
+        :options="typeOptions"
+        :label="$tChoice('forms.fields.type', 0)"
+        test-id-prefix="meeting-type"
+        stack-on-phone
+        class="[&>button]:px-1.5"
       />
     </FormFieldWrapper>
 
     <FormFieldWrapper
       id="meeting-start-time"
-      :label="isEmailMeeting(form.type) ? $t('forms.fields.date') : `${$t('forms.fields.date')} / ${$t('forms.fields.time')}`"
+      :label="isEmail ? $t('forms.fields.date') : $t('meetings.form.when')"
+      :hint="isEmail ? $t('meetings.form.email_hint') : undefined"
       :error="form.errors.start_time"
       required
     >
       <DatePicker
-        v-if="isEmailMeeting(form.type)"
+        v-if="isEmail"
+        id="meeting-start-time"
         :model-value="form.start_time"
-        class="w-full"
+        class="[&_input]:bg-secondary/50 [&:is(input)]:bg-secondary/50"
         @update:model-value="form.start_time = $event"
       />
       <DateTimePicker
         v-else
+        id="meeting-start-time"
+        variant="popover"
         :model-value="form.start_time"
         :hour-range="[7, 22]"
         :minute-step="5"
-        class="w-full"
-        @update:model-value="form.start_time = $event"
+        @update:model-value="form.start_time = $event ?? undefined"
       />
-      <p v-if="isWeekendTime(form.start_time)" class="mt-2 text-sm text-status-attention">
-        {{ $t('Pasirinktas savaitgalio laikas') }}
+      <p v-if="isWeekendTime(form.start_time)" class="flex items-center gap-1.5 text-xs font-medium text-status-attention" data-testid="meeting-weekend">
+        <CalendarClock class="size-3.5 shrink-0" aria-hidden="true" />
+        {{ $t('meetings.form.weekend') }}
       </p>
     </FormFieldWrapper>
 
-    <FormFieldWrapper id="meeting-description" :label="$t('Aprašymas')" :error="form.errors.description">
-      <SimpleLocaleButton :locale="descriptionLocale" @update:locale="descriptionLocale = $event" />
+    <FormFieldWrapper
+      v-if="!isEmail"
+      id="meeting-kind"
+      :label="$t('forms.fields.meeting_kind_override')"
+      :hint="$t('forms.helpers.meeting_kind_meeting_hint')"
+      :error="form.errors.meeting_kind"
+    >
+      <NativeSelect id="meeting-kind" v-model="meetingKind" :options="meetingKindChoices" select-class="rounded-md" />
+    </FormFieldWrapper>
+
+    <FormFieldWrapper id="meeting-description" :label="$t('Aprašymas')" :error="descriptionError">
+      <template #label-end>
+        <div :class="[segmentGroupClass, 'h-9! pointer-coarse:h-11!']" role="group" :aria-label="$t('Kalba')">
+          <button
+            v-for="locale in LOCALES"
+            :key="locale"
+            type="button"
+            :class="segmentVariants({ active: descriptionLocale === locale })"
+            :aria-pressed="descriptionLocale === locale"
+            :data-testid="`meeting-description-locale-${locale}`"
+            @click="descriptionLocale = locale"
+          >
+            <LocaleFlag :locale />
+            <span>{{ locale.toUpperCase() }}</span>
+          </button>
+        </div>
+      </template>
       <Textarea
         id="meeting-description"
         v-model="form.description[descriptionLocale]"
-        :placeholder="$t('Trumpas posėdžio aprašymas...')"
         :class="fieldSurfaceClass"
-        rows="3"
+        maxlength="1000"
+        rows="5"
       />
     </FormFieldWrapper>
   </SheetForm>
@@ -78,21 +93,20 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { CalendarClock, CircleDashed, Mail, Users, Video } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import SimpleLocaleButton from '@/Components/Buttons/SimpleLocaleButton.vue';
-import { SheetForm } from '@/Components/Patterns';
-import { fieldSurfaceClass } from '@/Components/ui/control';
+import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
+import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
+import { fieldSurfaceClass, segmentGroupClass, segmentVariants } from '@/Components/ui/control';
 import { DatePicker, DateTimePicker } from '@/Components/ui/date-picker';
-import { Label } from '@/Components/ui/label';
 import { NativeSelect } from '@/Components/ui/native-select';
-import { RadioGroup, RadioGroupItem } from '@/Components/ui/radio-group';
 import { Textarea } from '@/Components/ui/textarea';
 import { useMeetingForm } from '@/Composables/useMeetingForm';
 import { meetingKindLabel, meetingKindOptions } from '@/Constants/meetingKinds';
 import { MeetingKind } from '@/Types/enums';
-import type { MeetingTypeValue } from '@/Types/MeetingType';
+import { MeetingType, type MeetingTypeValue } from '@/Types/MeetingType';
 
 const props = defineProps<{
   open: boolean;
@@ -112,15 +126,32 @@ const emit = defineEmits<{
   'update:open': [value: boolean];
 }>();
 
-const { meetingTypeOptions, isEmailMeeting, isWeekendTime, formatMeetingData, getInitialValues } = useMeetingForm();
+/** A segment needs a value; the server stores no type as null. */
+const NO_TYPE = '__null__';
+type TypeChoice = NonNullable<MeetingTypeValue> | typeof NO_TYPE;
+
+const LOCALES = ['lt', 'en'] as const;
+
+const { isEmailMeeting, isWeekendTime, formatMeetingData, getInitialValues } = useMeetingForm();
 const initial = getInitialValues(props.meeting);
 const form = useForm({
   start_time: initial.start_time as Date | undefined,
-  type: (initial.type ?? '__null__') as MeetingTypeValue | '__null__',
+  type: (initial.type ?? NO_TYPE) as TypeChoice,
   description: initial.description,
   meeting_kind: (props.meeting.meeting_kind ?? null) as MeetingKind | null,
 });
-const descriptionLocale = ref<'lt' | 'en'>('lt');
+const isEmail = computed(() => isEmailMeeting(form.type));
+
+const typeOptions = computed<FormSegmentOption<TypeChoice>[]>(() => [
+  { value: MeetingType.InPerson, label: $t('meetings.form.type_in_person'), icon: Users },
+  { value: MeetingType.Remote, label: $t('meetings.form.type_remote'), icon: Video },
+  { value: MeetingType.Email, label: $t('meetings.form.type_email'), icon: Mail },
+  { value: NO_TYPE, label: $t('meetings.form.type_other'), icon: CircleDashed },
+]);
+
+const descriptionLocale = ref<(typeof LOCALES)[number]>('lt');
+const descriptionError = computed(() => form.errors[`description.${descriptionLocale.value}`] ?? form.errors.description);
+
 const FROM_INSTITUTION = '__institution__';
 const meetingKindChoices = computed(() => [
   {
@@ -149,7 +180,7 @@ watch(() => props.open, (open) => {
   const values = getInitialValues(props.meeting);
   form.defaults({
     start_time: values.start_time,
-    type: values.type ?? '__null__',
+    type: values.type ?? NO_TYPE,
     description: values.description,
     meeting_kind: props.meeting.meeting_kind ?? null,
   });
@@ -163,12 +194,16 @@ function save(): void {
   }
 
   form.transform(data => ({
-    ...formatMeetingData({ ...data, start_time: data.start_time!, type: data.type === '__null__' ? null : data.type }),
+    ...formatMeetingData({ ...data, start_time: data.start_time!, type: data.type === NO_TYPE ? null : data.type }),
     meeting_kind: data.meeting_kind,
   }))
     .patch(route('meetings.update', props.meeting.id), {
       preserveScroll: true,
       onSuccess: () => emit('update:open', false),
+      onError: (errors) => {
+        if (errors['description.en'] && !errors['description.lt']) descriptionLocale.value = 'en';
+        else if (errors['description.lt']) descriptionLocale.value = 'lt';
+      },
     });
 }
 </script>

@@ -119,6 +119,15 @@ return [
         'picker_explainer' => 'Rodomi šio posėdžio institucijų dokumentai, artimiausi posėdžio datai.',
         'none_available' => 'Nėra laisvų šios institucijos dokumentų.',
     ],
+    'form' => [
+        'type_in_person' => 'Gyvas',
+        'type_remote' => 'Nuotolinis',
+        'type_email' => 'El. paštu',
+        'type_other' => 'Kita',
+        'when' => 'Data ir laikas',
+        'email_hint' => 'Diena, iki kurios priimamas sprendimas.',
+        'weekend' => 'Pasirinkta savaitgalio diena.',
+    ],
     'completion' => [
         'missing' => 'Trūksta: :fields',
         'field_type' => 'klausimo tipo',

@@ -81,7 +81,7 @@ institucijos posėdžiai, pvz., „2026 kovo 05 d. 16.30 val. posėdis“ arba �
 posėdis, susirinkimas, susitikimas arba konferencija – pagal nutylėjimą nustatomas
 [institucijos tipe](/visak/institucijos#posedziu-pavadinimas).
 
-Posėdžio redagavimo lange po tipu yra laukas **Kaip vadinamas**. Pasirink **Susirinkimas**,
+Posėdžio redagavimo lange yra laukas **Kaip vadinamas**. Pasirink **Susirinkimas**,
 **Susitikimas**, **Konferencija** arba **Posėdis**, jei šį posėdį reikia vadinti kitaip.
 Pasirinkus **Pagal instituciją: …**, vėl naudojamas pirmosios institucijos tipo žodis.
 Sprendimui el. paštu šis laukas nerodomas: laikas nerodomas, o pavadinimas visada baigiasi

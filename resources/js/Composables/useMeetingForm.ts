@@ -1,19 +1,10 @@
-import { computed } from 'vue';
-import { getActiveLanguage } from 'laravel-vue-i18n';
-
-import { MeetingType, getMeetingTypeOptions, type MeetingTypeValue } from '@/Types/MeetingType';
+import { MeetingType, type MeetingTypeValue } from '@/Types/MeetingType';
 import { toNaiveDateTimeString } from '@/Utils/dateTime';
 
 /**
  * Shared logic for meeting forms (create and edit)
  */
 export function useMeetingForm() {
-  // Get meeting type options based on current locale
-  const meetingTypeOptions = computed(() => {
-    const locale = getActiveLanguage() === 'en' ? 'en' : 'lt';
-    return getMeetingTypeOptions(locale);
-  });
-
   // Check if type is email meeting (date-only)
   const isEmailMeeting = (type: MeetingTypeValue | string | undefined | null): boolean => {
     if (type === '__null__' || type === null || type === undefined) return false;
@@ -74,7 +65,6 @@ export function useMeetingForm() {
   });
 
   return {
-    meetingTypeOptions,
     isEmailMeeting,
     isWeekendTime,
     formatMeetingData,

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 2104,
+  "total": 2102,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -78,7 +78,6 @@
     "resources/js/Components/AdminForms/InstitutionForm.vue | TS2339 | Property 'value' does not exist on type 'InertiaForm<{ name: Translated; short_name: Translated; description: Translated; address: Translated; working_hours: Translated; ... 11 more ...; meeting_periodicity_days: number | null; }>'.": 14,
     "resources/js/Components/AdminForms/InstitutionForm.vue | TS2339 | Property 'value' does not exist on type '{ preview: ComputedRef<PermalinkPreview | null>; isChecking: Ref<boolean, boolean>; check: () => void; }'.": 4,
     "resources/js/Components/AdminForms/InstitutionForm.vue | TS2551 | Property 'value' does not exist on type 'string'. Did you mean 'valueOf'?": 2,
-    "resources/js/Components/AdminForms/MeetingForm.vue | TS2322 | Type 'Date | null' is not assignable to type 'Date | undefined'.": 1,
     "resources/js/Components/AdminForms/MultiLocaleInput.vue | TS2322 | Type '{ lt: string; en: string; }' is not assignable to type 'T'.": 1,
     "resources/js/Components/AdminForms/MultiLocaleInput.vue | TS2339 | Property 'en' does not exist on type 'T'.": 3,
     "resources/js/Components/AdminForms/MultiLocaleInput.vue | TS2339 | Property 'lt' does not exist on type 'T'.": 3,
@@ -310,7 +309,6 @@
     "resources/js/Components/AdminForms/__tests__/InstitutionForm.component.test.ts | TS2339 | Property 'value' does not exist on type 'VueNode<Element>'.": 1,
     "resources/js/Components/AdminForms/__tests__/InstitutionForm.component.test.ts | TS2532 | Object is possibly 'undefined'.": 2,
     "resources/js/Components/AdminForms/__tests__/MeetingForm.component.test.ts | TS18048 | 'inherited' is possibly 'undefined'.": 1,
-    "resources/js/Components/AdminForms/__tests__/MeetingForm.component.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Components/AdminForms/__tests__/NavigationForm.component.test.ts | TS2740 | Type '{}' is missing the following properties from type 'unknown[]': length, pop, push, concat, and 29 more.": 1,
     "resources/js/Components/AdminForms/__tests__/NewsForm.component.test.ts | TS2322 | Type 'string | undefined' is not assignable to type '\"CreateNews\" | undefined'.": 1,
     "resources/js/Components/AdminForms/__tests__/NewsForm.component.test.ts | TS2740 | Type '{ id: number; title: string; permalink: string; short: string; lang: string; content: { parts: never[]; }; image: string; image_author: string; draft: number; publish_time: string; show_breadcrumbs: boolean; highlights: never[]; tenant_id: number; tenant: { ...; }; }' is missing the following properties from type 'News': content_id, important, created_at, updated_at, and 12 more.": 1,
