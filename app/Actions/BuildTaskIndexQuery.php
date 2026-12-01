@@ -21,7 +21,7 @@ final class BuildTaskIndexQuery
     public const string SCOPE_TENANT = 'tenant';
 
     /**
-     * The scope with every filter applied except completion, so counts can be taken from it.
+     * The scope with every filter applied except the requested completion status.
      *
      * @return Builder<Task>
      */
@@ -29,6 +29,15 @@ final class BuildTaskIndexQuery
     {
         $tenantFilter = $request->filled('tenant') ? (array) $request->validated('tenant') : null;
         $query = self::base($scope, $user, $authorizer, $tenantFilter)->withListingRelations();
+
+        if ($scope === self::SCOPE_MINE) {
+            if ($request->validated('past_terms') === '1') {
+                $query->fromPastTermOf($user);
+            } else {
+                $query->where(fn (Builder $tasks) => $tasks->whereNotNull('completed_at')
+                    ->orWhere(fn (Builder $open) => $open->notFromPastTermOf($user)));
+            }
+        }
 
         if ($types = $request->validated('taskable_type')) {
             $query->whereIn('taskable_type', (array) $types);
@@ -88,13 +97,18 @@ final class BuildTaskIndexQuery
      * Chip counts over the scope, ignoring the chips' own filters so each count stays what its
      * chip would show.
      *
-     * @return array{pending: int, overdue: int, auto: int, assigned: int, completed: int}
+     * @return array{pending: int, overdue: int, auto: int, assigned: int, completed: int, past_terms: int}
      */
     public static function counts(string $scope, User $user, ModelAuthorizer $authorizer): array
     {
         $base = self::base($scope, $user, $authorizer);
 
         $pending = (clone $base)->whereNull('completed_at');
+        $pastTerms = 0;
+        if ($scope === self::SCOPE_MINE) {
+            $pastTerms = (clone $pending)->fromPastTermOf($user)->count();
+            $pending->notFromPastTermOf($user);
+        }
 
         return [
             'pending' => (clone $pending)->count(),
@@ -104,6 +118,7 @@ final class BuildTaskIndexQuery
                 ? (clone $pending)->whereHas('users', fn (Builder $q) => $q->where('users.id', $user->id))->count()
                 : (clone $pending)->count(),
             'completed' => (clone $base)->whereNotNull('completed_at')->count(),
+            'past_terms' => $pastTerms,
         ];
     }
 

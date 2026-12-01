@@ -141,6 +141,7 @@ class DashboardController extends AdminController
     {
         return $user->tasks()
             ->whereNull('completed_at')
+            ->notFromPastTermOf($user)
             ->where('due_date', '<=', now()->addDays(14))
             ->orderBy('due_date')
             ->orderBy('tasks.id')

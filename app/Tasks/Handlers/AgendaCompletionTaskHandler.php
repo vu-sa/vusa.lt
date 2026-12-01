@@ -178,6 +178,7 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
                 ->where('taskable_id', $meeting->getKey())
                 ->where('action_type', ActionType::AgendaCompletion)
                 ->whereNotNull('completed_at')
+                ->whereNull('cancelled_at')
                 ->lockForUpdate()
                 ->first();
 

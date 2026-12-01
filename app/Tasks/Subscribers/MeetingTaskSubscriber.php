@@ -119,6 +119,10 @@ class MeetingTaskSubscriber
      */
     protected function createAgendaTask(Meeting $meeting): ?Task
     {
+        if ($meeting->tasks()->cancelledAgenda()->exists()) {
+            return null;
+        }
+
         $representatives = ResolveTaskAssignees::forMeeting($meeting);
 
         if ($representatives->isEmpty()) {
@@ -180,7 +184,7 @@ class MeetingTaskSubscriber
 
         if ($existingCompletionTask) {
             $this->completionHandler->updateProgressForMeeting($meeting, $actor);
-        } else {
+        } elseif (! $meeting->tasks()->cancelledAgenda()->exists()) {
             $representatives = ResolveTaskAssignees::forMeeting($meeting);
 
             if ($representatives->isNotEmpty()) {
@@ -240,7 +244,7 @@ class MeetingTaskSubscriber
     {
         $existingTask = $this->completionHandler->findExistingTask($meeting);
 
-        if ($existingTask) {
+        if ($existingTask || $meeting->tasks()->cancelledAgenda()->exists()) {
             return;
         }
 

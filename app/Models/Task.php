@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Actions\GetInstitutionIdsUserServes;
 use App\Actions\ResolveTaskAudience;
 use App\Tasks\Enums\ActionType;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -42,10 +43,13 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read int|null $tenants_count
  *
  * @method static \Database\Factories\TaskFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Task cancelledAgenda()
+ * @method static Builder<static>|Task fromPastTermOf(User $user)
  * @method static Builder<static>|Task inTenants(array $tenantIds, array $taskableTenantIds)
  * @method static Builder<static>|Task incomplete()
  * @method static Builder<static>|Task newModelQuery()
  * @method static Builder<static>|Task newQuery()
+ * @method static Builder<static>|Task notFromPastTermOf(User $user)
  * @method static Builder<static>|Task query()
  * @method static Builder<static>|Task withListingRelations()
  *
@@ -90,6 +94,7 @@ class Task extends Model
             $soon = now()->addDays(7);
             $counts = $user->tasks()
                 ->whereNull('completed_at')
+                ->notFromPastTermOf($user)
                 ->toBase()
                 ->selectRaw('count(*) as tasks_count')
                 ->selectRaw('sum(case when due_date < ? then 1 else 0 end) as overdue_tasks_count', [$now])
@@ -102,6 +107,37 @@ class Task extends Model
                 'due_soon_tasks_count' => (int) ($counts->due_soon_tasks_count ?? 0),
             ];
         });
+    }
+
+    /** @param  Builder<static>  $query */
+    #[Scope]
+    protected function fromPastTermOf(Builder $query, User $user): void
+    {
+        $institutionIds = GetInstitutionIdsUserServes::execute($user);
+
+        $query->whereNotNull('action_type')
+            ->whereIn('action_type', [...self::AGENDA_ACTION_TYPES, ActionType::PeriodicityGap])
+            ->whereHasMorph('taskable', [Meeting::class, Institution::class], fn (Builder $taskable, string $type) => match ($type) {
+                Meeting::class => $taskable->withTrashed()
+                    ->whereHas('institutions', fn (Builder $institutions) => $institutions->withTrashed())
+                    ->whereDoesntHave('institutions', fn (Builder $institutions) => $institutions->withTrashed()
+                        ->whereIn('institutions.id', $institutionIds)),
+                Institution::class => $taskable->withTrashed()->whereNotIn('institutions.id', $institutionIds),
+            });
+    }
+
+    /** @param  Builder<static>  $query */
+    #[Scope]
+    protected function notFromPastTermOf(Builder $query, User $user): void
+    {
+        $query->whereNot(fn (Builder $task) => $task->fromPastTermOf($user));
+    }
+
+    /** @param  Builder<static>  $query */
+    #[Scope]
+    protected function cancelledAgenda(Builder $query): void
+    {
+        $query->whereIn('action_type', self::AGENDA_ACTION_TYPES)->whereNotNull('cancelled_at');
     }
 
     /**
@@ -125,6 +161,8 @@ class Task extends Model
         'user',
     ];
 
+    public const array AGENDA_ACTION_TYPES = [ActionType::AgendaCreation, ActionType::AgendaCompletion];
+
     /** User tasks are personal, so their subject does not grant tenant access. */
     public const array TENANT_TASKABLE_PERMISSIONS = [
         Institution::class => 'institutions.read.padalinys',
@@ -140,6 +178,12 @@ class Task extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class);
+    }
+
+    /** @return list<string> */
+    public function assigneeIds(): array
+    {
+        return $this->loadMissing('users')->users->modelKeys();
     }
 
     /**

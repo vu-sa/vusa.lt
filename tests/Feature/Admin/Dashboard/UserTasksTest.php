@@ -1,5 +1,10 @@
 <?php
 
+use App\Models\Cadence;
+use App\Models\Duty;
+use App\Models\Institution;
+use App\Models\InstitutionSecretary;
+use App\Models\Meeting;
 use App\Models\Role;
 use App\Models\Task;
 use App\Models\Tenant;
@@ -126,7 +131,11 @@ describe('task collection API', function (): void {
     });
 
     test('filters to automatic tasks and counts them for the chip', function (): void {
-        $automatic = Task::factory()->withActionType(ActionType::AgendaCompletion)->create();
+        $institution = Institution::factory()->for($this->tenant)->create();
+        $duty = Duty::factory()->for($institution)->create();
+        $this->user->duties()->attach($duty, ['start_date' => today()->subMonth(), 'end_date' => null]);
+        $meeting = Meeting::factory()->hasAttached($institution)->create();
+        $automatic = Task::factory()->forMeeting($meeting)->withActionType(ActionType::AgendaCompletion)->create();
         $automatic->users()->attach($this->user);
         Task::factory()->withActionType(ActionType::Manual)->create()->users()->attach($this->user);
 
@@ -162,5 +171,170 @@ describe('task collection API', function (): void {
             ->getJson(route('api.v1.admin.tasks.index', ['completion' => 'completed']))
             ->assertJsonPath('data.items.0.id', $later->id)
             ->assertJsonPath('data.items.1.id', $earlier->id);
+    });
+});
+
+describe('tasks from finished terms', function (): void {
+    test('hides open tasks from ended terms on the list, badge and home until the term is renewed', function (): void {
+        $formerBody = Institution::factory()->for($this->tenant)->create();
+        $currentBody = Institution::factory()->for($this->tenant)->create();
+        $endedDuty = Duty::factory()->for($formerBody)->create();
+        $lastDayDuty = Duty::factory()->for($currentBody)->create();
+        $this->user->duties()->attach($endedDuty, ['start_date' => today()->subYear(), 'end_date' => today()->subDay()]);
+        $this->user->duties()->attach($lastDayDuty, ['start_date' => today()->subYear(), 'end_date' => today()]);
+
+        $past = Task::factory()->withActionType(ActionType::PeriodicityGap)->overdue()
+            ->create(['taskable_id' => $formerBody->id]);
+        $completed = Task::factory()->withActionType(ActionType::PeriodicityGap)->completed()
+            ->create(['taskable_id' => $formerBody->id]);
+        $current = Task::factory()->withActionType(ActionType::PeriodicityGap)
+            ->create(['taskable_id' => $currentBody->id, 'due_date' => now()->addDay()]);
+        foreach ([$past, $completed, $current] as $task) {
+            $task->users()->attach($this->user);
+        }
+
+        asUserWithInertia($this->user)
+            ->get(route('tasks.index', ['item' => $past->id]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('data', 1)
+                ->where('data.0.id', $current->id)
+                ->where('linkedTask.id', $past->id)
+                ->where('auth.user.tasks_count', 1)
+                ->where('auth.user.overdue_tasks_count', 0)
+                ->where('taskCounts', ['pending' => 1, 'overdue' => 0, 'auto' => 1, 'assigned' => 1, 'completed' => 1, 'past_terms' => 1]));
+
+        asUserWithInertia($this->user)
+            ->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('taskStats.total', 1)
+                ->where('taskStats.overdue', 0)
+                ->where('taskStats.dueSoon', 1)
+                ->has('upcomingTasks', 1)
+                ->where('upcomingTasks.0.id', $current->id));
+
+        asUserWithInertia($this->user)
+            ->get(route('tasks.index', ['completion' => 'completed']))
+            ->assertInertia(fn (Assert $page) => $page->has('data', 1)->where('data.0.id', $completed->id));
+
+        asUser($this->user)
+            ->getJson(route('api.v1.admin.tasks.index', [
+                'include_facets' => '1',
+                'facet_values' => json_encode(['past_terms' => ['1']]),
+                'facet_single' => json_encode(['past_terms']),
+            ]))
+            ->assertJsonPath('data.facets.past_terms.1', 1);
+
+        asUser($this->user)
+            ->getJson(route('api.v1.admin.tasks.index', ['past_terms' => '1', 'completion' => 'all']))
+            ->assertJsonCount(2, 'data.items')
+            ->assertJsonPath('data.items.0.id', $past->id)
+            ->assertJsonPath('data.items.1.id', $completed->id);
+
+        $this->user->dutiables()->where('duty_id', $endedDuty->id)->firstOrFail()
+            ->update(['end_date' => today()->addMonth()]);
+
+        asUserWithInertia($this->user->fresh())
+            ->get(route('tasks.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('data', 2)
+                ->where('data.0.id', $past->id)
+                ->where('taskCounts.past_terms', 0)
+                ->where('auth.user.tasks_count', 2)
+                ->where('auth.user.overdue_tasks_count', 1));
+    });
+
+    test('keeps joint meeting tasks visible when any institution has a current secretary or member', function (): void {
+        $formerBody = Institution::factory()->for($this->tenant)->create();
+        $memberBody = Institution::factory()->for($this->tenant)->create();
+        $secretaryBody = Institution::factory()->for($this->tenant)->create();
+        $duty = Duty::factory()->for($memberBody)->create();
+        $this->user->duties()->attach($duty, ['start_date' => today()->subMonth(), 'end_date' => null]);
+
+        $currentCadence = Cadence::factory()->create([
+            'institution_id' => $secretaryBody->id,
+            'start_date' => today()->subMonth(),
+            'end_date' => today()->addMonth(),
+        ]);
+        $oldCadence = Cadence::factory()->create([
+            'institution_id' => $formerBody->id,
+            'start_date' => today()->subYear(),
+            'end_date' => today()->subDay(),
+        ]);
+        foreach ([$currentCadence, $oldCadence] as $cadence) {
+            InstitutionSecretary::create([
+                'institution_id' => $cadence->institution_id, 'cadence_id' => $cadence->id, 'user_id' => $this->user->id,
+            ]);
+        }
+
+        $meetings = [
+            Meeting::factory()->hasAttached(collect([$formerBody, $memberBody]))->create(),
+            Meeting::factory()->hasAttached($secretaryBody)->create(),
+            Meeting::factory()->hasAttached($formerBody)->create(),
+        ];
+        $tasks = collect($meetings)->map(function (Meeting $meeting): Task {
+            $task = Task::factory()->forMeeting($meeting)->withActionType(ActionType::AgendaCompletion)->create();
+            $task->users()->attach($this->user);
+
+            return $task;
+        });
+
+        $response = asUser($this->user)->getJson(route('api.v1.admin.tasks.index'))->assertOk();
+        expect(collect($response->json('data.items'))->pluck('id')->all())
+            ->toEqualCanonicalizing($tasks->take(2)->pluck('id')->all());
+
+        asUser($this->user)
+            ->getJson(route('api.v1.admin.tasks.index', ['past_terms' => '1']))
+            ->assertJsonCount(1, 'data.items')
+            ->assertJsonPath('data.items.0.id', $tasks->last()->id);
+    });
+
+    test('keeps manual, reservation and orphaned tasks and recognises a trashed meeting institution', function (): void {
+        $institution = Institution::factory()->for($this->tenant)->create();
+        $meeting = Meeting::factory()->hasAttached($institution)->create();
+        $institution->delete();
+
+        $past = Task::factory()->forMeeting($meeting)->withActionType(ActionType::AgendaCreation)->create();
+        $past->users()->attach($this->user);
+
+        $visible = collect([
+            Task::factory()->forMeeting($meeting)->create(['action_type' => null]),
+            Task::factory()->forMeeting($meeting)->withActionType(ActionType::Manual)->create(),
+            Task::factory()->forReservation()->withActionType(ActionType::Pickup)->create(),
+            Task::factory()->forMeeting()->withActionType(ActionType::AgendaCompletion)->create(),
+            Task::factory()->forMeeting($meeting)->withActionType(ActionType::AgendaCompletion)->create(['taskable_id' => 'missing']),
+            Task::factory()->withActionType(ActionType::PeriodicityGap)->create(['taskable_id' => 'missing']),
+        ]);
+        $visible->each(fn (Task $task) => $task->users()->attach($this->user));
+
+        $response = asUser($this->user)->getJson(route('api.v1.admin.tasks.index'))->assertOk();
+        expect(collect($response->json('data.items'))->pluck('id')->all())
+            ->toEqualCanonicalizing($visible->pluck('id')->all());
+
+        asUser($this->user)
+            ->getJson(route('api.v1.admin.tasks.index', ['past_terms' => '1']))
+            ->assertJsonCount(1, 'data.items')
+            ->assertJsonPath('data.items.0.id', $past->id);
+    });
+
+    test('ignores the past terms filter on the tenant list', function (): void {
+        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $institution = Institution::factory()->for($this->tenant)->create();
+        $past = Task::factory()->withActionType(ActionType::PeriodicityGap)->create(['taskable_id' => $institution->id]);
+        $manual = Task::factory()->withActionType(ActionType::Manual)->create(['taskable_id' => $institution->id]);
+        $past->users()->attach($coordinator);
+        $manual->users()->attach($coordinator);
+
+        asUserWithInertia($coordinator)
+            ->get(route('tasks.summary', ['past_terms' => '1']))
+            ->assertInertia(fn (Assert $page) => $page->has('data', 2)
+                ->where('taskCounts.pending', 2)
+                ->where('taskCounts.past_terms', 0));
+    });
+
+    test('rejects invalid past terms filter values', function (): void {
+        asUser($this->user)
+            ->getJson(route('api.v1.admin.tasks.index', ['past_terms' => 'yes']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('past_terms');
     });
 });
