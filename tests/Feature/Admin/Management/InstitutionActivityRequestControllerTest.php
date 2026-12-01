@@ -715,15 +715,14 @@ test('a representative starting today is asked', function (): void {
         ->toHaveKey($starting->id);
 });
 
-test('candidates payload includes incomplete meeting counts for past meetings only', function (): void {
-    app(RecordMeeting::class)->execute($this->institution, now()->subDays(5));
-    $complete = app(RecordMeeting::class)->execute($this->institution, now()->subDays(2));
-    AgendaItem::factory()->create(['meeting_id' => $complete->id, 'type' => 'informational']);
-    app(RecordMeeting::class)->execute($this->institution, now()->addWeek());
+test('the candidates list stays light: no agendas or votes are loaded before a question is picked', function (): void {
+    $meeting = app(RecordMeeting::class)->execute($this->institution, now()->subDays(5));
+    AgendaItem::factory()->create(['meeting_id' => $meeting->id, 'type' => 'informational']);
 
-    $candidates = collect(asUser($this->coordinator)
-        ->getJson(route('api.v1.admin.activityRequests.candidates'))->assertOk()->json('data'));
+    DB::enableQueryLog();
+    asUser($this->coordinator)->getJson(route('api.v1.admin.activityRequests.candidates'))->assertOk();
+    $queries = collect(DB::getQueryLog())->pluck('query');
+    DB::disableQueryLog();
 
-    expect($candidates->firstWhere('id', $this->institution->id)['incomplete_meetings_count'])->toBe(1)
-        ->and($candidates->firstWhere('id', $this->otherInstitution->id)['incomplete_meetings_count'])->toBe(0);
+    expect($queries->filter(fn (string $sql): bool => str_contains($sql, 'agenda_items') || str_contains($sql, 'votes')))->toBeEmpty();
 });

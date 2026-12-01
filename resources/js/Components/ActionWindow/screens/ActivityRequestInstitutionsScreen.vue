@@ -108,7 +108,6 @@ interface Candidate extends ActionWindowInstitutionRef {
   tenant_id: number;
   tenant_shortname: string | null;
   activity_status: InstitutionActivityStatus;
-  incomplete_meetings_count?: number;
 }
 
 const { draft, current, advance, updateActivityRequest } = useActionWindow();
@@ -132,6 +131,12 @@ watch([candidates, scopeKey], () => {
 }, { immediate: true });
 const controller = useAdminCollectionSearch({ collection: 'institutions', syncToUrl: false, loadFacetsOnMount: false, searchOnMount: true, perPage: 20, baseFilterBy });
 const isMissingCampaign = computed(() => draft.activityRequest.campaignType === 'missing_meetings');
+const askability = useActivityRequestAskability(computed(() => draft.activityRequest.campaignType));
+const missingCount = (id: string): number => {
+  const entry = askability.entries.get(id);
+  if (!entry || entry.skip_reason) return 0;
+  return new Set(entry.recipients.flatMap(recipient => (recipient.incomplete_meetings ?? []).map(meeting => meeting.id))).size;
+};
 const visible = computed(() => {
   const byId = new Map(scopedCandidates.value.map(item => [item.id, item]));
   const hitIds = new Set(controller.results.value.map(item => String(item.id)));
@@ -142,13 +147,11 @@ const visible = computed(() => {
   const pinnedIds = new Set(pinned.map(item => item.id));
   const hits = controller.results.value.map(item => byId.get(String(item.id))).filter((item): item is Candidate => !!item && !pinnedIds.has(item.id));
   if (isMissingCampaign.value && !controller.query.value.trim()) {
-    hits.sort((a, b) => ((b.incomplete_meetings_count ?? 0) > 0 ? 1 : 0) - ((a.incomplete_meetings_count ?? 0) > 0 ? 1 : 0)
-      || (b.incomplete_meetings_count ?? 0) - (a.incomplete_meetings_count ?? 0));
+    hits.sort((a, b) => missingCount(b.id) - missingCount(a.id));
   }
   return [...pinned, ...hits];
 });
 
-const askability = useActivityRequestAskability(computed(() => draft.activityRequest.campaignType));
 watch([() => visible.value.map(item => item.id), () => draft.activityRequest.campaignType], ([ids]) => {
   void askability.ensure(ids);
 }, { immediate: true });
@@ -243,11 +246,7 @@ async function selectAll() {
 }
 
 const missingMeetingsNote = (institution: Candidate): string | null => {
-  const entry = askability.entries.get(institution.id);
-  const previewCount = entry && !entry.skip_reason
-    ? new Set(entry.recipients.flatMap(recipient => (recipient.incomplete_meetings ?? []).map(meeting => meeting.id))).size
-    : null;
-  const count = previewCount ?? institution.incomplete_meetings_count ?? 0;
+  const count = missingCount(institution.id);
   return count > 0 ? $t('activity_requests.incomplete_meetings_count', { count: String(count) }) : null;
 };
 

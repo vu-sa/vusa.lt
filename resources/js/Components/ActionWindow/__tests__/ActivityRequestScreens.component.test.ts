@@ -249,32 +249,50 @@ describe('ActivityRequestInstitutionsScreen.vue', () => {
     expect(wrapper.find('[data-slot="action-window-primary"]').attributes('disabled')).toBeDefined();
   });
 
-  it('prioritizes institutions with incomplete meetings and shows their count for missing_meetings', async () => {
-    candidates.value = [
-      { ...candidate('overdue-empty'), name: 'Overdue Empty', incomplete_meetings_count: 0 },
-      { ...candidate('has-incomplete'), name: 'Has Incomplete', incomplete_meetings_count: 2 },
-    ];
-    previewExecute.mockImplementation(async () => {
-      preview.value = [
-        { institution: { id: 'overdue-empty', name: 'Overdue Empty' }, skip_reason: 'no_recorded_meetings_ask_activity', recipients: [] },
-        {
-          institution: { id: 'has-incomplete', name: 'Has Incomplete' },
-          skip_reason: null,
-          recipients: [{
-            id: 'rep-1', name: 'Ieva', period_start: '2026-09-01', period_end: '2026-10-27', delivery_mode: 'immediate', skip_reason: null,
-            incomplete_meetings: [{ id: 'm1', date: '2026-09-10', status: 'no_items' }, { id: 'm2', date: '2026-09-20', status: 'incomplete' }],
-          }],
-        },
-      ];
-    });
-    const { wrapper, window } = mountScreen(ActivityRequestInstitutionsScreen, { flow: 'activity.request' });
-    window.updateActivityRequest({ campaignType: 'missing_meetings' });
-    await flushPromises();
+  describe('ordering by incomplete meetings', () => {
+    const counted = (counts: Record<string, number>) => Object.entries(counts).map(([id, count]) => ({
+      institution: { id, name: id }, skip_reason: null,
+      recipients: [{
+        id: `rep-${id}`, name: id, period_start: '2026-09-01', period_end: '2026-10-27', delivery_mode: 'immediate', skip_reason: null,
+        incomplete_meetings: Array.from({ length: count }, (_, index) => ({ id: `${id}-${index}`, date: '2026-09-10', status: 'no_items' })),
+      }],
+    }));
+    const order = (wrapper: ReturnType<typeof mountScreen>['wrapper']) => wrapper.findAll('[data-slot="action-choice-button"]')
+      .map(choice => choice.text().match(/Institution ([a-z]+)/)![1]);
 
-    const choices = wrapper.findAll('[data-slot="action-choice-button"]');
-    expect(choices[0]!.text()).toContain('Has Incomplete');
-    expect(choices[0]!.text()).toContain('activity_requests.incomplete_meetings_count');
-    expect(choices[1]!.text()).toContain('Overdue Empty');
+    it('follows the numbers the rows show, keeping institutions handed in by the caller first', async () => {
+      const items = ['none', 'one', 'three', 'pinned'].map(id => candidate(id));
+      candidates.value = items;
+      previewExecute.mockImplementation(async () => {
+        preview.value = counted({ none: 0, one: 1, three: 3, pinned: 0 });
+      });
+      const { wrapper, window } = mountScreen(ActivityRequestInstitutionsScreen, { flow: 'activity.request', institutions: [candidate('pinned')] });
+      window.updateActivityRequest({ campaignType: 'missing_meetings' });
+      await flushPromises();
+
+      expect(order(wrapper)).toEqual(['pinned', 'three', 'one', 'none']);
+      expect(wrapper.findAll('[data-slot="action-choice-button"]')[1]!.text()).toContain('activity_requests.incomplete_meetings_count');
+      expect(wrapper.findAll('[data-slot="action-choice-button"]')[3]!.text()).not.toContain('activity_requests.incomplete_meetings_count');
+    });
+
+    it.each([
+      ['a typed search', 'missing_meetings', 'spk'],
+      ['the activity question', 'activity_confirmation', ''],
+    ])('keeps the search order for %s', async (_label, campaignType, query) => {
+      const items = ['one', 'three'].map(id => candidate(id));
+      candidates.value = items;
+      previewExecute.mockImplementation(async () => {
+        preview.value = counted({ one: 1, three: 3 });
+      });
+      vi.mocked(useAdminCollectionSearch).mockReturnValueOnce({
+        results: ref(items), hasMoreResults: ref(false), loadMore: vi.fn(), status: ref('idle'), error: ref(null), query: ref(query), search: vi.fn(),
+      } as unknown as ReturnType<typeof useAdminCollectionSearch>);
+      const { wrapper, window } = mountScreen(ActivityRequestInstitutionsScreen, { flow: 'activity.request' });
+      window.updateActivityRequest({ campaignType: campaignType as 'missing_meetings' });
+      await flushPromises();
+
+      expect(order(wrapper)).toEqual(['one', 'three']);
+    });
   });
 });
 
