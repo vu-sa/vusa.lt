@@ -35,7 +35,7 @@
             ref="titleElement"
             :class="[
               // The clamp hides overflow; the padding keeps descenders and a link's underline on the last line.
-              'row-start-2 -mb-[0.12em] min-w-0 self-center pb-[0.12em] text-balance text-foreground',
+              'row-start-2 -mb-[0.12em] min-w-0 self-center pb-[0.12em] text-balance text-foreground lg:text-pretty',
               titleVoice === 'sentence'
                 ? 'text-2xl leading-tight font-semibold tracking-tight sm:text-3xl'
                 : 'u-display text-2xl leading-[1.12] tracking-[0.02em] sm:text-3xl xl:text-[2.125rem]',
