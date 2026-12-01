@@ -2,6 +2,7 @@
 
 namespace App\Support\ActivityRequests;
 
+use App\Enums\InstitutionActivityCampaign;
 use App\Models\InstitutionActivityRequest;
 use App\Models\Meeting;
 use App\Models\User;
@@ -85,6 +86,9 @@ class ActivityRequestHistoryMapper
             ],
             'answer_url' => $viewer->id === $request->recipient_id && $request->isOpen() && $institution !== null
                 ? $request->answerUrl() : null,
+            'incomplete_meetings_count' => $request->isOpen() && $request->campaign_type === InstitutionActivityCampaign::MissingMeetings && $institution !== null
+                ? $request->incompleteMeetings()->count()
+                : null,
         ];
     }
 }

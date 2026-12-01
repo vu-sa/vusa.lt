@@ -668,3 +668,26 @@ test('tasks:repopulate institution preloads periodicity gap tasks without per-in
     expect(Task::query()->where('action_type', ActionType::PeriodicityGap)->whereNull('completed_at')->count())->toBe(4)
         ->and($fourInstitutionTaskQueries)->toBe($oneInstitutionTaskQueries);
 });
+
+test('completing a periodicity gap task keeps linked missing-meetings requests open while agendas remain incomplete', function (): void {
+    $this->travelTo('2025-11-06 12:00:00');
+    $institution = institutionWithRepresentative();
+    $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2025-10-01 10:00:00']);
+
+    $this->artisan('tasks:repopulate institution')->assertSuccessful();
+    $request = InstitutionActivityRequest::query()->sole();
+    expect($request->campaign_type)->toBe(InstitutionActivityCampaign::MissingMeetings);
+
+    InstitutionCheckIn::factory()->for($institution)->create(['start_date' => '2025-10-02', 'end_date' => '2025-11-20']);
+    app(PeriodicityGapTaskHandler::class)->completeForInstitution($institution);
+
+    expect($request->fresh()->isOpen())->toBeTrue();
+
+    $meeting->agendaItems()->create(['title' => ['lt' => 'Informacinis'], 'type' => 'informational', 'order' => 1]);
+    $task = app(PeriodicityGapTaskHandler::class)->findOrCreate($institution, $institution->duties->flatMap->users, today()->addWeek());
+    $request->update(['task_id' => $task->id]);
+    app(PeriodicityGapTaskHandler::class)->completeForInstitution($institution);
+
+    expect($request->fresh()->resolved_at)->not->toBeNull()
+        ->and($request->fresh()->resolution_source)->toBe('task_completed');
+});

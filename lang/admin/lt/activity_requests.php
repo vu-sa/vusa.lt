@@ -50,6 +50,7 @@ return [
     'records_completed' => 'Visų šio laikotarpio posėdžių darbotvarkės užpildytos.',
     'incomplete_remaining' => 'Pirmiausia papildyk nurodytų posėdžių darbotvarkes ir sprendimus Mano VU SA.',
     'complete_locked_badge' => 'Liko papildyti: :count',
+    'incomplete_meetings_count' => 'Neužpildytų posėdžių: :count',
     'complete_locked_hint' => 'Šį atsakymą galėsi patvirtinti, kai Mano VU SA užpildysi visų aukščiau nurodytų posėdžių darbotvarkes ir sprendimus (liko :count).',
     'recheck_status' => 'Patikrinti iš naujo',
     'ready_to_confirm' => 'Paruošta patvirtinti',

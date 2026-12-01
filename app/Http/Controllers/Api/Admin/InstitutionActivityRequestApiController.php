@@ -10,8 +10,10 @@ use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\ActivityRequests\PreviewInstitutionActivityRequestsRequest;
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
+use App\Models\Meeting;
 use App\Models\User;
 use App\Services\InstitutionActivityStatusService;
+use App\Services\MeetingCompletionService;
 use App\Support\ActivityRequests\ActivityRequestPlanEntry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -32,10 +34,12 @@ class InstitutionActivityRequestApiController extends ApiController
         Request $request,
         ResolveAskableInstitutions $askable,
         InstitutionActivityStatusService $statuses,
+        MeetingCompletionService $completion,
     ): JsonResponse {
         $institutions = $this->reachable($request, $askable)
-            ->with(['types', 'tenant', 'meetings:id,start_time', 'checkIns'])
+            ->with(['types', 'tenant', 'meetings.agendaItems.votes', 'meetings.institutions.types', 'checkIns'])
             ->get();
+        $today = today()->toDateString();
 
         $payload = $institutions
             ->map(fn (Institution $institution): array => [
@@ -45,6 +49,10 @@ class InstitutionActivityRequestApiController extends ApiController
                 'tenant_shortname' => $institution->tenant?->shortname,
                 'governance_scope' => $institution->governance_scope->value,
                 'activity_status' => $statuses->resolve($institution)->toArray(),
+                'incomplete_meetings_count' => $institution->meetings
+                    ->filter(fn (Meeting $meeting): bool => $meeting->start_time->toDateString() <= $today
+                        && $completion->calculate($meeting) !== 'complete')
+                    ->count(),
             ])
             ->sortBy([
                 fn (array $a, array $b) => $b['activity_status']['requires_action'] <=> $a['activity_status']['requires_action'],

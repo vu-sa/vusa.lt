@@ -50,6 +50,7 @@ return [
     'records_completed' => 'All meeting agendas in this period are complete.',
     'incomplete_remaining' => 'First add the missing agendas and decisions for the listed meetings in Mano VU SA.',
     'complete_locked_badge' => 'Still to complete: :count',
+    'incomplete_meetings_count' => 'Incomplete meetings: :count',
     'complete_locked_hint' => 'You can confirm this once you add the missing agendas and decisions for all meetings listed above in Mano VU SA (:count remaining). Then refresh this page and confirm.',
     'recheck_status' => 'Check again',
     'ready_to_confirm' => 'Ready to confirm',

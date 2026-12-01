@@ -714,3 +714,16 @@ test('a representative starting today is asked', function (): void {
     expect(app(ResolveActivityRequestRecipients::class)->forInstitutions(collect([$this->institution->id]))[$this->institution->id]['representatives'])
         ->toHaveKey($starting->id);
 });
+
+test('candidates payload includes incomplete meeting counts for past meetings only', function (): void {
+    app(RecordMeeting::class)->execute($this->institution, now()->subDays(5));
+    $complete = app(RecordMeeting::class)->execute($this->institution, now()->subDays(2));
+    AgendaItem::factory()->create(['meeting_id' => $complete->id, 'type' => 'informational']);
+    app(RecordMeeting::class)->execute($this->institution, now()->addWeek());
+
+    $candidates = collect(asUser($this->coordinator)
+        ->getJson(route('api.v1.admin.activityRequests.candidates'))->assertOk()->json('data'));
+
+    expect($candidates->firstWhere('id', $this->institution->id)['incomplete_meetings_count'])->toBe(1)
+        ->and($candidates->firstWhere('id', $this->otherInstitution->id)['incomplete_meetings_count'])->toBe(0);
+});

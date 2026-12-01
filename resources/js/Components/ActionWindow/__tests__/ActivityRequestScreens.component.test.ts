@@ -248,6 +248,34 @@ describe('ActivityRequestInstitutionsScreen.vue', () => {
 
     expect(wrapper.find('[data-slot="action-window-primary"]').attributes('disabled')).toBeDefined();
   });
+
+  it('prioritizes institutions with incomplete meetings and shows their count for missing_meetings', async () => {
+    candidates.value = [
+      { ...candidate('overdue-empty'), name: 'Overdue Empty', incomplete_meetings_count: 0 },
+      { ...candidate('has-incomplete'), name: 'Has Incomplete', incomplete_meetings_count: 2 },
+    ];
+    previewExecute.mockImplementation(async () => {
+      preview.value = [
+        { institution: { id: 'overdue-empty', name: 'Overdue Empty' }, skip_reason: 'no_recorded_meetings_ask_activity', recipients: [] },
+        {
+          institution: { id: 'has-incomplete', name: 'Has Incomplete' },
+          skip_reason: null,
+          recipients: [{
+            id: 'rep-1', name: 'Ieva', period_start: '2026-09-01', period_end: '2026-10-27', delivery_mode: 'immediate', skip_reason: null,
+            incomplete_meetings: [{ id: 'm1', date: '2026-09-10', status: 'no_items' }, { id: 'm2', date: '2026-09-20', status: 'incomplete' }],
+          }],
+        },
+      ];
+    });
+    const { wrapper, window } = mountScreen(ActivityRequestInstitutionsScreen, { flow: 'activity.request' });
+    window.updateActivityRequest({ campaignType: 'missing_meetings' });
+    await flushPromises();
+
+    const choices = wrapper.findAll('[data-slot="action-choice-button"]');
+    expect(choices[0]!.text()).toContain('Has Incomplete');
+    expect(choices[0]!.text()).toContain('activity_requests.incomplete_meetings_count');
+    expect(choices[1]!.text()).toContain('Overdue Empty');
+  });
 });
 
 describe('ActivityRequestReviewScreen.vue', () => {

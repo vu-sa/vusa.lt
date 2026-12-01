@@ -27,6 +27,14 @@
               {{ $t(`activity_requests.campaigns.${request.campaign_type}`) }}
               · {{ formatDate(request.period_start) }} – {{ request.period_end ? formatDate(request.period_end) : $t('activity_requests.legacy_period') }}
               · {{ $t('activity_requests.valid_until') }} {{ formatDate(request.expires_at) }}
+              <template v-if="request.incomplete_meetings_count !== null && request.incomplete_meetings_count !== undefined">
+                ·
+                <span :class="request.incomplete_meetings_count > 0 ? 'text-status-attention' : 'text-status-success'" data-slot="home-activity-request-progress">
+                  {{ request.incomplete_meetings_count > 0
+                    ? $t('activity_requests.complete_locked_badge', { count: String(request.incomplete_meetings_count) })
+                    : $t('activity_requests.ready_to_confirm') }}
+                </span>
+              </template>
             </p>
           </div>
           <CollectionRowActions :actions="[answerAction(request)]" stacked @navigate="spotlight.dismiss()" />
@@ -52,7 +60,16 @@ import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 
 export interface ActiveActivityRequests {
   total: number;
-  data: Array<{ id: string; institution_name: string; campaign_type: string; period_start: string; period_end: string | null; expires_at: string; answer_url: string }>;
+  data: Array<{
+    id: string;
+    institution_name: string;
+    campaign_type: string;
+    period_start: string;
+    period_end: string | null;
+    expires_at: string;
+    answer_url: string;
+    incomplete_meetings_count?: number | null;
+  }>;
 }
 
 defineProps<{ requests: ActiveActivityRequests }>();
