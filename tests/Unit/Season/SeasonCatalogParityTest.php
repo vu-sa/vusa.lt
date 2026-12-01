@@ -76,14 +76,14 @@ test('the featured ornaments unlock on their scheduled days', function (int $day
     expect(AdventCalendar::kindFor($day))->toBe($kind);
 })->with([
     'pelėda' => [1, 'logo-knf'],
-    'KF SA' => [2, 'logo-kf-sa'],
+    'varna' => [2, 'logo-varna'],
+    'lapė' => [3, 'logo-filf-lape'],
     'medikai' => [4, 'logo-mf'],
     'FF SA laidas' => [6, 'logo-ff-laidas'],
     'peliukas' => [7, 'logo-if'],
     'robotukas' => [10, 'logo-ff'],
     'bebras' => [13, 'logo-gmf'],
-    'lapė' => [16, 'logo-filf-lape'],
-    'varna' => [19, 'logo-varna'],
+    'KF SA' => [19, 'logo-kf-sa'],
     'Klėja' => [24, 'logo-turtle'],
 ]);
 
