@@ -1,5 +1,5 @@
 import { ArrowUpRight, Pencil, Trash2 } from '@lucide/vue';
-import { ref } from 'vue';
+import { ref, type Component, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
 import MeetingCollectionRow from '@/Components/Meetings/MeetingCollectionRow.vue';
@@ -57,20 +57,20 @@ const meta = preview.meta({
     CollectionFilterBar,
     CollectionActiveChips,
     CollectionRowActions,
-    CollectionResults,
+    CollectionResults: CollectionResults as ConcreteComponent,
   },
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' } },
-});
-
-export default meta;
-
-export const TitleBand = meta.story({
   args: {
     eyebrow: 'ViSAK',
     title: 'Posėdžiai',
     lead: 'Fiksuok posėdžius, jų darbotvarkę ir balsavimus vienoje vietoje.',
   },
+});
+
+export default meta;
+
+export const TitleBand = meta.story({
   render: args => ({
     components: { CollectionTitleBand },
     setup: () => ({ args }),
@@ -163,7 +163,7 @@ export const RecordActions = meta.story({
 
 export const StickyActions = meta.story({
   render: () => ({
-    components: { CollectionResults },
+    components: { CollectionResults: CollectionResults as Component },
     setup: () => ({
       items: meetings,
       columns: [

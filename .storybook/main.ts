@@ -13,7 +13,6 @@ const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 
 export default defineMain({
   stories: [
-    '../resources/js/**/*.mdx',
     '../resources/js/**/*.stories.@(js|jsx|mjs|ts|tsx)',
   ],
   addons: [

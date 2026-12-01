@@ -15,7 +15,10 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         creator: { id: 'user-1', name: 'Ona Onaitė' }, type: { id: 1, name: 'Klaida' }, involved_users: [], media: [],
       },
       availableStatuses, assignees: [{ id: 'user-2', name: 'Jonas Jonaitis' }],
-      permissions: { can_update: isEditor(args), can_update_status: isEditor(args), can_assign: isEditor(args), can_manage_involved: isEditor(args), can_delete: isEditor(args), can_restore: false },
+      permissions: {
+        can_update: isEditor(args), can_update_status: isEditor(args), can_assign: isEditor(args),
+        can_manage_involved: isEditor(args), can_delete: isEditor(args), can_restore: false,
+      },
     }),
   }),
   title: 'Admin/Record pages/Support request',

@@ -106,6 +106,7 @@ const meta = preview.type<{ args: ArticleStoryArgs }>().meta({
     showRelated: { control: 'boolean', description: 'Show related articles section at the bottom' },
   },
   args: {
+    article: baseArticle as never,
     otherLangURL: '',
     minimal: false,
     showRelated: true,

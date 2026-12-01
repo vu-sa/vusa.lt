@@ -47,6 +47,7 @@ const meta = preview.type<{ args: { blockType: string } }>().meta({
     blockType: { control: 'select', options: blockTypes, description: 'RichContent block type from Types/samples.ts' },
   },
   args: {
+    element: { id: 1, type: 'hero-carousel', json_content: [], options: null } as never,
     blockType: 'hero-carousel',
   },
 });

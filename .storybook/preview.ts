@@ -13,7 +13,7 @@ import { route } from '../resources/js/mocks/route';
 setup((app) => {
   app.config.globalProperties.$t = trans;
   app.config.globalProperties.$tChoice = transChoice;
-  app.config.globalProperties.route = route;
+  app.config.globalProperties.route = route as typeof app.config.globalProperties.route;
   // A getter, not a snapshot: stories overriding `usePage.mockImplementation` must be visible in
   // templates (`$page.props`) as well as `<script setup>`.
   Object.defineProperty(app.config.globalProperties, '$page', {

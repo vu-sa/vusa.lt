@@ -42,7 +42,7 @@ export const FirstUseWithCustomIcon = meta.story({
     mode: 'empty',
     title: 'Nėra aktyvių rezervacijų',
     description: 'Šiuo metu neturi jokių aktyvių išteklių rezervacijų savo padalinyje.',
-    icon: Calendar,
+    icon: Calendar as never,
     actionLabel: 'Rezervuoti išteklių',
     docsLabel: undefined,
     docsHref: undefined,
@@ -65,7 +65,7 @@ export const MinimalEmpty = meta.story({
   args: {
     title: 'Gautieji tušti',
     description: 'Šiuo metu jokių naujų užklausų nėra.',
-    icon: Inbox,
+    icon: Inbox as never,
     actionLabel: undefined,
     docsLabel: undefined,
     docsHref: undefined,

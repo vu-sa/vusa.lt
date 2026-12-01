@@ -41,6 +41,7 @@ const meta = preview.type<{ args: StatusBadgeArgs }>().meta({
     voice: { control: 'inline-radio', options: [undefined, 'sentence', 'brand'] },
   },
   args: {
+    status: Object.values(taskStatuses)[0]!,
     sample: 'task:pending',
     voice: undefined,
   },

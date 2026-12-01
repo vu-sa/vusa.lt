@@ -79,6 +79,7 @@ const meta = preview.type<{ args: NewsElementStoryArgs }>().meta({
     itemCount: { control: { type: 'range', min: 0, max: 4, step: 1 }, description: 'Number of resolved news items' },
   },
   args: {
+    element: { json_content: { title: '' } } as never,
     title: '',
     itemCount: 4,
   },

@@ -18,7 +18,8 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           last_sync_status: !managed ? null : args.state === 'review' ? MailingListSyncStatus.NeedsReview : Object.values(MailingListSyncStatus)[0],
           last_sync_error: null, archive_fetched_at: null, archive_complete: false, archive_imported: 0, archive_total: 0,
         },
-        sources: [], exclusions: [], roster: [], diff: null, messages: { data: [] }, sourceOptions: null, mailmanConfigured: true, tenants: [], can: { view: true, update: isEditor(args) },
+        sources: [], exclusions: [], roster: [], diff: null, messages: { data: [] },
+        sourceOptions: null, mailmanConfigured: true, tenants: [], can: { view: true, update: isEditor(args) },
       };
     },
   }),
