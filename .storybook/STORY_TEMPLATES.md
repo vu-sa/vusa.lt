@@ -1,284 +1,125 @@
-# Storybook Story Templates
+# Storybook 11 Story Templates
 
-This document provides standardized templates for creating consistent and maintainable stories across the project.
+Standard CSF 4 Factory templates for `vusa.lt` stories.
 
-## 🏗️ Component Story Template
-
-Use this template for all new component stories:
+## Standard Component Story
 
 ```typescript
-import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { fn } from 'storybook/test'
-import ComponentName from './ComponentName.vue'
+import preview from '#storybook/preview';
 
-// Import mocks if needed
-import { usePage } from '@/mocks/inertia.storybook'
-import { trans } from '@/mocks/i18n' 
-import { route } from '@/mocks/route'
+import MyComponent from './MyComponent.vue'; // <!-- ref-ignore -->
 
-// Define mock data
-const mockData = {
-  // Your mock data here
-}
-
-const meta: Meta<typeof ComponentName> = {
-  title: 'Category/ComponentName', // Use hierarchical categories
-  component: ComponentName,
-  tags: ['autodocs'],
+/** Brief description shown at the top of the component's Docs page. */
+const meta = preview.meta({
+  title: 'Admin/Patterns/MyComponent', // <!-- ref-ignore -->
+  component: MyComponent,
+  globals: { surface: 'admin' }, // use 'public' for Public/*, omit for Shared/*
+  parameters: { a11y: { test: 'error' } },
   argTypes: {
-    // Define controls for props
-    prop1: { control: 'text' },
-    prop2: { control: 'boolean' },
-    prop3: { control: 'select', options: ['option1', 'option2'] },
-    // Event handlers
-    onEvent: fn(),
+    variant: { control: 'inline-radio', options: ['default', 'outline'] },
   },
   args: {
-    // Default prop values
-    prop1: 'default value',
-    prop2: false,
-    prop3: 'option1',
-    // Default event handlers
-    onEvent: fn(),
+    title: 'Pavadinimas',
+    variant: 'default',
   },
+});
+
+export default meta;
+
+export const Default = meta.story();
+
+export const Outline = meta.story({
+  args: { variant: 'outline' },
+});
+```
+
+## Story with Inertia Page Props & Interaction Test
+
+```typescript
+import { expect, userEvent, within } from 'storybook/test';
+
+import preview from '#storybook/preview';
+import { withPageProps } from '@/mocks/withPageProps';
+
+import MyWidget from './MyWidget.vue'; // <!-- ref-ignore -->
+
+const meta = preview.meta({
+  title: 'Public/MyWidget', // <!-- ref-ignore -->
+  component: MyWidget,
+  globals: { surface: 'public' },
   decorators: [
-    (story) => ({
-      components: { story },
-      template: \`
-        <div class="p-6">
-          <story />
-        </div>
-      \`
-    })
+    withPageProps({
+      app: { locale: 'lt', subdomain: 'www', name: 'VU SA', path: 'lt' },
+      auth: { user: null, can: {} },
+    }),
   ],
-  parameters: {
-    layout: 'centered', // or 'fullscreen' for full-width components
-    docs: {
-      description: {
-        component: 'Brief description of what this component does.'
-      }
-    }
-  }
-}
-
-export default meta
-type Story = StoryObj<typeof meta>
-
-// Standard story variants
-export const Default: Story = {
-  render: (args) => ({
-    components: { ComponentName },
-    setup() {
-      return { args }
-    },
-    template: '<ComponentName v-bind="args" @event="args.onEvent" />'
-  })
-}
-
-export const Loading: Story = {
   args: {
-    loading: true
+    label: 'Ieškoti',
   },
-  render: (args) => ({
-    components: { ComponentName },
-    setup() {
-      return { args }
-    },
-    template: '<ComponentName v-bind="args" @event="args.onEvent" />'
-  })
+});
+
+export default meta;
+
+export const Default = meta.story();
+
+export const Interactive = meta.story({
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Ieškoti' }));
+    await expect(await canvas.findByRole('status')).toBeVisible();
+  },
+});
+```
+
+## Multi-Component Group with Story-Only Controls & Dark A11y Check
+
+```typescript
+import preview from '#storybook/preview';
+
+import MainPart from './MainPart.vue'; // <!-- ref-ignore -->
+import SubPart from './SubPart.vue'; // <!-- ref-ignore -->
+
+interface GroupArgs {
+  tone: 'neutral' | 'attention' | 'danger';
 }
 
-export const WithData: Story = {
-  args: {
-    data: mockData
+const meta = preview.type<{ args: GroupArgs }>().meta({
+  title: 'Admin/Patterns/MyGroup', // <!-- ref-ignore -->
+  component: MainPart,
+  subcomponents: { SubPart },
+  globals: { surface: 'admin' },
+  parameters: { a11y: { test: 'error' } },
+  argTypes: {
+    tone: { control: 'inline-radio', options: ['neutral', 'attention', 'danger'] },
   },
-  render: (args) => ({
-    components: { ComponentName },
-    setup() {
-      return { args }
-    },
-    template: '<ComponentName v-bind="args" @event="args.onEvent" />'
-  })
-}
+  args: { tone: 'neutral' },
+});
 
-// Interactive story with play function (optional)
-export const Interactive: Story = {
-  render: (args) => ({
-    components: { ComponentName },
-    setup() {
-      return { args }
-    },
-    template: '<ComponentName v-bind="args" @event="args.onEvent" />'
+export default meta;
+
+export const Default = meta.story({
+  render: args => ({
+    components: { MainPart, SubPart },
+    setup: () => ({ args }),
+    template: '<div class="bg-background p-6"><MainPart :tone="args.tone"><SubPart /></MainPart></div>',
   }),
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement)
-    
-    // Wait for component to render
-    await new Promise(resolve => setTimeout(resolve, 500))
-    
-    // Perform interactions
-    const button = canvas.getByRole('button')
-    await userEvent.click(button)
-    
-    // Add assertions if needed
-    await new Promise(resolve => setTimeout(resolve, 200))
-  }
-}
+});
+
+/** Runs in `npm run test:storybook` for dark contrast; hidden from sidebar & Docs. */
+export const DarkCheck = meta.story({
+  tags: ['dark-check'],
+  globals: { surface: 'admin', theme: 'dark' },
+  render: Default.input.render,
+});
 ```
 
-## 📋 Category Guidelines
+## Quality Checklist
 
-### Component Categories
-- **`UI/ComponentName`** - Basic UI components (Button, Input, Alert, etc.)
-- **`Components/ComponentName`** - Application-specific components
-- **`Forms/ComponentName`** - Form-related components
-- **`Search/ComponentName`** - Search and filter components
-- **`Modals/ComponentName`** - Modal and dialog components
-- **`Admin/ComponentName`** - Admin-specific components
-
-### Story Naming Conventions
-- **`Default`** - Standard component state
-- **`Loading`** - Loading/pending state
-- **`Empty`** - Empty/no data state
-- **`Error`** - Error state
-- **`WithData`** - Component with mock data
-- **`Interactive`** - Story with user interactions
-- **`Mobile`** - Mobile viewport variant
-- **`[SpecificState]`** - Any other specific state
-
-## 🎭 Mock Usage Patterns
-
-### Import Centralized Mocks
-```typescript
-// Always use centralized mocks
-import { usePage, router } from '@/mocks/inertia.storybook'
-import { trans, $t } from '@/mocks/i18n'
-import { route } from '@/mocks/route'
-
-// ❌ Avoid - Don't create inline mocks
-const mockUsePage = vi.fn(() => ({ ... }))
-```
-
-### Override Mock Behavior
-```typescript
-// Override specific mock behavior for component needs
-usePage.mockImplementation(() => ({
-  props: {
-    auth: {
-      user: { id: 1, name: 'Test User' },
-      can: { create: { meeting: true } }
-    }
-  }
-}))
-```
-
-## 🎨 Styling and Layout
-
-### Decorators for Layout
-```typescript
-decorators: [
-  (story) => ({
-    components: { story },
-    template: \`
-      <!-- Centered layout for small components -->
-      <div class="p-6 max-w-md mx-auto">
-        <story />
-      </div>
-      
-      <!-- Full-width layout for complex components -->
-      <div class="p-6 bg-gray-50 min-h-screen">
-        <div class="max-w-6xl mx-auto">
-          <story />
-        </div>
-      </div>
-    \`
-  })
-]
-```
-
-### Parameters Configuration
-```typescript
-parameters: {
-  layout: 'centered', // 'centered', 'fullscreen', 'padded'
-  backgrounds: {
-    default: 'light', // 'light', 'dark'
-    values: [
-      { name: 'light', value: '#ffffff' },
-      { name: 'dark', value: '#1a1a1a' }
-    ]
-  },
-  viewport: {
-    defaultViewport: 'responsive' // 'mobile1', 'tablet', 'desktop'
-  }
-}
-```
-
-## 🧪 Testing with Play Functions
-
-### Basic Interaction Testing
-```typescript
-play: async ({ canvasElement, args }) => {
-  const canvas = within(canvasElement)
-  
-  // Wait for component to render
-  await new Promise(resolve => setTimeout(resolve, 500))
-  
-  try {
-    // Find elements and interact
-    const input = canvas.getByPlaceholderText('Search...')
-    await userEvent.type(input, 'test query')
-    
-    const button = canvas.getByRole('button', { name: /search/i })
-    await userEvent.click(button)
-    
-    // Verify events were called
-    await new Promise(resolve => setTimeout(resolve, 200))
-    
-  } catch (error) {
-    console.warn('Some elements may not be available:', error)
-  }
-}
-```
-
-## 📁 File Organization
-
-### Recommended Structure
-```
-resources/js/Components/
-├── ComponentName/
-│   ├── ComponentName.vue
-│   ├── ComponentName.stories.ts
-│   └── index.ts
-```
-
-### Story File Naming
-- Use `ComponentName.stories.ts` (not `.stories.js`)
-- Keep stories co-located with components
-- Avoid `__tests__` directories for stories
-
-## ✅ Quality Checklist
-
-Before creating a story, ensure:
-
-- [ ] Uses centralized mocks from `@/mocks/`
-- [ ] Follows hierarchical title naming (`Category/Component`)  
-- [ ] Includes `tags: ['autodocs']` for automatic documentation
-- [ ] Has meaningful default args
-- [ ] Includes standard story variants (Default, Loading, etc.)
-- [ ] Uses `fn()` for event handlers
-- [ ] Has appropriate decorators for layout
-- [ ] Play functions handle errors gracefully
-- [ ] Mock data is realistic and comprehensive
-
-## 🚀 Quick Start Commands
-
-```bash
-# Test stories
-npm run storybook
-
-# Run story tests  
-npm run test:storybook
-
-# Build storybook
-npm run storybook:build
-```
+- Uses `#storybook/preview` (`preview.meta` + `meta.story`).
+- Placed under `Shared/`, `Public/`, or `Admin/` with matching `globals.surface` pin.
+- Sets `component:` (and `subcomponents:` when showcasing sibling parts).
+- Uses `args` (and `argTypes` where helpful) so Controls update the rendered preview live.
+- Uses `withPageProps(...)` decorator instead of `beforeEach` for `$page.props`.
+- Uses `waitFor` / `findBy*` in `play` functions (never `setTimeout` sleeps or swallowed `catch` blocks).
+- Uses project viewport names (`phone`, `tablet`, `laptop`, `desktop`) via `globals.viewport`.
+- Uses `tags: ['dark-check']` for automated dark-mode a11y checks instead of cluttering the sidebar with `*Dark` duplicates.

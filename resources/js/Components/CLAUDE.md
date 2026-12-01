@@ -211,7 +211,7 @@ Atšaukti ask before discarding. `FormSection` groups fields under a question he
 `RecordPage` is the canonical shell for migrated records. It owns the identity, status line and
 action bar, key facts, desktop tabs/mobile section switcher, collection-context navigation, and the
 final `activity` slot. `RecordAlert`, `RecordStatusMenu` and `RecordFactStrip` are its parts; every
-record page has a story under "Record pages" (`Pages/Admin/recordPageStory.ts`). Pass resolved URLs and
+record page has a story under "Admin/Record pages" (`Pages/Admin/recordPageStory.ts`). Pass resolved URLs and
 permission-filtered actions;
 domain behavior stays in the page.
 
