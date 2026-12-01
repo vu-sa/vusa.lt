@@ -12,13 +12,23 @@ use Illuminate\Validation\Validator;
 
 class StoreInstitutionActivityAnswerRequest extends FormRequest
 {
+    private bool $missingCustomUntil = false;
+
     protected function prepareForValidation(): void
     {
+        /** @var InstitutionActivityRequest $activityRequest */
+        $activityRequest = $this->route('activityRequest');
+        app()->setLocale($activityRequest->pageLocale());
+
         if (! $this->has('meetings') && $this->filled('meeting_date')) {
             $this->merge(['meetings' => [['date' => $this->input('meeting_date'), 'type' => $this->input('meeting_type'), 'time' => $this->input('meeting_time')]]]);
         }
         if ($this->input('until') === 'custom') {
-            $this->merge(['until' => $this->input('until_custom')]);
+            if ($this->filled('until_custom')) {
+                $this->merge(['until' => $this->input('until_custom')]);
+            } else {
+                $this->missingCustomUntil = true;
+            }
         }
     }
 
@@ -37,8 +47,10 @@ class StoreInstitutionActivityAnswerRequest extends FormRequest
             'meetings.*.date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$activityRequest->period_start->toDateString(), 'before_or_equal:'.$activityRequest->periodEnd()->toDateString()],
             'meetings.*.type' => ['required', Rule::enum(MeetingType::class)],
             'meetings.*.time' => ['nullable', 'date_format:H:i'],
-            'until' => ['exclude_unless:answer,'.InstitutionActivityAnswer::NotMet->value, 'nullable', 'date_format:Y-m-d',
-                'after_or_equal:'.$activityRequest->periodEnd()->toDateString(), Rule::date()->beforeOrEqual(today()->addMonths(3))],
+            'until' => $this->missingCustomUntil
+                ? ['exclude_unless:answer,'.InstitutionActivityAnswer::NotMet->value]
+                : ['exclude_unless:answer,'.InstitutionActivityAnswer::NotMet->value, 'nullable', 'date_format:Y-m-d',
+                    'after_or_equal:'.$activityRequest->periodEnd()->toDateString(), Rule::date()->beforeOrEqual(today()->addMonths(3))],
         ];
     }
 
@@ -46,6 +58,11 @@ class StoreInstitutionActivityAnswerRequest extends FormRequest
     {
         return [function (Validator $validator): void {
             if ($this->input('answer') === InstitutionActivityAnswer::NotMet->value) {
+                if ($this->missingCustomUntil) {
+                    $validator->errors()->add('until', __('activity_requests.until.custom_required'));
+
+                    return;
+                }
                 $this->rejectMeetingBeforeUntil($validator);
 
                 return;

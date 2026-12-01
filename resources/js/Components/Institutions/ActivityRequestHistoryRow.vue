@@ -57,6 +57,20 @@
               <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>{{ period }}</span>
             </span>
+            <span
+              v-if="request.status === 'pending' && request.incomplete_meetings_count !== null && request.incomplete_meetings_count !== undefined"
+              :class="[
+                'inline-flex items-center rounded-sm border px-2 py-0.5 text-xs leading-4 font-medium',
+                request.incomplete_meetings_count > 0
+                  ? 'border-status-attention-border bg-status-attention-surface/40 text-status-attention'
+                  : 'border-status-success-border bg-status-success-surface/40 text-status-success',
+              ]"
+              data-slot="activity-request-progress"
+            >
+              {{ request.incomplete_meetings_count > 0
+                ? $t('activity_requests.complete_locked_badge', { count: String(request.incomplete_meetings_count) })
+                : $t('activity_requests.ready_to_confirm') }}
+            </span>
           </div>
 
           <p

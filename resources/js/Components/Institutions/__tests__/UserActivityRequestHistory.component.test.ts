@@ -160,4 +160,27 @@ describe('received activity requests', () => {
     await more?.trigger('click');
     expect(dismiss).toHaveBeenCalledTimes(2);
   });
+
+  it('shows incomplete meeting progress and ready-to-confirm cues on open missing-meetings requests', async () => {
+    const home = mount(MyActivityRequests, {
+      props: {
+        requests: {
+          total: 2,
+          data: [
+            { id: 'one', institution_name: 'Senatas', campaign_type: 'missing_meetings', period_start: '2026-09-01', period_end: '2026-10-01', expires_at: '2026-10-15T10:00:00Z', answer_url: '/a', incomplete_meetings_count: 2 },
+            { id: 'two', institution_name: 'Taryba', campaign_type: 'missing_meetings', period_start: '2026-09-01', period_end: '2026-10-01', expires_at: '2026-10-15T10:00:00Z', answer_url: '/b', incomplete_meetings_count: 0 },
+          ],
+        },
+      },
+      global: { stubs: commonStubs },
+    });
+    const badges = home.findAll('[data-slot=home-activity-request-progress]').map(node => node.text());
+    expect(badges).toEqual(['activity_requests.complete_locked_badge', 'activity_requests.ready_to_confirm']);
+
+    const row = mount(ActivityRequestHistoryRow, {
+      props: { request: request('one', { campaign_type: 'missing_meetings', incomplete_meetings_count: 0 }) },
+      global: { stubs: commonStubs },
+    });
+    expect(row.get('[data-slot=activity-request-progress]').text()).toBe('activity_requests.ready_to_confirm');
+  });
 });

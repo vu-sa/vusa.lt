@@ -4,7 +4,9 @@ use App\Actions\ActivityRequests\AnswerInstitutionActivityRequest;
 use App\Actions\ActivityRequests\GetInstitutionActivityRequestHistory;
 use App\Actions\RecordMeeting;
 use App\Enums\InstitutionActivityAnswer;
+use App\Enums\ResponsibilityPurpose;
 use App\Mail\NotificationDigest;
+use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\InstitutionActivityRequest;
 use App\Models\InstitutionCheckIn;
@@ -138,6 +140,35 @@ describe('the email asks and links to a confirmation page (U21)', function (): v
         expect($notification->title($this->recipient))->toBe(__('activity_requests.campaigns.activity_confirmation'))
             ->and($notification->secondaryAction())->toBeNull()
             ->and($text)->toContain($this->institution->name, $second->institution->name, '/atsakymas/'.$second->id);
+    });
+
+    test('mixed campaign notifications use a mixed title, label each institution campaign, and omit premature complete actions', function (): void {
+        $missing = InstitutionActivityRequest::factory()->create([
+            'send_id' => $this->activityRequest->send_id,
+            'recipient_id' => $this->recipient->id,
+            'campaign_type' => 'missing_meetings',
+            'period_end' => today(),
+        ]);
+        $meeting = app(RecordMeeting::class)->execute($missing->institution, now()->subWeek());
+
+        $notification = activityNotification($missing, $this->activityRequest);
+        $mail = $notification->toMail($this->recipient);
+        $html = (string) $mail->render();
+        $text = (string) new Markdown(view(), config('mail.markdown'))->renderText($mail->markdown, $mail->data());
+
+        expect($notification->title($this->recipient))->toBe(__('activity_requests.campaigns.mixed'))
+            ->and($notification->secondaryAction())->toBeNull()
+            ->and($html)->toContain(
+                __('activity_requests.campaigns.missing_meetings'),
+                __('activity_requests.campaigns.activity_confirmation'),
+                __('activity_requests.open_request'),
+                route('meetings.show', $meeting),
+            )->not->toContain(__('activity_requests.complete'))
+            ->and($text)->toContain(
+                __('activity_requests.campaigns.missing_meetings'),
+                __('activity_requests.campaigns.activity_confirmation'),
+                route('meetings.show', $meeting),
+            )->not->toContain(__('activity_requests.complete'));
     });
 
     test('the body explains the activity question and that sign-in is unnecessary', function (): void {
@@ -322,15 +353,137 @@ test('record completion replies name incomplete meetings and cannot confirm unfi
     $meeting = app(RecordMeeting::class)->execute($this->institution, now()->subWeek());
     $notification = activityNotification($this->activityRequest);
     $mail = $notification->toMail($this->recipient);
-    $this->get($this->activityRequest->answerUrl())->assertOk()
+    $response = $this->get($this->activityRequest->answerUrl())->assertOk()
         ->assertSee(__('activity_requests.incomplete_meetings'))->assertSee(route('meetings.show', $meeting))
         ->assertSee(__('activity_requests.add_missing_meeting'))
+        ->assertSee(__('activity_requests.answering_as_missing_meetings', ['name' => $this->recipient->name]))
+        ->assertDontSee(__('activity_requests.answering_as', ['name' => $this->recipient->name]))
         ->assertDontSee(__('notifications.action_register_meeting'))->assertDontSee(__('notifications.action_report_activity'));
-    expect($notification->primaryAction()['label'])->toBe(__('activity_requests.edit_records'))
-        ->and((string) $mail->render())->toContain(__('activity_requests.edit_records'), route('meetings.show', $meeting))
-        ->not->toContain(__('notifications.action_register_meeting'), __('notifications.action_report_activity'));
+    preg_match('/<script type="application\/json" id="activity-reply-config">(.*?)<\/script>/s', $response->getContent(), $matches);
+    $config = json_decode(html_entity_decode($matches[1] ?? '{}', ENT_QUOTES), true);
+    $completeChoice = collect($config['choices'] ?? [])->firstWhere('value', 'complete');
+    expect($completeChoice['disabled'])->toBeTrue()
+        ->and($completeChoice['disabledReason'])->toBe(__('activity_requests.complete_locked_hint', ['count' => 1]))
+        ->and($config['refreshUrl'])->not->toBeNull()
+        ->and($notification->primaryAction()['label'])->toBe(__('activity_requests.edit_records'))
+        ->and($notification->secondaryAction())->toBeNull()
+        ->and((string) $mail->render())->toContain(__('activity_requests.open_request'), route('meetings.show', $meeting))->not->toContain(__('activity_requests.complete'), __('notifications.action_register_meeting'), __('notifications.action_report_activity'));
     $this->post($this->activityRequest->submitUrl(), ['answer' => 'complete'])->assertSessionHasErrors('answer');
     expect($this->activityRequest->fresh()->isOpen())->toBeTrue()->and(InstitutionCheckIn::query()->count())->toBe(0);
+});
+
+test('missing meetings page shows completed meetings alongside incomplete ones and promotes confirm once all agendas are filled', function (): void {
+    $this->activityRequest->update(['campaign_type' => 'missing_meetings', 'period_end' => today()]);
+    $complete = app(RecordMeeting::class)->execute($this->institution, now()->subWeeks(2));
+    AgendaItem::factory()->create(['meeting_id' => $complete->id, 'type' => 'informational']);
+    $incomplete = app(RecordMeeting::class)->execute($this->institution, now()->subWeek());
+
+    $this->get($this->activityRequest->answerUrl())->assertOk()
+        ->assertSee(__('activity_requests.completed_meetings'))
+        ->assertSee($complete->start_time->toDateString())
+        ->assertSee($incomplete->start_time->toDateString());
+
+    AgendaItem::factory()->create(['meeting_id' => $incomplete->id, 'type' => 'informational']);
+    $ready = $this->get($this->activityRequest->answerUrl())->assertOk()
+        ->assertSee(__('activity_requests.records_completed'));
+    preg_match('/<script type="application\/json" id="activity-reply-config">(.*?)<\/script>/s', $ready->getContent(), $matches);
+    $config = json_decode(html_entity_decode($matches[1] ?? '{}', ENT_QUOTES), true);
+
+    expect($config['choices'][0]['value'])->toBe('complete')
+        ->and($config['choices'][0]['disabled'])->toBeFalse()
+        ->and($config['chosen'])->toBe('complete')
+        ->and($config['refreshUrl'])->toBeNull();
+});
+
+test('answering met with several meetings links the ones whose agendas are still missing', function (): void {
+    $this->activityRequest->update(['campaign_type' => 'missing_meetings', 'period_end' => today()]);
+    $earlier = app(RecordMeeting::class)->execute($this->institution, now()->subWeeks(2));
+    $this->post($this->activityRequest->submitUrl(), ['answer' => 'met', 'meetings' => [
+        ['date' => today()->subWeek()->toDateString(), 'type' => 'remote', 'time' => '09:30'],
+        ['date' => today()->subDay()->toDateString(), 'type' => 'email'],
+    ]])->assertSessionHasNoErrors();
+
+    $response = $this->get($this->activityRequest->answerUrl())->assertOk()
+        ->assertSee(__('activity_requests.add_agendas_hint'))
+        ->assertSee(route('meetings.show', $earlier));
+    foreach ($this->activityRequest->fresh()->meetings as $recorded) {
+        $response->assertSee(route('meetings.show', $recorded));
+        AgendaItem::factory()->create(['meeting_id' => $recorded->id, 'type' => 'informational']);
+    }
+
+    AgendaItem::factory()->create(['meeting_id' => $earlier->id, 'type' => 'informational']);
+    $this->get($this->activityRequest->answerUrl())->assertOk()
+        ->assertDontSee(__('activity_requests.add_agendas_hint'))
+        ->assertDontSee(__('activity_requests.add_agenda'));
+});
+
+test('someone who does not represent the institution is not asked to add its agendas', function (): void {
+    $this->activityRequest->update(['campaign_type' => 'missing_meetings', 'period_end' => today(), 'answer' => 'not_mine', 'answered_at' => now()]);
+    foreach ([1, 2] as $weeks) {
+        app(RecordMeeting::class)->execute($this->institution, now()->subWeeks($weeks));
+    }
+
+    $this->get($this->activityRequest->answerUrl())->assertOk()
+        ->assertDontSee(__('activity_requests.add_agendas_hint'));
+});
+
+test('activity pages never reveal how complete a meeting is', function (bool $answered): void {
+    $this->activityRequest->update(['period_end' => today()]);
+    $meetings = collect([1, 2])->map(fn (int $weeks): Meeting => Meeting::factory()->hasAttached($this->institution)->create(['start_time' => now()->subWeeks($weeks)]));
+    if ($answered) {
+        $this->activityRequest->meetings()->attach($meetings->pluck('id'));
+        $this->activityRequest->update(['answer' => 'met', 'answered_at' => now()]);
+    }
+
+    $response = $this->get($this->activityRequest->answerUrl())->assertOk()
+        ->assertSee(route('meetings.show', $meetings[0]))
+        ->assertDontSee(__('activity_requests.meeting_status.no_items'))
+        ->assertDontSee(__('activity_requests.add_agendas_hint'));
+    if ($answered) {
+        $response->assertSee(__('activity_requests.recorded_meetings_hint'));
+    }
+})->with(['open' => false, 'answered' => true]);
+
+test('reply errors use the language of the request, not of the session', function (): void {
+    $this->activityRequest->update(['locale' => 'en', 'period_end' => today()]);
+
+    $this->withSession(['lang' => 'lt'])->post($this->activityRequest->submitUrl(), ['answer' => 'not_met', 'until' => 'custom', 'until_custom' => ''])
+        ->assertSessionHasErrors(['until' => __('activity_requests.until.custom_required', locale: 'en')]);
+});
+
+test('a confirmed period closes a request without a fixed end only when it reaches today', function (int $endedDaysAgo, bool $open): void {
+    $this->activityRequest->update(['period_end' => today()->subDays($endedDaysAgo)]);
+    $legacy = InstitutionActivityRequest::factory()->create([
+        'institution_id' => $this->institution->id, 'period_start' => today()->subWeeks(2), 'period_end' => null, 'created_at' => today()->subDays(7),
+    ]);
+
+    app(AnswerInstitutionActivityRequest::class)->execute($this->activityRequest, InstitutionActivityAnswer::NotMet);
+
+    expect($legacy->fresh()->isOpen())->toBe($open);
+})->with(['ended earlier' => [5, true], 'reaches today' => [0, false]]);
+
+test('activity confirmation disables not_met when a meeting already exists in the period and labels sibling campaigns', function (): void {
+    $meeting = Meeting::factory()->create(['start_time' => now()->subDay()]);
+    $meeting->institutions()->attach($this->institution);
+    $sibling = InstitutionActivityRequest::factory()->create([
+        'send_id' => $this->activityRequest->send_id,
+        'recipient_id' => $this->recipient->id,
+        'campaign_type' => 'missing_meetings',
+        'period_end' => today(),
+    ]);
+    app(RecordMeeting::class)->execute($sibling->institution, now()->subWeek());
+
+    $response = $this->actingAs($this->recipient)->get($this->activityRequest->answerUrl())->assertOk()
+        ->assertSee(__('activity_requests.answering_as_logged_in', ['name' => $this->recipient->name]))
+        ->assertSee(__('activity_requests.my_requests_link'))
+        ->assertSee(__('activity_requests.campaigns.missing_meetings'))
+        ->assertSee(__('activity_requests.complete_locked_badge', ['count' => 1]));
+    preg_match('/<script type="application\/json" id="activity-reply-config">(.*?)<\/script>/s', $response->getContent(), $matches);
+    $config = json_decode(html_entity_decode($matches[1] ?? '{}', ENT_QUOTES), true);
+    $notMetChoice = collect($config['choices'] ?? [])->firstWhere('value', 'not_met');
+
+    expect($notMetChoice['disabled'])->toBeTrue()
+        ->and($notMetChoice['disabledReason'])->toBe(__('activity_requests.conflicting_meeting'));
 });
 
 test('digests preserve each institution signed actions and incomplete meeting links in HTML and text', function (): void {
@@ -354,9 +507,17 @@ test('digests preserve each institution signed actions and incomplete meeting li
                 expect((string) $content)->toContain($link);
             }
             foreach ([$this->activityRequest, $second] as $request) {
-                expect(html_entity_decode((string) $content))->toContain($request->answerUrl(InstitutionActivityAnswer::NotMine), $request->answerUrl($campaign === 'missing_meetings' ? InstitutionActivityAnswer::Complete : InstitutionActivityAnswer::NotMet));
+                expect(html_entity_decode((string) $content))->toContain($request->answerUrl(InstitutionActivityAnswer::NotMine));
+                if ($campaign === 'missing_meetings') {
+                    expect(html_entity_decode((string) $content))
+                        ->toContain($request->answerUrl())
+                        ->not->toContain('answer=complete');
+                } else {
+                    expect(html_entity_decode((string) $content))
+                        ->toContain($request->answerUrl(InstitutionActivityAnswer::NotMet));
+                }
             }
-            expect((string) $content)->toContain($campaign === 'missing_meetings' ? __('activity_requests.edit_records') : __('notifications.action_register_meeting'));
+            expect((string) $content)->toContain($campaign === 'missing_meetings' ? __('activity_requests.open_request') : __('notifications.action_register_meeting'));
         }
     }
 });
@@ -496,15 +657,42 @@ test('the no-meeting confirmation names both fixed reporting dates', function ()
 });
 
 describe('no meetings until a later date', function (): void {
-    test('the answer page offers the check-in presets, capped the day before a planned meeting', function (): void {
+    test('the answer page offers the check-in presets, capped the day before a planned meeting with an honest label', function (): void {
         $this->travelTo('2026-10-18');
         app(RecordMeeting::class)->execute($this->institution, now()->setDate(2026, 10, 28)->setTime(10, 0));
 
         $this->get($this->activityRequest->answerUrl(InstitutionActivityAnswer::NotMet))->assertOk()
             ->assertSee('name="until" value="2026-10-18"', false)
             ->assertSee('name="until" value="2026-10-27"', false)
+            ->assertSee(__('activity_requests.until.before_planned_meeting', ['date' => '2026-10-27']))
+            ->assertDontSee(__('activity_requests.until.two_weeks', ['date' => '2026-10-27']))
             ->assertDontSee('name="until" value="2026-10-31"', false)
             ->assertSee('name="until" value="custom"', false);
+    });
+
+    test('delayed replies include an until-today preset and hide extension choices when a meeting is planned tomorrow', function (): void {
+        $this->travelTo('2026-10-18');
+        $this->activityRequest->update(['period_start' => '2026-09-01', 'period_end' => '2026-10-10']);
+
+        $this->get($this->activityRequest->answerUrl(InstitutionActivityAnswer::NotMet))->assertOk()
+            ->assertSee(__('activity_requests.until.today', ['date' => '2026-10-18']));
+
+        $this->activityRequest->update(['period_end' => '2026-10-18']);
+        app(RecordMeeting::class)->execute($this->institution, now()->setDate(2026, 10, 19)->setTime(10, 0));
+
+        $this->get($this->activityRequest->answerUrl(InstitutionActivityAnswer::NotMet))->assertOk()
+            ->assertDontSee('name="until" value="custom"', false)
+            ->assertSee(__('activity_requests.until.planned_meeting_note', ['date' => '2026-10-19', 'end' => '2026-10-18']));
+    });
+
+    test('choosing custom without entering a date fails validation instead of silently falling back', function (): void {
+        $this->from($this->activityRequest->answerUrl(InstitutionActivityAnswer::NotMet))
+            ->post($this->activityRequest->submitUrl(), ['answer' => 'not_met', 'until' => 'custom', 'until_custom' => ''])
+            ->assertSessionHasErrors('until')
+            ->assertSessionHasInput('until', 'custom');
+
+        expect(InstitutionCheckIn::query()->count())->toBe(0)
+            ->and($this->activityRequest->fresh()->isOpen())->toBeTrue();
     });
 
     test('a chosen date extends the report past today', function (): void {
@@ -536,3 +724,25 @@ describe('no meetings until a later date', function (): void {
         expect(InstitutionCheckIn::query()->count())->toBe(0);
     });
 });
+
+test('the reply lists the last five meetings of the recipient term, including those before the asked period', function (bool $holdsDuty): void {
+    $this->travelTo('2026-11-20 12:00:00');
+    $this->activityRequest->update(['period_start' => '2026-11-10', 'period_end' => '2026-11-20', 'expires_at' => now()->addWeek(), 'locale' => 'lt']);
+    if ($holdsDuty) {
+        $duty = Duty::factory()->for($this->institution)->create();
+        grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+        $this->recipient->duties()->attach($duty, ['start_date' => '2026-09-01', 'end_date' => null]);
+    }
+    foreach (['2026-08-20', '2026-09-02', '2026-09-10', '2026-09-20', '2026-10-01', '2026-10-10', '2026-11-09', '2026-11-12', '2026-11-25'] as $date) {
+        Meeting::factory()->hasAttached($this->institution)->create(['start_time' => $date.' 14:00:00', 'type' => 'in-person']);
+    }
+
+    $response = $this->get($this->activityRequest->answerUrl())->assertOk();
+    preg_match('/<script type="application\/json" id="activity-reply-config">(.*?)<\/script>/s', $response->getContent(), $matches);
+    $config = json_decode($matches[1], true);
+
+    expect(array_column($config['recentMeetings'], 'date'))->toBe($holdsDuty
+        ? ['2026-11-12', '2026-11-09', '2026-10-10', '2026-10-01', '2026-09-20']
+        : ['2026-11-12'])
+        ->and($config['knownMeetings'])->toBe([['date' => '2026-11-12', 'detail' => '14:00 · Gyvas posėdis']]);
+})->with(['current representative' => true, 'no longer holds a duty' => false]);

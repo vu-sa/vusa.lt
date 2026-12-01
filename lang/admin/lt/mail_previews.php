@@ -30,5 +30,6 @@ return [
         'student-rep-confirmation' => 'Studentų atstovo registracijos patvirtinimas',
         'feedback' => 'Atsiliepimas',
         'reservation-batch' => 'Kelių išteklių būsenos pasikeitimas',
+        'activity-mixed' => 'Mišri veiklos ir įrašų užklausa',
     ],
 ];

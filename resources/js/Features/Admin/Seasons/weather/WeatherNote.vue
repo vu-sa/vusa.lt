@@ -25,18 +25,18 @@
     </DropdownMenu>
     <template v-if="weather">
       <span v-if="hasFeelsLike" class="whitespace-nowrap">·&#32;<button
-          type="button"
-          :class="[
-            'relative cursor-pointer underline decoration-dotted underline-offset-2 hover:text-foreground',
-            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-            'pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-3.5',
-          ]"
-          :title="$t(feelsLikeShown ? 'season.tree.weather_show_measured' : 'season.tree.weather_show_feels_like')"
-          data-slot="weather-temperature"
-          @click="mode = feelsLikeShown ? 'measured' : 'feels-like'"
-        >
-          {{ feelsLikeShown ? $t('season.tree.weather_feels_like', { temperature }) : `${temperature}°` }}
-        </button></span>
+        type="button"
+        :class="[
+          'relative cursor-pointer underline decoration-dotted underline-offset-2 hover:text-foreground',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          'pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-3.5',
+        ]"
+        :title="$t(feelsLikeShown ? 'season.tree.weather_show_measured' : 'season.tree.weather_show_feels_like')"
+        data-slot="weather-temperature"
+        @click="mode = feelsLikeShown ? 'measured' : 'feels-like'"
+      >
+        {{ feelsLikeShown ? $t('season.tree.weather_feels_like', { temperature }) : `${temperature}°` }}
+      </button></span>
       <span v-else class="whitespace-nowrap" :aria-label="$t('season.tree.weather_label')" data-slot="weather-temperature">· {{ temperature }}°</span>
       <!-- `stacked` (narrow corners): below md the sky and wind take their own line, without a leading dot. -->
       <span v-if="weather.condition || weather.wind >= 1" :class="stacked ? 'max-md:basis-full' : undefined">

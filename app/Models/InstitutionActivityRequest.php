@@ -130,6 +130,12 @@ class InstitutionActivityRequest extends Model
         $query->whereNull('answered_at')->whereNull('resolved_at')->where('expires_at', '>', now());
     }
 
+    /** The reply page and its validation errors speak the language of the email. */
+    public function pageLocale(): string
+    {
+        return in_array($this->locale, ['lt', 'en'], true) ? $this->locale : app()->getLocale();
+    }
+
     public function periodEnd(): Carbon
     {
         return $this->period_end ?? today();
@@ -200,6 +206,21 @@ class InstitutionActivityRequest extends Model
         }
 
         return $gaps;
+    }
+
+    /**
+     * What "Everything is recorded" vouches for: the time after the last meeting, not before it.
+     *
+     * @return list<array{Carbon, Carbon}>
+     */
+    public function uncoveredAfterLastMeeting(): array
+    {
+        $last = $this->institution->meetings()
+            ->whereDate('start_time', '>=', $this->period_start)
+            ->whereDate('start_time', '<=', $this->periodEnd())
+            ->max('start_time');
+
+        return $this->uncoveredPeriods($last === null ? null : Carbon::parse($last)->startOfDay()->addDay());
     }
 
     /**

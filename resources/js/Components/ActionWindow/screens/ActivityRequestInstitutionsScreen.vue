@@ -130,6 +130,13 @@ watch([candidates, scopeKey], () => {
   }
 }, { immediate: true });
 const controller = useAdminCollectionSearch({ collection: 'institutions', syncToUrl: false, loadFacetsOnMount: false, searchOnMount: true, perPage: 20, baseFilterBy });
+const isMissingCampaign = computed(() => draft.activityRequest.campaignType === 'missing_meetings');
+const askability = useActivityRequestAskability(computed(() => draft.activityRequest.campaignType));
+const missingCount = (id: string): number => {
+  const entry = askability.entries.get(id);
+  if (!entry || entry.skip_reason) return 0;
+  return new Set(entry.recipients.flatMap(recipient => (recipient.incomplete_meetings ?? []).map(meeting => meeting.id))).size;
+};
 const visible = computed(() => {
   const byId = new Map(scopedCandidates.value.map(item => [item.id, item]));
   const hitIds = new Set(controller.results.value.map(item => String(item.id)));
@@ -139,10 +146,12 @@ const visible = computed(() => {
     .filter((item): item is Candidate => !!item);
   const pinnedIds = new Set(pinned.map(item => item.id));
   const hits = controller.results.value.map(item => byId.get(String(item.id))).filter((item): item is Candidate => !!item && !pinnedIds.has(item.id));
+  if (isMissingCampaign.value && !controller.query.value.trim()) {
+    hits.sort((a, b) => missingCount(b.id) - missingCount(a.id));
+  }
   return [...pinned, ...hits];
 });
 
-const askability = useActivityRequestAskability(computed(() => draft.activityRequest.campaignType));
 watch([() => visible.value.map(item => item.id), () => draft.activityRequest.campaignType], ([ids]) => {
   void askability.ensure(ids);
 }, { immediate: true });
@@ -236,11 +245,21 @@ async function selectAll() {
   }
 }
 
+const missingMeetingsNote = (institution: Candidate): string | null => {
+  const count = missingCount(institution.id);
+  return count > 0 ? $t('activity_requests.incomplete_meetings_count', { count: String(count) }) : null;
+};
+
 const contextLine = (institution: Candidate): string => {
   const state = rowState(institution.id);
+  const summary = state?.blocked
+    ? null
+    : (isMissingCampaign.value
+        ? (missingMeetingsNote(institution) ?? describeInstitutionActivity(institution.activity_status, dates))
+        : describeInstitutionActivity(institution.activity_status, dates));
   return [
     institution.tenant_shortname,
-    state?.blocked ? null : describeInstitutionActivity(institution.activity_status, dates),
+    summary,
     state?.note,
   ].filter(Boolean).join(' · ');
 };

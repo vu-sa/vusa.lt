@@ -71,11 +71,14 @@ class PeriodicityGapTaskHandler extends BaseTaskHandler
 
         $this->complete($task, $reason);
 
-        // An activity question stays open while part of its period is unreported, e.g. after a colleague
-        // who started later confirmed only their own stretch; its recipient can still confirm the rest.
-        $closable = InstitutionActivityRequest::query()->open()->where('task_id', $task->id)->with('institution')->get()
-            ->filter(fn (InstitutionActivityRequest $request) => $request->campaign_type !== InstitutionActivityCampaign::ActivityConfirmation
-                || $request->uncoveredPeriods() === []);
+        // Questions stay open while the answer would still add something: an unreported part of the period
+        // or, for records, an unfinished agenda or an unreported time after the last meeting.
+        $open = InstitutionActivityRequest::query()->open()->where('task_id', $task->id)->with('institution')->get();
+        $open->where('campaign_type', InstitutionActivityCampaign::MissingMeetings)
+            ->loadMissing(['institution.meetings.agendaItems.votes', 'institution.meetings.institutions.types']);
+        $closable = $open->filter(fn (InstitutionActivityRequest $request): bool => $request->campaign_type === InstitutionActivityCampaign::MissingMeetings
+            ? $request->incompleteMeetings()->isEmpty() && $request->uncoveredAfterLastMeeting() === []
+            : $request->uncoveredPeriods() === []);
         InstitutionActivityRequest::query()->whereKey($closable->modelKeys())
             ->update(['resolved_at' => now(), 'resolution_source' => 'task_completed']);
 
