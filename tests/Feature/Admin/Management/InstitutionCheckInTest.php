@@ -7,7 +7,9 @@ use App\Models\Meeting;
 use App\Models\ResponsibilityGrant;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\CheckInService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 pest()->use(RefreshDatabase::class);
@@ -228,3 +230,19 @@ test('recording a meeting inside a reported period ends the report the day befor
 
     expect($removed->fresh())->toBeNull();
 });
+
+test('a timed meeting shortens or removes a report by calendar day', function (string $meetingAt, ?string $end): void {
+    $institution = Institution::factory()->create();
+    $checkIn = InstitutionCheckIn::factory()->for($institution)->create(['start_date' => '2026-12-01', 'end_date' => '2026-12-10']);
+
+    app(CheckInService::class)->adjustForMeeting($institution, Carbon::parse($meetingAt));
+
+    expect($checkIn->fresh()?->end_date->toDateString())->toBe($end);
+})->with([
+    'the day before' => ['2026-11-30 23:59', '2026-12-10'],
+    'first day' => ['2026-12-01 14:00', null],
+    'first day sent in UTC' => ['2026-11-30T22:30:00Z', null],
+    'middle day' => ['2026-12-05 14:00', '2026-12-04'],
+    'last day' => ['2026-12-10 14:00', '2026-12-09'],
+    'the day after' => ['2026-12-11 00:00', '2026-12-10'],
+]);
