@@ -240,7 +240,7 @@
 
 <script setup lang="ts">
 import type { Component } from 'vue';
-import { computed, nextTick, ref, useId, watch } from 'vue';
+import { computed, nextTick, provide, ref, useId, watch } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { useMediaQuery, useResizeObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
@@ -248,6 +248,7 @@ import { ChevronLeft, ChevronRight, History } from '@lucide/vue';
 
 import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { QUIET_EMPTY_STATE_KEY } from '@/Components/Patterns/emptyState';
 import { RecordFactStrip, RecordNextActions, StatusBadge, type RecordFact, type RecordNextAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
@@ -330,6 +331,8 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   action: [key: string];
 }>();
+
+provide(QUIET_EMPTY_STATE_KEY, true);
 
 const recordId = useId();
 const currentSection = defineModel<string>('section', { default: '' });

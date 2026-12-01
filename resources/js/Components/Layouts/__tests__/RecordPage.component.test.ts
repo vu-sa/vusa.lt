@@ -2,9 +2,10 @@ import { mount } from '@vue/test-utils';
 import { CircleCheck } from '@lucide/vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { router, usePage } from '@inertiajs/vue3';
-import { reactive } from 'vue';
+import { h, reactive } from 'vue';
 
 import RecordPage from '@/Components/Layouts/RecordPage.vue';
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
@@ -103,6 +104,17 @@ describe('RecordPage', () => {
     });
 
     expect(wrapper.findAll('[data-slot="record-actions"] .bg-brand-fill')).toHaveLength(1);
+  });
+
+  it('keeps an empty section\'s action from becoming a second brand button', () => {
+    const wrapper = mount(RecordPage, {
+      props: { title: 'Senatas', entityType: 'institution', primaryAction: { key: 'edit', label: 'Redaguoti' }, sections: [{ value: 'duties', label: 'Pareigybės' }] },
+      slots: { duties: () => h(EmptyState, { title: 'Tuščia', actionLabel: 'Pridėti pareigybę' }) },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.text()).toContain('Pridėti pareigybę');
+    expect(wrapper.findAll('.bg-brand-fill')).toHaveLength(1);
   });
 
   it('gives a reader an empty action bar', () => {

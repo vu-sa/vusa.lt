@@ -82,7 +82,8 @@
             :href="actionHref"
           >
             <Button
-              variant="brand"
+              :variant="quiet ? 'outline' : 'brand'"
+              :voice="quiet ? 'sentence' : undefined"
               size="sm"
             >
               {{ actionLabel }}
@@ -90,7 +91,8 @@
           </Link>
           <Button
             v-else-if="actionLabel"
-            variant="brand"
+            :variant="quiet ? 'outline' : 'brand'"
+            :voice="quiet ? 'sentence' : undefined"
             size="sm"
             @click="emit('action')"
           >
@@ -121,7 +123,7 @@
 
 <script setup lang="ts">
 import type { Component, HTMLAttributes } from 'vue';
-import { computed, useSlots } from 'vue';
+import { computed, inject, useSlots } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { ExternalLink, SearchX } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
@@ -129,6 +131,8 @@ import { trans as $t } from 'laravel-vue-i18n';
 import TurtleMascot from '@/Components/Patterns/TurtleMascot.vue';
 import { Button } from '@/Components/ui/button';
 import { cn } from '@/Utils/Shadcn/utils';
+
+import { QUIET_EMPTY_STATE_KEY } from './emptyState';
 
 interface Props {
   /**
@@ -166,6 +170,7 @@ const emit = defineEmits<{
 }>();
 
 const slots = useSlots();
+const quiet = inject(QUIET_EMPTY_STATE_KEY, false);
 
 const displayTitle = computed(() => {
   if (props.title) return props.title;

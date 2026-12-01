@@ -111,7 +111,7 @@
           <Button variant="outline" voice="sentence" @click="delegated = [...attachableTypes]">
             {{ $t('responsibilities.matrix.discard') }}
           </Button>
-          <Button variant="brand" @click="saveDelegation">
+          <Button variant="outline" voice="sentence" @click="saveDelegation">
             {{ $t('Išsaugoti') }}
           </Button>
         </div>
