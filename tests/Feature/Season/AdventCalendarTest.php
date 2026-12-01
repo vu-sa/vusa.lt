@@ -123,10 +123,10 @@ describe('doors', function (): void {
             ->has('emblems.logo-coins')
             ->has('emblems.logo-mf')
             ->has('emblems.logo-knf')
-            ->missing('emblems.logo-kf-sa')
+            ->missing('emblems.logo-varna')
             ->missing('emblems.logo-filf-sa')
             ->whereContains('mine.allowedKinds', ['logo-mf', 'logo-coins'])
-            ->where('mine.allowedKinds', fn ($kinds): bool => ! $kinds->contains('logo-kf-sa')));
+            ->where('mine.allowedKinds', fn ($kinds): bool => ! $kinds->contains('logo-varna')));
     });
 
     test('a hung calendar kind remains selectable even without its door', function (): void {

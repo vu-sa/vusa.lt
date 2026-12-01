@@ -21,8 +21,8 @@ final class AdventCalendar
      */
     public const array ROSTER = [
         1 => 'logo-knf',
-        2 => 'logo-kf-sa',
-        3 => 'logo-tf',
+        2 => 'logo-varna',
+        3 => 'logo-filf-lape',
         4 => 'logo-mf',
         5 => 'logo-vm-sa',
         6 => 'logo-ff-laidas',
@@ -35,14 +35,14 @@ final class AdventCalendar
         13 => 'logo-gmf',
         14 => 'logo-filf',
         15 => 'logo-tspmi',
-        16 => 'logo-filf-lape',
+        16 => 'logo-tf',
         17 => 'logo-mif-sa',
         18 => 'logo-khf',
-        19 => 'logo-varna',
+        19 => 'logo-kf-sa',
         20 => 'logo-susa',
-        21 => 'logo-saoc',
+        21 => 'logo-efsa',
         22 => 'logo-uki',
-        23 => 'logo-efsa',
+        23 => 'logo-saoc',
         24 => 'logo-turtle',
     ];
 
