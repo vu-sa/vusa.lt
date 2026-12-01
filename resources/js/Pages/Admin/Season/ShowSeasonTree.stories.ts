@@ -54,6 +54,7 @@ const personal: AllowedLooks = { finish: ['plywood', 'gilded', 'porcelain'], cor
 const rewards: SeasonRewardsData = {
   personal: { unlocked: true, green: 3, total: 3 },
   padalinys: { unlocked: false, tenant: null, tenants: [{ name: 'VU SA MIF', green: 15, total: 21, needed: 2 }] },
+  tasks: { mine: true, padalinys: true },
 };
 
 /** Today is the 10th door, whatever day Storybook runs on; five doors are already open. */
@@ -155,6 +156,7 @@ export const LooksLocked: Story = {
     rewards: {
       personal: { unlocked: false, green: 1, total: 2 },
       padalinys: { unlocked: false, tenant: null, tenants: [{ name: 'VU SA MIF', green: 15, total: 21, needed: 2 }] },
+      tasks: { mine: true, padalinys: true },
     },
   },
   play: async ({ canvasElement }) => {

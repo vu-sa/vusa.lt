@@ -148,6 +148,8 @@ return [
         'tier_padalinys_tenant' => ':name – atnaujinta :green iš :total, reikia dar :needed',
         'tier_padalinys_none' => 'Kai bent 80 % padalinio institucijų veikla atnaujinta. Tavo institucijos kol kas nepriklauso padaliniui.',
         'tier_padalinys_done' => 'Atrakinta: :tenant',
+        'tier_personal_tasks' => 'Rodyti mano užduotis',
+        'tier_padalinys_tasks' => 'Rodyti padalinio užduotis',
         'kind_straw-tall' => 'Aukštas šiaudinukas',
         'kind_straw-garden' => 'Šiaudinis sodas',
         'color' => 'Spalva',

@@ -120,7 +120,9 @@ užduoties informacija), **lentelė** arba **eilutės**.
   pasirinktų filtrų. **Ankstesnių kadencijų** rodomas tik savo sąraše ir tik turint
   [tokių užduočių](#ankstesnes-kadencijos).
 - **Būsena**: pagal nutylėjimą rodomos tik **neatliktos**. Galima pasirinkti **atliktas** arba **visas**.
-- **Tipas**: posėdžio, rezervacijos ar institucijos užduotys.
+- **Tipas**: ką reikia padaryti, pvz., **Pranešti apie veiklą**, užpildyti darbotvarkę ar patvirtinti
+  rezervaciją. Galima pasirinkti kelis.
+- **Objektas**: posėdžio, rezervacijos ar institucijos užduotys.
 - **Paieška** pagal pavadinimą.
 
 Pagal nutylėjimą sąrašas rikiuojamas taip: pirmiausia neatliktos, tarp jų pirmiausia vėluojančios,

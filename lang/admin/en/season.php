@@ -148,6 +148,8 @@ return [
         'tier_padalinys_tenant' => ':name – :green of :total up to date, :needed more needed',
         'tier_padalinys_none' => 'When at least 80% of a unit’s institutions are up to date. Your institutions aren’t in a unit yet.',
         'tier_padalinys_done' => 'Unlocked: :tenant',
+        'tier_personal_tasks' => 'Show my tasks',
+        'tier_padalinys_tasks' => 'Show the unit’s tasks',
         'kind_straw-tall' => 'Tall straw ornament',
         'kind_straw-garden' => 'Straw garden',
         'color' => 'Colour',

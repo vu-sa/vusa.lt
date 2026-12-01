@@ -115,6 +115,8 @@ Eglutės puslapyje yra **advento kalendorius**. Telefone jį galima atverti iš 
 
 Veikla atnaujinta, kai institucijoje užregistruotas posėdis arba pranešta, kad jo nebuvo – tai ta pati būsena, kurią rodo Pradžia ir ViSAK. Skaičiuojamos tik aktyvios institucijos, įtrauktos į atstovavimo statistiką. Kiek institucijų dar trūksta, rodoma prie užrakintų puošmenų, o padalinio puošmena nurodo, kuris padalinys ją atrakino.
 
+Jei turi neatliktų užduočių **Pranešti apie veiklą**, prie užrakintų puošmenų yra nuoroda **Rodyti mano užduotis** į [užduočių sąrašą](/mano/uzduotys#filtrai), kuriame rodomos tik jos. Galintys matyti padalinio užduotis ten pat ras ir **Rodyti padalinio užduotis**.
+
 ## Techninė informacija {#technine-informacija}
 
 - Pradžios puslapis – `ShowAdminHome.vue`; skyriai, kurių tau nereikia (pvz., institucijos, kai jų

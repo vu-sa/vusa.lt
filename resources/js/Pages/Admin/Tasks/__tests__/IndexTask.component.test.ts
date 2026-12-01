@@ -86,6 +86,15 @@ describe('IndexTask', () => {
     wrapper.unmount();
   });
 
+  it('filters by task type apart from the record the task is about', () => {
+    const source = mountPage().findComponent(CollectionPageStub).props('source') as { facets: { value: { field: string; label: string; values: { value: string }[] }[] } };
+    const facet = (field: string) => source.facets.value.find(candidate => candidate.field === field)!;
+
+    expect(facet('action_type').label).toBe('tasks.collection.facet_type');
+    expect(facet('action_type').values.map(value => value.value)).toContain('periodicity_gap');
+    expect(facet('taskable_type').label).toBe('tasks.collection.facet_subject');
+  });
+
   it('offers a padalinys filter only in the padalinys scope, and only with more than one to choose from', () => {
     const tenants = [{ id: 1, shortname: 'VU SA MIF' }, { id: 2, shortname: 'VU SA FSF' }];
     const facetFields = (wrapper: ReturnType<typeof mount>) =>

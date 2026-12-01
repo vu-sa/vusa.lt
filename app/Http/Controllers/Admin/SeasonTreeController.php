@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\BuildTaskIndexQuery;
 use App\Actions\ResolveOrnamentKinds;
 use App\Http\Controllers\AdminController;
 use App\Models\AdventDoor;
 use App\Models\SeasonUnlock;
+use App\Models\Task;
 use App\Models\TreeOrnament;
 use App\Models\TreeOrnamentHeart;
 use App\Models\User;
 use App\Services\EmblemPresenter;
+use App\Services\ModelAuthorizer;
 use App\Services\SeasonRewards;
 use App\Services\TreeOrnamentPresenter;
 use App\Settings\SeasonSettings;
@@ -28,7 +31,7 @@ class SeasonTreeController extends AdminController
 {
     public const int FIRST_YEAR = 2026;
 
-    public function show(Request $request, Season $season, SeasonSettings $settings, SeasonRewards $rewards, ?int $year = null): Response|RedirectResponse
+    public function show(Request $request, Season $season, SeasonSettings $settings, SeasonRewards $rewards, ModelAuthorizer $authorizer, ?int $year = null): Response|RedirectResponse
     {
         $now = now();
         $current = $season->current($now);
@@ -60,7 +63,11 @@ class SeasonTreeController extends AdminController
             'heartedIds' => TreeOrnamentHeart::query()->where('user_id', $user->id)
                 ->whereIn('tree_ornament_id', $ornaments->modelKeys())->pluck('tree_ornament_id')->all(),
             'mine' => $this->minePayload($own, $user, $emblems, $allowedKinds, $progress, $settings, $now),
-            'rewards' => $progress,
+            // Which task lists would show what is missing; a link never opens an empty own list.
+            'rewards' => $progress === null ? null : [...$progress, 'tasks' => [
+                'mine' => BuildTaskIndexQuery::hasOpenCountedReport($user, $authorizer),
+                'padalinys' => $user->can('viewAny', Task::class),
+            ]],
             'advent' => $advent,
             'canModerate' => $user->isSuperAdmin(),
             'stringLength' => ['min' => TreeOrnament::MIN_STRING_LENGTH, 'max' => TreeOrnament::MAX_STRING_LENGTH],

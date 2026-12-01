@@ -5,12 +5,16 @@ use App\Models\AdventDoor;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
+use App\Models\Role;
 use App\Models\SeasonUnlock;
+use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\TreeOrnament;
 use App\Models\User;
 use App\Settings\SeasonSettings;
 use App\Support\AdventCalendar;
+use App\Support\MorphMap;
+use App\Tasks\Enums\ActionType;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -226,6 +230,35 @@ describe('earned looks', function (): void {
             ->where('rewards.padalinys.tenants.0.needed', 0)
             ->where('mine.allowedLooks.cord', ['twine', 'gold', 'beads']));
         expect(SeasonUnlock::query()->where('user_id', $user->id)->where('tier', 'padalinys')->value('tenant_id'))->toBe($tenant->id);
+    });
+
+    test('points at the viewer\'s own report tasks only while one is open for a counted institution', function (array $attributes, bool $counted, bool $expected): void {
+        $tenant = Tenant::factory()->create(['type' => 'padalinys']);
+        $institution = Institution::factory()->for($tenant)->create();
+        $user = adventRep($institution);
+        Task::factory()->create([
+            'taskable_type' => MorphMap::alias(Institution::class),
+            'taskable_id' => $institution->id,
+            'action_type' => ActionType::PeriodicityGap,
+            ...$attributes,
+        ])->users()->attach($user);
+        $institution->updateQuietly(['is_active' => $counted]);
+
+        asUser($user)->get(route('seasonTree.show'))->assertInertia(fn (Assert $page) => $page
+            ->where('rewards.tasks', ['mine' => $expected, 'padalinys' => false]));
+    })->with([
+        'an open one' => [[], true, true],
+        'a completed one' => [['completed_at' => '2026-12-09'], true, false],
+        'another type' => [['action_type' => ActionType::Manual], true, false],
+        'an institution the metrics leave out' => [[], false, false],
+    ]);
+
+    test('points at the padalinys tasks for whoever may read them', function (): void {
+        Role::create(['name' => 'Task reader', 'guard_name' => 'web'])->givePermissionTo('tasks.read.padalinys');
+        $reader = makeTenantUserWithRole('Task reader', Tenant::query()->first());
+
+        asUser($reader)->get(route('seasonTree.show'))->assertInertia(fn (Assert $page) => $page
+            ->where('rewards.tasks', ['mine' => false, 'padalinys' => true]));
     });
 });
 

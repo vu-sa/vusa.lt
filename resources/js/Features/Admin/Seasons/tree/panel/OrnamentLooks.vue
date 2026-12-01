@@ -37,6 +37,7 @@
         <template v-if="tapped[row.look]">
           <span class="font-semibold text-foreground">{{ $t(`season.tree.${row.look}_${tapped[row.look]}`) }}</span>
           · {{ tierText(tierOf(row.look, tapped[row.look]!)) }}
+          <TierTasksLink :tier="tierOf(row.look, tapped[row.look]!)" :rewards plain />
         </template>
         <template v-else>
           {{ $t(`season.tree.${row.look}_${row.value}`) }}
@@ -56,7 +57,10 @@
             :class="['mt-px size-3.5 shrink-0', rewards[tier].unlocked ? 'text-status-success' : 'text-muted-foreground']"
             aria-hidden="true"
           />
-          <span>{{ tierText(tier) }}</span>
+          <div class="flex flex-col gap-0.5">
+            <span>{{ tierText(tier) }}</span>
+            <TierTasksLink :tier :rewards />
+          </div>
         </li>
       </ul>
     </div>
@@ -82,6 +86,7 @@ import type { AllowedLooks, SeasonRewardsData } from '../live/types';
 
 import OrnamentPreview from './OrnamentPreview.vue';
 import { tierText as tierTextFor } from './tierText';
+import TierTasksLink from './TierTasksLink.vue';
 
 type Look = 'finish' | 'cord';
 

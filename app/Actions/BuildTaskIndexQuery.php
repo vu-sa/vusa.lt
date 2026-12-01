@@ -3,9 +3,12 @@
 namespace App\Actions;
 
 use App\Http\Requests\IndexTasksRequest;
+use App\Models\Institution;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\ModelAuthorizer;
+use App\Services\RepStatisticsScope;
+use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -37,6 +40,10 @@ final class BuildTaskIndexQuery
                 $query->where(fn (Builder $tasks) => $tasks->whereNotNull('completed_at')
                     ->orWhere(fn (Builder $open) => $open->notFromPastTermOf($user)));
             }
+        }
+
+        if ($actionTypes = $request->validated('action_type')) {
+            self::ofActionTypes($query, (array) $actionTypes);
         }
 
         if ($types = $request->validated('taskable_type')) {
@@ -169,6 +176,33 @@ final class BuildTaskIndexQuery
     private static function overdue(Builder $query): Builder
     {
         return $query->whereNull('completed_at')->whereNotNull('due_date')->where('due_date', '<', now());
+    }
+
+    /**
+     * Legacy tasks without an action type are manual.
+     *
+     * @param  Builder<Task>  $query
+     * @param  array<int, string>  $actionTypes
+     */
+    private static function ofActionTypes(Builder $query, array $actionTypes): void
+    {
+        $query->where(fn (Builder $tasks) => $tasks
+            ->whereIn('action_type', $actionTypes)
+            ->when(in_array(ActionType::Manual->value, $actionTypes, true), fn (Builder $manual) => $manual->orWhereNull('action_type')));
+    }
+
+    /**
+     * Whether the user's default list holds an open „Pranešti apie veiklą“ for an institution the metrics count.
+     */
+    public static function hasOpenCountedReport(User $user, ModelAuthorizer $authorizer): bool
+    {
+        return self::base(self::SCOPE_MINE, $user, $authorizer)
+            ->whereNull('completed_at')
+            ->notFromPastTermOf($user)
+            ->where('action_type', ActionType::PeriodicityGap->value)
+            ->where('taskable_type', MorphMap::alias(Institution::class))
+            ->whereIn('taskable_id', RepStatisticsScope::institutions()->select('institutions.id'))
+            ->exists();
     }
 
     /**
