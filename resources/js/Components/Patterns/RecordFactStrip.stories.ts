@@ -1,4 +1,4 @@
-import { CircleCheck } from '@lucide/vue';
+import { CircleCheck, Globe } from '@lucide/vue';
 
 import preview from '#storybook/preview';
 
@@ -64,6 +64,17 @@ export const SecondaryStatus = meta.story({
     facts: [
       { key: 'members', size: 'short', label: 'Gavėjai', value: 50 },
       { key: 'synced', label: 'Sinchronizuota', value: 'prieš 2 d.', status: { label: 'Pavyko', role: 'success', icon: CircleCheck } },
+    ],
+  },
+});
+
+/** Content-wide one-line cards whose icon and tint carry the state (the institution record). */
+export const Compact = meta.story({
+  args: {
+    density: 'compact',
+    facts: [
+      { key: 'status', label: 'Veiklos būklė', status: { label: 'Aktyvi', role: 'success', icon: CircleCheck }, detail: 'Paskutinis posėdis: 2026 m. lapkričio 23 d.' },
+      { key: 'visibility', size: 'short', label: 'Posėdžiai', icon: Globe, value: 'Vieši posėdžiai' },
     ],
   },
 });

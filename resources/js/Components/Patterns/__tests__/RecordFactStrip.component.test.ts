@@ -58,4 +58,41 @@ describe('RecordFactStrip', () => {
     expect(wrapper.get('[data-fact="profile"]').text()).toContain('Facebook');
     expect(wrapper.find('a[href*="script"]').exists()).toBe(false);
   });
+
+  it('links only the named part of a compact detail', () => {
+    const wrapper = mount(RecordFactStrip, {
+      props: {
+        density: 'compact',
+        facts: [{
+          key: 'status', label: 'Veiklos būklė', status: { label: 'Suplanuotas posėdis', role: 'info', icon: CircleCheck },
+          detail: 'Suplanuotas posėdis: gruodžio 7 d. · posėdžių nebus iki gruodžio 21 d.', detailLink: { text: 'gruodžio 7 d.', href: '/mano/meetings/1' },
+        }],
+      },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.get('a').text()).toBe('gruodžio 7 d.');
+    expect(wrapper.get('a').attributes('href')).toBe('/mano/meetings/1');
+    expect(wrapper.get('dd').text()).toContain('Suplanuotas posėdis: gruodžio 7 d. · posėdžių nebus iki gruodžio 21 d.');
+  });
+
+  it('keeps the label and the status word for screen readers in compact cards', () => {
+    const wrapper = mount(RecordFactStrip, {
+      props: {
+        density: 'compact',
+        facts: [
+          { key: 'status', label: 'Veiklos būklė', status: { label: 'Vėluoja', role: 'danger', icon: CircleCheck }, detail: 'Paskutinis posėdis buvo spalio 1 d.' },
+          { key: 'withheld', label: 'Kita', status: { label: 'Nerodoma', role: 'neutral', icon: CircleCheck } },
+        ],
+      },
+      global: { stubs: commonStubs },
+    });
+    const status = wrapper.get('[data-fact="status"]');
+
+    expect(status.get('dt').classes()).toContain('sr-only');
+    expect(status.get('dd .sr-only').text()).toBe('Vėluoja.');
+    expect(status.get('dd').text()).toContain('Paskutinis posėdis buvo spalio 1 d.');
+    expect(wrapper.get('[data-fact="withheld"] dd').text()).toBe('Nerodoma');
+    expect(wrapper.find('[data-fact="withheld"] dd .sr-only').exists()).toBe(false);
+  });
 });

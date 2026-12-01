@@ -2,10 +2,14 @@
   <dl
     v-if="facts.length"
     :class="cn(
-      'max-md:divide-y max-md:divide-border/60 max-md:rounded-lg max-md:border max-md:border-border/80 max-md:bg-card/60 max-md:backdrop-blur-sm',
-      'max-md:[.a11y-contrast_&]:bg-card max-md:[.a11y-contrast_&]:backdrop-blur-none',
-      // Equal widths across the whole row, whatever each value's length; a wrapped last row fills up too.
-      'md:flex md:flex-wrap md:gap-2.5',
+      density === 'compact'
+        ? 'flex flex-wrap gap-2'
+        : [
+          'max-md:divide-y max-md:divide-border/60 max-md:rounded-lg max-md:border max-md:border-border/80 max-md:bg-card/60 max-md:backdrop-blur-sm',
+          'max-md:[.a11y-contrast_&]:bg-card max-md:[.a11y-contrast_&]:backdrop-blur-none',
+          // Equal widths across the whole row, whatever each value's length; a wrapped last row fills up too.
+          'md:flex md:flex-wrap md:gap-2.5',
+        ],
       props.class,
     )"
     data-slot="record-facts"
@@ -15,21 +19,30 @@
       v-for="fact in orderedFacts"
       :key="fact.key"
       :class="[
-        'min-w-0 px-3.5 py-2.5 max-md:first:rounded-t-[inherit] max-md:last:rounded-b-[inherit]',
-        'max-md:grid max-md:grid-cols-[7.5rem_minmax(0,1fr)] max-md:items-baseline max-md:gap-x-3',
-        'md:flex md:flex-1 md:basis-44 md:flex-col md:rounded-lg md:border md:backdrop-blur-sm md:[.a11y-contrast_&]:backdrop-blur-none',
+        density === 'compact'
+          ? 'flex min-h-9 max-w-full min-w-0 items-center rounded-lg border px-3 py-1.5 backdrop-blur-sm [.a11y-contrast_&]:backdrop-blur-none'
+          : [
+            'min-w-0 px-3.5 py-2.5 max-md:first:rounded-t-[inherit] max-md:last:rounded-b-[inherit]',
+            'max-md:grid max-md:grid-cols-[7.5rem_minmax(0,1fr)] max-md:items-baseline max-md:gap-x-3',
+            'md:flex md:flex-1 md:basis-44 md:flex-col md:rounded-lg md:border md:backdrop-blur-sm md:[.a11y-contrast_&]:backdrop-blur-none',
+          ],
         surfaceOf(fact),
       ]"
       :data-fact="fact.key"
       :data-status-role="fact.status?.role ?? fact.tone"
     >
-      <dt :class="['text-[11px] font-semibold uppercase tracking-[0.06em] md:leading-none', fact.labelClass ?? 'text-muted-foreground']">
+      <dt :class="density === 'compact' ? 'sr-only' : ['text-[11px] font-semibold uppercase tracking-[0.06em] md:leading-none', fact.labelClass ?? 'text-muted-foreground']">
         {{ fact.label }}
       </dt>
 
-      <dd class="min-w-0 text-sm font-medium leading-snug break-words text-foreground md:mt-1.5">
+      <dd :class="['min-w-0 font-medium leading-snug break-words text-foreground', density === 'compact' ? 'text-[13px]' : 'text-sm md:mt-1.5']">
         <slot :name="`fact-${fact.key}`" :fact>
-          <span v-if="fact.status" :class="['flex items-center gap-1.5 text-[13px] leading-snug font-semibold', statusRoleParts[fact.status.role].text]">
+          <span v-if="density === 'compact'" class="flex items-center gap-2">
+            <component :is="fact.status?.icon ?? fact.icon" v-if="fact.status || fact.icon" :class="['size-4 shrink-0', fact.status ? statusRoleParts[fact.status.role].text : 'text-muted-foreground']" aria-hidden="true" />
+            <!-- Icon and colour carry the state; the word stays for screen readers. -->
+            <span class="min-w-0"><span v-if="fact.status" :class="fact.detail && 'sr-only'">{{ $t(fact.status.label) }}{{ fact.detail ? '. ' : '' }}</span><template v-for="(part, index) in detailParts(fact)" :key="index"><Link v-if="part.href" :href="part.href" :class="DETAIL_LINK_CLASS">{{ part.text }}</Link><template v-else>{{ part.text }}</template></template></span>
+          </span>
+          <span v-else-if="fact.status" :class="['flex items-center gap-1.5 text-[13px] leading-snug font-semibold', statusRoleParts[fact.status.role].text]">
             <component :is="fact.status.icon" class="size-3.5 shrink-0" aria-hidden="true" />
             {{ $t(fact.status.label) }}
           </span>
@@ -46,13 +59,15 @@
             {{ fact.value }}
           </Link>
           <span v-else>{{ fact.value }}</span>
-          <!-- A status names the state; its value (when it happened) still has to be readable. -->
-          <span v-if="fact.status && fact.value != null" class="block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-value">
-            {{ fact.value }}
-          </span>
-          <span v-if="fact.detail" class="block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-detail">
-            {{ fact.detail }}
-          </span>
+          <template v-if="density === 'default'">
+            <!-- A status names the state; its value (when it happened) still has to be readable. -->
+            <span v-if="fact.status && fact.value != null" class="block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-value">
+              {{ fact.value }}
+            </span>
+            <span v-if="fact.detail" class="block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-detail">
+              {{ fact.detail }}
+            </span>
+          </template>
         </slot>
       </dd>
     </div>
@@ -60,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, type HTMLAttributes } from 'vue';
+import { computed, type Component, type HTMLAttributes } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
@@ -74,6 +89,8 @@ export interface RecordFact {
   key: string;
   label: string;
   value?: string | number | null;
+  /** Leads the value in a compact card, which shows no label. */
+  icon?: Component;
   /** How long the value can get, not how long it is now, so the order is the same on every record of a type. */
   size?: RecordFactSize;
   /** Tints the card in a role without a status word, e.g. who sees the record. */
@@ -89,14 +106,24 @@ export interface RecordFact {
   status?: StatusPresentation;
   /** A quiet line under the value, e.g. what it rests on. */
   detail?: string | null;
+  /** Links the part of `detail` that reads as `text`, in a compact card. */
+  detailLink?: { text: string; href: string } | null;
 }
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   facts: RecordFact[];
+  /** 'compact': one-line cards as wide as their content, labelled for screen readers only. */
+  density?: 'default' | 'compact';
   class?: HTMLAttributes['class'];
-}>();
+}>(), {
+  density: 'default',
+  class: undefined,
+});
 
 const FACT_LINK_CLASS = 'text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand';
+
+/** Underlined only: the card's tint already carries the colour. */
+const DETAIL_LINK_CLASS = 'relative underline decoration-foreground/40 underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 hover:decoration-foreground';
 
 const SIZE_ORDER: Record<RecordFactSize, number> = { short: 0, medium: 1, long: 2 };
 
@@ -104,11 +131,22 @@ const SIZE_ORDER: Record<RecordFactSize, number> = { short: 0, medium: 1, long: 
 const rank = (fact: RecordFact) => (fact.key === 'status' ? -1 : SIZE_ORDER[fact.size ?? 'medium']);
 const orderedFacts = computed(() => [...props.facts].sort((a, b) => rank(a) - rank(b)));
 
+const detailParts = (fact: RecordFact): { text: string | number | null | undefined; href?: string }[] => {
+  const href = safeHref(fact.detailLink?.href);
+  const [before, ...after] = fact.detail && fact.detailLink?.text ? fact.detail.split(fact.detailLink.text) : [];
+
+  return href && fact.detailLink && after.length
+    ? [{ text: before }, { text: fact.detailLink.text, href }, { text: after.join(fact.detailLink.text) }]
+    : [{ text: fact.detail ?? fact.value }];
+};
+
 const surfaceOf = (fact: RecordFact) => {
   const role = fact.status?.role ?? fact.tone;
 
   return role
     ? [statusRoleFrostedSurface[role], statusRoleParts[role].border]
-    : [fact.surfaceClass ?? 'md:bg-card/60 md:[.a11y-contrast_&]:bg-card', fact.borderClass ?? 'md:border-border/80'];
+    : props.density === 'compact'
+      ? [fact.surfaceClass ?? 'bg-card/60 [.a11y-contrast_&]:bg-card', fact.borderClass ?? 'border-border/80']
+      : [fact.surfaceClass ?? 'md:bg-card/60 md:[.a11y-contrast_&]:bg-card', fact.borderClass ?? 'md:border-border/80'];
 };
 </script>

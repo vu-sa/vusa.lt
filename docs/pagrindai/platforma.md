@@ -285,10 +285,11 @@ Kai viskas gerai, ženkliuko dažniausiai nėra – rodoma tik tai, į ką verta
 <ChangelogNote date="2026-12-01" title="Veiksmai vienoje vietoje">
 
 Įrašo (posėdžio, institucijos, pareigybės ir kt.) puslapyje visi **veiksmai** yra vienoje vietoje: kompiuteryje
-– dešinėje nuo pavadinimo, telefone – po juo. Pirmas mygtukas – pagrindinis veiksmas, toliau – tai, ko įrašui
+– dešinėje nuo pavadinimo, jo aukščio viduryje, telefone – po juo. Pirmas mygtukas – pagrindinis veiksmas, toliau – tai, ko įrašui
 dar reikia, punktyrinis **Pridėti** (neprivalomi papildymai) ir **⋯** su kitais veiksmais. Žemiau – pagrindinė
 informacija: pirmoji kortelė nuspalvinta pagal **būseną**, kitos – vienodo pločio, o telefone viskas rodoma
-vienu sąrašu. Darbotvarkės klausimo puslapyje tipo keitimas ir papildymai išvardyti eilutėje po kortelėmis.
+vienu sąrašu. Institucijos kortelės mažesnės, vienos eilutės. Darbotvarkės klausimo ir institucijos puslapiuose
+papildymai (klausimo – ir tipo keitimas) išvardyti eilutėje po kortelėmis.
 
 Užvedus pelę ant narių nuotraukų grupės, atsiveria jų sąrašas; telefone ir klaviatūra jis atveriamas paspaudus.
 

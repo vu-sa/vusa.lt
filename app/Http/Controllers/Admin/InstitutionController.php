@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\ActivityRequests\GetInstitutionActivityRequestHistory;
 use App\Actions\GenerateInstitutionAlias;
+use App\Actions\GetInstitutionIdsUserServes;
 use App\Actions\GetTenantsForUpserts;
 use App\Actions\GetUserTenantShortnames;
 use App\Actions\Institutions\CreateInstitution;
@@ -27,7 +28,6 @@ use App\Models\PublicUrl;
 use App\Services\InstitutionActivityStatusService;
 use App\Services\Institutions\InstitutionDeactivationService;
 use App\Services\Institutions\InstitutionPresenter;
-use App\Services\KnowledgeBasePresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Settings\MeetingSettings;
@@ -179,7 +179,7 @@ class InstitutionController extends AdminController
             'assignmentPicker' => Inertia::optional(fn () => $request->user()->can('update', $institution)
                 ? InstitutionPresenter::assignmentPicker($institution, $request->user()) : []),
             'subscription' => fn () => InstitutionPresenter::subscription($institution, $request->user()),
-            'knowledgePages' => Inertia::defer(fn () => KnowledgeBasePresenter::forInstitution($institution, app()->getLocale()), 'knowledge'),
+            'isOwn' => fn (): bool => in_array($institution->id, GetInstitutionIdsUserServes::execute($request->user()), true),
         ]);
     }
 

@@ -2,7 +2,7 @@ import preview from '#storybook/preview';
 import { at, dayAt, duties, duty, filesOf, people, problems, tasksOf } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import {
-  InstitutionActivityAnswer, InstitutionActivityCampaign, InstitutionActivityStatus, InstitutionRelationKind, InstitutionScope, KnowledgeItemKind, MeetingType,
+  InstitutionActivityAnswer, InstitutionActivityCampaign, InstitutionActivityStatus, InstitutionRelationKind, InstitutionScope, MeetingType,
 } from '@/Types/enums';
 import type {
   InstitutionActivityData, InstitutionHistory, InstitutionHistoryItem, InstitutionLinkRow, InstitutionManagement, InstitutionOverviewData, InstitutionPageData, InstitutionPageMeeting,
@@ -139,16 +139,10 @@ const scenarios: Record<string, Scenario> = {
   requests: { label: 'Activity requests', page: { canViewActivityRequests: true, activityRequests } },
   no_requests: { label: 'No activity requests', page: { canViewActivityRequests: true, activityRequests: { data: [], next_page: null } } },
   followed: { label: 'Followed', page: { subscription: { is_followed: true, is_duty_based: false } } },
-  member: { label: 'Own institution', page: { subscription: { is_followed: true, is_duty_based: true } } },
-  knowledge: {
-    label: 'Wiki pages',
-    page: {
-      knowledgePages: [
-        { id: 'wiki-1', kind: KnowledgeItemKind.Term, title: 'Fakulteto taryba', abbreviation: 'FT', summary: 'Fakulteto savivaldos organas.', summaryHtml: '<p>Fakulteto savivaldos organas.</p>', url: '/wiki/1', thumbnailUrl: null },
-        { id: 'wiki-2', kind: KnowledgeItemKind.Material, title: 'Atstovo atmintinė', abbreviation: '', summary: 'Kaip pasiruošti posėdžiui.', summaryHtml: '<p>Kaip pasiruošti posėdžiui.</p>', url: '/wiki/2', thumbnailUrl: null },
-      ],
-    },
-  },
+  member: { label: 'Own institution', page: { isOwn: true, subscription: { is_followed: true, is_duty_based: true } } },
+  other: { label: 'Someone else\'s institution, may edit', page: { isOwn: false } },
+  no_type: { label: 'No type', institution: { types: [] } },
+  many_managers: { label: 'Six coordinators', institution: { managers: managers(6) } },
   members_only: { label: 'May only record activity', page: { can: { update: false, delete: false, recordMeeting: true, reportActivity: true, askAboutActivity: false, createProblem: true, createDuty: false, manageLinks: false } } },
 };
 
@@ -179,13 +173,14 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           ...scenario.overview,
         },
         canViewActivityRequests: false, incompleteTasksCount: 3, relationKinds: Object.values(InstitutionRelationKind).map(value => ({ value, label: value })),
-        duties: allDuties, overviewDuties: allDuties.slice(0, 4), knowledgePages: [], tasks: tasksOf({ id: ID, name: 'VU FsF Taryba', type: 'App\\Models\\Institution' }),
+        duties: allDuties, overviewDuties: allDuties.slice(0, 4), tasks: tasksOf({ id: ID, name: 'VU FsF Taryba', type: 'App\\Models\\Institution' }),
         problems: [], files: [], relatedInstitutions: [], institutionLinks: [], management, subscription: { is_followed: false, is_duty_based: false },
         ...scenario.page,
         can: editor
           ? (scenario.page?.can ?? { update: true, delete: true, recordMeeting: true, reportActivity: true, askAboutActivity: true, createProblem: true, createDuty: true, manageLinks: true })
           : { update: false, delete: false, recordMeeting: false, reportActivity: false, askAboutActivity: false, createProblem: false, createDuty: false, manageLinks: false },
         readOnly: !editor,
+        isOwn: editor && (scenario.page?.isOwn ?? true),
       };
     },
   }),
@@ -235,6 +230,8 @@ export const WithDescriptionAndSecretariesPhone = meta.story({ args: { state: 'd
 
 export const OneCoordinator = meta.story({ args: { state: 'one_manager' } });
 
+export const ManyCoordinators = meta.story({ args: { state: 'many_managers' } });
+
 export const NoCoordinators = meta.story({ args: { state: 'no_managers' } });
 
 export const NoMeetings = meta.story({ args: { state: 'no_meetings' } });
@@ -248,11 +245,15 @@ export const ManyDuties = meta.story({ args: { state: 'many_duties' } });
 /** No "+ Pridėti ryšį": the tab is there once links are. */
 export const Connected = meta.story({ args: { state: 'connected' } });
 
-export const WikiPages = meta.story({ args: { state: 'knowledge' } });
-
 export const Followed = meta.story({ args: { state: 'followed' } });
 
 export const OwnInstitution = meta.story({ args: { state: 'member' } });
+
+/** Editing leads; recording activity is the icon beside it. */
+export const OtherInstitution = meta.story({ args: { state: 'other' } });
+
+/** The eyebrow falls back to the scope's name. */
+export const NoType = meta.story({ args: { state: 'no_type' } });
 
 /** Records activity but may not edit, so there is no Edit button or empty Failai. */
 export const MayOnlyRecord = meta.story({ args: { state: 'members_only' } });

@@ -11,38 +11,43 @@
           :class="[
             'grid min-w-0 gap-x-4 lg:gap-x-6',
             $slots.identity ? 'grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_auto]',
+            hasDetails() ? 'grid-rows-[auto_auto_1fr]' : 'grid-rows-[auto_1fr]',
           ]"
           data-slot="record-identity"
         >
-          <div v-if="$slots.identity" class="shrink-0">
+          <div v-if="$slots.identity" :class="['col-start-1 row-start-1 shrink-0', hasDetails() ? 'row-span-3' : 'row-span-2']">
             <slot name="identity" />
           </div>
 
-          <div class="min-w-0">
-            <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-brand" data-slot="record-eyebrow">
-              <component :is="entityDefinition.icon" v-if="entityDefinition" class="size-4 shrink-0" aria-hidden="true" />
-              {{ $t(resolvedEntityLabel) }}
-              <template v-if="eyebrowSuffix">
-                <span aria-hidden="true">·</span>
-                {{ eyebrowSuffix }}
-              </template>
-            </p>
+          <!-- Rows of their own: the buttons centre on the title alone, and an expanding description never moves them. -->
+          <p :class="['row-start-1 flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em]', mainColumn(), eyebrowClass]" data-slot="record-eyebrow">
+            <component :is="entityDefinition.icon" v-if="entityDefinition" class="size-4 shrink-0" aria-hidden="true" />
+            {{ eyebrow ?? $t(resolvedEntityLabel) }}
+            <span v-if="eyebrowSrLabel" class="sr-only">{{ eyebrowSrLabel }}</span>
+            <template v-if="eyebrowSuffix">
+              <span aria-hidden="true">·</span>
+              {{ eyebrowSuffix }}
+            </template>
+          </p>
 
-            <h1
-              ref="titleElement"
-              :class="[
-                'mt-3 min-w-0 text-balance text-foreground',
-                titleVoice === 'sentence'
-                  ? 'text-2xl leading-tight font-semibold tracking-tight sm:text-3xl'
-                  : 'u-display text-2xl leading-[1.12] tracking-[0.02em] sm:text-3xl xl:text-[2.125rem]',
-                titleExpanded ? undefined : 'line-clamp-3',
-              ]"
-              data-slot="record-title"
-            >
-              <slot name="title">
-                {{ title }}
-              </slot>
-            </h1>
+          <h1
+            ref="titleElement"
+            :class="[
+              'row-start-2 mt-3 min-w-0 self-center text-balance text-foreground',
+              titleVoice === 'sentence'
+                ? 'text-2xl leading-tight font-semibold tracking-tight sm:text-3xl'
+                : 'u-display text-2xl leading-[1.12] tracking-[0.02em] sm:text-3xl xl:text-[2.125rem]',
+              titleExpanded ? undefined : 'line-clamp-3',
+              mainColumn(),
+            ]"
+            data-slot="record-title"
+          >
+            <slot name="title">
+              {{ title }}
+            </slot>
+          </h1>
+
+          <div v-if="hasDetails()" :class="['row-start-3 min-w-0', mainColumn()]">
             <button
               v-if="titleOverflows || titleExpanded"
               type="button"
@@ -53,7 +58,6 @@
             >
               {{ titleExpanded ? $t('Rodyti mažiau') : $t('Rodyti daugiau') }}
             </button>
-
             <div v-if="$slots.subtitle" class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm empty:hidden" data-slot="record-subtitle">
               <slot name="subtitle" />
             </div>
@@ -63,15 +67,18 @@
             </div>
           </div>
 
-          <!-- One group: beside the title where there is room, under it where the identity column would squeeze the buttons. -->
-          <div
-            :class="[
-              'mt-5 flex flex-wrap items-center gap-2 empty:hidden lg:mt-0 lg:max-w-[33rem] xl:max-w-[40rem] lg:flex-col lg:flex-nowrap lg:items-end lg:gap-3',
-              $slots.identity && 'col-span-2 lg:col-span-1',
-            ]"
-            data-slot="record-controls"
-          >
-            <div v-if="navigation" class="flex h-11 items-center rounded-md border border-border" data-slot="record-navigation">
+          <!-- One group under the title; from `lg` ‹ › sits on the eyebrow's line and the buttons on the title's. -->
+          <div class="col-span-full mt-5 flex flex-wrap items-center gap-2 empty:hidden lg:contents" data-slot="record-controls">
+            <div
+              v-if="navigation"
+              :class="[
+                'flex h-11 items-center rounded-md border border-border',
+                // Reaches up past the eyebrow's line instead of pushing the title down.
+                'lg:row-start-1 lg:-mt-5 lg:h-9 lg:self-end lg:justify-self-end lg:pointer-coarse:-mt-7 lg:pointer-coarse:h-11',
+                controlsColumn(),
+              ]"
+              data-slot="record-navigation"
+            >
               <Button
                 variant="ghost"
                 :size="navigation.previousLabel ? 'default' : 'icon-lg'"
@@ -102,7 +109,13 @@
                 <ChevronRight class="size-4" />
               </Button>
             </div>
-            <div class="flex flex-wrap items-center gap-2 empty:hidden lg:justify-end" data-slot="record-actions">
+            <div
+              :class="[
+                'flex flex-wrap items-center gap-2 empty:hidden lg:row-start-2 lg:mt-3 lg:max-w-[33rem] lg:justify-end lg:self-center xl:max-w-[40rem]',
+                controlsColumn(),
+              ]"
+              data-slot="record-actions"
+            >
               <slot v-if="primaryAction" name="primary-action" :action="primaryAction">
                 <ActionControl :action="primaryAction" primary @select="emit('action', $event)" />
               </slot>
@@ -114,14 +127,14 @@
         </div>
       </header>
 
-      <RecordFactStrip v-if="allFacts.length" :facts="allFacts" class="mt-5">
+      <RecordFactStrip v-if="allFacts.length" :facts="allFacts" :density="factsDensity" class="mt-5">
         <template
           v-for="fact in allFacts.filter(item => Boolean($slots[slotOf(item)]))"
           :key="fact.key"
           #[`fact-${fact.key}`]="slotProps"
         >
           <slot :name="slotOf(fact)" v-bind="slotProps" />
-          <span v-if="fact.key === 'status' && fact.detail" class="mt-0.5 block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-detail">{{ fact.detail }}</span>
+          <span v-if="factsDensity === 'default' && fact.key === 'status' && fact.detail" class="mt-0.5 block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-detail">{{ fact.detail }}</span>
         </template>
       </RecordFactStrip>
 
@@ -255,7 +268,7 @@
 
 <script setup lang="ts">
 import type { Component } from 'vue';
-import { computed, nextTick, provide, ref, useId, watch } from 'vue';
+import { computed, nextTick, provide, ref, useId, useSlots, watch } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { useMediaQuery, useResizeObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
@@ -305,12 +318,21 @@ const props = withDefaults(defineProps<{
   entityType: string;
   /** Names a type that has no `ModelEnum` entry (support requests). */
   entityLabel?: string;
+  /** Replaces the entity's name in the eyebrow, e.g. an institution's type. */
+  eyebrow?: string;
   eyebrowSuffix?: string | null;
+  eyebrowClass?: string;
+  /** Says what the eyebrow's colour means. */
+  eyebrowSrLabel?: string;
   status?: StatusPresentation;
   /** What the status rests on, in a few words beside it. */
   statusDetail?: string | null;
+  /** Links that part of `statusDetail`; compact facts only. */
+  statusDetailLink?: RecordFact['detailLink'];
   statusLabel?: string;
   facts?: RecordFact[];
+  /** 'compact': one-line cards as wide as their content. */
+  factsDensity?: 'default' | 'compact';
   sections?: RecordPageSection[];
   sectionLayout?: 'auto' | 'stacked';
   primaryAction?: RecordAction;
@@ -318,7 +340,7 @@ const props = withDefaults(defineProps<{
   nextActions?: RecordNextAction[];
   /** Optional additions, gathered behind "+ Pridėti" beside the title. */
   fillActions?: RecordNextAction[];
-  /** 'below': steps and additions are named in a row under the facts (agenda items, which have many). */
+  /** 'below': steps and additions are named in a row under the facts. */
   actionsPlacement?: 'title' | 'below';
   overflowActions?: RecordAction[];
   navigation?: RecordNavigationContext;
@@ -330,11 +352,16 @@ const props = withDefaults(defineProps<{
   sectionQueryKey?: string;
 }>(), {
   entityLabel: undefined,
+  eyebrow: undefined,
   eyebrowSuffix: undefined,
+  eyebrowClass: 'text-brand',
+  eyebrowSrLabel: undefined,
   status: undefined,
   statusDetail: undefined,
+  statusDetailLink: undefined,
   statusLabel: undefined,
   facts: () => [],
+  factsDensity: 'default',
   sections: () => [],
   sectionLayout: 'auto',
   primaryAction: undefined,
@@ -351,6 +378,11 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   action: [key: string];
 }>();
+
+const slots = useSlots();
+// Functions, not computeds: slots are not reactive, and a page's `v-if` slot comes and goes.
+const mainColumn = () => (slots.identity ? 'col-start-2' : 'col-start-1');
+const controlsColumn = () => (slots.identity ? 'lg:col-start-3' : 'lg:col-start-2');
 
 provide(QUIET_EMPTY_STATE_KEY, true);
 
@@ -518,6 +550,8 @@ const measureTitle = () => {
   }
 };
 
+const hasDetails = () => titleOverflows.value || titleExpanded.value || Boolean(slots.subtitle || slots.lead);
+
 useResizeObserver(titleElement, measureTitle);
 watch(() => props.title, () => {
   titleExpanded.value = false;
@@ -539,7 +573,7 @@ const menuActions = computed<RecordAction[]>(() => {
 });
 
 const allFacts = computed<RecordFact[]>(() => (props.status
-  ? [{ key: 'status', label: props.statusLabel ?? $t('Būsena'), status: props.status, detail: props.statusDetail }, ...props.facts]
+  ? [{ key: 'status', label: props.statusLabel ?? $t('Būsena'), status: props.status, detail: props.statusDetail, detailLink: props.statusDetailLink }, ...props.facts]
   : props.facts));
 /** The status card is filled by `#status`, every other fact by `#fact-<key>`. */
 const slotOf = (fact: RecordFact) => (fact.key === 'status' ? 'status' : `fact-${fact.key}`);

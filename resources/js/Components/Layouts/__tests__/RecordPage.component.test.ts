@@ -153,6 +153,20 @@ describe('RecordPage', () => {
     expect(wrapper.get('[data-slot="record-eyebrow"]').text()).toBe('Pagalbos užklausa');
   });
 
+  it('can name the record by its own type in the eyebrow and keeps the entity in the browser title', () => {
+    const wrapper = mount(RecordPage, {
+      props: { title: 'Senatas', entityType: 'institution', eyebrow: 'Taryba', eyebrowSuffix: 'VU SA FsF', eyebrowClass: 'text-scope', eyebrowSrLabel: 'VU organas' },
+      global: { stubs: commonStubs },
+    });
+    const eyebrow = wrapper.get('[data-slot="record-eyebrow"]');
+
+    expect(eyebrow.text()).toMatch(/Taryba.*VU organas.*VU SA FsF/s);
+    expect(eyebrow.get('.sr-only').text()).toBe('VU organas');
+    expect(eyebrow.classes()).toContain('text-scope');
+    expect(eyebrow.classes()).not.toContain('text-brand');
+    expect(wrapper.get('title').text()).toContain('Institucija');
+  });
+
   it('renders the canonical record anatomy', () => {
     const wrapper = createWrapper();
 

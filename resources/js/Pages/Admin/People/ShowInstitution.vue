@@ -5,10 +5,17 @@
     :history-subject="readOnly ? undefined : { type: 'institution', id: institution.id }"
     :title="institution.name"
     :entity-type="ModelEnum.INSTITUTION"
+    :eyebrow="primaryType ?? scopeLabel"
+    :eyebrow-suffix="institution.tenant?.shortname"
+    :eyebrow-class="institutionScopeTextClass(institution.governance_scope)"
+    :eyebrow-sr-label="primaryType ? scopeLabel : undefined"
     :status="activityStatus"
     :status-detail="activityDetail"
+    :status-detail-link="statusMeetingLink"
     :status-label="$t('visak.institution_summary.status')"
     :facts="recordFacts"
+    facts-density="compact"
+    actions-placement="below"
     :sections="tabs"
     :primary-action
     :fill-actions
@@ -19,8 +26,20 @@
       <InstitutionAbout :description="institution.description" />
     </template>
 
-    <template v-if="can.update" #actions>
-      <Button as-child variant="outline" size="icon-lg" voice="sentence" :aria-label="$t('Redaguoti instituciją')" :title="$t('Redaguoti instituciją')" data-testid="institution-edit">
+    <template v-if="secondaryAction" #actions>
+      <Button
+        v-if="secondaryAction === 'activity'"
+        variant="outline"
+        size="icon-lg"
+        voice="sentence"
+        :aria-label="$t('Fiksuoti veiklą')"
+        :title="$t('Fiksuoti veiklą')"
+        data-testid="institution-activity"
+        @click="openActivityWindow"
+      >
+        <CalendarIcon class="size-4" aria-hidden="true" />
+      </Button>
+      <Button v-else as-child variant="outline" size="icon-lg" voice="sentence" :aria-label="$t('Redaguoti instituciją')" :title="$t('Redaguoti instituciją')" data-testid="institution-edit">
         <Link :href="route('institutions.edit', institution.id)">
           <Edit3 class="size-4" aria-hidden="true" />
         </Link>
@@ -34,7 +53,25 @@
     </template>
 
     <template #fact-managers>
-      <UsersFactList :users="institution.managers ?? []" :inline-limit="2" />
+      <span v-if="institution.managers.length === 1" class="flex min-w-0 items-center gap-2">
+        <span class="shrink-0 font-normal text-muted-foreground">{{ $t('Koordinuoja') }}</span>
+        <UserAvatar :user="institution.managers[0]!" size="xs" class="shrink-0" />
+        <span class="min-w-0">{{ institution.managers[0]!.name }}</span>
+      </span>
+      <UsersAvatarGroup
+        v-else
+        :users="institution.managers"
+        :max="4"
+        size="xs"
+        expandable
+        compact
+        :popover-title="$t('Koordinatoriai')"
+        :trigger-label="`${$t('Koordinuoja')}: ${institution.managers.map(manager => manager.name).join(', ')}`"
+      >
+        <template #trigger-prefix>
+          <span class="text-[13px] whitespace-nowrap">{{ $t('Koordinuoja') }}</span>
+        </template>
+      </UsersAvatarGroup>
     </template>
 
     <template #overview>
@@ -49,12 +86,6 @@
         @assign="openAssignSheet"
         @edit-term="openTermSheet"
       />
-      <Deferred data="knowledgePages">
-        <template #fallback>
-          <div class="h-24 animate-pulse border-y border-border bg-secondary" />
-        </template>
-        <WikiRecordBlock v-if="knowledgePages?.length" :pages="knowledgePages" class="mt-10" />
-      </Deferred>
     </template>
 
     <template v-if="canViewActivityRequests" #activityRequests>
@@ -241,7 +272,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useIntersectionObserver } from '@vueuse/core';
-import { Deferred, Link, WhenVisible, router, usePage } from '@inertiajs/vue3';
+import { Link, WhenVisible, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
   Calendar as CalendarIcon,
@@ -251,7 +282,9 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  Globe,
   LayoutGrid,
+  Lock,
   MailQuestion,
   MessageSquare,
   Plus,
@@ -264,11 +297,12 @@ import { CadenceSection } from '@/Components/Cadences';
 import InstitutionDutiesSection from '@/Components/Institutions/InstitutionDutiesSection.vue';
 import InstitutionMeetingsCollection from '@/Components/Institutions/InstitutionMeetingsCollection.vue';
 import InstitutionOverviewSection from '@/Components/Institutions/InstitutionOverviewSection.vue';
-import WikiRecordBlock from '@/Features/Admin/Knowledge/WikiRecordBlock.vue';
-import { describeInstitutionActivity } from '@/Components/Institutions/institutionActivity';
+import { describeInstitutionRecordActivity } from '@/Components/Institutions/institutionActivity';
+import { institutionScopeTextClass } from '@/Components/Institutions/institutionScope';
 import { SecretariesSection } from '@/Components/Institutions';
 import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
-import UsersFactList from '@/Components/Avatars/UsersFactList.vue';
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
+import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import { OverviewSection, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
@@ -422,49 +456,43 @@ const activityStatus = computed<StatusPresentation>(() => props.institution.is_a
   ? inactiveInstitutionStatus
   : props.overview.activity_status
     ? institutionActivityStatuses[props.overview.activity_status.status as InstitutionActivityStatus]
-    : { label: 'Nerodoma', role: 'neutral', icon: EyeOff });
+    : { label: 'visak.institution_summary.status_withheld', role: 'neutral', icon: EyeOff });
 
-/** The same line the action window's institution picker shows. */
 const activityDetail = computed(() => (props.institution.is_active !== false && props.overview.activity_status
-  ? describeInstitutionActivity(props.overview.activity_status, {
+  ? describeInstitutionRecordActivity(props.overview.activity_status, {
       day: value => formatDate(value, { format: 'short' }),
       fullDay: value => formatDate(value, { format: 'full' }),
     })
   : null));
 
-const recordFacts = computed<RecordFact[]>(() => {
-  const facts: RecordFact[] = [];
-
-  const scope = props.institution.governance_scope;
-  const isVusa = scope === InstitutionScope.Vusa;
-  facts.push({
-    key: 'type',
-    size: 'short',
-    label: scope ? $t(`forms.options.governance_scope_${scope}`) : $t('Institucijos tipas'),
-    value: primaryType.value ?? '—',
-    // Whether its meetings are public is a property of the type, so it reads under it.
-    detail: props.institution.has_public_meetings ? $t('Vieši posėdžiai') : $t('Nevieši posėdžiai'),
-    surfaceClass: scope
-      ? (isVusa ? 'bg-brand/5' : 'bg-[#78003F]/10 dark:bg-[#78003F]/25')
-      : undefined,
-    borderClass: scope
-      ? (isVusa ? 'md:border-brand/25' : 'md:border-[#78003F]/25 md:dark:border-[#d99fbd]/30')
-      : undefined,
-    labelClass: scope
-      ? (isVusa ? 'text-brand' : 'text-[#78003F] dark:text-[#d99fbd]')
-      : undefined,
-  });
-
-  if (props.institution.tenant?.shortname) {
-    facts.push({ key: 'tenant', size: 'short', label: $t('Padalinys'), value: props.institution.tenant.shortname });
+/** The date the status names opens its meeting; a date from a check-in has none. */
+const statusMeetingLink = computed(() => {
+  const status = props.overview.activity_status;
+  if (status?.next_meeting_at) {
+    return props.upcomingMeeting
+      ? { text: formatDate(status.next_meeting_at, { format: 'short' }), href: route('meetings.show', props.upcomingMeeting.id) }
+      : null;
   }
 
-  if (props.institution.managers?.length) {
-    facts.push({ key: 'managers', size: 'long', label: $t('Koordinatoriai') });
-  }
+  const lastMeeting = props.overview.recentMeetings[0];
 
-  return facts;
+  return status?.last_meeting_at && lastMeeting && status.last_activity_type !== 'check_in' && !status.active_check_in_until
+    ? { text: formatDate(status.last_meeting_at, { format: 'full' }), href: route('meetings.show', lastMeeting.id) }
+    : null;
 });
+
+const scopeLabel = computed(() => $t(`forms.options.governance_scope_${props.institution.governance_scope}`));
+
+const recordFacts = computed<RecordFact[]>(() => [
+  {
+    key: 'visibility',
+    size: 'short',
+    label: $t('Posėdžiai'),
+    icon: props.institution.has_public_meetings ? Globe : Lock,
+    value: props.institution.has_public_meetings ? $t('Vieši posėdžiai') : $t('Nevieši posėdžiai'),
+  },
+  ...(props.institution.managers.length ? [{ key: 'managers', size: 'long' as const, label: $t('Koordinatoriai') }] : []),
+]);
 
 // --- Subscription (Sekti / Nebesekti) ---------------------------------------------------------
 
@@ -487,11 +515,28 @@ const toggleFollow = async () => {
   isFollowed.value = next;
 };
 
-// One primary action; everything else lives in ⋯ (.ai/rules/js-pages-admin.md).
-const primaryAction = computed<ActionDescriptor | undefined>(() =>
-  props.can.recordMeeting || props.can.reportActivity
-    ? { key: 'activity', label: $t('Fiksuoti veiklą'), icon: CalendarIcon }
-    : undefined);
+const canRecordActivity = computed(() => props.can.recordMeeting || props.can.reportActivity);
+/** Recording is the work of the body's own people; whoever else may edit it comes to keep its record. */
+const activityLeads = computed(() => canRecordActivity.value && (props.isOwn || !props.can.update));
+
+const primaryAction = computed<ActionDescriptor | undefined>(() => {
+  if (activityLeads.value) {
+    return { key: 'activity', label: $t('Fiksuoti veiklą'), icon: CalendarIcon };
+  }
+
+  return props.can.update
+    ? { key: 'edit', label: $t('Redaguoti'), icon: Edit3, href: route('institutions.edit', props.institution.id) }
+    : undefined;
+});
+
+/** The other of the two, as an icon button. */
+const secondaryAction = computed<'activity' | 'edit' | null>(() => {
+  if (!props.can.update || !canRecordActivity.value) {
+    return null;
+  }
+
+  return activityLeads.value ? 'edit' : 'activity';
+});
 
 /** By id, so it resolves whatever the institution's alias is (same as the old form's status link). */
 const publicUrl = computed(() => route('contacts.institution', {

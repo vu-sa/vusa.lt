@@ -381,6 +381,37 @@ describe('authorized access', function (): void {
                     ->has('management.studyPrograms')));
     });
 
+    test('the record is the viewer\'s own only while they sit there or are its secretary this term', function (string $relation, bool $isOwn): void {
+        $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
+        $seat = fn (array $dates) => Duty::factory()->for($institution)->create()->users()->attach($this->admin, $dates);
+        $nominate = fn (Cadence $cadence) => InstitutionSecretary::create([
+            'institution_id' => $institution->id, 'cadence_id' => $cadence->id, 'user_id' => $this->admin->id,
+        ]);
+        $cadence = fn (int $from, int $to) => Cadence::factory()->create([
+            'institution_id' => $institution->id, 'start_date' => today()->addDays($from), 'end_date' => today()->addDays($to),
+        ]);
+
+        match ($relation) {
+            'member' => $seat(['start_date' => today()->subMonth()]),
+            'former member' => $seat(['start_date' => today()->subYear(), 'end_date' => today()->subDay()]),
+            'upcoming member' => $seat(['start_date' => today()->addWeek()]),
+            'secretary' => $nominate($cadence(-30, 30)),
+            'past secretary' => $nominate($cadence(-400, -35)),
+            'editor' => null,
+        };
+
+        asUserWithInertia($this->admin)->get(route('institutions.show', $institution))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('can.update', true)->where('isOwn', $isOwn)->missing('knowledgePages'));
+    })->with([
+        ['member', true],
+        ['former member', false],
+        ['upcoming member', false],
+        ['secretary', true],
+        ['past secretary', false],
+        ['editor', false],
+    ]);
+
     test('the record payload preserves localized values and types every optional panel', function (string $locale, string $name, string $dutyName): void {
         $institution = Institution::factory()->create([
             'tenant_id' => $this->tenant->id,
