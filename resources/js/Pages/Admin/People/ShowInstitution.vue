@@ -5,26 +5,23 @@
     :history-subject="readOnly ? undefined : { type: 'institution', id: institution.id }"
     :title="institution.name"
     :entity-type="ModelEnum.INSTITUTION"
+    :status="activityStatus"
+    :status-detail="activityDetail"
     :facts="recordFacts"
     :sections="tabs"
     :primary-action
+    :fill-actions
     :overflow-actions
-    actions-beside-title
     @action="handleRecordAction"
   >
-    <template v-if="fillActions.length || assignmentLoading" #next-actions>
-      <RecordNextActions :fill="fillActions" />
-      <p v-if="assignmentLoading" role="status" class="mt-3 text-sm text-muted-foreground">
-        {{ $t('Kraunami duomenys') }}
-      </p>
-    </template>
-
     <template v-if="hasDescription" #lead>
       <InstitutionAbout :description="institution.description" />
     </template>
 
-    <template v-if="institution.is_active === false" #subtitle>
-      <InactiveInstitutionBadge :active="institution.is_active" />
+    <template v-if="assignmentLoading" #alert>
+      <p role="status" class="text-sm text-muted-foreground">
+        {{ $t('Kraunami duomenys') }}
+      </p>
     </template>
 
     <template #fact-members>
@@ -262,7 +259,6 @@ import {
   UserCheck,
 } from '@lucide/vue';
 
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import InstitutionAbout from '@/Components/Institutions/InstitutionAbout.vue';
 import InstitutionActivityRequestHistory from '@/Components/Institutions/InstitutionActivityRequestHistory.vue';
 import { CadenceSection } from '@/Components/Cadences';
@@ -276,7 +272,7 @@ import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
 import UsersFactList from '@/Components/Avatars/UsersFactList.vue';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
-import { OverviewSection, RecordNextActions, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
+import { OverviewSection, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
 import ProblemSummaryList from '@/Components/Problems/ProblemSummaryList.vue';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
@@ -445,44 +441,33 @@ const activityStatus = computed<StatusPresentation>(() => props.institution.is_a
 
 const filledPositions = computed(() => props.overview.current_users.length);
 
+/** The same line the action window's institution picker shows. */
+const activityDetail = computed(() => (props.institution.is_active !== false && props.overview.activity_status
+  ? describeInstitutionActivity(props.overview.activity_status, {
+      day: value => formatDate(value, { format: 'short' }),
+      fullDay: value => formatDate(value, { format: 'full' }),
+    })
+  : null));
+
 const recordFacts = computed<RecordFact[]>(() => {
-  // The meeting status leads, toned in its colour, with what it rests on — the same line the
-  // action window's institution picker shows.
-  const facts: RecordFact[] = [{
-    key: 'status',
-    label: $t('visak.institution_summary.status'),
-    status: activityStatus.value,
-    detail: props.overview.activity_status
-      ? describeInstitutionActivity(props.overview.activity_status, {
-          day: value => formatDate(value, { format: 'short' }),
-          fullDay: value => formatDate(value, { format: 'full' }),
-        })
-      : null,
-  }];
+  const facts: RecordFact[] = [];
+
+  if (props.institution.tenant?.shortname) {
+    facts.push({ key: 'tenant', size: 'short', label: $t('Padalinys'), value: props.institution.tenant.shortname });
+  }
 
   const scope = props.institution.governance_scope;
   const isVusa = scope === InstitutionScope.Vusa;
   facts.push({
     key: 'type',
-    group: 'status',
     label: scope ? $t(`forms.options.governance_scope_${scope}`) : $t('Institucijos tipas'),
     value: primaryType.value ?? '—',
     // Whether its meetings are public is a property of the type, so it reads under it.
     detail: props.institution.has_public_meetings ? $t('Vieši posėdžiai') : $t('Nevieši posėdžiai'),
-    surfaceClass: scope
-      ? (isVusa ? 'bg-brand/5' : 'bg-[#78003F]/10 dark:bg-[#78003F]/25')
-      : undefined,
-    borderClass: scope
-      ? (isVusa ? 'border-brand/25' : 'border-[#78003F]/25 dark:border-[#d99fbd]/30')
-      : undefined,
     labelClass: scope
       ? (isVusa ? 'text-brand' : 'text-[#78003F] dark:text-[#d99fbd]')
       : undefined,
   });
-
-  if (props.institution.tenant?.shortname) {
-    facts.push({ key: 'tenant', label: $t('Padalinys'), value: props.institution.tenant.shortname });
-  }
 
   facts.push({
     key: 'members',
@@ -490,7 +475,7 @@ const recordFacts = computed<RecordFact[]>(() => {
   });
 
   if (props.institution.managers?.length) {
-    facts.push({ key: 'managers', label: $t('Koordinatoriai') });
+    facts.push({ key: 'managers', size: 'long', label: $t('Koordinatoriai') });
   }
 
   return facts;

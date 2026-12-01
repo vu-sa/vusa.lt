@@ -25,14 +25,14 @@ beforeEach(() => {
 const stubs = {
   RecordPage: {
     name: 'RecordPage',
-    props: ['title', 'status', 'facts', 'sections', 'primaryAction', 'overflowActions', 'actionsBesideTitle', 'section'],
+    props: ['title', 'status', 'facts', 'sections', 'primaryAction', 'overflowActions', 'fillActions', 'statusDetail', 'section'],
     emits: ['action', 'update:section'],
     template: `
       <div>
         <h1>{{ title }}</h1>
         <div v-if="status" data-testid="status">{{ status.label }}</div>
         <div data-testid="tabs">{{ sections.map(s => s.value).join('|') }}</div>
-        <slot name="next-actions" />
+        <button v-for="a in fillActions" :key="a.key" :data-testid="'record-fill-action-' + a.key" @click="a.run()">{{ a.label }}</button>
         <div data-testid="facts">{{ facts.map(f => f.key).join('|') }}</div>
         <slot name="fact-managers" />
         <button v-if="primaryAction" data-testid="primary" @click="$emit('action', primaryAction.key)">{{ primaryAction.label }}</button>
@@ -186,37 +186,37 @@ describe('ShowInstitution.vue', () => {
     });
   });
 
-  const statusFact = (wrapper: ReturnType<typeof createWrapper>) =>
-    (wrapper.findComponent({ name: 'RecordPage' }).props('facts') as Array<{ key: string; detail?: string; status?: { label: string; role: string } }>)[0];
+  const record = (wrapper: ReturnType<typeof createWrapper>) => wrapper.findComponent({ name: 'RecordPage' });
 
   it('shows an inactive institution explicitly instead of a healthy meeting status', () => {
     const wrapper = createWrapper({ is_active: false });
     expect(wrapper.text()).toContain('Nebeveikianti institucija');
   });
 
-  it('leads the facts with the activity status, "Aktyvi" included, instead of a title badge', () => {
+  it('states the activity status under the title, "Aktyvi" included, and not again as a fact', () => {
     const wrapper = createWrapper();
 
-    expect(wrapper.find('[data-testid="status"]').exists()).toBe(false);
-    expect(statusFact(wrapper)).toMatchObject({ key: 'status', status: { label: 'Aktyvi', role: 'success' } });
+    expect(record(wrapper).props('status')).toMatchObject({ label: 'Aktyvi', role: 'success' });
+    expect(record(wrapper).props('facts').map((fact: { key: string }) => fact.key)).not.toContain('status');
   });
 
   it('shows the status as not shown when it is withheld with non-public meetings', () => {
     const wrapper = createWrapper({ overview: { activity_status: null } });
 
-    expect(statusFact(wrapper)).toMatchObject({ key: 'status', status: { label: 'Nerodoma', role: 'neutral' }, detail: null });
+    expect(record(wrapper).props('status')).toMatchObject({ label: 'Nerodoma', role: 'neutral' });
+    expect(record(wrapper).props('statusDetail')).toBeNull();
   });
 
-  it('says under the status what it rests on, as the institution picker does', () => {
+  it('says beside the status what it rests on, as the institution picker does', () => {
     const wrapper = createWrapper({ overview: { activity_status: { status: InstitutionActivityStatus.Healthy, next_meeting_at: '2026-10-15T10:00:00Z' } } });
 
-    expect(statusFact(wrapper)).toMatchObject({ detail: 'action_window.institution.next_meeting' });
+    expect(record(wrapper).props('statusDetail')).toBe('action_window.institution.next_meeting');
   });
 
-  it('tones an overdue institution\'s status card as danger', () => {
+  it('tones an overdue institution\'s status as danger', () => {
     const wrapper = createWrapper({ overview: { activity_status: { status: InstitutionActivityStatus.Overdue } } });
 
-    expect(statusFact(wrapper)).toMatchObject({ status: { label: 'Vėluoja', role: 'danger' } });
+    expect(record(wrapper).props('status')).toMatchObject({ label: 'Vėluoja', role: 'danger' });
   });
 
   it('offers the sections an editor can act on, and only those', () => {
@@ -274,7 +274,7 @@ describe('ShowInstitution.vue', () => {
     expect(manager.get('[data-testid="upload-sheet"]').attributes('data-open')).toBe('true');
 
     const reader = createWrapper({ has_files: false, can: { update: false, delete: false, manageLinks: false } });
-    expect(reader.find('[data-slot="record-next-action-list"]').exists()).toBe(false);
+    expect(record(reader).props('fillActions')).toEqual([]);
   });
 
   it('opens the tab the first link brings back once the page reloads with it', async () => {
@@ -287,12 +287,10 @@ describe('ShowInstitution.vue', () => {
     expect(wrapper.findComponent({ name: 'RecordPage' }).props('section')).toBe('related');
   });
 
-  it('shows the tenant and the member count as key facts, with type anchored in the status group', () => {
-    const wrapper = createWrapper();
-    const facts = wrapper.findComponent({ name: 'RecordPage' }).props('facts') as Array<{ key: string; group?: string }>;
+  it('shows the tenant, member count and type as key facts', () => {
+    const facts = record(createWrapper()).props('facts') as Array<{ key: string }>;
 
-    expect(facts.map(fact => fact.key)).toEqual(expect.arrayContaining(['tenant', 'members']));
-    expect(facts.find(fact => fact.key === 'type')?.group).toBe('status');
+    expect(facts.map(fact => fact.key)).toEqual(expect.arrayContaining(['tenant', 'members', 'type']));
   });
 
   it('keeps incomplete tasks on the tasks tab instead of repeating a button in next-actions', () => {
@@ -331,30 +329,28 @@ describe('ShowInstitution.vue', () => {
     expect(facts.find(fact => fact.key === 'type')).toMatchObject({
       label: 'forms.options.governance_scope_vusa',
       value: 'Taryba',
-      surfaceClass: 'bg-brand/5',
+      labelClass: 'text-brand',
     });
-    expect(facts[1]?.key).toBe('type');
     // Visibility reads under the type rather than taking a fact of its own.
     expect(facts.find(fact => fact.key === 'type')?.detail).toBe('Nevieši posėdžiai');
     expect(facts.map(fact => fact.key)).not.toContain('visibility');
     expect(facts.map(fact => fact.key)).not.toContain('periodicity');
   });
 
-  it('uses the muted burgundy surface for a VU organ', () => {
+  it('labels a VU organ in muted burgundy', () => {
     const facts = createWrapper({ governance_scope: InstitutionScope.University, types: [institutionType('Senatas')] })
-      .findComponent({ name: 'RecordPage' }).props('facts') as Array<{ key: string; label: string; surfaceClass?: string }>;
+      .findComponent({ name: 'RecordPage' }).props('facts') as Array<{ key: string; label: string; labelClass?: string }>;
 
     expect(facts.find(fact => fact.key === 'type')).toMatchObject({
       label: 'forms.options.governance_scope_vu',
-      surfaceClass: 'bg-[#78003F]/10 dark:bg-[#78003F]/25',
+      labelClass: 'text-[#78003F] dark:text-[#d99fbd]',
     });
   });
 
-  it('puts the activity action beside the title and keeps the rest in the overflow', () => {
+  it('makes recording activity the primary action and keeps the rest in the overflow', () => {
     const wrapper = createWrapper();
 
     expect(wrapper.find('[data-testid="primary"]').text()).toBe('Fiksuoti veiklą');
-    expect(wrapper.findComponent({ name: 'RecordPage' }).props('actionsBesideTitle')).toBe('');
     expect(wrapper.find('[data-testid="overflow-edit"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="overflow-timeline"]').exists()).toBe(true);
   });

@@ -5,12 +5,14 @@
     :title="meetingTitle"
     :entity-type="ModelEnum.MEETING"
     :eyebrow-suffix="meeting.type_label"
+    :status="meetingStatus"
+    :status-detail="statusDetail"
     :facts="recordFacts"
     :sections="tabs"
     :primary-action
+    :next-actions
     :overflow-actions
     :navigation="recordNavigation"
-    actions-beside-title
     @action="handleRecordAction"
   >
     <template #identity>
@@ -19,13 +21,12 @@
 
     <template #fact-institution>
       <div v-if="meeting.institutions?.length" class="flex min-w-0 flex-col gap-0.5">
-        <div v-for="institution in meeting.institutions" :key="institution.id" class="flex min-w-0 items-center gap-1.5">
-          <span v-if="readOnly" class="min-w-0 truncate" :title="institution.name ?? undefined">{{ institution.name }}</span>
+        <div v-for="institution in meeting.institutions" :key="institution.id" class="flex min-w-0 flex-wrap items-center gap-1.5">
+          <span v-if="readOnly" class="min-w-0">{{ institution.name }}</span>
           <Link
             v-else
             :href="route('institutions.show', institution.id)"
-            class="min-w-0 truncate text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
-            :title="institution.name ?? undefined"
+            class="min-w-0 text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
           >
             {{ institution.name }}
           </Link>
@@ -63,36 +64,6 @@
         </SpotlightPopover>
       </div>
       <MeetingPublicVisibilityDialog v-model:open="showVisibilityDialog" :mode="publicVisibility.mode" />
-    </template>
-
-    <template #fact-after-meeting>
-      <div class="space-y-0.5 text-xs font-normal">
-        <p
-          v-for="document in documentStatuses"
-          :key="document.key"
-          class="flex items-start gap-1.5 text-left"
-          :data-status-role="document.uploaded ? 'success' : 'attention'"
-        >
-          <component
-            :is="document.uploaded ? CircleCheck : CircleDashed"
-            :class="['size-3.5 shrink-0', document.uploaded ? 'text-status-success' : 'text-status-attention']"
-            aria-hidden="true"
-          />
-          <span>{{ document.label }}</span>
-          <span class="sr-only">{{ document.state }}</span>
-        </p>
-      </div>
-    </template>
-
-    <template #alert>
-      <MeetingCompletionChecklist
-        :actions="completion.missingActions"
-        @select="handleMissingAction"
-      />
-    </template>
-
-    <template v-if="nextActions.length" #next-actions>
-      <RecordNextActions :actions="nextActions" />
     </template>
 
     <template #agenda>
@@ -216,10 +187,9 @@ import { ref, computed, watch, onMounted, defineAsyncComponent, nextTick } from 
 import { Link, router, WhenVisible } from '@inertiajs/vue3';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { CalendarPlus, CalendarX, CircleCheck, CircleDashed, Copy, Edit, Globe, Link2, Plus, Trash2, Upload } from '@lucide/vue';
+import { CalendarPlus, CalendarX, Copy, Edit, Link2, Plus, Trash2, Upload } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
-import { preferredScrollBehavior } from '@/Composables/useAccessibilityPreferences';
 import { useToasts } from '@/Composables/useToasts';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { InstitutionScope, LocaleEnum, ModelEnum } from '@/Types/enums';
@@ -238,7 +208,7 @@ import MeetingAgendaPanel from '@/Components/Meetings/MeetingAgendaPanel.vue';
 import AttachMeetingInstitutionDialog from '@/Components/Meetings/AttachMeetingInstitutionDialog.vue';
 import { useOptionalPanelProps } from '@/Composables/useOptionalPanelProps';
 import { formatNearDate } from '@/Utils/dateTime';
-import MeetingCompletionChecklist, { type MeetingMissingAction } from '@/Components/Meetings/MeetingCompletionChecklist.vue';
+import { isAgendaItemAction, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import MeetingDatePlate from '@/Components/Meetings/MeetingDatePlate.vue';
 import AddAgendaItemsSheet, { type AddAgendaMode, type RecentAgenda } from '@/Components/Meetings/AddAgendaItemsSheet.vue';
 import MeetingForm from '@/Components/AdminForms/MeetingForm.vue';
@@ -246,7 +216,7 @@ import AnnounceMeetingDialog from '@/Components/Meetings/AnnounceMeetingDialog.v
 import MeetingPublicVisibilityDialog from '@/Components/Meetings/MeetingPublicVisibilityDialog.vue';
 import { isShownPublicly, meetingVisibilityLabel, type MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
-import RecordNextActions, { type RecordNextAction } from '@/Components/Patterns/RecordNextActions.vue';
+import type { RecordNextAction } from '@/Components/Patterns';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import MeetingDocumentsPanel from '@/Components/Meetings/MeetingDocumentsPanel.vue';
 import { FileableFilesPanel, type DocumentFolderRow } from '@/Components/Files';
@@ -361,16 +331,6 @@ const { hasProtocol, isPastMeeting } = useMeetingUrgency(() => props.meeting);
 const meetingTimeLabel = computed(() => formatMeetingTimeOnly(props.meeting));
 const meetingRelativeTime = computed(() => formatNearDate(props.meeting.start_time));
 const meetingStatus = computed(() => props.completion.status === null ? undefined : meetingCompletionStatuses[props.completion.status]);
-const documentStatuses = computed(() => [
-  {
-    key: 'protocol',
-    fileType: 'Protokolai' as FileableFileType,
-    label: $t('meetings.record.protocol'),
-    uploaded: hasProtocol.value,
-    state: hasProtocol.value ? $t('Įkeltas') : $t('Neįkeltas'),
-  },
-]);
-
 // The folder needs an institution with a padalinys; without one there is nowhere to upload.
 const canUploadFiles = computed(() => props.abilities.update && !!props.meeting.sharepointPath);
 const filesPanel = ref<InstanceType<typeof FileableFilesPanel> | null>(null);
@@ -455,44 +415,36 @@ const nextActions = computed<RecordNextAction[]>(() => (isPastMeeting.value && !
       key: 'upload-protocol',
       label: $t('meetings.record.upload_protocol'),
       icon: Upload,
-      tone: 'attention',
       run: () => { void openFilesUpload('Protokolai'); },
     }]
   : []));
 
+/** The rows below mark which items these are, so the header only counts them. */
+const statusDetail = computed(() => {
+  const incomplete = props.completion.missingActions.filter(isAgendaItemAction).length;
+
+  return incomplete ? $t('meetings.completion.items_missing', { count: String(incomplete) }) : null;
+});
+
 const recordFacts = computed<RecordFact[]>(() => [
   {
-    key: 'status',
-    label: $t('Būsena'),
-    status: meetingStatus.value,
-  },
-  {
-    key: 'visibility',
-    group: 'status',
-    label: $t('Matomumas'),
-    labelIcon: Globe,
-    tone: isShownPublicly(props.publicVisibility) ? 'success' : 'neutral',
-    value: meetingVisibilityLabel(props.publicVisibility),
-  },
-  // Upcoming meetings have no post-meeting paperwork yet; editors missing a protocol get an action below instead.
-  ...(isPastMeeting.value && (hasProtocol.value || !canUploadFiles.value)
-    ? [{
-        key: 'after-meeting',
-        group: 'status' as const,
-        label: $t('meetings.record.after_meeting'),
-        tone: hasProtocol.value ? ('success' as const) : ('attention' as const),
-      }]
-    : []),
-  {
     key: 'time',
+    size: 'short',
     label: $t('Laikas'),
     value: [meetingRelativeTime.value, meetingTimeLabel.value].filter(Boolean).join(' · '),
   },
-  {
-    key: 'institution',
-    label: $t('Institucija'),
-  },
+  // A missing protocol is an upload action for those who can add it, and a fact for everyone else.
+  ...(isPastMeeting.value && (hasProtocol.value || !canUploadFiles.value)
+    ? [{
+        key: 'protocol',
+        size: 'short' as const,
+        label: $t('meetings.record.protocol'),
+        value: hasProtocol.value ? $t('Įkeltas') : $t('Neįkeltas'),
+      }]
+    : []),
+  { key: 'visibility', label: $t('Matomumas'), value: meetingVisibilityLabel(props.publicVisibility) },
   { key: 'people', label: $t('Atstovai') },
+  { key: 'institution', size: 'long', label: $t('Institucija') },
 ]);
 
 const primaryAction = computed<RecordAction | undefined>(() => {
@@ -640,11 +592,8 @@ const { copy: copyUrl } = useClipboard({ legacy: true });
 
 const handleRecordAction = (action: string) => {
   if (action === 'complete') {
-    if (props.completion.missingActions[0]?.type === 'agenda_missing') {
-      handleMissingAction(props.completion.missingActions[0]);
-      return;
-    }
-    document.getElementById('meeting-completion')?.scrollIntoView({ behavior: preferredScrollBehavior(), block: 'center' });
+    const [next] = props.completion.missingActions;
+    if (next) handleMissingAction(next);
     return;
   }
   if (action === 'edit') {

@@ -5,12 +5,14 @@
     :title="displayTitle"
     title-voice="sentence"
     :entity-type="ModelEnum.AGENDA_ITEM"
+    :status="isRedacted ? undefined : status"
     :facts="recordFacts"
     :sections
     :primary-action
+    :next-actions
+    :fill-actions
     :overflow-actions
     :navigation
-    actions-beside-title
     @action="handleRecordAction"
   >
     <template #identity>
@@ -35,12 +37,13 @@
         </span>
       </span>
       <span v-else-if="!canUpdate" class="text-sm text-muted-foreground">{{ $t('meetings.item.view_only') }}</span>
+    </template>
+
+    <template v-if="canUpdate && !isDesktop" #actions>
       <Button
-        v-if="canUpdate && !isDesktop"
         variant="outline"
-        size="sm"
         voice="sentence"
-        class="pointer-coarse:h-11"
+        class="h-11 text-[13px]"
         @click="notesOpen = true"
       >
         <NotebookPen class="size-4" />
@@ -80,19 +83,6 @@
       </Popover>
     </template>
 
-    <!-- An unset type is the status an editor can fix right here. -->
-    <template v-if="canUpdate && !form.type" #fact-status="{ fact }">
-      <button
-        type="button"
-        class="relative flex items-center gap-1.5 text-left font-semibold text-status-attention underline decoration-status-attention/50 underline-offset-4 transition-colors hover:decoration-status-attention focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:-inset-y-3 before:inset-x-0"
-        data-testid="agenda-item-status-choose-type"
-        @click="typeDialogOpen = true"
-      >
-        <component :is="fact.status?.icon" class="size-4 shrink-0" aria-hidden="true" />
-        {{ $t(fact.status?.label ?? '') }}
-      </button>
-    </template>
-
     <template #fact-meeting>
       <Link :href="route('meetings.show', meeting?.id ?? agendaItem.meeting_id)" :class="LINK_CLASS">
         {{ meetingLabel || $t('Posėdis') }}
@@ -103,12 +93,11 @@
       <span v-if="!institutions.length">—</span>
       <span v-else class="flex min-w-0 flex-col gap-0.5">
         <template v-for="institution in institutions" :key="institution.id">
-          <span v-if="readOnly" class="block truncate" :title="institution.name">{{ institution.name }}</span>
+          <span v-if="readOnly" class="block">{{ institution.name }}</span>
           <Link
             v-else
             :href="route('institutions.show', institution.id)"
-            :class="[LINK_CLASS, 'block truncate']"
-            :title="institution.name"
+            :class="[LINK_CLASS, 'block']"
           >
             {{ institution.name }}
           </Link>
@@ -159,10 +148,6 @@
         </button>
       </div>
       <AgendaItemPublicVisibilityDialog v-if="!isRedacted" v-model:open="showVisibilityDialog" :mode="publicVisibility.mode" :is-private="form.is_private" />
-    </template>
-
-    <template v-if="canUpdate" #next-actions>
-      <RecordNextActions :actions="nextActions" :fill="fillActions" />
     </template>
 
     <template #item>
@@ -300,7 +285,7 @@ import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provi
 import { Deferred, Link, router, useForm } from '@inertiajs/vue3';
 import { useClipboard, useMediaQuery } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { AlertCircle, Check, CircleDashed, Clock, Copy, ExternalLink, FileText, Globe, Link2, Loader2, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2 } from '@lucide/vue';
+import { AlertCircle, Check, CircleDashed, Clock, Copy, ExternalLink, FileText, Link2, Loader2, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2 } from '@lucide/vue';
 
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
@@ -313,7 +298,7 @@ import RecordPage, { type RecordAction, type RecordFact, type RecordNavigationCo
 import { missingFieldsLabel, type AgendaItemMissingAction } from '@/Components/Meetings/meetingCompletion';
 import AgendaItemPublicVisibilityDialog from '@/Components/Meetings/AgendaItemPublicVisibilityDialog.vue';
 import { isShownPublicly, meetingVisibilityLabel, type MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
-import { ConfirmDialog, OverviewSection, RecordNextActions, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
+import { ConfirmDialog, OverviewSection, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
 import { createOverviewStatusRegistry, OVERVIEW_STATUS_KEY } from '@/Components/Patterns/overviewStatus';
 import ProblemLinkSheet from '@/Components/Problems/ProblemLinkSheet.vue';
 import AgendaItemGoalsPanel from '@/Features/Admin/Goals/AgendaItemGoalsPanel.vue';
@@ -492,29 +477,21 @@ const timeRange = computed(() => [form.start_time, form.end_time].filter(Boolean
 const recordFacts = computed<RecordFact[]>(() => {
   if (props.isRedacted) {
     return [
-      { key: 'visibility', group: 'status', label: $t('Matomumas'), tone: 'neutral' },
-      { key: 'meeting', label: $t('meetings.item.meeting') },
+      { key: 'meeting', size: 'short', label: $t('meetings.item.meeting') },
+      { key: 'visibility', label: $t('Matomumas') },
     ];
   }
 
   return [
-    // The status leads, toned in its colour, as the one answer to "is this item done?".
-    { key: 'status', label: $t('Būsena'), status: status.value },
-    {
-      key: 'visibility',
-      group: 'status',
-      label: $t('Matomumas'),
-      labelIcon: Globe,
-      tone: isShownPublicly(props.publicVisibility) && !form.is_private ? 'success' : 'neutral',
-    },
-    { key: 'institution', label: $t('meetings.item.institution') },
-    { key: 'meeting', label: $t('meetings.item.meeting') },
-    // Only show time when set; editors can add it via the fill-in action below.
-    ...(timeRange.value ? [{ key: 'time', label: $t('meetings.item.time'), value: timeRange.value }] : []),
+    // Only show time when set; editors can add it from the action bar.
+    ...(timeRange.value ? [{ key: 'time', size: 'short' as const, label: $t('meetings.item.time'), value: timeRange.value }] : []),
+    { key: 'meeting', size: 'short', label: $t('meetings.item.meeting') },
     // Only a question the reps raised says something; "—" on every other item was noise.
     ...(form.brought_by_students
-      ? [{ key: 'raised-by', label: $t('meetings.item.raised_by'), value: $t('meetings.item.raised_by_students') }]
+      ? [{ key: 'raised-by', size: 'short' as const, label: $t('meetings.item.raised_by'), value: $t('meetings.item.raised_by_students') }]
       : []),
+    { key: 'visibility', label: $t('Matomumas') },
+    { key: 'institution', size: 'long', label: $t('meetings.item.institution') },
   ];
 });
 
@@ -525,13 +502,13 @@ const requestedFocus = typeof window !== 'undefined'
 // The meeting's completion checklist links here with `?focus=type` to ask for a missing type.
 const typeDialogOpen = ref(canUpdate.value && requestedFocus === 'type');
 
-const nextActions = computed<RecordNextAction[]>(() => [{
-  key: 'change-type',
-  label: form.type ? $t('meetings.item.change_type') : $t('meetings.item.choose_type'),
-  icon: Shapes,
-  attention: !form.type,
-  run: () => { typeDialogOpen.value = true; },
-}]);
+const openTypeDialog = () => {
+  typeDialogOpen.value = true;
+};
+
+const nextActions = computed<RecordNextAction[]>(() => (canUpdate.value && !form.type
+  ? [{ key: 'choose-type', label: $t('meetings.item.choose_type'), icon: Shapes, run: openTypeDialog }]
+  : []));
 
 const fillActions = computed<RecordNextAction[]>(() => (!timeRange.value && canUpdate.value
   ? [{
@@ -566,6 +543,7 @@ const primaryAction = computed<RecordAction | undefined>(() => (canUpdate.value
   : undefined));
 
 const overflowActions = computed<RecordAction[]>(() => [
+  ...(canUpdate.value && form.type ? [{ key: 'change-type', label: $t('meetings.item.change_type'), icon: Shapes }] : []),
   { key: 'copy-link', label: $t('Kopijuoti nuorodą'), icon: Copy },
   ...(props.abilities.delete ? [{ key: 'delete', label: $t('meetings.item.delete'), icon: Trash2, destructive: true }] : []),
 ]);
@@ -577,6 +555,9 @@ const handleRecordAction = (action: string) => {
   if (action === 'edit') {
     void privacySpotlight.dismiss();
     sheetOpen.value = true;
+  }
+  else if (action === 'change-type') {
+    openTypeDialog();
   }
   else if (action === 'copy-link') {
     void copyUrl(window.location.href).then(() => {

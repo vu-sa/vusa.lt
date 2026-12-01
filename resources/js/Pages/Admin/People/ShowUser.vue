@@ -41,25 +41,18 @@
 
     <template #alert>
       <!-- Shown once: the server flashes the password on the redirect and never keeps it. -->
-      <div
-        v-if="generatedPassword"
-        class="space-y-2 rounded-lg border border-status-attention-border bg-status-attention-surface/75 p-4 backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface [.a11y-contrast_&]:backdrop-blur-none"
-        data-testid="generated-password"
-      >
-        <p class="text-sm font-semibold text-foreground">
-          {{ $t('Sugeneruotas slaptažodis:') }}
-        </p>
-        <div class="flex flex-wrap items-center gap-2">
+      <RecordAlert v-if="generatedPassword" :title="$t('Sugeneruotas slaptažodis:')" data-testid="generated-password">
+        <div class="flex flex-wrap items-center gap-2 pt-1">
           <Input readonly :model-value="generatedPassword" class="max-w-xs font-mono" />
           <Button type="button" variant="outline" size="sm" class="pointer-coarse:h-11" @click="copyPassword">
             <Copy class="size-4" aria-hidden="true" />
             {{ hasCopied ? $t('Nukopijuota!') : $t('Kopijuoti') }}
           </Button>
         </div>
-        <p class="text-xs text-muted-foreground">
+        <p class="pt-1.5 text-xs text-muted-foreground">
           {{ $t('Šis slaptažodis bus rodomas tik vieną kartą! Įsitikink, kad jį išsaugojai saugiai.') }}
         </p>
-      </div>
+      </RecordAlert>
     </template>
 
     <template #duties>
@@ -209,7 +202,7 @@ import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
-import { CollectionSkeleton, ConfirmDialog, EmptyState, FormToggleRow, OverviewSection } from '@/Components/Patterns';
+import { CollectionSkeleton, ConfirmDialog, EmptyState, FormToggleRow, OverviewSection, RecordAlert } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';

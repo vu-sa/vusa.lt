@@ -20,12 +20,9 @@
     </template>
 
     <template v-if="rep.attention" #alert>
-      <p
-        class="rounded-lg border border-status-attention-border bg-status-attention-surface/75 px-4 py-3 text-sm font-medium text-foreground backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface [.a11y-contrast_&]:backdrop-blur-none"
-        data-slot="representative-attention-reason"
-      >
+      <RecordAlert data-slot="representative-attention-reason">
         {{ attentionText(rep) }}
-      </p>
+      </RecordAlert>
     </template>
 
     <template #overview>
@@ -68,7 +65,7 @@ import { computed, ref } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { OverviewSection, StatusBadge } from '@/Components/Patterns';
+import { OverviewSection, RecordAlert, StatusBadge } from '@/Components/Patterns';
 import { institutionActivityStatuses } from '@/Constants/statusIcons';
 import LearningPathView from '@/Features/Admin/Learning/LearningPathView.vue';
 import { attentionText, institutionNames } from '@/Features/Admin/Representatives/representativeText';
