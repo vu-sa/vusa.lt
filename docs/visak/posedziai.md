@@ -55,7 +55,7 @@ sprendimas buvo palankus studentams.
 Posėdžių sąrašas pasiekiamas adresu `/mano/meetings`, o kiekvienas posėdis turi savo puslapį
 `/mano/meetings/{id}`.
 
-<DocScreenshot name="meeting-record" alt="Posėdžio puslapis: data su ankstesniu ir kitu posėdžiu, pavadinimas su institucija, veiksmai, būsena, laikas, matomumas, atstovai ir darbotvarkė" caption="Praėjęs posėdis: vienam darbotvarkės punktui dar trūksta informacijos." />
+<DocScreenshot name="meeting-record" alt="Posėdžio puslapis: data ir laikas su ankstesniu ir kitu posėdžiu, pavadinimas su institucija, veiksmai, būsena, matomumas, atstovai ir darbotvarkė" caption="Praėjęs posėdis: vienam darbotvarkės punktui dar trūksta informacijos." />
 
 ## Susitarimai {#susitarimai}
 
@@ -72,7 +72,7 @@ Posėdžių sąrašas pasiekiamas adresu `/mano/meetings`, o kiekvienas posėdis
 
 ### Posėdžio tipas ir pavadinimas
 
-Posėdžio tipas rodomas virš pavadinimo. Failai, užduotys ir dokumentai įkeliami atidarius
+Posėdžio tipas rodomas virš pavadinimo, o data ir laikas – kairėje nuo jo. Failai, užduotys ir dokumentai įkeliami atidarius
 atitinkamą skiltį; kol duomenys kraunami, rodoma laukimo vieta. Nuoroda į konkrečią skiltį ją atidaro ir įkelia jos duomenis.
 
 Posėdis būna **Gyvas posėdis**, **Nuotolinis posėdis**, **Sprendimas el. paštu** arba be tipo
@@ -212,7 +212,7 @@ darbotvarkės gale. Kaip pildyti punktus, aprašyta puslapyje
 
 - **Redaguoti posėdį** (pieštuko mygtukas, kai pagrindinis yra **Papildyti**) – šoninėje formoje pakeisti datą, tipą ir aprašymą. Jei uždarai formą
   neišsaugojęs pakeitimų, sistema paprašo patvirtinti. Aprašymą gali įrašyti lietuviškai ir angliškai.
-- **Kiti institucijos posėdžiai** – rodyklėmis po posėdžio data pereiti prie ankstesnio ar kito tos pačios
+- **Kiti institucijos posėdžiai** – rodyklėmis po posėdžio data ir laiku pereiti prie ankstesnio ar kito tos pačios
   institucijos posėdžio. Kompiuteryje ir planšetėje šalia rodyklių rodomos jų datos.
 - **Paskelbti kalendoriuje** (tik VU SA dariniams) – sukuriamas kalendoriaus įrašo juodraštis su
   posėdžio data ir padaliniu arba susiejamas jau esamas įrašas. Posėdį kalendoriuje galima

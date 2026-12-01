@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 2106,
+  "total": 2104,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -421,9 +421,7 @@
     "resources/js/Components/Layouts/__tests__/CollectionPage.component.test.ts | TS2532 | Object is possibly 'undefined'.": 5,
     "resources/js/Components/Layouts/__tests__/RecordPage.component.test.ts | TS2339 | Property 'exists' does not exist on type 'Omit<DOMWrapper<Element>, \"exists\">'.": 1,
     "resources/js/Components/Meetings/AnnounceMeetingDialog.vue | TS2345 | Argument of type 'Record<string, unknown>' is not assignable to parameter of type 'RequestPayload | undefined'.": 1,
-    "resources/js/Components/Meetings/MeetingAgendaList.vue | TS2769 | No overload matches this call.": 1,
     "resources/js/Components/Meetings/MeetingPreview.vue | TS2322 | Type '{ id: string; name: string; profile_photo_path: string | null; }[]' is not assignable to type 'User[]'.": 1,
-    "resources/js/Components/Meetings/__tests__/MeetingAgendaList.component.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Components/Meetings/__tests__/MeetingDocumentsPanel.component.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Components/Meetings/__tests__/MeetingPendingDocumentsDialog.component.test.ts | TS2322 | Type '{ id: number; title: string; name: string; status: string; content_type: null; language: null; document_date: string; institution: null; sharepoint_institution_label: null; sharepoint_path: string; ... 7 more ...; can: { ...; }; }' is not assignable to type 'DocumentFolderRow'.": 1,
     "resources/js/Components/Merge/MergeRecordsDialog.vue | TS2322 | Type 'number' is not assignable to type 'string'.": 1,

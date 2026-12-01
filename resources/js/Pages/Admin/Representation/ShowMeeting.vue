@@ -15,7 +15,7 @@
     @action="handleRecordAction"
   >
     <template #identity>
-      <MeetingDatePlate :value="meeting.start_time" :navigation="recordNavigation" />
+      <MeetingDatePlate :value="meeting.start_time" :time="formatMeetingTimeOnly(meeting)" :navigation="recordNavigation" />
     </template>
 
     <template #title>
@@ -220,7 +220,7 @@ import { ref, computed, watch, onMounted, defineAsyncComponent } from 'vue';
 import { Link, router, WhenVisible } from '@inertiajs/vue3';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { CalendarPlus, CalendarX, CircleHelp, Clock, Copy, Edit, ExternalLink, Eye, EyeOff, Link2, Plus, Trash2 } from '@lucide/vue';
+import { CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, ExternalLink, Eye, EyeOff, Link2, Plus, Trash2 } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { useToasts } from '@/Composables/useToasts';
@@ -358,11 +358,11 @@ const handleUnlinkCalendarEvent = () => {
 
 const shownPublicly = computed(() => isShownPublicly(props.publicVisibility));
 
-/** Only what the title and the plate do not say: how near it is, and the hour an e-mail decision lacks. */
+/** How near it is; the plate and the title give the date and the hour. */
 const timeFact = computed(() => {
   const { isNear, relative } = formatDateFact(props.meeting.start_time, { locale: getActiveLanguage() });
 
-  return [isNear ? relative : null, formatMeetingTimeOnly(props.meeting)].filter(Boolean).join(' · ');
+  return isNear ? relative : null;
 });
 const meetingStatus = computed(() => props.completion.status === null ? undefined : meetingCompletionStatuses[props.completion.status]);
 // The folder needs an institution with a padalinys; without one there is nowhere to upload.
@@ -441,7 +441,7 @@ const soleInstitution = computed(() => props.meeting.institutions.length === 1 ?
 const institutionIcon = getEntityTypeDefinition(ModelEnum.INSTITUTION)?.icon;
 
 const recordFacts = computed<RecordFact[]>(() => [
-  ...(timeFact.value ? [{ key: 'time', size: 'short' as const, label: $t('Laikas'), icon: Clock, value: timeFact.value }] : []),
+  ...(timeFact.value ? [{ key: 'time', size: 'short' as const, label: $t('Laikas'), icon: CalendarClock, value: timeFact.value }] : []),
   { key: 'visibility', label: $t('Matomumas'), tone: shownPublicly.value ? 'success' : 'neutral', value: meetingVisibilityLabel(props.publicVisibility) },
   ...(props.representatives.length ? [{ key: 'people', label: $t('Atstovai') }] : []),
   // The title names and links a sole institution.

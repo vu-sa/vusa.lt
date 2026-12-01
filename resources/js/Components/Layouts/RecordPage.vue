@@ -11,11 +11,12 @@
           :class="[
             'grid min-w-0 gap-x-4 lg:gap-x-6',
             $slots.identity ? 'grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_auto]',
-            hasDetails() ? 'grid-rows-[auto_auto_1fr]' : 'grid-rows-[auto_1fr]',
+            // A tall identity's spare height goes under the title, never between it and the eyebrow.
+            'grid-rows-[auto_auto_1fr]',
           ]"
           data-slot="record-identity"
         >
-          <div v-if="$slots.identity" :class="['col-start-1 row-start-1 shrink-0', hasDetails() ? 'row-span-3' : 'row-span-2']">
+          <div v-if="$slots.identity" class="col-start-1 row-span-3 row-start-1 shrink-0">
             <slot name="identity" />
           </div>
 
@@ -34,11 +35,12 @@
             ref="titleElement"
             :class="[
               // The clamp hides overflow; the padding keeps descenders and a link's underline on the last line.
-              'row-start-2 mt-3 -mb-[0.12em] min-w-0 self-center pb-[0.12em] text-balance text-foreground',
+              'row-start-2 -mb-[0.12em] min-w-0 self-center pb-[0.12em] text-balance text-foreground',
               titleVoice === 'sentence'
                 ? 'text-2xl leading-tight font-semibold tracking-tight sm:text-3xl'
                 : 'u-display text-2xl leading-[1.12] tracking-[0.02em] sm:text-3xl xl:text-[2.125rem]',
               titleExpanded ? undefined : 'line-clamp-3',
+              navigation ? 'mt-3' : 'mt-1.5',
               mainColumn(),
             ]"
             data-slot="record-title"
@@ -110,7 +112,8 @@
             </div>
             <div
               :class="[
-                'flex flex-wrap items-center gap-2 empty:hidden lg:row-start-2 lg:mt-3 lg:max-w-[33rem] lg:justify-end lg:self-center xl:max-w-[40rem]',
+                'flex flex-wrap items-center gap-2 empty:hidden lg:row-start-2 lg:max-w-[33rem] lg:justify-end lg:self-center xl:max-w-[40rem]',
+                navigation ? 'lg:mt-3' : 'lg:mt-1.5',
                 controlsColumn(),
               ]"
               data-slot="record-actions"

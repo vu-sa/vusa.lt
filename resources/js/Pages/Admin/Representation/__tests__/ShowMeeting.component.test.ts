@@ -475,15 +475,15 @@ describe('ShowMeeting.vue', () => {
     expect(wrapper.find('[data-slot="record-title"] a').exists()).toBe(false);
   });
 
-  it('shows only the Vilnius clock time of a far meeting, whose date the title gives', () => {
-    const time = createWrapper().get('[data-fact="time"]');
+  it('shows the Vilnius clock time on the date plate, and no card for a far meeting', () => {
+    const wrapper = createWrapper();
 
-    expect(time.find('dt').text()).toBe('Laikas');
-    expect(time.find('dd').text()).toBe('12:00');
+    expect(wrapper.get('[data-slot="meeting-date-plate-time"]').text()).toBe('12:00');
+    expect(wrapper.find('[data-fact="time"]').exists()).toBe(false);
   });
 
-  it('has no time card for a far decision by email', () => {
-    expect(createWrapper({ meeting: { ...baseMeeting, type: MeetingType.Email } }).find('[data-fact="time"]').exists()).toBe(false);
+  it('has no clock for a decision by email', () => {
+    expect(createWrapper({ meeting: { ...baseMeeting, type: MeetingType.Email } }).find('[data-slot="meeting-date-plate-time"]').exists()).toBe(false);
   });
 
   it('opens the public page in a new tab, from the visibility card', () => {
@@ -497,7 +497,7 @@ describe('ShowMeeting.vue', () => {
     const startTime = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
     const time = createWrapper({ meeting: { ...baseMeeting, start_time: startTime } }).get('[data-fact="time"]');
 
-    expect(time.find('dd').text()).toMatch(/^prieš 2 d\. · \d{2}:\d{2}$/);
+    expect(time.find('dd').text()).toBe('prieš 2 d.');
   });
 
   it('names who sees the meeting, linking the public page', () => {

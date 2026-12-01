@@ -1,16 +1,28 @@
 <template>
   <div
-    :class="['flex shrink-0 flex-col border border-border bg-card text-center', navigation ? 'w-18 pointer-coarse:w-[5.625rem] sm:w-29 sm:pointer-coarse:w-32' : 'w-16']"
+    :class="['flex shrink-0 flex-col border border-border bg-card text-center', navigation || time ? 'w-20 pointer-coarse:w-[5.625rem] sm:w-29 sm:pointer-coarse:w-32' : 'w-16']"
     data-slot="meeting-date-plate"
   >
-    <time :datetime="date.toISOString()" class="flex h-[3.875rem] flex-col items-center justify-center">
+    <!-- One undivided group: the arrows below belong to neither the date nor the clock. -->
+    <time :datetime="date.toISOString()" class="flex h-[3.875rem] items-center justify-center gap-2.5 sm:gap-4">
       <!-- Month first, as Lithuanian dates are read ("RGS 24"). -->
-      <span class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ month }}</span>
-      <span class="mt-1 text-2xl font-semibold leading-none text-foreground">{{ day }}</span>
+      <span class="flex flex-col items-center justify-center">
+        <span class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ month }}</span>
+        <span class="mt-1 text-2xl font-semibold leading-none text-foreground">{{ day }}</span>
+      </span>
+      <span v-if="time" class="flex flex-col items-center justify-center" data-slot="meeting-date-plate-time">
+        <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="11" class="stroke-muted-foreground/60" />
+          <path v-for="angle in [0, 90, 180, 270]" :key="angle" d="M12 2.5v1.5" :transform="`rotate(${angle} 12 12)`" class="stroke-muted-foreground" />
+          <path d="M12 12V7" stroke-width="2" :transform="`rotate(${hands.hour} 12 12)`" class="stroke-foreground" data-hand="hour" />
+          <path d="M12 12V4.5" stroke-width="1.25" :transform="`rotate(${hands.minute} 12 12)`" class="stroke-brand" data-hand="minute" />
+        </svg>
+        <span class="mt-1 text-xs leading-4 font-semibold text-foreground tabular-nums">{{ time }}</span>
+      </span>
     </time>
 
     <!-- Both halves stay, so ‹ and › never swap places at either end of the series. -->
-    <div v-if="navigation" role="group" class="grid grid-cols-2 divide-x divide-border border-t border-border" :aria-label="$t('meetings.record.other_meetings')">
+    <div v-if="navigation" role="group" class="grid grid-cols-2 border-t border-border bg-secondary/60" :aria-label="$t('meetings.record.other_meetings')">
       <template v-for="step in steps" :key="step.key">
         <Link v-if="step.href" :href="step.href" :class="STEP_CLASS" :title="step.description" :data-step="step.key">
           <ChevronLeft v-if="step.key === 'previous'" class="size-3.5 shrink-0" aria-hidden="true" />
@@ -35,6 +47,8 @@ import { formatDate, formatDateWith, formatMonthAbbr, parseDate } from '@/Utils/
 
 const props = defineProps<{
   value: string;
+  /** "14:00", drawn as a clock; an email decision has none. */
+  time?: string | null;
   /** Turns the plate's foot into ‹ › to the institution's neighbouring meetings. */
   navigation?: MeetingNavigation | null;
 }>();
@@ -48,6 +62,13 @@ const STEP_CLASS = [
 const date = computed(() => parseDate(props.value) ?? new Date(Number.NaN));
 const day = computed(() => formatDateWith(date.value, { day: 'numeric' }));
 const month = computed(() => formatMonthAbbr(date.value));
+
+/** Read off the label, which is already Vilnius time. */
+const hands = computed(() => {
+  const [hour = 0, minute = 0] = (props.time ?? '').split(/\D/).map(Number);
+
+  return { hour: (hour % 12) * 30 + minute / 2, minute: minute * 6 };
+});
 
 const describe = (name: string, value: string | null) => [
   name,

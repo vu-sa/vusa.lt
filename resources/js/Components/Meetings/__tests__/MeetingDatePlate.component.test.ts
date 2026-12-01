@@ -40,6 +40,17 @@ describe('MeetingDatePlate', () => {
     expect(wrapper.get('[role="group"]').element.lastElementChild?.getAttribute('data-step')).toBe('next');
   });
 
+  it('draws the time as a clock, and none for a meeting without one', () => {
+    const wrapper = mount(MeetingDatePlate, { props: { value: '2026-03-04T10:00:00.000Z', time: '15:30' } });
+
+    expect(wrapper.get('[data-slot="meeting-date-plate-time"]').text()).toBe('15:30');
+    expect(wrapper.get('[data-hand="hour"]').attributes('transform')).toBe('rotate(105 12 12)');
+    expect(wrapper.get('[data-hand="minute"]').attributes('transform')).toBe('rotate(180 12 12)');
+
+    const email = mount(MeetingDatePlate, { props: { value: '2026-03-04T10:00:00.000Z', time: null } });
+    expect(email.find('[data-slot="meeting-date-plate-time"]').exists()).toBe(false);
+  });
+
   it('is a plain date without neighbours', () => {
     const wrapper = mount(MeetingDatePlate, { props: { value: '2026-03-04T10:00:00.000Z', navigation: null } });
 
