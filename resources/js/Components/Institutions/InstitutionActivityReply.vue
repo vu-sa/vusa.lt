@@ -122,12 +122,13 @@
                 {{ text.remove_meeting }}
               </Button>
             </fieldset>
+            <Button v-if="canAddMeeting" type="button" variant="ghost" voice="sentence" class="min-h-11" data-slot="add-meeting" @click="addMeeting">
+              <Plus class="size-4 shrink-0" aria-hidden="true" />
+              {{ text.add_meeting }}
+            </Button>
             <p class="text-xs text-muted-foreground">
               {{ text.date_hint }} {{ text.meeting_time_hint }}
             </p>
-            <Button type="button" variant="outline" voice="sentence" :disabled="meetings.length >= 50" @click="addMeeting">
-              {{ text.add_meeting }}
-            </Button>
           </template>
           <p v-else class="text-sm text-muted-foreground">
             {{ choice.hint }}
@@ -186,7 +187,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { parseDate } from '@internationalized/date';
-import { ChevronDown, Lock, RefreshCw } from '@lucide/vue';
+import { ChevronDown, Lock, Plus, RefreshCw } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
@@ -261,6 +262,8 @@ const toggleChoice = (value: string) => {
   selected.value = selected.value === value ? null : value;
 };
 
+const canAddMeeting = computed(() => meetings.value.length < 50
+  && meetings.value.every(meeting => meeting.date && (meeting.type === 'email' || meeting.time)));
 const addMeeting = () => meetings.value.push({ key: nextKey++, date: '', time: '', type: 'in-person' });
 const timeValue = (value: string) => /^\d{2}:\d{2}$/.test(value) ? { hour: Number(value.slice(0, 2)), minute: Number(value.slice(3)) } : undefined;
 

@@ -56,9 +56,10 @@ it('submits several meetings through the signed form and renders without overflo
             expect($page->script('document.documentElement.scrollWidth <= innerWidth'))->toBeTrue();
         }
     }
+    $page->assertMissing('[data-slot=add-meeting]');
     $page->fill('#date-0', today()->subWeek()->toDateString());
     $page->fill('#time-0', '09:32');
-    $page->click('button:has-text("Pridėti posėdį")');
+    $page->click('[data-slot=add-meeting]');
     $page->fill('#date-1', today()->subDay()->toDateString());
     $page->select('#type-1', 'email');
     $page->assertMissing('#time-1');

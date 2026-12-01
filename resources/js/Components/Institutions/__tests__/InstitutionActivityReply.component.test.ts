@@ -12,7 +12,7 @@ const baseText = {
   remove_meeting: 'Remove row',
   date_hint: '24h format.',
   meeting_time_hint: 'Email needs no time.',
-  add_meeting: 'Add a meeting',
+  add_meeting: 'Add another meeting',
   recheck_status: 'Check again',
 };
 
@@ -72,6 +72,24 @@ describe('InstitutionActivityReply', () => {
     expect(wrapper.find('#answer-met').exists()).toBe(false);
     await trigger.trigger('click');
     expect(wrapper.find('#answer-met').exists()).toBe(true);
+  });
+
+  it.each([
+    ['an empty row', [{}], false],
+    ['a row without a time', [{ date: '2026-09-10', type: 'in-person' }], false],
+    ['a filled row', [{ date: '2026-09-10', type: 'in-person', time: '09:30' }], true],
+    ['a decision by email, which needs no time', [{ date: '2026-09-10', type: 'email' }], true],
+    ['a second row still empty', [{ date: '2026-09-10', type: 'email' }, {}], false],
+  ])('offers another meeting only once every row is filled: %s', (_label, oldMeetings, offered) => {
+    expect(mountReply({ chosen: 'met', oldMeetings }).find('[data-slot=add-meeting]').exists()).toBe(offered);
+  });
+
+  it('hides the add button again after adding an empty row', async () => {
+    const wrapper = mountReply({ chosen: 'met', oldMeetings: [{ date: '2026-09-10', type: 'email' }] });
+    await wrapper.get('[data-slot=add-meeting]').trigger('click');
+
+    expect(wrapper.findAll('fieldset')).toHaveLength(2);
+    expect(wrapper.find('[data-slot=add-meeting]').exists()).toBe(false);
   });
 
   it('prevents submitting custom until without a date and hides extension options when cannot extend', async () => {

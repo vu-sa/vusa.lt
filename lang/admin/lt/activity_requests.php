@@ -136,7 +136,7 @@ return [
     'complete' => 'Viskas užfiksuota',
     'complete_hint' => 'Patvirtink, kad visi nurodyto laikotarpio posėdžiai, jų darbotvarkės ir sprendimai jau įrašyti.',
     'known_meetings' => 'Jau užfiksuoti posėdžiai',
-    'add_meeting' => 'Pridėti posėdį',
+    'add_meeting' => 'Pridėti dar vieną posėdį',
     'remove_meeting' => 'Pašalinti eilutę',
     'date_hint' => 'Laiką rašyk 24 val. formatu, pvz., 14:30.',
     'invalid_answer' => 'Pasirink atsakymą.',

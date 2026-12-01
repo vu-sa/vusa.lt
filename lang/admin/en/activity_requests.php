@@ -136,7 +136,7 @@ return [
     'complete' => 'Everything is recorded',
     'complete_hint' => 'Confirm that all meetings in this period, their agendas and decisions are recorded.',
     'known_meetings' => 'Meetings already recorded',
-    'add_meeting' => 'Add a meeting',
+    'add_meeting' => 'Add another meeting',
     'remove_meeting' => 'Remove row',
     'date_hint' => 'Use a 24-hour time, e.g. 14:30.',
     'invalid_answer' => 'Choose an answer.',
