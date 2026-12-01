@@ -1,18 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { Calendar, FileText, Folder, Megaphone, Newspaper, Tags } from '@lucide/vue';
 
+import preview from '#storybook/preview';
+
 import NavigationTiles from './NavigationTiles.vue';
-
-const meta: Meta<typeof NavigationTiles> = {
-  title: 'Patterns/NavigationTiles',
-  component: NavigationTiles,
-  tags: ['autodocs'],
-  globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
-};
-
-export default meta;
-type Story = StoryObj<typeof meta>;
 
 const svetaine = [
   { key: 'puslapiai', href: '#', label: 'Puslapiai', description: 'Svetainės tekstai ir jų struktūra', icon: FileText },
@@ -23,23 +13,34 @@ const svetaine = [
   { key: 'failai', href: '#', label: 'Failai', description: 'Nuotraukos ir svetainės failai', icon: Folder },
 ];
 
-export const FullRows: Story = {
-  args: { items: svetaine.slice(0, 4) },
-};
+/** Ruled destination grid used in All Sections, workspace overviews, and quick access. */
+const meta = preview.meta({
+  title: 'Admin/Patterns/NavigationTiles',
+  component: NavigationTiles,
+  globals: { surface: 'admin' },
+  parameters: { a11y: { test: 'error' } },
+  argTypes: {
+    columns: { control: 'inline-radio', options: [2, 3, 4] },
+  },
+  args: {
+    items: svetaine.slice(0, 4),
+    columns: 2,
+  },
+});
 
-/** A partial last row: the rules stop at the last tile instead of running on to the grid's edge. */
-export const PartialLastRow: Story = {
+export default meta;
+
+export const FullRows = meta.story();
+
+/** Partial last row: rules stop at the last tile instead of running to the grid edge. */
+export const PartialLastRow = meta.story({
   args: { items: svetaine },
-};
+});
 
-export const TwoTiles: Story = {
-  args: { items: svetaine.slice(0, 2) },
-};
-
-export const ThreeColumns: Story = {
+export const ThreeColumns = meta.story({
   args: { items: svetaine.slice(0, 5), columns: 3 },
-};
+});
 
-export const LabelOnly: Story = {
+export const LabelOnly = meta.story({
   args: { items: svetaine.slice(0, 3).map(({ description: _description, ...item }) => item) },
-};
+});

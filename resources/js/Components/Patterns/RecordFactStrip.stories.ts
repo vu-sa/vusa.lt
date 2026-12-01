@@ -1,18 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { CircleCheck } from '@lucide/vue';
 
+import preview from '#storybook/preview';
+
 import RecordFactStrip, { type RecordFact } from './RecordFactStrip.vue';
-
-const meta: Meta<typeof RecordFactStrip> = {
-  title: 'Record pages/Components/Facts',
-  component: RecordFactStrip,
-  tags: ['autodocs'],
-  globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
-};
-
-export default meta;
-type Story = StoryObj<typeof RecordFactStrip>;
 
 const institutionFacts: RecordFact[] = [
   {
@@ -28,11 +18,7 @@ const institutionFacts: RecordFact[] = [
 ];
 
 const meetingFacts: RecordFact[] = [
-  {
-    key: 'visibility',
-    label: 'Matomumas',
-    value: 'Matoma vusa.lt',
-  },
+  { key: 'visibility', label: 'Matomumas', value: 'Matoma vusa.lt' },
   { key: 'time', size: 'short', label: 'Laikas', value: 'prieš 2 d. · 12:00' },
   {
     key: 'institution',
@@ -50,44 +36,34 @@ const metadataOnlyFacts: RecordFact[] = [
   { key: 'login', label: 'Paskutinis prisijungimas', value: 'Šią savaitę' },
 ];
 
-export const InstitutionSummary: Story = {
+/** Key-fact mini-cards displayed in `RecordPage` headers. */
+const meta = preview.meta({
+  title: 'Admin/Patterns/RecordFactStrip',
+  component: RecordFactStrip,
+  globals: { surface: 'admin' },
+  parameters: { a11y: { test: 'error' } },
+  decorators: [() => ({ template: '<div class="bg-background p-6"><story /></div>' })],
   args: { facts: institutionFacts },
-  render: args => ({
-    components: { RecordFactStrip },
-    setup: () => ({ args }),
-    template: '<div class="bg-background p-6"><RecordFactStrip v-bind="args" /></div>',
-  }),
-};
+});
 
-export const MeetingWithLongName: Story = {
+export default meta;
+
+export const InstitutionSummary = meta.story();
+
+export const MeetingWithLongName = meta.story({
   args: { facts: meetingFacts },
-  render: args => ({
-    components: { RecordFactStrip },
-    setup: () => ({ args }),
-    template: '<div class="bg-background p-6"><RecordFactStrip v-bind="args" /></div>',
-  }),
-};
+});
 
-export const MetadataOnly: Story = {
+export const MetadataOnly = meta.story({
   args: { facts: metadataOnlyFacts },
-  render: args => ({
-    components: { RecordFactStrip },
-    setup: () => ({ args }),
-    template: '<div class="bg-background p-6"><RecordFactStrip v-bind="args" /></div>',
-  }),
-};
+});
 
-/** A secondary state keeps the value it happened at. The record's own status sits under its title. */
-export const SecondaryStatus: Story = {
+/** Secondary state keeps its timestamp; the record's own status sits under its title. */
+export const SecondaryStatus = meta.story({
   args: {
     facts: [
       { key: 'members', size: 'short', label: 'Gavėjai', value: 50 },
       { key: 'synced', label: 'Sinchronizuota', value: 'prieš 2 d.', status: { label: 'Pavyko', role: 'success', icon: CircleCheck } },
     ],
   },
-  render: args => ({
-    components: { RecordFactStrip },
-    setup: () => ({ args }),
-    template: '<div class="bg-background p-6"><RecordFactStrip v-bind="args" /></div>',
-  }),
-};
+});

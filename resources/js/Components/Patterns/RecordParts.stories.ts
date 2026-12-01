@@ -1,38 +1,49 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { Clock, FileText, TriangleAlert, Upload } from '@lucide/vue';
 import { fn } from 'storybook/test';
 import { ref } from 'vue';
 
+import preview from '#storybook/preview';
 import { problemStatuses } from '@/Constants/statusIcons';
 
 import RecordAlert from './RecordAlert.vue';
 import RecordNextActions from './RecordNextActions.vue';
 import RecordStatusMenu from './RecordStatusMenu.vue';
 
-interface Args { tone: 'neutral' | 'attention' | 'danger'; title: string; additions: number; editable: boolean; pending: boolean }
+interface RecordHeaderArgs {
+  tone: 'neutral' | 'attention' | 'danger';
+  title: string;
+  additions: number;
+  editable: boolean;
+  pending: boolean;
+}
 
-const meta: Meta<Args> = {
-  title: 'Record pages/Components/Header parts',
+/** Building blocks for `RecordPage` headers: contextual alerts, next actions, and status menus. */
+const meta = preview.type<{ args: RecordHeaderArgs }>().meta({
+  title: 'Admin/Patterns/RecordHeaderParts',
+  component: RecordAlert,
+  subcomponents: { RecordNextActions, RecordStatusMenu },
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' } },
   args: { tone: 'attention', title: 'Yra negrąžintas daiktas', additions: 3, editable: true, pending: false },
-  argTypes: { tone: { control: 'inline-radio', options: ['neutral', 'attention', 'danger'] }, additions: { control: { type: 'range', min: 0, max: 3 } } },
-};
+  argTypes: {
+    tone: { control: 'inline-radio', options: ['neutral', 'attention', 'danger'] },
+    additions: { control: { type: 'range', min: 0, max: 3 } },
+  },
+});
 
 export default meta;
-type Story = StoryObj<Args>;
 
-export const Alert: Story = {
+export const Alert = meta.story({
   parameters: { controls: { include: ['tone', 'title'] } },
   render: args => ({
     components: { RecordAlert },
     setup: () => ({ args, TriangleAlert }),
     template: '<div class="bg-background p-6"><RecordAlert :tone="args.tone" :title="args.title" :icon="TriangleAlert">Rezervuoti tai netrukdo.</RecordAlert></div>',
   }),
-};
+});
 
 /** Needed steps stay named; optional additions share one menu once there are two. */
-export const Actions: Story = {
+export const Actions = meta.story({
   parameters: { controls: { include: ['additions'] } },
   render: args => ({
     components: { RecordNextActions },
@@ -47,9 +58,9 @@ export const Actions: Story = {
     }),
     template: '<div class="flex flex-wrap gap-2 bg-background p-6"><RecordNextActions :actions :fill="fill.slice(0, args.additions)" /></div>',
   }),
-};
+});
 
-export const StatusMenu: Story = {
+export const StatusMenu = meta.story({
   parameters: { controls: { include: ['editable', 'pending'] } },
   render: args => ({
     components: { RecordStatusMenu },
@@ -60,4 +71,4 @@ export const StatusMenu: Story = {
     }),
     template: '<div class="min-h-64 bg-background p-6"><RecordStatusMenu label="Būsena" :value :options :editable="args.editable" :pending="args.pending" @change="value = $event" /></div>',
   }),
-};
+});

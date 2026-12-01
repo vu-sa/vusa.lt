@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ListTree, Send } from '@lucide/vue';
 import { ref } from 'vue';
 
+import preview from '#storybook/preview';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
@@ -12,11 +12,17 @@ import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 
-const meta: Meta = {
-  title: 'Patterns/Form surfaces',
+/**
+ * Full-page forms (`FormPage`), aside settings panels (`FormPanel` + `FormToggleRow`), slide-over
+ * sheets (`SheetForm`), and destructive confirmations (`ConfirmDialog`).
+ */
+const meta = preview.meta({
+  title: 'Admin/Patterns/Form Surfaces',
+  component: FormPage,
+  subcomponents: { FormSection, FormPanel, FormToggleRow, SheetForm, ConfirmDialog },
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
-};
+});
 
 export default meta;
 
@@ -35,22 +41,22 @@ const fields = `
   </FormSection>
 `;
 
-export const EditForm: StoryObj = {
+export const EditForm = meta.story({
   render: () => ({
     components: { FormPage, FormSection, Input, Label },
     template: `<FormPage title="Pirmininkas" lead="VU SA MIF" back-href="/mano/duties" back-label="Pareigybės">${fields}</FormPage>`,
   }),
-};
+});
 
-export const CreateFormWithErrors: StoryObj = {
+export const CreateFormWithErrors = meta.story({
   render: () => ({
     components: { FormPage, FormSection, Input, Label },
     template: `<FormPage title="Nauja pareigybė" mode="create" dirty :errors="{ name: 'Pavadinimas yra privalomas' }" :field-ids="{ name: 'story-name' }">${fields}</FormPage>`,
   }),
-};
+});
 
-/** The v0 page-form shape: fields on the left, panels of settings in the aside. */
-export const FormWithAside: StoryObj = {
+/** Two-column page-form shape: fields on the left, grouped settings panels in the aside. */
+export const FormWithAside = meta.story({
   render: () => ({
     components: { FormPage, FormFieldWrapper, FormPanel, FormToggleRow, Input },
     setup: () => ({ Send, ListTree, breadcrumbs: ref(true), toc: ref(false) }),
@@ -74,10 +80,10 @@ export const FormWithAside: StoryObj = {
       </FormPage>
     `,
   }),
-};
+});
 
-/** Rarely changed settings: closed, with their current values in the header. */
-export const CollapsiblePanels: StoryObj = {
+/** Collapsible settings panels: closed shows a compact summary in the header. */
+export const CollapsiblePanels = meta.story({
   render: () => ({
     components: { FormFieldWrapper, FormPanel, Input },
     setup: () => ({ Send, ListTree }),
@@ -92,9 +98,9 @@ export const CollapsiblePanels: StoryObj = {
       </div>
     `,
   }),
-};
+});
 
-export const Sheet: StoryObj = {
+export const Sheet = meta.story({
   render: () => ({
     components: { SheetForm, FormSection, Input, Label },
     template: `
@@ -109,9 +115,9 @@ export const Sheet: StoryObj = {
       </SheetForm>
     `,
   }),
-};
+});
 
-export const EditSheet: StoryObj = {
+export const EditSheet = meta.story({
   render: () => ({
     components: { SheetForm, Input, Label },
     template: `
@@ -123,11 +129,11 @@ export const EditSheet: StoryObj = {
       </SheetForm>
     `,
   }),
-};
+});
 
-export const Confirm: StoryObj = {
+export const Confirm = meta.story({
   render: () => ({
     components: { ConfirmDialog },
     template: `<ConfirmDialog :open="true" title="Ištrinti priskyrimą?" description="Pareigybės laikotarpis bus pašalintas." confirm-label="Ištrinti" destructive />`,
   }),
-};
+});

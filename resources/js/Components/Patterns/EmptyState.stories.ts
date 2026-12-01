@@ -1,20 +1,28 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { Calendar, Inbox } from '@lucide/vue';
+
+import preview from '#storybook/preview';
 
 import EmptyState from './EmptyState.vue';
 
-const meta: Meta<typeof EmptyState> = {
-  title: 'Patterns/EmptyState',
-  component: EmptyState,
-  tags: ['autodocs'],
-  globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
+const icons = {
+  none: undefined,
+  calendar: Calendar,
+  inbox: Inbox,
 };
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const FirstUseTeaching: Story = {
+/**
+ * Empty and zero-results states for collections, cards, and inboxes.
+ * Switch `mode` and copy in Controls to preview both teaching and filtered-empty states.
+ */
+const meta = preview.meta({
+  title: 'Admin/Patterns/EmptyState',
+  component: EmptyState,
+  globals: { surface: 'admin' },
+  parameters: { a11y: { test: 'error' } },
+  argTypes: {
+    mode: { control: 'inline-radio', options: ['empty', 'no-results'] },
+    icon: { control: 'select', options: Object.keys(icons), mapping: icons },
+  },
   args: {
     mode: 'empty',
     title: 'Nėra sukurtų posėdžių',
@@ -23,47 +31,43 @@ export const FirstUseTeaching: Story = {
     docsLabel: 'Kaip pildyti posėdžio duomenis?',
     docsHref: 'https://vusa.lt/gidas/posedziai',
   },
-};
+});
 
-export const FirstUseWithCustomIcon: Story = {
-  render: () => ({
-    components: { EmptyState, Calendar },
-    setup() {
-      return { Calendar };
-    },
-    template: `
-      <EmptyState
-        mode="empty"
-        title="Nėra aktyvių rezervacijų"
-        description="Šiuo metu neturi jokių aktyvių išteklių rezervacijų savo padalinyje."
-        :icon="Calendar"
-        action-label="Rezervuoti išteklių"
-      />
-    `,
-  }),
-};
+export default meta;
 
-export const NoResultsFiltered: Story = {
+export const FirstUseTeaching = meta.story();
+
+export const FirstUseWithCustomIcon = meta.story({
+  args: {
+    mode: 'empty',
+    title: 'Nėra aktyvių rezervacijų',
+    description: 'Šiuo metu neturi jokių aktyvių išteklių rezervacijų savo padalinyje.',
+    icon: Calendar,
+    actionLabel: 'Rezervuoti išteklių',
+    docsLabel: undefined,
+    docsHref: undefined,
+  },
+});
+
+export const NoResultsFiltered = meta.story({
   args: {
     mode: 'no-results',
     title: 'Pagal pasirinktus filtrus nieko nerasta',
     description: 'Bandyk pakeisti paieškos frazę arba išvalyti pasirinktus filtrus.',
+    actionLabel: undefined,
+    docsLabel: undefined,
+    docsHref: undefined,
     clearLabel: 'Išvalyti visus filtrus',
   },
-};
+});
 
-export const MinimalEmpty: Story = {
-  render: () => ({
-    components: { EmptyState, Inbox },
-    setup() {
-      return { Inbox };
-    },
-    template: `
-      <EmptyState
-        title="Gautieji tušti"
-        description="Šiuo metu jokių naujų užklausų nėra."
-        :icon="Inbox"
-      />
-    `,
-  }),
-};
+export const MinimalEmpty = meta.story({
+  args: {
+    title: 'Gautieji tušti',
+    description: 'Šiuo metu jokių naujų užklausų nėra.',
+    icon: Inbox,
+    actionLabel: undefined,
+    docsLabel: undefined,
+    docsHref: undefined,
+  },
+});
