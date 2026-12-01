@@ -26,9 +26,10 @@ interface DatabaseCollectionSourceOptions<T> {
    * Filters the endpoint understands, sent as plain query params (`field=a` or `field[]=a`) and
    * as the `filters` JSON (PHP turns a dotted param like `tenant.id[]` into `tenant_id[]`, so
    * dotted keys only survive there), and carried in the page URL. Counts arrive once the filter
-   * panel asks for them (CollectionFacetCounts on the endpoint).
+   * panel asks for them (CollectionFacetCounts on the endpoint). Like `sortOptions`, a getter keeps
+   * `$t()` labels following translations.
    */
-  facets?: DatabaseFacetDefinition[];
+  facets?: MaybeRefOrGetter<DatabaseFacetDefinition[]>;
   /** No first page came with the page (a trash view): show the skeleton and fetch it now. */
   fetchOnMount?: boolean;
 }
@@ -75,7 +76,8 @@ function readFiltersFromUrl(facets: DatabaseFacetDefinition[], params: URLSearch
  * sorting and "Rodyti daugiau" without replacing the page's history state.
  */
 export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSourceOptions<T>): CollectionSource<T> {
-  const fieldsOf = (forget: boolean) => (options.facets ?? []).filter(facet => Boolean(facet.forget) === forget).map(facet => facet.field);
+  const facetDefinitions = computed(() => toValue(options.facets) ?? []);
+  const fieldsOf = (forget: boolean) => facetDefinitions.value.filter(facet => Boolean(facet.forget) === forget).map(facet => facet.field);
   const filterMemory = useCollectionFilterMemory([...fieldsOf(false), 'sort'], ['q', 'search', ...fieldsOf(true)]);
   const fetchOnMount = options.fetchOnMount || filterMemory.restore().restored;
   const initialParams = new URLSearchParams(window.location.search);
@@ -87,8 +89,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
   const hasSearched = ref(!fetchOnMount);
   const error = ref<string | null>(null);
   const query = ref(initialParams.get('search') ?? '');
-  const facetDefinitions = options.facets ?? [];
-  const filters = ref<Record<string, unknown>>(readFiltersFromUrl(facetDefinitions, initialParams));
+  const filters = ref<Record<string, unknown>>(readFiltersFromUrl(facetDefinitions.value, initialParams));
   const currentPage = ref(options.initial.currentPage);
   const lastPage = ref(options.initial.lastPage);
   const sortBy = ref(initialParams.get('sort') ?? options.defaultSort);
@@ -102,7 +103,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
   };
 
   const facets = computed<CollectionFacet[]>(() =>
-    facetDefinitions.map(facet => ({
+    facetDefinitions.value.map(facet => ({
       field: facet.field,
       label: facet.label,
       type: 'checkbox',
@@ -115,7 +116,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
   );
 
   const chips = computed<CollectionChip[]>(() =>
-    facetDefinitions.flatMap(facet =>
+    facetDefinitions.value.flatMap(facet =>
       selectedValues(facet.field).map(value => ({
         id: `${facet.field}:${value}`,
         label: `${facet.label}: ${facet.values.find(candidate => candidate.value === value)?.label ?? value}`,
@@ -141,7 +142,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
   function toggleFilter(field: string, value: string): void {
     const current = selectedValues(field);
 
-    if (facetDefinitions.find(facet => facet.field === field)?.single) {
+    if (facetDefinitions.value.find(facet => facet.field === field)?.single) {
       setFilter(field, current.includes(value) ? undefined : value);
       return;
     }
@@ -151,7 +152,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
 
   function syncUrl(): void {
     const url = new URL(window.location.href);
-    const ownedKeys = ['search', 'sort', 'pages', ...facetDefinitions.map(facet => facet.field)];
+    const ownedKeys = ['search', 'sort', 'pages', ...facetDefinitions.value.map(facet => facet.field)];
 
     for (const key of ownedKeys) {
       url.searchParams.delete(key);
@@ -166,7 +167,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
     if (currentPage.value > 1) {
       url.searchParams.set('pages', String(currentPage.value));
     }
-    for (const facet of facetDefinitions) {
+    for (const facet of facetDefinitions.value) {
       const values = selectedValues(facet.field);
 
       if (values.length > 0) {
@@ -193,7 +194,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
         requestUrl.searchParams.set(key, value);
       }
     }
-    for (const facet of facetDefinitions) {
+    for (const facet of facetDefinitions.value) {
       const values = selectedValues(facet.field);
 
       if (facet.single && values[0]) {
@@ -270,7 +271,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
 
   // A separate, one-row request, so the list never waits on the counting.
   async function fetchFacetCounts(): Promise<void> {
-    if (facetDefinitions.length === 0) {
+    if (facetDefinitions.value.length === 0) {
       return;
     }
 
@@ -278,9 +279,9 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
     const url = buildRequestUrl(1, 1);
     url.searchParams.set('include_facets', '1');
     url.searchParams.set('facet_values', JSON.stringify(Object.fromEntries(
-      facetDefinitions.map(facet => [facet.field, facet.values.map(value => value.value)]),
+      facetDefinitions.value.map(facet => [facet.field, facet.values.map(value => value.value)]),
     )));
-    url.searchParams.set('facet_single', JSON.stringify(facetDefinitions.filter(facet => facet.single).map(facet => facet.field)));
+    url.searchParams.set('facet_single', JSON.stringify(facetDefinitions.value.filter(facet => facet.single).map(facet => facet.field)));
 
     try {
       const data = await request(url);

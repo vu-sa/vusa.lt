@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { effectScope, ref } from 'vue';
+import { effectScope, ref, type MaybeRefOrGetter } from 'vue';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { router as mockRouter } from '@/mocks/inertia.mock';
@@ -21,7 +21,7 @@ const respond = (items: unknown[] = []) => vi.fn().mockResolvedValue({
   json: async () => ({ success: true, data: { items, total: items.length, per_page: 20, current_page: 1, last_page: 1 } }),
 });
 
-function makeSource(sourceFacets = facets) {
+function makeSource(sourceFacets: MaybeRefOrGetter<DatabaseFacetDefinition[]> = facets) {
   return useDatabaseCollectionSource({
     endpoint: '/api/v1/admin/reservations',
     initial: { items: [], total: 0, perPage: 20, currentPage: 1, lastPage: 1 },
@@ -86,6 +86,17 @@ describe('useDatabaseCollectionSource filters', () => {
     expect(source.filters.value).toEqual({ state: ['lent'] });
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(lastUrl(fetchMock).searchParams.getAll('state[]')).toEqual(['lent']);
+  });
+
+  it('relabels its filters when translations load after the page mounts', () => {
+    window.history.replaceState({}, '', '/mano/reservations?state=lent');
+    const label = ref('reservations.state');
+    const source = makeSource(() => facets.map(facet => ({ ...facet, label: label.value })));
+
+    label.value = 'Būsena';
+
+    expect(source.chips.value.map(chip => chip.label)).toEqual(['Būsena: Išduota']);
+    expect(source.facets.value.map(facet => facet.label)).toEqual(['Būsena', 'Būsena']);
   });
 
   it('does not come back to a filter that asks to be forgotten', async () => {

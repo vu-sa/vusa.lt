@@ -260,7 +260,7 @@ const source = useDatabaseCollectionSource<TaskDisplayData>({
     { value: 'updated_at:asc', label: `${$t('Atnaujinta')} · ↑` },
     { value: 'updated_at:desc', label: `${$t('Atnaujinta')} · ↓` },
   ],
-  facets: facets.value,
+  facets,
 });
 
 // The action window reloads the page after it saves; refetch through the source so the list keeps
