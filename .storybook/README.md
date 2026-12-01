@@ -28,9 +28,9 @@ Overview of Storybook 11 setup, architecture, and workflows in `vusa.lt`.
 
 Stories are grouped into three roots ordered by `storySort`:
 
-1. **`Shared/`** — Design tokens (`Colour System`), `Brand/*`, and shared widgets (`StartFmPlayer`). Surface toolbar stays unlocked so you can inspect both surfaces.
+1. **`Shared/`** — Design tokens (`Colour System`), `Brand/*`, and shared widgets (`StartFmPlayer`). The Surface toolbar stays unlocked except on stories that pin one surface.
 2. **`Public/`** — `vusa.lt` components (`Base`, `Chrome`, `Blocks`, `News`, `FeedbackPopover`), pinned to `globals: { surface: 'public' }`.
-3. **`Admin/`** — Mano VU SA (`Surface`, `Patterns`, `Layouts`, `Forms`, `Features`, `Record pages`, `Seasons`), pinned to `globals: { surface: 'admin' }`.
+3. **`Admin/`** — Mano VU SA (`Surface`, `Patterns`, `Layouts`, `Forms`, `Features`, `Record pages`, `Seasons`), pinned to `globals: { surface: 'admin' }` unless a story shows the public side (Turtle loader).
 
 Custom tags configured in `.storybook/main.ts`:
 
@@ -40,7 +40,7 @@ Custom tags configured in `.storybook/main.ts`:
 
 ## Mocks (`resources/js/mocks/`)
 
-- `resources/js/mocks/inertia.storybook.ts` — `usePage`, `router`, `useForm`, `useHttp`, `Link`, `Head`, `Deferred` backed by `storybook/test` `fn()`.
+- `resources/js/mocks/inertia.storybook.ts` — `usePage`, `router`, `useForm`, `useHttp` backed by `storybook/test` `fn()`, plus stub `Link`, `Head` and `Deferred` components.
 - `resources/js/mocks/withPageProps.ts` — Decorator helper (`decorators: [withPageProps({ ... })]`) that sets `$page.props` consistently across Canvas, Docs, and Vitest.
 - `resources/js/mocks/i18n.ts` — Lithuanian translations from generated `lang/*.json` catalogues.
 - `resources/js/mocks/route.ts` — Predictable Ziggy `route()` mock.

@@ -60,6 +60,7 @@ export default defineMain({
           '#storybook/preview': path.resolve(projectRoot, '.storybook/preview.ts'),
           'ziggy-js': path.resolve(projectRoot, 'vendor/tightenco/ziggy/dist'),
           '@inertiajs/vue3': path.resolve(projectRoot, 'resources/js/mocks/inertia.storybook.ts'),
+          // `import { trans as $t }` shadows preview.ts's global `$t`; unaliased, stories render raw keys.
           'laravel-vue-i18n': path.resolve(projectRoot, 'resources/js/mocks/i18n.ts'),
         },
       },

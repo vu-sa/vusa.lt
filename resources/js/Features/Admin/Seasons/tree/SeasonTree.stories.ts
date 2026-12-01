@@ -237,3 +237,9 @@ export const FirDarkCheck = meta.story({
   tags: ['dark-check'],
   globals: { surface: 'admin', theme: 'dark' },
 });
+
+export const HangOrnamentDarkCheck = meta.story({
+  tags: ['dark-check'],
+  globals: { surface: 'admin', theme: 'dark' },
+  render: HangOrnament.input.render,
+});

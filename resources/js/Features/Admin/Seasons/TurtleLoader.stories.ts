@@ -14,7 +14,8 @@ interface LoaderArgs {
 /** Seasonal page-load turtle mascot rendered outside the Inertia root (`turtle-loader.blade.php`). */
 const meta = preview.type<{ args: LoaderArgs }>().meta({
   title: 'Admin/Seasons/Turtle loader',
-  tags: ['seasonal'],
+  // Its state lives on <html>, which inline Docs previews share: the turtles came out hidden there.
+  tags: ['seasonal', '!autodocs'],
   globals: { surface: 'admin' },
   args: { seasonal: true },
   argTypes: { seasonal: { control: 'boolean', description: 'In season: `data-season-loader` on <html>' } },

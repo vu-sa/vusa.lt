@@ -12,11 +12,11 @@ Every story lives under one of three top-level roots ordered by `storySort` in `
 
 | Root | Surface pin (`globals`) | What belongs here |
 |---|---|---|
-| `Shared/` | *(none — unlocked)* | Cross-surface tokens (`Colour System`), `Brand/*`, `Shared/*` (`StartFmPlayer`) |
+| `Shared/` | *(none by default)* | Cross-surface tokens (`Colour System`), `Brand/*`, `Shared/*` (`StartFmPlayer`) |
 | `Public/` | `globals: { surface: 'public' }` | `Public/Base/*`, `Public/Chrome`, `Public/Blocks/*`, `Public/News`, public features |
 | `Admin/` | `globals: { surface: 'admin' }` | `Admin/Surface`, `Admin/Patterns/*`, `Admin/Layouts/*`, `Admin/Forms/*`, `Admin/Features/*`, `Admin/Record pages/*`, `Admin/Seasons/*` |
 
-Always pin `globals: { surface: 'public' }` on `Public/` stories and `globals: { surface: 'admin' }` on `Admin/` stories so switching surfaces on a `Shared/` story never leaks the wrong `data-surface` attribute into the next story.
+Pin the root's surface in every `Public/` and `Admin/` meta so switching surfaces on a `Shared/` story never leaks the wrong `data-surface` into the next story. A single story may override it to show the other surface (`SeasonalOnPublicPages`, RuledGrid's admin story).
 
 The decorator in `.storybook/preview.ts` stamps `data-surface` and `.dark` on the preview iframe's `<html>`, mirroring `app.blade.php` and production CSS. Colours must come from semantic tokens (`bg-card`, `text-muted-foreground`, `border-border`, `text-brand`), never hardcoded hues like `bg-white dark:bg-zinc-900`.
 
@@ -47,8 +47,8 @@ export const Default = meta.story();
 
 Rules for Docs and Controls:
 
-- **`autodocs` is enabled globally** in `.storybook/preview.ts` (`docs.toc` and `docs.codePanel` are on). Only full-screen page harnesses (`recordPageMeta`, `ShowSeasonTree`) opt out with `tags: ['!autodocs']`.
-- **Always set `component:`** (and `subcomponents:` for multi-part groups) so Storybook 11's server-side `vue-component-meta` docgen generates accurate Props, Events, and Slots tables.
+- **`autodocs` is enabled globally** in `.storybook/preview.ts` (`docs.toc` and `docs.codePanel` are on). Docs previews share one `<html>`, so full-screen page harnesses (`recordPageMeta`, `ShowSeasonTree`) and stories that write state to it (Turtle loader) opt out with `tags: ['!autodocs']`.
+- **Set `component:`** whenever the story shows a Vue component (token sheets and Blade markup have none), and `subcomponents:` for multi-part groups, so Storybook 11's server-side `vue-component-meta` docgen generates accurate Props, Events, and Slots tables.
 - **Bind `args` instead of hardcoding `render: () => ...`.** Prefer default rendering (no `render` needed) or `render: args => ({ ... })` with layout wrappers in `decorators` so Controls update the story live.
 - **Don't duplicate stories just for dark mode.** Humans switch dark mode via the Theme toolbar. If a story needs an automated dark-mode axe contrast check in `npm run test:storybook`, tag it `tags: ['dark-check']` (hidden from sidebar and Docs, still executed by Vitest).
 - **Tag seasonal stories `tags: ['seasonal']`.** `.storybook/main.ts` excludes `seasonal` from the default sidebar filter so Advent stories stay tested and one click away without crowding daily work.
@@ -77,10 +77,10 @@ Mocks live in `resources/js/mocks/` — **not** in `.storybook/mocks/`: <!-- ref
 
 - `inertia.storybook.ts` — `usePage`, `router`, `useForm`, `useHttp` (uses `fn()` from `storybook/test` so it works in both `storybook dev` and `test:storybook`)
 - `withPageProps.ts` — `withPageProps(props)` decorator for per-story `$page.props` overrides across Canvas, Docs, and Vitest
-- `i18n.ts` — `trans`, `transChoice`, `$t`, `getActiveLanguage`, `loadLanguageAsync`, `i18nVue` (real Lithuanian translations from `lang/*.json`)
+- `i18n.ts` — `trans`, `transChoice`, `$t`, `getActiveLanguage`, `loadLanguageAsync`, `i18nVue` (real translations from `lang/*.json`; only the `lt` catalogue, so stories render in Lithuanian). Export anything new a component imports from `laravel-vue-i18n` here, or its story fails to resolve
 - `route.ts` — `route()` returning predictable mock URLs
 
-`.storybook/main.ts` and `vitest.config.ts` both alias `@inertiajs/vue3` → `resources/js/mocks/inertia.storybook.ts` and `laravel-vue-i18n` → `resources/js/mocks/i18n.ts`. Prefer `decorators: [withPageProps({ ... })]` over `beforeEach` because Docs mode does not run `beforeEach`.
+`.storybook/main.ts` and `vitest.config.ts` both alias `@inertiajs/vue3` → `resources/js/mocks/inertia.storybook.ts` and `laravel-vue-i18n` → `resources/js/mocks/i18n.ts`. The i18n alias is what renders real copy: `import { trans as $t }` shadows the global `$t`, so without it stories show raw keys. Use `decorators: [withPageProps({ ... })]` for page props; the mock is shared, so on a Docs page the last rendered story's props win.
 
 **Always import the full filename**: `@/mocks/inertia.storybook`, never `@/mocks/inertia`. <!-- ref-ignore -->
 
@@ -98,3 +98,5 @@ Mocks live in `resources/js/mocks/` — **not** in `.storybook/mocks/`: <!-- ref
 ./vendor/bin/sail npm run storybook:build  # verify production build + docgen
 ./vendor/bin/sail npm run test:storybook -- --run  # Chromium browser + a11y tests
 ```
+
+CI's `storybook-tests` job runs the last command and is non-blocking (`continue-on-error`). `js-tests` excludes the storybook project, so run it locally after changing stories. CI does not run `storybook:build`.

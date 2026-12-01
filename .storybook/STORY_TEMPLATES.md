@@ -117,9 +117,9 @@ export const DarkCheck = meta.story({
 
 - Uses `#storybook/preview` (`preview.meta` + `meta.story`).
 - Placed under `Shared/`, `Public/`, or `Admin/` with matching `globals.surface` pin.
-- Sets `component:` (and `subcomponents:` when showcasing sibling parts).
+- Sets `component:` when it shows a Vue component (and `subcomponents:` when showcasing sibling parts).
 - Uses `args` (and `argTypes` where helpful) so Controls update the rendered preview live.
-- Uses `withPageProps(...)` decorator instead of `beforeEach` for `$page.props`.
+- Uses the `withPageProps(...)` decorator for `$page.props`.
 - Uses `waitFor` / `findBy*` in `play` functions (never `setTimeout` sleeps or swallowed `catch` blocks).
 - Uses project viewport names (`phone`, `tablet`, `laptop`, `desktop`) via `globals.viewport`.
 - Uses `tags: ['dark-check']` for automated dark-mode a11y checks instead of cluttering the sidebar with `*Dark` duplicates.

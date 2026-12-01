@@ -163,3 +163,21 @@ export const CollectionDarkCheck = meta.story({
   globals: { surface: 'admin', theme: 'dark' },
   render: Collection.input.render,
 });
+
+export const LogoCutoutsDarkCheck = meta.story({
+  tags: ['dark-check'],
+  globals: { surface: 'admin', theme: 'dark' },
+  render: LogoCutouts.input.render,
+});
+
+export const MaterialsDarkCheck = meta.story({
+  tags: ['dark-check'],
+  globals: { surface: 'admin', theme: 'dark' },
+  render: Materials.input.render,
+});
+
+export const PremiumLooksDarkCheck = meta.story({
+  tags: ['dark-check'],
+  globals: { surface: 'admin', theme: 'dark' },
+  render: PremiumLooks.input.render,
+});
