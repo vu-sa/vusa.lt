@@ -1,5 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
-
+import preview from '#storybook/preview';
 import type { ImageData } from '@/Types/media';
 
 import MediaFrame from './MediaFrame.vue';
@@ -18,34 +17,39 @@ const image: ImageData = {
 };
 
 /**
- * A media library image: srcset from the shared conversions, the focal point as object-position.
- * Inside MediaFrame it fills the frame's ratio.
+ * A media library image: srcset from the shared conversions, focal point as object-position.
+ * Inside `MediaFrame` it fills the frame's aspect ratio.
  */
-const meta: Meta<typeof MediaImage> = {
-  title: 'Brand/MediaImage',
+const meta = preview.meta({
+  title: 'Shared/Brand/MediaImage',
   component: MediaImage,
-  tags: ['autodocs'],
+  subcomponents: { MediaFrame },
   parameters: { a11y: { test: 'error' } },
-  args: { image, sizes: '(min-width: 768px) 50vw, 100vw' },
-};
+  args: {
+    image,
+    sizes: '(min-width: 768px) 50vw, 100vw',
+  },
+});
 
 export default meta;
-type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default = meta.story();
 
-export const InFrame: Story = {
+export const InFrame = meta.story({
   render: args => ({
     components: { MediaFrame },
     setup: () => ({ args }),
     template: '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="4/3" :grayscale="false" /></div>',
   }),
-};
+});
 
-export const FocalPointAtTop: Story = {
+export const FocalPointAtTop = meta.story({
+  args: {
+    image: { ...image, focal_point: '50% 0%' },
+  },
   render: args => ({
     components: { MediaFrame },
-    setup: () => ({ args: { ...args, image: { ...image, focal_point: '50% 0%' } } }),
-    template: '<div class="max-w-md"><MediaFrame :image="args.image" ratio="16/9" :grayscale="false" /></div>',
+    setup: () => ({ args }),
+    template: '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="16/9" :grayscale="false" /></div>',
   }),
-};
+});

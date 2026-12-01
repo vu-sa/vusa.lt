@@ -1,22 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
-
-import { usePage } from '@/mocks/inertia.storybook';
-import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
+import preview from '#storybook/preview';
 import SiteFooter from '@/Components/Public/FullWidth/SiteFooter.vue';
 import MainNavigationMenuContent from '@/Components/Public/Nav/MainNavigationMenuContent.vue';
 import SecondMenu from '@/Components/Public/Nav/SecondMenu.vue';
+import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import { createBreadcrumbState } from '@/Composables/useBreadcrumbsUnified';
+import { withPageProps } from '@/mocks/withPageProps';
 
 import MainNavigation from './MainNavigation.vue';
 
-/**
- * The public chrome, migrated to the design system. This exists so the header, secondary bar,
- * mega menu, breadcrumbs and footer can be reviewed together and in both themes — they are the
- * one part of the site every page shares, and the one part no page-level story would cover.
- *
- * `mainNavigation` and `tenant` are shared Inertia props in production (GetNavigationForPublic
- * middleware and PublicController respectively), so they are stubbed here rather than passed in.
- */
 /** `NavItem.links` is an array of columns, each an array of links — not a flat list. */
 const navItem = (name: string, columns: unknown[][]) => ({ id: name, name, cols: columns.length, links: columns });
 
@@ -31,8 +22,6 @@ const link = (name: string, description?: string, extra: Record<string, unknown>
 });
 
 const pageProps = {
-  // `app.path` and `tenants` are what PadalinysSelector/useTenantOptions read; omitting them
-  // is what made the first version of this story throw rather than render.
   app: { locale: 'lt', subdomain: 'www', name: 'VU SA', url: 'http://www.vusa.test', path: 'lt' },
   tenants: [
     { id: 1, alias: 'vusa', shortname: 'VU SA', fullname: 'Vilniaus universiteto Studentų atstovybė', type: 'pagrindinis' },
@@ -76,7 +65,6 @@ const pageProps = {
     ]),
     navItem('Kontaktai', [[link('Centrinis biuras', 'Universiteto g. 3')]]),
   ],
-  // One column heading left without a `url` on purpose — renders as plain text, not a link.
   footerNavigation: [
     {
       id: 1,
@@ -107,51 +95,38 @@ const pageProps = {
   ],
 };
 
-const meta: Meta = {
+/**
+ * Shared public site chrome: header, secondary quick-links bar, mega menu panel, breadcrumbs, and
+ * footer. Review in both themes with the toolbar.
+ */
+const meta = preview.meta({
   title: 'Public/Chrome',
-  tags: ['autodocs'],
-  /**
-   * Applied as a decorator, not at module scope and not in `beforeEach`.
-   *
-   * Module scope is global: `usePage` is one shared mock across every story file in a run, so
-   * whichever file loaded last wins and these components render against another file's props.
-   * `beforeEach` fixes that for the test runner but does not run when Storybook renders a Docs
-   * page, which is why the Docs tab threw `path is undefined` from useTenantOptions. A decorator
-   * runs on every render path — canvas, docs and test alike.
-   */
-  decorators: [
-    (story) => {
-      usePage.mockImplementation(() => ({ props: pageProps }));
-
-      return story();
-    },
-  ],
-};
+  component: MainNavigation,
+  subcomponents: { SecondMenu, MainNavigationMenuContent, PublicBreadcrumbs, SiteFooter },
+  globals: { surface: 'public' },
+  decorators: [withPageProps(pageProps)],
+});
 
 export default meta;
-type Story = StoryObj;
 
-/**
- * The full header. It is `position: fixed` in production, so the story reserves height beneath
- * it rather than letting it overlap the next story on the docs page.
- */
-export const Header: Story = {
+/** Fixed header in production; wrapped with reserved height so it never overlaps adjacent docs blocks. */
+export const Header = meta.story({
   render: () => ({
     components: { MainNavigation },
     template: '<div class="relative min-h-64"><MainNavigation :is-theme-dark="false" /></div>',
   }),
-};
+});
 
-/** The tenant quick-links row. Sentence case on purpose — the primary nav is the uppercase one. */
-export const SecondaryBar: Story = {
+/** Tenant quick-links row (sentence case; primary nav stays uppercase). */
+export const SecondaryBar = meta.story({
   render: () => ({
     components: { SecondMenu },
     template: '<SecondMenu />',
   }),
-};
+});
 
-/** One mega-menu panel. The featured card stays fixed-dark in both themes by design. */
-export const MegaMenuPanel: Story = {
+/** Mega-menu panel; the featured card stays fixed-dark in both themes by design. */
+export const MegaMenuPanel = meta.story({
   render: () => ({
     components: { MainNavigationMenuContent },
     setup: () => ({
@@ -168,14 +143,12 @@ export const MegaMenuPanel: Story = {
         ],
       ]),
     }),
-    // `is-used-without-root` swaps the Reka NavigationMenuContent root for a plain div, so the
-    // panel can render outside a NavigationMenu — which is exactly what a story needs.
     template: '<div class="max-w-4xl border border-border"><MainNavigationMenuContent :item="item" is-used-without-root /></div>',
   }),
-};
+});
 
-/** Hairline trail. Rendered by PublicLayout above every page, so pages never draw their own. */
-export const Breadcrumbs: Story = {
+/** Hairline breadcrumb trail rendered by `PublicLayout` above every page. */
+export const Breadcrumbs = meta.story({
   render: () => ({
     components: { PublicBreadcrumbs },
     setup() {
@@ -190,11 +163,11 @@ export const Breadcrumbs: Story = {
     },
     template: '<div class="p-4"><PublicBreadcrumbs /></div>',
   }),
-};
+});
 
-export const Footer: Story = {
+export const Footer = meta.story({
   render: () => ({
     components: { SiteFooter },
     template: '<SiteFooter />',
   }),
-};
+});

@@ -1,20 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { computed } from 'vue';
 
-import { usePage } from '@/mocks/inertia.storybook';
+import preview from '#storybook/preview';
+import { withPageProps } from '@/mocks/withPageProps';
 import type { NewsItem } from '@/Types/contentParts';
 
 import NewsArticleLayout from './NewsArticleLayout.vue';
 import NewsCard from './NewsCard.vue';
 
-/**
- * The news article, end to end.
- *
- * This page is where the masthead is actually checked: jsdom resolves no stylesheet, so the
- * component test can only assert that `.band-masthead` is on the element — whether it reads as a
- * masthead is a question for the Theme toolbar. Switch it and confirm the band goes from the warm
- * tint on paper to the near-black `--ink` slab, and that the brand moves from red to amber with
- * the headline staying legible on both.
- */
 const pageProps = {
   app: { locale: 'lt', subdomain: 'www', name: 'VU SA', url: 'http://www.vusa.test', path: 'lt' },
   auth: { user: null, can: {} },
@@ -59,7 +51,7 @@ const related: NewsItem[] = [
   },
 ];
 
-const article = {
+const baseArticle = {
   id: 1,
   title: 'Pradedama kandidatų (-čių) į VU Senato studentų (-čių) atstovus (-es) registracija',
   short: '<p>VU SA skelbia studentų (-čių) atstovų (-ių) rinkimus į Vilniaus universiteto Senatą ir kviečia VU studentus (-es) kelti savo kandidatūras.</p>',
@@ -77,7 +69,7 @@ const article = {
     { id: 1, name: 'Rinkimai', alias: 'rinkimai' },
     { id: 2, name: 'Senatas', alias: 'senatas' },
   ],
-} as never;
+};
 
 const BODY = `
   <div class="rc-prose">
@@ -92,66 +84,71 @@ const BODY = `
   </div>
 `;
 
-const meta: Meta<typeof NewsArticleLayout> = {
-  title: 'Public/News',
-  component: NewsArticleLayout,
-  tags: ['autodocs'],
-  decorators: [
-    (story) => {
-      usePage.mockImplementation(() => ({ props: pageProps }));
-
-      return story();
-    },
-  ],
-};
-
-export default meta;
-type Story = StoryObj<typeof NewsArticleLayout>;
-
-function renderArticle(overrides: Record<string, unknown> = {}) {
-  return {
-    components: { NewsArticleLayout },
-    setup: () => ({ article, related, body: BODY, overrides }),
-    template: `
-      <NewsArticleLayout :article="article" :related-articles="related" v-bind="overrides">
-        <div v-html="body" />
-      </NewsArticleLayout>
-    `,
-  };
+interface ArticleStoryArgs {
+  otherLangURL: string;
+  minimal: boolean;
+  showRelated: boolean;
 }
 
-/** Everything on: tags, photo credit, reading time, highlights, related news. */
-export const Article: Story = { render: () => renderArticle() };
-
-/** With a counterpart in the other language, the switch joins the meta row as a hairline chip. */
-export const WithLanguageSwitch: Story = {
-  render: () => renderArticle({ otherLangURL: '/en/news/senate-elections' }),
-};
-
 /**
- * The sparse case, and the one most of the archive actually is: no tags, no photo credit.
- * Nothing should leave a gap where it used to be.
+ * Full public news article layout (`.band-masthead`, hero photo, reading-size control, highlights,
+ * related grid) plus `NewsCard` at both `lg` and `sm` sizes.
  */
-export const Minimal: Story = {
-  render: () => ({
+const meta = preview.type<{ args: ArticleStoryArgs }>().meta({
+  title: 'Public/News',
+  component: NewsArticleLayout,
+  subcomponents: { NewsCard },
+  globals: { surface: 'public' },
+  decorators: [withPageProps(pageProps)],
+  argTypes: {
+    otherLangURL: { control: 'text', description: 'URL of translated counterpart (shows language chip when set)' },
+    minimal: { control: 'boolean', description: 'Strip optional tags, photo credit, and highlights' },
+    showRelated: { control: 'boolean', description: 'Show related articles section at the bottom' },
+  },
+  args: {
+    otherLangURL: '',
+    minimal: false,
+    showRelated: true,
+  },
+  parameters: { controls: { include: ['otherLangURL', 'minimal', 'showRelated'] } },
+  render: args => ({
     components: { NewsArticleLayout },
-    setup: () => ({
-      article: { ...(article as Record<string, unknown>), tags: [], image_author: null, highlights: [] },
-      body: BODY,
-    }),
+    setup() {
+      const article = computed(() => (args.minimal
+        ? { ...baseArticle, tags: [], image_author: null, highlights: [] }
+        : baseArticle) as never);
+
+      return { args, article, related, body: BODY };
+    },
     template: `
-      <NewsArticleLayout :article="article">
+      <NewsArticleLayout
+        :article="article"
+        :related-articles="args.showRelated ? related : []"
+        :other-lang-u-r-l="args.otherLangURL || undefined"
+      >
         <div v-html="body" />
       </NewsArticleLayout>
     `,
   }),
-};
+});
 
-/**
- * The card at both sizes. `lg` is the one article a band leads with; `sm` is a cell in a grid of
- * many.
- */
-export const Cards: Story = {
+export default meta;
+
+/** Full article: tags, photo credit, reading time, highlights, and related news. */
+export const Article = meta.story();
+
+/** With a counterpart in the other language, the switch joins the meta row as a hairline chip. */
+export const WithLanguageSwitch = meta.story({
+  args: { otherLangURL: '/en/news/senate-elections' },
+});
+
+/** Sparse archive entry: no tags, photo credit, or highlights — leaves no empty gaps. */
+export const Minimal = meta.story({
+  args: { minimal: true, showRelated: false },
+});
+
+/** `NewsCard` at both sizes: `lg` leads a band; `sm` fills a multi-column grid. */
+export const Cards = meta.story({
   render: () => ({
     components: { NewsCard },
     setup: () => ({ related }),
@@ -166,4 +163,4 @@ export const Cards: Story = {
       </div>
     `,
   }),
-};
+});
