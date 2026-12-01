@@ -242,7 +242,7 @@ export const SeasonAndWeather: StoryObj<WeatherArgs> = {
         v-bind="base"
         :locked="false"
         :snow-cover="args.snowSettled / 100"
-        :weather="{ city: 'vilnius', snow: Number(args.snowfall), condition: Number(args.snowfall) > 0 ? 'snow' : (args.cloudCover > 30 ? 'cloudy' : 'clear'), cloudCover: args.cloudCover, wind: args.wind, isDay: true, temperature: -3 }"
+        :weather="{ city: 'vilnius', snow: Number(args.snowfall), condition: Number(args.snowfall) > 0 ? 'snow' : (args.cloudCover > 30 ? 'cloudy' : 'clear'), cloudCover: args.cloudCover, wind: args.wind, isDay: true, temperature: -3, feelsLike: -8 }"
       />
     `,
   }),

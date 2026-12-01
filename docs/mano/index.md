@@ -84,7 +84,7 @@ Papuošimai, žiemos fonas, bendra eglutė, advento kalendorius ir atrakinamos p
 
 ### Papuošimai ir žiemos fonas {#papuosimai}
 
-**Šventinės dekoracijos** papuošia Mano VU SA puslapius ir prisijungimą. **Žiemos fonas** – žiemos vaizdas už puslapio, kuriame sniegas krenta pagal pasirinkto miesto (Vilniaus, Kauno ar Šiaulių) orą; miestą galima pakeisti orų eilutėje Pradžioje arba eglutės puslapyje.
+**Šventinės dekoracijos** papuošia Mano VU SA puslapius ir prisijungimą. **Žiemos fonas** – žiemos vaizdas už puslapio, kuriame sniegas krenta pagal pasirinkto miesto (Vilniaus, Kauno ar Šiaulių) orą; miestą galima pakeisti orų eilutėje Pradžioje arba eglutės puslapyje. Rodomas stotyje išmatuotas oras (atnaujinamas kas valandą); paspaudus temperatūrą, rodoma jutiminė, ir pasirinkimas įsimenamas šioje naršyklėje. Duomenys: Lietuvos hidrometeorologijos tarnyba (meteo.lt).
 
 Formose ir darbo lentose (pvz., redaguojant naujieną) sniegas ir žaisliukai nerodomi, lieka tik dangus.
 
@@ -124,4 +124,4 @@ Jei turi neatliktų užduočių **Pranešti apie veiklą**, prie užrakintų puo
 - Kad puslapis telpa telefone, planšetėje ir kompiuteryje (390, 820, 1180 ir 1440 px pločio ekranuose,
   šviesia ir tamsia tema), tikrina `AdminHomeLayoutTest`.
 - Žiemos šventės: datos ir jungiklis – `SeasonSettings`, sezono būsena – `App\Support\Season`; eglutės
-  gyvas vaizdas eina per Reverb kanalą `season-tree.{metai}`, orai – Open-Meteo (talpinama 15 min.).
+  gyvas vaizdas eina per Reverb kanalą `season-tree.{metai}`, orai – `CityWeather`, meteo.lt stočių stebėjimai (talpinama 10 min., vienu metu viena užklausa miestui).

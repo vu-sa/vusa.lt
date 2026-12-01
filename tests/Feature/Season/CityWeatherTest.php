@@ -8,30 +8,75 @@ use Illuminate\Support\Facades\Http;
 
 pest()->use(RefreshDatabase::class);
 
-test('heavy snow, cloud cover and the wind are read from the current weather', function (): void {
-    Http::fake(['api.open-meteo.com/*' => Http::response(['current' => [
-        'weather_code' => 75, 'cloud_cover' => 87.4, 'wind_speed_10m' => 6.34, 'is_day' => 0, 'temperature_2m' => -4.2,
-    ]])]);
+beforeEach(function (): void {
+    $this->travelTo('2026-12-10 12:20:00 UTC');
+});
+
+/** @param  array<string, mixed>  $overrides */
+function observation(string $time = '2026-12-10 12:00:00', array $overrides = []): array
+{
+    return [
+        'observationTimeUtc' => $time, 'airTemperature' => -4.2, 'feelsLikeTemperature' => -8.84, 'windSpeed' => 6.34,
+        'cloudCover' => 88, 'conditionCode' => 'cloudy', ...$overrides,
+    ];
+}
+
+function fakeObservations(array ...$observations): void
+{
+    Http::fake(['api.meteo.lt/*' => Http::response(['observations' => $observations])]);
+}
+
+test('the newest station observation is the current weather', function (): void {
+    fakeObservations(
+        observation('2026-12-10 12:00:00', ['conditionCode' => 'heavy-snow']),
+        observation('2026-12-10 11:00:00', ['airTemperature' => 3]),
+    );
 
     expect(app(CityWeather::class)->current())->toBe([
-        'city' => 'vilnius', 'snow' => 3, 'condition' => 'snow', 'cloudCover' => 87, 'wind' => 6.3, 'isDay' => false, 'temperature' => -4.2,
+        'city' => 'vilnius', 'snow' => 3, 'condition' => 'snow', 'cloudCover' => 88,
+        'wind' => 6.3, 'isDay' => true, 'temperature' => -4.2, 'feelsLike' => -8.8,
     ]);
 });
 
-test('each city is looked up at its own coordinates and cached apart', function (): void {
-    Http::fake(['api.open-meteo.com/*' => Http::response(['current' => ['weather_code' => 3, 'cloud_cover' => 100, 'wind_speed_10m' => 1, 'is_day' => 1, 'temperature_2m' => 2]])]);
+test('station conditions map to what the page names', function (?string $code, string $condition, int $snow): void {
+    fakeObservations(observation(overrides: ['conditionCode' => $code]));
 
+    expect(app(CityWeather::class)->current())->condition->toBe($condition)->snow->toBe($snow);
+})->with([
+    ['clear', 'clear', 0], ['partly-cloudy', 'clear', 0], ['variable-cloudiness', 'cloudy', 0],
+    ['cloudy-with-sunny-intervals', 'cloudy', 0], ['fog', 'fog', 0], ['light-rain', 'rain', 0], ['sleet', 'rain', 0],
+    ['light-snow', 'snow', 1], ['snow-showers', 'snow', 2], ['heavy-snow', 'snow', 3], [null, 'cloudy', 0],
+]);
+
+test('a station silent for hours, or without a temperature, has no current weather', function (array $observation): void {
+    fakeObservations($observation);
+
+    expect(app(CityWeather::class)->current())->toBeNull();
+})->with([
+    'silent' => [fn () => observation('2026-12-10 08:00:00')],
+    'no temperature' => [fn () => observation(overrides: ['airTemperature' => null])],
+]);
+
+test('it is night after sunset', function (): void {
+    $this->travelTo('2026-12-10 17:20:00 UTC');
+    fakeObservations(observation('2026-12-10 17:00:00'));
+
+    expect(app(CityWeather::class)->current())->isDay->toBeFalse();
+});
+
+test('each city is looked up at its own station, once per cache window', function (): void {
+    fakeObservations(observation());
     $weather = app(CityWeather::class);
 
-    expect($weather->current('kaunas'))->city->toBe('kaunas')->condition->toBe('cloudy')
+    expect($weather->current('kaunas'))->city->toBe('kaunas')
+        ->and($weather->current('siauliai'))->city->toBe('siauliai')
         ->and($weather->current('siauliai'))->city->toBe('siauliai');
-    Http::assertSent(fn (Request $request) => str_contains($request->url(), 'latitude=55.9349'));
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), 'stations/siauliu-ams/'));
     Http::assertSentCount(2);
 });
 
 test('a failed lookup gives no weather and is not retried until the cache window ends', function (): void {
-    Http::fake(['api.open-meteo.com/*' => Http::response('', 500)]);
-
+    Http::fake(['api.meteo.lt/*' => Http::response('', 500)]);
     $weather = app(CityWeather::class);
 
     expect($weather->current())->toBeNull()
@@ -40,11 +85,12 @@ test('a failed lookup gives no weather and is not retried until the cache window
 });
 
 test('signed-in people can ask for a VU city\'s weather, and only those cities', function (): void {
-    Http::fake(['api.open-meteo.com/*' => Http::response(['current' => ['weather_code' => 0, 'cloud_cover' => 5, 'wind_speed_10m' => 2, 'is_day' => 1, 'temperature_2m' => 1]])]);
+    fakeObservations(observation(overrides: ['conditionCode' => 'clear']));
     $user = makeUser(Tenant::query()->first());
 
     $this->actingAs($user)->getJson(route('api.v1.admin.seasonTree.weather', ['city' => 'kaunas']))
-        ->assertOk()->assertJsonPath('data.city', 'kaunas')->assertJsonPath('data.condition', 'clear');
+        ->assertOk()->assertJsonPath('data.city', 'kaunas')->assertJsonPath('data.condition', 'clear')
+        ->assertJsonPath('data.feelsLike', -8.8);
     $this->actingAs($user)->getJson(route('api.v1.admin.seasonTree.weather', ['city' => 'riga']))->assertUnprocessable();
 });
 

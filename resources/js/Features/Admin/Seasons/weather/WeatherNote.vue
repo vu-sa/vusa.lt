@@ -24,7 +24,20 @@
       </DropdownMenuContent>
     </DropdownMenu>
     <template v-if="weather">
-      <span class="whitespace-nowrap" :aria-label="$t('season.tree.weather_label')">· {{ temperature }}°</span>
+      <span v-if="hasFeelsLike" class="whitespace-nowrap">·&#32;<button
+          type="button"
+          :class="[
+            'relative cursor-pointer underline decoration-dotted underline-offset-2 hover:text-foreground',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+            'pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-3.5',
+          ]"
+          :title="$t(feelsLikeShown ? 'season.tree.weather_show_measured' : 'season.tree.weather_show_feels_like')"
+          data-slot="weather-temperature"
+          @click="mode = feelsLikeShown ? 'measured' : 'feels-like'"
+        >
+          {{ feelsLikeShown ? $t('season.tree.weather_feels_like', { temperature }) : `${temperature}°` }}
+        </button></span>
+      <span v-else class="whitespace-nowrap" :aria-label="$t('season.tree.weather_label')" data-slot="weather-temperature">· {{ temperature }}°</span>
       <!-- `stacked` (narrow corners): below md the sky and wind take their own line, without a leading dot. -->
       <span v-if="weather.condition || weather.wind >= 1" :class="stacked ? 'max-md:basis-full' : undefined">
         <template v-if="weather.condition">
@@ -34,6 +47,8 @@
           <span :class="stacked && !weather.condition ? 'max-md:hidden' : undefined">&#32;· </span><span class="whitespace-nowrap">{{ $t('season.tree.weather_wind', { speed: String(Math.round(weather.wind)) }) }}</span>
         </template>
       </span>
+      <!-- A phone's corner has no room for it; the page shows it elsewhere there. -->
+      <WeatherSource v-if="attribution" class="basis-full max-md:hidden" />
     </template>
   </div>
 </template>
@@ -41,6 +56,7 @@
 <script setup lang="ts">
 import { ChevronDown, Cloud, CloudFog, CloudRain, Moon, Snowflake, Sun } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { useStorage } from '@vueuse/core';
 import { computed } from 'vue';
 
 import {
@@ -52,12 +68,15 @@ import {
 } from '@/Components/ui/dropdown-menu';
 
 import { SEASON_CITIES, type SeasonCity, type SeasonWeather } from './types';
+import WeatherSource from './WeatherSource.vue';
 
 const props = defineProps<{
   city: SeasonCity;
   weather: SeasonWeather | null;
   /** In a narrow corner: on small screens the details go under the city. */
   stacked?: boolean;
+  /** Names the data source under the weather from md up (the Eglutė page). */
+  attribution?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -74,6 +93,12 @@ const icon = computed(() => {
   }
 });
 
+/** Kept in this browser, like the city. */
+const mode = useStorage<'measured' | 'feels-like'>('vusa-season-temperature', 'measured');
+const hasFeelsLike = computed(() => typeof props.weather?.feelsLike === 'number');
+const feelsLikeShown = computed(() => hasFeelsLike.value && mode.value === 'feels-like');
+const degrees = computed(() => (feelsLikeShown.value ? props.weather?.feelsLike : props.weather?.temperature) ?? 0);
+
 // A true minus sign reads better than a hyphen at this size.
-const temperature = computed(() => String(Math.round(props.weather?.temperature ?? 0)).replace('-', '−'));
+const temperature = computed(() => String(Math.round(degrees.value)).replace('-', '−'));
 </script>

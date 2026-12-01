@@ -1,9 +1,34 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 
 import WeatherNote from '../WeatherNote.vue';
 
 describe('WeatherNote', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('switches to the feels-like temperature on click and remembers it', async () => {
+    const weather = { snow: 0, wind: 0, isDay: true, temperature: -4.5, feelsLike: -8.8 };
+    const mountNote = () => mount(WeatherNote, { props: { city: 'vilnius', weather } });
+    const wrapper = mountNote();
+    const temperature = wrapper.get('[data-slot="weather-temperature"]');
+
+    expect(temperature.text()).not.toContain('season.tree.weather_feels_like');
+    await temperature.trigger('click');
+    expect(temperature.text()).toContain('season.tree.weather_feels_like');
+    expect(mountNote().get('[data-slot="weather-temperature"]').text()).toContain('season.tree.weather_feels_like');
+
+    await temperature.trigger('click');
+    expect(temperature.text()).not.toContain('season.tree.weather_feels_like');
+  });
+
+  it('shows the measured temperature when the station reports no feels-like one', () => {
+    localStorage.setItem('vusa-season-temperature', 'feels-like');
+    const wrapper = mount(WeatherNote, { props: { city: 'vilnius', weather: { snow: 0, wind: 0, isDay: true, temperature: -4.6, feelsLike: null } } });
+
+    expect(wrapper.find('button[data-slot="weather-temperature"]').exists()).toBe(false);
+    expect(wrapper.get('[data-slot="weather-temperature"]').text()).toContain('−5°');
+  });
+
   it('names the chosen city, then the temperature, condition and wind', () => {
     const text = mount(WeatherNote, {
       props: { city: 'kaunas', weather: { city: 'kaunas', snow: 2, condition: 'snow', cloudCover: 90, wind: 5.6, isDay: true, temperature: -3.4 } },
@@ -25,5 +50,13 @@ describe('WeatherNote', () => {
     const wrapper = mount(WeatherNote, { props: { city: 'siauliai', weather: null } });
 
     expect(wrapper.find('[data-slot="weather-city"]').text()).toContain('season.tree.city_siauliai');
+  });
+
+  it('names the data source only where asked to', () => {
+    const weather = { snow: 0, wind: 0, isDay: true, temperature: 1 };
+    const source = (attribution: boolean) => mount(WeatherNote, { props: { city: 'vilnius', weather, attribution } }).find('[data-slot="weather-source"]');
+
+    expect(source(true).attributes('href')).toBe('https://api.meteo.lt/');
+    expect(source(false).exists()).toBe(false);
   });
 });

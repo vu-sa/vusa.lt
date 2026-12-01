@@ -6,7 +6,7 @@ import { apiRequest } from '@/Composables/useApi';
 import { SEASON_CITIES, type SeasonCity, type SeasonWeather } from './types';
 
 /** Matches the server's cache window; asking more often would only return the same answer. */
-const REFRESH_MS = 15 * 60 * 1000;
+const REFRESH_MS = 10 * 60 * 1000;
 
 const stored = useStorage<SeasonCity>('vusa-season-tree-city', 'vilnius');
 const city = ref<SeasonCity>(SEASON_CITIES.includes(stored.value) ? stored.value : 'vilnius');
