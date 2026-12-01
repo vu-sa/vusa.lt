@@ -42,14 +42,14 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, User> $users
  * @property-read int|null $tenants_count
  *
- * @method static \Database\Factories\TaskFactory factory($count = null, $state = [])
  * @method static Builder<static>|Task cancelledAgenda()
- * @method static Builder<static>|Task fromPastTermOf(User $user)
+ * @method static \Database\Factories\TaskFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Task fromPastTermOf(\App\Models\User $user)
  * @method static Builder<static>|Task inTenants(array $tenantIds, array $taskableTenantIds)
  * @method static Builder<static>|Task incomplete()
  * @method static Builder<static>|Task newModelQuery()
  * @method static Builder<static>|Task newQuery()
- * @method static Builder<static>|Task notFromPastTermOf(User $user)
+ * @method static Builder<static>|Task notFromPastTermOf(\App\Models\User $user)
  * @method static Builder<static>|Task query()
  * @method static Builder<static>|Task withListingRelations()
  *

@@ -364,11 +364,10 @@ test('record completion replies name incomplete meetings and cannot confirm unfi
     $completeChoice = collect($config['choices'] ?? [])->firstWhere('value', 'complete');
     expect($completeChoice['disabled'])->toBeTrue()
         ->and($completeChoice['disabledReason'])->toBe(__('activity_requests.complete_locked_hint', ['count' => 1]))
-        ->and($config['refreshUrl'])->not->toBeNull();
-    expect($notification->primaryAction()['label'])->toBe(__('activity_requests.edit_records'))
+        ->and($config['refreshUrl'])->not->toBeNull()
+        ->and($notification->primaryAction()['label'])->toBe(__('activity_requests.edit_records'))
         ->and($notification->secondaryAction())->toBeNull()
-        ->and((string) $mail->render())->toContain(__('activity_requests.open_request'), route('meetings.show', $meeting))
-        ->not->toContain(__('activity_requests.complete'), __('notifications.action_register_meeting'), __('notifications.action_report_activity'));
+        ->and((string) $mail->render())->toContain(__('activity_requests.open_request'), route('meetings.show', $meeting))->not->toContain(__('activity_requests.complete'), __('notifications.action_register_meeting'), __('notifications.action_report_activity'));
     $this->post($this->activityRequest->submitUrl(), ['answer' => 'complete'])->assertSessionHasErrors('answer');
     expect($this->activityRequest->fresh()->isOpen())->toBeTrue()->and(InstitutionCheckIn::query()->count())->toBe(0);
 });

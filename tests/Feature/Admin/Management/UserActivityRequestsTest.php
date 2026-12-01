@@ -218,6 +218,6 @@ test('open missing-meetings requests expose incomplete meeting counts in home su
     $meeting->agendaItems()->create(['title' => ['lt' => 'Informacinis'], 'type' => 'informational', 'order' => 1]);
 
     expect($this->history->activeSummary($this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(0)
-        ->and($this->history->history($this->recipient, $this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(0);
-    expect($missing->fresh()->isOpen())->toBeTrue();
+        ->and($this->history->history($this->recipient, $this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(0)
+        ->and($missing->fresh()->isOpen())->toBeTrue();
 });

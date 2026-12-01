@@ -45,9 +45,7 @@ class CityWeather
 
         $cached = Cache::get($key);
 
-        if ($cached === null) {
-            $cached = $this->refresh($key, $city);
-        }
+        $cached ??= $this->refresh($key, $city);
 
         return is_array($cached) ? $cached : null;
     }
