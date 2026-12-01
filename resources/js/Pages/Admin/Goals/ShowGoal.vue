@@ -14,10 +14,15 @@
     @action="handleAction"
   >
     <template v-if="goal.responsible_duty" #fact-duty>
-      <Link :href="route('duties.show', goal.responsible_duty.id)" class="hover:underline">
-        <InflectedDutyName :name="goal.responsible_duty.name" />
-      </Link>
-      <span v-if="goal.responsible_duty.holders.length"> · {{ goal.responsible_duty.holders.join(' · ') }}</span>
+      <span
+        class="block truncate"
+        :title="[goal.responsible_duty.name, ...goal.responsible_duty.holders].join(' · ')"
+      >
+        <Link :href="route('duties.show', goal.responsible_duty.id)" class="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
+          <InflectedDutyName :name="goal.responsible_duty.name" />
+        </Link>
+        <span v-if="goal.responsible_duty.holders.length"> · {{ goal.responsible_duty.holders.join(' · ') }}</span>
+      </span>
     </template>
 
     <template #veiksmai>

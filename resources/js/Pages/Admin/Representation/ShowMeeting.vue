@@ -18,15 +18,19 @@
     </template>
 
     <template #fact-institution>
-      <div v-if="meeting.institutions?.length" class="flex flex-wrap gap-x-1">
-        <template v-for="(institution, index) in meeting.institutions" :key="institution.id">
-          <span v-if="index" aria-hidden="true">·</span>
-          <span v-if="readOnly">{{ institution.name }}</span>
-          <Link v-else :href="route('institutions.show', institution.id)" class="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
+      <div v-if="meeting.institutions?.length" class="flex min-w-0 flex-col gap-0.5">
+        <div v-for="institution in meeting.institutions" :key="institution.id" class="flex min-w-0 items-center gap-1.5">
+          <span v-if="readOnly" class="min-w-0 truncate" :title="institution.name ?? undefined">{{ institution.name }}</span>
+          <Link
+            v-else
+            :href="route('institutions.show', institution.id)"
+            class="min-w-0 truncate text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+            :title="institution.name ?? undefined"
+          >
             {{ institution.name }}
           </Link>
-          <InactiveInstitutionBadge :active="institution.is_active" />
-        </template>
+          <InactiveInstitutionBadge :active="institution.is_active" class="shrink-0" />
+        </div>
       </div>
       <span v-else>{{ $t('Be institucijos') }}</span>
     </template>
@@ -62,18 +66,12 @@
     </template>
 
     <template #fact-after-meeting>
-      <div v-if="isPastMeeting" class="space-y-0.5 text-xs font-normal">
-        <component
-          :is="canUploadFiles && !document.uploaded ? 'button' : 'p'"
+      <div class="space-y-0.5 text-xs font-normal">
+        <p
           v-for="document in documentStatuses"
           :key="document.key"
-          :type="canUploadFiles && !document.uploaded ? 'button' : undefined"
-          :class="[
-            'flex items-start gap-1.5 text-left',
-            canUploadFiles && !document.uploaded && 'underline decoration-border underline-offset-4 hover:decoration-foreground pointer-coarse:min-h-11 pointer-coarse:items-center',
-          ]"
+          class="flex items-start gap-1.5 text-left"
           :data-status-role="document.uploaded ? 'success' : 'attention'"
-          @click="canUploadFiles && !document.uploaded && openFilesUpload(document.fileType)"
         >
           <component
             :is="document.uploaded ? CircleCheck : CircleDashed"
@@ -82,9 +80,8 @@
           />
           <span>{{ document.label }}</span>
           <span class="sr-only">{{ document.state }}</span>
-        </component>
+        </p>
       </div>
-      <span v-else>{{ $t('meetings.record.not_yet') }}</span>
     </template>
 
     <template #alert>
@@ -92,6 +89,10 @@
         :actions="completion.missingActions"
         @select="handleMissingAction"
       />
+    </template>
+
+    <template v-if="nextActions.length" #next-actions>
+      <RecordNextActions :actions="nextActions" />
     </template>
 
     <template #agenda>
@@ -215,7 +216,7 @@ import { ref, computed, watch, onMounted, defineAsyncComponent, nextTick } from 
 import { Link, router, WhenVisible } from '@inertiajs/vue3';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { CalendarPlus, CalendarX, CircleCheck, CircleDashed, Copy, Edit, Globe, Link2, Plus, Trash2 } from '@lucide/vue';
+import { CalendarPlus, CalendarX, CircleCheck, CircleDashed, Copy, Edit, Globe, Link2, Plus, Trash2, Upload } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { preferredScrollBehavior } from '@/Composables/useAccessibilityPreferences';
@@ -245,6 +246,7 @@ import AnnounceMeetingDialog from '@/Components/Meetings/AnnounceMeetingDialog.v
 import MeetingPublicVisibilityDialog from '@/Components/Meetings/MeetingPublicVisibilityDialog.vue';
 import { isShownPublicly, meetingVisibilityLabel, type MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
+import RecordNextActions, { type RecordNextAction } from '@/Components/Patterns/RecordNextActions.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import MeetingDocumentsPanel from '@/Components/Meetings/MeetingDocumentsPanel.vue';
 import { FileableFilesPanel, type DocumentFolderRow } from '@/Components/Files';
@@ -448,6 +450,16 @@ watch(currentTab, (newTab) => {
   storedTab.value = newTab;
 });
 
+const nextActions = computed<RecordNextAction[]>(() => (isPastMeeting.value && !hasProtocol.value && canUploadFiles.value
+  ? [{
+      key: 'upload-protocol',
+      label: $t('meetings.record.upload_protocol'),
+      icon: Upload,
+      tone: 'attention',
+      run: () => { void openFilesUpload('Protokolai'); },
+    }]
+  : []));
+
 const recordFacts = computed<RecordFact[]>(() => [
   {
     key: 'status',
@@ -456,11 +468,21 @@ const recordFacts = computed<RecordFact[]>(() => [
   },
   {
     key: 'visibility',
+    group: 'status',
     label: $t('Matomumas'),
     labelIcon: Globe,
-    surfaceClass: isShownPublicly(props.publicVisibility) ? 'bg-status-success-surface' : 'bg-status-neutral-surface',
+    tone: isShownPublicly(props.publicVisibility) ? 'success' : 'neutral',
     value: meetingVisibilityLabel(props.publicVisibility),
   },
+  // Upcoming meetings have no post-meeting paperwork yet; editors missing a protocol get an action below instead.
+  ...(isPastMeeting.value && (hasProtocol.value || !canUploadFiles.value)
+    ? [{
+        key: 'after-meeting',
+        group: 'status' as const,
+        label: $t('meetings.record.after_meeting'),
+        tone: hasProtocol.value ? ('success' as const) : ('attention' as const),
+      }]
+    : []),
   {
     key: 'time',
     label: $t('Laikas'),
@@ -471,10 +493,6 @@ const recordFacts = computed<RecordFact[]>(() => [
     label: $t('Institucija'),
   },
   { key: 'people', label: $t('Atstovai') },
-  {
-    key: 'after-meeting',
-    label: $t('meetings.record.after_meeting'),
-  },
 ]);
 
 const primaryAction = computed<RecordAction | undefined>(() => {

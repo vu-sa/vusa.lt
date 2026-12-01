@@ -13,7 +13,7 @@
     <template #alert>
       <div
         v-if="permissions.can_update_status || permissions.can_assign || permissions.can_manage_involved"
-        class="flex flex-wrap items-center gap-3 border border-border bg-card p-3"
+        class="flex flex-wrap items-center gap-3 rounded-lg border border-border/80 bg-card/60 p-3 backdrop-blur-sm [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none"
       >
         <label v-if="permissions.can_update_status" class="flex items-center gap-2 text-sm font-medium">
           {{ $t('Būsena') }}

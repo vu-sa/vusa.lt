@@ -29,7 +29,7 @@
         <!-- The one place an overdue return is mentioned: it does not stop anyone reserving. -->
         <div
           v-if="overdueLoans.length > 0"
-          class="flex items-start gap-3 border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-sm"
+          class="flex items-start gap-3 rounded-lg border border-status-attention-border border-l-2 border-l-status-attention bg-status-attention-surface/75 px-4 py-3 text-sm backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface [.a11y-contrast_&]:backdrop-blur-none"
           data-testid="resource-overdue-alert"
         >
           <Clock class="mt-0.5 size-4 shrink-0 text-status-attention" aria-hidden="true" />
@@ -255,10 +255,10 @@ const status = computed<StatusPresentation | undefined>(() => {
 
 const facts = computed<RecordFact[]>(() => {
   const list: RecordFact[] = [
-    // A status (not reservable, all out) rides on the availability it explains.
+    // A status (not reservable, all out) rides on the availability it explains; keep availability anchored left either way.
     status.value
-      ? { key: 'available', label: $t('reservations.resource.available_now'), status: status.value, detail: `${props.availableNow} / ${props.resource.capacity}` }
-      : { key: 'available', label: $t('reservations.resource.available_now'), value: `${props.availableNow} / ${props.resource.capacity}` },
+      ? { key: 'available', group: 'status', label: $t('reservations.resource.available_now'), status: status.value, detail: `${props.availableNow} / ${props.resource.capacity}` }
+      : { key: 'available', group: 'status', label: $t('reservations.resource.available_now'), value: `${props.availableNow} / ${props.resource.capacity}` },
   ];
 
   if (props.resource.tenant) {

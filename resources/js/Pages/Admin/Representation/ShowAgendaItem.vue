@@ -101,13 +101,13 @@
 
     <template #fact-institution>
       <span v-if="!institutions.length">—</span>
-      <span v-else class="flex min-w-0 flex-col gap-1">
+      <span v-else class="flex min-w-0 flex-col gap-0.5">
         <template v-for="institution in institutions" :key="institution.id">
-          <span v-if="readOnly" class="line-clamp-2 break-words" :title="institution.name">{{ institution.name }}</span>
+          <span v-if="readOnly" class="block truncate" :title="institution.name">{{ institution.name }}</span>
           <Link
             v-else
             :href="route('institutions.show', institution.id)"
-            :class="[LINK_CLASS, 'line-clamp-2 break-words']"
+            :class="[LINK_CLASS, 'block truncate']"
             :title="institution.name"
           >
             {{ institution.name }}
@@ -162,7 +162,7 @@
     </template>
 
     <template v-if="canUpdate" #next-actions>
-      <RecordNextActions :actions="nextActions" />
+      <RecordNextActions :actions="nextActions" :fill="fillActions" />
     </template>
 
     <template #item>
@@ -300,7 +300,7 @@ import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provi
 import { Deferred, Link, router, useForm } from '@inertiajs/vue3';
 import { useClipboard, useMediaQuery } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { AlertCircle, Check, CircleDashed, Copy, ExternalLink, FileText, Globe, Link2, Loader2, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2 } from '@lucide/vue';
+import { AlertCircle, Check, CircleDashed, Clock, Copy, ExternalLink, FileText, Globe, Link2, Loader2, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2 } from '@lucide/vue';
 
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
@@ -406,12 +406,12 @@ const votesSheetOpen = ref(false);
 const notesOpen = ref(false);
 const deleteOpen = ref(false);
 const problemSheetOpen = ref(false);
-const sheetFocusField = ref<'description' | 'student_position' | null>(null);
+const sheetFocusField = ref<'description' | 'student_position' | 'time' | null>(null);
 const emptyProblemAction = computed(() => canUpdate.value
   ? { label: $t('Susieti problemą'), icon: getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon, run: () => { problemSheetOpen.value = true; } }
   : undefined);
 
-const fillAction = (field: 'description' | 'student_position', label: string) => (canUpdate.value
+const fillAction = (field: 'description' | 'student_position' | 'time', label: string) => (canUpdate.value
   ? {
       label,
       run: () => {
@@ -492,7 +492,7 @@ const timeRange = computed(() => [form.start_time, form.end_time].filter(Boolean
 const recordFacts = computed<RecordFact[]>(() => {
   if (props.isRedacted) {
     return [
-      { key: 'visibility', label: $t('Matomumas') },
+      { key: 'visibility', group: 'status', label: $t('Matomumas'), tone: 'neutral' },
       { key: 'meeting', label: $t('meetings.item.meeting') },
     ];
   }
@@ -502,13 +502,15 @@ const recordFacts = computed<RecordFact[]>(() => {
     { key: 'status', label: $t('Būsena'), status: status.value },
     {
       key: 'visibility',
+      group: 'status',
       label: $t('Matomumas'),
       labelIcon: Globe,
-      surfaceClass: isShownPublicly(props.publicVisibility) && !form.is_private ? 'bg-status-success-surface' : 'bg-status-neutral-surface',
+      tone: isShownPublicly(props.publicVisibility) && !form.is_private ? 'success' : 'neutral',
     },
     { key: 'institution', label: $t('meetings.item.institution') },
     { key: 'meeting', label: $t('meetings.item.meeting') },
-    { key: 'time', label: $t('meetings.item.time'), value: timeRange.value || '—' },
+    // Only show time when set; editors can add it via the fill-in action below.
+    ...(timeRange.value ? [{ key: 'time', label: $t('meetings.item.time'), value: timeRange.value }] : []),
     // Only a question the reps raised says something; "—" on every other item was noise.
     ...(form.brought_by_students
       ? [{ key: 'raised-by', label: $t('meetings.item.raised_by'), value: $t('meetings.item.raised_by_students') }]
@@ -530,6 +532,18 @@ const nextActions = computed<RecordNextAction[]>(() => [{
   attention: !form.type,
   run: () => { typeDialogOpen.value = true; },
 }]);
+
+const fillActions = computed<RecordNextAction[]>(() => (!timeRange.value && canUpdate.value
+  ? [{
+      key: 'time',
+      label: $t('meetings.item.time_add'),
+      icon: Clock,
+      run: () => {
+        sheetFocusField.value = 'time';
+        sheetOpen.value = true;
+      },
+    }]
+  : []));
 
 const itemHref = (id: string) => route('agendaItems.show', { agendaItem: id });
 

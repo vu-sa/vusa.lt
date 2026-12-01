@@ -208,7 +208,7 @@ describe('ShowMeeting.vue', () => {
       representatives: [makeRepresentative()],
     });
 
-    const peopleFact = wrapper.findAll('dl > div')[4];
+    const peopleFact = wrapper.get('[data-fact="people"]');
 
     expect(peopleFact.find('dt').text()).toBe('Atstovai');
     expect(peopleFact.find('[data-slot="users-fact-list"]').text()).toContain('Jonas Jonaitis');
@@ -219,13 +219,13 @@ describe('ShowMeeting.vue', () => {
   it('keeps the expandable avatar group for multiple representatives', () => {
     const peopleFact = createWrapper({
       representatives: [makeRepresentative(), makeRepresentative({ id: 'u2', name: 'Rūta Petraitė' })],
-    }).findAll('dl > div')[4];
+    }).get('[data-fact="people"]');
 
     expect(peopleFact.find('[data-testid="users-avatar-group"]').attributes('data-user-ids')).toBe('u1,u2');
   });
 
   it('shows an empty people fact when there are no representatives', () => {
-    expect(createWrapper().findAll('dl > div')[4].find('dd').text()).toBe('—');
+    expect(createWrapper().get('[data-fact="people"] dd').text()).toBe('—');
   });
 
   it('renders a trigger for each tab, with the agenda item count', () => {
@@ -424,7 +424,7 @@ describe('ShowMeeting.vue', () => {
 
   it('leads the facts with the completion status, toned in its role, instead of a title badge', () => {
     const wrapper = createWrapper({ completion: { status: 'incomplete', missingActions: [] } });
-    const first = wrapper.find('dl > div');
+    const first = wrapper.get('[data-fact="status"]');
 
     expect(first.find('dt').text()).toBe('Būsena');
     expect(first.attributes('data-status-role')).toBe('attention');
@@ -432,56 +432,60 @@ describe('ShowMeeting.vue', () => {
     expect(wrapper.find('header [data-slot="status-badge"]').exists()).toBe(false);
   });
 
-  it('links each institution fact to the institution page instead of repeating it under the title', () => {
+  it('links each institution fact to the institution page with truncation instead of repeating it under the title', () => {
     const wrapper = createWrapper({
       meeting: { ...baseMeeting, institutions: [makeInstitution({ id: 'i1', name: 'VU SA MIF' })] },
     });
 
-    const link = wrapper.findAll('a').find(anchor => anchor.text() === 'VU SA MIF');
+    const link = wrapper.get('[data-fact="institution"] a');
 
-    expect(link?.attributes('href')).toContain('institutions.show');
+    expect(link.text()).toBe('VU SA MIF');
+    expect(link.attributes('href')).toContain('institutions.show');
+    expect(link.attributes('title')).toBe('VU SA MIF');
+    expect(link.classes()).toContain('truncate');
     expect(wrapper.find('[data-slot="record-title"]').text()).not.toContain('10:00');
   });
 
-  it('shows a far meeting as its date and Vilnius clock time after visibility', () => {
-    const facts = createWrapper().findAll('dl > div');
+  it('shows a far meeting as its date and Vilnius clock time in the metadata group', () => {
+    const time = createWrapper().get('[data-fact="time"]');
 
-    expect(facts[2].find('dt').text()).toBe('Laikas');
-    expect(facts[2].find('dd').text()).toBe('2026-03-04 · 12:00');
+    expect(time.find('dt').text()).toBe('Laikas');
+    expect(time.find('dd').text()).toBe('2026-03-04 · 12:00');
   });
 
   it('shows a near meeting relative to now', () => {
     const startTime = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
-    const facts = createWrapper({ meeting: { ...baseMeeting, start_time: startTime } }).findAll('dl > div');
+    const time = createWrapper({ meeting: { ...baseMeeting, start_time: startTime } }).get('[data-fact="time"]');
 
-    expect(facts[2].find('dd').text()).toMatch(/^prieš 2 d\. · \d{2}:\d{2}$/);
+    expect(time.find('dd').text()).toMatch(/^prieš 2 d\. · \d{2}:\d{2}$/);
   });
 
-  it('shows visibility next to status with a globe and a surface matching public access', () => {
-    const publicFact = createWrapper({ publicVisibility: { mode: 'public_page', url: 'https://www.vusa.test/lt/meeting' } }).findAll('dl > div')[1];
-    const privateFact = createWrapper().findAll('dl > div')[1];
+  it('shows visibility next to status with a globe and a frosted surface matching public access', () => {
+    const publicFact = createWrapper({ publicVisibility: { mode: 'public_page', url: 'https://www.vusa.test/lt/meeting' } }).get('[data-fact="visibility"]');
+    const privateFact = createWrapper().get('[data-fact="visibility"]');
 
-    expect(publicFact.classes()).toContain('bg-status-success-surface');
+    expect(publicFact.classes()).toContain('bg-status-success-surface/80');
+    expect(publicFact.attributes('data-fact-group')).toBe('status');
     expect(publicFact.find('dt').attributes('aria-label')).toBe('Matomumas');
     expect(publicFact.find('dt svg').exists()).toBe(true);
     expect(publicFact.find('dt').text()).toBe('');
     expect(publicFact.find('dd a').text()).toBe('meetings.record.visible_public');
-    expect(privateFact.classes()).toContain('bg-status-neutral-surface');
+    expect(privateFact.classes()).toContain('bg-status-neutral-surface/80');
     expect(privateFact.find('dd').text()).toContain('meetings.record.internal_only');
   });
 
   it('shows a meeting announced through a published calendar event as visible there', () => {
-    const fact = createWrapper({ publicVisibility: { mode: 'calendar_event', url: 'https://www.vusa.test/lt/kalendorius/2026/posedis' } }).findAll('dl > div')[1];
+    const fact = createWrapper({ publicVisibility: { mode: 'calendar_event', url: 'https://www.vusa.test/lt/kalendorius/2026/posedis' } }).get('[data-fact="visibility"]');
 
-    expect(fact.classes()).toContain('bg-status-success-surface');
+    expect(fact.classes()).toContain('bg-status-success-surface/80');
     expect(fact.find('dd a').text()).toBe('meetings.record.visible_event');
     expect(fact.find('dd a').attributes('href')).toBe('https://www.vusa.test/lt/kalendorius/2026/posedis');
   });
 
   it('keeps a meeting with a draft calendar event internal and says why', () => {
-    const fact = createWrapper({ publicVisibility: { mode: 'calendar_draft', url: null } }).findAll('dl > div')[1];
+    const fact = createWrapper({ publicVisibility: { mode: 'calendar_draft', url: null } }).get('[data-fact="visibility"]');
 
-    expect(fact.classes()).toContain('bg-status-neutral-surface');
+    expect(fact.classes()).toContain('bg-status-neutral-surface/80');
     expect(fact.find('dd a').exists()).toBe(false);
     expect(fact.find('dd').text()).toContain('meetings.record.event_draft');
   });
@@ -502,10 +506,11 @@ describe('ShowMeeting.vue', () => {
     expect(createWrapper({ readOnly: true }).find('[data-testid="meeting-visibility-explain"]').exists()).toBe(false);
   });
 
-  it('states only the protocol as expected after the meeting', () => {
-    const fact = createWrapper({ meeting: { ...baseMeeting, has_protocol: true } }).findAll('dl > div')[5];
+  it('states the uploaded protocol in the status group for past meetings', () => {
+    const fact = createWrapper({ meeting: { ...baseMeeting, has_protocol: true } }).get('[data-fact="after-meeting"]');
     const statuses = fact.findAll('dd [data-status-role]');
 
+    expect(fact.attributes('data-fact-group')).toBe('status');
     expect(fact.find('dt').text()).toBe('meetings.record.after_meeting');
     expect(fact.find('dd > div').classes()).toContain('text-xs');
     expect(statuses[0].findAll('span')[0].text()).toBe('meetings.record.protocol');
@@ -513,6 +518,23 @@ describe('ShowMeeting.vue', () => {
     expect(statuses.map(status => status.attributes('data-status-role'))).toEqual(['success']);
     expect(statuses[0].find('svg').classes()).toContain('text-status-success');
     expect(statuses[0].find('svg').classes()).toContain('size-3.5');
+  });
+
+  it('promotes a missing protocol upload into next-actions for editors and hides after-meeting for upcoming meetings', () => {
+    const pastEditable = createWrapper({
+      meeting: { ...baseMeeting, has_protocol: false, sharepointPath: '/Meetings/1' },
+      abilities: { update: true, delete: false, discard: false, createAgendaItems: true, reorderAgendaItems: false, attachInstitution: false },
+    });
+    expect(pastEditable.find('[data-fact="after-meeting"]').exists()).toBe(false);
+    expect(pastEditable.get('[data-testid="record-next-action-upload-protocol"]').text()).toContain('meetings.record.upload_protocol');
+
+    const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    const upcoming = createWrapper({
+      meeting: { ...baseMeeting, start_time: futureDate, has_protocol: false, sharepointPath: '/Meetings/1' },
+      abilities: { update: true, delete: false, discard: false, createAgendaItems: true, reorderAgendaItems: false, attachInstitution: false },
+    });
+    expect(upcoming.find('[data-fact="after-meeting"]').exists()).toBe(false);
+    expect(upcoming.find('[data-testid="record-next-action-upload-protocol"]').exists()).toBe(false);
   });
 
   it('opens the selected incomplete item from the completion shortcuts', async () => {

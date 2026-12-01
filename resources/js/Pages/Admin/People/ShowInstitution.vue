@@ -12,8 +12,7 @@
     actions-beside-title
     @action="handleRecordAction"
   >
-    <template v-if="fillActions.length || assignmentLoading || (!readOnly && incompleteTasksCount)" #next-actions>
-      <SectionHeaderAction v-if="!readOnly && incompleteTasksCount" :label="`${$t('Nebaigtos užduotys')} · ${incompleteTasksCount}`" class="mb-3" @click="currentSection = 'tasks'" />
+    <template v-if="fillActions.length || assignmentLoading" #next-actions>
       <RecordNextActions :fill="fillActions" />
       <p v-if="assignmentLoading" role="status" class="mt-3 text-sm text-muted-foreground">
         {{ $t('Kraunami duomenys') }}
@@ -465,12 +464,16 @@ const recordFacts = computed<RecordFact[]>(() => {
   const isVusa = scope === InstitutionScope.Vusa;
   facts.push({
     key: 'type',
+    group: 'status',
     label: scope ? $t(`forms.options.governance_scope_${scope}`) : $t('Institucijos tipas'),
     value: primaryType.value ?? '—',
     // Whether its meetings are public is a property of the type, so it reads under it.
     detail: props.institution.has_public_meetings ? $t('Vieši posėdžiai') : $t('Nevieši posėdžiai'),
     surfaceClass: scope
       ? (isVusa ? 'bg-brand/5' : 'bg-[#78003F]/10 dark:bg-[#78003F]/25')
+      : undefined,
+    borderClass: scope
+      ? (isVusa ? 'border-brand/25' : 'border-[#78003F]/25 dark:border-[#d99fbd]/30')
       : undefined,
     labelClass: scope
       ? (isVusa ? 'text-brand' : 'text-[#78003F] dark:text-[#d99fbd]')

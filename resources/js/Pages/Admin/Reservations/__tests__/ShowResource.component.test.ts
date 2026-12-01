@@ -146,7 +146,7 @@ describe('ShowResource.vue', () => {
     const notice = wrapper.find('[data-testid="resource-overdue-alert"]');
 
     expect(notice.exists()).toBe(true);
-    expect(notice.classes()).toContain('border-status-attention');
+    expect(notice.classes()).toContain('border-l-status-attention');
     expect(wrapper.find('[data-testid="status"]').text()).toBe('');
     expect(wrapper.find('[data-slot="resource-booking-row"]').text()).not.toContain('overdue');
     expect(wrapper.find('[data-testid="primary"]').exists()).toBe(true);

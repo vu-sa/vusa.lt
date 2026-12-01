@@ -199,7 +199,7 @@ const props = withDefaults(defineProps<{
   canDelete?: boolean;
   order?: number;
   /** Focused on open, when the sheet was opened to fill one field. */
-  focusField?: 'description' | 'student_position' | null;
+  focusField?: 'description' | 'student_position' | 'time' | null;
 }>(), {
   createdAt: undefined,
   updatedAt: undefined,
@@ -218,7 +218,11 @@ const emit = defineEmits<{
 }>();
 
 const LOCALES = ['lt', 'en'] as const;
-const FIELD_IDS = { description: 'agenda-item-description', student_position: 'agenda-item-student-position' } as const;
+const FIELD_IDS = {
+  description: 'agenda-item-description',
+  student_position: 'agenda-item-student-position',
+  time: 'agenda-item-start-time',
+} as const;
 
 /** Votes are edited in AgendaItemVotesSheetForm, so this sheet stays about the item itself. */
 type TextDraft = Pick<AgendaItemFormData, 'title' | 'type' | 'is_private' | 'public_title' | 'brought_by_students' | 'description' | 'student_position' | 'start_time' | 'end_time'>;

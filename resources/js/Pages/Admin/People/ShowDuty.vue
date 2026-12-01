@@ -13,10 +13,16 @@
     @action="handleRecordAction"
   >
     <template #fact-institution>
-      <Link v-if="duty.institution" :href="route('institutions.show', duty.institution.id)" class="font-medium hover:underline">
-        {{ duty.institution.name }}
-      </Link>
-      <InactiveInstitutionBadge :active="duty.institution?.is_active" />
+      <div v-if="duty.institution" class="flex min-w-0 items-center gap-1.5">
+        <Link
+          :href="route('institutions.show', duty.institution.id)"
+          class="min-w-0 truncate font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+          :title="duty.institution.name"
+        >
+          {{ duty.institution.name }}
+        </Link>
+        <InactiveInstitutionBadge :active="duty.institution?.is_active" class="shrink-0" />
+      </div>
     </template>
 
     <template #title>
@@ -33,7 +39,7 @@
     <template #alert>
       <div
         v-if="isVacant"
-        class="flex items-start gap-3 border border-status-attention-border bg-status-attention-surface p-4 text-status-attention"
+        class="flex items-start gap-3 rounded-lg border border-status-attention-border bg-status-attention-surface/75 p-4 text-status-attention backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface [.a11y-contrast_&]:backdrop-blur-none"
         data-testid="duty-vacancy-alert"
       >
         <UserX class="mt-0.5 size-5 shrink-0" />
@@ -706,8 +712,8 @@ const recordFacts = computed<RecordFact[]>(() => {
   const members = String(currentHolders.value.length);
 
   facts.push(dutyStatus.value
-    ? { key: 'members', label: $t('Nariai'), status: dutyStatus.value, detail: isVacant.value ? undefined : members }
-    : { key: 'members', label: $t('Nariai'), value: members });
+    ? { key: 'members', group: 'status', label: $t('Nariai'), status: dutyStatus.value, detail: isVacant.value ? undefined : members }
+    : { key: 'members', group: 'status', label: $t('Nariai'), value: members });
 
   if (props.duty.places_to_occupy != null) {
     facts.push({ key: 'places', label: $t('Vietų skaičius'), value: props.duty.places_to_occupy });

@@ -23,7 +23,7 @@
       <div class="space-y-3">
         <div
           v-if="responsibility.purpose"
-          class="flex items-start gap-3 border border-border p-4"
+          class="flex items-start gap-3 rounded-lg border border-border/80 bg-card/60 p-4 backdrop-blur-sm [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none"
           data-testid="responsibility-purpose"
         >
           <Compass class="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -41,7 +41,7 @@
         </div>
         <div
           v-if="gapCount"
-          class="flex items-start gap-3 border border-status-attention-border bg-status-attention-surface p-4 text-status-attention"
+          class="flex items-start gap-3 rounded-lg border border-status-attention-border bg-status-attention-surface/75 p-4 text-status-attention backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface [.a11y-contrast_&]:backdrop-blur-none"
           data-testid="responsibility-gaps"
         >
           <TriangleAlert class="mt-0.5 size-5 shrink-0" aria-hidden="true" />

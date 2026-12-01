@@ -23,7 +23,7 @@
     </template>
 
     <template v-if="canView && (!mailmanConfigured || mailingList.last_sync_status === 'needs_review' || mailingList.last_sync_status === 'failed')" #alert>
-      <p class="border-l-2 border-status-attention-border pl-3 text-sm">
+      <p class="rounded-lg border border-status-attention-border border-l-2 border-l-status-attention bg-status-attention-surface/75 px-4 py-3 text-sm backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface [.a11y-contrast_&]:backdrop-blur-none">
         {{ !mailmanConfigured ? $t('mailing_lists.not_configured') : mailingList.last_sync_status === 'failed'
           ? (mailingList.last_sync_error ?? $t('mailing_lists.messages.sync_failed'))
           : $t('mailing_lists.diff.needs_review') }}
@@ -167,6 +167,7 @@ const facts = computed<RecordFact[]>(() => [
   ...(managed.value
     ? [{
         key: 'synced',
+        group: 'status' as const,
         label: $t('mailing_lists.fields.last_synced'),
         value: props.mailingList.last_synced_at ? formatNearDate(props.mailingList.last_synced_at) : '—',
         status: props.mailingList.last_sync_status ? mailingListSyncStatuses[props.mailingList.last_sync_status] : undefined,

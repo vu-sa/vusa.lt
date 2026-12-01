@@ -21,7 +21,7 @@
 
     <template v-if="rep.attention" #alert>
       <p
-        class="border border-status-attention-border bg-status-attention-surface px-4 py-3 text-sm font-medium text-foreground"
+        class="rounded-lg border border-status-attention-border bg-status-attention-surface/75 px-4 py-3 text-sm font-medium text-foreground backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface [.a11y-contrast_&]:backdrop-blur-none"
         data-slot="representative-attention-reason"
       >
         {{ attentionText(rep) }}

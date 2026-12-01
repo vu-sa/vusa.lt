@@ -27,7 +27,7 @@
         <div class="space-y-3">
           <div
             v-if="isUnresolved"
-            class="flex flex-wrap items-center justify-between gap-4 border-l-2 border-status-danger bg-status-danger-surface px-4 py-3 text-sm"
+            class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-status-danger-border border-l-2 border-l-status-danger bg-status-danger-surface/75 px-4 py-3 text-sm backdrop-blur-sm [.a11y-contrast_&]:bg-status-danger-surface [.a11y-contrast_&]:backdrop-blur-none"
             data-testid="reservation-overdue-alert"
           >
             <div class="flex items-start gap-3">
@@ -57,7 +57,7 @@
 
           <div
             v-if="hasOverbooked"
-            class="flex items-start gap-3 border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-sm"
+            class="flex items-start gap-3 rounded-lg border border-status-attention-border border-l-2 border-l-status-attention bg-status-attention-surface/75 px-4 py-3 text-sm backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface [.a11y-contrast_&]:backdrop-blur-none"
             data-testid="reservation-overbooked-alert"
           >
             <AlertCircle class="mt-0.5 size-4 shrink-0 text-status-attention" aria-hidden="true" />

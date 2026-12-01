@@ -13,36 +13,31 @@
     @action="handleRecordAction"
   >
     <template #alert>
-      <div class="flex flex-wrap items-center justify-between gap-4 border border-border bg-card p-3">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            {{ $t('problems.show.status') }}:
-          </span>
-          <div class="inline-flex border border-border bg-secondary">
-            <button
-              v-for="step in statusSteps"
-              :key="step.value"
-              type="button"
-              :disabled="!canUpdate || statusChanging"
-              :class="[
-                'u-touch flex items-center gap-1.5 px-3 py-1 text-xs font-semibold transition-colors border-r last:border-r-0 border-border',
-                step.isActive
-                  ? 'bg-primary text-primary-foreground'
-                  : step.isCompleted
-                    ? 'bg-status-success-surface text-status-success'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground',
-                !canUpdate && 'cursor-default opacity-80',
-              ]"
-              @click="canUpdate && !step.isActive && handleStatusChange(step.value)"
-            >
-              <component :is="step.icon" class="size-3.5" />
-              <span>{{ step.label }}</span>
-            </button>
-          </div>
-        </div>
-        <span class="text-xs text-muted-foreground">
-          {{ durationText }}
+      <div class="flex flex-wrap items-center gap-3 rounded-lg border border-border/80 bg-card/60 p-3 backdrop-blur-sm [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {{ $t('problems.show.status') }}:
         </span>
+        <div class="inline-flex overflow-hidden rounded-md border border-border bg-secondary">
+          <button
+            v-for="step in statusSteps"
+            :key="step.value"
+            type="button"
+            :disabled="!canUpdate || statusChanging"
+            :class="[
+              'u-touch flex items-center gap-1.5 px-3 py-1 text-xs font-semibold transition-colors border-r last:border-r-0 border-border',
+              step.isActive
+                ? 'bg-primary text-primary-foreground'
+                : step.isCompleted
+                  ? 'bg-status-success-surface text-status-success'
+                  : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+              !canUpdate && 'cursor-default opacity-80',
+            ]"
+            @click="canUpdate && !step.isActive && handleStatusChange(step.value)"
+          >
+            <component :is="step.icon" class="size-3.5" />
+            <span>{{ step.label }}</span>
+          </button>
+        </div>
       </div>
     </template>
 
@@ -256,10 +251,15 @@ const durationText = computed(() => {
 });
 
 const recordFacts = computed<RecordFact[]>(() => [
+  {
+    key: 'status',
+    label: $t('problems.show.status'),
+    status: problemStatuses[props.problem.status as ProblemStatus],
+    detail: durationText.value,
+  },
   { key: 'occurred_at', label: $t('entities.problem.occurred_at'), value: formatDate(new Date(props.problem.occurred_at)) },
   ...(props.problem.resolved_at ? [{ key: 'resolved_at', label: $t('entities.problem.resolved_at'), value: formatDate(new Date(props.problem.resolved_at)) }] : []),
-  { key: 'duration', label: $t('problems.show.duration_label'), value: durationText.value },
-  ...(props.problem.categories?.length ? [{ key: 'categories', label: $t('Kategorijos'), value: props.problem.categories.map(category => category.name).join(', ') }] : []),
+  ...(props.problem.categories?.length ? [{ key: 'categories', label: $t('Kategorijos'), value: props.problem.categories.map(category => category.name).join(', '), truncate: true }] : []),
   ...(props.problem.tenant ? [{ key: 'tenant', label: $tChoice('entities.tenant.model', 1), value: props.problem.tenant.shortname }] : []),
   { key: 'responsible', label: $t('entities.problem.responsible_user'), value: props.problem.responsible_user?.name ?? '—' },
   ...(createdByUser.value ? [{ key: 'creator', label: $t('problems.show.created_by_label'), value: createdByUser.value.name }] : []),

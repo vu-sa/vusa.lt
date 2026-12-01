@@ -89,6 +89,7 @@ type WrapperProps = Partial<Institution> & {
   can?: Partial<PageProps['can']>;
   overview?: Partial<Omit<PageProps['overview'], 'activity_status'>> & { activity_status?: Partial<ActivityStatus> | null };
   management?: PageProps['management'];
+  incompleteTasksCount?: number;
   readOnly?: boolean;
   subscription?: PageProps['subscription'];
 };
@@ -140,7 +141,7 @@ const institutionType = (title: string): Institution['types'][number] => ({
 });
 
 const createWrapper = (props: WrapperProps = {}) => {
-  const { can = {}, overview = {}, management = null, readOnly = false, subscription = null, ...institution } = props;
+  const { can = {}, overview = {}, management = null, incompleteTasksCount = 0, readOnly = false, subscription = null, ...institution } = props;
   const { activity_status, ...overviewFields } = overview;
 
   return mount(ShowInstitution, {
@@ -160,7 +161,7 @@ const createWrapper = (props: WrapperProps = {}) => {
         ...can,
       },
       canViewActivityRequests: false,
-      incompleteTasksCount: 0,
+      incompleteTasksCount,
       relationKinds: [],
       duties: [],
       tasks: [],
@@ -286,10 +287,20 @@ describe('ShowInstitution.vue', () => {
     expect(wrapper.findComponent({ name: 'RecordPage' }).props('section')).toBe('related');
   });
 
-  it('shows the tenant and the member count as key facts', () => {
-    const facts = createWrapper().find('[data-testid="facts"]').text().split('|');
+  it('shows the tenant and the member count as key facts, with type anchored in the status group', () => {
+    const wrapper = createWrapper();
+    const facts = wrapper.findComponent({ name: 'RecordPage' }).props('facts') as Array<{ key: string; group?: string }>;
 
-    expect(facts).toEqual(expect.arrayContaining(['tenant', 'members']));
+    expect(facts.map(fact => fact.key)).toEqual(expect.arrayContaining(['tenant', 'members']));
+    expect(facts.find(fact => fact.key === 'type')?.group).toBe('status');
+  });
+
+  it('keeps incomplete tasks on the tasks tab instead of repeating a button in next-actions', () => {
+    const wrapper = createWrapper({ incompleteTasksCount: 3 });
+
+    expect(wrapper.find('[data-testid="record-next-action-incomplete-tasks"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('Nebaigtos užduotys');
+    expect(tabs(wrapper)).toContain('tasks');
   });
 
   it('shows up to two coordinator names, then uses the expandable avatar group', () => {

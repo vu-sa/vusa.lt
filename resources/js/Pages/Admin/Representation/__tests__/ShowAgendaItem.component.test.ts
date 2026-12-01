@@ -96,12 +96,21 @@ describe('ShowAgendaItem.vue', () => {
     expect(wrapper.get('[data-slot="record-next-action-list"] button').attributes('data-testid')).toBe('record-next-action-change-type');
     expect(wrapper.find('[data-slot="record-next-action-list"] [role="separator"]').exists()).toBe(true);
     expect(actions.map(button => button.text())).toEqual([
+      'meetings.item.time_add',
       'meetings.item.description_add',
       'meetings.item.student_position_add',
       'Susieti problemą',
       'goals.agenda_item.link',
     ]);
+    expect(wrapper.find('[data-fact="time"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="agenda-item-description"]').exists()).toBe(false);
+
+    await action('meetings.item.time_add').trigger('click');
+    expect(sheet().props('open')).toBe(true);
+    expect(sheet().props('focusField')).toBe('time');
+
+    sheet().vm.$emit('update:open', false);
+    await wrapper.vm.$nextTick();
 
     await action('meetings.item.description_add').trigger('click');
     expect(sheet().props('open')).toBe(true);
@@ -269,10 +278,11 @@ describe('ShowAgendaItem.vue', () => {
       publicVisibility: { mode: 'public_page', url: 'https://www.vusa.test/lt/meeting' },
       abilities: { update: false, delete: false },
     });
-    const visibility = wrapper.findAll('dl > div')[1];
+    const visibility = wrapper.get('[data-fact="visibility"]');
     const link = visibility.find('a');
 
-    expect(visibility.classes()).toContain('bg-status-success-surface');
+    expect(visibility.classes()).toContain('bg-status-success-surface/80');
+    expect(visibility.attributes('data-fact-group')).toBe('status');
     expect(visibility.find('dt').attributes('aria-label')).toBe('Matomumas');
     expect(visibility.find('dt svg').exists()).toBe(true);
     expect(visibility.find('dt').text()).toBe('');
@@ -285,9 +295,9 @@ describe('ShowAgendaItem.vue', () => {
   });
 
   it('uses a neutral visibility surface when the meeting is internal', () => {
-    const visibility = createWrapper().findAll('dl > div')[1];
+    const visibility = createWrapper().get('[data-fact="visibility"]');
 
-    expect(visibility.classes()).toContain('bg-status-neutral-surface');
+    expect(visibility.classes()).toContain('bg-status-neutral-surface/80');
     expect(visibility.find('dd').text()).toContain('meetings.record.internal_only');
     expect(visibility.find('a').exists()).toBe(false);
   });
@@ -296,9 +306,9 @@ describe('ShowAgendaItem.vue', () => {
     const visibility = createWrapper({
       publicVisibility: { mode: 'calendar_event', url: 'https://www.vusa.test/lt/kalendorius/2026/posedis' },
       abilities: { update: false, delete: false },
-    }).findAll('dl > div')[1];
+    }).get('[data-fact="visibility"]');
 
-    expect(visibility.classes()).toContain('bg-status-success-surface');
+    expect(visibility.classes()).toContain('bg-status-success-surface/80');
     expect(visibility.find('a').text()).toBe('meetings.record.visible_event');
     expect(visibility.find('a').attributes('href')).toBe('https://www.vusa.test/lt/kalendorius/2026/posedis');
   });
@@ -340,7 +350,7 @@ describe('ShowAgendaItem.vue', () => {
     it('shows the saved time range among the facts', () => {
       const wrapper = createWrapper({ agendaItem: { ...baseAgendaItem, start_time: '19:00:00', end_time: '19:30:00' } });
 
-      expect(wrapper.find('dl').text()).toContain('19:00–19:30');
+      expect(wrapper.get('[data-fact="time"]').text()).toContain('19:00–19:30');
     });
   });
 
