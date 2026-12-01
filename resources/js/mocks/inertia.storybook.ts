@@ -5,7 +5,7 @@ import { defaultMockPage } from './defaultPageProps';
 
 const mock = createInertiaMock(implementation => fn(implementation));
 
-export const { useRemember, router, useForm, useHttp, Head, Link, Deferred, WhenVisible } = mock;
+export const { useRemember, router, useForm, useHttp, Head, Link, Deferred, WhenVisible, InfiniteScroll } = mock;
 
 export const usePage = fn((): { props: Record<string, unknown>; url?: string; component?: string } => {
   const page = defaultMockPage();

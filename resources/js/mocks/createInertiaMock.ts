@@ -60,6 +60,16 @@ const WhenVisible = defineComponent({
   },
 });
 
+const InfiniteScroll = defineComponent({
+  name: 'InfiniteScroll',
+  setup(_, { slots }) {
+    return () => h('div', { 'data-testid': 'inertia-infinite-scroll' }, [
+      slots.default?.({ loading: false }),
+      slots.next?.({ loading: false, fetch: () => {}, hasMore: false }),
+    ]);
+  },
+});
+
 export function createInertiaMock(spy: SpyFactory) {
   const useRemember = spy((data: object, _key?: string) => ref(data));
 
@@ -188,5 +198,5 @@ export function createInertiaMock(spy: SpyFactory) {
     clearErrors: spy(),
   }));
 
-  return { useRemember, router, useForm, useHttp, Head, Link, Deferred, WhenVisible };
+  return { useRemember, router, useForm, useHttp, Head, Link, Deferred, WhenVisible, InfiniteScroll };
 }
