@@ -2,6 +2,7 @@
 
 namespace App\Actions\ActivityRequests;
 
+use App\Enums\InstitutionActivityCampaign;
 use App\Models\InstitutionActivityRequest;
 use App\Models\User;
 use App\Support\ActivityRequests\ActivityRequestHistoryMapper;
@@ -35,6 +36,10 @@ class GetUserActivityRequests
             ->orderByDesc('created_at')->orderByDesc('id')
             ->paginate(20, page: max(1, $page));
 
+        $requests->getCollection()
+            ->filter(fn (InstitutionActivityRequest $request): bool => $request->isOpen() && $request->campaign_type === InstitutionActivityCampaign::MissingMeetings)
+            ->loadMissing(['institution.meetings.agendaItems.votes', 'institution.meetings.institutions.types']);
+
         return [
             'data' => $requests->getCollection()->map(fn (InstitutionActivityRequest $request) => $this->mapper->forRecipientHistory($request, $viewer))->all(),
             'page' => $requests->currentPage(),
@@ -48,6 +53,8 @@ class GetUserActivityRequests
 
         $countQuery = clone $query;
         $requests = $query->with('institution')->orderBy('expires_at')->orderBy('id')->limit(3)->get();
+        $requests->where('campaign_type', InstitutionActivityCampaign::MissingMeetings)
+            ->loadMissing(['institution.meetings.agendaItems.votes', 'institution.meetings.institutions.types']);
 
         return [
             'total' => $requests->count() < 3 ? $requests->count() : $countQuery->count(),
@@ -60,6 +67,9 @@ class GetUserActivityRequests
                     'period_end' => $request->period_end?->toDateString(),
                     'expires_at' => $request->expires_at->toISOString(),
                     'answer_url' => $request->answerUrl(),
+                    'incomplete_meetings_count' => $request->campaign_type === InstitutionActivityCampaign::MissingMeetings
+                        ? $request->incompleteMeetings()->count()
+                        : null,
                 ])->all(),
         ];
     }

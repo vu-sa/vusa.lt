@@ -50,18 +50,19 @@ class CheckInService
      */
     public function adjustForMeeting(Institution $institution, Carbon $meetingDate): void
     {
+        $meetingDay = $meetingDate->copy()->setTimezone(config('app.timezone'))->startOfDay();
         $checkIns = $institution->checkIns()
-            ->where('start_date', '<=', $meetingDate)
-            ->where('end_date', '>=', $meetingDate)
+            ->whereDate('start_date', '<=', $meetingDay)
+            ->whereDate('end_date', '>=', $meetingDay)
             ->get();
 
         foreach ($checkIns as $checkIn) {
-            if ($meetingDate->lte($checkIn->start_date)) {
+            if ($meetingDay->lte($checkIn->start_date)) {
                 // Meeting is on or before start date - delete the check-in
                 $checkIn->delete();
             } else {
                 // Reduce end_date to day before meeting
-                $checkIn->end_date = $meetingDate->copy()->subDay();
+                $checkIn->end_date = $meetingDay->copy()->subDay();
                 $checkIn->save();
             }
         }

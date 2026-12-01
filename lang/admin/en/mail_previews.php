@@ -30,5 +30,6 @@ return [
         'student-rep-confirmation' => 'Student representative registration confirmation',
         'feedback' => 'Feedback',
         'reservation-batch' => 'Multiple resource status changes',
+        'activity-mixed' => 'Mixed activity and meeting records request',
     ],
 ];

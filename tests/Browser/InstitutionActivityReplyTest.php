@@ -56,9 +56,10 @@ it('submits several meetings through the signed form and renders without overflo
             expect($page->script('document.documentElement.scrollWidth <= innerWidth'))->toBeTrue();
         }
     }
+    $page->assertMissing('[data-slot=add-meeting]');
     $page->fill('#date-0', today()->subWeek()->toDateString());
     $page->fill('#time-0', '09:32');
-    $page->click('button:has-text("Pridėti posėdį")');
+    $page->click('[data-slot=add-meeting]');
     $page->fill('#date-1', today()->subDay()->toDateString());
     $page->select('#type-1', 'email');
     $page->assertMissing('#time-1');
@@ -258,4 +259,33 @@ it('records exact minutes using native date and time controls on a phone', funct
 
     $page->assertSee(__('activity_requests.done.met'))->assertNoJavaScriptErrors();
     expect($request->fresh()->meetings->sole()->start_time->format('H:i'))->toBe('07:12');
+});
+
+it('shows locked confirmation state with explanation for incomplete meetings and renders mixed emails without overflow', function (): void {
+    app(Vite::class)->useHotFile(storage_path('framework/testing/vite-hot-disabled'));
+    $missing = InstitutionActivityRequest::factory()->create(['campaign_type' => 'missing_meetings', 'period_end' => today(), 'locale' => 'lt']);
+    $activity = InstitutionActivityRequest::factory()->create(['send_id' => $missing->send_id, 'recipient_id' => $missing->recipient_id, 'period_end' => today(), 'locale' => 'lt']);
+    app(RecordMeeting::class)->execute($missing->institution, now()->subWeek());
+
+    $page = visit('/robots.txt');
+    $mail = new InstitutionActivityNotification(new Collection([$missing, $activity]))->toMail($missing->recipient);
+    $page->page()->setContent((string) $mail->render());
+    foreach ([390, 820, 1180, 1440] as $width) {
+        $page->resize($width, 900);
+        expect($page->script('document.documentElement.scrollWidth <= innerWidth'))->toBeTrue();
+    }
+
+    navigateTo($page, $missing->answerUrl(InstitutionActivityAnswer::Complete));
+    $page->page()->waitForSelector('#activity-reply form', ['timeout' => 15000]);
+    $page->assertPresent('[data-slot=choice-disabled-reason]')
+        ->assertSee(__('activity_requests.recheck_status'))
+        ->assertSee(__('activity_requests.campaigns.activity_confirmation'));
+    foreach ([390, 820, 1180, 1440] as $width) {
+        $page->resize($width, 900);
+        foreach (['light', 'dark'] as $theme) {
+            $page->script('document.documentElement.classList.toggle("dark", '.($theme === 'dark' ? 'true' : 'false').')');
+            expect($page->script('document.documentElement.scrollWidth <= innerWidth'))->toBeTrue();
+        }
+    }
+    $page->assertNoJavaScriptErrors();
 });

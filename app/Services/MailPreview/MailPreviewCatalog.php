@@ -4,6 +4,7 @@ namespace App\Services\MailPreview;
 
 use App\Enums\NotificationType;
 use App\Mail\NotificationDigest;
+use App\Notifications\InstitutionActivityNotification;
 use App\Notifications\ReservationStatusChangedNotification;
 use Closure;
 
@@ -29,12 +30,14 @@ class MailPreviewCatalog
                 'render' => fn () => $factory()->toMail($this->samples->user()),
             ];
         }
-        foreach (['member-confirmation', 'student-rep-confirmation', 'feedback', 'reservation-batch'] as $key) {
+        foreach (['member-confirmation', 'student-rep-confirmation', 'feedback', 'reservation-batch', 'activity-mixed'] as $key) {
             $entries[$key] = [
                 'key' => $key, 'label' => 'mail_previews.scenarios.'.$key, 'group' => 'mail_previews.groups.other',
-                'render' => fn () => $key === 'reservation-batch'
-                    ? new ReservationStatusChangedNotification($this->samples->reservationChanges(), $this->samples->user())->toMail($this->samples->user())
-                    : $this->samples->mailables()[$key],
+                'render' => fn () => match ($key) {
+                    'reservation-batch' => new ReservationStatusChangedNotification($this->samples->reservationChanges(), $this->samples->user())->toMail($this->samples->user()),
+                    'activity-mixed' => new InstitutionActivityNotification($this->samples->mixedActivityRequests())->toMail($this->samples->user()),
+                    default => $this->samples->mailables()[$key],
+                },
             ];
         }
 

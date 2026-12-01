@@ -714,3 +714,15 @@ test('a representative starting today is asked', function (): void {
     expect(app(ResolveActivityRequestRecipients::class)->forInstitutions(collect([$this->institution->id]))[$this->institution->id]['representatives'])
         ->toHaveKey($starting->id);
 });
+
+test('the candidates list stays light: no agendas or votes are loaded before a question is picked', function (): void {
+    $meeting = app(RecordMeeting::class)->execute($this->institution, now()->subDays(5));
+    AgendaItem::factory()->create(['meeting_id' => $meeting->id, 'type' => 'informational']);
+
+    DB::enableQueryLog();
+    asUser($this->coordinator)->getJson(route('api.v1.admin.activityRequests.candidates'))->assertOk();
+    $queries = collect(DB::getQueryLog())->pluck('query');
+    DB::disableQueryLog();
+
+    expect($queries->filter(fn (string $sql): bool => str_contains($sql, 'agenda_items') || str_contains($sql, 'votes')))->toBeEmpty();
+});

@@ -668,3 +668,30 @@ test('tasks:repopulate institution preloads periodicity gap tasks without per-in
     expect(Task::query()->where('action_type', ActionType::PeriodicityGap)->whereNull('completed_at')->count())->toBe(4)
         ->and($fourInstitutionTaskQueries)->toBe($oneInstitutionTaskQueries);
 });
+
+test('a completed periodicity gap task closes a records request only when nothing is left to confirm', function (bool $agendaComplete, ?string $reportedFrom, bool $open): void {
+    $this->travelTo('2025-11-06 12:00:00');
+    $institution = institutionWithRepresentative();
+    $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2025-10-01 10:00:00']);
+
+    $this->artisan('tasks:repopulate institution')->assertSuccessful();
+    $request = InstitutionActivityRequest::query()->sole();
+    expect($request->campaign_type)->toBe(InstitutionActivityCampaign::MissingMeetings);
+
+    if ($agendaComplete) {
+        $meeting->agendaItems()->create(['title' => ['lt' => 'Informacinis'], 'type' => 'informational', 'order' => 1]);
+    }
+    if ($reportedFrom !== null) {
+        InstitutionCheckIn::factory()->for($institution)->createQuietly(['start_date' => $reportedFrom, 'end_date' => '2025-11-06']);
+    }
+    Meeting::factory()->hasAttached($institution)->create(['start_time' => '2025-11-12 10:00:00']);
+
+    expect(app(PeriodicityGapTaskHandler::class)->completeForInstitution($institution))->toBeTrue()
+        ->and($request->fresh()->isOpen())->toBe($open)
+        ->and($request->fresh()->resolution_source)->toBe($open ? null : 'task_completed');
+})->with([
+    'unfinished agenda' => [false, '2025-10-02', true],
+    'no report after the last meeting' => [true, null, true],
+    'part of that time reported' => [true, '2025-10-20', true],
+    'everything covered' => [true, '2025-10-02', false],
+]);

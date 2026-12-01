@@ -161,6 +161,7 @@ export interface ActivityRequestHistoryItem {
   institution?: { id: string; name: string | null; url: string | null };
   campaign_type?: string;
   answer_url?: string | null;
+  incomplete_meetings_count?: number | null;
   recipient: string | null;
   recipient_person?: RequestPerson | null;
   requester_person?: RequestPerson | null;

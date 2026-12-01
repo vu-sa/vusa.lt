@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Institucijos
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-01
 tests:
   - tests/Feature/Admin/ModelMeta/TypeControllerTest.php
   - tests/Feature/Meetings/MeetingKindTest.php
@@ -334,6 +334,9 @@ pasirenkama, kaip bus renkami gavėjai:
   Galima pasirinkti kelis padalinius ir valdysenos sritį arba ieškoti pagal pavadinimą.
   Prieš atveriant langą pasirinktos institucijos (pvz., iš **Reikia dėmesio**) lieka sąrašo pradžioje,
   jei atitinka filtrus ir paiešką, o tų, kurių paklausti nebūtų ko, žymėjimas nuimamas.
+  Pasirinkus **Papildyk posėdžių įrašus**, prie institucijos rodoma, kiek jos posėdžių neužpildyta
+  laikotarpiu, apie kurį būtų klausiama. Įkeltos institucijos rikiuojamos pagal šį skaičių, o
+  ieškant išlaikoma paieškos tvarka. **Rodyti daugiau** įkelia kitas ir perrikiuoja sąrašą.
 - **Pagal atstovus** – pasirenkami atstovai; kiekvieno klausiama apie jo institucijas, atitinkančias
   padalinių ir valdysenos srities filtrus. Ieškoma pagal vardą arba institucijos pavadinimą.
 
@@ -431,37 +434,51 @@ kasdien atnaujinami pagal dabartinius institucijos atstovus ar sekretorius.
 ### Atsakymas iš laiško {#atsakymas}
 
 Atsakyti galima **neprisijungus**. Nuoroda atveria puslapį, o atsakymas įrašomas tik patvirtinus.
-Nuorodos galioja **14 dienų**. Laiškas pradedamas pasisveikinimu vardu ir paaiškina, kad kreipiamasi į studentų atstovą (-ę). Nuoroda į Mano VU SA ir trumpas platformos paaiškinimas pateikiami poraštėje. Laiške pateikiami nedideli neutralūs atsakymo mygtukai; institucija ir laikotarpis nurodomi prie kiekvieno klausimo.
+Nuorodos galioja **14 dienų**. Laiškas pradedamas pasisveikinimu vardu ir paaiškina, kad kreipiamasi į studentų atstovą (-ę). Nuoroda į Mano VU SA ir trumpas platformos paaiškinimas pateikiami poraštėje. Laiške pateikiami nedideli neutralūs atsakymo mygtukai; institucija ir laikotarpis nurodomi prie kiekvieno klausimo, o kai laiške klausiama ir apie veiklą, ir apie įrašus – ir užklausos tipas.
 
 <DocScreenshot name="activity-request-email" narrow alt="Atstovui siunčiamas pranešimo el. laiškas su veiklos klausimu ir atsakymo mygtukais" caption="Pranešimo el. laiškas atstovui su pasirašytomis greitojo atsakymo nuorodomis." />
 
 - **Taip, vyko** – įrašomos vieno ar kelių posėdžių datos, formatai ir laikas. Sprendimui el. paštu
-  laiko nereikia. Darbotvarkės pildomos prisijungus prie Mano VU SA.
+  laiko nereikia. Užpildžius posėdį, atsiranda **Pridėti dar vieną posėdį**.
+  Virš laukų rodomi iki penkių paskutinių atstovo kadencijos posėdžių, o pasirinkus dieną, kurią posėdis
+  jau užfiksuotas, apie tai įspėjama; įrašyti kitą tos dienos posėdį vis tiek galima. Darbotvarkės pildomos prisijungus prie Mano VU SA.
 - **Ne, nevyko** – veiklos užklausoje patvirtinama, kad visą nurodytą laikotarpį posėdžio nebuvo.
   Kaip ir [pranešime „Posėdžio nebuvo“](#posedzio-nebuvo), galima nurodyti, kad posėdžių nebus ir toliau:
   **Dar dvi savaites**, **Iki mėnesio pabaigos** arba iki pasirinktos datos, ne vėliau kaip po
-  3 mėnesių ir ne vėliau kaip dieną prieš jau suplanuotą posėdį.
+  3 mėnesių ir ne vėliau kaip dieną prieš jau suplanuotą posėdį. Atsakant vėliau, siūloma ir
+  **Iki šiandien**, o kai suplanuotas posėdis trumpina pasirinkimą – **Iki dienos prieš suplanuotą posėdį**.
+  Jei posėdis suplanuotas kitą dieną po klausiamo laikotarpio, pratęsti negalima.
   Jei posėdis tuo metu jau įrašytas, šio atsakymo patvirtinti negalima.
 - **Viskas užfiksuota** – įrašų papildymo užklausoje patvirtinama, kad visi laikotarpio posėdžiai
-  įrašyti ir jų darbotvarkės bei sprendimai užpildyti. Kol dar yra neužpildytų įrašų, patvirtinimo
-  priimti negalima. Pranešimas apie laiką be posėdžių apima tik likusį tarpą po paskutinio posėdžio iki
+  įrašyti ir jų darbotvarkės bei sprendimai užpildyti. Kol dar yra neužpildytų įrašų,
+  atsakymas užrakintas ir rodoma, kiek posėdžių liko papildyti. Pranešimas apie laiką be posėdžių apima tik likusį tarpą po paskutinio posėdžio iki
   nurodytos pabaigos. Jau patvirtinti tarpai nedubliuojami.
 - **Neatstovauju šiai institucijai** – pranešama klaususiems koordinatoriams patikrinti atstovų duomenis.
   Kitų gavėjų užklausos lieka atviros.
 
 <DocScreenshot name="activity-request-reply" narrow alt="Atsakymo puslapis be prisijungimo, kuriame atstovas pažymi posėdžius" caption="Viešas atsakymo puslapis: atstovė nurodo posėdžio datą, laiką ir formatą be prisijungimo." />
 
-Įrašų papildymo laiške ir puslapyje rodomi posėdžiai, kuriuos reikia papildyti. **Papildyti įrašus**
-atveria užklausą; konkretaus posėdžio nuoroda veda į Mano VU SA, kur prisijungus papildoma
-darbotvarkė ir sprendimai. Jei trūksta paties posėdžio, pasirenkama **Pridėti trūkstamą posėdį**.
+Įrašų papildymo laiške ir puslapyje rodomi posėdžiai, kuriuos reikia papildyti. **Atverti užklausą**
+atveria atsakymo puslapį; konkretaus posėdžio nuoroda veda į Mano VU SA, kur prisijungus papildoma
+darbotvarkė ir sprendimai. Puslapyje matomi ir jau užpildyti laikotarpio posėdžiai. Papildžius darbotvarkes,
+**Patikrinti iš naujo** atnaujina būseną, o nebelikus neužpildytų posėdžių **Viskas užfiksuota** rodoma pirma
+ir paruošta patvirtinti. Jei trūksta paties posėdžio, pasirenkama **Pridėti trūkstamą posėdį**. Atsakius
+lieka nuorodos į dar neužpildytus posėdžius.
+
+<ChangelogNote date="2026-12-01" title="Aiškesnis atsakymas į įrašų užklausas">
+
+Kol darbotvarkės neužpildytos, atsakymas „Viskas užfiksuota“ užrakintas, o būseną galima patikrinti iš naujo.
+
+</ChangelogNote>
+
 Klaidingai užpildytos eilutės ir
 pasirinktas atsakymas išlieka, kad būtų galima pataisyti laukus. Kompiuteryje kalendorius rodomas
 lietuviškai (angliškame puslapyje – angliškai), savaitė prasideda pirmadienį, laikas rašomas 24 val.
 formatu. Laiko pasiūlymai pateikiami kas 15 minučių nuo 08:00 iki 20:00; galima įrašyti ir kitą tikslų laiką, pvz., 07:12 ar 14:32. Telefono kalendoriaus kalba priklauso nuo įrenginio nustatymų.
 
 Užfiksuotas posėdis gali užbaigti tik to laikotarpio veiklos užklausą. Įrašų papildymo užklausas
-kitiems gavėjams užbaigia tik **Viskas užfiksuota**, kai patvirtintas laikotarpis apima jų
-klausiamą laikotarpį. Senas, nesusijęs posėdis ar pranešimas dabartinės priminimo užduoties neužbaigia.
+kitiems gavėjams atsakymu užbaigia tik **Viskas užfiksuota**, kai patvirtintas laikotarpis apima jų
+klausiamą laikotarpį; kartu su užduotimi jos užsibaigia [tik nelikus ko patvirtinti](#keli-atstovai). Senas, nesusijęs posėdis ar pranešimas dabartinės priminimo užduoties neužbaigia.
 
 #### Kai institucijoje keli atstovai {#keli-atstovai}
 
@@ -484,6 +501,9 @@ jo klausiama, kai suėjus jo paties terminui praėjo ir [mėnuo nuo paskutinės 
   užklausa lieka atvira, kol dalis jos laikotarpio nepatvirtinta. Pavyzdžiui, jei vėliau pareigas
   pradėjęs atstovas patvirtina tik savo laikotarpį, kolegos vis dar gali atsakyti apie ankstesnę dalį –
   įrašoma tik ji. Visą laikotarpį apėmusios užklausos užsibaigia kartu su užduotimi.
+- **Papildyk posėdžių įrašus** užklausa kartu su užduotimi užsibaigia tik tada, kai visos laikotarpio
+  darbotvarkės užpildytos ir apie laiką po paskutinio posėdžio jau pranešta. Kitu atveju ji lieka atvira,
+  kol atsakys gavėjas ar kolega arba baigsis nuorodos galiojimas.
 - Užfiksuotas posėdis sutrumpina kolegos pranešimą „Posėdžio nebuvo“ arba jį ištrina
   ([kaip ir visada](#posedzio-nebuvo)). Iš laiško posėdį galima įrašyti tik savo klausiamame laikotarpyje.
 

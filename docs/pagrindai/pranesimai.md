@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Pranešimai
-last_reviewed: 2026-11-05
+last_reviewed: 2026-12-01
 tests:
   - tests/Feature/Notifications/NotificationFiringTest.php
   - tests/Feature/Tasks/Subscribers/MeetingTaskSubscriberTest.php
@@ -93,7 +93,15 @@ Posėdį sukūręs narys šio pranešimo negauna.
 Pagal institucijos posėdžių periodiškumą gali gauti **„VU SA · Ar vyko posėdis?“** arba
 **„VU SA · Papildyk posėdžių įrašus“**. Automatiškai toks laiškas siunčiamas vieną kartą, kai
 institucija pradeda vėluoti. Tą patį gali inicijuoti koordinatorius.
-Užklausa nurodo tavo laikotarpį; jo pabaiga užfiksuota siunčiant.
+Užklausa nurodo tavo laikotarpį; jo pabaiga užfiksuota siunčiant. Kai vienu siuntimu klausiama ir apie
+veiklą, ir apie įrašus, pranešimas vadinasi **„Institucijų veikla ir posėdžių įrašai“**, o prie kiekvienos
+institucijos nurodomas užklausos tipas.
+
+<ChangelogNote date="2026-12-01" title="Mišrios užklausos">
+
+Bendrame laiške apie veiklą ir įrašus prie kiekvienos institucijos matyti, ko klausiama.
+
+</ChangelogNote>
 
 - Veiklos užklausoje galima pridėti posėdžius arba pasirinkti **Ne, nevyko**.
 - Įrašų papildymo užklausoje rodomi jau vykę posėdžiai be darbotvarkės arba su neužpildytais
@@ -111,8 +119,8 @@ nereiškia, kad laiškas jau pristatytas. Užklausų istorija pateikiama
 [institucijos puslapyje](/visak/institucijos#uzklausos).
 
 **Suvestinėje** kiekviena rodoma institucija turi savo laikotarpį ir pasirašytas atsakymo
-nuorodas: veiklos klausime **Taip, vyko** / **Ne, nevyko**, papildymo klausime **Papildyti įrašus** /
-**Viskas užfiksuota**, abiem atvejais **Nesu šio organo narys (-ė)**. Papildymo klausime pateikiamos
+nuorodas: veiklos klausime **Taip, vyko** / **Ne, nevyko**, papildymo klausime **Atverti užklausą**,
+abiem atvejais **Nesu šio organo narys (-ė)**. Papildymo klausime pateikiamos
 ir konkrečių neužpildytų posėdžių nuorodos. Jos yra ir tekstinėje laiško versijoje.
 
 Komentarų laiškuose ir suvestinėse po autoriaus veiksmo rodoma trumpa komentaro citata be formatavimo.

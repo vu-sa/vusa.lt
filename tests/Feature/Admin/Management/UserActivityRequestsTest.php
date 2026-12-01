@@ -201,3 +201,23 @@ test('recipient answer links retain the original expiry and opening one records 
     $this->travelTo($request->expires_at->addSecond());
     $this->get($url)->assertForbidden();
 });
+
+test('open missing-meetings requests expose incomplete meeting counts in home summary and personal history', function (): void {
+    $meeting = Meeting::factory()->hasAttached($this->institution)->create(['start_time' => now()->subDays(3)]);
+    $missing = InstitutionActivityRequest::factory()->create([
+        'recipient_id' => $this->recipient->id,
+        'institution_id' => $this->institution->id,
+        'campaign_type' => InstitutionActivityCampaign::MissingMeetings,
+        'period_start' => today()->subMonth(),
+        'period_end' => today(),
+    ]);
+
+    expect($this->history->activeSummary($this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(1)
+        ->and($this->history->history($this->recipient, $this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(1);
+
+    $meeting->agendaItems()->create(['title' => ['lt' => 'Informacinis'], 'type' => 'informational', 'order' => 1]);
+
+    expect($this->history->activeSummary($this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(0)
+        ->and($this->history->history($this->recipient, $this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(0);
+    expect($missing->fresh()->isOpen())->toBeTrue();
+});

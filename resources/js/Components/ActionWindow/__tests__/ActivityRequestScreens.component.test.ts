@@ -248,6 +248,52 @@ describe('ActivityRequestInstitutionsScreen.vue', () => {
 
     expect(wrapper.find('[data-slot="action-window-primary"]').attributes('disabled')).toBeDefined();
   });
+
+  describe('ordering by incomplete meetings', () => {
+    const counted = (counts: Record<string, number>) => Object.entries(counts).map(([id, count]) => ({
+      institution: { id, name: id }, skip_reason: null,
+      recipients: [{
+        id: `rep-${id}`, name: id, period_start: '2026-09-01', period_end: '2026-10-27', delivery_mode: 'immediate', skip_reason: null,
+        incomplete_meetings: Array.from({ length: count }, (_, index) => ({ id: `${id}-${index}`, date: '2026-09-10', status: 'no_items' })),
+      }],
+    }));
+    const order = (wrapper: ReturnType<typeof mountScreen>['wrapper']) => wrapper.findAll('[data-slot="action-choice-button"]')
+      .map(choice => choice.text().match(/Institution ([a-z]+)/)![1]);
+
+    it('follows the numbers the rows show, keeping institutions handed in by the caller first', async () => {
+      const items = ['none', 'one', 'three', 'pinned'].map(id => candidate(id));
+      candidates.value = items;
+      previewExecute.mockImplementation(async () => {
+        preview.value = counted({ none: 0, one: 1, three: 3, pinned: 0 });
+      });
+      const { wrapper, window } = mountScreen(ActivityRequestInstitutionsScreen, { flow: 'activity.request', institutions: [candidate('pinned')] });
+      window.updateActivityRequest({ campaignType: 'missing_meetings' });
+      await flushPromises();
+
+      expect(order(wrapper)).toEqual(['pinned', 'three', 'one', 'none']);
+      expect(wrapper.findAll('[data-slot="action-choice-button"]')[1]!.text()).toContain('activity_requests.incomplete_meetings_count');
+      expect(wrapper.findAll('[data-slot="action-choice-button"]')[3]!.text()).not.toContain('activity_requests.incomplete_meetings_count');
+    });
+
+    it.each([
+      ['a typed search', 'missing_meetings', 'spk'],
+      ['the activity question', 'activity_confirmation', ''],
+    ])('keeps the search order for %s', async (_label, campaignType, query) => {
+      const items = ['one', 'three'].map(id => candidate(id));
+      candidates.value = items;
+      previewExecute.mockImplementation(async () => {
+        preview.value = counted({ one: 1, three: 3 });
+      });
+      vi.mocked(useAdminCollectionSearch).mockReturnValueOnce({
+        results: ref(items), hasMoreResults: ref(false), loadMore: vi.fn(), status: ref('idle'), error: ref(null), query: ref(query), search: vi.fn(),
+      } as unknown as ReturnType<typeof useAdminCollectionSearch>);
+      const { wrapper, window } = mountScreen(ActivityRequestInstitutionsScreen, { flow: 'activity.request' });
+      window.updateActivityRequest({ campaignType: campaignType as 'missing_meetings' });
+      await flushPromises();
+
+      expect(order(wrapper)).toEqual(['one', 'three']);
+    });
+  });
 });
 
 describe('ActivityRequestReviewScreen.vue', () => {

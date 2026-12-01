@@ -36,7 +36,7 @@ class InstitutionActivityNotification extends BaseNotification implements SendsM
 
     public function title(object $notifiable): string
     {
-        return __(($this->campaign() ?? InstitutionActivityCampaign::ActivityConfirmation)->labelKey());
+        return __($this->campaign()?->labelKey() ?? 'activity_requests.campaigns.mixed');
     }
 
     public function body(object $notifiable): string
@@ -115,6 +115,10 @@ class InstitutionActivityNotification extends BaseNotification implements SendsM
     public function primaryAction(): ?array
     {
         if ($this->campaign() === InstitutionActivityCampaign::MissingMeetings) {
+            if ($this->isSingle() && $this->first()->incompleteMeetings()->isEmpty()) {
+                return ['label' => __('activity_requests.complete'), 'url' => $this->first()->answerUrl(InstitutionActivityAnswer::Complete)];
+            }
+
             return ['label' => __('activity_requests.edit_records'), 'url' => $this->url()];
         }
         if (! $this->isSingle()) {
@@ -134,9 +138,16 @@ class InstitutionActivityNotification extends BaseNotification implements SendsM
             return null;
         }
 
+        $first = $this->first();
+        if ($first->campaign_type === InstitutionActivityCampaign::MissingMeetings) {
+            return $first->incompleteMeetings()->isEmpty()
+                ? ['label' => __('activity_requests.add_missing_meeting'), 'url' => $first->answerUrl(InstitutionActivityAnswer::Met)]
+                : null;
+        }
+
         return [
-            'label' => $this->first()->campaign_type === InstitutionActivityCampaign::MissingMeetings ? __('activity_requests.complete') : __('notifications.action_report_activity'),
-            'url' => $this->first()->answerUrl($this->first()->campaign_type === InstitutionActivityCampaign::MissingMeetings ? InstitutionActivityAnswer::Complete : InstitutionActivityAnswer::NotMet),
+            'label' => __('notifications.action_report_activity'),
+            'url' => $first->answerUrl(InstitutionActivityAnswer::NotMet),
         ];
     }
 
@@ -170,22 +181,35 @@ class InstitutionActivityNotification extends BaseNotification implements SendsM
     {
         $this->requests->where('campaign_type', InstitutionActivityCampaign::MissingMeetings)
             ->loadMissing(['institution.meetings.agendaItems.votes', 'institution.meetings.institutions.types']);
+        $mixed = $this->campaign() === null;
 
-        return $this->requests->map(function (InstitutionActivityRequest $request): array {
+        return $this->requests->map(function (InstitutionActivityRequest $request) use ($mixed): array {
             $missing = $request->campaign_type === InstitutionActivityCampaign::MissingMeetings;
+            $meetings = $missing ? $request->incompleteMeetings()->map(fn ($meeting) => [
+                'date' => $meeting->start_time->toDateString(), 'url' => route('meetings.show', $meeting),
+                'label' => $meeting->completion_status === 'no_items' ? __('activity_requests.meeting_status.no_items') : __('activity_requests.meeting_status.incomplete'),
+            ])->values()->all() : [];
+            $canConfirmComplete = $missing && $meetings === [];
 
             return [
                 'institution' => $request->institution->name,
+                'campaign' => $request->campaign_type->value,
+                'campaignLabel' => $mixed ? __($request->campaign_type->labelKey()) : null,
                 'since' => $request->period_start->toDateString(), 'until' => $request->periodEnd()->toDateString(),
-                'primaryLabel' => $missing ? __('activity_requests.edit_records') : __('notifications.action_register_meeting'),
-                'secondaryLabel' => $missing ? __('activity_requests.complete') : __('notifications.action_report_activity'),
-                'met' => $request->answerUrl($missing ? null : InstitutionActivityAnswer::Met),
-                'notMet' => $request->answerUrl($missing ? InstitutionActivityAnswer::Complete : InstitutionActivityAnswer::NotMet),
+                'primaryLabel' => $missing
+                    ? ($canConfirmComplete ? __('activity_requests.complete') : __('activity_requests.open_request'))
+                    : __('notifications.action_register_meeting'),
+                'secondaryLabel' => $missing
+                    ? ($canConfirmComplete ? __('activity_requests.add_missing_meeting') : null)
+                    : __('notifications.action_report_activity'),
+                'met' => $missing
+                    ? $request->answerUrl($canConfirmComplete ? InstitutionActivityAnswer::Complete : null)
+                    : $request->answerUrl(InstitutionActivityAnswer::Met),
+                'notMet' => $missing
+                    ? ($canConfirmComplete ? $request->answerUrl(InstitutionActivityAnswer::Met) : null)
+                    : $request->answerUrl(InstitutionActivityAnswer::NotMet),
                 'notMine' => $request->answerUrl(InstitutionActivityAnswer::NotMine),
-                'meetings' => $missing ? $request->incompleteMeetings()->map(fn ($meeting) => [
-                    'date' => $meeting->start_time->toDateString(), 'url' => route('meetings.show', $meeting),
-                    'label' => $meeting->completion_status === 'no_items' ? __('activity_requests.meeting_status.no_items') : __('activity_requests.meeting_status.incomplete'),
-                ])->values()->all() : [],
+                'meetings' => $meetings,
             ];
         })->all();
     }
