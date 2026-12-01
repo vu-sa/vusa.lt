@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Mano
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-01
 tests:
   - tests/Feature/Season/SeasonTreeOrnamentTest.php
   - tests/Feature/Season/AdventCalendarTest.php
@@ -70,7 +70,7 @@ istorija pateikiama puslapyje [Paskyra ir prieiga](/mano/paskyra-ir-prieiga), o 
 
 ### Laukia tavo atsakymo {#veiklos-uzklausos}
 
-Po užduotimis rodomos iki trijų tau gautų galiojančių neatsakytų veiklos užklausų, pirmiausia tos, kurių terminas baigsis greičiausiai. **Atsakyti** atveria atsakymo puslapį, o nuoroda **Visos veiklos užklausos** – [visą tavo istoriją](/mano/paskyra-ir-prieiga#veiklos-uzklausos). Atsakytos, užbaigtos ir pasibaigusios užklausos Pradžioje neberodomos, bet lieka asmeninėje istorijoje.
+Po užduotimis rodomos iki trijų tau gautų galiojančių neatsakytų veiklos užklausų, pirmiausia tos, kurių terminas baigsis greičiausiai. Prie įrašų užklausos matyti, kiek posėdžių liko papildyti arba ar atsakymas paruoštas patvirtinti. **Atsakyti** atveria atsakymo puslapį, o nuoroda **Visos veiklos užklausos** – [visą tavo istoriją](/mano/paskyra-ir-prieiga#veiklos-uzklausos). Atsakytos, užbaigtos ir pasibaigusios užklausos Pradžioje neberodomos, bet lieka asmeninėje istorijoje.
 
 ## Žiemos šventės {#ziemos-sventes}
 
