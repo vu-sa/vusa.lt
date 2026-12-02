@@ -24,3 +24,6 @@ Put concise field guidance in FormFieldWrapper’s `hint` prop; do not add hints
 
 ## Rare optional form sections start as dashed fill-in buttons
 A rarely used, optional field group (e.g. DutyForm's former names, "Padaliniai, galintys skirti atstovus") is not rendered while empty. Instead it is offered as a tier-3 fill-in at the end of the main column: `FormFillActions` (Patterns) renders `FillActionButton`s, the same dashed `border-muted-foreground/50`, muted, `+`/icon button as `RecordNextActions`' fill tier on records (ShowAgendaItem). Clicking reveals the section and focuses its first control; once revealed it stays until save even if emptied, and an existing value always shows the section. Read-only viewers get no buttons. Never gate such a group with an "enable" checkbox. Reference: `DutyForm.vue`.
+
+## One language switch per form, beside the field when only one translates
+A form with two or more translatable fields switches them all with one `FormLocaleSwitch` (`FormPage` / `SheetForm` `v-model:locale`), never one toggle per field. A form with exactly one translatable field puts `FormLocaleSwitch compact` in that field's `#label-end`, so the switch sits by what it changes. Reference: `MeetingForm.vue`.

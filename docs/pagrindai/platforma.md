@@ -237,7 +237,7 @@ Turinio ir konfigūracijos įrašai (naujienos, puslapiai, baneriai, kalendoriau
 Atvėrus svetainės nuorodą be kalbos kodo, ji nukreipia į pasirinktos kalbos puslapį. Nuorodoje nurodyti filtrai, paieškos tekstas ir puslapio numeris išsaugomi.
 
 VU SA platforma yra dvikalbė (lietuvių ir anglų k.):
-- **Formose su verčiamais laukais** kalbas perjungi LT ir EN valdikliu – tiek puslapio formose, tiek šoniniuose languose (pvz., žymų, kategorijų, posėdžių ar registracijos formos laukų). Taškas ant kalbos mygtuko rodo, kad toje kalboje trūksta teksto, o nepavykus išsaugoti atveriama kalba su klaida. Privalomos kalbos ir laukai priklauso nuo įrašo rūšies – vadovaujamasi forma bei jos gidu.
+- **Formose su verčiamais laukais** kalbas perjungi LT ir EN valdikliu – tiek puslapio formose, tiek šoniniuose languose (pvz., žymų, kategorijų ar registracijos formos laukų). Jei verčiamas tik vienas laukas (pvz., posėdžio aprašymas), jungiklis rodomas šalia to lauko pavadinimo. Taškas ant kalbos mygtuko rodo, kad toje kalboje trūksta teksto, o nepavykus išsaugoti atveriama kalba su klaida. Privalomos kalbos ir laukai priklauso nuo įrašo rūšies – vadovaujamasi forma bei jos gidu.
   Kalba perjungiama visai formai, todėl prie laukų pavadinimų kalba nerašoma. Privalomi laukai pažymėti žvaigždute (*), o formos pradžioje esanti pastaba primena, kad kitus galima praleisti.
 - **Verčiamų laukų peržiūroje** rodoma pasirinkta kalba; trūkstamas vertimas gali būti pakeičiamas atsargine kalba. Puslapiai ir naujienos turi [atskirus susietus įrašus kiekvienai kalbai](/svetaine/puslapiai#kalbu-versijos), todėl jų vertimas savaime nesukuriamas.
 

@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-wrap items-center gap-3" data-slot="form-locale-switch">
-    <div :class="segmentGroupClass" role="group" :aria-label="$t('Kalba')">
+    <div :class="[segmentGroupClass, compact && 'h-9! pointer-coarse:h-11!']" role="group" :aria-label="$t('Kalba')">
       <button
         v-for="loc in availableLocales"
         :key="loc"
@@ -24,6 +24,7 @@
 
     <!-- Beside the switch, and holding its place while hidden, so switching language never moves the form. -->
     <div
+      v-if="!compact"
       :class="[
         'flex h-11 shrink-0 items-center gap-2 border px-3 text-xs font-medium pointer-coarse:h-12',
         'border-status-attention-border bg-status-attention-surface text-status-attention',
@@ -50,6 +51,8 @@ const props = withDefaults(defineProps<{
   availableLocales?: Array<'lt' | 'en'>;
   /** Empty fields per locale: a dot on the locale's segment, a count beside the switch for the active one. */
   missingLocaleCounts?: Record<string, number>;
+  /** For one translatable field: sized for its label row, the dot alone marks a gap. */
+  compact?: boolean;
 }>(), {
   availableLocales: () => ['lt', 'en'],
   missingLocaleCounts: () => ({}),

@@ -50,8 +50,9 @@ function factory(overrides: Partial<Meeting> = {}) {
 beforeEach(() => vi.clearAllMocks());
 
 describe('MeetingForm', () => {
-  it('keeps both description locales when switching and saving', async () => {
+  it('keeps both description locales when switching beside the field and saving', async () => {
     const wrapper = factory();
+    expect(wrapper.findAll('[data-testid="form-locale-en"]')).toHaveLength(1);
     expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('Lietuviškas aprašymas');
 
     await wrapper.get('[data-testid="form-locale-en"]').trigger('click');

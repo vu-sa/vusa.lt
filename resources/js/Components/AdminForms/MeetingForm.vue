@@ -8,8 +8,6 @@
     :processing="form.processing"
     :dirty="form.isDirty"
     initial-focus="meeting-start-time"
-    v-model:locale="locale"
-    :available-locales="['lt', 'en']"
     @update:open="emit('update:open', $event)"
     @cancel="resetForm"
     @submit="save"
@@ -65,6 +63,9 @@
     </FormFieldWrapper>
 
     <FormFieldWrapper id="meeting-description" :label="$t('Aprašymas')" :error="descriptionError">
+      <template #label-end>
+        <FormLocaleSwitch v-model:locale="locale" compact :missing-locale-counts="missingTranslationCounts([form.description])" />
+      </template>
       <Textarea
         id="meeting-description"
         v-model="form.description[locale]"
@@ -83,6 +84,7 @@ import { CalendarClock, CircleDashed } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import { meetingTypeIcons } from '@/Components/Meetings/meetingTypeIcons';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
 import { fieldSurfaceClass } from '@/Components/ui/control';
@@ -93,6 +95,7 @@ import { useMeetingForm } from '@/Composables/useMeetingForm';
 import { meetingKindLabel, meetingKindOptions } from '@/Constants/meetingKinds';
 import { MeetingKind } from '@/Types/enums';
 import { MeetingType, type MeetingTypeValue } from '@/Types/MeetingType';
+import { missingTranslationCounts } from '@/Utils/formLocale';
 
 const props = defineProps<{
   open: boolean;
