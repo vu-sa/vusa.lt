@@ -421,18 +421,20 @@ const sortOptions: PublicSortOption<CalendarSearchSort>[] = [
   { value: 'date_asc', label: $t('Seniausi pirmi'), icon: IFluentArrowSortUpLines24Regular },
 ];
 
-// Event type options combining Typesense facets with backend props if available
+// Preserve the configured EventType sort_order while overlaying live Typesense facet counts.
 const eventTypeOptions = computed<FilterOption[]>(() => {
-  if (eventTypeFacets.value.length > 0) {
-    return eventTypeFacets.value;
-  }
   if (props.allEventTypes?.length) {
-    return props.allEventTypes.map(t => ({
+    const counts = new Map(eventTypeFacets.value.map(f => [f.value, f.count]));
+    const ordered = props.allEventTypes.map(t => ({
       label: t.name,
       value: t.name,
+      count: counts.get(t.name),
     }));
+    const known = new Set(ordered.map(o => o.value));
+    const extras = eventTypeFacets.value.filter(f => !known.has(f.value));
+    return [...ordered, ...extras];
   }
-  return [];
+  return eventTypeFacets.value;
 });
 
 // The backend's `allTenants` is the full list regardless of filters; Typesense's facet

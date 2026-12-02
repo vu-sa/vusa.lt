@@ -18,6 +18,17 @@
     @row-action="(item, key) => selectRowAction(key, item)"
   >
     <template #actions>
+      <Button
+        v-if="canUpdate && !isDeleted && reorderableEventTypes.length > 1"
+        variant="outline"
+        size="lg"
+        voice="sentence"
+        data-testid="reorder-event-types"
+        @click="reorderOpen = true"
+      >
+        <ArrowDownUp aria-hidden="true" />
+        {{ $t('Keisti tvarką') }}
+      </Button>
       <Button v-if="canCreate && !isDeleted" variant="brand" size="lg" @click="openSheet()">
         <Plus aria-hidden="true" />
         {{ $t('Naujas renginio tipas') }}
@@ -91,6 +102,12 @@
     @saved="refresh"
   />
 
+  <EventTypeReorderSheet
+    v-model:open="reorderOpen"
+    :event-types="reorderableEventTypes"
+    @saved="refresh"
+  />
+
   <ConfirmDialog
     :open="targetToDelete !== null"
     :title="$t('Ištrinti renginio tipą?')"
@@ -116,7 +133,7 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
+import { ArrowDownUp, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import { useCreateSheetLink } from '@/Composables/useCreateSheetLink';
@@ -129,6 +146,7 @@ import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { operatingStatuses } from '@/Constants/statusIcons';
 import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
+import EventTypeReorderSheet, { type ReorderableEventType } from '@/Features/Admin/EventTypes/EventTypeReorderSheet.vue';
 import EventTypeSheetForm from '@/Features/Admin/EventTypes/EventTypeSheetForm.vue';
 import { formatRecordDate } from '@/Utils/dateTime';
 
@@ -153,6 +171,7 @@ const props = defineProps<{
       to: number;
     };
   };
+  allEventTypes?: ReorderableEventType[];
   filters?: Record<string, unknown>;
   sorting?: { id: string; desc: boolean }[];
   showDeleted?: boolean;
@@ -185,9 +204,11 @@ function selectRowAction(key: string, item: EventTypeRow): void {
 }
 
 const sheetOpen = useCreateSheetLink(canCreate.value && !isDeleted.value);
+const reorderOpen = ref(false);
 const editing = ref<EventTypeRow | null>(null);
 const targetToDelete = ref<EventTypeRow | null>(null);
 const targetToForceDelete = ref<EventTypeRow | null>(null);
+const reorderableEventTypes = computed<ReorderableEventType[]>(() => props.allEventTypes ?? props.eventTypes.data);
 
 const eventTypeKey = (item: EventTypeRow) => String(item.id);
 
@@ -240,6 +261,7 @@ function openSheet(item: EventTypeRow | null = null): void {
 function refresh(): void {
   editing.value = null;
   source.refresh();
+  router.reload({ only: ['allEventTypes'] });
 }
 
 function deleteEventType(): void {

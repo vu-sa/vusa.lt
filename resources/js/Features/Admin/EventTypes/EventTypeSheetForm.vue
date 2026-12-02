@@ -40,14 +40,6 @@
       <Textarea id="event-type-description" v-model="form.description[locale]" rows="3" :class="fieldSurfaceClass" />
     </FormFieldWrapper>
 
-    <FormFieldWrapper
-      id="event-type-sort-order"
-      :label="$t('forms.fields.sort_order')"
-      :error="form.errors.sort_order"
-    >
-      <Input id="event-type-sort-order" v-model.number="form.sort_order" type="number" min="0" :class="fieldSurfaceClass" />
-    </FormFieldWrapper>
-
     <div class="space-y-2 pt-2">
       <div class="flex items-center gap-3">
         <Checkbox
@@ -83,7 +75,7 @@ interface EventTypeInput {
   name: { lt: string; en: string };
   slug: string;
   description: { lt: string; en: string } | null;
-  sort_order: number;
+  sort_order?: number;
   is_active: number | boolean;
 }
 
@@ -92,7 +84,6 @@ interface EventTypeFormData {
   name: { lt: string; en: string };
   slug: string;
   description: { lt: string; en: string };
-  sort_order: number;
   is_active: number;
 }
 
@@ -115,7 +106,6 @@ const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudF
     name: { lt: '', en: '' },
     slug: '',
     description: { lt: '', en: '' },
-    sort_order: 0,
     is_active: 1,
   }),
   fromRecord: raw => ({
@@ -123,7 +113,6 @@ const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudF
     name: typeof raw.name === 'object' && raw.name ? raw.name : { lt: String(raw.name ?? ''), en: '' },
     slug: raw.slug ?? '',
     description: typeof raw.description === 'object' && raw.description ? raw.description : { lt: String(raw.description ?? ''), en: '' },
-    sort_order: raw.sort_order ?? 0,
     is_active: raw.is_active ? 1 : 0,
   }),
   translatableFields: ['name', 'description'],

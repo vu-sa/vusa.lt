@@ -29,6 +29,10 @@ return [
     'bulk_deleted' => 'Records deleted: :count.',
     'users_attached_to_reservation' => 'Users attached to reservation!',
 
+    'event_type' => [
+        'order_updated' => 'Event type order updated successfully!',
+    ],
+
     'auth' => [
         'logout_success' => 'You have been logged out.',
         'password_changed' => 'Password changed successfully.',

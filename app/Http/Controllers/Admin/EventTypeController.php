@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\IndexEventTypeRequest;
+use App\Http\Requests\ReorderEventTypesRequest;
 use App\Http\Requests\StoreEventTypeRequest;
 use App\Http\Requests\UpdateEventTypeRequest;
 use App\Http\Traits\HandlesSoftDeletes;
@@ -12,6 +13,7 @@ use App\Models\EventType;
 use App\Services\TanstackTableService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -72,6 +74,12 @@ class EventTypeController extends AdminController
                     'to' => $eventTypes->lastItem(),
                 ],
             ],
+            'allEventTypes' => EventType::query()
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get(['id', 'name', 'slug', 'is_active', 'sort_order'])
+                ->map(fn (EventType $eventType): array => $eventType->toFullArray())
+                ->values(),
             'filters' => $request->getFilters(),
             'sorting' => $request->getSorting(),
             'showDeleted' => $request->getShowDeleted(),
@@ -85,9 +93,29 @@ class EventTypeController extends AdminController
     #[Authorize('create', EventType::class)]
     public function store(StoreEventTypeRequest $request): RedirectResponse
     {
-        EventType::create($request->validated());
+        $validated = $request->validated();
+
+        if (! array_key_exists('sort_order', $validated) || $validated['sort_order'] === null) {
+            $validated['sort_order'] = ((int) EventType::query()->max('sort_order')) + 1;
+        }
+
+        EventType::create($validated);
 
         return $this->redirectToIndexWithSuccess('eventTypes', $this->entityMessage('created', 'eventType'));
+    }
+
+    // Authorized in ReorderEventTypesRequest: every event type in the payload.
+    public function reorder(ReorderEventTypesRequest $request): RedirectResponse
+    {
+        $eventTypes = $request->eventTypes()->keyBy('id');
+
+        DB::transaction(function () use ($request, $eventTypes): void {
+            foreach ($request->validated('event_types') as $position) {
+                $eventTypes->get((int) $position['id'])?->update(['sort_order' => $position['sort_order']]);
+            }
+        });
+
+        return back()->with('success', __('messages.event_type.order_updated'));
     }
 
     /**

@@ -4,6 +4,7 @@ use App\Models\Calendar;
 use App\Models\EventType;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
@@ -49,6 +50,14 @@ describe('unauthorized access', function (): void {
             ->delete(route('eventTypes.destroy', $this->eventType))
             ->assertStatus(403);
     });
+
+    test('cannot reorder event types', function (): void {
+        asUser($this->user)
+            ->post(route('eventTypes.reorder'), [
+                'event_types' => [['id' => $this->eventType->id, 'sort_order' => 0]],
+            ])
+            ->assertStatus(403);
+    });
 });
 
 describe('authorized access', function (): void {
@@ -62,6 +71,7 @@ describe('authorized access', function (): void {
                 ->where('abilities.delete', true)
                 ->where('abilities.restore', true)
                 ->has('eventTypes')
+                ->has('allEventTypes')
                 ->has('filters')
                 ->has('sorting')
             );
@@ -173,5 +183,55 @@ describe('authorized access', function (): void {
             ->assertSessionHas('success');
 
         $this->assertDatabaseMissing('event_types', ['id' => $this->eventType->id]);
+    });
+
+    test('appends new event type to the end when sort_order is omitted', function (): void {
+        $maxSortOrder = (int) EventType::query()->max('sort_order');
+
+        asUser($this->globalCoordinator)->post(route('eventTypes.store'), [
+            'name' => ['lt' => 'Seminaras', 'en' => 'Seminar'],
+            'slug' => 'seminaras',
+            'is_active' => true,
+        ])->assertRedirect(route('eventTypes.index'));
+
+        $created = EventType::query()->where('slug', 'seminaras')->sole();
+        expect($created->sort_order)->toBe($maxSortOrder + 1);
+    });
+
+    test('can reorder event types and flushes cached event type lists', function (): void {
+        $first = EventType::factory()->create(['slug' => 'pirmas', 'sort_order' => 1]);
+        $second = EventType::factory()->create(['slug' => 'antras', 'sort_order' => 2]);
+
+        Cache::put('all-event-types-for-inertia', ['stale']);
+        Cache::tags(['calendar'])->put('calendar_filter_options_lt', ['stale'], 3600);
+
+        asUser($this->globalCoordinator)
+            ->from(route('eventTypes.index'))
+            ->post(route('eventTypes.reorder'), [
+                'event_types' => [
+                    ['id' => $second->id, 'sort_order' => 0],
+                    ['id' => $first->id, 'sort_order' => 1],
+                    ['id' => $this->eventType->id, 'sort_order' => 2],
+                ],
+            ])
+            ->assertRedirect(route('eventTypes.index'))
+            ->assertSessionHas('success');
+
+        expect($second->fresh()->sort_order)->toBe(0)
+            ->and($first->fresh()->sort_order)->toBe(1)
+            ->and($this->eventType->fresh()->sort_order)->toBe(2)
+            ->and(Cache::has('all-event-types-for-inertia'))->toBeFalse()
+            ->and(Cache::tags(['calendar'])->has('calendar_filter_options_lt'))->toBeFalse();
+    });
+
+    test('rejects reorder when an event type id does not exist', function (): void {
+        asUser($this->globalCoordinator)
+            ->post(route('eventTypes.reorder'), [
+                'event_types' => [
+                    ['id' => $this->eventType->id, 'sort_order' => 0],
+                    ['id' => 999999, 'sort_order' => 1],
+                ],
+            ])
+            ->assertStatus(403);
     });
 });

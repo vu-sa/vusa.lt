@@ -68,9 +68,15 @@ class EventType extends Model implements GuardsForceDelete
     #[\Override]
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget('all-event-types-for-inertia'));
-        static::deleted(fn () => Cache::forget('all-event-types-for-inertia'));
-        static::restored(fn () => Cache::forget('all-event-types-for-inertia'));
+        static::saved(fn () => self::flushCaches());
+        static::deleted(fn () => self::flushCaches());
+        static::restored(fn () => self::flushCaches());
+    }
+
+    private static function flushCaches(): void
+    {
+        Cache::forget('all-event-types-for-inertia');
+        Cache::tags(['calendar'])->flush();
     }
 
     public function calendarEvents(): HasMany

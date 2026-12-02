@@ -38,6 +38,7 @@ describe('EventTypeSheetForm.vue', () => {
     const wrapper = mountForm();
 
     expect(wrapper.text()).toContain('Naujas renginio tipas');
+    expect(wrapper.find('#event-type-sort-order').exists()).toBe(false);
 
     await wrapper.find('[data-testid="submit"]').trigger('click');
 

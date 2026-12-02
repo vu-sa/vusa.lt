@@ -902,6 +902,8 @@
   "Perkelti aukštyn": "Move up",
   "Perkelti žemyn": "Move down",
   "Keisti tvarką": "Change order",
+  "Keisti renginių tipų tvarką": "Change event type order",
+  "Vilk arba stumk rodyklėmis. Ši tvarka rodoma renginių formoje ir kalendoriaus filtruose.": "Drag or move with the arrow buttons. This order is used in the event form and calendar filters.",
   "Nefiksuota": "Not recorded",
   "REDAGUOJI": "EDITING",
   "Pastabos": "Notes",
