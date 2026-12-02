@@ -349,21 +349,30 @@ describe('ShowMeeting.vue', () => {
     wrapper.unmount();
   });
 
-  it('keeps an empty thread behind „Pridėti komentarą“, opening it on the agenda tab', async () => {
+  it('offers „Pridėti komentarą“ below the agenda when the thread is empty', async () => {
     const wrapper = createWrapper();
+    const agendaPanel = wrapper.get('[data-testid="agenda-list"]').element.closest('section')!;
+    const addComment = '[data-testid="record-fill-action-comment"]';
+
+    expect(agendaPanel.querySelector(addComment)).toBe(wrapper.get(addComment).element);
+    expect(wrapper.get('[data-slot="record-actions"]').find(addComment).exists()).toBe(false);
+    expect(agendaPanel.lastElementChild?.contains(wrapper.get(addComment).element)).toBe(true);
+
     await wrapper.find('[role="tab"][data-section="files"]').trigger('click');
+    expect(agendaPanel.classList.contains('md:hidden')).toBe(true);
+    await wrapper.find('[role="tab"][data-section="agenda"]').trigger('click');
 
     expect(wrapper.find('[data-testid="record-activity"]').exists()).toBe(false);
-    await wrapper.get('[data-testid="record-fill-action-comment"]').trigger('click');
+    await wrapper.get(addComment).trigger('click');
 
     expect(wrapper.find('[data-testid="record-activity"]').exists()).toBe(true);
     expect(wrapper.get('[role="tab"][aria-selected="true"]').attributes('data-section')).toBe('agenda');
-    expect(wrapper.find('[data-testid="record-fill-action-comment"]').exists()).toBe(false);
+    expect(wrapper.find(addComment).exists()).toBe(false);
 
     wrapper.findComponent({ name: 'RecordActivity' }).vm.$emit('cancelEmpty');
     await wrapper.vm.$nextTick();
     expect(wrapper.find('[data-testid="record-activity"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="record-fill-action-comment"]').exists()).toBe(true);
+    expect(wrapper.find(addComment).exists()).toBe(true);
   });
 
   it('shows the thread at once when the meeting has comments, and never to a read-only viewer', () => {
@@ -491,11 +500,14 @@ describe('ShowMeeting.vue', () => {
     expect(active.find('[data-slot="record-subtitle"]').exists()).toBe(false);
   });
 
-  it('lists a joint meeting\'s institutions on a card, each linked', () => {
+  it('lists a joint meeting\'s linked institutions after representatives', () => {
     const wrapper = createWrapper({
       meeting: { ...baseMeeting, institutions: [makeInstitution({ id: 'i1', name: 'Senatas' }), makeInstitution({ id: 'i2', name: 'Taryba' })] },
+      representatives: [makeRepresentative()],
     });
 
+    const keys = wrapper.findAll('[data-fact]').map(node => node.attributes('data-fact'));
+    expect(keys[keys.indexOf('people') + 1]).toBe('institution');
     expect(wrapper.findAll('[data-fact="institution"] a').map(link => link.text())).toEqual(['Senatas', 'Taryba']);
     expect(wrapper.find('[data-slot="record-title"] a').exists()).toBe(false);
   });

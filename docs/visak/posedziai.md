@@ -55,7 +55,7 @@ sprendimas buvo palankus studentams.
 Posėdžių sąrašas pasiekiamas adresu `/mano/meetings`, o kiekvienas posėdis turi savo puslapį
 `/mano/meetings/{id}`.
 
-<DocScreenshot name="meeting-record" alt="Posėdžio puslapis: data ir laikas su ankstesniu ir kitu posėdžiu, pavadinimas su institucija, veiksmai, būsena, matomumas, atstovai ir darbotvarkė" caption="Praėjęs posėdis: vienam darbotvarkės punktui dar trūksta informacijos." />
+<DocScreenshot name="meeting-record" alt="Posėdžio puslapis: data ir laikas su ankstesniu ir kitu posėdžiu, didesnio šrifto pavadinimas su institucija, veiksmai, būsena, matomumas, atstovai ir darbotvarkė" caption="Praėjęs posėdis: vienam darbotvarkės punktui dar trūksta informacijos." />
 
 ## Susitarimai {#susitarimai}
 
@@ -158,6 +158,7 @@ būsenai, užpildymo užduočiai ir darbotvarkės klausimų sąrašo filtrui **U
 
 Posėdžio puslapio būsenos kortelėje rašoma, kiek punktų neužpildyta, pvz., **2 neužpildyti punktai**, o prie pačių punktų darbotvarkėje – ko trūksta.
 **Papildyti** atveria pirmąjį nepilną punktą, o kai darbotvarkės dar nėra – jos įklijavimo langą.
+Kai posėdyje rodoma institucijų kortelė, ji eina po atstovų kortelės.
 
 ### Po posėdžio: protokolas {#protokolas}
 
@@ -214,8 +215,8 @@ darbotvarkės gale. Kaip pildyti punktus, aprašyta puslapyje
   neišsaugojęs pakeitimų, sistema paprašo patvirtinti. Aprašymą gali įrašyti lietuviškai ir angliškai.
 - **Kiti institucijos posėdžiai** – rodyklėmis po posėdžio data ir laiku pereiti prie ankstesnio ar kito tos pačios
   institucijos posėdžio. Užvedus pelę ant rodyklės, rodoma to posėdžio data ir laikas.
-- **Pridėti komentarą** – kol posėdis neturi komentarų, komentarų skiltis nerodoma; šis punktyrinis mygtukas
-  ją atveria po darbotvarke. Paspaudus „Atšaukti“ nieko neparašius, skiltis vėl pasislepia.
+- **Pridėti komentarą** – kol posėdis neturi komentarų, po darbotvarke rodomas punktyrinis mygtukas,
+  atveriantis komentarų skiltį. Paspaudus „Atšaukti“ nieko neparašius, skiltis vėl pasislepia.
 - **Paskelbti kalendoriuje** (tik VU SA dariniams) – sukuriamas kalendoriaus įrašo juodraštis su
   posėdžio data ir padaliniu arba susiejamas jau esamas įrašas. Posėdį kalendoriuje galima
   paskelbti tik kartą. Pakeitus posėdžio laiką, įrašas pasislenka kartu; atsiejus – įrašas lieka.

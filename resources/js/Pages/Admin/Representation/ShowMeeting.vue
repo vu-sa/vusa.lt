@@ -3,6 +3,7 @@
     v-model:section="currentTab"
     section-query-key="tab"
     :title="meetingTitle"
+    title-size="large"
     :entity-type="ModelEnum.MEETING"
     :eyebrow="meeting.type_label ?? undefined"
     :status="meetingStatus"
@@ -11,7 +12,6 @@
     facts-density="compact"
     :sections="tabs"
     :primary-action
-    :fill-actions
     :overflow-actions
     @action="handleRecordAction"
   >
@@ -104,6 +104,9 @@
         :missing-actions="completion.missingActions"
         @add="openAgendaSheet"
       />
+      <div v-if="fillActions.length" class="mt-6">
+        <RecordNextActions layout="strip" only="additions" :fill="fillActions" />
+      </div>
     </template>
 
     <template #documents>
@@ -227,7 +230,7 @@ import { formatMeetingDateTime, formatMeetingTimeOnly } from '@/Utils/MeetingDis
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { meetingCompletionStatuses } from '@/Constants/statusIcons';
 import RecordPage, { type RecordAction, type RecordFact } from '@/Components/Layouts/RecordPage.vue';
-import type { RecordNextAction } from '@/Components/Patterns';
+import { RecordNextActions, type RecordNextAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Skeleton } from '@/Components/ui/skeleton';
 import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
@@ -462,9 +465,9 @@ const institutionIcon = getEntityTypeDefinition(ModelEnum.INSTITUTION)?.icon;
 const recordFacts = computed<RecordFact[]>(() => [
   ...(timeFact.value ? [{ key: 'time', size: 'short' as const, label: $t('Laikas'), icon: CalendarClock, value: timeFact.value }] : []),
   ...(props.representatives.length ? [{ key: 'people', label: $t('Atstovai') }] : []),
-  { key: 'visibility', label: $t('Matomumas'), plain: true, value: meetingVisibilityLabel(props.publicVisibility) },
   // The title names and links a sole institution.
-  ...(soleInstitution.value ? [] : [{ key: 'institution', size: 'long' as const, label: $t('Institucija') }]),
+  ...(soleInstitution.value ? [] : [{ key: 'institution', label: $t('Institucija') }]),
+  { key: 'visibility', label: $t('Matomumas'), plain: true, value: meetingVisibilityLabel(props.publicVisibility) },
 ]);
 
 const primaryAction = computed<RecordAction | undefined>(() => {
@@ -486,8 +489,6 @@ const showActivity = computed(() => !props.readOnly && (props.commentsCount > 0 
 
 const revealComments = () => {
   commentsRevealed.value = true;
-  // The thread follows the first tab only.
-  currentTab.value = tabs.value[0]!.value;
   void nextTick(() => {
     const activity = document.querySelector<HTMLElement>('[data-slot="record-activity"]');
     activity?.scrollIntoView?.({ block: 'nearest' });

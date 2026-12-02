@@ -4,6 +4,7 @@
     section-query-key="tab"
     :history-subject="readOnly ? undefined : { type: 'institution', id: institution.id }"
     :title="institution.name"
+    title-size="large"
     :entity-type="ModelEnum.INSTITUTION"
     :eyebrow="primaryType ?? scopeLabel"
     :eyebrow-suffix="institution.tenant?.shortname"

@@ -77,6 +77,8 @@ Institucijų sąraše pavadinimai ir tipai rodomi pasirinkta Mano VU SA kalba. J
 
 ### Institucijos puslapis {#puslapis}
 
+Institucijos pavadinimas puslapio viršuje rodomas didesniu šriftu, po tipu ir padalinio trumpiniu.
+
 Atvėrus instituciją iškart rodoma **Santrauka**: po pavadinimu – aprašymas (dvi eilutės, visas tekstas – paspaudus **Skaityti daugiau**), veiklos būklė ir kita pagrindinė informacija, žemiau – iki trijų posėdžių kortelių (artimiausias būsimas ir du paskutiniai įvykę arba trys įvykę, jei būsimo nėra) ir iki trijų pareigybių peržiūra; visos pareigybės visada turi atskirą skirtuką. Kitų skirtukų turinys įkeliamas juos pirmą kartą pasirinkus; kol lauki, rodomas įkėlimo vietaženklis. Skirtukų juosta lieka matoma slenkant, o perjungus skirtuką puslapis nebeperšoka į kitą vietą. Naršyklės mygtukas „Atgal“ grąžina į ankstesnį skirtuką.
 
 Institucijos puslapyje atvėrus **Priskirti**, nario pasirinkimui taikomos tos pačios
