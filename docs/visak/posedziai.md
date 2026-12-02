@@ -72,7 +72,7 @@ Posėdžių sąrašas pasiekiamas adresu `/mano/meetings`, o kiekvienas posėdis
 
 ### Posėdžio tipas ir pavadinimas
 
-Posėdžio tipas rodomas virš pavadinimo, o data ir laikas – kairėje nuo jo. Failai, užduotys ir dokumentai įkeliami atidarius
+Posėdžio tipas su atitinkama piktograma rodomas virš pavadinimo, o data ir laikas – kairėje nuo jo. Failai, užduotys ir dokumentai įkeliami atidarius
 atitinkamą skiltį; kol duomenys kraunami, rodoma laukimo vieta. Nuoroda į konkrečią skiltį ją atidaro ir įkelia jos duomenis.
 
 Posėdis būna **Gyvas posėdis**, **Nuotolinis posėdis**, **Sprendimas el. paštu** arba be tipo

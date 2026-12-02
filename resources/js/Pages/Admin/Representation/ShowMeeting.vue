@@ -6,6 +6,7 @@
     title-size="large"
     :entity-type="ModelEnum.MEETING"
     :eyebrow="meeting.type_label ?? undefined"
+    :eyebrow-icon="meeting.type ? meetingTypeIcons[meeting.type] : undefined"
     :status="meetingStatus"
     :status-detail="statusDetail"
     :facts="recordFacts"
@@ -239,6 +240,7 @@ import AttachMeetingInstitutionDialog from '@/Components/Meetings/AttachMeetingI
 import { useOptionalPanelProps } from '@/Composables/useOptionalPanelProps';
 import { formatDateFact } from '@/Utils/dateTime';
 import { isAgendaItemAction, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
+import { meetingTypeIcons } from '@/Components/Meetings/meetingTypeIcons';
 import MeetingDatePlate from '@/Components/Meetings/MeetingDatePlate.vue';
 import AddAgendaItemsSheet, { type AddAgendaMode, type RecentAgenda } from '@/Components/Meetings/AddAgendaItemsSheet.vue';
 import MeetingForm from '@/Components/AdminForms/MeetingForm.vue';

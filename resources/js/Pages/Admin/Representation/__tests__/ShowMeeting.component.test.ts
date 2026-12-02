@@ -523,6 +523,17 @@ describe('ShowMeeting.vue', () => {
     expect(createWrapper({ meeting: { ...baseMeeting, type: MeetingType.Email } }).find('[data-slot="meeting-date-plate-time"]').exists()).toBe(false);
   });
 
+  it.each([
+    [MeetingType.InPerson, 'users'],
+    [MeetingType.Remote, 'video'],
+    [MeetingType.Email, 'mail'],
+    [null, 'presentation'],
+  ] as const)('shows the corresponding eyebrow icon for meeting type %s', (type, icon) => {
+    const wrapper = createWrapper({ meeting: { ...baseMeeting, type } });
+
+    expect(wrapper.get('[data-slot="record-eyebrow"] svg').classes()).toContain(`lucide-${icon}`);
+  });
+
   it('opens the public page in a new tab, from the visibility card', () => {
     const link = createWrapper({ publicVisibility: { mode: 'public_page', url: 'https://www.vusa.test/lt/meeting' } }).get('[data-fact="visibility"] a');
 

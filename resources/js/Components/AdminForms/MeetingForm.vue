@@ -93,10 +93,11 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { CalendarClock, CircleDashed, Mail, Users, Video } from '@lucide/vue';
+import { CalendarClock, CircleDashed } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import { meetingTypeIcons } from '@/Components/Meetings/meetingTypeIcons';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
 import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { fieldSurfaceClass, segmentGroupClass, segmentVariants } from '@/Components/ui/control';
@@ -143,9 +144,9 @@ const form = useForm({
 const isEmail = computed(() => isEmailMeeting(form.type));
 
 const typeOptions = computed<FormSegmentOption<TypeChoice>[]>(() => [
-  { value: MeetingType.InPerson, label: $t('meetings.form.type_in_person'), icon: Users },
-  { value: MeetingType.Remote, label: $t('meetings.form.type_remote'), icon: Video },
-  { value: MeetingType.Email, label: $t('meetings.form.type_email'), icon: Mail },
+  { value: MeetingType.InPerson, label: $t('meetings.form.type_in_person'), icon: meetingTypeIcons[MeetingType.InPerson] },
+  { value: MeetingType.Remote, label: $t('meetings.form.type_remote'), icon: meetingTypeIcons[MeetingType.Remote] },
+  { value: MeetingType.Email, label: $t('meetings.form.type_email'), icon: meetingTypeIcons[MeetingType.Email] },
   { value: NO_TYPE, label: $t('meetings.form.type_other'), icon: CircleDashed },
 ]);
 
