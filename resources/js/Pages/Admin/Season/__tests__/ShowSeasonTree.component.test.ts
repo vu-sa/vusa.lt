@@ -423,7 +423,8 @@ describe('ShowSeasonTree', () => {
   });
 
   it('shows a rejected greeting inside the dialog and confirms only a successful save', async () => {
-    const mine = ornament({ user: { id: 'u1', name: 'Test User' }, greeting: null });
+    // No hearts, so opening the dialog asks for nobody and the mocked responses stay the save's.
+    const mine = ornament({ user: { id: 'u1', name: 'Test User' }, greeting: null, hearts: 0 });
     const greeting = 'Gražių švenčių!';
     const request = vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(new Response(JSON.stringify({ errors: { greeting: ['Greeting declined'] } }), { status: 422 }))
@@ -453,7 +454,7 @@ describe('ShowSeasonTree', () => {
   });
 
   it('lets a moderator hide a greeting on a locked tree', async () => {
-    const archived = ornament();
+    const archived = ornament({ hearts: 0 });
     const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({
       success: true,
       data: { ...archived, greeting: null, greeting_original: archived.greeting, greeting_hidden: true },

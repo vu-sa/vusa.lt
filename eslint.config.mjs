@@ -6,6 +6,7 @@ import tseslint from 'typescript-eslint';
 import pluginVue from 'eslint-plugin-vue';
 import pluginVueA11y from 'eslint-plugin-vuejs-accessibility';
 import importPlugin, { createNodeResolver } from 'eslint-plugin-import-x';
+import storybook from 'eslint-plugin-storybook';
 import stylistic from '@stylistic/eslint-plugin';
 import globals from 'globals';
 
@@ -181,6 +182,7 @@ export default tseslint.config(
   tseslint.configs.recommended,
   pluginVue.configs['flat/recommended'],
   pluginVueA11y.configs['flat/recommended'],
+  ...storybook.configs['flat/recommended'],
   // Tailwind ESLint plugin disabled - incompatible with Tailwind v4
   // See: https://github.com/francoismassart/eslint-plugin-tailwindcss/issues/325
   // ESLint Stylistic for formatting (semi: true, single quotes, 2 space indent)

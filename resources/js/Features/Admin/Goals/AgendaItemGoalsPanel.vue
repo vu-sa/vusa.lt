@@ -12,18 +12,13 @@
       <Badge variant="outline" class="text-xs font-normal">
         {{ $t('goals.experimental') }}
       </Badge>
-      <Button
+      <SectionHeaderAction
         v-if="goalLinks.options.length"
-        variant="outline"
-        size="sm"
-        voice="sentence"
-        class="pointer-coarse:h-11"
+        :icon="Link2"
+        :label="$t('goals.agenda_item.link')"
         data-testid="agenda-item-link-goal"
         @click="sheetOpen = true"
-      >
-        <Link2 class="size-4" aria-hidden="true" />
-        {{ $t('goals.agenda_item.link') }}
-      </Button>
+      />
     </template>
     <LinkedGoalList v-if="goalLinks.goals.length" :goals="goalLinks.goals" removable @remove="unlink" />
   </OverviewSection>
@@ -62,9 +57,9 @@ import { Link2, Target } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
+import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
 import { Label } from '@/Components/ui/label';
 import SingleSelect from '@/Components/ui/single-select/SingleSelect.vue';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';

@@ -9,7 +9,6 @@
     :sections="tabs"
     :primary-action
     :overflow-actions
-    actions-beside-title
     @action="handleRecordAction"
   >
     <template #registracijos>
@@ -205,9 +204,9 @@ const latestRegistrationDate = computed(() => {
 });
 
 const recordFacts = computed<RecordFact[]>(() => [
-  { key: 'registrations', label: $t('Registracijos'), value: String(props.registrations.length) },
+  { key: 'registrations', size: 'short', label: $t('Registracijos'), value: String(props.registrations.length) },
   { key: 'latest', label: $t('Paskutinė registracija'), value: latestRegistrationDate.value ?? '—' },
-  ...(props.form.tenant ? [{ key: 'tenant', label: $tChoice('entities.tenant.model', 1), value: props.form.tenant.shortname }] : []),
+  ...(props.form.tenant ? [{ key: 'tenant', size: 'short' as const, label: $tChoice('entities.tenant.model', 1), value: props.form.tenant.shortname }] : []),
   ...(props.publicUrl ? [{ key: 'public', label: $t('Nuoroda'), value: $t('Vieša forma'), href: props.publicUrl }] : []),
 ]);
 

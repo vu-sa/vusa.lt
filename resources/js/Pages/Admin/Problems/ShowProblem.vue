@@ -5,45 +5,23 @@
     :history-subject="{ type: 'problem', id: problem.id }"
     :title="localizedTitle"
     :entity-type="ModelEnum.PROBLEM"
+    :status="problemStatuses[problem.status as ProblemStatus]"
+    :status-detail="durationText"
     :facts="recordFacts"
     :sections="tabs"
     :primary-action
     :overflow-actions
-    actions-beside-title
     @action="handleRecordAction"
   >
-    <template #alert>
-      <div class="flex flex-wrap items-center justify-between gap-4 border border-border bg-card p-3">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            {{ $t('problems.show.status') }}:
-          </span>
-          <div class="inline-flex border border-border bg-secondary">
-            <button
-              v-for="step in statusSteps"
-              :key="step.value"
-              type="button"
-              :disabled="!canUpdate || statusChanging"
-              :class="[
-                'u-touch flex items-center gap-1.5 px-3 py-1 text-xs font-semibold transition-colors border-r last:border-r-0 border-border',
-                step.isActive
-                  ? 'bg-primary text-primary-foreground'
-                  : step.isCompleted
-                    ? 'bg-status-success-surface text-status-success'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground',
-                !canUpdate && 'cursor-default opacity-80',
-              ]"
-              @click="canUpdate && !step.isActive && handleStatusChange(step.value)"
-            >
-              <component :is="step.icon" class="size-3.5" />
-              <span>{{ step.label }}</span>
-            </button>
-          </div>
-        </div>
-        <span class="text-xs text-muted-foreground">
-          {{ durationText }}
-        </span>
-      </div>
+    <template #status>
+      <RecordStatusMenu
+        :label="$t('problems.show.status')"
+        :value="problem.status"
+        :options="statusOptions"
+        :editable="canUpdate"
+        :pending="statusChanging"
+        @change="handleStatusChange"
+      />
     </template>
 
     <template #aprasymas>
@@ -181,19 +159,16 @@ import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel
 import {
   Building2,
   ChevronRight,
-  CircleCheck,
-  CircleDot,
   Edit,
   Lightbulb,
   List,
-  LoaderCircle,
   Trash2,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
+import { ConfirmDialog, EmptyState, RecordStatusMenu } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { problemStatuses, type ProblemStatus } from '@/Constants/statusIcons';
@@ -256,13 +231,12 @@ const durationText = computed(() => {
 });
 
 const recordFacts = computed<RecordFact[]>(() => [
-  { key: 'occurred_at', label: $t('entities.problem.occurred_at'), value: formatDate(new Date(props.problem.occurred_at)) },
-  ...(props.problem.resolved_at ? [{ key: 'resolved_at', label: $t('entities.problem.resolved_at'), value: formatDate(new Date(props.problem.resolved_at)) }] : []),
-  { key: 'duration', label: $t('problems.show.duration_label'), value: durationText.value },
-  ...(props.problem.categories?.length ? [{ key: 'categories', label: $t('Kategorijos'), value: props.problem.categories.map(category => category.name).join(', ') }] : []),
-  ...(props.problem.tenant ? [{ key: 'tenant', label: $tChoice('entities.tenant.model', 1), value: props.problem.tenant.shortname }] : []),
+  { key: 'occurred_at', size: 'short', label: $t('entities.problem.occurred_at'), value: formatDate(new Date(props.problem.occurred_at)) },
+  ...(props.problem.resolved_at ? [{ key: 'resolved_at', size: 'short' as const, label: $t('entities.problem.resolved_at'), value: formatDate(new Date(props.problem.resolved_at)) }] : []),
+  ...(props.problem.tenant ? [{ key: 'tenant', size: 'short' as const, label: $tChoice('entities.tenant.model', 1), value: props.problem.tenant.shortname }] : []),
   { key: 'responsible', label: $t('entities.problem.responsible_user'), value: props.problem.responsible_user?.name ?? '—' },
   ...(createdByUser.value ? [{ key: 'creator', label: $t('problems.show.created_by_label'), value: createdByUser.value.name }] : []),
+  ...(props.problem.categories?.length ? [{ key: 'categories', size: 'long' as const, label: $t('Kategorijos'), value: props.problem.categories.map(category => category.name).join(', ') }] : []),
 ]);
 
 const tabs = computed<RecordPageSection[]>(() => [
@@ -274,23 +248,7 @@ const tabs = computed<RecordPageSection[]>(() => [
   ...(props.goalsExperiment ? [{ value: 'tikslai', label: $t('goals.problem_panel.goals'), count: props.goalLinks?.goals.length }] : []),
 ]);
 
-// Computed: the admin bundle mounts before its translations load, and a one-off $t() would keep the raw key.
-const allStatusDefinitions = computed(() => [
-  { value: 'open', label: $t('problems.show.status_open'), icon: CircleDot },
-  { value: 'in_progress', label: $t('problems.show.status_in_progress'), icon: LoaderCircle },
-  { value: 'resolved', label: $t('problems.show.status_resolved'), icon: CircleCheck },
-]);
-
-const statusOrder = ['open', 'in_progress', 'resolved'];
-
-const statusSteps = computed(() => {
-  const currentIndex = statusOrder.indexOf(props.problem.status);
-  return allStatusDefinitions.value.map((s, index) => ({
-    ...s,
-    isActive: s.value === props.problem.status,
-    isCompleted: index < currentIndex,
-  }));
-});
+const statusOptions = (['open', 'in_progress', 'resolved'] as const).map(value => ({ value, status: problemStatuses[value] }));
 
 const primaryAction = computed<RecordAction | undefined>(() => {
   if (props.canUpdate) {
@@ -307,18 +265,6 @@ const primaryAction = computed<RecordAction | undefined>(() => {
 const overflowActions = computed<RecordAction[]>(() => {
   const actions: RecordAction[] = [];
 
-  if (props.canUpdate) {
-    allStatusDefinitions.value
-      .filter(s => s.value !== props.problem.status)
-      .forEach((s) => {
-        actions.push({
-          key: `status-${s.value}`,
-          label: `${$t('Pažymėti kaip')}: ${s.label}`,
-          icon: s.icon,
-        });
-      });
-  }
-
   if (props.canDelete) {
     actions.push({
       key: 'delete',
@@ -334,10 +280,6 @@ const overflowActions = computed<RecordAction[]>(() => {
 function handleRecordAction(key: string): void {
   if (key === 'delete') {
     showDeleteDialog.value = true;
-  }
-  else if (key.startsWith('status-')) {
-    const nextStatus = key.replace('status-', '');
-    handleStatusChange(nextStatus);
   }
 }
 

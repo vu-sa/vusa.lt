@@ -19,13 +19,10 @@
       <span class="text-sm text-muted-foreground">{{ institutionNames(rep) }}</span>
     </template>
 
-    <template v-if="rep.attention" #alert>
-      <p
-        class="border border-status-attention-border bg-status-attention-surface px-4 py-3 text-sm font-medium text-foreground"
-        data-slot="representative-attention-reason"
-      >
+    <template v-if="rep.attention && rep.attention.reason !== 'essentials_not_started'" #alert>
+      <RecordAlert data-slot="representative-attention-reason">
         {{ attentionText(rep) }}
-      </p>
+      </RecordAlert>
     </template>
 
     <template #overview>
@@ -68,7 +65,7 @@ import { computed, ref } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { OverviewSection, StatusBadge } from '@/Components/Patterns';
+import { OverviewSection, RecordAlert, StatusBadge } from '@/Components/Patterns';
 import { institutionActivityStatuses } from '@/Constants/statusIcons';
 import LearningPathView from '@/Features/Admin/Learning/LearningPathView.vue';
 import { attentionText, institutionNames } from '@/Features/Admin/Representatives/representativeText';
@@ -109,9 +106,6 @@ const facts = computed<RecordFact[]>(() => {
     value: $t('representatives.rep.meetings_value', { recorded: String(props.rep.meetings.recorded), held: String(props.rep.meetings.held) }),
     detail: $t('representatives.rep.meetings_detail'),
   });
-  if (props.rep.learning && props.rep.learning.essentialTotal > 0) {
-    items.push({ key: 'essentials', label: $t('representatives.rep.essentials'), value: `${props.rep.learning.essentialDone} / ${props.rep.learning.essentialTotal}` });
-  }
   items.push({
     key: 'tasks',
     label: $t('representatives.rep.tasks'),

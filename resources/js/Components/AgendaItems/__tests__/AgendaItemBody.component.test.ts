@@ -52,10 +52,11 @@ describe('AgendaItemBody', () => {
     expect(factory({}, { type: 'informational' }).wrapper.find('#agenda-item-votes').exists()).toBe(false);
   });
 
-  it('reads the type as text for someone who cannot edit', () => {
+  it('never renders a duplicate type section — the record eyebrow carries it', () => {
     const { wrapper } = factory({ editable: false }, { type: 'informational' });
 
-    expect(wrapper.get('#agenda-item-type').text()).toContain('Aptarimas');
+    expect(wrapper.find('#agenda-item-type').exists()).toBe(false);
+    expect(wrapper.find('#agenda-item-votes').exists()).toBe(false);
   });
 
   /** Time is a fact of the record, edited in the sheet — not a live control among the taps. */

@@ -160,6 +160,27 @@
                 <Heart :class="['size-4', hearted ? 'fill-brand text-brand' : undefined]" aria-hidden="true" />
                 <span class="tabular-nums">{{ ornament.hearts }}</span>
               </span>
+              <!-- Who left the hearts: a few avatars and first names, the whole list on tap. -->
+              <UsersAvatarGroup
+                v-if="heartGivers.length"
+                :users="heartGivers"
+                :max="3"
+                size="xs"
+                expandable
+                :trigger-label="$t('season.tree.hearts_show_who')"
+                trigger-slot="ornament-heart-givers"
+                popover-slot="ornament-heart-givers-list"
+              >
+                <template #popover-title="{ count }">
+                  <span class="inline-flex items-center gap-1.5 tabular-nums">
+                    <Heart class="size-3.5 fill-brand text-brand" aria-hidden="true" />{{ count }}
+                  </span>
+                </template>
+                <template #trigger-suffix>
+                  <span class="min-w-0 truncate text-xs">{{ heartGiverNames }}</span>
+                </template>
+              </UsersAvatarGroup>
+              <span v-else-if="loadingHearts" class="h-6 w-24 animate-pulse rounded-full bg-muted" aria-hidden="true" data-slot="ornament-heart-givers-loading" />
               <Button v-if="canModerate" variant="ghost" size="sm" voice="sentence" data-slot="ornament-moderate" @click="emit('moderate')">
                 {{ $t(ornament.greeting_hidden ? 'season.tree.show_greeting' : 'season.tree.hide_greeting') }}
               </Button>
@@ -177,13 +198,14 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, useId, watch } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
+import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
 import { formatNearDate } from '@/Utils/dateTime';
 
-import type { SeasonRewardsData, TreeOrnamentData } from '../live/types';
+import type { HeartGiver, SeasonRewardsData, TreeOrnamentData } from '../live/types';
 import { tierText } from '../panel/tierText';
 import TierTasksLink from '../panel/TierTasksLink.vue';
 
@@ -205,6 +227,8 @@ const props = withDefaults(defineProps<{
   /** The tree is open and it is yours: the greeting and border can be changed here. */
   canGreet?: boolean;
   saveGreeting?: (greeting: string, border: CardBorder) => Promise<string | null>;
+  /** Fetches who gave the ornament a heart; without it only the count shows. */
+  loadHearts?: (id: string) => Promise<HeartGiver[]>;
   canModerate?: boolean;
   allowedBorders?: CardBorder[];
   rewards?: SeasonRewardsData | null;
@@ -232,6 +256,53 @@ const editable = computed(() => props.own && props.canGreet && Boolean(props.sav
 /** A hidden greeting stays readable to its author and moderators. */
 const shownGreeting = computed(() => props.ornament?.greeting ?? (props.own || props.canModerate ? props.ornament?.greeting_original ?? null : null));
 const hiddenNote = computed(() => (props.ornament?.greeting_hidden && (props.own || props.canModerate) ? $t('season.tree.greeting_hidden') : null));
+
+const heartGivers = ref<HeartGiver[]>([]);
+const loadingHearts = ref(false);
+let heartsRequest = 0;
+
+/** Reloaded whenever the count moves, yours or someone else's live; the old list stays up meanwhile. */
+watch([() => props.ornament?.id, () => props.ornament?.hearts], async ([id, hearts], previous) => {
+  const request = ++heartsRequest;
+  if (id !== previous?.[0]) {
+    heartGivers.value = [];
+  }
+  if (!id || !hearts || !props.loadHearts) {
+    heartGivers.value = [];
+    loadingHearts.value = false;
+    return;
+  }
+  loadingHearts.value = true;
+  try {
+    const givers = await props.loadHearts(id);
+    if (request === heartsRequest) {
+      heartGivers.value = givers;
+    }
+  }
+  catch {
+    // Only the names are missing; the count still shows.
+  }
+  finally {
+    if (request === heartsRequest) {
+      loadingHearts.value = false;
+    }
+  }
+}, { immediate: true });
+
+const firstName = (giver: HeartGiver) => giver.name.split(' ')[0] || giver.name;
+const heartGiverNames = computed(() => {
+  const [first, second] = heartGivers.value.map(firstName);
+  if (!first) {
+    return '';
+  }
+  if (!second) {
+    return first;
+  }
+  const rest = heartGivers.value.length - 2;
+  return rest > 0
+    ? $t('season.tree.hearts_more', { first, second, count: String(rest) })
+    : $t('season.tree.hearts_two', { first, second });
+});
 
 const text = ref('');
 const pickedBorder = ref<CardBorder>('straw');

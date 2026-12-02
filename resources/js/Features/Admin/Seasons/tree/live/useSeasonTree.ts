@@ -12,7 +12,7 @@ import type { OrnamentKind } from '../ornament/types';
 import { BULB_SWATCHES, isBulbKind, isLogoKind, isRainbowBulb, vusaBaubleColorway } from '../ornament/types';
 
 import { seasonTreeApi, SeasonTreeApiError } from './seasonTreeApi';
-import type { AdventData, CarriedOrnament, OrnamentDraft, SeasonRewardsData, SeasonTreeMine, TreeOrnamentData } from './types';
+import type { AdventData, CarriedOrnament, HeartGiver, OrnamentDraft, SeasonRewardsData, SeasonTreeMine, TreeOrnamentData } from './types';
 import { useSeasonTreeChannel } from './useSeasonTreeChannel';
 
 export interface SeasonTreeProps {
@@ -241,6 +241,20 @@ export function useSeasonTree(props: SeasonTreeProps) {
     }
   };
 
+  /** Who gave an ornament a heart, fetched on demand; kept while its count stays the same. */
+  const giversCache = new Map<string, { hearts: number; users: Promise<HeartGiver[]> }>();
+  const heartGivers = (id: string): Promise<HeartGiver[]> => {
+    const hearts = ornaments.get(id)?.hearts ?? 0;
+    const cached = giversCache.get(id);
+    if (cached?.hearts === hearts) {
+      return cached.users;
+    }
+    const users = api.hearts(id).then(result => result.users ?? []);
+    users.catch(() => giversCache.delete(id));
+    giversCache.set(id, { hearts, users });
+    return users;
+  };
+
   const toggleGreetingHidden = async (id: string) => {
     const saved = await run(() => api.hideGreeting(id));
     if (saved) {
@@ -319,6 +333,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
     greet,
     openDoor,
     toggleHeart,
+    heartGivers,
     toggleGreetingHidden,
     carry,
     dropCarry,

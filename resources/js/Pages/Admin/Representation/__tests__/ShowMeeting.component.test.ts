@@ -29,7 +29,6 @@ const stubs = {
     emits: ['add'],
     template: '<div data-testid="agenda-list"><button data-testid="paste-agenda" @click="$emit(\'add\', \'paste\')">Įklijuoti darbotvarkę</button></div>',
   },
-  MeetingNavigationCards: { template: '<div />' },
   DiscussionPanel: { template: '<div />' },
   FileableFilesPanel: { name: 'FileableFilesPanel', template: '<div data-testid="files-panel" />' },
   TaskManager: { name: 'TaskManager', template: '<div data-testid="task-manager" />' },
@@ -41,7 +40,7 @@ const stubs = {
     template: '<div data-testid="add-agenda-sheet" :data-open="open" :data-mode="initialMode" />',
   },
   AnnounceMeetingDialog: { template: '<div />' },
-  RecordActivity: { template: '<div data-testid="record-activity" />' },
+  RecordActivity: { name: 'RecordActivity', emits: ['cancelEmpty'], template: '<div data-testid="record-activity" />' },
 };
 
 type PageProps = InstanceType<typeof ShowMeeting>['$props'];
@@ -131,7 +130,6 @@ const baseMeeting: Meeting = {
   sharepointFolderUrl: null,
   has_calendar_event: false,
   type_label: 'Gyvas posėdis',
-  has_protocol: false,
 };
 
 const createWrapper = (overrides: Partial<PageProps> = {}) => {
@@ -208,10 +206,11 @@ describe('ShowMeeting.vue', () => {
       representatives: [makeRepresentative()],
     });
 
-    const peopleFact = wrapper.findAll('dl > div')[4];
+    const peopleFact = wrapper.get('[data-fact="people"]');
 
     expect(peopleFact.find('dt').text()).toBe('Atstovai');
-    expect(peopleFact.find('[data-slot="users-fact-list"]').text()).toContain('Jonas Jonaitis');
+    expect(peopleFact.get('[data-slot="labelled-users-fact"]').text()).toContain('Atstovauja');
+    expect(peopleFact.get('[data-slot="labelled-users-fact"]').text()).toContain('Jonas Jonaitis');
     expect(peopleFact.find('[data-testid="users-avatar-group"]').exists()).toBe(false);
     expect(wrapper.text()).not.toContain('secretaries.label');
   });
@@ -219,13 +218,13 @@ describe('ShowMeeting.vue', () => {
   it('keeps the expandable avatar group for multiple representatives', () => {
     const peopleFact = createWrapper({
       representatives: [makeRepresentative(), makeRepresentative({ id: 'u2', name: 'Rūta Petraitė' })],
-    }).findAll('dl > div')[4];
+    }).get('[data-fact="people"]');
 
     expect(peopleFact.find('[data-testid="users-avatar-group"]').attributes('data-user-ids')).toBe('u1,u2');
   });
 
-  it('shows an empty people fact when there are no representatives', () => {
-    expect(createWrapper().findAll('dl > div')[4].find('dd').text()).toBe('—');
+  it('has no people fact when there are no representatives', () => {
+    expect(createWrapper().find('[data-fact="people"]').exists()).toBe(false);
   });
 
   it('renders a trigger for each tab, with the agenda item count', () => {
@@ -350,9 +349,43 @@ describe('ShowMeeting.vue', () => {
     wrapper.unmount();
   });
 
+  it('offers „Pridėti komentarą“ below the agenda when the thread is empty', async () => {
+    const wrapper = createWrapper();
+    const agendaPanel = wrapper.get('[data-testid="agenda-list"]').element.closest('section')!;
+    const addComment = '[data-testid="record-fill-action-comment"]';
+
+    expect(agendaPanel.querySelector(addComment)).toBe(wrapper.get(addComment).element);
+    expect(wrapper.get('[data-slot="record-actions"]').find(addComment).exists()).toBe(false);
+    expect(agendaPanel.lastElementChild?.contains(wrapper.get(addComment).element)).toBe(true);
+
+    await wrapper.find('[role="tab"][data-section="files"]').trigger('click');
+    expect(agendaPanel.classList.contains('md:hidden')).toBe(true);
+    await wrapper.find('[role="tab"][data-section="agenda"]').trigger('click');
+
+    expect(wrapper.find('[data-testid="record-activity"]').exists()).toBe(false);
+    await wrapper.get(addComment).trigger('click');
+
+    expect(wrapper.find('[data-testid="record-activity"]').exists()).toBe(true);
+    expect(wrapper.get('[role="tab"][aria-selected="true"]').attributes('data-section')).toBe('agenda');
+    expect(wrapper.find(addComment).exists()).toBe(false);
+
+    wrapper.findComponent({ name: 'RecordActivity' }).vm.$emit('cancelEmpty');
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-testid="record-activity"]').exists()).toBe(false);
+    expect(wrapper.find(addComment).exists()).toBe(true);
+  });
+
+  it('shows the thread at once when the meeting has comments, and never to a read-only viewer', () => {
+    expect(createWrapper({ commentsCount: 1 }).find('[data-testid="record-activity"]').exists()).toBe(true);
+
+    const readOnly = createWrapper({ readOnly: true, commentsCount: 1 });
+    expect(readOnly.find('[data-testid="record-activity"]').exists()).toBe(false);
+    expect(readOnly.find('[data-testid="record-fill-action-comment"]').exists()).toBe(false);
+  });
+
   it('shows the meeting type supplied by the server', () => {
     const wrapper = createWrapper();
-    expect(wrapper.findComponent({ name: 'RecordPage' }).props('eyebrowSuffix')).toBe('Gyvas posėdis');
+    expect(wrapper.findComponent({ name: 'RecordPage' }).props('eyebrow')).toBe('Gyvas posėdis');
     wrapper.unmount();
   });
 
@@ -422,66 +455,129 @@ describe('ShowMeeting.vue', () => {
     expect(sheet.attributes('data-mode')).toBe('paste');
   });
 
-  it('leads the facts with the completion status, toned in its role, instead of a title badge', () => {
-    const wrapper = createWrapper({ completion: { status: 'incomplete', missingActions: [] } });
-    const first = wrapper.find('dl > div');
+  describe('the status card', () => {
+    const detail = (completion: PageProps['completion']) => createWrapper({ completion }).get('[data-fact="status"] dd').text();
 
-    expect(first.find('dt').text()).toBe('Būsena');
-    expect(first.attributes('data-status-role')).toBe('attention');
-    expect(first.find('dd').text()).toBe('Neužpildyta');
-    expect(wrapper.find('header [data-slot="status-badge"]').exists()).toBe(false);
-  });
+    it('counts the items still to fill in, each once', () => {
+      const choice = vi.mocked(i18n.transChoice);
+      choice.mockClear();
 
-  it('links each institution fact to the institution page instead of repeating it under the title', () => {
-    const wrapper = createWrapper({
-      meeting: { ...baseMeeting, institutions: [makeInstitution({ id: 'i1', name: 'VU SA MIF' })] },
+      expect(detail({
+        status: 'incomplete',
+        missingActions: [
+          { type: 'agenda_item_type_missing', agenda_item_id: 'a5', title: 'Kita', position: 5 },
+          { type: 'agenda_item_vote_missing', agenda_item_id: 'a6', title: 'Biudžetas', position: 6, missing_fields: ['decision'] },
+          { type: 'agenda_item_vote_missing', agenda_item_id: 'a6', title: 'Biudžetas', position: 6, missing_fields: ['student_vote'] },
+        ],
+      })).toContain('meetings.completion.items_missing');
+      expect(choice).toHaveBeenCalledWith('meetings.completion.items_missing', 2, { count: '2' });
     });
 
-    const link = wrapper.findAll('a').find(anchor => anchor.text() === 'VU SA MIF');
-
-    expect(link?.attributes('href')).toContain('institutions.show');
-    expect(wrapper.find('[data-slot="record-title"]').text()).not.toContain('10:00');
+    it('reads on its own in every other state', () => {
+      expect(detail({ status: 'incomplete', missingActions: [] })).toContain('meetings.completion.agenda_incomplete');
+      expect(detail({ status: 'complete', missingActions: [] })).toContain('meetings.completion.agenda_complete');
+      expect(detail({ status: 'no_items', missingActions: [{ type: 'agenda_missing' }] })).toContain('Nėra darbotvarkės');
+    });
   });
 
-  it('shows a far meeting as its date and Vilnius clock time after visibility', () => {
-    const facts = createWrapper().findAll('dl > div');
+  it('links a sole institution from the title instead of a card', () => {
+    const meeting = { ...baseMeeting, institutions: [makeInstitution({ id: 'i1', name: 'Senatas' })] };
+    const wrapper = createWrapper({ meeting });
+    const link = wrapper.get('[data-slot="record-title"] a');
 
-    expect(facts[2].find('dt').text()).toBe('Laikas');
-    expect(facts[2].find('dd').text()).toBe('2026-03-04 · 12:00');
+    expect(link.text()).toBe('Senato');
+    expect(link.attributes('href')).toContain('institutions.show');
+    expect(link.classes()).not.toContain('text-brand');
+    expect(wrapper.find('[data-fact="institution"]').exists()).toBe(false);
+    expect(createWrapper({ meeting, readOnly: true }).find('[data-slot="record-title"] a').exists()).toBe(false);
+  });
+
+  it('marks an inactive sole institution under the title', () => {
+    const inactive = createWrapper({ meeting: { ...baseMeeting, institutions: [makeInstitution({ is_active: false })] } });
+    const active = createWrapper({ meeting: { ...baseMeeting, institutions: [makeInstitution()] } });
+
+    expect(inactive.find('[data-slot="record-subtitle"]').exists()).toBe(true);
+    expect(active.find('[data-slot="record-subtitle"]').exists()).toBe(false);
+  });
+
+  it('lists a joint meeting\'s linked institutions after representatives', () => {
+    const wrapper = createWrapper({
+      meeting: { ...baseMeeting, institutions: [makeInstitution({ id: 'i1', name: 'Senatas' }), makeInstitution({ id: 'i2', name: 'Taryba' })] },
+      representatives: [makeRepresentative()],
+    });
+
+    const keys = wrapper.findAll('[data-fact]').map(node => node.attributes('data-fact'));
+    expect(keys[keys.indexOf('people') + 1]).toBe('institution');
+    expect(wrapper.findAll('[data-fact="institution"] a').map(link => link.text())).toEqual(['Senatas', 'Taryba']);
+    expect(wrapper.find('[data-slot="record-title"] a').exists()).toBe(false);
+  });
+
+  it('shows the Vilnius clock time on the date plate, and no card for a far meeting', () => {
+    const wrapper = createWrapper();
+
+    expect(wrapper.get('[data-slot="meeting-date-plate-time"]').text()).toBe('12:00');
+    expect(wrapper.find('[data-fact="time"]').exists()).toBe(false);
+  });
+
+  it('has no clock for a decision by email', () => {
+    expect(createWrapper({ meeting: { ...baseMeeting, type: MeetingType.Email } }).find('[data-slot="meeting-date-plate-time"]').exists()).toBe(false);
+  });
+
+  it.each([
+    [MeetingType.InPerson, 'users'],
+    [MeetingType.Remote, 'video'],
+    [MeetingType.Email, 'mail'],
+    [null, 'presentation'],
+  ] as const)('shows the corresponding eyebrow icon for meeting type %s', (type, icon) => {
+    const wrapper = createWrapper({ meeting: { ...baseMeeting, type } });
+
+    expect(wrapper.get('[data-slot="record-eyebrow"] svg').classes()).toContain(`lucide-${icon}`);
+  });
+
+  it('opens the public page in a new tab, from the visibility card', () => {
+    const link = createWrapper({ publicVisibility: { mode: 'public_page', url: 'https://www.vusa.test/lt/meeting' } }).get('[data-fact="visibility"] a');
+
+    expect(link.attributes('target')).toBe('_blank');
+    expect(link.find('svg').exists()).toBe(true);
   });
 
   it('shows a near meeting relative to now', () => {
     const startTime = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
-    const facts = createWrapper({ meeting: { ...baseMeeting, start_time: startTime } }).findAll('dl > div');
+    const time = createWrapper({ meeting: { ...baseMeeting, start_time: startTime } }).get('[data-fact="time"]');
 
-    expect(facts[2].find('dd').text()).toMatch(/^prieš 2 d\. · \d{2}:\d{2}$/);
+    expect(time.find('dd').text()).toBe('prieš 2 d.');
   });
 
-  it('shows visibility next to status with a globe and a surface matching public access', () => {
-    const publicFact = createWrapper({ publicVisibility: { mode: 'public_page', url: 'https://www.vusa.test/lt/meeting' } }).findAll('dl > div')[1];
-    const privateFact = createWrapper().findAll('dl > div')[1];
+  it('names who sees the meeting, linking the public page', () => {
+    const publicFact = createWrapper({ publicVisibility: { mode: 'public_page', url: 'https://www.vusa.test/lt/meeting' } }).get('[data-fact="visibility"]');
 
-    expect(publicFact.classes()).toContain('bg-status-success-surface');
-    expect(publicFact.find('dt').attributes('aria-label')).toBe('Matomumas');
-    expect(publicFact.find('dt svg').exists()).toBe(true);
-    expect(publicFact.find('dt').text()).toBe('');
+    expect(publicFact.find('dt').text()).toBe('Matomumas');
     expect(publicFact.find('dd a').text()).toBe('meetings.record.visible_public');
-    expect(privateFact.classes()).toContain('bg-status-neutral-surface');
-    expect(privateFact.find('dd').text()).toContain('meetings.record.internal_only');
+    expect(publicFact.classes()).not.toContain('border');
+    expect(createWrapper().get('[data-fact="visibility"] dd').text()).toContain('meetings.record.internal_only');
+  });
+
+  it('places representatives before the borderless visibility text', () => {
+    const wrapper = createWrapper({
+      representatives: [
+        { id: 'u1', name: 'Jonas Jonaitis', email: null, phone: null, facebook_url: null, pronouns: null, show_pronouns: false, profile_photo_path: null, profile_photo_focal_point: null },
+      ],
+    });
+    const keys = wrapper.findAll('[data-fact]').map(node => node.attributes('data-fact'));
+
+    expect(keys.indexOf('people')).toBeLessThan(keys.indexOf('visibility'));
   });
 
   it('shows a meeting announced through a published calendar event as visible there', () => {
-    const fact = createWrapper({ publicVisibility: { mode: 'calendar_event', url: 'https://www.vusa.test/lt/kalendorius/2026/posedis' } }).findAll('dl > div')[1];
+    const fact = createWrapper({ publicVisibility: { mode: 'calendar_event', url: 'https://www.vusa.test/lt/kalendorius/2026/posedis' } }).get('[data-fact="visibility"]');
 
-    expect(fact.classes()).toContain('bg-status-success-surface');
     expect(fact.find('dd a').text()).toBe('meetings.record.visible_event');
     expect(fact.find('dd a').attributes('href')).toBe('https://www.vusa.test/lt/kalendorius/2026/posedis');
   });
 
   it('keeps a meeting with a draft calendar event internal and says why', () => {
-    const fact = createWrapper({ publicVisibility: { mode: 'calendar_draft', url: null } }).findAll('dl > div')[1];
+    const fact = createWrapper({ publicVisibility: { mode: 'calendar_draft', url: null } }).get('[data-fact="visibility"]');
 
-    expect(fact.classes()).toContain('bg-status-neutral-surface');
     expect(fact.find('dd a').exists()).toBe(false);
     expect(fact.find('dd').text()).toContain('meetings.record.event_draft');
   });
@@ -502,20 +598,39 @@ describe('ShowMeeting.vue', () => {
     expect(createWrapper({ readOnly: true }).find('[data-testid="meeting-visibility-explain"]').exists()).toBe(false);
   });
 
-  it('states only the protocol as expected after the meeting', () => {
-    const fact = createWrapper({ meeting: { ...baseMeeting, has_protocol: true } }).findAll('dl > div')[5];
-    const statuses = fact.findAll('dd [data-status-role]');
-
-    expect(fact.find('dt').text()).toBe('meetings.record.after_meeting');
-    expect(fact.find('dd > div').classes()).toContain('text-xs');
-    expect(statuses[0].findAll('span')[0].text()).toBe('meetings.record.protocol');
-    expect(statuses[0].find('.sr-only').text()).toBe('Įkeltas');
-    expect(statuses.map(status => status.attributes('data-status-role'))).toEqual(['success']);
-    expect(statuses[0].find('svg').classes()).toContain('text-status-success');
-    expect(statuses[0].find('svg').classes()).toContain('size-3.5');
+  it('keeps the protocol out of the header', () => {
+    expect(createWrapper().find('[data-fact="protocol"]').exists()).toBe(false);
   });
 
-  it('opens the selected incomplete item from the completion shortcuts', async () => {
+  it('keeps editing beside the primary action when filling in leads, only for editors', async () => {
+    const completion: PageProps['completion'] = {
+      status: 'incomplete',
+      missingActions: [{ type: 'agenda_item_type_missing', agenda_item_id: 'a2', title: 'Biudžetas', position: 2 }],
+    };
+    const wrapper = createWrapper({ completion });
+
+    await wrapper.get('[data-testid="meeting-edit"]').trigger('click');
+    expect(wrapper.getComponent({ name: 'MeetingForm' }).props('open')).toBe(true);
+    expect(wrapper.get('[data-testid="dropdown-menu-content"]').text()).not.toContain('Redaguoti posėdį');
+
+    const abilities = { update: false, delete: false, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false };
+    expect(createWrapper({ completion, abilities }).find('[data-testid="meeting-edit"]').exists()).toBe(false);
+    expect(createWrapper().find('[data-testid="meeting-edit"]').exists()).toBe(false);
+  });
+
+  it('lets someone who may only update items complete them', () => {
+    const wrapper = createWrapper({
+      abilities: { update: false, delete: false, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false },
+      completion: {
+        status: 'incomplete',
+        missingActions: [{ type: 'agenda_item_type_missing', agenda_item_id: 'a2', title: 'Biudžetas', position: 2 }],
+      },
+    });
+
+    expect(wrapper.get('[data-slot="record-actions"]').text()).toContain('Papildyti');
+  });
+
+  it('opens the first incomplete item from the primary action', async () => {
     const wrapper = createWrapper({
       completion: {
         status: 'incomplete',
@@ -526,10 +641,7 @@ describe('ShowMeeting.vue', () => {
       },
     });
 
-    const completion = wrapper.find('[data-slot="meeting-completion"]');
-    expect(completion.findAll('li')).toHaveLength(2);
-    expect(wrapper.text()).toContain('Papildyti');
-    await completion.find('li button').trigger('click');
+    await wrapper.findAll('[data-slot="record-actions"] button').find(button => button.text() === 'Papildyti')!.trigger('click');
 
     expect(router.visit).toHaveBeenCalledWith('/mocked/agendaItems.edit?agendaItem=a2&mode=edit&focus=votes');
   });
@@ -591,34 +703,40 @@ describe('ShowMeeting.vue', () => {
     });
   });
 
-  describe('meeting navigation', () => {
-    const recordNavigation = {
-      position: 2,
-      total: 3,
-      previousHref: '/m/earlier',
-      nextHref: '/m/later',
-      previousLabel: '02-04',
-      nextLabel: '04-04',
-    };
-
-    const mountWithNavigation = () => createWrapper({ recordNavigation });
-
-    it('shows the meeting position and opens the neighbouring meetings', async () => {
-      const wrapper = mountWithNavigation();
-
-      expect(wrapper.text()).toContain('2 / 3');
-      await wrapper.find('button[aria-label="Ankstesnis įrašas"]').trigger('click');
-      expect(router.visit).toHaveBeenCalledWith('/m/earlier');
-      await wrapper.find('button[aria-label="Kitas įrašas"]').trigger('click');
-      expect(router.visit).toHaveBeenCalledWith('/m/later');
+  it('steps to the neighbouring meetings from the date plate', () => {
+    const wrapper = createWrapper({
+      recordNavigation: {
+        position: 2,
+        total: 3,
+        previousHref: '/m/earlier',
+        nextHref: '/m/later',
+        previousDate: '2026-02-04T10:00:00+02:00',
+        nextDate: '2026-04-04T10:00:00+03:00',
+        previousType: MeetingType.Remote,
+        nextType: MeetingType.Email,
+      },
     });
 
-    it('labels ‹ › with the neighbouring dates', () => {
-      const wrapper = mountWithNavigation();
+    expect(wrapper.get('[data-slot="meeting-date-plate"] [data-step="previous"]').attributes('href')).toBe('/m/earlier');
+    expect(wrapper.get('[data-slot="meeting-date-plate"] [data-step="next"]').attributes('href')).toBe('/m/later');
+    expect(wrapper.find('[data-slot="record-navigation"]').exists()).toBe(false);
+  });
 
-      expect(wrapper.find('button[aria-label="Ankstesnis įrašas"]').text()).toBe('02-04');
-      expect(wrapper.find('button[aria-label="Kitas įrašas"]').text()).toBe('04-04');
+  it('draws the meeting clock span from start time to the latest agenda item end time', () => {
+    const wrapper = createWrapper({
+      meeting: {
+        ...baseMeeting,
+        start_time: '2026-03-04T11:00:00.000Z',
+        agenda_items: [
+          makeAgendaItem({ id: 'a1', order: 1, start_time: '13:00:00', end_time: '13:30:00' }),
+          makeAgendaItem({ id: 'a2', order: 2, start_time: '13:30:00', end_time: '15:15:00' }),
+        ],
+      },
     });
+
+    const plateTime = wrapper.get('[data-slot="meeting-date-plate-time"]');
+    expect(plateTime.attributes('title')).toBe('13:00–15:15');
+    expect(plateTime.find('[data-span="hours"]').exists()).toBe(true);
   });
 });
 

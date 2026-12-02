@@ -179,6 +179,12 @@ describe('ShowUser.vue', () => {
     expect(wrapper.get('[data-testid="facts"]').text()).not.toContain('duties');
   });
 
+  it('omits login recency from the member header', () => {
+    const wrapper = createWrapper({ login_recency: 'week' });
+
+    expect(wrapper.get('[data-testid="facts"]').text()).not.toContain('login_recency');
+  });
+
   it('takes the tasks count from the task stats', () => {
     expect(tabs(createWrapper())).toContain('tasks:10');
   });

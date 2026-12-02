@@ -1,11 +1,12 @@
-import type { Decorator, Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
+import preview from '#storybook/preview';
 import HomeHero from '@/Components/Home/HomeHero.vue';
 import MobileContextBar from '@/Components/Layouts/Shell/MobileContextBar.vue';
 import SectionTabs from '@/Components/Layouts/Shell/SectionTabs.vue';
 import { pradzia } from '@/Components/Layouts/Shell/__tests__/fixtures';
 import { usePage } from '@/mocks/inertia.storybook';
+import { withPageProps } from '@/mocks/withPageProps';
 
 import { sampleOrnaments } from '../sampleOrnaments';
 import SeasonTreeHero from '../SeasonTreeHero.vue';
@@ -13,25 +14,21 @@ import SnowGust from '../snow/SnowGust.vue';
 
 import WinterSky from './WinterSky.vue';
 
-// Captured before any story re-mocks it, so each story adds the season to the usual props.
 const defaults = usePage().props;
 
-const inSeason: Decorator = (story) => {
-  usePage.mockImplementation(() => ({ props: { ...defaults, season: { key: 'advent', year: 2026, treeLocked: false } } }));
-  return story();
-};
-
-const meta: Meta = {
-  title: 'Seasons/Decoration',
+/** Advent shell decorations: tab garlands, phone context bar, Pradžia hero tree, and snow easter egg. */
+const meta = preview.meta({
+  title: 'Admin/Seasons/Decoration',
+  component: SeasonTreeHero,
+  subcomponents: { SectionTabs, MobileContextBar, SnowGust, WinterSky },
+  tags: ['seasonal'],
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },
-  decorators: [inSeason],
-};
+  decorators: [withPageProps({ ...defaults, season: { key: 'advent', year: 2026, treeLocked: false } })],
+});
 
 export default meta;
-type Story = StoryObj;
 
-/** A page under the chrome, so the garland is seen hanging into the page's top padding. */
 const page = `
   <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
     <div class="flex items-center justify-between">
@@ -42,29 +39,25 @@ const page = `
   </div>
 `;
 
-export const TabsGarland: Story = {
+export const TabsGarland = meta.story({
   render: () => ({
     components: { SectionTabs },
     setup: () => ({ workspace: pradzia, activeSection: pradzia.sections[1] }),
     template: `<div class="min-h-80 bg-background text-foreground"><SectionTabs :workspace :active-section />${page}</div>`,
   }),
-};
+});
 
-export const TabsGarlandDark: Story = { ...TabsGarland, globals: { surface: 'admin', theme: 'dark' } };
-
-export const PhoneContextBar: Story = {
-  globals: { surface: 'admin', viewport: { value: 'mobile1', isRotated: false } },
+export const PhoneContextBar = meta.story({
+  globals: { surface: 'admin', viewport: { value: 'phone', isRotated: false } },
   render: () => ({
     components: { MobileContextBar },
     setup: () => ({ activeWorkspace: pradzia, activeSection: pradzia.sections[1] }),
     template: `<div class="min-h-80 bg-background text-foreground"><MobileContextBar :active-workspace :active-section />${page}</div>`,
   }),
-};
+});
 
-export const PhoneContextBarDark: Story = { ...PhoneContextBar, globals: { surface: 'admin', theme: 'dark', viewport: { value: 'mobile1', isRotated: false } } };
-
-/** On wider screens the shared tree stands in the Pradžia hero, on the right. */
-export const HeroTree: Story = {
+/** On wider screens the shared tree stands on the right side of the Pradžia hero. */
+export const HeroTree = meta.story({
   render: () => ({
     components: { HomeHero, SeasonTreeHero },
     setup: () => ({ tree: { year: 2026, count: 36, mineHung: false, locked: false, snowCover: 0.4, ornaments: sampleOrnaments, unopenedDoors: true } }),
@@ -78,12 +71,10 @@ export const HeroTree: Story = {
       </div>
     `,
   }),
-};
+});
 
-export const HeroTreeDark: Story = { ...HeroTree, globals: { surface: 'admin', theme: 'dark' } };
-
-/** The easter egg: touch the middle ornament and the shell's snow gust falls for a while. */
-export const SnowEasterEgg: Story = {
+/** Clicking the middle ornament triggers a temporary snow gust across the shell. */
+export const SnowEasterEgg = meta.story({
   render: () => ({
     components: { SectionTabs, SnowGust, WinterSky },
     setup: () => ({ workspace: pradzia, activeSection: pradzia.sections[0] }),
@@ -104,4 +95,4 @@ export const SnowEasterEgg: Story = {
     await userEvent.click(egg);
     await waitFor(() => expect(canvasElement.querySelector('[data-slot="season-snow-gust"] [data-slot="snow-fall"]')).not.toBeNull());
   },
-};
+});

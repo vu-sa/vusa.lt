@@ -25,7 +25,7 @@ class AgendaItemPresenter
         ];
     }
 
-    /** @return array{id: string, order: int, is_private: true, is_redacted: true, title: string}|array{id: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, is_private: bool, votes: list<array{is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null}>, comments_count: int, has_notes: bool} */
+    /** @return array{id: string, order: int, is_private: true, is_redacted: true, title: string}|array{id: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, is_private: bool, votes: list<array{is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null}>, comments_count: int, has_notes: bool, has_description: bool, has_student_position: bool} */
     public static function forMeetingList(AgendaItem $item, ?User $user): array
     {
         if ($item->is_private && ! self::canRead($item, $user)) {
@@ -55,7 +55,14 @@ class AgendaItemPresenter
             'votes' => $votes,
             'comments_count' => (int) $item->getAttribute('comments_count'),
             'has_notes' => (bool) $item->getAttribute('has_notes'),
+            'has_description' => self::hasTranslation($item, 'description'),
+            'has_student_position' => self::hasTranslation($item, 'student_position'),
         ];
+    }
+
+    private static function hasTranslation(AgendaItem $item, string $field): bool
+    {
+        return array_any($item->getTranslations($field), fn ($value) => is_string($value) && trim($value) !== '');
     }
 
     public static function canRead(AgendaItem $item, ?User $user): bool

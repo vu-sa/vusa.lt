@@ -16,7 +16,7 @@ enum AgendaItemType: string
     public function label(string $locale = 'lt'): string
     {
         return match ($this) {
-            self::Voting => $locale === 'en' ? 'Voting' : 'Balsavimas',
+            self::Voting => $locale === 'en' ? 'Voting item' : 'Klausimas su balsavimu',
             self::Informational => $locale === 'en' ? 'Discussion' : 'Aptarimas',
             self::Deferred => $locale === 'en' ? 'Deferred' : 'Atidėtas',
             self::Break => $locale === 'en' ? 'Break' : 'Pertrauka',

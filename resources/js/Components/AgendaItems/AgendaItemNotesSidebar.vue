@@ -1,14 +1,14 @@
 <template>
-  <aside data-slot="agenda-item-notes" class="border border-border bg-card">
+  <aside data-slot="agenda-item-notes" class="rounded-lg border border-border/80 bg-card/60 backdrop-blur-sm [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none">
     <div class="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
       <div class="flex min-w-0 items-center gap-2">
-        <Users class="size-4 shrink-0 text-muted-foreground" />
+        <NotebookPen class="size-4 shrink-0 text-muted-foreground" />
         <h3 class="truncate whitespace-nowrap text-sm font-semibold text-foreground">
           {{ $t('Atstovų pastabos') }}
         </h3>
       </div>
       <div class="flex shrink-0 items-center gap-1.5">
-        <span class="inline-flex items-center gap-1 border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-xs font-semibold text-status-attention">
+        <span class="inline-flex items-center gap-1 rounded-md border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-xs font-semibold text-status-attention">
           <Lock class="h-3 w-3" />
           {{ $t('PRIVATU') }}
         </span>
@@ -64,7 +64,7 @@
         <p class="text-sm text-foreground">
           {{ $t('meetings.note_draft.saved', { time: notes.recoveredAt.value ? formatDateTime(notes.recoveredAt.value) : '—' }) }}
         </p>
-        <p v-if="notes.recoveredText.value" class="max-h-40 overflow-auto whitespace-pre-wrap border border-border bg-muted/40 p-2 text-sm text-foreground">
+        <p v-if="notes.recoveredText.value" class="max-h-40 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-muted/40 p-2 text-sm text-foreground">
           {{ notes.recoveredText.value }}
         </p>
         <div class="flex flex-wrap gap-2">
@@ -93,7 +93,7 @@
         </p>
       </div>
 
-      <div v-else class="max-h-72 overflow-y-auto border border-border bg-background">
+      <div v-else class="max-h-72 overflow-y-auto rounded-md border border-border bg-background">
         <AgendaItemNotesEditor
           :doc="notes.doc"
           :awareness="notes.awareness"
@@ -165,7 +165,7 @@
 import { computed, defineAsyncComponent, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Lock, Maximize2, Users } from '@lucide/vue';
+import { Lock, Maximize2, NotebookPen } from '@lucide/vue';
 
 import { formatDateTime } from '@/Utils/dateTime';
 import SaveStatusChip from '@/Components/AgendaItems/NotesSaveStatusChip.vue';

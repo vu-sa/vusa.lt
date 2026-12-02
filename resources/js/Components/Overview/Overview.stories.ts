@@ -1,19 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
-
+import preview from '#storybook/preview';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 
 import OverviewChart from './OverviewChart.vue';
 import OverviewNumbers from './OverviewNumbers.vue';
-
-const meta: Meta = {
-  title: 'Overview/Apžvalga',
-  globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
-};
-
-export default meta;
-type Story = StoryObj;
 
 const numbers = [
   { key: 'overdue', label: 'Vėluoja', value: 2, href: '/mano/institutions', tone: 'danger' },
@@ -22,15 +12,26 @@ const numbers = [
   { key: 'tasks', label: 'Atviros užduotys', value: 5, href: '/mano/tasks/summary' },
 ];
 
-export const NumbersAsLinks: Story = {
+/** Workspace overview layout (`OverviewPage`), KPI strip (`OverviewNumbers`), and section charts. */
+const meta = preview.meta({
+  title: 'Admin/Layouts/Overview',
+  component: OverviewPage,
+  subcomponents: { OverviewNumbers, OverviewChart, OverviewSection },
+  globals: { surface: 'admin' },
+  parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
+});
+
+export default meta;
+
+export const NumbersAsLinks = meta.story({
   render: () => ({
     components: { OverviewNumbers },
     setup: () => ({ numbers }),
     template: '<div class="max-w-3xl bg-background p-6 text-foreground"><OverviewNumbers :numbers="numbers" /></div>',
   }),
-};
+});
 
-export const FullPage: Story = {
+export const FullPage = meta.story({
   render: () => ({
     components: { OverviewPage, OverviewNumbers, OverviewChart, OverviewSection },
     setup: () => ({ numbers }),
@@ -47,9 +48,10 @@ export const FullPage: Story = {
         </OverviewPage>
       </div>`,
   }),
-};
+});
 
-export const FullPageDark: Story = {
-  ...FullPage,
+export const FullPageDarkCheck = meta.story({
+  tags: ['dark-check'],
   globals: { surface: 'admin', theme: 'dark' },
-};
+  render: FullPage.input.render,
+});

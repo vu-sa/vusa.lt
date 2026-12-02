@@ -195,6 +195,7 @@
       :can-heart="canGreet"
       :can-greet
       :save-greeting
+      :load-hearts
       :can-moderate="canModerate && Boolean(openedOrnament?.greeting || openedOrnament?.greeting_original)"
       :allowed-borders
       :rewards
@@ -224,7 +225,7 @@ import TreeOrnament from './ornament/TreeOrnament.vue';
 import { useHangingOrnament } from './ornament/useHangingOrnament';
 import { useHangingPhysics } from './ornament/useHangingPhysics';
 import { useRemoteCarries } from './live/useRemoteCarries';
-import type { CarriedOrnament, OrnamentDraft, SeasonRewardsData, TreeOrnamentData } from './live/types';
+import type { CarriedOrnament, HeartGiver, OrnamentDraft, SeasonRewardsData, TreeOrnamentData } from './live/types';
 import type { CardBorder } from './ornament/premium';
 import type { TreeMember } from './live/useSeasonTreeChannel';
 import SeasonTree from './SeasonTree.vue';
@@ -252,6 +253,7 @@ const props = defineProps<{
   /** The tree is open, so your own ornament's card lets you write its greeting. */
   canGreet?: boolean;
   saveGreeting?: (greeting: string, border: CardBorder) => Promise<string | null>;
+  loadHearts?: (id: string) => Promise<HeartGiver[]>;
   /** For your own card: the borders you may pick, and how far you are from the rest. */
   allowedBorders?: CardBorder[];
   rewards?: SeasonRewardsData | null;

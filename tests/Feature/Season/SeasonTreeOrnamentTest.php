@@ -395,6 +395,28 @@ test('hearts toggle once per member across tenants and broadcast the total witho
     Event::assertDispatched(SeasonTreeBroadcast::class, fn ($event): bool => $event->payload === ['id' => $ornament->id, 'hearts' => 1]);
 });
 
+test('anyone signed in sees who hearted an ornament, newest first and departed members included', function (): void {
+    $viewer = makeUser(Tenant::query()->first());
+    $ornament = TreeOrnament::factory()->create();
+    $url = route('api.v1.admin.seasonTree.ornaments.hearts', $ornament);
+
+    asUser($viewer)->getJson($url)->assertOk()->assertExactJson(['success' => true, 'data' => ['id' => $ornament->id, 'users' => []]]);
+
+    [$early, $departed] = User::factory()->count(2)->create();
+    TreeOrnamentHeart::factory()->for($ornament)->for($early)->create(['created_at' => now()->subHour()]);
+    TreeOrnamentHeart::factory()->for($ornament)->for($departed)->create();
+    TreeOrnamentHeart::factory()->for(TreeOrnament::factory())->create();
+    $departed->delete();
+
+    asUser($viewer)->getJson($url)->assertOk()
+        ->assertJsonPath('data.users.*.id', [$departed->id, $early->id])
+        ->assertJsonPath('data.users.0.name', $departed->name)
+        ->assertJsonStructure(['data' => ['users' => [['id', 'name', 'profile_photo_path']]]]);
+
+    $this->app['auth']->forgetGuards();
+    $this->getJson($url)->assertUnauthorized();
+});
+
 test('an inherited ornament loses the new owner’s heart when accounts merge', function (): void {
     $kept = User::factory()->create();
     $source = User::factory()->create(['name' => $kept->name]);

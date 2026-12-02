@@ -16,6 +16,8 @@ use App\Models\User;
 use App\Models\Vote;
 use App\Services\AgendaItemPresenter;
 use App\Services\MeetingCompletionService;
+use App\Services\MeetingPanelPresenter;
+use App\Services\MeetingRepresentativeResolver;
 use App\Services\Typesense\MeetingSearchLock;
 use App\Support\Experiments\GoalsExperiment;
 use Illuminate\Database\Eloquent\Collection;
@@ -146,9 +148,13 @@ class AgendaItemController extends AdminController
                 'votes' => $agendaItem->votes->map->toFullArray()->all(),
             ],
             'siblingAgendaItems' => $siblingAgendaItems,
+            'commentsCount' => (int) ($meeting->agendaItems->firstWhere('id', $agendaItem->id)->comments_count ?? 0),
             'problems' => ProblemSummaryResource::collection(
                 $agendaItem->problems()->with(['tenant:id,shortname', 'responsibleUser:id,name'])->orderByDesc('occurred_at')->get()
             )->resolve(),
+            'representatives' => MeetingPanelPresenter::representatives(
+                app(MeetingRepresentativeResolver::class)->resolve($meeting, withDuties: false)
+            ),
             'publicVisibility' => $meeting->publicVisibility(app()->getLocale()),
             'isRedacted' => false,
             'readOnly' => $readOnly,

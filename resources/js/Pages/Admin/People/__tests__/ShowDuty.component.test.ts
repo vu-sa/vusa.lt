@@ -14,11 +14,13 @@ const ConfirmStub = {
 const stubs = {
   ...commonStubs,
   RecordPage: {
-    props: ['title', 'facts', 'sections', 'primaryAction', 'overflowActions', 'actionsBesideTitle'],
+    props: ['title', 'status', 'facts', 'sections', 'primaryAction', 'overflowActions'],
     emits: ['action'],
     template: `
       <div>
         <h1><slot name="title">{{ title }}</slot></h1>
+        <div data-testid="status">{{ status?.label }}</div>
+        <slot name="status" />
         <div v-for="f in facts" :key="f.key" :data-testid="'fact-' + f.key" :data-status="f.status?.label">{{ f.value ?? f.detail }}</div>
         <div data-testid="tabs">{{ sections.map(s => s.label + ':' + (s.count ?? '')).join('|') }}</div>
         <button v-if="primaryAction" data-testid="primary" @click="$emit('action', primaryAction.key)">{{ primaryAction.label }}</button>
@@ -30,6 +32,9 @@ const stubs = {
       </div>
     `,
   },
+  Popover: { props: ['open'], emits: ['update:open'], template: '<div @click="$emit(\'update:open\', !open)"><slot /></div>' },
+  PopoverTrigger: { template: '<div><slot /></div>' },
+  PopoverContent: { template: '<div v-if="$parent?.$props.open" data-testid="vacancy-hint"><slot /></div>' },
   ConfirmDialog: ConfirmStub,
   AssignDutyUserSheet: {
     props: ['open', 'dutiable', 'existingTerms', 'studyPrograms'],
@@ -165,24 +170,34 @@ describe('ShowDuty.vue', () => {
 
     expect(wrapper.text()).toContain('Komunikacijos koordinatorius');
     expect(wrapper.text()).toContain('Dabartinis Narys');
-    expect(wrapper.find('[data-testid="fact-members"]').attributes('data-status')).toBeUndefined();
+    expect(wrapper.find('[data-testid="fact-members"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="duty-vacancy-alert"]').exists()).toBe(false);
   });
 
-  it('flags a vacant duty on the members fact and as the record alert', () => {
+  it('shows the vacancy hint on demand for someone who can assign a member', async () => {
     const wrapper = mountPage({ duty: { ...baseDuty, users: [] } });
 
-    expect(wrapper.find('[data-testid="fact-members"]').attributes('data-status')).toBe('Neužimta');
-    expect(wrapper.find('[data-testid="fact-members"]').text()).toBe('');
-    expect(wrapper.find('[data-testid="duty-vacancy-alert"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="status"]').text()).toBe('Neužimta');
+    expect(wrapper.find('[data-testid="vacancy-hint"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="duty-vacancy-help"]').trigger('click');
+    expect(wrapper.get('[data-testid="vacancy-hint"]').text()).toContain('Priskirk narį');
+    expect(wrapper.find('[data-testid="fact-members"]').exists()).toBe(false);
+  });
+
+  it('does not ask a reader to assign a member to a vacant duty', async () => {
+    const wrapper = mountPage({ duty: { ...baseDuty, users: [] }, can: { managePeople: false } });
+
+    expect(wrapper.find('[data-testid="status"]').text()).toBe('Neužimta');
+    await wrapper.get('[data-testid="duty-vacancy-help"]').trigger('click');
+    expect(wrapper.get('[data-testid="vacancy-hint"]').text()).toBe('Šiuo metu šių pareigų niekas neina.');
   });
 
   it('marks an inactive duty instead of calling it vacant', () => {
     const wrapper = mountPage({ duty: { ...baseDuty, users: [], is_active: false } });
 
-    expect(wrapper.find('[data-testid="fact-members"]').attributes('data-status')).toBe('Nebeveikianti');
-    expect(wrapper.find('[data-testid="fact-members"]').text()).toBe('0');
-    expect(wrapper.find('[data-testid="duty-vacancy-alert"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="status"]').text()).toBe('Nebeveikianti');
+    expect(wrapper.get('[data-testid="tabs"]').text()).toContain('Nariai:0');
+    expect(wrapper.find('[data-testid="duty-vacancy-help"]').exists()).toBe(false);
   });
 
   it('labels an old term with the name the duty had then', () => {
@@ -290,7 +305,6 @@ describe('ShowDuty.vue', () => {
     expect(text).toContain('Būsimi nariai');
     expect(text).toContain('Laikotarpių istorija');
     expect(wrapper.findAll('[data-slot="member-term-row"]')).toHaveLength(3);
-    // The tab and the members fact count only who serves today.
     expect(wrapper.find('[data-testid="tabs"]').text()).toContain('Nariai:1');
   });
 
@@ -299,16 +313,14 @@ describe('ShowDuty.vue', () => {
       duty: { ...baseDuty, users: [holder('future', 'Būsimas Narys', { start_date: '2026-10-01' })] },
     });
 
-    expect(wrapper.find('[data-testid="fact-members"]').attributes('data-status')).toBe('Neužimta');
-    expect(wrapper.find('[data-testid="fact-members"]').text()).toBe('');
+    expect(wrapper.find('[data-testid="status"]').text()).toBe('Neužimta');
   });
 
-  it('names the institution and its padalinys as facts, with the actions beside the title', () => {
+  it('names the institution and its padalinys as facts', () => {
     const wrapper = mountPage();
 
     expect(wrapper.find('[data-testid="fact-institution"]').text()).toBe('VU SA MIF');
     expect(wrapper.find('[data-testid="fact-tenant"]').text()).toBe('MIF');
-    expect(wrapper.findComponent(stubs.RecordPage).props('actionsBesideTitle')).toBe('');
   });
 
   it('hands the sheet every term, so nobody gets two overlapping ones', () => {
@@ -387,7 +399,7 @@ describe('informational duty seat count', () => {
     const wrapper = mountPage({ duty: { ...baseDuty, places_to_occupy: places } });
 
     expect(wrapper.find('[data-testid="fact-places"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="fact-members"]').text()).toBe('1');
+    expect(wrapper.get('[data-testid="tabs"]').text()).toContain('Nariai:1');
   });
 
   it.each([1, 2, 38])('shows %s as a separate neutral reference', (places) => {
@@ -395,7 +407,7 @@ describe('informational duty seat count', () => {
 
     expect(wrapper.find('[data-testid="fact-places"]').text()).toBe(String(places));
     expect(wrapper.find('[data-testid="fact-places"]').attributes('data-status')).toBeUndefined();
-    expect(wrapper.find('[data-testid="fact-members"]').text()).toBe('1');
+    expect(wrapper.get('[data-testid="tabs"]').text()).toContain('Nariai:1');
     expect(wrapper.find('[data-testid="duty-vacancy-alert"]').exists()).toBe(false);
   });
 });

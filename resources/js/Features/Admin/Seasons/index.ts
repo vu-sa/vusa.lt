@@ -1,3 +1,4 @@
+export { ADVENT_ANCHORS } from './advent';
 /**
  * The winter season's public face: the only module the rest of the app may import from this
  * feature (ESLint `import-x/no-restricted-paths`). Each export is a single seam in shared code;

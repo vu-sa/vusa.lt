@@ -3,3 +3,9 @@ export const SECTION_BODY_GAP_CLASS = 'gap-3';
 
 /** Cancels that gap, so a boxed list's sides meet the header's rule; change both together. */
 export const ATTACH_TO_SECTION_RULE_CLASS = '-mt-3';
+
+/** The gap between a record's tabs and its open section. */
+export const RECORD_BODY_GAP_CLASS = 'mt-8';
+
+/** Cancels that gap, so a bordered empty section hangs from the tabs' rule; change both together. */
+export const ATTACH_TO_RECORD_TABS_CLASS = '-mt-8';

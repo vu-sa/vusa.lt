@@ -54,7 +54,7 @@ kaip tiesioginė prieiga prie failo – ją rekomenduojama siųsti tik tiems, ka
 
 ### Viešas posėdis ir failai {#viesumas}
 
-Posėdžio lauke **Matomumas** paspaudus **Kas rodoma?**, pateikiama informacija, kas iš posėdžio rodoma vusa.lt.
+Posėdžio matomumo kortelėje paspaudus klaustuką (**Kas rodoma?**), pateikiama informacija, kas iš posėdžio rodoma vusa.lt.
 Viešame posėdžio puslapyje rodoma data, institucija, būsena, darbotvarkės klausimai su balsavimo
 rezultatais, tuo metu pareigas ėję atstovai ir skirtuko **Dokumentai** dokumentai, turintys viešą
 nuorodą. Failai, užduotys ir komentarai nerodomi niekada.

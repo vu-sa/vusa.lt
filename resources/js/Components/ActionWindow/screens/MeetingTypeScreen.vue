@@ -21,9 +21,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { trans as $t, getActiveLanguage } from 'laravel-vue-i18n';
-import { CircleDashed, Mail, Users, Video } from '@lucide/vue';
+import { CircleDashed } from '@lucide/vue';
 
 import { useActionWindow } from '@/Composables/useActionWindow';
+import { meetingTypeIcons } from '@/Components/Meetings/meetingTypeIcons';
 import { getMeetingTypeOptions, isDateOnlyMeetingType, MeetingType, type MeetingTypeValue } from '@/Types/MeetingType';
 
 import ActionChoiceButton from '../ActionChoiceButton.vue';
@@ -37,23 +38,21 @@ const { current, draft, advance, goTo, isDateLocked, updateMeeting } = useAction
  * two that carry a consequence — a date-only deadline, or no type at all — explain
  * themselves.
  */
-const EXTRAS: Record<string, { icon: typeof Users; descriptionKey?: string }> = {
-  [MeetingType.InPerson]: { icon: Users },
-  [MeetingType.Remote]: { icon: Video },
-  [MeetingType.Email]: { icon: Mail, descriptionKey: 'action_window.meeting.type.email' },
-  other: { icon: CircleDashed, descriptionKey: 'action_window.meeting.type.other' },
+const TYPE_DESCRIPTIONS: Record<string, string> = {
+  [MeetingType.Email]: 'action_window.meeting.type.email',
+  other: 'action_window.meeting.type.other',
 };
 
 const options = computed(() =>
   getMeetingTypeOptions(getActiveLanguage() === 'en' ? 'en' : 'lt').map((option) => {
-    const extra = EXTRAS[option.value ?? 'other']!;
+    const descriptionKey = TYPE_DESCRIPTIONS[option.value ?? 'other'];
 
     return {
       key: option.value ?? 'other',
       value: option.value,
       label: option.label,
-      description: extra.descriptionKey ? $t(extra.descriptionKey) : undefined,
-      icon: extra.icon,
+      description: descriptionKey ? $t(descriptionKey) : undefined,
+      icon: option.value ? meetingTypeIcons[option.value] : CircleDashed,
     };
   }),
 );

@@ -8,29 +8,23 @@
       <!-- Eyebrow -->
       <div class="h-3 w-28 bg-secondary/80" />
 
-      <!-- Title + primary action row -->
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex items-center gap-3">
-          <div class="size-10 shrink-0 rounded-md border border-border bg-secondary" />
-          <div class="h-7 w-64 bg-secondary sm:w-80" />
-        </div>
+      <div class="flex items-center gap-3">
+        <div class="size-10 shrink-0 rounded-md border border-border bg-secondary" />
+        <div class="h-7 w-64 bg-secondary sm:w-80" />
+      </div>
 
-        <div class="flex items-center gap-2">
-          <div class="h-6 w-24 rounded-md border border-border bg-secondary/70" />
-          <div class="h-9 w-28 bg-secondary/90" />
-        </div>
+      <!-- Status, then the action bar -->
+      <div class="h-6 w-24 rounded-md border border-border bg-secondary/70" />
+      <div class="flex items-center gap-2">
+        <div class="h-11 w-32 rounded-md bg-secondary/90" />
+        <div class="size-11 rounded-md border border-border bg-secondary/70" />
       </div>
     </div>
 
-    <!-- Key facts strip -->
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 rounded-md border border-border bg-card p-4">
-      <div
-        v-for="i in 4"
-        :key="i"
-        class="space-y-1.5"
-      >
-        <div class="h-3 w-16 bg-secondary/60" />
-        <div class="h-4 w-28 bg-secondary" />
+    <div class="rounded-lg border border-border/80 bg-card/60 md:flex md:flex-wrap md:gap-2.5 md:border-0 md:bg-transparent" data-slot="record-skeleton-facts">
+      <div v-for="i in 4" :key="i" class="space-y-2 px-3.5 py-2.5 md:rounded-lg md:border md:border-border/80 md:bg-card/60">
+        <div class="h-2.5 w-14 bg-secondary/60" />
+        <div class="h-4 w-24 bg-secondary" />
       </div>
     </div>
 

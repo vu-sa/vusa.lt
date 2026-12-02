@@ -11,6 +11,7 @@ use App\Models\KnowledgeSection;
 use App\Models\LearningStep;
 use App\Models\Permission;
 use App\Models\Tenant;
+use App\Services\KnowledgeBasePresenter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -296,9 +297,7 @@ test('articles are about institutions and types from an allowlist and show on th
     expect($direct->subjects()->count())->toBe(1);
     asUser($user)->get(route('knowledgeItems.show', $direct))->assertInertia(fn (Assert $page) => $page
         ->where('subjects.0.type', 'institution')->where('subjects.0.url', route('institutions.show', $institution)));
-    asUser($user)->get(route('institutions.show', $institution))->assertInertia(fn (Assert $page) => $page
-        ->missing('knowledgePages')
-        ->loadDeferredProps('knowledge', fn (Assert $reload) => $reload->has('knowledgePages', 2)));
+    expect(KnowledgeBasePresenter::forInstitution($institution, 'lt'))->toHaveCount(2);
 });
 
 test('the wiki home and A–Ž index list every active article alphabetically', function (): void {

@@ -49,8 +49,7 @@
         :options="typeOptions"
         :label="$t('meetings.item.type')"
         test-id-prefix="agenda-item-sheet-type"
-        stack-on-phone
-        class="[&>button]:gap-1 [&>button]:px-1.5 [&>button]:tracking-normal [&_svg]:size-3.5!"
+        class="h-auto grid-cols-2 sm:grid-cols-3 [&>button]:min-h-10 [&>button]:gap-1.5 [&>button]:px-2 [&>button]:tracking-normal [&>button:first-child]:col-span-2 pointer-coarse:h-auto pointer-coarse:[&>button]:min-h-11 [&_svg]:size-3.5!"
       />
     </FormFieldWrapper>
 
@@ -199,7 +198,7 @@ const props = withDefaults(defineProps<{
   canDelete?: boolean;
   order?: number;
   /** Focused on open, when the sheet was opened to fill one field. */
-  focusField?: 'description' | 'student_position' | null;
+  focusField?: 'description' | 'student_position' | 'time' | 'privacy' | null;
 }>(), {
   createdAt: undefined,
   updatedAt: undefined,
@@ -218,7 +217,12 @@ const emit = defineEmits<{
 }>();
 
 const LOCALES = ['lt', 'en'] as const;
-const FIELD_IDS = { description: 'agenda-item-description', student_position: 'agenda-item-student-position' } as const;
+const FIELD_IDS = {
+  description: 'agenda-item-description',
+  student_position: 'agenda-item-student-position',
+  time: 'agenda-item-start-time',
+  privacy: 'agenda-item-private',
+} as const;
 
 /** Votes are edited in AgendaItemVotesSheetForm, so this sheet stays about the item itself. */
 type TextDraft = Pick<AgendaItemFormData, 'title' | 'type' | 'is_private' | 'public_title' | 'brought_by_students' | 'description' | 'student_position' | 'start_time' | 'end_time'>;

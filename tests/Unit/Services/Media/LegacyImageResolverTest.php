@@ -2,7 +2,7 @@
 
 use App\Services\Media\LegacyImageResolver;
 use App\Services\Media\LegacyImageSource;
-use Illuminate\Support\Facades\File;
+use Illuminate\Filesystem\Filesystem;
 
 beforeAll(function (): void {
     $root = resolverRoot();
@@ -22,7 +22,7 @@ beforeAll(function (): void {
 });
 
 afterAll(function (): void {
-    File::deleteDirectory(resolverRoot());
+    new Filesystem()->deleteDirectory(resolverRoot());
 });
 
 function resolverRoot(): string

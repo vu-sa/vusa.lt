@@ -140,6 +140,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::post('season-tree/ornaments/{treeOrnament}/hide-greeting', [SeasonTreeApiController::class, 'hideGreeting'])->name('seasonTree.ornaments.hideGreeting');
         });
         Route::middleware('throttle:seasonTreeInteractive')->group(function (): void {
+            Route::get('season-tree/ornaments/{treeOrnament}/hearts', [SeasonTreeApiController::class, 'hearts'])->name('seasonTree.ornaments.hearts');
             Route::post('season-tree/ornaments/{treeOrnament}/heart', [SeasonTreeApiController::class, 'heart'])->name('seasonTree.ornaments.heart');
             Route::post('season-tree/{year}/doors/{day}', [SeasonTreeApiController::class, 'openDoor'])->whereNumber(['year', 'day'])->name('seasonTree.doors.open');
         });

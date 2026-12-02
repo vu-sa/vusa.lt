@@ -1,9 +1,14 @@
 import { mount } from '@vue/test-utils';
-import { describe, it, expect } from 'vitest';
+import { router } from '@inertiajs/vue3';
+import { describe, it, expect, vi } from 'vitest';
 
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import { ATTACH_TO_RECORD_TABS_CLASS } from '@/Components/Patterns/sectionSpacing';
 import { commonStubs } from '@/tests/stubs';
 
 import MeetingAgendaList from '../MeetingAgendaList.vue';
+
+vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const baseStubs = {
   ...commonStubs,
@@ -41,6 +46,23 @@ describe('MeetingAgendaList', () => {
     expect(wrapper.text()).toContain('Test agenda item');
   });
 
+  it('names what a partly filled item still needs, as its status may already look done', () => {
+    const wrapper = mount(MeetingAgendaList, {
+      props: {
+        agendaItems: [makeItem(), makeItem({ id: 'item-2', order: 2, type: null })],
+        meetingId: 'm1',
+        missingActions: [
+          { type: 'agenda_item_vote_missing', agenda_item_id: 'item-1', title: 'Test agenda item', position: 1, missing_fields: ['student_benefit'] },
+          { type: 'agenda_item_type_missing', agenda_item_id: 'item-2', title: 'Test agenda item', position: 2 },
+        ],
+      },
+      global: { stubs: baseStubs },
+    });
+
+    expect(wrapper.findAll('[data-slot="agenda-missing"]')).toHaveLength(1);
+    expect(wrapper.findAll('li')[0]!.find('[data-slot="agenda-missing"]').exists()).toBe(true);
+  });
+
   it('offers editing only on items the user may update, beside the record link', async () => {
     const editable = makeItem({ can: { update: true, delete: true } });
     const wrapper = mount(MeetingAgendaList, {
@@ -48,15 +70,25 @@ describe('MeetingAgendaList', () => {
       global: { stubs: baseStubs },
     });
 
-    const buttons = wrapper.findAll('[data-testid="agenda-item-edit"]');
-    expect(buttons).toHaveLength(1);
+    const [first, second] = wrapper.findAllComponents(CollectionRow);
+    expect(first!.props('actions')).toEqual([expect.objectContaining({ key: 'edit', primary: true, loading: false })]);
+    expect(second!.props('actions')).toEqual([]);
 
-    await buttons[0].trigger('click');
+    first!.vm.$emit('select', 'edit');
     expect(wrapper.emitted('edit')?.[0]).toEqual([expect.objectContaining({ id: editable.id })]);
   });
 
+  it('marks the item whose editor is loading', () => {
+    const wrapper = mount(MeetingAgendaList, {
+      props: { agendaItems: [makeItem()], meetingId: 'm1', loadingItemId: 'item-1' },
+      global: { stubs: baseStubs },
+    });
+
+    expect(wrapper.getComponent(CollectionRow).props('actions')).toEqual([expect.objectContaining({ loading: true })]);
+  });
+
   /** Deleting lives in the item's ⋯ now; the list only orders and adds. */
-  it('has no delete control, and shows drag handles only while ordering', async () => {
+  it('has no delete control, and saves a changed order from the ordering mode', async () => {
     const wrapper = mount(MeetingAgendaList, {
       props: {
         agendaItems: [makeItem(), makeItem({ id: 'item-2', order: 2 })],
@@ -67,13 +99,34 @@ describe('MeetingAgendaList', () => {
     });
 
     expect(wrapper.find('[aria-label="Šalinti"]').exists()).toBe(false);
-    expect(wrapper.find('.drag-handle').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="sortable-row-list"]').exists()).toBe(false);
 
-    await wrapper.findAll('button').find(button => button.text().includes('Keisti tvarką'))!.trigger('click');
+    const button = (label: string) => wrapper.findAll('button').find(candidate => candidate.text().includes(label))!;
+    await button('Keisti tvarką').trigger('click');
 
-    expect(wrapper.find('.drag-handle').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="sortable-row-list"]').exists()).toBe(true);
     expect(wrapper.find('a').exists()).toBe(false);
-    expect(wrapper.text()).toContain('Išsaugoti tvarką');
+    expect(button('Išsaugoti tvarką').attributes('disabled')).toBeDefined();
+
+    await wrapper.findAll('[aria-label="Perkelti žemiau"]')[0]!.trigger('click');
+    await button('Išsaugoti tvarką').trigger('click');
+
+    expect(router.post).toHaveBeenCalledWith(
+      expect.anything(),
+      { meeting_id: 'm1', agenda_items: [{ id: 'item-2', order: 1 }, { id: 'item-1', order: 2 }] },
+      expect.objectContaining({ preserveScroll: true }),
+    );
+  });
+
+  it('hangs an empty agenda from the record tabs, and boxes it without them', () => {
+    const emptyState = (tabbed: boolean) => mount(MeetingAgendaList, {
+      props: { agendaItems: [], meetingId: 'm1', tabbed },
+      global: { stubs: baseStubs },
+    }).get('[data-slot="empty-state"]').classes();
+
+    expect(emptyState(true)).toEqual(expect.arrayContaining([ATTACH_TO_RECORD_TABS_CLASS, 'border-x', 'border-b']));
+    expect(emptyState(false)).toContain('border');
+    expect(emptyState(false)).not.toContain(ATTACH_TO_RECORD_TABS_CLASS);
   });
 
   /** A compact coloured word, not a boxed badge or a "Trūksta: …" line under every title. */
@@ -152,6 +205,22 @@ describe('MeetingAgendaList', () => {
       global: { stubs: baseStubs },
     });
     expect(withNotes.find('[aria-label="Yra pastabų"]').exists()).toBe(true);
+  });
+
+  it('marks description and student position with their section icons when present', () => {
+    const without = mount(MeetingAgendaList, {
+      props: { agendaItems: [makeItem()], meetingId: 'm1' },
+      global: { stubs: baseStubs },
+    });
+    expect(without.find('[aria-label="Yra aprašymas"]').exists()).toBe(false);
+    expect(without.find('[aria-label="Yra studentų pozicija"]').exists()).toBe(false);
+
+    const filled = mount(MeetingAgendaList, {
+      props: { agendaItems: [makeItem({ has_description: true, has_student_position: true })], meetingId: 'm1' },
+      global: { stubs: baseStubs },
+    });
+    expect(filled.find('[aria-label="Yra aprašymas"]').exists()).toBe(true);
+    expect(filled.find('[aria-label="Yra studentų pozicija"]').exists()).toBe(true);
   });
 
   it('counts a decision-only vote as discussed for an internal body', () => {

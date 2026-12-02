@@ -30,6 +30,7 @@
         :weather
         :can-greet="!locked"
         :save-greeting="tree.greet"
+        :load-hearts="tree.heartGivers"
         :allowed-borders="tree.mine.value.allowedLooks.border"
         :members="tree.members.value"
         :rewards="rewards ?? null"
@@ -89,6 +90,7 @@
         :now
         :open-door="tree.openDoor"
         :hearted="tree.hearted.value"
+        :load-hearts="tree.heartGivers"
         :me-id="me.id"
         @turtle="tree.setAsTurtle"
         @heart="tree.toggleHeart"

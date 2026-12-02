@@ -1,4 +1,4 @@
-import type { MeetingMissingAction } from '@/Components/Meetings/MeetingCompletionChecklist.vue';
+import type { MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import type { MeetingCompletionStatus } from '@/Constants/statusIcons';
 import type { AgendaItemType, MeetingKind, MeetingType } from '@/Types/enums';
 
@@ -62,6 +62,8 @@ export interface FullAgendaItem {
   votes: MeetingVote[];
   comments_count: number;
   has_notes: boolean;
+  has_description?: boolean;
+  has_student_position?: boolean;
   can: { update: boolean; delete: boolean };
 }
 
@@ -85,7 +87,18 @@ export interface MeetingRecord {
   sharepointFolderUrl: string | null;
   institutions: MeetingInstitution[];
   has_calendar_event: boolean;
-  has_protocol: boolean;
+}
+
+/** The neighbours among the primary institution's meetings the viewer may see. */
+export interface MeetingNavigation {
+  position: number;
+  total: number;
+  previousHref: string | null;
+  nextHref: string | null;
+  previousDate: string | null;
+  nextDate: string | null;
+  previousType: MeetingType | null;
+  nextType: MeetingType | null;
 }
 
 export interface MeetingRepresentative {

@@ -1,13 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
-
+import preview from '#storybook/preview';
 import { TooltipProvider } from '@/Components/ui/tooltip';
 
 import NavigationBuilder from './NavigationBuilder.vue';
 import type { AdminNavigationLink, AdminNavigationRoot } from './types';
 
-/** Inline so the story needs no server to render the background-image card. */
+/** Inline SVG so the story renders the full-height background card without network fetches. */
 const heroImage = `data:image/svg+xml;utf8,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b91c1c"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/></svg>`,
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b91c1c"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/></svg>',
 )}`;
 
 function link(id: number, name: string, overrides: Partial<AdminNavigationLink> = {}): AdminNavigationLink {
@@ -24,11 +23,6 @@ function link(id: number, name: string, overrides: Partial<AdminNavigationLink> 
   };
 }
 
-/**
- * A root shaped like the ones that exposed the layout bugs: column 1 holds a
- * full-height background link (which has to stretch to the row's height), column 2 is
- * the tallest, and column 3 is empty.
- */
 const studentamsRoot: AdminNavigationRoot = {
   ...link(1, 'Studentams'),
   parent_id: 0,
@@ -60,36 +54,29 @@ const apieRoot: AdminNavigationRoot = {
   ],
 };
 
-const meta: Meta<typeof NavigationBuilder> = {
-  // Admin component: pin the toolbar's Surface to admin so it renders against the palette
-  // it actually ships with, not the public one the toolbar defaults to.
-  globals: { surface: 'admin' },
-  title: 'Features/Admin/NavigationBuilder',
+/** Interactive visual mega-menu navigation editor for public site roots and columns. */
+const meta = preview.meta({
+  title: 'Admin/Features/NavigationBuilder',
   component: NavigationBuilder,
-  // The admin layout provides this app-wide; every card and root header has a Switch
-  // wrapped in a Tooltip, which throws without the provider in scope.
+  globals: { surface: 'admin' },
   decorators: [() => ({ components: { TooltipProvider }, template: '<TooltipProvider><story /></TooltipProvider>' })],
   args: {
     roots: [studentamsRoot, apieRoot],
     lang: 'lt',
   },
-};
+});
 
 export default meta;
-type Story = StoryObj<typeof meta>;
 
-export const EditMode: Story = {};
+export const EditMode = meta.story();
 
-/**
- * The builder is reachable on a phone, so the columns, the root header and the
- * full-height card all have to stay inside the admin content area at this width.
- */
-export const EditModeMobile: Story = {
-  globals: { viewport: { value: 'mobile1', isRotated: false } },
-};
+/** Phone width: columns, root header, and full-height card must stay inside the admin content area. */
+export const EditModeMobile = meta.story({
+  globals: { viewport: { value: 'phone', isRotated: false } },
+});
 
-export const WithInactiveRoot: Story = {
+export const WithInactiveRoot = meta.story({
   args: {
     roots: [{ ...studentamsRoot, is_active: false }],
   },
-};
+});

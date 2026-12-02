@@ -5,18 +5,53 @@
     :history-subject="{ type: 'duty', id: duty.id }"
     :title="dutyTitle"
     :entity-type="ModelEnum.DUTY"
+    :status="dutyStatus"
+    facts-density="compact"
     :facts="recordFacts"
     :sections="tabs"
     :primary-action
     :overflow-actions
-    actions-beside-title
     @action="handleRecordAction"
   >
+    <template v-if="vacancyHint" #status>
+      <div class="flex items-center gap-2">
+        <UserX class="size-4 shrink-0 text-status-attention" aria-hidden="true" />
+        <span class="font-semibold text-status-attention">{{ $t('Neužimta') }}</span>
+        <Popover :open="vacancyHelpOpen" @update:open="vacancyHelp.onOpenChange">
+          <PopoverTrigger as-child>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              voice="sentence"
+              class="-my-1.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+              :aria-label="$t('Būsena')"
+              data-testid="duty-vacancy-help"
+              v-on="vacancyHelp.triggerListeners"
+            >
+              <CircleHelp class="size-4" aria-hidden="true" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent class="w-72 max-w-[calc(100vw-2rem)] text-sm" align="start" v-on="vacancyHelp.contentListeners">
+            {{ vacancyHint }}
+          </PopoverContent>
+        </Popover>
+      </div>
+    </template>
+
     <template #fact-institution>
-      <Link v-if="duty.institution" :href="route('institutions.show', duty.institution.id)" class="font-medium hover:underline">
-        {{ duty.institution.name }}
-      </Link>
-      <InactiveInstitutionBadge :active="duty.institution?.is_active" />
+      <div v-if="duty.institution" class="flex min-w-0 items-center gap-2">
+        <Landmark class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+          <Link
+            :href="route('institutions.show', duty.institution.id)"
+            class="min-w-0 text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+          >
+            {{ duty.institution.name }}
+          </Link>
+          <InactiveInstitutionBadge :active="duty.institution?.is_active" class="shrink-0" />
+        </div>
+      </div>
     </template>
 
     <template #title>
@@ -24,48 +59,30 @@
     </template>
 
     <template #fact-email>
-      <a v-if="duty.email" :href="`mailto:${duty.email}`" class="underline underline-offset-4">
-        {{ duty.email }}
-      </a>
-      <span v-else>—</span>
+      <span class="flex min-w-0 items-center gap-2">
+        <Mail class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <a v-if="duty.email" :href="`mailto:${duty.email}`" class="underline underline-offset-4 pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
+          {{ duty.email }}
+        </a>
+        <span v-else>—</span>
+      </span>
     </template>
 
-    <template #alert>
-      <div
-        v-if="isVacant"
-        class="flex items-start gap-3 border border-status-attention-border bg-status-attention-surface p-4 text-status-attention"
-        data-testid="duty-vacancy-alert"
+    <template #primary-action="{ action }">
+      <SpotlightPopover
+        :title="$t('Priskirk ir buvusius narius')"
+        :description="$t('Pasirink ankstesnę kadenciją — datos užsipildys pačios, o el. paštas naujam nariui nebūtinas.')"
+        :is-dismissed="assignSpotlight.isDismissed.value"
+        @dismiss="assignSpotlight.dismiss()"
       >
-        <UserX class="mt-0.5 size-5 shrink-0" />
-        <div>
-          <p class="text-sm font-semibold">
-            {{ $t('Pareigos neužimtos') }}
-          </p>
-          <p class="mt-0.5 text-xs text-muted-foreground">
-            {{ $t('Šiuo metu šių pareigų niekas neina. Priskirk narį, kad atnaujintum sudėtį.') }}
-          </p>
-        </div>
-      </div>
+        <RecordPageAction :action primary @select="handleRecordAction" />
+      </SpotlightPopover>
     </template>
 
     <template #members>
       <div class="grid gap-10 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-16">
         <div class="flex min-w-0 flex-col gap-10">
           <OverviewSection variant="home" :title="$t('Dabartiniai nariai')" :icon="Users" :count="currentHolders.length">
-            <template v-if="canAssignMembers" #actions>
-              <SpotlightPopover
-                :title="$t('Priskirk ir buvusius narius')"
-                :description="$t('Pasirink ankstesnę kadenciją — datos užsipildys pačios, o el. paštas naujam nariui nebūtinas.')"
-                :is-dismissed="assignSpotlight.isDismissed.value"
-                @dismiss="assignSpotlight.dismiss()"
-              >
-                <Button size="sm" variant="outline" voice="sentence" class="u-touch" @click="openAssignSheet()">
-                  <UserPlus class="size-4" />
-                  {{ $t('Priskirti') }}
-                </Button>
-              </SpotlightPopover>
-            </template>
-
             <p v-if="currentHolders.length === 0" class="text-sm text-muted-foreground">
               {{ $t('Šiuo metu nėra priskirtų narių.') }}
             </p>
@@ -337,19 +354,26 @@ import {
   CalendarRange,
   ListChecks,
   ChevronRight,
+  CircleHelp,
   Edit3,
   FileText,
   GitBranch,
   History,
+  Landmark,
+  Mail,
   Plus,
+  Tags,
   Trash2,
   UserPlus,
   Users,
   UserX,
 } from '@lucide/vue';
 
+import { useHoverPopover } from '@/Components/Avatars/useHoverPopover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
+import RecordPageAction from '@/Components/Layouts/RecordPageAction.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
@@ -687,44 +711,31 @@ const hasFiles = computed(() => !!props.duty.sharepointPath);
 
 const dutyDescriptionHtml = computed(() => props.duty.description);
 
+const vacancyHelpOpen = ref(false);
+const vacancyHelp = useHoverPopover(vacancyHelpOpen);
+const vacancyHint = computed(() => (isActive.value && isVacant.value
+  ? (canAssignMembers.value ? $t('Šiuo metu šių pareigų niekas neina. Priskirk narį, kad atnaujintum sudėtį.') : $t('Šiuo metu šių pareigų niekas neina.'))
+  : null));
+
 const recordFacts = computed<RecordFact[]>(() => {
   const facts: RecordFact[] = [];
 
-  if (props.duty.institution) {
-    facts.push({
-      key: 'institution',
-      label: $t('Institucija'),
-      value: props.duty.institution.name ?? '',
-      href: route('institutions.show', props.duty.institution.id),
-    });
+  if (props.duty.places_to_occupy != null) {
+    facts.push({ key: 'places', icon: Users, size: 'short', label: $t('Vietų skaičius'), value: props.duty.places_to_occupy });
   }
 
   if (props.duty.institution?.tenant?.shortname) {
-    facts.push({ key: 'tenant', label: $t('Padalinys'), value: props.duty.institution.tenant.shortname });
+    facts.push({ key: 'tenant', icon: Briefcase, size: 'short', label: $t('Padalinys'), value: props.duty.institution.tenant.shortname });
   }
 
-  const members = String(currentHolders.value.length);
-
-  facts.push(dutyStatus.value
-    ? { key: 'members', label: $t('Nariai'), status: dutyStatus.value, detail: isVacant.value ? undefined : members }
-    : { key: 'members', label: $t('Nariai'), value: members });
-
-  if (props.duty.places_to_occupy != null) {
-    facts.push({ key: 'places', label: $t('Vietų skaičius'), value: props.duty.places_to_occupy });
-  }
-
-  facts.push({
-    key: 'email',
-    label: $t('El. paštas'),
-    value: props.duty.email ?? '—',
-  });
+  facts.push({ key: 'email', label: $t('El. paštas'), value: props.duty.email ?? '—' });
 
   if (props.duty.types && props.duty.types.length > 0) {
-    facts.push({
-      key: 'types',
-      label: $t('Kategorijos'),
-      value: props.duty.types.map(t => t.title).join(', '),
-    });
+    facts.push({ key: 'types', icon: Tags, size: 'long', label: $t('Kategorijos'), value: props.duty.types.map(t => t.title).join(', ') });
+  }
+
+  if (props.duty.institution) {
+    facts.push({ key: 'institution', size: 'long', label: $t('Institucija'), value: props.duty.institution.name ?? '' });
   }
 
   return facts;

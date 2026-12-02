@@ -1,84 +1,46 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
-
+import preview from '#storybook/preview';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 
 /**
- * The admin canvas: the shared palette plus `[data-surface="admin"]` rules from
- * resources/css/admin/surface.css. Switch the Theme toolbar to compare both modes.
+ * The admin canvas: shared paper/ink/brand palette plus `[data-surface="admin"]` rules from
+ * `resources/css/admin/surface.css`. Switch Theme in the toolbar to compare both modes.
  */
-const meta: Meta = {
-  title: 'Patterns/Admin Surface',
-  tags: ['autodocs'],
+const meta = preview.meta({
+  title: 'Admin/Surface',
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' } },
-};
+});
 
 export default meta;
-type Story = StoryObj;
 
-export const Canvas: Story = {
+/** Core ground, elevated card, popover, and tinted edit-mode surfaces side by side. */
+export const Surfaces = meta.story({
   render: () => ({
     template: `
-      <div class="space-y-6 bg-background p-6 text-foreground">
-        <div class="space-y-1">
-          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Canvas · Ink</p>
-          <p class="text-sm text-muted-foreground">
-            bg-background / text-foreground — the warm paper (light) / near-black (dark) ground every
-            admin page sits on.
-          </p>
+      <div class="grid gap-6 bg-background p-6 text-foreground md:grid-cols-2">
+        <div class="space-y-2 border border-border p-4">
+          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">bg-background</p>
+          <p class="text-sm">Warm paper (light) / near-black (dark) canvas with hairline borders.</p>
         </div>
-        <div class="border border-border p-4">
-          <p class="text-sm">A hairline box: border-border on bg-background.</p>
+        <div class="space-y-2 border border-border bg-card p-4 text-card-foreground">
+          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">bg-card</p>
+          <p class="text-sm">Elevated panel surface — hairline bordered, soft admin corners.</p>
+        </div>
+        <div class="space-y-2 border border-border bg-popover p-4 text-popover-foreground">
+          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">bg-popover</p>
+          <p class="text-sm">Dropdowns, dialogs, and command palette teleport onto this surface.</p>
+        </div>
+        <div class="space-y-2 border border-border bg-secondary p-4 text-secondary-foreground">
+          <p class="text-xs font-medium uppercase tracking-wide">Redaguoji · bg-secondary</p>
+          <p class="text-sm">Tinted edit-mode canvas so editing never looks like viewing.</p>
         </div>
       </div>
     `,
   }),
-};
+});
 
-export const Card: Story = {
-  render: () => ({
-    template: `
-      <div class="bg-background p-6">
-        <div class="max-w-sm border border-border bg-card p-4 text-card-foreground">
-          <p class="text-sm font-medium">bg-card</p>
-          <p class="text-sm text-muted-foreground">A step off the canvas — square, hairline-bordered (D9).</p>
-        </div>
-      </div>
-    `,
-  }),
-};
-
-export const Popover: Story = {
-  render: () => ({
-    template: `
-      <div class="bg-background p-6">
-        <div class="max-w-xs border border-border bg-popover p-3 text-popover-foreground shadow-none">
-          <p class="text-sm">bg-popover — dropdowns, dialogs and the command palette teleport here.</p>
-        </div>
-      </div>
-    `,
-  }),
-};
-
-/** The tinted edit-mode canvas (.ai/rules/js-pages-admin.md). */
-export const EditModeCanvas: Story = {
-  render: () => ({
-    template: `
-      <div class="space-y-4 bg-background p-6">
-        <div class="max-w-md space-y-2 border border-border bg-secondary p-4 text-secondary-foreground">
-          <p class="text-xs font-medium uppercase tracking-wide">Redaguoji</p>
-          <p class="text-sm">
-            bg-secondary — forms and focused editors sit on this tint, so editing never looks like
-            viewing.
-          </p>
-        </div>
-      </div>
-    `,
-  }),
-};
-
-export const Hairlines: Story = {
+export const Hairlines = meta.story({
   render: () => ({
     template: `
       <div class="divide-y divide-border border-y border-border bg-background">
@@ -88,41 +50,38 @@ export const Hairlines: Story = {
       </div>
     `,
   }),
-};
+});
 
-export const Inputs: Story = {
+export const InputsAndButtons = meta.story({
   render: () => ({
     components: { Button, Input },
     template: `
       <div class="flex max-w-sm flex-col gap-3 bg-background p-6">
         <Input placeholder="Pavadinimas" />
-        <Button variant="brand">Išsaugoti</Button>
-        <Button variant="outline">Atšaukti</Button>
+        <div class="flex gap-2">
+          <Button variant="brand">Išsaugoti</Button>
+          <Button variant="outline">Atšaukti</Button>
+        </div>
       </div>
     `,
   }),
-};
+});
 
-/** D9 — square everywhere. `rounded-xl` must resolve to 0 under the scope. */
-export const RadiusProbe: Story = {
+/** Typeface and radius tokens under `[data-surface="admin"]`. */
+export const TypeAndRadius = meta.story({
   render: () => ({
     template: `
-      <div class="flex items-center gap-4 bg-background p-6">
-        <div class="h-16 w-16 rounded-xl border border-border bg-card" />
-        <p class="text-sm text-muted-foreground">rounded-xl → 0px under this surface (radius zeroed).</p>
+      <div class="space-y-6 bg-background p-6 text-foreground">
+        <div>
+          <p class="text-2xl font-bold">Atkinson Hyperlegible Next</p>
+          <p class="text-sm text-muted-foreground">Set on the root so teleported dialogs, popovers, and toasts inherit it.</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="h-14 w-14 rounded-md border border-border bg-card" />
+          <div class="h-14 w-14 rounded-xl border border-border bg-card" />
+          <p class="text-sm text-muted-foreground">Soft admin radius scale vs public zeroed corners.</p>
+        </div>
       </div>
     `,
   }),
-};
-
-/** D10 — the admin surface takes the public typeface. */
-export const Typeface: Story = {
-  render: () => ({
-    template: `
-      <div class="bg-background p-6 text-foreground">
-        <p class="text-2xl font-bold">Atkinson Hyperlegible Next</p>
-        <p class="text-sm text-muted-foreground">Set on the root, so teleported content (dialogs, the command palette, toasts) inherits it too.</p>
-      </div>
-    `,
-  }),
-};
+});

@@ -4,11 +4,11 @@ import type { EmblemText } from '../ornament/ornamentText';
 import type { CardBorder } from '../ornament/premium';
 import type { OrnamentKind } from '../ornament/types';
 
-import type { OrnamentDraft, TreeOrnamentData } from './types';
+import type { HeartGiver, OrnamentDraft, TreeOrnamentData } from './types';
 
 export class SeasonTreeApiError extends Error {}
 
-async function send<T>(url: string, method: 'PUT' | 'PATCH' | 'POST', socketId: string | null, body?: unknown): Promise<T> {
+async function send<T>(url: string, method: 'GET' | 'PUT' | 'PATCH' | 'POST', socketId: string | null, body?: unknown): Promise<T> {
   const result = await apiRequest<T>(url, {
     method,
     headers: socketId ? { 'X-Socket-ID': socketId } : undefined,
@@ -30,6 +30,8 @@ export function seasonTreeApi(year: number, socketId: () => string | null) {
       send<TreeOrnamentData>(route('api.v1.admin.seasonTree.ornament.greeting', { year }), 'PATCH', socketId(), { greeting, ...(border ? { border } : {}) }),
     heart: (id: string) =>
       send<{ id: string; hearts: number; hearted: boolean }>(route('api.v1.admin.seasonTree.ornaments.heart', { treeOrnament: id }), 'POST', socketId()),
+    hearts: (id: string) =>
+      send<{ id: string; users: HeartGiver[] }>(route('api.v1.admin.seasonTree.ornaments.hearts', { treeOrnament: id }), 'GET', null),
     openDoor: (day: number) =>
       send<{ day: number; kind: OrnamentKind; emblem: EmblemText | null; opened_at: string; allowedKinds: OrnamentKind[] }>(route('api.v1.admin.seasonTree.doors.open', { year, day }), 'POST', socketId()),
     hideGreeting: (id: string) =>

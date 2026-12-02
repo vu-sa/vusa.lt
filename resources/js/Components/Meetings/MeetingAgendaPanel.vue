@@ -1,16 +1,16 @@
 <template>
   <div class="space-y-6">
     <MeetingAgendaList
-      v-model:editing="editing"
       :agenda-items="meeting.agenda_items ?? []"
       :meeting-id="meeting.id"
       :can-add
       :can-reorder
       :requires-student-perspective
+      :missing-actions
       :loading-item-id="editorLoadingId"
+      :tabbed
       @add="emit('add', $event)"
       @edit="openEditor"
-      @delete="requestDelete"
     />
     <AgendaItemEditSheet
       v-if="editorItem"
@@ -47,6 +47,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import AgendaItemEditSheet from '@/Components/AgendaItems/AgendaItemEditSheet.vue';
 import MeetingAgendaList from '@/Components/Meetings/MeetingAgendaList.vue';
+import type { MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import { useApi } from '@/Composables/useApi';
 import type { EditableAgendaItemSource } from '@/Composables/useAgendaItemAutosave';
@@ -65,10 +66,10 @@ const props = defineProps<{
   canReorder: boolean;
   requiresStudentPerspective: boolean;
   isPublic: boolean;
+  /** The agenda sits under the record's tabs, whose rule an empty one hangs from. */
+  tabbed?: boolean;
+  missingActions?: MeetingMissingAction[];
 }>();
-
-/** Read-only by default; on while adding, reordering or deleting items. */
-const editing = defineModel<boolean>('editing', { default: false });
 
 const emit = defineEmits<{ add: [mode: AddAgendaMode] }>();
 

@@ -1,33 +1,20 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import preview from '#storybook/preview';
 
 /**
- * The colour system (.ai/rules/css.md) — six status
- * roles + eight categories. `a11y: { test: 'error' }` is the validation mechanism itself: every
- * role renders as real text on its real surface, so axe's `color-contrast` rule asserts the
- * 4.5:1 requirement in every Surface × Theme combination the toolbar offers, in a real browser —
- * no separate contrast script (see designTokens.test.ts for the token-completeness guard
- * instead, which cannot see rendered contrast).
+ * The colour system (.ai/rules/css.md) — six status roles + eight entity categories.
  *
- * Known limits, not fixed by this story:
- * - axe checks text contrast only. "No two categorical hues closer than ~25°" is asserted by
- *   designTokens.test.ts, not by axe — this page is what makes a near-collision visible by eye.
- * - CI's `storybook-tests` job is `continue-on-error: true` (.storybook/CLAUDE.md), so this
- *   gates the local per-phase gate, not CI, until that changes separately.
+ * `a11y: { test: 'error' }` is the validation mechanism itself: every role renders as real text on
+ * its real surface, so axe's `color-contrast` rule asserts the 4.5:1 requirement in a real browser.
  */
-const meta: Meta = {
-  title: 'Patterns/Colour System',
-  tags: ['autodocs'],
+const meta = preview.meta({
+  title: 'Shared/Colour System',
   parameters: { a11y: { test: 'error' } },
-};
+});
 
 export default meta;
-type Story = StoryObj;
 
-/**
- * One row per role: tinted badge + icon + word, per the picking list in .ai/rules/css.md. Success and
- * danger deliberately use different icons from each other (✓ / ✕), not colour alone (rule 3).
- */
-export const StatusRoles: Story = {
+/** One row per status role: tinted badge + icon + word (never colour alone). */
+export const StatusRoles = meta.story({
   render: () => ({
     template: `
       <div class="flex flex-col gap-3 bg-background p-6">
@@ -52,14 +39,10 @@ export const StatusRoles: Story = {
       </div>
     `,
   }),
-};
+});
 
-/**
- * Small marks, always with a label (never for status). These are the eight primary assignments
- * from the entity-type registry. The label is rendered IN the category colour so axe's text-contrast check —
- * the stricter 4.5:1, not the mark's own 3:1 — covers the mark too.
- */
-export const Categories: Story = {
+/** Eight primary entity categories from the registry, rendered in category colour so 4.5:1 applies. */
+export const Categories = meta.story({
   render: () => ({
     template: `
       <div class="grid grid-cols-2 gap-3 bg-background p-6 sm:grid-cols-4">
@@ -98,10 +81,18 @@ export const Categories: Story = {
       </div>
     `,
   }),
-};
+});
 
-/** Same roles, rendered under the admin surface (PR 2.1) to confirm they read identically there. */
-export const StatusRolesOnAdminSurface: Story = {
-  globals: { surface: 'admin' },
-  render: StatusRoles.render,
-};
+/** Automated dark-mode contrast check for status roles on the admin surface. */
+export const StatusRolesDarkCheck = meta.story({
+  tags: ['dark-check'],
+  globals: { surface: 'admin', theme: 'dark' },
+  render: StatusRoles.input.render,
+});
+
+/** Automated dark-mode contrast check for entity categories on the admin surface. */
+export const CategoriesDarkCheck = meta.story({
+  tags: ['dark-check'],
+  globals: { surface: 'admin', theme: 'dark' },
+  render: Categories.input.render,
+});

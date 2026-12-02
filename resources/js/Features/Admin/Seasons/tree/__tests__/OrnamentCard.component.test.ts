@@ -71,6 +71,37 @@ describe('OrnamentDialog', () => {
     expect(wrapper.emitted('heart')).toHaveLength(1);
   });
 
+  it('shows who left hearts and reloads them when the count changes', async () => {
+    const givers = [
+      { id: 'u2', name: 'Marija Petraitė', profile_photo_path: null },
+      { id: 'u3', name: 'Jonas Jonaitis', profile_photo_path: null },
+      { id: 'u4', name: 'Ona Onaitė', profile_photo_path: null },
+    ];
+    const loadHearts = vi.fn().mockResolvedValue(givers);
+    const wrapper = open({ ornament: ornament(), loadHearts });
+    await flushPromises();
+
+    expect(loadHearts).toHaveBeenCalledWith('o1');
+    const trigger = wrapper.get('[data-slot="ornament-heart-givers"]');
+    expect(trigger.attributes('aria-label')).toBe('season.tree.hearts_show_who');
+    expect(trigger.findAllComponents({ name: 'UserAvatar' })).toHaveLength(3);
+
+    loadHearts.mockResolvedValue(givers.slice(0, 2));
+    await wrapper.setProps({ ornament: ornament({ hearts: 2 }) });
+    await flushPromises();
+    expect(loadHearts).toHaveBeenCalledTimes(2);
+    expect(wrapper.get('[data-slot="ornament-heart-givers"]').findAllComponents({ name: 'UserAvatar' })).toHaveLength(2);
+  });
+
+  it('asks for nobody when the ornament has no hearts yet', async () => {
+    const loadHearts = vi.fn();
+    const wrapper = open({ ornament: ornament({ hearts: 0 }), loadHearts });
+    await flushPromises();
+
+    expect(loadHearts).not.toHaveBeenCalled();
+    expect(wrapper.find('[data-slot="ornament-heart-givers"]').exists()).toBe(false);
+  });
+
   it('leaves the greeting out when someone hung theirs without one', () => {
     const wrapper = open({ ornament: ornament({ greeting: null, border: 'fir' }) });
 

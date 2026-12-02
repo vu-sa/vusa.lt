@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { CalendarDays, CalendarSearch, History, Landmark } from '@lucide/vue';
 
+import preview from '#storybook/preview';
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
 
 import ActionChoiceButton from './ActionChoiceButton.vue';
@@ -9,16 +9,18 @@ import ActionWindowPrimaryButton from './ActionWindowPrimaryButton.vue';
 import ActionWindowScreen from './ActionWindowScreen.vue';
 import ReviewRow from './ReviewRow.vue';
 
-const meta: Meta = {
-  title: 'ActionWindow/Guided flow',
+/** Guided creation flow (`+ Sukurti` → ActionWindow) screens, choice lists, and review step. */
+const meta = preview.meta({
+  title: 'Admin/Layouts/ActionWindow',
+  component: ActionWindowScreen,
+  subcomponents: { ActionChoiceList, ActionChoiceButton, ActionWindowPrimaryButton, ReviewRow },
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' }, layout: 'centered' },
-};
+});
 
 export default meta;
-type Story = StoryObj;
 
-/** The window's frame at its dialog width; the sheet below `md` is the same body at 92dvh. */
+/** The window's frame at dialog width; below `md` it renders as a 92dvh bottom sheet. */
 const frame = (body: string) => `
   <div class="flex h-[560px] w-[560px] flex-col border border-border bg-popover text-popover-foreground">
     <div class="flex items-center justify-center px-4 py-2">
@@ -33,8 +35,8 @@ const frame = (body: string) => `
 
 const components = { ActionChoiceButton, ActionChoiceList, ActionWindowPrimaryButton, ActionWindowScreen, EntityTypeMark, ReviewRow };
 
-/** Today and yesterday lead, then the body's usual slot, then the date field. */
-export const WhenPresets: Story = {
+/** Today and yesterday lead, followed by the institution's usual slot and a custom date picker. */
+export const WhenPresets = meta.story({
   render: () => ({
     components: { ...components },
     setup: () => ({ CalendarDays, CalendarSearch, History }),
@@ -48,10 +50,10 @@ export const WhenPresets: Story = {
         </ActionChoiceList>
       </ActionWindowScreen>`),
   }),
-};
+});
 
 /** Status roles colour the icon tile; the ordinary state stays plain. */
-export const InstitutionPicker: Story = {
+export const InstitutionPicker = meta.story({
   render: () => ({
     components: { ...components },
     setup: () => ({ Landmark }),
@@ -64,9 +66,9 @@ export const InstitutionPicker: Story = {
         </ActionChoiceList>
       </ActionWindowScreen>`),
   }),
-};
+});
 
-export const Review: Story = {
+export const Review = meta.story({
   render: () => ({
     components: { ...components },
     template: frame(`
@@ -82,9 +84,10 @@ export const Review: Story = {
         </template>
       </ActionWindowScreen>`),
   }),
-};
+});
 
-export const ReviewDark: Story = {
-  ...Review,
+export const ReviewDarkCheck = meta.story({
+  tags: ['dark-check'],
   globals: { surface: 'admin', theme: 'dark' },
-};
+  render: Review.input.render,
+});

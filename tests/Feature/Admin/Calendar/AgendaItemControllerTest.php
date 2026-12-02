@@ -329,6 +329,8 @@ describe('agenda items controller', function (): void {
         $response->assertInertia(fn ($page) => $page
             ->component('Admin/Representation/ShowAgendaItem')
             ->where('agendaItem.id', $agendaItem->id)
+            ->has('representatives')
+            ->where('commentsCount', 0)
             ->where('abilities.update', true)
             ->where('abilities.delete', true)
         );

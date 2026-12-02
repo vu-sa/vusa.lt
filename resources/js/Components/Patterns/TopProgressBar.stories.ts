@@ -1,44 +1,47 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import preview from '#storybook/preview';
 
 import TopProgressBar from './TopProgressBar.vue';
 
-const meta: Meta<typeof TopProgressBar> = {
-  title: 'Patterns/TopProgressBar',
+/** Hairline top loading bar mounted on panels, collections, and tables. */
+const meta = preview.meta({
+  title: 'Admin/Patterns/TopProgressBar',
   component: TopProgressBar,
-  tags: ['autodocs'],
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' } },
-};
+  argTypes: {
+    indeterminate: { control: 'boolean' },
+    active: { control: 'boolean' },
+    modelValue: { control: { type: 'range', min: 0, max: 100, step: 5 }, if: { arg: 'indeterminate', eq: false } },
+    label: { control: 'text' },
+  },
+  args: {
+    indeterminate: true,
+    active: true,
+    modelValue: 65,
+  },
+  render: args => ({
+    components: { TopProgressBar },
+    setup: () => ({ args }),
+    template: `
+      <div class="mx-auto max-w-xl bg-background p-6 text-foreground">
+        <div class="relative border border-border bg-card p-4">
+          <TopProgressBar v-bind="args" class="absolute inset-x-0 top-0" />
+          <p class="pt-2 text-sm text-muted-foreground">
+            {{ args.indeterminate ? 'Lentelės turinys atnaujinamas fone...' : \`Failų įkėlimas: \${args.modelValue ?? 0}%\` }}
+          </p>
+        </div>
+      </div>
+    `,
+  }),
+});
 
 export default meta;
-type Story = StoryObj<typeof meta>;
 
-export const IndeterminateLoading: Story = {
-  render: () => ({
-    components: { TopProgressBar },
-    template: `
-      <div class="p-6 bg-background text-foreground max-w-xl mx-auto space-y-4">
-        <h3 class="text-xs uppercase font-medium text-muted-foreground">Kolekcijos krovimo eigos juosta (indeterminate)</h3>
-        <div class="border border-border p-4 bg-card relative">
-          <TopProgressBar indeterminate class="absolute top-0 left-0 right-0" />
-          <p class="text-sm text-muted-foreground pt-2">Lentelės turinys atnaujinamas fone...</p>
-        </div>
-      </div>
-    `,
-  }),
-};
+export const IndeterminateLoading = meta.story();
 
-export const DeterminateLoading: Story = {
-  render: () => ({
-    components: { TopProgressBar },
-    template: `
-      <div class="p-6 bg-background text-foreground max-w-xl mx-auto space-y-4">
-        <h3 class="text-xs uppercase font-medium text-muted-foreground">Apibrėžta eigos juosta (65%)</h3>
-        <div class="border border-border p-4 bg-card relative">
-          <TopProgressBar :indeterminate="false" :model-value="65" class="absolute top-0 left-0 right-0" />
-          <p class="text-sm text-muted-foreground pt-2">Failų įkėlimas: 65%</p>
-        </div>
-      </div>
-    `,
-  }),
-};
+export const DeterminateLoading = meta.story({
+  args: {
+    indeterminate: false,
+    modelValue: 65,
+  },
+});

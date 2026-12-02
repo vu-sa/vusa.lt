@@ -124,14 +124,14 @@ export default defineConfig({
         resolve: {
           alias: {
             ...alias,
+            '#storybook/preview': path.resolve(__dirname, '.storybook/preview.ts'),
             '@/mocks/inertia': path.resolve(__dirname, 'resources/js/mocks/inertia.mock.ts'),
             '@/mocks/i18n': path.resolve(__dirname, 'resources/js/mocks/i18n.ts'),
             '@/mocks/route': path.resolve(__dirname, 'resources/js/mocks/route.ts'),
-            // Must match .storybook/main.ts, which aliases this to inertia.storybook.ts. Pointing
-            // the two runners at different mocks meant a story could pass in `storybook dev` and
-            // fail under `test:storybook` (or the reverse) for reasons invisible in the story
-            // file. inertia.storybook.ts uses `fn()` from storybook/test, which works in both.
+            // Must match .storybook/main.ts so `storybook dev` and `test:storybook` resolve
+            // identical mocks for Inertia and i18n.
             '@inertiajs/vue3': path.resolve(__dirname, 'resources/js/mocks/inertia.storybook.ts'),
+            'laravel-vue-i18n': path.resolve(__dirname, 'resources/js/mocks/i18n.ts'),
           },
         },
         // Storybook's renderer and Reka UI must share the same Vue runtime.

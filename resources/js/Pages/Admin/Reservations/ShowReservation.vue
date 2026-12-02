@@ -7,69 +7,52 @@
       :sections
       :primary-action
       :overflow-actions
-      actions-beside-title
       @action="handleRecordAction"
     >
-      <template #lead>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <ReservationStateSummary :states="reservationStates" />
-          <span class="inline-flex items-center gap-1.5 text-sm text-foreground">
-            <Calendar class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            {{ periodSummary }}
-          </span>
-          <span class="text-xs text-muted-foreground">
-            · {{ $t('reservations.record.submitted_on', { date: formatNearDate(reservation.created_at) }) }}
-          </span>
-        </div>
+      <template #subtitle>
+        <ReservationStateSummary :states="reservationStates" />
+        <span class="inline-flex items-center gap-1.5">
+          <Calendar class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          {{ periodSummary }}
+        </span>
+        <span class="text-xs text-muted-foreground">
+          · {{ $t('reservations.record.submitted_on', { date: formatNearDate(reservation.created_at) }) }}
+        </span>
       </template>
 
       <template v-if="isUnresolved || hasOverbooked" #alert>
         <div class="space-y-3">
-          <div
+          <RecordAlert
             v-if="isUnresolved"
-            class="flex flex-wrap items-center justify-between gap-4 border-l-2 border-status-danger bg-status-danger-surface px-4 py-3 text-sm"
+            tone="danger"
+            :icon="TriangleAlert"
+            :title="overdueAlertTitle"
             data-testid="reservation-overdue-alert"
           >
-            <div class="flex items-start gap-3">
-              <TriangleAlert class="mt-0.5 size-4 shrink-0 text-status-danger" aria-hidden="true" />
-              <div>
-                <p class="font-semibold text-foreground">
-                  {{ overdueAlertTitle }}
-                </p>
-                <p class="mt-0.5 text-muted-foreground">
-                  {{ canResolveOverdue ? $t('reservations.record.overdue_hint_admin') : $t('reservations.record.overdue_hint_requester') }}
-                </p>
-              </div>
-            </div>
-            <Button
-              v-if="canResolveOverdue"
-              variant="outline"
-              size="sm"
-              voice="sentence"
-              class="pointer-coarse:h-11"
-              data-testid="overdue-resolve-action"
-              @click="openDecision(overdueActionDecision, overdueTarget)"
-            >
-              <CheckCheck class="size-4" aria-hidden="true" />
-              {{ overdueActionLabel }}
-            </Button>
-          </div>
+            {{ canResolveOverdue ? $t('reservations.record.overdue_hint_admin') : $t('reservations.record.overdue_hint_requester') }}
+            <template v-if="canResolveOverdue" #actions>
+              <Button
+                variant="outline"
+                size="sm"
+                voice="sentence"
+                class="pointer-coarse:h-11"
+                data-testid="overdue-resolve-action"
+                @click="openDecision(overdueActionDecision, overdueTarget)"
+              >
+                <CheckCheck class="size-4" aria-hidden="true" />
+                {{ overdueActionLabel }}
+              </Button>
+            </template>
+          </RecordAlert>
 
-          <div
+          <RecordAlert
             v-if="hasOverbooked"
-            class="flex items-start gap-3 border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-sm"
+            :icon="AlertCircle"
+            :title="$t('reservations.record.overbooked_title')"
             data-testid="reservation-overbooked-alert"
           >
-            <AlertCircle class="mt-0.5 size-4 shrink-0 text-status-attention" aria-hidden="true" />
-            <div>
-              <p class="font-semibold text-foreground">
-                {{ $t('reservations.record.overbooked_title') }}
-              </p>
-              <p class="mt-0.5 text-muted-foreground">
-                {{ $t('reservations.record.overbooked_hint') }}
-              </p>
-            </div>
-          </div>
+            {{ $t('reservations.record.overbooked_hint') }}
+          </RecordAlert>
         </div>
       </template>
 
@@ -232,7 +215,7 @@ import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import ReservationResourceForm from '@/Components/AdminForms/ReservationResourceForm.vue';
 import { ResourceIcon } from '@/Components/icons';
 import RecordPage, { type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { ConfirmDialog, OverviewSection, SheetForm } from '@/Components/Patterns';
+import { ConfirmDialog, OverviewSection, RecordAlert, SheetForm } from '@/Components/Patterns';
 import PeopleSearchField from '@/Components/Pickers/PeopleSearchField.vue';
 import type { MemberHit } from '@/Components/Pickers/UserSearchField.vue';
 import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';

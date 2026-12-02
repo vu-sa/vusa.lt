@@ -1,5 +1,6 @@
 import { trans as $t } from 'laravel-vue-i18n';
 
+import { InstitutionActivityStatus as ActivityStatus } from '@/Types/enums';
 import type { InstitutionActivityStatus } from '@/Types/InstitutionActivity';
 
 interface DateFormatters {
@@ -43,4 +44,30 @@ export function describeInstitutionActivity(status: InstitutionActivityStatus, d
   }
 
   return $t('action_window.institution.no_meetings_yet');
+}
+
+/** The one line of the record's status card, whose icon and colour already say the state. */
+export function describeInstitutionRecordActivity(status: InstitutionActivityStatus, dates: DateFormatters): string {
+  const line = (key: string, date: string) => $t(`visak.institution_summary.${key}`, { date });
+
+  if (status.next_meeting_at) {
+    const scheduled = line('scheduled_meeting', dates.day(status.next_meeting_at));
+
+    return status.active_check_in_until
+      ? `${scheduled} · ${$t('action_window.institution.check_in_until_short', { date: dates.day(status.active_check_in_until) })}`
+      : scheduled;
+  }
+
+  if (status.active_check_in_until) {
+    return line('no_meeting_until', dates.day(status.active_check_in_until));
+  }
+
+  if (status.last_meeting_at && status.last_activity_type !== 'check_in') {
+    return line(
+      status.status === ActivityStatus.Approaching || status.status === ActivityStatus.Overdue ? 'last_meeting_was' : 'last_meeting',
+      dates.fullDay(status.last_meeting_at),
+    );
+  }
+
+  return describeInstitutionActivity(status, dates);
 }

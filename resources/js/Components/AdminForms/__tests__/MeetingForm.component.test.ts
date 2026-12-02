@@ -60,7 +60,7 @@ describe('MeetingForm', () => {
     const wrapper = factory();
     expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('Lietuviškas aprašymas');
 
-    await wrapper.findComponent({ name: 'SimpleLocaleButton' }).vm.$emit('update:locale', 'en');
+    await wrapper.get('[data-testid="meeting-description-locale-en"]').trigger('click');
     expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('English description');
     expect(form.patch).not.toHaveBeenCalled();
 
@@ -72,6 +72,38 @@ describe('MeetingForm', () => {
       type: 'in-person',
     });
     expect(form.patch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ preserveScroll: true }));
+  });
+
+  it('offers every type as a segment, and sends none for "other"', async () => {
+    const wrapper = factory();
+    expect(wrapper.get('[data-testid="meeting-type-in-person"]').attributes('aria-pressed')).toBe('true');
+
+    await wrapper.get('[data-testid="meeting-type-__null__"]').trigger('click');
+    await wrapper.find('form').trigger('submit');
+
+    expect(transform(form.data())).toMatchObject({ type: null });
+  });
+
+  it('asks only for a day when the decision is made by email', async () => {
+    const wrapper = factory();
+    expect(wrapper.findComponent({ name: 'DateTimePicker' }).exists()).toBe(true);
+
+    await wrapper.get('[data-testid="meeting-type-email"]').trigger('click');
+
+    expect(wrapper.findComponent({ name: 'DateTimePicker' }).exists()).toBe(false);
+    expect(wrapper.findComponent({ name: 'DatePicker' }).exists()).toBe(true);
+  });
+
+  it('shows the description\'s language that the server refused', async () => {
+    const wrapper = factory();
+    await wrapper.find('form').trigger('submit');
+    form.errors = { 'description.en': 'Per ilgas' };
+    const options = form.patch.mock.calls[0]![1] as { onError: (errors: Record<string, string>) => void };
+    options.onError({ 'description.en': 'Per ilgas' });
+    await wrapper.vm.$nextTick();
+
+    expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('English description');
+    expect(wrapper.text()).toContain('Per ilgas');
   });
 
   it('sends the selected meeting kind', async () => {
@@ -120,7 +152,7 @@ describe('MeetingForm', () => {
     await wrapper.find('form').trigger('submit');
 
     expect(wrapper.emitted('update:open')).toBeUndefined();
-    const options = form.patch.mock.calls[0][1] as { onSuccess: () => void };
+    const options = form.patch.mock.calls[0]![1] as { onSuccess: () => void };
     options.onSuccess();
     expect(wrapper.emitted('update:open')?.[0]).toEqual([false]);
   });

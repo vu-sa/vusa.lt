@@ -1,5 +1,28 @@
 <template>
   <div class="flex flex-col gap-10" data-slot="institution-overview">
+    <div
+      v-if="duties || secretaries.length"
+      :class="['grid grid-cols-[minmax(0,1fr)] gap-10', duties && secretaries.length && 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-16']"
+    >
+      <InstitutionDutiesSection
+        v-if="duties"
+        :duties
+        :total-count="institution.duties_count"
+        preview
+        :institution-id="institution.id"
+        :can-manage="false"
+        @view-all="$emit('navigate-tab', 'duties')"
+        @assign="$emit('assign', $event)"
+        @edit-term="(duty, user) => $emit('edit-term', duty, user)"
+      />
+
+      <!-- Nominated for the current term (O22). Distinct from the body's members: a secretary
+           need not hold a duty here at all. -->
+      <OverviewSection v-if="secretaries.length" variant="home" :title="$t('secretaries.label')" :icon="UserCheck">
+        <PeopleContactList :people="secretaries" compact />
+      </OverviewSection>
+    </div>
+
     <OverviewSection
       variant="home"
       :title="upcomingMeeting ? $t('Posėdžiai') : $t('Paskutiniai posėdžiai')"
@@ -33,29 +56,6 @@
         data-testid="institution-meetings-hidden"
       />
     </OverviewSection>
-
-    <div
-      v-if="duties || secretaries.length"
-      :class="['grid gap-10', duties && secretaries.length && 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-16']"
-    >
-      <InstitutionDutiesSection
-        v-if="duties"
-        :duties
-        :total-count="institution.duties_count"
-        preview
-        :institution-id="institution.id"
-        :can-manage="false"
-        @view-all="$emit('navigate-tab', 'duties')"
-        @assign="$emit('assign', $event)"
-        @edit-term="(duty, user) => $emit('edit-term', duty, user)"
-      />
-
-      <!-- Nominated for the current term (O22). Distinct from the body's members: a secretary
-           need not hold a duty here at all. -->
-      <OverviewSection v-if="secretaries.length" variant="home" :title="$t('secretaries.label')" :icon="UserCheck">
-        <PeopleContactList :people="secretaries" compact />
-      </OverviewSection>
-    </div>
   </div>
 </template>
 

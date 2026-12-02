@@ -77,14 +77,14 @@ describe('getAgendaItemStatus - several votes', () => {
 });
 
 describe('getAgendaItemStatusMeta - governance scope', () => {
-  it('labels an internal body decision as decided instead of "Neaptartas"', () => {
+  it('labels an internal body decision as decided instead of "Nėra balsavimo rezultato"', () => {
     const meta = getAgendaItemStatusMeta(votingItem({ decision: 'positive' }), false);
     expect(meta.status).toBe('decision_positive');
     expect(meta.label).toBe('Priimtas');
   });
 
-  it('keeps "Neaptartas" for an external body decision without a student vote', () => {
-    expect(getAgendaItemStatusMeta(votingItem({ decision: 'positive' })).label).toBe('Neaptartas');
+  it('keeps "Nėra balsavimo rezultato" for an external body decision without a student vote', () => {
+    expect(getAgendaItemStatusMeta(votingItem({ decision: 'positive' })).label).toBe('Nėra balsavimo rezultato');
   });
 });
 

@@ -4,9 +4,9 @@
     data-slot="user-term-row"
     :data-nested="nested || undefined"
   >
-    <div class="min-w-0 space-y-1">
+    <div class="min-w-0 flex-1 space-y-1">
       <div class="flex flex-wrap items-center gap-2">
-        <Link :href="route('duties.show', duty.id)" class="min-w-0 hover:underline">
+        <Link :href="route('duties.show', duty.id)" class="max-w-full min-w-0 hover:underline">
           <DutyLabel :duty="{ name: nameDuringTerm, institution: duty.institution }" :holder :use-original-duty-name="Boolean(term.use_original_duty_name)" />
         </Link>
         <InactiveInstitutionBadge :active="duty.institution?.is_active" />

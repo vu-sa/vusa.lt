@@ -1,27 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { ref } from 'vue';
 import { ArrowUpRight, Pencil, Trash2 } from '@lucide/vue';
+import { ref, type Component, type ConcreteComponent } from 'vue';
 
+import preview from '#storybook/preview';
 import MeetingCollectionRow from '@/Components/Meetings/MeetingCollectionRow.vue';
 import { CollectionSkeleton, EmptyState } from '@/Components/Patterns';
 import type { CollectionFacet } from '@/Composables/useCollectionSource';
 
-import CollectionRowActions from './CollectionRowActions.vue';
-import CollectionResults from './CollectionResults.vue';
 import CollectionActiveChips from './CollectionActiveChips.vue';
 import CollectionFilterBar from './CollectionFilterBar.vue';
 import CollectionQuickFilters from './CollectionQuickFilters.vue';
+import CollectionResults from './CollectionResults.vue';
+import CollectionRowActions from './CollectionRowActions.vue';
 import CollectionTitleBand from './CollectionTitleBand.vue';
 import CollectionViewToggle from './CollectionViewToggle.vue';
-
-const meta: Meta = {
-  title: 'Collection/Anatomy',
-  globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
-};
-
-export default meta;
-type Story = StoryObj;
 
 const facets: CollectionFacet[] = [
   {
@@ -53,18 +44,41 @@ const meetings = [
   { id: '3', title: 'Tarybos posėdis', start_time: at('2026-09-03T15:00:00Z'), institution_name_lt: 'VU SA Taryba', tenant_shortname: 'VU SA', agenda_items_count: 0, type: 'remote', completion_status: 'no_items' },
 ];
 
-export const TitleBand: Story = {
-  render: () => ({
-    components: { CollectionTitleBand },
-    template: `
-      <div class="max-w-5xl bg-background p-6 text-foreground">
-        <CollectionTitleBand eyebrow="ViSAK" title="Posėdžiai"
-          lead="Fiksuok posėdžius, jų darbotvarkę ir balsavimus vienoje vietoje." />
-      </div>`,
-  }),
-};
+/**
+ * Collection page anatomy: title band, quick filters, view toggle, facet filter bar, active chips,
+ * rows, table sticky actions, loading, and empty states.
+ */
+const meta = preview.meta({
+  title: 'Admin/Layouts/Collection',
+  component: CollectionTitleBand,
+  subcomponents: {
+    CollectionQuickFilters,
+    CollectionViewToggle,
+    CollectionFilterBar,
+    CollectionActiveChips,
+    CollectionRowActions,
+    CollectionResults: CollectionResults as ConcreteComponent,
+  },
+  globals: { surface: 'admin' },
+  parameters: { a11y: { test: 'error' } },
+  args: {
+    eyebrow: 'ViSAK',
+    title: 'Posėdžiai',
+    lead: 'Fiksuok posėdžius, jų darbotvarkę ir balsavimus vienoje vietoje.',
+  },
+});
 
-export const QuickFiltersAndViews: Story = {
+export default meta;
+
+export const TitleBand = meta.story({
+  render: args => ({
+    components: { CollectionTitleBand },
+    setup: () => ({ args }),
+    template: '<div class="max-w-5xl bg-background p-6 text-foreground"><CollectionTitleBand v-bind="args" /></div>',
+  }),
+});
+
+export const QuickFiltersAndViews = meta.story({
   render: () => ({
     components: { CollectionQuickFilters, CollectionViewToggle },
     setup: () => ({
@@ -81,9 +95,9 @@ export const QuickFiltersAndViews: Story = {
         <CollectionViewToggle v-model="view" :views="['rows', 'table', 'preview']" />
       </div>`,
   }),
-};
+});
 
-export const FilterBarOpen: Story = {
+export const FilterBarOpen = meta.story({
   render: () => ({
     components: { CollectionFilterBar },
     setup: () => ({ facets, sheetOpen: ref(false) }),
@@ -92,17 +106,17 @@ export const FilterBarOpen: Story = {
         <CollectionFilterBar v-model:sheet-open="sheetOpen" :facets="facets" open :is-at-least-md="true" :active-count="2" />
       </div>`,
   }),
-};
+});
 
-export const ActiveChips: Story = {
+export const ActiveChips = meta.story({
   render: () => ({
     components: { CollectionActiveChips },
     setup: () => ({ chips: [{ id: 'year:2026', label: 'Metai: 2026' }, { id: 'completion_status:incomplete', label: 'Būsena: Neužpildyta' }] }),
     template: '<div class="max-w-3xl bg-background p-6 text-foreground"><CollectionActiveChips :chips="chips" :total="9" /></div>',
   }),
-};
+});
 
-export const MeetingRows: Story = {
+export const MeetingRows = meta.story({
   render: () => ({
     components: { MeetingCollectionRow },
     setup: () => ({ meetings }),
@@ -113,16 +127,16 @@ export const MeetingRows: Story = {
         </li>
       </ul>`,
   }),
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   render: () => ({
     components: { CollectionSkeleton },
     template: '<div class="max-w-3xl bg-background p-6 text-foreground"><CollectionSkeleton :rows="4" /></div>',
   }),
-};
+});
 
-export const EmptyAndNoResults: Story = {
+export const EmptyAndNoResults = meta.story({
   render: () => ({
     components: { EmptyState },
     template: `
@@ -131,33 +145,25 @@ export const EmptyAndNoResults: Story = {
         <EmptyState mode="no-results" />
       </div>`,
   }),
-};
+});
 
-export const MeetingRowsDark: Story = {
-  ...MeetingRows,
-  globals: { surface: 'admin', theme: 'dark' },
-};
-
-export const FilterBarOpenDark: Story = {
-  ...FilterBarOpen,
-  globals: { surface: 'admin', theme: 'dark' },
-};
-
-export const RecordActions: Story = {
+export const RecordActions = meta.story({
   render: () => ({
     components: { CollectionRowActions },
-    setup: () => ({ actions: [
-      { key: 'open', label: 'Atidaryti', role: 'open' as const, icon: ArrowUpRight, href: '/mano/items/1' },
-      { key: 'edit', label: 'Redaguoti', role: 'edit' as const, icon: Pencil, href: '/mano/items/1/edit' },
-      { key: 'delete', label: 'Ištrinti', icon: Trash2, destructive: true },
-    ] }),
+    setup: () => ({
+      actions: [
+        { key: 'open', label: 'Atidaryti', role: 'open' as const, icon: ArrowUpRight, href: '/mano/items/1' },
+        { key: 'edit', label: 'Redaguoti', role: 'edit' as const, icon: Pencil, href: '/mano/items/1/edit' },
+        { key: 'delete', label: 'Ištrinti', icon: Trash2, destructive: true },
+      ],
+    }),
     template: '<div class="max-w-lg bg-background p-4 text-foreground"><CollectionRowActions :actions /></div>',
   }),
-};
+});
 
-export const StickyActions: Story = {
+export const StickyActions = meta.story({
   render: () => ({
-    components: { CollectionResults },
+    components: { CollectionResults: CollectionResults as Component },
     setup: () => ({
       items: meetings,
       columns: [
@@ -174,4 +180,16 @@ export const StickyActions: Story = {
       </CollectionResults>
     </div>`,
   }),
-};
+});
+
+export const MeetingRowsDarkCheck = meta.story({
+  tags: ['dark-check'],
+  globals: { surface: 'admin', theme: 'dark' },
+  render: MeetingRows.input.render,
+});
+
+export const FilterBarOpenDarkCheck = meta.story({
+  tags: ['dark-check'],
+  globals: { surface: 'admin', theme: 'dark' },
+  render: FilterBarOpen.input.render,
+});

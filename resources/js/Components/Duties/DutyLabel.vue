@@ -1,7 +1,7 @@
 <template>
-  <span class="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+  <span class="inline-flex max-w-full min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
     <InflectedDutyName :name="duty.name" :holder :use-original-duty-name class="font-medium" />
-    <span v-if="duty.institution?.name" class="truncate text-xs text-muted-foreground">
+    <span v-if="duty.institution?.name" class="min-w-0 text-xs break-words text-muted-foreground">
       {{ duty.institution.name }}
     </span>
     <Badge v-if="duty.institution?.tenant?.shortname" variant="secondary" class="shrink-0 text-[10px]">

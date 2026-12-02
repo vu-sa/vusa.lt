@@ -99,6 +99,17 @@ describe('InstitutionOverviewSection', () => {
     expect(wrapper.text()).not.toContain('Suplanuoti susitikimą');
   });
 
+  it('puts the duties before the meetings', () => {
+    const wrapper = mount(InstitutionOverviewSection, {
+      props: { institution: makeInstitution(), overview: makeOverview(), duties: [] },
+      global: { stubs },
+    });
+
+    const html = wrapper.html();
+    expect(html.indexOf('data-testid="duties"')).toBeGreaterThan(-1);
+    expect(html.indexOf('data-testid="duties"')).toBeLessThan(html.indexOf('Paskutiniai posėdžiai'));
+  });
+
   it('links to all meetings once there are some', async () => {
     const wrapper = mount(InstitutionOverviewSection, {
       props: {

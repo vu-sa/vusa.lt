@@ -1,14 +1,14 @@
 <template>
   <div data-slot="agenda-item-votes" class="space-y-3">
     <p v-if="form.votes.length === 0" class="border-y border-border py-3 text-sm text-muted-foreground">
-      {{ $t('Neaptarta') }}
+      {{ $t('Nėra balsavimo rezultato') }}
     </p>
 
     <ol v-else class="space-y-3">
       <li
         v-for="(vote, index) in form.votes"
         :key="keyFor(vote)"
-        class="space-y-4 border border-border bg-card p-4"
+        class="space-y-4 rounded-lg border border-border/80 bg-card/60 p-4 backdrop-blur-sm [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none"
         data-slot="agenda-item-vote"
       >
         <div v-if="form.votes.length > 1 || voteTitle(vote)" class="space-y-1.5">
@@ -16,7 +16,7 @@
             {{ $t('Balsavimas') }} {{ index + 1 }}
             <span
               v-if="vote.is_main"
-              class="inline-flex items-center gap-1 border border-border px-1.5 py-0.5 text-xs font-medium text-brand"
+              class="inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-xs font-medium text-brand"
             >
               <Star class="size-3.5 fill-current" aria-hidden="true" />
               {{ $t('meetings.item.main_vote') }}
@@ -57,7 +57,7 @@
                 v-if="!isOpen(vote, row.key)"
                 type="button"
                 :class="[
-                  'flex min-h-11 min-w-0 items-center gap-2 border px-3 py-2 text-left text-sm font-medium transition-colors pointer-coarse:min-h-12',
+                  'flex min-h-11 min-w-0 items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-medium transition-colors pointer-coarse:min-h-12',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
                   statusRoleClasses[chosen(row, vote[row.key])!.role],
                 ]"
@@ -82,7 +82,7 @@
                     :aria-pressed="vote[row.key] === option.value"
                     :data-testid="`vote-${row.key}-${option.value}`"
                     :class="[
-                      'flex min-h-11 min-w-0 items-center justify-center gap-1.5 border px-2 py-2 text-sm font-medium transition-colors pointer-coarse:min-h-12',
+                      'flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-sm font-medium transition-colors pointer-coarse:min-h-12',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
                       vote[row.key] === option.value ? statusRoleClasses[option.role] : INACTIVE_OPTION_CLASS,
                     ]"
@@ -294,6 +294,7 @@ const setConsensus = (vote: EditableVote, value: boolean) => {
 };
 
 const addVote = () => {
+  // eslint-disable-next-line vue/no-mutating-props -- Parent-owned Inertia form holds the live vote list.
   props.form.votes.push(createVote());
 };
 </script>

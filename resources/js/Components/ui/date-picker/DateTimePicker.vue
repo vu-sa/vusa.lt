@@ -4,10 +4,11 @@
     <Popover v-model:open="isOpen" @close="emit('blur')">
       <PopoverTrigger as-child>
         <button
+          :id
           type="button"
           :disabled
           :class="[
-            'flex min-h-11 w-full items-center justify-between border border-border bg-secondary/50 px-3 text-sm text-left transition-colors',
+            'flex min-h-11 w-full items-center justify-between rounded-md border border-border bg-secondary/50 px-3 text-sm text-left transition-colors',
             'focus:bg-background focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none',
             disabled && 'cursor-not-allowed opacity-50',
             !modelDate && 'text-muted-foreground',
@@ -72,6 +73,7 @@
   <!-- Inline 2-column mode (traditional wide form layout) -->
   <div v-else :class="cn('grid gap-2 sm:grid-cols-2', props.class)">
     <DatePicker
+      :id
       :model-value="dateValue"
       :min-date
       :max-date
@@ -110,6 +112,8 @@ import { cn } from '@/Utils/Shadcn/utils';
 import DatePicker from './DatePicker.vue';
 
 const props = withDefaults(defineProps<{
+  /** The field's label target: the trigger, or the date input when inline. */
+  id?: string;
   modelValue?: Date | string | null;
   minDate?: DateValue;
   maxDate?: DateValue;

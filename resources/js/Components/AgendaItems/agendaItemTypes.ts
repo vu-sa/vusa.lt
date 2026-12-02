@@ -17,7 +17,7 @@ export interface AgendaItemTypeOption {
 }
 
 export const agendaItemTypeOptions = (): AgendaItemTypeOption[] => [
-  { value: 'voting', label: $t('Balsavimas'), description: $t('meetings.item.types.voting'), icon: Vote },
+  { value: 'voting', label: $t('Klausimas su balsavimu'), description: $t('meetings.item.types.voting'), icon: Vote },
   { value: 'informational', label: $t('Aptarimas'), description: $t('meetings.item.types.informational'), icon: MessagesSquare },
   { value: 'deferred', label: $t('Atidėtas'), description: $t('meetings.item.types.deferred'), icon: CalendarClock },
   { value: 'withdrawn', label: $t('Išbrauktas'), description: $t('meetings.item.types.withdrawn'), icon: ListX },
