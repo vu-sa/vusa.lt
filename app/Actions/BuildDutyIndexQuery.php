@@ -21,7 +21,7 @@ final class BuildDutyIndexQuery
             'institution:id,name,short_name,tenant_id,is_active',
             'institution.tenant',
             'types:id,title',
-        ])->withCount('dutiables');
+        ])->withCount(['dutiables', 'current_users']);
 
         self::applyDataQualityFilter($query, $request->getFilters()['data_quality'] ?? null);
 

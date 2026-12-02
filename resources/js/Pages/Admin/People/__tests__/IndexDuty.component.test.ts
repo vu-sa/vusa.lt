@@ -21,7 +21,9 @@ vi.mock('@/Composables/useCollectionSource', () => ({
   useDatabaseCollectionSource: (options: Record<string, unknown>) => {
     state.sourceOptions = options;
     const items = ref((options.initial as { items: unknown[] }).items);
-    state.refresh.mockImplementation(() => { items.value = []; });
+    state.refresh.mockImplementation(() => {
+      items.value = [];
+    });
     return {
       items,
       filters: ref(state.initialFilters),
@@ -49,7 +51,14 @@ const MergeRecordsDialog = {
   template: '<div />',
 };
 
-const duty = (id: string, lt: string) => ({ id, name: { lt, en: lt }, dutiables_count: 0, institution: { id: 'i1', name: { lt: 'VU SA MIF' } } });
+const duty = (id: string, lt: string, overrides: Record<string, unknown> = {}) => ({
+  id,
+  name: { lt, en: lt },
+  dutiables_count: 0,
+  current_users_count: 0,
+  institution: { id: 'i1', name: { lt: 'VU SA MIF' } },
+  ...overrides,
+});
 
 const render = (props: Record<string, unknown> = {}) => mount(IndexDuty, {
   props: { duties: { data: [], meta: { total: 0, per_page: 20, current_page: 1, last_page: 1 } }, dutyTypes: [], deletedCount: 0, ...props },
@@ -203,5 +212,38 @@ describe('IndexDuty', () => {
 
     expect(wrapper.findComponent(MergeRecordsDialog).props('open')).toBe(false);
     expect(window.location.search).toBe('');
+  });
+
+  it('links the institution in both row and table views and displays active holder counts', () => {
+    const occupied = duty('d1', 'Pirmininkas', { current_users_count: 2, dutiables_count: 5 });
+    const vacant = duty('d2', 'Koordinatorius', { current_users_count: 0, dutiables_count: 3, is_active: true });
+    const inactiveVacant = duty('d3', 'Buvusios pareigos', { current_users_count: 0, dutiables_count: 0, is_active: false });
+
+    const wrapper = mount(IndexDuty, {
+      props: {
+        duties: { data: [occupied, vacant, inactiveVacant], meta: { total: 3, per_page: 20, current_page: 1, last_page: 1 } },
+        dutyTypes: [],
+      },
+      global: { stubs: { ...commonStubs, MergeRecordsDialog, ConfirmDialog: true, CollectionActivityStatus: true, CollectionPage: {
+        props: ['source', 'rowActions', 'columns'],
+        template: `<div>
+          <div v-for="item in source.items.value" :key="item.id" :data-duty-id="item.id">
+            <div data-testid="row"><slot name="row" :item="item" :actions="rowActions(item)" view="rows" /></div>
+            <div data-testid="cells"><slot v-for="column in columns" name="cell" :item="item" :column="column" /></div>
+          </div>
+        </div>`,
+      } } },
+    });
+
+    const occupiedBlock = wrapper.get('[data-duty-id="d1"]');
+    expect(occupiedBlock.get('[data-slot="duty-row-institution-link"]').attributes('href')).toContain('institutions.show');
+    expect(occupiedBlock.get('[data-slot="duty-row-institution-link"]').text()).toBe('VU SA MIF');
+    expect(occupiedBlock.get('[data-slot="duty-cell-institution-link"]').attributes('href')).toContain('institutions.show');
+    expect(occupiedBlock.get('[data-slot="duty-cell-institution-link"]').text()).toBe('VU SA MIF');
+    expect(occupiedBlock.get('[data-slot="duty-occupancy-cell"]').text()).toBe('dutiables.members_count');
+
+    expect(wrapper.get('[data-duty-id="d2"] [data-slot="duty-occupancy-cell"]').text()).toBe('Neužimta');
+    expect(wrapper.get('[data-duty-id="d3"] [data-slot="duty-occupancy-cell"]').text()).toBe('—');
+    wrapper.unmount();
   });
 });
