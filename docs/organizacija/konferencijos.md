@@ -111,6 +111,8 @@ sinchronizaciją.
 
 ### Sinchronizacija {#sinchronizacija}
 
+Konferencijos puslapio viršuje sinchronizavimo būsena ir paskutinio sinchronizavimo laikas rodomi vienoje eilutėje. Gavėjų skaičius matomas skirtuke **Gavėjai**.
+
 Automatiškai valdomų konferencijų atnaujinimas pradedamas praėjus penkioms minutėms po pareigybės
 laikotarpio sukūrimo, datų ar el. pašto pakeitimo arba ištrynimo. Gavėjai taip pat perskaičiuojami
 pakeitus pareigybės paštą, aktyvumą, instituciją ar tipus, nario el. paštą ir institucijos aktyvumą

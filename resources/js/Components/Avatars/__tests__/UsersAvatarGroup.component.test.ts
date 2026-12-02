@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -166,7 +167,7 @@ describe('UsersAvatarGroup', () => {
     });
 
     const trigger = wrapper.get('button[data-slot="users-avatar-group"]');
-    expect(trigger.classes()).toContain('hover:bg-secondary');
+    expect(trigger.classes()).toContain('hover:bg-foreground/[0.07]');
     expect(trigger.findAll('a')).toHaveLength(0);
 
     const content = wrapper.get('.popover-content');
@@ -177,6 +178,79 @@ describe('UsersAvatarGroup', () => {
     expect(content.text()).toContain('User 12');
     expect(content.findAll('[data-testid="inertia-link"]')).toHaveLength(12);
     expect(content.findAllComponents(UserPopover)).toHaveLength(0);
+  });
+
+  describe('opening on hover', () => {
+    const pointer = (type: string, pointerType: string) => Object.assign(new Event(type), { pointerType });
+    const mountGroup = () => {
+      const wrapper = mount(UsersAvatarGroup, {
+        props: { users: makeUsers(6), expandable: true },
+        global: { stubs: { ...commonStubs, ...popoverStubs } },
+      });
+      const trigger = wrapper.get('button[data-slot="users-avatar-group"]');
+
+      return { wrapper, trigger, popover: wrapper.findComponent({ name: 'PopoverStub' }) };
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const settle = async () => {
+      vi.advanceTimersByTime(500);
+      await nextTick();
+    };
+
+    it('follows a mouse in and out, staying open over its content', async () => {
+      const { wrapper, trigger, popover } = mountGroup();
+
+      trigger.element.dispatchEvent(pointer('pointerenter', 'mouse'));
+      await settle();
+      expect(popover.props('open')).toBe(true);
+
+      trigger.element.dispatchEvent(pointer('pointerleave', 'mouse'));
+      const content = wrapper.get('.popover-content').element;
+      content.dispatchEvent(pointer('pointerenter', 'mouse'));
+      await settle();
+      expect(popover.props('open')).toBe(true);
+
+      content.dispatchEvent(pointer('pointerleave', 'mouse'));
+      await settle();
+      expect(popover.props('open')).toBe(false);
+    });
+
+    it('does not open for a touch or a mouse just passing over', async () => {
+      const { trigger, popover } = mountGroup();
+
+      trigger.element.dispatchEvent(pointer('pointerenter', 'touch'));
+      await settle();
+      expect(popover.props('open')).toBe(false);
+
+      trigger.element.dispatchEvent(pointer('pointerenter', 'mouse'));
+      vi.advanceTimersByTime(50);
+      trigger.element.dispatchEvent(pointer('pointerleave', 'mouse'));
+      await settle();
+      expect(popover.props('open')).toBe(false);
+    });
+
+    it('keeps it open when the hovered trigger is pressed', async () => {
+      const { trigger, popover } = mountGroup();
+
+      trigger.element.dispatchEvent(pointer('pointerenter', 'mouse'));
+      await settle();
+      trigger.element.dispatchEvent(pointer('pointerdown', 'mouse'));
+      popover.vm.$emit('update:open', false);
+      trigger.element.dispatchEvent(pointer('pointerleave', 'mouse'));
+      await settle();
+      expect(popover.props('open')).toBe(true);
+
+      popover.vm.$emit('update:open', false);
+      await nextTick();
+      expect(popover.props('open')).toBe(false);
+    });
   });
 
   it('limits visible avatars on small screens when limitByScreen is true', () => {

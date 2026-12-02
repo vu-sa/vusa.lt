@@ -196,7 +196,7 @@ return [
         'technical_slug_hint' => 'Change only in exceptional cases.',
         'governance_scope_hint' => 'Whether this is an internal VU SA body or an external one VU SA delegates representatives into. It decides which voting fields a meeting shows. Left empty, it is inherited from the parent type.',
         'meeting_kind_hint' => 'The word in meeting titles, e.g. “2026 rugsėjo 12 d. susirinkimas”. An individual meeting can override it in the meeting editor.',
-        'meeting_kind_meeting_hint' => 'The word in this meeting’s title. By default, the institution type’s word is used.',
+        'meeting_kind_meeting_hint' => 'The word in this meeting’s title.',
         'governance_scope_internal_fields' => 'VU SR bodies have a public page of their own, so contacts, a logo and an address can be set below.',
         'governance_scope_external_fields' => 'VU SR delegates representatives into external bodies, so the contact, logo and address fields are hidden — they belong to the body itself.',
         'navigation_parent_info' => 'This navigation item is a parent, so other regular item settings are not available.',

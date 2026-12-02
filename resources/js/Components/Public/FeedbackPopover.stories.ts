@@ -1,19 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, screen, userEvent, within } from 'storybook/test';
+
+import preview from '#storybook/preview';
 
 import FeedbackPopover from './FeedbackPopover.vue';
 
 /**
  * A "report an issue" button that surfaces next to text a reader selects, so feedback can be tied
  * to the exact passage it's about. Select any part of the sample paragraph below to see it appear.
- *
- * The button and dialog teleport to `<body>`, outside the story's canvas — the interactive stories
- * below query `document.body` via `screen` rather than the scoped `canvas`.
  */
-const meta: Meta<typeof FeedbackPopover> = {
+const meta = preview.meta({
   title: 'Public/FeedbackPopover',
   component: FeedbackPopover,
-  tags: ['autodocs'],
+  globals: { surface: 'public' },
   render: () => ({
     components: { FeedbackPopover },
     template: `
@@ -26,24 +24,19 @@ const meta: Meta<typeof FeedbackPopover> = {
       </div>
     `,
   }),
-};
+});
 
 export default meta;
-type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default = meta.story();
 
 async function wait(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 /**
- * Selects the sample paragraph, then fires an untrusted mousedown → mouseup pair.
- *
- * `useMousePressed` only flips the popover on the press → release *transition*, and a real
- * `userEvent.pointer` click (a trusted, OS-level event under Playwright) collapses the selection
- * on mousedown before release — exactly like a real browser does for a plain click. Dispatching
- * synthetic events directly avoids that default action while still reaching vueuse's listeners.
+ * Selects the sample paragraph, then fires an untrusted mousedown → mouseup pair so `useMousePressed`
+ * flips on release without Playwright's trusted click collapsing the selection.
  */
 async function selectAndRelease(canvasElement: HTMLElement) {
   const paragraph = within(canvasElement).getByTestId('sample-text');
@@ -53,7 +46,7 @@ async function selectAndRelease(canvasElement: HTMLElement) {
   const selection = window.getSelection();
   selection?.removeAllRanges();
   selection?.addRange(range);
-  await wait(50); // let the native `selectionchange` event reach useTextSelection
+  await wait(50);
 
   document.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
   await wait(20);
@@ -61,15 +54,15 @@ async function selectAndRelease(canvasElement: HTMLElement) {
   await wait(20);
 }
 
-export const PopoverOnSelection: Story = {
+export const PopoverOnSelection = meta.story({
   play: async ({ canvasElement }) => {
     await selectAndRelease(canvasElement);
 
     await expect(await screen.findByRole('button', { name: 'Pranešk apie klaidą!' })).toBeVisible();
   },
-};
+});
 
-export const FeedbackDialog: Story = {
+export const FeedbackDialog = meta.story({
   play: async ({ canvasElement }) => {
     await selectAndRelease(canvasElement);
 
@@ -80,4 +73,4 @@ export const FeedbackDialog: Story = {
     await expect(dialog.getByRole('heading', { name: 'Pranešk apie klaidą!' })).toBeVisible();
     await expect(dialog.getByText('VU SA atstovauja Vilniaus universiteto studentams', { exact: false })).toBeVisible();
   },
-};
+});

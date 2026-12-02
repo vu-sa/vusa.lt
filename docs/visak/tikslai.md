@@ -56,8 +56,8 @@ užklausą; išjungus bandymą, tikslai ir veiksmai išlieka.
 | Metų įvertinimas | Ne | Pildomas redaguojant, dažniausiai metų pabaigoje |
 
 Atsakinga yra **pareigybė**, o ne žmogus: pasikeitus pareigas einančiam nariui, tikslas lieka
-priskirtas tai pačiai pareigybei. Tikslo puslapyje prie pareigybės rodomi ją dabar einantys
-nariai.
+priskirtas tai pačiai pareigybei. Tikslo puslapio viršuje šalia pareigybės nuorodos matyti ją einantis
+narys. Jei pareigybę eina keli nariai, jų sąrašą atveria narių inicialų grupė.
 
 ### Būsenos {#busenos}
 

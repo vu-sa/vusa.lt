@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Institucijos
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-02
 tests:
   - tests/Feature/Admin/ModelMeta/TypeControllerTest.php
   - tests/Feature/Meetings/MeetingKindTest.php
@@ -77,7 +77,9 @@ Institucijų sąraše pavadinimai ir tipai rodomi pasirinkta Mano VU SA kalba. J
 
 ### Institucijos puslapis {#puslapis}
 
-Atvėrus instituciją iškart rodoma **Santrauka**: aprašymas po pavadinimu (dvi eilutės, visas tekstas – paspaudus **Skaityti daugiau**), iki trijų posėdžių kortelių (artimiausias būsimas ir du paskutiniai įvykę arba trys įvykę, jei būsimo nėra) ir iki trijų pareigybių peržiūra; visos pareigybės visada turi atskirą skirtuką. Kitų skirtukų turinys įkeliamas juos pirmą kartą pasirinkus; kol lauki, rodomas įkėlimo vietaženklis. Skirtukų juosta lieka matoma slenkant, o perjungus skirtuką puslapis nebeperšoka į kitą vietą. Naršyklės mygtukas „Atgal“ grąžina į ankstesnį skirtuką.
+Institucijos pavadinimas puslapio viršuje rodomas didesniu šriftu, po tipu ir padalinio trumpiniu.
+
+Atvėrus instituciją iškart rodoma **Santrauka**: po pavadinimu – aprašymas (dvi eilutės, visas tekstas – paspaudus **Skaityti daugiau**), veiklos būklė ir kita pagrindinė informacija, žemiau – iki trijų posėdžių kortelių (artimiausias būsimas ir du paskutiniai įvykę arba trys įvykę, jei būsimo nėra) ir iki trijų pareigybių peržiūra; visos pareigybės visada turi atskirą skirtuką. Kitų skirtukų turinys įkeliamas juos pirmą kartą pasirinkus; kol lauki, rodomas įkėlimo vietaženklis. Skirtukų juosta lieka matoma slenkant, o perjungus skirtuką puslapis nebeperšoka į kitą vietą. Naršyklės mygtukas „Atgal“ grąžina į ankstesnį skirtuką.
 
 Institucijos puslapyje atvėrus **Priskirti**, nario pasirinkimui taikomos tos pačios
 [laikotarpių ir kvotų taisyklės](/organizacija/pareigybes#priskirti-nari) kaip pareigybės puslapyje.
@@ -246,8 +248,11 @@ viešumas**. Kalendoriuje paskelbtas posėdis pats savaime viešu netampa.
 
 Narių ir sekretorių nuotraukos rodomos mažos, kad sąrašuose ir kortelėse daugiau vietos liktų vardams bei pareigoms.
 
-Viršuje – veiklos būklė, rūšis ir tipas (po juo – ar posėdžiai vieši), padalinys, dabartinių
-narių skaičius ir koordinatoriai. Skirtukai:
+Virš pavadinimo – institucijos tipas ir padalinys; spalva skiria VU SA darinius nuo kitų organų. Po pavadinimu – mažos
+kortelės: veiklos būklė (spalva ir piktograma rodo būklę, tekstas – paskutinį ar suplanuotą posėdį arba iki kada
+posėdžio nebus; posėdžio data atveria jo puslapį), ar posėdžiai vieši, ir kas koordinuoja. Galintys redaguoti šalia pavadinimo mato ir **Redaguoti**:
+savo institucijoje – pieštuko piktogramą, kitose – pagrindinį mygtuką. Skirtuke **Santrauka** pirmiausia
+rodomos pareigybės su jas užimančiais nariais, po jų – posėdžiai. Skirtukai:
 
 | Skirtukas | Kas jame |
 |---|---|
@@ -257,12 +262,12 @@ narių skaičius ir koordinatoriai. Skirtukai:
 | **Užduotys** | Institucijos ir jos posėdžių užduotys; skaičius rodo neatliktas. Greitieji filtrai **Vėluoja**, **Automatinės** ir **Atliktos** – kaip užduočių sąraše |
 | **Problemos** | Su institucija susietos problemos, pirmiau neišspręstos (tik jei jų yra, žr. [Problemos](/visak/problemos#posedziai)) |
 | **Ryšiai** | Visos susijusios institucijos viename sąraše, sugrupuotos pagal kryptį; rodomas, kai ryšių yra (žr. [Ryšiai](/sistema/rysiai)) |
-| **Failai** | Institucijos darbo failai SharePoint; viešai nerodomi, skirtukas rodomas, kai failų yra (žr. [Įrašų failai](/visak/failai)) |
+| **Failai** | Institucijos darbo failai SharePoint; viešai nerodomi, skirtukas rodomas, kai failų yra arba gali juos įkelti (žr. [Įrašų failai](/visak/failai)) |
 | **Užklausos atstovams** | Išsiųsti klausimai, ar vyko posėdis, ir atsakymai (žr. [Užklausos atstovams](#uzklausos)) |
 | **Kadencijos ir sekretoriai** | Kadencijos ir kiekvienos jų sekretoriai (tik galintiems redaguoti) |
 
-Kol ryšių ar failų nėra, tuščio skirtuko nerodoma: kas gali juos pridėti, po faktais mato mygtuką
-**Pridėti ryšį** arba **Pridėti failą**. Išsaugojus pirmąjį ryšį ar failą, skirtukas atsiranda ir atveriamas.
+Kol ryšių nėra, tuščio skirtuko nerodoma: kas gali juos pridėti, po
+kortelėmis mato **Pridėti ryšį**. Išsaugojus pirmąjį ryšį, skirtukas atsiranda ir atveriamas.
 Sekretoriai skirtuke **Santrauka** rodomi su vardu ir mygtuku **Parašyti**, kaip koordinatoriai
 atstovavimo apžvalgoje.
 
@@ -270,14 +275,15 @@ Posėdžių skirtuke rodomi tie patys posėdžiai, kuriuos matytum posėdžių s
 
 **Savo** institucija (kurioje eini ar netrukus pradėsi eiti pareigas) matoma pilnai, net be rolės.
 **Kitą aktyvią** instituciją gali atidaryti kiekvienas narys, bet mato tik viešą jos pusę: apžvalgą, pareigybes ir – jei posėdžiai vieši – posėdžius. Jei posėdžiai nevieši,
-nurodoma, kad jie yra, bet nerodomi, o veiklos būklė rodoma kaip „Nerodoma“. Failų, užduočių,
+nurodoma, kad jie yra, bet nerodomi, o vietoj veiklos būklės rašoma „Veiklos būklė nerodoma“. Failų, užduočių,
 komentarų ir sekretorių toks lankytojas nemato.
 
 ## Veiksmai
 
 ### Fiksuoti veiklą
 
-Pagrindinis institucijos puslapio mygtukas **Fiksuoti veiklą** atveria
+Institucijos puslapio mygtukas **Fiksuoti veiklą** (pagrindinis savo institucijoje – kurioje eini pareigas arba esi
+šios kadencijos sekretorius; kitose galintiems redaguoti – kalendoriaus piktograma) atveria
 [veiksmų langą](/pagrindai/platforma) jau pasirinktai institucijai. Jame renkiesi, ar
 **užregistruoti posėdį** (žr. [Posėdžiai](/visak/posedziai#fiksuoti)), ar pranešti, kad **posėdžio
 nebuvo**.

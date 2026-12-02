@@ -64,11 +64,11 @@ describe('PublicAgendaList', () => {
     expect(wrapper.text()).not.toContain('Nepažymėtas');
   });
 
-  it('hides "not discussed" on a meeting that has not happened yet', () => {
+  it('hides "no voting result" on a meeting that has not happened yet', () => {
     const items = [makeItem({ type: 'voting', main_vote: null })];
 
-    expect(factory({ items }).text()).toContain('Neaptartas');
-    expect(factory({ items, isUpcoming: true }).text()).not.toContain('Neaptartas');
+    expect(factory({ items }).text()).toContain('Nėra balsavimo rezultato');
+    expect(factory({ items, isUpcoming: true }).text()).not.toContain('Nėra balsavimo rezultato');
   });
 
   it('collapses detail behind a disclosure only when there is something to show', () => {
@@ -95,7 +95,7 @@ describe('PublicAgendaList', () => {
     expect(wrapper.text()).not.toContain('Nauda studentams');
   });
 
-  it('shows a decision-only vote as decided for a VU SA body, not "Neaptartas"', () => {
+  it('shows a decision-only vote as decided for a VU SA body, not "Nėra balsavimo rezultato"', () => {
     const wrapper = factory({
       items: [makeItem({
         main_vote: { id: 'v1', is_main: true, decision: 'positive', student_vote: null, student_benefit: null },
@@ -104,7 +104,7 @@ describe('PublicAgendaList', () => {
     });
 
     expect(wrapper.text()).toContain('Priimtas');
-    expect(wrapper.text()).not.toContain('Neaptartas');
+    expect(wrapper.text()).not.toContain('Nėra balsavimo rezultato');
   });
 
   it('renders an empty state that reads differently before the meeting happens', () => {

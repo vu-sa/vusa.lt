@@ -1,5 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
-
+import preview from '#storybook/preview';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { usePage } from '@/mocks/inertia.storybook';
 
@@ -14,35 +13,6 @@ interface SkyArgs {
 
 const defaults = usePage().props as Record<string, unknown> & { auth: { user: Record<string, unknown> } };
 
-const meta: Meta<SkyArgs> = {
-  title: 'Seasons/Winter sky',
-  globals: { surface: 'admin' },
-  parameters: { layout: 'fullscreen' },
-  args: { weatherOn: true, snowfall: 2, cloudCover: 60, wind: 4 },
-  argTypes: {
-    weatherOn: { control: 'boolean', description: '"Sniegas ir žiemos dangus" switch' },
-    snowfall: { control: { type: 'inline-radio' }, options: [0, 1, 2, 3], description: 'Snowing now: none, light, moderate, heavy' },
-    cloudCover: { control: { type: 'range', min: 0, max: 100, step: 5 }, description: 'Cloud cover, % of the sky' },
-    wind: { control: { type: 'range', min: 0, max: 15, step: 0.5 }, description: 'Wind in m/s' },
-  },
-  decorators: [
-    (story, { args }) => {
-      const props = {
-        ...defaults,
-        season: { key: 'advent', year: 2026, treeLocked: false },
-        auth: { ...defaults.auth, user: { ...defaults.auth.user, ui_preferences: { seasonal_weather: args.weatherOn } } },
-      };
-      // The default mock user has no preferences; this story adds the weather switch to it.
-      usePage.mockImplementation(() => ({ props }) as unknown as ReturnType<typeof usePage>);
-      return story();
-    },
-  ],
-};
-
-export default meta;
-type Story = StoryObj<SkyArgs>;
-
-/** A working admin page with the sky behind it: hairlines and text stay as readable as ever. */
 const page = `
   <main class="mx-auto max-w-7xl px-8 pt-10">
     <p class="u-eyebrow">Pradžia</p>
@@ -64,8 +34,31 @@ const page = `
   </main>
 `;
 
-export const OnAWorkingPage: Story = {
-  name: 'On a working page (controls)',
+/** Ambient Vilnius winter sky rendered behind admin pages during Advent. */
+const meta = preview.type<{ args: SkyArgs }>().meta({
+  title: 'Admin/Seasons/Winter sky',
+  component: WinterSky,
+  tags: ['seasonal'],
+  globals: { surface: 'admin' },
+  parameters: { layout: 'fullscreen', controls: { include: ['weatherOn', 'snowfall', 'cloudCover', 'wind'] } },
+  args: { weatherOn: true, snowfall: 2, cloudCover: 60, wind: 4 },
+  argTypes: {
+    weatherOn: { control: 'boolean', description: '"Sniegas ir žiemos dangus" switch' },
+    snowfall: { control: { type: 'inline-radio' }, options: [0, 1, 2, 3], description: 'Snowing now: none, light, moderate, heavy' },
+    cloudCover: { control: { type: 'range', min: 0, max: 100, step: 5 }, description: 'Cloud cover, % of the sky' },
+    wind: { control: { type: 'range', min: 0, max: 15, step: 0.5 }, description: 'Wind in m/s' },
+  },
+  decorators: [
+    (story, { args }) => {
+      const props = {
+        ...defaults,
+        season: { key: 'advent', year: 2026, treeLocked: false },
+        auth: { ...defaults.auth, user: { ...defaults.auth.user, ui_preferences: { seasonal_weather: args.weatherOn } } },
+      };
+      usePage.mockImplementation(() => ({ props }) as unknown as ReturnType<typeof usePage>);
+      return story();
+    },
+  ],
   render: args => ({
     components: { WinterSky },
     setup: () => {
@@ -82,8 +75,15 @@ export const OnAWorkingPage: Story = {
       </div>
     `,
   }),
-};
+});
 
-export const AtNight: Story = { ...OnAWorkingPage, name: 'At night', globals: { surface: 'admin', theme: 'dark' } };
+export default meta;
 
-export const SwitchedOff: Story = { ...OnAWorkingPage, name: 'Weather switched off', args: { weatherOn: false } };
+export const OnAWorkingPage = meta.story({
+  name: 'On a working page (controls)',
+});
+
+export const SwitchedOff = meta.story({
+  name: 'Weather switched off',
+  args: { weatherOn: false },
+});

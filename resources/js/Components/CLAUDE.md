@@ -116,6 +116,8 @@ Rules for anything added there:
 | A workspace **overview** | `OverviewPage` | `@/Components/Layouts/OverviewPage.vue` |
 | An admin **collection** (rows / table / preview) | `CollectionPage` + a Typesense, database or local source | `@/Components/Layouts/CollectionPage.vue`, `@/Composables/useCollectionSource` ([Tables/CLAUDE.md](Tables/CLAUDE.md)) |
 | An admin **record** page | `RecordPage` | `@/Components/Layouts/RecordPage.vue` |
+| A message on a record | `RecordAlert` | `@/Components/Patterns` |
+| A record status its viewer may change | `RecordStatusMenu` | `@/Components/Patterns` |
 | A **create/edit** form page | `FormPage` | `@/Components/Layouts/FormPage.vue` |
 | A titled group of fields inside a form | `FormSection` | `@/Components/Patterns` |
 | A settings box in a form's `#aside` (+ switch rows) | `FormPanel`, `FormToggleRow` | `@/Components/Patterns` |
@@ -206,9 +208,11 @@ Atšaukti ask before discarding. `FormSection` groups fields under a question he
 
 ## RecordPage
 
-`RecordPage` is the canonical shell for migrated records. It owns the identity/title band,
-status and action placement, key facts, desktop tabs/mobile stacked sections, collection-context
-navigation, and the final `activity` slot. Pass resolved URLs and permission-filtered actions;
+`RecordPage` is the canonical shell for migrated records. It owns the identity, status line and
+action bar, key facts, desktop tabs/mobile section switcher, collection-context navigation, and the
+final `activity` slot. `RecordAlert`, `RecordStatusMenu` and `RecordFactStrip` are its parts; every
+record page has a story under "Admin/Record pages" (`Pages/Admin/recordPageStory.ts`). Pass resolved URLs and
+permission-filtered actions;
 domain behavior stays in the page.
 
 Collections: see [Tables/CLAUDE.md](Tables/CLAUDE.md).

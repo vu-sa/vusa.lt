@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
+import preview from '#storybook/preview';
+import type { AdventData, AllowedLooks, SeasonRewardsData, TreeOrnamentData } from '@/Features/Admin/Seasons/tree/live/types';
 import { sampleAdventRoster } from '@/Features/Admin/Seasons/tree/ornament/sampleAdventRoster';
 import { sampleEmblems } from '@/Features/Admin/Seasons/tree/ornament/sampleEmblems';
 import { ORNAMENT_CATEGORIES } from '@/Features/Admin/Seasons/tree/ornament/types';
 import { parseDate, todayIso } from '@/Utils/dateTime';
-import type { AdventData, AllowedLooks, SeasonRewardsData, TreeOrnamentData } from '@/Features/Admin/Seasons/tree/live/types';
 
 import ShowSeasonTree from './ShowSeasonTree.vue';
 
@@ -50,14 +50,12 @@ const ornaments: TreeOrnamentData[] = [
 const everyone: AllowedLooks = { finish: ['plywood'], cord: ['twine'], border: ['straw'] };
 const personal: AllowedLooks = { finish: ['plywood', 'gilded', 'porcelain'], cord: ['twine', 'candy', 'ribbon'], border: ['straw', 'snow', 'fir'] };
 
-/** Earned the personal tier; the padalinys is two institutions short. */
 const rewards: SeasonRewardsData = {
   personal: { unlocked: true, green: 3, total: 3 },
   padalinys: { unlocked: false, tenant: null, tenants: [{ name: 'VU SA MIF', green: 15, total: 21, needed: 2 }] },
   tasks: { mine: true, padalinys: true },
 };
 
-/** Today is the 10th door, whatever day Storybook runs on; five doors are already open. */
 const advent: AdventData = (() => {
   const midnight = parseDate(`${todayIso()} 00:00`)!;
   const openedDays = [1, 2, 3, 5, 8];
@@ -79,49 +77,48 @@ const advent: AdventData = (() => {
 
 const allowedKinds = [...ORNAMENT_CATEGORIES.flatMap(category => category.kinds), ...advent.doors.flatMap(door => door.kind ? [door.kind] : [])];
 
-const meta: Meta<typeof ShowSeasonTree> = {
-  title: 'Seasons/Tree page',
-  component: ShowSeasonTree,
-  globals: { surface: 'admin' },
-  parameters: { layout: 'fullscreen' },
-  args: {
-    year: 2026,
-    locked: true,
-    locksAt: '2026-12-24T00:00:00+02:00',
-    ornaments,
-    emblems: sampleEmblems,
-    heartedIds: [],
-    mine: { ornament: null, allowedKinds, allowedLooks: personal, adjustUntil: null, rehangAt: null },
-    advent,
-    rewards,
-    canModerate: false,
-    me: { id: 'me', name: 'Test User' },
-  },
+const baseArgs = {
+  year: 2026,
+  locked: true,
+  locksAt: '2026-12-24T00:00:00+02:00',
+  ornaments,
+  emblems: sampleEmblems,
+  heartedIds: [],
+  mine: { ornament: null, allowedKinds, allowedLooks: personal, adjustUntil: null, rehangAt: null },
+  advent,
+  rewards,
+  canModerate: false,
+  me: { id: 'me', name: 'Test User' },
 };
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+/** Full Advent tree page with interactive ornament chooser, advent calendar, and keyboard placement. */
+const meta = preview.meta({
+  title: 'Admin/Seasons/Tree page',
+  component: ShowSeasonTree,
+  tags: ['seasonal', '!autodocs'],
+  globals: { surface: 'admin' },
+  parameters: { layout: 'fullscreen' },
+  args: baseArgs,
+});
 
-/** `locked: false` would try to join the live channel, which Storybook has no server for. */
-export const Open: Story = { args: { locked: false } };
-export const OpenDark: Story = { args: { locked: false }, globals: { surface: 'admin', theme: 'dark' } };
-export const Locked: Story = {};
+export default meta;
+
+export const Open = meta.story({ args: { locked: false } });
+export const Locked = meta.story();
 
 const mine = { ...ornaments[2]!, user: { id: 'me', name: 'Test User' } };
 const withMine = [...ornaments.filter(other => other.id !== 'c'), mine];
 const hung = { ornament: mine, allowedKinds, allowedLooks: personal, adjustUntil: null, rehangAt: null };
 
-/** Your ornament is hung: "Rasti mano" swings it and lights it up for a moment, without opening it. */
-export const FindMine: Story = {
+export const FindMine = meta.story({
   args: { locked: false, ornaments: withMine, mine: hung },
   play: async ({ canvasElement }) => {
     await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-slot="tree-find-mine"]')!);
     await waitFor(() => expect(canvasElement.querySelector('[data-slot="ornament-lit"]')).not.toBeNull());
   },
-};
+});
 
-/** The last day before the lock reads "today at 24:00". */
-export const LastDay: Story = {
+export const LastDay = meta.story({
   args: {
     locked: false,
     locksAt: (() => {
@@ -130,10 +127,9 @@ export const LastDay: Story = {
       return midnight.toISOString();
     })(),
   },
-};
+});
 
-/** The box opens the whole collection, VU SA logos included, with the materials, strings and card borders earned so far. */
-export const ChooseOrnament: Story = {
+export const ChooseOrnament = meta.story({
   args: { locked: false, mine: { ornament: null, allowedKinds, allowedLooks: personal, adjustUntil: null, rehangAt: null } },
   play: async ({ canvasElement }) => {
     await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-slot="ornament-box"]')!);
@@ -146,10 +142,9 @@ export const ChooseOrnament: Story = {
       await expect(option).toHaveAttribute('aria-pressed', 'true');
     }
   },
-};
+});
 
-/** Nothing earned yet: the finer looks are locked, with exactly what is missing under them. */
-export const LooksLocked: Story = {
+export const LooksLocked = meta.story({
   args: {
     locked: false,
     mine: { ornament: null, allowedKinds, allowedLooks: everyone, adjustUntil: null, rehangAt: null },
@@ -166,10 +161,9 @@ export const LooksLocked: Story = {
     await userEvent.click(document.querySelector<HTMLElement>('[data-look="finish"] [data-option="stained-glass"]')!);
     await expect(document.querySelector('[data-look="finish"] [data-slot="ornament-look-note"]')?.textContent).toContain('15');
   },
-};
+});
 
-/** The advent calendar: today's door glows; opening one shows what was behind it. */
-export const AdventCalendar: Story = {
+export const AdventCalendar = meta.story({
   args: { locked: false },
   play: async ({ canvasElement }) => {
     await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-slot="advent-open"]')!);
@@ -184,10 +178,9 @@ export const AdventCalendar: Story = {
     await expect(reveal).not.toHaveTextContent('Jau tavo dėžutėje.');
     await expect(reveal.querySelector('[data-slot="advent-choose"]')).toBeVisible();
   },
-};
+});
 
-/** Your own ornament opens in a dialog framed in your card border, where the greeting is written. */
-export const WriteGreeting: Story = {
+export const WriteGreeting = meta.story({
   args: { locked: false, ornaments: withMine, mine: hung },
   play: async ({ canvasElement }) => {
     const ownLine = [...canvasElement.querySelectorAll<HTMLElement>('[data-slot="tree-timeline"] li > button:first-child')]
@@ -195,16 +188,14 @@ export const WriteGreeting: Story = {
     await userEvent.click(ownLine);
     await waitFor(() => expect(document.querySelector('[data-slot="ornament-greeting-form"]')).not.toBeNull());
   },
-};
+});
 
-/** On a phone: pinch with two fingers, or use the zoom buttons in the corner. */
-export const Phone: Story = {
+export const Phone = meta.story({
   args: { locked: false, ornaments: withMine, mine: hung },
-  globals: { surface: 'admin', viewport: { value: 'mobile1', isRotated: false } },
-};
+  globals: { surface: 'admin', viewport: { value: 'phone', isRotated: false } },
+});
 
-/** Carrying with the keyboard: arrows move the ornament, Enter hangs it, Esc cancels. */
-export const KeyboardPlacement: Story = {
+export const KeyboardPlacement = meta.story({
   args: { locked: false },
   play: async ({ canvasElement }) => {
     const slot = (name: string) => canvasElement.querySelector<HTMLElement>(`[data-slot="${name}"]`)!;
@@ -212,7 +203,7 @@ export const KeyboardPlacement: Story = {
     await userEvent.keyboard('{ArrowUp}{ArrowUp}{ArrowLeft}');
     await expect(slot('tree-placement-status').textContent?.trim()).not.toBe('');
   },
-};
+});
 
 interface WeatherArgs {
   snowSettled: number;
@@ -221,11 +212,7 @@ interface WeatherArgs {
   wind: number;
 }
 
-/**
- * Try the season and the weather: drag "snowSettled" 0–100 (Dec 1 → Dec 24), pick how hard it is
- * snowing in Vilnius and how windy it is; switch the theme in the toolbar.
- */
-export const SeasonAndWeather: StoryObj<WeatherArgs> = {
+export const SeasonAndWeather = meta.type<{ args: WeatherArgs }>().story({
   name: 'Season and weather (controls)',
   args: { snowSettled: 60, snowfall: 2, cloudCover: 60, wind: 6 },
   argTypes: {
@@ -234,16 +221,17 @@ export const SeasonAndWeather: StoryObj<WeatherArgs> = {
     cloudCover: { control: { type: 'range', min: 0, max: 100, step: 5 }, description: 'Cloud cover, % of the sky' },
     wind: { control: { type: 'range', min: 0, max: 15, step: 0.5 }, description: 'Wind in m/s (drifts the falling snow)' },
   },
+  parameters: { controls: { include: ['snowSettled', 'snowfall', 'cloudCover', 'wind'] } },
   render: args => ({
     components: { ShowSeasonTree },
-    setup: () => ({ args, base: meta.args }),
+    setup: () => ({ args, baseArgs }),
     template: `
       <ShowSeasonTree
-        v-bind="base"
+        v-bind="baseArgs"
         :locked="false"
         :snow-cover="args.snowSettled / 100"
         :weather="{ city: 'vilnius', snow: Number(args.snowfall), condition: Number(args.snowfall) > 0 ? 'snow' : (args.cloudCover > 30 ? 'cloudy' : 'clear'), cloudCover: args.cloudCover, wind: args.wind, isDay: true, temperature: -3, feelsLike: -8 }"
       />
     `,
   }),
-};
+});

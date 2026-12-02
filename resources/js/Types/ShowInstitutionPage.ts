@@ -1,6 +1,5 @@
 import type { TaskRow } from '@/Types/TaskRow';
 import type { DutyAssignmentPicker } from '@/Types/DutyAssignment';
-import type { WikiPageSummary } from '@/Types/learning';
 import type { ActionType, InstitutionActivityAnswer, InstitutionActivityCampaign, InstitutionActivityStatus, InstitutionRelationKind, InstitutionScope, MeetingType } from '@/Types/enums';
 
 export interface InstitutionUser {
@@ -253,7 +252,6 @@ export interface InstitutionStudyProgram {
 
 /** The props of `Pages/Admin/People/ShowInstitution.vue`, as `InstitutionController::show` sends them. */
 export interface ShowInstitutionPageProps {
-  knowledgePages?: WikiPageSummary[];
   overviewDuties?: InstitutionPageDuty[];
   upcomingMeeting?: InstitutionPageMeeting | null;
   institution: InstitutionPageData;
@@ -274,4 +272,6 @@ export interface ShowInstitutionPageProps {
   management?: InstitutionManagement | null;
   subscription: { is_followed: boolean; is_duty_based: boolean } | null;
   readOnly: boolean;
+  /** The viewer sits there now or is its secretary for the current term. */
+  isOwn: boolean;
 }

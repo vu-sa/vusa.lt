@@ -1,0 +1,31 @@
+import preview from '#storybook/preview';
+import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+
+import ShowProblem from './ShowProblem.vue';
+
+const meta = preview.type<{ args: RecordStoryArgs }>().meta({
+  ...recordPageMeta(ShowProblem, {
+    states: { open: 'Open', in_progress: 'In progress', resolved: 'Resolved' },
+    props: (args, title) => ({
+      problem: {
+        id: 'problem-1', title: { lt: title('Tvarkaraščiai paskelbiami per vėlai'), en: '' }, description: { lt: '<p>Studentai negali laiku pasirinkti dalykų.</p>', en: '' }, steps_taken: { lt: '', en: '' }, solution: { lt: '', en: '' },
+        status: args.state, occurred_at: '2025-09-01', resolved_at: args.state === 'resolved' ? '2026-03-01' : null, categories: [{ id: 1, name: 'Procesai' }, { id: 2, name: 'Studijų kokybė' }],
+        tenant: { id: 1, shortname: 'VU SA EVAF' }, responsible_user: null, created_by: { id: 'user-1', name: 'Ona Onaitė' }, institutions: [],
+      },
+      agendaItems: [], canUpdate: isEditor(args), canDelete: isEditor(args),
+    }),
+  }),
+  title: 'Admin/Record pages/Problem',
+  tags: ['record-page', '!autodocs'],
+});
+
+export default meta;
+
+/** The status is the control: an editor changes it right there. */
+export const Open = meta.story();
+
+export const InProgress = meta.story({ args: { state: 'in_progress' } });
+
+export const Resolved = meta.story({ args: { state: 'resolved' } });
+
+export const Reader = meta.story({ args: { access: 'reader' } });

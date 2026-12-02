@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Posėdžiai
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-02
 tests:
   - resources/js/Pages/Admin/Representation/__tests__/ShowMeeting.component.test.ts
   - resources/js/Components/AdminForms/__tests__/MeetingForm.component.test.ts
@@ -33,6 +33,7 @@ tests:
   - tests/Unit/Services/MeetingCompletionServiceTest.php
   - resources/js/Pages/Admin/Representation/__tests__/ShowMeeting.component.test.ts
   - resources/js/Components/Meetings/__tests__/MeetingAgendaList.component.test.ts
+  - resources/js/Components/Meetings/__tests__/MeetingDatePlate.component.test.ts
   - resources/js/Components/Meetings/__tests__/AddAgendaItemsSheet.component.test.ts
   - resources/js/Components/Meetings/__tests__/MeetingDocumentsPanel.component.test.ts
   - resources/js/Components/ActionWindow/__tests__/ActionWindow.component.test.ts
@@ -54,7 +55,7 @@ sprendimas buvo palankus studentams.
 Posėdžių sąrašas pasiekiamas adresu `/mano/meetings`, o kiekvienas posėdis turi savo puslapį
 `/mano/meetings/{id}`.
 
-<DocScreenshot name="meeting-record" alt="Posėdžio puslapis: būsena „Neužpildyta“, matomumas, laikas, institucija, atstovai, protokolas ir ataskaita, nepilnų punktų sąrašas ir darbotvarkė" caption="Praėjęs posėdis: vienam darbotvarkės punktui dar trūksta informacijos." />
+<DocScreenshot name="meeting-record" alt="Posėdžio puslapis: data ir laikas su ankstesniu ir kitu posėdžiu, didesnio šrifto pavadinimas su institucija, veiksmai, būsena, matomumas, atstovai ir darbotvarkė" caption="Praėjęs posėdis: vienam darbotvarkės punktui dar trūksta informacijos." />
 
 ## Susitarimai {#susitarimai}
 
@@ -71,7 +72,7 @@ Posėdžių sąrašas pasiekiamas adresu `/mano/meetings`, o kiekvienas posėdis
 
 ### Posėdžio tipas ir pavadinimas
 
-Posėdžio tipas rodomas šalia puslapio antraštės. Failai, užduotys ir dokumentai įkeliami atidarius
+Posėdžio tipas su atitinkama piktograma rodomas virš pavadinimo, o data ir laikas – kairėje nuo jo. Failai, užduotys ir dokumentai įkeliami atidarius
 atitinkamą skiltį; kol duomenys kraunami, rodoma laukimo vieta. Nuoroda į konkrečią skiltį ją atidaro ir įkelia jos duomenis.
 
 Posėdis būna **Gyvas posėdis**, **Nuotolinis posėdis**, **Sprendimas el. paštu** arba be tipo
@@ -80,16 +81,16 @@ institucijos posėdžiai, pvz., „2026 kovo 05 d. 16.30 val. posėdis“ arba �
 posėdis, susirinkimas, susitikimas arba konferencija – pagal nutylėjimą nustatomas
 [institucijos tipe](/visak/institucijos#posedziu-pavadinimas).
 
-Posėdžio redagavimo lange po tipu yra laukas **Kaip vadinamas**. Pasirink **Susirinkimas**,
+Posėdžio redagavimo lange yra laukas **Kaip vadinamas**. Pasirink **Susirinkimas**,
 **Susitikimas**, **Konferencija** arba **Posėdis**, jei šį posėdį reikia vadinti kitaip.
 Pasirinkus **Pagal instituciją: …**, vėl naudojamas pirmosios institucijos tipo žodis.
 Sprendimui el. paštu šis laukas nerodomas: laikas nerodomas, o pavadinimas visada baigiasi
 žodžiais „sprendimas el. paštu“.
 
 Posėdžio puslapio antraštėje po datos yra institucijos pavadinimas kilmininku, pvz.,
-„2026 m. lapkričio 6 d. Senato posėdis“. Angliškoje sąsajoje institucijos pavadinimas
+„2026 m. lapkričio 6 d. Senato posėdis“; pabrauktas pavadinimas atveria instituciją. Angliškoje sąsajoje institucijos pavadinimas
 nelinksniuojamas. Bendro posėdžio antraštėje rašoma „jungtinis posėdis“, „jungtinis susirinkimas“,
-„jungtinis susitikimas“ arba „jungtinė konferencija“. Sąrašuose saugomas pavadinimas lieka be
+„jungtinis susitikimas“ arba „jungtinė konferencija“, o institucijos išvardytos atskiroje kortelėje. Sąrašuose saugomas pavadinimas lieka be
 institucijos pavadinimo.
 
 Pakeitus datą, tipą arba posėdžio žodį, pavadinimas atnaujinamas. Pakeitus institucijos tipo žodį,
@@ -121,7 +122,7 @@ Abiem viešais atvejais nuoroda veda į atitinkamą viešą puslapį.
 Viešą posėdį gali atidaryti ir nariai, kurie jo tvarkyti negali: jie mato darbotvarkę, bet ne
 failus, užduotis, komentarus ir atstovų pastabas.
 
-Šalia matomumo paspaudus **Kas rodoma?**, pateikiama informacija, kas iš posėdžio rodoma vusa.lt, o kas –
+Šalia matomumo paspaudus klaustuko mygtuką (**Kas rodoma?**), pateikiama informacija, kas iš posėdžio rodoma vusa.lt, o kas –
 niekada. Skirtuko **Failai** failai viešai nerodomi niekada (žr.
 [Įrašų failai](/visak/failai#viesumas)).
 
@@ -155,19 +156,20 @@ Kada punktas laikomas užpildytu, aprašyta puslapyje
 [Darbotvarkės klausimai](/visak/darbotvarkes-klausimai#uzpildyta). Ta pati taisyklė taikoma
 būsenai, užpildymo užduočiai ir darbotvarkės klausimų sąrašo filtrui **Užpildymo būsena**.
 
-Po būsena rodoma **Nepilnų punktų: N** su nuorodomis į kiekvieną nepilną punktą.
+Posėdžio puslapio būsenos kortelėje rašoma, kiek punktų neužpildyta, pvz., **2 neužpildyti punktai**, o prie pačių punktų darbotvarkėje – ko trūksta.
+**Papildyti** atveria pirmąjį nepilną punktą, o kai darbotvarkės dar nėra – jos įklijavimo langą.
+Kai posėdyje rodoma institucijų kortelė, ji eina po atstovų kortelės.
 
 ### Po posėdžio: protokolas {#protokolas}
 
-Laukas **Po posėdžio** rodo, ar įkeltas posėdžio **protokolas** (SharePoint failas su tipu „Protokolai“).
-Ataskaita neprivaloma, todėl jos būsena nerodoma, bet failą su tipu „Ataskaitos“ galima įkelti.
+Protokolas įkeliamas kaip failas su tipu „Protokolai“. Ataskaita neprivaloma, bet failą su tipu „Ataskaitos“ taip pat galima įkelti.
 Abu įkeliami skirtuke **Failai** (žr. [Įrašų failai](/visak/failai)).
 
 ### Skirtukai
 
 | Skirtukas | Kas jame |
 |---|---|
-| **Darbotvarkė** | Klausimai su būsena; čia pridedami ir perrikiuojami klausimai, o mygtukas **Redaguoti** prie klausimo atveria jo redagavimo langą neišeinant iš posėdžio |
+| **Darbotvarkė** | Klausimai su būsena; čia pridedami ir perrikiuojami klausimai, o mygtukas **Redaguoti** prie klausimo (telefone – meniu ⋯) atveria jo redagavimo langą neišeinant iš posėdžio |
 | **Dokumentai** | Tik VU SA darinių posėdžiams: su posėdžiu susieti dokumentų naršyklės dokumentai (nutarimai, protokolai) |
 | **Failai** | Posėdžio darbo failai SharePoint; viešai nerodomi (žr. [Įrašų failai](/visak/failai)) |
 | **Užduotys** | Posėdžio užduotys; skaičius rodo neatliktas |
@@ -209,10 +211,12 @@ darbotvarkės gale. Kaip pildyti punktus, aprašyta puslapyje
 
 ### Posėdžio keitimas {#keitimas}
 
-- **Redaguoti posėdį** – šoninėje formoje pakeisti datą, tipą ir aprašymą. Jei uždarai formą
+- **Redaguoti posėdį** (pieštuko mygtukas, kai pagrindinis yra **Papildyti**) – šoninėje formoje pakeisti datą, tipą ir aprašymą. Jei uždarai formą
   neišsaugojęs pakeitimų, sistema paprašo patvirtinti. Aprašymą gali įrašyti lietuviškai ir angliškai.
-- **Kiti institucijos posėdžiai** – rodyklėmis pereiti prie ankstesnio ar kito tos pačios
-  institucijos posėdžio.
+- **Kiti institucijos posėdžiai** – rodyklėmis po posėdžio data ir laiku pereiti prie ankstesnio ar kito tos pačios
+  institucijos posėdžio. Užvedus pelę ant rodyklės, rodoma to posėdžio data ir laikas.
+- **Pridėti komentarą** – kol posėdis neturi komentarų, po darbotvarke rodomas punktyrinis mygtukas,
+  atveriantis komentarų skiltį. Paspaudus „Atšaukti“ nieko neparašius, skiltis vėl pasislepia.
 - **Paskelbti kalendoriuje** (tik VU SA dariniams) – sukuriamas kalendoriaus įrašo juodraštis su
   posėdžio data ir padaliniu arba susiejamas jau esamas įrašas. Posėdį kalendoriuje galima
   paskelbti tik kartą. Pakeitus posėdžio laiką, įrašas pasislenka kartu; atsiejus – įrašas lieka.

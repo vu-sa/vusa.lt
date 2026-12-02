@@ -130,7 +130,8 @@ const focusInitialField = (event: Event) => {
 
   if (field) {
     event.preventDefault();
-    field.focus();
+    field.focus({ preventScroll: true });
+    field.scrollIntoView?.({ block: 'center' });
   }
 };
 

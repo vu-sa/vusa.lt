@@ -298,5 +298,6 @@ return [
         'delete_title' => 'Delete the resource?',
         'delete_description' => 'The resource will be moved to the trash; its reservation history stays.',
         'photos' => 'Photos',
+        'open_photo' => 'Enlarge photo :number',
     ],
 ];

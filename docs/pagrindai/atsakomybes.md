@@ -108,6 +108,8 @@ tas atsakomybes, kurias turi pats, ir tik savo tvarkomos srities pareigybėms. P
 (padalinį ar organą) jis gali rinktis tik savo srityje; tipą – jei gali jį redaguoti. Atsakomybes
 valdantys administratoriai ir super administratorius gali suteikti bet kurią atsakomybę.
 
+Atsakomybės puslapio viršuje matyti, kiek skirtingų pareigybių ji pasiekia. Teisių, suteikimų ir žmonių skaičiai rodomi jų skirtukuose.
+
 ## Techninė informacija {#technine-informacija}
 
 - Atsakomybės – `App\Models\Role` (`roles`), suteikimai – `responsibility_grants`; paskirtis –

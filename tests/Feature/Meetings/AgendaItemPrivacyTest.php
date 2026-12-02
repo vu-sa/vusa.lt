@@ -147,7 +147,7 @@ test('the meeting record exposes localized private content and typed completion 
                 ->where('meeting_kind', 'assembly')
                 ->missing('is_public')
                 ->missing('is_joint')
-                ->whereType('has_protocol', 'boolean')
+                ->missing('has_protocol')
                 ->missing('has_report')
                 ->missing('comments_count')
                 ->missing('tasks_count')

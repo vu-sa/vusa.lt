@@ -1,5 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
-
+import preview from '#storybook/preview';
 import { MeetingKind, MeetingType } from '@/Types/enums';
 
 import MeetingForm from './MeetingForm.vue';
@@ -15,25 +14,24 @@ const meeting: InstanceType<typeof MeetingForm>['$props']['meeting'] = {
   description: { lt: 'Atstovų susitikimas', en: 'Representatives meeting' },
 };
 
-const meta: Meta<typeof MeetingForm> = {
-  title: 'Forms/AdminForms/MeetingForm',
+/** Sheet/page form for editing a meeting's own attributes (in-person, remote, or email). */
+const meta = preview.meta({
+  title: 'Admin/Forms/MeetingForm',
   component: MeetingForm,
-  tags: ['autodocs'],
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },
   args: { open: true, meeting },
-};
+});
 
 export default meta;
-type Story = StoryObj<typeof meta>;
 
-export const InPerson: Story = {};
+export const InPerson = meta.story();
 
-export const EmailMeeting: Story = {
+export const EmailMeeting = meta.story({
   args: {
     meeting: {
       ...meeting,
       type: MeetingType.Email,
     },
   },
-};
+});

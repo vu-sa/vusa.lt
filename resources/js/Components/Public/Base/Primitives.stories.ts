@@ -1,13 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ref } from 'vue';
 
+import preview from '#storybook/preview';
 import { TagChip } from '@/Components/Brand';
+import DatePlate from '@/Components/Brand/DatePlate.vue';
 import MediaFrame from '@/Components/Brand/MediaFrame.vue';
+import CheckControl from '@/Components/Shared/CheckControl.vue';
 import { Button } from '@/Components/ui/button';
-
-import CheckControl from '../../Shared/CheckControl.vue';
-import DatePlate from '../../Brand/DatePlate.vue';
 
 import AccessibilityMenu from './AccessibilityMenu.vue';
 import HairlineList from './HairlineList.vue';
@@ -22,28 +21,51 @@ import ShareButton from './ShareButton.vue';
 import StatCell from './StatCell.vue';
 
 /**
- * The public primitives, side by side. This page is the catalogue: check here before building a
- * new component, and switch the toolbar's Theme to confirm anything you add survives both.
+ * The public primitives, side by side. Check here before building a new public component, and
+ * switch Theme in the toolbar to confirm every token adapts cleanly.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Public/Base/Primitives',
-  tags: ['autodocs'],
+  component: SectionBand,
+  subcomponents: {
+    AccessibilityMenu,
+    DatePlate,
+    HairlineList,
+    HairlineRow,
+    HeaderWordmark,
+    MediaFrame,
+    PublicEmptyState,
+    PublicSearchInput,
+    PublicSortMenu,
+    ReadingSizeControl,
+    ShareButton,
+    StatCell,
+    TagChip,
+  },
+  globals: { surface: 'public' },
   parameters: { a11y: { test: 'error' } },
-};
+});
 
 export default meta;
-type Story = StoryObj;
 
 /** A 1×1 transparent GIF: stories must not depend on the network to render. */
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-export const Tags: Story = {
-  render: () => ({
+export const Tags = meta.type<{ args: { label: string; variant: 'solid' | 'outline' | 'muted'; removable: boolean } }>().story({
+  argTypes: {
+    label: { control: 'text' },
+    variant: { control: 'inline-radio', options: ['solid', 'outline', 'muted'] },
+    removable: { control: 'boolean' },
+  },
+  args: { label: 'Atstovavimas', variant: 'solid', removable: false },
+  parameters: { controls: { include: ['label', 'variant', 'removable'] } },
+  render: args => ({
     components: { TagChip, SectionBand },
+    setup: () => ({ args }),
     template: `
       <SectionBand spacing="tight">
         <div class="flex flex-wrap items-center gap-3">
-          <TagChip label="Atstovavimas" />
+          <TagChip :label="args.label" :variant="args.variant" :removable="args.removable" />
           <TagChip label="Renginiai" variant="outline" />
           <TagChip label="Gidai" variant="muted" />
           <TagChip label="Su nuoroda" href="#" variant="muted" />
@@ -52,24 +74,31 @@ export const Tags: Story = {
       </SectionBand>
     `,
   }),
-};
+});
 
-export const Buttons: Story = {
-  render: () => ({
+export const Buttons = meta.type<{ args: { size: 'sm' | 'default' | 'lg'; disabled: boolean } }>().story({
+  argTypes: {
+    size: { control: 'inline-radio', options: ['sm', 'default', 'lg'] },
+    disabled: { control: 'boolean' },
+  },
+  args: { size: 'default', disabled: false },
+  parameters: { controls: { include: ['size', 'disabled'] } },
+  render: args => ({
     components: { Button, SectionBand },
+    setup: () => ({ args }),
     template: `
       <SectionBand spacing="tight">
         <div class="flex flex-wrap items-center gap-3">
-          <Button variant="brand">SUŽINOK DAUGIAU</Button>
-          <Button variant="outline" voice="brand">Rodyti daugiau</Button>
-          <Button variant="ghost" voice="brand">Atšaukti</Button>
+          <Button variant="brand" :size="args.size" :disabled="args.disabled">SUŽINOK DAUGIAU</Button>
+          <Button variant="outline" voice="brand" :size="args.size" :disabled="args.disabled">Rodyti daugiau</Button>
+          <Button variant="ghost" voice="brand" :size="args.size" :disabled="args.disabled">Atšaukti</Button>
         </div>
       </SectionBand>
     `,
   }),
-};
+});
 
-export const DatePlates: Story = {
+export const DatePlates = meta.story({
   render: () => ({
     components: { DatePlate, MediaFrame, SectionBand },
     setup: () => ({ PIXEL }),
@@ -84,10 +113,10 @@ export const DatePlates: Story = {
       </SectionBand>
     `,
   }),
-};
+});
 
-/** The row idiom that replaces cards for lists. */
-export const Hairlines: Story = {
+/** The hairline row idiom that replaces boxed cards for lists. */
+export const Hairlines = meta.story({
   render: () => ({
     components: { HairlineList, HairlineRow, DatePlate, SectionBand, TagChip },
     template: `
@@ -114,10 +143,10 @@ export const Hairlines: Story = {
       </SectionBand>
     `,
   }),
-};
+});
 
 /** Hairline-divided stats strip — no boxes; the numbers carry it. */
-export const Stats: Story = {
+export const Stats = meta.story({
   render: () => ({
     components: { StatCell, SectionBand },
     template: `
@@ -130,30 +159,32 @@ export const Stats: Story = {
       </SectionBand>
     `,
   }),
-};
+});
 
-/**
- * Landscape by default and grayscale by house rule. The square frame is included only to show
- * what news images must *not* be cropped to.
- */
-export const Media: Story = {
-  render: () => ({
+/** Landscape by default and grayscale by house rule. */
+export const Media = meta.type<{ args: { ratio: '16/10' | '16/9' | '4/3'; grayscale: boolean; scrim: boolean } }>().story({
+  argTypes: {
+    ratio: { control: 'inline-radio', options: ['16/10', '16/9', '4/3'] },
+    grayscale: { control: 'boolean' },
+    scrim: { control: 'boolean' },
+  },
+  args: { ratio: '16/10', grayscale: true, scrim: false },
+  parameters: { controls: { include: ['ratio', 'grayscale', 'scrim'] } },
+  render: args => ({
     components: { MediaFrame, SectionBand },
-    setup: () => ({ PIXEL }),
+    setup: () => ({ args, PIXEL }),
     template: `
       <SectionBand spacing="tight">
-        <div class="grid gap-6 sm:grid-cols-3">
-          <MediaFrame :src="PIXEL" alt="Studentai paskaitoje" ratio="16/10" />
-          <MediaFrame :src="PIXEL" alt="Studentai paskaitoje" ratio="16/9" :grayscale="false" />
-          <MediaFrame :src="PIXEL" alt="Studentai paskaitoje" ratio="4/3" scrim />
+        <div class="max-w-md">
+          <MediaFrame :src="PIXEL" alt="Studentai paskaitoje" :ratio="args.ratio" :grayscale="args.grayscale" :scrim="args.scrim" />
         </div>
       </SectionBand>
     `,
   }),
-};
+});
 
-/** Both marks. `official` ships today; `wordmark` is the redesign's, pending brand sign-off. */
-export const Wordmarks: Story = {
+/** Both marks: `official` ships today; `wordmark` is the redesign's. */
+export const Wordmarks = meta.story({
   render: () => ({
     components: { HeaderWordmark, SectionBand },
     template: `
@@ -165,13 +196,10 @@ export const Wordmarks: Story = {
       </SectionBand>
     `,
   }),
-};
+});
 
-/**
- * The public on/off control. Used instead of `ui/switch`, which is a `rounded-full` pill and so
- * survives the surface's zeroed radius scale.
- */
-export const Checks: Story = {
+/** The public square on/off control (used instead of pill-shaped `ui/switch`). */
+export const Checks = meta.story({
   render: () => ({
     components: { CheckControl, SectionBand },
     data: () => ({ contrast: true, underline: false }),
@@ -184,10 +212,10 @@ export const Checks: Story = {
       </SectionBand>
     `,
   }),
-};
+});
 
-/** Open it and change a setting — the whole page rescales. */
-export const Accessibility: Story = {
+/** Reader preferences popover — changing a setting rescales the page. */
+export const Accessibility = meta.story({
   render: () => ({
     components: { AccessibilityMenu, SectionBand },
     template: `
@@ -199,15 +227,10 @@ export const Accessibility: Story = {
       </SectionBand>
     `,
   }),
-};
+});
 
-/**
- * The article's own reading-size stepper, distinct from the site-wide text size in the
- * accessibility menu: this scales only the body it wraps, and is reached where the reading
- * happens. Step it up and watch the paragraph below grow while the heading does not — the CSS
- * (`.reading-scale` in app.css) claims `p` and `li` only, so the hierarchy cannot invert.
- */
-export const ReadingSize: Story = {
+/** Article reading-size stepper — scales `p` and `li` while leaving headings intact. */
+export const ReadingSize = meta.story({
   render: () => ({
     components: { ReadingSizeControl, SectionBand },
     template: `
@@ -224,29 +247,29 @@ export const ReadingSize: Story = {
       </SectionBand>
     `,
   }),
-};
+});
 
-/**
- * Share this page. In a browser with a native share sheet it opens that; everywhere else it
- * copies the link and says so with a toast. A dismissed share sheet does nothing at all — see
- * `useShareLink`.
- */
-export const Share: Story = {
-  render: () => ({
+/** Native share sheet when available, clipboard copy with toast otherwise. */
+export const Share = meta.type<{ args: { title: string; variant: 'outline' | 'brand' } }>().story({
+  argTypes: {
+    title: { control: 'text' },
+    variant: { control: 'inline-radio', options: ['outline', 'brand'] },
+  },
+  args: { title: 'Pradedama kandidatų registracija', variant: 'outline' },
+  parameters: { controls: { include: ['title', 'variant'] } },
+  render: args => ({
     components: { SectionBand, ShareButton },
+    setup: () => ({ args }),
     template: `
       <SectionBand spacing="tight">
-        <div class="flex flex-wrap items-center gap-4">
-          <ShareButton title="Pradedama kandidatų registracija" />
-          <ShareButton title="Pradedama kandidatų registracija" variant="brand" />
-        </div>
+        <ShareButton :title="args.title" :variant="args.variant" />
       </SectionBand>
     `,
   }),
-};
+});
 
-/** The controls above a public listing: the search field, the sort menu and the empty result. */
-export const ListingControls: Story = {
+/** Listing controls: search field, keyboard-accessible sort menu, and empty state. */
+export const ListingControls = meta.story({
   play: async ({ canvasElement }) => {
     const trigger = within(canvasElement).getByRole('button', { name: 'Rikiuoti' });
     const body = within(canvasElement.ownerDocument.body);
@@ -295,4 +318,4 @@ export const ListingControls: Story = {
       </SectionBand>
     `,
   }),
-};
+});

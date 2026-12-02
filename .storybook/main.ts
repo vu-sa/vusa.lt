@@ -1,6 +1,7 @@
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { StorybookConfig } from '@storybook/vue3-vite';
+import { defineMain } from '@storybook/vue3-vite/node';
 
 /**
  * Absolute path to the project root. Aliases must be real filesystem paths:
@@ -10,39 +11,44 @@ import type { StorybookConfig } from '@storybook/vue3-vite';
  */
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 
-/**
- * Minimal Storybook Configuration
- * Following official Vue3 + Vite setup guidelines
- */
-const config: StorybookConfig = {
+export default defineMain({
   stories: [
-    "../resources/js/**/*.stories.@(js|jsx|mjs|ts|tsx)"
+    '../resources/js/**/*.stories.@(js|jsx|mjs|ts|tsx)',
   ],
-  // NOTE: Don't use storybook-coverage, because of bad dependencies
   addons: [
-    "@storybook/addon-a11y",
-    "@storybook/addon-docs",
-    "@storybook/addon-vitest"
+    '@storybook/addon-a11y',
+    '@storybook/addon-docs',
+    '@storybook/addon-vitest',
   ],
   // Serve the app's public/ as static root so stories can reference real assets by the same
   // absolute paths production uses (/logos/vusa.lin.hor.svg, /images/...) instead of stubs.
-  staticDirs: ["../public"],
+  staticDirs: ['../public'],
   framework: {
-    name: "@storybook/vue3-vite",
-    options: {}
+    name: '@storybook/vue3-vite',
+    options: {},
   },
   core: {
-    disableTelemetry: true
+    disableTelemetry: true,
+  },
+  tags: {
+    // Advent seasonal stories stay tested and one click away in the sidebar filter menu.
+    'seasonal': {
+      defaultFilterSelection: 'exclude',
+    },
+    // Dark-mode axe/contrast checks run in `npm run test:storybook`; humans use the Theme toolbar.
+    'dark-check': {
+      hideFromSidebar: true,
+      hideFromAutodocs: true,
+      hideFromFilterPanel: true,
+    },
   },
   typescript: {
-    check: false
+    check: false,
   },
-  
-  // Minimal Vite configuration for path aliases only
+
   async viteFinal(config) {
     const { mergeConfig } = await import('vite');
-    const path = await import('path');
-    
+
     // Aliased mocks must stay source modules: the app's vite.config pre-bundles these packages, and
     // pre-bundled, the mocks froze the translations (new keys showed raw) and became a second
     // usePage that stories' mockImplementation never reached.
@@ -50,19 +56,13 @@ const config: StorybookConfig = {
     const merged = mergeConfig(config, {
       resolve: {
         alias: {
-          "@": path.resolve(projectRoot, 'resources/js'),
-          "ziggy-js": path.resolve(projectRoot, 'vendor/tightenco/ziggy/dist'),
-          // Mock @inertiajs/vue3 to use our Storybook-safe mock
-          // This prevents the 'auth' is undefined error in components using usePage()
-          "@inertiajs/vue3": path.resolve(projectRoot, 'resources/js/mocks/inertia.storybook.ts'),
-          // Mock laravel-vue-i18n so stories render real copy instead of raw keys.
-          // preview.ts installs `$t`/`$tChoice` as globals, but a `<script setup>`
-          // binding shadows a global of the same name — and most components do
-          // `import { trans as $t } from 'laravel-vue-i18n'`, so without this alias
-          // they resolve to the real package (no plugin installed in Storybook) and
-          // render the key itself. Long unbreakable keys also distort layout review.
-          "laravel-vue-i18n": path.resolve(projectRoot, 'resources/js/mocks/i18n.ts'),
-        }
+          '@': path.resolve(projectRoot, 'resources/js'),
+          '#storybook/preview': path.resolve(projectRoot, '.storybook/preview.ts'),
+          'ziggy-js': path.resolve(projectRoot, 'vendor/tightenco/ziggy/dist'),
+          '@inertiajs/vue3': path.resolve(projectRoot, 'resources/js/mocks/inertia.storybook.ts'),
+          // `import { trans as $t }` shadows preview.ts's global `$t`; unaliased, stories render raw keys.
+          'laravel-vue-i18n': path.resolve(projectRoot, 'resources/js/mocks/i18n.ts'),
+        },
       },
       optimizeDeps: { exclude: mocked },
       // builder-vite sets its own server options, so the app config's watch list never reaches
@@ -73,10 +73,11 @@ const config: StorybookConfig = {
         },
       },
     });
-    merged.optimizeDeps = { ...merged.optimizeDeps, include: (merged.optimizeDeps?.include ?? []).filter((name: string) => !mocked.includes(name)) };
+    merged.optimizeDeps = {
+      ...merged.optimizeDeps,
+      include: (merged.optimizeDeps?.include ?? []).filter((name: string) => !mocked.includes(name)),
+    };
 
     return merged;
-  }
-};
-
-export default config;
+  },
+});

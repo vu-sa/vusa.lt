@@ -39,6 +39,7 @@
         :default-dutiable-id="meta.me.default_dutiable_id"
         :submitting="posting"
         @submit="onPost"
+        @cancel="onCancel"
       />
       <!-- Tiptap mounts on first focus; a real field keeps the phone keyboard open across the swap. -->
       <input
@@ -167,6 +168,11 @@ const props = withDefaults(defineProps<{
   initialCount: undefined,
 });
 
+const emit = defineEmits<{
+  /** Atšaukti on a thread with nothing in it, so a page that opened it on request can close it again. */
+  cancelEmpty: [];
+}>();
+
 const titleId = useId();
 const currentUser = computed(() => usePage().props.auth?.user ?? null);
 const discussion = useDiscussionThread(props.commentableType, props.commentableId);
@@ -224,6 +230,10 @@ async function onPost(draft: CommentDraft) {
     rootComposer.value?.reset();
     if (comment.kind === 'topic') openTopicId.value = comment.id;
   }
+}
+
+function onCancel() {
+  if (!loading.value && rootCount.value === 0) emit('cancelEmpty');
 }
 
 async function onReply(parentId: string, draft: CommentDraft) {

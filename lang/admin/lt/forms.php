@@ -196,7 +196,7 @@ return [
         'technical_slug_hint' => 'Keičiama tik išskirtiniais atvejais.',
         'governance_scope_hint' => 'Ar tai VU SA vidaus darinys, ar išorinis organas, į kurį VU SA deleguoja atstovus. Nuo to priklauso, kokie balsavimo laukai rodomi posėdyje. Nenurodžius — paveldima iš tėvinio tipo.',
         'meeting_kind_hint' => 'Žodis posėdžių pavadinimuose, pvz., „2026 rugsėjo 12 d. susirinkimas“. Posėdžio redagavimo lange galima nurodyti kitaip.',
-        'meeting_kind_meeting_hint' => 'Žodis šio posėdžio pavadinime. Nepasirinkus, naudojamas institucijos tipo žodis.',
+        'meeting_kind_meeting_hint' => 'Žodis šio posėdžio pavadinime.',
         'governance_scope_internal_fields' => 'VU SA dariniai turi savo viešą puslapį, todėl žemiau galima nurodyti kontaktus, logotipą ir adresą.',
         'governance_scope_external_fields' => 'Į išorinius organus VU SA deleguoja atstovus, todėl kontaktų, logotipo ir adreso laukai nerodomi — jie priklauso pačiam organui.',
         'navigation_parent_info' => 'Šis navigacijos elementas yra pagrindinis, todėl kiti įprastų elementų nustatymai nėra pasiekiami.',

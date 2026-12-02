@@ -2,9 +2,10 @@ import { mount } from '@vue/test-utils';
 import { CircleCheck } from '@lucide/vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { router, usePage } from '@inertiajs/vue3';
-import { reactive } from 'vue';
+import { h, reactive } from 'vue';
 
 import RecordPage from '@/Components/Layouts/RecordPage.vue';
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
@@ -64,18 +65,183 @@ describe('RecordPage', () => {
     wrapper.unmount();
   });
 
-  it('keeps the lead under the title, out of the column the actions sit in', () => {
+  it('keeps identity, every action and the facts in one order, the status first among the facts', () => {
     const wrapper = mount(RecordPage, {
-      props: { title: 'Komunikacija', entityType: 'role', actionsBesideTitle: true, primaryAction: { key: 'edit', label: 'Redaguoti' } },
-      slots: { lead: '<p data-testid="lead">Tvarko naujienas.</p>' },
+      props: {
+        title: 'Senato posėdis',
+        entityType: 'meeting',
+        status: { label: 'Neužpildyta', role: 'attention', icon: CircleCheck },
+        statusDetail: 'Nepilnų punktų: 8',
+        facts: [{ key: 'time', label: 'Laikas', value: '13:00' }],
+        primaryAction: { key: 'complete', label: 'Papildyti' },
+        nextActions: [{ key: 'upload', label: 'Įkelti protokolą', run: vi.fn() }],
+        overflowActions: [{ key: 'copy', label: 'Kopijuoti' }],
+        navigation: { position: 1, total: 2 },
+      },
+      slots: { lead: '<p>Aprašymas</p>', alert: '<p>Žinutė</p>' },
       global: { stubs: commonStubs },
     });
 
-    const lead = wrapper.get('[data-slot="record-lead"]');
-    expect(lead.get('[data-testid="lead"]').text()).toBe('Tvarko naujienas.');
-    expect(lead.classes()).toContain('lg:col-start-1');
-    expect(lead.element.previousElementSibling?.getAttribute('data-slot')).toBe('record-title');
-    wrapper.unmount();
+    const order = ['record-eyebrow', 'record-title', 'record-lead', 'record-navigation', 'record-actions', 'record-facts', 'record-alert'];
+    const positions = [...wrapper.element.querySelectorAll('[data-slot]')].map(element => element.getAttribute('data-slot'));
+    expect(positions.filter(slot => order.includes(slot!))).toEqual(order);
+    expect(wrapper.findAll('[data-fact]').map(fact => fact.attributes('data-fact'))).toEqual(['status', 'time']);
+    expect(wrapper.get('[data-fact="status"]').attributes('data-status-role')).toBe('attention');
+    expect(wrapper.get('[data-fact="status"] [data-slot="fact-detail"]').text()).toBe('Nepilnų punktų: 8');
+
+    const labels = wrapper.get('[data-slot="record-actions"]').findAll('button').map(button => button.text()).filter(Boolean);
+    expect(labels.slice(0, 2)).toEqual(['Papildyti', 'Įkelti protokolą']);
+  });
+
+  it('pins the phone controls under the title when the record has no identity', () => {
+    const wrapper = mount(RecordPage, {
+      props: { title: 'Senatas', entityType: 'institution', primaryAction: { key: 'edit', label: 'Redaguoti' } },
+      global: { stubs: commonStubs },
+    });
+
+    // The grid's first row is empty without an identity; an auto-placed group would land there, above the title.
+    expect(wrapper.get('h1').classes()).toContain('row-start-3');
+    expect(wrapper.get('[data-slot="record-controls"]').classes()).toContain('row-start-6');
+  });
+
+  it('keeps the actions alongside when the headline only shortens at the full stacked width', async () => {
+    vi.useFakeTimers();
+    const wrapper = createWrapper();
+    const grid = wrapper.get('[data-slot="record-identity"]').element;
+    const title = wrapper.get<HTMLHeadingElement>('h1').element;
+    const actions = wrapper.get('[data-slot="record-actions"]').element;
+    Object.defineProperty(actions, 'clientWidth', { value: 160 });
+    Object.defineProperty(title, 'scrollHeight', {
+      get: () => title.style.inlineSize || grid.getAttribute('data-controls-layout') === 'beside' ? 64 : 32,
+    });
+
+    await wrapper.setProps({ title: 'Vilniaus universiteto Senato posėdis' });
+    vi.runAllTimers();
+
+    expect(grid.getAttribute('data-controls-layout')).toBe('beside');
+    expect(title.style.inlineSize).toBe('');
+  });
+
+  it('can name its steps and additions under the facts instead of beside the title', () => {
+    const wrapper = mount(RecordPage, {
+      props: {
+        title: 'Klausimas',
+        entityType: 'agenda_item',
+        actionsPlacement: 'below',
+        primaryAction: { key: 'edit', label: 'Redaguoti' },
+        nextActions: [{ key: 'type', label: 'Keisti tipą', run: vi.fn() }],
+        fillActions: [{ key: 'time', label: 'Pridėti laiką', run: vi.fn() }],
+      },
+      slots: { 'next-actions': '<button>Užrašai</button>' },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.get('[data-slot="record-actions"]').text()).toBe('Redaguoti');
+    expect(wrapper.get('[data-slot="record-next-actions"]').findAll('button').map(button => button.text()))
+      .toEqual(['Keisti tipą', 'Užrašai', 'Pridėti laiką']);
+  });
+
+  it('fills at most one action with the brand colour', () => {
+    const wrapper = mount(RecordPage, {
+      props: {
+        title: 'Senato posėdis',
+        entityType: 'meeting',
+        primaryAction: { key: 'complete', label: 'Papildyti' },
+        nextActions: [{ key: 'upload', label: 'Įkelti protokolą', run: vi.fn() }],
+        fillActions: [{ key: 'file', label: 'Pridėti failą', run: vi.fn() }],
+      },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.findAll('[data-slot="record-actions"] .bg-brand-fill')).toHaveLength(1);
+  });
+
+  it('keeps an empty section\'s action from becoming a second brand button', () => {
+    const wrapper = mount(RecordPage, {
+      props: { title: 'Senatas', entityType: 'institution', primaryAction: { key: 'edit', label: 'Redaguoti' }, sections: [{ value: 'duties', label: 'Pareigybės' }] },
+      slots: { duties: () => h(EmptyState, { title: 'Tuščia', actionLabel: 'Pridėti pareigybę' }) },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.text()).toContain('Pridėti pareigybę');
+    expect(wrapper.findAll('.bg-brand-fill')).toHaveLength(1);
+  });
+
+  it('keeps the mobile section selector wrapper translucent like desktop tabs', () => {
+    const wrapper = createWrapper();
+    const switcher = wrapper.get('[data-slot="record-section-switcher"]');
+
+    expect(switcher.classes()).toContain('bg-transparent');
+    expect(switcher.classes()).not.toContain('bg-background');
+  });
+
+  it('aligns compact facts with the title column when an identity plate is present', () => {
+    const wrapper = mount(RecordPage, {
+      props: {
+        title: 'Senato posėdis',
+        entityType: 'meeting',
+        factsDensity: 'compact',
+        status: { label: 'Užpildyta', role: 'success', icon: CircleCheck },
+        facts: [{ key: 'visibility', label: 'Matomumas', value: 'Matoma vusa.lt' }],
+      },
+      slots: { identity: '<div data-testid="plate" />' },
+      global: { stubs: commonStubs },
+    });
+
+    const facts = wrapper.get('[data-slot="record-identity"] [data-slot="record-facts"]');
+    expect(facts.classes()).toContain('lg:col-[2/-1]');
+    expect(facts.classes()).toContain('row-start-7');
+    expect(facts.classes()).toContain('group-data-[controls-layout=beside]/record-header:row-start-6');
+  });
+
+  it('renders eyebrow-action inside the eyebrow and aligns below-actions with #aside when untabbed', () => {
+    const wrapper = mount(RecordPage, {
+      props: {
+        title: 'Klausimas',
+        entityType: 'agenda_item',
+        actionsPlacement: 'below',
+        sections: [{ value: 'item', label: 'Punktas' }],
+        fillActions: [{ key: 'comment', label: 'Pridėti komentarą', run: vi.fn() }],
+      },
+      slots: {
+        'eyebrow-action': '<button data-testid="edit-brow">Keisti</button>',
+        'item': '<div>Body</div>',
+        'aside': '<div>Notes</div>',
+      },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.find('[data-slot="record-eyebrow"] [data-testid="edit-brow"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="record-body"] [data-slot="record-next-actions"]').exists()).toBe(true);
+  });
+
+  it('gives a reader an empty action bar', () => {
+    const wrapper = mount(RecordPage, { props: { title: 'Senatas', entityType: 'institution' }, global: { stubs: commonStubs } });
+
+    expect(wrapper.get('[data-slot="record-actions"]').findAll('button, a')).toHaveLength(0);
+  });
+
+  it('names a type that has no model entry', () => {
+    const wrapper = mount(RecordPage, {
+      props: { title: 'Neveikia', entityType: 'support_request', entityLabel: 'Pagalbos užklausa' },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.get('[data-slot="record-eyebrow"]').text()).toBe('Pagalbos užklausa');
+  });
+
+  it('can name the record by its own type in the eyebrow and keeps the entity in the browser title', () => {
+    const wrapper = mount(RecordPage, {
+      props: { title: 'Senatas', entityType: 'institution', eyebrow: 'Taryba', eyebrowSuffix: 'VU SA FsF', eyebrowClass: 'text-scope', eyebrowSrLabel: 'VU organas' },
+      global: { stubs: commonStubs },
+    });
+    const eyebrow = wrapper.get('[data-slot="record-eyebrow"]');
+
+    expect(eyebrow.text()).toMatch(/Taryba.*VU organas.*VU SA FsF/s);
+    expect(eyebrow.get('.sr-only').text()).toBe('VU organas');
+    expect(eyebrow.classes()).toContain('text-scope');
+    expect(eyebrow.classes()).not.toContain('text-brand');
+    expect(wrapper.get('title').text()).toContain('Institucija');
   });
 
   it('renders the canonical record anatomy', () => {
@@ -98,22 +264,6 @@ describe('RecordPage', () => {
     await wrapper.findAll('[role="tab"]')[1]!.trigger('click');
     expect(activity().classes()).toContain('md:hidden');
     expect(activity().find('[data-testid="activity"]').exists()).toBe(true);
-  });
-
-  it('places title actions beside the title when requested', async () => {
-    const wrapper = createWrapper();
-    await wrapper.setProps({ actionsBesideTitle: true });
-
-    expect(wrapper.find('[data-slot="record-title"]').classes()).toContain('lg:row-start-2');
-    expect(wrapper.find('[data-slot="record-identity"]').classes()).not.toContain('lg:min-h-42');
-    expect(wrapper.find('header').html()).toContain('lg:items-start');
-    expect(wrapper.find('header').html()).toContain('lg:col-start-2 lg:row-start-2');
-  });
-
-  it('reserves room for a three-line title only when the actions sit under it', () => {
-    const wrapper = createWrapper();
-
-    expect(wrapper.find('[data-slot="record-identity"]').classes()).toContain('lg:min-h-42');
   });
 
   it('wires the tabs to their panels and moves between them with the arrow keys', async () => {
@@ -215,40 +365,6 @@ describe('RecordPage', () => {
     expect(router.push).not.toHaveBeenCalled();
   });
 
-  it('fits four facts into one wide row while retaining smaller breakpoint columns', () => {
-    const wrapper = mount(RecordPage, {
-      props: {
-        title: 'Faktų įrašas',
-        entityType: 'institution',
-        facts: Array.from({ length: 4 }, (_, index) => ({ key: `fact-${index}`, label: `Faktas ${index}`, value: index })),
-      },
-      global: { stubs: commonStubs },
-    });
-
-    const grid = wrapper.find('[data-slot="record-facts"]');
-    expect(grid.element.tagName).toBe('DL');
-    expect(grid.findAll(':scope > div')).toHaveLength(4);
-    expect(grid.classes()).toEqual(expect.arrayContaining([
-      '[&>*]:basis-full', 'sm:[&>*]:basis-1/2', 'lg:[&>*]:basis-1/3', 'xl:[&>*]:basis-1/4',
-    ]));
-  });
-
-  it('applies a fact surface and heading color', () => {
-    const wrapper = mount(RecordPage, {
-      props: {
-        title: 'VU Senatas',
-        entityType: 'institution',
-        facts: [{ key: 'type', label: 'VU organas', value: 'Senatas', surfaceClass: 'bg-[#78003F]/10', labelClass: 'text-[#78003F]' }],
-      },
-      global: { stubs: commonStubs },
-    });
-
-    const fact = wrapper.find('[data-slot="record-facts"] > div');
-    expect(fact.classes()).toContain('bg-[#78003F]/10');
-    expect(fact.find('dt').classes()).toContain('text-[#78003F]');
-    expect(fact.find('dd').text()).toBe('Senatas');
-  });
-
   it('keeps mobile sections mounted while showing only the selected section on desktop', async () => {
     const wrapper = createWrapper();
 
@@ -344,7 +460,7 @@ describe('RecordPage', () => {
     expect(triggers[1]).toContain('md:hidden');
   });
 
-  it('shows a section icon and the neighbours\' labels beside ‹ ›', () => {
+  it('shows a section icon', () => {
     const wrapper = mount(RecordPage, {
       props: {
         title: 'Senato posėdis',
@@ -354,23 +470,12 @@ describe('RecordPage', () => {
           { value: 'files', label: 'Failai' },
           { value: 'tasks', label: 'Užduotys' },
         ],
-        navigation: {
-          position: 2,
-          total: 3,
-          previousHref: '/previous',
-          nextHref: '/next',
-          previousLabel: '04-15',
-          nextLabel: '06-10',
-          previousAriaLabel: 'Ankstesnis posėdis: 2026 m. balandžio 15 d.',
-        },
       },
       global: { stubs: commonStubs },
     });
 
     expect(wrapper.findAll('[role="tab"]')[0]!.find('svg').exists()).toBe(true);
     expect(wrapper.findAll('[role="tab"]')[1]!.find('svg').exists()).toBe(false);
-    expect(wrapper.find('button[aria-label="Ankstesnis posėdis: 2026 m. balandžio 15 d."]').text()).toBe('04-15');
-    expect(wrapper.find('button[aria-label="Kitas įrašas"]').text()).toBe('06-10');
   });
 
   it('folds a title longer than three lines behind a toggle', async () => {

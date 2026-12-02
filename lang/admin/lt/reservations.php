@@ -298,5 +298,6 @@ return [
         'delete_title' => 'Ištrinti išteklių?',
         'delete_description' => 'Išteklius bus perkeltas į šiukšlinę, o jo rezervacijų istorija išliks.',
         'photos' => 'Nuotraukos',
+        'open_photo' => 'Padidinti nuotrauką :number',
     ],
 ];

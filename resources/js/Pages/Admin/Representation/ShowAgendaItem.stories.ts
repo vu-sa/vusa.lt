@@ -1,0 +1,210 @@
+import preview from '#storybook/preview';
+import { people, problems } from '@/Pages/Admin/recordPageFixtures';
+import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { AgendaItemType, GoalStatus } from '@/Types/enums';
+import type { MeetingRepresentative } from '@/Types/MeetingPage';
+
+import ShowAgendaItem from './ShowAgendaItem.vue';
+
+const representatives = (count: number): MeetingRepresentative[] => people(count).map(person => ({
+  ...person, email: null, phone: null, facebook_url: null, pronouns: null, show_pronouns: false,
+}));
+
+type Outcome = 'positive' | 'negative' | 'neutral' | null;
+
+const vote = (order: number, decision: Outcome, studentVote: Outcome, benefit: Outcome, overrides: Record<string, unknown> = {}) => ({
+  id: `vote-${order}`, is_main: order === 0, is_consensus: false, title: { lt: order === 0 ? '' : `Alternatyva ${order}`, en: '' }, note: { lt: '', en: '' },
+  decision, student_vote: studentVote, student_benefit: benefit, order, ...overrides,
+});
+
+interface Scenario {
+  label: string;
+  item?: Record<string, unknown>;
+  page?: Record<string, unknown>;
+}
+
+const voting = (votes: unknown[], item: Record<string, unknown> = {}) => ({ type: AgendaItemType.Voting, votes, ...item });
+const filled = {
+  description: { lt: 'Svarstomi pasirenkamųjų dalykų pakeitimai nuo kitų mokslo metų.\nPakeitimai apima tris programas.', en: '' },
+  student_position: { lt: 'Atstovai palaiko pakeitimus, jei studentai apie juos sužinos iki registracijos pradžios.', en: '' },
+  start_time: '13:30', end_time: '14:00', brought_by_students: true,
+};
+const goals = [{ id: 'goal-1', title: 'Skaidresnis pasirenkamųjų dalykų sąrašas', status: GoalStatus.InProgress, tenant: 'VU SA', can_update: true }];
+const siblings = (count: number) => Array.from({ length: count }, (_, index) => ({
+  id: `item-${index + 1}`, title: index === 1 ? 'Dėl studijų programos pakeitimų' : `Klausimas ${index + 1}`, order: index + 1, brought_by_students: false,
+  start_time: null, end_time: index === 0 ? '13:30' : null,
+  missing: index === 2 ? { type: 'agenda_item_type_missing', agenda_item_id: 'item-3', title: 'Klausimas 3', position: 3 } : null,
+}));
+
+const scenarios = {
+  unset: { label: 'No type' },
+  informational: { label: 'Informational', item: { type: AgendaItemType.Informational } },
+  deferred: { label: 'Deferred', item: { type: AgendaItemType.Deferred } },
+  break: { label: 'Break', item: { type: AgendaItemType.Break, title: { lt: 'Pertrauka', en: '' }, start_time: '14:00', end_time: '14:15' } },
+  withdrawn: { label: 'Withdrawn', item: { type: AgendaItemType.Withdrawn } },
+  not_voted: { label: 'Voting: nothing answered', item: voting([vote(0, null, null, null)]) },
+  partly: { label: 'Voting: partly answered', item: voting([vote(0, 'positive', null, null)]) },
+  voting: { label: 'Voting: students agree', item: voting([vote(0, 'positive', 'positive', 'positive')], filled) },
+  misaligned: { label: 'Voting: against the students', item: voting([vote(0, 'positive', 'negative', 'negative')]) },
+  rejected: { label: 'Voting: rejected', item: voting([vote(0, 'negative', 'negative', 'positive')]) },
+  neutral: { label: 'Voting: neutral', item: voting([vote(0, 'neutral', 'neutral', 'neutral')]) },
+  consensus: { label: 'Voting: consensus', item: voting([vote(0, 'positive', 'positive', 'positive', { is_consensus: true })]) },
+  several: { label: 'Voting: several votes', item: voting([vote(0, 'positive', 'positive', 'positive'), vote(1, 'negative', 'positive', 'negative'), vote(2, null, null, null)]) },
+  mixed: { label: 'Voting: mixed outcomes', item: voting([vote(0, 'positive', 'positive', 'positive', { is_main: false }), vote(1, 'positive', 'negative', 'negative')]) },
+  internal: { label: 'Internal body: accepted', item: voting([vote(0, 'positive', null, null)]), page: { requiresStudentPerspective: false } },
+  internal_rejected: { label: 'Internal body: rejected', item: voting([vote(0, 'negative', null, null)]), page: { requiresStudentPerspective: false } },
+  filled: {
+    label: 'Everything filled',
+    item: voting([vote(0, 'positive', 'positive', 'positive')], filled),
+    page: { commentsCount: 2, problems: problems.slice(0, 2), goalsExperiment: true, goalLinks: { goals, options: [] }, publicVisibility: { mode: 'public_page', url: 'https://www.vusa.lt' } },
+  },
+  time: { label: 'Time span (< 1 h)', item: { type: AgendaItemType.Informational, start_time: '13:30', end_time: '14:00' } },
+  time_long: { label: 'Time span (≥ 1 h)', item: { type: AgendaItemType.Informational, start_time: '13:00', end_time: '15:00' } },
+  time_start_only: { label: 'Start time only', item: { type: AgendaItemType.Informational, start_time: '13:30', end_time: null } },
+  raised: { label: 'Raised by students', item: { type: AgendaItemType.Informational, brought_by_students: true } },
+  one_person: { label: 'One representative', item: { type: AgendaItemType.Informational }, page: { representatives: representatives(1) } },
+  nobody: { label: 'No representatives', item: { type: AgendaItemType.Informational }, page: { representatives: [] } },
+  problems: { label: 'Linked problems', item: { type: AgendaItemType.Informational }, page: { problems } },
+  goals_empty: { label: 'Goals pilot: none linked', item: { type: AgendaItemType.Informational }, page: { goalsExperiment: true, goalLinks: { goals: [], options: goals } } },
+  goals: { label: 'Goals pilot: linked', item: { type: AgendaItemType.Informational }, page: { goalsExperiment: true, goalLinks: { goals, options: [] } } },
+  public: { label: 'Public', item: { type: AgendaItemType.Informational }, page: { publicVisibility: { mode: 'public_page', url: 'https://www.vusa.lt' } } },
+  calendar_event: { label: 'Public through an event', item: { type: AgendaItemType.Informational }, page: { publicVisibility: { mode: 'calendar_event', url: 'https://www.vusa.lt' } } },
+  internal_item: { label: 'Internal item of a public meeting', item: { type: AgendaItemType.Informational, is_private: true }, page: { publicVisibility: { mode: 'public_page', url: 'https://www.vusa.lt' } } },
+  private: { label: 'Redacted', item: { is_private: true, title: { lt: 'Vidinis klausimas', en: '' } }, page: { isRedacted: true, abilities: { update: false, delete: false } } },
+  first: { label: 'First item', item: { id: 'item-1', order: 1, title: { lt: 'Darbotvarkės tvirtinimas', en: '' } } },
+  last: { label: 'Last item', item: { id: 'item-3', order: 3, title: { lt: 'Kiti klausimai', en: '' } } },
+  only: { label: 'Only item', item: { id: 'item-1', order: 1 }, page: { siblingAgendaItems: siblings(1) } },
+  many: { label: 'Item 2 of 24', page: { siblingAgendaItems: siblings(24) } },
+  cannot_delete: { label: 'May edit, not delete', item: { type: AgendaItemType.Informational }, page: { abilities: { update: true, delete: false } } },
+} satisfies Record<string, Scenario>;
+
+const JOINT = 'joint';
+
+const meta = preview.type<{ args: RecordStoryArgs }>().meta({
+  ...recordPageMeta(ShowAgendaItem, {
+    states: { ...Object.fromEntries(Object.entries(scenarios).map(([key, { label }]) => [key, label])), [JOINT]: 'Joint meeting' },
+    props: (args, title) => {
+      const scenario: Scenario = scenarios[args.state as keyof typeof scenarios] ?? { label: '' };
+      const editor = isEditor(args);
+      const meeting = {
+        id: STORY_MEETING_ID, title: 'Posėdis', start_time: '2026-11-27T11:00:00Z',
+        institutions: [
+          { id: 'institution-1', name: 'VU Senato Studijų komitetas' },
+          ...(args.state === JOINT ? [{ id: 'institution-2', name: 'VU Matematikos ir informatikos fakulteto taryba' }] : []),
+        ],
+      };
+
+      return {
+        agendaItem: {
+          id: 'item-2', meeting_id: meeting.id, title: { lt: title('Dėl studijų programos pakeitimų'), en: '' }, order: 2, brought_by_students: false, is_private: false, type: null,
+          description: { lt: '', en: '' }, student_position: { lt: '', en: '' }, public_title: { lt: '', en: '' }, start_time: null, end_time: null, votes: [],
+          created_at: '2026-11-20T09:00:00Z', updated_at: '2026-11-27T15:00:00Z', meeting,
+          ...scenario.item,
+        },
+        siblingAgendaItems: siblings(3),
+        representatives: representatives(4),
+        publicVisibility: { mode: 'internal', url: null },
+        problems: [],
+        readOnly: !editor,
+        isRedacted: false,
+        meetingContext: meeting,
+        ...scenario.page,
+        abilities: editor ? (scenario.page?.abilities ?? { update: true, delete: true }) : { update: false, delete: false },
+      };
+    },
+  }),
+  title: 'Admin/Record pages/Agenda item',
+  tags: ['record-page', '!autodocs'],
+});
+
+export default meta;
+
+const PHONE = { viewport: { value: 'phone', isRotated: false } };
+
+/** The type is missing: the button that sets it asks for attention. */
+export const WithoutType = meta.story();
+
+export const WithoutTypePhone = meta.story({ globals: PHONE });
+
+export const Informational = meta.story({ args: { state: 'informational' } });
+
+export const Deferred = meta.story({ args: { state: 'deferred' } });
+
+export const Break = meta.story({ args: { state: 'break' } });
+
+export const Withdrawn = meta.story({ args: { state: 'withdrawn' } });
+
+export const NotVoted = meta.story({ args: { state: 'not_voted' } });
+
+export const PartlyAnswered = meta.story({ args: { state: 'partly' } });
+
+export const Voting = meta.story({ args: { state: 'voting' } });
+
+export const AgainstTheStudents = meta.story({ args: { state: 'misaligned' } });
+
+export const Rejected = meta.story({ args: { state: 'rejected' } });
+
+export const Neutral = meta.story({ args: { state: 'neutral' } });
+
+export const Consensus = meta.story({ args: { state: 'consensus' } });
+
+export const SeveralVotes = meta.story({ args: { state: 'several' } });
+
+export const MixedOutcomes = meta.story({ args: { state: 'mixed' } });
+
+/** VU SA's own bodies record the outcome only, without a student position. */
+export const InternalBody = meta.story({ args: { state: 'internal' } });
+
+export const InternalBodyRejected = meta.story({ args: { state: 'internal_rejected' } });
+
+/** Nothing left to add: only the type button stays in the row. */
+export const EverythingFilled = meta.story({ args: { state: 'filled' } });
+
+export const EverythingFilledPhone = meta.story({ args: { state: 'filled' }, globals: PHONE });
+
+export const TimeSet = meta.story({ args: { state: 'time' } });
+
+export const TimeSpanHours = meta.story({ args: { state: 'time_long' } });
+
+export const StartTimeOnly = meta.story({ args: { state: 'time_start_only' } });
+
+export const RaisedByStudents = meta.story({ args: { state: 'raised' } });
+
+export const OneRepresentative = meta.story({ args: { state: 'one_person' } });
+
+export const NoRepresentatives = meta.story({ args: { state: 'nobody' } });
+
+export const LinkedProblems = meta.story({ args: { state: 'problems' } });
+
+/** The most buttons the row can hold. */
+export const GoalsPilotEmpty = meta.story({ args: { state: 'goals_empty' } });
+
+export const GoalsPilotLinked = meta.story({ args: { state: 'goals' } });
+
+export const Public = meta.story({ args: { state: 'public' } });
+
+export const PublicThroughEvent = meta.story({ args: { state: 'calendar_event' } });
+
+export const InternalItem = meta.story({ args: { state: 'internal_item' } });
+
+export const Redacted = meta.story({ args: { state: 'private', access: 'reader' } });
+
+export const JointMeeting = meta.story({ args: { state: JOINT } });
+
+export const FirstItem = meta.story({ args: { state: 'first' } });
+
+export const LastItem = meta.story({ args: { state: 'last' } });
+
+export const OnlyItem = meta.story({ args: { state: 'only' } });
+
+export const ManyItems = meta.story({ args: { state: 'many' } });
+
+export const CannotDelete = meta.story({ args: { state: 'cannot_delete' } });
+
+export const Reader = meta.story({ args: { state: 'voting', access: 'reader' } });
+
+export const ReaderWithoutType = meta.story({ args: { access: 'reader' } });
+
+export const LongTitle = meta.story({ args: { longTitle: true } });
+
+export const LongTitlePhone = meta.story({ args: { longTitle: true }, globals: PHONE });

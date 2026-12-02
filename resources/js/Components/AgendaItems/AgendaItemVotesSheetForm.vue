@@ -33,14 +33,14 @@
     </div>
 
     <p v-if="draft.length === 0" class="border-y border-border py-3 text-sm text-muted-foreground">
-      {{ $t('Neaptarta') }}
+      {{ $t('Nėra balsavimo rezultato') }}
     </p>
 
     <ol class="space-y-3">
       <li
         v-for="(vote, index) in draft"
         :key="vote.source"
-        class="space-y-3 border border-border p-3"
+        class="space-y-3 rounded-lg border border-border p-3"
         data-slot="manage-vote"
       >
         <div class="flex items-center gap-1">
@@ -202,6 +202,7 @@ const save = () => {
   const sources = [...props.form.votes];
 
   // `order` follows array position on save (useAgendaItemAutosave), so rebuilding the array is enough.
+  // eslint-disable-next-line vue/no-mutating-props -- Commit the draft to the parent-owned Inertia form on save.
   props.form.votes = draft.value.map((vote) => {
     const target = sources[vote.source]!;
     target.is_main = vote.is_main;

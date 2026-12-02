@@ -1,19 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
-
+import preview from '#storybook/preview';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 
 import AttentionQueue from './AttentionQueue.vue';
 import CoordinatorCard from './CoordinatorCard.vue';
 import RecentlyEditedList from './RecentlyEditedList.vue';
-
-const meta: Meta = {
-  title: 'Home/Pradžia',
-  globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
-};
-
-export default meta;
-type Story = StoryObj;
 
 const day = 24 * 60 * 60 * 1000;
 const iso = (offset: number) => new Date(Date.now() + offset * day).toISOString();
@@ -24,23 +14,34 @@ const tasks = [
   { id: '3', name: 'Fiksuoti posėdį', due_date: iso(20), is_overdue: false, taskable_type: 'institution', taskable_id: 'i1', taskable: { id: 'i1', name: 'VU MIF studentų atstovybė' } },
 ];
 
-export const AttentionQueueWithTasks: Story = {
+/** Pradžia (admin home) blocks: attention queue, coordinator contact card, and recently edited list. */
+const meta = preview.meta({
+  title: 'Admin/Layouts/Home',
+  component: AttentionQueue,
+  subcomponents: { CoordinatorCard, RecentlyEditedList, OverviewSection },
+  globals: { surface: 'admin' },
+  parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
+});
+
+export default meta;
+
+export const AttentionQueueWithTasks = meta.story({
   render: () => ({
     components: { AttentionQueue },
     setup: () => ({ tasks, stats: { total: 3, overdue: 1, dueSoon: 1 } }),
     template: '<div class="max-w-3xl bg-background p-6 text-foreground"><AttentionQueue :tasks="tasks" :stats="stats" more-href="/mano/tasks" /></div>',
   }),
-};
+});
 
-export const AttentionQueueEmpty: Story = {
+export const AttentionQueueEmpty = meta.story({
   render: () => ({
     components: { AttentionQueue },
     setup: () => ({ stats: { total: 0, overdue: 0, dueSoon: 0 } }),
     template: '<div class="max-w-3xl bg-background p-6 text-foreground"><AttentionQueue :tasks="[]" :stats="stats" more-href="/mano/tasks" /></div>',
   }),
-};
+});
 
-export const CoordinatorAndRecent: Story = {
+export const CoordinatorAndRecent = meta.story({
   render: () => ({
     components: { CoordinatorCard, RecentlyEditedList, OverviewSection },
     setup: () => ({
@@ -57,10 +58,10 @@ export const CoordinatorAndRecent: Story = {
         <OverviewSection title="Artimiausi posėdžiai" empty empty-text="artimiausiu metu nieko nesuplanuota" />
       </div>`,
   }),
-};
+});
 
-/** The task rows use the same hairlines and text hierarchy in dark mode. */
-export const AttentionQueueDark: Story = {
-  ...AttentionQueueWithTasks,
+export const AttentionQueueDarkCheck = meta.story({
+  tags: ['dark-check'],
   globals: { surface: 'admin', theme: 'dark' },
-};
+  render: AttentionQueueWithTasks.input.render,
+});

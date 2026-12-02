@@ -5,164 +5,126 @@
     :title="displayTitle"
     title-voice="sentence"
     :entity-type="ModelEnum.AGENDA_ITEM"
+    :eyebrow="eyebrowLabel"
+    :eyebrow-icon
+    :eyebrow-class
+    :status="!isRedacted && isVoting ? status : undefined"
     :facts="recordFacts"
+    facts-density="compact"
     :sections
     :primary-action
+    :next-actions
+    :fill-actions
+    actions-placement="content"
     :overflow-actions
-    :navigation
-    actions-beside-title
     @action="handleRecordAction"
   >
     <template #identity>
-      <span
-        class="flex size-14 items-center justify-center border border-border text-2xl font-semibold tabular-nums text-foreground sm:size-16 sm:text-3xl"
-        :aria-label="`${$t('Punktas')} ${currentPosition}`"
-      >
-        {{ currentPosition }}
-      </span>
+      <AgendaItemPlate
+        :position="currentPosition"
+        :siblings="siblingAgendaItems"
+        :current-id="agendaItem.id"
+        :start-time="isRedacted ? null : form.start_time"
+        :end-time="isRedacted ? null : form.end_time"
+      />
     </template>
 
-    <template v-if="hasSubtitle" #subtitle>
-      <span v-if="canUpdate && saveStatus !== 'idle'" class="text-sm text-muted-foreground" aria-live="polite" data-slot="save-status">
-        <span v-if="saveStatus === 'saving'" class="inline-flex items-center gap-1.5">
-          <Loader2 class="size-3.5 animate-spin" />{{ $t('Saugoma…') }}
-        </span>
-        <span v-else-if="saveStatus === 'dirty'" class="inline-flex items-center gap-1.5 text-status-attention">
-          <span class="size-1.5 bg-status-attention" />{{ $t('Neišsaugota') }}
-        </span>
-        <span v-else-if="saveStatus === 'saved'" class="inline-flex items-center gap-1.5 text-status-success">
-          <Check class="size-3.5" />{{ $t('Įrašyta') }}
-        </span>
-      </span>
-      <span v-else-if="!canUpdate" class="text-sm text-muted-foreground">{{ $t('meetings.item.view_only') }}</span>
-      <Button
-        v-if="canUpdate && !isDesktop"
-        variant="outline"
-        size="sm"
-        voice="sentence"
-        class="pointer-coarse:h-11"
-        @click="notesOpen = true"
-      >
-        <NotebookPen class="size-4" />
-        {{ $t('meetings.item.notes') }}
-      </Button>
-    </template>
-
-    <template #navigation-label>
-      <Popover>
-        <PopoverTrigger as-child>
-          <button
-            type="button"
-            class="min-w-20 px-2 text-center text-sm font-medium text-muted-foreground hover:text-foreground pointer-coarse:min-h-11"
-            data-testid="agenda-item-position"
-          >
-            {{ navigation.position }} / {{ navigation.total }}
-          </button>
-        </PopoverTrigger>
-        <PopoverContent align="end" class="w-80 p-0">
-          <ol class="max-h-80 divide-y divide-border overflow-y-auto">
-            <li v-for="(item, index) in siblingAgendaItems" :key="item.id">
-              <button
-                type="button"
-                :class="[
-                  'flex w-full items-start gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent pointer-coarse:min-h-11',
-                  item.id === agendaItem.id ? 'bg-accent font-semibold' : undefined,
-                ]"
-                @click="goTo(item.id)"
-              >
-                <span class="w-5 shrink-0 text-right tabular-nums text-muted-foreground">{{ index + 1 }}</span>
-                <span class="min-w-0 flex-1 truncate">{{ item.title }}</span>
-                <CircleDashed v-if="item.missing" class="size-4 shrink-0 text-status-attention" :aria-label="missingFieldsLabel(item.missing)" />
-              </button>
-            </li>
-          </ol>
-        </PopoverContent>
-      </Popover>
-    </template>
-
-    <!-- An unset type is the status an editor can fix right here. -->
-    <template v-if="canUpdate && !form.type" #fact-status="{ fact }">
+    <template v-if="canUpdate && form.type && !isRedacted" #eyebrow-action>
       <button
         type="button"
-        class="relative flex items-center gap-1.5 text-left font-semibold text-status-attention underline decoration-status-attention/50 underline-offset-4 transition-colors hover:decoration-status-attention focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:-inset-y-3 before:inset-x-0"
-        data-testid="agenda-item-status-choose-type"
-        @click="typeDialogOpen = true"
+        :class="FACT_ICON_BUTTON_CLASS"
+        :aria-label="$t('meetings.item.change_type')"
+        :title="$t('meetings.item.change_type')"
+        data-testid="agenda-item-change-type"
+        @click="openTypeDialog"
       >
-        <component :is="fact.status?.icon" class="size-4 shrink-0" aria-hidden="true" />
-        {{ $t(fact.status?.label ?? '') }}
+        <PenLine class="size-3.5" aria-hidden="true" />
       </button>
     </template>
 
-    <template #fact-meeting>
-      <Link :href="route('meetings.show', meeting?.id ?? agendaItem.meeting_id)" :class="LINK_CLASS">
-        {{ meetingLabel || $t('Posėdis') }}
-      </Link>
-    </template>
-
-    <template #fact-institution>
-      <span v-if="!institutions.length">—</span>
-      <span v-else class="flex min-w-0 flex-col gap-1">
-        <template v-for="institution in institutions" :key="institution.id">
-          <span v-if="readOnly" class="line-clamp-2 break-words" :title="institution.name">{{ institution.name }}</span>
-          <Link
-            v-else
-            :href="route('institutions.show', institution.id)"
-            :class="[LINK_CLASS, 'line-clamp-2 break-words']"
-            :title="institution.name"
-          >
-            {{ institution.name }}
+    <template #subtitle>
+      <span class="flex flex-wrap items-center gap-y-1 text-sm text-muted-foreground *:inline-flex *:items-center *:not-last:after:mx-2 *:not-last:after:content-['·']">
+        <span v-if="institutions.length" class="flex-wrap gap-x-1.5 gap-y-1" data-slot="agenda-item-institutions">
+          <template v-for="(institution, index) in institutions" :key="institution.id">
+            <span v-if="index > 0" aria-hidden="true">,</span>
+            <span v-if="readOnly" class="text-foreground">{{ institution.name }}</span>
+            <Link v-else :href="route('institutions.show', institution.id)" :class="SUBTLE_LINK_CLASS">
+              {{ institution.name }}
+            </Link>
+          </template>
+        </span>
+        <span data-slot="agenda-item-meeting">
+          <Link :href="route('meetings.show', meeting?.id ?? agendaItem.meeting_id)" :class="SUBTLE_LINK_CLASS">
+            {{ meetingLabel || $t('Posėdis') }}
           </Link>
-        </template>
+        </span>
+        <span v-if="canUpdate && saveStatus !== 'idle'" aria-live="polite" data-slot="save-status">
+          <span v-if="saveStatus === 'saving'" class="inline-flex items-center gap-1.5">
+            <Loader2 class="size-3.5 animate-spin" />{{ $t('Saugoma…') }}
+          </span>
+          <span v-else-if="saveStatus === 'dirty'" class="inline-flex items-center gap-1.5 text-status-attention">
+            <span class="size-1.5 bg-status-attention" />{{ $t('Neišsaugota') }}
+          </span>
+          <span v-else-if="saveStatus === 'saved'" class="inline-flex items-center gap-1.5 text-status-success">
+            <Check class="size-3.5" />{{ $t('Įrašyta') }}
+          </span>
+        </span>
+        <span v-else-if="!canUpdate">{{ $t('meetings.item.view_only') }}</span>
       </span>
     </template>
 
+    <template #fact-people>
+      <LabelledUsersFact :label="$t('Atstovauja')" :popover-title="$t('Atstovai')" :users="representatives" />
+    </template>
+
     <template #fact-visibility>
-      <div class="flex flex-wrap items-center gap-x-2">
-        <SpotlightPopover
-          v-if="canUpdate"
-          :title="$t('meetings.privacy.spotlight_title')"
-          :description="$t('meetings.privacy.spotlight_body')"
-          :is-dismissed="privacySpotlight.isDismissed.value"
-          @dismiss="privacySpotlight.dismiss"
-        >
-          <Button
-            variant="link"
-            voice="sentence"
-            class="relative min-h-0 p-0 text-sm pointer-coarse:min-h-0 before:absolute before:-inset-y-3 before:inset-x-0"
-            data-testid="agenda-item-edit-visibility"
-            @click="openPrivacyEditor"
-          >
-            {{ form.is_private ? $t('meetings.privacy.internal_only') : meetingVisibilityLabel(publicVisibility) }}
-            <PenLine class="size-3.5" />
-          </Button>
-        </SpotlightPopover>
-        <span v-else-if="isRedacted || form.is_private">{{ $t('meetings.privacy.internal_only') }}</span>
+      <div class="flex items-center gap-2">
+        <component :is="shownPublicly ? Eye : EyeOff" :class="['size-4 shrink-0', shownPublicly ? 'text-status-success' : 'text-muted-foreground']" aria-hidden="true" />
         <a
-          v-else-if="publicVisibility.url"
+          v-if="shownPublicly && publicVisibility.url"
           :href="publicVisibility.url"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 text-status-success underline underline-offset-4"
+          class="relative inline-flex min-w-0 items-center gap-1.5 underline decoration-foreground/40 underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 hover:decoration-foreground"
         >
           {{ meetingVisibilityLabel(publicVisibility) }}
           <ExternalLink class="size-3.5 shrink-0" aria-hidden="true" />
         </a>
-        <span v-else>{{ meetingVisibilityLabel(publicVisibility) }}</span>
-        <button
-          v-if="!isRedacted"
-          type="button"
-          class="relative text-xs font-normal text-muted-foreground underline decoration-border underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 hover:text-foreground hover:decoration-foreground"
-          data-testid="agenda-item-visibility-explain"
-          @click="showVisibilityDialog = true"
-        >
-          {{ $t('meetings.visibility.trigger') }}
-        </button>
+        <span v-else-if="isRedacted || form.is_private" class="min-w-0 text-muted-foreground">{{ $t('meetings.privacy.internal_only') }}</span>
+        <span v-else class="min-w-0 text-muted-foreground">{{ meetingVisibilityLabel(publicVisibility) }}</span>
+        <div v-if="canUpdate || !isRedacted" class="-my-1 flex shrink-0 items-center gap-0.5">
+          <SpotlightPopover
+            v-if="canUpdate"
+            :title="$t('meetings.privacy.spotlight_title')"
+            :description="$t('meetings.privacy.spotlight_body')"
+            :is-dismissed="privacySpotlight.isDismissed.value"
+            @dismiss="privacySpotlight.dismiss"
+          >
+            <button
+              type="button"
+              :class="FACT_ICON_BUTTON_CLASS"
+              :aria-label="$t('meetings.item.edit_visibility')"
+              :title="$t('meetings.item.edit_visibility')"
+              data-testid="agenda-item-edit-visibility"
+              @click="openPrivacyEditor"
+            >
+              <PenLine class="size-3.5" aria-hidden="true" />
+            </button>
+          </SpotlightPopover>
+          <button
+            v-if="!isRedacted"
+            type="button"
+            :class="FACT_ICON_BUTTON_CLASS"
+            :aria-label="$t('meetings.visibility.trigger')"
+            :title="$t('meetings.visibility.trigger')"
+            data-testid="agenda-item-visibility-explain"
+            @click="showVisibilityDialog = true"
+          >
+            <CircleHelp class="size-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
       <AgendaItemPublicVisibilityDialog v-if="!isRedacted" v-model:open="showVisibilityDialog" :mode="publicVisibility.mode" :is-private="form.is_private" />
-    </template>
-
-    <template v-if="canUpdate" #next-actions>
-      <RecordNextActions :actions="nextActions" />
     </template>
 
     <template #item>
@@ -170,6 +132,15 @@
         {{ $t('meetings.privacy.placeholder') }}
       </p>
       <div v-else class="space-y-10">
+        <RecordNextActions layout="strip" only="steps" :actions="nextActions">
+          <template v-if="canUpdate && !isDesktop" #default>
+            <Button v-bind="NOTES_BUTTON" @click="notesOpen = true">
+              <NotebookPen class="size-4" />
+              {{ $t('meetings.item.notes') }}
+            </Button>
+          </template>
+        </RecordNextActions>
+
         <AgendaItemBody
           :form
           :editable="canUpdate"
@@ -179,7 +150,7 @@
         <OverviewSection
           :empty="!descriptionText"
           :empty-text="$t('meetings.item.description_empty')"
-          :empty-action="fillAction('description', $t('meetings.item.description_add'))"
+          :empty-action="fillAction('description', $t('meetings.item.description_add'), FileText)"
           variant="home"
           :title="$t('meetings.item.description')"
           :icon="FileText"
@@ -194,7 +165,7 @@
           v-if="requiresStudentPerspective"
           :empty="!studentPositionText"
           :empty-text="$t('meetings.item.student_position_empty')"
-          :empty-action="fillAction('student_position', $t('meetings.item.student_position_add'))"
+          :empty-action="fillAction('student_position', $t('meetings.item.student_position_add'), MessageSquareQuote)"
           variant="home"
           :title="$t('meetings.item.student_position')"
           :icon="MessageSquareQuote"
@@ -210,7 +181,7 @@
           :empty="!problems.length"
           :empty-action="emptyProblemAction"
           :title="$t('Susijusios problemos')"
-          :icon="AlertCircle"
+          :icon="problemIcon"
           data-testid="agenda-item-problems"
         >
           <template v-if="canUpdate" #actions>
@@ -222,10 +193,13 @@
         <!-- Goals pilot: absent outside it. -->
         <Deferred v-if="goalsExperiment" data="goalLinks">
           <template #fallback>
-            <div class="h-11 animate-pulse bg-muted" />
+            <div class="h-11 animate-pulse rounded-md bg-muted" />
           </template>
           <AgendaItemGoalsPanel v-if="goalLinks" :agenda-item-id="agendaItem.id" :goal-links />
         </Deferred>
+
+        <!-- What is missing is offered after what is there; the steps stay at the top. -->
+        <RecordNextActions layout="strip" only="additions" :fill="fillActions" />
       </div>
     </template>
 
@@ -233,8 +207,8 @@
       <AgendaItemNotesSidebar :agenda-item-id="agendaItem.id" />
     </template>
 
-    <template v-if="!readOnly" #activity>
-      <RecordActivity commentable-type="agendaItem" :commentable-id="agendaItem.id" />
+    <template v-if="showActivity" #activity>
+      <RecordActivity commentable-type="agendaItem" :commentable-id="agendaItem.id" @cancel-empty="commentsRevealed = false" />
     </template>
 
     <AgendaItemSheetForm
@@ -296,21 +270,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provide, ref, watch, type Component } from 'vue';
 import { Deferred, Link, router, useForm } from '@inertiajs/vue3';
 import { useClipboard, useMediaQuery } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { AlertCircle, Check, CircleDashed, Copy, ExternalLink, FileText, Globe, Link2, Loader2, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2 } from '@lucide/vue';
+import { Check, CircleHelp, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2, Users } from '@lucide/vue';
 
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
+import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
 import AgendaItemTypeDialog from '@/Components/AgendaItems/AgendaItemTypeDialog.vue';
 import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vue';
+import { agendaItemTypeOptions } from '@/Components/AgendaItems/agendaItemTypes';
+import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import AgendaItemVotesSheetForm from '@/Components/AgendaItems/AgendaItemVotesSheetForm.vue';
-import RecordPage, { type RecordAction, type RecordFact, type RecordNavigationContext } from '@/Components/Layouts/RecordPage.vue';
-import { missingFieldsLabel, type AgendaItemMissingAction } from '@/Components/Meetings/meetingCompletion';
+import RecordPage, { type RecordAction, type RecordFact } from '@/Components/Layouts/RecordPage.vue';
+import type { AgendaItemMissingAction } from '@/Components/Meetings/meetingCompletion';
 import AgendaItemPublicVisibilityDialog from '@/Components/Meetings/AgendaItemPublicVisibilityDialog.vue';
 import { isShownPublicly, meetingVisibilityLabel, type MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
 import { ConfirmDialog, OverviewSection, RecordNextActions, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
@@ -320,15 +297,15 @@ import AgendaItemGoalsPanel from '@/Features/Admin/Goals/AgendaItemGoalsPanel.vu
 import type { LinkedGoal } from '@/Features/Admin/Goals/types';
 import ProblemSummaryList, { type ProblemSummary } from '@/Components/Problems/ProblemSummaryList.vue';
 import { Button } from '@/Components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
-import { agendaItemStatuses } from '@/Constants/statusIcons';
+import { agendaItemStatuses, statusRoleParts } from '@/Constants/statusIcons';
 import { getAgendaItemStatus } from '@/Composables/useAgendaItemStyling';
 import { enterAgendaItem } from '@/Composables/useRecordTrail';
 import { agendaItemFormData, useAgendaItemAutosave, type AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { ModelEnum } from '@/Types/enums';
+import type { MeetingRepresentative } from '@/Types/MeetingPage';
 import { formatDate, formatTime } from '@/Utils/dateTime';
 import { isEmailMeeting } from '@/Utils/MeetingDisplay';
 
@@ -365,6 +342,8 @@ interface SiblingAgendaItem {
 const props = withDefaults(defineProps<{
   agendaItem: EditableAgendaItem;
   siblingAgendaItems: SiblingAgendaItem[];
+  representatives?: MeetingRepresentative[];
+  commentsCount?: number;
   publicVisibility?: MeetingPublicVisibility;
   abilities?: { update: boolean; delete: boolean };
   requiresStudentPerspective?: boolean;
@@ -377,6 +356,8 @@ const props = withDefaults(defineProps<{
   goalsExperiment?: boolean;
   goalLinks?: { goals: LinkedGoal[]; options: LinkedGoal[] };
 }>(), {
+  representatives: () => [],
+  commentsCount: undefined,
   abilities: () => ({ update: false, delete: false }),
   problems: () => [],
   publicVisibility: () => ({ mode: 'internal', url: null }),
@@ -384,10 +365,18 @@ const props = withDefaults(defineProps<{
   requiresStudentPerspective: true,
 });
 
-// Empty parts leave the content and offer themselves as fill-in actions in the record's next-actions strip.
+// Empty parts leave the content and offer themselves in the row under the facts.
 provide(OVERVIEW_STATUS_KEY, createOverviewStatusRegistry());
 
-const LINK_CLASS = 'text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand';
+/** Underlined only: brand in header context would compete with the primary action. */
+const SUBTLE_LINK_CLASS = 'relative text-foreground underline decoration-foreground/40 decoration-1 underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+const NOTES_BUTTON = {
+  variant: 'outline',
+  size: 'sm',
+  voice: 'sentence',
+  class: 'bg-card/55 backdrop-blur-sm pointer-coarse:h-11 [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none',
+} as const;
+const FACT_ICON_BUTTON_CLASS = 'relative flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground before:absolute before:-inset-2.5 hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 const isDesktop = useMediaQuery('(min-width: 1024px)');
 const canUpdate = computed(() => props.abilities.update);
@@ -395,6 +384,7 @@ const privacySpotlight = useFeatureSpotlight('agenda-item-privacy-v1');
 
 const openPrivacyEditor = () => {
   void privacySpotlight.dismiss();
+  sheetFocusField.value = 'privacy';
   sheetOpen.value = true;
 };
 
@@ -406,14 +396,18 @@ const votesSheetOpen = ref(false);
 const notesOpen = ref(false);
 const deleteOpen = ref(false);
 const problemSheetOpen = ref(false);
-const sheetFocusField = ref<'description' | 'student_position' | null>(null);
+const sheetFocusField = ref<'description' | 'student_position' | 'time' | 'privacy' | null>(null);
+const problemIcon = getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon;
+const commentIcon = getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare;
+
 const emptyProblemAction = computed(() => canUpdate.value
-  ? { label: $t('Susieti problemą'), icon: getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon, run: () => { problemSheetOpen.value = true; } }
+  ? { label: $t('Susieti problemą'), icon: problemIcon, run: () => { problemSheetOpen.value = true; } }
   : undefined);
 
-const fillAction = (field: 'description' | 'student_position', label: string) => (canUpdate.value
+const fillAction = (field: 'description' | 'student_position', label: string, icon: Component) => (canUpdate.value
   ? {
       label,
+      icon,
       run: () => {
         sheetFocusField.value = field;
         sheetOpen.value = true;
@@ -433,7 +427,7 @@ function unlinkProblem(problem: ProblemSummary): void {
 
 /**
  * Offered in the sheet while this item has no start time: the nearest preceding item's end
- * time. Only a suggestion — the facts keep showing what is saved.
+ * time. Only a suggestion — the plate keeps showing what is saved.
  */
 const defaultStartTimeFromPreviousItem = (): string | null => {
   const previous = props.siblingAgendaItems
@@ -448,13 +442,12 @@ const form = useForm<AgendaItemFormData>(agendaItemFormData(props.agendaItem));
 // A tap is a whole answer, so it saves quickly; the sheet saves on its own button.
 const { saveStatus, saveThen } = useAgendaItemAutosave(form, props.agendaItem.id, 700, ['goalLinks']);
 
-// RecordPage renders the subtitle row whenever the slot exists, so it is only passed with something in it.
-const hasSubtitle = computed(() => !canUpdate.value || saveStatus.value !== 'idle' || !isDesktop.value);
-
 /** The read view is Lithuanian, falling back to English for the odd English-only item. */
 const displayTitle = computed(() => form.title.lt || form.title.en);
 const descriptionText = computed(() => form.description.lt || form.description.en);
 const studentPositionText = computed(() => form.student_position.lt || form.student_position.en);
+
+const isVoting = computed(() => form.type === 'voting');
 
 const status = computed(() => agendaItemStatuses[getAgendaItemStatus({
   id: props.agendaItem.id,
@@ -462,9 +455,30 @@ const status = computed(() => agendaItemStatuses[getAgendaItemStatus({
   votes: form.votes.map(vote => ({ ...vote, id: vote.id ?? undefined })),
 }, props.requiresStudentPerspective)]);
 
+const eyebrowLabel = computed(() => {
+  if (props.isRedacted) return undefined;
+
+  return isVoting.value ? $t('Klausimas su balsavimu') : $t(status.value.label);
+});
+
+const typeOptions = agendaItemTypeOptions();
+const eyebrowIcon = computed<Component | undefined>(() => {
+  if (props.isRedacted) return undefined;
+
+  return typeOptions.find(option => option.value === form.type)?.icon ?? CircleHelp;
+});
+
+const eyebrowClass = computed(() => {
+  if (props.isRedacted) return 'text-muted-foreground';
+  if (isVoting.value) return 'text-brand';
+
+  return statusRoleParts[status.value.role].text;
+});
+
 const meeting = computed(() => (props.meetingContext ?? props.agendaItem.meeting) as App.Entities.Meeting | undefined);
 const showVisibilityDialog = ref(false);
 const meetingIsPublic = computed(() => isShownPublicly(props.publicVisibility));
+const shownPublicly = computed(() => !props.isRedacted && !form.is_private && meetingIsPublic.value);
 // An email meeting's time is only a placeholder, so it would anchor the time suggestions nowhere useful.
 const meetingStartTime = computed(() => {
   if (!meeting.value?.start_time || isEmailMeeting(meeting.value)) {
@@ -474,7 +488,6 @@ const meetingStartTime = computed(() => {
   return formatTime(meeting.value.start_time) || null;
 });
 const institutions = computed(() => meeting.value?.institutions ?? []);
-const mainInstitution = computed(() => institutions.value[0] ?? null);
 
 const meetingLabel = computed(() => (meeting.value?.start_time
   ? formatDate(meeting.value.start_time, { format: 'full', locale: getActiveLanguage() })
@@ -483,36 +496,40 @@ const meetingLabel = computed(() => (meeting.value?.start_time
 const currentIndex = computed(() => props.siblingAgendaItems.findIndex(item => item.id === props.agendaItem.id));
 const currentPosition = computed(() => (currentIndex.value >= 0 ? currentIndex.value + 1 : props.agendaItem.order));
 
+const commentsRevealed = ref(false);
+const resolvedCommentsCount = computed(() => props.commentsCount
+  ?? props.siblingAgendaItems.find(item => item.id === props.agendaItem.id)?.comments_count
+  ?? 0);
+const showActivity = computed(() => !props.readOnly && !props.isRedacted && (resolvedCommentsCount.value > 0 || commentsRevealed.value));
+
+const revealComments = () => {
+  commentsRevealed.value = true;
+  void nextTick(() => {
+    const activity = document.querySelector<HTMLElement>('[data-slot="record-activity"]');
+    activity?.scrollIntoView?.({ block: 'nearest' });
+    activity?.querySelector<HTMLElement>('[data-testid="composer-launcher"]')?.focus();
+  });
+};
+
 watch(() => props.agendaItem.id, () => {
+  commentsRevealed.value = false;
   enterAgendaItem({ id: props.agendaItem.id, title: displayTitle.value }, currentPosition.value, meeting.value);
 }, { immediate: true });
-
-const timeRange = computed(() => [form.start_time, form.end_time].filter(Boolean).join('–'));
 
 const recordFacts = computed<RecordFact[]>(() => {
   if (props.isRedacted) {
     return [
-      { key: 'visibility', label: $t('Matomumas') },
-      { key: 'meeting', label: $t('meetings.item.meeting') },
+      { key: 'visibility', label: $t('Matomumas'), plain: true },
     ];
   }
 
   return [
-    // The status leads, toned in its colour, as the one answer to "is this item done?".
-    { key: 'status', label: $t('Būsena'), status: status.value },
-    {
-      key: 'visibility',
-      label: $t('Matomumas'),
-      labelIcon: Globe,
-      surfaceClass: isShownPublicly(props.publicVisibility) && !form.is_private ? 'bg-status-success-surface' : 'bg-status-neutral-surface',
-    },
-    { key: 'institution', label: $t('meetings.item.institution') },
-    { key: 'meeting', label: $t('meetings.item.meeting') },
-    { key: 'time', label: $t('meetings.item.time'), value: timeRange.value || '—' },
+    ...(props.representatives.length ? [{ key: 'people', label: $t('Atstovai') }] : []),
     // Only a question the reps raised says something; "—" on every other item was noise.
     ...(form.brought_by_students
-      ? [{ key: 'raised-by', label: $t('meetings.item.raised_by'), value: $t('meetings.item.raised_by_students') }]
+      ? [{ key: 'raised-by', label: $t('meetings.item.raised_by'), icon: Users, value: $t('meetings.item.raised_by_students_fact') }]
       : []),
+    { key: 'visibility', label: $t('Matomumas'), plain: true },
   ];
 });
 
@@ -523,29 +540,22 @@ const requestedFocus = typeof window !== 'undefined'
 // The meeting's completion checklist links here with `?focus=type` to ask for a missing type.
 const typeDialogOpen = ref(canUpdate.value && requestedFocus === 'type');
 
-const nextActions = computed<RecordNextAction[]>(() => [{
-  key: 'change-type',
-  label: form.type ? $t('meetings.item.change_type') : $t('meetings.item.choose_type'),
-  icon: Shapes,
-  attention: !form.type,
-  run: () => { typeDialogOpen.value = true; },
-}]);
+const openTypeDialog = () => {
+  typeDialogOpen.value = true;
+};
 
-const itemHref = (id: string) => route('agendaItems.show', { agendaItem: id });
+const nextActions = computed<RecordNextAction[]>(() => (canUpdate.value && !form.type
+  ? [{ key: 'change-type', label: $t('meetings.item.choose_type'), icon: Shapes, attention: true, run: openTypeDialog }]
+  : []));
 
-const navigation = computed<RecordNavigationContext>(() => {
-  const all = props.siblingAgendaItems;
-  const index = currentIndex.value;
-
-  return {
-    position: index + 1,
-    total: all.length,
-    previousHref: index > 0 ? itemHref(all[index - 1]!.id) : null,
-    nextHref: index >= 0 && index < all.length - 1 ? itemHref(all[index + 1]!.id) : null,
-  };
-});
-
-const goTo = (id: string) => router.visit(itemHref(id));
+const fillActions = computed<RecordNextAction[]>(() => (!props.readOnly && !props.isRedacted && !showActivity.value
+  ? [{
+      key: 'comment',
+      label: $t('Pridėti komentarą'),
+      icon: commentIcon,
+      run: revealComments,
+    }]
+  : []));
 
 const primaryAction = computed<RecordAction | undefined>(() => (canUpdate.value
   ? { key: 'edit', label: $t('meetings.item.edit'), icon: PenLine }

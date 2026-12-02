@@ -6,11 +6,11 @@
     :entity-type="ModelEnum.ROLE"
     :status="purposeStatus"
     :facts
+    facts-density="compact"
     :sections
     :primary-action
     :overflow-actions
     :history-subject="{ type: 'role', id: responsibility.id }"
-    actions-beside-title
     @action="handleAction"
   >
     <template v-if="description" #lead>
@@ -19,36 +19,22 @@
       </p>
     </template>
 
-    <template #alert>
+    <template v-if="responsibility.purpose || gapCount" #alert>
       <div class="space-y-3">
-        <div
+        <RecordAlert
           v-if="responsibility.purpose"
-          class="flex items-start gap-3 border border-border p-4"
+          tone="neutral"
+          :icon="Compass"
           data-testid="responsibility-purpose"
         >
-          <Compass class="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <div class="text-sm">
-            <p class="font-semibold text-foreground">
-              {{ $t('responsibilities.page.purpose', { purpose: responsibility.purpose_label ?? '' }) }}
-            </p>
-            <p class="mt-0.5 text-muted-foreground">
-              {{ responsibility.purpose_drives }}
-              <Link v-if="canManageSettings" :href="route('settings.purposes.edit')" class="ml-1 underline underline-offset-4">
-                {{ $t('responsibilities.page.purpose_settings') }}
-              </Link>
-            </p>
-          </div>
-        </div>
-        <div
-          v-if="gapCount"
-          class="flex items-start gap-3 border border-status-attention-border bg-status-attention-surface p-4 text-status-attention"
-          data-testid="responsibility-gaps"
-        >
-          <TriangleAlert class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-          <p class="text-sm">
-            {{ $tChoice('responsibilities.page.gaps', gapCount, { count: gapCount }) }}
-          </p>
-        </div>
+          {{ responsibility.purpose_drives }}
+          <Link v-if="canManageSettings" :href="route('settings.purposes.edit')" class="ml-1 underline underline-offset-4">
+            {{ $t('responsibilities.page.purpose_settings') }}
+          </Link>
+        </RecordAlert>
+        <RecordAlert v-if="gapCount" :icon="TriangleAlert" data-testid="responsibility-gaps">
+          {{ $tChoice('responsibilities.page.gaps', gapCount, { count: gapCount }) }}
+        </RecordAlert>
       </div>
     </template>
 
@@ -125,7 +111,7 @@
           <Button variant="outline" voice="sentence" @click="delegated = [...attachableTypes]">
             {{ $t('responsibilities.matrix.discard') }}
           </Button>
-          <Button variant="brand" @click="saveDelegation">
+          <Button variant="outline" voice="sentence" @click="saveDelegation">
             {{ $t('Išsaugoti') }}
           </Button>
         </div>
@@ -147,10 +133,10 @@
 import { computed, ref } from 'vue';
 import { Deferred, Link, router } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Compass, Edit, Tags, Trash2, TriangleAlert } from '@lucide/vue';
+import { Briefcase, Compass, Edit, Tags, Trash2, TriangleAlert } from '@lucide/vue';
 
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { ConfirmDialog, OverviewSection } from '@/Components/Patterns';
+import { ConfirmDialog, OverviewSection, RecordAlert } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { TypeTreeChecklist } from '@/Components/AdminForms/TypeTree';
 import type { StatusPresentation } from '@/Constants/statusIcons';
@@ -212,16 +198,8 @@ const purposeStatus = computed<StatusPresentation | undefined>(() => (props.resp
   : undefined));
 
 const facts = computed<RecordFact[]>(() => [
-  { key: 'permissions', label: $t('responsibilities.facts.permissions'), value: props.facts.permissions },
-  { key: 'duties', label: $t('responsibilities.facts.duties'), value: props.facts.duties, detail: grantSourcesDetail.value },
-  { key: 'people', label: $t('responsibilities.facts.people'), value: props.facts.people },
+  { key: 'duties', icon: Briefcase, size: 'short', label: $t('responsibilities.facts.duties'), value: props.facts.duties },
 ]);
-
-const grantSourcesDetail = computed(() => [
-  props.facts.direct ? $tChoice('responsibilities.facts.direct', props.facts.direct, { count: props.facts.direct }) : null,
-  props.facts.via_types ? $tChoice('responsibilities.facts.via_types', props.facts.via_types, { count: props.facts.via_types }) : null,
-  props.facts.via_institutions ? $tChoice('responsibilities.facts.via_institutions', props.facts.via_institutions, { count: props.facts.via_institutions }) : null,
-].filter(Boolean).join(' · ') || null);
 
 const sections = computed<RecordPageSection[]>(() => [
   { value: 'permissions', label: $t('responsibilities.tabs.permissions'), count: props.facts.permissions },

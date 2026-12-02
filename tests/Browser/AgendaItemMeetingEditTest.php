@@ -16,7 +16,7 @@ it('edits an agenda item in a sheet from the meeting list', function (): void {
     $item = AgendaItem::factory()->for($meeting)->create(['title' => ['lt' => 'Senas klausimas'], 'type' => AgendaItemType::Informational]);
 
     $page = loginAsAdmin($user, '/mano/meetings/'.$meeting->id);
-    $page->click('[data-testid="agenda-item-edit"]');
+    $page->click('[data-slot="agenda-item-row"] [data-action="edit"]');
     $page->assertVisible('#agenda-item-title');
     $page->fill('#agenda-item-title', 'Naujas klausimas');
     $page->click('[data-slot="sheet-form-submit"], button[type="submit"]');

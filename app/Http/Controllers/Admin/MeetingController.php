@@ -6,6 +6,7 @@ use App\Actions\AnnounceMeetingInCalendar;
 use App\Actions\GetRecentlyChangedMeetings;
 use App\Actions\GetUserTenantShortnames;
 use App\Enums\InstitutionScope;
+use App\Enums\MeetingType;
 use App\Events\MeetingFullyCreated;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\AttachMeetingInstitutionRequest;
@@ -17,7 +18,6 @@ use App\Http\Requests\UpdateMeetingRequest;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Calendar;
-use App\Models\FileableFile;
 use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
@@ -178,7 +178,6 @@ class MeetingController extends AdminController
                 },
             ])->loadExists([
                 'calendarEvent as calendar_event_exists',
-                'availableFiles as protocol_exists' => fn ($query) => $query->where('file_type', FileableFile::TYPE_PROTOCOL),
             ]);
 
             return $meeting;
@@ -240,6 +239,8 @@ class MeetingController extends AdminController
             'recordNavigation' => fn () => $readOnly() || $primaryInstitution() === null ? null : $this->institutionMeetingNavigation($loadMeeting(), $primaryInstitution()),
             'tasks' => Inertia::optional(fn () => $readOnly() ? [] : MeetingPanelPresenter::tasks($meeting)),
             'incompleteTasksCount' => fn () => $readOnly() ? 0 : $meeting->tasks()->whereNull('completed_at')->count(),
+            // Without comments the thread waits behind „Pridėti komentarą“.
+            'commentsCount' => fn (): int => $readOnly() ? 0 : $meeting->comments()->notErased()->count(),
             // A linked document that is not published reaches only those who may decide on it.
             'documents' => Inertia::optional(fn () => $readOnly() ? [] : MeetingPanelPresenter::documents($meeting, request()->user())),
             'pendingDocuments' => Inertia::optional(fn () => $readOnly() ? [] : MeetingPanelPresenter::pendingDocuments($meeting, request()->user())),
@@ -258,16 +259,17 @@ class MeetingController extends AdminController
         return $this->meetingCompletionService->calculate($meeting);
     }
 
-    /** @return array{position: int, total: int, previousHref: string|null, nextHref: string|null, previousLabel: string|null, nextLabel: string|null}|null */
+    /** @return array{position: int, total: int, previousHref: string|null, nextHref: string|null, previousDate: string|null, nextDate: string|null, previousType: MeetingType|null, nextType: MeetingType|null}|null */
     private function institutionMeetingNavigation(Meeting $meeting, Institution $institution): ?array
     {
         $meetings = app(MeetingAccessService::class)->visibleMeetings($institution->meetings()->getQuery(), request()->user())
             ->orderBy('start_time')
             ->orderBy('meetings.id')
-            ->get(['meetings.id', 'meetings.start_time'])
+            ->get(['meetings.id', 'meetings.start_time', 'meetings.type'])
             ->map(fn (Meeting $sibling): array => [
                 'id' => (string) $sibling->getKey(),
                 'start_time' => $sibling->start_time->toIso8601String(),
+                'type' => $sibling->type,
                 'href' => route('meetings.show', $sibling),
             ])
             ->values();
@@ -286,14 +288,11 @@ class MeetingController extends AdminController
             'total' => $meetings->count(),
             'previousHref' => $previous['href'] ?? null,
             'nextHref' => $next['href'] ?? null,
-            'previousLabel' => $this->shortMeetingDate($previous['start_time'] ?? null),
-            'nextLabel' => $this->shortMeetingDate($next['start_time'] ?? null),
+            'previousDate' => $previous['start_time'] ?? null,
+            'nextDate' => $next['start_time'] ?? null,
+            'previousType' => $previous['type'] ?? null,
+            'nextType' => $next['type'] ?? null,
         ];
-    }
-
-    private function shortMeetingDate(?string $startTime): ?string
-    {
-        return $startTime === null ? null : Carbon::parse($startTime)->format('m-d');
     }
 
     /**

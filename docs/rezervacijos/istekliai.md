@@ -37,6 +37,12 @@ rezervacijas, greitasis filtras **Mano administruojami** palieka tik to padalini
 
 Sukūrus išteklių, atveriamas jo puslapis su prieinamumu ir rezervacijomis.
 
+<ChangelogNote date="2026-12-02" title="Išteklio informacija vienoje vietoje">
+
+Kortelėje **Informacija** matyti laisvas kiekis šiuo metu, padalinys, kategorija, vieta, identifikatorius ir administratorių kontaktai. Kompiuteryje kortelė rodoma šalia turinio, siaurame ekrane – po juo.
+
+</ChangelogNote>
+
 ### Išteklio duomenys
 
 | Laukas | Privalomas | Paaiškinimas |
@@ -51,7 +57,7 @@ Sukūrus išteklių, atveriamas jo puslapis su prieinamumu ir rezervacijomis.
 | Kategorija | Ne | Žr. [Kategorijos](/rezervacijos/kategorijos). |
 | Nuotraukos | Ne | JPG, PNG arba WEBP, iki 10 MB kiekviena. Jas mato ir rezervuojantys. |
 
-Išteklių sąrašo miniatiūra imama iš pirmos likusios nuotraukos. Pridėjus ar pašalinus nuotraukas, ji atnaujinama ir paieškoje; pašalinus visas nuotraukas miniatiūra neberodoma.
+Išteklių sąrašo miniatiūra imama iš pirmos likusios nuotraukos. Išteklio puslapyje paspaudus nuotrauką prie pavadinimo arba skirtuke **Apie**, ji atveriama per visą ekraną. Pridėjus ar pašalinus nuotraukas, ji atnaujinama ir paieškoje; pašalinus visas nuotraukas miniatiūra neberodoma.
 
 ### Užimtumas {#uzimtumas}
 

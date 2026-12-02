@@ -20,24 +20,31 @@ beforeEach(() => {
 const stubs = {
   ...commonStubs,
   RecordPage: {
-    props: ['title', 'sections', 'facts', 'primaryAction', 'overflowActions'],
+    props: ['title', 'status', 'sections', 'facts', 'primaryAction', 'overflowActions'],
     emits: ['action'],
     template: `
       <div>
         <slot name="identity" />
         <h1>{{ title }}</h1>
-        <div data-testid="status">{{ facts.find(f => f.key === 'available')?.status?.role ?? '' }}</div>
-        <div data-testid="facts">{{ facts.map(f => f.key + '=' + (f.value ?? f.detail ?? '')).join('|') }}</div>
+        <div data-testid="status">{{ status?.role ?? '' }}</div>
+        <div data-testid="facts">{{ (facts ?? []).map(f => f.key + '=' + (f.value ?? f.detail ?? '')).join('|') }}</div>
         <button v-if="primaryAction" data-testid="primary" @click="$emit('action', primaryAction.key)">{{ primaryAction.label }}</button>
         <button v-for="a in overflowActions" :key="a.key" :data-testid="'overflow-' + a.key" @click="$emit('action', a.key)">{{ a.label }}</button>
         <slot name="alert" />
         <slot name="availability" />
+        <slot name="about" />
+        <slot name="aside" />
       </div>
     `,
   },
   ReservationCartBar: true,
   ReservationCartSheet: true,
   Deferred: true,
+  VueEasyLightbox: {
+    props: ['index', 'visible'],
+    emits: ['hide'],
+    template: '<button v-if="visible" data-testid="photo-lightbox" :data-index="index" @click="$emit(\'hide\')" />',
+  },
 };
 
 const booking = (overrides: Partial<ResourceBooking> = {}): ResourceBooking => ({
@@ -146,17 +153,21 @@ describe('ShowResource.vue', () => {
     const notice = wrapper.find('[data-testid="resource-overdue-alert"]');
 
     expect(notice.exists()).toBe(true);
-    expect(notice.classes()).toContain('border-status-attention');
+    expect(notice.attributes('data-tone')).toBe('attention');
     expect(wrapper.find('[data-testid="status"]').text()).toBe('');
     expect(wrapper.find('[data-slot="resource-booking-row"]').text()).not.toContain('overdue');
     expect(wrapper.find('[data-testid="primary"]').exists()).toBe(true);
   });
 
-  it('says when everything is out and shows free quantity as a fact', () => {
-    const wrapper = mountPage({ availableNow: 0 });
+  it('says when everything is out and shows free quantity and contact information in the sidebar', () => {
+    const wrapper = mountPage({ availableNow: 0, managers: [{ id: 'manager-1', name: 'Ona', email: 'ona@vusa.lt' }] });
 
     expect(wrapper.find('[data-testid="status"]').text()).toBe('attention');
-    expect(wrapper.find('[data-testid="facts"]').text()).toContain('available=0 / 3');
+    expect(wrapper.get('[data-testid="facts"]').text()).toBe('');
+    const aside = wrapper.get('[data-slot="resource-details-aside"]');
+    expect(aside.text()).toContain('0 / 3');
+    expect(aside.text()).toContain('Sandėlis');
+    expect(aside.get('a[href="mailto:ona@vusa.lt"]').text()).toBe('Ona');
   });
 
   it('shows someone else\'s reservation without its name', () => {
@@ -165,13 +176,20 @@ describe('ShowResource.vue', () => {
     expect(wrapper.find('[data-slot="resource-booking-row"]').text()).toContain('reservations.resource.other_reservation');
   });
 
-  it('uses the photo as the identity anchor and repeats nothing without one', () => {
+  it('opens the identity photo and gallery thumbnails at their corresponding position', async () => {
     expect(mountPage().find('[data-slot="entity-type-mark"]').exists()).toBe(false);
     expect(mountPage().find('[data-testid="resource-identity-image"]').exists()).toBe(false);
 
     const withPhoto = mountPage({
-      resource: { id: 'r1', name: 'Projektorius', description: null, location: null, identifier: null, capacity: 3, is_reservable: true, tenant: null, category: null, images: ['/p.jpg'] },
+      resource: { id: 'r1', name: 'Projektorius', description: null, location: null, identifier: null, capacity: 3, is_reservable: true, tenant: null, category: null, images: ['/p.jpg', '/p2.jpg'] },
     });
     expect(withPhoto.find('[data-testid="resource-identity-image"]').attributes('src')).toBe('/p.jpg');
+    const buttons = withPhoto.findAll('button[aria-label^="reservations.resource.open_photo"]');
+    await buttons[0]!.trigger('click');
+    expect(withPhoto.get('[data-testid="photo-lightbox"]').attributes('data-index')).toBe('0');
+    await withPhoto.get('[data-testid="photo-lightbox"]').trigger('click');
+    expect(withPhoto.find('[data-testid="photo-lightbox"]').exists()).toBe(false);
+    await buttons[2]!.trigger('click');
+    expect(withPhoto.get('[data-testid="photo-lightbox"]').attributes('data-index')).toBe('1');
   });
 });

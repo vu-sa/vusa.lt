@@ -87,7 +87,7 @@ export const agendaItemStatuses: Record<AgendaItemStatus, StatusPresentation> = 
   decision_negative: status('Nepriimtas', 'danger'),
   neutral_decided: status('Neutralus sprendimas', 'neutral'),
   mixed: status('Skirtingi rezultatai', 'info'),
-  no_vote: status('Neaptartas', 'attention'),
+  no_vote: status('Nėra balsavimo rezultato', 'attention'),
   deferred: status('Atidėtas', 'neutral'),
   informational: status('Aptarimas', 'info'),
   break: status('Pertrauka', 'neutral'),
@@ -103,6 +103,16 @@ export const statusRoleParts: Record<StatusRole, { text: string; surface: string
   attention: { text: 'text-status-attention', surface: 'bg-status-attention-surface', border: 'border-status-attention-border', dot: 'bg-status-attention' },
   success: { text: 'text-status-success', surface: 'bg-status-success-surface', border: 'border-status-success-border', dot: 'bg-status-success' },
   danger: { text: 'text-status-danger', surface: 'bg-status-danger-surface', border: 'border-status-danger-border', dot: 'bg-status-danger' },
+};
+
+/** Translucent status surfaces for backdrop-blurred cards, falling back to solid in high contrast. */
+export const statusRoleFrostedSurface: Record<StatusRole, string> = {
+  neutral: 'bg-status-neutral-surface/80 [.a11y-contrast_&]:bg-status-neutral-surface',
+  info: 'bg-status-info-surface/80 [.a11y-contrast_&]:bg-status-info-surface',
+  progress: 'bg-status-progress-surface/80 [.a11y-contrast_&]:bg-status-progress-surface',
+  attention: 'bg-status-attention-surface/80 [.a11y-contrast_&]:bg-status-attention-surface',
+  success: 'bg-status-success-surface/80 [.a11y-contrast_&]:bg-status-success-surface',
+  danger: 'bg-status-danger-surface/80 [.a11y-contrast_&]:bg-status-danger-surface',
 };
 
 export const taskStatuses: Record<TaskStatus, StatusPresentation> = {

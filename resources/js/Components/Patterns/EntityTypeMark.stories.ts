@@ -1,21 +1,37 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
-
+import preview from '#storybook/preview';
 import { entityTypeRegistry } from '@/Constants/entityTypes';
 
 import EntityTypeMark from './EntityTypeMark.vue';
 
-const meta: Meta<typeof EntityTypeMark> = {
-  title: 'Components/EntityTypeMark',
+const entityTypes = Object.keys(entityTypeRegistry);
+
+/**
+ * Icon + categorical tint mark for every Mano VU SA entity type.
+ * Use Controls on `Default` to inspect sizes and `iconOnly` mode, or browse the full `Registry`.
+ */
+const meta = preview.meta({
+  title: 'Admin/Patterns/EntityTypeMark',
   component: EntityTypeMark,
-  tags: ['autodocs'],
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' } },
-};
+  argTypes: {
+    type: { control: 'select', options: entityTypes },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'lg', 'xl'] },
+    iconOnly: { control: 'boolean' },
+    label: { control: 'text' },
+  },
+  args: {
+    type: 'meeting',
+    size: 'sm',
+    iconOnly: false,
+  },
+});
 
 export default meta;
-type Story = StoryObj<typeof meta>;
 
-export const Registry: Story = {
+export const Default = meta.story();
+
+export const Registry = meta.story({
   render: () => ({
     components: { EntityTypeMark },
     setup: () => ({ definitions: Object.values(entityTypeRegistry) }),
@@ -29,4 +45,4 @@ export const Registry: Story = {
       </div>
     `,
   }),
-};
+});

@@ -9,7 +9,7 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const SheetFormStub = {
   name: 'SheetForm',
-  props: ['open', 'dirty', 'processing'],
+  props: ['open', 'dirty', 'processing', 'initialFocus'],
   emits: ['submit', 'cancel', 'update:open'],
   template: '<form @submit.prevent="$emit(\'submit\')"><slot /><slot name="danger-zone" /><button class="save" type="submit" /></form>',
 };
@@ -136,5 +136,11 @@ describe('AgendaItemSheetForm', () => {
 
     const unknown = factory().wrapper;
     expect(unknown.findComponent({ name: 'TimePicker' }).props('suggestFrom')).toEqual({ hour: 8, minute: 0 });
+  });
+
+  it('forwards the privacy checkbox id as initialFocus when opened for visibility editing', () => {
+    const { wrapper } = factory({ focusField: 'privacy' });
+
+    expect(wrapper.findComponent({ name: 'SheetForm' }).props('initialFocus')).toBe('agenda-item-private');
   });
 });

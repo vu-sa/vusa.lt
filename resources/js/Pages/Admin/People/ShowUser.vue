@@ -41,25 +41,18 @@
 
     <template #alert>
       <!-- Shown once: the server flashes the password on the redirect and never keeps it. -->
-      <div
-        v-if="generatedPassword"
-        class="space-y-2 border border-status-attention-border bg-status-attention-surface p-4"
-        data-testid="generated-password"
-      >
-        <p class="text-sm font-semibold text-foreground">
-          {{ $t('Sugeneruotas slaptažodis:') }}
-        </p>
-        <div class="flex flex-wrap items-center gap-2">
+      <RecordAlert v-if="generatedPassword" :title="$t('Sugeneruotas slaptažodis:')" data-testid="generated-password">
+        <div class="flex flex-wrap items-center gap-2 pt-1">
           <Input readonly :model-value="generatedPassword" class="max-w-xs font-mono" />
           <Button type="button" variant="outline" size="sm" class="pointer-coarse:h-11" @click="copyPassword">
             <Copy class="size-4" aria-hidden="true" />
             {{ hasCopied ? $t('Nukopijuota!') : $t('Kopijuoti') }}
           </Button>
         </div>
-        <p class="text-xs text-muted-foreground">
+        <p class="pt-1.5 text-xs text-muted-foreground">
           {{ $t('Šis slaptažodis bus rodomas tik vieną kartą! Įsitikink, kad jį išsaugojai saugiai.') }}
         </p>
-      </div>
+      </RecordAlert>
     </template>
 
     <template #duties>
@@ -209,7 +202,7 @@ import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
-import { CollectionSkeleton, ConfirmDialog, EmptyState, FormToggleRow, OverviewSection } from '@/Components/Patterns';
+import { CollectionSkeleton, ConfirmDialog, EmptyState, FormToggleRow, OverviewSection, RecordAlert } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
@@ -218,7 +211,6 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { DutiableTimelineDialog } from '@/Features/Admin/DutiableTimeline';
 import { AssignDutyUserSheet, MemberTermsSummary, UserTermRow, termStatus, termYearSpan } from '@/Features/Admin/Occupancy';
 import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
-import type { LoginRecency } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
 import { changeDutyNameEndings } from '@/Utils/String';
 import { formatDate, todayIso } from '@/Utils/dateTime';
@@ -234,7 +226,6 @@ const props = defineProps<{
     upcoming_duties: UserDuty[];
     previous_duties: UserDuty[];
     has_password: boolean;
-    login_recency: LoginRecency;
   };
   tasks: Array<{
     id: string;
@@ -365,10 +356,6 @@ const recordFacts = computed<RecordFact[]>(() => {
 
   if (yearSpan.value) {
     facts.push({ key: 'years', label: $t('Veiklos metai'), value: yearSpan.value });
-  }
-
-  if (props.user.login_recency) {
-    facts.push({ key: 'login_recency', label: $t('users.login_recency.label'), value: $t(`users.login_recency.${props.user.login_recency}`) });
   }
 
   return facts;

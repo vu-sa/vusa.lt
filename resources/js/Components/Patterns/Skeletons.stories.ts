@@ -1,74 +1,61 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import preview from '#storybook/preview';
 
 import CollectionSkeleton from './Skeletons/CollectionSkeleton.vue';
-import RecordSkeleton from './Skeletons/RecordSkeleton.vue';
 import FormSkeleton from './Skeletons/FormSkeleton.vue';
+import RecordSkeleton from './Skeletons/RecordSkeleton.vue';
 import SectionCardSkeleton from './Skeletons/SectionCardSkeleton.vue';
 
-const meta: Meta = {
-  title: 'Patterns/Skeletons',
+/** Content-shaped loading skeletons for collections, record pages, forms, and section panels. */
+const meta = preview.meta({
+  title: 'Admin/Patterns/Skeletons',
+  component: CollectionSkeleton,
+  subcomponents: { RecordSkeleton, FormSkeleton, SectionCardSkeleton },
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' } },
-};
+  decorators: [() => ({ template: '<div class="mx-auto max-w-4xl bg-background p-6 text-foreground"><story /></div>' })],
+  argTypes: {
+    viewMode: { control: 'inline-radio', options: ['rows', 'table'] },
+    rows: { control: { type: 'range', min: 1, max: 10, step: 1 } },
+  },
+  args: {
+    viewMode: 'rows',
+    rows: 5,
+  },
+});
 
 export default meta;
 
-export const CollectionRows: StoryObj = {
-  render: () => ({
-    components: { CollectionSkeleton },
-    template: `
-      <div class="p-6 bg-background text-foreground max-w-4xl mx-auto">
-        <h2 class="text-xs uppercase font-medium tracking-wide text-muted-foreground mb-4">Kolekcijos eilučių vaizdo griaučiai</h2>
-        <CollectionSkeleton view-mode="rows" :rows="5" />
-      </div>
-    `,
-  }),
-};
+export const CollectionRows = meta.story();
 
-export const CollectionTable: StoryObj = {
-  render: () => ({
-    components: { CollectionSkeleton },
-    template: `
-      <div class="p-6 bg-background text-foreground max-w-4xl mx-auto">
-        <h2 class="text-xs uppercase font-medium tracking-wide text-muted-foreground mb-4">Kolekcijos lentelės vaizdo griaučiai</h2>
-        <CollectionSkeleton view-mode="table" :rows="5" />
-      </div>
-    `,
-  }),
-};
+export const CollectionTable = meta.story({
+  args: { viewMode: 'table', rows: 5 },
+});
 
-export const RecordPage: StoryObj = {
+export const RecordPage = meta.story({
   render: () => ({
     components: { RecordSkeleton },
-    template: `
-      <div class="p-6 bg-background text-foreground max-w-4xl mx-auto">
-        <h2 class="text-xs uppercase font-medium tracking-wide text-muted-foreground mb-4">Įrašo puslapio griaučiai</h2>
-        <RecordSkeleton />
-      </div>
-    `,
+    template: '<RecordSkeleton />',
   }),
-};
+});
 
-export const FormPage: StoryObj = {
-  render: () => ({
+export const FormPage = meta.type<{ args: { fields: number } }>().story({
+  argTypes: { fields: { control: { type: 'range', min: 1, max: 8, step: 1 } } },
+  args: { fields: 4 },
+  parameters: { controls: { include: ['fields'] } },
+  render: args => ({
     components: { FormSkeleton },
-    template: `
-      <div class="p-6 bg-background text-foreground max-w-4xl mx-auto">
-        <h2 class="text-xs uppercase font-medium tracking-wide text-muted-foreground mb-4">Formos puslapio griaučiai</h2>
-        <FormSkeleton :fields="4" />
-      </div>
-    `,
+    setup: () => ({ args }),
+    template: '<FormSkeleton :fields="args.fields" />',
   }),
-};
+});
 
-export const SectionCardPanel: StoryObj = {
-  render: () => ({
+export const SectionCardPanel = meta.type<{ args: { items: number } }>().story({
+  argTypes: { items: { control: { type: 'range', min: 1, max: 6, step: 1 } } },
+  args: { items: 3 },
+  parameters: { controls: { include: ['items'] } },
+  render: args => ({
     components: { SectionCardSkeleton },
-    template: `
-      <div class="p-6 bg-background text-foreground max-w-2xl mx-auto">
-        <h2 class="text-xs uppercase font-medium tracking-wide text-muted-foreground mb-4">Skilties skydelio griaučiai</h2>
-        <SectionCardSkeleton :items="3" />
-      </div>
-    `,
+    setup: () => ({ args }),
+    template: '<div class="max-w-2xl"><SectionCardSkeleton :items="args.items" /></div>',
   }),
-};
+});
