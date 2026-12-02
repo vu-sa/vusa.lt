@@ -3,7 +3,7 @@
     :row-actions="() => rowActions"
     :source
     collection="eventTypes"
-    :eyebrow="isDeleted ? $t('Ištrinti renginių tipai') : ($t('shell.workspaces.kalendorius.title'))"
+    :eyebrow="isDeleted ? $t('Ištrinti renginių tipai') : $t('shell.workspaces.svetaine.title')"
     :title="isDeleted ? $t('Ištrinti renginių tipai') : $t('Renginių tipai')"
     :lead="isDeleted ? $t('Peržiūrėk ištrintus renginių tipus arba atkurk juos.') : $t('Renginių tipai padeda grupuoti renginius pagal jų pobūdį.')"
     default-view="table"
