@@ -178,22 +178,6 @@
           </div>
         </div>
       </FormPanel>
-
-      <FormPanel
-        v-if="!isCreating && user.login_recency"
-        :title="$t('users.login_recency.label')"
-        :icon="Clock"
-      >
-        <p class="text-xs text-muted-foreground" data-testid="user-login-recency">
-          {{ $t(`users.login_recency.${user.login_recency}`) }}
-        </p>
-      </FormPanel>
-    </template>
-
-    <template v-if="!isCreating && user.login_recency" #footer-extra>
-      <span class="text-xs text-muted-foreground">
-        {{ $t('users.login_recency.label') }}: {{ $t(`users.login_recency.${user.login_recency}`) }}
-      </span>
     </template>
   </FormPage>
 </template>
@@ -202,7 +186,7 @@
 import { computed } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Briefcase, Clock, Lock, UserCheck } from '@lucide/vue';
+import { Briefcase, Lock, UserCheck } from '@lucide/vue';
 
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
@@ -215,14 +199,13 @@ import { MultiSelect } from '@/Components/ui/multi-select';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import type { ImageData } from '@/Types/media';
 import { useDuplicateUserCheck } from '@/Components/AdminForms/useDuplicateUserCheck';
-import type { LoginRecency } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 import DuplicateUserWarning, { type DuplicateUserMatch } from './DuplicateUserWarning.vue';
 
 const props = withDefaults(defineProps<{
-  user: App.Entities.User & { login_recency?: LoginRecency };
+  user: App.Entities.User;
   /** Create only: the duties a new person can start with. */
   tenantsWithDuties?: App.Entities.Tenant[];
   permissableTenants?: App.Entities.Tenant[];
