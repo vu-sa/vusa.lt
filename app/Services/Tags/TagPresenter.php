@@ -19,7 +19,7 @@ class TagPresenter
     /**
      * @return array{
      *     id: int, name: array{lt: string, en: string}, description: array{lt: string, en: string},
-     *     alias: string|null, is_topic: bool, created_at: string|null, updated_at: string|null, deleted_at: string|null,
+     *     alias: string|null, is_topic: bool, created_at: string, updated_at: string, deleted_at: string|null,
      *     public_url: string|null
      * }
      */
@@ -31,8 +31,8 @@ class TagPresenter
             'description' => self::translations($tag, 'description'),
             'alias' => $tag->alias,
             'is_topic' => (bool) $tag->is_topic,
-            'created_at' => $tag->created_at?->toDateTimeString(),
-            'updated_at' => $tag->updated_at?->toDateTimeString(),
+            'created_at' => $tag->created_at->toDateTimeString(),
+            'updated_at' => $tag->updated_at->toDateTimeString(),
             'deleted_at' => $tag->deleted_at?->toDateTimeString(),
             'public_url' => self::publicUrl($tag),
         ];
@@ -50,9 +50,9 @@ class TagPresenter
 
     /**
      * @return array{
-     *     news: array{total: int, items: list<array{id: int, title: string, tenant: string|null, lang: string|null, date: string|null, edit_url: string|null}>},
-     *     pages: array{total: int, items: list<array{id: int, title: string, tenant: string|null, lang: string|null, date: string|null, edit_url: string|null}>},
-     *     calendar: array{total: int, items: list<array{id: int, title: string, tenant: string|null, lang: string|null, date: string|null, edit_url: string|null}>}
+     *     news: array{total: int, items: list<array{id: int, title: string, tenant: string, lang: string|null, date: string|null, edit_url: string|null}>},
+     *     pages: array{total: int, items: list<array{id: int, title: string, tenant: string, lang: string|null, date: string|null, edit_url: string|null}>},
+     *     calendar: array{total: int, items: list<array{id: int, title: string, tenant: string, lang: string|null, date: string|null, edit_url: string|null}>}
      * }
      */
     public static function usage(Tag $tag, User $viewer): array
@@ -66,7 +66,7 @@ class TagPresenter
 
     /**
      * @param  MorphToMany<News|Page|Calendar, Tag>  $relation
-     * @return array{total: int, items: list<array{id: int, title: string, tenant: string|null, lang: string|null, date: string|null, edit_url: string|null}>}
+     * @return array{total: int, items: list<array{id: int, title: string, tenant: string, lang: string|null, date: string|null, edit_url: string|null}>}
      */
     private static function usageGroup(MorphToMany $relation, string $dateColumn, string $editRoute, User $viewer): array
     {
@@ -79,7 +79,7 @@ class TagPresenter
             $items[] = [
                 'id' => (int) $model->getKey(),
                 'title' => self::title($model),
-                'tenant' => $model->tenant?->shortname,
+                'tenant' => $model->tenant->shortname,
                 'lang' => $model->getAttribute('lang'),
                 'date' => $date?->toDateTimeString(),
                 'edit_url' => $viewer->can('update', $model) ? route($editRoute, $model) : null,

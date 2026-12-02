@@ -21,22 +21,23 @@ class DutyUserWizardPresenter
             return [];
         }
 
-        $delegated = new EloquentCollection;
+        $delegatedDuties = [];
         foreach ($institutions as $institution) {
             foreach ($institution->duties as $duty) {
                 $duty->setRelation('institution', $institution);
                 $canUpdate = $actor->can('update', $duty);
                 $duty->unsetRelation('institution');
                 if (! $canUpdate) {
-                    $delegated->push($duty);
+                    $delegatedDuties[] = $duty;
                 }
             }
         }
 
-        if ($delegated->isEmpty()) {
+        if ($delegatedDuties === []) {
             return [];
         }
 
+        $delegated = new EloquentCollection($delegatedDuties);
         $delegated->load(['assignableTenants' => fn ($query) => $query->whereIn('tenants.id', $tenantIds)]);
         $seats = DutyAssignmentService::quotaSeatRows($delegated->modelKeys(), $tenantIds)
             ->groupBy(['duty_id', 'tenant_id']);
@@ -49,7 +50,7 @@ class DutyUserWizardPresenter
             }
 
             $rows = $seats->get($duty->id)?->get($tenantId) ?? collect();
-            $limit = $duty->assignableTenants->find($tenantId)->pivot->quota;
+            $limit = $duty->assignableTenants->find($tenantId)->getRelation('pivot')->quota;
             $quotas[] = [
                 'duty_id' => $duty->id,
                 'tenant_id' => $tenantId,
