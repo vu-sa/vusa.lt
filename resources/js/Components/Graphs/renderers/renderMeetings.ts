@@ -35,6 +35,8 @@ interface ParsedMeeting {
   calendar_event_is_draft?: boolean;
   // Meeting type for icon differentiation (in-person, remote, email)
   type_slug?: string;
+  agenda_items?: NonNullable<Awaited<ReturnType<GanttAgendaLoader>>>;
+  agenda_items_count?: number;
 }
 
 export interface MeetingRenderContext {
@@ -163,13 +165,14 @@ export function renderMeetings(ctx: MeetingRenderContext): void {
   const getRectHeight = (rowKey: string) => Math.min(ctx.rowHeightFor(rowKey) - 6, 18);
   const getRectY = (rowKey: string) => ctx.rowTop(rowKey) + (ctx.rowHeightFor(rowKey) - getRectHeight(rowKey)) / 2;
 
-  // Safety bands around meetings - use half of institution's periodicity for each side
-  // This creates a "safe zone" where meetings are expected
-  // Styled with border and padding similar to check-in periods
+  // Safety bands around meetings - use half of institution's periodicity for each side.
+  // Non-reportable bodies pass 0 so their meetings render without periodicity bands.
+  const safetyBandMeetings = meetings.filter(d => (institutionPeriodicity?.[d.institution_id] ?? defaultPeriodicity) > 0);
+
   g.append('g')
     .attr('class', 'safety-bands')
     .selectAll('rect')
-    .data(meetings)
+    .data(safetyBandMeetings)
     .enter()
     .append('rect')
     .attr('x', (d) => {
@@ -231,12 +234,12 @@ export function renderMeetings(ctx: MeetingRenderContext): void {
   // Icon varies by meeting type: in-person, remote, email, or calendar (fallback)
   const iconOffset = (HIT_AREA_SIZE - ICON_SIZE) / 2;
   dots.append('path')
-    .attr('d', (d: any) => {
+    .attr('d', (d: ParsedMeeting) => {
       // Use type-aware icon selection
       return getMeetingIconPath(d.type_slug, d.completion_status, d.authorized);
     })
     .attr('transform', `translate(${iconOffset}, ${iconOffset}) scale(${ICON_SIZE / 20})`)
-    .attr('fill', (d: any) => {
+    .attr('fill', (d: ParsedMeeting) => {
       // Unauthorized meetings get grey color
       if (d.authorized === false) {
         return colors.meetingUnauthorized;
@@ -297,7 +300,7 @@ export function renderMeetings(ctx: MeetingRenderContext): void {
 
   // Add native tooltip as fallback (when no tooltipManager)
   if (!tooltipManager) {
-    dots.append('title').text((d: any) => {
+    dots.append('title').text((d: ParsedMeeting) => {
       const label = ganttMeetingStatus(d)?.label;
       const status = label ? ` (${label})` : '';
       const isEmail = d.type_slug === 'email';
@@ -309,7 +312,7 @@ export function renderMeetings(ctx: MeetingRenderContext): void {
   const fmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   const fmtDateOnly = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
-  dots.attr('aria-label', (d: any) => {
+  dots.attr('aria-label', (d: ParsedMeeting) => {
     const isEmail = d.type_slug === 'email';
     const heading = isEmail ? labelFor(d.institution_id) : (d.title || labelFor(d.institution_id));
     const status = ganttMeetingStatus(d)?.label;
@@ -318,7 +321,7 @@ export function renderMeetings(ctx: MeetingRenderContext): void {
 
   // Use unified tooltip manager if provided
   if (tooltipManager) {
-    const meetingContent = (d: any, agendaState?: 'ready' | 'loading' | 'failed') => {
+    const meetingContent = (d: ParsedMeeting, agendaState?: 'ready' | 'loading' | 'failed') => {
       const content = buildMeetingTooltipContent(d, labelFor, fmt, fmtDateOnly, agendaState);
       if (isRequested(d)) {
         content.html += `<div class="mt-1.5 pt-1.5 border-t border-current/20 text-[11px]" style="color: ${colors.activityRequest}">${$t('activity_requests.gantt.records_requested')}</div>`;
@@ -326,10 +329,10 @@ export function renderMeetings(ctx: MeetingRenderContext): void {
       return content;
     };
     // The agenda arrives after the pointer may have moved on; only the meeting still hovered is redrawn.
-    let hovered: any = null;
+    let hovered: ParsedMeeting | null = null;
     let pointer = { x: 0, y: 0 };
 
-    const showFor = (node: Element, d: any) => {
+    const showFor = (node: Element, d: ParsedMeeting) => {
       hovered = d;
       const needsAgenda = ctx.loadAgenda && d.authorized !== false && d.agenda_items === undefined && (d.agenda_items_count ?? 0) > 0;
       tooltipManager.show(meetingContent(d, needsAgenda ? 'loading' : 'ready'), pointer.x, pointer.y);
@@ -347,7 +350,7 @@ export function renderMeetings(ctx: MeetingRenderContext): void {
     };
 
     dots
-      .on('mouseenter', (event, d: any) => {
+      .on('mouseenter', (event, d: ParsedMeeting) => {
         const rect = container.getBoundingClientRect();
         pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
         showFor(event.currentTarget as Element, d);
@@ -359,7 +362,7 @@ export function renderMeetings(ctx: MeetingRenderContext): void {
       })
       .on('mouseleave', hide)
       // Keyboard users get the same tooltip, anchored to the icon.
-      .on('focus', (event, d: any) => {
+      .on('focus', (event, d: ParsedMeeting) => {
         const rect = container.getBoundingClientRect();
         const icon = (event.currentTarget as Element).getBoundingClientRect();
         pointer = { x: icon.left + icon.width / 2 - rect.left, y: icon.top + icon.height / 2 - rect.top };

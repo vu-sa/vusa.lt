@@ -46,6 +46,78 @@ export function describeInstitutionActivity(status: InstitutionActivityStatus, d
   return $t('action_window.institution.no_meetings_yet');
 }
 
+export interface NonReportableRecordActivity {
+  kind: 'upcoming_meeting' | 'active_check_in' | 'last_meeting';
+  detail: string;
+}
+
+/**
+ * Positive/factual status card content for non-reportable institutions (scopes outside
+ * RepMetricSettings::$counted_institution_scopes). Never emits overdue/approaching/no-activity
+ * or ended-check-in warnings; returns null when there is no positive meeting or check-in fact.
+ */
+export function resolveNonReportableRecordActivity(
+  status: InstitutionActivityStatus,
+  dates: DateFormatters,
+): NonReportableRecordActivity | null {
+  const line = (key: string, date: string) => $t(`visak.institution_summary.${key}`, { date });
+
+  if (status.next_meeting_at) {
+    const scheduled = line('scheduled_meeting', dates.day(status.next_meeting_at));
+
+    return {
+      kind: 'upcoming_meeting',
+      detail: status.active_check_in_until
+        ? `${scheduled} · ${$t('action_window.institution.check_in_until_short', { date: dates.day(status.active_check_in_until) })}`
+        : scheduled,
+    };
+  }
+
+  if (status.active_check_in_until) {
+    return {
+      kind: 'active_check_in',
+      detail: line('no_meeting_until', dates.day(status.active_check_in_until)),
+    };
+  }
+
+  if (status.last_meeting_at) {
+    return {
+      kind: 'last_meeting',
+      detail: line('last_meeting', dates.fullDay(status.last_meeting_at)),
+    };
+  }
+
+  return null;
+}
+
+/** Factual one-line context for a non-reportable institution in pickers (empty when no meetings yet). */
+export function describeNonReportableInstitutionActivity(
+  status: InstitutionActivityStatus,
+  dates: DateFormatters,
+): string {
+  const parts: string[] = [];
+
+  if (status.next_meeting_at) {
+    parts.push($t('action_window.institution.next_meeting', { date: dates.day(status.next_meeting_at) }));
+  }
+
+  if (status.active_check_in_until) {
+    parts.push(parts.length > 0
+      ? $t('action_window.institution.check_in_until_short', { date: dates.day(status.active_check_in_until) })
+      : $t('action_window.institution.check_in_until', { date: dates.day(status.active_check_in_until) }));
+  }
+
+  if (parts.length > 0) {
+    return parts.join(' · ');
+  }
+
+  if (status.last_meeting_at) {
+    return $t('action_window.institution.last_meeting', { date: dates.fullDay(status.last_meeting_at) });
+  }
+
+  return '';
+}
+
 /** The one line of the record's status card, whose icon and colour already say the state. */
 export function describeInstitutionRecordActivity(status: InstitutionActivityStatus, dates: DateFormatters): string {
   const line = (key: string, date: string) => $t(`visak.institution_summary.${key}`, { date });

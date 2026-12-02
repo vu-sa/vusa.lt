@@ -25,7 +25,7 @@ vi.mock('@/Composables/useActionWindowData', () => ({
   invalidateActionWindowData: vi.fn(),
 }));
 
-const withStatus = (status: Record<string, unknown>) => {
+const withStatus = (status: Record<string, unknown>, institutionOverrides: Record<string, unknown> = {}) => {
   institutionSearch.value = { enabled: false, tenant_ids: [], internal_type_ids: [], external_type_ids: [] };
   apiInstitutions.length = 0;
   apiInstitutions.push({
@@ -33,6 +33,7 @@ const withStatus = (status: Record<string, unknown>) => {
     name: 'VU SA MIF',
     tenant_shortname: 'MIF',
     is_internal: true,
+    is_reportable: true,
     meeting_pattern: null,
     activity_status: {
       status: 'healthy',
@@ -48,6 +49,7 @@ const withStatus = (status: Record<string, unknown>) => {
       active_check_in_until: null,
       ...status,
     },
+    ...institutionOverrides,
   });
 
   return mount(defineComponent({
@@ -113,6 +115,16 @@ describe('InstitutionPickerScreen.vue', () => {
     const wrapper = withStatus({});
 
     expect(wrapper.text()).toContain('action_window.institution.no_meetings_yet');
+  });
+
+  it('uses a neutral tone and hides negative copy for a non-reportable institution', () => {
+    const noMeetings = withStatus({ status: 'no_activity' }, { is_reportable: false });
+    expect(noMeetings.findComponent({ name: 'ActionChoiceButton' }).props('tone')).toBe('neutral');
+    expect(noMeetings.text()).not.toContain('action_window.institution.no_meetings_yet');
+
+    const overduePast = withStatus({ status: 'overdue', last_meeting_at: '2025-10-01T10:00:00Z' }, { is_reportable: false });
+    expect(overduePast.findComponent({ name: 'ActionChoiceButton' }).props('tone')).toBe('neutral');
+    expect(overduePast.text()).toContain('action_window.institution.last_meeting');
   });
 
   /**

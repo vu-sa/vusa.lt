@@ -22,10 +22,24 @@ export interface InstitutionActivityStatus {
   last_completed_check_in_at?: string | null;
 }
 
-export interface InstitutionActivityInsight extends InstitutionActivityStatus {
+export interface InstitutionActivityInsight {
   is_active?: boolean;
+  /** False when the institution's scope is excluded from RepMetricSettings::$counted_institution_scopes. */
+  is_reportable?: boolean;
   id: string;
   name: string;
+  status?: InstitutionActivityStatusName | null;
+  requires_action?: boolean;
+  priority?: number;
+  periodicity_days?: number;
+  effective_days_since_activity?: number | null;
+  progress_percentage?: number | null;
+  last_activity_type?: 'meeting' | 'check_in' | null;
+  last_activity_at?: string | null;
+  last_meeting_at?: string | null;
+  next_meeting_at?: string | null;
+  active_check_in_until?: string | null;
+  last_completed_check_in_at?: string | null;
   /** Named only where several padaliniai share one list. */
   tenant_name?: string | null;
   /** The user is its secretary, not a member. */

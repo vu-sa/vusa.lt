@@ -298,6 +298,26 @@ describe('atstovavimas dashboard authorization', function (): void {
             );
     });
 
+    test('non-reportable user institutions are still returned but carry no activity status', function (): void {
+        $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
+        $internal = Institution::factory()->for($this->tenant)->create();
+        $internal->types()->attach($vusaType);
+        $duty = Duty::factory()->for($internal)->create();
+        $this->user->duties()->attach($duty, ['start_date' => now()->subMonth(), 'end_date' => null]);
+
+        asUserWithInertia($this->user)
+            ->get(route('dashboard.atstovavimas'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('userInstitutions', function ($institutions) use ($internal): bool {
+                    $row = collect($institutions)->firstWhere('id', $internal->id);
+
+                    return $row !== null
+                        && $row['is_reportable'] === false
+                        && $row['activity_status'] === null;
+                }));
+    });
+
     test('an institution where the user serves as secretary is included in user institutions as secretary', function (): void {
         $secretariedInstitution = Institution::factory()->for($this->tenant)->create();
         $cadence = Cadence::factory()->create(['institution_id' => $secretariedInstitution->id]);

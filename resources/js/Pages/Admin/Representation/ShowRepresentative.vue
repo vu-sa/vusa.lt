@@ -37,7 +37,7 @@
                 {{ meetingLine(institution) }}
               </span>
             </span>
-            <StatusBadge :status="institutionActivityStatuses[institution.status]" />
+            <StatusBadge v-if="institution.status" :status="institutionActivityStatuses[institution.status]" />
           </li>
         </ul>
       </OverviewSection>

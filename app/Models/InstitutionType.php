@@ -13,6 +13,7 @@ use App\Models\Traits\HasTypeHierarchy;
 use App\Models\Traits\LogsModelActivity;
 use App\Services\InstitutionRelationService;
 use App\Services\InstitutionScopeResolver;
+use App\Services\RepStatisticsCache;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -89,6 +90,20 @@ class InstitutionType extends Model implements GuardsForceDelete
         static::saved(function (self $type): void {
             if ($type->wasChanged('extra_attributes') && ($type->getOriginal('extra_attributes')['meeting_kind'] ?? null) !== ($type->extra_attributes['meeting_kind'] ?? null)) {
                 RefreshMeetingTitles::dispatch($type->institutions()->pluck('institutions.id')->all());
+            }
+
+            $scopeChanged = $type->wasChanged('parent_id')
+                || ($type->wasChanged('extra_attributes') && ($type->getOriginal('extra_attributes')['governance_scope'] ?? null) !== ($type->extra_attributes['governance_scope'] ?? null));
+
+            if ($scopeChanged) {
+                RepStatisticsCache::invalidate();
+                $typeIds = $type->getDescendantsAndSelf()->pluck('id')->all();
+                dispatch(function () use ($typeIds): void {
+                    Institution::query()
+                        ->whereHas('types', fn ($query) => $query->whereIn('institution_types.id', $typeIds))
+                        ->withSearchableRelations()
+                        ->chunkById(100, fn ($institutions) => $institutions->searchable());
+                })->afterResponse();
             }
         });
         static::deleted($flush);

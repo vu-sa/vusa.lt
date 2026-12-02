@@ -79,9 +79,9 @@ atstovavimo rodikliai skaičiuojami tik tų organų institucijoms, kurie pažym�
 tarptautinis organas, nustato jos [tipas](/sistema/tipai). Atstovas skaičiuojamas, jei eina
 studento atstovo pareigas tokioje institucijoje. Po skaičiais rodoma, kurie organai skaičiuojami.
 
-Posėdžių laiko juostoje rodomos visos aktyvios institucijos, ir VU SA organai. Institucijos, kurių tipas
-[posėdžių nustatymuose](/sistema/nustatymai#posedziai) neįtraukiamas į rodiklius, taip pat rodomos
-laiko juostoje, bet neskaičiuojamos.
+Posėdžių laiko juostoje rodomos visos aktyvios institucijos, ir VU SA organai. Neatskaitomų organų
+institucijos laiko juostoje rodomos su visais savo posėdžiais, bet be periodiškumo juostelių aplink
+posėdžius ir neskaičiuojamos.
 
 ### Kurias institucijas matai laiko juostoje {#laiko-juosta}
 

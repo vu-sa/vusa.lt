@@ -25,6 +25,14 @@ class RepStatisticsScope
     }
 
     /**
+     * Whether the institution's governance scope is ticked in RepMetricSettings (active state aside).
+     */
+    public static function inCountedScope(Institution $institution): bool
+    {
+        return in_array(app(InstitutionScopeResolver::class)->forInstitution($institution), app(RepMetricSettings::class)->countedInstitutionScopes(), true);
+    }
+
+    /**
      * The in-memory twin of institutions() for an already loaded institution (tenant aside).
      */
     public static function counts(Institution $institution): bool
@@ -33,7 +41,7 @@ class RepStatisticsScope
             return false;
         }
 
-        return in_array(app(InstitutionScopeResolver::class)->forInstitution($institution), app(RepMetricSettings::class)->countedInstitutionScopes(), true);
+        return self::inCountedScope($institution);
     }
 
     /** @return Builder<User> */

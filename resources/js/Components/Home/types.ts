@@ -31,7 +31,7 @@ export interface HomeFollowedInstitution {
   is_active?: boolean;
   id: string;
   name: string;
-  activity_status: InstitutionActivityStatusName;
+  activity_status: InstitutionActivityStatusName | null;
 }
 
 export interface HomeFollowedInstitutions {

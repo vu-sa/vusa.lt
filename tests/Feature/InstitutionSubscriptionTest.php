@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\GetFollowedInstitutions;
+use App\Enums\InstitutionScope;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\InstitutionType;
@@ -39,6 +40,17 @@ describe('InstitutionSubscriptionService', function (): void {
         expect($followed['total'])->toBe(1)
             ->and($followed['items'][0]['id'])->toBe($this->institution->id)
             ->and($followed['items'][0]['activity_status'])->toBe('overdue');
+    });
+
+    test('followed institutions list omits activity status for non-reportable institutions', function (): void {
+        $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
+        $this->institution->types()->attach($vusaType);
+        $this->service->follow($this->user, $this->institution);
+
+        $followed = GetFollowedInstitutions::execute($this->user);
+
+        expect($followed['total'])->toBe(1)
+            ->and($followed['items'][0]['activity_status'])->toBeNull();
     });
 
     test('followed institutions list is limited but counts them all', function (): void {

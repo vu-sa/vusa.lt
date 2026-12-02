@@ -51,8 +51,8 @@
         v-for="institution in visible"
         :key="institution.id"
         :title="institution.name"
-        :icon="institutionStatusStyle(institution.activity_status.status).icon"
-        :tone="institutionStatusStyle(institution.activity_status.status).tone"
+        :icon="institutionStatusStyle(institution.is_reportable === false ? undefined : institution.activity_status.status).icon"
+        :tone="institutionStatusStyle(institution.is_reportable === false ? undefined : institution.activity_status.status).tone"
         indicator="check"
         :selected="isSelected(institution.id)"
         :disabled="bulkSelecting || (!isSelected(institution.id) && (selected.length >= 100 || !!rowState(institution.id)?.blocked))"
@@ -84,7 +84,7 @@ import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useActionWindow, type ActionWindowInstitutionRef } from '@/Composables/useActionWindow';
 import { useApi } from '@/Composables/useApi';
-import { describeInstitutionActivity } from '@/Components/Institutions/institutionActivity';
+import { describeInstitutionActivity, describeNonReportableInstitutionActivity } from '@/Components/Institutions/institutionActivity';
 import { EmptyState } from '@/Components/Patterns';
 import { useAdminCollectionSearch } from '@/Search/admin/Composables/useAdminCollectionSearch';
 import { Button } from '@/Components/ui/button';
@@ -107,6 +107,7 @@ interface Candidate extends ActionWindowInstitutionRef {
   name: string;
   tenant_id: number;
   tenant_shortname: string | null;
+  is_reportable?: boolean;
   activity_status: InstitutionActivityStatus;
 }
 
@@ -250,13 +251,19 @@ const missingMeetingsNote = (institution: Candidate): string | null => {
   return count > 0 ? $t('activity_requests.incomplete_meetings_count', { count: String(count) }) : null;
 };
 
+const describeActivity = (institution: Candidate): string => (
+  institution.is_reportable === false
+    ? describeNonReportableInstitutionActivity(institution.activity_status, dates)
+    : describeInstitutionActivity(institution.activity_status, dates)
+);
+
 const contextLine = (institution: Candidate): string => {
   const state = rowState(institution.id);
   const summary = state?.blocked
     ? null
     : (isMissingCampaign.value
-        ? (missingMeetingsNote(institution) ?? describeInstitutionActivity(institution.activity_status, dates))
-        : describeInstitutionActivity(institution.activity_status, dates));
+        ? (missingMeetingsNote(institution) ?? describeActivity(institution))
+        : describeActivity(institution));
   return [
     institution.tenant_shortname,
     summary,

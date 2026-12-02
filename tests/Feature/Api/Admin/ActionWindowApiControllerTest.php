@@ -49,7 +49,28 @@ test('it returns the caller institutions with their activity status', function (
     expect($institutions)->toHaveCount(1)
         ->and($institutions[0]['id'])->toBe((string) $this->institution->id)
         ->and($institutions[0]['name'])->toBe($this->institution->name)
+        ->and($institutions[0]['is_reportable'])->toBeTrue()
         ->and($institutions[0]['activity_status'])->toHaveKeys(['status', 'requires_action', 'priority']);
+});
+
+test('non-reportable institutions carry requires_action false and sort after reportable ones', function (): void {
+    $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
+    $internal = Institution::factory()->for($this->tenant)->create(['name' => ['lt' => 'AAA Valdyba', 'en' => 'AAA Board']]);
+    $internal->types()->attach($vusaType);
+    $duty = Duty::factory()->for($internal)->create();
+    $this->user->duties()->attach($duty, ['start_date' => now()->subMonth(), 'end_date' => null]);
+
+    $institutions = asUser($this->user)
+        ->getJson(route('api.v1.admin.actionWindow.context'))
+        ->assertOk()
+        ->json('data.institutions');
+
+    expect($institutions)->toHaveCount(2)
+        ->and($institutions[0]['id'])->toBe((string) $this->institution->id)
+        ->and($institutions[0]['is_reportable'])->toBeTrue()
+        ->and($institutions[1]['id'])->toBe((string) $internal->id)
+        ->and($institutions[1]['is_reportable'])->toBeFalse()
+        ->and($institutions[1]['activity_status']['requires_action'])->toBeFalse();
 });
 
 describe('meeting pattern', function (): void {

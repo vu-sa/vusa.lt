@@ -162,14 +162,14 @@ export function ganttInstitutionTypes(institution: AtstovavimasInstitution): Gan
 /**
  * Get display name for an institution, handling various name formats.
  */
-export function getInstitutionDisplayName(institution: AtstovavimasInstitution | any): string {
-  return String(
-    institution?.name?.lt
-    ?? institution?.name?.en
-    ?? institution?.name
-    ?? institution?.shortname
-    ?? institution?.id ?? '',
-  );
+export function getInstitutionDisplayName(institution: AtstovavimasInstitution | { name?: unknown; shortname?: unknown; id?: unknown } | null | undefined): string {
+  const name = institution?.name;
+  const translated = typeof name === 'object' && name !== null
+    ? (name as { lt?: unknown; en?: unknown }).lt ?? (name as { lt?: unknown; en?: unknown }).en
+    : name;
+  const shortname = institution && 'shortname' in institution ? institution.shortname : undefined;
+
+  return String(translated ?? shortname ?? institution?.id ?? '');
 }
 
 /**
@@ -206,7 +206,10 @@ export function buildInstitutionPeriodicityMap(
 ): Record<string, number> {
   const result: Record<string, number> = {};
   for (const inst of institutions) {
-    result[String(inst.id)] = (inst as any).meeting_periodicity_days ?? 30;
+    // Non-reportable bodies still show their meetings on the Gantt, without periodicity safety bands.
+    result[String(inst.id)] = inst.is_reportable === false || inst.in_summary === false
+      ? 0
+      : inst.meeting_periodicity_days ?? 30;
   }
   return result;
 }

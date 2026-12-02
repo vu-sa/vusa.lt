@@ -18,6 +18,7 @@
         <Link :href="route('institutions.show', institution.id)" prefetch :class="cn(ROW_LINK_CLASS, 'flex-col gap-0.5')">
           <span class="truncate font-semibold text-foreground">{{ institution.name }}</span>
           <StatusText
+            v-if="institution.is_active === false || institution.activity_status"
             :status="institution.is_active === false ? inactiveInstitutionStatus : institutionActivityStatuses[institution.activity_status as InstitutionActivityStatus]"
             class="text-xs"
           />

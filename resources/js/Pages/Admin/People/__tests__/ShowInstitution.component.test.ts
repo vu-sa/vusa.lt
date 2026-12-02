@@ -93,6 +93,7 @@ type WrapperProps = Partial<Institution> & {
   readOnly?: boolean;
   isOwn?: boolean;
   subscription?: PageProps['subscription'];
+  upcomingMeeting?: PageProps['upcomingMeeting'];
 };
 
 const baseInstitution: Institution = {
@@ -142,12 +143,13 @@ const institutionType = (title: string): Institution['types'][number] => ({
 });
 
 const createWrapper = (props: WrapperProps = {}) => {
-  const { can = {}, overview = {}, management = null, incompleteTasksCount = 0, readOnly = false, isOwn = true, subscription = null, ...institution } = props;
+  const { can = {}, overview = {}, management = null, incompleteTasksCount = 0, readOnly = false, isOwn = true, subscription = null, upcomingMeeting = null, ...institution } = props;
   const { activity_status, ...overviewFields } = overview;
 
   return mount(ShowInstitution, {
     props: {
       institution: { ...baseInstitution, ...institution },
+      upcomingMeeting,
       overview: {
         activity_status: activity_status === null ? null : { ...baseActivityStatus, ...activity_status },
         current_users: [],
@@ -603,5 +605,149 @@ describe('ShowInstitution.vue', () => {
 
     expect(wrapper.findComponent({ name: 'RecordPage' }).props('section')).toBe('overview');
     expect(router.reload).not.toHaveBeenCalled();
+  });
+
+  describe('status card permutations (reportable vs non-reportable)', () => {
+    const pastMeeting = {
+      id: 'm-past',
+      title: 'Posėdis',
+      start_time: '2025-10-01T10:00:00Z',
+      type: null,
+      agenda_items_count: 1,
+      vote_matches: 0,
+      vote_mismatches: 0,
+      incomplete_vote_data: 0,
+      has_protocol: false,
+      has_report: false,
+      can_discard: false,
+    };
+
+    const upcomingMeeting = {
+      ...pastMeeting,
+      id: 'm-next',
+      start_time: '2026-12-20T10:00:00Z',
+    };
+
+    it('P1: shows inactive operating status for any inactive institution regardless of reportable flag', () => {
+      for (const isReportable of [true, false]) {
+        const wrapper = createWrapper({ is_active: false, overview: { is_reportable: isReportable } });
+        const recordPage = wrapper.findComponent({ name: 'RecordPage' });
+
+        expect(recordPage.props('status')).toMatchObject({ label: 'Nebeveikianti institucija', role: 'neutral' });
+        expect(recordPage.props('statusDetail')).toBeNull();
+      }
+    });
+
+    it('P2: shows status-withheld card for a reportable institution when meetings are hidden', () => {
+      const wrapper = createWrapper({ overview: { is_reportable: true, activity_status: null } });
+      const recordPage = wrapper.findComponent({ name: 'RecordPage' });
+
+      expect(recordPage.props('status')).toMatchObject({ label: 'visak.institution_summary.status_withheld', role: 'neutral' });
+      expect(recordPage.props('statusDetail')).toBeNull();
+    });
+
+    it('P3: shows reportable warning states with their danger/attention role for a reportable institution', () => {
+      const wrapper = createWrapper({
+        overview: {
+          is_reportable: true,
+          recentMeetings: [pastMeeting],
+          activity_status: {
+            status: InstitutionActivityStatus.Overdue,
+            requires_action: true,
+            last_activity_type: 'meeting',
+            last_meeting_at: pastMeeting.start_time,
+          },
+        },
+      });
+      const recordPage = wrapper.findComponent({ name: 'RecordPage' });
+
+      expect(recordPage.props('status')).toMatchObject({ label: 'Vėluoja', role: 'danger' });
+      expect(recordPage.props('statusDetail')).toBe('visak.institution_summary.last_meeting_was');
+      expect(recordPage.props('statusDetailLink')).toMatchObject({ href: '/mocked/meetings.show' });
+    });
+
+    it('P4: omits the status card for a non-reportable institution when meetings are withheld', () => {
+      const wrapper = createWrapper({ overview: { is_reportable: false, activity_status: null } });
+      const recordPage = wrapper.findComponent({ name: 'RecordPage' });
+
+      expect(recordPage.props('status')).toBeUndefined();
+      expect(recordPage.props('statusDetail')).toBeNull();
+    });
+
+    it('P5: shows positive upcoming-meeting card (with optional check-in) linked to upcomingMeeting on a non-reportable institution', () => {
+      const wrapper = createWrapper({
+        upcomingMeeting,
+        overview: {
+          is_reportable: false,
+          activity_status: {
+            status: InstitutionActivityStatus.CoveredByUpcomingMeeting,
+            next_meeting_at: upcomingMeeting.start_time,
+            active_check_in_until: '2026-12-31',
+          },
+          meetings_count: 1,
+        },
+      });
+      const recordPage = wrapper.findComponent({ name: 'RecordPage' });
+
+      expect(recordPage.props('status')).toMatchObject({ role: 'info' });
+      expect(recordPage.props('statusDetail')).toContain('visak.institution_summary.scheduled_meeting');
+      expect(recordPage.props('statusDetail')).toContain('action_window.institution.check_in_until_short');
+      expect(recordPage.props('statusDetailLink')).toMatchObject({ href: '/mocked/meetings.show' });
+    });
+
+    it('P6: shows factual active check-in card on a non-reportable institution with no upcoming meeting', () => {
+      const wrapper = createWrapper({
+        overview: {
+          is_reportable: false,
+          activity_status: {
+            status: InstitutionActivityStatus.CoveredByCheckIn,
+            active_check_in_until: '2026-12-31',
+          },
+        },
+      });
+      const recordPage = wrapper.findComponent({ name: 'RecordPage' });
+
+      expect(recordPage.props('status')).toMatchObject({ role: 'info' });
+      expect(recordPage.props('statusDetail')).toBe('visak.institution_summary.no_meeting_until');
+      expect(recordPage.props('statusDetailLink')).toBeNull();
+    });
+
+    it.each([
+      ['overdue meeting', { status: InstitutionActivityStatus.Overdue, last_activity_type: 'meeting' as const }],
+      ['approaching meeting', { status: InstitutionActivityStatus.Approaching, last_activity_type: 'meeting' as const }],
+      ['ended check-in after past meeting', { status: InstitutionActivityStatus.RecentCheckIn, last_activity_type: 'check_in' as const, last_completed_check_in_at: '2026-11-25' }],
+    ])('P7: shows calm neutral last-meeting card linked to the meeting on a non-reportable institution (%s)', (_label, state) => {
+      const wrapper = createWrapper({
+        overview: {
+          is_reportable: false,
+          recentMeetings: [pastMeeting],
+          activity_status: {
+            ...state,
+            last_meeting_at: pastMeeting.start_time,
+          },
+        },
+      });
+      const recordPage = wrapper.findComponent({ name: 'RecordPage' });
+
+      expect(recordPage.props('status')).toMatchObject({ label: 'visak.institution_summary.status', role: 'neutral' });
+      expect(recordPage.props('statusDetail')).toBe('visak.institution_summary.last_meeting');
+      expect(recordPage.props('statusDetailLink')).toMatchObject({ href: '/mocked/meetings.show' });
+    });
+
+    it.each([
+      ['no activity', { status: InstitutionActivityStatus.NoActivity }],
+      ['ended check-in with no meetings', { status: InstitutionActivityStatus.RecentCheckIn, last_activity_type: 'check_in' as const, last_completed_check_in_at: '2026-11-25' }],
+    ])('P8: omits the status card on a non-reportable institution when there are no meetings (%s)', (_label, state) => {
+      const wrapper = createWrapper({
+        overview: {
+          is_reportable: false,
+          activity_status: state,
+        },
+      });
+      const recordPage = wrapper.findComponent({ name: 'RecordPage' });
+
+      expect(recordPage.props('status')).toBeUndefined();
+      expect(recordPage.props('statusDetail')).toBeNull();
+    });
   });
 });

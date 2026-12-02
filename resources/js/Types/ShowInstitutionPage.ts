@@ -116,6 +116,7 @@ export interface InstitutionActivityData {
 }
 
 export interface InstitutionOverviewData {
+  is_reportable?: boolean;
   activity_status: InstitutionActivityData | null;
   current_users: InstitutionMember[];
   recentMeetings: InstitutionPageMeeting[];
