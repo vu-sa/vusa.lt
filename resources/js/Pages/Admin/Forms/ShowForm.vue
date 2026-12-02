@@ -299,11 +299,20 @@ function fieldTypeLabel(type: string): string {
   return map[type] ?? type;
 }
 
+const resolveOptionSource = (formField: App.Entities.FormField): 'tenant' | 'institution' | null => {
+  if (!formField.use_model_options) return null;
+  if (formField.option_source === 'tenant' || formField.options_model === 'App\\Models\\Tenant') return 'tenant';
+  if (formField.option_source === 'institution' || formField.options_model === 'App\\Models\\Institution') return 'institution';
+  return null;
+};
+
 const getFieldOptions = (field: { key: string }): FieldOption[] | null => {
   const formField = props.form.form_fields.find(f => String(f.id) === field.key);
   if (!formField || formField.type !== 'enum') return null;
 
-  if (formField.use_model_options && formField.options_model === 'App\\Models\\Tenant') {
+  const optionSource = resolveOptionSource(formField);
+
+  if (optionSource === 'tenant') {
     const tenants = usePage().props.tenants || [];
     return tenants.map((tenant: { id: number; shortname: string }) => ({
       value: tenant.id,
@@ -311,7 +320,7 @@ const getFieldOptions = (field: { key: string }): FieldOption[] | null => {
     }));
   }
 
-  if (formField.use_model_options && formField.options_model === 'App\\Models\\Institution') {
+  if (optionSource === 'institution') {
     const institutions = props.institutions || [];
     return institutions.map(institution => ({
       value: institution.id,
@@ -390,13 +399,15 @@ const formatFieldValue = (field: { key?: string; id?: string | number; type?: st
 
     if (!formField) return String(value);
 
-    if (formField.use_model_options && formField.options_model === 'App\\Models\\Tenant') {
+    const optionSource = resolveOptionSource(formField);
+
+    if (optionSource === 'tenant') {
       const tenants = usePage().props.tenants || [];
       const tenant = tenants.find((t: { id: number; shortname: string }) => String(t.id) === String(value) || t.id === value);
       return tenant ? `${tenant.shortname} (ID: ${String(value)})` : `ID: ${String(value)}`;
     }
 
-    if (formField.use_model_options && formField.options_model === 'App\\Models\\Institution') {
+    if (optionSource === 'institution') {
       const institutions = props.institutions || [];
       const institution = institutions.find(i => String(i.id) === String(value) || i.id === value);
       return institution ? institution.name : `ID: ${String(value)}`;

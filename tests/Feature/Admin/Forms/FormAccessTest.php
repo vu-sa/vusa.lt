@@ -325,8 +325,8 @@ describe('registration export visibility', function (): void {
         $rows = new FormRegistrationsExport($this->memberForm, $user)->rows();
 
         expect(array_slice($rows, 1))->toBe([
-            [$visible->id, (string) $this->centralTenant->id],
-            [$laterVisible->id, (string) $this->centralTenant->id],
+            [$visible->id, $this->centralTenant->fullname],
+            [$laterVisible->id, $this->centralTenant->fullname],
         ]);
 
         asUser($user)
@@ -344,7 +344,9 @@ describe('registration export visibility', function (): void {
 
         $rows = new FormRegistrationsExport($this->studentRepForm, $user)->rows();
 
-        expect(array_column(array_slice($rows, 1), 0))->toBe([$visible->id]);
+        expect(array_slice($rows, 1))->toBe([
+            [$visible->id, $visibleInstitution->getTranslation('name', app()->getLocale())],
+        ]);
     });
 
     test('global readers and super administrators export member registrations from every tenant', function (bool $superAdmin): void {
@@ -359,7 +361,7 @@ describe('registration export visibility', function (): void {
             FieldResponse::factory()->for($registration)->for($this->memberTenantField, 'formField')->create([
                 'response' => ['value' => (string) $tenant->id],
             ]);
-            $registrations[] = [$registration->id, (string) $tenant->id];
+            $registrations[] = [$registration->id, $tenant->fullname];
         }
 
         $rows = new FormRegistrationsExport($this->memberForm, $user)->rows();
