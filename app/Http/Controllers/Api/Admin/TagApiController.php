@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\IndexTagRequest;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Tag;
+use App\Services\Tags\TagPresenter;
 use App\Services\TanstackTableService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -28,11 +29,18 @@ class TagApiController extends ApiController
         )->paginate($request->getPerPage());
 
         return $this->jsonSuccess([
-            'items' => $tags->getCollection()->map(fn (Tag $tag): array => $tag->toFullArray())->values(),
+            'items' => array_map(TagPresenter::row(...), $tags->items()),
             'total' => $tags->total(),
             'per_page' => $tags->perPage(),
             'current_page' => $tags->currentPage(),
             'last_page' => $tags->lastPage(),
         ]);
+    }
+
+    /** News, pages and events carrying the tag, for the tag sheet. */
+    #[Authorize('update', 'tag')]
+    public function usage(Tag $tag): JsonResponse
+    {
+        return $this->jsonSuccess(TagPresenter::usage($tag, request()->user()));
     }
 }

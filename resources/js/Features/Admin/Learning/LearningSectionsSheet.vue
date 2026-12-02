@@ -7,6 +7,10 @@
     :processing="form.processing || saving"
     :disabled
     :save-label="view === 'reorder' ? $t('Išsaugoti tvarką') : undefined"
+    v-model:locale="editLocale"
+    :available-locales="view === 'edit' ? ['lt', 'en'] : []"
+    :missing-locale-counts="{ en: missingEnglish ? 1 : 0 }"
+    :locale-note="editLocale === 'en' ? $t('learning_library.section_manager.editing_english') : undefined"
     @submit="submit"
   >
     <template v-if="view === 'list'" #footer>
@@ -85,26 +89,6 @@
 
     <!-- Edit -->
     <div v-else class="space-y-5" data-slot="section-editor">
-      <div class="flex flex-wrap items-center gap-3">
-        <div :class="segmentGroupClass" role="group" :aria-label="$t('Kalba')">
-          <button
-            v-for="loc in LOCALES"
-            :key="loc"
-            type="button"
-            :class="segmentVariants({ active: editLocale === loc })"
-            :aria-pressed="editLocale === loc"
-            :data-testid="`section-locale-${loc}`"
-            @click="editLocale = loc"
-          >
-            <LocaleFlag :locale="loc" />
-            <span>{{ loc.toUpperCase() }}</span>
-            <span v-if="loc === 'en' && missingEnglish" class="size-1.5 bg-status-attention" aria-hidden="true" />
-          </button>
-        </div>
-        <p v-if="editLocale === 'en'" class="flex items-center gap-1.5 text-xs font-medium text-status-attention">
-          <Languages class="size-3.5 shrink-0" aria-hidden="true" />{{ $t('learning_library.section_manager.editing_english') }}
-        </p>
-      </div>
       <FormFieldWrapper id="section-kind" :label="$t('learning_library.section_manager.kind')" :hint="kindLocked ? $t('learning_library.section_manager.kind_locked') : $t('learning_library.section_manager.kind_hint')" :error="form.errors.kind">
         <FormSegmentedControl v-model="kindModel" :options="kindOptions" :label="$t('learning_library.section_manager.kind')" :disabled="kindLocked" test-id-prefix="section-kind" />
       </FormFieldWrapper>
@@ -130,16 +114,15 @@
 import { computed, ref, watch } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { trans as $t, transChoice } from 'laravel-vue-i18n';
-import { ArrowDownUp, Languages, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { ArrowDownUp, Pencil, Plus, Trash2 } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import TenantSelectField from '@/Components/AdminForms/TenantSelectField.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import SortableRowList from '@/Components/Collection/SortableRowList.vue';
 import { ConfirmDialog, FormSegmentedControl, SheetForm } from '@/Components/Patterns';
-import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass, segmentGroupClass, segmentVariants } from '@/Components/ui/control';
+import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
 import { DatePicker } from '@/Components/ui/date-picker';
@@ -157,7 +140,6 @@ const props = defineProps<{
 }>();
 const open = defineModel<boolean>('open', { required: true });
 
-const LOCALES = ['lt', 'en'] as const;
 type View = 'list' | 'reorder' | 'edit';
 const view = ref<View>('list');
 const editingId = ref<string | null>(null);
@@ -250,7 +232,13 @@ function submit(): void {
 
 function destroy(): void {
   if (!deleting.value) return;
-  router.delete(route('knowledgeSections.destroy', deleting.value.id), { preserveScroll: true, onSuccess: () => { confirmOpen.value = false; deleting.value = null; } });
+  router.delete(route('knowledgeSections.destroy', deleting.value.id), {
+    preserveScroll: true,
+    onSuccess: () => {
+      confirmOpen.value = false;
+      deleting.value = null;
+    },
+  });
 }
 
 const sheetDescription = computed(() => {

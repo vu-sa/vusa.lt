@@ -39,7 +39,6 @@ const mountForm = (parent: StepParent, existing: GoalStep | null = null) => moun
   global: {
     stubs: {
       SheetForm: SheetFormStub,
-      MultiLocaleInput: { template: '<div />' },
       DatePicker: { template: '<div />' },
       MultiCollectionSelectDialog: { template: '<div><slot name="trigger" /></div>' },
     },

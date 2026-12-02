@@ -25,7 +25,6 @@ const mountForm = (category: { id: number; name: { lt: string; en: string }; des
   global: {
     stubs: {
       SheetForm: SheetFormStub,
-      MultiLocaleInput: { template: '<div />' },
     },
   },
 });

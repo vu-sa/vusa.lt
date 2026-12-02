@@ -131,6 +131,34 @@ export const EditSheet = meta.story({
   }),
 });
 
+/** Translatable fields follow one LT | EN switch, as on `FormPage`; the dot marks the language with gaps. */
+export const SheetWithLanguages = meta.story({
+  render: () => ({
+    components: { SheetForm, Input, Label },
+    setup() {
+      const locale = ref<'lt' | 'en'>('lt');
+      const name = ref({ lt: 'Stipendijos', en: '' });
+
+      return { locale, name };
+    },
+    template: `
+      <SheetForm
+        :open="true"
+        title="Redaguoti žymą"
+        v-model:locale="locale"
+        :available-locales="['lt', 'en']"
+        :missing-locale-counts="{ lt: name.lt ? 0 : 1, en: name.en ? 0 : 1 }"
+        :locale-note="locale === 'en' ? 'Redaguoji anglišką versiją.' : undefined"
+      >
+        <div class="space-y-2">
+          <Label for="story-tag-name">Pavadinimas</Label>
+          <Input id="story-tag-name" v-model="name[locale]" />
+        </div>
+      </SheetForm>
+    `,
+  }),
+});
+
 export const Confirm = meta.story({
   render: () => ({
     components: { ConfirmDialog },

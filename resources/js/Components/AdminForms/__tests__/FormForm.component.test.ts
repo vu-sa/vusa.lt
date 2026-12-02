@@ -56,16 +56,6 @@ describe('FormForm.vue', () => {
       },
       global: {
         stubs: {
-          // Sheet components: stubbed due to focus/teleport behavior in jsdom
-          Sheet: {
-            template: '<div v-if="open" class="card-modal"><slot /></div>',
-            props: ['open'],
-            emits: ['update:open'],
-          },
-          SheetContent: { template: '<div><slot /></div>' },
-          SheetHeader: { template: '<div><slot /></div>' },
-          SheetTitle: { template: '<div><slot /></div>' },
-          SheetDescription: { template: '<div><slot /></div>' },
           // Complex third-party components that may break in jsdom
           TiptapEditor: {
             template: '<textarea :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)"></textarea>',
@@ -77,7 +67,8 @@ describe('FormForm.vue', () => {
             emits: ['update:modelValue'],
           },
           FormFieldForm: {
-            template: '<form @submit.prevent="$emit(\'submit\', { id: \'new-id\', type: \'string\', label: { lt: \'New\' } })"><button type="submit">Submit Field</button></form>',
+            props: ['open'],
+            template: '<form v-if="open" class="card-modal" @submit.prevent="$emit(\'submit\', { id: \'new-id\', type: \'string\', label: { lt: \'New\' } })"><button type="submit">Submit Field</button></form>',
           },
           // Icons: stubbed to reduce noise and avoid auto-import complexity
           IFluentAdd24Filled: {
@@ -150,7 +141,6 @@ describe('FormForm.vue', () => {
 
       expect(vm.showFormFieldModal).toBe(true);
       expect(wrapper.find('.card-modal').exists()).toBe(true);
-      expect(wrapper.get('[data-testid="form-field-sheet"]').classes()).toContain('p-6');
     });
 
     it('does not allow adding fields when there are registrations', async () => {

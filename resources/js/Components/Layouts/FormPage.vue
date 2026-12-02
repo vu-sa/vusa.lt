@@ -98,42 +98,13 @@
       </p>
 
       <div v-if="availableLocales.length > 1 || $slots['locale-addon']" class="flex flex-wrap items-center gap-3 pt-2">
-        <div v-if="availableLocales.length > 1" :class="segmentGroupClass" role="group" :aria-label="$t('Kalba')">
-          <button
-            v-for="loc in availableLocales"
-            :key="loc"
-            type="button"
-            :class="segmentVariants({ active: currentLocale === loc })"
-            :aria-pressed="currentLocale === loc"
-            @click="setLocale(loc)"
-          >
-            <LocaleFlag :locale="loc" />
-            <span>{{ loc.toUpperCase() }}</span>
-            <span
-              v-if="missingLocaleCounts && missingLocaleCounts[loc]"
-              class="inline-block size-1.5 bg-destructive"
-              :title="$t('Trūksta vertimų')"
-            >
-              <span class="sr-only">{{ $t('Trūksta vertimų') }}</span>
-            </span>
-          </button>
-        </div>
-
-        <!-- Beside the switch, and holding its place while hidden, so switching language never
-             moves the form. -->
-        <div
+        <FormLocaleSwitch
           v-if="availableLocales.length > 1"
-          :class="[
-            'flex h-11 shrink-0 items-center gap-2 border px-3 text-xs font-medium pointer-coarse:h-12',
-            'border-status-attention-border bg-status-attention-surface text-status-attention',
-            !missingInCurrentLocale && 'invisible',
-          ]"
-          :aria-hidden="!missingInCurrentLocale"
-          data-testid="form-page-missing-locale"
-        >
-          <Languages class="size-3.5 shrink-0" />
-          <span>{{ $t('Šia kalba trūksta laukų (:count)', { count: String(missingInCurrentLocale || 0) }) }}</span>
-        </div>
+          :locale="currentLocale"
+          :available-locales
+          :missing-locale-counts
+          @update:locale="setLocale"
+        />
 
         <div v-if="$slots['locale-addon']" class="ms-auto flex flex-wrap items-center gap-3">
           <slot name="locale-addon" />
@@ -243,15 +214,14 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowLeft, ChevronDown, Eye, Languages, Loader2, Save } from '@lucide/vue';
+import { ArrowLeft, ChevronDown, Eye, Loader2, Save } from '@lucide/vue';
 import { useEventListener } from '@vueuse/core';
 import { computed, h, nextTick, onUnmounted, ref, useId, watch, type FunctionalComponent } from 'vue';
 
 import { preferredScrollBehavior } from '@/Composables/useAccessibilityPreferences';
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
-import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
+import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import { Button } from '@/Components/ui/button';
-import { segmentGroupClass, segmentVariants } from '@/Components/ui/control';
 import { SHELL_FORM_BAR_ID, SHELL_MOBILE_ACTIONS_ID, useShellFocus } from '@/Composables/useShellFocus';
 import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
 import FormRequiredNote from '@/Components/Patterns/FormRequiredNote.vue';
@@ -398,10 +368,6 @@ const currentLocale = computed(() => props.locale);
 const setLocale = (loc: 'lt' | 'en') => {
   emit('update:locale', loc);
 };
-
-const missingInCurrentLocale = computed(() => {
-  return props.missingLocaleCounts?.[currentLocale.value] ?? 0;
-});
 
 const hasErrors = computed(() => {
   return props.errors && Object.keys(props.errors).length > 0;

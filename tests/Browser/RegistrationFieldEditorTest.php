@@ -13,11 +13,11 @@ it('adds and saves a registration field using native sheet controls', function (
     $page = loginAsAdmin($user, "/mano/forms/{$form->id}/edit", 1440, 900);
     waitForInertiaRender($page, '[data-testid=add-form-field]');
     $page->click('[data-testid=add-form-field]');
-    $page->type('[data-testid=form-field-label] input', 'Kontaktinis el. paštas');
+    $page->type('#form-field-label', 'Kontaktinis el. paštas');
     $page->select('select#type', 'string')->select('select#subtype', 'email');
 
-    $page->click('[data-testid=form-field-sheet] button:has-text("Pateikti")');
-    $page->assertMissing('[data-testid=form-field-sheet]');
+    $page->click('[data-slot=sheet-form] button[type=submit]');
+    $page->assertMissing('[data-slot=sheet-form]');
     waitForInertiaRender($page, '[role=status]:has-text("Neišsaugota")');
     $page->click('[data-testid=form-page-save]');
     waitForInertiaRender($page, '[role=status]:has-text("Visi pakeitimai išsaugoti")');

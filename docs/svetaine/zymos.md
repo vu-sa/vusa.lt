@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Žymos
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-03
 tests:
   - resources/js/Pages/Admin/Content/__tests__/IndexTag.component.test.ts
   - tests/Browser/AdminCollectionPagesTest.php
@@ -9,6 +9,7 @@ tests:
   - tests/Feature/Admin/Content/TagControllerTest.php
   - tests/Feature/Admin/Content/PolymorphicTaggingTest.php
   - tests/Feature/Admin/Content/NewsTagsTest.php
+  - tests/Feature/Api/Admin/TagApiControllerTest.php
 ---
 
 # Žymos
@@ -61,13 +62,22 @@ Sąraše (`/mano/tags`) pateikiamos visos sistemos žymos:
 
 ### Naujos žymos kūrimas
 
-Puslapio viršuje spausk **Nauja žyma** (arba eik adresu `/mano/tags/create`):
+Puslapio viršuje spausk **Nauja žyma** (arba eik adresu `/mano/tags/create`). Žyma kuriama šoniniame lange virš sąrašo:
 
-1. **Pavadinimas** – įrašyk žymos pavadinimą lietuvių ir anglų kalbomis.
-2. **Alias** – įrašyk unikalų URL trumpinį mažosiomis raidėmis (pvz., `atstovavimas`).
-3. **Aprašymas** – neprivalomas temos paaiškinimas lietuvių ir anglų kalbomis (rodomas temos puslapio viršuje su formatavimu – paryškinimais, nuorodomis, sąrašais). Redaktorius matomas ir kuriant žymą, ir redaguojant žymą be aprašymo.
-4. **Temos puslapis** – pažymėk varnelę, jei nori, kad žyma turėtų viešą temos puslapį `/tema/{alias}`.
-5. Spausk **Išsaugoti**.
+1. Lango viršuje esančiu **LT | EN** jungikliu pasirink kalbą – pavadinimas ir aprašymas rodomi ta kalba. Taškas ant kalbos mygtuko rodo, kad toje kalboje dar trūksta teksto.
+2. **Pavadinimas** – įrašyk žymos pavadinimą lietuvių ir anglų kalbomis.
+3. **Alias** – įrašyk unikalų URL trumpinį mažosiomis raidėmis (pvz., `atstovavimas`).
+4. **Aprašymas** – neprivalomas temos paaiškinimas (rodomas temos puslapio viršuje su formatavimu – paryškinimais, nuorodomis, sąrašais).
+5. **Teminė žyma** – pažymėk varnelę, jei nori, kad žyma turėtų viešą temos puslapį `/tema/{alias}`.
+6. Spausk **Išsaugoti**. Jei kurioje nors kalboje yra klaida, langas persijungia į tą kalbą.
+
+### Kur žyma naudojama {#naudojimas}
+
+<ChangelogNote date="2026-12-03" title="Žymos naudojimas ir temos puslapio nuoroda">
+
+Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujienas, puslapius ir renginius su šia žyma – naujausi viršuje, iki 20 kiekvienos rūšies, o likusių skaičius parašytas po sąrašu. Įrašus, kuriuos gali redaguoti, atveri paspaudęs jų pavadinimą. Jei išsaugota žyma yra teminė, šalia varnelės **Teminė žyma** yra nuoroda, atverianti temos puslapį naujame skirtuke.
+
+</ChangelogNote>
 
 ### Žymų sujungimas
 
@@ -78,7 +88,7 @@ Puslapio viršuje spausk **Nauja žyma** (arba eik adresu `/mano/tags/create`):
 
 ### Redagavimas ir šalinimas
 
-- Norėdamas pakeisti žymos pavadinimą ar įjungti temos puslapį, sąraše paspausk žymos pavadinimo arba pasirink **Redaguoti**.
+- Norėdamas pakeisti žymos pavadinimą ar įjungti temos puslapį, sąraše paspausk žymos pavadinimą arba pasirink **Redaguoti** – žyma atsiveria tame pačiame šoniniame lange. Senos nuorodos į žymos redagavimo puslapį (pvz., iš failo naudojimo sąrašo) atveria tą patį langą.
 - Meniu **⋯ → Ištrinti** žyma iškart perkeliama į šiukšlinę, be papildomo patvirtinimo. Pranešime paspaudęs **Atšaukti**, ją atkuri. Sėkmingai ištrynus, sąrašas ir rastų žymų skaičius atnaujinami.
 - Šiukšlinėje žymas galima atkurti arba ištrinti visam laikui.
 
@@ -116,7 +126,7 @@ Puslapio viršuje spausk **Nauja žyma** (arba eik adresu `/mano/tags/create`):
 
 - Modelis: `App\Models\Tag`, naudojantis `SoftDeletes` ir Spatie translatable (`name`, `description`).
 - Polimorfinis ryšys: realizuotas per `Illuminate\Database\Eloquent\Relations\MorphToMany` (`taggables` lentelėje).
-- Valdiklis: `App\Http\Controllers\Admin\TagController`.
+- Valdiklis: `App\Http\Controllers\Admin\TagController`; sąrašo eilutes ir naudojimo sąrašą sudaro `App\Services\Tags\TagPresenter`, o naudojimą pateikia `GET /api/v1/admin/tags/{tag}/usage` (`TagApiController::usage()`, reikia `tags.update.*`).
 - Žymų sujungimas: valdiklio metodas `processMergeTags()` perkelia ryšius iš `merged_tag_ids` į `target_tag_id` ir atlieka `delete()` prijungtoms žymoms.
 - Viešasis temos puslapis: maršrutas `/tema/{alias}` atvaizduojamas per `App\Http\Controllers\Public\PublicPageController::topic()`.
 

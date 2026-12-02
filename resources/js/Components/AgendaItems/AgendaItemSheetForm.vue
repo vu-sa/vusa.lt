@@ -8,31 +8,14 @@
     :processing="form.processing"
     :dirty
     :initial-focus="focusField ? FIELD_IDS[focusField] : undefined"
+    v-model:locale="locale"
+    :available-locales="['lt', 'en']"
+    :missing-locale-counts
+    :locale-note="locale === 'en' ? $t('meetings.agenda.editing_english') : undefined"
     @update:open="emit('update:open', $event)"
     @cancel="load"
     @submit="save"
   >
-    <div class="flex flex-wrap items-center gap-3">
-      <div :class="segmentGroupClass" role="group" :aria-label="$t('Kalba')">
-        <button
-          v-for="loc in LOCALES"
-          :key="loc"
-          type="button"
-          :class="segmentVariants({ active: locale === loc })"
-          :aria-pressed="locale === loc"
-          :data-testid="`agenda-item-locale-${loc}`"
-          @click="locale = loc"
-        >
-          <LocaleFlag :locale="loc" />
-          <span>{{ loc.toUpperCase() }}</span>
-        </button>
-      </div>
-      <p v-if="locale === 'en'" class="flex items-center gap-1.5 text-xs font-medium text-status-attention">
-        <Languages class="size-3.5 shrink-0" />
-        {{ $t('meetings.agenda.editing_english') }}
-      </p>
-    </div>
-
     <FormFieldWrapper id="agenda-item-title" :label="$t('meetings.item.title_label')" :error="titleError" required>
       <Textarea
         id="agenda-item-title"
@@ -167,16 +150,15 @@
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import type { InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ChevronDown, Languages, Trash2 } from '@lucide/vue';
+import { ChevronDown, Trash2 } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { agendaItemTypeOptions, applyAgendaItemType, type AgendaItemType } from '@/Components/AgendaItems/agendaItemTypes';
 import { FormSegmentedControl, SheetForm } from '@/Components/Patterns';
-import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
-import { fieldSurfaceClass, segmentGroupClass, segmentVariants } from '@/Components/ui/control';
+import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Textarea } from '@/Components/ui/textarea';
 import { TimePicker, type TimeValue } from '@/Components/ui/time-picker';
 import type { AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
@@ -216,7 +198,6 @@ const emit = defineEmits<{
   'delete': [];
 }>();
 
-const LOCALES = ['lt', 'en'] as const;
 const FIELD_IDS = {
   description: 'agenda-item-description',
   student_position: 'agenda-item-student-position',
@@ -267,6 +248,11 @@ watch(() => props.open, (open) => {
 });
 
 const dirty = computed(() => JSON.stringify(draft) !== baseline.value);
+
+const missingLocaleCounts = computed(() => ({
+  lt: draft.title.lt?.trim() ? 0 : 1,
+  en: draft.title.en?.trim() ? 0 : 1,
+}));
 
 const titleError = computed(() => props.form.errors[`title.${locale.value}` as keyof typeof props.form.errors]
   ?? props.form.errors.title);
