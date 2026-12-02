@@ -148,7 +148,7 @@ class AgendaItemController extends AdminController
                 'votes' => $agendaItem->votes->map->toFullArray()->all(),
             ],
             'siblingAgendaItems' => $siblingAgendaItems,
-            'commentsCount' => (int) ($meeting->agendaItems->firstWhere('id', $agendaItem->id)?->comments_count ?? 0),
+            'commentsCount' => (int) ($meeting->agendaItems->firstWhere('id', $agendaItem->id)->comments_count ?? 0),
             'problems' => ProblemSummaryResource::collection(
                 $agendaItem->problems()->with(['tenant:id,shortname', 'responsibleUser:id,name'])->orderByDesc('occurred_at')->get()
             )->resolve(),

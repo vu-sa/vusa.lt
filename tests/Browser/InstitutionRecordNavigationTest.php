@@ -78,7 +78,7 @@ it('keeps institution sections reachable on phones and desktops', function (): v
     $page->page()->locator('[data-slot="sortable-row-list"] li:nth-child(1) .handle')->dragTo($page->page()->locator('[data-slot="sortable-row-list"] li:nth-child(3) .handle'), ['steps' => 20]);
     $page->assertScript("document.querySelector('[data-slot=sortable-row-list] a').href !== ".json_encode($before));
     $page->click('[data-slot="institution-duties-section"] button:has-text("Atšaukti")');
-    $page->click('[data-slot="record-facts"] button[data-slot="users-avatar-group"]');
-    $page->assertVisible('[data-slot="users-avatar-group-popover"]');
+    $page->click('[id^="record-panel-"][id$="-duties"] [data-slot="duty-holders-trigger"]:has-text("Užima 9")');
+    $page->assertVisible('[data-slot="duty-holders-popover"]');
     $page->assertNoJavaScriptErrors();
 });
