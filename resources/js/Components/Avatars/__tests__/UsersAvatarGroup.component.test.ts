@@ -180,6 +180,20 @@ describe('UsersAvatarGroup', () => {
     expect(content.findAllComponents(UserPopover)).toHaveLength(0);
   });
 
+  it('lets the caller replace the popover heading, given how many it lists', () => {
+    vi.mocked(usePage).mockReturnValue(adminPage());
+
+    const wrapper = mount(UsersAvatarGroup, {
+      props: { users: makeUsers(3), expandable: true, popoverTitle: 'Hidden title' },
+      slots: { 'popover-title': '<template #popover-title="{ count }"><span data-test="heading">♥ {{ count }}</span></template>' },
+      global: { stubs: { ...commonStubs, ...popoverStubs, ...hoverCardStubs } },
+    });
+
+    const content = wrapper.get('.popover-content');
+    expect(content.get('[data-test="heading"]').text()).toBe('♥ 3');
+    expect(content.text()).not.toContain('Hidden title');
+  });
+
   describe('opening on hover', () => {
     const pointer = (type: string, pointerType: string) => Object.assign(new Event(type), { pointerType });
     const mountGroup = () => {

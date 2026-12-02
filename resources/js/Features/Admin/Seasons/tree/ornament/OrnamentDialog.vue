@@ -167,11 +167,15 @@
                 :max="3"
                 size="xs"
                 expandable
-                :popover-title="$t('season.tree.hearts_from')"
                 :trigger-label="$t('season.tree.hearts_show_who')"
                 trigger-slot="ornament-heart-givers"
                 popover-slot="ornament-heart-givers-list"
               >
+                <template #popover-title="{ count }">
+                  <span class="inline-flex items-center gap-1.5 tabular-nums">
+                    <Heart class="size-3.5 fill-brand text-brand" aria-hidden="true" />{{ count }}
+                  </span>
+                </template>
                 <template #trigger-suffix>
                   <span class="min-w-0 truncate text-xs">{{ heartGiverNames }}</span>
                 </template>

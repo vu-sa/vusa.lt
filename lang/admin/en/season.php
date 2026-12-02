@@ -75,7 +75,6 @@ return [
         'open' => 'One tree shared by all of VU SR. Soon you can hang your own ornament.',
         'heart_add' => 'Leave a heart',
         'heart_remove' => 'Remove your heart',
-        'hearts_from' => 'Hearts from',
         'hearts_show_who' => 'Show who left hearts',
         'hearts_two' => ':first and :second',
         'hearts_more' => ':first, :second and :count more',

@@ -35,7 +35,9 @@
     </PopoverTrigger>
     <PopoverContent class="w-[min(24rem,calc(100vw-2rem))] p-0" align="end" :data-slot="popoverSlot" v-on="contentListeners">
       <p class="border-b border-border px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-        {{ popoverTitle ?? $t('Naudotojai') }} · {{ users.length }}
+        <slot name="popover-title" :count="users.length">
+          {{ popoverTitle ?? $t('Naudotojai') }} · {{ users.length }}
+        </slot>
       </p>
       <ul v-if="users.length" class="max-h-72 divide-y divide-border/60 overflow-y-auto overscroll-contain">
         <li
@@ -97,7 +99,9 @@
         </PopoverTrigger>
         <PopoverContent class="w-[min(24rem,calc(100vw-2rem))] p-0" align="end" :data-slot="popoverSlot" v-on="contentListeners">
           <p class="border-b border-border px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-            {{ popoverTitle ?? $t('Other users') }} · {{ hiddenUsers.length }}
+            <slot name="popover-title" :count="hiddenUsers.length">
+              {{ popoverTitle ?? $t('Other users') }} · {{ hiddenUsers.length }}
+            </slot>
           </p>
           <ul class="max-h-72 divide-y divide-border/60 overflow-y-auto overscroll-contain">
             <li
@@ -174,6 +178,8 @@ defineSlots<{
   'trigger-suffix'?: () => unknown;
   'user-additional-info'?: (props: { user: T }) => unknown;
   'user-actions'?: (props: { user: T }) => unknown;
+  /** Replaces the popover's heading; `count` is the number listed below it. */
+  'popover-title'?: (props: { count: number }) => unknown;
   'popover-empty'?: () => unknown;
   'popover-footer'?: () => unknown;
 }>();
