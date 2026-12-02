@@ -24,8 +24,16 @@
     </template>
     <template v-if="permissions.can_assign" #fact-assignee>
       <Select :model-value="supportRequest.assignedTo?.id ?? 'unassigned'" @update:model-value="assign">
-        <SelectTrigger class="h-auto min-h-8 w-full py-1 pointer-coarse:min-h-11 [&>span]:whitespace-normal" :aria-label="$t('Priskirta')"><SelectValue /></SelectTrigger>
-        <SelectContent><SelectItem value="unassigned">{{ $t('Nepriskirta') }}</SelectItem><SelectItem v-for="assignee in assignees ?? []" :key="assignee.id" :value="assignee.id">{{ assignee.name }}</SelectItem></SelectContent>
+        <SelectTrigger class="h-auto min-h-8 w-full py-1 pointer-coarse:min-h-11 [&>span]:whitespace-normal" :aria-label="$t('Priskirta')">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="unassigned">
+            {{ $t('Nepriskirta') }}
+          </SelectItem><SelectItem v-for="assignee in assignees ?? []" :key="assignee.id" :value="assignee.id">
+            {{ assignee.name }}
+          </SelectItem>
+        </SelectContent>
       </Select>
     </template>
     <template #description>

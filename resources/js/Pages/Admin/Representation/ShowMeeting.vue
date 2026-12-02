@@ -8,7 +8,7 @@
     :eyebrow="meeting.type_label ?? undefined"
     :eyebrow-icon="meeting.type ? meetingTypeIcons[meeting.type] : undefined"
     :status="meetingStatus"
-    :status-detail="statusDetail"
+    :status-detail
     :facts="recordFacts"
     facts-density="compact"
     :sections="tabs"
@@ -22,7 +22,9 @@
 
     <template #title>
       {{ titleParts.before }}
-      <Link v-if="titleParts.institution && !readOnly" :href="route('institutions.show', titleParts.institution.id)" :class="INSTITUTION_LINK_CLASS">{{ titleParts.institution.name }}</Link>
+      <Link v-if="titleParts.institution && !readOnly" :href="route('institutions.show', titleParts.institution.id)" :class="INSTITUTION_LINK_CLASS">
+        {{ titleParts.institution.name }}
+      </Link>
       <template v-else-if="titleParts.institution">
         {{ titleParts.institution.name }}
       </template>

@@ -62,13 +62,7 @@ class AgendaItemPresenter
 
     private static function hasTranslation(AgendaItem $item, string $field): bool
     {
-        foreach ($item->getTranslations($field) as $value) {
-            if (is_string($value) && trim($value) !== '') {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($item->getTranslations($field), fn ($value) => is_string($value) && trim($value) !== '');
     }
 
     public static function canRead(AgendaItem $item, ?User $user): bool

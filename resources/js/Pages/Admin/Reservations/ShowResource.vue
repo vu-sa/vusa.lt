@@ -130,12 +130,18 @@
         <ReservationInfoCard data-slot="resource-details-aside">
           <dl class="space-y-2.5 px-4 py-3 text-sm">
             <div v-for="detail in details" :key="detail.label" class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-3">
-              <dt class="text-muted-foreground">{{ detail.label }}</dt>
-              <dd class="font-medium wrap-anywhere">{{ detail.value }}</dd>
+              <dt class="text-muted-foreground">
+                {{ detail.label }}
+              </dt>
+              <dd class="font-medium wrap-anywhere">
+                {{ detail.value }}
+              </dd>
             </div>
           </dl>
           <div class="space-y-1.5 px-4 py-3">
-            <p class="text-sm font-medium">{{ $t('reservations.resource.managers') }}</p>
+            <p class="text-sm font-medium">
+              {{ $t('reservations.resource.managers') }}
+            </p>
             <ResourceManagers :managers hide-label />
           </div>
         </ReservationInfoCard>
