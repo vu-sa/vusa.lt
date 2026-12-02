@@ -1,5 +1,5 @@
 <template>
-  <DiscussionPanel :commentable-type :commentable-id :mentionables-key />
+  <DiscussionPanel :commentable-type :commentable-id :mentionables-key @cancel-empty="emit('cancelEmpty')" />
 </template>
 
 <script setup lang="ts">
@@ -11,4 +11,6 @@ defineProps<{
   /** Changes when the parent's people change, so the @mention list is refetched without a reload. */
   mentionablesKey?: string;
 }>();
+
+const emit = defineEmits<{ cancelEmpty: [] }>();
 </script>

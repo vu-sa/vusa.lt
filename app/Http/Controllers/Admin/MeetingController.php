@@ -239,6 +239,8 @@ class MeetingController extends AdminController
             'recordNavigation' => fn () => $readOnly() || $primaryInstitution() === null ? null : $this->institutionMeetingNavigation($loadMeeting(), $primaryInstitution()),
             'tasks' => Inertia::optional(fn () => $readOnly() ? [] : MeetingPanelPresenter::tasks($meeting)),
             'incompleteTasksCount' => fn () => $readOnly() ? 0 : $meeting->tasks()->whereNull('completed_at')->count(),
+            // Without comments the thread waits behind „Pridėti komentarą“.
+            'commentsCount' => fn (): int => $readOnly() ? 0 : $meeting->comments()->notErased()->count(),
             // A linked document that is not published reaches only those who may decide on it.
             'documents' => Inertia::optional(fn () => $readOnly() ? [] : MeetingPanelPresenter::documents($meeting, request()->user())),
             'pendingDocuments' => Inertia::optional(fn () => $readOnly() ? [] : MeetingPanelPresenter::pendingDocuments($meeting, request()->user())),

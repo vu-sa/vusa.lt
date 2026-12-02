@@ -93,6 +93,17 @@ describe('RecordPage', () => {
     expect(labels.slice(0, 2)).toEqual(['Papildyti', 'Įkelti protokolą']);
   });
 
+  it('pins the phone controls under the title when the record has no identity', () => {
+    const wrapper = mount(RecordPage, {
+      props: { title: 'Senatas', entityType: 'institution', primaryAction: { key: 'edit', label: 'Redaguoti' } },
+      global: { stubs: commonStubs },
+    });
+
+    // The grid's first row is empty without an identity; an auto-placed group would land there, above the title.
+    expect(wrapper.get('h1').classes()).toContain('row-start-3');
+    expect(wrapper.get('[data-slot="record-controls"]').classes()).toContain('row-start-6');
+  });
+
   it('can name its steps and additions under the facts instead of beside the title', () => {
     const wrapper = mount(RecordPage, {
       props: {

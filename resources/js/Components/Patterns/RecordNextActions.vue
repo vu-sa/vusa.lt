@@ -1,7 +1,7 @@
 <template>
   <!-- Strip: every step and addition named, in a row of its own. Solid: a step; dashed: an optional addition. -->
-  <ul v-if="layout === 'strip' && (actions.length || additions.length || $slots.default)" class="flex flex-wrap items-center gap-2" data-slot="record-next-action-list">
-    <li v-for="action in actions" :key="action.key">
+  <ul v-if="layout === 'strip' && (steps.length || additions.length || $slots.default)" class="flex flex-wrap items-center gap-2" data-slot="record-next-action-list">
+    <li v-for="action in steps" :key="action.key">
       <Button
         variant="outline"
         size="sm"
@@ -23,7 +23,7 @@
     <li v-if="$slots.default">
       <slot />
     </li>
-    <li v-if="(actions.length || $slots.default) && additions.length" aria-hidden="true" class="mx-1 h-6 w-px bg-border" data-slot="record-next-action-separator" />
+    <li v-if="(steps.length || $slots.default) && additions.length" aria-hidden="true" class="mx-1 h-6 w-px bg-border" data-slot="record-next-action-separator" />
     <li v-for="addition in additions" :key="addition.key">
       <FillActionButton :label="addition.label" :icon="addition.icon" :data-testid="`record-fill-action-${addition.key}`" @click="addition.run()" />
     </li>
@@ -31,7 +31,7 @@
 
   <template v-else-if="layout === 'inline'">
     <Button
-      v-for="action in actions"
+      v-for="action in steps"
       :key="action.key"
       variant="outline"
       voice="sentence"
@@ -99,10 +99,13 @@ const props = withDefaults(defineProps<{
   fill?: RecordNextAction[];
   /** `inline` sits in the title's action bar; `strip` is a row of its own. */
   layout?: 'inline' | 'strip';
+  /** Splits the row where a page names its steps and its additions in different places. */
+  only?: 'steps' | 'additions';
 }>(), {
   actions: () => [],
   fill: () => [],
   layout: 'inline',
+  only: undefined,
 });
 
 defineSlots<{
@@ -113,8 +116,11 @@ defineSlots<{
 // Empty `OverviewSection`s register here; one without an action (a viewer who cannot fill it) is left out.
 const registry = inject(OVERVIEW_STATUS_KEY, null);
 
-const additions = computed<RecordNextAction[]>(() => [
-  ...props.fill,
-  ...[...(registry?.entries ?? [])].flatMap(([key, { action }]) => (action ? [{ key, ...action }] : [])),
-]);
+const steps = computed(() => (props.only === 'additions' ? [] : props.actions));
+const additions = computed<RecordNextAction[]>(() => (props.only === 'steps'
+  ? []
+  : [
+      ...props.fill,
+      ...[...(registry?.entries ?? [])].flatMap(([key, { action }]) => (action ? [{ key, ...action }] : [])),
+    ]));
 </script>

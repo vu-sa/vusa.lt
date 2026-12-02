@@ -62,9 +62,10 @@ savo puslapį `/mano/agendaItems/{id}`.
 ## Kaip tai veikia
 
 Neužpildytas aprašymas, studentų pozicija, susijusios problemos, tikslai ar komentarai (kai jų dar nėra) nerodomi kaip atskiri
-skyriai. Juos galima pridėti punktyriniais mygtukais virš klausimo turinio (vienoje eilėje su atstovų pastabomis), pvz., „Pridėti aprašymą“, „Pridėti komentarą“
-ar „Susieti problemą“. Paspaudus atsiveria
-redagavimo langas su tuo lauku, susiejimo langas arba komentarų skiltis. Kas klausimo redaguoti negali, tuščių redagavimo skyrių nemato.
+skyriai. Juos galima pridėti punktyriniais mygtukais klausimo turinio pabaigoje, po balsavimo, aprašymo, pozicijos ir problemų, pvz., „Pridėti aprašymą“, „Pridėti komentarą“
+ar „Susieti problemą“. Tipo pasirinkimas ir telefone atstovų pastabos lieka turinio viršuje. Paspaudus atsiveria
+redagavimo langas su tuo lauku, susiejimo langas arba komentarų skiltis. Jei komentaro neparašius paspaudžiama „Atšaukti“,
+tuščia komentarų skiltis vėl pasislepia už mygtuko. Kas klausimo redaguoti negali, tuščių redagavimo skyrių nemato.
 Susiję tikslai matomi tik bandomojoje tikslų funkcijoje.
 
 ### Matomumas: Rodoma tik ViSAK {#matomumas}

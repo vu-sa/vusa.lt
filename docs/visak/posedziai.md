@@ -214,6 +214,8 @@ darbotvarkės gale. Kaip pildyti punktus, aprašyta puslapyje
   neišsaugojęs pakeitimų, sistema paprašo patvirtinti. Aprašymą gali įrašyti lietuviškai ir angliškai.
 - **Kiti institucijos posėdžiai** – rodyklėmis po posėdžio data ir laiku pereiti prie ankstesnio ar kito tos pačios
   institucijos posėdžio. Užvedus pelę ant rodyklės, rodoma to posėdžio data ir laikas.
+- **Pridėti komentarą** – kol posėdis neturi komentarų, komentarų skiltis nerodoma; šis punktyrinis mygtukas
+  ją atveria po darbotvarke. Paspaudus „Atšaukti“ nieko neparašius, skiltis vėl pasislepia.
 - **Paskelbti kalendoriuje** (tik VU SA dariniams) – sukuriamas kalendoriaus įrašo juodraštis su
   posėdžio data ir padaliniu arba susiejamas jau esamas įrašas. Posėdį kalendoriuje galima
   paskelbti tik kartą. Pakeitus posėdžio laiką, įrašas pasislenka kartu; atsiejus – įrašas lieka.

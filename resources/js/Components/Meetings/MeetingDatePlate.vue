@@ -1,6 +1,6 @@
 <template>
   <div
-    :class="['flex shrink-0 flex-col gap-1.5 text-center', navigation || time ? 'w-20 pointer-coarse:w-[5.875rem] sm:w-28 sm:pointer-coarse:w-28' : 'w-16']"
+    :class="['flex shrink-0 flex-col gap-1.5 text-center', navigation || time ? 'w-28' : 'w-16']"
     data-slot="meeting-date-plate"
   >
     <time :datetime="date.toISOString()" :class="['relative grid h-16 border border-border bg-card', time && 'grid-cols-2']">

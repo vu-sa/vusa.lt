@@ -23,7 +23,7 @@ const stubs = {
   AgendaItemSheetForm: { name: 'AgendaItemSheetForm', props: ['open', 'form', 'canDelete', 'defaultStartTime', 'focusField'], template: '<div data-testid="sheet" :data-open="open" />' },
   AgendaItemTypeDialog: { name: 'AgendaItemTypeDialog', props: ['open', 'form'], template: '<div data-testid="type-dialog" :data-open="open" />' },
   AgendaItemVotesSheetForm: { name: 'AgendaItemVotesSheetForm', props: ['open', 'form'], template: '<div data-testid="votes-sheet" :data-open="open" />' },
-  RecordActivity: { template: '<div data-testid="activity" />' },
+  RecordActivity: { name: 'RecordActivity', emits: ['cancelEmpty'], template: '<div data-testid="activity" />' },
   AdminVotingHelpButton: { template: '<div />' },
   TimePicker: { props: ['modelValue'], template: '<div />' },
 };
@@ -81,7 +81,7 @@ const createWrapper = (props: Record<string, unknown> = {}) =>
   });
 
 describe('ShowAgendaItem.vue', () => {
-  it('names every empty part in the row under the facts, each opening its editor', async () => {
+  it('names every empty part at the end of the item, each opening its editor', async () => {
     const wrapper = createWrapper({
       agendaItem: { ...baseAgendaItem, description: { lt: '', en: '' } },
       goalsExperiment: true,
@@ -111,6 +111,11 @@ describe('ShowAgendaItem.vue', () => {
     expect(wrapper.find('[data-testid="activity"]').exists()).toBe(true);
     expect(wrapper.findAll('[data-testid^="record-fill-action-"]').map(button => button.text())).not.toContain('Pridėti komentarą');
 
+    wrapper.findComponent({ name: 'RecordActivity' }).vm.$emit('cancelEmpty');
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-testid="activity"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="record-fill-action-comment"]').exists()).toBe(true);
+
     await action('meetings.item.description_add').trigger('click');
     expect(sheet().props('open')).toBe(true);
     expect(sheet().props('focusField')).toBe('description');
@@ -127,6 +132,21 @@ describe('ShowAgendaItem.vue', () => {
 
     await action('goals.agenda_item.link').trigger('click');
     expect(wrapper.findComponent({ name: 'AgendaItemGoalsPanel' }).findComponent({ name: 'SheetForm' }).props('open')).toBe(true);
+  });
+
+  it('keeps the steps above the item and names the additions after its last part', () => {
+    const wrapper = createWrapper({
+      agendaItem: { ...baseAgendaItem, type: null, votes: [] },
+      problems: [{ id: 'p1', title: 'Problema', status: 'open' }],
+    });
+    const follows = (first: Element, second: Element) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const typeStep = wrapper.get('[data-testid="record-next-action-change-type"]').element;
+    const comment = wrapper.get('[data-testid="record-fill-action-comment"]').element;
+
+    expect(wrapper.find('[data-slot="record-next-actions"]').exists()).toBe(false);
+    expect(follows(typeStep, wrapper.get('[data-testid="agenda-item-description"]').element)).toBe(true);
+    expect(follows(wrapper.get('[data-testid="agenda-item-problems"]').element, comment)).toBe(true);
+    expect(typeStep.closest('ul')).not.toBe(comment.closest('ul'));
   });
 
   it('shows comments immediately when the item already has comments', () => {

@@ -74,8 +74,9 @@
             </div>
           </div>
 
-          <!-- One group under the title; from `lg` ‹ › sits on the eyebrow's line and the buttons on the title's. -->
-          <div class="col-span-full mt-5 flex flex-wrap items-center gap-2 empty:hidden lg:contents" data-slot="record-controls">
+          <!-- One group under the title (pinned: auto-placed, it takes an identity-less record's empty first row);
+               from `lg` ‹ › sits on the eyebrow's line and the buttons on the title's. -->
+          <div class="col-span-full row-start-6 mt-5 flex flex-wrap items-center gap-2 empty:hidden lg:contents" data-slot="record-controls">
             <div
               v-if="navigation"
               :class="[
@@ -378,8 +379,8 @@ const props = withDefaults(defineProps<{
   nextActions?: RecordNextAction[];
   /** Optional additions, gathered behind "+ Pridėti" beside the title. */
   fillActions?: RecordNextAction[];
-  /** 'below': steps and additions are named in a row under the facts. */
-  actionsPlacement?: 'title' | 'below';
+  /** 'below': steps and additions are named in a row under the facts; 'content': the page places that row in a section itself. */
+  actionsPlacement?: 'title' | 'below' | 'content';
   overflowActions?: RecordAction[];
   navigation?: RecordNavigationContext;
   /** Adds "Pakeitimų istorija" to ⋯: rarely needed, so it never takes room in the page. */

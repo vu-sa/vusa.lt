@@ -171,6 +171,22 @@ describe('DiscussionPanel', () => {
     expect(mocks.resetComposer).toHaveBeenCalledOnce();
   });
 
+  it('says so when Atšaukti leaves a thread empty, and not once it holds a comment', async () => {
+    mocks.fetchThread.mockResolvedValue(thread([]));
+    const empty = mountPanel();
+    await flushPromises();
+    await openComposer(empty);
+    empty.findComponent({ name: 'CommentComposer' }).vm.$emit('cancel');
+    expect(empty.emitted('cancelEmpty')).toHaveLength(1);
+
+    mocks.fetchThread.mockResolvedValue(thread([makeComment()]));
+    const filled = mountPanel();
+    await flushPromises();
+    await openComposer(filled);
+    filled.findComponent({ name: 'CommentComposer' }).vm.$emit('cancel');
+    expect(filled.emitted('cancelEmpty')).toBeUndefined();
+  });
+
   it('starts every composer on a comment and offers topics and polls only where the record allows them', async () => {
     mocks.fetchThread.mockResolvedValue(thread([], 'topics'));
     const learning = mountPanel('learningStep');

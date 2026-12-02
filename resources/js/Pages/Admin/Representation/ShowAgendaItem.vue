@@ -15,7 +15,7 @@
     :primary-action
     :next-actions
     :fill-actions
-    actions-placement="below"
+    actions-placement="content"
     :overflow-actions
     @action="handleRecordAction"
   >
@@ -71,19 +71,6 @@
         </span>
         <span v-else-if="!canUpdate">{{ $t('meetings.item.view_only') }}</span>
       </span>
-    </template>
-
-    <template v-if="canUpdate && !isDesktop" #next-actions>
-      <Button
-        variant="outline"
-        size="sm"
-        voice="sentence"
-        class="bg-card/55 backdrop-blur-sm pointer-coarse:h-11 [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none"
-        @click="notesOpen = true"
-      >
-        <NotebookPen class="size-4" />
-        {{ $t('meetings.item.notes') }}
-      </Button>
     </template>
 
     <template #fact-people>
@@ -145,6 +132,15 @@
         {{ $t('meetings.privacy.placeholder') }}
       </p>
       <div v-else class="space-y-10">
+        <RecordNextActions layout="strip" only="steps" :actions="nextActions">
+          <template v-if="canUpdate && !isDesktop" #default>
+            <Button v-bind="NOTES_BUTTON" @click="notesOpen = true">
+              <NotebookPen class="size-4" />
+              {{ $t('meetings.item.notes') }}
+            </Button>
+          </template>
+        </RecordNextActions>
+
         <AgendaItemBody
           :form
           :editable="canUpdate"
@@ -201,6 +197,9 @@
           </template>
           <AgendaItemGoalsPanel v-if="goalLinks" :agenda-item-id="agendaItem.id" :goal-links />
         </Deferred>
+
+        <!-- What is missing is offered after what is there; the steps stay at the top. -->
+        <RecordNextActions layout="strip" only="additions" :fill="fillActions" />
       </div>
     </template>
 
@@ -209,7 +208,7 @@
     </template>
 
     <template v-if="showActivity" #activity>
-      <RecordActivity commentable-type="agendaItem" :commentable-id="agendaItem.id" />
+      <RecordActivity commentable-type="agendaItem" :commentable-id="agendaItem.id" @cancel-empty="commentsRevealed = false" />
     </template>
 
     <AgendaItemSheetForm
@@ -291,7 +290,7 @@ import RecordPage, { type RecordAction, type RecordFact } from '@/Components/Lay
 import type { AgendaItemMissingAction } from '@/Components/Meetings/meetingCompletion';
 import AgendaItemPublicVisibilityDialog from '@/Components/Meetings/AgendaItemPublicVisibilityDialog.vue';
 import { isShownPublicly, meetingVisibilityLabel, type MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
-import { ConfirmDialog, OverviewSection, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
+import { ConfirmDialog, OverviewSection, RecordNextActions, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
 import { createOverviewStatusRegistry, OVERVIEW_STATUS_KEY } from '@/Components/Patterns/overviewStatus';
 import ProblemLinkSheet from '@/Components/Problems/ProblemLinkSheet.vue';
 import AgendaItemGoalsPanel from '@/Features/Admin/Goals/AgendaItemGoalsPanel.vue';
@@ -371,6 +370,12 @@ provide(OVERVIEW_STATUS_KEY, createOverviewStatusRegistry());
 
 /** Underlined only: brand in header context would compete with the primary action. */
 const SUBTLE_LINK_CLASS = 'relative text-foreground underline decoration-foreground/40 decoration-1 underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+const NOTES_BUTTON = {
+  variant: 'outline',
+  size: 'sm',
+  voice: 'sentence',
+  class: 'bg-card/55 backdrop-blur-sm pointer-coarse:h-11 [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none',
+} as const;
 const FACT_ICON_BUTTON_CLASS = 'relative flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground before:absolute before:-inset-2.5 hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 const isDesktop = useMediaQuery('(min-width: 1024px)');

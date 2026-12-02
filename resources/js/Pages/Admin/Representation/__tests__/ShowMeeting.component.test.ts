@@ -40,7 +40,7 @@ const stubs = {
     template: '<div data-testid="add-agenda-sheet" :data-open="open" :data-mode="initialMode" />',
   },
   AnnounceMeetingDialog: { template: '<div />' },
-  RecordActivity: { template: '<div data-testid="record-activity" />' },
+  RecordActivity: { name: 'RecordActivity', emits: ['cancelEmpty'], template: '<div data-testid="record-activity" />' },
 };
 
 type PageProps = InstanceType<typeof ShowMeeting>['$props'];
@@ -347,6 +347,31 @@ describe('ShowMeeting.vue', () => {
     before?.(event as Parameters<NonNullable<typeof before>>[0]);
     expect(event.detail.visit.except).toEqual(['files', 'documents', 'pendingDocuments', 'recentAgendas']);
     wrapper.unmount();
+  });
+
+  it('keeps an empty thread behind „Pridėti komentarą“, opening it on the agenda tab', async () => {
+    const wrapper = createWrapper();
+    await wrapper.find('[role="tab"][data-section="files"]').trigger('click');
+
+    expect(wrapper.find('[data-testid="record-activity"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="record-fill-action-comment"]').trigger('click');
+
+    expect(wrapper.find('[data-testid="record-activity"]').exists()).toBe(true);
+    expect(wrapper.get('[role="tab"][aria-selected="true"]').attributes('data-section')).toBe('agenda');
+    expect(wrapper.find('[data-testid="record-fill-action-comment"]').exists()).toBe(false);
+
+    wrapper.findComponent({ name: 'RecordActivity' }).vm.$emit('cancelEmpty');
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-testid="record-activity"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="record-fill-action-comment"]').exists()).toBe(true);
+  });
+
+  it('shows the thread at once when the meeting has comments, and never to a read-only viewer', () => {
+    expect(createWrapper({ commentsCount: 1 }).find('[data-testid="record-activity"]').exists()).toBe(true);
+
+    const readOnly = createWrapper({ readOnly: true, commentsCount: 1 });
+    expect(readOnly.find('[data-testid="record-activity"]').exists()).toBe(false);
+    expect(readOnly.find('[data-testid="record-fill-action-comment"]').exists()).toBe(false);
   });
 
   it('shows the meeting type supplied by the server', () => {

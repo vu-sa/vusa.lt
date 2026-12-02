@@ -382,6 +382,7 @@ describe('meeting show payload', function (): void {
             ->missing('files')
             ->missing('availableInstitutionsForAttach')
             ->whereType('incompleteTasksCount', 'integer')
+            ->where('commentsCount', 0)
             ->reloadOnly(['tasks', 'documents', 'pendingDocuments'], fn ($page) => $page
                 ->has('tasks', 1)
                 ->where('tasks.0.name', 'Deferred task')
