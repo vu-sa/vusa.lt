@@ -48,6 +48,7 @@ export { default as SheetForm } from './SheetForm.vue';
 export { default as FormSection } from './FormSection.vue';
 export { default as FormRequiredNote } from './FormRequiredNote.vue';
 export { default as FormPanel } from './FormPanel.vue';
+export { default as FormCheckboxRow } from './FormCheckboxRow.vue';
 export { default as FormToggleRow } from './FormToggleRow.vue';
 export { default as FormSegmentedControl } from './FormSegmentedControl.vue';
 export { default as FillActionButton } from './FillActionButton.vue';

@@ -169,7 +169,7 @@
 
     <template #aside>
       <FormPanel :title="$t('Nustatymai')" :icon="SlidersHorizontal">
-        <FormToggleRow
+        <FormCheckboxRow
           v-model="form.is_visible"
           :label="$t('Matomas')"
           :hint="$t('Ar šis komplektas rodomas viešai studentams.')"
@@ -211,7 +211,7 @@ import { FormDangerZone } from '@/Components/Patterns';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import FormSection from '@/Components/Patterns/FormSection.vue';
 import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
-import FormToggleRow from '@/Components/Patterns/FormToggleRow.vue';
+import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
 import { Button } from '@/Components/ui/button';
 import { fieldSurfaceClass } from '@/Components/ui/control';

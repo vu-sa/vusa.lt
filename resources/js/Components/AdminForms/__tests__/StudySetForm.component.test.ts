@@ -83,8 +83,8 @@ describe('StudySetForm.vue', () => {
             template: '<input data-testid="input" :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
             props: ['modelValue', 'type', 'min', 'step', 'id'],
           },
-          Switch: {
-            template: '<button type="button" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)"><slot /></button>',
+          Checkbox: {
+            template: '<button type="button" role="checkbox" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)"><slot /></button>',
             props: ['modelValue'],
           },
           Button: {

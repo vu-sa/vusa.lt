@@ -202,7 +202,7 @@
       />
 
       <FormPanel :title="$t('Rodymo nustatymai')" :icon="LayoutTemplate" flush>
-        <FormToggleRow
+        <FormCheckboxRow
           v-model="form.show_breadcrumbs"
           :label="$t('Rodyti naujienos kelią')"
           :hint="$t('„Pradžia / Naujienos / …“ navigacija viršuje.')"
@@ -238,7 +238,7 @@ import { ChevronDown, LayoutTemplate, Tags } from '@lucide/vue';
 import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
 import { useContentEditor } from '@/Composables/useContentEditor';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormDangerZone, FormPanel, FormToggleRow, StatusBadge } from '@/Components/Patterns';
+import { FormCheckboxRow, FormDangerZone, FormPanel, StatusBadge } from '@/Components/Patterns';
 import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { fieldSurfaceClass } from '@/Components/ui/control';

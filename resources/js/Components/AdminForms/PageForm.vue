@@ -229,19 +229,19 @@
           <VisualOptionSelect v-model="form.layout" :options="layoutOptions" :columns="3" />
         </div>
 
-        <FormToggleRow
+        <FormCheckboxRow
           v-model="form.show_breadcrumbs"
           :label="$t('Rodyti puslapio kelią')"
           :hint="$t('„Pradžia / … / Puslapis“ navigacija viršuje.')"
           data-testid="toggle-breadcrumbs"
         />
-        <FormToggleRow
+        <FormCheckboxRow
           v-model="form.show_title"
           :label="$t('Rodyti puslapio antraštę')"
           :hint="$t('Pavadinimas ir atnaujinimo laikas puslapio viršuje.')"
           data-testid="toggle-title"
         />
-        <FormToggleRow
+        <FormCheckboxRow
           v-if="form.layout === 'default'"
           v-model="form.show_table_of_contents"
           :label="$t('Rodyti turinio lentelę')"
@@ -297,7 +297,7 @@ import { AlertTriangle, ChevronDown, LayoutTemplate, ListTree } from '@lucide/vu
 import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
 import { useContentEditor } from '@/Composables/useContentEditor';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormDangerZone, FormPanel, FormToggleRow, StatusBadge } from '@/Components/Patterns';
+import { FormCheckboxRow, FormDangerZone, FormPanel, StatusBadge } from '@/Components/Patterns';
 import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
