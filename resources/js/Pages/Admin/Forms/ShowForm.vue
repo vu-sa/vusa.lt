@@ -207,7 +207,7 @@ const recordFacts = computed<RecordFact[]>(() => [
   { key: 'registrations', size: 'short', label: $t('Registracijos'), value: String(props.registrations.length) },
   { key: 'latest', label: $t('Paskutinė registracija'), value: latestRegistrationDate.value ?? '—' },
   ...(props.form.tenant ? [{ key: 'tenant', size: 'short' as const, label: $tChoice('entities.tenant.model', 1), value: props.form.tenant.shortname }] : []),
-  ...(props.publicUrl ? [{ key: 'public', label: $t('Nuoroda'), value: $t('Vieša forma'), href: props.publicUrl }] : []),
+  ...(props.publicUrl ? [{ key: 'public', label: $t('Nuoroda'), value: $t('Vieša forma'), href: props.publicUrl, external: true }] : []),
 ]);
 
 const tabs = computed<RecordPageSection[]>(() => [
@@ -285,7 +285,7 @@ function copyPublicLink(): void {
 
 function openPublicForm(): void {
   if (!props.publicUrl) return;
-  window.open(props.publicUrl, '_blank');
+  window.open(props.publicUrl, '_blank', 'noopener,noreferrer');
 }
 
 function fieldTypeLabel(type: string): string {
