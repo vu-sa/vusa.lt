@@ -6,6 +6,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\Role;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Activitylog\Models\Activity;
 
 pest()->use(RefreshDatabase::class);
@@ -18,6 +19,31 @@ beforeEach(function (): void {
     $this->delegate = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
     $this->owner = makeAdminUser($owner);
     $this->member = makeUser($this->tenant);
+});
+
+test('the wizard quota counts upcoming and ex-officio holders once in the assigning tenant', function (): void {
+    $source = $this->member->dutiables()->sole();
+    Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->active()->create();
+    $upcoming = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->active()->create([
+        'start_date' => today()->addWeek(),
+    ]);
+    Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->active()->create([
+        'via_dutiable_id' => $source->id,
+    ]);
+    Dutiable::factory()->forDuty($this->duty)->forTenant($this->duty->institution->tenant_id)->active()->create();
+
+    asUser($this->delegate)->get(route('duties.updateUsersWizard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('assignmentQuotas', 1)
+            ->where('assignmentQuotas.0.duty_id', $this->duty->id)
+            ->where('assignmentQuotas.0.tenant_id', $this->tenant->id)
+            ->where('assignmentQuotas.0.limit', 1)
+            ->where('assignmentQuotas.0.occupied_user_ids', fn ($ids) => $ids->sort()->values()->all()
+                === collect([$this->member->id, $upcoming->dutiable_id])->sort()->values()->all())
+            ->where('assignmentQuotas.0.ex_officio_user_ids', [$this->member->id]));
+
+    asUser($this->owner)->get(route('duties.updateUsersWizard'))
+        ->assertInertia(fn (Assert $page) => $page->where('assignmentQuotas', []));
 });
 
 test('a delegated admin cannot resume a term when all seats are taken', function (bool $timeline): void {

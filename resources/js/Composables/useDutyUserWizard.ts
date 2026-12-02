@@ -1,8 +1,9 @@
-import { ref, reactive, computed, watch, readonly, toRaw, type DeepReadonly } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { ref, reactive, computed, readonly, toRaw, type DeepReadonly } from 'vue';
+import { router } from '@inertiajs/vue3';
+import type { Errors, Page } from '@inertiajs/core';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { formatDate } from '@/Utils/dateTime';
+import { formatDate, todayIso } from '@/Utils/dateTime';
 
 export interface UserChange {
   userId: string;
@@ -11,7 +12,8 @@ export interface UserChange {
   userPhoto?: string | null;
   action: 'add' | 'remove';
   startDate?: string;
-  endDate?: string;
+  endDate?: string | null;
+  endDateEdited?: boolean;
   studyProgramId?: string | null;
   studyProgramName?: string | null;
   isNewUser?: boolean;
@@ -59,41 +61,24 @@ export interface DutyUserWizardState {
 }
 
 export interface UseDutyUserWizardOptions {
+  assignmentQuotas?: DutyAssignmentQuota[];
   preSelectedInstitution?: App.Entities.Institution;
   preSelectedDuty?: App.Entities.Duty;
-  onSuccess?: (result: any) => void;
-  onError?: (errors: any) => void;
+  onSuccess?: (result: Page) => void;
+  onError?: (errors: Errors) => void;
 }
 
-/**
- * Calculate the suggested end date based on July 1 rule:
- * - If more than 3 months until next July 1, suggest next July 1
- * - If less than 3 months, suggest July 1 of the following year
- */
-export function getSuggestedEndDate(): string {
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth(); // 0-indexed, so July = 6
+export interface DutyCadenceDates {
+  start_date: string;
+  end_date: string;
+}
 
-  // Calculate next July 1
-  let nextJuly1Year = currentYear;
-  if (currentMonth >= 6) {
-    // We're past July, so next July 1 is next year
-    nextJuly1Year = currentYear + 1;
-  }
-
-  const nextJuly1 = new Date(nextJuly1Year, 6, 1); // July 1
-
-  // Calculate months until next July 1
-  const monthsUntil = (nextJuly1.getFullYear() - now.getFullYear()) * 12 + (nextJuly1.getMonth() - now.getMonth());
-
-  // If less than 3 months, push to following year
-  if (monthsUntil < 3) {
-    nextJuly1Year += 1;
-  }
-
-  // Format as YYYY-MM-DD
-  return `${nextJuly1Year}-07-01`;
+export interface DutyAssignmentQuota {
+  duty_id: string;
+  tenant_id: number;
+  limit: number | null;
+  occupied_user_ids: string[];
+  ex_officio_user_ids: string[];
 }
 
 /**
@@ -141,6 +126,46 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     },
   });
 
+  const cadences = ref<DutyCadenceDates[]>([]);
+  const quota = computed(() => options.assignmentQuotas?.find(item => item.duty_id === state.duty?.id));
+  const currentUsers = computed(() => (state.duty?.current_users ?? []).filter(user =>
+    !quota.value || Number((user as App.Entities.User).pivot?.tenant_id) === quota.value.tenant_id,
+  ));
+  const quotaProjection = computed(() => {
+    const seats = new Set(quota.value?.occupied_user_ids ?? []);
+    const exOfficio = new Set(quota.value?.ex_officio_user_ids ?? []);
+    const today = todayIso();
+    for (const change of state.userChanges) {
+      if (change.action === 'remove' && change.endDate && change.endDate < today && !exOfficio.has(change.userId)) {
+        seats.delete(change.userId);
+      }
+    }
+
+    const remaining = seats.size;
+    for (const change of state.userChanges) {
+      if (change.action === 'add' && (!change.endDate || change.endDate >= today)) {
+        seats.add(change.userId);
+      }
+    }
+
+    return { occupied: seats.size, addedSeat: seats.size > remaining };
+  });
+  const quotaReached = computed(() => quota.value?.limit != null && quotaProjection.value.occupied >= quota.value.limit);
+  const quotaExceeded = computed(() => quota.value?.limit != null && quotaProjection.value.addedSeat && quotaProjection.value.occupied > quota.value.limit);
+
+  const suggestedEndDate = (startDate?: string) =>
+    startDate ? cadences.value.find(cadence => cadence.start_date <= startDate && startDate <= cadence.end_date)?.end_date : undefined;
+
+  const setCadences = (dates: DutyCadenceDates[]) => {
+    cadences.value = [...dates].sort((a, b) => a.start_date.localeCompare(b.start_date));
+    for (const change of state.userChanges) {
+      if (change.action === 'add' && !change.endDateEdited) {
+        change.endDate = suggestedEndDate(change.startDate);
+      }
+    }
+    validateUsers();
+  };
+
   // Computed properties
   const totalSteps = computed(() => 4);
 
@@ -155,7 +180,8 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   });
 
   const canProceedToNext = computed(() => {
-    return currentStepValid.value && !state.loading.submission;
+    return currentStepValid.value && !state.loading.submission
+      && (state.currentStep < 3 || (!quotaExceeded.value && hasChanges.value));
   });
 
   const canGoToPrevious = computed(() => {
@@ -163,7 +189,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   });
 
   const currentUserCount = computed(() => {
-    return state.duty?.current_users?.length || 0;
+    return currentUsers.value.length;
   });
 
   const projectedUserCount = computed(() => {
@@ -213,6 +239,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   const goToStep = (step: number) => {
     if (step < 1 || step > totalSteps.value) return;
     if (step > state.maxCompletedStep + 1) return;
+    if (step === 4 && (!hasChanges.value || quotaExceeded.value || !validateUsers())) return;
 
     state.currentStep = step;
     clearStepErrors(step);
@@ -342,6 +369,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   const setInstitution = (institution: App.Entities.Institution) => {
     // Reset duty and users if institution changes
     if (state.institution?.id !== institution.id) {
+      cadences.value = [];
       state.duty = undefined;
       state.userChanges = [];
       state.newUsersToCreate = [];
@@ -361,6 +389,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   const setDuty = (duty: App.Entities.Duty | DeepReadonly<App.Entities.Duty>) => {
     // Reset users if duty changes
     if (state.duty?.id !== duty.id) {
+      cadences.value = [];
       state.userChanges = [];
       state.newUsersToCreate = [];
       state.validation.users = false;
@@ -377,16 +406,19 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   };
 
   // User change methods
-  const addUserToAdd = (user: App.Entities.User, options: { startDate?: string; endDate?: string; studyProgramId?: string | null } = {}) => {
-    // Check if already in changes
-    const existingIndex = state.userChanges.findIndex(c => c.userId === user.id);
-    if (existingIndex !== -1) {
-      // Update existing
-      const existing = state.userChanges[existingIndex]!;
-      existing.action = 'add';
-      existing.startDate = options.startDate || getTodayDate();
-      existing.endDate = options.endDate || getSuggestedEndDate();
-      existing.studyProgramId = options.studyProgramId;
+  const addUserToAdd = (user: App.Entities.User, options: { startDate?: string; endDate?: string | null; studyProgramId?: string | null } = {}) => {
+    if (quotaReached.value) return;
+
+    const startDate = options.startDate || getTodayDate();
+    const dates = {
+      startDate,
+      endDate: options.endDate === undefined ? suggestedEndDate(startDate) : options.endDate,
+      endDateEdited: options.endDate !== undefined,
+      studyProgramId: options.studyProgramId,
+    };
+    const existing = state.userChanges.find(change => change.userId === user.id);
+    if (existing) {
+      Object.assign(existing, { action: 'add', ...dates });
     }
     else {
       state.userChanges.push({
@@ -395,10 +427,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
         userEmail: user.email,
         userPhoto: user.profile_photo_path,
         action: 'add',
-        startDate: options.startDate || getTodayDate(),
-        endDate: options.endDate || getSuggestedEndDate(),
-        studyProgramId: options.studyProgramId,
-        isNewUser: false,
+        ...dates,
       });
     }
 
@@ -432,6 +461,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     const index = state.userChanges.findIndex(c => c.userId === userId);
     if (index !== -1) {
       state.userChanges.splice(index, 1);
+      state.newUsersToCreate = state.newUsersToCreate.filter(user => user.temp_id !== userId);
     }
     validateUsers();
   };
@@ -440,7 +470,13 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     const index = state.userChanges.findIndex(c => c.userId === userId);
     if (index !== -1) {
       const existing = state.userChanges[index]!;
+      if (existing.action === 'add' && 'endDate' in updates && (updates.endDate ?? null) !== (existing.endDate ?? null)) {
+        existing.endDateEdited = true;
+      }
       Object.assign(existing, updates);
+      if (existing.action === 'add' && 'startDate' in updates && !existing.endDateEdited) {
+        existing.endDate = suggestedEndDate(existing.startDate);
+      }
     }
     validateUsers();
   };
@@ -459,28 +495,9 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     }
   };
 
-  // Batch operations
-  const setAllAddedUsersStartDate = (date: string) => {
-    state.userChanges
-      .filter(c => c.action === 'add')
-      .forEach((c) => { c.startDate = date; });
-  };
-
-  const setAllAddedUsersEndDate = (date: string) => {
-    state.userChanges
-      .filter(c => c.action === 'add')
-      .forEach((c) => { c.endDate = date; });
-  };
-
-  const setAllRemovedUsersEndDate = (date: string) => {
-    state.userChanges
-      .filter(c => c.action === 'remove')
-      .forEach((c) => { c.endDate = date; });
-  };
-
   // Submission
   const submitChanges = async () => {
-    if (!state.duty) return;
+    if (!state.duty || !hasChanges.value || quotaExceeded.value || !validateUsers()) return;
 
     state.loading.submission = true;
     clearAllErrors();
@@ -488,6 +505,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     try {
       const payload = {
         duty_id: state.duty.id,
+        ...(quota.value && { tenant_id: quota.value.tenant_id }),
         user_changes: state.userChanges.map(c => ({
           user_id: c.userId,
           action: c.action,
@@ -525,6 +543,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
   // Reset wizard
   const reset = () => {
+    cadences.value = [];
     state.currentStep = 1;
     state.maxCompletedStep = 0;
     state.institution = undefined;
@@ -548,6 +567,10 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     currentStepValid,
     canProceedToNext,
     canGoToPrevious,
+    currentUsers,
+    quota,
+    quotaReached,
+    quotaExceeded,
     currentUserCount,
     projectedUserCount,
     hasChanges,
@@ -574,10 +597,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     removeNewUserToCreate,
     updateNewUserToCreate,
 
-    // Batch operations
-    setAllAddedUsersStartDate,
-    setAllAddedUsersEndDate,
-    setAllRemovedUsersEndDate,
+    setCadences,
 
     // Actions
     submitChanges,
@@ -585,7 +605,6 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     validateUsers,
 
     // Helpers
-    getSuggestedEndDate,
     getTodayDate,
     formatDateForDisplay,
   };

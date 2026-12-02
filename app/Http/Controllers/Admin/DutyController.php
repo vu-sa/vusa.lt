@@ -28,6 +28,7 @@ use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\ContactPresentationService;
 use App\Services\Duties\DutyAssignmentService;
+use App\Services\Duties\DutyUserWizardPresenter;
 use App\Services\DutyAccessService;
 use App\Services\DutyPanelPresenter;
 use App\Services\DutyPresenter;
@@ -427,6 +428,7 @@ class DutyController extends AdminController
             // Data for inline institution creation (small datasets, load immediately)
             'assignableTenants' => $assignableTenants,
             'institutionTypes' => $institutionTypes,
+            'assignmentQuotas' => fn () => DutyUserWizardPresenter::assignmentQuotas($institutions, $actor, $this->authorizer),
             // Lazy loaded data - only fetched when explicitly requested via router.reload({ only: [...] })
             // Step 3 searches users through api.v1.admin.users.search rather than
             // receiving them as a prop — this used to ship every user in the system,

@@ -182,8 +182,24 @@ class DutyAssignmentService
     /** @return Builder<Dutiable> */
     private function quotaSeats(Duty $duty): Builder
     {
-        return $duty->dutiables()->getQuery()->notEnded()
+        return self::quotaSeatQuery()->where('duty_id', $duty->id);
+    }
+
+    /** @return Builder<Dutiable> */
+    private static function quotaSeatQuery(): Builder
+    {
+        return Dutiable::query()->notEnded()
             ->where('dutiable_type', MorphMap::alias(User::class))->whereNotNull('tenant_id');
+    }
+
+    /** @param list<string> $dutyIds
+     * @param  list<int>  $tenantIds
+     * @return \Illuminate\Database\Eloquent\Collection<int, Dutiable>
+     */
+    public static function quotaSeatRows(array $dutyIds, array $tenantIds): \Illuminate\Database\Eloquent\Collection
+    {
+        return self::quotaSeatQuery()->whereIn('duty_id', $dutyIds)->whereIn('tenant_id', $tenantIds)
+            ->get(['duty_id', 'tenant_id', 'dutiable_id', 'via_dutiable_id']);
     }
 
     /** @return Collection<int, int> */

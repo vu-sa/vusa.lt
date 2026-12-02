@@ -37,7 +37,7 @@
           variant="brand"
           size="sm"
           class="hidden sm:inline-flex pointer-coarse:h-11"
-          :disabled="!wizard.canProceedToNext || wizard.state.loading.submission"
+          :disabled="!wizard.canProceedToNext.value || wizard.state.loading.submission"
           @click="wizard.nextStep"
         >
           <Loader2 v-if="wizard.state.loading.submission" class="size-4 animate-spin" />
@@ -49,7 +49,7 @@
           variant="brand"
           size="sm"
           class="hidden sm:inline-flex pointer-coarse:h-11"
-          :disabled="!wizard.canProceedToNext"
+          :disabled="!wizard.canProceedToNext.value"
           @click="wizard.nextStep"
         >
           <span>{{ $t('Toliau') }}</span>
@@ -187,8 +187,7 @@
                     {{ $t('Pasirink pareigybę. Skaičius prie pareigybės rodo kiek vietų užimta.') }}
                   </template>
                   <template v-else-if="wizard.state.currentStep === 3">
-                    {{ $t('Gali pridėti kelis narius vienu metu. Siūloma pabaigos data: ') }}
-                    <strong>{{ formatDateForDisplay(getSuggestedEndDate()) }}</strong>
+                    {{ $t('Datas gali keisti kiekvienam nariui atskirai.') }}
                   </template>
                   <template v-else>
                     {{ $t('Peržiūrėk visus pakeitimus prieš patvirtindami.') }}
@@ -250,7 +249,7 @@
 
             <div class="flex items-center gap-3">
               <span
-                v-if="wizard.state.currentStep === 3 && !wizard.hasChanges"
+                v-if="wizard.state.currentStep === 3 && !wizard.hasChanges.value"
                 class="text-xs text-muted-foreground"
               >
                 {{ $t('Pridėk bent vieną pakeitimą') }}
@@ -258,7 +257,7 @@
 
               <Button
                 variant="brand"
-                :disabled="!wizard.canProceedToNext || wizard.state.loading.submission"
+                :disabled="!wizard.canProceedToNext.value || wizard.state.loading.submission"
                 class="min-w-32"
                 @click="wizard.nextStep"
               >
@@ -297,7 +296,7 @@
         variant="brand"
         size="default"
         class="flex-1 pointer-coarse:h-11"
-        :disabled="!wizard.canProceedToNext || wizard.state.loading.submission"
+        :disabled="!wizard.canProceedToNext.value || wizard.state.loading.submission"
         @click="wizard.nextStep"
       >
         <template v-if="wizard.state.loading.submission">
@@ -334,7 +333,7 @@ import {
 } from '@lucide/vue';
 import { toast } from 'vue-sonner';
 
-import { useDutyUserWizard, getSuggestedEndDate, formatDateForDisplay } from '@/Composables/useDutyUserWizard';
+import { useDutyUserWizard, type DutyAssignmentQuota } from '@/Composables/useDutyUserWizard';
 import { SHELL_FORM_BAR_ID, useShellFocus } from '@/Composables/useShellFocus';
 import { Button } from '@/Components/ui/button';
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
@@ -348,6 +347,7 @@ import { DutyIcon } from '@/Components/icons';
 
 const props = defineProps<{
   institutions: App.Entities.Institution[];
+  assignmentQuotas?: DutyAssignmentQuota[];
   assignableTenants: App.Entities.Tenant[];
   institutionTypes: App.Entities.InstitutionType[];
 }>();
@@ -375,6 +375,7 @@ const addInstitution = (institution: App.Entities.Institution) => {
 
 // Initialize wizard
 const wizard = useDutyUserWizard({
+  assignmentQuotas: props.assignmentQuotas,
   onSuccess: () => {
     toast.success($t('Pakeitimai sėkmingai išsaugoti'));
   },
@@ -417,9 +418,9 @@ const steps = computed(() => [
     title: $t('Nariai'),
     description: $t('Pridėk arba pašalink narius, nustatyk datas'),
     icon: Users,
-    completed: wizard.state.maxCompletedStep >= 3 && wizard.hasChanges,
+    completed: wizard.state.maxCompletedStep >= 3 && wizard.hasChanges.value,
     active: wizard.state.currentStep === 3,
-    hint: wizard.hasChanges
+    hint: wizard.hasChanges.value
       ? `${wizard.state.userChanges.filter(c => c.action === 'add').length} ${$t('pridedama')}, ${wizard.state.userChanges.filter(c => c.action === 'remove').length} ${$t('šalinama')}`
       : undefined,
   },

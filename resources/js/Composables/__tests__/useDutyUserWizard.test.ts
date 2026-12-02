@@ -3,7 +3,6 @@ import { router } from '@inertiajs/vue3';
 
 import {
   useDutyUserWizard,
-  getSuggestedEndDate,
   formatDateForDisplay,
   getTodayDate,
 } from '../useDutyUserWizard';
@@ -226,6 +225,57 @@ describe('useDutyUserWizard', () => {
       expect(wizard.state.userChanges[0]?.endDate).toBe('2025-12-31');
     });
 
+    it('refreshes only untouched end dates from the cadence covering the start', () => {
+      const wizard = useDutyUserWizard();
+      const user = { id: 'user1', name: 'Test User' } as App.Entities.User;
+      wizard.setCadences([
+        { start_date: '2026-09-01', end_date: '2027-06-30' },
+        { start_date: '2027-09-01', end_date: '2028-06-30' },
+      ]);
+      wizard.addUserToAdd(user, { startDate: '2027-06-30' });
+      expect(wizard.state.userChanges[0]?.endDate).toBe('2027-06-30');
+
+      wizard.updateUserChange(user.id, { startDate: '2027-07-01' });
+      expect(wizard.state.userChanges[0]?.endDate).toBeUndefined();
+      wizard.updateUserChange(user.id, { startDate: '2027-09-01' });
+      expect(wizard.state.userChanges[0]?.endDate).toBe('2028-06-30');
+
+      wizard.updateUserChange(user.id, { endDate: null });
+      wizard.updateUserChange(user.id, { startDate: '2027-06-30' });
+      expect(wizard.state.userChanges[0]?.endDate).toBeNull();
+      wizard.updateUserChange(user.id, { endDate: '2028-05-01' });
+      wizard.updateUserChange(user.id, { startDate: '2027-09-01' });
+      expect(wizard.state.userChanges[0]?.endDate).toBe('2028-05-01');
+    });
+
+    it('opens a seat only when the departing holder no longer occupies it', () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-09-02T12:00:00Z'));
+      try {
+        const duty = { id: 'duty1' } as App.Entities.Duty;
+        const wizard = useDutyUserWizard({
+          preSelectedDuty: duty,
+          assignmentQuotas: [{ duty_id: duty.id, tenant_id: 1, limit: 2, occupied_user_ids: ['manual', 'ex-officio'], ex_officio_user_ids: ['ex-officio'] }],
+        });
+        expect(wizard.quotaReached.value).toBe(true);
+        wizard.addUserToRemove({ id: 'manual', name: 'Manual', email: '', profile_photo_path: null }, '2026-09-02');
+        wizard.addUserToRemove({ id: 'ex-officio', name: 'Ex officio', email: '', profile_photo_path: null }, '2026-09-01');
+        expect(wizard.quotaReached.value).toBe(true);
+
+        wizard.updateUserChange('manual', { endDate: '2026-09-01' });
+        expect(wizard.quotaReached.value).toBe(false);
+        wizard.addUserToAdd({ id: 'incoming', name: 'Incoming' } as App.Entities.User);
+        expect(wizard.quotaReached.value).toBe(true);
+        wizard.removeUserChange('manual');
+        expect(wizard.quotaExceeded.value).toBe(true);
+        wizard.removeUserChange('incoming');
+        expect(wizard.quotaExceeded.value).toBe(false);
+      }
+      finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('can add study program to user change', () => {
       const wizard = useDutyUserWizard();
       const user = {
@@ -354,14 +404,6 @@ describe('useDutyUserWizard', () => {
 describe('utility functions', () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ['Date'] }));
   afterEach(() => vi.useRealTimers());
-
-  it.each([
-    [new Date(2026, 2, 10, 12), '2026-07-01'],
-    [new Date(2026, 4, 10, 12), '2027-07-01'],
-  ])('suggests the appropriate July term end on %s', (now, expected) => {
-    vi.setSystemTime(now);
-    expect(getSuggestedEndDate()).toBe(expected);
-  });
 
   it('uses the local calendar date near midnight', () => {
     vi.setSystemTime(new Date(2026, 2, 10, 0, 30));
