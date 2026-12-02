@@ -90,7 +90,7 @@ describe('tasks:repopulate institution', function (): void {
             ->and(InstitutionActivityRequest::query()->where('task_id', $task->id)->count())->toBe(1);
     });
 
-    test('skips non-reportable institutions and cancels their existing open periodicity tasks', function (): void {
+    test('skips untracked institutions and cancels their existing open periodicity tasks', function (): void {
         $this->travelTo('2026-11-20 12:00:00');
         $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
         $institution = institutionWithRepresentative();

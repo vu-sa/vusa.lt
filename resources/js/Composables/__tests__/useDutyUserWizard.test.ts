@@ -4,7 +4,6 @@ import { router } from '@inertiajs/vue3';
 import {
   useDutyUserWizard,
   formatDateForDisplay,
-  getTodayDate,
 } from '../useDutyUserWizard';
 
 // Global mocks from tests/setup.ts already handle @inertiajs/vue3, laravel-vue-i18n, and ziggy-js
@@ -276,6 +275,49 @@ describe('useDutyUserWizard', () => {
       }
     });
 
+    it('lists an upcoming holder once, and withdrawing them before their start frees the seat', () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-09-02T12:00:00Z'));
+      try {
+        const duty = {
+          id: 'duty1',
+          current_or_upcoming_users: [
+            { id: 'next', name: 'Next', pivot: { start_date: '2026-09-03', tenant_id: 1 } },
+            { id: 'next', name: 'Next', pivot: { start_date: '2027-09-01', tenant_id: 1 } },
+          ],
+        } as unknown as App.Entities.Duty;
+        const wizard = useDutyUserWizard({
+          preSelectedDuty: duty,
+          assignmentQuotas: [{ duty_id: duty.id, tenant_id: 1, limit: 1, occupied_user_ids: ['next'], ex_officio_user_ids: [] }],
+        });
+
+        expect(wizard.currentUsers.value.map(user => user.id)).toEqual(['next']);
+        expect(wizard.holderFacts.value.get('next')).toEqual({ startDate: '2026-09-03', exOfficioOnly: false });
+        expect(wizard.quotaReached.value).toBe(true);
+
+        wizard.addUserToRemove({ id: 'next', name: 'Next', email: '', profile_photo_path: null });
+        expect(wizard.quotaReached.value).toBe(false);
+      }
+      finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('marks a holder whose every row is an ex officio seat', () => {
+      const duty = {
+        id: 'duty1',
+        current_or_upcoming_users: [
+          { id: 'auto', name: 'Auto', pivot: { start_date: '2026-01-01', via_dutiable_id: 'root' } },
+          { id: 'both', name: 'Both', pivot: { start_date: '2026-01-01', via_dutiable_id: 'root' } },
+          { id: 'both', name: 'Both', pivot: { start_date: '2026-02-01', via_dutiable_id: null } },
+        ],
+      } as unknown as App.Entities.Duty;
+      const wizard = useDutyUserWizard({ preSelectedDuty: duty });
+
+      expect(wizard.holderFacts.value.get('auto')?.exOfficioOnly).toBe(true);
+      expect(wizard.holderFacts.value.get('both')?.exOfficioOnly).toBe(false);
+    });
+
     it('can add study program to user change', () => {
       const wizard = useDutyUserWizard();
       const user = {
@@ -337,7 +379,7 @@ describe('useDutyUserWizard', () => {
       const duty = {
         id: 'duty1',
         name: 'Test Duty',
-        current_users: [{ id: 'u1' }, { id: 'u2' }],
+        current_or_upcoming_users: [{ id: 'u1' }, { id: 'u2' }],
       } as unknown as App.Entities.Duty;
 
       wizard.setDuty(duty);
@@ -405,9 +447,13 @@ describe('utility functions', () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ['Date'] }));
   afterEach(() => vi.useRealTimers());
 
-  it('uses the local calendar date near midnight', () => {
-    vi.setSystemTime(new Date(2026, 2, 10, 0, 30));
-    expect(getTodayDate()).toBe('2026-03-10');
+  it('defaults new dates to the Vilnius day, whatever the browser zone says', () => {
+    // 22:30 UTC on March 9 is already March 10 in Vilnius.
+    vi.setSystemTime(new Date('2026-03-09T22:30:00Z'));
+    const wizard = useDutyUserWizard();
+    wizard.addUserToAdd({ id: 'u1', name: 'U' } as App.Entities.User);
+
+    expect(wizard.state.userChanges[0]?.startDate).toBe('2026-03-10');
   });
 
   describe('formatDateForDisplay', () => {

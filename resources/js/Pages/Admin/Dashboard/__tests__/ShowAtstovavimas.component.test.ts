@@ -20,7 +20,7 @@ const institution = (id: string, status: string | null, incompleteMeetings = 0, 
   id,
   name: `Institucija ${id}`,
   tenant: { id: '1', shortname: 'VU SA 1' },
-  is_reportable: status !== null,
+  tracks_periodicity: status !== null,
   activity_status: status === null
     ? null
     : {
@@ -95,13 +95,19 @@ const stubs = {
 
 const baseUser = { id: '1', name: 'Lina Žilinskaitė' } as unknown as AtstovavimasUser;
 
-function createWrapper(canViewTenantOverview: boolean, followedInstitutions?: HomeFollowedInstitutions, coordinators: { id: string; name: string }[] = []) {
+function createWrapper(
+  canViewTenantOverview: boolean,
+  followedInstitutions?: HomeFollowedInstitutions,
+  coordinators: { id: string; name: string }[] = [],
+  ownInstitutionIds: string[] = institutions.value.map(row => String(row.id)),
+) {
   return mount(ShowAtstovavimas, {
     // isVisible() reads computed style, which jsdom only resolves for attached elements.
     attachTo: document.body,
     props: {
       user: baseUser,
       userInstitutions: [],
+      ownInstitutionIds,
       initialMeetingsWindow: { from: '2026-05-01', to: '2026-11-30' },
       canViewTenantOverview,
       coordinators,
@@ -186,7 +192,7 @@ describe('layout', () => {
 
   it('always shows all user institutions prioritized, capped to 3 with a link to mine=1 on Institutions', () => {
     institutions.value = [
-      institution('non-rep', null, 0, { name: 'AAA Valdyba', is_reportable: false }),
+      institution('non-rep', null, 0, { name: 'AAA Valdyba', tracks_periodicity: false }),
       institution('healthy', 'healthy', 0, { name: 'BBB Taryba' }),
       institution('approaching', 'approaching', 0, { name: 'CCC Komitetas' }),
       institution('overdue', 'overdue', 1, { name: 'DDD Senatas' }),
@@ -206,9 +212,9 @@ describe('layout', () => {
     ]);
   });
 
-  it('keeps non-reportable and healthy institutions visible even when none require action', () => {
+  it('keeps untracked and healthy institutions visible even when none require action', () => {
     institutions.value = [
-      institution('non-rep', null, 0, { name: 'VU SA Valdyba', is_reportable: false }),
+      institution('non-rep', null, 0, { name: 'VU SA Valdyba', tracks_periodicity: false }),
       institution('healthy', 'healthy', 0, { name: 'Senatas' }),
     ];
 
@@ -219,6 +225,18 @@ describe('layout', () => {
     const list = wrapper.findComponent({ name: 'InstitutionsNeedingAttention' });
     expect((list.props('institutions') as { id: string }[]).map(row => row.id)).toEqual(['healthy', 'non-rep']);
     expect(list.props('hrefLabel')).toBe('Visos institucijos');
+  });
+
+  it('lists only institutions the user serves in now, as the mine filter does', () => {
+    institutions.value = [
+      institution('current', 'healthy', 0, { name: 'Senatas' }),
+      institution('upcoming', 'overdue', 1, { name: 'Taryba' }),
+    ];
+
+    wrapper = createWrapper(false, undefined, [], ['current']);
+
+    const list = wrapper.findComponent({ name: 'InstitutionsNeedingAttention' });
+    expect((list.props('institutions') as { id: string }[]).map(row => row.id)).toEqual(['current']);
   });
 });
 

@@ -231,14 +231,14 @@
                   <div class="flex items-center gap-1.5 text-xs">
                     <Users class="size-3.5 text-muted-foreground" />
                     <span class="font-semibold text-foreground">
-                      {{ duty.current_users?.length || 0 }}
+                      {{ duty.current_or_upcoming_users?.length || 0 }}
                     </span>
                   </div>
 
                   <!-- Current users preview -->
-                  <div v-if="duty.current_users?.length" class="flex -space-x-1.5">
+                  <div v-if="duty.current_or_upcoming_users?.length" class="flex -space-x-1.5">
                     <div
-                      v-for="user in duty.current_users.slice(0, 3)"
+                      v-for="user in duty.current_or_upcoming_users.slice(0, 3)"
                       :key="user.id"
                       class="size-6 border border-background bg-muted flex items-center justify-center text-[10px] font-semibold overflow-hidden"
                       :title="user.name"
@@ -252,10 +252,10 @@
                       <span v-else>{{ initials(user.name) }}</span>
                     </div>
                     <div
-                      v-if="duty.current_users.length > 3"
+                      v-if="duty.current_or_upcoming_users.length > 3"
                       class="size-6 border border-background bg-muted flex items-center justify-center text-[10px] font-semibold"
                     >
-                      +{{ duty.current_users.length - 3 }}
+                      +{{ duty.current_or_upcoming_users.length - 3 }}
                     </div>
                   </div>
                 </div>
@@ -408,7 +408,7 @@ const filteredDuties = computed(() => {
   );
 });
 
-const isEmptyDuty = (duty: DeepReadonly<App.Entities.Duty>) => duty.is_active !== false && !duty.current_users?.length;
+const isEmptyDuty = (duty: DeepReadonly<App.Entities.Duty>) => duty.is_active !== false && !duty.current_or_upcoming_users?.length;
 
 const sortedDuties = computed(() => {
   return [...filteredDuties.value].sort((a, b) => {

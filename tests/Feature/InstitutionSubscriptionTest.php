@@ -42,7 +42,7 @@ describe('InstitutionSubscriptionService', function (): void {
             ->and($followed['items'][0]['activity_status'])->toBe('overdue');
     });
 
-    test('followed institutions list omits activity status for non-reportable institutions', function (): void {
+    test('followed institutions list omits activity status for untracked institutions', function (): void {
         $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
         $this->institution->types()->attach($vusaType);
         $this->service->follow($this->user, $this->institution);

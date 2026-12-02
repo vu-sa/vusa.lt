@@ -56,6 +56,11 @@ Nenustatytas skaičius nerodomas; dabartinių narių skaičius lieka narių skil
 Padalinio kvota rodoma ir tikrinama atskirai nuo informacinio vietų skaičiaus. Pasiekus kvotą,
 naujo nario paieška ir kūrimas paslepiami. Jau paruoštų priskyrimų datas vis dar galima keisti.
 
+Narių sąraše matomi ir būsimi nariai, kurių laikotarpis dar neprasidėjo (prie jų – „Pradės …“): jie jau
+užima vietą kvotoje. Užbaigus tokį narį iki jo pradžios, laikotarpis atšaukiamas ir vieta atlaisvinama.
+Ex officio nariai pažymėti ženklu **Ex officio** ir šalinimo mygtuko neturi: tokia vieta baigiasi kartu su
+šaltinio pareigybe.
+
 **Pradžios ir pabaigos dienos įskaitomos.** Užbaigiant siūloma šiandienos data:
 narys šiandien dar eina pareigas. Jei pabaigos data nepateikta, pradėtas laikotarpis baigiamas vakar,
 o šiandien ar vėliau turėjęs prasidėti laikotarpis atšaukiamas. Įrašius datą iki laikotarpio

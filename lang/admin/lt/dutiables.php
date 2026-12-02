@@ -237,6 +237,7 @@ return [
         'self_responsibility' => 'Save gali paskirti tik į pareigas, kurių atsakomybes gali suteikti.',
         'already_assigned' => 'Šis narys tuo laikotarpiu jau eina šias pareigas.',
         'finish_terms_before_retiring' => 'Pirmiau užbaik narių pareigas, tada pažymėk pareigybę nebeveikiančia.',
+        'no_manual_term' => 'Šis narys neturi pareigų, kurias čia galima užbaigti. Ex officio vieta baigiasi kartu su šaltinio pareigybe.',
         'members_updated' => 'Pareigybės nariai sėkmingai atnaujinti!',
         'quota_exceeded' => 'Padalinio kvota (:quota) viršyta.',
         'quota_tenant_not_member' => ':name nepriklauso :tenant, todėl šio padalinio administratoriai šios vietos redaguoti negalės.',

@@ -176,7 +176,7 @@ describe('FollowedInstitutionsList', () => {
     expect(wrapper.find('header a').attributes('href')).toContain('institutions.index');
   });
 
-  it('omits activity status for active non-reportable followed institutions while keeping inactive badges', () => {
+  it('omits activity status for active untracked followed institutions while keeping inactive badges', () => {
     const wrapper = mount(FollowedInstitutionsList, {
       props: {
         followed: {
@@ -300,10 +300,10 @@ describe('InstitutionsNeedingAttention', () => {
     expect(wrapper.get('header a').attributes('href')).toBe('/mano/institutions?mine=1');
   });
 
-  it('omits status text and days-since-activity for non-reportable institutions', () => {
+  it('omits status text and days-since-activity for untracked institutions', () => {
     const wrapper = mount(InstitutionsNeedingAttention, {
       props: {
-        institutions: [{ id: 'i2', name: 'VU SA Valdyba', is_reportable: false, status: null }],
+        institutions: [{ id: 'i2', name: 'VU SA Valdyba', tracks_periodicity: false, status: null }],
       },
     });
     const row = wrapper.get('[data-slot="institution-attention-row"]');
@@ -311,5 +311,20 @@ describe('InstitutionsNeedingAttention', () => {
     expect(row.text()).toContain('VU SA Valdyba');
     expect(row.find('[data-slot="status-text"]').exists()).toBe(false);
     expect(row.text()).not.toContain('Paskutinė veikla');
+  });
+
+  it('offers recording on untracked institutions, but not where the viewer cannot record', () => {
+    const wrapper = mount(InstitutionsNeedingAttention, {
+      props: {
+        institutions: [
+          { id: 'i2', name: 'VU SA Valdyba', tracks_periodicity: false, status: null, can_record: true },
+          { id: 'i3', name: 'Senatas', status: 'healthy', can_record: false },
+        ],
+      },
+    });
+    const [untracked, noAccess] = wrapper.findAll('[data-slot="institution-attention-row"]');
+
+    expect(untracked!.text()).toContain('Fiksuoti veiklą');
+    expect(noAccess!.text()).not.toContain('Fiksuoti veiklą');
   });
 });

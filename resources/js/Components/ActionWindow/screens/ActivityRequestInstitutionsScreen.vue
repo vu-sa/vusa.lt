@@ -51,8 +51,8 @@
         v-for="institution in visible"
         :key="institution.id"
         :title="institution.name"
-        :icon="institutionStatusStyle(institution.is_reportable === false ? undefined : institution.activity_status.status).icon"
-        :tone="institutionStatusStyle(institution.is_reportable === false ? undefined : institution.activity_status.status).tone"
+        :icon="institutionStatusStyle(institution.tracks_periodicity === false ? undefined : institution.activity_status.status).icon"
+        :tone="institutionStatusStyle(institution.tracks_periodicity === false ? undefined : institution.activity_status.status).tone"
         indicator="check"
         :selected="isSelected(institution.id)"
         :disabled="bulkSelecting || (!isSelected(institution.id) && (selected.length >= 100 || !!rowState(institution.id)?.blocked))"
@@ -84,7 +84,7 @@ import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useActionWindow, type ActionWindowInstitutionRef } from '@/Composables/useActionWindow';
 import { useApi } from '@/Composables/useApi';
-import { describeInstitutionActivity, describeNonReportableInstitutionActivity } from '@/Components/Institutions/institutionActivity';
+import { describeInstitutionActivity, describeUntrackedInstitutionActivity } from '@/Components/Institutions/institutionActivity';
 import { EmptyState } from '@/Components/Patterns';
 import { useAdminCollectionSearch } from '@/Search/admin/Composables/useAdminCollectionSearch';
 import { Button } from '@/Components/ui/button';
@@ -107,7 +107,7 @@ interface Candidate extends ActionWindowInstitutionRef {
   name: string;
   tenant_id: number;
   tenant_shortname: string | null;
-  is_reportable?: boolean;
+  tracks_periodicity?: boolean;
   activity_status: InstitutionActivityStatus;
 }
 
@@ -252,8 +252,8 @@ const missingMeetingsNote = (institution: Candidate): string | null => {
 };
 
 const describeActivity = (institution: Candidate): string => (
-  institution.is_reportable === false
-    ? describeNonReportableInstitutionActivity(institution.activity_status, dates)
+  institution.tracks_periodicity === false
+    ? describeUntrackedInstitutionActivity(institution.activity_status, dates)
     : describeInstitutionActivity(institution.activity_status, dates)
 );
 

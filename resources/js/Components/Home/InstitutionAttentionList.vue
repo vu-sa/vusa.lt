@@ -31,7 +31,7 @@
             </span>
           </template>
         </CollectionPrimaryCell>
-        <CollectionRowActions :actions="[recordAction]" stacked @select="emit('record', institution)" />
+        <CollectionRowActions v-if="institution.can_record !== false" :actions="[recordAction]" stacked @select="emit('record', institution)" />
       </div>
     </template>
   </CollectionRowList>
@@ -85,7 +85,7 @@ function statusOf(institution: InstitutionActivityInsight) {
     return inactiveInstitutionStatus;
   }
 
-  if (institution.is_reportable === false || !institution.status) {
+  if (institution.tracks_periodicity === false || !institution.status) {
     return null;
   }
 
@@ -93,7 +93,7 @@ function statusOf(institution: InstitutionActivityInsight) {
 }
 
 function activityDetail(institution: InstitutionActivityInsight): string | null {
-  if (institution.is_active === false || institution.is_reportable === false || !institution.status) {
+  if (institution.is_active === false || institution.tracks_periodicity === false || !institution.status) {
     return null;
   }
 

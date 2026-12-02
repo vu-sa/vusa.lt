@@ -46,20 +46,20 @@ export function describeInstitutionActivity(status: InstitutionActivityStatus, d
   return $t('action_window.institution.no_meetings_yet');
 }
 
-export interface NonReportableRecordActivity {
+export interface UntrackedRecordActivity {
   kind: 'upcoming_meeting' | 'active_check_in' | 'last_meeting';
   detail: string;
 }
 
 /**
- * Positive/factual status card content for non-reportable institutions (scopes outside
+ * Positive/factual status card content for untracked institutions (scopes outside
  * RepMetricSettings::$counted_institution_scopes). Never emits overdue/approaching/no-activity
  * or ended-check-in warnings; returns null when there is no positive meeting or check-in fact.
  */
-export function resolveNonReportableRecordActivity(
+export function resolveUntrackedRecordActivity(
   status: InstitutionActivityStatus,
   dates: DateFormatters,
-): NonReportableRecordActivity | null {
+): UntrackedRecordActivity | null {
   const line = (key: string, date: string) => $t(`visak.institution_summary.${key}`, { date });
 
   if (status.next_meeting_at) {
@@ -90,8 +90,8 @@ export function resolveNonReportableRecordActivity(
   return null;
 }
 
-/** Factual one-line context for a non-reportable institution in pickers (empty when no meetings yet). */
-export function describeNonReportableInstitutionActivity(
+/** Factual one-line context for a untracked institution in pickers (empty when no meetings yet). */
+export function describeUntrackedInstitutionActivity(
   status: InstitutionActivityStatus,
   dates: DateFormatters,
 ): string {

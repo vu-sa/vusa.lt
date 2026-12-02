@@ -107,7 +107,7 @@
       :institution-name="checkInInstitutionName"
       :initial-start-date="actions.showCreateCheckIn.value.startDate"
       :initial-end-date="actions.showCreateCheckIn.value.endDate"
-      :reload-props="['user', 'userInstitutions']"
+      :reload-props="['user', 'userInstitutions', 'ownInstitutionIds']"
       @close="actions.showCreateCheckIn.value = null"
     />
   </OverviewPage>
@@ -157,6 +157,8 @@ import CoordinatorSkeleton from './Components/CoordinatorSkeleton.vue';
 const props = defineProps<{
   user: AtstovavimasUser;
   userInstitutions: AtstovavimasInstitution[];
+  /** Institutions the user serves in now (started term or current-cadence secretary), as `?mine=1` counts them. */
+  ownInstitutionIds: string[];
   /** Meetings fetched first; the Gantt asks for more as it scrolls. */
   initialMeetingsWindow: { from: string; to: string };
   timelineBounds?: GanttTimelineBounds;
@@ -245,30 +247,35 @@ const MY_INSTITUTIONS_LIMIT = 3;
 const myInstitutions = computed<InstitutionActivityInsight[]>(() => {
   const showTenant = timelineFilters.userTenantFilter.value.length > 1;
   const priorityOf = (institution: AtstovavimasInstitution): number => {
-    if (institution.is_reportable === false || !institution.activity_status) {
+    if (institution.tracks_periodicity === false || !institution.activity_status) {
       return -1;
     }
 
     return (institution.activity_status.requires_action ? 100 : 0) + (institution.activity_status.priority ?? 0);
   };
 
-  return [...userScopedInstitutions.value]
+  const ownIds = new Set(props.ownInstitutionIds.map(String));
+
+  return userScopedInstitutions.value
+    .filter(institution => ownIds.has(String(institution.id)))
     .sort((a, b) => priorityOf(b) - priorityOf(a) || String(a.name ?? '').localeCompare(String(b.name ?? ''), 'lt'))
     .map(institution => ({
       id: String(institution.id),
       name: String(institution.name ?? ''),
       tenant_name: showTenant ? institution.tenant?.shortname ?? null : null,
-      is_reportable: institution.is_reportable !== false && institution.activity_status !== null,
+      tracks_periodicity: institution.tracks_periodicity !== false && institution.activity_status !== null,
       is_secretary: institution.is_secretary === true || institution.is_administered === true,
       is_administered: institution.is_secretary === true || institution.is_administered === true,
-      ...(institution.is_reportable !== false && institution.activity_status ? institution.activity_status : { status: null }),
+      can_record: institution.can_record,
+      ...(institution.tracks_periodicity !== false && institution.activity_status ? institution.activity_status : { status: null }),
     }));
 });
 
 const myInstitutionsHref = computed(() => route('institutions.index', { mine: 1 }));
 
-const myInstitutionsHrefLabel = computed(() => myInstitutions.value.length > MY_INSTITUTIONS_LIMIT
-  ? $t('Visos institucijos (:count)', { count: String(myInstitutions.value.length) })
+// The link opens every unit's institutions, so it counts them all, not just the selected units.
+const myInstitutionsHrefLabel = computed(() => props.ownInstitutionIds.length > MY_INSTITUTIONS_LIMIT
+  ? $t('Visos institucijos (:count)', { count: String(props.ownInstitutionIds.length) })
   : $t('Visos institucijos'));
 
 const isPrimarySectionEmpty = computed(() =>

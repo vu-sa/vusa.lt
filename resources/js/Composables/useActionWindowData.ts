@@ -19,7 +19,7 @@ import type { InstitutionActivityStatus } from '@/Types/InstitutionActivity';
 export interface ActionWindowInstitution {
   is_active?: boolean;
   /** False when the institution's scope is excluded from RepMetricSettings::$counted_institution_scopes. */
-  is_reportable?: boolean;
+  tracks_periodicity?: boolean;
   id: string;
   name: string;
   tenant_shortname: string | null;

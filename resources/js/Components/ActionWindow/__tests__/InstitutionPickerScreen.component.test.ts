@@ -33,7 +33,7 @@ const withStatus = (status: Record<string, unknown>, institutionOverrides: Recor
     name: 'VU SA MIF',
     tenant_shortname: 'MIF',
     is_internal: true,
-    is_reportable: true,
+    tracks_periodicity: true,
     meeting_pattern: null,
     activity_status: {
       status: 'healthy',
@@ -117,12 +117,12 @@ describe('InstitutionPickerScreen.vue', () => {
     expect(wrapper.text()).toContain('action_window.institution.no_meetings_yet');
   });
 
-  it('uses a neutral tone and hides negative copy for a non-reportable institution', () => {
-    const noMeetings = withStatus({ status: 'no_activity' }, { is_reportable: false });
+  it('uses a neutral tone and hides negative copy for a untracked institution', () => {
+    const noMeetings = withStatus({ status: 'no_activity' }, { tracks_periodicity: false });
     expect(noMeetings.findComponent({ name: 'ActionChoiceButton' }).props('tone')).toBe('neutral');
     expect(noMeetings.text()).not.toContain('action_window.institution.no_meetings_yet');
 
-    const overduePast = withStatus({ status: 'overdue', last_meeting_at: '2025-10-01T10:00:00Z' }, { is_reportable: false });
+    const overduePast = withStatus({ status: 'overdue', last_meeting_at: '2025-10-01T10:00:00Z' }, { tracks_periodicity: false });
     expect(overduePast.findComponent({ name: 'ActionChoiceButton' }).props('tone')).toBe('neutral');
     expect(overduePast.text()).toContain('action_window.institution.last_meeting');
   });

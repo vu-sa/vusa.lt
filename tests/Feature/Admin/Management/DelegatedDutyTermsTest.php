@@ -167,6 +167,41 @@ test('a batch removal does not free a seat still held ex officio', function (): 
     ])->assertSessionHasErrors('user_changes');
 });
 
+test('removing a holder who has only an ex officio seat is refused rather than reported as done', function (): void {
+    $holder = makeUser($this->tenant);
+    $seat = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($holder)->active()->create([
+        'via_dutiable_id' => $holder->dutiables()->sole()->id,
+    ]);
+
+    asUser($this->delegate)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [['user_id' => $holder->id, 'action' => 'remove']],
+    ])->assertSessionHasErrors('user_changes.0.user_id');
+
+    expect($seat->fresh()->end_date)->toBeNull();
+});
+
+test('the wizard lists an upcoming holder, and removing them withdraws the term to free the seat', function (): void {
+    $upcoming = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->active()->create([
+        'start_date' => today()->addDay(),
+    ]);
+
+    asUser($this->delegate)->get(route('duties.updateUsersWizard'))
+        ->assertInertia(fn (Assert $page) => $page->where('institutions', fn ($institutions) => collect($institutions)
+            ->flatMap(fn ($institution) => $institution['duties'])
+            ->firstWhere('id', $this->duty->id)['current_or_upcoming_users'][0]['id'] === $this->member->id));
+
+    $newcomer = makeUser($this->tenant);
+    asUser($this->delegate)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [
+            ['user_id' => $this->member->id, 'action' => 'remove', 'end_date' => today()->toDateString()],
+            ['user_id' => $newcomer->id, 'action' => 'add'],
+        ],
+    ])->assertSessionHasNoErrors();
+
+    expect(Dutiable::query()->find($upcoming->id))->toBeNull()
+        ->and($this->duty->dutiables()->notEnded()->where('tenant_id', $this->tenant->id)->pluck('dutiable_id')->all())->toBe([$newcomer->id]);
+});
+
 test('a tenant quota counts people once even when they hold multiple terms', function (): void {
     $this->duty->assignableTenants()->updateExistingPivot($this->tenant->id, ['quota' => 2]);
     $holder = makeUser($this->tenant);

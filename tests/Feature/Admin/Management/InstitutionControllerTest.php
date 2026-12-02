@@ -25,6 +25,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Activitylog\Models\Activity;
+use Typesense\Client;
 
 pest()->use(RefreshDatabase::class);
 
@@ -308,7 +309,7 @@ describe('authorized access', function (): void {
                 ->where('ownInstitutionIds', fn ($ids) => collect($ids)->contains($ownInstitutionId)));
     });
 
-    test('show marks non-reportable institutions as non-reportable while preserving factual meeting dates', function (): void {
+    test('show marks untracked institutions as untracked while preserving factual meeting dates', function (): void {
         $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
         $internal = Institution::factory()->create(['tenant_id' => $this->tenant->id, 'meeting_periodicity_days' => 30]);
         $internal->types()->attach($vusaType);
@@ -318,23 +319,45 @@ describe('authorized access', function (): void {
         asUserWithInertia($this->admin)->get(route('institutions.show', $internal))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('overview.is_reportable', false)
+                ->where('overview.tracks_periodicity', false)
                 ->where('overview.activity_status.requires_action', false)
                 ->where('overview.activity_status.priority', 0)
                 ->where('overview.activity_status.last_meeting_at', $past->start_time->toISOString()));
     });
 
-    test('search document omits activity_status for non-reportable institutions and keeps it for reportable ones', function (): void {
+    test('search document omits activity_status for untracked institutions and keeps it for tracked ones', function (): void {
         $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
         $vuType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create();
 
         $internal = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
         $internal->types()->attach($vusaType);
-        $reportable = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
-        $reportable->types()->attach($vuType);
+        $tracked = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
+        $tracked->types()->attach($vuType);
 
         expect($internal->fresh()->toSearchableArray()['activity_status'])->toBeNull()
-            ->and($reportable->fresh()->toSearchableArray()['activity_status'])->toBe('no_activity');
+            ->and($tracked->fresh()->toSearchableArray()['activity_status'])->toBe('no_activity');
+    });
+
+    test('trashing and restoring a type refreshes the indexed activity status of its institutions', function (): void {
+        usesTypesense();
+        config(['scout.queue' => false]);
+        $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
+        $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id, 'is_active' => true]);
+        $institution->types()->attach($vusaType);
+        $institution->fresh()->searchable();
+        $indexedStatus = fn () => new Client(config('scout.typesense.client-settings'))
+            ->collections[$institution->searchableAs()]->documents[$institution->id]->retrieve()['activity_status'] ?? null;
+
+        expect($indexedStatus())->toBeNull();
+
+        // Untyped again, it falls back to the counted university scope.
+        $vusaType->delete();
+        app()->terminate();
+        expect($indexedStatus())->toBe('no_activity');
+
+        $vusaType->restore();
+        app()->terminate();
+        expect($indexedStatus())->toBeNull();
     });
 
     test('says whether there are files, so an empty Failai tab can give way to an add action', function (): void {

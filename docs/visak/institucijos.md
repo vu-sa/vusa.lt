@@ -94,7 +94,7 @@ Iki 2026-11-09 aprašymas buvo apžvalgos skiltyje, posėdžiai – sąrašu, o 
 
 ### Institucijų sąrašas {#sarasas}
 
-Eilutėje rodomas pavadinimas, padalinys, tipai ir narių skaičius. Greitieji filtrai **Mano institucijos** (kai eini pareigas ar esi sekretorius bent vienoje institucijoje) ir **Sekamos** leidžia vienu paspaudimu susiaurinti sąrašą iki savų arba sekamų institucijų, o skiltyje **Filtrai** galima rinktis padalinį, tipą, **Aktyvumą** ir **Būseną**.
+Eilutėje rodomas pavadinimas, padalinys, tipai ir narių skaičius. Greitieji filtrai **Mano institucijos** (kai jau eini pareigas ar šią kadenciją esi sekretorius bent vienoje institucijoje) ir **Sekamos** leidžia vienu paspaudimu susiaurinti sąrašą iki savų arba sekamų institucijų visuose padaliniuose (įjungus filtrą numatytasis padalinio filtras nuimamas), o skiltyje **Filtrai** galima rinktis padalinį, tipą, **Aktyvumą** ir **Būseną**.
 
 Lentelės stulpeliai:
 

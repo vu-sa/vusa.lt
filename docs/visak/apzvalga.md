@@ -104,10 +104,15 @@ Viršuje rodomi penki skaičiai. Kiekvienas yra nuoroda į atitinkamą sąrašą
 
 Čia visada rodomos iki **trijų** tavo institucijų, surikiuotų pagal svarbą: pirmiausia atskaitomos
 institucijos, kurioms reikia dėmesio (**Vėluoja**, **Nėra veiklos**, **Artėja terminas**), tada kitos
-atskaitomos institucijos ir galiausiai neatskaitomos institucijos (be veiklos būsenos žymos). Prie
-kiekvienos yra mygtukas **Fiksuoti veiklą**, o skilties antraštėje – nuoroda **Visos institucijos**,
-kuri atveria [institucijų sąrašą](/visak/institucijos#sarasas), jau išfiltruotą pagal tavo institucijas.
-Skiltis suskleidžiama tik tada, kai pasirinktuose padaliniuose neturi nė vienos priskirtos institucijos.
+atskaitomos institucijos ir galiausiai institucijos, kurių posėdžių periodiškumas nestebimas (be veiklos
+būsenos žymos). Jų posėdžius vis tiek galima fiksuoti ViSAK – tik jiems nekuriamos užduotys ir
+nesiunčiami priminimai. Skiltyje rodomos institucijos, kuriose pareigas eini jau dabar (prasidėjusio
+laikotarpio), ir tos, kurių sekretorius esi šią kadenciją; būsimų pareigų institucijos matomos laiko
+juostoje. Mygtukas **Fiksuoti veiklą** rodomas prie institucijų, kuriose gali užregistruoti posėdį ar
+pranešti apie veiklą, o skilties antraštėje – nuoroda **Visos institucijos**, kuri atveria
+[institucijų sąrašą](/visak/institucijos#sarasas), jau išfiltruotą pagal tavo institucijas visuose
+padaliniuose. Skiltis suskleidžiama tik tada, kai pasirinktuose padaliniuose neturi nė vienos
+priskirtos institucijos.
 
 <ChangelogNote date="2026-12-02" title="Tavo institucijos apžvalgoje rodomos visada">
 

@@ -88,17 +88,15 @@ export function formatDateForDisplay(dateString: string): string {
   return formatDate(dateString, { format: 'full' });
 }
 
-/**
- * Get today's date as YYYY-MM-DD in the browser's local timezone.
- * Using local date (not UTC) avoids off-by-one errors during early morning hours.
- */
-export function getTodayDate(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+/** A holder as the wizard shows them: one per person, however many term rows they have. */
+export interface DutyHolderFacts {
+  /** Earliest start of a term that has not ended; later than today for an upcoming holder. */
+  startDate: string | null;
+  /** Every row is an ex officio seat; it follows its root duty and has no manual term to end. */
+  exOfficioOnly: boolean;
 }
+
+type HolderPivot = { start_date?: string | null; via_dutiable_id?: string | null; tenant_id?: number | string | null };
 
 export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   const state = reactive<DutyUserWizardState>({
@@ -128,15 +126,33 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
   const cadences = ref<DutyCadenceDates[]>([]);
   const quota = computed(() => options.assignmentQuotas?.find(item => item.duty_id === state.duty?.id));
-  const currentUsers = computed(() => (state.duty?.current_users ?? []).filter(user =>
-    !quota.value || Number((user as App.Entities.User).pivot?.tenant_id) === quota.value.tenant_id,
+  const holderRows = computed(() => (state.duty?.current_or_upcoming_users ?? []).filter(user =>
+    !quota.value || Number((user as { pivot?: HolderPivot }).pivot?.tenant_id) === quota.value.tenant_id,
   ));
+  const holderFacts = computed(() => {
+    const facts = new Map<string, DutyHolderFacts>();
+    for (const row of holderRows.value) {
+      const pivot = (row as { pivot?: HolderPivot }).pivot;
+      const start = pivot?.start_date?.slice(0, 10) ?? null;
+      const known = facts.get(row.id);
+      facts.set(row.id, {
+        startDate: known?.startDate && (!start || known.startDate < start) ? known.startDate : start,
+        exOfficioOnly: (known?.exOfficioOnly ?? true) && Boolean(pivot?.via_dutiable_id),
+      });
+    }
+
+    return facts;
+  });
+  const currentUsers = computed(() => holderRows.value.filter((row, index, rows) => rows.findIndex(other => other.id === row.id) === index));
   const quotaProjection = computed(() => {
     const seats = new Set(quota.value?.occupied_user_ids ?? []);
     const exOfficio = new Set(quota.value?.ex_officio_user_ids ?? []);
     const today = todayIso();
     for (const change of state.userChanges) {
-      if (change.action === 'remove' && change.endDate && change.endDate < today && !exOfficio.has(change.userId)) {
+      const startDate = holderFacts.value.get(change.userId)?.startDate;
+      // Ended before today, or withdrawn before an upcoming term starts.
+      const freesSeat = change.endDate && (change.endDate < today || (startDate && change.endDate < startDate));
+      if (change.action === 'remove' && freesSeat && !exOfficio.has(change.userId)) {
         seats.delete(change.userId);
       }
     }
@@ -409,7 +425,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   const addUserToAdd = (user: App.Entities.User, options: { startDate?: string; endDate?: string | null; studyProgramId?: string | null } = {}) => {
     if (quotaReached.value) return;
 
-    const startDate = options.startDate || getTodayDate();
+    const startDate = options.startDate || todayIso();
     const dates = {
       startDate,
       endDate: options.endDate === undefined ? suggestedEndDate(startDate) : options.endDate,
@@ -440,7 +456,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     if (existingIndex !== -1) {
       const existing = state.userChanges[existingIndex]!;
       existing.action = 'remove';
-      existing.endDate = endDate || getTodayDate();
+      existing.endDate = endDate || todayIso();
     }
     else {
       state.userChanges.push({
@@ -449,7 +465,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
         userEmail: user.email,
         userPhoto: user.profile_photo_path,
         action: 'remove',
-        endDate: endDate || getTodayDate(),
+        endDate: endDate || todayIso(),
         isNewUser: false,
       });
     }
@@ -568,6 +584,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     canProceedToNext,
     canGoToPrevious,
     currentUsers,
+    holderFacts,
     quota,
     quotaReached,
     quotaExceeded,
@@ -605,7 +622,6 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     validateUsers,
 
     // Helpers
-    getTodayDate,
     formatDateForDisplay,
   };
 }

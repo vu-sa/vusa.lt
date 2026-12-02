@@ -280,7 +280,7 @@ import { CadenceSection } from '@/Components/Cadences';
 import InstitutionDutiesSection from '@/Components/Institutions/InstitutionDutiesSection.vue';
 import InstitutionMeetingsCollection from '@/Components/Institutions/InstitutionMeetingsCollection.vue';
 import InstitutionOverviewSection from '@/Components/Institutions/InstitutionOverviewSection.vue';
-import { describeInstitutionRecordActivity, resolveNonReportableRecordActivity } from '@/Components/Institutions/institutionActivity';
+import { describeInstitutionRecordActivity, resolveUntrackedRecordActivity } from '@/Components/Institutions/institutionActivity';
 import { institutionScopeTextClass } from '@/Components/Institutions/institutionScope';
 import { SecretariesSection } from '@/Components/Institutions';
 import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
@@ -432,20 +432,20 @@ const primaryType = computed(() => {
   return typeof type?.title === 'string' ? type.title : null;
 });
 
-const isReportable = computed(() => props.overview.is_reportable !== false);
+const tracksPeriodicity = computed(() => props.overview.tracks_periodicity !== false);
 
 const statusDateFormatters = {
   day: (value: string) => formatDate(value, { format: 'short' }),
   fullDay: (value: string) => formatDate(value, { format: 'full' }),
 };
 
-const nonReportableRecord = computed(() => (
-  props.institution.is_active !== false && !isReportable.value && props.overview.activity_status
-    ? resolveNonReportableRecordActivity(props.overview.activity_status, statusDateFormatters)
+const untrackedRecord = computed(() => (
+  props.institution.is_active !== false && !tracksPeriodicity.value && props.overview.activity_status
+    ? resolveUntrackedRecordActivity(props.overview.activity_status, statusDateFormatters)
     : null
 ));
 
-// Reportable institutions show the full status (or withheld when private). Non-reportable ones
+// Tracked institutions show the full status (or withheld when private). Untracked ones
 // only show a positive/factual card (upcoming meeting, active check-in, or last meeting) and omit
 // the card completely when there are no meetings or meetings are withheld.
 const activityStatus = computed<StatusPresentation | undefined>(() => {
@@ -453,16 +453,16 @@ const activityStatus = computed<StatusPresentation | undefined>(() => {
     return inactiveInstitutionStatus;
   }
 
-  if (!isReportable.value) {
-    if (!nonReportableRecord.value) {
+  if (!tracksPeriodicity.value) {
+    if (!untrackedRecord.value) {
       return undefined;
     }
 
-    if (nonReportableRecord.value.kind === 'upcoming_meeting') {
+    if (untrackedRecord.value.kind === 'upcoming_meeting') {
       return institutionActivityStatuses[InstitutionActivityStatus.CoveredByUpcomingMeeting];
     }
 
-    if (nonReportableRecord.value.kind === 'active_check_in') {
+    if (untrackedRecord.value.kind === 'active_check_in') {
       return institutionActivityStatuses[InstitutionActivityStatus.CoveredByCheckIn];
     }
 
@@ -479,8 +479,8 @@ const activityDetail = computed(() => {
     return null;
   }
 
-  if (!isReportable.value) {
-    return nonReportableRecord.value?.detail ?? null;
+  if (!tracksPeriodicity.value) {
+    return untrackedRecord.value?.detail ?? null;
   }
 
   return describeInstitutionRecordActivity(props.overview.activity_status, statusDateFormatters);
@@ -496,9 +496,9 @@ const statusMeetingLink = computed(() => {
   }
 
   const lastMeeting = props.overview.recentMeetings[0];
-  const showingLastMeeting = isReportable.value
+  const showingLastMeeting = tracksPeriodicity.value
     ? Boolean(status?.last_meeting_at && lastMeeting && status.last_activity_type !== 'check_in' && !status.active_check_in_until)
-    : nonReportableRecord.value?.kind === 'last_meeting' && Boolean(status?.last_meeting_at && lastMeeting);
+    : untrackedRecord.value?.kind === 'last_meeting' && Boolean(status?.last_meeting_at && lastMeeting);
 
   return showingLastMeeting && status?.last_meeting_at && lastMeeting
     ? { text: formatDate(status.last_meeting_at, { format: 'full' }), href: route('meetings.show', lastMeeting.id) }

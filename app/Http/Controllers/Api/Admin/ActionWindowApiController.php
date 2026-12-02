@@ -110,9 +110,9 @@ class ActionWindowApiController extends ApiController
     {
         return $institutions
             ->map(function (Institution $institution) use ($activityStatus, $checkInStarts): array {
-                $reportable = RepStatisticsScope::counts($institution);
+                $tracked = RepStatisticsScope::counts($institution);
                 $status = $activityStatus->resolve($this->institutionForActivityStatus($institution))->toArray();
-                if (! $reportable) {
+                if (! $tracked) {
                     $status['requires_action'] = false;
                     $status['priority'] = 0;
                 }
@@ -121,7 +121,7 @@ class ActionWindowApiController extends ApiController
                     'id' => (string) $institution->id,
                     'name' => $this->localized($institution->name),
                     'is_active' => (bool) $institution->is_active,
-                    'is_reportable' => $reportable,
+                    'tracks_periodicity' => $tracked,
                     'tenant_shortname' => $institution->tenant?->shortname,
                     // Decides whether the window may offer to announce the meeting publicly.
                     'is_internal' => $institution->governance_scope->isInternal(),
@@ -133,7 +133,7 @@ class ActionWindowApiController extends ApiController
             })
             ->sortBy([
                 fn (array $a, array $b) => $b['activity_status']['requires_action'] <=> $a['activity_status']['requires_action'],
-                fn (array $a, array $b) => $b['is_reportable'] <=> $a['is_reportable'],
+                fn (array $a, array $b) => $b['tracks_periodicity'] <=> $a['tracks_periodicity'],
                 fn (array $a, array $b) => $b['activity_status']['priority'] <=> $a['activity_status']['priority'],
                 fn (array $a, array $b) => strcasecmp($a['name'], $b['name']),
             ])

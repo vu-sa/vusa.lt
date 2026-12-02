@@ -166,7 +166,7 @@ export function renderMeetings(ctx: MeetingRenderContext): void {
   const getRectY = (rowKey: string) => ctx.rowTop(rowKey) + (ctx.rowHeightFor(rowKey) - getRectHeight(rowKey)) / 2;
 
   // Safety bands around meetings - use half of institution's periodicity for each side.
-  // Non-reportable bodies pass 0 so their meetings render without periodicity bands.
+  // Untracked bodies pass 0 so their meetings render without periodicity bands.
   const safetyBandMeetings = meetings.filter(d => (institutionPeriodicity?.[d.institution_id] ?? defaultPeriodicity) > 0);
 
   g.append('g')

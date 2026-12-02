@@ -263,6 +263,18 @@ function toggleQuickFilter(id: string): void {
   selection.value = [];
   mineOnly.value = nextMine;
   followedOnly.value = nextFollowed;
+
+  // Mano and Sekamos span every unit, as a direct ?mine=1 visit does, so the default unit facet gives way.
+  if ((nextMine || nextFollowed) && liveSource && isDefaultTenantFilter(liveSource.filters.value.tenant_shortname)) {
+    liveSource.setFilter('tenant_shortname', undefined);
+  }
+}
+
+function isDefaultTenantFilter(value: unknown): boolean {
+  const defaults = props.defaultTenantShortnames ?? [];
+  const current = Array.isArray(value) ? value.map(String) : [];
+
+  return defaults.length > 0 && current.length === defaults.length && defaults.every(shortname => current.includes(shortname));
 }
 
 const isFollowed = (institution: InstitutionRow) => followedIds.value.has(String(institution.id));

@@ -59,7 +59,7 @@ import { Landmark, Search as SearchIcon } from '@lucide/vue';
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { useActionWindowData, type ActionWindowInstitution } from '@/Composables/useActionWindowData';
-import { describeInstitutionActivity, describeNonReportableInstitutionActivity } from '@/Components/Institutions/institutionActivity';
+import { describeInstitutionActivity, describeUntrackedInstitutionActivity } from '@/Components/Institutions/institutionActivity';
 import { EmptyState } from '@/Components/Patterns';
 import { Input } from '@/Components/ui/input';
 import { Skeleton } from '@/Components/ui/skeleton';
@@ -110,14 +110,14 @@ const emptyDescription = computed(() =>
 );
 
 const statusStyle = (institution: ActionWindowInstitution) => (
-  institution.is_reportable === false
+  institution.tracks_periodicity === false
     ? institutionStatusStyle(undefined)
     : institutionStatusStyle(institution.activity_status.status)
 );
 
 const contextLine = (institution: ActionWindowInstitution): string => (
-  institution.is_reportable === false
-    ? describeNonReportableInstitutionActivity(institution.activity_status, dates)
+  institution.tracks_periodicity === false
+    ? describeUntrackedInstitutionActivity(institution.activity_status, dates)
     : describeInstitutionActivity(institution.activity_status, dates)
 );
 

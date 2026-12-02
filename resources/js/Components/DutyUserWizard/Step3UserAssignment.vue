@@ -91,8 +91,20 @@
                   <p class="text-xs text-muted-foreground truncate">
                     {{ user.email }}
                   </p>
+                  <p v-if="isUpcoming(user.id)" class="text-xs text-muted-foreground" data-slot="holder-upcoming">
+                    {{ $t('Pradės :date', { date: formatDateForDisplay(wizard.holderFacts.value.get(user.id)!.startDate!) }) }}
+                  </p>
                 </div>
+                <span
+                  v-if="wizard.holderFacts.value.get(user.id)?.exOfficioOnly"
+                  class="shrink-0 border border-border px-1.5 py-0.5 text-xs text-muted-foreground"
+                  :title="$t('forms.fields.ex_officio_period_managed')"
+                  data-slot="holder-ex-officio"
+                >
+                  {{ $t('forms.fields.ex_officio_badge') }}
+                </span>
                 <Button
+                  v-else
                   variant="ghost"
                   size="icon"
                   class="size-8 text-destructive hover:text-destructive hover:bg-destructive/10 pointer-coarse:size-11"
@@ -418,7 +430,8 @@ import { Label } from '@/Components/ui/label';
 import DuplicateUserWarning from '@/Components/AdminForms/DuplicateUserWarning.vue';
 import { apiRequest, useApi } from '@/Composables/useApi';
 import { useDuplicateUserCheck } from '@/Components/AdminForms/useDuplicateUserCheck';
-import { getTodayDate } from '@/Composables/useDutyUserWizard';
+import { formatDateForDisplay } from '@/Composables/useDutyUserWizard';
+import { todayIso } from '@/Utils/dateTime';
 import type { useDutyUserWizard, DutyCadenceDates, UserChange, NewUserData } from '@/Composables/useDutyUserWizard';
 import { DutyIcon } from '@/Components/icons';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
@@ -548,7 +561,12 @@ const handleAddUser = (user: UserSearchResult) => {
 };
 
 const handleRemoveUser = (user: Parameters<typeof wizard.addUserToRemove>[0]) => {
-  wizard.addUserToRemove(user, getTodayDate());
+  wizard.addUserToRemove(user, todayIso());
+};
+
+const isUpcoming = (userId: string) => {
+  const startDate = wizard.holderFacts.value.get(userId)?.startDate;
+  return Boolean(startDate && startDate > todayIso());
 };
 
 const cancelRemoval = (userId: string) => {

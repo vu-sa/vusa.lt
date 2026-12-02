@@ -96,18 +96,14 @@ class InstitutionType extends Model implements GuardsForceDelete
                 || ($type->wasChanged('extra_attributes') && ($type->getOriginal('extra_attributes')['governance_scope'] ?? null) !== ($type->extra_attributes['governance_scope'] ?? null));
 
             if ($scopeChanged) {
-                RepStatisticsCache::invalidate();
-                $typeIds = $type->getDescendantsAndSelf()->pluck('id')->all();
-                dispatch(function () use ($typeIds): void {
-                    Institution::query()
-                        ->whereHas('types', fn ($query) => $query->whereIn('institution_types.id', $typeIds))
-                        ->withSearchableRelations()
-                        ->chunkById(100, fn ($institutions) => $institutions->searchable());
-                })->afterResponse();
+                self::refreshScopedInstitutions($type);
             }
         });
         static::deleted($flush);
         static::restored($flush);
+        // Losing or regaining a type can move its institutions in or out of the counted scopes.
+        static::deleted(fn (self $type) => self::refreshScopedInstitutions($type));
+        static::restored(fn (self $type) => self::refreshScopedInstitutions($type));
         static::forceDeleted($flush);
 
         $refreshMeetingTitles = function (self $type): void {
@@ -159,5 +155,23 @@ class InstitutionType extends Model implements GuardsForceDelete
             'trash.blockers.type_assignments' => $this->institutions()->withTrashed()->count(),
             'entities.institutionType.model' => $this->descendants()->withTrashed()->count(),
         ]);
+    }
+
+    /**
+     * Statistics and indexed activity status depend on the resolved scope of these types' institutions.
+     */
+    private static function refreshScopedInstitutions(self $type): void
+    {
+        RepStatisticsCache::invalidate();
+        $typeIds = $type->getDescendantsAndSelf(withTrashed: true)->pluck('id')->all();
+        // Read through the pivot, so a type trashed a moment ago still finds its institutions.
+        $institutionIds = InstitutionInstitutionType::query()->whereIn('institution_type_id', $typeIds)->pluck('institution_id')->unique()->all();
+
+        dispatch(function () use ($institutionIds): void {
+            Institution::query()
+                ->whereKey($institutionIds)
+                ->withSearchableRelations()
+                ->chunkById(100, fn ($institutions) => $institutions->searchable());
+        })->afterResponse();
     }
 }

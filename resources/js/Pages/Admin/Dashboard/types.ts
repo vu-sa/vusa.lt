@@ -62,8 +62,10 @@ export interface AtstovavimasInstitution {
   is_administered?: boolean;
   /** Counted in the padaliniai tiles and attention list; false for a type the settings exclude. */
   in_summary?: boolean;
-  /** Whether the institution's scope carries reportable activity conditions (RepMetricSettings). */
-  is_reportable?: boolean;
+  /** False when the scope is not counted (RepMetricSettings): no periodicity gaps, tasks or reminders; recording stays open. */
+  tracks_periodicity?: boolean;
+  /** Whether the viewer may record a meeting or report a check-in here (overview rows). */
+  can_record?: boolean;
   meeting_periodicity_days?: number;
   // Duty members (Gantt coverage periods); tenant timeline only
   duties?: AtstovavimasDuty[];

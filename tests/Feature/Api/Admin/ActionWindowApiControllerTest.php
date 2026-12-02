@@ -49,11 +49,11 @@ test('it returns the caller institutions with their activity status', function (
     expect($institutions)->toHaveCount(1)
         ->and($institutions[0]['id'])->toBe((string) $this->institution->id)
         ->and($institutions[0]['name'])->toBe($this->institution->name)
-        ->and($institutions[0]['is_reportable'])->toBeTrue()
+        ->and($institutions[0]['tracks_periodicity'])->toBeTrue()
         ->and($institutions[0]['activity_status'])->toHaveKeys(['status', 'requires_action', 'priority']);
 });
 
-test('non-reportable institutions carry requires_action false and sort after reportable ones', function (): void {
+test('untracked institutions carry requires_action false and sort after tracked ones', function (): void {
     $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
     $internal = Institution::factory()->for($this->tenant)->create(['name' => ['lt' => 'AAA Valdyba', 'en' => 'AAA Board']]);
     $internal->types()->attach($vusaType);
@@ -67,9 +67,9 @@ test('non-reportable institutions carry requires_action false and sort after rep
 
     expect($institutions)->toHaveCount(2)
         ->and($institutions[0]['id'])->toBe((string) $this->institution->id)
-        ->and($institutions[0]['is_reportable'])->toBeTrue()
+        ->and($institutions[0]['tracks_periodicity'])->toBeTrue()
         ->and($institutions[1]['id'])->toBe((string) $internal->id)
-        ->and($institutions[1]['is_reportable'])->toBeFalse()
+        ->and($institutions[1]['tracks_periodicity'])->toBeFalse()
         ->and($institutions[1]['activity_status']['requires_action'])->toBeFalse();
 });
 

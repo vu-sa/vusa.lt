@@ -222,6 +222,6 @@ const newUsersToCreate = computed(() => {
   return wizard.state.newUsersToCreate;
 });
 
-const currentCount = computed(() => wizard.state.duty?.current_users?.length || 0);
+const currentCount = computed(() => wizard.state.duty?.current_or_upcoming_users?.length || 0);
 const projectedCount = computed(() => wizard.projectedUserCount.value);
 </script>

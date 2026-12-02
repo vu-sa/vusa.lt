@@ -66,6 +66,26 @@ class InstitutionScopeResolver
     }
 
     /**
+     * Every scope constrainToScopes() would keep the institution under: all its external scopes,
+     * else its internal ones, else DEFAULT. forInstitution() picks one of these for display.
+     *
+     * @return list<InstitutionScope>
+     */
+    public function candidateScopes(Institution $institution): array
+    {
+        $institution->loadMissing('types');
+
+        $resolved = $institution->types
+            ->map(fn ($type) => $this->forType($type->id))
+            ->filter()
+            ->unique(fn (InstitutionScope $scope) => $scope->value);
+
+        $external = $resolved->filter(fn (InstitutionScope $scope) => $scope->isExternal());
+
+        return ($external->isNotEmpty() ? $external : $resolved)->values()->all() ?: [self::DEFAULT];
+    }
+
+    /**
      * InstitutionType ids whose resolved scope is external — the SQL-side counterpart of forInstitution().
      *
      * An institution with none of these (and at least one type) is internal; one with no types

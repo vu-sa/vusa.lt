@@ -607,7 +607,7 @@ describe('ShowInstitution.vue', () => {
     expect(router.reload).not.toHaveBeenCalled();
   });
 
-  describe('status card permutations (reportable vs non-reportable)', () => {
+  describe('status card permutations (tracked vs untracked)', () => {
     const pastMeeting = {
       id: 'm-past',
       title: 'Posėdis',
@@ -628,9 +628,9 @@ describe('ShowInstitution.vue', () => {
       start_time: '2026-12-20T10:00:00Z',
     };
 
-    it('P1: shows inactive operating status for any inactive institution regardless of reportable flag', () => {
-      for (const isReportable of [true, false]) {
-        const wrapper = createWrapper({ is_active: false, overview: { is_reportable: isReportable } });
+    it('P1: shows inactive operating status for any inactive institution regardless of tracked flag', () => {
+      for (const tracksPeriodicity of [true, false]) {
+        const wrapper = createWrapper({ is_active: false, overview: { tracks_periodicity: tracksPeriodicity } });
         const recordPage = wrapper.findComponent({ name: 'RecordPage' });
 
         expect(recordPage.props('status')).toMatchObject({ label: 'Nebeveikianti institucija', role: 'neutral' });
@@ -638,18 +638,18 @@ describe('ShowInstitution.vue', () => {
       }
     });
 
-    it('P2: shows status-withheld card for a reportable institution when meetings are hidden', () => {
-      const wrapper = createWrapper({ overview: { is_reportable: true, activity_status: null } });
+    it('P2: shows status-withheld card for a tracked institution when meetings are hidden', () => {
+      const wrapper = createWrapper({ overview: { tracks_periodicity: true, activity_status: null } });
       const recordPage = wrapper.findComponent({ name: 'RecordPage' });
 
       expect(recordPage.props('status')).toMatchObject({ label: 'visak.institution_summary.status_withheld', role: 'neutral' });
       expect(recordPage.props('statusDetail')).toBeNull();
     });
 
-    it('P3: shows reportable warning states with their danger/attention role for a reportable institution', () => {
+    it('P3: shows tracked warning states with their danger/attention role for a tracked institution', () => {
       const wrapper = createWrapper({
         overview: {
-          is_reportable: true,
+          tracks_periodicity: true,
           recentMeetings: [pastMeeting],
           activity_status: {
             status: InstitutionActivityStatus.Overdue,
@@ -666,19 +666,19 @@ describe('ShowInstitution.vue', () => {
       expect(recordPage.props('statusDetailLink')).toMatchObject({ href: '/mocked/meetings.show' });
     });
 
-    it('P4: omits the status card for a non-reportable institution when meetings are withheld', () => {
-      const wrapper = createWrapper({ overview: { is_reportable: false, activity_status: null } });
+    it('P4: omits the status card for a untracked institution when meetings are withheld', () => {
+      const wrapper = createWrapper({ overview: { tracks_periodicity: false, activity_status: null } });
       const recordPage = wrapper.findComponent({ name: 'RecordPage' });
 
       expect(recordPage.props('status')).toBeUndefined();
       expect(recordPage.props('statusDetail')).toBeNull();
     });
 
-    it('P5: shows positive upcoming-meeting card (with optional check-in) linked to upcomingMeeting on a non-reportable institution', () => {
+    it('P5: shows positive upcoming-meeting card (with optional check-in) linked to upcomingMeeting on a untracked institution', () => {
       const wrapper = createWrapper({
         upcomingMeeting,
         overview: {
-          is_reportable: false,
+          tracks_periodicity: false,
           activity_status: {
             status: InstitutionActivityStatus.CoveredByUpcomingMeeting,
             next_meeting_at: upcomingMeeting.start_time,
@@ -695,10 +695,10 @@ describe('ShowInstitution.vue', () => {
       expect(recordPage.props('statusDetailLink')).toMatchObject({ href: '/mocked/meetings.show' });
     });
 
-    it('P6: shows factual active check-in card on a non-reportable institution with no upcoming meeting', () => {
+    it('P6: shows factual active check-in card on a untracked institution with no upcoming meeting', () => {
       const wrapper = createWrapper({
         overview: {
-          is_reportable: false,
+          tracks_periodicity: false,
           activity_status: {
             status: InstitutionActivityStatus.CoveredByCheckIn,
             active_check_in_until: '2026-12-31',
@@ -716,10 +716,10 @@ describe('ShowInstitution.vue', () => {
       ['overdue meeting', { status: InstitutionActivityStatus.Overdue, last_activity_type: 'meeting' as const }],
       ['approaching meeting', { status: InstitutionActivityStatus.Approaching, last_activity_type: 'meeting' as const }],
       ['ended check-in after past meeting', { status: InstitutionActivityStatus.RecentCheckIn, last_activity_type: 'check_in' as const, last_completed_check_in_at: '2026-11-25' }],
-    ])('P7: shows calm neutral last-meeting card linked to the meeting on a non-reportable institution (%s)', (_label, state) => {
+    ])('P7: shows calm neutral last-meeting card linked to the meeting on a untracked institution (%s)', (_label, state) => {
       const wrapper = createWrapper({
         overview: {
-          is_reportable: false,
+          tracks_periodicity: false,
           recentMeetings: [pastMeeting],
           activity_status: {
             ...state,
@@ -737,10 +737,10 @@ describe('ShowInstitution.vue', () => {
     it.each([
       ['no activity', { status: InstitutionActivityStatus.NoActivity }],
       ['ended check-in with no meetings', { status: InstitutionActivityStatus.RecentCheckIn, last_activity_type: 'check_in' as const, last_completed_check_in_at: '2026-11-25' }],
-    ])('P8: omits the status card on a non-reportable institution when there are no meetings (%s)', (_label, state) => {
+    ])('P8: omits the status card on a untracked institution when there are no meetings (%s)', (_label, state) => {
       const wrapper = createWrapper({
         overview: {
-          is_reportable: false,
+          tracks_periodicity: false,
           activity_status: state,
         },
       });

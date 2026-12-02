@@ -206,8 +206,8 @@ export function buildInstitutionPeriodicityMap(
 ): Record<string, number> {
   const result: Record<string, number> = {};
   for (const inst of institutions) {
-    // Non-reportable bodies still show their meetings on the Gantt, without periodicity safety bands.
-    result[String(inst.id)] = inst.is_reportable === false || inst.in_summary === false
+    // Untracked bodies still show their meetings on the Gantt, without periodicity safety bands.
+    result[String(inst.id)] = inst.tracks_periodicity === false || inst.in_summary === false
       ? 0
       : inst.meeting_periodicity_days ?? 30;
   }

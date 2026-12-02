@@ -237,6 +237,7 @@ return [
         'self_responsibility' => 'You can assign yourself only to duties whose responsibilities you can grant.',
         'already_assigned' => 'This member already holds this duty during that period.',
         'finish_terms_before_retiring' => 'End the members’ terms before marking the duty inactive.',
+        'no_manual_term' => 'This member has no term to end here. An ex officio seat ends with its source duty.',
         'members_updated' => 'Duty members updated.',
         'quota_exceeded' => 'The tenant quota (:quota) has been exceeded.',
         'quota_tenant_not_member' => ':name is not part of :tenant, so that unit\'s admins will not be able to edit this seat.',

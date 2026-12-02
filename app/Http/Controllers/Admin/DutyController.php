@@ -43,6 +43,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -368,7 +369,8 @@ class DutyController extends AdminController
     public function updateUsersWizard(Request $request)
     {
         $actor = $request->user();
-        $currentUsersLoad = ['current_users' => function ($q): void {
+        // Upcoming holders already take a quota seat (notEnded), so the wizard lists them too.
+        $currentUsersLoad = ['current_or_upcoming_users' => function ($q): void {
             $q->select('users.id', 'name', 'email', 'profile_photo_path')
                 ->withPivot('start_date', 'end_date');
         }];
@@ -390,7 +392,7 @@ class DutyController extends AdminController
         if ($adminReadTenantIds->isNotEmpty()) {
             // For cross-tenant duties the acting tenant only assigns *into*, show
             // only the reps explicitly assigned for the acting tenant (by tenant_id column).
-            $tenantScopedCurrentUsers = ['current_users' => function ($q) use ($adminReadTenantIds): void {
+            $tenantScopedCurrentUsers = ['current_or_upcoming_users' => function ($q) use ($adminReadTenantIds): void {
                 $q->select('users.id', 'name', 'email', 'profile_photo_path')
                     ->wherePivotIn('tenant_id', $adminReadTenantIds->all())
                     ->withPivot('start_date', 'end_date', 'tenant_id');
@@ -487,6 +489,11 @@ class DutyController extends AdminController
                     $currentTerms = $this->assignments->manualTerms($duty->id, $userId, $actingTenantId)->notEnded();
 
                     if ($change['action'] === 'remove') {
+                        // An ex officio seat follows its root duty; ending nothing must not report success.
+                        if (! (clone $currentTerms)->exists()) {
+                            throw ValidationException::withMessages(["user_changes.$index.user_id" => __('dutiables.assign.no_manual_term')]);
+                        }
+
                         $this->assignments->endTerms($currentTerms, $attributes['end_date'], $dateAttribute);
 
                         continue;

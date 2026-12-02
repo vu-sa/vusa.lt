@@ -40,9 +40,9 @@ class InstitutionActivityRequestApiController extends ApiController
 
         $payload = $institutions
             ->map(function (Institution $institution) use ($statuses): array {
-                $reportable = RepStatisticsScope::counts($institution);
+                $tracked = RepStatisticsScope::counts($institution);
                 $status = $statuses->resolve($institution)->toArray();
-                if (! $reportable) {
+                if (! $tracked) {
                     $status['requires_action'] = false;
                     $status['priority'] = 0;
                 }
@@ -53,13 +53,13 @@ class InstitutionActivityRequestApiController extends ApiController
                     'tenant_id' => $institution->tenant_id,
                     'tenant_shortname' => $institution->tenant?->shortname,
                     'governance_scope' => $institution->governance_scope->value,
-                    'is_reportable' => $reportable,
+                    'tracks_periodicity' => $tracked,
                     'activity_status' => $status,
                 ];
             })
             ->sortBy([
                 fn (array $a, array $b) => $b['activity_status']['requires_action'] <=> $a['activity_status']['requires_action'],
-                fn (array $a, array $b) => $b['is_reportable'] <=> $a['is_reportable'],
+                fn (array $a, array $b) => $b['tracks_periodicity'] <=> $a['tracks_periodicity'],
                 fn (array $a, array $b) => $b['activity_status']['priority'] <=> $a['activity_status']['priority'],
                 fn (array $a, array $b) => strcasecmp($a['name'], $b['name']),
             ])

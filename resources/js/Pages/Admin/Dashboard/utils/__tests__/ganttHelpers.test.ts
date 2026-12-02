@@ -58,12 +58,12 @@ describe('extractCheckInGaps', () => {
 });
 
 describe('buildInstitutionPeriodicityMap', () => {
-  it('sets periodicity to 0 for non-reportable institutions so the Gantt skips their safety bands', () => {
-    const reportable = { ...overviewRow, id: 'rep', is_reportable: true, meeting_periodicity_days: 45 } as unknown as AtstovavimasInstitution;
-    const nonReportable = { ...overviewRow, id: 'non-rep', is_reportable: false, meeting_periodicity_days: 45 } as unknown as AtstovavimasInstitution;
+  it('sets periodicity to 0 for untracked institutions so the Gantt skips their safety bands', () => {
+    const tracked = { ...overviewRow, id: 'rep', tracks_periodicity: true, meeting_periodicity_days: 45 } as unknown as AtstovavimasInstitution;
+    const untracked = { ...overviewRow, id: 'non-rep', tracks_periodicity: false, meeting_periodicity_days: 45 } as unknown as AtstovavimasInstitution;
     const excludedFromSummary = { ...overviewRow, id: 'excluded', in_summary: false, meeting_periodicity_days: 60 } as unknown as AtstovavimasInstitution;
 
-    expect(buildInstitutionPeriodicityMap([reportable, nonReportable, excludedFromSummary])).toEqual({
+    expect(buildInstitutionPeriodicityMap([tracked, untracked, excludedFromSummary])).toEqual({
       'rep': 45,
       'non-rep': 0,
       'excluded': 0,

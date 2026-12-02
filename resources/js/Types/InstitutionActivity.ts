@@ -25,7 +25,9 @@ export interface InstitutionActivityStatus {
 export interface InstitutionActivityInsight {
   is_active?: boolean;
   /** False when the institution's scope is excluded from RepMetricSettings::$counted_institution_scopes. */
-  is_reportable?: boolean;
+  tracks_periodicity?: boolean;
+  /** False when the viewer may neither record a meeting nor report a check-in there. */
+  can_record?: boolean;
   id: string;
   name: string;
   status?: InstitutionActivityStatusName | null;

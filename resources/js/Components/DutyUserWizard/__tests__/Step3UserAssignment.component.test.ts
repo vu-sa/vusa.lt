@@ -58,7 +58,7 @@ const makeWizard = (overrides: Record<string, unknown> = {}) => {
     duty: {
       id: 'duty-1',
       name: 'Studentų atstovas',
-      current_users: [],
+      current_or_upcoming_users: [],
       places_to_occupy: 3,
     },
     userChanges: [],
@@ -73,7 +73,8 @@ const makeWizard = (overrides: Record<string, unknown> = {}) => {
     state,
     hasChanges: ref(false),
     projectedUserCount: ref(0),
-    currentUsers: computed(() => state.duty.current_users),
+    currentUsers: computed(() => state.duty.current_or_upcoming_users),
+    holderFacts: ref(new Map<string, { startDate: string | null; exOfficioOnly: boolean }>()),
     quota: ref<{ limit: number | null }>(),
     quotaReached: ref(false),
     quotaExceeded: ref(false),
@@ -99,8 +100,28 @@ const mountStep = async (wizard = makeWizard()) => {
 };
 
 describe('Step3UserAssignment.vue', () => {
+  it('says when an upcoming holder starts, and offers no removal for an ex officio seat', async () => {
+    const wizard = makeWizard({
+      duty: {
+        id: 'duty-1',
+        name: 'Duty',
+        places_to_occupy: 3,
+        current_or_upcoming_users: [{ id: 'next', name: 'Būsimas Narys' }, { id: 'auto', name: 'Ex Officio Narys' }],
+      },
+    });
+    wizard.holderFacts.value = new Map([
+      ['next', { startDate: '2999-09-01', exOfficioOnly: false }],
+      ['auto', { startDate: '2020-09-01', exOfficioOnly: true }],
+    ]);
+    const wrapper = await mountStep(wizard);
+    const rows = wrapper.findAll('[data-slot="holder-upcoming"], [data-slot="holder-ex-officio"]');
+
+    expect(rows.map(row => row.attributes('data-slot'))).toEqual(['holder-upcoming', 'holder-ex-officio']);
+    expect(wrapper.findAll('button[title="Pašalinti narį"]')).toHaveLength(1);
+  });
+
   it.each([null, undefined])('hides the seat count for an unset reference of %s', async (places) => {
-    const wrapper = await mountStep(makeWizard({ duty: { id: 'duty-1', name: 'Duty', places_to_occupy: places, current_users: [] } }));
+    const wrapper = await mountStep(makeWizard({ duty: { id: 'duty-1', name: 'Duty', places_to_occupy: places, current_or_upcoming_users: [] } }));
     expect(wrapper.text()).not.toContain('Vietų skaičius');
     expect(wrapper.find('[data-testid="wizard-seat-count"]').exists()).toBe(false);
     expect(wrapper.text()).toContain('Dabartiniai nariai');
@@ -117,7 +138,7 @@ describe('Step3UserAssignment.vue', () => {
 
   it('keeps an external tenant quota visible without an informational count', async () => {
     const wizard = makeWizard({
-      duty: { id: 'duty-1', name: 'Duty', places_to_occupy: null, current_users: [] },
+      duty: { id: 'duty-1', name: 'Duty', places_to_occupy: null, current_or_upcoming_users: [] },
     });
     wizard.quota.value = { limit: 2 };
     const wrapper = await mountStep(wizard);
@@ -221,7 +242,7 @@ describe('Step3UserAssignment.vue', () => {
       duty: {
         id: 'duty-1',
         name: 'Studentų atstovas',
-        current_users: [{ id: 'user-1', name: 'Jau Narys' }],
+        current_or_upcoming_users: [{ id: 'user-1', name: 'Jau Narys' }],
         places_to_occupy: 3,
       },
     });
