@@ -90,6 +90,7 @@
         :now
         :open-door="tree.openDoor"
         :hearted="tree.hearted.value"
+        :load-hearts="tree.heartGivers"
         :me-id="me.id"
         @turtle="tree.setAsTurtle"
         @heart="tree.toggleHeart"

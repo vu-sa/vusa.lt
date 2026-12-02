@@ -357,24 +357,27 @@
             </span>
           </button>
           <!-- Hearts: given right from the list, filled once you have. -->
-          <Button
-            v-if="!locked && ornament.user.id !== meId"
-            variant="ghost"
-            size="sm"
-            voice="sentence"
-            class="mt-2 mr-1 h-8 shrink-0 gap-1 px-2 text-xs pointer-coarse:min-h-11 pointer-coarse:min-w-11"
-            :aria-pressed="hearted.has(ornament.id)"
-            :aria-label="$t(hearted.has(ornament.id) ? 'season.tree.heart_remove' : 'season.tree.heart_add')"
-            data-slot="timeline-heart"
-            @click="emit('heart', ornament.id)"
-          >
-            <Heart :class="['size-3.5', hearted.has(ornament.id) ? 'fill-brand text-brand' : 'text-muted-foreground']" aria-hidden="true" />
-            <span class="tabular-nums">{{ ornament.hearts }}</span>
-          </Button>
-          <span v-else-if="ornament.hearts > 0" class="mt-3.5 mr-3 inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-            <Heart :class="['size-3.5', hearted.has(ornament.id) ? 'fill-brand text-brand' : undefined]" aria-hidden="true" />
-            <span class="tabular-nums">{{ ornament.hearts }}</span>
-          </span>
+          <HeartGiversHoverCard v-if="!locked && ornament.user.id !== meId" :ornament-id="ornament.id" :hearts="ornament.hearts" :load="loadHearts">
+            <Button
+              variant="ghost"
+              size="sm"
+              voice="sentence"
+              class="mt-2 mr-1 h-8 shrink-0 gap-1 px-2 text-xs pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+              :aria-pressed="hearted.has(ornament.id)"
+              :aria-label="$t(hearted.has(ornament.id) ? 'season.tree.heart_remove' : 'season.tree.heart_add')"
+              data-slot="timeline-heart"
+              @click="emit('heart', ornament.id)"
+            >
+              <Heart :class="['size-3.5', hearted.has(ornament.id) ? 'fill-brand text-brand' : 'text-muted-foreground']" aria-hidden="true" />
+              <span class="tabular-nums">{{ ornament.hearts }}</span>
+            </Button>
+          </HeartGiversHoverCard>
+          <HeartGiversHoverCard v-else-if="ornament.hearts > 0" :ornament-id="ornament.id" :hearts="ornament.hearts" :load="loadHearts">
+            <span class="mt-3.5 mr-3 inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+              <Heart :class="['size-3.5', hearted.has(ornament.id) ? 'fill-brand text-brand' : undefined]" aria-hidden="true" />
+              <span class="tabular-nums">{{ ornament.hearts }}</span>
+            </span>
+          </HeartGiversHoverCard>
         </li>
       </TransitionGroup>
     </section>
@@ -436,12 +439,13 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { formatNearDate, formatTime } from '@/Utils/dateTime';
 
+import HeartGiversHoverCard from '../ornament/HeartGiversHoverCard.vue';
 import { useOrnamentText } from '../ornament/ornamentText';
 import type { OrnamentKind } from '../ornament/types';
 import { BULB_SWATCHES, VUSA_BAUBLE } from '../ornament/types';
 import AdventCalendar from '../calendar/AdventCalendar.vue';
 import AdventHouseIcon from '../calendar/AdventHouseIcon.vue';
-import type { AdventData, OrnamentDraft, SeasonRewardsData, SeasonTreeMine, TreeOrnamentData } from '../live/types';
+import type { AdventData, HeartGiver, OrnamentDraft, SeasonRewardsData, SeasonTreeMine, TreeOrnamentData } from '../live/types';
 import type { TreeMember } from '../live/useSeasonTreeChannel';
 
 import OrnamentBox from './OrnamentBox.vue';
@@ -478,6 +482,8 @@ const props = defineProps<{
   openDoor: (day: number) => Promise<OrnamentKind | null>;
   /** Ornaments you have given a heart. */
   hearted: Set<string>;
+  /** Who left an ornament's hearts, for the hover card on its count. */
+  loadHearts?: (id: string) => Promise<HeartGiver[]>;
   meId: string;
 }>();
 

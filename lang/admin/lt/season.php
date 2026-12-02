@@ -79,6 +79,7 @@ return [
         'hearts_show_who' => 'Rodyti, kas paliko širdeles',
         'hearts_two' => ':first ir :second',
         'hearts_more' => ':first, :second ir dar :count',
+        'hearts_list_more' => ':names ir dar :count',
         'close' => 'Uždaryti',
         'back' => 'Grįžti į Mano VU SA',
         'watching' => 'Dabar žiūri: :count',

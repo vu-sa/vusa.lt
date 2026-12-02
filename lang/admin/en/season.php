@@ -79,6 +79,7 @@ return [
         'hearts_show_who' => 'Show who left hearts',
         'hearts_two' => ':first and :second',
         'hearts_more' => ':first, :second and :count more',
+        'hearts_list_more' => ':names and :count more',
         'close' => 'Close',
         'back' => 'Back to My VU SR',
         'watching' => 'Watching now: :count',
