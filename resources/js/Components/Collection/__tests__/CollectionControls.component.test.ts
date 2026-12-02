@@ -138,4 +138,20 @@ describe('collection controls', () => {
 
     expect(wrapper.emitted('sort')?.[0]).toEqual(['title:desc']);
   });
+
+  it('renders inline filter popovers even below md when inline mode is enabled', () => {
+    const wrapper = mount(CollectionFilterBar, {
+      props: {
+        facets: [{ field: 'tenant', label: 'Padalinys', type: 'checkbox', values: [{ value: '1', label: 'VU SA MIF', isSelected: false }] }],
+        open: true,
+        sheetOpen: false,
+        isAtLeastMd: false,
+        inline: true,
+        activeCount: 0,
+      },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.find('[data-slot="collection-filter-bar"]').exists()).toBe(true);
+  });
 });

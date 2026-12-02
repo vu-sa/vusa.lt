@@ -9,7 +9,7 @@
       <input
         v-model="text"
         type="search"
-        data-admin-collection-search
+        :data-admin-collection-search="shortcutTarget ? '' : undefined"
         :placeholder
         :aria-label="placeholder"
         autocomplete="off"
@@ -30,7 +30,7 @@
 
     <div class="flex shrink-0 items-center gap-2">
       <!-- Filled only while the filters are showing; set filters are told by the count alone. -->
-      <SpotlightPopover v-if="hasFilters" :is-dismissed :title="$t('search.filters_spotlight_title')" :description="$t('search.filters_spotlight_description')" @dismiss="dismiss">
+      <SpotlightPopover v-if="hasFilters" :is-dismissed="!spotlight || isDismissed" :title="$t('search.filters_spotlight_title')" :description="$t('search.filters_spotlight_description')" @dismiss="dismiss">
         <button
           type="button"
           :aria-label="$t('Filtrai')"
@@ -62,14 +62,21 @@ import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { controlCountClass, controlVariants, searchFieldClass } from '@/Components/ui/control';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   /** The committed query; the input follows it when it changes from outside (URL, "Išvalyti visus"). */
   query: string;
   placeholder: string;
   hasFilters: boolean;
   filtersOpen: boolean;
   activeFilterCount: number;
-}>();
+  /** Disable inside modal/sheet pickers so the main-page spotlight doesn't auto-open. */
+  spotlight?: boolean;
+  /** Disable inside modal/sheet pickers so `/` keeps targeting the underlying page. */
+  shortcutTarget?: boolean;
+}>(), {
+  spotlight: true,
+  shortcutTarget: true,
+});
 
 const emit = defineEmits<{
   search: [query: string, immediate?: boolean];

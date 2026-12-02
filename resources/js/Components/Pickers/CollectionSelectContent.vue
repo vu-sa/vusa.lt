@@ -1,6 +1,6 @@
 <template>
   <SearchSelectView
-    :controller
+    :source
     :map-hit
     :multiple
     :selected-ids
@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-import { useAdminCollectionSearch } from '@/Search/admin/Composables/useAdminCollectionSearch';
+import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import type { MapperContext } from '@/Search/admin/Utils/searchHitMappers';
 import type { AdminCollection } from '@/Search/admin/Types/AdminSearchTypes';
@@ -38,13 +38,11 @@ defineEmits<{
   toggle: [hit: NormalizedSearchHit];
 }>();
 
-const controller = useAdminCollectionSearch({
+const source = useTypesenseCollectionSource({
   collection: props.collection,
   syncToUrl: false,
-  loadFacetsOnMount: true,
-  searchOnMount: true,
   perPage: 30,
-  baseFilterBy: props.baseFilterBy,
+  baseFilterBy: () => props.baseFilterBy,
 });
 
 // Real Typesense documents → the rich per-collection detail preview via
