@@ -87,6 +87,30 @@ describe('WorkspacePicker', () => {
     expect(mountPicker({ showAllSections: true }).text()).toContain('shell.chrome.all_sections');
   });
 
+  it('renders a workspace quick section link only when the catalog includes one and marks it current when active', () => {
+    expect(mountPicker().findAll('[data-slot="workspace-quick-link"]')).toHaveLength(0);
+
+    const visakWithPadaliniai = {
+      ...atstovavimas,
+      quickSections: [{
+        key: 'padaliniu_apzvalga',
+        label: 'shell.sections.padaliniu_apzvalga',
+        routeName: 'dashboard.atstovavimas.padaliniai',
+        routeParams: {},
+      }],
+    };
+    const wrapper = mountPicker({
+      workspaces: [pradzia, visakWithPadaliniai, rezervacijos],
+      activeWorkspace: visakWithPadaliniai,
+      activeSection: { ...atstovavimas.sections[0], key: 'padaliniu_apzvalga' },
+    });
+
+    const quickLink = wrapper.get('[data-slot="workspace-quick-link"]');
+    expect(quickLink.attributes('href')).toBe('/mocked-route/dashboard.atstovavimas.padaliniai');
+    expect(quickLink.text()).toContain('shell.sections.padaliniu_apzvalga');
+    expect(quickLink.attributes('aria-current')).toBe('page');
+  });
+
   it('opens on hover, and closes only after the grace period', async () => {
     vi.useFakeTimers();
     const wrapper = mountPicker();

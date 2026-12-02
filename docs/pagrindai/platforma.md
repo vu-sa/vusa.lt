@@ -1,8 +1,10 @@
 ---
 doc_status: reviewed
 title: Platforma
-last_reviewed: 2026-11-11
+last_reviewed: 2026-12-02
 tests:
+  - tests/Feature/System/AdminNavigationCatalogTest.php
+  - resources/js/Components/Layouts/Shell/__tests__/WorkspacePicker.component.test.ts
   - resources/js/Composables/__tests__/useOptimisticVisit.test.ts
   - resources/js/Composables/__tests__/useCollectionSource.test.ts
   - resources/js/Search/admin/Composables/__tests__/useAdminCollectionSearch.pages.test.ts
@@ -113,7 +115,7 @@ Viešuose naujienų, renginių, posėdžių ir dokumentų sąrašuose atverk **R
 arba tarpo klavišu. **Esc** užveria meniu ir grąžina žymeklį į mygtuką. Kalendoriaus mėnesio
 ir metų laukų bei dialogų uždarymo mygtukų pavadinimai ekrano skaitytuvui pateikiami sąsajos kalba.
 
-Darbo sritį gali pakeisti viršutinės juostos meniu. Pasirinktos srities skiltys pasiekiamos skirtukuose. Darbo srities pasirinkimas yra tokio pat aukščio kaip paieškos laukas. Jutikliniame ekrane mygtukas lieka didesnis, kad būtų patogu paspausti.
+Darbo sritį gali pakeisti viršutinės juostos meniu. Pasirinktos srities skiltys pasiekiamos skirtukuose. Darbo srities pasirinkimas yra tokio pat aukščio kaip paieškos laukas. Jutikliniame ekrane mygtukas lieka didesnis, kad būtų patogu paspausti. Galintiems matyti padalinių atstovavimo rodiklius (pvz., studentų atstovų koordinatoriams), po darbo sritimi **ViSAK** šiame meniu rodoma tiesioginė nuoroda į **Padalinius**.
 
 Skilčių piktogramos nusako jų paskirtį: Wiki žymi knyga, tau skirtus straipsnius – knyga su varnele,
 Mano kelią – maršrutas, atstovus – žmonės. Tos pačios piktogramos naudojamos telefono meniu ir skilčių nuorodose.
