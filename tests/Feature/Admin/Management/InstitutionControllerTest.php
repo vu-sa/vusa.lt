@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\InstitutionScope;
 use App\Models\Cadence;
 use App\Models\Comment;
 use App\Models\Duty;
@@ -296,6 +297,44 @@ describe('authorized access', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->where('upcomingMeeting.id', $upcomingId)
                 ->has('overview.recentMeetings', 3));
+    });
+
+    test('index shares the ids of institutions the user serves in for the mine quick filter', function (): void {
+        $ownInstitutionId = $this->admin->current_duties()->first()->institution_id;
+
+        asUserWithInertia($this->admin)->get(route('institutions.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('ownInstitutionIds', fn ($ids) => collect($ids)->contains($ownInstitutionId)));
+    });
+
+    test('show marks non-reportable institutions as non-reportable while preserving factual meeting dates', function (): void {
+        $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
+        $internal = Institution::factory()->create(['tenant_id' => $this->tenant->id, 'meeting_periodicity_days' => 30]);
+        $internal->types()->attach($vusaType);
+        $past = Meeting::factory()->create(['start_time' => now()->subDays(90)]);
+        $past->institutions()->attach($internal);
+
+        asUserWithInertia($this->admin)->get(route('institutions.show', $internal))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('overview.is_reportable', false)
+                ->where('overview.activity_status.requires_action', false)
+                ->where('overview.activity_status.priority', 0)
+                ->where('overview.activity_status.last_meeting_at', $past->start_time->toISOString()));
+    });
+
+    test('search document omits activity_status for non-reportable institutions and keeps it for reportable ones', function (): void {
+        $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
+        $vuType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create();
+
+        $internal = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
+        $internal->types()->attach($vusaType);
+        $reportable = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
+        $reportable->types()->attach($vuType);
+
+        expect($internal->fresh()->toSearchableArray()['activity_status'])->toBeNull()
+            ->and($reportable->fresh()->toSearchableArray()['activity_status'])->toBe('no_activity');
     });
 
     test('says whether there are files, so an empty Failai tab can give way to an add action', function (): void {

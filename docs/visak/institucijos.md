@@ -94,7 +94,7 @@ Iki 2026-11-09 aprašymas buvo apžvalgos skiltyje, posėdžiai – sąrašu, o 
 
 ### Institucijų sąrašas {#sarasas}
 
-Eilutėje rodomas pavadinimas, padalinys, tipai ir narių skaičius. Greitasis filtras **Sekamos** palieka tavo sekamas institucijas, o skiltyje **Filtrai** galima rinktis padalinį, tipą, **Aktyvumą** ir **Būseną**.
+Eilutėje rodomas pavadinimas, padalinys, tipai ir narių skaičius. Greitieji filtrai **Mano institucijos** (kai eini pareigas ar esi sekretorius bent vienoje institucijoje) ir **Sekamos** leidžia vienu paspaudimu susiaurinti sąrašą iki savų arba sekamų institucijų, o skiltyje **Filtrai** galima rinktis padalinį, tipą, **Aktyvumą** ir **Būseną**.
 
 Lentelės stulpeliai:
 
@@ -102,11 +102,11 @@ Lentelės stulpeliai:
 |---|---|
 | **Institucija** | Pavadinimas; pagal jį galima rikiuoti |
 | **Padalinys** | Padalinio trumpinys |
-| **Veiklos būklė** | Ar posėdžiai vyksta laiku, žr. [periodiškumą](#periodiskumas) |
+| **Veiklos būklė** | Ar posėdžiai vyksta laiku – rodoma tik [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas) pažymėtų organų aktyvioms institucijoms (žr. [periodiškumą](#periodiskumas)); kitoms rodomas brūkšnys `—` |
 | **Nariai** | Dabartinių ir visų narių skaičius. Atvėrus nariai su jų laikotarpiais rodomi tik galintiems matyti instituciją |
 | **Tipas**, **Sukurta**, **Atnaujinta** | Paslėpti, įjungiami meniu **Stulpeliai**. Pagal datas galima rikiuoti paspaudus antraštę |
 
-**Nebeveikianti** institucija sąraše pažymėta ženklu prieš pavadinimą ir išblukinta, o veiklos būklė jai nerodoma, nes posėdžių iš jos nebetikimasi. Atskiro stulpelio būsenai nėra: tokias institucijas galima atrinkti filtru **Būsena**.
+**Nebeveikianti** institucija sąraše pažymėta ženklu prieš pavadinimą ir išblukinta, o veiklos būklė jai nerodoma, nes posėdžių iš jos nebetikimasi. Neatskaitomų organų (pvz., VU SA organų, kai nustatymuose pažymėti tik VU organai) institucijos taip pat neturi veiklos būklės ir neįtraukiamos į filtrą **Aktyvumas**. Atskiro stulpelio veikimo būsenai nėra: nebeveikiančias institucijas galima atrinkti filtru **Būsena**.
 
 Eilutėje ir lentelėje yra **Atidaryti** ir meniu **⋯** su kitais veiksmais. Telefone visi veiksmai yra meniu **⋯**, o pavadinimas atveria institucijos puslapį. Peržiūroje dešinėje kortelė rodo būseną, atstovus ir paskutinius posėdžius su jų [rezultatais](/visak/posedziai#kaip-praejo), o kairėje lieka tik trumpa eilutė.
 
@@ -249,10 +249,28 @@ viešumas**. Kalendoriuje paskelbtas posėdis pats savaime viešu netampa.
 Narių ir sekretorių nuotraukos rodomos mažos, kad sąrašuose ir kortelėse daugiau vietos liktų vardams bei pareigoms.
 
 Virš pavadinimo – institucijos tipas ir padalinys; spalva skiria VU SA darinius nuo kitų organų. Po pavadinimu – mažos
-kortelės: veiklos būklė (spalva ir piktograma rodo būklę, tekstas – paskutinį ar suplanuotą posėdį arba iki kada
-posėdžio nebus; posėdžio data atveria jo puslapį), ar posėdžiai vieši, ir kas koordinuoja. Galintys redaguoti šalia pavadinimo mato ir **Redaguoti**:
+kortelės: veiklos būklė (kai taikoma), ar posėdžiai vieši, ir kas koordinuoja. Galintys redaguoti šalia pavadinimo mato ir **Redaguoti**:
 savo institucijoje – pieštuko piktogramą, kitose – pagrindinį mygtuką. Skirtuke **Santrauka** pirmiausia
-rodomos pareigybės su jas užimančiais nariais, po jų – posėdžiai. Skirtukai:
+rodomos pareigybės su jas užimančiais nariais, po jų – posėdžiai.
+
+#### Veiklos būklės kortelė institucijos puslapyje {#bukles-kortele}
+
+Ką rodo pirmoji (veiklos būklės) kortelė, priklauso nuo to, ar institucija aktyvi, ar jos organų rūšis
+pažymėta [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas) (pagal nutylėjimą – **VU organai**),
+ar lankytojas gali matyti jos posėdžius ir kokie posėdžiai ar pranešimai užfiksuoti:
+
+| Institucijos padėtis | Atskaitomi organai (pvz., VU) | Neatskaitomi organai (pvz., VU SA) |
+|---|---|---|
+| **Nebeveikianti** | Neutrali kortelė „Nebeveikianti institucija“ | Neutrali kortelė „Nebeveikianti institucija“ |
+| **Aktyvi, posėdžiai nevieši ir nematomi** | Neutrali kortelė „Veiklos būklė nerodoma“ | Kortelė nerodoma |
+| **Aktyvi, yra būsimas posėdis** | Mėlyna kortelė „Suplanuotas posėdis: …“ (data atveria posėdį; jei galioja ir pranešimas – papildoma juo) | Mėlyna kortelė „Suplanuotas posėdis: …“ (data atveria posėdį; jei galioja ir pranešimas – papildoma juo) |
+| **Aktyvi, galioja pranešimas „Posėdžio nebuvo“** (be būsimo posėdžio) | Mėlyna kortelė „Posėdžio nebus iki …“ | Mėlyna kortelė „Posėdžio nebus iki …“ |
+| **Aktyvi, yra praėjęs posėdis** | Spalva ir tekstas pagal periodiškumą (**Aktyvi**, **Artėja terminas**, **Vėluoja** arba **Pranešimo laikotarpis baigėsi**) | Neutrali kortelė „Paskutinis posėdis: …“ (data atveria posėdį), nepriklausomai nuo posėdžio senumo |
+| **Aktyvi, nėra nei posėdžių, nei galiojančio pranešimo** | Kortelė „Posėdžių dar nebuvo“ (arba „Laikotarpis be posėdžių baigėsi …“) | Kortelė nerodoma |
+
+Neatskaitomų organų institucijoms įspėjamosios būklės (**Vėluoja**, **Artėja terminas**, **Nėra veiklos**, **Pranešimo laikotarpis baigėsi**) nerodomos niekur platformoje – nei institucijų sąraše, nei sekamų institucijų sąraše, nei ViSAK apžvalgoje, nei veiksmų lange. Pačiame institucijos puslapyje pateikiami tik faktiniai posėdžių ar galiojančio pranešimo įrašai.
+
+Skirtukai:
 
 | Skirtukas | Kas jame |
 |---|---|
@@ -650,7 +668,9 @@ pranešimus „Posėdžio nebuvo“ tvarko ir atstovų apie posėdžius klausia 
 | Seki instituciją ir sukuriamas jos posėdis ar užpildoma darbotvarkė | Sekėjai, galintys matyti posėdį | Pranešimą |
 
 - Užduotis nekuriama per akademines atostogas, jei institucija turi suplanuotą posėdį ar galiojantį
-  pranešimą, ir **neaktyvioms** institucijoms. Jos terminas nepatenka į atostogas.
+  pranešimą, **neaktyvioms** institucijoms ir **neatskaitomų organų** institucijoms (kurios nepažymėtos
+  [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas)). Jei organo rūšis iš nustatymų pašalinama,
+  anksčiau sukurtos atviros periodiškumo užduotys atšaukiamos kito patikrinimo metu. Užduoties terminas nepatenka į atostogas.
 - Veiklos būklė sąrašui perskaičiuojama kas naktį, o užregistravus posėdį ar pranešimą –
   iš karto.
 - Pridėjus ar pakeitus nario laikotarpį, sąrašo nariai atsinaujina iš karto. Savaime pasibaigę
@@ -684,14 +704,17 @@ Pranešimas apie tai, kad posėdžio nebus, suteikia atskirą pusės periodišku
 - Viešumas: `Institution::has_public_meetings` lygina tipus su
   `MeetingSettings::public_meeting_institution_type_ids`.
 - Rūšis: `InstitutionScopeResolver` (artimiausias tipas su `governance_scope`; išorinis laimi).
-- Būklė: `InstitutionActivityStatusService`; naktinė komanda `institutions:refresh-activity-status`,
+- Būklė: `InstitutionActivityStatusService`; atskaitomą apimtį sprendžia `RepStatisticsScope::counts()`
+  (pagal `RepMetricSettings::$counted_institution_scopes`). Neatskaitomų organų institucijoms paieškos
+  indekse `activity_status` nenurodomas (`null`), o pakeitus `counted_institution_scopes` arba tipo
+  `governance_scope`, institucijos perindeksuojamos. Naktinė komanda `institutions:refresh-activity-status`,
   tarp jų – `SyncInstitutionActivityIndex`.
-- Periodiškumo užduotis: `tasks:repopulate institution` (kasdien 10.00) →
+- Periodiškumo užduotis: `tasks:repopulate institution` (kasdien 10.00, tik `RepStatisticsScope::institutions()`) →
   `PeriodicityGapTaskHandler`; gavėjai – `ResolveTaskAssignees::forInstitution`. Būklei įkeliami visi
   pranešimai „Posėdžio nebuvo“; pasibaigusiems taikoma pusė periodiškumo. Kasdienis vykdymas taip pat
   užbaigia likusias atviras periodiškumo užduotis, kai posėdis ar pranešimas uždengė laikotarpį, o
-  [atšaukia](/mano/uzduotys#atsauktos), kai jas nebeaktualias padarė tik nauja kadencija ar
-  institucijos išjungimas.
+  [atšaukia](/mano/uzduotys#atsauktos), kai jas nebeaktualias padarė tik nauja kadencija,
+  institucijos išjungimas ar pašalinimas iš skaičiuojamų organų.
 - Pranešimo sutrumpinimas: `CheckInService::adjustForMeeting()` iš `MeetingController`.
 - Klausimai „Ar vyko posėdis?“: `InstitutionActivityRequest` (vienas gavėjui ir institucijai),
   siunčia `SendInstitutionActivityRequests` (`tasks:repopulate institution` per `forTask()`, kai

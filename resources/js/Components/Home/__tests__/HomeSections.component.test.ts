@@ -175,6 +175,26 @@ describe('FollowedInstitutionsList', () => {
     expect(wrapper.text()).toContain('Senatas');
     expect(wrapper.find('header a').attributes('href')).toContain('institutions.index');
   });
+
+  it('omits activity status for active non-reportable followed institutions while keeping inactive badges', () => {
+    const wrapper = mount(FollowedInstitutionsList, {
+      props: {
+        followed: {
+          items: [
+            { id: 'i1', name: 'VU SA Valdyba', is_active: true, activity_status: null },
+            { id: 'i2', name: 'Sena komisija', is_active: false, activity_status: null },
+            { id: 'i3', name: 'Senatas', is_active: true, activity_status: 'overdue' },
+          ],
+          total: 3,
+        },
+      },
+    });
+
+    const rows = wrapper.findAll('li');
+    expect(rows[0]!.find('[data-slot="status-text"]').exists()).toBe(false);
+    expect(rows[1]!.get('[data-slot="status-text"]').text()).toContain('Nebeveikianti institucija');
+    expect(rows[2]!.get('[data-slot="status-text"]').attributes('data-status-role')).toBe('danger');
+  });
 });
 
 describe('InstitutionsNeedingAttention', () => {
@@ -267,5 +287,29 @@ describe('InstitutionsNeedingAttention', () => {
     const wrapper = mount(InstitutionsNeedingAttention, { props: { institutions: [{ ...institution, tenant_name: 'VU SA MIF' }] } });
 
     expect(wrapper.text()).toContain('VU SA MIF');
+  });
+
+  it('links to a filtered institutions page instead of opening a dialog when href is provided', () => {
+    const institutions = Array.from({ length: 5 }, (_, i) => ({ ...institution, id: `i${i}`, name: `Institucija ${i}` }));
+    const wrapper = mount(InstitutionsNeedingAttention, {
+      props: { institutions, limit: 3, href: '/mano/institutions?mine=1', hrefLabel: 'Visos institucijos (5)' },
+    });
+
+    expect(wrapper.findAll('[data-slot="institution-attention-row"]')).toHaveLength(3);
+    expect(wrapper.find('[data-slot="institutions-needing-attention-more"]').exists()).toBe(false);
+    expect(wrapper.get('header a').attributes('href')).toBe('/mano/institutions?mine=1');
+  });
+
+  it('omits status text and days-since-activity for non-reportable institutions', () => {
+    const wrapper = mount(InstitutionsNeedingAttention, {
+      props: {
+        institutions: [{ id: 'i2', name: 'VU SA Valdyba', is_reportable: false, status: null }],
+      },
+    });
+    const row = wrapper.get('[data-slot="institution-attention-row"]');
+
+    expect(row.text()).toContain('VU SA Valdyba');
+    expect(row.find('[data-slot="status-text"]').exists()).toBe(false);
+    expect(row.text()).not.toContain('Paskutinė veikla');
   });
 });
