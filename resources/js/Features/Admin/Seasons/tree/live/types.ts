@@ -26,6 +26,13 @@ export interface TreeOrnamentData {
   hung_at: string;
 }
 
+/** Someone who gave an ornament a heart. */
+export interface HeartGiver {
+  id: string;
+  name: string;
+  profile_photo_path: string | null;
+}
+
 export interface OrnamentDraft {
   kind: OrnamentKind;
   color: string | null;

@@ -30,6 +30,7 @@
         :weather
         :can-greet="!locked"
         :save-greeting="tree.greet"
+        :load-hearts="tree.heartGivers"
         :allowed-borders="tree.mine.value.allowedLooks.border"
         :members="tree.members.value"
         :rewards="rewards ?? null"

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\OpenAdventDoorRequest;
 use App\Http\Requests\Api\Admin\SaveTreeOrnamentRequest;
 use App\Http\Requests\Api\Admin\ShowSeasonWeatherRequest;
+use App\Http\Requests\Api\Admin\ShowTreeOrnamentHeartsRequest;
 use App\Http\Requests\Api\Admin\ToggleTreeOrnamentGreetingVisibilityRequest;
 use App\Http\Requests\Api\Admin\ToggleTreeOrnamentHeartRequest;
 use App\Http\Requests\Api\Admin\UpdateTreeOrnamentGreetingRequest;
@@ -43,6 +44,12 @@ class SeasonTreeApiController extends ApiController
         ]));
 
         return $this->jsonSuccess($payload);
+    }
+
+    // Authorized in ShowTreeOrnamentHeartsRequest: anyone signed in sees who gave hearts, as on the tree itself.
+    public function hearts(ShowTreeOrnamentHeartsRequest $request, TreeOrnament $treeOrnament): JsonResponse
+    {
+        return $this->jsonSuccess(['id' => (string) $treeOrnament->id, 'users' => TreeOrnamentPresenter::hearts($treeOrnament)]);
     }
 
     public function hideGreeting(ToggleTreeOrnamentGreetingVisibilityRequest $request, TreeOrnament $treeOrnament, SeasonTreeService $tree): JsonResponse

@@ -241,6 +241,9 @@ export function useSeasonTree(props: SeasonTreeProps) {
     }
   };
 
+  /** Who gave an ornament a heart; fetched when its card opens, so the tree payload stays a count. */
+  const heartGivers = async (id: string) => (await api.hearts(id)).users ?? [];
+
   const toggleGreetingHidden = async (id: string) => {
     const saved = await run(() => api.hideGreeting(id));
     if (saved) {
@@ -319,6 +322,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
     greet,
     openDoor,
     toggleHeart,
+    heartGivers,
     toggleGreetingHidden,
     carry,
     dropCarry,
