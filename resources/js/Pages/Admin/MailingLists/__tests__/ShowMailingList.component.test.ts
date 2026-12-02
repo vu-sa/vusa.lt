@@ -4,7 +4,8 @@ import { router } from '@inertiajs/vue3';
 
 import ShowMailingList from '@/Pages/Admin/MailingLists/ShowMailingList.vue';
 import type { MailingListDiffPayload } from '@/Features/Admin/MailingLists/types';
-import { MailingListMode } from '@/Types/enums';
+import { MailingListMode, MailingListSyncStatus } from '@/Types/enums';
+import RecordFactStrip from '@/Components/Patterns/RecordFactStrip.vue';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -31,7 +32,7 @@ function mountPage(preview?: MailingListDiffPayload, can: { view?: boolean; upda
         ...commonStubs,
         RecordPage: {
           name: 'RecordPage',
-          props: ['primaryAction', 'overflowActions', 'sections', 'historySubject'], emits: ['action'],
+          props: ['primaryAction', 'overflowActions', 'sections', 'historySubject', 'facts', 'factsDensity'], emits: ['action'],
           template: `<div><button v-if="primaryAction" data-testid="primary" :data-action="primaryAction.key" @click="$emit('action', primaryAction.key)">{{ primaryAction.label }}</button></div>`,
         },
         MailingListSheetForm: { name: 'MailingListSheetForm', props: ['open'], template: '<div />' },
@@ -47,6 +48,25 @@ function mountPage(preview?: MailingListDiffPayload, can: { view?: boolean; upda
 beforeEach(() => vi.clearAllMocks());
 
 describe('mailing list review', () => {
+  it('keeps recipient counts in the tab and puts sync state and time in one compact fact', async () => {
+    const wrapper = mountPage();
+    await wrapper.setProps({ mailingList: {
+      ...wrapper.props('mailingList'),
+      mode: MailingListMode.Managed,
+      last_sync_status: MailingListSyncStatus.Synced,
+      last_synced_at: '2026-10-01T10:00:00+03:00',
+    } });
+    const page = wrapper.getComponent({ name: 'RecordPage' });
+    const strip = mount(RecordFactStrip, { props: { facts: page.props('facts'), density: page.props('factsDensity') } });
+
+    expect(strip.find('[data-fact="members"]').exists()).toBe(false);
+    expect(page.props('sections')).toContainEqual(expect.objectContaining({ value: 'gavejai', count: 1 }));
+    const sync = strip.get('[data-fact="synced"]');
+    expect(sync.attributes('data-status-role')).toBe('success');
+    expect(sync.get('dd').text()).toContain('·');
+    expect(sync.find('[data-slot="fact-value"]').exists()).toBe(false);
+  });
+
   it.each([undefined, { error: 'Unavailable' }])('requests a preview before offering activation', async (preview) => {
     const wrapper = mountPage(preview);
     expect(wrapper.find('[data-testid="primary"]').attributes('data-action')).toBe('preview');

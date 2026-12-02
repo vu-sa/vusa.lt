@@ -4,7 +4,6 @@
     section-query-key="tab"
     :title
     :entity-type
-    :facts
     :sections
     :primary-action
     :overflow-actions
@@ -169,7 +168,7 @@ import { Compass, Edit, FileText, Link2, Shield, Trash2 } from '@lucide/vue';
 
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
+import RecordPage, { type RecordAction, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, SheetForm } from '@/Components/Patterns';
 import { RelationshipLinkList, type RelationKindOption, type RelationshipLinkRow, type RelationshipTypeOption } from '@/Components/Relationships';
 import { Button } from '@/Components/ui/button';
@@ -239,10 +238,6 @@ function saveModels(): void {
     onFinish: () => { modelsProcessing.value = false; },
   });
 }
-const facts = computed<RecordFact[]>(() => [
-  { key: 'models', label: $t('Susieti įrašai'), value: String(props.attachedModels.length) },
-  ...(props.typeKind === 'dutyType' ? [{ key: 'roles', label: $t('responsibilities.label'), value: String(props.responsibilityGrants.length) }] : []),
-]);
 const sections = computed<RecordPageSection[]>(() => [
   { value: 'overview', label: $t('Apžvalga') },
   { value: 'models', label: $t('Susieti įrašai'), count: props.attachedModels.length },

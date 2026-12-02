@@ -12,7 +12,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowUser, {
     props: (args, title) => ({
       user: {
-        id: 'user-1', name: title('Ona Onaitė'), email: 'ona@vusa.lt', phone: '+370 600 00000', pronouns: 'ji/jos', show_pronouns: true, has_password: true, login_recency: 'week',
+        id: 'user-1', name: title('Ona Onaitė'), email: 'ona@vusa.lt', phone: '+370 600 00000', pronouns: 'ji/jos', show_pronouns: true, has_password: true,
         current_duties: [duty('1', 'Studentų atstovas', null), duty('2', 'Koordinatorius', null)], upcoming_duties: [], previous_duties: [duty('3', 'Kuratorius', '2024-06-30')],
       },
       tasks: [], taskStats: { total: 16, completed: 4, pending: 12, overdue: 0, autoCompleting: 0 },

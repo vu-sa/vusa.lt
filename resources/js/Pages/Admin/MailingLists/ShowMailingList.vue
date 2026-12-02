@@ -8,6 +8,7 @@
     :entity-type="ModelEnum.MAILING_LIST"
     :status="mailingListModes[mailingList.mode]"
     :facts
+    facts-density="compact"
     :sections
     :primary-action
     :next-actions
@@ -94,7 +95,7 @@
 import { onMounted, computed, ref, watch } from 'vue';
 import { Deferred, InfiniteScroll, router } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Copy, Hand, Layers, Pencil, RefreshCw, TriangleAlert } from '@lucide/vue';
+import { Archive, CalendarDays, Copy, Hand, Landmark, Layers, Pencil, RefreshCw, TriangleAlert } from '@lucide/vue';
 import { toast } from 'vue-sonner';
 
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
@@ -153,10 +154,10 @@ watch(() => props.diff?.preview_token, () => {
 const managed = computed(() => props.mailingList.mode === MailingListMode.Managed);
 
 const facts = computed<RecordFact[]>(() => [
-  { key: 'members', size: 'short', label: $t('mailing_lists.fields.members'), value: props.mailingList.member_count },
-  { key: 'tenant', size: 'short', label: $tChoice('entities.tenant.model', 1), value: props.mailingList.tenant?.shortname ?? '—' },
+  { key: 'tenant', icon: Landmark, size: 'short', label: $tChoice('entities.tenant.model', 1), value: props.mailingList.tenant?.shortname ?? '—' },
   {
     key: 'last_post',
+    icon: CalendarDays,
     size: 'short',
     label: $t('mailing_lists.fields.last_post'),
     value: props.mailingList.last_post_at ? formatDate(props.mailingList.last_post_at) : '—',
@@ -164,6 +165,7 @@ const facts = computed<RecordFact[]>(() => [
   ...(managed.value
     ? [{
         key: 'synced',
+        icon: RefreshCw,
         label: $t('mailing_lists.fields.last_synced'),
         value: props.mailingList.last_synced_at ? formatNearDate(props.mailingList.last_synced_at) : '—',
         status: props.mailingList.last_sync_status ? mailingListSyncStatuses[props.mailingList.last_sync_status] : undefined,
@@ -171,6 +173,7 @@ const facts = computed<RecordFact[]>(() => [
     : []),
   {
     key: 'archive',
+    icon: Archive,
     label: $t('mailing_lists.fields.archive_policy'),
     value: props.mailingList.archive_policy ? $t(`mailing_lists.archive_policies.${props.mailingList.archive_policy}`) : '—',
   },

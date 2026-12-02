@@ -119,6 +119,8 @@ delegavimo nebesuteikia; paskutinę pareigų dieną jis dar galioja.
 - **Teisių atnaujinimas**: atnaujinus tipo atsakomybes ar susiejimus, išvaloma susijusių naudotojų prieigos ir navigacijos talpykla.
 - **Vientisumo apsauga**: visam laikui ištrinti tipą, turintį vaikinių tipų, susietų įrašų ar atsakomybių, neleidžiama. Perkėlimui į šiukšlinę šis apribojimas netaikomas.
 
+Susietų įrašų skaičius rodomas institucijos ar pareigybės tipo puslapio skirtuke **Susieti įrašai**. Pareigybės tipo skirtuke **Atsakomybės** taip pat matomas suteikimų skaičius.
+
 ## Techninė informacija {#technine-informacija}
 
 Bendras katalogas: `/mano/types`. Institucijų tipai: `/mano/institutionTypes`;

@@ -284,11 +284,12 @@ Kai viskas gerai, ženkliuko dažniausiai nėra – rodoma tik tai, į ką verta
 
 <ChangelogNote date="2026-12-01" title="Veiksmai vienoje vietoje">
 
-Įrašo (posėdžio, institucijos, pareigybės ir kt.) puslapyje visi **veiksmai** yra vienoje vietoje: kompiuteryje
-– dešinėje nuo pavadinimo, jo aukščio viduryje, telefone – po juo. Pirmas mygtukas – pagrindinis veiksmas, toliau – tai, ko įrašui
+Įrašo (posėdžio, institucijos, pareigybės ir kt.) puslapyje visi **veiksmai** yra vienoje vietoje. Mygtukai
+rodomi dešinėje nuo pavadinimo, jei telpa vienoje eilėje ir pavadinimui lieka pakankamai vietos.
+Kai šalia trūksta vietos, mygtukai rodomi po pavadinimu. Pirmas mygtukas – pagrindinis veiksmas, toliau – tai, ko įrašui
 dar reikia, punktyrinis **Pridėti** (neprivalomi papildymai) ir **⋯** su kitais veiksmais. Žemiau – pagrindinė
 informacija: pirmoji kortelė nuspalvinta pagal **būseną**, kitos – vienodo pločio, o telefone viskas rodoma
-vienu sąrašu. Institucijos ir posėdžio kortelės mažesnės, vienos eilutės. Institucijos puslapyje papildymai išvardyti
+vienu sąrašu. Institucijų, posėdžių, tikslų, pareigybių ir kai kurių kitų įrašų kortelės mažesnės, dažniausiai vienos eilutės. Skirtuko skaičius kortelėje nekartojamas. Institucijos puslapyje papildymai išvardyti
 eilutėje po kortelėmis, o darbotvarkės klausimo – turinio pabaigoje (tipo pasirinkimas lieka viršuje).
 
 Užvedus pelę ant narių nuotraukų grupės, atsiveria jų sąrašas; telefone ir klaviatūra jis atveriamas paspaudus.

@@ -106,9 +106,9 @@ Turint prieigą prie narių, nuotrauka veda į nario puslapį, o vardas atveria 
 ### Atstovo puslapis {#atstovo-puslapis}
 
 Paspaudus atstovą atveriamas jo puslapis. Faktuose matyti, nuo kada jis eina pareigas, kada
-prisijungė (ta pati grupė kaip sąraše), kiek posėdžių užfiksavo pats, būtinų žingsnių pažanga (tik
-koordinatoriui) ir atviros užduotys. Jei
-atstovui reikia dėmesio, priežastis rodoma po faktais.
+prisijungė (ta pati grupė kaip sąraše), kiek posėdžių užfiksavo pats ir kiek turi atvirų užduočių.
+Jei atstovui reikia dėmesio dėl prisijungimo ar institucijos veiklos, priežastis rodoma po faktais.
+Žingsnių pažanga rodoma skirtuke **Mano kelias**.
 
 - **Apžvalga** – atstovo institucijos su jų būsena, paskutiniu ir kitu posėdžiu.
 - **Mano kelias** – atstovo kelias taip, kaip jį mato jis pats, tik be galimybės žymėti. Šis

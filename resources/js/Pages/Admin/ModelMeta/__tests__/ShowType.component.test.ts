@@ -7,7 +7,7 @@ import ShowType from '../ShowType.vue';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const RecordPageStub = defineComponent({
-  props: { sections: { type: Array, default: () => [] } },
+  props: ['sections', 'facts'],
   template: '<main><slot name="models" /><slot name="roles" /></main>',
 });
 
@@ -30,6 +30,14 @@ function render(typeKind: 'institutionType' | 'dutyType', canUpdate: boolean, ex
     },
   });
 }
+
+it.each(['institutionType', 'dutyType'] as const)('shows %s linked-record counts in the tabs without header facts', (kind) => {
+  const wrapper = render(kind, false, { attachedModels: [{ id: 'model-1', name: 'Susietas įrašas' }] });
+  const page = wrapper.getComponent(RecordPageStub);
+
+  expect(page.props('facts')).toBeUndefined();
+  expect(page.props('sections')).toContainEqual(expect.objectContaining({ value: 'models', count: 1 }));
+});
 
 describe('duty type grant management', () => {
   it('shows individual scoped grants and links to the responsibility instead of a bulk editor', () => {

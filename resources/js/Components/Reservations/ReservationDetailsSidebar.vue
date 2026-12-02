@@ -1,111 +1,104 @@
 <template>
-  <OverviewSection
-    variant="home"
-    content-ruled
-    :title="$t('reservations.record.details')"
-    :icon="ClipboardList"
-    data-slot="reservation-details-aside"
-  >
-    <div class="divide-y divide-border/60 rounded-md border border-border">
-      <div class="space-y-1 p-4">
-        <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-          {{ $t('Laikotarpis') }}
-        </p>
-        <p class="text-sm font-medium text-foreground">
-          {{ dateSpan.primary }}
-        </p>
-        <p class="text-xs text-muted-foreground tabular-nums">
-          {{ periodMeta }}
-        </p>
-      </div>
-
-      <div class="space-y-3 p-4" data-slot="reservation-participants">
-        <div class="flex items-center justify-between gap-2">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-            {{ $t('reservations.show.participants') }}
-            <span v-if="users.length" class="ml-1 font-normal tabular-nums">({{ users.length }})</span>
-          </p>
-          <SectionHeaderAction
-            v-if="canAddUsers"
-            :label="$t('Pridėti')"
-            data-testid="aside-add-participant"
-            @click="emit('add-user')"
-          />
-        </div>
-
-        <ul v-if="users.length" class="space-y-2.5">
-          <li
-            v-for="participant in users"
-            :key="participant.id"
-            class="flex items-start gap-2.5"
-            data-slot="reservation-participant-row"
-          >
-            <UserAvatar :user="participant" size="xs" class="mt-0.5 shrink-0" />
-            <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium text-foreground">
-                {{ participant.name }}
-              </p>
-              <div
-                v-if="participant.email || participant.phone"
-                class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground"
-              >
-                <a
-                  v-if="participant.email"
-                  :href="`mailto:${participant.email}`"
-                  :class="[CONTACT_LINK_CLASS, 'truncate']"
-                >
-                  {{ participant.email }}
-                </a>
-                <a
-                  v-if="participant.phone"
-                  :href="`tel:${participant.phone}`"
-                  :class="[CONTACT_LINK_CLASS, 'whitespace-nowrap tabular-nums']"
-                >
-                  {{ participant.phone }}
-                </a>
-              </div>
-            </div>
-          </li>
-        </ul>
-        <p v-else class="text-sm text-muted-foreground">
-          —
-        </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-xs">
-        <a
-          :href="statusesHref"
-          target="_blank"
-          rel="noopener noreferrer"
-          :class="HELP_LINK_CLASS"
-        >
-          <Info class="size-3.5" aria-hidden="true" />
-          {{ $t('reservations.record.status_guide') }}
-        </a>
-        <a
-          :href="rulesHref"
-          target="_blank"
-          rel="noopener noreferrer"
-          :class="HELP_LINK_CLASS"
-        >
-          {{ $t('reservations.overview.rules') }}
-        </a>
-      </div>
+  <ReservationInfoCard data-slot="reservation-details-aside">
+    <div class="space-y-1 p-4">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+        {{ $t('Laikotarpis') }}
+      </p>
+      <p class="text-sm font-medium text-foreground">
+        {{ dateSpan.primary }}
+      </p>
+      <p class="text-xs text-muted-foreground tabular-nums">
+        {{ periodMeta }}
+      </p>
     </div>
-  </OverviewSection>
+
+    <div class="space-y-3 p-4" data-slot="reservation-participants">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+          {{ $t('reservations.show.participants') }}
+          <span v-if="users.length" class="ml-1 font-normal tabular-nums">({{ users.length }})</span>
+        </p>
+        <SectionHeaderAction
+          v-if="canAddUsers"
+          :label="$t('Pridėti')"
+          data-testid="aside-add-participant"
+          @click="emit('add-user')"
+        />
+      </div>
+
+      <ul v-if="users.length" class="space-y-2.5">
+        <li
+          v-for="participant in users"
+          :key="participant.id"
+          class="flex items-start gap-2.5"
+          data-slot="reservation-participant-row"
+        >
+          <UserAvatar :user="participant" size="xs" class="mt-0.5 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium text-foreground">
+              {{ participant.name }}
+            </p>
+            <div
+              v-if="participant.email || participant.phone"
+              class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground"
+            >
+              <a
+                v-if="participant.email"
+                :href="`mailto:${participant.email}`"
+                :class="[CONTACT_LINK_CLASS, 'truncate']"
+              >
+                {{ participant.email }}
+              </a>
+              <a
+                v-if="participant.phone"
+                :href="`tel:${participant.phone}`"
+                :class="[CONTACT_LINK_CLASS, 'whitespace-nowrap tabular-nums']"
+              >
+                {{ participant.phone }}
+              </a>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <p v-else class="text-sm text-muted-foreground">
+        —
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-xs">
+      <a
+        :href="statusesHref"
+        target="_blank"
+        rel="noopener noreferrer"
+        :class="HELP_LINK_CLASS"
+      >
+        <Info class="size-3.5" aria-hidden="true" />
+        {{ $t('reservations.record.status_guide') }}
+      </a>
+      <a
+        :href="rulesHref"
+        target="_blank"
+        rel="noopener noreferrer"
+        :class="HELP_LINK_CLASS"
+      >
+        {{ $t('reservations.overview.rules') }}
+      </a>
+    </div>
+  </ReservationInfoCard>
 </template>
 
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { ClipboardList, Info } from '@lucide/vue';
+import { Info } from '@lucide/vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
-import { OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
+import { SectionHeaderAction } from '@/Components/Patterns';
 import { useDocsHref } from '@/Composables/useDocsHref';
 import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
 
+import ReservationInfoCard from './ReservationInfoCard.vue';
 import type { ReservationRecordUser } from './types';
 
 const CONTACT_LINK_CLASS = [

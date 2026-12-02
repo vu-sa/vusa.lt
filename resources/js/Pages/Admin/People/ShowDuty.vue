@@ -6,22 +6,51 @@
     :title="dutyTitle"
     :entity-type="ModelEnum.DUTY"
     :status="dutyStatus"
-    :status-detail="statusDetail"
+    facts-density="compact"
     :facts="recordFacts"
     :sections="tabs"
     :primary-action
     :overflow-actions
     @action="handleRecordAction"
   >
+    <template v-if="vacancyHint" #status>
+      <div class="flex items-center gap-2">
+        <UserX class="size-4 shrink-0 text-status-attention" aria-hidden="true" />
+        <span class="font-semibold text-status-attention">{{ $t('Neužimta') }}</span>
+        <Popover :open="vacancyHelpOpen" @update:open="vacancyHelp.onOpenChange">
+          <PopoverTrigger as-child>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              voice="sentence"
+              class="-my-1.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+              :aria-label="$t('Būsena')"
+              data-testid="duty-vacancy-help"
+              v-on="vacancyHelp.triggerListeners"
+            >
+              <CircleHelp class="size-4" aria-hidden="true" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent class="w-72 max-w-[calc(100vw-2rem)] text-sm" align="start" v-on="vacancyHelp.contentListeners">
+            {{ vacancyHint }}
+          </PopoverContent>
+        </Popover>
+      </div>
+    </template>
+
     <template #fact-institution>
-      <div v-if="duty.institution" class="flex min-w-0 flex-wrap items-center gap-1.5">
-        <Link
-          :href="route('institutions.show', duty.institution.id)"
-          class="min-w-0 text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
-        >
-          {{ duty.institution.name }}
-        </Link>
-        <InactiveInstitutionBadge :active="duty.institution?.is_active" class="shrink-0" />
+      <div v-if="duty.institution" class="flex min-w-0 items-center gap-2">
+        <Landmark class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+          <Link
+            :href="route('institutions.show', duty.institution.id)"
+            class="min-w-0 text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+          >
+            {{ duty.institution.name }}
+          </Link>
+          <InactiveInstitutionBadge :active="duty.institution?.is_active" class="shrink-0" />
+        </div>
       </div>
     </template>
 
@@ -30,10 +59,13 @@
     </template>
 
     <template #fact-email>
-      <a v-if="duty.email" :href="`mailto:${duty.email}`" class="underline underline-offset-4">
-        {{ duty.email }}
-      </a>
-      <span v-else>—</span>
+      <span class="flex min-w-0 items-center gap-2">
+        <Mail class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <a v-if="duty.email" :href="`mailto:${duty.email}`" class="underline underline-offset-4 pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
+          {{ duty.email }}
+        </a>
+        <span v-else>—</span>
+      </span>
     </template>
 
     <template #primary-action="{ action }">
@@ -322,17 +354,23 @@ import {
   CalendarRange,
   ListChecks,
   ChevronRight,
+  CircleHelp,
   Edit3,
   FileText,
   GitBranch,
   History,
+  Landmark,
+  Mail,
   Plus,
+  Tags,
   Trash2,
   UserPlus,
   Users,
   UserX,
 } from '@lucide/vue';
 
+import { useHoverPopover } from '@/Components/Avatars/useHoverPopover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import RecordPageAction from '@/Components/Layouts/RecordPageAction.vue';
@@ -673,30 +711,27 @@ const hasFiles = computed(() => !!props.duty.sharepointPath);
 
 const dutyDescriptionHtml = computed(() => props.duty.description);
 
-const statusDetail = computed(() => (isActive.value && isVacant.value
+const vacancyHelpOpen = ref(false);
+const vacancyHelp = useHoverPopover(vacancyHelpOpen);
+const vacancyHint = computed(() => (isActive.value && isVacant.value
   ? (canAssignMembers.value ? $t('Šiuo metu šių pareigų niekas neina. Priskirk narį, kad atnaujintum sudėtį.') : $t('Šiuo metu šių pareigų niekas neina.'))
   : null));
 
 const recordFacts = computed<RecordFact[]>(() => {
   const facts: RecordFact[] = [];
 
-  // A vacancy is the status under the title, not a "0" here too.
-  if (!isVacant.value) {
-    facts.push({ key: 'members', size: 'short', label: $t('Nariai'), value: currentHolders.value.length });
-  }
-
   if (props.duty.places_to_occupy != null) {
-    facts.push({ key: 'places', size: 'short', label: $t('Vietų skaičius'), value: props.duty.places_to_occupy });
+    facts.push({ key: 'places', icon: Users, size: 'short', label: $t('Vietų skaičius'), value: props.duty.places_to_occupy });
   }
 
   if (props.duty.institution?.tenant?.shortname) {
-    facts.push({ key: 'tenant', size: 'short', label: $t('Padalinys'), value: props.duty.institution.tenant.shortname });
+    facts.push({ key: 'tenant', icon: Briefcase, size: 'short', label: $t('Padalinys'), value: props.duty.institution.tenant.shortname });
   }
 
   facts.push({ key: 'email', label: $t('El. paštas'), value: props.duty.email ?? '—' });
 
   if (props.duty.types && props.duty.types.length > 0) {
-    facts.push({ key: 'types', size: 'long', label: $t('Kategorijos'), value: props.duty.types.map(t => t.title).join(', ') });
+    facts.push({ key: 'types', icon: Tags, size: 'long', label: $t('Kategorijos'), value: props.duty.types.map(t => t.title).join(', ') });
   }
 
   if (props.duty.institution) {

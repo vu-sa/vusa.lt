@@ -127,7 +127,7 @@ Institucijos puslapyje rodomi dabartiniai nariai, nesumuojant pareigybių vietų
 Bendrų pareigybių [padalinių kvotos](#bendros-pareigybes) tikrinamos atskirai.
 
 - Veikianti pareigybė be dabartinių narių laikoma **neužimta**. Sąrašuose ji žymima perspėjimo
-  ženklu, o pareigybės puslapyje pirmoje kortelėje rodoma būsena **Neužimta**.
+  ženklu, o pareigybės puslapyje pirmoje kortelėje rodoma būsena **Neužimta**. Klausimo ženklo mygtukas šalia būsenos atveria paaiškinimą.
 - [Nebeveikianti](#istorija) pareigybė neužimta nelaikoma – jos niekas ir nebeturi eiti.
 
 <ChangelogNote date="2026-10-25" title="Vietų skaičius – tik informacijai">

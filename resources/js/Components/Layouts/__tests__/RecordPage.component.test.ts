@@ -104,6 +104,24 @@ describe('RecordPage', () => {
     expect(wrapper.get('[data-slot="record-controls"]').classes()).toContain('row-start-6');
   });
 
+  it('keeps the actions alongside when the headline only shortens at the full stacked width', async () => {
+    vi.useFakeTimers();
+    const wrapper = createWrapper();
+    const grid = wrapper.get('[data-slot="record-identity"]').element;
+    const title = wrapper.get<HTMLHeadingElement>('h1').element;
+    const actions = wrapper.get('[data-slot="record-actions"]').element;
+    Object.defineProperty(actions, 'clientWidth', { value: 160 });
+    Object.defineProperty(title, 'scrollHeight', {
+      get: () => title.style.inlineSize || grid.getAttribute('data-controls-layout') === 'beside' ? 64 : 32,
+    });
+
+    await wrapper.setProps({ title: 'Vilniaus universiteto Senato posėdis' });
+    vi.runAllTimers();
+
+    expect(grid.getAttribute('data-controls-layout')).toBe('beside');
+    expect(title.style.inlineSize).toBe('');
+  });
+
   it('can name its steps and additions under the facts instead of beside the title', () => {
     const wrapper = mount(RecordPage, {
       props: {
@@ -171,8 +189,9 @@ describe('RecordPage', () => {
     });
 
     const facts = wrapper.get('[data-slot="record-identity"] [data-slot="record-facts"]');
-    expect(facts.classes()).toContain('lg:col-start-2');
-    expect(facts.classes()).toContain('lg:col-span-2');
+    expect(facts.classes()).toContain('lg:col-[2/-1]');
+    expect(facts.classes()).toContain('row-start-7');
+    expect(facts.classes()).toContain('group-data-[controls-layout=beside]/record-header:row-start-6');
   });
 
   it('renders eyebrow-action inside the eyebrow and aligns below-actions with #aside when untabbed', () => {

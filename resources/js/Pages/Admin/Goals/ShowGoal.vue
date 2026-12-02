@@ -8,18 +8,43 @@
     :eyebrow-suffix="$t('goals.experimental')"
     :status="goalStatuses[goal.status]"
     :facts
+    facts-density="compact"
     :sections
     :primary-action
     :overflow-actions
     @action="handleAction"
   >
     <template v-if="goal.responsible_duty" #fact-duty>
-      <span>
-        <Link :href="route('duties.show', goal.responsible_duty.id)" class="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
+      <div class="flex min-w-0 items-center gap-2">
+        <Briefcase class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <Link :href="route('duties.show', goal.responsible_duty.id)" class="min-w-0 underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
           <InflectedDutyName :name="goal.responsible_duty.name" />
         </Link>
-        <span v-if="goal.responsible_duty.holders.length"> · {{ goal.responsible_duty.holders.join(' · ') }}</span>
-      </span>
+        <template v-if="holders.length">
+          <span aria-hidden="true">·</span>
+          <span v-if="holders.length === 1" class="min-w-0">{{ holders[0]?.name }}</span>
+          <UsersAvatarGroup
+            v-else
+            :users="holders"
+            :max="2"
+            size="xs"
+            compact
+            expandable
+            :popover-title="$t('Dabartiniai nariai')"
+            :trigger-label="$t('Dabartiniai nariai')"
+          />
+        </template>
+      </div>
+    </template>
+
+    <template #fact-public>
+      <div class="flex min-w-0 items-center gap-2">
+        <component :is="visibility.icon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <a v-if="publicHref" :href="publicHref" target="_blank" rel="noopener noreferrer" class="underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
+          {{ visibility.value }}
+        </a>
+        <span v-else>{{ visibility.value }}</span>
+      </div>
     </template>
 
     <template #veiksmai>
@@ -133,9 +158,10 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { ClipboardCheck, ExternalLink, FileText, ListChecks, Pencil, Plus, Target, Trash2 } from '@lucide/vue';
+import { Briefcase, CalendarRange, ClipboardCheck, ExternalLink, Eye, EyeOff, FileText, Landmark, ListChecks, Pencil, Plus, Target, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
+import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { ProblemIcon } from '@/Components/icons';
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
@@ -148,6 +174,7 @@ import StepSheetForm from '@/Features/Admin/Goals/StepSheetForm.vue';
 import { translatedText, type GoalStep, type Translated } from '@/Features/Admin/Goals/types';
 import type { GoalStatus } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
+import { safeHref } from '@/Utils/safeHref';
 
 const props = defineProps<{
   goal: {
@@ -183,25 +210,23 @@ const description = computed(() => translatedText(props.goal.description, locale
 const expectedResult = computed(() => translatedText(props.goal.expected_result, locale));
 const evaluation = computed(() => translatedText(props.goal.evaluation, locale));
 
+const holders = computed(() => (props.goal.responsible_duty?.holders ?? []).map(name => ({ name })));
+const publicHref = computed(() => safeHref(props.goal.public_url));
+
+const visibility = computed<RecordFact>(() => ({
+  key: 'public',
+  icon: props.goal.is_public ? Eye : EyeOff,
+  label: $t('goals.filters.visibility'),
+  value: props.goal.is_public ? $t('goals.filters.public') : $t('goals.filters.internal'),
+}));
+
 const facts = computed<RecordFact[]>(() => [
-  { key: 'tenant', size: 'short', label: $tChoice('entities.tenant.model', 1), value: props.goal.tenant.shortname },
-  { key: 'cadence', size: 'short', label: $t('entities.goal.cadence'), value: props.goal.cadence?.label ?? '—' },
-  {
-    key: 'duty',
-    size: 'long',
-    label: $t('entities.goal.responsible_duty'),
-    value: props.goal.responsible_duty
-      ? [props.goal.responsible_duty.name, ...props.goal.responsible_duty.holders].join(' · ')
-      : '—',
-    href: props.goal.responsible_duty ? route('duties.show', props.goal.responsible_duty.id) : undefined,
-  },
-  {
-    key: 'public',
-    label: $t('goals.filters.visibility'),
-    value: props.goal.is_public ? $t('goals.filters.public') : $t('goals.filters.internal'),
-    href: props.goal.public_url ?? undefined,
-    external: Boolean(props.goal.public_url),
-  },
+  { key: 'tenant', icon: Landmark, size: 'short', label: $tChoice('entities.tenant.model', 1), value: props.goal.tenant.shortname },
+  ...(props.goal.cadence
+    ? [{ key: 'cadence', icon: CalendarRange, size: 'short' as const, label: $t('entities.goal.cadence'), value: props.goal.cadence.label }]
+    : []),
+  visibility.value,
+  { key: 'duty', icon: Briefcase, size: 'long', label: $t('entities.goal.responsible_duty'), value: '—' },
 ]);
 
 const sections = computed<RecordPageSection[]>(() => [

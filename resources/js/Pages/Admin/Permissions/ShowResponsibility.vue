@@ -6,6 +6,7 @@
     :entity-type="ModelEnum.ROLE"
     :status="purposeStatus"
     :facts
+    facts-density="compact"
     :sections
     :primary-action
     :overflow-actions
@@ -18,13 +19,12 @@
       </p>
     </template>
 
-    <template #alert>
+    <template v-if="responsibility.purpose || gapCount" #alert>
       <div class="space-y-3">
         <RecordAlert
           v-if="responsibility.purpose"
           tone="neutral"
           :icon="Compass"
-          :title="$t('responsibilities.page.purpose', { purpose: responsibility.purpose_label ?? '' })"
           data-testid="responsibility-purpose"
         >
           {{ responsibility.purpose_drives }}
@@ -133,7 +133,7 @@
 import { computed, ref } from 'vue';
 import { Deferred, Link, router } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Compass, Edit, Tags, Trash2, TriangleAlert } from '@lucide/vue';
+import { Briefcase, Compass, Edit, Tags, Trash2, TriangleAlert } from '@lucide/vue';
 
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, RecordAlert } from '@/Components/Patterns';
@@ -198,16 +198,8 @@ const purposeStatus = computed<StatusPresentation | undefined>(() => (props.resp
   : undefined));
 
 const facts = computed<RecordFact[]>(() => [
-  { key: 'permissions', size: 'short', label: $t('responsibilities.facts.permissions'), value: props.facts.permissions },
-  { key: 'duties', size: 'short', label: $t('responsibilities.facts.duties'), value: props.facts.duties, detail: grantSourcesDetail.value },
-  { key: 'people', size: 'short', label: $t('responsibilities.facts.people'), value: props.facts.people },
+  { key: 'duties', icon: Briefcase, size: 'short', label: $t('responsibilities.facts.duties'), value: props.facts.duties },
 ]);
-
-const grantSourcesDetail = computed(() => [
-  props.facts.direct ? $tChoice('responsibilities.facts.direct', props.facts.direct, { count: props.facts.direct }) : null,
-  props.facts.via_types ? $tChoice('responsibilities.facts.via_types', props.facts.via_types, { count: props.facts.via_types }) : null,
-  props.facts.via_institutions ? $tChoice('responsibilities.facts.via_institutions', props.facts.via_institutions, { count: props.facts.via_institutions }) : null,
-].filter(Boolean).join(' · ') || null);
 
 const sections = computed<RecordPageSection[]>(() => [
   { value: 'permissions', label: $t('responsibilities.tabs.permissions'), count: props.facts.permissions },

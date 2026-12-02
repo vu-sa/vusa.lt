@@ -8,12 +8,16 @@
       <!-- Identity beside everything there is to do; the status card leads the facts right under them. -->
       <header class="pt-6 sm:pt-8">
         <div
+          ref="headerGrid"
           :class="[
-            'grid min-w-0 gap-x-4 lg:gap-x-6',
-            $slots.identity ? 'grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_auto]',
+            'group/record-header grid min-w-0 gap-x-4 lg:gap-x-6',
+            $slots.identity
+              ? 'grid-cols-[auto_minmax(0,1fr)] data-[controls-layout=beside]:grid-cols-[auto_minmax(0,1fr)_auto]'
+              : 'grid-cols-[minmax(0,1fr)] data-[controls-layout=beside]:grid-cols-[minmax(0,1fr)_auto]',
             // Flexible outer tracks centre the eyebrow/title/subtitle stack against a taller identity without stretching the gaps between them.
-            hasInlineCompactFacts() ? 'grid-rows-[1fr_auto_auto_auto_1fr] lg:grid-rows-[1fr_auto_auto_auto_1fr_auto]' : 'grid-rows-[1fr_auto_auto_auto_1fr]',
+            hasInlineCompactFacts() ? 'grid-rows-[1fr_auto_auto_auto_1fr] data-[controls-layout=beside]:grid-rows-[1fr_auto_auto_auto_1fr_auto]' : 'grid-rows-[1fr_auto_auto_auto_1fr]',
           ]"
+          data-controls-layout="stacked"
           data-slot="record-identity"
         >
           <div
@@ -74,15 +78,17 @@
             </div>
           </div>
 
-          <!-- One group under the title (pinned: auto-placed, it takes an identity-less record's empty first row);
-               from `lg` ‹ › sits on the eyebrow's line and the buttons on the title's. -->
-          <div class="col-span-full row-start-6 mt-5 flex flex-wrap items-center gap-2 empty:hidden lg:contents" data-slot="record-controls">
+          <!-- Pin the stacked group below the heading so it never fills the empty first row. -->
+          <div class="col-span-full row-start-6 mt-5 flex flex-wrap items-center gap-2 empty:hidden group-data-[controls-layout=beside]/record-header:contents" data-slot="record-controls">
             <div
               v-if="navigation"
+              ref="navigationElement"
               :class="[
                 'flex h-11 items-center rounded-md border border-border',
                 // Reaches up past the eyebrow's line instead of pushing the title down.
-                'lg:row-start-2 lg:-mt-5 lg:h-9 lg:self-end lg:justify-self-end lg:pointer-coarse:-mt-7 lg:pointer-coarse:h-11',
+                'group-data-[controls-layout=beside]/record-header:row-start-2 group-data-[controls-layout=beside]/record-header:-mt-5',
+                'group-data-[controls-layout=beside]/record-header:h-9 group-data-[controls-layout=beside]/record-header:self-end group-data-[controls-layout=beside]/record-header:justify-self-end',
+                'group-data-[controls-layout=beside]/record-header:pointer-coarse:-mt-7 group-data-[controls-layout=beside]/record-header:pointer-coarse:h-11',
                 controlsColumn(),
               ]"
               data-slot="record-navigation"
@@ -116,9 +122,11 @@
               </Button>
             </div>
             <div
+              ref="actionsElement"
               :class="[
-                'flex flex-wrap items-center gap-2 empty:hidden lg:row-start-3 lg:max-w-[33rem] lg:justify-end lg:self-center xl:max-w-[40rem]',
-                navigation ? 'lg:mt-3' : 'lg:mt-1.5',
+                'flex flex-wrap items-center gap-2 empty:hidden',
+                'group-data-[controls-layout=beside]/record-header:row-start-3 group-data-[controls-layout=beside]/record-header:justify-end group-data-[controls-layout=beside]/record-header:self-center',
+                navigation ? 'group-data-[controls-layout=beside]/record-header:mt-3' : 'group-data-[controls-layout=beside]/record-header:mt-1.5',
                 controlsColumn(),
               ]"
               data-slot="record-actions"
@@ -135,7 +143,11 @@
             v-if="hasInlineCompactFacts()"
             :facts="allFacts"
             :density="factsDensity"
-            :class="['col-span-full mt-5 lg:col-start-2 lg:col-span-2 lg:row-start-6', hasDetails() ? 'lg:mt-5' : 'lg:mt-3']"
+            :class="[
+              'col-span-full row-start-7 mt-5 lg:col-[2/-1]',
+              'group-data-[controls-layout=beside]/record-header:row-start-6',
+              !hasDetails() && 'group-data-[controls-layout=beside]/record-header:mt-3',
+            ]"
           >
             <template
               v-for="fact in allFacts.filter(item => Boolean($slots[slotOf(item)]))"
@@ -422,7 +434,7 @@ const emit = defineEmits<{
 const slots = useSlots();
 // Functions, not computeds: slots are not reactive, and a page's `v-if` slot comes and goes.
 const mainColumn = () => (slots.identity ? 'col-start-2' : 'col-start-1');
-const controlsColumn = () => (slots.identity ? 'lg:col-start-3' : 'lg:col-start-2');
+const controlsColumn = () => (slots.identity ? 'group-data-[controls-layout=beside]/record-header:col-start-3' : 'group-data-[controls-layout=beside]/record-header:col-start-2');
 const hasInlineCompactFacts = () => Boolean(slots.identity) && props.factsDensity === 'compact' && allFacts.value.length > 0;
 const inlineBodyActions = () => props.actionsPlacement === 'below' && !hasTabs.value && Boolean(slots.aside);
 
@@ -577,7 +589,9 @@ const onTabKeydown = (event: KeyboardEvent) => {
 
 const historyOpen = ref(false);
 
-/** Some agenda item titles run to a paragraph; past three lines they fold behind a toggle. */
+const headerGrid = ref<HTMLElement | null>(null);
+const actionsElement = ref<HTMLElement | null>(null);
+const navigationElement = ref<HTMLElement | null>(null);
 const titleElement = ref<HTMLElement | null>(null);
 const titleExpanded = ref(false);
 const titleOverflows = ref(false);
@@ -594,10 +608,37 @@ const measureTitle = () => {
 
 const hasDetails = () => titleOverflows.value || titleExpanded.value || Boolean(slots.subtitle || slots.lead);
 
-useResizeObserver(titleElement, measureTitle);
+const measureHeader = () => {
+  const grid = headerGrid.value;
+  const title = titleElement.value;
+  const actions = actionsElement.value;
+  if (grid && title && actions) {
+    grid.dataset.controlsLayout = 'stacked';
+    if (actions.clientWidth || navigationElement.value) {
+      // Use a steady reading width so a wider stacked headline cannot make the actions drop again.
+      const previousInlineSize = title.style.inlineSize;
+      title.style.inlineSize = '48rem';
+      const referenceHeight = title.scrollHeight;
+      title.style.inlineSize = previousInlineSize;
+      grid.dataset.controlsLayout = 'beside';
+      const actionWidths = Array.from(actions.children, child => child.getBoundingClientRect().width).filter(Boolean);
+      const gap = Number.parseFloat(getComputedStyle(actions).columnGap) || 0;
+      const singleRowWidth = actionWidths.reduce((total, width) => total + width, 0) + gap * Math.max(0, actionWidths.length - 1);
+
+      const titleNeedsSpace = title.scrollHeight > referenceHeight + 1 || title.scrollWidth > title.clientWidth + 1;
+      if (titleNeedsSpace || singleRowWidth > actions.getBoundingClientRect().width + 1 || grid.scrollWidth > grid.clientWidth + 1) {
+        grid.dataset.controlsLayout = 'stacked';
+      }
+    }
+  }
+
+  measureTitle();
+};
+
+useResizeObserver([headerGrid, titleElement, actionsElement, navigationElement], measureHeader);
 watch(() => props.title, () => {
   titleExpanded.value = false;
-  requestAnimationFrame(measureTitle);
+  requestAnimationFrame(measureHeader);
 });
 
 const menuActions = computed<RecordAction[]>(() => {

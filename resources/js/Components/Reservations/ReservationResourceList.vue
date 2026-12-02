@@ -73,7 +73,7 @@
           <li
             v-for="resource in group.items"
             :key="resource.pivot.id"
-            class="px-4 py-3.5 transition-colors hover:bg-secondary/40"
+            class="bg-card/60 px-4 py-3.5 backdrop-blur-sm transition-colors hover:bg-secondary/60 [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none"
             data-slot="reservation-resource-row"
           >
             <div class="flex items-start gap-3.5">

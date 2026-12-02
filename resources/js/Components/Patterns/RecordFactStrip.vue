@@ -42,7 +42,11 @@
           <span v-if="density === 'compact'" class="flex items-center gap-2">
             <component :is="fact.status?.icon ?? fact.icon" v-if="fact.status || fact.icon" :class="['size-4 shrink-0', fact.status ? statusRoleParts[fact.status.role].text : 'text-muted-foreground']" aria-hidden="true" />
             <!-- Icon and colour carry the state; when a detail reads on its own, the word stays for screen readers. -->
-            <span class="min-w-0"><span v-if="fact.status" :class="fact.detail ? 'sr-only' : [statusRoleParts[fact.status.role].text, 'font-semibold']">{{ $t(fact.status.label) }}{{ fact.detail ? '. ' : '' }}</span><template v-for="(part, index) in detailParts(fact)" :key="index"><Link v-if="part.href" :href="part.href" :class="DETAIL_LINK_CLASS">{{ part.text }}</Link><template v-else>{{ part.text }}</template></template></span>
+            <span class="min-w-0">
+              <span v-if="fact.status" :class="fact.detail ? 'sr-only' : [statusRoleParts[fact.status.role].text, 'font-semibold']">{{ $t(fact.status.label) }}{{ fact.detail ? '. ' : '' }}</span>
+              <span v-if="fact.status && !fact.detail && fact.value != null" class="mx-1.5 text-muted-foreground" aria-hidden="true">·</span>
+              <template v-for="(part, index) in detailParts(fact)" :key="index"><Link v-if="part.href" :href="part.href" :class="DETAIL_LINK_CLASS">{{ part.text }}</Link><template v-else>{{ part.text }}</template></template>
+            </span>
           </span>
           <span v-else-if="fact.status" :class="['flex items-center gap-1.5 text-[13px] leading-snug font-semibold', statusRoleParts[fact.status.role].text]">
             <component :is="fact.status.icon" class="size-3.5 shrink-0" aria-hidden="true" />

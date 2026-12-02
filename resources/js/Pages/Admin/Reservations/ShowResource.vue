@@ -5,7 +5,7 @@
       :title="resource.name || $t('Be pavadinimo')"
       :entity-type="ModelEnum.RESOURCE"
       :status
-      :facts
+      facts-density="compact"
       :sections
       :primary-action
       :overflow-actions
@@ -13,16 +13,14 @@
     >
       <!-- Without a photo there is no anchor: the eyebrow already names the type. -->
       <template v-if="resource.images[0]" #identity>
-        <img
-          :src="resource.images[0]"
-          alt=""
-          class="size-16 border border-border object-cover sm:size-20"
-          data-testid="resource-identity-image"
+        <button
+          type="button"
+          class="block cursor-zoom-in border border-border hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          :aria-label="$t('reservations.resource.open_photo', { number: '1' })"
+          @click="openPhoto(0, $event)"
         >
-      </template>
-
-      <template #fact-managers>
-        <ResourceManagers :managers hide-label />
+          <img :src="resource.images[0]" alt="" class="size-16 object-cover sm:size-20" data-testid="resource-identity-image">
+        </button>
       </template>
 
       <template #alert>
@@ -97,17 +95,16 @@
 
           <OverviewSection v-if="resource.images.length > 0" variant="home" :title="$t('reservations.resource.photos')" :icon="ImageIcon">
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              <a
+              <button
                 v-for="(image, index) in resource.images"
                 :key="image"
-                :href="image"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="block border border-border"
-                :aria-label="`${$t('reservations.resource.photos')}: ${resource.name ?? ''}`"
+                type="button"
+                class="block cursor-zoom-in border border-border hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                :aria-label="$t('reservations.resource.open_photo', { number: String(index + 1) })"
+                @click="openPhoto(index, $event)"
               >
-                <MediaImage :image="resource.images_media?.[index]" sizes="(min-width: 1024px) 240px, 45vw" :src="image" :alt="resource.name ?? ''" loading="lazy" class="aspect-square w-full object-cover" />
-              </a>
+                <MediaImage :image="resource.images_media?.[index]" sizes="(min-width: 1024px) 240px, 45vw" :src="image" alt="" loading="lazy" class="aspect-square w-full object-cover" />
+              </button>
             </div>
           </OverviewSection>
         </div>
@@ -129,7 +126,38 @@
           </ul>
         </Deferred>
       </template>
+      <template #aside>
+        <ReservationInfoCard data-slot="resource-details-aside">
+          <dl class="space-y-2.5 px-4 py-3 text-sm">
+            <div v-for="detail in details" :key="detail.label" class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-3">
+              <dt class="text-muted-foreground">{{ detail.label }}</dt>
+              <dd class="font-medium wrap-anywhere">{{ detail.value }}</dd>
+            </div>
+          </dl>
+          <div class="space-y-1.5 px-4 py-3">
+            <p class="text-sm font-medium">{{ $t('reservations.resource.managers') }}</p>
+            <ResourceManagers :managers hide-label />
+          </div>
+        </ReservationInfoCard>
+      </template>
     </RecordPage>
+
+    <VueEasyLightbox
+      v-if="mounted && resource.images.length"
+      teleport="body"
+      :visible="photoIndex !== null"
+      :imgs="resource.images"
+      :index="photoIndex ?? 0"
+      scroll-disabled
+      loop
+      @hide="closePhoto"
+    >
+      <template #close-btn="{ close }">
+        <button ref="photoCloseButton" type="button" class="btn__close" :aria-label="$t('Uždaryti')" @click="close">
+          <X class="size-6" aria-hidden="true" />
+        </button>
+      </template>
+    </VueEasyLightbox>
 
     <ReservationCartBar />
     <ReservationCartSheet />
@@ -147,17 +175,19 @@
 
 <script setup lang="ts">
 import { Deferred, router } from '@inertiajs/vue3';
-import { useClipboard } from '@vueuse/core';
+import { useClipboard, useMounted } from '@vueuse/core';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Ban, CalendarClock, CalendarPlus, Check, Clock, Edit3, FileText, Image as ImageIcon, Link2, PackageCheck, PackageX, Plus, Trash2 } from '@lucide/vue';
+import { Ban, CalendarClock, CalendarPlus, Check, Clock, Edit3, FileText, Image as ImageIcon, Link2, PackageCheck, PackageX, Plus, Trash2, X } from '@lucide/vue';
+import VueEasyLightbox from 'vue-easy-lightbox';
 import { toast } from 'vue-sonner';
-import { capitalize, computed, ref, watch } from 'vue';
+import { capitalize, computed, nextTick, ref, watch } from 'vue';
 
 import type { ImageData } from '@/Types/media';
 import MediaImage from '@/Components/Brand/MediaImage.vue';
-import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
+import RecordPage, { type RecordAction, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, OverviewStatusList, RecordAlert } from '@/Components/Patterns';
 import ReservationCartBar from '@/Components/Reservations/ReservationCartBar.vue';
+import ReservationInfoCard from '@/Components/Reservations/ReservationInfoCard.vue';
 import ResourceManagers from '@/Components/Reservations/ResourceManagers.vue';
 import ReservationCartSheet from '@/Components/Reservations/ReservationCartSheet.vue';
 import { formatReservationPeriod } from '@/Components/Reservations/reservationPeriod';
@@ -197,6 +227,22 @@ const props = defineProps<{
 
 const currentSection = ref('availability');
 const deleteOpen = ref(false);
+const mounted = useMounted();
+const photoIndex = ref<number | null>(null);
+const photoCloseButton = ref<HTMLButtonElement | null>(null);
+let photoTrigger: HTMLButtonElement | null = null;
+
+function openPhoto(index: number, event: MouseEvent): void {
+  photoTrigger = event.currentTarget instanceof HTMLButtonElement ? event.currentTarget : null;
+  photoIndex.value = index;
+  void nextTick(() => photoCloseButton.value?.focus());
+}
+
+function closePhoto(): void {
+  photoIndex.value = null;
+  photoTrigger?.focus();
+  photoTrigger = null;
+}
 
 const { period, hasDraft, quantityOf, add, startWith, openSheet } = useReservationCart();
 
@@ -246,31 +292,13 @@ const status = computed<StatusPresentation | undefined>(() => {
   return undefined;
 });
 
-const facts = computed<RecordFact[]>(() => {
-  const list: RecordFact[] = [
-    { key: 'available', size: 'short', label: $t('reservations.resource.available_now'), value: `${props.availableNow} / ${props.resource.capacity}` },
-  ];
-
-  if (props.resource.tenant) {
-    list.push({ key: 'tenant', size: 'short', label: $t('Padalinys'), value: props.resource.tenant.shortname });
-  }
-
-  if (props.resource.category) {
-    list.push({ key: 'category', label: $t('reservations.resource.category'), value: props.resource.category });
-  }
-
-  if (props.resource.location) {
-    list.push({ key: 'location', size: 'long', label: $t('reservations.resource.location'), value: props.resource.location });
-  }
-
-  if (props.resource.identifier) {
-    list.push({ key: 'identifier', label: $t('reservations.resource.identifier'), value: props.resource.identifier });
-  }
-
-  list.push({ key: 'managers', size: 'long', label: $t('reservations.resource.managers') });
-
-  return list;
-});
+const details = computed(() => [
+  { label: $t('reservations.resource.available_now'), value: `${props.availableNow} / ${props.resource.capacity}` },
+  { label: $t('Padalinys'), value: props.resource.tenant?.shortname },
+  { label: $t('reservations.resource.category'), value: props.resource.category },
+  { label: $t('reservations.resource.location'), value: props.resource.location },
+  { label: $t('reservations.resource.identifier'), value: props.resource.identifier },
+].filter(detail => detail.value));
 
 const sections = computed<RecordPageSection[]>(() => [
   { value: 'availability', label: $t('reservations.resource.sections.availability'), count: props.currentLoans.length + props.upcoming.length },
