@@ -13,7 +13,7 @@ vi.mock('@/Components/AdminForms/useDuplicateDutyCheck', () => ({
 
 const makeDuty = (id: string, name: string, count: number, places: number | null) => ({
   id, name, places_to_occupy: places,
-  current_users: Array.from({ length: count }, (_, i) => ({ id: `${id}-${i}`, name: `Member ${i}` })),
+  current_or_upcoming_users: Array.from({ length: count }, (_, i) => ({ id: `${id}-${i}`, name: `Member ${i}` })),
 });
 
 const stubs = {

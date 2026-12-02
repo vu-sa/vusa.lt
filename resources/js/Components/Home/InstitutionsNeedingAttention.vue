@@ -5,10 +5,12 @@
     variant="home"
     content-ruled
     :empty="institutions.length === 0"
-    :empty-text="$t('visos institucijos posėdžius fiksuoja laiku')"
+    :empty-text="emptyText ?? $t('visos institucijos posėdžius fiksuoja laiku')"
+    :href
+    :href-label
   >
     <!-- A padalinys can have hundreds: the rest open in a searchable dialog, not inline. -->
-    <template v-if="hiddenCount > 0" #actions>
+    <template v-if="!href && hiddenCount > 0" #actions>
       <SectionHeaderAction
         :label="$t('Rodyti visas (:count)', { count: String(institutions.length) })"
         trailing-chevron
@@ -39,7 +41,7 @@
       </SpotlightPopover>
     </div>
 
-    <template v-if="hiddenCount > 0">
+    <template v-if="!href && hiddenCount > 0">
       <Dialog v-model:open="dialogOpen">
         <DialogContent class="flex max-h-[85vh] flex-col gap-4 sm:max-w-2xl">
           <DialogHeader>
@@ -83,8 +85,12 @@ import InstitutionAttentionList from './InstitutionAttentionList.vue';
 const props = defineProps<{
   institutions: InstitutionActivityInsight[];
   title?: string;
-  /** Rows shown on the page; the rest open in a dialog. Unset shows all. */
+  /** Rows shown on the page; when `href` is unset, the rest open in a dialog. Unset shows all. */
   limit?: number;
+  /** Direct link in the section header (e.g. to a filtered Institutions index) instead of a modal. */
+  href?: string;
+  hrefLabel?: string;
+  emptyText?: string;
   /** Offers to email the representatives of every listed institution "Ar vyko posėdis?". */
   askable?: boolean;
 }>();

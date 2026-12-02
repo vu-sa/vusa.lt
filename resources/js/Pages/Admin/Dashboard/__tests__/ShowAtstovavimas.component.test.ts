@@ -16,12 +16,21 @@ afterEach(restoreGlobals);
 // personal overview's contract — every number is a link, the padalinys view is a link away for those
 // who may see it, and nothing tenant-wide leaks onto this page.
 
-const institution = (id: string, status: string, incompleteMeetings = 0) => ({
+const institution = (id: string, status: string | null, incompleteMeetings = 0, overrides: Record<string, unknown> = {}) => ({
   id,
   name: `Institucija ${id}`,
   tenant: { id: '1', shortname: 'VU SA 1' },
-  activity_status: { status, requires_action: status !== 'healthy', priority: 1, effective_days_since_activity: 40 },
+  tracks_periodicity: status !== null,
+  activity_status: status === null
+    ? null
+    : {
+        status,
+        requires_action: ['overdue', 'no_activity', 'approaching'].includes(status),
+        priority: ({ overdue: 50, no_activity: 40, approaching: 30, covered_by_upcoming_meeting: 10, healthy: 0 } as Record<string, number>)[status] ?? 0,
+        effective_days_since_activity: 40,
+      },
   incomplete_meetings_count: incompleteMeetings,
+  ...overrides,
 });
 
 const institutions = ref([institution('1', 'overdue', 1), institution('2', 'healthy'), institution('3', 'approaching')]);
@@ -70,7 +79,11 @@ const marker = (name: string) => ({ name, template: `<div data-testid="${name}" 
 
 const stubs = {
   ...commonStubs,
-  InstitutionsNeedingAttention: marker('attention'),
+  InstitutionsNeedingAttention: {
+    name: 'InstitutionsNeedingAttention',
+    props: ['institutions', 'limit', 'href', 'hrefLabel', 'emptyText'],
+    template: '<div data-testid="attention" />',
+  },
   UpcomingMeetingsList: marker('upcoming'),
   CoordinatorCard: marker('coordinators'),
   WorkspaceSectionTiles: marker('section-tiles'),
@@ -82,13 +95,19 @@ const stubs = {
 
 const baseUser = { id: '1', name: 'Lina Žilinskaitė' } as unknown as AtstovavimasUser;
 
-function createWrapper(canViewTenantOverview: boolean, followedInstitutions?: HomeFollowedInstitutions, coordinators: { id: string; name: string }[] = []) {
+function createWrapper(
+  canViewTenantOverview: boolean,
+  followedInstitutions?: HomeFollowedInstitutions,
+  coordinators: { id: string; name: string }[] = [],
+  ownInstitutionIds: string[] = institutions.value.map(row => String(row.id)),
+) {
   return mount(ShowAtstovavimas, {
     // isVisible() reads computed style, which jsdom only resolves for attached elements.
     attachTo: document.body,
     props: {
       user: baseUser,
       userInstitutions: [],
+      ownInstitutionIds,
       initialMeetingsWindow: { from: '2026-05-01', to: '2026-11-30' },
       canViewTenantOverview,
       coordinators,
@@ -169,6 +188,55 @@ describe('layout', () => {
     wrapper = createWrapper(true);
 
     expect(wrapper.findComponent({ name: 'InstitutionStatusTrendChart' }).exists()).toBe(false);
+  });
+
+  it('always shows all user institutions prioritized, capped to 3 with a link to mine=1 on Institutions', () => {
+    institutions.value = [
+      institution('non-rep', null, 0, { name: 'AAA Valdyba', tracks_periodicity: false }),
+      institution('healthy', 'healthy', 0, { name: 'BBB Taryba' }),
+      institution('approaching', 'approaching', 0, { name: 'CCC Komitetas' }),
+      institution('overdue', 'overdue', 1, { name: 'DDD Senatas' }),
+    ];
+
+    wrapper = createWrapper(false);
+
+    const list = wrapper.findComponent({ name: 'InstitutionsNeedingAttention' });
+    expect(list.props('limit')).toBe(3);
+    expect(list.props('href')).toBe('/mano/institutions.index?mine=1');
+    expect(list.props('hrefLabel')).toBe('Visos institucijos (:count)');
+    expect((list.props('institutions') as { id: string; status: string | null }[]).map(row => [row.id, row.status])).toEqual([
+      ['overdue', 'overdue'],
+      ['approaching', 'approaching'],
+      ['healthy', 'healthy'],
+      ['non-rep', null],
+    ]);
+  });
+
+  it('keeps untracked and healthy institutions visible even when none require action', () => {
+    institutions.value = [
+      institution('non-rep', null, 0, { name: 'VU SA Valdyba', tracks_periodicity: false }),
+      institution('healthy', 'healthy', 0, { name: 'Senatas' }),
+    ];
+
+    wrapper = createWrapper(false);
+
+    const primary = wrapper.get('[data-slot="atstovavimas-primary-section"]');
+    expect(primary.isVisible()).toBe(true);
+    const list = wrapper.findComponent({ name: 'InstitutionsNeedingAttention' });
+    expect((list.props('institutions') as { id: string }[]).map(row => row.id)).toEqual(['healthy', 'non-rep']);
+    expect(list.props('hrefLabel')).toBe('Visos institucijos');
+  });
+
+  it('lists only institutions the user serves in now, as the mine filter does', () => {
+    institutions.value = [
+      institution('current', 'healthy', 0, { name: 'Senatas' }),
+      institution('upcoming', 'overdue', 1, { name: 'Taryba' }),
+    ];
+
+    wrapper = createWrapper(false, undefined, [], ['current']);
+
+    const list = wrapper.findComponent({ name: 'InstitutionsNeedingAttention' });
+    expect((list.props('institutions') as { id: string }[]).map(row => row.id)).toEqual(['current']);
   });
 });
 

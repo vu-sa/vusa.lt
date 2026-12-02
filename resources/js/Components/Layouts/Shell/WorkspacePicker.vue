@@ -58,6 +58,26 @@
               </span>
               <TaskCountBadge v-if="workspace.key === 'pradzia'" class="ml-auto mt-0.5" />
             </Link>
+            <Link
+              v-for="quick in workspace.quickSections ?? []"
+              :key="quick.key"
+              :href="route(quick.routeName, quick.routeParams)"
+              prefetch
+              :cache-for="SHELL_PREFETCH_CACHE_FOR"
+              v-bind="ariaCurrent(isQuickActive(workspace, quick.key), 'page')"
+              data-slot="workspace-quick-link"
+              :class="[
+                'group flex items-center gap-2 border-l-2 py-2 pr-4 pl-11 text-sm text-muted-foreground transition-colors',
+                'hover:bg-brand/8 hover:text-brand focus-visible:bg-brand/8 focus-visible:text-brand focus-visible:outline-none pointer-coarse:min-h-11',
+                workspace.key === activeWorkspace?.key ? 'border-brand-fill' : 'border-transparent',
+                isQuickActive(workspace, quick.key) && 'font-medium text-foreground',
+              ]"
+              @click="close"
+            >
+              <CornerDownRight class="size-3.5 shrink-0 opacity-60 transition-colors group-hover:text-brand group-focus-visible:text-brand" aria-hidden="true" />
+              <span class="min-w-0 truncate">{{ $t(quick.label) }}</span>
+              <ArrowRight class="ml-auto size-3.5 shrink-0 opacity-60 transition-colors group-hover:text-brand group-focus-visible:text-brand" aria-hidden="true" />
+            </Link>
           </li>
         </ul>
 
@@ -81,7 +101,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowRight, ChevronDown } from '@lucide/vue';
+import { ArrowRight, ChevronDown, CornerDownRight } from '@lucide/vue';
 import { computed } from 'vue';
 
 import { Badge } from '@/Components/ui/badge';
@@ -91,6 +111,7 @@ import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import {
   SHELL_PREFETCH_CACHE_FOR,
   workspaceHref,
+  type AdminSection,
   type AdminWorkspace,
 } from '@/Composables/useAdminNavigation';
 import { useHoverPopover } from '@/Composables/useHoverPopover';
@@ -101,9 +122,13 @@ import TaskCountBadge from './TaskCountBadge.vue';
 const props = defineProps<{
   workspaces: AdminWorkspace[];
   activeWorkspace?: AdminWorkspace;
+  activeSection?: AdminSection;
   /** Whether the user may open `/mano/administration` (Visi skyriai). */
   showAllSections?: boolean;
 }>();
+
+const isQuickActive = (workspace: AdminWorkspace, sectionKey: string): boolean =>
+  workspace.key === props.activeWorkspace?.key && props.activeSection?.key === sectionKey;
 
 // The count belongs to Mano alone, so the trigger carries it only there.
 const onPradzia = computed(() => props.activeWorkspace?.key === 'pradzia');

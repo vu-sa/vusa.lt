@@ -12,6 +12,7 @@ use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\User;
 use App\Services\InstitutionActivityStatusService;
+use App\Services\RepStatisticsScope;
 use App\Support\ActivityRequests\ActivityRequestPlanEntry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -38,16 +39,27 @@ class InstitutionActivityRequestApiController extends ApiController
             ->get();
 
         $payload = $institutions
-            ->map(fn (Institution $institution): array => [
-                'id' => (string) $institution->id,
-                'name' => is_string($institution->name) ? $institution->name : '',
-                'tenant_id' => $institution->tenant_id,
-                'tenant_shortname' => $institution->tenant?->shortname,
-                'governance_scope' => $institution->governance_scope->value,
-                'activity_status' => $statuses->resolve($institution)->toArray(),
-            ])
+            ->map(function (Institution $institution) use ($statuses): array {
+                $tracked = RepStatisticsScope::counts($institution);
+                $status = $statuses->resolve($institution)->toArray();
+                if (! $tracked) {
+                    $status['requires_action'] = false;
+                    $status['priority'] = 0;
+                }
+
+                return [
+                    'id' => (string) $institution->id,
+                    'name' => is_string($institution->name) ? $institution->name : '',
+                    'tenant_id' => $institution->tenant_id,
+                    'tenant_shortname' => $institution->tenant?->shortname,
+                    'governance_scope' => $institution->governance_scope->value,
+                    'tracks_periodicity' => $tracked,
+                    'activity_status' => $status,
+                ];
+            })
             ->sortBy([
                 fn (array $a, array $b) => $b['activity_status']['requires_action'] <=> $a['activity_status']['requires_action'],
+                fn (array $a, array $b) => $b['tracks_periodicity'] <=> $a['tracks_periodicity'],
                 fn (array $a, array $b) => $b['activity_status']['priority'] <=> $a['activity_status']['priority'],
                 fn (array $a, array $b) => strcasecmp($a['name'], $b['name']),
             ])

@@ -298,6 +298,51 @@ describe('atstovavimas dashboard authorization', function (): void {
             );
     });
 
+    test('untracked user institutions are still returned but carry no activity status', function (): void {
+        $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
+        $internal = Institution::factory()->for($this->tenant)->create();
+        $internal->types()->attach($vusaType);
+        $duty = Duty::factory()->for($internal)->create();
+        $this->user->duties()->attach($duty, ['start_date' => now()->subMonth(), 'end_date' => null]);
+
+        asUserWithInertia($this->user)
+            ->get(route('dashboard.atstovavimas'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('userInstitutions', function ($institutions) use ($internal): bool {
+                    $row = collect($institutions)->firstWhere('id', $internal->id);
+
+                    return $row !== null
+                        && $row['tracks_periodicity'] === false
+                        && $row['activity_status'] === null;
+                }));
+    });
+
+    test('the own-institution ids match the mine filter: a term starting tomorrow is on the timeline but not yet own', function (): void {
+        $upcoming = Institution::factory()->for($this->tenant)->create();
+        $this->user->duties()->attach(Duty::factory()->for($upcoming)->create(), ['start_date' => today()->addDay(), 'end_date' => null]);
+        $currentId = $this->user->current_duties()->first()->institution_id;
+
+        asUserWithInertia($this->user)
+            ->get(route('dashboard.atstovavimas'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('userInstitutions', fn ($rows) => collect($rows)->contains('id', $upcoming->id))
+                ->where('ownInstitutionIds', fn ($ids) => collect($ids)->contains($currentId) && ! collect($ids)->contains($upcoming->id)));
+    });
+
+    test('rows say whether the user may record there: members may, a secretary without a duty may not', function (): void {
+        $secretaried = Institution::factory()->for($this->tenant)->create();
+        $cadence = Cadence::factory()->create(['institution_id' => $secretaried->id]);
+        $this->user->secretariedInstitutions()->attach($secretaried, ['cadence_id' => $cadence->id]);
+        $memberOf = $this->user->current_duties()->first()->institution_id;
+
+        asUserWithInertia($this->user)
+            ->get(route('dashboard.atstovavimas'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('userInstitutions', fn ($rows) => collect($rows)->firstWhere('id', $memberOf)['can_record'] === true
+                    && collect($rows)->firstWhere('id', $secretaried->id)['can_record'] === false));
+    });
+
     test('an institution where the user serves as secretary is included in user institutions as secretary', function (): void {
         $secretariedInstitution = Institution::factory()->for($this->tenant)->create();
         $cadence = Cadence::factory()->create(['institution_id' => $secretariedInstitution->id]);

@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Apžvalga
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-02
 tests:
   - tests/Feature/Admin/Dashboard/AtstovavimasDashboardTest.php
   - tests/Feature/Admin/Core/CoordinatorOnRepScreensTest.php
@@ -19,6 +19,7 @@ tests:
   - resources/js/Pages/Admin/Dashboard/Composables/__tests__/useAtstovavimasData.test.ts
   - resources/js/Pages/Admin/Dashboard/Components/__tests__/TenantScopeSelector.component.test.ts
   - resources/js/Pages/Admin/Dashboard/Components/__tests__/UserTimelineSection.component.test.ts
+  - resources/js/Pages/Admin/Dashboard/utils/__tests__/ganttHelpers.test.ts
   - tests/Browser/VisakOverviewPagesTest.php
   - tests/Browser/GanttDateStackingTest.php
 ---
@@ -41,8 +42,11 @@ nuo rolės. Viso padalinio vaizdas yra [Padalinių apžvalgoje](/visak/padalinia
 </ChangelogNote>
 
 **Tavo institucijos** yra institucijos, kuriose eini pareigas, ir institucijos, kurių
-**sekretorius** esi, nors nesi jų narys. Pastarosios pažymėtos ženklu **Sekretorius**. Kiekviena
-institucija turi **veiklos būseną**, kuri parodo, ar apie jos veiklą laiku pranešama.
+**sekretorius** esi, nors nesi jų narys. Pastarosios pažymėtos ženklu **Sekretorius**. Institucijoms,
+kurių organo rūšis pažymėta [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas) (pagal
+nutylėjimą – VU organai), rodoma **veiklos būsena**, kuri parodo, ar apie jų veiklą laiku pranešama.
+Kitiems organams (pvz., VU SA organams) atskaitomybės būsenos sąrašuose nerodomos – jų paskutinio ar
+suplanuoto posėdžio data matoma pačiame [institucijos puslapyje](/visak/institucijos#bukles-kortele).
 
 ### Institucijos būsena {#busenos}
 
@@ -98,10 +102,24 @@ Viršuje rodomi penki skaičiai. Kiekvienas yra nuoroda į atitinkamą sąrašą
 
 ### Tavo institucijos
 
-Institucijos, kurioms **reikia dėmesio** (žr. [būsenas](#busenos)). Prie kiekvienos rodoma būsena,
-prieš kiek dienų buvo paskutinė veikla ir mygtukas **Fiksuoti veiklą**. Jis leidžia užregistruoti
-posėdį arba pranešti, kad posėdžio nebuvo. Jei visos institucijos tvarkingos, rodoma viena eilutė,
-kad viskas laiku.
+Čia visada rodomos iki **trijų** tavo institucijų, surikiuotų pagal svarbą: pirmiausia atskaitomos
+institucijos, kurioms reikia dėmesio (**Vėluoja**, **Nėra veiklos**, **Artėja terminas**), tada kitos
+atskaitomos institucijos ir galiausiai institucijos, kurių posėdžių periodiškumas nestebimas (be veiklos
+būsenos žymos). Jų posėdžius vis tiek galima fiksuoti ViSAK – tik jiems nekuriamos užduotys ir
+nesiunčiami priminimai. Skiltyje rodomos institucijos, kuriose pareigas eini jau dabar (prasidėjusio
+laikotarpio), ir tos, kurių sekretorius esi šią kadenciją; būsimų pareigų institucijos matomos laiko
+juostoje. Mygtukas **Fiksuoti veiklą** rodomas prie institucijų, kuriose gali užregistruoti posėdį ar
+pranešti apie veiklą, o skilties antraštėje – nuoroda **Visos institucijos**, kuri atveria
+[institucijų sąrašą](/visak/institucijos#sarasas), jau išfiltruotą pagal tavo institucijas visuose
+padaliniuose. Skiltis suskleidžiama tik tada, kai pasirinktuose padaliniuose neturi nė vienos
+priskirtos institucijos.
+
+<ChangelogNote date="2026-12-02" title="Tavo institucijos apžvalgoje rodomos visada">
+
+Apžvalga nebepaslepia tvarkingų ar neatskaitomų tavo institucijų: rodomos iki trijų svarbiausių, o
+**Visos institucijos** atveria tavo institucijų sąrašą.
+
+</ChangelogNote>
 
 ### Artimiausi posėdžiai
 
@@ -123,14 +141,16 @@ koordinatoriumi niekas nerodomas.
 
 Didesniame ekrane rodoma tavo institucijų posėdžių laiko juosta. Telefone vietoj jos siūloma nuoroda
 į posėdžių sąrašą. **Filtruose** galima, pavyzdžiui, parodyti **susijusias institucijas**.
-Susijusios institucijos, kurių duomenų negalima matyti, rodomos be darbotvarkių. Institucijas galima
+Susijusios institucijos, kurių duomenų negalima matyti, rodomos be darbotvarkių. Neatskaitomų organų
+institucijos rodomos laiko juostoje su visais savo posėdžiais, bet be periodiškumo juostelių aplink
+posėdžius. Institucijas galima
 rikiuoti (pvz., pagal paskutinę veiklą) ir grupuoti pagal padalinius, tipus ar artimiausią posėdį, o tau išsiųstos neatsakytos užklausos atstovams pažymimos
 laiko juostoje – kaip ir [padalinių laiko juostoje](/visak/padaliniai#posedziu-laiko-juosta). Laiko
 juostą galima atidaryti per visą ekraną.
 
 ### Sekamos institucijos
 
-Institucijos, kurias seki (sekti galima institucijų sąraše arba institucijos puslapyje), su jų būsena ir nuoroda į visų sekamų sąrašą.
+Institucijos, kurias seki (sekti galima institucijų sąraše arba institucijos puslapyje), su veiklos būsena atskaitomoms institucijoms ir nuoroda į visų sekamų sąrašą.
 
 ### Viskas tvarkoje
 

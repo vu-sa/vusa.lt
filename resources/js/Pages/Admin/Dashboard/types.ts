@@ -45,7 +45,7 @@ export interface AtstovavimasInstitution {
   meetings?: AtstovavimasMeeting[];
   check_ins?: InstitutionCheckIn[];
   active_check_in?: InstitutionCheckIn | null;
-  activity_status: InstitutionActivityStatus;
+  activity_status: InstitutionActivityStatus | null;
   upcoming_meetings_count?: number;
   /** Over all dates, so the tile does not depend on the loaded Gantt window; null when unauthorized. */
   incomplete_meetings_count?: number | null;
@@ -62,6 +62,10 @@ export interface AtstovavimasInstitution {
   is_administered?: boolean;
   /** Counted in the padaliniai tiles and attention list; false for a type the settings exclude. */
   in_summary?: boolean;
+  /** False when the scope is not counted (RepMetricSettings): no periodicity gaps, tasks or reminders; recording stays open. */
+  tracks_periodicity?: boolean;
+  /** Whether the viewer may record a meeting or report a check-in here (overview rows). */
+  can_record?: boolean;
   meeting_periodicity_days?: number;
   // Duty members (Gantt coverage periods); tenant timeline only
   duties?: AtstovavimasDuty[];

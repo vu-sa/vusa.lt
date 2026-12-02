@@ -27,7 +27,6 @@ const stubs = {
   AdminForm: { template: '<form @submit.prevent><slot /></form>' },
   FormElement: { template: '<section><slot name="title" /><slot name="description" /><slot /></section>' },
   MultiLocaleInput: { template: '<div />' },
-  MultiLocaleTiptapFormItem: { template: '<div />' },
   MultiSelect: { template: '<div />' },
   CollectionSelectDialog: CollectionSelectDialogStub,
   Select: { template: '<div><slot /></div>' },

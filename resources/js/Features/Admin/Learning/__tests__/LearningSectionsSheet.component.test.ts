@@ -44,7 +44,7 @@ describe('learning sections', () => {
     expect(wrapper.get('#section-tenant').findAll('option').map(option => option.text())).toEqual(['forms.placeholders.select_tenant', 'MIF']);
     await wrapper.get('#section-title').setValue('Įvadas');
     await wrapper.get('#section-description').setValue('Perskaityk prieš mokymus');
-    await wrapper.get('[data-testid="section-locale-en"]').trigger('click');
+    await wrapper.get('[data-testid="form-locale-en"]').trigger('click');
     await wrapper.get('#section-title').setValue('Introduction');
     await wrapper.getComponent(SheetForm).vm.$emit('submit');
     expect(form.title).toEqual({ lt: 'Įvadas', en: 'Introduction' });
@@ -74,10 +74,10 @@ describe('learning sections', () => {
     const form = vi.mocked(useForm).mock.results[0]!.value;
     await wrapper.get('[data-slot="managed-section"] button[aria-label^="Redaguoti"]').trigger('click');
     expect(wrapper.get<HTMLInputElement>('#section-title').element.value).toBe('Mokymai');
-    await wrapper.get('[data-testid="section-locale-en"]').trigger('click');
+    await wrapper.get('[data-testid="form-locale-en"]').trigger('click');
     expect(wrapper.get<HTMLInputElement>('#section-title').element.value).toBe('Training');
     expect(wrapper.find('#section-tenant').exists()).toBe(false);
-    await wrapper.get('[data-testid="section-locale-lt"]').trigger('click');
+    await wrapper.get('[data-testid="form-locale-lt"]').trigger('click');
     await wrapper.get('#section-title').setValue('Atnaujinti mokymai');
     await wrapper.getComponent(SheetForm).vm.$emit('submit');
     expect(form.put).toHaveBeenCalledWith(expect.stringContaining('knowledgeSections.update'), expect.objectContaining({ preserveScroll: true }));

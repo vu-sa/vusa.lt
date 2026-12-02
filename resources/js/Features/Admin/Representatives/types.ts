@@ -9,7 +9,7 @@ export interface RepInstitution {
   id: string;
   name: string;
   tenant: string | null;
-  status: InstitutionActivityStatus;
+  status: InstitutionActivityStatus | null;
   lastMeetingAt: string | null;
   nextMeetingAt: string | null;
 }

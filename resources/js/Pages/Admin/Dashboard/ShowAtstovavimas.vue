@@ -24,7 +24,15 @@
 
     <div v-show="!isPrimarySectionEmpty" class="grid gap-12 md:gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16" data-slot="atstovavimas-primary-section">
       <div class="flex min-w-0 flex-col gap-12 md:gap-10 lg:gap-14">
-        <InstitutionsNeedingAttention data-tour="attention-card" :institutions="attention" @record="recordActivityFor" />
+        <InstitutionsNeedingAttention
+          data-tour="attention-card"
+          :institutions="myInstitutions"
+          :limit="MY_INSTITUTIONS_LIMIT"
+          :href="myInstitutionsHref"
+          :href-label="myInstitutionsHrefLabel"
+          :empty-text="$t('Neturi priskirtų institucijų')"
+          @record="recordActivityFor"
+        />
         <UpcomingMeetingsList :meetings="scopedUpcoming" :total="scopedUpcomingTotal" :href="route('meetings.index')" />
       </div>
 
@@ -99,7 +107,7 @@
       :institution-name="checkInInstitutionName"
       :initial-start-date="actions.showCreateCheckIn.value.startDate"
       :initial-end-date="actions.showCreateCheckIn.value.endDate"
-      :reload-props="['user', 'userInstitutions']"
+      :reload-props="['user', 'userInstitutions', 'ownInstitutionIds']"
       @close="actions.showCreateCheckIn.value = null"
     />
   </OverviewPage>
@@ -149,6 +157,8 @@ import CoordinatorSkeleton from './Components/CoordinatorSkeleton.vue';
 const props = defineProps<{
   user: AtstovavimasUser;
   userInstitutions: AtstovavimasInstitution[];
+  /** Institutions the user serves in now (started term or current-cadence secretary), as `?mine=1` counts them. */
+  ownInstitutionIds: string[];
   /** Meetings fetched first; the Gantt asks for more as it scrolls. */
   initialMeetingsWindow: { from: string; to: string };
   timelineBounds?: GanttTimelineBounds;
@@ -230,23 +240,46 @@ const userScopedGaps = computed(() =>
   atstovavimasData.userGaps.value.filter(gap => userScopedInstitutionIds.value.has(String(gap.institution_id))),
 );
 
-// --- Attention --------------------------------------------------------------------------------
+// --- User institutions (prioritized, always visible) ------------------------------------------
 
-const attention = computed<InstitutionActivityInsight[]>(() =>
-  userScopedInstitutions.value
-    .filter(institution => institution.activity_status?.requires_action)
-    .sort((a, b) => b.activity_status.priority - a.activity_status.priority)
+const MY_INSTITUTIONS_LIMIT = 3;
+
+const myInstitutions = computed<InstitutionActivityInsight[]>(() => {
+  const showTenant = timelineFilters.userTenantFilter.value.length > 1;
+  const priorityOf = (institution: AtstovavimasInstitution): number => {
+    if (institution.tracks_periodicity === false || !institution.activity_status) {
+      return -1;
+    }
+
+    return (institution.activity_status.requires_action ? 100 : 0) + (institution.activity_status.priority ?? 0);
+  };
+
+  const ownIds = new Set(props.ownInstitutionIds.map(String));
+
+  return userScopedInstitutions.value
+    .filter(institution => ownIds.has(String(institution.id)))
+    .sort((a, b) => priorityOf(b) - priorityOf(a) || String(a.name ?? '').localeCompare(String(b.name ?? ''), 'lt'))
     .map(institution => ({
       id: String(institution.id),
       name: String(institution.name ?? ''),
+      tenant_name: showTenant ? institution.tenant?.shortname ?? null : null,
+      tracks_periodicity: institution.tracks_periodicity !== false && institution.activity_status !== null,
       is_secretary: institution.is_secretary === true || institution.is_administered === true,
       is_administered: institution.is_secretary === true || institution.is_administered === true,
-      ...institution.activity_status,
-    })),
-);
+      can_record: institution.can_record,
+      ...(institution.tracks_periodicity !== false && institution.activity_status ? institution.activity_status : { status: null }),
+    }));
+});
+
+const myInstitutionsHref = computed(() => route('institutions.index', { mine: 1 }));
+
+// The link opens every unit's institutions, so it counts them all, not just the selected units.
+const myInstitutionsHrefLabel = computed(() => props.ownInstitutionIds.length > MY_INSTITUTIONS_LIMIT
+  ? $t('Visos institucijos (:count)', { count: String(props.ownInstitutionIds.length) })
+  : $t('Visos institucijos'));
 
 const isPrimarySectionEmpty = computed(() =>
-  attention.value.length === 0
+  myInstitutions.value.length === 0
   && scopedUpcoming.value.length === 0
   && props.coordinators?.length === 0,
 );

@@ -16,6 +16,7 @@ use App\Models\Reservation;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\AcademicCalendarService;
+use App\Services\RepStatisticsScope;
 use App\States\ReservationResource\Lent;
 use App\States\ReservationResource\Reserved;
 use App\Support\MorphMap;
@@ -147,8 +148,7 @@ class RepopulateTasks extends Command
     {
         $created = 0;
         $skipped = 0;
-        $institutions = Institution::query()
-            ->where('is_active', true)
+        $institutions = RepStatisticsScope::institutions()
             ->with(['types', 'meetings:id,start_time', 'checkIns'])
             ->get();
 

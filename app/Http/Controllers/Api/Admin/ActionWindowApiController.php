@@ -13,6 +13,7 @@ use App\Services\InstitutionActivityStatusService;
 use App\Services\Institutions\InstitutionQueries;
 use App\Services\InstitutionScopeResolver;
 use App\Services\ModelAuthorizer as Authorizer;
+use App\Services\RepStatisticsScope;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -108,20 +109,31 @@ class ActionWindowApiController extends ApiController
     private function institutionPayload(Collection $institutions, InstitutionActivityStatusService $activityStatus, array $checkInStarts): array
     {
         return $institutions
-            ->map(fn (Institution $institution) => [
-                'id' => (string) $institution->id,
-                'name' => $this->localized($institution->name),
-                'is_active' => (bool) $institution->is_active,
-                'tenant_shortname' => $institution->tenant?->shortname,
-                // Decides whether the window may offer to announce the meeting publicly.
-                'is_internal' => $institution->governance_scope->isInternal(),
-                'meeting_pattern' => $this->meetingPattern($institution),
-                'activity_status' => $activityStatus->resolve($this->institutionForActivityStatus($institution))->toArray(),
-                'check_in_from' => $checkInStarts[(string) $institution->id]['from'] ?? null,
-                'check_in_from_reason' => $checkInStarts[(string) $institution->id]['reason'] ?? null,
-            ])
+            ->map(function (Institution $institution) use ($activityStatus, $checkInStarts): array {
+                $tracked = RepStatisticsScope::counts($institution);
+                $status = $activityStatus->resolve($this->institutionForActivityStatus($institution))->toArray();
+                if (! $tracked) {
+                    $status['requires_action'] = false;
+                    $status['priority'] = 0;
+                }
+
+                return [
+                    'id' => (string) $institution->id,
+                    'name' => $this->localized($institution->name),
+                    'is_active' => (bool) $institution->is_active,
+                    'tracks_periodicity' => $tracked,
+                    'tenant_shortname' => $institution->tenant?->shortname,
+                    // Decides whether the window may offer to announce the meeting publicly.
+                    'is_internal' => $institution->governance_scope->isInternal(),
+                    'meeting_pattern' => $this->meetingPattern($institution),
+                    'activity_status' => $status,
+                    'check_in_from' => $checkInStarts[(string) $institution->id]['from'] ?? null,
+                    'check_in_from_reason' => $checkInStarts[(string) $institution->id]['reason'] ?? null,
+                ];
+            })
             ->sortBy([
                 fn (array $a, array $b) => $b['activity_status']['requires_action'] <=> $a['activity_status']['requires_action'],
+                fn (array $a, array $b) => $b['tracks_periodicity'] <=> $a['tracks_periodicity'],
                 fn (array $a, array $b) => $b['activity_status']['priority'] <=> $a['activity_status']['priority'],
                 fn (array $a, array $b) => strcasecmp($a['name'], $b['name']),
             ])

@@ -8,14 +8,17 @@
     :description="$t('goals.steps.sheet_description')"
     :processing="form.processing"
     :dirty="form.isDirty"
+    v-model:locale="locale"
+    :available-locales="['lt', 'en']"
+    :missing-locale-counts
     @cancel="reset"
     @submit="submit"
   >
     <div class="space-y-2">
       <Label for="step-title">{{ capitalize($t('entities.step.title')) }} <span class="text-destructive">*</span></Label>
-      <MultiLocaleInput id="step-title" v-model:input="form.title" />
-      <p v-if="form.errors['title.lt']" class="text-sm text-status-danger">
-        {{ form.errors['title.lt'] }}
+      <Input id="step-title" v-model="form.title[locale]" :class="fieldSurfaceClass" />
+      <p v-if="form.errors[`title.${locale}`]" class="text-sm text-status-danger">
+        {{ form.errors[`title.${locale}`] }}
       </p>
     </div>
 
@@ -56,7 +59,7 @@
       <Label for="step-description">
         {{ capitalize($t('entities.step.description')) }}
       </Label>
-      <MultiLocaleInput id="step-description" v-model:input="form.description" input-type="textarea" />
+      <Textarea id="step-description" v-model="form.description[locale]" rows="3" :class="fieldSurfaceClass" />
     </div>
 
     <div class="space-y-2">
@@ -124,7 +127,6 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Link2, Users, X } from '@lucide/vue';
 import { capitalize, computed, ref, toRaw, watch } from 'vue';
 
-import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import { Button } from '@/Components/ui/button';
 import { fieldSurfaceClass } from '@/Components/ui/control';
@@ -132,9 +134,11 @@ import { DatePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import { Textarea } from '@/Components/ui/textarea';
 import MultiCollectionSelectDialog from '@/Components/Pickers/MultiCollectionSelectDialog.vue';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { formatDate, todayIso } from '@/Utils/dateTime';
+import { localeOfErrors, missingTranslationCounts, type FormLocale } from '@/Utils/formLocale';
 
 import type { GoalStep, LinkOption, StepParent, Translated } from './types';
 
@@ -182,6 +186,8 @@ const blank = (): StepInput => ({
 });
 
 const form = useForm<StepInput>(blank());
+const locale = ref<FormLocale>('lt');
+const missingLocaleCounts = computed(() => missingTranslationCounts([form.title, form.description]));
 
 const currentUser = computed(() => usePage().props.auth?.user as { id: string; name: string } | undefined);
 
@@ -204,6 +210,7 @@ watch(() => [props.step, props.open] as const, ([step, isOpen]) => {
   form.defaults(next);
   form.reset();
   form.clearErrors();
+  locale.value = 'lt';
 
   // A new step is usually done by whoever records it.
   const people = step ? step.performers ?? [] : currentUser.value ? [currentUser.value] : [];
@@ -259,6 +266,9 @@ function submit(): void {
     onSuccess: () => {
       form.defaults();
       open.value = false;
+    },
+    onError: (errors: Record<string, string>) => {
+      locale.value = localeOfErrors(errors) ?? locale.value;
     },
   };
 

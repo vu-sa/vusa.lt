@@ -59,7 +59,7 @@ import { Landmark, Search as SearchIcon } from '@lucide/vue';
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { useActionWindowData, type ActionWindowInstitution } from '@/Composables/useActionWindowData';
-import { describeInstitutionActivity } from '@/Components/Institutions/institutionActivity';
+import { describeInstitutionActivity, describeUntrackedInstitutionActivity } from '@/Components/Institutions/institutionActivity';
 import { EmptyState } from '@/Components/Patterns';
 import { Input } from '@/Components/ui/input';
 import { Skeleton } from '@/Components/ui/skeleton';
@@ -109,10 +109,17 @@ const emptyDescription = computed(() =>
   error.value || institutions.value.length === 0 ? '' : $t('action_window.institution.search'),
 );
 
-const statusStyle = (institution: ActionWindowInstitution) => institutionStatusStyle(institution.activity_status.status);
+const statusStyle = (institution: ActionWindowInstitution) => (
+  institution.tracks_periodicity === false
+    ? institutionStatusStyle(undefined)
+    : institutionStatusStyle(institution.activity_status.status)
+);
 
-const contextLine = (institution: ActionWindowInstitution): string =>
-  describeInstitutionActivity(institution.activity_status, dates);
+const contextLine = (institution: ActionWindowInstitution): string => (
+  institution.tracks_periodicity === false
+    ? describeUntrackedInstitutionActivity(institution.activity_status, dates)
+    : describeInstitutionActivity(institution.activity_status, dates)
+);
 
 /**
  * Carries the return frame, so changing the institution from the review still lands

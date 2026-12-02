@@ -25,7 +25,6 @@ const mountForm = (eventType: InstanceType<typeof EventTypeSheetForm>['$props'][
   global: {
     stubs: {
       SheetForm: SheetFormStub,
-      MultiLocaleInput: { template: '<div />' },
     },
   },
 });

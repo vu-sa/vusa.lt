@@ -96,6 +96,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/ResyncTaskAssigneesForCadence.php' => ['->users' => 1],
     // Eager-loads explicit task assignees from task_user.
     'app/Actions/Schedulable/TaskNotifier.php' => ["'users'" => 1],
+    // The wizard loads the institution's active duty catalog and uses permission-scoped assigning tenants.
+    'app/Services/Duties/DutyUserWizardPresenter.php' => ['->duties' => 1, "'duties" => 1, '->tenants' => 1],
     // Reservation participants and the actor's resource-management tenant scope.
     'app/Services/Reservations/ReservationPresenter.php' => ['->tenants' => 1, '->users' => 3, "'users'" => 2],
     // Eager-loads explicit reservation participants for the view policy.

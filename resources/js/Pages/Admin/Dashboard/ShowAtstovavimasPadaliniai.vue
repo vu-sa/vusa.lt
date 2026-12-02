@@ -226,7 +226,7 @@ const attention = computed<InstitutionActivityInsight[]>(() => {
 
   return tenantInstitutionsData.value
     .filter((institution: AtstovavimasInstitution) => institution.in_summary !== false && institution.activity_status?.requires_action)
-    .sort((a, b) => b.activity_status.priority - a.activity_status.priority)
+    .sort((a, b) => (b.activity_status?.priority ?? 0) - (a.activity_status?.priority ?? 0))
     .map(institution => ({
       id: String(institution.id),
       name: String(institution.name ?? ''),

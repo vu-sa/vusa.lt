@@ -1,8 +1,10 @@
 import type { FormDataConvertible, FormDataType, UseFormSubmitOptions } from '@inertiajs/core';
 import type { InertiaForm } from '@inertiajs/vue3';
 import { useForm } from '@inertiajs/vue3';
-import type { WritableComputedRef } from 'vue';
-import { computed, toRaw, watch } from 'vue';
+import type { ComputedRef, Ref, WritableComputedRef } from 'vue';
+import { computed, ref, toRaw, watch } from 'vue';
+
+import { localeOfErrors, missingTranslationCounts, type FormLocale } from '@/Utils/formLocale';
 
 export interface SheetCrudRecord {
   id?: string | number | null;
@@ -21,7 +23,9 @@ export interface UseSheetCrudFormOptions<
   fromRecord?: (record: TRecord) => TForm;
   storeUrl: () => string;
   updateUrl: (id: string | number) => string;
-  visitOptions?: Omit<UseFormSubmitOptions, 'preserveScroll' | 'onSuccess'>;
+  visitOptions?: Omit<UseFormSubmitOptions, 'preserveScroll' | 'onSuccess' | 'onError'>;
+  /** Translatable `{ lt, en }` fields, counted for SheetForm's missing-translation marks. */
+  translatableFields?: Array<keyof TForm & string>;
 }
 
 export interface UseSheetCrudFormReturn<TForm extends FormDataType<TForm>> {
@@ -29,6 +33,9 @@ export interface UseSheetCrudFormReturn<TForm extends FormDataType<TForm>> {
   form: InertiaForm<TForm>;
   reset: () => void;
   submit: () => void;
+  /** The sheet's LT | EN switch: back to LT on every open, and to the failing language on errors. */
+  locale: Ref<FormLocale>;
+  missingLocaleCounts: ComputedRef<Record<FormLocale, number>>;
 }
 
 /**
@@ -48,6 +55,17 @@ export function useSheetCrudForm<
   // Widened on purpose: useForm's generic over a caller's form type exceeds tsc's instantiation depth.
   const createForm = useForm as unknown as (data: Record<string, FormDataConvertible>) => InertiaForm<TForm>;
   const form = createForm(options.blank() as unknown as Record<string, FormDataConvertible>);
+
+  const locale = ref<FormLocale>('lt');
+  const missingLocaleCounts = computed(() => missingTranslationCounts(
+    (options.translatableFields ?? []).map(field => form[field] as unknown as Partial<Record<FormLocale, string | null>> | null),
+  ));
+
+  watch(options.open, (isOpen) => {
+    if (isOpen) {
+      locale.value = 'lt';
+    }
+  });
 
   watch(options.record, (record) => {
     if (record) {
@@ -77,6 +95,9 @@ export function useSheetCrudForm<
         open.value = false;
         options.onSaved();
       },
+      onError: (errors) => {
+        locale.value = localeOfErrors(errors) ?? locale.value;
+      },
     };
 
     const id = options.record()?.id;
@@ -93,5 +114,7 @@ export function useSheetCrudForm<
     form,
     reset,
     submit,
+    locale,
+    missingLocaleCounts,
   };
 }

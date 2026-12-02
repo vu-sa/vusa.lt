@@ -56,5 +56,10 @@ class UpdateInstitution
                     ->log('institution_deactivated');
             }
         }, 3);
+
+        if (array_key_exists('types', $data)) {
+            $institution->unsetRelation('types');
+            $institution->searchable();
+        }
     }
 }

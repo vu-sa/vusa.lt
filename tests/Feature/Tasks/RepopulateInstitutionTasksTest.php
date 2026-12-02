@@ -5,6 +5,7 @@ use App\Actions\ActivityRequests\ResolveActivityRequestEligibility;
 use App\Enums\InstitutionActivityAnswer;
 use App\Enums\InstitutionActivityCampaign;
 use App\Enums\InstitutionActivityStatus;
+use App\Enums\InstitutionScope;
 use App\Enums\NotificationType;
 use App\Enums\ResponsibilityPurpose;
 use App\Models\Cadence;
@@ -12,6 +13,7 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\InstitutionActivityRequest;
 use App\Models\InstitutionCheckIn;
+use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\NotificationDigestQueue;
 use App\Models\Task;
@@ -86,6 +88,25 @@ describe('tasks:repopulate institution', function (): void {
         expect($task)->not->toBeNull()
             ->and($task->due_date->toDateString())->toBe('2026-12-11')
             ->and(InstitutionActivityRequest::query()->where('task_id', $task->id)->count())->toBe(1);
+    });
+
+    test('skips untracked institutions and cancels their existing open periodicity tasks', function (): void {
+        $this->travelTo('2026-11-20 12:00:00');
+        $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
+        $institution = institutionWithRepresentative();
+        $institution->types()->attach($vusaType);
+        Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-09-01 10:00:00']);
+
+        $this->artisan('tasks:repopulate institution')->assertSuccessful();
+        expect(periodicityGapTaskFor($institution))->toBeNull();
+        Notification::assertNothingSent();
+
+        // A stale task left over before the institution moved out of counted scopes is cancelled on repopulate.
+        $users = $institution->duties->flatMap->users;
+        $staleTask = app(PeriodicityGapTaskHandler::class)->findOrCreate($institution, $users, today()->addDays(7));
+
+        $this->artisan('tasks:repopulate institution')->assertSuccessful();
+        expect($staleTask->fresh()->isCancelled())->toBeTrue();
     });
 
     test('reconciles stale open periodicity tasks during check-in grace', function (): void {

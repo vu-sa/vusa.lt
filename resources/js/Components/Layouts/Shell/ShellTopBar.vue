@@ -28,6 +28,7 @@
           class="hidden md:block"
           :workspaces
           :active-workspace
+          :active-section
           :show-all-sections
         />
 
@@ -70,7 +71,7 @@ import { computed } from 'vue';
 
 import NotificationsIndicator from '@/Components/Layouts/Shell/NotificationsIndicator.vue';
 import { Button } from '@/Components/ui/button';
-import { SHELL_PREFETCH_CACHE_FOR, type AdminWorkspace } from '@/Composables/useAdminNavigation';
+import { SHELL_PREFETCH_CACHE_FOR, type AdminSection, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 import { SHELL_FORM_BAR_ID } from '@/Composables/useShellFocus';
 import { SeasonSettingsButton } from '@/Features/Admin/Seasons';
 import { getAppLogoSrc } from '@/Utils/AppLogo';
@@ -84,6 +85,7 @@ import type { PageProps } from '@/Types/index';
 defineProps<{
   workspaces: AdminWorkspace[];
   activeWorkspace?: AdminWorkspace;
+  activeSection?: AdminSection;
   showAllSections?: boolean;
   /** Hidden, never disabled, when the catalog holds no create action for this user. */
   canCreate?: boolean;

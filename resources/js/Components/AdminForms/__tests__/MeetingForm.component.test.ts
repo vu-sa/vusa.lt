@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMockForm, type MockForm } from '@/tests/helpers/createMockForm';
 import { MeetingKind, MeetingType } from '@/Types/enums';
 import { useMeetingForm } from '@/Composables/useMeetingForm';
-import { commonStubs } from '@/tests/stubs';
+import { commonStubs, stubSheetForm } from '@/tests/stubs';
 
 import MeetingForm from '../MeetingForm.vue';
 
@@ -22,12 +22,6 @@ const meeting: Meeting = {
   created_at: '2026-05-01T09:00:00.000Z',
   updated_at: '2026-05-01T09:00:00.000Z',
   description: { lt: 'Lietuviškas aprašymas', en: 'English description' },
-};
-
-const SheetFormStub = {
-  name: 'SheetForm',
-  props: ['open', 'dirty', 'processing'],
-  template: '<form v-if="open" data-testid="meeting-sheet" @submit.prevent="$emit(\'submit\')"><slot /></form>',
 };
 
 let form: MockForm;
@@ -49,18 +43,19 @@ function factory(overrides: Partial<Meeting> = {}) {
 
   return mount(MeetingForm, {
     props: { meeting: record, open: true },
-    global: { stubs: { ...commonStubs, SheetForm: SheetFormStub } },
+    global: { stubs: { ...commonStubs, SheetForm: stubSheetForm } },
   });
 }
 
 beforeEach(() => vi.clearAllMocks());
 
 describe('MeetingForm', () => {
-  it('keeps both description locales when switching and saving', async () => {
+  it('keeps both description locales when switching beside the field and saving', async () => {
     const wrapper = factory();
+    expect(wrapper.findAll('[data-testid="form-locale-en"]')).toHaveLength(1);
     expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('Lietuviškas aprašymas');
 
-    await wrapper.get('[data-testid="meeting-description-locale-en"]').trigger('click');
+    await wrapper.get('[data-testid="form-locale-en"]').trigger('click');
     expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('English description');
     expect(form.patch).not.toHaveBeenCalled();
 

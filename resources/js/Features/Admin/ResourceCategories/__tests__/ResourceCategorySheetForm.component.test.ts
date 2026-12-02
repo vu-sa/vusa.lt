@@ -25,7 +25,6 @@ const mountForm = (category = null) => mount(ResourceCategorySheetForm, {
   global: {
     stubs: {
       SheetForm: SheetFormStub,
-      MultiLocaleInput: { template: '<div />' },
       FluentIconSelect: { template: '<div />' },
     },
   },

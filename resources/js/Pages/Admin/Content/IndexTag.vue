@@ -98,7 +98,7 @@ import { Merge, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
 import { computed, ref, reactive } from 'vue';
 import { toast } from 'vue-sonner';
 
-import { useCreateSheetLink } from '@/Composables/useCreateSheetLink';
+import { useCreateSheetLink, useSheetQueryLink } from '@/Composables/useCreateSheetLink';
 import { withOptimisticRollback } from '@/Composables/useOptimisticVisit';
 import type { CollectionColumn } from '@/Components/Collection/types';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
@@ -124,6 +124,8 @@ const props = defineProps<{
   tags: { data: Tag[]; meta: { total: number; per_page: number; current_page: number; last_page: number } };
   deletedCount: number;
   showDeleted?: boolean;
+  /** Opened in the sheet by a `?edit=` link, e.g. from a file's usages. */
+  linkedTag?: Tag | null;
 }>();
 
 const isDeleted = computed(() => Boolean(props.showDeleted));
@@ -160,8 +162,16 @@ function selectRowAction(key: string, item: Tag): void {
   if (key === 'restore') restoreTag(item);
   if (key === 'forceDelete') targetTagToForceDelete.value = item;
 }
-const sheetOpen = useCreateSheetLink(canCreate.value && !isDeleted.value);
-const editingTag = ref<Tag | null>(null);
+const createLinked = useCreateSheetLink(canCreate.value && !isDeleted.value);
+const editLinked = useSheetQueryLink('edit', Boolean(props.linkedTag));
+const sheetOpen = computed({
+  get: () => createLinked.value || editLinked.value,
+  set: (value: boolean) => {
+    createLinked.value = value;
+    editLinked.value = value;
+  },
+});
+const editingTag = ref<Tag | null>(props.linkedTag ?? null);
 const mergeMode = ref(false);
 const mergeRecords = ref<MergeRecord[]>([]);
 const targetTagToForceDelete = ref<Tag | null>(null);

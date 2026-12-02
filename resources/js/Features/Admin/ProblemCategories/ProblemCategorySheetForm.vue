@@ -8,6 +8,9 @@
     :description="$t('Kategorijos bendros visiems padaliniams: pagal jas filtruojamos problemos.')"
     :processing="form.processing"
     :dirty="form.isDirty"
+    v-model:locale="locale"
+    :available-locales="['lt', 'en']"
+    :missing-locale-counts
     @cancel="reset"
     @submit="submit"
   >
@@ -15,23 +18,18 @@
       id="problem-category-name"
       :label="$t('forms.fields.title')"
       required
-      :error="form.errors.name || form.errors['name.lt']"
+      :error="form.errors[`name.${locale}`] ?? form.errors.name"
     >
-      <MultiLocaleInput id="problem-category-name" v-model:input="form.name" :placeholder="PROBLEM_CATEGORY_PLACEHOLDERS.name" />
+      <Input id="problem-category-name" v-model="form.name[locale]" :placeholder="PROBLEM_CATEGORY_PLACEHOLDERS.name[locale]" :class="fieldSurfaceClass" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
       id="problem-category-description"
       :label="$t('forms.fields.description')"
       :hint="$t('Aprašymas rodomas problemos formoje, kai renkamasi kategorija.')"
-      :error="form.errors.description"
+      :error="form.errors[`description.${locale}`] ?? form.errors.description"
     >
-      <MultiLocaleInput
-        id="problem-category-description"
-        v-model:input="form.description"
-        input-type="textarea"
-        :placeholder="PROBLEM_CATEGORY_PLACEHOLDERS.description"
-      />
+      <Textarea id="problem-category-description" v-model="form.description[locale]" rows="3" :placeholder="PROBLEM_CATEGORY_PLACEHOLDERS.description[locale]" :class="fieldSurfaceClass" />
     </FormFieldWrapper>
   </SheetForm>
 </template>
@@ -40,8 +38,10 @@
 import { trans as $t } from 'laravel-vue-i18n';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
+import { fieldSurfaceClass } from '@/Components/ui/control';
+import { Input } from '@/Components/ui/input';
+import { Textarea } from '@/Components/ui/textarea';
 import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';
 import { PROBLEM_CATEGORY_PLACEHOLDERS } from '@/Constants/I18n/Placeholders';
 
@@ -62,7 +62,7 @@ interface ProblemCategoryFormData {
 const props = defineProps<{ open: boolean; category?: ProblemCategoryInput | null }>();
 const emit = defineEmits<{ 'update:open': [value: boolean]; 'saved': [] }>();
 
-const { open, form, reset, submit } = useSheetCrudForm<ProblemCategoryFormData, ProblemCategoryInput>({
+const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudForm<ProblemCategoryFormData, ProblemCategoryInput>({
   open: () => props.open,
   onUpdateOpen: value => emit('update:open', value),
   onSaved: () => emit('saved'),
@@ -73,6 +73,7 @@ const { open, form, reset, submit } = useSheetCrudForm<ProblemCategoryFormData, 
     name,
     description: description ?? { lt: '', en: '' },
   }),
+  translatableFields: ['name', 'description'],
   storeUrl: () => route('problemCategories.store'),
   updateUrl: id => route('problemCategories.update', id),
 });
