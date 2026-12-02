@@ -5,7 +5,7 @@ return [
     'pages' => [
         'knowledge' => 'Wiki',
         'documents' => 'Dokumentai',
-        'path' => 'Mano kelias',
+        'path' => 'Mokymosi kelias',
         'library' => 'Kelio žingsniai',
         'reps' => 'Mano atstovai',
         'step' => 'Mokymosi žingsnis',

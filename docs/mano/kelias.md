@@ -1,5 +1,5 @@
 ---
-title: Mano kelias
+title: Mokymosi kelias
 doc_status: reviewed
 last_reviewed: 2026-11-11
 tests:
@@ -26,9 +26,9 @@ tests:
   - resources/js/Features/Admin/Learning/__tests__/LearningStepForm.component.test.ts
 ---
 
-# Mano kelias
+# Mokymosi kelias
 
-**Mano kelias** padeda pasiruošti pareigoms: ką padaryti ir kada. Kelias sudaromas pagal tavo
+**Mokymosi kelias** padeda pasiruošti pareigoms: ką padaryti ir kada. Kelias sudaromas pagal tavo
 pareigas, todėl Studijų programos komiteto atstovas mato kitus žingsnius nei Senato narys. Ką verta
 perskaityti, rasi [Wiki](/wiki/straipsniai).
 
@@ -102,13 +102,13 @@ laukia žingsnis „Perduok patirtį kitam atstovui“: susitik su įpėdiniu ar
 
 ### Skiltys {#skirtukai}
 
-Mokymosi puslapiai pasiekiami antrajame darbo srities meniu. Pradžios srityje **Mano kelias** yra
-antras skyrius; [Wiki](/wiki/) turi savo darbo sritį. Žingsnio puslapyje **Mano kelias** skirtuke
+Mokymosi puslapiai pasiekiami antrajame darbo srities meniu. Pradžios srityje **Mokymosi kelias** yra
+antras skyrius; [Wiki](/wiki/) turi savo darbo sritį. Žingsnio puslapyje **Mokymosi kelias** skirtuke
 rodomas žingsnio pavadinimas. Žingsnių biblioteka pasiekiama per **Organizacija → Kelio žingsniai**.
 **Pranešimai** atveriami varpeliu viršuje arba telefono apačios juostoje, ne skyriumi.
 Telefone skyriai pasiekiami dabartinio skyriaus pasirinkime ir per **Meniu**.
 
-- **Mano kelias** – tavo žingsniai ir pažanga.
+- **Mokymosi kelias** – tavo žingsniai ir pažanga.
 - **Organizacija → Kelio žingsniai** – tik tiems, kas gali tvarkyti žingsnius (žr. [Kas ką gali](#teises)). Puslapis
   **Kelio žingsniai** rodo visus žingsnius su paieška. Greiti filtrai – **Veiksmai** ir **Pasiruošimas posėdžiams**; auditorija ir svarba – skiltyje **Filtrai**.
 
@@ -116,7 +116,7 @@ Telefone skyriai pasiekiami dabartinio skyriaus pasirinkime ir per **Meniu**.
 
 ### Eiti savo keliu
 
-1. Atverk [Mano kelią](app:/mano/learning).
+1. Atverk [Mokymosi kelią](app:/mano/learning).
 2. Perskaityk paaiškinimą po pavadinimu ir atlik veiksmą.
 3. Pažymėk langelį kairėje. Rekomenduojamą ar papildomą žingsnį gali **Praleisti** per **⋯** meniu.
 4. Savo žymą panaikink nuimdamas varnelę. Automatiškai pažymėto langelio keisti negalima.

@@ -12,7 +12,7 @@ return [
         'reasons' => [
             'never_logged_in' => 'Has never logged in',
             'institution_overdue' => ':institution is late recording a meeting',
-            'essentials_not_started' => 'Has not started the essential My path steps',
+            'essentials_not_started' => 'Has not started the essential Learning path steps',
             'inactive' => 'Has not logged in for over 30 days',
         ],
     ],
@@ -33,7 +33,7 @@ return [
     ],
     'onboarding' => [
         'title' => 'Onboarding',
-        'caption' => 'Essential My path steps. Shown only for representatives you coordinate.',
+        'caption' => 'Essential Learning path steps. Shown only for representatives you coordinate.',
         'not_started' => 'Not started',
         'in_progress' => 'Started',
         'finished' => 'Finished',
@@ -72,7 +72,7 @@ return [
         'write' => 'Write',
         'open_member' => 'Open member record',
         'overview' => 'Overview',
-        'path' => 'My path',
+        'path' => 'Learning path',
         'term' => 'Term since',
         'last_login' => 'Login',
         'essentials' => 'Essential steps',

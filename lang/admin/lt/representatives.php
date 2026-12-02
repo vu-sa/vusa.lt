@@ -12,7 +12,7 @@ return [
         'reasons' => [
             'never_logged_in' => 'Dar nė karto neprisijungė',
             'institution_overdue' => ':institution vėluoja užfiksuoti posėdį',
-            'essentials_not_started' => 'Nepradėjo būtinų Mano kelio žingsnių',
+            'essentials_not_started' => 'Nepradėjo būtinų Mokymosi kelio žingsnių',
             'inactive' => 'Neprisijungė daugiau nei 30 d.',
         ],
     ],
@@ -33,7 +33,7 @@ return [
     ],
     'onboarding' => [
         'title' => 'Įsivedimas',
-        'caption' => 'Būtini Mano kelio žingsniai. Rodomi tik tavo koordinuojamiems atstovams.',
+        'caption' => 'Būtini Mokymosi kelio žingsniai. Rodomi tik tavo koordinuojamiems atstovams.',
         'not_started' => 'Nepradėjo',
         'in_progress' => 'Pradėjo',
         'finished' => 'Baigė',
@@ -72,7 +72,7 @@ return [
         'write' => 'Parašyti',
         'open_member' => 'Atidaryti nario įrašą',
         'overview' => 'Apžvalga',
-        'path' => 'Mano kelias',
+        'path' => 'Mokymosi kelias',
         'term' => 'Kadencija nuo',
         'last_login' => 'Prisijungimas',
         'essentials' => 'Būtini žingsniai',

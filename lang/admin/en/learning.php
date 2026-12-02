@@ -5,7 +5,7 @@ return [
     'pages' => [
         'knowledge' => 'Wiki',
         'documents' => 'Documents',
-        'path' => 'My path',
+        'path' => 'Learning path',
         'library' => 'Path steps',
         'reps' => 'My representatives',
         'step' => 'Learning step',

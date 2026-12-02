@@ -101,13 +101,13 @@ return [
 
     'section_children' => [
         'kelias' => [
-            'path' => 'My path',
+            'path' => 'Learning path',
             'library' => 'Library',
         ],
     ],
 
     'sections' => [
-        'kelias' => 'My path',
+        'kelias' => 'Learning path',
         'wiki' => 'Wiki',
         'wiki_graph' => 'Term map',
         'wiki_mine' => 'Entries for you',
@@ -209,7 +209,7 @@ return [
         'padaliniai' => 'VU SR units and their details',
         'studiju_programos' => 'List of VU study programmes',
         'konferencijos' => 'Mailman mailing lists, their recipients and archive',
-        'kelio_zingsniai' => 'Mano kelias steps and their audiences: what newcomers do and when.',
+        'kelio_zingsniai' => 'Learning path steps and their audiences: what newcomers do and when.',
         'registracija_nariai' => 'New member applications',
         'registracija_atstovai' => 'New student rep applications',
         'formos' => 'Forms and their responses',
