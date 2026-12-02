@@ -327,14 +327,14 @@
 
           <!-- Create new user inline -->
           <div v-if="canCreateUser && !quotaReached" class="pt-2">
-            <Collapsible v-model:open="showNewUserForm" class="border border-border">
+            <Collapsible v-model:open="showNewUserForm">
               <CollapsibleTrigger as-child>
                 <Button variant="outline" size="sm" class="w-full">
                   <Plus class="size-3.5 mr-1.5" />
                   {{ $t('Sukurti naują naudotoją') }}
                 </Button>
               </CollapsibleTrigger>
-              <CollapsibleContent class="p-3.5 space-y-3 border-t border-border mt-1 bg-muted/20">
+              <CollapsibleContent class="mt-2 space-y-3 bg-muted/20 p-3.5">
                 <div class="space-y-1.5">
                   <Label class="text-xs font-semibold">{{ $t('Vardas ir pavardė') }} *</Label>
                   <Input v-model="newUser.name" :placeholder="$t('Jonas Jonaitis')" class="h-8" />
