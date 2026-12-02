@@ -207,6 +207,22 @@ describe('MeetingAgendaList', () => {
     expect(withNotes.find('[aria-label="Yra pastabų"]').exists()).toBe(true);
   });
 
+  it('marks description and student position with their section icons when present', () => {
+    const without = mount(MeetingAgendaList, {
+      props: { agendaItems: [makeItem()], meetingId: 'm1' },
+      global: { stubs: baseStubs },
+    });
+    expect(without.find('[aria-label="Yra aprašymas"]').exists()).toBe(false);
+    expect(without.find('[aria-label="Yra studentų pozicija"]').exists()).toBe(false);
+
+    const filled = mount(MeetingAgendaList, {
+      props: { agendaItems: [makeItem({ has_description: true, has_student_position: true })], meetingId: 'm1' },
+      global: { stubs: baseStubs },
+    });
+    expect(filled.find('[aria-label="Yra aprašymas"]').exists()).toBe(true);
+    expect(filled.find('[aria-label="Yra studentų pozicija"]').exists()).toBe(true);
+  });
+
   it('counts a decision-only vote as discussed for an internal body', () => {
     const items = [
       makeItem({ votes: [{ id: 'v1', is_main: true, decision: 'positive' }] }),

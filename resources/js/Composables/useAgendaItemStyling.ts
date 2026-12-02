@@ -174,7 +174,7 @@ export function getDecisionLabel(decision: VoteValue): string {
     case 'positive': return $t('Priimtas');
     case 'negative': return $t('Nepriimtas');
     case 'neutral': return $t('Susilaikyta');
-    default: return $t('Neaptartas');
+    default: return $t('Nėra balsavimo rezultato');
   }
 }
 

@@ -10,14 +10,11 @@
         <span class="mt-1 text-2xl font-semibold leading-none text-foreground">{{ day }}</span>
       </span>
       <span v-if="time" class="absolute top-1/2 left-1/2 h-7 w-px -translate-1/2 bg-border" aria-hidden="true" />
-      <span v-if="time" class="flex flex-col items-center justify-center" data-slot="meeting-date-plate-time">
-        <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke-linecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="11" class="stroke-muted-foreground/60" />
-          <path v-for="angle in [0, 90, 180, 270]" :key="angle" d="M12 2.5v1.5" :transform="`rotate(${angle} 12 12)`" class="stroke-muted-foreground" />
-          <path d="M12 12V7" stroke-width="2" :transform="`rotate(${hands.hour} 12 12)`" class="stroke-foreground" data-hand="hour" />
-          <path d="M12 12V4.5" stroke-width="1.25" :transform="`rotate(${hands.minute} 12 12)`" class="stroke-brand" data-hand="minute" />
-        </svg>
-        <span class="mt-1 text-xs leading-4 font-semibold text-foreground tabular-nums">{{ time }}</span>
+      <span v-if="time" class="flex flex-col items-center justify-center" :title="timeRange ?? undefined" data-slot="meeting-date-plate-time">
+        <AnalogClock :time :end-time />
+        <span class="mt-1 text-xs leading-4 font-semibold text-foreground tabular-nums">
+          {{ time }}<span v-if="endTime" class="sr-only">–{{ endTime }}</span>
+        </span>
       </span>
     </time>
 
@@ -49,6 +46,7 @@ import { Link } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { ChevronLeft, ChevronRight } from '@lucide/vue';
 
+import AnalogClock from '@/Components/Meetings/AnalogClock.vue';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { LocaleEnum } from '@/Types/enums';
 import type { MeetingNavigation } from '@/Types/MeetingPage';
@@ -59,9 +57,13 @@ const props = defineProps<{
   value: string;
   /** "14:00", drawn as a clock; an email decision has none. */
   time?: string | null;
+  /** "16:45", drawn visually as a sweep on the clock dial. */
+  endTime?: string | null;
   /** Adds ‹ › to the institution's neighbouring meetings. */
   navigation?: MeetingNavigation | null;
 }>();
+
+const timeRange = computed(() => (props.time && props.endTime ? `${props.time}–${props.endTime}` : props.time ?? null));
 
 const STEP_CLASS = [
   'flex h-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors pointer-coarse:h-11',
@@ -72,13 +74,6 @@ const STEP_CLASS = [
 const date = computed(() => parseDate(props.value) ?? new Date(Number.NaN));
 const day = computed(() => formatDateWith(date.value, { day: 'numeric' }));
 const month = computed(() => formatMonthAbbr(date.value));
-
-/** Read off the label, which is already Vilnius time. */
-const hands = computed(() => {
-  const [hour = 0, minute = 0] = (props.time ?? '').split(/\D/).map(Number);
-
-  return { hour: (hour % 12) * 30 + minute / 2, minute: minute * 6 };
-});
 
 /** An email decision's hour is only a deadline marker, so its type decides whether one is shown. */
 const describe = (name: string, startTime?: string | null, type?: string | null) => (startTime

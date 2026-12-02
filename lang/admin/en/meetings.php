@@ -40,8 +40,6 @@ return [
         ],
         'files_link_note' => 'Files are never listed publicly, but anyone holding an opened file’s link can open it. You can revoke the link in the “Files” tab.',
         'trigger' => 'What is shown?',
-        'spotlight_title' => 'What is visible on vusa.lt?',
-        'spotlight_body' => 'See what of this meeting is shown publicly and what never is.',
         'item' => [
             'intro' => [
                 'public_page' => 'This item is shown on the meeting page on vusa.lt.',
@@ -174,6 +172,11 @@ return [
         'institution' => 'Institution',
         'raised_by' => 'Raised by',
         'raised_by_students' => 'Student representatives',
+        'raised_by_students_fact' => 'Raised by student representatives',
+        'previous_item' => 'Previous item',
+        'next_item' => 'Next item',
+        'other_items' => 'Other agenda items',
+        'edit_visibility' => 'Change visibility',
         'add_vote' => 'Add a vote',
         'vote_title' => 'Vote question',
         'vote_note' => 'Note',

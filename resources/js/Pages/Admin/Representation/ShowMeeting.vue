@@ -15,7 +15,7 @@
     @action="handleRecordAction"
   >
     <template #identity>
-      <MeetingDatePlate :value="meeting.start_time" :time="formatMeetingTimeOnly(meeting)" :navigation="recordNavigation" />
+      <MeetingDatePlate :value="meeting.start_time" :time="meetingTime" :end-time="meetingEndTime" :navigation="recordNavigation" />
     </template>
 
     <template #title>
@@ -76,25 +76,18 @@
           {{ meetingVisibilityLabel(publicVisibility) }}
           <ExternalLink class="size-3.5 shrink-0" aria-hidden="true" />
         </a>
-        <span v-else class="min-w-0">{{ meetingVisibilityLabel(publicVisibility) }}</span>
-        <SpotlightPopover
+        <span v-else class="min-w-0 text-muted-foreground">{{ meetingVisibilityLabel(publicVisibility) }}</span>
+        <button
           v-if="!readOnly"
-          :title="$t('meetings.visibility.spotlight_title')"
-          :description="$t('meetings.visibility.spotlight_body')"
-          :is-dismissed="visibilitySpotlight.isDismissed.value"
-          @dismiss="visibilitySpotlight.dismiss()"
+          type="button"
+          class="relative -my-1 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground before:absolute before:-inset-2.5 hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          :aria-label="$t('meetings.visibility.trigger')"
+          :title="$t('meetings.visibility.trigger')"
+          data-testid="meeting-visibility-explain"
+          @click="showVisibilityDialog = true"
         >
-          <button
-            type="button"
-            class="relative -my-1 -mr-1.5 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground before:absolute before:-inset-2.5 hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            :aria-label="$t('meetings.visibility.trigger')"
-            :title="$t('meetings.visibility.trigger')"
-            data-testid="meeting-visibility-explain"
-            @click="openVisibilityDialog"
-          >
-            <CircleHelp class="size-4" aria-hidden="true" />
-          </button>
-        </SpotlightPopover>
+          <CircleHelp class="size-4" aria-hidden="true" />
+        </button>
       </div>
       <MeetingPublicVisibilityDialog v-model:open="showVisibilityDialog" :mode="publicVisibility.mode" />
     </template>
@@ -224,7 +217,6 @@ import { CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, Externa
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { useToasts } from '@/Composables/useToasts';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { InstitutionScope, LocaleEnum, ModelEnum } from '@/Types/enums';
 import type { AttachableMeetingInstitution, LinkedMeetingDocument, MeetingAbilities, MeetingCompletion, MeetingFile, MeetingInstitution, MeetingNavigation, MeetingRecord, MeetingRepresentative } from '@/Types/MeetingPage';
 import type { TaskRow } from '@/Types/TaskRow';
@@ -249,7 +241,6 @@ import AnnounceMeetingDialog from '@/Components/Meetings/AnnounceMeetingDialog.v
 import MeetingPublicVisibilityDialog from '@/Components/Meetings/MeetingPublicVisibilityDialog.vue';
 import { isShownPublicly, meetingVisibilityLabel, type MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import MeetingDocumentsPanel from '@/Components/Meetings/MeetingDocumentsPanel.vue';
 import { FileableFilesPanel, type DocumentFolderRow } from '@/Components/Files';
 import { MEETING_PRIMARY_FILE_TYPES } from '@/Constants/fileTypes';
@@ -338,12 +329,6 @@ const {
 const showAnnounceDialog = ref(false);
 
 const showVisibilityDialog = ref(false);
-const visibilitySpotlight = useFeatureSpotlight('meeting-public-visibility-v1');
-
-const openVisibilityDialog = () => {
-  visibilitySpotlight.dismiss();
-  showVisibilityDialog.value = true;
-};
 
 const openAnnounceDialog = () => {
   showAnnounceDialog.value = true;
@@ -357,6 +342,36 @@ const handleUnlinkCalendarEvent = () => {
 };
 
 const shownPublicly = computed(() => isShownPublicly(props.publicVisibility));
+
+const toMinutes = (time: string): number => {
+  const [hour = 0, minute = 0] = time.split(/\D/).map(Number);
+
+  return hour * 60 + minute;
+};
+
+const meetingTime = computed(() => formatMeetingTimeOnly(props.meeting));
+
+/** Latest agenda item end time after the meeting's start, drawn visually on the clock plate. */
+const meetingEndTime = computed(() => {
+  if (!meetingTime.value) {
+    return null;
+  }
+
+  const startMinutes = toMinutes(meetingTime.value);
+  let latest: { label: string; minutes: number } | null = null;
+
+  for (const item of props.meeting.agenda_items ?? []) {
+    if ('end_time' in item && item.end_time) {
+      const label = String(item.end_time).slice(0, 5);
+      const minutes = toMinutes(label);
+      if (minutes > startMinutes && (!latest || minutes > latest.minutes)) {
+        latest = { label, minutes };
+      }
+    }
+  }
+
+  return latest?.label ?? null;
+});
 
 /** How near it is; the plate and the title give the date and the hour. */
 const timeFact = computed(() => {
@@ -442,8 +457,8 @@ const institutionIcon = getEntityTypeDefinition(ModelEnum.INSTITUTION)?.icon;
 
 const recordFacts = computed<RecordFact[]>(() => [
   ...(timeFact.value ? [{ key: 'time', size: 'short' as const, label: $t('Laikas'), icon: CalendarClock, value: timeFact.value }] : []),
-  { key: 'visibility', label: $t('Matomumas'), tone: shownPublicly.value ? 'success' : 'neutral', value: meetingVisibilityLabel(props.publicVisibility) },
   ...(props.representatives.length ? [{ key: 'people', label: $t('Atstovai') }] : []),
+  { key: 'visibility', label: $t('Matomumas'), plain: true, value: meetingVisibilityLabel(props.publicVisibility) },
   // The title names and links a sole institution.
   ...(soleInstitution.value ? [] : [{ key: 'institution', size: 'long' as const, label: $t('Institucija') }]),
 ]);

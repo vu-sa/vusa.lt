@@ -11,31 +11,35 @@
           :class="[
             'grid min-w-0 gap-x-4 lg:gap-x-6',
             $slots.identity ? 'grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_auto]',
-            // A tall identity's spare height goes under the title, never between it and the eyebrow.
-            'grid-rows-[auto_auto_1fr]',
+            // Flexible outer tracks centre the eyebrow/title/subtitle stack against a taller identity without stretching the gaps between them.
+            hasInlineCompactFacts() ? 'grid-rows-[1fr_auto_auto_auto_1fr] lg:grid-rows-[1fr_auto_auto_auto_1fr_auto]' : 'grid-rows-[1fr_auto_auto_auto_1fr]',
           ]"
           data-slot="record-identity"
         >
-          <div v-if="$slots.identity" class="col-start-1 row-span-3 row-start-1 shrink-0">
+          <div
+            v-if="$slots.identity"
+            class="col-start-1 row-span-5 row-start-1 shrink-0 self-center"
+          >
             <slot name="identity" />
           </div>
 
           <!-- Rows of their own: the buttons centre on the title alone, and an expanding description never moves them. -->
-          <p :class="['row-start-1 flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em]', mainColumn(), eyebrowClass]" data-slot="record-eyebrow">
-            <component :is="entityDefinition.icon" v-if="entityDefinition" class="size-4 shrink-0" aria-hidden="true" />
+          <p :class="['row-start-2 flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em]', mainColumn(), eyebrowClass]" data-slot="record-eyebrow">
+            <component :is="eyebrowIcon ?? entityDefinition?.icon" v-if="eyebrowIcon || entityDefinition" class="size-4 shrink-0" aria-hidden="true" />
             {{ eyebrow ?? $t(resolvedEntityLabel) }}
             <span v-if="eyebrowSrLabel" class="sr-only">{{ eyebrowSrLabel }}</span>
             <template v-if="eyebrowSuffix">
               <span aria-hidden="true">·</span>
               {{ eyebrowSuffix }}
             </template>
+            <slot name="eyebrow-action" />
           </p>
 
           <h1
             ref="titleElement"
             :class="[
               // The clamp hides overflow; the padding keeps descenders and a link's underline on the last line.
-              'row-start-2 -mb-[0.12em] min-w-0 self-center pb-[0.12em] text-balance text-foreground lg:text-pretty',
+              'row-start-3 -mb-[0.12em] min-w-0 self-center pb-[0.12em] text-balance text-foreground lg:text-pretty',
               titleVoice === 'sentence'
                 ? 'text-2xl leading-tight font-semibold tracking-tight sm:text-3xl'
                 : 'u-display text-2xl leading-[1.12] tracking-[0.02em] sm:text-3xl xl:text-[2.125rem]',
@@ -50,7 +54,7 @@
             </slot>
           </h1>
 
-          <div v-if="hasDetails()" :class="['row-start-3 min-w-0', mainColumn()]">
+          <div v-if="hasDetails()" :class="['row-start-4 min-w-0', mainColumn()]">
             <button
               v-if="titleOverflows || titleExpanded"
               type="button"
@@ -61,7 +65,7 @@
             >
               {{ titleExpanded ? $t('Rodyti mažiau') : $t('Rodyti daugiau') }}
             </button>
-            <div v-if="$slots.subtitle" class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm empty:hidden" data-slot="record-subtitle">
+            <div v-if="$slots.subtitle" class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm empty:hidden" data-slot="record-subtitle">
               <slot name="subtitle" />
             </div>
 
@@ -77,7 +81,7 @@
               :class="[
                 'flex h-11 items-center rounded-md border border-border',
                 // Reaches up past the eyebrow's line instead of pushing the title down.
-                'lg:row-start-1 lg:-mt-5 lg:h-9 lg:self-end lg:justify-self-end lg:pointer-coarse:-mt-7 lg:pointer-coarse:h-11',
+                'lg:row-start-2 lg:-mt-5 lg:h-9 lg:self-end lg:justify-self-end lg:pointer-coarse:-mt-7 lg:pointer-coarse:h-11',
                 controlsColumn(),
               ]"
               data-slot="record-navigation"
@@ -112,7 +116,7 @@
             </div>
             <div
               :class="[
-                'flex flex-wrap items-center gap-2 empty:hidden lg:row-start-2 lg:max-w-[33rem] lg:justify-end lg:self-center xl:max-w-[40rem]',
+                'flex flex-wrap items-center gap-2 empty:hidden lg:row-start-3 lg:max-w-[33rem] lg:justify-end lg:self-center xl:max-w-[40rem]',
                 navigation ? 'lg:mt-3' : 'lg:mt-1.5',
                 controlsColumn(),
               ]"
@@ -126,10 +130,24 @@
               <RecordActionMenu :actions="menuActions" trigger-size="default" @select="selectOverflow" />
             </div>
           </div>
+          <RecordFactStrip
+            v-if="hasInlineCompactFacts()"
+            :facts="allFacts"
+            :density="factsDensity"
+            :class="['col-span-full mt-5 lg:col-start-2 lg:col-span-2 lg:row-start-6', hasDetails() ? 'lg:mt-5' : 'lg:mt-3']"
+          >
+            <template
+              v-for="fact in allFacts.filter(item => Boolean($slots[slotOf(item)]))"
+              :key="fact.key"
+              #[`fact-${fact.key}`]="slotProps"
+            >
+              <slot :name="slotOf(fact)" v-bind="slotProps" />
+            </template>
+          </RecordFactStrip>
         </div>
       </header>
 
-      <RecordFactStrip v-if="allFacts.length" :facts="allFacts" :density="factsDensity" class="mt-5">
+      <RecordFactStrip v-if="allFacts.length && !hasInlineCompactFacts()" :facts="allFacts" :density="factsDensity" class="mt-5">
         <template
           v-for="fact in allFacts.filter(item => Boolean($slots[slotOf(item)]))"
           :key="fact.key"
@@ -140,7 +158,7 @@
         </template>
       </RecordFactStrip>
 
-      <div v-if="actionsPlacement === 'below'" class="mt-3 empty:hidden" data-slot="record-next-actions">
+      <div v-if="actionsPlacement === 'below' && !inlineBodyActions()" :class="[hasInlineCompactFacts() ? 'mt-5' : 'mt-3', 'empty:hidden']" data-slot="record-next-actions">
         <RecordNextActions layout="strip" :actions="nextActions" :fill="fillActions">
           <template v-if="$slots['next-actions']" #default>
             <slot name="next-actions" />
@@ -192,7 +210,14 @@
       </nav>
 
       <!-- The phone selector and desktop tabs share the same section state. -->
-      <div v-if="hasTabs" class="sticky top-[var(--shell-chrome-height,0px)] z-30 mt-7 border-b border-border bg-background py-3 md:hidden" data-slot="record-section-switcher">
+      <div
+        v-if="hasTabs"
+        :class="[
+          'sticky top-[var(--shell-chrome-height,0px)] z-30 mt-7 border-b border-border py-3 md:hidden',
+          'bg-transparent backdrop-blur-sm [.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none',
+        ]"
+        data-slot="record-section-switcher"
+      >
         <label :for="switcherId" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
           {{ $t('Rodyti') }}
         </label>
@@ -202,9 +227,23 @@
       <div :class="$slots.aside ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10' : undefined">
         <!-- At least a screen tall below the tabs, so a short section never pulls the page up under the reader;
              the comments count towards it, so they follow the first section instead of a screen below it. -->
-        <div :class="['min-w-0', hasTabs && 'md:min-h-[calc(var(--shell-scroll-height,100svh)-var(--shell-chrome-height,0px)-4.5rem)]']" data-slot="record-body">
+        <div
+          :class="[
+            'min-w-0',
+            hasTabs && 'md:min-h-[calc(var(--shell-scroll-height,100svh)-var(--shell-chrome-height,0px)-4.5rem)]',
+            inlineBodyActions() && 'mt-12',
+          ]"
+          data-slot="record-body"
+        >
+          <div v-if="inlineBodyActions()" class="mb-6 empty:hidden" data-slot="record-next-actions">
+            <RecordNextActions layout="strip" :actions="nextActions" :fill="fillActions">
+              <template v-if="$slots['next-actions']" #default>
+                <slot name="next-actions" />
+              </template>
+            </RecordNextActions>
+          </div>
           <div
-            :class="[RECORD_BODY_GAP_CLASS, 'space-y-10',sectionLayout !== 'stacked' && 'md:space-y-0']"
+            :class="[!inlineBodyActions() && RECORD_BODY_GAP_CLASS, 'space-y-10', sectionLayout !== 'stacked' && 'md:space-y-0']"
             data-slot="record-sections"
           >
             <section
@@ -250,7 +289,7 @@
         </div>
 
         <!-- The shell's sticky chrome sits inside the same scroll area, so offset by its height. -->
-        <aside v-if="$slots.aside" class="mt-8 lg:sticky lg:top-[calc(var(--shell-chrome-height,0px)+1.5rem)] lg:self-start">
+        <aside v-if="$slots.aside" :class="[inlineBodyActions() ? 'mt-12' : 'mt-8', 'lg:sticky lg:top-[calc(var(--shell-chrome-height,0px)+1.5rem)] lg:self-start']">
           <slot name="aside" />
         </aside>
       </div>
@@ -319,6 +358,7 @@ const props = withDefaults(defineProps<{
   /** Replaces the entity's name in the eyebrow, e.g. an institution's type. */
   eyebrow?: string;
   eyebrowSuffix?: string | null;
+  eyebrowIcon?: Component;
   eyebrowClass?: string;
   /** Says what the eyebrow's colour means. */
   eyebrowSrLabel?: string;
@@ -352,6 +392,7 @@ const props = withDefaults(defineProps<{
   entityLabel: undefined,
   eyebrow: undefined,
   eyebrowSuffix: undefined,
+  eyebrowIcon: undefined,
   eyebrowClass: 'text-brand',
   eyebrowSrLabel: undefined,
   status: undefined,
@@ -381,6 +422,8 @@ const slots = useSlots();
 // Functions, not computeds: slots are not reactive, and a page's `v-if` slot comes and goes.
 const mainColumn = () => (slots.identity ? 'col-start-2' : 'col-start-1');
 const controlsColumn = () => (slots.identity ? 'lg:col-start-3' : 'lg:col-start-2');
+const hasInlineCompactFacts = () => Boolean(slots.identity) && props.factsDensity === 'compact' && allFacts.value.length > 0;
+const inlineBodyActions = () => props.actionsPlacement === 'below' && !hasTabs.value && Boolean(slots.aside);
 
 provide(QUIET_EMPTY_STATE_KEY, true);
 

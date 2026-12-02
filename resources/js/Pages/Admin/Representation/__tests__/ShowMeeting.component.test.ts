@@ -505,7 +505,19 @@ describe('ShowMeeting.vue', () => {
 
     expect(publicFact.find('dt').text()).toBe('Matomumas');
     expect(publicFact.find('dd a').text()).toBe('meetings.record.visible_public');
+    expect(publicFact.classes()).not.toContain('border');
     expect(createWrapper().get('[data-fact="visibility"] dd').text()).toContain('meetings.record.internal_only');
+  });
+
+  it('places representatives before the borderless visibility text', () => {
+    const wrapper = createWrapper({
+      representatives: [
+        { id: 'u1', name: 'Jonas Jonaitis', email: null, phone: null, facebook_url: null, pronouns: null, show_pronouns: false, profile_photo_path: null, profile_photo_focal_point: null },
+      ],
+    });
+    const keys = wrapper.findAll('[data-fact]').map(node => node.attributes('data-fact'));
+
+    expect(keys.indexOf('people')).toBeLessThan(keys.indexOf('visibility'));
   });
 
   it('shows a meeting announced through a published calendar event as visible there', () => {
@@ -660,6 +672,23 @@ describe('ShowMeeting.vue', () => {
     expect(wrapper.get('[data-slot="meeting-date-plate"] [data-step="previous"]').attributes('href')).toBe('/m/earlier');
     expect(wrapper.get('[data-slot="meeting-date-plate"] [data-step="next"]').attributes('href')).toBe('/m/later');
     expect(wrapper.find('[data-slot="record-navigation"]').exists()).toBe(false);
+  });
+
+  it('draws the meeting clock span from start time to the latest agenda item end time', () => {
+    const wrapper = createWrapper({
+      meeting: {
+        ...baseMeeting,
+        start_time: '2026-03-04T11:00:00.000Z',
+        agenda_items: [
+          makeAgendaItem({ id: 'a1', order: 1, start_time: '13:00:00', end_time: '13:30:00' }),
+          makeAgendaItem({ id: 'a2', order: 2, start_time: '13:30:00', end_time: '15:15:00' }),
+        ],
+      },
+    });
+
+    const plateTime = wrapper.get('[data-slot="meeting-date-plate-time"]');
+    expect(plateTime.attributes('title')).toBe('13:00–15:15');
+    expect(plateTime.find('[data-span="hours"]').exists()).toBe(true);
   });
 });
 

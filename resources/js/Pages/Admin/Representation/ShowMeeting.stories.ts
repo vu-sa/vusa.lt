@@ -14,7 +14,8 @@ const vote = (decision: string | null, studentVote: string | null, benefit: stri
 
 const item = (index: number, overrides: Partial<FullAgendaItem> = {}): FullAgendaItem => ({
   id: `item-${index + 1}`, order: index + 1, title: TITLES[index] ?? `Klausimas ${index + 1}`, type: AgendaItemType.Informational, is_private: false,
-  brought_by_students: index === 1, start_time: null, end_time: null, votes: [], comments_count: index === 0 ? 2 : 0, has_notes: index === 1, can: { update: true, delete: true }, ...overrides,
+  brought_by_students: index === 1, start_time: null, end_time: null, votes: [], comments_count: index === 0 ? 2 : 0, has_notes: index === 1,
+  has_description: index === 0 || index === 1, has_student_position: index === 1, can: { update: true, delete: true }, ...overrides,
 });
 
 const voted = (index: number, ...votes: MeetingVote[]) => item(index, { type: AgendaItemType.Voting, votes });
@@ -88,6 +89,7 @@ const scenarios = {
   long_agenda: { label: 'Long agenda', agenda: Array.from({ length: 24 }, (_, index) => item(index)) },
   timed: {
     label: 'Timed agenda',
+    meeting: { start_time: `${dayAt(-4)}T11:00:00Z` },
     agenda: complete.map((entry, index) => ({ ...entry, start_time: `1${3 + index}:00`, end_time: `1${3 + index}:45` })),
   },
   redacted: { label: 'Redacted items', agenda: [item(0), redacted(1), item(2, { is_private: true }), redacted(3)], page: { publicVisibility: PUBLIC } },

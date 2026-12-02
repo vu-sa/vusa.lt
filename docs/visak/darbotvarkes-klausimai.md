@@ -61,18 +61,18 @@ savo puslapį `/mano/agendaItems/{id}`.
 
 ## Kaip tai veikia
 
-Neužpildytas aprašymas, studentų pozicija, susijusios problemos ar tikslai nerodomi kaip atskiri
-skyriai. Juos, taip pat laiką, galima pridėti punktyriniais mygtukais po pagrindinės informacijos kortelėmis, pvz., „Pridėti aprašymą“
+Neužpildytas aprašymas, studentų pozicija, susijusios problemos, tikslai ar komentarai (kai jų dar nėra) nerodomi kaip atskiri
+skyriai. Juos galima pridėti punktyriniais mygtukais virš klausimo turinio (vienoje eilėje su atstovų pastabomis), pvz., „Pridėti aprašymą“, „Pridėti komentarą“
 ar „Susieti problemą“. Paspaudus atsiveria
-redagavimo langas su tuo lauku arba susiejimo langas. Kas klausimo redaguoti negali, tuščių skyrių nemato.
+redagavimo langas su tuo lauku, susiejimo langas arba komentarų skiltis. Kas klausimo redaguoti negali, tuščių redagavimo skyrių nemato.
 Susiję tikslai matomi tik bandomojoje tikslų funkcijoje.
 
 ### Matomumas: Rodoma tik ViSAK {#matomumas}
 
-Klausimo puslapio kortelėje **Matomumas** spaudžiant **Kas rodoma?** atveriamas langas, kuriame išvardyta, kas iš šio klausimo rodoma vusa.lt, o kas nerodoma. Viešo klausimo studentų pozicija rodoma vusa.lt kartu su aprašymu, o balsavimų pastabos viešai neperduodamos.
+Klausimo puslapio kortelėje **Matomumas** spaudžiant klaustuko mygtuką atveriamas langas, kuriame išvardyta, kas iš šio klausimo rodoma vusa.lt, o kas nerodoma. Viešo klausimo studentų pozicija rodoma vusa.lt kartu su aprašymu, o balsavimų pastabos viešai neperduodamos.
 
 Posėdis gali būti viešas, o atskiras jo klausimas skirtas vidaus darbui. Matomumas pasirenkamas
-jau sukurtame klausime: atvėrus **Redaguoti** arba paspaudus jo matomumo žymą. Įjungiama parinktis
+jau sukurtame klausime: atvėrus **Redaguoti punktą** arba paspaudus pieštuko mygtuką matomumo kortelėje (redagavimo langas iškart nuslenka iki matomumo skilties). Įjungiama parinktis
 **Nerodyti punkto turinio viešai** ir, jei reikia, įrašomas **Viešas pavadinimas**.
 Peržiūra parodo, kaip atrodys vieša eilutė. Išskleidus **Kas matys klausimą?**, pateikiamas prieigos
 paaiškinimas. Kuriant posėdį ar jo klausimus rodoma tik trumpa nuoroda į šią galimybę.
@@ -108,21 +108,19 @@ Redagavimo lange rodomas prieigos paaiškinimas ir viešos eilutės peržiūra.
 
 ### Klausimo tipas {#tipai}
 
-Kiekvienam klausimui pažymimas tipas. Kol jis nepažymėtas, klausimas laikomas nepilnu. Tipas
-matomas klausimo būsenoje; pasirenkamas ar keičiamas po kortelėmis esančiu mygtuku **Pasirinkti tipą** / **Keisti tipą**
-(kol tipo nėra, jis paryškintas), kuris atveria atskirą langą su penkiais variantais. Jį galima pakeisti ir lange **Redaguoti punktą**.
+Kiekvienam klausimui pažymimas tipas. Kol jis nepažymėtas, klausimas laikomas nepilnu ir virš turinio rodomas paryškintas mygtukas **Pasirinkti tipą**. Pasirinkus tipą, jis rodomas virš klausimo pavadinimo (nuspalvintas pagal būseną) kartu su pieštuko mygtuku jam pakeisti — paspaudus atsiveria atskiras langas su penkiais variantais. Tipą galima pakeisti ir lange **Redaguoti punktą**.
 Lango klausimas prisitaiko prie posėdžio: įvykusiam klausiama, kaip klausimas *buvo* svarstomas,
 būsimam – kaip *bus*, o sprendimui el. paštu – kaip jis sprendžiamas el. paštu.
 
 | Tipas | Kada | Reikia balsavimo? |
 |---|---|---|
-| **Balsavimas** | Dėl klausimo sprendžiama balsuojant ar bendru sutarimu | Taip |
+| **Klausimas su balsavimu** | Dėl klausimo sprendžiama balsuojant ar bendru sutarimu | Taip |
 | **Aptarimas** | Klausimas pristatomas ar aptariamas, bet dėl jo nebalsuojama | Ne |
 | **Atidėtas** | Svarstymas perkeliamas į vėlesnį posėdį | Ne |
 | **Išbrauktas** | Klausimas išbrauktas iš darbotvarkės ar atsiimtas ir nesvarstomas | Ne |
 | **Pertrauka** | Pertrauka tarp klausimų | Ne |
 
-Pasirinkus **Balsavimas**, automatiškai pridedamas pirmas balsavimas.
+Pasirinkus **Klausimas su balsavimu**, automatiškai pridedamas pirmas balsavimas.
 
 <ChangelogNote date="2026-10-20" title="Aptarimas ir Išbrauktas">
 
@@ -180,11 +178,10 @@ Kai pagrindinis pažymėtas, kiti balsavimai užpildymui įtakos neturi. Ta pati
 
 ### Klausimo būsena
 
-Klausimo būsena rodo **rezultatą**, pvz., **Studentų pozicija priimta** (studentų balsas sutampa
-su sprendimu), **Studentų pozicija nesutampa**, **Pritarta bendru sutarimu**, **Neaptartas** (dar
-nėra sprendimo, o išoriniame organe – ir studentų balso), **Aptarimas**, **Atidėtas**,
-**Išbrauktas**, **Pertrauka**, **Skirtingi rezultatai** (keli balsavimai be pagrindinio, jų rezultatai skiriasi) ar
-**Nepažymėtas** (nėra tipo). VU SA darinyje rodomas pats sprendimas: **Priimtas**,
+Klausimo tipas ir jo būsenos spalva rodomi virš pavadinimo. Kai tipas yra **Klausimas su balsavimu**, rezultatas rodomas pirmoje spalvotoje kortelėje po pavadinimu: **Studentų pozicija priimta** (studentų balsas sutampa
+su sprendimu), **Studentų pozicija nesutampa**, **Pritarta bendru sutarimu**, **Nėra balsavimo rezultato** (dar
+nėra sprendimo, o išoriniame organe – ir studentų balso), **Skirtingi rezultatai** (keli balsavimai be pagrindinio, jų rezultatai skiriasi). Nebalsuojamiems tipams būsena sutampa su tipu: **Aptarimas**, **Atidėtas**,
+**Išbrauktas**, **Pertrauka** arba **Nepažymėtas** (nėra tipo). VU SA darinyje rodomas pats sprendimas: **Priimtas**,
 **Nepriimtas** arba **Neutralus sprendimas**.
 
 Būsena gali būti „Studentų pozicija priimta“, nors dar nepažymėta nauda studentams. Ar klausimui
@@ -193,11 +190,11 @@ dar kažko trūksta, rodo posėdžio darbotvarkė.
 ### Laikas, aprašymas ir pastabos
 
 - **Laikas** – nebūtinas; formatas `HH:MM`. Pabaiga turi būti vėlesnė už pradžią; galima nurodyti
-  tik pabaigą. Pradžia siūloma pagal ankstesnio klausimo pabaigą arba posėdžio pradžią.
+  tik pabaigą. Įrašytas laikas rodomas laikrodyje kairėje nuo pavadinimo kartu su klausimo numeriu (kai nurodyta pradžia ir pabaiga, laikrodyje pažymima trukmė). Pradžia siūloma pagal ankstesnio klausimo pabaigą arba posėdžio pradžią.
   Laiko pasiūlymai pateikiami kas 15 minučių; galima įrašyti ir tikslų laiką, pvz., 14:32.
 - **Aprašymas** ir **Studentų pozicija** – laisvas tekstas. Pavadinimas ir tekstai saugomi
   lietuviškai; angliškas vertimas pridedamas atskirai, o jo nesant rodomas lietuviškas tekstas.
-- **Iškėlė: Studentų atstovai** – žymima, jei klausimą į darbotvarkę įtraukė studentai.
+- **Iškėlė studentų atstovai** – žymima, jei klausimą į darbotvarkę įtraukė studentai; klausimo puslapyje rodoma vienos eilutės kortelėje šalia atstovų ir matomumo.
 - **Atstovų pastabos** (privačios) – bendras atstovų užrašų laukas. Jį mato visi, kas gali matyti
   visą klausimo puslapį, o pildo – galintys redaguoti klausimą. Jame galima paminėti posėdžio
   atstovus (@). Pastabos nerodomos viešai ir tiems, kas mato tik viešą posėdį. Keli atstovai
@@ -211,7 +208,7 @@ dar kažko trūksta, rodo posėdžio darbotvarkė.
 Klausimo puslapyje rezultatas žymimas **vienu paspaudimu** – redagavimo režimo nėra, pakeitimai
 išsaugomi automatiškai. Pažymėtas atsakymas susitraukia; jį galima pakeisti arba grąžinti į
 „nefiksuota“. Pavadinimą, aprašymą, laiką ir studentų poziciją keisk mygtuku **Redaguoti punktą**.
-Rodyklėmis viršuje pereinama prie kito posėdžio klausimo.
+Kairėje nuo pavadinimo esančiame numerio žymeklyje (`X / Y`) galima atverti visą darbotvarkę arba rodyklėmis pereiti prie ankstesnio ir kito klausimo; po pavadinimu pateikiamos nuorodos į instituciją ir posėdį.
 
 ### Klausimų pridėjimas ir tvarka
 

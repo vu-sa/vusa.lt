@@ -94,5 +94,24 @@ describe('RecordFactStrip', () => {
     expect(status.get('dd').text()).toContain('Paskutinis posėdis buvo spalio 1 d.');
     expect(wrapper.get('[data-fact="withheld"] dd').text()).toBe('Nerodoma');
     expect(wrapper.find('[data-fact="withheld"] dd .sr-only').exists()).toBe(false);
+    expect(wrapper.get('[data-fact="withheld"] dd .min-w-0 > span').classes()).toContain('text-status-neutral');
+  });
+
+  it('renders a plain compact fact as borderless text without card surface classes', () => {
+    const wrapper = mount(RecordFactStrip, {
+      props: {
+        density: 'compact',
+        facts: [
+          { key: 'people', label: 'Atstovai', value: 'Jonas Jonaitis' },
+          { key: 'visibility', label: 'Matomumas', value: 'Rodoma tik ViSAK', plain: true },
+        ],
+      },
+      global: { stubs: commonStubs },
+    });
+
+    const visibility = wrapper.get('[data-fact="visibility"]');
+    expect(visibility.classes()).not.toContain('border');
+    expect(visibility.classes()).not.toContain('rounded-lg');
+    expect(visibility.classes()).not.toContain('bg-card/60');
   });
 });

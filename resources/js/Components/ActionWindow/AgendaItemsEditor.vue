@@ -16,6 +16,7 @@
         @keydown.backspace="removeIfEmpty(index, $event)"
       />
       <Button
+        type="button"
         data-action="remove-agenda-item"
         variant="ghost"
         size="icon"
@@ -31,7 +32,7 @@
     <p class="text-xs text-muted-foreground">
       {{ $t('meetings.privacy.creation_hint') }}
     </p>
-    <Button variant="ghost" size="sm" class="self-start gap-1.5 pointer-coarse:h-11" @click="addAfter(items.length - 1)">
+    <Button type="button" variant="ghost" size="sm" class="self-start gap-1.5 pointer-coarse:h-11" @click="addAfter(items.length - 1)">
       <Plus class="size-4" />
       {{ $t('action_window.meeting.agenda.add_another') }}
     </Button>

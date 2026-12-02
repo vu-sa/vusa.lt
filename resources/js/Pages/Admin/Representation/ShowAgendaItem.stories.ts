@@ -1,9 +1,14 @@
 import preview from '#storybook/preview';
-import { problems } from '@/Pages/Admin/recordPageFixtures';
+import { people, problems } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { AgendaItemType, GoalStatus } from '@/Types/enums';
+import type { MeetingRepresentative } from '@/Types/MeetingPage';
 
 import ShowAgendaItem from './ShowAgendaItem.vue';
+
+const representatives = (count: number): MeetingRepresentative[] => people(count).map(person => ({
+  ...person, email: null, phone: null, facebook_url: null, pronouns: null, show_pronouns: false,
+}));
 
 type Outcome = 'positive' | 'negative' | 'neutral' | null;
 
@@ -51,10 +56,14 @@ const scenarios = {
   filled: {
     label: 'Everything filled',
     item: voting([vote(0, 'positive', 'positive', 'positive')], filled),
-    page: { problems: problems.slice(0, 2), goalsExperiment: true, goalLinks: { goals, options: [] }, publicVisibility: { mode: 'public_page', url: 'https://www.vusa.lt' } },
+    page: { commentsCount: 2, problems: problems.slice(0, 2), goalsExperiment: true, goalLinks: { goals, options: [] }, publicVisibility: { mode: 'public_page', url: 'https://www.vusa.lt' } },
   },
-  time: { label: 'Time set', item: { type: AgendaItemType.Informational, start_time: '13:30', end_time: '14:00' } },
+  time: { label: 'Time span (< 1 h)', item: { type: AgendaItemType.Informational, start_time: '13:30', end_time: '14:00' } },
+  time_long: { label: 'Time span (≥ 1 h)', item: { type: AgendaItemType.Informational, start_time: '13:00', end_time: '15:00' } },
+  time_start_only: { label: 'Start time only', item: { type: AgendaItemType.Informational, start_time: '13:30', end_time: null } },
   raised: { label: 'Raised by students', item: { type: AgendaItemType.Informational, brought_by_students: true } },
+  one_person: { label: 'One representative', item: { type: AgendaItemType.Informational }, page: { representatives: representatives(1) } },
+  nobody: { label: 'No representatives', item: { type: AgendaItemType.Informational }, page: { representatives: [] } },
   problems: { label: 'Linked problems', item: { type: AgendaItemType.Informational }, page: { problems } },
   goals_empty: { label: 'Goals pilot: none linked', item: { type: AgendaItemType.Informational }, page: { goalsExperiment: true, goalLinks: { goals: [], options: goals } } },
   goals: { label: 'Goals pilot: linked', item: { type: AgendaItemType.Informational }, page: { goalsExperiment: true, goalLinks: { goals, options: [] } } },
@@ -93,6 +102,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           ...scenario.item,
         },
         siblingAgendaItems: siblings(3),
+        representatives: representatives(4),
         publicVisibility: { mode: 'internal', url: null },
         problems: [],
         readOnly: !editor,
@@ -154,7 +164,15 @@ export const EverythingFilledPhone = meta.story({ args: { state: 'filled' }, glo
 
 export const TimeSet = meta.story({ args: { state: 'time' } });
 
+export const TimeSpanHours = meta.story({ args: { state: 'time_long' } });
+
+export const StartTimeOnly = meta.story({ args: { state: 'time_start_only' } });
+
 export const RaisedByStudents = meta.story({ args: { state: 'raised' } });
+
+export const OneRepresentative = meta.story({ args: { state: 'one_person' } });
+
+export const NoRepresentatives = meta.story({ args: { state: 'nobody' } });
 
 export const LinkedProblems = meta.story({ args: { state: 'problems' } });
 

@@ -20,13 +20,15 @@
       :key="fact.key"
       :class="[
         density === 'compact'
-          ? 'flex min-h-9 max-w-full min-w-0 items-center rounded-lg border px-3 py-1.5 backdrop-blur-sm [.a11y-contrast_&]:backdrop-blur-none'
+          ? fact.plain
+            ? 'flex min-h-9 max-w-full min-w-0 items-center px-1.5 py-1.5'
+            : 'flex min-h-9 max-w-full min-w-0 items-center rounded-lg border px-3 py-1.5 backdrop-blur-sm [.a11y-contrast_&]:backdrop-blur-none'
           : [
             'min-w-0 px-3.5 py-2.5 max-md:first:rounded-t-[inherit] max-md:last:rounded-b-[inherit]',
             'max-md:grid max-md:grid-cols-[7.5rem_minmax(0,1fr)] max-md:items-baseline max-md:gap-x-3',
             'md:flex md:flex-1 md:basis-44 md:flex-col md:rounded-lg md:border md:backdrop-blur-sm md:[.a11y-contrast_&]:backdrop-blur-none',
           ],
-        surfaceOf(fact),
+        fact.plain ? undefined : surfaceOf(fact),
       ]"
       :data-fact="fact.key"
       :data-status-role="fact.status?.role ?? fact.tone"
@@ -39,8 +41,8 @@
         <slot :name="`fact-${fact.key}`" :fact>
           <span v-if="density === 'compact'" class="flex items-center gap-2">
             <component :is="fact.status?.icon ?? fact.icon" v-if="fact.status || fact.icon" :class="['size-4 shrink-0', fact.status ? statusRoleParts[fact.status.role].text : 'text-muted-foreground']" aria-hidden="true" />
-            <!-- Icon and colour carry the state; the word stays for screen readers. -->
-            <span class="min-w-0"><span v-if="fact.status" :class="fact.detail && 'sr-only'">{{ $t(fact.status.label) }}{{ fact.detail ? '. ' : '' }}</span><template v-for="(part, index) in detailParts(fact)" :key="index"><Link v-if="part.href" :href="part.href" :class="DETAIL_LINK_CLASS">{{ part.text }}</Link><template v-else>{{ part.text }}</template></template></span>
+            <!-- Icon and colour carry the state; when a detail reads on its own, the word stays for screen readers. -->
+            <span class="min-w-0"><span v-if="fact.status" :class="fact.detail ? 'sr-only' : [statusRoleParts[fact.status.role].text, 'font-semibold']">{{ $t(fact.status.label) }}{{ fact.detail ? '. ' : '' }}</span><template v-for="(part, index) in detailParts(fact)" :key="index"><Link v-if="part.href" :href="part.href" :class="DETAIL_LINK_CLASS">{{ part.text }}</Link><template v-else>{{ part.text }}</template></template></span>
           </span>
           <span v-else-if="fact.status" :class="['flex items-center gap-1.5 text-[13px] leading-snug font-semibold', statusRoleParts[fact.status.role].text]">
             <component :is="fact.status.icon" class="size-3.5 shrink-0" aria-hidden="true" />
@@ -95,6 +97,8 @@ export interface RecordFact {
   size?: RecordFactSize;
   /** Tints the card in a role without a status word, e.g. who sees the record. */
   tone?: StatusRole;
+  /** Renders as plain inline text in a compact strip — no card border or surface. */
+  plain?: boolean;
   /** An identity tint, e.g. whose organ an institution is. */
   surfaceClass?: string;
   borderClass?: string;

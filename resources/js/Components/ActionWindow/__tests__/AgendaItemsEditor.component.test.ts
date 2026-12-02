@@ -56,9 +56,13 @@ describe('AgendaItemsEditor.vue', () => {
     expect(items.value).toEqual(['Pirmas', '']);
   });
 
-  it('the add button appends a line', async () => {
+  it('the add button appends a line and never submits an enclosing form', async () => {
     const { wrapper, items } = mountEditor(['Pirmas']);
-    await wrapper.findAll('button').at(-1)!.trigger('click');
+    const buttons = wrapper.findAll('button');
+    for (const button of buttons) {
+      expect(button.attributes('type')).toBe('button');
+    }
+    await buttons.at(-1)!.trigger('click');
 
     expect(items.value).toEqual(['Pirmas', '']);
   });

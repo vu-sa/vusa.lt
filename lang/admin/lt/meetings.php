@@ -40,8 +40,6 @@ return [
         ],
         'files_link_note' => 'Failai nerodomi niekur viešai, bet atvertą failą gali atidaryti kiekvienas, turintis jo nuorodą. Nuorodą gali atšaukti skirtuke „Failai“.',
         'trigger' => 'Kas rodoma?',
-        'spotlight_title' => 'Kas matoma vusa.lt?',
-        'spotlight_body' => 'Čia pamatysi, kas iš posėdžio rodoma viešai, o kas – niekada.',
         'item' => [
             'intro' => [
                 'public_page' => 'Šis klausimas rodomas vusa.lt posėdžio puslapyje.',
@@ -174,6 +172,11 @@ return [
         'institution' => 'Institucija',
         'raised_by' => 'Iškėlė',
         'raised_by_students' => 'Studentų atstovai',
+        'raised_by_students_fact' => 'Iškėlė studentų atstovai',
+        'previous_item' => 'Ankstesnis klausimas',
+        'next_item' => 'Kitas klausimas',
+        'other_items' => 'Kiti darbotvarkės klausimai',
+        'edit_visibility' => 'Keisti matomumą',
         'add_vote' => 'Pridėti balsavimą',
         'vote_title' => 'Balsavimo klausimas',
         'vote_note' => 'Pastaba',

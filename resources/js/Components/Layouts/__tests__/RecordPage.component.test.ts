@@ -138,6 +138,53 @@ describe('RecordPage', () => {
     expect(wrapper.findAll('.bg-brand-fill')).toHaveLength(1);
   });
 
+  it('keeps the mobile section selector wrapper translucent like desktop tabs', () => {
+    const wrapper = createWrapper();
+    const switcher = wrapper.get('[data-slot="record-section-switcher"]');
+
+    expect(switcher.classes()).toContain('bg-transparent');
+    expect(switcher.classes()).not.toContain('bg-background');
+  });
+
+  it('aligns compact facts with the title column when an identity plate is present', () => {
+    const wrapper = mount(RecordPage, {
+      props: {
+        title: 'Senato posėdis',
+        entityType: 'meeting',
+        factsDensity: 'compact',
+        status: { label: 'Užpildyta', role: 'success', icon: CircleCheck },
+        facts: [{ key: 'visibility', label: 'Matomumas', value: 'Matoma vusa.lt' }],
+      },
+      slots: { identity: '<div data-testid="plate" />' },
+      global: { stubs: commonStubs },
+    });
+
+    const facts = wrapper.get('[data-slot="record-identity"] [data-slot="record-facts"]');
+    expect(facts.classes()).toContain('lg:col-start-2');
+    expect(facts.classes()).toContain('lg:col-span-2');
+  });
+
+  it('renders eyebrow-action inside the eyebrow and aligns below-actions with #aside when untabbed', () => {
+    const wrapper = mount(RecordPage, {
+      props: {
+        title: 'Klausimas',
+        entityType: 'agenda_item',
+        actionsPlacement: 'below',
+        sections: [{ value: 'item', label: 'Punktas' }],
+        fillActions: [{ key: 'comment', label: 'Pridėti komentarą', run: vi.fn() }],
+      },
+      slots: {
+        'eyebrow-action': '<button data-testid="edit-brow">Keisti</button>',
+        'item': '<div>Body</div>',
+        'aside': '<div>Notes</div>',
+      },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.find('[data-slot="record-eyebrow"] [data-testid="edit-brow"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="record-body"] [data-slot="record-next-actions"]').exists()).toBe(true);
+  });
+
   it('gives a reader an empty action bar', () => {
     const wrapper = mount(RecordPage, { props: { title: 'Senatas', entityType: 'institution' }, global: { stubs: commonStubs } });
 

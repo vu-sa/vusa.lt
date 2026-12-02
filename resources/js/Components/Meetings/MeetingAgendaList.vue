@@ -81,10 +81,18 @@
                 </span>
                 <span v-if="timeRange(item)" class="tabular-nums">{{ timeRange(item) }}</span>
                 <span v-if="voteCount(item) > 1">{{ voteCount(item) }} {{ $t('balsavimai') }}</span>
+                <span v-if="hasDescription(item)" :title="$t('Yra aprašymas')">
+                  <FileText class="size-3.5" :aria-label="$t('Yra aprašymas')" />
+                </span>
+                <span v-if="hasStudentPosition(item)" :title="$t('Yra studentų pozicija')">
+                  <MessageSquareQuote class="size-3.5" :aria-label="$t('Yra studentų pozicija')" />
+                </span>
                 <span v-if="commentsCount(item)" :title="$t('Komentarai')">
                   <span class="inline-flex items-center gap-1"><MessageSquare class="size-3.5 shrink-0" aria-hidden="true" /><span class="sr-only">{{ $t('Komentarai') }}:</span>{{ commentsCount(item) }}</span>
                 </span>
-                <span v-if="hasNotes(item)"><NotebookPen class="size-3.5" :aria-label="$t('Yra pastabų')" /></span>
+                <span v-if="hasNotes(item)" :title="$t('Yra pastabų')">
+                  <NotebookPen class="size-3.5" :aria-label="$t('Yra pastabų')" />
+                </span>
               </span>
             </span>
           </component>
@@ -98,7 +106,7 @@
 import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowDownUp, CircleDashed, ClipboardPaste, ListOrdered, MessageSquare, NotebookPen, Pencil, Plus, Save, Users } from '@lucide/vue';
+import { ArrowDownUp, CircleDashed, ClipboardPaste, FileText, ListOrdered, MessageSquare, MessageSquareQuote, NotebookPen, Pencil, Plus, Save, Users } from '@lucide/vue';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
@@ -138,6 +146,8 @@ interface FullAgendaListItem {
   votes: AgendaStatusItem['votes'];
   comments_count: number;
   has_notes: boolean;
+  has_description?: boolean;
+  has_student_position?: boolean;
   can: { update: boolean; delete: boolean };
 }
 
@@ -184,6 +194,8 @@ const statusOf = (item: FullAgendaListItem) =>
 const voteCount = (item: AgendaListItem) => item.is_redacted ? 0 : (item.votes?.length ?? 0);
 const commentsCount = (item: AgendaListItem) => item.is_redacted ? 0 : item.comments_count;
 const hasNotes = (item: AgendaListItem) => !item.is_redacted && item.has_notes;
+const hasDescription = (item: AgendaListItem) => !item.is_redacted && Boolean(item.has_description);
+const hasStudentPosition = (item: AgendaListItem) => !item.is_redacted && Boolean(item.has_student_position);
 
 const timeRange = (item: AgendaListItem) => {
   if (item.is_redacted) return '';

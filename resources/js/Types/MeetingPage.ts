@@ -62,6 +62,8 @@ export interface FullAgendaItem {
   votes: MeetingVote[];
   comments_count: number;
   has_notes: boolean;
+  has_description?: boolean;
+  has_student_position?: boolean;
   can: { update: boolean; delete: boolean };
 }
 

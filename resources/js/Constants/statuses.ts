@@ -87,7 +87,7 @@ export const agendaItemStatuses: Record<AgendaItemStatus, StatusPresentation> = 
   decision_negative: status('Nepriimtas', 'danger'),
   neutral_decided: status('Neutralus sprendimas', 'neutral'),
   mixed: status('Skirtingi rezultatai', 'info'),
-  no_vote: status('Neaptartas', 'attention'),
+  no_vote: status('Nėra balsavimo rezultato', 'attention'),
   deferred: status('Atidėtas', 'neutral'),
   informational: status('Aptarimas', 'info'),
   break: status('Pertrauka', 'neutral'),
