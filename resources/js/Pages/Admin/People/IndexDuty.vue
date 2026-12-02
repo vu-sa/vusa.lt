@@ -252,7 +252,7 @@ const occupancyLabel = (item: Duty) => {
   if (count === 0) return isInactive(item) ? '—' : $t('Neužimta');
   return $tChoice('dutiables.members_count', count, { count: String(count) });
 };
-const secondaryRowFacts = (item: Duty) => [item.email, item.types?.map(type => titleOf(type.title)).join(', ')].filter(Boolean);
+const secondaryRowFacts = (item: Duty): string[] => [item.email, item.types?.map(type => titleOf(type.title)).join(', ')].filter((fact): fact is string => Boolean(fact));
 const dutyKey = (duty: Duty) => String(duty.id);
 const titleOf = (value: Translation | string | null | undefined) => getTranslatedValue(value, undefined, '—');
 const title = (duty: Duty) => titleOf(duty.name);

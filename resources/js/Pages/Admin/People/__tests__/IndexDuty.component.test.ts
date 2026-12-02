@@ -142,7 +142,7 @@ describe('IndexDuty', () => {
   it('marks inactive duties, filters their status, and edits status only in the preview', () => {
     const item = { ...duty('d1', 'Koordinatorius'), is_active: false, can_update: true };
     const wrapper = mount(IndexDuty, {
-      props: { duties: { data: [item], meta: { total: 1, per_page: 20, current_page: 1, last_page: 1 } }, dutyTypes: [] },
+      props: { duties: { data: [item as never], meta: { total: 1, per_page: 20, current_page: 1, last_page: 1 } }, dutyTypes: [] },
       global: { stubs: { ...commonStubs, MergeRecordsDialog, ConfirmDialog: true, CollectionActivityStatus: true, CollectionPage: {
         name: 'CollectionPage',
         props: ['source', 'rowActions', 'columns', 'rowMuted'],
@@ -221,7 +221,7 @@ describe('IndexDuty', () => {
 
     const wrapper = mount(IndexDuty, {
       props: {
-        duties: { data: [occupied, vacant, inactiveVacant], meta: { total: 3, per_page: 20, current_page: 1, last_page: 1 } },
+        duties: { data: [occupied as never, vacant as never, inactiveVacant as never], meta: { total: 3, per_page: 20, current_page: 1, last_page: 1 } },
         dutyTypes: [],
       },
       global: { stubs: { ...commonStubs, MergeRecordsDialog, ConfirmDialog: true, CollectionActivityStatus: true, CollectionPage: {

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 2058,
+  "total": 2053,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -668,8 +668,6 @@
     "resources/js/Components/RichContent/__tests__/newBlockTypes.component.test.ts | TS2322 | Type '{ type: string; json_content: { icon: string; badge: string; title: string; description: { type: string; content: { type: string; content: { type: string; text: string; }[]; }[]; }; imageSrc: string; imageAlt: string; imageLeft: boolean; decorations: never[]; }[]; options: { ...; }; }' is not assignable to type 'CarouselSlideDeck'.": 1,
     "resources/js/Components/RichContent/__tests__/newBlockTypes.component.test.ts | TS2353 | Object literal may only specify known properties, and 'type' does not exist in type 'PhotoGalleryGrid'.": 3,
     "resources/js/Components/RichContent/bandLayout.ts | TS2741 | Property 'isSectionChild' is missing in type '{ isBand: true; tint: \"canvas\" | \"tint\"; bleeds: boolean; classes: string[]; }' but required in type 'BandResolution'.": 1,
-    "resources/js/Components/Search/AdminFacetSidebar.vue | TS2322 | Type 'LucideIcon | undefined' is not assignable to type 'LucideIcon'.": 2,
-    "resources/js/Components/Search/Facets/FacetRadioGroup.vue | TS2345 | Argument of type 'AcceptableValue' is not assignable to parameter of type 'string'.": 1,
     "resources/js/Components/Shared/AccessibilitySettings.vue | TS18048 | 'currentOption.value' is possibly 'undefined'.": 2,
     "resources/js/Components/SupportRequests/SupportRequestForm.vue | TS2322 | Type '(checked: boolean) => void' is not assignable to type '(value: boolean | \"indeterminate\") => any'.": 1,
     "resources/js/Components/SupportRequests/SupportRequestForm.vue | TS2339 | Property 'value' does not exist on type 'InertiaForm<{ support_request_type_id: string; support_request_area_id: string; visibility: string; roles: string[]; title: string; description: string; context_url: string; context: { viewport: string | undefined; browser: string | undefined; } | null; involved_users: string[]; images: File[]; deleted_media_ids: nu...'.": 14,
@@ -923,7 +921,6 @@
     "resources/js/Pages/Admin/People/EditInstitution.vue | TS18046 | 'form' is of type 'unknown'.": 1,
     "resources/js/Pages/Admin/People/EditUser.vue | TS18049 | 'props.user.pronouns' is possibly 'null' or 'undefined'.": 1,
     "resources/js/Pages/Admin/People/EditUser.vue | TS7015 | Element implicitly has an 'any' type because index expression is not of type 'number'.": 1,
-    "resources/js/Pages/Admin/People/IndexDuty.vue | TS2322 | Type 'number' is not assignable to type 'string'.": 1,
     "resources/js/Pages/Admin/People/IndexDuty.vue | TS2345 | Argument of type 'unknown[] | null | undefined' is not assignable to parameter of type 'string | Translation | null | undefined'.": 1,
     "resources/js/Pages/Admin/People/IndexInstitution.vue | TS2339 | Property 'activity_status' does not exist on type 'InstitutionRow'.": 1,
     "resources/js/Pages/Admin/People/IndexInstitution.vue | TS2367 | This comparison appears to be unintentional because the types 'boolean | undefined' and 'number' have no overlap.": 1,
@@ -942,7 +939,6 @@
     "resources/js/Pages/Admin/People/ShowUser.vue | TS2322 | Type '{ name: string; pronouns: unknown[] | null | undefined; }' is not assignable to type 'DutyNameHolder'.": 1,
     "resources/js/Pages/Admin/People/ShowUser.vue | TS2345 | Argument of type 'Omit<User, \"tenants\" | \"reservations\"> & { tenants?: Tenant[] | null | undefined; reservations?: Reservation[] | null | undefined; roles?: Role[] | null | undefined; roles_count?: number | ... 1 more ... | undefined; pivot?: Dutiable | ... 1 more ... | undefined; } & { ...; }' is not assignable to parameter of type 'DutyNameHolder | null | undefined'.": 2,
     "resources/js/Pages/Admin/People/__tests__/IndexDuty.component.test.ts | TS18048 | 'options' is possibly 'undefined'.": 1,
-    "resources/js/Pages/Admin/People/__tests__/IndexDuty.component.test.ts | TS2322 | Type '{ is_active: boolean; can_update: boolean; id: string; name: { lt: string; en: string; }; dutiables_count: number; institution: { id: string; name: { lt: string; }; }; }' is not assignable to type 'Duty'.": 1,
     "resources/js/Pages/Admin/People/__tests__/IndexDuty.component.test.ts | TS2532 | Object is possibly 'undefined'.": 2,
     "resources/js/Pages/Admin/People/__tests__/IndexDuty.component.test.ts | TS2554 | Expected 1-2 arguments, but got 0.": 1,
     "resources/js/Pages/Admin/People/__tests__/IndexDuty.component.test.ts | TS2722 | Cannot invoke an object which is possibly 'undefined'.": 1,

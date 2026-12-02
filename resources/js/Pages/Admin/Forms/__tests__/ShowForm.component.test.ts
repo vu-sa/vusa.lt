@@ -10,7 +10,7 @@ vi.mock('@inertiajs/vue3', () => ({
   Link: defineComponent({
     props: { href: { type: String, default: '' } },
     render() {
-      return h('a', { href: this.href, 'data-inertia-link': 'true' }, this.$slots.default?.());
+      return h('a', { 'href': this.href, 'data-inertia-link': 'true' }, this.$slots.default?.());
     },
   }),
   router: { delete: vi.fn(), get: vi.fn(), post: vi.fn(), push: vi.fn() },
