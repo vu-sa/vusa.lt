@@ -282,7 +282,7 @@ Kai viskas gerai, ženkliuko dažniausiai nėra – rodoma tik tai, į ką verta
 
 ### Įrašo puslapis {#iraso-puslapis}
 
-<ChangelogNote date="2026-12-01" title="Veiksmai vienoje vietoje">
+<ChangelogNote date="2026-12-02" title="Veiksmai vienoje vietoje">
 
 Įrašo (posėdžio, institucijos, pareigybės ir kt.) puslapyje visi **veiksmai** yra vienoje vietoje. Mygtukai
 rodomi dešinėje nuo pavadinimo, jei telpa vienoje eilėje ir pavadinimui lieka pakankamai vietos.
