@@ -80,7 +80,6 @@ const showEverything = async () => {
 };
 
 const ganttRowsLoad = vi.fn();
-const historyLoad = vi.fn();
 
 vi.mock('@/Pages/Admin/Dashboard/Composables/useTenantTimelineData', () => ({
   useTenantTimelineData: (routeName?: string) => {
@@ -126,22 +125,6 @@ vi.mock('@/Pages/Admin/Dashboard/Composables/useTenantMeetings', () => ({
   }),
 }));
 
-vi.mock('@/Pages/Admin/Dashboard/Composables/useTenantStatusHistory', () => ({
-  useTenantStatusHistory: () => ({
-    data: ref([
-      { date: '2026-06-01', all: 5, needs_attention: 4, overdue: 4, approaching: 0, no_activity: 0, recent_check_in: 0, current: 1 },
-      { date: '2026-08-30', all: 5, needs_attention: 2, overdue: 2, approaching: 0, no_activity: 0, recent_check_in: 0, current: 3 },
-    ]),
-    isFetching: ref(false),
-    loaded: ref(true),
-    error: ref(null),
-    pending: ref(false),
-    missingDates: ref([]),
-    baselineDate: ref(null),
-    load: historyLoad,
-  }),
-}));
-
 const tenantOpenTasks = ref<{ total: number } | null>({ total: 4 });
 
 const repMetrics = ref<unknown>({
@@ -182,7 +165,6 @@ const stubs = {
   TimelineGanttSkeleton: marker('timeline-skeleton'),
   MultiSelect: marker('institution-type-picker'),
   TenantScopeSelector: { name: 'TenantScopeSelector', props: ['tenants', 'label'], template: '<div data-testid="tenant-scope-selector" />' },
-  InstitutionStatusTrendChart: marker('trend-chart'),
   AddCheckInDialog: marker('check-in'),
   WorkspaceSectionTiles: marker('section-tiles'),
 };
@@ -221,12 +203,11 @@ afterEach(() => {
 });
 
 describe('primary section', () => {
-  it('shows the attention section and chart without a number strip', () => {
+  it('shows the attention section without a number strip', () => {
     wrapper = createWrapper();
 
     expect(wrapper.find('[data-slot="overview-numbers"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="attention"]').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="trend-chart"]').exists()).toBe(true);
   });
 
   it('shows a loading placeholder before the attention list arrives', () => {
@@ -271,13 +252,13 @@ describe('attention list', () => {
 });
 
 describe('upper section', () => {
-  it('show a permanent trend beside the attention list with equal width', () => {
+  it('sends the trend and term numbers to Statistika instead of drawing them here', () => {
     wrapper = createWrapper();
 
     const section = wrapper.get('[data-slot="atstovavimas-tenant-primary-section"]');
-    expect(section.find('[data-testid="trend-chart"]').exists()).toBe(true);
-    expect(section.classes()).toContain('lg:grid-cols-2');
-    expect(wrapper.find('[data-testid=chart-summary]').exists()).toBe(false);
+    expect(section.find('[data-testid="trend-chart"]').exists()).toBe(false);
+    const link = wrapper.get('[data-slot="atstovavimas-statistics-link"]');
+    expect(link.get('a').attributes('href')).toContain('dashboard.atstovavimas.statistika');
   });
 
   it('links to Atstovai without representative counts', () => {
@@ -312,7 +293,7 @@ describe('scopes', () => {
     expect(selector.props('label')).toBe('visak.tenant_scope.stats_label');
   });
 
-  it('scopes global readers by type across units and carries the choice into history and the institutions link', async () => {
+  it('scopes global readers by type across units and carries the choice into the institutions link', async () => {
     wrapper = createWrapper(true, managed, true);
 
     expect(wrapper.find('[data-testid="tenant-scope-selector"]').exists()).toBe(false);
@@ -322,7 +303,6 @@ describe('scopes', () => {
     const list = wrapper.getComponent({ name: 'InstitutionsNeedingAttention' });
     expect((list.props('institutions') as Array<{ id: string }>).map(institution => institution.id)).toEqual(['7', '6', '5', '4', '3', '2']);
     expect(list.props('href')).toBe('/mano/institutions?attention=1&attention_tenants=1%2C2&attention_types=12');
-    expect(historyLoad).toHaveBeenLastCalledWith(['1', '2'], 90, false, ['12']);
   });
 
   it('gives a viewer who manages no padalinys only the timeline', async () => {

@@ -44,25 +44,17 @@
           @ask="askAboutActivity"
         />
       </div>
-      <OverviewSection :title="$t('visak.overview.trend.title')" :icon="ChartArea" variant="home" class="min-w-0">
+      <div class="flex flex-col gap-2 self-start border-t border-border pt-3 lg:border-t-0 lg:pt-0">
         <p v-if="countedScopes.length" class="text-xs text-muted-foreground" data-testid="counted-scopes-note">
           {{ $t('visak.tenant_overview.counted_scopes', { scopes: countedScopes.join(', ') }) }}
         </p>
-        <InstitutionStatusTrendChart
-          :data="statusHistory.data.value ?? []"
-          :missing-dates="statusHistory.missingDates.value"
-          :days="historyDays"
-          :loading="statusHistory.isFetching.value"
-          :baseline-date="statusHistory.baselineDate.value"
-          @update:days="historyDays = $event"
-        />
-        <p v-if="statusHistory.pending.value" class="mt-2 text-sm text-muted-foreground" role="status">
-          {{ $t('metrics.history.pending') }}
+        <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm" data-slot="atstovavimas-statistics-link">
+          <span class="text-muted-foreground">{{ $t('visak.statistics.padaliniai_link.summary') }}</span>
+          <Link :href="route('dashboard.atstovavimas.statistika', { tenant_ids: statsTenantIds })" class="font-medium text-foreground underline underline-offset-4">
+            {{ $t('visak.statistics.padaliniai_link.open') }}
+          </Link>
         </p>
-        <p v-if="statusHistory.error.value" class="mt-2 text-sm text-status-danger" role="alert">
-          {{ $t('metrics.history.error') }}
-        </p>
-      </OverviewSection>
+      </div>
     </div>
 
     <!-- The timeline is a workbench: it renders only once it is near the viewport, and never on a phone. -->
@@ -131,7 +123,6 @@
 
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { ChartArea } from '@lucide/vue';
 import { useIntersectionObserver, useMediaQuery } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -145,12 +136,10 @@ import InstitutionsNeedingAttention from '@/Components/Home/InstitutionsNeedingA
 import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { InstitutionScope } from '@/Types/enums';
-import { OverviewSection } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { MultiSelect } from '@/Components/ui/multi-select';
 
 import InstitutionAttentionSkeleton from './Components/InstitutionAttentionSkeleton.vue';
-import InstitutionStatusTrendChart from './Components/InstitutionStatusTrendChart.vue';
 import TenantScopeSelector from './Components/TenantScopeSelector.vue';
 import TenantTimelineSection from './Components/TenantTimelineSection.vue';
 import TimelineGanttSkeleton from './Components/TimelineGanttSkeleton.vue';
@@ -159,7 +148,6 @@ import { useGanttChartData } from './Composables/useGanttChartData';
 import { provideTimelineFilters } from './Composables/useTimelineFilters';
 import { useTenantMeetings } from './Composables/useTenantMeetings';
 import { useRowMembers } from './Composables/useRowMembers';
-import { useTenantStatusHistory } from './Composables/useTenantStatusHistory';
 import { useTenantTimelineData } from './Composables/useTenantTimelineData';
 import type { AtstovavimasInstitution, AtstovavimasTenant, GanttActivityRequest } from './types';
 
@@ -268,19 +256,6 @@ function askAboutActivity(institutions: InstitutionActivityInsight[]): void {
 function onCreateMeeting(payload: { institution_id: string | number; suggestedAt: Date }): void {
   actions.onGapCreateMeeting({ ...payload, institutionName: tenantInstitutionNames.value[String(payload.institution_id)] });
 }
-
-// --- The trend chart --------------------------------------------------------------------------
-
-const historyDays = ref(90);
-const statusHistory = useTenantStatusHistory();
-
-watch(
-  [statsTenantIds, historyDays, typeIds],
-  ([tenantIds, days, selectedTypeIds]) => {
-    if (tenantIds.length > 0) void statusHistory.load(tenantIds, days, false, selectedTypeIds);
-  },
-  { immediate: true },
-);
 
 // --- The timeline workbench -------------------------------------------------------------------
 
@@ -399,7 +374,6 @@ function refreshDashboard(): void {
     ganttRows.load(timelineFilters.selectedTenantForGantt.value, true);
     ganttActivityRequests.load(timelineFilters.selectedTenantForGantt.value, true);
   }
-  void statusHistory.load(statsTenantIds.value, historyDays.value, true, typeIds.value);
   if (readyTenantKey.value) {
     tenantMeetings.refresh();
     void rowMembers.load(ganttTenantIds.value, true);
