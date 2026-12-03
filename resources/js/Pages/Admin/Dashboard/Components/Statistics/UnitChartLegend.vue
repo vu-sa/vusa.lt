@@ -12,7 +12,10 @@
       {{ $t('visak.statistics.square.summed') }}
     </li>
     <li class="inline-flex items-center gap-1.5">
-      <span class="size-3 border-2 border-dashed border-foreground/70" aria-hidden="true" />
+      <!-- The chart's own dash: a CSS dashed border on a 12px box reads as solid. -->
+      <svg class="size-3.5" viewBox="0 0 14 14" aria-hidden="true">
+        <rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke-width="1.5" stroke-dasharray="3 2" class="stroke-foreground/70" />
+      </svg>
       {{ $t('visak.statistics.vacancy.unstaffed') }}
     </li>
     <li class="inline-flex items-center gap-1.5">

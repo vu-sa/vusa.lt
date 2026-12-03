@@ -14,9 +14,9 @@
         <text
           v-for="(column, index) in columns"
           :key="column.id ?? 'other'"
-          :transform="`rotate(-40, ${columnX(index) + CELL / 2}, ${HEADER - 10})`"
+          :transform="`rotate(-40, ${columnX(index) + CELL / 2}, ${header - 10})`"
           :x="columnX(index) + CELL / 2"
-          :y="HEADER - 10"
+          :y="header - 10"
           class="fill-muted-foreground text-[12px]"
         >
           {{ column.title }}
@@ -25,7 +25,7 @@
           v-for="(heading, index) in figureHeadings"
           :key="heading"
           :x="figureX(index) + FIGURE - 8"
-          :y="HEADER - 10"
+          :y="header - 10"
           text-anchor="end"
           class="fill-muted-foreground text-[12px]"
         >
@@ -36,7 +36,7 @@
       <g
         v-for="(row, rowIndex) in rows"
         :key="row.tenant.id"
-        :transform="`translate(0, ${HEADER + rowIndex * CELL})`"
+        :transform="`translate(0, ${header + rowIndex * CELL})`"
         :data-tenant="row.tenant.id"
       >
         <line :x1="0" :x2="layout.width" :y1="0" :y2="0" class="stroke-border" />
@@ -67,7 +67,7 @@
         </text>
       </g>
 
-      <g :transform="`translate(0, ${HEADER + rows.length * CELL})`" data-slot="grid-totals">
+      <g :transform="`translate(0, ${header + rows.length * CELL})`" data-slot="grid-totals">
         <line :x1="0" :x2="layout.width" :y1="0" :y2="0" class="stroke-foreground/40" />
         <text :x="0" :y="CELL / 2" dominant-baseline="central" class="fill-foreground text-[13px] font-semibold">
           {{ $t('visak.statistics.total') }}
@@ -123,8 +123,14 @@ const props = defineProps<{
 const LABEL = 96;
 const CELL = 44;
 const SQUARE = 34;
-const HEADER = 150;
 const FIGURE = 104;
+
+/** Room for the longest rotated type title, so a filtered grid doesn't float under an empty band. */
+const header = computed(() => {
+  const longest = Math.max(0, ...props.columns.map(column => column.title.length));
+
+  return Math.min(170, Math.max(44, Math.ceil(longest * 6.2 * Math.sin(Math.PI * 40 / 180)) + 28));
+});
 
 const figureKeys = ['meetings', 'unrepresented', 'vacant', 'active'] as const;
 const figureHeadings = computed(() => [
@@ -170,7 +176,7 @@ const totalFigures = computed(() => [
 
 const layout = computed(() => ({
   width: figureX(figureKeys.length),
-  height: HEADER + (rows.value.length + 1) * CELL,
+  height: header.value + (rows.value.length + 1) * CELL,
 }));
 
 defineExpose({ svg: svgRef });
