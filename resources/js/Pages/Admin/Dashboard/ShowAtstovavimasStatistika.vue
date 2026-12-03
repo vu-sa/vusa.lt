@@ -93,7 +93,7 @@
               <StatsBarChart :data="meetingsByType" :label="$t('visak.statistics.meetings_by_type')" />
             </OverviewChart>
           </OverviewSection>
-          <OverviewSection :title="$t('visak.statistics.representatives_title')" :icon="Users" class="min-w-0">
+          <OverviewSection id="representative-statistics" :title="$t('visak.statistics.representatives_title')" :icon="Users" class="min-w-0">
             <OverviewChart :summary="representativesSummary(statistics.totals.representatives)">
               <StatsBarChart :data="representativeBars(statistics.totals.representatives)" :label="$t('visak.statistics.representatives_title')" />
             </OverviewChart>
@@ -290,7 +290,7 @@ const numbers = computed<OverviewNumberItem[]>(() => {
   return [
     { key: 'meetings', label: $t('visak.statistics.numbers.meetings'), value: totals.meetings_count, href: route('meetings.index') },
     { key: 'institutions', label: $t('visak.statistics.numbers.institutions_met', { total: String(totals.institutions_total) }), value: totals.met, href: route('institutions.index') },
-    { key: 'active', label: $t('visak.statistics.numbers.active_30', { total: String(totals.representatives.total) }), value: totals.representatives.active_last_30_days, href: route('representatives.index') },
+    { key: 'active', label: $t('visak.statistics.numbers.active_30', { total: String(totals.representatives.total) }), value: totals.representatives.active_last_30_days, href: '#representative-statistics' },
     { key: 'vacant', label: $t('visak.statistics.numbers.vacant', { total: String(totals.duties_total) }), value: totals.duties_vacant, href: route('duties.index', { data_quality: 'vacant' }), tone: 'attention' },
   ];
 });

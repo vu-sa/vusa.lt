@@ -55,14 +55,14 @@ class AtstovavimasDashboardService
      *   representative_activity: array<string, mixed>
      * }
      */
-    public function tenantTimeline(User $actor, array $tenantIds): array
+    public function tenantTimeline(User $actor, array $tenantIds, array $typeIds = []): array
     {
-        $rows = $this->tenantInstitutionRows($actor, $tenantIds);
+        $rows = $this->tenantInstitutionRows($actor, $tenantIds, $typeIds);
 
         return [
             'institutions' => $rows->all(),
             'institution_summary' => $this->institutionSummary($rows->where('in_summary', true)),
-            'representative_activity' => $this->representativeActivitySummary($tenantIds),
+            'representative_activity' => $this->representativeActivitySummary($tenantIds, $typeIds),
         ];
     }
 
@@ -596,11 +596,11 @@ class AtstovavimasDashboardService
      * @param  list<int>  $tenantIds
      * @return array{stats: array<string, int>}
      */
-    private function representativeActivitySummary(array $tenantIds): array
+    private function representativeActivitySummary(array $tenantIds, array $typeIds): array
     {
         $now = CarbonImmutable::now();
         $aggregate = RepStatisticsScope::aggregateRepresentativeActivity(
-            RepStatisticsScope::representatives($tenantIds, $now)->toBase(),
+            RepStatisticsScope::representatives($tenantIds, $now, $typeIds)->toBase(),
             $now,
         )->first();
 

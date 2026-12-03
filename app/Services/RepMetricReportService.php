@@ -39,17 +39,17 @@ class RepMetricReportService
     }
 
     /** @param list<int>|null $tenantIds */
-    public function report(?array $tenantIds = null): array
+    public function report(?array $tenantIds = null, array $typeIds = []): array
     {
         $now = CarbonImmutable::now('Europe/Vilnius');
         $current = $this->currentCadence();
         $baseline = $this->baselineCadence();
-        $measurement = $current ? GetRepOutcomeMetrics::forPeriod($this->boundary($current->start_date->toDateString()), $now, $tenantIds) : [];
+        $measurement = $current ? GetRepOutcomeMetrics::forPeriod($this->boundary($current->start_date->toDateString()), $now, $tenantIds, $typeIds) : [];
         $trendSince = $current && $now->subDays(self::TREND_DAYS)->startOfDay()->gt($this->boundary($current->start_date->toDateString()))
             ? $now->subDays(self::TREND_DAYS)->startOfDay()
             : null;
-        $earlier = $current && $trendSince ? $this->earlierMeasurement($current, $trendSince, $tenantIds) : [];
-        $reference = $baseline ? $this->baselineMeasurement($baseline, $tenantIds) : [];
+        $earlier = $current && $trendSince ? $this->earlierMeasurement($current, $trendSince, $tenantIds, $typeIds) : [];
+        $reference = $baseline ? $this->baselineMeasurement($baseline, $tenantIds, $typeIds) : [];
 
         return [
             'measuredAt' => $now->toIso8601String(),
@@ -77,14 +77,14 @@ class RepMetricReportService
      *
      * @param  list<int>|null  $tenantIds
      */
-    private function baselineMeasurement(Cadence $baseline, ?array $tenantIds): array
+    private function baselineMeasurement(Cadence $baseline, ?array $tenantIds, array $typeIds): array
     {
         $from = $baseline->start_date->toDateString();
         $until = $baseline->end_date->toDateString();
 
         return RepStatisticsCache::remember(
-            "baseline:{$baseline->id}:{$from}:{$until}:".implode(',', $tenantIds ?? []),
-            fn (): array => GetRepOutcomeMetrics::forPeriod($this->boundary($from), $this->boundary($until)->addDay(), $tenantIds),
+            "baseline:{$baseline->id}:{$from}:{$until}:".implode(',', $tenantIds ?? []).':'.implode(',', $typeIds),
+            fn (): array => GetRepOutcomeMetrics::forPeriod($this->boundary($from), $this->boundary($until)->addDay(), $tenantIds, $typeIds),
             tenantIds: $tenantIds,
             ttl: 3600,
         );
@@ -96,13 +96,13 @@ class RepMetricReportService
      *
      * @param  list<int>|null  $tenantIds
      */
-    private function earlierMeasurement(Cadence $current, CarbonImmutable $trendSince, ?array $tenantIds): array
+    private function earlierMeasurement(Cadence $current, CarbonImmutable $trendSince, ?array $tenantIds, array $typeIds): array
     {
         $from = $current->start_date->toDateString();
 
         return RepStatisticsCache::remember(
-            "trend:{$current->id}:{$from}:{$trendSince->toDateString()}:".implode(',', $tenantIds ?? []),
-            fn (): array => GetRepOutcomeMetrics::forPeriod($this->boundary($from), $trendSince->addDay(), $tenantIds),
+            "trend:{$current->id}:{$from}:{$trendSince->toDateString()}:".implode(',', $tenantIds ?? []).':'.implode(',', $typeIds),
+            fn (): array => GetRepOutcomeMetrics::forPeriod($this->boundary($from), $trendSince->addDay(), $tenantIds, $typeIds),
             tenantIds: $tenantIds,
         );
     }

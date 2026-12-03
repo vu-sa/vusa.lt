@@ -100,8 +100,7 @@ it('shows the padalinys overview and its statistics trend to a coordinator', fun
     docsScreenshot($page, 'visak-padaliniai');
     docsScreenshot($page, 'v3-ask-representatives', highlights: ['[data-slot=institutions-needing-attention-ask]']);
 
-    $page->click('[data-slot=atstovavimas-statistics-link] a')
-        ->assertPathIs('/mano/dashboard/atstovavimas/statistika');
+    navigateTo($page, route('dashboard.atstovavimas.statistika', absolute: false));
     waitForInertiaRender($page, '[data-slot=institution-trend-plot][aria-busy=false]');
     expectNoRawVisakKeys($page);
 
@@ -134,14 +133,14 @@ it('shows the padalinys overview and its statistics trend to a coordinator', fun
     $page->assertNoJavaScriptErrors();
 });
 
-it('shows the aggregate Atstovai dashboard on phone and desktop', function (): void {
-    $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::COORDINATOR_EMAIL), '/mano/dashboard/atstovavimas/atstovai');
-    waitForInertiaRender($page, '[data-slot=representative-activity]');
+it('fits the Padaliniai representative indicators on phone, tablet and desktop', function (): void {
+    $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::COORDINATOR_EMAIL), '/mano/dashboard/atstovavimas/padaliniai');
+    waitForInertiaRender($page, '[data-slot=representative-share-bar]');
 
     expectNoRawVisakKeys($page);
     expectVisakPageFits($page, 'representative-activity');
     $page->resize(1440, 1200);
-    docsScreenshot($page, 'visak-atstovai');
+    docsScreenshot($page, 'visak-atstovu-aktyvumas', selector: '[data-slot=representative-activity]');
 
     $page->script("document.querySelector('[data-slot=representative-metrics]').scrollIntoView()");
     waitForInertiaRender($page, '[data-testid=tenant-rep-metrics-table]');

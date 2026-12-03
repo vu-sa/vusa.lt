@@ -1,9 +1,6 @@
 <?php
 
 return [
-    'title' => 'Atstovai',
-    'lead' => 'Atstovų aktyvumo ir atstovavimo rodiklių suvestinė.',
-    'tenant_scope_description' => 'Taikoma visam puslapiui. Tavo koordinuojami atstovai rodomi visada.',
     'attention' => [
         'title' => 'Kam reikia tavo dėmesio',
         'empty' => 'Šiuo metu nė vienam atstovui tavo dėmesio nereikia.',
@@ -29,7 +26,6 @@ return [
         'month' => 'Per 30 d.',
         'stale' => 'Seniau',
         'never' => 'Niekada',
-        'own_work' => ':count iš :total patys užfiksavo bent vieną savo institucijos posėdį per 90 d.',
     ],
     'onboarding' => [
         'title' => 'Įsivedimas',
@@ -86,9 +82,5 @@ return [
         'next_meeting' => 'Kitas posėdis :date',
         'no_meetings' => 'Posėdžių dar neužfiksuota',
         'path_progress' => 'Būtini :essentialDone/:essentialTotal · Iš viso :allDone/:allTotal',
-    ],
-    'padaliniai_link' => [
-        'summary' => ':active iš :total atstovų aktyvūs per 30 d.',
-        'open' => 'Atstovai',
     ],
 ];

@@ -6,6 +6,7 @@ use App\Actions\ActivityRequests\GetOpenActivityRequestSpans;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\AtstovavimasGanttMembersRequest;
 use App\Http\Requests\Api\Admin\AtstovavimasGanttRequest;
+use App\Http\Requests\Api\Admin\AtstovavimasInstitutionScopeRequest;
 use App\Http\Requests\Api\Admin\AtstovavimasMeetingAgendaRequest;
 use App\Http\Requests\Api\Admin\AtstovavimasMeetingsRequest;
 use App\Http\Requests\Api\Admin\AtstovavimasStatusHistoryRequest;
@@ -29,13 +30,16 @@ class AtstovavimasApiController extends ApiController
         private readonly AtstovavimasSettings $settings,
     ) {}
 
-    public function timeline(AtstovavimasTenantRequest $request): JsonResponse
+    public function timeline(AtstovavimasInstitutionScopeRequest $request): JsonResponse
     {
         $user = $this->requireAuth($request);
-        $tenantIds = $this->authorizedTenantIds($request->validated('tenant_ids'), $user);
+        $tenantIds = $request->tenantIds();
+        $typeIds = $request->institutionTypeIds();
+        $this->settings->authorizeInstitutionSelection($user, $tenantIds, $typeIds !== []);
+        sort($tenantIds);
 
         return $this->jsonSuccess(
-            $this->rememberVisak('timeline', $tenantIds->sort()->implode(','), $request->boolean('refresh'), fn () => $this->dashboardService->tenantTimeline($user, $tenantIds->all()), 'activity-status-v5', $tenantIds->all())
+            $this->rememberVisak('timeline', implode(',', $tenantIds).':'.implode(',', $typeIds), $request->boolean('refresh'), fn () => $this->dashboardService->tenantTimeline($user, $tenantIds, $typeIds), 'activity-status-v5', $tenantIds)
         );
     }
 
@@ -75,10 +79,9 @@ class AtstovavimasApiController extends ApiController
     {
         $user = $this->requireAuth($request);
         $tenantIds = $request->tenantIds();
-        $typeIds = array_map(intval(...), $request->validated('institution_type_ids', []));
+        $typeIds = $request->institutionTypeIds();
         $this->settings->authorizeInstitutionSelection($user, $tenantIds, $typeIds !== []);
         sort($tenantIds);
-        sort($typeIds);
         $days = (int) $request->validated('days', 90);
         $refresh = $request->boolean('refresh');
 
@@ -87,19 +90,22 @@ class AtstovavimasApiController extends ApiController
             : $snapshots->historyForTypes($tenantIds, $typeIds, $days, $refresh));
     }
 
-    public function repMetrics(AtstovavimasTenantRequest $request): JsonResponse
+    public function repMetrics(AtstovavimasInstitutionScopeRequest $request): JsonResponse
     {
         $user = $this->requireAuth($request);
-        $tenantIds = $this->authorizedTenantIds($request->validated('tenant_ids'), $user);
+        $tenantIds = $request->tenantIds();
+        $typeIds = $request->institutionTypeIds();
+        $this->settings->authorizeInstitutionSelection($user, $tenantIds, $typeIds !== []);
+        sort($tenantIds);
 
         return $this->jsonSuccess(
             $this->rememberVisak(
                 'rep_metrics',
-                $tenantIds->sort()->implode(','),
+                implode(',', $tenantIds).':'.implode(',', $typeIds),
                 $request->boolean('refresh'),
-                fn () => $this->repMetricsFor($tenantIds->map(fn ($id): int => (int) $id)->values()->all()),
+                fn () => app(RepMetricReportService::class)->report($tenantIds, $typeIds),
                 'cadence-outcomes-v3',
-                $tenantIds->all(),
+                $tenantIds,
             )
         );
     }
@@ -169,11 +175,6 @@ class AtstovavimasApiController extends ApiController
         return [$access, $this->accessScope($access).'|subset:'.implode(',', $ids)];
     }
 
-    private function repMetricsFor(array $tenantIds): array
-    {
-        return app(RepMetricReportService::class)->report($tenantIds);
-    }
-
     /**
      * @param  string  $scope  what the payload depends on: a tenant set, or a Gantt access map
      * @param  list<int|string>  $tenantIds  the padaliniai whose changes invalidate the entry
@@ -192,23 +193,5 @@ class AtstovavimasApiController extends ApiController
     private function accessScope(Collection $access): string
     {
         return $access->sortKeys()->map(fn (string $projection, string $institutionId) => $institutionId.'='.$projection)->implode(',');
-    }
-
-    /**
-     * @param  array<int, int|string>  $requestedTenantIds
-     * @return Collection<int, int>
-     */
-    private function authorizedTenantIds(array $requestedTenantIds, User $user): Collection
-    {
-        $tenantIds = collect($requestedTenantIds)
-            ->map(fn ($tenantId) => (int) $tenantId)
-            ->unique()
-            ->values();
-        $visibleTenantIds = $this->settings->getVisibleTenantIds($user)
-            ->map(fn ($tenantId) => (int) $tenantId);
-
-        abort_if($tenantIds->diff($visibleTenantIds)->isNotEmpty(), 403);
-
-        return $tenantIds;
     }
 }

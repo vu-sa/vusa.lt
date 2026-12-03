@@ -19,13 +19,12 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * ViSAK → Atstovai: who reps are, who needs a coordinator, and how they are doing.
+ * The representative record and its coordination access.
  *
  * @phpstan-type RepInstitution array{id: string, name: string, tenant: string|null, status: InstitutionActivityStatus|null, lastMeetingAt: string|null, nextMeetingAt: string|null}
  * @phpstan-type RepLearning array{essentialDone: int, essentialTotal: int, allDone: int, allTotal: int}
  * @phpstan-type RepAttention array{reason: string, institution: string|null}
  * @phpstan-type RepRow array{id: string, name: string, email: string, photo: string|null, institutions: list<RepInstitution>, termStart: string|null, incoming: bool, activity: LoginRecency, meetings: array{recorded: int, held: int}, learning: RepLearning|null, attention: RepAttention|null}
- * @phpstan-type RepSummary array{total: int, incoming: int, attention: int, activity: array{week: int, month: int, stale: int, never: int}, recordedOwn: int}
  */
 class RepresentativesPresenter
 {
@@ -34,13 +33,6 @@ class RepresentativesPresenter
 
     /** Essentials untouched this long into a term become a reason to reach out. */
     public const int ESSENTIALS_GRACE_DAYS = 14;
-
-    public static function canView(User $viewer): bool
-    {
-        return $viewer->isSuperAdmin()
-            || self::visibleTenantIds($viewer)->isNotEmpty()
-            || self::coordinatedInstitutionIds($viewer)->isNotEmpty();
-    }
 
     public static function canViewRep(User $viewer, User $rep): bool
     {
@@ -72,21 +64,6 @@ class RepresentativesPresenter
         return once(fn () => app(ResponsibilityResolver::class)
             ->institutionIdsFor($viewer, ResponsibilityPurpose::StudentRepCoordination)
             ->map(fn ($id): string => (string) $id)->values());
-    }
-
-    /**
-     * @param  list<int>  $tenantIds  already narrowed to the viewer's visible padaliniai
-     * @return array{summary: RepSummary}
-     */
-    public static function overview(User $viewer, array $tenantIds, string $locale): array
-    {
-        $institutionIds = ($tenantIds === [] ? collect() : RepStatisticsScope::institutions($tenantIds)->pluck('id'))
-            ->map(fn ($id): string => (string) $id)
-            ->merge($viewer->isSuperAdmin() ? [] : self::coordinatedInstitutionIds($viewer))
-            ->unique()->values();
-        $reps = self::build(self::terms($institutionIds)->get(['id', 'duty_id', 'dutiable_id', 'start_date', 'end_date']), $locale, withLearning: false);
-
-        return ['summary' => self::summary($reps)];
     }
 
     /**
@@ -257,26 +234,5 @@ class RepresentativesPresenter
         }
 
         return $counts;
-    }
-
-    /**
-     * @param  list<RepRow>  $reps
-     * @return RepSummary
-     */
-    private static function summary(array $reps): array
-    {
-        $summary = ['total' => count($reps), 'incoming' => 0, 'attention' => 0, 'activity' => ['week' => 0, 'month' => 0, 'stale' => 0, 'never' => 0], 'recordedOwn' => 0];
-        foreach ($reps as $rep) {
-            if ($rep['incoming']) {
-                $summary['incoming']++;
-
-                continue;
-            }
-            $summary['activity'][$rep['activity']->value]++;
-            $summary['attention'] += (int) ($rep['attention'] !== null);
-            $summary['recordedOwn'] += (int) ($rep['meetings']['recorded'] > 0);
-        }
-
-        return $summary;
     }
 }
