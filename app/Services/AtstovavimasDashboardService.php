@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\InstitutionActivityStatus;
-use App\Enums\ResponsibilityPurpose;
 use App\Enums\TenantType;
 use App\Jobs\ReconstructInstitutionStatusHistory;
 use App\Models\Institution;
@@ -599,18 +598,11 @@ class AtstovavimasDashboardService
      */
     private function representativeActivitySummary(array $tenantIds): array
     {
-        $query = $this->representativeQuery($tenantIds);
-        $today = now()->startOfDay();
-        $sevenDaysAgo = now()->subDays(7);
-        $thirtyDaysAgo = now()->subDays(30);
-
-        $aggregate = (clone $query)->toBase()
-            ->selectRaw('COUNT(*) as total')
-            ->selectRaw('SUM(CASE WHEN last_action >= ? THEN 1 ELSE 0 END) as active_today', [$today])
-            ->selectRaw('SUM(CASE WHEN last_action >= ? THEN 1 ELSE 0 END) as active_last_7_days', [$sevenDaysAgo])
-            ->selectRaw('SUM(CASE WHEN last_action >= ? THEN 1 ELSE 0 END) as active_last_30_days', [$thirtyDaysAgo])
-            ->selectRaw('SUM(CASE WHEN last_action IS NULL THEN 1 ELSE 0 END) as never_logged_in')
-            ->first();
+        $now = CarbonImmutable::now();
+        $aggregate = RepStatisticsScope::aggregateRepresentativeActivity(
+            RepStatisticsScope::representatives($tenantIds, $now)->toBase(),
+            $now,
+        )->first();
 
         return [
             'stats' => [
@@ -621,19 +613,6 @@ class AtstovavimasDashboardService
                 'neverLoggedIn' => (int) data_get($aggregate, 'never_logged_in', 0),
             ],
         ];
-    }
-
-    /**
-     * @param  list<int>  $tenantIds
-     * @return Builder<User>
-     */
-    private function representativeQuery(array $tenantIds): Builder
-    {
-        return User::query()
-            ->whereHas('current_duties', fn (Builder $query) => $query
-                ->where('duties.is_active', true)
-                ->holdingPurpose(ResponsibilityPurpose::StudentRepresentation)
-                ->whereIn('institution_id', RepStatisticsScope::institutions($tenantIds)->select('institutions.id')));
     }
 
     private function activityCategory(?CarbonInterface $lastAction): string

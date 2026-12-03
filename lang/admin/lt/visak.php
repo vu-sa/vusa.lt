@@ -247,4 +247,34 @@ return [
         'spotlight_title' => 'Paklausk atstovų vienu laišku',
         'spotlight_body' => 'Atstovai gaus laišką „Ar vyko posėdis?“ ir atsakys vienu paspaudimu, net neprisijungę. Atsakymai užfiksuojami automatiškai.',
     ],
+    'statistics' => [
+        'last_12_months' => 'Paskutiniai 12 mėnesių',
+        'states' => [
+            'met' => 'Posėdžių buvo',
+            'declared_none' => 'Posėdžių nebuvo',
+            'no_info' => 'Nesupildyta',
+        ],
+        'export' => [
+            'no_data' => 'n/a',
+            'sheets' => [
+                'by_type' => 'Pagal tipą',
+                'institutions' => 'Institucijos',
+                'representatives' => 'Atstovai',
+            ],
+            'columns' => [
+                'tenant' => 'Padalinys',
+                'type' => 'Institucijos tipas',
+                'institution' => 'Institucija',
+                'state' => 'Būsena',
+                'meetings_count' => 'Posėdžių skaičius',
+                'active_representatives' => 'Aktyvių atstovų',
+                'duties_total' => 'Pareigybių',
+                'duties_vacant' => 'Neužimtų pareigybių',
+                'total' => 'Iš viso',
+                'active_last_30_days' => 'Aktyvūs per 30 d.',
+                'active_last_7_days' => 'Aktyvūs per 7 d.',
+                'never_logged_in' => 'Niekada neprisijungę',
+            ],
+        ],
+    ],
 ];

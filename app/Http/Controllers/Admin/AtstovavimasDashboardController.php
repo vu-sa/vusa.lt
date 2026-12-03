@@ -7,10 +7,13 @@ use App\Actions\GetFollowedInstitutions;
 use App\Actions\GetInstitutionIdsUserServes;
 use App\Actions\GetUpcomingMeetingsForUser;
 use App\Actions\GetUserCoordinators;
+use App\Actions\Visak\GetTenantMeetingStatistics;
 use App\Enums\InstitutionScope;
 use App\Enums\TenantType;
+use App\Exports\TenantStatisticsExport;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\ShowAtstovavimasDashboardRequest;
+use App\Http\Requests\Visak\TenantStatisticsRequest;
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\Meeting;
@@ -20,6 +23,7 @@ use App\Models\User;
 use App\Services\Institutions\AtstovavimasInstitutionPresenter;
 use App\Services\Institutions\InstitutionQueries;
 use App\Services\Meetings\GanttTimelineBounds;
+use App\Services\Visak\TenantStatisticsPresenter;
 use App\Settings\AtstovavimasSettings;
 use App\Settings\RepMetricSettings;
 use Illuminate\Http\RedirectResponse;
@@ -29,6 +33,7 @@ use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AtstovavimasDashboardController extends AdminController
 {
@@ -129,6 +134,38 @@ class AtstovavimasDashboardController extends AdminController
                 app(RepMetricSettings::class)->countedInstitutionScopes(),
             ),
         ]);
+    }
+
+    #[Authorize('viewAny', Meeting::class)]
+    public function statistika(TenantStatisticsRequest $request): Response
+    {
+        /** @var User $actor */
+        $actor = $request->user();
+        $visible = app(AtstovavimasSettings::class)->getVisibleTenantIds($actor);
+        $canViewStatistics = $visible->isNotEmpty();
+        $selected = GetTenantMeetingStatistics::selectedTenantIds($visible, $request->validated('tenant_ids') ?? []);
+        $period = fn () => once(fn () => $request->period());
+
+        return Inertia::render('Admin/Dashboard/ShowAtstovavimasStatistika', [
+            'tenantOptions' => fn () => self::tenantOptions($visible),
+            'selectedTenantIds' => $selected,
+            'cadenceOptions' => TenantStatisticsPresenter::cadenceOptions(...),
+            'period' => fn () => TenantStatisticsPresenter::period(...$period()),
+            'canViewStatistics' => $canViewStatistics,
+            'statistics' => Inertia::defer(fn () => $canViewStatistics
+                ? TenantStatisticsPresenter::page($actor, $selected, ...$period())
+                : null),
+        ]);
+    }
+
+    #[Authorize('viewAny', Meeting::class)]
+    public function statistikaExport(TenantStatisticsRequest $request): StreamedResponse
+    {
+        /** @var User $actor */
+        $actor = $request->user();
+        abort_if(app(AtstovavimasSettings::class)->getVisibleTenantIds($actor)->isEmpty(), 403);
+
+        return (new TenantStatisticsExport($actor, $request->validated('tenant_ids') ?? [], ...$request->period()))->download();
     }
 
     /**

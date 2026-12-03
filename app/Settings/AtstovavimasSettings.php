@@ -132,19 +132,44 @@ class AtstovavimasSettings extends Settings
     /**
      * Get all type IDs for student representative institutions (root type + all descendants).
      *
+     * @param  Collection<int, InstitutionType>|null  $types
      * @return Collection<int, int>
      */
-    public function getStudentRepInstitutionTypeIds(): Collection
+    public function getStudentRepInstitutionTypeIds(?Collection $types = null): Collection
     {
-        return Cache::remember('atstovavimas:student_rep_type_ids', self::CACHE_TTL, function () {
-            $rootType = $this->getStudentRepRootType();
+        if ($types !== null) {
+            return $this->studentRepTypeIdsFrom($types);
+        }
 
-            if (! $rootType) {
-                return collect();
-            }
-
-            return $rootType->getDescendantsAndSelf()->pluck('id');
+        return Cache::remember('atstovavimas:student_rep_type_ids', self::CACHE_TTL, function (): Collection {
+            return $this->student_rep_root_type_id === null ? collect() : $this->studentRepTypeIdsFrom(InstitutionType::all());
         });
+    }
+
+    /**
+     * @param  Collection<int, InstitutionType>  $types
+     * @return Collection<int, int>
+     */
+    private function studentRepTypeIdsFrom(Collection $types): Collection
+    {
+        $rootId = $this->student_rep_root_type_id;
+        if ($rootId === null || ! $types->contains('id', $rootId)) {
+            return collect();
+        }
+
+        $children = $types->groupBy('parent_id');
+        $ids = [$rootId => true];
+        $pending = [$rootId];
+        while ($pending !== []) {
+            foreach ($children->get(array_pop($pending), []) as $child) {
+                if (! isset($ids[$child->id])) {
+                    $ids[$child->id] = true;
+                    $pending[] = $child->id;
+                }
+            }
+        }
+
+        return collect(array_keys($ids));
     }
 
     /**

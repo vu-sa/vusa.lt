@@ -247,4 +247,34 @@ return [
         'spotlight_title' => 'Ask the representatives in one email',
         'spotlight_body' => 'Representatives get the email “Did the institution meet?” and answer in one tap, without signing in. Answers are recorded automatically.',
     ],
+    'statistics' => [
+        'last_12_months' => 'Last 12 months',
+        'states' => [
+            'met' => 'Meetings held',
+            'declared_none' => 'No meetings held',
+            'no_info' => 'No information',
+        ],
+        'export' => [
+            'no_data' => 'n/a',
+            'sheets' => [
+                'by_type' => 'By type',
+                'institutions' => 'Institutions',
+                'representatives' => 'Representatives',
+            ],
+            'columns' => [
+                'tenant' => 'Unit',
+                'type' => 'Institution type',
+                'institution' => 'Institution',
+                'state' => 'Status',
+                'meetings_count' => 'Meeting count',
+                'active_representatives' => 'Active representatives',
+                'duties_total' => 'Duties',
+                'duties_vacant' => 'Vacant duties',
+                'total' => 'Total',
+                'active_last_30_days' => 'Active in the last 30 days',
+                'active_last_7_days' => 'Active in the last 7 days',
+                'never_logged_in' => 'Never logged in',
+            ],
+        ],
+    ],
 ];
