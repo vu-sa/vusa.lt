@@ -19,7 +19,7 @@ class TenantStatisticsPresenter
     {
         return [
             'cadence_id' => $cadence?->id,
-            'label' => $cadence?->label ?? __('visak.statistics.last_12_months'),
+            'label' => $cadence->label ?? __('visak.statistics.last_12_months'),
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
         ];

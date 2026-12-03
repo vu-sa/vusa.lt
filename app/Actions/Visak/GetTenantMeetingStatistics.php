@@ -15,18 +15,20 @@ use App\Services\RepStatisticsCache;
 use App\Services\RepStatisticsScope;
 use App\Settings\AtstovavimasSettings;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * @phpstan-type DutyCounts array{duties_total: int, duties_vacant: int}
  * @phpstan-type Activity array{total: int, active_last_30_days: int, active_last_7_days: int, never_logged_in: int}
- * @phpstan-type InstitutionRow array{id: string, name: string, type_id: int|null, state: InstitutionPeriodState, meetings_count: int, active_representatives: int}&DutyCounts
- * @phpstan-type Counts array{meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int}&DutyCounts
- * @phpstan-type TenantRow array{id: int, shortname: string, cells: array<int, Counts&array{state: InstitutionPeriodState}>, representatives: Activity, institutions: list<InstitutionRow>}&DutyCounts
- * @phpstan-type Statistics array{types: array<int, string>, tenants: list<TenantRow>, totals: Counts&array{representatives: Activity}}
+ * @phpstan-type InstitutionRow array{id: string, name: string, type_id: int|null, state: InstitutionPeriodState, meetings_count: int, active_representatives: int, duties_total: int, duties_vacant: int}
+ * @phpstan-type Counts array{meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int, duties_total: int, duties_vacant: int}
+ * @phpstan-type Cell array{meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int, duties_total: int, duties_vacant: int, state: InstitutionPeriodState}
+ * @phpstan-type Totals array{meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int, duties_total: int, duties_vacant: int, representatives: Activity}
+ * @phpstan-type TenantRow array{id: int, shortname: string, cells: array<int, Cell>, representatives: Activity, institutions: list<InstitutionRow>, duties_total: int, duties_vacant: int}
+ * @phpstan-type Statistics array{types: array<int, string>, tenants: list<TenantRow>, totals: Totals}
  */
 class GetTenantMeetingStatistics
 {
@@ -153,7 +155,7 @@ class GetTenantMeetingStatistics
     }
 
     /**
-     * @param  Collection<int, Institution>  $institutions
+     * @param  EloquentCollection<int, Institution>  $institutions
      * @param  array<string, int|null>  $institutionColumnIds
      * @return array<int, list<InstitutionRow>>
      */
@@ -182,7 +184,7 @@ class GetTenantMeetingStatistics
         foreach ($institutions->sortBy(fn (Institution $institution) => $institution->getTranslation('name', app()->getLocale())) as $institution) {
             $count = (int) $meetingCounts->get($institution->id, 0);
             $duties = $dutyCounts->get($institution->id);
-            $rows[$institution->tenant_id][] = [
+            $rows[(int) $institution->tenant_id][] = [
                 'id' => $institution->id,
                 'name' => (string) $institution->getTranslation('name', app()->getLocale()),
                 'type_id' => $institutionColumnIds[$institution->id],
@@ -202,7 +204,7 @@ class GetTenantMeetingStatistics
     }
 
     /**
-     * @param  Collection<int, Institution>  $institutions
+     * @param  EloquentCollection<int, Institution>  $institutions
      * @param  Collection<int, InstitutionType>  $types
      * @param  array<int, string>  $columns
      * @return array<string, int|null>
@@ -293,7 +295,7 @@ class GetTenantMeetingStatistics
 
     /**
      * @param  list<string>  $institutionIds
-     * @return Collection<string, object{institution_id: string, duties_total: int|string, duties_vacant: int|string}>
+     * @return Collection<int|string, \stdClass>
      */
     private static function dutyCounts(array $institutionIds): Collection
     {
@@ -315,7 +317,7 @@ class GetTenantMeetingStatistics
     /**
      * @param  array<int, string>  $columns
      * @param  list<InstitutionRow>  $institutions
-     * @return array<int, Counts&array{state: InstitutionPeriodState}>
+     * @return array<int, Cell>
      */
     private static function cells(array $columns, array $institutions): array
     {

@@ -60,7 +60,7 @@ it('shows a representative their institutions and upcoming meetings on the ViSAK
     $page->assertNoJavaScriptErrors();
 });
 
-it('shows a padalinys coordinator the statistics of their padalinys', function (): void {
+it('shows the padalinys overview and its statistics trend to a coordinator', function (): void {
     $tenant = Tenant::query()->firstOrFail();
     $institutions = RepStatisticsScope::institutions([$tenant->id])->pluck('id')->values();
     foreach (range(1, 89) as $daysAgo) {
@@ -95,6 +95,16 @@ it('shows a padalinys coordinator the statistics of their padalinys', function (
 
     expectVisakPageFits($page, 'atstovavimas-tenant-primary-section');
 
+    $page->resize(1440, 1200);
+    waitForInertiaRender($page, '[data-slot=institutions-needing-attention-ask]');
+    docsScreenshot($page, 'visak-padaliniai');
+    docsScreenshot($page, 'v3-ask-representatives', highlights: ['[data-slot=institutions-needing-attention-ask]']);
+
+    $page->click('[data-slot=atstovavimas-statistics-link] a')
+        ->assertPathIs('/mano/dashboard/atstovavimas/statistika');
+    waitForInertiaRender($page, '[data-slot=institution-trend-plot][aria-busy=false]');
+    expectNoRawVisakKeys($page);
+
     foreach ([30, 90, 180] as $range) {
         $page->click("[data-testid=trend-range-{$range}]");
         waitForInertiaRender($page, '[data-slot=institution-trend-plot][aria-busy=false]');
@@ -120,10 +130,6 @@ it('shows a padalinys coordinator the statistics of their padalinys', function (
             return !!box && box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight;
         })()
         JS);
-    $page->script("document.querySelector('[data-testid=trend-inspector]').blur()");
-    waitForInertiaRender($page, '[data-slot=institutions-needing-attention-ask]');
-    docsScreenshot($page, 'visak-padaliniai');
-    docsScreenshot($page, 'v3-ask-representatives', highlights: ['[data-slot=institutions-needing-attention-ask]']);
 
     $page->assertNoJavaScriptErrors();
 });

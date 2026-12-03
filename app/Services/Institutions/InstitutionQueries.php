@@ -227,7 +227,6 @@ class InstitutionQueries
 
         return self::buildInstitutionQuery()->active()
             ->whereIn('tenant_id', $accessibleTenantIds)
-            ->when($typeIds !== [], fn ($query) => $query->whereHas('types', fn ($types) => $types->whereKey($typeIds)))
             ->get();
     }
 

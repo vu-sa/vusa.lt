@@ -27,7 +27,7 @@ class TenantStatisticsExport
 
     public function download(): StreamedResponse
     {
-        $period = $this->cadence?->label ?? $this->from->toDateString().'_'.$this->to->toDateString();
+        $period = $this->cadence->label ?? $this->from->toDateString().'_'.$this->to->toDateString();
         $date = CarbonImmutable::today('Europe/Vilnius')->toDateString();
 
         return SpreadsheetWriter::downloadXlsxSheets($this->sheets(), "visak-statistika-{$period}-{$date}.xlsx");
