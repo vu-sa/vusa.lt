@@ -30,6 +30,7 @@ class DutyPresenter
             'tenants' => $tenant === null ? [] : [[...$tenant, 'laravel_through_key' => $row['institution']['id']]],
             'can_update' => $actor->can('update', $duty),
             'can_delete' => $actor->can('delete', $duty),
+            'can_view_institution' => $duty->institution !== null && $actor->can('viewSummary', $duty->institution),
         ];
     }
 

@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { ref } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -10,7 +11,47 @@ import CollectionFilterBar from '../CollectionFilterBar.vue';
 import CollectionResults from '../CollectionResults.vue';
 import CollectionViewToggle from '../CollectionViewToggle.vue';
 
+const spotlightDismiss = vi.hoisted(() => vi.fn());
+vi.mock('@/Composables/useFeatureSpotlight', () => ({
+  useFeatureSpotlight: () => ({ isDismissed: ref(false), dismiss: spotlightDismiss }),
+}));
+
 describe('collection controls', () => {
+  it('leaves the main-page filters spotlight alone when a picker opens its filters', async () => {
+    const rowWith = (spotlight: boolean) => mount(CollectionControlRow, {
+      props: { query: '', placeholder: 'Ieškoti', hasFilters: true, filtersOpen: false, activeFilterCount: 0, spotlight },
+    });
+
+    spotlightDismiss.mockClear();
+    const picker = rowWith(false);
+    await picker.get('[data-slot="collection-filters-toggle"]').trigger('click');
+    expect(picker.emitted('toggleFilters')).toHaveLength(1);
+    expect(spotlightDismiss).not.toHaveBeenCalled();
+
+    await rowWith(true).get('[data-slot="collection-filters-toggle"]').trigger('click');
+    expect(spotlightDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a spinner in the search field while a search is in flight', () => {
+    const rowWith = (loading: boolean) => mount(CollectionControlRow, {
+      props: { query: 'posėdis', placeholder: 'Ieškoti', hasFilters: false, filtersOpen: false, activeFilterCount: 0, loading },
+    });
+
+    expect(rowWith(true).find('[data-slot="collection-search-loading"]').exists()).toBe(true);
+    expect(rowWith(false).find('[data-slot="collection-search-loading"]').exists()).toBe(false);
+  });
+
+  it('shows how many results each year holds', () => {
+    const options = mount(CollectionFacetOptions, {
+      props: { facet: { field: 'year', label: 'Metai', type: 'year-pills', values: [
+        { value: '2026', label: '2026', count: 4, isSelected: false },
+        { value: '2025', label: '2025', isSelected: false },
+      ] } },
+    });
+
+    expect(options.findAll('[data-slot="collection-facet-count"]').map(count => count.text())).toEqual(['4']);
+  });
+
   it('capitalizes category options and selected chips while preserving acronyms and values', async () => {
     const options = mount(CollectionFacetOptions, {
       props: { facet: { field: 'category', label: 'kategorija', values: [

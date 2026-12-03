@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import { ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { router, usePage } from '@inertiajs/vue3';
+import { transChoice } from 'laravel-vue-i18n';
 
 import { commonStubs } from '@/tests/stubs';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -57,6 +58,7 @@ const duty = (id: string, lt: string, overrides: Record<string, unknown> = {}) =
   dutiables_count: 0,
   current_users_count: 0,
   institution: { id: 'i1', name: { lt: 'VU SA MIF' } },
+  can_view_institution: true,
   ...overrides,
 });
 
@@ -241,9 +243,34 @@ describe('IndexDuty', () => {
     expect(occupiedBlock.get('[data-slot="duty-cell-institution-link"]').attributes('href')).toContain('institutions.show');
     expect(occupiedBlock.get('[data-slot="duty-cell-institution-link"]').text()).toBe('VU SA MIF');
     expect(occupiedBlock.get('[data-slot="duty-occupancy-cell"]').text()).toBe('dutiables.members_count');
+    // Counts current holders, not every assignment the duty ever had (dutiables_count: 5).
+    expect(vi.mocked(transChoice)).toHaveBeenCalledWith('dutiables.members_count', 2, { count: '2' });
+    expect(vi.mocked(transChoice)).not.toHaveBeenCalledWith('dutiables.members_count', 5, expect.anything());
 
     expect(wrapper.get('[data-duty-id="d2"] [data-slot="duty-occupancy-cell"]').text()).toBe('Neužimta');
     expect(wrapper.get('[data-duty-id="d3"] [data-slot="duty-occupancy-cell"]').text()).toBe('—');
+    wrapper.unmount();
+  });
+
+  it('names an institution the viewer cannot open without linking it', () => {
+    const wrapper = mount(IndexDuty, {
+      props: {
+        duties: { data: [duty('d1', 'Pirmininkas', { can_view_institution: false }) as never], meta: { total: 1, per_page: 20, current_page: 1, last_page: 1 } },
+        dutyTypes: [],
+      },
+      global: { stubs: { ...commonStubs, MergeRecordsDialog, ConfirmDialog: true, CollectionActivityStatus: true, CollectionPage: {
+        props: ['source', 'rowActions', 'columns'],
+        template: `<div>
+          <div data-testid="row"><slot name="row" :item="source.items.value[0]" :actions="rowActions(source.items.value[0])" view="rows" /></div>
+          <div data-testid="cells"><slot v-for="column in columns" name="cell" :item="source.items.value[0]" :column="column" /></div>
+        </div>`,
+      } } },
+    });
+
+    expect(wrapper.find('[data-slot="duty-row-institution-link"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="duty-cell-institution-link"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="row"]').text()).toContain('VU SA MIF');
+    expect(wrapper.get('[data-testid="cells"]').text()).toContain('VU SA MIF');
     wrapper.unmount();
   });
 });

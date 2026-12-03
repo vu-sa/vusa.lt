@@ -9,6 +9,9 @@
     :save-label="$t('Išsaugoti tvarką')"
     @submit="submit"
   >
+    <p v-if="error" role="alert" class="mb-3 text-sm text-destructive" data-slot="event-types-reorder-error">
+      {{ error }}
+    </p>
     <SortableRowList
       v-model:items="draft"
       frame="box"
@@ -55,6 +58,7 @@ const emit = defineEmits<{
 
 const draft = ref<ReorderableEventType[]>([]);
 const saving = ref(false);
+const error = ref<string | null>(null);
 
 const titleOf = (item: ReorderableEventType): string => getTranslatedValue(item.name, undefined, '—');
 
@@ -65,6 +69,7 @@ const orderChanged = computed(
 watch(open, (isOpen) => {
   if (isOpen) {
     draft.value = [...props.eventTypes];
+    error.value = null;
   }
 }, { immediate: true });
 
@@ -72,14 +77,20 @@ function submit(): void {
   if (!orderChanged.value || saving.value) return;
 
   saving.value = true;
+  error.value = null;
   router.post(
     route('eventTypes.reorder'),
-    { event_types: draft.value.map((item, sort_order) => ({ id: Number(item.id), sort_order })) },
+    { ids: draft.value.map(item => Number(item.id)) },
     {
       preserveScroll: true,
-      onSuccess: () => {
+      onSuccess: (page) => {
+        // A refused save redirects back with an error flash, which Inertia still counts as success.
+        if (page.props.flash?.error) return;
         open.value = false;
         emit('saved');
+      },
+      onError: (errors) => {
+        error.value = errors.ids ?? Object.values(errors)[0] ?? null;
       },
       onFinish: () => {
         saving.value = false;

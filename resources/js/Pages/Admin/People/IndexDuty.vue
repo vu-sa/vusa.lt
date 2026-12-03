@@ -43,7 +43,7 @@
           </span>
         </CollectionPrimaryCell>
         <p class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-          <template v-if="item.institution?.id">
+          <template v-if="item.institution?.id && item.can_view_institution">
             <Link :href="route('institutions.show', item.institution.id)" class="hover:text-brand hover:underline" data-slot="duty-row-institution-link">
               {{ institutionTitle(item) }}
             </Link>
@@ -69,7 +69,7 @@
       </CollectionPrimaryCell>
       <span v-else-if="column.key === 'institution'" class="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
         <Link
-          v-if="item.institution?.id"
+          v-if="item.institution?.id && item.can_view_institution"
           :href="route('institutions.show', item.institution.id)"
           class="truncate hover:text-brand hover:underline"
           data-slot="duty-cell-institution-link"
@@ -152,7 +152,7 @@ import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 
 interface Translation { lt?: string; en?: string }
-type Duty = App.Entities.Duty & { name: Translation; email?: string | null; dutiables_count: number; current_users_count?: number; can_update?: boolean; can_delete?: boolean; is_active?: boolean; institution?: { id: string | number; name?: Translation; is_active?: boolean; short_name?: Translation | null } | null; types?: { id: string | number; title: Translation }[] };
+type Duty = App.Entities.Duty & { name: Translation; email?: string | null; dutiables_count: number; current_users_count?: number; can_update?: boolean; can_delete?: boolean; can_view_institution?: boolean; is_active?: boolean; institution?: { id: string | number; name?: Translation; is_active?: boolean; short_name?: Translation | null } | null; types?: { id: string | number; title: Translation }[] };
 
 const props = defineProps<{
   duties: { data: Duty[]; meta: { total: number; per_page: number; current_page: number; last_page: number } };

@@ -14,6 +14,7 @@ use App\Services\TanstackTableService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -107,11 +108,18 @@ class EventTypeController extends AdminController
     // Authorized in ReorderEventTypesRequest: every event type in the payload.
     public function reorder(ReorderEventTypesRequest $request): RedirectResponse
     {
-        $eventTypes = $request->eventTypes()->keyBy('id');
+        $ids = $request->orderedIds();
 
-        DB::transaction(function () use ($request, $eventTypes): void {
-            foreach ($request->validated('event_types') as $position) {
-                $eventTypes->get((int) $position['id'])?->update(['sort_order' => $position['sort_order']]);
+        DB::transaction(function () use ($ids): void {
+            // Locking the whole live set makes a concurrent save wait, then fail as stale, instead of interleaving.
+            $eventTypes = EventType::query()->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+
+            if ($eventTypes->keys()->sort()->values()->all() !== collect($ids)->sort()->values()->all()) {
+                throw ValidationException::withMessages(['ids' => __('messages.event_type.order_stale')]);
+            }
+
+            foreach ($ids as $position => $id) {
+                $eventTypes[$id]->update(['sort_order' => $position]);
             }
         });
 

@@ -160,6 +160,7 @@ Paspaudus formos pavadinimo atveriamas formos puslapis (`/mano/forms/{id}`):
 
 <DocScreenshot name="form-record" alt="Formos puslapis: registracijų skaičius, paskutinė registracija, padalinys, nuoroda į viešą formą ir atsakymų lentelė" caption="Kiekvienas formos klausimas tampa lentelės stulpeliu." />
 
+- Nuoroda **Vieša forma** atveria viešą anketą naujame naršyklės skirtuke, todėl formos puslapis lieka atviras.
 - Skirtuke **Registracijos** rodoma atsakymų lentelė. Stulpeliai dinamiškai sugeneruojami pagal formos klausimus.
 - Pasirinkimo laukams (`enum`) viršuje rodomi greitieji filtrai, leidžiantys filtruoti atsakymus pagal pasirinktas reikšmes.
 - Paspaudus bet kurios registracijos eilutės atsidaro **Registracijos peržiūros langas**, kuriame tvarkingai pateikiami visi studento atsakymai ir pateikimo laikas.

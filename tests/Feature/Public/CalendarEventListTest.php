@@ -89,3 +89,19 @@ test('calendar search preserves publication language date tenant type and trash 
         ->has('events.data', 1)
         ->where('events.data.0.id', $matching->id));
 });
+
+test('the English event type filter shows English labels but matches the indexed Lithuanian name', function (): void {
+    $type = EventType::factory()->create(['name' => ['lt' => 'Mokymai', 'en' => 'Trainings']]);
+    $event = Calendar::factory()->for(Tenant::query()->first())->create([
+        'event_type_id' => $type->id, 'is_draft' => false, 'is_international' => true, 'date' => now()->addDay(),
+    ]);
+
+    app()->setLocale('en');
+    expect($event->fresh()->toSearchableArray()['event_type_name'])->toBe('Mokymai');
+
+    $this->get(route('calendar.list', ['calendarString' => 'calendar', 'lang' => 'en']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Public/CalendarEventList')
+            ->where('allEventTypes', fn ($types) => collect($types)->contains(fn (array $option): bool => $option['id'] === $type->id && $option['name'] === 'Trainings' && $option['value'] === 'Mokymai'))
+        );
+});

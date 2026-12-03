@@ -33,6 +33,7 @@ import type { ResourceSearchResult } from '@/Search/core/types';
 import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
 import { useResourceAvailability, type DateTimeRange } from '@/Search/admin/Composables/useResourceAvailability';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { resourceAvailabilityDiscrepancyStatus } from '@/Constants/statusIcons';
 
 import SearchSelectView from './SearchSelectView.vue';
 
@@ -76,10 +77,7 @@ const mapHit = (resource: ResourceSearchResult): NormalizedSearchHit => {
   if (info) {
     hit.meta = `${info.lowestCapacityAtDateTimeRange} ${$t('iš')} ${info.capacity}`;
     if (info.discrepancies.length > 0) {
-      hit.statusBadge = {
-        label: $t('Pasibaigęs laikas'),
-        tone: 'attention',
-      };
+      hit.statusBadge = resourceAvailabilityDiscrepancyStatus;
     }
   }
   return hit;

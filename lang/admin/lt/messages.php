@@ -33,6 +33,7 @@ return [
 
     'event_type' => [
         'order_updated' => 'Renginių tipų tvarka sėkmingai atnaujinta!',
+        'order_stale' => 'Renginių tipų sąrašas pasikeitė. Atverk tvarką iš naujo ir pabandyk dar kartą.',
     ],
 
     'auth' => [

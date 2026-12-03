@@ -189,7 +189,7 @@
             variant="muted"
             removable
             class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-            :label="type"
+            :label="eventTypeLabel(type)"
             @remove="toggleEventType(type)"
           />
 
@@ -371,7 +371,7 @@ const props = defineProps<{
     links: unknown[];
   };
   activeTab?: string;
-  allEventTypes?: Array<{ id: number; name: string }>;
+  allEventTypes?: Array<{ id: number; name: string; value: string }>;
   allTenants?: Array<{ id: number; shortname: string }>;
 }>();
 
@@ -427,8 +427,8 @@ const eventTypeOptions = computed<FilterOption[]>(() => {
     const counts = new Map(eventTypeFacets.value.map(f => [f.value, f.count]));
     const ordered = props.allEventTypes.map(t => ({
       label: t.name,
-      value: t.name,
-      count: counts.get(t.name),
+      value: t.value,
+      count: counts.get(t.value),
     }));
     const known = new Set(ordered.map(o => o.value));
     const extras = eventTypeFacets.value.filter(f => !known.has(f.value));
@@ -436,6 +436,9 @@ const eventTypeOptions = computed<FilterOption[]>(() => {
   }
   return eventTypeFacets.value;
 });
+
+const eventTypeLabel = (value: string): string =>
+  eventTypeOptions.value.find(option => option.value === value)?.label ?? value;
 
 // The backend's `allTenants` is the full list regardless of filters; Typesense's facet
 // of the list the moment one is picked — see PadalinysSelector's auto-filter above). Use

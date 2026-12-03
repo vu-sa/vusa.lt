@@ -11,13 +11,12 @@ class ReorderEventTypesRequest extends FormRequest
     /** @var Collection<int, EventType>|null */
     private ?Collection $resolvedEventTypes = null;
 
-    /** Every event type whose position is sent must exist and be editable by the actor. */
+    /** Unknown ids are a stale list, reported by the controller as a validation error rather than a 403. */
     public function authorize(): bool
     {
         $eventTypes = $this->eventTypes();
 
         return $eventTypes->isNotEmpty()
-            && $eventTypes->count() === collect($this->input('event_types', []))->pluck('id')->unique()->count()
             && $eventTypes->every(fn (EventType $eventType): bool => $this->user()->can('update', $eventType));
     }
 
@@ -25,17 +24,21 @@ class ReorderEventTypesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'event_types' => ['required', 'array', 'max:200'],
-            'event_types.*.id' => ['required', 'integer', 'distinct'],
-            'event_types.*.sort_order' => ['required', 'integer', 'min:0'],
+            'ids' => ['required', 'array', 'max:1000'],
+            'ids.*' => ['required', 'integer', 'distinct'],
         ];
     }
 
-    /** @return Collection<int, EventType> */
-    public function eventTypes(): Collection
+    /** @return array<int, int> */
+    public function orderedIds(): array
     {
-        $ids = collect($this->input('event_types', []))
-            ->pluck('id')
+        return array_map(intval(...), $this->validated('ids'));
+    }
+
+    /** @return Collection<int, EventType> */
+    private function eventTypes(): Collection
+    {
+        $ids = collect($this->input('ids', []))
             ->filter(fn (mixed $id): bool => is_int($id) || (is_string($id) && ctype_digit($id)))
             ->map(fn (mixed $id): int => (int) $id)
             ->unique()

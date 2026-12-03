@@ -197,6 +197,7 @@ export const learningCuratorFlags = {
 export const inactiveInstitutionStatus = withIcon(data.inactiveInstitutionStatus, CircleSlash);
 
 export const notReservableStatus = withIcon(data.notReservableStatus, Ban);
+export const resourceAvailabilityDiscrepancyStatus = withIcon(data.resourceAvailabilityDiscrepancyStatus, Clock3);
 
 export const deletedMemberStatus = withIcon(data.deletedMemberStatus, UserX);
 

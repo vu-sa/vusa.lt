@@ -1,7 +1,14 @@
 <template>
   <div class="flex items-center gap-2 lg:gap-3" data-slot="collection-control-row">
     <div class="relative min-w-0 flex-1">
+      <LoaderCircle
+        v-if="loading"
+        class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 animate-spin text-brand"
+        aria-hidden="true"
+        data-slot="collection-search-loading"
+      />
       <Search
+        v-else
         class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
         aria-hidden="true"
       />
@@ -37,7 +44,7 @@
           :aria-expanded="filtersOpen"
           :class="[controlVariants({ active: filtersOpen, voice: 'sentence' }), 'max-md:px-3']"
           data-slot="collection-filters-toggle"
-          @click="dismiss(); emit('toggleFilters')"
+          @click="spotlight && dismiss(); emit('toggleFilters')"
         >
           <SlidersHorizontal class="size-4" aria-hidden="true" />
           <span class="sr-only md:not-sr-only">{{ $t('Filtrai') }}</span>
@@ -55,7 +62,7 @@
 <script setup lang="ts">
 
 import { trans as $t } from 'laravel-vue-i18n';
-import { Search, SlidersHorizontal, X } from '@lucide/vue';
+import { LoaderCircle, Search, SlidersHorizontal, X } from '@lucide/vue';
 import { ref, watch } from 'vue';
 
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
@@ -73,9 +80,12 @@ const props = withDefaults(defineProps<{
   spotlight?: boolean;
   /** Disable inside modal/sheet pickers so `/` keeps targeting the underlying page. */
   shortcutTarget?: boolean;
+  /** A search is in flight; the rows stay visible meanwhile, so the field says so. */
+  loading?: boolean;
 }>(), {
   spotlight: true,
   shortcutTarget: true,
+  loading: false,
 });
 
 const emit = defineEmits<{

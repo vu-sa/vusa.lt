@@ -186,7 +186,9 @@ Nario ir problemos atsakingo asmens paieškos rezultatai pateikiami tokiomis pa�
 kaip bendra paieška. Institucijų paieška veiksmų lange išlaiko pasirinkimo korteles, o sutapę
 žodžiai pavadinime ar aprašyme paryškinami.
 
-Kai forma prašo susieti kitą įrašą, pasirinkimo lange galima ieškoti, filtruoti ir peržiūrėti radinį prieš jį pridedant. Pažymėti įrašai patvirtinami lango apačioje; jei laukas neprivalomas, pasirinkimą galima išvalyti. Telefone peržiūrėjus radinį mygtuku „Atgal į sąrašą“ grįžtama prie rezultatų. Nepasiekiamą išteklių galima peržiūrėti, bet negalima pasirinkti.
+Kai forma prašo susieti kitą įrašą, pasirinkimo lange galima ieškoti, filtruoti ir peržiūrėti radinį prieš jį pridedant. Pasirinkimo lange naudojama ta pati paieškos eilutė, **Filtrai**, aktyvių filtrų žymos ir rikiavimo sąrašas kaip sąrašų puslapiuose; kol ieškoma, paieškos lauke sukasi indikatorius, o prie metų rodomas rezultatų skaičius. Pažymėti įrašai patvirtinami lango apačioje; jei laukas neprivalomas, pasirinkimą galima išvalyti. Telefone peržiūrėjus radinį mygtuku „Atgal į sąrašą“ grįžtama prie rezultatų. Nepasiekiamą išteklių galima peržiūrėti, bet negalima pasirinkti.
+
+Formų nustatymai, kurie įsigalioja tik išsaugojus formą (pvz., ar rodyti naujieną pagrindiniame puslapyje), pažymimi varnelėmis. Jungikliai paliekami tik ten, kur pakeitimas įrašomas iš karto.
 
 Kuriant narį ar pareigybę, perspėjimas apie galimą dublikatą parodo sutapimus ir galimus veiksmus. Tai patarimas: sutampantys vardai savaime neuždraudžia išsaugoti įrašo. Atverti ar sujungti kitą įrašą siūloma tik tada, kai turi teisę jį tvarkyti.
 

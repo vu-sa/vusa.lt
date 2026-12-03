@@ -54,7 +54,7 @@ describe('unauthorized access', function (): void {
     test('cannot reorder event types', function (): void {
         asUser($this->user)
             ->post(route('eventTypes.reorder'), [
-                'event_types' => [['id' => $this->eventType->id, 'sort_order' => 0]],
+                'ids' => [$this->eventType->id],
             ])
             ->assertStatus(403);
     });
@@ -199,6 +199,7 @@ describe('authorized access', function (): void {
     });
 
     test('can reorder event types and flushes cached event type lists', function (): void {
+        EventType::query()->whereKeyNot($this->eventType->id)->forceDelete();
         $first = EventType::factory()->create(['slug' => 'pirmas', 'sort_order' => 1]);
         $second = EventType::factory()->create(['slug' => 'antras', 'sort_order' => 2]);
 
@@ -207,13 +208,7 @@ describe('authorized access', function (): void {
 
         asUser($this->globalCoordinator)
             ->from(route('eventTypes.index'))
-            ->post(route('eventTypes.reorder'), [
-                'event_types' => [
-                    ['id' => $second->id, 'sort_order' => 0],
-                    ['id' => $first->id, 'sort_order' => 1],
-                    ['id' => $this->eventType->id, 'sort_order' => 2],
-                ],
-            ])
+            ->post(route('eventTypes.reorder'), ['ids' => [$second->id, $first->id, $this->eventType->id]])
             ->assertRedirect(route('eventTypes.index'))
             ->assertSessionHas('success');
 
@@ -224,14 +219,26 @@ describe('authorized access', function (): void {
             ->and(Cache::tags(['calendar'])->has('calendar_filter_options_lt'))->toBeFalse();
     });
 
-    test('rejects reorder when an event type id does not exist', function (): void {
+    test('rejects a stale or partial list as a validation error and changes nothing', function (array $ids): void {
+        EventType::query()->whereKeyNot($this->eventType->id)->forceDelete();
+        $other = EventType::factory()->create(['slug' => 'kitas', 'sort_order' => 5]);
+        $ids = array_map(fn (string $id): int => $id === 'other' ? $other->id : ($id === 'own' ? $this->eventType->id : 999999), $ids);
+
         asUser($this->globalCoordinator)
-            ->post(route('eventTypes.reorder'), [
-                'event_types' => [
-                    ['id' => $this->eventType->id, 'sort_order' => 0],
-                    ['id' => 999999, 'sort_order' => 1],
-                ],
-            ])
-            ->assertStatus(403);
+            ->from(route('eventTypes.index'))
+            ->post(route('eventTypes.reorder'), ['ids' => $ids])
+            ->assertRedirect(route('eventTypes.index'))
+            ->assertSessionHasErrors('ids');
+
+        expect($other->fresh()->sort_order)->toBe(5);
+    })->with([
+        'a type is missing' => [['other']],
+        'an unknown id' => [['other', 'own', 'missing']],
+    ]);
+
+    test('rejects duplicate ids', function (): void {
+        asUser($this->globalCoordinator)
+            ->post(route('eventTypes.reorder'), ['ids' => [$this->eventType->id, $this->eventType->id]])
+            ->assertSessionHasErrors('ids.0');
     });
 });

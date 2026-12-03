@@ -23,6 +23,7 @@
       @click="emit('toggle', facet.field, value.value)"
     >
       {{ capitalize(value.label) }}
+      <span v-if="value.count !== undefined" class="text-xs text-muted-foreground" data-slot="collection-facet-count">{{ value.count }}</span>
     </button>
   </div>
 

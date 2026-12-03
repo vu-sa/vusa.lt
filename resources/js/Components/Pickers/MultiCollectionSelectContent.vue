@@ -8,6 +8,7 @@
       :active-filter-count="0"
       :spotlight="false"
       :shortcut-target="false"
+      :loading="isSearching"
       class="shrink-0"
       @search="onSearch"
     />
@@ -98,6 +99,9 @@ const onSearch = (nextQuery: string, immediate?: boolean) => {
   }
 };
 
+// Enter can overlap a pending debounced search; only the newest request may write results.
+let searchSequence = 0;
+
 const executeSearch = async () => {
   if (adminSearch.isRateLimited.value) {
     errorMessage.value = $t('Per daug užklausų. Palauk ir bandyk vėliau.');
@@ -105,18 +109,24 @@ const executeSearch = async () => {
     return;
   }
 
+  const sequence = ++searchSequence;
   isSearching.value = true;
   errorMessage.value = null;
 
   try {
-    results.value = await adminSearch.multiSearch(query.value, adminSearchRequests(props.collections, 15));
+    const nextResults = await adminSearch.multiSearch(query.value, adminSearchRequests(props.collections, 15));
+    if (sequence !== searchSequence) return;
+    results.value = nextResults;
     hasSearched.value = true;
   }
   catch (err) {
+    if (sequence !== searchSequence) return;
     errorMessage.value = err instanceof Error ? err.message : 'Search failed';
   }
   finally {
-    isSearching.value = false;
+    if (sequence === searchSequence) {
+      isSearching.value = false;
+    }
   }
 };
 

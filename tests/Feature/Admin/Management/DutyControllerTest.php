@@ -13,6 +13,7 @@ use App\Models\Role;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\DutyPresenter;
 use App\Support\MorphMap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -221,6 +222,16 @@ describe('authorized access', function (): void {
         expect($items->firstWhere('id', $occupied->id)['current_users_count'])->toBe(2);
         expect($items->firstWhere('id', $pastOnly->id)['current_users_count'])->toBe(0);
         expect($items->firstWhere('id', $pastOnly->id)['dutiables_count'])->toBe(1);
+    });
+
+    test('index rows link an institution only where the viewer may open it', function (): void {
+        $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->first();
+        $viewer = makeUser($this->tenant);
+        $inactive = Duty::factory()->for(Institution::factory()->for($otherTenant)->create(['is_active' => false]))->create();
+        $active = Duty::factory()->for(Institution::factory()->for($otherTenant)->create(['is_active' => true]))->create();
+
+        expect(DutyPresenter::forIndex($inactive->load('institution'), $viewer)['can_view_institution'])->toBeFalse()
+            ->and(DutyPresenter::forIndex($active->load('institution'), $viewer)['can_view_institution'])->toBeTrue();
     });
 
     test('duty manager can create new duty', function (): void {

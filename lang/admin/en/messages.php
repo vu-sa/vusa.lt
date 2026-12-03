@@ -31,6 +31,7 @@ return [
 
     'event_type' => [
         'order_updated' => 'Event type order updated successfully!',
+        'order_stale' => 'The event type list has changed. Reopen the order and try again.',
     ],
 
     'auth' => [

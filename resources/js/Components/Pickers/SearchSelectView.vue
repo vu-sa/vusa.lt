@@ -9,6 +9,7 @@
         :active-filter-count="source.activeFilterCount.value"
         :spotlight="false"
         :shortcut-target="false"
+        :loading="source.isLoading.value"
         @search="(query, immediate) => source.search(query, immediate)"
         @toggle-filters="toggleFilters"
       />

@@ -60,4 +60,24 @@ describe('MultiCollectionSelectContent', () => {
     expect(wrapper.get('[data-collection="agenda_items"]').text()).toContain('Posėdžio klausimas');
     wrapper.unmount();
   });
+
+  it('keeps showing the newest results when an earlier search settles after it', async () => {
+    const wrapper = await mountAndSearch(['users']);
+    let settleFirst: (results: MultiSearchResults<AdminSearchCollectionId>) => void = () => {};
+    multiSearch
+      .mockImplementationOnce(() => new Promise((resolve) => { settleFirst = resolve; }))
+      .mockResolvedValueOnce({ users: { hits: [{ id: 'u2', name: 'Naujausias' }], found: 1 } });
+
+    const input = wrapper.get('input[type="search"]');
+    await input.setValue('na');
+    await vi.advanceTimersByTimeAsync(400);
+    await input.setValue('nau');
+    await input.trigger('keydown.enter');
+    await vi.advanceTimersByTimeAsync(0);
+    settleFirst({});
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(wrapper.get('[data-collection="users"]').text()).toContain('Naujausias');
+    wrapper.unmount();
+  });
 });
