@@ -109,10 +109,3 @@ tas atsakomybes, kurias turi pats, ir tik savo tvarkomos srities pareigybėms. P
 valdantys administratoriai ir super administratorius gali suteikti bet kurią atsakomybę.
 
 Atsakomybės puslapio viršuje matyti, kiek skirtingų pareigybių ji pasiekia. Teisių, suteikimų ir žmonių skaičiai rodomi jų skirtukuose.
-
-## Techninė informacija {#technine-informacija}
-
-- Atsakomybės – `App\Models\Role` (`roles`), suteikimai – `responsibility_grants`; paskirtis –
-  `ResponsibilityPurpose`, apimtis – `ResponsibilityScope`.
-- Paskirties turėtojus randa `ResponsibilityResolver`; teisių trūkumus – `ResponsibilityPermissionGaps`.
-- Ankstesnė `duty_responsibilities` lentelė perkelta į suteikimus ir paliekama tik skaitymui.

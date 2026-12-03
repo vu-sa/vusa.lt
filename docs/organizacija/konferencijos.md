@@ -164,12 +164,3 @@ kartu su pareigybėmis.
 | Peržiūrėti konferenciją ir archyvą | Savo padalinio | Visas | Tik savo konferencijas |
 | Keisti šaltinius ir valdymą | Savo padalinio | Visas | – |
 | Atnaujinti visas konferencijas iš Mailman | – | Taip | – |
-
-## Techninė informacija
-
-- Leidimai: `mailingLists.{read,create,update}.{padalinys,*}`. Gavėjo prieiga tikrinama
-  `MailingListPolicy::view()` pagal paskutinį žinomą gavėjų sąrašą.
-- Gavėjus apskaičiuoja `App\Actions\ResolveMailingListMembers`, sinchronizuoja
-  `App\Actions\SyncMailingList` per Mailman REST API (`config/services.php` → `mailman`).
-- Komandos: `mailing-lists:sync` (kas naktį), `mailing-lists:import` (kas naktį),
-  `mailing-lists:fetch-archives` (kas valandą). Bandomojoje aplinkoje Mailman niekas nekeičiama.

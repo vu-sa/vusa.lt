@@ -71,7 +71,7 @@ Naujienos turinio blokai redaguojami taip pat kaip [puslapiuose](/svetaine/pusla
 
 ## Išsaugojimas ir paskelbimas {#issaugojimas}
 
-Sėkmingą išsaugojimą patvirtina pranešimas **Išsaugota**, taip pat ir pakeitus tik nuotrauką, jos autorių ar fokusavimo tašką. Nuotraukos apdorojimas nesukelia netikro versijų neatitikimo: jei kitų pakeitimų nėra, galima išsaugoti dar kartą be įspėjimo.
+Sėkmingą išsaugojimą patvirtina pranešimas **Išsaugota**.
 
 **Juodraštis** matomas tik sistemoje: jo viešoji ir ankstesnės nuorodos grąžina 404, net jei naujiena anksčiau buvo paskelbta. Pasirinkus **Paskelbta** ir išsaugojus, naujiena tampa vieša nuo nustatyto laiko. Iki tol dabartinė ir ankstesnės nuorodos grąžina 404. Svetainės paieškoje naujiena atsiranda po artimiausio indeksavimo, kuris vyksta kas penkias minutes.
 
@@ -87,7 +87,7 @@ Redaguojant saugomos privačios įrenginio bei serverio atkūrimo kopijos. Jos n
 
 ### Naujienų sąrašas ir paieška
 
-Lentelėje pavadinimai rodomi keliomis eilutėmis, o būseną galima keisti tiesiogiai jos stulpelyje, jei turi redagavimo teisę. Eilučių rodinyje būseną žymi piktograma be ženklelio; žalia akis reiškia paskelbtą turinį. Veiksmai ir piktograma centruojami eilutėje. Trumpas aprašymas eilučių rodinyje pateikiamas kaip paprastas tekstas be HTML žymų. Peržiūroje būsena ir paskelbimo data rodomos faktų skiltyje po antrašte. Jei ne juodraščio paskelbimo laikas ateityje, rodoma žalia **Suplanuota** būsena su kalendoriaus ir laikrodžio piktograma.
+Turint redagavimo teisę, būseną galima keisti tiesiogiai lentelėje. Trumpas aprašymas eilučių rodinyje pateikiamas kaip paprastas tekstas be HTML žymų. Peržiūroje būsena ir paskelbimo data rodomos faktų skiltyje po antrašte. Jei ne juodraščio paskelbimo laikas ateityje, rodoma žalia **Suplanuota** būsena su kalendoriaus ir laikrodžio piktograma.
 
 Naujienų sąraše (`/mano/news`) gali ieškoti pagal pavadinimą:
 
@@ -149,25 +149,3 @@ Susiedamas kalbų versijas turi turėti teisę redaguoti abu susiejamus įrašus
 - **Suplanuotas paskelbimas:** suplanavus naujieną ateities datai, sistema automatiškai pradeda ją rodyti naujienų srautuose nuo nurodytos minutės be jokio papildomo rankinio veiksmo.
 - **Kanoniniai nukreipimai:** pakeitus naujienos pavadinimą ar skelbimo metus, ankstesnė nuoroda lieka galioti ir automatiškai nukreipia į naująjį adresą.
 - **Automatinis juodraščio saugojimas:** privačios kopijos serveryje ir naršyklėje padeda tęsti nebaigtą darbą. Jei kopijos išsaugoti nepavyksta, formoje rodomas perspėjimas.
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas administratoriams ir sistemos priežiūrai.
-
-### Teisės
-
-- Prieigą tikrina `NewsPolicy`.
-- Leidimai:
-  - Padalinio teisės: `news.create.padalinys`, `news.read.padalinys`, `news.update.padalinys`, `news.delete.padalinys`.
-  - Centrinio biuro teisės: `news.create.*`, `news.read.*`, `news.update.*`, `news.delete.*`.
-
-### Kaip tai įgyvendinta
-
-- Modelis: `App\Models\News`, naudojantis `SoftDeletes`.
-- Valdiklis: `App\Http\Controllers\Admin\NewsController`.
-- Dubliavimas: `App\Actions\DuplicateNewsAction` sukuria naujienos kopiją su visais blokais ir žymomis.
-- Masiniai veiksmai: `NewsController::bulkUpdateStatus()` (`news.bulkStatus`) ir `bulkDestroy()` (`news.bulkDestroy`).
-- Paieška: Typesense indeksas su atitinkamu padalinio filtru.
-- Išsaugojimas tikrina įrašo versiją ir vienu veiksmu per `ContentEditorService` atnaujina naujieną, turinio blokus, žymas bei kalbų ryšius.
-
-Nuotraukoms parenkama ekrano dydį atitinkanti versija, taip pat naujienų paieškoje. Žr. [Nuotraukų dydžiai](/svetaine/failai#nuotrauku-dydziai).

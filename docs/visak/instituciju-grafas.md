@@ -55,13 +55,3 @@ to įrašo teisės. Dalis papildomų ryšio paaiškinimų rodoma užvedus žymek
 Grafas sudaromas iš institucijų ir ryšių duomenų. Vien peržiūra, mastelio keitimas ar mazgo
 pertempimas nesiunčia pranešimų ir nekeičia išsaugotų ryšių. Pakeitus duomenis kitame
 puslapyje, grafą reikia atnaujinti.
-
-## Techninė informacija {#technine-informacija}
-
-- `DashboardController::institutionGraph()` pateikia institucijas, narių skaičius ir abu ryšių rinkinius.
-- Meniu nuorodą riboja `AdminNavigationCatalog` tikrinama `institutions.read.padalinys` teisė.
-  Tą pačią teisę tikrina ir valdiklis, prieš pateikdamas grafo duomenis.
-- Vaizdą generuoja `InstitutionGraph.vue`; ryšius pateikia `InstitutionRelationService` – tas pats, kuris sprendžia prieigą.
-- `DashboardControllerTest` tikrina grafo atsakymą ir narių skaičius administratoriaus paskyrai;
-  taip pat 403 atsakymą neturinčiam prieigos naudotojui; `InstitutionRelationServiceTest` – ryšių sudarymą.
-  Šie testai nepatvirtina visų grafo valdiklių veikimo.

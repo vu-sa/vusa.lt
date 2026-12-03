@@ -103,7 +103,7 @@ grąžinama 404. Radus renginį, `calendarEventMain()` grąžina
 `Inertia::render('Public/CalendarEvent', [...])` su SEO duomenimis, o `public.ts` parodo
 `resources/js/Pages/Public/CalendarEvent.vue` viešame makete.
 
-## Techninė informacija
+## Susiję testai
 
 Testai, kuriuose matyti šis kelias: teisės ir įrašymas (`CalendarControllerTest`), viešas adresas ir
 peradresavimai (`CalendarCanonicalUrlTest`), viešas renginio puslapis (`CalendarEventPageTest`).

@@ -164,15 +164,3 @@ pranešimų varpelyje, o pranešime į įrenginį rodoma trumpesnė ištrauka. I
   numatytai siunčiamas pranešimas el. pašto suvestinėje. Galima pakeisti siuntimo parinktis arba nutildyti temą.
 - **Realaus laiko atnaujinimai**: diskusijų skydelis palaiko tiesioginį ryšį – nauji komentarai, atsakymai,
   reakcijos ir apklausų balsai ekrane atsinaujina iš karto, be puslapio perkrovimo.
-
-## Techninė informacija {#technine-informacija}
-
-- Komentavimo galimybę palaiko šie modeliai (`Commentables::TYPES`): `KnowledgeItem`, `Meeting`, `AgendaItem`, `Institution`, `Duty`, `Form`, `Problem`, `Reservation`, `SupportRequest`. Skydelio išdėstymą ir leidžiamas temas bei apklausas kiekvienam tipui nustato `Commentables::CAPABILITIES`.
-- Temos yra `CommentKind::Topic` komentarai su `title`; užbaigimas naudoja `resolved_at`/`resolved_by`. Autoriaus pareigos saugomos `author_dutiable_id` (`ResolveCommentAuthorDuty`), pasirinkimas įsimenamas `ui_preferences.comment_dutiable_id`. Nuotraukos – `Comment::IMAGES` medijos kolekcija, prisegama iš laikinų įkėlimų.
-- API užklausas apdoroja `CommentApiController`, reakcijas – `CommentReactionApiController`, apklausų balsus – `CommentPollVoteApiController`.
-- Prieigos taisykles nustato `CommentPolicy`: `view` ir `react` tikrina pagrindinio įrašo `view` teisę; `resolve` leidžiamas tik temai, jos autoriui arba moderatoriui; `update` leidžiama tik autoriui; `delete` leidžiama autoriui, pagrindinio įrašo redaktoriui arba turintiems `comments.delete.padalinys` / `comments.delete.*`.
-- Paminėjimams taikomas `CommentMention`, veiklai temoje – `CommentActivity`.
-- Komentarų HTML valo `HtmlSanitizerService::sanitizeCommentBody()`.
-- Saugų trynimą be gijos pažeidimo atlieka `Comment::erase()`, užpildantis `erased_at` ir išvalantis asmens duomenis.
-- Tiesioginį atsinaujinimą užtikrina WebSocket transliavimo kanalas `comments.{type}.{id}` (`CommentBroadcast`).
-- Testai: `CommentAuthorizationTest`, `CommentApiControllerTest`, `CommentModelTest`, `PollVoteApiTest`, `CommentNotificationTest`, `DiscussionPanel.component.test.ts`.

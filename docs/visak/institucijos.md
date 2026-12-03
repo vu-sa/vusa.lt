@@ -246,29 +246,15 @@ viešumas**. Kalendoriuje paskelbtas posėdis pats savaime viešu netampa.
 
 ### Ką rodo institucijos puslapis
 
-Narių ir sekretorių nuotraukos rodomos mažos, kad sąrašuose ir kortelėse daugiau vietos liktų vardams bei pareigoms.
-
-Virš pavadinimo – institucijos tipas ir padalinys; spalva skiria VU SA darinius nuo kitų organų. Po pavadinimu – mažos
-kortelės: veiklos būklė (kai taikoma), ar posėdžiai vieši, ir kas koordinuoja. Galintys redaguoti šalia pavadinimo mato ir **Redaguoti**:
-savo institucijoje – pieštuko piktogramą, kitose – pagrindinį mygtuką. Skirtuke **Santrauka** pirmiausia
-rodomos pareigybės su jas užimančiais nariais, po jų – posėdžiai.
+Prie institucijos pavadinimo rasi jos veiklos būklę, informaciją apie posėdžių viešumą ir
+koordinatoriaus kontaktus. Turintys redagavimo teisę šalia pavadinimo mato **Redaguoti**.
 
 #### Veiklos būklės kortelė institucijos puslapyje {#bukles-kortele}
 
-Ką rodo pirmoji (veiklos būklės) kortelė, priklauso nuo to, ar institucija aktyvi, ar jos organų rūšis
-pažymėta [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas) (pagal nutylėjimą – **VU organai**),
-ar lankytojas gali matyti jos posėdžius ir kokie posėdžiai ar pranešimai užfiksuoti:
-
-| Institucijos padėtis | Atskaitomi organai (pvz., VU) | Neatskaitomi organai (pvz., VU SA) |
-|---|---|---|
-| **Nebeveikianti** | Neutrali kortelė „Nebeveikianti institucija“ | Neutrali kortelė „Nebeveikianti institucija“ |
-| **Aktyvi, posėdžiai nevieši ir nematomi** | Neutrali kortelė „Veiklos būklė nerodoma“ | Kortelė nerodoma |
-| **Aktyvi, yra būsimas posėdis** | Mėlyna kortelė „Suplanuotas posėdis: …“ (data atveria posėdį; jei galioja ir pranešimas – papildoma juo) | Mėlyna kortelė „Suplanuotas posėdis: …“ (data atveria posėdį; jei galioja ir pranešimas – papildoma juo) |
-| **Aktyvi, galioja pranešimas „Posėdžio nebuvo“** (be būsimo posėdžio) | Mėlyna kortelė „Posėdžio nebus iki …“ | Mėlyna kortelė „Posėdžio nebus iki …“ |
-| **Aktyvi, yra praėjęs posėdis** | Spalva ir tekstas pagal periodiškumą (**Aktyvi**, **Artėja terminas**, **Vėluoja** arba **Pranešimo laikotarpis baigėsi**) | Neutrali kortelė „Paskutinis posėdis: …“ (data atveria posėdį), nepriklausomai nuo posėdžio senumo |
-| **Aktyvi, nėra nei posėdžių, nei galiojančio pranešimo** | Kortelė „Posėdžių dar nebuvo“ (arba „Laikotarpis be posėdžių baigėsi …“) | Kortelė nerodoma |
-
-Neatskaitomų organų institucijoms įspėjamosios būklės (**Vėluoja**, **Artėja terminas**, **Nėra veiklos**, **Pranešimo laikotarpis baigėsi**) nerodomos niekur platformoje – nei institucijų sąraše, nei sekamų institucijų sąraše, nei ViSAK apžvalgoje, nei veiksmų lange. Pačiame institucijos puslapyje pateikiami tik faktiniai posėdžių ar galiojančio pranešimo įrašai.
+Veiklos būklė skaičiuojama [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas) pažymėtų
+organų institucijoms. Būsenos ir terminai paaiškinti [ViSAK apžvalgoje](/visak/apzvalga#busenos).
+Kitų organų puslapiuose galima matyti suplanuotą ar paskutinį posėdį arba galiojantį pranešimą.
+Jei posėdžių matyti negali, jų duomenys kortelėje taip pat nerodomi.
 
 Skirtukai:
 
@@ -370,11 +356,8 @@ Filtrus galima keisti abiem gavėjų rinkimo būdais. Pakeitus padalinius ar val
 jų neatitinkančios institucijos nužymimos; vien teksto paieška pasirinkimo nekeičia.
 </ChangelogNote>
 
-Padaliniai ir valdysenos sritis pasirenkami vienoje eilutėje; kai pasirinkta daugiau nei du padaliniai,
-likę rodomi kaip **+N**. **Pažymėti atitinkančias** automatiškai įkelia daugiau paieškos rezultatų ir
-pažymi tik tas institucijas, kurių atstovų galima klausti (iki 100). Šalia rodoma, kiek pasirinkta, pvz., **12/100**;
-pasiekus ribą rodomas paaiškinimas. **Nuimti žymėjimus** išvalo visą institucijų pasirinkimą, įskaitant
-paieškoje nematomas institucijas.
+**Pažymėti atitinkančias** pažymi institucijas, kurias galima įtraukti pagal filtrus ir paiešką.
+**Nuimti žymėjimus** išvalo ir tuos pasirinkimus, kurie dabar sąraše nematomi.
 
 Vienu kartu galima apimti iki **100 institucijų**. Institucija ar žmogus, kurių paklausti nebūtų ko
 (pvz., jau paklausta, posėdis jau užfiksuotas), sąraše rodomi neaktyvūs su priežastimi, savo vietoje.
@@ -679,53 +662,6 @@ pranešimus „Posėdžio nebuvo“ tvarko ir atstovų apie posėdžius klausia 
 ### Periodiškumas po pranešimo
 
 Pranešimas apie tai, kad posėdžio nebus, suteikia atskirą pusės periodiškumo papildomą laikotarpį. Tik akademinės atostogos stabdo laiką. Datos pavyzdys ir bendros taisyklės pateiktos [Apžvalgoje](/visak/apzvalga#periodiskumo-ir-pranesimo-pavyzdys).
-
-## Techninė informacija {#technine-informacija}
-
-### Teisės
-
-- Institucijų teises sprendžia `InstitutionPolicy`. `viewAny` leidžiamas visiems; viešą pusę
-  (`viewSummary`) mato visi, jei institucija aktyvi.
-- `view` visada leidžiamas nebaigtų pareigybių institucijoms (bazinė prieiga); kitaip
-  `view`, `update`, `delete` tikrina `institutions.{read|update|delete}.{*|padalinys}`; `.own`
-  egzistuoja tik skaitymui (savo pareigybių institucijos ir su jomis autorizuotu ryšiu susijusios).
-- Rolės: Studentų atstovas – `institutions.read.own`; Studentų atstovų koordinatorius –
-  `create|read|update.padalinys`; Komunikacijos koordinatorius – `create|read|update|delete.padalinys`;
-  centrinio biuro rolės – tas pačias su `*`. `institutions.forceDelete.*` neturi nė viena rolė.
-- Pranešimus „Posėdžio nebuvo“ tikrina `InstitutionCheckInPolicy`: kurti gali nariai ir
-  administratoriai (`institutions.update.padalinys` institucijos padalinyje arba studentų atstovų
-  koordinavimo atsakomybė institucijai); visus panaikinti – tik administratoriai. Klausti atstovų
-  (`askAboutActivity`) gali tik administratoriai; super administratorius – visur.
-
-### Kaip tai įgyvendinta
-
-- Periodiškumas: `Institution::meeting_periodicity_days` → `min(types)` → 30.
-- Posėdžių žodis: `Institution::resolvedMeetingKind()` – mažiausio `id` tipo `extra_attributes.meeting_kind` → `MeetingKind::Sitting`.
-- Viešumas: `Institution::has_public_meetings` lygina tipus su
-  `MeetingSettings::public_meeting_institution_type_ids`.
-- Rūšis: `InstitutionScopeResolver` (artimiausias tipas su `governance_scope`; išorinis laimi).
-- Būklė: `InstitutionActivityStatusService`; atskaitomą apimtį sprendžia `RepStatisticsScope::counts()`
-  (pagal `RepMetricSettings::$counted_institution_scopes`). Neatskaitomų organų institucijoms paieškos
-  indekse `activity_status` nenurodomas (`null`), o pakeitus `counted_institution_scopes` arba tipo
-  `governance_scope`, institucijos perindeksuojamos. Naktinė komanda `institutions:refresh-activity-status`,
-  tarp jų – `SyncInstitutionActivityIndex`.
-- Periodiškumo užduotis: `tasks:repopulate institution` (kasdien 10.00, tik `RepStatisticsScope::institutions()`) →
-  `PeriodicityGapTaskHandler`; gavėjai – `ResolveTaskAssignees::forInstitution`. Būklei įkeliami visi
-  pranešimai „Posėdžio nebuvo“; pasibaigusiems taikoma pusė periodiškumo. Kasdienis vykdymas taip pat
-  užbaigia likusias atviras periodiškumo užduotis, kai posėdis ar pranešimas uždengė laikotarpį, o
-  [atšaukia](/mano/uzduotys#atsauktos), kai jas nebeaktualias padarė tik nauja kadencija,
-  institucijos išjungimas ar pašalinimas iš skaičiuojamų organų.
-- Pranešimo sutrumpinimas: `CheckInService::adjustForMeeting()` iš `MeetingController`.
-- Klausimai „Ar vyko posėdis?“: `InstitutionActivityRequest` (vienas gavėjui ir institucijai),
-  siunčia `SendInstitutionActivityRequests` (`tasks:repopulate institution` per `forTask()`, kai
-  būklė „Vėluoja“ – vieną kampaniją užduočiai; `InstitutionActivityRequestController` koordinatoriui).
-  Laikotarpio pradžią skaičiuoja `ResolveCheckInStarts::startFor()`. Atsakymo puslapis
-  `InstitutionActivityAnswerController` pasiekiamas per pasirašytą nuorodą (`signed`); GET nieko
-  neįrašo, nes pašto skeneriai atveria nuorodas. Atsakymą įrašo `AnswerInstitutionActivityRequest`,
-  o laikotarpį atitinkančius veiklos klausimus užbaigia `ResolveInstitutionActivityRequests`.
-  Įrašų papildymo klausimus užbaigia tik aiškus laikotarpio patvirtinimas.
-- Sekretoriai: `InstitutionSecretary`; perskyrimas – `ResyncTaskAssigneesForCadence`; perkėlimas į
-  savą kadenciją – `CarrySecretariesIntoOverride` (`Cadence::booted()`).
 
 ## Institucijos santrauka ir skyriai
 

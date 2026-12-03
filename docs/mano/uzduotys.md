@@ -181,26 +181,3 @@ institucijai užduoties sukurti negalima.
 Automatinių posėdžio ir institucijos užduočių priminimai siunčiami tik tiems atsakingiems, kurie
 vis dar eina pareigas toje institucijoje. [Ankstesnių kadencijų](#ankstesnes-kadencijos) užduočių
 priminimai nesiunčiami. Rankinės užduoties priminimus gauna visi, kuriuos priskyrė žmogus.
-
-## Techninė informacija {#technine-informacija}
-
-- Abu užduočių sąrašai – `TaskController::index` (`mine`, maršrutas `tasks.index`) ir `TaskController::summary` (`tenant`, maršrutas `tasks.summary`) –
-  naudoja tą patį `BuildTaskIndexQuery` ir `Admin/Tasks/IndexTask.vue`. Filtrai ir puslapiai
-  kraunami per `api.v1.admin.tasks.index` (`TaskApiController`). Filtrus tikrina `IndexTasksRequest`.
-- Sukurtos užduoties atributų (pavadinimo, termino, atsakingų) keitimas per HTTP nenumatytas –
-  galima tik atnaujinti atlikimo būseną (`TaskController::updateCompletionStatus`) arba užduotį ištrinti (`TaskController::destroy`).
-- Automatiniai tipai – `App\Tasks\Enums\ActionType`. Rankiniu būdu užbaigti galima tik `manual`.
-  `updateCompletionStatus` kitus atmeta pranešimu `messages.task.automatic_not_markable`.
-- Atlikimo būseną atnaujinti gali atsakingi arba turintys `tasks.update.padalinys` / `tasks.update.*`
-  (`TaskPolicy::update`). Ištrinti – `tasks.delete.{*|padalinys|own}`, automatines taip pat
-  (`Task::isDeletableBy`). `.own` (tavo pareigybių bendradarbių užduotys) nė vienai standartinei
-  rolei nepriskiriama.
-- Ankstesnių kadencijų užduotys – `Task::fromPastTermOf()`, filtras `past_terms`. Darbotvarkės užduotis
-  be dabartinių atsakingųjų atšaukia `tasks:cancel-ownerless` (kasdien 9.45).
-- Periodiškumo užduotis kuria `tasks:repopulate institution` (kasdien 10.00). Atšaukimas –
-  `BaseTaskHandler::cancel()`: nustatomi ir `completed_at`, ir `cancelled_at`, todėl visos atvirų
-  užduočių užklausos jos nebemato, o `RepStatisticsScope::tasks()` ją praleidžia. Priminimus
-  siunčia `TaskNotifier::notifyDaysLeft` (išskyrus `periodicity_gap`) ir
-  `notifications:task-overdue-reminders` gavėjams iš `Task::notifiableUsers()` (`ResolveTaskAudience`).
-
-Kol pakeitimas saugomas, to paties įrašo veiksmai palaukia. Kitus įrašus gali keisti toliau. Nepavykęs pakeitimas grąžinamas į ankstesnę būseną; tai taikoma ir užduoties ištrynimui.

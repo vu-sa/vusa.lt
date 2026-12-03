@@ -143,22 +143,3 @@ ir narius, tačiau pačios padalinio struktūros nekeičia.
 | Pateikiama nario registracija | Pagrindinė institucija naudojama patvirtinimo laiške ir pranešimuose; ji turi būti priskirta | Registruojantis asmuo ir narių registracijos atsakomybę turinčios pareigybės |
 
 Padalinių kūrimas ar redagavimas **nesiunčia** el. laiškų ar automatinių pranešimų nariams.
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas tiems, kurie tvarko roles ar tikrina sistemos elgseną.
-
-### Teisės
-
-- Padalinių prieigą reglamentuoja `TenantPolicy`.
-- `TenantPolicy::viewAny`, `view`, `create`, `update` reikalauja `User::isSuperAdmin()`.
-- Padalinio pagrindinio puslapio redagavimą reglamentuoja `TenantPolicy::updateMainPage`: tikrinamas leidimas `pages.update.padalinys` konkrečiame padalinyje per `ModelAuthorizer::scope()->allowsTenant($tenant)`.
-- Trynimas (`TenantPolicy::delete`) reikalauja `isSuperAdmin()` ir leidžiamas tik jei `$tenant->type === TenantType::Pkp`.
-
-### Kaip tai įgyvendinta
-
-- Modelis `Tenant` naudoja `Searchable` (Laravel Scout), `HasRelationships` ir `#[WithoutTimestamps]`.
-- Išvardijamasis tipas `TenantType` apibrėžia tris padalinių tipus: `pagrindinis`, `padalinys`, `pkp`. Metodas `TenantType::representational()` grąžina tipus, dalyvaujančius atstovavime.
-- Padalinio sukūrimas ir atnaujinimas valdomas per `TenantController::store` ir `update`, naudojant `StoreTenantRequest` ir `UpdateTenantRequest`.
-- Pagrindinio puslapio turinys saugomas `TenantHomepageContent` modelyje, susietame su `Content` ir `ContentPart` blokais.
-- Talpyklos atnaujinimas: `Tenant::booted()` kabliukas trina `tenant:main` ir `tenant:all` raktus; puslapio išsaugojimas `TenantController::updateMainPage` trina žymas `Cache::tags(['homepage'])`.

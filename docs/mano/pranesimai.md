@@ -93,12 +93,3 @@ Jau perskaitytą savo pranešimą galima dar kartą pažymėti skaitytu – anks
 Pažymėjus pranešimą kaip skaitytą platformoje, jis pašalinamas iš dar neišsiųstos el. pašto
 suvestinės eilės. Vien pamatyti pranešimą naršyklėje nepakanka – reikia jį pažymėti kaip skaitytą.
 Tai nekeičia jau išsiųstų laiškų.
-
-## Techninė informacija {#technine-informacija}
-
-- Skiltį valdo `UserNotificationsController` (`index`, `markAsRead`, `markAllAsRead`, `destroy`, `destroyAll`).
-- Sąsaja naudoja `CollectionPage.vue` kartu su `ShowNotifications.vue` ir `NotificationCard.vue`.
-- Pažymėjus skaitytu (`markAsRead` / `markAllAsRead`), atitinkami įrašai ištrinami iš `NotificationDigestQueue` lentelės.
-- Prieiga tikrinama pagal sesiją: užklausos filtruojamos pagal prisijungusio naudotojo ID (`Auth::id()`), o pranešimų ID ieškoma tik jo pranešimuose.
-- Kito nario ir neegzistuojantis pranešimo ID tiesioginėje užklausoje gauna HTTP 403. Inertia užklausa grąžinama atgal su `error` pranešimu (302, trynimui – 303).
-- Testai: `NotificationCountTest`, `DigestSystemTest`.

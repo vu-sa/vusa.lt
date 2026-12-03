@@ -95,6 +95,8 @@ Jei skilties trūksta, verta patikrinti pareigų datas bei roles ir kreiptis į 
 
 ### Prieinamumo nustatymai {#prieinamumas}
 
+Mano VU SA ir viešoji svetainė pritaikytos naudotis su ekrano skaitytuvais.
+
 <ChangelogNote date="2026-10-18" title="Bendri prieinamumo ir judesio nustatymai">
 
 Paskyros skiltyje **Prieinamumas** atverk **Valdyti prieinamumo nustatymus**. Tie patys valdikliai
@@ -107,20 +109,10 @@ Pasirinkimai išsaugomi šioje naršyklėje ir galioja Mano VU SA bei viešoje s
 svetainės domene. Jie neperkeliami į kitą įrenginį. Jei naršyklė neleidžia jų išsaugoti, nustatymai
 veikia iki puslapio įkėlimo iš naujo.
 
-Sumažinus judesį, išjungiami puslapių perėjimai, trumpinamos sąsajos animacijos ir nebekaitaliojamos
-pareigybių pavadinimų galūnės. Karuselių skaidrės, kortelių krūvos ir prisijungimo nuotraukos
-nebesikeičia automatiškai. Mygtukais ir klaviatūra skaidrės pakeičiamos iš karto. Skaičiai rodomi
-be laipsniško skaičiavimo, o turinio nuorodos, formos ir vadovai slenka be animacijos. Grafų,
-žemėlapių ir rikiuojamų sąrašų valdikliai veikia be papildomų judesio efektų.
+**Sumažinti judesį** išjungia automatinius skaidrių pasikeitimus ir sumažina animacijų kiekį.
 
 Operacinės sistemos sumažinto judesio nuostata taip pat taikoma: jos negalima atšaukti
 išjungus svetainės žymimąjį laukelį ar paspaudus **Atstatyti**. Kai ji įjungta, nustatymų lange rodomas paaiškinimas.
-
-**Atstatyti** grąžina svetainės nustatymus į pradines reikšmes. Paspaudus **Escape**, užveriamas
-nustatymų langas ir klaviatūros žymeklis grįžta į jį atvėrusį mygtuką. Viešos svetainės mobiliajame
-meniu pirmas **Escape** užveria atvertą kalbos ar prieinamumo langelį, o kitas – patį meniu.
-Atvertas mobilusis meniu sustabdo puslapio slinkimą; padidinus langą iki kompiuterio rodinio jis
-užveriamas, išskyrus XL teksto dydį, kai paliekama mobilioji navigacija.
 
 <DocScreenshot name="accessibility-settings" alt="Prieinamumo nustatymai: teksto dydis, kontrastas, nuorodų pabraukimas ir sumažintas judesys" caption="Tie patys prieinamumo nustatymai pasiekiami ir paskyroje, ir viešoje svetainėje." />
 
@@ -149,13 +141,3 @@ Prie galiojančios neatsakytos užklausos **Atsakyti** atveria tą patį atsakym
 Kiekvienas prisijungęs narys peržiūri savo paskyrą bei prieigą ir keičia savo leidžiamus
 kontaktinius duomenis. Kitų narių pareigos ir rolės tvarkomos per tam skirtus
 [Organizacijos puslapius](/organizacija/), turint atitinkamą rolę.
-
-## Techninė informacija {#technine-informacija}
-
-- `ProfileController` visada naudoja prisijungusio naudotojo ID; prieigos suvestinę sudaro `GetUserAccessSummary`.
-- Profilio laukai tikrinami `UpdateUserSettingsRequest`, slaptažodis – `UpdatePasswordRequest`.
-- Prisijungimo bandymus riboja `AuthenticateRequest` (paskyra ir IP – 5, vien IP – 30 nesėkmių per minutę).
-- Profilio vardas, el. paštas ir slaptažodis nepriimami per bendrą profilio atnaujinimą;
-  `ShowProfile.vue` vardo ir el. pašto laukus rodo užrakintus.
-- `ProfileRolesTest` tikrina pareigų būsenas, paskutinės dienos įskaitymą, roles ir kitų
-  narių duomenų neįtraukimą. Sąsajos testai tikrina laukus, prieigos vaizdą ir meniu veiksmus.

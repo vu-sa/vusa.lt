@@ -188,29 +188,3 @@ Problemos pačios pranešimų nesiunčia: paskyrus atsakingą asmenį ar pakeitu
 pranešimo negauna. Automatiškai tik užpildoma ar išvaloma išsprendimo data (žr.
 [Būsenos](#busenos)). Aptarti problemą su kolegomis galima jos puslapio skiltyje **Komentarai** (žr.
 [Komentarai](/visak/komentarai)).
-
-## Techninė informacija {#technine-informacija}
-
-### Teisės
-
-- Skaityti: `ProblemPolicy::viewAny` ir `view` leidžiami visiems; `problems.read.*` nebenaudojama
-  (`BaselineAccess`), sąrašas nefiltruojamas pagal teises.
-- Rašyti: `problems.{create|update|delete}.{padalinys|*}`; `restore` tikrina `delete`.
-  `problems.forceDelete.*` neturi nė viena rolė.
-- Rolės: Studentų atstovas ir Problemų redaktorius – `create|update.padalinys`; Studentų atstovų
-  koordinatorius ir Komunikacijos koordinatorius – `create|update|delete.padalinys`; Centrinio
-  biuro komunikacijos koordinatorius – `create|update.*`; Centrinio biuro studentų atstovų
-  koordinatorius – `create|update|delete.*`.
-- Kategorijos: `ProblemCategoryPolicy` – tvarkyti reikia `problems.update.*`, trinti –
-  `problems.delete.*`. Meniu skiltis rodoma pagal `problems.update.*`.
-- Susiejimas su darbotvarkės klausimu: `StoreAgendaItemProblemRequest` tikrina `update` klausimui.
-
-### Kaip tai įgyvendinta
-
-- Sąrašas: `BuildProblemIndexQuery` (filtrai `status`, `category`, `institution`, `tenant.id`,
-  `created_by`, `responsible_user_id`); kiekviena eilutė gauna `can_update`.
-- Išsprendimo data: `Problem::booted()` (`saving`) derina `resolved_at` su `status`.
-- Institucijos: `ProblemRequest` leidžia tik `tenant_id` padalinio institucijas.
-- Ryšiai: `institution_problem`, `agenda_item_problem`; `AgendaItemProblemController`,
-  `ProblemSummaryResource` (institucijos skirtukas, darbotvarkės klausimas).
-- Kategorijos: `ProblemCategoryController`; numatytosios – `ProblemCategorySeeder`.

@@ -95,21 +95,3 @@ puslapis „Prieiga uždrausta“.
 :::
 
 Kiekviename puslapyje skyrius **Kas ką gali** aprašo, kurios atsakomybės ką leidžia.
-
-## Techninė informacija {#technine-informacija}
-
-### Teisės formatas {#teises-formatas}
-
-Atsakomybės sudarytos iš **teisių**. Tikslios kiekvieno puslapio teisės pateikiamos jo pabaigoje, skyriuje **Techninė informacija**. Kiekviena teisė užrašoma `{išteklius}.{veiksmas}.{apimtis}`, pavyzdžiui, `news.update.padalinys`.
-
-| Dalis | Reikšmės |
-|---|---|
-| Išteklius | Įrašų rūšis daugiskaita: `news`, `meetings`, `resources`… |
-| Veiksmas | `read`, `create`, `update`, `delete`, `forceDelete` |
-| Apimtis | `own` – tik su tavo pareigybe tiesiogiai susiję įrašai; `padalinys` – tavo padalinio įrašai; `*` – visi įrašai |
-
-
-- Bazinę prieigą be atsakomybių užtikrina `BaselineAccess` taisyklės ir `ModelPolicy` patikros, testuojamos `BaselineAccessTest`.
-- Visus galimus leidimus aprašo `PermissionCatalog`; jį naudoja `ModelPermissionSeeder`, teisių tinklelis ir `permissions:audit`.
-- Atsakomybių teises ir suteikimus valdo `ResponsibilityController`, tikrina `ResponsibilityControllerTest` ir `PermissionMatrix.component.test.ts`.
-- Be modelių leidimų, `settings.update.*` leidžia keisti nustatymus.

@@ -27,6 +27,7 @@ export const guide: GuideChapter[] = [
     pages: [
       { text: 'Darbų gidas', link: '/darbai' },
       { text: 'Įvadas', link: '/ivadas' },
+      { text: 'Sąvokos', link: '/savokos' },
     ],
   },
   {

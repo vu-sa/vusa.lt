@@ -253,39 +253,6 @@ pareigybėje ir pagal to paties padalinio kvotą. Jei taisai du tokius laikotarp
 | Pasikeičia šaltinio laikotarpis | Susiję *ex officio* laikotarpiai atnaujinami automatiškai. |
 | Pasikeičia bet kuris laikotarpis | Teisės iš karto skaičiuojamos pagal naujas datas: pasibaigus pareigoms, su jomis suteiktos teisės dingsta. |
 
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas tiems, kurie tvarko roles ar tikrina sistemos elgseną.
-
-### Teisės
-
-- Tvarkyklę atveria `viewAny` pareigybėms (`duties.read`), rodomą instituciją – `view`
-  (`institutions.read`). Duomenis teikia `DutiableTimelineApiController` (`GET api.v1.admin.dutiableTimeline.index`),
-  kuris tikrina `view` rodomai institucijai, pareigybei ar naudotojui. Didelėms institucijoms taikoma
-  1500 įrašų riba (`MAX_ROWS`) – ją pasiekus, siūloma filtruoti pareigybes.
-- Sausa pakeitimų peržiūra atliekama per `POST api.v1.admin.dutiableTimeline.preview`, kuri taip pat
-  įvertina, ar pakeitimai palies paties administratoriaus pareigas (`self_affecting`).
-- Keitimas ir sujungimas (`ApplyDutiableTimelineRequest`, `MergeDutiablesRequest`) reikalauja
-  `DutiablePolicy::manageDutiable` **kiekvienam** įrašui; jis remiasi `DutyPolicy::managePeople`
-  (`duties.update` pareigybės padalinyje arba jos `assignableTenants` padalinyje).
-- Super administratoriui įspėjimas dėl savo teisių nerodomas.
-
-### Kaip tai įgyvendinta
-
-- Pakeitimai siunčiami kaip operacijų sąrašas (`set_dates`, `align_to_cadence`,
-  `close_open_ended`); serveris jį iš naujo suplanuoja `PlanDutiableTimelineChanges` ir įrašo
-  `ApplyDutiableTimelineChanges` vienoje transakcijoje. Kliento peržiūra tik informacinė.
-- *Ex officio* įrašai (`via_dutiable_id`) operacijose praleidžiami, o juos rašo tik
-  `ReconcileExOfficioSeats` toje pačioje transakcijoje kaip ir šaltinio pakeitimą.
-- Pasiūlymus skaičiuoja `AnalyzeDutiableTimeline`, klientas tą patį kartoja neišsaugotai būsenai
-  (`useDutiableDiagnostics`); lygiavimo riba – 45 dienos.
-- Institucijos kadencijos parenkamos `ResolveCadenceForInstitution`: savos kadencijos visiškai
-  pakeičia bendras.
-- Vieno laikotarpio forma – `AssignDutyUserSheet`, saugo `DutiableController`.
-- Visas ekranas (`Patterns/FocusModeFrame`) nėra modalinis langas: pats grafikas prisegamas virš
-  apvalkalo, todėl iš jo atidaryti langai rodomi virš jo.
-
-
 ## Ex officio priskyrimų peržiūra
 
 Peržiūra rodoma tik pasirinkus savarankišką laikotarpį, kuris sutampa su to paties žmogaus pareigomis, suteikiančiomis šią *ex officio* vietą. Tada galima patvirtinti, kad jis nepriklauso nuo kitų pareigų, arba susieti jį su siūlomu šaltiniu. Patvirtintą laikotarpį vėliau vis dar galima susieti. Susiejant rodomos naujos datos: vėliau jos seks šaltinį, o ištrynus šaltinį bus ištrintas ir susietas priskyrimas. Keisti galima tik priskyrimus, kuriuos turi teisę valdyti. Automatinis sinchronizavimas savarankiškų laikotarpių nekeičia.

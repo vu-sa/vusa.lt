@@ -30,7 +30,6 @@ Kam ši skiltis skirta ir kaip ją atverti.
 ## Veiksmai
 ## Kas ką gali {#teises}
 ## Pranešimai ir automatizavimas {#pranesimai}
-## Techninė informacija {#technine-informacija}
 ```
 
 Po įvadinio teksto eiliškumas: **Susitarimai** (organizaciniai susitarimai, pateikiami sąrašu, o

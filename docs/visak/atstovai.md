@@ -133,20 +133,3 @@ vien teisė matyti padalinio rodiklius jos neatveria. Kiti mato tik bendrą įsi
 ## Pranešimai ir automatizavimas
 
 Puslapis pranešimų nesiunčia. Dėmesio priežastys skaičiuojamos kiekvieną kartą atvėrus puslapį.
-
-## Techninė informacija {#technine-informacija}
-
-- Puslapis – `RepresentativesController` (`representatives.index`, `representatives.show`); duomenys –
-  `RepresentativesPresenter`, sąrašas kraunamas atidėtai (`Inertia::defer`, grupė `reps`).
-- Prieiga – vartai `viewRepresentatives` / `viewRepresentative`: padaliniai iš
-  `AtstovavimasSettings::getVisibleTenantIds()` (`institutions.read.padalinys` arba `institutions.read.*`),
-  koordinuojamos institucijos iš `ResponsibilityResolver` su `StudentRepCoordination`.
-- Atstovai – dabartinės ir būsimos pareigos (`Dutiable::notEnded()`) aktyviose pareigybėse su
-  `StudentRepresentation`; padalinių institucijos parenkamos per `RepStatisticsScope::institutions()`.
-- Pažanga – `ResolveLearningPath::forUsers()` visiems atstovams suvestinei; eilutėje `learning` lieka
-  `null`, jei žiūrintysis nekoordinuoja atstovo institucijos (taip pat ir priežastis „nepradėjo būtinų
-  žingsnių“).
-- Prisijungimas – tik `LoginRecency` grupė (`activity`); `users.last_action` į naršyklę nesiunčiamas.
-- Pats užfiksuotas posėdis – posėdžio `created` įrašas veiklos žurnale, kurio autorius – atstovas.
-- Atstovavimo rodikliai – `/api/v1/admin/visak/rep-metrics` (`RepMetricReportService` su padalinių filtru).
-- Seni adresai `/mano/learning/reps` ir `/mano/learning/reps/{narys}` nukreipia čia.

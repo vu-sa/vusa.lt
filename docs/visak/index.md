@@ -92,11 +92,3 @@ posėdį** (reikia teisės kurti posėdžius) ir **Nauja problema** (reikia teis
 - [Posėdžiai](/visak/posedziai), [Darbotvarkės klausimai](/visak/darbotvarkes-klausimai),
   [Institucijos](/visak/institucijos), [Problemos](/visak/problemos), [Dokumentai](/visak/dokumentai).
 - [Tikslai](/visak/tikslai) – *bandomoji funkcija*: padalinio kadencijos tikslai ir kas jiems padaryta.
-
-## Techninė informacija {#technine-informacija}
-
-- Institucijų valdysenos rūšis ir apimtį nustato `InstitutionScopeResolver`, testuojamas `InstitutionScopeTest`.
-- Koordinatoriaus atranką pagal organą, tipą ar padalinį atlieka `ResponsibilityResolver`, testuojamas `ResponsibilityResolverTest`.
-- Koordinatorių rodymą atstovų ekranuose ir pradžios kortelėse tikrina `CoordinatorOnRepScreensTest`.
-- Pranešimų šablonų generavimą ir koordinatoriaus kontaktų priskyrimą tikrina `MailTemplateRenderTest`.
-- ViSAK skilčių rodymą pagal naudotojo teises navigacijos kataloge tikrina `AdminNavigationCatalogTest`.

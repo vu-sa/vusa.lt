@@ -84,10 +84,6 @@ atveria leidžiamus veiksmus: fiksuoti posėdį, pranešti apie jo nebuvimą ar 
 
 <DocScreenshot name="action-window" narrow alt="Langas „Ką norėtum padaryti?“, atidaromas mygtuku „Veiksmai“" caption="Mygtukas „Veiksmai“ viršutinėje juostoje atveria šį langą." />
 
-Lango pasirinkimų „Kaip studentų atstovas“, „Kaip VU SA narys“ ir „Kaip koordinatorius“ galūnės
-pritaikomos pagal tavo profilio įvardžius, o jų nesant – pagal vardą. Pavyzdžiui, pasirinkus
-„ji / jos“, matysi „Kaip studentų atstovė“ ir „Kaip koordinatorė“.
-
 Lange atsakoma po vieną klausimą. Grįžus atgal rodykle lango viršuje, anksčiau pasirinktas atsakymas
 (institucija, data, laikotarpis ar prašymo rūšis) lieka pažymėtas, todėl matai, ką buvai pasirinkęs.
 
@@ -106,24 +102,20 @@ leidžiamus veiksmus; telefono juostose pasiekiami tie patys pagrindiniai darbai
 
 </ChangelogNote>
 
-Mygtukas **Veiksmai** pažymėtas žymeklio simboliu ir rašomas didžiosiomis raidėmis. Pagrindiniai kūrimo veiksmai išsiskiria ryškia spalva ir didžiosiomis raidėmis. Kiti veiksmai
-rašomi įprastai, kad būtų lengviau juos perskaityti. Naršant klaviatūra, aktyvi nuoroda turi
-matomą apvadą.
+Naršant klaviatūra, aktyvi nuoroda turi matomą apvadą.
 
 Viešuose naujienų, renginių, posėdžių ir dokumentų sąrašuose atverk **Rikiuoti** klavišu
 **Enter** arba tarpo klavišu. Parinktį rask rodyklėmis aukštyn ir žemyn, patvirtink **Enter**
-arba tarpo klavišu. **Esc** užveria meniu ir grąžina žymeklį į mygtuką. Kalendoriaus mėnesio
-ir metų laukų bei dialogų uždarymo mygtukų pavadinimai ekrano skaitytuvui pateikiami sąsajos kalba.
+arba tarpo klavišu. **Esc** užveria meniu ir grąžina žymeklį į mygtuką.
 
-Darbo sritį gali pakeisti viršutinės juostos meniu. Pasirinktos srities skiltys pasiekiamos skirtukuose. Darbo srities pasirinkimas yra tokio pat aukščio kaip paieškos laukas. Jutikliniame ekrane mygtukas lieka didesnis, kad būtų patogu paspausti. Galintiems matyti padalinių atstovavimo rodiklius (pvz., studentų atstovų koordinatoriams), po darbo sritimi **ViSAK** šiame meniu rodoma tiesioginė nuoroda į **Padalinius**.
+Darbo sritį gali pakeisti viršutinės juostos meniu. Pasirinktos srities skiltys pasiekiamos skirtukuose. Galintiems matyti padalinių atstovavimo rodiklius (pvz., studentų atstovų koordinatoriams), po darbo sritimi **ViSAK** šiame meniu rodoma tiesioginė nuoroda į **Padalinius**.
 
 Skilčių piktogramos nusako jų paskirtį: Wiki žymi knyga, tau skirtus straipsnius – knyga su varnele,
 Mokymosi kelią – maršrutas, atstovus – žmonės. Tos pačios piktogramos naudojamos telefono meniu ir skilčių nuorodose.
 
 Slenkant puslapį, viršutinė juosta lieka matoma viršuje, kad navigacija ir formos veiksmai visada būtų pasiekiami.
 
-Sąrašuose įrašo veiksmai matomi tiek eilutėse, tiek lentelėje. Vien piktograma pažymėti mygtukai
-turi aiškų pavadinimą ekrano skaitytuvui, o telefone jų paspaudimo vieta yra bent 44 × 44 taškai.
+Sąrašuose įrašo veiksmai matomi tiek eilutėse, tiek lentelėje.
 Įrašų rūšys, turinčios šiukšlinę, leidžia atkurti įrašą arba, turint teisę ir nesant susiejimų apribojimų, ištrinti jį visam laikui.
 
 ## Paieška ir įrašų pasirinkimas {#paieska-ir-pasirinkimas}
@@ -256,15 +248,11 @@ savaitė rodomos kaip data (2026-09-19). Užduočių terminai skaičiuojami kale
 
 ## Spalvos, ženklai ir formos {#spalvos-zenklai-ir-formos}
 
-Mano VU SA turi atrodyti ramiai ir aiškiai: popieriaus spalvos fonas, tamsus tekstas, VU SA raudona
-(tamsioje temoje – gintarinė), kampai beveik statūs, o sritis skiria plonos linijos, ne rėmeliai ir
-šešėliai. Kiekvienas ekranas pirmiausia atsako, *kas laukia tavęs*, ir tik tada – *kur gali eiti*.
-
 Spalva platformoje visada ką nors reiškia, o ką – nusako **forma**:
 
 | Ką matai | Ką tai reiškia | Pavyzdys |
 |---|---|---|
-| **Vientisas raudonas (gintarinis) mygtukas** | Vienas pagrindinis veiksmas toje ekrano dalyje arba „tu esi čia“ | **+ SUKURTI**, **IŠSAUGOTI** |
+| **Vientisas raudonas (gintarinis) mygtukas** | Vienas pagrindinis veiksmas toje ekrano dalyje arba „tu esi čia“ | **+ Sukurti**, **Išsaugoti** |
 | **Spalvotas ženkliukas su žodžiu ir piktograma** | Būsena | „Vėluoja“, „Patvirtinta“ |
 | **Mažas spalvotas taškas ar brūkšnelis** | Kategorija: įrašo tipas, renginio tipas, padalinys, grafiko serija | Posėdžio tipo žymė kalendoriuje |
 
@@ -288,34 +276,21 @@ Kai viskas gerai, ženkliuko dažniausiai nėra – rodoma tik tai, į ką verta
 
 <ChangelogNote date="2026-12-02" title="Veiksmai vienoje vietoje">
 
-Įrašo (posėdžio, institucijos, pareigybės ir kt.) puslapyje visi **veiksmai** yra vienoje vietoje. Mygtukai
-rodomi dešinėje nuo pavadinimo, jei telpa vienoje eilėje ir pavadinimui lieka pakankamai vietos.
-Kai šalia trūksta vietos, mygtukai rodomi po pavadinimu. Pirmas mygtukas – pagrindinis veiksmas, toliau – tai, ko įrašui
-dar reikia, punktyrinis **Pridėti** (neprivalomi papildymai) ir **⋯** su kitais veiksmais. Žemiau – pagrindinė
-informacija: pirmoji kortelė nuspalvinta pagal **būseną**, kitos – vienodo pločio, o telefone viskas rodoma
-vienu sąrašu. Institucijų, posėdžių, tikslų, pareigybių ir kai kurių kitų įrašų kortelės mažesnės, dažniausiai vienos eilutės. Skirtuko skaičius kortelėje nekartojamas. Institucijos puslapyje papildymai išvardyti
-eilutėje po kortelėmis, o darbotvarkės klausimo – turinio pabaigoje (tipo pasirinkimas lieka viršuje).
+Įrašo puslapio veiksmus rasi prie pavadinimo. **Pridėti** atveria neprivalomus papildymus, o **⋯** – kitus veiksmus.
 
-Užvedus pelę ant narių nuotraukų grupės, atsiveria jų sąrašas; telefone ir klaviatūra jis atveriamas paspaudus.
-
+Narių sąrašą atversi užvedęs pelę ant jų nuotraukų grupės arba ją pasirinkęs telefonu ar klaviatūra.
 </ChangelogNote>
 
-### Didžiosios raidės ir kampai
+### Laiko juostų žymėjimas {#didžiosios-raidės-ir-kampai}
 
-- **Didžiosiomis raidėmis** rašomi tik pagrindiniai kūrimo mygtukai, skilčių pavadinimai, formų laukų
-  pavadinimai, virš antraščių esantys trumpi užrašai (pvz., „VISAK · POSĖDŽIAI“) ir skirtukai. Visi
-  kiti mygtukai, filtrai ir būsenos rašomi įprastai.
-- **Kampai beveik statūs**, tik šiek tiek suapvalinti. Rėmelis aplink ką nors reiškia objektą, su kuriuo gali ką nors daryti;
-  kortelių kortelėse nebūna.
-- **Grafikuose** (posėdžių ir pareigybių laiko juostose) tamsios juostos – tikri duomenys, pilkos –
-  praeitis, gintarinės – tai, kas dar neišsaugota arba reikalauja dėmesio.
+Posėdžių ir pareigybių laiko juostose gintarinė spalva žymi dar neišsaugotus pakeitimus arba
+vietas, kurioms reikia dėmesio.
 
 ### Tema, dydis ir įrenginiai
 
 - Platforma pagal nutylėjimą atsidaro **šviesia tema**, net jei tavo įrenginys nustatytas tamsiai.
   Tamsią temą galima įjungti pasirinkus savo vardą → **Išvaizda → Tamsi tema**; pasirinkimas išsaugomas.
 - **Išvaizda → Prieinamumas** leidžia padidinti tekstą, paryškinti linijas ir pabraukti nuorodas.
-- Už lentelių, kai kurių sąrašų ir įrašų informacijos kortelių žiemos fonas švelniai suliejamas. Įrašų skirtukų juosta skaidri, o įjungus didesnį kontrastą rodoma vientisu fonu.
 - Telefone ir planšetėje galima atlikti tą patį, ką kompiuteryje: telefone mygtukas **Veiksmai** ir
   pranešimai persikelia į apatinę juostą, o niekas nepasiekiama tik užvedus pelę.
 - Klaviatūra: **?** parodo sparčiųjų klavišų sąrašą, **/** perkelia į sąrašo paiešką.
@@ -339,29 +314,6 @@ Be ryšio atvėręs programėlę, prisijunk prie interneto ir spausk **Bandyti d
 </ChangelogNote>
 
 Jei nepavyko išsaugoti darbotvarkės klausimo pastabų, tuo pačiu įrenginiu ir ta pačia paskyra grįžk į klausimą. Peržiūrėk juodraštį ir pasirink, ar sujungti jį su pastabomis, ar atmesti.
-
-## Techninė informacija {#technine-informacija}
-
-Typesense laukų svoriai ir schemos aprašyti `config/scout.php`; naršyklė gauna patikrintus kolekcijų paieškos profilius. `search:reindex` atkuria kiekvienos kolekcijos schemą, patikrina laukus ir tik tada įjungia tos kolekcijos antrą profilio versiją. Iki atkūrimo naudojami ankstesnės schemos laukai. `TYPESENSE_SEARCH_PROFILE_VERSION=1` ir konfigūracijos podėlio atnaujinimas grąžina ankstesnius paieškos laukus nekeičiant duomenų. Po Redis podėlio išvalymo profilio įjungimas atkuriamas tuo pačiu indeksavimo veiksmu.
-
-Turinio tekstas įtraukiamas po patvirtintų pakeitimų; dinaminiai blokų sąrašai, formų pateikimai ir PDF failų tekstas neišplečiami. Lietuvių ir anglų kamienų laukai naudoja tik tikrus tos kalbos vertimus ar įrašo kalbą. Filtro skaičiavimo ir parinkčių paieškos užklausos išlaiko kolekcijos prieigos raktą ir privalomus pagrindinius filtrus.
-
-
-::: details Kuriantiems platformą
-Spalvos aprašytos kaip kintamieji `resources/css/theme/design-tokens.css` ir
-`resources/css/theme/base-tokens.css`: `--brand` / `--brand-fill` – VU SA spalva, `--status-*` –
-šešios būsenos, `--cat-1…8` – kategorijos. Taisyklės, kada kurį naudoti, – `.ai/rules/css.md` ir
-`.ai/rules/js-pages-admin.md`; kontrastą tikrina Storybook istorija `Patterns/ColourSystem`.
-Būsena visada rodoma per `StatusBadge`, nenaudojant atskirų spalvų.
-:::
-
-- Spalvų kintamieji abiem temoms ir kategorijų atspalvių atstumai tikrinami `designTokens.test.ts`.
-- `StatusBadge` visada rodo žodį ir piktogramą, o spalvą ima iš būsenos vaidmens.
-- Stačiakampius kampus, šriftą ir fokuso apvadą naršyklėje tikrina `AdminDesignSurfaceTest`, šviesią
-  temą pagal nutylėjimą – `DefaultThemeTest`, prieinamumo nustatymus – `AdminAccessibilityTest`,
-  telefono juostą ir sparčiuosius klavišus – `AdminShellTest`, langą **Veiksmai** – `ActionWindowTest`.
-- Laikiną ištrynimą (`SoftDeletes`) ir jo elgseną sąrašuose tikrina `SoftDeletableResourcesTest`; visiškas ištrynimas reikalauja `*.forceDelete` teisės, kurią turi tik super administratorius.
-- Daugiakalbių laukų elgseną (Spatie `HasTranslations`, `toFullArray()` administravimo formose ir `toArray()` lokalizuotai peržiūrai) bei vertimų vientisumą užtikrina `TranslatableExpectationsTest` ir `TranslationIntegrityTest`.
 
 ## START FM {#start-fm}
 

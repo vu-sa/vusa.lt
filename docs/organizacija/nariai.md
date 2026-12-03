@@ -166,10 +166,6 @@ Profilis suskirstytas į skirtukus:
    - Kitas teises narys gauna per savo pareigybių atsakomybes. Anksčiau tiesiogiai paskyrai suteiktos atsakomybės matomos ir atimamos [atsakomybės skirtuke „Kam suteikta“](/sistema/roles-ir-leidimai#atsakomybes-suteikimas).
 3. **Užduotys**:
    - Visi nariui priskirti darbai, jų terminai ir atlikimo būsenos (`TaskManager`).
-Pareigybių pavadinimai visose trijose grupėse pritaikomi pagal nario įvardžius, o jų nesant –
-pagal atpažįstamą vardo galūnę. Laikotarpio parinktis išlaikyti originalų pavadinimą turi pirmenybę.
-[Galūnių taisyklės](/organizacija/pareigybes#lytis-ir-dublikatai) taip pat taikomos paieškai ir viešiems kontaktams.
-
 Nario įrašo pakeitimų istorija peržiūrima veiklos žurnalo lange; tai nėra atskiras profilio skirtukas.
 Nario ar pareigybės formoje pakeitus dabartinę ar būsimą narystę, pakeitimas iškart matomas
 abiejuose veiklos žurnaluose. Perkėlus narį į padalinio kvotą toje pačioje pareigybėje, jo pareigos tęsiasi.
@@ -208,8 +204,7 @@ Atidarius formą per **Redaguoti narį** (`/mano/users/{id}/edit`):
 - **Telefonas** ir **Facebook nuoroda** – kontaktinė informacija, matoma viešuose kontaktuose.
 - **Profilio nuotrauka** – įkeliama asmens nuotrauka, kuriai galima nustatyti fokusavimo tašką
   (kad apvaliuose kadruose veidas nebūtų nukirptas).
-- **Įvardžiai** – galima nurodyti asmens įvardžius (pvz., jis / jo, ji / jos) ir pažymėti varnelę
-  **Rodyti įvardžius**, jei narys nori, kad jie būtų viešai matomi prie jo profilio.
+- **Įvardžiai** – naudok skiltį **Kreipinys ir įvardžiai**. Žr. [profilio ir matomumo nustatymus](/mano/paskyra-ir-prieiga#profilis).
 
 ### Narių sujungimas {#sujungimas}
 
@@ -256,8 +251,7 @@ vieną adresą. Kontaktinis adresas nesuteikia papildomo prisijungimo būdo.
 
 Sujungus:
 
-- pareigybių laikotarpiai, užduotys, komentarai, rezervacijos, patvirtinimai, problemos, sekami organai ir kiti
-  įrašai perkeliami į paliktą profilį; jei abu įrašai turėjo tą patį (pvz., abu sekė tą patį organą), lieka vienas;
+- pareigybių laikotarpiai ir kiti susiję įrašai perkeliami į paliktą profilį; jei abu įrašai turėjo tą patį (pvz., abu sekė tą patį organą), lieka vienas;
 - paliktas profilis perima prijungto įrašo telefoną, nuotrauką ar įvardžius, jei pats jų neturėjo;
 - prijungiamo profilio nuotrauka automatiškai nukopijuojama į jo pareigybių laikotarpius, kartu su
   fokuso tašku; jei laikotarpis ar su juo sujungiamas persidengiantis laikotarpis jau turi savo
@@ -316,46 +310,3 @@ nario padalinių prieiga arba kreipimasis į Centrinio biuro koordinatorių / Su
 | Sukuriamas naujas narys | Įrašomi duomenys; **pranešimai ar el. laiškai nesiunčiami** | Niekas |
 | Sukuriamas slaptažodis | Slaptažodis parodomas vieną kartą ekrane administratoriui; el. paštu nesiunčiamas | Administratorius |
 | Nariui paskiriama užduotis | Narys gauna vidinį pranešimą ir užduotį darbų sąraše | Narys |
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas tiems, kurie tvarko roles ar tikrina sistemos elgseną.
-
-### Teisės
-
-- Narių administravimą reglamentuoja `UserPolicy`.
-- `users.read.*` leidžia matyti visus sistemos narius; `users.read.padalinys` riboja sąrašą iki
-  naudotojo administruojamame padalinyje esamas, buvusias ar suplanuotas pareigas turinčių narių.
-  Visuotinė skaitymo prieiga apima ir paskyras be pareigų ar tiesioginių rolių;
-  filtrai „Dabartiniai“ ir „Buvę“ vis tiek atrenka tik narius su atitinkama pareigų istorija.
-- Vardo keitimas tikrinamas per `UserPolicy::updateName`, leidžiamas tik turintiems `isSuperAdmin()`.
-- Tapatybės (el. pašto) keitimas tikrinamas per `UserPolicy::updateIdentity`: reikalauja `users.update.*`
-  arba visiško padalinių apėmimo (`tenantsContained`) be tiesioginių rolių (`!isProtected`).
-- Sujungimą (`users.mergeUsers`, `MergeUsersRequest`) leidžia `update` paliekamam nariui,
-  `updateIdentity`, jei keičiamas jo prisijungimo el. paštas, ir `delete` kiekvienam
-  prijungiamam (`UserPolicy::canActDestructively`, t. y. visiškas padalinių apėmimas). Vardų sutapimą
-  tikrina `UserMergeGuard` (`UserSimilarityFinder::namesMatch`); `isSuperAdmin()` šią patikrą praleidžia,
-  o tiesioginių rolių patikra (`MergeUsersRequest::after()`) taikoma visiems.
-- Slaptažodžių generavimas ir šalinimas galimas tik Superadministratoriui (`GenerateUserPasswordRequest`).
-
-### Kaip tai įgyvendinta
-
-- Modelis `User` naudoja `HasRoles` (Spatie), `SoftDeletes`, `LogsModelActivity`, `Searchable` (Laravel Scout) ir `GuardsForceDeleteWhenReferenced`.
-- Užklausų filtravimą valdo `BuildUserIndexQuery`: sujungia filtrus pagal padalinius, atsižvelgia į
-  pareigybių laikotarpius ir specialųjį filtrą `future_duty`.
-- Narių sujungimą atlieka `MergeUsers` veiksmas: transakcijoje perkelia `dutiables` ir visus `users` nurodančius
-  stulpelius (sąrašai `REPOINT`, `REPOINT_DEDUPED`, `REPOINT_MORPH`, `DROP`), prijungiamus įrašus ištrina visam laikui
-  (`forceDelete()`), nustato pasirinktą prisijungimo el. paštą, įrašo `users_merged` veiklos įrašą ir išvalo paliekamo
-  nario teisių talpyklą. `UserMergeCoverageTest` neleidžia pridėti naujo `users` ryšio jo neįtraukus į `MergeUsers`.
-- Galimus dublikatus redagavimo formai (atidėtas `duplicates` laukas) pateikia `FindMergeableUserDuplicates`.
-- „Microsoft“ prisijungimą atpažįsta `MicrosoftAccountResolver`: pirmiausia pagal susietą paskyrą
-  (`user_microsoft_identities`, „Microsoft“ nuomininko `tid` ir objekto `oid`), tada pagal el. paštą, tada vieną kartą pagal
-  pervadintą VU adresą (padalinių pašto priešdėliai – `padalinys` padalinių `alias`, išimtys
-  `config/vusa.php` → `microsoft_login.faculty_mail_prefixes`, pvz., `filf` → `flf`). Sėkmingas atpažinimas susieja paskyrą;
-  atpažinimas pagal pervadintą adresą įrašo `microsoft_login_linked` veiklos įrašą. Prisijungimas per pareigybinį el. paštą paskyros nesusieja.
-- Galutinio trynimo apsauga `forceDeleteBlockedReason` tikrina išorinius ryšius: `Comment` (`user_id`),
-  `InstitutionCheckIn` (`user_id`) ir `Problem` (`created_by`).
-- Savęs užsirakinimo apsaugą užtikrina `AdminController::guardSelfLockout` kartu su `UserPolicy::canActDestructively`
-  (draudžiama trinti save).
-
-Kontaktų kortelėse ir nario peržiūroje parenkamos ryškesnės nuotraukų versijos. Mažiems avatarams siunčiamos miniatiūros. Žr. [Nuotraukų dydžiai](/svetaine/failai#nuotrauku-dydziai).

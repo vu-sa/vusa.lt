@@ -119,20 +119,3 @@ nustato **Rezervacijų administravimo** paskirtis. Vien redagavimo teisių tam n
 Kontaktai atsinaujina keičiantis pareigas einantiems žmonėms, o sprendimų autoriai lieka
 [rezervacijos istorijoje](/rezervacijos/rezervacijos#kontaktai-ir-istorija).
 :::
-
-## Techninė informacija {#technine-informacija}
-
-### Teisės
-
-- `ResourcePolicy`: matyti gali visi; kurti – `resources.create.padalinys` (padalinį galima
-  rinktis tik iš tų, kuriems teisė galioja); redaguoti – `resources.update`, trinti –
-  `resources.delete` išteklio padaliniui; visam laikui ištrinti – `resources.forceDelete`.
-
-### Kaip tai įgyvendinta
-
-- Laisvas kiekis skaičiuojamas pagal būsenas `created`, `reserved`, `lent`
-  (`Resource::active_reservations()`).
-- Užimtumo duomenis pasirinktam periodui teikia vidinis API galinis taškas `api.v1.admin.resources.availability` (`ResourceAvailabilityApiController`).
-- Šiukšlinė – tas pats sąrašas su `?showDeleted=true`.
-
-

@@ -86,7 +86,7 @@ Pirmą kartą perskaičius archyvą, jau anksčiau jame buvę ir niekada neįkel
 **Paslėpti** – juos galima rasti ir paskelbti vėliau. Skiltyje **Laukia** atsiranda tik po to
 SharePoint įkelti failai.
 
-Dokumentų valdytojams Dokumentai rodomi kaip vienas failų sąrašas, sudarytas iš duomenų bazės: visi
+Dokumentų valdytojams Dokumentai rodomi kaip vienas failų sąrašas: visi
 paskelbti dokumentai ir visi tavo tvarkomi failai, nesvarbu, kokios jų būsenos. Kitų padalinių
 paskelbtus dokumentus matai, bet jų nekeiti. Po pavadinimu renkiesi, kaip žiūrėti:
 
@@ -267,60 +267,3 @@ Dokumentą paslėpus, atskira užduotis atšaukia SharePoint viešos prieigos le
 paslepiamas tuo metu, kai jo nuoroda dar kuriama, sukurta nuoroda panaikinama (nepavykus –
 pakartotinai fone). Vieno dokumento nuorodos užduotys vykdomos po vieną, todėl greitai vėl
 paskelbtas dokumentas nepraranda nuorodos.
-
-## Techninė informacija {#technine-informacija}
-
-- Sąrašą ir veiksmus valdo `DocumentController`; `index` leidžia naršyti be valdymo rolės.
-- `documents.create.padalinys` arba `documents.create.own` leidžia matyti nepaskelbtus failus ir
-  paleisti `documents.discover`; pavienio atnaujinimo ir paskelbimo apimtį tikrina `DocumentPolicy`.
-  `.own` – failai, kurių `institution_id` sutampa su teisę suteikiančios pareigybės institucija
-  (`Duty::documents()`, `Document::manageableBy()`). Eilutėms ji perduodama kaip `can.update`
-  (`DocumentRowResource`), archyvo eilutėms – `abilities.updateTenantShortnames` ir
-  `abilities.updateInstitutionIds`. Pasirinkus failą be institucijos, `ResolvePickedDocuments`
-  grąžina klaidą `documents`, o ne 403.
-- Paskelbimas ir paslėpimas – tik per `UpdateDocumentStatus`, kuris eilutę skaito iš naujo su
-  `lockForUpdate()`; nuorodą saugantis `App\Services\Sharepoint\DocumentSharepointSyncService` laikosi to paties užrakto, todėl
-  paslėpimas visada mato atšauktiną leidimą. Posėdžio susiejimas eina per `linkToMeeting()`; su kitu
-  posėdžiu susietas dokumentas atmetamas (`StoreMeetingDocumentRequest::after()`).
-- Sąsaja: `IndexDocument.vue` – nariams Typesense archyvas (`useTypesenseCollectionSource`),
-  `documents.create` turintiems – `DocumentFolderBrowser.vue` (`api.v1.admin.documents.folder`:
-  `flat=1` – sąrašas, `show=all|pending|published|hidden|removed`, `limit` iki 500 atnaujinimui;
-  apimtis – `Document::browsableBy()`, t. y. paskelbti ∪ `manageableBy()`). Senos `?queue=` ir
-  `?browse=folders` nuorodos nukreipiamos į `?status=` / `?layout=`. Kol kuriama nuoroda,
-  `DocumentFolderBrowser` apklausia API kas 3 s (iki 1 min.); keitimo užklausos siunčiamos po vieną.
-- Pašalintų trynimas: `DELETE api.v1.admin.documents.destroyRemoved` (`DestroyRemovedDocumentsRequest`,
-  `DocumentPolicy::delete`, tik su `removed_from_sharepoint_at`).
-- SharePoint failų langas: `documents.pick` ir `meetings.documents.storeFromSharepoint`
-  (`ResolvePickedDocuments` → `SharepointDocumentDiscovery::importPicked()`); reikia `VITE_SHAREPOINT_*`
-  ir https.
-- Atnaujinimas: `SyncDocumentFromSharePointJob`; leidimo atšaukimas: `RevokeSharepointPermissionJob`
-  (`afterCommit`). Abu vykdomi numatytojoje eilėje po vieną dokumentui
-  (`DocumentSharepointLock`, bendras `WithoutOverlapping`); atšaukimas praleidžiamas, jei vėl paskelbtas
-  dokumentas naudoja tą patį leidimą; `sharepoint:sync-documents` tikrina tik paskelbtų
-  dokumentų nuorodas. Nepakitęs (`eTag`) paskelbtas dokumentas be nuorodos vis tiek sinchronizuojamas.
-- Typesense: `Document::toSearchableArray()` grąžina `[]` nepaskelbtam dokumentui, nes eilės
-  `MakeSearchable` iš naujo `shouldBeSearchable()` neklausia.
-- Failus, kurių aplanko teisės prarastos anksčiau kuriant nuorodas, išvardija (nieko nekeisdama)
-  `sharepoint:audit-document-permissions {--status=} {--limit=} {--csv=}`.
-- Aplanką nurodo `SHAREPOINT_DOCUMENT_DISCOVERY_FOLDER` (numatytasis – `Dokumentų sistema`). Graph `delta` veikia tik
-  bibliotekos šaknyje, todėl skaitoma visa biblioteka, o nauji įrašai kuriami tik iš šio aplanko ir
-  tik `filesystems.sharepoint.document_discovery_extensions` failų tipams. `SharepointDocumentDiscovery`
-  skaito archyvo `delta` sąrašą (`DiscoverSharepointDocumentsJob` kas 15 min. `long-running` ryšiu,
-  pilnas – kai nuo paskutinio pilno praėjo 7 dienos),
-  komanda `sharepoint:discover-documents {--full} {--dry-run} {--allow-mass-removal} {--limit=}`.
-  `--limit=N` prideda N naujų failų aplankų tvarka, nieko nepažymi pašalintu ir neišsaugo `delta`
-  vietos – kartojant failai pridedami dalimis, o paleidimas be `--limit` darbą užbaigia. Graph
-  ribojimai (429/503) palaukiami pagal visą `Retry-After`; ilgesnis nei 120 s sustabdo atradimą iki
-  nurodyto laiko (`SharepointThrottledException`). Tik 404/410 ir neperskaitomi duomenys skaičiuojami
-  į praleidimą; 5xx, 401/403 ir neatsakyti ribojimai tik sulaiko `delta` vietą. Būsena –
-  `documents.status` (`pending`, `published`, `hidden`) ir `removed_from_sharepoint_at`; kol
-  `DocumentDiscoverySettings::last_full_run_at` tuščias, nauji įrašai kuriami kaip `hidden`;
-  į Typesense patenka tik paskelbti dokumentai, kiti rodomi iš duomenų bazės. Paskelbti ar paslėpti – `documents.status`, apimtį tikrina
-  `DocumentPolicy::publish`.
-- `DocumentPublicationTest` tikrina paskelbimą, paslėpimą ir padalinių ribas;
-  `SharepointDocumentDiscoveryTest` – naujus, pakeistus, ištrintus ir atkurtus failus, masinio
-  šalinimo apsaugą (tikrinama prieš bet kokį įrašymą), aplankų perkėlimus (vienas žemėlapis, taikomas
-  pradiniam keliui), vietos taisymą be metaduomenų užklausos, pavienio failo klaidas ir padalinių
-  priskyrimą iš naujo.
-- `DocumentControllerTest` tikrina naršymą be valdymo veiksmų, atnaujinimą ir padalinių ribas. `DocumentSyncTest` ir `DocumentPermissionRevocationTest` tikrina foninę eigą;
-  `MeetingDocumentTest` – dokumentų susiejimą su posėdžiais.

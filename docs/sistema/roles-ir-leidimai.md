@@ -201,25 +201,3 @@ superadministratorius – [nario puslapio](/organizacija/nariai) skiltyje **Prie
   atsakomybių nebegauna.
 - **Teisių trūkumai**: jei atsakomybę su paskirtimi turinčiai pareigybei trūksta tam darbui
   reikalingų teisių, atsakomybės ir pareigybės puslapiuose rodomas įspėjimas.
-
-## Techninė informacija {#technine-informacija}
-
-- Atsakomybės saugomos Spatie `roles` lentelėje (`App\Models\Role`): `name` – nekintantis raktas,
-  `title` ir `description` – verčiami laukai, `purpose` – `App\Enums\ResponsibilityPurpose`.
-- Suteikimai – `responsibility_grants` (`ResponsibilityGrant`: `grantee` = `duty` | `duty_type` |
-  `institution`, nebūtinas `scope`). `model_has_roles` eilutės pareigybėms yra jų projekcija, kurią
-  perskaičiuoja `ProjectDutyResponsibilities`; `responsibilities:project --check` praneša apie
-  neatitikimus. `Duty::assignRole()` / `removeRole()` / `syncRoles()` rašo tiesioginius suteikimus.
-- Leidimų katalogas – `App\Support\Permissions\PermissionCatalog` (`ModelEnum` × `CRUDEnum` ×
-  leidžiamos apimtys, be bazinės prieigos ir be nieko neduodančių derinių, plius `settings.read.*` ir
-  `settings.update.*`). `permissions:audit` praneša apie trūkstamus ir nebenaudojamus leidimus,
-  o `permissions:sync` (leidžiamas kiekvieno diegimo metu) sukuria trūkstamus ir pašalina nebenaudojamus,
-  išsaugodamas esamų leidimų ID ir turėtojus. Taisyklės: `.ai/rules/permissions.md`.
-- Maršrutai: `responsibilities.*`, `responsibilities.permissions.update`,
-  `responsibilities.grants.store|destroy`, `responsibilities.users.destroy` (tiesioginis naudotojo
-  suteikimas, tik superadministratoriui), `responsibilities.attachableTypes.update`,
-  `users.superAdmin.update`,
-  `duties.responsibilities.store|destroy`. Seni `/mano/roles…` adresai nukreipiami.
-- Suteikti gali `GrantableResponsibilities` (turintys `roles.update.*` – bet kurią, kiti – tik
-  turimas). Tipui leidžiamas teises tikrina `TypeGrantablePermissions` (jokių `*` ir `forceDelete`);
-  `permissions:audit` praneša apie esamus jos neatitinkančius tipų suteikimus. Teisių trūkumus skaičiuoja `ResponsibilityPermissionGaps`.

@@ -129,9 +129,11 @@ gavėjų peržiūroje yra bendro žymėjimo mygtukai. [Užklausų taisyklės ir 
 Grafikas rodo, kiek institucijų kiekvieną dieną buvo kiekvienos būsenos per pastarąsias **30, 90
 arba 180 dienų** (numatytoji – 90).
 
-**Posėdis skaičiuojamas tik nuo jo įvedimo.** Vėliau užregistruotas posėdis nepadengia ankstesnių dienų. Perkėlimai, ištrinti pranešimai apie veiklą ir ankstesni institucijų nustatymai ne visada atkuriami, todėl atkurtos dienos turi paaiškinimą grafiko užuominoje. Būsenų plotai rodomi švelnesnėmis nepermatomomis spalvomis; palyginimo kadencijos pabaigos užrašui palikta vietos virš jų.
+**Posėdis skaičiuojamas tik nuo jo įvedimo.** Vėliau užregistruotas posėdis nepadengia ankstesnių dienų. Perkėlimai, ištrinti pranešimai apie veiklą ir ankstesni institucijų nustatymai ne visada atkuriami, todėl atkurtos dienos turi paaiškinimą grafiko užuominoje.
 
-Po plotu rodoma siaurų vienodo pločio stulpelių pokyčių juosta: grupavimas priklauso nuo laikotarpio ir grafiko pločio. Platesniame 90 dienų vaizde galima matyti atskirų dienų stulpelius; siauresniame vaizde kelios dienos sujungiamos, kad stulpeliai nesusiliestų. Paskutinis nepilnas intervalas lieka tokio pat pločio. Žalios juostelės virš vidurio linijos – kiek institucijų išėjo iš dėmesio sąrašo, raudonos po ja – kiek pateko į jį. Užvedus, palietus arba pasirinkus dieną klaviatūros rodyklėmis matyti tos dienos būsenų skaičiai, bendras institucijų skaičius ir pasirinkto intervalo pokyčių suma su jo pradžios bei pabaigos datomis. Punktyras žymi palyginimo kadencijos pabaigą, jei ji patenka į grafiko laikotarpį. Paaiškinimas rodomas virš puslapio turinio ir lieka ekrano ribose.
+Juosta po grafiku rodo, kiek institucijų pateko į **Reikia dėmesio** ir kiek iš jo išėjo.
+Užvesk, paliesk arba pasirink dieną klaviatūros rodyklėmis, kad matytum tos dienos būsenas ir
+pasirinkto intervalo pokyčius. Punktyras žymi palyginimo kadencijos pabaigą.
 
 Praėjusios dienos išsaugomos kiekvienam padaliniui atskirai. Jei bent vieno pasirinkto padalinio dienos trūksta, grafike paliekamas tarpas ir paleidžiamas atkūrimas. Dalinis skaičius nerodomas kaip visų padalinių rezultatas. Šiandienos būsena skaičiuojama gyvai; įprastas pakartotinis istorijos pildymas jau išsaugotų dienų nekeičia.
 
@@ -147,12 +149,7 @@ reikia dėmesio, jų aktyvumą ir [atstovavimo rodiklius](/visak/atstovai#atstov
 
 ### Posėdžių laiko juosta
 
-Laiko juosta rodoma didesniame ekrane, o telefone siūloma nuoroda į posėdžių sąrašą. Jos aukštis
-prisitaiko prie rodomų eilučių (ir viso ekrano rodinyje), o slinkti galima nuo anksčiausios
-kadencijos ar posėdžio iki vėliausios kadencijos ar posėdžio (paliekant bent metus į priekį
-būsimiems posėdžiams). Narių istorija įkeliama visoms pasirinktų padalinių institucijoms vienu
-kartu. Keičiant matomą datų intervalą įkeliami dar neparsiųsti posėdžiai, pirmiausia arčiausiai
-ekrano vidurio.
+Laiko juosta rodoma didesniame ekrane, o telefone siūloma nuoroda į posėdžių sąrašą.
 
 Laiko juostos padaliniai pasirenkami mygtuku **Rodoma** šalia filtrų. Kai puslapio viršuje pakeičiamas
 rodiklių padalinių pasirinkimas, laiko juosta pradeda rodyti tuos pačius padalinius, taip pat ir kitą
@@ -211,33 +208,3 @@ Puslapį atidaryti gali **kiekvienas** prisijungęs narys.
 Laiko juosta atsidaro su tais pačiais padaliniais, kurių rodikliai rodomi. Kas rodiklių nemato, tam
 laiko juosta pirmą kartą atsidaro su jo institucijų padaliniais, o vėliau – su paskutiniu
 pasirinkimu.
-
-## Techninė informacija {#technine-informacija}
-
-- Būklės istorija – `InstitutionStatusReplayService` atkuria kiekvienos dienos būsenas pagal tuo metu
-  jau įvestus įrašus (posėdis skaičiuojamas nuo `created_at` iki `deleted_at`, pranešimas apie veiklą –
-  nuo `created_at`), o klasifikuoja `InstitutionActivityStatusService::classify`. Uždarytas dienas
-  kasnakt į `institution_status_snapshots` (po eilutę padaliniui ir dienai) įrašo
-  `metrics:reps:snapshot`; `--from=YYYY-MM-DD` užpildo trūkstamas dienas ir pažymi jas kaip
-  atkurtas; `--repair-reconstructed` taiso tik atkurtas eilutes. Istorijos užklausa skaito pilnas išsaugotas dienas, trūkstamas perduoda foninei užduočiai, o šiandieną skaičiuoja gyvai.
-- Skaičiuojamas institucijas parenka `RepStatisticsScope::institutions()` (tipų išimtys ir `RepMetricSettings::counted_institution_scopes`, SQL filtras `InstitutionScopeResolver::constrainToScopes()`); laiko juosta šio filtro netaiko, eilutės pažymimos `in_summary`.
-- Puslapis – `AtstovavimasDashboardController::padaliniai` (`statsTenants`, `ganttTenants`,
-  `defaultGanttTenantIds`, `timelineBounds`, `canViewTenantTasks`). Slenkamą datų rėžį skaičiuoja
-  ir talpykloje laiko `GanttTimelineBounds` (atnaujinama pasikeitus posėdžiams ar kadencijoms).
-  Duomenys kraunami per
-  `/api/v1/admin/visak/{timeline,timeline/history,gantt,gantt/members,meetings,activity-requests}`
-  (`AtstovavimasApiController`). Posėdžiai kraunami ne didesnėmis kaip 6 mėn. dalimis
-  (`useTenantMeetings`); serveris priima iki 24 mėn.
-- Užklausos atstovams – `GetOpenActivityRequestSpans`: atviros (`InstitutionActivityRequest::open()`)
-  užklausos, sutrauktos į vieną laikotarpį institucijai ir užklausos rūšiai. Visas mato tas, kas
-  praeina `InstitutionCheckInPolicy::askAboutActivity` (`ResolveAskableInstitutions`), kiti – tik
-  savo. Atsakymas nekešuojamas.
-- Rodiklių padaliniai – `AtstovavimasSettings::getVisibleTenantIds`: super administratorius arba
-  `institutions.read.*` – visi, `institutions.read.padalinys` – savo. Rodiklių užklausos kitiems
-  padaliniams grąžina 403. Užduočių skaičius – `tasks.read.padalinys`.
-- Laiko juostos prieiga – `AtstovavimasDashboardService::ganttInstitutionAccess` (`full`, `public`,
-  `restricted`). Viešos institucijos – `MeetingSettings` viešų posėdžių tipai. Rodikliai neįtraukia
-  `MeetingSettings` išskirtų institucijų tipų.
-- Talpykla: laiko juosta ir posėdžiai – 10 min., būklės istorija – 1 val., `refresh=1` ją aplenkia.
-  Raktas sudaromas iš prieigos žemėlapio, todėl pilni duomenys neatiduodami tam, kas mato tik
-  viešus.

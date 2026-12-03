@@ -80,7 +80,7 @@ Adresas: `/mano/settings/purposes`. Puslapis turi dvi dalis:
   *Mentoriai* padalinių kontaktų puslapiuose. Nuorodos (`/kontaktai/koordinatoriai` ir kt.)
   nesikeičia. Kol tipas nepasirinktas, naudojamas tipas su ta pačia nuoroda.
 
-Ekrano skaitytuvas gali perskaityti pasirinkimo lauko pavadinimą, paaiškinimą ir klaidą. Tai galioja ir pareigybės tipo lauke, kuriame pasirinkimų galima ieškoti įvedus tekstą.
+Pareigybės tipo lauke pasirinkimų galima ieškoti įvedus tekstą.
 
 Paskirtį atliekančios atsakomybės ar kontaktuose naudojamo tipo ištrinti negalima.
 
@@ -191,14 +191,3 @@ teisės redaguoti instituciją. Vien teisės keisti nustatymus tam nepakanka.
   viešųjų posėdžių ir institucijų paieškos indeksus.
 - **Susietų posėdžių sinchronizavimas**: pakeitus su kadencija susieto posėdžio laiką, automatiškai
   perskaičiuojamos ir atnaujinamos su juo susietos kadencijos datos.
-
-## Techninė informacija {#technine-informacija}
-
-- Nustatymų valdiklis yra `SettingsController`, kadencijų – `CadenceController`.
-- Nustatymai saugomi `spatie/laravel-settings` klasėse: `CadenceSettings`, `FormSettings`, `MeetingSettings`, `AtstovavimasSettings`, `RepMetricSettings`, `DocumentSettings`, `SiteSettings`, `DutyTypeSettings`.
-- Prieigą prie nustatymų tikrina `SettingsSettings`: `canUserViewSettings()` (`settings.read.*`) atveria puslapius, `canUserManageSettings()` (super administratorius arba `settings.update.*`) leidžia rašyti; puslapiai gauna `canEdit`.
-- Institucijos kadencijos prieigą tikrina `CadencePolicy` per `InstitutionPolicy::update` (`institutions.update` su atitinkama apimtimi).
-- Atstovavimo hierarchijos pradžią saugo `student_rep_root_type_id`, dokumentų filtrus – `important_content_types`, kontaktų tipus – `duty_types.*_type_id` (skaito `SystemDutyTypes`); paskirtys saugomos `roles.purpose`.
-- Viešumą tikrina `Meeting::isPubliclyVisible()`; viešų tipų pakeitimai atnaujina `PublicMeeting` ir `PublicInstitution` indeksus. Su posėdžiu susietas kadencijų datas atnaujina `syncAnchoredCadences`.
-- Kuri kadencija taikoma institucijai, sprendžia `ResolveCadenceForInstitution` (sava kadencija atjungia bendrąsias), o pareigybėms – `ResolveCadenceForDuty`.
-- Testai: `SystemPurposesSettingsTest`, `CadenceControllerTest`, `CadenceResolutionTest`, `ResolveCadenceForInstitutionTest`, `AtstovavimasSettingsTest`, `SiteSettingsTest`, `PublicMeetingVisibilityTest`.

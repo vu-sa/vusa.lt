@@ -221,27 +221,3 @@ net jei pareigybė neužimta. Jei yra dabartinis pareigybės narys, jis papildom
 platformoje. Gavėjo pareigybę parenka registracijų nustatymuose nurodyta rolė.
 Jei tokios pareigybės padalinio pagrindinėje institucijoje nėra, nesiunčiamas ir studento
 patvirtinimo laiškas – kreipkis į administratorių patikrinti gavėjo nustatymo.
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas tiems, kurie tvarko roles ar tikrina sistemos elgseną.
-
-### Teisės
-
-- Formų prieigą reglamentuoja `FormPolicy`.
-- `forms.read.padalinys`, `forms.create.padalinys`, `forms.update.padalinys`, `forms.delete.padalinys` suteikia prieigą prie padalinio formų.
-- Specialiąsias formas (`member_registration_form_id` ir `student_rep_registration_form_id`) prižiūri `FormAccessService`:
-  - Narių registraciją gali atverti naudotojai, turintys nustatymuose sukonfigūruotą gavėjo rolę (`userIsMemberRegistrationRecipient`), arba turintys `forms.read.padalinys`.
-  - Studentų atstovų registraciją gali atverti naudotojai, turintys `Responsibility::StudentRepCoordination` atsakomybę, arba turintys `forms.read.padalinys`.
-- Registracijų matomumą riboja `FormRegistrationVisibilityService`:
-  - Narių registracijos filtruojamos pagal studento pasirinkto padalinio lauką (`options_model === Tenant::class`).
-  - Studentų atstovų registracijos filtruojamos pagal studento pasirinktos institucijos lauką (`options_model === Institution::class`), atsižvelgiant į koordinatoriaus administruojamą padalinį arba specifinius institucijų tipus.
-- Eksportavimas (`FormController::export`) reikalauja `update` teisės formoje.
-
-### Kaip tai įgyvendinta
-
-- Modeliai: `Form` (turi `translatable = ['name', 'description', 'path']`), `FormField` (laukai), `Registration` (atsakymai) ir `FieldResponse` (vieno lauko reikšmė).
-- Saugus HTML: `Form::sanitizedHtmlTranslations()` valo `description` lauką per `HtmlSanitizerService` (`full` Tiptap profilį).
-- Eksportas: atliekamas per `FormRegistrationsExport`, naudojant `Maatwebsite\Excel` paketą.
-- Renginių ir anketų pateikimas iš viešos svetainės vykdomas per `RegistrationController::store`, kuris pagal formos laukų taisykles patikrina įvestį ir išsiunčia įvykius `MemberRegistrationCreated` arba `StudentRepRegistrationCreated`.
-- Galutinio trynimo apsauga `forceDeleteBlockedReason` tikrina ryšį `registrations` (`Form::forceDeleteBlockedReason`).

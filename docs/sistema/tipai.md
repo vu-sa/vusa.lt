@@ -120,18 +120,3 @@ delegavimo nebesuteikia; paskutinę pareigų dieną jis dar galioja.
 - **Vientisumo apsauga**: visam laikui ištrinti tipą, turintį vaikinių tipų, susietų įrašų ar atsakomybių, neleidžiama. Perkėlimui į šiukšlinę šis apribojimas netaikomas.
 
 Susietų įrašų skaičius rodomas institucijos ar pareigybės tipo puslapio skirtuke **Susieti įrašai**. Pareigybės tipo skirtuke **Atsakomybės** taip pat matomas suteikimų skaičius.
-
-## Techninė informacija {#technine-informacija}
-
-Bendras katalogas: `/mano/types`. Institucijų tipai: `/mano/institutionTypes`;
-pareigybių tipai: `/mano/dutyTypes`. Ankstesni bendri tipų kūrimo ir redagavimo maršrutai
-bei viešas `/api/v1/types` maršrutas pašalinti.
-
-Paveldėjimą skaičiuoja `DutyType::withDescendantIds()` / `withAncestorIds()` (tik neištrinti
-tipai); `ProjectDutyResponsibilities` juo perskaičiuoja `model_has_roles`. Perkėlimo apsauga –
-`DutyTypeRequest`, tipui leidžiamų teisių taisyklė – `TypeGrantablePermissions`. Tipų
-pasirinkimo komponentai – `resources/js/Components/AdminForms/TypeTree/`.
-
-Posėdžių žodis saugomas institucijos tipo `extra_attributes.meeting_kind`.
-`Institution::resolvedMeetingKind()` renkasi pirmą jį deklaruojantį tipą pagal `id`, o
-`Meeting::meetingKind()` pirmiausia tikrina `meetings.meeting_kind`.

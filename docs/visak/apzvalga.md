@@ -50,9 +50,8 @@ suplanuoto posėdžio data matoma pačiame [institucijos puslapyje](/visak/insti
 
 ### Institucijos būsena {#busenos}
 
-Kiekviena institucija turi **periodiškumą** – kas kiek dienų tikimasi posėdžio ar pranešimo apie
-veiklą. Jis imamas iš institucijos nustatymų. Jei jis nenustatytas, imamas trumpiausias iš
-institucijos tipų periodiškumų, o jei ir jų nėra – **30 dienų**.
+[Periodiškumas](/visak/institucijos#periodiskumas) nustato, kas kiek dienų tikimasi posėdžio ar
+pranešimo apie veiklą.
 
 Būsena nustatoma taip (tikrinama iš eilės, galioja pirmoji tinkanti):
 
@@ -185,15 +184,3 @@ Viso padalinio duomenys (visų institucijų būsenos, atstovų aktyvumas) yra
 Periodiškumo laiką stabdo tik akademinės atostogos. Pranešimas apie tai, kad posėdžio nebus, dengia jo nurodytą laikotarpį, o jam pasibaigus suteikiamas atskiras pusės periodiškumo laikotarpis. Posėdžio laikas dėl pranešimo nesustabdomas ir nepradedamas iš naujo.
 
 Pavyzdžiui, po spalio 1 d. posėdžio, kai periodiškumas 30 dienų, veiklos tikimasi lapkričio 1 d. Jei pranešta, kad iki spalio 30 d. posėdžio nebus, pusės periodiškumo laikotarpis galioja iki lapkričio 14 d. imtinai; nuo lapkričio 15 d. institucija vėluoja. Pavyzdyje nėra atostogų. Šio papildomo laikotarpio dienomis automatinis priminimas nesiunčiamas.
-
-## Techninė informacija {#technine-informacija}
-
-- Puslapis – `AtstovavimasDashboardController::atstovavimas`, komponentas `Admin/Dashboard/ShowAtstovavimas`.
-  Seni adresai `?scope=tenant` ir `?tab=tenant` nukreipia į `dashboard.atstovavimas.padaliniai`.
-- Institucijos – `InstitutionQueries::getUserInstitutionsForDashboard`, būsena –
-  `InstitutionActivityStatusService::resolve` (80 % riba), atostogos – `AcademicCalendarService`,
-  periodiškumas – `Institution::meeting_periodicity_days`.
-- Artimiausi posėdžiai – `GetUpcomingMeetingsForUser` (iki 20 eilučių, `total` – visų skaičius).
-- Koordinatoriai (`GetUserCoordinators`) ir sekamos institucijos kraunami atidėtai (`secondary` grupė).
-  Susijusios institucijos kraunamos tik įjungus jų rodymą (`relatedInstitutions`).
-- Koordinavimo šaltinį ir dabartinius pareigybės narius nustato `ResponsibilityResolver`.

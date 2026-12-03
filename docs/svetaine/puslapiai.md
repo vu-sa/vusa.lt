@@ -51,7 +51,7 @@ Paieškos sistemoms pirmiausia pateikiamas formoje įrašytas puslapio aprašyma
 
 Meniu, naršymo kelias ir filtrai pažymėti kaip neįtrauktini į paieškos rezultatų ištraukas. Nuorodos su sekimo parametrais nurodo tą patį pagrindinį puslapio adresą.
 
-Paslėpus matomą puslapio pavadinimą, jis išlieka pasiekiamas ekrano skaitytuvams. Turinio herojų antraštės tada lieka antrojo lygio – puslapio pagrindinė antraštė nesidubliuoja.
+Paslėptas puslapio pavadinimas lieka pagrindinė puslapio antraštė. Turinio herojų antraštės lieka antrojo lygio.
 
 ### Būsenos
 
@@ -92,7 +92,7 @@ Automatinė atkūrimo kopija padeda tęsti darbą, bet nepakeičia paskelbto pus
 
 Pakeitimai paskelbiami arba išsaugomi kaip juodraštis paspaudus **Išsaugoti**. Kol redaguojama, privati atkūrimo kopija saugoma šiame įrenginyje ir serveryje. Jos nemato nei lankytojai, nei kiti redaktoriai; automatinis kopijos saugojimas nekeičia išsaugoto puslapio.
 
-Sėkmingą išsaugojimą patvirtina pranešimas **Išsaugota**, taip pat ir pakeitus tik viršelį ar jo fokusavimo tašką. Nuotraukos apdorojimas nesukelia netikro versijų neatitikimo: jei kitų pakeitimų nėra, galima išsaugoti dar kartą be įspėjimo. Automatinis atkūrimo kopijos saugojimas šio pranešimo nerodo.
+Sėkmingą išsaugojimą patvirtina pranešimas **Išsaugota**.
 
 Grįžus į redagavimą gali būti rodomas blokas **Tęsk nebaigtus pakeitimus**. Pasirinkus įrenginio arba serverio kopiją spaudžiama **Atkurti kopiją**. Jei kopijos skiriasi, jos rodomos atskirai. **Atsisakyti atkūrimo kopijų** prašo patvirtinimo ir nepakeičia išsaugoto puslapio. Neatnaujintos kopijos saugomos iki 30 dienų.
 
@@ -126,7 +126,7 @@ Naujienų, renginių, nuorodų ir institucijų sąrašų blokai pasipildo patys.
 
 ### Puslapių sąrašas ir paieška
 
-Lentelėje pavadinimai rodomi keliomis eilutėmis, o būseną galima keisti tiesiogiai jos stulpelyje, jei turi redagavimo teisę. Eilučių rodinyje būseną žymi piktograma be ženklelio; žalia akis reiškia paskelbtą turinį. Veiksmai ir piktograma centruojami eilutėje.
+Turint redagavimo teisę, būseną galima keisti tiesiogiai lentelėje.
 
 Sąraše (`/mano/pages`) gali ieškoti puslapių pagal pavadinimą:
 
@@ -181,26 +181,3 @@ Rolė **Padalinio puslapių redaktorius** skirta komandos nariams ar koordinator
 - **Automatinis juodraščių saugojimas:** redaguojant tekstą, privačios kopijos saugomos naršyklėje ir serveryje. Jos padeda atkurti nebaigtą darbą. Jei kopijos išsaugoti nepavyksta, formoje rodomas perspėjimas.
 - **Kanoniniai nukreipimai (301):** pakeitus puslapio adresą, ankstesni adresai lieka nukreipti į naująjį adresą, todėl išorinės nuorodos ar paieškos sistemų indeksai nesugenda.
 - **Dinaminiai blokai:** automatiškai atsinaujina naujienų ir renginių sąrašai, įtraukti į puslapį.
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas administratoriams ir sistemos priežiūrai.
-
-### Teisės
-
-- Prieigą kontroliuoja `PagePolicy`.
-- Leidimai:
-  - `pages.read.padalinys`, `pages.update.padalinys` (Padalinio puslapių redaktorius).
-  - `pages.create.padalinys`, `pages.delete.padalinys` (Komunikacijos koordinatorius).
-  - Globalūs `pages.*.*` (Centrinio biuro komunikacijos koordinatorius).
-
-### Kaip tai įgyvendinta
-
-- Modeliai: `App\Models\Page`, `App\Models\Tag`.
-- Valdiklis: `App\Http\Controllers\Admin\PageController`.
-- Turinio išsaugojimas ir versijavimas: `App\Services\ContentEditorService` valdo atomines turinio transakcijas, blokus, žymas ir kalbų ryšius.
-- Paieškos variklis: Typesense indeksas su apribotais API raktais (`useTypesenseCollectionSource`).
-- Masiniai veiksmai: `PageController::bulkUpdateStatus()` (`pages.bulkStatus`) ir `bulkDestroy()` (`pages.bulkDestroy`).
-- Nuorodų peradresavimai: valdomi per `App\Models\PublicUrl` modelį.
-
-Puslapio, turinio blokų ir teksto nuotraukoms parenkama ekrano dydį atitinkanti versija. Žr. [Nuotraukų dydžiai](/svetaine/failai#nuotrauku-dydziai).

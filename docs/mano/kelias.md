@@ -66,21 +66,15 @@ Matai visų tau tinkančių auditorijų paaiškinimus. Būsimos pareigos įskait
 
 Kadencijos etapų juostoje yra tik veiksmai. Kelio viršuje rodomas [Wiki](/wiki/straipsniai#pradzia)
 blokas su tau skirtų įrašų pažangos matuokliu **Mano Wiki** ir vienu siūlomu skaitiniu.
-Mygtukas **VU SA Wiki** atveria tau skirtus įrašus. Blokas yra be išorinio rėmelio;
-tik **Toliau skaityk** skaitinys rodomas su rėmeliu, jo pavadinimas pabrauktas kaip kitų Wiki nuorodų.
-Mygtukai **Skaityti** ir **VU SA Wiki** yra vienodo dydžio. Matuoklis toks pats
-kaip puslapyje **Tau skirti įrašai**: būtinų, rekomenduojamų ir papildomų įrašų segmentai, tik be
-paaiškinimų po juosta. Atskirų esminių ir visų žingsnių pažangos matuoklių antraštėje nėra.
-Koordinatoriaus kontaktai susipažinimo žingsnyje rodomi erdvesnėje eilutėje. Pasiruošimas posėdžiui
-rodomas kelio apačioje, atskirai kiekvienai tau tinkančiai auditorijai. Vienos auditorijos veiksmai
-numeruojami iš eilės ir neturi pažangos žymų.
+Mygtukas **VU SA Wiki** atveria [tau skirtus įrašus](/wiki/straipsniai#tau-skirti-straipsniai).
+Pasiruošimo posėdžiui sąrašus rasi kelio apačioje pagal tau tinkančias auditorijas.
 
 ### Etapai ir svarba
 
 Veiksmai išdėstyti pagal kadencijos etapus: **Prieš pradedant**, **Pirmieji mėnesiai** (pirmos 60
 dienų), **Visą kadenciją** ir **Kadencijos pabaiga** (paskutinės 45 dienos). Dabartinis etapas
-pažymėtas „dabar“. Visi etapai ir jų žingsniai rodomi iš karto. Žingsnio kairėje esantis langelis
-žymi pažangą; varnelę galima uždėti ir nuimti tiesiog eilutėje. Eilutėje rodomas tik pavadinimas – paaiškinimai, diegimo ir pranešimų informacija pasiekiami paspaudus pavadinimą. Veiksmo mygtukas eilutės dešinėje rodo svarbą: esminio žingsnio – VU SA spalvos, rekomenduojamo – rėmelis didžiosiomis raidėmis, papildomo – paprastas tekstas. Žingsnio puslapyje pažangą galima žymėti prie pavadinimo, o veiksmų mygtukai pateikiami antraštės dešinėje. Žingsniai įžvalgų neturi – jos rašomos prie [Wiki įrašų](/wiki/straipsniai). Koordinatoriaus nuotrauka, pareigos ir mygtukas „Parašyti“ rodomi tiesiai prie susipažinimo žingsnio.
+pažymėtas „dabar“. Visi etapai ir jų žingsniai rodomi iš karto. Pažangą galima žymėti eilutėje arba žingsnio puslapyje. Paspaudus žingsnio pavadinimą atveriamos
+instrukcijos. Koordinatoriaus kontaktus rasi prie susipažinimo žingsnio.
 
 Svarba nusako turinį, ne terminą: **Esminis** (būtina žinoti), **Rekomenduojamas**, **Papildomas**.
 Esminio žingsnio praleisti negalima.
@@ -149,22 +143,4 @@ Tavo pažangą matantys koordinatoriai nurodomi po kelio antrašte.
 ## Pranešimai ir automatizavimas
 
 Ši skiltis pranešimų nesiunčia. Automatiškai pasižymintys žingsniai tikrinami kiekvieną kartą
-atvėrus kelią.
-
-## Techninė informacija
-
-- Kelias: `ResolveLearningPath` (auditorijos iš `current_or_upcoming_duties`; atstovo pareigos – su
-  `StudentRepresentation` ar `StudentRepCoordination` atsakomybe; tipai su protėviais per
-  `getParentsAndSelf()`). Pateikimas – `LearningPathPresenter`.
-- Etapas: pagal anksčiausios atstovo pareigybės pradžią; pabaiga – iš pareigų datų arba kadencijos
-  (`ResolveCadenceForDuty`).
-- Pažymėtas atlikimas išlieka ir pasikeitus kadencijai.
-- Sisteminiai žingsniai (`is_system`, raktai `SystemStepRegistry`) įrašomi migracija ir lieka tik ten,
-  kur reikia valdiklio ar automatinio atlikimo; žingsniai, kuriuos atstovas pažymi pats, yra įprasti, prireikus su
-  mygtuku (`action_label`, `action_url`). Sisteminių atlikimas skaičiuojamas skaitant ir nesaugomas. Juose keičiamas tik etapas, tvarka ir rodymas; ištrinti negalima.
-- Teisės: `learningSteps.*.padalinys` – tik savo padaliniu apribotos auditorijos, `learningSteps.*.*` – visos (jos
-  taip pat leidžia tvarkyti [Wiki įrašų](/wiki/straipsniai#technine-informacija) auditorijas); atstovų pažanga –
-  [Atstovai](/visak/atstovai#technine-informacija), per `ResponsibilityResolver`.
-- Bandomasis turinys: `LearningPathPilotSeeder` (paleidžiamas ranka, kartojant nieko nedubliuoja).
-
-Žingsnių svarbą rodo pažangos langelis: VU SA spalvos kraštas – esminis, vientisas – rekomenduojamas, punktyrinis – papildomas. Žaibo langelis ranka nekeičiamas; užvedus pelę arba sufokusavus rodomas paaiškinimas. Žaibas langelio viduje žymi automatiškai stebimą žingsnį: šviesus langelis – dar neatliktas, užpildytas – atliktas.
+atvėrus kelią. Pažymėti žingsniai išlieka pasikeitus kadencijai.

@@ -51,8 +51,6 @@ Kiekvienas baneris turi vieną iš dviejų būsenų:
 
 ### Banerių sąrašas {#sarasas}
 
-Lentelėje pavadinimai rodomi keliomis eilutėmis, o būseną galima keisti tiesiogiai jos stulpelyje, jei turi redagavimo teisę. Eilučių rodinyje būseną žymi piktograma be ženklelio; žalia akis reiškia aktyvų banerį. Veiksmai ir piktograma centruojami eilutėje.
-
 Banerių sąraše (`/mano/banners`) pateikiami visi pasiekiami baneriai, pirmiausia aktyvūs:
 
 - **Peržiūra užvedus:** miniatiūros rodomos iškart atvėrus sąrašą. Užvedus pelės žymeklį ant miniatiūros, iššokančiame lange parodomas didesnis paveikslėlis.
@@ -64,7 +62,7 @@ Banerių sąraše (`/mano/banners`) pateikiami visi pasiekiami baneriai, pirmiau
 
 Puslapio viršuje spausk **Naujas baneris** (arba eik adresu `/mano/banners/create`):
 
-1. **Pavadinimas** – įrašyk partnerio arba akcijos pavadinimą (privalomas laukas). Jis padeda atpažinti banerį sąraše ir naudojamas kaip alternatyvusis tekstas ekrano skaitytuvams.
+1. **Pavadinimas** – įrašyk partnerio arba akcijos pavadinimą (privalomas laukas). Jis padeda atpažinti banerį sąraše ir naudojamas kaip alternatyvusis paveikslėlio tekstas.
 2. **Nuoroda** – įklijuok visą adresą (su `https://`), į kurį lankytojas pateks paspaudęs banerį. Šalia esantis mygtukas leidžia atidaryti ir patikrinti įvestą adresą naujame lange.
 3. **Paveikslėlis** – įkelk skydelio failą. Įkėlimo lange veikia vaizdo apkarpymo įrankis, leidžiantis suderinti tinkamas proporcijas.
 4. **Būsena** – dešiniajame skydelyje nustatyk, ar baneris iškart taps aktyvus, ar bus neaktyvus.
@@ -102,23 +100,3 @@ Padalinio komunikacijos koordinatorius mato ir tvarko tik savo padalinio baneriu
 
 - Sukūrus, pakeitus ar ištrynus banerį pranešimai ar el. laiškai naudotojams nesiunčiami.
 - **Automatinis talpyklos išvalymas:** kiekvieną kartą išsaugojus banerį arba pakeitus jo aktyvumo būseną, sistema automatiškai išvalo atitinkamo padalinio banerių talpyklą (`banners-{tenant_id}`). Pakeitimas viešoje svetainėje pasirodo be rankinio talpyklos atnaujinimo.
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas administratoriams ir sistemos priežiūrai.
-
-### Teisės
-
-- Banerių prieigos teises tikrina `BannerPolicy`.
-- Padalinio komunikacijos koordinatoriaus rolė apima leidimus `banners.create.padalinys`, `banners.read.padalinys`, `banners.update.padalinys`, `banners.delete.padalinys`.
-- Centrinio biuro komunikacijos koordinatoriaus rolė apima visos platformos leidimus `banners.create.*`, `banners.read.*`, `banners.update.*`, `banners.delete.*`.
-
-### Kaip tai įgyvendinta
-
-- Modelis: `App\Models\Banner`, naudojantis `SoftDeletes`.
-- Administravimo valdiklis: `App\Http\Controllers\Admin\BannerController`.
-- API valdiklis: `App\Http\Controllers\Api\Admin\BannerApiController` (palaiko greitąjį filtravimą pagal `is_active` ir bendrąsias TanStack lentelių užklausas).
-- Greitasis būsenos atnaujinimas atliekamas maršrutu `PATCH /mano/banners/{banner}/status` (`banners.updateStatus`), valdomu per `UpdateBannerStatusRequest`.
-- Paveikslėlių failai keliami į viešą saugyklą aplanke `banners`.
-- Talpyklos raktas: `banners-{tenant_id}` tvarkomas per `Illuminate\Support\Facades\Cache::forget()`.
-- Viešasis atvaizdavimas: `resources/js/Components/Public/FullWidth/PartnersBanner.vue`.

@@ -62,7 +62,7 @@ Kiekvienas kalendoriaus įrašas susideda iš:
 
 ### Renginių sąrašas ir paieška
 
-Lentelėje pavadinimai rodomi keliomis eilutėmis, o būseną galima keisti tiesiogiai jos stulpelyje, jei turi redagavimo teisę. Eilučių rodinyje būseną žymi piktograma be ženklelio; žalia akis reiškia paskelbtą turinį. Veiksmai ir piktograma centruojami eilutėje. Renginio tipas rodomas lentelėje ir peržiūroje; eilučių rodinyje jo nėra.
+Turint redagavimo teisę, būseną galima keisti tiesiogiai lentelėje. Renginio tipas rodomas lentelėje ir peržiūroje; eilučių rodinyje jo nėra.
 
 Sąraše (`/mano/calendar`) pateikiami visi tavo pasiekiami renginiai:
 
@@ -126,22 +126,3 @@ Galima ir atvirkščiai: renginio formoje paspaudus **Sukurti posėdį iš rengi
 - **iCal srauto sinchronizavimas:** visi pakeitimai (datos korekcija, vietos pasikeitimas) akimirksniu atsinaujina viešame prenumeratos sraute `/kalendorius/ics`.
 - **Automatinis filtravimas:** renginiui pasibaigus, jis automatiškai paslepiamas iš pagrindinio puslapio „Artimiausi renginiai“ sąrašo per 10 minučių.
 - **Nuorodų istorija:** pakeitus renginio datą ar pavadinimą, senas viešas adresas išsaugomas `public_urls` lentelėje, todėl lankytojai su sena nuoroda automatiškai nukreipiami į naująjį adresą.
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas administratoriams ir sistemos priežiūrai.
-
-### Teisės
-
-- Teises valdo `CalendarPolicy`.
-- Leidimų išteklius vadinasi daugiskaita: `calendars` (ne `calendar`).
-- Padalinio komunikacijos koordinatoriaus rolė apima `calendars.create.padalinys`, `calendars.read.padalinys`, `calendars.update.padalinys`, `calendars.delete.padalinys`.
-- Centrinio biuro komunikacijos koordinatoriaus rolė apima `calendars.create.*`, `calendars.read.*`, `calendars.update.*`, `calendars.delete.*`.
-
-### Kaip tai įgyvendinta
-
-- Modelis: `App\Models\Calendar`, naudojantis Spatie translatable savybes (`title`, `description`, `location`), Spatie MediaLibrary nuotraukoms (`main_image`, `images`) ir `SoftDeletes`.
-- Užklausų formavimas: `App\Actions\BuildCalendarIndexQuery` apdoroja filtrus, padalinių apribojimus ir TanStack lentelės parametrus.
-- Dubliavimas: `App\Actions\DuplicateCalendarAction` nukopijuoja renginio duomenis, nuotraukas ir žymas į naują juodraštį be ryšio su posėdžiu. Nuorodos unikalumą užtikrina `App\Actions\Calendar\ResolveCalendarPermalink`.
-- Posėdžių integracija: `App\Http\Controllers\Admin\MeetingCalendarController` sukuria kalendoriaus įrašą tiesiai iš `Meeting` modelio duomenų.
-- Kanoninės nuorodos ir peradresavimai tikrinami per `App\Support\LocalizedRouteSlugs` ir `PublicPageController::calendarCanonical`.

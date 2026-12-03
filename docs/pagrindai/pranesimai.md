@@ -138,12 +138,3 @@ Visi laiškai pasirašomi **Mano VU SA** vardu, ne koordinatoriaus.
   Siunčiant pranešimus apie posėdį sekretorius parenkamas pagal posėdžio datą.
 
 <DocScreenshot name="notification-preferences" alt="Pranešimų nustatymai: kiekvienam pranešimui pasirenkamas laiškas iškart, suvestinė arba be laiško ir push, šone laikinas išjungimas ir el. pašto adresai" caption="Pranešimų nustatymai: kiekvienai pranešimų rūšiai – laiškas, suvestinė ar išjungta; šone – nutildymas ir adresai." />
-
-## Techninė informacija {#technine-informacija}
-
-- Pranešimai paveldi `BaseNotification` ir privalo nurodyti `NotificationType` reikšmę.
-- Saugojimą duomenų bazėje atlieka `IdempotentDatabaseChannel`, užkertantis kelią pasikartojantiems įrašams.
-- El. pašto suvestines kaupia `NotificationDigestQueue`, o išsiunčia konsolės komanda `notifications:send-digests`.
-- Kanalus ir nutildymą tikrina `BaseNotification::via()`. Ramybės valandos taikomos pranešimams į įrenginį per `BaseNotification::withDelay()` ir suvestinėms per `ProcessNotificationDigests`.
-- El. pašto ir įrenginio numatytosios parinktys nustatomos atskirai: `NotificationType::defaultEmail()` ir `defaultPush()`.
-- Periodiškumo užduotis kuria `PeriodicityGapTaskHandler`; kai būklė „Vėluoja“, `tasks:repopulate institution` per `SendInstitutionActivityRequests::forTask()` sukuria `InstitutionActivityRequest` kiekvienam gavėjui ir siunčia `InstitutionActivityNotification` su pasirašytomis atsakymo nuorodomis. Šią elgseną tikrina `InstitutionActivityAnswerTest`.

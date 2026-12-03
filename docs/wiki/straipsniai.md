@@ -152,7 +152,6 @@ skirtus įrašus.
 ### Tau skirti įrašai {#tau-skirti-straipsniai}
 
 Antrajame Wiki meniu po **Wiki** yra atskiras puslapis **Tau skirti įrašai**.
-Wiki žymi atversta knyga, tau skirtus įrašus – knyga su varnele, rodyklę – knyga su raide A.
 Jame pasirink **Pagal svarbą** arba **Pagal skyrius**; pasirinkimas išlieka puslapio nuorodoje.
 Į šį puslapį veda ir Wiki pradžios mygtukas **Visi tau skirti įrašai** bei Mokymosi kelio Wiki blokas.
 
@@ -161,10 +160,8 @@ pažymėjai išmoktais. Praleisti įrašai į šį skaičių neįtraukiami. Įra
 **Įskaičiuoti į visos Wiki pažangą** (pvz., kiekvieno padalinio nuostatai), skaičiuojami tik tiems,
 kam jie skirti.
 
-Puslapyje **Tau skirti įrašai** matuoklis rodo tik tau skirtus įrašus: būtinų segmentas pažymėtas VU SA spalva, rekomenduojamų –
-tamsiu kontūru, papildomų – punktyru. Užpildyta dalis rodo atliktą pažangą, neužpildyta lieka
-permatoma; prie kiekvienos svarbos yra skaičius. Praleistas įrašas taip pat įskaitomas į tau skirtų
-įrašų pažangą. Tas pats matuoklis naudojamas Mokymosi kelio Wiki bloke, tik be svarbos paaiškinimų po juosta.
+Puslapio **Tau skirti įrašai** matuoklis rodo tavo įrašų pažangą pagal svarbą. Praleisti įrašai
+į ją įskaitomi. Tą pačią pažangą matai Mokymosi kelio Wiki bloke.
 
 Įrašas gali turėti vieną ar kelias auditorijas su svarba ir paaiškinimu „Tau tai reiškia“.
 Auditorijos veikia taip pat kaip [Mano kelyje](/mano/kelias#auditorijos), tik įrašas neturi
@@ -219,7 +216,6 @@ netinkančias sąvokas ir parodo rastųjų sąrašą. Žemėlapį galima tempti,
 
 Visos sąvokos pagal abėcėlę (medžiaga čia nerodoma, ją rasi rinkiniuose ir paieškoje), sugrupuoti pagal pirmąją raidę, su santrumpa ir santrauka. Raidžių
 juosta lieka viršuje slenkant; paieška veikia taip pat kaip pradžioje.
-Paspaudus raidę, jos antraštė atsiduria žemiau abiejų navigacijos juostų ir lieka matoma.
 
 Atvėrus įrašą, **Rodyklė A–Ž** skirtuke rodomas jo pavadinimas. Rodyklė šalia pavadinimo
 atveria meniu su nuoroda atgal į **Rodyklę A–Ž**.
@@ -314,36 +310,3 @@ redaguoti įrašus, bet ne jų auditorijas.
 ## Pranešimai ir automatizavimas
 
 Ši skiltis pranešimų nesiunčia. Ar šaltinis atnaujintas, tikrinama atvėrus įrašą ar Wiki.
-
-## Techninė informacija
-
-- Įrašas – `KnowledgeItem` (`kind`: `term` | `material`, `abbreviation`, `summary`, `tenant_id`;
-  šaltiniai `KnowledgeItemSource`, skyriai `KnowledgeSection` su `kind`: `topic` | `collection` ir
-  `date`). Sąvoka dedama tik į temą, medžiaga – tik į rinkinį (`KnowledgeItemRequest`).
-- `summary` saugomas kaip HTML, kuriame paliekami tik paryškinimai ir pasvirimai
-  (`HtmlSanitizerService::sanitizeInlineMarks`); 200 ženklų riba skaičiuojama be žymių.
-- Įrašų tvarka (`order`) – vieta skyriuje, keičiama tik skyriaus puslapyje
-  (`knowledgeSections.items.reorder`).
-- `counts_in_progress = false` išima įrašą iš visos Wiki pažangos, išskyrus skaitytojus, kurių kelyje
-  jis yra. Komandų paletė Wiki ieško tame pačiame indekse kaip Wiki pradžia (`knowledgeItems.linkOptions`),
-  ne Typesense.
-- Nuorodos saugomos tekste kaip `<a data-knowledge-id="…">` (leidžia `HtmlSanitizerService`), o
-  `SyncKnowledgeLinks` po išsaugojimo perrašo `knowledge_links` lentelę; susiję įrašai –
-  `outgoingLinks` ∪ `incomingLinks`. Kortelių duomenys (`linkedPages`) siunčiami kartu su puslapiu.
-- „Apie ką“ – `knowledge_item_subjects` (leidžiami tipai: `institution`, `institution_type`,
-  `duty_type`, `knowledge_item` – tik aktyvi sąvoka); institucijos puslapis juos gauna atidėtai
-  (`knowledgePages`), sąvokos puslapis – `materials`.
-- Auditorijos (`learning_audiences`) ir pažanga (`learning_progress`) bendros su kelio žingsniais; pažymėti
-  galima bet kurį aktyvų įrašą, o ne kelio pažymėjimai pradžioje grąžinami kaip `selfLearned`;
-  pažymėjimas išlieka pasikeitus kadencijai. Atnaujinus šaltinio dokumentą, įrašą reikia peržiūrėti iš naujo.
-- Nuorodų šaltiniai tikrinami kas naktį (`CheckKnowledgeSourceUrlsJob`, 03:30; rankiniu būdu –
-  `knowledge:check-source-urls`). Visos užklausos eina per `SafeUrlFetcher`: tik `http(s)` ir 80/443
-  prievadai, atmetami vidiniai ir rezervuoti adresai (tikrinama kiekviename peradresavime, patikrintas
-  adresas prisegamas užklausai), dydžio ir laiko ribos. 401/403 laikomi veikiančia nuoroda;
-  `check_failures ≥ 3` – žyma „Nuoroda neveikia“. Peržiūra: PDF pirmasis puslapis per `pdftoppm`
-  (poppler, niekada Ghostscript), tinklalapio – `og:image`; saugoma `source-thumbnails/{id}.webp`.
-- Teisės: įrašo turinys – `knowledgeItems.*` (`.padalinys` – įrašo padalinys, `.*` – visi);
-  auditorijos – `learningSteps.*`, o Mokymosi kelio tvarkytojai gali redaguoti ir įrašus, kurių
-  auditorijas tvarko. Skyriai – bet kuri iš šių teisių.
-- Bandomasis turinys: `LearningPathPilotSeeder` (įrašai atpažįstami pagal `key`, kartojant
-  nieko nedubliuoja).
