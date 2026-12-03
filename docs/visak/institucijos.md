@@ -458,7 +458,7 @@ kasdien atnaujinami pagal dabartinius institucijos atstovus ar sekretorius.
 ### Atsakymas iš laiško {#atsakymas}
 
 Atsakyti galima **neprisijungus**. Nuoroda atveria puslapį, o atsakymas įrašomas tik patvirtinus.
-Nuorodos galioja **14 dienų**. Laiškas pradedamas pasisveikinimu vardu ir paaiškina, kad kreipiamasi į studentų atstovą (-ę). Nuoroda į Mano VU SA ir trumpas platformos paaiškinimas pateikiami poraštėje. Laiške pateikiami nedideli neutralūs atsakymo mygtukai; institucija ir laikotarpis nurodomi prie kiekvieno klausimo, o kai laiške klausiama ir apie veiklą, ir apie įrašus – ir užklausos tipas.
+Nuorodos galioja **14 dienų**. Laiško temoje nurodoma institucija (trumpuoju pavadinimu, jei jis yra), o kai laišką išsiuntė koordinatorius – ir jo vardas, pvz., „Jonas klausia: Ar vyko „SPK“ posėdis?“. Laiškas pradedamas pasisveikinimu vardu; jei koordinatorius pridėjo žinutę, ji rodoma iškart po pasisveikinimo su jo vardu. Toliau paaiškinama, kad kreipiamasi į studentų atstovą (-ę). Nuoroda į Mano VU SA ir trumpas platformos paaiškinimas pateikiami poraštėje. Laiške pateikiami nedideli neutralūs atsakymo mygtukai; institucija ir laikotarpis nurodomi prie kiekvieno klausimo, o kai laiške klausiama ir apie veiklą, ir apie įrašus – ir užklausos tipas.
 
 <DocScreenshot name="activity-request-email" narrow alt="Atstovui siunčiamas pranešimo el. laiškas su veiklos klausimu ir atsakymo mygtukais" caption="Pranešimo el. laiškas atstovui su pasirašytomis greitojo atsakymo nuorodomis." />
 

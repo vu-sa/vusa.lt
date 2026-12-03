@@ -3,15 +3,17 @@
 
 {{ \App\Support\MailGreeting::forName($recipientName ?? null) }}
 
-{{ $body }}
-
-<x-mail::context :rows="$context" />
-
 @if ($note !== null)
+**{{ $noteFrom }}**
+
 <x-mail::panel>
 {{ $note }}
 </x-mail::panel>
 @endif
+
+{{ $body }}
+
+<x-mail::context :rows="$context" />
 
 @foreach ($questions as $question)
 <x-mail::activity-question :question="$question" />
