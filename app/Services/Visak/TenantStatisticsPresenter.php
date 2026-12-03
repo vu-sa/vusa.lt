@@ -4,9 +4,12 @@ namespace App\Services\Visak;
 
 use App\Actions\Visak\GetTenantMeetingStatistics;
 use App\Enums\InstitutionPeriodState;
+use App\Enums\TenantType;
 use App\Models\Cadence;
+use App\Models\Tenant;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 class TenantStatisticsPresenter
 {
@@ -19,6 +22,25 @@ class TenantStatisticsPresenter
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
         ];
+    }
+
+    /**
+     * @param  Collection<int, int>  $tenantIds
+     * @return list<array{id: int, shortname: string, type: TenantType|null}>
+     */
+    public static function tenantOptions(Collection $tenantIds): array
+    {
+        $options = [];
+        foreach (Tenant::query()->whereIn('id', $tenantIds)->representational()->orderBy('shortname_vu')->get(['id', 'shortname', 'type']) as $tenant) {
+            $shortname = __($tenant->shortname);
+            $options[] = [
+                'id' => $tenant->id,
+                'shortname' => is_string($shortname) ? $shortname : $tenant->shortname,
+                'type' => $tenant->type,
+            ];
+        }
+
+        return $options;
     }
 
     /** @return list<array{id: string, label: string, start_date: string, end_date: string}> */

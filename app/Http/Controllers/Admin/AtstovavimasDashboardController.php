@@ -147,7 +147,7 @@ class AtstovavimasDashboardController extends AdminController
         $period = fn () => once(fn () => $request->period());
 
         return Inertia::render('Admin/Dashboard/ShowAtstovavimasStatistika', [
-            'tenantOptions' => fn () => self::tenantOptions($visible),
+            'tenantOptions' => fn () => TenantStatisticsPresenter::tenantOptions($visible),
             'selectedTenantIds' => $selected,
             'cadenceOptions' => TenantStatisticsPresenter::cadenceOptions(...),
             'period' => fn () => TenantStatisticsPresenter::period(...$period()),
