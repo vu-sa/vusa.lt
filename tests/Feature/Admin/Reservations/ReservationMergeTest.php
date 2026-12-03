@@ -41,6 +41,12 @@ it('moves intact bookings, comments, tasks and participants, then redirects the 
     $comment = Comment::factory()->for($this->source, 'commentable')->create();
     $manual = Task::factory()->for($this->source, 'taskable')->create(['action_type' => ActionType::Manual]);
     $completed = Task::factory()->for($this->source, 'taskable')->create(['action_type' => ActionType::Pickup, 'completed_at' => now()->subDay()]);
+    $olderPickup = Task::factory()->for($this->target, 'taskable')->create([
+        'action_type' => ActionType::Pickup, 'completed_at' => null, 'created_at' => now()->subHour(),
+    ]);
+    $newerPickup = Task::factory()->for($this->source, 'taskable')->create([
+        'action_type' => ActionType::Pickup, 'completed_at' => null,
+    ]);
     $available = ResourceCapacityCalculator::available($resource, $start, $end);
 
     $preview = asUser($this->actor)->postJson(route('api.v1.admin.reservations.mergePreview'), $this->payload)
@@ -64,6 +70,10 @@ it('moves intact bookings, comments, tasks and participants, then redirects the 
         ->and($manual->fresh()->taskable_id)->toBe($this->target->id)
         ->and($completed->fresh()->taskable_id)->toBe($this->target->id)
         ->and($completed->fresh()->completed_at->equalTo($completed->completed_at))->toBeTrue()
+        ->and($olderPickup->fresh()->cancelled_at)->not->toBeNull()
+        ->and($newerPickup->fresh()->completed_at)->toBeNull()
+        ->and($newerPickup->fresh()->metadata)->toBe(['items_total' => 2, 'items_completed' => 1])
+        ->and($newerPickup->users()->count())->toBe(2)
         ->and($this->target->users()->count())->toBe(2)
         ->and(ResourceCapacityCalculator::available($resource, $start, $end))->toBe($available);
     $this->assertModelMissing($this->source);

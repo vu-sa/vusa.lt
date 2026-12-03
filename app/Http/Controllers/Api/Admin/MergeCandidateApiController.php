@@ -35,7 +35,7 @@ class MergeCandidateApiController extends ApiController
         }
 
         if ($sources->contains(fn (Model $source): bool => ! $actor->can('delete', $source)
-            || ($source instanceof Reservation && ! $actor->can('view', $source)))) {
+            || ($type === 'reservations' && ! $actor->can('view', $source)))) {
             return $this->jsonForbidden();
         }
 
@@ -44,7 +44,7 @@ class MergeCandidateApiController extends ApiController
             ->limit(100)
             ->get()
             ->filter(fn (Model $candidate): bool => $actor->can('update', $candidate)
-                && (! $candidate instanceof Reservation || $actor->can('view', $candidate)))
+                && ($type !== 'reservations' || $actor->can('view', $candidate)))
             ->take(20)
             ->map(fn (Model $candidate): array => $this->candidate($type, $candidate))
             ->values();

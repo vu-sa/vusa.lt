@@ -22,10 +22,11 @@ class ReservationTaskSynchronizer
     public function syncAfterMerge(Reservation $reservation): void
     {
         foreach ([ActionType::Pickup, ActionType::Return] as $actionType) {
-            $duplicates = $reservation->tasks()->where('action_type', $actionType)
-                ->whereNull('completed_at')->orderByDesc('created_at')->orderByDesc('id')->get()->skip(1);
-            foreach ($duplicates as $task) {
-                $task->update(['completed_at' => now(), 'cancelled_at' => now()]);
+            $open = $reservation->tasks()->where('action_type', $actionType)->whereNull('completed_at');
+            $keep = (clone $open)->orderByDesc('created_at')->orderByDesc('id')->value('id');
+
+            if ($keep !== null) {
+                $open->whereKeyNot($keep)->update(['completed_at' => now(), 'cancelled_at' => now()]);
             }
         }
 
