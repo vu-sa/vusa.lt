@@ -136,7 +136,7 @@ import InstitutionStatusTrendChart from './Components/InstitutionStatusTrendChar
 import InstitutionUnitChart from './Components/Statistics/InstitutionUnitChart.vue';
 import StatisticsFilterBar, { type PeriodPart } from './Components/Statistics/StatisticsFilterBar.vue';
 import StatisticsSkeleton from './Components/Statistics/StatisticsSkeleton.vue';
-import { institutionsOf, splitColumns, type StatisticsColumn } from './Components/Statistics/statisticsLayout';
+import { institutionsOf, splitColumns, unrepresentedCount, type StatisticsColumn } from './Components/Statistics/statisticsLayout';
 import StatsBarChart from './Components/Statistics/StatsBarChart.vue';
 import TenantTypeGrid from './Components/Statistics/TenantTypeGrid.vue';
 import type { BarDatum, StatisticsRepresentatives, StatisticsTenant, StatisticsType } from './Components/Statistics/types';
@@ -358,6 +358,7 @@ function multiSummary(column: StatisticsColumn): string {
     total: String(institutions.length),
     meetings: String(institutions.reduce((sum, institution) => sum + institution.meetings_count, 0)),
     no_info: String(count('no_info')),
+    unrepresented: String(unrepresentedCount(institutions)),
   });
 }
 

@@ -105,7 +105,7 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
-import { institutionsOf, tenantMeetings, type StatisticsColumn } from './statisticsLayout';
+import { institutionsOf, tenantMeetings, unrepresentedCount, type StatisticsColumn } from './statisticsLayout';
 import type { StatisticsInstitution, StatisticsRepresentatives, StatisticsTenant } from './types';
 import UnitSquare from './UnitSquare.vue';
 import { unitLabel } from './unitLabel';
@@ -126,9 +126,10 @@ const SQUARE = 34;
 const HEADER = 150;
 const FIGURE = 104;
 
-const figureKeys = ['meetings', 'vacant', 'active'] as const;
+const figureKeys = ['meetings', 'unrepresented', 'vacant', 'active'] as const;
 const figureHeadings = computed(() => [
   $t('visak.statistics.grid.meetings'),
+  $t('visak.statistics.grid.unrepresented'),
   $t('visak.statistics.grid.vacant'),
   $t('visak.statistics.grid.active'),
 ]);
@@ -143,6 +144,7 @@ const rows = computed(() => props.tenants.map(tenant => ({
   cells: props.columns.map((column): StatisticsInstitution | undefined => institutionsOf(tenant, column.id)[0]),
   figures: [
     String(tenantMeetings(tenant)),
+    `${unrepresentedCount(tenant.institutions)} / ${tenant.institutions.length}`,
     `${tenant.duties_vacant} / ${tenant.duties_total}`,
     `${tenant.representatives.active_last_30_days} / ${tenant.representatives.total}`,
   ],
@@ -157,6 +159,7 @@ const columnTotals = computed(() => props.columns.map((_, index) => {
 
 const totalFigures = computed(() => [
   String(props.totals.meetings_count),
+  `${unrepresentedCount(props.tenants.flatMap(tenant => tenant.institutions))} / ${props.tenants.reduce((sum, tenant) => sum + tenant.institutions.length, 0)}`,
   `${props.totals.duties_vacant} / ${props.totals.duties_total}`,
   `${props.totals.representatives.active_last_30_days} / ${props.totals.representatives.total}`,
 ]);

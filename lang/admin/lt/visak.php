@@ -263,10 +263,11 @@ return [
         'representatives_title' => 'Atstovų aktyvumas Mano VU SA',
         'grid' => [
             'meetings' => 'Posėdžiai',
+            'unrepresented' => 'Be atstovų',
             'vacant' => 'Neužimtos',
             'active' => 'Aktyvūs per 30 d.',
         ],
-        'multi_summary' => ':met iš :total posėdžiavo (:meetings posėdžiai), :no_info – nesupildyta.',
+        'multi_summary' => ':met iš :total posėdžiavo (:meetings posėdžiai), :no_info – nesupildyta, :unrepresented – be atstovų.',
         'legend_figure' => 'Skaičius – posėdžiai',
         'other_type' => 'Kitos',
         'tenants_without_institutions' => 'Skaičiuojamų institucijų neturi: :tenants.',

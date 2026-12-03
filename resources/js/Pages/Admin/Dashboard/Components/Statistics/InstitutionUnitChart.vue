@@ -64,6 +64,7 @@ import { computed, ref } from 'vue';
 import { statusRoleParts } from '@/Constants/statuses';
 
 import { periodStateOrder, periodStates } from './periodStates';
+import { isUnstaffed } from './statisticsLayout';
 import type { StatisticsInstitution } from './types';
 import UnitSquare from './UnitSquare.vue';
 
@@ -102,7 +103,8 @@ const layout = computed(() => {
     .filter(row => row.institutions.length > 0)
     .map((row) => {
       const units = [...row.institutions]
-        .sort((a, b) => stateRank(a) - stateRank(b) || b.meetings_count - a.meetings_count)
+        // Bodies nobody represents close the row, so the gap reads as one block.
+        .sort((a, b) => Number(isUnstaffed(a)) - Number(isUnstaffed(b)) || stateRank(a) - stateRank(b) || b.meetings_count - a.meetings_count)
         .map((institution, index) => ({
           institution,
           x: LABEL + (index % perLine) * (SQUARE + GAP),

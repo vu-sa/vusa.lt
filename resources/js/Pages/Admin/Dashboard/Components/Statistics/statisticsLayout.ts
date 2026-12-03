@@ -37,9 +37,13 @@ export function tenantMeetings(tenant: StatisticsTenant): number {
   return tenant.institutions.reduce((sum, institution) => sum + institution.meetings_count, 0);
 }
 
-/** No one holds any of its duties: the body is unrepresented, whatever its meeting state. */
+/** Nobody represents the body: no student-rep duty at all, or none of them held. */
 export function isUnstaffed(institution: StatisticsInstitution): boolean {
-  return institution.duties_total > 0 && institution.duties_vacant === institution.duties_total;
+  return institution.duties_total === 0 || institution.duties_vacant === institution.duties_total;
+}
+
+export function unrepresentedCount(institutions: StatisticsInstitution[]): number {
+  return institutions.filter(isUnstaffed).length;
 }
 
 /** The figure a square shows: meetings when it met, 0 when the reps said none were held, nothing when unknown. */

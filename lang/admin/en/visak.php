@@ -263,10 +263,11 @@ return [
         'representatives_title' => 'Representative activity in Mano VU SA',
         'grid' => [
             'meetings' => 'Meetings',
+            'unrepresented' => 'No reps',
             'vacant' => 'Vacant',
             'active' => 'Active in 30 days',
         ],
-        'multi_summary' => ':met of :total met (:meetings meetings), :no_info not filled.',
+        'multi_summary' => ':met of :total met (:meetings meetings), :no_info not filled, :unrepresented without reps.',
         'legend_figure' => 'Figure – meetings',
         'other_type' => 'Other',
         'tenants_without_institutions' => 'No counted institutions: :tenants.',

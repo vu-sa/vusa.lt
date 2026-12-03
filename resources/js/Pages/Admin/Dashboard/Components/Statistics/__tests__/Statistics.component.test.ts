@@ -92,7 +92,9 @@ describe('TenantTypeGrid', () => {
     const wrapper = mountGrid();
 
     expect(wrapper.get('[data-tenant="1"] [data-figure="meetings"]').text()).toBe('5');
+    expect(wrapper.get('[data-tenant="1"] [data-figure="unrepresented"]').text()).toBe('1 / 4');
     expect(wrapper.get('[data-tenant="1"] [data-figure="vacant"]').text()).toBe('3 / 9');
+    expect(wrapper.get('[data-total-figure="unrepresented"]').text()).toBe('1 / 7');
     expect(wrapper.get('[data-column-total="30"]').text()).toBe('1/2');
     expect(wrapper.get('[data-total-figure="active"]').text()).toBe('6 / 18');
   });
@@ -100,16 +102,17 @@ describe('TenantTypeGrid', () => {
 
 describe('InstitutionUnitChart', () => {
   const rows = [
-    { key: '1', label: 'CHGF', institutions: [institution('a', 13, 'no_info', 0, 2, 2), institution('b', 13, 'met', 4, 1, 3), institution('c', 13, 'declared_none', 0)] },
+    { key: '1', label: 'CHGF', institutions: [institution('a', 13, 'no_info', 0, 2, 2), institution('b', 13, 'met', 4, 1, 3), institution('c', 13, 'declared_none', 0), institution('d', 13, 'met', 5, 0, 0)] },
     { key: '2', label: 'FF', institutions: [] },
   ];
 
-  it('draws a row per unit that has such bodies, met first', () => {
+  it('draws a row per unit that has such bodies, met first and unrepresented bodies, duty-less ones too, last', () => {
     const wrapper = mount(InstitutionUnitChart, { props: { rows, label: 'SPK' } });
 
     expect(wrapper.findAll('[data-row]')).toHaveLength(1);
     const units = wrapper.get('[data-row="1"]').findAll('[data-unit]');
-    expect(units.map(unit => unit.attributes('data-state'))).toEqual(['met', 'declared_none', 'no_info']);
+    expect(units.map(unit => unit.attributes('data-unit'))).toEqual(['b', 'c', 'd', 'a']);
+    expect(wrapper.get('[data-unit="d"] rect').attributes('data-unstaffed')).toBe('true');
     expect(wrapper.get('[data-unit="a"] rect').attributes('data-unstaffed')).toBe('true');
   });
 
@@ -117,7 +120,7 @@ describe('InstitutionUnitChart', () => {
     const wrapper = mount(InstitutionUnitChart, { props: { rows, label: 'SPK' } });
 
     const names = wrapper.get('[data-slot="unit-chart-names"]');
-    expect(names.findAll('li')).toHaveLength(3);
+    expect(names.findAll('li')).toHaveLength(4);
     expect(names.findAll('[data-slot="institution-vacancies"]')).toHaveLength(2);
   });
 });
