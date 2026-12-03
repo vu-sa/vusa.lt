@@ -5,9 +5,9 @@
       :width="size"
       :height="size"
       rx="3"
-      :stroke-width="unstaffed ? 1.5 : 1"
-      :stroke-dasharray="unstaffed ? '3 2' : undefined"
-      :class="periodStates[institution.state].squareClass"
+      :stroke-width="unstaffed ? 2 : 1"
+      :stroke-dasharray="unstaffed ? '4 3' : undefined"
+      :class="unstaffed ? periodStates[institution.state].unstaffedClass : periodStates[institution.state].squareClass"
       :data-unstaffed="unstaffed || undefined"
     />
     <path
