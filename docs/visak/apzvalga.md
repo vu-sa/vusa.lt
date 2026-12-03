@@ -114,7 +114,7 @@ pranešti apie veiklą, o skilties antraštėje – nuoroda **Visos institucijos
 padaliniuose. Skiltis suskleidžiama tik tada, kai pasirinktuose padaliniuose neturi nė vienos
 priskirtos institucijos.
 
-<ChangelogNote date="2026-12-02" title="Tavo institucijos apžvalgoje rodomos visada">
+<ChangelogNote date="2026-12-03" title="Tavo institucijos apžvalgoje rodomos visada">
 
 Apžvalga nebepaslepia tvarkingų ar neatskaitomų tavo institucijų: rodomos iki trijų svarbiausių, o
 **Visos institucijos** atveria tavo institucijų sąrašą.
