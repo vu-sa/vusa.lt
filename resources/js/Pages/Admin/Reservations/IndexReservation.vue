@@ -12,14 +12,18 @@
     table-fixed
     actions-width="w-44"
     table-min-width="min-w-[74rem]"
-    :selectable="managesResources"
-    :can-select="isReservationSelectable"
+    :selectable="mergeMode || managesResources"
+    :can-select
     :quick-filters
     :search-placeholder="$t('Ieškoti rezervacijų')"
     @row-action="(item, key) => openDecision(key as ReservationDecision, item)"
     @quick-filter="toggleQuickFilter"
   >
     <template #actions>
+      <Button v-if="canMerge" variant="outline" size="lg" voice="sentence" :aria-pressed="mergeMode" @click="toggleMergeMode">
+        <Merge aria-hidden="true" />
+        {{ mergeMode ? $t('reservations.merge.cancel') : $t('reservations.merge.start') }}
+      </Button>
       <Button v-if="canCreate" as-child variant="brand" size="lg">
         <Link v-if="cartItems.length > 0" :href="route('reservations.create')">
           <ArrowRight aria-hidden="true" />
@@ -33,7 +37,12 @@
     </template>
 
     <template #row="{ item, actions, view }">
-      <CollectionRow :spotlight="item === source?.items.value[0]" :actions="view === 'preview' ? [] : actions" class="px-3 py-3 sm:px-4" @select="key => openDecision(key as ReservationDecision, item)">
+      <CollectionRow
+        :spotlight="item === source?.items.value[0]"
+        :actions="view === 'preview' ? [] : actions"
+        class="px-3 py-3 sm:px-4"
+        @select="key => openDecision(key as ReservationDecision, item)"
+      >
         <div class="min-w-0 flex-1">
           <div class="flex items-start justify-between gap-3">
             <CollectionPrimaryCell :title="item.name" :href="route('reservations.show', item.id)" />
@@ -94,27 +103,40 @@
       />
     </template>
     <template #bulk-actions>
-      <Button variant="brand" size="sm" voice="sentence" @click="openDecision('approved', selectedReservations)">
-        <Check aria-hidden="true" />
-        {{ $t('reservations.actions.approve') }}
+      <Button v-if="mergeMode" variant="outline" size="sm" voice="sentence" :disabled="!validMergeSelection" @click="openMerge">
+        <Merge aria-hidden="true" />
+        {{ $t('Sujungti') }}
       </Button>
-      <Button
-        v-if="selectedReservations.some(reservation => getRejectablePivotIds(reservation).length > 0)"
-        variant="outline"
-        size="sm"
-        voice="sentence"
-        @click="openDecision('rejected', selectedReservations)"
-      >
-        <X aria-hidden="true" />
-        {{ $t('reservations.actions.reject') }}
-      </Button>
-      <Button variant="outline" size="sm" voice="sentence" @click="openDecision('resolved', selectedReservations)">
-        <CheckCheck aria-hidden="true" />
-        {{ $t('reservations.actions.resolve') }}
-      </Button>
+      <template v-else>
+        <Button variant="brand" size="sm" voice="sentence" @click="openDecision('approved', selectedReservations)">
+          <Check aria-hidden="true" />
+          {{ $t('reservations.actions.approve') }}
+        </Button>
+        <Button
+          v-if="selectedReservations.some(reservation => getRejectablePivotIds(reservation).length > 0)"
+          variant="outline"
+          size="sm"
+          voice="sentence"
+          @click="openDecision('rejected', selectedReservations)"
+        >
+          <X aria-hidden="true" />
+          {{ $t('reservations.actions.reject') }}
+        </Button>
+        <Button variant="outline" size="sm" voice="sentence" @click="openDecision('resolved', selectedReservations)">
+          <CheckCheck aria-hidden="true" />
+          {{ $t('reservations.actions.resolve') }}
+        </Button>
+      </template>
     </template>
   </CollectionPage>
 
+  <ReservationMergeDialog
+    v-if="mergeRecords.length"
+    :records="mergeRecords"
+    :keepable-ids="mergeKeepableIds"
+    @close="mergeRecords = []"
+    @merged="onMerged"
+  />
   <ReservationDecisionDialog
     v-model:open="decisionOpen"
     :decision
@@ -126,7 +148,7 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowRight, Check, CheckCheck, Plus, X } from '@lucide/vue';
+import { ArrowRight, Check, CheckCheck, Merge, Plus, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
@@ -134,6 +156,8 @@ import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState } from '@/Components/Patterns';
+import type { MergeRecord } from '@/Components/Merge/MergeRecordsDialog.vue';
+import ReservationMergeDialog from '@/Components/Reservations/ReservationMergeDialog.vue';
 import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';
 import ReservationPreview from '@/Components/Reservations/ReservationPreview.vue';
 import ReservationResourceChips from '@/Components/Reservations/ReservationResourceChips.vue';
@@ -146,6 +170,7 @@ import ReservationPeriod from '@/Components/Reservations/ReservationPeriod.vue';
 import ReservationStateSummary from '@/Components/Reservations/ReservationStateSummary.vue';
 import { Button } from '@/Components/ui/button';
 import { ReservationIcon } from '@/Components/icons';
+import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
 import { formatRecordDate, formatDate } from '@/Utils/dateTime';
 import { capitalize } from '@/Utils/String';
@@ -296,6 +321,44 @@ const isUnresolved = (reservation: DashboardReservation) => isReservationUnresol
 const selectedReservations = computed(() =>
   source.items.value.filter(reservation => selectedIds.value.includes(reservationKey(reservation)) && isReservationSelectable(reservation)),
 );
+
+const { hasCollectionAction } = useAdminNavigation();
+const canMerge = computed(() => hasCollectionAction('reservations.index', 'merge'));
+const mergeMode = ref(canMerge.value && new URLSearchParams(window.location.search).get('merge') === '1');
+const mergeRecords = ref<MergeRecord[]>([]);
+const mergeKeepableIds = ref<string[]>([]);
+const mergeSelection = computed(() => source.items.value.filter(item => selectedIds.value.includes(reservationKey(item))));
+const eligibleKeepers = computed(() => mergeSelection.value.filter(target =>
+  target.merge?.keep && mergeSelection.value.every(source => source.id === target.id || source.merge?.remove),
+));
+const validMergeSelection = computed(() => mergeSelection.value.length === 1
+  ? Boolean(mergeSelection.value[0]?.merge?.remove)
+  : mergeSelection.value.length <= 21 && eligibleKeepers.value.length > 0);
+
+function canSelect(reservation: ReservationTableRow): boolean {
+  return mergeMode.value ? Boolean(reservation.merge?.keep || reservation.merge?.remove) : isReservationSelectable(reservation);
+}
+
+function toggleMergeMode(): void {
+  selectedIds.value = [];
+  mergeMode.value = !mergeMode.value;
+}
+
+function openMerge(): void {
+  if (!validMergeSelection.value) return;
+  mergeKeepableIds.value = eligibleKeepers.value.map(reservationKey);
+  mergeRecords.value = mergeSelection.value.map(reservation => ({
+    id: reservationKey(reservation),
+    label: reservation.name,
+    context: reservationPeriod(reservation),
+  }));
+}
+
+function onMerged(): void {
+  mergeRecords.value = [];
+  toggleMergeMode();
+  source.refresh();
+}
 
 const decisionOpen = ref(false);
 const decision = ref<ReservationDecision>('approved');

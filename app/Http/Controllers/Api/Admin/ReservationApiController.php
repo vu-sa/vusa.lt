@@ -25,7 +25,7 @@ class ReservationApiController extends ApiController
     {
         $query = fn (IndexReservationRequest $request) => $this->applyTanstackFilters(
             ApplyReservationIndexFilters::execute(
-                Reservation::query()->with(ReservationPresenter::EAGER_LOADS),
+                Reservation::query()->with([...ReservationPresenter::EAGER_LOADS, ...Reservation::TENANT_RELATIONS, 'bookingItems']),
                 $request,
                 $request->user(),
                 $this->authorizer,
@@ -37,7 +37,7 @@ class ReservationApiController extends ApiController
         $reservations = $query($request)->paginate($request->getPerPage());
 
         return $this->jsonSuccess([
-            'items' => ReservationPresenter::tableRows($reservations->getCollection(), $request->user(), $this->authorizer),
+            'items' => ReservationPresenter::tableRows($reservations->getCollection(), $request->user(), $this->authorizer, includeMergeAbilities: true),
             'total' => $reservations->total(),
             'per_page' => $reservations->perPage(),
             'current_page' => $reservations->currentPage(),

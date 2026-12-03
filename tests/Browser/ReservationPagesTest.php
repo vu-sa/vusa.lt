@@ -147,3 +147,25 @@ it('lists the resource categories for their manager', function (): void {
 
     $page->assertNoJavaScriptErrors();
 });
+
+it('merges reservations from the index at phone and desktop widths', function (): void {
+    $participant = User::factory()->create(['name' => 'Sujungimo dalyvis']);
+    $user = User::factory()->create();
+    $target = Reservation::factory()->hasAttached($user)->create(['name' => 'Paliekama rezervacija']);
+    $source = Reservation::factory()->hasAttached($user)->hasAttached($participant)->create(['name' => 'Perkeliama rezervacija']);
+
+    $page = loginAsAdmin($user, '/mano/reservations');
+    $page->resize(390, 900)->click('Sujungti rezervacijas');
+    $page->click('[aria-label="Pažymėti visus rodomus"]')->click('Sujungti');
+    $page->click("[data-merge-target='{$target->id}']")->assertSee('Sujungimo dalyvis');
+    expectReservationPageFits($page, 'dialog-content');
+
+    $page->fill('#reservation-merge-description', 'Atnaujinta informacija')
+        ->click('[data-slot=merge-submit]')
+        ->assertSee('Rezervacijos sujungtos.')
+        ->assertDontSee('Perkeliama rezervacija')
+        ->assertNoJavaScriptErrors();
+
+    expect($target->fresh()->description)->toBe('Atnaujinta informacija');
+    $this->assertModelMissing($source);
+});

@@ -1,6 +1,8 @@
 <?php
 
 use App\Actions\EnsureReservationCapacity;
+use App\Actions\Reservations\MergeReservations;
+use App\Actions\Reservations\ReservationMergeSelection;
 use App\Enums\ApprovalDecision;
 use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
@@ -8,6 +10,7 @@ use App\Models\Resource;
 use App\Models\Tenant;
 use App\Services\ApprovalService;
 use Database\Seeders\TestSeeder;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -110,4 +113,28 @@ test('an approval waits for an edit and rechecks the resource manager after it c
         ->toThrow(InvalidArgumentException::class)
         ->and($pivot->fresh()->resource_id)->toBe($otherResource->id)
         ->and($pivot->approvals()->count())->toBe(0);
+});
+
+test('a participant merge waits for a decision and rechecks source delete access', function (): void {
+    $target = Reservation::factory()->hasAttached($this->owner)->create();
+    $item = $this->reservation->bookingItems()->create(['resource_id' => $this->resource->id, 'state' => 'created']);
+    $inputs = [$this->owner, $target->id, [$this->reservation->id]];
+    $preview = ReservationMergeSelection::resolve(...$inputs)->token();
+    $ownerConnection = DB::connection('mysql_lock_owner');
+    $ownerConnection->beginTransaction();
+
+    ReservationResource::query()->lockForUpdate()->findOrFail($item->id)->update(['state' => 'reserved']);
+
+    DB::setDefaultConnection('mysql_lock_contender');
+    try {
+        app(MergeReservations::class)->execute(...[...$inputs, null, $preview]);
+        test()->fail('Merge must wait for the in-flight decision.');
+    } catch (QueryException $exception) {
+        expect($exception->errorInfo[1])->toBe(1205);
+    }
+
+    $ownerConnection->commit();
+    expect(fn () => app(MergeReservations::class)->execute(...[...$inputs, null, $preview]))
+        ->toThrow(AuthorizationException::class)
+        ->and($item->fresh()->reservation_id)->toBe($this->reservation->id);
 });

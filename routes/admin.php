@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\UpdateLastAction;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -193,9 +194,11 @@ Route::delete('reservationCart', [ReservationCartController::class, 'destroy'])-
 Route::post('reservationCart/items', [ReservationCartController::class, 'storeItem'])->name('reservationCart.items.store');
 Route::patch('reservationCart/items/{resource}', [ReservationCartController::class, 'updateItem'])->name('reservationCart.items.update');
 Route::delete('reservationCart/items/{resource}', [ReservationCartController::class, 'destroyItem'])->name('reservationCart.items.destroy')->withTrashed();
-// Reservations are never updated directly — every mutation goes through the
-// reservationResources pivot below, so `edit`/`update` are not registered.
-Route::resource('reservations', ReservationController::class)->except(['edit', 'update']);
+Route::post('reservations/merge', [ReservationController::class, 'mergeReservations'])->name('reservations.mergeReservations');
+Route::resource('reservations', ReservationController::class)->except(['edit', 'update'])
+    ->missing(fn (Request $request) => $request->routeIs('reservations.show')
+        ? app(ReservationController::class)->redirectMerged((string) $request->route('reservation'))
+        : abort(404));
 Route::resource('reservationResources', ReservationResourceController::class)->except(['index', 'create', 'edit']);
 
 Route::get('my-support-requests', [MySupportRequestController::class, 'index'])->name('mySupportRequests.index');

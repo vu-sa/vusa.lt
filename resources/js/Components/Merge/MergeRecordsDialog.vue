@@ -34,7 +34,7 @@
         <template v-else>
           <label class="space-y-2">
             <span class="text-sm font-medium">{{ $t('Sujungti su…') }}</span>
-            <Input v-model="query" :placeholder="$t('Pradėk rašyti pavadinimą')" @input="search" />
+            <Input v-model="query" :placeholder="$t('Pradėk rašyti pavadinimą')" />
           </label>
           <div v-if="isSearching" class="text-sm text-muted-foreground">
             {{ $t('Ieškoma…') }}
@@ -53,6 +53,9 @@
               </span>
             </Button>
           </div>
+          <p v-else-if="type === 'reservations' && searchFeedback" role="status" class="text-sm text-muted-foreground">
+            {{ searchFeedback }}
+          </p>
         </template>
 
         <p v-if="targetId" class="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
@@ -75,7 +78,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
@@ -99,7 +102,7 @@ export interface MergeRecord {
 
 const props = defineProps<{
   open: boolean;
-  type: 'users' | 'duties' | 'study-programs' | 'tags';
+  type: 'users' | 'duties' | 'study-programs' | 'tags' | 'reservations';
   records: MergeRecord[];
   submitUrl: string;
   targetField: string;
@@ -116,10 +119,13 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: [];
   merged: [];
+  failed: [errors: Record<string, string>];
+  targetChange: [id: string | number | null];
 }>();
 
 const query = ref('');
 const candidates = ref<MergeRecord[]>([]);
+const searchFeedback = ref('');
 const targetId = ref<string | number | null>(null);
 const isSearching = ref(false);
 const isSubmitting = ref(false);
@@ -142,6 +148,7 @@ watch(() => props.open, (open) => {
   }
 
   query.value = '';
+  searchFeedback.value = '';
   candidates.value = [];
   // With a single possible target there is nothing to choose.
   const keepable = props.records.filter(isKeepable);
@@ -149,10 +156,14 @@ watch(() => props.open, (open) => {
   targetId.value = initial?.id ?? (props.keepableIds && keepable.length === 1 ? (keepable[0]?.id ?? null) : null);
 }, { immediate: true });
 
+watch(targetId, id => emit('targetChange', id), { immediate: true });
+
 const search = () => {
+  if (props.type === 'reservations') targetId.value = null;
   const generation = ++searchGeneration;
   clearTimeout(searchTimeout);
   isSearching.value = false;
+  searchFeedback.value = '';
 
   if (query.value.trim().length < 2) {
     candidates.value = [];
@@ -171,13 +182,29 @@ const search = () => {
       const { data, body, message, status } = await apiRequest<MergeRecord[]>(url);
       if (status === 0) throw new TypeError(message ?? 'Network error');
       if (body === null) throw new SyntaxError('Unexpected end of JSON input');
-      if (generation === searchGeneration) candidates.value = data ?? [];
+      if (generation !== searchGeneration) return;
+      candidates.value = data ?? [];
+      if (props.type === 'reservations' && candidates.value.length === 0) {
+        searchFeedback.value = status === 200 ? $t('reservations.merge.no_match') : $t('reservations.merge.search_failed');
+      }
+    }
+    catch {
+      if (generation === searchGeneration) {
+        candidates.value = [];
+        if (props.type === 'reservations') searchFeedback.value = $t('reservations.merge.search_failed');
+      }
     }
     finally {
       if (generation === searchGeneration) isSearching.value = false;
     }
   }, 250);
 };
+
+watch(query, search);
+onBeforeUnmount(() => {
+  searchGeneration += 1;
+  clearTimeout(searchTimeout);
+});
 
 const close = () => emit('close');
 
@@ -193,7 +220,12 @@ const submit = () => {
     [props.sourceField]: sourceIds.value,
   }, {
     preserveScroll: true,
-    onSuccess: () => emit('merged'),
+    onSuccess: (page) => {
+      const flash = page.props.flash as { error?: string } | undefined;
+      if (props.type === 'reservations' && flash?.error) emit('failed', { merge: flash.error });
+      else emit('merged');
+    },
+    onError: errors => emit('failed', errors),
     onFinish: () => { isSubmitting.value = false; },
   });
 };

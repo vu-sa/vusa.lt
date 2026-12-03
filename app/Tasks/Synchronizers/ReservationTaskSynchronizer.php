@@ -19,7 +19,20 @@ class ReservationTaskSynchronizer
         private readonly ReturnTaskHandler $returnHandler,
     ) {}
 
-    public function sync(Reservation $reservation, bool $notifyCompletions): void
+    public function syncAfterMerge(Reservation $reservation): void
+    {
+        foreach ([ActionType::Pickup, ActionType::Return] as $actionType) {
+            $duplicates = $reservation->tasks()->where('action_type', $actionType)
+                ->whereNull('completed_at')->orderByDesc('created_at')->orderByDesc('id')->get()->skip(1);
+            foreach ($duplicates as $task) {
+                $task->update(['completed_at' => now(), 'cancelled_at' => now()]);
+            }
+        }
+
+        $this->sync($reservation, false, preserveCompleted: true);
+    }
+
+    public function sync(Reservation $reservation, bool $notifyCompletions, bool $preserveCompleted = false): void
     {
         $reservation->load(['resources', 'users']);
 
@@ -43,6 +56,7 @@ class ReservationTaskSynchronizer
             completed: $pickupPivots->filter(fn ($pivot) => in_array($pivot->state->getValue(), [Lent::$name, Returned::$name], true))->count(),
             dueDate: $pickupPivots->max('start_time'),
             notifyCompletion: $notifyCompletions,
+            preserveCompleted: $preserveCompleted,
         );
 
         $this->syncTask(
@@ -52,6 +66,7 @@ class ReservationTaskSynchronizer
             completed: $returnPivots->filter(fn ($pivot) => $pivot->state->getValue() === Returned::$name)->count(),
             dueDate: $returnPivots->max('end_time'),
             notifyCompletion: $notifyCompletions,
+            preserveCompleted: $preserveCompleted,
         );
     }
 
@@ -62,10 +77,11 @@ class ReservationTaskSynchronizer
         int $completed,
         ?Carbon $dueDate,
         bool $notifyCompletion,
+        bool $preserveCompleted,
     ): void {
-        $task = $this->findTask($reservation, $actionType);
+        $task = $this->findTask($reservation, $actionType, $preserveCompleted);
 
-        if ($task === null && $total === 0) {
+        if ($task === null && ($total === 0 || ($preserveCompleted && $completed >= $total))) {
             return;
         }
 
@@ -110,12 +126,14 @@ class ReservationTaskSynchronizer
         }
     }
 
-    private function findTask(Reservation $reservation, ActionType $actionType): ?Task
+    private function findTask(Reservation $reservation, ActionType $actionType, bool $preserveCompleted): ?Task
     {
         return Task::query()
             ->with('users')
             ->whereMorphedTo('taskable', $reservation)
             ->where('action_type', $actionType)
+            ->whereNull('cancelled_at')
+            ->when($preserveCompleted, fn ($query) => $query->whereNull('completed_at'))
             ->orderByRaw('completed_at IS NULL DESC')
             ->latest('created_at')
             ->latest('id')
