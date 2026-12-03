@@ -136,7 +136,7 @@ class FormRegistrationsExport
             return $value;
         }
 
-        return $tenants->get((int) $value)?->fullname ?? $value;
+        return $tenants->get((int) $value)->fullname ?? $value;
     }
 
     /**

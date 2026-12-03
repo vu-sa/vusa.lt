@@ -191,7 +191,7 @@ class InstitutionActivityNotification extends BaseNotification implements SendsM
             $campaign === InstitutionActivityCampaign::ActivityConfirmation => __('notifications.activity_request_multi_title'),
             default => $this->title($notifiable),
         };
-        $firstName = Str::before(trim($this->first()->requestedBy?->name ?? ''), ' ');
+        $firstName = Str::before(trim($this->first()->requestedBy->name ?? ''), ' ');
 
         if ($firstName === '') {
             return $subject;
