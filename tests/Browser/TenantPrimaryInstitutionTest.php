@@ -23,9 +23,10 @@ it('selects a tenant institution in the same sheet and preserves it after a brow
 
     $page->click('#tenant-primary-institution');
     $page->assertSee('Picker test institution');
-    $page->type('[data-slot=sheet-form] input[type=text]', 'zzzz-no-institution-matches');
+    $searchInput = '[data-slot=sheet-form] [data-slot=collection-control-row] input[type=search]';
+    $page->fill($searchInput, 'zzzz-no-institution-matches');
     $page->assertSee('Šio padalinio institucijų nerasta.');
-    $page->type('[data-slot=sheet-form] input[type=text]', 'Picker test institution');
+    $page->fill($searchInput, 'Picker test institution');
     $page->assertSee('Picker test institution');
     $page->click('button[aria-label="Picker test institution"]');
     $page->click('[data-testid=tenant-picker-confirm]');

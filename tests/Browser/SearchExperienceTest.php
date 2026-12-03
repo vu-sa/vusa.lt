@@ -81,7 +81,7 @@ it('saves a selected document recommendation through the settings form', functio
     Document::factory()->create(['title' => 'VU SA Įstatai', 'language' => 'Lietuvių', 'status' => DocumentStatus::Published]);
     $page = loginAsAdmin(makeAdminUser(), '/mano/settings/documents');
     $page->click('[data-testid="add-document-recommendation"]');
-    $page->fill('[data-slot="dialog-content"] input[type="text"]', 'įstatai');
+    $page->fill('[data-slot="dialog-content"] [data-slot="collection-control-row"] input[type="search"]', 'įstatai');
     $page->click('[data-slot="search-hit-row"]');
     $page->click('[data-slot="dialog-content"] button:has-text("Pridėti pasirinktus")');
     $page->fill('#recommendation-phrases-0', 'įstatai, VU SA įstatai');
