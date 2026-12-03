@@ -52,6 +52,8 @@ Abiejų rūšių įrašai turi pavadinimą, trumpą santrauką, jei reikia – s
 šaltinį, gali būti skirti auditorijoms, komentuojami ir žymimi išmoktais. Įrašai vienas į kitą
 nurodo tekste, todėl iš vieno lengva pereiti prie susijusių.
 
+<DocScreenshot name="wiki-home" alt="Wiki pradžios puslapis su paieška, svarbiausiais įrašais ir skyriais" caption="Wiki: sąvokos, medžiaga ir tavo perskaitymo pažanga." href="/mano/knowledge" />
+
 <ChangelogNote date="2026-11-13" title="Wiki">
 
 Sąvokos ir žinių bazės medžiaga sujungtos į įrašus. Nuorodos tekste rodo trumpą paaiškinimą,
@@ -87,29 +89,15 @@ skyriaus puslapyje, o nuorodos kortelė rodo paryškintą santrauką.
 
 ### Įrašai ir nuorodos {#nuorodos}
 
-Įrašo puslapyje rodomas pavadinimas su santrumpa, tekstas (pradedamas santrauka), šaltinis (dokumentas – su
-pirmojo puslapio peržiūra), **Apie ką šis įrašas** ir įžvalgos – kitų
-atstovų patirtis ir klausimai (žr. [Komentarai](/visak/komentarai#temos)).
+Įrašo puslapyje rodomas pavadinimas su santrumpa, tekstas (pradedamas santrauka), šaltinis
+(dokumentas – su pirmojo puslapio peržiūra), **Apie ką šis įrašas** ir įžvalgos (žr.
+[Komentarai](/visak/komentarai#temos)). Turinio peržiūros data atnaujinama išsaugant įrašą
+redaktoriuje, o tavo perskaitymo pažangą žymi langelis prie pavadinimo.
 
-Skyriaus žyma virš pavadinimo lygiuojama su juo; perskaitymo langelis rodomas atskirai kairėje.
-Telefone šaltinio nuoroda rodoma po dokumento miniatiūra.
-„Turinio peržiūros data nenurodyta“ reiškia, kad įrašas neturi užfiksuotos turinio peržiūros datos.
-Ši data atnaujinama išsaugant įrašą redaktoriuje; tavo perskaitymo pažangą žymi langelis.
-
-**Susiję įrašai** rodomi šoninėje juostoje, telefone – po įrašo tekstu. Sąraše yra
-pavadinimai ir santrumpos be aprašymų; varnelė rodo tavo jau išmoktus įrašus.
-Užvedus pelę arba pasiekus nuorodą klaviatūra rodoma įrašo peržiūra su santrauka;
-telefone pirmas palietimas atveria peržiūrą, antras – įrašą.
-
-Nuorodos į kitus įrašus tekste rodomos VU SA spalva, be pabraukimo. Užvedus pelę arba pasiekus nuorodą
-klaviatūra atsiveria kortelė su paryškinta įrašo santrauka (pavadinimas nekartojamas, nes santrauka
-juo prasideda) ir rūšimi; jei įrašo šaltinis – dokumentas, šalia rodomas jo pirmasis puslapis.
-Visa kortelė yra nuoroda į įrašą. Telefone pirmas palietimas atveria kortelę, antras – įrašą. Jei įrašas, į kurį
-nurodoma, ištrintas ar paslėptas, nuoroda rodoma kaip paprastas tekstas. Tokios pačios nuorodos
-veikia ir [Mokymosi kelio](/mano/kelias) žingsnių aprašymuose.
-
-**Susiję įrašai** surenkami automatiškai: tai įrašai, į kuriuos šis nurodo tekste, ir
-įrašai, kurie nurodo į šį. Atskirai jų susieti nereikia.
+**Susiję įrašai** surenkami automatiškai (įrašai, į kuriuos šis nurodo tekste per `[[`, ir įrašai,
+kurie nurodo į šį). Telefone pirmas palietimas ant nuorodos atveria santraukos peržiūrą, antras –
+įrašą. Jei susietas įrašas ištrintas ar paslėptas, nuoroda rodoma kaip paprastas tekstas. Tokios
+pačios `[[` nuorodos veikia ir [Mokymosi kelio](/mano/kelias) žingsnių aprašymuose.
 
 ### Apie ką įrašas {#apie}
 
@@ -118,11 +106,9 @@ veikia ir [Mokymosi kelio](/mano/kelias) žingsnių aprašymuose.
 rodomi institucijos puslapio santraukoje, bloke **Wiki** (ir tiesiogiai su institucija susieti, ir
 susieti su jos tipu).
 
-Medžiagą galima susieti ir su **sąvoka**: tada sąvokos puslapyje, po tekstu, ji rodoma bloke
-**Susijusi medžiaga** – viena eilute dokumentų miniatiūrų, kurią galima slinkti į šoną; kraštas,
-už kurio dar yra miniatiūrų, išblukęs. Pirma rodoma ir tamsiu rėmeliu apvedama tų padalinių
-medžiaga, kuriuose turi dabartinių arba būsimų pareigų. Pvz., sąvokos *Padalinio nuostatai*
-puslapyje pirmiausia matysi savo padalinio nuostatus.
+Medžiagą galima susieti ir su **sąvoka**: tada sąvokos puslapyje ji rodoma bloke **Susijusi
+medžiaga**, pirmiausia – tavo padalinių medžiaga (pvz., sąvokos *Padalinio nuostatai* puslapyje
+pirmiausia matysi savo padalinio nuostatus).
 
 „Apie ką“ nenulemia, kam įrašas rodomas Mano kelyje – tam skirtos auditorijos.
 
@@ -134,11 +120,9 @@ aukštojo mokslo valdymo. Kiekvienoje schemoje galima pasirinkti elementą, kur�
 Įrašo puslapyje po tekstu, bloke **Vieta struktūroje**, rodoma kiekviena pasirinkta schema su
 apvestu elementu; pasirinkus tik schemą, rodoma visa schema, be pažymėto elemento.
 
-Vienas elementas gali būti susietas tik su vienu įrašu. Kiti schemos elementai, turintys savo įrašą,
-pažymėti mažu kvadratėliu: paspaudus elementą atsiveria jo aprašymas ir nuoroda **Skaityti**, o visa,
-kas su juo nesusiję (nei grupe, nei rodykle), prigęsta; paspaudus tuščią vietą, schema vėl rodoma visa. Schemą
-galima artinti, tempti ir atverti per visą ekraną. Pačios schemos keičiamos sistemoje – pastebėjus
-klaidą ar pasikeitusią struktūrą, parašyk IT.
+Vienas elementas gali būti susietas tik su vienu įrašu. Paspaudus susietą schemos elementą
+atsiveria jo aprašymas ir nuoroda **Skaityti**; schemą galima artinti, tempti ir atverti per visą
+ekraną. Pačios schemos keičiamos sistemoje – pastebėjus klaidą ar pasikeitusią struktūrą, parašyk IT.
 
 ### Išmokta {#ismokta}
 
@@ -214,25 +198,16 @@ netinkančias sąvokas ir parodo rastųjų sąrašą. Žemėlapį galima tempti,
 
 ### Rodyklė A–Ž {#rodykle}
 
-Visos sąvokos pagal abėcėlę (medžiaga čia nerodoma, ją rasi rinkiniuose ir paieškoje), sugrupuoti pagal pirmąją raidę, su santrumpa ir santrauka. Raidžių
-juosta lieka viršuje slenkant; paieška veikia taip pat kaip pradžioje.
-
-Atvėrus įrašą, **Rodyklė A–Ž** skirtuke rodomas jo pavadinimas. Rodyklė šalia pavadinimo
-atveria meniu su nuoroda atgal į **Rodyklę A–Ž**.
+Visos sąvokos pagal abėcėlę su santrumpa ir santrauka (medžiaga čia nerodoma – ją rasi rinkiniuose
+ir paieškoje).
 
 ### Biblioteka {#biblioteka}
 
 Biblioteka skirta tiems, kas tvarko Wiki ar Mokymosi kelią (žr. [Kas ką gali](#teises)): visi įrašai
-su paieška, stulpelis **Rūšis** (sąvoka ar medžiaga), greitieji filtrai **Sąvokos**, **Medžiaga**, **Esminis**,
-**Rekomenduojamas** ir **Be šaltinio**, kiti (auditorija, skyrius, šaltinis) – skiltyje **Filtrai**.
-Šaltinis nebūtinas, todėl įrašas be jo nežymimas; filtras **Be šaltinio** padeda rasti, kur jį dar
-verta pridėti. Matomos žymos: dokumentas nebegalioja, atnaujintas po peržiūros arba **Nuoroda
-neveikia**. Nuorodos tikrinamos kas naktį; žyma atsiranda, kai nuoroda neatsidaro tris dienas iš eilės
-(puslapiai, kuriems reikia prisijungimo, laikomi veikiančiais). Ją rasti padeda greitasis filtras
-**Nuoroda neveikia**. Čia pat
-tvarkomi skyriai.
-
-Eilutės veiksmas **Atidaryti** su rodykle atveria įrašą; **Redaguoti** yra eilutės **⋯** meniu.
+su paieška, filtrais (**Sąvokos**, **Medžiaga**, **Esminis**, **Rekomenduojamas**, **Be šaltinio**,
+**Nuoroda neveikia**) ir skyrių tvarkymu. Išorinės nuorodos tikrinamos kas naktį; žyma **Nuoroda
+neveikia** atsiranda, kai nuoroda neatsidaro tris dienas iš eilės (puslapiai, kuriems reikia
+prisijungimo, laikomi veikiančiais).
 
 Mokymosi kelio žingsnių biblioteka yra atskirai: **Organizacija → Kelio žingsniai**.
 
@@ -278,9 +253,8 @@ Mokymosi kelio žingsnių biblioteka yra atskirai: **Organizacija → Kelio žin
    elementu; jų gali būti kelios. Elementas su įrašu susiejamas tik čia, ne pagal pavadinimą.
    Žr. [Schemos](#schemos).
 9. Jei įrašas reikalingas tik daliai narių (pvz., vieno padalinio nuostatai), skiltyje **Rodymas**
-   išjunk **Įskaičiuoti į visos Wiki pažangą**. Išjungus **Rodomas**, įrašas visiškai dingsta iš Wiki
-   (skyrių, rinkinių, paieškos ir kelio), bet lieka bibliotekoje. Aprašymo laukelį galima ištempti, kaip ir įprastą
-   teksto laukelį.
+   išjunk **Įskaičiuoti į visos Wiki pažangą**. Išjungus **Rodomas**, įrašas dingsta iš Wiki
+   (skyrių, rinkinių, paieškos ir kelio), bet lieka bibliotekoje.
 
 ### Tvarkyti skyrius
 

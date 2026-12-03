@@ -38,14 +38,8 @@ padalinio atstovams yra ViSAK srityje – žr. [Užduočių suvestinė](/visak/u
 
 ## Kaip tai veikia
 
-Užduoties pažymėjimas atlikta ar grąžinimas į neatliktas sąraše matomas iškart. Jei išsaugoti nepavyksta, atkuriama ankstesnė užduoties būsena.
-
-Kiekviena užduotis turi:
-
-- pavadinimą ir, jei reikia, instrukcijas;
-- terminą (nebūtinas);
-- **atsakingus** – žmones, kuriems ji priskirta;
-- **objektą** – posėdį, rezervaciją, instituciją arba žmogų, su kuriuo ji susijusi.
+Kiekviena užduotis turi pavadinimą, pasirinktines instrukcijas, terminą (nebūtiną), **atsakingus**
+ir susijusį **objektą** (posėdį, rezervaciją, instituciją arba žmogų).
 
 ### Rankinės ir automatinės užduotys {#automatines}
 
@@ -140,13 +134,10 @@ Nuoroda į konkrečią užduotį (pvz., iš pranešimo) atidaro ją iš karto, n
 | **Pažymėti atlikta** / **Grąžinti į neatliktas** | Tik rankinė užduotis |
 | **Ištrinti** | Tik jei turi teisę ją ištrinti |
 
-Paspaudus pavadinimą, atveriama užduotis: instrukcijos, terminas ir atsakingi, o būseną rodo ženklo
-spalva. Eilučių vaizde ir lentelėje užduotį atlikta pažymi varnelė, pagrindinis veiksmas – laukiantis žingsnis arba **Atidaryti** – rodomas
-prie užduoties, o telefone jis yra meniu **⋯** viršuje, kartu su kitais veiksmais. Peržiūros vaizde veiksmai rodomi dešinėje, o rodyklėmis ↑ ir ↓ pereinama prie kitos užduoties. Varnelę ir **Pažymėti atlikta** mato tik tie, kas gali užduotį keisti: kiti ją
-mato, bet pažymėti negali.
-
-Jei gali matyti ir padalinio užduotis, sąraše rodomas mygtukas **Visos užduotys**, vedantis į
-[užduočių suvestinę](/visak/uzduociu-suvestine).
+Paspaudus pavadinimą atveriama užduotis su instrukcijomis, terminu ir atsakingais. Rankines
+užduotis galima pažymėti atlikta varnele (jei turi teisę jas keisti); kiti veiksmai pasiekiami
+eilutėje arba meniu **⋯**. Jei gali matyti ir padalinio užduotis, sąraše rodomas mygtukas
+**Visos užduotys**, vedantis į [užduočių suvestinę](/visak/uzduociu-suvestine).
 
 ## Kas ką gali {#teises}
 

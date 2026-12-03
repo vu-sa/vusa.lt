@@ -173,7 +173,7 @@ A test can also save a reference frame for the VitePress docs with
   selector matches nothing on screen. Take annotated frames as a separate `vN-<topic>` name next to the
   clean one; they belong to the changelog (`.ai/rules/changelog.md`).
 - Only take one where the docs use it — the default light theme, desktop (or `-phone` at 390).
-- Seed `DocsSeeder` for realistic Lithuanian content instead of faker names.
+- Seed `DocsSeeder` for fantastical (Hogwarts-inspired Lithuanian, `@hogvartsas.test`) sample content instead of real VU people/bodies or faker names, so screenshots never resemble personal data. For tests that do not seed `DocsSeeder`, set explicit fantastical names and `@hogvartsas.test` emails on any user or entity shown in the frame.
 - A page that searches Typesense from the browser (admin collections such as `/mano/resources`)
   needs `usesTypesenseInBrowser()` and its records indexed (`Model::query()->get()->searchable()`):
   it points the in-container browser at `typesense:8108` and mints a throwaway search key for

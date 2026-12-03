@@ -77,14 +77,13 @@ Institucijų sąraše pavadinimai ir tipai rodomi pasirinkta Mano VU SA kalba. J
 
 ### Institucijos puslapis {#puslapis}
 
-Institucijos pavadinimas puslapio viršuje rodomas didesniu šriftu, po tipu ir padalinio trumpiniu.
-
-Atvėrus instituciją iškart rodoma **Santrauka**: po pavadinimu – aprašymas (dvi eilutės, visas tekstas – paspaudus **Skaityti daugiau**), veiklos būklė ir kita pagrindinė informacija, žemiau – iki trijų posėdžių kortelių (artimiausias būsimas ir du paskutiniai įvykę arba trys įvykę, jei būsimo nėra) ir iki trijų pareigybių peržiūra; visos pareigybės visada turi atskirą skirtuką. Kitų skirtukų turinys įkeliamas juos pirmą kartą pasirinkus; kol lauki, rodomas įkėlimo vietaženklis. Skirtukų juosta lieka matoma slenkant, o perjungus skirtuką puslapis nebeperšoka į kitą vietą. Naršyklės mygtukas „Atgal“ grąžina į ankstesnį skirtuką.
+Atvėrus instituciją rodoma **Santrauka** (aprašymas, veiklos būklė, iki trijų posėdžių ir
+pareigybių peržiūra) bei skirtukai **Pareigybės**, **Posėdžiai**, **Užduotys**, **Problemos**,
+**Ryšiai**, **Failai**, **Užklausos atstovams** ir **Kadencijos ir sekretoriai**. Telefone
+skiltys perjungiamos pasirinkimu **Rodyti**.
 
 Institucijos puslapyje atvėrus **Priskirti**, nario pasirinkimui taikomos tos pačios
 [laikotarpių ir kvotų taisyklės](/organizacija/pareigybes#priskirti-nari) kaip pareigybės puslapyje.
-
-Telefone iš pradžių rodoma Santrauka. Prisegtame laukelyje **Rodyti** galima pasirinkti vieną skiltį. Nuoroda su pasirinktu skirtuku iškart atveria tą skiltį – ir telefone.
 
 <ChangelogNote date="2026-11-13" title="Atnaujintas institucijos puslapis">
 
@@ -106,9 +105,11 @@ Lentelės stulpeliai:
 | **Nariai** | Dabartinių ir visų narių skaičius. Atvėrus nariai su jų laikotarpiais rodomi tik galintiems matyti instituciją |
 | **Tipas**, **Sukurta**, **Atnaujinta** | Paslėpti, įjungiami meniu **Stulpeliai**. Pagal datas galima rikiuoti paspaudus antraštę |
 
-**Nebeveikianti** institucija sąraše pažymėta ženklu prieš pavadinimą ir išblukinta, o veiklos būklė jai nerodoma, nes posėdžių iš jos nebetikimasi. Neatskaitomų organų (pvz., VU SA organų, kai nustatymuose pažymėti tik VU organai) institucijos taip pat neturi veiklos būklės ir neįtraukiamos į filtrą **Aktyvumas**. Atskiro stulpelio veikimo būsenai nėra: nebeveikiančias institucijas galima atrinkti filtru **Būsena**.
-
-Eilutėje ir lentelėje yra **Atidaryti** ir meniu **⋯** su kitais veiksmais. Telefone visi veiksmai yra meniu **⋯**, o pavadinimas atveria institucijos puslapį. Peržiūroje dešinėje kortelė rodo būseną, atstovus ir paskutinius posėdžius su jų [rezultatais](/visak/posedziai#kaip-praejo), o kairėje lieka tik trumpa eilutė.
+**Nebeveikianti** institucija pažymėta žyma ir neturi veiklos būklės, nes posėdžių iš jos
+nebetikimasi; ją galima atrinkti filtru **Būsena**. Neatskaitomų organų (pvz., VU SA organų, kai
+nustatymuose pažymėti tik VU organai) institucijos taip pat neturi veiklos būklės ir neįtraukiamos
+į filtrą **Aktyvumas**. Eilutės veiksmai ir peržiūra veikia kaip kituose sąrašuose (žr.
+[Platforma](/pagrindai/platforma#eilutes-veiksmai)).
 
 <ChangelogNote date="2026-11-01" title="Sąrašas be būsenos keitimo eilutėje">
 
@@ -286,11 +287,9 @@ komentarų ir sekretorių toks lankytojas nemato.
 
 ### Fiksuoti veiklą
 
-Institucijos puslapio mygtukas **Fiksuoti veiklą** (pagrindinis savo institucijoje – kurioje eini pareigas arba esi
-šios kadencijos sekretorius; kitose galintiems redaguoti – kalendoriaus piktograma) atveria
-[veiksmų langą](/pagrindai/platforma) jau pasirinktai institucijai. Jame renkiesi, ar
-**užregistruoti posėdį** (žr. [Posėdžiai](/visak/posedziai#fiksuoti)), ar pranešti, kad **posėdžio
-nebuvo**.
+Institucijos puslapio mygtukas **Fiksuoti veiklą** atveria [veiksmų langą](/pagrindai/platforma)
+jau pasirinktai institucijai: čia galima **užregistruoti posėdį** (žr.
+[Posėdžiai](/visak/posedziai#fiksuoti)) arba pranešti, kad **posėdžio nebuvo**.
 
 ### Pranešimas „Posėdžio nebuvo“ {#posedzio-nebuvo}
 
@@ -427,21 +426,14 @@ Nuoroda galioja 14 dienų. Atsakytos ar užbaigtos užklausos saugo nuo pakartot
 apie visą jų jau apimtą laikotarpį; atsakymas „Ne mano institucija“ naujo klausimo neblokuoja.
 Skirtingos užklausų rūšys vertinamos atskirai.
 
-Automatinės užklausos siunčiamos kartą per dieną. Kaip ir koordinatoriaus siuntime, kiekvienas gavėjas
-gauna vieną laišką apie visas tą dieną klausiamas institucijas; jame gali būti ir **Ar vyko posėdis?**,
-ir **Papildyk posėdžių įrašus**.
-
-Automatinė užklausa apie instituciją siunčiama ne dažniau kaip kartą per mėnesį. Mėnuo skaičiuojamas
-nuo paskutinės bet kurios užklausos apie ją – koordinatoriaus ar automatinės, bet kurios rūšies,
-net jei jos nuoroda jau nebegalioja ar atsakyta „Ne mano institucija“: koordinatoriui gali prireikti
-laiko atnaujinti atstovus. Koordinatorius pats paklausti gali bet kada, taikant aukščiau aprašytas sąlygas.
-Automatinė užklausa siunčiama dabartiniams užduoties **Pranešti apie veiklą** atsakingiesiems – jie
-kasdien atnaujinami pagal dabartinius institucijos atstovus ar sekretorius.
+Automatinės užklausos siunčiamos kartą per dieną kartu su periodiškumo užduočių patikrinimu (žr.
+[Automatinė užduotis ir laiškas pagal periodiškumą](#automatine-uzduotis-ir-laiskas)).
 
 ### Atsakymas iš laiško {#atsakymas}
 
-Atsakyti galima **neprisijungus**. Nuoroda atveria puslapį, o atsakymas įrašomas tik patvirtinus.
-Nuorodos galioja **14 dienų**. Laiško temoje nurodoma institucija (trumpuoju pavadinimu, jei jis yra), o kai laišką išsiuntė koordinatorius – ir jo vardas, pvz., „Jonas klausia: Ar vyko „SPK“ posėdis?“. Laiškas pradedamas pasisveikinimu vardu; jei koordinatorius pridėjo žinutę, ji rodoma iškart po pasisveikinimo su jo vardu. Toliau paaiškinama, kad kreipiamasi į studentų atstovą (-ę). Nuoroda į Mano VU SA ir trumpas platformos paaiškinimas pateikiami poraštėje. Laiške pateikiami nedideli neutralūs atsakymo mygtukai; institucija ir laikotarpis nurodomi prie kiekvieno klausimo, o kai laiške klausiama ir apie veiklą, ir apie įrašus – ir užklausos tipas.
+Atsakyti galima **neprisijungus** – atsakymas įrašomas tik patvirtinus, o nuoroda galioja
+**14 dienų**. Viename laiške pateikiamos visos tą dieną klausiamos tavo institucijos su laikotarpiu
+ir užklausos tipu (**Ar vyko posėdis?** arba **Papildyk posėdžių įrašus**).
 
 <DocScreenshot name="activity-request-email" narrow alt="Atstovui siunčiamas pranešimo el. laiškas su veiklos klausimu ir atsakymo mygtukais" caption="Pranešimo el. laiškas atstovui su pasirašytomis greitojo atsakymo nuorodomis." />
 
@@ -478,10 +470,8 @@ Kol darbotvarkės neužpildytos, atsakymas „Viskas užfiksuota“ užrakintas,
 
 </ChangelogNote>
 
-Klaidingai užpildytos eilutės ir
-pasirinktas atsakymas išlieka, kad būtų galima pataisyti laukus. Kompiuteryje kalendorius rodomas
-lietuviškai (angliškame puslapyje – angliškai), savaitė prasideda pirmadienį, laikas rašomas 24 val.
-formatu. Laiko pasiūlymai pateikiami kas 15 minučių nuo 08:00 iki 20:00; galima įrašyti ir kitą tikslų laiką, pvz., 07:12 ar 14:32. Telefono kalendoriaus kalba priklauso nuo įrenginio nustatymų.
+Klaidingai užpildytos eilutės ir pasirinktas atsakymas išlieka, kad būtų galima pataisyti laukus.
+Laikas įvedamas 24 val. formatu (galima pasirinkti iš sąrašo arba įrašyti tikslų laiką, pvz., `14:32`).
 
 Užfiksuotas posėdis gali užbaigti tik to laikotarpio veiklos užklausą. Įrašų papildymo užklausas
 kitiems gavėjams atsakymu užbaigia tik **Viskas užfiksuota**, kai patvirtintas laikotarpis apima jų
@@ -641,34 +631,88 @@ pranešimus „Posėdžio nebuvo“ tvarko ir atstovų apie posėdžius klausia 
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
+### Automatinė užduotis ir laiškas pagal periodiškumą {#automatine-uzduotis-ir-laiskas}
+
+Kasdien **10.00** sistema patikrina visas aktyvias atskaitomų organų institucijas (pažymėtas
+[atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas)) ir skaičiuoja **skaičiuojamąsias
+dienas** (be akademinių atostogų) nuo paskutinio posėdžio – arba, jei institucija dar neturi
+įrašų, nuo anksčiausios dabartinio gavėjo pareigų pradžios.
+
+Jei institucija turi būsimą posėdį arba galiojantį pranešimą „Posėdžio nebuvo“, nauja užduotis
+nekuriama ir laiškas nesiunčiamas. Kitu atveju eiga tokia:
+
+```text
+Kasdien 10.00 (dienos skaičiuojamos be akademinių atostogų)
+  │
+  ├─ < 80 % periodiškumo (P)
+  │    Būklė: Aktyvi → nieko nedaroma
+  │
+  ├─ 80 % – 100 % P
+  │    Būklė: Artėja terminas
+  │    └─ Sukuriama užduotis „Pranešti apie veiklą“
+  │       (gavėjai: kadencijos sekretoriai arba dabartiniai atstovai;
+  │        terminas = P + 1 + 7 skaičiuojamosios dienos)
+  │       → Automatinis laiškas DAR NESIUNČIAMAS
+  │
+  └─ > 100 % P (diena P + 1 ir vėliau)
+       Būklė: Vėluoja
+       ├─ Užduotis sukuriama (jei dar nebuvo atvira) ir kasdien
+       │  atnaujinami jos atsakingieji
+       └─ Siunčiamas 1 automatinis laiškas (ne dažniau nei 1× per mėn.
+          apie instituciją; nuoroda galioja 14 d.):
+            • jei yra neužpildytų posėdžių → „Papildyk posėdžių įrašus“
+            • kitaip → „Ar vyko posėdis?“
+          └─ Neatsakius, po 7 skaičiuojamųjų dienų sueina užduoties
+             terminas → vėliau įtraukiama į pirmadienio 14.30 suvestinę
+```
+
+**Užbaigimas ir atšaukimas:** užregistravus posėdį arba pranešus „Posėdžio nebuvo“, užduotis
+užbaigiama automatiškai ir susijusios atviros užklausos uždaromos. Jei prasidėjo nauja kadencija ir
+naujiems atstovams terminas dar nesuėjo (arba institucija tapo nebeveikianti), užduotis atšaukiama.
+
+**Mėnesio pertrauka:** automatinė užklausa apie instituciją siunčiama ne dažniau kaip **kartą per
+mėnesį** nuo paskutinės bet kurios užklausos apie ją (automatinės ar koordinatoriaus, net jei jos
+nuoroda pasibaigė ar atsakyta „Neatstovauju šiai institucijai“). Koordinatorius pats paklausti gali
+bet kada.
+
+#### Pavyzdys: 90 dienų periodiškumas (be akademinių atostogų)
+
+```text
+0 d.   Įvyksta paskutinis posėdis (arba prasideda pareigos be ankstesnių įrašų)
+       → Būklė: Aktyvi
+
+72 d.  80 % nuo 90 d. → Būklė: Artėja terminas
+       → 10.00 sukuriama užduotis „Pranešti apie veiklą“
+         (terminas: 98 d. = 90 + 1 + 7 d.)
+       → Automatinis laiškas dar nesiunčiamas
+
+91 d.  Praėjo daugiau nei 90 d. → Būklė: Vėluoja
+       → 10.00 išsiunčiamas automatinis laiškas (nuoroda galioja iki 105 d.)
+         • jei yra neužpildytų posėdžių → „Papildyk posėdžių įrašus“
+         • kitaip → „Ar vyko posėdis?“
+
+98 d.  Sueina užduoties terminas (7 d. po 91 d.)
+       → Jei vis dar neatsakyta, užduotis patenka į kitą pirmadienio suvestinę
+
+Jei pranešta „Posėdžio nebuvo“ iki X d.:
+  • Iki X d. imtinai → Būklė: Apie veiklą pranešta (užduotis užbaigta)
+  • Nuo X + 1 d. iki X + 45 d. (pusė periodiškumo = 45 d.)
+      → Būklė: Pranešimo laikotarpis baigėsi (automatinis laiškas dar nesiunčiamas;
+        koordinatorius jau gali paklausti ranka)
+  • Nuo X + 46 d. → Būklė: Vėluoja (kuriama užduotis ir siunčiamas laiškas,
+    jei nuo paskutinės užklausos praėjo bent mėnuo)
+```
+
+### Kiti pranešimai ir atnaujinimai
+
 | Kada | Kas gauna | Ką |
 |---|---|---|
-| Kasdien 10.00, kai būklė „Artėja terminas“ arba „Vėluoja“ | Dabartiniai studentų atstovai (jei paskirtas – kadencijos sekretorius) | Užduotį **„Pranešti apie veiklą“** |
-| Kasdien 10.00, kai būklė tampa „Vėluoja“ | Tie patys | Vieną laišką „Ar vyko posėdis?“ (arba „Papildyk posėdžių įrašus“, jei paskutinio posėdžio įrašai nepilni), į kurį [atsakoma neprisijungus](#atsakymas). Neatsakius, po savaitės užduotis patenka į savaitinę vėluojančių užduočių suvestinę |
-| Koordinatorius [paklausia atstovų](#paklausti) | Tie patys | Vieną laišką „Ar vyko posėdis?“ apie visas jų institucijas, su koordinatoriaus žinute |
-| Gavėjas atsako „Nesu šio organo narys (-ė)“ | Klausęs koordinatorius, o automatinio priminimo atveju – institucijos koordinatoriai | Pranešimą patikrinti institucijos atstovus |
-| Užregistruojamas dabartinį veiklos laikotarpį apimantis posėdis arba pranešimas „Posėdžio nebuvo“ | – | Periodiškumo užduotis pažymima atlikta automatiškai, o jos laiško klausimai užbaigiami |
+| Koordinatorius [paklausia atstovų](#paklausti) | Dabartiniai atstovai (arba kadencijos sekretoriai) | Vieną laišką apie visas pasirinktas jų institucijas su koordinatoriaus žinute |
+| Gavėjas atsako „Neatstovauju šiai institucijai“ | Klausęs koordinatorius (automatinės užklausos atveju – institucijos koordinatoriai) | Pranešimą patikrinti institucijos atstovus |
 | Seki instituciją ir sukuriamas jos posėdis ar užpildoma darbotvarkė | Sekėjai, galintys matyti posėdį | Pranešimą |
 
-- Užduotis nekuriama per akademines atostogas, jei institucija turi suplanuotą posėdį ar galiojantį
-  pranešimą, **neaktyvioms** institucijoms ir **neatskaitomų organų** institucijoms (kurios nepažymėtos
-  [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas)). Jei organo rūšis iš nustatymų pašalinama,
-  anksčiau sukurtos atviros periodiškumo užduotys atšaukiamos kito patikrinimo metu. Užduoties terminas nepatenka į atostogas.
-- Veiklos būklė sąrašui perskaičiuojama kas naktį, o užregistravus posėdį ar pranešimą –
-  iš karto.
-- Pridėjus ar pakeitus nario laikotarpį, sąrašo nariai atsinaujina iš karto. Savaime pasibaigę
-  laikotarpiai sąraše atsispindi po naktinio perskaičiavimo.
-
-### Periodiškumas po pranešimo
-
-Pranešimas apie tai, kad posėdžio nebus, suteikia atskirą pusės periodiškumo papildomą laikotarpį. Tik akademinės atostogos stabdo laiką. Datos pavyzdys ir bendros taisyklės pateiktos [Apžvalgoje](/visak/apzvalga#periodiskumo-ir-pranesimo-pavyzdys).
-
-## Institucijos santrauka ir skyriai
-
-Santraukoje rodoma iki trijų posėdžių kortelių: artimiausias būsimas ir du paskutiniai įvykę posėdžiai, o jei būsimo posėdžio nėra – trys paskutiniai įvykę. Kitų metų posėdžiuose nurodomi metai. Pareigybių peržiūroje matomas bendras ir likusių pareigybių skaičius. Nebaigtų užduočių nuoroda rodoma virš skyrių. Pareigybės visada turi atskirą skyrių; komentarai yra bendras institucijos skyrius.
-
-Telefone iš pradžių rodoma Santrauka. Prisegtas skyrių pasirinkimas atveria vieną skyrių; jo nuorodą galima nukopijuoti, o naršyklės „Atgal“ grąžina ankstesnį skyrių. Ištrynus paskutinį failą ar ryšį, atvertas skyrius lieka iki išėjimo iš įrašo.
-
-Mygtuke **Užima** rodomos dabartinių narių nuotraukos. Jei pareigas eina daugiau nei du žmonės, šalia rodomas ir bendras jų skaičius, pvz., **Užima 9**. Jei visiems dabartiniams nariams tinka ta pati pavadinimo galūnė, rodoma ji. Kai pareigybė laisva arba nariams tinka skirtingos galūnės, pavadinimo galūnės kaitaliojamos. Turint teisę tvarkyti sudėtį, galima priskirti asmenį arba keisti jo laikotarpį. Visa laikotarpių istorija pateikiama pareigybės įraše.
-
-Keičiant pareigybių tvarką, išlieka tos pačios eilutės. Tvarką galima keisti tempimo rankenėle arba rodyklėmis, tada išsaugoti arba atšaukti. Išskleidžiama narių grupė atveriama paspaudus bet kurią jos vietą; ilgas sąrašas slenkamas išskleidimo viduje.
+- Veiklos būklė sąrašui perskaičiuojama kas naktį, o užregistravus posėdį ar pranešimą – iš karto.
+- Pridėjus ar pakeitus nario laikotarpį, sąrašo nariai atsinaujina iš karto; savaime pasibaigę
+  laikotarpiai – po naktinio perskaičiavimo.
+- Papildomas 30 dienų pranešimo pavyzdys pateiktas
+  [Apžvalgoje](/visak/apzvalga#periodiskumo-ir-pranesimo-pavyzdys).

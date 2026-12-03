@@ -18,6 +18,8 @@ Posėdžiai, institucijos ir pareigybės turi skirtuką **Failai**. Jame laikomi
 darbo failai: posėdžio protokolas ir ataskaita, darbotvarkė, pristatymai, metodinė medžiaga ir
 kiti dokumentai.
 
+<DocScreenshot name="visak-files" narrow alt="Įrašo skirtukas „Failai“: įkėlimo mygtukas, failų sąrašas pagal tipą ir nuorodos kopijavimas" caption="Posėdžio ar institucijos skirtukas „Failai“: darbo failai saugomi SharePoint ir vusa.lt nerodomi." />
+
 ::: tip Failai niekada nerodomi vusa.lt
 Skirtuko **Failai** failai nerodomi jokiame viešame puslapyje, net jei pats posėdis viešas.
 Viešai skelbiami tik [Dokumentų](/visak/dokumentai) archyvo įrašai.

@@ -16,6 +16,8 @@ Mano VU SA struktūros pagrindas yra padaliniai ir pareigybės. Iš jų ryšių 
 kurio padalinio duomenis tu gali matyti ir tvarkyti, kas gauna pranešimus ir kas atstovauja
 studentams universiteto organuose.
 
+<DocScreenshot name="duty-record" alt="Pareigybės puslapis: institucija, padalinys, narių laikotarpiai ir atsakomybės" caption="Pareigybė jungia instituciją, jos padalinį, narių laikotarpius ir atsakomybes." />
+
 ## Pagrindinė grandinė {#pagrindine-grandine}
 
 Platformos struktūra sudaryta iš keturių grandžių:

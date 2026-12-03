@@ -18,9 +18,9 @@ tests:
 
 Skiltis pasiekiama adresu `/mano/tags`.
 
-## Kaip tai veikia
+<DocScreenshot name="svetaine-tags" alt="Žymų sąrašas su pavadinimais, URL trumpiniais ir teminės žymos žyma" caption="Žymų sąrašas: čia kuriamos žymos, temos puslapiai ir sujungiami dublikatai." href="/mano/tags" />
 
-Jei žymos pašalinti nepavyksta, ji grąžinama į sąrašą. Apie atkūrimą ar ištrynimą visam laikui pranešama tik serveriui patvirtinus veiksmą.
+## Kaip tai veikia
 
 ### Skirtingų įrašų žymėjimas
 
@@ -34,7 +34,7 @@ Kai padalinio redaktorius rašo naujieną ar kuria renginį, formoje esančiame 
 
 ### Temos puslapis {#temos-puslapis}
 
-Žyma, pažymėta kaip tema (`is_topic = true`), turi atskirą viešą puslapį adresu `/tema/{alias}` (pvz., `/tema/stovykla`, `/tema/rinkimai`). Šiame puslapyje automatiškai surenkama ir pateikiama:
+Žyma, pažymėta kaip **Teminė žyma**, turi atskirą viešą puslapį adresu `/tema/{alias}` (pvz., `/tema/stovykla`, `/tema/rinkimai`). Šiame puslapyje automatiškai surenkama ir pateikiama:
 
 - Paskelbtos naujienos su šia žyma (naujausios viršuje).
 - Aktyvūs puslapiai su šia žyma.

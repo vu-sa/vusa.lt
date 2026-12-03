@@ -44,9 +44,8 @@ Pranešimai gali pasiekti tave trimis kanalais:
 3. **Pranešimai į įrenginį („push“)**: siunčiami tiesiai į tavo naršyklę ar telefoną, jei įrenginyje
    suteikei leidimą.
 
-Laiškai pradedami pasisveikinimu vardu; lietuviškai vartojamas šauksmininkas. Bendroje poraštėje trumpai paaiškinta, kas yra Mano VU SA, ir pateikiama nuoroda į platformą.
-
-Pranešimų laiškuose ir suvestinėse veiksmai pateikiami nedideliais neutraliais mygtukais. Ilgesni mygtukų pavadinimai telefone gali užimti kelias eilutes. Laiško pabaigoje yra nuoroda į pranešimų nustatymus.
+Laiškai pasirašomi **Mano VU SA** vardu; kiekvieno laiško apačioje yra nuoroda į pranešimų
+nustatymus.
 
 ## Skubumo lygiai ir numatytosios parinktys {#skubumas}
 
@@ -91,11 +90,9 @@ darbotvarkės užduotis, sužino vienu pranešimu **„Sukurtas naujas posėdis�
 Posėdį sukūręs narys šio pranešimo negauna.
 
 Pagal institucijos posėdžių periodiškumą gali gauti **„VU SA · Ar vyko posėdis?“** arba
-**„VU SA · Papildyk posėdžių įrašus“**. Automatiškai toks laiškas siunčiamas vieną kartą, kai
-institucija pradeda vėluoti. Tą patį gali inicijuoti koordinatorius.
-Užklausa nurodo tavo laikotarpį; jo pabaiga užfiksuota siunčiant. Kai vienu siuntimu klausiama ir apie
-veiklą, ir apie įrašus, pranešimas vadinasi **„Institucijų veikla ir posėdžių įrašai“**, o prie kiekvienos
-institucijos nurodomas užklausos tipas.
+**„VU SA · Papildyk posėdžių įrašus“** (o kai klausiama apie abu – **„Institucijų veikla ir
+posėdžių įrašai“**). Nuoroda galioja 14 dienų ir leidžia atsakyti neprisijungus; išsamiau –
+[Veiklos užklausos ir atsakymas iš laiško](/visak/institucijos#atsakymas).
 
 <ChangelogNote date="2026-12-01" title="Mišrios užklausos">
 
@@ -103,30 +100,12 @@ Bendrame laiške apie veiklą ir įrašus prie kiekvienos institucijos matyti, k
 
 </ChangelogNote>
 
-- Veiklos užklausoje galima pridėti posėdžius arba pasirinkti **Ne, nevyko**.
-- Įrašų papildymo užklausoje rodomi jau vykę posėdžiai be darbotvarkės arba su neužpildytais
-  sprendimais. Juos galima atverti ir prisijungus papildyti. Pasirinkus **Viskas užfiksuota**
-  patvirtinama, kad darbotvarkės ir sprendimai yra užpildyti. Jei trūksta paties posėdžio, galima jį pridėti.
-- Abiem atvejais galima pasirinkti **Nesu šio organo narys (-ė)**, kad koordinatorius patikrintų duomenis.
+Šios užklausos laikosi tavo pranešimų nustatymų (**Laiškas iškart**, **Suvestinėje**, **Išjungta**)
+ir nutildymo; suvestinėje kiekvienai institucijai pateikiamos tos pačios atsakymo nuorodos.
+Pasenę klausimai nesiunčiami.
 
-Atsakymo nuoroda galioja 14 dienų ir leidžia atsakyti neprisijungus. Vien jos atvėrimas nieko
-neįrašo. Vienu atsakymu gali įrašyti kelis posėdžius; sprendimams el. paštu laiko nereikia.
-Išsamiau aprašyta skyriuje [apie atsakymą iš laiško](/visak/institucijos#atsakymas).
-
-Šios užklausos laikosi tavo pranešimų nustatymų: **Laiškas iškart**, **Santraukoje** arba
-**Nesiųsti**. Nutildymas taip pat taikomas. Pasenę klausimai nesiunčiami, o „įtraukta į eilę“
-nereiškia, kad laiškas jau pristatytas. Užklausų istorija pateikiama
-[institucijos puslapyje](/visak/institucijos#uzklausos).
-
-**Suvestinėje** kiekviena rodoma institucija turi savo laikotarpį ir pasirašytas atsakymo
-nuorodas: veiklos klausime **Taip, vyko** / **Ne, nevyko**, papildymo klausime **Atverti užklausą**,
-abiem atvejais **Nesu šio organo narys (-ė)**. Papildymo klausime pateikiamos
-ir konkrečių neužpildytų posėdžių nuorodos. Jos yra ir tekstinėje laiško versijoje.
-
-Komentarų laiškuose ir suvestinėse po autoriaus veiksmo rodoma trumpa komentaro citata be formatavimo.
-Pranešimai į įrenginį taip pat turi ištrauką. Daugiau – [Komentarai](/visak/komentarai#pranesimai).
-
-Visi laiškai pasirašomi **Mano VU SA** vardu, ne koordinatoriaus.
+Komentarų laiškuose, suvestinėse ir įrenginio pranešimuose pateikiama trumpa komentaro ištrauka
+(žr. [Komentarai](/visak/komentarai#pranesimai)).
 
 ## Kur rasti pranešimus ir nustatymus {#kur-rasti}
 

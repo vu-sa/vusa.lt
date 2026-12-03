@@ -16,6 +16,8 @@ Skiltis **Pagalbos užklausos** (`/mano/support-requests`) skirta pranešimams a
 
 Kiekvienas prisijungęs narys gali užregistruoti problemą, o platformos administratoriai šioje skiltyje peržiūri užklausų eilę, keičia jų būsenas ir paskiria atsakingus asmenis.
 
+<DocScreenshot name="sistema-support-requests" alt="Pagalbos užklausų sąrašas su filtrais pagal būseną, tipą ir sritį" caption="Pagalbos užklausų sąrašas Mano VU SA." href="/mano/support-requests" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
@@ -79,10 +81,6 @@ Vien priskyrimas atsakingu asmeniu privačios užklausos į tavo sąrašą neįt
 per tiesioginę nuorodą gali atverti.
 
 ### Užklausos peržiūra ir valdymas (`/mano/support-requests/{id}`)
-
-Aprašymas, susijusio puslapio nuoroda ir pažymėtas tekstas, prisegti failai bei diskusija
-rodomi viename puslapyje, vienas po kito. Skirtukų perjungti nereikia; jei failų nėra,
-skiltyje **Failai** rodoma „Prisegtų failų nėra.“
 
 Užklausos puslapyje:
 - **Būsenos keitimas**: administratorius spaudžia būseną pirmoje kortelėje ir pasirenka naują.

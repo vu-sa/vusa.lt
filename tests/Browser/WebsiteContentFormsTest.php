@@ -79,14 +79,14 @@ it('offers to restore unsaved page changes kept on the server', function (): voi
         'user_id' => $this->coordinator->id,
         'kind' => 'pages',
         'identity' => "record-{$lithuanian->id}",
-        'snapshot' => [...$snapshot, 'title' => 'Kaip tapti studentų atstovu: rinkimai 2026'],
+        'snapshot' => [...$snapshot, 'title' => 'Kaip tapti studentų atstovu Hogvartse: rinkimai 2026'],
         'revision' => 1,
     ]);
 
     $page = loginAsAdmin($this->coordinator, "/mano/pages/{$lithuanian->id}/edit", 1440, 900);
     waitForInertiaRender($page, '[data-testid=content-recovery] button:has-text("Atkurti kopiją")');
 
-    $page->assertSee('Kaip tapti studentų atstovu: rinkimai 2026');
+    $page->assertSee('Kaip tapti studentų atstovu Hogvartse: rinkimai 2026');
     $page->page()->locator('[data-testid=content-recovery]')->scrollIntoViewIfNeeded();
     docsScreenshot($page, 'page-recovery');
 

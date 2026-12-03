@@ -12,6 +12,7 @@ pest()->use(RefreshDatabase::class);
 it('explains closure before saving and preserves the ended assignment after the browser save', function (): void {
     $tenant = Tenant::main();
     $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor->update(['name' => 'Albas Dumbldoras', 'email' => 'albas.dumbldoras@hogvartsas.test']);
     $institution = Institution::factory()->create([
         'tenant_id' => $tenant->id,
         'name' => ['lt' => 'Veiklą baigianti institucija', 'en' => 'Closing institution'],
@@ -46,6 +47,7 @@ it('applies list status changes and retains inactive institution tags across nav
     usesTypesenseInBrowser();
     $tenant = Tenant::main();
     $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor->update(['name' => 'Albas Dumbldoras', 'email' => 'albas.dumbldoras@hogvartsas.test']);
     $institution = Institution::factory()->for($tenant)->create(['name' => ['lt' => 'Būsenos patikra', 'en' => 'Activity review']]);
     $duty = Duty::factory()->for($institution)->create(['name' => ['lt' => 'Būsenos pareigybė', 'en' => 'Status duty']]);
     $page = loginAsAdmin($actor, '/mano/institutions?view=preview', 1440, 1000);
@@ -79,6 +81,7 @@ it('opens a restored untitled institution and keeps it identifiable in the live 
     usesTypesenseInBrowser();
     $tenant = Tenant::main();
     $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor->update(['name' => 'Albas Dumbldoras', 'email' => 'albas.dumbldoras@hogvartsas.test']);
     $institution = Institution::factory()->for($tenant)->create();
     $institution->delete();
     DB::table('institutions')->where('id', $institution->id)->update(['name' => null, 'short_name' => null]);

@@ -39,27 +39,53 @@ it('shows a representative their institutions and upcoming meetings on the ViSAK
     $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::REPRESENTATIVE_EMAIL), '/mano/dashboard/atstovavimas');
     waitForInertiaRender($page, '[data-slot=atstovavimas-primary-section]');
 
-    $page->assertSee('Chemijos ir geomokslų fakulteto taryba');
+    $page->assertSee(DocsSeeder::COUNCIL_INSTITUTION);
     expectNoRawVisakKeys($page);
 
     expectVisakPageFits($page, 'atstovavimas-primary-section');
 
     $page->resize(1440, 1200);
     docsScreenshot($page, 'visak-overview');
+    docsScreenshot($page, 'visak-overview-annotated', highlights: [
+        '[data-tour=attention-card]',
+        '[data-slot=atstovavimas-primary-section] > div > :nth-child(2)',
+        '[data-slot=atstovavimas-primary-section] > aside > :first-child',
+        '[data-tour=visak-timeline]',
+    ]);
+    docsScreenshot($page, 'visak-overview-institutions', selector: '[data-tour=attention-card]');
+    docsScreenshot($page, 'visak-overview-meetings', selector: '[data-slot=atstovavimas-primary-section] > div > :nth-child(2)');
+    docsScreenshot($page, 'visak-overview-coordinator', selector: '[data-slot=atstovavimas-primary-section] > aside > :first-child');
+    docsScreenshot($page, 'visak-overview-timeline', selector: '[data-tour=visak-timeline]');
 
     $page->assertNoJavaScriptErrors();
 });
 
 it('shows a padalinys coordinator the statistics of their padalinys', function (): void {
     $tenant = Tenant::query()->firstOrFail();
-    $institutions = RepStatisticsScope::institutions([$tenant->id])->pluck('id');
-    foreach (range(1, 14) as $daysAgo) {
+    $institutions = RepStatisticsScope::institutions([$tenant->id])->pluck('id')->values();
+    foreach (range(1, 89) as $daysAgo) {
+        $statuses = match (true) {
+            $daysAgo >= 70 => ['healthy', 'healthy', 'approaching', 'no_activity'],
+            $daysAgo >= 50 => ['healthy', 'healthy', 'recent_check_in', 'overdue'],
+            $daysAgo >= 30 => ['healthy', 'healthy', 'healthy', 'overdue'],
+            $daysAgo >= 15 => ['healthy', 'healthy', 'approaching', 'overdue'],
+            default => ['healthy', 'healthy', 'healthy', 'no_activity'],
+        };
+        $assigned = $institutions->mapWithKeys(fn ($id, int $index) => [$id => $statuses[$index % count($statuses)]]);
+        $counts = $assigned->countBy();
+
         InstitutionStatusSnapshot::factory()->for($tenant)->create([
             'taken_on' => today()->subDays($daysAgo)->toDateString(),
-            'all' => $institutions->count(), 'needs_attention' => $institutions->count(), 'overdue' => $institutions->count(),
-            'approaching' => 0, 'no_activity' => 0, 'recent_check_in' => 0, 'current' => 0,
-            'left_attention' => 1, 'entered_attention' => 1,
-            'institution_statuses' => $institutions->mapWithKeys(fn ($id) => [$id => 'overdue'])->all(),
+            'all' => $institutions->count(),
+            'needs_attention' => (int) ($counts->get('overdue', 0) + $counts->get('no_activity', 0) + $counts->get('approaching', 0)),
+            'overdue' => (int) $counts->get('overdue', 0),
+            'approaching' => (int) $counts->get('approaching', 0),
+            'no_activity' => (int) $counts->get('no_activity', 0),
+            'recent_check_in' => (int) $counts->get('recent_check_in', 0),
+            'current' => (int) $counts->get('healthy', 0),
+            'left_attention' => $daysAgo % 12 === 4 ? 1 : 0,
+            'entered_attention' => $daysAgo % 12 === 8 ? 1 : 0,
+            'institution_statuses' => $assigned->all(),
         ]);
     }
     $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::COORDINATOR_EMAIL), '/mano/dashboard/atstovavimas/padaliniai');

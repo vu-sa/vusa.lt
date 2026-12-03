@@ -15,7 +15,7 @@ tests:
 
 # Padaliniai
 
-**Padalinys** (`tenant`) – tai organizacinis VU SA vienetas: fakultetinis padalinys (pvz., VU SA MIF),
+**Padalinys** – tai organizacinis VU SA vienetas: fakultetinis padalinys (pvz., VU SA MIF),
 programos, klubai ir projektai (PKP) arba bendrasis Centrinis biuras.
 
 Platformoje padalinių duomenys ir prieigos teisės atskiriami: beveik kiekvienas sistemos
@@ -24,40 +24,37 @@ padaliniui, o naudotojų teisės ir matomumas yra ribojami jų atstovaujamais pa
 
 Padalinių valdymo skiltis pasiekiama adresu `/mano/tenants`.
 
-Redagavimo lange po laukais rodomos sukūrimo ir paskutinio atnaujinimo datos. Padaliniams šios datos kaupiamos nuo 2026-10-27: ankstesnė sukūrimo data lieka nežinoma, o atnaujinimo data atsiranda kitą kartą išsaugojus pakeitimus.
+<DocScreenshot name="organizacija-tenants" alt="Padalinių sąrašas su padalinių tipais, subdomenais ir pagrindinėmis institucijomis" caption="Padalinių sąrašas: tipai, subdomenai ir pagrindinės institucijos." href="/mano/tenants" />
 
 ## Kaip tai veikia
 
 ### Padalinių tipai {#tipai}
 
-Sistemoje kiekvienas padalinys turi nustatytą **tipą** (`TenantType`):
+Sistemoje kiekvienas padalinys turi nustatytą **tipą**:
 
 | Tipas | Reikšmė | Paskirtis |
 |---|---|---|
-| **padalinys** | Fakultetinis padalinys | Studentų atstovybės padalinys (MIF, TF, TSPMI, FF ir kt.). Dalyvauja studentų atstovavime, turi koordinatorius ir kuratorius. |
-| **pkp** | Programos, klubai, projektai | Studentų iniciatyvos ir organizacijos (pvz., VU debatų klubas, Teisės klinika ir kt.). Neturi formalaus fakultetinio atstovavimo valdymo organų. |
-| **pagrindinis** | Centrinis biuras | Visos organizacijos lygmens padalinys (VU SA bendrai). Sistemoje yra tik viena tokia eilutė (`Tenant::main()`). |
+| **Padalinys** | Fakultetinis padalinys | Studentų atstovybės padalinys (MIF, TF, TSPMI, FF ir kt.). Dalyvauja studentų atstovavime, turi koordinatorius ir kuratorius. |
+| **PKP** | Programos, klubai, projektai | Studentų iniciatyvos ir organizacijos (pvz., VU debatų klubas, Teisės klinika ir kt.). Neturi formalaus fakultetinio atstovavimo valdymo organų. |
+| **Pagrindinis** | Centrinis biuras | Visos organizacijos lygmens padalinys (VU SA bendrai). Sistemoje yra tik vienas toks padalinys. |
 
-Pagal tipą sistema atskiria atstovaujamuosius padalinius (`TenantType::representational()`): atstovavimo rodikliai,
-posėdžių ataskaitos ir valdymo suvestinės apima tik `pagrindinis` ir `padalinys` tipo vienetus, neįtraukiant PKP.
+Atstovavimo rodikliai, posėdžių ataskaitos ir valdymo suvestinės apima tik Centrinį biurą ir
+fakultetinius padalinius (be PKP).
 
 ### Subdomenas ir svetainės adresas {#alias}
 
-Kiekvienas padalinys turi unikalų **subdomeną / kelią** (`alias`):
-
-- Pavyzdžiui, padalinio trumpinys `mif` lemia, kad viešoje svetainėje padalinio informacija pasiekiama adresu `mif.vusa.lt`.
-- Pagal subdomeną sistema nustato, kurio padalinio naujienos, renginiai, kontaktai ir puslapiai atvaizduojami lankytojui.
+Kiekvienas padalinys turi unikalų **subdomeną** (pvz., `mif` → `mif.vusa.lt`), pagal kurį viešoje
+svetainėje rodomos to padalinio naujienos, renginiai, kontaktai ir puslapiai.
 
 ### Pagrindinė institucija {#pagrindine-institucija}
 
-Padaliniui galima priskirti **pagrindinę instituciją** (`primary_institution_id`):
+Padaliniui galima priskirti **pagrindinę instituciją**:
 
-- Pasirenkama tik tam padaliniui priklausanti, neištrinta institucija. Pasirinkimą galima pakeisti arba išvalyti.
+- Pasirenkama tik tam padaliniui priklausanti, neištrinta institucija.
 - Jos nuotrauka ir trumpas pavadinimas rodomi viešame padalinio pasirinkime; nuotrauka gali būti rodoma ir Mano VU SA pradžioje.
-- Pagrindinė institucija iškeliama viešos kontaktų paieškos sąraše.
-- Ji naudojama [narių registracijos](/organizacija/formos-ir-registracijos) patvirtinimo laiškuose ir pranešimuose. Gavėjai parenkami pagal padaliniui priskirtą narių registracijos atsakomybę, o ne institucijos vadovą.
+- Pagrindinė institucija iškeliama viešos kontaktų paieškos sąraše ir naudojama [narių registracijos](/organizacija/formos-ir-registracijos) patvirtinimo laiškuose.
 
-Padalinio koordinatoriams ir kuratoriams skirtas kontaktų puslapis instituciją randa pagal sutampančius padalinio ir institucijos trumpinius (`alias`), o ne šį pasirinkimą.
+Padalinio koordinatorių ir kuratorių kontaktų puslapis instituciją randa pagal sutampančius padalinio ir institucijos trumpinius, o ne šį pasirinkimą.
 
 <ChangelogNote date="2026-10-27" title="Pagrindinės institucijos pasirinkimas">
 Instituciją gali rasti paieškoje redagavimo lange. Pasirinkta institucija taip pat rodoma padalinių sąraše.
@@ -72,26 +69,22 @@ Padalinių sąraše (`/mano/tenants`) pateikiami visi sistemos padaliniai:
 - **Paieška**: galima ieškoti pagal padalinio pavadinimą, trumpinį ar subdomeną (`alias`).
 - **Filtravimas pagal tipą**: šoninėje juostoje galima vienu paspaudimu atsirinkti fakultetinius padalinius, PKP ar pagrindinį biurą.
 - **Rikiavimas**: pagal pavadinimą nuo A iki Z arba nuo Z iki A.
-- **Pagrindinė institucija**: rodoma lentelėje ir kortelėse; jei nepasirinkta, rodoma „Nepriskirta“.
-
-Kadangi padalinių skaičius organizacijoje yra nedidelis, visas sąrašas pateikiamas iš karto, o paieška ir rikiavimas atliekami naršyklėje.
+- **Pagrindinė institucija**: rodoma sąraše; jei nepasirinkta, rodoma „Nepriskirta“.
 
 ### Kūrimas ir redagavimas {#kurimas}
 
-Naujas padalinys kuriamas paspaudus mygtuką **Naujas padalinys** sąrašo viršuje, o esamas redaguojamas
-paspaudus jo pavadinimo arba per veiksmų meniu **⋯ → Redaguoti**:
-
-Atsidariusiame šoniniame lange (`TenantSheetForm`) užpildomi laukai:
+Naujas padalinys kuriamas paspaudus **Naujas padalinys**, o esamas redaguojamas paspaudus jo
+pavadinimą arba **⋯ → Redaguoti**:
 
 | Laukas | Kur naudojamas |
 |---|---|
-| **Pilnas pavadinimas** (`fullname`) | Padalinių sąrašuose ir lietuviško viešo pradžios puslapio antraštėje. |
-| **Trumpas pavadinimas** (`shortname`), pvz., VU SA MIF | Navigacijoje, filtruose ir kontaktų kortelėse. |
-| **Tipas** | Atskiriami fakultetiniai padaliniai, PKP ir Centrinis biuras; atstovavimo rodikliai bei ataskaitos neapima PKP. |
-| **Subdomenas** (`alias`), pvz., mif | Viešos svetainės adresui ir padalinio turinio parinkimui. |
-| **Trumpinys VU** (`shortname_vu`), pvz., MIF | Fakulteto pavadinimui studijų medžiagos puslapyje ir padalinių pasirinkimų rikiavimui. |
+| **Pilnas pavadinimas** | Padalinių sąrašuose ir lietuviško viešo pradžios puslapio antraštėje. |
+| **Trumpas pavadinimas**, pvz., VU SA MIF | Navigacijoje, filtruose ir kontaktų kortelėse. |
+| **Tipas** | Atskiriami fakultetiniai padaliniai, PKP ir Centrinis biuras. |
+| **Subdomenas**, pvz., `mif` | Viešos svetainės adresui ir padalinio turinio parinkimui. |
+| **Trumpinys VU**, pvz., MIF | Fakulteto pavadinimui studijų medžiagos puslapyje ir padalinių pasirinkimų rikiavimui. |
 | **Pagrindinė institucija** | Viešam padalinio pasirinkimui, pradžios nuotraukai, kontaktų paieškai ir narių registracijos laiškams; žr. [paskirtį](#pagrindine-institucija). |
-| **Įjungti tikslus** | Įjungia tikslus ir veiksmus teisę juos valdyti turintiems nariams bei viešą padalinio tikslų puslapį. |
+| **Įjungti tikslus** | Įjungia tikslus padalinio nariams ir viešą padalinio tikslų puslapį. |
 
 Pagrindinės institucijos laukas atveria paiešką tame pačiame lange. **Pasirinkti** patvirtina pasirinkimą,
 **Išvalyti** paruošia tuščią pasirinkimą, o **Grįžti** atšaukia paieškoje padarytus pakeitimus.
@@ -114,7 +107,7 @@ Kiekvieno padalinio subdomenas turi savo pagrindinį reprezentacinį puslapį. J
 Padalinio ištrynimas yra griežtai apribotas saugumo taisyklėmis:
 
 - Veiksmų meniu **Ištrinti** rodomas tik Superadministratoriui.
-- **Galima ištrinti tik PKP tipo padalinius** (`TenantType::Pkp`).
+- **Galima ištrinti tik PKP tipo padalinius.**
 - Fakultetinių padalinių ir Centrinio biuro ištrinti **negalima** – bandymą ištrinti sistema automatiškai atmeta, nes tai pažeistų su padaliniu susietų studentų atstovavimo istoriją, pareigybes ir dokumentus.
 
 ## Kas ką gali {#teises}
@@ -138,8 +131,8 @@ ir narius, tačiau pačios padalinio struktūros nekeičia.
 
 | Kada | Kas nutinka | Kas gauna |
 |---|---|---|
-| Išsaugomas padalinys ar pakeičiami jo duomenys | Automatiškai išvaloma padalinių paieškos ir sąrašų talpykla (`tenant:main`, `tenant:all`) | Sistemos komponentai |
-| Atnaujinamas padalinio pagrindinis puslapis | Išvaloma atitinkamo subdomeno pagrindinio puslapio talpykla (`homepage_content_{id}_{locale}`) | Vieša svetainė |
+| Išsaugomas padalinys ar pakeičiami jo duomenys | Pakeitimai iškart atsinaujina paieškoje ir sąrašuose | – |
+| Atnaujinamas padalinio pagrindinis puslapis | Atnaujintas pagrindinis puslapis viešoje svetainėje matomas iš karto | – |
 | Pateikiama nario registracija | Pagrindinė institucija naudojama patvirtinimo laiške ir pranešimuose; ji turi būti priskirta | Registruojantis asmuo ir narių registracijos atsakomybę turinčios pareigybės |
 
 Padalinių kūrimas ar redagavimas **nesiunčia** el. laiškų ar automatinių pranešimų nariams.

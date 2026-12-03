@@ -78,7 +78,7 @@ atstovo pažanga atskirai rodoma tik jo koordinatoriui.
 
 ### Atstovavimo rodikliai {#atstovavimo-rodikliai}
 
-Rodomi trys pasirinktų padalinių rodikliai. Jie kraunami, kai rodiklių dalis pasirodo ekrane.
+Rodomi trys pasirinktų padalinių rodikliai:
 
 | Rodiklis | Kas skaičiuojama |
 |---|---|
@@ -99,9 +99,8 @@ Tai **retrospektyvus** skaičiavimas pagal dabar išlikusius įrašus, ne tiksli
 Sąraše galima ieškoti pagal vardą ar instituciją, atsirinkti instituciją ir aktyvumą (reikia
 dėmesio, per 7 d., per 30 d., seniau, niekada, būsimi). Eilutėje matyti atstovo institucijos, kada
 jis prisijungė (per 7 d., per 30 d., seniau ar niekada), kiek savo institucijų posėdžių per 90 dienų užfiksavo pats ir, jei
-esi jo koordinatorius, būtinų žingsnių pažanga. Rodoma po 50 atstovų; daugiau – **Rodyti daugiau**.
-Šiame ir dėmesio sąraše užvedus žymeklį ant nuotraukos rodoma atstovo kontaktų kortelė.
-Turint prieigą prie narių, nuotrauka veda į nario puslapį, o vardas atveria atstovo puslapį.
+esi jo koordinatorius, būtinų žingsnių pažanga. Rodoma po 50 atstovų; daugiau – **Rodyti daugiau**. Turint prieigą prie narių, nuotrauka veda į
+nario puslapį, o vardas atveria atstovo puslapį.
 
 ### Atstovo puslapis {#atstovo-puslapis}
 

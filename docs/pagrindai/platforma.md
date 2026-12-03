@@ -82,15 +82,16 @@ Mano VU SA sudaro **darbo sritys** (Mano, ViSAK, Rezervacijos, Svetainė, Organi
 Kiekviena sritis turi skiltis. Viršutinė juosta leidžia perjungti sritis, o mygtukas **Veiksmai**
 atveria leidžiamus veiksmus: fiksuoti posėdį, pranešti apie jo nebuvimą ar kurti įrašus.
 
-<DocScreenshot name="action-window" narrow alt="Langas „Ką norėtum padaryti?“, atidaromas mygtuku „Veiksmai“" caption="Mygtukas „Veiksmai“ viršutinėje juostoje atveria šį langą." />
+<DocScreenshot name="admin-home" alt="Mano VU SA pradžios puslapis: viršutinė darbo sričių juosta, paieška, veiksmai ir asmeninė pradžia" caption="Pagrindinis Mano VU SA vaizdas: darbo sritys, paieška, mygtukas „Veiksmai“ ir tavo darbai." href="/mano" />
 
-Lange atsakoma po vieną klausimą. Grįžus atgal rodykle lango viršuje, anksčiau pasirinktas atsakymas
-(institucija, data, laikotarpis ar prašymo rūšis) lieka pažymėtas, todėl matai, ką buvai pasirinkęs.
+<DocScreenshot name="action-window" narrow alt="Langas „Ką norėtum padaryti?“, atidaromas mygtuku „Veiksmai“" caption="Mygtukas „Veiksmai“ atveria leidžiamų veiksmų langą." />
+
+Veiksmų lange atsakoma po vieną klausimą; grįžus atgal ankstesnis pasirinkimas išsaugomas.
 
 ::: info Ko nematai – to neturi
 Sritys, skiltys ir veiksmai rodomi tik tada, kai turi teisę jais naudotis. Jie niekada nerodomi
 išjungti. Jei kolega mato skiltį, kurios tu nematai, skiriasi jūsų teisės (žr.
-[Teisės ir rolės](/pagrindai/teises)).
+[Teisės ir atsakomybės](/pagrindai/teises)).
 :::
 
 ## Mygtukai ir klaviatūra {#mygtukai-ir-klaviatura}
@@ -102,233 +103,209 @@ leidžiamus veiksmus; telefono juostose pasiekiami tie patys pagrindiniai darbai
 
 </ChangelogNote>
 
-Naršant klaviatūra, aktyvi nuoroda turi matomą apvadą.
+Darbo sritį keiti viršutinės juostos meniu, o jos skiltis – skirtukuose. Galintiems matyti
+padalinių atstovavimo rodiklius (pvz., studentų atstovų koordinatoriams), po darbo sritimi
+**ViSAK** rodoma tiesioginė nuoroda į **Padalinius**.
 
-Viešuose naujienų, renginių, posėdžių ir dokumentų sąrašuose atverk **Rikiuoti** klavišu
-**Enter** arba tarpo klavišu. Parinktį rask rodyklėmis aukštyn ir žemyn, patvirtink **Enter**
-arba tarpo klavišu. **Esc** užveria meniu ir grąžina žymeklį į mygtuką.
-
-Darbo sritį gali pakeisti viršutinės juostos meniu. Pasirinktos srities skiltys pasiekiamos skirtukuose. Galintiems matyti padalinių atstovavimo rodiklius (pvz., studentų atstovų koordinatoriams), po darbo sritimi **ViSAK** šiame meniu rodoma tiesioginė nuoroda į **Padalinius**.
-
-Skilčių piktogramos nusako jų paskirtį: Wiki žymi knyga, tau skirtus straipsnius – knyga su varnele,
-Mokymosi kelią – maršrutas, atstovus – žmonės. Tos pačios piktogramos naudojamos telefono meniu ir skilčių nuorodose.
-
-Slenkant puslapį, viršutinė juosta lieka matoma viršuje, kad navigacija ir formos veiksmai visada būtų pasiekiami.
-
-Sąrašuose įrašo veiksmai matomi tiek eilutėse, tiek lentelėje.
-Įrašų rūšys, turinčios šiukšlinę, leidžia atkurti įrašą arba, turint teisę ir nesant susiejimų apribojimų, ištrinti jį visam laikui.
+Klaviatūra: **?** parodo sparčiųjų klavišų sąrašą, **/** perkelia į sąrašo paiešką, o
+**⌘/Ctrl + K** atveria komandų paletę.
 
 ## Paieška ir įrašų pasirinkimas {#paieska-ir-pasirinkimas}
 
 ### Rasti skiltį ar įrašą {#bendra-paieska}
 
-Viršutinėje juostoje paspaudus paiešką arba klavišus **⌘/Ctrl + K**, atidaroma komandų paletė.
-Joje pateikiamos prieinamos skiltys, veiksmai ir įrašų paieška. Žvaigždute galima prisegti dažnai
-naudojamą puslapį – prisegtos nuorodos rodomos paletės pradžioje. Telefone paieška pasiekiama iš navigacijos.
-Puslapio prisegimas ir neseniai lankytų puslapių atnaujinimas išsaugomi nepriklausomai vienas nuo kito.
+Viršutinėje juostoje paspaudus paiešką arba **⌘/Ctrl + K**, atidaroma komandų paletė su
+prieinamomis skiltimis, veiksmais ir įrašų paieška. Žvaigždute galima prisegti dažnai naudojamą
+puslapį – prisegtos nuorodos rodomos paletės pradžioje. Telefone paieška pasiekiama iš navigacijos.
 
 <ChangelogNote date="2026-11-26" title="Tavo įrašai ir kūrimas komandų paletėje">
 
-Atvėrus paletę, **Tavo įrašai** veda į institucijas, kuriose eini pareigas arba esi sekretorius, sekamas institucijas ir šiuo metu einamas pareigybes. Įvesk „nauj“ arba „sukurti“, kad rastum tau prieinamas kūrimo komandas. Jas žymi pliusas. Kiti veiksmai pasirodo įvedus paiešką. Klaviatūra paspausk **↓**, kad pereitum į pirmą rezultatą, tada **Enter**, kad atvertum pasirinktą rezultatą. „Naujas kelio žingsnis“ ir „Naujas Wiki įrašas“ pasiekiami per paiešką ir atitinkamus sąrašus.
+Atvėrus paletę, **Tavo įrašai** veda į institucijas, kuriose eini pareigas arba esi sekretorius,
+sekamas institucijas ir einamas pareigybes. Įvedus „nauj“ arba „sukurti“ rodomos tau prieinamos
+kūrimo komandos.
 
 </ChangelogNote>
 
-Paletėje rezultatai pateikiami vienu sąrašu: pirmiausia įrašai, kurių vardas ar pavadinimas sutapo, o kiekviena eilutė nurodo įrašo rūšį (pvz., narys, pareigybė, naujiena ar darbotvarkės punktas). **Rodyti visus** nuveda į atitinkamą sąrašą, kuriame galima tikslinti paiešką ir filtrus.
-Paieška nesuteikia naujų teisių: kitų įrašų ar jų veiksmų prieiga priklauso nuo tavo pareigų ir rolių.
+Rezultatai pateikiami vienu sąrašu: pirmiausia įrašai, kurių vardas ar pavadinimas sutapo, o
+kiekviena eilutė nurodo įrašo rūšį. **Rodyti visus** nuveda į atitinkamą sąrašą su detaliais
+filtrais. Paieška nesuteikia naujų teisių – matai tik tuos įrašus, kuriuos turi teisę matyti.
 
 <ChangelogNote date="2026-10-02" title="Paieška turinyje ir aiškesni filtrai">
 
-Puslapiai ir naujienos randami pagal išsaugotą turinio tekstą. Rezultato ištrauka parodo, kur sutapo paieška. Lietuvių ir anglų tekstuose paieška atpažįsta ir skirtingas žodžio formas. Pagal aktualumą rikiuojami teksto atitikmenys; pasirinktas rikiavimas pagal datą ar pavadinimą taikomas tiesiogiai.
-
-Pirmiausia rodomi atitikmenys paties įrašo varde ar pavadinime. Ieškant žmogaus vardo pirmiausia pateikiamas jo profilis, o pagal pareigybės pavadinimą, pavyzdžiui, „Prezidentė“ – pareigybė. Susijusių žmonių, pareigybių ir institucijų paminėjimai turi mažesnį svorį; dabartinė darbo sritis nekeičia paieškos rezultatų eilės. Sutapęs vardas ar pavadinimas paryškinamas pačioje antraštėje, taip pat viešoje dokumentų paieškoje. Dokumento pavadinimas randamas ir pradėjus rašyti žodį, pavyzdžiui, „įstat“. Kitas sutapimas paryškinamas ten, kur ta reikšmė jau rodoma, pavyzdžiui, dokumento rūšyje. Turinio ištrauka rodoma vietoj trumpo aprašymo, todėl rezultatai rašant nepailgėja; HTML žymos nerodomos.
+Puslapiai ir naujienos randami ir pagal išsaugotą turinio tekstą. Lietuvių ir anglų tekstuose
+paieška atpažįsta skirtingas žodžio formas ir žodžio pradžią (pvz., „įstat“). Pirmiausia rodomi
+sutapimai paties įrašo varde ar pavadinime.
 
 </ChangelogNote>
 
 ### Grįžti prie sąrašo {#sarasai}
 
-Rašant paiešką ar keičiant filtrus, pateikiami naujausio pasirinkimo rezultatai, net jei ankstesnė paieška dar nebaigta. Kol įkeliami nauji pirmieji rezultatai, **Rodyti daugiau** nepapildo jų ankstesnės paieškos įrašais.
+Sąrašo paieška ir filtrai veikia tik tos rūšies įrašams. Pakeitus filtrus ar rikiavimą ir atvėrus
+įrašą, grįžus atgal pasirinkta būsena išlieka. Jei tikėtinas įrašas nerodomas, paspausk
+**Išvalyti filtrus**; prieš kuriant naują įrašą verta patikrinti, ar jis jau neegzistuoja.
 
-Užduoties pažymėjimas, turinio publikavimas ir žymos šalinimas sąraše parodomi iškart. Jei serveris veiksmo nepatvirtina arba nutrūksta ryšys, grąžinama ankstesnė būsena; kitų tuo metu atliekamų veiksmų pakeitimai lieka.
+Filtro parinkties skaičius rodo įrašus, atitinkančius paiešką ir **kitus filtrus**, neįskaitant to
+filtro pasirinkimo. Kelios vieno filtro reikšmės praplečia rezultatus, o skirtingi filtrai taikomi
+kartu. Brūkšnys reiškia, kad skaičius nežinomas. Ilgesniame filtro sąraše parinktį galima rasti per
+filtro paieškos laukelį.
 
-Atvėrus sąrašo nuorodą su paieška ar filtrais, jie taikomi nuo pirmųjų rezultatų ir filtrų skaičių. Paieškos langas, sąrašai ir įrašų pasirinkimo langai dalijasi trumpa laukimo pauze, jei ieškoma per dažnai.
-
-Sąrašo paieška ir filtrai veikia tik tos rūšies įrašams. Pakeitus filtrus ar rikiavimą ir
-atvėrus įrašą, grįžus atgal sąrašas išlaiko pasirinktą būseną. Mygtukas **Išvalyti filtrus**
-praverčia, jei tikėtinas įrašas nerodomas. Prieš kartojant kūrimą verta patikrinti, ar įrašas jau nėra sukurtas.
-
-Filtro parinkties skaičius rodo įrašus, atitinkančius paiešką ir **kitus filtrus**, neįskaitant to filtro pasirinkimo. Pavyzdžiui, pasirinkus vieną padalinį vis dar rodomi kitų padalinių skaičiai pagal pasirinktą kalbą ir paieškos tekstą. Kelios vieno filtro reikšmės praplečia rezultatus, o skirtingi filtrai taikomi kartu. Įrašai gali patekti į kelias parinktis, todėl šie skaičiai nesumuojami. Brūkšnys reiškia, kad skaičius nežinomas.
-
-Ilgesniame parinkčių sąraše ieškomą reikšmę galima įrašyti į filtro paieškos laukelį. Ji ieško ir tarp iš pradžių nematomų parinkčių; pasirinkimai lieka matomi ir juos galima pašalinti. Ši laikina paieška nekeičia pagrindinės frazės, filtrų ar puslapio adreso. Tie patys susitarimai galioja svetainės archyvuose ir susijusių įrašų pasirinkimo languose.
+Greitieji veiksmai sąraše (pvz., užduoties pažymėjimas, publikavimas) parodomi iškart; jei
+serveris veiksmo nepatvirtina arba nutrūksta ryšys, grąžinama ankstesnė būsena.
 
 ### Peržiūra šalia sąrašo {#perziura}
 
 <ChangelogNote date="2026-10-25" title="Vienoda įrašų peržiūra">
 
-Sąrašai ir paieška naudoja tą pačią įrašo peržiūrą. Peržiūra atsirado narių, naujienų ir renginių sąrašuose, o rodyklių klavišais galima pereiti prie kito įrašo.
+Sąrašai ir paieška naudoja tą pačią įrašo peržiūrą, o rodyklių klavišais galima pereiti prie kito įrašo.
 
 </ChangelogNote>
 
-Plačiame ekrane sąrašą galima rodyti kaip **Peržiūrą**: kairėje lieka įrašai, dešinėje – pasirinkto įrašo pagrindiniai duomenys, būsena ir veiksmai. Ši parinktis siūloma tik tuose sąrašuose, kurie turi peržiūrą. Peržiūros veiksmai rodomi tokio pat stiliaus mygtukais kaip sąrašo veiksmai. Pasirinktas įrašas įrašomas į puslapio adresą, todėl nuoroda atveria tą patį įrašą.
+Plačiame ekrane palaikomuose sąrašuose galima įjungti **Peržiūrą**: šalia sąrašo rodomi pasirinkto
+įrašo pagrindiniai duomenys, būsena ir veiksmai. Pasirinktas įrašas išsaugomas puslapio adrese,
+todėl nuoroda atveria tą patį įrašą. Rodyklėmis **↑** / **↓** pereinama prie kito įrašo, o
+**Enter** atveria jo puslapį. Visi duomenys ir susijusių įrašų tvarkymas lieka įrašo puslapyje.
 
-Peržiūroje klavišais **↑** ir **↓** pereinama prie kito įrašo, o **Enter** atveria jo puslapį. Kol rašoma lauke, klavišai lieka laukui. Tokia pati peržiūra rodoma ir susijusių įrašų pasirinkimo languose; ten rodyklėmis galima judėti ir iš paieškos laukelio. Joje matoma tik santrauka: ilgi sąrašai, pvz., institucijos ryšiai, sutrumpinami, o visi duomenys ir jų tvarkymas lieka įrašo puslapyje.
+### Pasirinkti susijusį įrašą {#pasirinkti-susijusi-irasa}
 
-### Pasirinkti susijusį įrašą
+Kai forma prašo susieti kitą įrašą, pasirinkimo lange galima ieškoti, filtruoti ir peržiūrėti
+radinį prieš jį pridedant. Nepasiekiamą išteklių galima peržiūrėti, bet negalima pasirinkti.
 
-Nario ir problemos atsakingo asmens paieškos rezultatai pateikiami tokiomis pačiomis eilutėmis
-kaip bendra paieška. Institucijų paieška veiksmų lange išlaiko pasirinkimo korteles, o sutapę
-žodžiai pavadinime ar aprašyme paryškinami.
+Formų nustatymai, kurie įsigalioja tik paspaudus **Išsaugoti**, žymimi varnelėmis; jungikliai
+išsaugo pakeitimą iš karto.
 
-Kai forma prašo susieti kitą įrašą, pasirinkimo lange galima ieškoti, filtruoti ir peržiūrėti radinį prieš jį pridedant. Pasirinkimo lange naudojama ta pati paieškos eilutė, **Filtrai**, aktyvių filtrų žymos ir rikiavimo sąrašas kaip sąrašų puslapiuose; kol ieškoma, paieškos lauke sukasi indikatorius, o prie metų rodomas rezultatų skaičius. Pažymėti įrašai patvirtinami lango apačioje; jei laukas neprivalomas, pasirinkimą galima išvalyti. Telefone peržiūrėjus radinį mygtuku „Atgal į sąrašą“ grįžtama prie rezultatų. Nepasiekiamą išteklių galima peržiūrėti, bet negalima pasirinkti.
+Kuriant narį ar pareigybę, įspėjimas apie galimą dublikatą parodo sutapimus, bet savaime
+neuždraudžia išsaugoti įrašo. Atverti ar sujungti kitą įrašą siūloma tik turint teisę jį tvarkyti.
 
-Formų nustatymai, kurie įsigalioja tik išsaugojus formą (pvz., ar rodyti naujieną pagrindiniame puslapyje), pažymimi varnelėmis. Jungikliai paliekami tik ten, kur pakeitimas įrašomas iš karto.
-
-Kuriant narį ar pareigybę, perspėjimas apie galimą dublikatą parodo sutapimus ir galimus veiksmus. Tai patarimas: sutampantys vardai savaime neuždraudžia išsaugoti įrašo. Atverti ar sujungti kitą įrašą siūloma tik tada, kai turi teisę jį tvarkyti.
-
-### Formų antraštės {#formu-antrastes}
-
-Redaguojant įrašo pavadinimą, didžioji formos antraštė iškart atspindi rašomą tekstą. Viršutinėje
-juostoje lieka išsaugotas įrašo pavadinimas, o kuriant – formos paskirtis, pvz., „Nauja naujiena“.
+<span id="formu-antrastes"></span>
 
 ### Klavišai formose {#formu-klavisai}
 
-**⌘/Ctrl + Enter** išsaugo formą. **Esc** tik išeina iš laukelio, kuriame rašai, – formos puslapis
-neuždaromas. Jei atvertas pasirinkimo sąrašas, pirmas **Esc** jį užveria.
+**⌘/Ctrl + Enter** išsaugo formą.
 
 ### Įrašo datos formose {#formu-datos}
 
-Redaguojant išsaugotą įrašą, mažosios formos lange po laukais rodomos **Sukurta** ir **Atnaujinta** datos su laiku. Jos pateikiamos Vilniaus laiku, tuo pačiu stiliumi kaip pilnos formos šoninėje skiltyje. Kuriant naują įrašą datos dar nerodomos.
+Redaguojant išsaugotą įrašą, formoje rodomos **Sukurta** ir **Atnaujinta** datos Vilniaus laiku.
+Kuriant naują įrašą datos dar nerodomos.
 
 ### Po sukūrimo {#po-sukurimo}
 
 <ChangelogNote date="2026-10-02" title="Sukurto įrašo atvėrimas">
 
-Atskiroje formoje sukūrus narį, pareigybę, instituciją, registracijos formą, problemą, išteklių ar rolę,
-atveriamas naujo įrašo puslapis. Sukūrus naujieną, puslapį, renginį, banerį, greitąją nuorodą,
-studijų programą, studijų rinkinį ar meniu punktą, atveriama jo redagavimo forma.
+Atskiroje formoje sukūrus narį, pareigybę, instituciją, registracijos formą, problemą, išteklių ar
+atsakomybę, atveriamas naujo įrašo puslapis. Sukūrus naujieną, puslapį, renginį, banerį, greitąją
+nuorodą, studijų programą, studijų rinkinį ar meniu punktą – jo redagavimo forma.
 
 </ChangelogNote>
 
-Jei sukurti įrašą galima, bet jo puslapio peržiūrėti ar redaguoti neleidžiama, atveriamas prieinamas
-sąrašas; jei neprieinamas ir jis – **Pradžia**. Sėkmingai sukurtas įrašas išlieka išsaugotas.
-Kuriant instituciją ar pareigybę vedlyje arba pridedant susijusį įrašą atvertame puslapyje,
-liekama tame pačiame veiksme. Esamų įrašų redagavimo, šalinimo ir atkūrimo eiga nesikeičia.
+Jei įrašą gali sukurti, bet negali jo peržiūrėti ar redaguoti, atveriamas prieinamas sąrašas arba
+**Pradžia** – sukurtas įrašas lieka išsaugotas. Kuriant instituciją ar pareigybę vedlyje arba
+pridedant susijusį įrašą atvertame puslapyje, liekama tame pačiame veiksme.
 
 ## Bendrosios platformos galimybės {#bendrosios-galimybes}
 
-Platforma turi bendrų mechanizmų, kurie vienodai veikia visose darbo srityse ir moduliuose:
-
 ### Šiukšlinė ir atkūrimas {#siuksline}
 
-Turinio ir konfigūracijos įrašai (naujienos, puslapiai, baneriai, kalendoriaus renginiai, failai, ištekliai) palaiko laikiną ištrynimą:
-- Ištrintas įrašas nepašalinamas iš duomenų bazės iš karto – jis perkeliamas į **šiukšlinę**.
-- Naudotojai, turintys įrašo trynimo teisę, gali jį **atkurti** mygtuku „Atkurti“.
-- Visiškas pašalinimas („Ištrinti visam laikui“) reikalauja super administratoriaus teisės, apsaugančios nuo netyčinio duomenų praradimo.
-- Atkūrus arba galutinai ištrynus įrašą, sąrašas atsinaujina automatiškai. Jei atkūrimo veiksmas atidaro įrašą, iškart pereinama į jo puslapį.
-- **Operaciniai įrašai** (pvz., **rezervacijos**) į šiukšlinę nekeliami: juos ištrynus, įrašas iš karto negrįžtamai pašalinamas kartu su susijusiais tarpiniais duomenimis.
+Turinio ir konfigūracijos įrašai (naujienos, puslapiai, baneriai, kalendoriaus renginiai, failai,
+ištekliai, institucijos, posėdžiai, problemos) ištrynus perkeliami į **šiukšlinę**:
+
+- Turint trynimo teisę įrašą galima grąžinti mygtuku **Atkurti** (sąrašo meniu **⋯**).
+- **Ištrinti visam laikui** leidžiama tik superadministratoriui ir tik tada, kai nėra tai
+  draudžiančių ryšių.
+- **Operaciniai įrašai** (pvz., **rezervacijos**) į šiukšlinę nekeliami – jie ištrinami iš karto
+  negrįžtamai.
 
 ### Daugiakalbiškumas ir vertimai {#vertimai}
 
-Atvėrus svetainės nuorodą be kalbos kodo, ji nukreipia į pasirinktos kalbos puslapį. Nuorodoje nurodyti filtrai, paieškos tekstas ir puslapio numeris išsaugomi.
+Atvėrus svetainės nuorodą be kalbos kodo, ji nukreipia į pasirinktos kalbos puslapį, išsaugodama
+filtrus ir paiešką.
 
-VU SA platforma yra dvikalbė (lietuvių ir anglų k.):
-- **Formose su verčiamais laukais** kalbas perjungi LT ir EN valdikliu – tiek puslapio formose, tiek šoniniuose languose (pvz., žymų, kategorijų ar registracijos formos laukų). Jei verčiamas tik vienas laukas (pvz., posėdžio aprašymas), jungiklis rodomas šalia to lauko pavadinimo. Taškas ant kalbos mygtuko rodo, kad toje kalboje trūksta teksto, o nepavykus išsaugoti atveriama kalba su klaida. Privalomos kalbos ir laukai priklauso nuo įrašo rūšies – vadovaujamasi forma bei jos gidu.
-  Kalba perjungiama visai formai, todėl prie laukų pavadinimų kalba nerašoma. Privalomi laukai pažymėti žvaigždute (*), o formos pradžioje esanti pastaba primena, kad kitus galima praleisti.
-- **Verčiamų laukų peržiūroje** rodoma pasirinkta kalba; trūkstamas vertimas gali būti pakeičiamas atsargine kalba. Puslapiai ir naujienos turi [atskirus susietus įrašus kiekvienai kalbai](/svetaine/puslapiai#kalbu-versijos), todėl jų vertimas savaime nesukuriamas.
+- **Formose su verčiamais laukais** kalba perjungiama vienu **LT | EN** jungikliu (jei verčiamas
+  tik vienas laukas – prie jo). Taškas ant kalbos mygtuko žymi trūkstamą tekstą, o nepavykus
+  išsaugoti atveriama kalba su klaida. Privalomi laukai pažymėti `*`.
+- **Peržiūroje** rodoma pasirinkta kalba; jei vertimo nėra, rodoma kita turima kalba. Puslapiai ir
+  naujienos turi [atskirus susietus įrašus kiekvienai kalbai](/svetaine/puslapiai#kalbu-versijos).
 
 ### Datos ir laikas {#datos}
 
 <ChangelogNote date="2026-11-03" title="Vienodos datos">
 
-Datos ir laikas platformoje ir vusa.lt rodomi Vilniaus laiku, nepriklausomai nuo įrenginio laiko
-juostos. Netolimos datos rašomos trumpai – „prieš 2 val.“, „vakar“, „po 3 d.“, o senesnės nei
-savaitė rodomos kaip data (2026-09-19). Užduočių terminai skaičiuojami kalendorinėmis dienomis:
-„šiandien“, „rytoj“, „po 3 d.“.
+Datos ir laikas platformoje ir vusa.lt visada rodomi **Vilniaus laiku**, nepriklausomai nuo
+įrenginio laiko juostos. Netolimos datos rašomos santykinai („vakar“, „po 3 d.“), o senesnės nei
+savaitė – kaip data (`2026-09-19`).
 
 </ChangelogNote>
 
+### Pagalbos užklausos {#pagalbos-uzklausos}
+
+Pastebėjus klaidą ar problemą platformoje, paskyros meniu per **Pagalba → Pranešti apie vusa.lt
+problemą** galima pateikti pagalbos užklausą (pridedamas dabartinio puslapio adresas). Savo
+užklausas rasi skiltyje **Mano → Pagalbos užklausos**; jų sprendimo eiga aprašyta
+[Pagalbos užklausose](/sistema/pagalbos-uzklausos).
+
 ## Spalvos, ženklai ir formos {#spalvos-zenklai-ir-formos}
-
-Spalva platformoje visada ką nors reiškia, o ką – nusako **forma**:
-
-| Ką matai | Ką tai reiškia | Pavyzdys |
-|---|---|---|
-| **Vientisas raudonas (gintarinis) mygtukas** | Vienas pagrindinis veiksmas toje ekrano dalyje arba „tu esi čia“ | **+ Sukurti**, **Išsaugoti** |
-| **Spalvotas ženkliukas su žodžiu ir piktograma** | Būsena | „Vėluoja“, „Patvirtinta“ |
-| **Mažas spalvotas taškas ar brūkšnelis** | Kategorija: įrašo tipas, renginio tipas, padalinys, grafiko serija | Posėdžio tipo žymė kalendoriuje |
-
-Raudona (VU SA spalva) niekada nereiškia būsenos, o būsenos spalva niekada nėra vienintelis
-ženklas – šalia visada yra žodis ir piktograma.
 
 ### Būsenos {#busenos}
 
-| Spalva | Kada naudojama | Pavyzdžiai |
+Būsenos ženkliukas visada turi tekstą; spalva padeda greitai atskirti skubumą:
+
+| Spalva | Ką reiškia | Pavyzdžiai |
 |---|---|---|
 | Pilka | Juodraštis, atšaukta, archyvuota | juodraštis, atšaukta |
 | Mėlyna | Pateikta arba artėja | pateikta, artėjantis posėdis |
 | Violetinė | Vyksta | vykdoma |
-| Gintarinė | Reikia tavo veiksmo arba trūksta informacijos | laukia sprendimo, neišsaugoti pakeitimai |
+| Gintarinė | Reikia tavo veiksmo arba trūksta duomenų | laukia sprendimo, neišsaugoti pakeitimai |
 | Žalia | Atlikta, patvirtinta | atlikta, patvirtinta |
 | Raudona | Vėluoja, atmesta, nepavyko | vėluoja, atmesta |
-
-Kai viskas gerai, ženkliuko dažniausiai nėra – rodoma tik tai, į ką verta atkreipti dėmesį.
 
 ### Įrašo puslapis {#iraso-puslapis}
 
 <ChangelogNote date="2026-12-02" title="Veiksmai vienoje vietoje">
 
-Įrašo puslapio veiksmus rasi prie pavadinimo. **Pridėti** atveria neprivalomus papildymus, o **⋯** – kitus veiksmus.
+Įrašo puslapio veiksmai rodomi prie pavadinimo: **Pridėti** atveria neprivalomus papildymus, o
+**⋯** – kitus veiksmus.
 
-Narių sąrašą atversi užvedęs pelę ant jų nuotraukų grupės arba ją pasirinkęs telefonu ar klaviatūra.
 </ChangelogNote>
 
 ### Laiko juostų žymėjimas {#didžiosios-raidės-ir-kampai}
 
-Posėdžių ir pareigybių laiko juostose gintarinė spalva žymi dar neišsaugotus pakeitimus arba
-vietas, kurioms reikia dėmesio.
+Posėdžių ir pareigybių laiko juostose gintarinė spalva žymi neišsaugotus pakeitimus arba vietas,
+kurioms reikia dėmesio.
 
-### Tema, dydis ir įrenginiai
+### Tema ir įrenginiai
 
-- Platforma pagal nutylėjimą atsidaro **šviesia tema**, net jei tavo įrenginys nustatytas tamsiai.
-  Tamsią temą galima įjungti pasirinkus savo vardą → **Išvaizda → Tamsi tema**; pasirinkimas išsaugomas.
-- **Išvaizda → Prieinamumas** leidžia padidinti tekstą, paryškinti linijas ir pabraukti nuorodas.
-- Telefone ir planšetėje galima atlikti tą patį, ką kompiuteryje: telefone mygtukas **Veiksmai** ir
-  pranešimai persikelia į apatinę juostą, o niekas nepasiekiama tik užvedus pelę.
-- Klaviatūra: **?** parodo sparčiųjų klavišų sąrašą, **/** perkelia į sąrašo paiešką.
-
-
+- Platforma pagal nutylėjimą atsidaro **šviesia tema**. Tamsią temą galima įjungti per savo vardą
+  → **Išvaizda → Tamsi tema**; pasirinkimas išsaugomas.
+- Prieinamumo valdikliai (teksto dydis, kontrastas, nuorodų pabraukimas, sumažintas judesys)
+  pasiekiami per **Išvaizda → Prieinamumas** – plačiau
+  [Paskyroje ir prieigoje](/mano/paskyra-ir-prieiga#prieinamumas).
+- Telefone ir planšetėje pasiekiamos tos pačios funkcijos kaip kompiuteryje; mygtukas **Veiksmai**
+  ir pranešimai yra apatinėje juostoje.
 
 ## Sąrašo eilutės veiksmai {#eilutes-veiksmai}
 
-Lentelėje vienas eilutės veiksmas rodomas su tekstu: darbo žingsnis (pvz., „Darbotvarkė“), o kai jo nėra – „Redaguoti“ arba „Atidaryti“. Likę atidarymo ir redagavimo veiksmai rodomi piktogramomis su paaiškinimu. Kiti veiksmai, įskaitant ištrynimą, yra meniu „Daugiau veiksmų“ (⋯). Rodomi tik tai eilutei leidžiami veiksmai. „Redaguoti“ rodoma tik tada, kai leidžiama redaguoti tą įrašą.
-
-Stulpelį, kurio antraštėje yra rodyklės, galima rikiuoti: paspaudus antraštę tvarka apsiverčia. Tą pačią tvarką galima pasirinkti ir per „Rikiuoti“. Veiksmų stulpelis lieka dešinėje slenkant plačią lentelę. Kai nė viena rodoma eilutė neturi veiksmų, veiksmų stulpelis nerodomas. Meniu telefone atsidaro ekrano apačioje. Ištrintų įrašų atkūrimas ir galutinis ištrynimas taip pat yra ⋯ meniu; kai leidžiama tik atkurti, rodomas mygtukas „Atkurti“.
-
-Peržiūros srityje taip pat lieka nuorodos į susijusius įrašus, o rankiniu būdu atliekamą užduotį galima pažymėti atlikta arba grąžinti į neatliktas. Kol veiksmas vykdomas, tos užduoties veiksmai laikinai neprieinami.
+Sąraše prie kiekvienos eilutės rodomas pagrindinis veiksmas (pvz., **Darbotvarkė**, **Redaguoti**
+arba **Atidaryti**), o kiti leidžiami veiksmai (tarp jų ištrynimas ir atkūrimas) yra meniu **⋯**.
+Stulpelius su rikiavimo rodyklėmis galima rikiuoti paspaudus antraštę arba per **Rikiuoti**.
 
 ## Programėlė telefone {#programele-telefone}
 
 <ChangelogNote date="2026-11-26" title="Programėlė telefone">
 
-Be ryšio atvėręs programėlę, prisijunk prie interneto ir spausk **Bandyti dar kartą**, kad grįžtum į pasirinktą puslapį. Palaikomuose įrenginiuose palaikyk nuspaudęs programėlės piktogramą, kad atvertum užduotis ar pranešimus.
+Be ryšio atvėrus programėlę, prisijunk prie interneto ir spausk **Bandyti dar kartą**. Palaikomuose
+įrenginiuose palaikyk nuspaudęs programėlės piktogramą, kad tiesiai atvertum užduotis ar pranešimus.
 
 </ChangelogNote>
 
-Jei nepavyko išsaugoti darbotvarkės klausimo pastabų, tuo pačiu įrenginiu ir ta pačia paskyra grįžk į klausimą. Peržiūrėk juodraštį ir pasirink, ar sujungti jį su pastabomis, ar atmesti.
+Jei nepavyko išsaugoti darbotvarkės klausimo pastabų, tuo pačiu įrenginiu ir ta pačia paskyra grįžk
+į klausimą – galėsi sujungti juodraštį su pastabomis arba jį atmesti.
 
 ## START FM {#start-fm}
 
-Studentų radijo gali klausytis pasirinkęs **Klausyti START FM** paskyros meniu, telefono
-meniu arba komandų paletėje. Viešoje svetainėje grotuvas atidaromas muzikos natos mygtuku
-puslapio apačioje. Pasirinkus radiją, jis pradeda groti iškart.
+Studentų radijo gali klausytis pasirinkęs **Klausyti START FM** paskyros meniu, telefono meniu arba
+komandų paletėje (viešoje svetainėje – muzikos natos mygtuku apačioje). Telefone garsumo
+valdikliai išskleidžiami garsiakalbio mygtuku; jei naršyklė neleidžia keisti garsumo, naudok
+įrenginio mygtukus.
 
-Grotuve gali pristabdyti transliaciją, keisti garsumą arba nutildyti garsą. Telefone garsumo
-valdikliai išskleidžiami garsiakalbio mygtuku. Jei naršyklė neleidžia keisti garsumo,
-grotuvas pasiūlo naudoti įrenginio mygtukus. Užvėrus grotuvą transliacija sustabdoma;
-pristabdžius grotuvas lieka matomas, o tęsiant klausoma tiesioginės transliacijos.
-
-Kompiuteryje grotuvas rodomas apatiniame dešiniajame kampe. Telefone jis yra virš apatinio
-meniu arba formos išsaugojimo juostos. Pereinant tarp tos pačios svetainės puslapių klausymas
-tęsiasi. Perkrovus puslapį arba perėjus tarp viešos svetainės ir Mano VU SA, radiją reikia
-įjungti iš naujo. Nepavykus prisijungti, grotuve galima bandyti dar kartą.
-
-Kol pakeitimas saugomas, susiję veiksmai palaukia, o kitus įrašus gali keisti toliau. Nepavykę pakeitimai grąžinami į ankstesnę būseną.
+Pereinant tarp tos pačios svetainės puslapių klausymas tęsiasi; perkrovus puslapį arba perėjus tarp
+viešos svetainės ir Mano VU SA, radiją reikia įjungti iš naujo. Nepavykus prisijungti, grotuve
+galima bandyti dar kartą.

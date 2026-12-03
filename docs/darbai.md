@@ -10,6 +10,8 @@ last_reviewed: 2026-09-30
 juose aprašyti veiksmai, teisės ir sistemos taisyklės. Jei kolega mato daugiau veiksmų,
 verta patikrinti [savo pareigas ir roles](/mano/paskyra-ir-prieiga#prieiga) bei [bazinę prieigą](/pagrindai/teises).
 
+<DocScreenshot name="action-window" narrow alt="Veiksmų langas „Ką norėtum padaryti?“" caption="Dažniausius darbus gali pradėti tiesiai iš mygtuko „Veiksmai“ viršutinėje (telefone – apatinėje) juostoje." />
+
 ## Perduoti pareigas {#perduoti-pareigas}
 
 Pareigoms perduoti skirtas [pareigybių atnaujinimo vedlys](/organizacija/pareigybiu-atnaujinimas).

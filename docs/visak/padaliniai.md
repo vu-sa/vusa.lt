@@ -110,19 +110,13 @@ Neaktyvios institucijos laiko juostoje nerodomos, įskaitant susijusias instituc
 | **Pranešimo laikotarpis baigėsi** | Institucijos, kurių pranešimas baigėsi, bet pusė periodiškumo dar nepraėjo |
 | **Nėra duomenų** | Institucijos be jokios užregistruotos veiklos |
 
-Kol duomenys kraunasi, vietoj skaičių rodomi pilki laukeliai, o ne klaidinantis 0.
-
 ### Reikia dėmesio
 
-Viršuje vienoje eilutėje pateikiami keturi institucijų skaičiai. Žemiau kairėje rodomos tik institucijos, kurioms reikia veiksmų, o dešinėje – būklės grafikas; plačiame ekrane abiem dalims skirta po pusę pločio. Telefone dalys rodomos viena po kitos.
-
-Institucijos, kurios vėluoja, neturi veiklos arba kurioms artėja terminas, svarbiausios pirmiausia.
-Rodomos pirmos keturios, o likusias atveria **Rodyti visas** – ten jas galima ir ieškoti. Jei
-pasirinkti keli padaliniai, prie kiekvienos institucijos parašytas jos padalinys. Mygtukas
-**Fiksuoti veiklą** leidžia užregistruoti posėdį arba pranešti, kad posėdžio nebuvo. Mygtukas **Paklausti atstovų** pateikiamas po sąrašu, greta **Rodyti visas**.
-Užklausos langas perima **Rodikliai** pasirinktus padalinius ir iš pradžių rodo tik **VU organus**.
-Filtrus galima keisti; jų neatitinkančios institucijos nužymimos. Institucijų pasirinkime ir galutinėje
-gavėjų peržiūroje yra bendro žymėjimo mygtukai. [Užklausų taisyklės ir 100 institucijų riba](/visak/institucijos#paklausti).
+Rodomos institucijos, kurios vėluoja, neturi veiklos arba kurioms artėja terminas (svarbiausios
+pirmiausia). Rodomos pirmos keturios, o likusias atveria **Rodyti visas** – ten jas galima ir
+ieškoti. Mygtukas **Fiksuoti veiklą** leidžia užregistruoti posėdį arba pranešti, kad posėdžio
+nebuvo, o **Paklausti atstovų** atveria užklausos langą su pasirinktais padaliniais (numatytai tik
+**VU organai**; žr. [užklausų taisykles ir 100 institucijų ribą](/visak/institucijos#paklausti)).
 
 ### Būklės pokyčiai {#busenos-pokyciai}
 
@@ -169,22 +163,19 @@ Laiko juostos įrankių juostoje:
   klausimo ar balsavimo pakeitimas arba pranešimas apie veiklą. Institucijos be tokios datos rodomos
   gale. Tvarka galioja kiekvienoje grupėje. Data šalia institucijos pavadinimo rodo tai, pagal ką
   rikiuojama; rikiuojant pagal pavadinimą – vėliausią iš artimiausio ar paskutinio posėdžio ir
-  pranešimo „Posėdžio nebuvo“ pabaigos. Užvedus ant datos matyti, kas tai per data.
+  pranešimo „Posėdžio nebuvo“ pabaigos.
 - **Grupuoti** sudeda institucijas **pagal padalinius**, **pagal institucijų tipus**, **pagal
   artimiausią posėdį** arba palieka vienu sąrašu. Institucija, turinti kelis tipus, rodoma prie
   kiekvieno, o institucijos be tipo – sąrašo gale, skiltyje **Be tipo**. Grupuojant pagal artimiausią
   posėdį skiltys eina laiko tvarka: **Šią savaitę**, **Kitą savaitę**, **Šį mėnesį**, **Vėliau**,
-  tada **Praėjusi veikla** (suplanuoto posėdžio nėra, bet yra ankstesnių posėdžių ar pranešimų) ir
-  **Nėra informacijos**.
-- **Legenda** (ⓘ šalia institucijų skaičiaus) paaiškina spalvas ir žymėjimus. Laiko juostą galima
-  atidaryti per visą ekraną, o institucijų stulpelio plotį keisti tempiant jo kraštą.
+  tada **Praėjusi veikla** ir **Nėra informacijos**.
+- **Legenda** (ⓘ) paaiškina spalvas ir žymėjimus; laiko juostą galima atidaryti per visą ekraną.
 
 **Užklausos atstovams.** Tie, kurie gali [klausti atstovų](/visak/institucijos#paklausti), mato
-visas dar neatsakytas užklausas, o atstovai – tik jiems išsiųstas. Tokios institucijos pavadinimas
-pažymėtas mėlynu laiško ženklu. Užklausa **Ar vyko posėdis?** rodoma institucijos eilutėje kaip
-mėlyna punktyrinė juosta per klausiamą laikotarpį su laiško ženklu viduryje; užvedus ant ženklo
-matyti, kada užklausa išsiųsta, iki kada galioja ir kiek gavėjų. Užklausa **Papildyk posėdžių
-įrašus** pažymi pačius neužpildytus to laikotarpio posėdžius mėlyna spalva ir laiško ženklu.
+visas dar neatsakytas užklausas, o atstovai – tik jiems išsiųstas. Tokia institucija pažymėta
+mėlynu laiško ženklu: **Ar vyko posėdis?** rodoma kaip mėlyna punktyrinė juosta per klausiamą
+laikotarpį, o **Papildyk posėdžių įrašus** pažymi neužpildytus posėdžius. Pasirinkus ženklą matyti
+išsiuntimo data, galiojimas ir gavėjų skaičius.
 
 <ChangelogNote date="2026-10-18" title="Grupavimas pagal tipus ir užklausos laiko juostoje">
 

@@ -47,18 +47,15 @@ Puslapiai organizuojami medžio principu:
 
 ### Puslapio aprašymas paieškoje {#paieskos-aprasymas}
 
-Paieškos sistemoms pirmiausia pateikiamas formoje įrašytas puslapio aprašymas, tada – pradinis turinio tekstas. Jei tekstas tuščias arba labai trumpas, naudojamas aprašymas su puslapio ir padalinio pavadinimu. Pateikiamas tekstas sutrumpinamas iki 160 simbolių. Paieškos sistema pati pasirenka, kurią ištrauką rodyti.
-
-Meniu, naršymo kelias ir filtrai pažymėti kaip neįtrauktini į paieškos rezultatų ištraukas. Nuorodos su sekimo parametrais nurodo tą patį pagrindinį puslapio adresą.
-
-Paslėptas puslapio pavadinimas lieka pagrindinė puslapio antraštė. Turinio herojų antraštės lieka antrojo lygio.
+Paieškos sistemoms pirmiausia pateikiamas formoje įrašytas puslapio aprašymas, tada – pradinis
+turinio tekstas (sutrumpinamas iki 160 simbolių).
 
 ### Būsenos
 
 | Būsena | Reikšmė | Matomumas |
 |---|---|---|
-| **Juodraštis** (`draft`) | Puslapis kuriamas ar atnaujinamas. | Matomas tik sistemoje prisijungusiems redaktoriams. |
-| **Paskelbta** (`published`) | Puslapis paruoštas skaitytojams. | Matomas viešoje svetainėje pagal tiesioginę nuorodą ir paieškoje. |
+| **Juodraštis** | Puslapis kuriamas ar atnaujinamas. | Matomas tik prisijungusiems redaktoriams. |
+| **Paskelbta** | Puslapis paruoštas skaitytojams. | Matomas viešoje svetainėje ir paieškoje. |
 
 ### Temos {#kategorijos}
 
@@ -74,13 +71,16 @@ Vizualus redaktorius leidžia keisti turinio blokus jų peržiūroje. Viso ekran
 
 </ChangelogNote>
 
-Skaitytojams redaktorius neįkeliamas. Turint puslapio redagavimo teisę galima atverti turinio redaktorių ir keisti tekstą tiesiogiai turinio bloke. Viso ekrano režimu redaguojami tik turinio blokai; pavadinimas, viršelis ir puslapio nustatymai lieka formoje. **Turinio struktūra** leidžia pereiti prie bloko, skyriaus ar antraštės. **Išsaugoti** išsaugo visą formą, taip pat pakeistus aprašymą, viršelį ir svarbiausius punktus.
+Turint redagavimo teisę galima atverti turinio redaktorių ir keisti tekstą tiesiogiai turinio
+blokuose. Viso ekrano režimu redaguojami tik turinio blokai; pavadinimas, viršelis ir nustatymai
+lieka formoje, tačiau **Išsaugoti** išsaugo visą formą. **Turinio struktūra** leidžia greitai
+pereiti prie konkretaus bloko ar antraštės.
 
-Puslapio formoje atvėrus **Redaguoti turinį**, blokų pasirinkimo lange galima pasirinkti kategoriją arba ieškoti pagal pavadinimą. Kompiuteryje bloką įterpia jo eilutė; telefone pirmiausia rodoma peržiūra, tada pasirenkama **Pridėti šį bloką**. Peržiūros variantus galima pakeisti prieš įterpiant.
-
-Nuotraukų tinklelyje ir galerijoje paveikslėlį galima pakeisti paspaudus jo peržiūrą. Kiekvienos nuotraukos meniu galima pakeisti vietą sąraše, nustatyti fokusavimo tašką ar pašalinti nuotrauką. Galerijos nustatymuose pasirenkamas stulpelių skaičius, tarpai ir ar įjungti viso dydžio peržiūrą. Telefone nuotraukos nustatymai atsidaro tame pačiame redaktoriuje; grįžimo mygtukas parveda prie nuotraukų.
-
-Tvarkaraščio eilutes galima įrašyti ranka arba importuoti iš posėdžio. Importas nukopijuoja dabartinę darbotvarkę į puslapio turinį; vėlesni posėdžio pakeitimai tvarkaraščio nekeičia. Socialinio įrašo bloke įklijavus Facebook arba Instagram nuorodą, redaktorius parodo, ar ją atpažino, ir pateikia peržiūrą. Teksto laukelio bloke atsakymus galima peržiūrėti, eksportuoti arba po patvirtinimo ištrinti.
+Nuotraukų tinklelyje ir galerijoje paveikslėlį pakeiti paspaudęs jo peržiūrą; meniu leidžia pakeisti
+tvarką, fokusavimo tašką ar pašalinti nuotrauką. Tvarkaraščio eilutes galima įrašyti ranka arba
+importuoti iš posėdžio (importas nukopijuoja dabartinę darbotvarkę; vėlesni posėdžio pakeitimai
+tvarkaraščio nekeičia). Teksto laukelio bloke atsakymus galima peržiūrėti, eksportuoti arba
+ištrinti.
 
 ## Atkūrimo kopijos {#atkurimas}
 

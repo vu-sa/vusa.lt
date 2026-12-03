@@ -17,20 +17,21 @@ it('saves a mailing list source on a phone and keeps its record readable across 
     Http::fake(['https://konf.test/3.1/lists/*/roster/member*' => Http::response(['entries' => [], 'total_size' => 0])]);
     $tenant = Tenant::main();
     $editor = makeTenantUserWithRole('Studentų atstovų koordinatorius', $tenant);
+    $editor->update(['name' => 'Luna Geranorė', 'email' => 'luna.geranore@hogvartsas.test']);
     $list = MailingList::factory()->for($tenant)->create([
-        'address' => 'taryba@konf.vusa.lt',
-        'display_name' => 'VU SA Taryba',
+        'address' => 'taryba@konf.hogvartsas.test',
+        'display_name' => 'Hogvartso SA Taryba',
     ]);
-    $list->exclusions()->create(['email' => 'neitraukti@vusa.lt']);
+    $list->exclusions()->create(['email' => 'neitraukti@hogvartsas.test']);
     $page = loginAsAdmin($editor, '/mano/mailingLists/'.$list->id, 390, 844);
     waitForInertiaRender($page, '[data-slot=mailing-list-sources]');
     $page->click('[data-testid=source-add]');
     $page->select('#source_type', 'email');
-    $page->type('#source_email', 'patarejas@vusa.lt');
+    $page->type('#source_email', 'patarejas@hogvartsas.test');
     $page->type('#source_note', 'Tarybos patarėjas');
     $page->click('[data-slot=sheet-form] button[type=submit]');
-    $page->assertSee('patarejas@vusa.lt');
-    expect($list->sources()->sole()->email)->toBe('patarejas@vusa.lt');
+    $page->assertSee('patarejas@hogvartsas.test');
+    expect($list->sources()->sole()->email)->toBe('patarejas@hogvartsas.test');
 
     foreach ([false, true] as $dark) {
         $page->script('document.documentElement.classList.toggle("dark", '.($dark ? 'true' : 'false').')');

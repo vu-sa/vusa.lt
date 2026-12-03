@@ -20,6 +20,8 @@ prideda esamus ar naujus narius ir leidžia suderinti jų datas. Kitai pareigybe
 
 Vedlys pasiekiamas per **Veiksmai → Pareigybių atnaujinimas** arba adresu `/mano/duties-update-users`.
 
+<DocScreenshot name="organizacija-duty-wizard" alt="Pareigybių atnaujinimo vedlys: institucijos pasirinkimas ir keturių žingsnių juosta" caption="Pareigybių atnaujinimo vedlys: institucija → pareigybė → nariai → peržiūra." href="/mano/duties-update-users" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip

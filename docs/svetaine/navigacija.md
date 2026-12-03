@@ -17,6 +17,8 @@ Navigacija – pagrindinis svetainės viršutinis meniu (antraštė) ir svetain�
 
 Skiltis pasiekiama adresu `/mano/navigation`.
 
+<DocScreenshot name="svetaine-navigation" alt="Svetainės navigacijos tvarkyklė: viršutinio meniu kategorijos, nuorodos ir poraštės skirtukas" caption="Viršutinio meniu ir poraštės tvarkyklė." href="/mano/navigation" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
@@ -72,7 +74,7 @@ Navigacijos valdymo lange (`/mano/navigation`) viršuje rasi du skirtukus: **Ant
 ### Šalinimas ir atkūrimas
 
 - Pašalinti navigacijos elementai perkeliami į šiukšlinę.
-- Šiukšlinės rodinyje galima atkurti netyčia ištrintą punktą (`navigation.restore`) arba ištrinti jį negrįžtamai (`navigation.forceDelete`).
+- Šiukšlinėje galima atkurti netyčia ištrintą punktą arba ištrinti jį negrįžtamai (superadministratoriui).
 
 ## Kas ką gali {#teises}
 
@@ -92,5 +94,5 @@ Padalinių komunikacijos koordinatoriai negali tiesiogiai redaguoti bendros svet
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-- **Talpyklos atnaujinimas:** kiekvieną kartą atlikus navigacijos ar poraštės pakeitimą, sistema automatiškai išvalo viešos svetainės navigacijos talpyklą (`NavigationService::clearCache()`). Atnaujintas meniu lankytojams pasirodo iš karto.
+- **Atnaujinimas iškart:** pakeitus navigaciją ar poraštę, atnaujintas meniu viešoje svetainėje pasirodo iš karto.
 - **Kaskadinis trynimas:** pašalinus tėvinį meniu elementą, visi po juo esantys elementai automatiškai perkeliami į šiukšlinę kartu su tėviniu įrašu.

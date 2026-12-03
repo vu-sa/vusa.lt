@@ -26,6 +26,8 @@ Skiltis **Nustatymai** (`/mano/settings`) skirta platformos formų, posėdžių,
 nustatymams tvarkyti. Ją gali atverti superadministratorius ir nariai, turintys nustatymų valdymui
 pasirinktą rolę. Institucijų kadencijas taip pat galima tvarkyti turint teisę redaguoti instituciją.
 
+<DocScreenshot name="sistema-settings" alt="Platformos nustatymų puslapis su sričių kortelėmis" caption="Nustatymai suskirstyti į atskiras sritis: kadencijos, paskirtys, formos, posėdžiai, atstovavimas, dokumentai ir svetainė." href="/mano/settings" />
+
 ## Kaip tai veikia
 
 Nustatymai suskirstyti pagal sritis. Bendri nustatymai taikomi visai platformai, o institucijos

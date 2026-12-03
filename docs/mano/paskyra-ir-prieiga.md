@@ -33,12 +33,18 @@ juose rodomi tavo duomenys.
 Paskyros duomenys ir pareigybių suteikiama prieiga tvarkomi atskirai.
 Pakeitus kontaktus nauja rolė nesuteikiama, o rolių peržiūra nekeičia pareigų datų.
 
-### Prisijungimas slaptažodžiu {#prisijungimas}
+### Prisijungimas {#prisijungimas}
+
+Į Mano VU SA (`/login`) pagrindinis prisijungimo būdas – **Prisijungti su Microsoft** (tavo VU SA
+el. pašto paskyra). Jei paskyrai nustatytas vietinis slaptažodis, galima prisijungti ir el. paštu
+bei slaptažodžiu.
+
+<DocScreenshot name="login-page" narrow alt="Mano VU SA prisijungimo puslapis su Microsoft prisijungimu ir el. pašto bei slaptažodžio forma" caption="Pagrindinis prisijungimo būdas – per „Microsoft“ (VU SA paskyra)." href="/login" />
 
 Po 5 nesėkmingų bandymų prisijungti el. paštu ir slaptažodžiu ta paskyra iš to paties tinklo
-minutei užrakinama – rodoma, po kiek sekundžių galima bandyti vėl. Jei iš vieno tinklo per minutę
-nepavyksta 30 bandymų, tas tinklas laikinai negali prisijungti slaptažodžiu. Sėkmingi
-prisijungimai į šią ribą neįskaičiuojami, o prisijungimas per „Microsoft“ neribojamas.
+minutei užrakinama (rodoma, po kiek sekundžių galima bandyti vėl). Po 30 nesėkmingų bandymų per
+minutę iš vieno tinklo prisijungimas slaptažodžiu iš to tinklo laikinai ribojamas. Prisijungimas
+per „Microsoft“ neribojamas.
 
 ## Veiksmai
 

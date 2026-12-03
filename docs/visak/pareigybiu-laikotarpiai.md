@@ -64,7 +64,7 @@ kadencijų), o perrinktas narys dažniausiai turi vieną laikotarpį per kelias 
 ### Vieno laikotarpio forma
 
 Pareigybės puslapio narių sąraše prie žmogaus paspaudus **Redaguoti**, atsidaro forma **Redaguoti
-pareigybės laikotarpį** (telefone – iš apačios). Joje:
+pareigybės laikotarpį**. Joje:
 
 - **Kadencija** – pasirinkus kadenciją datos užpildomos pagal ją
   (žr. [nario priskyrimą](/organizacija/pareigybes#priskirti-nari));
@@ -116,8 +116,7 @@ duomenų (kontaktinę nuotrauką, el. paštą, studijų programą ar viešą apr
 | **Su rodykle dešinėje** | Laikotarpis neterminuotas. |
 | **Su įpjova ir punktyru** | Pradžia ar pabaiga ne mėnesio pradžioje / pabaigoje – data, pvz., 18 d., nurodyta sąmoningai. |
 
-Tie patys žymėjimai ir tempimo taisyklės surašyti prie **ⓘ** mygtuko įrankių juostoje. Siaurame
-ekrane vardų stulpelis rodo tik vardus; jį galima praplatinti tempiant jo kraštą.
+Tie patys žymėjimai ir tempimo taisyklės surašyti prie **ⓘ** mygtuko įrankių juostoje.
 
 ### Kadencijos
 
@@ -151,18 +150,13 @@ rankiniu būdu negalima – jį pažymėjus, šoniniame skydelyje pateikiamas my
 
 <ChangelogNote date="2026-10-02" title="Naujas išdėstymas ir visas ekranas">
 
-Iki v3 pasirinkimas, pasiūlymai ir išsaugojimas buvo po grafiku ir užėmė nemažą ekrano dalį.
-Dabar išsaugojimas yra įrankių juostoje, o pasirinkimas ir pasiūlymai – šoniniame skydelyje.
+Iki v3 pasirinkimas, pasiūlymai ir išsaugojimas buvo po grafiku. Dabar išsaugojimas yra įrankių
+juostoje, o pasirinkimas ir pasiūlymai – šoniniame skydelyje.
 
 </ChangelogNote>
 
-Puslapis užima visą ekrano aukštį: ilgas grafikas slenka savo viduje, todėl įrankių juosta su
-**Išsaugoti** visada matoma. Dešinėje – šoninis skydelis su pažymėtu įrašu ir siūlomais taisymais.
-Telefone ir planšetėje skydelis atsidaro iš apačios, kai pažymi juostą, arba mygtuku **Pažymėta ir
-pasiūlymai**.
-
-Mygtukas **⛶** išplečia grafiką per visą ekraną. Iš jo atidaryti langai ir meniu rodomi virš grafiko.
-Grįžti galima tuo pačiu mygtuku arba **Esc** (jei atidarytas langas ar meniu, pirmas **Esc** uždaro jį).
+Pažymėto įrašo redagavimas ir siūlomi taisymai rodomi šoniniame skydelyje (telefone – mygtuku
+**Pažymėta ir pasiūlymai**). Mygtukas **⛶** išplečia grafiką per visą ekraną.
 
 ## Veiksmai
 
@@ -171,13 +165,11 @@ paspaudus **Išsaugoti**.
 
 ### Tempimas
 
-- **Visa juosta** slenka mėnesiais, o **mėnesio diena išlieka**: gegužės 18 d. pradžia, patempta dviem
-  mėnesiais, taps liepos 18 d., ne liepos 1 d. Pažymėta juosta po tempimo lieka pažymėta.
-- **Juostos kraštas** keičia tik pradžią arba pabaigą ir pritraukiamas prie artimiausios ribos:
-  kadencijos, mėnesio pradžios (1 d.), šiandienos arba gretimo to paties žmogaus laikotarpio.
-  Neterminuoto laikotarpio pabaigą rasi prie rodyklės.
-- **Alt** – be pritraukimo, tikslia diena. **Ctrl (⌘)** – tempti visus pažymėtus kartu.
-- **Esc** – atšaukti tempimą.
+- **Visa juosta** slenka mėnesiais, o **mėnesio diena išlieka** (gegužės 18 d., patempta dviem
+  mėnesiais, tampa liepos 18 d.).
+- **Juostos kraštas** keičia pradžią arba pabaigą ir pritraukiamas prie artimiausios ribos
+  (kadencijos, mėnesio 1 d., šiandienos ar gretimo to paties žmogaus laikotarpio).
+- **Alt** – be pritraukimo, tikslia diena; **Ctrl (⌘)** – tempti visus pažymėtus kartu.
 
 ### Pažymėtas įrašas
 

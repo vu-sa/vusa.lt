@@ -41,12 +41,12 @@ it('opens a duty with its current and past members', function (): void {
 });
 
 it('opens a member with the duties they hold and held', function (): void {
-    $member = User::query()->where('name', 'Mantas Jonaitis')->firstOrFail();
+    $member = User::query()->where('name', DocsSeeder::TIMELINE_MEMBER_NAME)->firstOrFail();
 
     $page = loginAsAdmin($this->coordinator, "/mano/users/{$member->id}");
     waitForInertiaRender($page, '[data-slot=record-title]');
 
-    $page->assertSee('Mantas Jonaitis');
+    $page->assertSee(DocsSeeder::TIMELINE_MEMBER_NAME);
     expectOrganizationRecordFits($page);
 
     $page->resize(1440, 1000);
@@ -61,7 +61,7 @@ it('opens a form with its registrations', function (): void {
     $page = loginAsAdmin($this->coordinator, "/mano/forms/{$form->id}");
     waitForInertiaRender($page, '[data-slot=record-title]');
 
-    $page->assertSee('Karolina Jankauskaitė');
+    $page->assertSee(DocsSeeder::FORM_RESPONDENT_NAME);
     expectOrganizationRecordFits($page);
 
     $page->resize(1440, 1000);

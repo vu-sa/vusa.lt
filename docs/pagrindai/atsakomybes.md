@@ -18,38 +18,36 @@ tests:
 
 **Pareigybė turi atsakomybes; atsakomybė lemia, ką darai, ką matai platformoje ir kas tave randa.**
 
-Atsakomybė nusako pareigybės darbą (pvz., „Komunikacija“, „Organizacijos valdymas“) ir kartu
-suteikia tam darbui reikalingas [teises](/pagrindai/teises). Pasikeitus žmogui, atsakomybė lieka
-pareigybei. Atsakomybės kuriamos ir jų teisės nustatomos skiltyje
-[Atsakomybės ir leidimai](/sistema/roles-ir-leidimai).
+Atsakomybė nusako pareigybės darbą (pvz., „Komunikacija“, „Organizacijos valdymas“) ir suteikia tam
+reikalingas [teises](/pagrindai/teises). Pasikeitus žmogui, atsakomybė lieka pareigybei. Pačios
+atsakomybės ir jų teisės tvarkomos skiltyje [Atsakomybės ir leidimai](/sistema/roles-ir-leidimai).
+
+<DocScreenshot name="duty-responsibilities" alt="Pareigybės skirtukas „Atsakomybės“: tiesioginės ir per tipą gautos atsakomybės" caption="Pareigybės skirtuke „Atsakomybės“ matyti tiesiogiai ir per tipą ar instituciją gautos atsakomybės." />
 
 <ChangelogNote date="2026-10-19" title="Rolės ir atsakomybės sujungtos">
 
 Atskirų rolių nebėra: kiekviena buvusi rolė tapo atsakomybe su tomis pačiomis teisėmis. Pareigybės
-skirtuke **Atsakomybės** matyti visos jos atsakomybės, ir tos, kurias ji gauna per tipą ar
-instituciją.
+skirtuke **Atsakomybės** matyti visos jos atsakomybės – ir gautos per tipą ar instituciją.
 
 </ChangelogNote>
 
 ## Kaip tai veikia
 
-Atsakomybės aprašymas rodomas pareigybės skirtuke **Atsakomybės** ir tavo pareigų sąraše.
-
 ### Iš kur pareigybė gauna atsakomybes
 
 1. **Tiesiogiai** – suteikta pačiai pareigybei.
-2. **Per pareigybės tipą** – pvz., tipas „Studentų atstovai“ suteikia studentų atstovavimą.
-3. **Per instituciją** – retai, kai ją turi gauti kiekviena institucijos pareigybė.
+2. **Per pareigybės tipą** – gauna visos to tipo ir jo potipių pareigybės (pvz., tipas „Studentų
+   atstovai“). Nuėmus tipą atsakomybė nuimama, nebent suteikta ir tiesiogiai. Tipą gali priskirti
+   tik deleguotą teisę turintis koordinatorius arba superadministratorius.
+3. **Per instituciją** – retai, kai ją turi gauti kiekviena institucijos pareigybė (pvz., Centrinis
+   biuras).
 
 ### Savo padalinys {#savo-padalinys}
 
 Kai paskirčiai reikia nurodyti padalinį, tipui suteiktą atsakomybę galima susieti su apimtimi
-**Savo padalinys**: kiekviena pareigybė atsakinga už savo institucijos padalinį. Pvz.,
-tipui „Žmogiškųjų išteklių koordinatorius“ suteikta narių registracija su šia apimtimi kiekvieno
-padalinio registracijas siunčia tik to padalinio koordinatoriui. Pasirinkus konkretų padalinį, jo
-registracijas gautų visų padalinių to tipo pareigybės.
-
-Institucijai suteikta atsakomybė visada apima tos institucijos padalinį, todėl jo rinktis nereikia.
+**Savo padalinys**: tada kiekviena pareigybė atsakinga tik už savo institucijos padalinį (pvz.,
+kiekvieno padalinio žmogiškųjų išteklių koordinatorius gauna tik savo padalinio registracijas).
+Institucijai suteikta atsakomybė visada apima tos institucijos padalinį.
 
 <ChangelogNote date="2026-10-21" title="Apimtis „Savo padalinys“">
 
@@ -59,53 +57,45 @@ Tipui suteikiant atsakomybę su paskirtimi, galima rinktis apimtį „Savo padal
 
 ### Sistemos paskirtys {#paskirtys}
 
-Kelios atsakomybės dar nurodo sistemai, ką rasti:
+Kelios atsakomybės papildomai nurodo sistemai, kam siųsti užduotis, registracijas ar pranešimus:
 
 | Paskirtis | Ką lemia |
 |---|---|
-| Studentų atstovavimas | Kas laikomas studentų atstovu: rodomas posėdžiuose, gauna užduotis, kai institucija neturi sekretoriaus, ir veiklos užklausas. |
+| Studentų atstovavimas | Kas laikomas studentų atstovu: rodomas posėdžiuose, gauna užduotis (kai nėra sekretoriaus) ir veiklos užklausas. |
 | Studentų atstovų koordinavimas | Į ką kreipiasi VU organų studentų atstovai, kas gauna jų registracijas ir posėdžių pranešimus. |
 | Narių registracija | Kas gauna ir mato naujų narių registracijas savo padalinyje. |
-| Rezervacijų administravimas | Kas rodomas kaip dabartinis išteklių kontaktas ir gauna padalinio rezervacijų peržiūras bei jų priminimus. |
+| Rezervacijų administravimas | Kas rodomas kaip dabartinis išteklių kontaktas ir gauna padalinio rezervacijų peržiūras bei priminimus. |
 
 Kuri atsakomybė atlieka kurią paskirtį, nustatoma
 [Sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys). Plati prieiga (pvz., „Organizacijos
-valdymas“) nepadaro nario nei koordinatoriumi, nei registracijų gavėju – tam reikia būtent tos
-paskirties atsakomybės.
+valdymas“) pati savaime nepadaro nario koordinatoriumi ar registracijų gavėju.
 
 ### Kaip nustatomas koordinatorius {#koordinatorius}
 
-Koordinavimo atsakomybė suteikiama nurodant, už ką pareigybė atsakinga: vieną **VU organą**, jo
-**tipą** arba visą **padalinį**. Ieškant koordinatoriaus pirmiausia tikrinamas organas, tada jo
-tipas ir aukštesni tipai, galiausiai padalinys. Artimesnis priskyrimas laimi; tame pačiame lygmenyje
-gali būti kelios atsakingos pareigybės. Tuščia artimesnė pareigybė vis tiek užima tą lygmenį, todėl
-kol ji neturi nario, koordinatorius nerodomas.
+Koordinavimo atsakomybė suteikiama nurodant vieną **VU organą**, jo **tipą** arba visą **padalinį**.
+Sistema ieško koordinatoriaus iš apačios į viršų: pirmiausia tikrina konkretų organą, tada jo tipą
+ir aukštesnius tipus, galiausiai padalinį. Artimesnis lygmuo laimi; jei artimesnė pareigybė šiuo
+metu tuščia, koordinatorius nerodomas.
 
-Institucijos puslapyje parašyta, iš kur parinktas matomas koordinatorius. **Organizacijos apžvalga**
-parodo padalinius, kuriuose niekas šiuo metu neina visam padaliniui koordinuoti priskirtų pareigų.
+Institucijos puslapyje nurodyta, iš kur parinktas matomas koordinatorius, o **Organizacijos
+apžvalga** parodo padalinius be dabar einamo bendro koordinatoriaus.
 
 ### Teisių trūkumai
 
-Paskirties pasirinkimas papildomų teisių neįrašo. Tačiau narių registracijos paskirtis leidžia
-skaityti nurodytų padalinių registracijas, o koordinavimo paskirtis – priskirtų institucijų atstovų
-registracijas ir tvarkyti jų veiklos žymas. Formų redagavimui reikia atskirų teisių.
-Rezervacijų administravimo paskirtis parenka kontaktus ir darbų gavėjus; sprendimų teisės lieka
-atskiros. Jei koordinavimo atsakomybę turinčiai pareigybei per jos
-atsakomybes trūksta teisių matyti ir redaguoti padalinio institucijas, posėdžius ar narius,
-pareigybės ir atsakomybės puslapiuose rodomas įspėjimas. Taip pat įspėjama, jei rezervacijų
-administravimo pareigybei trūksta rezervacijų peržiūros ar išteklių administravimo teisių.
+Paskirtis pati nesuteikia redagavimo teisių (tik narių registracijos ir koordinavimo paskirtys
+leidžia skaityti priskirtas registracijas bei tvarkyti atstovų registracijų veiklos žymas). Jei
+koordinavimo ar rezervacijų administravimo pareigybei trūksta tam darbui reikalingų teisių,
+pareigybės ir atsakomybės puslapiuose rodomas įspėjimas.
 
 ## Veiksmai
 
 Pareigybės puslapio skirtuke **Atsakomybės** spausk **Pridėti atsakomybę**, pasirink atsakomybę ir,
 jei ji turi paskirtį, nurodyk, už ką pareigybė atsakinga. **Pašalinti** nuima tiesiogiai suteiktą
-atsakomybę; per tipą ar instituciją gautą atsakomybę keisk atitinkamame tipe ar atsakomybės puslapyje.
+atsakomybę; per tipą ar instituciją gautą atsakomybę keisk atitinkamame tipe arba
+[Atsakomybėse ir leidimuose](/sistema/roles-ir-leidimai#atsakomybes-suteikimas).
 
 ## Kas ką gali {#teises}
 
 Pareigybę redaguojantis koordinatorius (pvz., **Komunikacijos koordinatorius**) gali suteikti tik
-tas atsakomybes, kurias turi pats, ir tik savo tvarkomos srities pareigybėms. Paskirties apimtį
-(padalinį ar organą) jis gali rinktis tik savo srityje; tipą – jei gali jį redaguoti. Atsakomybes
-valdantys administratoriai ir super administratorius gali suteikti bet kurią atsakomybę.
-
-Atsakomybės puslapio viršuje matyti, kiek skirtingų pareigybių ji pasiekia. Teisių, suteikimų ir žmonių skaičiai rodomi jų skirtukuose.
+tas atsakomybes, kurias turi pats, ir tik savo tvarkomos srities pareigybėms. Atsakomybes valdantys
+administratoriai ir superadministratorius gali suteikti bet kurią atsakomybę.

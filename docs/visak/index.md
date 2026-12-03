@@ -16,6 +16,8 @@ tests:
 dokumentai. Čia studentų atstovai fiksuoja, kas vyksta institucijose, kuriose jie atstovauja
 studentams, o koordinatoriai seka, kaip sekasi jų padaliniui.
 
+<DocScreenshot name="visak-overview" alt="ViSAK apžvalga: institucijų būklė, artimiausi posėdžiai ir posėdžių laiko juosta" caption="ViSAK apžvalga: tavo institucijos, artimiausi posėdžiai ir laiko juosta." href="/mano/dashboard/atstovavimas" />
+
 ## Pagrindinės sąvokos {#savokos}
 
 ### Institucijos rūšis {#institucijos-rusis}

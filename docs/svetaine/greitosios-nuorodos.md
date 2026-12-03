@@ -19,6 +19,8 @@ Greitosios nuorodos – po pagrindiniu svetainės meniu rodoma horizontali nuoro
 
 Skiltis pasiekiama adresu `/mano/quickLinks`.
 
+<DocScreenshot name="svetaine-quick-links" alt="Greitųjų nuorodų sąrašas su kalbos ir padalinio filtrais bei rikiavimo mygtuku" caption="Greitųjų nuorodų sąrašas su padalinio ir kalbos filtrais." href="/mano/quickLinks" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
@@ -36,13 +38,9 @@ Sukūrus greitąją nuorodą, atveriama jos redagavimo forma.
 
 - **Kiekvienas padalinys turi savo nuorodas:** pavyzdžiui, VU SA MIF greitosios nuorodos skiriasi nuo VU SA TSPMI ar bendrų VU SA nuorodų.
 - **Atskiras kalbų valdymas:** lietuviškai ir angliškai svetainės versijai nuorodos nustatomos visiškai atskirai. Tai leidžia tarptautiniams studentams pateikti būtent jiems aktualią informaciją anglų kalba.
-- **Svarbi nuoroda:** svarbios nuorodos gali būti išskirtos ryškesne spalva ar stiliumi.
+- **Svarbi nuoroda:** svarbios nuorodos svetainėje išskiriamos kaip pagrindinės.
 
-## Rodymas svetainėje {#rodymas}
-
-Nuorodas ir jų piktogramas svetainė pateikia kartu su puslapiu. Piktogramos pasirinkimo keisti nereikia. Jei piktograma dar nepalaikoma vietiniame rinkinyje, ji įkeliama atskirai; nuoroda veikia ir be jos.
-
-Angliškame puslapyje meniu vertimai paruošiami prieš jį parodant, taip pat kai esi prisijungęs. Padalinio logotipas pradedamas įkelti iš anksto, pagal dabartinį padalinį ir puslapio kalbą.
+<span id="rodymas"></span>
 
 ## Veiksmai
 

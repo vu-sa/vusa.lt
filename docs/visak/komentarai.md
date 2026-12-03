@@ -28,6 +28,8 @@ formose, rezervacijose, pagalbos užklausose ir Wiki straipsniuose (ten jis vadi
 Komentaras priskiriamas jį parašiusiam asmeniui, jo pareigoms ir įrašui, prie kurio jis paliktas. Diskusijose galima
 atsakyti į kitų komentarus, paminėti kolegas, pridėti nuotraukų, pradėti atskiras temas ir rengti greitas apklausas.
 
+<DocScreenshot name="visak-comments" narrow alt="Komentarų skydelis su komentarais, temomis, reakcijomis ir rašymo laukeliu" caption="Komentarų skydelyje galima rašyti komentarus, pradėti temas ir kurti apklausas." />
+
 ## Kaip tai veikia
 
 - **Prieiga**: komentarų matomumas priklauso nuo įrašo matomumo. Jei turi teisę matyti posėdį,
@@ -44,10 +46,8 @@ atsakyti į kitų komentarus, paminėti kolegas, pridėti nuotraukų, pradėti a
 - **Nuotraukos**: prie komentaro galima pridėti iki keturių nuotraukų; paspaudus jos atveriamos visu dydžiu.
 - **Paminėjimai (`@vardas`)**: komentare įvedus `@`, sistema pasiūlo su šiuo įrašu susijusius asmenis
   (pvz., institucijos narius, posėdžio dalyvius). Paminėtas narys gauna pranešimą pagal savo pranešimų nustatymus.
-- **Reakcijos**: kiekvieno komentaro kampe yra mygtukai **Patinka**, **Pridėti reakciją**, **Atsakyti** ir meniu **⋯**
-  (telefone jie rodomi po komentaru). Užvedus pelę ant **Pridėti reakciją**, atsiveria kitos reakcijos:
-  širdelė, sutinku, sveikinu, peržiūrėsiu, ačiū. Pasirinktos reakcijos rodomos po tekstu su skaičiumi; užvedus ant
-  jos matyti, kas reagavo, o paspaudus ji pridedama arba atšaukiama. Paspaudus **Atsakyti** dar kartą, atsakymo laukelis uždaromas.
+- **Reakcijos**: prie komentaro gali paspausti **Patinka** arba per **Pridėti reakciją** pasirinkti
+  kitą reakciją (paspaudus dar kartą ji atšaukiama).
 - **Apklausos**: komentare galima sukurti vieno ar kelių atsakymų apklausą, leidžiančią greitai
   surinkti kolegų nuomonę be atskiro posėdžio.
 - **Temos užbaigimas**: kai klausimas aptartas, temą galima užbaigti. Užbaigta tema pažymima žyma
@@ -73,37 +73,17 @@ pareigos prie vardo ir nuotraukos, o apklausa kuriama tiesiai laukelyje. Žymėj
 3. Įrašyk tekstą. Jei nori atkreipti konkretaus asmens dėmesį, įvesk `@` arba spausk **@** mygtuką apačioje ir pasirink vardą iš sąrašo.
    Apatinėje laukelio juostoje matysi, kas gaus pranešimą apie paminėjimą (redaguojant komentarą pranešimai iš naujo nesiunčiami).
 4. Nuotrauką pridėk paveikslėlio mygtuku arba įklijuok ją į laukelį.
-5. Jei turi kelias pareigas, laukelio viršuje esančiame **Kaip …** sąraše pasirink, kurios pareigos bus rodomos prie tavo vardo.
-   Sąraše yra ir ankstesnės pareigos su jų laikotarpiu – pvz., jei nori pasidalyti patirtimi iš buvusių pareigų.
-   Jei nieko nekeiti, siūlomos pareigos parenkamos taip:
-   1. pareigos, susijusios su komentuojamu įrašu (ta pati institucija, jos posėdis ar pati pareigybė);
-   2. kitu atveju – paskutinį kartą tavo pasirinktos pareigos;
-   3. kitu atveju – koordinatoriaus pareigos;
-   4. kitu atveju – pareigos svarbiausioje institucijoje (VU SA, Centrinis biuras, VU SA valdymo organai,
-      padalinių ir PKP institucijos), o esant lygiai – naujausios.
-
-   Ta pačia tvarka pareigos išdėstytos ir sąraše; ankstesnės pareigos rodomos pabaigoje ir pačios nesiūlomos.
-6. Spausk **Komentuoti**. **Ctrl/Cmd + Enter** taip pat išsiunčia komentarą.
-7. Norėdamas prisidėti prie gijos, po jos pagrindiniu komentaru paspausk **Atsakyti**. Parašęs tekstą,
-   spausk **Atsakyti** rašymo laukelyje – atsakymas atsiras toje pačioje gijoje. Tai veikia visose
-   aukščiau išvardytose įrašų skiltyse. Gijos atsakymai rodomi viename lygyje ir išlieka iš naujo atvėrus įrašą.
+5. Jei turi kelias pareigas, sąraše **Kaip …** pasirink, kurios bus rodomos prie tavo vardo (galima
+   rinktis ir ankstesnes pareigas). Pagal nutylėjimą parenkamos su įrašu susijusios arba paskutinį
+   kartą naudotos pareigos.
+6. Spausk **Komentuoti** (arba **Ctrl/Cmd + Enter**).
+7. Norėdamas atsakyti į giją, po pagrindiniu komentaru spausk **Atsakyti**.
 
 ### Teksto formatavimas {#formatavimas}
 
-Komentaruose, atsakymuose ir apklausos klausime galima paryškinti tekstą, rašyti kursyvu,
-pabraukti, perbraukti, pridėti nuorodą ir kurti ženklelių arba numeruotus sąrašus su įtraukomis.
-Formatavimas išlieka išsaugojus ir vėl atvėrus komentarą.
-
-1. Apatinėje laukelio juostoje paspausk **Formatavimas** (raidės T mygtukas) – virš teksto atsiras formatavimo juosta.
-   Pažymėk tekstą ir pasirink reikiamą mygtuką.
-2. Sąrašui pasirink ženklelių arba numeruotą sąrašą. Jį galima pradėti ir įvedus `- ` arba `1. `.
-3. Meniu **Daugiau parinkčių** rasi pabraukimą, perbraukimą, sąrašo įtraukas,
-   veiksmų atšaukimą, pakartojimą ir formatavimo išvalymą.
-4. Nuorodai pasirink grandinėlės mygtuką arba paspausk **Ctrl/Cmd + K** (juosta atsiveria pati). Įrašyk adresą;
-   nuorodą taip pat galima pakeisti ar pašalinti.
-
-**Enter** tęsia pastraipą ar sąrašą, **Shift + Enter** įterpia eilutės lūžį.
-Lentelės, antraštės ir failų priedai komentaruose nesiūlomi; nuotraukas galima pridėti.
+Apatinėje laukelio juostoje paspaudus **Formatavimas** galima paryškinti tekstą, rašyti kursyvu,
+pabraukti, perbraukti, pridėti nuorodą (**Ctrl/Cmd + K**) ir kurti sąrašus (`- ` arba `1. `).
+**Shift + Enter** įterpia eilutės lūžį. Lentelės, antraštės ir failų priedai komentaruose nesiūlomi.
 
 ### Temos pradėjimas {#temos}
 
@@ -131,9 +111,9 @@ Užbaigtą temą galima vėl atverti mygtuku **Atnaujinti temą**.
 - **Ištrinti komentarą**:
   - Savo komentarą gali ištrinti pats autorius.
   - Kito asmens komentarą gali ištrinti pagrindinio įrašo redaktorius arba moderatorius, turintis komentarų trynimo teisę.
-  - **Kas lieka ištrynus**: ištrinto komentaro tekstas, autorius, reakcijos ir paminėjimai panaikinami visam laikui,
-    o jo vietoje gijoje lieka pilka žyma **Komentaras ištrintas**. Taip atsakymai į jį nepraranda konteksto,
-    o diskusijos struktūra nesugriūva. Tokio komentaro atkurti negalima.
+  - **Kas lieka ištrynus**: ištrinto komentaro tekstas, autorius, reakcijos ir paminėjimai panaikinami
+    visam laikui, o jo vietoje gijoje lieka žyma **Komentaras ištrintas**, kad atsakymai neprarastų
+    konteksto. Tokio komentaro atkurti negalima.
 
 ## Kas ką gali {#teises}
 

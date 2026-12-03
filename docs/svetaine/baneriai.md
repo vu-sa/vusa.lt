@@ -18,6 +18,8 @@ Baneriai – grafiniai skydeliai su nuorodomis, viešos svetainės apačioje rod
 
 Skiltis pasiekiama adresu `/mano/banners`.
 
+<DocScreenshot name="svetaine-banners" alt="Banerių sąrašas su miniatiūromis, nuorodomis ir aktyvumo būsena" caption="Banerių sąrašas: miniatiūros, nuorodos ir aktyvumo būsena." href="/mano/banners" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
@@ -44,19 +46,16 @@ Kiekvienas baneris turi vieną iš dviejų būsenų:
 
 | Būsena | Reikšmė | Matomumas |
 |---|---|---|
-| **Aktyvus** (`active`) | Baneris įtrauktas į viešą karuselę. | Matomas viešoje svetainėje. |
-| **Neaktyvus** (`inactive`) | Baneris išsaugotas sistemoje, bet nerodomas lankytojams. | Matomas tik administravimo sąraše. |
+| **Aktyvus** | Baneris įtrauktas į viešą karuselę. | Matomas viešoje svetainėje. |
+| **Neaktyvus** | Baneris išsaugotas sistemoje, bet nerodomas lankytojams. | Matomas tik administravimo sąraše. |
 
 ## Veiksmai
 
 ### Banerių sąrašas {#sarasas}
 
-Banerių sąraše (`/mano/banners`) pateikiami visi pasiekiami baneriai, pirmiausia aktyvūs:
-
-- **Peržiūra užvedus:** miniatiūros rodomos iškart atvėrus sąrašą. Užvedus pelės žymeklį ant miniatiūros, iššokančiame lange parodomas didesnis paveikslėlis.
-- **Būsena:** sąraše rodoma, ar baneris aktyvus. Ji keičiama lentelės būsenos meniu arba banerio formoje.
-- **Filtrai ir paieška:** gali ieškoti banerių pagal pavadinimą arba filtruoti pagal aktyvumo būseną.
-- **Išorinė nuoroda:** sąrašo eilutėje rodoma nuoroda; paspaudęs piktogramą šalia gali tiesiogiai patikrinti, ar nuoroda veikia.
+Banerių sąraše (`/mano/banners`) pateikiami visi pasiekiami baneriai, pirmiausia aktyvūs. Būseną
+galima keisti tiesiai lentelėje arba banerio formoje, o sąrašą filtruoti pagal būseną ar ieškoti
+pagal pavadinimą. Eilutėje pateikta nuoroda leidžia patikrinti, ar adresas veikia.
 
 ### Naujo banerio kūrimas
 
@@ -99,4 +98,4 @@ Padalinio komunikacijos koordinatorius mato ir tvarko tik savo padalinio baneriu
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 - Sukūrus, pakeitus ar ištrynus banerį pranešimai ar el. laiškai naudotojams nesiunčiami.
-- **Automatinis talpyklos išvalymas:** kiekvieną kartą išsaugojus banerį arba pakeitus jo aktyvumo būseną, sistema automatiškai išvalo atitinkamo padalinio banerių talpyklą (`banners-{tenant_id}`). Pakeitimas viešoje svetainėje pasirodo be rankinio talpyklos atnaujinimo.
+- **Automatinis atnaujinimas:** išsaugojus banerį arba pakeitus jo aktyvumo būseną, pakeitimas viešoje svetainėje pasirodo iš karto.

@@ -107,12 +107,8 @@ jos problemos.
 ### Atsakingas asmuo {#atsakingas}
 
 **Atsakingas asmuo** – narys, kuris rūpinasi problemos sprendimu. Jį galima pasirinkti formoje
-(ieškoma pagal vardą, bent 2 simboliai). Sąrašo greitasis filtras **Man priskirtos** rodo
-problemas, kurių atsakingas asmuo esi tu.
-
-Rezultatai rodomi po paieškos lauku: prie vardo pateikiamas el. paštas, kai jis prieinamas,
-ir padaliniai. Rodyklėmis **↑ / ↓** galima pažymėti narį, o **Enter** jį pasirinkti.
-Pasirinktas narys rodomas atskirai; mygtuku **Pakeisti narį** pasirinkimas išvalomas.
+(ieškoma pagal vardą, bent 2 simboliai; pasirinkimą išvalo **Pakeisti narį**). Sąrašo greitasis
+filtras **Man priskirtos** rodo problemas, kurių atsakingas asmuo esi tu.
 
 ### Kas mato problemas
 
@@ -149,10 +145,8 @@ pavadinimą ar aprašymą. Susietą problemą atsieja mygtukas **Atsieti**.
 - Paieška ieško pavadinime ir aprašyme.
 - Greitieji filtrai: **Atviros ir vykdomos**, **Mano padalinio**, **Man priskirtos**, **Mano
   sukurtos**. **Mano padalinio** apima padalinius, kuriuose turi dabartinių arba būsimų pareigų.
-- Filtrai: būsena, kategorija, padalinys.
-- Pagal nutylėjimą atveriama lentelė; padalinys rodomas iškart po pavadinimo. Lentelėje ilgi pavadinimai rodomi keliomis eilutėmis. Įvykimo ir išsprendimo datos pagal nutylėjimą paslėptos; jas galima įjungti per **Stulpeliai**. Išsaugoti stulpelių pasirinkimai išlieka.
-- Rikiavimas pagal įvykio datą (naujausios arba seniausios).
-- Mygtukas **Redaguoti** prie problemos rodomas tik tada, kai tą problemą gali redaguoti.
+- Filtrai: būsena, kategorija, padalinys. Įvykimo ir išsprendimo datos įjungiamos meniu
+  **Stulpeliai**; rikiuojama pagal įvykio datą.
 
 ### Ištrinti ir atkurti
 

@@ -13,6 +13,8 @@ Darbo sritis **Wiki** – VU SA žinių bazė: kas yra kas VU SA ir universitete
 santrumpos, kokie dokumentai svarbūs ir kaip visa tai susiję. Sritis rodoma **visiems** naudotojams,
 o tai, kas svarbiausia būtent tau, iškeliama pagal tavo pareigas.
 
+<DocScreenshot name="wiki-home" alt="Wiki pradžios puslapis su paieška, svarbiausiais įrašais ir skyriais" caption="Wiki pradžia: paieška, tau svarbiausi įrašai ir temų skyriai." href="/mano/knowledge" />
+
 <ChangelogNote date="2026-11-13" title="Wiki">
 
 Žinių bazė tapo Wiki: sąvokos ir medžiaga sujungtos į vienos rūšies įrašus, kurie vienas į

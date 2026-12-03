@@ -17,6 +17,8 @@ tests:
 
 Tipai ir kategorijos skirti institucijoms, pareigybėms, renginiams, ištekliams ir problemoms klasifikuoti bei valdyti. Skiltis pasiekiama adresu `/mano/types`.
 
+<DocScreenshot name="sistema-types" alt="Tipų ir kategorijų katalogas su penkiomis sritimis" caption="Tipų ir kategorijų skiltis jungia penkis klasifikavimo sąrašus." href="/mano/types" />
+
 ## Susitarimai {#susitarimai}
 
 - Institucijų ir pareigybių tipai yra atskiri sąrašai. Tipo rūšies redaguojant rekomenduojama nekeisti; sukuriamas tinkamos rūšies tipas ir su juo susiejami reikalingi įrašai.

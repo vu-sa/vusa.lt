@@ -198,11 +198,10 @@ pirmininkas pagal pareigas yra ir padalinio tarybos narys.
 
 ### Nebeveikiančios pareigybės, ankstesni pavadinimai ir pirmtakės {#istorija}
 
-Nebeveikianti pareigybė sąraše pažymėta ženklu prieš pavadinimą ir išblukinta, o atrinkti ją galima filtru **Būsena**.
-Turint teisę redaguoti konkrečią pareigybę, būsena keičiama peržiūros kortelėje arba formoje. Formoje naudojami tie patys
-žali ir pilki būsenų pasirinkimai; formos pakeitimas įsigalioja paspaudus **Išsaugoti**.
-Prieš pažymint pareigybę nebeveikiančia reikia užbaigti dabartinius ir atšaukti būsimus jos laikotarpius.
-Institucijos būsena rodoma atskira žyma **Nebeveikianti institucija** ir nekeičia pačios pareigybės būsenos.
+Nebeveikianti pareigybė atrenkama filtru **Būsena**, o turint redagavimo teisę jos būsena keičiama
+peržiūros kortelėje arba formoje (įsigalioja išsaugojus). Prieš pažymint pareigybę nebeveikiančia
+reikia užbaigti dabartinius ir atšaukti būsimus jos laikotarpius. Institucijos būsena rodoma
+atskira žyma **Nebeveikianti institucija** ir nekeičia pačios pareigybės būsenos.
 
 Pareigybės istorija neturėtų trūkinėti, net jei pareigybė keitėsi:
 
@@ -268,9 +267,7 @@ vienoje vietoje.
 Pareigybių sąraše (`/mano/duties`) pateikiamos visos pasiekiamos pareigybės, taip pat tos, kurias pats eini ar ėjai:
 
 - **Paieška**: galima ieškoti pagal pareigybės pavadinimą, el. paštą arba instituciją.
-- Ilgas pareigybės pavadinimas neišplečia lentelės už jos ribų; slenkant lentelę horizontaliai, veiksmų meniu lieka pasiekiamas.
-- **Atidaryti** rodomas eilutėje, o **Redaguoti** yra meniu **⋯**, jei pareigybę gali redaguoti.
-- Institucijos pavadinimas eilutėje ir lentelėje atveria institucijos puslapį, jei jį gali peržiūrėti; kitaip rodomas tik pavadinimas.
+- Institucijos pavadinimas atveria institucijos puslapį, jei jį gali peržiūrėti.
 - Stulpelis **Nariai** rodo, kiek žmonių pareigybę eina šiandien: pasibaigę ir dar neprasidėję pareigybės laikotarpiai neskaičiuojami. Kai dabartinių narių nėra, rodoma **Neužimta**. Pagal šį skaičių galima ir rikiuoti.
 - **Greitasis filtras „Neužimtos“**: vienu paspaudimu atrenka pareigybes, kurios šiuo metu neturi
   narių.
@@ -401,9 +398,8 @@ Redaguojant papildomai rodoma:
 - **Ankstesni pavadinimai** – išskleidžiamas sąrašas po pavadinimo lauku, su data „Naudotas iki“. Pakeitus
   pavadinimą, senasis pridedamas automatiškai (galiojęs iki vakar) ir pažymimas „Naujas“; jei tai buvo tik rašybos
   klaida, eilutę galima ištrinti.
-- Retesni laukai formoje nerodomi, kol jų neprireikia: formos apačioje esantys punktyriniai mygtukai
-  **Pridėti ankstesnį pavadinimą** ir **Leisti kitiems padaliniams skirti atstovus** atveria atitinkamą dalį.
-  Pašalinus visus padalinius (**Nebeleisti kitiems padaliniams skirti atstovų**), dalis vėl paslepiama.
+- **Pridėti ankstesnį pavadinimą** ir **Leisti kitiems padaliniams skirti atstovus** formos
+  apačioje atveria atitinkamas skiltis.
 
 ### Pareigybių sujungimas {#sujungimas}
 

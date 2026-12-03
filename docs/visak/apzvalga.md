@@ -31,7 +31,7 @@ atsako į klausimą: *kurioms mano institucijoms reikia dėmesio ir kada kitas p
 **asmeninis**: kiekvienas mato savo institucijas, savo posėdžius ir savo užduotis, nepriklausomai
 nuo rolės. Viso padalinio vaizdas yra [Padalinių apžvalgoje](/visak/padaliniai).
 
-<DocScreenshot name="visak-overview" alt="ViSAK apžvalga: skaičiai, institucijos, kurioms reikia dėmesio, artimiausi posėdžiai ir laiko juosta" caption="Atstovės apžvalga: vienai institucijai trūksta veiklos, o du posėdžiai laukia užpildymo." href="/mano/dashboard/atstovavimas" />
+<DocScreenshot name="visak-overview-annotated" alt="ViSAK apžvalga su pažymėtomis dalimis: tavo institucijos, artimiausi posėdžiai, tavo koordinatorius ir posėdžių laiko juosta" caption="(1) Tavo institucijos, (2) Artimiausi posėdžiai, (3) Tavo koordinatorius, (4) Posėdžių laiko juosta." href="/mano/dashboard/atstovavimas" />
 
 ## Kaip tai veikia
 
@@ -87,19 +87,11 @@ terminas**. Jos rikiuojamos būtent tokia tvarka.
 
 ## Veiksmai
 
-### Skaičiai
-
-Viršuje rodomi penki skaičiai. Kiekvienas yra nuoroda į atitinkamą sąrašą:
-
-| Skaičius | Ką skaičiuoja | Kur veda |
-|---|---|---|
-| **Vėluoja** | Tavo institucijos, kurios vėluoja | Institucijų sąrašas |
-| **Artėja terminas** | Tavo institucijos, kurioms artėja terminas | Institucijų sąrašas |
-| **Pranešimo laikotarpis baigėsi** | Institucijos, kurių pranešimas neseniai baigėsi | Institucijų sąrašas |
-| **Neužpildyti posėdžiai** | Tavo institucijų posėdžiai, kurių darbotvarkėje yra neužpildytų klausimų | Posėdžių sąrašas |
-| **Atviros užduotys** | Tavo neatliktos užduotys | [Mano → Užduotys](/mano/uzduotys) |
+<span id="skaiciai"></span>
 
 ### Tavo institucijos
+
+<DocScreenshot name="visak-overview-institutions" narrow alt="Skiltis „Tavo institucijos“ su institucijų būsenomis ir mygtuku „Fiksuoti veiklą“" caption="Iki trijų svarbiausių tavo institucijų ir nuoroda „Visos institucijos“." />
 
 Čia visada rodomos iki **trijų** tavo institucijų, surikiuotų pagal svarbą: pirmiausia atskaitomos
 institucijos, kurioms reikia dėmesio (**Vėluoja**, **Nėra veiklos**, **Artėja terminas**), tada kitos
@@ -122,13 +114,17 @@ Apžvalga nebepaslepia tvarkingų ar neatskaitomų tavo institucijų: rodomos ik
 
 ### Artimiausi posėdžiai
 
+<DocScreenshot name="visak-overview-meetings" narrow alt="Skiltis „Artimiausi posėdžiai“ su artėjančiais posėdžiais ir nuoroda „Rodyti visus“" caption="Artimiausi tavo ir sekamų institucijų posėdžiai." />
+
 Tavo institucijų ir sekamų institucijų posėdžiai **nuo šiandienos pradžios
 iki dviejų mėnesių į priekį**, artimiausi pirmiausia. Rodomi trys, o kitus atveria **Rodyti visus**.
 Sekamos institucijos posėdis pažymėtas **Seki**.
 
 ### Tavo koordinatorius {#tavo-koordinatorius}
 
-Šalia rodomas tavo [koordinatorius](/visak/#koordinatorius) ir mygtukas parašyti jam laišką. Jis
+<DocScreenshot name="visak-overview-coordinator" narrow alt="Skiltis „Tavo koordinatorius“ su koordinatoriaus kontaktais ir mygtuku parašyti laišką" caption="Koordinatorius rodomas, jei eini pareigas bent viename VU organe." />
+
+Čia rodomas tavo [koordinatorius](/visak/#koordinatorius) ir mygtukas parašyti jam laišką. Jis
 rodomas tik jei eini pareigas bent viename **VU organe**. Jei tavo VU organai yra keliuose
 padaliniuose, rodomas kiekvieno padalinio koordinatorius ir kurias tavo institucijas jis kuruoja
 (VU SA dariniai į šį sąrašą neįtraukiami). Laiškas rašomas koordinatoriaus pareigybės el. paštu, o
@@ -137,6 +133,8 @@ koordinatoriaus](/pagrindai/atsakomybes), kortelė nerodoma. Pats sau
 koordinatoriumi niekas nerodomas.
 
 ### Posėdžių laiko juosta
+
+<DocScreenshot name="visak-overview-timeline" alt="Tavo institucijų posėdžių laiko juosta su filtrais, grupavimu ir posėdžių taškais" caption="Posėdžių laiko juosta didesniame ekrane; telefone siūloma nuoroda į posėdžių sąrašą." />
 
 Didesniame ekrane rodoma tavo institucijų posėdžių laiko juosta. Telefone vietoj jos siūloma nuoroda
 į posėdžių sąrašą. **Filtruose** galima, pavyzdžiui, parodyti **susijusias institucijas**.

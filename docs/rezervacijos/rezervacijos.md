@@ -170,7 +170,7 @@ Rezervacijos puslapyje (`/mano/reservations/{id}`) svarbiausia informacija patei
 
 - **Kam reikia?** – rezervacijos aprašymas matomas iškart virš išteklių sąrašo.
 - **Ištekliai pagal padalinį** – kiekvieno padalinio grupės viršuje vieną kartą rodomi **Atsakingi** su nuotraukomis ir, kai aktualu, bendras padalinio veiksmas (pvz., **Tvirtinti**, **Išduoti**, **Grąžinti**).
-- **Kiekvieno ištekliaus eiga** – 4 žingsnių juosta (pateikta → rezervuota → paskolinta → grąžinta) su būsenų piktogramomis, paaiškinimais užvedus ar bakstelėjus ir paryškinta dabartine būsena. Atskiras laikotarpis rodomas tik tada, kai jis skiriasi nuo visos rezervacijos laikotarpio; sprendimų istorija išskleidžiama čia pat prie ištekliaus.
+- **Kiekvieno ištekliaus eiga** – 4 žingsnių juosta (pateikta → rezervuota → paskolinta → grąžinta). Atskiras laikotarpis rodomas tik tada, kai jis skiriasi nuo visos rezervacijos laikotarpio; sprendimų istorija išskleidžiama prie ištekliaus.
 - **Informacija** – šoniniame skydelyje rodomas bendras laikotarpis, pateikimo data ir **Rezervacijos dalyviai** su el. paštu bei telefono numeriu. Išteklių pridėjimas ar redagavimas ir dalyvių pridėjimas atveriami šoniniame lange.
 - **Įspėjimai** – jei rezervacijos laikas pasibaigęs, o dalis išteklių neuždaryti, puslapio viršuje rodomas vienas bendras vėlavimo pranešimas.
 

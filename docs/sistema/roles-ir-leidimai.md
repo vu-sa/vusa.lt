@@ -22,8 +22,11 @@ tests:
 # Atsakomybės ir leidimai
 
 Darbo srities **Sistema** skiltys **Atsakomybės** (`/mano/responsibilities`) ir **Leidimai**
-(`/mano/permissions`) nusako, ką pareigybės daro ir ką dėl to gali platformoje. Kaip veikia
-teisės ir bazinė nario prieiga, aprašyta [Teisėse](/pagrindai/teises).
+(`/mano/permissions`) skirtos atsakomybėms kurti ir jų teisėms nustatyti. Kaip veikia teisės ir
+bazinė nario prieiga, aprašyta [Teisėse](/pagrindai/teises), o kaip atsakomybės ir sistemos
+paskirtys priskiriamos pareigybėms – [Atsakomybėse](/pagrindai/atsakomybes).
+
+<DocScreenshot name="sistema-responsibilities" alt="Atsakomybių sąrašas su sistemos paskirtimis, teisių ir pareigybių skaičiais" caption="Atsakomybių sąrašas: čia kuriamos atsakomybės ir nustatomi jų leidimai." href="/mano/responsibilities" />
 
 <ChangelogNote date="2026-10-19" title="Rolės tapo atsakomybėmis">
 
@@ -41,27 +44,16 @@ Atsakomybę pavadink pagal darbą, o ne pagal žmogų: „Komunikacija“, „Or
 
 ## Kaip tai veikia
 
-- **Atsakomybė** nusako, ką pareigybė daro, ir kartu suteikia tam darbui reikalingas teises.
-  Visi pareigybę einantys nariai gauna jos atsakomybių teises.
 - **Leidimas** yra viena teisė, pvz., redaguoti padalinio naujienas. Leidimų sąrašą sudaro sistema.
-- **Sistemos paskirtis**: kelios atsakomybės (studentų atstovavimas, studentų atstovų koordinavimas,
-  narių registracija) dar ir nurodo sistemai, ką rasti – kam siųsti užduotis, registracijas ar
-  pranešimus. Kuri atsakomybė atlieka kurią paskirtį, nustatoma
-  [Sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys). Dauguma atsakomybių paskirties
-  neturi ir sąraše žymimos **Prieiga**.
-- **Kam suteikiama**: atsakomybė suteikiama
-  1. pareigybei – dažniausias atvejis;
-  2. [pareigybės tipui](/sistema/tipai#pareigybes-tipo-atsakomybes) – ją gauna kiekviena to tipo
-     ir jo potipių pareigybė; tokia atsakomybė negali turėti leidimų „Visur“ ir „Trinti negrįžtamai“;
-  3. institucijai – retas atvejis, kai ją turi gauti kiekviena institucijos pareigybė (pvz., visi
-     Centrinio biuro nariai).
+- Atsakomybės be [sistemos paskirties](/pagrindai/atsakomybes#paskirtys) sąraše žymimos **Prieiga**.
+- [Pareigybės tipui](/sistema/tipai#pareigybes-tipo-atsakomybes) suteikta atsakomybė negali turėti
+  leidimų **Visur** ir **Trinti negrįžtamai**.
 
 <span id="roles-tipu-leidimai"></span>
 
 ::: info Atsakomybės bendros, teisės – su apimtimis
-Atsakomybės bendros visai platformai, bet kiekvienai teisei nustatoma apimtis: **Savo** (tik su
-tavimi susiję įrašai), **Padalinyje** arba **Visur**. Fakulteto komunikacijos pareigybė gali
-redaguoti tik savo padalinio naujienas, o Centrinio biuro – visų padalinių.
+Atsakomybės bendros visai platformai, o kiekvienai teisei nustatoma apimtis: **Savo**,
+**Padalinyje** arba **Visur**.
 :::
 
 ## Veiksmai
@@ -69,47 +61,32 @@ redaguoti tik savo padalinio naujienas, o Centrinio biuro – visų padalinių.
 ### Atsakomybių sąrašas (`/mano/responsibilities`)
 
 Sąraše matyti kiekvienos atsakomybės aprašymas, sistemos paskirtis, teisių, pareigybių ir dabar ją
-turinčių žmonių skaičius. Pagal nutylėjimą pirmiau rodomos atsakomybės su paskirtimi. Sąraše yra ir
-**Super Admin** – jį galima atverti ir pamatyti, kas yra superadministratoriai, bet ne keisti.
+turinčių žmonių skaičius (pirmiau rodomos atsakomybės su paskirtimi). **Super Admin** galima
+atverti ir peržiūrėti superadministratorius, bet ne keisti.
 
 ### Naujos atsakomybės kūrimas
 
 1. Sąrašo viršuje paspausk **Nauja atsakomybė**.
-2. Įrašyk pavadinimą lietuviškai (angliškas nebūtinas) ir trumpą aprašymą. Aprašymą matys žmonės, turintys šią atsakomybę.
-3. Išsaugok. Atsivėrusiame atsakomybės puslapyje nustatyk teises ir kam ji suteikiama.
+2. Įrašyk pavadinimą lietuviškai (angliškas nebūtinas) ir trumpą aprašymą.
+3. Išsaugok ir atsivėrusiame puslapyje nustatyk teises bei kam atsakomybė suteikiama.
 
 ### Teisių nustatymas (skirtukas „Teisės“)
 
-Tinklelyje sritys sugrupuotos pagal darbo sritis (Pradžia, ViSAK, Rezervacijos, Svetainė,
-Organizacija, Sistema) ir išdėstytos tokia pat tvarka kaip meniu. Kiekvienam veiksmui – matyti,
-kurti, redaguoti, perkelti į šiukšlinę, trinti negrįžtamai – pasirink apimtį. Ištekliams be
-šiukšlinės veiksmas „Trinti negrįžtamai“ pažymėtas pastaba, kad ištrynimas iškart galutinis.
-Plačiame ekrane slenkant lentelę stulpelių antraštės lieka matomos po pagrindiniu meniu.
-Užraktu **Visi nariai** pažymėtus veiksmus pagal
-[bazinę prieigą](/pagrindai/teises#bazine-prieiga) jau turi kiekvienas narys; prie išteklių
-parašyta, ką galima be jokios atsakomybės. Tikslų peržiūra pažymėta **Piloto dalyviai**.
-Dalyvaujančių padalinių nariai mato visų į pilotą įtrauktų padalinių tikslus.
+Kiekvienam veiksmui (matyti, kurti, redaguoti, perkelti į šiukšlinę, trinti negrįžtamai) pasirink
+apimtį. Ištekliams be šiukšlinės **Trinti negrįžtamai** pašalina įrašą iš karto. Užraktu
+**Visi nariai** pažymėti veiksmai jau priklauso [bazinei prieigai](/pagrindai/teises#bazine-prieiga);
+tikslų peržiūra pažymėta **Piloto dalyviai**.
 
-Apimtis **Savo** siūloma tik ten, kur ji ką nors reiškia, ir tinklelyje vadinama pagal tai, ką apima:
+Apimtis **Savo** siūloma tik ten, kur ji turi prasmę:
 
 | Sritis | Ką apima „Savo“ |
 |---|---|
-| Posėdžiai | **Savo institucijų, visų kadencijų** – institucijų, kuriose yra atsakomybę suteikiančios pareigybės, posėdžiai |
+| Posėdžiai | **Savo institucijų, visų kadencijų** – leidžia redaguoti ir kitų laikotarpių savo institucijų posėdžius (be šios teisės redaguojami tik savo pareigų laikotarpio posėdžiai) |
 | Dokumentai | **Savo institucijų** – tų pačių institucijų dokumentai |
 | Pareigybės | **Savo pareigybių** – pačios atsakomybę suteikiančios pareigybės |
 
-**Pareigybių laikotarpiai** tinklelyje yra ViSAK. Laikotarpio redagavimą lemia teisė tvarkyti
-pareigybę ar jos narius. Padalinį, kurio kvotai priskiriama vieta, galima pasirinkti turint
-atskirą laikotarpių redagavimo teisę **Padalinyje** arba **Visur**.
-
-Kitur apimties **Savo** nėra. Užduotis, rezervacijas, kuriose dalyvauji, ir save matai ir tvarkai be jokios
-atsakomybės, o kitų žmonių įrašams reikia apimties **Padalinyje** arba **Visur**.
-
-Posėdžių apimtis **Savo institucijų, visų kadencijų** reiškia institucijas tų pareigybių, kurios suteikia
-šią teisę, o ne paties nario sukurtus posėdžius. Pasirinkus šią redagavimo apimtį, galima keisti
-**visus tų institucijų posėdžius**, įskaitant vykusius prieš pradedant eiti pareigas.
-Be papildomos teisės galima redaguoti tik posėdžius, kurių data patenka į **nario pareigų
-laikotarpį**; ši galimybė išlieka ir pareigoms pasibaigus. Posėdžių peržiūros apimties „Savo“ atskirai rinktis nebereikia.
+**Pareigybių laikotarpių** kvotos padalinį galima pasirinkti turint laikotarpių redagavimo teisę
+**Padalinyje** arba **Visur**.
 
 <ChangelogNote date="2026-10-21" title="Ką posėdžiams reiškia „Savo institucijų, visų kadencijų“">
 
@@ -118,48 +95,33 @@ redaguoti ir kitų laikotarpių posėdžius. Posėdžių kūrimas ir perkėlimas
 
 </ChangelogNote>
 
-Pakeitimai kaupiami ir apačioje rodoma, kiek teisių pridėsi ir atimsi. Visi pakeitimai įrašomi
-vienu **Išsaugoti** paspaudimu; **Atšaukti** grąžina išsaugotą būseną.
+Pakeitimai kaupiami ir įrašomi vienu **Išsaugoti** paspaudimu (**Atšaukti** grąžina išsaugotą būseną).
 
 ### Atsakomybės suteikimas (skirtukas „Kam suteikta“) {#atsakomybes-suteikimas}
 
-Skirtuke matyti pareigybės, pareigybių tipai ir institucijos, kurioms atsakomybė suteikta, su narių
-skaičiumi. Paspausk **Suteikti**, pasirink, kam, ir surask pareigybę, tipą ar instituciją.
-Atsakomybei su paskirtimi dar nurodoma, už ką pareigybė atsakinga – padalinį, institucijų tipą ar
-instituciją.
+Paspausk **Suteikti**, pasirink, kam (pareigybei, pareigybės tipui ar institucijai), ir nurodyk
+įrašą. Atsakomybei su paskirtimi dar nurodoma apimtis (padalinys, institucijų tipas ar institucija).
 
-Pareigybės tipui atsakomybės su leidimais „Visur“ ar „Trinti negrįžtamai“ suteikti negalima –
-lange rodomas paaiškinimas, kurie leidimai tam trukdo. Tokia atsakomybė suteikiama pareigybėms
-atskirai. Atsakomybei, kurią jau gauna tipai, šių leidimų pridėti taip pat negalima.
+Pareigybės tipui atsakomybės su leidimais **Visur** ar **Trinti negrįžtamai** suteikti negalima –
+tokiai atsakomybei šių leidimų pridėti taip pat neleidžiama, jei ją jau gauna tipai.
 
-Atsakomybę galima suteikti ir pareigybės puslapio skirtuke **Atsakomybės**. Ten matyti ir tos,
-kurias pareigybė gauna per tipą ar instituciją.
-
-Atsakomybės suteikiamos tik pareigybėms, tipams ir institucijoms. Tiesiogiai žmogui suteikta
-atsakomybė galiotų **visuose** padaliniuose, kuriuose jis eina bet kokias pareigas – pvz., FilF
-komunikacijos koordinatorius, kartu esantis Parlamento nariu, gautų ir VU SA komunikacijos teises –
-todėl tokie suteikimai pašalinti. Jei tokių vis dėlto atsirastų, jie rodomi grupėje **Naudotojai** su
-padaliniais, kuriuose galioja, ir superadministratorius gali juos **Atimti**. Super Admin atsakomybėje
-šioje grupėje matyti visi superadministratoriai.
+Tiesiogiai žmogui atsakomybės nebesuteikiamos, nes galiotų visuose jo padaliniuose. Jei tokių
+senų suteikimų liko, jie rodomi grupėje **Naudotojai** ir superadministratorius gali juos **Atimti**.
 
 ### Žmonės ir delegavimas
 
 - **Žmonės** rodo, kas dabar eina pareigybes su šia atsakomybe.
-- **Delegavimas** nustato, kokius pareigybių tipus šios atsakomybės nariai gali priskirti
-  ar pašalinti pareigybės formoje ir tipo puslapyje. Reikia ir teisės redaguoti konkrečią
-  pareigybę; vien tipo redagavimo teisės neužtenka. Delegavimas galioja per šiuo metu einamas
-  pareigas. Koordinatorius neprivalo pats turėti tipui suteikiamų atsakomybių – pavyzdžiui,
-  studentų atstovų koordinatorius gali priskirti studentų atstovo tipą.
+- **Delegavimas** nustato, kokius pareigybių tipus šios atsakomybės nariai gali priskirti ar
+  pašalinti pareigybės formoje ir tipo puslapyje (papildomai reikia teisės redaguoti pačią
+  pareigybę). Koordinatorius neprivalo pats turėti tipui suteikiamų atsakomybių.
 
-Tipo puslapyje suteikimai tik rodomi, su nuorodomis į jų atsakomybes. Tipui suteikti atsakomybę
-ar ją pašalinti galima atsakomybės puslapio skirtuke **Kam suteikta**, nurodant paskirčiai
-reikalingą aprėptį. Esami suteikimai be tinkamos aprėpties pažymimi; jų duomenys automatiškai nekeičiami.
+Tipui suteikti ar pašalinti atsakomybę galima tik čia, skirtuke **Kam suteikta** (tipo puslapyje
+suteikimai tik rodomi).
 
 ### Pakeitimų istorija
 
-Atsakomybės puslapio istorijoje matyti, kas ir kada pakeitė pavadinimą ar aprašymą, kokias teises
-pridėjo ar pašalino, kam atsakomybę suteikė ar atėmė ir kokius priskiriamus pareigybių tipus pakeitė.
-Istorija pildoma nuo šio pakeitimo; senesnių keitimų joje nėra.
+Istorijoje matyti, kas ir kada pakeitė pavadinimą, aprašymą, teises, suteikimus ar deleguojamus
+pareigybių tipus.
 
 ### Atsakomybės trynimas
 
@@ -169,35 +131,25 @@ atsakomybės, kuri atlieka sistemos paskirtį arba pagal kurią sudaroma
 
 ### Leidimų sąrašas (`/mano/permissions`)
 
-Skiltis informacinė: leidimai generuojami sistemos kode ir rankiniu būdu nekuriami.
+Informacinė skiltis: leidimai apibrėžti sistemoje ir rankiniu būdu nekuriami.
 
 ## Kas ką gali {#teises}
 
 | Veiksmas | Pareigybę redaguojantis koordinatorius | Atsakomybes valdantis administratorius | Superadministratorius |
 |---|---|---|---|
-| Matyti atsakomybių ir leidimų skiltis | – | ✓ | ✓ |
-| Kurti, redaguoti ir trinti atsakomybes | – | ✓ | ✓ |
-| Keisti atsakomybės teises | – | ✓ | ✓ |
+| Matyti, kurti, redaguoti ir trinti atsakomybes | – | ✓ | ✓ |
 | Suteikti atsakomybę pareigybei, tipui ar institucijai | Tik turimas pats, savo padalinio pareigybei | ✓ | ✓ |
 | Nustatyti sistemos paskirtis | – | Jei gali keisti nustatymus | ✓ |
 | Atimti tiesiogiai naudotojui suteiktą atsakomybę | – | – | ✓ |
 
-Pareigybę redaguojantis koordinatorius (pvz., „Komunikacijos koordinatorius“) pareigybės puslapyje
-gali suteikti tik tas atsakomybes, kurias turi pats. Taip niekas negali suteikti daugiau teisių,
-nei turi.
-
 ::: warning Superadministratoriaus apsauga
-**Super Admin** keisti, trinti ar suteikti pareigybei negalima. Superadministratorius turi visą
-prieigą nepriklausomai nuo teisių tinklelio. Superadministratoriumi narį padaro kitas
-superadministratorius – [nario puslapio](/organizacija/nariai) skiltyje **Prieiga**.
+**Super Admin** keisti, trinti ar suteikti pareigybei negalima. Superadministratoriumi narį padaro
+kitas superadministratorius – [nario puslapio](/organizacija/nariai) skiltyje **Prieiga**.
 :::
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-- **Prieiga atnaujinama iš karto**: suteikus ar atėmus atsakomybę, pakeitus jos teises ar pareigybės
-  tipą, atnaujinama nariams prieiga ir meniu.
-- **Pagal tipą ir instituciją**: pareigybei gavus tipą (ar jo potipį) ar perėjus į instituciją,
-  kuriai atsakomybė suteikta, ji gauna atsakomybę; netekus – jos netenka. Ištrinta pareigybė per tipą ar instituciją
-  atsakomybių nebegauna.
-- **Teisių trūkumai**: jei atsakomybę su paskirtimi turinčiai pareigybei trūksta tam darbui
-  reikalingų teisių, atsakomybės ir pareigybės puslapiuose rodomas įspėjimas.
+- **Prieiga atnaujinama iš karto**: pakeitus atsakomybės teises, suteikimus ar pareigybės tipą,
+  narių prieiga pasikeičia nuo kito puslapio atvėrimo.
+- **Pagal tipą ir instituciją**: pareigybei gavus ar netekus tipo (ar potipio) arba pakeitus
+  instituciją, atsakomybės pritaikomos automatiškai. Ištrinta pareigybė jų nebegauna.

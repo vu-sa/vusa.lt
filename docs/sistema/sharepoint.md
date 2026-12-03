@@ -18,6 +18,8 @@ valdytojai nuspręstų, kurie rodomi vusa.lt – žr. [Dokumentai](/visak/dokume
 galima pasirinkti ir SharePoint lange (**Pasirinkti iš SharePoint**); jam reikia https ir VU SA
 „Microsoft“ paskyros.
 
+<DocScreenshot name="visak-documents" alt="Dokumentų archyvas su SharePoint failais ir jų būsenomis" caption="SharePoint „Dokumentų sistemos“ failai tvarkomi Dokumentų archyve." href="/mano/documents" />
+
 ## Susitarimai {#susitarimai}
 
 - Netrink ir nepervadink šakninių aplankų (`General`, `Padaliniai`, padalinių santrumpų), nes

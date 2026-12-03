@@ -84,8 +84,9 @@ Apžvalgos peržiūros data nepatvirtina visų jos nuorodomis pasiekiamų puslap
 - Palygink žingsnius su dabartine sąsaja, roles su seeders, policies ir rolių testais.
 - Atskirai įvardyk sistemos patikras, siūlomas reikšmes ir organizacinius susitarimus.
 - Patikrink statusą, įrodymų apimtį, nuorodas ir išsaugotus antraščių inkarus.
+- Ekrano nuotraukoms naudok `DocsSeeder` (arba išgalvotus fantastinius `@hogvartsas.test` duomenis, o ne tikrus asmenvardžius, VU padalinius ar Faker vardus), kad nuotraukos neatrodytų kaip asmens duomenys.
 - Paleisk `./vendor/bin/sail artisan test --compact tests/Feature/Docs/DocTestCitationsTest.php`.
-- Sukurk PDF su `./vendor/bin/sail npm run docs:pdf`, tada svetainę su `./vendor/bin/sail npm run docs:build`.
+- Sukurk PDF kompiuteryje su `npm run docs:pdf` (reikia `typst` ir Node ≥ 22.18), tada svetainę su `./vendor/bin/sail npm run docs:build`.
 - Pakeitęs maketą patikrink 390, 820, 1180 ir 1440 px, abi temas, klaviatūrą ir lietimą.
 
 Parengtį nurodo `doc_status`.

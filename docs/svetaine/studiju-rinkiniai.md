@@ -14,6 +14,8 @@ Studijų rinkiniai skirti individualiųjų studijų (arba gretutinių / pasirenk
 
 Skiltis pasiekiama adresu `/mano/studySets`.
 
+<DocScreenshot name="svetaine-study-sets" alt="Studijų rinkinių sąrašas su pavadinimais, padaliniais ir matomumo būsena" caption="Studijų rinkinių sąrašas Mano VU SA." href="/mano/studySets" />
+
 ## Kaip tai veikia
 
 Sukūrus studijų rinkinį, atveriama jo redagavimo forma su dalykais ir atsiliepimais.
@@ -21,8 +23,8 @@ Sukūrus studijų rinkinį, atveriama jo redagavimo forma su dalykais ir atsilie
 - **Viešas puslapis:** paskelbti ir matomi rinkiniai rodomi viešoje svetainėje adresu `/ind-komplektai`, taip pat atitinkamo padalinio subdomene (pvz., `mif.vusa.lt/ind-komplektai`).
 - **Rinkinio struktūra:** kiekvienas studijų rinkinys susideda iš:
   - **Bendrosios informacijos:** pavadinimo, aprašymo, rodymo eiliškumo ir matomumo jungiklio.
-  - **Studijų dalykų sąrašo (`StudySetCourse`):** komplektui priklausančių dalykų pavadinimų, oficialių studijų kodų ir rikiavimo tvarkos.
-  - **Dalykų atsiliepimų (`LecturerReview`):** prie konkrečių dalykų pridedamų studentų atsiliepimų apie dėstytojus, atsiskaitymų tvarką ar studijų eigą.
+  - **Studijų dalykų sąrašo:** komplektui priklausančių dalykų pavadinimų, studijų kodų ir rikiavimo tvarkos.
+  - **Dalykų atsiliepimų:** prie konkrečių dalykų pridedamų studentų atsiliepimų apie dėstytojus, atsiskaitymų tvarką ar studijų eigą.
 
 ## Veiksmai
 

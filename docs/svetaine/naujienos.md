@@ -50,7 +50,7 @@ Naujiena ir jos nuorodos tampa viešos tik atėjus paskelbimo laikui.
 
 Nuo įprastų [puslapių](/svetaine/puslapiai) naujienos skiriasi keliais esminiais bruožais:
 
-- **Paskelbimo laikas (`publish_time`):** Skelbdamas naujieną nurodyk datą ir valandą. Jei laikas ateityje, būsena bus **Suplanuota**. Iki to laiko naujieną gali peržiūrėti Mano VU SA, o svetainėje jos rasti ar atidaryti negalima.
+- **Paskelbimo laikas:** skelbdamas naujieną nurodyk datą ir valandą. Jei laikas ateityje, būsena bus **Suplanuota** – iki to laiko naujiena matoma tik Mano VU SA.
 - **Trumpas įvadas:** įvadiniame tekste leidžiama iki 200 matomų simbolių. Šis tekstas pateikiamas naujienų kortelėse, socialinių tinklų peržiūrose ir paieškos rezultatuose.
 - **Viršelis:** reprezentacinis vaizdas, rodomas sąrašuose ir straipsnio viršuje.
 - **Žymos:** teminės etiketės, leidžiančios naujienai atsidurti atitinkamuose [Temos puslapiuose](/svetaine/zymos#temos-puslapis).
@@ -61,9 +61,9 @@ Nuo įprastų [puslapių](/svetaine/puslapiai) naujienos skiriasi keliais esmini
 
 | Būsena | Reikšmė | Matomumas |
 |---|---|---|
-| **Juodraštis** (`draft`) | Straipsnis ruošiamas arba koreguojamas. | Matomas tik administravimo aplinkoje redaktoriams. |
+| **Juodraštis** | Straipsnis ruošiamas arba koreguojamas. | Matomas tik administravimo aplinkoje redaktoriams. |
 | **Suplanuota** | Naujiena paruošta paskelbti ateityje. | Vieša nuo nurodytos datos ir laiko. |
-| **Paskelbta** (`published`) | Paskelbimo laikas jau atėjo. | Pasiekiama visiems lankytojams. |
+| **Paskelbta** | Paskelbimo laikas jau atėjo. | Pasiekiama visiems lankytojams. |
 
 ## Turinio redagavimas {#turinio-redagavimas}
 
@@ -87,7 +87,8 @@ Redaguojant saugomos privačios įrenginio bei serverio atkūrimo kopijos. Jos n
 
 ### Naujienų sąrašas ir paieška
 
-Turint redagavimo teisę, būseną galima keisti tiesiogiai lentelėje. Trumpas aprašymas eilučių rodinyje pateikiamas kaip paprastas tekstas be HTML žymų. Peržiūroje būsena ir paskelbimo data rodomos faktų skiltyje po antrašte. Jei ne juodraščio paskelbimo laikas ateityje, rodoma žalia **Suplanuota** būsena su kalendoriaus ir laikrodžio piktograma.
+Turint redagavimo teisę, būseną galima keisti tiesiogiai lentelėje. Naujienos, kurių paskelbimo
+laikas ateityje, žymimos būsena **Suplanuota**.
 
 Naujienų sąraše (`/mano/news`) gali ieškoti pagal pavadinimą:
 
@@ -112,7 +113,7 @@ Formoje:
 
 Norėdamas sukurti panašią naujieną (pvz., kitos savaitės ataskaitą):
 
-- Naujienų sąrašo veiksmų meniu pasirink **Dubliuoti** (`news.duplicate`).
+- Naujienų sąrašo veiksmų meniu pasirink **Dubliuoti**.
 - Sukuriama naujienos kopija su prierašu „(kopija)“.
 - Pakeisk informaciją, datą ir išsaugok.
 

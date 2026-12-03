@@ -84,7 +84,7 @@ išsaugomo laikotarpio nuotrauka, o jei jos nebuvo – prijungiamo laikotarpio n
    Papildomos teisės gaunamos per [pareigybes](/organizacija/pareigybes) ir joms suteiktas
    [atsakomybes](/pagrindai/atsakomybes). Tiesiogiai paskyrai suteikiamos tik superadministratoriaus teisės.
 2. **Padalinys nustatomas iš pareigybių.** Platformoje narys nepriklauso padaliniui tiesioginiu lauku – nario padaliniai
-   nustatomi pagal jo einamas pareigybes (`User::tenants()`).
+   nustatomi pagal jo einamas pareigybes.
 3. **Nariai be pareigų istorijos.** Nariai, kurie niekada neturėjo pareigybės laikotarpio, sąraše žymimi
    **Be padalinio**. Juos mato Centrinio biuro komunikacijos koordinatorius, Centrinio biuro studentų
    atstovų koordinatorius ir Superadministratorius. Padalinio koordinatoriai mato savo padalinyje
@@ -127,9 +127,8 @@ Narių sąraše (`/mano/users`) pateikiama visų pasiekiamų narių suvestinė:
   derinti su paieška ir narystės filtrais; šiukšlinėje jis netaikomas.
 - **Stulpelis „Metai“** rodo, kuriais metais narys ėjo pareigas: nuo pirmųjų pareigų pradžios iki
   dabar (pvz., „2023–dabar“) arba iki paskutinių pareigų pabaigos (pvz., „2019–2021“).
-- **Stulpelis „Pareigos“** rodo, kiek pareigų narys eina dabar ir kiek jų turėjo iš viso (jei skaičiai
-  sutampa – tik dabartinių). Paspaudus
-  (ar užvedus pelę) atsiveria trumpas sąrašas institucijų, kuriose narys eina pareigas dabar ir ėjo anksčiau.
+- **Stulpelis „Pareigos“** rodo, kiek pareigų narys eina dabar ir kiek jų turėjo iš viso (paspaudus
+  atsiveria institucijų sąrašas).
 - **Filtrai**:
   - *Narystė* – tas pats pasirinkimas tarp dabartinių ir buvusių narių.
   - *Suplanuotos pareigybės* – atrenka narius, kuriems priskirti būsimi pareigybių laikotarpiai (kurių pradžios data yra ateityje).
@@ -143,9 +142,6 @@ Narių sąraše atsirado filtrai „Dabartiniai“ ir „Buvę“, o buvę naria
 
 </ChangelogNote>
 - **Šiukšlinė**: viršuje rodo ištrintų narių skaičių ir leidžia peržiūrėti bei atkurti pašalintas paskyras.
-
-Atvėrus narį ir grįžus naršyklės mygtuku **Atgal** arba **Pirmyn**, sąrašas atitinka išlikusius filtrus,
-įskaitant „Galimi dublikatai“. Filtro išjungti ir įjungti iš naujo nereikia.
 
 ### Nario profilio kortelė {#kortele}
 
@@ -165,7 +161,7 @@ Profilis suskirstytas į skirtukus:
    - Jungiklis **Super administratorius** suteikia arba atima visą prieigą prie platformos. Jį perjungti gali tik Superadministratorius; prieš išsaugant prašoma patvirtinti.
    - Kitas teises narys gauna per savo pareigybių atsakomybes. Anksčiau tiesiogiai paskyrai suteiktos atsakomybės matomos ir atimamos [atsakomybės skirtuke „Kam suteikta“](/sistema/roles-ir-leidimai#atsakomybes-suteikimas).
 3. **Užduotys**:
-   - Visi nariui priskirti darbai, jų terminai ir atlikimo būsenos (`TaskManager`).
+   - Visi nariui priskirti darbai, jų terminai ir atlikimo būsenos.
 Nario įrašo pakeitimų istorija peržiūrima veiklos žurnalo lange; tai nėra atskiras profilio skirtukas.
 Nario ar pareigybės formoje pakeitus dabartinę ar būsimą narystę, pakeitimas iškart matomas
 abiejuose veiklos žurnaluose. Perkėlus narį į padalinio kvotą toje pačioje pareigybėje, jo pareigos tęsiasi.
@@ -183,9 +179,8 @@ Narys be el. pašto negali prisijungti ir negauna laiškų.
 Naujas narys su paskyra kuriamas paspaudus **Naujas narys (-ė)** sąrašo viršuje (`/mano/users/create`):
 
 1. **Vardas ir pavardė** – įrašyk tikslų asmens vardą ir pavardę.
-2. **El. paštas** – įrašyk asmeninį studentinį adresą. Sistema automatiškai tikrina dublikatus:
-   jei duomenų bazėje jau yra narys su panašiu vardu ar el. paštu, formoje pasirodo perspėjimas
-   `DuplicateUserWarning` su nuoroda į esamą profilį.
+2. **El. paštas** – įrašyk asmeninį studentinį adresą. Jei sistemoje jau yra narys su panašiu
+   vardu ar el. paštu, parodomas dublikato įspėjimas su nuoroda į esamą profilį.
 3. **Pareigybės priskyrimas** – kuriant profilį privaloma iškart priskirti bent vieną pareigybę iš savo
    administruojamų padalinių. Kitas pareigybes galėsi pridėti vėliau nario kortelėje.
 
@@ -264,9 +259,8 @@ Sujungus:
 
 - Pasirinkus **Ištrinti narį**, profilis perkeliamas į šiukšlinę. Narys nebegali prisijungti prie platformos, tačiau jo buvusi veiklos istorija išlieka.
 - Ištrintą narį galima bet kada **atkurti** šiukšlinės rodinyje paspaudus **Atkurti**.
-- **Trynimas visam laikui yra blokuojamas**, jei narys sistemoje yra palikęs komentarų, patikrinimų
-  posėdžiuose (`check_ins`) arba pranešęs problemų. Tai apsaugo nuo susijusių duomenų praradimo
-  ir duomenų bazės ryšių klaidų.
+- **Trynimas visam laikui yra blokuojamas**, jei narys sistemoje yra palikęs komentarų, pranešimų
+  „Posėdžio nebuvo“ arba problemų.
 
 ### Veiklos užklausos {#veiklos-uzklausos}
 

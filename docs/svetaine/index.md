@@ -10,6 +10,8 @@ Darbo sritis **Svetainė** skirta viešos svetainės vusa.lt turiniui: puslapiam
 kalendoriui, meniu, baneriams ir failams. Kiekvienas padalinys tvarko savo svetainės dalį
 (pvz., `mif.vusa.lt`), o bendrą turinį – VU SA CB.
 
+<DocScreenshot name="news-form" alt="Svetainės turinio redagavimas: naujienos forma su pavadinimu, nuoroda, turiniu ir paskelbimo nustatymais" caption="Svetainės turinio redagavimo pavyzdys – naujienos forma." />
+
 ## Kas mato šią sritį
 
 Kiekviena skiltis rodoma tik turintiems teisę matyti tos rūšies įrašus. Apžvalga rodoma turintiems

@@ -28,6 +28,8 @@ tikslui.
 Tikslų sąrašas pasiekiamas adresu `/mano/goals`, o kiekvienas tikslas turi savo puslapį
 `/mano/goals/{id}`.
 
+<DocScreenshot name="visak-goals" alt="Tikslų sąrašas su būsenos, padalinio ir kadencijos filtrais" caption="Tikslų sąrašas (bandomoji funkcija)." href="/mano/goals" />
+
 ## Kaip tai veikia
 
 Bandymas įjungiamas kiekvienam padaliniui atskirai. Jo nariai mato visų įjungtų padalinių

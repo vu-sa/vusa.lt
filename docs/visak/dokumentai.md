@@ -28,6 +28,8 @@ Dokumentai – viešai skelbiami VU SA ir padalinių nuostatai, ataskaitos, veik
 protokolai. Archyvą atverk per **ViSAK → Dokumentai** (`/mano/documents`). Dokumentus
 tvarkantiems jis taip pat pasiekiamas Svetainės srityje.
 
+<DocScreenshot name="visak-documents" alt="Dokumentų archyvas: paieška, filtrai pagal būseną ir rūšį bei dokumentų sąrašas" caption="Dokumentų archyvas: SharePoint dokumentų sąrašas su būsenomis ir filtrais." href="/mano/documents" />
+
 ## Susitarimai {#susitarimai}
 
 ### Ką keliame į dokumentų naršyklę
@@ -101,10 +103,8 @@ pakilti aukščiau. Failus galima atrinkti pagal būseną (**Visi**, **Laukia**,
 Pasirinkimas išlieka perjungiant tarp sąrašo ir aplankų. Iš pradžių rodoma 100 failų, kitus atveria
 **Rodyti daugiau**.
 
-Failo būsena rodoma atskirame stulpelyje; paspaudus ją galima pasirinkti **Paskelbtas** arba
-**Paslėptas**. Pažymėjus kelis failus, apačioje atsiranda **Paskelbti** ir **Paslėpti** visiems iš
-karto. Iš SharePoint pašalinti failai pažymėti ženklu ir išblukinti. Prie failo nurodomas jo poaplankis atidaryto aplanko atžvilgiu; ilgas kelias sutrumpinamas,
-o visas rodomas užvedus pelę. **Pašalinti iš SharePoint** visada rodo viso archyvo tokius failus.
+Failo būsena keičiama ją paspaudus (**Paskelbtas** arba **Paslėptas**); pažymėjus kelis failus,
+veiksmai pasiekiami apačioje. **Pašalinti iš SharePoint** rodo visus iš archyvo pašalintus failus.
 
 Paskelbiant failui sukuriama vieša peržiūros nuoroda, o jo aplanko teisės SharePoint išlieka: kas
 failą galėjo matyti ar redaguoti anksčiau, gali ir toliau.
@@ -246,24 +246,8 @@ nesuteikia dokumentų valdymo.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-SharePoint archyvas tikrinamas kas 15 minučių, visas perskaitomas kartą per savaitę. Jei vienas
-patikrinimas pašalintų neįprastai daug dokumentų, jis sustabdomas ir nieko nekeičia – tai
-saugo nuo klaidingos SharePoint konfigūracijos. Nepavykęs patikrinimas kartojamas kitą kartą;
-ilgiau nei valandą nepavykstantis rodomas [Sistemos būsenoje](/sistema/sistemos-busena). Failas,
-kurio paties duomenys netinkami tris patikrinimus iš eilės, praleidžiamas, kad nestabdytų kitų;
-jis vėl bandomas pasikeitus arba per savaitinį pilną patikrinimą, o praleistų failų skaičius
-rodomas Sistemos būsenoje. Laikinos SharePoint klaidos (perkrova, sutrikimas, prisijungimas)
-failo nepraleidžia – jis bandomas kitą kartą. Jei SharePoint paprašo ilgesnės pertraukos,
-patikrinimai sustabdomi tiek, kiek prašoma, ir tęsiami nuo tos pačios vietos. Neperskaitoma SharePoint data paliekama tuščia ir pažymima kaip
-trūkstama.
-
-Sinchronizavimo užduotys vykdomos fone. Jos atnaujina duomenis ir būseną;
-į eilę įtrauktas dokumentas, ištrintas iki užduoties vykdymo, nebeatkuriamas.
-Paskelbtų dokumentų nuorodos tikrinamos dalimis per 14 dienų ciklą. Sėkmingas patikrinimas
-anuliuoja nesėkmių skaitiklį, net jei duomenys nepasikeitė. Daugiau nei penkis kartus iš eilės
-nepavykę patikrinimai automatiškai nebekartojami; po bent trijų nesėkmių daroma šešių valandų
-pertrauka. Praleisti dokumentai nemažina kitų dokumentų dienos patikrinimų skaičiaus.
-Dokumentą paslėpus, atskira užduotis atšaukia SharePoint viešos prieigos leidimą. Jei dokumentas
-paslepiamas tuo metu, kai jo nuoroda dar kuriama, sukurta nuoroda panaikinama (nepavykus –
-pakartotinai fone). Vieno dokumento nuorodos užduotys vykdomos po vieną, todėl greitai vėl
-paskelbtas dokumentas nepraranda nuorodos.
+- SharePoint archyvas tikrinamas kas 15 minučių, o kartą per savaitę perskaitomas visas. Jei
+  tikrinimas ilgiau nei valandą nepavyksta arba dalis failų praleidžiama dėl netinkamų duomenų,
+  tai rodoma [Sistemos būsenoje](/sistema/sistemos-busena).
+- Paskelbtų dokumentų viešos nuorodos tikrinamos fone kas 14 dienų; paslėpus dokumentą, jo vieša
+  SharePoint nuoroda atšaukiama automatiškai.

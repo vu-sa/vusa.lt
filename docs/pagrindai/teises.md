@@ -15,83 +15,68 @@ tests:
 
 # Teisės ir atsakomybės
 
-Teisės suteikia galimybę matyti ir tvarkyti tam tikrus įrašus. Jos niekada neskiriamos žmogui
-tiesiogiai kasdieniame darbe: teisės sudedamos į [atsakomybes](/pagrindai/atsakomybes),
-atsakomybės suteikiamos **pareigybėms**, o narys teises gauna eidamas pareigybę.
+Teisės nustato, kokius įrašus gali matyti ir tvarkyti. Kasdieniame darbe teisės sudedamos į
+[atsakomybes](/pagrindai/atsakomybes), atsakomybės suteikiamos **pareigybėms**, o narys teises
+gauna eidamas pareigybę. Savo prieigą gali pasitikrinti puslapyje
+[Atsakomybės ir pareigybės](/mano/paskyra-ir-prieiga#prieiga).
+
+<DocScreenshot name="my-roles" alt="Atsakomybės ir pareigybės: dabartinės pareigybės su datomis ir atsakomybėmis bei prieinamos darbo sritys" caption="Puslapyje „Atsakomybės ir pareigybės“ matai savo pareigas ir skiltis, kurias jos atveria." href="/mano/profile/roles" />
 
 ## Ką gali kiekvienas narys {#bazine-prieiga}
 
 <ChangelogNote date="2026-10-02" title="Rolė prideda prieigą prie bendro pagrindo">
 
-Vieša institucijų ir posėdžių informacija, problemos ir ištekliai pasiekiami be papildomos rolės. Savo pareigų metu vykusių posėdžių prieiga išlieka ir pareigoms pasibaigus; tai nesuteikia prieigos prie vėlesnių neviešų posėdžių.
+Vieša institucijų ir posėdžių informacija, problemos ir ištekliai pasiekiami be papildomos
+atsakomybės. Savo pareigų metu vykusių posėdžių prieiga išlieka ir pareigoms pasibaigus; tai
+nesuteikia prieigos prie vėlesnių neviešų posėdžių.
 
 </ChangelogNote>
 
-Kai kas nepriklauso nuo atsakomybių: tai gali kiekvienas prisijungęs narys, net neturėdamas nė
-vienos. Atsakomybės prideda tik tai, kas viršija šį pagrindą. Atsakomybės puslapyje
-(**Sistema → Atsakomybės**) prie kiekvienos srities parašyta, ką visi nariai jau gali, o tokios
-teisės pažymėtos užraktu **Visi nariai**: jų priskirti negalima, nes jos nieko nepridėtų.
+Kiekvienas prisijungęs narys turi bazinę prieigą net neturėdamas jokios atsakomybės (atsakomybės
+prideda tik tai, kas ją viršija):
 
 | Įrašai | Ką gali kiekvienas narys |
 |---|---|
 | Institucijos | Matyti sąrašą ir aktyvių institucijų viešą informaciją; savo ir su jomis susietas institucijas – pilnai |
-| Posėdžiai ir klausimai | Matyti viešus posėdžius; savo institucijų posėdžius, vykusius tavo pareigų metu, matyti ir keisti – ir pasibaigus pareigoms. Posėdžio klausimus kuria, redaguoja ir trina ir turintys posėdžių redagavimo teisę (pvz., studentų atstovai savo institucijos posėdžiuose) |
+| Posėdžiai ir klausimai | Matyti viešus bei savo / sekamų / sekretoriaujamų institucijų posėdžius; redaguoti savo institucijų posėdžius, vykusius tavo pareigų laikotarpiu (ir pareigoms pasibaigus). Plačiau – [Posėdžių teisės](/visak/posedziai#teises) |
 | Problemos | Matyti visų padalinių problemas |
 | Ištekliai | Matyti visus išteklius |
-| Pareigybės | Matyti savo dabartines ir buvusias pareigybes bei kadencijas |
-| Užduotys | Matyti ir atlikti tau priskirtas užduotis (bet ne jas ištrinti; savų užduočių trynimo teisė nė vienai atsakomybei nepriskiriama) |
-| Komentarai | Komentuoti visur, kur matai įrašą; savo komentarą redaguoti 15 min. po parašymo, o ištrinti – bet kada. Kitų komentarus trina redaguojantys įrašą arba atsakomybė su komentarų trynimo teise |
-| Rezervacijos | Kurti rezervacijas; matyti ir keisti tas, kuriose dalyvauji. Savo rezervaciją ištrinti, kol nė vienas jos daiktas dar nepatvirtintas |
-| Nariai | Matyti ir redaguoti save (**Profilis**); savęs ištrinti negalima |
+| Pareigybės | Matyti savo dabartines ir buvusias pareigybes bei laikotarpius |
+| Užduotys | Matyti ir atlikti tau priskirtas užduotis (savų užduočių ištrinti negalima) |
+| Komentarai | Komentuoti visur, kur matai įrašą; savo komentarą redaguoti 15 min., o ištrinti – bet kada |
+| Rezervacijos | Kurti rezervacijas; matyti ir keisti tas, kuriose dalyvauji; ištrinti savo rezervaciją, kol nė vienas jos daiktas nepatvirtintas |
+| Nariai | Matyti ir redaguoti savo paskyrą (**Paskyra**) |
 
-Posėdžiams svarbu atskirti peržiūrą nuo redagavimo: nepasibaigusių pareigybių institucijų,
-ryšiais pasiekiamų ir sekretoriumi prižiūrimų institucijų posėdžius galima matyti be atskiros
-atsakomybės. Automatiškai redaguojami tik posėdžiai, kurių data patenka į **tavo pareigų laikotarpį**.
-Papildoma apimtis **Savo institucijų, visų kadencijų** leidžia redaguoti ir kitų laikotarpių posėdžius, bet tik
-teisę suteikiančių pareigybių institucijose. Plačiau – [Posėdžių teisės](/visak/posedziai#teises).
-
-## Atsakomybės {#roles}
-
-Kasdieniame darbe užtenka žinoti atsakomybes. Dažniausios (pavadinimai kol kas tokie, kokie buvo
-rolių):
+## Dažniausios atsakomybės {#roles}
 
 | Atsakomybė | Kam skiriama | Ką leidžia | Aprašyta |
 |---|---|---|---|
-| **Studentų atstovas** | Automatiškai – pareigybėms su tipu „Studentų atstovas“ | Fiksuoti savo institucijų posėdžius, kelti problemas | [ViSAK](/visak/) |
-| **Problemų redaktorius** | Automatiškai – pareigybėms su tipu „Koordinatorius (-ė)“ | Kelti ir tvarkyti padalinio problemas | [Problemos](/visak/problemos) |
+| **Studentų atstovas** | Pareigybėms su tipu „Studentų atstovas“ | Fiksuoti savo institucijų posėdžius, kelti problemas | [ViSAK](/visak/) |
+| **Problemų redaktorius** | Pareigybėms su tipu „Koordinatorius (-ė)“ | Kelti ir tvarkyti padalinio problemas | [Problemos](/visak/problemos) |
 | **Išteklių administratorius** | Padalinio pirmininkui ir administratoriui | Tvarkyti padalinio daiktus ir jų rezervacijas | [Rezervacijos](/rezervacijos/#istekliu-administratorius) |
-| **Padalinio puslapių redaktorius** | Tiems, kas atnaujina padalinio svetainės tekstus | Redaguoti esamus padalinio puslapius | [Puslapiai](/svetaine/puslapiai) |
+| **Padalinio puslapių redaktorius** | Tvarkantiems padalinio svetainės tekstus | Redaguoti esamus padalinio puslapius | [Puslapiai](/svetaine/puslapiai) |
 
 Atsakomybės, kurių pavadinime yra **„Centrinio biuro“**, leidžia tą patį visuose padaliniuose.
 
 ### Atsakomybės pagal pareigybės tipą {#roles-pagal-pareigybes-tipa}
 
-Atsakomybė gali būti suteikta **pareigybės tipui**. Tada ją automatiškai gauna kiekviena to tipo
-pareigybė: visos esamos ir kiekviena, kuriai tipas priskiriamas vėliau. Nuėmus tipą, atsakomybė
-nuimama, nebent ji suteikta pareigybei ir tiesiogiai.
-
-::: warning Kas gali priskirti tipą
-Pareigybė atsakomybę per tipą gauna tik tada, kai tipą jai priskiria žmogus, kurio atsakomybė leidžia
-tą tipą priskirti (pvz., koordinatorius – studentų atstovų tipą), arba super administratorius. Tai
-apsaugo nuo teisių išsidalijimo per tipus.
-:::
+Pareigybė atsakomybę gali gauti tiesiogiai, per pareigybės tipą arba per instituciją. Kaip tai
+veikia ir kas gali priskirti tipus, aprašyta [Atsakomybėse](/pagrindai/atsakomybes), o pačių
+atsakomybių ir jų leidimų tvarkymas – [Sistema → Atsakomybės ir leidimai](/sistema/roles-ir-leidimai).
 
 ## Kaip sistema nusprendžia {#kaip-sistema-nusprendzia}
 
-1. **Super administratorius** gali viską.
-   Kiekvienam nariui galioja ir [bazinė prieiga](#bazine-prieiga).
-2. Tikrinamos tiesiogiai naudotojui priskirtos teisės.
+1. **Superadministratorius** gali viską; kiekvienam nariui galioja ir [bazinė prieiga](#bazine-prieiga).
+2. Tikrinamos tiesiogiai paskyrai priskirtos teisės.
 3. Tikrinamos teisės, gautos per pareigybių atsakomybes.
-4. Pagal apimtį nustatoma, kuriems padaliniams ar įrašams teisė galioja.
+4. Pagal apimtį (**Savo**, **Padalinyje**, **Visur**) nustatoma, kuriems įrašams teisė galioja.
 
-Jei teisės neturi, ji **neišplečiama**: sistema nerodo nieko, o ne „bent jau savo padalinio“.
-
-Pakeitus atsakomybės teises, jos suteikimus ar pareigybės tipus, nauja prieiga galioja nuo kito
-puslapio atvėrimo – taip pat ir atimta.
+Jei teisės neturi, sistema jos neišplečia (nerodo „bent jau savo padalinio“). Pakeitus atsakomybės
+teises, suteikimus ar pareigybės tipus, nauja prieiga galioja nuo kito puslapio atvėrimo.
 
 ::: info Kodėl kai kurių puslapių nematai
 Skiltys ir mygtukai, kuriems neturi teisių, paslepiami. Tiesiogiai atidarius tokį adresą, rodomas
 puslapis „Prieiga uždrausta“.
 :::
 
-Kiekviename puslapyje skyrius **Kas ką gali** aprašo, kurios atsakomybės ką leidžia.
+Kiekviename gido puslapyje skyrius **Kas ką gali** nurodo, kurios atsakomybės ką leidžia.

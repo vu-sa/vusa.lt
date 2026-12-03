@@ -14,6 +14,8 @@ tests:
 
 Skiltis **Sistemos būsena** (`/mano/system-status`) skirta platformos techninių paslaugų ir integracijų veikimo būklei stebėti, prisijungimų statistikai peržiūrėti ir priežiūros veiksmams vykdyti.
 
+<DocScreenshot name="sistema-status" alt="Sistemos būsena: paslaugų patikros, priežiūros veiksmai ir prisijungimų statistika" caption="Sistemos būsenos puslapis su paslaugų patikromis ir priežiūros veiksmais." href="/mano/system-status" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
@@ -42,12 +44,12 @@ Atvėrus puslapį arba paspaudus **Atnaujinti**, pateikiamas pagrindinių kompon
 - **Sistema** – serverio PHP versija, atminties limitas ir aplinkos nustatymai;
 - **Integracijos** – išorinių paslaugų (Microsoft 365, SharePoint, el. pašto ir paieškos) konfigūracija. Ši patikra nustato, ar užpildyti nustatymai, bet ryšio su paslaugomis netikrina.
 
-Kiekviena paslauga turi būsenos ženkliuką:
-- **Veikia** (žalia) – konkreti patikra sėkminga; tai nėra visų paslaugos funkcijų patvirtinimas.
-- **Reikia dėmesio** (geltona) – paslauga veikia, tačiau pastebėtas vėlinimas arba išnaudotas išteklių limitas.
-- **Neveikia** (raudona) – sutriko ryšys arba įvyko klaida.
-- **Išjungta** (pilka) – paslauga šioje aplinkoje nenaudojama.
-- **Nežinoma** (pilka) – būsenos nepavyko nustatyti.
+Kiekviena paslauga turi būseną:
+- **Veikia** – konkreti patikra sėkminga; tai nėra visų paslaugos funkcijų patvirtinimas.
+- **Reikia dėmesio** – paslauga veikia, tačiau pastebėtas vėlinimas arba išnaudotas išteklių limitas.
+- **Neveikia** – sutriko ryšys arba įvyko klaida.
+- **Išjungta** – paslauga šioje aplinkoje nenaudojama.
+- **Nežinoma** – būsenos nepavyko nustatyti.
 
 ### Priežiūros veiksmai
 
@@ -68,7 +70,8 @@ Superadministratoriui pateikiamas priežiūros veiksmų sąrašas:
 - **Sinchronizuoti Sharepoint dokumentus** – fone atnaujina susietus SharePoint failų įrašus;
 - **Perindeksuoti paiešką** – fone perkuria visus paieškos indeksus (gali laikinai sutrikdyti paieškos rezultatus).
 
-Veiksmai, pažymėti laikrodžio piktograma (**Vykdoma eilėje**), perduodami foninei užduočių eilei, todėl naršyklei nereikia laukti jų pabaigos. Veiksmai su įspėjimo piktograma (**Gali laikinai sutrikdyti naudotojų darbą**) reikalauja papildomo dėmesio.
+Veiksmai su žyma **Vykdoma eilėje** perduodami foninei užduočių eilei; veiksmai su perspėjimu
+**Gali laikinai sutrikdyti naudotojų darbą** reikalauja papildomo dėmesio.
 
 ### Prisijungimai pagal įrenginį (30 d.)
 
@@ -91,8 +94,7 @@ Norėdamas atnaujinti paslaugų būseną ir metrikas, puslapio viršuje paspausk
 1. Rask reikiamą veiksmą skiltyje **Priežiūros veiksmai**.
 2. Paspausk **Vykdyti**.
 3. Atvertame patvirtinimo lange perskaityk perspėjimą apie veiksmo pobūdį.
-4. Paspausk **Vykdyti**.
-5. Viršuje pasirodys žalias pranešimas apie sėkmingą veiksmo atlikimą arba jo perdavimą eilei.
+4. Paspausk **Vykdyti** – pasirodys pranešimas apie sėkmingą veiksmo atlikimą arba jo perdavimą eilei.
 
 ## Kas ką gali {#teises}
 

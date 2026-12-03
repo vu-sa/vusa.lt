@@ -32,6 +32,8 @@ tests:
 pareigas, todėl Studijų programos komiteto atstovas mato kitus žingsnius nei Senato narys. Ką verta
 perskaityti, rasi [Wiki](/wiki/straipsniai).
 
+<DocScreenshot name="mano-learning" alt="Mokymosi kelias: kadencijos etapai, priskirti žingsniai ir pažangos žymėjimas" caption="Mokymosi kelias rodo tau priskirtus žingsnius pagal kadencijos etapus." href="/mano/learning" />
+
 <ChangelogNote date="2026-11-13" title="Mano kelias">
 
 Mano kelias pakeitė pareigybių ir institucijų tipų failus: vietoj failų sąrašo – žingsniai su
@@ -82,9 +84,8 @@ Esminio žingsnio praleisti negalima.
 Žingsnio rūšys:
 
 - **Veiksmas** – ką nors padaryti, pvz., susipažinti su koordinatoriumi ar perskaityti praeitų
-  posėdžių protokolus. Dalis veiksmų pasižymi patys pagal veiklą platformoje (įjungti naršyklės pranešimai,
-  užfiksuotas pirmas posėdis); tokie pažymėti žaibo piktograma. Kitus, pvz., pranešimų
-  nustatymų pasirinkimą, pažymi pats.
+  posėdžių protokolus. Dalis veiksmų pasižymi patys pagal veiklą platformoje (pvz., įjungti naršyklės
+  pranešimai, užfiksuotas pirmas posėdis); kitus pažymi pats.
 - **Pasiruošimas posėdžiui** – kartojamas sąrašas kelio apačioje, pvz., perskaityti medžiagą, pasiklausti
   kursiokų. Jame pažangos žymų nėra.
 
@@ -96,15 +97,9 @@ laukia žingsnis „Perduok patirtį kitam atstovui“: susitik su įpėdiniu ar
 
 ### Skiltys {#skirtukai}
 
-Mokymosi puslapiai pasiekiami antrajame darbo srities meniu. Pradžios srityje **Mokymosi kelias** yra
-antras skyrius; [Wiki](/wiki/) turi savo darbo sritį. Žingsnio puslapyje **Mokymosi kelias** skirtuke
-rodomas žingsnio pavadinimas. Žingsnių biblioteka pasiekiama per **Organizacija → Kelio žingsniai**.
-**Pranešimai** atveriami varpeliu viršuje arba telefono apačios juostoje, ne skyriumi.
-Telefone skyriai pasiekiami dabartinio skyriaus pasirinkime ir per **Meniu**.
-
-- **Mokymosi kelias** – tavo žingsniai ir pažanga.
-- **Organizacija → Kelio žingsniai** – tik tiems, kas gali tvarkyti žingsnius (žr. [Kas ką gali](#teises)). Puslapis
-  **Kelio žingsniai** rodo visus žingsnius su paieška. Greiti filtrai – **Veiksmai** ir **Pasiruošimas posėdžiams**; auditorija ir svarba – skiltyje **Filtrai**.
+- **Mano → Mokymosi kelias** (`/mano/learning`) – tavo žingsniai ir pažanga.
+- **Organizacija → Kelio žingsniai** – žingsnių biblioteka turintiems teisę juos tvarkyti (žr.
+  [Kas ką gali](#teises)), su paieška ir filtrais pagal rūšį, auditoriją ir svarbą.
 
 ## Veiksmai
 

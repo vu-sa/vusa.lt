@@ -24,6 +24,8 @@ arba paspaudus varpelį viršutinėje juostoje (telefone – apatinėje).
 patvirtinimo laukiančias rezervacijas, komentarus ir paminėjimus. Kaip pranešimai siunčiami el. paštu ir
 į telefoną, aprašyta [Pranešimų pagrinduose](/pagrindai/pranesimai).
 
+<DocScreenshot name="mano-notifications" alt="Pranešimų puslapis: Neskaityti ir Visi filtrai, pranešimų sąrašas ir veiksmai" caption="Pranešimų puslapis: pagal nutylėjimą rodomi neskaityti pranešimai." href="/mano/notifications" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
@@ -36,13 +38,10 @@ Pranešimų puslapyje rodomi tau skirti pranešimai, naujausi – pirmiausia:
 
 - **Pranešimo kortelė**: rodo pranešimo pavadinimą, paaiškinantį tekstą, gavimo laiką ir susijusią
   informaciją (pvz., instituciją, rezervuotą daiktą ar terminą).
-- **Tiesioginis veiksmas**: dauguma pranešimų turi pagrindinį veiksmo mygtuką (pvz., *Peržiūrėti posėdį*,
-  *Peržiūrėti užduotis*, *Peržiūrėti rezervaciją*), leidžiantį vienu paspaudimu pereiti tiesiai prie darbo.
-  Varpelio sąraše ir pranešimų puslapyje jis rodomas piktograma šalia skaitymo žymos. Piktograma
-  atitinka veiksmą; užvedus žymeklį rodomas jo pavadinimas.
-- **Atsakymas į „Ar vyko posėdis?“**: pranešimo nuoroda ar veiksmas atveria atskirą atsakymo
-  puslapį tame pačiame naršyklės skirtuke. Vien jį atverti nepakanka – atsakymą reikia patvirtinti.
-  Nuorodas į viešą svetainę taip pat galima atverti iš pranešimų puslapio, varpelio ar iššokančio pranešimo.
+- **Tiesioginis veiksmas**: dauguma pranešimų turi veiksmo mygtuką (pvz., *Peržiūrėti posėdį*,
+  *Peržiūrėti užduotis*, *Peržiūrėti rezervaciją*), vedantį tiesiai prie darbo.
+- **Atsakymas į „Ar vyko posėdis?“**: nuoroda atveria atsakymo puslapį – vien jį atverti nepakanka,
+  atsakymą reikia patvirtinti.
 - **Greitieji filtrai viršuje**:
   - **Neskaityti** (su skaitliuku) – rodo tik naujus, dar neperžiūrėtus pranešimus. Tai numatytasis rodinys.
   - **Visi** – rodo ir skaitytus, ir neskaitytus pranešimus.
@@ -66,8 +65,8 @@ Pranešimų puslapyje rodomi tau skirti pranešimai, naujausi – pirmiausia:
 - **Ištrinti pavienį pranešimą**: kortelėje paspausk trynimo piktogramą.
 - **Ištrinti perskaitytus**: per **⋯ Veiksmai** pasirink **Ištrinti perskaitytus**. Visi jau peržiūrėti
   pranešimai bus pašalinti, paliekant tik naujus.
-- **Ištrinti visus**: per **⋯ Veiksmai** pasirink **Ištrinti visus** (veiksmas pažymėtas raudonai).
-  Visa pranešimų istorija bus išvalyta.
+- **Ištrinti visus**: per **⋯ Veiksmai** pasirink **Ištrinti visus** – visa pranešimų istorija bus
+  išvalyta.
 
 ### Nustatymų keitimas
 

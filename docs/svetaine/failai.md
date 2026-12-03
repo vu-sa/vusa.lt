@@ -31,6 +31,8 @@ Failų skiltyje tvarkomi svetainės dokumentai, nuotraukos, skaidrės ir kiti la
 
 Skiltis pasiekiama adresu `/mano/files`. Failų tvarkyklę taip pat galima atverti teksto redaktoriuje.
 
+<DocScreenshot name="svetaine-files" alt="Failų tvarkyklė su aplankų medžiu, failų sąrašu ir įkėlimo mygtuku" caption="Failų tvarkyklė: padalinių aplankai, failų filtrai ir įkėlimas." href="/mano/files" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
@@ -90,8 +92,8 @@ Aplankų medis lieka matomas slenkant, failų tipų filtras rodo plėtinius, o l
 
 Failų tvarkyklėje (`/mano/files`) patogu naršyti tiek kompiuteryje, tiek telefone:
 
-- **Aplankai:** kairėje rodomas aplankų medis – šaknis, visi aukštesni aplankai ir atverto aplanko poaplankiai. Jis lieka matomas slenkant. Tie patys poaplankiai rodomi ir virš failų, su elementų skaičiumi; ilgas sąrašas suskleidžiamas.
-- **Rodiniai:** **kortelės** patogios nuotraukoms, **lentelė** – dokumentams su ilgais pavadinimais. Abiejuose rodiniuose matomos nuotraukų miniatiūros.
+- **Aplankai:** rodomas aplankų medis ir atverto aplanko poaplankiai su elementų skaičiumi.
+- **Rodiniai:** **kortelės** patogios nuotraukoms, **lentelė** – dokumentams su ilgais pavadinimais.
 - **Failo tipas:** filtras rodo kiekvieno tipo plėtinius (pvz., *JPG, PNG, WEBP*) ir kiek tokių failų yra aplanke.
 - **Rikiavimas:** pagal pavadinimą, įkėlimo datą ar dydį, abiem kryptimis.
 - **Paieška:** ieškoma dabartiniame aplanke; **Visuose aplankuose** ieško ir poaplankiuose. Klavišas `/` perkelia į paieškos lauką.
@@ -111,7 +113,7 @@ Failų tvarkyklėje (`/mano/files`) patogu naršyti tiek kompiuteryje, tiek tele
 
 ### Failo informacija, peržiūra ir nuoroda {#failo-informacija}
 
-Paspaudus failą atsidaro **informacijos skydelis** (telefone – iš apačios):
+Paspaudus failą atsidaro **informacijos skydelis**:
 
 - **Peržiūrėti:** nuotraukos rodomos per visą ekraną didelės raiškos versija, PDF, vaizdo ir garso įrašai atidaromi naršyklėje. Rodyklėmis (ir klaviatūros ← →) galima pereiti prie kito aplanko failo.
 - **Kopijuoti nuorodą:** nukopijuoja viešą nuorodą į iškarpinę.
@@ -162,4 +164,4 @@ Vien teisė peržiūrėti failus nesuteikia teisės kurti aplankų, optimizuoti 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 - El. laiškai ar pranešimai tvarkant failus nesiunčiami.
-- **Saugi failų patikra:** `FileUsageScanner` padeda išvengti situacijų, kai ištrynus nuotrauką ar dokumentą viešoje svetainėje lieka neveikianti nuoroda ar tuščias paveikslėlio rėmelis.
+- **Saugi failų patikra:** naudojimo patikra padeda išvengti neveikiančių nuorodų viešoje svetainėje.

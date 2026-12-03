@@ -78,9 +78,9 @@ it('registers a problem through the form', function (): void {
     $page->click('[data-slot=collection-page] a[href$="/mano/problems/create"]');
     waitForInertiaRender($page, '#problem-title');
 
-    $page->type('#problem-title', 'Per mažai vietų skaitykloje sesijos metu');
+    $page->type('#problem-title', 'Per mažai vietų Hogvartso bibliotekoje prieš V.B.S. egzaminus');
     $page->click('[data-testid=problem-description-editor] .ProseMirror');
-    $page->type('[data-testid=problem-description-editor] .ProseMirror', 'Sesijos metu skaitykloje trūksta vietų.');
+    $page->type('[data-testid=problem-description-editor] .ProseMirror', 'Prieš V.B.S. egzaminus bibliotekoje trūksta vietų.');
     $page->select('#problem-tenant', (string) $this->representative->tenants()->value('tenants.id'));
 
     // Picking the padalinys scrolls the form's own container; the frame starts at the top.
@@ -90,7 +90,7 @@ it('registers a problem through the form', function (): void {
     $page->click('[data-testid=form-page-save]');
     waitForInertiaRender($page, '[data-slot=record-title]');
 
-    $problem = Problem::query()->where('title->lt', 'Per mažai vietų skaitykloje sesijos metu')->sole();
+    $problem = Problem::query()->where('title->lt', 'Per mažai vietų Hogvartso bibliotekoje prieš V.B.S. egzaminus')->sole();
     expect($problem->created_by)->toBe($this->representative->id);
     $page->assertPathIs("/mano/problems/{$problem->id}");
 

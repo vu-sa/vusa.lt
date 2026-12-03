@@ -13,9 +13,9 @@ platformos versija. Dalis aprašytų puslapių ir veiksmų ten atsiras tik įdie
 
 **Mano VU SA** (`vusa.lt/mano`) – vidinė VU SA platforma. Joje studentų atstovai fiksuoja posėdžius
 ir problemas, padaliniai skolina vieni kitiems daiktus, koordinatoriai tvarko svetainės turinį, o
-administratoriai – narius, pareigybes ir teises. Platforma taip pat saugo organizacijos
-**institucinę atmintį**: ankstesnius sprendimus, dokumentus ir diskusijas, kurie nedingsta
-pasikeitus kadencijai.
+administratoriai – narius, pareigybes ir teises.
+
+<DocScreenshot name="admin-home-phone" phone alt="Mano VU SA pradžia telefone: užduotys, artimiausi posėdžiai ir apatinė navigacija" caption="Mano VU SA telefone: pagrindiniai darbai ir mygtukas „Veiksmai“ pasiekiami apatinėje juostoje." />
 
 ## Kam skirtas šis gidas
 
