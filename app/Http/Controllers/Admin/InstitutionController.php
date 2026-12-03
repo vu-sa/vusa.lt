@@ -25,11 +25,13 @@ use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\PublicUrl;
+use App\Services\AtstovavimasDashboardService;
 use App\Services\InstitutionActivityStatusService;
 use App\Services\Institutions\InstitutionDeactivationService;
 use App\Services\Institutions\InstitutionPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
+use App\Settings\AtstovavimasSettings;
 use App\Settings\MeetingSettings;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -67,10 +69,29 @@ class InstitutionController extends AdminController
             // Following and own institutions are per user, so the index cannot carry them; the page filters Typesense by these ids.
             'followedInstitutionIds' => $request->user()->followedInstitutions()->pluck('institutions.id')->map(fn ($id): string => (string) $id)->values(),
             'ownInstitutionIds' => GetInstitutionIdsUserServes::execute($request->user()),
+            'attentionInstitutionIds' => fn () => $this->attentionInstitutionIds($request),
             'defaultTenantShortnames' => GetUserTenantShortnames::execute($request->user()),
             // Compared with each row's type_ids to offer "Sekti" (InstitutionPolicy::follow).
             'publicMeetingTypeIds' => app(MeetingSettings::class)->getPublicMeetingInstitutionTypeIds()->values(),
         ]);
+    }
+
+    /** @return list<string>|null */
+    private function attentionInstitutionIds(IndexInstitutionRequest $request): ?array
+    {
+        if (! $request->boolean('attention')) {
+            return null;
+        }
+
+        $user = $request->user();
+        $tenantIds = array_map(intval(...), $request->validated('attention_tenants'));
+        $typeIds = array_map(intval(...), $request->validated('attention_types', []));
+        app(AtstovavimasSettings::class)->authorizeInstitutionSelection($user, $tenantIds, $typeIds !== []);
+
+        return app(AtstovavimasDashboardService::class)->tenantInstitutionRows($user, $tenantIds, $typeIds)
+            ->where('in_summary', true)
+            ->where('activity_status.requires_action', true)
+            ->pluck('id')->values()->all();
     }
 
     /**

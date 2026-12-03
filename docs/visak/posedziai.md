@@ -72,9 +72,6 @@ Posėdžių sąrašas pasiekiamas adresu `/mano/meetings`, o kiekvienas posėdis
 
 ### Posėdžio tipas ir pavadinimas
 
-Posėdžio tipas su atitinkama piktograma rodomas virš pavadinimo, o data ir laikas – kairėje nuo jo. Failai, užduotys ir dokumentai įkeliami atidarius
-atitinkamą skiltį; kol duomenys kraunami, rodoma laukimo vieta. Nuoroda į konkrečią skiltį ją atidaro ir įkelia jos duomenis.
-
 Posėdis būna **Gyvas posėdis**, **Nuotolinis posėdis**, **Sprendimas el. paštu** arba be tipo
 („Kita“). Pavadinimas sudaromas automatiškai iš datos, laiko ir žodžio, kuriuo vadinami
 institucijos posėdžiai, pvz., „2026 kovo 05 d. 16.30 val. posėdis“ arba „… susirinkimas“. Žodis –
@@ -158,7 +155,6 @@ būsenai, užpildymo užduočiai ir darbotvarkės klausimų sąrašo filtrui **U
 
 Posėdžio puslapio būsenos kortelėje rašoma, kiek punktų neužpildyta, pvz., **2 neužpildyti punktai**, o prie pačių punktų darbotvarkėje – ko trūksta.
 **Papildyti** atveria pirmąjį nepilną punktą, o kai darbotvarkės dar nėra – jos įklijavimo langą.
-Kai posėdyje rodoma institucijų kortelė, ji eina po atstovų kortelės.
 
 ### Po posėdžio: protokolas {#protokolas}
 
@@ -211,12 +207,11 @@ darbotvarkės gale. Kaip pildyti punktus, aprašyta puslapyje
 
 ### Posėdžio keitimas {#keitimas}
 
-- **Redaguoti posėdį** (pieštuko mygtukas, kai pagrindinis yra **Papildyti**) – šoninėje formoje pakeisti datą, tipą ir aprašymą. Jei uždarai formą
-  neišsaugojęs pakeitimų, sistema paprašo patvirtinti. Aprašymą gali įrašyti lietuviškai ir angliškai.
-- **Kiti institucijos posėdžiai** – rodyklėmis po posėdžio data ir laiku pereiti prie ankstesnio ar kito tos pačios
-  institucijos posėdžio. Užvedus pelę ant rodyklės, rodoma to posėdžio data ir laikas.
-- **Pridėti komentarą** – kol posėdis neturi komentarų, po darbotvarke rodomas punktyrinis mygtukas,
-  atveriantis komentarų skiltį. Paspaudus „Atšaukti“ nieko neparašius, skiltis vėl pasislepia.
+- **Redaguoti posėdį** – pakeisti datą, tipą ir aprašymą (lietuviškai ir angliškai). Uždarius
+  formą neišsaugojus pakeitimų, sistema paprašo patvirtinti.
+- **Kiti institucijos posėdžiai** – rodyklėmis prie posėdžio datos galima pereiti prie ankstesnio
+  ar kito tos pačios institucijos posėdžio.
+- **Pridėti komentarą** – atveria komentarų skiltį.
 - **Paskelbti kalendoriuje** (tik VU SA dariniams) – sukuriamas kalendoriaus įrašo juodraštis su
   posėdžio data ir padaliniu arba susiejamas jau esamas įrašas. Posėdį kalendoriuje galima
   paskelbti tik kartą. Pakeitus posėdžio laiką, įrašas pasislenka kartu; atsiejus – įrašas lieka.
@@ -244,12 +239,9 @@ ir padalinį. Pirmą kartą rodomi tavo padalinių posėdžiai. Posėdžiai, kur
 rodomi viršuje. Išsaugojus balsavimą ar pakeitus darbotvarkę, sąrašas ir viešas posėdžio puslapis
 atsinaujina iš karto.
 
-Lentelėje yra stulpeliai **Data**, **Institucija**, **Būsena**, **Balsavimas** ir **Klausimai**.
-**Sukurta** ir **Atnaujinta** paslėpti, juos įjungia meniu **Stulpeliai**. Rikiuoti galima paspaudus
-datos, klausimų ar sukūrimo ir atnaujinimo stulpelio antraštę.
-
-Eilutėje ir lentelėje yra **Atidaryti** ir meniu **⋯** su kitais veiksmais. Telefone visi veiksmai yra
-meniu **⋯**, o pavadinimas atveria posėdį. Peržiūroje rezultatas rodomas tik kortelėje dešinėje.
+Lentelėje yra stulpeliai **Data**, **Institucija**, **Būsena**, **Balsavimas** ir **Klausimai**
+(**Sukurta** ir **Atnaujinta** įjungiami meniu **Stulpeliai**). Eilutės veiksmai ir peržiūra veikia
+kaip kituose sąrašuose (žr. [Platforma](/pagrindai/platforma#eilutes-veiksmai)).
 
 #### Kaip praėjo posėdis {#kaip-praejo}
 
@@ -347,46 +339,3 @@ nutarimais. Paprastai atsiunčiamas per dvi savaites po posėdžio.
 **Studentų atstovo ataskaita** – tie patys klausimai ir nutarimai, papildyti studentų perspektyva ir
 esminėmis narių mintimis. Jei protokolas neatsiunčiamas, ataskaita jį atstoja.
 :::
-
-## Techninė informacija {#technine-informacija}
-
-### Teisės
-
-- Posėdžių teises sprendžia `MeetingPolicy`. `viewSummary` – posėdis viešas arba leidžiamas `view`.
-  `view` ir `update` leidžiami ir **nariui posėdžio metu** (`Meeting::hadMemberAtTheTime()`), kitaip
-  peržiūra tikrinama pagal `meetings.read.{*|padalinys}`, redagavimas – pagal
-  `meetings.update.{*|own|padalinys}`; `delete` ir `restore` – tik
-  `meetings.delete.{*|own|padalinys}` (narystė posėdžio metu čia nepadeda).
-- `.own` – visi teisę suteikiančios pareigybės institucijos posėdžiai. Atkūrimas instituciją tikrina
-  tiesiogiai, nes `Duty::meetings()` neįtraukia ištrintų posėdžių. `MeetingAccessService` suderina
-  bazinę prieigą, paieškos filtrus, kitų posėdžių nuorodas ir šiukšlinės užklausą.
-- `meetings.read.own` atsisakyta: bazinė peržiūra galioja be šio leidimo, taip pat paieškoje.
-- Rolės: Studentų atstovas – `meetings.create|update|delete.own`; Studentų atstovų
-  koordinatorius – `create|read|update.padalinys`, `delete.own`; Komunikacijos koordinatorius – visos
-  `.padalinys`; Centrinio biuro studentų atstovų koordinatorius – visos `*`. `meetings.forceDelete`
-  neturi nė viena rolė.
-- Kurti: `MeetingPolicy::create()` – `meetings.create.padalinys` arba `.own`; institucija tikrinama
-  `MeetingPolicy::createFor()`: `.padalinys` – bet kuri padalinio institucija, `.own` – tik tų
-  pareigybių, kurios suteikia teisę, institucijos (`StoreMeetingRequest`).
-
-### Kaip tai įgyvendinta
-
-- Pavadinimas: `App\Support\MeetingTitle`, žodis – `MeetingKind` per
-  `Meeting::meetingKind()` – `meetings.meeting_kind` → pirmosios institucijos
-  `Institution::resolvedMeetingKind()` → `MeetingKind::Sitting`. Saugomas `meetings.title`
-  atnaujinamas `Meeting::saving` (data, tipas ar `meeting_kind`), `Meeting::refreshTitle()` per
-  `SyncRelationSearchIndex` (institucijos ar jų tipai) ir `RefreshMeetingTitles`
-  (tipo `extra_attributes.meeting_kind`); `refreshTitle()` nekeičia `updated_at`.
-  `MeetingController::show` siunčia bendram posėdžiui pritaikytą `title_noun` ir
-  `inherited_meeting_kind`; `ShowMeeting` instituciją linksniuoja tik lietuviškai.
-- Institucijų tvarka: `Meeting::institutions()` pagal pridėjimo laiką; SharePoint aplankas –
-  pirmosios institucijos, pavadintas lietuviškai (`App\Services\Sharepoint\SharepointFileService::pathForFileableDriveItem()`).
-- Viešumas: `Meeting::is_public` pagal `MeetingSettings::public_meeting_institution_type_ids`.
-- Būsena ir trūkstami veiksmai: `MeetingCompletionService::calculate()` / `missingActions()`.
-- Rezultatas: `Meeting::outcomeSummary()` (`VoteStatisticsCalculator::outcomeSummary()`); paieškos
-  dokumentus po balsavimo ar klausimo pakeitimo atnaujina `SyncMeetingOutcomeIndex`.
-- Užduotys: `MeetingTaskSubscriber` (`MeetingFullyCreated`, punktų sukūrimas, išsaugojimas,
-  ištrynimas) → `AgendaCreationTaskHandler`, `AgendaCompletionTaskHandler`.
-- Priminimai: `notifications:meeting-reminders` kas 30 min., ±30 min. langas; valandos –
-  `meeting_reminder_hours` naudotojo nustatymuose.
-- Senas redagavimo adresas `/mano/meetings/{id}/edit` nukreipia į posėdžio puslapį.

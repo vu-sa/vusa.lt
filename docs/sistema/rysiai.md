@@ -13,6 +13,8 @@ Ryšys nurodo, kad vienos institucijos nariai gali matyti kitos institucijos pos
 Ryšiai lemia [institucijų prieigą](/visak/padaliniai), posėdžių sąrašą atstovavimo laiko juostoje
 ir yra vaizduojami [Institucijų grafe](/visak/instituciju-grafas).
 
+<DocScreenshot name="visak-institution-graph" alt="Institucijų ir tipų ryšių grafas" caption="Sukurti institucijų ir tipų ryšiai matomi Institucijų grafe." href="/mano/institutionGraph" />
+
 <ChangelogNote date="2026-10-02" title="Ryšiai tvarkomi kortelėse">
 
 Ryšiai kuriami ir keičiami institucijų ir institucijų tipų kortelėse, skirtuke **Ryšiai**.
@@ -126,19 +128,3 @@ Teisė redaguoti instituciją ar tipą ryšių tvarkyti neleidžia, nes ryšys a
 - **Prieiga**: sukūrus, pakeitus ar pašalinus ryšį, priskyrus institucijai tipą ar perkėlus instituciją į
   kitą padalinį, narių prieiga ir paieška atnaujinamos be laukimo – pakanka iš naujo atverti puslapį.
 - **Grafas**: pakeitimai matomi iš naujo įkėlus [Institucijų grafo puslapį](/visak/instituciju-grafas).
-
-## Techninė informacija {#technine-informacija}
-
-- Lentelės `institution_links` ir `institution_type_links`; modeliai `InstitutionLink`, `InstitutionTypeLink`;
-  pobūdžiai – `InstitutionRelationKind`.
-- Maršrutai: `institutions.links.store`, `institutionLinks.update|destroy`, `institutionTypes.links.store`,
-  `institutionTypeLinks.update|destroy`; valdikliai `InstitutionLinkController`, `InstitutionTypeLinkController`.
-- Leidimai: `relationships.create.*`, `relationships.update.*`, `relationships.delete.*`
-  (politikos `InstitutionLinkPolicy`, `InstitutionTypeLinkPolicy`).
-- Ryšius į institucijų poras išskleidžia `InstitutionRelationService`. Jo rezultatą naudoja prieigos patikros,
-  atstovavimo laiko juosta, posėdžio institucijų pasirinkimas ir grafas. Rezultatas saugomas talpykloje su
-  versijos žyme, kuri keičiama pasikeitus ryšiams, tipų priskyrimams, institucijos padaliniui ar padalinio tipui;
-  ta pati žymė įeina į narių prieigos ir paieškos raktų talpyklas.
-- Migracija `replace_relationships_with_institution_links` perkėlė senus `relationships` / `relationshipables`
-  įrašus ir tipų „sibling“ nustatymus į naujas lenteles. Seni tarp padalinių galiojantys tipų ryšiai tapo
-  dviem ryšiais (abiem kryptimis), kad prieiga nepasikeistų.

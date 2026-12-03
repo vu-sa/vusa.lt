@@ -87,6 +87,8 @@ return [
         'student_rep_type_label' => 'Šakninis tipas',
         'student_rep_type_placeholder' => 'Nepasirinkta (išjungta)',
         'student_rep_type_note' => 'Nepasirinkus tipo, puslapis „Studentų atstovai“ bus tuščias, o kontaktų paieškoje bus rodomos tik standartinės institucijų kortelės. Atstovavimo rodikliai nuo šio pasirinkimo nepriklauso.',
+        'per_body_types_label' => 'Tipai, rodomi po vieną instituciją',
+        'per_body_types_hint' => 'Kiekvienam iš šių tipų Statistikoje skiriamas atskiras grafikas, kuriame kiekviena institucija turi savo kvadratėlį (pvz., SPK). Kitų tipų institucijos sumuojamos padalinyje. Šiam vaizdui pasirink tiesioginį šakninio tipo potipį.',
         'counted_scopes_title' => 'Kurie organai skaičiuojami rodikliuose',
         'counted_scopes_description' => 'Padalinių statistika (atstovai, posėdžių registravimas, institucijų būklė) skaičiuojama tik pažymėtų organų institucijoms. Posėdžių grafike vis tiek matysi visas institucijas.',
         'counted_scopes_label' => 'Skaičiuojami organai',

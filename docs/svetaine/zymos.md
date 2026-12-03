@@ -18,9 +18,9 @@ tests:
 
 Skiltis pasiekiama adresu `/mano/tags`.
 
-## Kaip tai veikia
+<DocScreenshot name="svetaine-tags" alt="Žymų sąrašas su pavadinimais, URL trumpiniais ir teminės žymos žyma" caption="Žymų sąrašas: čia kuriamos žymos, temos puslapiai ir sujungiami dublikatai." href="/mano/tags" />
 
-Jei žymos pašalinti nepavyksta, ji grąžinama į sąrašą. Apie atkūrimą ar ištrynimą visam laikui pranešama tik serveriui patvirtinus veiksmą.
+## Kaip tai veikia
 
 ### Skirtingų įrašų žymėjimas
 
@@ -34,7 +34,7 @@ Kai padalinio redaktorius rašo naujieną ar kuria renginį, formoje esančiame 
 
 ### Temos puslapis {#temos-puslapis}
 
-Žyma, pažymėta kaip tema (`is_topic = true`), turi atskirą viešą puslapį adresu `/tema/{alias}` (pvz., `/tema/stovykla`, `/tema/rinkimai`). Šiame puslapyje automatiškai surenkama ir pateikiama:
+Žyma, pažymėta kaip **Teminė žyma**, turi atskirą viešą puslapį adresu `/tema/{alias}` (pvz., `/tema/stovykla`, `/tema/rinkimai`). Šiame puslapyje automatiškai surenkama ir pateikiama:
 
 - Paskelbtos naujienos su šia žyma (naujausios viršuje).
 - Aktyvūs puslapiai su šia žyma.
@@ -111,23 +111,3 @@ Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujien
 
 - **Automatinis ryšių perkėlimas:** sujungus žymas, visi turinio elementai persiejami automatiškai, o jų vieši puslapiai iškart pradeda rodyti atnaujintą informaciją.
 - **Temos puslapio atsinaujinimas:** kai paskelbta naujiena ar kalendoriaus renginys pažymimas žyma, jis iškart atsiranda atitinkamos temos puslapyje `/tema/{alias}`.
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas administratoriams ir sistemos priežiūrai.
-
-### Teisės
-
-- Žymų teises tikrina `TagPolicy`.
-- Kadangi žymos yra visos platformos įrašai, `TagPolicy` tikrina tik visos platformos leidimus: `tags.read.*`, `tags.create.*`, `tags.update.*`, `tags.delete.*`.
-- Šiuos leidimus turi Centrinio biuro komunikacijos koordinatorius ir pagrindinis administratorius.
-
-### Kaip tai įgyvendinta
-
-- Modelis: `App\Models\Tag`, naudojantis `SoftDeletes` ir Spatie translatable (`name`, `description`).
-- Polimorfinis ryšys: realizuotas per `Illuminate\Database\Eloquent\Relations\MorphToMany` (`taggables` lentelėje).
-- Valdiklis: `App\Http\Controllers\Admin\TagController`; sąrašo eilutes ir naudojimo sąrašą sudaro `App\Services\Tags\TagPresenter`, o naudojimą pateikia `GET /api/v1/admin/tags/{tag}/usage` (`TagApiController::usage()`, reikia `tags.update.*`).
-- Žymų sujungimas: valdiklio metodas `processMergeTags()` perkelia ryšius iš `merged_tag_ids` į `target_tag_id` ir atlieka `delete()` prijungtoms žymoms.
-- Viešasis temos puslapis: maršrutas `/tema/{alias}` atvaizduojamas per `App\Http\Controllers\Public\PublicPageController::topic()`.
-
-Kol žyma atkuriama ar ištrinama, jos veiksmai palaukia išsaugojimo. Jei veiksmas nepavyksta, gali bandyti dar kartą.

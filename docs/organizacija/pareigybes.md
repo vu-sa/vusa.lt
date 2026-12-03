@@ -198,11 +198,10 @@ pirmininkas pagal pareigas yra ir padalinio tarybos narys.
 
 ### Nebeveikiančios pareigybės, ankstesni pavadinimai ir pirmtakės {#istorija}
 
-Nebeveikianti pareigybė sąraše pažymėta ženklu prieš pavadinimą ir išblukinta, o atrinkti ją galima filtru **Būsena**.
-Turint teisę redaguoti konkrečią pareigybę, būsena keičiama peržiūros kortelėje arba formoje. Formoje naudojami tie patys
-žali ir pilki būsenų pasirinkimai; formos pakeitimas įsigalioja paspaudus **Išsaugoti**.
-Prieš pažymint pareigybę nebeveikiančia reikia užbaigti dabartinius ir atšaukti būsimus jos laikotarpius.
-Institucijos būsena rodoma atskira žyma **Nebeveikianti institucija** ir nekeičia pačios pareigybės būsenos.
+Nebeveikianti pareigybė atrenkama filtru **Būsena**, o turint redagavimo teisę jos būsena keičiama
+peržiūros kortelėje arba formoje (įsigalioja išsaugojus). Prieš pažymint pareigybę nebeveikiančia
+reikia užbaigti dabartinius ir atšaukti būsimus jos laikotarpius. Institucijos būsena rodoma
+atskira žyma **Nebeveikianti institucija** ir nekeičia pačios pareigybės būsenos.
 
 Pareigybės istorija neturėtų trūkinėti, net jei pareigybė keitėsi:
 
@@ -250,44 +249,16 @@ kaip naują pareigybę, galima paversti ankstesniu pavadinimu. Būsenos vadinamo
 
 </ChangelogNote>
 
-### Pareigų galūnių giminizavimas, linksniavimas ir dublikatų prevencija {#lytis-ir-dublikatai}
+### Pareigybių pavadinimai ir dublikatai {#lytis-ir-dublikatai}
 
-Pritaikoma ir pora **Pavaduotojas / Pavaduotoja**, taip pat kai po jos eina sritis, pvz.,
-**Pavaduotojas studijoms / Pavaduotoja studijoms**. Dublikatų patikra atpažįsta abi gimines
-ir daugiskaitą (**Pavaduotojai / Pavaduotojos**), bet išlaiko skirtingas pareigų sritis.
-Vardo atpažinimas turi išimčių, todėl vien galūnė **-a** ne visada reiškia moteriškąją giminę;
-aiškiai nurodyti įvardžiai ir laikotarpio parinktis išlaikyti originalų pavadinimą turi pirmenybę.
+Lietuviškas pareigybės pavadinimas prie nario gali būti pritaikytas pagal jo įvardžius, pvz.,
+„Koordinatorė“. Jei reikia išlaikyti įrašytą pavadinimą, naudok
+[originalaus pavadinimo parinktį priskyrimo lange](#priskirti-nari).
 
-Lietuvių kalboje pareigybių pavadinimai kinta pagal einančio asmens įvardį arba vardo giminę (*Pirmininkas* /
-*Pirmininkė*, *Koordinatorius* / *Koordinatorė*).
-
-Bendras pareigybės pavadinimas antraštėse, sąrašuose ir peržiūrose kas kelias sekundes keičia
-vyriškąją ir moteriškąją galūnę. Keičiamą dalį žymi vientisas VU SA spalvos pabraukimas;
-antraštės dydis ir šriftas išlieka. Jei įrenginyje įjungtas sumažintas judesys, rodoma viena
-nejudanti vyriškoji forma. Angliški pavadinimai nekinta. Formoje antraštė
-keičiasi iškart, kai rašai pavadinimą ar perjungi LT / EN. Viršutinėje juostoje lieka išsaugotas
-pavadinimas be galūnių animacijos; kuriant naują įrašą – „Nauja pareigybė“. Po laukeliu lieka galūnių keitimo
-paaiškinimas, o pavadinimo peržiūra rodoma pačioje antraštėje.
-
-Prie konkretaus nario pavadinimas nekaitaliojamas: pirmiausia taikomi jo įvardžiai
-(**ji / she**, **jis / he**, **jie / they**). Jei dabartinės kalbos įvardžiai nenurodyti ar neatpažinti,
-sistema tikrina kitos kalbos įvardžius, tada – vardą. Kai vardo galūnė neleidžia atpažinti
-giminės, lieka įrašytas pavadinimas. Tai galioja dabartinėms, būsimoms ir buvusioms pareigoms,
-paieškai, laikotarpių tvarkyklei ir viešiems kontaktams. Laikotarpio parinktis
-**Pareigos pavadinimo galūnės negiminizavimas** išlaiko įrašytą formą.
-
-Kad duomenų bazėje nesidaugintų dubliuotos pareigybės:
-- Pareigybės pavadinimas kuriamas viena bendra forma.
-- Sistema automatiškai moka linksniuoti ir pritaikyti lyties galūnę pagal pareigas einančio asmens
-  profilio duomenis.
-- Kuriant naują pareigybę, sistema tikrina normalizuotą pavadinimą: jei
-  institucijoje jau yra „Komunikacijos koordinatorius“, bandant sukurti „Komunikacijos koordinatorė“
-  arba „Komunikacijos koordinatorius (-ė)“, formoje iškart pasirodo perspėjimas **Aptiktas pareigybės dublikatas**
-  su nuoroda į jau esantį įrašą.
-- Tikrinamos ir **nebeveikiančios** pareigybės bei **ankstesni pavadinimai**: tokiu atveju geriau
-  aktyvuoti esamą pareigybę, kad jos istorija liktų vienoje vietoje.
-- Panašios pareigybės kitose to paties padalinio institucijose išvardijamos su nuoroda į jų puslapį;
-  kitų padalinių atitikmenys tik suskaičiuojami.
+Pareigybę kurk vienu pavadinimu. Įspėjimas **Aptiktas pareigybės dublikatas** parodo panašų esamą
+įrašą, net jei skiriasi pavadinimo galūnė. Patikrink ir ankstesnius pavadinimus bei nebeveikiančias
+pareigybes. Jei tai ta pati pareigybė, naudok esamą įrašą arba jį vėl aktyvuok, kad istorija liktų
+vienoje vietoje.
 
 ## Veiksmai
 
@@ -296,9 +267,7 @@ Kad duomenų bazėje nesidaugintų dubliuotos pareigybės:
 Pareigybių sąraše (`/mano/duties`) pateikiamos visos pasiekiamos pareigybės, taip pat tos, kurias pats eini ar ėjai:
 
 - **Paieška**: galima ieškoti pagal pareigybės pavadinimą, el. paštą arba instituciją.
-- Ilgas pareigybės pavadinimas neišplečia lentelės už jos ribų; slenkant lentelę horizontaliai, veiksmų meniu lieka pasiekiamas.
-- **Atidaryti** rodomas eilutėje, o **Redaguoti** yra meniu **⋯**, jei pareigybę gali redaguoti.
-- Institucijos pavadinimas eilutėje ir lentelėje atveria institucijos puslapį, jei jį gali peržiūrėti; kitaip rodomas tik pavadinimas.
+- Institucijos pavadinimas atveria institucijos puslapį, jei jį gali peržiūrėti.
 - Stulpelis **Nariai** rodo, kiek žmonių pareigybę eina šiandien: pasibaigę ir dar neprasidėję pareigybės laikotarpiai neskaičiuojami. Kai dabartinių narių nėra, rodoma **Neužimta**. Pagal šį skaičių galima ir rikiuoti.
 - **Greitasis filtras „Neužimtos“**: vienu paspaudimu atrenka pareigybes, kurios šiuo metu neturi
   narių.
@@ -429,9 +398,8 @@ Redaguojant papildomai rodoma:
 - **Ankstesni pavadinimai** – išskleidžiamas sąrašas po pavadinimo lauku, su data „Naudotas iki“. Pakeitus
   pavadinimą, senasis pridedamas automatiškai (galiojęs iki vakar) ir pažymimas „Naujas“; jei tai buvo tik rašybos
   klaida, eilutę galima ištrinti.
-- Retesni laukai formoje nerodomi, kol jų neprireikia: formos apačioje esantys punktyriniai mygtukai
-  **Pridėti ankstesnį pavadinimą** ir **Leisti kitiems padaliniams skirti atstovus** atveria atitinkamą dalį.
-  Pašalinus visus padalinius (**Nebeleisti kitiems padaliniams skirti atstovų**), dalis vėl paslepiama.
+- **Pridėti ankstesnį pavadinimą** ir **Leisti kitiems padaliniams skirti atstovus** formos
+  apačioje atveria atitinkamas skiltis.
 
 ### Pareigybių sujungimas {#sujungimas}
 
@@ -515,49 +483,6 @@ prie tos pačios pareigybės priskiriamas naujas narys.
 Ne, pareigybė turi vieną pagrindinį institucinį el. paštą. Tačiau kiekvienas narys savo narystės
 laikotarpyje gali turėti nurodytą papildomą kontaktinį el. paštą ar asmeninį paštą.
 :::
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas tiems, kurie tvarko atsakomybes ar tikrina sistemos elgseną.
-
-### Teisės
-
-- Pareigybių administravimą reglamentuoja `DutyPolicy`.
-- `duties.read.*` leidžia matyti visas sistemos pareigybes; `duties.read.padalinys` riboja matomumą
-  iki vartotojo atstovaujamo padalinio institucijų ir bendrų pareigybių, kurių `assignableTenants`
-  apima tą padalinį. Sąrašą, paiešką ir įrašo atidarymą lemia ta pati taisyklė (`DutyAccessService`);
-  sąraše ir paieškoje matomos ir naudotojo eitos pareigybės.
-- Kiekvienas naudotojas, kuris bent kartą ėjo pareigybę, turi teisę peržiūrėti tos pareigybės įrašą
-  (`DutyPolicy::view`).
-- `DutyPolicy::managePeople` tikrina, ar vartotojas gali priskirti ir šalinti narius: savame
-  padalinyje pakanka `duties.update.padalinys`, o bendrose pareigybėse tikrinama, ar vartotojo
-  padalinys yra `assignableTenants` sąraše ir ar deleguojamas studentas priklauso tam padaliniui.
-- Trynimas visam laikui (`duties.forceDelete.padalinys`) tikrina `GuardsForceDelete` sutartį:
-  jei `dutiables()->exists()`, trynimas nutraukiamas su paaiškinimu, apsaugant nuo duomenų bazės
-  išorinių raktų klaidų.
-
-### Kaip tai įgyvendinta
-
-- Pareigybės modelis `Duty` naudoja `HasRoles` (Spatie; `assignRole()` rašo tiesioginius atsakomybių suteikimus), `HasTranslations` (daugiakalbystei),
-  `LogsModelActivity`, `LogsRelationshipChanges` ir `SoftDeletes`.
-- Narių priskyrimo ryšys yra polimorfinis `dutiables` (`Dutiable` pivotas), palaikantis `start_date`,
-  `end_date`, `study_program_id`, `additional_email`, `additional_photo`.
-- Kokius tipus naudotojas gali priskirti, nustato `GetAttachableTypesForDuty` (`role_can_attach_duty_types`).
-  Tipui suteiktos atsakomybės (`responsibility_grants`, `grantee_type = duty_type`) pareigybėms
-  projektuojamos per `DutyDutyType` įvykius ir `ProjectDutyResponsibilities`.
-- Pavadinimų unikalumą ir normalizavimą užtikrina `DutyNameNormalizer` (sulygina vyr./mot. galūnes,
-  skliaustus `(-ė)` ir linksnius); `DutySimilarityFinder` tikrina ir `duty_names`, ir neaktyvias pareigybes.
-- `duties.is_active` slepia pareigybę iš vedlio ir paieškos (`is_active:!=false`); ankstesni pavadinimai
-  saugomi `duty_names` (`used_until` imtinai, `Duty::nameOn()`), pirmtakės – `duty_successions`.
-  Pirmtakę galima susieti tik su pareigybe, kurią naudotojas gali peržiūrėti (`DutyPolicy::view`).
-- Priskyrimo formos kadencijos ateina iš `api.v1.admin.duties.cadences` (`ResolveCadenceForDuty::applicableFor`);
-  naujas narys kuriamas tame pačiame `dutiables.store` užklausime (`new_user`), jei veikiantis naudotojas gali kurti narius.
-- Savęs užsirakinimo apsaugą užtikrina `AdminController::guardSelfLockout` kartu su
-  `DutySelfLockoutChecker`.
-- `current_duties` tikrina ir pradžią, ir imtinę pabaigą. `current_or_upcoming_duties` apima ir
-  dar neprasidėjusius laikotarpius; tai tikrina `ScheduledDutyAuthorizationTest`.
-  Būsimas laikotarpis dėl to netampa dabartiniu.
-
 
 ## Savarankiški ir ex officio laikotarpiai
 

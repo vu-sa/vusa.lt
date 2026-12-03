@@ -29,6 +29,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia;
 
 pest()->use(RefreshDatabase::class);
 
@@ -384,6 +385,56 @@ test('status history rejects tenants outside the visible scope', function (): vo
             'tenant_ids' => [$this->tenant->id],
         ]))
         ->assertForbidden();
+});
+
+test('global readers can filter status history and the institutions list by direct institution types', function (): void {
+    $selected = InstitutionType::factory()->create();
+    $alsoSelected = InstitutionType::factory()->create();
+    $this->institution->types()->attach([$selected->id, $alsoSelected->id]);
+    $other = Institution::factory()->for($this->tenant)->create();
+    $other->types()->attach(InstitutionType::factory()->create());
+
+    asUser($this->admin)->getJson(route('api.v1.admin.visak.timeline.history', [
+        'tenant_ids' => [$this->tenant->id],
+        'institution_type_ids' => [$selected->id, $alsoSelected->id],
+        'days' => 7,
+    ]))->assertOk()
+        ->assertJsonCount(7, 'data.points')
+        ->assertJsonPath('data.points.0.reconstructed', true)
+        ->assertJsonPath('data.points.6.all', 1);
+
+    asUser($this->admin)->get(route('institutions.index', [
+        'attention' => 1,
+        'attention_tenants' => (string) $this->tenant->id,
+        'attention_types' => $selected->id.','.$alsoSelected->id,
+    ]))->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('attentionInstitutionIds', [$this->institution->id]));
+});
+
+test('unit-scoped readers can list institutions needing attention only within their approved units', function (): void {
+    $reader = makeUser($this->tenant);
+    $reader->givePermissionTo('institutions.read.padalinys');
+    $type = InstitutionType::factory()->create();
+    $this->institution->types()->attach($type);
+    $allowed = ['attention' => 1, 'attention_tenants' => (string) $this->tenant->id];
+
+    $dashboardRows = asUser($reader)->getJson(route('api.v1.admin.visak.timeline', [
+        'tenant_ids' => [$this->tenant->id],
+    ]))->assertOk()->json('data.institutions');
+    $expectedIds = collect($dashboardRows)->where('in_summary', true)->where('activity_status.requires_action', true)->pluck('id')->sort()->values()->all();
+    expect($expectedIds)->toContain($this->institution->id);
+
+    asUser($reader)->get(route('institutions.index', $allowed))->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('attentionInstitutionIds', fn ($ids) => collect($ids)->sort()->values()->all() === $expectedIds));
+    asUser($reader)->get(route('institutions.index', [...$allowed, 'attention_types' => (string) $type->id]))->assertForbidden();
+    asUser($reader)->get(route('institutions.index', [...$allowed, 'attention_tenants' => (string) Tenant::factory()->create()->id]))->assertForbidden();
+    asUser($reader)->getJson(route('api.v1.admin.visak.timeline.history', [
+        'tenant_ids' => [$this->tenant->id],
+        'institution_type_ids' => [$type->id],
+        'days' => 7,
+    ]))->assertForbidden();
 });
 
 test('status history validates the days parameter', function (): void {

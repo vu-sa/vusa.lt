@@ -20,6 +20,8 @@ prideda esamus ar naujus narius ir leidžia suderinti jų datas. Kitai pareigybe
 
 Vedlys pasiekiamas per **Veiksmai → Pareigybių atnaujinimas** arba adresu `/mano/duties-update-users`.
 
+<DocScreenshot name="organizacija-duty-wizard" alt="Pareigybių atnaujinimo vedlys: institucijos pasirinkimas ir keturių žingsnių juosta" caption="Pareigybių atnaujinimo vedlys: institucija → pareigybė → nariai → peržiūra." href="/mano/duties-update-users" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
@@ -116,14 +118,3 @@ pabaigos datos taisyklės: įrašius šiandieną, ji dar įskaitoma.
 - Bendroms pareigybėms sistema tikrina atstovą skiriančio padalinio kvotą. Kiekvienas narys įskaičiuojamas
   vieną kartą, o vieta atsilaisvina po paskutinės jo pareigų dienos. Pareigybę redaguoti galintys
   administratoriai gali viršyti kvotą.
-
-## Techninė informacija {#technine-informacija}
-
-- `useDutyUserWizard` saugo vieną `duty`; `Step2DutySelect` ją pasirinkęs pereina į kitą žingsnį.
-- `duties.batchUpdateUsers` siunčia vienos pareigybės pakeitimus į `DutyController::batchUpdateUsers`.
-  Viena transakcija apima šio prašymo pakeitimus, ne visos institucijos perdavimą.
-- Vietinėms pareigybėms tikrinamas `DutyPolicy::update`, delegavimui – `DutyPolicy::managePeople` ir kvota.
-- `User::create` sukuria įrašą; šiame sraute pakvietimo siuntimo nėra.
-- Vedlys kadencijas gauna iš `api.v1.admin.duties.cadences`. Pabaigos data siūloma pagal kiekvieno nario pradžios datą.
-- `guardSelfLockout` grąžina `access_change_warning`; pakartotiniam patvirtinimui siunčiamas
-  `acknowledge_access_change`. Duomenų užkrovimo ir savęs užsirakinimo sutartis tikrina nurodyti testai.

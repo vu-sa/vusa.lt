@@ -61,19 +61,17 @@ savo puslapį `/mano/agendaItems/{id}`.
 
 ## Kaip tai veikia
 
-Neužpildytas aprašymas, studentų pozicija, susijusios problemos, tikslai ar komentarai (kai jų dar nėra) nerodomi kaip atskiri
-skyriai. Juos galima pridėti punktyriniais mygtukais klausimo turinio pabaigoje, po balsavimo, aprašymo, pozicijos ir problemų, pvz., „Pridėti aprašymą“, „Pridėti komentarą“
-ar „Susieti problemą“. Tipo pasirinkimas ir telefone atstovų pastabos lieka turinio viršuje. Paspaudus atsiveria
-redagavimo langas su tuo lauku, susiejimo langas arba komentarų skiltis. Jei komentaro neparašius paspaudžiama „Atšaukti“,
-tuščia komentarų skiltis vėl pasislepia už mygtuko. Kas klausimo redaguoti negali, tuščių redagavimo skyrių nemato.
-Susiję tikslai matomi tik bandomojoje tikslų funkcijoje.
+Neužpildyti papildomi laukai (aprašymas, studentų pozicija, susijusios problemos, tikslai ar
+komentarai) pridedami mygtukais klausimo puslapio apačioje (pvz., **Pridėti aprašymą**, **Susieti
+problemą**, **Pridėti komentarą**). Kas klausimo redaguoti negali, jų nemato. Susiję tikslai matomi
+tik bandomojoje tikslų funkcijoje.
 
 ### Matomumas: Rodoma tik ViSAK {#matomumas}
 
 Klausimo puslapio kortelėje **Matomumas** spaudžiant klaustuko mygtuką atveriamas langas, kuriame išvardyta, kas iš šio klausimo rodoma vusa.lt, o kas nerodoma. Viešo klausimo studentų pozicija rodoma vusa.lt kartu su aprašymu, o balsavimų pastabos viešai neperduodamos.
 
-Posėdis gali būti viešas, o atskiras jo klausimas skirtas vidaus darbui. Matomumas pasirenkamas
-jau sukurtame klausime: atvėrus **Redaguoti punktą** arba paspaudus pieštuko mygtuką matomumo kortelėje (redagavimo langas iškart nuslenka iki matomumo skilties). Įjungiama parinktis
+Posėdis gali būti viešas, o atskiras jo klausimas skirtas vidaus darbui. Matomumas keičiamas jau
+sukurtame klausime per **Redaguoti punktą** (arba matomumo kortelėje): įjungiama parinktis
 **Nerodyti punkto turinio viešai** ir, jei reikia, įrašomas **Viešas pavadinimas**.
 Peržiūra parodo, kaip atrodys vieša eilutė. Išskleidus **Kas matys klausimą?**, pateikiamas prieigos
 paaiškinimas. Kuriant posėdį ar jo klausimus rodoma tik trumpa nuoroda į šią galimybę.
@@ -109,9 +107,8 @@ Redagavimo lange rodomas prieigos paaiškinimas ir viešos eilutės peržiūra.
 
 ### Klausimo tipas {#tipai}
 
-Kiekvienam klausimui pažymimas tipas. Kol jis nepažymėtas, klausimas laikomas nepilnu ir virš turinio rodomas paryškintas mygtukas **Pasirinkti tipą**. Pasirinkus tipą, jis rodomas virš klausimo pavadinimo (nuspalvintas pagal būseną) kartu su pieštuko mygtuku jam pakeisti — paspaudus atsiveria atskiras langas su penkiais variantais. Tipą galima pakeisti ir lange **Redaguoti punktą**.
-Lango klausimas prisitaiko prie posėdžio: įvykusiam klausiama, kaip klausimas *buvo* svarstomas,
-būsimam – kaip *bus*, o sprendimui el. paštu – kaip jis sprendžiamas el. paštu.
+Kiekvienam klausimui pažymimas tipas per **Pasirinkti tipą** arba **Redaguoti punktą**; kol jis
+nepažymėtas, klausimas laikomas nepilnu.
 
 | Tipas | Kada | Reikia balsavimo? |
 |---|---|---|
@@ -179,11 +176,13 @@ Kai pagrindinis pažymėtas, kiti balsavimai užpildymui įtakos neturi. Ta pati
 
 ### Klausimo būsena
 
-Klausimo tipas ir jo būsenos spalva rodomi virš pavadinimo. Kai tipas yra **Klausimas su balsavimu**, rezultatas rodomas pirmoje spalvotoje kortelėje po pavadinimu: **Studentų pozicija priimta** (studentų balsas sutampa
-su sprendimu), **Studentų pozicija nesutampa**, **Pritarta bendru sutarimu**, **Nėra balsavimo rezultato** (dar
-nėra sprendimo, o išoriniame organe – ir studentų balso), **Skirtingi rezultatai** (keli balsavimai be pagrindinio, jų rezultatai skiriasi). Nebalsuojamiems tipams būsena sutampa su tipu: **Aptarimas**, **Atidėtas**,
-**Išbrauktas**, **Pertrauka** arba **Nepažymėtas** (nėra tipo). VU SA darinyje rodomas pats sprendimas: **Priimtas**,
-**Nepriimtas** arba **Neutralus sprendimas**.
+Kai tipas yra **Klausimas su balsavimu**, rodomas rezultatas: **Studentų pozicija priimta** (studentų
+balsas sutampa su sprendimu), **Studentų pozicija nesutampa**, **Pritarta bendru sutarimu**, **Nėra
+balsavimo rezultato** (dar nėra sprendimo, o išoriniame organe – ir studentų balso) arba **Skirtingi
+rezultatai** (keli balsavimai be pagrindinio su skirtingais rezultatais). Nebalsuojamiems tipams
+būsena sutampa su tipu (**Aptarimas**, **Atidėtas**, **Išbrauktas**, **Pertrauka**) arba
+**Nepažymėtas**. VU SA darinyje rodomas pats sprendimas: **Priimtas**, **Nepriimtas** arba
+**Neutralus sprendimas**.
 
 Būsena gali būti „Studentų pozicija priimta“, nors dar nepažymėta nauda studentams. Ar klausimui
 dar kažko trūksta, rodo posėdžio darbotvarkė.
@@ -191,11 +190,9 @@ dar kažko trūksta, rodo posėdžio darbotvarkė.
 ### Laikas, aprašymas ir pastabos
 
 - **Laikas** – nebūtinas; formatas `HH:MM`. Pabaiga turi būti vėlesnė už pradžią; galima nurodyti
-  tik pabaigą. Įrašytas laikas rodomas laikrodyje kairėje nuo pavadinimo kartu su klausimo numeriu (kai nurodyta pradžia ir pabaiga, laikrodyje pažymima trukmė). Pradžia siūloma pagal ankstesnio klausimo pabaigą arba posėdžio pradžią.
-  Laiko pasiūlymai pateikiami kas 15 minučių; galima įrašyti ir tikslų laiką, pvz., 14:32.
-- **Aprašymas** ir **Studentų pozicija** – laisvas tekstas. Pavadinimas ir tekstai saugomi
-  lietuviškai; angliškas vertimas pridedamas atskirai, o jo nesant rodomas lietuviškas tekstas.
-- **Iškėlė studentų atstovai** – žymima, jei klausimą į darbotvarkę įtraukė studentai; klausimo puslapyje rodoma vienos eilutės kortelėje šalia atstovų ir matomumo.
+  tik pabaigą. Siūlomi laikai kas 15 minučių, bet galima įrašyti ir tikslų laiką (pvz., `14:32`).
+- **Aprašymas** ir **Studentų pozicija** – laisvas tekstas; angliškas vertimas pridedamas atskirai.
+- **Iškėlė studentų atstovai** – žymima, jei klausimą į darbotvarkę įtraukė studentai.
 - **Atstovų pastabos** (privačios) – bendras atstovų užrašų laukas. Jį mato visi, kas gali matyti
   visą klausimo puslapį, o pildo – galintys redaguoti klausimą. Jame galima paminėti posėdžio
   atstovus (@). Pastabos nerodomos viešai ir tiems, kas mato tik viešą posėdį. Keli atstovai
@@ -279,48 +276,3 @@ Kai darbotvarkėje yra vidaus klausimų, pranešimas apie jos užpildymą siunč
 skaityti galintiems gavėjams.
 
 Plačiau – [Posėdžiai](/visak/posedziai#pranesimai) ir [Užduotys](/mano/uzduotys).
-
-## Techninė informacija {#technine-informacija}
-
-### Teisės
-
-- Klausimų teises sprendžia `AgendaItemPolicy`. Bazinė peržiūra remiasi `MeetingAccessService`,
-  papildoma peržiūra – `agendaItems.read.{*|padalinys}`. Viešas posėdis suteikia `viewSummary`,
-  bet neviešas klausimas be `view` pateikiamas uždengtas.
-- Kurti: posėdžio `update` **arba** `agendaItems.create.{padalinys|*}` pagal konkretaus posėdžio
-  padalinius kartu su posėdžio `viewSummary`. Perrikiuoti: posėdžio `update`.
-- Redaguoti ir trinti: posėdžio `update` arba atitinkama `agendaItems.{update|delete}.{padalinys|*}`.
-- Balsavimai autorizuojami per klausimo `update` (`StoreVoteRequest`).
-- Studentų atstovams darbotvarkės tvarkymą suteikia `meetings.update.own`; atskiros klausimų
-  `.own` teisės nesiūlomos. Koordinatorių atsakomybės turi ir atskiras klausimų teises.
-- Paieška remiasi bazine prieiga ir `agendaItems.read.{padalinys|*}`, neviešiems klausimams
-  papildomai taiko gyvą `view` patikrą. `meetings.read` nesuteikia neviešų klausimų peržiūros.
-
-### Kaip tai įgyvendinta
-
-- Tipai: `AgendaItemType`; `requiresVote()` – vienintelė vieta, nusprendžianti, kuriems reikia
-  balsavimo.
-- Užpildymas: `MeetingCompletionService::itemIsComplete()`; jį naudoja posėdžio būsena,
-  `AgendaCompletionTaskHandler` ir paieškos indekso `is_complete`.
-- VU SA išimtis: `Meeting::requiresStudentPerspective()`.
-- Rezultatą lemiantys balsavimai: `AgendaItem::outcomeVotes()` (serveris) ir `getOutcomeVotes()` /
-  `getAgendaItemStatus()` (`useAgendaItemStyling.ts`) – pagrindinis, jei pažymėtas, kitaip visi.
-- Daugiausia vienas pagrindinis: `AgendaItemController::ensureSingleMainVote()`.
-- Reikšmių pavadinimai: `VoteValue` (serveris), `useAgendaItemStyling.ts` ir sąrašo filtrų
-  `FACET_VALUE_LABELS` – visur tie patys.
-- Senas redagavimo adresas `/mano/agendaItems/{id}/edit` nukreipia į klausimo puslapį.
-
-### Diegimas ir paieška
-
-- `AgendaItemPresenter` parenka viešą eilutę arba vidaus turinį. Vidaus paieškoje klausimą
-  leidžiama rasti tik turint `AgendaItemPolicy::view`; `viewSummary` prieiga suteikia viešą eilutę.
-- Ribojantis pakeitimas pirmiausia pašalina senus klausimo ir posėdžio paieškos įrašus.
-  Jei paieškos tarnyba nepasiekiama, pakeitimas neišsaugomas. Indeksavimo darbai naudoja tą
-  patį posėdžio užraktą ir iš naujo nuskaito dabartinį įrašą.
-- Diegiant šį pakeitimą, priežiūros režimu pritaikomos migracijos, paleidžiama `search:reindex`
-  klausimų, posėdžių ir viešų posėdžių schemoms bei duomenims atnaujinti. Prieš vėl leidžiant
-  kurti vidaus klausimus, pakeičiamas ankstesnis administravimo paieškos pirminis raktas ir atšaukiamas senasis
-  (`typesense:rotate-keys --force --delete-old`), atnaujinamas konfigūracijos podėlis bei perkraunami
-  darbuotojai. Reikia patikrinti, kad senieji raktai nebeveikia; vien podėlio išvalymas jų neatšaukia.
-  Raktų rotavimo komanda šalina ankstesnius platformos generuotus raktus, todėl bendroje
-  Typesense instancijoje pirmiausia patikrinami kitų aplinkų naudojami raktai.

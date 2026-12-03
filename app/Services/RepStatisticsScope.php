@@ -6,11 +6,13 @@ use App\Enums\ResponsibilityPurpose;
 use App\Enums\TenantType;
 use App\Models\Institution;
 use App\Models\Meeting;
+use App\Models\Pivots\Dutiable;
 use App\Models\Task;
 use App\Models\User;
 use App\Settings\RepMetricSettings;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 class RepStatisticsScope
 {
@@ -51,12 +53,39 @@ class RepStatisticsScope
     /** @return Builder<User> */
     public static function representatives(?array $tenantIds, CarbonInterface $at): Builder
     {
-        return User::query()->whereHas('dutiables', fn ($terms) => $terms
-            ->activeOn($at->toDateString())
+        return User::query()->whereHas('dutiables', fn (Builder $terms) => self::representativeTerms($terms, $tenantIds, $at));
+    }
+
+    /** @param Builder<Dutiable> $terms */
+    private static function representativeTerms(Builder $terms, ?array $tenantIds, CarbonInterface $at): void
+    {
+        $terms->activeOn($at->toDateString())
             ->whereHas('duty', fn ($duties) => $duties
                 ->where('is_active', true)
                 ->holdingPurpose(ResponsibilityPurpose::StudentRepresentation)
-                ->whereIn('institution_id', self::institutions($tenantIds)->select('institutions.id'))));
+                ->whereIn('institution_id', self::institutions($tenantIds)->select('institutions.id')));
+    }
+
+    /** @param list<int> $tenantIds */
+    public static function representativeMemberships(array $tenantIds, CarbonInterface $at): QueryBuilder
+    {
+        $terms = Dutiable::query()->where('dutiable_type', (new User)->getMorphClass());
+        self::representativeTerms($terms, $tenantIds, $at);
+
+        return User::query()->toBase()
+            ->joinSub($terms->select(['dutiable_id', 'duty_id']), 'rep_terms', 'rep_terms.dutiable_id', '=', 'users.id')
+            ->join('duties', 'duties.id', '=', 'rep_terms.duty_id')
+            ->join('institutions', 'institutions.id', '=', 'duties.institution_id');
+    }
+
+    public static function aggregateRepresentativeActivity(QueryBuilder $query, CarbonInterface $now): QueryBuilder
+    {
+        return $query
+            ->selectRaw('COUNT(DISTINCT users.id) as total')
+            ->selectRaw('COUNT(DISTINCT CASE WHEN users.last_action >= ? THEN users.id END) as active_today', [$now->copy()->startOfDay()])
+            ->selectRaw('COUNT(DISTINCT CASE WHEN users.last_action >= ? THEN users.id END) as active_last_7_days', [$now->copy()->subDays(7)])
+            ->selectRaw('COUNT(DISTINCT CASE WHEN users.last_action >= ? THEN users.id END) as active_last_30_days', [$now->copy()->subDays(30)])
+            ->selectRaw('COUNT(DISTINCT CASE WHEN users.last_action IS NULL THEN users.id END) as never_logged_in');
     }
 
     /**

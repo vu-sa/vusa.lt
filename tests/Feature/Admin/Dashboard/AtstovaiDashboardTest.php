@@ -53,19 +53,19 @@ function repCoordinator(Tenant $tenant): User
     return $coordinator;
 }
 
-/** @return array<string, array<string, mixed>> */
-function loadedReps(User $viewer, array $query = []): array
+function loadedRepSummary(User $viewer): array
 {
-    $reps = [];
-    asUser($viewer)->get(route('representatives.index', $query))->assertOk()->assertInertia(function (Assert $page) use (&$reps): void {
+    $summary = [];
+    asUser($viewer)->get(route('representatives.index'))->assertOk()->assertInertia(function (Assert $page) use (&$summary): void {
         $page->component('Admin/Dashboard/ShowAtstovai')
             ->missing('overview')
-            ->loadDeferredProps('reps', function (Assert $page) use (&$reps): void {
-                $reps = collect($page->toArray()['props']['overview']['reps'])->keyBy('id')->all();
+            ->loadDeferredProps('reps', function (Assert $page) use (&$summary): void {
+                $page->missing('overview.reps')->missing('overview.summary.learning');
+                $summary = $page->toArray()['props']['overview']['summary'];
             });
     });
 
-    return $reps;
+    return $summary;
 }
 
 describe('unauthorized access', function (): void {
@@ -78,44 +78,23 @@ describe('unauthorized access', function (): void {
 });
 
 describe('authorized access', function (): void {
-    test('a padalinys manager sees the padalinys reps without their learning progress', function (): void {
+    test('a padalinys manager gets only aggregate statistics for their padalinys', function (): void {
         $manager = padalinysManager($this->tenant);
 
         asUser($manager)->get(route('representatives.index'))->assertInertia(fn (Assert $page) => $page
             ->where('selectedTenantIds', [(string) $this->tenant->id])
             ->has('tenants', 1));
-        $reps = loadedReps($manager);
 
-        expect($reps)->toHaveKey($this->rep->id)->not->toHaveKey($this->outsider->id)
-            ->and($reps[$this->rep->id]['learning'])->toBeNull();
+        expect(loadedRepSummary($manager))->toMatchArray(['total' => 1, 'attention' => 0, 'activity' => ['week' => 1, 'month' => 0, 'stale' => 0, 'never' => 0]]);
     });
 
-    test('without coordination, reps show a login band and only the overall progress', function (): void {
-        Dutiable::query()->where('dutiable_id', $this->rep->id)->update(['start_date' => today()->subMonths(6)]);
-        $overview = [];
-        asUser(padalinysManager($this->tenant))->get(route('representatives.index'))->assertInertia(function (Assert $page) use (&$overview): void {
-            $page->loadDeferredProps('reps', function (Assert $page) use (&$overview): void {
-                $overview = $page->toArray()['props']['overview'];
-            });
-        });
-        $row = collect($overview['reps'])->firstWhere('id', $this->rep->id);
-
-        expect($row)->not->toHaveKey('lastAction')
-            ->and($row['activity'])->toBe('week')
-            ->and($row['learning'])->toBeNull()
-            ->and($row['attention'])->toBeNull()
-            ->and($overview['summary']['learning'])->toMatchArray(['reps' => 1, 'notStarted' => 1]);
-    });
-
-    test('a coordinator without padalinys rights sees only the reps they coordinate, with progress', function (): void {
+    test('a coordinator gets statistics for their institutions without counting learning progress', function (): void {
         $coordinator = repCoordinator($this->tenant);
 
         asUser($coordinator)->get(route('representatives.index'))->assertInertia(fn (Assert $page) => $page
             ->where('tenants', [])->where('selectedTenantIds', []));
-        $reps = loadedReps($coordinator);
 
-        expect($reps)->toHaveKey($this->rep->id)->not->toHaveKey($this->outsider->id)
-            ->and($reps[$this->rep->id]['learning'])->toMatchArray(['essentialDone' => 0, 'essentialTotal' => 1]);
+        expect(loadedRepSummary($coordinator))->toMatchArray(['total' => 1, 'attention' => 0]);
     });
 
     test('the rep page shows the path only to their coordinator', function (): void {
@@ -137,34 +116,26 @@ describe('authorized access', function (): void {
 });
 
 describe('attention', function (): void {
-    test('each rep gets one reason in priority order and incoming reps get none', function (): void {
-        $make = function (array $attributes, $start) {
-            $user = User::factory()->create($attributes);
+    test('incoming reps are excluded from activity and untouched essentials are excluded from attention', function (): void {
+        foreach ([[null, today()->subMonth()], [now()->subDays(40), today()->subWeek()], [null, today()->addMonth()]] as [$lastAction, $start]) {
+            $user = User::factory()->create(['last_action' => $lastAction]);
             Dutiable::factory()->forUser($user)->forDuty($this->duty)->create(['start_date' => $start, 'end_date' => null]);
+        }
 
-            return $user;
-        };
-        $never = $make(['last_action' => null], today()->subMonth());
-        $inactive = $make(['last_action' => now()->subDays(40)], today()->subWeek());
-        $incoming = $make(['last_action' => null], today()->addMonth());
-
-        $reps = loadedReps(repCoordinator($this->tenant));
-
-        expect($reps[$never->id]['attention']['reason'])->toBe('never_logged_in')
-            ->and($reps[$this->rep->id]['attention']['reason'])->toBe('essentials_not_started')
-            ->and($reps[$inactive->id]['attention']['reason'])->toBe('inactive')
-            ->and($reps[$incoming->id]['attention'])->toBeNull()
-            ->and($reps[$incoming->id]['incoming'])->toBeTrue()
-            ->and(array_keys($reps))->toBe([$never->id, $this->rep->id, $inactive->id, $incoming->id]);
+        expect(loadedRepSummary(repCoordinator($this->tenant)))->toMatchArray([
+            'total' => 4,
+            'incoming' => 1,
+            'attention' => 2,
+            'activity' => ['week' => 1, 'month' => 0, 'stale' => 1, 'never' => 1],
+        ]);
     });
 
     test('an overdue institution outranks untouched essentials', function (): void {
         $this->duty->institution->meetings()->attach(Meeting::factory()->create(['start_time' => now()->subYear()]));
 
-        $rep = loadedReps(repCoordinator($this->tenant))[$this->rep->id];
-
-        expect($rep['institutions'][0]['status'])->toBe(InstitutionActivityStatus::Overdue->value)
-            ->and($rep['attention'])->toBe(['reason' => 'institution_overdue', 'institution' => $this->duty->institution->getTranslation('name', 'lt')]);
+        asUser(repCoordinator($this->tenant))->get(route('representatives.show', $this->rep))
+            ->assertInertia(fn (Assert $page) => $page->where('rep.institutions.0.status', InstitutionActivityStatus::Overdue->value)
+                ->where('rep.attention.reason', 'institution_overdue'));
     });
 });
 

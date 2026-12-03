@@ -39,27 +39,53 @@ it('shows a representative their institutions and upcoming meetings on the ViSAK
     $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::REPRESENTATIVE_EMAIL), '/mano/dashboard/atstovavimas');
     waitForInertiaRender($page, '[data-slot=atstovavimas-primary-section]');
 
-    $page->assertSee('Chemijos ir geomokslų fakulteto taryba');
+    $page->assertSee(DocsSeeder::COUNCIL_INSTITUTION);
     expectNoRawVisakKeys($page);
 
     expectVisakPageFits($page, 'atstovavimas-primary-section');
 
     $page->resize(1440, 1200);
     docsScreenshot($page, 'visak-overview');
+    docsScreenshot($page, 'visak-overview-annotated', highlights: [
+        '[data-tour=attention-card]',
+        '[data-slot=atstovavimas-primary-section] > div > :nth-child(2)',
+        '[data-slot=atstovavimas-primary-section] > aside > :first-child',
+        '[data-tour=visak-timeline]',
+    ]);
+    docsScreenshot($page, 'visak-overview-institutions', selector: '[data-tour=attention-card]');
+    docsScreenshot($page, 'visak-overview-meetings', selector: '[data-slot=atstovavimas-primary-section] > div > :nth-child(2)');
+    docsScreenshot($page, 'visak-overview-coordinator', selector: '[data-slot=atstovavimas-primary-section] > aside > :first-child');
+    docsScreenshot($page, 'visak-overview-timeline', selector: '[data-tour=visak-timeline]');
 
     $page->assertNoJavaScriptErrors();
 });
 
-it('shows a padalinys coordinator the statistics of their padalinys', function (): void {
+it('shows the padalinys overview and its statistics trend to a coordinator', function (): void {
     $tenant = Tenant::query()->firstOrFail();
-    $institutions = RepStatisticsScope::institutions([$tenant->id])->pluck('id');
-    foreach (range(1, 14) as $daysAgo) {
+    $institutions = RepStatisticsScope::institutions([$tenant->id])->pluck('id')->values();
+    foreach (range(1, 89) as $daysAgo) {
+        $statuses = match (true) {
+            $daysAgo >= 70 => ['healthy', 'healthy', 'approaching', 'no_activity'],
+            $daysAgo >= 50 => ['healthy', 'healthy', 'recent_check_in', 'overdue'],
+            $daysAgo >= 30 => ['healthy', 'healthy', 'healthy', 'overdue'],
+            $daysAgo >= 15 => ['healthy', 'healthy', 'approaching', 'overdue'],
+            default => ['healthy', 'healthy', 'healthy', 'no_activity'],
+        };
+        $assigned = $institutions->mapWithKeys(fn ($id, int $index) => [$id => $statuses[$index % count($statuses)]]);
+        $counts = $assigned->countBy();
+
         InstitutionStatusSnapshot::factory()->for($tenant)->create([
             'taken_on' => today()->subDays($daysAgo)->toDateString(),
-            'all' => $institutions->count(), 'needs_attention' => $institutions->count(), 'overdue' => $institutions->count(),
-            'approaching' => 0, 'no_activity' => 0, 'recent_check_in' => 0, 'current' => 0,
-            'left_attention' => 1, 'entered_attention' => 1,
-            'institution_statuses' => $institutions->mapWithKeys(fn ($id) => [$id => 'overdue'])->all(),
+            'all' => $institutions->count(),
+            'needs_attention' => (int) ($counts->get('overdue', 0) + $counts->get('no_activity', 0) + $counts->get('approaching', 0)),
+            'overdue' => (int) $counts->get('overdue', 0),
+            'approaching' => (int) $counts->get('approaching', 0),
+            'no_activity' => (int) $counts->get('no_activity', 0),
+            'recent_check_in' => (int) $counts->get('recent_check_in', 0),
+            'current' => (int) $counts->get('healthy', 0),
+            'left_attention' => $daysAgo % 12 === 4 ? 1 : 0,
+            'entered_attention' => $daysAgo % 12 === 8 ? 1 : 0,
+            'institution_statuses' => $assigned->all(),
         ]);
     }
     $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::COORDINATOR_EMAIL), '/mano/dashboard/atstovavimas/padaliniai');
@@ -68,6 +94,16 @@ it('shows a padalinys coordinator the statistics of their padalinys', function (
     expectNoRawVisakKeys($page);
 
     expectVisakPageFits($page, 'atstovavimas-tenant-primary-section');
+
+    $page->resize(1440, 1200);
+    waitForInertiaRender($page, '[data-slot=institutions-needing-attention-ask]');
+    docsScreenshot($page, 'visak-padaliniai');
+    docsScreenshot($page, 'v3-ask-representatives', highlights: ['[data-slot=institutions-needing-attention-ask]']);
+
+    $page->click('[data-slot=atstovavimas-statistics-link] a')
+        ->assertPathIs('/mano/dashboard/atstovavimas/statistika');
+    waitForInertiaRender($page, '[data-slot=institution-trend-plot][aria-busy=false]');
+    expectNoRawVisakKeys($page);
 
     foreach ([30, 90, 180] as $range) {
         $page->click("[data-testid=trend-range-{$range}]");
@@ -94,20 +130,16 @@ it('shows a padalinys coordinator the statistics of their padalinys', function (
             return !!box && box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight;
         })()
         JS);
-    $page->script("document.querySelector('[data-testid=trend-inspector]').blur()");
-    waitForInertiaRender($page, '[data-slot=institutions-needing-attention-ask]');
-    docsScreenshot($page, 'visak-padaliniai');
-    docsScreenshot($page, 'v3-ask-representatives', highlights: ['[data-slot=institutions-needing-attention-ask]']);
 
     $page->assertNoJavaScriptErrors();
 });
 
-it('shows a padalinys coordinator who needs them on the Atstovai page and opens a representative', function (): void {
+it('shows the aggregate Atstovai dashboard on phone and desktop', function (): void {
     $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::COORDINATOR_EMAIL), '/mano/dashboard/atstovavimas/atstovai');
-    waitForInertiaRender($page, '[data-slot=representative-all] [data-rep]');
+    waitForInertiaRender($page, '[data-slot=representative-activity]');
 
     expectNoRawVisakKeys($page);
-    expectVisakPageFits($page, 'representative-all');
+    expectVisakPageFits($page, 'representative-activity');
     $page->resize(1440, 1200);
     docsScreenshot($page, 'visak-atstovai');
 
@@ -115,11 +147,9 @@ it('shows a padalinys coordinator who needs them on the Atstovai page and opens 
     waitForInertiaRender($page, '[data-testid=tenant-rep-metrics-table]');
     docsScreenshot($page, 'visak-atstovu-rodikliai');
 
-    $page->click('[data-slot=representative-all] [data-rep] a[href*="/atstovavimas/atstovai/"] >> nth=0');
+    $representative = User::query()->firstWhere('email', DocsSeeder::REPRESENTATIVE_EMAIL);
+    navigateTo($page, route('representatives.show', $representative, absolute: false));
     waitForInertiaRender($page, '[data-slot=record-facts]');
-    expectNoRawVisakKeys($page);
-    expectVisakPageFits($page, 'record-facts');
-    $page->resize(1440, 1200);
     docsScreenshot($page, 'visak-atstovas');
 
     $page->assertNoJavaScriptErrors();

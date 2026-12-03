@@ -10,6 +10,7 @@ use App\Models\Tenant;
 use App\Support\InstitutionStatusTally;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,33 @@ use Illuminate\Support\Facades\DB;
 class InstitutionStatusSnapshotService
 {
     public function __construct(private readonly InstitutionStatusReplayService $replay) {}
+
+    /**
+     * @param  list<int>  $tenantIds
+     * @param  list<int>  $typeIds
+     */
+    public function historyForTypes(array $tenantIds, array $typeIds, int $days, bool $refresh): array
+    {
+        $scope = 'type-statuses:'.implode(',', $tenantIds).':'.implode(',', $typeIds).':'.$days;
+
+        return RepStatisticsCache::remember($scope, function () use ($tenantIds, $typeIds, $days): array {
+            $today = CarbonImmutable::today();
+            $dates = array_map(fn (int $offset): CarbonImmutable => $today->subDays($offset), range($days - 1, 0));
+            $replayed = $this->summarizeDays($this->replay->institutionsForTenants($tenantIds, $typeIds), $dates);
+            $points = [];
+            foreach ($dates as $date) {
+                $key = $date->toDateString();
+                $points[] = ['date' => $key, ...Arr::except($replayed[$key], ['institution_statuses', 'meeting_ids']), 'reconstructed' => ! $date->isToday()];
+            }
+
+            return [
+                'points' => $points,
+                'missingDates' => [],
+                'pending' => false,
+                'baselineDate' => app(RepMetricReportService::class)->baselineCadence()?->end_date->toDateString(),
+            ];
+        }, refresh: $refresh, tenantIds: $tenantIds);
+    }
 
     /**
      * @return int the number of padalinys-days written

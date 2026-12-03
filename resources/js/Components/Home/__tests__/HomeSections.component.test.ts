@@ -232,47 +232,22 @@ describe('InstitutionsNeedingAttention', () => {
     expect(wrapper.text()).toContain('Tavo institucijos');
   });
 
-  it('shows only the first rows of a long list and opens the rest in a searchable dialog', async () => {
-    const institutions = Array.from({ length: 7 }, (_, i) => ({ ...institution, id: `i${i}`, name: `Institucija ${i}` }));
-    const wrapper = mount(InstitutionsNeedingAttention, { props: { institutions, limit: 5 }, global: { stubs: commonStubs } });
-    const dialogList = () => wrapper.get('[data-slot="institutions-needing-attention-dialog-list"]');
-
-    expect(wrapper.findAll('[data-slot="institutions-needing-attention"]')[0]!.findAll('li')).toHaveLength(5);
-
-    await wrapper.get('[data-slot="institutions-needing-attention-more"]').trigger('click');
-    expect(dialogList().findAll('li')).toHaveLength(7);
-
-    await wrapper.get('input[type="search"]').setValue('Institucija 6');
-    expect(dialogList().findAll('li')).toHaveLength(1);
-  });
-
   it('keeps the ask button under the list and moves show-all into the section header', () => {
     const institutions = Array.from({ length: 7 }, (_, i) => ({ ...institution, id: `i${i}` }));
     const wrapper = mount(InstitutionsNeedingAttention, {
-      props: { institutions, limit: 5, askable: true },
+      props: { institutions, limit: 5, askable: true, href: '/mano/institutions?attention=1' },
       global: { stubs: { ...commonStubs, SpotlightPopover: { template: '<div><slot /></div>' } } },
     });
 
     expect(wrapper.get('[data-slot="institutions-needing-attention-actions"]').find('[data-slot="institutions-needing-attention-ask"]').exists()).toBe(true);
-    expect(wrapper.get('header').find('[data-slot="institutions-needing-attention-more"]').exists()).toBe(true);
+    expect(wrapper.get('header a').attributes('href')).toBe('/mano/institutions?attention=1');
     wrapper.unmount();
   });
 
-  it('closes the dialog before recording a meeting from it', async () => {
-    const institutions = Array.from({ length: 7 }, (_, i) => ({ ...institution, id: `i${i}` }));
-    const wrapper = mount(InstitutionsNeedingAttention, { props: { institutions, limit: 5 }, global: { stubs: commonStubs } });
-
-    await wrapper.get('[data-slot="institutions-needing-attention-more"]').trigger('click');
-    await wrapper.get('[data-slot="institutions-needing-attention-dialog-list"] [data-collection-row-action="primary"]').trigger('click');
-
-    expect(wrapper.emitted('record')).toEqual([[institutions[0]]]);
-    expect(wrapper.find('[data-slot="institutions-needing-attention-dialog-list"]').exists()).toBe(false);
-  });
-
-  it('offers no dialog when the list fits', () => {
+  it('offers no overflow link when none is provided', () => {
     const wrapper = mount(InstitutionsNeedingAttention, { props: { institutions: [institution], limit: 5 } });
 
-    expect(wrapper.find('[data-slot="institutions-needing-attention-more"]').exists()).toBe(false);
+    expect(wrapper.find('header a').exists()).toBe(false);
   });
 
   it('marks an institution the user runs as secretary rather than sits in', () => {

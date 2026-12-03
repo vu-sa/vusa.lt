@@ -41,66 +41,91 @@ use Illuminate\Support\Str;
 use Tiptap\Editor;
 
 /**
- * A small, hand-written world for the screenshots shown in the docs (tests/Browser README,
- * "Docs screenshots"). Faker's en_US company names and lorem text read as placeholders there.
+ * A small, hand-written fantastical (Hogwarts-inspired) world for the screenshots shown in the docs
+ * (tests/Browser README, "Docs screenshots"). Never uses real VU people, emails, or Faker names so
+ * documentation frames cannot be mistaken for personal data.
  */
 class DocsSeeder extends Seeder
 {
-    public const REPRESENTATIVE_EMAIL = 'ieva.petraityte@vusa.test';
+    public const REPRESENTATIVE_EMAIL = 'hermiona.ikyrele@hogvartsas.test';
 
-    public const RESOURCE_MANAGER_EMAIL = 'tomas.kazlauskas@vusa.test';
+    public const RESOURCE_MANAGER_EMAIL = 'nevis.neveksla@hogvartsas.test';
 
-    public const COORDINATOR_EMAIL = 'greta.urbonaite@vusa.test';
+    public const COORDINATOR_EMAIL = 'luna.geranore@hogvartsas.test';
 
-    public const CENTRAL_COORDINATOR_EMAIL = 'jonas.rimkus@vusa.test';
+    public const CENTRAL_COORDINATOR_EMAIL = 'albas.dumbldoras@hogvartsas.test';
 
-    public const MIXED_RESERVATION_NAME = 'Studentų dienų stendas';
+    public const COMMUNICATION_COORDINATOR_EMAIL = 'dzine.vizli@hogvartsas.test';
 
-    public const TIMELINE_INSTITUTION = 'VU SA parlamentas';
+    public const MIXED_RESERVATION_NAME = 'Kvidičo dienos stendas';
 
-    public const COUNCIL_INSTITUTION = 'Chemijos ir geomokslų fakulteto taryba';
+    public const PRIMARY_RESERVATION_NAME = 'Pirmakursių stovyklos prie ežero įranga';
 
-    public const UNFINISHED_AGENDA_ITEM = 'Bendrabučių vietų skirstymas';
+    public const TIMELINE_INSTITUTION = 'Hogvartso SA parlamentas';
 
-    public const OPEN_PROBLEM = 'Bendrabučių vietos skirstomos per vėlai';
+    public const TIMELINE_MEMBER_NAME = 'Haris Poteris';
 
-    public const RESOLVED_PROBLEM = 'Laboratorinių darbų tvarkaraštis kirtosi su paskaitomis';
+    public const COUNCIL_INSTITUTION = 'Eliksyrų fakulteto taryba';
 
-    public const COMMUNICATION_COORDINATOR_EMAIL = 'rugile.navickaite@vusa.test';
+    public const COMMITTEE_INSTITUTION = 'Šluotų skraidymo studijų programos komitetas';
 
-    public const NEWS_TITLE = 'Prasideda registracija į pirmakursių stovyklą';
+    public const HEALTHY_COMMITTEE_INSTITUTION = 'Kerėjimų studijų programos komitetas';
 
-    public const PAGE_TITLE = 'Kaip tapti studentų atstovu';
+    public const UNFINISHED_AGENDA_ITEM = 'Kambarių skirstymas Grifų Gūžtos bokšte';
 
-    public const REGISTRATION_FORM = 'Pirmakursių stovyklos registracija';
+    public const OPEN_PROBLEM = 'Kambariai bokštuose skirstomi per vėlai';
+
+    public const RESOLVED_PROBLEM = 'Eliksyrų laboratorinių tvarkaraštis kirtosi su burtų paskaitomis';
+
+    public const NEWS_TITLE = 'Prasideda registracija į pirmakursių stovyklą prie Juodojo ežero';
+
+    public const PAGE_TITLE = 'Kaip tapti studentų atstovu Hogvartse';
+
+    public const REGISTRATION_FORM = 'Pirmakursių stovyklos prie Juodojo ežero registracija';
+
+    public const FORM_RESPONDENT_NAME = 'Čo Čang';
 
     public function run(): void
     {
         $tenant = Tenant::query()->firstOrFail();
 
-        $council = $this->institution($tenant, self::COUNCIL_INSTITUTION, 'Faculty of Chemistry and Geosciences Council', 'CGF taryba');
-        $senate = $this->institution($tenant, 'Vilniaus universiteto Senatas', 'Vilnius University Senate', 'VU Senatas');
+        $council = $this->institution($tenant, self::COUNCIL_INSTITUTION, 'Faculty of Potions Council', 'Eliksyrų taryba');
+        $senate = $this->institution($tenant, 'Hogvartso burtų mokyklos Senatas', 'Hogwarts School of Witchcraft Senate', 'Hogvartso Senatas');
+        $committee = $this->institution($tenant, self::COMMITTEE_INSTITUTION, 'Broomstick Flying Study Programme Committee', 'Skraidymo SPK');
+        $healthyCommittee = $this->institution($tenant, self::HEALTHY_COMMITTEE_INSTITUTION, 'Charms Study Programme Committee', 'Kerėjimų SPK');
 
         $representative = User::factory()->create([
-            'name' => 'Ieva Petraitytė',
+            'name' => 'Hermiona Įkyrėlė',
             'email' => self::REPRESENTATIVE_EMAIL,
         ]);
 
-        $committee = $this->institution($tenant, 'Chemijos studijų programos komitetas', 'Chemistry Study Programme Committee', 'Chemijos SPK');
+        $secondRepresentative = User::factory()->create([
+            'name' => 'Seimas Finiganas',
+            'email' => 'seimas.finiganas@hogvartsas.test',
+        ]);
 
         $representativeType = DutyType::query()->find(TypeSeeder::STUDENT_REPRESENTATIVE_DUTY_TYPE_ID)
             ?? DutyType::query()->where('title->lt', 'Studentų atstovas')->firstOrFail();
 
-        // A VU body type, so the institution frame shows its governance scope instead of a dash.
+        // Representation bodies get the student-rep root type so Padaliniai tracks them cleanly.
         $studentRepType = InstitutionType::query()->where('slug', 'studentu-atstovu-organas')->firstOrFail();
-        $council->types()->attach($studentRepType);
+        $vusaBodyType = InstitutionType::query()->where('slug', 'vu-sa-darinys')->firstOrFail();
+
+        foreach ([$council, $senate, $committee, $healthyCommittee] as $tracked) {
+            $tracked->types()->attach($studentRepType);
+        }
+
         $settings = app(AtstovavimasSettings::class);
         $settings->student_rep_root_type_id = $studentRepType->id;
         $settings->save();
         AtstovavimasSettings::clearStudentRepTypeCache();
 
         // Duty inboxes show up in the notification settings frame; faker addresses read as placeholders.
-        foreach (['chgf.taryba@vusa.lt' => $council, 'senatas@vusa.lt' => $senate, 'chemija.spk@vusa.lt' => $committee] as $email => $institution) {
+        foreach ([
+            'eliksyrutaryba@hogvartsas.test' => $council,
+            'senatas@hogvartsas.test' => $senate,
+            'skraidymas.spk@hogvartsas.test' => $committee,
+        ] as $email => $institution) {
             $duty = Duty::factory()->for($institution)->create([
                 'name' => ['lt' => 'Studentų atstovė', 'en' => 'Student representative'],
                 'description' => ['lt' => '', 'en' => ''],
@@ -110,28 +135,48 @@ class DocsSeeder extends Seeder
             $duty->types()->attach($representativeType);
         }
 
+        $charmsDuty = Duty::factory()->for($healthyCommittee)->create([
+            'name' => ['lt' => 'Studentų atstovas', 'en' => 'Student representative'],
+            'description' => ['lt' => '', 'en' => ''],
+            'email' => 'kerejimai.spk@hogvartsas.test',
+        ]);
+        $secondRepresentative->duties()->attach($charmsDuty, ['start_date' => now()->subYear()]);
+        $charmsDuty->types()->attach($representativeType);
+
         // Tasks come from the app's own subscribers, so each frame shows what a rep really gets:
         // agenda items → "Užpildyti darbotvarkės klausimų informaciją", none → "Sukurti … klausimus".
         $pastMeeting = $this->meeting($council, now()->subDays(12)->setTime(15, 0), MeetingType::InPerson, [
-            ['lt' => 'Egzaminų sesijos rezultatai', 'en' => 'Exam session results'],
-            ['lt' => self::UNFINISHED_AGENDA_ITEM, 'en' => 'Dormitory allocation'],
+            ['lt' => 'V.B.S. egzaminų sesijos rezultatai', 'en' => 'O.W.L. exam session results'],
+            ['lt' => self::UNFINISHED_AGENDA_ITEM, 'en' => 'Gryffindor Tower dormitory allocation'],
         ]);
         $this->recordVotes($pastMeeting);
 
         $this->meeting($council, now()->addDays(3)->setTime(15, 0), MeetingType::InPerson, [
-            ['lt' => 'Studijų programų atnaujinimas', 'en' => 'Study programme renewal'],
-            ['lt' => 'Stipendijų skyrimo tvarka', 'en' => 'Scholarship allocation rules'],
+            ['lt' => 'Eliksyrų studijų programos atnaujinimas', 'en' => 'Potions study programme renewal'],
+            ['lt' => 'Burtų lazdelių stipendijų skyrimo tvarka', 'en' => 'Wand scholarship allocation rules'],
             ['lt' => 'Einamieji klausimai', 'en' => 'Other business'],
         ]);
 
         $this->meeting($senate, now()->addDays(11)->setTime(13, 0), MeetingType::Remote, []);
 
+        $charmsMeeting = $this->meeting($healthyCommittee, now()->subDays(18)->setTime(14, 0), MeetingType::InPerson, [
+            ['lt' => 'Levitacijos praktinių darbų tvarkaraštis', 'en' => 'Levitation practicals schedule'],
+        ]);
+        $charmsItem = $charmsMeeting->agendaItems()->firstOrFail();
+        $charmsItem->update(['type' => AgendaItemType::Voting]);
+        $charmsItem->votes()->create([
+            'is_main' => true,
+            'decision' => 'positive',
+            'student_vote' => 'positive',
+            'student_benefit' => 'positive',
+        ]);
+
         app(PeriodicityGapTaskHandler::class)->findOrCreate($committee, collect([$representative]), now()->addDays(5));
 
-        $this->reservations($tenant, $representative);
+        $this->reservations($tenant, $representative, $vusaBodyType);
         $this->problems($tenant, $representative, $council, $committee);
-        $this->dutyTimeline($tenant);
-        $this->coordinators($tenant);
+        $this->dutyTimeline($tenant, $vusaBodyType);
+        $this->coordinators($tenant, $vusaBodyType);
         $this->activityRequests($tenant, $representative, $committee);
         $this->content($tenant);
     }
@@ -142,22 +187,22 @@ class DocsSeeder extends Seeder
      */
     private function content(Tenant $tenant): void
     {
-        $board = Institution::query()->where('name->lt', 'VU SA padalinio valdyba')->firstOrFail();
+        $board = Institution::query()->where('name->lt', 'Hogvartso SA padalinio valdyba')->firstOrFail();
         $duty = Duty::factory()->for($board)->create([
             'name' => ['lt' => 'Komunikacijos koordinatorė', 'en' => 'Communication coordinator'],
             'description' => ['lt' => '', 'en' => ''],
         ]);
         $duty->assignRole('Komunikacijos koordinatorius');
 
-        User::factory()->create(['name' => 'Rugilė Navickaitė', 'email' => self::COMMUNICATION_COORDINATOR_EMAIL])
+        User::factory()->create(['name' => 'Džinė Vizli', 'email' => self::COMMUNICATION_COORDINATOR_EMAIL])
             ->duties()->attach($duty, ['start_date' => now()->subYear()]);
 
         News::factory()->for($tenant)->create([
             'title' => self::NEWS_TITLE,
-            'permalink' => 'prasideda-registracija-i-pirmakursiu-stovykla',
-            'short' => 'Trys dienos prie ežero su naujais kurso draugais: registruokis iki rugsėjo 20 d.',
+            'permalink' => 'prasideda-registracija-i-stovykla-prie-juodojo-ezero',
+            'short' => 'Trys dienos prie Juodojo ežero su naujais kurso draugais: registruokis iki rugsėjo 20 d.',
             'content_id' => $this->richContent(
-                '<p>Kviečiame visus pirmakursius į tradicinę stovyklą prie Asvejos ežero. Laukia pažintiniai žaidimai, susitikimas su dėstytojais ir vakaras prie laužo.</p><p>Vietų skaičius ribotas, todėl registruokis kuo greičiau.</p>'
+                '<p>Kviečiame visus pirmakursius į tradicinę stovyklą prie Juodojo ežero. Laukia pažintiniai žaidimai, susitikimas su profesoriais ir vakaras prie magiško laužo.</p><p>Vietų skaičius ribotas, todėl registruokis kuo greičiau.</p>'
             ),
             'important' => false,
             'draft' => false,
@@ -167,18 +212,18 @@ class DocsSeeder extends Seeder
 
         $page = Page::factory()->for($tenant)->create([
             'title' => self::PAGE_TITLE,
-            'permalink' => 'kaip-tapti-studentu-atstovu',
+            'permalink' => 'kaip-tapti-studentu-atstovu-hogvartse',
             'content_id' => $this->richContent(
-                '<p>Studentų atstovai kalba studentų vardu fakulteto tarybose, studijų programų komitetuose ir Senate.</p><p>Užpildyk registracijos formą, o padalinio koordinatorius susisieks su tavimi ir papasakos apie rinkimus.</p>'
+                '<p>Studentų atstovai kalba studentų vardu fakultetų tarybose, studijų programų komitetuose ir Hogvartso Senate.</p><p>Užpildyk registracijos formą, o padalinio koordinatorius susisieks pelėdų paštu ir papasakos apie rinkimus.</p>'
             ),
             'is_active' => true,
             'lang' => 'lt',
         ]);
         $englishPage = Page::factory()->for($tenant)->create([
-            'title' => 'How to become a student representative',
-            'permalink' => 'how-to-become-a-student-representative',
+            'title' => 'How to become a student representative at Hogwarts',
+            'permalink' => 'how-to-become-a-student-representative-at-hogwarts',
             'content_id' => $this->richContent(
-                '<p>Student representatives speak for students in faculty councils, study programme committees and the Senate.</p><p>Fill in the registration form and the unit coordinator will tell you about the elections.</p>'
+                '<p>Student representatives speak for students in faculty councils, study programme committees and the Hogwarts Senate.</p><p>Fill in the registration form and the unit coordinator will send an owl with details about the elections.</p>'
             ),
             'is_active' => true,
             'lang' => 'en',
@@ -191,9 +236,9 @@ class DocsSeeder extends Seeder
     private function registrationForm(Tenant $tenant): void
     {
         $form = Form::factory()->for($tenant)->create([
-            'name' => ['lt' => self::REGISTRATION_FORM, 'en' => 'First-year camp registration'],
-            'description' => ['lt' => '<p>Registracija į rugsėjo pabaigos stovyklą.</p>', 'en' => '<p>Registration for the camp at the end of September.</p>'],
-            'path' => ['lt' => 'pirmakursiu-stovykla', 'en' => 'first-year-camp'],
+            'name' => ['lt' => self::REGISTRATION_FORM, 'en' => 'Black Lake first-year camp registration'],
+            'description' => ['lt' => '<p>Registracija į rugsėjo pabaigos stovyklą prie Juodojo ežero.</p>', 'en' => '<p>Registration for the camp at the Black Lake at the end of September.</p>'],
+            'path' => ['lt' => 'stovykla-prie-juodojo-ezero', 'en' => 'black-lake-camp'],
             'publish_time' => now()->subWeek(),
         ]);
 
@@ -211,9 +256,9 @@ class DocsSeeder extends Seeder
         ]));
 
         foreach ([
-            ['Paulius Mockus', 'paulius.mockus@stud.vu.lt', 'Chemija', true],
-            ['Karolina Jankauskaitė', 'karolina.jankauskaite@stud.vu.lt', 'Geologija', false],
-            ['Domantas Vasiliauskas', 'domantas.vasiliauskas@stud.vu.lt', 'Biochemija', true],
+            ['Drakas Smirdžius', 'drakas.smirdzius@hogvartsas.test', 'Eliksyrai', true],
+            [self::FORM_RESPONDENT_NAME, 'co.cang@hogvartsas.test', 'Kerėjimai', false],
+            ['Dinas Tomas', 'dinas.tomas@hogvartsas.test', 'Herbologija', true],
         ] as $daysAgo => $answers) {
             $registration = Registration::factory()->for($form)->create(['created_at' => now()->subDays($daysAgo + 1)]);
 
@@ -249,14 +294,14 @@ class DocsSeeder extends Seeder
         $category = fn (string $slug): int => ProblemCategory::query()->where('slug', $slug)->value('id');
 
         $open = Problem::query()->create([
-            'title' => ['lt' => self::OPEN_PROBLEM, 'en' => 'Dormitory places are allocated too late'],
+            'title' => ['lt' => self::OPEN_PROBLEM, 'en' => 'Tower dormitories are allocated too late'],
             'description' => [
-                'lt' => '<p>Pirmakursiai sužino, ar gavo vietą bendrabutyje, tik likus savaitei iki mokslo metų pradžios. Kitų miestų studentams tenka skubiai ieškoti būsto.</p>',
-                'en' => '<p>First-year students learn whether they have a dormitory place only a week before term starts.</p>',
+                'lt' => '<p>Pirmakursiai sužino, kuriame bokšte gyvens, tik likus savaitei iki mokslo metų pradžios. Atvykstantiems iš tolimesnių vietovių sunku planuoti kelionę Hogvartso ekspresu.</p>',
+                'en' => '<p>First-year students learn their tower allocation only a week before term starts.</p>',
             ],
             'steps_taken' => [
-                'lt' => '<p>Surinkome 40 studentų atsiliepimų ir pristatėme juos fakulteto tarybai.</p>',
-                'en' => '<p>Collected feedback from 40 students and presented it to the faculty council.</p>',
+                'lt' => '<p>Surinkome 40 studentų atsiliepimų ir pristatėme juos Eliksyrų fakulteto tarybai.</p>',
+                'en' => '<p>Collected feedback from 40 students and presented it to the Faculty of Potions Council.</p>',
             ],
             'tenant_id' => $tenant->id,
             'created_by' => $representative->id,
@@ -271,10 +316,10 @@ class DocsSeeder extends Seeder
         );
 
         $resolved = Problem::query()->create([
-            'title' => ['lt' => self::RESOLVED_PROBLEM, 'en' => 'Lab schedule clashed with lectures'],
+            'title' => ['lt' => self::RESOLVED_PROBLEM, 'en' => 'Potions lab schedule clashed with charms lectures'],
             'description' => [
-                'lt' => '<p>Antro kurso chemikų laboratoriniai darbai buvo suplanuoti tuo pačiu metu kaip privaloma paskaita.</p>',
-                'en' => '<p>Second-year chemistry labs were scheduled at the same time as a mandatory lecture.</p>',
+                'lt' => '<p>Antro kurso eliksyrų laboratoriniai darbai požemiuose buvo suplanuoti tuo pačiu metu kaip privaloma burtų paskaita.</p>',
+                'en' => '<p>Second-year potions labs in the dungeons were scheduled at the same time as a mandatory charms lecture.</p>',
             ],
             'solution' => [
                 'lt' => '<p>Studijų programos komitetas perkėlė laboratorinius darbus į ketvirtadienio popietę.</p>',
@@ -290,10 +335,10 @@ class DocsSeeder extends Seeder
         $resolved->institutions()->attach($committee);
 
         $newProblem = Problem::query()->create([
-            'title' => ['lt' => 'Trūksta informacijos apie pakartotinius egzaminus', 'en' => 'Missing information on exam retakes'],
+            'title' => ['lt' => 'Trūksta informacijos apie pakartotinius V.B.S. egzaminus', 'en' => 'Missing information on O.W.L. exam retakes'],
             'description' => [
-                'lt' => '<p>Studentai neranda, kur skelbiamos pakartotinių egzaminų datos.</p>',
-                'en' => '<p>Students cannot find where retake dates are announced.</p>',
+                'lt' => '<p>Studentai neranda, kur skelbiamos pakartotinių V.B.S. egzaminų datos.</p>',
+                'en' => '<p>Students cannot find where O.W.L. retake dates are announced.</p>',
             ],
             'tenant_id' => $tenant->id,
             'created_by' => $representative->id,
@@ -326,17 +371,19 @@ class DocsSeeder extends Seeder
      * The padalinys coordinator sees the Padaliniai statistics for this padalinys only; the
      * central one also reads every padalinys' tasks, which the Užduotys frame needs.
      */
-    private function coordinators(Tenant $tenant): void
+    private function coordinators(Tenant $tenant, InstitutionType $vusaBodyType): void
     {
-        $board = $this->institution($tenant, 'VU SA padalinio valdyba', 'VU SR unit board', 'Valdyba');
+        $board = $this->institution($tenant, 'Hogvartso SA padalinio valdyba', 'Hogwarts SR unit board', 'Valdyba');
+        $board->types()->attach($vusaBodyType);
+
         $coordinationRole = Role::firstOrCreate(
             ['purpose' => ResponsibilityPurpose::StudentRepCoordination],
             ['name' => 'studentu-atstovu-koordinavimas', 'title' => ['lt' => 'Studentų atstovų koordinavimas', 'en' => 'Student representative coordination'], 'guard_name' => 'web'],
         );
 
         foreach ([
-            [self::COORDINATOR_EMAIL, 'Greta Urbonaitė', 'Studentų atstovų koordinatorė', 'Student representative coordinator', 'Studentų atstovų koordinatorius'],
-            [self::CENTRAL_COORDINATOR_EMAIL, 'Jonas Rimkus', 'Centrinio biuro studentų atstovų koordinatorius', 'Central office student representative coordinator', 'Centrinio biuro studentų atstovų koordinatorius'],
+            [self::COORDINATOR_EMAIL, 'Luna Geranorė', 'Studentų atstovų koordinatorė', 'Student representative coordinator', 'Studentų atstovų koordinatorius'],
+            [self::CENTRAL_COORDINATOR_EMAIL, 'Albas Dumbldoras', 'Centrinio biuro studentų atstovų koordinatorius', 'Central office student representative coordinator', 'Centrinio biuro studentų atstovų koordinatorius'],
         ] as [$email, $name, $dutyLt, $dutyEn, $role]) {
             $duty = Duty::factory()->for($board)->create([
                 'name' => ['lt' => $dutyLt, 'en' => $dutyEn],
@@ -373,7 +420,7 @@ class DocsSeeder extends Seeder
         if ($request !== null) {
             $request->update([
                 'requested_by_id' => $coordinator->id,
-                'note' => 'Ar per pastarąjį mėnesį vyko Chemijos SPK posėdis? Laukiame informacijos apie priimtus sprendimus.',
+                'note' => 'Ar per pastarąjį mėnesį vyko Skraidymo SPK posėdis? Laukiame informacijos apie priimtus sprendimus.',
                 'locale' => 'lt',
             ]);
         } else {
@@ -384,7 +431,7 @@ class DocsSeeder extends Seeder
                 'campaign_type' => InstitutionActivityCampaign::ActivityConfirmation,
                 'period_start' => now()->subDays(30),
                 'period_end' => today(),
-                'note' => 'Ar per pastarąjį mėnesį vyko Chemijos SPK posėdis? Laukiame informacijos apie priimtus sprendimus.',
+                'note' => 'Ar per pastarąjį mėnesį vyko Skraidymo SPK posėdis? Laukiame informacijos apie priimtus sprendimus.',
                 'locale' => 'lt',
             ]);
         }
@@ -394,9 +441,11 @@ class DocsSeeder extends Seeder
      * The padalinys' equipment, a manager with requests in every stage, and the representative's
      * cart, so the Rezervacijos frames show a working queue rather than empty states.
      */
-    private function reservations(Tenant $tenant, User $representative): void
+    private function reservations(Tenant $tenant, User $representative, InstitutionType $vusaBodyType): void
     {
-        $office = $this->institution($tenant, 'VU SA padalinio biuras', 'VU SR unit office', 'Biuras');
+        $office = $this->institution($tenant, 'Hogvartso SA padalinio biuras', 'Hogwarts SR unit office', 'Biuras');
+        $office->types()->attach($vusaBodyType);
+
         $managerDuty = Duty::factory()->for($office)->create([
             'name' => ['lt' => 'Administratorius', 'en' => 'Administrator'],
             'description' => ['lt' => '', 'en' => ''],
@@ -409,23 +458,23 @@ class DocsSeeder extends Seeder
             'scope_id' => (string) $tenant->id,
         ]);
 
-        $manager = User::factory()->create(['name' => 'Tomas Kazlauskas', 'email' => self::RESOURCE_MANAGER_EMAIL]);
+        $manager = User::factory()->create(['name' => 'Nevis Nevėkšla', 'email' => self::RESOURCE_MANAGER_EMAIL]);
         $manager->duties()->attach($managerDuty, ['start_date' => now()->subYear()]);
 
-        $speaker = $this->resource($tenant, 'Garso kolonėlė JBL PartyBox', 'JBL PartyBox speaker', 2);
-        $projector = $this->resource($tenant, 'Projektorius Epson', 'Epson projector', 1);
-        $tent = $this->resource($tenant, 'Renginių palapinė 3×3 m', 'Event tent 3×3 m', 4);
-        $flag = $this->resource($tenant, 'VU SA vėliava', 'VU SR flag', 5);
+        $speaker = $this->resource($tenant, 'Magiškas megafonas „Sonorus“', 'Magical megaphone "Sonorus"', 2);
+        $projector = $this->resource($tenant, 'Minčių projektorius „Ominė“', 'Pensieve projector', 1);
+        $tent = $this->resource($tenant, 'Kvidičo varžybų palapinė 3×3 m', 'Quidditch match tent 3×3 m', 4);
+        $flag = $this->resource($tenant, 'Hogvartso SA vėliava', 'Hogwarts SR flag', 5);
 
-        $this->reservation($representative, 'Pirmakursių stovyklos įranga', now()->addDays(6), 3, [[$speaker, 1, 'created'], [$tent, 2, 'created']]);
-        $this->reservation($representative, 'Mokymai naujiems atstovams', now()->addDays(2), 1, [[$projector, 1, 'reserved']]);
-        $this->reservation($manager, 'Padalinio visuotinis susirinkimas', now()->subDays(4), 2, [[$flag, 2, 'lent']]);
+        $this->reservation($representative, self::PRIMARY_RESERVATION_NAME, now()->addDays(6), 3, [[$speaker, 1, 'created'], [$tent, 2, 'created']]);
+        $this->reservation($representative, 'Mokymai naujiems burtininkų atstovams', now()->addDays(2), 1, [[$projector, 1, 'reserved']]);
+        $this->reservation($manager, 'Padalinio visuotinis susirinkimas Didžiojoje salėje', now()->subDays(4), 2, [[$flag, 2, 'lent']]);
         // One of each next step, so the record page shows Tvirtinti, Išduoti and Grąžinti together.
         $this->reservation($representative, self::MIXED_RESERVATION_NAME, now()->subDay(), 3, [[$tent, 1, 'lent'], [$speaker, 1, 'reserved'], [$flag, 1, 'created']]);
 
         $cart = $representative->reservationDraft()->create([
-            'name' => 'Karjeros dienos stendas',
-            'description' => 'Stendui fakulteto fojė: atsiimsime išvakarėse, grąžinsime kitą dieną.',
+            'name' => 'Burtų mugės stendas',
+            'description' => 'Stendui Didžiosios salės fojė: atsiimsime išvakarėse, grąžinsime kitą dieną.',
             'start_time' => now()->addDays(14)->setTime(9, 0),
             'end_time' => now()->addDays(15)->setTime(18, 0),
         ]);
@@ -438,7 +487,7 @@ class DocsSeeder extends Seeder
         return Resource::factory()->for($tenant)->create([
             'name' => ['lt' => $nameLt, 'en' => $nameEn],
             'description' => ['lt' => '', 'en' => ''],
-            'location' => 'Padalinio biuras',
+            'location' => 'Hogvartso SA biuras',
             'capacity' => $capacity,
             'is_reservable' => true,
         ]);
@@ -474,9 +523,10 @@ class DocsSeeder extends Seeder
      * Three terms of a parliament: ended seats, current ones, a re-election and one date off
      * the month grid, so the Pareigybių laikotarpiai frame shows every mark the guide explains.
      */
-    private function dutyTimeline(Tenant $tenant): void
+    private function dutyTimeline(Tenant $tenant, InstitutionType $vusaBodyType): void
     {
-        $parliament = $this->institution($tenant, self::TIMELINE_INSTITUTION, 'VU SR Parliament', 'Parlamentas');
+        $parliament = $this->institution($tenant, self::TIMELINE_INSTITUTION, 'Hogwarts SR Parliament', 'Parlamentas');
+        $parliament->types()->attach($vusaBodyType);
 
         // Terms run July to June; `$current` is the start year of the one in progress.
         $current = now()->month >= 7 ? now()->year : now()->year - 1;
@@ -492,25 +542,25 @@ class DocsSeeder extends Seeder
         $chair = Duty::factory()->for($parliament)->create([
             'name' => ['lt' => 'Pirmininkas (-ė)', 'en' => 'Chair'],
             'description' => ['lt' => '', 'en' => ''],
-            'email' => 'parlamentas@vusa.lt',
+            'email' => 'parlamentas@hogvartsas.test',
         ]);
         $member = Duty::factory()->for($parliament)->create([
             'name' => ['lt' => 'Parlamento narys (-ė)', 'en' => 'Member of Parliament'],
             'description' => ['lt' => '', 'en' => ''],
-            'email' => 'parlamento.nariai@vusa.lt',
+            'email' => 'parlamento.nariai@hogvartsas.test',
         ]);
 
         $term = fn (int $year): array => [sprintf('%d-07-01', $year), sprintf('%d-06-30', $year + 1)];
 
         $seats = [
-            [$chair, 'Rūta Vaitkutė', $term($current - 2)],
-            [$chair, 'Mantas Jonaitis', [$term($current - 1)[0], null]],
-            [$member, 'Mantas Jonaitis', $term($current - 2)],
-            [$member, 'Gabija Stankevičiūtė', [$term($current - 2)[0], $term($current - 1)[1]]],
-            [$member, 'Lukas Žukauskas', $term($current - 1)],
-            [$member, 'Austėja Kazlauskaitė', [sprintf('%d-09-15', $current - 1), null]],
-            [$member, 'Dovydas Paulauskas', [$term($current)[0], null]],
-            [$member, 'Emilija Petrauskaitė', [$term($current)[0], null]],
+            [$chair, 'Minerva Makgonagal', $term($current - 2)],
+            [$chair, self::TIMELINE_MEMBER_NAME, [$term($current - 1)[0], null]],
+            [$member, self::TIMELINE_MEMBER_NAME, $term($current - 2)],
+            [$member, 'Ronis Vizlis', [$term($current - 2)[0], $term($current - 1)[1]]],
+            [$member, 'Sedrikas Digoris', $term($current - 1)],
+            [$member, 'Čo Čang', [sprintf('%d-09-15', $current - 1), null]],
+            [$member, 'Fredis Vizlis', [$term($current)[0], null]],
+            [$member, 'Džordžas Vizlis', [$term($current)[0], null]],
         ];
 
         $people = [];
@@ -518,8 +568,8 @@ class DocsSeeder extends Seeder
         foreach ($seats as [$duty, $name, [$start, $end]]) {
             $people[$name] ??= User::factory()->create([
                 'name' => $name,
-                'email' => Str::slug($name, '.').'@vusa.test',
-                'phone' => sprintf('+370 6%02d %05d', count($people) + 10, 12345 + count($people)),
+                'email' => Str::slug($name, '.').'@hogvartsas.test',
+                'phone' => sprintf('+370 600 %05d', 100 + count($people)),
             ]);
 
             Dutiable::factory()->create([

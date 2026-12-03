@@ -17,26 +17,21 @@ Studijų programos platformoje priskiriamos [narių pareigybėms](/organizacija/
 
 Studijų programų skiltis pasiekiama adresu `/mano/studyPrograms`.
 
+<DocScreenshot name="organizacija-study-programs" alt="Studijų programų sąrašas su paieška, laipsnio ir padalinio filtrais" caption="Studijų programų sąrašas Mano VU SA." href="/mano/studyPrograms" />
+
 ## Kaip tai veikia
 
 Sukūrus studijų programą, atveriama jos redagavimo forma.
 
 ### Pakopos ir laipsniai {#laipsniai}
 
-Kiekviena studijų programa turi nustatytą **studijų pakopą** (`degree`):
-
-| Pakopa / Laipsnis | Reikšmė | Kodas sistemoje |
-|---|---|---|
-| **Bakalauras (BA)** | Pirmosios pakopos universitetinės studijos | `BA` |
-| **Magistras (MA)** | Antrosios pakopos universitetinės studijos | `MA` |
-| **Doktorantūra (PhD)** | Trečiosios pakopos (doktorantūros) studijos | `PHD` |
-| **Vientisosios studijos (Integrated Studies)** | Vientisosios studijos (pvz., medicina, teisė) | `INTEGRATED_STUDIES` |
-| **Profesinės pedagogikos studijos (Professional Pedagogy)** | Profesinės podiplominės pedagoginės studijos | `PROFESSIONAL_PEDAGOGY` |
-| **Kita (Other)** | Kitos studijų formos ar kursai | `OTHER` |
+Kiekviena studijų programa turi nustatytą **studijų pakopą**: **Bakalauras (BA)**, **Magistras
+(MA)**, **Doktorantūra (PhD)**, **Vientisosios studijos**, **Profesinės pedagogikos studijos**
+arba **Kita**.
 
 ### Priklausomybė padaliniui ir pavadinimas {#padalinys-ir-pavadinimas}
 
-- Kiekviena studijų programa priklauso konkrečiam **padaliniui** (`tenant_id`).
+- Kiekviena studijų programa priklauso konkrečiam **padaliniui**.
 - Programos pavadinimas įrašomas dviem kalbomis: **lietuvių** ir **anglų**.
 - Pavadinimas turi būti unikalus tame padalinyje: bandant tame pačiame padalinyje sukurti programą
   jau naudojamu pavadinimu, sistema parodo duomenų patikros klaidą.
@@ -87,7 +82,7 @@ senoji programa buvo pervadinta:
 3. Apačioje paspausk mygtuką **Sujungti** – atsidarys sujungimo langas.
 4. Pasirink, kurią programą **pasilikti kaip pagrindinę**.
 5. Patvirtink sujungimą:
-   - Visi narių laikotarpiai (`dutiables`), kurie buvo priskirti naikinamoms programoms, automatiškai perkeliami į pagrindinę programą.
+   - Visi narių laikotarpiai, kurie buvo priskirti naikinamoms programoms, automatiškai perkeliami į pagrindinę programą.
    - Prijungiamos programos perkeliamos į šiukšlinę.
    - Narių veiklos istorija neprarandama.
 
@@ -95,7 +90,7 @@ senoji programa buvo pervadinta:
 
 - Nenaudojamą programą, kuri neturi priskirtų narių, galima ištrinti formos apačioje paspaudus **Ištrinti** (perkeliama į šiukšlinę).
 - Ištrintą programą galima bet kada **atkurti** šiukšlinės rodinyje.
-- **Galutinis trynimas visam laikui yra blokuojamas** (`trash.blockers.membership_history`), jei programa turi narystės istoriją (`dutiables`).
+- **Galutinis trynimas visam laikui yra blokuojamas**, jei programa turi narystės istoriją.
 
 ## Kas ką gali {#teises}
 
@@ -119,24 +114,3 @@ Pakeitus programos duomenis ar sujungus programas, pasikeitimai iš karto atsisp
 
 - Narių profiliuose ir pareigybių valdymo languose.
 - Viešosios svetainės kontaktų puslapiuose, kur kontaktai grupuojami pagal studijų programas.
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas tiems, kurie tvarko roles ar tikrina sistemos elgseną.
-
-### Teisės
-
-- Studijų programų prieigą reglamentuoja `StudyProgramPolicy`.
-- `studyPrograms.read.padalinys`, `studyPrograms.create.padalinys`, `studyPrograms.update.padalinys`,
-  `studyPrograms.delete.padalinys` suteikia padalinio apimties teises.
-- Visuotiniai leidimai `studyPrograms.*` suteikia prieigą prie visų padalinių programų.
-- Modelis `StudyProgram` susietas su vienu padaliniu (`tenant` ryšys).
-
-### Kaip tai įgyvendinta
-
-- Modelis `StudyProgram` naudoja `HasFactory`, `HasTranslations`, `HasUlids`, `SoftDeletes` ir `GuardsForceDeleteWhenReferenced`.
-- Laukas `name` yra išverčiamas (`translatable = ['name']`).
-- Pakopos apibrėžtos išvardijamajame tipe `DegreeEnum`: formos parinktys gaunamos per `DegreeEnum::getFormOptions()`.
-- Apsaugą nuo trynimo užtikrina `StudyProgramController::destroy`: patikrina `Dutiable::where('study_program_id', $studyProgram->id)->count()`.
-- Programų sujungimą valdo `StudyProgramController::mergeStudyPrograms` pagal `MergeStudyProgramsRequest`: duomenų bazės transakcijoje perkelia `Dutiable` įrašus į tikslinę programą ir ištrina šaltinius.
-- Galutinio trynimo blokatorius `forceDeleteBlockedReason` tikrina ryšį `dutiables`.

@@ -68,7 +68,7 @@ puslapį `/mano/reservations/{id}`.
 Rezervacija pradedama nuo **krepšelio**. Skiltyje **Rezervacijos → Ištekliai** prie išteklio
 spausk „Pridėti“, ir jis patenka į tavo krepšelį. Krepšelis:
 
-- priklauso tik tau. Adrese nėra jo numerio, todėl kito žmogaus krepšelio pasiekti neįmanoma;
+- priklauso tik tau;
 - **išsaugomas serveryje**, todėl jį matai ir kitame įrenginyje;
 - ištrinamas automatiškai, jei jo nekeitei **14 dienų**;
 - **nerezervuoja daiktų**. Kol renkiesi, tuos pačius daiktus gali užsirezervuoti kiti.
@@ -92,9 +92,8 @@ arba pakeisti laiką.
 
 Pateikiant krepšelį (`/mano/reservations/create` → „Pateikti“) sistema:
 
-1. **Dar kartą patikrina užimtumą**. Patikrinimas daromas užrakinus eilutes, todėl dvi tuo pačiu
-   metu pateiktos rezervacijos negali paimti to paties paskutinio daikto. Jei kiekio nebeužtenka,
-   rezervacija nesukuriama, o krepšelis lieka nepakeistas.
+1. **Dar kartą patikrina užimtumą**. Jei kiekio nebeužtenka, rezervacija nesukuriama,
+   o krepšelis lieka nepakeistas.
 2. Sukuria rezervaciją ir kiekvienam ištekliui priskiria būseną **pateikta**. Visi ištekliai gauna
    rezervacijos laikotarpį.
 3. Tave pažymi rezervacijos teikėju ir ištrina tavo krepšelį.
@@ -125,18 +124,6 @@ suvestinė.
 | **grąžinta** | Daiktas grąžintas, užfiksuotas grąžinimo laikas. | Galutinė būsena. |
 | **atmesta** | Valdytojas atmetė užklausą. Priežastis – pastabose arba komentaruose. | Galutinė būsena. |
 | **atšaukta** | Teikėjas atšaukė užklausą iki atsiėmimo. | Galutinė būsena. |
-
-Sistema leidžia tik šiuos perėjimus:
-
-```text
-pateikta ──tvirtinti──▶ rezervuota ──išduoti──▶ paskolinta ──grąžinti──▶ grąžinta
-    │                       │
-    ├──atmesti──▶ atmesta    └──atšaukti──▶ atšaukta
-    └──atšaukti─▶ atšaukta
-```
-
-Veiksmas, kurio dabartinė būsena neleidžia (pavyzdžiui, atmesti jau išduotą daiktą), atmetamas dar
-prieš jį išsaugant.
 
 ## Veiksmai
 
@@ -183,7 +170,7 @@ Rezervacijos puslapyje (`/mano/reservations/{id}`) svarbiausia informacija patei
 
 - **Kam reikia?** – rezervacijos aprašymas matomas iškart virš išteklių sąrašo.
 - **Ištekliai pagal padalinį** – kiekvieno padalinio grupės viršuje vieną kartą rodomi **Atsakingi** su nuotraukomis ir, kai aktualu, bendras padalinio veiksmas (pvz., **Tvirtinti**, **Išduoti**, **Grąžinti**).
-- **Kiekvieno ištekliaus eiga** – 4 žingsnių juosta (pateikta → rezervuota → paskolinta → grąžinta) su būsenų piktogramomis, paaiškinimais užvedus ar bakstelėjus ir paryškinta dabartine būsena. Atskiras laikotarpis rodomas tik tada, kai jis skiriasi nuo visos rezervacijos laikotarpio; sprendimų istorija išskleidžiama čia pat prie ištekliaus. Fonas po išteklių eilutėmis švelniai suliejamas.
+- **Kiekvieno ištekliaus eiga** – 4 žingsnių juosta (pateikta → rezervuota → paskolinta → grąžinta). Atskiras laikotarpis rodomas tik tada, kai jis skiriasi nuo visos rezervacijos laikotarpio; sprendimų istorija išskleidžiama prie ištekliaus.
 - **Informacija** – šoniniame skydelyje rodomas bendras laikotarpis, pateikimo data ir **Rezervacijos dalyviai** su el. paštu bei telefono numeriu. Išteklių pridėjimas ar redagavimas ir dalyvių pridėjimas atveriami šoniniame lange.
 - **Įspėjimai** – jei rezervacijos laikas pasibaigęs, o dalis išteklių neuždaryti, puslapio viršuje rodomas vienas bendras vėlavimo pranešimas.
 
@@ -316,38 +303,3 @@ veiksmą**: išteklius grįš į būseną „pateikta“, tada jį galima atmest
 išteklių administratorių (jei jo nėra – padalinio ar iniciatyvos vadovą) ir sutarti, ar reikės
 atlyginti nuostolius.
 :::
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas tiems, kurie tvarko roles ar tikrina sistemos elgseną.
-
-### Teisės
-
-- Rezervacijos teises sprendžia `ReservationPolicy`. Rezervacijos išteklių (tarpinės eilutės)
-  teisės visada perduodamos rezervacijai (`ReservationResourcePolicy`).
-- Išteklių administratorius = `resources.update.padalinys` išteklio padalinyje
-  (`permission.resource_managership_indicating_permission`). `resources.update.*` (Centrinio
-  biuro rolė) apima visus padalinius.
-- Išteklių administratoriaus rolė: `resources.create|update|delete.padalinys`, `resources.read.*`,
-  `reservations.create|read|update|delete.padalinys`.
-- Be `reservations.read.padalinys` rezervacijų sąraše rodomos tik tavo rezervacijos, nepaisant
-  filtrų. Rezervacijos ištrynimas yra galutinis (nenaudoja minkštojo ištrynimo / šiukšliadėžės).
-
-### Kaip tai įgyvendinta
-
-- Būsenų perėjimai apibrėžti `ReservationResourceState::config()`; neleistinas sprendimas
-  atmetamas `ReservationResource::isDecisionAllowed()`.
-- Pateikiant kiekis tikrinamas užrakinus eilutes (`EnsureReservationCapacity`).
-- Krepšelio galiojimas – `config('vusa.reservation_draft_ttl_days')` (14 d.).
-- Dabartinius kontaktus ir pranešimų gavėjus parenka `GetResourceManagers` per
-  `ResponsibilityResolver` ir `reservation_handling` paskirtį. Teisę spręsti toliau tikrina
-  `resources.update.padalinys` arba `resources.update.*`.
-- `ReservationReviewTaskSynchronizer` susieja nebaigtą peržiūrą su daiktu ir žingsniu per užduoties
-  `metadata`, po pareigų pakeitimų ir prieš priminimus atnaujina jos gavėjus. Datų ribos papildomai
-  tikrinamos kasdien 00:05 Vilniaus laiku. Užbaigtų užduočių gavėjai nekeičiami.
-- Rezervacijos neturi minkštojo ištrynimo (`SoftDeletes`): ištrynus įrašą per `reservations.destroy`,
-  jis pašalinamas iškart ir visam laikui, o `Reservation::booted()` trynimo kabliukas automatiškai
-  atjungia išteklius (`reservation_resource`), naudotojus ir ištrina polimorfinius komentarus.
-
-
-- Serverio metodas `ReservationResource::updateApprovedQuantity` palaiko dalinio kiekio patvirtinimą; tai nėra atskiras šiame gide aprašomas sąsajos veiksmas.

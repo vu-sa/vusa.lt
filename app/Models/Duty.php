@@ -104,6 +104,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  *
  * @method static \Database\Factories\DutyFactory factory($count = null, $state = [])
  * @method static Builder<static>|Duty holdingPurpose(\App\Enums\ResponsibilityPurpose $purpose)
+ * @method static Builder<static>|Duty vacant()
  * @method static Builder<static>|Duty newModelQuery()
  * @method static Builder<static>|Duty newQuery()
  * @method static Builder<static>|Duty onlyTrashed()
@@ -401,6 +402,13 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
     protected function holdingPurpose(Builder $query, ResponsibilityPurpose $purpose): void
     {
         $query->whereHas('roles', fn (Builder $roles) => $roles->where('purpose', $purpose));
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function vacant(Builder $query): void
+    {
+        $query->where('duties.is_active', true)->whereDoesntHave('current_users');
     }
 
     private function afterGrantsChanged(): static

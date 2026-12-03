@@ -56,11 +56,3 @@ užduotys**.
 Matyti užduotį suvestinėje dar nereiškia, kad galima ją pažymėti atlikta: žymimasis langelis rodomas tik
 prie užduočių, kurias leidžiama keisti (naudotojas yra atsakingas arba jo rolė leidžia keisti padalinio
 užduotis). Plačiau – [Užduotys: Kas ką gali](/mano/uzduotys#teises).
-
-## Techninė informacija {#technine-informacija}
-
-- Suvestinę atidaro `tasks.read.padalinys` (`TaskPolicy::viewAny`). `tasks.read.*` apima visus padalinius.
-- Užduočių aprėptis – `BuildTaskIndexQuery::tenantScope`: užduoties padaliniai gaunami per
-  atsakinguosius (`Task::tenants()`). Objekto teisės tikrinamos pagal `meetings.read.padalinys`,
-  `reservations.read.padalinys` ir `institutions.read.padalinys` tame padalinyje.
-- Pasirinkus padalinį, kurio užduočių matyti negalima, sąrašas tampa tuščias (filtras neignoruojamas).

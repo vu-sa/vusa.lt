@@ -115,6 +115,40 @@ describe('counted institution scopes', function (): void {
     ]);
 });
 
+describe('institution types shown individually in statistics', function (): void {
+    test('a settings manager can save and clear the selected types', function (): void {
+        $type = InstitutionType::factory()->create();
+
+        asUser($this->admin)->post(route('settings.atstovavimas.update'), [
+            'per_body_type_ids' => [(string) $type->id],
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        app()->forgetInstance(AtstovavimasSettings::class);
+        expect(app(AtstovavimasSettings::class)->per_body_type_ids)->toBe([$type->id]);
+
+        asUserWithInertia($this->admin)->get(route('settings.atstovavimas.edit'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('per_body_type_ids', [$type->id])
+                ->etc());
+
+        asUser($this->admin)->post(route('settings.atstovavimas.update'), [
+            'per_body_type_ids' => null,
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        app()->forgetInstance(AtstovavimasSettings::class);
+        expect(app(AtstovavimasSettings::class)->per_body_type_ids)->toBe([]);
+    });
+
+    test('an unknown or deleted institution type is rejected', function (): void {
+        $deleted = InstitutionType::factory()->create();
+        $deleted->delete();
+
+        asUser($this->admin)->post(route('settings.atstovavimas.update'), [
+            'per_body_type_ids' => [999999, $deleted->id],
+        ])->assertSessionHasErrors(['per_body_type_ids.0', 'per_body_type_ids.1']);
+    });
+});
+
 describe('atstovavimas settings page access', function (): void {
     test('super admin can access atstovavimas settings page', function (): void {
         asUserWithInertia($this->admin)

@@ -13,9 +13,9 @@ platformos versija. Dalis aprašytų puslapių ir veiksmų ten atsiras tik įdie
 
 **Mano VU SA** (`vusa.lt/mano`) – vidinė VU SA platforma. Joje studentų atstovai fiksuoja posėdžius
 ir problemas, padaliniai skolina vieni kitiems daiktus, koordinatoriai tvarko svetainės turinį, o
-administratoriai – narius, pareigybes ir teises. Platforma taip pat saugo organizacijos
-**institucinę atmintį**: ankstesnius sprendimus, dokumentus ir diskusijas, kurie nedingsta
-pasikeitus kadencijai.
+administratoriai – narius, pareigybes ir teises.
+
+<DocScreenshot name="admin-home-phone" phone alt="Mano VU SA pradžia telefone: užduotys, artimiausi posėdžiai ir apatinė navigacija" caption="Mano VU SA telefone: pagrindiniai darbai ir mygtukas „Veiksmai“ pasiekiami apatinėje juostoje." />
 
 ## Kam skirtas šis gidas
 
@@ -28,22 +28,9 @@ Gidas sudarytas taip pat, kaip platforma: po bendrųjų [Pagrindų](/pagrindai/p
 skyrius, o kiekvienai sričiai priklausančiai skilčiai – atskiras puslapis. Verta skaityti
 skyrių, susijusį su savo atsakomybėmis.
 
-## Kas pasikeitė nuo rugsėjo {#rugsejo-pokyciai}
+## Platformos atnaujinimai {#rugsejo-pokyciai}
 
-Gidas aprašo dabartinį platformos **v3 variantą**, parengtą po rugsėjo ir spalio pradžios
-pakeitimų. Jau įtraukti v2 atnaujinimai lieka
-[v2 istorijoje](/changelog/v2); o naujo paleidimo suvestinė – [v3](/changelog/v3#v3).
-
-Svarbiausios pasikeitusios platformos sritys:
-
-- **Rasti veiksmą**: [darbo sritys, Veiksmai ir paieška](/pagrindai/platforma) pakeičia seną administravimo meniu.
-- **Suprasti savo prieigą**: [Paskyra ir prieiga](/mano/paskyra-ir-prieiga) parodo tavo pareigas, roles ir jų istoriją; [datos](/pagrindai/padaliniai-ir-pareigybes#datos) paaiškina, kodėl prieigą gali gauti dar prieš pareigų pradžią.
-- **Perduoti pareigas ir koordinuoti**: [vedlys](/organizacija/pareigybiu-atnaujinimas) tvarko vieną pareigybę, o [atsakomybės](/pagrindai/atsakomybes) pakeičia koordinatorių rolės parinktį.
-- **Gauti pranešimus**: [kanalų parinktys](/pagrindai/pranesimai#kanalai) leidžia pasirinkti laiško pristatymą kiekvienam pranešimui; nutildymas nepaslepia darbo platformoje.
-- **Rezervuoti daiktus**: [krepšelis](/rezervacijos/rezervacijos) išlaiko pasirinkimą, bet jo nepateikus daiktai neužimami; rezervacijos trynimas yra negrįžtamas.
-
-Prie svarbiausių taisyklių pažymėti atnaujinimai su nuoroda į jų suvestinę.
-Datos ties v3 rodo, kada aprašymas patikrintas.
+Platformos pakeitimai aprašyti [v3 atnaujinimuose](/changelog/v3#v3).
 
 ## Kaip skaityti puslapius
 
@@ -57,12 +44,6 @@ Skilties gido puslapyje pateikiami šie skyriai. Sąvokų ir darbo eigos puslapi
 | **Veiksmai** | Ką ir kaip galima padaryti |
 | **Kas ką gali** | Kurios rolės ką leidžia |
 | **Pranešimai ir automatizavimas** | Kokius pranešimus ir užduotis sukuria sistema |
-| **Techninė informacija** (tik svetainėje) | Tikslias teises, įgyvendinimo detales ir testus, kurie tai tikrina |
-
-Po įvadinio teksto eiliškumas: **Susitarimai** pateikiami sąrašu tik ten, kur aprašomas konkretus
-organizacinis susitarimas, pavyzdžiui, rezervacijų ar posėdžių tvarka. Po jų seka **Rekomendacijos** –
-jos išskiriamos rėmelyje (`::: tip`), tai neprivalomi praktiniai patarimai, o ne privalomos
-organizacijos taisyklės ar sistemos apribojimai.
 
 Tik nebaigti puslapiai pažymėti būsena: **Dalinis** – aprašyta tik dalis temos;
 **Rašoma** – turinys dar neparuoštas. Šios žymos rodomos meniu ir puslapio pradžioje.
@@ -76,10 +57,11 @@ sąsajos bei naršyklės testai – atitinkamą ekrano elgseną.
 
 Konkretiems darbams atlikti skirtas [Darbų gidas](/darbai).
 Iš jo nuorodos veda į darbo sričių gidus, kuriuose aprašytos taisyklės ir teisės.
+Terminų paaiškinimus rasi puslapyje [Sąvokos](/savokos).
 
 ::: info Gidas ir PDF
 Šis gidas yra ir svetainė, ir [PDF dokumentas](/vusa-lt-gidas.pdf). Abu kuriami iš to paties
-teksto, tačiau techninė informacija ir testų nuorodos pateikiamos tik svetainėje.
+teksto, tačiau testų nuorodos pateikiamos tik svetainėje.
 :::
 
 ## Kodėl verta naudotis platforma

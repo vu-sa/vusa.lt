@@ -24,7 +24,7 @@
           <Button
             variant="outline"
             voice="sentence"
-            class="h-11 w-full justify-between gap-3 border-foreground/40 px-4 font-semibold hover:border-foreground sm:w-auto sm:min-w-72"
+            class="h-11 w-full justify-between gap-3 border-border px-4 font-semibold sm:w-auto sm:min-w-72"
             data-testid="tenant-scope-trigger"
             @click="$emit('engage')"
           >

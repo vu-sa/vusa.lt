@@ -26,6 +26,8 @@ Skiltis **Nustatymai** (`/mano/settings`) skirta platformos formų, posėdžių,
 nustatymams tvarkyti. Ją gali atverti superadministratorius ir nariai, turintys nustatymų valdymui
 pasirinktą rolę. Institucijų kadencijas taip pat galima tvarkyti turint teisę redaguoti instituciją.
 
+<DocScreenshot name="sistema-settings" alt="Platformos nustatymų puslapis su sričių kortelėmis" caption="Nustatymai suskirstyti į atskiras sritis: kadencijos, paskirtys, formos, posėdžiai, atstovavimas, dokumentai ir svetainė." href="/mano/settings" />
+
 ## Kaip tai veikia
 
 Nustatymai suskirstyti pagal sritis. Bendri nustatymai taikomi visai platformai, o institucijos
@@ -80,7 +82,7 @@ Adresas: `/mano/settings/purposes`. Puslapis turi dvi dalis:
   *Mentoriai* padalinių kontaktų puslapiuose. Nuorodos (`/kontaktai/koordinatoriai` ir kt.)
   nesikeičia. Kol tipas nepasirinktas, naudojamas tipas su ta pačia nuoroda.
 
-Ekrano skaitytuvas gali perskaityti pasirinkimo lauko pavadinimą, paaiškinimą ir klaidą. Tai galioja ir pareigybės tipo lauke, kuriame pasirinkimų galima ieškoti įvedus tekstą.
+Pareigybės tipo lauke pasirinkimų galima ieškoti įvedus tekstą.
 
 Paskirtį atliekančios atsakomybės ar kontaktuose naudojamo tipo ištrinti negalima.
 
@@ -117,6 +119,10 @@ Adresas: `/mano/settings/atstovavimas`. **Studentų atstovų organų šakninis t
 nurodo, pagal kurį institucijų tipą sudaromas viešas puslapis **Studentų atstovai** (`/kontaktai/studentu-atstovai`) ir kurioms institucijoms kontaktų paieškoje (`/kontaktai`) rodomos studentų atstovų kortelės vietoje standartinių.
 Palikus „Nepasirinkta (išjungta)“, puslapis **Studentų atstovai** bus tuščias, o kontaktų paieškoje bus rodomos tik standartinės institucijų kortelės. Atstovavimo rodiklius lemia aukščiau pažymėti organai,
 o ne šis tipas.
+
+**Tipai, rodomi po vieną instituciją** – kuriems šakninio tipo potipiams [**ViSAK → Statistika**](app:/mano/dashboard/atstovavimas/statistika)
+skiria atskirą grafiką su kvadratėliu kiekvienai institucijai (pvz., SPK). Kitų tipų institucijos
+sumuojamos: vienas kvadratėlis padalinio ir tipo sankirtoje.
 
 ### Dokumentų nustatymai {#dokumentai}
 
@@ -191,14 +197,3 @@ teisės redaguoti instituciją. Vien teisės keisti nustatymus tam nepakanka.
   viešųjų posėdžių ir institucijų paieškos indeksus.
 - **Susietų posėdžių sinchronizavimas**: pakeitus su kadencija susieto posėdžio laiką, automatiškai
   perskaičiuojamos ir atnaujinamos su juo susietos kadencijos datos.
-
-## Techninė informacija {#technine-informacija}
-
-- Nustatymų valdiklis yra `SettingsController`, kadencijų – `CadenceController`.
-- Nustatymai saugomi `spatie/laravel-settings` klasėse: `CadenceSettings`, `FormSettings`, `MeetingSettings`, `AtstovavimasSettings`, `RepMetricSettings`, `DocumentSettings`, `SiteSettings`, `DutyTypeSettings`.
-- Prieigą prie nustatymų tikrina `SettingsSettings`: `canUserViewSettings()` (`settings.read.*`) atveria puslapius, `canUserManageSettings()` (super administratorius arba `settings.update.*`) leidžia rašyti; puslapiai gauna `canEdit`.
-- Institucijos kadencijos prieigą tikrina `CadencePolicy` per `InstitutionPolicy::update` (`institutions.update` su atitinkama apimtimi).
-- Atstovavimo hierarchijos pradžią saugo `student_rep_root_type_id`, dokumentų filtrus – `important_content_types`, kontaktų tipus – `duty_types.*_type_id` (skaito `SystemDutyTypes`); paskirtys saugomos `roles.purpose`.
-- Viešumą tikrina `Meeting::isPubliclyVisible()`; viešų tipų pakeitimai atnaujina `PublicMeeting` ir `PublicInstitution` indeksus. Su posėdžiu susietas kadencijų datas atnaujina `syncAnchoredCadences`.
-- Kuri kadencija taikoma institucijai, sprendžia `ResolveCadenceForInstitution` (sava kadencija atjungia bendrąsias), o pareigybėms – `ResolveCadenceForDuty`.
-- Testai: `SystemPurposesSettingsTest`, `CadenceControllerTest`, `CadenceResolutionTest`, `ResolveCadenceForInstitutionTest`, `AtstovavimasSettingsTest`, `SiteSettingsTest`, `PublicMeetingVisibilityTest`.

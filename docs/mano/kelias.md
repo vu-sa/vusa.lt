@@ -32,6 +32,8 @@ tests:
 pareigas, todėl Studijų programos komiteto atstovas mato kitus žingsnius nei Senato narys. Ką verta
 perskaityti, rasi [Wiki](/wiki/straipsniai).
 
+<DocScreenshot name="mano-learning" alt="Mokymosi kelias: kadencijos etapai, priskirti žingsniai ir pažangos žymėjimas" caption="Mokymosi kelias rodo tau priskirtus žingsnius pagal kadencijos etapus." href="/mano/learning" />
+
 <ChangelogNote date="2026-11-13" title="Mano kelias">
 
 Mano kelias pakeitė pareigybių ir institucijų tipų failus: vietoj failų sąrašo – žingsniai su
@@ -66,21 +68,15 @@ Matai visų tau tinkančių auditorijų paaiškinimus. Būsimos pareigos įskait
 
 Kadencijos etapų juostoje yra tik veiksmai. Kelio viršuje rodomas [Wiki](/wiki/straipsniai#pradzia)
 blokas su tau skirtų įrašų pažangos matuokliu **Mano Wiki** ir vienu siūlomu skaitiniu.
-Mygtukas **VU SA Wiki** atveria tau skirtus įrašus. Blokas yra be išorinio rėmelio;
-tik **Toliau skaityk** skaitinys rodomas su rėmeliu, jo pavadinimas pabrauktas kaip kitų Wiki nuorodų.
-Mygtukai **Skaityti** ir **VU SA Wiki** yra vienodo dydžio. Matuoklis toks pats
-kaip puslapyje **Tau skirti įrašai**: būtinų, rekomenduojamų ir papildomų įrašų segmentai, tik be
-paaiškinimų po juosta. Atskirų esminių ir visų žingsnių pažangos matuoklių antraštėje nėra.
-Koordinatoriaus kontaktai susipažinimo žingsnyje rodomi erdvesnėje eilutėje. Pasiruošimas posėdžiui
-rodomas kelio apačioje, atskirai kiekvienai tau tinkančiai auditorijai. Vienos auditorijos veiksmai
-numeruojami iš eilės ir neturi pažangos žymų.
+Mygtukas **VU SA Wiki** atveria [tau skirtus įrašus](/wiki/straipsniai#tau-skirti-straipsniai).
+Pasiruošimo posėdžiui sąrašus rasi kelio apačioje pagal tau tinkančias auditorijas.
 
 ### Etapai ir svarba
 
 Veiksmai išdėstyti pagal kadencijos etapus: **Prieš pradedant**, **Pirmieji mėnesiai** (pirmos 60
 dienų), **Visą kadenciją** ir **Kadencijos pabaiga** (paskutinės 45 dienos). Dabartinis etapas
-pažymėtas „dabar“. Visi etapai ir jų žingsniai rodomi iš karto. Žingsnio kairėje esantis langelis
-žymi pažangą; varnelę galima uždėti ir nuimti tiesiog eilutėje. Eilutėje rodomas tik pavadinimas – paaiškinimai, diegimo ir pranešimų informacija pasiekiami paspaudus pavadinimą. Veiksmo mygtukas eilutės dešinėje rodo svarbą: esminio žingsnio – VU SA spalvos, rekomenduojamo – rėmelis didžiosiomis raidėmis, papildomo – paprastas tekstas. Žingsnio puslapyje pažangą galima žymėti prie pavadinimo, o veiksmų mygtukai pateikiami antraštės dešinėje. Žingsniai įžvalgų neturi – jos rašomos prie [Wiki įrašų](/wiki/straipsniai). Koordinatoriaus nuotrauka, pareigos ir mygtukas „Parašyti“ rodomi tiesiai prie susipažinimo žingsnio.
+pažymėtas „dabar“. Visi etapai ir jų žingsniai rodomi iš karto. Pažangą galima žymėti eilutėje arba žingsnio puslapyje. Paspaudus žingsnio pavadinimą atveriamos
+instrukcijos. Koordinatoriaus kontaktus rasi prie susipažinimo žingsnio.
 
 Svarba nusako turinį, ne terminą: **Esminis** (būtina žinoti), **Rekomenduojamas**, **Papildomas**.
 Esminio žingsnio praleisti negalima.
@@ -88,9 +84,8 @@ Esminio žingsnio praleisti negalima.
 Žingsnio rūšys:
 
 - **Veiksmas** – ką nors padaryti, pvz., susipažinti su koordinatoriumi ar perskaityti praeitų
-  posėdžių protokolus. Dalis veiksmų pasižymi patys pagal veiklą platformoje (įjungti naršyklės pranešimai,
-  užfiksuotas pirmas posėdis); tokie pažymėti žaibo piktograma. Kitus, pvz., pranešimų
-  nustatymų pasirinkimą, pažymi pats.
+  posėdžių protokolus. Dalis veiksmų pasižymi patys pagal veiklą platformoje (pvz., įjungti naršyklės
+  pranešimai, užfiksuotas pirmas posėdis); kitus pažymi pats.
 - **Pasiruošimas posėdžiui** – kartojamas sąrašas kelio apačioje, pvz., perskaityti medžiagą, pasiklausti
   kursiokų. Jame pažangos žymų nėra.
 
@@ -102,15 +97,9 @@ laukia žingsnis „Perduok patirtį kitam atstovui“: susitik su įpėdiniu ar
 
 ### Skiltys {#skirtukai}
 
-Mokymosi puslapiai pasiekiami antrajame darbo srities meniu. Pradžios srityje **Mokymosi kelias** yra
-antras skyrius; [Wiki](/wiki/) turi savo darbo sritį. Žingsnio puslapyje **Mokymosi kelias** skirtuke
-rodomas žingsnio pavadinimas. Žingsnių biblioteka pasiekiama per **Organizacija → Kelio žingsniai**.
-**Pranešimai** atveriami varpeliu viršuje arba telefono apačios juostoje, ne skyriumi.
-Telefone skyriai pasiekiami dabartinio skyriaus pasirinkime ir per **Meniu**.
-
-- **Mokymosi kelias** – tavo žingsniai ir pažanga.
-- **Organizacija → Kelio žingsniai** – tik tiems, kas gali tvarkyti žingsnius (žr. [Kas ką gali](#teises)). Puslapis
-  **Kelio žingsniai** rodo visus žingsnius su paieška. Greiti filtrai – **Veiksmai** ir **Pasiruošimas posėdžiams**; auditorija ir svarba – skiltyje **Filtrai**.
+- **Mano → Mokymosi kelias** (`/mano/learning`) – tavo žingsniai ir pažanga.
+- **Organizacija → Kelio žingsniai** – žingsnių biblioteka turintiems teisę juos tvarkyti (žr.
+  [Kas ką gali](#teises)), su paieška ir filtrais pagal rūšį, auditoriją ir svarbą.
 
 ## Veiksmai
 
@@ -140,7 +129,7 @@ Telefone skyriai pasiekiami dabartinio skyriaus pasirinkime ir per **Meniu**.
 | Kas | Ką gali |
 |---|---|
 | Kiekvienas narys | Matyti savo kelią, žymėti pažangą |
-| Studentų atstovų koordinatorius (atsakingas už institucijas) | Matyti savo atstovų pažangą ir kelius puslapyje [ViSAK → Atstovai](/visak/atstovai) |
+| Studentų atstovų koordinatorius (atsakingas už institucijas) | Matyti koordinuojamo atstovo pažangą jo atstovo įraše, skirtuke **Mokymosi kelias** |
 | Studentų atstovų koordinatorius | Atverti Organizacija → Kelio žingsniai, kurti ir redaguoti žingsnius, kurių visos auditorijos apribotos savo padaliniu |
 | Centrinio biuro studentų atstovų koordinatorius | Kurti ir redaguoti visų auditorijų žingsnius |
 
@@ -149,22 +138,4 @@ Tavo pažangą matantys koordinatoriai nurodomi po kelio antrašte.
 ## Pranešimai ir automatizavimas
 
 Ši skiltis pranešimų nesiunčia. Automatiškai pasižymintys žingsniai tikrinami kiekvieną kartą
-atvėrus kelią.
-
-## Techninė informacija
-
-- Kelias: `ResolveLearningPath` (auditorijos iš `current_or_upcoming_duties`; atstovo pareigos – su
-  `StudentRepresentation` ar `StudentRepCoordination` atsakomybe; tipai su protėviais per
-  `getParentsAndSelf()`). Pateikimas – `LearningPathPresenter`.
-- Etapas: pagal anksčiausios atstovo pareigybės pradžią; pabaiga – iš pareigų datų arba kadencijos
-  (`ResolveCadenceForDuty`).
-- Pažymėtas atlikimas išlieka ir pasikeitus kadencijai.
-- Sisteminiai žingsniai (`is_system`, raktai `SystemStepRegistry`) įrašomi migracija ir lieka tik ten,
-  kur reikia valdiklio ar automatinio atlikimo; žingsniai, kuriuos atstovas pažymi pats, yra įprasti, prireikus su
-  mygtuku (`action_label`, `action_url`). Sisteminių atlikimas skaičiuojamas skaitant ir nesaugomas. Juose keičiamas tik etapas, tvarka ir rodymas; ištrinti negalima.
-- Teisės: `learningSteps.*.padalinys` – tik savo padaliniu apribotos auditorijos, `learningSteps.*.*` – visos (jos
-  taip pat leidžia tvarkyti [Wiki įrašų](/wiki/straipsniai#technine-informacija) auditorijas); atstovų pažanga –
-  [Atstovai](/visak/atstovai#technine-informacija), per `ResponsibilityResolver`.
-- Bandomasis turinys: `LearningPathPilotSeeder` (paleidžiamas ranka, kartojant nieko nedubliuoja).
-
-Žingsnių svarbą rodo pažangos langelis: VU SA spalvos kraštas – esminis, vientisas – rekomenduojamas, punktyrinis – papildomas. Žaibo langelis ranka nekeičiamas; užvedus pelę arba sufokusavus rodomas paaiškinimas. Žaibas langelio viduje žymi automatiškai stebimą žingsnį: šviesus langelis – dar neatliktas, užpildytas – atliktas.
+atvėrus kelią. Pažymėti žingsniai išlieka pasikeitus kadencijai.

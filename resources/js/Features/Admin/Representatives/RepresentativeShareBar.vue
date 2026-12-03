@@ -5,30 +5,20 @@
       <span
         v-for="segment in drawn"
         :key="segment.key"
-        :class="['h-full transition-opacity', fillClass[segment.tone], activeKey && activeKey !== segment.key && 'opacity-35']"
+        :class="['h-full', fillClass[segment.tone]]"
         :style="{ flexGrow: segment.value }"
         :data-segment="segment.key"
       />
     </div>
     <ul class="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-4">
       <li v-for="segment in segments" :key="segment.key">
-        <button
-          type="button"
-          :class="[
-            'flex min-h-11 w-full flex-col items-start gap-1 border-b-2 py-2 text-left',
-            'focus-visible:outline-2 focus-visible:outline-ring',
-            activeKey === segment.key ? 'border-foreground' : 'border-transparent hover:border-border',
-          ]"
-          :aria-pressed="activeKey === segment.key"
-          :data-legend="segment.key"
-          @click="emit('select', segment.key)"
-        >
+        <div class="flex flex-col items-start gap-1 py-2" :data-legend="segment.key">
           <span class="text-2xl font-semibold leading-none tabular-nums">{{ segment.value }}</span>
           <span class="flex items-center gap-1.5 text-sm text-muted-foreground">
             <span :class="['size-2.5 shrink-0', fillClass[segment.tone]]" aria-hidden="true" />
             {{ segment.label }}
           </span>
-        </button>
+        </div>
       </li>
     </ul>
   </div>
@@ -46,15 +36,7 @@ export interface ShareSegment {
   tone: StatusRole;
 }
 
-const props = defineProps<{
-  segments: ShareSegment[];
-  /** The segment the list below is filtered by; the others fade. */
-  activeKey?: string | null;
-}>();
-
-const emit = defineEmits<{
-  select: [key: string];
-}>();
+const props = defineProps<{ segments: ShareSegment[] }>();
 
 const drawn = computed(() => props.segments.filter(segment => segment.value > 0));
 

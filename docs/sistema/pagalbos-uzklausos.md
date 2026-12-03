@@ -16,6 +16,8 @@ Skiltis **Pagalbos užklausos** (`/mano/support-requests`) skirta pranešimams a
 
 Kiekvienas prisijungęs narys gali užregistruoti problemą, o platformos administratoriai šioje skiltyje peržiūri užklausų eilę, keičia jų būsenas ir paskiria atsakingus asmenis.
 
+<DocScreenshot name="sistema-support-requests" alt="Pagalbos užklausų sąrašas su filtrais pagal būseną, tipą ir sritį" caption="Pagalbos užklausų sąrašas Mano VU SA." href="/mano/support-requests" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
@@ -80,10 +82,6 @@ per tiesioginę nuorodą gali atverti.
 
 ### Užklausos peržiūra ir valdymas (`/mano/support-requests/{id}`)
 
-Aprašymas, susijusio puslapio nuoroda ir pažymėtas tekstas, prisegti failai bei diskusija
-rodomi viename puslapyje, vienas po kito. Skirtukų perjungti nereikia; jei failų nėra,
-skiltyje **Failai** rodoma „Prisegtų failų nėra.“
-
 Užklausos puslapyje:
 - **Būsenos keitimas**: administratorius spaudžia būseną pirmoje kortelėje ir pasirenka naują.
 - **Atsakingo asmens priskyrimas**: administratorius priskiria užklausą komandos nariui arba pašalina priskyrimą.
@@ -118,14 +116,3 @@ Užklausos puslapyje:
 - **Komentarų pranešimai**: apie naują komentarą sužino autorius, atsakingas asmuo ir susiję žmonės; rolių nariai – tik kai jie paminimi.
 - **Sprendimo laiko fiksavimas**: nustačius būseną „Išspręsta“ arba „Atmesta“, automatiškai užfiksuojamas sprendimo laikas. Užklausą atvėrus pakartotinai, sprendimo laikas išvalomas.
 - **Šalinimas**: pašalinta užklausa saugoma duomenų bazėje; jos atkūrimo maršrutas skirtas administravimui ir sąraše nepateikiamas.
-
-## Techninė informacija {#technine-informacija}
-
-- Valdikliai:
-  - `SupportRequestController`: administravimo maršrutai `supportRequests.*` (`show`, `edit`, `update`, `destroy`, `restore`, `updateStatus`, `assign`, `syncInvolvedUsers`).
-  - `MySupportRequestController`: naudotojo maršrutai `mySupportRequests.*` (`index`, `create`, `store`).
-- Prieigos politika: `SupportRequestPolicy` (`isManager` reikalauja `supportRequests.read.*` arba `supportRequests.update.*`).
-- Būsenos ir matomumas: `SupportRequestStatus`, `SupportRequestVisibility`.
-- Modeliai: `SupportRequest` (palaiko `SoftDeletes`, `LogsActivity`, `InteractsWithMedia`), `SupportRequestType`, `SupportRequestArea`, `SupportService`.
-- Pranešimai: `SupportRequestCreatedNotification`, `SupportRequestAssignedNotification`, `SupportRequestInvolvedNotification`, `SupportRequestStatusChangedNotification`; gavėjus administratorius grąžina `SupportRequest::managers()`.
-- Susiję žmonės: ryšys `SupportRequest::involvedUsers()` (lentelė `support_request_user`); komentarų adresatus ir paminėjimus sprendžia `CommentableMentionResolver`.

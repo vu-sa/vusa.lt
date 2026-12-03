@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import ShowAtstovavimasPadaliniai from '@/Pages/Admin/Dashboard/ShowAtstovavimasPadaliniai.vue';
@@ -10,20 +10,17 @@ import { InstitutionScope } from '@/Types/enums';
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
 
-// Data composables are stable refs and the heavy children are stubbed: this test is about the
-// padalinys overview's contract — numbers from the tenant summary, never a wrong zero while it
-// loads, a capped attention list, the trend chart with its text summary, and none of it for a
-// viewer who manages no padalinys (they get the Gantt alone).
-
 const tenantInstitution = (id: string, priority: number) => ({
   id,
   name: `Institucija ${id}`,
   tenant_id: '1',
+  types: [{ id: priority === 0 ? '11' : '12' }],
   activity_status: { status: 'overdue', requires_action: true, priority, effective_days_since_activity: 40 },
 });
 
 const tenantLoaded = ref(true);
 const selectedTenants = ref(['1']);
+const loadedTenantIds = ref(['1']);
 
 vi.mock('@/Pages/Admin/Dashboard/Composables/useTimelineFilters', () => ({
   provideTimelineFilters: () => ({
@@ -85,22 +82,34 @@ const showEverything = async () => {
 const ganttRowsLoad = vi.fn();
 
 vi.mock('@/Pages/Admin/Dashboard/Composables/useTenantTimelineData', () => ({
-  useTenantTimelineData: (routeName?: string) => routeName === 'api.v1.admin.visak.gantt'
-    ? { data: ref([]), isFetching: ref(false), loaded: ref(true), loadedResult: ref({ tenantKey: '', data: [] }), load: ganttRowsLoad }
-    : ({
-        data: ref({
-          institutions: [
-            ...Array.from({ length: 7 }, (_, i) => tenantInstitution(String(i + 1), i)),
-            // A type the settings exclude: drawn in the Gantt, but left out of the numbers and the list.
-            { ...tenantInstitution('excluded', 99), in_summary: false },
-          ],
-          institution_summary: { all: 5, needs_attention: 3, overdue: 2, approaching: 1, no_activity: 0, recent_check_in: 0, current: 2 },
-          representative_activity: { stats: { total: 12, activeToday: 1, activeLast7Days: 4, activeLast30Days: 9, neverLoggedIn: 2 } },
-        }),
+  useTenantTimelineData: (routeName?: string) => {
+    if (routeName) {
+      return {
+        data: ref([]),
         isFetching: ref(false),
-        loaded: tenantLoaded,
-        load: vi.fn(),
+        loadedResult: ref({ tenantKey: '', data: [] }),
+        load: routeName === 'api.v1.admin.visak.gantt' ? ganttRowsLoad : vi.fn(),
+      };
+    }
+
+    return {
+      loadedResult: computed(() => {
+        if (!tenantLoaded.value) return null;
+
+        return {
+          tenantKey: [...loadedTenantIds.value].sort().join(','),
+          data: {
+            institutions: [
+              ...Array.from({ length: 7 }, (_, i) => tenantInstitution(String(i + 1), i)),
+              { ...tenantInstitution('excluded', 99), in_summary: false },
+            ],
+          },
+        };
       }),
+      isFetching: ref(false),
+      load: (ids: string[]) => { loadedTenantIds.value = ids; },
+    };
+  },
 }));
 
 vi.mock('@/Pages/Admin/Dashboard/Composables/useTenantMeetings', () => ({
@@ -113,22 +122,6 @@ vi.mock('@/Pages/Admin/Dashboard/Composables/useTenantMeetings', () => ({
     ensureRange: vi.fn(),
     reset: vi.fn(),
     refresh: vi.fn(() => Promise.resolve()),
-  }),
-}));
-
-vi.mock('@/Pages/Admin/Dashboard/Composables/useTenantStatusHistory', () => ({
-  useTenantStatusHistory: () => ({
-    data: ref([
-      { date: '2026-06-01', all: 5, needs_attention: 4, overdue: 4, approaching: 0, no_activity: 0, recent_check_in: 0, current: 1 },
-      { date: '2026-08-30', all: 5, needs_attention: 2, overdue: 2, approaching: 0, no_activity: 0, recent_check_in: 0, current: 3 },
-    ]),
-    isFetching: ref(false),
-    loaded: ref(true),
-    error: ref(null),
-    pending: ref(false),
-    missingDates: ref([]),
-    baselineDate: ref(null),
-    load: vi.fn(),
   }),
 }));
 
@@ -167,11 +160,11 @@ const marker = (name: string) => ({ name, template: `<div data-testid="${name}" 
 
 const stubs = {
   ...commonStubs,
-  InstitutionsNeedingAttention: { name: 'InstitutionsNeedingAttention', props: { institutions: Array, limit: Number, title: String }, template: '<div data-testid="attention" />' },
+  InstitutionsNeedingAttention: { name: 'InstitutionsNeedingAttention', props: { institutions: Array, limit: Number, title: String, href: String }, template: '<div data-testid="attention" />' },
   TenantTimelineSection: marker('tenant-timeline'),
   TimelineGanttSkeleton: marker('timeline-skeleton'),
+  MultiSelect: marker('institution-type-picker'),
   TenantScopeSelector: { name: 'TenantScopeSelector', props: ['tenants', 'label'], template: '<div data-testid="tenant-scope-selector" />' },
-  InstitutionStatusTrendChart: marker('trend-chart'),
   AddCheckInDialog: marker('check-in'),
   WorkspaceSectionTiles: marker('section-tiles'),
 };
@@ -179,13 +172,14 @@ const stubs = {
 const managed = [{ id: '1', shortname: 'VU SA 1', type: 'padalinys' }, { id: '2', shortname: 'VU SA 2', type: 'padalinys' }];
 const everyPadalinys = [...managed, { id: '3', shortname: 'VU SA 3', type: 'padalinys' }];
 
-function createWrapper(canViewTenantTasks = true, statsTenants = managed) {
+function createWrapper(canViewTenantTasks = true, statsTenants = managed, canScopeByInstitutionType = false) {
   return mount(ShowAtstovavimasPadaliniai, {
     props: {
       statsTenants,
       ganttTenants: everyPadalinys,
       defaultGanttTenantIds: ['1'],
       canViewTenantTasks,
+      canScopeByInstitutionType,
     },
     global: { stubs },
   });
@@ -199,37 +193,29 @@ beforeEach(() => {
   ganttRowsLoad.mockClear();
   tenantLoaded.value = true;
   selectedTenants.value = ['1'];
-  stubGlobal('route', (name: string) => `/mano/${name}`);
+  stubGlobal('route', (name: string, params?: Record<string, string>) => name === 'institutions.index'
+    ? `/mano/institutions?${new URLSearchParams(params)}`
+    : `/mano/${name}`);
 });
 
 afterEach(() => {
   wrapper?.unmount();
 });
 
-describe('numbers', () => {
-  it('reads the tenant summary', () => {
-    wrapper = createWrapper();
-
-    const links = wrapper.findAll('[data-slot="overview-numbers"] a');
-    expect(links.map(link => link.find('span').text())).toEqual(['2', '1', '0', '0']);
-  });
-
-  it('is one row above the attention list and the chart, without a task number', () => {
-    wrapper = createWrapper();
-
-    const html = wrapper.html();
-    expect(html.indexOf('data-slot="overview-numbers"')).toBeLessThan(html.indexOf('atstovavimas-tenant-primary-section'));
-    expect(wrapper.find('[data-slot="overview-numbers"] a[data-number="open_tasks"]').exists()).toBe(false);
-    expect(wrapper.find('[role=tab]').exists()).toBe(false);
-  });
-
-  it('shows a placeholder, not a wrong zero, while the tenant summary loads', () => {
-    tenantLoaded.value = false;
+describe('primary section', () => {
+  it('shows the attention section without a number strip', () => {
     wrapper = createWrapper();
 
     expect(wrapper.find('[data-slot="overview-numbers"]').exists()).toBe(false);
-    expect(wrapper.findAll('[data-slot="overview-numbers-skeleton"] li')).toHaveLength(4);
+    expect(wrapper.find('[data-testid="attention"]').exists()).toBe(true);
+  });
+
+  it('shows a loading placeholder before the attention list arrives', () => {
+    tenantLoaded.value = false;
+    wrapper = createWrapper();
+
     expect(wrapper.find('[data-testid="attention"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="overview-numbers-skeleton"]').exists()).toBe(false);
   });
 });
 
@@ -249,6 +235,7 @@ describe('attention list', () => {
     const institutions = list.props('institutions') as Array<{ id: string; tenant_name: string | null }>;
 
     expect(list.props('limit')).toBe(4);
+    expect(list.props('href')).toBe('/mano/institutions?attention=1&attention_tenants=1');
     expect(institutions.map(institution => institution.id)).toEqual(['7', '6', '5', '4', '3', '2', '1']);
     expect(institutions[0]!.tenant_name).toBeNull();
   });
@@ -256,6 +243,7 @@ describe('attention list', () => {
   it('names the padalinys on each row when several are selected', async () => {
     selectedTenants.value = ['1', '2'];
     wrapper = createWrapper();
+    await nextTick();
 
     const institutions = wrapper.getComponent({ name: 'InstitutionsNeedingAttention' }).props('institutions') as Array<{ tenant_name: string | null }>;
 
@@ -264,20 +252,20 @@ describe('attention list', () => {
 });
 
 describe('upper section', () => {
-  it('show a permanent trend beside the attention list with equal width', () => {
+  it('sends the trend and term numbers to Statistika instead of drawing them here', () => {
     wrapper = createWrapper();
 
     const section = wrapper.get('[data-slot="atstovavimas-tenant-primary-section"]');
-    expect(section.find('[data-testid="trend-chart"]').exists()).toBe(true);
-    expect(section.classes()).toContain('lg:grid-cols-2');
-    expect(wrapper.find('[data-testid=chart-summary]').exists()).toBe(false);
+    expect(section.find('[data-testid="trend-chart"]').exists()).toBe(false);
+    const link = wrapper.get('[data-slot="atstovavimas-statistics-link"]');
+    expect(link.get('a').attributes('href')).toContain('dashboard.atstovavimas.statistika');
   });
 
-  it('sends rep activity and metrics to the Atstovai page, keeping one summary line', () => {
+  it('links to Atstovai without representative counts', () => {
     wrapper = createWrapper();
 
     const link = wrapper.get('[data-slot="atstovavimas-representatives-link"]');
-    expect(link.text()).toContain('representatives.padaliniai_link.summary');
+    expect(link.text()).toBe('representatives.padaliniai_link.open');
     expect(link.get('a').attributes('href')).toContain('representatives.index');
     expect(wrapper.find('[data-slot="tenant-rep-metrics"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="atstovavimas-tenant-secondary-section"]').exists()).toBe(false);
@@ -287,7 +275,8 @@ describe('upper section', () => {
 describe('scopes', () => {
   it('opens a request with the current statistics tenants and VU scope', async () => {
     selectedTenants.value = ['1', '2'];
-    const wrapper = createWrapper();
+    wrapper = createWrapper();
+    await nextTick();
     const attention = wrapper.getComponent({ name: 'InstitutionsNeedingAttention' });
     attention.vm.$emit('ask', attention.props('institutions'));
     await nextTick();
@@ -302,6 +291,18 @@ describe('scopes', () => {
     const selector = wrapper.getComponent({ name: 'TenantScopeSelector' });
     expect(selector.props('tenants')).toEqual(managed);
     expect(selector.props('label')).toBe('visak.tenant_scope.stats_label');
+  });
+
+  it('scopes global readers by type across units and carries the choice into the institutions link', async () => {
+    wrapper = createWrapper(true, managed, true);
+
+    expect(wrapper.find('[data-testid="tenant-scope-selector"]').exists()).toBe(false);
+    wrapper.getComponent({ name: 'institution-type-picker' }).vm.$emit('update:modelValue', [{ id: '12', label: 'Taryba' }]);
+    await nextTick();
+
+    const list = wrapper.getComponent({ name: 'InstitutionsNeedingAttention' });
+    expect((list.props('institutions') as Array<{ id: string }>).map(institution => institution.id)).toEqual(['7', '6', '5', '4', '3', '2']);
+    expect(list.props('href')).toBe('/mano/institutions?attention=1&attention_tenants=1%2C2&attention_types=12');
   });
 
   it('gives a viewer who manages no padalinys only the timeline', async () => {

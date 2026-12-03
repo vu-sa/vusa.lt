@@ -11,7 +11,9 @@ pest()->use(RefreshDatabase::class);
 it('keeps a populated mail queue within phone and desktop viewports', function (): void {
     $tenant = Tenant::query()->firstOrFail();
     $admin = makeAdminUser($tenant);
+    $admin->update(['name' => 'Albas Dumbldoras', 'email' => 'albas.dumbldoras@hogvartsas.test']);
     $recipient = makeUser($tenant);
+    $recipient->update(['name' => 'Nevis Nevėkšla', 'email' => 'nevis.neveksla@hogvartsas.test']);
 
     NotificationDigestQueue::create([
         'user_id' => $recipient->id,

@@ -17,6 +17,8 @@ Navigacija – pagrindinis svetainės viršutinis meniu (antraštė) ir svetain�
 
 Skiltis pasiekiama adresu `/mano/navigation`.
 
+<DocScreenshot name="svetaine-navigation" alt="Svetainės navigacijos tvarkyklė: viršutinio meniu kategorijos, nuorodos ir poraštės skirtukas" caption="Viršutinio meniu ir poraštės tvarkyklė." href="/mano/navigation" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
@@ -72,7 +74,7 @@ Navigacijos valdymo lange (`/mano/navigation`) viršuje rasi du skirtukus: **Ant
 ### Šalinimas ir atkūrimas
 
 - Pašalinti navigacijos elementai perkeliami į šiukšlinę.
-- Šiukšlinės rodinyje galima atkurti netyčia ištrintą punktą (`navigation.restore`) arba ištrinti jį negrįžtamai (`navigation.forceDelete`).
+- Šiukšlinėje galima atkurti netyčia ištrintą punktą arba ištrinti jį negrįžtamai (superadministratoriui).
 
 ## Kas ką gali {#teises}
 
@@ -92,26 +94,5 @@ Padalinių komunikacijos koordinatoriai negali tiesiogiai redaguoti bendros svet
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-- **Talpyklos atnaujinimas:** kiekvieną kartą atlikus navigacijos ar poraštės pakeitimą, sistema automatiškai išvalo viešos svetainės navigacijos talpyklą (`NavigationService::clearCache()`). Atnaujintas meniu lankytojams pasirodo iš karto.
+- **Atnaujinimas iškart:** pakeitus navigaciją ar poraštę, atnaujintas meniu viešoje svetainėje pasirodo iš karto.
 - **Kaskadinis trynimas:** pašalinus tėvinį meniu elementą, visi po juo esantys elementai automatiškai perkeliami į šiukšlinę kartu su tėviniu įrašu.
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas administratoriams ir sistemos priežiūrai.
-
-### Teisės
-
-- Prieigos teises kontroliuoja `NavigationPolicy`.
-- Leidimų išteklius duomenų bazėje vadinasi daugiskaita: `navigations` (ne `navigation`).
-- Reikalingi leidimai: `navigations.create.*`, `navigations.read.*`, `navigations.update.*`, `navigations.delete.*`. Šiuos leidimus turi tik Centrinio biuro komunikacijos koordinatoriaus rolė ir pagrindinis administratorius.
-
-### Kaip tai įgyvendinta
-
-- Modelis: `App\Models\Navigation`, naudojantis `SoftDeletes`.
-- Vieta nustatoma per atributą `extra_attributes.location` (`header` arba `footer`).
-- Poraštės stulpelių skaičiaus apribojimas: `NavigationService::FOOTER_MAX_COLUMNS = 4` užtikrinamas per `NavigationRequest::withValidator()`.
-- Valdiklis: `App\Http\Controllers\Admin\NavigationController`.
-- Meniu medis generuojamas per `App\Services\NavigationService::getTreeForAdmin()` ir `getFooterTreeForAdmin()`.
-- Viešasis atvaizdavimas: `App\Services\NavigationService::getNavigationForPublic()` ir `getFooterNavigationForPublic()`.
-
-Kol pakeitimas saugomas, susiję veiksmai palaukia, o kitus įrašus gali keisti toliau. Nepavykę pakeitimai grąžinami į ankstesnę būseną.

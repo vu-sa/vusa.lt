@@ -72,20 +72,17 @@ describe('RepresentativeAttentionList', () => {
 });
 
 describe('RepresentativeShareBar', () => {
-  it('draws only non-empty segments and emits the pressed one', async () => {
+  it('draws only non-empty segments and labels each count without interactive controls', () => {
     const wrapper = mount(RepresentativeShareBar, { props: {
       segments: [
         { key: 'week', label: 'Week', value: 3, tone: 'success' },
         { key: 'never', label: 'Never', value: 0, tone: 'danger' },
       ],
-      activeKey: 'week',
     } });
 
     expect(wrapper.findAll('[data-segment]').map(segment => segment.attributes('data-segment'))).toEqual(['week']);
-    expect(wrapper.get('[data-legend="week"]').attributes('aria-pressed')).toBe('true');
-
-    await wrapper.get('[data-legend="never"]').trigger('click');
-    expect(wrapper.emitted('select')).toEqual([['never']]);
+    expect(wrapper.get('[data-legend="week"]').text()).toContain('3');
+    expect(wrapper.find('button').exists()).toBe(false);
   });
 });
 

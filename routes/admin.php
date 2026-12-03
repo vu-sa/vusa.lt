@@ -36,6 +36,8 @@ Route::get('profile/notifications', [ProfileController::class, 'notificationSett
 Route::inertia('administration', 'Admin/ShowAdministration')->name('administration');
 Route::get('dashboard/atstovavimas', [AtstovavimasDashboardController::class, 'atstovavimas'])->name('dashboard.atstovavimas');
 Route::get('dashboard/atstovavimas/padaliniai', [AtstovavimasDashboardController::class, 'padaliniai'])->name('dashboard.atstovavimas.padaliniai');
+Route::get('dashboard/atstovavimas/statistika', [AtstovavimasDashboardController::class, 'statistika'])->name('dashboard.atstovavimas.statistika');
+Route::get('dashboard/atstovavimas/statistika/export', [AtstovavimasDashboardController::class, 'statistikaExport'])->name('dashboard.atstovavimas.statistika.export');
 Route::get('dashboard/atstovavimas/atstovai', [RepresentativesController::class, 'index'])->name('representatives.index');
 Route::get('dashboard/atstovavimas/atstovai/{user}', [RepresentativesController::class, 'show'])->name('representatives.show');
 Route::get('dashboard/svetaine', [SvetaineDashboardController::class, 'svetaine'])->name('dashboard.svetaine');
