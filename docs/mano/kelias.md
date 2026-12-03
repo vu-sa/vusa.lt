@@ -129,7 +129,7 @@ laukia žingsnis „Perduok patirtį kitam atstovui“: susitik su įpėdiniu ar
 | Kas | Ką gali |
 |---|---|
 | Kiekvienas narys | Matyti savo kelią, žymėti pažangą |
-| Studentų atstovų koordinatorius (atsakingas už institucijas) | Matyti savo atstovų pažangą ir kelius puslapyje [ViSAK → Atstovai](/visak/atstovai) |
+| Studentų atstovų koordinatorius (atsakingas už institucijas) | Matyti koordinuojamo atstovo pažangą jo atstovo įraše, skirtuke **Mokymosi kelias** |
 | Studentų atstovų koordinatorius | Atverti Organizacija → Kelio žingsniai, kurti ir redaguoti žingsnius, kurių visos auditorijos apribotos savo padaliniu |
 | Centrinio biuro studentų atstovų koordinatorius | Kurti ir redaguoti visų auditorijų žingsnius |
 

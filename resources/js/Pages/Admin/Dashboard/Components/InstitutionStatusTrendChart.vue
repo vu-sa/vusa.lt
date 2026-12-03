@@ -1,8 +1,11 @@
 <template>
   <div class="space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <p class="text-sm text-muted-foreground">
-        {{ $t('visak.institution_summary.trend_description') }}
+      <p class="text-xs text-muted-foreground">
+        {{ $t('visak.institution_summary.trend_description') }}.
+        <a :href="statusGuideHref" class="font-medium underline underline-offset-4">
+          {{ $t('visak.institution_summary.trend_guide') }}
+        </a>
       </p>
       <div class="flex gap-1 border border-border bg-background p-1 text-xs font-medium">
         <button
@@ -113,6 +116,9 @@ import {
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { Skeleton } from '@/Components/ui/skeleton';
+import { useDocsHref } from '@/Composables/useDocsHref';
+
+const statusGuideHref = useDocsHref('/visak/apzvalga#busenos');
 
 import type { InstitutionStatusHistoryPoint } from '../types';
 import { groupStatusFlows, type StatusFlowBucket } from '../Composables/statusFlow';

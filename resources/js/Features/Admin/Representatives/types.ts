@@ -42,11 +42,9 @@ export interface RepSummary {
   attention: number;
   activity: Record<RepActivity, number>;
   recordedOwn: number;
-  learning: { reps: number; finished: number; inProgress: number; notStarted: number } | null;
 }
 
 export interface RepresentativesOverview {
-  reps: RepRow[];
   summary: RepSummary;
 }
 

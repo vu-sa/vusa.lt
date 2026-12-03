@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Representatives',
-    'lead' => 'Which representatives need a message from you, how they are settling in and where they represent.',
+    'lead' => 'An overview of representative activity and representation metrics.',
     'tenant_scope_description' => 'Applies to the whole page. Representatives you coordinate are always shown.',
     'attention' => [
         'title' => 'Who needs you',

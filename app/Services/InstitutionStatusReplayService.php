@@ -25,10 +25,11 @@ class InstitutionStatusReplayService
      * @param  list<int>  $tenantIds
      * @return Collection<int, Institution>
      */
-    public function institutionsForTenants(array $tenantIds): Collection
+    public function institutionsForTenants(array $tenantIds, array $typeIds = []): Collection
     {
         return $this->prepare(
             RepStatisticsScope::institutions($tenantIds)
+                ->when($typeIds !== [], fn ($query) => $query->whereHas('types', fn ($types) => $types->whereKey($typeIds)))
                 ->get(['id', 'tenant_id', 'is_active', 'meeting_periodicity_days'])
         );
     }

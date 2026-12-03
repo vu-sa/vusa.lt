@@ -13,6 +13,7 @@ use App\Http\Requests\Api\Admin\AtstovavimasTenantRequest;
 use App\Http\Requests\Api\Admin\RepresentativeMeetingsRequest;
 use App\Models\User;
 use App\Services\AtstovavimasDashboardService;
+use App\Services\InstitutionStatusSnapshotService;
 use App\Services\RepMetricReportService;
 use App\Services\RepStatisticsCache;
 use App\Settings\AtstovavimasSettings;
@@ -70,13 +71,20 @@ class AtstovavimasApiController extends ApiController
         return $this->jsonSuccess($spans->execute($user, $access->keys()));
     }
 
-    public function statusHistory(AtstovavimasStatusHistoryRequest $request): JsonResponse
+    public function statusHistory(AtstovavimasStatusHistoryRequest $request, InstitutionStatusSnapshotService $snapshots): JsonResponse
     {
         $user = $this->requireAuth($request);
-        $tenantIds = $this->authorizedTenantIds($request->validated('tenant_ids'), $user);
+        $tenantIds = $request->tenantIds();
+        $typeIds = array_map(intval(...), $request->validated('institution_type_ids', []));
+        $this->settings->authorizeInstitutionSelection($user, $tenantIds, $typeIds !== []);
+        sort($tenantIds);
+        sort($typeIds);
         $days = (int) $request->validated('days', 90);
+        $refresh = $request->boolean('refresh');
 
-        return $this->jsonSuccess($this->dashboardService->tenantStatusHistory($tenantIds->sort()->values()->all(), $days, $request->boolean('refresh')));
+        return $this->jsonSuccess($typeIds === []
+            ? $this->dashboardService->tenantStatusHistory($tenantIds, $days, $refresh)
+            : $snapshots->historyForTypes($tenantIds, $typeIds, $days, $refresh));
     }
 
     public function repMetrics(AtstovavimasTenantRequest $request): JsonResponse

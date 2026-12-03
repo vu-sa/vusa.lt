@@ -17,16 +17,13 @@ tests:
 # Atstovai
 
 **ViSAK → Atstovai** (`/mano/dashboard/atstovavimas/atstovai`) yra studentų atstovų suvestinė
-koordinatoriams. Pirmiausia rodoma, kuriems atstovams reikia dėmesio, tada – kaip aktyvūs atstovai,
-kaip jiems sekasi įsivažiuoti ir kokie padalinio atstovavimo rodikliai. Visų atstovų sąrašas yra
-puslapio apačioje.
+koordinatoriams. Čia pateikiami bendri atstovų skaičiai, prisijungimų aktyvumas ir atstovavimo rodikliai.
 
-<DocScreenshot name="visak-atstovai" alt="Atstovų puslapis: skaičiai, atstovai, kuriems reikia dėmesio, aktyvumo juosta, atstovavimo rodikliai ir įsivedimas" caption="Koordinatorės vaizdas: pirmiausia – kam reikia jos dėmesio." href="/mano/dashboard/atstovavimas/atstovai" />
+<DocScreenshot name="visak-atstovai" alt="Atstovų skaičiai, aktyvumo juosta ir atstovavimo rodikliai" href="/mano/dashboard/atstovavimas/atstovai" />
 
-<ChangelogNote date="2026-11-13" title="Atstovai">
+<ChangelogNote date="2026-12-03" title="Bendra atstovų suvestinė">
 
-Atstovų aktyvumas ir atstovavimo rodikliai perkelti iš [Padalinių](/visak/padaliniai) į šį puslapį,
-o Mokymosi kelio skiltis „Atstovai“ – čia pat. Kiekvienas atstovas turi savo puslapį.
+Viename puslapyje pateikiami atstovų skaičiai, aktyvumas ir kadencijų rodiklių palyginimas.
 
 </ChangelogNote>
 
@@ -44,37 +41,17 @@ rodomi:
 Padalinius galima pasirinkti viršuje, jei matai daugiau nei vieno padalinio rodiklius. Pasirinkimas
 taikomas visam puslapiui.
 
-### Kam reikia tavo dėmesio {#demesys}
-
-Kiekvienam atstovui nurodoma viena, svarbiausia priežastis, šia tvarka:
-
-1. **Dar nė karto neprisijungė** prie Mano VU SA.
-2. **Institucija vėluoja užfiksuoti posėdį** – bent viena jo institucija turi būseną „Vėluoja“
-   (žr. [būsenas](/visak/apzvalga#busenos)).
-3. **Nepradėjo būtinų Mokymosi kelio žingsnių**, nors pareigos prasidėjo daugiau nei prieš 14 dienų.
-   Ši priežastis rodoma tik tavo koordinuojamiems atstovams.
-4. **Neprisijungė daugiau nei 30 d.**
-
-Būsimi atstovai, kurių pareigos dar neprasidėjo, šiame sąraše nerodomi. Puslapyje matyti pirmi
-penki atstovai; mygtukas po sąrašu atveria visus, kuriems reikia dėmesio, apatiniame sąraše.
-**Parašyti** atveria laišką atstovui.
+<span id="visi-atstovai"></span>
 
 ### Skaičiai ir aktyvumas {#aktyvumas}
 
-Viršuje rodoma, kiek yra atstovų, kiek jų reikia dėmesio, kokia dalis atstovų baigė būtinus Mano
-kelio žingsnius ir kiek yra būsimų atstovų. Paspaudus skaičių atveriamas atitinkamas
-sąrašas.
+Viršuje rodoma, kiek yra atstovų, kiek jų reikia dėmesio ir kiek pareigas pradės vėliau. Dėmesio
+reikia, jei dabartinis atstovas dar neprisijungė, neprisijungė daugiau nei 30 dienų arba jo
+institucija vėluoja fiksuoti veiklą.
 
 **Aktyvumo** juosta parodo, kada dabartiniai atstovai paskutinį kartą naudojosi Mano VU SA: per 7
-dienas, per 30 dienų, seniau ar niekada. Tikslus prisijungimo laikas niekur nerodomas – tik šios
-grupės. Paspaudus dalį sąrašas apačioje atrenkamas pagal ją,
-paspaudus dar kartą – atrinkimas panaikinamas. Po juosta nurodoma, kiek atstovų per pastarąsias
-90 dienų patys užfiksavo bent vieną savo institucijos posėdį. Prisijungimai nėra atstovavimo
-kokybės matas – tai tik ženklas, su kuo verta pasikalbėti.
-
-**Įsivedimas** rodo, kiek pasirinktų padalinių atstovų dar nepradėjo, pradėjo ir baigė būtinus
-[Mokymosi kelio](/mano/kelias) žingsnius. Šią suvestinę mato visi, kas gali atverti puslapį; kiekvieno
-atstovo pažanga atskirai rodoma tik jo koordinatoriui.
+dienas, per 30 dienų, seniau ar niekada. Po juosta nurodoma, kiek atstovų per pastarąsias 90 dienų
+patys užfiksavo bent vieną savo institucijos posėdį.
 
 ### Atstovavimo rodikliai {#atstovavimo-rodikliai}
 
@@ -92,20 +69,11 @@ Numatytoji palyginimo kadencija – ankstesnė baigta bendra kadencija. Sistemos
 
 Tai **retrospektyvus** skaičiavimas pagal dabar išlikusius įrašus, ne tiksli anksčiau matyto ekrano kopija. Vėliau įvestas posėdis įtraukiamas į jo datos kadenciją; vėliau užpildytas darbotvarkės klausimas ar atlikta užduotis gali pakeisti ankstesnės kadencijos skaičius. Dabartinė kadencija dar nesibaigusi, todėl jos imtis ir metų dalis skiriasi nuo visos palyginimo kadencijos.
 
-<DocScreenshot name="visak-atstovu-rodikliai" alt="Atstovavimo rodikliai ir įsivedimas: pasirinktų padalinių dabartinės ir palyginimo kadencijų procentai bei Mokymosi kelio pažanga" />
-
-### Visi atstovai {#visi-atstovai}
-
-Sąraše galima ieškoti pagal vardą ar instituciją, atsirinkti instituciją ir aktyvumą (reikia
-dėmesio, per 7 d., per 30 d., seniau, niekada, būsimi). Eilutėje matyti atstovo institucijos, kada
-jis prisijungė (per 7 d., per 30 d., seniau ar niekada), kiek savo institucijų posėdžių per 90 dienų užfiksavo pats ir, jei
-esi jo koordinatorius, būtinų žingsnių pažanga. Rodoma po 50 atstovų; daugiau – **Rodyti daugiau**. Turint prieigą prie narių, nuotrauka veda į
-nario puslapį, o vardas atveria atstovo puslapį.
+<DocScreenshot name="visak-atstovu-rodikliai" alt="Pasirinktų padalinių dabartinės ir palyginimo kadencijų rodikliai" />
 
 ### Atstovo puslapis {#atstovo-puslapis}
 
-Paspaudus atstovą atveriamas jo puslapis. Faktuose matyti, nuo kada jis eina pareigas, kada
-prisijungė (ta pati grupė kaip sąraše), kiek posėdžių užfiksavo pats ir kiek turi atvirų užduočių.
+Atstovo įraše matyti, nuo kada jis eina pareigas, kada prisijungė, kiek posėdžių užfiksavo pats ir kiek turi atvirų užduočių.
 Jei atstovui reikia dėmesio dėl prisijungimo ar institucijos veiklos, priežastis rodoma po faktais.
 Žingsnių pažanga rodoma skirtuke **Mokymosi kelias**.
 
@@ -119,16 +87,6 @@ Jei atstovui reikia dėmesio dėl prisijungimo ar institucijos veiklos, priežas
 
 ## Kas ką gali {#teises}
 
-| Kas | Ką mato |
-|---|---|
-| Studentų atstovų koordinatorius, Komunikacijos koordinatorius | Savo padalinio atstovus, jų aktyvumą, padalinio rodiklius ir bendrą įsivedimo suvestinę |
-| Centrinio biuro studentų atstovų koordinatorius | Visų padalinių atstovus ir rodiklius |
-| Studentų atstovų koordinatorius (atsakingas už institucijas) | Savo koordinuojamus atstovus, taip pat jų Mokymosi kelio pažangą ir kelią |
-| Studentų atstovas, narys be rolės | Puslapio nemato |
-
-Kiekvieno atstovo Mokymosi kelio pažanga rodoma tik koordinatoriui, atsakingam už atstovo instituciją, –
-vien teisė matyti padalinio rodiklius jos neatveria. Kiti mato tik bendrą įsivedimo suvestinę.
-
-## Pranešimai ir automatizavimas
-
-Puslapis pranešimų nesiunčia. Dėmesio priežastys skaičiuojamos kiekvieną kartą atvėrus puslapį.
+Padalinio skaitymo teisė leidžia matyti savo padalinio suvestinę, o visuotinė skaitymo teisė – visų
+padalinių suvestinę. Už konkrečias institucijas atsakingam koordinatoriui įtraukiami jo koordinuojami
+atstovai. Puslapis pranešimų nesiunčia.

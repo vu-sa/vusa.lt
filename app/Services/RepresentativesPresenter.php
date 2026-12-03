@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
  * @phpstan-type RepLearning array{essentialDone: int, essentialTotal: int, allDone: int, allTotal: int}
  * @phpstan-type RepAttention array{reason: string, institution: string|null}
  * @phpstan-type RepRow array{id: string, name: string, email: string, photo: string|null, institutions: list<RepInstitution>, termStart: string|null, incoming: bool, activity: LoginRecency, meetings: array{recorded: int, held: int}, learning: RepLearning|null, attention: RepAttention|null}
- * @phpstan-type RepSummary array{total: int, incoming: int, attention: int, activity: array{week: int, month: int, stale: int, never: int}, recordedOwn: int, learning: array{reps: int, finished: int, inProgress: int, notStarted: int}|null}
+ * @phpstan-type RepSummary array{total: int, incoming: int, attention: int, activity: array{week: int, month: int, stale: int, never: int}, recordedOwn: int}
  */
 class RepresentativesPresenter
 {
@@ -34,9 +34,6 @@ class RepresentativesPresenter
 
     /** Essentials untouched this long into a term become a reason to reach out. */
     public const int ESSENTIALS_GRACE_DAYS = 14;
-
-    /** Ordered by how much each needs a coordinator. */
-    public const array ATTENTION_REASONS = ['never_logged_in', 'institution_overdue', 'essentials_not_started', 'inactive'];
 
     public static function canView(User $viewer): bool
     {
@@ -79,7 +76,7 @@ class RepresentativesPresenter
 
     /**
      * @param  list<int>  $tenantIds  already narrowed to the viewer's visible padaliniai
-     * @return array{reps: list<RepRow>, summary: RepSummary}
+     * @return array{summary: RepSummary}
      */
     public static function overview(User $viewer, array $tenantIds, string $locale): array
     {
@@ -87,9 +84,9 @@ class RepresentativesPresenter
             ->map(fn ($id): string => (string) $id)
             ->merge($viewer->isSuperAdmin() ? [] : self::coordinatedInstitutionIds($viewer))
             ->unique()->values();
-        ['rows' => $reps, 'learning' => $learning] = self::build($viewer, self::terms($institutionIds)->get(['id', 'duty_id', 'dutiable_id', 'start_date', 'end_date']), $locale);
+        $reps = self::build(self::terms($institutionIds)->get(['id', 'duty_id', 'dutiable_id', 'start_date', 'end_date']), $locale, withLearning: false);
 
-        return ['reps' => $reps, 'summary' => self::summary($reps, $learning)];
+        return ['summary' => self::summary($reps)];
     }
 
     /**
@@ -104,7 +101,7 @@ class RepresentativesPresenter
             ->with('duty:id,institution_id')
             ->get(['id', 'duty_id', 'dutiable_id', 'start_date', 'end_date']);
 
-        return self::build($viewer, $terms, $locale)['rows'][0] ?? null;
+        return self::build($terms, $locale, self::seesLearningOf($viewer, $rep))[0] ?? null;
     }
 
     public static function seesLearningOf(User $viewer, User $rep): bool
@@ -132,18 +129,15 @@ class RepresentativesPresenter
     }
 
     /**
-     * Rows carry a rep's own progress only for super admins and that rep's coordinators; the summary
-     * counts everyone's, so `learning` holds every rep's progress keyed by user id.
-     *
      * @param  Collection<int, Dutiable>  $terms
-     * @return array{rows: list<RepRow>, learning: array<string, RepLearning|null>}
+     * @return list<RepRow>
      */
-    private static function build(User $viewer, Collection $terms, string $locale): array
+    private static function build(Collection $terms, string $locale, bool $withLearning): array
     {
         $users = User::query()->whereIn('id', $terms->pluck('dutiable_id')->unique()->values())
             ->get(['id', 'name', 'email', 'profile_photo_path', 'last_action']);
         if ($users->isEmpty()) {
-            return ['rows' => [], 'learning' => []];
+            return [];
         }
 
         $institutionIds = $terms->pluck('duty.institution_id')->unique()->values();
@@ -151,11 +145,9 @@ class RepresentativesPresenter
             ->with('tenant:id,shortname')->get()->keyBy(fn (Institution $institution): string => (string) $institution->id);
         $statuses = $institutions->map(fn (Institution $institution) => app(InstitutionActivityStatusService::class)->resolve($institution));
 
-        $coordinated = $viewer->isSuperAdmin() ? null : self::coordinatedInstitutionIds($viewer)->flip();
-        $seesLearning = fn (User $user): bool => $coordinated === null
-            || $terms->where('dutiable_id', $user->id)->contains(fn (Dutiable $term): bool => $coordinated->has((string) $term->duty->institution_id));
-        $paths = ResolveLearningPath::forUsers($users->values());
-        $learningByUser = [];
+        $paths = $withLearning
+            ? ResolveLearningPath::forUsers($users->values())
+            : collect();
         $meetings = self::meetingCounts($terms, $institutionIds);
         $now = now();
 
@@ -180,7 +172,6 @@ class RepresentativesPresenter
                     'nextMeetingAt' => $statuses[(string) $institution->id]->nextMeetingAt?->toISOString(),
                 ];
             }
-            $learningByUser[(string) $user->id] = $paths->get($user->id)?->totals();
             $row = [
                 'id' => (string) $user->id,
                 'name' => $user->name,
@@ -191,21 +182,14 @@ class RepresentativesPresenter
                 'incoming' => $incoming,
                 'activity' => LoginRecency::fromLastAction($user->last_action, $now),
                 'meetings' => $meetings[$user->id] ?? ['recorded' => 0, 'held' => 0],
-                'learning' => $seesLearning($user) ? $learningByUser[(string) $user->id] : null,
+                'learning' => $paths->get($user->id)?->totals(),
                 'attention' => null,
             ];
             $row['attention'] = self::attention($row, $termStart);
             $rows[] = $row;
         }
 
-        $collator = new \Collator($locale);
-        usort($rows, function (array $a, array $b) use ($collator): int {
-            $rank = fn (array $row): int => $row['attention'] === null ? count(self::ATTENTION_REASONS) : (int) array_search($row['attention']['reason'], self::ATTENTION_REASONS, true);
-
-            return $rank($a) <=> $rank($b) ?: (int) $collator->compare($a['name'], $b['name']);
-        });
-
-        return ['rows' => $rows, 'learning' => $learningByUser];
+        return $rows;
     }
 
     /**
@@ -277,13 +261,11 @@ class RepresentativesPresenter
 
     /**
      * @param  list<RepRow>  $reps
-     * @param  array<string, RepLearning|null>  $learningByUser
      * @return RepSummary
      */
-    private static function summary(array $reps, array $learningByUser): array
+    private static function summary(array $reps): array
     {
-        $summary = ['total' => count($reps), 'incoming' => 0, 'attention' => 0, 'activity' => ['week' => 0, 'month' => 0, 'stale' => 0, 'never' => 0], 'recordedOwn' => 0, 'learning' => null];
-        $learning = ['reps' => 0, 'finished' => 0, 'inProgress' => 0, 'notStarted' => 0];
+        $summary = ['total' => count($reps), 'incoming' => 0, 'attention' => 0, 'activity' => ['week' => 0, 'month' => 0, 'stale' => 0, 'never' => 0], 'recordedOwn' => 0];
         foreach ($reps as $rep) {
             if ($rep['incoming']) {
                 $summary['incoming']++;
@@ -293,19 +275,7 @@ class RepresentativesPresenter
             $summary['activity'][$rep['activity']->value]++;
             $summary['attention'] += (int) ($rep['attention'] !== null);
             $summary['recordedOwn'] += (int) ($rep['meetings']['recorded'] > 0);
-            $repLearning = $learningByUser[$rep['id']] ?? null;
-            if ($repLearning !== null && $repLearning['essentialTotal'] > 0) {
-                $learning['reps']++;
-                $done = $repLearning['essentialDone'];
-                $key = match (true) {
-                    $done === 0 => 'notStarted',
-                    $done >= $repLearning['essentialTotal'] => 'finished',
-                    default => 'inProgress',
-                };
-                $learning[$key]++;
-            }
         }
-        $summary['learning'] = $learning['reps'] > 0 ? $learning : null;
 
         return $summary;
     }

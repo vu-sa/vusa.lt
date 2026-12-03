@@ -58,17 +58,24 @@ class AtstovavimasDashboardService
      */
     public function tenantTimeline(User $actor, array $tenantIds): array
     {
-        $institutions = InstitutionQueries::getTimelineInstitutionsForTenants($actor, $tenantIds, $this->authorizer);
-        $rows = $institutions->map(fn (Institution $institution): array => [
-            ...$this->mapInstitution($institution),
-            'in_summary' => RepStatisticsScope::counts($institution),
-        ])->values();
+        $rows = $this->tenantInstitutionRows($actor, $tenantIds);
 
         return [
             'institutions' => $rows->all(),
             'institution_summary' => $this->institutionSummary($rows->where('in_summary', true)),
             'representative_activity' => $this->representativeActivitySummary($tenantIds),
         ];
+    }
+
+    /** @param list<int> $tenantIds */
+    public function tenantInstitutionRows(User $actor, array $tenantIds, array $typeIds = []): SupportCollection
+    {
+        $institutions = InstitutionQueries::getTimelineInstitutionsForTenants($actor, $tenantIds, $this->authorizer, $typeIds);
+
+        return $institutions->map(fn (Institution $institution): array => [
+            ...$this->mapInstitution($institution),
+            'in_summary' => RepStatisticsScope::counts($institution),
+        ])->values();
     }
 
     /**

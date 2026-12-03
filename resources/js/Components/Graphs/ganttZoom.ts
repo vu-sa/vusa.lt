@@ -1,7 +1,7 @@
 /** Day widths (px) the meetings timeline zooms through; finer at the low end, where a step changes the visible span most. */
 export const GANTT_ZOOM_STOPS = [1, 1.25, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9] as const;
 
-export const DEFAULT_DAY_WIDTH = 3;
+export const DEFAULT_DAY_WIDTH = 1.5;
 
 export function snapToZoomStop(width: number | undefined): number {
   const target = width ?? DEFAULT_DAY_WIDTH;

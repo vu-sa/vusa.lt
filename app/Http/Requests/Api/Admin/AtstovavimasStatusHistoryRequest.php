@@ -2,16 +2,11 @@
 
 namespace App\Http\Requests\Api\Admin;
 
+use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class AtstovavimasStatusHistoryRequest extends FormRequest
+class AtstovavimasStatusHistoryRequest extends AtstovavimasTenantRequest
 {
-    public function authorize(): bool
-    {
-        return $this->user() !== null;
-    }
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -20,10 +15,10 @@ class AtstovavimasStatusHistoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tenant_ids' => ['required', 'array', 'list', 'min:1', 'max:100'],
-            'tenant_ids.*' => ['required', 'integer', 'distinct', 'exists:tenants,id'],
+            ...parent::rules(),
+            'institution_type_ids' => ['sometimes', 'required', 'array', 'list', 'max:100'],
+            'institution_type_ids.*' => ['integer', 'distinct', SoftDeleteRules::existsLive('institution_types')],
             'days' => ['nullable', 'integer', 'min:7', 'max:180'],
-            'refresh' => ['nullable', 'boolean'],
         ];
     }
 }

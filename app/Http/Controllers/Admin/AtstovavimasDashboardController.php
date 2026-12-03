@@ -112,11 +112,13 @@ class AtstovavimasDashboardController extends AdminController
         /** @var User $user */
         $user = $request->user();
 
-        $statsTenants = self::tenantOptions(app(AtstovavimasSettings::class)->getVisibleTenantIds($user));
+        $settings = app(AtstovavimasSettings::class);
+        $statsTenants = self::tenantOptions($settings->getVisibleTenantIds($user));
         $ganttTenants = self::tenantOptions(Tenant::query()->representational()->pluck('id'));
 
         return Inertia::render('Admin/Dashboard/ShowAtstovavimasPadaliniai', [
             'statsTenants' => $statsTenants,
+            'canScopeByInstitutionType' => $settings->canScopeByInstitutionType($user),
             'ganttTenants' => $ganttTenants,
             'defaultGanttTenantIds' => $this->defaultGanttTenantIds($user, $statsTenants, $ganttTenants),
             'timelineBounds' => GanttTimelineBounds::resolve(...),

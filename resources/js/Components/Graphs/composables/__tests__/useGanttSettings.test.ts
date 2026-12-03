@@ -46,8 +46,20 @@ describe('useGanttSettings', () => {
     expect(settings().sortBy.value).toBe('name');
   });
 
+  it('starts at the new zoom while preserving other preferences', async () => {
+    localStorage.setItem('gantt-settings', JSON.stringify({ dayWidthPx: 9, groupBy: 'type', labelWidth: 250 }));
+
+    const current = settings();
+    expect(current.dayWidthPx.value).toBe(1.5);
+    expect(current.groupBy.value).toBe('type');
+    expect(current.labelWidth.value).toBe(250);
+    current.setDayWidth(4);
+    await nextTick();
+    expect(settings().dayWidthPx.value).toBe(4);
+  });
+
   it('snaps a stored zoom to the nearest stop the slider can show', () => {
-    localStorage.setItem('gantt-settings', JSON.stringify({ dayWidthPx: 12 }));
+    localStorage.setItem('gantt-zoom:v2', '12');
 
     expect(settings().dayWidthPx.value).toBe(9);
   });

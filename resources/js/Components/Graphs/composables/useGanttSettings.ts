@@ -30,7 +30,6 @@ export interface GanttSettings {
 }
 
 interface StoredSettings {
-  dayWidthPx?: number;
   labelWidth?: number;
   groupBy?: GanttGroupBy;
   sortBy?: GanttSortBy;
@@ -48,7 +47,6 @@ const MAX_LABEL_WIDTH = 400;
 
 function createGanttSettingsInstance(defaultGroupBy: GanttGroupBy): GanttSettings {
   const defaults: StoredSettings = {
-    dayWidthPx: DEFAULT_DAY_WIDTH,
     labelWidth: DEFAULT_LABEL_WIDTH,
     centerDateTimestamp: null,
     verticalScrollPosition: null,
@@ -61,9 +59,10 @@ function createGanttSettingsInstance(defaultGroupBy: GanttGroupBy): GanttSetting
     { mergeDefaults: true, onError: () => {} },
   );
 
+  const storedZoom = useStorage('gantt-zoom:v2', DEFAULT_DAY_WIDTH, undefined, { onError: () => {} });
   const dayWidthPx = computed<number>({
-    get: () => snapToZoomStop(stored.value.dayWidthPx),
-    set: (w) => { stored.value.dayWidthPx = snapToZoomStop(w); },
+    get: () => snapToZoomStop(storedZoom.value),
+    set: (width) => { storedZoom.value = snapToZoomStop(width); },
   });
 
   const labelWidth = computed<number>({
@@ -115,7 +114,10 @@ function createGanttSettingsInstance(defaultGroupBy: GanttGroupBy): GanttSetting
     setLabelWidth: (w: number) => { labelWidth.value = w; },
     setCenterDate: (date: Date | null) => { centerDateTimestamp.value = date ? date.getTime() : null; },
     setVerticalScrollPosition: (pos: number | null) => { verticalScrollPosition.value = pos; },
-    resetSettings: () => { stored.value = { ...defaults }; },
+    resetSettings: () => {
+      stored.value = { ...defaults };
+      storedZoom.value = DEFAULT_DAY_WIDTH;
+    },
   };
 }
 

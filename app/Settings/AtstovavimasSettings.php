@@ -48,6 +48,18 @@ class AtstovavimasSettings extends Settings
         return 'atstovavimas';
     }
 
+    public function canScopeByInstitutionType(User $user): bool
+    {
+        return app(ModelAuthorizer::class)->scope($user, 'institutions.read.*')->isAllScope;
+    }
+
+    /** @param list<int> $tenantIds */
+    public function authorizeInstitutionSelection(User $user, array $tenantIds, bool $byType): void
+    {
+        abort_if($byType && ! $this->canScopeByInstitutionType($user), 403);
+        abort_if(collect($tenantIds)->diff($this->getVisibleTenantIds($user))->isNotEmpty(), 403);
+    }
+
     /**
      * Get visible tenant IDs for a user based on permissions.
      *

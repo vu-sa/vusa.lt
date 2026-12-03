@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Atstovai',
-    'lead' => 'Kam iš atstovų reikia tavo žinutės, kaip jie įsivažiuoja ir kur atstovauja.',
+    'lead' => 'Atstovų aktyvumo ir atstovavimo rodiklių suvestinė.',
     'tenant_scope_description' => 'Taikoma visam puslapiui. Tavo koordinuojami atstovai rodomi visada.',
     'attention' => [
         'title' => 'Kam reikia tavo dėmesio',

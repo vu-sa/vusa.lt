@@ -28,7 +28,7 @@
             :hide-internal-institutions="filters.hideInternalInstitutionsTenant.value"
             :show-duty-members="filters.showDutyMembersTenant.value"
             :show-activity-status="filters.showActivityStatusTenant.value"
-            :show-activity-status-option="!!representativeActivity"
+            :show-activity-status-option
             :show-activity-requests="filters.showActivityRequestsTenant.value"
             :show-activity-requests-option
             @update:show-only-with-activity="(val: boolean) => filters.showOnlyWithActivityTenant.value = val"
@@ -87,7 +87,6 @@ import type {
   GanttInstitution,
   GanttDutyMember,
   InactivePeriod,
-  RepresentativeActivityData,
 } from '../types';
 import { useTimelineFilters } from '../Composables/useTimelineFilters';
 
@@ -115,8 +114,7 @@ defineProps<{
   membersPending?: string[];
   /** Whether meetings are being fetched (delayed ~300ms by the caller) */
   meetingsLoading?: boolean;
-  /** Only decides whether the activity-ring option is offered; the figures live on the page. */
-  representativeActivity?: RepresentativeActivityData;
+  showActivityStatusOption?: boolean;
   activityRequests?: GanttActivityRequest[];
   showActivityRequestsOption?: boolean;
   timelineBounds?: GanttTimelineBounds;

@@ -13,13 +13,14 @@ return [
     'institution_unfollowed' => 'Nebeseki institucijos',
     'cannot_unfollow_duty_institution' => 'Institucijos, kurioje atstovauji, nebesekti negalima',
     'tenant_scope' => [
+        'all_institution_types' => 'Visi institucijų tipai',
         'title' => 'Rodomi padaliniai',
         'description' => 'Pasirinkimas taikomas institucijų suvestinei, atstovų aktyvumui ir laiko juostai.',
         'selected_count' => 'Pasirinkta: :count',
         'keep_one' => 'Palikti vieną',
         'keep_one_hint' => 'Pažymėti tik pirmą pasirinktą padalinį — bent vienas turi likti pasirinktas',
         'stats_label' => 'Rodikliai',
-        'stats_description' => 'Taikoma skaičiams, dėmesio sąrašui ir rodikliams — tik tavo tvarkomiems padaliniams. Laiko juostos padalinius rinkis jos filtruose.',
+        'stats_description' => 'Pasirinkimas taikomas dėmesio sąrašui, būklės grafikui ir laiko juostai. Laiko juostoje padalinius gali pasirinkti atskirai.',
     ],
     'user_tenant_scope' => [
         'title' => 'Tavo institucijų padaliniai',
@@ -50,6 +51,7 @@ return [
         'overview_tab' => 'Apžvalga',
         'trend_tab' => 'Pokyčiai',
         'trend_description' => 'Kaip institucijų būklė atrodė kiekvieną dieną, pagal tuo metu jau įvestus duomenis',
+        'trend_guide' => 'Būklės aprašymai',
         'trend_empty' => 'Šiam laikotarpiui duomenų nėra',
         'trend_range_days' => ':days d.',
         'trend_flow_meetings' => 'Įvesti posėdžiai',
@@ -152,7 +154,7 @@ return [
     'tenant_overview' => [
         'counted_scopes' => 'Rodikliai skaičiuojami šių organų institucijoms: :scopes. Posėdžių grafike rodomos visos institucijos.',
         'title' => 'Padaliniai',
-        'lead' => 'Kurioms padalinio institucijoms reikia dėmesio, kaip keičiasi jų būklė ir kaip aktyvūs atstovai.',
+        'lead' => 'Kurioms institucijoms reikia dėmesio, kaip keičiasi jų būklė ir kada vyksta posėdžiai.',
         'lead_public' => 'Viešai posėdžiaujančių institucijų ir tavo institucijų posėdžiai visuose padaliniuose.',
         'representatives' => 'Atstovų aktyvumas',
         'insights' => 'Padalinio rodikliai',

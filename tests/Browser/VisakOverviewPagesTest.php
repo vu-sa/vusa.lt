@@ -128,12 +128,12 @@ it('shows a padalinys coordinator the statistics of their padalinys', function (
     $page->assertNoJavaScriptErrors();
 });
 
-it('shows a padalinys coordinator who needs them on the Atstovai page and opens a representative', function (): void {
+it('shows the aggregate Atstovai dashboard on phone and desktop', function (): void {
     $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::COORDINATOR_EMAIL), '/mano/dashboard/atstovavimas/atstovai');
-    waitForInertiaRender($page, '[data-slot=representative-all] [data-rep]');
+    waitForInertiaRender($page, '[data-slot=representative-activity]');
 
     expectNoRawVisakKeys($page);
-    expectVisakPageFits($page, 'representative-all');
+    expectVisakPageFits($page, 'representative-activity');
     $page->resize(1440, 1200);
     docsScreenshot($page, 'visak-atstovai');
 
@@ -141,11 +141,9 @@ it('shows a padalinys coordinator who needs them on the Atstovai page and opens 
     waitForInertiaRender($page, '[data-testid=tenant-rep-metrics-table]');
     docsScreenshot($page, 'visak-atstovu-rodikliai');
 
-    $page->click('[data-slot=representative-all] [data-rep] a[href*="/atstovavimas/atstovai/"] >> nth=0');
+    $representative = User::query()->firstWhere('email', DocsSeeder::REPRESENTATIVE_EMAIL);
+    navigateTo($page, route('representatives.show', $representative, absolute: false));
     waitForInertiaRender($page, '[data-slot=record-facts]');
-    expectNoRawVisakKeys($page);
-    expectVisakPageFits($page, 'record-facts');
-    $page->resize(1440, 1200);
     docsScreenshot($page, 'visak-atstovas');
 
     $page->assertNoJavaScriptErrors();

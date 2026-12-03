@@ -227,6 +227,7 @@ class InstitutionQueries
 
         return self::buildInstitutionQuery()->active()
             ->whereIn('tenant_id', $accessibleTenantIds)
+            ->when($typeIds !== [], fn ($query) => $query->whereHas('types', fn ($types) => $types->whereKey($typeIds)))
             ->get();
     }
 
@@ -235,7 +236,7 @@ class InstitutionQueries
      *
      * @param  Collection|array  $tenantIds
      */
-    public static function getTimelineInstitutionsForTenants(User $actor, $tenantIds, ModelAuthorizer $authorizer)
+    public static function getTimelineInstitutionsForTenants(User $actor, $tenantIds, ModelAuthorizer $authorizer, array $typeIds = [])
     {
         $tenantIds = collect($tenantIds)->filter();
 
@@ -255,6 +256,7 @@ class InstitutionQueries
 
         return self::timelineInstitutionsQuery()->active()
             ->whereIn('tenant_id', $accessibleTenantIds)
+            ->when($typeIds !== [], fn ($query) => $query->whereHas('types', fn ($types) => $types->whereKey($typeIds)))
             ->get();
     }
 

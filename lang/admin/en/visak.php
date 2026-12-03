@@ -13,13 +13,14 @@ return [
     'institution_unfollowed' => 'Institution unfollowed',
     'cannot_unfollow_duty_institution' => 'Cannot unfollow an institution you represent',
     'tenant_scope' => [
+        'all_institution_types' => 'All institution types',
         'title' => 'Displayed units',
         'description' => 'This selection scopes the institution summary, representative activity, and timeline.',
         'selected_count' => 'Selected: :count',
         'keep_one' => 'Keep one',
         'keep_one_hint' => 'Keep only the first selected unit checked — at least one must stay selected',
         'stats_label' => 'Indicators',
-        'stats_description' => 'Applies to the numbers, the attention list and the indicators — only for the units you manage. Pick the timeline\'s units in its filters.',
+        'stats_description' => 'Applies to the attention list, status trend and timeline. You can also choose units in the timeline separately.',
     ],
     'user_tenant_scope' => [
         'title' => 'Your institutions by unit',
@@ -50,6 +51,7 @@ return [
         'overview_tab' => 'Overview',
         'trend_tab' => 'Trend',
         'trend_description' => 'How institution status looked each day, based on what had been entered by then',
+        'trend_guide' => 'Status definitions',
         'trend_empty' => 'No data for this range yet',
         'trend_range_days' => ':days d.',
         'trend_flow_meetings' => 'Meetings entered',
@@ -152,7 +154,7 @@ return [
     'tenant_overview' => [
         'counted_scopes' => 'Metrics count institutions of these bodies: :scopes. The meetings chart shows every institution.',
         'title' => 'Units',
-        'lead' => 'Which of the unit\'s institutions need attention, how their status is changing and how active the representatives are.',
+        'lead' => 'See which institutions need attention, how their status is changing and when they meet.',
         'lead_public' => 'Meetings of institutions that meet publicly, and of your own institutions, across every unit.',
         'representatives' => 'Representative activity',
         'insights' => 'Unit indicators',

@@ -14,10 +14,10 @@
         :selected-tenants="timelineFilters.userTenantFilter.value"
         @update:selected-tenants="timelineFilters.setUserTenantFilter"
       />
-      <Button v-if="canViewTenantOverview" as-child variant="ghost" size="sm" class="pointer-coarse:h-11">
+      <Button v-if="canViewTenantOverview" as-child variant="outline" voice="sentence" class="min-h-11 gap-3 border-border px-4 font-semibold">
         <Link :href="route('dashboard.atstovavimas.padaliniai')">
+          <Building2 class="size-4 text-brand" aria-hidden="true" />
           {{ $t('visak.overview.tenant_link') }}
-          <ArrowRight aria-hidden="true" />
         </Link>
       </Button>
     </template>
@@ -117,7 +117,7 @@
 import { Deferred, Link } from '@inertiajs/vue3';
 import { useIntersectionObserver, useMediaQuery } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowRight, Eye } from '@lucide/vue';
+import { Building2, Eye } from '@lucide/vue';
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { provideGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
