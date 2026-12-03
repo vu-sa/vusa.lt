@@ -14,6 +14,10 @@
       </span>
       {{ $t('visak.statistics.vacancy.some_vacant') }}
     </li>
+    <li class="inline-flex items-center gap-1.5">
+      <span class="text-xs font-semibold tabular-nums text-foreground" aria-hidden="true">3</span>
+      {{ $t('visak.statistics.legend_figure') }}
+    </li>
   </ul>
 </template>
 

@@ -14,36 +14,19 @@
       </Button>
     </template>
 
-    <!-- A hairline band, not the header's actions: period and units are this page's filters, and the title needs its width. -->
-    <div
+    <StatisticsFilterBar
       v-if="canViewStatistics"
-      class="flex flex-wrap items-center gap-3 border-y border-border py-3"
-      data-slot="statistics-filters"
-    >
-      <NativeSelect
-        :model-value="period.cadence_id ?? ''"
-        :options="cadenceSelectOptions"
-        :aria-label="$t('visak.statistics.cadence')"
-        size="sm"
-        class="w-36"
-        @update:model-value="changeCadence"
-      />
-      <FormSegmentedControl
-        :model-value="periodPart"
-        :options="periodPartOptions"
-        :label="$t('visak.statistics.period_part')"
-        voice="sentence"
-        class="w-full sm:w-auto"
-        @update:model-value="changePeriodPart"
-      />
-      <TenantScopeSelector
-        compact
-        :label="$t('visak.tenant_scope.stats_label')"
-        :tenants="tenantOptions"
-        :selected-tenants="selectedTenantKeys"
-        @update:selected-tenants="changeTenants"
-      />
-    </div>
+      :cadences="cadenceOptions"
+      :cadence-id="period.cadence_id"
+      :part="periodPart"
+      :tenants="tenantFilterOptions"
+      :filtered-tenant-ids
+      :can-clear
+      @part="changePeriodPart"
+      @cadence="changeCadence"
+      @toggle-tenant="toggleTenant"
+      @clear="visit({})"
+    />
 
     <EmptyState
       v-if="!canViewStatistics"
@@ -68,8 +51,37 @@
           :description="$t('visak.statistics.empty_description')"
         />
 
-        <OverviewSection :title="$t('visak.statistics.matrix_title')" :icon="Grid3x3" class="min-w-0">
-          <TenantTypeMatrix :types="visibleTypes" :tenants="statistics.tenants" />
+        <OverviewSection
+          v-if="gridTenants.length > 0"
+          :title="$t('visak.statistics.matrix_title')"
+          :icon="Grid3x3"
+          class="min-w-0"
+        >
+          <div class="flex flex-col gap-4">
+            <UnitChartLegend />
+            <TenantTypeGrid
+              :columns="columns.single"
+              :tenants="gridTenants"
+              :totals="statistics.totals"
+              :label="$t('visak.statistics.matrix_title')"
+            />
+            <p v-if="tenantsWithoutInstitutions.length" class="text-sm text-muted-foreground" data-testid="tenants-without-institutions">
+              {{ $t('visak.statistics.tenants_without_institutions', { tenants: tenantsWithoutInstitutions.map(tenant => tenant.shortname).join(', ') }) }}
+            </p>
+          </div>
+        </OverviewSection>
+
+        <OverviewSection
+          v-for="column in columns.multi"
+          :key="column.id ?? 'other'"
+          :title="column.title"
+          :icon="Grid3x3"
+          class="min-w-0"
+          :data-multi-type="column.id ?? 'other'"
+        >
+          <OverviewChart :summary="multiSummary(column)">
+            <InstitutionUnitChart :rows="multiRows(column)" :label="column.title" />
+          </OverviewChart>
         </OverviewSection>
 
         <div class="grid gap-8 lg:grid-cols-2 lg:gap-10">
@@ -84,38 +96,6 @@
             </OverviewChart>
           </OverviewSection>
         </div>
-
-        <OverviewSection :title="$t('visak.statistics.tenants_title')" :icon="Building2" class="min-w-0">
-          <UnitChartLegend class="mb-4" />
-          <div class="grid gap-6 xl:grid-cols-2">
-            <SectionCard
-              v-for="tenant in tenantsWithInstitutions"
-              :id="`tenant-${tenant.id}`"
-              :key="tenant.id"
-              :title="tenant.shortname"
-              :count="tenantMeetings(tenant)"
-              class="min-w-0 scroll-mt-24"
-              :data-tenant-panel="tenant.id"
-            >
-              <div class="flex flex-col gap-5">
-                <OverviewChart :summary="tenantSummary(tenant)">
-                  <InstitutionUnitChart
-                    :types="visibleTypes"
-                    :institutions="tenant.institutions"
-                    hide-legend
-                    :label="$t('visak.statistics.unit_chart_label', { tenant: tenant.shortname })"
-                  />
-                </OverviewChart>
-                <p class="text-sm text-muted-foreground" data-testid="tenant-representatives">
-                  {{ representativesSummary(tenant.representatives) }}
-                </p>
-              </div>
-            </SectionCard>
-          </div>
-          <p v-if="tenantsWithoutInstitutions.length" class="mt-4 text-sm text-muted-foreground" data-testid="tenants-without-institutions">
-            {{ $t('visak.statistics.tenants_without_institutions', { tenants: tenantsWithoutInstitutions.map(tenant => tenant.shortname).join(', ') }) }}
-          </p>
-        </OverviewSection>
       </template>
     </Deferred>
 
@@ -140,7 +120,7 @@
 
 <script setup lang="ts">
 import { Deferred, router, usePage } from '@inertiajs/vue3';
-import { Building2, ChartArea, ChartColumn, Download, Grid3x3, Users } from '@lucide/vue';
+import { ChartArea, ChartColumn, Download, Grid3x3, Users } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
@@ -148,21 +128,21 @@ import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import OverviewChart from '@/Components/Overview/OverviewChart.vue';
 import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
-import FormSegmentedControl from '@/Components/Patterns/FormSegmentedControl.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
-import SectionCard from '@/Components/Patterns/SectionCard.vue';
 import { Button } from '@/Components/ui/button';
-import { NativeSelect } from '@/Components/ui/native-select';
 import { formatRecordDate } from '@/Utils/dateTime';
 
 import InstitutionStatusTrendChart from './Components/InstitutionStatusTrendChart.vue';
 import InstitutionUnitChart from './Components/Statistics/InstitutionUnitChart.vue';
+import StatisticsFilterBar, { type PeriodPart } from './Components/Statistics/StatisticsFilterBar.vue';
 import StatisticsSkeleton from './Components/Statistics/StatisticsSkeleton.vue';
+import { institutionsOf, splitColumns, type StatisticsColumn } from './Components/Statistics/statisticsLayout';
 import StatsBarChart from './Components/Statistics/StatsBarChart.vue';
-import TenantTypeMatrix from './Components/Statistics/TenantTypeMatrix.vue';
-import UnitChartLegend from './Components/Statistics/UnitChartLegend.vue';
+import TenantTypeGrid from './Components/Statistics/TenantTypeGrid.vue';
 import type { BarDatum, StatisticsRepresentatives, StatisticsTenant, StatisticsType } from './Components/Statistics/types';
-import TenantScopeSelector from './Components/TenantScopeSelector.vue';
+import UnitChartLegend from './Components/Statistics/UnitChartLegend.vue';
+import type { UnitChartRow } from './Components/Statistics/InstitutionUnitChart.vue';
+import { unitLabel } from './Components/Statistics/unitLabel';
 import { useTenantStatusHistory } from './Composables/useTenantStatusHistory';
 import type { AtstovavimasTenant } from './types';
 
@@ -196,8 +176,6 @@ interface StatisticsPayload {
   };
 }
 
-type PeriodPart = 'whole' | 'autumn' | 'spring';
-
 const props = defineProps<{
   tenantOptions: AtstovavimasTenant[];
   selectedTenantIds: number[];
@@ -211,7 +189,12 @@ const page = usePage();
 const selectedTenantKeys = computed(() => props.selectedTenantIds.map(String));
 const selectedCadence = computed(() => props.cadenceOptions.find(cadence => cadence.id === props.period.cadence_id) ?? null);
 
-const cadenceSelectOptions = computed(() => props.cadenceOptions.map(cadence => ({ value: cadence.id, label: cadence.label })));
+const tenantFilterOptions = computed(() => props.tenantOptions.map(tenant => ({ id: Number(tenant.id), shortname: tenant.shortname })));
+
+/** Every visible unit selected is no filter at all, as on the index pages. */
+const filteredTenantIds = computed(() => (props.selectedTenantIds.length < props.tenantOptions.length ? props.selectedTenantIds : []));
+
+const canClear = computed(() => ['cadence_id', 'from', 'to', 'tenant_ids[0]', 'tenant_ids[]'].some(key => requestedParam(key) !== undefined));
 
 /** A term runs from July: autumn ends with January, spring starts in February. */
 function semesterBounds(cadence: CadenceOption): Record<Exclude<PeriodPart, 'whole'>, { from: string; to: string }> {
@@ -234,12 +217,6 @@ const periodPart = computed<PeriodPart>(() => {
   return requestedFrom === semesterBounds(selectedCadence.value).spring.from ? 'spring' : 'autumn';
 });
 
-const periodPartOptions = computed(() => [
-  { value: 'whole' as const, label: $t('visak.statistics.part.whole') },
-  { value: 'autumn' as const, label: $t('visak.statistics.part.autumn') },
-  { value: 'spring' as const, label: $t('visak.statistics.part.spring') },
-]);
-
 const periodLead = computed(() => $t('visak.statistics.lead', { from: formatRecordDate(props.period.from), to: formatRecordDate(props.period.to) }));
 
 type StatisticsQuery = Record<string, string | number[] | undefined>;
@@ -254,7 +231,7 @@ function query(overrides: StatisticsQuery = {}): Record<string, string | number[
     cadence_id: props.period.cadence_id ?? undefined,
     from: requestedParam('from'),
     to: requestedParam('to'),
-    tenant_ids: props.selectedTenantIds,
+    tenant_ids: filteredTenantIds.value.length > 0 ? filteredTenantIds.value : undefined,
     ...overrides,
   };
 
@@ -268,11 +245,8 @@ function visit(params: Record<string, string | number[]>): void {
   });
 }
 
-function changeCadence(value: string | number | null | undefined): void {
-  if (value === null || value === undefined || value === '') {
-    return;
-  }
-  visit(query({ cadence_id: String(value), from: undefined, to: undefined }));
+function changeCadence(cadenceId: string): void {
+  visit(query({ cadence_id: cadenceId, from: undefined, to: undefined }));
 }
 
 function changePeriodPart(part: PeriodPart): void {
@@ -284,8 +258,10 @@ function changePeriodPart(part: PeriodPart): void {
   visit(query(bounds));
 }
 
-function changeTenants(tenantIds: string[]): void {
-  visit(query({ tenant_ids: tenantIds.map(Number) }));
+function toggleTenant(tenantId: number): void {
+  const current = filteredTenantIds.value;
+  const next = current.includes(tenantId) ? current.filter(id => id !== tenantId) : [...current, tenantId];
+  visit(query({ tenant_ids: next.length > 0 ? next : undefined }));
 }
 
 const exportHref = computed(() => route('dashboard.atstovavimas.statistika.export', query()));
@@ -317,7 +293,9 @@ const visibleTypes = computed<StatisticsType[]>(() => {
   return statistics.types.filter(type => present.has(type.id));
 });
 
-const tenantsWithInstitutions = computed(() => props.statistics?.tenants.filter(tenant => tenant.institutions.length > 0) ?? []);
+const columns = computed(() => splitColumns(visibleTypes.value, props.statistics?.tenants ?? [], $t('visak.statistics.other_type')));
+
+const gridTenants = computed(() => props.statistics?.tenants.filter(tenant => tenant.institutions.length > 0) ?? []);
 const tenantsWithoutInstitutions = computed(() => props.statistics?.tenants.filter(tenant => tenant.institutions.length === 0) ?? []);
 
 const meetingsByType = computed<BarDatum[]>(() => {
@@ -363,21 +341,23 @@ function representativesSummary(representatives: StatisticsRepresentatives): str
   });
 }
 
-function tenantMeetings(tenant: StatisticsTenant): number {
-  return tenant.institutions.reduce((sum, institution) => sum + institution.meetings_count, 0);
+function multiRows(column: StatisticsColumn): UnitChartRow[] {
+  return gridTenants.value.map(tenant => ({
+    key: String(tenant.id),
+    label: unitLabel(tenant.shortname),
+    institutions: institutionsOf(tenant, column.id),
+  }));
 }
 
-function tenantSummary(tenant: StatisticsTenant): string {
-  const count = (state: string) => tenant.institutions.filter(institution => institution.state === state).length;
+function multiSummary(column: StatisticsColumn): string {
+  const institutions = gridTenants.value.flatMap(tenant => institutionsOf(tenant, column.id));
+  const count = (state: string) => institutions.filter(institution => institution.state === state).length;
 
-  return $t('visak.statistics.tenant_summary', {
+  return $t('visak.statistics.multi_summary', {
     met: String(count('met')),
-    declared: String(count('declared_none')),
+    total: String(institutions.length),
+    meetings: String(institutions.reduce((sum, institution) => sum + institution.meetings_count, 0)),
     no_info: String(count('no_info')),
-    total: String(tenant.institutions.length),
-    meetings: String(tenantMeetings(tenant)),
-    vacant: String(tenant.duties_vacant),
-    duties: String(tenant.duties_total),
   });
 }
 
