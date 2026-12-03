@@ -75,7 +75,7 @@ class GetTenantMeetingStatistics
         $settings = app(AtstovavimasSettings::class);
         $allTypes = InstitutionType::query()->get()->keyBy('id');
         $repTypeIds = $settings->getStudentRepInstitutionTypeIds($allTypes);
-        $types = $allTypes->only($repTypeIds->all());
+        $types = $allTypes->only($repTypeIds->all())->keyBy('id');
         $columns = self::typeColumns($types, $settings->student_rep_root_type_id);
         $institutions = RepStatisticsScope::institutions($tenantIds)
             ->whereHas('types', fn ($query) => $query->whereIn('institution_types.id', $repTypeIds))
@@ -278,7 +278,12 @@ class GetTenantMeetingStatistics
         $byType = collect($institutions)->groupBy('type_id');
         $cells = [];
         foreach (array_keys($columns) as $typeId) {
-            $counts = self::counts($byType->get($typeId, collect())->all());
+            // A tenant without such a body has no cell: „Nesupildyta“ would blame it for one it lacks.
+            if (! $byType->has($typeId)) {
+                continue;
+            }
+
+            $counts = self::counts($byType->get($typeId)->all());
             $cells[$typeId] = $counts + ['state' => match (true) {
                 $counts['met'] > 0 => InstitutionPeriodState::Met,
                 $counts['declared_none'] > 0 && $counts['declared_none'] === $counts['institutions_total'] => InstitutionPeriodState::DeclaredNone,

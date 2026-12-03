@@ -91,7 +91,7 @@ test('statistics sends the filter options and defers the report', function (): v
                             'id' => 'integer', 'shortname' => 'string', 'cells' => 'array', 'representatives' => 'array',
                             'duties_total' => 'integer', 'duties_vacant' => 'integer', 'institutions' => 'array',
                         ])
-                        ->has('cells', 2, fn (Assert $cell) => $cell->whereAllType([
+                        ->has('cells', 1, fn (Assert $cell) => $cell->whereAllType([
                             'type_id' => 'integer', 'state' => 'string', 'meetings_count' => 'integer', 'institutions_total' => 'integer',
                             'met' => 'integer', 'declared_none' => 'integer', 'no_info' => 'integer',
                             'duties_total' => 'integer', 'duties_vacant' => 'integer',
@@ -316,7 +316,6 @@ test('statistics counts vacancies by current holder presence and exports the sam
             ['A padalinys', 'SPK', 'Posėdžių buvo', 1],
             ['A padalinys', 'Taryba', 'Posėdžių nebuvo', 0],
             ['B padalinys', 'SPK', 'Nesupildyta', 'n/a'],
-            ['B padalinys', 'Taryba', 'Nesupildyta', 'n/a'],
         ])
         ->and($workbook->getSheet(1)->toArray(formatData: false))->toBe([
             ['Padalinys', 'Institucijos tipas', 'Institucija', 'Būsena', 'Posėdžių skaičius', 'Aktyvių atstovų', 'Pareigybių', 'Neužimtų pareigybių'],
