@@ -46,7 +46,7 @@
         <template v-for="(cell, columnIndex) in row.cells" :key="columns[columnIndex]?.id ?? 'other'">
           <UnitSquare
             v-if="cell"
-            :institution="cell"
+            :square="cell"
             :x="columnX(columnIndex) + (CELL - SQUARE) / 2"
             :y="(CELL - SQUARE) / 2"
             :size="SQUARE"
@@ -105,12 +105,12 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
-import { institutionsOf, tenantMeetings, unrepresentedCount, type StatisticsColumn } from './statisticsLayout';
-import type { StatisticsInstitution, StatisticsRepresentatives, StatisticsTenant } from './types';
+import { institutionsOf, squareFor, tenantMeetings, unrepresentedCount, type StatisticsColumn, type UnitSquareModel } from './statisticsLayout';
+import type { StatisticsRepresentatives, StatisticsTenant } from './types';
 import UnitSquare from './UnitSquare.vue';
 import { unitLabel } from './unitLabel';
 
-/** Units × single-body types: one square per institution, so a column reads as "how did every unit's Taryba do". */
+/** Units × types: a square per unit and type, so a column reads as "how did every unit's Taryba do"; several bodies of a type are summed. */
 const props = defineProps<{
   columns: StatisticsColumn[];
   tenants: StatisticsTenant[];
@@ -141,7 +141,11 @@ const figureX = (index: number) => LABEL + props.columns.length * CELL + index *
 
 const rows = computed(() => props.tenants.map(tenant => ({
   tenant,
-  cells: props.columns.map((column): StatisticsInstitution | undefined => institutionsOf(tenant, column.id)[0]),
+  cells: props.columns.map((column): UnitSquareModel | undefined => {
+    const institutions = institutionsOf(tenant, column.id);
+
+    return institutions.length > 0 ? squareFor(`${tenant.id}-${column.id ?? 'other'}`, institutions, `${unitLabel(tenant.shortname)} · ${column.title}`) : undefined;
+  }),
   figures: [
     String(tenantMeetings(tenant)),
     `${unrepresentedCount(tenant.institutions)} / ${tenant.institutions.length}`,
@@ -150,9 +154,9 @@ const rows = computed(() => props.tenants.map(tenant => ({
   ],
 })));
 
-/** Per column: bodies that met out of those that exist. */
+/** Per column: units whose bodies of the type met, out of units that have one. */
 const columnTotals = computed(() => props.columns.map((_, index) => {
-  const cells = rows.value.map(row => row.cells[index]).filter((cell): cell is StatisticsInstitution => cell !== undefined);
+  const cells = rows.value.map(row => row.cells[index]).filter((cell): cell is UnitSquareModel => cell !== undefined);
 
   return `${cells.filter(cell => cell.state === 'met').length}/${cells.length}`;
 }));

@@ -21,10 +21,13 @@
       :part="periodPart"
       :tenants="tenantFilterOptions"
       :filtered-tenant-ids
+      :types="typeOptions"
+      :filtered-type-ids="selectedTypeIds"
       :can-clear
       @part="changePeriodPart"
       @cadence="changeCadence"
       @toggle-tenant="toggleTenant"
+      @toggle-type="toggleType"
       @clear="visit({})"
     />
 
@@ -182,6 +185,9 @@ const props = defineProps<{
   cadenceOptions: CadenceOption[];
   period: StatisticsPeriod;
   canViewStatistics: boolean;
+  typeOptions: StatisticsType[];
+  /** Empty means every type. */
+  selectedTypeIds: number[];
   statistics?: StatisticsPayload;
 }>();
 
@@ -194,7 +200,7 @@ const tenantFilterOptions = computed(() => props.tenantOptions.map(tenant => ({ 
 /** Every visible unit selected is no filter at all, as on the index pages. */
 const filteredTenantIds = computed(() => (props.selectedTenantIds.length < props.tenantOptions.length ? props.selectedTenantIds : []));
 
-const canClear = computed(() => ['cadence_id', 'from', 'to', 'tenant_ids[0]', 'tenant_ids[]'].some(key => requestedParam(key) !== undefined));
+const canClear = computed(() => ['cadence_id', 'from', 'to', 'tenant_ids[0]', 'tenant_ids[]', 'type_ids[0]', 'type_ids[]'].some(key => requestedParam(key) !== undefined));
 
 /** A term runs from July: autumn ends with January, spring starts in February. */
 function semesterBounds(cadence: CadenceOption): Record<Exclude<PeriodPart, 'whole'>, { from: string; to: string }> {
@@ -232,6 +238,7 @@ function query(overrides: StatisticsQuery = {}): Record<string, string | number[
     from: requestedParam('from'),
     to: requestedParam('to'),
     tenant_ids: filteredTenantIds.value.length > 0 ? filteredTenantIds.value : undefined,
+    type_ids: props.selectedTypeIds.length > 0 ? props.selectedTypeIds : undefined,
     ...overrides,
   };
 
@@ -241,7 +248,7 @@ function query(overrides: StatisticsQuery = {}): Record<string, string | number[
 function visit(params: Record<string, string | number[]>): void {
   router.get(route('dashboard.atstovavimas.statistika'), params, {
     preserveState: true,
-    only: ['statistics', 'period', 'selectedTenantIds'],
+    only: ['statistics', 'period', 'selectedTenantIds', 'selectedTypeIds'],
   });
 }
 
@@ -256,6 +263,12 @@ function changePeriodPart(part: PeriodPart): void {
   }
   const bounds = part === 'whole' ? { from: undefined, to: undefined } : semesterBounds(cadence)[part];
   visit(query(bounds));
+}
+
+function toggleType(typeId: number): void {
+  const current = props.selectedTypeIds;
+  const next = current.includes(typeId) ? current.filter(id => id !== typeId) : [...current, typeId];
+  visit(query({ type_ids: next.length > 0 ? next : undefined }));
 }
 
 function toggleTenant(tenantId: number): void {

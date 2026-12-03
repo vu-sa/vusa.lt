@@ -4,6 +4,8 @@ export type InstitutionPeriodState = 'met' | 'declared_none' | 'no_info';
 export interface StatisticsType {
   id: number;
   title: string;
+  /** Drawn a square per institution in a chart of its own (SPK, from the ViSAK settings); otherwise summed per unit. */
+  per_body: boolean;
 }
 
 export interface StatisticsCell {

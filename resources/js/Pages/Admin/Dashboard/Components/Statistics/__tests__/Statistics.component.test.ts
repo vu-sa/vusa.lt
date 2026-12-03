@@ -9,10 +9,10 @@ import type { StatisticsInstitution, StatisticsTenant, StatisticsType } from '..
 import { unitLabel } from '../unitLabel';
 
 const types: StatisticsType[] = [
-  { id: 13, title: 'SPK' },
-  { id: 22, title: 'Dekanatas' },
-  { id: 30, title: 'Taryba' },
-  { id: 40, title: 'Rinkimų komisija' },
+  { id: 13, title: 'SPK', per_body: true },
+  { id: 22, title: 'Dekanatas', per_body: false },
+  { id: 30, title: 'Taryba', per_body: false },
+  { id: 40, title: 'Rinkimų komisija', per_body: false },
 ];
 
 const institution = (id: string, typeId: number | null, state: StatisticsInstitution['state'], meetings: number, vacant = 0, duties = 2): StatisticsInstitution => ({
@@ -49,13 +49,15 @@ const tenants: StatisticsTenant[] = [
     institution('spk-3', 13, 'met', 1),
     institution('tar-2', 30, 'no_info', 0),
     institution('x', null, 'met', 1),
+    institution('dek-2', 22, 'met', 2),
+    institution('dek-3', 22, 'no_info', 0, 2, 2),
   ]),
 ];
 
 const totals = { meetings_count: 7, duties_total: 15, duties_vacant: 3, representatives: { ...representatives, total: 18 } };
 
 describe('splitColumns', () => {
-  it('sends types a unit has several bodies of to their own chart and drops types nobody has', () => {
+  it('draws per-body types apart, sums the rest into the grid and drops types nobody has', () => {
     const { single, multi } = splitColumns(types, tenants, 'Kitos');
 
     expect(single.map(column => column.id)).toEqual([22, 30, null]);
@@ -75,17 +77,28 @@ describe('TenantTypeGrid', () => {
     props: { columns: splitColumns(types, tenants, 'Kitos').single, tenants, totals, label: 'Grid' },
   });
 
-  it('puts one square per body at its unit and type, with a dot where the unit has none', () => {
+  it('puts a square per unit and type, with a dot where the unit has none and per-body types left out', () => {
     const wrapper = mountGrid();
     const chgf = wrapper.get('[data-tenant="1"]');
 
-    expect(chgf.get('[data-unit="dek-1"]').attributes('data-state')).toBe('declared_none');
-    expect(chgf.get('[data-unit="dek-1"] text').text()).toBe('0');
-    expect(chgf.get('[data-unit="tar-1"] text').text()).toBe('2');
-    expect(chgf.find('[data-unit="tar-1"] [data-vacancy-mark]').exists()).toBe(true);
+    expect(chgf.get('[data-unit="1-22"]').attributes('data-state')).toBe('declared_none');
+    expect(chgf.get('[data-unit="1-22"] text').text()).toBe('0');
+    expect(chgf.get('[data-unit="1-30"] text').text()).toBe('2');
+    expect(chgf.find('[data-unit="1-30"] [data-vacancy-mark]').exists()).toBe(true);
     expect(chgf.findAll('[data-missing]')).toHaveLength(1);
-    expect(wrapper.get('[data-tenant="2"] [data-unit="tar-2"]').find('text').exists()).toBe(false);
-    expect(wrapper.find('[data-unit="spk-1"]').exists()).toBe(false);
+    expect(wrapper.get('[data-unit="2-30"]').find('text').exists()).toBe(false);
+    expect(wrapper.find('[data-unit="1-13"]').exists()).toBe(false);
+  });
+
+  it('sums several bodies of a type into one stacked square, marked when one of them has no reps', () => {
+    const square = mountGrid().get('[data-unit="2-22"]');
+
+    expect(square.attributes('data-state')).toBe('met');
+    expect(square.attributes('data-bodies')).toBe('2');
+    expect(square.find('[data-stacked]').exists()).toBe(true);
+    expect(square.find('text').text()).toBe('2');
+    expect(square.find('[data-vacancy-mark]').exists()).toBe(true);
+    expect(square.find('rect[data-unstaffed]').exists()).toBe(false);
   });
 
   it('counts every body of the unit in its meetings, and totals from the payload', () => {
@@ -94,7 +107,8 @@ describe('TenantTypeGrid', () => {
     expect(wrapper.get('[data-tenant="1"] [data-figure="meetings"]').text()).toBe('5');
     expect(wrapper.get('[data-tenant="1"] [data-figure="unrepresented"]').text()).toBe('1 / 4');
     expect(wrapper.get('[data-tenant="1"] [data-figure="vacant"]').text()).toBe('3 / 9');
-    expect(wrapper.get('[data-total-figure="unrepresented"]').text()).toBe('1 / 7');
+    expect(wrapper.get('[data-total-figure="unrepresented"]').text()).toBe('2 / 9');
+    expect(wrapper.get('[data-column-total="22"]').text()).toBe('1/2');
     expect(wrapper.get('[data-column-total="30"]').text()).toBe('1/2');
     expect(wrapper.get('[data-total-figure="active"]').text()).toBe('6 / 18');
   });
@@ -132,6 +146,8 @@ describe('StatisticsFilterBar', () => {
     part: 'whole' as const,
     tenants: [{ id: 1, shortname: 'CHGF' }, { id: 2, shortname: 'FF' }],
     filteredTenantIds: [2],
+    types: [{ id: 22, title: 'Dekanatas' }, { id: 30, title: 'Taryba' }],
+    filteredTypeIds: [30],
     canClear: true,
   };
 
@@ -140,6 +156,7 @@ describe('StatisticsFilterBar', () => {
 
     expect(wrapper.get('[data-testid="statistics-cadence-trigger"]').text()).toContain('2026–2027');
     expect(wrapper.get('[data-testid="statistics-tenants-trigger"]').text()).toContain('1');
+    expect(wrapper.get('[data-testid="statistics-types-trigger"]').text()).toContain('1');
     await wrapper.get('[data-filter-id="spring"]').trigger('click');
     await wrapper.get('[data-testid="statistics-clear"]').trigger('click');
 

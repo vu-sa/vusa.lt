@@ -269,6 +269,12 @@ return [
         ],
         'multi_summary' => ':met iš :total posėdžiavo (:meetings posėdžiai), :no_info – nesupildyta, :unrepresented – be atstovų.',
         'legend_figure' => 'Skaičius – posėdžiai',
+        'types_filter' => 'Institucijų tipai',
+        'square' => [
+            'bodies' => ':count institucijos',
+            'unrepresented' => 'be atstovų: :count',
+            'summed' => 'Kelios institucijos, susumuota',
+        ],
         'other_type' => 'Kitos',
         'tenants_without_institutions' => 'Skaičiuojamų institucijų neturi: :tenants.',
         'meetings_untyped_summary' => 'Iš viso :total posėdžiai, bet jie vyko institucijose be tipo.',

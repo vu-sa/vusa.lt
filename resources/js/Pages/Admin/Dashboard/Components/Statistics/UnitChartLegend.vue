@@ -5,6 +5,13 @@
       {{ $t(periodStates[state].labelKey) }}
     </li>
     <li class="inline-flex items-center gap-1.5">
+      <span class="relative mt-0.5 size-3" aria-hidden="true">
+        <span class="absolute -top-0.5 left-0.5 size-3 border border-muted-foreground/70" />
+        <span class="absolute inset-0 border border-muted-foreground bg-background" />
+      </span>
+      {{ $t('visak.statistics.square.summed') }}
+    </li>
+    <li class="inline-flex items-center gap-1.5">
       <span class="size-3 border-2 border-dashed border-foreground/70" aria-hidden="true" />
       {{ $t('visak.statistics.vacancy.unstaffed') }}
     </li>

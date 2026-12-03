@@ -21,7 +21,7 @@
         <UnitSquare
           v-for="unit in row.units"
           :key="unit.institution.id"
-          :institution="unit.institution"
+          :square="institutionSquare(unit.institution)"
           :x="unit.x"
           :y="unit.y"
           :size="SQUARE"
@@ -64,7 +64,7 @@ import { computed, ref } from 'vue';
 import { statusRoleParts } from '@/Constants/statuses';
 
 import { periodStateOrder, periodStates } from './periodStates';
-import { isUnstaffed } from './statisticsLayout';
+import { institutionSquare, isUnstaffed } from './statisticsLayout';
 import type { StatisticsInstitution } from './types';
 import UnitSquare from './UnitSquare.vue';
 

@@ -51,6 +51,23 @@
       </PopoverContent>
     </Popover>
 
+    <Popover v-if="types.length > 1">
+      <PopoverTrigger as-child>
+        <button
+          type="button"
+          :class="controlVariants({ size: 'sm', active: filteredTypeIds.length > 0, voice: 'sentence' })"
+          data-testid="statistics-types-trigger"
+        >
+          <span>{{ $t('visak.statistics.types_filter') }}</span>
+          <span v-if="filteredTypeIds.length > 0" :class="controlCountClass">{{ filteredTypeIds.length }}</span>
+          <ChevronDown class="size-3.5" aria-hidden="true" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" class="max-h-96 w-72 overflow-y-auto p-1">
+        <CollectionFacetOptions :facet="typeFacet" @toggle="(_, value) => emit('toggleType', Number(value))" />
+      </PopoverContent>
+    </Popover>
+
     <Button
       v-if="canClear"
       variant="ghost"
@@ -87,6 +104,9 @@ const props = defineProps<{
   tenants: Array<{ id: number; shortname: string }>;
   /** Empty means every unit, as on the index pages: nothing ticked is no filter. */
   filteredTenantIds: number[];
+  types: Array<{ id: number; title: string }>;
+  /** Empty means every type. */
+  filteredTypeIds: number[];
   canClear: boolean;
 }>();
 
@@ -94,6 +114,7 @@ const emit = defineEmits<{
   part: [part: PeriodPart];
   cadence: [id: string];
   toggleTenant: [id: number];
+  toggleType: [id: number];
   clear: [];
 }>();
 
@@ -115,6 +136,17 @@ const tenantFacet = computed<CollectionFacet>(() => ({
     value: String(tenant.id),
     label: tenant.shortname,
     isSelected: props.filteredTenantIds.includes(tenant.id),
+  })),
+}));
+
+const typeFacet = computed<CollectionFacet>(() => ({
+  field: 'type_ids',
+  label: $t('visak.statistics.types_filter'),
+  type: 'checkbox',
+  values: props.types.map(type => ({
+    value: String(type.id),
+    label: type.title,
+    isSelected: props.filteredTypeIds.includes(type.id),
   })),
 }));
 </script>

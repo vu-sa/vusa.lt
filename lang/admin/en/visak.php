@@ -269,6 +269,12 @@ return [
         ],
         'multi_summary' => ':met of :total met (:meetings meetings), :no_info not filled, :unrepresented without reps.',
         'legend_figure' => 'Figure – meetings',
+        'types_filter' => 'Institution types',
+        'square' => [
+            'bodies' => ':count institutions',
+            'unrepresented' => 'without reps: :count',
+            'summed' => 'Several institutions, summed',
+        ],
         'other_type' => 'Other',
         'tenants_without_institutions' => 'No counted institutions: :tenants.',
         'meetings_untyped_summary' => ':total meetings in total, all in institutions without a type.',
