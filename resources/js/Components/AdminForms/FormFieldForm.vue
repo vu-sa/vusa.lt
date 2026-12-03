@@ -1,13 +1,24 @@
 <template>
-  <div class="space-y-4">
-    <FormFieldWrapper id="label" :label="$t('forms.fields.name')" required>
-      <MultiLocaleInput v-model:input="model.label" data-testid="form-field-label" />
+  <SheetForm
+    :open
+    :title="$t('forms.sections.form_field')"
+    :save-label="$t('Pateikti')"
+    :dirty="model.isDirty"
+    required-note
+    initial-focus="form-field-label"
+    v-model:locale="locale"
+    :available-locales="['lt', 'en']"
+    :missing-locale-counts
+    @update:open="emit('update:open', $event)"
+    @submit="handleSubmit"
+  >
+    <FormFieldWrapper id="form-field-label" :label="$t('forms.fields.name')" required>
+      <Input id="form-field-label" v-model="model.label[locale]" :class="fieldSurfaceClass" data-testid="form-field-label" />
     </FormFieldWrapper>
 
-    <MultiLocaleTiptapFormItem
-      v-model:input="model.description"
-      :label="$t('Trumpas paaiškinimas')"
-    />
+    <FormFieldWrapper id="form-field-description" :label="$t('Trumpas paaiškinimas')">
+      <TiptapEditor :key="locale" v-model="model.description[locale]" tools="description" html />
+    </FormFieldWrapper>
 
     <FormFieldWrapper id="type" :label="$t('Tipas')" required>
       <NativeSelect id="type" v-model="model.type" :options :disabled="hasRegistrations" :placeholder="$t('Pasirink tipą')" />
@@ -31,17 +42,17 @@
           <template #item="{ item }">
             <div class="flex flex-row items-center gap-2">
               <FormFieldWrapper id="value" :label="$t('Reikšmė')" required>
-                <Input v-model="item.value" :disabled="hasRegistrations" />
+                <Input v-model="item.value" :disabled="hasRegistrations" :class="fieldSurfaceClass" />
               </FormFieldWrapper>
               <FormFieldWrapper id="label" :label="$t('Pavadinimas')" required>
-                <MultiLocaleInput v-model:input="item.label" />
+                <Input v-model="item.label[locale]" :class="fieldSurfaceClass" />
               </FormFieldWrapper>
             </div>
           </template>
         </DynamicListInput>
       </FormFieldWrapper>
 
-      <Collapsible v-model:open="advancedOpen" class="mb-6">
+      <Collapsible v-model:open="advancedOpen">
         <CollapsibleTrigger as-child>
           <button
             type="button"
@@ -73,50 +84,101 @@
     </FormFieldWrapper>
 
     <FormFieldWrapper id="default_value" :label="$t('Automatiškai įrašomas atsakymas')">
-      <MultiLocaleInput v-model:input="model.default_value" />
+      <Input id="default_value" v-model="model.default_value[locale]" :class="fieldSurfaceClass" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="placeholder" :label="$t('Pagalbinis tekstas laukelyje')">
-      <MultiLocaleInput v-model:input="model.placeholder" />
+      <Input id="placeholder" v-model="model.placeholder[locale]" :class="fieldSurfaceClass" />
     </FormFieldWrapper>
-
-    <div class="flex justify-end pt-2">
-      <Button variant="brand" @click="handleSubmit">
-        {{ $t('Pateikti') }}
-      </Button>
-    </div>
-  </div>
+  </SheetForm>
 </template>
 
 <script setup lang="ts">
-import { useForm } from '@inertiajs/vue3';
+import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronDown } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, toRaw, watch } from 'vue';
 
-import { Button } from '@/Components/ui/button';
+import SheetForm from '@/Components/Patterns/SheetForm.vue';
+import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import { Checkbox } from '@/Components/ui/checkbox';
+import { fieldSurfaceClass } from '@/Components/ui/control';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
+import { missingTranslationCounts, type FormLocale } from '@/Utils/formLocale';
 
-import MultiLocaleTiptapFormItem from './MultiLocaleTiptapFormItem.vue';
-import MultiLocaleInput from './MultiLocaleInput.vue';
 import FormFieldWrapper from './FormFieldWrapper.vue';
 
 const props = defineProps<{
+  open: boolean;
   formField: App.Entities.FormField | Record<string, unknown>;
   hasRegistrations?: boolean;
   fieldModels?: { value: string; label: string }[];
 }>();
 
 const emit = defineEmits<{
-  submit: [form: unknown];
+  'submit': [form: unknown];
+  'update:open': [value: boolean];
 }>();
 
-const model = useForm(props.formField as Record<string, unknown>);
+type Translation = { lt: string; en: string };
+interface FieldDraft {
+  type: string | null;
+  subtype: string | null;
+  label: Translation;
+  description: Translation;
+  default_value: Translation;
+  placeholder: Translation;
+  options: Array<{ value: string; label: Translation }>;
+  is_required: boolean;
+  use_model_options: boolean;
+  option_source: string | null;
+}
+
+const blankTranslation = (): Translation => ({ lt: '', en: '' });
+const translation = (value: unknown): Translation => typeof value === 'string'
+  ? { lt: value, en: '' }
+  : { ...blankTranslation(), ...(value as Partial<Translation> | null ?? {}) };
+
+/** Older fields may store a translation as null or a plain string; the switch needs both keys to bind to. */
+const toDraft = (field: Record<string, unknown>): FieldDraft => ({
+  type: (field.type as string | null) ?? null,
+  subtype: (field.subtype as string | null) ?? null,
+  label: translation(field.label),
+  description: translation(field.description),
+  default_value: translation(field.default_value),
+  placeholder: translation(field.placeholder),
+  options: ((field.options as Array<{ value: string; label: unknown }> | null) ?? []).map(option => ({ value: option.value, label: translation(option.label) })),
+  is_required: Boolean(field.is_required),
+  use_model_options: Boolean(field.use_model_options),
+  option_source: (field.option_source as string | null) ?? null,
+});
+
+const source = () => structuredClone(toRaw(props.formField)) as Record<string, unknown>;
+// Widened on purpose: useForm's generic over a caller's form type exceeds tsc's instantiation depth.
+const createForm = useForm as unknown as (data: FieldDraft) => InertiaForm<FieldDraft>;
+const model = createForm(toDraft(source()));
 const advancedOpen = ref(false);
+const locale = ref<FormLocale>('lt');
+
+// The sheet stays mounted between fields, so each open starts from the field it was opened for.
+watch(() => [props.open, props.formField] as const, ([isOpen]) => {
+  if (isOpen) {
+    model.defaults(toDraft(source()));
+    model.reset();
+    locale.value = 'lt';
+  }
+});
+
+const missingLocaleCounts = computed(() => missingTranslationCounts([
+  model.label,
+  model.description,
+  model.default_value,
+  model.placeholder,
+  ...(model.type === 'enum' ? model.options.map(option => option.label) : []),
+]));
 
 const options = [
   { value: 'string', label: $t('Tekstas') },
@@ -144,7 +206,9 @@ function onCreate() {
   };
 }
 
+// The field's own keys (id, order, form_id…) travel back with the edited attributes.
 const handleSubmit = () => {
-  emit('submit', model.data());
+  model.defaults();
+  emit('submit', { ...source(), ...model.data() });
 };
 </script>

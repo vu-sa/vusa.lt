@@ -43,7 +43,7 @@ const formStubs = {
   Input: { props: ['modelValue', 'disabled'], template: '<input :disabled="disabled" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">' },
   Textarea: { template: '<textarea />' },
   Label: { template: '<label><slot /></label>' },
-  Switch: { props: ['modelValue'], template: '<button role="switch" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)" />' },
+  Checkbox: { props: ['modelValue'], template: '<button role="checkbox" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)" />' },
   Badge: { template: '<span><slot /></span>' },
   ButtonGroup: { template: '<div><slot /></div>' },
   ToggleGroup: {

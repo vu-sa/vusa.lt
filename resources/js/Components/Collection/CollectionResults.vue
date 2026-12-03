@@ -19,22 +19,11 @@
       </div>
 
       <div class="flex shrink-0 items-center gap-2 sm:flex-wrap">
-        <label
-          v-if="sortOptions.length > 1"
-          :class="[controlVariants({ size: 'sm', voice: 'sentence' }), 'relative min-w-0 pr-9 focus-within:border-brand']"
-        >
-          <span class="text-muted-foreground">{{ $t('Rikiuoti') }}</span>
-          <span class="hidden max-w-44 truncate sm:inline">{{ sortOptions.find(option => option.value === sortBy)?.label ?? sortBy }}</span>
-          <ChevronDown class="pointer-events-none absolute right-3 size-4 text-muted-foreground" aria-hidden="true" />
-          <select
-            :value="sortBy"
-            :aria-label="$t('Rikiuoti')"
-            class="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
-            @change="emit('sort', ($event.target as HTMLSelectElement).value)"
-          >
-            <option v-for="option in sortOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-          </select>
-        </label>
+        <CollectionSortSelect
+          :model-value="sortBy"
+          :options="sortOptions"
+          @update:model-value="emit('sort', $event)"
+        />
 
         <DropdownMenu v-if="view === 'table' && hideableColumns.length > 0">
           <DropdownMenuTrigger as-child>
@@ -231,7 +220,7 @@
 <script setup lang="ts" generic="T">
 import { trans as $t } from 'laravel-vue-i18n';
 import { useEventListener, useResizeObserver } from '@vueuse/core';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Columns3 } from '@lucide/vue';
+import { ArrowDown, ArrowUp, ArrowUpDown, Columns3 } from '@lucide/vue';
 import { computed, nextTick, ref, toRef, watch } from 'vue';
 
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
@@ -254,6 +243,7 @@ import type { CollectionViewMode } from '@/Composables/useCollectionView';
 import type { CollectionColumn } from './types';
 import CollectionLoadMore from './CollectionLoadMore.vue';
 import CollectionRowActions from './CollectionRowActions.vue';
+import CollectionSortSelect from './CollectionSortSelect.vue';
 import { ROW_ITEM_CLASS, ROW_LIST_CLASS } from './rowList';
 
 const props = withDefaults(defineProps<{

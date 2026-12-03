@@ -45,6 +45,8 @@ export interface InstitutionPageData {
 }
 
 export interface InstitutionOverviewData {
+  /** Whether this institution's scope carries tracked activity conditions (RepMetricSettings). */
+  tracks_periodicity?: boolean;
   /** Null when withheld: the meetings it is read off are not public and the reader has no access. */
   activity_status: InstitutionActivityStatus | null;
   current_users: AvatarUser[];

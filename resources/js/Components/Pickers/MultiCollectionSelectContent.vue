@@ -1,17 +1,17 @@
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <div class="mb-3 flex h-11 shrink-0 items-center gap-2 border border-border bg-background px-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
-      <Search v-if="!isSearching" class="size-4 shrink-0 text-muted-foreground/60" />
-      <LoaderCircle v-else class="size-4 shrink-0 animate-spin text-brand" aria-hidden="true" />
-      <input
-        :value="query"
-        type="text"
-        :placeholder="searchPlaceholder"
-        :aria-label="searchPlaceholder"
-        class="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/70"
-        @input="onQueryInput"
-      >
-    </div>
+  <div class="flex min-h-0 flex-1 flex-col gap-3">
+    <CollectionControlRow
+      :query
+      :placeholder="searchPlaceholder"
+      :has-filters="false"
+      :filters-open="false"
+      :active-filter-count="0"
+      :spotlight="false"
+      :shortcut-target="false"
+      :loading="isSearching"
+      class="shrink-0"
+      @search="onSearch"
+    />
 
     <SearchSplitView
       v-model:selected-hit="selectedHit"
@@ -39,8 +39,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { useDebounceFn } from '@vueuse/core';
-import { LoaderCircle, Search } from '@lucide/vue';
 
+import CollectionControlRow from '@/Components/Collection/CollectionControlRow.vue';
 import { useAdminSearch } from '@/Composables/useAdminSearch';
 import type { MultiSearchResults } from '@/Search/core/types';
 import { adminSearchRequests, collectAllTabHits, type AdminSearchCollectionId, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
@@ -89,32 +89,48 @@ const hits = computed<NormalizedSearchHit[]>(() => {
   return [...pinnedNotInResults, ...pinnedFromResults, ...rest];
 });
 
-const runSearch = useDebounceFn(async () => {
+const onSearch = (nextQuery: string, immediate?: boolean) => {
+  query.value = nextQuery;
+  if (immediate) {
+    void executeSearch();
+  }
+  else {
+    runSearch();
+  }
+};
+
+// Enter can overlap a pending debounced search; only the newest request may write results.
+let searchSequence = 0;
+
+const executeSearch = async () => {
   if (adminSearch.isRateLimited.value) {
     errorMessage.value = $t('Per daug užklausų. Palauk ir bandyk vėliau.');
     isSearching.value = false;
     return;
   }
 
+  const sequence = ++searchSequence;
   isSearching.value = true;
   errorMessage.value = null;
 
   try {
-    results.value = await adminSearch.multiSearch(query.value, adminSearchRequests(props.collections, 15));
+    const nextResults = await adminSearch.multiSearch(query.value, adminSearchRequests(props.collections, 15));
+    if (sequence !== searchSequence) return;
+    results.value = nextResults;
     hasSearched.value = true;
   }
   catch (err) {
+    if (sequence !== searchSequence) return;
     errorMessage.value = err instanceof Error ? err.message : 'Search failed';
   }
   finally {
-    isSearching.value = false;
+    if (sequence === searchSequence) {
+      isSearching.value = false;
+    }
   }
-}, 300);
-
-const onQueryInput = (event: Event) => {
-  query.value = (event.target as HTMLInputElement).value;
-  runSearch();
 };
+
+const runSearch = useDebounceFn(executeSearch, 300);
 
 onMounted(() => {
   // Browse mode: show results immediately, not just after the first keystroke.

@@ -206,18 +206,18 @@
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent class="space-y-4 pt-4">
-            <FormToggleRow
+            <FormCheckboxRow
               v-model="form.is_active"
               :label="$t('navigation.form.is_active')"
             />
 
-            <FormToggleRow
+            <FormCheckboxRow
               v-if="!isNameless && !isFooter"
               v-model="form.extra_attributes.featured"
               :label="$t('navigation.form.featured')"
             />
 
-            <FormToggleRow
+            <FormCheckboxRow
               v-if="!isNameless && !isFooterRoot"
               v-model="form.extra_attributes.new_tab"
               :label="$t('navigation.form.new_tab')"
@@ -287,7 +287,7 @@ import { FormDangerZone } from '@/Components/Patterns';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import FormSection from '@/Components/Patterns/FormSection.vue';
 import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
-import FormToggleRow from '@/Components/Patterns/FormToggleRow.vue';
+import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
 import TiptapImageButton from '@/Components/TipTap/TiptapImageButton.vue';
 import { Badge } from '@/Components/ui/badge';

@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Pareigybių atnaujinimas
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-02
 tests:
   - resources/js/Components/DutyUserWizard/__tests__/DutyReferenceCounts.component.test.ts
   - tests/Feature/Admin/Management/DutyUserWizardTest.php
@@ -24,8 +24,7 @@ Vedlys pasiekiamas per **Veiksmai → Pareigybių atnaujinimas** arba adresu `/m
 
 ::: tip
 Po rinkimų rekomenduojama atnaujinti, kas eina pareigas, patikrinti tikras kadencijos datas ir atskirti asmeninį
-nario el. paštą nuo pareigybės institucinio adreso. Renkamosioms pareigoms siūloma
-nurodyti pabaigos datą. Tai patarimai, kurių vedlys automatiškai nepritaiko.
+nario el. paštą nuo pareigybės institucinio adreso. Renkamosioms pareigoms verta patikrinti, ar siūloma pabaigos data sutampa su tikra paskutine pareigų diena.
 :::
 
 ## Kaip tai veikia
@@ -54,7 +53,13 @@ Jei pareigybės nėra, ją galima sukurti turint kūrimo teisę. Ji išsaugoma t
 
 Vedlio viršuje **Vietų skaičius** rodomas tik tada, kai jis įrašytas pareigybės formoje.
 Nenustatytas skaičius nerodomas; dabartinių narių skaičius lieka narių skiltyje.
-Padalinio kvota rodoma ir tikrinama atskirai nuo informacinio vietų skaičiaus.
+Padalinio kvota rodoma ir tikrinama atskirai nuo informacinio vietų skaičiaus. Pasiekus kvotą,
+naujo nario paieška ir kūrimas paslepiami. Jau paruoštų priskyrimų datas vis dar galima keisti.
+
+Narių sąraše matomi ir būsimi nariai, kurių laikotarpis dar neprasidėjo (prie jų – „Pradės …“): jie jau
+užima vietą kvotoje. Užbaigus tokį narį iki jo pradžios, laikotarpis atšaukiamas ir vieta atlaisvinama.
+Ex officio nariai pažymėti ženklu **Ex officio** ir šalinimo mygtuko neturi: tokia vieta baigiasi kartu su
+šaltinio pareigybe.
 
 **Pradžios ir pabaigos dienos įskaitomos.** Užbaigiant siūloma šiandienos data:
 narys šiandien dar eina pareigas. Jei pabaigos data nepateikta, pradėtas laikotarpis baigiamas vakar,
@@ -64,10 +69,10 @@ Nenurodžius pradžios datos, naujas laikotarpis pradedamas šiandien. Pakartoti
 sukuriamas naujas laikotarpis po ankstesnio pabaigos. Ankstesnis laikotarpis lieka istorijoje.
 Plačiau – [Laikotarpio datos](/organizacija/pareigybes#laikotarpio-datos).
 
-Naujam laikotarpiui vedlys siūlo liepos 1 d. Jei iki artimiausios liepos liko mažiau nei
-trys kalendoriniai mėnesiai, siūloma kitų metų liepos 1 d.; kitu atveju – artimiausia.
-Tai **siūloma reikšmė**, o ne kadencijų taisyklė. Ją verta pakeisti pagal tikrą paskutinę pareigų dieną:
-liepos 1 d. įrašius kaip pabaigą, ši diena taip pat bus aktyvi.
+Vedlys kiekvienam naujam nariui siūlo kadencijos, į kurią patenka pradžios data, paskutinę dieną.
+Jei institucija turi savo kadencijas, naudojamos jos, kitu atveju naudojamos bendrosios kadencijos.
+Jei pradžios data nepatenka į jokią kadenciją, pabaiga paliekama tuščia. Pakeitus pradžią,
+siūloma pabaiga atnaujinama, kol nenurodai arba neišvalai pabaigos datos pats.
 
 ### 4 žingsnis. Peržiūra ir patvirtinimas {#zingsnis-4}
 
@@ -119,6 +124,6 @@ pabaigos datos taisyklės: įrašius šiandieną, ji dar įskaitoma.
   Viena transakcija apima šio prašymo pakeitimus, ne visos institucijos perdavimą.
 - Vietinėms pareigybėms tikrinamas `DutyPolicy::update`, delegavimui – `DutyPolicy::managePeople` ir kvota.
 - `User::create` sukuria įrašą; šiame sraute pakvietimo siuntimo nėra.
-- `getSuggestedEndDate` taiko kalendorinių mėnesių skirtumą iki liepos, ne tikslų dienų intervalą.
+- Vedlys kadencijas gauna iš `api.v1.admin.duties.cadences`. Pabaigos data siūloma pagal kiekvieno nario pradžios datą.
 - `guardSelfLockout` grąžina `access_change_warning`; pakartotiniam patvirtinimui siunčiamas
   `acknowledge_access_change`. Duomenų užkrovimo ir savęs užsirakinimo sutartis tikrina nurodyti testai.

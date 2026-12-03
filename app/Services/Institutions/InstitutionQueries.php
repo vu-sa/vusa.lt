@@ -192,7 +192,7 @@ class InstitutionQueries
     /** @return Builder<Institution> */
     private static function representativeDashboardQuery(): Builder
     {
-        $query = Institution::select('id', 'name', 'short_name', 'tenant_id', 'meeting_periodicity_days');
+        $query = Institution::select('id', 'name', 'short_name', 'tenant_id', 'is_active', 'meeting_periodicity_days');
 
         return self::withActivitySummary($query)
             ->with([

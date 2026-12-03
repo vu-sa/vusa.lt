@@ -9,8 +9,8 @@ use App\Http\Requests\StoreTagRequest;
 use App\Http\Requests\UpdateTagRequest;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
-use App\Models\News;
 use App\Models\Tag;
+use App\Services\Tags\TagPresenter;
 use App\Services\TanstackTableService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -62,11 +62,7 @@ class TagController extends AdminController
                 'delete' => $request->user()->can('delete', new Tag),
             ],
             'tags' => [
-                'data' => $tags->getCollection()
-                    ->map(function ($tag) {
-                        /** @var Tag $tag */
-                        return $tag->toFullArray();
-                    }),
+                'data' => array_map(TagPresenter::row(...), $tags->items()),
                 'meta' => [
                     'total' => $tags->total(),
                     'per_page' => $tags->perPage(),
@@ -81,16 +77,30 @@ class TagController extends AdminController
             'showDeleted' => $request->getShowDeleted(),
             'deletedCount' => $deletedCount,
             'initialSorting' => $sorting,
+            'linkedTag' => $this->linkedTag($request),
         ]);
+    }
+
+    /**
+     * The tag a `?edit=` link opens in the sheet, when the viewer may edit it.
+     *
+     * @return array{id: int, name: array{lt: string, en: string}, description: array{lt: string, en: string}, alias: string|null, is_topic: bool, created_at: string|null, updated_at: string|null, deleted_at: string|null, public_url: string|null}|null
+     */
+    private function linkedTag(IndexTagRequest $request): ?array
+    {
+        $tag = $request->filled('edit') ? Tag::query()->find($request->integer('edit')) : null;
+
+        return $tag !== null && $request->user()->can('update', $tag) ? TagPresenter::row($tag) : null;
     }
 
     /**
      * Show the form for creating a new resource.
      */
+    /** Tags are created in the sheet over their list; old links land there. */
     #[Authorize('create', Tag::class)]
-    public function create(): Response
+    public function create(): RedirectResponse
     {
-        return Inertia::render('Admin/Content/CreateTag');
+        return to_route('tags.index', ['create' => 1]);
     }
 
     /**
@@ -99,42 +109,16 @@ class TagController extends AdminController
     #[Authorize('create', Tag::class)]
     public function store(StoreTagRequest $request): RedirectResponse
     {
-        $tag = Tag::create($request->validated());
+        Tag::create($request->validated());
 
-        return ($request->header('X-Tag-Sheet') === 'true'
-            ? to_route('tags.index')
-            : to_route('tags.edit', $tag))
-            ->with('success', __('Tag created successfully'));
+        return to_route('tags.index')->with('success', __('Tag created successfully'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+    /** Tags are edited in the sheet over their list; old links (file usages, bookmarks) open it there. */
     #[Authorize('update', 'tag')]
-    public function edit(Tag $tag): Response
+    public function edit(Tag $tag): RedirectResponse
     {
-        // Get news that use this tag
-        $news = $tag->news()
-            ->select('news.id', 'title', 'permalink', 'publish_time', 'lang', 'tenant_id')
-            ->with('tenant:id,shortname')
-            ->orderBy('publish_time', 'desc')
-            ->get()
-            ->map(function ($newsItem) {
-                /** @var News $newsItem */
-                return [
-                    'id' => $newsItem->id,
-                    'title' => $newsItem->title,
-                    'permalink' => $newsItem->permalink,
-                    'publish_time' => $newsItem->publish_time,
-                    'lang' => $newsItem->lang,
-                    'tenant' => $newsItem->tenant->shortname,
-                ];
-            });
-
-        return Inertia::render('Admin/Content/EditTag', [
-            'postTag' => $tag->toFullArray(),
-            'news' => $news,
-        ]);
+        return to_route('tags.index', ['edit' => $tag->id]);
     }
 
     /**

@@ -280,7 +280,7 @@ import { CadenceSection } from '@/Components/Cadences';
 import InstitutionDutiesSection from '@/Components/Institutions/InstitutionDutiesSection.vue';
 import InstitutionMeetingsCollection from '@/Components/Institutions/InstitutionMeetingsCollection.vue';
 import InstitutionOverviewSection from '@/Components/Institutions/InstitutionOverviewSection.vue';
-import { describeInstitutionRecordActivity } from '@/Components/Institutions/institutionActivity';
+import { describeInstitutionRecordActivity, resolveUntrackedRecordActivity } from '@/Components/Institutions/institutionActivity';
 import { institutionScopeTextClass } from '@/Components/Institutions/institutionScope';
 import { SecretariesSection } from '@/Components/Institutions';
 import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
@@ -301,8 +301,7 @@ import { useDutyAssignmentSheet } from '@/Features/Admin/Occupancy/useDutyAssign
 import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
 import { useInstitutionSubscription } from '@/Composables/useInstitutionSubscription';
 import { useOptionalPanelProps } from '@/Composables/useOptionalPanelProps';
-import { InstitutionScope, ModelEnum } from '@/Types/enums';
-import type { InstitutionActivityStatus } from '@/Types/enums';
+import { InstitutionActivityStatus, InstitutionScope, ModelEnum } from '@/Types/enums';
 import type { ShowInstitutionPageProps } from '@/Types/ShowInstitutionPage';
 import { formatDate } from '@/Utils/dateTime';
 
@@ -433,19 +432,59 @@ const primaryType = computed(() => {
   return typeof type?.title === 'string' ? type.title : null;
 });
 
-// Withheld with the meetings when they are not public and the reader has no access.
-const activityStatus = computed<StatusPresentation>(() => props.institution.is_active === false
-  ? inactiveInstitutionStatus
-  : props.overview.activity_status
-    ? institutionActivityStatuses[props.overview.activity_status.status as InstitutionActivityStatus]
-    : { label: 'visak.institution_summary.status_withheld', role: 'neutral', icon: EyeOff });
+const tracksPeriodicity = computed(() => props.overview.tracks_periodicity !== false);
 
-const activityDetail = computed(() => (props.institution.is_active !== false && props.overview.activity_status
-  ? describeInstitutionRecordActivity(props.overview.activity_status, {
-      day: value => formatDate(value, { format: 'short' }),
-      fullDay: value => formatDate(value, { format: 'full' }),
-    })
-  : null));
+const statusDateFormatters = {
+  day: (value: string) => formatDate(value, { format: 'short' }),
+  fullDay: (value: string) => formatDate(value, { format: 'full' }),
+};
+
+const untrackedRecord = computed(() => (
+  props.institution.is_active !== false && !tracksPeriodicity.value && props.overview.activity_status
+    ? resolveUntrackedRecordActivity(props.overview.activity_status, statusDateFormatters)
+    : null
+));
+
+// Tracked institutions show the full status (or withheld when private). Untracked ones
+// only show a positive/factual card (upcoming meeting, active check-in, or last meeting) and omit
+// the card completely when there are no meetings or meetings are withheld.
+const activityStatus = computed<StatusPresentation | undefined>(() => {
+  if (props.institution.is_active === false) {
+    return inactiveInstitutionStatus;
+  }
+
+  if (!tracksPeriodicity.value) {
+    if (!untrackedRecord.value) {
+      return undefined;
+    }
+
+    if (untrackedRecord.value.kind === 'upcoming_meeting') {
+      return institutionActivityStatuses[InstitutionActivityStatus.CoveredByUpcomingMeeting];
+    }
+
+    if (untrackedRecord.value.kind === 'active_check_in') {
+      return institutionActivityStatuses[InstitutionActivityStatus.CoveredByCheckIn];
+    }
+
+    return { label: 'visak.institution_summary.status', role: 'neutral', icon: CalendarIcon };
+  }
+
+  return props.overview.activity_status
+    ? institutionActivityStatuses[props.overview.activity_status.status as InstitutionActivityStatus]
+    : { label: 'visak.institution_summary.status_withheld', role: 'neutral', icon: EyeOff };
+});
+
+const activityDetail = computed(() => {
+  if (props.institution.is_active === false || !props.overview.activity_status) {
+    return null;
+  }
+
+  if (!tracksPeriodicity.value) {
+    return untrackedRecord.value?.detail ?? null;
+  }
+
+  return describeInstitutionRecordActivity(props.overview.activity_status, statusDateFormatters);
+});
 
 /** The date the status names opens its meeting; a date from a check-in has none. */
 const statusMeetingLink = computed(() => {
@@ -457,8 +496,11 @@ const statusMeetingLink = computed(() => {
   }
 
   const lastMeeting = props.overview.recentMeetings[0];
+  const showingLastMeeting = tracksPeriodicity.value
+    ? Boolean(status?.last_meeting_at && lastMeeting && status.last_activity_type !== 'check_in' && !status.active_check_in_until)
+    : untrackedRecord.value?.kind === 'last_meeting' && Boolean(status?.last_meeting_at && lastMeeting);
 
-  return status?.last_meeting_at && lastMeeting && status.last_activity_type !== 'check_in' && !status.active_check_in_until
+  return showingLastMeeting && status?.last_meeting_at && lastMeeting
     ? { text: formatDate(status.last_meeting_at, { format: 'full' }), href: route('meetings.show', lastMeeting.id) }
     : null;
 });

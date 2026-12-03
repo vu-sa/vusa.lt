@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * ViSAK → Atstovai: who reps are, who needs a coordinator, and how they are doing.
  *
- * @phpstan-type RepInstitution array{id: string, name: string, tenant: string|null, status: InstitutionActivityStatus, lastMeetingAt: string|null, nextMeetingAt: string|null}
+ * @phpstan-type RepInstitution array{id: string, name: string, tenant: string|null, status: InstitutionActivityStatus|null, lastMeetingAt: string|null, nextMeetingAt: string|null}
  * @phpstan-type RepLearning array{essentialDone: int, essentialTotal: int, allDone: int, allTotal: int}
  * @phpstan-type RepAttention array{reason: string, institution: string|null}
  * @phpstan-type RepRow array{id: string, name: string, email: string, photo: string|null, institutions: list<RepInstitution>, termStart: string|null, incoming: bool, activity: LoginRecency, meetings: array{recorded: int, held: int}, learning: RepLearning|null, attention: RepAttention|null}
@@ -175,7 +175,7 @@ class RepresentativesPresenter
                     'id' => (string) $institution->id,
                     'name' => (string) $institution->getTranslation('name', $locale),
                     'tenant' => $tenant === null ? null : (string) __($tenant),
-                    'status' => $statuses[(string) $institution->id]->status,
+                    'status' => RepStatisticsScope::counts($institution) ? $statuses[(string) $institution->id]->status : null,
                     'lastMeetingAt' => $statuses[(string) $institution->id]->lastMeetingAt?->toISOString(),
                     'nextMeetingAt' => $statuses[(string) $institution->id]->nextMeetingAt?->toISOString(),
                 ];

@@ -96,9 +96,9 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
           ToggleGroupItem: { template: '<div />' },
           ImageUpload: { template: '<div />' },
           CollectionSelectDialog: { template: '<div />' },
-          // Mirrors the real reka-ui Switch: binds modelValue, emits update:modelValue.
-          Switch: {
-            template: '<button type="button" role="switch" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)" />',
+          // Mirrors the real reka-ui Checkbox: binds modelValue, emits update:modelValue.
+          Checkbox: {
+            template: '<button type="button" role="checkbox" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)" />',
             props: ['modelValue'],
           },
         },
@@ -117,8 +117,8 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
     wrapper?.unmount();
   });
 
-  function findBreadcrumbsSwitch() {
-    return wrapper.find('[data-testid="toggle-breadcrumbs"] [role="switch"]');
+  function findBreadcrumbsCheckbox() {
+    return wrapper.find('[data-testid="toggle-breadcrumbs"] [role="checkbox"]');
   }
 
   it('defaults show_breadcrumbs to true when the page omits it', () => {
@@ -130,21 +130,21 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
     expect(vm.form.show_breadcrumbs).toBe(true);
   });
 
-  it('reflects an explicit show_breadcrumbs=false on the switch', () => {
+  it('reflects an explicit show_breadcrumbs=false on the checkbox', () => {
     wrapper = createWrapper({
       page: { ...defaultPage, show_breadcrumbs: false },
     });
 
-    const toggle = findBreadcrumbsSwitch();
+    const toggle = findBreadcrumbsCheckbox();
     expect(toggle.attributes('aria-checked')).toBe('false');
   });
 
-  it('toggles form.show_breadcrumbs when the switch is clicked', async () => {
+  it('toggles form.show_breadcrumbs when the checkbox is clicked', async () => {
     wrapper = createWrapper();
     const vm = wrapper.vm as unknown as PageFormVm;
     expect(vm.form.show_breadcrumbs).toBe(true);
 
-    const toggle = findBreadcrumbsSwitch();
+    const toggle = findBreadcrumbsCheckbox();
     await toggle.trigger('click');
     expect(vm.form.show_breadcrumbs).toBe(false);
 

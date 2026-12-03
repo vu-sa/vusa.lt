@@ -1,96 +1,66 @@
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-3">
-    <div class="flex h-11 shrink-0 items-center gap-2 border border-border bg-background px-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
-      <Search v-if="!controller.isSearching.value" class="size-4 shrink-0 text-muted-foreground/60" />
-      <LoaderCircle v-else class="size-4 shrink-0 animate-spin text-brand" aria-hidden="true" />
-      <input
-        :value="controller.query.value"
-        type="text"
+    <section class="flex shrink-0 flex-col gap-2" :aria-label="$t('Paieška ir filtrai')">
+      <CollectionControlRow
+        :query="source.query.value"
         :placeholder="searchPlaceholder"
-        :aria-label="searchPlaceholder"
-        class="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/70"
-        @input="onQueryInput"
-      >
-    </div>
+        :has-filters="source.facets.value.length > 0"
+        :filters-open
+        :active-filter-count="source.activeFilterCount.value"
+        :spotlight="false"
+        :shortcut-target="false"
+        :loading="source.isLoading.value"
+        @search="(query, immediate) => source.search(query, immediate)"
+        @toggle-filters="toggleFilters"
+      />
+
+      <CollectionFilterBar
+        :facets="source.facets.value"
+        :open="filtersOpen"
+        :sheet-open="false"
+        is-at-least-md
+        inline
+        :active-count="source.activeFilterCount.value"
+        @toggle="source.toggleFilter"
+        @clear="source.clearFilters()"
+      />
+
+      <CollectionActiveChips
+        v-if="source.chips.value.length > 0"
+        :chips="source.chips.value"
+        @remove="source.clearChip"
+        @clear="source.clearFilters()"
+      />
+    </section>
 
     <SearchSplitView
       v-model:selected-hit="selectedHit"
       :hits
-      :is-loading="controller.isSearching.value"
-      :is-loading-more="controller.isLoadingMore.value"
-      :has-more="controller.hasMoreResults.value"
-      :has-searched
-      :error="errorMessage"
+      :is-loading="source.isLoading.value"
+      :is-loading-more="source.isLoadingMore.value"
+      :has-more="source.hasMore.value"
+      :has-searched="source.hasSearched.value"
+      :error="source.error.value"
       :empty-message
       selectable
       :multiple
       :selected-ids
       :disabled-ids
       @toggle-select="$emit('toggle', $event)"
-      @load-more="controller.loadMore"
+      @load-more="source.loadMore"
     >
       <template #toolbar>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-1 flex-wrap items-center gap-2">
-            <span class="text-sm text-muted-foreground">
-              <template v-if="controller.totalHits.value > 0">
-                {{ $t('Rasta :count rezultatų', { count: String(controller.totalHits.value) }) }}
-              </template>
-            </span>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p v-if="source.hasSearched.value && !source.error.value" class="text-xs text-muted-foreground" aria-live="polite">
+            {{ $t('Rasta') }} <span class="font-semibold tabular-nums text-foreground">{{ source.total.value }}</span>
+          </p>
+          <span v-else />
 
-            <template v-for="(values, field) in activeFilterPills" :key="field">
-              <Badge variant="secondary" class="gap-1 text-xs">
-                {{ getFieldLabel(field) }}: {{ formatFilterValues(field, values) }}
-                <button
-                  type="button"
-                  class="ml-0.5 flex size-6 items-center justify-center hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
-                  :aria-label="`${$t('Išvalyti')} ${getFieldLabel(field)}`"
-                  @click="clearFieldFilter(field)"
-                >
-                  <X class="size-3.5" />
-                </button>
-              </Badge>
-            </template>
-            <Button
-              v-if="controller.activeFilterCount.value > 0"
-              type="button"
-              variant="ghost"
-              size="sm"
-              voice="sentence"
-              @click="controller.clearFilters"
-            >
-              {{ $t('Išvalyti visus') }}
-            </Button>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <SearchFiltersPopover
-              :facets="controller.facets.value"
-              :filters="controller.filters.value"
-              :facet-config="controller.facetConfig"
-              :is-loading="controller.isLoadingFacets.value"
-              :active-filter-count="controller.activeFilterCount.value"
-              :total-hits="controller.totalHits.value"
-              @toggle-filter="controller.toggleFilter"
-              @set-filter="controller.setFilter"
-              @clear-filters="controller.clearFilters"
-            />
-
-            <Select
-              v-if="controller.sortOptions.value.length > 0"
-              :model-value="controller.sortBy.value"
-              @update:model-value="(v) => controller.setSortBy(v as string)"
-            >
-              <SelectTrigger class="w-[170px] pointer-coarse:min-h-11" size="sm" :aria-label="$t('Rikiuoti')">
-                <SelectValue :placeholder="$t('Rikiuoti')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="option in controller.sortOptions.value" :key="option.value" :value="option.value">
-                  {{ option.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <CollectionSortSelect
+            :model-value="source.sortBy.value"
+            :options="source.sortOptions.value"
+            @update:model-value="source.setSortBy"
+          />
         </div>
       </template>
 
@@ -103,28 +73,24 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts" generic="T = unknown">
 import { computed, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { LoaderCircle, X, Search } from '@lucide/vue';
 
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { useFilterPills } from '@/Search/admin/Composables/useFilterPills';
-import type { AdminCollectionSearchController } from '@/Search/admin/Composables/useAdminCollectionSearch';
+import CollectionActiveChips from '@/Components/Collection/CollectionActiveChips.vue';
+import CollectionControlRow from '@/Components/Collection/CollectionControlRow.vue';
+import CollectionFilterBar from '@/Components/Collection/CollectionFilterBar.vue';
+import CollectionSortSelect from '@/Components/Collection/CollectionSortSelect.vue';
+import type { CollectionSource } from '@/Composables/useCollectionSource';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 
 import SearchSplitView from '../Search/SearchSplitView.vue';
 import SearchDetailPane from '../Search/SearchDetailPane.vue';
-import SearchFiltersPopover from '../Search/SearchFiltersPopover.vue';
-
-import type { SelectSearchController } from './types';
 
 const props = defineProps<{
-  controller: SelectSearchController;
+  source: CollectionSource<T>;
   /** Maps a raw search document to a normalized hit for rendering. */
-  mapHit: (doc: unknown) => NormalizedSearchHit;
+  mapHit: (doc: T) => NormalizedSearchHit;
   multiple: boolean;
   selectedIds: Set<string>;
   disabledIds?: Set<string>;
@@ -139,8 +105,9 @@ defineEmits<{
 }>();
 
 const selectedHit = ref<NormalizedSearchHit | null>(null);
+const filtersOpen = ref(false);
 
-const resultHits = computed<NormalizedSearchHit[]>(() => props.controller.results.value.map(props.mapHit));
+const resultHits = computed<NormalizedSearchHit[]>(() => props.source.items.value.map(props.mapHit));
 
 /**
  * While browsing (no query) the currently-selected hits are pinned to the top so
@@ -149,7 +116,7 @@ const resultHits = computed<NormalizedSearchHit[]>(() => props.controller.result
  */
 const hits = computed<NormalizedSearchHit[]>(() => {
   const pinned = props.pinnedHits ?? [];
-  if (pinned.length === 0 || props.controller.query.value.trim() !== '') {
+  if (pinned.length === 0 || props.source.query.value.trim() !== '') {
     return resultHits.value;
   }
   const resultIds = new Set(resultHits.value.map(h => h.id));
@@ -160,20 +127,10 @@ const hits = computed<NormalizedSearchHit[]>(() => {
   return [...pinnedNotInResults, ...pinnedFromResults, ...rest];
 });
 
-const errorMessage = computed<string | null>(() => props.controller.error.value?.userMessage ?? null);
-
-// useFilterPills is typed against the Typesense controller, but only touches the
-// shared surface both controllers expose.
-const {
-  hasSearched,
-  activeFilterPills,
-  getFieldLabel,
-  formatFilterValues,
-  clearFieldFilter,
-  handleQueryChange,
-} = useFilterPills(props.controller as unknown as AdminCollectionSearchController);
-
-const onQueryInput = (event: Event) => {
-  handleQueryChange((event.target as HTMLInputElement).value);
-};
+function toggleFilters(): void {
+  filtersOpen.value = !filtersOpen.value;
+  if (filtersOpen.value) {
+    props.source.loadFacets?.();
+  }
+}
 </script>

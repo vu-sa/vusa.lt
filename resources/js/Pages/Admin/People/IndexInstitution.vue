@@ -19,7 +19,7 @@
     :quick-filters
     :selectable="!isTrash"
     @row-action="(item, key) => onRowAction(key, item)"
-    @quick-filter="toggleFollowedOnly"
+    @quick-filter="toggleQuickFilter"
   >
     <template #actions>
       <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
@@ -128,13 +128,22 @@
 
     <template #empty>
       <EmptyState
-        v-if="followedOnly && followedIds.size === 0"
+        v-if="mineOnly && ownIds.size === 0"
+        mode="empty"
+        :icon="InstitutionIcon"
+        :title="$t('Neturi priskirtų institucijų')"
+        :description="$t('Šiuo metu neturi priskirtų institucijų.')"
+        :action-label="$t('Rodyti visas institucijas')"
+        @action="toggleQuickFilter('mine')"
+      />
+      <EmptyState
+        v-else-if="followedOnly && followedIds.size === 0"
         mode="empty"
         :icon="Eye"
         :title="$t('Dar nieko neseki')"
         :description="$t('Pažymėk institucijas sąraše ir spausk „Sekti“ – jų posėdžiai atsiras tavo pradžioje.')"
         :action-label="$t('Rodyti visas institucijas')"
-        @action="toggleFollowedOnly"
+        @action="toggleQuickFilter('followed')"
       />
       <EmptyState
         v-else
@@ -187,17 +196,21 @@ import { formatRecordDate } from '@/Utils/dateTime';
 
 type InstitutionRow = InstitutionSearchResult & { force_delete_blocked_reason?: string | null };
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   /** Soft-deleted institutions the viewer could restore. */
   deletedCount: number;
   statusUpdateScope?: { all: boolean; tenantIds: number[] };
   /** Following is per user, so Typesense cannot filter on it; the ids become a filter instead. */
   followedInstitutionIds: string[];
+  /** Institutions the user currently serves in (duty or secretary); drives `?mine=1`. */
+  ownInstitutionIds?: string[];
   /** The user's own padaliniai: a first visit starts filtered to them. */
   defaultTenantShortnames: string[];
   /** Institution types whose meetings are public (MeetingSettings). */
   publicMeetingTypeIds: number[];
-}>();
+}>(), {
+  ownInstitutionIds: () => [],
+});
 
 const page = usePage();
 const isTrash = isTrashView();
@@ -206,41 +219,62 @@ const canForceDelete = computed(() => Boolean(page.props.auth?.can?.forceDelete?
 
 const eyebrow = computed(() => $t('shell.workspaces.atstovavimas.title'));
 
-// --- Sekamos -----------------------------------------------------------------------------------
+// --- Mano ir sekamos ---------------------------------------------------------------------------
 
+const ownIds = computed(() => new Set(props.ownInstitutionIds.map(String)));
+const mineOnly = ref(new URLSearchParams(window.location.search).get('mine') === '1');
 const followedIds = ref(new Set(props.followedInstitutionIds));
-const followedOnly = ref(new URLSearchParams(window.location.search).get('followed') === '1');
+const followedOnly = ref(!mineOnly.value && new URLSearchParams(window.location.search).get('followed') === '1');
 const selection = ref<string[]>([]);
 const subscriptions = useInstitutionSubscription();
 
-// No follows still filters: an empty list is the honest answer, and `id:=[]` is not valid syntax.
-const followedFilter = computed(() => {
-  if (!followedOnly.value) {
+// Empty subsets still filter: an empty list is the honest answer, and `id:=[]` is not valid syntax.
+const subsetFilter = computed(() => {
+  if (!mineOnly.value && !followedOnly.value) {
     return undefined;
   }
 
-  const ids = [...followedIds.value];
+  const ids = mineOnly.value ? [...ownIds.value] : [...followedIds.value];
 
   return `id:=[${ids.length > 0 ? ids.map(escapeFilterValue).join(',') : '__none__'}]`;
 });
 
 const quickFilters = computed<CollectionQuickFilter[]>(() => isTrash
   ? []
-  : [{ id: 'followed', label: quickFilterLabel($t('Sekamos'), followedIds.value.size), active: followedOnly.value }]);
+  : [
+      ...(ownIds.value.size > 0 || mineOnly.value
+        ? [{ id: 'mine', label: quickFilterLabel($t('Mano institucijos'), ownIds.value.size), active: mineOnly.value }]
+        : []),
+      { id: 'followed', label: quickFilterLabel($t('Sekamos'), followedIds.value.size), active: followedOnly.value },
+    ]);
 
-function toggleFollowedOnly(): void {
+function toggleQuickFilter(id: string): void {
+  const nextMine = id === 'mine' ? !mineOnly.value : false;
+  const nextFollowed = id === 'followed' ? !followedOnly.value : false;
+
   const url = new URL(window.location.href);
-  if (followedOnly.value) {
-    url.searchParams.delete('followed');
-  }
-  else {
-    url.searchParams.set('followed', '1');
-  }
+  if (nextMine) url.searchParams.set('mine', '1');
+  else url.searchParams.delete('mine');
+  if (nextFollowed) url.searchParams.set('followed', '1');
+  else url.searchParams.delete('followed');
   url.searchParams.delete('pages');
   window.history.replaceState(window.history.state, '', url.toString());
 
   selection.value = [];
-  followedOnly.value = !followedOnly.value;
+  mineOnly.value = nextMine;
+  followedOnly.value = nextFollowed;
+
+  // Mano and Sekamos span every unit, as a direct ?mine=1 visit does, so the default unit facet gives way.
+  if ((nextMine || nextFollowed) && liveSource && isDefaultTenantFilter(liveSource.filters.value.tenant_shortname)) {
+    liveSource.setFilter('tenant_shortname', undefined);
+  }
+}
+
+function isDefaultTenantFilter(value: unknown): boolean {
+  const defaults = props.defaultTenantShortnames ?? [];
+  const current = Array.isArray(value) ? value.map(String) : [];
+
+  return defaults.length > 0 && current.length === defaults.length && defaults.every(shortname => current.includes(shortname));
 }
 
 const isFollowed = (institution: InstitutionRow) => followedIds.value.has(String(institution.id));
@@ -273,9 +307,9 @@ const liveSource = isTrash
   ? null
   : useTypesenseCollectionSource<InstitutionRow>({
       collection: 'institutions',
-      preserveUrlKeys: ['view', 'item', 'followed'],
-      baseFilterBy: followedFilter,
-      defaultFilters: { tenant_shortname: props.defaultTenantShortnames },
+      preserveUrlKeys: ['view', 'item', 'followed', 'mine'],
+      baseFilterBy: subsetFilter,
+      defaultFilters: mineOnly.value || followedOnly.value ? undefined : { tenant_shortname: props.defaultTenantShortnames },
       valueLabel: (field, value) => (field === 'is_active' ? $t(operatingStatuses[String(value) === 'true' ? 'active' : 'inactive'].label) : undefined),
     });
 const source: CollectionSource<InstitutionRow> = liveSource ?? useTrashCollectionSource<InstitutionRow>('institutions');

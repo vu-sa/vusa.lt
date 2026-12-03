@@ -57,9 +57,10 @@
             :href="safeHref(fact.href)"
             target="_blank"
             rel="noopener noreferrer"
-            :class="FACT_LINK_CLASS"
+            :class="[FACT_LINK_CLASS, 'inline-flex items-center gap-1.5']"
           >
-            {{ fact.value }}
+            <span>{{ fact.value }}</span>
+            <ExternalLink class="size-3.5 shrink-0" aria-hidden="true" data-slot="external-link-icon" />
           </a>
           <Link v-else-if="safeHref(fact.href)" :href="safeHref(fact.href)" :class="FACT_LINK_CLASS">
             {{ fact.value }}
@@ -84,6 +85,7 @@
 import { computed, type Component, type HTMLAttributes } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ExternalLink } from '@lucide/vue';
 
 import { statusRoleFrostedSurface, statusRoleParts, type StatusPresentation, type StatusRole } from '@/Constants/statusIcons';
 import { safeHref } from '@/Utils/safeHref';

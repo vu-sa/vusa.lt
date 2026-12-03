@@ -1,6 +1,6 @@
 <template>
   <SearchSelectView
-    :controller
+    :source
     :map-hit
     :multiple
     :selected-ids
@@ -30,9 +30,10 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import ResourcePreview from '@/Components/Reservations/ResourcePreview.vue';
 import type { ResourceSearchResult } from '@/Search/core/types';
-import { useAdminCollectionSearch } from '@/Search/admin/Composables/useAdminCollectionSearch';
+import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
 import { useResourceAvailability, type DateTimeRange } from '@/Search/admin/Composables/useResourceAvailability';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { resourceAvailabilityDiscrepancyStatus } from '@/Constants/statusIcons';
 
 import SearchSelectView from './SearchSelectView.vue';
 
@@ -50,11 +51,9 @@ defineEmits<{
   toggle: [hit: NormalizedSearchHit];
 }>();
 
-const controller = useAdminCollectionSearch({
+const source = useTypesenseCollectionSource<ResourceSearchResult>({
   collection: 'resources',
   syncToUrl: false,
-  loadFacetsOnMount: true,
-  searchOnMount: true,
   perPage: 30,
 });
 
@@ -62,9 +61,9 @@ const { availability, ensure } = useResourceAvailability(() => props.dateTimeRan
 
 // Fetch date-range availability for each page of results as it arrives.
 watch(
-  () => controller.results.value,
+  () => source.items.value,
   (results) => {
-    const ids = (results as ResourceSearchResult[]).map(r => r.id);
+    const ids = results.map(r => r.id);
     if (ids.length > 0) {
       ensure(ids);
     }
@@ -72,17 +71,13 @@ watch(
   { immediate: true },
 );
 
-const mapHit = (doc: unknown): NormalizedSearchHit => {
-  const resource = doc as ResourceSearchResult;
-  const hit = normalizeHit('resources', doc);
+const mapHit = (resource: ResourceSearchResult): NormalizedSearchHit => {
+  const hit = normalizeHit('resources', resource);
   const info = availability.value.get(resource.id);
   if (info) {
     hit.meta = `${info.lowestCapacityAtDateTimeRange} ${$t('iš')} ${info.capacity}`;
     if (info.discrepancies.length > 0) {
-      hit.statusBadge = {
-        label: $t('Pasibaigęs laikas'),
-        tone: 'warning',
-      };
+      hit.statusBadge = resourceAvailabilityDiscrepancyStatus;
     }
   }
   return hit;
@@ -93,7 +88,7 @@ const rowId = (resourceId: string) => `resources-${resourceId}`;
 
 const disabledIds = computed<Set<string>>(() => {
   const disabled = new Set<string>((props.excludedIds ?? []).map(rowId));
-  for (const doc of controller.results.value as ResourceSearchResult[]) {
+  for (const doc of source.items.value) {
     const info = availability.value.get(doc.id);
     if (!doc.is_reservable || (info && info.strictLowestCapacityAtDateTimeRange <= 0)) {
       disabled.add(rowId(doc.id));

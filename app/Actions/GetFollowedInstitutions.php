@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\Institution;
 use App\Models\User;
 use App\Services\InstitutionActivityStatusService;
+use App\Services\RepStatisticsScope;
 use Illuminate\Support\Collection;
 
 /**
@@ -42,7 +43,9 @@ class GetFollowedInstitutions
                 'id' => (string) $institution->id,
                 'name' => $institution->name,
                 'is_active' => (bool) $institution->is_active,
-                'activity_status' => $activityStatusService->resolve($institution)->status->value,
+                'activity_status' => RepStatisticsScope::counts($institution)
+                    ? $activityStatusService->resolve($institution)->status->value
+                    : null,
             ])
             ->values()
             ->all();

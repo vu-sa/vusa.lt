@@ -1,12 +1,13 @@
 ---
 doc_status: reviewed
 title: Renginių tipai
-last_reviewed: 2026-10-01
+last_reviewed: 2026-12-03
 tests:
   - tests/Feature/Admin/Calendar/EventTypeControllerTest.php
   - tests/Feature/Api/Admin/EventTypeApiControllerTest.php
   - tests/Feature/Seeders/EventTypeSeederTest.php
   - resources/js/Features/Admin/EventTypes/__tests__/EventTypeSheetForm.component.test.ts
+  - resources/js/Features/Admin/EventTypes/__tests__/EventTypeReorderSheet.component.test.ts
 ---
 
 # Renginių tipai
@@ -41,9 +42,20 @@ Renginių tipai tvarkomi sąrašo puslapyje, atvėrus šoninį langą.
    - **Pavadinimas** – įvesk pavadinimą lietuvių ir anglų kalbomis (pvz., LT: „Mokymai“, EN: „Training“).
    - **Slug** – įrašyk unikalų trumpinį mažosiomis raidėmis be tarpų ir lietuviškų simbolių (pvz., `mokymai`).
    - **Aprašymas** – neprivalomas trumpas paaiškinimas abiem kalbomis apie tai, kokie renginiai čia priskiriami.
-   - **Rikiavimo tvarka** – sveikas skaičius nuo `0`. Mažesnį skaičių turintys tipai rodomi pirmi.
-   - **Aktyvumas** – įjunk jungiklį, kad tipas iškart būtų pasiekiamas kalendoriuje.
-3. Spausk **Išsaugoti**.
+   - **Aktyvumas** – pažymėk varnelę, kad tipas iškart būtų pasiekiamas kalendoriuje.
+3. Spausk **Išsaugoti**. Naujas tipas automatiškai pridedamas sąrašo pabaigoje.
+
+### Tvarkos keitimas {#tvarka}
+
+<ChangelogNote date="2026-12-03" title="Renginių tipų rikiavimas">
+
+Renginių tipų tvarka keičiama šoniniame lange tempiant eilutes arba rodyklėmis, kaip ir Wiki skyriuose – skaičiaus įvesti nebereikia.
+
+</ChangelogNote>
+
+1. Sąrašo viršuje spausk **Keisti tvarką**.
+2. Šoniniame lange vilk tipus už rankenėlės arba perkelk rodyklėmis aukštyn ir žemyn.
+3. Spausk **Išsaugoti tvarką**. Pasirinkta tvarka iš karto taikoma renginio kūrimo formoje ir viešo kalendoriaus filtruose.
 
 ### Redagavimas
 
@@ -86,7 +98,7 @@ Kadangi renginių tipai yra bendri visai organizacijai ir veikia visų padalini�
 ### Kaip tai įgyvendinta
 
 - Modelis: `App\Models\EventType`, palaikantis Spatie translatable savybes (`name`, `description`) ir `SoftDeletes`.
-- Valdiklis: `App\Http\Controllers\Admin\EventTypeController` (palaiko tik `index`, `store`, `update`, `destroy`, `restore`, `forceDelete`).
+- Valdiklis: `App\Http\Controllers\Admin\EventTypeController` (palaiko `index`, `store`, `update`, `reorder`, `destroy`, `restore`, `forceDelete`).
 - API valdiklis: `App\Http\Controllers\Api\Admin\EventTypeApiController`.
-- Šoninis langas: `resources/js/Features/Admin/EventTypes/EventTypeSheetForm.vue`.
+- Šoniniai langai: `resources/js/Features/Admin/EventTypes/EventTypeSheetForm.vue` ir `resources/js/Features/Admin/EventTypes/EventTypeReorderSheet.vue`.
 - Galutinio ištrynimo blokavimas įgyvendintas per `HasTanstackTables::withForceDeleteBlockers()` tikrinant `calendarEvents` ryšį.

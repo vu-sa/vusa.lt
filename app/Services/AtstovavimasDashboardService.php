@@ -482,12 +482,13 @@ class AtstovavimasDashboardService
             // One of VU SA's own bodies rather than one it delegates into. Inherited down the
             // type tree, so it covers children the settings' flat exclusion list misses.
             'is_internal' => $this->scopeResolver->forInstitution($institution)->isInternal(),
+            'tracks_periodicity' => $tracked = RepStatisticsScope::counts($institution),
             'has_public_meetings' => $institution->has_public_meetings,
             'upcoming_meetings_count' => (int) ($institution->upcoming_meetings_count ?? 0),
             'last_meeting_date' => $institution->getAttribute('last_meeting_date'),
             'next_meeting_date' => $institution->getAttribute('next_meeting_date'),
             'last_activity_at' => $institution->getAttribute('last_activity_at'),
-            'activity_status' => $authorized ? $this->activityStatusService->resolve($institution)->toArray() : null,
+            'activity_status' => $authorized && $tracked ? $this->activityStatusService->resolve($institution)->toArray() : null,
             'active_check_in' => $activeCheckIn ? [
                 'id' => (string) $activeCheckIn->id,
                 'institution_id' => (string) $activeCheckIn->institution_id,

@@ -148,6 +148,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         // Database-backed collection pages refresh these records without an Inertia visit.
         Route::get('reservations', [ReservationApiController::class, 'index'])->name('reservations.index');
         Route::get('tags', [TagApiController::class, 'index'])->name('tags.index');
+        Route::get('tags/{tag}/usage', [TagApiController::class, 'usage'])->name('tags.usage');
         Route::get('resourceCategories', [ResourceCategoryApiController::class, 'index'])->name('resourceCategories.index');
         Route::get('duties', [DutyApiController::class, 'index'])->name('duties.index');
         Route::post('duties', [DutyApiController::class, 'store'])->name('duties.store');

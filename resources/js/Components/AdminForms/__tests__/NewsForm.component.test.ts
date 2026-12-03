@@ -75,9 +75,9 @@ describe('NewsForm.vue', () => {
           ImageUpload: { template: '<div />' },
           CollectionSelectDialog: { template: '<div />' },
           ConfirmDialog: { template: '<div />' },
-          // Mirrors the real reka-ui Switch: binds modelValue, emits update:modelValue.
-          Switch: {
-            template: '<button type="button" role="switch" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)" />',
+          // Mirrors the real reka-ui Checkbox: binds modelValue, emits update:modelValue.
+          Checkbox: {
+            template: '<button type="button" role="checkbox" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)" />',
             props: ['modelValue'],
           },
         },
@@ -96,8 +96,8 @@ describe('NewsForm.vue', () => {
     wrapper?.unmount();
   });
 
-  function findBreadcrumbsSwitch() {
-    return wrapper.find('[data-testid="toggle-breadcrumbs"] [role="switch"]');
+  function findBreadcrumbsCheckbox() {
+    return wrapper.find('[data-testid="toggle-breadcrumbs"] [role="checkbox"]');
   }
 
   it('defaults show_breadcrumbs to true when the news omits it', () => {
@@ -110,9 +110,9 @@ describe('NewsForm.vue', () => {
   it('toggles show_breadcrumbs with its display setting row', async () => {
     wrapper = createWrapper({ news: { ...defaultNews, show_breadcrumbs: false } });
     const vm = wrapper.vm as unknown as NewsFormVm;
-    expect(findBreadcrumbsSwitch().attributes('aria-checked')).toBe('false');
+    expect(findBreadcrumbsCheckbox().attributes('aria-checked')).toBe('false');
 
-    await findBreadcrumbsSwitch().trigger('click');
+    await findBreadcrumbsCheckbox().trigger('click');
 
     expect(vm.form.show_breadcrumbs).toBe(true);
   });

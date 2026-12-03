@@ -31,7 +31,7 @@ const formStubs = {
     template: '<div data-testid="form-page"><form @submit.prevent><slot /><slot name="aside" /><slot name="danger-zone" /></form></div>',
   },
   FormPanel: { template: '<div data-testid="form-panel"><slot /></div>' },
-  FormToggleRow: {
+  FormCheckboxRow: {
     props: ['modelValue', 'label', 'hint'],
     template: '<button type="button" data-testid="toggle-important" @click="$emit(\'update:modelValue\', !modelValue)">{{ label }}</button>',
   },

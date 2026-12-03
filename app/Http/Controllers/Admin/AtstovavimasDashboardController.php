@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\ActivityRequests\GetOpenActivityRequestSpans;
 use App\Actions\GetFollowedInstitutions;
+use App\Actions\GetInstitutionIdsUserServes;
 use App\Actions\GetUpcomingMeetingsForUser;
 use App\Actions\GetUserCoordinators;
 use App\Enums\InstitutionScope;
@@ -58,7 +59,9 @@ class AtstovavimasDashboardController extends AdminController
                     'institution_id' => $duty->institution_id,
                 ])->values(),
             ],
-            'userInstitutions' => fn () => AtstovavimasInstitutionPresenter::rows($userInstitutions()),
+            'userInstitutions' => fn () => AtstovavimasInstitutionPresenter::rows($userInstitutions(), $user()),
+            // The "Mano institucijos" list and its ?mine=1 link share this source: started terms only.
+            'ownInstitutionIds' => fn () => GetInstitutionIdsUserServes::execute($user()),
             'mayHaveRelatedInstitutions' => fn () => $userInstitutions()->isNotEmpty(),
             'relatedInstitutions' => Inertia::optional(fn () => AtstovavimasInstitutionPresenter::rows(
                 InstitutionQueries::relatedRepresentativeDashboardInstitutions(

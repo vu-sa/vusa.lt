@@ -1,8 +1,10 @@
 ---
 doc_status: reviewed
 title: Platforma
-last_reviewed: 2026-11-11
+last_reviewed: 2026-12-02
 tests:
+  - tests/Feature/System/AdminNavigationCatalogTest.php
+  - resources/js/Components/Layouts/Shell/__tests__/WorkspacePicker.component.test.ts
   - resources/js/Composables/__tests__/useOptimisticVisit.test.ts
   - resources/js/Composables/__tests__/useCollectionSource.test.ts
   - resources/js/Search/admin/Composables/__tests__/useAdminCollectionSearch.pages.test.ts
@@ -113,10 +115,10 @@ Viešuose naujienų, renginių, posėdžių ir dokumentų sąrašuose atverk **R
 arba tarpo klavišu. **Esc** užveria meniu ir grąžina žymeklį į mygtuką. Kalendoriaus mėnesio
 ir metų laukų bei dialogų uždarymo mygtukų pavadinimai ekrano skaitytuvui pateikiami sąsajos kalba.
 
-Darbo sritį gali pakeisti viršutinės juostos meniu. Pasirinktos srities skiltys pasiekiamos skirtukuose. Darbo srities pasirinkimas yra tokio pat aukščio kaip paieškos laukas. Jutikliniame ekrane mygtukas lieka didesnis, kad būtų patogu paspausti.
+Darbo sritį gali pakeisti viršutinės juostos meniu. Pasirinktos srities skiltys pasiekiamos skirtukuose. Darbo srities pasirinkimas yra tokio pat aukščio kaip paieškos laukas. Jutikliniame ekrane mygtukas lieka didesnis, kad būtų patogu paspausti. Galintiems matyti padalinių atstovavimo rodiklius (pvz., studentų atstovų koordinatoriams), po darbo sritimi **ViSAK** šiame meniu rodoma tiesioginė nuoroda į **Padalinius**.
 
 Skilčių piktogramos nusako jų paskirtį: Wiki žymi knyga, tau skirtus straipsnius – knyga su varnele,
-Mano kelią – maršrutas, atstovus – žmonės. Tos pačios piktogramos naudojamos telefono meniu ir skilčių nuorodose.
+Mokymosi kelią – maršrutas, atstovus – žmonės. Tos pačios piktogramos naudojamos telefono meniu ir skilčių nuorodose.
 
 Slenkant puslapį, viršutinė juosta lieka matoma viršuje, kad navigacija ir formos veiksmai visada būtų pasiekiami.
 
@@ -184,7 +186,9 @@ Nario ir problemos atsakingo asmens paieškos rezultatai pateikiami tokiomis pa�
 kaip bendra paieška. Institucijų paieška veiksmų lange išlaiko pasirinkimo korteles, o sutapę
 žodžiai pavadinime ar aprašyme paryškinami.
 
-Kai forma prašo susieti kitą įrašą, pasirinkimo lange galima ieškoti, filtruoti ir peržiūrėti radinį prieš jį pridedant. Pažymėti įrašai patvirtinami lango apačioje; jei laukas neprivalomas, pasirinkimą galima išvalyti. Telefone peržiūrėjus radinį mygtuku „Atgal į sąrašą“ grįžtama prie rezultatų. Nepasiekiamą išteklių galima peržiūrėti, bet negalima pasirinkti.
+Kai forma prašo susieti kitą įrašą, pasirinkimo lange galima ieškoti, filtruoti ir peržiūrėti radinį prieš jį pridedant. Pasirinkimo lange naudojama ta pati paieškos eilutė, **Filtrai**, aktyvių filtrų žymos ir rikiavimo sąrašas kaip sąrašų puslapiuose; kol ieškoma, paieškos lauke sukasi indikatorius, o prie metų rodomas rezultatų skaičius. Pažymėti įrašai patvirtinami lango apačioje; jei laukas neprivalomas, pasirinkimą galima išvalyti. Telefone peržiūrėjus radinį mygtuku „Atgal į sąrašą“ grįžtama prie rezultatų. Nepasiekiamą išteklių galima peržiūrėti, bet negalima pasirinkti.
+
+Formų nustatymai, kurie įsigalioja tik išsaugojus formą (pvz., ar rodyti naujieną pagrindiniame puslapyje), pažymimi varnelėmis. Jungikliai paliekami tik ten, kur pakeitimas įrašomas iš karto.
 
 Kuriant narį ar pareigybę, perspėjimas apie galimą dublikatą parodo sutapimus ir galimus veiksmus. Tai patarimas: sutampantys vardai savaime neuždraudžia išsaugoti įrašo. Atverti ar sujungti kitą įrašą siūloma tik tada, kai turi teisę jį tvarkyti.
 
@@ -235,7 +239,7 @@ Turinio ir konfigūracijos įrašai (naujienos, puslapiai, baneriai, kalendoriau
 Atvėrus svetainės nuorodą be kalbos kodo, ji nukreipia į pasirinktos kalbos puslapį. Nuorodoje nurodyti filtrai, paieškos tekstas ir puslapio numeris išsaugomi.
 
 VU SA platforma yra dvikalbė (lietuvių ir anglų k.):
-- **Formose su verčiamais laukais** kalbas perjungi LT ir EN valdikliu. Privalomos kalbos ir laukai priklauso nuo įrašo rūšies – vadovaujamasi forma bei jos gidu.
+- **Formose su verčiamais laukais** kalbas perjungi LT ir EN valdikliu – tiek puslapio formose, tiek šoniniuose languose (pvz., žymų, kategorijų ar registracijos formos laukų). Jei verčiamas tik vienas laukas (pvz., posėdžio aprašymas), jungiklis rodomas šalia to lauko pavadinimo. Taškas ant kalbos mygtuko rodo, kad toje kalboje trūksta teksto, o nepavykus išsaugoti atveriama kalba su klaida. Privalomos kalbos ir laukai priklauso nuo įrašo rūšies – vadovaujamasi forma bei jos gidu.
   Kalba perjungiama visai formai, todėl prie laukų pavadinimų kalba nerašoma. Privalomi laukai pažymėti žvaigždute (*), o formos pradžioje esanti pastaba primena, kad kitus galima praleisti.
 - **Verčiamų laukų peržiūroje** rodoma pasirinkta kalba; trūkstamas vertimas gali būti pakeičiamas atsargine kalba. Puslapiai ir naujienos turi [atskirus susietus įrašus kiekvienai kalbai](/svetaine/puslapiai#kalbu-versijos), todėl jų vertimas savaime nesukuriamas.
 

@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { useForm } from '@inertiajs/vue3';
 
+import { stubSheetForm } from '@/tests/stubs';
+
 import FormFieldForm from '../FormFieldForm.vue';
 
 const real = await vi.importActual<{ useForm: typeof useForm }>('@inertiajs/vue3');
@@ -10,6 +12,7 @@ const wrappers: ReturnType<typeof mount>[] = [];
 function createWrapper(overrides = {}, hasRegistrations = false) {
   const wrapper = mount(FormFieldForm, {
     props: {
+      open: true,
       formField: {
         id: 'new-1', type: 'string', subtype: null, label: { lt: 'Klausimas', en: 'Question' },
         description: { lt: '', en: '' }, options: [], is_required: false,
@@ -19,7 +22,12 @@ function createWrapper(overrides = {}, hasRegistrations = false) {
       hasRegistrations,
       fieldModels: [{ value: 'tenant', label: 'Padaliniai' }, { value: 'institution', label: 'Institucijos' }],
     },
-    global: { stubs: { MultiLocaleTiptapFormItem: { template: '<div />' } } },
+    global: {
+      stubs: {
+        SheetForm: stubSheetForm,
+        TiptapEditor: { props: ['modelValue'], template: '<textarea data-testid="description" :value="modelValue" />' },
+      },
+    },
   });
   wrappers.push(wrapper);
   return wrapper;
@@ -35,12 +43,12 @@ describe('form field native selects', () => {
   it('edits the field type and nullable subtype through native controls', async () => {
     const wrapper = createWrapper();
     await wrapper.get('select#subtype').setValue('email');
-    const submit = wrapper.findAll('button').find(button => button.text().includes('Pateikti'))!;
-    await submit.trigger('click');
-    expect(wrapper.emitted('submit')?.[0][0]).toMatchObject({ type: 'string', subtype: 'email' });
+    const submit = wrapper.get('form');
+    await submit.trigger('submit');
+    expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({ type: 'string', subtype: 'email' });
     await wrapper.get('select#subtype').setValue('');
-    await submit.trigger('click');
-    expect(wrapper.emitted('submit')?.[1][0]).toMatchObject({ subtype: null });
+    await submit.trigger('submit');
+    expect(wrapper.emitted('submit')?.[1]?.[0]).toMatchObject({ subtype: null });
     await wrapper.get('select#type').setValue('number');
     await flushPromises();
     expect(wrapper.find('select#subtype').exists()).toBe(false);
@@ -50,9 +58,9 @@ describe('form field native selects', () => {
     const wrapper = createWrapper({ type: 'enum', use_model_options: true });
     await wrapper.find('button[aria-expanded]').trigger('click');
     await wrapper.get('select#option_source').setValue('institution');
-    const submit = wrapper.findAll('button').find(button => button.text().includes('Pateikti'))!;
-    await submit.trigger('click');
-    expect(wrapper.emitted('submit')?.[0][0]).toMatchObject({ option_source: 'institution' });
+    const submit = wrapper.get('form');
+    await submit.trigger('submit');
+    expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({ option_source: 'institution' });
   });
 
   it('saves checkbox values and associates their labels', async () => {
@@ -63,14 +71,31 @@ describe('form field native selects', () => {
     expect(wrapper.get('label[for="use_model_options"]').exists()).toBe(true);
     expect(wrapper.get('label[for="is_required"]').exists()).toBe(true);
 
-    const submit = wrapper.findAll('button').find(button => button.text().includes('Pateikti'))!;
-    await submit.trigger('click');
-    expect(wrapper.emitted('submit')?.[0][0]).toMatchObject({ use_model_options: true, is_required: true });
+    const submit = wrapper.get('form');
+    await submit.trigger('submit');
+    expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({ use_model_options: true, is_required: true });
   });
 
   it('keeps field types locked once registrations exist', () => {
     const wrapper = createWrapper({}, true);
     expect(wrapper.get('select#type').attributes('disabled')).toBeDefined();
     expect(wrapper.get('select#subtype').attributes('disabled')).toBeDefined();
+  });
+
+  it('edits every translatable text in the language the sheet switch shows', async () => {
+    const wrapper = createWrapper({ type: 'enum', options: [{ value: 'a', label: { lt: 'Taip', en: '' } }], placeholder: null });
+
+    await wrapper.get('[data-testid="form-locale-en"]').trigger('click');
+    await wrapper.get('#form-field-label').setValue('Question?');
+    await wrapper.get('#placeholder').setValue('Type here');
+    const optionLabel = wrapper.findAll('input').find(input => (input.element as HTMLInputElement).value === '' && !input.attributes('id'))!;
+    await optionLabel.setValue('Yes');
+    await wrapper.get('form').trigger('submit');
+
+    expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({
+      label: { lt: 'Klausimas', en: 'Question?' },
+      placeholder: { lt: '', en: 'Type here' },
+      options: [{ value: 'a', label: { lt: 'Taip', en: 'Yes' } }],
+    });
   });
 });

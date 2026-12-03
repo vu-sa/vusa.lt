@@ -64,8 +64,9 @@ class InstitutionController extends AdminController
                 'tenantIds' => $this->authorizer->tenants(request()->user(), 'institutions.update.padalinys')->pluck('id')->values(),
             ],
             'deletedCount' => $this->scopedTrashedCount(Institution::query(), 'tenant', 'institutions.read.padalinys'),
-            // Following is per user, so the index cannot carry it; the page filters Typesense by these ids.
+            // Following and own institutions are per user, so the index cannot carry them; the page filters Typesense by these ids.
             'followedInstitutionIds' => $request->user()->followedInstitutions()->pluck('institutions.id')->map(fn ($id): string => (string) $id)->values(),
+            'ownInstitutionIds' => GetInstitutionIdsUserServes::execute($request->user()),
             'defaultTenantShortnames' => GetUserTenantShortnames::execute($request->user()),
             // Compared with each row's type_ids to offer "Sekti" (InstitutionPolicy::follow).
             'publicMeetingTypeIds' => app(MeetingSettings::class)->getPublicMeetingInstitutionTypeIds()->values(),

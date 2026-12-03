@@ -368,7 +368,7 @@ const getInstitutionStatus = (institution: App.Entities.Institution) => {
     return { needsAttention: true, reason: 'no_duties', label: $t('Nėra pareigybių') };
   }
 
-  const emptyDuties = duties.filter(d => !d.current_users?.length);
+  const emptyDuties = duties.filter(d => !d.current_or_upcoming_users?.length);
   if (emptyDuties.length > 0) {
     return { needsAttention: true, reason: 'empty_duties', label: `${$t('Tuščių pareigybių: ')}${emptyDuties.length}` };
   }
@@ -383,7 +383,7 @@ const getLongStayingUsersCount = (institution: App.Entities.Institution): number
 
   let count = 0;
   for (const duty of duties) {
-    for (const user of duty.current_users || []) {
+    for (const user of duty.current_or_upcoming_users || []) {
       const { pivot } = user;
       if (pivot?.start_date) {
         const startDate = new Date(pivot.start_date);

@@ -4,6 +4,8 @@ use App\Enums\InstitutionScope;
 use App\Models\Institution;
 use App\Models\InstitutionType;
 use App\Services\InstitutionScopeResolver;
+use App\Services\RepStatisticsScope;
+use App\Settings\RepMetricSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -85,7 +87,7 @@ test('national and international bodies count as external, vusa does not', funct
         ->and(InstitutionScope::Vusa->isInternal())->toBeTrue();
 });
 
-test('the SQL scope filter keeps exactly the institutions forInstitution() puts in the asked scopes', function (): void {
+test('the SQL scope filter keeps exactly the institutions whose candidate scopes include an asked one', function (): void {
     $vu = InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create();
     $vusa = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
     $national = InstitutionType::factory()->withGovernanceScope(InstitutionScope::National)->create();
@@ -94,21 +96,44 @@ test('the SQL scope filter keeps exactly the institutions forInstitution() puts 
         'vusa' => Institution::factory()->create(),
         'mixed' => Institution::factory()->create(),
         'national' => Institution::factory()->create(),
+        'national_and_vu' => Institution::factory()->create(),
         'untyped' => Institution::factory()->create(),
     ];
     $institutions['vu']->types()->attach($vu);
     $institutions['vusa']->types()->attach($vusa);
     $institutions['mixed']->types()->attach([$vusa->id, $vu->id]);
     $institutions['national']->types()->attach($national);
+    $institutions['national_and_vu']->types()->attach([$national->id, $vu->id]);
     scopeResolver()->flush();
 
-    foreach ([[InstitutionScope::University], [InstitutionScope::Vusa], [InstitutionScope::National, InstitutionScope::Vusa]] as $scopes) {
+    foreach ([[InstitutionScope::University], [InstitutionScope::National], [InstitutionScope::Vusa], [InstitutionScope::National, InstitutionScope::Vusa]] as $scopes) {
         $expected = collect($institutions)
-            ->filter(fn (Institution $institution) => in_array(scopeResolver()->forInstitution($institution->fresh()), $scopes, true))
+            ->filter(fn (Institution $institution) => array_intersect(
+                array_map(fn (InstitutionScope $scope) => $scope->value, scopeResolver()->candidateScopes($institution->fresh())),
+                array_map(fn (InstitutionScope $scope) => $scope->value, $scopes),
+            ) !== [])
             ->map->id->sort()->values()->all();
 
         $query = Institution::query()->whereKey(collect($institutions)->map->id->all());
 
         expect(scopeResolver()->constrainToScopes($query, $scopes)->pluck('id')->sort()->values()->all())->toBe($expected);
     }
+});
+
+test('an institution with two external types tracks periodicity when either scope is counted, as the SQL scope does', function (): void {
+    $national = InstitutionType::factory()->withGovernanceScope(InstitutionScope::National)->create();
+    $vu = InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create();
+    $institution = Institution::factory()->create(['is_active' => true]);
+    $institution->types()->attach([$national->id, $vu->id]);
+    scopeResolver()->flush();
+
+    foreach ([[InstitutionScope::University], [InstitutionScope::National]] as $counted) {
+        app(RepMetricSettings::class)->counted_institution_scopes = array_map(fn (InstitutionScope $scope) => $scope->value, $counted);
+
+        expect(RepStatisticsScope::tracksPeriodicity($institution->fresh()))->toBeTrue();
+    }
+
+    app(RepMetricSettings::class)->counted_institution_scopes = [InstitutionScope::Vusa->value];
+
+    expect(RepStatisticsScope::tracksPeriodicity($institution->fresh()))->toBeFalse();
 });

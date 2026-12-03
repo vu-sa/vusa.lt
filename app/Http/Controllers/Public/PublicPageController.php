@@ -467,7 +467,13 @@ class PublicPageController extends PublicController
             ->select('id', 'name')
             ->orderBy('sort_order')
             ->get()
-            ->toArray();
+            // The index stores the Lithuanian name (Calendar::toSearchableArray), so that is what filters match.
+            ->map(fn (EventType $eventType): array => [
+                'id' => $eventType->id,
+                'name' => $eventType->name,
+                'value' => $eventType->getTranslation('name', 'lt'),
+            ])
+            ->all();
 
         $tenants = Tenant::query()
             ->whereHas('calendar', function ($query): void {

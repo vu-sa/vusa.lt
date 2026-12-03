@@ -28,6 +28,7 @@ use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\ContactPresentationService;
 use App\Services\Duties\DutyAssignmentService;
+use App\Services\Duties\DutyUserWizardPresenter;
 use App\Services\DutyAccessService;
 use App\Services\DutyPanelPresenter;
 use App\Services\DutyPresenter;
@@ -42,6 +43,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -367,7 +369,8 @@ class DutyController extends AdminController
     public function updateUsersWizard(Request $request)
     {
         $actor = $request->user();
-        $currentUsersLoad = ['current_users' => function ($q): void {
+        // Upcoming holders already take a quota seat (notEnded), so the wizard lists them too.
+        $currentUsersLoad = ['current_or_upcoming_users' => function ($q): void {
             $q->select('users.id', 'name', 'email', 'profile_photo_path')
                 ->withPivot('start_date', 'end_date');
         }];
@@ -389,7 +392,7 @@ class DutyController extends AdminController
         if ($adminReadTenantIds->isNotEmpty()) {
             // For cross-tenant duties the acting tenant only assigns *into*, show
             // only the reps explicitly assigned for the acting tenant (by tenant_id column).
-            $tenantScopedCurrentUsers = ['current_users' => function ($q) use ($adminReadTenantIds): void {
+            $tenantScopedCurrentUsers = ['current_or_upcoming_users' => function ($q) use ($adminReadTenantIds): void {
                 $q->select('users.id', 'name', 'email', 'profile_photo_path')
                     ->wherePivotIn('tenant_id', $adminReadTenantIds->all())
                     ->withPivot('start_date', 'end_date', 'tenant_id');
@@ -427,6 +430,7 @@ class DutyController extends AdminController
             // Data for inline institution creation (small datasets, load immediately)
             'assignableTenants' => $assignableTenants,
             'institutionTypes' => $institutionTypes,
+            'assignmentQuotas' => fn () => DutyUserWizardPresenter::assignmentQuotas($institutions, $actor, $this->authorizer),
             // Lazy loaded data - only fetched when explicitly requested via router.reload({ only: [...] })
             // Step 3 searches users through api.v1.admin.users.search rather than
             // receiving them as a prop — this used to ship every user in the system,
@@ -485,6 +489,11 @@ class DutyController extends AdminController
                     $currentTerms = $this->assignments->manualTerms($duty->id, $userId, $actingTenantId)->notEnded();
 
                     if ($change['action'] === 'remove') {
+                        // An ex officio seat follows its root duty; ending nothing must not report success.
+                        if (! (clone $currentTerms)->exists()) {
+                            throw ValidationException::withMessages(["user_changes.$index.user_id" => __('dutiables.assign.no_manual_term')]);
+                        }
+
                         $this->assignments->endTerms($currentTerms, $attributes['end_date'], $dateAttribute);
 
                         continue;

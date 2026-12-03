@@ -28,7 +28,7 @@ Sritis rodoma **visiems** naudotojams.
 | Apžvalga | `/mano` | Visi |
 | Užduotys | `/mano/tasks` | Visi – tik savo užduotis |
 | Pranešimai (varpelis) | `/mano/notifications` | Visi – tik savo pranešimus |
-| [Mano kelias](/mano/kelias) | `/mano/learning` | Visi |
+| [Mokymosi kelias](/mano/kelias) | `/mano/learning` | Visi |
 
 <DocScreenshot name="admin-home" alt="Mano VU SA pradžia: tavo užduotys, greiti veiksmai ir artimiausi posėdžiai" caption="Virš tavo užduočių ir artimiausių posėdžių matyti nuotraukos juosta su data ir pasisveikinimu." href="/mano" />
 

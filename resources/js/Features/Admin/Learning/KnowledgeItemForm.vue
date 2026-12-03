@@ -108,8 +108,8 @@
         </FormFieldWrapper>
       </FormPanel>
       <FormPanel :title="$t('learning_library.sections.visibility')" :icon="Eye" flush>
-        <FormToggleRow id="step-is-active" v-model="form.is_active" :label="$t('learning_library.fields.is_active')" :hint="$t('learning_library.fields.knowledge_is_active_hint')" data-testid="step-is-active" />
-        <FormToggleRow id="article-counts-in-progress" v-model="form.counts_in_progress" :label="$t('learning_library.fields.counts_in_progress')" :hint="$t('learning_library.fields.counts_in_progress_hint')" data-testid="article-counts-in-progress" />
+        <FormCheckboxRow id="step-is-active" v-model="form.is_active" :label="$t('learning_library.fields.is_active')" :hint="$t('learning_library.fields.knowledge_is_active_hint')" data-testid="step-is-active" />
+        <FormCheckboxRow id="article-counts-in-progress" v-model="form.counts_in_progress" :label="$t('learning_library.fields.counts_in_progress')" :hint="$t('learning_library.fields.counts_in_progress_hint')" data-testid="article-counts-in-progress" />
       </FormPanel>
     </template>
 
@@ -140,7 +140,7 @@ import { computed, ref, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { ConfirmDialog, FormPanel, FormSegmentedControl, FormToggleRow } from '@/Components/Patterns';
+import { ConfirmDialog, FormCheckboxRow, FormPanel, FormSegmentedControl } from '@/Components/Patterns';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';

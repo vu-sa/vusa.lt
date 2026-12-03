@@ -8,6 +8,9 @@
     :description="$t('Renginių tipai padeda grupuoti renginius pagal jų pobūdį.')"
     :processing="form.processing"
     :dirty="form.isDirty"
+    v-model:locale="locale"
+    :available-locales="['lt', 'en']"
+    :missing-locale-counts
     @cancel="reset"
     @submit="submit"
   >
@@ -15,9 +18,9 @@
       id="event-type-name"
       :label="$t('forms.fields.title')"
       required
-      :error="form.errors.name || form.errors['name.lt']"
+      :error="form.errors[`name.${locale}`] ?? form.errors.name"
     >
-      <MultiLocaleInput id="event-type-name" v-model:input="form.name" />
+      <Input id="event-type-name" v-model="form.name[locale]" :class="fieldSurfaceClass" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -26,27 +29,15 @@
       required
       :error="form.errors.slug"
     >
-      <Input id="event-type-slug" v-model="form.slug" placeholder="Pvz: mokymai" />
+      <Input id="event-type-slug" v-model="form.slug" placeholder="Pvz: mokymai" :class="fieldSurfaceClass" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
       id="event-type-description"
       :label="$t('forms.fields.description')"
-      :error="form.errors.description"
+      :error="form.errors[`description.${locale}`] ?? form.errors.description"
     >
-      <MultiLocaleInput
-        id="event-type-description"
-        v-model:input="form.description"
-        input-type="textarea"
-      />
-    </FormFieldWrapper>
-
-    <FormFieldWrapper
-      id="event-type-sort-order"
-      :label="$t('forms.fields.sort_order')"
-      :error="form.errors.sort_order"
-    >
-      <Input id="event-type-sort-order" v-model.number="form.sort_order" type="number" min="0" />
+      <Textarea id="event-type-description" v-model="form.description[locale]" rows="3" :class="fieldSurfaceClass" />
     </FormFieldWrapper>
 
     <div class="space-y-2 pt-2">
@@ -69,11 +60,12 @@
 
 <script setup lang="ts">
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import { Checkbox } from '@/Components/ui/checkbox';
+import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
+import { Textarea } from '@/Components/ui/textarea';
 import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';
 
 interface EventTypeInput {
@@ -83,7 +75,7 @@ interface EventTypeInput {
   name: { lt: string; en: string };
   slug: string;
   description: { lt: string; en: string } | null;
-  sort_order: number;
+  sort_order?: number;
   is_active: number | boolean;
 }
 
@@ -92,7 +84,6 @@ interface EventTypeFormData {
   name: { lt: string; en: string };
   slug: string;
   description: { lt: string; en: string };
-  sort_order: number;
   is_active: number;
 }
 
@@ -106,7 +97,7 @@ const emit = defineEmits<{
   'saved': [];
 }>();
 
-const { open, form, reset, submit } = useSheetCrudForm<EventTypeFormData, EventTypeInput>({
+const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudForm<EventTypeFormData, EventTypeInput>({
   open: () => props.open,
   onUpdateOpen: value => emit('update:open', value),
   onSaved: () => emit('saved'),
@@ -115,7 +106,6 @@ const { open, form, reset, submit } = useSheetCrudForm<EventTypeFormData, EventT
     name: { lt: '', en: '' },
     slug: '',
     description: { lt: '', en: '' },
-    sort_order: 0,
     is_active: 1,
   }),
   fromRecord: raw => ({
@@ -123,9 +113,9 @@ const { open, form, reset, submit } = useSheetCrudForm<EventTypeFormData, EventT
     name: typeof raw.name === 'object' && raw.name ? raw.name : { lt: String(raw.name ?? ''), en: '' },
     slug: raw.slug ?? '',
     description: typeof raw.description === 'object' && raw.description ? raw.description : { lt: String(raw.description ?? ''), en: '' },
-    sort_order: raw.sort_order ?? 0,
     is_active: raw.is_active ? 1 : 0,
   }),
+  translatableFields: ['name', 'description'],
   storeUrl: () => route('eventTypes.store'),
   updateUrl: id => route('eventTypes.update', id),
 });

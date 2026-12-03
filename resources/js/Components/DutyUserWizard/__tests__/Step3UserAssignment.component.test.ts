@@ -1,6 +1,6 @@
 import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
-import { reactive, nextTick } from 'vue';
+import { reactive, nextTick, computed, ref } from 'vue';
 
 import Step3UserAssignment from '@/Components/DutyUserWizard/Step3UserAssignment.vue';
 import { commonStubs } from '@/tests/stubs';
@@ -24,6 +24,7 @@ const apiMock = {
 };
 
 vi.mock('@/Composables/useApi', () => ({
+  apiRequest: vi.fn(() => Promise.resolve({ data: [] })),
   useApi: vi.fn((url: { value: string }) => ({
     data: apiMock.data,
     isFetching: apiMock.isFetching,
@@ -57,7 +58,7 @@ const makeWizard = (overrides: Record<string, unknown> = {}) => {
     duty: {
       id: 'duty-1',
       name: 'Studentų atstovas',
-      current_users: [],
+      current_or_upcoming_users: [],
       places_to_occupy: 3,
     },
     userChanges: [],
@@ -70,30 +71,57 @@ const makeWizard = (overrides: Record<string, unknown> = {}) => {
 
   return {
     state,
-    hasChanges: false,
+    hasChanges: ref(false),
+    projectedUserCount: ref(0),
+    currentUsers: computed(() => state.duty.current_or_upcoming_users),
+    holderFacts: ref(new Map<string, { startDate: string | null; exOfficioOnly: boolean }>()),
+    quota: ref<{ limit: number | null }>(),
+    quotaReached: ref(false),
+    quotaExceeded: ref(false),
+    setCadences: vi.fn(),
     addUserToAdd: vi.fn(),
     addUserToRemove: vi.fn(),
     removeUserChange: vi.fn(),
     updateUserChange: vi.fn(),
     addNewUserToCreate: vi.fn(),
     removeNewUserToCreate: vi.fn(),
-    setAllAddedUsersStartDate: vi.fn(),
-    setAllAddedUsersEndDate: vi.fn(),
-    setAllRemovedUsersEndDate: vi.fn(),
   };
 };
 
-const mountStep = (wizard = makeWizard()) =>
-  mount(Step3UserAssignment, {
+const mountStep = async (wizard = makeWizard()) => {
+  const wrapper = mount(Step3UserAssignment, {
     global: {
       provide: { dutyUserWizard: wizard },
       stubs: { ...commonStubs },
     },
   });
+  await flushPromises();
+  return wrapper;
+};
 
 describe('Step3UserAssignment.vue', () => {
-  it.each([null, undefined])('hides the seat count for an unset reference of %s', (places) => {
-    const wrapper = mountStep(makeWizard({ duty: { id: 'duty-1', name: 'Duty', places_to_occupy: places, current_users: [] } }));
+  it('says when an upcoming holder starts, and offers no removal for an ex officio seat', async () => {
+    const wizard = makeWizard({
+      duty: {
+        id: 'duty-1',
+        name: 'Duty',
+        places_to_occupy: 3,
+        current_or_upcoming_users: [{ id: 'next', name: 'Būsimas Narys' }, { id: 'auto', name: 'Ex Officio Narys' }],
+      },
+    });
+    wizard.holderFacts.value = new Map([
+      ['next', { startDate: '2999-09-01', exOfficioOnly: false }],
+      ['auto', { startDate: '2020-09-01', exOfficioOnly: true }],
+    ]);
+    const wrapper = await mountStep(wizard);
+    const rows = wrapper.findAll('[data-slot="holder-upcoming"], [data-slot="holder-ex-officio"]');
+
+    expect(rows.map(row => row.attributes('data-slot'))).toEqual(['holder-upcoming', 'holder-ex-officio']);
+    expect(wrapper.findAll('button[title="Pašalinti narį"]')).toHaveLength(1);
+  });
+
+  it.each([null, undefined])('hides the seat count for an unset reference of %s', async (places) => {
+    const wrapper = await mountStep(makeWizard({ duty: { id: 'duty-1', name: 'Duty', places_to_occupy: places, current_or_upcoming_users: [] } }));
     expect(wrapper.text()).not.toContain('Vietų skaičius');
     expect(wrapper.find('[data-testid="wizard-seat-count"]').exists()).toBe(false);
     expect(wrapper.text()).toContain('Dabartiniai nariai');
@@ -101,20 +129,43 @@ describe('Step3UserAssignment.vue', () => {
 
   it('shows the configured seat count independently of members and reacts to duty changes', async () => {
     const wizard = makeWizard();
-    const wrapper = mountStep(wizard);
+    const wrapper = await mountStep(wizard);
     expect(wrapper.get('[data-testid="wizard-seat-count"]').text()).toBe('3');
     wizard.state.duty = { ...wizard.state.duty, places_to_occupy: null };
     await nextTick();
     expect(wrapper.text()).not.toContain('Vietų skaičius');
   });
 
-  it('keeps an external tenant quota visible without an informational count', () => {
-    const wrapper = mountStep(makeWizard({
-      duty: { id: 'duty-1', name: 'Duty', places_to_occupy: null, current_users: [], assignable_tenants: [{ pivot: { quota: 2 } }] },
-    }));
+  it('keeps an external tenant quota visible without an informational count', async () => {
+    const wizard = makeWizard({
+      duty: { id: 'duty-1', name: 'Duty', places_to_occupy: null, current_or_upcoming_users: [] },
+    });
+    wizard.quota.value = { limit: 2 };
+    const wrapper = await mountStep(wizard);
+
     expect(wrapper.text()).not.toContain('Vietų skaičius');
     expect(wrapper.text()).toContain('forms.fields.tenant_quota');
     expect(wrapper.text()).toContain('2');
+  });
+
+  it('hides add controls at quota and keeps pending members editable', async () => {
+    const wizard = makeWizard({
+      userChanges: [{ userId: 'draft', userName: 'Tomas', action: 'add', startDate: '2026-09-01', endDate: '2027-08-31' }],
+    });
+    wizard.quota.value = { limit: 1 };
+    wizard.quotaReached.value = true;
+    const wrapper = await mountStep(wizard);
+
+    expect(wrapper.text()).toContain('Pasiekta padalinio kvota');
+    expect(wrapper.text()).not.toContain('Pridėti narius');
+    expect(wrapper.text()).not.toContain('Datos nustatymai');
+    expect(wrapper.find('input[placeholder*="el. pašt"]').exists()).toBe(false);
+    expect(wrapper.get('#add-end-draft').element).toHaveProperty('value', '2027-08-31');
+
+    wizard.quotaReached.value = false;
+    await nextTick();
+    expect(wrapper.text()).toContain('Pridėti narius');
+    expect(wrapper.find('input[placeholder*="el. pašt"]').exists()).toBe(true);
   });
 
   beforeEach(() => {
@@ -124,15 +175,15 @@ describe('Step3UserAssignment.vue', () => {
     apiMock.lastUrl = '';
   });
 
-  it('renders the assignment UI once step data has loaded', () => {
-    const wrapper = mountStep();
+  it('renders the assignment UI once step data has loaded', async () => {
+    const wrapper = await mountStep();
 
     expect(wrapper.find('input[placeholder]').exists()).toBe(true);
     expect(wrapper.text()).not.toContain('Kraunami duomenys...');
   });
 
-  it('shows the loading state while lazy step data is in flight', () => {
-    const wrapper = mountStep(makeWizard({
+  it('shows the loading state while lazy step data is in flight', async () => {
+    const wrapper = await mountStep(makeWizard({
       loading: { submission: false, institutions: false, duties: false, stepData: true },
     }));
 
@@ -141,7 +192,7 @@ describe('Step3UserAssignment.vue', () => {
 
   it('does not query the server until the term is long enough', async () => {
     vi.useFakeTimers();
-    const wrapper = mountStep();
+    const wrapper = await mountStep();
 
     const input = wrapper.findAll('input').find(i => i.attributes('placeholder')?.includes('el. pašt'));
     await input!.setValue('a');
@@ -156,7 +207,7 @@ describe('Step3UserAssignment.vue', () => {
     // this picker to the admin's own tenant is what drives them to create a second
     // account for a person who already exists elsewhere.
     vi.useFakeTimers();
-    const wrapper = mountStep();
+    const wrapper = await mountStep();
 
     const input = wrapper.findAll('input').find(i => i.attributes('placeholder')?.includes('el. pašt'));
     await input!.setValue('Jonas');
@@ -172,7 +223,7 @@ describe('Step3UserAssignment.vue', () => {
       { id: 'user-3', name: 'Jonas Jonaitis', email: 'j***@stud.vu.lt', duties_count: 2, tenants: ['VU SA MIF'] },
     ];
 
-    const wrapper = mountStep();
+    const wrapper = await mountStep();
     const input = wrapper.findAll('input').find(i => i.attributes('placeholder')?.includes('el. pašt'));
     await input!.trigger('focus');
     await input!.setValue('Jonas');
@@ -191,11 +242,11 @@ describe('Step3UserAssignment.vue', () => {
       duty: {
         id: 'duty-1',
         name: 'Studentų atstovas',
-        current_users: [{ id: 'user-1', name: 'Jau Narys' }],
+        current_or_upcoming_users: [{ id: 'user-1', name: 'Jau Narys' }],
         places_to_occupy: 3,
       },
     });
-    const wrapper = mountStep(wizard);
+    const wrapper = await mountStep(wizard);
 
     const input = wrapper.findAll('input').find(i => i.attributes('placeholder')?.includes('el. pašt'));
     // The dropdown only opens on focus, and only once the term is long enough.

@@ -17,7 +17,10 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const typesense = vi.hoisted(() => ({
   baseFilterBy: undefined as unknown,
+  defaultFilters: undefined as Record<string, string[]> | undefined,
   rows: [] as Record<string, unknown>[],
+  filters: {} as Record<string, unknown>,
+  setFilter: vi.fn(),
   scope: { isSuperAdmin: false, tenantIds: [1], institutionIds: [] as string[] },
 }));
 const subscription = vi.hoisted(() => ({ setFollowedMany: vi.fn(), toggleFollow: vi.fn() }));
@@ -27,13 +30,16 @@ vi.mock('@/Composables/useCollectionSource', () => ({
   isTrashView: () => trash.active,
   useTrashCollectionSource: () => {
     const items = ref(typesense.rows);
-    trash.refresh.mockImplementation(() => { items.value = []; });
+    trash.refresh.mockImplementation(() => {
+      items.value = [];
+    });
     return { items, refresh: trash.refresh };
   },
-  useTypesenseCollectionSource: (options: { baseFilterBy?: unknown }) => {
+  useTypesenseCollectionSource: (options: { baseFilterBy?: unknown; defaultFilters?: Record<string, string[]> }) => {
     typesense.baseFilterBy = options.baseFilterBy;
+    typesense.defaultFilters = options.defaultFilters;
 
-    return { items: ref(typesense.rows), accessScope: ref(typesense.scope) };
+    return { items: ref(typesense.rows), accessScope: ref(typesense.scope), filters: ref(typesense.filters), setFilter: typesense.setFilter };
   },
 }));
 
@@ -55,8 +61,8 @@ const CollectionPageStub = {
   `,
 };
 
-const mountPage = (followedInstitutionIds: string[] = ['i1']) => mount(IndexInstitution, {
-  props: { deletedCount: 0, followedInstitutionIds, defaultTenantShortnames: [], publicMeetingTypeIds: [7] },
+const mountPage = (followedInstitutionIds: string[] = ['i1'], ownInstitutionIds: string[] = [], defaultTenantShortnames: string[] = []) => mount(IndexInstitution, {
+  props: { deletedCount: 0, followedInstitutionIds, ownInstitutionIds, defaultTenantShortnames, publicMeetingTypeIds: [7] },
   global: { stubs: { ...commonStubs, CollectionPage: CollectionPageStub, CollectionConfirmAction: {
     props: ['dialog'],
     emits: ['confirm'],
@@ -74,6 +80,8 @@ describe('IndexInstitution following', () => {
     typesense.rows = [{ id: 'i1', name_lt: 'Senatas', tenant_id: 1 }, { id: 'i2', name_lt: 'Taryba', tenant_id: 1 }];
     subscription.setFollowedMany.mockReset().mockResolvedValue(true);
     window.history.replaceState({}, '', '/mano/institutions');
+    typesense.filters = {};
+    typesense.setFilter.mockReset();
   });
 
   it.each(['lt', 'en'])('renders institution names and types in %s in rows and table cells', (locale) => {
@@ -147,6 +155,52 @@ describe('IndexInstitution following', () => {
     expect(baseFilter()).toBe('id:=[__none__]');
   });
 
+  it('narrows Typesense to the user own institutions when "?mine=1" is active and skips default tenant filters', async () => {
+    window.history.replaceState({}, '', '/mano/institutions?mine=1');
+    const wrapper = mountPage(['i3'], ['i1', 'i2'], ['VU SA MIF']);
+
+    expect(baseFilter()).toBe('id:=[i1,i2]');
+    expect(typesense.defaultFilters).toBeUndefined();
+    expect(wrapper.findComponent(CollectionPageStub).props('quickFilters')).toEqual([
+      { id: 'mine', label: 'Mano institucijos · 2', active: true },
+      { id: 'followed', label: 'Sekamos · 1', active: false },
+    ]);
+
+    wrapper.findComponent(CollectionPageStub).vm.$emit('quickFilter', 'followed');
+    await wrapper.vm.$nextTick();
+
+    expect(baseFilter()).toBe('id:=[i3]');
+    expect(new URLSearchParams(window.location.search).get('mine')).toBeNull();
+    expect(new URLSearchParams(window.location.search).get('followed')).toBe('1');
+  });
+
+  it('drops the default unit facet when "Mano institucijos" is turned on, as a direct ?mine=1 visit does', async () => {
+    typesense.filters = { tenant_shortname: ['VU SA MIF'] };
+    const wrapper = mountPage([], ['i1'], ['VU SA MIF']);
+
+    wrapper.findComponent(CollectionPageStub).vm.$emit('quickFilter', 'mine');
+    await wrapper.vm.$nextTick();
+
+    expect(typesense.setFilter).toHaveBeenCalledWith('tenant_shortname', undefined);
+  });
+
+  it('keeps a unit facet the user picked when turning on "Mano institucijos"', async () => {
+    typesense.filters = { tenant_shortname: ['VU SA FsF'] };
+    const wrapper = mountPage([], ['i1'], ['VU SA MIF']);
+
+    wrapper.findComponent(CollectionPageStub).vm.$emit('quickFilter', 'mine');
+    await wrapper.vm.$nextTick();
+
+    expect(typesense.setFilter).not.toHaveBeenCalled();
+  });
+
+  it('matches nothing when "?mine=1" is active with no assigned institutions', () => {
+    window.history.replaceState({}, '', '/mano/institutions?mine=1');
+    mountPage([], []);
+
+    expect(baseFilter()).toBe('id:=[__none__]');
+  });
+
   it('follows only the selected rows not followed yet, in one request', async () => {
     const wrapper = mountPage(['i1']);
 
@@ -173,7 +227,10 @@ describe('IndexInstitution following', () => {
   });
 });
 
-beforeEach(() => { rowAbilityState.update = false; rowAbilityState.delete = false; });
+beforeEach(() => {
+  rowAbilityState.update = false;
+  rowAbilityState.delete = false;
+});
 
 it.each([true, false])('offers edit only for allowed live institution rows (%s)', (allowed) => {
   trash.active = false;

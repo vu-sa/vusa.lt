@@ -134,7 +134,7 @@ it('opens the section manager and bilingual editor in the built app', function (
     KnowledgeSection::factory()->count(2)->create();
     $page = loginAsAdmin($user, route('knowledgeItems.index', absolute: false), 390, 844);
     $page->click('[data-testid=manage-sections]')->assertPresent('[data-slot=managed-section]');
-    $page->click('[data-testid=create-section]')->click('[data-testid=section-locale-en]')
+    $page->click('[data-testid=create-section]')->click('[data-testid=form-locale-en]')
         ->assertPresent('[data-testid=section-title]')->assertNoJavaScriptErrors();
 });
 

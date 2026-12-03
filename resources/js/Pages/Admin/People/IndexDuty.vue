@@ -42,8 +42,17 @@
             <InflectedDutyName :name="title(item)" />
           </span>
         </CollectionPrimaryCell>
-        <p class="mt-0.5 text-xs text-muted-foreground">
-          {{ rowFacts(item).join(' · ') }}
+        <p class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+          <template v-if="item.institution?.id && item.can_view_institution">
+            <Link :href="route('institutions.show', item.institution.id)" class="hover:text-brand hover:underline" data-slot="duty-row-institution-link">
+              {{ institutionTitle(item) }}
+            </Link>
+          </template>
+          <span v-else-if="institutionTitle(item) !== '—'">{{ institutionTitle(item) }}</span>
+          <template v-for="fact in secondaryRowFacts(item)" :key="fact">
+            <span v-if="item.institution?.id || institutionTitle(item) !== '—'" aria-hidden="true">·</span>
+            <span>{{ fact }}</span>
+          </template>
         </p>
       </CollectionRow>
     </template>
@@ -58,9 +67,25 @@
           <InflectedDutyName :name="title(item)" />
         </span>
       </CollectionPrimaryCell>
-      <span v-else-if="column.key === 'institution'" class="text-muted-foreground">{{ institutionTitle(item) || '—' }} <InactiveInstitutionBadge :active="item.institution?.is_active" /></span>
+      <span v-else-if="column.key === 'institution'" class="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
+        <Link
+          v-if="item.institution?.id && item.can_view_institution"
+          :href="route('institutions.show', item.institution.id)"
+          class="truncate hover:text-brand hover:underline"
+          data-slot="duty-cell-institution-link"
+        >
+          {{ institutionTitle(item) }}
+        </Link>
+        <template v-else>{{ institutionTitle(item) || '—' }}</template>
+        <InactiveInstitutionBadge :active="item.institution?.is_active" />
+      </span>
       <span v-else-if="column.key === 'email'" class="text-muted-foreground">{{ item.email || '—' }}</span>
-      <span v-else-if="column.key === 'occupancy'" :class="!isInactive(item) && item.dutiables_count === 0 ? 'text-status-attention' : 'text-muted-foreground'">{{ isInactive(item) && item.dutiables_count === 0 ? '—' : item.dutiables_count === 0 ? $t('Neužimta') : $tChoice('Narys|Nariai|Narių', item.dutiables_count, { count: item.dutiables_count }) }}</span>
+      <span
+        v-else-if="column.key === 'occupancy'"
+        class="tabular-nums"
+        :class="!isInactive(item) && currentUsersCount(item) === 0 ? 'text-status-attention' : 'text-muted-foreground'"
+        data-slot="duty-occupancy-cell"
+      >{{ occupancyLabel(item) }}</span>
       <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
@@ -127,7 +152,7 @@ import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 
 interface Translation { lt?: string; en?: string }
-type Duty = App.Entities.Duty & { name: Translation; email?: string | null; dutiables_count: number; can_update?: boolean; can_delete?: boolean; is_active?: boolean; institution?: { id: string | number; name?: Translation; is_active?: boolean; short_name?: Translation | null } | null; types?: { id: string | number; title: Translation }[] };
+type Duty = App.Entities.Duty & { name: Translation; email?: string | null; dutiables_count: number; current_users_count?: number; can_update?: boolean; can_delete?: boolean; can_view_institution?: boolean; is_active?: boolean; institution?: { id: string | number; name?: Translation; is_active?: boolean; short_name?: Translation | null } | null; types?: { id: string | number; title: Translation }[] };
 
 const props = defineProps<{
   duties: { data: Duty[]; meta: { total: number; per_page: number; current_page: number; last_page: number } };
@@ -172,8 +197,8 @@ const source = useDatabaseCollectionSource<Duty>({
     { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)') },
     { value: 'email:asc', label: $t('Pagal el. paštą (A–Z)') },
     { value: 'email:desc', label: $t('Pagal el. paštą (Z–A)') },
-    { value: 'dutiables_count:desc', label: $t('Daugiausia narių') },
-    { value: 'dutiables_count:asc', label: $t('Mažiausiai narių') },
+    { value: 'current_users_count:desc', label: $t('Daugiausia narių') },
+    { value: 'current_users_count:asc', label: $t('Mažiausiai narių') },
     { value: 'created_at:asc', label: `${$t('Sukurta')} · ↑` },
     { value: 'created_at:desc', label: `${$t('Sukurta')} · ↓` },
     { value: 'updated_at:asc', label: `${$t('Atnaujinta')} · ↑` },
@@ -216,12 +241,18 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Pareigybė'), sortField: 'name' },
   { key: 'institution', label: $t('Institucija'), class: 'w-52' },
   { key: 'email', label: $t('El. paštas'), class: 'w-52', sortField: 'email' },
-  { key: 'occupancy', label: $t('Nariai'), class: 'w-32', sortField: 'dutiables_count' },
+  { key: 'occupancy', label: $t('Nariai'), class: 'w-32', sortField: 'current_users_count' },
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 const isInactive = (item: Duty) => item.is_active === false;
-const rowFacts = (item: Duty) => [institutionTitle(item), item.email, item.types?.map(type => titleOf(type.title)).join(', ')].filter(Boolean);
+const currentUsersCount = (item: Duty) => item.current_users_count ?? 0;
+const occupancyLabel = (item: Duty) => {
+  const count = currentUsersCount(item);
+  if (count === 0) return isInactive(item) ? '—' : $t('Neužimta');
+  return $tChoice('dutiables.members_count', count, { count: String(count) });
+};
+const secondaryRowFacts = (item: Duty): string[] => [item.email, item.types?.map(type => titleOf(type.title)).join(', ')].filter((fact): fact is string => Boolean(fact));
 const dutyKey = (duty: Duty) => String(duty.id);
 const titleOf = (value: Translation | string | null | undefined) => getTranslatedValue(value, undefined, '—');
 const title = (duty: Duty) => titleOf(duty.name);

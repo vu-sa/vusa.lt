@@ -13,6 +13,7 @@ use App\Models\Role;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\DutyPresenter;
 use App\Support\MorphMap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -181,6 +182,7 @@ describe('authorized access', function (): void {
             ->assertJsonPath($itemsPath.'.0.can_update', true)
             ->assertJsonPath($itemsPath.'.0.can_delete', true)
             ->assertJsonPath($itemsPath.'.0.dutiables_count', fn ($count): bool => is_int($count))
+            ->assertJsonPath($itemsPath.'.0.current_users_count', fn ($count): bool => is_int($count))
             ->assertJsonPath($itemsPath.'.0.tenants.0.id', $this->tenant->id)
             ->assertJsonPath($itemsPath.'.0.tenants.0.laravel_through_key', $large->json($itemsPath.'.0.institution.id'))
             ->assertJsonMissingPath($itemsPath.'.0.force_delete_blocked_reason');
@@ -189,6 +191,48 @@ describe('authorized access', function (): void {
         'page' => ['duties.index', 'props.duties.data'],
         'API' => ['api.v1.admin.duties.index', 'data.items'],
     ]);
+
+    test('index counts only active holders in current_users_count and supports sorting by it', function (): void {
+        $institution = $this->dutyManagerDuty->institution;
+        $pastOnly = Duty::factory()->for($institution)->create(['name' => ['lt' => 'Tik buvę', 'en' => 'Past only']]);
+        $occupied = Duty::factory()->for($institution)->create(['name' => ['lt' => 'Užimta dabar', 'en' => 'Occupied now']]);
+
+        $pastMember = makeUser($this->tenant);
+        $pastOnly->users()->attach($pastMember, [
+            'start_date' => today()->subYear()->toDateString(),
+            'end_date' => today()->subDay()->toDateString(),
+        ]);
+
+        foreach (range(1, 2) as $ignored) {
+            $occupied->users()->attach(makeUser($this->tenant), [
+                'start_date' => today()->subMonth()->toDateString(),
+                'end_date' => null,
+            ]);
+        }
+
+        $response = asUser($this->dutyManager)
+            ->getJson(route('api.v1.admin.duties.index', [
+                'sorting' => json_encode([['id' => 'current_users_count', 'desc' => true]]),
+                'per_page' => 50,
+            ]))
+            ->assertOk();
+
+        $items = collect($response->json('data.items'));
+        expect($items->first()['id'])->toBe($occupied->id);
+        expect($items->firstWhere('id', $occupied->id)['current_users_count'])->toBe(2);
+        expect($items->firstWhere('id', $pastOnly->id)['current_users_count'])->toBe(0);
+        expect($items->firstWhere('id', $pastOnly->id)['dutiables_count'])->toBe(1);
+    });
+
+    test('index rows link an institution only where the viewer may open it', function (): void {
+        $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->first();
+        $viewer = makeUser($this->tenant);
+        $inactive = Duty::factory()->for(Institution::factory()->for($otherTenant)->create(['is_active' => false]))->create();
+        $active = Duty::factory()->for(Institution::factory()->for($otherTenant)->create(['is_active' => true]))->create();
+
+        expect(DutyPresenter::forIndex($inactive->load('institution'), $viewer)['can_view_institution'])->toBeFalse()
+            ->and(DutyPresenter::forIndex($active->load('institution'), $viewer)['can_view_institution'])->toBeTrue();
+    });
 
     test('duty manager can create new duty', function (): void {
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);

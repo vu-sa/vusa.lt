@@ -1,8 +1,10 @@
 <?php
 
+use App\Exports\FormRegistrationsExport;
 use App\Models\FieldResponse;
 use App\Models\Form;
 use App\Models\FormField;
+use App\Models\Institution;
 use App\Models\Registration;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -305,6 +307,73 @@ describe('form creation with fields', function (): void {
             ->get(route('forms.export', $form))
             ->assertStatus(200)
             ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    });
+
+    test('exports tenant full names and institution names instead of raw identifiers', function (): void {
+        $form = Form::factory()->for($this->tenant)->create();
+        $institution = Institution::factory()->for($this->tenant)->create([
+            'name' => ['lt' => 'VU Senatas', 'en' => 'VU Senate'],
+        ]);
+
+        $tenantField = FormField::factory()->create([
+            'form_id' => $form->id,
+            'label' => ['lt' => 'Padalinys', 'en' => 'Unit'],
+            'type' => 'enum',
+            'use_model_options' => true,
+            'option_source' => 'tenant',
+            'options_model' => null,
+            'order' => 1,
+        ]);
+
+        $legacyTenantField = FormField::factory()->create([
+            'form_id' => $form->id,
+            'label' => ['lt' => 'Senas padalinys', 'en' => 'Legacy unit'],
+            'type' => 'enum',
+            'use_model_options' => true,
+            'option_source' => null,
+            'options_model' => Tenant::class,
+            'order' => 2,
+        ]);
+
+        $institutionField = FormField::factory()->create([
+            'form_id' => $form->id,
+            'label' => ['lt' => 'Institucija', 'en' => 'Institution'],
+            'type' => 'enum',
+            'use_model_options' => true,
+            'option_source' => 'institution',
+            'options_model' => null,
+            'order' => 3,
+        ]);
+
+        $matched = Registration::factory()->for($form)->create();
+        FieldResponse::factory()->for($matched)->for($tenantField, 'formField')->create([
+            'response' => ['value' => $this->tenant->id],
+        ]);
+        FieldResponse::factory()->for($matched)->for($legacyTenantField, 'formField')->create([
+            'response' => ['value' => (string) $this->tenant->id],
+        ]);
+        FieldResponse::factory()->for($matched)->for($institutionField, 'formField')->create([
+            'response' => ['value' => $institution->id],
+        ]);
+
+        $unmatched = Registration::factory()->for($form)->create();
+        FieldResponse::factory()->for($unmatched)->for($tenantField, 'formField')->create([
+            'response' => ['value' => '999999'],
+        ]);
+        FieldResponse::factory()->for($unmatched)->for($legacyTenantField, 'formField')->create([
+            'response' => ['value' => null],
+        ]);
+        FieldResponse::factory()->for($unmatched)->for($institutionField, 'formField')->create([
+            'response' => ['value' => 'nonexistent-ulid'],
+        ]);
+
+        $rows = new FormRegistrationsExport($form, $this->admin)->rows();
+
+        expect($rows)->toBe([
+            ['Registracijos ID', 'Padalinys', 'Senas padalinys', 'Institucija'],
+            [$matched->id, $this->tenant->fullname, $this->tenant->fullname, 'VU Senatas'],
+            [$unmatched->id, '999999', null, 'nonexistent-ulid'],
+        ]);
     });
 });
 

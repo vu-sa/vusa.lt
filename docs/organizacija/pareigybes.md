@@ -298,6 +298,8 @@ Pareigybių sąraše (`/mano/duties`) pateikiamos visos pasiekiamos pareigybės,
 - **Paieška**: galima ieškoti pagal pareigybės pavadinimą, el. paštą arba instituciją.
 - Ilgas pareigybės pavadinimas neišplečia lentelės už jos ribų; slenkant lentelę horizontaliai, veiksmų meniu lieka pasiekiamas.
 - **Atidaryti** rodomas eilutėje, o **Redaguoti** yra meniu **⋯**, jei pareigybę gali redaguoti.
+- Institucijos pavadinimas eilutėje ir lentelėje atveria institucijos puslapį, jei jį gali peržiūrėti; kitaip rodomas tik pavadinimas.
+- Stulpelis **Nariai** rodo, kiek žmonių pareigybę eina šiandien: pasibaigę ir dar neprasidėję pareigybės laikotarpiai neskaičiuojami. Kai dabartinių narių nėra, rodoma **Neužimta**. Pagal šį skaičių galima ir rikiuoti.
 - **Greitasis filtras „Neužimtos“**: vienu paspaudimu atrenka pareigybes, kurios šiuo metu neturi
   narių.
 - **Greitasis filtras „Galimi dublikatai“**: atrenka pareigybes, kurių pavadinimas toje pačioje

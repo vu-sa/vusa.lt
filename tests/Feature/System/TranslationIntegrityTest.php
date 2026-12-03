@@ -193,3 +193,35 @@ test('lithuanian validation messages are actually translated', function (): void
 
     expect($untranslated)->toBeEmpty();
 });
+
+test('every shell.workspaces translation key referenced in resources/js/ resolves in both locales', function (string $locale): void {
+    $keys = [];
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('js')));
+
+    foreach ($files as $file) {
+        if (! $file->isFile() || ! in_array($file->getExtension(), ['vue', 'ts', 'tsx'], true)) {
+            continue;
+        }
+
+        if (str_contains($file->getPathname(), '/__tests__/')) {
+            continue;
+        }
+
+        preg_match_all(
+            "/['\"](shell\.workspaces\.[a-z_]+\.(?:title|description))['\"]/",
+            (string) file_get_contents($file->getPathname()),
+            $matches
+        );
+
+        foreach ($matches[1] as $key) {
+            $keys[] = $key;
+        }
+    }
+
+    $unresolved = collect(array_unique($keys))
+        ->reject(fn (string $key): bool => translationKeyResolves($key, $locale))
+        ->values()
+        ->all();
+
+    expect($unresolved)->toBeEmpty();
+})->with(['lt', 'en']);

@@ -398,7 +398,8 @@ class Calendar extends Model implements ImageMediaOwner
             'tenant_name' => $this->tenant->fullname,
             'tenant_shortname' => $this->tenant->shortname,
             'event_type_id' => $this->event_type_id ? (int) $this->event_type_id : null,
-            'event_type_name' => $this->eventType?->name,
+            // Lithuanian whatever the indexing locale, so public filters can match it (PublicPageController).
+            'event_type_name' => $this->eventType?->getTranslation('name', 'lt'),
             'tag_names' => $this->tags->map(fn ($tag) => $tag->getTranslation('name', app()->getLocale()) ?? $tag->name)->filter()->values()->all(),
             'location' => $this->getTranslation('location', app()->getLocale()) ?: $this->location,
             'is_all_day' => (bool) $this->is_all_day,

@@ -25,6 +25,18 @@ class RepStatisticsScope
     }
 
     /**
+     * Whether any of the institution's scopes is ticked in RepMetricSettings (active state aside),
+     * matching institutions(). Untracked bodies still record meetings; they only skip gaps and reminders.
+     */
+    public static function tracksPeriodicity(Institution $institution): bool
+    {
+        $counted = app(RepMetricSettings::class)->countedInstitutionScopes();
+
+        return collect(app(InstitutionScopeResolver::class)->candidateScopes($institution))
+            ->contains(fn ($scope) => in_array($scope, $counted, true));
+    }
+
+    /**
      * The in-memory twin of institutions() for an already loaded institution (tenant aside).
      */
     public static function counts(Institution $institution): bool
@@ -33,7 +45,7 @@ class RepStatisticsScope
             return false;
         }
 
-        return in_array(app(InstitutionScopeResolver::class)->forInstitution($institution), app(RepMetricSettings::class)->countedInstitutionScopes(), true);
+        return self::tracksPeriodicity($institution);
     }
 
     /** @return Builder<User> */

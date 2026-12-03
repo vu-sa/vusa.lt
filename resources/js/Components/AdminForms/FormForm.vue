@@ -240,24 +240,13 @@
       />
     </template>
 
-    <Sheet v-model:open="showFormFieldModal">
-      <SheetContent class="flex w-full flex-col overflow-y-auto p-6 sm:max-w-xl" data-testid="form-field-sheet">
-        <SheetHeader>
-          <SheetTitle>{{ $t('forms.sections.form_field') }}</SheetTitle>
-          <SheetDescription class="sr-only">
-            {{ $t('forms.sections.form_field') }}
-          </SheetDescription>
-        </SheetHeader>
-        <div class="mt-4">
-          <FormFieldForm
-            :field-models="fieldModelOptions"
-            :has-registrations
-            :form-field="selectedFormField"
-            @submit="handleFormFieldSubmitted"
-          />
-        </div>
-      </SheetContent>
-    </Sheet>
+    <FormFieldForm
+      v-model:open="showFormFieldModal"
+      :field-models="fieldModelOptions"
+      :has-registrations
+      :form-field="selectedFormField"
+      @submit="handleFormFieldSubmitted"
+    />
   </FormPage>
 </template>
 
@@ -282,7 +271,6 @@ import {
   Type,
 } from '@lucide/vue';
 
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { ConfirmDialog, FormPanel } from '@/Components/Patterns';
 import FormSection from '@/Components/Patterns/FormSection.vue';
@@ -331,7 +319,7 @@ const isReordering = ref(false);
 const deleteConfirmOpen = ref(false);
 
 const showFormFieldModal = ref(false);
-const selectedFormField = ref(formFieldTemplate);
+const selectedFormField = ref<typeof formFieldTemplate & { id?: string | number; order?: number }>(formFieldTemplate);
 
 // Translatable columns normalisation
 const form = useForm({

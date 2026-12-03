@@ -232,17 +232,16 @@ describe('authorized access', function (): void {
                 ->missing('roles'));
     });
 
-    test('the login time shows only as a band, never the exact time', function (): void {
+    test('member pages never send when someone last signed in', function (): void {
         $user = makeUser($this->tenant);
         $user->forceFill(['last_action' => now()->subDays(10)])->save();
 
         asUser($this->admin)->get(route('users.index'))->assertOk()->assertInertia(fn ($page) => $page
-            ->where('users.data', fn ($rows): bool => collect($rows)->firstWhere('id', $user->id)['login_recency'] === 'month'
-                && ! array_key_exists('last_action', collect($rows)->firstWhere('id', $user->id))));
+            ->where('users.data', fn ($rows): bool => collect(collect($rows)->firstWhere('id', $user->id))->keys()->intersect(['last_action', 'login_recency'])->isEmpty()));
         asUser($this->admin)->get(route('users.show', $user))->assertOk()->assertInertia(fn ($page) => $page
-            ->where('user.login_recency', 'month')->missing('user.last_action'));
+            ->missing('user.login_recency')->missing('user.last_action'));
         asUserWithInertia($this->admin)->get(route('users.edit', $user))->assertOk()->assertInertia(fn ($page) => $page
-            ->where('user.login_recency', 'month')->missing('user.last_action'));
+            ->missing('user.login_recency')->missing('user.last_action'));
     });
 
     test('show and edit pages never send the password or remember token', function (): void {

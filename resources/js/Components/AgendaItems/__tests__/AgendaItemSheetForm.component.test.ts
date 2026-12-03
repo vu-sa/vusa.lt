@@ -3,16 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vue';
 import { createMockForm } from '@/tests/helpers/createMockForm';
-import { commonStubs } from '@/tests/stubs';
+import { commonStubs, stubSheetForm } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
-
-const SheetFormStub = {
-  name: 'SheetForm',
-  props: ['open', 'dirty', 'processing', 'initialFocus'],
-  emits: ['submit', 'cancel', 'update:open'],
-  template: '<form @submit.prevent="$emit(\'submit\')"><slot /><slot name="danger-zone" /><button class="save" type="submit" /></form>',
-};
 
 function factory(props: Record<string, unknown> = {}) {
   const form = createMockForm({
@@ -27,7 +20,7 @@ function factory(props: Record<string, unknown> = {}) {
   const saveThen = vi.fn((callback: () => void) => callback());
   const wrapper = mount(AgendaItemSheetForm, {
     props: { open: true, form, saveThen, ...props },
-    global: { stubs: { ...commonStubs, SheetForm: SheetFormStub, LocaleFlag: { template: '<span />' } } },
+    global: { stubs: { ...commonStubs, SheetForm: stubSheetForm, LocaleFlag: { template: '<span />' } } },
   });
 
   return { wrapper, form, saveThen };
@@ -75,7 +68,7 @@ describe('AgendaItemSheetForm', () => {
     expect(wrapper.text()).toContain('meetings.privacy.no_personal_data');
 
     await wrapper.find('#agenda-item-public-title').setValue('Darbo klausimas');
-    await wrapper.find('[data-testid="agenda-item-locale-en"]').trigger('click');
+    await wrapper.find('[data-testid="form-locale-en"]').trigger('click');
     await wrapper.find('#agenda-item-public-title').setValue('Working item');
     await wrapper.find('form').trigger('submit');
     expect(form.is_private).toBe(true);
@@ -110,7 +103,7 @@ describe('AgendaItemSheetForm', () => {
   it('writes the English translation after switching language', async () => {
     const { wrapper, form } = factory();
 
-    await wrapper.find('[data-testid="agenda-item-locale-en"]').trigger('click');
+    await wrapper.find('[data-testid="form-locale-en"]').trigger('click');
     await wrapper.find('#agenda-item-title').setValue('Scholarships');
     await wrapper.find('form').trigger('submit');
 

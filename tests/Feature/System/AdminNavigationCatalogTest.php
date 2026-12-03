@@ -199,6 +199,7 @@ describe('per-persona visibility', function (): void {
                 'createActions' => [
                     ['key' => 'new_support_request', 'label' => 'shell.actions.new_support_request.title', 'description' => 'shell.actions.new_support_request.description', 'entityType' => null, 'target' => ['kind' => 'route', 'routeName' => 'mySupportRequests.create']],
                 ],
+                'quickSections' => [],
                 'experimental' => false,
             ])
             ->and($payload['workspaces'][3])->toEqual([
@@ -212,11 +213,28 @@ describe('per-persona visibility', function (): void {
                     ['key' => 'rodykle', 'label' => 'shell.sections.rodykle', 'routeName' => 'knowledgeItems.alphabet', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.rodykle', 'collectionActions' => [], 'matches' => ['knowledgeItems.alphabet', 'knowledgeItems.show'], 'startsGroup' => false, 'children' => []],
                     ['key' => 'wiki_graph', 'label' => 'shell.sections.wiki_graph', 'routeName' => 'knowledgeBase.graph', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki_graph', 'collectionActions' => [], 'matches' => ['knowledgeBase.graph'], 'startsGroup' => false, 'children' => []],
                 ],
+                'quickSections' => [],
                 'createActions' => [],
             ])
             ->and($payload['workspaces'][2]['createActions'])->toEqual([
                 ['key' => 'new_reservation', 'label' => 'shell.actions.new_reservation.title', 'description' => 'shell.actions.new_reservation.description', 'entityType' => 'reservation', 'target' => ['kind' => 'route', 'routeName' => 'reservations.create']],
             ]);
+    });
+
+    test('ViSAK exposes Padaliniai as a workspace-picker quick section only for users with tenant-wise visibility', function (): void {
+        $rep = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+        $coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+
+        $repVisak = collect($this->catalog->for($rep)['workspaces'])->firstWhere('key', 'atstovavimas');
+        $coordinatorVisak = collect($this->catalog->for($coordinator)['workspaces'])->firstWhere('key', 'atstovavimas');
+
+        expect($repVisak['quickSections'])->toBe([])
+            ->and($coordinatorVisak['quickSections'])->toBe([[
+                'key' => 'padaliniu_apzvalga',
+                'label' => 'shell.sections.padaliniu_apzvalga',
+                'routeName' => 'dashboard.atstovavimas.padaliniai',
+                'routeParams' => [],
+            ]]);
     });
 
     test('a plain Student Representative sees no Sistema or Organizacija workspace', function (): void {

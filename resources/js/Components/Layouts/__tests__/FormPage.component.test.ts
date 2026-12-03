@@ -158,7 +158,7 @@ describe('FormPage.vue', () => {
       props: { title: 'Išteklius', locale: 'lt', availableLocales: ['lt', 'en'], missingLocaleCounts: { lt: 0, en: 2 } },
       global: { stubs },
     });
-    const notice = () => wrapper.get('[data-testid="form-page-missing-locale"]');
+    const notice = () => wrapper.get('[data-testid="form-locale-missing"]');
 
     expect(wrapper.get('[role="group"]').classes()).toContain('h-11');
     expect(notice().classes()).toContain('h-11');

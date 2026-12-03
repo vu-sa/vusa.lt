@@ -106,7 +106,7 @@ klaviatūra atsiveria kortelė su paryškinta įrašo santrauka (pavadinimas nek
 juo prasideda) ir rūšimi; jei įrašo šaltinis – dokumentas, šalia rodomas jo pirmasis puslapis.
 Visa kortelė yra nuoroda į įrašą. Telefone pirmas palietimas atveria kortelę, antras – įrašą. Jei įrašas, į kurį
 nurodoma, ištrintas ar paslėptas, nuoroda rodoma kaip paprastas tekstas. Tokios pačios nuorodos
-veikia ir [Mano kelio](/mano/kelias) žingsnių aprašymuose.
+veikia ir [Mokymosi kelio](/mano/kelias) žingsnių aprašymuose.
 
 **Susiję įrašai** surenkami automatiškai: tai įrašai, į kuriuos šis nurodo tekste, ir
 įrašai, kurie nurodo į šį. Atskirai jų susieti nereikia.
@@ -154,7 +154,7 @@ skirtus įrašus.
 Antrajame Wiki meniu po **Wiki** yra atskiras puslapis **Tau skirti įrašai**.
 Wiki žymi atversta knyga, tau skirtus įrašus – knyga su varnele, rodyklę – knyga su raide A.
 Jame pasirink **Pagal svarbą** arba **Pagal skyrius**; pasirinkimas išlieka puslapio nuorodoje.
-Į šį puslapį veda ir Wiki pradžios mygtukas **Visi tau skirti įrašai** bei Mano kelio Wiki blokas.
+Į šį puslapį veda ir Wiki pradžios mygtukas **Visi tau skirti įrašai** bei Mokymosi kelio Wiki blokas.
 
 Wiki pradžioje viršuje rodomas tik visos Wiki pažangos matuoklis: kiek visų aktyvių įrašų
 pažymėjai išmoktais. Praleisti įrašai į šį skaičių neįtraukiami. Įrašai, kuriems išjungta
@@ -164,7 +164,7 @@ kam jie skirti.
 Puslapyje **Tau skirti įrašai** matuoklis rodo tik tau skirtus įrašus: būtinų segmentas pažymėtas VU SA spalva, rekomenduojamų –
 tamsiu kontūru, papildomų – punktyru. Užpildyta dalis rodo atliktą pažangą, neužpildyta lieka
 permatoma; prie kiekvienos svarbos yra skaičius. Praleistas įrašas taip pat įskaitomas į tau skirtų
-įrašų pažangą. Tas pats matuoklis naudojamas Mano kelio Wiki bloke, tik be svarbos paaiškinimų po juosta.
+įrašų pažangą. Tas pats matuoklis naudojamas Mokymosi kelio Wiki bloke, tik be svarbos paaiškinimų po juosta.
 
 Įrašas gali turėti vieną ar kelias auditorijas su svarba ir paaiškinimu „Tau tai reiškia“.
 Auditorijos veikia taip pat kaip [Mano kelyje](/mano/kelias#auditorijos), tik įrašas neturi
@@ -226,7 +226,7 @@ atveria meniu su nuoroda atgal į **Rodyklę A–Ž**.
 
 ### Biblioteka {#biblioteka}
 
-Biblioteka skirta tiems, kas tvarko Wiki ar Mano kelią (žr. [Kas ką gali](#teises)): visi įrašai
+Biblioteka skirta tiems, kas tvarko Wiki ar Mokymosi kelią (žr. [Kas ką gali](#teises)): visi įrašai
 su paieška, stulpelis **Rūšis** (sąvoka ar medžiaga), greitieji filtrai **Sąvokos**, **Medžiaga**, **Esminis**,
 **Rekomenduojamas** ir **Be šaltinio**, kiti (auditorija, skyrius, šaltinis) – skiltyje **Filtrai**.
 Šaltinis nebūtinas, todėl įrašas be jo nežymimas; filtras **Be šaltinio** padeda rasti, kur jį dar
@@ -238,7 +238,7 @@ tvarkomi skyriai.
 
 Eilutės veiksmas **Atidaryti** su rodykle atveria įrašą; **Redaguoti** yra eilutės **⋯** meniu.
 
-Mano kelio žingsnių biblioteka yra atskirai: **Organizacija → Kelio žingsniai**.
+Mokymosi kelio žingsnių biblioteka yra atskirai: **Organizacija → Kelio žingsniai**.
 
 ## Veiksmai
 
@@ -272,8 +272,8 @@ Mano kelio žingsnių biblioteka yra atskirai: **Organizacija → Kelio žingsni
    redaktoriai. Tai nelemia, kas įrašą mato: skaityti gali visi, o kam jis skirtas, nustato **Kam
    skirta**. Medžiaga apie sąvoką skaitytojo padalinio nariams rodoma pirmiau. Naujas įrašas
    atsiduria skyriaus gale; tvarką keisk skyriaus puslapyje.
-6. Jei gali tvarkyti Mano kelią, skiltyje **Kam skirta** pridėk auditorijas. Pasirinktai grupei
-   įrašas bus rodomas puslapyje **Tau skirti įrašai** ir Mano kelio Wiki bloke.
+6. Jei gali tvarkyti Mokymosi kelią, skiltyje **Kam skirta** pridėk auditorijas. Pasirinktai grupei
+   įrašas bus rodomas puslapyje **Tau skirti įrašai** ir Mokymosi kelio Wiki bloke.
 7. Išsaugok. Įrašo puslapyje prie **Apie ką šis įrašas** spausk **Tvarkyti**, jei
    įrašas apie instituciją ar tipą: institucija pasirenkama paieškos lange, tipai – iš medžio.
    Medžiagą čia susiek ir su sąvoka, kurią ji paaiškina.
@@ -343,7 +343,7 @@ redaguoti įrašus, bet ne jų auditorijas.
   `check_failures ≥ 3` – žyma „Nuoroda neveikia“. Peržiūra: PDF pirmasis puslapis per `pdftoppm`
   (poppler, niekada Ghostscript), tinklalapio – `og:image`; saugoma `source-thumbnails/{id}.webp`.
 - Teisės: įrašo turinys – `knowledgeItems.*` (`.padalinys` – įrašo padalinys, `.*` – visi);
-  auditorijos – `learningSteps.*`, o Mano kelio tvarkytojai gali redaguoti ir įrašus, kurių
+  auditorijos – `learningSteps.*`, o Mokymosi kelio tvarkytojai gali redaguoti ir įrašus, kurių
   auditorijas tvarko. Skyriai – bet kuri iš šių teisių.
 - Bandomasis turinys: `LearningPathPilotSeeder` (įrašai atpažįstami pagal `key`, kartojant
   nieko nedubliuoja).

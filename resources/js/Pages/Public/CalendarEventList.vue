@@ -189,7 +189,7 @@
             variant="muted"
             removable
             class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-            :label="type"
+            :label="eventTypeLabel(type)"
             @remove="toggleEventType(type)"
           />
 
@@ -371,7 +371,7 @@ const props = defineProps<{
     links: unknown[];
   };
   activeTab?: string;
-  allEventTypes?: Array<{ id: number; name: string }>;
+  allEventTypes?: Array<{ id: number; name: string; value: string }>;
   allTenants?: Array<{ id: number; shortname: string }>;
 }>();
 
@@ -421,19 +421,24 @@ const sortOptions: PublicSortOption<CalendarSearchSort>[] = [
   { value: 'date_asc', label: $t('Seniausi pirmi'), icon: IFluentArrowSortUpLines24Regular },
 ];
 
-// Event type options combining Typesense facets with backend props if available
+// Preserve the configured EventType sort_order while overlaying live Typesense facet counts.
 const eventTypeOptions = computed<FilterOption[]>(() => {
-  if (eventTypeFacets.value.length > 0) {
-    return eventTypeFacets.value;
-  }
   if (props.allEventTypes?.length) {
-    return props.allEventTypes.map(t => ({
+    const counts = new Map(eventTypeFacets.value.map(f => [f.value, f.count]));
+    const ordered = props.allEventTypes.map(t => ({
       label: t.name,
-      value: t.name,
+      value: t.value,
+      count: counts.get(t.value),
     }));
+    const known = new Set(ordered.map(o => o.value));
+    const extras = eventTypeFacets.value.filter(f => !known.has(f.value));
+    return [...ordered, ...extras];
   }
-  return [];
+  return eventTypeFacets.value;
 });
+
+const eventTypeLabel = (value: string): string =>
+  eventTypeOptions.value.find(option => option.value === value)?.label ?? value;
 
 // The backend's `allTenants` is the full list regardless of filters; Typesense's facet
 // of the list the moment one is picked — see PadalinysSelector's auto-filter above). Use

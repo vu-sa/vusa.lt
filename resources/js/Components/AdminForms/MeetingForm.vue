@@ -64,24 +64,11 @@
 
     <FormFieldWrapper id="meeting-description" :label="$t('Aprašymas')" :error="descriptionError">
       <template #label-end>
-        <div :class="[segmentGroupClass, 'h-9! pointer-coarse:h-11!']" role="group" :aria-label="$t('Kalba')">
-          <button
-            v-for="locale in LOCALES"
-            :key="locale"
-            type="button"
-            :class="segmentVariants({ active: descriptionLocale === locale })"
-            :aria-pressed="descriptionLocale === locale"
-            :data-testid="`meeting-description-locale-${locale}`"
-            @click="descriptionLocale = locale"
-          >
-            <LocaleFlag :locale />
-            <span>{{ locale.toUpperCase() }}</span>
-          </button>
-        </div>
+        <FormLocaleSwitch v-model:locale="locale" compact :missing-locale-counts="missingTranslationCounts([form.description])" />
       </template>
       <Textarea
         id="meeting-description"
-        v-model="form.description[descriptionLocale]"
+        v-model="form.description[locale]"
         :class="fieldSurfaceClass"
         maxlength="1000"
         rows="5"
@@ -97,10 +84,10 @@ import { CalendarClock, CircleDashed } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import { meetingTypeIcons } from '@/Components/Meetings/meetingTypeIcons';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
-import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
-import { fieldSurfaceClass, segmentGroupClass, segmentVariants } from '@/Components/ui/control';
+import { fieldSurfaceClass } from '@/Components/ui/control';
 import { DatePicker, DateTimePicker } from '@/Components/ui/date-picker';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';
@@ -108,6 +95,7 @@ import { useMeetingForm } from '@/Composables/useMeetingForm';
 import { meetingKindLabel, meetingKindOptions } from '@/Constants/meetingKinds';
 import { MeetingKind } from '@/Types/enums';
 import { MeetingType, type MeetingTypeValue } from '@/Types/MeetingType';
+import { missingTranslationCounts } from '@/Utils/formLocale';
 
 const props = defineProps<{
   open: boolean;
@@ -131,8 +119,6 @@ const emit = defineEmits<{
 const NO_TYPE = '__null__';
 type TypeChoice = NonNullable<MeetingTypeValue> | typeof NO_TYPE;
 
-const LOCALES = ['lt', 'en'] as const;
-
 const { isEmailMeeting, isWeekendTime, formatMeetingData, getInitialValues } = useMeetingForm();
 const initial = getInitialValues(props.meeting);
 const form = useForm({
@@ -150,8 +136,8 @@ const typeOptions = computed<FormSegmentOption<TypeChoice>[]>(() => [
   { value: NO_TYPE, label: $t('meetings.form.type_other'), icon: CircleDashed },
 ]);
 
-const descriptionLocale = ref<(typeof LOCALES)[number]>('lt');
-const descriptionError = computed(() => form.errors[`description.${descriptionLocale.value}`] ?? form.errors.description);
+const locale = ref<'lt' | 'en'>('lt');
+const descriptionError = computed(() => form.errors[`description.${locale.value}`] ?? form.errors.description);
 
 const FROM_INSTITUTION = '__institution__';
 const meetingKindChoices = computed(() => [
@@ -173,7 +159,7 @@ const meetingKind = computed({
 function resetForm(): void {
   form.reset();
   form.clearErrors();
-  descriptionLocale.value = 'lt';
+  locale.value = 'lt';
 }
 
 watch(() => props.open, (open) => {
@@ -202,8 +188,8 @@ function save(): void {
       preserveScroll: true,
       onSuccess: () => emit('update:open', false),
       onError: (errors) => {
-        if (errors['description.en'] && !errors['description.lt']) descriptionLocale.value = 'en';
-        else if (errors['description.lt']) descriptionLocale.value = 'lt';
+        if (errors['description.en'] && !errors['description.lt']) locale.value = 'en';
+        else if (errors['description.lt']) locale.value = 'lt';
       },
     });
 }

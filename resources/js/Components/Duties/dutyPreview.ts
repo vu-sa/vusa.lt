@@ -30,6 +30,7 @@ export interface DutyPreviewRecord {
   name: Translation;
   email?: string | null;
   dutiables_count?: number;
+  current_users_count?: number;
   institution?: { id: string | number; name?: Translation; short_name?: Translation; is_active?: boolean } | null;
   types?: { title: Translation }[];
 }
@@ -63,6 +64,6 @@ export function dutyPreviewFromRecord(duty: DutyPreviewRecord): DutyPreviewModel
       ? { id: String(institution.id), name: getTranslatedValue(institution.short_name || institution.name, undefined, '—'), isActive: institution.is_active }
       : null,
     types: (duty.types ?? []).map(type => getTranslatedValue(type.title)).filter(Boolean),
-    memberCount: duty.dutiables_count ?? 0,
+    memberCount: duty.current_users_count ?? duty.dutiables_count ?? 0,
   };
 }

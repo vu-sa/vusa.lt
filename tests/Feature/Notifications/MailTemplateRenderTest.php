@@ -258,6 +258,24 @@ test('activity mail keeps both choices and the reporting period in HTML and text
         ->and($rendered['subject'])->not->toStartWith('VU SA ·');
 })->with(['lt', 'en'])->with(['activity_confirmation', 'missing_meetings']);
 
+test('activity mail names the institution and the asker in the subject and leads with their note', function (): void {
+    app()->setLocale('lt');
+    $asker = User::factory()->create(['name' => 'Jonas Jonaitis']);
+    $institution = Institution::factory()->create(['name' => 'Studijų programos komitetas', 'short_name' => 'SPK']);
+    $request = InstitutionActivityRequest::factory()->for($institution)->create(['requested_by_id' => $asker->id, 'note' => 'Atsakyk iki penktadienio.']);
+    $automatic = InstitutionActivityRequest::factory()->for($institution)->create(['requested_by_id' => null]);
+
+    $rendered = renderNotificationMail(new InstitutionActivityNotification(new EloquentCollection([$request])), $this->recipient);
+    $text = html_entity_decode($rendered['text']);
+
+    expect($rendered['subject'])->toBe('Jonas klausia: Ar vyko „SPK“ posėdis?')
+        ->and(strpos($text, 'Jonas Jonaitis rašo:'))->toBeLessThan(strpos($text, 'Atsakyk iki penktadienio.'))
+        ->and(strpos($text, 'Atsakyk iki penktadienio.'))->toBeLessThan(strpos($text, __('activity_requests.email.activity_confirmation')))
+        ->and(substr_count($text, 'Jonas Jonaitis'))->toBe(1)
+        ->and(renderNotificationMail(new InstitutionActivityNotification(new EloquentCollection([$automatic])), $this->recipient)['subject'])
+        ->toBe('Ar vyko „SPK“ posėdis?');
+});
+
 test('notification emails greet the recipient by first name in their locale', function (string $locale, string $name, string $greeting): void {
     app()->setLocale($locale);
     $this->recipient->name = $name;

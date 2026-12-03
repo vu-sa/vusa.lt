@@ -104,13 +104,10 @@ describe('auth: admin user with permissions', function (): void {
             ]);
     });
 
-    test('can access tag create page', function (): void {
-        asUserWithInertia($this->admin)
+    test('old create links open the create sheet on the list', function (): void {
+        asUser($this->admin)
             ->get(route('tags.create'))
-            ->assertStatus(200)
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Admin/Content/CreateTag')
-            );
+            ->assertRedirect(route('tags.index', ['create' => 1]));
     });
 
     test('can store new tag', function (): void {
@@ -147,16 +144,30 @@ describe('auth: admin user with permissions', function (): void {
         expect($tag->is_topic)->toBeTrue();
     });
 
-    test('can edit existing tag', function (): void {
-        asUserWithInertia($this->admin)
+    test('old edit links open the tag in the sheet on the list', function (): void {
+        asUser($this->admin)
             ->get(route('tags.edit', $this->tag))
-            ->assertStatus(200)
+            ->assertRedirect(route('tags.index', ['edit' => $this->tag->id]));
+
+        $this->tag->update(['is_topic' => true]);
+
+        asUserWithInertia($this->admin)
+            ->get(route('tags.index', ['edit' => $this->tag->id]))
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Admin/Content/EditTag')
-                ->has('postTag.name.lt')
-                ->has('postTag.name.en')
-                ->where('postTag.id', $this->tag->id)
+                ->where('linkedTag.id', $this->tag->id)
+                ->where('linkedTag.name', ['lt' => 'Testas', 'en' => 'Test'])
+                ->whereType('linkedTag.public_url', 'string')
+                ->whereType('tags.data.0.public_url', 'string|null')
             );
+    });
+
+    test('lists a topic tag with its public page and a plain tag without one', function (): void {
+        $topic = Tag::factory()->create(['alias' => 'stipendijos', 'is_topic' => true]);
+
+        $rows = collect($this->actingAs($this->admin)->getJson(route('api.v1.admin.tags.index'))->json('data.items'))->keyBy('id');
+
+        expect($rows[$topic->id]['public_url'])->toContain('/tema/stipendijos')
+            ->and($rows[$this->tag->id]['public_url'])->toBeNull();
     });
 
     test('can update existing tag', function (): void {

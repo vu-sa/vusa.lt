@@ -21,4 +21,13 @@ return [
         ],
         'top_pages' => 'Populiariausi puslapiai',
     ],
+    'tags' => [
+        'open_topic' => 'Atidaryti temos puslapį',
+        'usage' => 'Kur naudojama',
+        'usage_news' => 'Naujienos',
+        'usage_pages' => 'Puslapiai',
+        'usage_calendar' => 'Renginiai',
+        'usage_empty' => 'Žyma dar niekur nepridėta.',
+        'usage_more' => 'Ir dar :count.',
+    ],
 ];

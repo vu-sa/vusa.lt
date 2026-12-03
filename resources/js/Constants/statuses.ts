@@ -137,6 +137,8 @@ export const operatingStatuses = {
 
 export const inactiveInstitutionStatus: StatusPresentation = status('Nebeveikianti institucija', 'neutral');
 export const notReservableStatus: StatusPresentation = status('Nerezervuojamas', 'neutral');
+/** Capacity counts items from reservations whose time ended but were not returned. */
+export const resourceAvailabilityDiscrepancyStatus: StatusPresentation = status('Pasibaigęs laikas', 'attention');
 export const deletedMemberStatus: StatusPresentation = status('Ištrintas', 'neutral');
 
 export const bannerStatuses = {

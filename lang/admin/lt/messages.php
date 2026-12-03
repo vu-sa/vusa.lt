@@ -31,6 +31,11 @@ return [
     'bulk_deleted' => 'Ištrinta įrašų: :count.',
     'users_attached_to_reservation' => 'Rezervacijos valdytojai pridėti!',
 
+    'event_type' => [
+        'order_updated' => 'Renginių tipų tvarka sėkmingai atnaujinta!',
+        'order_stale' => 'Renginių tipų sąrašas pasikeitė. Atverk tvarką iš naujo ir pabandyk dar kartą.',
+    ],
+
     'auth' => [
         'logout_success' => 'Sėkmingai atsijungei.',
         'password_changed' => 'Slaptažodis sėkmingai pakeistas.',

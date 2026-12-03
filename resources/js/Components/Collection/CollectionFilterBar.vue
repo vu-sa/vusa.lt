@@ -2,7 +2,7 @@
   <!-- From md the facets sit in a row of popovers, toggled by Filtrai; below md the same
        facets stack in a bottom sheet (.ai/rules/js-pages-admin.md). -->
   <div
-    v-if="isAtLeastMd && open && (facets.length > 0 || trash)"
+    v-if="(inline || isAtLeastMd) && open && (facets.length > 0 || trash)"
     class="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3"
     data-slot="collection-filter-bar"
   >
@@ -36,7 +36,7 @@
     </button>
   </div>
 
-  <Sheet v-if="!isAtLeastMd" :open="sheetOpen" @update:open="value => emit('update:sheetOpen', value)">
+  <Sheet v-if="!inline && !isAtLeastMd" :open="sheetOpen" @update:open="value => emit('update:sheetOpen', value)">
     <SheetContent side="bottom" class="max-h-[85dvh] overflow-y-auto">
       <SheetHeader>
         <SheetTitle>{{ $t('Filtrai') }}</SheetTitle>
@@ -108,6 +108,8 @@ defineProps<{
   /** The bottom sheet is shown (below md). */
   sheetOpen: boolean;
   isAtLeastMd: boolean;
+  /** Render the inline popover row at every viewport width (for pickers already inside a dialog or sheet). */
+  inline?: boolean;
   activeCount: number;
   trash?: CollectionTrash;
 }>();

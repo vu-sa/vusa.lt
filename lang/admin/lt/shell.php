@@ -101,13 +101,13 @@ return [
 
     'section_children' => [
         'kelias' => [
-            'path' => 'Mano kelias',
+            'path' => 'Mokymosi kelias',
             'library' => 'Biblioteka',
         ],
     ],
 
     'sections' => [
-        'kelias' => 'Mano kelias',
+        'kelias' => 'Mokymosi kelias',
         'wiki' => 'Wiki',
         'wiki_graph' => 'Sąvokų žemėlapis',
         'wiki_mine' => 'Tau skirti įrašai',
@@ -209,7 +209,7 @@ return [
         'padaliniai' => 'VU SA padaliniai ir jų duomenys',
         'studiju_programos' => 'VU studijų programų sąrašas',
         'konferencijos' => 'Mailman konferencijos, jų gavėjai ir archyvas',
-        'kelio_zingsniai' => 'Mano kelias žingsniai ir jų auditorijos: ką naujokas daro ir kada.',
+        'kelio_zingsniai' => 'Mokymosi kelio žingsniai ir jų auditorijos: ką naujokas daro ir kada.',
         'registracija_nariai' => 'Naujų narių prašymai',
         'registracija_atstovai' => 'Naujų studentų atstovų prašymai',
         'formos' => 'Anketos ir jų atsakymai',

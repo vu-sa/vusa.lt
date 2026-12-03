@@ -97,6 +97,19 @@ describe('RecordFactStrip', () => {
     expect(wrapper.get('[data-fact="withheld"] dd .min-w-0 > span').classes()).toContain('text-status-neutral');
   });
 
+  it('renders external fact links as new-tab anchors with an external icon', () => {
+    const wrapper = mountStrip([
+      { key: 'public', label: 'Nuoroda', value: 'Vieša forma', href: 'https://www.vusa.lt/registracija/nariai', external: true },
+    ]);
+
+    const link = wrapper.get('[data-fact="public"] a');
+    expect(link.attributes('href')).toBe('https://www.vusa.lt/registracija/nariai');
+    expect(link.attributes('target')).toBe('_blank');
+    expect(link.attributes('rel')).toBe('noopener noreferrer');
+    expect(link.text()).toContain('Vieša forma');
+    expect(link.find('[data-slot="external-link-icon"]').exists()).toBe(true);
+  });
+
   it('renders a plain compact fact as borderless text without card surface classes', () => {
     const wrapper = mount(RecordFactStrip, {
       props: {

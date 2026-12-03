@@ -1,7 +1,7 @@
 <template>
   <div class="flex min-h-0 flex-col gap-3">
     <SearchSelectView
-      :controller
+      :source
       :map-hit
       :multiple
       :selected-ids
@@ -31,7 +31,7 @@ import { ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { Button } from '@/Components/ui/button';
-import { useAdminCollectionSearch } from '@/Search/admin/Composables/useAdminCollectionSearch';
+import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import type { MapperContext } from '@/Search/admin/Utils/searchHitMappers';
 import type { AdminCollection } from '@/Search/admin/Types/AdminSearchTypes';
@@ -62,13 +62,11 @@ const emit = defineEmits<{
   confirm: [hits: NormalizedSearchHit[]];
 }>();
 
-const controller = useAdminCollectionSearch({
+const source = useTypesenseCollectionSource({
   collection: props.collection,
   syncToUrl: false,
-  loadFacetsOnMount: true,
-  searchOnMount: true,
   perPage: 20,
-  baseFilterBy: props.baseFilterBy,
+  baseFilterBy: () => props.baseFilterBy,
 });
 
 const mapHit = (doc: unknown): NormalizedSearchHit => normalizeHit(props.collection, doc, props.mapperCtx);

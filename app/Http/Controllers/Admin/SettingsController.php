@@ -18,6 +18,7 @@ use App\Http\Requests\UpdateSystemPurposesSettingsRequest;
 use App\Models\Document;
 use App\Models\DutyType;
 use App\Models\Form;
+use App\Models\Institution;
 use App\Models\InstitutionType;
 use App\Models\Page;
 use App\Models\PublicInstitution;
@@ -251,9 +252,19 @@ class SettingsController extends AdminController
 
         if ($request->has('counted_institution_scopes')) {
             $metrics = app(RepMetricSettings::class);
-            $metrics->counted_institution_scopes = array_values($request->validated('counted_institution_scopes'));
+            $previousScopes = $metrics->counted_institution_scopes;
+            $nextScopes = array_values($request->validated('counted_institution_scopes'));
+            $metrics->counted_institution_scopes = $nextScopes;
             $metrics->save();
             RepStatisticsCache::invalidate();
+
+            if ($previousScopes !== $nextScopes) {
+                dispatch(function (): void {
+                    Institution::query()
+                        ->withSearchableRelations()
+                        ->chunkById(100, fn ($institutions) => $institutions->searchable());
+                })->afterResponse();
+            }
         }
 
         $oldRootTypeId = $atstovavimasSettings->student_rep_root_type_id;

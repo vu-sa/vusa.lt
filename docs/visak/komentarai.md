@@ -53,7 +53,7 @@ atsakyti į kitų komentarus, paminėti kolegas, pridėti nuotraukų, pradėti a
 - **Temos užbaigimas**: kai klausimas aptartas, temą galima užbaigti. Užbaigta tema pažymima žyma
   **Užbaigta**, į ją nebeatsakoma, o sąraše ji paslepiama po mygtuku **Rodyti užbaigtas temas**.
   Paprastų komentarų užbaigti nereikia.
-- **Skydelis prisitaiko prie įrašo**: Mano kelio žingsniuose pirmiausia rodomos temos, pagalbos
+- **Skydelis prisitaiko prie įrašo**: Mokymosi kelio žingsniuose pirmiausia rodomos temos, pagalbos
   užklausose rodomas paprastas susirašinėjimas be temų ir apklausų, kituose įrašuose – komentarai su temomis ir apklausomis.
 
 <ChangelogNote date="2026-11-13" title="Temos, pareigos ir nuotraukos komentaruose">

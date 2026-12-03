@@ -28,6 +28,7 @@ use App\Services\InstitutionActivityStatusService;
 use App\Services\InstitutionRelationService;
 use App\Services\InstitutionScopeResolver;
 use App\Services\PublicUrlService;
+use App\Services\RepStatisticsScope;
 use App\Services\Typesense\SearchText;
 use App\Settings\MeetingSettings;
 use App\Support\LocalizedRouteSlugs;
@@ -443,7 +444,9 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
             // and the types decide against the current settings whether its meetings are.
             'is_active' => (bool) $this->is_active,
             'type_ids' => $this->types->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
-            'activity_status' => app(InstitutionActivityStatusService::class)->resolve($this)->status->value,
+            'activity_status' => ! $this->trashed() && RepStatisticsScope::counts($this)
+                ? app(InstitutionActivityStatusService::class)->resolve($this)->status->value
+                : null,
             'current_user_names' => $currentUserNames,
             'members_total' => $this->duties->flatMap(fn (Duty $duty) => $duty->users->pluck('id'))->unique()->count(),
             'duty_names' => $dutyNames,

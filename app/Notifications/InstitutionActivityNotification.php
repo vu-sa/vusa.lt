@@ -155,16 +155,19 @@ class InstitutionActivityNotification extends BaseNotification implements SendsM
     public function toMail(object $notifiable): MailMessage|Mailable
     {
         $staging = config('app.env') === 'staging';
+        $requester = $this->first()->requestedBy;
+        $note = $requester !== null ? $this->first()->note : null;
 
         return (new MailMessage)
             ->mailer($staging ? 'smtp' : null)
-            ->subject(($staging ? '[Staging] ' : '').Str::limit($this->title($notifiable), 59, '…'))
+            ->subject(($staging ? '[Staging] ' : '').Str::limit($this->mailSubject($notifiable), 59, '…'))
             ->markdown('emails.institution-activity', [
                 'title' => $this->title($notifiable),
                 'recipientName' => $notifiable->name ?? null,
                 'body' => $this->campaignBody(),
-                'context' => $this->contextRows(['asked_by' => $this->first()->requestedBy?->name]),
-                'note' => $this->first()->requestedBy !== null ? $this->first()->note : null,
+                'context' => $this->contextRows(['asked_by' => $note === null ? $requester?->name : null]),
+                'note' => $note,
+                'noteFrom' => $note !== null ? __('activity_requests.email.note_from', ['name' => $requester->name]) : null,
                 'questions' => $this->questions(),
                 'isSingle' => $this->isSingle(),
                 'category' => __($this->category()->labelKey()),
@@ -175,6 +178,28 @@ class InstitutionActivityNotification extends BaseNotification implements SendsM
     public function toDigestItem(object $notifiable): array
     {
         return [...parent::toDigestItem($notifiable), 'context' => $this->contextRows(['asked_by' => $this->first()->note === null ? $this->first()->requestedBy?->name : null]), 'activity_request_ids' => $this->requests->modelKeys(), 'activity_questions' => $this->questions()];
+    }
+
+    /**
+     * Names the institution when there is one, and who asked when a person pressed send.
+     */
+    private function mailSubject(object $notifiable): string
+    {
+        $campaign = $this->campaign();
+        $subject = match (true) {
+            $this->isSingle() && $campaign !== null => __("activity_requests.email.subject.{$campaign->value}", ['institution' => $this->first()->institution->maybe_short_name]),
+            $campaign === InstitutionActivityCampaign::ActivityConfirmation => __('notifications.activity_request_multi_title'),
+            default => $this->title($notifiable),
+        };
+        $firstName = Str::before(trim($this->first()->requestedBy->name ?? ''), ' ');
+
+        if ($firstName === '') {
+            return $subject;
+        }
+
+        $verb = $campaign === InstitutionActivityCampaign::ActivityConfirmation ? 'asks' : 'requests';
+
+        return __("activity_requests.email.subject.{$verb}", ['name' => $firstName, 'subject' => $subject]);
     }
 
     private function questions(): array

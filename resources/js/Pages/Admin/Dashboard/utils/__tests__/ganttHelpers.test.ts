@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { calculateInactivePeriods, extractCheckInGaps, extractDutyMembers } from '../ganttHelpers';
+import { buildInstitutionPeriodicityMap, calculateInactivePeriods, extractCheckInGaps, extractDutyMembers } from '../ganttHelpers';
 import type { AtstovavimasInstitution } from '../../types';
 
 const overviewRow = {
@@ -54,5 +54,19 @@ describe('extractCheckInGaps', () => {
     const row = { ...overviewRow, check_ins: [{ id: 'c1', institution_id: 'inst-1', start_date: '2026-03-15', end_date: '2026-03-29', note: null }] } as unknown as AtstovavimasInstitution;
 
     expect(extractCheckInGaps([row])).toEqual([{ institution_id: 'inst-1', from: new Date(2026, 2, 15), until: new Date(2026, 2, 29), mode: 'no_meetings', note: undefined }]);
+  });
+});
+
+describe('buildInstitutionPeriodicityMap', () => {
+  it('sets periodicity to 0 for untracked institutions so the Gantt skips their safety bands', () => {
+    const tracked = { ...overviewRow, id: 'rep', tracks_periodicity: true, meeting_periodicity_days: 45 } as unknown as AtstovavimasInstitution;
+    const untracked = { ...overviewRow, id: 'non-rep', tracks_periodicity: false, meeting_periodicity_days: 45 } as unknown as AtstovavimasInstitution;
+    const excludedFromSummary = { ...overviewRow, id: 'excluded', in_summary: false, meeting_periodicity_days: 60 } as unknown as AtstovavimasInstitution;
+
+    expect(buildInstitutionPeriodicityMap([tracked, untracked, excludedFromSummary])).toEqual({
+      'rep': 45,
+      'non-rep': 0,
+      'excluded': 0,
+    });
   });
 });
