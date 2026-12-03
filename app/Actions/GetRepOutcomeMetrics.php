@@ -110,9 +110,9 @@ class GetRepOutcomeMetrics
     }
 
     /** Retrospective cohorts use all records available now, including late registrations. */
-    public static function forPeriod(CarbonInterface $from, CarbonInterface $to, ?array $tenantIds = null): array
+    public static function forPeriod(CarbonInterface $from, CarbonInterface $to, ?array $tenantIds = null, array $typeIds = []): array
     {
-        $institutions = RepStatisticsScope::institutions($tenantIds)->pluck('institutions.id');
+        $institutions = RepStatisticsScope::institutions($tenantIds, $typeIds)->pluck('institutions.id');
         $meetings = Meeting::query()->with(['institutions.types', 'agendaItems.votes'])
             ->whereHas('institutions', fn ($query) => $query->whereIn('institutions.id', $institutions))
             ->where('start_time', '>=', $from)->where('start_time', '<', $to)
@@ -126,7 +126,7 @@ class GetRepOutcomeMetrics
 
             return $meeting->agendaItems->filter(fn (AgendaItem $item): bool => $completion->itemIsComplete($item, $requiresStudentPerspective))->count();
         });
-        $tasks = self::taskContributions($tenantIds, $from, $to, now());
+        $tasks = self::taskContributions($tenantIds, $from, $to, now(), $typeIds);
 
         return [
             'recorded_within_week' => ['value' => self::rate($timely, $meetings->count()), 'part' => $timely, 'whole' => $meetings->count()],
@@ -173,10 +173,10 @@ class GetRepOutcomeMetrics
         return [$contributors, $delays];
     }
 
-    private static function taskContributions(?array $tenantIds, CarbonInterface $from, CarbonInterface $to, ?CarbonInterface $observedAt = null): array
+    private static function taskContributions(?array $tenantIds, CarbonInterface $from, CarbonInterface $to, ?CarbonInterface $observedAt = null, array $typeIds = []): array
     {
         $contributors = [];
-        $tasks = RepStatisticsScope::tasks($tenantIds)->where('created_at', '>=', $from)->where('created_at', '<', $to)
+        $tasks = RepStatisticsScope::tasks($tenantIds, $typeIds)->where('created_at', '>=', $from)->where('created_at', '<', $to)
             ->get(['id', 'action_type', 'completed_at']);
         foreach ($tasks as $task) {
             $complete = $task->completed_at !== null && $task->completed_at->lte($observedAt ?? $to);

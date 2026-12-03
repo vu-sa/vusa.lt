@@ -146,7 +146,6 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Duty reorder payload keys and table validation.
     'app/Http/Requests/ReorderDutiesRequest.php' => ["'duties" => 5],
     // Tenant filter payload field.
-    'app/Http/Requests/ShowRepresentativesRequest.php' => ["'tenants'" => 1],
     // Duty and user table validation.
     'app/Http/Requests/StoreDutiableRequest.php' => ["'users'" => 2, "'duties" => 1],
     // ModelAuthorizer tenant scope, duty permission keys, and duty and user table validation.

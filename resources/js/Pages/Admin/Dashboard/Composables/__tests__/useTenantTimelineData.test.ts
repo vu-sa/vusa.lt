@@ -84,6 +84,22 @@ describe('useTenantTimelineData', () => {
     await secondLoad;
   });
 
+  it('queues the newest type selection for the same unit', async () => {
+    const timeline = useTenantTimelineData();
+
+    const firstLoad = timeline.load(['3'], false, ['10']);
+    await timeline.load(['3'], false, ['20']);
+
+    pendingRequests.shift()?.();
+    await vi.waitFor(() => {
+      expect(execute).toHaveBeenCalledTimes(2);
+    });
+    expect(requestUrl.value).toContain('institution_type_ids=20');
+
+    pendingRequests.shift()?.();
+    await firstLoad;
+  });
+
   it('keeps a forced reload forced when it queues behind a request in flight', async () => {
     const timeline = useTenantTimelineData();
 

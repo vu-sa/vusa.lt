@@ -20,7 +20,7 @@ return [
         'keep_one' => 'Keep one',
         'keep_one_hint' => 'Keep only the first selected unit checked — at least one must stay selected',
         'stats_label' => 'Indicators',
-        'stats_description' => 'Applies to the attention list, status trend and timeline. You can also choose units in the timeline separately.',
+        'stats_description' => 'Applies to the institution list, representative activity, representation metrics and timeline. You can also choose units in the timeline separately.',
     ],
     'user_tenant_scope' => [
         'title' => 'Your institutions by unit',
@@ -152,9 +152,8 @@ return [
     ],
 
     'tenant_overview' => [
-        'counted_scopes' => 'Metrics count institutions of these bodies: :scopes. The meetings chart shows every institution.',
         'title' => 'Units',
-        'lead' => 'See which institutions need attention, how their status is changing and when they meet.',
+        'lead' => 'Which institutions need attention, how recently representatives logged in, and when meetings take place.',
         'lead_public' => 'Meetings of institutions that meet publicly, and of your own institutions, across every unit.',
         'representatives' => 'Representative activity',
         'insights' => 'Unit indicators',
@@ -299,10 +298,6 @@ return [
             'unstaffed' => 'No representatives',
             'some_vacant' => 'Some duties vacant',
             'count' => ':vacant of :total vacant',
-        ],
-        'padaliniai_link' => [
-            'summary' => 'Term meetings, representatives and export',
-            'open' => 'Open statistics',
         ],
         'last_12_months' => 'Last 12 months',
         'states' => [

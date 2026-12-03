@@ -17,10 +17,11 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 class RepStatisticsScope
 {
     /** @return Builder<Institution> */
-    public static function institutions(?array $tenantIds = null): Builder
+    public static function institutions(?array $tenantIds = null, array $typeIds = []): Builder
     {
         $query = Institution::query()->active()
             ->when($tenantIds !== null, fn ($query) => $query->whereIn('tenant_id', $tenantIds))
+            ->when($typeIds !== [], fn ($query) => $query->whereHas('types', fn ($types) => $types->whereKey($typeIds)))
             ->whereHas('tenant', fn ($query) => $query->whereIn('type', TenantType::representationalValues()));
 
         return app(InstitutionScopeResolver::class)->constrainToScopes($query, app(RepMetricSettings::class)->countedInstitutionScopes());
@@ -51,19 +52,19 @@ class RepStatisticsScope
     }
 
     /** @return Builder<User> */
-    public static function representatives(?array $tenantIds, CarbonInterface $at): Builder
+    public static function representatives(?array $tenantIds, CarbonInterface $at, array $typeIds = []): Builder
     {
-        return User::query()->whereHas('dutiables', fn (Builder $terms) => self::representativeTerms($terms, $tenantIds, $at));
+        return User::query()->whereHas('dutiables', fn (Builder $terms) => self::representativeTerms($terms, $tenantIds, $at, $typeIds));
     }
 
     /** @param Builder<Dutiable> $terms */
-    private static function representativeTerms(Builder $terms, ?array $tenantIds, CarbonInterface $at): void
+    private static function representativeTerms(Builder $terms, ?array $tenantIds, CarbonInterface $at, array $typeIds = []): void
     {
         $terms->activeOn($at->toDateString())
             ->whereHas('duty', fn ($duties) => $duties
                 ->where('is_active', true)
                 ->holdingPurpose(ResponsibilityPurpose::StudentRepresentation)
-                ->whereIn('institution_id', self::institutions($tenantIds)->select('institutions.id')));
+                ->whereIn('institution_id', self::institutions($tenantIds, $typeIds)->select('institutions.id')));
     }
 
     /** @param list<int> $tenantIds */
@@ -93,9 +94,9 @@ class RepStatisticsScope
      *
      * @return Builder<Task>
      */
-    public static function tasks(?array $tenantIds = null): Builder
+    public static function tasks(?array $tenantIds = null, array $typeIds = []): Builder
     {
-        $ids = self::institutions($tenantIds)->select('institutions.id');
+        $ids = self::institutions($tenantIds, $typeIds)->select('institutions.id');
 
         return Task::query()->whereNull('tasks.cancelled_at')->whereHasMorph('taskable', [Institution::class, Meeting::class], function ($query, string $type) use ($ids): void {
             if ($type === Institution::class) {

@@ -20,7 +20,7 @@ return [
         'keep_one' => 'Palikti vieną',
         'keep_one_hint' => 'Pažymėti tik pirmą pasirinktą padalinį — bent vienas turi likti pasirinktas',
         'stats_label' => 'Rodikliai',
-        'stats_description' => 'Pasirinkimas taikomas dėmesio sąrašui, būklės grafikui ir laiko juostai. Laiko juostoje padalinius gali pasirinkti atskirai.',
+        'stats_description' => 'Pasirinkimas taikomas institucijų sąrašui, atstovų aktyvumui, atstovavimo rodikliams ir laiko juostai. Laiko juostoje padalinius gali pasirinkti atskirai.',
     ],
     'user_tenant_scope' => [
         'title' => 'Tavo institucijų padaliniai',
@@ -152,9 +152,8 @@ return [
     ],
 
     'tenant_overview' => [
-        'counted_scopes' => 'Rodikliai skaičiuojami šių organų institucijoms: :scopes. Posėdžių grafike rodomos visos institucijos.',
         'title' => 'Padaliniai',
-        'lead' => 'Kurioms institucijoms reikia dėmesio, kaip keičiasi jų būklė ir kada vyksta posėdžiai.',
+        'lead' => 'Kurioms institucijoms reikia dėmesio, kaip aktyviai prisijungia atstovai ir kada vyksta posėdžiai.',
         'lead_public' => 'Viešai posėdžiaujančių institucijų ir tavo institucijų posėdžiai visuose padaliniuose.',
         'representatives' => 'Atstovų aktyvumas',
         'insights' => 'Padalinio rodikliai',
@@ -299,10 +298,6 @@ return [
             'unstaffed' => 'Be atstovų',
             'some_vacant' => 'Yra neužimtų pareigybių',
             'count' => 'neužimta :vacant iš :total',
-        ],
-        'padaliniai_link' => [
-            'summary' => 'Kadencijos posėdžiai, atstovai ir eksportas',
-            'open' => 'Atidaryti statistiką',
         ],
         'last_12_months' => 'Paskutiniai 12 mėnesių',
         'states' => [

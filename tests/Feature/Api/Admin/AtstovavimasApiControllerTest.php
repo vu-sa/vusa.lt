@@ -15,6 +15,7 @@ use App\Models\InstitutionStatusSnapshot;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Pivots\Dutiable;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
@@ -724,6 +725,47 @@ test('rep metrics are measured per padalinys across global cadencies', function 
 
     expect($metrics($this->tenant))->toMatchArray(['now' => 100.0, 'part' => 1, 'whole' => 1])
         ->and($metrics($other))->toMatchArray(['now' => 0.0, 'part' => 0, 'whole' => 1]);
+});
+
+test('unit and type filters scope representative activity and cadence metrics', function (): void {
+    Cadence::query()->globalLadder()->delete();
+    Cadence::factory()->create(['start_date' => now()->subYear()->toDateString(), 'end_date' => now()->addYear()->toDateString()]);
+    $selected = InstitutionType::factory()->create();
+    $excluded = InstitutionType::factory()->create();
+    $matching = Institution::factory()->for($this->tenant)->create();
+    $different = Institution::factory()->for($this->tenant)->create();
+    $outside = Institution::factory()->for(Tenant::factory()->state(['type' => 'padalinys']))->create();
+    $rep = User::factory()->create(['last_action' => now()->subDay()]);
+    $otherRep = User::factory()->create(['last_action' => null]);
+
+    foreach ([$this->institution, $matching, $different, $outside] as $institution) {
+        $institution->types()->attach($institution->is($different) ? $excluded : $selected);
+        $duty = Duty::factory()->for($institution)->create();
+        grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+        Dutiable::factory()->forDuty($duty)->forUser(
+            $institution->is($different) || $institution->is($outside) ? $otherRep : $rep,
+        )->create(['start_date' => today()->subMonth(), 'end_date' => null]);
+        Meeting::factory()->hasAttached($institution)->create(['start_time' => now()->subDays(5)]);
+    }
+
+    $scope = ['tenant_ids' => [$this->tenant->id], 'institution_type_ids' => [$selected->id]];
+    asUser($this->admin)->getJson(route('api.v1.admin.visak.timeline', $scope))
+        ->assertOk()->assertJsonCount(2, 'data.institutions')
+        ->assertJsonPath('data.representative_activity.stats.total', 1)
+        ->assertJsonPath('data.representative_activity.stats.activeLast7Days', 1);
+    asUser($this->admin)->getJson(route('api.v1.admin.visak.timeline', ['tenant_ids' => [$this->tenant->id]]))
+        ->assertOk()->assertJsonPath('data.representative_activity.stats.total', 2);
+
+    asUser($this->admin)->getJson(route('api.v1.admin.visak.repMetrics', $scope))
+        ->assertOk()->assertJsonPath('data.metrics.0.whole', 2);
+    asUser($this->admin)->getJson(route('api.v1.admin.visak.repMetrics', [...$scope, 'institution_type_ids' => [$excluded->id]]))
+        ->assertOk()->assertJsonPath('data.metrics.0.whole', 1);
+
+    $reader = makeUser($this->tenant);
+    $reader->givePermissionTo('institutions.read.padalinys');
+    foreach (['api.v1.admin.visak.timeline', 'api.v1.admin.visak.repMetrics'] as $name) {
+        asUser($reader)->getJson(route($name, $scope))->assertForbidden();
+    }
 });
 
 test('rep metrics follow the same access rules as the other padaliniai statistics', function (): void {
