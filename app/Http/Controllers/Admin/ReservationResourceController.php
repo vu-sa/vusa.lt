@@ -33,7 +33,7 @@ class ReservationResourceController extends AdminController
 
         DB::transaction(function () use ($request, $attributes): void {
             $this->ensureCapacity($attributes);
-            $reservation = Reservation::query()->findOrFail($request->validated('reservation_id'));
+            $reservation = Reservation::query()->lockForUpdate()->findOrFail($request->validated('reservation_id'));
             $this->authorize('update', $reservation);
 
             ReservationResource::create([...$attributes, 'reservation_id' => $reservation->id]);
@@ -85,9 +85,11 @@ class ReservationResourceController extends AdminController
 
     public function destroy(ReservationResource $reservationResource)
     {
-        $this->authorize('delete', $reservationResource->reservation);
-
-        $reservationResource->delete();
+        DB::transaction(function () use ($reservationResource): void {
+            $locked = ReservationResource::query()->lockForUpdate()->findOrFail($reservationResource->id);
+            $this->authorize('delete', $locked->reservation);
+            $locked->delete();
+        }, attempts: 3);
 
         return back()->with('info', $this->entityMessage('deleted', 'reservationResource'));
     }

@@ -108,6 +108,6 @@ class ReservationPolicy extends ModelPolicy
      */
     private function isUnapproved(Model $reservation): bool
     {
-        return $reservation->resources->every(fn ($resource): bool => $resource->pivot->state instanceof Created);
+        return $reservation->bookingItems->every(fn ($item): bool => $item->state instanceof Created);
     }
 }

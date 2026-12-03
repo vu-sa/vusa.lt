@@ -160,6 +160,22 @@ return [
         'reverted' => 'Undone by :user · :date',
         'reversion_reason' => 'Reason: :reason',
     ],
+    'merge' => [
+        'start' => 'Merge reservations',
+        'cancel' => 'Cancel merge',
+        'description' => 'Reservation description',
+        'description_notice' => 'Only the description below will appear on the combined reservation.',
+        'participants' => 'Participants on the combined reservation',
+        'access' => ':participants will gain access to manage “:reservation” and view its history.',
+        'no_match' => 'No eligible reservations found.',
+        'search_failed' => 'Search failed. Try again.',
+        'loading' => 'Loading merge preview…',
+        'preview_failed' => 'The preview could not be loaded.',
+        'retry' => 'Refresh preview',
+        'stale' => 'This selection changed. Refresh the preview before merging.',
+        'success' => 'Reservations merged.',
+    ],
+
     'messages' => [
         'edit_requires_created' => 'You can edit an item only before approval. Ask a resource manager to return it to the submitted state, or cancel it and submit it again.',
         'backtrack_forbidden' => 'You cannot undo this reservation action.',

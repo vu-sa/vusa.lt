@@ -6,6 +6,7 @@ tests:
   - tests/Feature/Responsibilities/ReservationHandlingTest.php
   - tests/Feature/Tasks/Subscribers/ApprovalTaskSubscriberTest.php
   - tests/Feature/Admin/Reservations/ReservationControllerTest.php
+  - tests/Feature/Admin/Reservations/ReservationMergeTest.php
   - tests/Feature/Admin/Reservations/ReservationCartTest.php
   - tests/Feature/Admin/Reservations/ResourceReservationTest.php
   - tests/Feature/Admin/Reservations/ReservationResourceConcurrencyTest.php
@@ -144,6 +145,20 @@ prieš jį išsaugant.
 Rezervacijos neturi šiukšlinės. **Atšaukti** ir **Ištrinti** yra skirtingi veiksmai: ištrynus įrašas pašalinamas visam laikui.
 
 </ChangelogNote>
+
+### Rezervacijų sujungimas {#sujungimas}
+
+<ChangelogNote date="2026-12-03" title="Rezervacijų sujungimas">
+
+Išteklių datos, kiekiai, būsenos, sprendimai ir komentarai perkeliami į paliekamą rezervaciją. Senos nuorodos ją atvers žmonėms, kurie turi teisę ją matyti.
+
+</ChangelogNote>
+
+1. Rezervacijų sąraše spausk **Sujungti rezervacijas** ir pažymėk įrašus. Jei pažymėjai vieną, paliekamos rezervacijos ieškok pagal pavadinimą.
+2. Spausk **Sujungti**, pasirink paliekamą įrašą ir patikrink, kurie teikėjai gaus prieigą prie sujungtos informacijos. Jei reikia, pakeisk aprašymą.
+3. Patvirtink sujungimą. Paliekamas pasirinkto įrašo pavadinimas, o kiti pasirinkti įrašai pašalinami.
+
+Sujungti galima, kai gali peržiūrėti visus pasirinktus įrašus, keisti paliekamą rezervaciją ir ištrinti kitas. Rezervacijos teikėjas gali ištrinti savo įrašą, kol visi jo ištekliai dar laukia pirmojo sprendimo.
 
 ### Rezervacijų sąrašas ir filtrai
 

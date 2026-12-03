@@ -160,6 +160,22 @@ return [
         'reverted' => 'Atšaukė :user · :date',
         'reversion_reason' => 'Priežastis: :reason',
     ],
+    'merge' => [
+        'start' => 'Sujungti rezervacijas',
+        'cancel' => 'Atšaukti sujungimą',
+        'description' => 'Rezervacijos aprašymas',
+        'description_notice' => 'Sujungtoje rezervacijoje bus rodomas tik žemiau pateiktas aprašymas.',
+        'participants' => 'Sujungtos rezervacijos teikėjai',
+        'access' => ':participants galės peržiūrėti ir tvarkyti rezervaciją „:reservation“ bei matyti jos istoriją.',
+        'no_match' => 'Tinkamų rezervacijų nerasta.',
+        'search_failed' => 'Paieška nepavyko. Bandyk dar kartą.',
+        'loading' => 'Įkeliama sujungimo peržiūra…',
+        'preview_failed' => 'Nepavyko įkelti sujungimo peržiūros.',
+        'retry' => 'Atnaujinti peržiūrą',
+        'stale' => 'Pasirinktos rezervacijos pasikeitė. Prieš sujungdamas atnaujink peržiūrą.',
+        'success' => 'Rezervacijos sujungtos.',
+    ],
+
     'messages' => [
         'edit_requires_created' => 'Išteklių galima redaguoti tik kol jis dar nepatvirtintas. Paprašyk administratoriaus grąžinti jį į pateiktą būseną arba atšauk ir pateik iš naujo.',
         'backtrack_forbidden' => 'Neturi teisės atšaukti šio rezervacijos veiksmo.',

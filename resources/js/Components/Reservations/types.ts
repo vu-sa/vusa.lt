@@ -49,6 +49,7 @@ export interface ReservationTableResource extends ReservationResource {
 }
 
 export interface ReservationTableRow extends DashboardReservation {
+  merge?: { keep: boolean; remove: boolean };
   updated_at: string;
   resources: ReservationTableResource[];
 }

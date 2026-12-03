@@ -13,6 +13,7 @@ use App\Http\Requests\Comments\StoreCommentRequest;
 use App\Http\Requests\Comments\UpdateCommentRequest;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
+use App\Models\Reservation;
 use App\Policies\CommentPolicy;
 use App\Services\CommentableMentionResolver;
 use App\Support\Commentables;
@@ -94,6 +95,11 @@ class CommentApiController extends ApiController
         }
 
         $comment = DB::transaction(function () use ($request, $commentable, $kind): Comment {
+            if ($commentable instanceof Reservation) {
+                $commentable = Reservation::query()->lockForUpdate()->findOrFail($commentable->id);
+                $this->authorize('view', $commentable);
+            }
+
             $user = $request->user();
             $requestedDuty = $request->validated('dutiable_id');
             $dutiableId = app(ResolveCommentAuthorDuty::class)->forPost($user, $commentable, $requestedDuty);

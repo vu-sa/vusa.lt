@@ -28,6 +28,7 @@ final class ReservationPresenter
      * @return list<array{
      *     id: string, name: string, description: string|null,
      *     start_time: string, end_time: string, created_at: string, updated_at: string,
+     *     merge?: array{keep: bool, remove: bool},
      *     users: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
      *     resources: list<array{
      *         id: string, name: string, tenant: array{id: int, shortname: string},
@@ -40,7 +41,7 @@ final class ReservationPresenter
      *     }>
      * }>
      */
-    public static function tableRows(iterable $reservations, User $user, ModelAuthorizer $authorizer): array
+    public static function tableRows(iterable $reservations, User $user, ModelAuthorizer $authorizer, bool $includeMergeAbilities = false): array
     {
         $reservations = collect($reservations);
         LoadReservationResourceApprovals::execute($reservations, [
@@ -50,10 +51,16 @@ final class ReservationPresenter
         // Resolve once instead of repeating authorization queries for every pivot.
         $managedTenantIds = self::managedTenantIds($user, $authorizer);
 
-        return $reservations->map(function (Reservation $reservation) use ($managedTenantIds, $user): array {
+        return $reservations->map(function (Reservation $reservation) use ($managedTenantIds, $user, $includeMergeAbilities): array {
             $isParticipant = $reservation->users->contains('id', $user->id);
 
+            $canViewForMerge = $includeMergeAbilities && $user->can('view', $reservation);
+
             return [
+                ...($includeMergeAbilities ? ['merge' => [
+                    'keep' => $canViewForMerge && $user->can('update', $reservation),
+                    'remove' => $canViewForMerge && $user->can('delete', $reservation),
+                ]] : []),
                 'id' => $reservation->id,
                 'name' => $reservation->name,
                 'description' => $reservation->description,

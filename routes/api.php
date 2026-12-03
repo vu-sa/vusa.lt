@@ -39,6 +39,7 @@ use App\Http\Controllers\Api\Admin\ProblemApiController;
 use App\Http\Controllers\Api\Admin\PushSubscriptionApiController;
 use App\Http\Controllers\Api\Admin\RecordAbilitiesApiController;
 use App\Http\Controllers\Api\Admin\ReservationApiController;
+use App\Http\Controllers\Api\Admin\ReservationMergePreviewApiController;
 use App\Http\Controllers\Api\Admin\ResourceApiController;
 use App\Http\Controllers\Api\Admin\ResourceAvailabilityApiController;
 use App\Http\Controllers\Api\Admin\ResourceCategoryApiController;
@@ -210,6 +211,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('activity-requests/candidates', [InstitutionActivityRequestApiController::class, 'candidates'])->name('activityRequests.candidates');
         Route::get('activity-requests/people', [InstitutionActivityRequestApiController::class, 'people'])->name('activityRequests.people');
         Route::post('activity-requests/preview', [InstitutionActivityRequestApiController::class, 'preview'])->name('activityRequests.preview');
+        Route::post('reservations/merge-preview', ReservationMergePreviewApiController::class)->name('reservations.mergePreview');
         Route::get('merge-candidates/{type}', [MergeCandidateApiController::class, 'index'])->name('mergeCandidates.index');
 
         // Meetings

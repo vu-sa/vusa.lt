@@ -16,9 +16,9 @@ class MergeCandidatesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required', 'string', Rule::in(['users', 'duties', 'study-programs', 'tags'])],
+            'type' => ['required', 'string', Rule::in(['users', 'duties', 'study-programs', 'tags', 'reservations'])],
             'source_ids' => ['required', 'array', 'min:1', 'max:20'],
-            'source_ids.*' => ['required', 'string', 'distinct'],
+            'source_ids.*' => ['required', 'string', 'distinct', ...($this->route('type') === 'reservations' ? ['ulid'] : [])],
             'query' => ['required', 'string', 'min:2', 'max:100'],
         ];
     }

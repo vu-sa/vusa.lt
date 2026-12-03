@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\MergeCandidatesRequest;
 use App\Models\Duty;
+use App\Models\Reservation;
 use App\Models\StudyProgram;
 use App\Models\Tag;
 use App\Models\User;
@@ -25,13 +26,16 @@ class MergeCandidateApiController extends ApiController
         $modelClass = $this->modelClass($type);
 
         /** @var Collection<int, Model> $sources */
-        $sources = $modelClass::query()->whereIn('id', $sourceIds)->get();
+        $sources = $modelClass::query()->when($type === 'reservations', fn (Builder $query) => $query
+            ->with(['users', 'resources', 'bookingItems', ...Reservation::TENANT_RELATIONS]))
+            ->whereIn('id', $sourceIds)->get();
 
         if ($sources->count() !== $sourceIds->count()) {
             throw ValidationException::withMessages(['source_ids' => __('validation.exists', ['attribute' => 'source ids'])]);
         }
 
-        if ($sources->contains(fn (Model $source): bool => ! $actor->can('delete', $source))) {
+        if ($sources->contains(fn (Model $source): bool => ! $actor->can('delete', $source)
+            || ($type === 'reservations' && ! $actor->can('view', $source)))) {
             return $this->jsonForbidden();
         }
 
@@ -39,7 +43,8 @@ class MergeCandidateApiController extends ApiController
             ->whereNotIn('id', $sourceIds)
             ->limit(100)
             ->get()
-            ->filter(fn (Model $candidate): bool => $actor->can('update', $candidate))
+            ->filter(fn (Model $candidate): bool => $actor->can('update', $candidate)
+                && ($type !== 'reservations' || $actor->can('view', $candidate)))
             ->take(20)
             ->map(fn (Model $candidate): array => $this->candidate($type, $candidate))
             ->values();
@@ -52,6 +57,7 @@ class MergeCandidateApiController extends ApiController
     {
         return match ($type) {
             'users' => User::class,
+            'reservations' => Reservation::class,
             'duties' => Duty::class,
             'study-programs' => StudyProgram::class,
             'tags' => Tag::class,
@@ -59,13 +65,15 @@ class MergeCandidateApiController extends ApiController
         };
     }
 
-    /** @return Builder<Duty>|Builder<StudyProgram>|Builder<Tag>|Builder<User> */
+    /** @return Builder<Duty>|Builder<Reservation>|Builder<StudyProgram>|Builder<Tag>|Builder<User> */
     private function candidateQuery(string $type, string $query): Builder
     {
         return match ($type) {
             'users' => User::query()->where(fn (Builder $builder) => $builder
                 ->whereLike('name', "%{$query}%", false)
                 ->orWhereLike('email', "%{$query}%", false))->orderBy('name'),
+            'reservations' => Reservation::query()->with(['users', 'resources', ...Reservation::TENANT_RELATIONS])
+                ->whereLike('name', "%{$query}%", false)->orderBy('name')->orderBy('id'),
             'duties' => Duty::query()->with('institution:id,name')->whereLike('name', "%{$query}%", false)->orderBy('name'),
             'study-programs' => StudyProgram::query()->with('tenant:id,shortname')->whereLike('name', "%{$query}%", false)->orderBy('name'),
             'tags' => Tag::query()->where(fn (Builder $builder) => $builder
@@ -83,6 +91,13 @@ class MergeCandidateApiController extends ApiController
                 'id' => $candidate->getKey(),
                 'label' => $candidate instanceof User ? $candidate->name : '',
                 'context' => $candidate instanceof User ? $candidate->email : null,
+            ],
+            'reservations' => [
+                'id' => $candidate->getKey(),
+                'label' => $candidate instanceof Reservation ? $candidate->name : '',
+                'context' => $candidate instanceof Reservation
+                    ? $candidate->start_time->format('Y-m-d').' – '.$candidate->end_time->format('Y-m-d')
+                    : null,
             ],
             'duties' => [
                 'id' => $candidate->getKey(),

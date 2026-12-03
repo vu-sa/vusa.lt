@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Laravel\Scout\Searchable;
 use Staudenmeir\EloquentHasManyDeep\HasManyDeep;
@@ -32,6 +33,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property string|null $completed_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property-read Collection<int, ReservationResource> $bookingItems
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Comment> $comments
  * @property-read mixed $is_completed
@@ -76,6 +78,12 @@ class Reservation extends Model implements Commentable
             'name' => $this->name,
             'description' => $this->description,
         ];
+    }
+
+    /** @return HasMany<ReservationResource, $this> */
+    public function bookingItems(): HasMany
+    {
+        return $this->hasMany(ReservationResource::class);
     }
 
     public function resources(): BelongsToMany

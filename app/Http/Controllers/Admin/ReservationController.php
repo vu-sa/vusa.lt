@@ -6,9 +6,11 @@ use App\Actions\ApplyReservationIndexFilters;
 use App\Actions\EnsureReservationCapacity;
 use App\Actions\LoadReservationResourceApprovals;
 use App\Actions\NotifyAffectedReservationDrafts;
+use App\Actions\Reservations\MergeReservations;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\AddReservationUsersRequest;
 use App\Http\Requests\IndexReservationRequest;
+use App\Http\Requests\MergeReservationsRequest;
 use App\Http\Requests\ShowReservationRequest;
 use App\Http\Requests\StoreReservationRequest;
 use App\Http\Traits\HasTanstackTables;
@@ -18,6 +20,7 @@ use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\Reservations\ReservationPresenter;
 use App\Services\TanstackTableService;
 /* use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests; */
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -39,7 +42,7 @@ class ReservationController extends AdminController
     public function index(IndexReservationRequest $request)
     {
         $reservations = fn () => once(function () use ($request) {
-            $query = Reservation::query()->with(ReservationPresenter::EAGER_LOADS);
+            $query = Reservation::query()->with([...ReservationPresenter::EAGER_LOADS, ...Reservation::TENANT_RELATIONS, 'bookingItems']);
 
             $query = ApplyReservationIndexFilters::execute($query, $request, $request->user(), $this->authorizer);
 
@@ -62,7 +65,7 @@ class ReservationController extends AdminController
 
         return Inertia::render('Admin/Reservations/IndexReservation', [
             'reservations' => fn () => [
-                'data' => ReservationPresenter::tableRows($reservations()->getCollection(), $request->user(), $this->authorizer),
+                'data' => ReservationPresenter::tableRows($reservations()->getCollection(), $request->user(), $this->authorizer, includeMergeAbilities: true),
                 'meta' => [
                     'total' => $reservations()->total(),
                     'per_page' => $reservations()->perPage(),
@@ -78,6 +81,32 @@ class ReservationController extends AdminController
             'reservationCart' => fn () => ReservationPresenter::cart($request->user()),
             'onlyOwn' => fn () => ! $request->user()->can('viewAny', Reservation::class),
         ]);
+    }
+
+    #[Authorize('viewList', Reservation::class)]
+    public function mergeReservations(MergeReservationsRequest $request, MergeReservations $merge): RedirectResponse
+    {
+        $merge->execute(
+            $request->user(),
+            strtolower($request->validated('target_reservation_id')),
+            array_map(strtolower(...), $request->validated('source_reservation_ids')),
+            $request->validated('description'),
+            $request->validated('preview_token'),
+        );
+
+        return back()->with('success', __('reservations.merge.success'));
+    }
+
+    public function redirectMerged(string $id): RedirectResponse
+    {
+        $targetId = DB::table('reservation_merge_redirects')->where('source_reservation_id', $id)
+            ->value('target_reservation_id');
+        abort_if($targetId === null, 404);
+
+        $target = Reservation::query()->findOrFail($targetId);
+        $this->authorize('view', $target);
+
+        return to_route('reservations.show', $target);
     }
 
     /**
@@ -188,9 +217,12 @@ class ReservationController extends AdminController
      */
     public function destroy(Reservation $reservation)
     {
-        $this->authorize('delete', [Reservation::class, $reservation, $this->authorizer]);
-
-        $reservation->delete();
+        DB::transaction(function () use ($reservation): void {
+            $reservation->bookingItems()->orderBy('id')->lockForUpdate()->get();
+            $locked = Reservation::query()->lockForUpdate()->findOrFail($reservation->id);
+            $this->authorize('delete', $locked);
+            $locked->delete();
+        }, attempts: 3);
 
         return back()->with('success', $this->entityMessage('deleted', 'reservation'));
     }
@@ -198,13 +230,16 @@ class ReservationController extends AdminController
     // Authorized in AddReservationUsersRequest: the reservation receiving users.
     public function addUsers(AddReservationUsersRequest $request, Reservation $reservation)
     {
-        $this->authorize('addUsers', [Reservation::class, $reservation, $this->authorizer]);
+        DB::transaction(function () use ($request, $reservation): void {
+            $locked = Reservation::query()->lockForUpdate()->findOrFail($reservation->id);
+            $this->authorize('addUsers', $locked);
+            $oldUsers = $locked->users;
 
-        $old_users = $reservation->users;
+            $locked->auditRelationChange('users', fn () => $locked->users()->syncWithoutDetaching($request->validated('users')));
 
-        $reservation->auditRelationChange('users', fn () => $reservation->users()->syncWithoutDetaching($request->validated('users')));
-
-        Notification::send($reservation->refresh()->users->diff($old_users), AssignedToResourceNotification::fromModel($reservation, auth()->user()));
+            $added = $locked->refresh()->users->diff($oldUsers);
+            DB::afterCommit(fn () => Notification::send($added, AssignedToResourceNotification::fromModel($locked, $request->user())));
+        }, attempts: 3);
 
         return back()->with('success', __('messages.users_attached_to_reservation'));
     }

@@ -88,6 +88,9 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/ProjectDutyResponsibilities.php' => ["'duties" => 8],
     // Selects source duties before collecting holders with activeOn().
     'app/Actions/ResolveMailingListMembers.php' => ['->duties' => 1],
+    // Merge reads and combines explicit participants from reservation_user.
+    'app/Actions/Reservations/MergeReservations.php' => ['->users' => 2],
+    'app/Actions/Reservations/ReservationMergeSelection.php' => ['->users' => 3, "'users'" => 1],
     // Task assignees come from task_user.
     'app/Actions/ResolveTaskAudience.php' => ['->users' => 1, "'users'" => 1],
     // Direct role users and role duties intersected with the actor's current duties.

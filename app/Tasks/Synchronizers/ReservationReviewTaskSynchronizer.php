@@ -64,13 +64,17 @@ class ReservationReviewTaskSynchronizer
             ->eachById(fn (Reservation $reservation) => $this->reconcile($reservation, $notify), 100);
     }
 
-    public function reconcile(Reservation $reservation, bool $notify = true): void
+    public function reconcile(Reservation $reservation, bool $notify = true, bool $merged = false): void
     {
-        DB::transaction(function () use ($reservation, $notify): void {
+        DB::transaction(function () use ($reservation, $notify, $merged): void {
             Reservation::query()->whereKey($reservation->id)->lockForUpdate()->firstOrFail();
             $items = ReservationResource::query()->where('reservation_id', $reservation->id)
                 ->with(['resource.tenant', 'reservation'])->get();
             $this->linkLegacyItemTasks($reservation, $items);
+            if ($merged) {
+                $this->closeDuplicateItemTasks($reservation);
+            }
+
             $tasks = $this->openTasks($reservation->id)->get();
             $legacy = $tasks->filter(fn (Task $task): bool => ! isset($task->metadata['reservation_resource_id']));
             $legacyDeadline = $legacy->min('due_date');
@@ -81,6 +85,19 @@ class ReservationReviewTaskSynchronizer
 
             $this->closeObsoleteTasks($items, $tasks, $legacy);
         });
+    }
+
+    private function closeDuplicateItemTasks(Reservation $reservation): void
+    {
+        $groups = $this->openTasks($reservation->id)->orderBy('created_at')->orderBy('id')->get()
+            ->filter(fn (Task $task) => isset($task->metadata['reservation_resource_id']))
+            ->groupBy(fn (Task $task) => $task->metadata['reservation_resource_id'].':'.($task->metadata['approval_step'] ?? 1));
+
+        foreach ($groups as $tasks) {
+            foreach ($tasks->skip(1) as $duplicate) {
+                $this->handler->cancel($duplicate);
+            }
+        }
     }
 
     /** @param Collection<int, ReservationResource> $items */
