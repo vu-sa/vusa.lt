@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { computed, ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -104,6 +104,70 @@ describe('SearchSelectView', () => {
     await sortSelect.setValue('publish_time:asc');
     expect(source.setSortBy).toHaveBeenCalledWith('publish_time:asc');
 
+    wrapper.unmount();
+  });
+});
+
+const adminSearch = vi.hoisted(() => ({ controller: null as unknown }));
+
+vi.mock('@/Search/admin/Composables/useAdminCollectionSearch', () => ({
+  useAdminCollectionSearch: () => adminSearch.controller,
+}));
+
+describe('SearchSelectView over the Typesense source', () => {
+  it('shows year counts and the in-flight spinner, and narrows by year through the real adapter', async () => {
+    const isSearching = ref(true);
+    const toggleFilter = vi.fn();
+    adminSearch.controller = {
+      facetConfig: { facetBy: 'year', queryBy: 'title', defaultSortBy: 'publish_time:desc', fields: [{ field: 'year', label: 'Metai', type: 'year-pills' }] },
+      status: ref('searching'),
+      error: ref(null),
+      filters: ref({ query: '' }),
+      query: ref(''),
+      results: ref([{ id: '1', title: 'Naujiena' }]),
+      totalHits: ref(1),
+      isSearching,
+      isLoadingMore: ref(false),
+      hasMoreResults: ref(false),
+      facets: computed(() => [{ field: 'year', label: 'Metai', type: 'year-pills', values: [
+        { value: '2026', count: 4, isSelected: false },
+        { value: '2025', count: 1, isSelected: false },
+      ] }]),
+      sortBy: ref('publish_time:desc'),
+      sortOptions: computed(() => [{ value: 'publish_time:desc', label: 'Naujausi viršuje' }]),
+      adminSearch: { getDirectInstitutionIds: () => [], isSuperAdmin: ref(false), getCollectionTenantIds: () => [], getCollectionInstitutionIds: () => [] },
+      search: vi.fn(),
+      setFilter: vi.fn(),
+      toggleFilter,
+      clearFilters: vi.fn(),
+      setSortBy: vi.fn(),
+      loadMore: vi.fn(),
+      refresh: vi.fn(),
+    };
+    const { useTypesenseCollectionSource } = await import('@/Composables/useCollectionSource');
+    const source = useTypesenseCollectionSource({ collection: 'news', syncToUrl: false });
+
+    const wrapper = mount(SearchSelectView, {
+      props: { source, mapHit, multiple: false, selectedIds: new Set<string>(), emptyMessage: 'Nieko nerasta', searchPlaceholder: 'Ieškoti naujienų…' },
+      global: { stubs: { ...commonStubs, SearchDetailPane: { template: '<div />' } } },
+      attachTo: document.body,
+    });
+
+    expect(wrapper.find('[data-slot="collection-search-loading"]').exists()).toBe(true);
+    isSearching.value = false;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-slot="collection-search-loading"]').exists()).toBe(false);
+
+    await wrapper.get('[data-slot="collection-filters-toggle"]').trigger('click');
+    await wrapper.get('[data-slot="collection-filter-bar"] button').trigger('click');
+    await flushPromises();
+
+    // The year options open in a popover portalled to the body.
+    const counts = [...document.querySelectorAll('[data-slot="collection-facet-count"]')].map(count => count.textContent);
+    expect(counts).toEqual(['4', '1']);
+
+    document.querySelector<HTMLButtonElement>('[data-slot="collection-facet-options"] button')?.click();
+    expect(toggleFilter).toHaveBeenCalledWith('year', 2026);
     wrapper.unmount();
   });
 });

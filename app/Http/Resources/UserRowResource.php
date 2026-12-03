@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\Enums\LoginRecency;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -22,7 +21,6 @@ class UserRowResource extends JsonResource
                 'institution_check_ins_count',
                 'created_problems_count',
             ])->toArray(),
-            'login_recency' => LoginRecency::fromLastAction($this->resource->last_action),
             'can_update_identity' => (bool) $request->user()?->can('updateIdentity', $this->resource),
         ];
     }

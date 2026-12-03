@@ -59,8 +59,10 @@
               <Button
                 variant="brand"
                 type="submit"
-                class="u-touch uppercase"
+                class="u-touch"
+                :voice="saveVoice"
                 :disabled="processing || disabled"
+                data-slot="sheet-form-save"
               >
                 <Loader2 v-if="processing" class="size-4 animate-spin" />
                 {{ saveLabel ?? $t('Išsaugoti') }}
@@ -110,6 +112,8 @@ const props = withDefaults(defineProps<{
   description?: string;
   requiredNote?: boolean | string;
   saveLabel?: string;
+  /** `sentence` when saving rearranges rather than creates or edits (e.g. „Išsaugoti tvarką“). */
+  saveVoice?: 'brand' | 'sentence';
   processing?: boolean;
   disabled?: boolean;
   /** Closing by the overlay, Esc or Atšaukti then asks before throwing edits away. */
@@ -130,6 +134,7 @@ const props = withDefaults(defineProps<{
   updatedAt: undefined,
   initialFocus: undefined,
   saveLabel: undefined,
+  saveVoice: 'brand',
 });
 
 const emit = defineEmits<{

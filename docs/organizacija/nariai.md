@@ -150,7 +150,7 @@ Atvėrus narį ir grįžus naršyklės mygtuku **Atgal** arba **Pirmyn**, sąra�
 ### Nario profilio kortelė {#kortele}
 
 Paspaudus nario sąraše atveriamas nario profilis (`/mano/users/{id}`). Viršuje pateikiama esminė informacija:
-kontaktinis el. paštas, telefonas ir veiklos metai. Prisijungimo aktyvumo grupę galima matyti narių sąraše.
+kontaktinis el. paštas, telefonas ir veiklos metai. Kada narys prisijungė, profilyje ir redagavimo formoje nerodoma: narių sąrašą galima tik rikiuoti pagal paskutinį prisijungimą, o atstovų aktyvumo grupės (per 7 d., per 30 d., seniau ar niekada) rodomos [atstovų puslapyje](/visak/atstovai#aktyvumas).
 
 Profilis suskirstytas į skirtukus:
 

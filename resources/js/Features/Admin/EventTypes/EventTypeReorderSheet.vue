@@ -7,6 +7,7 @@
     :processing="saving"
     :disabled="saving || !orderChanged"
     :save-label="$t('Išsaugoti tvarką')"
+    save-voice="sentence"
     @submit="submit"
   >
     <p v-if="error" role="alert" class="mb-3 text-sm text-destructive" data-slot="event-types-reorder-error">
