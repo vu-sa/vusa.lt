@@ -8,6 +8,7 @@ use App\Enums\TenantType;
 use App\Models\Cadence;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Settings\AtstovavimasSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -43,6 +44,21 @@ class TenantStatisticsPresenter
         return $options;
     }
 
+    /**
+     * @param  array<int, string>  $columns
+     * @return list<array{id: int, title: string, per_body: bool}>
+     */
+    public static function typeOptions(array $columns): array
+    {
+        $perBodyTypeIds = app(AtstovavimasSettings::class)->per_body_type_ids;
+        $options = [];
+        foreach ($columns as $id => $title) {
+            $options[] = ['id' => $id, 'title' => $title, 'per_body' => in_array($id, $perBodyTypeIds, true)];
+        }
+
+        return $options;
+    }
+
     /** @return list<array{id: string, label: string, start_date: string, end_date: string}> */
     public static function cadenceOptions(): array
     {
@@ -57,9 +73,10 @@ class TenantStatisticsPresenter
 
     /**
      * @param  list<int>  $tenantIds
+     * @param  list<int>  $typeIds
      * @return array{
      *     period: array{cadence_id: string|null, label: string, from: string, to: string},
-     *     types: list<array{id: int, title: string}>,
+     *     types: list<array{id: int, title: string, per_body: bool}>,
      *     tenants: list<array{
      *         id: int, shortname: string,
      *         cells: list<array{type_id: int, state: InstitutionPeriodState, meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int, duties_total: int, duties_vacant: int}>,
@@ -72,14 +89,9 @@ class TenantStatisticsPresenter
      *         representatives: array{total: int, active_last_30_days: int, active_last_7_days: int, never_logged_in: int}}
      * }
      */
-    public static function page(User $actor, array $tenantIds, ?Cadence $cadence, CarbonImmutable $from, CarbonImmutable $to): array
+    public static function page(User $actor, array $tenantIds, ?Cadence $cadence, CarbonImmutable $from, CarbonImmutable $to, array $typeIds = []): array
     {
-        $statistics = GetTenantMeetingStatistics::execute($actor, $tenantIds, $from, $to);
-
-        $types = [];
-        foreach ($statistics['types'] as $id => $title) {
-            $types[] = ['id' => $id, 'title' => $title];
-        }
+        $statistics = GetTenantMeetingStatistics::execute($actor, $tenantIds, $from, $to, $typeIds);
 
         $tenants = [];
         foreach ($statistics['tenants'] as $tenant) {
@@ -98,7 +110,7 @@ class TenantStatisticsPresenter
 
         return [
             'period' => self::period($cadence, $from, $to),
-            'types' => $types,
+            'types' => self::typeOptions($statistics['types']),
             'tenants' => $tenants,
             'totals' => [
                 'meetings_count' => $totals['meetings_count'],

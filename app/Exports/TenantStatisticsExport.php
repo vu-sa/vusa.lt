@@ -12,13 +12,17 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TenantStatisticsExport
 {
-    /** @param array<int, int|string> $tenantIds */
+    /**
+     * @param  array<int, int|string>  $tenantIds
+     * @param  list<int>  $typeIds
+     */
     public function __construct(
         private readonly User $actor,
         private readonly array $tenantIds,
         private readonly ?Cadence $cadence,
         private readonly CarbonImmutable $from,
         private readonly CarbonImmutable $to,
+        private readonly array $typeIds = [],
     ) {}
 
     public function download(): StreamedResponse
@@ -32,7 +36,7 @@ class TenantStatisticsExport
     /** @return array<string, list<list<int|string|null>>> */
     public function sheets(): array
     {
-        $stats = GetTenantMeetingStatistics::execute($this->actor, $this->tenantIds, $this->from, $this->to);
+        $stats = GetTenantMeetingStatistics::execute($this->actor, $this->tenantIds, $this->from, $this->to, $this->typeIds);
         $byType = [self::headings('tenant', 'type', 'state', 'meetings_count')];
         $institutions = [self::headings('tenant', 'type', 'institution', 'state', 'meetings_count', 'active_representatives', 'duties_total', 'duties_vacant')];
         $representatives = [self::headings('tenant', 'total', 'active_last_30_days', 'active_last_7_days', 'never_logged_in', 'duties_total', 'duties_vacant')];

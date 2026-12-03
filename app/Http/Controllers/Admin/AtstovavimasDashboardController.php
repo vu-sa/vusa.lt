@@ -145,15 +145,18 @@ class AtstovavimasDashboardController extends AdminController
         $canViewStatistics = $visible->isNotEmpty();
         $selected = GetTenantMeetingStatistics::selectedTenantIds($visible, $request->validated('tenant_ids') ?? []);
         $period = fn () => once(fn () => $request->period());
+        $columns = fn () => once(fn () => GetTenantMeetingStatistics::typeColumns());
 
         return Inertia::render('Admin/Dashboard/ShowAtstovavimasStatistika', [
             'tenantOptions' => fn () => TenantStatisticsPresenter::tenantOptions($visible),
             'selectedTenantIds' => $selected,
+            'typeOptions' => fn () => TenantStatisticsPresenter::typeOptions($columns()),
+            'selectedTypeIds' => fn () => GetTenantMeetingStatistics::selectedTypeIds($columns(), $request->typeIds()),
             'cadenceOptions' => TenantStatisticsPresenter::cadenceOptions(...),
             'period' => fn () => TenantStatisticsPresenter::period(...$period()),
             'canViewStatistics' => $canViewStatistics,
             'statistics' => Inertia::defer(fn () => $canViewStatistics
-                ? TenantStatisticsPresenter::page($actor, $selected, ...$period())
+                ? TenantStatisticsPresenter::page($actor, $selected, ...$period(), typeIds: $request->typeIds())
                 : null),
         ]);
     }
@@ -165,7 +168,7 @@ class AtstovavimasDashboardController extends AdminController
         $actor = $request->user();
         abort_if(app(AtstovavimasSettings::class)->getVisibleTenantIds($actor)->isEmpty(), 403);
 
-        return (new TenantStatisticsExport($actor, $request->validated('tenant_ids') ?? [], ...$request->period()))->download();
+        return (new TenantStatisticsExport($actor, $request->validated('tenant_ids') ?? [], ...$request->period(), typeIds: $request->typeIds()))->download();
     }
 
     /**

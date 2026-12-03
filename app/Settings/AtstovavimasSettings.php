@@ -43,6 +43,9 @@ class AtstovavimasSettings extends Settings
      */
     public ?int $student_rep_root_type_id = null;
 
+    /** @var list<int> Types ViSAK statistics draw one square per institution in their own chart (e.g. SPK). Other types are summed per unit. */
+    public array $per_body_type_ids = [];
+
     public static function group(): string
     {
         return 'atstovavimas';

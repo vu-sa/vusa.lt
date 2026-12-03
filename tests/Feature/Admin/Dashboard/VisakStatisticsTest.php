@@ -28,13 +28,14 @@ beforeEach(function (): void {
     $this->tenant = Tenant::factory()->create(['shortname' => 'A padalinys']);
     $this->coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
 
-    $root = InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create();
-    $this->council = InstitutionType::factory()->for($root, 'parent')
+    $this->root = InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create();
+    $this->council = InstitutionType::factory()->for($this->root, 'parent')
         ->create(['title' => ['lt' => 'Taryba', 'en' => 'Council']]);
-    $this->committee = InstitutionType::factory()->for($root, 'parent')
+    $this->committee = InstitutionType::factory()->for($this->root, 'parent')
         ->create(['title' => ['lt' => 'SPK', 'en' => 'Study committee']]);
     $settings = app(AtstovavimasSettings::class);
-    $settings->student_rep_root_type_id = $root->id;
+    $settings->student_rep_root_type_id = $this->root->id;
+    $settings->per_body_type_ids = [$this->committee->id];
     $settings->save();
     AtstovavimasSettings::clearStudentRepTypeCache();
 });
@@ -70,6 +71,15 @@ test('statistics sends the filter options and defers the report', function (): v
             ->whereAllType(['tenantOptions.0.id' => 'integer', 'tenantOptions.0.shortname' => 'string', 'tenantOptions.0.type' => 'string'])
             ->whereType('selectedTenantIds', 'array')
             ->where('selectedTenantIds', [$this->tenant->id])
+            ->whereType('typeOptions', 'array')
+            ->has('typeOptions', 2, fn (Assert $type) => $type
+                ->whereAllType(['id' => 'integer', 'title' => 'string', 'per_body' => 'boolean'])
+                ->where('id', $this->committee->id)
+                ->where('per_body', true))
+            ->where('typeOptions.1.id', $this->council->id)
+            ->where('typeOptions.1.per_body', false)
+            ->whereType('selectedTypeIds', 'array')
+            ->where('selectedTypeIds', [])
             ->whereType('cadenceOptions', 'array')
             ->has('cadenceOptions', 2)
             ->whereAllType(['cadenceOptions.0.id' => 'string', 'cadenceOptions.0.label' => 'string', 'cadenceOptions.0.start_date' => 'string', 'cadenceOptions.0.end_date' => 'string'])
@@ -85,7 +95,9 @@ test('statistics sends the filter options and defers the report', function (): v
                 ->has('statistics', fn (Assert $statistics) => $statistics
                     ->whereAllType(['period' => 'array', 'types' => 'array', 'tenants' => 'array', 'totals' => 'array'])
                     ->whereAllType(['period.cadence_id' => 'string', 'period.label' => 'string', 'period.from' => 'string', 'period.to' => 'string'])
-                    ->has('types', 2, fn (Assert $type) => $type->whereAllType(['id' => 'integer', 'title' => 'string']))
+                    ->has('types', 2, fn (Assert $type) => $type
+                        ->whereAllType(['id' => 'integer', 'title' => 'string', 'per_body' => 'boolean'])
+                        ->where('per_body', true))
                     ->has('tenants', 1, fn (Assert $tenant) => $tenant
                         ->whereAllType([
                             'id' => 'integer', 'shortname' => 'string', 'cells' => 'array', 'representatives' => 'array',
@@ -122,8 +134,8 @@ test('statistics sends the filter options and defers the report', function (): v
         ->assertInertia(fn (Assert $page) => $page
             ->loadDeferredProps(fn (Assert $deferred) => $deferred
                 ->where('statistics.types', [
-                    ['id' => $this->council->id, 'title' => 'Council'],
-                    ['id' => $this->committee->id, 'title' => 'Study committee'],
+                    ['id' => $this->council->id, 'title' => 'Council', 'per_body' => false],
+                    ['id' => $this->committee->id, 'title' => 'Study committee', 'per_body' => true],
                 ])
                 ->etc())
             ->etc());
@@ -155,7 +167,10 @@ test('states use inclusive calendar days and roll up to the first matching root 
         ->where('period.from', '2026-10-01')
         ->where('period.to', '2026-10-20')
         ->loadDeferredProps(fn (Assert $deferred) => $deferred
-            ->where('statistics.types', [['id' => $this->committee->id, 'title' => 'SPK'], ['id' => $this->council->id, 'title' => 'Taryba']])
+            ->where('statistics.types', [
+                ['id' => $this->committee->id, 'title' => 'SPK', 'per_body' => true],
+                ['id' => $this->council->id, 'title' => 'Taryba', 'per_body' => false],
+            ])
             ->where('statistics.tenants.0.cells', [
                 ['type_id' => $this->committee->id, 'state' => 'met', 'meetings_count' => 3, 'institutions_total' => 3, 'met' => 2, 'declared_none' => 0, 'no_info' => 1, 'duties_total' => 0, 'duties_vacant' => 0],
                 ['type_id' => $this->council->id, 'state' => 'declared_none', 'meetings_count' => 0, 'institutions_total' => 1, 'met' => 0, 'declared_none' => 1, 'no_info' => 0, 'duties_total' => 0, 'duties_vacant' => 0],
@@ -168,6 +183,85 @@ test('states use inclusive calendar days and roll up to the first matching root 
             ->where('statistics.totals.meetings_count', 3)
             ->where('statistics.totals.institutions_total', 4)
             ->etc())
+        ->etc());
+});
+
+test('filtering by a column scopes institutions, meetings, duties and current representatives on the page and in the workbook', function (): void {
+    $nested = InstitutionType::factory()->for($this->committee, 'parent')->create();
+    $committee = visakStatisticsInstitution($this->tenant, $nested, 'Statistikos SPK');
+    $council = visakStatisticsInstitution($this->tenant, $this->council, 'Fakulteto taryba');
+    $rootOnly = visakStatisticsInstitution($this->tenant, $this->root, 'Kita institucija');
+    foreach ([$committee, $council, $rootOnly] as $institution) {
+        Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-01 12:00:00']);
+        $duty = Duty::factory()->for($institution)->create();
+        grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+        User::factory()->create(['last_action' => now()->subDay()])
+            ->duties()->attach($duty, ['start_date' => '2026-09-01']);
+    }
+
+    $query = ['type_ids' => [999999, $this->root->id, $nested->id, $this->committee->id]];
+    asUserWithInertia($this->coordinator)->get(route('dashboard.atstovavimas.statistika'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->loadDeferredProps(fn (Assert $deferred) => $deferred
+                ->where('statistics.totals.institutions_total', 3)
+                ->where('statistics.totals.representatives.total', 3)
+                ->etc())
+            ->etc());
+
+    asUserWithInertia($this->coordinator)->get(route('dashboard.atstovavimas.statistika', $query))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('typeOptions', 2)
+            ->whereAllType(['selectedTypeIds.0' => 'integer'])
+            ->where('selectedTypeIds', [$this->committee->id])
+            ->reloadOnly(['selectedTypeIds', 'statistics'], fn (Assert $reload) => $reload
+                ->where('selectedTypeIds', [$this->committee->id])
+                ->where('statistics.types', [
+                    ['id' => $this->committee->id, 'title' => 'SPK', 'per_body' => true],
+                ])
+                ->has('statistics.tenants', 1)
+                ->has('statistics.tenants.0.cells', 1)
+                ->has('statistics.tenants.0.institutions', 1)
+                ->whereAll([
+                    'statistics.tenants.0.cells.0.type_id' => $this->committee->id,
+                    'statistics.tenants.0.cells.0.meetings_count' => 1,
+                    'statistics.tenants.0.institutions.0.id' => $committee->id,
+                    'statistics.tenants.0.institutions.0.active_representatives' => 1,
+                    'statistics.tenants.0.duties_total' => 1,
+                    'statistics.tenants.0.representatives.total' => 1,
+                    'statistics.totals.institutions_total' => 1,
+                    'statistics.totals.meetings_count' => 1,
+                    'statistics.totals.duties_total' => 1,
+                    'statistics.totals.representatives.total' => 1,
+                ])->etc())
+            ->etc());
+
+    $workbook = visakStatisticsWorkbook(asUser($this->coordinator)
+        ->get(route('dashboard.atstovavimas.statistika.export', $query))
+        ->assertOk());
+
+    expect(array_column($workbook->getSheet(0)->toArray(), 1))->toBe(['Institucijos tipas', 'SPK'])
+        ->and(array_column($workbook->getSheet(1)->toArray(), 2))->toBe(['Institucija', 'Statistikos SPK'])
+        ->and(array_column($workbook->getSheet(2)->toArray(formatData: false), 1))->toBe(['Iš viso', 1, 1]);
+});
+
+test('an unknown type falls back to the unfiltered statistics', function (): void {
+    visakStatisticsInstitution($this->tenant, $this->committee, 'Statistikos SPK');
+    visakStatisticsInstitution($this->tenant, $this->root, 'Kita institucija');
+    $pageUrl = route('dashboard.atstovavimas.statistika');
+    $filteredUrl = route('dashboard.atstovavimas.statistika', ['type_ids' => [999999]]);
+
+    $unfiltered = null;
+    asUserWithInertia($this->coordinator)->get($pageUrl)->assertInertia(function (Assert $page) use (&$unfiltered): void {
+        $page->loadDeferredProps(function (Assert $deferred) use (&$unfiltered): void {
+            $unfiltered = $deferred->toArray()['props']['statistics'];
+            $deferred->has('statistics.tenants.0.institutions', 2)->etc();
+        })->etc();
+    });
+
+    asUserWithInertia($this->coordinator)->get($filteredUrl)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('selectedTypeIds', [])
+        ->loadDeferredProps(fn (Assert $deferred) => $deferred->where('statistics', $unfiltered)->etc())
         ->etc());
 });
 

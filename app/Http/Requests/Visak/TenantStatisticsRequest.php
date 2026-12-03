@@ -19,7 +19,15 @@ class TenantStatisticsRequest extends FormRequest
             'to' => ['nullable', 'date', Rule::when($this->filled('from'), 'after_or_equal:from')],
             'tenant_ids' => ['nullable', 'array'],
             'tenant_ids.*' => ['integer'],
+            'type_ids' => ['nullable', 'array'],
+            'type_ids.*' => ['integer'],
         ];
+    }
+
+    /** @return list<int> */
+    public function typeIds(): array
+    {
+        return array_values(array_map(intval(...), $this->validated('type_ids') ?? []));
     }
 
     /**

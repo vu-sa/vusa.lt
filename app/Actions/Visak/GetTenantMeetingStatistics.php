@@ -32,9 +32,10 @@ class GetTenantMeetingStatistics
 {
     /**
      * @param  array<int, int|string>  $tenantIds
-     * @return array{types: array<int, string>, tenants: list<TenantRow>, totals: Counts&array{representatives: Activity}}
+     * @param  list<int>  $typeIds
+     * @return Statistics
      */
-    public static function execute(User $actor, array $tenantIds, CarbonImmutable $from, CarbonImmutable $to): array
+    public static function execute(User $actor, array $tenantIds, CarbonImmutable $from, CarbonImmutable $to, array $typeIds = []): array
     {
         $visible = app(AtstovavimasSettings::class)->getVisibleTenantIds($actor);
         $tenantIds = self::selectedTenantIds($visible, $tenantIds);
@@ -43,13 +44,15 @@ class GetTenantMeetingStatistics
             return self::summarize([], [], self::activity(null));
         }
 
+        $columns = self::typeColumns();
+        $typeIds = self::selectedTypeIds($columns, $typeIds);
         $from = $from->setTimezone('Europe/Vilnius')->startOfDay();
         $to = $to->setTimezone('Europe/Vilnius')->startOfDay()->min(CarbonImmutable::today('Europe/Vilnius'));
-        $key = implode(':', ['tenant-meeting-statistics:v2', implode(',', $tenantIds), $from->toDateString(), $to->toDateString()]);
+        $key = implode(':', ['tenant-meeting-statistics:v3', implode(',', $tenantIds), $from->toDateString(), $to->toDateString(), implode(',', $typeIds), md5(serialize($columns))]);
 
         return RepStatisticsCache::remember(
             $key,
-            fn () => self::calculate($tenantIds, $from, $to),
+            fn () => self::calculate($tenantIds, $from, $to, $columns, $typeIds),
             tenantIds: $tenantIds,
         );
     }
@@ -67,28 +70,49 @@ class GetTenantMeetingStatistics
     }
 
     /**
+     * @param  array<int, string>  $columns
+     * @param  list<int>  $requested
+     * @return list<int>
+     */
+    public static function selectedTypeIds(array $columns, array $requested): array
+    {
+        $selected = array_intersect(array_keys($columns), $requested);
+        sort($selected);
+
+        return $selected;
+    }
+
+    /**
      * @param  list<int>  $tenantIds
+     * @param  array<int, string>  $columns
+     * @param  list<int>  $typeIds
      * @return Statistics
      */
-    private static function calculate(array $tenantIds, CarbonImmutable $from, CarbonImmutable $to): array
+    private static function calculate(array $tenantIds, CarbonImmutable $from, CarbonImmutable $to, array $columns, array $typeIds): array
     {
         $settings = app(AtstovavimasSettings::class);
         $allTypes = InstitutionType::query()->get()->keyBy('id');
         $repTypeIds = $settings->getStudentRepInstitutionTypeIds($allTypes);
         $types = $allTypes->only($repTypeIds->all())->keyBy('id');
-        $columns = self::typeColumns($types, $settings->student_rep_root_type_id);
         $institutions = RepStatisticsScope::institutions($tenantIds)
             ->whereHas('types', fn ($query) => $query->whereIn('institution_types.id', $repTypeIds))
             ->get(['id', 'tenant_id', 'name']);
+        $institutionColumnIds = self::institutionColumnIds($institutions, $types, $columns);
 
         $now = CarbonImmutable::now();
         $memberships = RepStatisticsScope::representativeMemberships($tenantIds, $now);
+        if ($typeIds !== []) {
+            $columns = array_intersect_key($columns, array_fill_keys($typeIds, true));
+            $institutions = $institutions->filter(fn (Institution $institution) => in_array($institutionColumnIds[$institution->id], $typeIds, true));
+            $memberships->whereIn('institutions.id', $institutions->modelKeys());
+        }
+
         $repsByTenant = RepStatisticsScope::aggregateRepresentativeActivity(
             (clone $memberships)->select('institutions.tenant_id')->groupBy('institutions.tenant_id'),
             $now,
         )->get()->keyBy('tenant_id');
         $repsTotal = RepStatisticsScope::aggregateRepresentativeActivity(clone $memberships, $now)->first();
-        $institutionRows = self::institutionRows($institutions, $types, $columns, $from, $to, $memberships);
+        $institutionRows = self::institutionRows($institutions, $institutionColumnIds, $from, $to, $memberships);
 
         $tenants = Tenant::query()->whereKey($tenantIds)->representational()->get(['id', 'shortname']);
         $rows = [];
@@ -110,13 +134,15 @@ class GetTenantMeetingStatistics
         return self::summarize($columns, $rows, self::activity($repsTotal));
     }
 
-    /**
-     * @param  Collection<int, InstitutionType>  $types
-     * @return array<int, string>
-     */
-    private static function typeColumns(Collection $types, ?int $rootId): array
+    /** @return array<int, string> */
+    public static function typeColumns(): array
     {
-        $children = $types->filter(fn (InstitutionType $type) => $type->parent_id === $rootId);
+        $rootId = app(AtstovavimasSettings::class)->student_rep_root_type_id;
+        if ($rootId === null) {
+            return [];
+        }
+
+        $children = InstitutionType::query()->where('parent_id', $rootId)->whereHas('parent')->get()->keyBy('id');
         $hasOrder = $children->isNotEmpty() && Schema::hasColumn('institution_types', 'order');
 
         return $children->sortBy(fn (InstitutionType $type) => [
@@ -128,14 +154,12 @@ class GetTenantMeetingStatistics
 
     /**
      * @param  Collection<int, Institution>  $institutions
-     * @param  Collection<int, InstitutionType>  $types
-     * @param  array<int, string>  $columns
+     * @param  array<string, int|null>  $institutionColumnIds
      * @return array<int, list<InstitutionRow>>
      */
     private static function institutionRows(
         Collection $institutions,
-        Collection $types,
-        array $columns,
+        array $institutionColumnIds,
         CarbonImmutable $from,
         CarbonImmutable $to,
         Builder $memberships,
@@ -154,12 +178,6 @@ class GetTenantMeetingStatistics
             ->select('institutions.id')
             ->selectRaw('COUNT(DISTINCT users.id) as total')
             ->pluck('total', 'institutions.id');
-        $assignments = DB::table((new Institution)->types()->getTable())
-            ->whereIn('institution_id', $ids)
-            ->whereIn('institution_type_id', $types->keys())
-            ->get(['institution_id', 'institution_type_id'])
-            ->groupBy('institution_id');
-
         $rows = [];
         foreach ($institutions->sortBy(fn (Institution $institution) => $institution->getTranslation('name', app()->getLocale())) as $institution) {
             $count = (int) $meetingCounts->get($institution->id, 0);
@@ -167,7 +185,7 @@ class GetTenantMeetingStatistics
             $rows[$institution->tenant_id][] = [
                 'id' => $institution->id,
                 'name' => (string) $institution->getTranslation('name', app()->getLocale()),
-                'type_id' => self::columnFor($assignments->get($institution->id, collect())->pluck('institution_type_id'), $types, $columns),
+                'type_id' => $institutionColumnIds[$institution->id],
                 'state' => match (true) {
                     $count > 0 => InstitutionPeriodState::Met,
                     $checkIns->has($institution->id) => InstitutionPeriodState::DeclaredNone,
@@ -181,6 +199,32 @@ class GetTenantMeetingStatistics
         }
 
         return $rows;
+    }
+
+    /**
+     * @param  Collection<int, Institution>  $institutions
+     * @param  Collection<int, InstitutionType>  $types
+     * @param  array<int, string>  $columns
+     * @return array<string, int|null>
+     */
+    private static function institutionColumnIds(Collection $institutions, Collection $types, array $columns): array
+    {
+        if ($institutions->isEmpty()) {
+            return [];
+        }
+
+        $assignments = DB::table((new Institution)->types()->getTable())
+            ->whereIn('institution_id', $institutions->modelKeys())
+            ->whereIn('institution_type_id', $types->keys())
+            ->get(['institution_id', 'institution_type_id'])
+            ->groupBy('institution_id');
+
+        $columnIds = [];
+        foreach ($institutions as $institution) {
+            $columnIds[$institution->id] = self::columnFor($assignments->get($institution->id, collect())->pluck('institution_type_id'), $types, $columns);
+        }
+
+        return $columnIds;
     }
 
     /**

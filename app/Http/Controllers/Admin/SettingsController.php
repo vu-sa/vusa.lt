@@ -231,6 +231,7 @@ class SettingsController extends AdminController
             'institution_scopes' => InstitutionScope::toArray(app()->getLocale()),
             'baseline_cadences' => app(RepMetricReportService::class)->baselineOptions()->get(['id', 'start_date', 'end_date'])->toArray(),
             'student_rep_root_type_id' => $atstovavimasSettings->student_rep_root_type_id,
+            'per_body_type_ids' => $atstovavimasSettings->per_body_type_ids,
             'institution_types' => InstitutionType::query()
                 ->get(['id', 'title', 'slug', 'parent_id'])
                 ->map->toArray(),
@@ -271,10 +272,15 @@ class SettingsController extends AdminController
         $newRootTypeId = $request->validated('student_rep_root_type_id', $oldRootTypeId) ? (int) $request->validated('student_rep_root_type_id', $oldRootTypeId) : null;
 
         $atstovavimasSettings->student_rep_root_type_id = $newRootTypeId;
+        $atstovavimasSettings->per_body_type_ids = array_values(array_map(
+            intval(...),
+            $request->validated('per_body_type_ids', $atstovavimasSettings->per_body_type_ids) ?? [],
+        ));
         $atstovavimasSettings->save();
 
         if ($oldRootTypeId !== $newRootTypeId) {
             AtstovavimasSettings::clearStudentRepTypeCache();
+            RepStatisticsCache::invalidate();
 
             // Reindex public institutions so stale is_student_representation flags are cleared.
             dispatch(function (): void {
