@@ -262,8 +262,12 @@ return [
         'meetings_by_type_summary' => 'Iš viso :total posėdžiai (:complete užpildyti, :incomplete neužbaigti, :no_items be darbotvarkės). Daugiausia – :type (:count).',
         'representatives_title' => 'Atstovų aktyvumas Mano VU SA',
         'live_snapshot_note' => 'Dabar · prisijungimo istorija nekaupiama, rodoma dabartinė padėtis',
+        'live_badge' => 'Dabar',
+        'expand_details' => 'Rodyti visas',
+        'collapse_details' => 'Slėpti',
         'trend_all_types_note' => 'Būklės pokyčiai rodomi visoms pasirinktų padalinių institucijoms.',
         'toggle' => [
+            'summary' => 'Suvestinė',
             'by_tenant' => 'Pagal padalinį',
             'by_type' => 'Pagal tipą',
             'timeliness' => 'Per 7 d.',
@@ -299,6 +303,7 @@ return [
             'title' => 'Fiksavimo savalaikiškumas ir užklausos',
             'within_week' => 'Užfiksuota per 7 d.',
             'late' => 'Vėliau nei per 7 d.',
+            'average' => 'Vidurkis: :pct%',
             'timeliness_summary' => 'Per 7 dienas nuo posėdžio užfiksuota :within_week iš :total (:pct%).',
             'requests_answered' => 'Atsakyta vienu paspaudimu',
             'requests_resolved' => 'Išspręsta posėdžiu ar pranešimu',
@@ -361,6 +366,7 @@ return [
             'active_8_30' => 'Per 8–30 d.',
             'inactive_30' => 'Neaktyvūs >30 d.',
             'never' => 'Niekada neprisijungę',
+            'average_active' => 'Aktyvūs 30 d.: :pct%',
             'summary' => 'Atstovų: :total – per 7 d. prisijungė :active_7, per 8–30 d.: :active_8_30, neaktyvūs >30 d.: :inactive_30, niekada neprisijungę: :never.',
         ],
         'vacancy' => [

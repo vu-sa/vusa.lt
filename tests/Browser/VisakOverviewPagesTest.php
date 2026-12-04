@@ -225,5 +225,20 @@ it('renders the ViSAK statistics charts consistently across viewports and themes
         })()
         JS);
 
+    // The new dashboard charts render across panels and support interactive tooltips without overflow.
+    $page->assertPresent('[data-slot=donut-share-chart]');
+    $page->assertPresent('[data-slot=lollipop-rate-chart]');
+    $page->assertPresent('[data-slot=vertical-column-chart]');
+    $page->assertScript(<<<'JS'
+        (async () => {
+            const dot = document.querySelector('[data-slot=lollipop-rate-chart] [data-lollipop]');
+            if (!dot) return false;
+            dot.focus({ preventScroll: true });
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const tip = document.querySelector('[data-slot=statistics-tooltip]')?.getBoundingClientRect();
+            return !!tip && tip.left >= 0 && tip.top >= 0 && tip.right <= innerWidth && tip.bottom <= innerHeight;
+        })()
+        JS);
+
     $page->assertNoJavaScriptErrors();
 });

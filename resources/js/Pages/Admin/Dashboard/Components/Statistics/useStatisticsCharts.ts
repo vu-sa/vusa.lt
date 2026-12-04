@@ -2,8 +2,12 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, type Ref } from 'vue';
 
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
+import type { ShareSegment } from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
 
 import type {
+  ChartTone,
+  DonutSegment,
+  LollipopItem,
   SegmentedBarRow,
   SegmentedBarSeries,
   StatisticsPayload,
@@ -13,10 +17,22 @@ import type {
 import { unitLabel } from './unitLabel';
 
 export type BreakdownMode = 'tenant' | 'type';
+export type FormatMode = 'summary' | 'type' | 'tenant';
 export type QualityMode = 'timeliness' | 'requests';
 
 const votingTotal = (row: { aligned: number; misaligned: number; unknown: number }) =>
   row.aligned + row.misaligned + row.unknown;
+
+function rateTone(pct: number): ChartTone {
+  if (pct >= 80) {
+    return 'success';
+  }
+  if (pct >= 50) {
+    return 'attention';
+  }
+
+  return 'danger';
+}
 
 function repBuckets(reps: StatisticsRepresentatives): Record<string, number> {
   const active8To30 = reps.active_8_to_30_days ?? Math.max(0, reps.active_last_30_days - reps.active_last_7_days);
@@ -89,6 +105,8 @@ export function useStatisticsCharts(
         })
       : $t('visak.statistics.meetings_untyped_summary', { total: String(totalMeetings.value) });
   });
+
+  const meetingsHeadline = computed(() => String(totalMeetings.value));
 
   // --- Voting outcomes ---
   const outcomeMode = ref<BreakdownMode>('tenant');
@@ -165,9 +183,42 @@ export function useStatisticsCharts(
     });
   });
 
+  const outcomesHeadline = computed(() => {
+    const totals = statistics.value?.outcomes.totals;
+    const total = totals ? votingTotal(totals) : 0;
+    if (!totals || total === 0) {
+      return undefined;
+    }
+
+    return `${Math.round((totals.aligned / total) * 100)}%`;
+  });
+
+  const outcomesHeadlineTone = computed<ChartTone | undefined>(() => {
+    const totals = statistics.value?.outcomes.totals;
+    const total = totals ? votingTotal(totals) : 0;
+    if (!totals || total === 0) {
+      return undefined;
+    }
+
+    return rateTone(Math.round((totals.aligned / total) * 100));
+  });
+
+  const outcomesFootnote = computed(() => {
+    const totals = statistics.value?.outcomes.totals;
+    if (!totals || (totals.discussed === 0 && totals.deferred === 0)) {
+      return undefined;
+    }
+
+    return $t('visak.statistics.outcomes.row_note', {
+      discussed: String(totals.discussed),
+      deferred: String(totals.deferred),
+    });
+  });
+
   // --- Meeting formats (categorical --cat-* tokens) ---
-  const formatMode = ref<BreakdownMode>('type');
+  const formatMode = ref<FormatMode>('summary');
   const formatModeFilters = computed<CollectionQuickFilter[]>(() => [
+    { id: 'summary', label: $t('visak.statistics.toggle.summary'), active: formatMode.value === 'summary' },
     { id: 'type', label: $t('visak.statistics.toggle.by_type'), active: formatMode.value === 'type' },
     { id: 'tenant', label: $t('visak.statistics.toggle.by_tenant'), active: formatMode.value === 'tenant' },
   ]);
@@ -218,6 +269,15 @@ export function useStatisticsCharts(
     };
   });
 
+  const formatDonutSegments = computed<DonutSegment[]>(() => [
+    { key: 'in_person', label: $t('visak.statistics.formats.in_person'), value: formatTotals.value.in_person, tone: 'cat-1' },
+    { key: 'remote', label: $t('visak.statistics.formats.remote'), value: formatTotals.value.remote, tone: 'cat-3' },
+    { key: 'email', label: $t('visak.statistics.formats.email'), value: formatTotals.value.email, tone: 'cat-6' },
+    ...(hasUnsetFormat.value
+      ? [{ key: 'unset', label: $t('visak.statistics.formats.unset'), value: formatTotals.value.unset, tone: 'neutral' as const }]
+      : []),
+  ]);
+
   const formatTotalsRow = computed<SegmentedBarRow | null>(() => {
     if (formatRows.value.length <= 1) {
       return null;
@@ -258,6 +318,48 @@ export function useStatisticsCharts(
   ]);
 
   const qualitySeries = computed(() => (qualityMode.value === 'timeliness' ? timelinessSeries.value : requestSeries.value));
+
+  const timelinessAveragePct = computed<number | null>(() => {
+    const totals = statistics.value?.timeliness.totals;
+    if (!totals || totals.total === 0) {
+      return null;
+    }
+
+    return Math.round((totals.within_week / totals.total) * 100);
+  });
+
+  const timelinessLollipopItems = computed<LollipopItem[]>(() => [...(statistics.value?.timeliness.by_tenant ?? [])]
+    .filter(row => row.total > 0)
+    .sort((a, b) => (b.within_week / b.total) - (a.within_week / a.total) || b.total - a.total)
+    .map((row) => {
+      const pct = Math.round((row.within_week / row.total) * 100);
+      const latePct = 100 - pct;
+
+      return {
+        key: String(row.tenant_id),
+        label: unitLabel(row.shortname),
+        pct,
+        numerator: row.within_week,
+        denominator: row.total,
+        tone: rateTone(pct),
+        entries: [
+          {
+            key: 'within_week',
+            label: $t('visak.statistics.quality.within_week'),
+            tone: 'success',
+            value: row.within_week,
+            detail: ` (${pct}%)`,
+          },
+          {
+            key: 'late',
+            label: $t('visak.statistics.quality.late'),
+            tone: 'attention',
+            value: row.late,
+            detail: ` (${latePct}%)`,
+          },
+        ],
+      };
+    }));
 
   const qualityRows = computed<SegmentedBarRow[]>(() => {
     const payload = statistics.value;
@@ -335,6 +437,26 @@ export function useStatisticsCharts(
     });
   });
 
+  const qualityHeadline = computed(() => {
+    const payload = statistics.value;
+    if (!payload) {
+      return undefined;
+    }
+    if (qualityMode.value === 'timeliness') {
+      return timelinessAveragePct.value !== null ? `${timelinessAveragePct.value}%` : undefined;
+    }
+
+    return hasActivityRequests.value ? String(payload.activity_requests.totals.total) : undefined;
+  });
+
+  const qualityHeadlineTone = computed<ChartTone | undefined>(() => {
+    if (qualityMode.value !== 'timeliness' || timelinessAveragePct.value === null) {
+      return undefined;
+    }
+
+    return rateTone(timelinessAveragePct.value);
+  });
+
   // --- Seats & Representative activity ---
   const seatSeries = computed<SegmentedBarSeries[]>(() => [
     { key: 'filled', label: $t('visak.statistics.seats.filled'), tone: 'success' },
@@ -352,6 +474,8 @@ export function useStatisticsCharts(
         label: unitLabel(tenant.shortname),
         values: { filled, vacant: tenant.duties_vacant },
         figure: `${filled} / ${tenant.duties_total}`,
+        badge: tenant.duties_vacant > 0 ? `-${tenant.duties_vacant}` : `${filled}`,
+        badgeTone: tenant.duties_vacant > 0 ? 'danger' as const : undefined,
       };
     }));
 
@@ -386,6 +510,26 @@ export function useStatisticsCharts(
     });
   });
 
+  const seatsHeadline = computed(() => {
+    const totals = statistics.value?.totals;
+    if (!totals || totals.duties_total === 0) {
+      return undefined;
+    }
+    const filled = Math.max(0, totals.duties_total - totals.duties_vacant);
+
+    return `${Math.round((filled / totals.duties_total) * 100)}%`;
+  });
+
+  const seatsHeadlineTone = computed<ChartTone | undefined>(() => {
+    const totals = statistics.value?.totals;
+    if (!totals || totals.duties_total === 0) {
+      return undefined;
+    }
+    const filled = Math.max(0, totals.duties_total - totals.duties_vacant);
+
+    return rateTone(Math.round((filled / totals.duties_total) * 100));
+  });
+
   const representativeSeries = computed<SegmentedBarSeries[]>(() => [
     { key: 'active_7', label: $t('visak.statistics.reps.active_7'), tone: 'success' },
     { key: 'active_8_30', label: $t('visak.statistics.reps.active_8_30'), tone: 'info' },
@@ -404,7 +548,7 @@ export function useStatisticsCharts(
       key: String(tenant.id),
       label: unitLabel(tenant.shortname),
       values: repBuckets(tenant.representatives),
-      figure: String(tenant.representatives.total),
+      figure: `${Math.round((tenant.representatives.active_last_30_days / tenant.representatives.total) * 100)}% (${tenant.representatives.total})`,
     })));
 
   const representativeTotalsRow = computed<SegmentedBarRow | null>(() => {
@@ -420,6 +564,38 @@ export function useStatisticsCharts(
       figure: String(totals.total),
     };
   });
+
+  const representativeShareSegments = computed<ShareSegment[]>(() => {
+    const totals = statistics.value?.totals.representatives;
+    if (!totals || totals.total === 0) {
+      return [];
+    }
+    const buckets = repBuckets(totals);
+
+    return [
+      { key: 'active_7', label: $t('visak.statistics.reps.active_7'), value: buckets.active_7 ?? 0, tone: 'success' },
+      { key: 'active_8_30', label: $t('visak.statistics.reps.active_8_30'), value: buckets.active_8_30 ?? 0, tone: 'info' },
+      { key: 'inactive_30', label: $t('visak.statistics.reps.inactive_30'), value: buckets.inactive_30 ?? 0, tone: 'attention' },
+      { key: 'never', label: $t('visak.statistics.reps.never'), value: buckets.never ?? 0, tone: 'neutral' },
+    ];
+  });
+
+  const representativesAverageActive30Pct = computed<number | null>(() => {
+    const totals = statistics.value?.totals.representatives;
+    if (!totals || totals.total === 0) {
+      return null;
+    }
+
+    return Math.round((totals.active_last_30_days / totals.total) * 100);
+  });
+
+  const representativesHeadline = computed(() => (
+    representativesAverageActive30Pct.value !== null ? `${representativesAverageActive30Pct.value}%` : undefined
+  ));
+
+  const representativesHeadlineTone = computed<ChartTone | undefined>(() => (
+    representativesAverageActive30Pct.value !== null ? rateTone(representativesAverageActive30Pct.value) : undefined
+  ));
 
   function representativesSummary(representatives: StatisticsRepresentatives): string {
     const buckets = repBuckets(representatives);
@@ -439,6 +615,7 @@ export function useStatisticsCharts(
     meetingsByTypeRows,
     meetingsByTypeTotals,
     meetingsByTypeSummary,
+    meetingsHeadline,
     outcomeMode,
     outcomeModeFilters,
     outcomeSeries,
@@ -446,10 +623,14 @@ export function useStatisticsCharts(
     outcomeRows,
     outcomeTotalsRow,
     outcomesSummary,
+    outcomesHeadline,
+    outcomesHeadlineTone,
+    outcomesFootnote,
     formatMode,
     formatModeFilters,
     formatSeries,
     formatRows,
+    formatDonutSegments,
     formatTotalsRow,
     formatsSummary,
     qualityMode,
@@ -459,13 +640,23 @@ export function useStatisticsCharts(
     qualityRows,
     qualityTotalsRow,
     qualitySummary,
+    qualityHeadline,
+    qualityHeadlineTone,
+    timelinessAveragePct,
+    timelinessLollipopItems,
     seatSeries,
     seatRows,
     seatTotalsRow,
     seatsSummary,
+    seatsHeadline,
+    seatsHeadlineTone,
     representativeSeries,
     representativeRows,
     representativeTotalsRow,
+    representativeShareSegments,
+    representativesAverageActive30Pct,
+    representativesHeadline,
+    representativesHeadlineTone,
     representativesSummary,
   };
 }

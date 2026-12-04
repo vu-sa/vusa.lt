@@ -5,19 +5,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { computed, nextTick, ref } from 'vue';
 
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
-import OverviewChart from '@/Components/Overview/OverviewChart.vue';
 import OverviewNumbers from '@/Components/Overview/OverviewNumbers.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import OverviewChapterNav from '@/Components/Patterns/OverviewChapterNav.vue';
+import RepresentativeShareBar from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import InstitutionStatusTrendChart from '../Components/InstitutionStatusTrendChart.vue';
+import DonutShareChart from '../Components/Statistics/DonutShareChart.vue';
 import InstitutionUnitChart from '../Components/Statistics/InstitutionUnitChart.vue';
+import LollipopRateChart from '../Components/Statistics/LollipopRateChart.vue';
 import SegmentedBarChart from '../Components/Statistics/SegmentedBarChart.vue';
 import StatisticsFilterBar from '../Components/Statistics/StatisticsFilterBar.vue';
+import StatisticsPanel from '../Components/Statistics/StatisticsPanel.vue';
 import StatisticsSkeleton from '../Components/Statistics/StatisticsSkeleton.vue';
 import TenantTypeGrid from '../Components/Statistics/TenantTypeGrid.vue';
 import type { StatisticsCell, StatisticsInstitution, StatisticsPayload, StatisticsTenant } from '../Components/Statistics/types';
+import VerticalColumnChart from '../Components/Statistics/VerticalColumnChart.vue';
 import { useTenantStatusHistory } from '../Composables/useTenantStatusHistory';
 import ShowAtstovavimasStatistika from '../ShowAtstovavimasStatistika.vue';
 
@@ -157,6 +161,7 @@ function mountPage(props: Partial<PageProps> = {}, deferred = false) {
       renderStubDefaultSlot: true,
       stubs: {
         OverviewPage: { template: '<main><slot name="actions" /><slot /></main>' },
+        StatisticsPanel: false,
         ...(deferred ? { InertiaDeferred: { template: '<div><slot name="fallback" /></div>' } } : {}),
       },
     },
@@ -299,11 +304,13 @@ describe('statistics navigation', () => {
     expect(mountPage({}, true).findComponent(OverviewChapterNav).exists()).toBe(false);
 
     const wrapper = mountPage();
-    const ids = wrapper.getComponent(OverviewChapterNav).props('chapters').map(chapter => chapter.id);
+    const chapters = wrapper.getComponent(OverviewChapterNav).props('chapters');
+    const ids = chapters.map(chapter => chapter.id);
 
     expect(ids).toEqual(['aprepties', 'posedziai', 'zmones', 'tendencija']);
-    for (const id of ids) {
-      expect(wrapper.find(`#${id}`).exists()).toBe(true);
+    for (const chapter of chapters) {
+      expect(wrapper.find(`#${chapter.id}`).exists()).toBe(true);
+      expect(wrapper.get(`#${chapter.id}-heading`).text()).toBe(chapter.label);
     }
   });
 
@@ -319,7 +326,7 @@ describe('statistics navigation', () => {
 });
 
 describe('statistics charts', () => {
-  it('passes reconciled data, SPK in the grid, filter-aware KPI links, and segmented charts', () => {
+  it('passes reconciled data, collapsible SPK, filter-aware KPI links, and varied dashboard charts', async () => {
     const wrapper = mountPage({ selectedTenantIds: [1] });
 
     const numbers = wrapper.getComponent(OverviewNumbers).props('numbers');
@@ -338,15 +345,24 @@ describe('statistics charts', () => {
     expect(grid.props('tenants').map(({ id }) => id)).toEqual([1]);
     expect(wrapper.find('[data-testid="tenants-without-institutions"]').exists()).toBe(true);
 
+    // Per-body SPK panel starts collapsed and expands when jumped to from the matrix popover.
+    expect(wrapper.findComponent(InstitutionUnitChart).exists()).toBe(false);
+    grid.vm.$emit('jumpMulti', '12');
+    await nextTick();
     const perBody = wrapper.getComponent(InstitutionUnitChart);
     expect(perBody.props('label')).toBe('SPK');
     expect(perBody.props('rows')).toEqual([{ key: '1', label: 'IF', institutions: [committee, unrepresented] }]);
 
-    const barCharts = wrapper.findAllComponents(SegmentedBarChart);
-    // meetings_by_type, outcomes, formats, quality, seats, representatives
-    expect(barCharts).toHaveLength(6);
+    // Varied chart mix: horizontal bar (meetings_by_type), donut (formats), vertical columns (outcomes, seats, reps), lollipop (timeliness), share bar (reps).
+    expect(wrapper.findAllComponents(SegmentedBarChart)).toHaveLength(1);
+    expect(wrapper.findComponent(DonutShareChart).exists()).toBe(true);
+    expect(wrapper.findComponent(LollipopRateChart).exists()).toBe(true);
+    expect(wrapper.findAllComponents(VerticalColumnChart)).toHaveLength(3);
+    expect(wrapper.findComponent(RepresentativeShareBar).exists()).toBe(true);
     expect(wrapper.find('[data-testid="reps-live-note"]').exists()).toBe(true);
-    expect(wrapper.findAllComponents(OverviewChart).length).toBeGreaterThanOrEqual(8);
+
+    const panelsWithSummary = wrapper.findAllComponents(StatisticsPanel).filter(panel => Boolean(panel.props('summary')));
+    expect(panelsWithSummary.length).toBeGreaterThanOrEqual(8);
   });
 
   it('reloads history with selectedTypeIds when allowed and shows a note when unit-scoped', async () => {

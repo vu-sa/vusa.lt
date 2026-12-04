@@ -23,8 +23,8 @@
         <text :x="0" :y="SQUARE / 2" dominant-baseline="central" class="fill-foreground text-[13px] font-semibold">
           {{ row.label }}
         </text>
-        <text :x="0" :y="SQUARE / 2 + 15" dominant-baseline="central" class="fill-muted-foreground text-[11px] tabular-nums">
-          {{ row.met }}/{{ row.total }} · {{ $t('visak.statistics.meetings_short', { count: String(row.meetings) }) }}
+        <text :x="LABEL - 10" :y="SQUARE / 2" dominant-baseline="central" text-anchor="end" class="fill-muted-foreground text-[11px] tabular-nums">
+          {{ row.met }}/{{ row.total }}
         </text>
         <UnitSquare
           v-for="unit in row.units"
@@ -134,11 +134,11 @@ const props = withDefaults(defineProps<{
   colorMode: 'period',
 });
 
-const LABEL = 104;
-const SQUARE = 26;
+const LABEL = 112;
+const SQUARE = 22;
 const GAP = 3;
-const ROW_GAP = 14;
-const LABEL_BLOCK = 34;
+const ROW_GAP = 8;
+const LABEL_BLOCK = 24;
 /** jsdom measures 0; also the narrowest phone column. */
 const MIN_WIDTH = 300;
 

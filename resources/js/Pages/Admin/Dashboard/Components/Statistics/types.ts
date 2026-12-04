@@ -209,4 +209,26 @@ export interface SegmentedBarRow {
   figure?: string;
   /** Optional subtle note shown inside the hover tooltip (e.g. discussed / deferred counts). */
   note?: string;
+  /** Optional compact top callout on vertical columns (e.g. vacant count highlight). */
+  badge?: string;
+  badgeTone?: ChartTone;
+}
+
+export interface DonutSegment {
+  key: string;
+  label: string;
+  value: number;
+  tone: ChartTone;
+}
+
+export interface LollipopItem {
+  key: string;
+  label: string;
+  /** Rate in 0..100. */
+  pct: number;
+  numerator: number;
+  denominator: number;
+  tone: ChartTone;
+  entries: TooltipEntry[];
+  note?: string;
 }

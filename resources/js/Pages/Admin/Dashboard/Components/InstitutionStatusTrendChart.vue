@@ -7,7 +7,7 @@
           {{ $t('visak.institution_summary.trend_guide') }}
         </a>
       </p>
-      <div class="flex flex-wrap gap-1.5" role="group" :aria-label="$t('visak.overview.trend.title')">
+      <div v-if="!hideRangeControls" class="flex flex-wrap gap-1.5" role="group" :aria-label="$t('visak.overview.trend.title')">
         <button
           v-for="option in rangeOptions"
           :key="option"
@@ -41,8 +41,8 @@
     >
       {{ $t('visak.institution_summary.trend_empty') }}
     </div>
-    <OverviewChart v-else :summary="trendSummary">
-      <div ref="wrapper" class="relative h-64 w-full border-t border-border" data-slot="institution-trend-plot" :aria-busy="loading">
+    <OverviewChart v-else :summary="trendSummary" :placement="summaryPlacement">
+      <div ref="wrapper" class="relative h-60 w-full border-t border-border" data-slot="institution-trend-plot" :aria-busy="loading">
         <svg ref="svgRef" data-testid="trend-chart-svg" class="size-full" />
 
         <Teleport to="body">
@@ -143,7 +143,14 @@ const props = withDefaults(defineProps<{
   /** The comparison cadency ends on this date; shown only inside the visible range. */
   baselineDate?: string | null;
   missingDates?: string[];
-}>(), { missingDates: () => [], baselineDate: null });
+  /** Allows a parent panel to host the 30/90/180d controls in its header. */
+  hideRangeControls?: boolean;
+  summaryPlacement?: 'bottom' | 'top';
+}>(), {
+  missingDates: () => [],
+  baselineDate: null,
+  summaryPlacement: 'bottom',
+});
 
 defineEmits<{
   'update:days': [days: number];

@@ -262,8 +262,12 @@ return [
         'meetings_by_type_summary' => ':total meetings in total (:complete complete, :incomplete incomplete, :no_items without agenda). Most in :type (:count).',
         'representatives_title' => 'Representative activity in Mano VU SA',
         'live_snapshot_note' => 'Current · login history is not stored, showing current activity',
+        'live_badge' => 'Live',
+        'expand_details' => 'Show all',
+        'collapse_details' => 'Hide',
         'trend_all_types_note' => 'Status over time covers all institutions in the selected units.',
         'toggle' => [
+            'summary' => 'Summary',
             'by_tenant' => 'By unit',
             'by_type' => 'By type',
             'timeliness' => 'Within 7 days',
@@ -299,6 +303,7 @@ return [
             'title' => 'Recording timeliness and check-ins',
             'within_week' => 'Recorded within 7 days',
             'late' => 'Later than 7 days',
+            'average' => 'Average: :pct%',
             'timeliness_summary' => ':within_week of :total meetings (:pct%) recorded within 7 days.',
             'requests_answered' => 'Answered in one tap',
             'requests_resolved' => 'Resolved by meeting or check-in',
@@ -361,6 +366,7 @@ return [
             'active_8_30' => '8–30 days',
             'inactive_30' => 'Inactive >30 days',
             'never' => 'Never logged in',
+            'average_active' => 'Active 30d: :pct%',
             'summary' => 'Representatives: :total — active in 7 days: :active_7, 8–30 days: :active_8_30, inactive >30 days: :inactive_30, never logged in: :never.',
         ],
         'vacancy' => [

@@ -122,6 +122,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   close: [];
+  jump: [anchor: string];
 }>();
 
 const panelEl = ref<HTMLDivElement | null>(null);
@@ -167,6 +168,7 @@ function jumpToSection(): void {
   if (!anchor) {
     return;
   }
+  emit('jump', anchor);
   document.querySelector(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
