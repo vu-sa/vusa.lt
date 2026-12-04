@@ -60,7 +60,7 @@ class InstitutionTypeController extends AdminController
     public function store(InstitutionTypeRequest $request): RedirectResponse
     {
         $type = InstitutionType::query()->create(
-            $request->safe()->only('title', 'description', 'parent_id', 'slug', 'extra_attributes')
+            $request->safe()->only('title', 'short_name', 'description', 'parent_id', 'slug', 'extra_attributes')
         );
 
         return redirect()->route('institutionTypes.show', $type)
@@ -137,7 +137,7 @@ class InstitutionTypeController extends AdminController
     // Authorized in InstitutionTypeRequest: the ability depends on the route.
     public function update(InstitutionTypeRequest $request, InstitutionType $type): RedirectResponse
     {
-        $type->update($request->safe()->only('title', 'description', 'parent_id', 'slug', 'extra_attributes'));
+        $type->update($request->safe()->only('title', 'short_name', 'description', 'parent_id', 'slug', 'extra_attributes'));
 
         return back()->with('success', $this->entityMessage('updated', 'institutionType'));
     }

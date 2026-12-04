@@ -194,6 +194,8 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('academic-calendar/vacations', [AcademicCalendarApiController::class, 'vacations'])->name('academicCalendar.vacations');
 
         // ViSAK tenant timeline, Gantt rows and windowed meetings, and paginated representative activity
+        Route::get('visak/statistics/{group}', [AtstovavimasApiController::class, 'statistics'])
+            ->whereIn('group', ['overview', 'coverage', 'meetings'])->name('visak.statistics');
         Route::get('visak/timeline', [AtstovavimasApiController::class, 'timeline'])->name('visak.timeline');
         Route::get('visak/timeline/history', [AtstovavimasApiController::class, 'statusHistory'])->name('visak.timeline.history');
         Route::get('visak/rep-metrics', [AtstovavimasApiController::class, 'repMetrics'])->name('visak.repMetrics');

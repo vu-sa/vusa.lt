@@ -1,35 +1,60 @@
-import { computed, ref, shallowRef } from 'vue';
+import { ref, shallowRef } from 'vue';
 
 import { useApi } from '@/Composables/useApi';
 
 import type { AtstovavimasTenantTimelineData } from '../types';
 
-/** Loads a tenant-keyed ViSAK payload: the stats timeline by default, or the Gantt rows or its activity requests. */
+/** Loads ViSAK timeline and metrics payloads for the latest selection. */
 export function useTenantTimelineData<T = AtstovavimasTenantTimelineData>(
-  routeName: 'api.v1.admin.visak.timeline' | 'api.v1.admin.visak.gantt' | 'api.v1.admin.visak.activityRequests' = 'api.v1.admin.visak.timeline',
+  routeName: 'api.v1.admin.visak.timeline' | 'api.v1.admin.visak.gantt' | 'api.v1.admin.visak.activityRequests' | 'api.v1.admin.visak.repMetrics' = 'api.v1.admin.visak.timeline',
 ) {
   const requestUrl = ref(route(routeName, {
     tenant_ids: [],
   }));
-  const pendingTenantIds = ref<string[] | null>(null);
+  let pendingSelection: { tenantIds: string[]; typeIds: string[] } | null = null;
   let pendingForce = false;
-  const pendingKey = () => pendingTenantIds.value?.join(',');
-  const loadedResult = shallowRef<{ tenantKey: string; data: T } | null>(null);
+  const loadedResult = shallowRef<{ tenantKey: string; typeKey: string; data: T } | null>(null);
 
   const {
     data,
     isFetching,
     isSuccess,
+    error,
     execute,
   } = useApi<T>(requestUrl, {
     immediate: false,
+    showErrorToast: routeName !== 'api.v1.admin.visak.repMetrics',
   });
 
-  const loaded = computed(() => data.value !== null);
+  async function loadPendingSelections(): Promise<void> {
+    while (pendingSelection !== null) {
+      const selection = pendingSelection;
+      pendingSelection = null;
+      const forceThis = pendingForce;
+      pendingForce = false;
+      const requestTenantKey = selection.tenantIds.join(',');
+      const requestTypeKey = selection.typeIds.join(',');
 
-  async function load(tenantIds: string[], force = false): Promise<void> {
+      requestUrl.value = route(routeName, {
+        tenant_ids: selection.tenantIds,
+        ...(selection.typeIds.length ? { institution_type_ids: selection.typeIds } : {}),
+        // Forced reloads (e.g. after creating a meeting) bypass the server cache
+        ...(forceThis ? { refresh: 1 } : {}),
+      });
+
+      await execute();
+
+      if (isSuccess.value && data.value !== null) {
+        loadedResult.value = { tenantKey: requestTenantKey, typeKey: requestTypeKey, data: data.value };
+      }
+    }
+  }
+
+  async function load(tenantIds: string[], force = false, typeIds: string[] = []): Promise<void> {
     const normalizedIds = [...new Set(tenantIds.map(String))].sort();
+    const normalizedTypes = [...new Set(typeIds.map(String))].sort();
     const tenantKey = normalizedIds.join(',');
+    const typeKey = normalizedTypes.join(',');
 
     if (normalizedIds.length === 0) {
       return;
@@ -38,13 +63,14 @@ export function useTenantTimelineData<T = AtstovavimasTenantTimelineData>(
     if (
       !force
       && tenantKey === loadedResult.value?.tenantKey
+      && typeKey === loadedResult.value?.typeKey
       && !isFetching.value
-      && pendingTenantIds.value === null
+      && pendingSelection === null
     ) {
       return;
     }
 
-    pendingTenantIds.value = normalizedIds;
+    pendingSelection = { tenantIds: normalizedIds, typeIds: normalizedTypes };
     // A forced reload that queues behind an in-flight one must still bypass the server cache.
     pendingForce = pendingForce || force;
 
@@ -52,32 +78,12 @@ export function useTenantTimelineData<T = AtstovavimasTenantTimelineData>(
       return;
     }
 
-    while (pendingTenantIds.value !== null) {
-      const idsToLoad = pendingTenantIds.value;
-      pendingTenantIds.value = null;
-      const forceThis = pendingForce;
-      pendingForce = false;
-      const requestKey = idsToLoad.join(',');
-
-      requestUrl.value = route(routeName, {
-        tenant_ids: idsToLoad,
-        // Forced reloads (e.g. after creating a meeting) bypass the server cache
-        ...(forceThis ? { refresh: 1 } : {}),
-      });
-
-      await execute();
-
-      const nextKey = pendingKey();
-      if (isSuccess.value && data.value !== null && (nextKey === undefined || nextKey === requestKey)) {
-        loadedResult.value = { tenantKey: requestKey, data: data.value };
-      }
-    }
+    await loadPendingSelections();
   }
 
   return {
-    data,
     isFetching,
-    loaded,
+    error,
     loadedResult,
     load,
   };

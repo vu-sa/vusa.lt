@@ -1,9 +1,6 @@
 <?php
 
 return [
-    'title' => 'Representatives',
-    'lead' => 'An overview of representative activity and representation metrics.',
-    'tenant_scope_description' => 'Applies to the whole page. Representatives you coordinate are always shown.',
     'attention' => [
         'title' => 'Who needs you',
         'empty' => 'No representative needs your attention right now.',
@@ -29,7 +26,6 @@ return [
         'month' => 'In 30 days',
         'stale' => 'Earlier',
         'never' => 'Never',
-        'own_work' => ':count of :total recorded at least one meeting of their institution themselves in 90 days.',
     ],
     'onboarding' => [
         'title' => 'Onboarding',
@@ -86,9 +82,5 @@ return [
         'next_meeting' => 'Next meeting :date',
         'no_meetings' => 'No meetings recorded yet',
         'path_progress' => 'Essentials :essentialDone/:essentialTotal · All :allDone/:allTotal',
-    ],
-    'padaliniai_link' => [
-        'summary' => ':active of :total representatives active in 30 days',
-        'open' => 'Representatives',
     ],
 ];

@@ -7,6 +7,14 @@
   >
     <template v-if="hasStats" #actions>
       <div class="flex flex-wrap items-center gap-3">
+        <TenantScopeSelector
+          compact
+          :label="$t('visak.tenant_scope.stats_label')"
+          :description="$t('visak.tenant_scope.stats_description')"
+          :tenants="props.statsTenants"
+          :selected-tenants="timelineFilters.selectedStatsTenants.value"
+          @update:selected-tenants="timelineFilters.setSelectedStatsTenants"
+        />
         <MultiSelect
           v-if="canScopeByInstitutionType"
           v-model="selectedTypes"
@@ -16,15 +24,6 @@
           :max-visible-tags="1"
           class="min-w-0 sm:min-w-72"
           data-testid="institution-type-scope"
-        />
-        <TenantScopeSelector
-          v-else
-          compact
-          :label="$t('visak.tenant_scope.stats_label')"
-          :description="$t('visak.tenant_scope.stats_description')"
-          :tenants="props.statsTenants"
-          :selected-tenants="timelineFilters.selectedStatsTenants.value"
-          @update:selected-tenants="timelineFilters.setSelectedStatsTenants"
         />
       </div>
     </template>
@@ -44,23 +43,26 @@
           @ask="askAboutActivity"
         />
       </div>
-      <div class="flex flex-col gap-2 self-start border-t border-border pt-3 lg:border-t-0 lg:pt-0">
-        <p v-if="countedScopes.length" class="text-xs text-muted-foreground" data-testid="counted-scopes-note">
-          {{ $t('visak.tenant_overview.counted_scopes', { scopes: countedScopes.join(', ') }) }}
+      <OverviewSection
+        :title="$t('visak.tenant_overview.representatives')"
+        :icon="Activity"
+        variant="home"
+        class="min-w-0"
+        data-slot="representative-activity"
+        :aria-busy="!loadedStats && !tenantTimelineData.error.value"
+      >
+        <RepresentativeShareBar v-if="loadedStats" :segments="activitySegments" />
+        <p v-else-if="tenantTimelineData.error.value" class="text-sm text-status-danger" role="alert">
+          {{ $t('metrics.history.error') }}
         </p>
-        <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm" data-slot="atstovavimas-statistics-link">
-          <span class="text-muted-foreground">{{ $t('visak.statistics.padaliniai_link.summary') }}</span>
-          <Link :href="route('dashboard.atstovavimas.statistika', { tenant_ids: statsTenantIds })" class="font-medium text-foreground underline underline-offset-4">
-            {{ $t('visak.statistics.padaliniai_link.open') }}
-          </Link>
-        </p>
-      </div>
+        <Skeleton v-else class="h-20 w-full" />
+      </OverviewSection>
     </div>
 
     <!-- The timeline is a workbench: it renders only once it is near the viewport, and never on a phone. -->
     <section v-if="isAtLeastMd" :aria-label="$t('visak.overview.timeline.title')">
       <div ref="timelineAnchor">
-        <TimelineGanttSkeleton v-if="!timelineVisible || !ganttRows.loadedResult.value" />
+        <TimelineGanttSkeleton v-if="!timelineVisible || !hasCurrentGanttRows" />
         <TenantTimelineSection
           v-else
           :available-tenants="props.ganttTenants"
@@ -79,8 +81,8 @@
           :members-pending
           :meetings-loading="meetingsLoadingVisible"
           :show-activity-status-option="hasStats"
-          :activity-requests="ganttActivityRequests.data.value ?? []"
-          :show-activity-requests-option="canAskAboutActivity || (ganttActivityRequests.data.value?.length ?? 0) > 0"
+          :activity-requests
+          :show-activity-requests-option="canAskAboutActivity || activityRequests.length > 0"
           :timeline-bounds
           @create-meeting="onCreateMeeting"
           @create-check-in="actions.onGapCreateCheckIn"
@@ -101,11 +103,14 @@
       </Link>
     </p>
 
-    <p v-if="hasStats" class="border-t border-border pt-3 text-sm" data-slot="atstovavimas-representatives-link">
-      <Link :href="route('representatives.index', { tenants: statsTenantIds })" class="font-medium text-foreground underline underline-offset-4">
-        {{ $t('representatives.padaliniai_link.open') }}
-      </Link>
-    </p>
+    <section v-if="hasStats" ref="metricsAnchor" class="min-h-48 min-w-0" data-slot="representative-metrics">
+      <OverviewSection :title="$t('representatives.metrics.title')" :icon="ChartNoAxesCombined" variant="home">
+        <p v-if="repMetrics.error.value && !repMetrics.isFetching.value" class="text-sm text-status-danger" role="alert">
+          {{ $t('metrics.history.error') }}
+        </p>
+        <TenantRepMetrics v-else :data="scopedRepMetrics" :loading="!metricsVisible || repMetrics.isFetching.value" />
+      </OverviewSection>
+    </section>
 
     <WorkspaceSectionTiles v-if="hasStats" workspace-key="atstovavimas" variant="home" />
 
@@ -123,6 +128,7 @@
 
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
+import { Activity, ChartNoAxesCombined } from '@lucide/vue';
 import { useIntersectionObserver, useMediaQuery } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -138,8 +144,12 @@ import { useActionWindow } from '@/Composables/useActionWindow';
 import { InstitutionScope } from '@/Types/enums';
 import { Button } from '@/Components/ui/button';
 import { MultiSelect } from '@/Components/ui/multi-select';
+import { Skeleton } from '@/Components/ui/skeleton';
+import { OverviewSection } from '@/Components/Patterns';
+import RepresentativeShareBar, { type ShareSegment } from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
 
 import InstitutionAttentionSkeleton from './Components/InstitutionAttentionSkeleton.vue';
+import TenantRepMetrics from './Components/TenantRepMetrics.vue';
 import TenantScopeSelector from './Components/TenantScopeSelector.vue';
 import TenantTimelineSection from './Components/TenantTimelineSection.vue';
 import TimelineGanttSkeleton from './Components/TimelineGanttSkeleton.vue';
@@ -149,7 +159,7 @@ import { provideTimelineFilters } from './Composables/useTimelineFilters';
 import { useTenantMeetings } from './Composables/useTenantMeetings';
 import { useRowMembers } from './Composables/useRowMembers';
 import { useTenantTimelineData } from './Composables/useTenantTimelineData';
-import type { AtstovavimasInstitution, AtstovavimasTenant, GanttActivityRequest } from './types';
+import type { AtstovavimasInstitution, AtstovavimasTenant, GanttActivityRequest, TenantRepMetrics as TenantRepMetricsData } from './types';
 
 const props = defineProps<{
   /** The padaliniai the user manages: the statistics are theirs alone. Empty for a rep. */
@@ -162,11 +172,7 @@ const props = defineProps<{
   /** May read ViSAK → Užduotys; the open-task number counts the selected padaliniai's tasks. */
   canViewTenantTasks: boolean;
   canAskAboutActivity?: boolean;
-  /** Institution scopes the statistics count (RepMetricSettings); the Gantt shows every scope. */
-  countedScopes?: string[];
 }>();
-
-const countedScopes = computed(() => props.countedScopes ?? []);
 
 const ATTENTION_LIMIT = 4;
 
@@ -178,7 +184,7 @@ const hasStats = computed(() => props.statsTenants.length > 0);
 const timelineFilters = provideTimelineFilters([], props.ganttTenants, {
   statsTenants: props.statsTenants,
   defaultGanttTenantIds: props.defaultGanttTenantIds,
-  ganttFollowsStats: hasStats.value && !props.canScopeByInstitutionType,
+  ganttFollowsStats: hasStats.value,
 });
 const page = usePage();
 const institutionTypes = computed(() => (page.props.institutionTypes ?? [])
@@ -186,9 +192,8 @@ const institutionTypes = computed(() => (page.props.institutionTypes ?? [])
   .sort((a, b) => a.label.localeCompare(b.label)));
 const selectedTypes = ref<Array<{ id: string; label: string }>>([]);
 const typeIds = computed(() => props.canScopeByInstitutionType ? selectedTypes.value.map(type => type.id).sort() : []);
-const statsTenantIds = computed(() => props.canScopeByInstitutionType
-  ? props.statsTenants.map(tenant => String(tenant.id))
-  : timelineFilters.selectedStatsTenants.value);
+const statsTenantIds = timelineFilters.selectedStatsTenants;
+const statsTypeKey = computed(() => typeIds.value.join(','));
 
 function matchesType(institution: AtstovavimasInstitution): boolean {
   return typeIds.value.length === 0 || (institution.types?.some(type => typeIds.value.includes(String(type.id))) ?? false);
@@ -200,14 +205,47 @@ const ganttRows = useTenantTimelineData<AtstovavimasInstitution[]>('api.v1.admin
 const ganttActivityRequests = useTenantTimelineData<GanttActivityRequest[]>('api.v1.admin.visak.activityRequests');
 const ganttTenantIds = computed(() => [...new Set(timelineFilters.selectedTenantForGantt.value.map(String))].sort());
 const ganttTenantKey = computed(() => ganttTenantIds.value.join(','));
-const ganttInstitutionsData = computed(() => (ganttRows.loadedResult.value?.data ?? []).filter(matchesType));
+const hasCurrentGanttRows = computed(() => ganttRows.loadedResult.value?.tenantKey === ganttTenantKey.value);
+const ganttInstitutionsData = computed(() => hasCurrentGanttRows.value ? (ganttRows.loadedResult.value?.data ?? []).filter(matchesType) : []);
+const activityRequests = computed(() => {
+  const result = ganttActivityRequests.loadedResult.value;
+  return result?.tenantKey === ganttTenantKey.value ? result.data : [];
+});
 const rowMembers = useRowMembers();
 const memberRows = computed(() => rowMembers.withHistory(ganttInstitutionsData.value));
 const membersPending = computed(() => rowMembers.pendingIds(ganttInstitutionsData.value));
 const statsTenantKey = computed(() => [...new Set(statsTenantIds.value)].sort().join(','));
 const loadedStats = computed(() => {
   const result = tenantTimelineData.loadedResult.value;
-  return result?.tenantKey === statsTenantKey.value ? result.data : null;
+  return result?.tenantKey === statsTenantKey.value && result.typeKey === statsTypeKey.value ? result.data : null;
+});
+
+const activitySegments = computed<ShareSegment[]>(() => {
+  const stats = loadedStats.value?.representative_activity.stats;
+  if (!stats) return [];
+
+  return [
+    { key: 'week', label: $t('representatives.activity.week'), value: stats.activeLast7Days, tone: 'success' },
+    { key: 'month', label: $t('representatives.activity.month'), value: stats.activeLast30Days - stats.activeLast7Days, tone: 'info' },
+    { key: 'stale', label: $t('representatives.activity.stale'), value: stats.total - stats.activeLast30Days - stats.neverLoggedIn, tone: 'attention' },
+    { key: 'never', label: $t('representatives.activity.never'), value: stats.neverLoggedIn, tone: 'danger' },
+  ];
+});
+
+const repMetrics = useTenantTimelineData<TenantRepMetricsData>('api.v1.admin.visak.repMetrics');
+const metricsAnchor = ref<HTMLElement | null>(null);
+const metricsVisible = ref(false);
+const scopedRepMetrics = computed(() => {
+  const result = repMetrics.loadedResult.value;
+  return result?.tenantKey === statsTenantKey.value && result.typeKey === statsTypeKey.value ? result.data : null;
+});
+
+useIntersectionObserver(metricsAnchor, ([entry]) => {
+  if (entry?.isIntersecting) metricsVisible.value = true;
+}, { rootMargin: '200px' });
+
+watch([metricsVisible, statsTenantKey, statsTypeKey], ([visible]) => {
+  if (visible) void repMetrics.load(statsTenantIds.value, false, typeIds.value);
 });
 
 provideGanttSettings();
@@ -312,7 +350,7 @@ function onTenantRangeChanged(min: Date, max: Date): void {
 }
 
 onMounted(() => {
-  tenantTimelineData.load(statsTenantIds.value);
+  tenantTimelineData.load(statsTenantIds.value, false, typeIds.value);
 });
 
 watch([ganttActive, ganttTenantKey], ([active, key]) => {
@@ -327,9 +365,9 @@ watch(readyTenantKey, (key) => {
   else rowMembers.reset();
 });
 
-watch(statsTenantIds, (tenantIds) => {
-  tenantTimelineData.load(tenantIds);
-}, { deep: true });
+watch([statsTenantKey, statsTypeKey], () => {
+  tenantTimelineData.load(statsTenantIds.value, false, typeIds.value);
+});
 
 // --- Gantt lookup maps ------------------------------------------------------------------------
 
@@ -369,7 +407,8 @@ watch(actionWindow.isOpen, (open, wasOpen) => {
 });
 
 function refreshDashboard(): void {
-  tenantTimelineData.load(statsTenantIds.value, true);
+  tenantTimelineData.load(statsTenantIds.value, true, typeIds.value);
+  if (metricsVisible.value) void repMetrics.load(statsTenantIds.value, true, typeIds.value);
   if (ganttActive.value) {
     ganttRows.load(timelineFilters.selectedTenantForGantt.value, true);
     ganttActivityRequests.load(timelineFilters.selectedTenantForGantt.value, true);

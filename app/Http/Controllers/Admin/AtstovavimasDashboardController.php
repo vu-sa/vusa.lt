@@ -8,7 +8,6 @@ use App\Actions\GetInstitutionIdsUserServes;
 use App\Actions\GetUpcomingMeetingsForUser;
 use App\Actions\GetUserCoordinators;
 use App\Actions\Visak\GetTenantMeetingStatistics;
-use App\Enums\InstitutionScope;
 use App\Enums\TenantType;
 use App\Exports\TenantStatisticsExport;
 use App\Http\Controllers\AdminController;
@@ -25,7 +24,6 @@ use App\Services\Institutions\InstitutionQueries;
 use App\Services\Meetings\GanttTimelineBounds;
 use App\Services\Visak\TenantStatisticsPresenter;
 use App\Settings\AtstovavimasSettings;
-use App\Settings\RepMetricSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -129,10 +127,6 @@ class AtstovavimasDashboardController extends AdminController
             'timelineBounds' => GanttTimelineBounds::resolve(...),
             'canViewTenantTasks' => $user->can('viewAny', Task::class),
             'canAskAboutActivity' => $user->can('viewAny', InstitutionCheckIn::class),
-            'countedScopes' => array_map(
-                fn (InstitutionScope $scope): string => $scope->label(app()->getLocale()),
-                app(RepMetricSettings::class)->countedInstitutionScopes(),
-            ),
         ]);
     }
 
@@ -141,7 +135,8 @@ class AtstovavimasDashboardController extends AdminController
     {
         /** @var User $actor */
         $actor = $request->user();
-        $visible = app(AtstovavimasSettings::class)->getVisibleTenantIds($actor);
+        $settings = app(AtstovavimasSettings::class);
+        $visible = $settings->getVisibleTenantIds($actor);
         $canViewStatistics = $visible->isNotEmpty();
         $selected = GetTenantMeetingStatistics::selectedTenantIds($visible, $request->validated('tenant_ids') ?? []);
         $period = fn () => once(fn () => $request->period());
@@ -155,9 +150,7 @@ class AtstovavimasDashboardController extends AdminController
             'cadenceOptions' => TenantStatisticsPresenter::cadenceOptions(...),
             'period' => fn () => TenantStatisticsPresenter::period(...$period()),
             'canViewStatistics' => $canViewStatistics,
-            'statistics' => Inertia::defer(fn () => $canViewStatistics
-                ? TenantStatisticsPresenter::page($actor, $selected, ...$period(), typeIds: $request->typeIds())
-                : null),
+            'canScopeStatusHistoryByType' => $settings->canScopeByInstitutionType($actor),
         ]);
     }
 
@@ -196,7 +189,7 @@ class AtstovavimasDashboardController extends AdminController
      * @param  SupportCollection<int, int>  $tenantIds
      * @return SupportCollection<int, array{id: int, shortname: string, type: TenantType|null}>
      */
-    public static function tenantOptions(SupportCollection $tenantIds): SupportCollection
+    private static function tenantOptions(SupportCollection $tenantIds): SupportCollection
     {
         return Tenant::query()
             ->whereIn('id', $tenantIds)

@@ -107,6 +107,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
       field: facet.field,
       label: facet.label,
       type: 'checkbox',
+      single: facet.single,
       values: facet.values.map(value => ({
         ...value,
         count: facetCounts.value?.[facet.field]?.[value.value],

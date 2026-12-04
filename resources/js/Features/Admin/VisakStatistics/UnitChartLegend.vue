@@ -1,0 +1,55 @@
+<template>
+  <ChartLegend :items="stateItems" data-slot="unit-chart-legend">
+    <li class="inline-flex items-center gap-1.5">
+      <span class="relative mt-0.5 size-3" aria-hidden="true">
+        <span class="absolute -top-0.5 left-0.5 size-3 border border-muted-foreground/70" />
+        <span class="absolute inset-0 border border-muted-foreground bg-background" />
+      </span>
+      {{ $t('visak.statistics.square.summed') }}
+    </li>
+    <li class="inline-flex items-center gap-1.5">
+      <!-- The chart's own dash: a CSS dashed border on a 12px box reads as solid. -->
+      <svg class="size-3.5" viewBox="0 0 14 14" aria-hidden="true">
+        <rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke-width="1.5" stroke-dasharray="3 2" class="stroke-foreground/70" />
+      </svg>
+      {{ $t('visak.statistics.vacancy.unstaffed') }}
+    </li>
+    <li class="inline-flex items-center gap-1.5">
+      <span class="relative size-3 border border-muted-foreground" aria-hidden="true">
+        <span class="absolute -top-px -right-px size-1.5 bg-status-danger" />
+      </span>
+      {{ $t('visak.statistics.vacancy.some_vacant') }}
+    </li>
+    <li class="inline-flex items-center gap-1.5">
+      <span class="text-xs font-semibold tabular-nums text-foreground" aria-hidden="true">3</span>
+      {{ $t('visak.statistics.legend_figure') }}
+    </li>
+  </ChartLegend>
+</template>
+
+<script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
+
+import ChartLegend from './ChartLegend.vue';
+import { activityStateOrder, activityStates, periodStateOrder, periodStates } from './periodStates';
+import type { ChartLegendItem, GridColorMode } from './types';
+
+const props = withDefaults(defineProps<{
+  colorMode?: GridColorMode;
+}>(), {
+  colorMode: 'period',
+});
+
+const stateItems = computed<ChartLegendItem[]>(() => (props.colorMode === 'status'
+  ? activityStateOrder.map(state => ({
+      key: state,
+      label: $t(activityStates[state].labelKey),
+      tone: activityStates[state].role,
+    }))
+  : periodStateOrder.map(state => ({
+      key: state,
+      label: $t(periodStates[state].labelKey),
+      tone: periodStates[state].role,
+    }))));
+</script>

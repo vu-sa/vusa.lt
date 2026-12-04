@@ -20,6 +20,14 @@
           <dl class="grid gap-4 pt-2 sm:grid-cols-2">
             <div v-if="typeKind === 'institutionType'">
               <dt class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {{ $t('forms.fields.short_name') }}
+              </dt>
+              <dd class="mt-1 text-sm font-medium">
+                {{ localized((contentType as App.Entities.InstitutionType).short_name) || '—' }}
+              </dd>
+            </div>
+            <div v-if="typeKind === 'institutionType'">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {{ $t('Techninė žymė') }}
               </dt>
               <dd class="mt-1 text-sm font-medium">
@@ -216,7 +224,12 @@ const modelsOpen = ref(false);
 const modelsProcessing = ref(false);
 const modelSearch = ref('');
 const modelIds = ref(props.attachedModels.map(model => model.id));
-const localized = (value: Translation): string => typeof value === 'string' ? value : value?.[getActiveLanguage() as 'lt' | 'en'] ?? value?.lt ?? value?.en ?? '';
+const localized = (value: unknown): string => {
+  if (typeof value === 'string') return value;
+  if (!value || typeof value !== 'object') return '';
+  const map = value as { lt?: string; en?: string };
+  return map[getActiveLanguage() as 'lt' | 'en'] ?? map.lt ?? map.en ?? '';
+};
 const title = computed(() => localized(props.contentType.title));
 const description = computed(() => localized(props.contentType.description));
 const filteredModelOptions = computed(() => (props.modelOptions ?? []).filter(model =>

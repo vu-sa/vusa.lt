@@ -109,9 +109,9 @@ it('renders searchable public filters and body excerpts across widths and themes
         }
     }
     $page->click('button:has-text("Filtrai")');
-    $page->click('[data-slot="public-filter-popover-trigger"] >> nth=2');
-    $page->assertVisible('[data-slot="public-filter-popover-content"] input[type="search"]');
-    $page->fill('[data-slot="public-filter-popover-content"] input[type="search"]', 'Tema 9');
+    $page->click('[data-slot="facet-popover-trigger"] >> nth=2');
+    $page->assertVisible('[data-slot="facet-popover-content"] input[type="search"]');
+    $page->fill('[data-slot="facet-popover-content"] input[type="search"]', 'Tema 9');
     $page->assertDontSee('Ieškoma parinkčių...');
     $page->assertSee('Tema 9')->assertNoJavaScriptErrors();
 });

@@ -4,7 +4,8 @@
     data-slot="overview-numbers"
   >
     <li v-for="number in numbers" :key="number.key">
-      <Link
+      <component
+        :is="number.href.startsWith('#') ? 'a' : Link"
         :href="number.href"
         :class="[
           'group flex min-h-11 flex-col gap-1 underline-offset-4 hover:underline focus-visible:underline',
@@ -18,7 +19,7 @@
         <span class="text-sm text-muted-foreground group-hover:text-foreground">
           {{ number.label }}
         </span>
-      </Link>
+      </component>
     </li>
   </ul>
 </template>
@@ -32,7 +33,7 @@ export interface OverviewNumberItem {
   key: string;
   label: string;
   value: number | string;
-  /** Every number is a link to the filtered collection it counts (O17). */
+  /** Every number is a link to the corresponding detail. */
   href: string;
   /** Only lit while the number is non-zero: a healthy zero is not painted. */
   tone?: StatusRole;

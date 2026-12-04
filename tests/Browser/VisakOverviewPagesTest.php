@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\RepStatisticsScope;
 use Database\Seeders\DocsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Pest\Browser\Support\ComputeUrl;
 
 pest()->use(RefreshDatabase::class);
 
@@ -100,8 +101,8 @@ it('shows the padalinys overview and its statistics trend to a coordinator', fun
     docsScreenshot($page, 'visak-padaliniai');
     docsScreenshot($page, 'v3-ask-representatives', highlights: ['[data-slot=institutions-needing-attention-ask]']);
 
-    $page->click('[data-slot=atstovavimas-statistics-link] a')
-        ->assertPathIs('/mano/dashboard/atstovavimas/statistika');
+    $statisticsUrl = ComputeUrl::from(route('dashboard.atstovavimas.statistika', absolute: false));
+    navigateTo($page, $statisticsUrl.'#tendencija');
     waitForInertiaRender($page, '[data-slot=institution-trend-plot][aria-busy=false]');
     expectNoRawVisakKeys($page);
 
@@ -134,14 +135,14 @@ it('shows the padalinys overview and its statistics trend to a coordinator', fun
     $page->assertNoJavaScriptErrors();
 });
 
-it('shows the aggregate Atstovai dashboard on phone and desktop', function (): void {
-    $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::COORDINATOR_EMAIL), '/mano/dashboard/atstovavimas/atstovai');
-    waitForInertiaRender($page, '[data-slot=representative-activity]');
+it('fits the Padaliniai representative indicators on phone, tablet and desktop', function (): void {
+    $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::COORDINATOR_EMAIL), '/mano/dashboard/atstovavimas/padaliniai');
+    waitForInertiaRender($page, '[data-slot=representative-share-bar]');
 
     expectNoRawVisakKeys($page);
     expectVisakPageFits($page, 'representative-activity');
     $page->resize(1440, 1200);
-    docsScreenshot($page, 'visak-atstovai');
+    docsScreenshot($page, 'visak-atstovu-aktyvumas', selector: '[data-slot=representative-activity]');
 
     $page->script("document.querySelector('[data-slot=representative-metrics]').scrollIntoView()");
     waitForInertiaRender($page, '[data-testid=tenant-rep-metrics-table]');
@@ -180,6 +181,66 @@ it('lists a representative\'s own tasks', function (): void {
 
     $page->resize(1440, 900);
     docsScreenshot($page, 'tasks-index');
+
+    $page->assertNoJavaScriptErrors();
+});
+
+it('renders the ViSAK statistics charts consistently across viewports and themes with crosshair and popover', function (): void {
+    $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::CENTRAL_COORDINATOR_EMAIL), '/mano/dashboard/atstovavimas/statistika', 1440, 900);
+    waitForInertiaRender($page, '[data-slot=tenant-type-grid]');
+
+    expectNoRawVisakKeys($page);
+    expectVisakPageFits($page, 'tenant-type-grid');
+
+    // Focus a unit square to assert crosshair highlight and tooltip, then click to open the popover.
+    $page->assertScript(<<<'JS'
+        (async () => {
+            const square = document.querySelector('[data-slot=tenant-type-grid] [data-unit]');
+            if (!square) return false;
+            square.focus({ preventScroll: true });
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const hasCrosshair = Boolean(
+                document.querySelector('[data-slot=grid-row-highlight]')
+                && document.querySelector('[data-slot=grid-column-highlight]')
+                && document.querySelector('[data-slot=statistics-tooltip]')
+            );
+            square.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 220, clientY: 220 }));
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const hasPopover = Boolean(document.querySelector('[data-slot=unit-square-popover]'));
+            return hasCrosshair && hasPopover;
+        })()
+        JS);
+
+    // A chapter link lands its chapter just under the chapter band, which stays stuck under the chrome.
+    $page->resize(1440, 900);
+    $page->script("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))");
+    $page->click('[data-chapter-link=posedziai]');
+    $page->assertScript(<<<'JS'
+        (() => {
+            const area = document.querySelector('[data-slot=admin-scroll-area]');
+            const chrome = area.getBoundingClientRect().top + parseFloat(getComputedStyle(area).getPropertyValue('--shell-chrome-height'));
+            const band = document.querySelector('[data-slot=overview-chapter-nav]').getBoundingClientRect();
+            const chapter = document.getElementById('posedziai').getBoundingClientRect();
+            return Math.abs(band.top - chrome) <= 1 && chapter.top >= band.bottom && chapter.top - band.bottom < 48
+                && document.querySelector('[data-chapter-link=posedziai]').getAttribute('aria-current') === 'location'
+                && Boolean(document.querySelector('[data-testid=statistics-filters-reopen]'));
+        })()
+        JS);
+
+    // The new dashboard charts render across panels and support interactive tooltips without overflow.
+    $page->assertPresent('[data-slot=donut-share-chart]');
+    $page->assertPresent('[data-slot=lollipop-rate-chart]');
+    $page->assertPresent('[data-slot=vertical-column-chart]');
+    $page->assertScript(<<<'JS'
+        (async () => {
+            const dot = document.querySelector('[data-slot=lollipop-rate-chart] [data-lollipop]');
+            if (!dot) return false;
+            dot.focus({ preventScroll: true });
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const tip = document.querySelector('[data-slot=statistics-tooltip]')?.getBoundingClientRect();
+            return !!tip && tip.left >= 0 && tip.top >= 0 && tip.right <= innerWidth && tip.bottom <= innerHeight;
+        })()
+        JS);
 
     $page->assertNoJavaScriptErrors();
 });
