@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 2014,
+  "total": 2012,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -845,7 +845,6 @@
     "resources/js/Pages/Admin/Dashboard/Components/__tests__/TenantRepMetrics.component.test.ts | TS2322 | Type '{ now: number; previous: number; key?: string | undefined; part?: number | undefined; whole?: number | undefined; baseline?: number | null | undefined; baselinePart?: number | undefined; baselineWhole?: number | undefined; previousPart?: number; previousWhole?: number; }' is not assignable to type 'RepMetricRow'.": 3,
     "resources/js/Pages/Admin/Dashboard/Components/__tests__/TenantScopeSelector.component.test.ts | TS2532 | Object is possibly 'undefined'.": 3,
     "resources/js/Pages/Admin/Dashboard/Components/__tests__/UserTimelineSection.component.test.ts | TS2322 | Type 'unknown[]' is not assignable to type 'GanttActivityRequest[]'.": 1,
-    "resources/js/Pages/Admin/Dashboard/Composables/statusTrend.ts | TS2532 | Object is possibly 'undefined'.": 2,
     "resources/js/Pages/Admin/Dashboard/Composables/useAtstovavimasActions.ts | TS2345 | Argument of type 'Institution | undefined' is not assignable to parameter of type '{ id: string | number; name: string; is_internal?: boolean | undefined; } | undefined'.": 2,
     "resources/js/Pages/Admin/Dashboard/Composables/useTimelineFilters.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "resources/js/Pages/Admin/Dashboard/Composables/useTimelineFilters.ts | TS2322 | Type '{ selectedTenantForGantt: string[]; selectedStatsTenants: string[]; userTenantFilter: string[]; showOnlyWithActivityTenant: any; showOnlyWithPublicMeetingsTenant: any; hideInternalInstitutionsTenant: any; ... 9 more ...; scrollPosition: number; }' is not assignable to type 'string'.": 1,
