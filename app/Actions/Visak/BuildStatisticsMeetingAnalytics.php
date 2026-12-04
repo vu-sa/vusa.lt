@@ -6,8 +6,6 @@ use App\Enums\MeetingType;
 use App\Models\Institution;
 use App\Models\InstitutionActivityRequest;
 use App\Models\Meeting;
-use App\Services\MeetingCompletionService;
-use App\Services\VoteStatisticsCalculator;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
@@ -15,7 +13,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  * Computes period-scoped meeting quality, format, voting outcome, timeliness, and activity-request analytics
  * in a single batched pass over the filtered institutions.
  *
- * @phpstan-type TypeMeetingRow array{type_id: int|null, title: string, total: int, complete: int, incomplete: int, no_items: int, in_person: int, remote: int, email: int, unset: int}
+ * @phpstan-type TypeMeetingRow array{type_id: int|null, title: string, total: int, complete: int, incomplete: int, no_items: int, unavailable: int, in_person: int, remote: int, email: int, unset: int}
  * @phpstan-type TenantFormatRow array{tenant_id: int, shortname: string, in_person: int, remote: int, email: int, unset: int, total: int}
  * @phpstan-type OutcomeCounts array{aligned: int, misaligned: int, unknown: int, discussed: int, deferred: int}
  * @phpstan-type TenantOutcomeRow array{tenant_id: int, shortname: string, aligned: int, misaligned: int, unknown: int, discussed: int, deferred: int}
@@ -56,21 +54,20 @@ class BuildStatisticsMeetingAnalytics
         CarbonImmutable $from,
         CarbonImmutable $to,
         CarbonImmutable $asOf,
+        bool $includeDetails = true,
     ): array {
         $otherTitle = (string) __('visak.statistics.other_type');
         $typeTitles = self::typeTitles($institutions, $institutionColumnIds, $columns, $otherTitle);
-        $meetings = self::loadMeetings($institutions->modelKeys(), $from, $to);
+        $meetings = self::loadMeetings($institutions->modelKeys(), $from, $to, $includeDetails);
 
         $state = self::emptyState($tenantShortnames, $typeTitles);
         $institutionMap = $institutions->keyBy('id');
-        $completion = app(MeetingCompletionService::class);
-        $votes = app(VoteStatisticsCalculator::class);
 
         foreach ($meetings as $meeting) {
-            self::accumulateMeeting($state, $meeting, $institutionMap, $institutionColumnIds, $completion, $votes);
+            self::accumulateMeeting($state, $meeting, $institutionMap, $institutionColumnIds, $includeDetails);
         }
 
-        $requests = self::activityRequests($institutions, $tenantShortnames, $from, $to, $asOf);
+        $requests = $includeDetails ? self::activityRequests($institutions, $tenantShortnames, $from, $to, $asOf) : null;
 
         return [
             'institution_meeting_counts' => $state['institution_counts'],
@@ -89,7 +86,7 @@ class BuildStatisticsMeetingAnalytics
                 'totals' => $state['timeliness_totals'],
                 'by_tenant' => self::sortByShortname(array_values($state['timeliness_by_tenant'])),
             ],
-            'activity_requests' => $requests,
+            'activity_requests' => $requests ?? ['totals' => ['answered' => 0, 'resolved' => 0, 'pending' => 0, 'expired' => 0, 'total' => 0], 'by_tenant' => []],
         ];
     }
 
@@ -97,7 +94,7 @@ class BuildStatisticsMeetingAnalytics
      * @param  list<string>  $institutionIds
      * @return EloquentCollection<int, Meeting>
      */
-    private static function loadMeetings(array $institutionIds, CarbonImmutable $from, CarbonImmutable $to): EloquentCollection
+    private static function loadMeetings(array $institutionIds, CarbonImmutable $from, CarbonImmutable $to, bool $includeDetails): EloquentCollection
     {
         if ($institutionIds === [] || $from->gt($to)) {
             return new EloquentCollection;
@@ -106,11 +103,12 @@ class BuildStatisticsMeetingAnalytics
         $timezone = config('app.timezone');
 
         return Meeting::query()
-            ->with([
-                'institutions:id,tenant_id',
+            ->with('institutions:id,tenant_id')
+            ->when($includeDetails, fn ($query) => $query->with([
                 'institutions.types',
-                'agendaItems.votes',
-            ])
+                'agendaItems:id,meeting_id,type,is_private',
+                'agendaItems.votes:id,agenda_item_id,decision,student_vote,student_benefit,is_main,is_consensus',
+            ]))
             ->whereHas('institutions', fn ($query) => $query->whereIn('institutions.id', $institutionIds))
             ->where('meetings.start_time', '>=', $from->startOfDay()->setTimezone($timezone))
             ->where('meetings.start_time', '<', $to->startOfDay()->addDay()->setTimezone($timezone))
@@ -161,6 +159,7 @@ class BuildStatisticsMeetingAnalytics
                 'complete' => 0,
                 'incomplete' => 0,
                 'no_items' => 0,
+                'unavailable' => 0,
                 'in_person' => 0,
                 'remote' => 0,
                 'email' => 0,
@@ -225,8 +224,7 @@ class BuildStatisticsMeetingAnalytics
         Meeting $meeting,
         EloquentCollection $institutionMap,
         array $institutionColumnIds,
-        MeetingCompletionService $completion,
-        VoteStatisticsCalculator $votes,
+        bool $includeDetails,
     ): void {
         $scopedInstitutions = $meeting->institutions->filter(fn (Institution $inst) => $institutionMap->has($inst->id));
         if ($scopedInstitutions->isEmpty()) {
@@ -236,16 +234,6 @@ class BuildStatisticsMeetingAnalytics
         if ($scopedInstitutions->count() > 1) {
             $state['joint_meetings']++;
         }
-
-        $completionKey = $completion->calculate($meeting);
-        $formatKey = self::formatKey($meeting->type);
-        $isTimely = $meeting->created_at !== null
-            && $meeting->created_at->lte($meeting->start_time->copy()->addDays(self::TIMELY_DAYS));
-        $outcome = $votes->outcomeSummary($meeting->agendaItems, $meeting->requiresStudentPerspective());
-
-        self::addOutcome($state['outcome_totals'], $outcome);
-        $state['timeliness_totals']['total']++;
-        $state['timeliness_totals'][$isTimely ? 'within_week' : 'late']++;
 
         $seenTenants = [];
         $seenTypes = [];
@@ -269,6 +257,33 @@ class BuildStatisticsMeetingAnalytics
 
         foreach (array_keys($seenTenants) as $tenantId) {
             $state['tenant_counts'][$tenantId] = ($state['tenant_counts'][$tenantId] ?? 0) + 1;
+        }
+
+        if (! $includeDetails) {
+            return;
+        }
+
+        self::accumulateMeetingDetails($state, $meeting, array_keys($seenTenants), array_keys($seenTypes));
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     * @param  list<int>  $tenantIds
+     * @param  list<string>  $typeKeys
+     */
+    private static function accumulateMeetingDetails(array &$state, Meeting $meeting, array $tenantIds, array $typeKeys): void
+    {
+        $outcome = $meeting->outcomeSummary();
+        $completionKey = $outcome['completion_status'] ?? 'unavailable';
+        $formatKey = self::formatKey($meeting->type);
+        $isTimely = $meeting->created_at !== null
+            && $meeting->created_at->lte($meeting->start_time->copy()->addDays(self::TIMELY_DAYS));
+
+        self::addOutcome($state['outcome_totals'], $outcome);
+        $state['timeliness_totals']['total']++;
+        $state['timeliness_totals'][$isTimely ? 'within_week' : 'late']++;
+
+        foreach ($tenantIds as $tenantId) {
             if (isset($state['formats_by_tenant'][$tenantId])) {
                 $state['formats_by_tenant'][$tenantId][$formatKey]++;
                 $state['formats_by_tenant'][$tenantId]['total']++;
@@ -278,7 +293,7 @@ class BuildStatisticsMeetingAnalytics
             }
         }
 
-        foreach (array_keys($seenTypes) as $typeKey) {
+        foreach ($typeKeys as $typeKey) {
             if (isset($state['by_type'][$typeKey])) {
                 $state['by_type'][$typeKey]['total']++;
                 $state['by_type'][$typeKey][$completionKey]++;

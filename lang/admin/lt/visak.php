@@ -247,6 +247,7 @@ return [
         'spotlight_body' => 'Atstovai gaus laišką „Ar vyko posėdis?“ ir atsakys vienu paspaudimu, net neprisijungę. Atsakymai užfiksuojami automatiškai.',
     ],
     'statistics' => [
+        'empty_coverage' => 'Nėra institucijų pagal pasirinktus filtrus',
         'title' => 'Statistika',
         'lead' => 'Laikotarpis: :from – :to.',
         'cadence' => 'Kadencija',
@@ -278,6 +279,7 @@ return [
             'color_status' => 'Veiklos būklė',
         ],
         'completion' => [
+            'unavailable' => 'Būsena nerodoma',
             'complete' => 'Užpildyti',
             'incomplete' => 'Neužbaigti',
             'no_items' => 'Be darbotvarkės',

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 
 import InstitutionStatusTrendChart from '../InstitutionStatusTrendChart.vue';
-import type { InstitutionStatusHistoryPoint } from '../../types';
+import type { InstitutionStatusHistoryPoint } from '../types';
 
 function point(date: string, overrides: Partial<InstitutionStatusHistoryPoint> = {}): InstitutionStatusHistoryPoint {
   return {

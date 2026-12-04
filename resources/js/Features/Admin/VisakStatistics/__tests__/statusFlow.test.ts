@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { groupStatusFlows, statusFlowInterval } from '../statusFlow';
-import type { InstitutionStatusHistoryPoint } from '../../types';
+import type { InstitutionStatusHistoryPoint } from '../types';
 
 const point = (date: string, count = 1): InstitutionStatusHistoryPoint => ({
   date, all: 10, needs_attention: 2, overdue: 1, approaching: 1, no_activity: 0, recent_check_in: 0, current: 8,

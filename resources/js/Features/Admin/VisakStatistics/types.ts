@@ -79,6 +79,7 @@ export interface TypeMeetingRow {
   complete: number;
   incomplete: number;
   no_items: number;
+  unavailable: number;
   in_person: number;
   remote: number;
   email: number;
@@ -144,22 +145,34 @@ export interface StatisticsPeriod {
   to: string;
 }
 
-export interface StatisticsPayload {
+export interface StatisticsTotals {
+  meetings_count: number;
+  joint_meetings_count: number;
+  institutions_total: number;
+  met: number;
+  declared_none: number;
+  no_info: number;
+  duties_total: number;
+  duties_vacant: number;
+  representatives: StatisticsRepresentatives;
+};
+
+export interface StatisticsCoverage {
   period: StatisticsPeriod;
-  is_current_period: boolean;
   types: StatisticsType[];
   tenants: StatisticsTenant[];
-  totals: {
-    meetings_count: number;
-    joint_meetings_count: number;
-    institutions_total: number;
-    met: number;
-    declared_none: number;
-    no_info: number;
-    duties_total: number;
-    duties_vacant: number;
-    representatives: StatisticsRepresentatives;
-  };
+  totals: StatisticsTotals;
+}
+
+export interface StatisticsOverview {
+  period: StatisticsPeriod;
+  totals: StatisticsTotals;
+  tenants: (Pick<StatisticsTenant, 'id' | 'shortname' | 'duties_total' | 'duties_vacant' | 'representatives'> & { institutions_total: number })[];
+}
+
+export interface StatisticsMeetings {
+  period: StatisticsPeriod;
+  total_meetings: number;
   meetings_by_type: TypeMeetingRow[];
   formats_by_tenant: TenantFormatRow[];
   outcomes: {
@@ -231,4 +244,34 @@ export interface LollipopItem {
   tone: ChartTone;
   entries: TooltipEntry[];
   note?: string;
+}
+
+export interface InstitutionStatusSummaryData {
+  all: number;
+  needs_attention: number;
+  overdue: number;
+  approaching: number;
+  no_activity: number;
+  current: number;
+  recent_check_in: number;
+}
+
+// One day's institution_summary breakdown, for the status trend chart
+export interface InstitutionStatusHistoryPoint extends InstitutionStatusSummaryData {
+  date: string;
+  /** That day's activity, as opposed to the standing counts above. Absent on older cached payloads. */
+  meetings_held?: number;
+  meetings_registered?: number;
+  check_ins_registered?: number;
+  entered_attention?: number;
+  left_attention?: number;
+  /** Replayed after the fact from the records instead of closed on the day itself. */
+  reconstructed?: boolean;
+}
+
+export interface InstitutionStatusHistory {
+  points: InstitutionStatusHistoryPoint[];
+  missingDates: string[];
+  pending: boolean;
+  baselineDate: string | null;
 }

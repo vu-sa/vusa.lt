@@ -126,6 +126,17 @@ rezultatai susiaurinami, o **Žymėti visus** grąžina visus.
 
 </ChangelogNote>
 
+<ChangelogNote date="2026-12-04" title="Statistikos skyrių įkėlimas">
+
+Suvestinė įkeliama atvėrus puslapį. **Aprėpties**, **Posėdžių** ir **Būklės pokyčių**
+grafikai įkeliami priartėjus prie skyriaus. Jei skyriaus duomenų nepavyksta įkelti, spausk **Bandyti dar kartą**.
+
+</ChangelogNote>
+
+Balsų suvestinė ir „Excel“ eksportas neapima privačių darbotvarkės klausimų.
+Jei posėdžio darbotvarkėje yra privatus klausimas, posėdis įtraukiamas į bendrą skaičių,
+o jo užpildymo būsena grafike žymima **Būsena nerodoma**.
+
 ### Būklės pokyčiai {#busenos-pokyciai}
 
 Skiltyje **ViSAK → Statistika** grafikas rodo, kiek institucijų kiekvieną dieną buvo kiekvienos būsenos per pastarąsias **30, 90

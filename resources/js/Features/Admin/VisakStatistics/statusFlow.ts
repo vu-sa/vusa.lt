@@ -1,6 +1,6 @@
 import { timeDay, timeFormat } from 'd3';
 
-import type { InstitutionStatusHistoryPoint } from '../types';
+import type { InstitutionStatusHistoryPoint } from './types';
 
 export interface StatusFlowBucket {
   from: string;

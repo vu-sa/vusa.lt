@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\RepStatisticsScope;
 use Database\Seeders\DocsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Pest\Browser\Support\ComputeUrl;
 
 pest()->use(RefreshDatabase::class);
 
@@ -100,7 +101,8 @@ it('shows the padalinys overview and its statistics trend to a coordinator', fun
     docsScreenshot($page, 'visak-padaliniai');
     docsScreenshot($page, 'v3-ask-representatives', highlights: ['[data-slot=institutions-needing-attention-ask]']);
 
-    navigateTo($page, route('dashboard.atstovavimas.statistika', absolute: false));
+    $statisticsUrl = ComputeUrl::from(route('dashboard.atstovavimas.statistika', absolute: false));
+    navigateTo($page, $statisticsUrl.'#tendencija');
     waitForInertiaRender($page, '[data-slot=institution-trend-plot][aria-busy=false]');
     expectNoRawVisakKeys($page);
 

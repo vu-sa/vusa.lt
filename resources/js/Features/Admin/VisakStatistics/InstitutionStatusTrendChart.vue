@@ -124,13 +124,13 @@ import { controlVariants } from '@/Components/ui/control';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { useDocsHref } from '@/Composables/useDocsHref';
 
-import { groupStatusFlows, type StatusFlowBucket } from '../Composables/statusFlow';
-import { summarizeStatusTrend } from '../Composables/statusTrend';
-import type { InstitutionStatusHistoryPoint } from '../types';
+import { groupStatusFlows, type StatusFlowBucket } from './statusFlow';
+import { summarizeStatusTrend } from './statusTrend';
+import type { InstitutionStatusHistoryPoint } from './types';
 
-import ChartLegend from './Statistics/ChartLegend.vue';
-import { chartTones } from './Statistics/chartTones';
-import type { ChartLegendItem, ChartTone } from './Statistics/types';
+import ChartLegend from './ChartLegend.vue';
+import { chartTones } from './chartTones';
+import type { ChartLegendItem, ChartTone } from './types';
 
 type StatusKey = 'current' | 'recent_check_in' | 'approaching' | 'overdue' | 'no_activity';
 

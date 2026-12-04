@@ -9,7 +9,6 @@ use App\Enums\TenantType;
 use App\Models\Cadence;
 use App\Models\InstitutionType;
 use App\Models\Tenant;
-use App\Models\User;
 use App\Settings\AtstovavimasSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -24,6 +23,8 @@ use Illuminate\Support\Collection;
  * @phpstan-import-type TenantTimelinessRow from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type RequestCounts from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type TenantRequestRow from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type Totals from GetTenantMeetingStatistics
+ * @phpstan-import-type Statistics from GetTenantMeetingStatistics
  * @phpstan-import-type Activity from GetTenantMeetingStatistics
  * @phpstan-import-type InstitutionRow from GetTenantMeetingStatistics
  */
@@ -98,33 +99,38 @@ class TenantStatisticsPresenter
     }
 
     /**
-     * @param  list<int>  $tenantIds
-     * @param  list<int>  $typeIds
+     * @param  Statistics  $statistics
+     * @return array{totals: Totals, tenants: list<array{id: int, shortname: string, institutions_total: int, duties_total: int, duties_vacant: int, representatives: Activity}>}
+     */
+    public static function overview(array $statistics): array
+    {
+        $tenants = [];
+        foreach ($statistics['tenants'] as $tenant) {
+            $tenants[] = [
+                'id' => $tenant['id'],
+                'shortname' => $tenant['shortname'],
+                'institutions_total' => count($tenant['institutions']),
+                'duties_total' => $tenant['duties_total'],
+                'duties_vacant' => $tenant['duties_vacant'],
+                'representatives' => $tenant['representatives'],
+            ];
+        }
+
+        return ['totals' => $statistics['totals'], 'tenants' => $tenants];
+    }
+
+    /**
+     * @param  Statistics  $statistics
      * @return array{
-     *     period: array{cadence_id: string|null, label: string, from: string, to: string},
-     *     is_current_period: bool,
      *     types: list<array{id: int, title: string, short_name: string|null, per_body: bool}>,
-     *     tenants: list<array{
-     *         id: int, shortname: string, meetings_count: int,
+     *     totals: Totals,
+     *     tenants: list<array{id: int, shortname: string, meetings_count: int,
      *         cells: list<array{type_id: int, state: InstitutionPeriodState, meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int, duties_total: int, duties_vacant: int}>,
-     *         representatives: Activity,
-     *         duties_total: int, duties_vacant: int,
-     *         institutions: list<InstitutionRow>
-     *     }>,
-     *     totals: array{meetings_count: int, joint_meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int,
-     *         duties_total: int, duties_vacant: int,
-     *         representatives: Activity},
-     *     meetings_by_type: list<TypeMeetingRow>,
-     *     formats_by_tenant: list<TenantFormatRow>,
-     *     outcomes: array{totals: OutcomeCounts, by_tenant: list<TenantOutcomeRow>, by_type: list<TypeOutcomeRow>},
-     *     timeliness: array{totals: TimelinessCounts, by_tenant: list<TenantTimelinessRow>},
-     *     activity_requests: array{totals: RequestCounts, by_tenant: list<TenantRequestRow>}
+     *         institutions: list<InstitutionRow>, representatives: Activity, duties_total: int, duties_vacant: int}>
      * }
      */
-    public static function page(User $actor, array $tenantIds, ?Cadence $cadence, CarbonImmutable $from, CarbonImmutable $to, array $typeIds = []): array
+    public static function coverage(array $statistics): array
     {
-        $statistics = GetTenantMeetingStatistics::execute($actor, $tenantIds, $from, $to, $typeIds);
-
         $tenants = [];
         foreach ($statistics['tenants'] as $tenant) {
             $tenants[] = [
@@ -132,31 +138,35 @@ class TenantStatisticsPresenter
                 'shortname' => $tenant['shortname'],
                 'meetings_count' => $tenant['meetings_count'],
                 'cells' => self::cells($tenant['cells']),
+                'institutions' => $tenant['institutions'],
                 'representatives' => $tenant['representatives'],
                 'duties_total' => $tenant['duties_total'],
                 'duties_vacant' => $tenant['duties_vacant'],
-                'institutions' => $tenant['institutions'],
             ];
         }
 
-        $totals = $statistics['totals'];
-
         return [
-            'period' => self::period($cadence, $from, $to),
-            'is_current_period' => $statistics['is_current_period'],
             'types' => self::typeOptions($statistics['types']),
+            'totals' => $statistics['totals'],
             'tenants' => $tenants,
-            'totals' => [
-                'meetings_count' => $totals['meetings_count'],
-                'joint_meetings_count' => $totals['joint_meetings_count'],
-                'institutions_total' => $totals['institutions_total'],
-                'met' => $totals['met'],
-                'declared_none' => $totals['declared_none'],
-                'no_info' => $totals['no_info'],
-                'duties_total' => $totals['duties_total'],
-                'duties_vacant' => $totals['duties_vacant'],
-                'representatives' => $totals['representatives'],
-            ],
+        ];
+    }
+
+    /**
+     * @param  Statistics  $statistics
+     * @return array{
+     *     total_meetings: int,
+     *     meetings_by_type: list<TypeMeetingRow>,
+     *     formats_by_tenant: list<TenantFormatRow>,
+     *     outcomes: array{totals: OutcomeCounts, by_tenant: list<TenantOutcomeRow>, by_type: list<TypeOutcomeRow>},
+     *     timeliness: array{totals: TimelinessCounts, by_tenant: list<TenantTimelinessRow>},
+     *     activity_requests: array{totals: RequestCounts, by_tenant: list<TenantRequestRow>}
+     * }
+     */
+    public static function meetings(array $statistics): array
+    {
+        return [
+            'total_meetings' => $statistics['totals']['meetings_count'],
             'meetings_by_type' => $statistics['meetings_by_type'],
             'formats_by_tenant' => $statistics['formats_by_tenant'],
             'outcomes' => $statistics['outcomes'],

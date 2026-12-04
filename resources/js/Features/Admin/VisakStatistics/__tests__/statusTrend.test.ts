@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { summarizeStatusTrend } from '../statusTrend';
-import type { InstitutionStatusHistoryPoint } from '../../types';
+import type { InstitutionStatusHistoryPoint } from '../types';
 
 const point = (date: string, overdue: number): InstitutionStatusHistoryPoint => ({
   date,
