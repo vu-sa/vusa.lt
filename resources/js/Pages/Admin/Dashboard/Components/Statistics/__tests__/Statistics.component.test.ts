@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 
+import DonutShareChart from '../DonutShareChart.vue';
 import InstitutionUnitChart from '../InstitutionUnitChart.vue';
+import LollipopRateChart from '../LollipopRateChart.vue';
 import SegmentedBarChart from '../SegmentedBarChart.vue';
 import StatisticsFilterBar from '../StatisticsFilterBar.vue';
+import StatisticsPanel from '../StatisticsPanel.vue';
 import TenantTypeGrid from '../TenantTypeGrid.vue';
 import { splitColumns } from '../statisticsLayout';
 import type { StatisticsInstitution, StatisticsTenant, StatisticsType } from '../types';
 import { unitLabel } from '../unitLabel';
+import VerticalColumnChart from '../VerticalColumnChart.vue';
 
 const types: StatisticsType[] = [
   { id: 13, title: 'SPK', per_body: true },
@@ -293,5 +297,130 @@ describe('StatisticsFilterBar', () => {
 
     expect(wrapper.emitted('part')).toEqual([['spring']]);
     expect(wrapper.emitted('clear')).toHaveLength(1);
+  });
+});
+
+describe('StatisticsPanel', () => {
+  it('renders top headline with OverviewChart summary, badge, footer, and toggles collapsible body', async () => {
+    const wrapper = mount(StatisticsPanel, {
+      props: {
+        title: 'SPK',
+        badge: 'Dabar',
+        headline: '12 / 15',
+        summary: '12 iš 15 posėdžiavo.',
+        footnote: 'Pastaba apačioje.',
+        collapsible: true,
+        startCollapsed: true,
+      },
+      slots: {
+        default: '<div data-testid="panel-body">Chart</div>',
+      },
+    });
+
+    expect(wrapper.find('[data-slot="statistics-panel-badge"]').text()).toBe('Dabar');
+    expect(wrapper.find('[data-slot="statistics-panel-collapsed-summary"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="panel-body"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="statistics-panel-footer"]').exists()).toBe(false);
+
+    await wrapper.get('[data-slot="statistics-panel-toggle"]').trigger('click');
+    expect(wrapper.emitted('update:open')).toEqual([[true]]);
+    expect(wrapper.find('[data-testid="panel-body"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="chart-summary"]').text()).toContain('12 iš 15 posėdžiavo.');
+    expect(wrapper.find('[data-slot="statistics-panel-footer"]').text()).toContain('Pastaba apačioje.');
+  });
+});
+
+describe('DonutShareChart', () => {
+  it('renders donut slices, center total, share rows, and shows tooltip on hover', async () => {
+    const wrapper = mount(DonutShareChart, {
+      props: {
+        label: 'Formatas',
+        centerLabel: 'posėdžiai',
+        segments: [
+          { key: 'in_person', label: 'Gyvas', value: 6, tone: 'cat-1' },
+          { key: 'remote', label: 'Nuotolinis', value: 4, tone: 'cat-3' },
+        ],
+      },
+    });
+
+    expect(wrapper.get('[data-slot="donut-total"]').text()).toBe('10');
+    expect(wrapper.findAll('[data-donut-slice]')).toHaveLength(2);
+    expect(wrapper.findAll('[data-donut-row]')).toHaveLength(2);
+    expect(wrapper.get('[data-donut-row="in_person"]').text()).toContain('60%');
+
+    await wrapper.get('[data-donut-row="remote"]').trigger('pointerenter', { clientX: 80, clientY: 90 });
+    expect(document.body.querySelector('[data-slot="statistics-tooltip"]')?.textContent).toContain('Nuotolinis');
+
+    wrapper.unmount();
+  });
+});
+
+describe('VerticalColumnChart', () => {
+  it('renders stacked vertical columns, badges, reference line, and hover tooltip', async () => {
+    const wrapper = mount(VerticalColumnChart, {
+      props: {
+        label: 'Pareigybės',
+        series: [
+          { key: 'filled', label: 'Užimtos', tone: 'success' },
+          { key: 'vacant', label: 'Neužimtos', tone: 'danger' },
+        ],
+        rows: [
+          { key: '1', label: 'IF', values: { filled: 8, vacant: 2 }, badge: '-2', badgeTone: 'danger' },
+          { key: '2', label: 'FF', values: { filled: 5, vacant: 0 }, badge: '5' },
+        ],
+        referenceValue: 6,
+        referenceLabel: 'Vidurkis: 6',
+      },
+    });
+
+    expect(wrapper.findAll('[data-column]')).toHaveLength(2);
+    expect(wrapper.get('[data-column="1"]').findAll('[data-segment]')).toHaveLength(2);
+    expect(wrapper.get('[data-column="1"] [data-slot="column-top-label"]').text()).toBe('-2');
+    expect(wrapper.find('[data-slot="column-reference-line"]').exists()).toBe(true);
+
+    await wrapper.get('[data-column="1"]').trigger('pointerenter', { clientX: 60, clientY: 70 });
+    expect(document.body.querySelector('[data-slot="statistics-tooltip"]')?.textContent).toContain('IF');
+
+    wrapper.unmount();
+  });
+});
+
+describe('LollipopRateChart', () => {
+  it('renders rate dots, average benchmark line, and tooltip on hover', async () => {
+    const wrapper = mount(LollipopRateChart, {
+      props: {
+        label: 'Savalaikiškumas',
+        averagePct: 75,
+        averageLabel: 'Vidurkis: 75%',
+        items: [
+          {
+            key: '1',
+            label: 'IF',
+            pct: 90,
+            numerator: 9,
+            denominator: 10,
+            tone: 'success',
+            entries: [{ key: 'within_week', label: 'Per 7 d.', value: 9, tone: 'success' }],
+          },
+          {
+            key: '2',
+            label: 'FF',
+            pct: 40,
+            numerator: 2,
+            denominator: 5,
+            tone: 'danger',
+            entries: [{ key: 'within_week', label: 'Per 7 d.', value: 2, tone: 'success' }],
+          },
+        ],
+      },
+    });
+
+    expect(wrapper.findAll('[data-lollipop]')).toHaveLength(2);
+    expect(wrapper.find('[data-slot="lollipop-average-line"]').text()).toContain('Vidurkis: 75%');
+
+    await wrapper.get('[data-lollipop="1"]').trigger('pointerenter', { clientX: 60, clientY: 70 });
+    expect(document.body.querySelector('[data-slot="statistics-tooltip"]')?.textContent).toContain('90% (9 / 10)');
+
+    wrapper.unmount();
   });
 });

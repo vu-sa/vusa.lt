@@ -10,7 +10,7 @@
         tabindex="0"
         :data-bar-row="row.key"
         :class="[
-          'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 border-b border-border py-2 outline-none transition-colors',
+          'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-border py-1.5 outline-none transition-colors',
           'sm:grid-cols-[var(--bar-label-w,11rem)_minmax(0,1fr)_var(--bar-figure-w,4.5rem)] sm:gap-y-0',
           'focus-visible:bg-secondary/60',
           hoveredKey === row.key ? 'bg-secondary/50' : 'hover:bg-secondary/40',
@@ -44,7 +44,7 @@
               y="0"
               :width="trackWidth"
               :height="BAR_HEIGHT"
-              rx="3"
+              rx="2"
               class="fill-secondary/60"
             />
             <g v-for="segment in row.segments" :key="segment.key" :data-segment="segment.key">
@@ -53,7 +53,7 @@
                 y="0.5"
                 :width="segment.width"
                 :height="BAR_HEIGHT - 1"
-                rx="3"
+                rx="2"
                 stroke-width="1"
                 :class="[chartTones[segment.tone].svgTile, 'transition-opacity']"
               />
@@ -78,7 +78,7 @@
         tabindex="0"
         data-slot="segmented-bar-totals"
         :class="[
-          'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 border-t border-foreground/40 border-b border-b-border py-2 outline-none transition-colors',
+          'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t border-foreground/40 border-b border-b-border py-1.5 outline-none transition-colors',
           'sm:grid-cols-[var(--bar-label-w,11rem)_minmax(0,1fr)_var(--bar-figure-w,4.5rem)] sm:gap-y-0',
           'focus-visible:bg-secondary/60',
           hoveredKey === totalsRow.key ? 'bg-secondary/50' : 'hover:bg-secondary/40',
@@ -110,7 +110,7 @@
               y="0"
               :width="trackWidth"
               :height="BAR_HEIGHT"
-              rx="3"
+              rx="2"
               class="fill-secondary/60"
             />
             <g v-for="segment in totalsRow.segments" :key="segment.key" :data-segment="segment.key">
@@ -119,7 +119,7 @@
                 y="0.5"
                 :width="segment.width"
                 :height="BAR_HEIGHT - 1"
-                rx="3"
+                rx="2"
                 stroke-width="1"
                 :class="chartTones[segment.tone].svgTile"
               />
@@ -198,9 +198,9 @@ const props = withDefaults(defineProps<{
   unitLabel: undefined,
 });
 
-const BAR_HEIGHT = 22;
+const BAR_HEIGHT = 18;
 const SEGMENT_GAP = 2;
-const MIN_TRACK_WIDTH = 220;
+const MIN_TRACK_WIDTH = 160;
 
 const firstTrackRef = ref<HTMLElement | null>(null);
 const { width: measuredWidth } = useElementSize(firstTrackRef);

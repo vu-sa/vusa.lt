@@ -137,20 +137,20 @@
           <g v-if="metric.ratio !== undefined" :data-meter="metric.key">
             <rect
               :x="figureX(index) + figureWidth(index) - 8 - METER_WIDTH"
-              :y="CELL / 2 + 7"
+              :y="CELL / 2 + 5"
               :width="METER_WIDTH"
               :height="METER_HEIGHT"
-              rx="2"
+              rx="1.5"
               class="fill-secondary stroke-border"
               stroke-width="0.5"
             />
             <rect
               v-if="metric.ratio > 0"
               :x="figureX(index) + figureWidth(index) - 8 - METER_WIDTH"
-              :y="CELL / 2 + 7"
+              :y="CELL / 2 + 5"
               :width="Math.max(3, Math.round(metric.ratio * METER_WIDTH))"
               :height="METER_HEIGHT"
-              rx="2"
+              rx="1.5"
               :class="meterFillClass(metric.ratio)"
             />
           </g>
@@ -191,20 +191,20 @@
           <g v-if="metric.ratio !== undefined" :data-total-meter="metric.key">
             <rect
               :x="figureX(index) + figureWidth(index) - 8 - METER_WIDTH"
-              :y="CELL / 2 + 7"
+              :y="CELL / 2 + 5"
               :width="METER_WIDTH"
               :height="METER_HEIGHT"
-              rx="2"
+              rx="1.5"
               class="fill-secondary stroke-border"
               stroke-width="0.5"
             />
             <rect
               v-if="metric.ratio > 0"
               :x="figureX(index) + figureWidth(index) - 8 - METER_WIDTH"
-              :y="CELL / 2 + 7"
+              :y="CELL / 2 + 5"
               :width="Math.max(3, Math.round(metric.ratio * METER_WIDTH))"
               :height="METER_HEIGHT"
-              rx="2"
+              rx="1.5"
               :class="meterFillClass(metric.ratio)"
             />
           </g>
@@ -234,6 +234,7 @@
       :jump-anchor="popover.jumpAnchor"
       :jump-label="popover.jumpLabel"
       @close="popover.open = false"
+      @jump="onJumpMulti"
     />
   </div>
 </template>
@@ -315,15 +316,19 @@ const props = withDefaults(defineProps<{
   colorMode: 'period',
 });
 
-const LABEL = 88;
-const CELL = 36;
-const SQUARE = 28;
-const SUB_SQUARE = 13;
+const emit = defineEmits<{
+  jumpMulti: [typeKey: string];
+}>();
+
+const LABEL = 84;
+const CELL = 30;
+const SQUARE = 24;
+const SUB_SQUARE = 11;
 const SUB_GAP = 2;
 const MULTI_GAP = 14;
-const METER_WIDTH = 68;
-const METER_HEIGHT = 4;
-const FIGURE_WIDTHS = [76, 98, 108] as const;
+const METER_WIDTH = 64;
+const METER_HEIGHT = 3.5;
+const FIGURE_WIDTHS = [72, 92, 102] as const;
 
 const firstMultiIndex = computed(() => {
   const index = props.columns.findIndex(column => column.perBody);
@@ -380,10 +385,10 @@ const header = computed(() => {
       .map(column => column.title.length),
   );
   if (longestRotated === 0) {
-    return 28;
+    return 26;
   }
 
-  return Math.min(164, Math.max(40, Math.ceil(longestRotated * 6.0 * Math.sin(Math.PI * 40 / 180)) + 24));
+  return Math.min(136, Math.max(38, Math.ceil(longestRotated * 6.0 * Math.sin(Math.PI * 40 / 180)) + 22));
 });
 
 const figureHeadings = computed(() => [
@@ -532,6 +537,7 @@ const popover = reactive<{
   institutions: StatisticsInstitution[];
   jumpAnchor?: string;
   jumpLabel?: string;
+  jumpTypeKey?: string;
 }>({ open: false, x: 0, y: 0, title: '', institutions: [] });
 
 function populateTooltip(cell: GridCellEntry, item: GridSquareItem, x: number, y: number): void {
@@ -599,7 +605,8 @@ function onItemSelect(event: MouseEvent | KeyboardEvent, cell: GridCellEntry, it
     : `${unitLabel(cell.tenant.shortname)} · ${cell.column.title}`;
   popover.subtitle = `${$t(presentation.labelKey)} · ${$t('visak.statistics.meetings_short', { count: String(item.square.meetings) })}`;
   popover.institutions = item.institutions;
-  popover.jumpAnchor = cell.column.perBody && item.institutions.length > 1 ? `[data-multi-type="${cell.column.id ?? 'other'}"]` : undefined;
+  popover.jumpTypeKey = cell.column.perBody && item.institutions.length > 1 ? String(cell.column.id ?? 'other') : undefined;
+  popover.jumpAnchor = popover.jumpTypeKey ? `[data-multi-type="${popover.jumpTypeKey}"]` : undefined;
   popover.jumpLabel = popover.jumpAnchor ? $t('visak.statistics.popover.jump_to_type', { type: cell.column.title }) : undefined;
   // Pin at the exact hover tooltip anchor so the card never jumps when clicked.
   const anchorX = tooltip.visible ? tooltip.x : ('clientX' in event && event.clientX > 0 ? event.clientX : (rect ? rect.left + rect.width / 2 : 160));
@@ -608,6 +615,12 @@ function onItemSelect(event: MouseEvent | KeyboardEvent, cell: GridCellEntry, it
   popover.y = anchorY;
   tooltip.visible = false;
   popover.open = true;
+}
+
+function onJumpMulti(): void {
+  if (popover.jumpTypeKey) {
+    emit('jumpMulti', popover.jumpTypeKey);
+  }
 }
 
 defineExpose({ svg: svgRef });

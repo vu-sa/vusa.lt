@@ -60,12 +60,18 @@
         </OverviewChapterNav>
 
         <!-- Chapter 1: Institutions & Representation Coverage -->
-        <div v-if="hasCoverage" id="aprepties" :class="CHAPTER_CLASS">
-          <OverviewSection
+        <section v-if="hasCoverage" id="aprepties" aria-labelledby="aprepties-heading" :class="CHAPTER_CLASS">
+          <header class="flex items-baseline justify-between gap-4 border-b border-border pb-2" data-slot="statistics-chapter-heading">
+            <h2 id="aprepties-heading" class="text-xl font-semibold tracking-[-0.015em] text-foreground">
+              {{ $t('visak.statistics.chapters.coverage') }}
+            </h2>
+          </header>
+
+          <StatisticsPanel
             v-if="gridTenants.length > 0 && columns.grid.length > 0"
             :title="$t('visak.statistics.matrix_title')"
             :icon="Grid3x3"
-            class="min-w-0"
+            :summary="matrixSummary"
           >
             <template #actions>
               <div class="flex flex-wrap items-center gap-2">
@@ -82,40 +88,51 @@
                 />
               </div>
             </template>
-            <div class="flex flex-col gap-4">
+
+            <div class="flex flex-col gap-3">
               <UnitChartLegend :color-mode="gridColorMode" />
-              <OverviewChart :summary="matrixSummary">
-                <TenantTypeGrid
-                  :columns="columns.grid"
-                  :tenants="gridTenants"
-                  :totals="statistics.totals"
-                  :view-mode="gridViewMode"
-                  :color-mode="gridColorMode"
-                  :label="$t('visak.statistics.matrix_title')"
-                />
-              </OverviewChart>
-              <p v-if="tenantsWithoutInstitutions.length" class="text-sm text-muted-foreground" data-testid="tenants-without-institutions">
+              <TenantTypeGrid
+                :columns="columns.grid"
+                :tenants="gridTenants"
+                :totals="statistics.totals"
+                :view-mode="gridViewMode"
+                :color-mode="gridColorMode"
+                :label="$t('visak.statistics.matrix_title')"
+                @jump-multi="expandAndScrollMulti"
+              />
+            </div>
+
+            <template v-if="tenantsWithoutInstitutions.length" #footer>
+              <p data-testid="tenants-without-institutions">
                 {{ $t('visak.statistics.tenants_without_institutions', { tenants: tenantsWithoutInstitutions.map(tenant => tenant.shortname).join(', ') }) }}
               </p>
-            </div>
-          </OverviewSection>
+            </template>
+          </StatisticsPanel>
 
-          <OverviewSection
+          <StatisticsPanel
             v-for="column in columns.multi"
-            :key="column.id ?? 'other'"
+            :key="multiKey(column)"
             :title="column.title"
             :icon="Grid3x3"
-            class="min-w-0"
-            :data-multi-type="column.id ?? 'other'"
+            :headline="multiHeadline(column)"
+            :summary="multiSummary(column)"
+            collapsible
+            :open="Boolean(expandedMultiTypes[multiKey(column)])"
+            :data-multi-type="multiKey(column)"
+            @update:open="value => setMultiOpen(multiKey(column), value)"
           >
-            <OverviewChart :summary="multiSummary(column)">
-              <InstitutionUnitChart :rows="multiRows(column)" :label="column.title" :color-mode="gridColorMode" />
-            </OverviewChart>
-          </OverviewSection>
-        </div>
+            <InstitutionUnitChart :rows="multiRows(column)" :label="column.title" :color-mode="gridColorMode" />
+          </StatisticsPanel>
+        </section>
 
-        <!-- Chapter 2: Meetings, Outcomes, Format & Quality -->
-        <div id="posedziai" :class="CHAPTER_CLASS">
+        <!-- Chapter 2: Meetings, Format, Outcomes & Quality -->
+        <section id="posedziai" aria-labelledby="posedziai-heading" :class="CHAPTER_CLASS">
+          <header class="flex items-baseline justify-between gap-4 border-b border-border pb-2" data-slot="statistics-chapter-heading">
+            <h2 id="posedziai-heading" class="text-xl font-semibold tracking-[-0.015em] text-foreground">
+              {{ $t('visak.statistics.chapters.meetings') }}
+            </h2>
+          </header>
+
           <EmptyState
             v-if="charts.totalMeetings.value === 0"
             :icon="ChartColumn"
@@ -124,149 +141,252 @@
           />
 
           <template v-else>
-            <OverviewSection :title="$t('visak.statistics.meetings_by_type')" :icon="ChartColumn" class="min-w-0">
-              <OverviewChart :summary="charts.meetingsByTypeSummary.value">
+            <div class="grid items-stretch gap-6 lg:grid-cols-12">
+              <StatisticsPanel
+                class="lg:col-span-7"
+                :title="$t('visak.statistics.meetings_by_type')"
+                :icon="ChartColumn"
+                :headline="charts.meetingsHeadline.value"
+                :summary="charts.meetingsByTypeSummary.value"
+              >
                 <SegmentedBarChart
                   :rows="charts.meetingsByTypeRows.value"
                   :series="charts.completionSeries.value"
                   :totals="charts.meetingsByTypeTotals.value"
                   :label="$t('visak.statistics.meetings_by_type')"
-                  label-width="14rem"
-                  figure-width="4.5rem"
+                  label-width="11.5rem"
+                  figure-width="4rem"
                   data-testid="meetings-by-type-chart"
                 />
-              </OverviewChart>
-            </OverviewSection>
+              </StatisticsPanel>
 
-            <OverviewSection :title="$t('visak.statistics.outcomes.title')" :icon="Scale" class="min-w-0">
+              <StatisticsPanel
+                class="lg:col-span-5"
+                :title="$t('visak.statistics.formats.title')"
+                :icon="Video"
+                :summary="charts.formatsSummary.value"
+              >
+                <template #actions>
+                  <CollectionQuickFilters
+                    :filters="charts.formatModeFilters.value"
+                    data-testid="format-mode-toggle"
+                    @toggle="id => charts.formatMode.value = id as FormatMode"
+                  />
+                </template>
+
+                <DonutShareChart
+                  v-if="charts.formatMode.value === 'summary'"
+                  :segments="charts.formatDonutSegments.value"
+                  :label="$t('visak.statistics.formats.title')"
+                  :center-label="$t('visak.statistics.numbers.meetings')"
+                  data-testid="formats-donut-chart"
+                />
+                <SegmentedBarChart
+                  v-else-if="charts.formatMode.value === 'type'"
+                  :rows="charts.formatRows.value"
+                  :series="charts.formatSeries.value"
+                  :totals="charts.formatTotalsRow.value"
+                  mode="normalized"
+                  :label="$t('visak.statistics.formats.title')"
+                  label-width="10rem"
+                  figure-width="3.5rem"
+                  data-testid="formats-chart"
+                />
+                <VerticalColumnChart
+                  v-else
+                  :rows="charts.formatRows.value"
+                  :series="charts.formatSeries.value"
+                  mode="normalized"
+                  :label="$t('visak.statistics.formats.title')"
+                  data-testid="formats-column-chart"
+                />
+              </StatisticsPanel>
+            </div>
+
+            <StatisticsPanel
+              :title="$t('visak.statistics.outcomes.title')"
+              :icon="Scale"
+              :headline="charts.hasVotingOutcomes.value ? charts.outcomesHeadline.value : undefined"
+              :headline-tone="charts.hasVotingOutcomes.value ? charts.outcomesHeadlineTone.value : undefined"
+              :summary="charts.hasVotingOutcomes.value ? charts.outcomesSummary.value : undefined"
+              :footnote="charts.hasVotingOutcomes.value ? charts.outcomesFootnote.value : undefined"
+            >
               <template v-if="charts.hasVotingOutcomes.value" #actions>
-                <CollectionQuickFilters :filters="charts.outcomeModeFilters.value" @toggle="id => charts.outcomeMode.value = id as BreakdownMode" />
+                <CollectionQuickFilters
+                  :filters="charts.outcomeModeFilters.value"
+                  data-testid="outcome-mode-toggle"
+                  @toggle="id => charts.outcomeMode.value = id as BreakdownMode"
+                />
               </template>
-              <p v-if="!charts.hasVotingOutcomes.value" class="border-y border-border py-6 text-sm text-muted-foreground">
+              <p v-if="!charts.hasVotingOutcomes.value" class="py-4 text-sm text-muted-foreground">
                 {{ $t('visak.statistics.outcomes.empty') }}
               </p>
-              <OverviewChart v-else :summary="charts.outcomesSummary.value">
-                <SegmentedBarChart
-                  :rows="charts.outcomeRows.value"
-                  :series="charts.outcomeSeries.value"
-                  :totals="charts.outcomeTotalsRow.value"
-                  :label="$t('visak.statistics.outcomes.title')"
-                  :label-width="charts.outcomeMode.value === 'tenant' ? '6rem' : '14rem'"
-                  :bold-labels="charts.outcomeMode.value === 'tenant'"
-                  figure-width="4.5rem"
-                  data-testid="outcomes-chart"
+              <VerticalColumnChart
+                v-else-if="charts.outcomeMode.value === 'tenant'"
+                :rows="charts.outcomeRows.value"
+                :series="charts.outcomeSeries.value"
+                :label="$t('visak.statistics.outcomes.title')"
+                data-testid="outcomes-chart"
+              />
+              <SegmentedBarChart
+                v-else
+                :rows="charts.outcomeRows.value"
+                :series="charts.outcomeSeries.value"
+                :totals="charts.outcomeTotalsRow.value"
+                :label="$t('visak.statistics.outcomes.title')"
+                label-width="13rem"
+                figure-width="4.5rem"
+                data-testid="outcomes-type-chart"
+              />
+            </StatisticsPanel>
+
+            <StatisticsPanel
+              :title="$t('visak.statistics.quality.title')"
+              :icon="Clock"
+              :headline="charts.qualityHeadline.value"
+              :headline-tone="charts.qualityHeadlineTone.value"
+              :summary="charts.qualityMode.value === 'requests' && !charts.hasActivityRequests.value ? undefined : charts.qualitySummary.value"
+            >
+              <template #actions>
+                <CollectionQuickFilters
+                  :filters="charts.qualityModeFilters.value"
+                  data-testid="quality-mode-toggle"
+                  @toggle="id => charts.qualityMode.value = id as QualityMode"
                 />
-              </OverviewChart>
-            </OverviewSection>
-
-            <div class="grid gap-8 xl:grid-cols-2 xl:gap-10">
-              <OverviewSection :title="$t('visak.statistics.formats.title')" :icon="Video" class="min-w-0">
-                <template #actions>
-                  <CollectionQuickFilters :filters="charts.formatModeFilters.value" @toggle="id => charts.formatMode.value = id as BreakdownMode" />
-                </template>
-                <OverviewChart :summary="charts.formatsSummary.value">
-                  <SegmentedBarChart
-                    :rows="charts.formatRows.value"
-                    :series="charts.formatSeries.value"
-                    :totals="charts.formatTotalsRow.value"
-                    mode="normalized"
-                    :label="$t('visak.statistics.formats.title')"
-                    :label-width="charts.formatMode.value === 'tenant' ? '5.5rem' : '13rem'"
-                    :bold-labels="charts.formatMode.value === 'tenant'"
-                    figure-width="4rem"
-                    data-testid="formats-chart"
-                  />
-                </OverviewChart>
-              </OverviewSection>
-
-              <OverviewSection :title="$t('visak.statistics.quality.title')" :icon="Clock" class="min-w-0">
-                <template #actions>
-                  <CollectionQuickFilters :filters="charts.qualityModeFilters.value" @toggle="id => charts.qualityMode.value = id as QualityMode" />
-                </template>
-                <p v-if="charts.qualityMode.value === 'requests' && !charts.hasActivityRequests.value" class="border-y border-border py-6 text-sm text-muted-foreground">
-                  {{ $t('visak.statistics.quality.requests_empty') }}
-                </p>
-                <OverviewChart v-else :summary="charts.qualitySummary.value">
-                  <SegmentedBarChart
-                    :rows="charts.qualityRows.value"
-                    :series="charts.qualitySeries.value"
-                    :totals="charts.qualityTotalsRow.value"
-                    mode="normalized"
-                    :label="$t('visak.statistics.quality.title')"
-                    label-width="5.5rem"
-                    bold-labels
-                    figure-width="4.5rem"
-                    data-testid="quality-chart"
-                  />
-                </OverviewChart>
-              </OverviewSection>
-            </div>
+              </template>
+              <p v-if="charts.qualityMode.value === 'requests' && !charts.hasActivityRequests.value" class="py-4 text-sm text-muted-foreground">
+                {{ $t('visak.statistics.quality.requests_empty') }}
+              </p>
+              <LollipopRateChart
+                v-else-if="charts.qualityMode.value === 'timeliness'"
+                :items="charts.timelinessLollipopItems.value"
+                :label="$t('visak.statistics.quality.title')"
+                :average-pct="charts.timelinessAveragePct.value"
+                :average-label="charts.timelinessAveragePct.value !== null ? $t('visak.statistics.quality.average', { pct: String(charts.timelinessAveragePct.value) }) : undefined"
+                data-testid="quality-chart"
+              />
+              <VerticalColumnChart
+                v-else
+                :rows="charts.qualityRows.value"
+                :series="charts.qualitySeries.value"
+                :label="$t('visak.statistics.quality.title')"
+                data-testid="quality-requests-chart"
+              />
+            </StatisticsPanel>
           </template>
-        </div>
+        </section>
 
         <!-- Chapter 3: People & Seats -->
-        <div v-if="gridTenants.length > 0" id="zmones" class="grid gap-8 lg:grid-cols-2 lg:gap-10">
-          <OverviewSection :title="$t('visak.statistics.seats.title')" :icon="Briefcase" class="min-w-0">
-            <OverviewChart :summary="charts.seatsSummary.value">
-              <SegmentedBarChart
-                :rows="charts.seatRows.value"
-                :series="charts.seatSeries.value"
-                :totals="charts.seatTotalsRow.value"
-                :label="$t('visak.statistics.seats.title')"
-                label-width="5.5rem"
-                bold-labels
-                figure-width="4.5rem"
-                data-testid="seats-chart"
-              />
-            </OverviewChart>
-          </OverviewSection>
+        <section v-if="gridTenants.length > 0" id="zmones" aria-labelledby="zmones-heading" :class="CHAPTER_CLASS">
+          <header class="flex items-baseline justify-between gap-4 border-b border-border pb-2" data-slot="statistics-chapter-heading">
+            <h2 id="zmones-heading" class="text-xl font-semibold tracking-[-0.015em] text-foreground">
+              {{ $t('visak.statistics.chapters.people') }}
+            </h2>
+          </header>
 
-          <OverviewSection :title="$t('visak.statistics.representatives_title')" :icon="Users" class="min-w-0">
-            <p class="mb-3 text-xs text-muted-foreground" data-testid="reps-live-note">
-              {{ $t('visak.statistics.live_snapshot_note') }}
-            </p>
-            <OverviewChart :summary="charts.representativesSummary(statistics.totals.representatives)">
-              <SegmentedBarChart
+          <StatisticsPanel
+            :title="$t('visak.statistics.seats.title')"
+            :icon="Briefcase"
+            :headline="charts.seatsHeadline.value"
+            :headline-tone="charts.seatsHeadlineTone.value"
+            :summary="charts.seatsSummary.value"
+          >
+            <VerticalColumnChart
+              :rows="charts.seatRows.value"
+              :series="charts.seatSeries.value"
+              :label="$t('visak.statistics.seats.title')"
+              data-testid="seats-chart"
+            />
+          </StatisticsPanel>
+
+          <StatisticsPanel
+            :title="$t('visak.statistics.representatives_title')"
+            :icon="Users"
+            :badge="$t('visak.statistics.live_badge')"
+            :headline="charts.representativesHeadline.value"
+            :headline-tone="charts.representativesHeadlineTone.value"
+            :summary="charts.representativesSummary(statistics.totals.representatives)"
+          >
+            <div class="flex flex-col gap-4">
+              <RepresentativeShareBar
+                v-if="charts.representativeShareSegments.value.length > 0"
+                :segments="charts.representativeShareSegments.value"
+              />
+              <VerticalColumnChart
                 :rows="charts.representativeRows.value"
                 :series="charts.representativeSeries.value"
-                :totals="charts.representativeTotalsRow.value"
                 mode="normalized"
+                hide-legend
+                :reference-value="charts.representativesAverageActive30Pct.value"
+                :reference-label="repsAverageLabel"
                 :label="$t('visak.statistics.representatives_title')"
-                label-width="5.5rem"
-                bold-labels
-                figure-width="4rem"
                 data-testid="representatives-chart"
               />
-            </OverviewChart>
-          </OverviewSection>
-        </div>
+            </div>
+
+            <template #footer>
+              <p data-testid="reps-live-note">
+                {{ $t('visak.statistics.live_snapshot_note') }}
+              </p>
+            </template>
+          </StatisticsPanel>
+        </section>
       </template>
     </Deferred>
 
     <!-- Chapter 4: Rolling Status Trend -->
-    <OverviewSection v-if="canViewStatistics" id="tendencija" :title="$t('visak.overview.trend.title')" :icon="ChartArea" class="min-w-0">
-      <p
-        v-if="!canScopeStatusHistoryByType && selectedTypeIds.length > 0"
-        class="mb-2 text-xs text-muted-foreground"
-        data-testid="trend-all-types-note"
+    <section v-if="canViewStatistics" id="tendencija" aria-labelledby="tendencija-heading" :class="CHAPTER_CLASS">
+      <header class="flex items-baseline justify-between gap-4 border-b border-border pb-2" data-slot="statistics-chapter-heading">
+        <h2 id="tendencija-heading" class="text-xl font-semibold tracking-[-0.015em] text-foreground">
+          {{ $t('visak.statistics.chapters.trend') }}
+        </h2>
+      </header>
+
+      <StatisticsPanel
+        :title="$t('visak.institution_summary.title')"
+        :icon="ChartArea"
       >
-        {{ $t('visak.statistics.trend_all_types_note') }}
-      </p>
-      <InstitutionStatusTrendChart
-        :data="statusHistory.data.value ?? []"
-        :missing-dates="statusHistory.missingDates.value"
-        :days="historyDays"
-        :loading="statusHistory.isFetching.value"
-        :baseline-date="statusHistory.baselineDate.value"
-        @update:days="historyDays = $event"
-      />
-      <p v-if="statusHistory.pending.value" class="mt-2 text-sm text-muted-foreground" role="status">
-        {{ $t('metrics.history.pending') }}
-      </p>
-      <p v-if="statusHistory.error.value" class="mt-2 text-sm text-status-danger" role="alert">
-        {{ $t('metrics.history.error') }}
-      </p>
-    </OverviewSection>
+        <template #actions>
+          <div class="flex flex-wrap gap-1.5" role="group" :aria-label="$t('visak.overview.trend.title')">
+            <button
+              v-for="option in historyRangeOptions"
+              :key="option"
+              type="button"
+              :data-testid="`trend-range-${option}`"
+              :class="controlVariants({ size: 'sm', active: historyDays === option, voice: 'sentence' })"
+              :aria-pressed="historyDays === option"
+              @click="historyDays = option"
+            >
+              {{ $t('visak.institution_summary.trend_range_days', { days: String(option) }) }}
+            </button>
+          </div>
+        </template>
+
+        <InstitutionStatusTrendChart
+          :data="statusHistory.data.value ?? []"
+          :missing-dates="statusHistory.missingDates.value"
+          :days="historyDays"
+          :loading="statusHistory.isFetching.value"
+          :baseline-date="statusHistory.baselineDate.value"
+          hide-range-controls
+          summary-placement="top"
+          @update:days="historyDays = $event"
+        />
+        <p v-if="statusHistory.pending.value" class="mt-2 text-sm text-muted-foreground" role="status">
+          {{ $t('metrics.history.pending') }}
+        </p>
+        <p v-if="statusHistory.error.value" class="mt-2 text-sm text-status-danger" role="alert">
+          {{ $t('metrics.history.error') }}
+        </p>
+
+        <template v-if="!canScopeStatusHistoryByType && selectedTypeIds.length > 0" #footer>
+          <p data-testid="trend-all-types-note">
+            {{ $t('visak.statistics.trend_all_types_note') }}
+          </p>
+        </template>
+      </StatisticsPanel>
+    </section>
+
     <Sheet v-if="canViewStatistics && !isAtLeastMd" v-model:open="sheetOpen">
       <SheetContent side="bottom" class="max-h-[85dvh] overflow-y-auto">
         <SheetHeader>
@@ -288,32 +408,35 @@ import { Deferred, router, usePage } from '@inertiajs/vue3';
 import { Briefcase, ChartArea, ChartColumn, Clock, Download, Grid3x3, Scale, SlidersHorizontal, Users, Video } from '@lucide/vue';
 import { useMediaQuery } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, toRef, watch } from 'vue';
+import { computed, nextTick, reactive, ref, toRef, watch } from 'vue';
 
 import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
-import OverviewChart from '@/Components/Overview/OverviewChart.vue';
 import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import OverviewChapterNav, { type OverviewChapter } from '@/Components/Patterns/OverviewChapterNav.vue';
-import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import { Button } from '@/Components/ui/button';
-import { controlCountClass } from '@/Components/ui/control';
+import { controlCountClass, controlVariants } from '@/Components/ui/control';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
+import RepresentativeShareBar from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
 import { formatRecordDate } from '@/Utils/dateTime';
 
 import InstitutionStatusTrendChart from './Components/InstitutionStatusTrendChart.vue';
+import DonutShareChart from './Components/Statistics/DonutShareChart.vue';
 import InstitutionUnitChart, { type UnitChartRow } from './Components/Statistics/InstitutionUnitChart.vue';
+import LollipopRateChart from './Components/Statistics/LollipopRateChart.vue';
 import SegmentedBarChart from './Components/Statistics/SegmentedBarChart.vue';
 import StatisticsFilterBar, { type PeriodPart } from './Components/Statistics/StatisticsFilterBar.vue';
+import StatisticsPanel from './Components/Statistics/StatisticsPanel.vue';
 import StatisticsSkeleton from './Components/Statistics/StatisticsSkeleton.vue';
 import { filledDuties, institutionsOf, splitColumns, unrepresentedCount, type StatisticsColumn } from './Components/Statistics/statisticsLayout';
 import TenantTypeGrid from './Components/Statistics/TenantTypeGrid.vue';
 import type { GridColorMode, GridViewMode, StatisticsPayload, StatisticsPeriod, StatisticsType } from './Components/Statistics/types';
 import UnitChartLegend from './Components/Statistics/UnitChartLegend.vue';
 import { unitLabel } from './Components/Statistics/unitLabel';
-import { useStatisticsCharts, type BreakdownMode, type QualityMode } from './Components/Statistics/useStatisticsCharts';
+import { useStatisticsCharts, type BreakdownMode, type FormatMode, type QualityMode } from './Components/Statistics/useStatisticsCharts';
+import VerticalColumnChart from './Components/Statistics/VerticalColumnChart.vue';
 import { useTenantStatusHistory } from './Composables/useTenantStatusHistory';
 import type { AtstovavimasTenant } from './types';
 
@@ -543,6 +666,19 @@ const columns = computed(() => splitColumns(visibleTypes.value, props.statistics
 const gridTenants = computed(() => props.statistics?.tenants.filter(tenant => tenant.institutions.length > 0) ?? []);
 const tenantsWithoutInstitutions = computed(() => props.statistics?.tenants.filter(tenant => tenant.institutions.length === 0) ?? []);
 
+const expandedMultiTypes = reactive<Record<string, boolean>>({});
+const multiKey = (column: StatisticsColumn) => String(column.id ?? 'other');
+
+function setMultiOpen(key: string, open: boolean): void {
+  expandedMultiTypes[key] = open;
+}
+
+async function expandAndScrollMulti(typeKey: string): Promise<void> {
+  expandedMultiTypes[typeKey] = true;
+  await nextTick();
+  document.querySelector(`[data-multi-type="${typeKey}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 const matrixSummary = computed(() => {
   const totals = props.statistics?.totals;
   if (!totals) {
@@ -566,6 +702,13 @@ function multiRows(column: StatisticsColumn): UnitChartRow[] {
   }));
 }
 
+function multiHeadline(column: StatisticsColumn): string {
+  const institutions = gridTenants.value.flatMap(tenant => institutionsOf(tenant, column.id));
+  const met = institutions.filter(institution => institution.state === 'met').length;
+
+  return `${met} / ${institutions.length}`;
+}
+
 function multiSummary(column: StatisticsColumn): string {
   const institutions = gridTenants.value.flatMap(tenant => institutionsOf(tenant, column.id));
   const count = (state: string) => institutions.filter(institution => institution.state === state).length;
@@ -581,8 +724,14 @@ function multiSummary(column: StatisticsColumn): string {
 
 const charts = useStatisticsCharts(toRef(props, 'statistics'), gridTenants);
 
-/** Each chapter keeps the page's own rhythm between its sections. */
-const CHAPTER_CLASS = 'flex min-w-0 flex-col gap-10 lg:gap-14';
+const repsAverageLabel = computed(() => (
+  charts.representativesAverageActive30Pct.value !== null
+    ? $t('visak.statistics.reps.average_active', { pct: String(charts.representativesAverageActive30Pct.value) })
+    : undefined
+));
+
+/** Compact dashboard spacing between hairline-bordered panels inside a chapter. */
+const CHAPTER_CLASS = 'flex min-w-0 flex-col gap-6 lg:gap-8';
 
 const hasCoverage = computed(() => (gridTenants.value.length > 0 && columns.value.grid.length > 0) || columns.value.multi.length > 0);
 
@@ -600,6 +749,7 @@ const chapters = computed<OverviewChapter[]>(() => {
   ].filter((chapter): chapter is OverviewChapter => chapter !== null);
 });
 
+const historyRangeOptions = [30, 90, 180] as const;
 const historyDays = ref(90);
 const statusHistory = useTenantStatusHistory();
 const historyTypeKeys = computed(() => (props.canScopeStatusHistoryByType ? props.selectedTypeIds.map(String) : []));
