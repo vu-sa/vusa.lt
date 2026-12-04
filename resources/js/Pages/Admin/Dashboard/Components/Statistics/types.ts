@@ -1,10 +1,27 @@
+import type { StatusRole } from '@/Constants/statuses';
+
 /** Mirrors App\Enums\InstitutionPeriodState. */
 export type InstitutionPeriodState = 'met' | 'declared_none' | 'no_info';
+
+/** Mirrors InstitutionStatusTally buckets (same five statuses as Būklės pokyčiai). */
+export type InstitutionActivityBucket = 'current' | 'recent_check_in' | 'approaching' | 'overdue' | 'no_activity';
+
+export type GridColorMode = 'period' | 'status';
+export type GridViewMode = 'summed' | 'expanded';
+
+export interface InstitutionRep {
+  id: string;
+  name: string;
+  profile_photo_path: string | null;
+  profile_photo_focal_point?: string | null;
+}
 
 export interface StatisticsType {
   id: number;
   title: string;
-  /** Drawn a square per institution in a chart of its own (SPK, from the ViSAK settings); otherwise summed per unit. */
+  /** Compact header label (e.g. "SPK", "AEK"); falls back to `title` when unset. */
+  short_name?: string | null;
+  /** Drawn a square per institution in a chart of its own (SPK, from the ViSAK settings); also summarized in the grid. */
   per_body: boolean;
 }
 
@@ -24,18 +41,22 @@ export interface StatisticsRepresentatives {
   total: number;
   active_last_30_days: number;
   active_last_7_days: number;
+  active_8_to_30_days: number;
+  inactive_over_30_days: number;
   never_logged_in: number;
 }
 
 export interface StatisticsInstitution {
   id: string;
   name: string;
-  /** Null for a body typed only with the student-rep root: counted in totals, in no column. */
+  /** Null for a body typed only with the student-rep root: counted in totals and "Kitos". */
   type_id: number | null;
   state: InstitutionPeriodState;
+  activity_status?: InstitutionActivityBucket;
   meetings_count: number;
   active_representatives: number;
-  /** Active student-rep duties; vacant = none of their holders is in office (the Pareigybės „Laisvos“ rule). */
+  representatives?: InstitutionRep[];
+  /** Active student-rep duties; vacant = none of their holders was in office on the period end date. */
   duties_total: number;
   duties_vacant: number;
 }
@@ -43,6 +64,7 @@ export interface StatisticsInstitution {
 export interface StatisticsTenant {
   id: number;
   shortname: string;
+  meetings_count: number;
   cells: StatisticsCell[];
   representatives: StatisticsRepresentatives;
   duties_total: number;
@@ -50,9 +72,141 @@ export interface StatisticsTenant {
   institutions: StatisticsInstitution[];
 }
 
-/** A row of the horizontal bar chart. */
-export interface BarDatum {
+export interface TypeMeetingRow {
+  type_id: number | null;
+  title: string;
+  total: number;
+  complete: number;
+  incomplete: number;
+  no_items: number;
+  in_person: number;
+  remote: number;
+  email: number;
+  unset: number;
+}
+
+export interface TenantFormatRow {
+  tenant_id: number;
+  shortname: string;
+  in_person: number;
+  remote: number;
+  email: number;
+  unset: number;
+  total: number;
+}
+
+export interface OutcomeCounts {
+  aligned: number;
+  misaligned: number;
+  unknown: number;
+  discussed: number;
+  deferred: number;
+}
+
+export interface TenantOutcomeRow extends OutcomeCounts {
+  tenant_id: number;
+  shortname: string;
+}
+
+export interface TypeOutcomeRow extends OutcomeCounts {
+  type_id: number | null;
+  title: string;
+}
+
+export interface TimelinessCounts {
+  within_week: number;
+  late: number;
+  total: number;
+}
+
+export interface TenantTimelinessRow extends TimelinessCounts {
+  tenant_id: number;
+  shortname: string;
+}
+
+export interface RequestCounts {
+  answered: number;
+  resolved: number;
+  pending: number;
+  expired: number;
+  total: number;
+}
+
+export interface TenantRequestRow extends RequestCounts {
+  tenant_id: number;
+  shortname: string;
+}
+
+export interface StatisticsPeriod {
+  cadence_id: string | null;
+  label: string;
+  from: string;
+  to: string;
+}
+
+export interface StatisticsPayload {
+  period: StatisticsPeriod;
+  is_current_period: boolean;
+  types: StatisticsType[];
+  tenants: StatisticsTenant[];
+  totals: {
+    meetings_count: number;
+    joint_meetings_count: number;
+    institutions_total: number;
+    met: number;
+    declared_none: number;
+    no_info: number;
+    duties_total: number;
+    duties_vacant: number;
+    representatives: StatisticsRepresentatives;
+  };
+  meetings_by_type: TypeMeetingRow[];
+  formats_by_tenant: TenantFormatRow[];
+  outcomes: {
+    totals: OutcomeCounts;
+    by_tenant: TenantOutcomeRow[];
+    by_type: TypeOutcomeRow[];
+  };
+  timeliness: {
+    totals: TimelinessCounts;
+    by_tenant: TenantTimelinessRow[];
+  };
+  activity_requests: {
+    totals: RequestCounts;
+    by_tenant: TenantRequestRow[];
+  };
+}
+
+export type ChartTone = StatusRole | 'cat-1' | 'cat-2' | 'cat-3' | 'cat-4' | 'cat-6';
+
+export interface ChartLegendItem {
   key: string;
   label: string;
-  value: number;
+  tone?: ChartTone;
+  swatchClass?: string;
+}
+
+export interface TooltipEntry {
+  key: string;
+  label: string;
+  value: string | number;
+  detail?: string;
+  tone?: ChartTone;
+  swatchClass?: string;
+}
+
+export interface SegmentedBarSeries {
+  key: string;
+  label: string;
+  tone: ChartTone;
+}
+
+export interface SegmentedBarRow {
+  key: string;
+  label: string;
+  values: Record<string, number>;
+  /** Secondary right-hand figure (e.g. share or ratio); falls back to the row's sum. */
+  figure?: string;
+  /** Optional subtle note shown inside the hover tooltip (e.g. discussed / deferred counts). */
+  note?: string;
 }

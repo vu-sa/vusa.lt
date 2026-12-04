@@ -61,7 +61,7 @@ describe('InstitutionStatusTrendChart', () => {
     expect(wrapper.find('[data-slot="institution-trend-skeleton"]').exists()).toBe(false);
   });
 
-  it('renders the chart without a verbose legend once data arrives', () => {
+  it('renders the chart with the shared inline legend and overview summary once data arrives', () => {
     wrapper = mount(InstitutionStatusTrendChart, {
       props: {
         data: [point('2026-05-01'), point('2026-05-02'), point('2026-05-03')],
@@ -71,7 +71,8 @@ describe('InstitutionStatusTrendChart', () => {
     });
 
     expect(wrapper.find('[data-testid="trend-chart-svg"]').exists()).toBe(true);
-    expect(wrapper.findAll('.flex-wrap.gap-3 > span').length).toBe(0);
+    expect(wrapper.find('[data-slot="chart-legend"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="chart-summary"]').exists()).toBe(true);
   });
 
   it('emits update:days when a range option is clicked', async () => {
@@ -153,7 +154,7 @@ describe('InstitutionStatusTrendChart', () => {
     expect(wrapper.find('mask').exists()).toBe(false);
     expect(wrapper.findAll('path[class^=fill-]').map(path => path.attributes('class'))).toEqual([
       'success', 'info', 'attention', 'danger', 'neutral',
-    ].map(color => `fill-[color-mix(in_oklab,var(--status-${color})_70%,var(--status-${color}-surface))]`));
+    ].map(color => `fill-[color-mix(in_oklab,var(--status-${color})_28%,var(--status-${color}-surface))]`));
     expect(wrapper.find('[data-testid="trend-count-axis"]').exists()).toBe(true);
     const inspector = wrapper.get('[data-testid="trend-inspector"]');
     await inspector.trigger('focus');
