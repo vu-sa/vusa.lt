@@ -49,11 +49,25 @@ test('ordinary users cannot create or assign dictionary entries', function (stri
     ['dutyTypes', DutyType::class],
 ]);
 
-test('institution type collection creates a translated concrete type with slug', function (): void {
+test('institution type collection creates and updates a translated concrete type with slug and short name', function (): void {
     asUser($this->admin)->post(route('institutionTypes.store'), [
-        'title' => ['lt' => 'Naujas tipas', 'en' => 'New type'], 'slug' => 'new-type',
+        'title' => ['lt' => 'Studijų programos komitetas', 'en' => 'Study Programme Committee'],
+        'short_name' => ['lt' => 'SPK', 'en' => 'SPC'],
+        'slug' => 'new-type',
     ])->assertRedirect();
-    expect(InstitutionType::where('slug', 'new-type')->firstOrFail())->toHaveTranslations('title');
+
+    $type = InstitutionType::where('slug', 'new-type')->firstOrFail();
+    expect($type)->toHaveTranslations('title')
+        ->and($type->getTranslation('short_name', 'lt'))->toBe('SPK')
+        ->and($type->getTranslation('short_name', 'en'))->toBe('SPC');
+
+    asUser($this->admin)->patch(route('institutionTypes.update', $type), [
+        'title' => ['lt' => 'Studijų programos komitetas', 'en' => 'Study Programme Committee'],
+        'short_name' => ['lt' => 'SPK (atnaujintas)', 'en' => 'SPC (updated)'],
+    ])->assertRedirect();
+
+    expect($type->fresh()->getTranslation('short_name', 'lt'))->toBe('SPK (atnaujintas)')
+        ->and($type->fresh()->getTranslation('short_name', 'en'))->toBe('SPC (updated)');
 });
 
 test('duty type collection creates a translated concrete type', function (): void {

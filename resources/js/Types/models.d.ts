@@ -1223,6 +1223,7 @@ declare global {
       id: number
       parent_id?: number | null
       title?: Array<unknown> | null
+      short_name?: Array<unknown> | null
       description?: Array<unknown> | null
       slug?: string | null
       extra_attributes?: Array<unknown> | null
