@@ -370,6 +370,17 @@ return [
             'count' => 'neužimta :vacant iš :total',
         ],
         'last_12_months' => 'Paskutiniai 12 mėnesių',
+        'chapters' => [
+            'label' => 'Statistikos skyriai',
+            'show' => 'Rodyti',
+            'coverage' => 'Aprėptis',
+            'meetings' => 'Posėdžiai',
+            'people' => 'Žmonės',
+            'trend' => 'Būklės pokyčiai',
+        ],
+        'filters_summary_count' => ':label: :count',
+        'filters_change' => 'Keisti filtrus',
+        'filters_hide' => 'Slėpti filtrus',
         'states' => [
             'met' => 'Posėdžių buvo',
             'declared_none' => 'Posėdžių nebuvo',

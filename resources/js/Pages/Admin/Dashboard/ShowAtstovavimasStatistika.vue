@@ -14,24 +14,7 @@
       </Button>
     </template>
 
-    <StatisticsFilterBar
-      v-if="canViewStatistics"
-      :cadences="cadenceOptions"
-      :cadence-id="period.cadence_id"
-      :part="periodPart"
-      :tenants="tenantFilterOptions"
-      :filtered-tenant-ids
-      :types="typeOptions"
-      :filtered-type-ids="selectedTypeIds"
-      :can-clear
-      @part="changePeriodPart"
-      @cadence="changeCadence"
-      @toggle-tenant="toggleTenant"
-      @toggle-type="toggleType"
-      @all-tenants="visit(query({ tenant_ids: undefined }))"
-      @all-types="visit(query({ type_ids: undefined }))"
-      @clear="visit({})"
-    />
+    <StatisticsFilterBar v-if="canViewStatistics" v-bind="filterBar" />
 
     <EmptyState
       v-if="!canViewStatistics"
@@ -49,149 +32,180 @@
       <template v-if="statistics">
         <OverviewNumbers :numbers />
 
-        <!-- Chapter 1: Institutions & Representation Coverage -->
-        <OverviewSection
-          v-if="gridTenants.length > 0 && columns.grid.length > 0"
-          :title="$t('visak.statistics.matrix_title')"
-          :icon="Grid3x3"
-          class="min-w-0"
-        >
-          <template #actions>
-            <div class="flex flex-wrap items-center gap-2">
-              <CollectionQuickFilters
-                :filters="gridViewFilters"
-                data-testid="grid-view-toggle"
-                @toggle="id => gridViewMode = id as GridViewMode"
-              />
-              <span class="hidden h-5 w-px bg-border sm:block" aria-hidden="true" />
-              <CollectionQuickFilters
-                :filters="gridColorFilters"
-                data-testid="grid-color-toggle"
-                @toggle="id => gridColorMode = id as GridColorMode"
-              />
+        <OverviewChapterNav v-if="chapters.length > 1" :chapters :label="$t('visak.statistics.chapters.label')" @stuck="stuck => stuck || (filtersOpen = false)">
+          <template #end="{ stuck }">
+            <template v-if="stuck">
+              <p class="hidden min-w-0 truncate text-sm text-muted-foreground lg:block" data-testid="statistics-filter-summary">
+                {{ filterSummary }}
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                voice="sentence"
+                :aria-expanded="isAtLeastMd ? filtersOpen : sheetOpen"
+                data-testid="statistics-filters-reopen"
+                @click="isAtLeastMd ? filtersOpen = !filtersOpen : sheetOpen = true"
+              >
+                <SlidersHorizontal class="size-4" aria-hidden="true" />
+                <span class="max-md:sr-only">{{ filtersOpen && isAtLeastMd ? $t('visak.statistics.filters_hide') : $t('visak.statistics.filters_change') }}</span>
+                <span v-if="activeFilterCount > 0" :class="controlCountClass">{{ activeFilterCount }}</span>
+              </Button>
+            </template>
+          </template>
+          <template #below="{ stuck }">
+            <div v-if="stuck && filtersOpen && isAtLeastMd" class="pb-3">
+              <StatisticsFilterBar v-bind="filterBar" />
             </div>
           </template>
-          <div class="flex flex-col gap-4">
-            <UnitChartLegend :color-mode="gridColorMode" />
-            <OverviewChart :summary="matrixSummary">
-              <TenantTypeGrid
-                :columns="columns.grid"
-                :tenants="gridTenants"
-                :totals="statistics.totals"
-                :view-mode="gridViewMode"
-                :color-mode="gridColorMode"
-                :label="$t('visak.statistics.matrix_title')"
-              />
-            </OverviewChart>
-            <p v-if="tenantsWithoutInstitutions.length" class="text-sm text-muted-foreground" data-testid="tenants-without-institutions">
-              {{ $t('visak.statistics.tenants_without_institutions', { tenants: tenantsWithoutInstitutions.map(tenant => tenant.shortname).join(', ') }) }}
-            </p>
-          </div>
-        </OverviewSection>
+        </OverviewChapterNav>
 
-        <OverviewSection
-          v-for="column in columns.multi"
-          :key="column.id ?? 'other'"
-          :title="column.title"
-          :icon="Grid3x3"
-          class="min-w-0"
-          :data-multi-type="column.id ?? 'other'"
-        >
-          <OverviewChart :summary="multiSummary(column)">
-            <InstitutionUnitChart :rows="multiRows(column)" :label="column.title" :color-mode="gridColorMode" />
-          </OverviewChart>
-        </OverviewSection>
+        <!-- Chapter 1: Institutions & Representation Coverage -->
+        <div v-if="hasCoverage" id="aprepties" :class="CHAPTER_CLASS">
+          <OverviewSection
+            v-if="gridTenants.length > 0 && columns.grid.length > 0"
+            :title="$t('visak.statistics.matrix_title')"
+            :icon="Grid3x3"
+            class="min-w-0"
+          >
+            <template #actions>
+              <div class="flex flex-wrap items-center gap-2">
+                <CollectionQuickFilters
+                  :filters="gridViewFilters"
+                  data-testid="grid-view-toggle"
+                  @toggle="id => gridViewMode = id as GridViewMode"
+                />
+                <span class="hidden h-5 w-px bg-border sm:block" aria-hidden="true" />
+                <CollectionQuickFilters
+                  :filters="gridColorFilters"
+                  data-testid="grid-color-toggle"
+                  @toggle="id => gridColorMode = id as GridColorMode"
+                />
+              </div>
+            </template>
+            <div class="flex flex-col gap-4">
+              <UnitChartLegend :color-mode="gridColorMode" />
+              <OverviewChart :summary="matrixSummary">
+                <TenantTypeGrid
+                  :columns="columns.grid"
+                  :tenants="gridTenants"
+                  :totals="statistics.totals"
+                  :view-mode="gridViewMode"
+                  :color-mode="gridColorMode"
+                  :label="$t('visak.statistics.matrix_title')"
+                />
+              </OverviewChart>
+              <p v-if="tenantsWithoutInstitutions.length" class="text-sm text-muted-foreground" data-testid="tenants-without-institutions">
+                {{ $t('visak.statistics.tenants_without_institutions', { tenants: tenantsWithoutInstitutions.map(tenant => tenant.shortname).join(', ') }) }}
+              </p>
+            </div>
+          </OverviewSection>
+
+          <OverviewSection
+            v-for="column in columns.multi"
+            :key="column.id ?? 'other'"
+            :title="column.title"
+            :icon="Grid3x3"
+            class="min-w-0"
+            :data-multi-type="column.id ?? 'other'"
+          >
+            <OverviewChart :summary="multiSummary(column)">
+              <InstitutionUnitChart :rows="multiRows(column)" :label="column.title" :color-mode="gridColorMode" />
+            </OverviewChart>
+          </OverviewSection>
+        </div>
 
         <!-- Chapter 2: Meetings, Outcomes, Format & Quality -->
-        <EmptyState
-          v-if="charts.totalMeetings.value === 0"
-          :icon="ChartColumn"
-          :title="$t('visak.statistics.empty_title')"
-          :description="$t('visak.statistics.empty_description')"
-        />
+        <div id="posedziai" :class="CHAPTER_CLASS">
+          <EmptyState
+            v-if="charts.totalMeetings.value === 0"
+            :icon="ChartColumn"
+            :title="$t('visak.statistics.empty_title')"
+            :description="$t('visak.statistics.empty_description')"
+          />
 
-        <template v-else>
-          <OverviewSection :title="$t('visak.statistics.meetings_by_type')" :icon="ChartColumn" class="min-w-0">
-            <OverviewChart :summary="charts.meetingsByTypeSummary.value">
-              <SegmentedBarChart
-                :rows="charts.meetingsByTypeRows.value"
-                :series="charts.completionSeries.value"
-                :totals="charts.meetingsByTypeTotals.value"
-                :label="$t('visak.statistics.meetings_by_type')"
-                label-width="14rem"
-                figure-width="4.5rem"
-                data-testid="meetings-by-type-chart"
-              />
-            </OverviewChart>
-          </OverviewSection>
-
-          <OverviewSection :title="$t('visak.statistics.outcomes.title')" :icon="Scale" class="min-w-0">
-            <template v-if="charts.hasVotingOutcomes.value" #actions>
-              <CollectionQuickFilters :filters="charts.outcomeModeFilters.value" @toggle="id => charts.outcomeMode.value = id as BreakdownMode" />
-            </template>
-            <p v-if="!charts.hasVotingOutcomes.value" class="border-y border-border py-6 text-sm text-muted-foreground">
-              {{ $t('visak.statistics.outcomes.empty') }}
-            </p>
-            <OverviewChart v-else :summary="charts.outcomesSummary.value">
-              <SegmentedBarChart
-                :rows="charts.outcomeRows.value"
-                :series="charts.outcomeSeries.value"
-                :totals="charts.outcomeTotalsRow.value"
-                :label="$t('visak.statistics.outcomes.title')"
-                :label-width="charts.outcomeMode.value === 'tenant' ? '6rem' : '14rem'"
-                :bold-labels="charts.outcomeMode.value === 'tenant'"
-                figure-width="4.5rem"
-                data-testid="outcomes-chart"
-              />
-            </OverviewChart>
-          </OverviewSection>
-
-          <div class="grid gap-8 xl:grid-cols-2 xl:gap-10">
-            <OverviewSection :title="$t('visak.statistics.formats.title')" :icon="Video" class="min-w-0">
-              <template #actions>
-                <CollectionQuickFilters :filters="charts.formatModeFilters.value" @toggle="id => charts.formatMode.value = id as BreakdownMode" />
-              </template>
-              <OverviewChart :summary="charts.formatsSummary.value">
+          <template v-else>
+            <OverviewSection :title="$t('visak.statistics.meetings_by_type')" :icon="ChartColumn" class="min-w-0">
+              <OverviewChart :summary="charts.meetingsByTypeSummary.value">
                 <SegmentedBarChart
-                  :rows="charts.formatRows.value"
-                  :series="charts.formatSeries.value"
-                  :totals="charts.formatTotalsRow.value"
-                  mode="normalized"
-                  :label="$t('visak.statistics.formats.title')"
-                  :label-width="charts.formatMode.value === 'tenant' ? '5.5rem' : '13rem'"
-                  :bold-labels="charts.formatMode.value === 'tenant'"
-                  figure-width="4rem"
-                  data-testid="formats-chart"
-                />
-              </OverviewChart>
-            </OverviewSection>
-
-            <OverviewSection :title="$t('visak.statistics.quality.title')" :icon="Clock" class="min-w-0">
-              <template #actions>
-                <CollectionQuickFilters :filters="charts.qualityModeFilters.value" @toggle="id => charts.qualityMode.value = id as QualityMode" />
-              </template>
-              <p v-if="charts.qualityMode.value === 'requests' && !charts.hasActivityRequests.value" class="border-y border-border py-6 text-sm text-muted-foreground">
-                {{ $t('visak.statistics.quality.requests_empty') }}
-              </p>
-              <OverviewChart v-else :summary="charts.qualitySummary.value">
-                <SegmentedBarChart
-                  :rows="charts.qualityRows.value"
-                  :series="charts.qualitySeries.value"
-                  :totals="charts.qualityTotalsRow.value"
-                  mode="normalized"
-                  :label="$t('visak.statistics.quality.title')"
-                  label-width="5.5rem"
-                  bold-labels
+                  :rows="charts.meetingsByTypeRows.value"
+                  :series="charts.completionSeries.value"
+                  :totals="charts.meetingsByTypeTotals.value"
+                  :label="$t('visak.statistics.meetings_by_type')"
+                  label-width="14rem"
                   figure-width="4.5rem"
-                  data-testid="quality-chart"
+                  data-testid="meetings-by-type-chart"
                 />
               </OverviewChart>
             </OverviewSection>
-          </div>
-        </template>
+
+            <OverviewSection :title="$t('visak.statistics.outcomes.title')" :icon="Scale" class="min-w-0">
+              <template v-if="charts.hasVotingOutcomes.value" #actions>
+                <CollectionQuickFilters :filters="charts.outcomeModeFilters.value" @toggle="id => charts.outcomeMode.value = id as BreakdownMode" />
+              </template>
+              <p v-if="!charts.hasVotingOutcomes.value" class="border-y border-border py-6 text-sm text-muted-foreground">
+                {{ $t('visak.statistics.outcomes.empty') }}
+              </p>
+              <OverviewChart v-else :summary="charts.outcomesSummary.value">
+                <SegmentedBarChart
+                  :rows="charts.outcomeRows.value"
+                  :series="charts.outcomeSeries.value"
+                  :totals="charts.outcomeTotalsRow.value"
+                  :label="$t('visak.statistics.outcomes.title')"
+                  :label-width="charts.outcomeMode.value === 'tenant' ? '6rem' : '14rem'"
+                  :bold-labels="charts.outcomeMode.value === 'tenant'"
+                  figure-width="4.5rem"
+                  data-testid="outcomes-chart"
+                />
+              </OverviewChart>
+            </OverviewSection>
+
+            <div class="grid gap-8 xl:grid-cols-2 xl:gap-10">
+              <OverviewSection :title="$t('visak.statistics.formats.title')" :icon="Video" class="min-w-0">
+                <template #actions>
+                  <CollectionQuickFilters :filters="charts.formatModeFilters.value" @toggle="id => charts.formatMode.value = id as BreakdownMode" />
+                </template>
+                <OverviewChart :summary="charts.formatsSummary.value">
+                  <SegmentedBarChart
+                    :rows="charts.formatRows.value"
+                    :series="charts.formatSeries.value"
+                    :totals="charts.formatTotalsRow.value"
+                    mode="normalized"
+                    :label="$t('visak.statistics.formats.title')"
+                    :label-width="charts.formatMode.value === 'tenant' ? '5.5rem' : '13rem'"
+                    :bold-labels="charts.formatMode.value === 'tenant'"
+                    figure-width="4rem"
+                    data-testid="formats-chart"
+                  />
+                </OverviewChart>
+              </OverviewSection>
+
+              <OverviewSection :title="$t('visak.statistics.quality.title')" :icon="Clock" class="min-w-0">
+                <template #actions>
+                  <CollectionQuickFilters :filters="charts.qualityModeFilters.value" @toggle="id => charts.qualityMode.value = id as QualityMode" />
+                </template>
+                <p v-if="charts.qualityMode.value === 'requests' && !charts.hasActivityRequests.value" class="border-y border-border py-6 text-sm text-muted-foreground">
+                  {{ $t('visak.statistics.quality.requests_empty') }}
+                </p>
+                <OverviewChart v-else :summary="charts.qualitySummary.value">
+                  <SegmentedBarChart
+                    :rows="charts.qualityRows.value"
+                    :series="charts.qualitySeries.value"
+                    :totals="charts.qualityTotalsRow.value"
+                    mode="normalized"
+                    :label="$t('visak.statistics.quality.title')"
+                    label-width="5.5rem"
+                    bold-labels
+                    figure-width="4.5rem"
+                    data-testid="quality-chart"
+                  />
+                </OverviewChart>
+              </OverviewSection>
+            </div>
+          </template>
+        </div>
 
         <!-- Chapter 3: People & Seats -->
-        <div v-if="gridTenants.length > 0" class="grid gap-8 lg:grid-cols-2 lg:gap-10">
+        <div v-if="gridTenants.length > 0" id="zmones" class="grid gap-8 lg:grid-cols-2 lg:gap-10">
           <OverviewSection :title="$t('visak.statistics.seats.title')" :icon="Briefcase" class="min-w-0">
             <OverviewChart :summary="charts.seatsSummary.value">
               <SegmentedBarChart
@@ -230,7 +244,7 @@
     </Deferred>
 
     <!-- Chapter 4: Rolling Status Trend -->
-    <OverviewSection v-if="canViewStatistics" :title="$t('visak.overview.trend.title')" :icon="ChartArea" class="min-w-0">
+    <OverviewSection v-if="canViewStatistics" id="tendencija" :title="$t('visak.overview.trend.title')" :icon="ChartArea" class="min-w-0">
       <p
         v-if="!canScopeStatusHistoryByType && selectedTypeIds.length > 0"
         class="mb-2 text-xs text-muted-foreground"
@@ -253,12 +267,26 @@
         {{ $t('metrics.history.error') }}
       </p>
     </OverviewSection>
+    <Sheet v-if="canViewStatistics && !isAtLeastMd" v-model:open="sheetOpen">
+      <SheetContent side="bottom" class="max-h-[85dvh] overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle>{{ $t('Filtrai') }}</SheetTitle>
+          <SheetDescription class="sr-only">
+            {{ filterSummary }}
+          </SheetDescription>
+        </SheetHeader>
+        <div class="px-4 pb-6">
+          <StatisticsFilterBar v-bind="filterBar" />
+        </div>
+      </SheetContent>
+    </Sheet>
   </OverviewPage>
 </template>
 
 <script setup lang="ts">
 import { Deferred, router, usePage } from '@inertiajs/vue3';
-import { Briefcase, ChartArea, ChartColumn, Clock, Download, Grid3x3, Scale, Users, Video } from '@lucide/vue';
+import { Briefcase, ChartArea, ChartColumn, Clock, Download, Grid3x3, Scale, SlidersHorizontal, Users, Video } from '@lucide/vue';
+import { useMediaQuery } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, toRef, watch } from 'vue';
 
@@ -268,8 +296,11 @@ import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import OverviewChart from '@/Components/Overview/OverviewChart.vue';
 import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
+import OverviewChapterNav, { type OverviewChapter } from '@/Components/Patterns/OverviewChapterNav.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import { Button } from '@/Components/ui/button';
+import { controlCountClass } from '@/Components/ui/control';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { formatRecordDate } from '@/Utils/dateTime';
 
 import InstitutionStatusTrendChart from './Components/InstitutionStatusTrendChart.vue';
@@ -372,8 +403,10 @@ function query(overrides: StatisticsQuery = {}): Record<string, string | number[
 }
 
 function visit(params: Record<string, string | number[]>): void {
+  // Filters also change from the band stuck over the charts; the reader stays where they were.
   router.get(route('dashboard.atstovavimas.statistika'), params, {
     preserveState: true,
+    preserveScroll: true,
     only: ['statistics', 'period', 'selectedTenantIds', 'selectedTypeIds'],
   });
 }
@@ -408,6 +441,43 @@ function toggleTenant(tenantId: number): void {
 }
 
 const exportHref = computed(() => route('dashboard.atstovavimas.statistika.export', query()));
+
+const filterBar = computed(() => ({
+  cadences: props.cadenceOptions,
+  cadenceId: props.period.cadence_id,
+  part: periodPart.value,
+  tenants: tenantFilterOptions.value,
+  filteredTenantIds: filteredTenantIds.value,
+  types: props.typeOptions,
+  filteredTypeIds: props.selectedTypeIds,
+  canClear: canClear.value,
+  onPart: changePeriodPart,
+  onCadence: changeCadence,
+  onToggleTenant: toggleTenant,
+  onToggleType: toggleType,
+  onAllTenants: () => visit(query({ tenant_ids: undefined })),
+  onAllTypes: () => visit(query({ type_ids: undefined })),
+  onClear: () => visit({}),
+}));
+
+const isAtLeastMd = useMediaQuery('(min-width: 768px)');
+/** The filters reopened inside the stuck band (from md) or in a bottom sheet (phones). */
+const filtersOpen = ref(false);
+const sheetOpen = ref(false);
+
+const activeFilterCount = computed(() => filteredTenantIds.value.length + props.selectedTypeIds.length);
+
+/** What the filters scrolled out of view are set to, so a reader deep in the charts knows what they show. */
+const filterSummary = computed(() => {
+  const count = (label: string, value: number) => $t('visak.statistics.filters_summary_count', { label, count: String(value) });
+
+  return [
+    selectedCadence.value?.label ?? $t('visak.statistics.last_12_months'),
+    periodPart.value === 'whole' ? null : $t(`visak.statistics.part.${periodPart.value}`),
+    filteredTenantIds.value.length > 0 ? count($t('Padaliniai'), filteredTenantIds.value.length) : null,
+    props.selectedTypeIds.length > 0 ? count($t('visak.statistics.types_filter'), props.selectedTypeIds.length) : null,
+  ].filter(Boolean).join(' · ');
+});
 
 const numbers = computed<OverviewNumberItem[]>(() => {
   const totals = props.statistics?.totals;
@@ -510,6 +580,25 @@ function multiSummary(column: StatisticsColumn): string {
 }
 
 const charts = useStatisticsCharts(toRef(props, 'statistics'), gridTenants);
+
+/** Each chapter keeps the page's own rhythm between its sections. */
+const CHAPTER_CLASS = 'flex min-w-0 flex-col gap-10 lg:gap-14';
+
+const hasCoverage = computed(() => (gridTenants.value.length > 0 && columns.value.grid.length > 0) || columns.value.multi.length > 0);
+
+/** Listed once the statistics arrive, so a shared #hash lands on a rendered chapter. */
+const chapters = computed<OverviewChapter[]>(() => {
+  if (!props.statistics) {
+    return [];
+  }
+
+  return [
+    hasCoverage.value ? { id: 'aprepties', label: $t('visak.statistics.chapters.coverage') } : null,
+    { id: 'posedziai', label: $t('visak.statistics.chapters.meetings') },
+    gridTenants.value.length > 0 ? { id: 'zmones', label: $t('visak.statistics.chapters.people') } : null,
+    { id: 'tendencija', label: $t('visak.statistics.chapters.trend') },
+  ].filter((chapter): chapter is OverviewChapter => chapter !== null);
+});
 
 const historyDays = ref(90);
 const statusHistory = useTenantStatusHistory();
