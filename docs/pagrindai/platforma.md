@@ -147,7 +147,8 @@ Sąrašo paieška ir filtrai veikia tik tos rūšies įrašams. Pakeitus filtrus
 Filtro parinkties skaičius rodo įrašus, atitinkančius paiešką ir **kitus filtrus**, neįskaitant to
 filtro pasirinkimo. Kelios vieno filtro reikšmės praplečia rezultatus, o skirtingi filtrai taikomi
 kartu. Brūkšnys reiškia, kad skaičius nežinomas. Ilgesniame filtro sąraše parinktį galima rasti per
-filtro paieškos laukelį.
+filtro paieškos laukelį. Filtro antraštėje **Žymėti visus** pažymi visas parinktis iš karto, o
+**Išvalyti** nuima to filtro pasirinkimus.
 
 Greitieji veiksmai sąraše (pvz., užduoties pažymėjimas, publikavimas) parodomi iškart; jei
 serveris veiksmo nepatvirtina arba nutrūksta ryšys, grąžinama ankstesnė būsena.

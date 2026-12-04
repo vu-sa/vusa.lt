@@ -153,10 +153,10 @@ describe('SearchSelectView over the Typesense source', () => {
       attachTo: document.body,
     });
 
-    expect(wrapper.find('[data-slot="collection-search-loading"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="search-field-loading"]').exists()).toBe(true);
     isSearching.value = false;
     await wrapper.vm.$nextTick();
-    expect(wrapper.find('[data-slot="collection-search-loading"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="search-field-loading"]').exists()).toBe(false);
 
     await wrapper.get('[data-slot="collection-filters-toggle"]').trigger('click');
     await wrapper.get('[data-slot="collection-filter-bar"] button').trigger('click');

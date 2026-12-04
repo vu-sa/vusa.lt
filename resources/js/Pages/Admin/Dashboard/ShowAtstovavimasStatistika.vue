@@ -28,6 +28,8 @@
       @cadence="changeCadence"
       @toggle-tenant="toggleTenant"
       @toggle-type="toggleType"
+      @all-tenants="visit(query({ tenant_ids: undefined }))"
+      @all-types="visit(query({ type_ids: undefined }))"
       @clear="visit({})"
     />
 
@@ -389,16 +391,20 @@ function changePeriodPart(part: PeriodPart): void {
   visit(query(bounds));
 }
 
+/** No filter shows every value ticked, so a toggle starts from all of them; ending at all or none is no filter again. */
+function toggledFilter(current: number[], all: number[], id: number): number[] | undefined {
+  const from = current.length > 0 ? current : all;
+  const next = from.includes(id) ? from.filter(value => value !== id) : [...from, id];
+
+  return next.length > 0 && next.length < all.length ? next : undefined;
+}
+
 function toggleType(typeId: number): void {
-  const current = props.selectedTypeIds;
-  const next = current.includes(typeId) ? current.filter(id => id !== typeId) : [...current, typeId];
-  visit(query({ type_ids: next.length > 0 ? next : undefined }));
+  visit(query({ type_ids: toggledFilter(props.selectedTypeIds, props.typeOptions.map(type => type.id), typeId) }));
 }
 
 function toggleTenant(tenantId: number): void {
-  const current = filteredTenantIds.value;
-  const next = current.includes(tenantId) ? current.filter(id => id !== tenantId) : [...current, tenantId];
-  visit(query({ tenant_ids: next.length > 0 ? next : undefined }));
+  visit(query({ tenant_ids: toggledFilter(filteredTenantIds.value, props.tenantOptions.map(tenant => Number(tenant.id)), tenantId) }));
 }
 
 const exportHref = computed(() => route('dashboard.atstovavimas.statistika.export', query()));

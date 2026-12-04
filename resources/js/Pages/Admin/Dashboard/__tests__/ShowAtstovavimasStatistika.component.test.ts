@@ -265,7 +265,7 @@ describe('statistics filters', () => {
     expect(router.get).not.toHaveBeenCalled();
   });
 
-  it('adds filters from the all-units view and omits the last filter when removed', async () => {
+  it('narrows from everything ticked and drops a filter that comes back to all or none', async () => {
     setPageQuery('?type_ids%5B0%5D=12');
     const wrapper = mountPage({ selectedTypeIds: [12] });
     const filters = wrapper.getComponent(StatisticsFilterBar);
@@ -273,7 +273,7 @@ describe('statistics filters', () => {
     expect(filters.props('filteredTenantIds')).toEqual([]);
     expect(filters.props('canClear')).toBe(true);
     filters.vm.$emit('toggleTenant', 1);
-    expectVisit({ cadence_id: 'term', tenant_ids: [1], type_ids: [12] });
+    expectVisit({ cadence_id: 'term', tenant_ids: [2], type_ids: [12] });
     filters.vm.$emit('toggleType', 11);
     expectVisit({ cadence_id: 'term', type_ids: [12, 11] });
 
@@ -282,6 +282,12 @@ describe('statistics filters', () => {
     expectVisit({ cadence_id: 'term', type_ids: [12] });
     filters.vm.$emit('toggleType', 12);
     expectVisit({ cadence_id: 'term', tenant_ids: [1] });
+    filters.vm.$emit('allTenants');
+    expectVisit({ cadence_id: 'term', type_ids: [12] });
+
+    await wrapper.setProps({ selectedTypeIds: [] });
+    filters.vm.$emit('toggleType', 13);
+    expectVisit({ cadence_id: 'term', tenant_ids: [1], type_ids: [11, 12] });
   });
 });
 

@@ -6,23 +6,25 @@
     class="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3"
     data-slot="collection-filter-bar"
   >
-    <Popover v-for="facet in facets" :key="facet.field">
-      <PopoverTrigger as-child>
-        <button
-          type="button"
-          :class="controlVariants({ size: 'sm', active: selectedCount(facet) > 0, voice: 'sentence' })"
-        >
-          <span>{{ capitalize(facet.label) }}</span>
-          <span v-if="selectedCount(facet) > 0" :class="controlCountClass">
-            {{ selectedCount(facet) }}
-          </span>
-          <ChevronDown class="size-3.5" aria-hidden="true" />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent align="start" class="max-h-80 w-64 overflow-y-auto p-1">
-        <CollectionFacetOptions :facet @toggle="(field, value) => emit('toggle', field, value)" />
-      </PopoverContent>
-    </Popover>
+    <FacetPopover
+      v-for="facet in facets"
+      :key="facet.field"
+      :label="facet.label"
+      :options="facet.values"
+      :selected="selectedValues(facet)"
+      :field="facet.remote ? facet.field : undefined"
+      voice="sentence"
+      capitalize
+      clearable
+      :select-all="!facet.single && facet.type !== 'year-pills'"
+      @toggle="value => emit('toggle', facet.field, value)"
+      @select-all="values => emit('setFacet', facet.field, values)"
+      @clear="emit('setFacet', facet.field, undefined)"
+    >
+      <template v-if="facet.type === 'year-pills'" #default>
+        <CollectionFacetOptions :facet class="p-2" @toggle="(field, value) => emit('toggle', field, value)" />
+      </template>
+    </FacetPopover>
     <button
       v-if="trash"
       type="button"
@@ -48,10 +50,20 @@
       <div class="flex flex-col gap-5 px-4 pb-4">
         <CollectionQuickFilters :filters="quickFilters" wrap @toggle="id => emit('quickFilter', id)" />
         <section v-for="facet in facets" :key="facet.field">
-          <h3 class="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-            {{ capitalize(facet.label) }}
-          </h3>
-          <CollectionFacetOptions :facet @toggle="(field, value) => emit('toggle', field, value)" />
+          <div class="mb-1 flex items-center justify-between gap-3">
+            <h3 class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              {{ capitalize(facet.label) }}
+            </h3>
+            <button
+              v-if="!facet.single && facet.type !== 'year-pills' && facet.values.some(value => !value.isSelected)"
+              type="button"
+              class="min-h-11 text-xs font-medium text-muted-foreground hover:text-brand"
+              @click="emit('setFacet', facet.field, facet.values.map(value => value.value))"
+            >
+              {{ $t('Žymėti visus') }}
+            </button>
+          </div>
+          <CollectionFacetOptions :facet unbounded class="border-y border-border" @toggle="(field, value) => emit('toggle', field, value)" />
         </section>
         <button
           v-if="trash"
@@ -80,11 +92,11 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { ChevronDown, Trash2 } from '@lucide/vue';
+import { Trash2 } from '@lucide/vue';
 
+import FacetPopover from '@/Components/Shared/FacetPopover.vue';
 import { Button } from '@/Components/ui/button';
 import { controlCountClass, controlVariants } from '@/Components/ui/control';
-import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import {
   Sheet,
   SheetContent,
@@ -116,11 +128,13 @@ defineProps<{
 
 const emit = defineEmits<{
   'toggle': [field: string, value: string];
+  /** Sets a whole facet at once (select all, clear), so the source fetches once. */
+  'setFacet': [field: string, values: string[] | undefined];
   'quickFilter': [id: string];
   'clear': [];
   'toggleTrash': [];
   'update:sheetOpen': [open: boolean];
 }>();
 
-const selectedCount = (facet: CollectionFacet) => facet.values.filter(value => value.isSelected).length;
+const selectedValues = (facet: CollectionFacet) => facet.values.filter(value => value.isSelected).map(value => value.value);
 </script>

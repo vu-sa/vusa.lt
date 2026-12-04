@@ -41,6 +41,7 @@
         :is-at-least-md
         :active-count="source.activeFilterCount.value + (trash?.active ? 1 : 0)"
         @toggle="source.toggleFilter"
+        @set-facet="source.setFilter"
         @quick-filter="id => emit('quickFilter', id)"
         @toggle-trash="toggleTrash"
         @clear="clearFilters"
