@@ -135,7 +135,8 @@ class AtstovavimasDashboardController extends AdminController
     {
         /** @var User $actor */
         $actor = $request->user();
-        $visible = app(AtstovavimasSettings::class)->getVisibleTenantIds($actor);
+        $settings = app(AtstovavimasSettings::class);
+        $visible = $settings->getVisibleTenantIds($actor);
         $canViewStatistics = $visible->isNotEmpty();
         $selected = GetTenantMeetingStatistics::selectedTenantIds($visible, $request->validated('tenant_ids') ?? []);
         $period = fn () => once(fn () => $request->period());
@@ -149,6 +150,7 @@ class AtstovavimasDashboardController extends AdminController
             'cadenceOptions' => TenantStatisticsPresenter::cadenceOptions(...),
             'period' => fn () => TenantStatisticsPresenter::period(...$period()),
             'canViewStatistics' => $canViewStatistics,
+            'canScopeStatusHistoryByType' => $settings->canScopeByInstitutionType($actor),
             'statistics' => Inertia::defer(fn () => $canViewStatistics
                 ? TenantStatisticsPresenter::page($actor, $selected, ...$period(), typeIds: $request->typeIds())
                 : null),

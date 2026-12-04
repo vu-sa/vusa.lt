@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\AgendaItemType;
 use App\Enums\InstitutionScope;
+use App\Enums\MeetingType;
 use App\Enums\ResponsibilityPurpose;
 use App\Models\Cadence;
 use App\Models\Duty;
@@ -8,8 +10,10 @@ use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
+use App\Models\Pivots\AgendaItem;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Models\Vote;
 use App\Services\AdminNavigation\AdminNavigationCatalog;
 use App\Settings\AtstovavimasSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,7 +36,10 @@ beforeEach(function (): void {
     $this->council = InstitutionType::factory()->for($this->root, 'parent')
         ->create(['title' => ['lt' => 'Taryba', 'en' => 'Council']]);
     $this->committee = InstitutionType::factory()->for($this->root, 'parent')
-        ->create(['title' => ['lt' => 'SPK', 'en' => 'Study committee']]);
+        ->create([
+            'title' => ['lt' => 'SPK', 'en' => 'Study committee'],
+            'short_name' => ['lt' => 'SPK', 'en' => 'SPC'],
+        ]);
     $settings = app(AtstovavimasSettings::class);
     $settings->student_rep_root_type_id = $this->root->id;
     $settings->per_body_type_ids = [$this->committee->id];
@@ -73,10 +80,12 @@ test('statistics sends the filter options and defers the report', function (): v
             ->where('selectedTenantIds', [$this->tenant->id])
             ->whereType('typeOptions', 'array')
             ->has('typeOptions', 2, fn (Assert $type) => $type
-                ->whereAllType(['id' => 'integer', 'title' => 'string', 'per_body' => 'boolean'])
+                ->whereAllType(['id' => 'integer', 'title' => 'string', 'short_name' => 'string', 'per_body' => 'boolean'])
                 ->where('id', $this->committee->id)
+                ->where('short_name', 'SPK')
                 ->where('per_body', true))
             ->where('typeOptions.1.id', $this->council->id)
+            ->where('typeOptions.1.short_name', null)
             ->where('typeOptions.1.per_body', false)
             ->whereType('selectedTypeIds', 'array')
             ->where('selectedTypeIds', [])
@@ -90,17 +99,24 @@ test('statistics sends the filter options and defers the report', function (): v
             ->where('period', ['cadence_id' => $this->cadence->id, 'label' => '2026–2027', 'from' => '2026-07-01', 'to' => '2026-10-20'])
             ->whereType('canViewStatistics', 'boolean')
             ->where('canViewStatistics', true)
+            ->whereType('canScopeStatusHistoryByType', 'boolean')
+            ->where('canScopeStatusHistoryByType', false)
             ->missing('statistics')
             ->loadDeferredProps(fn (Assert $deferred) => $deferred
                 ->has('statistics', fn (Assert $statistics) => $statistics
-                    ->whereAllType(['period' => 'array', 'types' => 'array', 'tenants' => 'array', 'totals' => 'array'])
+                    ->whereAllType([
+                        'period' => 'array', 'is_current_period' => 'boolean', 'types' => 'array', 'tenants' => 'array', 'totals' => 'array',
+                        'meetings_by_type' => 'array', 'formats_by_tenant' => 'array', 'outcomes' => 'array',
+                        'timeliness' => 'array', 'activity_requests' => 'array',
+                    ])
                     ->whereAllType(['period.cadence_id' => 'string', 'period.label' => 'string', 'period.from' => 'string', 'period.to' => 'string'])
                     ->has('types', 2, fn (Assert $type) => $type
-                        ->whereAllType(['id' => 'integer', 'title' => 'string', 'per_body' => 'boolean'])
+                        ->whereAllType(['id' => 'integer', 'title' => 'string', 'short_name' => 'string', 'per_body' => 'boolean'])
+                        ->where('short_name', 'SPK')
                         ->where('per_body', true))
                     ->has('tenants', 1, fn (Assert $tenant) => $tenant
                         ->whereAllType([
-                            'id' => 'integer', 'shortname' => 'string', 'cells' => 'array', 'representatives' => 'array',
+                            'id' => 'integer', 'shortname' => 'string', 'meetings_count' => 'integer', 'cells' => 'array', 'representatives' => 'array',
                             'duties_total' => 'integer', 'duties_vacant' => 'integer', 'institutions' => 'array',
                         ])
                         ->has('cells', 1, fn (Assert $cell) => $cell->whereAllType([
@@ -110,22 +126,25 @@ test('statistics sends the filter options and defers the report', function (): v
                         ]))
                         ->whereAllType([
                             'representatives.total' => 'integer', 'representatives.active_last_30_days' => 'integer',
-                            'representatives.active_last_7_days' => 'integer', 'representatives.never_logged_in' => 'integer',
+                            'representatives.active_last_7_days' => 'integer', 'representatives.active_8_to_30_days' => 'integer',
+                            'representatives.inactive_over_30_days' => 'integer', 'representatives.never_logged_in' => 'integer',
                         ])
                         ->has('institutions', 1, fn (Assert $row) => $row->whereAllType([
                             'id' => 'string', 'name' => 'string', 'type_id' => 'integer', 'state' => 'string',
-                            'meetings_count' => 'integer', 'active_representatives' => 'integer',
+                            'activity_status' => 'string', 'meetings_count' => 'integer',
+                            'active_representatives' => 'integer', 'representatives' => 'array',
                             'duties_total' => 'integer', 'duties_vacant' => 'integer',
                         ])))
                     ->has('totals', fn (Assert $totals) => $totals
                         ->whereAllType([
-                            'meetings_count' => 'integer', 'institutions_total' => 'integer', 'met' => 'integer',
+                            'meetings_count' => 'integer', 'joint_meetings_count' => 'integer', 'institutions_total' => 'integer', 'met' => 'integer',
                             'declared_none' => 'integer', 'no_info' => 'integer', 'duties_total' => 'integer', 'duties_vacant' => 'integer',
                         ])
                         ->whereType('representatives', 'array')
                         ->whereAllType([
                             'representatives.total' => 'integer', 'representatives.active_last_30_days' => 'integer',
-                            'representatives.active_last_7_days' => 'integer', 'representatives.never_logged_in' => 'integer',
+                            'representatives.active_last_7_days' => 'integer', 'representatives.active_8_to_30_days' => 'integer',
+                            'representatives.inactive_over_30_days' => 'integer', 'representatives.never_logged_in' => 'integer',
                         ])))
                 ->etc())
             ->etc());
@@ -134,8 +153,8 @@ test('statistics sends the filter options and defers the report', function (): v
         ->assertInertia(fn (Assert $page) => $page
             ->loadDeferredProps(fn (Assert $deferred) => $deferred
                 ->where('statistics.types', [
-                    ['id' => $this->council->id, 'title' => 'Council', 'per_body' => false],
-                    ['id' => $this->committee->id, 'title' => 'Study committee', 'per_body' => true],
+                    ['id' => $this->council->id, 'title' => 'Council', 'short_name' => null, 'per_body' => false],
+                    ['id' => $this->committee->id, 'title' => 'Study committee', 'short_name' => 'SPC', 'per_body' => true],
                 ])
                 ->etc())
             ->etc());
@@ -168,11 +187,11 @@ test('states use inclusive calendar days and roll up to the first matching root 
         ->where('period.to', '2026-10-20')
         ->loadDeferredProps(fn (Assert $deferred) => $deferred
             ->where('statistics.types', [
-                ['id' => $this->committee->id, 'title' => 'SPK', 'per_body' => true],
-                ['id' => $this->council->id, 'title' => 'Taryba', 'per_body' => false],
+                ['id' => $this->committee->id, 'title' => 'SPK', 'short_name' => 'SPK', 'per_body' => true],
+                ['id' => $this->council->id, 'title' => 'Taryba', 'short_name' => null, 'per_body' => false],
             ])
             ->where('statistics.tenants.0.cells', [
-                ['type_id' => $this->committee->id, 'state' => 'met', 'meetings_count' => 3, 'institutions_total' => 3, 'met' => 2, 'declared_none' => 0, 'no_info' => 1, 'duties_total' => 0, 'duties_vacant' => 0],
+                ['type_id' => $this->committee->id, 'state' => 'met', 'meetings_count' => 2, 'institutions_total' => 3, 'met' => 2, 'declared_none' => 0, 'no_info' => 1, 'duties_total' => 0, 'duties_vacant' => 0],
                 ['type_id' => $this->council->id, 'state' => 'declared_none', 'meetings_count' => 0, 'institutions_total' => 1, 'met' => 0, 'declared_none' => 1, 'no_info' => 0, 'duties_total' => 0, 'duties_vacant' => 0],
             ])
             ->where('statistics.tenants.0.institutions.0.type_id', $this->committee->id)
@@ -180,7 +199,8 @@ test('states use inclusive calendar days and roll up to the first matching root 
             ->where('statistics.tenants.0.institutions.1.meetings_count', 1)
             ->where('statistics.tenants.0.institutions.2.state', 'no_info')
             ->where('statistics.tenants.0.institutions.3.state', 'declared_none')
-            ->where('statistics.totals.meetings_count', 3)
+            ->where('statistics.totals.meetings_count', 2)
+            ->where('statistics.totals.joint_meetings_count', 1)
             ->where('statistics.totals.institutions_total', 4)
             ->etc())
         ->etc());
@@ -217,7 +237,7 @@ test('filtering by a column scopes institutions, meetings, duties and current re
             ->reloadOnly(['selectedTypeIds', 'statistics'], fn (Assert $reload) => $reload
                 ->where('selectedTypeIds', [$this->committee->id])
                 ->where('statistics.types', [
-                    ['id' => $this->committee->id, 'title' => 'SPK', 'per_body' => true],
+                    ['id' => $this->committee->id, 'title' => 'SPK', 'short_name' => 'SPK', 'per_body' => true],
                 ])
                 ->has('statistics.tenants', 1)
                 ->has('statistics.tenants.0.cells', 1)
@@ -404,7 +424,7 @@ test('statistics counts vacancies by current holder presence and exports the sam
         ->assertDownload('visak-statistika-2026–2027-2026-10-20.xlsx');
 
     $workbook = visakStatisticsWorkbook($response);
-    expect($workbook->getSheetNames())->toBe(['Pagal tipą', 'Institucijos', 'Atstovai'])
+    expect($workbook->getSheetNames())->toBe(['Pagal tipą', 'Institucijos', 'Atstovai', 'Sprendimai ir kokybė'])
         ->and($workbook->getSheet(0)->toArray(formatData: false))->toBe([
             ['Padalinys', 'Institucijos tipas', 'Būsena', 'Posėdžių skaičius'],
             ['A padalinys', 'SPK', 'Posėdžių buvo', 1],
@@ -423,4 +443,72 @@ test('statistics counts vacancies by current holder presence and exports the sam
             ['B padalinys', 1, 1, 1, 0, 2, 1],
             ['Iš viso', 3, 2, 1, 1, 6, 2],
         ]);
+});
+
+test('statistics reconciles untyped Kitos meetings, evaluates historical staffing as of period end, and returns meeting analytics', function (): void {
+    $previous = Cadence::factory()->forYear(2025)->create();
+    $rootOnly = visakStatisticsInstitution($this->tenant, $this->root, 'VU Taryba');
+    $council = visakStatisticsInstitution($this->tenant, $this->council, 'Fakulteto taryba');
+
+    $timelyMeeting = Meeting::factory()->hasAttached($rootOnly)->create([
+        'start_time' => '2026-10-10 10:00:00',
+        'created_at' => '2026-10-12 10:00:00',
+        'type' => MeetingType::InPerson,
+    ]);
+    $item = AgendaItem::factory()->for($timelyMeeting)->create([
+        'type' => AgendaItemType::Voting,
+    ]);
+    Vote::factory()->for($item, 'agendaItem')->create([
+        'student_vote' => 'positive',
+        'decision' => 'positive',
+        'student_benefit' => 'positive',
+        'is_main' => true,
+    ]);
+
+    $lateMeeting = Meeting::factory()->hasAttached($council)->create([
+        'start_time' => '2026-09-01 10:00:00',
+        'created_at' => '2026-09-20 10:00:00',
+        'type' => MeetingType::Email,
+    ]);
+    AgendaItem::factory()->for($lateMeeting)->create([
+        'type' => AgendaItemType::Informational,
+    ]);
+
+    $historicalRep = User::factory()->create(['last_action' => now()->subDays(45)]);
+    $duty = Duty::factory()->for($council)->create();
+    grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+    // Held only during 2025–2026, vacant in 2026–2027.
+    $historicalRep->duties()->attach($duty, ['start_date' => '2025-09-01', 'end_date' => '2026-06-30']);
+
+    asUserWithInertia($this->coordinator)->get(route('dashboard.atstovavimas.statistika'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->loadDeferredProps(fn (Assert $deferred) => $deferred
+                ->where('statistics.is_current_period', true)
+                ->where('statistics.totals.meetings_count', 2)
+                ->where('statistics.totals.duties_vacant', 1)
+                ->where('statistics.meetings_by_type.0.total', 1)
+                ->where('statistics.meetings_by_type.1.total', 1)
+                ->where('statistics.outcomes.totals.aligned', 1)
+                ->where('statistics.outcomes.totals.discussed', 1)
+                ->where('statistics.timeliness.totals', ['within_week' => 1, 'late' => 1, 'total' => 2])
+                ->etc())
+            ->etc());
+
+    // In 2025–2026 the duty was filled on 2026-06-30, so duties_vacant is 0 and the rep appears on the institution.
+    asUserWithInertia($this->coordinator)->get(route('dashboard.atstovavimas.statistika', ['cadence_id' => $previous->id]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->loadDeferredProps(fn (Assert $deferred) => $deferred
+                ->where('statistics.is_current_period', false)
+                ->where('statistics.totals.duties_vacant', 0)
+                ->where('statistics.totals.representatives.total', 1)
+                ->where('statistics.totals.representatives.inactive_over_30_days', 1)
+                ->where('statistics.tenants.0.institutions.0.representatives.0.id', (string) $historicalRep->id)
+                ->where('statistics.tenants.0.institutions.0.representatives.0.name', $historicalRep->name)
+                ->whereType('statistics.tenants.0.institutions.0.activity_status', 'string')
+                ->etc())
+            ->etc());
+
+    $workbook = visakStatisticsWorkbook(asUser($this->coordinator)->get(route('dashboard.atstovavimas.statistika.export'))->assertOk());
+    $byTypeSheet = $workbook->getSheetByName('Pagal tipą')->toArray(formatData: false);
+    expect(array_column($byTypeSheet, 1))->toContain('Kitos');
 });
