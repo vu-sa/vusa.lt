@@ -1,9 +1,5 @@
 <template>
-  <ul class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground" data-slot="unit-chart-legend">
-    <li v-for="state in periodStateOrder" :key="state" class="inline-flex items-center gap-1.5">
-      <span :class="['size-3 border', statusRoleParts[periodStates[state].role].surface, statusRoleParts[periodStates[state].role].border]" aria-hidden="true" />
-      {{ $t(periodStates[state].labelKey) }}
-    </li>
+  <ChartLegend :items="stateItems" data-slot="unit-chart-legend">
     <li class="inline-flex items-center gap-1.5">
       <span class="relative mt-0.5 size-3" aria-hidden="true">
         <span class="absolute -top-0.5 left-0.5 size-3 border border-muted-foreground/70" />
@@ -28,11 +24,32 @@
       <span class="text-xs font-semibold tabular-nums text-foreground" aria-hidden="true">3</span>
       {{ $t('visak.statistics.legend_figure') }}
     </li>
-  </ul>
+  </ChartLegend>
 </template>
 
 <script setup lang="ts">
-import { statusRoleParts } from '@/Constants/statuses';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
-import { periodStateOrder, periodStates } from './periodStates';
+import ChartLegend from './ChartLegend.vue';
+import { activityStateOrder, activityStates, periodStateOrder, periodStates } from './periodStates';
+import type { ChartLegendItem, GridColorMode } from './types';
+
+const props = withDefaults(defineProps<{
+  colorMode?: GridColorMode;
+}>(), {
+  colorMode: 'period',
+});
+
+const stateItems = computed<ChartLegendItem[]>(() => (props.colorMode === 'status'
+  ? activityStateOrder.map(state => ({
+      key: state,
+      label: $t(activityStates[state].labelKey),
+      tone: activityStates[state].role,
+    }))
+  : periodStateOrder.map(state => ({
+      key: state,
+      label: $t(periodStates[state].labelKey),
+      tone: periodStates[state].role,
+    }))));
 </script>

@@ -11,25 +11,62 @@
       :aria-label="label"
     >
       <g v-for="row in layout.rows" :key="row.key" :transform="`translate(0, ${row.y})`" :data-row="row.key">
+        <rect
+          v-if="hoveredRowKey === row.key"
+          x="0"
+          :y="-ROW_GAP / 2"
+          :width="layout.width"
+          :height="row.height + ROW_GAP"
+          class="fill-secondary/50"
+        />
         <line v-if="row.y > 0" :x1="0" :x2="layout.width" :y1="-ROW_GAP / 2" :y2="-ROW_GAP / 2" class="stroke-border" />
         <text :x="0" :y="SQUARE / 2" dominant-baseline="central" class="fill-foreground text-[13px] font-semibold">
           {{ row.label }}
         </text>
-        <text :x="0" :y="SQUARE / 2 + 16" dominant-baseline="central" class="fill-muted-foreground text-[12px]">
-          {{ $t('visak.statistics.meetings_short', { count: String(row.meetings) }) }}
+        <text :x="0" :y="SQUARE / 2 + 15" dominant-baseline="central" class="fill-muted-foreground text-[11px] tabular-nums">
+          {{ row.met }}/{{ row.total }} · {{ $t('visak.statistics.meetings_short', { count: String(row.meetings) }) }}
         </text>
         <UnitSquare
           v-for="unit in row.units"
           :key="unit.institution.id"
-          :square="institutionSquare(unit.institution)"
+          :square="unit.square"
           :x="unit.x"
           :y="unit.y"
           :size="SQUARE"
+          :color-mode="colorMode"
+          :active="hoveredUnitId === unit.institution.id"
+          @hover="onUnitHover($event, row.key, unit.institution, unit.square)"
+          @move="onUnitMove($event)"
+          @focus="onUnitFocus($event, row.key, unit.institution, unit.square)"
+          @leave="onUnitLeave"
+          @select="onUnitSelect($event, row.label, unit.institution, unit.square)"
         />
       </g>
     </svg>
 
-    <!-- The squares' names live in an SVG title (hover only), so every name is also reachable here. -->
+    <StatisticsTooltip
+      :visible="tooltip.visible && !popover.open"
+      :x="tooltip.x"
+      :y="tooltip.y"
+      :title="tooltip.title"
+      :subtitle="tooltip.subtitle"
+      :entries="tooltip.entries"
+      :representatives="tooltip.representatives"
+      :note="tooltip.note"
+    />
+
+    <UnitSquarePopover
+      :open="popover.open"
+      :x="popover.x"
+      :y="popover.y"
+      :title="popover.title"
+      :subtitle="popover.subtitle"
+      :institutions="popover.institutions"
+      :color-mode="colorMode"
+      @close="popover.open = false"
+    />
+
+    <!-- Every institution name is also reachable here as a direct link without needing to open each square. -->
     <details class="group text-sm" data-slot="unit-chart-names">
       <summary class="flex min-h-11 cursor-pointer items-center text-muted-foreground hover:text-foreground md:min-h-0">
         {{ $t('visak.statistics.show_institutions') }}
@@ -40,10 +77,20 @@
         </h4>
         <ul class="mt-1 grid gap-x-6 gap-y-1 sm:grid-cols-2">
           <li v-for="institution in sortedByName(row.institutions)" :key="institution.id" class="flex items-baseline justify-between gap-3 border-b border-border py-1">
-            <span class="min-w-0">{{ institution.name }}</span>
+            <Link
+              :href="route('institutions.show', institution.id)"
+              class="min-w-0 text-foreground underline-offset-4 hover:underline"
+            >
+              {{ institution.name }}
+            </Link>
             <span class="flex shrink-0 items-baseline gap-3">
-              <span v-if="institution.duties_vacant > 0" class="text-xs text-status-danger" data-slot="institution-vacancies">
-                {{ $t('visak.statistics.vacancy.count', { vacant: String(institution.duties_vacant), total: String(institution.duties_total) }) }}
+              <span v-if="institution.duties_total > 0" class="text-xs text-muted-foreground tabular-nums" data-slot="institution-coverage">
+                {{
+                  $t('visak.statistics.coverage.count', {
+                    filled: String(filledDuties(institution.duties_total, institution.duties_vacant)),
+                    total: String(institution.duties_total),
+                  })
+                }}
               </span>
               <span :class="['tabular-nums', statusRoleParts[periodStates[institution.state].role].text]">
                 {{ institution.state === 'met' ? institution.meetings_count : $t(periodStates[institution.state].labelKey) }}
@@ -57,16 +104,19 @@
 </template>
 
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { useElementSize } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 
 import { statusRoleParts } from '@/Constants/statuses';
 
-import { periodStateOrder, periodStates } from './periodStates';
-import { institutionSquare, isUnstaffed } from './statisticsLayout';
-import type { StatisticsInstitution } from './types';
+import { activityStateOrder, periodStateOrder, periodStates } from './periodStates';
+import { filledDuties, institutionSquare, isUnstaffed, squarePresentation, type UnitSquareModel } from './statisticsLayout';
+import StatisticsTooltip from './StatisticsTooltip.vue';
+import type { GridColorMode, InstitutionRep, StatisticsInstitution, TooltipEntry } from './types';
 import UnitSquare from './UnitSquare.vue';
+import UnitSquarePopover from './UnitSquarePopover.vue';
 
 export interface UnitChartRow {
   key: string;
@@ -74,18 +124,21 @@ export interface UnitChartRow {
   institutions: StatisticsInstitution[];
 }
 
-/** One square per body, a row per unit: for types a unit has many of (SPK), where a grid cell can't hold them. */
-const props = defineProps<{
+/** One compact square per body, a row per unit: for types a unit has many of (SPK). */
+const props = withDefaults(defineProps<{
   rows: UnitChartRow[];
   /** The chart's accessible name. */
   label: string;
-}>();
+  colorMode?: GridColorMode;
+}>(), {
+  colorMode: 'period',
+});
 
-const LABEL = 96;
-const SQUARE = 30;
-const GAP = 4;
-const ROW_GAP = 16;
-const LABEL_BLOCK = 36;
+const LABEL = 104;
+const SQUARE = 26;
+const GAP = 3;
+const ROW_GAP = 14;
+const LABEL_BLOCK = 34;
 /** jsdom measures 0; also the narrowest phone column. */
 const MIN_WIDTH = 300;
 
@@ -94,6 +147,7 @@ const svgRef = ref<SVGSVGElement | null>(null);
 const { width: containerWidth } = useElementSize(containerRef);
 
 const stateRank = (institution: StatisticsInstitution) => periodStateOrder.indexOf(institution.state);
+const activityRank = (institution: StatisticsInstitution) => activityStateOrder.indexOf(institution.activity_status ?? 'no_activity');
 
 const layout = computed(() => {
   const width = Math.max(MIN_WIDTH, Math.floor(containerWidth.value));
@@ -103,21 +157,28 @@ const layout = computed(() => {
     .filter(row => row.institutions.length > 0)
     .map((row) => {
       const units = [...row.institutions]
-        // Bodies nobody represents close the row, so the gap reads as one block.
-        .sort((a, b) => Number(isUnstaffed(a)) - Number(isUnstaffed(b)) || stateRank(a) - stateRank(b) || b.meetings_count - a.meetings_count)
+        // Good states first in both modes; bodies nobody represents always close the row.
+        .sort((a, b) => Number(isUnstaffed(a)) - Number(isUnstaffed(b))
+          || (props.colorMode === 'status' ? activityRank(a) - activityRank(b) : stateRank(a) - stateRank(b))
+          || b.meetings_count - a.meetings_count)
         .map((institution, index) => ({
           institution,
+          square: institutionSquare(institution),
           x: LABEL + (index % perLine) * (SQUARE + GAP),
           y: Math.floor(index / perLine) * (SQUARE + GAP),
         }));
+      const height = Math.max(LABEL_BLOCK, Math.ceil(units.length / perLine) * (SQUARE + GAP) - GAP);
       const placed = {
         key: row.key,
         label: row.label,
         y,
+        height,
+        total: row.institutions.length,
+        met: row.institutions.filter(institution => institution.state === 'met').length,
         meetings: row.institutions.reduce((sum, institution) => sum + institution.meetings_count, 0),
         units,
       };
-      y += Math.max(LABEL_BLOCK, Math.ceil(units.length / perLine) * (SQUARE + GAP) - GAP) + ROW_GAP;
+      y += height + ROW_GAP;
 
       return placed;
     });
@@ -126,6 +187,93 @@ const layout = computed(() => {
 });
 
 const sortedByName = (institutions: StatisticsInstitution[]) => [...institutions].sort((a, b) => a.name.localeCompare(b.name, 'lt'));
+
+const hoveredRowKey = ref<string | null>(null);
+const hoveredUnitId = ref<string | null>(null);
+
+const tooltip = reactive<{
+  visible: boolean;
+  x: number;
+  y: number;
+  title: string;
+  subtitle?: string;
+  entries: TooltipEntry[];
+  representatives: InstitutionRep[];
+  note?: string;
+}>({ visible: false, x: 0, y: 0, title: '', entries: [], representatives: [] });
+
+const popover = reactive<{
+  open: boolean;
+  x: number;
+  y: number;
+  title: string;
+  subtitle?: string;
+  institutions: StatisticsInstitution[];
+}>({ open: false, x: 0, y: 0, title: '', institutions: [] });
+
+function populateTooltip(institution: StatisticsInstitution, square: UnitSquareModel, x: number, y: number): void {
+  const presentation = squarePresentation(square, props.colorMode);
+  tooltip.title = institution.name;
+  tooltip.subtitle = undefined;
+  tooltip.entries = [
+    { key: 'state', label: $t('visak.statistics.tooltip.status'), value: $t(presentation.labelKey), tone: presentation.role },
+    { key: 'meetings', label: $t('visak.statistics.grid.meetings'), value: institution.meetings_count },
+    ...(square.dutiesTotal > 0
+      ? [{
+          key: 'coverage',
+          label: $t('visak.statistics.tooltip.coverage'),
+          value: `${square.dutiesFilled} / ${square.dutiesTotal}`,
+          tone: square.dutiesFilled === square.dutiesTotal ? 'success' as const : 'attention' as const,
+        }]
+      : []),
+  ];
+  tooltip.representatives = square.representatives;
+  tooltip.note = square.unrepresented > 0
+    ? $t('visak.statistics.vacancy.unstaffed')
+    : $t('visak.statistics.tooltip.click_hint');
+  tooltip.x = x;
+  tooltip.y = y;
+  tooltip.visible = true;
+}
+
+function onUnitHover(event: PointerEvent, rowKey: string, institution: StatisticsInstitution, square: UnitSquareModel): void {
+  hoveredRowKey.value = rowKey;
+  hoveredUnitId.value = institution.id;
+  populateTooltip(institution, square, event.clientX, event.clientY);
+}
+
+function onUnitMove(event: PointerEvent): void {
+  tooltip.x = event.clientX;
+  tooltip.y = event.clientY;
+}
+
+function onUnitFocus(event: FocusEvent, rowKey: string, institution: StatisticsInstitution, square: UnitSquareModel): void {
+  hoveredRowKey.value = rowKey;
+  hoveredUnitId.value = institution.id;
+  const rect = (event.currentTarget as SVGGElement | null)?.getBoundingClientRect();
+  if (rect) {
+    populateTooltip(institution, square, rect.left + rect.width / 2, rect.bottom);
+  }
+}
+
+function onUnitLeave(): void {
+  hoveredRowKey.value = null;
+  hoveredUnitId.value = null;
+  tooltip.visible = false;
+}
+
+function onUnitSelect(event: MouseEvent | KeyboardEvent, rowLabel: string, institution: StatisticsInstitution, square: UnitSquareModel): void {
+  const target = event.currentTarget as SVGGElement | null;
+  const rect = target?.getBoundingClientRect();
+  const presentation = squarePresentation(square, props.colorMode);
+  popover.title = `${rowLabel} · ${institution.name}`;
+  popover.subtitle = `${$t(presentation.labelKey)} · ${$t('visak.statistics.meetings_short', { count: String(square.meetings) })}`;
+  popover.institutions = [institution];
+  popover.x = tooltip.visible ? tooltip.x : ('clientX' in event && event.clientX > 0 ? event.clientX : (rect ? rect.left + rect.width / 2 : 160));
+  popover.y = tooltip.visible ? tooltip.y : ('clientY' in event && event.clientY > 0 ? event.clientY : (rect ? rect.bottom : 160));
+  tooltip.visible = false;
+  popover.open = true;
+}
 
 defineExpose({ svg: svgRef });
 </script>

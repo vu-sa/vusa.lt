@@ -1,40 +1,56 @@
 <template>
-  <g :transform="`translate(${x}, ${y})`" :data-unit="square.key" :data-state="square.state" :data-bodies="square.bodies">
-    <title>{{ square.title }}</title>
+  <g
+    :transform="`translate(${x}, ${y})`"
+    :data-unit="square.key"
+    :data-state="colorMode === 'status' ? square.activityStatus : square.state"
+    :data-bodies="square.bodies"
+    role="button"
+    tabindex="0"
+    :aria-label="square.title"
+    :class="['cursor-pointer outline-none transition-opacity focus-visible:opacity-100', dimmed ? 'opacity-45' : 'opacity-100']"
+    @pointerenter="emit('hover', $event)"
+    @pointermove="emit('move', $event)"
+    @pointerleave="emit('leave')"
+    @focus="emit('focus', $event)"
+    @blur="emit('leave')"
+    @click="emit('select', $event)"
+    @keydown.enter.prevent="emit('select', $event)"
+    @keydown.space.prevent="emit('select', $event)"
+  >
     <!-- A second outline behind: the square sums several bodies of the type. -->
     <rect
-      v-if="square.bodies > 1"
-      x="3"
-      y="-3"
+      v-if="square.bodies > 1 && size >= 20"
+      :x="stackOffset"
+      :y="-stackOffset"
       :width="size"
       :height="size"
-      rx="3"
+      :rx="radius"
       stroke-width="1"
-      :class="[periodStates[square.state].squareClass, 'opacity-70']"
+      :class="[presentation.squareClass, 'opacity-70']"
       data-stacked
     />
     <rect
       :width="size"
       :height="size"
-      rx="3"
-      :stroke-width="unstaffed ? 2 : 1"
-      :stroke-dasharray="unstaffed ? '4 3' : undefined"
-      :class="unstaffed ? periodStates[square.state].unstaffedClass : periodStates[square.state].squareClass"
+      :rx="radius"
+      :stroke-width="active ? 1.75 : (unstaffed ? 1.5 : 1)"
+      :stroke-dasharray="unstaffed ? dashPattern : undefined"
+      :class="active || unstaffed ? presentation.unstaffedClass : presentation.squareClass"
       :data-unstaffed="unstaffed || undefined"
     />
     <path
       v-if="!unstaffed && (square.unrepresented > 0 || square.vacantSeats)"
-      :d="`M ${size - 9} 0 H ${size - 3} Q ${size} 0 ${size} 3 V 9 Z`"
+      :d="`M ${size - cornerSize} 0 H ${size - radius} Q ${size} 0 ${size} ${radius} V ${cornerSize} Z`"
       class="fill-status-danger"
       data-vacancy-mark
     />
     <text
-      v-if="figure !== null"
+      v-if="showFigure && figure !== null"
       :x="size / 2"
       :y="size / 2"
       dominant-baseline="central"
       text-anchor="middle"
-      :class="[size >= 32 ? 'text-[13px]' : 'text-[12px]', 'font-semibold tabular-nums', periodStates[square.state].inkClass]"
+      :class="[size >= 30 ? 'text-[12px]' : 'text-[11px]', 'font-semibold tabular-nums', presentation.inkClass]"
     >
       {{ figure }}
     </text>
@@ -44,16 +60,35 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { periodStates } from './periodStates';
-import { squareFigure, type UnitSquareModel } from './statisticsLayout';
+import { squareFigure, squarePresentation, type UnitSquareModel } from './statisticsLayout';
+import type { GridColorMode } from './types';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   square: UnitSquareModel;
   x: number;
   y: number;
   size: number;
+  colorMode?: GridColorMode;
+  active?: boolean;
+  dimmed?: boolean;
+}>(), {
+  colorMode: 'period',
+});
+
+const emit = defineEmits<{
+  hover: [event: PointerEvent];
+  move: [event: PointerEvent];
+  leave: [];
+  focus: [event: FocusEvent];
+  select: [event: MouseEvent | KeyboardEvent];
 }>();
 
 const unstaffed = computed(() => props.square.unrepresented === props.square.bodies);
 const figure = computed(() => squareFigure(props.square));
+const showFigure = computed(() => props.size >= 20);
+const presentation = computed(() => squarePresentation(props.square, props.colorMode));
+const radius = computed(() => (props.size >= 20 ? 3 : 2));
+const stackOffset = computed(() => (props.size >= 30 ? 3 : 2.5));
+const cornerSize = computed(() => (props.size >= 30 ? 8 : (props.size >= 20 ? 7 : 4.5)));
+const dashPattern = computed(() => (props.size >= 20 ? '4 2.5' : '2.5 1.5'));
 </script>

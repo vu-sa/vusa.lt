@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 
 import InstitutionUnitChart from '../InstitutionUnitChart.vue';
+import SegmentedBarChart from '../SegmentedBarChart.vue';
 import StatisticsFilterBar from '../StatisticsFilterBar.vue';
 import TenantTypeGrid from '../TenantTypeGrid.vue';
 import { splitColumns } from '../statisticsLayout';
@@ -15,22 +16,40 @@ const types: StatisticsType[] = [
   { id: 40, title: 'Rinkimų komisija', per_body: false },
 ];
 
-const institution = (id: string, typeId: number | null, state: StatisticsInstitution['state'], meetings: number, vacant = 0, duties = 2): StatisticsInstitution => ({
+const institution = (
+  id: string,
+  typeId: number | null,
+  state: StatisticsInstitution['state'],
+  meetings: number,
+  vacant = 0,
+  duties = 2,
+  activityStatus: StatisticsInstitution['activity_status'] = 'current',
+): StatisticsInstitution => ({
   id,
   name: `Institucija ${id}`,
   type_id: typeId,
   state,
+  activity_status: activityStatus,
   meetings_count: meetings,
   active_representatives: 1,
+  representatives: [{ id: `rep-${id}`, name: `Atstovas ${id}`, profile_photo_path: null }],
   duties_total: duties,
   duties_vacant: vacant,
 });
 
-const representatives = { total: 10, active_last_30_days: 6, active_last_7_days: 2, never_logged_in: 1 };
+const representatives = {
+  total: 10,
+  active_last_30_days: 6,
+  active_last_7_days: 2,
+  active_8_to_30_days: 4,
+  inactive_over_30_days: 3,
+  never_logged_in: 1,
+};
 
 const tenant = (id: number, shortname: string, institutions: StatisticsInstitution[]): StatisticsTenant => ({
   id,
   shortname,
+  meetings_count: institutions.reduce((sum, body) => sum + body.meetings_count, 0),
   cells: [],
   representatives,
   duties_total: institutions.reduce((sum, body) => sum + body.duties_total, 0),
@@ -54,14 +73,16 @@ const tenants: StatisticsTenant[] = [
   ]),
 ];
 
-const totals = { meetings_count: 7, duties_total: 15, duties_vacant: 3, representatives: { ...representatives, total: 18 } };
+const totals = { meetings_count: 9, duties_total: 15, duties_vacant: 3, representatives: { ...representatives, total: 18 } };
 
 describe('splitColumns', () => {
-  it('draws per-body types apart, sums the rest into the grid and drops types nobody has', () => {
-    const { single, multi } = splitColumns(types, tenants, 'Kitos');
+  it('separates per-body types for their own chart while keeping them at the end of grid columns and dropping unused types', () => {
+    const { single, multi, grid } = splitColumns(types, tenants, 'Kitos');
 
     expect(single.map(column => column.id)).toEqual([22, 30, null]);
     expect(multi.map(column => column.id)).toEqual([13]);
+    expect(grid.map(column => column.id)).toEqual([22, 30, null, 13]);
+    expect(grid[3]?.perBody).toBe(true);
   });
 });
 
@@ -74,10 +95,10 @@ describe('unitLabel', () => {
 
 describe('TenantTypeGrid', () => {
   const mountGrid = () => mount(TenantTypeGrid, {
-    props: { columns: splitColumns(types, tenants, 'Kitos').single, tenants, totals, label: 'Grid' },
+    props: { columns: splitColumns(types, tenants, 'Kitos').grid, tenants, totals, label: 'Grid' },
   });
 
-  it('puts a square per unit and type, with a dot where the unit has none and per-body types left out', () => {
+  it('puts a square per unit and type including SPK separated by a hairline, with a dot where the unit has none', () => {
     const wrapper = mountGrid();
     const chgf = wrapper.get('[data-tenant="1"]');
 
@@ -87,7 +108,8 @@ describe('TenantTypeGrid', () => {
     expect(chgf.find('[data-unit="1-30"] [data-vacancy-mark]').exists()).toBe(true);
     expect(chgf.findAll('[data-missing]')).toHaveLength(1);
     expect(wrapper.get('[data-unit="2-30"]').find('text').exists()).toBe(false);
-    expect(wrapper.find('[data-unit="1-13"]').exists()).toBe(false);
+    expect(wrapper.find('[data-unit="1-13"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="grid-multi-separator"]').exists()).toBe(true);
   });
 
   it('sums several bodies of a type into one stacked square, marked when one of them has no reps', () => {
@@ -101,16 +123,90 @@ describe('TenantTypeGrid', () => {
     expect(square.find('rect[data-unstaffed]').exists()).toBe(false);
   });
 
-  it('counts every body of the unit in its meetings, and totals from the payload', () => {
+  it('highlights the row and column on hover with rep avatars, avoids native title, and pins popover on click', async () => {
+    const wrapper = mountGrid();
+    const square = wrapper.get('[data-unit="1-13"]');
+
+    expect(square.find('title').exists()).toBe(false);
+
+    await square.trigger('pointerenter', { clientX: 100, clientY: 120 });
+    expect(wrapper.find('[data-slot="grid-row-highlight"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="grid-column-highlight"]').exists()).toBe(true);
+    expect(document.body.querySelector('[data-slot="tooltip-representatives"]')?.textContent).toContain('Atstovas spk-1');
+
+    await square.trigger('click');
+    const popover = document.body.querySelector('[data-slot="unit-square-popover"]');
+    expect(popover?.textContent).toContain('Institucija spk-1');
+    expect(popover?.textContent).toContain('Institucija spk-2');
+    expect(popover?.textContent).toContain('Atstovas spk-1');
+
+    wrapper.unmount();
+  });
+
+  it('supports expanded 2-row micro-squares (expanding column span above 4 bodies) and status coloring', () => {
+    const manyBodies = Array.from({ length: 6 }, (_, i) => institution(`spk-${i}`, 13, 'met', i + 1, 0, 2, i === 0 ? 'overdue' : 'current'));
+    const expandedTenants = [tenant(1, 'VU SA CHGF', manyBodies)];
+    const cols = splitColumns(types, expandedTenants, 'Kitos').grid;
+
+    const summed = mount(TenantTypeGrid, { props: { columns: cols, tenants: expandedTenants, totals, label: 'Grid', viewMode: 'summed', colorMode: 'status' } });
+    const expanded = mount(TenantTypeGrid, { props: { columns: cols, tenants: expandedTenants, totals, label: 'Grid', viewMode: 'expanded', colorMode: 'status' } });
+
+    expect(summed.get('[data-unit="1-13"]').attributes('data-state')).toBe('overdue');
+    const expandedUnits = expanded.findAll('[data-tenant="1"] [data-unit]');
+    expect(expandedUnits).toHaveLength(6);
+    // Good states (current) come first in status mode, matching period mode ordering.
+    expect(expandedUnits[0]?.attributes('data-state')).toBe('current');
+    expect(expandedUnits[expandedUnits.length - 1]?.attributes('data-state')).toBe('overdue');
+    expect(Number(expanded.get('svg').attributes('width'))).toBeGreaterThan(Number(summed.get('svg').attributes('width')));
+  });
+
+  it('shows filled seat coverage and active rep meters instead of duplicate unrepresented and vacant columns', () => {
     const wrapper = mountGrid();
 
     expect(wrapper.get('[data-tenant="1"] [data-figure="meetings"]').text()).toBe('5');
-    expect(wrapper.get('[data-tenant="1"] [data-figure="unrepresented"]').text()).toBe('1 / 4');
-    expect(wrapper.get('[data-tenant="1"] [data-figure="vacant"]').text()).toBe('3 / 9');
-    expect(wrapper.get('[data-total-figure="unrepresented"]').text()).toBe('2 / 9');
-    expect(wrapper.get('[data-column-total="22"]').text()).toBe('1/2');
+    expect(wrapper.get('[data-tenant="1"] [data-figure="coverage"]').text()).toBe('6 / 9');
+    expect(wrapper.find('[data-tenant="1"] [data-meter="coverage"]').exists()).toBe(true);
+    expect(wrapper.find('[data-tenant="1"] [data-meter="active"]').exists()).toBe(true);
+    expect(wrapper.find('[data-figure="unrepresented"]').exists()).toBe(false);
+    expect(wrapper.find('[data-figure="vacant"]').exists()).toBe(false);
+    expect(wrapper.get('[data-column-total="22"]').text()).toBe('1/3');
     expect(wrapper.get('[data-column-total="30"]').text()).toBe('1/2');
+    expect(wrapper.get('[data-column-total="13"]').text()).toBe('2/3');
+    expect(wrapper.get('[data-total-figure="coverage"]').text()).toBe('12 / 15');
     expect(wrapper.get('[data-total-figure="active"]').text()).toBe('6 / 18');
+  });
+
+  it('renders short_name horizontally (unrotated) while rotating full titles and keeping full titles in tooltips/popovers', async () => {
+    const shortTypes: StatisticsType[] = [
+      { id: 13, title: 'Studijų programos komitetas', short_name: 'SPK', per_body: true },
+      { id: 22, title: 'Dekanatas', short_name: null, per_body: false },
+      { id: 30, title: 'Fakulteto taryba', short_name: 'Taryba', per_body: false },
+    ];
+    const wrapper = mount(TenantTypeGrid, {
+      props: { columns: splitColumns(shortTypes, tenants, 'Kitos').grid, tenants, totals, label: 'Grid' },
+    });
+
+    const spkHeading = wrapper.get('[data-column-heading="13"]');
+    const tarybaHeading = wrapper.get('[data-column-heading="30"]');
+    const otherHeading = wrapper.get('[data-column-heading="other"]');
+    const dekanatasHeading = wrapper.get('[data-column-heading="22"]');
+
+    expect(spkHeading.text()).toBe('SPK');
+    expect(spkHeading.attributes('transform')).toBeUndefined();
+    expect(tarybaHeading.text()).toBe('Taryba');
+    expect(tarybaHeading.attributes('transform')).toBeUndefined();
+    expect(otherHeading.text()).toBe('Kitos');
+    expect(otherHeading.attributes('transform')).toBeUndefined();
+    expect(dekanatasHeading.text()).toBe('Dekanatas');
+    expect(dekanatasHeading.attributes('transform')).toContain('rotate(-40');
+
+    await wrapper.get('[data-unit="1-13"]').trigger('pointerenter', { clientX: 100, clientY: 120 });
+    expect(document.body.querySelector('[data-slot="statistics-tooltip"]')?.textContent).toContain('Studijų programos komitetas');
+
+    await wrapper.get('[data-unit="1-13"]').trigger('click');
+    expect(document.body.querySelector('[data-slot="unit-square-popover"]')?.textContent).toContain('Studijų programos komitetas');
+
+    wrapper.unmount();
   });
 });
 
@@ -130,12 +226,47 @@ describe('InstitutionUnitChart', () => {
     expect(wrapper.get('[data-unit="a"] rect').attributes('data-unstaffed')).toBe('true');
   });
 
-  it('lists every name outside the SVG, so nothing depends on hover', () => {
+  it('lists every name outside the SVG as links and opens a popover when a square is clicked', async () => {
     const wrapper = mount(InstitutionUnitChart, { props: { rows, label: 'SPK' } });
 
     const names = wrapper.get('[data-slot="unit-chart-names"]');
     expect(names.findAll('li')).toHaveLength(4);
-    expect(names.findAll('[data-slot="institution-vacancies"]')).toHaveLength(2);
+    expect(names.findAll('[data-slot="institution-coverage"]')).toHaveLength(3);
+
+    await wrapper.get('[data-unit="b"]').trigger('click');
+    const popover = document.body.querySelector('[data-slot="unit-square-popover"]');
+    expect(popover?.textContent).toContain('Institucija b');
+
+    wrapper.unmount();
+  });
+});
+
+describe('SegmentedBarChart', () => {
+  it('renders tinted segments, inline legend, totals row, and tooltip on row focus', async () => {
+    const wrapper = mount(SegmentedBarChart, {
+      props: {
+        label: 'Test bars',
+        series: [
+          { key: 'a', label: 'A series', tone: 'success' },
+          { key: 'b', label: 'B series', tone: 'attention' },
+        ],
+        rows: [
+          { key: 'r1', label: 'Row 1', values: { a: 6, b: 4 } },
+          { key: 'r2', label: 'Row 2', values: { a: 2, b: 0 } },
+        ],
+        totals: { key: 'total', label: 'Total', values: { a: 8, b: 4 } },
+      },
+    });
+
+    expect(wrapper.find('[data-slot="chart-legend"]').exists()).toBe(true);
+    expect(wrapper.findAll('[data-bar-row]')).toHaveLength(2);
+    expect(wrapper.find('[data-slot="segmented-bar-totals"]').exists()).toBe(true);
+    expect(wrapper.get('[data-bar-row="r1"]').findAll('[data-segment]')).toHaveLength(2);
+
+    await wrapper.get('[data-bar-row="r1"]').trigger('pointerenter', { clientX: 50, clientY: 60 });
+    expect(document.body.querySelector('[data-slot="statistics-tooltip"]')?.textContent).toContain('Row 1');
+
+    wrapper.unmount();
   });
 });
 

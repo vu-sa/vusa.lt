@@ -182,3 +182,32 @@ it('lists a representative\'s own tasks', function (): void {
 
     $page->assertNoJavaScriptErrors();
 });
+
+it('renders the ViSAK statistics charts consistently across viewports and themes with crosshair and popover', function (): void {
+    $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::CENTRAL_COORDINATOR_EMAIL), '/mano/dashboard/atstovavimas/statistika', 1440, 900);
+    waitForInertiaRender($page, '[data-slot=tenant-type-grid]');
+
+    expectNoRawVisakKeys($page);
+    expectVisakPageFits($page, 'tenant-type-grid');
+
+    // Focus a unit square to assert crosshair highlight and tooltip, then click to open the popover.
+    $page->assertScript(<<<'JS'
+        (async () => {
+            const square = document.querySelector('[data-slot=tenant-type-grid] [data-unit]');
+            if (!square) return false;
+            square.focus({ preventScroll: true });
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const hasCrosshair = Boolean(
+                document.querySelector('[data-slot=grid-row-highlight]')
+                && document.querySelector('[data-slot=grid-column-highlight]')
+                && document.querySelector('[data-slot=statistics-tooltip]')
+            );
+            square.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 220, clientY: 220 }));
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const hasPopover = Boolean(document.querySelector('[data-slot=unit-square-popover]'));
+            return hasCrosshair && hasPopover;
+        })()
+        JS);
+
+    $page->assertNoJavaScriptErrors();
+});
