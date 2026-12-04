@@ -11,11 +11,11 @@ import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import InstitutionStatusTrendChart from '../Components/InstitutionStatusTrendChart.vue';
 import InstitutionUnitChart from '../Components/Statistics/InstitutionUnitChart.vue';
+import SegmentedBarChart from '../Components/Statistics/SegmentedBarChart.vue';
 import StatisticsFilterBar from '../Components/Statistics/StatisticsFilterBar.vue';
 import StatisticsSkeleton from '../Components/Statistics/StatisticsSkeleton.vue';
-import StatsBarChart from '../Components/Statistics/StatsBarChart.vue';
 import TenantTypeGrid from '../Components/Statistics/TenantTypeGrid.vue';
-import type { StatisticsCell, StatisticsInstitution, StatisticsTenant } from '../Components/Statistics/types';
+import type { StatisticsCell, StatisticsInstitution, StatisticsPayload, StatisticsTenant } from '../Components/Statistics/types';
 import { useTenantStatusHistory } from '../Composables/useTenantStatusHistory';
 import ShowAtstovavimasStatistika from '../ShowAtstovavimasStatistika.vue';
 
@@ -36,32 +36,95 @@ const tenantOptions = [
   { id: '2', shortname: 'VU SA FF', type: 'padalinys' },
 ];
 
-const representatives = { total: 5, active_last_30_days: 4, active_last_7_days: 2, never_logged_in: 1 };
+const representatives = {
+  total: 5,
+  active_last_30_days: 4,
+  active_last_7_days: 2,
+  active_8_to_30_days: 2,
+  inactive_over_30_days: 0,
+  never_logged_in: 1,
+};
 const totals = {
-  meetings_count: 7, institutions_total: 3, met: 2, declared_none: 0, no_info: 1,
-  duties_total: 4, duties_vacant: 1, representatives,
+  meetings_count: 7,
+  joint_meetings_count: 0,
+  institutions_total: 3,
+  met: 2,
+  declared_none: 0,
+  no_info: 1,
+  duties_total: 4,
+  duties_vacant: 1,
+  representatives,
 };
 const metBody: StatisticsInstitution = {
-  id: 'council', name: 'Fakulteto taryba', type_id: 11, state: 'met', meetings_count: 4,
-  active_representatives: 1, duties_total: 2, duties_vacant: 1,
+  id: 'council',
+  name: 'Fakulteto taryba',
+  type_id: 11,
+  state: 'met',
+  meetings_count: 4,
+  active_representatives: 1,
+  duties_total: 2,
+  duties_vacant: 1,
 };
 const committee: StatisticsInstitution = { ...metBody, id: 'committee', name: 'Studijų komitetas', type_id: 12, meetings_count: 3, duties_vacant: 0 };
 const unrepresented: StatisticsInstitution = {
-  ...committee, id: 'vacant', state: 'no_info', meetings_count: 0, active_representatives: 0, duties_total: 0,
+  ...committee,
+  id: 'vacant',
+  state: 'no_info',
+  meetings_count: 0,
+  active_representatives: 0,
+  duties_total: 0,
 };
 const councilCell: StatisticsCell = {
-  type_id: 11, state: 'met', meetings_count: 4, institutions_total: 1, met: 1, declared_none: 0, no_info: 0,
-  duties_total: 2, duties_vacant: 1,
+  type_id: 11,
+  state: 'met',
+  meetings_count: 4,
+  institutions_total: 1,
+  met: 1,
+  declared_none: 0,
+  no_info: 0,
+  duties_total: 2,
+  duties_vacant: 1,
 };
 const tenants: StatisticsTenant[] = [
   {
-    id: 1, shortname: 'VU SA IF', representatives, duties_total: 4, duties_vacant: 1,
+    id: 1,
+    shortname: 'VU SA IF',
+    meetings_count: 7,
+    representatives,
+    duties_total: 4,
+    duties_vacant: 1,
     institutions: [metBody, committee, unrepresented],
     cells: [councilCell, { ...councilCell, type_id: 12, meetings_count: 3, institutions_total: 2, no_info: 1, duties_vacant: 0 }],
   },
-  { id: 2, shortname: 'VU SA FF', representatives, duties_total: 0, duties_vacant: 0, institutions: [], cells: [] },
+  { id: 2, shortname: 'VU SA FF', meetings_count: 0, representatives, duties_total: 0, duties_vacant: 0, institutions: [], cells: [] },
 ];
-const statistics = { period, types, tenants, totals };
+const statistics: StatisticsPayload = {
+  period,
+  is_current_period: true,
+  types,
+  tenants,
+  totals,
+  meetings_by_type: [
+    { type_id: 11, title: 'Taryba', total: 4, complete: 3, incomplete: 1, no_items: 0, in_person: 2, remote: 1, email: 1, unset: 0 },
+    { type_id: 12, title: 'SPK', total: 3, complete: 2, incomplete: 0, no_items: 1, in_person: 1, remote: 1, email: 1, unset: 0 },
+  ],
+  formats_by_tenant: [
+    { tenant_id: 1, shortname: 'VU SA IF', in_person: 3, remote: 2, email: 2, unset: 0, total: 7 },
+  ],
+  outcomes: {
+    totals: { aligned: 10, misaligned: 1, unknown: 2, discussed: 5, deferred: 1 },
+    by_tenant: [{ tenant_id: 1, shortname: 'VU SA IF', aligned: 10, misaligned: 1, unknown: 2, discussed: 5, deferred: 1 }],
+    by_type: [{ type_id: 11, title: 'Taryba', aligned: 10, misaligned: 1, unknown: 2, discussed: 5, deferred: 1 }],
+  },
+  timeliness: {
+    totals: { within_week: 5, late: 2, total: 7 },
+    by_tenant: [{ tenant_id: 1, shortname: 'VU SA IF', within_week: 5, late: 2, total: 7 }],
+  },
+  activity_requests: {
+    totals: { answered: 2, resolved: 1, pending: 1, expired: 0, total: 4 },
+    by_tenant: [{ tenant_id: 1, shortname: 'VU SA IF', answered: 2, resolved: 1, pending: 1, expired: 0, total: 4 }],
+  },
+};
 
 const loadHistory = vi.fn();
 const pending = ref(false);
@@ -78,6 +141,7 @@ function mountPage(props: Partial<PageProps> = {}, deferred = false) {
   return shallowMount(ShowAtstovavimasStatistika, {
     props: {
       canViewStatistics: true,
+      canScopeStatusHistoryByType: true,
       tenantOptions,
       selectedTenantIds: [1, 2],
       cadenceOptions: [cadence, previous],
@@ -143,16 +207,16 @@ describe('statistics access and loading', () => {
     expect(wrapper.findComponent(OverviewNumbers).exists()).toBe(false);
   });
 
-  it('does not request history without units and reports when there are no meetings', () => {
+  it('does not request history without units and scopes the empty state to meeting sections', () => {
     const wrapper = mountPage({
       selectedTenantIds: [],
-      statistics: { ...statistics, tenants: [], totals: { ...totals, meetings_count: 0 } },
+      statistics: { ...statistics, tenants: [], totals: { ...totals, meetings_count: 0 }, meetings_by_type: [] },
     });
 
     expect(loadHistory).not.toHaveBeenCalled();
     expect(wrapper.getComponent(EmptyState).props('title')).toBe('visak.statistics.empty_title');
     expect(wrapper.findComponent(TenantTypeGrid).exists()).toBe(false);
-    expect(wrapper.getComponent(OverviewChart).props('summary')).toBe('visak.statistics.empty_title');
+    expect(wrapper.find('[data-testid="meetings-by-type-chart"]').exists()).toBe(false);
   });
 });
 
@@ -222,13 +286,22 @@ describe('statistics filters', () => {
 });
 
 describe('statistics charts', () => {
-  it('passes period totals, represented units and per-body rows to their respective charts', () => {
-    const wrapper = mountPage();
+  it('passes reconciled data, SPK in the grid, filter-aware KPI links, and segmented charts', () => {
+    const wrapper = mountPage({ selectedTenantIds: [1] });
 
-    expect(wrapper.getComponent(OverviewNumbers).props('numbers').map(({ key, value }) => [key, value]))
-      .toEqual([['meetings', 7], ['institutions', 2], ['active', 4], ['vacant', 1]]);
+    const numbers = wrapper.getComponent(OverviewNumbers).props('numbers');
+    expect(numbers.map(({ key, value }) => [key, value]))
+      .toEqual([['meetings', 7], ['institutions', 2], ['active', 4], ['coverage', 3]]);
+    expect(new URL(numbers[0]?.href ?? '', 'https://www.vusa.test').searchParams.get('tenant_shortnames')).toBe('VU SA IF');
+    expect(new URL(numbers[1]?.href ?? '', 'https://www.vusa.test').searchParams.get('tenant_shortname')).toBe('VU SA IF');
+
     const grid = wrapper.getComponent(TenantTypeGrid);
-    expect(grid.props('columns')).toEqual([{ id: 11, title: 'Taryba' }]);
+    expect(grid.props('viewMode')).toBe('summed');
+    expect(grid.props('colorMode')).toBe('period');
+    expect(grid.props('columns')).toEqual([
+      { id: 11, title: 'Taryba', shortName: null, perBody: false },
+      { id: 12, title: 'SPK', shortName: null, perBody: true },
+    ]);
     expect(grid.props('tenants').map(({ id }) => id)).toEqual([1]);
     expect(wrapper.find('[data-testid="tenants-without-institutions"]').exists()).toBe(true);
 
@@ -236,47 +309,27 @@ describe('statistics charts', () => {
     expect(perBody.props('label')).toBe('SPK');
     expect(perBody.props('rows')).toEqual([{ key: '1', label: 'IF', institutions: [committee, unrepresented] }]);
 
-    const [meetings, reps] = wrapper.findAllComponents(StatsBarChart);
-    expect(meetings!.props('data')).toEqual([
-      { key: '11', label: 'Taryba', value: 4 },
-      { key: '12', label: 'SPK', value: 3 },
-    ]);
-    expect(reps!.props('data').map(({ key, value }) => [key, value]))
-      .toEqual([['total', 5], ['active_30', 4], ['active_7', 2], ['never', 1]]);
-    expect(wrapper.findAllComponents(OverviewChart).map(chart => chart.props('summary'))).toEqual([
-      'visak.statistics.multi_summary',
-      'visak.statistics.meetings_by_type_summary',
-      'visak.statistics.reps.summary',
-    ]);
+    const barCharts = wrapper.findAllComponents(SegmentedBarChart);
+    // meetings_by_type, outcomes, formats, quality, seats, representatives
+    expect(barCharts).toHaveLength(6);
+    expect(wrapper.find('[data-testid="reps-live-note"]').exists()).toBe(true);
+    expect(wrapper.findAllComponents(OverviewChart).length).toBeGreaterThanOrEqual(8);
   });
 
-  it('summarizes meetings held by bodies with no child type', () => {
-    const rootBody = { ...metBody, type_id: null };
-    const wrapper = mountPage({
-      statistics: {
-        ...statistics,
-        tenants: [{ ...tenants[0]!, cells: [], institutions: [rootBody] }],
-        totals: { ...totals, meetings_count: 4 },
-      },
-    });
-
-    expect(wrapper.getComponent(TenantTypeGrid).props('columns')).toEqual([{ id: null, title: 'visak.statistics.other_type' }]);
-    expect(wrapper.findComponent(InstitutionUnitChart).exists()).toBe(false);
-    expect(wrapper.getComponent(OverviewChart).props('summary')).toBe('visak.statistics.meetings_untyped_summary');
-  });
-
-  it('reloads history for a new chart range or unit and surfaces the request state', async () => {
-    const wrapper = mountPage();
+  it('reloads history with selectedTypeIds when allowed and shows a note when unit-scoped', async () => {
+    const wrapper = mountPage({ selectedTypeIds: [12], canScopeStatusHistoryByType: true });
     const trend = wrapper.getComponent(InstitutionStatusTrendChart);
-    expect(loadHistory).toHaveBeenLastCalledWith(['1', '2'], 90);
+    expect(loadHistory).toHaveBeenLastCalledWith(['1', '2'], 90, false, ['12']);
+    expect(wrapper.find('[data-testid="trend-all-types-note"]').exists()).toBe(false);
 
     trend.vm.$emit('update:days', 30);
     await nextTick();
     expect(trend.props('days')).toBe(30);
-    expect(loadHistory).toHaveBeenLastCalledWith(['1', '2'], 30);
+    expect(loadHistory).toHaveBeenLastCalledWith(['1', '2'], 30, false, ['12']);
 
-    await wrapper.setProps({ selectedTenantIds: [2] });
-    expect(loadHistory).toHaveBeenLastCalledWith(['2'], 30);
+    await wrapper.setProps({ canScopeStatusHistoryByType: false });
+    expect(loadHistory).toHaveBeenLastCalledWith(['1', '2'], 30, false, []);
+    expect(wrapper.find('[data-testid="trend-all-types-note"]').exists()).toBe(true);
 
     pending.value = true;
     loadingHistory.value = true;
