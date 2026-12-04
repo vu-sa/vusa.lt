@@ -151,9 +151,6 @@ class AtstovavimasDashboardController extends AdminController
             'period' => fn () => TenantStatisticsPresenter::period(...$period()),
             'canViewStatistics' => $canViewStatistics,
             'canScopeStatusHistoryByType' => $settings->canScopeByInstitutionType($actor),
-            'statistics' => Inertia::defer(fn () => $canViewStatistics
-                ? TenantStatisticsPresenter::page($actor, $selected, ...$period(), typeIds: $request->typeIds())
-                : null),
         ]);
     }
 

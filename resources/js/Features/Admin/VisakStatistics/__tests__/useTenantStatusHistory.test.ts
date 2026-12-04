@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref, type Ref } from 'vue';
 
 import { useTenantStatusHistory } from '../useTenantStatusHistory';
-import type { InstitutionStatusHistory } from '../../types';
+import type { InstitutionStatusHistory } from '../types';
 
 const data = ref<InstitutionStatusHistory | null>(null);
 const isFetching = ref(false);

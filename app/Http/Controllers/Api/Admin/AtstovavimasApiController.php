@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Actions\ActivityRequests\GetOpenActivityRequestSpans;
+use App\Actions\Visak\GetTenantMeetingStatistics;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\AtstovavimasGanttMembersRequest;
 use App\Http\Requests\Api\Admin\AtstovavimasGanttRequest;
@@ -12,15 +13,19 @@ use App\Http\Requests\Api\Admin\AtstovavimasMeetingsRequest;
 use App\Http\Requests\Api\Admin\AtstovavimasStatusHistoryRequest;
 use App\Http\Requests\Api\Admin\AtstovavimasTenantRequest;
 use App\Http\Requests\Api\Admin\RepresentativeMeetingsRequest;
+use App\Http\Requests\Api\Admin\VisakStatisticsRequest;
+use App\Models\Meeting;
 use App\Models\User;
 use App\Services\AtstovavimasDashboardService;
 use App\Services\InstitutionStatusSnapshotService;
 use App\Services\RepMetricReportService;
 use App\Services\RepStatisticsCache;
+use App\Services\Visak\TenantStatisticsPresenter;
 use App\Settings\AtstovavimasSettings;
 use Carbon\Carbon;
 use Closure;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Collection;
 
 class AtstovavimasApiController extends ApiController
@@ -29,6 +34,23 @@ class AtstovavimasApiController extends ApiController
         private readonly AtstovavimasDashboardService $dashboardService,
         private readonly AtstovavimasSettings $settings,
     ) {}
+
+    #[Authorize('viewAny', Meeting::class)]
+    public function statistics(VisakStatisticsRequest $request, string $group): JsonResponse
+    {
+        $tenantIds = $request->authorizedTenantIds($this->settings);
+        ['cadence' => $cadence, 'from' => $from, 'to' => $to] = $request->period();
+        $statistics = GetTenantMeetingStatistics::execute($this->requireAuth($request), $tenantIds, $from, $to, $request->typeIds(), $group);
+
+        $data = match ($group) {
+            'overview' => TenantStatisticsPresenter::overview($statistics),
+            'coverage' => TenantStatisticsPresenter::coverage($statistics),
+            'meetings' => TenantStatisticsPresenter::meetings($statistics),
+        };
+
+        return $this->jsonSuccess(['period' => TenantStatisticsPresenter::period($cadence, $from, $to), ...$data])
+            ->header('Cache-Control', 'private, no-store');
+    }
 
     public function timeline(AtstovavimasInstitutionScopeRequest $request): JsonResponse
     {

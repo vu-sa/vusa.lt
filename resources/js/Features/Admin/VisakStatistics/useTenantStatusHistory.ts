@@ -3,7 +3,7 @@ import { tryOnScopeDispose } from '@vueuse/core';
 
 import { useApi } from '@/Composables/useApi';
 
-import type { InstitutionStatusHistory } from '../types';
+import type { InstitutionStatusHistory } from './types';
 
 const POLL_BASE_MS = 5000;
 const POLL_MAX_MS = 60000;

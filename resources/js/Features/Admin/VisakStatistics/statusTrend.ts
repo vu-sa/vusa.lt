@@ -1,4 +1,4 @@
-import type { InstitutionStatusHistoryPoint } from '../types';
+import type { InstitutionStatusHistoryPoint } from './types';
 
 export interface StatusTrendSummary {
   direction: 'down' | 'up' | 'flat';
@@ -8,12 +8,14 @@ export interface StatusTrendSummary {
 
 /** First vs last day of overdue institutions; null when there is no history to compare. */
 export function summarizeStatusTrend(points: readonly InstitutionStatusHistoryPoint[]): StatusTrendSummary | null {
-  if (points.length === 0) {
+  const first = points[0];
+  const last = points.at(-1);
+  if (!first || !last) {
     return null;
   }
 
-  const from = points[0].overdue;
-  const to = points[points.length - 1].overdue;
+  const from = first.overdue;
+  const to = last.overdue;
 
   return { direction: to < from ? 'down' : to > from ? 'up' : 'flat', from, to };
 }

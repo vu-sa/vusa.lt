@@ -1,0 +1,18 @@
+<template>
+  <div v-if="failed" class="flex flex-wrap items-center gap-3 py-4">
+    <p role="alert" class="text-sm text-status-danger">
+      {{ $t('common.request_failed') }}
+    </p>
+    <Button variant="outline" voice="sentence" @click="$emit('retry')">
+      {{ $t('visak.gantt.retry') }}
+    </Button>
+  </div>
+  <div v-else class="min-h-32 animate-pulse bg-muted" role="status" :aria-label="$t('Įkeliama...')" />
+</template>
+
+<script setup lang="ts">
+import { Button } from '@/Components/ui/button';
+
+defineProps<{ failed: boolean }>();
+defineEmits<{ retry: [] }>();
+</script>

@@ -11,21 +11,24 @@ import OverviewChapterNav from '@/Components/Patterns/OverviewChapterNav.vue';
 import RepresentativeShareBar from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
-import InstitutionStatusTrendChart from '../Components/InstitutionStatusTrendChart.vue';
-import DonutShareChart from '../Components/Statistics/DonutShareChart.vue';
-import InstitutionUnitChart from '../Components/Statistics/InstitutionUnitChart.vue';
-import LollipopRateChart from '../Components/Statistics/LollipopRateChart.vue';
-import SegmentedBarChart from '../Components/Statistics/SegmentedBarChart.vue';
-import StatisticsFilterBar from '../Components/Statistics/StatisticsFilterBar.vue';
-import StatisticsPanel from '../Components/Statistics/StatisticsPanel.vue';
-import StatisticsSkeleton from '../Components/Statistics/StatisticsSkeleton.vue';
-import TenantTypeGrid from '../Components/Statistics/TenantTypeGrid.vue';
-import type { StatisticsCell, StatisticsInstitution, StatisticsPayload, StatisticsTenant } from '../Components/Statistics/types';
-import VerticalColumnChart from '../Components/Statistics/VerticalColumnChart.vue';
-import { useTenantStatusHistory } from '../Composables/useTenantStatusHistory';
+import InstitutionStatusTrendChart from '@/Features/Admin/VisakStatistics/InstitutionStatusTrendChart.vue';
+import DonutShareChart from '@/Features/Admin/VisakStatistics/DonutShareChart.vue';
+import InstitutionUnitChart from '@/Features/Admin/VisakStatistics/InstitutionUnitChart.vue';
+import LollipopRateChart from '@/Features/Admin/VisakStatistics/LollipopRateChart.vue';
+import SegmentedBarChart from '@/Features/Admin/VisakStatistics/SegmentedBarChart.vue';
+import StatisticsFilterBar from '@/Features/Admin/VisakStatistics/StatisticsFilterBar.vue';
+import StatisticsPanel from '@/Features/Admin/VisakStatistics/StatisticsPanel.vue';
+import StatisticsLoadState from '@/Features/Admin/VisakStatistics/StatisticsLoadState.vue';
+import TenantTypeGrid from '@/Features/Admin/VisakStatistics/TenantTypeGrid.vue';
+import type { StatisticsCell, StatisticsInstitution, StatisticsCoverage, StatisticsMeetings, StatisticsOverview, StatisticsTenant } from '@/Features/Admin/VisakStatistics/types';
+import VerticalColumnChart from '@/Features/Admin/VisakStatistics/VerticalColumnChart.vue';
+import { useStatisticsDataset } from '@/Features/Admin/VisakStatistics/useStatisticsDataset';
+
+import { useTenantStatusHistory } from '@/Features/Admin/VisakStatistics/useTenantStatusHistory';
 import ShowAtstovavimasStatistika from '../ShowAtstovavimasStatistika.vue';
 
-vi.mock('../Composables/useTenantStatusHistory');
+vi.mock('@/Features/Admin/VisakStatistics/useTenantStatusHistory');
+vi.mock('@/Features/Admin/VisakStatistics/useStatisticsDataset');
 
 const routeName = 'dashboard.atstovavimas.statistika';
 const pagePath = '/mano/dashboard/atstovavimas/statistika';
@@ -33,9 +36,9 @@ const cadence = { id: 'term', label: '2025–2026', start_date: '2025-07-01', en
 const previous = { id: 'previous', label: '2024–2025', start_date: '2024-07-01', end_date: '2025-06-30' };
 const period = { cadence_id: cadence.id, label: cadence.label, from: cadence.start_date, to: '2026-03-04' };
 const types = [
-  { id: 11, title: 'Taryba', per_body: false },
-  { id: 12, title: 'SPK', per_body: true },
-  { id: 13, title: 'Komisija', per_body: false },
+  { id: 11, title: 'Taryba', short_name: null, per_body: false },
+  { id: 12, title: 'SPK', short_name: null, per_body: true },
+  { id: 13, title: 'Komisija', short_name: null, per_body: false },
 ];
 const tenantOptions = [
   { id: '1', shortname: 'VU SA IF', type: 'padalinys' },
@@ -104,15 +107,15 @@ const tenants: StatisticsTenant[] = [
   },
   { id: 2, shortname: 'VU SA FF', meetings_count: 0, representatives, duties_total: 0, duties_vacant: 0, institutions: [], cells: [] },
 ];
-const statistics: StatisticsPayload = {
+const statistics: StatisticsCoverage & StatisticsMeetings = {
   period,
-  is_current_period: true,
+  total_meetings: 7,
   types,
   tenants,
   totals,
   meetings_by_type: [
-    { type_id: 11, title: 'Taryba', total: 4, complete: 3, incomplete: 1, no_items: 0, in_person: 2, remote: 1, email: 1, unset: 0 },
-    { type_id: 12, title: 'SPK', total: 3, complete: 2, incomplete: 0, no_items: 1, in_person: 1, remote: 1, email: 1, unset: 0 },
+    { type_id: 11, title: 'Taryba', total: 4, complete: 3, incomplete: 1, no_items: 0, unavailable: 0, in_person: 2, remote: 1, email: 1, unset: 0 },
+    { type_id: 12, title: 'SPK', total: 3, complete: 2, incomplete: 0, no_items: 1, unavailable: 0, in_person: 1, remote: 1, email: 1, unset: 0 },
   ],
   formats_by_tenant: [
     { tenant_id: 1, shortname: 'VU SA IF', in_person: 3, remote: 2, email: 2, unset: 0, total: 7 },
@@ -143,7 +146,20 @@ function setPageQuery(query = '') {
 
 type PageProps = InstanceType<typeof ShowAtstovavimasStatistika>['$props'];
 
-function mountPage(props: Partial<PageProps> = {}, deferred = false) {
+function mountPage(props: Partial<PageProps> = {}, state: 'ready' | 'loading' | 'empty' = 'ready') {
+  const overview: StatisticsOverview = {
+    period,
+    totals: state === 'empty' ? { ...totals, institutions_total: 0 } : totals,
+    tenants: tenants.map(tenant => ({ ...tenant, institutions_total: tenant.institutions.length })),
+  };
+  vi.mocked(useStatisticsDataset).mockImplementation((group) => {
+    const datasets = {
+      overview,
+      coverage: state === 'empty' ? { ...statistics, totals: { ...totals, institutions_total: 0 } } : statistics,
+      meetings: state === 'empty' ? { ...statistics, total_meetings: 0 } : statistics,
+    };
+    return { data: ref(state === 'loading' ? undefined : datasets[group]) as never, failed: ref(false), retry: vi.fn() };
+  });
   return shallowMount(ShowAtstovavimasStatistika, {
     props: {
       canViewStatistics: true,
@@ -154,7 +170,6 @@ function mountPage(props: Partial<PageProps> = {}, deferred = false) {
       period,
       typeOptions: types,
       selectedTypeIds: [],
-      statistics,
       ...props,
     },
     global: {
@@ -162,7 +177,15 @@ function mountPage(props: Partial<PageProps> = {}, deferred = false) {
       stubs: {
         OverviewPage: { template: '<main><slot name="actions" /><slot /></main>' },
         StatisticsPanel: false,
-        ...(deferred ? { InertiaDeferred: { template: '<div><slot name="fallback" /></div>' } } : {}),
+        InstitutionCoveragePanels: false,
+        InstitutionStatusTrendPanel: false,
+        MeetingsByTypePanel: false,
+        MeetingFormatsPanel: false,
+        MeetingOutcomesPanel: false,
+        MeetingQualityPanel: false,
+        RepresentativeSeatsPanel: false,
+        RepresentativeActivityPanel: false,
+        StatisticsLoadState: false,
       },
     },
   });
@@ -172,13 +195,14 @@ function expectVisit(params: Record<string, string | number[]>) {
   expect(router.get).toHaveBeenLastCalledWith(`/mocked-route/${routeName}`, params, {
     preserveState: true,
     preserveScroll: true,
-    only: ['statistics', 'period', 'selectedTenantIds', 'selectedTypeIds'],
+    only: ['period', 'selectedTenantIds', 'selectedTypeIds', 'canViewStatistics', 'canScopeStatusHistoryByType'],
   });
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
   setPageQuery();
+
   pending.value = false;
   historyError.value = null;
   loadingHistory.value = false;
@@ -194,11 +218,13 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => vi.mocked(usePage).mockReset());
+afterEach(() => {
+  vi.mocked(usePage).mockReset();
+});
 
 describe('statistics access and loading', () => {
   it('shows the access message without filters, export or a history request', () => {
-    const wrapper = mountPage({ canViewStatistics: false, statistics: undefined });
+    const wrapper = mountPage({ canViewStatistics: false });
 
     expect(wrapper.find('[data-testid="statistics-no-access"]').exists()).toBe(true);
     expect(wrapper.findComponent(StatisticsFilterBar).exists()).toBe(false);
@@ -208,21 +234,18 @@ describe('statistics access and loading', () => {
     expect(loadHistory).not.toHaveBeenCalled();
   });
 
-  it('provides a skeleton while the statistics are deferred', () => {
-    const wrapper = mountPage({ statistics: undefined }, true);
+  it('provides a skeleton while statistics load', () => {
+    const wrapper = mountPage({}, 'loading');
 
-    expect(wrapper.findComponent(StatisticsSkeleton).exists()).toBe(true);
+    expect(wrapper.findComponent(StatisticsLoadState).exists()).toBe(true);
     expect(wrapper.findComponent(OverviewNumbers).exists()).toBe(false);
   });
 
   it('does not request history without units and scopes the empty state to meeting sections', () => {
-    const wrapper = mountPage({
-      selectedTenantIds: [],
-      statistics: { ...statistics, tenants: [], totals: { ...totals, meetings_count: 0 }, meetings_by_type: [] },
-    });
+    const wrapper = mountPage({ selectedTenantIds: [] }, 'empty');
 
     expect(loadHistory).not.toHaveBeenCalled();
-    expect(wrapper.getComponent(EmptyState).props('title')).toBe('visak.statistics.empty_title');
+    expect(wrapper.findAllComponents(EmptyState).map(state => state.props('title'))).toContain('visak.statistics.empty_title');
     expect(wrapper.findComponent(TenantTypeGrid).exists()).toBe(false);
     expect(wrapper.find('[data-testid="meetings-by-type-chart"]').exists()).toBe(false);
   });
@@ -300,10 +323,8 @@ describe('statistics filters', () => {
 });
 
 describe('statistics navigation', () => {
-  it('lists a chapter per rendered group, each with a matching anchor, once the statistics arrive', () => {
-    expect(mountPage({}, true).findComponent(OverviewChapterNav).exists()).toBe(false);
-
-    const wrapper = mountPage();
+  it('renders jump links and chapter anchors before the data arrives', () => {
+    const wrapper = mountPage({}, 'loading');
     const chapters = wrapper.getComponent(OverviewChapterNav).props('chapters');
     const ids = chapters.map(chapter => chapter.id);
 
@@ -367,6 +388,7 @@ describe('statistics charts', () => {
 
   it('reloads history with selectedTypeIds when allowed and shows a note when unit-scoped', async () => {
     const wrapper = mountPage({ selectedTypeIds: [12], canScopeStatusHistoryByType: true });
+    await nextTick();
     const trend = wrapper.getComponent(InstitutionStatusTrendChart);
     expect(loadHistory).toHaveBeenLastCalledWith(['1', '2'], 90, false, ['12']);
     expect(wrapper.find('[data-testid="trend-all-types-note"]').exists()).toBe(false);
@@ -390,7 +412,7 @@ describe('statistics charts', () => {
     loadingHistory.value = false;
     historyError.value = 'Offline';
     await nextTick();
-    expect(wrapper.get('[role="alert"]').text()).toBe('metrics.history.error');
+    expect(wrapper.get('[role="alert"]').text()).toBe('common.request_failed');
     expect(wrapper.find('[role="status"]').exists()).toBe(false);
   });
 });

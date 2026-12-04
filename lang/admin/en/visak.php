@@ -247,6 +247,7 @@ return [
         'spotlight_body' => 'Representatives get the email “Did the institution meet?” and answer in one tap, without signing in. Answers are recorded automatically.',
     ],
     'statistics' => [
+        'empty_coverage' => 'No institutions match these filters',
         'title' => 'Statistics',
         'lead' => 'Period: :from – :to.',
         'cadence' => 'Term',
@@ -278,6 +279,7 @@ return [
             'color_status' => 'Activity status',
         ],
         'completion' => [
+            'unavailable' => 'Completion unavailable',
             'complete' => 'Complete',
             'incomplete' => 'Incomplete',
             'no_items' => 'No agenda items',

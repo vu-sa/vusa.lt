@@ -10,9 +10,9 @@ import type {
   LollipopItem,
   SegmentedBarRow,
   SegmentedBarSeries,
-  StatisticsPayload,
+  StatisticsMeetings,
+  StatisticsOverview,
   StatisticsRepresentatives,
-  StatisticsTenant,
 } from './types';
 import { unitLabel } from './unitLabel';
 
@@ -46,23 +46,21 @@ function repBuckets(reps: StatisticsRepresentatives): Record<string, number> {
   };
 }
 
-export function useStatisticsCharts(
-  statistics: Ref<StatisticsPayload | undefined>,
-  gridTenants: Ref<StatisticsTenant[]>,
-) {
-  const totalMeetings = computed(() => statistics.value?.totals.meetings_count ?? 0);
+export function useMeetingStatisticsCharts(statistics: Ref<StatisticsMeetings | undefined>) {
+  const totalMeetings = computed(() => statistics.value?.total_meetings ?? 0);
 
   // --- Meetings by type (stacked by completion) ---
   const completionSeries = computed<SegmentedBarSeries[]>(() => [
     { key: 'complete', label: $t('visak.statistics.completion.complete'), tone: 'success' },
     { key: 'incomplete', label: $t('visak.statistics.completion.incomplete'), tone: 'attention' },
     { key: 'no_items', label: $t('visak.statistics.completion.no_items'), tone: 'neutral' },
+    ...(statistics.value?.meetings_by_type.some(row => row.unavailable > 0) ? [{ key: 'unavailable', label: $t('visak.statistics.completion.unavailable'), tone: 'cat-6' as const }] : []),
   ]);
 
   const meetingsByTypeRows = computed<SegmentedBarRow[]>(() => (statistics.value?.meetings_by_type ?? []).map(row => ({
     key: row.type_id === null ? 'other' : String(row.type_id),
     label: row.title,
-    values: { complete: row.complete, incomplete: row.incomplete, no_items: row.no_items },
+    values: { complete: row.complete, incomplete: row.incomplete, no_items: row.no_items, unavailable: row.unavailable },
     figure: String(row.total),
   })));
 
@@ -79,6 +77,7 @@ export function useStatisticsCharts(
         complete: rows.reduce((sum, row) => sum + row.complete, 0),
         incomplete: rows.reduce((sum, row) => sum + row.incomplete, 0),
         no_items: rows.reduce((sum, row) => sum + row.no_items, 0),
+        unavailable: rows.reduce((sum, row) => sum + row.unavailable, 0),
       },
       figure: String(totalMeetings.value),
     };
@@ -457,6 +456,47 @@ export function useStatisticsCharts(
     return rateTone(timelinessAveragePct.value);
   });
 
+  return {
+    totalMeetings,
+    completionSeries,
+    meetingsByTypeRows,
+    meetingsByTypeTotals,
+    meetingsByTypeSummary,
+    meetingsHeadline,
+    outcomeMode,
+    outcomeModeFilters,
+    outcomeSeries,
+    hasVotingOutcomes,
+    outcomeRows,
+    outcomeTotalsRow,
+    outcomesSummary,
+    outcomesHeadline,
+    outcomesHeadlineTone,
+    outcomesFootnote,
+    formatMode,
+    formatModeFilters,
+    formatSeries,
+    formatRows,
+    formatDonutSegments,
+    formatTotalsRow,
+    formatsSummary,
+    qualityMode,
+    hasActivityRequests,
+    qualityModeFilters,
+    qualitySeries,
+    qualityRows,
+    qualityTotalsRow,
+    qualitySummary,
+    qualityHeadline,
+    qualityHeadlineTone,
+    timelinessAveragePct,
+    timelinessLollipopItems,
+  };
+}
+
+export function usePeopleStatisticsCharts(statistics: Ref<StatisticsOverview | undefined>) {
+  const gridTenants = computed(() => statistics.value?.tenants.filter(tenant => tenant.institutions_total > 0) ?? []);
+
   // --- Seats & Representative activity ---
   const seatSeries = computed<SegmentedBarSeries[]>(() => [
     { key: 'filled', label: $t('visak.statistics.seats.filled'), tone: 'success' },
@@ -610,40 +650,6 @@ export function useStatisticsCharts(
   }
 
   return {
-    totalMeetings,
-    completionSeries,
-    meetingsByTypeRows,
-    meetingsByTypeTotals,
-    meetingsByTypeSummary,
-    meetingsHeadline,
-    outcomeMode,
-    outcomeModeFilters,
-    outcomeSeries,
-    hasVotingOutcomes,
-    outcomeRows,
-    outcomeTotalsRow,
-    outcomesSummary,
-    outcomesHeadline,
-    outcomesHeadlineTone,
-    outcomesFootnote,
-    formatMode,
-    formatModeFilters,
-    formatSeries,
-    formatRows,
-    formatDonutSegments,
-    formatTotalsRow,
-    formatsSummary,
-    qualityMode,
-    hasActivityRequests,
-    qualityModeFilters,
-    qualitySeries,
-    qualityRows,
-    qualityTotalsRow,
-    qualitySummary,
-    qualityHeadline,
-    qualityHeadlineTone,
-    timelinessAveragePct,
-    timelinessLollipopItems,
     seatSeries,
     seatRows,
     seatTotalsRow,
