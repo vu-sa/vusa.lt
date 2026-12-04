@@ -31,6 +31,7 @@
         :is-at-least-md
         :active-count="source.activeFilterCount.value"
         @toggle="source.toggleFilter"
+        @set-facet="source.setFilter"
         @quick-filter="id => emit('quickFilter', id)"
         @clear="source.clearFilters()"
       />
@@ -147,7 +148,7 @@ const { view, availableViews, setView, filtersOpen } = useCollectionView({
   syncToUrl: false,
 });
 
-const { sheetOpen, toggleFilters } = useCollectionControls(isAtLeastMd, filtersOpen, () => { props.source.loadFacets?.(); });
+const { sheetOpen, toggleFilters } = useCollectionControls(isAtLeastMd, filtersOpen, () => props.source.loadFacets?.());
 
 const isFiltered = computed(() => props.source.query.value.trim() !== '' || props.source.activeFilterCount.value > 0);
 

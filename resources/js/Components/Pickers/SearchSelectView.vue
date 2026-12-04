@@ -22,6 +22,7 @@
         inline
         :active-count="source.activeFilterCount.value"
         @toggle="source.toggleFilter"
+        @set-facet="source.setFilter"
         @clear="source.clearFilters()"
       />
 

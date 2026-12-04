@@ -13,6 +13,8 @@ export interface CollectionFacet {
   field: string;
   label: string;
   type: 'checkbox' | 'year-pills';
+  /** One value at a time, so the facet offers no "select all". */
+  single?: boolean;
   values: CollectionFacetValue[];
 }
 
