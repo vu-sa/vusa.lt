@@ -1,5 +1,6 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { shallowMount } from '@vue/test-utils';
+import { trans } from 'laravel-vue-i18n';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { computed, nextTick, ref } from 'vue';
 
@@ -7,6 +8,7 @@ import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import OverviewChart from '@/Components/Overview/OverviewChart.vue';
 import OverviewNumbers from '@/Components/Overview/OverviewNumbers.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
+import OverviewChapterNav from '@/Components/Patterns/OverviewChapterNav.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import InstitutionStatusTrendChart from '../Components/InstitutionStatusTrendChart.vue';
@@ -164,6 +166,7 @@ function mountPage(props: Partial<PageProps> = {}, deferred = false) {
 function expectVisit(params: Record<string, string | number[]>) {
   expect(router.get).toHaveBeenLastCalledWith(`/mocked-route/${routeName}`, params, {
     preserveState: true,
+    preserveScroll: true,
     only: ['statistics', 'period', 'selectedTenantIds', 'selectedTypeIds'],
   });
 }
@@ -288,6 +291,30 @@ describe('statistics filters', () => {
     await wrapper.setProps({ selectedTypeIds: [] });
     filters.vm.$emit('toggleType', 13);
     expectVisit({ cadence_id: 'term', tenant_ids: [1], type_ids: [11, 12] });
+  });
+});
+
+describe('statistics navigation', () => {
+  it('lists a chapter per rendered group, each with a matching anchor, once the statistics arrive', () => {
+    expect(mountPage({}, true).findComponent(OverviewChapterNav).exists()).toBe(false);
+
+    const wrapper = mountPage();
+    const ids = wrapper.getComponent(OverviewChapterNav).props('chapters').map(chapter => chapter.id);
+
+    expect(ids).toEqual(['aprepties', 'posedziai', 'zmones', 'tendencija']);
+    for (const id of ids) {
+      expect(wrapper.find(`#${id}`).exists()).toBe(true);
+    }
+  });
+
+  it('sums up the filters scrolled out of view, naming only what narrows', () => {
+    setPageQuery('?cadence_id=term&from=2025-07-01&to=2026-01-31&type_ids%5B0%5D=12');
+    const wrapper = mountPage({ selectedTenantIds: [1], selectedTypeIds: [12] });
+
+    const count = (label: string) => trans('visak.statistics.filters_summary_count', { label, count: '1' });
+
+    expect((wrapper.vm as unknown as { filterSummary: string }).filterSummary)
+      .toBe([cadence.label, trans('visak.statistics.part.autumn'), count(trans('Padaliniai')), count(trans('visak.statistics.types_filter'))].join(' · '));
   });
 });
 

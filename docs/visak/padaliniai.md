@@ -110,6 +110,22 @@ pirmiausia). Rodomos pirmos keturios. **Rodyti visas** atveria [institucijų są
 nebuvo, o **Paklausti atstovų** atveria užklausos langą su pasirinktais padaliniais (numatytai tik
 **VU organai**; žr. [užklausų taisykles ir 100 institucijų ribą](/visak/institucijos#paklausti)).
 
+### Statistikos puslapis {#statistika}
+
+<ChangelogNote date="2026-12-04" title="Statistikos skyriai ir filtrai slenkant">
+
+**ViSAK → Statistika** suskirstyta į skyrius: **Aprėptis**, **Posėdžiai**, **Žmonės** ir
+**Būklės pokyčiai**. Skyrių juosta lieka ekrano viršuje slenkant, rodo, kuriame skyriuje esi, ir
+leidžia peršokti į kitą; telefone skyrius renkamas iš sąrašo. Nuoroda su skyriaus pavadinimu
+(pvz., `#posedziai`) atveria puslapį tame skyriuje.
+
+Nuslinkus žemiau filtrų juostoje matyti, kokia kadencija, semestras, padaliniai ir tipai rodomi.
+**Keisti filtrus** vėl atveria filtrus (telefone – apatiniame lange); pakeitus filtrą puslapis lieka
+toje pačioje vietoje. Kai filtras nesiaurina, pažymėti visi padaliniai ir tipai: nuėmus varnelę
+rezultatai susiaurinami, o **Žymėti visus** grąžina visus.
+
+</ChangelogNote>
+
 ### Būklės pokyčiai {#busenos-pokyciai}
 
 Skiltyje **ViSAK → Statistika** grafikas rodo, kiek institucijų kiekvieną dieną buvo kiekvienos būsenos per pastarąsias **30, 90

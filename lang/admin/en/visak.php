@@ -370,6 +370,17 @@ return [
             'count' => ':vacant of :total vacant',
         ],
         'last_12_months' => 'Last 12 months',
+        'chapters' => [
+            'label' => 'Statistics sections',
+            'show' => 'Show',
+            'coverage' => 'Coverage',
+            'meetings' => 'Meetings',
+            'people' => 'People',
+            'trend' => 'Status changes',
+        ],
+        'filters_summary_count' => ':label: :count',
+        'filters_change' => 'Change filters',
+        'filters_hide' => 'Hide filters',
         'states' => [
             'met' => 'Meetings held',
             'declared_none' => 'No meetings held',

@@ -209,5 +209,21 @@ it('renders the ViSAK statistics charts consistently across viewports and themes
         })()
         JS);
 
+    // A chapter link lands its chapter just under the chapter band, which stays stuck under the chrome.
+    $page->resize(1440, 900);
+    $page->script("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))");
+    $page->click('[data-chapter-link=posedziai]');
+    $page->assertScript(<<<'JS'
+        (() => {
+            const area = document.querySelector('[data-slot=admin-scroll-area]');
+            const chrome = area.getBoundingClientRect().top + parseFloat(getComputedStyle(area).getPropertyValue('--shell-chrome-height'));
+            const band = document.querySelector('[data-slot=overview-chapter-nav]').getBoundingClientRect();
+            const chapter = document.getElementById('posedziai').getBoundingClientRect();
+            return Math.abs(band.top - chrome) <= 1 && chapter.top >= band.bottom && chapter.top - band.bottom < 48
+                && document.querySelector('[data-chapter-link=posedziai]').getAttribute('aria-current') === 'location'
+                && Boolean(document.querySelector('[data-testid=statistics-filters-reopen]'));
+        })()
+        JS);
+
     $page->assertNoJavaScriptErrors();
 });
