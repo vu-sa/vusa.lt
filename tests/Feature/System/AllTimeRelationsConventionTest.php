@@ -99,8 +99,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/ResyncTaskAssigneesForCadence.php' => ['->users' => 1],
     // Eager-loads explicit task assignees from task_user.
     'app/Actions/Schedulable/TaskNotifier.php' => ["'users'" => 1],
-    // Duty table qualifiers for the dated Duty::vacant() count and duties_* / tenants payload keys.
-    'app/Actions/Visak/GetTenantMeetingStatistics.php' => ["'duties" => 19, "'tenants'" => 1, '->duties' => 2],
+    // Duty and users table qualifiers for the dated Dutiable::activeOn() vacancy count and duties_* / tenants payload keys.
+    'app/Actions/Visak/GetTenantMeetingStatistics.php' => ["'duties" => 17, "'tenants'" => 2, "'users'" => 1, '->duties' => 2],
     // The wizard loads the institution's active duty catalog and uses permission-scoped assigning tenants.
     'app/Services/Duties/DutyUserWizardPresenter.php' => ['->duties' => 1, "'duties" => 1, '->tenants' => 1],
     // Reservation participants and the actor's resource-management tenant scope.

@@ -2,15 +2,17 @@
 
 namespace App\Actions\Visak;
 
+use App\Enums\InstitutionActivityStatus;
 use App\Enums\InstitutionPeriodState;
 use App\Enums\ResponsibilityPurpose;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionType;
-use App\Models\Meeting;
+use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\InstitutionStatusReplayService;
 use App\Services\RepStatisticsCache;
 use App\Services\RepStatisticsScope;
 use App\Settings\AtstovavimasSettings;
@@ -22,13 +24,34 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * @phpstan-type Activity array{total: int, active_last_30_days: int, active_last_7_days: int, never_logged_in: int}
- * @phpstan-type InstitutionRow array{id: string, name: string, type_id: int|null, state: InstitutionPeriodState, meetings_count: int, active_representatives: int, duties_total: int, duties_vacant: int}
+ * @phpstan-import-type TypeMeetingRow from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type TenantFormatRow from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type OutcomeCounts from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type TenantOutcomeRow from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type TypeOutcomeRow from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type TimelinessCounts from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type TenantTimelinessRow from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type RequestCounts from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type TenantRequestRow from BuildStatisticsMeetingAnalytics
+ *
+ * @phpstan-type Activity array{total: int, active_last_30_days: int, active_last_7_days: int, active_8_to_30_days: int, inactive_over_30_days: int, never_logged_in: int}
+ * @phpstan-type InstitutionRep array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null}
+ * @phpstan-type InstitutionRow array{id: string, name: string, type_id: int|null, state: InstitutionPeriodState, activity_status: 'current'|'recent_check_in'|'approaching'|'overdue'|'no_activity', meetings_count: int, active_representatives: int, representatives: list<InstitutionRep>, duties_total: int, duties_vacant: int}
  * @phpstan-type Counts array{meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int, duties_total: int, duties_vacant: int}
  * @phpstan-type Cell array{meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int, duties_total: int, duties_vacant: int, state: InstitutionPeriodState}
- * @phpstan-type Totals array{meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int, duties_total: int, duties_vacant: int, representatives: Activity}
- * @phpstan-type TenantRow array{id: int, shortname: string, cells: array<int, Cell>, representatives: Activity, institutions: list<InstitutionRow>, duties_total: int, duties_vacant: int}
- * @phpstan-type Statistics array{types: array<int, string>, tenants: list<TenantRow>, totals: Totals}
+ * @phpstan-type Totals array{meetings_count: int, joint_meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int, duties_total: int, duties_vacant: int, representatives: Activity}
+ * @phpstan-type TenantRow array{id: int, shortname: string, meetings_count: int, cells: array<int, Cell>, representatives: Activity, institutions: list<InstitutionRow>, duties_total: int, duties_vacant: int}
+ * @phpstan-type Statistics array{
+ *     types: array<int, string>,
+ *     tenants: list<TenantRow>,
+ *     totals: Totals,
+ *     is_current_period: bool,
+ *     meetings_by_type: list<TypeMeetingRow>,
+ *     formats_by_tenant: list<TenantFormatRow>,
+ *     outcomes: array{totals: OutcomeCounts, by_tenant: list<TenantOutcomeRow>, by_type: list<TypeOutcomeRow>},
+ *     timeliness: array{totals: TimelinessCounts, by_tenant: list<TenantTimelinessRow>},
+ *     activity_requests: array{totals: RequestCounts, by_tenant: list<TenantRequestRow>}
+ * }
  */
 class GetTenantMeetingStatistics
 {
@@ -42,19 +65,23 @@ class GetTenantMeetingStatistics
         $visible = app(AtstovavimasSettings::class)->getVisibleTenantIds($actor);
         $tenantIds = self::selectedTenantIds($visible, $tenantIds);
 
+        $from = $from->setTimezone('Europe/Vilnius')->startOfDay();
+        $today = CarbonImmutable::today('Europe/Vilnius');
+        $to = $to->setTimezone('Europe/Vilnius')->startOfDay()->min($today);
+        $isCurrentPeriod = $to->isSameDay($today);
+
         if ($tenantIds === []) {
-            return self::summarize([], [], self::activity(null));
+            return self::emptyResult($isCurrentPeriod);
         }
 
         $columns = self::typeColumns();
         $typeIds = self::selectedTypeIds($columns, $typeIds);
-        $from = $from->setTimezone('Europe/Vilnius')->startOfDay();
-        $to = $to->setTimezone('Europe/Vilnius')->startOfDay()->min(CarbonImmutable::today('Europe/Vilnius'));
-        $key = implode(':', ['tenant-meeting-statistics:v3', implode(',', $tenantIds), $from->toDateString(), $to->toDateString(), implode(',', $typeIds), md5(serialize($columns))]);
+        $locale = app()->getLocale();
+        $key = implode(':', ['tenant-meeting-statistics:v5', $locale, implode(',', $tenantIds), $from->toDateString(), $to->toDateString(), implode(',', $typeIds), md5(serialize($columns))]);
 
         return RepStatisticsCache::remember(
             $key,
-            fn () => self::calculate($tenantIds, $from, $to, $columns, $typeIds),
+            fn () => self::calculate($tenantIds, $from, $to, $isCurrentPeriod, $columns, $typeIds),
             tenantIds: $tenantIds,
         );
     }
@@ -90,40 +117,74 @@ class GetTenantMeetingStatistics
      * @param  list<int>  $typeIds
      * @return Statistics
      */
-    private static function calculate(array $tenantIds, CarbonImmutable $from, CarbonImmutable $to, array $columns, array $typeIds): array
-    {
+    private static function calculate(
+        array $tenantIds,
+        CarbonImmutable $from,
+        CarbonImmutable $to,
+        bool $isCurrentPeriod,
+        array $columns,
+        array $typeIds,
+    ): array {
         $settings = app(AtstovavimasSettings::class);
         $allTypes = InstitutionType::query()->get()->keyBy('id');
         $repTypeIds = $settings->getStudentRepInstitutionTypeIds($allTypes);
         $types = $allTypes->only($repTypeIds->all())->keyBy('id');
         $institutions = RepStatisticsScope::institutions($tenantIds)
             ->whereHas('types', fn ($query) => $query->whereIn('institution_types.id', $repTypeIds))
-            ->get(['id', 'tenant_id', 'name']);
+            ->get(['id', 'tenant_id', 'name', 'is_active', 'meeting_periodicity_days']);
         $institutionColumnIds = self::institutionColumnIds($institutions, $types, $columns);
 
-        $now = CarbonImmutable::now();
-        $memberships = RepStatisticsScope::representativeMemberships($tenantIds, $now);
         if ($typeIds !== []) {
             $columns = array_intersect_key($columns, array_fill_keys($typeIds, true));
-            $institutions = $institutions->filter(fn (Institution $institution) => in_array($institutionColumnIds[$institution->id], $typeIds, true));
-            $memberships->whereIn('institutions.id', $institutions->modelKeys());
+            $institutions = $institutions->filter(fn (Institution $institution) => in_array($institutionColumnIds[$institution->id], $typeIds, true))->values();
         }
+
+        // Historical staffing reflects who held office at the end of the selected period, clamped to now.
+        $now = CarbonImmutable::now('Europe/Vilnius');
+        $asOf = $to->endOfDay()->min($now);
+        $memberships = RepStatisticsScope::representativeMemberships($tenantIds, $asOf)
+            ->whereIn('institutions.id', $institutions->modelKeys());
 
         $repsByTenant = RepStatisticsScope::aggregateRepresentativeActivity(
             (clone $memberships)->select('institutions.tenant_id')->groupBy('institutions.tenant_id'),
             $now,
         )->get()->keyBy('tenant_id');
         $repsTotal = RepStatisticsScope::aggregateRepresentativeActivity(clone $memberships, $now)->first();
-        $institutionRows = self::institutionRows($institutions, $institutionColumnIds, $from, $to, $memberships);
 
         $tenants = Tenant::query()->whereKey($tenantIds)->representational()->get(['id', 'shortname']);
+        $tenantShortnames = [];
+        foreach ($tenants as $tenant) {
+            $tenantShortnames[$tenant->id] = (string) __($tenant->shortname);
+        }
+
+        $analytics = BuildStatisticsMeetingAnalytics::execute(
+            $institutions,
+            $institutionColumnIds,
+            $columns,
+            $tenantShortnames,
+            $from,
+            $to,
+            $asOf,
+        );
+
+        $institutionRows = self::institutionRows(
+            $institutions,
+            $institutionColumnIds,
+            $analytics['institution_meeting_counts'],
+            $from,
+            $to,
+            $asOf,
+            $memberships,
+        );
+
         $rows = [];
         foreach ($tenants as $tenant) {
             $institutionsInTenant = $institutionRows[$tenant->id] ?? [];
             $rows[] = [
                 'id' => $tenant->id,
-                'shortname' => (string) __($tenant->shortname),
-                'cells' => self::cells($columns, $institutionsInTenant),
+                'shortname' => $tenantShortnames[$tenant->id],
+                'meetings_count' => $analytics['tenant_meeting_counts'][$tenant->id] ?? 0,
+                'cells' => self::cells($tenant->id, $columns, $institutionsInTenant, $analytics['cell_meeting_counts']),
                 'representatives' => self::activity($repsByTenant->get($tenant->id)),
                 'duties_total' => array_sum(array_column($institutionsInTenant, 'duties_total')),
                 'duties_vacant' => array_sum(array_column($institutionsInTenant, 'duties_vacant')),
@@ -132,8 +193,24 @@ class GetTenantMeetingStatistics
         }
 
         $rows = collect($rows)->sortBy([['shortname', 'asc'], ['id', 'asc']])->values()->all();
+        $allInstitutions = $rows === [] ? [] : array_merge(...array_column($rows, 'institutions'));
+        $totals = self::counts($allInstitutions);
+        $totals['meetings_count'] = $analytics['total_distinct_meetings'];
 
-        return self::summarize($columns, $rows, self::activity($repsTotal));
+        return [
+            'types' => $columns,
+            'tenants' => $rows,
+            'totals' => $totals + [
+                'joint_meetings_count' => $analytics['joint_meetings_count'],
+                'representatives' => self::activity($repsTotal),
+            ],
+            'is_current_period' => $isCurrentPeriod,
+            'meetings_by_type' => $analytics['meetings_by_type'],
+            'formats_by_tenant' => $analytics['formats_by_tenant'],
+            'outcomes' => $analytics['outcomes'],
+            'timeliness' => $analytics['timeliness'],
+            'activity_requests' => $analytics['activity_requests'],
+        ];
     }
 
     /** @return array<int, string> */
@@ -157,13 +234,16 @@ class GetTenantMeetingStatistics
     /**
      * @param  EloquentCollection<int, Institution>  $institutions
      * @param  array<string, int|null>  $institutionColumnIds
+     * @param  array<string, int>  $meetingCounts
      * @return array<int, list<InstitutionRow>>
      */
     private static function institutionRows(
         Collection $institutions,
         array $institutionColumnIds,
+        array $meetingCounts,
         CarbonImmutable $from,
         CarbonImmutable $to,
+        CarbonImmutable $asOf,
         Builder $memberships,
     ): array {
         if ($institutions->isEmpty()) {
@@ -171,19 +251,37 @@ class GetTenantMeetingStatistics
         }
 
         $ids = $institutions->modelKeys();
-        $meetingCounts = self::meetingCounts($ids, $from, $to);
         $checkIns = self::checkIns($ids, $from, $to);
-        $dutyCounts = self::dutyCounts($ids);
-        $repCounts = (clone $memberships)
+        $dutyCounts = self::dutyCounts($ids, $asOf);
+        $replay = app(InstitutionStatusReplayService::class);
+        $replayedStatuses = $replay->replay($replay->prepare($institutions), [$asOf])[0] ?? [];
+        $repsByInstitution = (clone $memberships)
             ->whereIn('institutions.id', $ids)
-            ->groupBy('institutions.id')
-            ->select('institutions.id')
-            ->selectRaw('COUNT(DISTINCT users.id) as total')
-            ->pluck('total', 'institutions.id');
+            ->select([
+                'institutions.id as institution_id',
+                'users.id',
+                'users.name',
+                'users.profile_photo_path',
+                'users.profile_photo_focal_point',
+            ])
+            ->distinct()
+            ->orderBy('users.name')
+            ->get()
+            ->groupBy('institution_id');
         $rows = [];
         foreach ($institutions->sortBy(fn (Institution $institution) => $institution->getTranslation('name', app()->getLocale())) as $institution) {
-            $count = (int) $meetingCounts->get($institution->id, 0);
+            $count = (int) ($meetingCounts[$institution->id] ?? 0);
             $duties = $dutyCounts->get($institution->id);
+            $reps = $repsByInstitution->get($institution->id, collect())
+                ->unique('id')
+                ->map(fn (object $rep): array => [
+                    'id' => (string) $rep->id,
+                    'name' => (string) $rep->name,
+                    'profile_photo_path' => $rep->profile_photo_path !== null ? (string) $rep->profile_photo_path : null,
+                    'profile_photo_focal_point' => $rep->profile_photo_focal_point !== null ? (string) $rep->profile_photo_focal_point : null,
+                ])
+                ->values()
+                ->all();
             $rows[(int) $institution->tenant_id][] = [
                 'id' => $institution->id,
                 'name' => (string) $institution->getTranslation('name', app()->getLocale()),
@@ -193,14 +291,28 @@ class GetTenantMeetingStatistics
                     $checkIns->has($institution->id) => InstitutionPeriodState::DeclaredNone,
                     default => InstitutionPeriodState::NoInfo,
                 },
+                'activity_status' => self::activityBucket($replayedStatuses[$institution->id] ?? InstitutionActivityStatus::NoActivity),
                 'meetings_count' => $count,
-                'active_representatives' => (int) $repCounts->get($institution->id, 0),
+                'active_representatives' => count($reps),
+                'representatives' => $reps,
                 'duties_total' => (int) ($duties->duties_total ?? 0),
                 'duties_vacant' => (int) ($duties->duties_vacant ?? 0),
             ];
         }
 
         return $rows;
+    }
+
+    /** @return 'current'|'recent_check_in'|'approaching'|'overdue'|'no_activity' */
+    private static function activityBucket(InstitutionActivityStatus $status): string
+    {
+        return match ($status) {
+            InstitutionActivityStatus::Overdue => 'overdue',
+            InstitutionActivityStatus::Approaching => 'approaching',
+            InstitutionActivityStatus::NoActivity => 'no_activity',
+            InstitutionActivityStatus::RecentCheckIn => 'recent_check_in',
+            default => 'current',
+        };
     }
 
     /**
@@ -258,29 +370,6 @@ class GetTenantMeetingStatistics
      * @param  list<string>  $ids
      * @return Collection<string, int>
      */
-    private static function meetingCounts(array $ids, CarbonImmutable $from, CarbonImmutable $to): Collection
-    {
-        if ($from->gt($to)) {
-            return collect();
-        }
-
-        $timezone = config('app.timezone');
-
-        return Meeting::query()
-            ->join('institution_meeting', 'institution_meeting.meeting_id', '=', 'meetings.id')
-            ->whereIn('institution_meeting.institution_id', $ids)
-            ->where('meetings.start_time', '>=', $from->startOfDay()->setTimezone($timezone))
-            ->where('meetings.start_time', '<', $to->startOfDay()->addDay()->setTimezone($timezone))
-            ->groupBy('institution_meeting.institution_id')
-            ->select('institution_meeting.institution_id')
-            ->selectRaw('COUNT(*) as total')
-            ->pluck('total', 'institution_meeting.institution_id');
-    }
-
-    /**
-     * @param  list<string>  $ids
-     * @return Collection<string, int>
-     */
     private static function checkIns(array $ids, CarbonImmutable $from, CarbonImmutable $to): Collection
     {
         if ($from->gt($to)) {
@@ -294,32 +383,38 @@ class GetTenantMeetingStatistics
     }
 
     /**
+     * Counts active student-rep duties and those vacant on `$asOf` (no holder active on that date).
+     *
      * @param  list<string>  $institutionIds
      * @return Collection<int|string, \stdClass>
      */
-    private static function dutyCounts(array $institutionIds): Collection
+    private static function dutyCounts(array $institutionIds, CarbonImmutable $asOf): Collection
     {
-        $vacantDuties = Duty::query()->vacant()
-            ->whereIn('duties.institution_id', $institutionIds)
-            ->select('duties.id');
+        $occupiedDuties = Dutiable::query()
+            ->where('dutiables.dutiable_type', (new User)->getMorphClass())
+            ->activeOn($asOf->toDateString())
+            ->join('users', fn ($join) => $join->on('users.id', '=', 'dutiables.dutiable_id')->whereNull('users.deleted_at'))
+            ->select('dutiables.duty_id')
+            ->distinct();
 
         return Duty::query()
             ->whereIn('duties.institution_id', $institutionIds)
             ->where('duties.is_active', true)
             ->holdingPurpose(ResponsibilityPurpose::StudentRepresentation)
-            ->leftJoinSub($vacantDuties, 'vacant_duties', 'vacant_duties.id', '=', 'duties.id')
+            ->leftJoinSub($occupiedDuties, 'occupied_duties', 'occupied_duties.duty_id', '=', 'duties.id')
             ->groupBy('duties.institution_id')
             ->select('duties.institution_id')
-            ->selectRaw('COUNT(*) as duties_total, COUNT(vacant_duties.id) as duties_vacant')
+            ->selectRaw('COUNT(*) as duties_total, COUNT(CASE WHEN occupied_duties.duty_id IS NULL THEN 1 END) as duties_vacant')
             ->toBase()->get()->keyBy('institution_id');
     }
 
     /**
      * @param  array<int, string>  $columns
      * @param  list<InstitutionRow>  $institutions
+     * @param  array<string, int>  $cellMeetingCounts
      * @return array<int, Cell>
      */
-    private static function cells(array $columns, array $institutions): array
+    private static function cells(int $tenantId, array $columns, array $institutions, array $cellMeetingCounts): array
     {
         $byType = collect($institutions)->groupBy('type_id');
         $cells = [];
@@ -330,6 +425,8 @@ class GetTenantMeetingStatistics
             }
 
             $counts = self::counts($byType->get($typeId)->all());
+            $cellKey = "{$tenantId}:".BuildStatisticsMeetingAnalytics::typeKey($typeId);
+            $counts['meetings_count'] = $cellMeetingCounts[$cellKey] ?? 0;
             $cells[$typeId] = $counts + ['state' => match (true) {
                 $counts['met'] > 0 => InstitutionPeriodState::Met,
                 $counts['declared_none'] > 0 && $counts['declared_none'] === $counts['institutions_total'] => InstitutionPeriodState::DeclaredNone,
@@ -368,29 +465,46 @@ class GetTenantMeetingStatistics
     /** @return Activity */
     private static function activity(?object $aggregate): array
     {
+        $total = (int) ($aggregate->total ?? 0);
+        $active30 = (int) ($aggregate->active_last_30_days ?? 0);
+        $active7 = (int) ($aggregate->active_last_7_days ?? 0);
+        $never = (int) ($aggregate->never_logged_in ?? 0);
+
         return [
-            'total' => (int) ($aggregate->total ?? 0),
-            'active_last_30_days' => (int) ($aggregate->active_last_30_days ?? 0),
-            'active_last_7_days' => (int) ($aggregate->active_last_7_days ?? 0),
-            'never_logged_in' => (int) ($aggregate->never_logged_in ?? 0),
+            'total' => $total,
+            'active_last_30_days' => $active30,
+            'active_last_7_days' => $active7,
+            'active_8_to_30_days' => max(0, $active30 - $active7),
+            'inactive_over_30_days' => max(0, $total - $active30 - $never),
+            'never_logged_in' => $never,
         ];
     }
 
-    /**
-     * @param  array<int, string>  $columns
-     * @param  list<TenantRow>  $tenants
-     * @param  Activity  $representatives
-     * @return Statistics
-     */
-    private static function summarize(array $columns, array $tenants, array $representatives): array
+    /** @return Statistics */
+    private static function emptyResult(bool $isCurrentPeriod): array
     {
-        $institutions = array_merge(...array_column($tenants, 'institutions'));
-
         return [
-            'types' => $columns,
-            'tenants' => $tenants,
-            'totals' => self::counts($institutions) + [
-                'representatives' => $representatives,
+            'types' => [],
+            'tenants' => [],
+            'totals' => self::counts([]) + [
+                'joint_meetings_count' => 0,
+                'representatives' => self::activity(null),
+            ],
+            'is_current_period' => $isCurrentPeriod,
+            'meetings_by_type' => [],
+            'formats_by_tenant' => [],
+            'outcomes' => [
+                'totals' => ['aligned' => 0, 'misaligned' => 0, 'unknown' => 0, 'discussed' => 0, 'deferred' => 0],
+                'by_tenant' => [],
+                'by_type' => [],
+            ],
+            'timeliness' => [
+                'totals' => ['within_week' => 0, 'late' => 0, 'total' => 0],
+                'by_tenant' => [],
+            ],
+            'activity_requests' => [
+                'totals' => ['answered' => 0, 'resolved' => 0, 'pending' => 0, 'expired' => 0, 'total' => 0],
+                'by_tenant' => [],
             ],
         ];
     }

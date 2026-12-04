@@ -2,16 +2,31 @@
 
 namespace App\Services\Visak;
 
+use App\Actions\Visak\BuildStatisticsMeetingAnalytics;
 use App\Actions\Visak\GetTenantMeetingStatistics;
 use App\Enums\InstitutionPeriodState;
 use App\Enums\TenantType;
 use App\Models\Cadence;
+use App\Models\InstitutionType;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Settings\AtstovavimasSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
+/**
+ * @phpstan-import-type TypeMeetingRow from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type TenantFormatRow from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type OutcomeCounts from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type TenantOutcomeRow from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type TypeOutcomeRow from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type TimelinessCounts from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type TenantTimelinessRow from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type RequestCounts from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type TenantRequestRow from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type Activity from GetTenantMeetingStatistics
+ * @phpstan-import-type InstitutionRow from GetTenantMeetingStatistics
+ */
 class TenantStatisticsPresenter
 {
     /** @return array{cadence_id: string|null, label: string, from: string, to: string} */
@@ -46,14 +61,25 @@ class TenantStatisticsPresenter
 
     /**
      * @param  array<int, string>  $columns
-     * @return list<array{id: int, title: string, per_body: bool}>
+     * @return list<array{id: int, title: string, short_name: string|null, per_body: bool}>
      */
     public static function typeOptions(array $columns): array
     {
         $perBodyTypeIds = app(AtstovavimasSettings::class)->per_body_type_ids;
+        $shortNames = $columns === []
+            ? collect()
+            : InstitutionType::query()->whereKey(array_keys($columns))->get(['id', 'short_name'])->keyBy('id');
+        $locale = app()->getLocale();
         $options = [];
         foreach ($columns as $id => $title) {
-            $options[] = ['id' => $id, 'title' => $title, 'per_body' => in_array($id, $perBodyTypeIds, true)];
+            $rawShort = $shortNames->get($id)?->getTranslation('short_name', $locale);
+            $shortName = is_string($rawShort) && trim($rawShort) !== '' ? trim($rawShort) : null;
+            $options[] = [
+                'id' => $id,
+                'title' => $title,
+                'short_name' => $shortName,
+                'per_body' => in_array($id, $perBodyTypeIds, true),
+            ];
         }
 
         return $options;
@@ -76,17 +102,23 @@ class TenantStatisticsPresenter
      * @param  list<int>  $typeIds
      * @return array{
      *     period: array{cadence_id: string|null, label: string, from: string, to: string},
-     *     types: list<array{id: int, title: string, per_body: bool}>,
+     *     is_current_period: bool,
+     *     types: list<array{id: int, title: string, short_name: string|null, per_body: bool}>,
      *     tenants: list<array{
-     *         id: int, shortname: string,
+     *         id: int, shortname: string, meetings_count: int,
      *         cells: list<array{type_id: int, state: InstitutionPeriodState, meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int, duties_total: int, duties_vacant: int}>,
-     *         representatives: array{total: int, active_last_30_days: int, active_last_7_days: int, never_logged_in: int},
+     *         representatives: Activity,
      *         duties_total: int, duties_vacant: int,
-     *         institutions: list<array{id: string, name: string, type_id: int|null, state: InstitutionPeriodState, meetings_count: int, active_representatives: int, duties_total: int, duties_vacant: int}>
+     *         institutions: list<InstitutionRow>
      *     }>,
-     *     totals: array{meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int,
+     *     totals: array{meetings_count: int, joint_meetings_count: int, institutions_total: int, met: int, declared_none: int, no_info: int,
      *         duties_total: int, duties_vacant: int,
-     *         representatives: array{total: int, active_last_30_days: int, active_last_7_days: int, never_logged_in: int}}
+     *         representatives: Activity},
+     *     meetings_by_type: list<TypeMeetingRow>,
+     *     formats_by_tenant: list<TenantFormatRow>,
+     *     outcomes: array{totals: OutcomeCounts, by_tenant: list<TenantOutcomeRow>, by_type: list<TypeOutcomeRow>},
+     *     timeliness: array{totals: TimelinessCounts, by_tenant: list<TenantTimelinessRow>},
+     *     activity_requests: array{totals: RequestCounts, by_tenant: list<TenantRequestRow>}
      * }
      */
     public static function page(User $actor, array $tenantIds, ?Cadence $cadence, CarbonImmutable $from, CarbonImmutable $to, array $typeIds = []): array
@@ -98,6 +130,7 @@ class TenantStatisticsPresenter
             $tenants[] = [
                 'id' => $tenant['id'],
                 'shortname' => $tenant['shortname'],
+                'meetings_count' => $tenant['meetings_count'],
                 'cells' => self::cells($tenant['cells']),
                 'representatives' => $tenant['representatives'],
                 'duties_total' => $tenant['duties_total'],
@@ -110,10 +143,12 @@ class TenantStatisticsPresenter
 
         return [
             'period' => self::period($cadence, $from, $to),
+            'is_current_period' => $statistics['is_current_period'],
             'types' => self::typeOptions($statistics['types']),
             'tenants' => $tenants,
             'totals' => [
                 'meetings_count' => $totals['meetings_count'],
+                'joint_meetings_count' => $totals['joint_meetings_count'],
                 'institutions_total' => $totals['institutions_total'],
                 'met' => $totals['met'],
                 'declared_none' => $totals['declared_none'],
@@ -122,6 +157,11 @@ class TenantStatisticsPresenter
                 'duties_vacant' => $totals['duties_vacant'],
                 'representatives' => $totals['representatives'],
             ],
+            'meetings_by_type' => $statistics['meetings_by_type'],
+            'formats_by_tenant' => $statistics['formats_by_tenant'],
+            'outcomes' => $statistics['outcomes'],
+            'timeliness' => $statistics['timeliness'],
+            'activity_requests' => $statistics['activity_requests'],
         ];
     }
 
