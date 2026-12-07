@@ -37,13 +37,19 @@ class UpdateAgendaItemRequest extends FormRequest
     {
         $item = $this->route('agendaItem');
         $changesTemplate = $this->has('template');
-        $allowedTemplate = $changesTemplate ? $item->meeting?->agendaTemplate() : null;
+        // The item's own template stays valid after its body's type drops the setting, so autosave keeps working.
+        $allowedTemplates = $changesTemplate
+            ? array_values(array_filter([$item->meeting?->agendaTemplate(), $item->template]))
+            : [];
         $template = $changesTemplate
-            ? ($this->input('template') === $allowedTemplate?->value ? $allowedTemplate : null)
+            ? AgendaItemTemplate::tryFrom((string) $this->input('template'))
             : $item->template;
+        if (! in_array($template, $allowedTemplates, true)) {
+            $template = $changesTemplate ? null : $template;
+        }
 
         $rules = [
-            'template' => ['nullable', 'string', Rule::in($allowedTemplate === null ? [] : [$allowedTemplate->value])],
+            'template' => ['nullable', 'string', Rule::in(array_map(fn (AgendaItemTemplate $allowed): string => $allowed->value, $allowedTemplates))],
             // Lithuanian is the source language; English stays optional.
             'title' => ['sometimes', 'array', new TranslatableField(['lt'])],
             'title.lt' => 'required_with:title|string',

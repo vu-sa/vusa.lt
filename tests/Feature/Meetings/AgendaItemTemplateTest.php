@@ -187,6 +187,17 @@ test('an agenda item cannot be assigned a template its institution does not use'
     expect($item->fresh()->template)->toBeNull();
 });
 
+test('a templated item stays editable after its institution type drops the template', function (): void {
+    $item = AgendaItem::factory()->for($this->meeting)->create(['template' => 'pak', 'template_data' => $this->pakData]);
+    $this->type->update(['extra_attributes' => []]);
+
+    asUser($this->editor)->patch(route('agendaItems.update', $item), [
+        'template' => 'pak', 'template_data' => [...$this->pakData, 'position' => 'professor'],
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    expect($item->fresh()->template_data['position'])->toBe('professor');
+});
+
 test('public meeting and calendar pages conceal the candidate name and all reasoning', function (): void {
     app(MeetingSettings::class)->fill(['public_meeting_institution_type_ids' => [$this->type->id]])->save();
     AgendaItem::factory()->for($this->meeting)->create([
