@@ -162,5 +162,5 @@ onBeforeUnmount(() => {
   }
 });
 
-defineExpose({ svg, layer, rotation, project, unproject });
+defineExpose({ svg, layer, rotation, project, unproject, coverMask });
 </script>

@@ -14,14 +14,14 @@
   >
     <div class="h-full w-full origin-top-left" :style="{ transform: zoom.transform.value }" data-slot="tree-zoom">
       <SeasonTree ref="tree" :label :sway="!carrying" fill :snow @click="onStageClick" @pointermove="onPointerMove">
-        <template #default="{ project, coverMask }">
+        <template #default="{ project, coverMask, rotation }">
           <g
-            v-for="ornament in hanging"
+            v-for="{ ornament, geometry } in (projected ?? projectHanging(project, coverMask, rotation)).values()"
             :key="ornament.id"
-            :opacity="visibility(project(toTree(ornament)).depth)"
+            :opacity="geometry.visibility"
           >
             <TreeOrnament
-              :anchor="project(toTree(ornament))"
+              :anchor="geometry.anchor"
               :kind="ornament.kind"
               :color="ornament.color ?? undefined"
               :second-color="ornament.second_color ?? undefined"
@@ -29,11 +29,11 @@
               :cord="ornament.cord"
               :thread="ornament.string_length"
               :spin="spinOf(ornament.id)"
-              :weight="physics.top(ornament.id)"
+              :read-weight="geometry.readWeight"
               :label="ornamentLabel(ornament)"
-              :focusable="!carrying && visibility(project(toTree(ornament)).depth) > 0"
+              :focusable="!carrying && geometry.visibility > 0"
               :active="shown === ornament.id || opened === ornament.id || pointedAt === ornament.id || glinting === ornament.id"
-              :cover-mask="coverMask(toTree(ornament), ornament.string_length)"
+              :cover-mask="geometry.coverMask"
               dim-at-night
               @inspect="direction => inspect(ornament.id, direction)"
               @release="hovered = null"
@@ -210,7 +210,7 @@
 import { Maximize, Minus, Plus } from '@lucide/vue';
 import { useEventListener } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 
@@ -218,12 +218,13 @@ import SnowFall from '../weather/SnowFall.vue';
 import SkyToggle from '../weather/SkyToggle.vue';
 import type { SeasonWeather } from '../weather/types';
 
+import type { ConePoint } from './coneProjection';
 import OrnamentCard from './ornament/OrnamentCard.vue';
 import OrnamentDialog from './ornament/OrnamentDialog.vue';
 import { useOrnamentText } from './ornament/ornamentText';
 import TreeOrnament from './ornament/TreeOrnament.vue';
 import { useHangingOrnament } from './ornament/useHangingOrnament';
-import { useHangingPhysics } from './ornament/useHangingPhysics';
+import { useHangingPhysics, type Hung } from './ornament/useHangingPhysics';
 import { useRemoteCarries } from './live/useRemoteCarries';
 import type { CarriedOrnament, HeartGiver, OrnamentDraft, SeasonRewardsData, TreeOrnamentData } from './live/types';
 import type { CardBorder } from './ornament/premium';
@@ -278,7 +279,8 @@ const uid = useId();
 const ornamentText = useOrnamentText();
 const stage = ref<HTMLElement | null>(null);
 const placementControl = ref<HTMLButtonElement | null>(null);
-const tree = ref<{ layer: SVGGElement | null; rotation: number; project: (p: Point) => Point & { depth: number }; unproject: (p: Point) => Point } | null>(null);
+type Tree = InstanceType<typeof SeasonTree>;
+const tree = useTemplateRef<Tree>('tree');
 const layer = computed(() => tree.value?.layer ?? null);
 
 // Dragging to pan would fight the hand while an ornament is carried.
@@ -293,14 +295,64 @@ const hanging = computed(() => {
   return props.ornaments.filter(ornament => !lifted.has(ornament.user.id));
 });
 
-// Ornaments only move when people move them: a touch, a poke, or turning the tree under them.
-const physics = useHangingPhysics(() => {
+interface HungGeometry extends Hung {
+  rest: Point;
+  rotation: number;
+  anchor: ConePoint;
+  depth: number;
+  visibility: number;
+  coverMask: string | undefined;
+  readWeight: () => Point | undefined;
+}
+
+type ProjectedOrnaments = Map<string, { ornament: TreeOrnamentData; geometry: HungGeometry }>;
+
+const toTree = (rest: Point): Point => ({ x: rest.x * TREE_VIEWBOX.width, y: rest.y * TREE_VIEWBOX.height });
+const toNormal = (point: Point): Point => ({ x: point.x / TREE_VIEWBOX.width, y: point.y / TREE_VIEWBOX.height });
+
+const projectHanging = (
+  project: Tree['project'],
+  coverMask: Tree['coverMask'],
+  rotation: number,
+  previous?: ProjectedOrnaments,
+): ProjectedOrnaments => {
+  const ornaments: ProjectedOrnaments = new Map();
+  for (const ornament of hanging.value) {
+    const { id, string_length: length } = ornament;
+    const x = ornament.x * TREE_VIEWBOX.width;
+    const y = ornament.y * TREE_VIEWBOX.height;
+    const cached = previous?.get(id)?.geometry;
+    const samePlacement = cached && cached.rest.x === x && cached.rest.y === y;
+    let geometry = cached;
+    if (!geometry || !samePlacement || geometry.rotation !== rotation || geometry.length !== length) {
+      const rest = samePlacement ? cached.rest : { x, y };
+      const anchor = samePlacement && cached.rotation === rotation ? cached.anchor : project(rest);
+      geometry = {
+        id,
+        rest,
+        rotation,
+        anchor,
+        length,
+        depth: anchor.depth,
+        visibility: Math.max(0, Math.min(1, anchor.depth * 3)),
+        coverMask: samePlacement && cached.length === length ? cached.coverMask : coverMask(rest, length),
+        readWeight: cached?.readWeight ?? (() => physics.top(id)),
+      };
+    }
+    ornaments.set(id, { ornament, geometry });
+  }
+  return ornaments;
+};
+
+const projected = computed<ProjectedOrnaments | undefined>((previous) => {
   const current = tree.value;
-  return current
-    ? hanging.value.map(ornament => ({ id: ornament.id, anchor: current.project(toTree(ornament)), length: ornament.string_length }))
-    : [];
+  return current ? projectHanging(current.project, current.coverMask, current.rotation, previous) : undefined;
 });
-watch(() => [tree.value?.rotation, hanging.value.length], () => physics.wake(), { immediate: true });
+const physics = useHangingPhysics(() => Array.from(projected.value?.values() ?? [], ({ geometry }) => geometry));
+watch(projected, physics.wake, { immediate: true });
+
+const projectOrnament = (ornament: TreeOrnamentData) =>
+  projected.value?.get(ornament.id)?.geometry.anchor ?? tree.value?.project(toTree(ornament));
 
 /** Hearts drifting up from ornaments, whoever gave them. */
 const floatingHearts = ref<{ key: number; x: number; y: number }[]>([]);
@@ -312,10 +364,13 @@ watch(() => props.ornaments.map(ornament => [ornament.id, ornament.hearts] as co
     const before = knownHearts.get(id);
     knownHearts.set(id, hearts);
     const ornament = props.ornaments.find(candidate => candidate.id === id);
-    if (before === undefined || hearts <= before || !ornament || !tree.value) {
+    if (before === undefined || hearts <= before || !ornament) {
       continue;
     }
-    const seen = tree.value.project(toTree(ornament));
+    const seen = projectOrnament(ornament);
+    if (!seen) {
+      continue;
+    }
     const heart = { key: heartKey++, x: seen.x, y: seen.y + ornament.string_length + 30 };
     floatingHearts.value = [...floatingHearts.value, heart];
     setTimeout(() => {
@@ -372,11 +427,11 @@ const showFace = async (id: string, by: string, turtle = false) => {
   }
   lastFace.set(`${by}:${id}`, now);
   const photo = turtle ? TURTLE_FACE : (member.profile_photo_path ? await loadPhoto(member.profile_photo_path) : null);
-  if (!tree.value) {
+  // Placed after the wait, so the face rises from where the ornament hangs now.
+  const seen = projectOrnament(ornament);
+  if (!seen) {
     return;
   }
-  // Placed after the wait, so the face rises from where the ornament hangs now.
-  const seen = tree.value.project(toTree(ornament));
   const initials = member.name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
   const face = { key: faceKey++, x: seen.x, y: seen.y + ornament.string_length - 4, photo, initials, turtle };
   floatingFaces.value = [...floatingFaces.value, face];
@@ -396,12 +451,6 @@ const pinned = ref<string | null>(null);
 const lastPointer = ref<string>('mouse');
 const shown = computed(() => (opened.value ? null : pinned.value ?? hovered.value));
 const openedOrnament = computed(() => props.ornaments.find(ornament => ornament.id === opened.value) ?? null);
-
-const toTree = (rest: { x: number; y: number }): Point => ({ x: rest.x * TREE_VIEWBOX.width, y: rest.y * TREE_VIEWBOX.height });
-const toNormal = (point: Point): Point => ({ x: point.x / TREE_VIEWBOX.width, y: point.y / TREE_VIEWBOX.height });
-
-/** Fades ornaments as they turn toward the silhouette; those behind the tree disappear. */
-const visibility = (depth: number) => Math.max(0, Math.min(1, depth * 3));
 
 /** A stable, per-ornament resting turn so straw ornaments don't all face the same way. */
 const spinOf = (id: string) => [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 628 / 100;
@@ -642,10 +691,13 @@ const card = computed(() => {
   const ornament = id ? props.ornaments.find(candidate => candidate.id === id) : undefined;
   const matrix = layer.value?.getScreenCTM?.();
   const box = stage.value?.getBoundingClientRect();
-  if (!ornament || !matrix || !box || !tree.value) {
+  if (!ornament || !matrix || !box) {
     return null;
   }
-  const seen = tree.value.project(toTree(ornament));
+  const seen = projectOrnament(ornament);
+  if (!seen) {
+    return null;
+  }
   const screen = new DOMPoint(seen.x, seen.y).matrixTransform(matrix);
   const own = ornament.user.id === props.meId;
   const hidden = ornament.greeting_hidden;
