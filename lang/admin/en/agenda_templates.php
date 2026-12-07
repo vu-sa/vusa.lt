@@ -63,7 +63,7 @@ return [
         'row_person' => 'Person',
         'row_other' => 'Other item',
         'unconvert_title' => 'Make it a plain item?',
-        'unconvert_body' => 'The person details and the students’ position will be deleted. The item stays private until you publish it yourself.',
+        'unconvert_body' => 'The person details and the students’ position will be deleted and the title replaced with a generic one. The item stays private until you publish it yourself.',
         'reasoning_title' => 'Students’ position',
         'type_field' => 'Agenda item template',
         'type_hint' => 'Items of this type’s institutions are filled in with the template and always stay private.',

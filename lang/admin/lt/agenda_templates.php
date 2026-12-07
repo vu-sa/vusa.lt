@@ -63,7 +63,7 @@ return [
         'row_person' => 'Asmuo',
         'row_other' => 'Kitas klausimas',
         'unconvert_title' => 'Paversti paprastu klausimu?',
-        'unconvert_body' => 'Asmens duomenys ir studentų pozicija bus ištrinti. Klausimas liks privatus, kol pats jo nepaviešinsi.',
+        'unconvert_body' => 'Asmens duomenys ir studentų pozicija bus ištrinti, o pavadinimas pakeistas bendru. Klausimas liks privatus, kol pats jo nepaviešinsi.',
         'reasoning_title' => 'Studentų pozicija',
         'type_field' => 'Darbotvarkės klausimų šablonas',
         'type_hint' => 'Šio tipo institucijų klausimai pildomi pagal šabloną ir visada lieka privatūs.',
