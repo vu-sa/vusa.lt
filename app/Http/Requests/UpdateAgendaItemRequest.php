@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Enums\VoteValue;
 use App\Http\Requests\Concerns\NormalizesTranslatableInput;
 use App\Rules\TranslatableField;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class UpdateAgendaItemRequest extends FormRequest
@@ -31,9 +33,17 @@ class UpdateAgendaItemRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
-    public function rules()
+    public function rules(): array
     {
-        return [
+        $item = $this->route('agendaItem');
+        $changesTemplate = $this->has('template');
+        $allowedTemplate = $changesTemplate ? $item->meeting?->agendaTemplate() : null;
+        $template = $changesTemplate
+            ? ($this->input('template') === $allowedTemplate?->value ? $allowedTemplate : null)
+            : $item->template;
+
+        $rules = [
+            'template' => ['nullable', 'string', Rule::in($allowedTemplate === null ? [] : [$allowedTemplate->value])],
             // Lithuanian is the source language; English stays optional.
             'title' => ['sometimes', 'array', new TranslatableField(['lt'])],
             'title.lt' => 'required_with:title|string',
@@ -76,6 +86,22 @@ class UpdateAgendaItemRequest extends FormRequest
             'votes.*.note.en' => 'nullable|string|max:2000',
             'votes.*.order' => 'nullable|integer|min:0',
         ];
+
+        if (! $template instanceof AgendaItemTemplate) {
+            return $rules + ['template_data' => 'exclude'];
+        }
+
+        $definition = $template->definition();
+
+        foreach (['title', 'is_private', ...$definition->replacesStandardFields()] as $ignored) {
+            $rules[$ignored] = 'exclude';
+
+            foreach (['lt', 'en'] as $locale) {
+                unset($rules["{$ignored}.{$locale}"]);
+            }
+        }
+
+        return $rules + $definition->optionalRules();
     }
 
     /**

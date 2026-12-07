@@ -53,6 +53,17 @@ test('it returns the caller institutions with their activity status', function (
         ->and($institutions[0]['activity_status'])->toHaveKeys(['status', 'requires_action', 'priority']);
 });
 
+test('the wizard receives the agenda template schema for a selected institution', function (): void {
+    $type = InstitutionType::factory()->create(['extra_attributes' => ['agenda_template' => 'pak']]);
+    $this->institution->types()->attach($type);
+
+    asUser($this->user)->getJson(route('api.v1.admin.actionWindow.context'))
+        ->assertOk()
+        ->assertJsonPath('data.institutions.0.agenda_template_schema.key', 'pak')
+        ->assertJsonPath('data.institutions.0.agenda_template_schema.fields.0.key', 'procedure')
+        ->assertJsonPath('data.institutions.0.agenda_template_schema.fields.0.options.0.value', 'attestation');
+});
+
 test('untracked institutions carry requires_action false and sort after tracked ones', function (): void {
     $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
     $internal = Institution::factory()->for($this->tenant)->create(['name' => ['lt' => 'AAA Valdyba', 'en' => 'AAA Board']]);

@@ -125,6 +125,7 @@ class ActionWindowApiController extends ApiController
                     'tenant_shortname' => $institution->tenant?->shortname,
                     // Decides whether the window may offer to announce the meeting publicly.
                     'is_internal' => $institution->governance_scope->isInternal(),
+                    'agenda_template_schema' => $institution->resolvedAgendaTemplate()?->definition()->schema(),
                     'meeting_pattern' => $this->meetingPattern($institution),
                     'activity_status' => $status,
                     'check_in_from' => $checkInStarts[(string) $institution->id]['from'] ?? null,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\AgendaItemTemplate;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Rules\SoftDeleteRules;
@@ -9,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreAgendaItemsRequest extends FormRequest
 {
+    private ?Meeting $meeting = null;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -17,14 +20,20 @@ class StoreAgendaItemsRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $meeting = Meeting::query()->find($this->input('meeting_id'));
+        $meetingId = $this->input('meeting_id');
+        $this->meeting = is_string($meetingId) ? Meeting::query()->find($meetingId) : null;
 
         // Leave a missing meeting to the exists rule so it reads as a validation error.
-        if ($meeting === null) {
+        if ($this->meeting === null) {
             return $this->user()->can('create', AgendaItem::class);
         }
 
-        return $this->user()->can('createFor', [AgendaItem::class, $meeting]);
+        return $this->user()->can('createFor', [AgendaItem::class, $this->meeting]);
+    }
+
+    public function agendaTemplate(): ?AgendaItemTemplate
+    {
+        return $this->meeting?->agendaTemplate();
     }
 
     /**
@@ -32,9 +41,10 @@ class StoreAgendaItemsRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
-    public function rules()
+    public function rules(): array
     {
-        return [
+        $definition = $this->agendaTemplate()?->definition();
+        $rules = [
             'agendaItemTitles' => 'required|array',
             'agendaItemTitles.*' => 'required|string',
             'meeting_id' => ['required', 'ulid', SoftDeleteRules::existsLive('meetings')],
@@ -48,6 +58,18 @@ class StoreAgendaItemsRequest extends FormRequest
             'endTimes' => 'nullable|array',
             'endTimes.*' => 'nullable|date_format:H:i',
         ];
+
+        if ($definition === null) {
+            return $rules;
+        }
+
+        $templateRules = $definition->optionalRules('templateData.*');
+        $templateRules['templateData.*'][] = 'required_without:agendaItemTitles.*';
+
+        $rules['agendaItemTitles'] = 'required_without:templateData|nullable|list';
+        $rules['agendaItemTitles.*'] = 'required_without:templateData.*|nullable|string';
+
+        return $rules + ['templateData' => 'nullable|list'] + $templateRules;
     }
 
     /**
@@ -60,6 +82,8 @@ class StoreAgendaItemsRequest extends FormRequest
     {
         return [
             'agendaItemTitles.required' => trans('forms.validation.agenda_item.titles_required'),
+            'agendaItemTitles.required_without' => trans('forms.validation.agenda_item.titles_required'),
+            'agendaItemTitles.*.required_without' => trans('forms.validation.agenda_item.title_required'),
             'agendaItemTitles.*.required' => trans('forms.validation.agenda_item.title_required'),
         ];
     }

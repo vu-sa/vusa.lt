@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Support\AgendaTemplates;
+
+use App\Enums\AgendaItemTemplate;
+use Illuminate\Support\Facades\Lang;
+use Illuminate\Validation\Rule;
+
+abstract class AgendaTemplateDefinition
+{
+    abstract protected function template(): AgendaItemTemplate;
+
+    /** @return list<TemplateField> */
+    abstract public function fields(): array;
+
+    /** @param array<string, string|null> $data */
+    abstract public function title(array $data): ?string;
+
+    public function publicTitle(string $locale): string
+    {
+        $key = $this->template()->value;
+
+        return __("agenda_templates.{$key}.public_title", locale: $locale);
+    }
+
+    /** @return list<string> */
+    abstract public function replacesStandardFields(): array;
+
+    /** @return array<string, mixed> */
+    public function rules(string $prefix = 'template_data'): array
+    {
+        $fields = $this->fields();
+        $rules = [$prefix => ['nullable', 'array:'.implode(',', array_column($fields, 'key'))]];
+
+        foreach ($fields as $field) {
+            $rules["{$prefix}.{$field->key}"] = [
+                $field->required ? 'required' : 'nullable',
+                ...($field->options === null ? ['string'] : [Rule::enum($field->options)]),
+                ...($field->maxLength === null ? [] : ['max:'.$field->maxLength]),
+            ];
+        }
+
+        return $rules;
+    }
+
+    /** @return array<string, mixed> */
+    public function optionalRules(string $prefix = 'template_data'): array
+    {
+        $rules = $this->rules($prefix);
+        $rules[$prefix][] = 'min:1';
+
+        foreach ($this->fields() as $field) {
+            array_unshift($rules["{$prefix}.{$field->key}"], 'exclude_without:'.$prefix);
+        }
+
+        return $rules;
+    }
+
+    /** @param array<string, string|null> $data */
+    public function isFilled(array $data): bool
+    {
+        return array_all($this->fields(), fn (TemplateField $field): bool => ! $field->required || filled($data[$field->key] ?? null));
+    }
+
+    /** @return array{key: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string}>}>, replaces: list<string>} */
+    public function schema(): array
+    {
+        $key = $this->template()->value;
+        $fields = [];
+
+        foreach ($this->fields() as $field) {
+            $translation = "agenda_templates.{$key}.fields.{$field->key}";
+            $options = [];
+
+            foreach ($field->options === null ? [] : $field->options::cases() as $option) {
+                $value = (string) $option->value;
+                $options[] = ['value' => $value, 'label' => method_exists($option, 'label') ? $option->label() : $value];
+            }
+
+            $fields[] = [
+                'key' => $field->key,
+                'kind' => $field->kind->value,
+                'required' => $field->required,
+                'group' => $field->group,
+                'max_length' => $field->maxLength,
+                'label' => __("{$translation}.label"),
+                'help' => Lang::has("{$translation}.help") ? __("{$translation}.help") : null,
+                'options' => $options,
+            ];
+        }
+
+        return ['key' => $key, 'fields' => $fields, 'replaces' => $this->replacesStandardFields()];
+    }
+}
