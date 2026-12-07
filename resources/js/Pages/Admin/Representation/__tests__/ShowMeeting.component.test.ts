@@ -122,6 +122,7 @@ const baseMeeting: Meeting = {
   type: MeetingType.InPerson,
   meeting_kind: null,
   inherited_meeting_kind: MeetingKind.Sitting,
+  agenda_template_schema: null,
   title_noun: 'posėdis',
   description: { lt: '', en: '' },
   institutions: [],

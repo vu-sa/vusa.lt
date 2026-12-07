@@ -1,6 +1,7 @@
 import type { MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
+import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import type { MeetingCompletionStatus } from '@/Constants/statusIcons';
-import type { AgendaItemType, MeetingKind, MeetingType } from '@/Types/enums';
+import type { AgendaItemTemplate, AgendaItemType, MeetingKind, MeetingType } from '@/Types/enums';
 
 /** ShowMeeting's payload, as `MeetingPresenter` / `MeetingPanelPresenter` build it. */
 export interface MeetingInstitution {
@@ -64,6 +65,9 @@ export interface FullAgendaItem {
   has_notes: boolean;
   has_description?: boolean;
   has_student_position?: boolean;
+  template?: AgendaItemTemplate | null;
+  /** False while a templated item lacks a required template field (the person's name, position, procedure). */
+  template_complete?: boolean;
   can: { update: boolean; delete: boolean };
 }
 
@@ -82,6 +86,7 @@ export interface MeetingRecord {
   description: { lt: string; en: string };
   title_noun: string;
   inherited_meeting_kind: MeetingKind;
+  agenda_template_schema: AgendaTemplateSchema | null;
   agenda_items: AgendaListItem[];
   sharepointPath: string | null;
   sharepointFolderUrl: string | null;

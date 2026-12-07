@@ -8,14 +8,27 @@
     :title="$t('meetings.item.edit')"
     :processing="form.processing"
     :dirty
-    :initial-focus="focusField ? FIELD_IDS[focusField] : undefined"
-    :available-locales="['lt', 'en']"
+    :initial-focus="initialFocus"
+    :available-locales="templateSchema ? undefined : ['lt', 'en']"
     :missing-locale-counts
     @update:open="emit('update:open', $event)"
     @cancel="load"
     @submit="save"
   >
-    <FormFieldWrapper id="agenda-item-title" :label="$t('meetings.item.title_label')" :error="titleError" required>
+    <template v-if="templateSchema && draft.template_data">
+      <AgendaItemTemplateFields
+        v-model="draft.template_data"
+        :schema="templateSchema"
+        :errors="templateErrors"
+        id-prefix="agenda-item-template"
+        part="identity"
+      />
+      <p class="-mt-2 text-xs text-muted-foreground">
+        {{ $t('agenda_templates.ui.title_generated') }}
+      </p>
+    </template>
+
+    <FormFieldWrapper v-else id="agenda-item-title" :label="$t('meetings.item.title_label')" :error="titleError" required>
       <Textarea
         id="agenda-item-title"
         v-model="draft.title[locale]"
@@ -66,7 +79,17 @@
       {{ $t('meetings.item.brought_by_students') }}
     </label>
 
-    <FormFieldWrapper id="agenda-item-description" :label="$t('meetings.item.description')" :hint="publicHint">
+    <AgendaItemTemplateFields
+      v-if="templateSchema && draft.template_data"
+      v-model="draft.template_data"
+      :schema="templateSchema"
+      :errors="templateErrors"
+      id-prefix="agenda-item-template"
+      part="groups"
+      :reasoning-expected
+    />
+
+    <FormFieldWrapper v-if="!templateSchema" id="agenda-item-description" :label="$t('meetings.item.description')" :hint="publicHint">
       <Textarea
         id="agenda-item-description"
         v-model="draft.description[locale]"
@@ -75,7 +98,7 @@
     </FormFieldWrapper>
 
     <FormFieldWrapper
-      v-if="requiresStudentPerspective"
+      v-if="requiresStudentPerspective && !templateSchema"
       id="agenda-item-student-position"
       :label="$t('meetings.item.student_position')"
       :hint="publicHint"
@@ -87,7 +110,12 @@
       />
     </FormFieldWrapper>
 
-    <div class="space-y-3 border-y border-border py-4" data-slot="agenda-item-privacy">
+    <p v-if="templateSchema" class="flex gap-2 border-y border-border py-4 text-sm text-muted-foreground" data-slot="agenda-item-privacy-locked">
+      <Lock class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      {{ $t('agenda_templates.ui.always_private') }}
+    </p>
+
+    <div v-else class="space-y-3 border-y border-border py-4" data-slot="agenda-item-privacy">
       <label for="agenda-item-private" class="flex cursor-pointer items-center gap-3 text-sm pointer-coarse:min-h-11">
         <Checkbox id="agenda-item-private" v-model="draft.is_private" aria-describedby="agenda-item-privacy-lead" />
         {{ $t('meetings.privacy.switch_label') }}
@@ -147,10 +175,12 @@
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import type { InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ChevronDown, Trash2 } from '@lucide/vue';
+import { ChevronDown, Lock, Trash2 } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { agendaItemTypeOptions, applyAgendaItemType, type AgendaItemType } from '@/Components/AgendaItems/agendaItemTypes';
+import AgendaItemTemplateFields from '@/Components/AgendaItems/AgendaItemTemplateFields.vue';
+import { templateDataFor, templateFieldGroups, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import { FormSegmentedControl, SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
@@ -177,7 +207,11 @@ const props = withDefaults(defineProps<{
   canDelete?: boolean;
   order?: number;
   /** Focused on open, when the sheet was opened to fill one field. */
-  focusField?: 'description' | 'student_position' | 'time' | 'privacy' | null;
+  focusField?: 'description' | 'student_position' | 'time' | 'privacy' | 'details' | 'reasoning' | null;
+  /** Set for a templated item, or one being converted: its fields replace the title, description and student position. */
+  templateSchema?: AgendaTemplateSchema | null;
+  /** Students voted against or abstained, so their reasoning is asked for. */
+  reasoningExpected?: boolean;
 }>(), {
   createdAt: undefined,
   updatedAt: undefined,
@@ -188,6 +222,8 @@ const props = withDefaults(defineProps<{
   canDelete: false,
   order: undefined,
   focusField: null,
+  templateSchema: null,
+  reasoningExpected: false,
 });
 
 const emit = defineEmits<{
@@ -203,7 +239,7 @@ const FIELD_IDS = {
 } as const;
 
 /** Votes are edited in AgendaItemVotesSheetForm, so this sheet stays about the item itself. */
-type TextDraft = Pick<AgendaItemFormData, 'title' | 'type' | 'is_private' | 'public_title' | 'brought_by_students' | 'description' | 'student_position' | 'start_time' | 'end_time'>;
+type TextDraft = Pick<AgendaItemFormData, 'title' | 'type' | 'is_private' | 'public_title' | 'brought_by_students' | 'description' | 'student_position' | 'start_time' | 'end_time' | 'template' | 'template_data'>;
 
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
@@ -219,6 +255,8 @@ const fromForm = (): TextDraft => clone({
   student_position: props.form.student_position,
   start_time: props.form.start_time ?? props.defaultStartTime,
   end_time: props.form.end_time,
+  template: props.templateSchema ? props.templateSchema.key : props.form.template,
+  template_data: props.templateSchema ? templateDataFor(props.templateSchema, props.form.template_data) : props.form.template_data,
 });
 
 const draft = reactive<TextDraft>(fromForm());
@@ -245,6 +283,18 @@ watch(() => props.open, (open) => {
 });
 
 const dirty = computed(() => JSON.stringify(draft) !== baseline.value);
+
+const initialFocus = computed(() => {
+  if (props.focusField === 'details' || props.focusField === 'reasoning') {
+    const layout = props.templateSchema ? templateFieldGroups(props.templateSchema) : null;
+    const field = props.focusField === 'details' ? layout?.identity.find(candidate => candidate.kind !== 'select') : layout?.groups[0]?.fields[0];
+    return field ? `agenda-item-template-${field.key}` : undefined;
+  }
+
+  return props.focusField ? FIELD_IDS[props.focusField] : undefined;
+});
+
+const templateErrors = computed(() => props.form.errors as Partial<Record<string, string>>);
 
 const missingLocaleCounts = computed(() => ({
   lt: draft.title.lt?.trim() ? 0 : 1,

@@ -172,6 +172,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         meeting_kind: null,
         inherited_meeting_kind: MeetingKind.Sitting,
         title_noun: 'posėdis',
+        agenda_template_schema: null,
         type: MeetingType.Remote,
         type_label: 'Nuotolinis posėdis',
         description: { lt: '', en: '' },
