@@ -8,6 +8,7 @@ use App\Contracts\Commentable;
 use App\Contracts\GuardsForceDelete;
 use App\Contracts\ImageMediaOwner;
 use App\Contracts\SharepointFileableContract;
+use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingKind;
 use App\Enums\TenantType;
 use App\Events\FileableNameUpdated;
@@ -606,6 +607,20 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
             ->map(fn ($type) => MeetingKind::tryFrom((string) ($type->extra_attributes['meeting_kind'] ?? '')))
             ->first(fn (?MeetingKind $kind) => $kind !== null)
             ?? MeetingKind::Sitting;
+    }
+
+    public function resolvedAgendaTemplate(): ?AgendaItemTemplate
+    {
+        $this->loadMissing('types');
+
+        return $this->types
+            ->sortBy('id')
+            ->map(function (InstitutionType $type): ?AgendaItemTemplate {
+                $template = $type->extra_attributes['agenda_template'] ?? null;
+
+                return is_string($template) ? AgendaItemTemplate::tryFrom($template) : null;
+            })
+            ->first(fn (?AgendaItemTemplate $template): bool => $template !== null);
     }
 
     /**

@@ -395,7 +395,7 @@ class AtstovavimasDashboardService
             ->filter(fn (Institution $institution): bool => $access[$institution->id] === self::PROJECTION_FULL)
             ->flatMap(fn (Institution $institution) => $institution->meetings)->all());
         $fullMeetings->load([
-            'agendaItems:id,meeting_id,type,is_private',
+            'agendaItems:id,meeting_id,type,is_private,template,template_data',
             'agendaItems.votes:id,agenda_item_id,decision,student_vote,student_benefit,is_main,is_consensus',
             'institutions.types',
         ]);

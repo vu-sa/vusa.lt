@@ -56,7 +56,7 @@ class MeetingCompletionService
                 continue;
             }
 
-            if ($this->itemIsComplete($item, $requiresStudentPerspective)) {
+            if (! $type->requiresVote() || $this->itemIsComplete($item, $requiresStudentPerspective)) {
                 continue;
             }
 
@@ -68,6 +68,10 @@ class MeetingCompletionService
                 ->filter(fn (string $field): bool => $outcomeVotes->isEmpty() || $outcomeVotes->contains(fn (Vote $vote): bool => empty($vote->{$field})))
                 ->values()
                 ->all();
+
+            if ($missingFields === []) {
+                continue;
+            }
 
             $actions[] = [
                 'type' => 'agenda_item_vote_missing',
@@ -107,14 +111,18 @@ class MeetingCompletionService
 
     /**
      * The one rule for a filled-in agenda item, shared by the meeting status, the completion task
-     * and the agenda item search index: a set type, and for voting items every outcome vote
-     * ({@see AgendaItem::outcomeVotes()}) complete.
+     * and the agenda item search index: a set type, complete outcome votes when required,
+     * and all required template fields filled.
      */
     public function itemIsComplete(AgendaItem $item, bool $requiresStudentPerspective): bool
     {
         $type = $item->getAttribute('type');
 
         if (! $type instanceof AgendaItemType) {
+            return false;
+        }
+
+        if ($item->template !== null && ! $item->template->definition()->isFilled($item->template_data ?? [])) {
             return false;
         }
 

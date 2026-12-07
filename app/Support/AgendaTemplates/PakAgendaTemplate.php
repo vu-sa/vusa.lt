@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Support\AgendaTemplates;
+
+use App\Enums\AcademicPosition;
+use App\Enums\AgendaItemTemplate;
+use App\Enums\PakProcedure;
+use App\Enums\TemplateFieldKind;
+use App\Rules\FullPersonName;
+
+class PakAgendaTemplate extends AgendaTemplateDefinition
+{
+    protected function template(): AgendaItemTemplate
+    {
+        return AgendaItemTemplate::Pak;
+    }
+
+    public function fields(): array
+    {
+        return [
+            new TemplateField('procedure', TemplateFieldKind::Select, PakProcedure::class, required: true),
+            new TemplateField('position', TemplateFieldKind::Select, AcademicPosition::class, required: true),
+            new TemplateField('full_name', TemplateFieldKind::Text, required: true, maxLength: 255),
+            new TemplateField('student_opinion', TemplateFieldKind::Textarea, group: 'student_position', maxLength: 5000),
+            new TemplateField('student_grounds', TemplateFieldKind::Textarea, group: 'student_position', maxLength: 5000),
+            new TemplateField('evaluation_form_notes', TemplateFieldKind::Textarea, group: 'student_position', maxLength: 5000),
+            new TemplateField('other_members_arguments', TemplateFieldKind::Textarea, group: 'student_position', maxLength: 5000),
+        ];
+    }
+
+    public function rules(string $prefix = 'template_data'): array
+    {
+        $rules = parent::rules($prefix);
+        $rules["{$prefix}.full_name"][] = new FullPersonName;
+
+        return $rules;
+    }
+
+    public function title(array $data): ?string
+    {
+        $name = trim($data['full_name'] ?? '');
+        $position = AcademicPosition::tryFrom($data['position'] ?? '')?->label('lt');
+        $procedure = PakProcedure::tryFrom($data['procedure'] ?? '')?->label('lt');
+        $title = implode(' — ', array_filter([$name, $position]));
+
+        if ($title === '') {
+            return null;
+        }
+
+        return $procedure === null ? $title : "{$title} ({$procedure})";
+    }
+
+    public function replacesStandardFields(): array
+    {
+        return ['description', 'student_position'];
+    }
+}

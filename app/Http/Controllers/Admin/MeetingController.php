@@ -112,9 +112,13 @@ class MeetingController extends AdminController
 
             // Create agenda items if provided
             if (isset($validatedData['agendaItems']) && is_array($validatedData['agendaItems'])) {
+                $template = $request->agendaTemplate();
+
                 foreach ($validatedData['agendaItems'] as $agendaItemData) {
                     AgendaItem::create([
-                        'title' => ['lt' => $agendaItemData['title']],
+                        'title' => ['lt' => $agendaItemData['title'] ?? ''],
+                        'template' => $template,
+                        'template_data' => $template === null ? null : ($agendaItemData['template_data'] ?? null),
                         'description' => isset($agendaItemData['description'])
                             ? ['lt' => $agendaItemData['description']]
                             : null,

@@ -50,6 +50,7 @@ class InstitutionApiController extends ApiController
         $viewer = request()->user();
 
         return $this->jsonSuccess([
+            'agenda_template_schema' => $institution->resolvedAgendaTemplate()?->definition()->schema(),
             'types' => $institution->types
                 ->map(fn ($type) => [
                     'id' => (string) $type->id,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Api\ApiController;
 use App\Models\Pivots\AgendaItem;
+use App\Services\AgendaItemPresenter;
 use Illuminate\Http\JsonResponse;
 
 class AgendaItemApiController extends ApiController
@@ -15,9 +16,6 @@ class AgendaItemApiController extends ApiController
 
         $this->authorize('update', $agendaItem);
 
-        return $this->jsonSuccess([
-            ...$agendaItem->toFullArray(),
-            'votes' => $agendaItem->votes->map->toFullArray()->all(),
-        ]);
+        return $this->jsonSuccess(AgendaItemPresenter::editable($agendaItem));
     }
 }

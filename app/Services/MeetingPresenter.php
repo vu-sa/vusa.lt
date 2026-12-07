@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Enums\MeetingKind;
 use App\Enums\MeetingType;
@@ -16,7 +17,7 @@ use Closure;
 
 class MeetingPresenter
 {
-    /** @return array{id: string, title: string, meeting_kind: MeetingKind|null, type: MeetingType|null, type_label: string|null, start_time: string, end_time: string|null, created_at: string, updated_at: string, description: array{lt: string, en: string}, title_noun: string, inherited_meeting_kind: MeetingKind, agenda_items: list<array{id: string, order: int, is_private: true, is_redacted: true, title: string, can: array{update: bool, delete: bool}}|array{id: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, is_private: bool, votes: list<array{is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null}>, comments_count: int, has_notes: bool, has_description: bool, has_student_position: bool, can: array{update: bool, delete: bool}}>, sharepointPath: string|null, sharepointFolderUrl: string|null, institutions: list<array{id: string, name: string|null, is_active: bool, tenant_id: int|null, tenant: array{shortname: string}|null}>, has_calendar_event: bool} */
+    /** @return array{id: string, title: string, meeting_kind: MeetingKind|null, type: MeetingType|null, type_label: string|null, start_time: string, end_time: string|null, created_at: string, updated_at: string, description: array{lt: string, en: string}, title_noun: string, inherited_meeting_kind: MeetingKind, agenda_template_schema: array{key: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string}>}>, replaces: list<string>}|null, agenda_items: list<array{id: string, order: int, is_private: true, is_redacted: true, title: string, can: array{update: bool, delete: bool}}|array{id: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, is_private: bool, votes: list<array{is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null}>, comments_count: int, has_notes: bool, has_description: bool, has_student_position: bool, template: AgendaItemTemplate|null, template_complete: bool, can: array{update: bool, delete: bool}}>, sharepointPath: string|null, sharepointFolderUrl: string|null, institutions: list<array{id: string, name: string|null, is_active: bool, tenant_id: int|null, tenant: array{shortname: string}|null}>, has_calendar_event: bool} */
     public static function forShow(Meeting $meeting, User $user, bool $readOnly, Closure $agendaItemAbilities): array
     {
         $agendaItems = [];
@@ -50,6 +51,7 @@ class MeetingPresenter
             'description' => ['lt' => $description['lt'] ?? '', 'en' => $description['en'] ?? ''],
             'title_noun' => MeetingTitle::noun($meeting->type, app()->getLocale(), $meeting->meetingKind(), joint: $meeting->is_joint),
             'inherited_meeting_kind' => $meeting->institutions->first()?->resolvedMeetingKind() ?? MeetingKind::Sitting,
+            'agenda_template_schema' => $meeting->agendaTemplate()?->definition()->schema(),
             'agenda_items' => $agendaItems,
             'institutions' => $institutions,
             'has_calendar_event' => (bool) $meeting->getAttribute('calendar_event_exists'),
@@ -58,7 +60,7 @@ class MeetingPresenter
         ];
     }
 
-    /** @return array{id: string, order: int, is_private: true, is_redacted: true, title: string, can: array{update: bool, delete: bool}}|array{id: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, is_private: bool, votes: list<array{is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null}>, comments_count: int, has_notes: bool, has_description: bool, has_student_position: bool, can: array{update: bool, delete: bool}} */
+    /** @return array{id: string, order: int, is_private: true, is_redacted: true, title: string, can: array{update: bool, delete: bool}}|array{id: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, is_private: bool, votes: list<array{is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null}>, comments_count: int, has_notes: bool, has_description: bool, has_student_position: bool, template: AgendaItemTemplate|null, template_complete: bool, can: array{update: bool, delete: bool}} */
     private static function agendaItem(AgendaItem $item, User $user, Closure $abilities): array
     {
         $payload = AgendaItemPresenter::forMeetingList($item, $user);
