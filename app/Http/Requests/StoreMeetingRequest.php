@@ -130,7 +130,7 @@ class StoreMeetingRequest extends FormRequest
         $rules['agendaItems.*.title'] = 'required_without:agendaItems.*.template_data|nullable|string|max:255';
 
         if (in_array('description', $definition->replacesStandardFields(), true)) {
-            $rules['agendaItems.*.description'] = 'exclude';
+            $rules['agendaItems.*.description'] = 'exclude_with:agendaItems.*.template_data|nullable|string|max:1000';
         }
 
         return $rules + $definition->optionalRules('agendaItems.*.template_data');

@@ -41,8 +41,9 @@ class UpdateAgendaItemRequest extends FormRequest
         $allowedTemplates = $changesTemplate
             ? array_values(array_filter([$item->meeting?->agendaTemplate(), $item->template]))
             : [];
+        $requestedTemplate = $this->input('template');
         $template = $changesTemplate
-            ? AgendaItemTemplate::tryFrom((string) $this->input('template'))
+            ? (is_string($requestedTemplate) ? AgendaItemTemplate::tryFrom($requestedTemplate) : null)
             : $item->template;
         if (! in_array($template, $allowedTemplates, true)) {
             $template = $changesTemplate ? null : $template;
@@ -99,7 +100,7 @@ class UpdateAgendaItemRequest extends FormRequest
 
         $definition = $template->definition();
 
-        foreach (['title', 'is_private', ...$definition->replacesStandardFields()] as $ignored) {
+        foreach (['title', 'is_private', 'public_title', ...$definition->replacesStandardFields()] as $ignored) {
             $rules[$ignored] = 'exclude';
 
             foreach (['lt', 'en'] as $locale) {

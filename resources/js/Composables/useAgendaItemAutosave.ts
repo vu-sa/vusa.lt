@@ -166,6 +166,7 @@ export function useAgendaItemAutosave(
   const pending: Array<() => void> = [];
 
   const snapshot = () => JSON.stringify(form.data());
+  let savedTemplate = form.template;
 
   const submit = (onSaved?: () => void) => {
     if (onSaved) {
@@ -182,10 +183,15 @@ export function useAgendaItemAutosave(
     const sentVotes = [...form.votes];
     let saved = false;
 
+    const sentTemplate = form.template;
+
     form
-      .transform(data => ({
+      .transform(({ template, template_data, ...data }) => ({
         ...data,
         votes: data.votes.map((vote, index) => ({ ...vote, order: index })),
+        // Sent only on a change: an unrelated save from a stale tab must not undo another editor's conversion.
+        ...(template === savedTemplate ? {} : { template }),
+        ...(template ? { template_data } : {}),
       }))
       .patch(route('agendaItems.update', agendaItemId), {
         preserveScroll: true,
@@ -193,6 +199,7 @@ export function useAgendaItemAutosave(
         except,
         onSuccess: (page) => {
           saved = true;
+          savedTemplate = sentTemplate;
           const baseline = JSON.parse(sent) as AgendaItemFormData;
           const flashData = page.props.flash?.data;
           if (flashData && typeof flashData === 'object' && 'voteIds' in flashData) {

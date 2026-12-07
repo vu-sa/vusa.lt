@@ -145,6 +145,10 @@ const modeOptions = computed<FormSegmentOption<AddAgendaMode>[]>(() => [
   ...(props.agendaTemplateSchema ? [] : [{ value: 'previous' as const, label: $t('meetings.agenda.mode_previous'), icon: History }]),
 ]);
 
+watch(templatedRows, () => {
+  errors.value = {};
+}, { deep: true });
+
 const templatedMode = computed(() => mode.value === 'lines' && props.agendaTemplateSchema != null);
 
 watch(() => [props.open, props.initialMode] as const, ([open, initialMode]) => {

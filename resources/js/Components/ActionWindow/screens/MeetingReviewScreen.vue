@@ -4,12 +4,12 @@
     :subtitle="$t('action_window.meeting.review.subtitle')"
   >
     <div
-      v-if="errors.general"
+      v-if="errorMessage"
       role="alert"
       class="mb-4 flex items-start gap-3 border border-status-danger-border bg-status-danger-surface p-3 text-sm text-status-danger"
     >
       <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <span>{{ errors.general }}</span>
+      <span>{{ errorMessage }}</span>
     </div>
 
     <dl class="divide-y divide-border border-y border-border">
@@ -96,6 +96,8 @@ const { draft, stack, editFromHere, close, isDateLocked, updateMeeting } = useAc
 // so offering "change" on it would be a dead button.
 const isOnStack = (id: ScreenId) => stack.some(frame => frame.id === id);
 const { submitting, errors, submitMeeting } = useMeetingCreation();
+// A field error (a PAK row's name) has no field on this screen, so it is shown here rather than lost.
+const errorMessage = computed(() => errors.value.general ?? Object.values(errors.value)[0]);
 
 const { institutions, load } = useActionWindowData();
 const dates = useWindowDates();

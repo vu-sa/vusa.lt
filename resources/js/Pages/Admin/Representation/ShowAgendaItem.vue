@@ -472,6 +472,12 @@ const convertingSchema = ref<AgendaTemplateSchema | null>(null);
 watch(sheetOpen, (open) => {
   if (!open) {
     sheetFocusField.value = null;
+    // The sheet writes into the live form before the server answers, so a refused conversion is undone here.
+    if (convertingSchema.value && !props.agendaItem.template) {
+      form.template = null;
+      form.template_data = null;
+      form.clearErrors();
+    }
     convertingSchema.value = null;
   }
 });
