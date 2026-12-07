@@ -51,6 +51,33 @@ const setup = () => {
 };
 
 describe('useAgendaItemAutosave', () => {
+  it('sends the template only when it changed, so a stale tab cannot undo a conversion', () => {
+    const { form, respond } = fakeForm();
+    Object.assign(form, { template: null, template_data: null });
+    const autosave = effectScope().run(() => useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'))!;
+    let payload: Record<string, unknown> = {};
+    form.transform = ((callback: (data: Record<string, unknown>) => Record<string, unknown>) => {
+      payload = callback({ type: form.type, votes: form.votes, template: (form as { template?: string | null }).template, template_data: { full_name: 'Minerva Makgonagal' } });
+      return form;
+    }) as typeof form.transform;
+
+    form.type = 'voting';
+    form.isDirty = true;
+    autosave.submit();
+    expect(payload).not.toHaveProperty('template');
+    expect(payload).not.toHaveProperty('template_data');
+    respond();
+
+    Object.assign(form, { template: 'pak' });
+    autosave.submit();
+    expect(payload).toMatchObject({ template: 'pak', template_data: { full_name: 'Minerva Makgonagal' } });
+    respond();
+
+    autosave.submit();
+    expect(payload).not.toHaveProperty('template');
+    expect(payload).toHaveProperty('template_data');
+  });
+
   it('leaves the given deferred props out of the reload after a save, so their panels keep the scroll', () => {
     const { form } = fakeForm();
     const autosave = effectScope().run(() => useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1', 700, ['goalLinks']))!;

@@ -41,6 +41,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Laravel\Scout\Searchable;
+use Spatie\Activitylog\Support\LogOptions;
 use Staudenmeir\EloquentHasManyDeep\HasManyDeep;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
@@ -122,6 +123,12 @@ class AgendaItem extends Pivot implements Commentable
         return $this->translatedSetAttribute($key, $value);
     }
 
+    /** The change history outlives the item's privacy, so it never records the person or the reasoning. */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return $this->defaultActivitylogOptions()->logExcept(['template_data']);
+    }
+
     /** Default serialization must be safe even when a new surface forgets its audience. */
     public function toArray(): array
     {
@@ -167,8 +174,14 @@ class AgendaItem extends Pivot implements Commentable
     private function normalizeTemplate(): void
     {
         if ($this->template === null) {
-            if ($this->isDirty('template')) {
+            $previous = $this->getOriginal('template');
+            if ($this->isDirty('template') && $previous instanceof AgendaItemTemplate) {
+                // The generated title names the person, so it must not outlive the template that kept it private.
+                $generic = ['lt' => $previous->definition()->publicTitle('lt'), 'en' => $previous->definition()->publicTitle('en')];
                 $this->template_data = null;
+                $this->setTranslations('title', []);
+                $this->title = $generic;
+                $this->public_title = $generic;
             }
 
             return;
@@ -176,10 +189,8 @@ class AgendaItem extends Pivot implements Commentable
 
         $this->is_private = true;
         $definition = $this->template->definition();
-
-        if (! array_any($this->getTranslations('public_title'), fn (string $title): bool => trim($title) !== '')) {
-            $this->public_title = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
-        }
+        // Always the generic label: a custom one could name the person on the public page.
+        $this->public_title = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
 
         $title = $definition->title($this->template_data ?? []);
         if ($title !== null && $this->getTranslations('title') !== ['lt' => $title]) {

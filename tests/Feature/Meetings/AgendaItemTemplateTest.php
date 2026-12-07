@@ -169,11 +169,29 @@ test('applying a template ignores the posted title and privacy and clearing remo
         ->and($item->is_private)->toBeTrue()
         ->and($item->getTranslation('title', 'lt'))->toBe('Žydrūnė Šimkūnaitė-Ąžuolienė — docentas (atestacija)');
 
+    asUser($this->editor)->patch(route('agendaItems.update', $item), ['public_title' => ['lt' => 'Žydrūnės atestacija']])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    expect($item->fresh()->getTranslation('public_title', 'lt'))->toBe('Uždaras klausimas');
+
     asUser($this->editor)->patch(route('agendaItems.update', $item), ['template' => null])
         ->assertRedirect()->assertSessionHasNoErrors();
 
+    // A plain item may be published later, so it keeps nothing that names the person.
     $item->refresh();
-    expect($item->template)->toBeNull()->and($item->template_data)->toBeNull();
+    expect($item->template)->toBeNull()
+        ->and($item->template_data)->toBeNull()
+        ->and($item->is_private)->toBeTrue()
+        ->and($item->getTranslation('title', 'lt'))->toBe('Uždaras klausimas')
+        ->and($item->activitiesAsSubject()->count())->toBeGreaterThan(0)
+        ->and($item->activitiesAsSubject()->get()->pluck('properties')->toJson())
+        ->not->toContain('Nevieša studentų nuomonė');
+});
+
+test('a malformed template value is a validation error', function (): void {
+    $item = AgendaItem::factory()->for($this->meeting)->create();
+
+    asUser($this->editor)->patch(route('agendaItems.update', $item), ['template' => ['pak']])
+        ->assertSessionHasErrors('template');
 });
 
 test('an agenda item cannot be assigned a template its institution does not use', function (): void {

@@ -80,7 +80,7 @@ watch(templateSchema, (schema) => {
   templatedRows.value = draft.agendaItems.length > 0
     ? draft.agendaItems.map((item, index) => (item.template_data
         ? { key: `draft-${index}`, kind: 'template' as const, data: templateDataFor(schema, item.template_data) }
-        : { key: `draft-${index}`, kind: 'other' as const, title: item.title }))
+        : { key: `draft-${index}`, kind: 'other' as const, title: item.title, is_private: Boolean(item.is_private) }))
     : emptyTemplatedRows(schema);
 }, { immediate: true });
 
@@ -123,7 +123,7 @@ const submitTemplated = () => {
 
   setAgendaItems(rows.map((row, index) => (row.kind === 'template'
     ? { title: '', template_data: trimmed(row.data), is_private: true, order: index + 1 }
-    : { title: row.title.trim(), is_private: false, description: '', order: index + 1 })));
+    : { title: row.title.trim(), is_private: Boolean(row.is_private), description: '', order: index + 1 })));
   updateMeeting({ open_bulk_agenda: false });
   advance('meeting.review');
 };

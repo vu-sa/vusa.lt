@@ -50,6 +50,7 @@ import MeetingAgendaList from '@/Components/Meetings/MeetingAgendaList.vue';
 import type { MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import { useApi } from '@/Composables/useApi';
+import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import type { EditableAgendaItemSource } from '@/Composables/useAgendaItemAutosave';
 import type { AgendaListItem, FullAgendaItem, MeetingRecord } from '@/Types/MeetingPage';
 import { formatTime } from '@/Utils/dateTime';
@@ -57,7 +58,7 @@ import { isEmailMeeting } from '@/Utils/MeetingDisplay';
 
 import type { AddAgendaMode } from './AddAgendaItemsSheet.vue';
 
-type EditableItem = EditableAgendaItemSource & { id: string; order: number };
+type EditableItem = EditableAgendaItemSource & { id: string; order: number; template_schema?: AgendaTemplateSchema | null };
 
 /** A meeting's agenda tab: the list, its edit sheet (each translation loaded on open) and delete confirmation. */
 const props = defineProps<{
