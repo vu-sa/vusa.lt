@@ -2,13 +2,16 @@
 
 use App\Enums\AgendaItemType;
 use App\Enums\InstitutionScope;
+use App\Enums\ResponsibilityPurpose;
 use App\Models\Calendar;
 use App\Models\Document;
+use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Tenant;
+use App\Models\User;
 use App\Settings\MeetingSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -87,6 +90,52 @@ test('the meeting stays public through the type list even without an announcemen
     ])->save();
 
     $this->get(publicMeetingUrl($this->meeting))->assertOk();
+});
+
+test('the public meeting page sends only a name and photo per representative', function (): void {
+    app(MeetingSettings::class)->fill([
+        'public_meeting_institution_type_ids' => [$this->vusaType->id],
+    ])->save();
+    $duty = Duty::factory()->for($this->institution)->create();
+    grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+    $representative = User::factory()->create(['phone' => '+37060000000', 'profile_photo_path' => null]);
+    $representative->duties()->attach($duty, [
+        'start_date' => now()->subMonth()->toDateString(),
+        'end_date' => null,
+        'additional_email' => 'asmeninis@example.com',
+    ]);
+
+    $this->get(publicMeetingUrl($this->meeting))
+        ->assertOk()
+        ->assertDontSee($representative->email)
+        ->assertDontSee('asmeninis@example.com')
+        ->assertDontSee('+37060000000')
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('representatives', 1)
+            ->has('representatives.0', fn (Assert $row) => $row
+                ->where('id', $representative->id)
+                ->where('name', $representative->name)
+                ->where('profile_photo_path', null))
+            ->has('institution', fn (Assert $institution) => $institution
+                ->where('id', $this->institution->id)
+                ->whereType('name', 'string')));
+});
+
+test('a joint meeting links to previous and next meetings of the institution that makes it public', function (): void {
+    app(MeetingSettings::class)->fill([
+        'public_meeting_institution_type_ids' => [$this->vusaType->id],
+    ])->save();
+    $privateBody = Institution::factory()->for($this->tenant)->create();
+    $jointMeeting = Meeting::factory()->create(['start_time' => now()->addDays(10)]);
+    $jointMeeting->institutions()->attach($privateBody, ['created_at' => now()->subMinute()]);
+    $jointMeeting->institutions()->attach($this->institution, ['created_at' => now()]);
+    Meeting::factory()->create(['start_time' => now()->addDays(5)])->institutions()->attach($privateBody);
+
+    $this->get(publicMeetingUrl($jointMeeting))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('institution.id', $this->institution->id)
+            ->where('previousMeeting.id', $this->meeting->id));
 });
 
 test('published documents reach the public meeting page, unshared ones do not', function (): void {
