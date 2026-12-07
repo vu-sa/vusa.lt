@@ -13,7 +13,7 @@
     v-on="zoom.handlers"
   >
     <div class="h-full w-full origin-top-left" :style="{ transform: zoom.transform.value }" data-slot="tree-zoom">
-      <SeasonTree ref="tree" :label sway fill :snow @click="onStageClick" @pointermove="onPointerMove">
+      <SeasonTree ref="tree" :label :sway="!carrying" fill :snow @click="onStageClick" @pointermove="onPointerMove">
         <template #default="{ project, coverMask }">
           <g
             v-for="ornament in hanging"

@@ -78,10 +78,16 @@ const swayOffset = ref(0);
 const rotation = ref(0);
 let spun = 0;
 
+/** Only a hovering mouse turns the tree: a pan, pinch or drag would redraw every branch on each move. */
+const turnsTree = (event: PointerEvent) => props.sway && event.pointerType === 'mouse' && event.buttons === 0;
+
 const onPointerMove = (event: PointerEvent) => {
   emit('pointermove', event);
+  if (!turnsTree(event)) {
+    return;
+  }
   const box = svg.value?.getBoundingClientRect();
-  if (!props.sway || !box) {
+  if (!box) {
     return;
   }
   const across = ((event.clientX - box.left) / box.width) * 2 - 1;
@@ -140,7 +146,10 @@ const start = () => {
   }
 };
 
-const onPointerLeave = () => {
+const onPointerLeave = (event: PointerEvent) => {
+  if (!turnsTree(event)) {
+    return;
+  }
   swayOffset.value = 0;
   start();
 };
