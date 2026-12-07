@@ -58,7 +58,8 @@ class AgendaItemController extends AdminController
                 AgendaItem::create([
                     'meeting_id' => $validatedData['meeting_id'],
                     'title' => ['lt' => $title ?? ''],
-                    'template' => $template,
+                    // A row without template data is a plain item (procedure, other matters), even in a templated meeting.
+                    'template' => isset($templateData[$index]) ? $template : null,
                     'template_data' => $templateData[$index] ?? null,
                     'order' => $maxOrder + $index + 1,
                     'brought_by_students' => $validatedData['broughtByStudentsFlags'][$index] ?? false,
@@ -152,6 +153,8 @@ class AgendaItemController extends AdminController
             ],
             // VU SA's own bodies have no separate student position to record.
             'requiresStudentPerspective' => $meeting->requiresStudentPerspective(),
+            // Offered to turn a plain item of a templated body into a templated one.
+            'meetingAgendaTemplateSchema' => $meeting->agendaTemplate()?->definition()->schema(),
             // Goals pilot: absent outside it, so the page renders exactly as before.
             ...(GoalsExperiment::enabledForUser($request->user()) ? [
                 'goalsExperiment' => true,

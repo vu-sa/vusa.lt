@@ -67,6 +67,9 @@ export interface AgendaItemFormData {
   start_time: string | null;
   end_time: string | null;
   votes: EditableVote[];
+  /** `AgendaItemTemplate` value; a templated item edits `template_data` instead of the free-text fields. */
+  template: string | null;
+  template_data: Record<string, string | null> | null;
 }
 
 /** The item as the server sends it to an editor: every translation, with its votes. */
@@ -80,6 +83,8 @@ export interface EditableAgendaItemSource {
   brought_by_students?: boolean | null;
   start_time?: string | null;
   end_time?: string | null;
+  template?: string | null;
+  template_data?: Record<string, string | null> | null;
   votes?: Array<{
     id?: string | null;
     is_main?: boolean | null;
@@ -105,6 +110,8 @@ export function agendaItemFormData(item: EditableAgendaItemSource): AgendaItemFo
     // The columns are TIME (`HH:MM:SS`); the inputs and the validator both speak `HH:MM`.
     start_time: item.start_time ? String(item.start_time).slice(0, 5) : null,
     end_time: item.end_time ? String(item.end_time).slice(0, 5) : null,
+    template: item.template ?? null,
+    template_data: item.template_data ?? null,
     votes: (item.votes ?? []).map((vote): EditableVote => ({
       id: vote.id,
       is_main: vote.is_main ?? false,

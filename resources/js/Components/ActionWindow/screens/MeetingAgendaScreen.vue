@@ -24,6 +24,12 @@
       />
     </ActionChoiceList>
 
+    <template v-else-if="templateSchema">
+      <TemplatedAgendaRowsEditor v-model="templatedRows" :schema="templateSchema" />
+      <p v-if="showIncomplete" class="mt-3 text-sm text-destructive" role="alert">
+        {{ $t('agenda_templates.ui.details_missing') }}
+      </p>
+    </template>
     <AgendaItemsEditor v-else v-model="titles" v-model:private-flags="privateFlags" />
 
     <template v-if="editing" #footer>
@@ -41,10 +47,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { ChevronLeft, ClipboardPaste, ListPlus, SkipForward } from '@lucide/vue';
 
+import { isTemplateFilled, templateDataFor } from '@/Components/AgendaItems/agendaTemplates';
+import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
+import { emptyTemplatedRows, filledTemplatedRows, trimmed, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
 import { useActionWindow } from '@/Composables/useActionWindow';
+import { useActionWindowData } from '@/Composables/useActionWindowData';
 import { Button } from '@/Components/ui/button';
 import type { AgendaItemFormData } from '@/Composables/useMeetingCreation';
 
@@ -55,6 +65,24 @@ import ActionWindowScreen from '../ActionWindowScreen.vue';
 import AgendaItemsEditor from '../AgendaItemsEditor.vue';
 
 const { draft, advance, setAgendaItems, updateMeeting } = useActionWindow();
+const { institutions, load } = useActionWindowData();
+
+onMounted(load);
+
+const templateSchema = computed(() => institutions.value.find(institution => institution.id === draft.institution?.id)?.agenda_template_schema ?? null);
+const templatedRows = ref<TemplatedAgendaRow[]>([]);
+const showIncomplete = ref(false);
+
+// The schema arrives with the window's data, so the rows are rebuilt from the draft once it does.
+watch(templateSchema, (schema) => {
+  if (!schema || templatedRows.value.length > 0) return;
+
+  templatedRows.value = draft.agendaItems.length > 0
+    ? draft.agendaItems.map((item, index) => (item.template_data
+        ? { key: `draft-${index}`, kind: 'template' as const, data: templateDataFor(schema, item.template_data) }
+        : { key: `draft-${index}`, kind: 'other' as const, title: item.title }))
+    : emptyTemplatedRows(schema);
+}, { immediate: true });
 
 const titles = ref<string[]>(draft.agendaItems.length > 0
   ? draft.agendaItems.map(item => item.title)
@@ -85,7 +113,27 @@ const skip = () => {
   advance('meeting.review');
 };
 
+const submitTemplated = () => {
+  const schema = templateSchema.value;
+  if (!schema) return;
+
+  const rows = filledTemplatedRows(templatedRows.value);
+  showIncomplete.value = rows.some(row => row.kind === 'template' && !isTemplateFilled(schema, row.data));
+  if (showIncomplete.value) return;
+
+  setAgendaItems(rows.map((row, index) => (row.kind === 'template'
+    ? { title: '', template_data: trimmed(row.data), is_private: true, order: index + 1 }
+    : { title: row.title.trim(), is_private: false, description: '', order: index + 1 })));
+  updateMeeting({ open_bulk_agenda: false });
+  advance('meeting.review');
+};
+
 const submit = () => {
+  if (templateSchema.value) {
+    submitTemplated();
+    return;
+  }
+
   // Blank lines are how the editor grows, not something the user meant to add.
   const items: AgendaItemFormData[] = titles.value
     .map((title, index) => ({ title: title.trim(), is_private: Boolean(privateFlags.value[index]) }))

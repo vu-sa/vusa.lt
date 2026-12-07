@@ -114,7 +114,7 @@ class MeetingPresenter
         return $meeting->publicVisibility($locale);
     }
 
-    /** @return array{status: 'complete'|'incomplete'|'no_items'|null, missingActions: list<array{type: 'agenda_missing'}|array{type: 'agenda_item_type_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_vote_missing', agenda_item_id: string, title: string, position: int, missing_fields: list<'decision'|'student_vote'|'student_benefit'>}>} */
+    /** @return array{status: 'complete'|'incomplete'|'no_items'|null, missingActions: list<array{type: 'agenda_missing'}|array{type: 'agenda_item_type_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_details_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_vote_missing', agenda_item_id: string, title: string, position: int, missing_fields: list<'decision'|'student_vote'|'student_benefit'>}>} */
     public static function completion(?string $status, array $missingActions): array
     {
         return ['status' => $status, 'missingActions' => $missingActions];

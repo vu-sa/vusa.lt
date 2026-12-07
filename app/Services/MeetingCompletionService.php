@@ -26,7 +26,7 @@ class MeetingCompletionService
         return $meetings->reject(fn (Meeting $meeting) => $this->calculate($meeting) === 'complete');
     }
 
-    /** @return list<array{type: 'agenda_missing'}|array{type: 'agenda_item_type_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_vote_missing', agenda_item_id: string, title: string, position: int, missing_fields: list<'decision'|'student_vote'|'student_benefit'>}> */
+    /** @return list<array{type: 'agenda_missing'}|array{type: 'agenda_item_type_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_details_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_vote_missing', agenda_item_id: string, title: string, position: int, missing_fields: list<'decision'|'student_vote'|'student_benefit'>}> */
     public function missingActions(Meeting $meeting): array
     {
         if (! $meeting->relationLoaded('agendaItems')) {
@@ -52,6 +52,13 @@ class MeetingCompletionService
 
             if ($type === null) {
                 $actions[] = ['type' => 'agenda_item_type_missing', ...$base];
+
+                continue;
+            }
+
+            // Asked before the vote: the person a templated item is about is what the vote is on.
+            if ($item->template !== null && ! $item->template->definition()->isFilled($item->template_data ?? [])) {
+                $actions[] = ['type' => 'agenda_item_details_missing', ...$base];
 
                 continue;
             }

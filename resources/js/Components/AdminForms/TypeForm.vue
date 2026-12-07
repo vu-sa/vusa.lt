@@ -114,6 +114,21 @@
         >
           <NumberField v-model="extraAttributesPeriodicityDays" :min="1" :max="365" />
         </FormFieldWrapper>
+
+        <FormFieldWrapper
+          id="agenda_template"
+          :label="$t('agenda_templates.ui.type_field')"
+          :hint="$t('agenda_templates.ui.type_hint')"
+          :error="form.errors['extra_attributes.agenda_template' as keyof typeof form.errors]"
+        >
+          <NativeSelect
+            id="agenda_template"
+            v-model="agendaTemplate"
+            :options="agendaTemplateOptions"
+            :placeholder="$t('agenda_templates.ui.type_none')"
+            placeholder-selectable
+          />
+        </FormFieldWrapper>
       </FormPanel>
     </template>
 
@@ -146,7 +161,8 @@ import { NumberField } from '@/Components/ui/number-field';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { meetingKindOptions } from '@/Constants/meetingKinds';
-import { InstitutionScope, MeetingKind, ModelEnum } from '@/Types/enums';
+import { NativeSelect } from '@/Components/ui/native-select';
+import { AgendaItemTemplate, InstitutionScope, MeetingKind, ModelEnum } from '@/Types/enums';
 
 import TiptapEditor from '../TipTap/TiptapEditor.vue';
 
@@ -247,6 +263,18 @@ const meetingKind = computed({
   get: () => form.extra_attributes?.meeting_kind ?? MeetingKind.Sitting,
   set: (value: string) => {
     form.extra_attributes = { ...(form.extra_attributes ?? {}), meeting_kind: value };
+  },
+});
+
+const agendaTemplateOptions = Object.values(AgendaItemTemplate).map(value => ({ value, label: $t(`agenda_templates.${value}.label`) }));
+
+// The form's precognitive type loses `extra_attributes`, so the field reads it through this narrow view.
+const extraAttributesForm = form as unknown as { extra_attributes: Record<string, unknown> | null };
+
+const agendaTemplate = computed({
+  get: () => String(extraAttributesForm.extra_attributes?.agenda_template ?? ''),
+  set: (value: string | number | null | undefined) => {
+    extraAttributesForm.extra_attributes = { ...(extraAttributesForm.extra_attributes ?? {}), agenda_template: value ? String(value) : null };
   },
 });
 

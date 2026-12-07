@@ -37,7 +37,7 @@ beforeEach(function (): void {
     ];
 });
 
-test('bulk creation assigns the institution template and accepts a row with no title', function (): void {
+test('bulk creation templates rows with template data and keeps title-only rows plain', function (): void {
     asUser($this->editor)->post(route('agendaItems.store'), [
         'meeting_id' => $this->meeting->id,
         'agendaItemTitles' => [null, 'Darbotvarkės juodraštis'],
@@ -49,8 +49,8 @@ test('bulk creation assigns the institution template and accepts a row with no t
     expect($item->template)->toBe(AgendaItemTemplate::Pak)
         ->and($item->template_data)->toBe($this->pakData)
         ->and($item->is_private)->toBeTrue()
-        ->and($draft->template)->toBe(AgendaItemTemplate::Pak)
-        ->and($draft->template_data)->toBeNull()
+        ->and($draft->template)->toBeNull()
+        ->and($draft->is_private)->toBeFalse()
         ->and($draft->getTranslation('title', 'lt'))->toBe('Darbotvarkės juodraštis');
 });
 
@@ -269,6 +269,8 @@ test('an item needs the required template fields as well as a complete vote', fu
             ->where('meeting.agenda_items.0.template_complete', false)
             ->missing('meeting.agenda_items.0.template_data')
             ->where('completion.status', 'incomplete')
+            ->where('completion.missingActions.0.type', 'agenda_item_details_missing')
+            ->where('completion.missingActions.0.agenda_item_id', $item->id)
         );
 
     $item->update(['template_data' => $this->pakData]);

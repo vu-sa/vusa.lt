@@ -184,7 +184,7 @@ const sortedItems = computed(() => [...props.agendaItems].sort((a, b) => a.order
 
 /** An item without a type already says so in its status. */
 const missingLabel = (item: AgendaListItem): string | null => {
-  const action = props.missingActions.find(candidate => candidate.type === 'agenda_item_vote_missing' && candidate.agenda_item_id === item.id);
+  const action = props.missingActions.find(candidate => (candidate.type === 'agenda_item_vote_missing' || candidate.type === 'agenda_item_details_missing') && candidate.agenda_item_id === item.id);
 
   return action ? missingFieldsLabel(action) : null;
 };
