@@ -18,7 +18,7 @@ tests:
 
 Bendra atstovų aktyvumo ir rodiklių suvestinė pateikiama [Padaliniuose](/visak/padaliniai#aktyvumas).
 
-### Atstovo puslapis {#atstovo-puslapis}
+### Ką rodo įrašas
 
 Atstovo įraše matyti, nuo kada jis eina pareigas, kada prisijungė, kiek posėdžių užfiksavo pats ir kiek turi atvirų užduočių.
 Jei atstovui reikia dėmesio dėl prisijungimo ar institucijos veiklos, priežastis rodoma po faktais.

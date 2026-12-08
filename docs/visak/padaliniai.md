@@ -51,7 +51,7 @@ Viršuje esančiu pasirinkimu **Rodikliai** galima nurodyti, kurių padalinių r
 pasirenkamas vienas naudotojo padalinys. Bent vienas visada lieka pasirinktas, o pasirinkimas
 įsimenamas.
 
-<ChangelogNote date="2026-12-04" title="Padalinių ir institucijų tipų filtrai">
+<ChangelogNote date="2026-12-07" title="Padalinių ir institucijų tipų filtrai">
 
 Turint teisę skaityti visų padalinių institucijas, viršuje galima pasirinkti institucijų tipus.
 Abu pasirinkimai taikomi dėmesio sąrašui, atstovų aktyvumui, atstovavimo rodikliams ir posėdžių laiko juostai. Laiko juostoje
@@ -112,7 +112,7 @@ nebuvo, o **Paklausti atstovų** atveria užklausos langą su pasirinktais padal
 
 ### Statistikos puslapis {#statistika}
 
-<ChangelogNote date="2026-12-04" title="Statistikos skyriai ir filtrai slenkant">
+<ChangelogNote date="2026-12-07" title="Statistikos skyriai ir filtrai slenkant">
 
 **ViSAK → Statistika** suskirstyta į skyrius: **Aprėptis**, **Posėdžiai**, **Žmonės** ir
 **Būklės pokyčiai**. Skyrių juosta lieka ekrano viršuje slenkant, rodo, kuriame skyriuje esi, ir
@@ -126,7 +126,7 @@ rezultatai susiaurinami, o **Žymėti visus** grąžina visus.
 
 </ChangelogNote>
 
-<ChangelogNote date="2026-12-04" title="Statistikos skyrių įkėlimas">
+<ChangelogNote date="2026-12-07" title="Statistikos skyrių įkėlimas">
 
 Suvestinė įkeliama atvėrus puslapį. **Aprėpties**, **Posėdžių** ir **Būklės pokyčių**
 grafikai įkeliami priartėjus prie skyriaus. Jei skyriaus duomenų nepavyksta įkelti, spausk **Bandyti dar kartą**.
