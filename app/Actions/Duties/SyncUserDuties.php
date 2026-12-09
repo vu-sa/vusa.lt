@@ -43,12 +43,13 @@ class SyncUserDuties
         $removedRows = $user->dutiables()->whereIn('duty_id', $removedDutyIds)->whereNull('tenant_id')->notEnded()->get()->groupBy('duty_id');
         $refused = $touchedIds
             ->map(fn ($dutyId) => $duties->get($dutyId))
-            ->filter(fn (?Duty $duty) => ! $duty || ! $permissableTenantIds->contains($duty->institution?->tenant?->id));
+            ->filter(fn (?Duty $duty) => ! $duty || ! $permissableTenantIds->contains($duty->institution?->tenant?->id))
+            ->all();
 
-        if ($refused->isNotEmpty()) {
+        if ($refused !== []) {
             throw ValidationException::withMessages([
                 'current_duties' => __('users.duty_outside_tenant', [
-                    'duties' => $refused->filter()->pluck('name')->join(', ') ?: '—',
+                    'duties' => collect($refused)->filter()->pluck('name')->join(', ') ?: '—',
                 ]),
             ]);
         }

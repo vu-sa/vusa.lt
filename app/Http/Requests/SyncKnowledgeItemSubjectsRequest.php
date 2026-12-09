@@ -32,7 +32,7 @@ class SyncKnowledgeItemSubjectsRequest extends FormRequest
                 $model = Relation::getMorphedModel($subject['type']);
                 $query = $model === null ? null : $model::query()->whereKey($subject['id']);
                 if ($model === KnowledgeItem::class) {
-                    $query?->where('kind', KnowledgeItemKind::Term)->where('is_active', true)->whereKeyNot($this->route('knowledgeItem')->getKey());
+                    $query->where('kind', KnowledgeItemKind::Term)->where('is_active', true)->whereKeyNot($this->route('knowledgeItem')->getKey());
                 }
                 if ($query === null || ! $query->exists()) {
                     $validator->errors()->add("subjects.{$index}.id", __('validation.exists', ['attribute' => 'id']));
