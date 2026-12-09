@@ -26,6 +26,10 @@ export function useHangingPhysics(hung: () => Hung[]) {
   const tops = shallowReactive(new Map<string, Point>());
   const anchors = new Map<string, Hung>();
   const active = new Set<string>();
+  /** `active` for rendering: tracked only as ornaments start and stop moving, not every frame. */
+  const moving = shallowReactive(new Set<string>());
+  /** The tie point each ornament was last stepped toward. */
+  const stepped = new Map<string, Point>();
   let frame: number | null = null;
   let lastTime = 0;
 
@@ -38,6 +42,14 @@ export function useHangingPhysics(hung: () => Hung[]) {
   };
 
   const schedule = () => {
+    for (const id of moving) {
+      if (!active.has(id)) {
+        moving.delete(id);
+      }
+    }
+    for (const id of active) {
+      moving.add(id);
+    }
     if (!active.size) {
       stop();
     }
@@ -54,10 +66,14 @@ export function useHangingPhysics(hung: () => Hung[]) {
 
     for (const id of active) {
       const { anchor, length } = anchors.get(id)!;
+      const before = stepped.get(id);
+      stepped.set(id, anchor);
+      const anchorMoved = before !== undefined && (anchor.x !== before.x || anchor.y !== before.y);
       const previous = weights.get(id);
-      let weight = previous && !reducedMotion ? stepWeight(previous, anchor, length, dt) : undefined;
-      if (!weight || isAtRest(weight, anchor, length)) {
-        weight = restingWeight(anchor, length);
+      const weight = previous && !reducedMotion ? stepWeight(previous, anchor, length, dt) : restingWeight(anchor, length);
+      // Sleeps only once its tie point stops too, and where the swing left it: snapping it under a
+      // still-turning tree, or onto its rest point at the end, made the motion judder.
+      if (!previous || reducedMotion || (!anchorMoved && isAtRest(weight, anchor, length))) {
         active.delete(id);
       }
       weights.set(id, weight);
@@ -74,25 +90,22 @@ export function useHangingPhysics(hung: () => Hung[]) {
   /** Reconcile tie points when the tree turns or its hung ornaments change. */
   const wake = () => {
     const seen = new Set<string>();
-    const reducedMotion = isReducedMotion.value;
     for (const placement of hung()) {
       const { id, anchor, length } = placement;
       seen.add(id);
       const previous = anchors.get(id);
-      if (!previous || length !== previous.length || reducedMotion
-        || Math.hypot(anchor.x - previous.anchor.x, anchor.y - previous.anchor.y) > 0.05) {
+      // Any move wakes it: holding back small ones until they added up made a slow turn's tail stutter.
+      if (!previous || length !== previous.length || anchor.x !== previous.anchor.x || anchor.y !== previous.anchor.y) {
         active.add(id);
       }
-      // Keep the last simulated anchor so small turns can accumulate enough to wake it.
-      if (active.has(id)) {
-        anchors.set(id, placement);
-      }
+      anchors.set(id, placement);
     }
 
     for (const id of anchors.keys()) {
       if (!seen.has(id)) {
         weights.delete(id);
         anchors.delete(id);
+        stepped.delete(id);
         active.delete(id);
         tops.delete(id);
       }
@@ -113,10 +126,13 @@ export function useHangingPhysics(hung: () => Hung[]) {
     wake();
   };
 
+  /** Whether the ornament is swinging or following the tree's turn right now. */
+  const swinging = (id: string): boolean => moving.has(id);
+
   /** Where each ornament's string meets it right now; absent until the first frame. */
   const top = (id: string): Point | undefined => tops.get(id);
 
   onBeforeUnmount(stop);
 
-  return { top, push, wake };
+  return { top, push, wake, swinging };
 }

@@ -103,6 +103,7 @@ return [
         'zoom_in' => 'Zoom in',
         'zoom_out' => 'Zoom out',
         'zoom_reset' => 'Show the whole tree',
+        'turn_toggle' => 'Turn the tree with the mouse',
         'keyboard_hint' => 'The tree. Move your ornament with the arrow keys, Enter hangs it, Esc cancels.',
         'placement_inside' => 'On the tree, ready to hang',
         'placement_outside' => 'Off the tree',

@@ -115,8 +115,11 @@ describe('ShowSeasonTree', () => {
   });
 
   it('shows the historic ornament only after its door opens, with dates for shut doors', async () => {
+    // Which doors are still shut depends on the clock, so it stands on the calendar's own day.
+    const midnight = Date.parse('2026-12-10T00:00:00+02:00');
+    vi.useFakeTimers({ toFake: ['Date'], now: midnight });
     const wrapper = mountPage({
-      advent: advent(Date.parse('2026-12-10T00:00:00+02:00')),
+      advent: advent(midnight),
       mine: { ornament: null, allowedKinds: [...basicKinds, 'logo-varna'], allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null },
     });
     const tile = (kind: string) => wrapper.find(`[data-slot="ornament-chooser"] button[data-kind="${kind}"]`);
@@ -134,7 +137,7 @@ describe('ShowSeasonTree', () => {
     const historic = wrapper.get('[data-category="historic"]');
     expect(historic.findAll('button[data-kind]').map(option => option.attributes('data-kind'))).toEqual(['logo-varna']);
     expect(historic.findAll('time')).toHaveLength(21);
-    expect(historic.get('time[datetime="2026-12-04T22:00:00.000Z"]').attributes('aria-label')).toBe('gruodžio 5 d.');
+    expect(historic.get('time[datetime="2026-12-14T22:00:00.000Z"]').attributes('aria-label')).toBe('gruodžio 15 d.');
     expect(historic.text()).toContain('season.tree.coming_soon');
     expect(tile('bulb').attributes('aria-pressed')).toBe('true');
 

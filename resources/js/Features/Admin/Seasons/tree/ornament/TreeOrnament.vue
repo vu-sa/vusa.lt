@@ -20,7 +20,7 @@
 
     <!-- Body drawn hanging from (0, 0), then turned to follow the string. -->
     <g :transform="`translate(${top.x} ${top.y}) rotate(${tilt})`">
-      <defs>
+      <defs v-memo="[litColor]">
         <radialGradient :id="`${uid}-lit`">
           <stop offset="0%" :style="{ stopColor: litColor, stopOpacity: 0.75 }" />
           <stop offset="45%" :style="{ stopColor: litColor, stopOpacity: 0.3 }" />
@@ -39,7 +39,9 @@
         data-slot="ornament-lit"
       />
       <!-- At night a hung ornament sits in the tree's shade; baubles and stained glass keep their own glow. -->
+      <!-- Memoized: the tree turns every frame, and only the string and the transform above move with it. -->
       <g
+        v-memo="[active, kind, color, secondColor, radius, finish, spin, dimAtNight]"
         :transform="active ? `translate(0 ${radius * 1.2}) scale(1.12) translate(0 ${-radius * 1.2})` : undefined"
         :class="dimAtNight && !isBulbKind(kind) && finish !== 'stained-glass' ? 'dark:brightness-[0.78]' : undefined"
         data-slot="ornament-body"

@@ -13,7 +13,7 @@
     v-on="zoom.handlers"
   >
     <div class="h-full w-full origin-top-left" :style="{ transform: zoom.transform.value }" data-slot="tree-zoom">
-      <SeasonTree ref="tree" :label :sway="!carrying" fill :snow @click="onStageClick" @pointermove="onPointerMove">
+      <SeasonTree ref="tree" :label :sway="turnable && !carrying" fill :snow @click="onStageClick" @pointermove="onPointerMove">
         <template #default="{ project, coverMask, rotation }">
           <g
             v-for="{ ornament, geometry } in (projected ?? projectHanging(project, coverMask, rotation)).values()"
@@ -33,7 +33,7 @@
               :label="ornamentLabel(ornament)"
               :focusable="!carrying && geometry.visibility > 0"
               :active="shown === ornament.id || opened === ornament.id || pointedAt === ornament.id || glinting === ornament.id"
-              :cover-mask="geometry.coverMask"
+              :cover-mask="physics.swinging(ornament.id) ? undefined : geometry.coverMask"
               dim-at-night
               @inspect="direction => inspect(ornament.id, direction)"
               @release="hovered = null"
@@ -240,6 +240,8 @@ const props = defineProps<{
   hearted: Set<string>;
   meId: string;
   canModerate: boolean;
+  /** The tree turns toward the mouse. */
+  turnable?: boolean;
   /** You are holding your ornament and the next click on the tree hangs it. */
   carrying: boolean;
   draft: OrnamentDraft;
@@ -285,6 +287,8 @@ const layer = computed(() => tree.value?.layer ?? null);
 
 // Dragging to pan would fight the hand while an ornament is carried.
 const zoom = usePinchZoom(stage, () => !props.carrying);
+// Zooming and panning move the tree under a resting mouse, so its turn measures it again.
+watch(() => [zoom.view.scale, zoom.view.x, zoom.view.y], () => tree.value?.dropBox());
 const hand = useHangingOrnament(layer, seen => tree.value?.unproject(seen) ?? seen);
 /** An ornament being moved is lifted off the tree: yours while you carry it, others' while they do. */
 const hanging = computed(() => {
@@ -685,13 +689,17 @@ const placementStatus = computed(() => {
 });
 
 const card = computed(() => {
-  // Read so the card follows the tree when it is zoomed or panned.
-  void [zoom.view.scale, zoom.view.x, zoom.view.y];
   const id = shown.value;
   const ornament = id ? props.ornaments.find(candidate => candidate.id === id) : undefined;
+  // Measured only with a card open: each read forces a layout in the middle of the tree's animation.
+  if (!ornament) {
+    return null;
+  }
+  // Read so the card follows the tree when it is zoomed or panned.
+  void [zoom.view.scale, zoom.view.x, zoom.view.y];
   const matrix = layer.value?.getScreenCTM?.();
   const box = stage.value?.getBoundingClientRect();
-  if (!ornament || !matrix || !box) {
+  if (!matrix || !box) {
     return null;
   }
   const seen = projectOrnament(ornament);
