@@ -14,22 +14,7 @@
       </Button>
     </template>
 
-    <StatisticsFilterBar
-      v-if="canViewStatistics"
-      :cadences="cadenceOptions"
-      :cadence-id="period.cadence_id"
-      :part="periodPart"
-      :tenants="tenantFilterOptions"
-      :filtered-tenant-ids
-      :types="typeOptions"
-      :filtered-type-ids="selectedTypeIds"
-      :can-clear
-      @part="changePeriodPart"
-      @cadence="changeCadence"
-      @toggle-tenant="toggleTenant"
-      @toggle-type="toggleType"
-      @clear="visit({})"
-    />
+    <StatisticsFilterBar v-if="canViewStatistics" v-bind="filterBar" />
 
     <EmptyState
       v-if="!canViewStatistics"
@@ -39,114 +24,149 @@
       data-testid="statistics-no-access"
     />
 
-    <Deferred v-else data="statistics">
-      <template #fallback>
-        <StatisticsSkeleton />
-      </template>
+    <template v-else>
+      <OverviewNumbers v-if="overview" :numbers />
+      <StatisticsLoadState v-else :failed="overviewFailed" @retry="retryOverview" />
 
-      <template v-if="statistics">
-        <OverviewNumbers :numbers />
+      <OverviewChapterNav v-if="chapters.length > 1" :chapters :label="$t('visak.statistics.chapters.label')" @stuck="stuck => stuck || (filtersOpen = false)">
+        <template #end="{ stuck }">
+          <template v-if="stuck">
+            <p class="hidden min-w-0 truncate text-sm text-muted-foreground lg:block" data-testid="statistics-filter-summary">
+              {{ filterSummary }}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              voice="sentence"
+              :aria-expanded="isAtLeastMd ? filtersOpen : sheetOpen"
+              data-testid="statistics-filters-reopen"
+              @click="isAtLeastMd ? filtersOpen = !filtersOpen : sheetOpen = true"
+            >
+              <SlidersHorizontal class="size-4" aria-hidden="true" />
+              <span class="max-md:sr-only">{{ filtersOpen && isAtLeastMd ? $t('visak.statistics.filters_hide') : $t('visak.statistics.filters_change') }}</span>
+              <span v-if="activeFilterCount > 0" :class="controlCountClass">{{ activeFilterCount }}</span>
+            </Button>
+          </template>
+        </template>
+        <template #below="{ stuck }">
+          <div v-if="stuck && filtersOpen && isAtLeastMd" class="pb-3">
+            <StatisticsFilterBar v-bind="filterBar" />
+          </div>
+        </template>
+      </OverviewChapterNav>
 
+      <section id="aprepties" ref="coverageAnchor" :style="coverageLoadingStyle" aria-labelledby="aprepties-heading" :class="CHAPTER_CLASS">
+        <header class="border-b border-border pb-2" data-slot="statistics-chapter-heading">
+          <h2 id="aprepties-heading" class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
+            {{ $t('visak.statistics.chapters.coverage') }}
+          </h2>
+        </header>
+        <InstitutionCoveragePanels v-if="coverage?.totals.institutions_total" :statistics="coverage" />
+        <EmptyState v-else-if="coverage" :icon="ChartColumn" :title="$t('visak.statistics.empty_coverage')" />
+        <StatisticsLoadState v-else :failed="coverageFailed" @retry="retryCoverage" />
+      </section>
+
+      <section id="posedziai" ref="meetingsAnchor" :style="meetingsLoadingStyle" aria-labelledby="posedziai-heading" :class="CHAPTER_CLASS">
+        <header class="border-b border-border pb-2" data-slot="statistics-chapter-heading">
+          <h2 id="posedziai-heading" class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
+            {{ $t('visak.statistics.chapters.meetings') }}
+          </h2>
+        </header>
+        <StatisticsLoadState v-if="!meetings" :failed="meetingsFailed" @retry="retryMeetings" />
         <EmptyState
-          v-if="totalMeetings === 0"
+          v-else-if="meetings.total_meetings === 0"
           :icon="ChartColumn"
           :title="$t('visak.statistics.empty_title')"
           :description="$t('visak.statistics.empty_description')"
         />
-
-        <OverviewSection
-          v-if="gridTenants.length > 0"
-          :title="$t('visak.statistics.matrix_title')"
-          :icon="Grid3x3"
-          class="min-w-0"
-        >
-          <div class="flex flex-col gap-4">
-            <UnitChartLegend />
-            <TenantTypeGrid
-              :columns="columns.single"
-              :tenants="gridTenants"
-              :totals="statistics.totals"
-              :label="$t('visak.statistics.matrix_title')"
-            />
-            <p v-if="tenantsWithoutInstitutions.length" class="text-sm text-muted-foreground" data-testid="tenants-without-institutions">
-              {{ $t('visak.statistics.tenants_without_institutions', { tenants: tenantsWithoutInstitutions.map(tenant => tenant.shortname).join(', ') }) }}
-            </p>
+        <template v-else>
+          <!-- Top-aligned: a stretched donut panel was mostly empty card below the chart. -->
+          <div class="grid items-start gap-6 lg:grid-cols-12">
+            <MeetingsByTypePanel :statistics="meetings" class="lg:col-span-7" />
+            <MeetingFormatsPanel :statistics="meetings" class="lg:col-span-5" />
           </div>
-        </OverviewSection>
+          <MeetingOutcomesPanel :statistics="meetings" />
+          <MeetingQualityPanel :statistics="meetings" />
+        </template>
+      </section>
 
-        <OverviewSection
-          v-for="column in columns.multi"
-          :key="column.id ?? 'other'"
-          :title="column.title"
-          :icon="Grid3x3"
-          class="min-w-0"
-          :data-multi-type="column.id ?? 'other'"
-        >
-          <OverviewChart :summary="multiSummary(column)">
-            <InstitutionUnitChart :rows="multiRows(column)" :label="column.title" />
-          </OverviewChart>
-        </OverviewSection>
+      <section id="zmones" ref="peopleAnchor" :style="peopleLoadingStyle" aria-labelledby="zmones-heading" :class="CHAPTER_CLASS">
+        <header class="border-b border-border pb-2" data-slot="statistics-chapter-heading">
+          <h2 id="zmones-heading" class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
+            {{ $t('visak.statistics.chapters.people') }}
+          </h2>
+        </header>
+        <StatisticsLoadState v-if="!overview" :failed="overviewFailed" @retry="retryOverview" />
+        <EmptyState v-else-if="!overview.totals.institutions_total" :icon="ChartColumn" :title="$t('visak.statistics.empty_coverage')" />
+        <template v-else>
+          <RepresentativeSeatsPanel :statistics="overview" />
+          <RepresentativeActivityPanel :statistics="overview" />
+        </template>
+      </section>
+    </template>
 
-        <div class="grid gap-8 lg:grid-cols-2 lg:gap-10">
-          <OverviewSection :title="$t('visak.statistics.meetings_by_type')" :icon="ChartColumn" class="min-w-0">
-            <OverviewChart :summary="meetingsByTypeSummary">
-              <StatsBarChart :data="meetingsByType" :label="$t('visak.statistics.meetings_by_type')" />
-            </OverviewChart>
-          </OverviewSection>
-          <OverviewSection :title="$t('visak.statistics.representatives_title')" :icon="Users" class="min-w-0">
-            <OverviewChart :summary="representativesSummary(statistics.totals.representatives)">
-              <StatsBarChart :data="representativeBars(statistics.totals.representatives)" :label="$t('visak.statistics.representatives_title')" />
-            </OverviewChart>
-          </OverviewSection>
-        </div>
-      </template>
-    </Deferred>
+    <!-- Chapter 4: Rolling Status Trend -->
+    <section v-if="canViewStatistics" id="tendencija" ref="trendAnchor" aria-labelledby="tendencija-heading" :class="CHAPTER_CLASS">
+      <header class="flex items-baseline justify-between gap-4 border-b border-border pb-2" data-slot="statistics-chapter-heading">
+        <h2 id="tendencija-heading" class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
+          {{ $t('visak.statistics.chapters.trend') }}
+        </h2>
+      </header>
 
-    <OverviewSection v-if="canViewStatistics" :title="$t('visak.overview.trend.title')" :icon="ChartArea" class="min-w-0">
-      <InstitutionStatusTrendChart
-        :data="statusHistory.data.value ?? []"
-        :missing-dates="statusHistory.missingDates.value"
-        :days="historyDays"
-        :loading="statusHistory.isFetching.value"
-        :baseline-date="statusHistory.baselineDate.value"
-        @update:days="historyDays = $event"
+      <StatisticsLoadState v-if="!trendEnabled" :failed="false" />
+      <InstitutionStatusTrendPanel
+        v-else
+        :tenant-ids="selectedTenantKeys"
+        :type-ids="historyTypeKeys"
+        :can-scope-status-history-by-type="canScopeStatusHistoryByType"
       />
-      <p v-if="statusHistory.pending.value" class="mt-2 text-sm text-muted-foreground" role="status">
-        {{ $t('metrics.history.pending') }}
-      </p>
-      <p v-if="statusHistory.error.value" class="mt-2 text-sm text-status-danger" role="alert">
-        {{ $t('metrics.history.error') }}
-      </p>
-    </OverviewSection>
+    </section>
+
+    <Sheet v-if="canViewStatistics && !isAtLeastMd" v-model:open="sheetOpen">
+      <SheetContent side="bottom" class="max-h-[85dvh] overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle>{{ $t('Filtrai') }}</SheetTitle>
+          <SheetDescription class="sr-only">
+            {{ filterSummary }}
+          </SheetDescription>
+        </SheetHeader>
+        <div class="px-4 pb-6">
+          <StatisticsFilterBar v-bind="filterBar" />
+        </div>
+      </SheetContent>
+    </Sheet>
   </OverviewPage>
 </template>
 
 <script setup lang="ts">
-import { Deferred, router, usePage } from '@inertiajs/vue3';
-import { ChartArea, ChartColumn, Download, Grid3x3, Users } from '@lucide/vue';
+import { router, usePage } from '@inertiajs/vue3';
+import { ChartColumn, Download, SlidersHorizontal } from '@lucide/vue';
+import { useIntersectionObserver, useMediaQuery } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch, type Ref } from 'vue';
 
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
-import OverviewChart from '@/Components/Overview/OverviewChart.vue';
 import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
-import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
+import OverviewChapterNav, { type OverviewChapter } from '@/Components/Patterns/OverviewChapterNav.vue';
 import { Button } from '@/Components/ui/button';
+import { controlCountClass } from '@/Components/ui/control';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
+import InstitutionCoveragePanels from '@/Features/Admin/VisakStatistics/InstitutionCoveragePanels.vue';
+import InstitutionStatusTrendPanel from '@/Features/Admin/VisakStatistics/InstitutionStatusTrendPanel.vue';
+import MeetingFormatsPanel from '@/Features/Admin/VisakStatistics/MeetingFormatsPanel.vue';
+import MeetingOutcomesPanel from '@/Features/Admin/VisakStatistics/MeetingOutcomesPanel.vue';
+import MeetingQualityPanel from '@/Features/Admin/VisakStatistics/MeetingQualityPanel.vue';
+import MeetingsByTypePanel from '@/Features/Admin/VisakStatistics/MeetingsByTypePanel.vue';
+import RepresentativeActivityPanel from '@/Features/Admin/VisakStatistics/RepresentativeActivityPanel.vue';
+import RepresentativeSeatsPanel from '@/Features/Admin/VisakStatistics/RepresentativeSeatsPanel.vue';
+import StatisticsFilterBar, { type PeriodPart } from '@/Features/Admin/VisakStatistics/StatisticsFilterBar.vue';
+import StatisticsLoadState from '@/Features/Admin/VisakStatistics/StatisticsLoadState.vue';
+import { filledDuties } from '@/Features/Admin/VisakStatistics/statisticsLayout';
+import type { StatisticsPeriod, StatisticsType } from '@/Features/Admin/VisakStatistics/types';
+import { useStatisticsDataset, type StatisticsQuery } from '@/Features/Admin/VisakStatistics/useStatisticsDataset';
 import { formatRecordDate } from '@/Utils/dateTime';
 
-import InstitutionStatusTrendChart from './Components/InstitutionStatusTrendChart.vue';
-import InstitutionUnitChart from './Components/Statistics/InstitutionUnitChart.vue';
-import StatisticsFilterBar, { type PeriodPart } from './Components/Statistics/StatisticsFilterBar.vue';
-import StatisticsSkeleton from './Components/Statistics/StatisticsSkeleton.vue';
-import { institutionsOf, splitColumns, unrepresentedCount, type StatisticsColumn } from './Components/Statistics/statisticsLayout';
-import StatsBarChart from './Components/Statistics/StatsBarChart.vue';
-import TenantTypeGrid from './Components/Statistics/TenantTypeGrid.vue';
-import type { BarDatum, StatisticsRepresentatives, StatisticsTenant, StatisticsType } from './Components/Statistics/types';
-import UnitChartLegend from './Components/Statistics/UnitChartLegend.vue';
-import type { UnitChartRow } from './Components/Statistics/InstitutionUnitChart.vue';
-import { unitLabel } from './Components/Statistics/unitLabel';
-import { useTenantStatusHistory } from './Composables/useTenantStatusHistory';
 import type { AtstovavimasTenant } from './types';
 
 interface CadenceOption {
@@ -156,39 +176,16 @@ interface CadenceOption {
   end_date: string;
 }
 
-interface StatisticsPeriod {
-  cadence_id: string | null;
-  label: string;
-  from: string;
-  to: string;
-}
-
-interface StatisticsPayload {
-  period: StatisticsPeriod;
-  types: StatisticsType[];
-  tenants: StatisticsTenant[];
-  totals: {
-    meetings_count: number;
-    institutions_total: number;
-    met: number;
-    declared_none: number;
-    no_info: number;
-    duties_total: number;
-    duties_vacant: number;
-    representatives: StatisticsRepresentatives;
-  };
-}
-
 const props = defineProps<{
   tenantOptions: AtstovavimasTenant[];
   selectedTenantIds: number[];
   cadenceOptions: CadenceOption[];
   period: StatisticsPeriod;
   canViewStatistics: boolean;
+  canScopeStatusHistoryByType?: boolean;
   typeOptions: StatisticsType[];
   /** Empty means every type. */
   selectedTypeIds: number[];
-  statistics?: StatisticsPayload;
 }>();
 
 const page = usePage();
@@ -199,6 +196,17 @@ const tenantFilterOptions = computed(() => props.tenantOptions.map(tenant => ({ 
 
 /** Every visible unit selected is no filter at all, as on the index pages. */
 const filteredTenantIds = computed(() => (props.selectedTenantIds.length < props.tenantOptions.length ? props.selectedTenantIds : []));
+
+const selectedTenantShortnames = computed(() => {
+  if (filteredTenantIds.value.length === 0) {
+    return undefined;
+  }
+  const names = props.tenantOptions
+    .filter(tenant => filteredTenantIds.value.includes(Number(tenant.id)))
+    .map(tenant => tenant.shortname);
+
+  return names.length > 0 ? names.join(',') : undefined;
+});
 
 const canClear = computed(() => ['cadence_id', 'from', 'to', 'tenant_ids[0]', 'tenant_ids[]', 'type_ids[0]', 'type_ids[]'].some(key => requestedParam(key) !== undefined));
 
@@ -225,8 +233,6 @@ const periodPart = computed<PeriodPart>(() => {
 
 const periodLead = computed(() => $t('visak.statistics.lead', { from: formatRecordDate(props.period.from), to: formatRecordDate(props.period.to) }));
 
-type StatisticsQuery = Record<string, string | number[] | undefined>;
-
 function requestedParam(key: string): string | undefined {
   return new URLSearchParams(page.url.split('?')[1] ?? '').get(key) ?? undefined;
 }
@@ -246,9 +252,11 @@ function query(overrides: StatisticsQuery = {}): Record<string, string | number[
 }
 
 function visit(params: Record<string, string | number[]>): void {
+  // Filters also change from the band stuck over the charts; the reader stays where they were.
   router.get(route('dashboard.atstovavimas.statistika'), params, {
     preserveState: true,
-    only: ['statistics', 'period', 'selectedTenantIds', 'selectedTypeIds'],
+    preserveScroll: true,
+    only: ['period', 'selectedTenantIds', 'selectedTypeIds', 'canViewStatistics', 'canScopeStatusHistoryByType'],
   });
 }
 
@@ -265,126 +273,161 @@ function changePeriodPart(part: PeriodPart): void {
   visit(query(bounds));
 }
 
+/** No filter shows every value ticked, so a toggle starts from all of them; ending at all or none is no filter again. */
+function toggledFilter(current: number[], all: number[], id: number): number[] | undefined {
+  const from = current.length > 0 ? current : all;
+  const next = from.includes(id) ? from.filter(value => value !== id) : [...from, id];
+
+  return next.length > 0 && next.length < all.length ? next : undefined;
+}
+
 function toggleType(typeId: number): void {
-  const current = props.selectedTypeIds;
-  const next = current.includes(typeId) ? current.filter(id => id !== typeId) : [...current, typeId];
-  visit(query({ type_ids: next.length > 0 ? next : undefined }));
+  visit(query({ type_ids: toggledFilter(props.selectedTypeIds, props.typeOptions.map(type => type.id), typeId) }));
 }
 
 function toggleTenant(tenantId: number): void {
-  const current = filteredTenantIds.value;
-  const next = current.includes(tenantId) ? current.filter(id => id !== tenantId) : [...current, tenantId];
-  visit(query({ tenant_ids: next.length > 0 ? next : undefined }));
+  visit(query({ tenant_ids: toggledFilter(filteredTenantIds.value, props.tenantOptions.map(tenant => Number(tenant.id)), tenantId) }));
 }
 
 const exportHref = computed(() => route('dashboard.atstovavimas.statistika.export', query()));
 
-const totalMeetings = computed(() => props.statistics?.totals.meetings_count ?? 0);
+const filterBar = computed(() => ({
+  cadences: props.cadenceOptions,
+  cadenceId: props.period.cadence_id,
+  part: periodPart.value,
+  tenants: tenantFilterOptions.value,
+  filteredTenantIds: filteredTenantIds.value,
+  types: props.typeOptions,
+  filteredTypeIds: props.selectedTypeIds,
+  canClear: canClear.value,
+  onPart: changePeriodPart,
+  onCadence: changeCadence,
+  onToggleTenant: toggleTenant,
+  onToggleType: toggleType,
+  onAllTenants: () => visit(query({ tenant_ids: undefined })),
+  onAllTypes: () => visit(query({ type_ids: undefined })),
+  onClear: () => visit({}),
+}));
+
+const isAtLeastMd = useMediaQuery('(min-width: 768px)');
+/** The filters reopened inside the stuck band (from md) or in a bottom sheet (phones). */
+const filtersOpen = ref(false);
+const sheetOpen = ref(false);
+
+const activeFilterCount = computed(() => filteredTenantIds.value.length + props.selectedTypeIds.length);
+
+/** What the filters scrolled out of view are set to, so a reader deep in the charts knows what they show. */
+const filterSummary = computed(() => {
+  const count = (label: string, value: number) => $t('visak.statistics.filters_summary_count', { label, count: String(value) });
+
+  return [
+    selectedCadence.value?.label ?? $t('visak.statistics.last_12_months'),
+    periodPart.value === 'whole' ? null : $t(`visak.statistics.part.${periodPart.value}`),
+    filteredTenantIds.value.length > 0 ? count($t('Padaliniai'), filteredTenantIds.value.length) : null,
+    props.selectedTypeIds.length > 0 ? count($t('visak.statistics.types_filter'), props.selectedTypeIds.length) : null,
+  ].filter(Boolean).join(' · ');
+});
 
 const numbers = computed<OverviewNumberItem[]>(() => {
-  const totals = props.statistics?.totals;
+  const totals = overview.value?.totals;
   if (!totals) {
     return [];
   }
 
   return [
-    { key: 'meetings', label: $t('visak.statistics.numbers.meetings'), value: totals.meetings_count, href: route('meetings.index') },
-    { key: 'institutions', label: $t('visak.statistics.numbers.institutions_met', { total: String(totals.institutions_total) }), value: totals.met, href: route('institutions.index') },
-    { key: 'active', label: $t('visak.statistics.numbers.active_30', { total: String(totals.representatives.total) }), value: totals.representatives.active_last_30_days, href: route('representatives.index') },
-    { key: 'vacant', label: $t('visak.statistics.numbers.vacant', { total: String(totals.duties_total) }), value: totals.duties_vacant, href: route('duties.index', { data_quality: 'vacant' }), tone: 'attention' },
+    {
+      key: 'meetings',
+      label: $t('visak.statistics.numbers.meetings'),
+      value: totals.meetings_count,
+      href: route('meetings.index', selectedTenantShortnames.value ? { tenant_shortnames: selectedTenantShortnames.value } : {}),
+    },
+    {
+      key: 'institutions',
+      label: $t('visak.statistics.numbers.institutions_met', { total: String(totals.institutions_total) }),
+      value: totals.met,
+      href: route('institutions.index', selectedTenantShortnames.value ? { tenant_shortname: selectedTenantShortnames.value } : {}),
+    },
+    {
+      key: 'active',
+      label: $t('visak.statistics.numbers.active_30', { total: String(totals.representatives.total) }),
+      value: totals.representatives.active_last_30_days,
+      href: route('representatives.index', filteredTenantIds.value.length > 0 ? { tenants: filteredTenantIds.value } : {}),
+    },
+    {
+      key: 'coverage',
+      label: $t('visak.statistics.numbers.filled', {
+        total: String(totals.duties_total),
+        pct: String(totals.duties_total > 0 ? Math.round((filledDuties(totals.duties_total, totals.duties_vacant) / totals.duties_total) * 100) : 0),
+      }),
+      value: filledDuties(totals.duties_total, totals.duties_vacant),
+      href: totals.duties_vacant > 0 ? route('duties.index', { data_quality: 'vacant' }) : route('duties.index'),
+    },
   ];
 });
 
-/** Types no selected unit has a body of are dropped from every view: a column of dots says nothing. */
-const visibleTypes = computed<StatisticsType[]>(() => {
-  const { statistics } = props;
-  if (!statistics) {
-    return [];
-  }
-  const present = new Set(statistics.tenants.flatMap(tenant => tenant.cells.map(cell => cell.type_id)));
+const CHAPTER_CLASS = 'flex min-w-0 flex-col gap-6 lg:gap-8';
 
-  return statistics.types.filter(type => present.has(type.id));
-});
+const chapters = computed<OverviewChapter[]>(() => [
+  { id: 'aprepties', label: $t('visak.statistics.chapters.coverage') },
+  { id: 'posedziai', label: $t('visak.statistics.chapters.meetings') },
+  { id: 'zmones', label: $t('visak.statistics.chapters.people') },
+  { id: 'tendencija', label: $t('visak.statistics.chapters.trend') },
+]);
 
-const columns = computed(() => splitColumns(visibleTypes.value, props.statistics?.tenants ?? [], $t('visak.statistics.other_type')));
-
-const gridTenants = computed(() => props.statistics?.tenants.filter(tenant => tenant.institutions.length > 0) ?? []);
-const tenantsWithoutInstitutions = computed(() => props.statistics?.tenants.filter(tenant => tenant.institutions.length === 0) ?? []);
-
-const meetingsByType = computed<BarDatum[]>(() => {
-  const { statistics } = props;
-  if (!statistics) {
-    return [];
-  }
-
-  return visibleTypes.value.map(type => ({
-    key: String(type.id),
-    label: type.title,
-    value: statistics.tenants.reduce((sum, tenant) => sum + (tenant.cells.find(cell => cell.type_id === type.id)?.meetings_count ?? 0), 0),
-  }));
-});
-
-const meetingsByTypeSummary = computed(() => {
-  const top = [...meetingsByType.value].sort((a, b) => b.value - a.value)[0];
-
-  if (totalMeetings.value === 0) {
-    return $t('visak.statistics.empty_title');
-  }
-
-  return top && top.value > 0
-    ? $t('visak.statistics.meetings_by_type_summary', { total: String(totalMeetings.value), type: top.label, count: String(top.value) })
-    : $t('visak.statistics.meetings_untyped_summary', { total: String(totalMeetings.value) });
-});
-
-function representativeBars(representatives: StatisticsRepresentatives): BarDatum[] {
-  return [
-    { key: 'total', label: $t('visak.statistics.reps.total'), value: representatives.total },
-    { key: 'active_30', label: $t('visak.statistics.reps.active_30'), value: representatives.active_last_30_days },
-    { key: 'active_7', label: $t('visak.statistics.reps.active_7'), value: representatives.active_last_7_days },
-    { key: 'never', label: $t('visak.statistics.reps.never'), value: representatives.never_logged_in },
-  ];
-}
-
-function representativesSummary(representatives: StatisticsRepresentatives): string {
-  return $t('visak.statistics.reps.summary', {
-    total: String(representatives.total),
-    active_30: String(representatives.active_last_30_days),
-    active_7: String(representatives.active_last_7_days),
-    never: String(representatives.never_logged_in),
-  });
-}
-
-function multiRows(column: StatisticsColumn): UnitChartRow[] {
-  return gridTenants.value.map(tenant => ({
-    key: String(tenant.id),
-    label: unitLabel(tenant.shortname),
-    institutions: institutionsOf(tenant, column.id),
-  }));
-}
-
-function multiSummary(column: StatisticsColumn): string {
-  const institutions = gridTenants.value.flatMap(tenant => institutionsOf(tenant, column.id));
-  const count = (state: string) => institutions.filter(institution => institution.state === state).length;
-
-  return $t('visak.statistics.multi_summary', {
-    met: String(count('met')),
-    total: String(institutions.length),
-    meetings: String(institutions.reduce((sum, institution) => sum + institution.meetings_count, 0)),
-    no_info: String(count('no_info')),
-    unrepresented: String(unrepresentedCount(institutions)),
-  });
-}
-
-const historyDays = ref(90);
-const statusHistory = useTenantStatusHistory();
-
-watch(
-  () => [selectedTenantKeys.value.join(','), historyDays.value] as const,
-  () => {
-    if (props.canViewStatistics && selectedTenantKeys.value.length > 0) {
-      statusHistory.load(selectedTenantKeys.value, historyDays.value);
+function loadNearChapter(id: string) {
+  const anchor = ref<HTMLElement>();
+  const reached = ref(false);
+  useIntersectionObserver(anchor, ([entry]) => {
+    if (entry?.isIntersecting) {
+      reached.value = true;
     }
-  },
-  { immediate: true },
-);
+  }, { rootMargin: '200px' });
+
+  onMounted(() => {
+    reached.value ||= typeof window.IntersectionObserver !== 'function' || window.location.hash === `#${id}`;
+  });
+
+  return [anchor, computed(() => props.canViewStatistics && reached.value)] as const;
+}
+
+const [coverageAnchor, coverageEnabled] = loadNearChapter('aprepties');
+const [meetingsAnchor, meetingsEnabled] = loadNearChapter('posedziai');
+const [trendAnchor, trendEnabled] = loadNearChapter('tendencija');
+const mounted = ref(false);
+onMounted(() => {
+  mounted.value = true;
+});
+const overviewEnabled = computed(() => mounted.value && props.canViewStatistics);
+const datasetFilters = computed<StatisticsQuery>((previous) => {
+  const current: StatisticsQuery = {
+    ...query(),
+    from: props.period.from,
+    to: props.period.to < props.period.from ? undefined : props.period.to,
+  };
+
+  return JSON.stringify(previous) === JSON.stringify(current) ? previous! : current;
+});
+
+const { data: overview, failed: overviewFailed, retry: retryOverview } = useStatisticsDataset('overview', datasetFilters, overviewEnabled);
+const { data: coverage, failed: coverageFailed, retry: retryCoverage } = useStatisticsDataset('coverage', datasetFilters, coverageEnabled);
+const { data: meetings, failed: meetingsFailed, retry: retryMeetings } = useStatisticsDataset('meetings', datasetFilters, meetingsEnabled);
+
+const peopleAnchor = ref<HTMLElement>();
+const coverageLoadingStyle = keepSectionHeightWhileLoading(coverageAnchor, coverage, coverageFailed);
+const meetingsLoadingStyle = keepSectionHeightWhileLoading(meetingsAnchor, meetings, meetingsFailed);
+const peopleLoadingStyle = keepSectionHeightWhileLoading(peopleAnchor, overview, overviewFailed);
+
+function keepSectionHeightWhileLoading(anchor: Ref<HTMLElement | undefined>, data: Ref<unknown>, failed: Ref<boolean>) {
+  const height = ref(0);
+  // A short skeleton would clamp the scroll position while filters reload a long chapter.
+  watch(data, (current, previous) => {
+    if (!current && previous) {
+      height.value = anchor.value?.offsetHeight ?? 0;
+    }
+  });
+
+  return computed(() => (!data.value && !failed.value && height.value ? { minHeight: `${height.value}px` } : undefined));
+}
+
+const historyTypeKeys = computed(() => props.selectedTypeIds.map(String));
 </script>

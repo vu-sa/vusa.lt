@@ -92,7 +92,9 @@ Eglutėje (`/mano/eglute`) kiekvienas prisijungęs narys iki gruodžio 25 d. gal
 Pažymėjus **Apsimesti vėžliuku**, kiti mato vėžliuką vietoj tavo vardo, kol neši žaisliuką;
 pakabintas žaisliukas visada rodo tavo vardą. Superadministratoriai gali paslėpti netinkamą
 sveikinimą (jį mato tik autorius ir superadministratoriai). Po gruodžio 25 d. eglutė uždaroma
-peržiūrai.
+peržiūrai. Kompiuteryje eglutė šiek tiek pasisuka link pelės žymeklio; nuėmus varnelę
+**Sukti eglutę paskui pelę** (šalia uždarymo laiko), pelė judina tik žaisliukus, prie kurių
+prisiliečia. Liečiant, tempiant ar nešant žaisliuką eglutė nesisuka.
 
 ### Advento kalendorius ir puošmenos {#advento-kalendorius}
 

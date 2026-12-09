@@ -41,6 +41,8 @@ abstract class TypeAttributesRequest extends FormRequest
 
         if ($class === InstitutionType::class) {
             $rules += [
+                'short_name.lt' => ['nullable', 'string', 'max:60'],
+                'short_name.en' => ['nullable', 'string', 'max:60'],
                 'slug' => ['nullable', 'string', 'max:125'],
                 'extra_attributes' => ['nullable', 'array'],
                 'extra_attributes.meeting_periodicity_days' => ['nullable', 'integer', 'min:1', 'max:365'],

@@ -37,8 +37,8 @@ describe('collection controls', () => {
       props: { query: 'posėdis', placeholder: 'Ieškoti', hasFilters: false, filtersOpen: false, activeFilterCount: 0, loading },
     });
 
-    expect(rowWith(true).find('[data-slot="collection-search-loading"]').exists()).toBe(true);
-    expect(rowWith(false).find('[data-slot="collection-search-loading"]').exists()).toBe(false);
+    expect(rowWith(true).find('[data-slot="search-field-loading"]').exists()).toBe(true);
+    expect(rowWith(false).find('[data-slot="search-field-loading"]').exists()).toBe(false);
   });
 
   it('shows how many results each year holds', () => {
@@ -194,5 +194,27 @@ describe('collection controls', () => {
     });
 
     expect(wrapper.find('[data-slot="collection-filter-bar"]').exists()).toBe(true);
+  });
+
+  it('sets a whole facet in one step from the sheet, and never offers select all on a single-choice facet', async () => {
+    const wrapper = mount(CollectionFilterBar, {
+      props: {
+        facets: [
+          { field: 'tenant', label: 'Padalinys', type: 'checkbox', values: [{ value: '1', label: 'MIF', isSelected: true }, { value: '2', label: 'IF', isSelected: false }] },
+          { field: 'is_active', label: 'Būsena', type: 'checkbox', single: true, values: [{ value: 'true', label: 'Aktyvūs', isSelected: false }] },
+        ],
+        quickFilters: [],
+        open: false,
+        sheetOpen: true,
+        isAtLeastMd: false,
+        activeCount: 1,
+      },
+      global: { stubs: { ...commonStubs, Sheet: { template: '<div><slot /></div>' }, SheetContent: { template: '<div><slot /></div>' } } },
+    });
+
+    const selectAll = wrapper.findAll('button').filter(button => button.text() === 'Žymėti visus');
+    expect(selectAll).toHaveLength(1);
+    await selectAll[0]!.trigger('click');
+    expect(wrapper.emitted('setFacet')?.[0]).toEqual(['tenant', ['1', '2']]);
   });
 });

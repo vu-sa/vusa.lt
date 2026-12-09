@@ -38,7 +38,8 @@ Route::get('dashboard/atstovavimas', [AtstovavimasDashboardController::class, 'a
 Route::get('dashboard/atstovavimas/padaliniai', [AtstovavimasDashboardController::class, 'padaliniai'])->name('dashboard.atstovavimas.padaliniai');
 Route::get('dashboard/atstovavimas/statistika', [AtstovavimasDashboardController::class, 'statistika'])->name('dashboard.atstovavimas.statistika');
 Route::get('dashboard/atstovavimas/statistika/export', [AtstovavimasDashboardController::class, 'statistikaExport'])->name('dashboard.atstovavimas.statistika.export');
-Route::get('dashboard/atstovavimas/atstovai', [RepresentativesController::class, 'index'])->name('representatives.index');
+// Older navigation payloads can still reference this route name.
+Route::get('dashboard/atstovavimas/atstovai', fn () => redirect()->route('dashboard.atstovavimas.padaliniai', status: 301))->name('representatives.index');
 Route::get('dashboard/atstovavimas/atstovai/{user}', [RepresentativesController::class, 'show'])->name('representatives.show');
 Route::get('dashboard/svetaine', [SvetaineDashboardController::class, 'svetaine'])->name('dashboard.svetaine');
 Route::get('dashboard/reservations', [ReservationsDashboardController::class, 'reservations'])->name('dashboard.reservations');
@@ -386,8 +387,8 @@ Route::resource('knowledge/sections', KnowledgeSectionController::class)->parame
 Route::resource('knowledge/items', KnowledgeItemController::class)->parameters(['items' => 'knowledgeItem'])->names('knowledgeItems')->except('index');
 Route::get('learning', [LearningPathController::class, 'show'])->name('learningPath.show');
 Route::get('eglute/{year?}', [SeasonTreeController::class, 'show'])->whereNumber('year')->name('seasonTree.show');
-// Mano kelias → Atstovai moved to ViSAK → Atstovai; bookmarks and sent links still land.
-Route::get('learning/reps', fn () => redirect()->route('representatives.index', status: 301));
+// Keep bookmarks to the former learning-path overview and individual representative records.
+Route::get('learning/reps', fn () => redirect()->route('dashboard.atstovavimas.padaliniai', status: 301));
 Route::get('learning/reps/{user}', fn (string $user) => redirect()->route('representatives.show', $user, 301));
 Route::get('learning/library', [LearningStepController::class, 'index'])->name('learningSteps.index');
 Route::post('learning/steps/{learningStep}/progress', [LearningStepProgressController::class, 'store'])->name('learningSteps.progress');

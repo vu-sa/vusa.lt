@@ -1,6 +1,6 @@
 import type { InstitutionActivityStatus } from '@/Types/enums';
 
-/** Mirrors `RepresentativesPresenter` (RepRow, RepSummary). */
+/** Mirrors `RepresentativesPresenter` (RepRow). */
 export type RepActivity = 'week' | 'month' | 'stale' | 'never';
 
 export type RepAttentionReason = 'never_logged_in' | 'institution_overdue' | 'essentials_not_started' | 'inactive';
@@ -34,18 +34,6 @@ export interface RepRow {
   /** Null unless the viewer coordinates this rep: progress never follows padalinys rights. */
   learning: RepLearning | null;
   attention: { reason: RepAttentionReason; institution: string | null } | null;
-}
-
-export interface RepSummary {
-  total: number;
-  incoming: number;
-  attention: number;
-  activity: Record<RepActivity, number>;
-  recordedOwn: number;
-}
-
-export interface RepresentativesOverview {
-  summary: RepSummary;
 }
 
 export type RepListFilter = 'all' | 'attention' | 'incoming' | RepActivity;

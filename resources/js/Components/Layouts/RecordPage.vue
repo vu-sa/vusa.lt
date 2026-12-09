@@ -190,10 +190,7 @@
       <nav
         v-if="hasTabs"
         ref="tabsNav"
-        :class="[
-          'sticky top-[var(--shell-chrome-height,0px)] z-30 mt-7 hidden shadow-[inset_0_-1px_var(--border)] md:block',
-          'bg-transparent backdrop-blur-sm [.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none',
-        ]"
+        :class="[STICKY_UNDER_CHROME_CLASS, 'mt-7 hidden bg-transparent shadow-[inset_0_-1px_var(--border)] md:block']"
         :aria-label="$t('Įrašo skyriai')"
       >
         <div ref="tabList" role="tablist" class="flex overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -227,10 +224,7 @@
       <!-- The phone selector and desktop tabs share the same section state. -->
       <div
         v-if="hasTabs"
-        :class="[
-          'sticky top-[var(--shell-chrome-height,0px)] z-30 mt-7 border-b border-border py-3 md:hidden',
-          'bg-transparent backdrop-blur-sm [.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none',
-        ]"
+        :class="[STICKY_UNDER_CHROME_CLASS, 'mt-7 border-b border-border bg-transparent py-3 md:hidden']"
         data-slot="record-section-switcher"
       >
         <label :for="switcherId" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
@@ -333,7 +327,7 @@ import { ChevronLeft, ChevronRight, History } from '@lucide/vue';
 import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { QUIET_EMPTY_STATE_KEY } from '@/Components/Patterns/emptyState';
-import { RECORD_BODY_GAP_CLASS } from '@/Components/Patterns/sectionSpacing';
+import { RECORD_BODY_GAP_CLASS, STICKY_UNDER_CHROME_CLASS } from '@/Components/Patterns/sectionSpacing';
 import { RecordFactStrip, RecordNextActions, type RecordFact, type RecordNextAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';

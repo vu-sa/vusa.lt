@@ -1,4 +1,4 @@
-import { onBeforeUnmount, reactive } from 'vue';
+import { onBeforeUnmount, shallowReactive, watch } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
@@ -23,53 +23,97 @@ const PUSH = { brush: 140, push: 260 } as const;
 export function useHangingPhysics(hung: () => Hung[]) {
   const { isReducedMotion } = useAccessibilityPreferences();
   const weights = new Map<string, Weight>();
-  const tops = reactive(new Map<string, Point>());
-  const anchors = new Map<string, Point>();
+  const tops = shallowReactive(new Map<string, Point>());
+  const anchors = new Map<string, Hung>();
+  const active = new Set<string>();
+  /** `active` for rendering: tracked only as ornaments start and stop moving, not every frame. */
+  const moving = shallowReactive(new Set<string>());
+  /** The tie point each ornament was last stepped toward. */
+  const stepped = new Map<string, Point>();
   let frame: number | null = null;
   let lastTime = 0;
 
+  const stop = () => {
+    if (frame !== null) {
+      cancelAnimationFrame(frame);
+      frame = null;
+    }
+    lastTime = 0;
+  };
+
+  const schedule = () => {
+    for (const id of moving) {
+      if (!active.has(id)) {
+        moving.delete(id);
+      }
+    }
+    for (const id of active) {
+      moving.add(id);
+    }
+    if (!active.size) {
+      stop();
+    }
+    else if (frame === null && typeof requestAnimationFrame !== 'undefined') {
+      frame = requestAnimationFrame(tick);
+    }
+  };
+
   const tick = (time: number) => {
+    frame = null;
     const dt = lastTime ? Math.min((time - lastTime) / 1000, 1 / 20) : 1 / 60;
     lastTime = time;
-    let moving = false;
-    const seen = new Set<string>();
+    const reducedMotion = isReducedMotion.value;
 
-    for (const { id, anchor, length } of hung()) {
-      seen.add(id);
-      const previousAnchor = anchors.get(id);
-      anchors.set(id, anchor);
-      const weight = isReducedMotion.value
-        ? restingWeight(anchor, length)
-        : stepWeight(weights.get(id) ?? restingWeight(anchor, length), anchor, length, dt);
+    for (const id of active) {
+      const { anchor, length } = anchors.get(id)!;
+      const before = stepped.get(id);
+      stepped.set(id, anchor);
+      const anchorMoved = before !== undefined && (anchor.x !== before.x || anchor.y !== before.y);
+      const previous = weights.get(id);
+      const weight = previous && !reducedMotion ? stepWeight(previous, anchor, length, dt) : restingWeight(anchor, length);
+      // Sleeps only once its tie point stops too, and where the swing left it: snapping it under a
+      // still-turning tree, or onto its rest point at the end, made the motion judder.
+      if (!previous || reducedMotion || (!anchorMoved && isAtRest(weight, anchor, length))) {
+        active.delete(id);
+      }
       weights.set(id, weight);
-      tops.set(id, { x: weight.x, y: weight.y });
 
-      const anchorMoved = previousAnchor !== undefined && Math.hypot(anchor.x - previousAnchor.x, anchor.y - previousAnchor.y) > 0.05;
-      if (anchorMoved || !isAtRest(weight, anchor, length)) {
-        moving = true;
+      const top = tops.get(id);
+      if (!top || top.x !== weight.x || top.y !== weight.y) {
+        tops.set(id, { x: weight.x, y: weight.y });
       }
     }
 
-    for (const id of weights.keys()) {
+    schedule();
+  };
+
+  /** Reconcile tie points when the tree turns or its hung ornaments change. */
+  const wake = () => {
+    const seen = new Set<string>();
+    for (const placement of hung()) {
+      const { id, anchor, length } = placement;
+      seen.add(id);
+      const previous = anchors.get(id);
+      // Any move wakes it: holding back small ones until they added up made a slow turn's tail stutter.
+      if (!previous || length !== previous.length || anchor.x !== previous.anchor.x || anchor.y !== previous.anchor.y) {
+        active.add(id);
+      }
+      anchors.set(id, placement);
+    }
+
+    for (const id of anchors.keys()) {
       if (!seen.has(id)) {
         weights.delete(id);
         anchors.delete(id);
+        stepped.delete(id);
+        active.delete(id);
         tops.delete(id);
       }
     }
 
-    frame = moving ? requestAnimationFrame(tick) : null;
-    if (frame === null) {
-      lastTime = 0;
-    }
+    schedule();
   };
-
-  /** Wake the loop: the tree turned, an ornament arrived, or something was pushed. */
-  const wake = () => {
-    if (frame === null && typeof requestAnimationFrame !== 'undefined') {
-      frame = requestAnimationFrame(tick);
-    }
-  };
+  watch(isReducedMotion, wake);
 
   /** `direction` -1 pushes left, 1 right. */
   const push = (id: string, direction: number, strength: keyof typeof PUSH = 'push') => {
@@ -78,17 +122,17 @@ export function useHangingPhysics(hung: () => Hung[]) {
       return;
     }
     weights.set(id, { ...weight, vx: weight.vx + PUSH[strength] * Math.sign(direction || 1) });
+    active.add(id);
     wake();
   };
+
+  /** Whether the ornament is swinging or following the tree's turn right now. */
+  const swinging = (id: string): boolean => moving.has(id);
 
   /** Where each ornament's string meets it right now; absent until the first frame. */
   const top = (id: string): Point | undefined => tops.get(id);
 
-  onBeforeUnmount(() => {
-    if (frame !== null) {
-      cancelAnimationFrame(frame);
-    }
-  });
+  onBeforeUnmount(stop);
 
-  return { top, push, wake };
+  return { top, push, wake, swinging };
 }

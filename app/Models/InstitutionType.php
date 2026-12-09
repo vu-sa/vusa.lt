@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Cache;
  * @property int $id
  * @property int|null $parent_id
  * @property array|string|null $title
+ * @property array|string|null $short_name
  * @property array|string|null $description
  * @property string|null $slug
  * @property array<array-key, mixed>|null $extra_attributes
@@ -62,12 +63,12 @@ use Illuminate\Support\Facades\Cache;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['title', 'description', 'slug', 'parent_id', 'extra_attributes'])]
+#[Fillable(['title', 'short_name', 'description', 'slug', 'parent_id', 'extra_attributes'])]
 class InstitutionType extends Model implements GuardsForceDelete
 {
     use GuardsForceDeleteWhenReferenced, HasFactory, HasTranslations, HasTypeHierarchy, LogsModelActivity, SoftDeletes;
 
-    protected $translatable = ['title', 'description'];
+    protected $translatable = ['title', 'short_name', 'description'];
 
     protected function casts(): array
     {
@@ -94,6 +95,10 @@ class InstitutionType extends Model implements GuardsForceDelete
 
             $scopeChanged = $type->wasChanged('parent_id')
                 || ($type->wasChanged('extra_attributes') && ($type->getOriginal('extra_attributes')['governance_scope'] ?? null) !== ($type->extra_attributes['governance_scope'] ?? null));
+
+            if ($type->wasChanged(['title', 'short_name'])) {
+                RepStatisticsCache::invalidate();
+            }
 
             if ($scopeChanged) {
                 self::refreshScopedInstitutions($type);
