@@ -124,7 +124,7 @@
           </button>
         </div>
       </div>
-      <AgendaItemPublicVisibilityDialog v-if="!isRedacted" v-model:open="showVisibilityDialog" :mode="publicVisibility.mode" :is-private="isPrivate" />
+      <AgendaItemPublicVisibilityDialog v-if="!isRedacted" v-model:open="showVisibilityDialog" :mode="publicVisibility.mode" :is-private />
     </template>
 
     <template #item>

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1922,
+  "total": 1920,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -974,12 +974,10 @@
     "resources/js/Pages/Public/Contacts/__tests__/ShowStudentReps.component.test.ts | TS2532 | Object is possibly 'undefined'.": 2,
     "resources/js/Pages/Public/ContentPage.vue | TS2345 | Argument of type 'NavItem[]' is not assignable to parameter of type 'NavigationTreeNode[]'.": 1,
     "resources/js/Pages/Public/Goals/ShowGoal.vue | TS2769 | No overload matches this call.": 2,
-    "resources/js/Pages/Public/Meetings/ShowMeeting.vue | TS2345 | Argument of type 'unknown[] | null | undefined' is not assignable to parameter of type 'string'.": 1,
     "resources/js/Pages/Public/Meetings/ShowMeeting.vue | TS2769 | No overload matches this call.": 2,
     "resources/js/Pages/Public/Meetings/ShowMeetings.vue | TS2339 | Property 'name' does not exist on type 'Pick<Tenant, \"id\" | \"alias\" | \"type\" | \"shortname\"> & { subdomain: string; homeUrl: string; links: (QuickLink | null)[]; banners: [] | Banner[]; }'.": 1,
     "resources/js/Pages/Public/Meetings/ShowMeetings.vue | TS7006 | Parameter 'f' implicitly has an 'any' type.": 3,
     "resources/js/Pages/Public/Meetings/ShowMeetings.vue | TS7006 | Parameter 'v' implicitly has an 'any' type.": 1,
-    "resources/js/Pages/Public/Meetings/__tests__/ShowMeeting.component.test.ts | TS2322 | Type 'string' is not assignable to type 'unknown[]'.": 1,
     "resources/js/Pages/Public/Meetings/__tests__/ShowMeeting.component.test.ts | TS2740 | Type '{ id: string; start_time: string; description: string; agenda_items: { id: string; title: string; order: number; type: string; start_time: string; end_time: string; }[]; }' is missing the following properties from type 'Meeting': title, created_at, updated_at, is_joint, and 30 more.": 1,
     "resources/js/Pages/Public/NewsArchive.vue | TS2322 | Type 'number' is not assignable to type 'string'.": 1,
     "resources/js/Pages/Public/Search.vue | TS2322 | Type 'number' is not assignable to type 'string'.": 1,

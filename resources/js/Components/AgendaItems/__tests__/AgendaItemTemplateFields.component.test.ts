@@ -12,7 +12,15 @@ import { commonStubs, stubSheetForm } from '@/tests/stubs';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const field = (key: string, kind: 'select' | 'text' | 'textarea', extra: Partial<AgendaTemplateSchema['fields'][number]> = {}) => ({
-  key, kind, required: false, group: null, max_length: null, label: key, help: null, options: [], ...extra,
+  key,
+  kind,
+  required: false,
+  group: null,
+  max_length: null,
+  label: key,
+  help: null,
+  options: [],
+  ...extra,
 });
 
 const positions = Array.from({ length: 10 }, (_, index) => ({ value: `position_${index}`, label: `Pareigos ${index}` }));
@@ -31,7 +39,7 @@ const schema: AgendaTemplateSchema = {
 describe('AgendaItemTemplateFields', () => {
   it('renders each field kind from the schema and emits a full data map', async () => {
     const wrapper = mount(AgendaItemTemplateFields, {
-      props: { 'schema': schema, 'modelValue': { procedure: null, position: null, full_name: null, student_opinion: null }, 'onUpdate:modelValue': vi.fn() },
+      props: { schema, 'modelValue': { procedure: null, position: null, full_name: null, student_opinion: null }, 'onUpdate:modelValue': vi.fn() },
       global: { stubs: commonStubs },
     });
 

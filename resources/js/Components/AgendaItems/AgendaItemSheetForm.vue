@@ -8,7 +8,7 @@
     :title="$t('meetings.item.edit')"
     :processing="form.processing"
     :dirty
-    :initial-focus="initialFocus"
+    :initial-focus
     :available-locales="templateSchema ? undefined : ['lt', 'en']"
     :missing-locale-counts
     :locale-note="locale === 'en' ? $t('meetings.agenda.editing_english') : undefined"

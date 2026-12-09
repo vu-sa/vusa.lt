@@ -1,9 +1,9 @@
 import { templateDataFor, type AgendaTemplateData, type AgendaTemplateSchema } from './agendaTemplates';
 
 /** One row of a templated agenda: a person to decide on, or a plain item such as procedure or other matters. */
-export type TemplatedAgendaRow
-  = | { key: string; kind: 'template'; data: AgendaTemplateData }
-    | { key: string; kind: 'other'; title: string; is_private?: boolean };
+export type TemplatedAgendaRow =
+  | { key: string; kind: 'template'; data: AgendaTemplateData }
+  | { key: string; kind: 'other'; title: string; is_private?: boolean };
 
 let seed = 0;
 
