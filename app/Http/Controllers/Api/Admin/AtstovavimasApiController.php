@@ -38,9 +38,10 @@ class AtstovavimasApiController extends ApiController
     #[Authorize('viewAny', Meeting::class)]
     public function statistics(VisakStatisticsRequest $request, string $group): JsonResponse
     {
+        $user = $this->requireAuth($request);
         $tenantIds = $request->authorizedTenantIds($this->settings);
         ['cadence' => $cadence, 'from' => $from, 'to' => $to] = $request->period();
-        $statistics = GetTenantMeetingStatistics::execute($this->requireAuth($request), $tenantIds, $from, $to, $request->typeIds(), $group);
+        $statistics = GetTenantMeetingStatistics::execute($user, $tenantIds, $from, $to, $request->typeIds(), $group);
 
         $data = match ($group) {
             'overview' => TenantStatisticsPresenter::overview($statistics),
@@ -48,7 +49,16 @@ class AtstovavimasApiController extends ApiController
             'meetings' => TenantStatisticsPresenter::meetings($statistics),
         };
 
-        return $this->jsonSuccess(['period' => TenantStatisticsPresenter::period($cadence, $from, $to), ...$data])
+        // A narrowed selection is measured against every unit the reader may see; an empty selection is all of them.
+        $everyUnit = $group === 'coverage' || count($tenantIds) === $this->settings->getVisibleTenantIds($user)->count()
+            ? $statistics
+            : GetTenantMeetingStatistics::execute($user, [], $from, $to, $request->typeIds(), $group);
+
+        return $this->jsonSuccess([
+            'period' => TenantStatisticsPresenter::period($cadence, $from, $to),
+            ...$data,
+            'benchmark' => TenantStatisticsPresenter::benchmark($group, $everyUnit),
+        ])
             ->header('Cache-Control', 'private, no-store');
     }
 

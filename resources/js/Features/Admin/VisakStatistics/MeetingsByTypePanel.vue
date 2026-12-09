@@ -2,7 +2,6 @@
   <StatisticsPanel
     :title="$t('visak.statistics.meetings_by_type')"
     :icon="ChartColumn"
-    :headline="charts.meetingsHeadline.value"
     :summary="charts.meetingsByTypeSummary.value"
   >
     <SegmentedBarChart

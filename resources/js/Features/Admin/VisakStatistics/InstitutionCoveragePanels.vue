@@ -8,14 +8,16 @@
     >
       <template #actions>
         <div class="flex flex-wrap items-center gap-2">
-          <CollectionQuickFilters
-            :filters="gridViewFilters"
+          <StatisticsModeSwitch
+            :options="gridViewFilters"
+            :label="$t('visak.statistics.toggle.view_label')"
             data-testid="grid-view-toggle"
             @toggle="id => gridViewMode = id as GridViewMode"
           />
           <span class="hidden h-5 w-px bg-border sm:block" aria-hidden="true" />
-          <CollectionQuickFilters
-            :filters="gridColorFilters"
+          <StatisticsModeSwitch
+            :options="gridColorFilters"
+            :label="$t('visak.statistics.toggle.color_label')"
             data-testid="grid-color-toggle"
             @toggle="id => gridColorMode = id as GridColorMode"
           />
@@ -63,9 +65,9 @@
 import { Grid3x3 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, reactive, ref } from 'vue';
-import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
 import InstitutionUnitChart, { type UnitChartRow } from './InstitutionUnitChart.vue';
+import StatisticsModeSwitch from './StatisticsModeSwitch.vue';
 import StatisticsPanel from './StatisticsPanel.vue';
 import { institutionsOf, splitColumns, unrepresentedCount, type StatisticsColumn } from './statisticsLayout';
 import TenantTypeGrid from './TenantTypeGrid.vue';

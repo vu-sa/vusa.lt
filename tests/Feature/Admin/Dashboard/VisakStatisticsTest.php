@@ -417,6 +417,28 @@ test('statistics counts vacancies by current holder presence and exports the sam
         ]);
 });
 
+test('a narrowed selection is measured against every unit the reader may see', function (): void {
+    $other = Tenant::factory()->create(['shortname' => 'B padalinys']);
+    $mine = visakStatisticsInstitution($this->tenant, $this->council, 'Vietinė taryba');
+    $theirs = visakStatisticsInstitution($other, $this->council, 'Svetima taryba');
+    Meeting::factory()->hasAttached($mine)->create(['start_time' => '2026-10-10 10:00:00', 'created_at' => '2026-10-12 10:00:00']);
+    Meeting::factory()->hasAttached($theirs)->create(['start_time' => '2026-09-01 10:00:00', 'created_at' => '2026-09-20 10:00:00']);
+    $globalCoordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+    $mineOnly = ['tenant_ids' => [$this->tenant->id]];
+
+    visakStatisticsData($globalCoordinator, 'meetings', $mineOnly)
+        ->where('timeliness.totals', ['within_week' => 1, 'late' => 0, 'total' => 1])
+        ->where('benchmark.timeliness', ['within_week' => 1, 'late' => 1, 'total' => 2])
+        ->where('benchmark.representatives', null);
+    visakStatisticsData($globalCoordinator, 'overview', $mineOnly)
+        ->whereType('benchmark.representatives', 'array')
+        ->where('benchmark.timeliness', null);
+
+    // A unit's own coordinator is compared only with what they may see.
+    visakStatisticsData($this->coordinator, 'meetings')
+        ->where('benchmark.timeliness', ['within_week' => 1, 'late' => 0, 'total' => 1]);
+});
+
 test('statistics reconciles untyped Kitos meetings, evaluates historical staffing as of period end, and returns meeting analytics', function (): void {
     $previous = Cadence::factory()->forYear(2025)->create();
     $rootOnly = visakStatisticsInstitution($this->tenant, $this->root, 'VU Taryba');

@@ -7,8 +7,9 @@
     :summary="charts.qualityMode.value === 'requests' && !charts.hasActivityRequests.value ? undefined : charts.qualitySummary.value"
   >
     <template #actions>
-      <CollectionQuickFilters
-        :filters="charts.qualityModeFilters.value"
+      <StatisticsModeSwitch
+        :options="charts.qualityModeFilters.value"
+        :label="$t('visak.statistics.quality.title')"
         data-testid="quality-mode-toggle"
         @toggle="id => charts.qualityMode.value = id as QualityMode"
       />
@@ -20,8 +21,8 @@
       v-else-if="charts.qualityMode.value === 'timeliness'"
       :items="charts.timelinessLollipopItems.value"
       :label="$t('visak.statistics.quality.title')"
-      :average-pct="charts.timelinessAveragePct.value"
-      :average-label="charts.timelinessAveragePct.value !== null ? $t('visak.statistics.quality.average', { pct: String(charts.timelinessAveragePct.value) }) : undefined"
+      :average-pct="charts.timelinessBenchmarkPct.value"
+      :average-label="charts.timelinessBenchmarkPct.value !== null ? $t('visak.statistics.quality.average', { pct: String(charts.timelinessBenchmarkPct.value) }) : undefined"
       data-testid="quality-chart"
     />
     <VerticalColumnChart
@@ -37,8 +38,8 @@
 <script setup lang="ts">
 import { Clock } from '@lucide/vue';
 import { toRef } from 'vue';
-import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import LollipopRateChart from './LollipopRateChart.vue';
+import StatisticsModeSwitch from './StatisticsModeSwitch.vue';
 import StatisticsPanel from './StatisticsPanel.vue';
 import VerticalColumnChart from './VerticalColumnChart.vue';
 import type { StatisticsMeetings } from './types';

@@ -164,9 +164,16 @@ export interface StatisticsCoverage {
   totals: StatisticsTotals;
 }
 
+/** The same rates over every unit the reader may see, for the average line a selection is measured against. */
+export interface StatisticsBenchmark {
+  representatives: StatisticsRepresentatives | null;
+  timeliness: TimelinessCounts | null;
+}
+
 export interface StatisticsOverview {
   period: StatisticsPeriod;
   totals: StatisticsTotals;
+  benchmark: StatisticsBenchmark;
   tenants: (Pick<StatisticsTenant, 'id' | 'shortname' | 'duties_total' | 'duties_vacant' | 'representatives'> & { institutions_total: number })[];
 }
 
@@ -188,6 +195,7 @@ export interface StatisticsMeetings {
     totals: RequestCounts;
     by_tenant: TenantRequestRow[];
   };
+  benchmark: StatisticsBenchmark;
 }
 
 export type ChartTone = StatusRole | 'cat-1' | 'cat-2' | 'cat-3' | 'cat-4' | 'cat-6';

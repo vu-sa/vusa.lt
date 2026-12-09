@@ -8,8 +8,9 @@
     :footnote="charts.hasVotingOutcomes.value ? charts.outcomesFootnote.value : undefined"
   >
     <template v-if="charts.hasVotingOutcomes.value" #actions>
-      <CollectionQuickFilters
-        :filters="charts.outcomeModeFilters.value"
+      <StatisticsModeSwitch
+        :options="charts.outcomeModeFilters.value"
+        :label="$t('visak.statistics.outcomes.title')"
         data-testid="outcome-mode-toggle"
         @toggle="id => charts.outcomeMode.value = id as BreakdownMode"
       />
@@ -40,8 +41,8 @@
 <script setup lang="ts">
 import { Scale } from '@lucide/vue';
 import { toRef } from 'vue';
-import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import SegmentedBarChart from './SegmentedBarChart.vue';
+import StatisticsModeSwitch from './StatisticsModeSwitch.vue';
 import StatisticsPanel from './StatisticsPanel.vue';
 import VerticalColumnChart from './VerticalColumnChart.vue';
 import type { StatisticsMeetings } from './types';

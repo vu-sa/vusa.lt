@@ -24,6 +24,7 @@ function meetings(total: number): StatisticsMeetings {
     outcomes: { totals: { aligned: 0, misaligned: 0, unknown: 0, discussed: 0, deferred: 0 }, by_tenant: [], by_type: [] },
     timeliness: { totals: { within_week: 0, late: 0, total: 0 }, by_tenant: [] },
     activity_requests: { totals: { answered: 0, resolved: 0, pending: 0, expired: 0, total: 0 }, by_tenant: [] },
+    benchmark: { timeliness: null, representatives: null },
   };
 }
 

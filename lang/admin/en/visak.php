@@ -277,6 +277,8 @@ return [
             'expanded' => 'Each institution',
             'color_period' => 'Meetings',
             'color_status' => 'Activity status',
+            'view_label' => 'View',
+            'color_label' => 'Colour by',
         ],
         'completion' => [
             'unavailable' => 'Completion unavailable',
@@ -305,7 +307,7 @@ return [
             'title' => 'Recording timeliness and check-ins',
             'within_week' => 'Recorded within 7 days',
             'late' => 'Later than 7 days',
-            'average' => 'Average: :pct%',
+            'average' => 'All units: :pct%',
             'timeliness_summary' => ':within_week of :total meetings (:pct%) recorded within 7 days.',
             'requests_answered' => 'Answered in one tap',
             'requests_resolved' => 'Resolved by meeting or check-in',
@@ -368,7 +370,7 @@ return [
             'active_8_30' => '8–30 days',
             'inactive_30' => 'Inactive >30 days',
             'never' => 'Never logged in',
-            'average_active' => 'Active 30d: :pct%',
+            'average_active' => 'All units active 30d: :pct%',
             'summary' => 'Representatives: :total — active in 7 days: :active_7, 8–30 days: :active_8_30, inactive >30 days: :inactive_30, never logged in: :never.',
         ],
         'vacancy' => [

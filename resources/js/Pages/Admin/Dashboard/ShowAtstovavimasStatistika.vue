@@ -57,7 +57,7 @@
 
       <section id="aprepties" ref="coverageAnchor" :style="coverageLoadingStyle" aria-labelledby="aprepties-heading" :class="CHAPTER_CLASS">
         <header class="border-b border-border pb-2" data-slot="statistics-chapter-heading">
-          <h2 id="aprepties-heading" class="text-xl font-semibold tracking-[-0.015em] text-foreground">
+          <h2 id="aprepties-heading" class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
             {{ $t('visak.statistics.chapters.coverage') }}
           </h2>
         </header>
@@ -68,7 +68,7 @@
 
       <section id="posedziai" ref="meetingsAnchor" :style="meetingsLoadingStyle" aria-labelledby="posedziai-heading" :class="CHAPTER_CLASS">
         <header class="border-b border-border pb-2" data-slot="statistics-chapter-heading">
-          <h2 id="posedziai-heading" class="text-xl font-semibold tracking-[-0.015em] text-foreground">
+          <h2 id="posedziai-heading" class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
             {{ $t('visak.statistics.chapters.meetings') }}
           </h2>
         </header>
@@ -80,7 +80,8 @@
           :description="$t('visak.statistics.empty_description')"
         />
         <template v-else>
-          <div class="grid items-stretch gap-6 lg:grid-cols-12">
+          <!-- Top-aligned: a stretched donut panel was mostly empty card below the chart. -->
+          <div class="grid items-start gap-6 lg:grid-cols-12">
             <MeetingsByTypePanel :statistics="meetings" class="lg:col-span-7" />
             <MeetingFormatsPanel :statistics="meetings" class="lg:col-span-5" />
           </div>
@@ -91,7 +92,7 @@
 
       <section id="zmones" ref="peopleAnchor" :style="peopleLoadingStyle" aria-labelledby="zmones-heading" :class="CHAPTER_CLASS">
         <header class="border-b border-border pb-2" data-slot="statistics-chapter-heading">
-          <h2 id="zmones-heading" class="text-xl font-semibold tracking-[-0.015em] text-foreground">
+          <h2 id="zmones-heading" class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
             {{ $t('visak.statistics.chapters.people') }}
           </h2>
         </header>
@@ -107,7 +108,7 @@
     <!-- Chapter 4: Rolling Status Trend -->
     <section v-if="canViewStatistics" id="tendencija" ref="trendAnchor" aria-labelledby="tendencija-heading" :class="CHAPTER_CLASS">
       <header class="flex items-baseline justify-between gap-4 border-b border-border pb-2" data-slot="statistics-chapter-heading">
-        <h2 id="tendencija-heading" class="text-xl font-semibold tracking-[-0.015em] text-foreground">
+        <h2 id="tendencija-heading" class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
           {{ $t('visak.statistics.chapters.trend') }}
         </h2>
       </header>

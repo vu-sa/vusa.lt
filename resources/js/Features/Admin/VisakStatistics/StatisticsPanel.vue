@@ -50,21 +50,12 @@
     </div>
 
     <div v-else class="flex flex-1 flex-col gap-3 px-4 py-4 sm:px-5" data-slot="statistics-panel-body">
-      <div v-if="headline && !summary" class="flex items-baseline gap-3">
-        <span :class="['text-2xl font-semibold tabular-nums leading-none', headlineClass]" data-slot="statistics-panel-headline">
-          {{ headline }}
-        </span>
-      </div>
+      <span v-if="headline" :class="['text-2xl font-semibold tabular-nums leading-none', headlineClass]" data-slot="statistics-panel-headline">
+        {{ headline }}
+      </span>
 
-      <OverviewChart v-if="summary" :summary placement="top">
-        <template v-if="headline" #caption>
-          <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span :class="['text-2xl font-semibold tabular-nums leading-none', headlineClass]" data-slot="statistics-panel-headline">
-              {{ headline }}
-            </span>
-            <span>{{ summary }}</span>
-          </span>
-        </template>
+      <!-- The sentence repeated what the chart, its legend and totals already print, so only screen readers get it. -->
+      <OverviewChart v-if="summary" :summary placement="hidden">
         <slot />
       </OverviewChart>
 
@@ -100,7 +91,7 @@ const props = withDefaults(defineProps<{
   badge?: string;
   headline?: string;
   headlineTone?: ChartTone;
-  /** Accessible summary rendered at the top via OverviewChart (O17). */
+  /** The chart's message in words (O17): for screen readers, and shown only while the panel is collapsed. */
   summary?: string;
   footnote?: string;
   collapsible?: boolean;

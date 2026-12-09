@@ -4,19 +4,12 @@
     :icon="ChartArea"
   >
     <template #actions>
-      <div class="flex flex-wrap gap-1.5" role="group" :aria-label="$t('visak.overview.trend.title')">
-        <button
-          v-for="option in historyRangeOptions"
-          :key="option"
-          type="button"
-          :data-testid="`trend-range-${option}`"
-          :class="controlVariants({ size: 'sm', active: historyDays === option, voice: 'sentence' })"
-          :aria-pressed="historyDays === option"
-          @click="historyDays = option"
-        >
-          {{ $t('visak.institution_summary.trend_range_days', { days: String(option) }) }}
-        </button>
-      </div>
+      <StatisticsModeSwitch
+        :options="historyRangeOptions.map(option => ({ id: String(option), label: $t('visak.institution_summary.trend_range_days', { days: String(option) }), active: historyDays === option }))"
+        :label="$t('visak.overview.trend.title')"
+        test-id-prefix="trend-range"
+        @toggle="id => historyDays = Number(id)"
+      />
     </template>
 
     <InstitutionStatusTrendChart
@@ -46,10 +39,9 @@
 import { ChartArea } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
-import { controlVariants } from '@/Components/ui/control';
-
 import InstitutionStatusTrendChart from './InstitutionStatusTrendChart.vue';
 import StatisticsLoadState from './StatisticsLoadState.vue';
+import StatisticsModeSwitch from './StatisticsModeSwitch.vue';
 import StatisticsPanel from './StatisticsPanel.vue';
 import { useTenantStatusHistory } from './useTenantStatusHistory';
 

@@ -327,6 +327,11 @@ export function useMeetingStatisticsCharts(statistics: Ref<StatisticsMeetings | 
     return Math.round((totals.within_week / totals.total) * 100);
   });
 
+  const timelinessBenchmarkPct = computed<number | null>(() => {
+    const totals = statistics.value?.benchmark?.timeliness;
+    return totals && totals.total > 0 ? Math.round((totals.within_week / totals.total) * 100) : null;
+  });
+
   const timelinessLollipopItems = computed<LollipopItem[]>(() => [...(statistics.value?.timeliness.by_tenant ?? [])]
     .filter(row => row.total > 0)
     .sort((a, b) => (b.within_week / b.total) - (a.within_week / a.total) || b.total - a.total)
@@ -490,6 +495,7 @@ export function useMeetingStatisticsCharts(statistics: Ref<StatisticsMeetings | 
     qualityHeadline,
     qualityHeadlineTone,
     timelinessAveragePct,
+    timelinessBenchmarkPct,
     timelinessLollipopItems,
   };
 }
@@ -629,6 +635,11 @@ export function usePeopleStatisticsCharts(statistics: Ref<StatisticsOverview | u
     return Math.round((totals.active_last_30_days / totals.total) * 100);
   });
 
+  const representativesBenchmarkPct = computed<number | null>(() => {
+    const totals = statistics.value?.benchmark?.representatives;
+    return totals && totals.total > 0 ? Math.round((totals.active_last_30_days / totals.total) * 100) : null;
+  });
+
   const representativesHeadline = computed(() => (
     representativesAverageActive30Pct.value !== null ? `${representativesAverageActive30Pct.value}%` : undefined
   ));
@@ -661,6 +672,7 @@ export function usePeopleStatisticsCharts(statistics: Ref<StatisticsOverview | u
     representativeTotalsRow,
     representativeShareSegments,
     representativesAverageActive30Pct,
+    representativesBenchmarkPct,
     representativesHeadline,
     representativesHeadlineTone,
     representativesSummary,

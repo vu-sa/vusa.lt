@@ -133,6 +133,8 @@ const statistics: StatisticsCoverage & StatisticsMeetings = {
     totals: { answered: 2, resolved: 1, pending: 1, expired: 0, total: 4 },
     by_tenant: [{ tenant_id: 1, shortname: 'VU SA IF', answered: 2, resolved: 1, pending: 1, expired: 0, total: 4 }],
   },
+  // Every unit the reader may see: the average line, unlike the selection's own 71% and 80%.
+  benchmark: { timeliness: { within_week: 5, late: 5, total: 10 }, representatives: null },
 };
 
 const loadHistory = vi.fn();
@@ -151,6 +153,7 @@ function mountPage(props: Partial<PageProps> = {}, state: 'ready' | 'loading' | 
     period,
     totals: state === 'empty' ? { ...totals, institutions_total: 0 } : totals,
     tenants: tenants.map(tenant => ({ ...tenant, institutions_total: tenant.institutions.length })),
+    benchmark: { timeliness: null, representatives: { ...representatives, total: 10, active_last_30_days: 3 } },
   };
   vi.mocked(useStatisticsDataset).mockImplementation((group) => {
     const datasets = {
@@ -384,6 +387,12 @@ describe('statistics charts', () => {
 
     const panelsWithSummary = wrapper.findAllComponents(StatisticsPanel).filter(panel => Boolean(panel.props('summary')));
     expect(panelsWithSummary.length).toBeGreaterThanOrEqual(8);
+    // The summaries are for screen readers; the charts print the same figures.
+    expect(wrapper.findAll('[data-testid="chart-summary"]').every(caption => caption.classes('sr-only'))).toBe(true);
+
+    // A narrowed selection is measured against every unit's average, not its own.
+    expect(wrapper.getComponent(LollipopRateChart).props('averagePct')).toBe(50);
+    expect(wrapper.findAllComponents(VerticalColumnChart).find(chart => chart.props('mode') === 'normalized')?.props('referenceValue')).toBe(30);
   });
 
   it('reloads history with selectedTypeIds when allowed and shows a note when unit-scoped', async () => {

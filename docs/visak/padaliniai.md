@@ -133,6 +133,15 @@ grafikai įkeliami priartėjus prie skyriaus. Jei skyriaus duomenų nepavyksta �
 
 </ChangelogNote>
 
+<ChangelogNote date="2026-12-07" title="Aiškesni statistikos grafikai">
+
+Grafiko vaizdas renkamas jungikliu jo antraštėje, pvz., **Suvestinė · Pagal tipą · Pagal padalinį**.
+Punktyrinė linija **Fiksavimo savalaikiškumo** ir **Atstovų aktyvumo** grafikuose rodo visų tau
+matomų padalinių vidurkį, net kai filtre pasirinkti tik keli, o didelis skaičius antraštėje – pasirinktų
+padalinių rodiklį.
+
+</ChangelogNote>
+
 Balsų suvestinė ir „Excel“ eksportas neapima privačių darbotvarkės klausimų.
 Jei posėdžio darbotvarkėje yra privatus klausimas, posėdis įtraukiamas į bendrą skaičių,
 o jo užpildymo būsena grafike žymima **Būsena nerodoma**.

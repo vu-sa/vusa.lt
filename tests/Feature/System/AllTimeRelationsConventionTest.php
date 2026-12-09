@@ -273,7 +273,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Includes past holders in key invalidation and uses scoped tenants for search.
     'app/Services/Typesense/TypesenseScopedKeyService.php' => ['->tenants' => 1, "'duties" => 1],
     // duties_* and tenants payload keys, not relations.
-    'app/Services/Visak/TenantStatisticsPresenter.php' => ["'duties" => 12, "'tenants'" => 2],
+    'app/Services/Visak/TenantStatisticsPresenter.php' => ["'duties" => 12, "'tenants'" => 4],
     // Duplicate candidates count terms across the whole record.
     'app/Services/UserSimilarityFinder.php' => ["'duties" => 1],
     // Task assignees come from task_user.

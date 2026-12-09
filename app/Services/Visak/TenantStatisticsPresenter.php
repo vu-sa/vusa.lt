@@ -99,6 +99,20 @@ class TenantStatisticsPresenter
     }
 
     /**
+     * The rates over every unit the reader may see, drawn as the average line a narrowed selection is measured against.
+     *
+     * @param  Statistics  $statistics
+     * @return array{representatives: Activity|null, timeliness: TimelinessCounts|null}
+     */
+    public static function benchmark(string $group, array $statistics): array
+    {
+        return [
+            'representatives' => $group === 'overview' ? $statistics['totals']['representatives'] : null,
+            'timeliness' => $group === 'meetings' ? $statistics['timeliness']['totals'] : null,
+        ];
+    }
+
+    /**
      * @param  Statistics  $statistics
      * @return array{totals: Totals, tenants: list<array{id: int, shortname: string, institutions_total: int, duties_total: int, duties_vacant: int, representatives: Activity}>}
      */

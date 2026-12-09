@@ -5,8 +5,10 @@
     :aria-label="label"
     :class="[
       STICKY_UNDER_CHROME_CLASS,
-      'bg-background shadow-[inset_0_-1px_var(--border)]',
-      '-mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8',
+      // Translucent, so a tinted or seasonal page shows through instead of a solid stripe.
+      'bg-background/70 backdrop-blur-md',
+      // In the page it is a rounded band on the background; stuck, it spans the column with a hairline under it.
+      stuck ? '-mx-4 px-4 shadow-[inset_0_-1px_var(--border)] sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8' : 'rounded-md max-md:px-2',
     ]"
     :data-stuck="stuck || undefined"
     data-slot="overview-chapter-nav"

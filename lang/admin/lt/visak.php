@@ -277,6 +277,8 @@ return [
             'expanded' => 'Kiekviena institucija',
             'color_period' => 'Posėdžiai',
             'color_status' => 'Veiklos būklė',
+            'view_label' => 'Rodinys',
+            'color_label' => 'Spalvos pagal',
         ],
         'completion' => [
             'unavailable' => 'Būsena nerodoma',
@@ -305,7 +307,7 @@ return [
             'title' => 'Fiksavimo savalaikiškumas ir užklausos',
             'within_week' => 'Užfiksuota per 7 d.',
             'late' => 'Vėliau nei per 7 d.',
-            'average' => 'Vidurkis: :pct%',
+            'average' => 'Visų padalinių vidurkis: :pct%',
             'timeliness_summary' => 'Per 7 dienas nuo posėdžio užfiksuota :within_week iš :total (:pct%).',
             'requests_answered' => 'Atsakyta vienu paspaudimu',
             'requests_resolved' => 'Išspręsta posėdžiu ar pranešimu',
@@ -368,7 +370,7 @@ return [
             'active_8_30' => 'Per 8–30 d.',
             'inactive_30' => 'Neaktyvūs >30 d.',
             'never' => 'Niekada neprisijungę',
-            'average_active' => 'Aktyvūs 30 d.: :pct%',
+            'average_active' => 'Visų padalinių aktyvūs 30 d.: :pct%',
             'summary' => 'Atstovų: :total – per 7 d. prisijungė :active_7, per 8–30 d.: :active_8_30, neaktyvūs >30 d.: :inactive_30, niekada neprisijungę: :never.',
         ],
         'vacancy' => [

@@ -17,7 +17,7 @@
         :series="charts.representativeSeries.value"
         mode="normalized"
         hide-legend
-        :reference-value="charts.representativesAverageActive30Pct.value"
+        :reference-value="charts.representativesBenchmarkPct.value"
         :reference-label="repsAverageLabel"
         :label="$t('visak.statistics.representatives_title')"
         data-testid="representatives-chart"
@@ -46,8 +46,8 @@ const props = defineProps<{ statistics: StatisticsOverview }>();
 const charts = usePeopleStatisticsCharts(toRef(props, 'statistics'));
 
 const repsAverageLabel = computed(() => (
-  charts.representativesAverageActive30Pct.value !== null
-    ? $t('visak.statistics.reps.average_active', { pct: String(charts.representativesAverageActive30Pct.value) })
+  charts.representativesBenchmarkPct.value !== null
+    ? $t('visak.statistics.reps.average_active', { pct: String(charts.representativesBenchmarkPct.value) })
     : undefined
 ));
 </script>

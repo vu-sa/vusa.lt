@@ -5,8 +5,9 @@
     :summary="charts.formatsSummary.value"
   >
     <template #actions>
-      <CollectionQuickFilters
-        :filters="charts.formatModeFilters.value"
+      <StatisticsModeSwitch
+        :options="charts.formatModeFilters.value"
+        :label="$t('visak.statistics.formats.title')"
         data-testid="format-mode-toggle"
         @toggle="id => charts.formatMode.value = id as FormatMode"
       />
@@ -44,9 +45,9 @@
 <script setup lang="ts">
 import { Video } from '@lucide/vue';
 import { toRef } from 'vue';
-import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import DonutShareChart from './DonutShareChart.vue';
 import SegmentedBarChart from './SegmentedBarChart.vue';
+import StatisticsModeSwitch from './StatisticsModeSwitch.vue';
 import StatisticsPanel from './StatisticsPanel.vue';
 import VerticalColumnChart from './VerticalColumnChart.vue';
 import type { StatisticsMeetings } from './types';
