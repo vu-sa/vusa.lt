@@ -34,6 +34,19 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  *     timeliness: array{totals: TimelinessCounts, by_tenant: list<TenantTimelinessRow>},
  *     activity_requests: array{totals: RequestCounts, by_tenant: list<TenantRequestRow>}
  * }
+ * @phpstan-type MeetingState array{
+ *     institution_counts: array<string, int>,
+ *     tenant_counts: array<int, int>,
+ *     cell_counts: array<string, int>,
+ *     joint_meetings: int,
+ *     by_type: array<string, TypeMeetingRow>,
+ *     formats_by_tenant: array<int, TenantFormatRow>,
+ *     outcome_totals: OutcomeCounts,
+ *     outcomes_by_tenant: array<int, TenantOutcomeRow>,
+ *     outcomes_by_type: array<string, TypeOutcomeRow>,
+ *     timeliness_totals: TimelinessCounts,
+ *     timeliness_by_tenant: array<int, TenantTimelinessRow>
+ * }
  */
 class BuildStatisticsMeetingAnalytics
 {
@@ -67,6 +80,7 @@ class BuildStatisticsMeetingAnalytics
             self::accumulateMeeting($state, $meeting, $institutionMap, $institutionColumnIds, $includeDetails);
         }
 
+        /** @var MeetingState $state the accumulators only add to the counters emptyState() laid out */
         $requests = $includeDetails ? self::activityRequests($institutions, $tenantShortnames, $from, $to, $asOf) : null;
 
         return [
@@ -145,7 +159,7 @@ class BuildStatisticsMeetingAnalytics
     /**
      * @param  array<int, string>  $tenantShortnames
      * @param  array<string, array{type_id: int|null, title: string}>  $typeTitles
-     * @return array<string, mixed>
+     * @return MeetingState
      */
     private static function emptyState(array $tenantShortnames, array $typeTitles): array
     {
@@ -216,7 +230,7 @@ class BuildStatisticsMeetingAnalytics
 
     /**
      * @param  array<string, mixed>  $state
-     * @param  EloquentCollection<int, Institution>  $institutionMap
+     * @param  EloquentCollection<string, Institution>  $institutionMap
      * @param  array<string, int|null>  $institutionColumnIds
      */
     private static function accumulateMeeting(
@@ -276,8 +290,7 @@ class BuildStatisticsMeetingAnalytics
         $outcome = $meeting->outcomeSummary();
         $completionKey = $outcome['completion_status'] ?? 'unavailable';
         $formatKey = self::formatKey($meeting->type);
-        $isTimely = $meeting->created_at !== null
-            && $meeting->created_at->lte($meeting->start_time->copy()->addDays(self::TIMELY_DAYS));
+        $isTimely = $meeting->created_at->lte($meeting->start_time->copy()->addDays(self::TIMELY_DAYS));
 
         self::addOutcome($state['outcome_totals'], $outcome);
         $state['timeliness_totals']['total']++;
@@ -349,7 +362,7 @@ class BuildStatisticsMeetingAnalytics
             $status = match (true) {
                 $record->answered_at !== null && $record->answered_at->lte($asOf) => 'answered',
                 $record->resolved_at !== null && $record->resolved_at->lte($asOf) => 'resolved',
-                $record->expires_at !== null && $record->expires_at->lte($asOf) => 'expired',
+                $record->expires_at->lte($asOf) => 'expired',
                 default => 'pending',
             };
             if (! isset($deduped[$key]) || $priority[$status] > $priority[$deduped[$key]['status']]) {

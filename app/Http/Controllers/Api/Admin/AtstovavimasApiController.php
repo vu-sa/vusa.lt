@@ -35,6 +35,9 @@ class AtstovavimasApiController extends ApiController
         private readonly AtstovavimasSettings $settings,
     ) {}
 
+    /**
+     * @param  'overview'|'coverage'|'meetings'  $group  constrained by the route
+     */
     #[Authorize('viewAny', Meeting::class)]
     public function statistics(VisakStatisticsRequest $request, string $group): JsonResponse
     {
