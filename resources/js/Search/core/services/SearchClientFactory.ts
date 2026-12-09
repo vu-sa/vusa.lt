@@ -107,8 +107,13 @@ export class SearchClientFactory {
         if (pinnedIds.length) {
           const idFilter = `id:=[${pinnedIds.map(quoteFilterValue).join(',')}]`;
           searches.push({
-            ...searchParams, pinned_hits: undefined, facet_by: undefined, facetFilters: undefined,
-            enable_overrides: false, page: 1, per_page: pinnedIds.length,
+            ...searchParams,
+            pinned_hits: undefined,
+            facet_by: undefined,
+            facetFilters: undefined,
+            enable_overrides: false,
+            page: 1,
+            per_page: pinnedIds.length,
             filter_by: searchParams.filter_by ? `(${searchParams.filter_by}) && ${idFilter}` : idFilter,
           });
         }

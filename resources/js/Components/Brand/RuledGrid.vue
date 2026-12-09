@@ -63,20 +63,36 @@ const resolvedColumns = computed(() => ({
 
 const basisClasses: Record<Breakpoint, Record<ColumnCount, string>> = {
   base: {
-    1: '[&>*]:basis-full', 2: '[&>*]:basis-1/2', 3: '[&>*]:basis-1/3',
-    4: '[&>*]:basis-1/4', 5: '[&>*]:basis-1/5', 6: '[&>*]:basis-1/6',
+    1: '[&>*]:basis-full',
+    2: '[&>*]:basis-1/2',
+    3: '[&>*]:basis-1/3',
+    4: '[&>*]:basis-1/4',
+    5: '[&>*]:basis-1/5',
+    6: '[&>*]:basis-1/6',
   },
   sm: {
-    1: 'sm:[&>*]:basis-full', 2: 'sm:[&>*]:basis-1/2', 3: 'sm:[&>*]:basis-1/3',
-    4: 'sm:[&>*]:basis-1/4', 5: 'sm:[&>*]:basis-1/5', 6: 'sm:[&>*]:basis-1/6',
+    1: 'sm:[&>*]:basis-full',
+    2: 'sm:[&>*]:basis-1/2',
+    3: 'sm:[&>*]:basis-1/3',
+    4: 'sm:[&>*]:basis-1/4',
+    5: 'sm:[&>*]:basis-1/5',
+    6: 'sm:[&>*]:basis-1/6',
   },
   lg: {
-    1: 'lg:[&>*]:basis-full', 2: 'lg:[&>*]:basis-1/2', 3: 'lg:[&>*]:basis-1/3',
-    4: 'lg:[&>*]:basis-1/4', 5: 'lg:[&>*]:basis-1/5', 6: 'lg:[&>*]:basis-1/6',
+    1: 'lg:[&>*]:basis-full',
+    2: 'lg:[&>*]:basis-1/2',
+    3: 'lg:[&>*]:basis-1/3',
+    4: 'lg:[&>*]:basis-1/4',
+    5: 'lg:[&>*]:basis-1/5',
+    6: 'lg:[&>*]:basis-1/6',
   },
   xl: {
-    1: 'xl:[&>*]:basis-full', 2: 'xl:[&>*]:basis-1/2', 3: 'xl:[&>*]:basis-1/3',
-    4: 'xl:[&>*]:basis-1/4', 5: 'xl:[&>*]:basis-1/5', 6: 'xl:[&>*]:basis-1/6',
+    1: 'xl:[&>*]:basis-full',
+    2: 'xl:[&>*]:basis-1/2',
+    3: 'xl:[&>*]:basis-1/3',
+    4: 'xl:[&>*]:basis-1/4',
+    5: 'xl:[&>*]:basis-1/5',
+    6: 'xl:[&>*]:basis-1/6',
   },
 };
 

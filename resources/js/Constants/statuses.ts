@@ -25,20 +25,20 @@ export type ContentStatus = 'published' | 'scheduled' | 'draft';
 export type ProblemStatus = 'open' | 'in_progress' | 'resolved';
 export type MissingVoteStatus = 'not_recorded';
 /** Derived by getAgendaItemStatus() from the item's type and outcome votes. */
-export type AgendaItemStatus
-  = | 'consensus'
-    | 'student_aligned'
-    | 'student_misaligned'
-    | 'decision_positive'
-    | 'decision_negative'
-    | 'neutral_decided'
-    | 'mixed'
-    | 'no_vote'
-    | 'deferred'
-    | 'informational'
-    | 'break'
-    | 'withdrawn'
-    | 'unset';
+export type AgendaItemStatus =
+  | 'consensus'
+  | 'student_aligned'
+  | 'student_misaligned'
+  | 'decision_positive'
+  | 'decision_negative'
+  | 'neutral_decided'
+  | 'mixed'
+  | 'no_vote'
+  | 'deferred'
+  | 'informational'
+  | 'break'
+  | 'withdrawn'
+  | 'unset';
 export type UnknownBenefitStatus = 'unknown';
 
 export const reservationResourceStatuses: Record<ReservationResourceStatus, StatusPresentation> = {

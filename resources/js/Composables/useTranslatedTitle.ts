@@ -42,8 +42,7 @@ export function getTranslatedValue(
 export function getSearchTranslation(document: object, field: string, locale?: string, fallback = ''): string {
   const values = document as Record<string, unknown>;
   const legacy = values[field];
-  return getTranslatedValue({ lt: values[`${field}_lt`], en: values[`${field}_en`] }, locale,
-    typeof legacy === 'string' ? legacy : fallback);
+  return getTranslatedValue({ lt: values[`${field}_lt`], en: values[`${field}_en`] }, locale, typeof legacy === 'string' ? legacy : fallback);
 }
 
 export function getSearchTranslations(document: object, field: string, locale?: string): string[] {
@@ -56,7 +55,6 @@ export function getSearchTranslations(document: object, field: string, locale?: 
 
   return Array.from({ length: Math.max(lt.length, en.length, legacy.length) }, (_, index) => {
     const stored = legacy[index];
-    return getTranslatedValue({ lt: lt[index], en: en[index] }, locale,
-      !hasTranslations && typeof stored === 'string' ? stored : '');
+    return getTranslatedValue({ lt: lt[index], en: en[index] }, locale, !hasTranslations && typeof stored === 'string' ? stored : '');
   }).filter(value => value.trim() !== '');
 }

@@ -15,7 +15,7 @@ tests:
 Čia matai dar neišsiųstų pranešimų santraukų gavėjus. Sąrašo eilutė rodo vieną gavėją;
 atvėręs ją matai atskirus laukiančius pranešimus. To paties žmogaus pranešimai išsiunčiami
 vienu santraukos laišku. Skiltis pasiekiama adresu
-`/mano/mail-queue`. Puslapio antraštėje rodoma gavėjo piktograma.
+`/mano/mail-queue`.
 
 <DocScreenshot name="mail-queue" alt="Laiškų eilė: gavėjas, jo adresas, seniausio pranešimo laikas ir laukiančių eilučių skaičius" caption="Vienas gavėjas su laukiančiu pranešimu." />
 
@@ -36,11 +36,6 @@ Sistemos būsenos ir rolių peržiūros prieigą turintys nariai gali matyti eil
 
 Santraukos išsiuntimo laikas priklauso nuo gavėjo pranešimų nustatymų. Pašalintos eilutės į
 santrauką nebepatenka.
-
-## Techninė informacija {#technine-informacija}
-
-Peržiūra tikrinama per `RolePolicy::viewAny`, o pašalinimo veiksmus papildomai leidžia tik
-`Super Admin`. Eilutės saugomos `notification_digest_queue` lentelėje.
 
 ## Laiškų peržiūra {#perziura}
 

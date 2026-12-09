@@ -16,12 +16,25 @@ vi.mock('@/Composables/useFeatureSpotlight', () => ({
 }));
 
 const request = (id: string, overrides: Partial<ActivityRequestHistoryItem> = {}): ActivityRequestHistoryItem => ({
-  id, recipient: 'Ieva', requester: 'Greta', campaign_type: 'activity_confirmation',
+  id,
+  recipient: 'Ieva',
+  requester: 'Greta',
+  campaign_type: 'activity_confirmation',
   institution: { id: 'i1', name: 'Senatas', url: null },
-  period_start: '2026-09-01', period_end: '2026-10-01', note: 'Ar vyko posėdis?',
-  status: 'pending', answer: null, created_at: '2026-10-01T10:00:00Z',
-  answered_at: null, resolved_at: null, resolution_source: null, resolved_by: null,
-  expires_at: '2026-10-15T10:00:00Z', meetings: [], check_ins: [], answer_url: null,
+  period_start: '2026-09-01',
+  period_end: '2026-10-01',
+  note: 'Ar vyko posėdis?',
+  status: 'pending',
+  answer: null,
+  created_at: '2026-10-01T10:00:00Z',
+  answered_at: null,
+  resolved_at: null,
+  resolution_source: null,
+  resolved_by: null,
+  expires_at: '2026-10-15T10:00:00Z',
+  meetings: [],
+  check_ins: [],
+  answer_url: null,
   ...overrides,
 });
 
@@ -45,7 +58,8 @@ describe('received activity requests', () => {
 
   it('shows an explanatory empty state', () => {
     const wrapper = mount(UserActivityRequestHistory, {
-      props: { history: { data: [], page: 1, next_page: null } }, global: { stubs: commonStubs },
+      props: { history: { data: [], page: 1, next_page: null } },
+      global: { stubs: commonStubs },
     });
     expect(wrapper.find('[data-slot=empty-state]').exists()).toBe(true);
     expect(wrapper.find('button').exists()).toBe(false);
@@ -83,9 +97,13 @@ describe('received activity requests', () => {
     const resolved_at = '2026-10-05T10:00:00Z';
     const wrapper = mount(ActivityRequestHistoryRow, {
       props: { request: request('one', {
-        status: 'resolved', resolved_at, resolution_source,
+        status: 'resolved',
+        resolved_at,
+        resolution_source,
         institution: { id: 'old', name: null, url: null },
-        requester: null, automatic: true, created_at: null,
+        requester: null,
+        automatic: true,
+        created_at: null,
       }) },
       global: { stubs: commonStubs },
     });
@@ -104,7 +122,8 @@ describe('received activity requests', () => {
   it('shows dated evidence in order with links only for readable records', () => {
     const wrapper = mount(ActivityRequestHistoryRow, {
       props: { request: request('one', {
-        status: 'resolved', resolved_at: '2026-10-05T10:00:00Z',
+        status: 'resolved',
+        resolved_at: '2026-10-05T10:00:00Z',
         meetings: [
           { id: 'private', date: '2026-09-18', url: null },
           { id: 'email', date: '2026-09-10', url: '/meetings/email', type: 'email', start_time: '2026-09-10T20:59:00Z' },
@@ -130,7 +149,9 @@ describe('received activity requests', () => {
   it('keeps the reporting period and answer time visible without repeating the sending time or full-period report', () => {
     const wrapper = mount(ActivityRequestHistoryRow, {
       props: { request: request('one', {
-        status: 'answered', answer: 'not_met', answered_at: '2026-10-05T10:00:00Z',
+        status: 'answered',
+        answer: 'not_met',
+        answered_at: '2026-10-05T10:00:00Z',
         check_ins: [{ id: 'covered', start: '2026-09-01', end: '2026-10-01' }],
       }) },
       global: { stubs: commonStubs },
@@ -144,12 +165,18 @@ describe('received activity requests', () => {
 
   it('hides the home section without requests and offers valid requests without a representation gate', async () => {
     const wrapper = mount(MyActivityRequests, {
-      props: { requests: { total: 0, data: [] } }, global: { stubs: commonStubs },
+      props: { requests: { total: 0, data: [] } },
+      global: { stubs: commonStubs },
     });
     expect(wrapper.find('[data-slot=home-activity-requests]').exists()).toBe(false);
     await wrapper.setProps({ requests: { total: 4, data: [{
-      id: 'one', institution_name: 'Senatas', campaign_type: 'activity_confirmation',
-      period_start: '2026-09-01', period_end: null, expires_at: '2026-10-15T10:00:00Z', answer_url: '/signed-answer',
+      id: 'one',
+      institution_name: 'Senatas',
+      campaign_type: 'activity_confirmation',
+      period_start: '2026-09-01',
+      period_end: null,
+      expires_at: '2026-10-15T10:00:00Z',
+      answer_url: '/signed-answer',
     }] } });
     expect(wrapper.findAll('li')).toHaveLength(1);
     const answer = wrapper.get('a[href="/signed-answer"]');

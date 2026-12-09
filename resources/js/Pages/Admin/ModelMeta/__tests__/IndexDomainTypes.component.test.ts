@@ -60,10 +60,13 @@ describe.each([
 
     for (const field of ['created_at', 'updated_at']) {
       expect(columns.find(column => column.key === field)).toMatchObject({
-        class: 'w-36', sortField: field, defaultHidden: true,
+        class: 'w-36',
+        sortField: field,
+        defaultHidden: true,
       });
       expect(source.sortOptions.value.map(option => option.value)).toEqual(expect.arrayContaining([
-        `${field}:asc`, `${field}:desc`,
+        `${field}:asc`,
+        `${field}:desc`,
       ]));
     }
     wrapper.unmount();

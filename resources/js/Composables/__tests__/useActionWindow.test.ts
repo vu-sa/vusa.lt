@@ -165,7 +165,11 @@ describe('useActionWindow', () => {
       window.advance('meeting.agenda');
 
       expect(window.stack.map(frame => frame.id)).toEqual([
-        'meeting.institution', 'meeting.type', 'meeting.when', 'meeting.agenda', 'meeting.review',
+        'meeting.institution',
+        'meeting.type',
+        'meeting.when',
+        'meeting.agenda',
+        'meeting.review',
       ]);
     });
 

@@ -16,6 +16,8 @@ tests:
 dokumentai. Čia studentų atstovai fiksuoja, kas vyksta institucijose, kuriose jie atstovauja
 studentams, o koordinatoriai seka, kaip sekasi jų padaliniui.
 
+<DocScreenshot name="visak-overview" alt="ViSAK apžvalga: institucijų būklė, artimiausi posėdžiai ir posėdžių laiko juosta" caption="ViSAK apžvalga: tavo institucijos, artimiausi posėdžiai ir laiko juosta." href="/mano/dashboard/atstovavimas" />
+
 ## Pagrindinės sąvokos {#savokos}
 
 ### Institucijos rūšis {#institucijos-rusis}
@@ -92,11 +94,3 @@ posėdį** (reikia teisės kurti posėdžius) ir **Nauja problema** (reikia teis
 - [Posėdžiai](/visak/posedziai), [Darbotvarkės klausimai](/visak/darbotvarkes-klausimai),
   [Institucijos](/visak/institucijos), [Problemos](/visak/problemos), [Dokumentai](/visak/dokumentai).
 - [Tikslai](/visak/tikslai) – *bandomoji funkcija*: padalinio kadencijos tikslai ir kas jiems padaryta.
-
-## Techninė informacija {#technine-informacija}
-
-- Institucijų valdysenos rūšis ir apimtį nustato `InstitutionScopeResolver`, testuojamas `InstitutionScopeTest`.
-- Koordinatoriaus atranką pagal organą, tipą ar padalinį atlieka `ResponsibilityResolver`, testuojamas `ResponsibilityResolverTest`.
-- Koordinatorių rodymą atstovų ekranuose ir pradžios kortelėse tikrina `CoordinatorOnRepScreensTest`.
-- Pranešimų šablonų generavimą ir koordinatoriaus kontaktų priskyrimą tikrina `MailTemplateRenderTest`.
-- ViSAK skilčių rodymą pagal naudotojo teises navigacijos kataloge tikrina `AdminNavigationCatalogTest`.

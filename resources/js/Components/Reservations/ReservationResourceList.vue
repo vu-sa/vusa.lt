@@ -300,8 +300,7 @@ const page = usePage();
 const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');
 
 const viewerManagesAny = computed(() =>
-  props.target.resources.some(resource => resource.pivot.approvable),
-);
+  props.target.resources.some(resource => resource.pivot.approvable));
 
 /**
  * Only mark individual items as overdue when a multi-item reservation mixes overdue and

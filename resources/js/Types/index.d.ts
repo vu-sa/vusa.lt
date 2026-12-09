@@ -44,10 +44,8 @@ interface NotificationPreview extends Omit<Notification, 'data'> {
   };
 }
 
-interface User extends Pick<App.Entities.User,
-  'id' | 'name' | 'email' | 'phone' | 'facebook_url' | 'profile_photo_path' | 'profile_photo_focal_point'
-  | 'show_pronouns' | 'is_active' | 'created_at' | 'updated_at' | 'deleted_at'
-> {
+interface User extends Pick<App.Entities.User, 'id' | 'name' | 'email' | 'phone' | 'facebook_url' | 'profile_photo_path' | 'profile_photo_focal_point'
+  | 'show_pronouns' | 'is_active' | 'created_at' | 'updated_at' | 'deleted_at'> {
   pronouns: DutyPronouns;
   /** Units of the user's current and upcoming terms. */
   tenants: UserTenant[];

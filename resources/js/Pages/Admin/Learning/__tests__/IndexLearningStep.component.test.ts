@@ -17,14 +17,24 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 const originalUrl = window.location.href;
 const steps: LearningLibraryStep[] = [
   {
-    id: 'guide', title: 'Read the guide', kind: LearningStepKind.MeetingPrep,
+    id: 'guide',
+    title: 'Read the guide',
+    kind: LearningStepKind.MeetingPrep,
     audiences: [{ id: 'a1', type: LearningAudienceType.Everyone, label: 'Visi', stage: LearningStage.BeforeStart, importance: LearningImportance.Essential }],
-    audienceTypes: [LearningAudienceType.Everyone], order: 0, isActive: true, canUpdate: false,
+    audienceTypes: [LearningAudienceType.Everyone],
+    order: 0,
+    isActive: true,
+    canUpdate: false,
   },
   {
-    id: 'action', title: 'Meet your team', kind: LearningStepKind.Action,
+    id: 'action',
+    title: 'Meet your team',
+    kind: LearningStepKind.Action,
     audiences: [{ id: 'a2', type: LearningAudienceType.InstitutionType, label: 'Taryba', stage: LearningStage.BeforeStart, importance: LearningImportance.Recommended }],
-    audienceTypes: [LearningAudienceType.InstitutionType], order: 1, isActive: true, canUpdate: true,
+    audienceTypes: [LearningAudienceType.InstitutionType],
+    order: 1,
+    isActive: true,
+    canUpdate: true,
   },
 ];
 
@@ -34,9 +44,14 @@ beforeEach(() => {
   window.history.replaceState({}, '', '/mano/learning/library?view=rows');
   vi.mocked(usePage).mockReturnValue({ ...createMockPage(), url: '/mano/learning/library' });
   stubGlobal('matchMedia', (query: string) => ({
-    matches: query.includes('min-width'), media: query, onchange: null,
-    addListener: vi.fn(), removeListener: vi.fn(),
-    addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn(),
+    matches: query.includes('min-width'),
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
   }));
 });
 
@@ -50,8 +65,11 @@ function render(canCreate = false) {
     props: { steps, canCreate },
     global: { stubs: {
       ...commonStubs,
-      Sheet: commonStubs.Dialog, SheetContent: commonStubs.DialogContent,
-      SheetHeader: commonStubs.DialogHeader, SheetTitle: commonStubs.DialogTitle, SheetDescription: commonStubs.DialogDescription,
+      Sheet: commonStubs.Dialog,
+      SheetContent: commonStubs.DialogContent,
+      SheetHeader: commonStubs.DialogHeader,
+      SheetTitle: commonStubs.DialogTitle,
+      SheetDescription: commonStubs.DialogDescription,
     } },
   });
 }

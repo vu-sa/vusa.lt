@@ -34,14 +34,3 @@ Kategorijas mato ir tvarko
 [išteklių administratoriai](/rezervacijos/#istekliu-administratorius). Kadangi kategorijos bendros,
 bet kurio padalinio administratorius gali sukurti ar pervadinti kategoriją, kurią naudoja ir kiti.
 Prieš trindamas kategoriją, pasitark su kitais padaliniais.
-
-## Techninė informacija {#technine-informacija}
-
-### Teisės
-
-- Kategorijos neturi savų teisių: `ResourceCategoryPolicy` kiekvieną veiksmą tikrina pagal
-  atitinkamą išteklių teisę (`resources.create|update|delete`, `padalinys` arba `*` apimtimi).
-  Kategorijų sąrašą mato turintys `resources.update` – išteklius mato visi, todėl skaitymo teisė
-  čia nieko nereikštų.
-- `resourceCategories.*` teisės nesukurtos – jas tikrinant kategorijas galėtų tvarkyti tik super
-  administratoriai.

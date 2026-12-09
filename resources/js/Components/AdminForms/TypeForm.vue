@@ -36,6 +36,20 @@
       </FormFieldWrapper>
 
       <FormFieldWrapper
+        v-if="typeKind === 'institutionType'"
+        id="short_name"
+        :label="$t('forms.fields.short_name')"
+        :error="form.errors[`short_name.${activeLocale}`]"
+      >
+        <Input
+          id="short_name"
+          v-model="form.short_name[activeLocale]"
+          placeholder="SPK"
+          :class="['h-11', fieldSurfaceClass]"
+        />
+      </FormFieldWrapper>
+
+      <FormFieldWrapper
         id="description"
         :label="$t('forms.fields.description')"
         :error="form.errors[`description.${activeLocale}`]"
@@ -162,6 +176,8 @@ onMounted(async () => {
 const fieldIds = {
   'title.lt': 'title',
   'title.en': 'title',
+  'short_name.lt': 'short_name',
+  'short_name.en': 'short_name',
   'description.lt': 'description',
   'description.en': 'description',
   'parent_id': 'parent_id',
@@ -169,6 +185,20 @@ const fieldIds = {
 };
 
 interface Translations { lt: string; en: string }
+interface TypeExtraAttributes {
+  governance_scope?: string | null;
+  meeting_kind?: string | null;
+  meeting_periodicity_days?: number | undefined;
+}
+interface TypeFormData {
+  id: number | null;
+  parent_id: number | null;
+  title: Translations;
+  short_name: Translations;
+  description: Translations;
+  slug: string;
+  extra_attributes: TypeExtraAttributes;
+}
 
 /** `description` may be null or missing a locale; the editor binds `.lt` / `.en` directly. */
 const asTranslations = (value: unknown): Translations => ({
@@ -177,14 +207,20 @@ const asTranslations = (value: unknown): Translations => ({
   ...(value && typeof value === 'object' ? value as Partial<Translations> : {}),
 });
 
-const initialData = {
-  ...props.type,
+const rawType = props.type as Partial<App.Entities.InstitutionType>;
+const initialData: TypeFormData = {
+  id: rawType.id ?? null,
+  parent_id: rawType.parent_id ?? null,
   title: asTranslations(props.type.title),
+  short_name: asTranslations(rawType.short_name),
   description: asTranslations(props.type.description),
-  extra_attributes: props.type.extra_attributes ?? {},
+  slug: rawType.slug ?? '',
+  extra_attributes: (rawType.extra_attributes && typeof rawType.extra_attributes === 'object' && !Array.isArray(rawType.extra_attributes)
+    ? rawType.extra_attributes as TypeExtraAttributes
+    : {}),
 };
 
-const form = props.rememberKey ? useForm(props.rememberKey, initialData) : useForm(initialData);
+const form = props.rememberKey ? useForm<TypeFormData>(props.rememberKey, initialData) : useForm<TypeFormData>(initialData);
 
 /** `__inherit__` stands in for a null scope: the type takes its parent's. */
 const INHERIT = '__inherit__';

@@ -41,7 +41,13 @@ let form: ReturnType<typeof makeForm>;
 
 function makeForm(type: string) {
   const initial = {
-    type, source_id: '', email: '', display_name: '', note: '', expires_on: null, address_mode: 'holder',
+    type,
+    source_id: '',
+    email: '',
+    display_name: '',
+    note: '',
+    expires_on: null,
+    address_mode: 'holder',
     filters: { tenant_scope: 'all', tenant_ids: [], include_subtypes: true, exclude_institution_type_ids: [], duty_type_ids: [] },
   };
   const mock = createMockForm(structuredClone(initial));

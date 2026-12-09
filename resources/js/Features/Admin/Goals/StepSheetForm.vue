@@ -1,6 +1,7 @@
 <template>
   <SheetForm
     v-model:open="open"
+    v-model:locale="locale"
     required-note
     :created-at="step?.created_at"
     :updated-at="step?.updated_at"
@@ -8,7 +9,6 @@
     :description="$t('goals.steps.sheet_description')"
     :processing="form.processing"
     :dirty="form.isDirty"
-    v-model:locale="locale"
     :available-locales="['lt', 'en']"
     :missing-locale-counts
     @cancel="reset"

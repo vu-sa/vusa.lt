@@ -200,6 +200,7 @@ describe('MeetingsGantt', () => {
   });
 
   it('bounds the rendered timeline width to timelineBounds without extending on edge scroll', async () => {
+    localStorage.setItem('gantt-zoom:v2', '3');
     await mountGantt({
       institutions: [institutions[0]],
       meetings: [],
@@ -208,7 +209,7 @@ describe('MeetingsGantt', () => {
 
     const scroller = wrapper.get('[data-slot="meetings-gantt"] .overflow-auto').element as HTMLElement;
     const timelineSvg = wrapper.get('[data-slot="meetings-gantt"] .overflow-auto > svg').element as SVGSVGElement;
-    // 365 days * default 3px/day = 1095px (no +50px infinite-scroll overhang).
+    // 365 days at the saved zoom of 3 px/day, without extra scroll space.
     expect(timelineSvg.getAttribute('width')).toBe('1095');
 
     scroller.scrollLeft = 0;

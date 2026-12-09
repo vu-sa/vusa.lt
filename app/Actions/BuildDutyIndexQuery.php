@@ -44,8 +44,7 @@ final class BuildDutyIndexQuery
     private static function applyDataQualityFilter(Builder $query, ?string $dataQuality): void
     {
         match ($dataQuality) {
-            // An inactive duty is expected to be empty, so it is never reported as vacant.
-            'vacant' => $query->where('is_active', true)->whereDoesntHave('current_users'),
+            'vacant' => $query->vacant(),
             'inactive' => $query->where('is_active', false),
             'possible_duplicates' => $query->whereIn('duties.id', app(DutyDuplicateFinder::class)->ids()),
             'missing_en_name' => $query->whereRaw(self::localeMissingClause('en')),

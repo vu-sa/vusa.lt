@@ -27,6 +27,7 @@ export const guide: GuideChapter[] = [
     pages: [
       { text: 'Darbų gidas', link: '/darbai' },
       { text: 'Įvadas', link: '/ivadas' },
+      { text: 'Sąvokos', link: '/savokos' },
     ],
   },
   {
@@ -52,27 +53,18 @@ export const guide: GuideChapter[] = [
     ],
   },
   {
-    text: 'Wiki',
-    description: 'Sąvokos, institucijos ir dokumentai',
-    index: '/wiki/',
-    pages: [
-      { text: 'Įrašai', link: '/wiki/straipsniai' },
-    ],
-  },
-  {
     text: 'ViSAK',
     description: 'Posėdžiai, institucijos, darbotvarkės',
     index: '/visak/',
     pages: [
       { text: 'Apžvalga', link: '/visak/apzvalga' },
       { text: 'Padaliniai', link: '/visak/padaliniai' },
-      { text: 'Atstovai', link: '/visak/atstovai' },
+      { text: 'Atstovo puslapis', link: '/visak/atstovai' },
       { text: 'Užduotys', link: '/visak/uzduociu-suvestine' },
       { text: 'Posėdžiai', link: '/visak/posedziai' },
       { text: 'Darbotvarkės klausimai', link: '/visak/darbotvarkes-klausimai' },
       { text: 'Institucijos', link: '/visak/institucijos' },
       { text: 'Problemos', link: '/visak/problemos' },
-      { text: 'Tikslai (bandomoji)', link: '/visak/tikslai' },
       { text: 'Dokumentai', link: '/visak/dokumentai' },
       { text: 'Įrašų failai', link: '/visak/failai' },
       { text: 'Laikotarpių tvarkyklė', link: '/visak/pareigybiu-laikotarpiai' },
@@ -123,7 +115,7 @@ export const guide: GuideChapter[] = [
   },
   {
     text: 'Sistema',
-    description: 'Rolės, leidimai, nustatymai',
+    description: 'Tik pagrindiniams administratoriams: atsakomybės, leidimai, nustatymai',
     index: '/sistema/',
     pages: [
       { text: 'Atsakomybės ir leidimai', link: '/sistema/roles-ir-leidimai' },
@@ -134,6 +126,15 @@ export const guide: GuideChapter[] = [
       { text: 'Laiškų eilė', link: '/sistema/laisku-eile' },
       { text: 'Pagalbos užklausos', link: '/sistema/pagalbos-uzklausos' },
       { text: 'SharePoint integracija', link: '/sistema/sharepoint' },
+    ],
+  },
+  {
+    text: 'Bandomosios funkcijos',
+    description: 'Šiuo metu testuojamos funkcijos: Wiki ir tikslai',
+    pages: [
+      { text: 'Wiki', link: '/wiki/' },
+      { text: 'Wiki įrašai', link: '/wiki/straipsniai' },
+      { text: 'Tikslai (bandomoji)', link: '/visak/tikslai' },
     ],
   },
 ]

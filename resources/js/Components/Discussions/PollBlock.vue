@@ -96,8 +96,7 @@ const props = defineProps<{ poll: PollData }>();
 defineEmits<{ vote: [optionId: string] }>();
 
 const talliesByOption = computed(() =>
-  Object.fromEntries(props.poll.tallies.map(tally => [tally.option_id, tally])),
-);
+  Object.fromEntries(props.poll.tallies.map(tally => [tally.option_id, tally])));
 
 function count(optionId: string): number {
   return talliesByOption.value[optionId]?.count ?? 0;

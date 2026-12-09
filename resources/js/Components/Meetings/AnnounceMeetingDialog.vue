@@ -84,8 +84,7 @@ const processing = ref(false);
  * here so the editor is not offered events they cannot link in the first place.
  */
 const tenantFilter = computed(() =>
-  props.tenantIds?.length ? `tenant_id:=[${props.tenantIds.join(',')}]` : undefined,
-);
+  props.tenantIds?.length ? `tenant_id:=[${props.tenantIds.join(',')}]` : undefined);
 
 const submit = (payload: Record<string, unknown>) => {
   processing.value = true;

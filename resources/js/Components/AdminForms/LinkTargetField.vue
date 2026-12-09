@@ -111,8 +111,7 @@ function onTargetConfirm(hits: NormalizedSearchHit[]): void {
 }
 
 const topicSelectOptions = computed(() =>
-  props.topicOptions.map(topic => ({ value: String(topic.id), label: topic.name })),
-);
+  props.topicOptions.map(topic => ({ value: String(topic.id), label: topic.name })));
 
 function onTopicSelected(val: string | number | null | undefined): void {
   const value = val == null || val === '' ? undefined : String(val);

@@ -60,7 +60,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                defined('PDO\MySQL::ATTR_SSL_CA') ? MySQL::ATTR_SSL_CA : Pdo\Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                defined(MySQL::class.'::ATTR_SSL_CA') ? MySQL::ATTR_SSL_CA : Pdo\Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 

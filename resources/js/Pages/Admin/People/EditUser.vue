@@ -60,8 +60,7 @@ const onSubmit = (form: unknown) =>
   guardedSubmit(acknowledge =>
     (form as InertiaForm<Record<string, unknown>>)
       .transform((data: Record<string, unknown>) => ({ ...data, acknowledge_access_change: acknowledge }))
-      .patch(route('users.update', props.user.id), { preserveScroll: true, preserveState: true, except: ['duplicates'] }),
-  );
+      .patch(route('users.update', props.user.id), { preserveScroll: true, preserveState: true, except: ['duplicates'] }));
 
 const mergeMatch = ref<DuplicateUserMatch | null>(null);
 const loginEmail = ref<string | null>(null);
@@ -72,8 +71,11 @@ const mergeRecords = computed(() => mergeMatch.value
   ? [
       { id: props.user.id, label: props.user.name, context: props.user.email, email: props.user.email, can_update_identity: props.canUpdateIdentity },
       {
-        id: mergeMatch.value.id, label: mergeMatch.value.name, context: mergeMatch.value.email,
-        email: mergeMatch.value.email, can_update_identity: mergeMatch.value.can_update_identity === true,
+        id: mergeMatch.value.id,
+        label: mergeMatch.value.name,
+        context: mergeMatch.value.email,
+        email: mergeMatch.value.email,
+        can_update_identity: mergeMatch.value.can_update_identity === true,
       },
     ]
   : []);

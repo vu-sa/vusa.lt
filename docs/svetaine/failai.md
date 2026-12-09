@@ -31,6 +31,8 @@ Failų skiltyje tvarkomi svetainės dokumentai, nuotraukos, skaidrės ir kiti la
 
 Skiltis pasiekiama adresu `/mano/files`. Failų tvarkyklę taip pat galima atverti teksto redaktoriuje.
 
+<DocScreenshot name="svetaine-files" alt="Failų tvarkyklė su aplankų medžiu, failų sąrašu ir įkėlimo mygtuku" caption="Failų tvarkyklė: padalinių aplankai, failų filtrai ir įkėlimas." href="/mano/files" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
@@ -62,17 +64,14 @@ Formose įkeltos nuotraukos saugomos prie įrašo, o svetainė kiekvienam ekranu
 - Pasirinkus failą iš karto rodoma jo peržiūra. Kol rodoma **Įkeliama…**, nuotrauka dar siunčiama ir paruošiama; baigus rodomas patvirtinimas. Nepavykus įkelti, klaida lieka po nuotrauka ir galima spausti **Bandyk dar kartą** arba pasirinkti kitą failą. Nepavykęs pakeitimas anksčiau išsaugotos nuotraukos nepanaikina.
 - Nuotrauka formoje įkeliama iš karto, bet įrašui priskiriama tik paspaudus **Išsaugoti**. Neišsaugotos nuotraukos po mėnesio ištrinamos. Per valandą vienas žmogus gali įkelti iki 50 nuotraukų.
 - Priskirti nuotrauką gali tas, kas gali redaguoti įrašą: naujienos nuotrauką – naujienos redaktorius, nario nuotrauką – pats narys arba narius tvarkantis koordinatorius. Kito žmogaus įkeltos, dar neišsaugotos nuotraukos panaudoti negalima.
-- Įkelta nuotrauka sumažinama iki 3840 px ilgesniosios kraštinės ir išsaugoma WebP formatu. Papildomai sukuriamos 400, 900, 1600 ir 2400 px pločio versijos – svetainė jas parenka pagal ekraną.
 - Fokuso taškas, nuotraukos autorius ir aprašas saugomi kartu su nuotrauka, todėl pakeitus nuotrauką jie nepasimeta kitame įraše.
 - Ta pati nuotrauka gali būti naudojama keliuose įrašuose tik kaip kopija – pvz., kuriant naujienos vertimą jos nuotrauka nukopijuojama.
 - Senosios nuotraukos iš bendrų aplankų (`news`, `contacts`, `banners`, `institutions`) po atnaujinimo palaipsniui nukopijuojamos prie įrašų; kol tai vyksta, rodoma senoji nuotrauka. Nuotraukos iš kitų svetainių ir nebeegzistuojantys failai lieka kaip buvę – jų fokuso tašką ir autorių vis tiek galima keisti. Pačius senus failus galima tvarkyti tik po to, kai patikrinama, kad jų niekas nebenaudoja.
 
 ### Nuotraukų dydžiai {#nuotrauku-dydziai}
 
-- Ir formų, ir failų tvarkyklėje įkeltos nuotraukos saugomos iki 3840 px ilgesniosios kraštinės. Naršyklė pagal ekraną ir vietą puslapyje parsisiunčia mažesnę versiją, todėl mažoms kortelėms, meniu ir avatarams siunčiami nedideli failai.
-- Naršyklei siūlomos versijos neviršija originalo pločio. Jei mažesnės versijos nepakanka, siunčiamas originalas be papildomo kokybės praradimo.
-- Logotipai, ekrano nuotraukos pagalbos užklausose ir permatomi paveikslėliai saugomi be kokybės nuostolių, kad raidės liktų aiškios.
-- Anksčiau įkeltų, jau sumažintų nuotraukų kokybės atkurti negalima. Kur nuotrauka atrodo neryški, reikia įkelti didesnį originalą.
+Svetainė parenka nuotraukos dydį pagal ekraną. Jei anksčiau įkelta nuotrauka atrodo neryški,
+įkelk didesnį originalą.
 
 ### Įkėlimų apdorojimas {#ikelimas}
 
@@ -93,8 +92,8 @@ Aplankų medis lieka matomas slenkant, failų tipų filtras rodo plėtinius, o l
 
 Failų tvarkyklėje (`/mano/files`) patogu naršyti tiek kompiuteryje, tiek telefone:
 
-- **Aplankai:** kairėje rodomas aplankų medis – šaknis, visi aukštesni aplankai ir atverto aplanko poaplankiai. Jis lieka matomas slenkant. Tie patys poaplankiai rodomi ir virš failų, su elementų skaičiumi; ilgas sąrašas suskleidžiamas.
-- **Rodiniai:** **kortelės** patogios nuotraukoms, **lentelė** – dokumentams su ilgais pavadinimais. Abiejuose rodiniuose matomos nuotraukų miniatiūros.
+- **Aplankai:** rodomas aplankų medis ir atverto aplanko poaplankiai su elementų skaičiumi.
+- **Rodiniai:** **kortelės** patogios nuotraukoms, **lentelė** – dokumentams su ilgais pavadinimais.
 - **Failo tipas:** filtras rodo kiekvieno tipo plėtinius (pvz., *JPG, PNG, WEBP*) ir kiek tokių failų yra aplanke.
 - **Rikiavimas:** pagal pavadinimą, įkėlimo datą ar dydį, abiem kryptimis.
 - **Paieška:** ieškoma dabartiniame aplanke; **Visuose aplankuose** ieško ir poaplankiuose. Klavišas `/` perkelia į paieškos lauką.
@@ -114,7 +113,7 @@ Failų tvarkyklėje (`/mano/files`) patogu naršyti tiek kompiuteryje, tiek tele
 
 ### Failo informacija, peržiūra ir nuoroda {#failo-informacija}
 
-Paspaudus failą atsidaro **informacijos skydelis** (telefone – iš apačios):
+Paspaudus failą atsidaro **informacijos skydelis**:
 
 - **Peržiūrėti:** nuotraukos rodomos per visą ekraną didelės raiškos versija, PDF, vaizdo ir garso įrašai atidaromi naršyklėje. Rodyklėmis (ir klaviatūros ← →) galima pereiti prie kito aplanko failo.
 - **Kopijuoti nuorodą:** nukopijuoja viešą nuorodą į iškarpinę.
@@ -138,9 +137,8 @@ Failus ir aplankus galima pervadinti, failus – perkelti į kitą aplanką, o t
 
 Prieš trinant failą, sistema leidžia apsisaugoti nuo puslapių sugadinimo:
 
-- **Naudojimo patikra:** pasirinkęs failą, informacijos skydelyje spausk **Tikrinti naudojimą**. Sistema patikrina visus puslapių, naujienų ir padalinių pradinių puslapių turinio blokus, nuotraukų laukus (naujienų, puslapių, banerių, institucijų, narių), aprašymus ir nuorodas (renginių, pareigybių, formų, problemų, žymų, navigacijos, greitųjų nuorodų) bei dar neišsaugotus juodraščius. Įrašai šiukšlinėje taip pat skaičiuojami – juos atkūrus, failas vėl būtų reikalingas.
-- **Rezultatas:** jei failas naudojamas, matai sąrašą, kur jis panaudotas, ir gali atsidaryti tą įrašą. Patikra visada atliekama iš naujo, todėl rodo ir ką tik įterptas nuorodas.
-- **Kas nelaikoma naudojimu:** to paties pavadinimo failas kitame aplanke ir nuoroda į kitą svetainę (ne vusa.lt) su tokiu pačiu keliu.
+- **Naudojimo patikra:** failo informacijos skydelyje spausk **Tikrinti naudojimą**. Rastas vietas
+  galima atidaryti iš rezultatų. Patikra apima ir juodraščius bei įrašus šiukšlinėje.
 - **Trynimas:** pasirink **Ištrinti**. Trynimo lange pirmiausia spausk **Tikrinti naudojimą** – mygtukas **Ištrinti** įsijungia tik po patikros. Jei failas kur nors naudojamas, matysi, kur – ištrinti vis tiek galima, bet tos nuorodos nustos veikti.
 - **Kelių failų trynimas:** pažymėk kelis failus ir apačios juostoje spausk **Ištrinti**. Patikra vyksta iš karto visiems pažymėtiems failams; naudojami failai išvardijami su vietomis, kur jie naudojami.
 - **Aplanko trynimas:** aplanko meniu **⋯** pasirink **Ištrinti aplanką**. Ištrinti galima tik tuščią aplanką – jei jame dar yra failų ar poaplankių, meniu parodo, kiek jų liko.
@@ -166,36 +164,4 @@ Vien teisė peržiūrėti failus nesuteikia teisės kurti aplankų, optimizuoti 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 - El. laiškai ar pranešimai tvarkant failus nesiunčiami.
-- **Saugi failų patikra:** `FileUsageScanner` padeda išvengti situacijų, kai ištrynus nuotrauką ar dokumentą viešoje svetainėje lieka neveikianti nuoroda ar tuščias paveikslėlio rėmelis.
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas administratoriams ir sistemos priežiūrai.
-
-### Teisės
-
-- Tiesioginės užklausos be reikiamų teisių gauna HTTP 403. Inertia užklausos grąžinamos atgal su `error` pranešimu (302, trynimo veiksmams – 303).
-
-- Prieiga prie failų sistemos kontroliuojama per `files` leidimų grupę:
-  - Padalinio teisės: `files.create.padalinys`, `files.read.padalinys`, `files.update.padalinys`, `files.delete.padalinys`.
-  - Centrinio biuro teisės: `files.create.*`, `files.read.*`, `files.update.*`, `files.delete.*`.
-- Modelis `File` nėra Eloquent duomenų bazės lentelė; tai virtualus modelis, skirtas leidimų generavimui ir atpažinimui.
-
-### Kaip tai įgyvendinta
-
-- Administravimo valdikliai: `App\Http\Controllers\Admin\FilesController` ir `FileOrganizationController` (pervadinimas `files.rename` – `updateInDirectory` teisė tėviniame aplanke; perkėlimas `files.move` – `updateInDirectory` kiekviename šaltinio aplanke ir `createInDirectory` paskirties aplanke, tikrinama prieš perkeliant). Failų sąrašo puslapis gauna `abilities` – ką veikėjas gali atvertame aplanke.
-- API valdiklis: `App\Http\Controllers\Api\Admin\FileApiController` (aptarnauja asinchroninę failų naršyklę, paiešką ir miniatiūrų teikimą).
-- Failų saugojimo šaknis: `storage/app/public/files/`.
-- Bendri keliai, failų sąrašai ir grupiniai įkėlimai: `App\Services\FileStorageService`. `normalizeFilePath()` atmeta `..` segmentus ir neleidžia failų tvarkyklės keliui išeiti už `public/files` šaknies.
-- Įkėlimo paskirtis ir kūrimo teisės: `StoreFilesRequest::uploadDirectory()`. Teksto redaktoriaus turinio aplankas nustatomas pagal kūrimo teisių apimtį.
-- Formų nuotraukos: Spatie Media Library kolekcijos per `App\Models\Traits\HasImageMedia` (originalas iki 3840 px; konversijos `thumb` 400, `medium` 900, `large` 1600, `wide` 2400 px, WebP; be nuostolių – `ImageConversions::isArtwork()`). Laikinai įkelta nuotrauka – `PendingUpload` (`POST /api/v1/admin/pending-uploads`), įrašui priskiriama per `App\Actions\Media\SyncImageMedia`, išvaloma `model:prune` po 32 dienų.
-- Nuotraukų perkėlimas: po diegimo rankiniu būdu paleidžiama `php artisan media:migrate-images` – pirmiausia staging aplinkoje, paskui produkcijoje. Komanda esamas formų nuotraukas pertvarko pagal dabartinius dydžius (didesnį originalą, jei jis išlikęs, iš naujo sumažina iki 3840 px ir sukuria visas versijas), o senąsias nuotraukas iš bendrų aplankų nukopijuoja prie įrašų. Darbai vykdomi `long-running` eilėje, o komanda rodo eigą, kol jie baigiasi (`--detach` – grįžti iškart).
-- Parinktys: `--status` rodo, kas liko; `--limit=N` apdoroja daugiausia N naujausių kiekviename žingsnyje (pvz., bandymui staging aplinkoje); `--target=news.image` – tik vieną seną stulpelį; `--sync` vykdo iškart, be eilės; `--cleanup` ištrina failus, kuriuos pakeitė baigti atnaujinimai. Be parinkčių apdorojama viskas. Paleisti iš naujo saugu – kas jau atlikta, praleidžiama.
-- Eiga: be parinkčių rodoma eigos juosta kiekvienam žingsniui; `-v` vietoj jos rodo kiekvieną tikrinamą įrašą, šaltinį ir rezultatą; `--quiet` paslepia išvestį.
-- Senųjų failų patikra: `media:legacy-files -v` rodo tikrinamus aplankus, failus, jų naudojimą ir eigą. Galima pridėti `--group=contacts` vienam aplankui. `--verbose` yra `-v` atitikmuo; `--quiet` paslepia įprastą išvestį ir eigą.
-- Senųjų stulpelių pašalinimas: migracija atsisako juos išmesti, kol liko perkeltinų nuotraukų, neatnaujintos medijos ar neišvalytų pakeistų failų. Pašalinus stulpelius, `media:migrate-images` tikrina tik likusias paskirtis; nurodžius pašalintą paskirtį su `--target`, nieko nekeičiama.
-- Senųjų failų trynimas: `media:legacy-files --delete` leidžiama tik pašalinus senuosius stulpelius ir ne staging aplinkoje, kurios failai bendri su produkcija. Prieš kiekvieno failo pašalinimą naudojimas patikrinamas iš naujo; skaičiuojamos ir šiukšlinėje esančių įrašų bei redaktoriaus juodraščių nuorodos. Prieš produkcijos valymą išsaugomos duomenų bazės ir failų atkūrimo kopijos. Migracijos atšaukimas atkuria stulpelius, bet ne pašalintas jų reikšmes.
-- Rašymas: `FileUploadWriter` vienodai tvarko paprastus ir optimizuotus failus, tikrina rašymo rezultatą ir naudoja aplanko užraktą pavadinimui parinkti bei failui išsaugoti.
-- Naudojimo paieška: `App\Services\FileUsageScanner` turi tikrinamų stulpelių sąrašą (`targets()`). SQL užklausa atrenka eilutes pagal kelio dalis, kurios nesikeičia jokioje koduotėje, o `App\Services\FileUsage\FileReferenceMatcher` kiekvieną reikšmę iškoduoja (JSON, HTML entities, `%20`, NFC/NFD) ir lygina visą kelią `/uploads/files/…`. Senasis kelias `/uploads/…` (be `files/`) skaičiuojamas tik tada, kai tokiu adresu nėra kito failo.
-- Paveikslėlių glaudinimas: atliekamas per `Intervention\Image` biblioteką valdiklio metode `compressImage()`.
-- Failų tvarkyklės nuotraukų versijos: viešas maršrutas `/img/{plotis}/{kelias}` (`ResizedImageController`, `App\Support\Media\ResizableImage`, pločiai 400–3840 px) pagal poreikį sukuria ir išsaugo sumažintą kopiją; niekada nedidina. Turinio blokams serveris perduoda `ContentPart::image_srcsets`, tekstui versijas įterpia `ContentPart::html`. Sąraše yra tik už originalą mažesnės versijos ir tikrojo pločio originalas; nežinant matmenų naudojamas tik originalo adresas.
+- **Saugi failų patikra:** naudojimo patikra padeda išvengti neveikiančių nuorodų viešoje svetainėje.

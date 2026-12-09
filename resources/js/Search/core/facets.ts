@@ -24,7 +24,11 @@ export interface RawFacet {
 export function facetSearches(params: Record<string, unknown>, filters: Record<string, string> = {}): Record<string, unknown>[] {
   const { facetFilters: _filters, ...main } = params;
   return [main, ...Object.entries(filters).map(([field, filter]) => ({
-    ...main, filter_by: filter, facet_by: field, per_page: 0, page: 1,
+    ...main,
+    filter_by: filter,
+    facet_by: field,
+    per_page: 0,
+    page: 1,
   }))];
 }
 

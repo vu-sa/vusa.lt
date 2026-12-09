@@ -61,8 +61,7 @@ export function useUserTimelineData(options: UseUserTimelineDataOptions) {
   } = options;
 
   const directInstitutionIds = computed(() =>
-    new Set(institutions.value.map(institution => String(institution.id))),
-  );
+    new Set(institutions.value.map(institution => String(institution.id))));
 
   const visibleRelatedInstitutions = computed(() =>
     relatedInstitutions.value.filter((institution) => {
@@ -71,8 +70,7 @@ export function useUserTimelineData(options: UseUserTimelineDataOptions) {
       }
 
       return directInstitutionIds.value.has(String(institution.source_institution_id));
-    }),
-  );
+    }));
 
   // Merged institutions: user's + related (when enabled)
   const mergedInstitutions = computed<GanttInstitution[]>(() => {

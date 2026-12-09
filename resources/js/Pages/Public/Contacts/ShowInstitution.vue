@@ -368,8 +368,7 @@ const institutionTitleClass = computed(() => [
 ]);
 
 const hasLongDescription = computed(() =>
-  String(props.institution.description ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().length > 520,
-);
+  String(props.institution.description ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().length > 520);
 
 // Extract domain from URL for display
 const extractDomain = (url: string): string => {

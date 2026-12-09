@@ -36,7 +36,7 @@ it('shows a resource manager the requests waiting for them on the overview', fun
     $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::RESOURCE_MANAGER_EMAIL), '/mano/dashboard/reservations');
     waitForInertiaRender($page, '[data-slot=reservations-overview-columns]');
 
-    $page->assertSee('Pirmakursių stovyklos įranga');
+    $page->assertSee(DocsSeeder::PRIMARY_RESERVATION_NAME);
     expectNoRawReservationKeys($page);
 
     expectReservationPageFits($page, 'reservations-overview-columns');
@@ -51,8 +51,8 @@ it('opens the checkout with the representative\'s saved cart', function (): void
     $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::REPRESENTATIVE_EMAIL), '/mano/reservations/create');
     waitForInertiaRender($page, '[data-slot=form-page]');
 
-    $page->assertSee('Renginių palapinė 3×3 m')
-        ->assertSee('VU SA vėliava');
+    $page->assertSee('Kvidičo varžybų palapinė 3×3 m')
+        ->assertSee('Hogvartso SA vėliava');
     expectNoRawReservationKeys($page);
 
     expectReservationPageFits($page, 'form-page');
@@ -101,8 +101,8 @@ it('lists every padalinys\' resources as cards with what is free', function (): 
     $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::REPRESENTATIVE_EMAIL), '/mano/resources');
     waitForInertiaRender($page, '[data-slot=resource-collection-card]');
 
-    $page->assertSee('Garso kolonėlė JBL PartyBox')
-        ->assertSee('Projektorius Epson');
+    $page->assertSee('Magiškas megafonas „Sonorus“')
+        ->assertSee('Minčių projektorius „Ominė“');
     expectNoRawReservationKeys($page);
     expectReservationPageFits($page, 'collection-page');
 

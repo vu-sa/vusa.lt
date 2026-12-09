@@ -12,6 +12,7 @@ interface TypesenseSourceOptions {
   rememberKey?: string;
   /** Query-string keys the page owns (`view`, `item`) that a new search must not wipe. */
   preserveUrlKeys?: string[];
+  explicitFilterKeys?: string[];
   perPage?: number;
   /** Fields whose values are not meant to be read one by one (ids): one chip with this label. */
   collapsedChips?: Record<string, string>;
@@ -38,6 +39,7 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
     searchOnMount: true,
     syncToUrl: options.syncToUrl ?? true,
     preserveUrlKeys: options.preserveUrlKeys,
+    explicitFilterKeys: options.explicitFilterKeys,
     perPage: options.perPage ?? PAGE_SIZE,
     baseFilterBy: options.baseFilterBy,
     defaultFilters: options.defaultFilters,
@@ -74,8 +76,7 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
           count: value.count,
           isSelected: value.isSelected,
         })),
-      })),
-  );
+      })));
 
   const chips = computed<CollectionChip[]>(() => {
     const result: CollectionChip[] = [];

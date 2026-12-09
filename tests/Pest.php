@@ -505,19 +505,18 @@ function disableServiceWorker(PendingAwaitablePage|AwaitableWebpage $page): void
 
 /**
  * Keep Chromium's "ResizeObserver loop completed with undelivered notifications" out of
- * assertNoJavaScriptErrors(): a benign layout-timing warning that users never see. Window listeners
- * fire in registration order, so the plugin's collector has already pushed the entry and it is
- * pruned in the same dispatch — a setTimeout prune raced javaScriptErrors() reads and flaked on CI.
+ * assertNoJavaScriptErrors(): a benign layout-timing warning users never see. The plugin hands
+ * each error to PHP through a binding it looks up per call, so the binding itself drops this one.
  */
 function ignoreResizeObserverLoopErrors(PendingAwaitablePage|AwaitableWebpage $page): void
 {
     $filter = <<<'JS'
-        window.addEventListener('error', (event) => {
-            const collector = window.__pestBrowser;
-            if (collector && event.message?.startsWith('ResizeObserver loop')) {
-                collector.jsErrors = collector.jsErrors.filter((error) => !error.message?.startsWith('ResizeObserver loop'));
-            }
-        });
+        const report = window.__pestBrowserReport;
+        if (typeof report === 'function' && !report.ignoresResizeObserverLoops) {
+            const filtered = (entry) => entry?.message?.startsWith('ResizeObserver loop') ? undefined : report(entry);
+            filtered.ignoresResizeObserverLoops = true;
+            window.__pestBrowserReport = filtered;
+        }
         JS;
 
     $page->script("(() => { {$filter} })()");

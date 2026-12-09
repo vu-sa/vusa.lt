@@ -178,7 +178,7 @@ it('captures documentation reference frames for activity requests', function ():
 
     $coordinator = User::query()->firstWhere('email', DocsSeeder::COORDINATOR_EMAIL);
     $representative = User::query()->firstWhere('email', DocsSeeder::REPRESENTATIVE_EMAIL);
-    $committee = Institution::query()->where('name->lt', 'Chemijos studijų programos komitetas')->firstOrFail();
+    $committee = Institution::query()->where('name->lt', DocsSeeder::COMMITTEE_INSTITUTION)->firstOrFail();
     $request = InstitutionActivityRequest::query()->where('institution_id', $committee->id)->firstOrFail();
     $request->delete();
 
@@ -189,7 +189,7 @@ it('captures documentation reference frames for activity requests', function ():
     $page->click('[role=menuitem]:has-text("Paklausti, ar vyko posėdžiai")');
     $page->click('[data-slot=action-choice-button]:has-text("Ar vyko posėdis?")');
     $page->page()->waitForSelector('[data-slot=activity-request-preview]', ['timeout' => 15000]);
-    $page->fill('#activity-request-note', 'Ar per pastarąjį mėnesį vyko Chemijos SPK posėdis? Laukiame informacijos apie priimtus sprendimus.');
+    $page->fill('#activity-request-note', 'Ar per pastarąjį mėnesį vyko Skraidymo SPK posėdis? Laukiame informacijos apie priimtus sprendimus.');
     docsScreenshot($page, 'activity-request-review', selector: '[role="dialog"]');
     $page->assertNoJavaScriptErrors();
 
@@ -201,7 +201,7 @@ it('captures documentation reference frames for activity requests', function ():
         'campaign_type' => InstitutionActivityCampaign::ActivityConfirmation,
         'period_start' => now()->subDays(30),
         'period_end' => today(),
-        'note' => 'Ar per pastarąjį mėnesį vyko Chemijos SPK posėdis? Laukiame informacijos apie priimtus sprendimus.',
+        'note' => 'Ar per pastarąjį mėnesį vyko Skraidymo SPK posėdis? Laukiame informacijos apie priimtus sprendimus.',
         'locale' => 'lt',
     ]);
 

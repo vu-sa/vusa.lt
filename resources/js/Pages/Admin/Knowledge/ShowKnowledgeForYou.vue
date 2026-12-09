@@ -57,14 +57,17 @@ const mineGroups = computed(() => {
   if (mineView.value === 'sections') {
     return [
       ...props.knowledge.sections.map(section => ({
-        key: section.id, title: section.title, items: props.knowledge.items.filter(item => item.section?.id === section.id),
+        key: section.id,
+        title: section.title,
+        items: props.knowledge.items.filter(item => item.section?.id === section.id),
       })),
       { key: 'other', title: $t('learning.documents.other'), items: props.knowledge.items.filter(item => !item.section) },
     ].filter(group => group.items.length);
   }
   return [
     ...Object.values(LearningImportance).map(importance => ({
-      key: importance, title: $t(`learning.documents.${importance}`),
+      key: importance,
+      title: $t(`learning.documents.${importance}`),
       items: props.knowledge.items.filter(item => item.importance === importance).sort((a, b) => Number(resolved(a)) - Number(resolved(b))),
     })),
     { key: 'self', title: $t('learning.wiki.self_learned'), items: selfLearned.value },

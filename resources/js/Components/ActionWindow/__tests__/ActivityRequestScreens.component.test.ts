@@ -28,7 +28,11 @@ const previewExecute = vi.fn(async (_payload?: { institution_ids: string[] }) =>
 vi.mock('@/Composables/useApi', () => ({
   useApi: () => ({ data: candidates, error: ref(null), isFetching: ref(false), execute: vi.fn() }),
   useApiMutation: (_url: string, _method: string, payload: { value: { institution_ids: string[] } }) => ({
-    data: preview, error: apiError, isFetching: fetching, execute: () => previewExecute(payload.value), abort: vi.fn(),
+    data: preview,
+    error: apiError,
+    isFetching: fetching,
+    execute: () => previewExecute(payload.value),
+    abort: vi.fn(),
   }),
 }));
 
@@ -67,14 +71,20 @@ beforeEach(() => {
 
 describe('ActivityRequestInstitutionsScreen.vue', () => {
   const candidate = (id: string, tenant = 1, scope = InstitutionScope.University) => ({
-    id, name: `Institution ${id}`, tenant_id: tenant, tenant_shortname: `Tenant ${tenant}`, governance_scope: scope, activity_status: status,
+    id,
+    name: `Institution ${id}`,
+    tenant_id: tenant,
+    tenant_shortname: `Tenant ${tenant}`,
+    governance_scope: scope,
+    activity_status: status,
   });
 
   it('inherits several tenants and VU, filters pinned institutions, and prunes on filter changes', async () => {
     const items = [candidate('a'), candidate('b', 2), candidate('c', 3), candidate('d', 1, InstitutionScope.Vusa)];
     candidates.value = items;
     const { wrapper, window } = mountScreen(ActivityRequestInstitutionsScreen, {
-      flow: 'activity.request', institutions: items,
+      flow: 'activity.request',
+      institutions: items,
       activityRequestFilters: { tenantIds: ['1', '2'], governanceScope: InstitutionScope.University },
     });
     expect(window.draft.activityRequest.institutions.map(item => item.id)).toEqual(['a', 'b']);
@@ -114,7 +124,8 @@ describe('ActivityRequestInstitutionsScreen.vue', () => {
     const items = Array.from({ length: 101 }, (_, index) => candidate(String(index)));
     candidates.value = [candidate('outside', 2), ...items];
     const { wrapper, window } = mountScreen(ActivityRequestInstitutionsScreen, {
-      flow: 'activity.request', institutions: [candidate('outside', 2), ...items],
+      flow: 'activity.request',
+      institutions: [candidate('outside', 2), ...items],
       activityRequestFilters: { tenantIds: ['1'], governanceScope: InstitutionScope.University },
     });
     expect(window.draft.activityRequest.institutions.map(item => item.id)).toEqual(items.slice(0, 100).map(item => item.id));
@@ -128,13 +139,20 @@ describe('ActivityRequestInstitutionsScreen.vue', () => {
       results.value = items.slice(0, results.value.length + 20);
     });
     vi.mocked(useAdminCollectionSearch).mockReturnValueOnce({
-      results, hasMoreResults, loadMore, status: ref('idle'), error: ref(null), query: ref(''), search: vi.fn(),
+      results,
+      hasMoreResults,
+      loadMore,
+      status: ref('idle'),
+      error: ref(null),
+      query: ref(''),
+      search: vi.fn(),
     } as unknown as ReturnType<typeof useAdminCollectionSearch>);
     return { results, loadMore };
   };
 
   const eligiblePreview = (ids: string[], blocked: string[] = []) => ids.map(id => ({
-    institution: { id, name: id }, skip_reason: blocked.includes(id) ? 'already_asked' : null,
+    institution: { id, name: id },
+    skip_reason: blocked.includes(id) ? 'already_asked' : null,
     recipients: blocked.includes(id) ? [] : [{ id: `rep-${id}`, name: id, period_start: '2026-01-01', period_end: '2026-10-27', delivery_mode: 'immediate', skip_reason: null }],
   }));
 
@@ -251,9 +269,15 @@ describe('ActivityRequestInstitutionsScreen.vue', () => {
 
   describe('ordering by incomplete meetings', () => {
     const counted = (counts: Record<string, number>) => Object.entries(counts).map(([id, count]) => ({
-      institution: { id, name: id }, skip_reason: null,
+      institution: { id, name: id },
+      skip_reason: null,
       recipients: [{
-        id: `rep-${id}`, name: id, period_start: '2026-09-01', period_end: '2026-10-27', delivery_mode: 'immediate', skip_reason: null,
+        id: `rep-${id}`,
+        name: id,
+        period_start: '2026-09-01',
+        period_end: '2026-10-27',
+        delivery_mode: 'immediate',
+        skip_reason: null,
         incomplete_meetings: Array.from({ length: count }, (_, index) => ({ id: `${id}-${index}`, date: '2026-09-10', status: 'no_items' })),
       }],
     }));
@@ -285,7 +309,13 @@ describe('ActivityRequestInstitutionsScreen.vue', () => {
         preview.value = counted({ one: 1, three: 3 });
       });
       vi.mocked(useAdminCollectionSearch).mockReturnValueOnce({
-        results: ref(items), hasMoreResults: ref(false), loadMore: vi.fn(), status: ref('idle'), error: ref(null), query: ref(query), search: vi.fn(),
+        results: ref(items),
+        hasMoreResults: ref(false),
+        loadMore: vi.fn(),
+        status: ref('idle'),
+        error: ref(null),
+        query: ref(query),
+        search: vi.fn(),
       } as unknown as ReturnType<typeof useAdminCollectionSearch>);
       const { wrapper, window } = mountScreen(ActivityRequestInstitutionsScreen, { flow: 'activity.request' });
       window.updateActivityRequest({ campaignType: campaignType as 'missing_meetings' });
@@ -397,11 +427,15 @@ describe('campaign choice and selection stability', () => {
   it.each(['activity_confirmation', 'missing_meetings'] as const)('reviews and sends only the locked institution for %s, including after going back', async (campaignType) => {
     const institution = { id: 'a', name: 'Senatas' };
     preview.value = [{
-      institution, recipients: [{ id: 'u', name: 'Ona', period_start: '2026-09-01', period_end: '2026-10-03', delivery_mode: 'immediate', skip_reason: null }],
-      excluded_recipients: [], skip_reason: null,
+      institution,
+      recipients: [{ id: 'u', name: 'Ona', period_start: '2026-09-01', period_end: '2026-10-03', delivery_mode: 'immediate', skip_reason: null }],
+      excluded_recipients: [],
+      skip_reason: null,
     }];
     const { wrapper, window } = mountScreen(ActionWindowBody, {
-      flow: 'activity.request', institutions: [institution], lockActivityRequestInstitutions: true,
+      flow: 'activity.request',
+      institutions: [institution],
+      lockActivityRequestInstitutions: true,
     });
     await flushPromises();
 
@@ -427,13 +461,17 @@ describe('campaign choice and selection stability', () => {
     await wrapper.get('[data-slot="action-window-primary"]').trigger('click');
 
     expect(router.post).toHaveBeenCalledWith(expect.any(String), {
-      institution_ids: ['a'], campaign_type: campaignType, note: undefined,
+      institution_ids: ['a'],
+      campaign_type: campaignType,
+      note: undefined,
     }, expect.any(Object));
   });
 
   it('changes the campaign from a locked review and returns directly to that review', async () => {
     const { wrapper, window } = mountScreen(ActionWindowBody, {
-      flow: 'activity.request', institutions: [{ id: 'a', name: 'Senatas' }], lockActivityRequestInstitutions: true,
+      flow: 'activity.request',
+      institutions: [{ id: 'a', name: 'Senatas' }],
+      lockActivityRequestInstitutions: true,
     });
     await flushPromises();
     await wrapper.findAll('[data-slot="action-choice-button"]')[0]!.trigger('click');
@@ -454,7 +492,9 @@ describe('campaign choice and selection stability', () => {
     const institution = { id: 'a', name: 'Senatas' };
     preview.value = [{ institution, recipients: [], excluded_recipients: [], skip_reason: reason }];
     const { wrapper, window } = mountScreen(ActionWindowBody, {
-      flow: 'activity.request', institutions: [institution], lockActivityRequestInstitutions: true,
+      flow: 'activity.request',
+      institutions: [institution],
+      lockActivityRequestInstitutions: true,
     });
     await flushPromises();
     await wrapper.findAll('[data-slot="action-choice-button"]')[0]!.trigger('click');
@@ -619,14 +659,19 @@ describe('left-out rows are disabled before they are picked', () => {
 describe('picking by representative', () => {
   it('limits each person to the inherited scope and prunes selected people when filters change', async () => {
     const institution = (id: string, tenant: number, scope = InstitutionScope.University) => ({
-      id, name: id, tenant_id: tenant, tenant_shortname: String(tenant), governance_scope: scope,
+      id,
+      name: id,
+      tenant_id: tenant,
+      tenant_shortname: String(tenant),
+      governance_scope: scope,
     });
     candidates.value = [
       { id: 'u', name: 'Ona', institutions: [institution('a', 1), institution('b', 2)] },
       { id: 'v', name: 'Jonas', institutions: [institution('c', 1, InstitutionScope.Vusa)] },
     ];
     const { wrapper, window } = mountScreen(ActivityRequestPeopleScreen, {
-      flow: 'activity.request', activityRequestFilters: { tenantIds: ['1'], governanceScope: InstitutionScope.University },
+      flow: 'activity.request',
+      activityRequestFilters: { tenantIds: ['1'], governanceScope: InstitutionScope.University },
     });
     expect(wrapper.findAll('[data-slot="action-choice-button"]')).toHaveLength(1);
     await wrapper.get('[data-slot="action-choice-button"]').trigger('click');

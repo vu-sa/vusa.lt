@@ -14,6 +14,8 @@ tests:
 
 Skiltis **Sistemos būsena** (`/mano/system-status`) skirta platformos techninių paslaugų ir integracijų veikimo būklei stebėti, prisijungimų statistikai peržiūrėti ir priežiūros veiksmams vykdyti.
 
+<DocScreenshot name="sistema-status" alt="Sistemos būsena: paslaugų patikros, priežiūros veiksmai ir prisijungimų statistika" caption="Sistemos būsenos puslapis su paslaugų patikromis ir priežiūros veiksmais." href="/mano/system-status" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
@@ -42,14 +44,12 @@ Atvėrus puslapį arba paspaudus **Atnaujinti**, pateikiamas pagrindinių kompon
 - **Sistema** – serverio PHP versija, atminties limitas ir aplinkos nustatymai;
 - **Integracijos** – išorinių paslaugų (Microsoft 365, SharePoint, el. pašto ir paieškos) konfigūracija. Ši patikra nustato, ar užpildyti nustatymai, bet ryšio su paslaugomis netikrina.
 
-Kiekviena paslauga turi būsenos ženkliuką:
-- **Veikia** (žalia) – konkreti patikra sėkminga; tai nėra visų paslaugos funkcijų patvirtinimas.
-- **Reikia dėmesio** (geltona) – paslauga veikia, tačiau pastebėtas vėlinimas arba išnaudotas išteklių limitas.
-- **Neveikia** (raudona) – sutriko ryšys arba įvyko klaida.
-- **Išjungta** (pilka) – paslauga šioje aplinkoje nenaudojama.
-- **Nežinoma** (pilka) – būsenos nepavyko nustatyti.
-
-Kortelėje pateikiami iki keturių svarbiausių paslaugos parametrų (pvz., ryšio vėlinimas, laukiančių elementų skaičius ar versija).
+Kiekviena paslauga turi būseną:
+- **Veikia** – konkreti patikra sėkminga; tai nėra visų paslaugos funkcijų patvirtinimas.
+- **Reikia dėmesio** – paslauga veikia, tačiau pastebėtas vėlinimas arba išnaudotas išteklių limitas.
+- **Neveikia** – sutriko ryšys arba įvyko klaida.
+- **Išjungta** – paslauga šioje aplinkoje nenaudojama.
+- **Nežinoma** – būsenos nepavyko nustatyti.
 
 ### Priežiūros veiksmai
 
@@ -70,7 +70,8 @@ Superadministratoriui pateikiamas priežiūros veiksmų sąrašas:
 - **Sinchronizuoti Sharepoint dokumentus** – fone atnaujina susietus SharePoint failų įrašus;
 - **Perindeksuoti paiešką** – fone perkuria visus paieškos indeksus (gali laikinai sutrikdyti paieškos rezultatus).
 
-Veiksmai, pažymėti laikrodžio piktograma (**Vykdoma eilėje**), perduodami foninei užduočių eilei, todėl naršyklei nereikia laukti jų pabaigos. Veiksmai su įspėjimo piktograma (**Gali laikinai sutrikdyti naudotojų darbą**) reikalauja papildomo dėmesio.
+Veiksmai su žyma **Vykdoma eilėje** perduodami foninei užduočių eilei; veiksmai su perspėjimu
+**Gali laikinai sutrikdyti naudotojų darbą** reikalauja papildomo dėmesio.
 
 ### Prisijungimai pagal įrenginį (30 d.)
 
@@ -91,10 +92,9 @@ Norėdamas atnaujinti paslaugų būseną ir metrikas, puslapio viršuje paspausk
 ### Priežiūros veiksmo paleidimas
 
 1. Rask reikiamą veiksmą skiltyje **Priežiūros veiksmai**.
-2. Paspausk **Vykdyti** (su paleidimo piktograma šalia veiksmo).
+2. Paspausk **Vykdyti**.
 3. Atvertame patvirtinimo lange perskaityk perspėjimą apie veiksmo pobūdį.
-4. Paspausk **Vykdyti**.
-5. Viršuje pasirodys žalias pranešimas apie sėkmingą veiksmo atlikimą arba jo perdavimą eilei.
+4. Paspausk **Vykdyti** – pasirodys pranešimas apie sėkmingą veiksmo atlikimą arba jo perdavimą eilei.
 
 ## Kas ką gali {#teises}
 
@@ -111,17 +111,3 @@ Skiltis matoma tik nariams, turintiems teisę peržiūrėti roles. Priežiūros 
 - **Foninės užduotys**: ilgiau trunkančios komandos (paieškos perindeksavimas, failų sinchronizavimas) automatiškai siunčiamos į foninę eilę, kad neužblokuotų sistemos.
 - **Laiko žyma**: po paslaugų kortelėmis nurodomas tikslus paskutinio duomenų patikrinimo laikas.
 - **Išorinė stebėsena**: adresas `/up` praneša, kad svetainė neveikia, jei sutriko bent viena jai būtina paslauga (duomenų bazė, Redis, paieška, Reverb, planuoklė, užduočių eilė ar vieta diske). Šį adresą reguliariai tikrina išorinė stebėsenos paslauga, kuri įspėja IT administratorius. El. paštas ir analitika į šią patikrą neįeina.
-
-## Techninė informacija {#technine-informacija}
-
-- Valdiklis: `SystemStatusController`, maršrutai:
-  - `systemStatus` (`GET /mano/system-status`) – peržiūrai;
-  - `systemStatus.maintenance` (`POST /mano/system-status/maintenance`) – priežiūros veiksmui vykdyti.
-- Prieigą prie peržiūros tikrina `RolePolicy::viewAny`.
-- Priežiūros užklausa: `RunSystemMaintenanceRequest`, tikrinanti `isSuperAdmin()` ir `SystemMaintenanceAction` enumą.
-- Stebėjimo tarnyba: `SystemMonitorService::getAllStatus()`; greitosios patikros (`/up`): `ServiceProbes`.
-- Užduočių eilės gyvybės signalas: planuoklė kas minutę siunčia `QueueHeartbeat` į numatytąją eilę; būsena „Veikia“, jei jis įvykdytas per 10 min. Eilė `long-running` netikrinama.
-- `GET /up` (Laravel sveikatos maršrutas): klausytojas `DiagnoseHealth` grąžina 500, jei neveikia duomenų bazė, Redis, Typesense, Reverb (kai `broadcasting.default` = `reverb`), planuoklė ar eilė (> 5 / 10 min.) arba diskas užpildytas ≥ 95 %. Rezultatas talpinamas 30 s; viešai rodoma tik būsena, o nepavykusių patikrų sąrašas rašomas į žurnalą. Kai `APP_DEBUG=true` (pvz., bandomojoje aplinkoje), Laravel klaidą parodo vietoj 500.
-- Išorinės stebėsenos taškai (UptimeRobot): `https://www.vusa.lt/up`, `https://analytics.vusa.lt/api/heartbeat` (Umami ir PostgreSQL), `https://search.vusa.lt/health`.
-- Įrenginių apskaita: `DeviceMetricService::getRecentMetrics(30)` iš `device_metrics` lentelės.
-- Galimi priežiūros veiksmai (`SystemMaintenanceAction`): `refresh-public-content`, `clear-application-cache` (trikdantis), `restart-queue-workers`, `send-test-mail`, `sync-public-search` (eilė `search:sync-public`), `refresh-institution-activity` (eilė `institutions:refresh-activity-status`), `sync-sharepoint-documents` (eilė `sharepoint:sync-documents`), `reindex-search` (eilė `search:reindex`, trikdantis).

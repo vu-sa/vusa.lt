@@ -155,9 +155,23 @@ function createStartFmContext() {
   onScopeDispose(close);
 
   return {
-    isOpen, status, volume, muted, volumeSupported, bottomInset, desktopHeight,
-    open, close, toggle, setVolume, toggleMute, attachAudio,
-    onPlaying, onWaiting, onPause, onError,
+    isOpen,
+    status,
+    volume,
+    muted,
+    volumeSupported,
+    bottomInset,
+    desktopHeight,
+    open,
+    close,
+    toggle,
+    setVolume,
+    toggleMute,
+    attachAudio,
+    onPlaying,
+    onWaiting,
+    onPause,
+    onError,
   };
 }
 

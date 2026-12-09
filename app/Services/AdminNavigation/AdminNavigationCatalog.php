@@ -35,7 +35,6 @@ use App\Models\Tag;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Services\RepresentativesPresenter;
 use App\Settings\AtstovavimasSettings;
 use App\Settings\FormSettings;
 use App\Support\AuthorityCacheExpiry;
@@ -51,7 +50,7 @@ use Illuminate\Support\Facades\Cache;
 class AdminNavigationCatalog
 {
     /** Bump the suffix when the payload shape or a gate changes, so a deploy never serves the old menu from cache. */
-    public const string CACHE_PREFIX = 'admin-navigation-v20-';
+    public const string CACHE_PREFIX = 'admin-navigation-v22-';
 
     /** Canonical workspace order shared by the shell and the permission matrix editor. */
     public const array WORKSPACE_KEYS = ['pradzia', 'atstovavimas', 'rezervacijos', 'svetaine', 'organizacija', 'sistema', 'wiki'];
@@ -276,8 +275,8 @@ class AdminNavigationCatalog
             descriptionKey: 'shell.workspaces.atstovavimas.description',
             sections: [
                 new Section('apzvalga', 'shell.sections.apzvalga', 'dashboard.atstovavimas', [], null, Visibility::can('viewAny', Meeting::class)),
-                new Section('padaliniu_apzvalga', 'shell.sections.padaliniu_apzvalga', 'dashboard.atstovavimas.padaliniai', [], null, Visibility::can('viewAny', Meeting::class), descriptionKey: 'shell.section_descriptions.padaliniu_apzvalga'),
-                new Section('atstovai', 'shell.sections.atstovai', 'representatives.index', [], null, Visibility::callback(fn (User $user): bool => RepresentativesPresenter::canView($user)), matches: ['representatives.*'], descriptionKey: 'shell.section_descriptions.atstovai'),
+                new Section('padaliniu_apzvalga', 'shell.sections.padaliniu_apzvalga', 'dashboard.atstovavimas.padaliniai', [], null, Visibility::can('viewAny', Meeting::class), matches: ['dashboard.atstovavimas.padaliniai', 'representatives.show'], descriptionKey: 'shell.section_descriptions.padaliniu_apzvalga'),
+                new Section('statistika', 'shell.sections.statistika', 'dashboard.atstovavimas.statistika', [], null, Visibility::callback(fn (User $user): bool => app(AtstovavimasSettings::class)->getVisibleTenantIds($user)->isNotEmpty()), descriptionKey: 'shell.section_descriptions.statistika'),
                 new Section('uzduociu_suvestine', 'shell.sections.uzduociu_suvestine', 'tasks.summary', [], 'task', Visibility::can('viewAny', Task::class), descriptionKey: 'shell.section_descriptions.uzduociu_suvestine'),
                 new Section('institucijos', 'shell.sections.institucijos', 'institutions.index', [], 'institution', Visibility::can('viewAny', Institution::class), descriptionKey: 'shell.section_descriptions.institucijos', startsGroup: true),
                 new Section('posedziai', 'shell.sections.posedziai', 'meetings.index', [], 'meeting', Visibility::can('viewAny', Meeting::class), descriptionKey: 'shell.section_descriptions.posedziai'),

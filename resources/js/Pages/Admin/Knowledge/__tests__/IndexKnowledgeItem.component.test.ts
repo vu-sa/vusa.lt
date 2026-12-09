@@ -23,9 +23,14 @@ beforeEach(() => {
   window.history.replaceState({}, '', '/mano/learning/library?view=rows');
   vi.mocked(usePage).mockReturnValue({ ...createMockPage(), url: '/mano/learning/library' });
   stubGlobal('matchMedia', (query: string) => ({
-    matches: query.includes('min-width'), media: query, onchange: null,
-    addListener: vi.fn(), removeListener: vi.fn(),
-    addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn(),
+    matches: query.includes('min-width'),
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
   }));
 });
 
@@ -45,8 +50,19 @@ it.each([true, false])('leads the Wiki table with open and keeps edit in the men
   window.history.replaceState({}, '', '/mano/knowledge/library?view=table');
   vi.mocked(usePage).mockReturnValue({ ...createMockPage(), url: '/mano/knowledge/library?view=table' });
   const item: KnowledgeLibraryItem = {
-    id: 'article', kind: KnowledgeItemKind.Term, title: 'Wiki article', abbreviation: '', hasSource: false, linkBroken: false,
-    audiences: [], audienceTypes: [], section: null, order: 0, isActive: true, canUpdate, flags: [],
+    id: 'article',
+    kind: KnowledgeItemKind.Term,
+    title: 'Wiki article',
+    abbreviation: '',
+    hasSource: false,
+    linkBroken: false,
+    audiences: [],
+    audienceTypes: [],
+    section: null,
+    order: 0,
+    isActive: true,
+    canUpdate,
+    flags: [],
   };
   const wrapper = mount(IndexKnowledgeItem, { props: { items: [item] }, global: { stubs: commonStubs } });
   await flushPromises();
@@ -64,8 +80,19 @@ it('finds Wiki entries without a source through a quick filter instead of a row 
   window.history.replaceState({}, '', '/mano/knowledge/library?view=rows');
   vi.mocked(usePage).mockReturnValue({ ...createMockPage(), url: '/mano/knowledge/library?view=rows' });
   const entry = (id: string, hasSource: boolean): KnowledgeLibraryItem => ({
-    id, kind: KnowledgeItemKind.Term, title: id, abbreviation: '', hasSource, linkBroken: false,
-    audiences: [], audienceTypes: [], section: null, order: 0, isActive: true, canUpdate: true, flags: [],
+    id,
+    kind: KnowledgeItemKind.Term,
+    title: id,
+    abbreviation: '',
+    hasSource,
+    linkBroken: false,
+    audiences: [],
+    audienceTypes: [],
+    section: null,
+    order: 0,
+    isActive: true,
+    canUpdate: true,
+    flags: [],
   });
   const wrapper = mount(IndexKnowledgeItem, { props: { items: [entry('Sourced', true), entry('Unsourced', false)] }, global: { stubs: commonStubs } });
   await flushPromises();
@@ -83,8 +110,18 @@ it('finds broken links through the link quick filter', async () => {
   window.history.replaceState({}, '', '/mano/knowledge/library?view=rows');
   vi.mocked(usePage).mockReturnValue({ ...createMockPage(), url: '/mano/knowledge/library?view=rows' });
   const entry = (id: string, linkBroken: boolean): KnowledgeLibraryItem => ({
-    id, kind: KnowledgeItemKind.Term, title: id, abbreviation: '', hasSource: true, linkBroken,
-    audiences: [], audienceTypes: [], section: null, order: 0, isActive: true, canUpdate: true,
+    id,
+    kind: KnowledgeItemKind.Term,
+    title: id,
+    abbreviation: '',
+    hasSource: true,
+    linkBroken,
+    audiences: [],
+    audienceTypes: [],
+    section: null,
+    order: 0,
+    isActive: true,
+    canUpdate: true,
     flags: linkBroken ? ['broken_link'] : [],
   });
   const wrapper = mount(IndexKnowledgeItem, { props: { items: [entry('Broken', true), entry('Working', false)] }, global: { stubs: commonStubs } });

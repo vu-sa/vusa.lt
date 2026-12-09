@@ -1,0 +1,557 @@
+<?php
+
+use App\Enums\AgendaItemType;
+use App\Enums\InstitutionScope;
+use App\Enums\MeetingType;
+use App\Enums\ResponsibilityPurpose;
+use App\Models\Cadence;
+use App\Models\Duty;
+use App\Models\Institution;
+use App\Models\InstitutionCheckIn;
+use App\Models\InstitutionType;
+use App\Models\Meeting;
+use App\Models\Pivots\AgendaItem;
+use App\Models\Tenant;
+use App\Models\User;
+use App\Models\Vote;
+use App\Services\AdminNavigation\AdminNavigationCatalog;
+use App\Settings\AtstovavimasSettings;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\Fluent\AssertableJson as JsonAssert;
+use Illuminate\Testing\TestResponse;
+use Inertia\Testing\AssertableInertia as Assert;
+use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+
+pest()->use(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    $this->travelTo('2026-10-20 12:00:00');
+    $this->withSession(['lang' => 'lt']);
+    Cadence::query()->delete();
+    $this->cadence = Cadence::factory()->forYear(2026)->create();
+    $this->tenant = Tenant::factory()->create(['shortname' => 'A padalinys']);
+    $this->coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+
+    $this->root = InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create();
+    $this->council = InstitutionType::factory()->for($this->root, 'parent')
+        ->create(['title' => ['lt' => 'Taryba', 'en' => 'Council']]);
+    $this->committee = InstitutionType::factory()->for($this->root, 'parent')
+        ->create([
+            'title' => ['lt' => 'SPK', 'en' => 'Study committee'],
+            'short_name' => ['lt' => 'SPK', 'en' => 'SPC'],
+        ]);
+    $settings = app(AtstovavimasSettings::class);
+    $settings->student_rep_root_type_id = $this->root->id;
+    $settings->per_body_type_ids = [$this->committee->id];
+    $settings->save();
+    AtstovavimasSettings::clearStudentRepTypeCache();
+});
+
+function visakStatisticsInstitution(Tenant $tenant, InstitutionType $type, string $name): Institution
+{
+    return Institution::factory()->for($tenant)->hasAttached($type, [], 'types')
+        ->create(['name' => ['lt' => $name, 'en' => $name]]);
+}
+
+function visakStatisticsWorkbook(TestResponse $response): Spreadsheet
+{
+    $file = tempnam(sys_get_temp_dir(), 'visak-');
+    try {
+        file_put_contents($file, $response->streamedContent());
+
+        return (new Xlsx)->load($file);
+    } finally {
+        unlink($file);
+    }
+}
+
+function visakStatisticsData(User $actor, string $group, array $query = []): JsonAssert
+{
+    $response = asUser($actor)->getJson(route('api.v1.admin.visak.statistics', ['group' => $group, ...$query]))
+        ->assertOk()->assertJsonPath('success', true);
+
+    return JsonAssert::fromArray($response->json('data'));
+}
+
+test('statistics sends filter options without preloading chart data', function (): void {
+    $older = Cadence::factory()->forYear(2025)->create();
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Statistikos SPK');
+    Cadence::factory()->forYear(2026)->for($institution)->create();
+
+    asUserWithInertia($this->coordinator)->get(route('dashboard.atstovavimas.statistika'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Dashboard/ShowAtstovavimasStatistika')
+            ->whereType('tenantOptions', 'array')
+            ->whereAllType(['tenantOptions.0.id' => 'integer', 'tenantOptions.0.shortname' => 'string', 'tenantOptions.0.type' => 'string'])
+            ->whereType('selectedTenantIds', 'array')
+            ->where('selectedTenantIds', [$this->tenant->id])
+            ->whereType('typeOptions', 'array')
+            ->has('typeOptions', 2, fn (Assert $type) => $type
+                ->whereAllType(['id' => 'integer', 'title' => 'string', 'short_name' => 'string', 'per_body' => 'boolean'])
+                ->where('id', $this->committee->id)
+                ->where('short_name', 'SPK')
+                ->where('per_body', true))
+            ->where('typeOptions.1.id', $this->council->id)
+            ->where('typeOptions.1.short_name', null)
+            ->where('typeOptions.1.per_body', false)
+            ->whereType('selectedTypeIds', 'array')
+            ->where('selectedTypeIds', [])
+            ->whereType('cadenceOptions', 'array')
+            ->has('cadenceOptions', 2)
+            ->whereAllType(['cadenceOptions.0.id' => 'string', 'cadenceOptions.0.label' => 'string', 'cadenceOptions.0.start_date' => 'string', 'cadenceOptions.0.end_date' => 'string'])
+            ->where('cadenceOptions.0.id', $this->cadence->id)
+            ->where('cadenceOptions.1.id', $older->id)
+            ->whereType('period', 'array')
+            ->whereAllType(['period.cadence_id' => 'string', 'period.label' => 'string', 'period.from' => 'string', 'period.to' => 'string'])
+            ->where('period', ['cadence_id' => $this->cadence->id, 'label' => '2026–2027', 'from' => '2026-07-01', 'to' => '2026-10-20'])
+            ->whereType('canViewStatistics', 'boolean')
+            ->where('canViewStatistics', true)
+            ->whereType('canScopeStatusHistoryByType', 'boolean')
+            ->where('canScopeStatusHistoryByType', false)
+            ->missing('statistics')
+            ->etc());
+
+    visakStatisticsData($this->coordinator, 'coverage')
+        ->missing('outcomes')
+        ->whereAllType(['period.cadence_id' => 'string', 'period.label' => 'string', 'period.from' => 'string', 'period.to' => 'string'])
+        ->has('types', 2, fn (JsonAssert $type) => $type
+            ->whereAllType(['id' => 'integer', 'title' => 'string', 'short_name' => 'string', 'per_body' => 'boolean'])
+            ->where('short_name', 'SPK')
+            ->where('per_body', true))
+        ->has('tenants', 1, fn (JsonAssert $tenant) => $tenant
+            ->whereAllType([
+                'id' => 'integer', 'shortname' => 'string', 'meetings_count' => 'integer', 'cells' => 'array', 'representatives' => 'array',
+                'duties_total' => 'integer', 'duties_vacant' => 'integer', 'institutions' => 'array',
+            ])
+            ->has('cells', 1, fn (JsonAssert $cell) => $cell->whereAllType([
+                'type_id' => 'integer', 'state' => 'string', 'meetings_count' => 'integer', 'institutions_total' => 'integer',
+                'met' => 'integer', 'declared_none' => 'integer', 'no_info' => 'integer',
+                'duties_total' => 'integer', 'duties_vacant' => 'integer',
+            ]))
+            ->whereAllType([
+                'representatives.total' => 'integer', 'representatives.active_last_30_days' => 'integer',
+                'representatives.active_last_7_days' => 'integer', 'representatives.active_8_to_30_days' => 'integer',
+                'representatives.inactive_over_30_days' => 'integer', 'representatives.never_logged_in' => 'integer',
+            ])
+            ->has('institutions', 1, fn (JsonAssert $row) => $row->whereAllType([
+                'id' => 'string', 'name' => 'string', 'type_id' => 'integer', 'state' => 'string',
+                'activity_status' => 'string', 'meetings_count' => 'integer',
+                'active_representatives' => 'integer', 'representatives' => 'array',
+                'duties_total' => 'integer', 'duties_vacant' => 'integer',
+            ])))
+        ->has('totals', fn (JsonAssert $totals) => $totals
+            ->whereAllType([
+                'meetings_count' => 'integer', 'joint_meetings_count' => 'integer', 'institutions_total' => 'integer', 'met' => 'integer',
+                'declared_none' => 'integer', 'no_info' => 'integer', 'duties_total' => 'integer', 'duties_vacant' => 'integer',
+            ])
+            ->whereType('representatives', 'array')
+            ->whereAllType([
+                'representatives.total' => 'integer', 'representatives.active_last_30_days' => 'integer',
+                'representatives.active_last_7_days' => 'integer', 'representatives.active_8_to_30_days' => 'integer',
+                'representatives.inactive_over_30_days' => 'integer', 'representatives.never_logged_in' => 'integer',
+            ]));
+
+    visakStatisticsData($this->coordinator, 'coverage', ['lang' => 'en'])
+        ->where('types', [
+            ['id' => $this->council->id, 'title' => 'Council', 'short_name' => null, 'per_body' => false],
+            ['id' => $this->committee->id, 'title' => 'Study committee', 'short_name' => 'SPC', 'per_body' => true],
+        ]);
+
+});
+
+test('states use inclusive calendar days and roll up to the first matching root child', function (): void {
+    $nested = InstitutionType::factory()->for($this->committee, 'parent')->create();
+    $met = visakStatisticsInstitution($this->tenant, $nested, 'A SPK');
+    $met->types()->attach($this->council);
+    $alsoMet = visakStatisticsInstitution($this->tenant, $nested, 'B SPK');
+    $noInfo = visakStatisticsInstitution($this->tenant, $this->committee, 'C SPK');
+    $declared = visakStatisticsInstitution($this->tenant, $this->council, 'D taryba');
+
+    $shared = Meeting::factory()->hasAttached($met)->create(['start_time' => '2026-10-01 00:00:00']);
+    $shared->institutions()->attach($alsoMet);
+    Meeting::factory()->hasAttached($met)->create(['start_time' => '2026-10-20 23:59:59']);
+    Meeting::factory()->hasAttached($noInfo)->create(['start_time' => '2026-09-30 23:59:59']);
+    Meeting::factory()->hasAttached($noInfo)->create(['start_time' => '2026-10-21 00:00:00']);
+    InstitutionCheckIn::factory()->for($declared)->for($this->coordinator, 'user')->create([
+        'start_date' => '2026-09-27', 'end_date' => '2026-10-01',
+    ]);
+    InstitutionCheckIn::factory()->for($noInfo)->for($this->coordinator, 'user')->create([
+        'start_date' => '2026-09-27', 'end_date' => '2026-09-30',
+    ]);
+
+    visakStatisticsData($this->coordinator, 'coverage', ['from' => '2026-10-01', 'to' => '2027-12-31'])
+        ->where('period.from', '2026-10-01')
+        ->where('period.to', '2026-10-20')
+        ->where('types', [
+            ['id' => $this->committee->id, 'title' => 'SPK', 'short_name' => 'SPK', 'per_body' => true],
+            ['id' => $this->council->id, 'title' => 'Taryba', 'short_name' => null, 'per_body' => false],
+        ])
+        ->where('tenants.0.cells', [
+            ['type_id' => $this->committee->id, 'state' => 'met', 'meetings_count' => 2, 'institutions_total' => 3, 'met' => 2, 'declared_none' => 0, 'no_info' => 1, 'duties_total' => 0, 'duties_vacant' => 0],
+            ['type_id' => $this->council->id, 'state' => 'declared_none', 'meetings_count' => 0, 'institutions_total' => 1, 'met' => 0, 'declared_none' => 1, 'no_info' => 0, 'duties_total' => 0, 'duties_vacant' => 0],
+        ])
+        ->where('tenants.0.institutions.0.type_id', $this->committee->id)
+        ->where('tenants.0.institutions.0.meetings_count', 2)
+        ->where('tenants.0.institutions.1.meetings_count', 1)
+        ->where('tenants.0.institutions.2.state', 'no_info')
+        ->where('tenants.0.institutions.3.state', 'declared_none')
+        ->where('totals.meetings_count', 2)
+        ->where('totals.joint_meetings_count', 1)
+        ->where('totals.institutions_total', 4);
+});
+
+test('filtering by a column scopes institutions, meetings, duties and current representatives on the page and in the workbook', function (): void {
+    $nested = InstitutionType::factory()->for($this->committee, 'parent')->create();
+    $committee = visakStatisticsInstitution($this->tenant, $nested, 'Statistikos SPK');
+    $council = visakStatisticsInstitution($this->tenant, $this->council, 'Fakulteto taryba');
+    $rootOnly = visakStatisticsInstitution($this->tenant, $this->root, 'Kita institucija');
+    foreach ([$committee, $council, $rootOnly] as $institution) {
+        Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-01 12:00:00']);
+        $duty = Duty::factory()->for($institution)->create();
+        grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+        User::factory()->create(['last_action' => now()->subDay()])
+            ->duties()->attach($duty, ['start_date' => '2026-09-01']);
+    }
+
+    $query = ['type_ids' => [999999, $this->root->id, $nested->id, $this->committee->id]];
+    visakStatisticsData($this->coordinator, 'overview')
+        ->where('totals.institutions_total', 3)
+        ->where('totals.representatives.total', 3);
+
+    asUserWithInertia($this->coordinator)->get(route('dashboard.atstovavimas.statistika', $query))
+        ->assertInertia(fn (Assert $page) => $page->where('selectedTypeIds', [$this->committee->id])->etc());
+
+    visakStatisticsData($this->coordinator, 'coverage', ['type_ids' => [$this->committee->id]])
+        ->where('types', [
+            ['id' => $this->committee->id, 'title' => 'SPK', 'short_name' => 'SPK', 'per_body' => true],
+        ])
+        ->has('tenants', 1)
+        ->has('tenants.0.cells', 1)
+        ->has('tenants.0.institutions', 1)
+        ->whereAll([
+            'tenants.0.cells.0.type_id' => $this->committee->id,
+            'tenants.0.cells.0.meetings_count' => 1,
+            'tenants.0.institutions.0.id' => $committee->id,
+            'tenants.0.institutions.0.active_representatives' => 1,
+            'tenants.0.duties_total' => 1,
+            'tenants.0.representatives.total' => 1,
+            'totals.institutions_total' => 1,
+            'totals.meetings_count' => 1,
+            'totals.duties_total' => 1,
+            'totals.representatives.total' => 1,
+        ]);
+
+    $workbook = visakStatisticsWorkbook(asUser($this->coordinator)
+        ->get(route('dashboard.atstovavimas.statistika.export', $query))
+        ->assertOk());
+
+    expect(array_column($workbook->getSheet(0)->toArray(), 1))->toBe(['Institucijos tipas', 'SPK'])
+        ->and(array_column($workbook->getSheet(1)->toArray(), 2))->toBe(['Institucija', 'Statistikos SPK'])
+        ->and(array_column($workbook->getSheet(2)->toArray(formatData: false), 1))->toBe(['Iš viso', 1, 1]);
+});
+
+test('an unknown type falls back to the unfiltered statistics', function (): void {
+    visakStatisticsInstitution($this->tenant, $this->committee, 'Statistikos SPK');
+    visakStatisticsInstitution($this->tenant, $this->root, 'Kita institucija');
+    $query = ['type_ids' => [999999]];
+
+    asUserWithInertia($this->coordinator)->get(route('dashboard.atstovavimas.statistika', $query))
+        ->assertInertia(fn (Assert $page) => $page->where('selectedTypeIds', [])->etc());
+    asUser($this->coordinator)->getJson(route('api.v1.admin.visak.statistics', ['group' => 'coverage', ...$query]))
+        ->assertUnprocessable()->assertJsonValidationErrors('type_ids.0');
+    visakStatisticsData($this->coordinator, 'coverage')->has('tenants.0.institutions', 2);
+
+});
+
+test('a foreign selection falls back to the actor’s visible units on the page and in the workbook', function (): void {
+    $foreign = Tenant::factory()->create(['shortname' => 'B padalinys']);
+    visakStatisticsInstitution($this->tenant, $this->committee, 'Vietinė institucija');
+    visakStatisticsInstitution($foreign, $this->committee, 'Svetima institucija');
+    $globalCoordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+    $query = ['tenant_ids' => [$foreign->id]];
+    $pageUrl = route('dashboard.atstovavimas.statistika', $query);
+    $exportUrl = route('dashboard.atstovavimas.statistika.export', $query);
+
+    visakStatisticsData($globalCoordinator, 'coverage', $query)->where('tenants.0.id', $foreign->id);
+
+    asUserWithInertia($this->coordinator)->get($pageUrl)->assertInertia(fn (Assert $page) => $page
+        ->where('selectedTenantIds', [$this->tenant->id])->etc());
+    asUser($this->coordinator)->getJson(route('api.v1.admin.visak.statistics', ['group' => 'coverage', ...$query]))->assertForbidden();
+    visakStatisticsData($this->coordinator, 'coverage')
+        ->has('tenants', 1)
+        ->where('tenants.0.institutions.0.name', 'Vietinė institucija');
+
+    $rows = visakStatisticsWorkbook(asUser($this->coordinator)->get($exportUrl)->assertOk())
+        ->getSheetByName('Institucijos')->toArray();
+
+    expect(array_column($rows, 2))->toBe(['Institucija', 'Vietinė institucija']);
+});
+
+test('statistics is hidden in navigation and unavailable for export without visible units', function (): void {
+    $rep = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+
+    asUserWithInertia($rep)->get(route('dashboard.atstovavimas.statistika'))->assertInertia(fn (Assert $page) => $page
+        ->where('canViewStatistics', false)
+        ->where('tenantOptions', [])
+        ->where('selectedTenantIds', [])
+        ->missing('statistics')
+        ->etc());
+    asUser($rep)->getJson(route('api.v1.admin.visak.statistics', ['group' => 'overview']))->assertForbidden();
+    asUser($rep)->get(route('dashboard.atstovavimas.statistika.export'))->assertForbidden();
+
+    $sectionKeys = fn (User $actor) => collect(app(AdminNavigationCatalog::class)->for($actor)['workspaces'])
+        ->where('key', 'atstovavimas')->pluck('sections')->collapse()->pluck('key')->all();
+
+    expect($sectionKeys($rep))->not->toContain('statistika')
+        ->and($sectionKeys($this->coordinator))->toContain('statistika');
+});
+
+test('statistics rejects an institution cadence and reversed date filters', function (): void {
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Statistikos SPK');
+    $override = Cadence::factory()->forYear(2026)->for($institution)->create();
+
+    asUser($this->coordinator)->getJson(route('dashboard.atstovavimas.statistika', ['cadence_id' => $override->id]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('cadence_id');
+
+    asUser($this->coordinator)->getJson(route('dashboard.atstovavimas.statistika.export', [
+        'from' => '2026-10-01', 'to' => '2026-09-01',
+    ]))->assertUnprocessable()->assertJsonValidationErrors('to');
+});
+
+test('statistics falls back to the last twelve months and accepts an end date on its own', function (): void {
+    $this->cadence->delete();
+
+    asUserWithInertia($this->coordinator)->get(route('dashboard.atstovavimas.statistika', ['to' => '2026-09-30']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('cadenceOptions', [])
+            ->where('period.cadence_id', null)
+            ->where('period.from', '2025-10-20')
+            ->where('period.to', '2026-09-30')
+            ->etc());
+});
+
+test('statistics counts vacancies by current holder presence and exports the same totals', function (): void {
+    $other = Tenant::factory()->create(['shortname' => 'B padalinys']);
+    $met = visakStatisticsInstitution($this->tenant, $this->committee, 'A SPK');
+    $declared = visakStatisticsInstitution($this->tenant, $this->council, 'A taryba');
+    $noInfo = visakStatisticsInstitution($other, $this->committee, 'B SPK');
+    Meeting::factory()->hasAttached($met)->create(['start_time' => '2026-10-01 12:00:00']);
+    InstitutionCheckIn::factory()->for($declared)->for($this->coordinator, 'user')->create([
+        'start_date' => '2026-10-20', 'end_date' => '2026-11-01',
+    ]);
+
+    $shared = User::factory()->create(['last_action' => now()->subDays(3)]);
+    $lessRecent = User::factory()->create(['last_action' => now()->subDays(14)]);
+    $never = User::factory()->create(['last_action' => null]);
+    foreach ([$met, $met, $noInfo] as $institution) {
+        $duty = Duty::factory()->for($institution)->create(['places_to_occupy' => 3]);
+        grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+        $shared->duties()->attach($duty, ['start_date' => '2026-09-01', 'end_date' => '2026-10-20']);
+    }
+    $duty = Duty::factory()->for($met)->create();
+    grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+    $lessRecent->duties()->attach($duty, ['start_date' => '2026-09-01']);
+    $never->duties()->attach($duty, ['start_date' => '2026-09-01']);
+
+    $endedDuty = Duty::factory()->for($declared)->create();
+    grantPurpose($endedDuty, ResponsibilityPurpose::StudentRepresentation);
+    $shared->duties()->attach($endedDuty, ['start_date' => '2026-09-01', 'end_date' => '2026-10-19']);
+
+    $emptyDuty = Duty::factory()->for($noInfo)->create();
+    grantPurpose($emptyDuty, ResponsibilityPurpose::StudentRepresentation);
+    $inactiveDuty = Duty::factory()->for($met)->create(['is_active' => false]);
+    grantPurpose($inactiveDuty, ResponsibilityPurpose::StudentRepresentation);
+    Duty::factory()->for($noInfo)->create();
+
+    $actor = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+    $query = ['tenant_ids' => [$other->id, $this->tenant->id]];
+
+    visakStatisticsData($actor, 'coverage', $query)
+        ->whereAll([
+            'tenants.0.institutions.0.duties_total' => 3,
+            'tenants.0.institutions.0.duties_vacant' => 0,
+            'tenants.0.institutions.1.duties_total' => 1,
+            'tenants.0.institutions.1.duties_vacant' => 1,
+            'tenants.0.cells.0.duties_total' => 3,
+            'tenants.0.cells.0.duties_vacant' => 0,
+            'tenants.0.cells.1.duties_total' => 1,
+            'tenants.0.cells.1.duties_vacant' => 1,
+            'tenants.0.duties_total' => 4,
+            'tenants.0.duties_vacant' => 1,
+            'tenants.1.institutions.0.duties_total' => 2,
+            'tenants.1.institutions.0.duties_vacant' => 1,
+            'tenants.1.duties_total' => 2,
+            'tenants.1.duties_vacant' => 1,
+            'totals.duties_total' => 6,
+            'totals.duties_vacant' => 2,
+        ]);
+
+    $response = asUser($actor)->get(route('dashboard.atstovavimas.statistika.export', $query))->assertOk()
+        ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        ->assertDownload('visak-statistika-2026–2027-2026-10-20.xlsx');
+
+    $workbook = visakStatisticsWorkbook($response);
+    expect($workbook->getSheetNames())->toBe(['Pagal tipą', 'Institucijos', 'Atstovai', 'Sprendimai ir kokybė'])
+        ->and($workbook->getSheet(0)->toArray(formatData: false))->toBe([
+            ['Padalinys', 'Institucijos tipas', 'Būsena', 'Posėdžių skaičius'],
+            ['A padalinys', 'SPK', 'Posėdžių buvo', 1],
+            ['A padalinys', 'Taryba', 'Posėdžių nebuvo', 0],
+            ['B padalinys', 'SPK', 'Nesupildyta', 'n/a'],
+        ])
+        ->and($workbook->getSheet(1)->toArray(formatData: false))->toBe([
+            ['Padalinys', 'Institucijos tipas', 'Institucija', 'Būsena', 'Posėdžių skaičius', 'Aktyvių atstovų', 'Pareigybių', 'Neužimtų pareigybių'],
+            ['A padalinys', 'SPK', 'A SPK', 'Posėdžių buvo', 1, 3, 3, 0],
+            ['A padalinys', 'Taryba', 'A taryba', 'Posėdžių nebuvo', 0, 0, 1, 1],
+            ['B padalinys', 'SPK', 'B SPK', 'Nesupildyta', 0, 1, 2, 1],
+        ])
+        ->and($workbook->getSheet(2)->toArray(formatData: false))->toBe([
+            ['Padalinys', 'Iš viso', 'Aktyvūs per 30 d.', 'Aktyvūs per 7 d.', 'Niekada neprisijungę', 'Pareigybių', 'Neužimtų pareigybių'],
+            ['A padalinys', 3, 2, 1, 1, 4, 1],
+            ['B padalinys', 1, 1, 1, 0, 2, 1],
+            ['Iš viso', 3, 2, 1, 1, 6, 2],
+        ]);
+});
+
+test('a narrowed selection is measured against every unit the reader may see', function (): void {
+    $other = Tenant::factory()->create(['shortname' => 'B padalinys']);
+    $mine = visakStatisticsInstitution($this->tenant, $this->council, 'Vietinė taryba');
+    $theirs = visakStatisticsInstitution($other, $this->council, 'Svetima taryba');
+    Meeting::factory()->hasAttached($mine)->create(['start_time' => '2026-10-10 10:00:00', 'created_at' => '2026-10-12 10:00:00']);
+    Meeting::factory()->hasAttached($theirs)->create(['start_time' => '2026-09-01 10:00:00', 'created_at' => '2026-09-20 10:00:00']);
+    $globalCoordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+    $mineOnly = ['tenant_ids' => [$this->tenant->id]];
+
+    visakStatisticsData($globalCoordinator, 'meetings', $mineOnly)
+        ->where('timeliness.totals', ['within_week' => 1, 'late' => 0, 'total' => 1])
+        ->where('benchmark.timeliness', ['within_week' => 1, 'late' => 1, 'total' => 2])
+        ->where('benchmark.representatives', null);
+    visakStatisticsData($globalCoordinator, 'overview', $mineOnly)
+        ->whereType('benchmark.representatives', 'array')
+        ->where('benchmark.timeliness', null);
+
+    // A unit's own coordinator is compared only with what they may see.
+    visakStatisticsData($this->coordinator, 'meetings')
+        ->where('benchmark.timeliness', ['within_week' => 1, 'late' => 0, 'total' => 1]);
+});
+
+test('statistics reconciles untyped Kitos meetings, evaluates historical staffing as of period end, and returns meeting analytics', function (): void {
+    $previous = Cadence::factory()->forYear(2025)->create();
+    $rootOnly = visakStatisticsInstitution($this->tenant, $this->root, 'VU Taryba');
+    $council = visakStatisticsInstitution($this->tenant, $this->council, 'Fakulteto taryba');
+
+    $timelyMeeting = Meeting::factory()->hasAttached($rootOnly)->create([
+        'start_time' => '2026-10-10 10:00:00',
+        'created_at' => '2026-10-12 10:00:00',
+        'type' => MeetingType::InPerson,
+    ]);
+    $item = AgendaItem::factory()->for($timelyMeeting)->create([
+        'type' => AgendaItemType::Voting,
+    ]);
+    Vote::factory()->for($item, 'agendaItem')->create([
+        'student_vote' => 'positive',
+        'decision' => 'positive',
+        'student_benefit' => 'positive',
+        'is_main' => true,
+    ]);
+
+    $lateMeeting = Meeting::factory()->hasAttached($council)->create([
+        'start_time' => '2026-09-01 10:00:00',
+        'created_at' => '2026-09-20 10:00:00',
+        'type' => MeetingType::Email,
+    ]);
+    AgendaItem::factory()->for($lateMeeting)->create([
+        'type' => AgendaItemType::Informational,
+    ]);
+
+    $historicalRep = User::factory()->create(['last_action' => now()->subDays(45)]);
+    $duty = Duty::factory()->for($council)->create();
+    grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+    // Held only during 2025–2026, vacant in 2026–2027.
+    $historicalRep->duties()->attach($duty, ['start_date' => '2025-09-01', 'end_date' => '2026-06-30']);
+
+    visakStatisticsData($this->coordinator, 'meetings')
+        ->where('total_meetings', 2)
+        ->where('meetings_by_type.0.total', 1)
+        ->where('meetings_by_type.1.total', 1)
+        ->where('outcomes.totals.aligned', 1)
+        ->where('outcomes.totals.discussed', 1)
+        ->where('timeliness.totals', ['within_week' => 1, 'late' => 1, 'total' => 2])
+        ->missing('tenants');
+
+    visakStatisticsData($this->coordinator, 'overview')
+        ->where('totals.duties_vacant', 1)
+        ->missing('tenants.0.institutions')
+        ->missing('meetings_by_type');
+
+    $historical = ['cadence_id' => $previous->id];
+    visakStatisticsData($this->coordinator, 'overview', $historical)
+        ->where('totals.duties_vacant', 0)
+        ->where('totals.representatives.total', 1)
+        ->where('totals.representatives.inactive_over_30_days', 1);
+
+    visakStatisticsData($this->coordinator, 'coverage', $historical)
+        ->where('tenants.0.institutions.0.representatives.0.id', (string) $historicalRep->id)
+        ->where('tenants.0.institutions.0.representatives.0.name', $historicalRep->name)
+        ->whereType('tenants.0.institutions.0.activity_status', 'string');
+
+    $workbook = visakStatisticsWorkbook(asUser($this->coordinator)->get(route('dashboard.atstovavimas.statistika.export'))->assertOk());
+    $byTypeSheet = $workbook->getSheetByName('Pagal tipą')->toArray(formatData: false);
+    expect(array_column($byTypeSheet, 1))->toContain('Kitos');
+});
+
+test('shared meeting statistics and the workbook omit private votes and withhold completion', function (): void {
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Statistikos SPK');
+    $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-10 10:00:00']);
+    $item = AgendaItem::factory()->for($meeting)->create([
+        'type' => AgendaItemType::Voting,
+        'is_private' => true,
+    ]);
+    Vote::factory()->for($item, 'agendaItem')->create([
+        'student_vote' => 'positive',
+        'decision' => 'positive',
+        'student_benefit' => 'positive',
+        'is_main' => true,
+    ]);
+
+    visakStatisticsData($this->coordinator, 'meetings')
+        ->where('total_meetings', 1)
+        ->where('meetings_by_type.0.unavailable', 1)
+        ->where('meetings_by_type.0.complete', 0)
+        ->where('meetings_by_type.0.no_items', 0)
+        ->where('outcomes.totals.aligned', 0);
+
+    $workbook = visakStatisticsWorkbook(asUser($this->coordinator)->get(route('dashboard.atstovavimas.statistika.export'))->assertOk());
+    expect($workbook->getSheet(3)->getCell('B2')->getValue())->toBe(0);
+});
+
+test('statistics datasets require authentication and a known group', function (): void {
+    $route = 'api.v1.admin.visak.statistics';
+    $this->getJson(route($route, ['group' => 'overview']))->assertUnauthorized();
+    asUser($this->coordinator)->getJson(route($route, ['group' => 'unknown']))->assertNotFound();
+});
+
+test('the overview skips detailed meeting queries and refreshes after a meeting changes', function (): void {
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Statistikos SPK');
+    $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-10 10:00:00']);
+    AgendaItem::factory()->for($meeting)->create(['type' => AgendaItemType::Informational]);
+
+    DB::enableQueryLog();
+    try {
+        visakStatisticsData($this->coordinator, 'overview')->where('totals.meetings_count', 1);
+        $queries = implode("\n", array_column(DB::getQueryLog(), 'query'));
+    } finally {
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+    }
+
+    expect($queries)->not->toContain('agenda_items', 'institution_activity_requests', 'profile_photo_focal_point');
+
+    Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-11 10:00:00']);
+    visakStatisticsData($this->coordinator, 'overview')->where('totals.meetings_count', 2);
+    visakStatisticsData($this->coordinator, 'coverage')->where('totals.meetings_count', 2);
+});

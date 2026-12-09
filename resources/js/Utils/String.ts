@@ -443,15 +443,24 @@ export function slugify(str: string) {
  * Matches Laravel's Str::slug() behavior with 'lt' locale.
  */
 const LITHUANIAN_CHAR_MAP: Record<string, string> = {
-  Ą: 'A', ą: 'a',
-  Č: 'C', č: 'c',
-  Ę: 'E', ę: 'e',
-  Ė: 'E', ė: 'e',
-  Į: 'I', į: 'i',
-  Š: 'S', š: 's',
-  Ų: 'U', ų: 'u',
-  Ū: 'U', ū: 'u',
-  Ž: 'Z', ž: 'z',
+  Ą: 'A',
+  ą: 'a',
+  Č: 'C',
+  č: 'c',
+  Ę: 'E',
+  ę: 'e',
+  Ė: 'E',
+  ė: 'e',
+  Į: 'I',
+  į: 'i',
+  Š: 'S',
+  š: 's',
+  Ų: 'U',
+  ų: 'u',
+  Ū: 'U',
+  ū: 'u',
+  Ž: 'Z',
+  ž: 'z',
 };
 
 /**

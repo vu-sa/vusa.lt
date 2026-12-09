@@ -64,8 +64,7 @@ const prefilledValues = computed(() => {
 
   // Find the institution field in the form
   const institutionField = form.form_fields?.find((field: RegistrationFieldDefinition) =>
-    field.option_source === 'institution',
-  );
+    field.option_source === 'institution');
 
   if (!institutionField) return {};
 
@@ -82,14 +81,12 @@ const prefilledInstitutionName = computed(() => {
   if (!institutionId.value) return null;
 
   const institutionField = form.form_fields?.find((field: RegistrationFieldDefinition) =>
-    field.option_source === 'institution',
-  );
+    field.option_source === 'institution');
 
   if (!institutionField?.options) return null;
 
   const institution = institutionField.options.find(opt =>
-    typeof opt === 'object' && String(opt.value) === String(institutionId.value),
-  );
+    typeof opt === 'object' && String(opt.value) === String(institutionId.value));
 
   return institution && typeof institution === 'object' ? institution.label : null;
 });

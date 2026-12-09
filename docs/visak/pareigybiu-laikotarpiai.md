@@ -64,7 +64,7 @@ kadencijų), o perrinktas narys dažniausiai turi vieną laikotarpį per kelias 
 ### Vieno laikotarpio forma
 
 Pareigybės puslapio narių sąraše prie žmogaus paspaudus **Redaguoti**, atsidaro forma **Redaguoti
-pareigybės laikotarpį** (telefone – iš apačios). Joje:
+pareigybės laikotarpį**. Joje:
 
 - **Kadencija** – pasirinkus kadenciją datos užpildomos pagal ją
   (žr. [nario priskyrimą](/organizacija/pareigybes#priskirti-nari));
@@ -116,8 +116,7 @@ duomenų (kontaktinę nuotrauką, el. paštą, studijų programą ar viešą apr
 | **Su rodykle dešinėje** | Laikotarpis neterminuotas. |
 | **Su įpjova ir punktyru** | Pradžia ar pabaiga ne mėnesio pradžioje / pabaigoje – data, pvz., 18 d., nurodyta sąmoningai. |
 
-Tie patys žymėjimai ir tempimo taisyklės surašyti prie **ⓘ** mygtuko įrankių juostoje. Siaurame
-ekrane vardų stulpelis rodo tik vardus; jį galima praplatinti tempiant jo kraštą.
+Tie patys žymėjimai ir tempimo taisyklės surašyti prie **ⓘ** mygtuko įrankių juostoje.
 
 ### Kadencijos
 
@@ -151,18 +150,13 @@ rankiniu būdu negalima – jį pažymėjus, šoniniame skydelyje pateikiamas my
 
 <ChangelogNote date="2026-10-02" title="Naujas išdėstymas ir visas ekranas">
 
-Iki v3 pasirinkimas, pasiūlymai ir išsaugojimas buvo po grafiku ir užėmė nemažą ekrano dalį.
-Dabar išsaugojimas yra įrankių juostoje, o pasirinkimas ir pasiūlymai – šoniniame skydelyje.
+Iki v3 pasirinkimas, pasiūlymai ir išsaugojimas buvo po grafiku. Dabar išsaugojimas yra įrankių
+juostoje, o pasirinkimas ir pasiūlymai – šoniniame skydelyje.
 
 </ChangelogNote>
 
-Puslapis užima visą ekrano aukštį: ilgas grafikas slenka savo viduje, todėl įrankių juosta su
-**Išsaugoti** visada matoma. Dešinėje – šoninis skydelis su pažymėtu įrašu ir siūlomais taisymais.
-Telefone ir planšetėje skydelis atsidaro iš apačios, kai pažymi juostą, arba mygtuku **Pažymėta ir
-pasiūlymai**.
-
-Mygtukas **⛶** išplečia grafiką per visą ekraną. Iš jo atidaryti langai ir meniu rodomi virš grafiko.
-Grįžti galima tuo pačiu mygtuku arba **Esc** (jei atidarytas langas ar meniu, pirmas **Esc** uždaro jį).
+Pažymėto įrašo redagavimas ir siūlomi taisymai rodomi šoniniame skydelyje (telefone – mygtuku
+**Pažymėta ir pasiūlymai**). Mygtukas **⛶** išplečia grafiką per visą ekraną.
 
 ## Veiksmai
 
@@ -171,13 +165,11 @@ paspaudus **Išsaugoti**.
 
 ### Tempimas
 
-- **Visa juosta** slenka mėnesiais, o **mėnesio diena išlieka**: gegužės 18 d. pradžia, patempta dviem
-  mėnesiais, taps liepos 18 d., ne liepos 1 d. Pažymėta juosta po tempimo lieka pažymėta.
-- **Juostos kraštas** keičia tik pradžią arba pabaigą ir pritraukiamas prie artimiausios ribos:
-  kadencijos, mėnesio pradžios (1 d.), šiandienos arba gretimo to paties žmogaus laikotarpio.
-  Neterminuoto laikotarpio pabaigą rasi prie rodyklės.
-- **Alt** – be pritraukimo, tikslia diena. **Ctrl (⌘)** – tempti visus pažymėtus kartu.
-- **Esc** – atšaukti tempimą.
+- **Visa juosta** slenka mėnesiais, o **mėnesio diena išlieka** (gegužės 18 d., patempta dviem
+  mėnesiais, tampa liepos 18 d.).
+- **Juostos kraštas** keičia pradžią arba pabaigą ir pritraukiamas prie artimiausios ribos
+  (kadencijos, mėnesio 1 d., šiandienos ar gretimo to paties žmogaus laikotarpio).
+- **Alt** – be pritraukimo, tikslia diena; **Ctrl (⌘)** – tempti visus pažymėtus kartu.
 
 ### Pažymėtas įrašas
 
@@ -252,39 +244,6 @@ pareigybėje ir pagal to paties padalinio kvotą. Jei taisai du tokius laikotarp
 | Išsaugomas pakeitimas, liečiantis **tavo paties** pareigas | Pirmiausia parodomas įspėjimas, kad gali prarasti teises; pakeitimas įrašomas tik jį patvirtinus. |
 | Pasikeičia šaltinio laikotarpis | Susiję *ex officio* laikotarpiai atnaujinami automatiškai. |
 | Pasikeičia bet kuris laikotarpis | Teisės iš karto skaičiuojamos pagal naujas datas: pasibaigus pareigoms, su jomis suteiktos teisės dingsta. |
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas tiems, kurie tvarko roles ar tikrina sistemos elgseną.
-
-### Teisės
-
-- Tvarkyklę atveria `viewAny` pareigybėms (`duties.read`), rodomą instituciją – `view`
-  (`institutions.read`). Duomenis teikia `DutiableTimelineApiController` (`GET api.v1.admin.dutiableTimeline.index`),
-  kuris tikrina `view` rodomai institucijai, pareigybei ar naudotojui. Didelėms institucijoms taikoma
-  1500 įrašų riba (`MAX_ROWS`) – ją pasiekus, siūloma filtruoti pareigybes.
-- Sausa pakeitimų peržiūra atliekama per `POST api.v1.admin.dutiableTimeline.preview`, kuri taip pat
-  įvertina, ar pakeitimai palies paties administratoriaus pareigas (`self_affecting`).
-- Keitimas ir sujungimas (`ApplyDutiableTimelineRequest`, `MergeDutiablesRequest`) reikalauja
-  `DutiablePolicy::manageDutiable` **kiekvienam** įrašui; jis remiasi `DutyPolicy::managePeople`
-  (`duties.update` pareigybės padalinyje arba jos `assignableTenants` padalinyje).
-- Super administratoriui įspėjimas dėl savo teisių nerodomas.
-
-### Kaip tai įgyvendinta
-
-- Pakeitimai siunčiami kaip operacijų sąrašas (`set_dates`, `align_to_cadence`,
-  `close_open_ended`); serveris jį iš naujo suplanuoja `PlanDutiableTimelineChanges` ir įrašo
-  `ApplyDutiableTimelineChanges` vienoje transakcijoje. Kliento peržiūra tik informacinė.
-- *Ex officio* įrašai (`via_dutiable_id`) operacijose praleidžiami, o juos rašo tik
-  `ReconcileExOfficioSeats` toje pačioje transakcijoje kaip ir šaltinio pakeitimą.
-- Pasiūlymus skaičiuoja `AnalyzeDutiableTimeline`, klientas tą patį kartoja neišsaugotai būsenai
-  (`useDutiableDiagnostics`); lygiavimo riba – 45 dienos.
-- Institucijos kadencijos parenkamos `ResolveCadenceForInstitution`: savos kadencijos visiškai
-  pakeičia bendras.
-- Vieno laikotarpio forma – `AssignDutyUserSheet`, saugo `DutiableController`.
-- Visas ekranas (`Patterns/FocusModeFrame`) nėra modalinis langas: pats grafikas prisegamas virš
-  apvalkalo, todėl iš jo atidaryti langai rodomi virš jo.
-
 
 ## Ex officio priskyrimų peržiūra
 

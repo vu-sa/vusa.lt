@@ -83,7 +83,10 @@ describe('useAccessibilityPreferences', () => {
 
   it('restores stored preferences on a later visit', async () => {
     localStorage.setItem('vusa-a11y', JSON.stringify({
-      fontScale: 'l', contrast: true, underlineLinks: false, reduceMotion: true,
+      fontScale: 'l',
+      contrast: true,
+      underlineLinks: false,
+      reduceMotion: true,
     }));
 
     const { useAccessibilityPreferences } = await loadFresh();

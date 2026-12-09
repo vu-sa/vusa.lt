@@ -1,5 +1,6 @@
 <template>
   <SheetForm
+    v-model:locale="locale"
     required-note
     :created-at
     :updated-at
@@ -8,7 +9,6 @@
     :processing="form.processing"
     :dirty
     :initial-focus="focusField ? FIELD_IDS[focusField] : undefined"
-    v-model:locale="locale"
     :available-locales="['lt', 'en']"
     :missing-locale-counts
     :locale-note="locale === 'en' ? $t('meetings.agenda.editing_english') : undefined"

@@ -32,12 +32,15 @@ const tag = { id: 'tag-1', name: { lt: 'Žyma', en: 'Tag' } };
 function mountPage() {
   return mount(IndexTag, {
     props: {
-      abilities: { update: true, delete: true }, deletedCount: 0,
+      abilities: { update: true, delete: true },
+      deletedCount: 0,
       tags: { data: [tag], meta: { total: 1, per_page: 50, current_page: 1, last_page: 1 } },
     } as never,
     global: { stubs: {
       CollectionPage: { name: 'CollectionPage', props: ['source'], template: '<div />' },
-      TagSheetForm: true, MergeRecordsDialog: true, ConfirmDialog: true,
+      TagSheetForm: true,
+      MergeRecordsDialog: true,
+      ConfirmDialog: true,
     } },
   });
 }
@@ -86,7 +89,8 @@ describe('tag deletion', () => {
 it('keeps the preview row free of actions and tags while the detail card carries the editor action', () => {
   const wrapper = mount(IndexTag, {
     props: {
-      abilities: { update: true, delete: true }, deletedCount: 0,
+      abilities: { update: true, delete: true },
+      deletedCount: 0,
       tags: { data: [{ ...tag, is_topic: true }], meta: { total: 1, per_page: 50, current_page: 1, last_page: 1 } },
     } as never,
     global: { stubs: {
@@ -100,7 +104,9 @@ it('keeps the preview row free of actions and tags while the detail card carries
       CollectionRow: { name: 'CollectionRow', props: ['actions'], template: '<article><slot /></article>' },
       CollectionRowActions: true,
       TagPreview: { template: '<div><slot name="actions" /></div>' },
-      TagSheetForm: true, MergeRecordsDialog: true, ConfirmDialog: true,
+      TagSheetForm: true,
+      MergeRecordsDialog: true,
+      ConfirmDialog: true,
     } },
   });
   expect(wrapper.findComponent({ name: 'CollectionRow' }).props('actions')).toEqual([]);

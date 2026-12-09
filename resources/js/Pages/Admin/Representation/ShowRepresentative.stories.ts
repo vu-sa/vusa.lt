@@ -9,14 +9,23 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     states: { attention: 'Needs attention', learning: 'Essential steps pending', fine: 'All good' },
     props: (args, title) => ({
       rep: {
-        id: 'user-1', name: title('Ona Onaitė'), email: 'ona@vusa.lt', photo: null, termStart: '2026-07-01', incoming: false, activity: 'month',
+        id: 'user-1',
+        name: title('Ona Onaitė'),
+        email: 'ona@vusa.lt',
+        photo: null,
+        termStart: '2026-07-01',
+        incoming: false,
+        activity: 'month',
         institutions: [{ id: 'institution-1', name: 'VU Senatas', tenant: 'VU SA', status: InstitutionActivityStatus.Healthy, lastMeetingAt: '2026-11-11', nextMeetingAt: null }],
-        meetings: { recorded: 3, held: 4 }, learning: { essentialDone: 2, essentialTotal: 5, allDone: 3, allTotal: 12 },
+        meetings: { recorded: 3, held: 4 },
+        learning: { essentialDone: 2, essentialTotal: 5, allDone: 3, allTotal: 12 },
         attention: args.state === 'attention'
           ? { reason: 'institution_overdue', institution: 'VU Senatas' }
           : args.state === 'learning' ? { reason: 'essentials_not_started', institution: null } : null,
       },
-      path: null, tasks: { tasks_count: 4, overdue_tasks_count: 1, due_soon_tasks_count: 1 }, canViewMember: isEditor(args),
+      path: null,
+      tasks: { tasks_count: 4, overdue_tasks_count: 1, due_soon_tasks_count: 1 },
+      canViewMember: isEditor(args),
     }),
   }),
   title: 'Admin/Record pages/Representative',

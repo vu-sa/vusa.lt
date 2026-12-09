@@ -93,7 +93,9 @@ const locale = ref<'lt' | 'en'>('lt');
 const selected = computed(() => props.previews.find(preview => preview.key === selectedKey.value));
 const src = computed(() => selected.value
   ? route('mailPreviews.render', {
-      preview: selected.value.key, format: format.value, locale: locale.value,
+      preview: selected.value.key,
+      format: format.value,
+      locale: locale.value,
     })
   : undefined);
 const groups = computed(() => {

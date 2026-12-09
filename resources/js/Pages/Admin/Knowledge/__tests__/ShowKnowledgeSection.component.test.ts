@@ -10,7 +10,14 @@ import { commonStubs } from '@/tests/stubs';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const page = (id: string, title: string): WikiPageSummary => ({
-  id, kind: KnowledgeItemKind.Material, title, abbreviation: '', summary: '', summaryHtml: '', url: `/mano/knowledge/items/${id}`, thumbnailUrl: null,
+  id,
+  kind: KnowledgeItemKind.Material,
+  title,
+  abbreviation: '',
+  summary: '',
+  summaryHtml: '',
+  url: `/mano/knowledge/items/${id}`,
+  thumbnailUrl: null,
 });
 const section = { id: 'training', kind: KnowledgeSectionKind.Collection, title: 'Įvadiniai mokymai', description: '', date: '2026-09-20', order: 0 };
 
@@ -20,7 +27,10 @@ function render(canReorder: boolean) {
   return mount(ShowKnowledgeSection, {
     props: { section, pages: [page('a', 'Skaidrės'), page('b', 'Užduotys')], doneIds: [], canReorder, editing: canReorder ? editing : null },
     global: { stubs: {
-      ...commonStubs, Popover: true, PopoverAnchor: true, PopoverContent: true,
+      ...commonStubs,
+      Popover: true,
+      PopoverAnchor: true,
+      PopoverContent: true,
       LearningSectionsSheet: { props: ['open', 'editOnly'], template: '<div data-testid="section-sheet" :data-open="open" :data-edit-only="editOnly" />' },
     } },
   });

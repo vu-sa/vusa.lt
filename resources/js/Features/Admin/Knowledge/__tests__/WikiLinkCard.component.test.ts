@@ -9,9 +9,15 @@ import WikiLinkCard from '../WikiLinkCard.vue';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const page = (overrides: Partial<WikiPageSummary> = {}): WikiPageSummary => ({
-  id: 'kvorumas', kind: KnowledgeItemKind.Term, title: 'Kvorumas', abbreviation: '',
-  summary: 'Kvorumas – mažiausias narių skaičius.', summaryHtml: '<strong>Kvorumas</strong> – mažiausias narių skaičius.',
-  url: '/mano/knowledge/items/kvorumas', thumbnailUrl: null, ...overrides,
+  id: 'kvorumas',
+  kind: KnowledgeItemKind.Term,
+  title: 'Kvorumas',
+  abbreviation: '',
+  summary: 'Kvorumas – mažiausias narių skaičius.',
+  summaryHtml: '<strong>Kvorumas</strong> – mažiausias narių skaičius.',
+  url: '/mano/knowledge/items/kvorumas',
+  thumbnailUrl: null,
+  ...overrides,
 });
 
 it('is one link to the article that leads with the bold summary instead of repeating the title', () => {

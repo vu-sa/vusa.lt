@@ -147,7 +147,8 @@ const rowActions = computed<CollectionRowAction[]>(() => isDeleted.value
 
 const pendingIds = reactive(new Set<string>());
 const actionsFor = (item: Tag, actions: CollectionRowAction[]) => actions.map(action => ({
-  ...action, loading: pendingIds.has(String(item.id)),
+  ...action,
+  loading: pendingIds.has(String(item.id)),
 }));
 function begin(id: string | number): boolean {
   const key = String(id);

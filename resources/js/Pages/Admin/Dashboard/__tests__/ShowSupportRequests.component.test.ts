@@ -45,7 +45,13 @@ const CollectionPageStub = {
 const createWrapper = (tabCounts = { all: 4, mine: 1 }) => mount(ShowSupportRequests, {
   props: {
     requests: {
-      data: [request], total: 1, per_page: 20, current_page: 1, last_page: 1, from: 1, to: 1,
+      data: [request],
+      total: 1,
+      per_page: 20,
+      current_page: 1,
+      last_page: 1,
+      from: 1,
+      to: 1,
     },
     currentTab: 'all',
     tabCounts,

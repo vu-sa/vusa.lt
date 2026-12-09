@@ -109,8 +109,11 @@ import { changeDutyNameEndings } from '@/Utils/String';
 const page = usePage();
 
 const historyDutyName = (change: HomeAccessChange) => changeDutyNameEndings(
-  page.props.auth?.user, change.dutyName, page.props.app.locale,
-  page.props.auth?.user?.pronouns, change.useOriginalDutyName,
+  page.props.auth?.user,
+  change.dutyName,
+  page.props.app.locale,
+  page.props.auth?.user?.pronouns,
+  change.useOriginalDutyName,
 );
 
 defineProps<{

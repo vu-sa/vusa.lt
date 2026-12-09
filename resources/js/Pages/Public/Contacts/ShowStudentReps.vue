@@ -327,9 +327,7 @@ const filteredTypesAndInstitutions = computed(() => {
       // Search in contact names
       const hasMatchingContact = institution.duties?.some(duty =>
         duty.current_users?.some(user =>
-          user.name.toLowerCase().includes(query),
-        ),
-      );
+          user.name.toLowerCase().includes(query)));
 
       return hasMatchingContact;
     }),

@@ -13,6 +13,8 @@ priklauso ir jų teisės platformoje.
 **Organizacijos apžvalga** taip pat parodo padalinius, kuriems trūksta dabar dirbančio
 [studentų atstovų koordinatoriaus](/pagrindai/atsakomybes).
 
+<DocScreenshot name="user-record" alt="Nario puslapis: el. paštas, telefonas, dabartinės ir buvusios pareigos su datomis" caption="Organizacijos srityje tvarkomi nariai, pareigybės, padaliniai, konferencijos ir registracijos." />
+
 ## Kas mato šią sritį
 
 | Skiltis | Adresas | Kas mato |

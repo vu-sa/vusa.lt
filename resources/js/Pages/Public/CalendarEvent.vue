@@ -261,8 +261,7 @@ const page = usePage();
 const locale = computed(() => (page.props.app.locale ?? LocaleEnum.LT) as LocaleEnum);
 
 const eventTitle = computed(() =>
-  Array.isArray(props.event.title) ? props.event.title.join(' ') : String(props.event.title ?? ''),
-);
+  Array.isArray(props.event.title) ? props.event.title.join(' ') : String(props.event.title ?? ''));
 
 // Set up breadcrumbs in band placement
 usePageBreadcrumbs(
@@ -298,8 +297,7 @@ const handleShare = () => share({ title: eventTitle.value });
 
 /** The server already hands these over soonest-first; take top 3 for editorial grid. */
 const otherEvents = computed(() =>
-  props.calendar.filter(other => other.id !== props.event.id).slice(0, 3),
-);
+  props.calendar.filter(other => other.id !== props.event.id).slice(0, 3));
 
 const otherEventTitle = (ev: App.Entities.Calendar): string =>
   Array.isArray(ev.title) ? ev.title.join(' ') : String(ev.title ?? '');

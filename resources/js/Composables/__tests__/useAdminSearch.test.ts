@@ -47,8 +47,7 @@ describe('useAdminSearch collection searches', () => {
   it('refreshes fifteen minute keys before the next search reaches their expiry', async () => {
     vi.useFakeTimers();
     const initial = { ...config, expiresAt: Math.floor(Date.now() / 1000) + 900 };
-    const refreshed = { ...initial, headerKey: 'new-header', expiresAt: initial.expiresAt + 841,
-      collections: { institutions: { ...initial.collections.institutions, key: 'new-key' } } };
+    const refreshed = { ...initial, headerKey: 'new-header', expiresAt: initial.expiresAt + 841, collections: { institutions: { ...initial.collections.institutions, key: 'new-key' } } };
     const fetchMock = vi.fn().mockResolvedValueOnce(json(initial))
       .mockResolvedValueOnce(json({ success: true, config: refreshed }))
       .mockResolvedValueOnce(json({ results: [{ hits: [{ document: { id: 'i1' } }], found: 1 }] }));
@@ -185,9 +184,13 @@ describe('useAdminSearch collection searches', () => {
     const [, request] = fetchMock.mock.calls[1];
     expect(request.headers['X-TYPESENSE-API-KEY']).toBe('header-key');
     expect(JSON.parse(request.body).searches).toEqual([expect.objectContaining({
-      'collection': `prefixed_${id}`, 'x-typesense-api-key': 'record-key', 'per_page': limit,
-      'query_by': 'search_text_en,name_en', 'query_by_weights': '100,50',
-      'infix': 'off,fallback', 'sort_by': '_text_match:desc,updated_at:desc',
+      'collection': `prefixed_${id}`,
+      'x-typesense-api-key': 'record-key',
+      'per_page': limit,
+      'query_by': 'search_text_en,name_en',
+      'query_by_weights': '100,50',
+      'infix': 'off,fallback',
+      'sort_by': '_text_match:desc,updated_at:desc',
     })]);
     expect(results[id]).toMatchObject({ hits: [{ id: 'match' }], found: 4 });
   });

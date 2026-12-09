@@ -61,8 +61,11 @@ describe('Calendar/EventActions.vue', () => {
 it('omits unsupported registration and social destinations', () => {
   const wrapper = mount(EventActions, {
     props: {
-      registrationUrl: 'javascript:void(0)', facebookUrl: 'data:text/plain,hello',
-      shareTitle: 'Renginys', isPast: false, isLive: false,
+      registrationUrl: 'javascript:void(0)',
+      facebookUrl: 'data:text/plain,hello',
+      shareTitle: 'Renginys',
+      isPast: false,
+      isLive: false,
     },
   });
 

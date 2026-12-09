@@ -32,9 +32,11 @@ describe('NotificationsIndicator', () => {
     const body = '<strong>Ataskaita</strong> & aptarimas';
     vi.mocked(usePage).mockReturnValue(createMockPage({
       auth: { user: { unreadNotificationsCount: 1, unreadNotifications: [{
-        id: 'text-body', type: 'App\\Notifications\\TaskOverdueNotification',
+        id: 'text-body',
+        type: 'App\\Notifications\\TaskOverdueNotification',
         data: { title: 'Užduotis', category: 'task', [field]: body },
-        created_at: '2026-11-06T10:00:00Z', read_at: null,
+        created_at: '2026-11-06T10:00:00Z',
+        read_at: null,
       }] } },
     }));
     const wrapper = mount(NotificationsIndicator, { global: { stubs: popoverStubs } });

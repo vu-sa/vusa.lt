@@ -58,7 +58,8 @@ it('opens with the knowledge base entry, then the stages, and ends with meeting 
   const data = path();
   data.meetingPrep[0]!.steps.push(step({ id: 'prep-two', title: 'Second preparation' }));
   const wrapper = mount(LearningPathView, {
-    props: { path: data }, global: { stubs: commonStubs },
+    props: { path: data },
+    global: { stubs: commonStubs },
   });
   const blocks = wrapper.findAll('[data-slot="documents-entry"], [data-stage], [data-slot="meeting-prep"]');
   expect(blocks[0]!.attributes('data-slot')).toBe('documents-entry');

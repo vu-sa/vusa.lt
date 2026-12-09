@@ -11,33 +11,54 @@ import { commonStubs } from '@/tests/stubs';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const diff: MailingListDiffPayload = {
-  add: [], remove: [{ email: 'old@vusa.lt', display_name: null }],
-  needs_review: true, preview_token: 'review-1',
+  add: [],
+  remove: [{ email: 'old@vusa.lt', display_name: null }],
+  needs_review: true,
+  preview_token: 'review-1',
 };
 
 function mountPage(preview?: MailingListDiffPayload, can: { view?: boolean; update: boolean } = { update: true }) {
   return mount(ShowMailingList, {
     props: {
       mailingList: {
-        id: 'list-1', address: 'test@konf.vusa.lt', display_name: 'Test', description: null,
-        mode: MailingListMode.Unmanaged, tenant: { id: 1, shortname: 'VU SA' }, archive_policy: 'private',
-        member_count: 1, posts_last_year: null, last_post_at: null, last_synced_at: null,
-        last_sync_status: null, last_sync_error: null, archive_fetched_at: null,
-        archive_complete: false, archive_imported: 0, archive_total: 0,
+        id: 'list-1',
+        address: 'test@konf.vusa.lt',
+        display_name: 'Test',
+        description: null,
+        mode: MailingListMode.Unmanaged,
+        tenant: { id: 1, shortname: 'VU SA' },
+        archive_policy: 'private',
+        member_count: 1,
+        posts_last_year: null,
+        last_post_at: null,
+        last_synced_at: null,
+        last_sync_status: null,
+        last_sync_error: null,
+        archive_fetched_at: null,
+        archive_complete: false,
+        archive_imported: 0,
+        archive_total: 0,
       },
-      sources: [], exclusions: [], can, tenants: [], mailmanConfigured: true, diff: preview,
+      sources: [],
+      exclusions: [],
+      can,
+      tenants: [],
+      mailmanConfigured: true,
+      diff: preview,
     },
     global: {
       stubs: {
         ...commonStubs,
         RecordPage: {
           name: 'RecordPage',
-          props: ['primaryAction', 'overflowActions', 'sections', 'historySubject', 'facts', 'factsDensity'], emits: ['action'],
+          props: ['primaryAction', 'overflowActions', 'sections', 'historySubject', 'facts', 'factsDensity'],
+          emits: ['action'],
           template: `<div><button v-if="primaryAction" data-testid="primary" :data-action="primaryAction.key" @click="$emit('action', primaryAction.key)">{{ primaryAction.label }}</button></div>`,
         },
         MailingListSheetForm: { name: 'MailingListSheetForm', props: ['open'], template: '<div />' },
         ConfirmDialog: {
-          props: ['open', 'description'], emits: ['confirm', 'update:open'],
+          props: ['open', 'description'],
+          emits: ['confirm', 'update:open'],
           template: `<div v-if="open" data-testid="review"><p>{{ description }}</p><button data-testid="confirm" @click="$emit('confirm')">Confirm</button></div>`,
         },
       },
@@ -84,8 +105,7 @@ describe('mailing list review', () => {
     await wrapper.find('[data-testid="confirm"]').trigger('click');
     await wrapper.find('[data-testid="confirm"]').trigger('click');
     expect(router.patch).toHaveBeenCalledTimes(1);
-    expect(router.patch).toHaveBeenCalledWith(expect.any(String), { mode: 'managed', preview_token: 'review-1' },
-      expect.objectContaining({ preserveScroll: true, except: ['messages'] }));
+    expect(router.patch).toHaveBeenCalledWith(expect.any(String), { mode: 'managed', preview_token: 'review-1' }, expect.objectContaining({ preserveScroll: true, except: ['messages'] }));
   });
 
   it('closes an approval when the preview changes', async () => {

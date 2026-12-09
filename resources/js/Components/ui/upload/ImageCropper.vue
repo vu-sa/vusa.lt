@@ -197,7 +197,10 @@ function fitImage() {
 
   const scale = Math.min(canvasWidth / naturalImageSize.width, canvasHeight / naturalImageSize.height);
   image.value.$setTransform(
-    scale, 0, 0, scale,
+    scale,
+    0,
+    0,
+    scale,
     (canvasWidth - naturalImageSize.width) / 2,
     (canvasHeight - naturalImageSize.height) / 2,
   );

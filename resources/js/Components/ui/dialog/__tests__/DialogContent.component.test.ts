@@ -32,8 +32,7 @@ describe('overlay close buttons', () => {
     await loadLanguageAsync('lt');
     await flushPromises();
     const closeNames = () => ['dialog-content', 'sheet-content'].map(slot =>
-      document.querySelector(`[data-slot="${slot}"] button`)?.textContent,
-    );
+      document.querySelector(`[data-slot="${slot}"] button`)?.textContent);
     expect(closeNames()).toEqual(['Uždaryti', 'Uždaryti']);
 
     await loadLanguageAsync('en');

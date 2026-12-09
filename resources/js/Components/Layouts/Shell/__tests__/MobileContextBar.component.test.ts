@@ -55,7 +55,9 @@ describe('MobileContextBar', () => {
 
     const links = [...switcher()!.querySelectorAll('[data-slot="mobile-section-child"]')];
     expect(links.map(link => link.textContent?.trim())).toEqual([
-      'shell.section_children.kelias.path', 'shell.section_children.kelias.reps', 'shell.section_children.kelias.library',
+      'shell.section_children.kelias.path',
+      'shell.section_children.kelias.reps',
+      'shell.section_children.kelias.library',
     ]);
     expect(links[1]!.getAttribute('href')).toBe('/mano/learningPath.reps');
     expect(links.map(link => link.getAttribute('aria-current'))).toEqual([null, 'page', null]);

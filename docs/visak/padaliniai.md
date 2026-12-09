@@ -16,8 +16,8 @@ tests:
   - resources/js/Pages/Admin/Dashboard/__tests__/ShowAtstovavimasPadaliniai.component.test.ts
   - resources/js/Pages/Admin/Dashboard/Components/__tests__/TenantScopeSelector.component.test.ts
   - resources/js/Pages/Admin/Dashboard/Components/__tests__/GanttFilterDropdown.component.test.ts
-  - resources/js/Pages/Admin/Dashboard/Components/__tests__/InstitutionStatusTrendChart.component.test.ts
-  - resources/js/Pages/Admin/Dashboard/Composables/__tests__/statusFlow.test.ts
+  - resources/js/Features/Admin/VisakStatistics/__tests__/InstitutionStatusTrendChart.component.test.ts
+  - resources/js/Features/Admin/VisakStatistics/__tests__/statusFlow.test.ts
   - resources/js/Pages/Admin/Dashboard/Composables/__tests__/useTimelineFilters.test.ts
   - resources/js/Pages/Admin/Dashboard/Composables/__tests__/useTenantMeetings.test.ts
   - resources/js/Components/Graphs/composables/__tests__/useGanttSettings.test.ts
@@ -28,22 +28,16 @@ tests:
   - resources/js/Components/Graphs/composables/__tests__/useGanttLabels.test.ts
   - resources/js/Components/Graphs/__tests__/MeetingsGanttToolbar.component.test.ts
   - resources/js/Components/Graphs/composables/__tests__/useGanttInteractions.test.ts
-  - resources/js/Pages/Admin/Dashboard/Composables/__tests__/statusTrend.test.ts
+  - resources/js/Features/Admin/VisakStatistics/__tests__/statusTrend.test.ts
   - resources/js/Components/Home/__tests__/HomeSections.component.test.ts
   - tests/Browser/VisakOverviewPagesTest.php
 ---
 
 # Padaliniai
 
-**ViSAK → Padaliniai** (`/mano/dashboard/atstovavimas/padaliniai`) yra viso padalinio vaizdas:
-kurioms institucijoms reikia dėmesio, kaip keičiasi jų būklė ir kada vyksta posėdžiai. Atstovų
-aktyvumas ir atstovavimo rodikliai yra [Atstovų](/visak/atstovai) puslapyje. Puslapį sudaro dvi dalys:
+**ViSAK → Padaliniai** (`/mano/dashboard/atstovavimas/padaliniai`) rodo institucijas, kurioms reikia dėmesio, atstovų aktyvumą, posėdžių laiko juostą ir atstovavimo rodiklius.
 
-- **Rodikliai** – skaičiai, dėmesio sąrašas ir būklės pokyčiai. Jie rodomi tik
-  tų padalinių, kurių institucijas naudotojas turi teisę matyti.
-- **Posėdžių laiko juosta** – ją mato **visi**, bet kiekvienas tik tiek, kiek jam leidžiama.
-
-<DocScreenshot name="visak-padaliniai" alt="Padalinių apžvalga: skaičiai, institucijos, kurioms reikia dėmesio, būklės pokyčių grafikas ir posėdžių laiko juosta" caption="Koordinatorės vaizdas: jos padalinio rodikliai ir posėdžių laiko juosta." href="/mano/dashboard/atstovavimas/padaliniai" />
+<DocScreenshot name="visak-padaliniai" alt="Padalinių apžvalga su dėmesio sąrašu, atstovų aktyvumu ir posėdžių laiko juosta" href="/mano/dashboard/atstovavimas/padaliniai" />
 
 ## Kaip tai veikia
 
@@ -56,6 +50,14 @@ laiko juosta.
 Viršuje esančiu pasirinkimu **Rodikliai** galima nurodyti, kurių padalinių rodiklius rodyti. Pirmą kartą
 pasirenkamas vienas naudotojo padalinys. Bent vienas visada lieka pasirinktas, o pasirinkimas
 įsimenamas.
+
+<ChangelogNote date="2026-12-07" title="Padalinių ir institucijų tipų filtrai">
+
+Turint teisę skaityti visų padalinių institucijas, viršuje galima pasirinkti institucijų tipus.
+Abu pasirinkimai taikomi dėmesio sąrašui, atstovų aktyvumui, atstovavimo rodikliams ir posėdžių laiko juostai. Laiko juostoje
+galima papildomai pasirinkti padalinius.
+
+</ChangelogNote>
 
 Institucijų būsenos skaičiuojamos taip pat kaip [Apžvalgoje](/visak/apzvalga#busenos).
 
@@ -72,12 +74,12 @@ Rodikliai pagal nutylėjimą skaičiuojami tik VU organų institucijoms ir jų a
 
 </ChangelogNote>
 
-Skaičiai, sąrašas **Reikia dėmesio**, būklės pokyčiai, taip pat [atstovų](/visak/atstovai) aktyvumas ir
+Sąrašas **Reikia dėmesio**, būklės pokyčiai, taip pat atstovų aktyvumas ir
 atstovavimo rodikliai skaičiuojami tik tų organų institucijoms, kurie pažymėti
 [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas) – pagal nutylėjimą tik **VU organams**
 (Senatui, Tarybai, fakultetų taryboms ir pan.). Ar institucija yra VU, VU SA, nacionalinis ar
 tarptautinis organas, nustato jos [tipas](/sistema/tipai). Atstovas skaičiuojamas, jei eina
-studento atstovo pareigas tokioje institucijoje. Po skaičiais rodoma, kurie organai skaičiuojami.
+studento atstovo pareigas tokioje institucijoje.
 
 Posėdžių laiko juostoje rodomos visos aktyvios institucijos, ir VU SA organai. Neatskaitomų organų
 institucijos laiko juostoje rodomos su visais savo posėdžiais, bet be periodiškumo juostelių aplink
@@ -101,58 +103,77 @@ Neaktyvios institucijos laiko juostoje nerodomos, įskaitant susijusias instituc
 
 ## Veiksmai
 
-### Skaičiai
-
-| Skaičius | Ką rodo |
-|---|---|
-| **Vėluoja** | Pasirinktų padalinių institucijos, kurios vėluoja |
-| **Artėja terminas** | Institucijos, kurioms artėja terminas |
-| **Pranešimo laikotarpis baigėsi** | Institucijos, kurių pranešimas baigėsi, bet pusė periodiškumo dar nepraėjo |
-| **Nėra duomenų** | Institucijos be jokios užregistruotos veiklos |
-
-Kol duomenys kraunasi, vietoj skaičių rodomi pilki laukeliai, o ne klaidinantis 0.
-
 ### Reikia dėmesio
 
-Viršuje vienoje eilutėje pateikiami keturi institucijų skaičiai. Žemiau kairėje rodomos tik institucijos, kurioms reikia veiksmų, o dešinėje – būklės grafikas; plačiame ekrane abiem dalims skirta po pusę pločio. Telefone dalys rodomos viena po kitos.
+Rodomos institucijos, kurios vėluoja, neturi veiklos arba kurioms artėja terminas (svarbiausios
+pirmiausia). Rodomos pirmos keturios. **Rodyti visas** atveria [institucijų sąrašą](/visak/institucijos#sarasas) su pritaikytu dėmesio filtru ir pasirinktais padalinių bei tipų filtrais. Mygtukas **Fiksuoti veiklą** leidžia užregistruoti posėdį arba pranešti, kad posėdžio
+nebuvo, o **Paklausti atstovų** atveria užklausos langą su pasirinktais padaliniais (numatytai tik
+**VU organai**; žr. [užklausų taisykles ir 100 institucijų ribą](/visak/institucijos#paklausti)).
 
-Institucijos, kurios vėluoja, neturi veiklos arba kurioms artėja terminas, svarbiausios pirmiausia.
-Rodomos pirmos keturios, o likusias atveria **Rodyti visas** – ten jas galima ir ieškoti. Jei
-pasirinkti keli padaliniai, prie kiekvienos institucijos parašytas jos padalinys. Mygtukas
-**Fiksuoti veiklą** leidžia užregistruoti posėdį arba pranešti, kad posėdžio nebuvo. Mygtukas **Paklausti atstovų** pateikiamas po sąrašu, greta **Rodyti visas**.
-Užklausos langas perima **Rodikliai** pasirinktus padalinius ir iš pradžių rodo tik **VU organus**.
-Filtrus galima keisti; jų neatitinkančios institucijos nužymimos. Institucijų pasirinkime ir galutinėje
-gavėjų peržiūroje yra bendro žymėjimo mygtukai. [Užklausų taisyklės ir 100 institucijų riba](/visak/institucijos#paklausti).
+### Statistikos puslapis {#statistika}
+
+<ChangelogNote date="2026-12-07" title="Statistikos skyriai ir filtrai slenkant">
+
+**ViSAK → Statistika** suskirstyta į skyrius: **Aprėptis**, **Posėdžiai**, **Žmonės** ir
+**Būklės pokyčiai**. Skyrių juosta lieka ekrano viršuje slenkant, rodo, kuriame skyriuje esi, ir
+leidžia peršokti į kitą; telefone skyrius renkamas iš sąrašo. Nuoroda su skyriaus pavadinimu
+(pvz., `#posedziai`) atveria puslapį tame skyriuje.
+
+Nuslinkus žemiau filtrų juostoje matyti, kokia kadencija, semestras, padaliniai ir tipai rodomi.
+**Keisti filtrus** vėl atveria filtrus (telefone – apatiniame lange); pakeitus filtrą puslapis lieka
+toje pačioje vietoje. Kai filtras nesiaurina, pažymėti visi padaliniai ir tipai: nuėmus varnelę
+rezultatai susiaurinami, o **Žymėti visus** grąžina visus.
+
+</ChangelogNote>
+
+<ChangelogNote date="2026-12-07" title="Statistikos skyrių įkėlimas">
+
+Suvestinė įkeliama atvėrus puslapį. **Aprėpties**, **Posėdžių** ir **Būklės pokyčių**
+grafikai įkeliami priartėjus prie skyriaus. Jei skyriaus duomenų nepavyksta įkelti, spausk **Bandyti dar kartą**.
+
+</ChangelogNote>
+
+<ChangelogNote date="2026-12-07" title="Aiškesni statistikos grafikai">
+
+Grafiko vaizdas renkamas jungikliu jo antraštėje, pvz., **Suvestinė · Pagal tipą · Pagal padalinį**.
+Punktyrinė linija **Fiksavimo savalaikiškumo** ir **Atstovų aktyvumo** grafikuose rodo visų tau
+matomų padalinių vidurkį, net kai filtre pasirinkti tik keli, o didelis skaičius antraštėje – pasirinktų
+padalinių rodiklį.
+
+</ChangelogNote>
+
+Balsų suvestinė ir „Excel“ eksportas neapima privačių darbotvarkės klausimų.
+Jei posėdžio darbotvarkėje yra privatus klausimas, posėdis įtraukiamas į bendrą skaičių,
+o jo užpildymo būsena grafike žymima **Būsena nerodoma**.
 
 ### Būklės pokyčiai {#busenos-pokyciai}
 
-Grafikas rodo, kiek institucijų kiekvieną dieną buvo kiekvienos būsenos per pastarąsias **30, 90
+Skiltyje **ViSAK → Statistika** grafikas rodo, kiek institucijų kiekvieną dieną buvo kiekvienos būsenos per pastarąsias **30, 90
 arba 180 dienų** (numatytoji – 90).
 
-**Posėdis skaičiuojamas tik nuo jo įvedimo.** Vėliau užregistruotas posėdis nepadengia ankstesnių dienų. Perkėlimai, ištrinti pranešimai apie veiklą ir ankstesni institucijų nustatymai ne visada atkuriami, todėl atkurtos dienos turi paaiškinimą grafiko užuominoje. Būsenų plotai rodomi švelnesnėmis nepermatomomis spalvomis; palyginimo kadencijos pabaigos užrašui palikta vietos virš jų.
+**Posėdis skaičiuojamas tik nuo jo įvedimo.** Vėliau užregistruotas posėdis nepadengia ankstesnių dienų. Perkėlimai, ištrinti pranešimai apie veiklą ir ankstesni institucijų nustatymai ne visada atkuriami, todėl atkurtos dienos turi paaiškinimą grafiko užuominoje.
 
-Po plotu rodoma siaurų vienodo pločio stulpelių pokyčių juosta: grupavimas priklauso nuo laikotarpio ir grafiko pločio. Platesniame 90 dienų vaizde galima matyti atskirų dienų stulpelius; siauresniame vaizde kelios dienos sujungiamos, kad stulpeliai nesusiliestų. Paskutinis nepilnas intervalas lieka tokio pat pločio. Žalios juostelės virš vidurio linijos – kiek institucijų išėjo iš dėmesio sąrašo, raudonos po ja – kiek pateko į jį. Užvedus, palietus arba pasirinkus dieną klaviatūros rodyklėmis matyti tos dienos būsenų skaičiai, bendras institucijų skaičius ir pasirinkto intervalo pokyčių suma su jo pradžios bei pabaigos datomis. Punktyras žymi palyginimo kadencijos pabaigą, jei ji patenka į grafiko laikotarpį. Paaiškinimas rodomas virš puslapio turinio ir lieka ekrano ribose.
+Juosta po grafiku rodo, kiek institucijų pateko į **Reikia dėmesio** ir kiek iš jo išėjo.
+Užvesk, paliesk arba pasirink dieną klaviatūros rodyklėmis, kad matytum tos dienos būsenas ir
+pasirinkto intervalo pokyčius. Punktyras žymi palyginimo kadencijos pabaigą.
 
-Praėjusios dienos išsaugomos kiekvienam padaliniui atskirai. Jei bent vieno pasirinkto padalinio dienos trūksta, grafike paliekamas tarpas ir paleidžiamas atkūrimas. Dalinis skaičius nerodomas kaip visų padalinių rezultatas. Šiandienos būsena skaičiuojama gyvai; įprastas pakartotinis istorijos pildymas jau išsaugotų dienų nekeičia.
+Praėjusios dienos išsaugomos kiekvienam padaliniui atskirai. Jei bent vieno pasirinkto padalinio dienos trūksta, grafike paliekamas tarpas ir paleidžiamas atkūrimas. Dalinis skaičius nerodomas kaip visų padalinių rezultatas. Pasirinkus konkrečius tipus ankstesnės dienos atkuriamos iš išlikusių įrašų pagal dabartinius institucijų tipus. Šiandienos būsena skaičiuojama gyvai; įprastas pakartotinis istorijos pildymas jau išsaugotų dienų nekeičia.
 
 **Pranešimo laikotarpis baigėsi** turi atskirą grafiko dalį: šios institucijos neįtraukiamos nei į
 tvarkingų institucijų skaičių, nei į **Reikia dėmesio**. Laikotarpis skaičiuojamas pagal
 [bendras būklės taisykles](/visak/apzvalga#busenos).
 
-### Atstovai {#atstovai}
+### Atstovų aktyvumas {#aktyvumas}
 
-Po posėdžių laiko juosta rodoma, kiek pasirinktų padalinių atstovų buvo aktyvūs per 30 dienų, ir
-nuoroda į [Atstovų](/visak/atstovai) puslapį su tais pačiais padaliniais. Ten rasi atstovus, kuriems
-reikia dėmesio, jų aktyvumą ir [atstovavimo rodiklius](/visak/atstovai#atstovavimo-rodikliai).
+<span id="atstovai"></span>
+
+Šalia **Reikia dėmesio** esanti juosta rodo, kada dabartiniai atstovai paskutinį kartą naudojosi Mano VU SA. Grupės apima prisijungusius per 7 dienas, per 8–30 dienų, seniau ir dar nė karto neprisijungusius. Atstovas, einantis pareigas keliose pasirinktose institucijose, skaičiuojamas vieną kartą.
+
+<DocScreenshot name="visak-atstovu-aktyvumas" alt="Atstovų aktyvumo juosta ir keturios prisijungimo grupės" />
 
 ### Posėdžių laiko juosta
 
-Laiko juosta rodoma didesniame ekrane, o telefone siūloma nuoroda į posėdžių sąrašą. Jos aukštis
-prisitaiko prie rodomų eilučių (ir viso ekrano rodinyje), o slinkti galima nuo anksčiausios
-kadencijos ar posėdžio iki vėliausios kadencijos ar posėdžio (paliekant bent metus į priekį
-būsimiems posėdžiams). Narių istorija įkeliama visoms pasirinktų padalinių institucijoms vienu
-kartu. Keičiant matomą datų intervalą įkeliami dar neparsiųsti posėdžiai, pirmiausia arčiausiai
-ekrano vidurio.
+Laiko juosta rodoma didesniame ekrane, o telefone siūloma nuoroda į posėdžių sąrašą.
 
 Laiko juostos padaliniai pasirenkami mygtuku **Rodoma** šalia filtrų. Kai puslapio viršuje pakeičiamas
 rodiklių padalinių pasirinkimas, laiko juosta pradeda rodyti tuos pačius padalinius, taip pat ir kitą
@@ -172,22 +193,19 @@ Laiko juostos įrankių juostoje:
   klausimo ar balsavimo pakeitimas arba pranešimas apie veiklą. Institucijos be tokios datos rodomos
   gale. Tvarka galioja kiekvienoje grupėje. Data šalia institucijos pavadinimo rodo tai, pagal ką
   rikiuojama; rikiuojant pagal pavadinimą – vėliausią iš artimiausio ar paskutinio posėdžio ir
-  pranešimo „Posėdžio nebuvo“ pabaigos. Užvedus ant datos matyti, kas tai per data.
+  pranešimo „Posėdžio nebuvo“ pabaigos.
 - **Grupuoti** sudeda institucijas **pagal padalinius**, **pagal institucijų tipus**, **pagal
   artimiausią posėdį** arba palieka vienu sąrašu. Institucija, turinti kelis tipus, rodoma prie
   kiekvieno, o institucijos be tipo – sąrašo gale, skiltyje **Be tipo**. Grupuojant pagal artimiausią
   posėdį skiltys eina laiko tvarka: **Šią savaitę**, **Kitą savaitę**, **Šį mėnesį**, **Vėliau**,
-  tada **Praėjusi veikla** (suplanuoto posėdžio nėra, bet yra ankstesnių posėdžių ar pranešimų) ir
-  **Nėra informacijos**.
-- **Legenda** (ⓘ šalia institucijų skaičiaus) paaiškina spalvas ir žymėjimus. Laiko juostą galima
-  atidaryti per visą ekraną, o institucijų stulpelio plotį keisti tempiant jo kraštą.
+  tada **Praėjusi veikla** ir **Nėra informacijos**.
+- **Legenda** (ⓘ) paaiškina spalvas ir žymėjimus; laiko juostą galima atidaryti per visą ekraną.
 
 **Užklausos atstovams.** Tie, kurie gali [klausti atstovų](/visak/institucijos#paklausti), mato
-visas dar neatsakytas užklausas, o atstovai – tik jiems išsiųstas. Tokios institucijos pavadinimas
-pažymėtas mėlynu laiško ženklu. Užklausa **Ar vyko posėdis?** rodoma institucijos eilutėje kaip
-mėlyna punktyrinė juosta per klausiamą laikotarpį su laiško ženklu viduryje; užvedus ant ženklo
-matyti, kada užklausa išsiųsta, iki kada galioja ir kiek gavėjų. Užklausa **Papildyk posėdžių
-įrašus** pažymi pačius neužpildytus to laikotarpio posėdžius mėlyna spalva ir laiško ženklu.
+visas dar neatsakytas užklausas, o atstovai – tik jiems išsiųstas. Tokia institucija pažymėta
+mėlynu laiško ženklu: **Ar vyko posėdis?** rodoma kaip mėlyna punktyrinė juosta per klausiamą
+laikotarpį, o **Papildyk posėdžių įrašus** pažymi neužpildytus posėdžius. Pasirinkus ženklą matyti
+išsiuntimo data, galiojimas ir gavėjų skaičius.
 
 <ChangelogNote date="2026-10-18" title="Grupavimas pagal tipus ir užklausos laiko juostoje">
 
@@ -195,6 +213,24 @@ Laiko juostą galima grupuoti pagal institucijų tipus, ji seka rodiklių padali
 neatsakytas užklausas atstovams ir greičiau kraunasi atitolinus vaizdą. Išsamios eilutės pašalintos.
 
 </ChangelogNote>
+
+### Atstovavimo rodikliai {#atstovavimo-rodikliai}
+
+Rodomi trys pasirinktų padalinių rodikliai:
+
+| Rodiklis | Kas skaičiuojama |
+|---|---|
+| Posėdis užfiksuotas per 7 d. | Jau įvykusių, sistemoje užregistruotų posėdžių dalis, kurių įrašas sukurtas iki posėdžio arba per 7 dienas po jo pradžios. Darbotvarkės užpildymas šiuo rodikliu nematuojamas. Neužregistruotų posėdžių sistema nežino. |
+| Užpildyti darbotvarkės klausimai | Nurodytas klausimo tipas; balsavimo klausimui užpildytas pagrindinis balsavimas, o jei jo nėra – visi balsavimai. VU valdymo organuose taip pat būtinas studentų atstovo balsas ir naudos studentams įvertinimas. Nebalsuojamiems klausimams balsų nereikia. |
+| Įvykdytos užduotys | Laikotarpiu sukurtų institucijos ar posėdžio užduočių dalis, kurios dabar įvykdytos. Asmeninės ir rezervacijų užduotys neįtraukiamos. |
+
+**Dabartinė kadencija** matuojama nuo bendros organizacijos kadencijos pradžios iki šiandien. **Palyginimo kadencija** matuojama visa, nuo pradžios iki pabaigos imtinai. Lentelės antraštėse pateikiami trumpi kadencijų metai (pvz., „2026–27“), o tikslios datos ir skaičiavimo taisyklės – išskleidus **Kaip skaičiuojama**. Prie procentų pateikiami skaitiklis ir vardiklis. Bendri kelių padalinių procentai skaičiuojami iš unikalių įrašų, ne vidurkinant padalinių procentus.
+
+Numatytoji palyginimo kadencija – ankstesnė baigta bendra kadencija. Sistemos nustatymus tvarkantis administratorius ją gali pakeisti [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas). Institucijų kadencijų išimtys šio bendro palyginimo nekeičia. Jei kadencijos nėra arba pasirinkta kadencija pašalinta, palyginimas neparenkamas tyliai; rodoma trūkstamo laikotarpio žinutė. Kai nėra ką skaičiuoti, procento vietoje rodoma „—“.
+
+Tai **retrospektyvus** skaičiavimas pagal dabar išlikusius įrašus, ne tiksli anksčiau matyto ekrano kopija. Vėliau įvestas posėdis įtraukiamas į jo datos kadenciją; vėliau užpildytas darbotvarkės klausimas ar atlikta užduotis gali pakeisti ankstesnės kadencijos skaičius. Dabartinė kadencija dar nesibaigusi, todėl jos imtis ir metų dalis skiriasi nuo visos palyginimo kadencijos.
+
+<DocScreenshot name="visak-atstovu-rodikliai" alt="Pasirinktų padalinių dabartinės ir palyginimo kadencijų rodikliai" />
 
 ## Kas ką gali {#teises}
 
@@ -211,33 +247,3 @@ Puslapį atidaryti gali **kiekvienas** prisijungęs narys.
 Laiko juosta atsidaro su tais pačiais padaliniais, kurių rodikliai rodomi. Kas rodiklių nemato, tam
 laiko juosta pirmą kartą atsidaro su jo institucijų padaliniais, o vėliau – su paskutiniu
 pasirinkimu.
-
-## Techninė informacija {#technine-informacija}
-
-- Būklės istorija – `InstitutionStatusReplayService` atkuria kiekvienos dienos būsenas pagal tuo metu
-  jau įvestus įrašus (posėdis skaičiuojamas nuo `created_at` iki `deleted_at`, pranešimas apie veiklą –
-  nuo `created_at`), o klasifikuoja `InstitutionActivityStatusService::classify`. Uždarytas dienas
-  kasnakt į `institution_status_snapshots` (po eilutę padaliniui ir dienai) įrašo
-  `metrics:reps:snapshot`; `--from=YYYY-MM-DD` užpildo trūkstamas dienas ir pažymi jas kaip
-  atkurtas; `--repair-reconstructed` taiso tik atkurtas eilutes. Istorijos užklausa skaito pilnas išsaugotas dienas, trūkstamas perduoda foninei užduočiai, o šiandieną skaičiuoja gyvai.
-- Skaičiuojamas institucijas parenka `RepStatisticsScope::institutions()` (tipų išimtys ir `RepMetricSettings::counted_institution_scopes`, SQL filtras `InstitutionScopeResolver::constrainToScopes()`); laiko juosta šio filtro netaiko, eilutės pažymimos `in_summary`.
-- Puslapis – `AtstovavimasDashboardController::padaliniai` (`statsTenants`, `ganttTenants`,
-  `defaultGanttTenantIds`, `timelineBounds`, `canViewTenantTasks`). Slenkamą datų rėžį skaičiuoja
-  ir talpykloje laiko `GanttTimelineBounds` (atnaujinama pasikeitus posėdžiams ar kadencijoms).
-  Duomenys kraunami per
-  `/api/v1/admin/visak/{timeline,timeline/history,gantt,gantt/members,meetings,activity-requests}`
-  (`AtstovavimasApiController`). Posėdžiai kraunami ne didesnėmis kaip 6 mėn. dalimis
-  (`useTenantMeetings`); serveris priima iki 24 mėn.
-- Užklausos atstovams – `GetOpenActivityRequestSpans`: atviros (`InstitutionActivityRequest::open()`)
-  užklausos, sutrauktos į vieną laikotarpį institucijai ir užklausos rūšiai. Visas mato tas, kas
-  praeina `InstitutionCheckInPolicy::askAboutActivity` (`ResolveAskableInstitutions`), kiti – tik
-  savo. Atsakymas nekešuojamas.
-- Rodiklių padaliniai – `AtstovavimasSettings::getVisibleTenantIds`: super administratorius arba
-  `institutions.read.*` – visi, `institutions.read.padalinys` – savo. Rodiklių užklausos kitiems
-  padaliniams grąžina 403. Užduočių skaičius – `tasks.read.padalinys`.
-- Laiko juostos prieiga – `AtstovavimasDashboardService::ganttInstitutionAccess` (`full`, `public`,
-  `restricted`). Viešos institucijos – `MeetingSettings` viešų posėdžių tipai. Rodikliai neįtraukia
-  `MeetingSettings` išskirtų institucijų tipų.
-- Talpykla: laiko juosta ir posėdžiai – 10 min., būklės istorija – 1 val., `refresh=1` ją aplenkia.
-  Raktas sudaromas iš prieigos žemėlapio, todėl pilni duomenys neatiduodami tam, kas mato tik
-  viešus.

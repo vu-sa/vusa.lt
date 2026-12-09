@@ -35,6 +35,5 @@ const props = defineProps<{
 
 const status = computed(() =>
   reservationResourceStatuses[(props.state ?? 'created') as ReservationResourceStatus]
-  ?? reservationResourceStatuses.created,
-);
+  ?? reservationResourceStatuses.created);
 </script>

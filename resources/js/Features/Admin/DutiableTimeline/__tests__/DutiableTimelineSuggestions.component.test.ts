@@ -137,7 +137,9 @@ describe('DutiableTimelineSuggestions', () => {
 
   it('explains why derived term dates need attention', () => {
     const wrapper = mountPanel([{
-      code: 'ex_officio_drift', severity: 'warning', row_ids: ['row-1'],
+      code: 'ex_officio_drift',
+      severity: 'warning',
+      row_ids: ['row-1'],
     }]);
 
     expect(wrapper.text()).toContain('dutiables.timeline.diagnostics.detail.ex_officio_drift');

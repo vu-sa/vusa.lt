@@ -11,12 +11,25 @@ export const at = (offset: number) => new Date(Date.now() + offset * DAY).toISOS
 export const dayAt = (offset: number) => at(offset).slice(0, 10);
 
 const NAMES = [
-  'Jonas Jonaitis', 'Ona Onaitė', 'Petras Petraitis', 'Austėja Kazlauskaitė', 'Matas Stankevičius', 'Gabija Žukauskienė',
-  'Lukas Butkus', 'Emilija Paulauskaitė', 'Dominykas Urbonavičius', 'Ugnė Kavaliauskaitė', 'Nojus Navickas', 'Kamilė Ramanauskaitė',
+  'Jonas Jonaitis',
+  'Ona Onaitė',
+  'Petras Petraitis',
+  'Austėja Kazlauskaitė',
+  'Matas Stankevičius',
+  'Gabija Žukauskienė',
+  'Lukas Butkus',
+  'Emilija Paulauskaitė',
+  'Dominykas Urbonavičius',
+  'Ugnė Kavaliauskaitė',
+  'Nojus Navickas',
+  'Kamilė Ramanauskaitė',
 ];
 
 export const people = (count: number): InstitutionUser[] => NAMES.slice(0, count).map((name, index) => ({
-  id: `user-${index}`, name, profile_photo_path: null, profile_photo_focal_point: null,
+  id: `user-${index}`,
+  name,
+  profile_photo_path: null,
+  profile_photo_focal_point: null,
 }));
 
 /** A holder as a duty lists them: the person and their term. */
@@ -27,8 +40,18 @@ const holders = (count: number, from = 0): InstitutionPageDuty['current_users'] 
 }));
 
 export const duty = (order: number, name: string, places: number | null, held: number, from = 0): InstitutionPageDuty => ({
-  id: `duty-${order}`, name, description: null, institution_id: 'institution-1', order, email: order === 1 ? 'pirmininkas@vusa.lt' : null,
-  contacts_grouping: 'none', places_to_occupy: places, is_active: true, created_at: at(-400), updated_at: at(-30), deleted_at: null,
+  id: `duty-${order}`,
+  name,
+  description: null,
+  institution_id: 'institution-1',
+  order,
+  email: order === 1 ? 'pirmininkas@vusa.lt' : null,
+  contacts_grouping: 'none',
+  places_to_occupy: places,
+  is_active: true,
+  created_at: at(-400),
+  updated_at: at(-30),
+  deleted_at: null,
   current_users: holders(held, from),
 });
 
@@ -41,9 +64,25 @@ export const duties: InstitutionPageDuty[] = [
 ];
 
 const task = (id: string, name: string, overrides: Partial<TaskRow>, taskable: NonNullable<TaskRow['taskable']>): TaskRow => ({
-  id, name, description: null, due_date: at(5), completed_at: null, cancelled_at: null, created_at: at(-10), updated_at: at(-2),
-  action_type: ActionType.Manual, metadata: null, progress: null, is_overdue: false, can_be_manually_completed: true, can_update: true,
-  icon: 'task', color: 'neutral', taskable, taskable_type: taskable.type, taskable_id: String(taskable.id),
+  id,
+  name,
+  description: null,
+  due_date: at(5),
+  completed_at: null,
+  cancelled_at: null,
+  created_at: at(-10),
+  updated_at: at(-2),
+  action_type: ActionType.Manual,
+  metadata: null,
+  progress: null,
+  is_overdue: false,
+  can_be_manually_completed: true,
+  can_update: true,
+  icon: 'task',
+  color: 'neutral',
+  taskable,
+  taskable_type: taskable.type,
+  taskable_id: String(taskable.id),
   users: people(2).map(({ id, name: userName, profile_photo_path }) => ({ id, name: userName, profile_photo_path })),
   ...overrides,
 });
@@ -53,15 +92,33 @@ export const tasksOf = (taskable: NonNullable<TaskRow['taskable']>): TaskRow[] =
   task('task-1', 'Suderinti atstovų poziciją', { due_date: at(3), description: 'Aptarti su kuratoriais iki posėdžio.' }, taskable),
   task('task-2', 'Įkelti protokolą', { due_date: at(-6), is_overdue: true }, taskable),
   task('task-3', 'Užpildyti darbotvarkę', {
-    action_type: ActionType.AgendaCompletion, can_be_manually_completed: false, progress: { current: 2, total: 5, percentage: 40 },
+    action_type: ActionType.AgendaCompletion,
+    can_be_manually_completed: false,
+    progress: { current: 2, total: 5, percentage: 40 },
   }, taskable),
   task('task-4', 'Pranešti nariams apie posėdį', { completed_at: at(-1) }, taskable),
 ];
 
 const file = (id: number, fileable: { type: string; id: string }, name: string, type: string, overrides: Partial<MeetingFile> = {}): MeetingFile => ({
-  id: `file-${id}`, fileable_type: fileable.type, fileable_id: fileable.id, sharepoint_id: `sp-${id}`, sharepoint_path: `/Failai/${name}`, name, file_type: type,
-  mime_type: 'application/pdf', size_bytes: 248_000, file_date: dayAt(-3), description: null, public_link: null, public_link_expires_at: null,
-  last_synced_at: at(0), deleted_externally_at: null, created_at: at(-3), updated_at: at(-3), formatted_size: '248 KB', ...overrides,
+  id: `file-${id}`,
+  fileable_type: fileable.type,
+  fileable_id: fileable.id,
+  sharepoint_id: `sp-${id}`,
+  sharepoint_path: `/Failai/${name}`,
+  name,
+  file_type: type,
+  mime_type: 'application/pdf',
+  size_bytes: 248_000,
+  file_date: dayAt(-3),
+  description: null,
+  public_link: null,
+  public_link_expires_at: null,
+  last_synced_at: at(0),
+  deleted_externally_at: null,
+  created_at: at(-3),
+  updated_at: at(-3),
+  formatted_size: '248 KB',
+  ...overrides,
 });
 
 export const filesOf = (fileable: { type: string; id: string }): MeetingFile[] => [

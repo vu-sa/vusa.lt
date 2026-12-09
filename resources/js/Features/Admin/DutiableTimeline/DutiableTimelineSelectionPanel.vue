@@ -456,7 +456,9 @@ const yesterday = computed(() => {
 
 /** A derived row's dates are mirrored from its source and are never editable here. */
 const mergePreview = useApiMutation<{ fingerprint: string; derived: { id: string; duty_name: string; start_date: string; end_date: string | null }[] }>(
-  route('dutiables.timeline.mergePreview'), 'POST', computed(() => ({ row_ids: props.selectedRows.map(row => row.id) })),
+  route('dutiables.timeline.mergePreview'),
+  'POST',
+  computed(() => ({ row_ids: props.selectedRows.map(row => row.id) })),
 );
 const reviewGuard = useAccessChangeGuard();
 const reviewSpotlight = useFeatureSpotlight('ex-officio-review-v1');
@@ -465,7 +467,8 @@ const reviewChoices = computed(() => [
     ? []
     : [{ id: 'manual', label: $t('dutiables.timeline.review.keep'), description: $t('dutiables.timeline.review.keep_description') }]),
   ...(props.row?.review_sources ?? []).map(source => ({
-    id: source.id, label: $t('dutiables.timeline.review.convert', { duty: source.name }),
+    id: source.id,
+    label: $t('dutiables.timeline.review.convert', { duty: source.name }),
     description: $t('dutiables.timeline.review.convert_description', { start: source.start_date, end: source.end_date ?? '∞' }),
   })),
 ]);

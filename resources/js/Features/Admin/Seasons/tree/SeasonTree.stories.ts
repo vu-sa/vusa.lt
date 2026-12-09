@@ -158,8 +158,24 @@ const HangingPlayground = defineComponent({
     };
 
     return {
-      stage, tree, ornament, othersOrnaments, kind, color, inspected, pinned, shown, physics,
-      inspect, select, toggleHeart, onStageClick, visibility, card, own, STRING_LENGTH,
+      stage,
+      tree,
+      ornament,
+      othersOrnaments,
+      kind,
+      color,
+      inspected,
+      pinned,
+      shown,
+      physics,
+      inspect,
+      select,
+      toggleHeart,
+      onStageClick,
+      visibility,
+      card,
+      own,
+      STRING_LENGTH,
     };
   },
   template: `

@@ -8,7 +8,9 @@ const catalog: PermissionCatalog = {
   areas: ['atstovavimas', 'organizacija'],
   resources: [
     {
-      key: 'meetings', model: 'meeting', area: 'atstovavimas',
+      key: 'meetings',
+      model: 'meeting',
+      area: 'atstovavimas',
       abilities: { read: ['padalinys', '*'], update: ['own', 'padalinys', '*'], delete: ['own', 'padalinys', '*'] },
       baselineLabels: null,
       baseline: 'Posėdžius tavo pareigų laikotarpiu gali redaguoti.',
@@ -31,7 +33,8 @@ describe('PermissionMatrix', () => {
     const wrapper = mountMatrix();
 
     expect(wrapper.findAll('strong').map(element => element.text())).toEqual([
-      'tavo pareigų laikotarpiu', 'tavo pareigų laikotarpiu',
+      'tavo pareigų laikotarpiu',
+      'tavo pareigų laikotarpiu',
     ]);
   });
 
@@ -58,7 +61,10 @@ describe('PermissionMatrix', () => {
     const header = mountMatrix().get('[data-testid="matrix-table"] thead');
 
     expect(header.classes()).toEqual(expect.arrayContaining([
-      'sticky', 'top-[var(--shell-chrome-height,0px)]', 'z-20', 'bg-background',
+      'sticky',
+      'top-[var(--shell-chrome-height,0px)]',
+      'z-20',
+      'bg-background',
     ]));
     expect(header.findAll('th[scope="col"]')).toHaveLength(6);
   });

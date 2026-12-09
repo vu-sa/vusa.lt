@@ -49,8 +49,7 @@ export const useMeetingSearch = (): MeetingSearchController => {
   });
 
   const { searchClient, initializeSearchClient } = usePublicSearchService(baseSearch, 'public_meetings', (client, collection, getLocale) =>
-    new MeetingSearchService(client, collection, getLocale),
-  );
+    new MeetingSearchService(client, collection, getLocale));
 
   const toggleTenant = (tenantShortname: string) => {
     const current = baseSearch.filters.value.tenants;

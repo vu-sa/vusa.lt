@@ -116,14 +116,12 @@ export function useNewsSearch(options: UseNewsSearchOptions = {}) {
     Boolean(query.value.trim())
     || selectedTenants.value.length > 0
     || selectedYears.value.length > 0
-    || selectedTags.value.length > 0,
-  );
+    || selectedTags.value.length > 0);
 
   const activeFilterCount = computed(() =>
     selectedTenants.value.length
     + selectedYears.value.length
-    + selectedTags.value.length,
-  );
+    + selectedTags.value.length);
 
   const toggleTenant = (tenantShortname: string) => {
     selectedTenants.value = FilterUtils.toggleArrayValue(selectedTenants.value, tenantShortname);

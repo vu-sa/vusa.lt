@@ -96,7 +96,8 @@ async function choose(value: string): Promise<void> {
     pending.value = true;
     try {
       const api = useApi<{ deactivation: InstitutionDeactivationSummary }>(
-        route('api.v1.admin.institutions.status', props.recordId), { immediate: false },
+        route('api.v1.admin.institutions.status', props.recordId),
+        { immediate: false },
       );
       await api.execute();
       if (api.isSuccess.value && api.data.value) summary.value = api.data.value.deactivation;
@@ -118,7 +119,9 @@ async function save(active: boolean): Promise<void> {
   try {
     const api = useApiMutation<{ is_active: boolean }>(
       route(`api.v1.admin.${props.entity}.status.update`, props.recordId),
-      'PATCH', { is_active: active }, { showSuccessToast: true },
+      'PATCH',
+      { is_active: active },
+      { showSuccessToast: true },
     );
     await api.execute();
     if (api.isSuccess.value && api.data.value) {

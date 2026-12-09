@@ -132,13 +132,23 @@ const baseActivityStatus: ActivityStatus = {
 };
 
 const manager = (id: string, name: string): Institution['managers'][number] => ({
-  id, name, profile_photo_path: null, profile_photo_focal_point: null,
+  id,
+  name,
+  profile_photo_path: null,
+  profile_photo_focal_point: null,
   pivot: { id: `term-${id}`, start_date: '2026-01-01', end_date: null },
 });
 
 const institutionType = (title: string): Institution['types'][number] => ({
-  id: 1, title, parent_id: null, description: null, slug: null, extra_attributes: null,
-  created_at: null, updated_at: null, deleted_at: null,
+  id: 1,
+  title,
+  parent_id: null,
+  description: null,
+  slug: null,
+  extra_attributes: null,
+  created_at: null,
+  updated_at: null,
+  deleted_at: null,
   pivot: { institution_id: 'inst1', institution_type_id: 1 },
 });
 
@@ -159,8 +169,13 @@ const createWrapper = (props: WrapperProps = {}) => {
         ...overviewFields,
       },
       can: {
-        update: true, delete: true, recordMeeting: true, reportActivity: true,
-        askAboutActivity: false, createProblem: false, manageLinks: false,
+        update: true,
+        delete: true,
+        recordMeeting: true,
+        reportActivity: true,
+        askAboutActivity: false,
+        createProblem: false,
+        manageLinks: false,
         ...can,
       },
       canViewActivityRequests: false,
@@ -515,7 +530,11 @@ describe('ShowInstitution.vue', () => {
     mockRouter.__triggerBefore({ detail: { visit } });
 
     expect(visit.except).toEqual(expect.arrayContaining([
-      'institutionLinks', 'problems', 'files', 'activityRequests', 'assignmentTerms',
+      'institutionLinks',
+      'problems',
+      'files',
+      'activityRequests',
+      'assignmentTerms',
     ]));
     expect(visit.except).not.toContain('duties');
     expect(visit.except).not.toContain('meetings');
@@ -555,7 +574,8 @@ describe('ShowInstitution.vue', () => {
     await wrapper.vm.$nextTick();
 
     expect(wrapper.findComponent({ name: 'AssignDutyUserSheet' }).props()).toMatchObject({
-      existingTerms: terms, delegatedSeatTenants,
+      existingTerms: terms,
+      delegatedSeatTenants,
     });
   });
 
@@ -570,12 +590,23 @@ describe('ShowInstitution.vue', () => {
     expect(router.reload).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ only: ['assignmentTerms'] }));
 
     const term: NonNullable<PageProps['assignmentTerms']>[number] = {
-      id: user.pivot.id, duty_id: duty.id, dutiable_id: user.id, dutiable_type: 'user',
-      via_dutiable_id: 'source-term', tenant_id: 1, start_date: '2026-01-01', end_date: null,
-      additional_photo: null, additional_photo_focal_point: null, additional_email: 'term@example.test',
-      use_original_duty_name: true, description: { lt: 'Aprašymas', en: 'Description' },
-      study_program_id: null, study_program_note: null,
-      created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',
+      id: user.pivot.id,
+      duty_id: duty.id,
+      dutiable_id: user.id,
+      dutiable_type: 'user',
+      via_dutiable_id: 'source-term',
+      tenant_id: 1,
+      start_date: '2026-01-01',
+      end_date: null,
+      additional_photo: null,
+      additional_photo_focal_point: null,
+      additional_email: 'term@example.test',
+      use_original_duty_name: true,
+      description: { lt: 'Aprašymas', en: 'Description' },
+      study_program_id: null,
+      study_program_note: null,
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
     };
     await wrapper.setProps({ assignmentTerms: [term] });
     vi.mocked(router.reload).mock.calls[0]?.[0]?.onSuccess?.(createMockPage());
@@ -586,7 +617,8 @@ describe('ShowInstitution.vue', () => {
 
   it('selects a deep-linked tab so its visibility loader can load it', () => {
     vi.mocked(usePage).mockReturnValue({
-      ...createMockPage(), url: '/mano/institutions/inst1?tab=files',
+      ...createMockPage(),
+      url: '/mano/institutions/inst1?tab=files',
     });
 
     const wrapper = createWrapper();
@@ -598,7 +630,8 @@ describe('ShowInstitution.vue', () => {
 
   it('ignores a deep link to a tab the reader cannot access', () => {
     vi.mocked(usePage).mockReturnValue({
-      ...createMockPage(), url: '/mano/institutions/inst1?tab=files',
+      ...createMockPage(),
+      url: '/mano/institutions/inst1?tab=files',
     });
 
     const wrapper = createWrapper({ readOnly: true });

@@ -14,7 +14,8 @@ describe('ModelTimestamps', () => {
     expect(wrapper.text()).toContain('2026-10-01 13:15');
     expect(wrapper.text()).toContain('2026-10-27 16:30');
     expect(wrapper.findAll('time').map(time => time.attributes('datetime'))).toEqual([
-      '2026-10-01T10:15:00Z', '2026-10-27T14:30:00Z',
+      '2026-10-01T10:15:00Z',
+      '2026-10-27T14:30:00Z',
     ]);
   });
 

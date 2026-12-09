@@ -24,8 +24,7 @@ export function useAtstovavimasData(
     ]
       .filter((institution): institution is AtstovavimasInstitution => institution !== null && institution !== undefined)
       .filter((institution: AtstovavimasInstitution, index: number, self: AtstovavimasInstitution[]) =>
-        index === self.findIndex((t: AtstovavimasInstitution) => t && institution && t.id === institution.id),
-      );
+        index === self.findIndex((t: AtstovavimasInstitution) => t && institution && t.id === institution.id));
   });
 
   const userGaps = computed<AtstovavimasGap[]>(() => extractCheckInGaps(institutions.value));

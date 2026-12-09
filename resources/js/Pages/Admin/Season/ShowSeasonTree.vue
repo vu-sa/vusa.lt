@@ -21,6 +21,7 @@
         :me-id="me.id"
         :can-moderate
         :carrying
+        :turnable="turnTree"
         :draft="tree.draft"
         :poke="tree.pokes.value"
         :focus
@@ -58,11 +59,14 @@
         class="absolute bottom-3 left-3 z-10 max-w-[calc(50%-2.75rem)] flex-wrap md:max-w-xs"
         @choose="sky.choose"
       />
-      <TreeCountdown
-        v-if="!locked && locksAt"
-        :locks-at
-        class="absolute right-3 bottom-3 z-10 max-w-[calc(50%-2.75rem)] flex-wrap justify-end text-right md:right-[calc(var(--tree-side-space)+0.75rem)] md:max-w-xs"
-      />
+      <div class="absolute right-3 bottom-3 z-10 flex max-w-[calc(50%-2.75rem)] flex-col items-end gap-1.5 text-right md:right-[calc(var(--tree-side-space)+0.75rem)] md:max-w-xs">
+        <!-- Only a mouse ever turns the tree, so a phone has nothing to switch. -->
+        <label class="hidden cursor-pointer items-center gap-1.5 text-xs text-muted-foreground pointer-fine:inline-flex" data-slot="tree-turn-toggle">
+          <Checkbox v-model="turnTree" class="size-3.5" />
+          {{ $t('season.tree.turn_toggle') }}
+        </label>
+        <TreeCountdown v-if="!locked && locksAt" :locks-at class="flex-wrap justify-end" />
+      </div>
     </main>
 
     <aside class="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto border-t border-foreground/20 p-3 md:absolute md:inset-y-6 md:right-10 md:w-(--tree-panel-width) md:border-t-0 md:p-0">
@@ -108,10 +112,11 @@
 
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { useIntervalFn } from '@vueuse/core';
+import { useIntervalFn, useLocalStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, provide, ref, useTemplateRef } from 'vue';
 
+import { Checkbox } from '@/Components/ui/checkbox';
 import type { SeasonTreeProps } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
 import { useSeasonTree } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
 import AdventLauncher from '@/Features/Admin/Seasons/tree/calendar/AdventLauncher.vue';
@@ -146,6 +151,8 @@ const liveSeason = computed(() => Boolean(tree.advent.value));
 const sky = useSeasonWeather(() => liveSeason.value && props.weather === undefined);
 const weather = computed(() => (props.weather === undefined ? sky.weather.value : props.weather));
 const carrying = ref(false);
+/** Remembered per browser. */
+const turnTree = useLocalStorage('season-tree-turn', true);
 const panel = useTemplateRef<InstanceType<typeof TreePanel>>('panel');
 const now = ref(Date.now());
 useIntervalFn(() => {

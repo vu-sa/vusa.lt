@@ -103,6 +103,7 @@ return [
         'zoom_in' => 'Priartinti',
         'zoom_out' => 'Nutolinti',
         'zoom_reset' => 'Rodyti visą eglutę',
+        'turn_toggle' => 'Sukti eglutę paskui pelę',
         'keyboard_hint' => 'Eglutė. Rodyklėmis perkelk žaisliuką, Enter – pakabink, Esc – atšauk.',
         'placement_inside' => 'Ant eglutės – galima kabinti',
         'placement_outside' => 'Už eglutės ribų',

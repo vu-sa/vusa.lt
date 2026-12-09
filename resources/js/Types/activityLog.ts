@@ -5,17 +5,17 @@
 
 export type ActivityEvent = 'created' | 'updated' | 'deleted' | 'restored' | 'relation_updated' | 'content_reordered';
 
-export type ActivityChangeType
-  = | 'text'
-    | 'diff'
-    | 'rich'
-    | 'date'
-    | 'datetime'
-    | 'boolean'
-    | 'enum'
-    | 'relation'
-    | 'json'
-    | 'translatable';
+export type ActivityChangeType =
+  | 'text'
+  | 'diff'
+  | 'rich'
+  | 'date'
+  | 'datetime'
+  | 'boolean'
+  | 'enum'
+  | 'relation'
+  | 'json'
+  | 'translatable';
 
 export interface ActivityCauser {
   id: string;

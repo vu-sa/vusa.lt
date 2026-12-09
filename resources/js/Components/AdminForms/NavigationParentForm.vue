@@ -75,8 +75,7 @@ if (!form.extra_attributes) {
 const isCreate = computed(() => !form.id);
 
 const barTitle = computed(() =>
-  isCreate.value ? $t('navigation.builder.add_root') : (props.navigation.name?.trim() || $t('navigation.title')),
-);
+  isCreate.value ? $t('navigation.builder.add_root') : (props.navigation.name?.trim() || $t('navigation.title')));
 
 defineExpose({
   form,

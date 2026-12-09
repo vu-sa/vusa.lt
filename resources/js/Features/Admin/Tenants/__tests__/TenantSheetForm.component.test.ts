@@ -12,17 +12,26 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('laravel-vue-i18n', () => import('@/mocks/i18n'));
 
 const institution: TenantInstitution = {
-  id: '01INSTITUTION', name: 'Padalinio taryba', is_active: false,
+  id: '01INSTITUTION',
+  name: 'Padalinio taryba',
+  is_active: false,
   tenant: { id: 7, shortname: 'VU SA MIF' },
 };
 const tenant: TenantInput & { primary_institution: TenantInstitution | null } = {
-  id: 7, fullname: 'VU SA MIF', shortname: 'VU SA MIF', type: 'padalinys',
-  alias: 'mif', shortname_vu: 'MIF', primary_institution_id: institution.id,
-  primary_institution: institution, goals_enabled: true,
+  id: 7,
+  fullname: 'VU SA MIF',
+  shortname: 'VU SA MIF',
+  type: 'padalinys',
+  alias: 'mif',
+  shortname_vu: 'MIF',
+  primary_institution_id: institution.id,
+  primary_institution: institution,
+  goals_enabled: true,
 };
 
 const SheetFormStub = {
-  props: ['open', 'title'], emits: ['submit', 'cancel', 'update:open'],
+  props: ['open', 'title'],
+  emits: ['submit', 'cancel', 'update:open'],
   template: `<form v-if="open" @submit.prevent="$emit('submit')"><h1>{{ title }}</h1><slot name="body"><slot /></slot><slot name="footer" /><button type="submit" data-testid="submit">save</button></form>`,
 };
 

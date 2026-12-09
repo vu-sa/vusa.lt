@@ -107,22 +107,20 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
       field: facet.field,
       label: facet.label,
       type: 'checkbox',
+      single: facet.single,
       values: facet.values.map(value => ({
         ...value,
         count: facetCounts.value?.[facet.field]?.[value.value],
         isSelected: selectedValues(facet.field).includes(value.value),
       })),
-    })),
-  );
+    })));
 
   const chips = computed<CollectionChip[]>(() =>
     facetDefinitions.value.flatMap(facet =>
       selectedValues(facet.field).map(value => ({
         id: `${facet.field}:${value}`,
         label: `${facet.label}: ${facet.values.find(candidate => candidate.value === value)?.label ?? value}`,
-      })),
-    ),
-  );
+      }))));
   const activeFilterCount = computed(() => chips.value.length);
 
   function setFilter(field: string, value: unknown): void {

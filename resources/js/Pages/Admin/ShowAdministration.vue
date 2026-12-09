@@ -84,8 +84,7 @@ const filteredWorkspaces = computed(() =>
       description: workspace.description,
       tiles: workspace.sections.map(sectionTile).filter(matchesQuery),
     }))
-    .filter(workspace => workspace.tiles.length > 0),
-);
+    .filter(workspace => workspace.tiles.length > 0));
 
 const hasVisibleItems = computed(() => filteredTools.value.length > 0 || filteredWorkspaces.value.length > 0);
 </script>

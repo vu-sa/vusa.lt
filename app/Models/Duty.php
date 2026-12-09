@@ -111,6 +111,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @method static Builder<static>|Duty query()
  * @method static Builder<static>|Duty role($roles, ?string $guard = null, bool $without = false)
  * @method static Builder<static>|Duty team($teams, bool $without = false)
+ * @method static Builder<static>|Duty vacant()
  * @method static Builder<static>|Duty whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
  * @method static Builder<static>|Duty whereJsonContainsLocales(string $column, array $locales, ?mixed $value, string $operand = '=')
  * @method static Builder<static>|Duty whereLocale(string $column, string $locale)
@@ -401,6 +402,13 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
     protected function holdingPurpose(Builder $query, ResponsibilityPurpose $purpose): void
     {
         $query->whereHas('roles', fn (Builder $roles) => $roles->where('purpose', $purpose));
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function vacant(Builder $query): void
+    {
+        $query->where('duties.is_active', true)->whereDoesntHave('current_users');
     }
 
     private function afterGrantsChanged(): static

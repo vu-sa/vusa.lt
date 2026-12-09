@@ -5,7 +5,7 @@
 
 /**
  * A helper file for Laravel, to provide autocomplete information to your IDE
- * Generated for Laravel 13.45.0.
+ * Generated for Laravel 13.46.0.
  *
  * This file should not be included in your code, only analyzed by your IDE!
  *
@@ -24,7 +24,6 @@ namespace  {
     class Eloquent extends \Illuminate\Database\Eloquent\Model {        /**
          * Create and return an un-saved model instance.
          *
-         * @param array $attributes
          * @return TModel
          * @static
          */
@@ -64,7 +63,6 @@ namespace  {
         /**
          * Remove all or passed registered global scopes.
          *
-         * @param array|null $scopes
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -77,7 +75,6 @@ namespace  {
         /**
          * Remove all global scopes except the given scopes.
          *
-         * @param array $scopes
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -255,7 +252,6 @@ namespace  {
         /**
          * Create a collection of models from plain arrays.
          *
-         * @param array $items
          * @return \Illuminate\Database\Eloquent\Collection<int, TModel>
          * @static
          */
@@ -426,7 +422,6 @@ namespace  {
         /**
          * Get the first record matching the attributes or instantiate it.
          *
-         * @param array $attributes
          * @param (\Closure(): array)|array $values
          * @return TModel
          * @static
@@ -440,7 +435,6 @@ namespace  {
         /**
          * Get the first record matching the attributes. If the record is not found, create it.
          *
-         * @param array $attributes
          * @param (\Closure(): array)|array $values
          * @return TModel
          * @static
@@ -454,7 +448,6 @@ namespace  {
         /**
          * Attempt to create the record. If a unique constraint violation occurs, attempt to find the matching record.
          *
-         * @param array $attributes
          * @param (\Closure(): array)|array $values
          * @return TModel
          * @throws \Illuminate\Database\UniqueConstraintViolationException
@@ -469,7 +462,6 @@ namespace  {
         /**
          * Create or update a record matching the attributes, and fill it with values.
          *
-         * @param array $attributes
          * @param (\Closure(): array)|array $values
          * @return TModel
          * @static
@@ -483,8 +475,6 @@ namespace  {
         /**
          * Create a record matching the attributes, or increment the existing record.
          *
-         * @param array $attributes
-         * @param array $extra
          * @return TModel
          * @static
          */
@@ -622,7 +612,6 @@ namespace  {
         /**
          * Register a closure to be invoked after the query is executed.
          *
-         * @param \Closure $callback
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -733,7 +722,6 @@ namespace  {
         /**
          * Save a new model and return the instance.
          *
-         * @param array $attributes
          * @return TModel
          * @static
          */
@@ -746,7 +734,6 @@ namespace  {
         /**
          * Save a new model and return the instance without raising model events.
          *
-         * @param array $attributes
          * @return TModel
          * @static
          */
@@ -759,7 +746,6 @@ namespace  {
         /**
          * Save a new model and return the instance. Allow mass-assignment.
          *
-         * @param array $attributes
          * @return TModel
          * @static
          */
@@ -772,7 +758,6 @@ namespace  {
         /**
          * Save a new model instance with mass assignment without raising model events.
          *
-         * @param array $attributes
          * @return TModel
          * @static
          */
@@ -785,7 +770,6 @@ namespace  {
         /**
          * Insert new records or update the existing ones.
          *
-         * @param array $values
          * @param array|string $uniqueBy
          * @param array|null $update
          * @return int
@@ -800,7 +784,6 @@ namespace  {
         /**
          * Register a replacement for the default delete function.
          *
-         * @param \Closure $callback
          * @return void
          * @static
          */
@@ -879,7 +862,6 @@ namespace  {
          *
          * The given key / value pairs will also be added as where conditions to the query.
          *
-         * @param \Illuminate\Contracts\Database\Query\Expression|array|string $attributes
          * @param mixed $value
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
@@ -969,7 +951,6 @@ namespace  {
         /**
          * Set the relationships being eagerly loaded.
          *
-         * @param array $eagerLoad
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -982,7 +963,6 @@ namespace  {
         /**
          * Indicate that the given relationships should not be eagerly loaded.
          *
-         * @param array $relations
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -1119,7 +1099,6 @@ namespace  {
         /**
          * Register a closure to be invoked on a clone.
          *
-         * @param \Closure $callback
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -3795,7 +3774,6 @@ namespace  {
          * Add a "having not between" clause to the query.
          *
          * @param string $column
-         * @param iterable $values
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -3809,7 +3787,6 @@ namespace  {
          * Add an "or having between" clause to the query.
          *
          * @param string $column
-         * @param iterable $values
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -3823,7 +3800,6 @@ namespace  {
          * Add an "or having not between" clause to the query.
          *
          * @param string $column
-         * @param iterable $values
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
@@ -4149,7 +4125,6 @@ namespace  {
         /**
          * Set a query execution timeout in seconds.
          *
-         * @param int|null $seconds
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @throws InvalidArgumentException
          * @static
@@ -4616,7 +4591,6 @@ namespace  {
         /**
          * Merge an array of bindings into our bindings.
          *
-         * @param self $query
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */

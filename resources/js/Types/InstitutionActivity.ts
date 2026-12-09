@@ -1,11 +1,11 @@
-export type InstitutionActivityStatusName
-  = | 'no_activity'
-    | 'healthy'
-    | 'recent_check_in'
-    | 'approaching'
-    | 'overdue'
-    | 'covered_by_upcoming_meeting'
-    | 'covered_by_check_in';
+export type InstitutionActivityStatusName =
+  | 'no_activity'
+  | 'healthy'
+  | 'recent_check_in'
+  | 'approaching'
+  | 'overdue'
+  | 'covered_by_upcoming_meeting'
+  | 'covered_by_check_in';
 
 export interface InstitutionActivityStatus {
   status: InstitutionActivityStatusName;

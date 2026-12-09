@@ -87,6 +87,8 @@ return [
         'student_rep_type_label' => 'Root type',
         'student_rep_type_placeholder' => 'Not selected (disabled)',
         'student_rep_type_note' => 'Without a selected type, the “Student representatives” page will be empty and contacts search will only show standard institution cards. Representation metrics do not depend on this selection.',
+        'per_body_types_label' => 'Types shown one body at a time',
+        'per_body_types_hint' => 'Statistics shows one square per institution of these types in a separate chart for each type (e.g. study committees). Other types are grouped by unit. Choose a direct subtype of the root type to use this view.',
         'counted_scopes_title' => 'Which bodies the metrics count',
         'counted_scopes_description' => 'Unit statistics (representatives, meeting registration, institution status) only count institutions of the ticked bodies. The meetings chart still shows every institution.',
         'counted_scopes_label' => 'Counted bodies',

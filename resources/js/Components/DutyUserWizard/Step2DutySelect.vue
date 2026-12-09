@@ -317,8 +317,7 @@ const wizard = inject<ReturnType<typeof useDutyUserWizard>>('dutyUserWizard')!;
 const dutyTypesRef = inject<ComputedRef<App.Entities.DutyType[]> | App.Entities.DutyType[]>('dutyTypes', []);
 
 const dutyTypes = computed(() =>
-  'value' in dutyTypesRef ? dutyTypesRef.value : dutyTypesRef,
-);
+  'value' in dutyTypesRef ? dutyTypesRef.value : dutyTypesRef);
 
 const page = usePage();
 const auth = page.props.auth as { can?: { create?: { duty?: boolean } } };
@@ -404,8 +403,7 @@ const filteredDuties = computed(() => {
   const query = searchQuery.value.toLowerCase();
   return duties.value.filter(d =>
     d.name?.toString().toLowerCase().includes(query)
-    || d.email?.toLowerCase().includes(query),
-  );
+    || d.email?.toLowerCase().includes(query));
 });
 
 const isEmptyDuty = (duty: DeepReadonly<App.Entities.Duty>) => duty.is_active !== false && !duty.current_or_upcoming_users?.length;

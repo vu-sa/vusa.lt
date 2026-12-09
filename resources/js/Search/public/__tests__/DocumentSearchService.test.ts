@@ -123,7 +123,9 @@ describe('DocumentSearchService', () => {
       expect(new URL(fetch.mock.calls[0][0]).searchParams.get('q')).toBe('įstatų');
       expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
         sort_by: '_text_match:desc,_eval(content_type:=[`Įstatai`,`Šablonai`]):desc,document_date:desc',
-        pinned_hits: '2:1', filter_curated_hits: true, enable_overrides: false,
+        pinned_hits: '2:1',
+        filter_curated_hits: true,
+        enable_overrides: false,
         filter_by: 'is_active:=true && (language:="Lithuanian")',
       }), expect.any(AbortSignal));
       expect(result.hits.filter(hit => hit._searchRecommended)).toHaveLength(1);
@@ -145,12 +147,16 @@ describe('DocumentSearchService', () => {
       service = new DocumentSearchService(mockClient, 'documents', { importantContentTypes: ['Įstatai'], recommendationsUrl: '/api/v1/documents/recommendations' });
       const result = await service.performSearch(baseFilters, 24, false, 0);
       expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        q: '*', sort_by: 'document_date:desc,created_at:desc', pinned_hits: '2:1', filter_curated_hits: true,
+        q: '*',
+        sort_by: 'document_date:desc,created_at:desc',
+        pinned_hits: '2:1',
+        filter_curated_hits: true,
       }), expect.any(AbortSignal));
       expect(result.hits[1]._searchRecommended).toBe(true);
       await service.performSearch({ ...baseFilters, sort: 'date_desc' }, 24, false, 0);
       expect(mockClient.search).toHaveBeenLastCalledWith('documents', expect.objectContaining({
-        sort_by: 'document_date:desc,created_at:desc', pinned_hits: '2:1',
+        sort_by: 'document_date:desc,created_at:desc',
+        pinned_hits: '2:1',
       }), expect.any(AbortSignal));
     });
 

@@ -304,16 +304,14 @@ const institutionIds = computed(() => props.meeting.institutions?.map(institutio
 const tenantIds = computed(() =>
   (props.meeting.institutions ?? [])
     .map(institution => institution.tenant_id)
-    .filter((id): id is number => typeof id === 'number'),
-);
+    .filter((id): id is number => typeof id === 'number'));
 /** Names the documents picker also accepts, next to the meeting's own institutions. */
 const tenantShortnames = computed(() =>
   [...new Set(
     (props.meeting.institutions ?? [])
       .map(institution => institution.tenant?.shortname)
       .filter((name): name is string => typeof name === 'string'),
-  )],
-);
+  )]);
 
 /**
  * Nutarimai and protokolai are how VU SA's own bodies keep their record. VU/national bodies file

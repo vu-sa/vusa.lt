@@ -1,39 +1,18 @@
 <template>
   <div class="flex items-center gap-2 lg:gap-3" data-slot="collection-control-row">
-    <div class="relative min-w-0 flex-1">
-      <LoaderCircle
-        v-if="loading"
-        class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 animate-spin text-brand"
-        aria-hidden="true"
-        data-slot="collection-search-loading"
-      />
-      <Search
-        v-else
-        class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-        aria-hidden="true"
-      />
-      <!-- AdminLayout's `/` shortcut focuses the first field carrying this attribute (U3). -->
-      <input
-        v-model="text"
-        type="search"
-        :data-admin-collection-search="shortcutTarget ? '' : undefined"
-        :placeholder
-        :aria-label="placeholder"
-        autocomplete="off"
-        :class="[searchFieldClass, 'bg-secondary/40 text-base md:text-sm [&::-webkit-search-cancel-button]:hidden']"
-        @input="emit('search', text)"
-        @keydown.enter="emit('search', text, true)"
-      >
-      <button
-        v-if="text"
-        type="button"
-        class="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground pointer-coarse:size-11"
-        :aria-label="$t('Išvalyti paiešką')"
-        @click="clearText"
-      >
-        <X class="size-4" aria-hidden="true" />
-      </button>
-    </div>
+    <!-- AdminLayout's `/` shortcut focuses the first field carrying this attribute (U3). -->
+    <SearchField
+      v-model="text"
+      class="flex-1"
+      input-class="bg-secondary/40 text-base md:text-sm"
+      :loading
+      :placeholder
+      :clear-label="$t('Išvalyti paiešką')"
+      :data-admin-collection-search="shortcutTarget ? '' : undefined"
+      @input="emit('search', ($event.target as HTMLInputElement).value)"
+      @submit="value => emit('search', value, true)"
+      @clear="emit('search', '', true)"
+    />
 
     <div class="flex shrink-0 items-center gap-2">
       <!-- Filled only while the filters are showing; set filters are told by the count alone. -->
@@ -62,12 +41,13 @@
 <script setup lang="ts">
 
 import { trans as $t } from 'laravel-vue-i18n';
-import { LoaderCircle, Search, SlidersHorizontal, X } from '@lucide/vue';
+import { SlidersHorizontal } from '@lucide/vue';
 import { ref, watch } from 'vue';
 
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import { controlCountClass, controlVariants, searchFieldClass } from '@/Components/ui/control';
+import SearchField from '@/Components/Shared/SearchField.vue';
+import { controlCountClass, controlVariants } from '@/Components/ui/control';
 
 const props = withDefaults(defineProps<{
   /** The committed query; the input follows it when it changes from outside (URL, "Išvalyti visus"). */
@@ -101,9 +81,4 @@ watch(() => props.query, (query) => {
     text.value = query;
   }
 });
-
-function clearText(): void {
-  text.value = '';
-  emit('search', '', true);
-}
 </script>

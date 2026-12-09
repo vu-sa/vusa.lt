@@ -75,7 +75,11 @@ describe('registration fields', () => {
     const post = vi.spyOn(coreRouter, 'post').mockImplementation(() => {});
     await wrapper.find('form').trigger('submit');
     expect(post).toHaveBeenCalledWith('/registration/1', { data: {
-      4: { value: 0 }, 5: { value: 0 }, 6: { value: null }, 7: { value: false }, 8: { value: null },
+      4: { value: 0 },
+      5: { value: 0 },
+      6: { value: null },
+      7: { value: false },
+      8: { value: null },
     } }, expect.any(Object));
   });
 

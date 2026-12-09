@@ -47,81 +47,61 @@ Sukūrus registracijos formą, atveriamas jos puslapis su laukais ir registracij
 
 Kiekviena forma susideda iš:
 
-- **Pavadinimo ir aprašymo** (lietuvių ir anglų kalbomis). Aprašymas pildomas raiškiojo teksto redaktoriumi (Tiptap) ir rodomas virš anketos laukų.
-- **Viešo kelio** (`path`, pvz., `mokymai-2026`). Nustačius kelią, vieša anketa tampa pasiekiama adresu `vusa.lt/registracija/{path}` (lietuviškai) arba `vusa.lt/en/registration/{path}` (angliškai).
-- **Priklausomybės padaliniui** (`tenant_id`). Kiekviena forma priklauso konkrečiam padaliniui, o jos matomumas ir redagavimas ribojamas padalinio teisėmis.
-- **Paskelbimo laiko** (`publish_time`, neprivaloma). Nurodo datą ir laiką, nuo kada forma laikoma paskelbta.
+- **Pavadinimo ir aprašymo** (lietuvių ir anglų kalbomis). Aprašymas rodomas virš anketos laukų.
+- **Viešo kelio** (pvz., `mokymai-2026`). Nustačius kelią, vieša anketa pasiekiama adresu `vusa.lt/registracija/{kelias}` arba `vusa.lt/en/registration/{kelias}`.
+- **Padalinio**, kuriam forma priklauso.
+- **Paskelbimo laiko** (neprivaloma) – nuo kada forma laikoma paskelbta.
 
 ### Formos laukai {#laukai}
 
-Klausimas kuriamas ir redaguojamas šoniniame skydelyje. Jo tipą, potipį ir parinkčių duomenų šaltinį
-gali pasirinkti naršyklės sąrašuose.
-
-Formoje galima laisvai sudaryti klausimų seką. Palaikomi laukų tipai:
+Klausimas kuriamas ir redaguojamas šoniniame skydelyje. Palaikomi laukų tipai:
 
 | Laukas | Paskirtis | Galimi potipiai |
 |---|---|---|
-| **Tekstinis (`string`)** | Trumpas tekstinis atsakymas arba speciali įvestis | Tekstas (`text`), el. paštas (`email`), telefonas (`phone`), vardas ir pavardė (`name`) |
-| **Ilgas tekstas (`text`)** | Išsamus atsakymas ar komentaras | Teksto sritis (`textarea`) |
-| **Pasirinkimas (`enum`)** | Pasirinkimas iš fiksuotų parinkčių | Išskleidžiamasis sąrašas (`select`), vieno pasirinkimo mygtukai (`radio`) |
-| **Loginis (`boolean`)** | Taip / Ne arba sutikimo varnelė | Varnelė (`checkbox`) |
-| **Skaičius (`number`)** | Skaitinė reikšmė | Sveikasis skaičius |
-| **Data (`date`)** | Datos pasirinkimas | Kalendoriaus data |
+| **Tekstinis** | Trumpas tekstinis atsakymas arba speciali įvestis | Tekstas, el. paštas, telefonas, vardas ir pavardė |
+| **Ilgas tekstas** | Išsamus atsakymas ar komentaras | Teksto sritis |
+| **Pasirinkimas** | Pasirinkimas iš fiksuotų parinkčių | Išskleidžiamasis sąrašas, vieno pasirinkimo mygtukai |
+| **Loginis** | Taip / Ne arba sutikimo varnelė | Varnelė |
+| **Skaičius** | Skaitinė reikšmė | Sveikasis skaičius |
+| **Data** | Datos pasirinkimas | Kalendoriaus data |
 
-Laukams galima nustatyti **privalomumą** (`is_required`), paaiškinamąjį aprašymą ir numatytąją reikšmę.
+Laukams galima nustatyti **privalomumą**, paaiškinamąjį aprašymą ir numatytąją reikšmę.
 
 #### Modelio parinktys {#modelio-parinktys}
 
-Laukams su tipu `enum` galima įjungti **modelio parinktis** (`use_model_options`):
+Pasirinkimo laukams galima įjungti **modelio parinktis**, kad sąrašas automatiškai užsipildytų
+**VU SA padaliniais** arba **institucijomis**.
 
-- **Padaliniai (`Tenant`)**: pasirinkimo sąrašas automatiškai užpildomas visais VU SA padaliniais.
-- **Institucijos (`Institution`)**: sąrašas automatiškai užpildomas universiteto valdymo organais ir komisijomis.
-
-Viešoje anketoje naudotojui, turinčiam teisę redaguoti tą formą, rodomas pranešimas
-„Gali redaguoti šį puslapį“. Jo mygtukas „Redaguoti“ atveria formos redaktorių naujame skirtuke.
+Viešoje anketoje redaguoti galintys nariai mato nuorodą **Redaguoti**, atveriančią formos
+redaktorių.
 
 ### Atsakymų pildymas ir tikrinimas {#atsakymu-tikrinimas}
 
-Pasirinkimo laukai naudoja naršyklės sąrašą. Kol nepasirinktas atsakymas, jame blankesniu tekstu
-rodomas pagalbinis tekstas „Pasirinkti“ arba klausimui nustatytas tekstas. Jis nėra atsakymas;
-neprivalomame lauke prie jo galima grįžti ir taip išvalyti pasirinkimą.
-
-Viešoje anketoje atsakymas tikrinamas baigus pildyti lauką arba pakeitus pasirinkimą.
-Klaida rodoma prie klausimo, nekartojant jos virš anketos. Pateikus anketą visi atsakymai patikrinami dar kartą;
-jei yra klaidų, dėmesys perkeliamas prie pirmo neteisingai užpildyto lauko.
-Bendros klaidos ir klaidos paslėptuose atsakymuose rodomos virš anketos.
-Jei pateikti nepavyksta, įrašyti atsakymai išlieka ir juos galima pataisyti bei pateikti pakartotinai.
-
-Skaitiniame lauke `0` yra galiojantis atsakymas. Varnelė rodoma šalia klausimo pavadinimo; paspaudus pavadinimą ji pažymima arba atžymima. Privalomą sutikimo varnelę reikia pažymėti;
-neprivalomą galima palikti nepažymėtą. Pažymėjimą rodo varnelė ir užpildytas langelio fonas.
-Paslėptas iš anksto parinktas atsakymas taip pat tikrinamas.
-Po sėkmingo pateikimo atsakymai lieka matomi, o išeinant neberodomas įspėjimas apie neišsaugotus pakeitimus.
-
-Anketos ar klausimo aprašyme paveikslėlį galima įterpti per redaktoriaus įterpimo meniu.
-Pridėk alternatyvųjį tekstą (iki 125 ženklų) arba pažymėk, kad paveikslėlis dekoratyvinis;
-pasirenkamas paveikslėlio pavadinimas gali būti iki 200 ženklų.
+Viešoje anketoje atsakymai tikrinami pildant laukus ir pateikiant anketą; jei yra klaidų, įrašyti
+atsakymai išlieka, kad būtų galima juos pataisyti. Skaitiniame lauke `0` yra galiojantis
+atsakymas. Anketos ar klausimo aprašyme įterpiant paveikslėlį pridėk alternatyvųjį tekstą (iki 125
+ženklų) arba pažymėk jį dekoratyviniu.
 
 ### Atsakymų vientisumo apsauga {#vientisumas}
 
-Kai forma jau turi bent vieną pateiktą atsakymą (`registrations_count > 0`):
+Kai forma jau turi bent vieną pateiktą atsakymą:
 
-- Sistemoje **užrakinamas laukų pridėjimas ir šalinimas**. Taip apsaugoma, kad nebūtų ištrinti klausimai, į kuriuos dalis žmonių jau atsakė, ir nebūtų pažeistas anksčiau pateiktų atsakymų vientisumas.
+- **Užrakinamas laukų pridėjimas ir šalinimas**, kad nebūtų pažeistas jau pateiktų atsakymų vientisumas.
 - Redaguoti galima formos pavadinimą, aprašymą, laukų paaiškinimus ir jų rodymo tvarką.
 
 ### Specialiosios registracijos {#specialiosios-registracijos}
 
-Dvi formos sistemoje atlieka ypatingą vaidmenį ir yra susietos su automatiniais procesais:
+Dvi formos sistemoje susietos su automatiniais procesais:
 
-1. **Narių registracija** (`member_registration_form_id`):
-   - Bendra anketa norintiems tapti VU SA nariais.
-   - Priklauso Centriniam biurui, tačiau studentas anketoje pasirenka padalinį arba iniciatyvą.
-   - Atsakymus mato atitinkamo padalinio pirmininkas (nustatytas nustatymuose kaip registracijų gavėjas) ir padalinio Komunikacijos koordinatorius.
-2. **Studentų atstovų registracija** (`student_rep_registration_form_id`):
-   - Bendra anketa norintiems tapti studentų atstovais VU organuose. Formą ir institucijų tipus, į kuriuos galima registruotis, parink skiltyje [Formų nustatymai](/sistema/nustatymai#formos).
+1. **Narių registracija**:
+   - Bendra anketa norintiems tapti VU SA nariais (studentas pasirenka padalinį arba iniciatyvą).
+   - Atsakymus mato atitinkamo padalinio registracijų gavėjas ir padalinio Komunikacijos koordinatorius.
+2. **Studentų atstovų registracija**:
+   - Bendra anketa norintiems tapti studentų atstovais VU organuose. Formą ir institucijų tipus parink [Formų nustatymuose](/sistema/nustatymai#formos).
    - Registracijas mato asmenys, turintys [studentų atstovų koordinavimo atsakomybę](/pagrindai/atsakomybes) tose institucijose arba padalinyje.
 
-Jei naudotojas turi teisę peržiūrėti šias anketas, jos automatiškai atsiranda kairiajame naršymo meniu
-kaip atskiri skyriai: **Narių registracija** (`registracija_nariai`) ir **Studentų atstovų registracija** (`registracija_atstovai`).
+Turint teisę peržiūrėti šias anketas, jos rodomos **Organizacijos** srityje kaip atskiros skiltys
+**Narių registracija** ir **Studentų atstovų registracija**.
 
 ## Veiksmai
 
@@ -129,7 +109,7 @@ kaip atskiri skyriai: **Narių registracija** (`registracija_nariai`) ir **Stude
 
 Formų sąraše (`/mano/forms`) pateikiamos visos pasiekiamos formos:
 
-- **Paieška**: galima ieškoti pagal formos pavadinimą arba viešą kelią (`path`).
+- **Paieška**: galima ieškoti pagal formos pavadinimą arba viešą kelią.
 - **Rikiavimas**: formos iš pradžių rikiuojamos pagal paskutinio atnaujinimo datą (naujausios viršuje).
 - **Rodikliai**: prie kiekvienos formos rodomas bendras gautų registracijų skaičius.
 - **Šiukšlinė**: leidžia peržiūrėti ir atkurti pašalintas formas.
@@ -162,7 +142,7 @@ Paspaudus formos pavadinimo atveriamas formos puslapis (`/mano/forms/{id}`):
 
 - Nuoroda **Vieša forma** atveria viešą anketą naujame naršyklės skirtuke, todėl formos puslapis lieka atviras.
 - Skirtuke **Registracijos** rodoma atsakymų lentelė. Stulpeliai dinamiškai sugeneruojami pagal formos klausimus.
-- Pasirinkimo laukams (`enum`) viršuje rodomi greitieji filtrai, leidžiantys filtruoti atsakymus pagal pasirinktas reikšmes.
+- Pasirinkimo laukams viršuje rodomi greitieji filtrai, leidžiantys filtruoti atsakymus pagal pasirinktas reikšmes.
 - Paspaudus bet kurios registracijos eilutės atsidaro **Registracijos peržiūros langas**, kuriame tvarkingai pateikiami visi studento atsakymai ir pateikimo laikas.
 - Skirtuke **Laukai** galima peržiūrėti visų klausimų struktūrą ir nustatymus.
 - Skiltyje **Komentarai** galima rašyti vidinius komentarus tarp administratorių.
@@ -180,7 +160,7 @@ Formos puslapio viršuje esantis mygtukas **Eksportuoti** sugeneruoja ir atsiun�
 
 - Formą galima pašalinti per **⋯ → Ištrinti formą** (perkeliama į šiukšlinę).
 - Ištrintą formą galima bet kada **atkurti** iš šiukšlinės sąrašo.
-- **Trynimas visam laikui yra blokuojamas** (`trash.blockers.registrations`), jei formoje yra bent viena registracija. Taip apsaugoma nuo netyčinio studentų pateiktų anketų ir asmens duomenų praradimo.
+- **Trynimas visam laikui yra blokuojamas**, jei formoje yra bent viena registracija. Taip apsaugoma nuo netyčinio studentų pateiktų anketų ir asmens duomenų praradimo.
 
 ## Kas ką gali {#teises}
 
@@ -208,40 +188,14 @@ pirmininkas – kaip padalinio anketų gavėjas, o koordinatorius – per pareig
 
 | Kada | Kas nutinka | Kas gauna |
 |---|---|---|
-| Studentas pateikia **narių registraciją** | Išsiunčiamas patvirtinimo laiškas registracijos pateikėjui (`ConfirmMemberRegistration`) | Registracijos pateikėjas |
-| Studentas pateikia **narių registraciją** | Padalinio pirmininkas gauna sistemos pranešimą ir el. laišką (`MemberRegistrationNotification`) | Padalinio pirmininkas |
-| Studentas pateikia **studentų atstovų registraciją** | Išsiunčiamas patvirtinimo laiškas registracijos pateikėjui (`ConfirmStudentRepRegistration`) | Registracijos pateikėjas |
-| Studentas pateikia **studentų atstovų registraciją** | Institucijos koordinatoriai gauna pranešimą apie naują registraciją (`StudentRepRegistrationNotification`) | Atstovų koordinatoriai |
-| Pateikiama įprasta renginio ar apklausos forma | Registracija išsaugoma duomenų bazėje; automatiniai laiškai nesiunčiami | Niekas |
-
-Lietuviškuose patvirtinimo laiškuose kontaktinio asmens pavardė su galūne „-aitis“ pateikiama kilmininku, pavyzdžiui, „Jonaičio“.
+| Studentas pateikia **narių registraciją** | Išsiunčiamas patvirtinimo laiškas registracijos pateikėjui | Registracijos pateikėjas |
+| Studentas pateikia **narių registraciją** | Padalinio registracijų gavėjas gauna sistemos pranešimą ir el. laišką | Padalinio registracijų gavėjas |
+| Studentas pateikia **studentų atstovų registraciją** | Išsiunčiamas patvirtinimo laiškas registracijos pateikėjui | Registracijos pateikėjas |
+| Studentas pateikia **studentų atstovų registraciją** | Institucijos koordinatoriai gauna pranešimą apie naują registraciją | Atstovų koordinatoriai |
+| Pateikiama įprasta renginio ar apklausos forma | Registracija išsaugoma; automatiniai laiškai nesiunčiami | Niekas |
 
 Nario registracijos laiškas siunčiamas gavėjo pareigybės instituciniu el. paštu (`@vusa.lt`),
 net jei pareigybė neužimta. Jei yra dabartinis pareigybės narys, jis papildomai gauna pranešimą
 platformoje. Gavėjo pareigybę parenka registracijų nustatymuose nurodyta rolė.
 Jei tokios pareigybės padalinio pagrindinėje institucijoje nėra, nesiunčiamas ir studento
 patvirtinimo laiškas – kreipkis į administratorių patikrinti gavėjo nustatymo.
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas tiems, kurie tvarko roles ar tikrina sistemos elgseną.
-
-### Teisės
-
-- Formų prieigą reglamentuoja `FormPolicy`.
-- `forms.read.padalinys`, `forms.create.padalinys`, `forms.update.padalinys`, `forms.delete.padalinys` suteikia prieigą prie padalinio formų.
-- Specialiąsias formas (`member_registration_form_id` ir `student_rep_registration_form_id`) prižiūri `FormAccessService`:
-  - Narių registraciją gali atverti naudotojai, turintys nustatymuose sukonfigūruotą gavėjo rolę (`userIsMemberRegistrationRecipient`), arba turintys `forms.read.padalinys`.
-  - Studentų atstovų registraciją gali atverti naudotojai, turintys `Responsibility::StudentRepCoordination` atsakomybę, arba turintys `forms.read.padalinys`.
-- Registracijų matomumą riboja `FormRegistrationVisibilityService`:
-  - Narių registracijos filtruojamos pagal studento pasirinkto padalinio lauką (`options_model === Tenant::class`).
-  - Studentų atstovų registracijos filtruojamos pagal studento pasirinktos institucijos lauką (`options_model === Institution::class`), atsižvelgiant į koordinatoriaus administruojamą padalinį arba specifinius institucijų tipus.
-- Eksportavimas (`FormController::export`) reikalauja `update` teisės formoje.
-
-### Kaip tai įgyvendinta
-
-- Modeliai: `Form` (turi `translatable = ['name', 'description', 'path']`), `FormField` (laukai), `Registration` (atsakymai) ir `FieldResponse` (vieno lauko reikšmė).
-- Saugus HTML: `Form::sanitizedHtmlTranslations()` valo `description` lauką per `HtmlSanitizerService` (`full` Tiptap profilį).
-- Eksportas: atliekamas per `FormRegistrationsExport`, naudojant `Maatwebsite\Excel` paketą.
-- Renginių ir anketų pateikimas iš viešos svetainės vykdomas per `RegistrationController::store`, kuris pagal formos laukų taisykles patikrina įvestį ir išsiunčia įvykius `MemberRegistrationCreated` arba `StudentRepRegistrationCreated`.
-- Galutinio trynimo apsauga `forceDeleteBlockedReason` tikrina ryšį `registrations` (`Form::forceDeleteBlockedReason`).

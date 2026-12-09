@@ -126,8 +126,7 @@ export function getInstitutionTenants(
   });
 
   return Array.from(tenants.values()).sort((left, right) =>
-    left.shortname.localeCompare(right.shortname),
-  );
+    left.shortname.localeCompare(right.shortname));
 }
 
 /**
@@ -199,8 +198,7 @@ export function provideTimelineFilters(
   const currentTenant = computed(() =>
     selectedTenantForGantt.value.length > 0
       ? availableTenants.find(t => String(t.id) === selectedTenantForGantt.value[0])
-      : undefined,
-  );
+      : undefined);
 
   // Persist filters on change
   function persistFilters() {

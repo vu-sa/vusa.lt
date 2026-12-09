@@ -328,8 +328,7 @@ const semesterOptions = computed<FormSegmentOption<string>[]>(() => [
 ]);
 
 const savedCourses = computed(() =>
-  form.courses.filter(c => c.id),
-);
+  form.courses.filter(c => c.id));
 
 const getCourseName = (course: CourseForm) => getTranslatedValue(course.name, undefined, '—');
 

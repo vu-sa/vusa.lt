@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\ResolveLearningPath;
 use App\Http\Controllers\AdminController;
-use App\Http\Requests\ShowRepresentativesRequest;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\LearningPathPresenter;
@@ -15,21 +14,6 @@ use Inertia\Response;
 
 class RepresentativesController extends AdminController
 {
-    public function index(ShowRepresentativesRequest $request): Response
-    {
-        /** @var User $viewer */
-        $viewer = $request->user();
-        $visible = RepresentativesPresenter::visibleTenantIds($viewer);
-        $requested = collect($request->validated('tenants') ?? [])->map(fn ($id): int => (int) $id)->intersect($visible)->values();
-        $selected = ($requested->isEmpty() ? $visible : $requested)->all();
-
-        return Inertia::render('Admin/Dashboard/ShowAtstovai', [
-            'tenants' => AtstovavimasDashboardController::tenantOptions($visible)->values()->all(),
-            'selectedTenantIds' => array_map(strval(...), $selected),
-            'overview' => Inertia::defer(fn () => RepresentativesPresenter::overview($viewer, $selected, app()->getLocale()), 'reps'),
-        ]);
-    }
-
     public function show(Request $request, User $user): Response
     {
         /** @var User $viewer */

@@ -2,11 +2,25 @@ import preview from '#storybook/preview';
 import { at, dayAt, duties, duty, filesOf, people, problems, tasksOf } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import {
-  InstitutionActivityAnswer, InstitutionActivityCampaign, InstitutionActivityStatus, InstitutionRelationKind, InstitutionScope, MeetingType,
+  InstitutionActivityAnswer,
+  InstitutionActivityCampaign,
+  InstitutionActivityStatus,
+  InstitutionRelationKind,
+  InstitutionScope,
+  MeetingType,
 } from '@/Types/enums';
 import type {
-  InstitutionActivityData, InstitutionHistory, InstitutionHistoryItem, InstitutionLinkRow, InstitutionManagement, InstitutionOverviewData, InstitutionPageData, InstitutionPageMeeting,
-  InstitutionPageRelatedInstitution, InstitutionSecretary, ShowInstitutionPageProps,
+  InstitutionActivityData,
+  InstitutionHistory,
+  InstitutionHistoryItem,
+  InstitutionLinkRow,
+  InstitutionManagement,
+  InstitutionOverviewData,
+  InstitutionPageData,
+  InstitutionPageMeeting,
+  InstitutionPageRelatedInstitution,
+  InstitutionSecretary,
+  ShowInstitutionPageProps,
 } from '@/Types/ShowInstitutionPage';
 
 import ShowInstitution from './ShowInstitution.vue';
@@ -14,14 +28,25 @@ import ShowInstitution from './ShowInstitution.vue';
 const ID = 'institution-1';
 
 const managers = (count: number): InstitutionPageData['managers'] => people(count).map(person => ({
-  ...person, pivot: { id: `term-${person.id}`, start_date: dayAt(-200), end_date: null },
+  ...person,
+  pivot: { id: `term-${person.id}`, start_date: dayAt(-200), end_date: null },
 }));
 
 const secretaries: InstitutionSecretary[] = people(5).slice(3).map(({ id, name, profile_photo_path }) => ({ id, name, email: 'sekretore@vusa.lt', profile_photo_path }));
 
 const meeting = (id: number, offset: number, overrides: Partial<InstitutionPageMeeting> = {}): InstitutionPageMeeting => ({
-  id: `meeting-${id}`, title: 'VU FsF Tarybos posėdis', start_time: at(offset), type: MeetingType.InPerson, agenda_items_count: 5, vote_matches: 3, vote_mismatches: 0,
-  incomplete_vote_data: 0, has_protocol: true, has_report: false, can_discard: false, ...overrides,
+  id: `meeting-${id}`,
+  title: 'VU FsF Tarybos posėdis',
+  start_time: at(offset),
+  type: MeetingType.InPerson,
+  agenda_items_count: 5,
+  vote_matches: 3,
+  vote_mismatches: 0,
+  incomplete_vote_data: 0,
+  has_protocol: true,
+  has_report: false,
+  can_discard: false,
+  ...overrides,
 });
 
 const recentMeetings = [
@@ -31,12 +56,32 @@ const recentMeetings = [
 ];
 
 const activity = (status: InstitutionActivityStatus, overrides: Partial<InstitutionActivityData> = {}): InstitutionActivityData => ({
-  status, requires_action: false, priority: 0, periodicity_days: 30, effective_days_since_activity: 8, progress_percentage: 27, last_activity_type: 'meeting',
-  last_activity_at: at(-8), last_meeting_at: at(-8), next_meeting_at: null, active_check_in_until: null, last_completed_check_in_at: null, ...overrides,
+  status,
+  requires_action: false,
+  priority: 0,
+  periodicity_days: 30,
+  effective_days_since_activity: 8,
+  progress_percentage: 27,
+  last_activity_type: 'meeting',
+  last_activity_at: at(-8),
+  last_meeting_at: at(-8),
+  next_meeting_at: null,
+  active_check_in_until: null,
+  last_completed_check_in_at: null,
+  ...overrides,
 });
 
 const related = (id: number, name: string, overrides: Partial<InstitutionPageRelatedInstitution> = {}): InstitutionPageRelatedInstitution => ({
-  id: `related-${id}`, name, is_active: true, direction: 'outgoing', via: 'direct', kind: InstitutionRelationKind.Oversees, kind_label: 'Prižiūri', cross_tenant: false, authorized: true, ...overrides,
+  id: `related-${id}`,
+  name,
+  is_active: true,
+  direction: 'outgoing',
+  via: 'direct',
+  kind: InstitutionRelationKind.Oversees,
+  kind_label: 'Prižiūri',
+  cross_tenant: false,
+  authorized: true,
+  ...overrides,
 });
 
 const relatedInstitutions = [
@@ -46,14 +91,37 @@ const relatedInstitutions = [
 ];
 
 const institutionLinks: InstitutionLinkRow[] = relatedInstitutions.filter(row => row.via === 'direct').map((row, index) => ({
-  id: index + 1, created_at: at(-100), updated_at: at(-100), other: { id: row.id, name: row.name, is_active: row.is_active }, direction: 'outgoing', kind: row.kind,
-  kind_label: row.kind_label, mutual: row.direction === 'mutual',
+  id: index + 1,
+  created_at: at(-100),
+  updated_at: at(-100),
+  other: { id: row.id, name: row.name, is_active: row.is_active },
+  direction: 'outgoing',
+  kind: row.kind,
+  kind_label: row.kind_label,
+  mutual: row.direction === 'mutual',
 }));
 
 const request = (id: number, overrides: Partial<InstitutionHistoryItem>): InstitutionHistoryItem => ({
-  id: `request-${id}`, campaign_type: InstitutionActivityCampaign.ActivityConfirmation, requester: 'Ona Onaitė', automatic: false, recipient: 'Jonas Jonaitis',
-  period_start: dayAt(-60), period_end: dayAt(-30), legacy: false, note: null, answer: null, created_at: at(-12), answered_at: null, resolved_at: null, expires_at: at(10),
-  resolution_source: null, resolved_by: null, status: 'pending', meetings: [], check_ins: [], ...overrides,
+  id: `request-${id}`,
+  campaign_type: InstitutionActivityCampaign.ActivityConfirmation,
+  requester: 'Ona Onaitė',
+  automatic: false,
+  recipient: 'Jonas Jonaitis',
+  period_start: dayAt(-60),
+  period_end: dayAt(-30),
+  legacy: false,
+  note: null,
+  answer: null,
+  created_at: at(-12),
+  answered_at: null,
+  resolved_at: null,
+  expires_at: at(10),
+  resolution_source: null,
+  resolved_by: null,
+  status: 'pending',
+  meetings: [],
+  check_ins: [],
+  ...overrides,
 });
 
 const activityRequests: InstitutionHistory = {
@@ -65,7 +133,14 @@ const activityRequests: InstitutionHistory = {
 };
 
 const cadence = (id: number, offset: number) => ({
-  id: `cadence-${id}`, institution_id: null, institution_name: null, start_date: dayAt(offset), end_date: dayAt(offset + 365), start_meeting: null, end_meeting: null, label: id === 1 ? '2026–2027' : '2025–2026',
+  id: `cadence-${id}`,
+  institution_id: null,
+  institution_name: null,
+  start_date: dayAt(offset),
+  end_date: dayAt(offset + 365),
+  start_meeting: null,
+  end_meeting: null,
+  label: id === 1 ? '2026–2027' : '2025–2026',
 });
 
 const management: InstitutionManagement = {
@@ -117,7 +192,8 @@ const scenarios: Record<string, Scenario> = {
     label: 'Described, with secretaries',
     institution: {
       description: '<p>Fakulteto taryba svarsto studijų, mokslo ir veiklos klausimus, tvirtina studijų programas ir renka komitetus. Posėdžiai vyksta kas mėnesį.</p>',
-      managers: managers(4), secretaries,
+      managers: managers(4),
+      secretaries,
     },
   },
   one_manager: { label: 'One coordinator', institution: { managers: managers(1) } },
@@ -158,9 +234,23 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
 
       return {
         institution: {
-          id: ID, name: title('VU FsF Taryba'), is_active: true, description: null, types: [{ id: 1, title: 'Taryba' }], managers: managers(2), secretaries: [],
-          sharepointPath: '/Institucijos/1', sharepointFolderUrl: null, has_files: false, has_public_meetings: true, governance_scope: InstitutionScope.University,
-          duties_count: allDuties.length, meetings_count: 51, problems_count: 0, related_institutions_count: 0, tenant: { id: 1, shortname: 'VU SA FsF' },
+          id: ID,
+          name: title('VU FsF Taryba'),
+          is_active: true,
+          description: null,
+          types: [{ id: 1, title: 'Taryba' }],
+          managers: managers(2),
+          secretaries: [],
+          sharepointPath: '/Institucijos/1',
+          sharepointFolderUrl: null,
+          has_files: false,
+          has_public_meetings: true,
+          governance_scope: InstitutionScope.University,
+          duties_count: allDuties.length,
+          meetings_count: 51,
+          problems_count: 0,
+          related_institutions_count: 0,
+          tenant: { id: 1, shortname: 'VU SA FsF' },
           ...scenario.institution,
           ...(args.longTitle ? { name: title('') } : {}),
         },
@@ -172,9 +262,18 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           meetings_hidden: false,
           ...scenario.overview,
         },
-        canViewActivityRequests: false, incompleteTasksCount: 3, relationKinds: Object.values(InstitutionRelationKind).map(value => ({ value, label: value })),
-        duties: allDuties, overviewDuties: allDuties.slice(0, 4), tasks: tasksOf({ id: ID, name: 'VU FsF Taryba', type: 'App\\Models\\Institution' }),
-        problems: [], files: [], relatedInstitutions: [], institutionLinks: [], management, subscription: { is_followed: false, is_duty_based: false },
+        canViewActivityRequests: false,
+        incompleteTasksCount: 3,
+        relationKinds: Object.values(InstitutionRelationKind).map(value => ({ value, label: value })),
+        duties: allDuties,
+        overviewDuties: allDuties.slice(0, 4),
+        tasks: tasksOf({ id: ID, name: 'VU FsF Taryba', type: 'App\\Models\\Institution' }),
+        problems: [],
+        files: [],
+        relatedInstitutions: [],
+        institutionLinks: [],
+        management,
+        subscription: { is_followed: false, is_duty_based: false },
         ...scenario.page,
         can: editor
           ? (scenario.page?.can ?? { update: true, delete: true, recordMeeting: true, reportActivity: true, askAboutActivity: true, createProblem: true, createDuty: true, manageLinks: true })

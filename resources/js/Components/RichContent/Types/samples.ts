@@ -107,12 +107,24 @@ export const contentSamples: Record<string, () => ContentSample> = {
   'carousel-slide-deck': () => ({
     json_content: [
       {
-        icon: 'users', badge: 'Bendruomenė', title: 'Rask bendraminčių',
-        description: tiptapDoc([LOREM[0]!]), imageSrc: PLACEHOLDER_IMAGES[2], imageAlt: 'Studentai', imageLeft: false, decorations: [],
+        icon: 'users',
+        badge: 'Bendruomenė',
+        title: 'Rask bendraminčių',
+        description: tiptapDoc([LOREM[0]!]),
+        imageSrc: PLACEHOLDER_IMAGES[2],
+        imageAlt: 'Studentai',
+        imageLeft: false,
+        decorations: [],
       },
       {
-        icon: 'star', badge: 'Poveikis', title: 'Palik pokytį', description: tiptapDoc([LOREM[1]!]),
-        imageSrc: PLACEHOLDER_IMAGES[3], imageAlt: 'Renginys', imageLeft: true, decorations: [],
+        icon: 'star',
+        badge: 'Poveikis',
+        title: 'Palik pokytį',
+        description: tiptapDoc([LOREM[1]!]),
+        imageSrc: PLACEHOLDER_IMAGES[3],
+        imageAlt: 'Renginys',
+        imageLeft: true,
+        decorations: [],
       },
     ],
     options: { autoplay: false, autoplayDelay: 8000, showNavigation: true, showThumbnails: true },
@@ -175,12 +187,16 @@ export const contentSamples: Record<string, () => ContentSample> = {
       type: 'event-list',
       groups: [
         {
-          key: '1', label: 'VU SA MIF', items: [
+          key: '1',
+          label: 'VU SA MIF',
+          items: [
             { id: 1, title: 'MIF stovykla', date: '2026-08-25T09:00:00+00:00', endDate: '2026-08-27T18:00:00+00:00', location: 'Trakai', isAllDay: false, ctoUrl: null, imageUrl: PLACEHOLDER_IMAGES[0], href: '#' },
           ],
         },
         {
-          key: '2', label: 'VU SA FF', items: [
+          key: '2',
+          label: 'VU SA FF',
+          items: [
             { id: 2, title: 'FF stovykla', date: '2026-08-20T09:00:00+00:00', endDate: '2026-08-22T18:00:00+00:00', location: 'Druskininkai', isAllDay: false, ctoUrl: null, imageUrl: PLACEHOLDER_IMAGES[1], href: '#' },
           ],
         },

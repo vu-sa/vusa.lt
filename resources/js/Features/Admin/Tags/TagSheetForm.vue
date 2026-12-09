@@ -1,6 +1,7 @@
 <template>
   <SheetForm
     v-model:open="open"
+    v-model:locale="locale"
     required-note
     :created-at="tag?.created_at"
     :updated-at="tag?.updated_at"
@@ -8,7 +9,6 @@
     :description="$t('Žyma padeda susieti panašų svetainės turinį.')"
     :processing="form.processing"
     :dirty="form.isDirty"
-    v-model:locale="locale"
     :available-locales="['lt', 'en']"
     :missing-locale-counts
     @cancel="reset"
@@ -113,7 +113,6 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-
 import { Link } from '@inertiajs/vue3';
 import { ExternalLink } from '@lucide/vue';
 import { computed, watch } from 'vue';

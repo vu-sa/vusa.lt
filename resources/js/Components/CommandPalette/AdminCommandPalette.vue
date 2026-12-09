@@ -246,8 +246,7 @@ const mapperCtx = computed<MapperContext>(() => ({
 }));
 
 const flatHits = computed<NormalizedSearchHit[]>(() =>
-  searchTerm.value ? collectAllTabHits(searchResults.value, { query: searchTerm.value, mapperContext: mapperCtx.value }) : [],
-);
+  searchTerm.value ? collectAllTabHits(searchResults.value, { query: searchTerm.value, mapperContext: mapperCtx.value }) : []);
 
 const matchingActions = computed(() => filterActions(searchTerm.value));
 const createActions = computed(() => searchTerm.value ? matchingActions.value.filter(action => action.category === 'create') : []);

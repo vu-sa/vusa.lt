@@ -3,7 +3,7 @@ import { tryOnScopeDispose } from '@vueuse/core';
 
 import { useApi } from '@/Composables/useApi';
 
-import type { InstitutionStatusHistory } from '../types';
+import type { InstitutionStatusHistory } from './types';
 
 const POLL_BASE_MS = 5000;
 const POLL_MAX_MS = 60000;
@@ -39,9 +39,10 @@ export function useTenantStatusHistory() {
   let generation = 0;
   let pollAttempts = 0;
 
-  async function load(tenantIds: string[], days: number, force = false, polling = false): Promise<void> {
+  async function load(tenantIds: string[], days: number, force = false, typeIds: string[] = [], polling = false): Promise<void> {
     const normalizedIds = [...new Set(tenantIds.map(String))].sort();
-    const key = `${normalizedIds.join(',')}:${days}`;
+    const normalizedTypes = [...new Set(typeIds)].sort();
+    const key = `${normalizedIds.join(',')}:${normalizedTypes.join(',')}:${days}`;
 
     if (normalizedIds.length === 0) {
       return;
@@ -60,6 +61,7 @@ export function useTenantStatusHistory() {
     requestUrl.value = route('api.v1.admin.visak.timeline.history', {
       tenant_ids: normalizedIds,
       days,
+      ...(normalizedTypes.length ? { institution_type_ids: normalizedTypes } : {}),
       ...(force ? { refresh: 1 } : {}),
     });
 
@@ -71,7 +73,7 @@ export function useTenantStatusHistory() {
     if (current === generation && pending.value && pollAttempts < POLL_MAX_ATTEMPTS) {
       const delay = Math.min(POLL_BASE_MS * 2 ** pollAttempts, POLL_MAX_MS);
       pollAttempts++;
-      timer = setTimeout(() => void load(tenantIds, days, false, true), delay);
+      timer = setTimeout(() => void load(tenantIds, days, false, normalizedTypes, true), delay);
     }
   }
 

@@ -52,8 +52,7 @@ const { meetings, isLoading, error, load } = useActionWindowData();
 onMounted(load);
 
 const emptyTitle = computed(() =>
-  error.value ? $t('action_window.common.error') : $t('action_window.meeting_picker.empty'),
-);
+  error.value ? $t('action_window.common.error') : $t('action_window.meeting_picker.empty'));
 
 const dates = useWindowDates();
 

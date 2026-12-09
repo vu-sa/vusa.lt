@@ -289,16 +289,13 @@ const apiUrl = computed(() =>
     content_part_id: props.contentPartId,
     page: currentPage.value,
     per_page: PER_PAGE,
-  }),
-);
+  }));
 
 const exportUrl = computed(() =>
-  route('api.v1.admin.text-box-submissions.export', { content_part_id: props.contentPartId }),
-);
+  route('api.v1.admin.text-box-submissions.export', { content_part_id: props.contentPartId }));
 
 const deleteAllUrl = computed(() =>
-  route('api.v1.admin.text-box-submissions.destroyAll', { content_part_id: props.contentPartId }),
-);
+  route('api.v1.admin.text-box-submissions.destroyAll', { content_part_id: props.contentPartId }));
 
 const deleteOneUrl = computed(() => {
   if (!pendingDeleteId.value) return '';

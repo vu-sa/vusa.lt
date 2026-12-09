@@ -30,8 +30,12 @@ describe('UserMergeDutyEmails', () => {
     fetchMock.mockReset().mockImplementation(async () => {
       const response = { success: true, data: options };
       return {
-        ok: true, status: 200, headers: new Headers({ 'content-type': 'application/json' }),
-        json: async () => response, text: async () => JSON.stringify(response), clone() { return this; },
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: async () => response,
+        text: async () => JSON.stringify(response),
+        clone() { return this; },
       };
     });
   });
@@ -44,7 +48,9 @@ describe('UserMergeDutyEmails', () => {
     expect(wrapper.findAll('input[type=checkbox]')).toHaveLength(3);
     expect(wrapper.findAll('input[type=checkbox]').every(input => !(input.element as HTMLInputElement).checked)).toBe(true);
     expect(JSON.parse(fetchMock.mock.calls.at(-1)![1].body)).toEqual({
-      kept_user_id: 'kept', source_user_ids: ['source', 'other'], login_email: 'login@stud.vu.lt',
+      kept_user_id: 'kept',
+      source_user_ids: ['source', 'other'],
+      login_email: 'login@stud.vu.lt',
     });
   });
 

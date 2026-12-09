@@ -176,8 +176,14 @@ interface DeviceMetricRow { date: string; phone_logins: number; tablet_logins: n
 interface DeviceMetrics {
   records: DeviceMetricRow[];
   summary: {
-    total_logins: number; total_phone: number; total_tablet: number; total_desktop: number; total_pwa_launches: number;
-    phone_percentage: number; tablet_percentage: number; desktop_percentage: number;
+    total_logins: number;
+    total_phone: number;
+    total_tablet: number;
+    total_desktop: number;
+    total_pwa_launches: number;
+    phone_percentage: number;
+    tablet_percentage: number;
+    desktop_percentage: number;
   };
 }
 interface MaintenanceAction { action: string; queued: boolean; disruptive: boolean }

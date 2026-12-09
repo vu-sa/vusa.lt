@@ -13,10 +13,15 @@ vi.mock('@/Composables/useFeatureSpotlight', () => ({
 }));
 
 const destination: AdminSection = {
-  key: 'instituciju_tipai', label: 'shell.sections.instituciju_tipai',
-  routeName: 'institutionTypes.index', routeParams: {}, entityType: ModelEnum.INSTITUTION_TYPE,
+  key: 'instituciju_tipai',
+  label: 'shell.sections.instituciju_tipai',
+  routeName: 'institutionTypes.index',
+  routeParams: {},
+  entityType: ModelEnum.INSTITUTION_TYPE,
   description: 'shell.section_descriptions.instituciju_tipai',
-  collectionActions: [], matches: ['institutionTypes.*'], startsGroup: false,
+  collectionActions: [],
+  matches: ['institutionTypes.*'],
+  startsGroup: false,
 };
 
 describe('type directory', () => {

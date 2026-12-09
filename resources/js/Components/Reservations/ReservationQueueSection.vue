@@ -148,8 +148,7 @@ function resourceSummary(reservation: DashboardReservation): string {
   const managed = reservation.resources.filter(resource => resource.pivot.approvable);
   const items = managed.length > 0 ? managed : reservation.resources;
   const shown = items.slice(0, 2).map(resource =>
-    resource.pivot.quantity > 1 ? `${resource.name} ×${resource.pivot.quantity}` : resource.name,
-  );
+    resource.pivot.quantity > 1 ? `${resource.name} ×${resource.pivot.quantity}` : resource.name);
 
   return items.length > 2 ? `${shown.join(', ')} +${items.length - 2}` : shown.join(', ');
 }

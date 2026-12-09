@@ -287,7 +287,12 @@ jobs:
     needs: changes
     if: ${{ needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    name: Frontend Tests
+    name: ${{ github.event_name == 'pull_request' && 'Frontend Tests' || format('Frontend Tests ({0})', matrix.shard) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Full branch runs split across two runners. PRs resolve the changed-file graph once.
+        shard: ${{ fromJSON(github.event_name == 'pull_request' && '["1/1"]' || '["1/2", "2/2"]') }}
     steps:
     - uses: actions/checkout@v7
       with:
@@ -303,17 +308,17 @@ jobs:
     - name: Install npm dependencies
       run: npm ci
 
-    # Pull requests run only the specs whose dependency graph reaches a changed file, pushes to
-    # main run everything. `forceRerunTriggers` in
-    # vitest.config.ts escalates back to a full run when a shared file (tests/setup.ts,
-    # resources/js/mocks/**, package.json) changes.
+    # PRs select affected specs. Shared-file changes can trigger a full run via forceRerunTriggers.
     - name: Execute tests with coverage
+      env:
+        BASE_REF: ${{ github.base_ref }}
+        SHARD: ${{ matrix.shard }}
       run: |
-        if [ "${{ github.event_name }}" = "pull_request" ]; then
-          git fetch --no-tags origin "${{ github.base_ref }}"
-          npm run coverage:ci -- --changed "origin/${{ github.base_ref }}" --passWithNoTests
+        if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+          git fetch --no-tags origin "$BASE_REF"
+          npm run coverage:ci -- --changed "origin/$BASE_REF" --passWithNoTests
         else
-          npm run coverage:ci
+          npm run coverage:ci -- --shard "$SHARD"
         fi
 
     - name: Upload test results to Codecov
@@ -332,7 +337,7 @@ jobs:
       with:
         files: ./coverage/clover.xml
         flags: frontend
-        name: frontend-coverage
+        name: frontend-coverage-${{ strategy.job-index }}
       env:
         CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 

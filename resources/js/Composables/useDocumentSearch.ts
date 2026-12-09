@@ -60,8 +60,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
     new DocumentSearchService(client, collection, {
       importantContentTypes: page.props.importantContentTypes ?? [],
       recommendationsUrl: page.props.hasDocumentRecommendations ? route('api.v1.documents.recommendations') : undefined,
-    }),
-  );
+    }));
 
   const toggleTenant = (tenantShortname: string) => {
     const current = baseSearch.filters.value.tenants;

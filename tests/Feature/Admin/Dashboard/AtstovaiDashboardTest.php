@@ -53,69 +53,21 @@ function repCoordinator(Tenant $tenant): User
     return $coordinator;
 }
 
-/** @return array<string, array<string, mixed>> */
-function loadedReps(User $viewer, array $query = []): array
-{
-    $reps = [];
-    asUser($viewer)->get(route('representatives.index', $query))->assertOk()->assertInertia(function (Assert $page) use (&$reps): void {
-        $page->component('Admin/Dashboard/ShowAtstovai')
-            ->missing('overview')
-            ->loadDeferredProps('reps', function (Assert $page) use (&$reps): void {
-                $reps = collect($page->toArray()['props']['overview']['reps'])->keyBy('id')->all();
-            });
-    });
-
-    return $reps;
-}
-
 describe('unauthorized access', function (): void {
     test('a member without padalinys rights or coordination gets 403', function (): void {
         $member = makeUser($this->tenant);
 
-        asUser($member)->get(route('representatives.index'))->assertForbidden();
         asUser($member)->get(route('representatives.show', $this->rep))->assertForbidden();
     });
 });
 
 describe('authorized access', function (): void {
-    test('a padalinys manager sees the padalinys reps without their learning progress', function (): void {
-        $manager = padalinysManager($this->tenant);
+    test('padaliniai indicators require unit-wide access', function (): void {
+        asUser(padalinysManager($this->tenant))->get(route('dashboard.atstovavimas.padaliniai'))
+            ->assertInertia(fn (Assert $page) => $page->has('statsTenants', 1)->where('statsTenants.0.id', $this->tenant->id));
 
-        asUser($manager)->get(route('representatives.index'))->assertInertia(fn (Assert $page) => $page
-            ->where('selectedTenantIds', [(string) $this->tenant->id])
-            ->has('tenants', 1));
-        $reps = loadedReps($manager);
-
-        expect($reps)->toHaveKey($this->rep->id)->not->toHaveKey($this->outsider->id)
-            ->and($reps[$this->rep->id]['learning'])->toBeNull();
-    });
-
-    test('without coordination, reps show a login band and only the overall progress', function (): void {
-        Dutiable::query()->where('dutiable_id', $this->rep->id)->update(['start_date' => today()->subMonths(6)]);
-        $overview = [];
-        asUser(padalinysManager($this->tenant))->get(route('representatives.index'))->assertInertia(function (Assert $page) use (&$overview): void {
-            $page->loadDeferredProps('reps', function (Assert $page) use (&$overview): void {
-                $overview = $page->toArray()['props']['overview'];
-            });
-        });
-        $row = collect($overview['reps'])->firstWhere('id', $this->rep->id);
-
-        expect($row)->not->toHaveKey('lastAction')
-            ->and($row['activity'])->toBe('week')
-            ->and($row['learning'])->toBeNull()
-            ->and($row['attention'])->toBeNull()
-            ->and($overview['summary']['learning'])->toMatchArray(['reps' => 1, 'notStarted' => 1]);
-    });
-
-    test('a coordinator without padalinys rights sees only the reps they coordinate, with progress', function (): void {
-        $coordinator = repCoordinator($this->tenant);
-
-        asUser($coordinator)->get(route('representatives.index'))->assertInertia(fn (Assert $page) => $page
-            ->where('tenants', [])->where('selectedTenantIds', []));
-        $reps = loadedReps($coordinator);
-
-        expect($reps)->toHaveKey($this->rep->id)->not->toHaveKey($this->outsider->id)
-            ->and($reps[$this->rep->id]['learning'])->toMatchArray(['essentialDone' => 0, 'essentialTotal' => 1]);
+        asUser(repCoordinator($this->tenant))->get(route('dashboard.atstovavimas.padaliniai'))
+            ->assertInertia(fn (Assert $page) => $page->where('statsTenants', []));
     });
 
     test('the rep page shows the path only to their coordinator', function (): void {
@@ -131,49 +83,27 @@ describe('authorized access', function (): void {
     test('old Mano kelias links land on the new pages', function (): void {
         $coordinator = repCoordinator($this->tenant);
 
-        asUser($coordinator)->get('/mano/learning/reps')->assertRedirect(route('representatives.index'))->assertStatus(301);
+        foreach (['/mano/learning/reps', '/mano/dashboard/atstovavimas/atstovai'] as $url) {
+            asUser($coordinator)->get($url)->assertRedirect(route('dashboard.atstovavimas.padaliniai'))->assertStatus(301);
+        }
         asUser($coordinator)->get("/mano/learning/reps/{$this->rep->id}")->assertRedirect(route('representatives.show', $this->rep));
     });
 });
 
 describe('attention', function (): void {
-    test('each rep gets one reason in priority order and incoming reps get none', function (): void {
-        $make = function (array $attributes, $start) {
-            $user = User::factory()->create($attributes);
-            Dutiable::factory()->forUser($user)->forDuty($this->duty)->create(['start_date' => $start, 'end_date' => null]);
-
-            return $user;
-        };
-        $never = $make(['last_action' => null], today()->subMonth());
-        $inactive = $make(['last_action' => now()->subDays(40)], today()->subWeek());
-        $incoming = $make(['last_action' => null], today()->addMonth());
-
-        $reps = loadedReps(repCoordinator($this->tenant));
-
-        expect($reps[$never->id]['attention']['reason'])->toBe('never_logged_in')
-            ->and($reps[$this->rep->id]['attention']['reason'])->toBe('essentials_not_started')
-            ->and($reps[$inactive->id]['attention']['reason'])->toBe('inactive')
-            ->and($reps[$incoming->id]['attention'])->toBeNull()
-            ->and($reps[$incoming->id]['incoming'])->toBeTrue()
-            ->and(array_keys($reps))->toBe([$never->id, $this->rep->id, $inactive->id, $incoming->id]);
-    });
-
     test('an overdue institution outranks untouched essentials', function (): void {
         $this->duty->institution->meetings()->attach(Meeting::factory()->create(['start_time' => now()->subYear()]));
 
-        $rep = loadedReps(repCoordinator($this->tenant))[$this->rep->id];
-
-        expect($rep['institutions'][0]['status'])->toBe(InstitutionActivityStatus::Overdue->value)
-            ->and($rep['attention'])->toBe(['reason' => 'institution_overdue', 'institution' => $this->duty->institution->getTranslation('name', 'lt')]);
+        asUser(repCoordinator($this->tenant))->get(route('representatives.show', $this->rep))
+            ->assertInertia(fn (Assert $page) => $page->where('rep.institutions.0.status', InstitutionActivityStatus::Overdue->value)
+                ->where('rep.attention.reason', 'institution_overdue'));
     });
 });
 
 describe('tenant isolation', function (): void {
-    test('a padalinys manager cannot pick another padalinys or open its reps', function (): void {
+    test('a padalinys manager cannot open another padalinys’s reps', function (): void {
         $manager = padalinysManager($this->tenant);
 
-        asUser($manager)->get(route('representatives.index', ['tenants' => [$this->otherTenant->id]]))
-            ->assertInertia(fn (Assert $page) => $page->where('selectedTenantIds', [(string) $this->tenant->id]));
         asUser($manager)->get(route('representatives.show', $this->outsider))->assertForbidden();
     });
 });

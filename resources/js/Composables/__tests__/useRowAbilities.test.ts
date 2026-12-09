@@ -14,7 +14,9 @@ const payload = ref<Record<string, { update: boolean; delete: boolean }> | null>
 const success = ref(true);
 vi.mock('@/Composables/useApi', () => ({
   useApi: (url: { value: string }) => ({
-    data: payload, isSuccess: success, abort: mock.abort,
+    data: payload,
+    isSuccess: success,
+    abort: mock.abort,
     execute: () => mock.execute(url.value),
   }),
 }));

@@ -24,27 +24,27 @@ import { toLocalDateTime, type AgendaItemFormData, type MeetingFormData } from '
 import { isDateOnlyMeetingType } from '@/Types/MeetingType';
 import type { InstitutionScope } from '@/Types/enums';
 
-export type ScreenId
-  = | 'persona'
-    | 'persona.actions'
-    | 'institution.report'
-    | 'meeting.institution'
-    | 'meeting.institution.search'
-    | 'meeting.type'
-    | 'meeting.when'
-    | 'meeting.date'
-    | 'meeting.time'
-    | 'meeting.agenda'
-    | 'meeting.review'
-    | 'meeting.pick'
-    | 'checkin.institution'
-    | 'checkin.until'
-    | 'checkin.review'
-    | 'activity.campaign'
-    | 'activity.mode'
-    | 'activity.institutions'
-    | 'activity.people'
-    | 'activity.review';
+export type ScreenId =
+  | 'persona'
+  | 'persona.actions'
+  | 'institution.report'
+  | 'meeting.institution'
+  | 'meeting.institution.search'
+  | 'meeting.type'
+  | 'meeting.when'
+  | 'meeting.date'
+  | 'meeting.time'
+  | 'meeting.agenda'
+  | 'meeting.review'
+  | 'meeting.pick'
+  | 'checkin.institution'
+  | 'checkin.until'
+  | 'checkin.review'
+  | 'activity.campaign'
+  | 'activity.mode'
+  | 'activity.institutions'
+  | 'activity.people'
+  | 'activity.review';
 
 export interface ScreenFrame {
   id: ScreenId;

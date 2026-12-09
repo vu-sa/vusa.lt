@@ -39,7 +39,7 @@ Sukūrus išteklių, atveriamas jo puslapis su prieinamumu ir rezervacijomis.
 
 <ChangelogNote date="2026-12-02" title="Išteklio informacija vienoje vietoje">
 
-Kortelėje **Informacija** matyti laisvas kiekis šiuo metu, padalinys, kategorija, vieta, identifikatorius ir administratorių kontaktai. Kompiuteryje kortelė rodoma šalia turinio, siaurame ekrane – po juo.
+Kortelėje **Informacija** matyti laisvas kiekis šiuo metu, padalinys, kategorija, vieta, identifikatorius ir administratorių kontaktai.
 
 </ChangelogNote>
 
@@ -81,18 +81,14 @@ Pilną rezervaciją mato tik tie, kas turi teisę ją peržiūrėti (žr.
 [Rezervacijos → Teisės](/rezervacijos/rezervacijos#teises)).
 :::
 
-Išteklio puslapį atversi paspaudęs jo pavadinimą. Kortelės apačioje šalia užimtumo arba būsenos rodomi galimi veiksmai. Pradėjus rezervaciją, krepšelio mygtukas rodomas kortelėse, eilutėse ir lentelėje. Lentelėje jis rodomas stulpelyje „Veiksmai“.
+Išteklio puslapį atversi paspaudęs jo pavadinimą. Pradėjus rezervaciją, krepšelio mygtukas
+rodomas sąraše prie kiekvieno išteklio.
 
 ### Greitoji peržiūra sąraše {#greitoji-perziura}
 
-Išteklių sąraše galima persijungti į peržiūros rodinį (`preview`), kuriame dešiniajame šoniniame
-skydelyje (stalčiuje) iškart pateikiama pasirinkto daikto informacija:
-
-- daikto nuotraukos (su padidinimo peržiūra);
-- laisvas kiekis pasirinktam rezervacijos laikotarpiui;
-- artimiausios rezervacijos ir dabartinės paskolos;
-- išteklio dabartinių administratorių kontaktai;
-- veiksmai: įdėti į krepšelį arba atverti pilną išteklio puslapį.
+Išteklių sąraše galima įjungti **Peržiūros** rodinį, kuriame šalia sąrašo matyti pasirinkto daikto
+nuotraukos, laisvas kiekis pasirinktam laikotarpiui, artimiausios rezervacijos, dabartiniai
+administratoriai ir mygtukas įdėti į krepšelį.
 
 ## Veiksmai
 
@@ -119,20 +115,3 @@ nustato **Rezervacijų administravimo** paskirtis. Vien redagavimo teisių tam n
 Kontaktai atsinaujina keičiantis pareigas einantiems žmonėms, o sprendimų autoriai lieka
 [rezervacijos istorijoje](/rezervacijos/rezervacijos#kontaktai-ir-istorija).
 :::
-
-## Techninė informacija {#technine-informacija}
-
-### Teisės
-
-- `ResourcePolicy`: matyti gali visi; kurti – `resources.create.padalinys` (padalinį galima
-  rinktis tik iš tų, kuriems teisė galioja); redaguoti – `resources.update`, trinti –
-  `resources.delete` išteklio padaliniui; visam laikui ištrinti – `resources.forceDelete`.
-
-### Kaip tai įgyvendinta
-
-- Laisvas kiekis skaičiuojamas pagal būsenas `created`, `reserved`, `lent`
-  (`Resource::active_reservations()`).
-- Užimtumo duomenis pasirinktam periodui teikia vidinis API galinis taškas `api.v1.admin.resources.availability` (`ResourceAvailabilityApiController`).
-- Šiukšlinė – tas pats sąrašas su `?showDeleted=true`.
-
-

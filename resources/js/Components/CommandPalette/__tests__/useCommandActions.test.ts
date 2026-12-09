@@ -33,8 +33,7 @@ const workspace = (key: string, sections: ReturnType<typeof section>[], createAc
 });
 
 const commandActions = (...workspaces: ReturnType<typeof workspace>[]) => workspaces.flatMap(workspace =>
-  workspace.createActions.map(action => ({ ...(action as object), workspaceKey: workspace.key, workspaceLabel: workspace.label, createsRecord: true })),
-);
+  workspace.createActions.map(action => ({ ...(action as object), workspaceKey: workspace.key, workspaceLabel: workspace.label, createsRecord: true })));
 
 const resolve = () => {
   let resolved!: ReturnType<typeof useCommandActions>;
@@ -65,7 +64,8 @@ describe('useCommandActions', () => {
       { key: 'new_duty', label: 'shell.actions.new_duty.title', description: null, entityType: 'duty', target: { kind: 'route', routeName: 'duties.create' } },
     ]);
     vi.mocked(usePage).mockReturnValue(createMockPage({ adminNavigation: {
-      workspaces: [organization], commandActions: commandActions(organization),
+      workspaces: [organization],
+      commandActions: commandActions(organization),
     } }));
 
     expect(resolve().actions.value.map(action => action.id))
@@ -112,7 +112,8 @@ describe('useCommandActions', () => {
       { key: 'screen_action', label: 'shell.actions.new_meeting.title', description: null, entityType: 'meeting', target: { kind: 'screen', screen } },
     ]);
     vi.mocked(usePage).mockReturnValue(createMockPage({ adminNavigation: {
-      workspaces: [representation], commandActions: commandActions(representation),
+      workspaces: [representation],
+      commandActions: commandActions(representation),
     } }));
 
     resolve().actions.value.find(action => action.id === 'create-screen_action')?.action();

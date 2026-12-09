@@ -58,6 +58,8 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property array|string|null $student_position
  * @property bool $is_private
  * @property array|string|null $public_title
+ * @property string|null $template
+ * @property string|null $template_data
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Vote> $additionalVotes
  * @property-read Collection<int, Comment> $comments

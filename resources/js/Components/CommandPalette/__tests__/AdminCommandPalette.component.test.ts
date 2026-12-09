@@ -38,14 +38,18 @@ describe('admin palette relevance', () => {
   it.each([
     {
       name: 'a person matched by name over a duty matched through its holder',
-      workspace: 'visak', query: 'Austėja', first: 'Austėja Petrauskaitė',
+      workspace: 'visak',
+      query: 'Austėja',
+      first: 'Austėja Petrauskaitė',
       users: [{ id: 'u1', name: 'Austėja Petrauskaitė', _searchTitleMatches: titleHit('Austėja Petrauskaitė'), _text_match: '80' }],
       duties: [{ id: 'd1', name_lt: 'Prezidentas', _searchFieldMatches: { current_user_names: titleHit('Austėja Petrauskaitė')[0] }, _text_match: '90' }],
       news: [],
     },
     {
       name: 'a duty matched by name over a person matched through their duty',
-      workspace: 'organizacija', query: 'Prezidentė', first: 'Prezidentas',
+      workspace: 'organizacija',
+      query: 'Prezidentė',
+      first: 'Prezidentas',
       users: [{ id: 'u1', name: 'Austėja Petrauskaitė', _searchFieldMatches: { current_duty_names: titleHit('Prezidentė')[0] }, _text_match: '90' }],
       duties: [{ id: 'd1', name_lt: 'Prezidentas', _searchTitleMatches: [{ field: 'name_lt', segments: [{ text: 'Prezidentas', matched: true }] }], _text_match: '80' }],
       news: [],
@@ -53,21 +57,30 @@ describe('admin palette relevance', () => {
     {
       // Typesense scores the story higher only because its title and body both matched.
       name: 'a person over a news story with the name in its title',
-      workspace: 'visak', query: 'Uršul', first: 'Uršulė Barkauskaitė',
+      workspace: 'visak',
+      query: 'Uršul',
+      first: 'Uršulė Barkauskaitė',
       users: [{ id: 'u1', name: 'Uršulė Barkauskaitė', _searchTitleMatches: titleHit('Uršulė Barkauskaitė'), _text_match: '610246614105227017' }],
       duties: [],
       news: [{ id: 'n1', title: 'Išrinkta Uršulė Barkauskaitė', _searchTitleMatches: [{ field: 'title', segments: [{ text: 'Išrinkta Uršulė Barkauskaitė', matched: true }] }], _text_match: '610246614105227019' }],
     },
     {
       name: 'an agenda item returned under its backend collection ID',
-      workspace: 'visak', query: 'Punktas', first: 'Punktas',
-      users: [], duties: [], news: [],
+      workspace: 'visak',
+      query: 'Punktas',
+      first: 'Punktas',
+      users: [],
+      duties: [],
+      news: [],
       agendaItems: [{ id: 'a1', title: 'Punktas' }],
     },
     {
       name: 'an exact institution match above duties that mention it',
-      workspace: 'visak', query: 'VU Senatas', first: 'VU Senatas',
-      users: [], news: [],
+      workspace: 'visak',
+      query: 'VU Senatas',
+      first: 'VU Senatas',
+      users: [],
+      news: [],
       institutions: [{ id: 'i1', name_lt: 'VU Senatas', short_name_lt: 'Senatas', _searchTitleMatches: [{ field: 'name_lt', segments: [{ text: 'VU Senatas', matched: true }] }], _text_match: '1763176949298560780', _tokens_matched: 3 }],
       duties: [
         { id: 'd1', name_lt: 'Studentų atstovas VU Senate', _searchTitleMatches: [{ field: 'name_lt', segments: [{ text: 'Studentų atstovas VU Senate', matched: true }] }], _text_match: '1763168118846291468', _tokens_matched: 3 },
@@ -76,21 +89,28 @@ describe('admin palette relevance', () => {
     },
     {
       name: 'an institution prefix match above duties that mention it',
-      workspace: 'visak', query: 'VU Senat', first: 'VU Senatas',
-      users: [], news: [],
+      workspace: 'visak',
+      query: 'VU Senat',
+      first: 'VU Senatas',
+      users: [],
+      news: [],
       institutions: [{ id: 'i1', name_lt: 'VU Senatas', short_name_lt: 'Senatas', _searchTitleMatches: [{ field: 'name_lt', segments: [{ text: 'VU Senatas', matched: true }] }], _text_match: '100', _tokens_matched: 2 }],
       duties: [{ id: 'd1', name_lt: 'Studentų atstovas VU Senate', _searchTitleMatches: [{ field: 'name_lt', segments: [{ text: 'Studentų atstovas VU Senate', matched: true }] }], _text_match: '100', _tokens_matched: 2 }],
     },
     {
       name: 'an institution matched by exact short name above duties mentioning it',
-      workspace: 'visak', query: 'Senatas', first: 'VU Senatas',
-      users: [], news: [],
+      workspace: 'visak',
+      query: 'Senatas',
+      first: 'VU Senatas',
+      users: [],
+      news: [],
       institutions: [{ id: 'i1', name_lt: 'VU Senatas', short_name_lt: 'Senatas', _searchTitleMatches: [{ field: 'name_lt', segments: [{ text: 'VU Senatas', matched: true }] }], _text_match: '80', _tokens_matched: 1 }],
       duties: [{ id: 'd1', name_lt: 'Studentų atstovas VU Senate', _searchTitleMatches: [{ field: 'name_lt', segments: [{ text: 'Studentų atstovas VU Senate', matched: true }] }], _text_match: '90', _tokens_matched: 1 }],
     },
   ])('ranks $name', async ({ workspace, query, first, users, duties, news, institutions = [], agendaItems = [] }) => {
     vi.mocked(useCommandActions).mockReturnValue({
-      filterActions: () => [], activeWorkspace: ref({ key: workspace }),
+      filterActions: () => [],
+      activeWorkspace: ref({ key: workspace }),
     } as unknown as ReturnType<typeof useCommandActions>);
     const results = {
       users: { hits: users, found: users.length },
@@ -100,7 +120,10 @@ describe('admin palette relevance', () => {
       agenda_items: { hits: agendaItems, found: agendaItems.length },
     };
     vi.mocked(useAdminSearch).mockReturnValue({
-      multiSearch: vi.fn().mockResolvedValue(results), initialize: vi.fn(), isRateLimited: ref(false), getDirectInstitutionIds: () => [],
+      multiSearch: vi.fn().mockResolvedValue(results),
+      initialize: vi.fn(),
+      isRateLimited: ref(false),
+      getDirectInstitutionIds: () => [],
     } as unknown as ReturnType<typeof useAdminSearch>);
     const wrapper = mount(AdminCommandPalette, {
       global: { stubs: {
@@ -126,10 +149,14 @@ describe('admin palette Wiki results', () => {
       { id: 'senatas', kind: KnowledgeItemKind.Term, title: 'Senatas', abbreviation: '', summary: '', summaryHtml: '', url: '/mano/knowledge/items/senatas', thumbnailUrl: null, sectionId: null, countsInProgress: true, updatedAt: null },
     ]);
     vi.mocked(useCommandActions).mockReturnValue({
-      filterActions: () => [], activeWorkspace: ref({ key: 'wiki' }),
+      filterActions: () => [],
+      activeWorkspace: ref({ key: 'wiki' }),
     } as unknown as ReturnType<typeof useCommandActions>);
     vi.mocked(useAdminSearch).mockReturnValue({
-      multiSearch: vi.fn().mockResolvedValue({}), initialize: vi.fn(), isRateLimited: ref(false), getDirectInstitutionIds: () => [],
+      multiSearch: vi.fn().mockResolvedValue({}),
+      initialize: vi.fn(),
+      isRateLimited: ref(false),
+      getDirectInstitutionIds: () => [],
     } as unknown as ReturnType<typeof useAdminSearch>);
     const wrapper = mount(AdminCommandPalette, {
       global: { stubs: {
@@ -155,10 +182,18 @@ it('shows personal records on open and every matching create command while searc
     data: [{ id: '1', kind: 'followed', title: 'Universiteto senatas', context: null, href }],
   } as Awaited<ReturnType<typeof apiRequest>>);
   vi.mocked(useAdminSearch).mockReturnValue({
-    multiSearch: vi.fn().mockResolvedValue({}), initialize: vi.fn(), isRateLimited: ref(false), getDirectInstitutionIds: () => [],
+    multiSearch: vi.fn().mockResolvedValue({}),
+    initialize: vi.fn(),
+    isRateLimited: ref(false),
+    getDirectInstitutionIds: () => [],
   } as unknown as ReturnType<typeof useAdminSearch>);
   const commands = Array.from({ length: 8 }, (_, index) => ({
-    id: `create-${index}`, label: `New record ${index}`, category: 'create' as const, keywords: [], icon: Plus, action: vi.fn(),
+    id: `create-${index}`,
+    label: `New record ${index}`,
+    category: 'create' as const,
+    keywords: [],
+    icon: Plus,
+    action: vi.fn(),
   }));
   const radio = { id: 'radio', label: 'START FM', category: 'action' as const, keywords: [], icon: Plus, action: vi.fn() };
   vi.mocked(useCommandActions).mockReturnValue({

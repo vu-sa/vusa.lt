@@ -42,14 +42,14 @@ class ContentService
             }
 
             $id = $partData['id'] ?? null;
-            abort_if($id && ! isset($existingPartsById[$id]), 403, 'Content part does not belong to this record.');
+            abort_if($id && ! $existingPartsById->has($id), 403, 'Content part does not belong to this record.');
 
             // Validate type for direct callers (seeders, commands) bypassing Form Requests.
             if (! in_array($partData['type'], ContentPartEnum::toArray())) {
                 Log::warning("Invalid content part type: {$partData['type']}");
 
                 // Mark rejected updates as handled to protect existing parts from deletion pass.
-                if ($id && isset($existingPartsById[$id])) {
+                if ($id && $existingPartsById->has($id)) {
                     $handledIds[] = $id;
                     $newOrderById[$id] = $originalOrderById[$id];
                 }
@@ -58,7 +58,7 @@ class ContentService
             }
 
             // Check if we're updating an existing part or creating a new one
-            if ($id && isset($existingPartsById[$id])) {
+            if ($id && $existingPartsById->has($id)) {
                 // Update existing part
                 /** @var ContentPart $part */
                 $part = $existingPartsById[$id];

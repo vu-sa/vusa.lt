@@ -78,6 +78,21 @@
           placeholder-selectable
         />
       </FormFieldWrapper>
+      <FormFieldWrapper
+        id="per_body_type_ids"
+        :label="$t('settings.atstovavimas_settings.per_body_types_label')"
+        :hint="$t('settings.atstovavimas_settings.per_body_types_hint')"
+        :error="perBodyTypesError"
+      >
+        <TypeTreeMultiSelect
+          id="per_body_type_ids"
+          v-model="form.per_body_type_ids"
+          :types="institution_types"
+          :disabled="!canEdit"
+          :placeholder="$t('settings.form_settings.student_rep_types_placeholder')"
+          :empty-text="$t('settings.form_settings.no_types_found')"
+        />
+      </FormFieldWrapper>
     </FormPanel>
   </FormPage>
 </template>
@@ -93,7 +108,7 @@ import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { formatDate } from '@/Utils/dateTime';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
+import { TypeTreeMultiSelect, TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 
 interface InstitutionType {
   id: number;
@@ -107,6 +122,7 @@ const props = withDefaults(defineProps<{
   baseline_cadence_id?: string | null;
   baseline_cadences?: { id: string; label: string; start_date: string; end_date: string }[];
   student_rep_root_type_id?: number | null;
+  per_body_type_ids?: number[];
   institution_types?: InstitutionType[];
   counted_institution_scopes?: string[];
   institution_scopes?: { value: string; label: string }[];
@@ -114,20 +130,26 @@ const props = withDefaults(defineProps<{
   baseline_cadence_id: null,
   baseline_cadences: () => [],
   student_rep_root_type_id: null,
+  per_body_type_ids: () => [],
   institution_types: () => [],
   counted_institution_scopes: () => ['vu'],
   institution_scopes: () => [],
 });
 
 const cadenceOptions = computed(() => props.baseline_cadences.map(cadence => ({
-  value: cadence.id, label: `${cadence.label} · ${formatDate(cadence.start_date)} – ${formatDate(cadence.end_date)}`,
+  value: cadence.id,
+  label: `${cadence.label} · ${formatDate(cadence.start_date)} – ${formatDate(cadence.end_date)}`,
 })));
 
 const form = useForm({
   baseline_cadence_id: props.baseline_cadence_id,
   student_rep_root_type_id: props.student_rep_root_type_id,
+  per_body_type_ids: [...props.per_body_type_ids],
   counted_institution_scopes: [...props.counted_institution_scopes],
 });
+
+const perBodyTypesError = computed(() => form.errors.per_body_type_ids
+  ?? Object.entries(form.errors).find(([key]) => key.startsWith('per_body_type_ids.'))?.[1]);
 
 function toggleScope(scope: string, checked: boolean): void {
   const rest = form.counted_institution_scopes.filter(value => value !== scope);

@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
 
 import {
-  GROUP_HEADER_HEIGHT, ROW_HEIGHT, useDutiableLayout, type RowSortMode,
+  GROUP_HEADER_HEIGHT,
+  ROW_HEIGHT,
+  useDutiableLayout,
+  type RowSortMode,
 } from '../composables/useDutiableLayout';
 import type { ParsedRow, TimelineGroup } from '../types';
 

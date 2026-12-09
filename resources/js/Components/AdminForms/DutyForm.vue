@@ -592,8 +592,7 @@ const contactsGroupingOptions = computed<FormSegmentOption<string>[]>(() => [
 ]);
 
 const readonlyTypes = computed(() => (props.duty?.types ?? []).filter(type =>
-  !(props.dutyTypes ?? []).some(option => Number(option.id) === Number(type.id)),
-));
+  !(props.dutyTypes ?? []).some(option => Number(option.id) === Number(type.id))));
 
 const selectedTypeIds = computed({
   get: () => (form.types ?? []).map(Number),
@@ -624,8 +623,7 @@ const exOfficioInitialHits = computed<NormalizedSearchHit[]>(() =>
     name_lt: d.name,
     institution_name_lt: d.institution?.name,
     institution_is_active: d.institution?.is_active === undefined ? undefined : Boolean(d.institution.is_active),
-  })),
-);
+  })));
 
 const onExOfficioConfirm = (hits: NormalizedSearchHit[]) => {
   form.ex_officio_target_duty_ids = hits.map(h => h.recordId);

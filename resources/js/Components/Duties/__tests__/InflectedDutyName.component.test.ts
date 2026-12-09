@@ -74,9 +74,14 @@ describe('InflectedDutyName.vue', () => {
   it('keeps reduced motion on the masculine form without a timer', async () => {
     vi.useFakeTimers();
     stubGlobal('matchMedia', vi.fn(() => ({
-      matches: true, media: '(prefers-reduced-motion: reduce)', onchange: null,
-      addEventListener: vi.fn(), removeEventListener: vi.fn(),
-      addListener: vi.fn(), removeListener: vi.fn(), dispatchEvent: vi.fn(),
+      matches: true,
+      media: '(prefers-reduced-motion: reduce)',
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
     })));
     wrapper = mount(InflectedDutyName, { props: { name: 'Koordinatorė' }, global: { stubs: commonStubs } });
     await wrapper.vm.$nextTick();

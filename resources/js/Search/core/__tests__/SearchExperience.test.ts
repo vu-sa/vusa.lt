@@ -12,7 +12,9 @@ afterEach(restoreGlobals);
 const profile: SearchProfile = {
   version: 2,
   parameters: { query_by: 'title,description_lt,description_en,body,search_text_lt,search_text_en', query_by_weights: '10,4,4,2,1,1', infix: 'fallback,off,off,off,off,off', num_typos: '2,2,2,2,2,2' },
-  defaultSort: 'created_at:desc', facetFields: ['lang', 'tenant'], sortFields: ['title', 'created_at'],
+  defaultSort: 'created_at:desc',
+  facetFields: ['lang', 'tenant'],
+  sortFields: ['title', 'created_at'],
 };
 
 describe('search profiles and matches', () => {

@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\InstitutionActivityStatus;
-use App\Enums\ResponsibilityPurpose;
 use App\Enums\TenantType;
 use App\Jobs\ReconstructInstitutionStatusHistory;
 use App\Models\Institution;
@@ -56,19 +55,26 @@ class AtstovavimasDashboardService
      *   representative_activity: array<string, mixed>
      * }
      */
-    public function tenantTimeline(User $actor, array $tenantIds): array
+    public function tenantTimeline(User $actor, array $tenantIds, array $typeIds = []): array
     {
-        $institutions = InstitutionQueries::getTimelineInstitutionsForTenants($actor, $tenantIds, $this->authorizer);
-        $rows = $institutions->map(fn (Institution $institution): array => [
-            ...$this->mapInstitution($institution),
-            'in_summary' => RepStatisticsScope::counts($institution),
-        ])->values();
+        $rows = $this->tenantInstitutionRows($actor, $tenantIds, $typeIds);
 
         return [
             'institutions' => $rows->all(),
             'institution_summary' => $this->institutionSummary($rows->where('in_summary', true)),
-            'representative_activity' => $this->representativeActivitySummary($tenantIds),
+            'representative_activity' => $this->representativeActivitySummary($tenantIds, $typeIds),
         ];
+    }
+
+    /** @param list<int> $tenantIds */
+    public function tenantInstitutionRows(User $actor, array $tenantIds, array $typeIds = []): SupportCollection
+    {
+        $institutions = InstitutionQueries::getTimelineInstitutionsForTenants($actor, $tenantIds, $this->authorizer, $typeIds);
+
+        return $institutions->map(fn (Institution $institution): array => [
+            ...$this->mapInstitution($institution),
+            'in_summary' => RepStatisticsScope::counts($institution),
+        ])->values();
     }
 
     /**
@@ -590,20 +596,13 @@ class AtstovavimasDashboardService
      * @param  list<int>  $tenantIds
      * @return array{stats: array<string, int>}
      */
-    private function representativeActivitySummary(array $tenantIds): array
+    private function representativeActivitySummary(array $tenantIds, array $typeIds): array
     {
-        $query = $this->representativeQuery($tenantIds);
-        $today = now()->startOfDay();
-        $sevenDaysAgo = now()->subDays(7);
-        $thirtyDaysAgo = now()->subDays(30);
-
-        $aggregate = (clone $query)->toBase()
-            ->selectRaw('COUNT(*) as total')
-            ->selectRaw('SUM(CASE WHEN last_action >= ? THEN 1 ELSE 0 END) as active_today', [$today])
-            ->selectRaw('SUM(CASE WHEN last_action >= ? THEN 1 ELSE 0 END) as active_last_7_days', [$sevenDaysAgo])
-            ->selectRaw('SUM(CASE WHEN last_action >= ? THEN 1 ELSE 0 END) as active_last_30_days', [$thirtyDaysAgo])
-            ->selectRaw('SUM(CASE WHEN last_action IS NULL THEN 1 ELSE 0 END) as never_logged_in')
-            ->first();
+        $now = CarbonImmutable::now();
+        $aggregate = RepStatisticsScope::aggregateRepresentativeActivity(
+            RepStatisticsScope::representatives($tenantIds, $now, $typeIds)->toBase(),
+            $now,
+        )->first();
 
         return [
             'stats' => [
@@ -614,19 +613,6 @@ class AtstovavimasDashboardService
                 'neverLoggedIn' => (int) data_get($aggregate, 'never_logged_in', 0),
             ],
         ];
-    }
-
-    /**
-     * @param  list<int>  $tenantIds
-     * @return Builder<User>
-     */
-    private function representativeQuery(array $tenantIds): Builder
-    {
-        return User::query()
-            ->whereHas('current_duties', fn (Builder $query) => $query
-                ->where('duties.is_active', true)
-                ->holdingPurpose(ResponsibilityPurpose::StudentRepresentation)
-                ->whereIn('institution_id', RepStatisticsScope::institutions($tenantIds)->select('institutions.id')));
     }
 
     private function activityCategory(?CarbonInterface $lastAction): string

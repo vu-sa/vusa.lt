@@ -72,8 +72,13 @@ const Stage = defineComponent({
       props.winter
         ? h(ADVENT_ANCHORS['winter-sky'], {
             preview: {
-              city: 'vilnius', snow: props.snowfall as RecordStoryArgs['snowfall'], condition: props.snowfall > 0 ? 'snow' : 'cloudy',
-              cloudCover: props.cloudCover, wind: 4, isDay: true, temperature: -4,
+              city: 'vilnius',
+              snow: props.snowfall as RecordStoryArgs['snowfall'],
+              condition: props.snowfall > 0 ? 'snow' : 'cloudy',
+              cloudCover: props.cloudCover,
+              wind: 4,
+              isDay: true,
+              temperature: -4,
             },
           })
         : null,

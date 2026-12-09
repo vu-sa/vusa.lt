@@ -63,16 +63,14 @@ const availableActions = computed(() => (props.stacked
 const labelledAction = computed(() =>
   availableActions.value.find(action => action.primary)
   ?? availableActions.value.find(action => action.role === 'edit' && !action.menuOnly)
-  ?? (props.stacked ? undefined : availableActions.value.find(action => action.role === 'open')),
-);
+  ?? (props.stacked ? undefined : availableActions.value.find(action => action.role === 'open')));
 const visibleActions = computed(() => {
   if (props.stacked || props.layout === 'preview') {
     return labelledAction.value && !props.foldPrimary ? [labelledAction.value] : [];
   }
 
   const icons = ['open', 'edit'].flatMap(role =>
-    props.actions.filter(action => action !== labelledAction.value && action.role === role && !action.menuOnly),
-  );
+    props.actions.filter(action => action !== labelledAction.value && action.role === role && !action.menuOnly));
 
   return [labelledAction.value, ...icons]
     .filter((action): action is CollectionRowAction => Boolean(action));

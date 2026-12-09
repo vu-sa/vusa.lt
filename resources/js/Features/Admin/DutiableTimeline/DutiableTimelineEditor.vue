@@ -192,7 +192,10 @@ import { useDutiableStaging } from './composables/useDutiableStaging';
 import { useDutiableTimelineData } from './composables/useDutiableTimelineData';
 import { useDutiableTimelinePreview } from './composables/useDutiableTimelinePreview';
 import {
-  DEFAULT_MONTH_WIDTH, MAX_MONTH_WIDTH, MIN_MONTH_WIDTH, VIEW_STORAGE_KEY,
+  DEFAULT_MONTH_WIDTH,
+  MAX_MONTH_WIDTH,
+  MIN_MONTH_WIDTH,
+  VIEW_STORAGE_KEY,
 } from './constants';
 import type { ParsedRow, StagedDates, TimelineOperation, TimelineScopeType } from './types';
 
@@ -329,8 +332,15 @@ const sortMode = ref<RowSortMode>('default');
 const sortable = computed(() => visibleRows.value.some(row => Boolean(row.extras?.study_program)));
 
 const {
-  collapsed, layoutRows, totalHeight, groupSummaries, rowTop, rowHeightFor, rowIndex,
-  toggleGroup, setAllCollapsed,
+  collapsed,
+  layoutRows,
+  totalHeight,
+  groupSummaries,
+  rowTop,
+  rowHeightFor,
+  rowIndex,
+  toggleGroup,
+  setAllCollapsed,
 } = useDutiableLayout(visibleGroups, visibleRows, sortMode);
 
 // A programme sort that nothing can be sorted by would silently persist across a filter
@@ -340,7 +350,15 @@ watch(sortable, (canSort) => {
 });
 
 const {
-  staged, drawn, stage, stageMany, revertAll, settle, dirtyCount, isDirty, operations,
+  staged,
+  drawn,
+  stage,
+  stageMany,
+  revertAll,
+  settle,
+  dirtyCount,
+  isDirty,
+  operations,
 } = useDutiableStaging(rows);
 
 const { findings, counts } = useDutiableDiagnostics(visibleRows, cadences, drawn, diagnostics);

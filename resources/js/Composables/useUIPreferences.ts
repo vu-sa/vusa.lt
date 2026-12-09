@@ -3,8 +3,12 @@
  */
 
 import {
-  ref, computed, provide, inject,
-  type ComputedRef, type InjectionKey,
+  ref,
+  computed,
+  provide,
+  inject,
+  type ComputedRef,
+  type InjectionKey,
 } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';

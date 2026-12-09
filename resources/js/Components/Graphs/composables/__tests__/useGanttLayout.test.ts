@@ -71,12 +71,19 @@ describe('useGanttLayout upcoming sections', () => {
 
   it('sections by when the next meeting is, in time order, then past activity and nothing', () => {
     expect(outlineAt(now)).toEqual([
-      '# visak.gantt.upcoming_groups.this_week', 'this-week',
-      '# visak.gantt.upcoming_groups.next_week', 'next-week',
-      '# visak.gantt.upcoming_groups.this_month', 'this-month',
-      '# visak.gantt.upcoming_groups.later', 'later',
-      '# visak.gantt.upcoming_groups.past', 'checked-in', 'met-before',
-      '# visak.gantt.upcoming_groups.no_info', 'nothing',
+      '# visak.gantt.upcoming_groups.this_week',
+      'this-week',
+      '# visak.gantt.upcoming_groups.next_week',
+      'next-week',
+      '# visak.gantt.upcoming_groups.this_month',
+      'this-month',
+      '# visak.gantt.upcoming_groups.later',
+      'later',
+      '# visak.gantt.upcoming_groups.past',
+      'checked-in',
+      'met-before',
+      '# visak.gantt.upcoming_groups.no_info',
+      'nothing',
     ]);
   });
 

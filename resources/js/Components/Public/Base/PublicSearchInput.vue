@@ -1,35 +1,18 @@
 <template>
-  <div class="relative min-w-0 flex-1" data-slot="public-search-input">
-    <IFluentSearch16Regular class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-    <input
+  <div class="min-w-0 flex-1" data-slot="public-search-input">
+    <SearchField
       :id
       v-model="model"
-      type="search"
       :placeholder
       :aria-label="ariaLabel ?? placeholder"
-      :class="cn(searchFieldClass, 'pr-10 pointer-coarse:pr-12 [&::-webkit-search-cancel-button]:hidden')"
-      @keydown.enter="emit('submit', model)"
-    >
-    <button
-      v-if="model"
-      type="button"
-      class="absolute top-1/2 right-0.5 flex size-9 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground pointer-coarse:right-0 pointer-coarse:size-11"
-      @click="clear"
-    >
-      <IFluentDismiss16Regular class="size-3.5" aria-hidden="true" />
-      <span class="sr-only">{{ $t('Išvalyti') }}</span>
-    </button>
+      @submit="emit('submit', $event)"
+      @clear="emit('clear')"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
-
-import { searchFieldClass } from '@/Components/ui/control';
-import { cn } from '@/Utils/Shadcn/utils';
-
-import IFluentSearch16Regular from '~icons/fluent/search-16-regular';
-import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
+import SearchField from '@/Components/Shared/SearchField.vue';
 
 /** The text field above a public listing: search icon, a 44px field and a clear button. */
 defineProps<{
@@ -45,9 +28,4 @@ const emit = defineEmits<{
   submit: [query: string];
   clear: [];
 }>();
-
-function clear(): void {
-  model.value = '';
-  emit('clear');
-}
 </script>

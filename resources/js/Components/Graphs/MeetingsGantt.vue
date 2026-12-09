@@ -694,9 +694,24 @@ function render(): void {
 
 watch(
   [
-    parsedMeetings, parsedGaps, parsedDutyMembers, parsedInactivePeriods, institutions, layoutRows, vacationPeriods,
-    openRequests, extraBefore, extraAfter, minTime, maxTime, dayWidthPx,
-    () => props.showDutyMembers, () => props.showActivityStatus, () => props.loadingSegments, () => props.membersPending, () => props.institutionPeriodicity,
+    parsedMeetings,
+    parsedGaps,
+    parsedDutyMembers,
+    parsedInactivePeriods,
+    institutions,
+    layoutRows,
+    vacationPeriods,
+    openRequests,
+    extraBefore,
+    extraAfter,
+    minTime,
+    maxTime,
+    dayWidthPx,
+    () => props.showDutyMembers,
+    () => props.showActivityStatus,
+    () => props.loadingSegments,
+    () => props.membersPending,
+    () => props.institutionPeriodicity,
   ],
   scheduleRender,
 );

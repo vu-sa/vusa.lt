@@ -51,6 +51,7 @@ export interface UseAdminCollectionSearchOptions {
   syncToUrl?: boolean;
   /** URL query keys to preserve when syncing state to URL (e.g. ['tab']) */
   preserveUrlKeys?: string[];
+  explicitFilterKeys?: string[];
   /** Debounce delay for search in ms */
   debounceMs?: number;
   /** Results per page */
@@ -78,6 +79,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
     searchOnMount = true,
     syncToUrl = true,
     preserveUrlKeys = [],
+    explicitFilterKeys = [],
     debounceMs = 300,
     perPage = 24,
   } = options;
@@ -97,7 +99,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
   // URL params for state persistence
   const urlParams = syncToUrl ? useUrlSearchParams('history') : ref({});
   const filterMemory = syncToUrl
-    ? useCollectionFilterMemory([...facetConfig.fields.map(field => field.field), 'sort'], ['q'])
+    ? useCollectionFilterMemory([...facetConfig.fields.map(field => field.field), 'sort'], ['q', ...explicitFilterKeys])
     : null;
 
   // State
@@ -256,8 +258,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
       currentPage.value = 1;
     }
 
-    const effectiveSortBy = resolveSortValue(collection, sortBy.value, page.props.app?.locale,
-      typeof page.props.mainTenantId === 'number' ? page.props.mainTenantId : null);
+    const effectiveSortBy = resolveSortValue(collection, sortBy.value, page.props.app?.locale, typeof page.props.mainTenantId === 'number' ? page.props.mainTenantId : null);
 
     try {
       const searchResult = await adminSearch.searchWithFacets(collection, query.value || '*', {

@@ -73,7 +73,6 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('manage-settings', fn (User $user) => app(SettingsSettings::class)->canUserManageSettings($user));
         Gate::define('view-settings', fn (User $user) => app(SettingsSettings::class)->canUserViewSettings($user));
 
-        Gate::define('viewRepresentatives', fn (User $user): bool => RepresentativesPresenter::canView($user));
         Gate::define('viewRepresentative', fn (User $user, User $rep): bool => RepresentativesPresenter::canViewRep($user, $rep));
 
         // Define gate for administration page access

@@ -50,6 +50,5 @@ const tenantOptions = computed(() =>
   props.tenants.map(tenant => ({
     value: tenant.id,
     label: tenant.shortname || tenant.fullname || '',
-  })),
-);
+  })));
 </script>

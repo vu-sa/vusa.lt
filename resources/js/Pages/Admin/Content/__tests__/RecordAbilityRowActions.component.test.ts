@@ -51,13 +51,24 @@ function actionsFor(testCase: typeof cases[number], allowed: boolean, extra: Rec
     props: testCase.props,
     global: { stubs: {
       CollectionPage: { name: 'CollectionPage', props: ['rowActions'], template: '<div />' },
-      CollectionConfirmAction: true, ConfirmDialog: true, MergeRecordsDialog: true,
-      MailingListSheetForm: true, ReservationCartBar: true, ReservationCartSheet: true,
+      CollectionConfirmAction: true,
+      ConfirmDialog: true,
+      MergeRecordsDialog: true,
+      MailingListSheetForm: true,
+      ReservationCartBar: true,
+      ReservationCartSheet: true,
     } },
   });
   const actions = wrapper.findComponent({ name: 'CollectionPage' }).props('rowActions')({
-    id: 'record-1', title: 'Įrašas', title_lt: 'Įrašas', name: 'Įrašas', name_lt: 'Įrašas',
-    can: { update: allowed, delete: allowed }, can_update: allowed, can_delete: allowed, ...extra,
+    id: 'record-1',
+    title: 'Įrašas',
+    title_lt: 'Įrašas',
+    name: 'Įrašas',
+    name_lt: 'Įrašas',
+    can: { update: allowed, delete: allowed },
+    can_update: allowed,
+    can_delete: allowed,
+    ...extra,
   });
   wrapper.unmount();
   return actions;

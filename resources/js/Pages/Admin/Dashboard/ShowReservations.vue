@@ -480,8 +480,7 @@ function ownPeriodSummary(reservation: DashboardReservation): string {
 
 function ownResourceSummary(reservation: DashboardReservation): string {
   const shown = reservation.resources.slice(0, 2).map(resource =>
-    resource.pivot.quantity > 1 ? `${resource.name} ×${resource.pivot.quantity}` : resource.name,
-  );
+    resource.pivot.quantity > 1 ? `${resource.name} ×${resource.pivot.quantity}` : resource.name);
 
   return reservation.resources.length > 2
     ? `${shown.join(', ')} +${reservation.resources.length - 2}`

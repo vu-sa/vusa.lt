@@ -47,18 +47,15 @@ Puslapiai organizuojami medžio principu:
 
 ### Puslapio aprašymas paieškoje {#paieskos-aprasymas}
 
-Paieškos sistemoms pirmiausia pateikiamas formoje įrašytas puslapio aprašymas, tada – pradinis turinio tekstas. Jei tekstas tuščias arba labai trumpas, naudojamas aprašymas su puslapio ir padalinio pavadinimu. Pateikiamas tekstas sutrumpinamas iki 160 simbolių. Paieškos sistema pati pasirenka, kurią ištrauką rodyti.
-
-Meniu, naršymo kelias ir filtrai pažymėti kaip neįtrauktini į paieškos rezultatų ištraukas. Nuorodos su sekimo parametrais nurodo tą patį pagrindinį puslapio adresą.
-
-Paslėpus matomą puslapio pavadinimą, jis išlieka pasiekiamas ekrano skaitytuvams. Turinio herojų antraštės tada lieka antrojo lygio – puslapio pagrindinė antraštė nesidubliuoja.
+Paieškos sistemoms pirmiausia pateikiamas formoje įrašytas puslapio aprašymas, tada – pradinis
+turinio tekstas (sutrumpinamas iki 160 simbolių).
 
 ### Būsenos
 
 | Būsena | Reikšmė | Matomumas |
 |---|---|---|
-| **Juodraštis** (`draft`) | Puslapis kuriamas ar atnaujinamas. | Matomas tik sistemoje prisijungusiems redaktoriams. |
-| **Paskelbta** (`published`) | Puslapis paruoštas skaitytojams. | Matomas viešoje svetainėje pagal tiesioginę nuorodą ir paieškoje. |
+| **Juodraštis** | Puslapis kuriamas ar atnaujinamas. | Matomas tik prisijungusiems redaktoriams. |
+| **Paskelbta** | Puslapis paruoštas skaitytojams. | Matomas viešoje svetainėje ir paieškoje. |
 
 ### Temos {#kategorijos}
 
@@ -74,13 +71,16 @@ Vizualus redaktorius leidžia keisti turinio blokus jų peržiūroje. Viso ekran
 
 </ChangelogNote>
 
-Skaitytojams redaktorius neįkeliamas. Turint puslapio redagavimo teisę galima atverti turinio redaktorių ir keisti tekstą tiesiogiai turinio bloke. Viso ekrano režimu redaguojami tik turinio blokai; pavadinimas, viršelis ir puslapio nustatymai lieka formoje. **Turinio struktūra** leidžia pereiti prie bloko, skyriaus ar antraštės. **Išsaugoti** išsaugo visą formą, taip pat pakeistus aprašymą, viršelį ir svarbiausius punktus.
+Turint redagavimo teisę galima atverti turinio redaktorių ir keisti tekstą tiesiogiai turinio
+blokuose. Viso ekrano režimu redaguojami tik turinio blokai; pavadinimas, viršelis ir nustatymai
+lieka formoje, tačiau **Išsaugoti** išsaugo visą formą. **Turinio struktūra** leidžia greitai
+pereiti prie konkretaus bloko ar antraštės.
 
-Puslapio formoje atvėrus **Redaguoti turinį**, blokų pasirinkimo lange galima pasirinkti kategoriją arba ieškoti pagal pavadinimą. Kompiuteryje bloką įterpia jo eilutė; telefone pirmiausia rodoma peržiūra, tada pasirenkama **Pridėti šį bloką**. Peržiūros variantus galima pakeisti prieš įterpiant.
-
-Nuotraukų tinklelyje ir galerijoje paveikslėlį galima pakeisti paspaudus jo peržiūrą. Kiekvienos nuotraukos meniu galima pakeisti vietą sąraše, nustatyti fokusavimo tašką ar pašalinti nuotrauką. Galerijos nustatymuose pasirenkamas stulpelių skaičius, tarpai ir ar įjungti viso dydžio peržiūrą. Telefone nuotraukos nustatymai atsidaro tame pačiame redaktoriuje; grįžimo mygtukas parveda prie nuotraukų.
-
-Tvarkaraščio eilutes galima įrašyti ranka arba importuoti iš posėdžio. Importas nukopijuoja dabartinę darbotvarkę į puslapio turinį; vėlesni posėdžio pakeitimai tvarkaraščio nekeičia. Socialinio įrašo bloke įklijavus Facebook arba Instagram nuorodą, redaktorius parodo, ar ją atpažino, ir pateikia peržiūrą. Teksto laukelio bloke atsakymus galima peržiūrėti, eksportuoti arba po patvirtinimo ištrinti.
+Nuotraukų tinklelyje ir galerijoje paveikslėlį pakeiti paspaudęs jo peržiūrą; meniu leidžia pakeisti
+tvarką, fokusavimo tašką ar pašalinti nuotrauką. Tvarkaraščio eilutes galima įrašyti ranka arba
+importuoti iš posėdžio (importas nukopijuoja dabartinę darbotvarkę; vėlesni posėdžio pakeitimai
+tvarkaraščio nekeičia). Teksto laukelio bloke atsakymus galima peržiūrėti, eksportuoti arba
+ištrinti.
 
 ## Atkūrimo kopijos {#atkurimas}
 
@@ -92,7 +92,7 @@ Automatinė atkūrimo kopija padeda tęsti darbą, bet nepakeičia paskelbto pus
 
 Pakeitimai paskelbiami arba išsaugomi kaip juodraštis paspaudus **Išsaugoti**. Kol redaguojama, privati atkūrimo kopija saugoma šiame įrenginyje ir serveryje. Jos nemato nei lankytojai, nei kiti redaktoriai; automatinis kopijos saugojimas nekeičia išsaugoto puslapio.
 
-Sėkmingą išsaugojimą patvirtina pranešimas **Išsaugota**, taip pat ir pakeitus tik viršelį ar jo fokusavimo tašką. Nuotraukos apdorojimas nesukelia netikro versijų neatitikimo: jei kitų pakeitimų nėra, galima išsaugoti dar kartą be įspėjimo. Automatinis atkūrimo kopijos saugojimas šio pranešimo nerodo.
+Sėkmingą išsaugojimą patvirtina pranešimas **Išsaugota**.
 
 Grįžus į redagavimą gali būti rodomas blokas **Tęsk nebaigtus pakeitimus**. Pasirinkus įrenginio arba serverio kopiją spaudžiama **Atkurti kopiją**. Jei kopijos skiriasi, jos rodomos atskirai. **Atsisakyti atkūrimo kopijų** prašo patvirtinimo ir nepakeičia išsaugoto puslapio. Neatnaujintos kopijos saugomos iki 30 dienų.
 
@@ -126,7 +126,7 @@ Naujienų, renginių, nuorodų ir institucijų sąrašų blokai pasipildo patys.
 
 ### Puslapių sąrašas ir paieška
 
-Lentelėje pavadinimai rodomi keliomis eilutėmis, o būseną galima keisti tiesiogiai jos stulpelyje, jei turi redagavimo teisę. Eilučių rodinyje būseną žymi piktograma be ženklelio; žalia akis reiškia paskelbtą turinį. Veiksmai ir piktograma centruojami eilutėje.
+Turint redagavimo teisę, būseną galima keisti tiesiogiai lentelėje.
 
 Sąraše (`/mano/pages`) gali ieškoti puslapių pagal pavadinimą:
 
@@ -181,26 +181,3 @@ Rolė **Padalinio puslapių redaktorius** skirta komandos nariams ar koordinator
 - **Automatinis juodraščių saugojimas:** redaguojant tekstą, privačios kopijos saugomos naršyklėje ir serveryje. Jos padeda atkurti nebaigtą darbą. Jei kopijos išsaugoti nepavyksta, formoje rodomas perspėjimas.
 - **Kanoniniai nukreipimai (301):** pakeitus puslapio adresą, ankstesni adresai lieka nukreipti į naująjį adresą, todėl išorinės nuorodos ar paieškos sistemų indeksai nesugenda.
 - **Dinaminiai blokai:** automatiškai atsinaujina naujienų ir renginių sąrašai, įtraukti į puslapį.
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas administratoriams ir sistemos priežiūrai.
-
-### Teisės
-
-- Prieigą kontroliuoja `PagePolicy`.
-- Leidimai:
-  - `pages.read.padalinys`, `pages.update.padalinys` (Padalinio puslapių redaktorius).
-  - `pages.create.padalinys`, `pages.delete.padalinys` (Komunikacijos koordinatorius).
-  - Globalūs `pages.*.*` (Centrinio biuro komunikacijos koordinatorius).
-
-### Kaip tai įgyvendinta
-
-- Modeliai: `App\Models\Page`, `App\Models\Tag`.
-- Valdiklis: `App\Http\Controllers\Admin\PageController`.
-- Turinio išsaugojimas ir versijavimas: `App\Services\ContentEditorService` valdo atomines turinio transakcijas, blokus, žymas ir kalbų ryšius.
-- Paieškos variklis: Typesense indeksas su apribotais API raktais (`useTypesenseCollectionSource`).
-- Masiniai veiksmai: `PageController::bulkUpdateStatus()` (`pages.bulkStatus`) ir `bulkDestroy()` (`pages.bulkDestroy`).
-- Nuorodų peradresavimai: valdomi per `App\Models\PublicUrl` modelį.
-
-Puslapio, turinio blokų ir teksto nuotraukoms parenkama ekrano dydį atitinkanti versija. Žr. [Nuotraukų dydžiai](/svetaine/failai#nuotrauku-dydziai).

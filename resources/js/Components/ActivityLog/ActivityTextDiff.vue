@@ -48,9 +48,9 @@ const CONTEXT_WORDS = 8;
 // this is a client-side backstop, not the primary guard.
 const MAX_EDIT_LENGTH = 400;
 
-type Segment
-  = | { id: number; type: 'common' | 'added' | 'removed'; text: string }
-    | { id: number; type: 'common-collapsed'; head: string; middle: string; tail: string };
+type Segment =
+  | { id: number; type: 'common' | 'added' | 'removed'; text: string }
+  | { id: number; type: 'common-collapsed'; head: string; middle: string; tail: string };
 
 const props = defineProps<{
   old: string | null;

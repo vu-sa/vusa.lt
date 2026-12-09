@@ -17,7 +17,18 @@ beforeEach(() => {
 });
 
 const entry = (id: string, title: string, overrides: Partial<WikiIndexEntry> = {}): WikiIndexEntry => ({
-  id, kind: KnowledgeItemKind.Term, title, abbreviation: '', summary: '', summaryHtml: '', url: `/mano/knowledge/items/${id}`, thumbnailUrl: null, sectionId: null, countsInProgress: true, updatedAt: null, ...overrides,
+  id,
+  kind: KnowledgeItemKind.Term,
+  title,
+  abbreviation: '',
+  summary: '',
+  summaryHtml: '',
+  url: `/mano/knowledge/items/${id}`,
+  thumbnailUrl: null,
+  sectionId: null,
+  countsInProgress: true,
+  updatedAt: null,
+  ...overrides,
 });
 // The server sends topics in their order, then collections.
 const sections = [
@@ -43,7 +54,9 @@ function render(knowledgeItems = items(), extra: { selfLearned?: SelfLearnedItem
   return mount(ShowKnowledgeBase, {
     props: {
       knowledge: { sections: sections.slice(0, 2), items: knowledgeItems, selfLearned, stats: { pathDone: 0, pathTotal: knowledgeItems.length, selfLearned: selfLearned.length } },
-      index, sections, doneIds: extra.doneIds,
+      index,
+      sections,
+      doneIds: extra.doneIds,
     },
     global: { stubs: commonStubs },
   });
@@ -104,7 +117,8 @@ describe('Wiki home', () => {
           entry('mine-unit', 'MIF nuostatai', { kind: KnowledgeItemKind.Material, countsInProgress: false }),
           entry('other-unit', 'FF nuostatai', { kind: KnowledgeItemKind.Material, countsInProgress: false }),
         ],
-        sections: [], doneIds: ['kvorumas', 'other-unit'],
+        sections: [],
+        doneIds: ['kvorumas', 'other-unit'],
       },
       global: { stubs: commonStubs },
     });

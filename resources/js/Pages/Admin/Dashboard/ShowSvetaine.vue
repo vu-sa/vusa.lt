@@ -96,8 +96,7 @@ const tenantOptions = computed(() =>
   props.tenants.map(tenant => ({
     value: tenant.id,
     label: tenant.shortname,
-  })),
-);
+  })));
 
 const selectedTenantId = computed(() => props.providedTenant?.id ?? undefined);
 

@@ -30,7 +30,7 @@ pest()->use(RefreshDatabase::class);
  * so the coverage guard must check them exactly like an `.index` route.
  */
 const SECTION_LANDING_ROUTES = [
-    'dashboard', 'dashboard.atstovavimas', 'dashboard.atstovavimas.padaliniai', 'dashboard.reservations', 'dashboard.svetaine',
+    'dashboard', 'dashboard.atstovavimas', 'dashboard.atstovavimas.padaliniai', 'dashboard.atstovavimas.statistika', 'dashboard.reservations', 'dashboard.svetaine',
     'dashboard.organizacija', 'dashboard.sistema',
     'institutionGraph', 'dutiables.timeline', 'tasks.summary', 'systemStatus',
     'mailQueue', 'administration', 'duties.updateUsersWizard', 'profile', 'learningPath.show', 'knowledgeBase.show', 'knowledgeBase.mine',
@@ -45,6 +45,7 @@ const EXCLUDED_FROM_CATALOG = [
     'notifications.index' => 'reached from the notification bell and the phone bottom bar, not a Pradžia tab',
     'profile.notifications' => 'Pranešimų nustatymai, reached from the account menu and Paskyra (PR 9.9)',
     'settings.cadences.index' => 'reached from within Nustatymai, not a top-level section',
+    'representatives.index' => 'legacy redirect to Padaliniai',
     'search.index' => 'legacy redirect; cross-entity search lives in the command palette',
     'seasonTree.show' => 'the winter tree is reached from the Pradžia hero and the account menu, only in season',
 ];
@@ -57,11 +58,12 @@ const WORKSPACELESS_ROUTES = [
     'administration', 'profile', 'profile.notifications',
     'seasonTree.show',
     'search.index', 'search.agendaItems', 'search.institutions',
-    'search.meetings', 'search.resources',
+    'search.meetings', 'search.resources', 'representatives.index',
     // The notification bell and the phone bottom bar open it; Pradžia has no tab for it.
     'notifications.index',
     // Redirects straight out to the file's anonymous SharePoint link; never rendered as a page.
     'fileableFiles.open',
+    'dashboard.atstovavimas.statistika.export',
     // JSON lookups, a thumbnail and a source redirect never render shell pages.
     'knowledgeItems.documentSearch', 'knowledgeItems.linkOptions', 'knowledgeItems.thumbnail', 'knowledgeItems.openSource',
 ];
@@ -261,7 +263,7 @@ describe('per-persona visibility', function (): void {
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'kelias', 'uzduotys', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
             'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
-            'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'atstovai', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'pareigybiu_laikotarpiai', 'institucijos_grafas'],
+            'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'pareigybiu_laikotarpiai', 'institucijos_grafas'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
             'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'baneriai', 'greitosios_nuorodos', 'failai'],
             'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'studiju_programos', 'formos'],
@@ -293,7 +295,7 @@ describe('per-persona visibility', function (): void {
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'kelias', 'uzduotys', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
             'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph', 'wiki_biblioteka'],
-            'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'atstovai', 'uzduociu_suvestine', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'pareigybiu_laikotarpiai', 'institucijos_grafas', 'problemu_kategorijos'],
+            'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'uzduociu_suvestine', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'pareigybiu_laikotarpiai', 'institucijos_grafas', 'problemu_kategorijos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai', 'kategorijos'],
             'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'baneriai', 'navigacija', 'greitosios_nuorodos', 'renginiu_tipai', 'zymos', 'failai', 'dokumentai', 'studiju_rinkiniai'],
             'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'padaliniai', 'studiju_programos', 'konferencijos', 'kelio_zingsniai', 'formos'],
@@ -446,11 +448,12 @@ describe('route-coverage guard', function (): void {
 });
 
 describe('route resolution', function (): void {
-    test('learning and Wiki pages are claimed by exactly one section', function (string $routeName, string $workspace, string $section): void {
+    test('representative, learning and Wiki pages are claimed by exactly one section', function (string $routeName, string $workspace, string $section): void {
         $workspaces = $this->catalog->for(makeAdminUser($this->tenant))['workspaces'];
 
         expect(catalogCandidates($workspaces, $routeName))->toBe([['workspace' => $workspace, 'section' => $section]]);
     })->with([
+        'representative record' => ['representatives.show', 'atstovavimas', 'padaliniu_apzvalga'],
         'learning path' => ['learningPath.show', 'pradzia', 'kelias'],
         'step record' => ['learningSteps.show', 'pradzia', 'kelias'],
         'step library' => ['learningSteps.index', 'organizacija', 'kelio_zingsniai'],
@@ -540,6 +543,20 @@ describe('access parity', function (): void {
 });
 
 describe('caching', function (): void {
+    test('a previously cached Atstovai tab is discarded and its route can still redirect', function (): void {
+        $user = makeAdminUser($this->tenant);
+        $catalog = $this->catalog->for($user);
+        $navigation = Cache::get(AdminNavigationCatalog::CACHE_PREFIX.$user->id);
+        $navigation['payload']['workspaces'][0]['sections'][] = ['routeName' => 'representatives.index'];
+        Cache::put('admin-navigation-v21-'.$user->id, $navigation, 1800);
+        Cache::forget(AdminNavigationCatalog::CACHE_PREFIX.$user->id);
+
+        expect($this->catalog->for($user))->toBe($catalog);
+        asUser($user)->get(route('representatives.index'))
+            ->assertRedirect(route('dashboard.atstovavimas.padaliniai'))
+            ->assertStatus(301);
+    });
+
     test('the resolved catalog is served from cache on a second call', function (): void {
         $user = makeUser($this->tenant);
 

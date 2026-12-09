@@ -204,12 +204,14 @@ const props = withDefaults(defineProps<{
   followedInstitutionIds: string[];
   /** Institutions the user currently serves in (duty or secretary); drives `?mine=1`. */
   ownInstitutionIds?: string[];
+  attentionInstitutionIds?: string[] | null;
   /** The user's own padaliniai: a first visit starts filtered to them. */
   defaultTenantShortnames: string[];
   /** Institution types whose meetings are public (MeetingSettings). */
   publicMeetingTypeIds: number[];
 }>(), {
   ownInstitutionIds: () => [],
+  attentionInstitutionIds: null,
 });
 
 const page = usePage();
@@ -222,19 +224,20 @@ const eyebrow = computed(() => $t('shell.workspaces.atstovavimas.title'));
 // --- Mano ir sekamos ---------------------------------------------------------------------------
 
 const ownIds = computed(() => new Set(props.ownInstitutionIds.map(String)));
-const mineOnly = ref(new URLSearchParams(window.location.search).get('mine') === '1');
+const attentionOnly = ref(props.attentionInstitutionIds != null);
+const mineOnly = ref(!attentionOnly.value && new URLSearchParams(window.location.search).get('mine') === '1');
 const followedIds = ref(new Set(props.followedInstitutionIds));
-const followedOnly = ref(!mineOnly.value && new URLSearchParams(window.location.search).get('followed') === '1');
+const followedOnly = ref(!attentionOnly.value && !mineOnly.value && new URLSearchParams(window.location.search).get('followed') === '1');
 const selection = ref<string[]>([]);
 const subscriptions = useInstitutionSubscription();
 
 // Empty subsets still filter: an empty list is the honest answer, and `id:=[]` is not valid syntax.
 const subsetFilter = computed(() => {
-  if (!mineOnly.value && !followedOnly.value) {
+  if (!attentionOnly.value && !mineOnly.value && !followedOnly.value) {
     return undefined;
   }
 
-  const ids = mineOnly.value ? [...ownIds.value] : [...followedIds.value];
+  const ids = attentionOnly.value ? (props.attentionInstitutionIds ?? []) : [...(mineOnly.value ? ownIds.value : followedIds.value)];
 
   return `id:=[${ids.length > 0 ? ids.map(escapeFilterValue).join(',') : '__none__'}]`;
 });
@@ -242,6 +245,7 @@ const subsetFilter = computed(() => {
 const quickFilters = computed<CollectionQuickFilter[]>(() => isTrash
   ? []
   : [
+      ...(attentionOnly.value ? [{ id: 'attention', label: $t('visak.institution_summary.needs_attention'), active: true }] : []),
       ...(ownIds.value.size > 0 || mineOnly.value
         ? [{ id: 'mine', label: quickFilterLabel($t('Mano institucijos'), ownIds.value.size), active: mineOnly.value }]
         : []),
@@ -258,9 +262,11 @@ function toggleQuickFilter(id: string): void {
   if (nextFollowed) url.searchParams.set('followed', '1');
   else url.searchParams.delete('followed');
   url.searchParams.delete('pages');
+  for (const key of ['attention', 'attention_tenants', 'attention_types']) url.searchParams.delete(key);
   window.history.replaceState(window.history.state, '', url.toString());
 
   selection.value = [];
+  attentionOnly.value = false;
   mineOnly.value = nextMine;
   followedOnly.value = nextFollowed;
 
@@ -307,9 +313,10 @@ const liveSource = isTrash
   ? null
   : useTypesenseCollectionSource<InstitutionRow>({
       collection: 'institutions',
-      preserveUrlKeys: ['view', 'item', 'followed', 'mine'],
+      preserveUrlKeys: ['view', 'item', 'followed', 'mine', 'attention', 'attention_tenants', 'attention_types'],
+      explicitFilterKeys: ['attention'],
       baseFilterBy: subsetFilter,
-      defaultFilters: mineOnly.value || followedOnly.value ? undefined : { tenant_shortname: props.defaultTenantShortnames },
+      defaultFilters: attentionOnly.value || mineOnly.value || followedOnly.value ? undefined : { tenant_shortname: props.defaultTenantShortnames },
       valueLabel: (field, value) => (field === 'is_active' ? $t(operatingStatuses[String(value) === 'true' ? 'active' : 'inactive'].label) : undefined),
     });
 const source: CollectionSource<InstitutionRow> = liveSource ?? useTrashCollectionSource<InstitutionRow>('institutions');

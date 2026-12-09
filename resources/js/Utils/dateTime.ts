@@ -138,8 +138,13 @@ function parseNaiveInZone(match: RegExpExecArray, timeZone: string): Date | null
   }
 
   const wallClockAsUtc = Date.UTC(
-    year, month - 1, day,
-    hour, minute, second, Number(fraction.slice(0, 3).padEnd(3, '0')),
+    year,
+    month - 1,
+    day,
+    hour,
+    minute,
+    second,
+    Number(fraction.slice(0, 3).padEnd(3, '0')),
   );
 
   // Re-check the offset at the resulting instant so a DST switch between the two is honoured.
@@ -425,8 +430,18 @@ export function isSameDay(a: DateInput, b: DateInput, timeZone: string = VILNIUS
  * help: Lithuanian has no abbreviated month names in CLDR, so `{ month: 'short' }` gives "09".
  */
 const LT_MONTH_ABBREVIATIONS = [
-  'SAU', 'VAS', 'KOV', 'BAL', 'GEG', 'BIR',
-  'LIE', 'RGP', 'RGS', 'SPA', 'LAP', 'GRD',
+  'SAU',
+  'VAS',
+  'KOV',
+  'BAL',
+  'GEG',
+  'BIR',
+  'LIE',
+  'RGP',
+  'RGS',
+  'SPA',
+  'LAP',
+  'GRD',
 ] as const;
 
 /** A three-letter month abbreviation for compact date plates — "RGS", "SEP". */

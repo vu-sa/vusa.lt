@@ -97,8 +97,7 @@ const vilniusFaculties = computed(() => {
     props.facultyLocations[option.key]?.city === 'vilnius' && (
       option.label.toLowerCase().includes(props.searchQuery.toLowerCase())
       || option.key.toLowerCase().includes(props.searchQuery.toLowerCase())
-    ),
-  );
+    ));
 });
 
 const filteredFaculties = computed(() => {
@@ -108,8 +107,7 @@ const filteredFaculties = computed(() => {
 
   return props.faculties.filter(option =>
     option.label.toLowerCase().includes(props.searchQuery.toLowerCase())
-    || option.key.toLowerCase().includes(props.searchQuery.toLowerCase()),
-  );
+    || option.key.toLowerCase().includes(props.searchQuery.toLowerCase()));
 });
 
 // Set hovered location and emit to parent

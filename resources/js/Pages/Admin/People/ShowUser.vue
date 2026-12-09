@@ -287,13 +287,14 @@ function attachedTerms(duties: UserDuty[], previous: boolean) {
     const parentId = duty.pivot?.via_dutiable_id;
     const source = parentId ? allTerms.value.find(term => term.pivot?.id === parentId) : undefined;
     const sourceLabel = source
-      ? changeDutyNameEndings(props.user, source.name, usePage().props.app.locale,
-          dutyHolder.value.pronouns, source.pivot?.use_original_duty_name ?? false)
+      ? changeDutyNameEndings(props.user, source.name, usePage().props.app.locale, dutyHolder.value.pronouns, source.pivot?.use_original_duty_name ?? false)
       : undefined;
     return [
       { duty, nested: false, sourceLabel },
       ...(children.get(duty.pivot?.id ?? '') ?? []).sort(byDate).map(child => ({
-        duty: child, nested: true, sourceLabel: undefined,
+        duty: child,
+        nested: true,
+        sourceLabel: undefined,
       })),
     ];
   });

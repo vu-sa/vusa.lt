@@ -16,6 +16,8 @@ Renginių tipai skirti viešo kalendoriaus renginiams grupuoti ir lankytojams pa
 
 Skiltis pasiekiama adresu `/mano/eventTypes`.
 
+<DocScreenshot name="svetaine-event-types" alt="Renginių tipų sąrašas su pavadinimais, nuorodos trumpiniais ir rikiavimo mygtuku" caption="Renginių tipų sąrašas: tvarka keičiama mygtuku „Keisti tvarką“." href="/mano/eventTypes" />
+
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
@@ -28,8 +30,8 @@ Skiltis pasiekiama adresu `/mano/eventTypes`.
 
 - **Bendra klasifikacija:** renginių tipai yra bendri visiems VU SA padaliniams ir rodomi viešo kalendoriaus filtro pasirinkimuose.
 - **Dvikalbiškumas:** kiekvienas renginio tipas turi lietuvišką ir anglišką pavadinimą bei aprašymą, todėl kalendoriaus filtrai automatiškai prisitaiko prie lankytojo pasirinktos kalbos.
-- **Rikiavimas (`sort_order`):** nustato eiliškumą, kuria tvarka tipai pateikiami viešuose filtruose ir renginio kūrimo formoje.
-- **Būsena (`is_active`):** leidžia laikinai paslėpti nebeaktualius tipus iš pasirinkimų sąrašo, neištrinant jų iš ankstesnių renginių istorijos.
+- **Rikiavimas:** nustato eiliškumą, kuria tvarka tipai pateikiami viešuose filtruose ir renginio kūrimo formoje.
+- **Aktyvumas:** leidžia laikinai paslėpti nebeaktualius tipus iš pasirinkimų sąrašo, neištrinant jų iš ankstesnių renginių istorijos.
 
 ## Veiksmai
 
@@ -65,7 +67,7 @@ Paspausk tipo pavadinimo sąraše arba veiksmų meniu pasirink **Redaguoti**. At
 
 - **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Renginio tipas paslepiamas iš aktyvių pasirinkimų sąrašo.
 - **Atkūrimas:** šiukšlinės rodinyje pasirink **Atkurti**.
-- **Apsauga nuo ištrynimo:** jei renginio tipas turi bent vieną priskirtą kalendoriaus renginį (įskaitant ir esančius šiukšlinėje), sistema **blokuoja galutinį ištrynimą** (`withForceDeleteBlockers`). Lentelėje aiškiai nurodoma priežastis: „Negalima ištrinti, nes yra priskirtų renginių“. Norint tipą ištrinti visam laikui, pirmiausia tuos renginius reikia perkelti į kitą tipą (galutinį ištrynimą atlieka superadministratorius).
+- **Apsauga nuo ištrynimo:** jei renginio tipas turi bent vieną priskirtą kalendoriaus renginį (įskaitant esančius šiukšlinėje), sistema **blokuoja galutinį ištrynimą**. Norint tipą ištrinti visam laikui, pirmiausia tuos renginius reikia perkelti į kitą tipą (galutinį ištrynimą atlieka superadministratorius).
 
 ## Kas ką gali {#teises}
 
@@ -84,21 +86,3 @@ Kadangi renginių tipai yra bendri visai organizacijai ir veikia visų padalini�
 
 - Sukūrus, pakeitus ar pašalinus tipą jokie el. laiškai nesiunčiami.
 - Renginių tipų pasikeitimas viešame kalendoriuje įsigalioja iš karto.
-
-## Techninė informacija {#technine-informacija}
-
-Šis skyrius skirtas administratoriams ir sistemos priežiūrai.
-
-### Teisės
-
-- Prieigą tikrina `EventTypePolicy`.
-- Reikalingi visos platformos leidimai: `eventTypes.create.*`, `eventTypes.read.*`, `eventTypes.update.*`, `eventTypes.delete.*`.
-- Padalinių pareigybės šių leidimų neturi – jos gali tik skaityti aktyvius tipus pildydamos kalendoriaus formą per `EventType::query()->orderBy('sort_order')->get()`.
-
-### Kaip tai įgyvendinta
-
-- Modelis: `App\Models\EventType`, palaikantis Spatie translatable savybes (`name`, `description`) ir `SoftDeletes`.
-- Valdiklis: `App\Http\Controllers\Admin\EventTypeController` (palaiko `index`, `store`, `update`, `reorder`, `destroy`, `restore`, `forceDelete`).
-- API valdiklis: `App\Http\Controllers\Api\Admin\EventTypeApiController`.
-- Šoniniai langai: `resources/js/Features/Admin/EventTypes/EventTypeSheetForm.vue` ir `resources/js/Features/Admin/EventTypes/EventTypeReorderSheet.vue`.
-- Galutinio ištrynimo blokavimas įgyvendintas per `HasTanstackTables::withForceDeleteBlockers()` tikrinant `calendarEvents` ryšį.

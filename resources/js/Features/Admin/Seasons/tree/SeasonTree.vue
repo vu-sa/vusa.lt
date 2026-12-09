@@ -6,6 +6,7 @@
       :role="$slots.default ? 'group' : 'img'"
       :aria-label="label"
       :class="['block outline-none', fill ? 'h-full w-full' : 'h-auto w-full']"
+      @pointerenter="onPointerEnter"
       @pointermove="onPointerMove"
       @pointerleave="onPointerLeave"
     >
@@ -35,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
@@ -78,10 +79,41 @@ const swayOffset = ref(0);
 const rotation = ref(0);
 let spun = 0;
 
+/**
+ * Measured once per hover, not per move: reading layout right after a frame changed the tree forces a
+ * synchronous layout. Scrolling and resizing move the tree, and so does zooming, which the stage reports.
+ */
+let box: DOMRect | null = null;
+const dropBox = () => {
+  box = null;
+};
+let resizes: ResizeObserver | null = null;
+const watchLayout = () => {
+  if (resizes || typeof ResizeObserver === 'undefined' || !svg.value) {
+    return;
+  }
+  resizes = new ResizeObserver(dropBox);
+  resizes.observe(svg.value);
+  window.addEventListener('scroll', dropBox, { capture: true, passive: true });
+  window.addEventListener('resize', dropBox);
+};
+const onPointerEnter = () => {
+  dropBox();
+  watchLayout();
+};
+
+/** Only a hovering mouse turns the tree: a pan, pinch or drag would redraw every branch on each move. */
+const turnsTree = (event: PointerEvent) => props.sway && event.pointerType === 'mouse' && event.buttons === 0;
+
 const onPointerMove = (event: PointerEvent) => {
   emit('pointermove', event);
-  const box = svg.value?.getBoundingClientRect();
-  if (!props.sway || !box) {
+  if (!turnsTree(event)) {
+    return;
+  }
+  box ??= svg.value?.getBoundingClientRect() ?? null;
+  // A hidden tree has no width to turn across, and dividing by it would never let the turn settle.
+  if (!box || box.width === 0) {
+    box = null;
     return;
   }
   const across = ((event.clientX - box.left) / box.width) * 2 - 1;
@@ -140,18 +172,34 @@ const start = () => {
   }
 };
 
-const onPointerLeave = () => {
+const onPointerLeave = (event: PointerEvent) => {
+  // Any mouse leaving turns it back, button held or not: a drag that ends outside would leave it tilted.
+  if (!props.sway || event.pointerType !== 'mouse') {
+    return;
+  }
   swayOffset.value = 0;
   start();
 };
 
 onMounted(start);
+// Switched off mid-turn: ease back to facing front.
+watch(() => props.sway, (sway) => {
+  if (!sway) {
+    swayOffset.value = 0;
+    start();
+  }
+});
 
 onBeforeUnmount(() => {
+  resizes?.disconnect();
+  if (resizes) {
+    window.removeEventListener('scroll', dropBox, { capture: true });
+    window.removeEventListener('resize', dropBox);
+  }
   if (frame !== null) {
     cancelAnimationFrame(frame);
   }
 });
 
-defineExpose({ svg, layer, rotation, project, unproject });
+defineExpose({ svg, layer, rotation, project, unproject, coverMask, dropBox });
 </script>

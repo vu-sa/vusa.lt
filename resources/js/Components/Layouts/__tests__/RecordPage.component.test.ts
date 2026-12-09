@@ -503,7 +503,8 @@ describe('RecordPage', () => {
 it.each([false, true])('renders a fact with an unsupported URL as text when external is %s', (external) => {
   const wrapper = mount(RecordPage, {
     props: {
-      title: 'Kontaktai', entityType: 'user',
+      title: 'Kontaktai',
+      entityType: 'user',
       facts: [{ key: 'profile', label: 'Profilis', value: 'Facebook', href: 'java\tscript:void(0)', external }],
     },
     global: { stubs: commonStubs },

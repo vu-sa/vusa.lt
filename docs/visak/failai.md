@@ -18,6 +18,8 @@ Posėdžiai, institucijos ir pareigybės turi skirtuką **Failai**. Jame laikomi
 darbo failai: posėdžio protokolas ir ataskaita, darbotvarkė, pristatymai, metodinė medžiaga ir
 kiti dokumentai.
 
+<DocScreenshot name="visak-files" narrow alt="Įrašo skirtukas „Failai“: įkėlimo mygtukas, failų sąrašas pagal tipą ir nuorodos kopijavimas" caption="Posėdžio ar institucijos skirtukas „Failai“: darbo failai saugomi SharePoint ir vusa.lt nerodomi." />
+
 ::: tip Failai niekada nerodomi vusa.lt
 Skirtuko **Failai** failai nerodomi jokiame viešame puslapyje, net jei pats posėdis viešas.
 Viešai skelbiami tik [Dokumentų](/visak/dokumentai) archyvo įrašai.
@@ -117,19 +119,3 @@ Kas mato ir redaguoja posėdžius bei institucijas, aprašyta puslapiuose
   SharePoint nebesančius failus pašalina iš sąrašo.
 - Jei atveriant failą paaiškėja, kad jo SharePoint nebėra, failas pažymimas ir rodomas
   pranešimas.
-
-## Techninė informacija {#technine-informacija}
-
-- Modelis: `FileableFile` (`fileable_files`), įrašams – `HasSharepointFiles` ir
-  `SharepointFileableContract`; leidžiami tipai – `AllowedFileablesEnum`.
-- Valdiklis: `FileableFileController` (`fileableFiles.store`, `open`, `publicLink`,
-  `revokePublicLink`, `destroy`); teisės – `FileableFilePolicy` (perduoda įrašo `view`/`update`).
-- Tarnyba: `App\Services\Sharepoint\SharepointFileService` (`uploadFile`, `publicLinkFor`, `revokePublicLink`,
-  `folderUrlOrNull`); nuoroda – anoniminis SharePoint leidimas be galiojimo pabaigos, jo ID
-  saugomas `public_link_permission_id`.
-- Aplanko nuoroda: `filesystems.sharepoint.vusa_drive_url` (`SHAREPOINT_VUSA_DRIVE_URL`); be jos
-  nuoroda nerodoma.
-- Sinchronizavimas: `SyncFileableFilesJob` (pirmadieniais 03:00); aplankų pervadinimas –
-  `UpdateSharepointFolder`.
-- Viešumo paaiškinimas: `MeetingPublicVisibilityDialog.vue`, atitinka
-  `ContactController::showMeeting()` ir `GetPublicMeetingDocuments`.

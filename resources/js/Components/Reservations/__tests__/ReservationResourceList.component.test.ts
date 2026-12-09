@@ -57,7 +57,14 @@ const item = (id: string, state: string, flags: Flags = {}, extra: Record<string
 });
 
 const target = (items: ReturnType<typeof item>[]) => ({
-  id: 'r1', name: 'Rezervacija', description: null, start_time: futureStart, end_time: futureEnd, created_at: futureStart, users: [], resources: items,
+  id: 'r1',
+  name: 'Rezervacija',
+  description: null,
+  start_time: futureStart,
+  end_time: futureEnd,
+  created_at: futureStart,
+  users: [],
+  resources: items,
 });
 
 const mountList = (items: ReturnType<typeof item>[], props: Record<string, unknown> = {}) =>

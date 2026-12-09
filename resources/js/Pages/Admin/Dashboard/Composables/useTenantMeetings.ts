@@ -119,8 +119,7 @@ function useWindowedMeetings(source: WindowedMeetingsSource) {
   let range: Window | null = null;
 
   const meetings: ComputedRef<GanttMeeting[]> = computed(() =>
-    [...meetingsById.value.values()].sort((a, b) => a.start_time.getTime() - b.start_time.getTime()),
-  );
+    [...meetingsById.value.values()].sort((a, b) => a.start_time.getTime() - b.start_time.getTime()));
   const loadingSegments = computed<GanttLoadingSegment[]>(() => inFlight.value.map(({ window }) => ({
     from: new Date(window.from),
     until: new Date(window.until),

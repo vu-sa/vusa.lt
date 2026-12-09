@@ -44,7 +44,10 @@ export const skipLabel = (reason: string) => $t(`activity_requests.skip.${reason
 export function useActivityRequestAskability(campaign: Ref<string | null>, pairsFor?: (institutionId: string) => ActivityRecipientPair[]) {
   const payload = ref<PreviewPayload>({ institution_ids: [], campaign_type: null });
   const { data, error, execute, abort } = useApiMutation<ActivityPreviewEntry[], PreviewPayload>(
-    route('api.v1.admin.activityRequests.preview'), 'POST', payload, { showSuccessToast: false, showErrorToast: false },
+    route('api.v1.admin.activityRequests.preview'),
+    'POST',
+    payload,
+    { showSuccessToast: false, showErrorToast: false },
   );
   const entries = reactive(new Map<string, ActivityPreviewEntry>());
   const requested = new Set<string>();

@@ -100,9 +100,14 @@ describe('ShowAdminHome', () => {
   ])('the countdown before the season on %s', (_, desktop, variant) => {
     const countdownSlots = async (seasonalDecorations: boolean) => {
       stubGlobal('matchMedia', (query: string) => ({
-        matches: desktop && query.includes('min-width'), media: query, onchange: null,
-        addListener: vi.fn(), removeListener: vi.fn(),
-        addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn(),
+        matches: desktop && query.includes('min-width'),
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
       }));
       vi.mocked(usePage).mockReturnValue(createMockPage({
         season: null,

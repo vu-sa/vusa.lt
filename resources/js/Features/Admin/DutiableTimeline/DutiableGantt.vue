@@ -434,7 +434,12 @@ function render(): void {
     highlightedIds: props.highlightedCadenceIds,
   });
   renderMonthGrid({
-    g, x, innerHeight, colors: colors.value, timelineColors: timelineColors.value, monthWidthPx: props.monthWidthPx,
+    g,
+    x,
+    innerHeight,
+    colors: colors.value,
+    timelineColors: timelineColors.value,
+    monthWidthPx: props.monthWidthPx,
   });
   renderTodayLine({
     g,
@@ -533,8 +538,16 @@ function requestRender(): void {
 
 watch(
   () => [
-    props.layoutRows, props.bandCadences, props.highlightedCadenceIds, props.domain, props.monthWidthPx,
-    props.selectedIds, props.staged, props.diagnosticSeverityByRow, props.collapsed, props.groupSummaries,
+    props.layoutRows,
+    props.bandCadences,
+    props.highlightedCadenceIds,
+    props.domain,
+    props.monthWidthPx,
+    props.selectedIds,
+    props.staged,
+    props.diagnosticSeverityByRow,
+    props.collapsed,
+    props.groupSummaries,
   ],
   requestRender,
   { deep: false },

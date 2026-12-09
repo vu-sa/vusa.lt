@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 
 import OrnamentDialog from '../ornament/OrnamentDialog.vue';
+import SeasonTree from '../SeasonTree.vue';
 import TreeStage from '../TreeStage.vue';
 import type { CarriedOrnament, TreeOrnamentData } from '../live/types';
 
@@ -29,7 +30,7 @@ const ornament = (id: string, userId: string): TreeOrnamentData => ({
 
 const carriedBy = (userId: string): CarriedOrnament => ({ user: { id: userId, name: userId }, kind: 'straw', color: null, second_color: null, finish: 'plywood', cord: 'twine', border: 'straw', string_length: 50, x: 0.4, y: 0.5 });
 
-function mountStage(overrides: { carrying?: boolean; carried?: CarriedOrnament[] } = {}) {
+function mountStage(overrides: { carrying?: boolean; carried?: CarriedOrnament[]; turnable?: boolean } = {}) {
   return mount(TreeStage, {
     props: {
       label: 'Eglutė',
@@ -39,6 +40,7 @@ function mountStage(overrides: { carrying?: boolean; carried?: CarriedOrnament[]
       meId: 'me',
       canModerate: false,
       carrying: overrides.carrying ?? false,
+      turnable: overrides.turnable,
       draft: { kind: 'bulb', color: '#d94a3d', second_color: null, finish: 'plywood', cord: 'twine', border: 'straw', string_length: 50 },
       poke: null,
     },
@@ -49,6 +51,12 @@ const hungLabels = (wrapper: ReturnType<typeof mount>) =>
   wrapper.findAll('[data-slot="tree-ornament"][role="button"]').map(node => node.attributes('aria-label'));
 
 describe('TreeStage', () => {
+  it('turns the tree toward the mouse only when turning is on and nothing is carried', () => {
+    expect(mountStage().findComponent(SeasonTree).props('sway')).toBe(false);
+    expect(mountStage({ turnable: true }).findComponent(SeasonTree).props('sway')).toBe(true);
+    expect(mountStage({ turnable: true, carrying: true }).findComponent(SeasonTree).props('sway')).toBe(false);
+  });
+
   it('shows every hung ornament while nobody is moving one', () => {
     expect(hungLabels(mountStage())).toHaveLength(2);
   });

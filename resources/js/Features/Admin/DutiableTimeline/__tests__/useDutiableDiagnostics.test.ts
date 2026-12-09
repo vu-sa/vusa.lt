@@ -148,7 +148,10 @@ describe('useDutiableDiagnostics', () => {
       makeRow({ id: 'src' }),
       makeRow({ id: 'derived', via_dutiable_id: 'src', is_derived: true, start_date: '2024-09-01' }),
     ]), ref([]), ref(new Map()), ref([{
-      code: 'ex_officio_drift', severity: 'warning', row_ids: ['derived'], duty_id: 'duty-1',
+      code: 'ex_officio_drift',
+      severity: 'warning',
+      row_ids: ['derived'],
+      duty_id: 'duty-1',
     }]));
 
     expect(codes(findings.value)).toContain('ex_officio_drift');
@@ -207,13 +210,19 @@ describe('useDutiableDiagnostics', () => {
 describe('fixOperationFor', () => {
   it('separates an overlap by ending the earlier row the day before', () => {
     expect(fixOperationFor({
-      code: 'overlap', severity: 'error', row_ids: ['a', 'b'], detail: { suggested_end: '2024-12-31' },
+      code: 'overlap',
+      severity: 'error',
+      row_ids: ['a', 'b'],
+      detail: { suggested_end: '2024-12-31' },
     })).toEqual({ type: 'set_dates', row_ids: ['a'], end_date: '2024-12-31' });
   });
 
   it('closes a stale open-ended row at its own term end', () => {
     expect(fixOperationFor({
-      code: 'open_ended_stale', severity: 'info', row_ids: ['a'], detail: { suggested_end: '2025-06-30' },
+      code: 'open_ended_stale',
+      severity: 'info',
+      row_ids: ['a'],
+      detail: { suggested_end: '2025-06-30' },
     })).toEqual({ type: 'close_open_ended', row_ids: ['a'], end_date: '2025-06-30' });
   });
 

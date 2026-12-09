@@ -75,11 +75,15 @@ describe('nearestSnap', () => {
 describe('describeDragEntry', () => {
   it('shows both dates, and marks an open-ended period as unfinished', () => {
     expect(describeDragEntry({
-      rowId: 'a', start: parseTimelineDate('2024-07-18'), end: parseTimelineDate('2025-07-17'),
+      rowId: 'a',
+      start: parseTimelineDate('2024-07-18'),
+      end: parseTimelineDate('2025-07-17'),
     })).toBe('2024-07-18 → 2025-07-17');
 
     expect(describeDragEntry({
-      rowId: 'a', start: parseTimelineDate('2024-07-18'), end: null,
+      rowId: 'a',
+      start: parseTimelineDate('2024-07-18'),
+      end: null,
     })).toBe('2024-07-18 → …');
   });
 });

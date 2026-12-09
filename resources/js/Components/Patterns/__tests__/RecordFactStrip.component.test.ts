@@ -64,8 +64,11 @@ describe('RecordFactStrip', () => {
       props: {
         density: 'compact',
         facts: [{
-          key: 'status', label: 'Veiklos būklė', status: { label: 'Suplanuotas posėdis', role: 'info', icon: CircleCheck },
-          detail: 'Suplanuotas posėdis: gruodžio 7 d. · posėdžių nebus iki gruodžio 21 d.', detailLink: { text: 'gruodžio 7 d.', href: '/mano/meetings/1' },
+          key: 'status',
+          label: 'Veiklos būklė',
+          status: { label: 'Suplanuotas posėdis', role: 'info', icon: CircleCheck },
+          detail: 'Suplanuotas posėdis: gruodžio 7 d. · posėdžių nebus iki gruodžio 21 d.',
+          detailLink: { text: 'gruodžio 7 d.', href: '/mano/meetings/1' },
         }],
       },
       global: { stubs: commonStubs },

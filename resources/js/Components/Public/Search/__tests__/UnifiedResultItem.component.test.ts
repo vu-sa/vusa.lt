@@ -10,7 +10,8 @@ it('renders the readable part of a search summary', () => {
     props: {
       collection: 'news',
       doc: {
-        id: 1, title: 'Naujiena',
+        id: 1,
+        title: 'Naujiena',
         short: '<style>p{}</style><script>void(0)</script><p>Tekstas &amp; <strong>žodžiai</strong></p><img src="/photo.png" onload="void(0)">',
       },
       icon: { template: '<span />' },

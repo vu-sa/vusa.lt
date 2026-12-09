@@ -1,16 +1,27 @@
 import { describe, expect, it } from 'vitest';
 
 import { groupStatusFlows, statusFlowInterval } from '../statusFlow';
-import type { InstitutionStatusHistoryPoint } from '../../types';
+import type { InstitutionStatusHistoryPoint } from '../types';
 
 const point = (date: string, count = 1): InstitutionStatusHistoryPoint => ({
-  date, all: 10, needs_attention: 2, overdue: 1, approaching: 1, no_activity: 0, recent_check_in: 0, current: 8,
-  left_attention: count, entered_attention: count * 2, meetings_registered: count * 3, check_ins_registered: count * 4,
+  date,
+  all: 10,
+  needs_attention: 2,
+  overdue: 1,
+  approaching: 1,
+  no_activity: 0,
+  recent_check_in: 0,
+  current: 8,
+  left_attention: count,
+  entered_attention: count * 2,
+  meetings_registered: count * 3,
+  check_ins_registered: count * 4,
 });
 
 describe('status flow buckets', () => {
   it.each([[90, 600, 1], [90, 300, 2], [180, 600, 2], [180, 300, 4]])(
-    'adapts %i days to a %ipx plot with %i-day bars', (days, width, interval) => {
+    'adapts %i days to a %ipx plot with %i-day bars',
+    (days, width, interval) => {
       expect(statusFlowInterval(days, width)).toBe(interval);
     },
   );

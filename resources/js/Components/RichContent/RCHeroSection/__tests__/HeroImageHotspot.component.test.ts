@@ -32,7 +32,11 @@ const stubs = {
 function makeHero(overrides: Partial<Hero['options']> = {}, jsonOverrides: Partial<Hero['json_content']> = {}): Hero {
   return {
     json_content: {
-      title: 'T', description: 'D', imageSrc: '', imageAlt: '', buttons: [],
+      title: 'T',
+      description: 'D',
+      imageSrc: '',
+      imageAlt: '',
+      buttons: [],
       ...jsonOverrides,
     },
     options: { variant: 'split', ...overrides },

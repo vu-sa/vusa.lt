@@ -191,7 +191,9 @@ describe('ShowAgendaItem.vue', () => {
     const wrapper = createWrapper({
       agendaItem: { id: 'item-2', order: 2, title: 'Darbo klausimas', is_private: true, is_redacted: true },
       meetingContext: { id: 'meet-1', title: 'Posėdis', start_time: '2026-09-24T10:00:00Z' },
-      readOnly: true, isRedacted: true, abilities: { update: false, delete: false },
+      readOnly: true,
+      isRedacted: true,
+      abilities: { update: false, delete: false },
     });
     expect(wrapper.find('[data-testid="agenda-item-private-placeholder"]').exists()).toBe(true);
     expect(wrapper.text()).toContain('Darbo klausimas');

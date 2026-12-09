@@ -129,6 +129,11 @@ export enum InstitutionActivityStatus {
     CoveredByCheckIn = 'covered_by_check_in',
     RecentCheckIn = 'recent_check_in',
 }
+export enum InstitutionPeriodState {
+    Met = 'met',
+    DeclaredNone = 'declared_none',
+    NoInfo = 'no_info',
+}
 export enum InstitutionRelationKind {
     Advisory = 'advisory',
     ApprovesComposition = 'approves_composition',

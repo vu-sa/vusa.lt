@@ -31,7 +31,7 @@ atsako į klausimą: *kurioms mano institucijoms reikia dėmesio ir kada kitas p
 **asmeninis**: kiekvienas mato savo institucijas, savo posėdžius ir savo užduotis, nepriklausomai
 nuo rolės. Viso padalinio vaizdas yra [Padalinių apžvalgoje](/visak/padaliniai).
 
-<DocScreenshot name="visak-overview" alt="ViSAK apžvalga: skaičiai, institucijos, kurioms reikia dėmesio, artimiausi posėdžiai ir laiko juosta" caption="Atstovės apžvalga: vienai institucijai trūksta veiklos, o du posėdžiai laukia užpildymo." href="/mano/dashboard/atstovavimas" />
+<DocScreenshot name="visak-overview-annotated" alt="ViSAK apžvalga su pažymėtomis dalimis: tavo institucijos, artimiausi posėdžiai, tavo koordinatorius ir posėdžių laiko juosta" caption="(1) Tavo institucijos, (2) Artimiausi posėdžiai, (3) Tavo koordinatorius, (4) Posėdžių laiko juosta." href="/mano/dashboard/atstovavimas" />
 
 ## Kaip tai veikia
 
@@ -50,9 +50,8 @@ suplanuoto posėdžio data matoma pačiame [institucijos puslapyje](/visak/insti
 
 ### Institucijos būsena {#busenos}
 
-Kiekviena institucija turi **periodiškumą** – kas kiek dienų tikimasi posėdžio ar pranešimo apie
-veiklą. Jis imamas iš institucijos nustatymų. Jei jis nenustatytas, imamas trumpiausias iš
-institucijos tipų periodiškumų, o jei ir jų nėra – **30 dienų**.
+[Periodiškumas](/visak/institucijos#periodiskumas) nustato, kas kiek dienų tikimasi posėdžio ar
+pranešimo apie veiklą.
 
 Būsena nustatoma taip (tikrinama iš eilės, galioja pirmoji tinkanti):
 
@@ -88,19 +87,11 @@ terminas**. Jos rikiuojamos būtent tokia tvarka.
 
 ## Veiksmai
 
-### Skaičiai
-
-Viršuje rodomi penki skaičiai. Kiekvienas yra nuoroda į atitinkamą sąrašą:
-
-| Skaičius | Ką skaičiuoja | Kur veda |
-|---|---|---|
-| **Vėluoja** | Tavo institucijos, kurios vėluoja | Institucijų sąrašas |
-| **Artėja terminas** | Tavo institucijos, kurioms artėja terminas | Institucijų sąrašas |
-| **Pranešimo laikotarpis baigėsi** | Institucijos, kurių pranešimas neseniai baigėsi | Institucijų sąrašas |
-| **Neužpildyti posėdžiai** | Tavo institucijų posėdžiai, kurių darbotvarkėje yra neužpildytų klausimų | Posėdžių sąrašas |
-| **Atviros užduotys** | Tavo neatliktos užduotys | [Mano → Užduotys](/mano/uzduotys) |
+<span id="skaiciai"></span>
 
 ### Tavo institucijos
+
+<DocScreenshot name="visak-overview-institutions" narrow alt="Skiltis „Tavo institucijos“ su institucijų būsenomis ir mygtuku „Fiksuoti veiklą“" caption="Iki trijų svarbiausių tavo institucijų ir nuoroda „Visos institucijos“." />
 
 Čia visada rodomos iki **trijų** tavo institucijų, surikiuotų pagal svarbą: pirmiausia atskaitomos
 institucijos, kurioms reikia dėmesio (**Vėluoja**, **Nėra veiklos**, **Artėja terminas**), tada kitos
@@ -123,13 +114,17 @@ Apžvalga nebepaslepia tvarkingų ar neatskaitomų tavo institucijų: rodomos ik
 
 ### Artimiausi posėdžiai
 
+<DocScreenshot name="visak-overview-meetings" narrow alt="Skiltis „Artimiausi posėdžiai“ su artėjančiais posėdžiais ir nuoroda „Rodyti visus“" caption="Artimiausi tavo ir sekamų institucijų posėdžiai." />
+
 Tavo institucijų ir sekamų institucijų posėdžiai **nuo šiandienos pradžios
 iki dviejų mėnesių į priekį**, artimiausi pirmiausia. Rodomi trys, o kitus atveria **Rodyti visus**.
 Sekamos institucijos posėdis pažymėtas **Seki**.
 
 ### Tavo koordinatorius {#tavo-koordinatorius}
 
-Šalia rodomas tavo [koordinatorius](/visak/#koordinatorius) ir mygtukas parašyti jam laišką. Jis
+<DocScreenshot name="visak-overview-coordinator" narrow alt="Skiltis „Tavo koordinatorius“ su koordinatoriaus kontaktais ir mygtuku parašyti laišką" caption="Koordinatorius rodomas, jei eini pareigas bent viename VU organe." />
+
+Čia rodomas tavo [koordinatorius](/visak/#koordinatorius) ir mygtukas parašyti jam laišką. Jis
 rodomas tik jei eini pareigas bent viename **VU organe**. Jei tavo VU organai yra keliuose
 padaliniuose, rodomas kiekvieno padalinio koordinatorius ir kurias tavo institucijas jis kuruoja
 (VU SA dariniai į šį sąrašą neįtraukiami). Laiškas rašomas koordinatoriaus pareigybės el. paštu, o
@@ -138,6 +133,8 @@ koordinatoriaus](/pagrindai/atsakomybes), kortelė nerodoma. Pats sau
 koordinatoriumi niekas nerodomas.
 
 ### Posėdžių laiko juosta
+
+<DocScreenshot name="visak-overview-timeline" alt="Tavo institucijų posėdžių laiko juosta su filtrais, grupavimu ir posėdžių taškais" caption="Posėdžių laiko juosta didesniame ekrane; telefone siūloma nuoroda į posėdžių sąrašą." />
 
 Didesniame ekrane rodoma tavo institucijų posėdžių laiko juosta. Telefone vietoj jos siūloma nuoroda
 į posėdžių sąrašą. **Filtruose** galima, pavyzdžiui, parodyti **susijusias institucijas**.
@@ -185,15 +182,3 @@ Viso padalinio duomenys (visų institucijų būsenos, atstovų aktyvumas) yra
 Periodiškumo laiką stabdo tik akademinės atostogos. Pranešimas apie tai, kad posėdžio nebus, dengia jo nurodytą laikotarpį, o jam pasibaigus suteikiamas atskiras pusės periodiškumo laikotarpis. Posėdžio laikas dėl pranešimo nesustabdomas ir nepradedamas iš naujo.
 
 Pavyzdžiui, po spalio 1 d. posėdžio, kai periodiškumas 30 dienų, veiklos tikimasi lapkričio 1 d. Jei pranešta, kad iki spalio 30 d. posėdžio nebus, pusės periodiškumo laikotarpis galioja iki lapkričio 14 d. imtinai; nuo lapkričio 15 d. institucija vėluoja. Pavyzdyje nėra atostogų. Šio papildomo laikotarpio dienomis automatinis priminimas nesiunčiamas.
-
-## Techninė informacija {#technine-informacija}
-
-- Puslapis – `AtstovavimasDashboardController::atstovavimas`, komponentas `Admin/Dashboard/ShowAtstovavimas`.
-  Seni adresai `?scope=tenant` ir `?tab=tenant` nukreipia į `dashboard.atstovavimas.padaliniai`.
-- Institucijos – `InstitutionQueries::getUserInstitutionsForDashboard`, būsena –
-  `InstitutionActivityStatusService::resolve` (80 % riba), atostogos – `AcademicCalendarService`,
-  periodiškumas – `Institution::meeting_periodicity_days`.
-- Artimiausi posėdžiai – `GetUpcomingMeetingsForUser` (iki 20 eilučių, `total` – visų skaičius).
-- Koordinatoriai (`GetUserCoordinators`) ir sekamos institucijos kraunami atidėtai (`secondary` grupė).
-  Susijusios institucijos kraunamos tik įjungus jų rodymą (`relatedInstitutions`).
-- Koordinavimo šaltinį ir dabartinius pareigybės narius nustato `ResponsibilityResolver`.

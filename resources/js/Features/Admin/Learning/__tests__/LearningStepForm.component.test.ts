@@ -51,9 +51,13 @@ describe('LearningStepForm', () => {
     const transform = stepForm.transform.mock.calls[0]![0];
     const payload = transform(stepForm);
     expect(payload.audiences).toEqual([{
-      type: LearningAudienceType.Everyone, source_id: null, tenant_id: null,
-      importance: LearningImportance.Essential, stage: LearningStage.BeforeStart,
-      description: { lt: '', en: '' }, order: 0,
+      type: LearningAudienceType.Everyone,
+      source_id: null,
+      tenant_id: null,
+      importance: LearningImportance.Essential,
+      stage: LearningStage.BeforeStart,
+      description: { lt: '', en: '' },
+      order: 0,
     }]);
     expect(stepForm.post).toHaveBeenCalled();
     wrapper.unmount();
@@ -65,7 +69,8 @@ describe('LearningStepForm', () => {
         audienceTypes: [LearningAudienceType.InstitutionType],
         institutionTypes: [{ id: 10, title: 'Taryba', parent_id: null }],
         tenants: [{ id: 1, shortname: 'MIF' }],
-      }, global: { stubs },
+      },
+      global: { stubs },
     });
     const stepForm = vi.mocked(useForm).mock.results[0]!.value;
     await wrapper.get('[data-testid="add-audience"]').trigger('click');

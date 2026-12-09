@@ -211,8 +211,7 @@ const legendEntries = computed(() => {
 });
 
 const legendTitle = computed(() =>
-  mode.value === 'types' ? 'relationships.graph.scope_legend_title' : 'relationships.graph.legend_title',
-);
+  mode.value === 'types' ? 'relationships.graph.scope_legend_title' : 'relationships.graph.legend_title');
 
 const resolveName = (name: unknown): string => getTranslatedValue(name);
 
@@ -300,8 +299,7 @@ function highlightNode(node: GraphNode) {
   const neighbors = adjacency.get(node.id) ?? new Set<string>();
   nodeSelection.style('opacity', d => (d.id === node.id || neighbors.has(d.id) ? 1 : 0.12));
   linkSelection.style('opacity', d =>
-    edgeId(d.source) === node.id || edgeId(d.target) === node.id ? 1 : 0.08,
-  );
+    edgeId(d.source) === node.id || edgeId(d.target) === node.id ? 1 : 0.08);
 }
 
 function highlightEdge(edge: GraphEdge) {

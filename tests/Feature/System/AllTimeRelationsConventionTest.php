@@ -99,6 +99,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/ResyncTaskAssigneesForCadence.php' => ['->users' => 1],
     // Eager-loads explicit task assignees from task_user.
     'app/Actions/Schedulable/TaskNotifier.php' => ["'users'" => 1],
+    // Duty and users table qualifiers for the dated Dutiable::activeOn() vacancy count and duties_* / tenants payload keys.
+    'app/Actions/Visak/GetTenantMeetingStatistics.php' => ["'duties" => 17, "'tenants'" => 2, "'users'" => 1, '->duties' => 2],
     // The wizard loads the institution's active duty catalog and uses permission-scoped assigning tenants.
     'app/Services/Duties/DutyUserWizardPresenter.php' => ['->duties' => 1, "'duties" => 1, '->tenants' => 1],
     // Reservation participants and the actor's resource-management tenant scope.
@@ -144,7 +146,6 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Duty reorder payload keys and table validation.
     'app/Http/Requests/ReorderDutiesRequest.php' => ["'duties" => 5],
     // Tenant filter payload field.
-    'app/Http/Requests/ShowRepresentativesRequest.php' => ["'tenants'" => 1],
     // Duty and user table validation.
     'app/Http/Requests/StoreDutiableRequest.php' => ["'users'" => 2, "'duties" => 1],
     // ModelAuthorizer tenant scope, duty permission keys, and duty and user table validation.
@@ -198,7 +199,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Agenda item tenants are the meeting's institution tenants.
     'app/Services/AgendaItemPresenter.php' => ['->tenants' => 1, "'tenants'" => 2],
     // Gantt shows all terms and reuses the meeting's institution tenants for its agenda.
-    'app/Services/AtstovavimasDashboardService.php' => ['->tenants' => 1, "'tenants'" => 3, "'users'" => 1, "'duties" => 1],
+    'app/Services/AtstovavimasDashboardService.php' => ['->tenants' => 1, "'tenants'" => 3, "'users'" => 1],
     // Reads tenants from an already resolved permission scope.
     'app/Services/Authorization/PermissionScope.php' => ['->tenants' => 2],
     // Legacy reservation-resource comments use reservation participants after curated audiences are checked.
@@ -255,6 +256,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/Permissions/ResponsibilityPermissionGaps.php' => ['->duties' => 1],
     // Institution duty catalog and a count of duties with current holders.
     'app/Services/PublicInstitutionSearchIndexBuilder.php' => ['->duties' => 1, "'duties" => 2],
+    // Joins duties onto the date-filtered rep terms it already selected.
+    'app/Services/RepStatisticsScope.php' => ["'duties" => 3],
     // Duty catalog queries and responsibility lookups with date-scoped holders.
     'app/Services/ResponsibilityResolver.php' => ['->users' => 1, '->duties' => 1, "'duties" => 9],
     // The padaliniai progress payload's key, not a relation.
@@ -269,6 +272,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/Typesense/TypesenseCollectionConfig.php' => ["'users'" => 1, "'duties" => 2],
     // Includes past holders in key invalidation and uses scoped tenants for search.
     'app/Services/Typesense/TypesenseScopedKeyService.php' => ['->tenants' => 1, "'duties" => 1],
+    // duties_* and tenants payload keys, not relations.
+    'app/Services/Visak/TenantStatisticsPresenter.php' => ["'duties" => 12, "'tenants'" => 4],
     // Duplicate candidates count terms across the whole record.
     'app/Services/UserSimilarityFinder.php' => ["'duties" => 1],
     // Task assignees come from task_user.

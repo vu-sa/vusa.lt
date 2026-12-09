@@ -64,7 +64,10 @@ import { latinizeId } from '@/Utils/String';
 import RCInlineText from './Editor/Fullscreen/RCInlineText.vue';
 import type { BandResolution } from './bandLayout';
 import {
-  INNER_CLASS, SECTION_HEADING_SIZE_CLASS, type SectionHeadingLevel, type SectionInner,
+  INNER_CLASS,
+  SECTION_HEADING_SIZE_CLASS,
+  type SectionHeadingLevel,
+  type SectionInner,
 } from './sectionClasses';
 
 const props = withDefaults(defineProps<{

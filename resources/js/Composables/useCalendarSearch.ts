@@ -126,14 +126,12 @@ export function useCalendarSearch(options: UseCalendarSearchOptions = {}) {
     || selectedEventTypes.value.length > 0
     || selectedTenants.value.length > 0
     || selectedYears.value.length > 0
-    || isRemoteOnly.value,
-  );
+    || isRemoteOnly.value);
   const activeFilterCount = computed(() =>
     selectedEventTypes.value.length
     + selectedTenants.value.length
     + selectedYears.value.length
-    + (isRemoteOnly.value ? 1 : 0),
-  );
+    + (isRemoteOnly.value ? 1 : 0));
 
   const setTab = (newTab: CalendarSearchTab) => {
     if (tab.value === newTab) return;

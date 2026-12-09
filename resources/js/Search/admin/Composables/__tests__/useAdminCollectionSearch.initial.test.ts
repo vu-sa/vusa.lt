@@ -53,7 +53,8 @@ describe('collection first request', () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(json({ ...config, collections: {
       institutions: { name: 'institutions', key: 'institution-key', hasAccess: true, excludedFields: excluded ? ['activity_status'] : [] },
     } })).mockResolvedValueOnce(json({ results: [{
-      hits: [{ document: { id: 'i1', name_lt: 'Taryba' } }], found: 1,
+      hits: [{ document: { id: 'i1', name_lt: 'Taryba' } }],
+      found: 1,
       facet_counts: excluded ? [] : [{ field_name: 'activity_status', counts: [{ value: 'overdue', count: 1 }] }],
     }] }));
     stubGlobal('fetch', fetchMock);
