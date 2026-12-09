@@ -16,8 +16,8 @@ tests:
   - resources/js/Pages/Admin/Dashboard/__tests__/ShowAtstovavimasPadaliniai.component.test.ts
   - resources/js/Pages/Admin/Dashboard/Components/__tests__/TenantScopeSelector.component.test.ts
   - resources/js/Pages/Admin/Dashboard/Components/__tests__/GanttFilterDropdown.component.test.ts
-  - resources/js/Pages/Admin/Dashboard/Components/__tests__/InstitutionStatusTrendChart.component.test.ts
-  - resources/js/Pages/Admin/Dashboard/Composables/__tests__/statusFlow.test.ts
+  - resources/js/Features/Admin/VisakStatistics/__tests__/InstitutionStatusTrendChart.component.test.ts
+  - resources/js/Features/Admin/VisakStatistics/__tests__/statusFlow.test.ts
   - resources/js/Pages/Admin/Dashboard/Composables/__tests__/useTimelineFilters.test.ts
   - resources/js/Pages/Admin/Dashboard/Composables/__tests__/useTenantMeetings.test.ts
   - resources/js/Components/Graphs/composables/__tests__/useGanttSettings.test.ts
@@ -28,7 +28,7 @@ tests:
   - resources/js/Components/Graphs/composables/__tests__/useGanttLabels.test.ts
   - resources/js/Components/Graphs/__tests__/MeetingsGanttToolbar.component.test.ts
   - resources/js/Components/Graphs/composables/__tests__/useGanttInteractions.test.ts
-  - resources/js/Pages/Admin/Dashboard/Composables/__tests__/statusTrend.test.ts
+  - resources/js/Features/Admin/VisakStatistics/__tests__/statusTrend.test.ts
   - resources/js/Components/Home/__tests__/HomeSections.component.test.ts
   - tests/Browser/VisakOverviewPagesTest.php
 ---
