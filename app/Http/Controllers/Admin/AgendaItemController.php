@@ -45,33 +45,30 @@ class AgendaItemController extends AdminController
     // Authorized in StoreAgendaItemsRequest: the meeting named in the body.
     public function store(StoreAgendaItemsRequest $request)
     {
-        if ($request->has('agendaItemTitles')) {
-            $validatedData = $request->safe();
+        $validatedData = $request->validated();
+        $template = $request->agendaTemplate();
+        $templateData = $validatedData['templateData'] ?? [];
+        $titles = ($validatedData['agendaItemTitles'] ?? []) + array_fill_keys(array_keys($templateData), null);
 
-            // Serialised per meeting: two reps adding items at once would otherwise read the same max order.
-            app(MeetingSearchLock::class)->run($validatedData['meeting_id'], fn () => DB::transaction(function () use ($validatedData): void {
-                $maxOrder = AgendaItem::where('meeting_id', $validatedData['meeting_id'])
-                    ->max('order') ?? 0;
+        // Serialised per meeting: two reps adding items at once would otherwise read the same max order.
+        app(MeetingSearchLock::class)->run($validatedData['meeting_id'], fn () => DB::transaction(function () use ($validatedData, $titles, $template, $templateData): void {
+            $maxOrder = AgendaItem::where('meeting_id', $validatedData['meeting_id'])->max('order') ?? 0;
 
-                $broughtByStudentsFlags = $validatedData['broughtByStudentsFlags'] ?? [];
-                $startTimes = $validatedData['startTimes'] ?? [];
-                $endTimes = $validatedData['endTimes'] ?? [];
-
-                foreach ($validatedData['agendaItemTitles'] as $index => $agendaItemTitle) {
-                    AgendaItem::create([
-                        'meeting_id' => $validatedData['meeting_id'],
-                        // Pinned to `lt`, not the request locale: the paste box is always fed
-                        // Lithuanian, including by an admin whose interface is in English.
-                        'title' => ['lt' => $agendaItemTitle],
-                        'order' => $maxOrder + $index + 1,
-                        'brought_by_students' => $broughtByStudentsFlags[$index] ?? false,
-                        'is_private' => $validatedData['privateFlags'][$index] ?? false,
-                        'start_time' => $startTimes[$index] ?? null,
-                        'end_time' => $endTimes[$index] ?? null,
-                    ]);
-                }
-            }));
-        }
+            foreach ($titles as $index => $title) {
+                AgendaItem::create([
+                    'meeting_id' => $validatedData['meeting_id'],
+                    'title' => ['lt' => $title ?? ''],
+                    // A row without template data is a plain item (procedure, other matters), even in a templated meeting.
+                    'template' => isset($templateData[$index]) ? $template : null,
+                    'template_data' => $templateData[$index] ?? null,
+                    'order' => $maxOrder + $index + 1,
+                    'brought_by_students' => $validatedData['broughtByStudentsFlags'][$index] ?? false,
+                    'is_private' => $validatedData['privateFlags'][$index] ?? false,
+                    'start_time' => $validatedData['startTimes'][$index] ?? null,
+                    'end_time' => $validatedData['endTimes'][$index] ?? null,
+                ]);
+            }
+        }));
 
         return back()->with(['success' => __('messages.agenda_item.created_many')]);
     }
@@ -107,10 +104,6 @@ class AgendaItemController extends AdminController
             ]);
         }
 
-        if (! $readOnly) {
-            $agendaItem->load('note');
-        }
-
         $agendaItem->loadMissing(['votes', 'meeting.institutions.types', 'meeting.institutions.tenant', 'meeting.agendaItems' => function ($query): void {
             $query->orderBy('order')->with(['mainVote', 'votes'])->withCount(['comments' => fn ($query) => $query->notErased()])
                 ->withExists(['note as has_notes' => fn ($note) => $note->whereNotNull('notes_html')]);
@@ -142,11 +135,7 @@ class AgendaItemController extends AdminController
             ->values();
 
         return Inertia::render('Admin/Representation/ShowAgendaItem', [
-            // toFullArray(): the page writes translations, so it needs the whole `{lt, en}` map.
-            'agendaItem' => [
-                ...$agendaItem->toFullArray(),
-                'votes' => $agendaItem->votes->map->toFullArray()->all(),
-            ],
+            'agendaItem' => AgendaItemPresenter::editable($agendaItem),
             'siblingAgendaItems' => $siblingAgendaItems,
             'commentsCount' => (int) ($meeting->agendaItems->firstWhere('id', $agendaItem->id)->comments_count ?? 0),
             'problems' => ProblemSummaryResource::collection(
@@ -164,6 +153,8 @@ class AgendaItemController extends AdminController
             ],
             // VU SA's own bodies have no separate student position to record.
             'requiresStudentPerspective' => $meeting->requiresStudentPerspective(),
+            // Offered to turn a plain item of a templated body into a templated one.
+            'meetingAgendaTemplateSchema' => $meeting->agendaTemplate()?->definition()->schema(),
             // Goals pilot: absent outside it, so the page renders exactly as before.
             ...(GoalsExperiment::enabledForUser($request->user()) ? [
                 'goalsExperiment' => true,
@@ -227,15 +218,23 @@ class AgendaItemController extends AdminController
     public function update(UpdateAgendaItemRequest $request, AgendaItem $agendaItem)
     {
         $voteIds = app(MeetingSearchLock::class)->run($agendaItem->meeting_id, fn () => DB::transaction(function () use ($request, $agendaItem): ?array {
-            $agendaItem->fill($request->safe()->except('votes'));
+            // Route binding can predate a template change made by another editor.
+            $agendaItem->refresh();
+            $validated = $request->safe();
+            $agendaItem->fill($validated->only('template'));
+            $definition = $agendaItem->template?->definition();
+            $ignored = $definition === null
+                ? ['template_data']
+                : ['title', 'is_private', ...$definition->replacesStandardFields()];
+
+            $agendaItem->fill($validated->except(['template', 'votes', ...$ignored]));
             $agendaItem->save();
 
-            if (! $request->has('votes')) {
+            if (! $validated->has('votes')) {
                 return null;
             }
 
-            // validated(), not input(): raw input would carry through anything unvalidated.
-            return $this->syncVotes($agendaItem, $request->validated('votes') ?? []);
+            return $this->syncVotes($agendaItem, $validated['votes'] ?? []);
         }));
 
         $response = back()->with('success', $this->entityMessage('updated', 'agendaItem'));

@@ -179,6 +179,7 @@
       :meeting-id="meeting.id"
       :initial-mode="agendaSheetMode"
       :recent-agendas
+      :agenda-template-schema="meeting.agenda_template_schema"
     />
 
     <AttachMeetingInstitutionDialog
@@ -636,7 +637,7 @@ const handleMissingAction = (action: MeetingMissingAction) => {
   router.visit(route('agendaItems.edit', {
     agendaItem: action.agenda_item_id,
     mode: 'edit',
-    focus: action.type === 'agenda_item_type_missing' ? 'type' : 'votes',
+    focus: { agenda_item_type_missing: 'type', agenda_item_details_missing: 'details', agenda_item_vote_missing: 'votes' }[action.type],
   }));
 };
 

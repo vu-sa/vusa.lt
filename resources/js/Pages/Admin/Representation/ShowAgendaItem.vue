@@ -90,11 +90,11 @@
           {{ meetingVisibilityLabel(publicVisibility) }}
           <ExternalLink class="size-3.5 shrink-0" aria-hidden="true" />
         </a>
-        <span v-else-if="isRedacted || form.is_private" class="min-w-0 text-muted-foreground">{{ $t('meetings.privacy.internal_only') }}</span>
+        <span v-else-if="isRedacted || isPrivate" class="min-w-0 text-muted-foreground">{{ $t('meetings.privacy.internal_only') }}</span>
         <span v-else class="min-w-0 text-muted-foreground">{{ meetingVisibilityLabel(publicVisibility) }}</span>
-        <div v-if="canUpdate || !isRedacted" class="-my-1 flex shrink-0 items-center gap-0.5">
+        <div v-if="(canUpdate && !isTemplated) || !isRedacted" class="-my-1 flex shrink-0 items-center gap-0.5">
           <SpotlightPopover
-            v-if="canUpdate"
+            v-if="canUpdate && !isTemplated"
             :title="$t('meetings.privacy.spotlight_title')"
             :description="$t('meetings.privacy.spotlight_body')"
             :is-dismissed="privacySpotlight.isDismissed.value"
@@ -124,7 +124,7 @@
           </button>
         </div>
       </div>
-      <AgendaItemPublicVisibilityDialog v-if="!isRedacted" v-model:open="showVisibilityDialog" :mode="publicVisibility.mode" :is-private="form.is_private" />
+      <AgendaItemPublicVisibilityDialog v-if="!isRedacted" v-model:open="showVisibilityDialog" :mode="publicVisibility.mode" :is-private />
     </template>
 
     <template #item>
@@ -148,6 +148,29 @@
           @manage-votes="votesSheetOpen = true" />
 
         <OverviewSection
+          v-if="templateSchema"
+          :empty="!reasoningFields.length"
+          :empty-text="$t(reasoningExpected ? 'agenda_templates.ui.reasoning_hint' : 'agenda_templates.ui.reasoning_empty')"
+          :empty-action="templateFillAction('reasoning', $t('agenda_templates.ui.reasoning_fill'), MessageSquareQuote)"
+          variant="home"
+          :title="$t('agenda_templates.ui.reasoning_title')"
+          :icon="MessageSquareQuote"
+          data-testid="agenda-item-template-reasoning"
+        >
+          <dl class="max-w-prose space-y-4">
+            <div v-for="field in reasoningFields" :key="field.key">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {{ field.label }}
+              </dt>
+              <dd class="mt-1 whitespace-pre-line text-sm leading-relaxed text-foreground">
+                {{ form.template_data?.[field.key] }}
+              </dd>
+            </div>
+          </dl>
+        </OverviewSection>
+
+        <OverviewSection
+          v-if="!templateSchema"
           :empty="!descriptionText"
           :empty-text="$t('meetings.item.description_empty')"
           :empty-action="fillAction('description', $t('meetings.item.description_add'), FileText)"
@@ -162,7 +185,7 @@
         </OverviewSection>
 
         <OverviewSection
-          v-if="requiresStudentPerspective"
+          v-if="requiresStudentPerspective && !templateSchema"
           :empty="!studentPositionText"
           :empty-text="$t('meetings.item.student_position_empty')"
           :empty-action="fillAction('student_position', $t('meetings.item.student_position_add'), MessageSquareQuote)"
@@ -225,6 +248,8 @@
       :is-public="meetingIsPublic"
       :can-delete="abilities.delete"
       :order="agendaItem.order"
+      :template-schema="templateSchema ?? convertingSchema"
+      :reasoning-expected
       @delete="deleteOpen = true"
     />
 
@@ -259,6 +284,15 @@
     </Sheet>
 
     <ConfirmDialog
+      v-model:open="unconvertOpen"
+      :title="$t('agenda_templates.ui.unconvert_title')"
+      :description="$t('agenda_templates.ui.unconvert_body')"
+      :confirm-label="$t('agenda_templates.ui.unconvert')"
+      destructive
+      @confirm="unconvertTemplate"
+    />
+
+    <ConfirmDialog
       v-model:open="deleteOpen"
       :title="$t('Šalinti darbotvarkės punktą?')"
       :description="$t('meetings.item.delete_description')"
@@ -274,13 +308,14 @@ import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provi
 import { Deferred, Link, router, useForm } from '@inertiajs/vue3';
 import { useClipboard, useMediaQuery } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { Check, CircleHelp, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2, Users } from '@lucide/vue';
+import { Check, CircleHelp, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, ListChecks, ListX, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2, UserPen, Users } from '@lucide/vue';
 
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
 import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
 import AgendaItemTypeDialog from '@/Components/AgendaItems/AgendaItemTypeDialog.vue';
 import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vue';
+import { isTemplateFilled, templateFieldGroups, type AgendaTemplateData, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import { agendaItemTypeOptions } from '@/Components/AgendaItems/agendaItemTypes';
 import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
@@ -316,7 +351,10 @@ const AgendaItemNotesSidebar = defineAsyncComponent(() => import('@/Components/A
  * `AgendaItemController::show()` sends `toFullArray()`, so the translatable fields arrive as
  * `{lt, en}` maps rather than the localized strings every other surface receives.
  */
-type EditableAgendaItem = Omit<App.Entities.AgendaItem, 'title' | 'description' | 'student_position' | 'public_title' | 'votes'> & {
+type EditableAgendaItem = Omit<App.Entities.AgendaItem, 'title' | 'description' | 'student_position' | 'public_title' | 'votes' | 'template' | 'template_data'> & {
+  template?: string | null;
+  template_data?: AgendaTemplateData | null;
+  template_schema?: AgendaTemplateSchema | null;
   title: unknown;
   description: unknown;
   student_position: unknown;
@@ -355,6 +393,8 @@ const props = withDefaults(defineProps<{
   /** Goals pilot: set only inside it, with `goalLinks` deferred. */
   goalsExperiment?: boolean;
   goalLinks?: { goals: LinkedGoal[]; options: LinkedGoal[] };
+  /** The body's template, offered to turn a plain item into a templated one. */
+  meetingAgendaTemplateSchema?: AgendaTemplateSchema | null;
 }>(), {
   representatives: () => [],
   commentsCount: undefined,
@@ -363,6 +403,7 @@ const props = withDefaults(defineProps<{
   publicVisibility: () => ({ mode: 'internal', url: null }),
   meetingContext: undefined,
   requiresStudentPerspective: true,
+  meetingAgendaTemplateSchema: null,
 });
 
 // Empty parts leave the content and offer themselves in the row under the facts.
@@ -396,7 +437,7 @@ const votesSheetOpen = ref(false);
 const notesOpen = ref(false);
 const deleteOpen = ref(false);
 const problemSheetOpen = ref(false);
-const sheetFocusField = ref<'description' | 'student_position' | 'time' | 'privacy' | null>(null);
+const sheetFocusField = ref<'description' | 'student_position' | 'time' | 'privacy' | 'details' | 'reasoning' | null>(null);
 const problemIcon = getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon;
 const commentIcon = getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare;
 
@@ -415,9 +456,29 @@ const fillAction = (field: 'description' | 'student_position', label: string, ic
     }
   : undefined);
 
+const templateFillAction = (field: 'details' | 'reasoning', label: string, icon: Component) => (canUpdate.value
+  ? {
+      label,
+      icon,
+      run: () => {
+        sheetFocusField.value = field;
+        sheetOpen.value = true;
+      },
+    }
+  : undefined);
+
+const convertingSchema = ref<AgendaTemplateSchema | null>(null);
+
 watch(sheetOpen, (open) => {
   if (!open) {
     sheetFocusField.value = null;
+    // The sheet writes into the live form before the server answers, so a refused conversion is undone here.
+    if (convertingSchema.value && !props.agendaItem.template) {
+      form.template = null;
+      form.template_data = null;
+      form.clearErrors();
+    }
+    convertingSchema.value = null;
   }
 });
 
@@ -442,8 +503,30 @@ const form = useForm<AgendaItemFormData>(agendaItemFormData(props.agendaItem));
 // A tap is a whole answer, so it saves quickly; the sheet saves on its own button.
 const { saveStatus, saveThen } = useAgendaItemAutosave(form, props.agendaItem.id, 700, ['goalLinks']);
 
-/** The read view is Lithuanian, falling back to English for the odd English-only item. */
-const displayTitle = computed(() => form.title.lt || form.title.en);
+/** A templated item's own schema, or the body's while it is being converted. */
+const templateSchema = computed<AgendaTemplateSchema | null>(() => (form.template
+  ? props.agendaItem.template_schema ?? props.meetingAgendaTemplateSchema ?? null
+  : null));
+const isTemplated = computed(() => templateSchema.value !== null);
+const isPrivate = computed(() => isTemplated.value || form.is_private);
+const templateFilled = computed(() => !templateSchema.value || isTemplateFilled(templateSchema.value, form.template_data));
+const reasoningFields = computed(() => (templateSchema.value
+  ? templateFieldGroups(templateSchema.value).groups.flatMap(group => group.fields).filter(field => form.template_data?.[field.key]?.trim())
+  : []));
+// Voting against or abstaining is what the coordinator most needs explained.
+const reasoningExpected = computed(() => {
+  const vote = form.votes.find(candidate => candidate.is_main) ?? form.votes[0];
+  return vote?.student_vote === 'negative' || vote?.student_vote === 'neutral';
+});
+
+/** The read view is Lithuanian, falling back to English; a templated title is built by the server on save. */
+const displayTitle = computed(() => {
+  const saved = props.agendaItem.title as { lt?: string; en?: string };
+
+  return isTemplated.value && props.agendaItem.template
+    ? saved.lt || saved.en || ''
+    : form.title.lt || form.title.en;
+});
 const descriptionText = computed(() => form.description.lt || form.description.en);
 const studentPositionText = computed(() => form.student_position.lt || form.student_position.en);
 
@@ -478,7 +561,7 @@ const eyebrowClass = computed(() => {
 const meeting = computed(() => (props.meetingContext ?? props.agendaItem.meeting) as App.Entities.Meeting | undefined);
 const showVisibilityDialog = ref(false);
 const meetingIsPublic = computed(() => isShownPublicly(props.publicVisibility));
-const shownPublicly = computed(() => !props.isRedacted && !form.is_private && meetingIsPublic.value);
+const shownPublicly = computed(() => !props.isRedacted && !isPrivate.value && meetingIsPublic.value);
 // An email meeting's time is only a placeholder, so it would anchor the time suggestions nowhere useful.
 const meetingStartTime = computed(() => {
   if (!meeting.value?.start_time || isEmailMeeting(meeting.value)) {
@@ -544,9 +627,14 @@ const openTypeDialog = () => {
   typeDialogOpen.value = true;
 };
 
-const nextActions = computed<RecordNextAction[]>(() => (canUpdate.value && !form.type
-  ? [{ key: 'change-type', label: $t('meetings.item.choose_type'), icon: Shapes, attention: true, run: openTypeDialog }]
-  : []));
+const nextActions = computed<RecordNextAction[]>(() => [
+  ...(canUpdate.value && !templateFilled.value
+    ? [{ key: 'fill-details', label: $t('agenda_templates.ui.details_fill'), icon: UserPen, attention: true, run: () => templateFillAction('details', '', UserPen)?.run() }]
+    : []),
+  ...(canUpdate.value && !form.type
+    ? [{ key: 'change-type', label: $t('meetings.item.choose_type'), icon: Shapes, attention: true, run: openTypeDialog }]
+    : []),
+]);
 
 const fillActions = computed<RecordNextAction[]>(() => (!props.readOnly && !props.isRedacted && !showActivity.value
   ? [{
@@ -562,6 +650,10 @@ const primaryAction = computed<RecordAction | undefined>(() => (canUpdate.value
   : undefined));
 
 const overflowActions = computed<RecordAction[]>(() => [
+  ...(canUpdate.value && !form.template && props.meetingAgendaTemplateSchema
+    ? [{ key: 'convert-template', label: $t('agenda_templates.ui.convert'), icon: ListChecks }]
+    : []),
+  ...(canUpdate.value && form.template ? [{ key: 'unconvert-template', label: $t('agenda_templates.ui.unconvert'), icon: ListX }] : []),
   { key: 'copy-link', label: $t('Kopijuoti nuorodą'), icon: Copy },
   ...(props.abilities.delete ? [{ key: 'delete', label: $t('meetings.item.delete'), icon: Trash2, destructive: true }] : []),
 ]);
@@ -582,6 +674,25 @@ const handleRecordAction = (action: string) => {
   else if (action === 'delete') {
     deleteOpen.value = true;
   }
+  else if (action === 'convert-template' && props.meetingAgendaTemplateSchema) {
+    // The sheet commits the template with its first save; cancelling leaves the item as it was.
+    convertingSchema.value = props.meetingAgendaTemplateSchema;
+    sheetFocusField.value = 'details';
+    sheetOpen.value = true;
+  }
+  else if (action === 'unconvert-template') {
+    unconvertOpen.value = true;
+  }
+};
+
+const unconvertOpen = ref(false);
+
+const unconvertTemplate = () => {
+  form.template = null;
+  form.template_data = null;
+  saveThen(() => {
+    unconvertOpen.value = false;
+  });
 };
 
 const deleteItem = () => {
@@ -616,6 +727,12 @@ onMounted(() => {
     handleRecordAction('edit');
     url.searchParams.delete('action');
     window.history.replaceState(window.history.state, '', url.toString());
+  }
+
+  if (requestedFocus === 'details' && canUpdate.value && !templateFilled.value) {
+    sheetFocusField.value = 'details';
+    sheetOpen.value = true;
+    return;
   }
 
   if (requestedFocus !== 'votes') {

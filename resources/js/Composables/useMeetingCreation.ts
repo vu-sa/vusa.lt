@@ -33,7 +33,9 @@ export interface MeetingFormData {
 }
 
 export interface AgendaItemFormData {
+  /** Empty for a templated row: the server builds the title from `template_data`. */
   title: string;
+  template_data?: Record<string, string | null>;
   is_private?: boolean;
   description?: string;
   order: number;

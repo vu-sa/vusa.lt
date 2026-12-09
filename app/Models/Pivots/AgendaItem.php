@@ -3,6 +3,7 @@
 namespace App\Models\Pivots;
 
 use App\Contracts\Commentable;
+use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Models\Activity;
 use App\Models\AgendaItemNote;
@@ -23,6 +24,7 @@ use App\Services\Typesense\MeetingSearchLock;
 use App\Services\Typesense\SearchText;
 use App\Services\VoteStatisticsCalculator;
 use Database\Factories\AgendaItemFactory;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\Touches;
@@ -39,6 +41,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Laravel\Scout\Searchable;
+use Spatie\Activitylog\Support\LogOptions;
 use Staudenmeir\EloquentHasManyDeep\HasManyDeep;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
@@ -67,6 +70,8 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, Institution> $institutions
  * @property-read Vote|null $mainVote
  * @property-read Meeting|null $meeting
+ * @property AgendaItemTemplate|null $template
+ * @property array<string, string|null>|null $template_data
  * @property-read AgendaItemNote|null $note
  * @property-read Collection<int, Problem> $problems
  * @property-read Collection<int, Comment> $rootComments
@@ -89,6 +94,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  *
  * @mixin \Eloquent
  */
+#[Hidden(['template_data'])]
 #[Table(name: 'agenda_items')]
 #[Touches(['meeting'])]
 #[Unguarded]
@@ -117,6 +123,12 @@ class AgendaItem extends Pivot implements Commentable
         return $this->translatedSetAttribute($key, $value);
     }
 
+    /** The change history outlives the item's privacy, so it never records the person or the reasoning. */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return $this->defaultActivitylogOptions()->logExcept(['template_data']);
+    }
+
     /** Default serialization must be safe even when a new surface forgets its audience. */
     public function toArray(): array
     {
@@ -132,6 +144,7 @@ class AgendaItem extends Pivot implements Commentable
     public function save(array $options = []): bool
     {
         return app(MeetingSearchLock::class)->run((string) $this->meeting_id, function () use ($options): bool {
+            $this->normalizeTemplate();
             $visibilityChanged = $this->isDirty('is_private');
             $meeting = ($visibilityChanged || $this->is_private) ? $this->meeting : null;
             $publicMeeting = $meeting ? PublicMeeting::query()->find($meeting->id) : null;
@@ -156,6 +169,34 @@ class AgendaItem extends Pivot implements Commentable
 
             return $saved;
         });
+    }
+
+    private function normalizeTemplate(): void
+    {
+        if ($this->template === null) {
+            $previous = $this->getOriginal('template');
+            if ($this->isDirty('template') && $previous instanceof AgendaItemTemplate) {
+                // The generated title names the person, so it must not outlive the template that kept it private.
+                $generic = ['lt' => $previous->definition()->publicTitle('lt'), 'en' => $previous->definition()->publicTitle('en')];
+                $this->template_data = null;
+                $this->setTranslations('title', []);
+                $this->title = $generic;
+                $this->public_title = $generic;
+            }
+
+            return;
+        }
+
+        $this->is_private = true;
+        $definition = $this->template->definition();
+        // Always the generic label: a custom one could name the person on the public page.
+        $this->public_title = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
+
+        $title = $definition->title($this->template_data ?? []);
+        if ($title !== null && $this->getTranslations('title') !== ['lt' => $title]) {
+            $this->setTranslations('title', []);
+            $this->title = ['lt' => $title];
+        }
     }
 
     private function evictFromSearch(?Meeting $meeting, ?PublicMeeting $publicMeeting): void
@@ -189,6 +230,8 @@ class AgendaItem extends Pivot implements Commentable
     {
         return [
             'type' => AgendaItemType::class,
+            'template' => AgendaItemTemplate::class,
+            'template_data' => 'array',
             'brought_by_students' => 'boolean',
             'is_private' => 'boolean',
         ];

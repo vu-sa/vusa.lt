@@ -1,8 +1,10 @@
 ---
 doc_status: reviewed
 title: Darbotvarkės klausimai
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-07
 tests:
+  - tests/Feature/Meetings/AgendaItemTemplateTest.php
+  - resources/js/Components/AgendaItems/__tests__/AgendaItemTemplateFields.component.test.ts
   - tests/Feature/Permissions/MeetingPermissionsTest.php
   - tests/Feature/Admin/Search/SearchVisibilityParityTest.php
   - tests/Browser/AgendaItemPrivacyTest.php
@@ -171,6 +173,9 @@ Klausimas **užpildytas**, kai:
   balsavime užpildyti visi reikiami laukai (VU SA dariniuose – tik sprendimas). Jei pagrindinio
   nėra, laukai turi būti užpildyti visuose balsavimuose.
 
+[PAK klausimui](#pak-klausimai) dar reikia privalomų šablono laukų; kol jie neužpildyti,
+darbotvarkėje rodoma **Trūksta asmens duomenų**.
+
 Kai pagrindinis pažymėtas, kiti balsavimai užpildymui įtakos neturi. Ta pati taisyklė taikoma posėdžio
 [būsenai](/visak/posedziai#busena), užpildymo užduočiai ir sąrašo filtrui **Užpildymo būsena**.
 
@@ -199,6 +204,28 @@ dar kažko trūksta, rodo posėdžio darbotvarkė.
   gali rašyti vienu metu: kiekvieno pakeitimai sujungiami, o ne perrašomi. Jei pastabų nepavyksta
   įkelti, laukas lieka užrakintas, kol spaudi **Bandyti dar kartą**.
 
+### PAK klausimai {#pak-klausimai}
+
+<ChangelogNote date="2026-12-07" title="PAK darbotvarkės klausimų šablonas">
+
+PAK posėdžių klausimai pildomi pagal šabloną ir visada lieka privatūs.
+
+</ChangelogNote>
+
+Kai kurių institucijų tipų klausimai pildomi pagal **šabloną**. Kol kas jis vienas – PAK posėdžiams.
+
+- **Šablono laukai** – vietoj laisvo aprašymo pildomi iš anksto nustatyti laukai; privalomi
+  pažymėti formoje. Pavadinimas sudaromas automatiškai.
+- **Studentų pozicija** – pildoma atskirais laukais. Jei studentai balsavo prieš ar susilaikė,
+  forma primena ją pagrįsti.
+- **Visada privatus** – tokio klausimo negalima paviešinti. Viešame posėdžio ar renginio puslapyje
+  rodomas tik bendras pavadinimas „Uždaras klausimas“.
+
+Šablonas priklauso nuo institucijos tipo (jį nustato platformos administratorius tipo formoje).
+Tokio posėdžio klausimui, sukurtam be šablono, meniu **⋯** yra **Pildyti pagal šabloną**, o PAK
+klausimui – **Paversti paprastu klausimu**: šablono laukai ištrinami, pavadinimas pakeičiamas
+bendru („Uždaras klausimas“), o klausimas lieka privatus.
+
 ## Veiksmai
 
 ### Rezultato žymėjimas
@@ -211,7 +238,9 @@ Kairėje nuo pavadinimo esančiame numerio žymeklyje (`X / Y`) galima atverti v
 ### Klausimų pridėjimas ir tvarka
 
 Klausimai pridedami posėdžio puslapyje (žr. [Posėdžiai](/visak/posedziai)); nauji atsiranda
-darbotvarkės gale. Tvarką keisk posėdžio darbotvarkėje (**Keisti tvarką**).
+darbotvarkės gale. PAK posėdyje eilutės pildomos pagal šabloną.
+**Kitas klausimas** prideda įprastą klausimą su pavadinimu (pvz., darbotvarkės
+tvirtinimą). Tvarką keisk posėdžio darbotvarkėje (**Keisti tvarką**).
 
 ### Ištrynimas {#istrynimas}
 

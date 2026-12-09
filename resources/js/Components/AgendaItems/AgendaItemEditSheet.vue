@@ -11,6 +11,7 @@
     :is-public
     :can-delete
     :order="item.order"
+    :template-schema="item.template ? item.template_schema ?? null : null"
     @update:open="emit('update:open', $event)"
     @delete="emit('delete')"
   />
@@ -22,11 +23,12 @@ import { useForm } from '@inertiajs/vue3';
 import { agendaItemFormData, useAgendaItemAutosave, type AgendaItemFormData, type EditableAgendaItemSource } from '@/Composables/useAgendaItemAutosave';
 
 import AgendaItemSheetForm from './AgendaItemSheetForm.vue';
+import type { AgendaTemplateSchema } from './agendaTemplates';
 
 /** The agenda item sheet for a page that lists items and has no form of its own. */
 const props = withDefaults(defineProps<{
   open: boolean;
-  item: EditableAgendaItemSource & { id: string; order: number; created_at?: string | null; updated_at?: string | null };
+  item: EditableAgendaItemSource & { id: string; order: number; created_at?: string | null; updated_at?: string | null; template_schema?: AgendaTemplateSchema | null };
   defaultStartTime?: string | null;
   meetingStartTime?: string | null;
   requiresStudentPerspective?: boolean;

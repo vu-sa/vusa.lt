@@ -117,8 +117,8 @@ import IFluentPeople24Regular from '~icons/fluent/people-24-regular';
 
 const props = withDefaults(defineProps<{
   meeting: App.Entities.Meeting;
-  institution: App.Entities.Institution;
-  representatives: App.Entities.User[];
+  institution: { id: string; name: string };
+  representatives: { id: string; name: string; profile_photo_path: string | null }[];
   previousMeeting?: { id: string; start_time: string; type?: string | null } | null;
   nextMeeting?: { id: string; start_time: string; type?: string | null } | null;
   documents?: PublicMeetingDocument[];
