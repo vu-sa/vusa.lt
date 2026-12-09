@@ -10,7 +10,6 @@ import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import OverviewChapterNav from '@/Components/Patterns/OverviewChapterNav.vue';
 import RepresentativeShareBar from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
-
 import InstitutionStatusTrendChart from '@/Features/Admin/VisakStatistics/InstitutionStatusTrendChart.vue';
 import DonutShareChart from '@/Features/Admin/VisakStatistics/DonutShareChart.vue';
 import InstitutionUnitChart from '@/Features/Admin/VisakStatistics/InstitutionUnitChart.vue';
@@ -23,8 +22,8 @@ import TenantTypeGrid from '@/Features/Admin/VisakStatistics/TenantTypeGrid.vue'
 import type { StatisticsCell, StatisticsInstitution, StatisticsCoverage, StatisticsMeetings, StatisticsOverview, StatisticsTenant } from '@/Features/Admin/VisakStatistics/types';
 import VerticalColumnChart from '@/Features/Admin/VisakStatistics/VerticalColumnChart.vue';
 import { useStatisticsDataset } from '@/Features/Admin/VisakStatistics/useStatisticsDataset';
-
 import { useTenantStatusHistory } from '@/Features/Admin/VisakStatistics/useTenantStatusHistory';
+
 import ShowAtstovavimasStatistika from '../ShowAtstovavimasStatistika.vue';
 
 vi.mock('@/Features/Admin/VisakStatistics/useTenantStatusHistory');

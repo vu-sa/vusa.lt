@@ -319,8 +319,7 @@ const isUnresolved = (reservation: DashboardReservation) => isReservationUnresol
 // --- Selection and decisions ---------------------------------------------------------------------
 
 const selectedReservations = computed(() =>
-  source.items.value.filter(reservation => selectedIds.value.includes(reservationKey(reservation)) && isReservationSelectable(reservation)),
-);
+  source.items.value.filter(reservation => selectedIds.value.includes(reservationKey(reservation)) && isReservationSelectable(reservation)));
 
 const { hasCollectionAction } = useAdminNavigation();
 const canMerge = computed(() => hasCollectionAction('reservations.index', 'merge'));
@@ -329,8 +328,7 @@ const mergeRecords = ref<MergeRecord[]>([]);
 const mergeKeepableIds = ref<string[]>([]);
 const mergeSelection = computed(() => source.items.value.filter(item => selectedIds.value.includes(reservationKey(item))));
 const eligibleKeepers = computed(() => mergeSelection.value.filter(target =>
-  target.merge?.keep && mergeSelection.value.every(source => source.id === target.id || source.merge?.remove),
-));
+  target.merge?.keep && mergeSelection.value.every(source => source.id === target.id || source.merge?.remove)));
 const validMergeSelection = computed(() => mergeSelection.value.length === 1
   ? Boolean(mergeSelection.value[0]?.merge?.remove)
   : mergeSelection.value.length <= 21 && eligibleKeepers.value.length > 0);

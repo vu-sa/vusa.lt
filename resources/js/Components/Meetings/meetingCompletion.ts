@@ -1,16 +1,16 @@
 import { trans as $t } from 'laravel-vue-i18n';
 
 /** Mirrors MeetingCompletionService::missingActions(). */
-export type MeetingMissingAction
-  = | { type: 'agenda_missing' }
-    | { type: 'agenda_item_type_missing'; agenda_item_id: string; title: string; position: number }
-    | {
-      type: 'agenda_item_vote_missing';
-      agenda_item_id: string;
-      title: string;
-      position: number;
-      missing_fields: Array<'decision' | 'student_vote' | 'student_benefit'>;
-    };
+export type MeetingMissingAction =
+  | { type: 'agenda_missing' }
+  | { type: 'agenda_item_type_missing'; agenda_item_id: string; title: string; position: number }
+  | {
+    type: 'agenda_item_vote_missing';
+    agenda_item_id: string;
+    title: string;
+    position: number;
+    missing_fields: Array<'decision' | 'student_vote' | 'student_benefit'>;
+  };
 
 export type AgendaItemMissingAction = Exclude<MeetingMissingAction, { type: 'agenda_missing' }>;
 

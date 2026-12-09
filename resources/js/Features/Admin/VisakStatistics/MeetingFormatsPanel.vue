@@ -45,6 +45,7 @@
 <script setup lang="ts">
 import { Video } from '@lucide/vue';
 import { toRef } from 'vue';
+
 import DonutShareChart from './DonutShareChart.vue';
 import SegmentedBarChart from './SegmentedBarChart.vue';
 import StatisticsModeSwitch from './StatisticsModeSwitch.vue';

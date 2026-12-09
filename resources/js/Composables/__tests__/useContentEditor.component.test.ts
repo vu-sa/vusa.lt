@@ -32,7 +32,9 @@ function session(data: ContentEditorData = { id: 1, title: 'Original', content_v
   const fields = [...new Set([...Object.keys(data), 'id', 'content_version', 'permalink'])];
   const form = Object.assign(state, {
     data: () => Object.fromEntries(fields.map(field => [field, state[field as keyof typeof state]])),
-    defaults: vi.fn(), clearErrors: vi.fn(), setError: vi.fn(),
+    defaults: vi.fn(),
+    clearErrors: vi.fn(),
+    setError: vi.fn(),
   }) as unknown as InertiaForm<ContentEditorData>;
   let editor!: ReturnType<typeof useContentEditor>;
   wrappers.push(mount(defineComponent({

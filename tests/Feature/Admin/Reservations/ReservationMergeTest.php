@@ -132,9 +132,8 @@ it('rolls back the merge if task reconciliation fails', function (): void {
     $this->withoutExceptionHandling();
     expect(fn () => $this->post(route('reservations.mergeReservations'), [
         ...$this->payload, 'description' => 'Changed instructions', 'preview_token' => $preview,
-    ]))->toThrow(RuntimeException::class, 'Task reconciliation failed');
-
-    expect($this->target->fresh()->description)->toBe($originalDescription)
+    ]))->toThrow(RuntimeException::class, 'Task reconciliation failed')
+        ->and($this->target->fresh()->description)->toBe($originalDescription)
         ->and(DB::table('reservation_merge_redirects')->count())->toBe(0);
     $this->assertModelExists($this->source);
 });

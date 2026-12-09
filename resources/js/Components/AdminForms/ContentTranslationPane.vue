@@ -90,7 +90,10 @@ const editor = form ? useContentEditor(props.kind, form, { stay: true, identity:
 const context: ContentEditorContext = props.existing
   ? { ...props.existing, save: () => props.existing!.save(true) }
   : {
-      kind: props.kind, form: form!, ready: editor!.ready, error: editor!.saveError,
+      kind: props.kind,
+      form: form!,
+      ready: editor!.ready,
+      error: editor!.saveError,
       save: async () => {
         if (!form!.id && props.source && !props.source.form.id) {
           editor!.saveError.value = $t('editor.save_source_first');

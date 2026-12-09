@@ -9,8 +9,13 @@ import BrowserNotificationSetup from '../BrowserNotificationSetup.vue';
 
 const pwa = vi.hoisted(() => ({ subscribeToPush: vi.fn() }));
 const state = {
-  isPWA: ref(false), pushSupported: ref(true), pushPermission: ref<NotificationPermission>('default'),
-  hasPushSubscription: ref(false), canSubscribeToPush: ref(true), serviceWorkerReady: ref(true), isSubscribingToPush: ref(false),
+  isPWA: ref(false),
+  pushSupported: ref(true),
+  pushPermission: ref<NotificationPermission>('default'),
+  hasPushSubscription: ref(false),
+  canSubscribeToPush: ref(true),
+  serviceWorkerReady: ref(true),
+  isSubscribingToPush: ref(false),
 };
 vi.mock('@/Composables/usePWA', () => ({ usePWA: () => ({ ...state, ...pwa }) }));
 

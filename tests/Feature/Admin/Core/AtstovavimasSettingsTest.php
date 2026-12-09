@@ -136,7 +136,7 @@ describe('institution types shown individually in statistics', function (): void
         ])->assertSessionHasNoErrors()->assertRedirect();
 
         app()->forgetInstance(AtstovavimasSettings::class);
-        expect(app(AtstovavimasSettings::class)->per_body_type_ids)->toBe([]);
+        expect(app(AtstovavimasSettings::class)->per_body_type_ids)->toBeEmpty();
     });
 
     test('an unknown or deleted institution type is rejected', function (): void {

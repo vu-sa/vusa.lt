@@ -15,8 +15,15 @@ it.each([
   const wrapper = mount(ShowRepresentative, {
     props: {
       rep: {
-        id: 'rep-1', name: 'Ona Onaitė', email: 'ona@vusa.lt', photo: null, termStart: null, incoming: false,
-        activity: 'week', institutions: [], meetings: { held: 0, recorded: 0 },
+        id: 'rep-1',
+        name: 'Ona Onaitė',
+        email: 'ona@vusa.lt',
+        photo: null,
+        termStart: null,
+        incoming: false,
+        activity: 'week',
+        institutions: [],
+        meetings: { held: 0, recorded: 0 },
         learning: { essentialDone: 0, essentialTotal: 3, allDone: 0, allTotal: 4 },
         attention: { reason, institution: null },
       },

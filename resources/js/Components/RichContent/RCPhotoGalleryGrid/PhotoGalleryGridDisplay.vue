@@ -202,8 +202,7 @@ const lightboxImages = computed(() =>
   element.json_content.map(image => ({
     src: image.src,
     title: image.alt,
-  })),
-);
+  })));
 
 // Grid/gap classes based on options — static maps so Tailwind's JIT can see every candidate
 // (a template-literal class like `md:grid-cols-${n}` is invisible to the scanner).

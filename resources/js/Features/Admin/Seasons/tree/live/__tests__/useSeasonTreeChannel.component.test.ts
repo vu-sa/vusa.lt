@@ -76,8 +76,16 @@ describe('season tree whispers', () => {
     current.acknowledge(turtle.id, turtle);
     vi.useFakeTimers();
     const carry: CarriedOrnament = {
-      kind: 'bulb', color: '#ffffff', second_color: null, finish: 'plywood', cord: 'twine',
-      border: 'straw', string_length: 48, x: 0.5, y: 0.5, user: { id: 'turtle-visit', name: 'Turtle', alias: true },
+      kind: 'bulb',
+      color: '#ffffff',
+      second_color: null,
+      finish: 'plywood',
+      cord: 'twine',
+      border: 'straw',
+      string_length: 48,
+      x: 0.5,
+      y: 0.5,
+      user: { id: 'turtle-visit', name: 'Turtle', alias: true },
     };
 
     void live.whisperCarry(carry);

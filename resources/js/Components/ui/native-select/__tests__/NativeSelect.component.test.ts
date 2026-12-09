@@ -86,8 +86,12 @@ describe('NativeSelect.vue', () => {
   it('uses an empty native value for a nullable placeholder and preserves numeric zero', async () => {
     const wrapper = mount(NativeSelect, {
       props: {
-        options: [{ value: 0, label: 'Zero' }], placeholder: 'Pasirinkti',
-        placeholderValue: null, placeholderSelectable: true, modelValue: null, required: true,
+        options: [{ value: 0, label: 'Zero' }],
+        placeholder: 'Pasirinkti',
+        placeholderValue: null,
+        placeholderSelectable: true,
+        modelValue: null,
+        required: true,
       },
     });
 

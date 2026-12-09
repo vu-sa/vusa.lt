@@ -7,14 +7,27 @@ import type { MeetingRepresentative } from '@/Types/MeetingPage';
 import ShowAgendaItem from './ShowAgendaItem.vue';
 
 const representatives = (count: number): MeetingRepresentative[] => people(count).map(person => ({
-  ...person, email: null, phone: null, facebook_url: null, pronouns: null, show_pronouns: false,
+  ...person,
+  email: null,
+  phone: null,
+  facebook_url: null,
+  pronouns: null,
+  show_pronouns: false,
 }));
 
 type Outcome = 'positive' | 'negative' | 'neutral' | null;
 
 const vote = (order: number, decision: Outcome, studentVote: Outcome, benefit: Outcome, overrides: Record<string, unknown> = {}) => ({
-  id: `vote-${order}`, is_main: order === 0, is_consensus: false, title: { lt: order === 0 ? '' : `Alternatyva ${order}`, en: '' }, note: { lt: '', en: '' },
-  decision, student_vote: studentVote, student_benefit: benefit, order, ...overrides,
+  id: `vote-${order}`,
+  is_main: order === 0,
+  is_consensus: false,
+  title: { lt: order === 0 ? '' : `Alternatyva ${order}`, en: '' },
+  note: { lt: '', en: '' },
+  decision,
+  student_vote: studentVote,
+  student_benefit: benefit,
+  order,
+  ...overrides,
 });
 
 interface Scenario {
@@ -27,12 +40,18 @@ const voting = (votes: unknown[], item: Record<string, unknown> = {}) => ({ type
 const filled = {
   description: { lt: 'Svarstomi pasirenkamųjų dalykų pakeitimai nuo kitų mokslo metų.\nPakeitimai apima tris programas.', en: '' },
   student_position: { lt: 'Atstovai palaiko pakeitimus, jei studentai apie juos sužinos iki registracijos pradžios.', en: '' },
-  start_time: '13:30', end_time: '14:00', brought_by_students: true,
+  start_time: '13:30',
+  end_time: '14:00',
+  brought_by_students: true,
 };
 const goals = [{ id: 'goal-1', title: 'Skaidresnis pasirenkamųjų dalykų sąrašas', status: GoalStatus.InProgress, tenant: 'VU SA', can_update: true }];
 const siblings = (count: number) => Array.from({ length: count }, (_, index) => ({
-  id: `item-${index + 1}`, title: index === 1 ? 'Dėl studijų programos pakeitimų' : `Klausimas ${index + 1}`, order: index + 1, brought_by_students: false,
-  start_time: null, end_time: index === 0 ? '13:30' : null,
+  id: `item-${index + 1}`,
+  title: index === 1 ? 'Dėl studijų programos pakeitimų' : `Klausimas ${index + 1}`,
+  order: index + 1,
+  brought_by_students: false,
+  start_time: null,
+  end_time: index === 0 ? '13:30' : null,
   missing: index === 2 ? { type: 'agenda_item_type_missing', agenda_item_id: 'item-3', title: 'Klausimas 3', position: 3 } : null,
 }));
 
@@ -87,7 +106,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       const scenario: Scenario = scenarios[args.state as keyof typeof scenarios] ?? { label: '' };
       const editor = isEditor(args);
       const meeting = {
-        id: STORY_MEETING_ID, title: 'Posėdis', start_time: '2026-11-27T11:00:00Z',
+        id: STORY_MEETING_ID,
+        title: 'Posėdis',
+        start_time: '2026-11-27T11:00:00Z',
         institutions: [
           { id: 'institution-1', name: 'VU Senato Studijų komitetas' },
           ...(args.state === JOINT ? [{ id: 'institution-2', name: 'VU Matematikos ir informatikos fakulteto taryba' }] : []),
@@ -96,9 +117,22 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
 
       return {
         agendaItem: {
-          id: 'item-2', meeting_id: meeting.id, title: { lt: title('Dėl studijų programos pakeitimų'), en: '' }, order: 2, brought_by_students: false, is_private: false, type: null,
-          description: { lt: '', en: '' }, student_position: { lt: '', en: '' }, public_title: { lt: '', en: '' }, start_time: null, end_time: null, votes: [],
-          created_at: '2026-11-20T09:00:00Z', updated_at: '2026-11-27T15:00:00Z', meeting,
+          id: 'item-2',
+          meeting_id: meeting.id,
+          title: { lt: title('Dėl studijų programos pakeitimų'), en: '' },
+          order: 2,
+          brought_by_students: false,
+          is_private: false,
+          type: null,
+          description: { lt: '', en: '' },
+          student_position: { lt: '', en: '' },
+          public_title: { lt: '', en: '' },
+          start_time: null,
+          end_time: null,
+          votes: [],
+          created_at: '2026-11-20T09:00:00Z',
+          updated_at: '2026-11-27T15:00:00Z',
+          meeting,
           ...scenario.item,
         },
         siblingAgendaItems: siblings(3),

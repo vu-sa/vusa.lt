@@ -194,9 +194,14 @@ describe('collectAllTabHits', () => {
 describe('holder-aware search duty names', () => {
   it('keeps links and overrides aligned while selecting the display locale', () => {
     const user = {
-      id: 'user-1', name: 'Petras Petraitis', pronouns_lt: '', pronouns_en: 'she/her',
-      current_duty_names: ['Koordinatorius', 'Kuratorius'], current_duty_ids: ['d1', 'd2'],
-      current_duty_names_lt: ['Koordinatorius', 'Kuratorius'], current_duty_names_en: ['Coordinator', 'Mentor'],
+      id: 'user-1',
+      name: 'Petras Petraitis',
+      pronouns_lt: '',
+      pronouns_en: 'she/her',
+      current_duty_names: ['Koordinatorius', 'Kuratorius'],
+      current_duty_ids: ['d1', 'd2'],
+      current_duty_names_lt: ['Koordinatorius', 'Kuratorius'],
+      current_duty_names_en: ['Coordinator', 'Mentor'],
       current_duty_use_original_names: [false, true],
     };
 

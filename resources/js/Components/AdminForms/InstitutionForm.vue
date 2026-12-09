@@ -350,8 +350,7 @@ const aliasBaseUrl = publicUrl && savedAlias ? publicUrl.slice(0, publicUrl.last
 
 // Mirrors UpdateInstitutionRequest: a rename carries an untouched alias along with it.
 const renamedWithUntouchedAlias = computed(() =>
-  isEditing.value && !aliasPinned && form.alias === savedAlias && form.name.lt.trim() !== '' && form.name.lt !== savedName,
-);
+  isEditing.value && !aliasPinned && form.alias === savedAlias && form.name.lt.trim() !== '' && form.name.lt !== savedName);
 
 const aliasPreview = usePermalinkPreview(
   'institution',
@@ -432,8 +431,7 @@ const resolveGovernanceScope = (typeId: number): string | null => {
 
 /** Contact details, logos and addresses belong to bodies VU SA runs itself. */
 const showContactFields = computed(() =>
-  form.types.some(typeId => resolveGovernanceScope(typeId) === InstitutionScope.Vusa),
-);
+  form.types.some(typeId => resolveGovernanceScope(typeId) === InstitutionScope.Vusa));
 
 /** External wins when types disagree, exactly as InstitutionScopeResolver::forInstitution does. */
 const resolvedScope = computed<string | null>(() => {

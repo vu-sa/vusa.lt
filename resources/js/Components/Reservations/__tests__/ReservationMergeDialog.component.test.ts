@@ -28,7 +28,14 @@ describe('ReservationMergeDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(apiRequest).mockResolvedValue({
-      data: preview, body: preview, message: null, status: 200, ok: true, headers: null, errors: null, meta: null,
+      data: preview,
+      body: preview,
+      message: null,
+      status: 200,
+      ok: true,
+      headers: null,
+      errors: null,
+      meta: null,
     });
   });
 
@@ -75,9 +82,23 @@ describe('ReservationMergeDialog', () => {
 
 it('searches for a kept reservation when only one source was selected', async () => {
   vi.mocked(apiRequest).mockResolvedValueOnce({
-    data: [target], body: [target], message: null, status: 200, ok: true, headers: null, errors: null, meta: null,
+    data: [target],
+    body: [target],
+    message: null,
+    status: 200,
+    ok: true,
+    headers: null,
+    errors: null,
+    meta: null,
   }).mockResolvedValueOnce({
-    data: preview, body: preview, message: null, status: 200, ok: true, headers: null, errors: null, meta: null,
+    data: preview,
+    body: preview,
+    message: null,
+    status: 200,
+    ok: true,
+    headers: null,
+    errors: null,
+    meta: null,
   });
   const wrapper = mount(ReservationMergeDialog, {
     props: { records: [source], keepableIds: [] },

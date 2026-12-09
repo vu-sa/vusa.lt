@@ -27,8 +27,14 @@ describe('LearningStepRow', () => {
     const wrapper = render(step({ key: 'meet_coordinator' }));
     expect(wrapper.find('[data-slot="learning-coordinators"]').exists()).toBe(false);
     await wrapper.setProps({ coordinators: [{
-      id: 'coordinator', name: 'Vardas Pavardė', email: 'coordinator@example.test',
-      profile_photo_path: null, duty: 'Koordinatorius', pronouns: {}, use_original_duty_name: false, institutions: [],
+      id: 'coordinator',
+      name: 'Vardas Pavardė',
+      email: 'coordinator@example.test',
+      profile_photo_path: null,
+      duty: 'Koordinatorius',
+      pronouns: {},
+      use_original_duty_name: false,
+      institutions: [],
     }] });
     expect(wrapper.get('[data-slot="learning-coordinators"]').text()).toContain('Vardas Pavardė');
     await wrapper.setProps({ coordinators: [] });
@@ -46,7 +52,10 @@ describe('LearningStepRow', () => {
   });
 
   it.each([
-    ['pending', 'done'], ['done', null], ['skipped', null], ['updated', 'done'],
+    ['pending', 'done'],
+    ['done', null],
+    ['skipped', null],
+    ['updated', 'done'],
   ] as const)('posts %s directly through the checkbox', async (state, status) => {
     const data = step({ state });
     const wrapper = render(data);

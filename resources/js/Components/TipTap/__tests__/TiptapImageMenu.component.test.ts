@@ -55,8 +55,7 @@ describe('TiptapImageMenu', () => {
   it('offers alignment, sizing, alt text and removal next to the image', () => {
     const { wrapper } = mountMenu();
 
-    for (const title of ['rich-content.align_left', 'rich-content.align_center', 'rich-content.align_right',
-      'rich-content.image_size', 'rich-content.image_alt_text', 'rich-content.image_remove']) {
+    for (const title of ['rich-content.align_left', 'rich-content.align_center', 'rich-content.align_right', 'rich-content.image_size', 'rich-content.image_alt_text', 'rich-content.image_remove']) {
       expect(buttonByTitle(wrapper, title), title).toBeDefined();
     }
   });

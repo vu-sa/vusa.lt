@@ -11,9 +11,18 @@ type Vertex = [number, number, number];
 /** A šiaudinukas: an octahedron of six straws' worth of edges, slightly taller than wide. */
 const VERTICES: Vertex[] = [[0, -1.25, 0], [0, 1.25, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
 const EDGES: [number, number][] = [
-  [0, 2], [0, 3], [0, 4], [0, 5],
-  [1, 2], [1, 3], [1, 4], [1, 5],
-  [2, 4], [4, 3], [3, 5], [5, 2],
+  [0, 2],
+  [0, 3],
+  [0, 4],
+  [0, 5],
+  [1, 2],
+  [1, 3],
+  [1, 4],
+  [1, 5],
+  [2, 4],
+  [4, 3],
+  [3, 5],
+  [5, 2],
 ];
 
 function project(vertices: Vertex[], edges: [number, number][], center: Point, radius: number, spin: number): OrnamentStraw[] {

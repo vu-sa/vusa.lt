@@ -36,7 +36,9 @@
 import { Users } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, toRef } from 'vue';
+
 import RepresentativeShareBar from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
+
 import StatisticsPanel from './StatisticsPanel.vue';
 import VerticalColumnChart from './VerticalColumnChart.vue';
 import type { StatisticsOverview } from './types';

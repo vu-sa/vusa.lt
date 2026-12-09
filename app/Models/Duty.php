@@ -104,7 +104,6 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  *
  * @method static \Database\Factories\DutyFactory factory($count = null, $state = [])
  * @method static Builder<static>|Duty holdingPurpose(\App\Enums\ResponsibilityPurpose $purpose)
- * @method static Builder<static>|Duty vacant()
  * @method static Builder<static>|Duty newModelQuery()
  * @method static Builder<static>|Duty newQuery()
  * @method static Builder<static>|Duty onlyTrashed()
@@ -112,6 +111,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @method static Builder<static>|Duty query()
  * @method static Builder<static>|Duty role($roles, ?string $guard = null, bool $without = false)
  * @method static Builder<static>|Duty team($teams, bool $without = false)
+ * @method static Builder<static>|Duty vacant()
  * @method static Builder<static>|Duty whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
  * @method static Builder<static>|Duty whereJsonContainsLocales(string $column, array $locales, ?mixed $value, string $operand = '=')
  * @method static Builder<static>|Duty whereLocale(string $column, string $locale)

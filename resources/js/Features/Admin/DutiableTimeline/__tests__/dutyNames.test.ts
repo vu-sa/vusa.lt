@@ -4,8 +4,11 @@ import { timelineDutyName, timelineSourceDutyName } from '../dutyNames';
 import type { TimelineRow } from '../types';
 
 const row = {
-  holder_name: 'Petras', holder_pronouns: { lt: 'ji/jos', en: 'she/her' }, duty_name: 'Koordinatorius',
-  use_original_duty_name: false, source: { id: 'source', duty_name: 'Kuratorius', use_original_duty_name: true },
+  holder_name: 'Petras',
+  holder_pronouns: { lt: 'ji/jos', en: 'she/her' },
+  duty_name: 'Koordinatorius',
+  use_original_duty_name: false,
+  source: { id: 'source', duty_name: 'Kuratorius', use_original_duty_name: true },
 } as TimelineRow;
 
 describe('timeline assignment names', () => {

@@ -1,6 +1,7 @@
 <template>
   <SheetForm
     v-model:open="open"
+    v-model:locale="locale"
     required-note
     :created-at="category?.created_at"
     :updated-at="category?.updated_at"
@@ -8,7 +9,6 @@
     :description="$t('Kategorijos bendros visiems padaliniams: pagal jas filtruojamos problemos.')"
     :processing="form.processing"
     :dirty="form.isDirty"
-    v-model:locale="locale"
     :available-locales="['lt', 'en']"
     :missing-locale-counts
     @cancel="reset"

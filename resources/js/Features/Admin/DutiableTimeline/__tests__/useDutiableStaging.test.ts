@@ -73,7 +73,10 @@ describe('useDutiableStaging', () => {
   it('stages only the source and leaves ex officio dates to the server preview', () => {
     const source = makeRow({ derived_ids: ['row-2'] });
     const derived = makeRow({
-      id: 'row-2', via_dutiable_id: 'row-1', is_derived: true, editable: false,
+      id: 'row-2',
+      via_dutiable_id: 'row-1',
+      is_derived: true,
+      editable: false,
     });
 
     const staging = useDutiableStaging(ref([source, derived]));
@@ -124,8 +127,11 @@ describe('useDutiableStaging', () => {
     rows.value = [
       makeRow({ start_date: '2024-07-18', end_date: '2025-07-17', derived_ids: ['row-2'] }),
       makeRow({
-        id: 'row-2', via_dutiable_id: 'row-1', is_derived: true,
-        start_date: '2024-07-18', end_date: '2025-07-17',
+        id: 'row-2',
+        via_dutiable_id: 'row-1',
+        is_derived: true,
+        start_date: '2024-07-18',
+        end_date: '2025-07-17',
       }),
     ];
     await nextTick();

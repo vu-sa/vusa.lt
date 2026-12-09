@@ -59,6 +59,8 @@ declare global {
       student_position?: Array<unknown> | null
       is_private: boolean
       public_title?: Array<unknown> | null
+      template?: string | null
+      template_data?: string | null
       // mutators
       translatable_columns_from: Array<unknown>
       translations: unknown
@@ -2331,6 +2333,7 @@ declare global {
       // mutators
       is_completed: unknown
       // relations
+      booking_items?: ReservationResource[]
       resources?: Resource[]
       users?: User[]
       resource_tenants?: Tenant
@@ -2340,6 +2343,7 @@ declare global {
       tasks?: Task[]
       activities_as_subject?: Activity[]
       // counts
+      booking_items_count: number
       resources_count: number
       users_count: number
       comments_count: number
@@ -2347,6 +2351,7 @@ declare global {
       tasks_count: number
       activities_as_subject_count: number
       // exists
+      booking_items_exists: boolean
       resources_exists: boolean
       users_exists: boolean
       comments_exists: boolean

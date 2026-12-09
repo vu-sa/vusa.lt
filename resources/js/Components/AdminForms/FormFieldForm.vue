@@ -1,12 +1,12 @@
 <template>
   <SheetForm
+    v-model:locale="locale"
     :open
     :title="$t('forms.sections.form_field')"
     :save-label="$t('Pateikti')"
     :dirty="model.isDirty"
     required-note
     initial-focus="form-field-label"
-    v-model:locale="locale"
     :available-locales="['lt', 'en']"
     :missing-locale-counts
     @update:open="emit('update:open', $event)"
@@ -123,7 +123,7 @@ const emit = defineEmits<{
   'update:open': [value: boolean];
 }>();
 
-type Translation = { lt: string; en: string };
+interface Translation { lt: string; en: string }
 interface FieldDraft {
   type: string | null;
   subtype: string | null;

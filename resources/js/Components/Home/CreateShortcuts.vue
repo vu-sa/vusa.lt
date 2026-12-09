@@ -107,9 +107,9 @@ interface Shortcut {
   leading: boolean;
 }
 
-type ShortcutRow
-  = | { kind: 'single'; id: string; shortcut: Shortcut }
-    | { kind: 'split'; id: string; items: [Shortcut, Shortcut] };
+type ShortcutRow =
+  | { kind: 'single'; id: string; shortcut: Shortcut }
+  | { kind: 'split'; id: string; items: [Shortcut, Shortcut] };
 
 type WorkspaceCreateAction = AdminWorkspace['createActions'][number];
 

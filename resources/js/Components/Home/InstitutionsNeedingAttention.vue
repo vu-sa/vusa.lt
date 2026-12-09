@@ -74,7 +74,6 @@ function ask(): void {
 const sectionTitle = computed(() => props.title ?? $t('Tavo institucijos'));
 
 const visibleInstitutions = computed(() =>
-  props.limit === undefined ? props.institutions : props.institutions.slice(0, props.limit),
-);
+  props.limit === undefined ? props.institutions : props.institutions.slice(0, props.limit));
 
 </script>

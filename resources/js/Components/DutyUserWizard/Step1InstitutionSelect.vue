@@ -418,8 +418,7 @@ const filterBySearch = (institutions: App.Entities.Institution[]) => {
   const query = searchQuery.value.toLowerCase();
   return institutions.filter(i =>
     i.name?.toString().toLowerCase().includes(query)
-    || i.short_name?.toString().toLowerCase().includes(query),
-  );
+    || i.short_name?.toString().toLowerCase().includes(query));
 };
 
 const filteredAttentionInstitutions = computed(() => filterBySearch(institutionsNeedingAttention.value));
@@ -427,8 +426,7 @@ const filteredOtherInstitutions = computed(() => filterBySearch(otherInstitution
 
 const hasResults = computed(() =>
   filteredAttentionInstitutions.value.length > 0
-  || filteredOtherInstitutions.value.length > 0,
-);
+  || filteredOtherInstitutions.value.length > 0);
 
 const selectInstitution = (institution: App.Entities.Institution) => {
   wizard.setInstitution(institution);

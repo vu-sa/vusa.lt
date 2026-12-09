@@ -209,8 +209,10 @@ const source = useDatabaseCollectionSource<Duty>({
     { value: '1', label: $t(operatingStatuses.active.label) },
     { value: '0', label: $t(operatingStatuses.inactive.label) },
   ] }, { field: 'data_quality', label: $t('Duomenų kokybė'), single: true, values: [
-    { value: 'vacant', label: $t('Neužimtos') }, { value: 'missing_en_name', label: $t('Trūksta EN pavadinimo') },
-    { value: 'missing_lt_name', label: $t('Trūksta LT pavadinimo') }, { value: 'duplicate_holders', label: $t('Pasikartojantys nariai') },
+    { value: 'vacant', label: $t('Neužimtos') },
+    { value: 'missing_en_name', label: $t('Trūksta EN pavadinimo') },
+    { value: 'missing_lt_name', label: $t('Trūksta LT pavadinimo') },
+    { value: 'duplicate_holders', label: $t('Pasikartojantys nariai') },
     // Only live duties are compared, so the trash has none to show.
     ...(isDeleted.value ? [] : [{ value: 'possible_duplicates', label: $t('forms.duty_duplicate.filter') }]),
   ] }, {
@@ -263,7 +265,9 @@ const isFiltered = computed(() => source.query.value.trim() !== '' || source.act
 const quickFilters = computed<CollectionQuickFilter[]>(() => [
   { id: 'vacant', label: $t('Neužimtos'), active: source.filters.value.data_quality === 'vacant' },
   {
-    id: 'untyped', label: $t('Be tipo'), active: source.filters.value.duty_type_id === 'none',
+    id: 'untyped',
+    label: $t('Be tipo'),
+    active: source.filters.value.duty_type_id === 'none',
     spotlight: {
       id: 'duty-type-filter-v1',
       title: $t('forms.duty_type_filter.label'),
@@ -271,7 +275,9 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => [
     },
   },
   {
-    id: 'history', label: $t('Su istorija'), active: source.filters.value.history === 'any',
+    id: 'history',
+    label: $t('Su istorija'),
+    active: source.filters.value.history === 'any',
     spotlight: {
       id: 'duty-history-filter-v1',
       title: $t('Su istorija'),

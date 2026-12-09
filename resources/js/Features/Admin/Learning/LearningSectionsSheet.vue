@@ -1,13 +1,13 @@
 <template>
   <SheetForm
     v-model:open="open"
+    v-model:locale="editLocale"
     :title="$t('learning_library.section_manager.title')"
     :description="sheetDescription"
     :dirty="(view === 'edit' && form.isDirty) || (view === 'reorder' && orderChanged)"
     :processing="form.processing || saving"
     :disabled
     :save-label="view === 'reorder' ? $t('Išsaugoti tvarką') : undefined"
-    v-model:locale="editLocale"
     :available-locales="view === 'edit' ? ['lt', 'en'] : []"
     :missing-locale-counts="{ en: missingEnglish ? 1 : 0 }"
     :locale-note="editLocale === 'en' ? $t('learning_library.section_manager.editing_english') : undefined"

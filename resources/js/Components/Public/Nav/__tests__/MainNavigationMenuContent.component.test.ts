@@ -98,7 +98,11 @@ describe('MainNavigationMenuContent.vue', () => {
 
   it('renders an image as a leading thumbnail when image_render is "thumbnail"', () => {
     const wrapper = mountItem(makeItem([[{
-      name: 'Naujiena', url: '/n', type: 'block-link', image: '/thumb.jpg', image_render: 'thumbnail',
+      name: 'Naujiena',
+      url: '/n',
+      type: 'block-link',
+      image: '/thumb.jpg',
+      image_render: 'thumbnail',
     }]]));
 
     const img = wrapper.find('img');
@@ -109,8 +113,13 @@ describe('MainNavigationMenuContent.vue', () => {
 
   it('applies the overlay, blur and gradient classes for an image card', () => {
     const wrapper = mountItem(makeItem([[{
-      name: 'Hero', url: '/h', type: 'full-height-background-link', image: '/hero.jpg',
-      image_overlay: 'heavy', image_blur: 4, image_gradient: 'full',
+      name: 'Hero',
+      url: '/h',
+      type: 'full-height-background-link',
+      image: '/hero.jpg',
+      image_overlay: 'heavy',
+      image_blur: 4,
+      image_gradient: 'full',
     }]]));
 
     const img = wrapper.find('img');
@@ -123,7 +132,11 @@ describe('MainNavigationMenuContent.vue', () => {
 
   it('applies image_focal as an inline object-position style', () => {
     const wrapper = mountItem(makeItem([[{
-      name: 'Hero', url: '/h', type: 'block-link', image: '/hero.jpg', image_focal: '20% 80%',
+      name: 'Hero',
+      url: '/h',
+      type: 'block-link',
+      image: '/hero.jpg',
+      image_focal: '20% 80%',
     }]]));
 
     const img = wrapper.find('img');
@@ -147,7 +160,11 @@ describe('MainNavigationMenuContent.vue', () => {
 
   it('passes badge_variant straight through to the Badge component', () => {
     const wrapper = mountItem(makeItem([[{
-      name: 'Nauja', url: '/n', type: 'link', small_text: 'NAUJA', badge_variant: 'emerald',
+      name: 'Nauja',
+      url: '/n',
+      type: 'link',
+      small_text: 'NAUJA',
+      badge_variant: 'emerald',
     }]]));
 
     expect(wrapper.text()).toContain('NAUJA');

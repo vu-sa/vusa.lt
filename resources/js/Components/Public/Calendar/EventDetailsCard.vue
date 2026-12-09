@@ -180,8 +180,7 @@ const dateSpan = computed(() =>
   formatEventDateSpan(props.event.date, props.event.end_date, {
     allDay: props.event.is_all_day,
     locale: locale.value,
-  }),
-);
+  }));
 
 const googleMapsUrl = computed(
   () => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.value)}`,
@@ -190,6 +189,5 @@ const googleMapsUrl = computed(
 const hasActions = computed(() =>
   Boolean(effectiveRegistrationUrl.value && !isPast.value)
   || Boolean(props.googleLink && !isPast.value)
-  || Boolean(props.event.facebook_url),
-);
+  || Boolean(props.event.facebook_url));
 </script>

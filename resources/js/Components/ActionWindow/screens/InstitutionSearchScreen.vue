@@ -117,12 +117,10 @@ const controller = useAdminCollectionSearch({
 });
 
 const hits = computed<NormalizedSearchHit[]>(() =>
-  controller.results.value.map(doc => normalizeHit('institutions', doc)),
-);
+  controller.results.value.map(doc => normalizeHit('institutions', doc)));
 
 const emptyTitle = computed(() =>
-  controller.error.value ? $t('action_window.common.error') : $t('action_window.institution.empty'),
-);
+  controller.error.value ? $t('action_window.common.error') : $t('action_window.institution.empty'));
 
 const pick = (hit: NormalizedSearchHit) => {
   // Governance scope is not in the search document, so `isInternal` is known only when the

@@ -11,7 +11,18 @@ const preferences = useAccessibilityPreferences();
 let wrapper: ReturnType<typeof mount>;
 
 const node = (id: string, title: string, degree: number, sectionId: string | null = 's1'): WikiGraphNode => ({
-  id, title, degree, sectionId, kind: KnowledgeItemKind.Term, abbreviation: '', summary: `${title} summary`, summaryHtml: '', url: `/mano/knowledge/items/${id}`, thumbnailUrl: null, countsInProgress: true, updatedAt: null,
+  id,
+  title,
+  degree,
+  sectionId,
+  kind: KnowledgeItemKind.Term,
+  abbreviation: '',
+  summary: `${title} summary`,
+  summaryHtml: '',
+  url: `/mano/knowledge/items/${id}`,
+  thumbnailUrl: null,
+  countsInProgress: true,
+  updatedAt: null,
 });
 
 const graph: WikiGraphPayload = {

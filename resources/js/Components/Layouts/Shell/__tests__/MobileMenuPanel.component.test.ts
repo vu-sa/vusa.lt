@@ -43,7 +43,9 @@ describe('MobileMenuPanel', () => {
     const links = wrapper.findAll('[data-slot="mobile-menu-section-child"]');
 
     expect(links.map(link => link.text())).toEqual([
-      'shell.section_children.kelias.path', 'shell.section_children.kelias.reps', 'shell.section_children.kelias.library',
+      'shell.section_children.kelias.path',
+      'shell.section_children.kelias.reps',
+      'shell.section_children.kelias.library',
     ]);
     expect(links[1]!.attributes('href')).toBe('/mocked-route/learningPath.reps');
     expect(links.map(link => link.attributes('aria-current'))).toEqual([undefined, 'page', undefined]);

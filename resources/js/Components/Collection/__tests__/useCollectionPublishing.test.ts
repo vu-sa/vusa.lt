@@ -10,8 +10,10 @@ it('blocks overlapping writes and deletions while other rows remain usable', () 
   const undo = vi.fn();
   const source = { patchItems: vi.fn(() => undo), hideItems: vi.fn(() => undo), refresh: vi.fn() };
   const publishing = useCollectionPublishing({
-    routePrefix: 'news', source: source as unknown as CollectionSource<{ id: number; published: boolean }>,
-    isPublished: item => item.published, patchFor: published => ({ published }),
+    routePrefix: 'news',
+    source: source as unknown as CollectionSource<{ id: number; published: boolean }>,
+    isPublished: item => item.published,
+    patchFor: published => ({ published }),
   });
   publishing.setPublished(['1'], true);
   publishing.setPublished(['1', '2'], false);

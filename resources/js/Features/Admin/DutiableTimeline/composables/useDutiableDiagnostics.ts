@@ -197,12 +197,20 @@ export function useDutiableDiagnostics(
 
         if (earlierEnd === null || earlierEnd > laterStart) {
           result.push({
-            code: 'overlap', severity: 'error', row_ids: [earlier.id, later.id], duty_id: earlier.duty_id, detail,
+            code: 'overlap',
+            severity: 'error',
+            row_ids: [earlier.id, later.id],
+            duty_id: earlier.duty_id,
+            detail,
           });
         }
         else if (earlierEnd === laterStart) {
           result.push({
-            code: 'boundary_shared', severity: 'warning', row_ids: [earlier.id, later.id], duty_id: earlier.duty_id, detail,
+            code: 'boundary_shared',
+            severity: 'warning',
+            row_ids: [earlier.id, later.id],
+            duty_id: earlier.duty_id,
+            detail,
           });
         }
       }

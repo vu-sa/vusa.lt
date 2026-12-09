@@ -86,7 +86,8 @@ describe('DutiableTimelineSelectionPanel', () => {
     await input.trigger('change');
 
     expect(wrapper.emitted('stage')?.[0]).toEqual([
-      'row-1', { start_date: '2025-07-01', end_date: '2026-05-17' },
+      'row-1',
+      { start_date: '2025-07-01', end_date: '2026-05-17' },
     ]);
   });
 
@@ -108,7 +109,8 @@ describe('DutiableTimelineSelectionPanel', () => {
     await input.trigger('change');
 
     expect(wrapper.emitted('stage')?.[0]).toEqual([
-      'row-1', { start_date: '2025-05-18', end_date: null },
+      'row-1',
+      { start_date: '2025-05-18', end_date: null },
     ]);
   });
 
@@ -231,18 +233,7 @@ describe('DutiableTimelineSelectionPanel extras', () => {
 function mountReview(entry: ParsedRow) {
   return mount(DutiableTimelineSelectionPanel, {
     props: { row: entry, cadences: [cadence], staged: new Map(), selectedRows: [entry] },
-    global: { stubs: { ...commonStubs, Popover: true,
-      SpotlightPopover: { template: '<div><slot /></div>' },
-      AlertDialog: { template: '<div><slot /></div>' },
-      AlertDialogTrigger: { template: '<div><slot /></div>' },
-      AlertDialogContent: { template: '<div><slot /></div>' },
-      AlertDialogHeader: { template: '<div><slot /></div>' },
-      AlertDialogTitle: { template: '<div><slot /></div>' },
-      AlertDialogDescription: { template: '<div><slot /></div>' },
-      AlertDialogFooter: { template: '<div><slot /></div>' },
-      AlertDialogCancel: { template: '<div><slot /></div>' },
-      AlertDialogAction: { template: '<button><slot /></button>' },
-    } },
+    global: { stubs: { ...commonStubs, Popover: true, SpotlightPopover: { template: '<div><slot /></div>' }, AlertDialog: { template: '<div><slot /></div>' }, AlertDialogTrigger: { template: '<div><slot /></div>' }, AlertDialogContent: { template: '<div><slot /></div>' }, AlertDialogHeader: { template: '<div><slot /></div>' }, AlertDialogTitle: { template: '<div><slot /></div>' }, AlertDialogDescription: { template: '<div><slot /></div>' }, AlertDialogFooter: { template: '<div><slot /></div>' }, AlertDialogCancel: { template: '<div><slot /></div>' }, AlertDialogAction: { template: '<button><slot /></button>' } } },
   });
 }
 
@@ -291,7 +282,10 @@ it('confirms detach through the review route and emits reviewed on success witho
   await wrapper.findAll('button').find(button => button.text() === 'dutiables.timeline.review.confirm')!.trigger('click');
 
   expect(router.post).toHaveBeenCalledExactlyOnceWith(route('dutiables.reviewExOfficio', row.id), {
-    decision: 'detach', source_id: null, acknowledge: true, acknowledge_access_change: false,
+    decision: 'detach',
+    source_id: null,
+    acknowledge: true,
+    acknowledge_access_change: false,
   }, expect.objectContaining({ preserveScroll: true, onSuccess: expect.any(Function) }));
   expect(globalProgress.value).toEqual(spotlightBefore);
   expect(wrapper.emitted('reviewed')).toBeUndefined();

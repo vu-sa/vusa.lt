@@ -161,7 +161,7 @@ class AtstovavimasDashboardController extends AdminController
         $actor = $request->user();
         abort_if(app(AtstovavimasSettings::class)->getVisibleTenantIds($actor)->isEmpty(), 403);
 
-        return (new TenantStatisticsExport($actor, $request->validated('tenant_ids') ?? [], ...$request->period(), typeIds: $request->typeIds()))->download();
+        return new TenantStatisticsExport($actor, $request->validated('tenant_ids') ?? [], ...$request->period(), typeIds: $request->typeIds())->download();
     }
 
     /**

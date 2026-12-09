@@ -289,7 +289,7 @@ it('starts a new language version blank and copies the source only on request', 
     $page->click('button:has-text("Sukurti versiją kita kalba")');
     waitForInertiaRender($page, '[data-testid=translation-pane-en] .tiptap[contenteditable=true]');
     $input = $page->page()->locator('[data-testid=translation-pane-en] input[data-slot=input]');
-    expect($input->inputValue())->toBe('')
+    expect($input->inputValue())->toBeEmpty()
         ->and($page->script('document.querySelector("[data-testid=translation-pane-en] [role=alert]") === null'))->toBeTrue()
         ->and($page->script('document.querySelectorAll("[data-testid=translation-pane-en] [data-rc-block-key]").length'))->toBe(1);
     $page->click('[data-testid=translation-copy] button');

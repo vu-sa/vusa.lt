@@ -69,8 +69,7 @@ const selectedTime = computed(() => {
 });
 
 const usualTime = computed(() =>
-  institutions.value.find(institution => institution.id === draft.institution?.id)?.meeting_pattern?.time ?? null,
-);
+  institutions.value.find(institution => institution.id === draft.institution?.id)?.meeting_pattern?.time ?? null);
 
 /** The body's own usual hour leads, then the common ones it does not already cover. */
 const options = computed(() => {

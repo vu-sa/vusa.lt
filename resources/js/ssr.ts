@@ -17,7 +17,9 @@ process.env.TZ = VILNIUS_TIMEZONE;
 
 const pages = import.meta.glob<{ default: DefineComponent }>('./Pages/Public/{HomePage,ContentPage,NewsPage}.vue');
 const translations = import.meta.glob<{ default: Record<string, string> }>([
-  '../../lang/lt.json', '../../lang/en.json', '../../lang/php_public_*.json',
+  '../../lang/lt.json',
+  '../../lang/en.json',
+  '../../lang/php_public_*.json',
 ], { eager: true });
 
 // Mirrors Laravel's `inertia.ssr.timeout`: past it, Laravel has already fallen back to client rendering.

@@ -205,8 +205,7 @@ export function useActionWindowCatalog() {
           }];
         }),
       }))
-      .filter(persona => persona.actions.some(action => !action.companion)),
-  );
+      .filter(persona => persona.actions.some(action => !action.companion)));
 
   const hasAnyAction = computed(() => personas.value.length > 0);
 

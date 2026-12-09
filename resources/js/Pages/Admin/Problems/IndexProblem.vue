@@ -211,8 +211,7 @@ const localizedTitle = (item: App.Entities.Problem): string => {
 };
 
 const myTenantIds = computed<number[]>(() =>
-  (usePage().props.auth?.user?.tenants ?? []).map(tenant => tenant.id),
-);
+  (usePage().props.auth?.user?.tenants ?? []).map(tenant => tenant.id));
 
 const userId = computed(() => usePage().props.auth?.user?.id);
 

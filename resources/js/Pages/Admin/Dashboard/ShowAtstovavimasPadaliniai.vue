@@ -388,8 +388,7 @@ const tenantInstitutionHasPublicMeetings = computed(() => {
 });
 
 const tenantInstitutionPeriodicity = computed(() =>
-  ganttData.getInstitutionPeriodicity(ganttData.tenantInstitutions.value as unknown as AtstovavimasInstitution[]),
-);
+  ganttData.getInstitutionPeriodicity(ganttData.tenantInstitutions.value as unknown as AtstovavimasInstitution[]));
 
 const checkInInstitutionName = computed(() => {
   const institutionId = actions.showCreateCheckIn.value?.institutionId;

@@ -37,7 +37,8 @@ describe('problem collection guidance', () => {
       props: {
         data: [],
         meta: { total: 0, current_page: 1, per_page: 50, last_page: 1, from: 0, to: 0 },
-        categories: [], institutions: [],
+        categories: [],
+        institutions: [],
       },
       global: { stubs: { ...commonStubs, CollectionPage: collection } },
     });
@@ -61,7 +62,8 @@ describe('problem collection guidance', () => {
       props: {
         data: [],
         meta: { total: 0, current_page: 1, per_page: 50, last_page: 1, from: 0, to: 0 },
-        categories: [], institutions: [],
+        categories: [],
+        institutions: [],
       },
       global: { stubs: { ...commonStubs, CollectionPage: collection } },
     });

@@ -30,7 +30,8 @@ describe('AddAgendaItemsSheet', () => {
     await wrapper.findAll('button').find(button => button.text().includes('VU Senatas'))!.trigger('click');
     await wrapper.find('form').trigger('submit');
     expect(router.post).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
-      agendaItemTitles: ['Vidaus klausimas', 'Viešas klausimas'], privateFlags: [true, false],
+      agendaItemTitles: ['Vidaus klausimas', 'Viešas klausimas'],
+      privateFlags: [true, false],
     }), expect.anything());
   });
 

@@ -237,8 +237,7 @@ export function usePageBreadcrumbs(
 
     const hasHome = items.some(item =>
       item.href === getHomeBreadcrumb().href
-      || item.label === $t('Pradinis'),
-    );
+      || item.label === $t('Pradinis'));
 
     set((includeHome && !hasHome) ? [getHomeBreadcrumb(), ...items] : items, placement);
   }

@@ -43,8 +43,7 @@ describe('SearchClientFactory', () => {
         SearchClientFactory.createTypesenseClient({
           apiKey: 'test-key',
           nodes: [],
-        }),
-      ).toThrow('No Typesense nodes configured');
+        })).toThrow('No Typesense nodes configured');
     });
   });
 

@@ -109,8 +109,7 @@ const delegatedProps = computed(() => {
 const forwarded = useForwardPropsEmits(delegatedProps, emits);
 
 const monthNames = computed(() => Array.from({ length: 12 }, (_, month) =>
-  new Intl.DateTimeFormat(props.locale ?? 'lt-LT', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2020, month, 1))),
-));
+  new Intl.DateTimeFormat(props.locale ?? 'lt-LT', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2020, month, 1)))));
 
 // Widened to the shown year, so paging past the range never leaves the year select blank.
 const years = computed(() => {

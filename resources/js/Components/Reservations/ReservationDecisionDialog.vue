@@ -139,9 +139,7 @@ const pivotIds = computed(() => props.targets.flatMap(pivotIdsFor));
 
 const hasUnrejectable = computed(() =>
   props.targets.some(reservation =>
-    (getPrimaryAction(reservation)?.pivotIds.length ?? 0) > getRejectablePivotIds(reservation).length,
-  ),
-);
+    (getPrimaryAction(reservation)?.pivotIds.length ?? 0) > getRejectablePivotIds(reservation).length));
 
 const TRANSITION_LABELS: Partial<Record<ReservationResourceState, string>> = {
   created: 'reservations.bulk.will_approve',
@@ -208,8 +206,7 @@ const title = computed(() => $t(`reservations.bulk.${{
 }[props.decision]}`));
 
 const description = computed(() =>
-  $tChoice('reservations.bulk.affects', pivotIds.value.length, { count: pivotIds.value.length }),
-);
+  $tChoice('reservations.bulk.affects', pivotIds.value.length, { count: pivotIds.value.length }));
 
 const confirmLabel = computed(() => $t(`reservations.actions.${{
   approved: 'approve',

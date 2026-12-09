@@ -30,8 +30,12 @@ export function groupStatusFlows(data: InstitutionStatusHistoryPoint[], from: st
     const bucketStart = timeDay.offset(start, index * interval);
     const bucketEnd = timeDay.offset(bucketStart, interval - 1);
     const bucket = buckets.get(index) ?? {
-      from: format(bucketStart), until: format(bucketEnd > end ? end : bucketEnd),
-      left_attention: 0, entered_attention: 0, meetings_registered: 0, check_ins_registered: 0,
+      from: format(bucketStart),
+      until: format(bucketEnd > end ? end : bucketEnd),
+      left_attention: 0,
+      entered_attention: 0,
+      meetings_registered: 0,
+      check_ins_registered: 0,
     };
     bucket.left_attention += point.left_attention ?? 0;
     bucket.entered_attention += point.entered_attention ?? 0;

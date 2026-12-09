@@ -22,8 +22,10 @@ function render(inPath = true, canUpdate = false) {
     props: { step: step(), inPath, canUpdate, coordinators: [], institutionContacts: [] },
     global: { stubs: {
       ...commonStubs,
-      Sheet: commonStubs.Dialog, SheetContent: commonStubs.DialogContent,
-      SheetHeader: commonStubs.DialogHeader, SheetTitle: commonStubs.DialogTitle,
+      Sheet: commonStubs.Dialog,
+      SheetContent: commonStubs.DialogContent,
+      SheetHeader: commonStubs.DialogHeader,
+      SheetTitle: commonStubs.DialogTitle,
     } },
   });
 }

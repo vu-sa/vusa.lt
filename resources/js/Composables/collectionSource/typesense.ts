@@ -76,8 +76,7 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
           count: value.count,
           isSelected: value.isSelected,
         })),
-      })),
-  );
+      })));
 
   const chips = computed<CollectionChip[]>(() => {
     const result: CollectionChip[] = [];

@@ -323,8 +323,7 @@ const statusOptions = computed<FormSegmentOption<string>[]>(() =>
     label: $t(presentation.label),
     icon: presentation.icon,
     activeClass: statusRoleClasses[presentation.role],
-  })),
-);
+  })));
 
 const onTenantChanged = (tenantId: number | null) => {
   if (tenantId !== form.tenant_id) {
@@ -346,8 +345,7 @@ const categoryOptions = computed(() =>
     label: category.name as string,
     value: category.id,
     description: category.description as string | null,
-  })),
-);
+  })));
 
 const selectedCategories = computed({
   get: () =>

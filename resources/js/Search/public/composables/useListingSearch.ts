@@ -53,8 +53,7 @@ export function useListingSearch<TDocument, TItem>(options: ListingSearchOptions
   const page = usePage();
   const locale = computed(() => page.props.app?.locale || 'lt');
   const search = computed(() =>
-    SearchClientFactory.resolvePublicSearch<TDocument>(page.props.typesenseConfig, options.collection, locale.value),
-  );
+    SearchClientFactory.resolvePublicSearch<TDocument>(page.props.typesenseConfig, options.collection, locale.value));
 
   const params = readSearchParams();
   const query = ref(params.get('q') || '');

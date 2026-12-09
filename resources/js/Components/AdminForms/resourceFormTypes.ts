@@ -1,6 +1,6 @@
-export type ResourceMediaEntry
-  = | { id: string | number; name: string; type: string; status: 'finished'; url: string }
-    | { file: File; status: 'pending' };
+export type ResourceMediaEntry =
+  | { id: string | number; name: string; type: string; status: 'finished'; url: string }
+  | { file: File; status: 'pending' };
 
 export type ResourceCreationTemplate = Omit<
   App.Entities.Resource,

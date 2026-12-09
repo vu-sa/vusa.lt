@@ -75,7 +75,7 @@ it.each([0.02, 0.2])('follows a tree turning %s units a frame without sticking o
       hung = [{ ...hung[0]!, anchor: { x: hung[0]!.anchor.x + speed, y: 100 } }];
       wake();
       vi.advanceTimersToNextFrame();
-      const x = top('turning')!.x;
+      const { x } = (top('turning')!);
       steps.push(x - previous);
       lags.push(hung[0]!.anchor.x - x);
       previous = x;

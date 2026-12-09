@@ -248,7 +248,10 @@ const heading = computed(() => props.request.institution?.name ?? $t('activity_r
 const people = computed(() => props.recipients ?? [requestPerson(props.request)]);
 const sender = computed(() => requestSender(props.request));
 const period = computed(() => formatRequestPeriod(
-  props.request.period_start, props.request.period_end, locale.value, $t('activity_requests.legacy_period'),
+  props.request.period_start,
+  props.request.period_end,
+  locale.value,
+  $t('activity_requests.legacy_period'),
 ));
 const deadline = computed(() => requestDeadline(props.request));
 const hasAnswerAction = computed(() => props.request.status === 'pending' && Boolean(props.request.answer_url));
@@ -292,8 +295,11 @@ const results = computed(() => {
       const email = isEmailMeeting(meeting);
       const date = meeting.start_time && !email ? formatDateTime(meeting.start_time) : formatDate(meeting.date);
       return {
-        key: `meeting-${meeting.id}`, date: meeting.date, time: meeting.start_time ?? '',
-        icon: CalendarDays, url: meeting.url,
+        key: `meeting-${meeting.id}`,
+        date: meeting.date,
+        time: meeting.start_time ?? '',
+        icon: CalendarDays,
+        url: meeting.url,
         label: $t(email ? 'activity_requests.history.email_decision' : 'activity_requests.history.meeting', { date }),
       };
     }),
@@ -301,7 +307,11 @@ const results = computed(() => {
       const reportsNoMeeting = props.request.answer === 'not_met' || props.request.resolution_source === 'check_in';
       return !reportsNoMeeting || checkIn.start !== period_start || checkIn.end !== period_end;
     }).map(checkIn => ({
-      key: `check-in-${checkIn.id}`, date: checkIn.start, time: '', icon: CalendarX, url: null,
+      key: `check-in-${checkIn.id}`,
+      date: checkIn.start,
+      time: '',
+      icon: CalendarX,
+      url: null,
       label: checkIn.start === period_start && checkIn.end === period_end
         ? $t('activity_requests.history.check_in_requested_period')
         : $t('activity_requests.history.check_in_period', {

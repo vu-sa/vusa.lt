@@ -33,8 +33,8 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property string|null $completed_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
- * @property-read Collection<int, ReservationResource> $bookingItems
  * @property-read Collection<int, Activity> $activitiesAsSubject
+ * @property-read Collection<int, ReservationResource> $bookingItems
  * @property-read Collection<int, Comment> $comments
  * @property-read mixed $is_completed
  * @property-read Collection<int, Tenant> $reserverTenants

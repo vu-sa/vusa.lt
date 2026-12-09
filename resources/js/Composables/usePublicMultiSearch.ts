@@ -23,13 +23,13 @@ import { createSearchReporter } from '@/Search/core/searchReporter';
 
 import type { PageProps } from '@/Types/index';
 
-export type SearchCollectionId
-  = | 'institutions'
-    | 'meetings'
-    | 'documents'
-    | 'news'
-    | 'pages'
-    | 'calendar';
+export type SearchCollectionId =
+  | 'institutions'
+  | 'meetings'
+  | 'documents'
+  | 'news'
+  | 'pages'
+  | 'calendar';
 
 export interface SectionState {
   /** Raw Typesense documents (consumed directly by the `*Results.vue` wrappers). */
@@ -445,12 +445,10 @@ export const usePublicMultiSearch = (options: { perPage?: number; filteredPerPag
           return scoreDiff;
         }
         return PRIORITY.indexOf(a) - PRIORITY.indexOf(b);
-      }),
-  );
+      }));
 
   const totalResultCount = computed(() =>
-    ALL_IDS.reduce((sum, id) => (isVisible(id) ? sum + sections[id].totalHits : sum), 0),
-  );
+    ALL_IDS.reduce((sum, id) => (isVisible(id) ? sum + sections[id].totalHits : sum), 0));
 
   const hasAnyResults = computed(() => orderedSections.value.length > 0);
 

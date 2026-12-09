@@ -233,8 +233,7 @@ const localized = (value: unknown): string => {
 const title = computed(() => localized(props.contentType.title));
 const description = computed(() => localized(props.contentType.description));
 const filteredModelOptions = computed(() => (props.modelOptions ?? []).filter(model =>
-  localized(model.name ?? model.title).toLocaleLowerCase().includes(modelSearch.value.toLocaleLowerCase()),
-));
+  localized(model.name ?? model.title).toLocaleLowerCase().includes(modelSearch.value.toLocaleLowerCase())));
 function toggleModel(id: string, checked: boolean): void {
   modelIds.value = checked ? [...new Set([...modelIds.value, id])] : modelIds.value.filter(value => value !== id);
 }

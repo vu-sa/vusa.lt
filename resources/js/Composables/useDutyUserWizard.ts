@@ -96,7 +96,7 @@ export interface DutyHolderFacts {
   exOfficioOnly: boolean;
 }
 
-type HolderPivot = { start_date?: string | null; via_dutiable_id?: string | null; tenant_id?: number | string | null };
+interface HolderPivot { start_date?: string | null; via_dutiable_id?: string | null; tenant_id?: number | string | null }
 
 export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   const state = reactive<DutyUserWizardState>({
@@ -127,12 +127,11 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   const cadences = ref<DutyCadenceDates[]>([]);
   const quota = computed(() => options.assignmentQuotas?.find(item => item.duty_id === state.duty?.id));
   const holderRows = computed(() => (state.duty?.current_or_upcoming_users ?? []).filter(user =>
-    !quota.value || Number((user as { pivot?: HolderPivot }).pivot?.tenant_id) === quota.value.tenant_id,
-  ));
+    !quota.value || Number((user as { pivot?: HolderPivot }).pivot?.tenant_id) === quota.value.tenant_id));
   const holderFacts = computed(() => {
     const facts = new Map<string, DutyHolderFacts>();
     for (const row of holderRows.value) {
-      const pivot = (row as { pivot?: HolderPivot }).pivot;
+      const { pivot } = row as { pivot?: HolderPivot };
       const start = pivot?.start_date?.slice(0, 10) ?? null;
       const known = facts.get(row.id);
       facts.set(row.id, {

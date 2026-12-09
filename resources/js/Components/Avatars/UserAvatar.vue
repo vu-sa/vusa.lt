@@ -59,8 +59,7 @@ const containerClass = computed(() => props.class || '');
 const focalPointStyle = computed(() =>
   props.user?.profile_photo_focal_point
     ? { objectPosition: props.user.profile_photo_focal_point }
-    : undefined,
-);
+    : undefined);
 
 // Support both pixel values (backward compat) and size variant names
 const avatarSize = computed<AvatarSize>(() => {

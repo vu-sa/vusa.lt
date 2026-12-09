@@ -87,9 +87,14 @@ describe('IndexInstitution following', () => {
   it.each(['lt', 'en'])('renders institution names and types in %s in rows and table cells', (locale) => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale } }));
     typesense.rows = [{
-      id: 'i1', name_lt: 'Taryba', name_en: 'Council', tenant_id: 1,
-      tenant_shortname: 'VU SA MIF', type_titles: ['Komitetas'],
-      type_titles_lt: ['Komitetas'], type_titles_en: ['Committee'],
+      id: 'i1',
+      name_lt: 'Taryba',
+      name_en: 'Council',
+      tenant_id: 1,
+      tenant_shortname: 'VU SA MIF',
+      type_titles: ['Komitetas'],
+      type_titles_lt: ['Komitetas'],
+      type_titles_en: ['Committee'],
     }];
     const wrapper = mountPage([]);
 

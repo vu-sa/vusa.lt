@@ -222,7 +222,10 @@ const props = withDefaults(defineProps<{
   step: null,
   audienceTypes: () => Object.values(LearningAudienceType).filter(type => type !== LearningAudienceType.Purpose),
   canTargetEverywhere: false,
-  tenants: () => [], institutionTypes: () => [], dutyTypes: () => [], responsibilities: () => [],
+  tenants: () => [],
+  institutionTypes: () => [],
+  dutyTypes: () => [],
+  responsibilities: () => [],
   canDelete: false,
 });
 
@@ -244,12 +247,19 @@ const form = useForm<LearningStepFormState>({
 });
 
 const fieldIds: Record<string, string> = {
-  'title': 'step-title', 'title.lt': 'step-title', 'title.en': 'step-title',
-  'description': 'step-description', 'description.lt': 'step-description', 'description.en': 'step-description',
+  'title': 'step-title',
+  'title.lt': 'step-title',
+  'title.en': 'step-title',
+  'description': 'step-description',
+  'description.lt': 'step-description',
+  'description.en': 'step-description',
   'kind': 'step-kind',
-  'action_label.lt': 'step-action-label', 'action_label.en': 'step-action-label',
-  'action_url.lt': 'step-action-url', 'action_url.en': 'step-action-url',
-  'audiences': 'step-audiences', 'order': 'step-order',
+  'action_label.lt': 'step-action-label',
+  'action_label.en': 'step-action-label',
+  'action_url.lt': 'step-action-url',
+  'action_url.en': 'step-action-url',
+  'audiences': 'step-audiences',
+  'order': 'step-order',
 };
 
 const missingLocaleCounts = computed<Record<LocaleKey, number>>(() => {

@@ -171,7 +171,11 @@ const sections = computed<SuggestionSection[]>(() => {
 
     if (!FOLDED_CODES.has(code)) {
       result.push({
-        key: entry.key, code, severity: entry.finding.severity, folded: false, entries: [entry],
+        key: entry.key,
+        code,
+        severity: entry.finding.severity,
+        folded: false,
+        entries: [entry],
       });
 
       continue;
@@ -186,7 +190,11 @@ const sections = computed<SuggestionSection[]>(() => {
     }
 
     const created: SuggestionSection = {
-      key: code, code, severity: entry.finding.severity, folded: true, entries: [entry],
+      key: code,
+      code,
+      severity: entry.finding.severity,
+      folded: true,
+      entries: [entry],
     };
     foldedByCode.set(code, created);
     result.push(created);

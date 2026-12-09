@@ -412,8 +412,16 @@ watch([tabs, currentSection], () => {
 }, { immediate: true });
 
 const optionalProps = [
-  'duties', 'tasks', 'problems', 'management', 'relatedInstitutions',
-  'institutionLinks', 'files', 'activityRequests', 'assignmentTerms', 'assignmentPicker',
+  'duties',
+  'tasks',
+  'problems',
+  'management',
+  'relatedInstitutions',
+  'institutionLinks',
+  'files',
+  'activityRequests',
+  'assignmentTerms',
+  'assignmentPicker',
 ] as const;
 
 useOptionalPanelProps({ keys: optionalProps, isLoaded: key => props[key] !== undefined });

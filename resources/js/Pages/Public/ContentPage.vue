@@ -148,8 +148,7 @@ const pageTitleClass = computed(() => [
 // The sidebar ToC only applies to the `default` layout, requires at least one anchor,
 // and can be turned off per-page (Advanced Settings in PageForm).
 const hasToc = computed(() =>
-  pageLayout.value === 'default' && props.page.show_table_of_contents !== false && anchorLinks.value.length > 0,
-);
+  pageLayout.value === 'default' && props.page.show_table_of_contents !== false && anchorLinks.value.length > 0);
 
 // An author can hide the page's own title — e.g. when the page opens directly on a
 // hero/section block that already carries one. The whole masthead goes with it.
@@ -186,8 +185,7 @@ usePageBreadcrumbs(() => {
   // If the page has hierarchical ancestors, display the parent trail
   if (props.page.ancestors && props.page.ancestors.length > 0) {
     const ancestorItems = props.page.ancestors.map(ancestor =>
-      BreadcrumbHelpers.createBreadcrumbItem(ancestor.title, ancestor.url),
-    );
+      BreadcrumbHelpers.createBreadcrumbItem(ancestor.title, ancestor.url));
     return BreadcrumbHelpers.publicContent([
       ...ancestorItems,
       BreadcrumbHelpers.createBreadcrumbItem(props.page.title),

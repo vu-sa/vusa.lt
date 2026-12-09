@@ -6,8 +6,13 @@ import MailingListArchive from '@/Features/Admin/MailingLists/MailingListArchive
 it('expands plain-text posts without rendering stored markup or unsafe links', async () => {
   const wrapper = mount(MailingListArchive, {
     props: { messages: [{
-      id: 1, subject: 'Meeting', sender_name: 'Coordinator', sender_email: 'rep@vusa.lt', sent_at: null,
-      body_text: '<img src=x onerror=alert(1)>', url: 'javascript:alert(1)',
+      id: 1,
+      subject: 'Meeting',
+      sender_name: 'Coordinator',
+      sender_email: 'rep@vusa.lt',
+      sent_at: null,
+      body_text: '<img src=x onerror=alert(1)>',
+      url: 'javascript:alert(1)',
       attachments: [{ name: 'notes.pdf', size: 1, url: 'https://konf.vusa.lt/notes.pdf' }],
     }] },
   });

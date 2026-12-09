@@ -20,7 +20,9 @@ function actionsFor(anonymousUrl: string | null, allowed = true): AdminRecordAct
   abilityState.allowed = allowed;
   const wrapper = mount(IndexDocument, {
     props: {
-      importantContentTypes: [], defaultTenantShortnames: [], discovery: null,
+      importantContentTypes: [],
+      defaultTenantShortnames: [],
+      discovery: null,
       abilities: { create: false, update: allowed, updateTenantShortnames: ['MIF'], updateInstitutionIds: [] },
     },
     global: { stubs: {

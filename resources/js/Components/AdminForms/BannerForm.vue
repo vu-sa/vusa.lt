@@ -142,18 +142,15 @@ const form = props.rememberKey
 const fieldIds = ['title', 'link_url', 'is_active', 'image_media'];
 
 const barTitle = computed(() =>
-  isCreate.value ? $t('Naujas baneris') : (props.banner.title?.trim() || $t('Baneris')),
-);
+  isCreate.value ? $t('Naujas baneris') : (props.banner.title?.trim() || $t('Baneris')));
 
 const currentStatusPresentation = computed<StatusPresentation>(() =>
-  form.is_active ? contentStatuses.published : contentStatuses.draft,
-);
+  form.is_active ? contentStatuses.published : contentStatuses.draft);
 
 const statusCallout = computed(() =>
   form.is_active
     ? $t('Aktyvus baneris rodomas viešoje svetainėje.')
-    : $t('Neaktyvus baneris paslėptas nuo lankytojų.'),
-);
+    : $t('Neaktyvus baneris paslėptas nuo lankytojų.'));
 
 defineExpose({
   form,

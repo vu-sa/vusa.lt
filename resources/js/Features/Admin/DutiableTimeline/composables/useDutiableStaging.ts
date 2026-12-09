@@ -98,7 +98,17 @@ export function useDutiableStaging(rows: Ref<ParsedRow[]>) {
   }));
 
   return {
-    staged, drawn, stage, stageMany, revert, revertAll, settle,
-    resolved, editedIds, dirtyCount, isDirty, operations,
+    staged,
+    drawn,
+    stage,
+    stageMany,
+    revert,
+    revertAll,
+    settle,
+    resolved,
+    editedIds,
+    dirtyCount,
+    isDirty,
+    operations,
   };
 }

@@ -12,17 +12,17 @@ import {
   Folder,
 } from '@lucide/vue';
 
-export type FileKind
-  = | 'folder'
-    | 'image'
-    | 'pdf'
-    | 'document'
-    | 'spreadsheet'
-    | 'video'
-    | 'audio'
-    | 'archive'
-    | 'code'
-    | 'other';
+export type FileKind =
+  | 'folder'
+  | 'image'
+  | 'pdf'
+  | 'document'
+  | 'spreadsheet'
+  | 'video'
+  | 'audio'
+  | 'archive'
+  | 'code'
+  | 'other';
 
 /**
  * Extensions the file manager treats as images. Exported because callers also use it to

@@ -12,7 +12,9 @@ vi.mock('@/Components/AdminForms/useDuplicateDutyCheck', () => ({
 }));
 
 const makeDuty = (id: string, name: string, count: number, places: number | null) => ({
-  id, name, places_to_occupy: places,
+  id,
+  name,
+  places_to_occupy: places,
   current_or_upcoming_users: Array.from({ length: count }, (_, i) => ({ id: `${id}-${i}`, name: `Member ${i}` })),
 });
 
@@ -32,7 +34,9 @@ describe('duty wizard reference counts', () => {
     ];
     const wizard = {
       state: reactive({ institution: { id: 'institution', name: 'Institution', duties }, loading: { duties: false } }),
-      setDuty: vi.fn(), nextStep: vi.fn(), loadDutyTypes: vi.fn(),
+      setDuty: vi.fn(),
+      nextStep: vi.fn(),
+      loadDutyTypes: vi.fn(),
     };
     const wrapper = mount(Step2DutySelect, { global: { stubs, provide: { dutyUserWizard: wizard } } });
     const rows = wrapper.findAll('button').filter(button => duties.some(duty => button.text().includes(duty.name)));

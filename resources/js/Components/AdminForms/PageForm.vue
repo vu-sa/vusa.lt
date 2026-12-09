@@ -402,8 +402,7 @@ const pageBaseUrl = computed(() => resolveTenantPublicHost(form.tenant_id as num
 const barTitle = computed(() => (isCreate.value ? $t('Naujas puslapis') : (editor.savedRecord.value.title || $t('Puslapis'))));
 
 const currentStatusPresentation = computed<StatusPresentation>(() =>
-  editor.savedRecord.value.is_active ? contentStatuses.published : contentStatuses.draft,
-);
+  editor.savedRecord.value.is_active ? contentStatuses.published : contentStatuses.draft);
 
 // Construct full page URL using route helper
 const fullPageUrl = computed(() => {
@@ -443,8 +442,7 @@ const hasWideOrFullBlock = computed(() => {
 });
 
 const showTocOverlapWarning = computed(() =>
-  form.layout === 'default' && form.show_table_of_contents && hasWideOrFullBlock.value,
-);
+  form.layout === 'default' && form.show_table_of_contents && hasWideOrFullBlock.value);
 
 // Layout icons as simple SVG representations
 const DefaultLayoutIcon = () => h('svg', { viewBox: '0 0 96 64', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, [

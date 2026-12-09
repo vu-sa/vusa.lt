@@ -303,8 +303,7 @@ const page = usePage();
 const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');
 
 const periodSummary = computed(() =>
-  formatEventDateSpan(props.reservation.start_time, props.reservation.end_time, { locale: locale.value }).primary,
-);
+  formatEventDateSpan(props.reservation.start_time, props.reservation.end_time, { locale: locale.value }).primary);
 
 // --- Unit filter -------------------------------------------------------------------------------
 
@@ -358,8 +357,7 @@ const overdueTarget = computed<ReservationTableRow>(() => ({
 const canResolveOverdue = computed(() => getActionablePivotIds(overdueTarget.value).length > 0);
 
 const overdueActionDecision = computed<ReservationDecision>(() =>
-  getPrimaryAction(overdueTarget.value)?.state === 'lent' ? 'approved' : 'resolved',
-);
+  getPrimaryAction(overdueTarget.value)?.state === 'lent' ? 'approved' : 'resolved');
 
 const overdueActionLabel = computed(() => (overdueActionDecision.value === 'approved'
   ? $t('reservations.actions.mark_returned')

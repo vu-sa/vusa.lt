@@ -81,8 +81,7 @@ const query = ref('');
 
 // A meeting created from a calendar event is announced by it, and only VU SA's own bodies are.
 const institutions = computed(() =>
-  draft.calendarEvent ? ownInstitutions.value.filter(institution => institution.is_internal) : ownInstitutions.value,
-);
+  draft.calendarEvent ? ownInstitutions.value.filter(institution => institution.is_internal) : ownInstitutions.value);
 
 onMounted(load);
 
@@ -91,8 +90,7 @@ const showSearch = computed(() => institutions.value.length > SEARCH_THRESHOLD);
 // Check-ins are always about a body the caller serves in, so the wider search belongs
 // to the meeting flow alone.
 const canSearchAll = computed(() =>
-  current.value.id === 'meeting.institution' && institutionSearch.value.enabled,
-);
+  current.value.id === 'meeting.institution' && institutionSearch.value.enabled);
 
 const visible = computed(() => {
   const needle = query.value.trim().toLowerCase();
@@ -103,11 +101,9 @@ const visible = computed(() => {
 });
 
 const emptyTitle = computed(() =>
-  error.value ? $t('action_window.common.error') : $t('action_window.institution.empty'),
-);
+  error.value ? $t('action_window.common.error') : $t('action_window.institution.empty'));
 const emptyDescription = computed(() =>
-  error.value || institutions.value.length === 0 ? '' : $t('action_window.institution.search'),
-);
+  error.value || institutions.value.length === 0 ? '' : $t('action_window.institution.search'));
 
 const statusStyle = (institution: ActionWindowInstitution) => (
   institution.tracks_periodicity === false

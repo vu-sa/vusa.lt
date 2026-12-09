@@ -155,7 +155,10 @@ watch(key, async (requestedKey) => {
 }, { immediate: true, flush: 'sync' });
 
 const rows = computed<Row[]>(() => (preview.value ?? []).filter(entry => !entry.skip_reason).flatMap(entry => entry.recipients.map(recipient => ({
-  key: `${entry.institution.id}:${recipient.id}`, institution: entry.institution, recipient, activityStatus: entry.activity_status,
+  key: `${entry.institution.id}:${recipient.id}`,
+  institution: entry.institution,
+  recipient,
+  activityStatus: entry.activity_status,
 }))));
 
 /** Groups follow what was picked: institutions with their recipients, or people with their institutions. */
@@ -210,7 +213,9 @@ const submit = () => {
     ...(narrowed ? { recipients: checkedRows.value.map(row => ({ institution_id: row.institution.id, user_id: row.recipient.id })) } : {}),
     note: draft.activityRequest.note || undefined,
   }, {
-    preserveScroll: true, onSuccess: () => close(), onFinish: () => { submitting.value = false; },
+    preserveScroll: true,
+    onSuccess: () => close(),
+    onFinish: () => { submitting.value = false; },
   });
 };
 </script>

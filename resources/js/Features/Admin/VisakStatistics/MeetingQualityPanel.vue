@@ -38,6 +38,7 @@
 <script setup lang="ts">
 import { Clock } from '@lucide/vue';
 import { toRef } from 'vue';
+
 import LollipopRateChart from './LollipopRateChart.vue';
 import StatisticsModeSwitch from './StatisticsModeSwitch.vue';
 import StatisticsPanel from './StatisticsPanel.vue';

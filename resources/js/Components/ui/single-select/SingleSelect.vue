@@ -216,8 +216,7 @@ const filteredOptions = computed(() => {
   }
   const term = searchTerm.value.toLowerCase();
   return props.options.filter(item =>
-    getItemLabel(item).toLowerCase().includes(term),
-  );
+    getItemLabel(item).toLowerCase().includes(term));
 });
 
 const onInputUpdate = (value: string) => {

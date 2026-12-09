@@ -356,15 +356,13 @@ const typeOptions = computed(() =>
   props.types.map(t => ({
     label: resolveName(t.name),
     value: String(t.id),
-  })),
-);
+  })));
 
 const areaOptions = computed(() =>
   props.areas.map(a => ({
     label: resolveName(a.name),
     value: String(a.id),
-  })),
-);
+  })));
 
 const visibilityOptions = computed(() => [
   {
@@ -474,8 +472,7 @@ function triggerFileInput() {
 function handleDrop(event: DragEvent) {
   isDragging.value = false;
   const droppedFiles = Array.from(event.dataTransfer?.files ?? []).filter(file =>
-    ['image/jpeg', 'image/png', 'image/webp'].includes(file.type),
-  );
+    ['image/jpeg', 'image/png', 'image/webp'].includes(file.type));
   if (droppedFiles.length > 0) {
     appendFiles(droppedFiles);
   }

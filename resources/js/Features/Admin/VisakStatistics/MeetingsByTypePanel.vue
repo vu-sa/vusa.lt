@@ -19,6 +19,7 @@
 <script setup lang="ts">
 import { ChartColumn } from '@lucide/vue';
 import { toRef } from 'vue';
+
 import SegmentedBarChart from './SegmentedBarChart.vue';
 import StatisticsPanel from './StatisticsPanel.vue';
 import type { StatisticsMeetings } from './types';

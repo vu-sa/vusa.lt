@@ -87,8 +87,7 @@ export function calculateInactivePeriods(
     if (instMembers.length === 0) continue;
 
     const sortedMembers = [...instMembers].sort((a, b) =>
-      a.start_date.getTime() - b.start_date.getTime(),
-    );
+      a.start_date.getTime() - b.start_date.getTime());
 
     const activePeriods: Array<{ from: Date; until: Date }> = [];
 

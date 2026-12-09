@@ -132,7 +132,12 @@ describe.each(cases.filter(testCase => testCase.domainType))('$prefix delete gat
 
 const publishingCases = cases.filter(testCase => ['news', 'pages', 'calendar', 'banners'].includes(testCase.prefix));
 const publishingItem = {
-  id: '1', title: 'Įrašas', lang: 'lt', draft: true, is_draft: true, is_active: false,
+  id: '1',
+  title: 'Įrašas',
+  lang: 'lt',
+  draft: true,
+  is_draft: true,
+  is_active: false,
 };
 
 function mountPublishingPage(testCase: CollectionCase, view = 'rows') {
@@ -202,12 +207,14 @@ it('marks stopped event types before the name and mutes them without a duplicate
     props: { abilities: { update: true, delete: false, restore: false }, eventTypes: emptyPage },
     global: { stubs: {
       CollectionPage: {
-        name: 'CollectionPage', props: ['columns', 'rowMuted'],
+        name: 'CollectionPage',
+        props: ['columns', 'rowMuted'],
         setup: () => ({ item: inactive }),
         template: '<div><slot name="row" :item="item" :actions="[]" /></div>',
       },
       CollectionRow: { template: '<article><slot /></article>' },
-      EventTypeSheetForm: true, ConfirmDialog: true,
+      EventTypeSheetForm: true,
+      ConfirmDialog: true,
     } },
   });
   const collection = wrapper.findComponent({ name: 'CollectionPage' });

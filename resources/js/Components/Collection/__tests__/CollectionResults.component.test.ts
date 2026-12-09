@@ -65,12 +65,20 @@ describe('CollectionResults', () => {
   it('renders the built-in sticky actions last and leaves pinned data columns in flow', () => {
     const wrapper = mount(CollectionResults, {
       props: {
-        collection: 'sticky-actions', view: 'table', items,
+        collection: 'sticky-actions',
+        view: 'table',
+        items,
         itemKey: (item: { id: string }) => item.id,
         columns: [{ key: 'name', label: 'Pavadinimas', pinned: true }, { key: 'id', label: 'ID' }],
         rowActions: () => [{ key: 'open', label: 'Atidaryti', role: 'open', href: '/mano/resources/a' }],
-        isLoading: false, isLoadingMore: false, hasSearched: true, hasMore: false,
-        error: null, isFiltered: false, selectedKey: null, total: 2,
+        isLoading: false,
+        isLoadingMore: false,
+        hasSearched: true,
+        hasMore: false,
+        error: null,
+        isFiltered: false,
+        selectedKey: null,
+        total: 2,
       } as never,
       slots: { cell: '<template #cell="{ item, column }">{{ item[column.key] }}</template>' },
     });

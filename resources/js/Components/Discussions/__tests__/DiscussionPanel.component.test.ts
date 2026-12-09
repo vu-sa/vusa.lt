@@ -262,7 +262,10 @@ describe('DiscussionPanel', () => {
       makeComment({ id: 'root1', body: '<p>Kada kitas posėdis?</p>', can: { update: true, delete: true, resolve: false }, replies: [reply] }),
     ]));
     mocks.deleteComment.mockResolvedValue(makeComment({
-      id: 'root1', body: '', is_erased: true, user: { id: null, name: null, profile_photo_path: null },
+      id: 'root1',
+      body: '',
+      is_erased: true,
+      user: { id: null, name: null, profile_photo_path: null },
       can: { update: false, delete: false, resolve: false },
       // The destroy endpoint returns the comment alone; its replies stay where they are.
       replies: undefined,

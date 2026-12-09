@@ -273,16 +273,13 @@ const variant = computed<HeroVariant>(() => {
 });
 
 const eventTitle = computed(() =>
-  Array.isArray(props.event.title) ? props.event.title.join(' ') : String(props.event.title ?? ''),
-);
+  Array.isArray(props.event.title) ? props.event.title.join(' ') : String(props.event.title ?? ''));
 
 const dayNumber = computed(() =>
-  props.event.date ? formatDateWith(props.event.date, { day: 'numeric' }, { locale: locale.value }) : '',
-);
+  props.event.date ? formatDateWith(props.event.date, { day: 'numeric' }, { locale: locale.value }) : '');
 
 const monthAbbr = computed(() =>
-  props.event.date ? formatMonthAbbr(props.event.date, { locale: locale.value }) : '',
-);
+  props.event.date ? formatMonthAbbr(props.event.date, { locale: locale.value }) : '');
 
 const tagLabel = computed(() => {
   if (props.event.event_type?.name) return props.event.event_type.name;

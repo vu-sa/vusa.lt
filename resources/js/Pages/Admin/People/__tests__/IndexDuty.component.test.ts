@@ -160,7 +160,8 @@ describe('IndexDuty', () => {
     expect(page.props('columns').map(column => column.key)).not.toContain('status');
     expect(state.sourceOptions.facets).toEqual(expect.arrayContaining([
       expect.objectContaining({ field: 'is_active', label: 'Būsena', values: [
-        expect.objectContaining({ value: '1' }), expect.objectContaining({ value: '0' }),
+        expect.objectContaining({ value: '1' }),
+        expect.objectContaining({ value: '0' }),
       ] }),
     ]));
     expect(wrapper.get('[data-testid="row"]').find('[data-slot="duty-inactive-mark"]').exists()).toBe(true);

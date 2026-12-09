@@ -15,10 +15,15 @@ beforeEach(() => vi.clearAllMocks());
 describe('standalone record creation', () => {
   const cases: [string, Component, string, 'duties.store' | 'institutions.store', Record<string, unknown>][] = [
     ['duty', CreateDuty, 'DutyForm', 'duties.store', {
-      dutyTypes: [], assignableInstitutions: [], roles: [], assignableTenants: [], assignableDuties: [],
+      dutyTypes: [],
+      assignableInstitutions: [],
+      roles: [],
+      assignableTenants: [],
+      assignableDuties: [],
     }],
     ['institution', CreateInstitution, 'InstitutionForm', 'institutions.store', {
-      assignableTenants: [], institutionTypes: [],
+      assignableTenants: [],
+      institutionTypes: [],
     }],
   ];
 

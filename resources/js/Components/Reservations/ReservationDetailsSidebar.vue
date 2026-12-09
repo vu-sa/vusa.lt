@@ -130,8 +130,7 @@ const statusesHref = useDocsHref('/rezervacijos/rezervacijos#busenos');
 const rulesHref = useDocsHref('/rezervacijos/rezervacijos#susitarimai');
 
 const dateSpan = computed(() =>
-  formatEventDateSpan(props.startTime, props.endTime, { locale: locale.value }),
-);
+  formatEventDateSpan(props.startTime, props.endTime, { locale: locale.value }));
 
 const durationLabel = computed(() => {
   const start = parseDate(props.startTime)?.getTime();
@@ -182,6 +181,5 @@ const nonOverdueTimingCue = computed<string | null>(() => {
 });
 
 const periodMeta = computed(() =>
-  [dateSpan.value.secondary, durationLabel.value, nonOverdueTimingCue.value].filter(Boolean).join(' · '),
-);
+  [dateSpan.value.secondary, durationLabel.value, nonOverdueTimingCue.value].filter(Boolean).join(' · '));
 </script>

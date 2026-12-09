@@ -258,8 +258,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
       currentPage.value = 1;
     }
 
-    const effectiveSortBy = resolveSortValue(collection, sortBy.value, page.props.app?.locale,
-      typeof page.props.mainTenantId === 'number' ? page.props.mainTenantId : null);
+    const effectiveSortBy = resolveSortValue(collection, sortBy.value, page.props.app?.locale, typeof page.props.mainTenantId === 'number' ? page.props.mainTenantId : null);
 
     try {
       const searchResult = await adminSearch.searchWithFacets(collection, query.value || '*', {

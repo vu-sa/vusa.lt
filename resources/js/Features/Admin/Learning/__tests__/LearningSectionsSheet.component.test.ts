@@ -20,18 +20,30 @@ const stubs = {
   ConfirmDialog: true,
 };
 const section: LearningSectionOption = {
-  id: 'section-1', kind: KnowledgeSectionKind.Topic, date: null, title: { lt: 'Mokymai', en: 'Training' }, description: { lt: 'Medžiaga', en: 'Reading' },
-  order: 2, tenant_id: 1, tenant: { id: 1, shortname: 'MIF' }, canUpdate: true, canDelete: true,
+  id: 'section-1',
+  kind: KnowledgeSectionKind.Topic,
+  date: null,
+  title: { lt: 'Mokymai', en: 'Training' },
+  description: { lt: 'Medžiaga', en: 'Reading' },
+  order: 2,
+  tenant_id: 1,
+  tenant: { id: 1, shortname: 'MIF' },
+  canUpdate: true,
+  canDelete: true,
 };
 function render(sections = [section], canCreate = true) {
   return mount(LearningSectionsSheet, {
     props: {
-      open: true, locale: 'lt', canCreate, sections,
+      open: true,
+      locale: 'lt',
+      canCreate,
+      sections,
       scopes: {
         create: { canTargetEverywhere: false, tenants: [{ id: 1, shortname: 'MIF' }] },
         update: { canTargetEverywhere: true, tenants: [{ id: 1, shortname: 'MIF' }, { id: 2, shortname: 'IF' }] },
       },
-    }, global: { stubs },
+    },
+    global: { stubs },
   });
 }
 beforeEach(() => vi.clearAllMocks());
@@ -56,9 +68,14 @@ describe('learning sections', () => {
   it('opens straight into one section\'s editor from its page and closes once saved', async () => {
     const wrapper = mount(LearningSectionsSheet, {
       props: {
-        open: true, locale: 'lt', canCreate: false, sections: [section], editOnly: 'section-1',
+        open: true,
+        locale: 'lt',
+        canCreate: false,
+        sections: [section],
+        editOnly: 'section-1',
         scopes: { create: { canTargetEverywhere: true, tenants: [] }, update: { canTargetEverywhere: true, tenants: [] } },
-      }, global: { stubs },
+      },
+      global: { stubs },
     });
     const form = vi.mocked(useForm).mock.results[0]!.value;
     expect(wrapper.get<HTMLInputElement>('#section-title').element.value).toBe('Mokymai');

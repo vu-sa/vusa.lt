@@ -613,8 +613,7 @@ const suggestedEventTypeId = ref<number | null>(null);
 // Bumped per new suggestion; re-keying the select replays its one-shot flash.
 const eventTypeFlashKey = ref(0);
 const isEventTypeSuggested = computed(() =>
-  !isEventTypeTouched.value && suggestedEventTypeId.value !== null && form.event_type_id === suggestedEventTypeId.value,
-);
+  !isEventTypeTouched.value && suggestedEventTypeId.value !== null && form.event_type_id === suggestedEventTypeId.value);
 
 watch([() => form.title?.lt, () => form.title?.en], ([titleLt, titleEn]) => {
   if (isEventTypeTouched.value || form.event_type_id !== suggestedEventTypeId.value) {
@@ -679,7 +678,10 @@ const fillActions = computed<FormFillAction[]>(() => {
     { key: 'cto_url', label: $t('Pridėti renginio nuorodą'), icon: Link2, shown: showCtoUrl.value },
     { key: 'facebook_url', label: $t('Pridėti Facebook nuorodą'), icon: ISimpleIconsFacebook, shown: showFacebookUrl.value },
   ].filter(action => !action.shown).map(({ key, label, icon }) => ({
-    key, label, icon, run: () => void reveal(key as OptionalField),
+    key,
+    label,
+    icon,
+    run: () => void reveal(key as OptionalField),
   }));
 });
 
@@ -701,12 +703,10 @@ const missingLocaleCounts = computed(() => ({
 }));
 
 const calendarTitle = computed(() =>
-  form.title?.[activeLocale.value] || form.title?.lt || form.title?.en || '',
-);
+  form.title?.[activeLocale.value] || form.title?.lt || form.title?.en || '');
 
 const savedTitle = computed(() =>
-  props.calendar.title?.[activeLocale.value] || props.calendar.title?.lt || props.calendar.title?.en || '',
-);
+  props.calendar.title?.[activeLocale.value] || props.calendar.title?.lt || props.calendar.title?.en || '');
 
 // The bar states what is saved; the heading and fields follow the edit. Props refresh after each save.
 const barTitle = computed(() => (isCreate.value ? $t('Naujas renginys') : (savedTitle.value || $t('Renginys'))));
@@ -786,8 +786,7 @@ const eventTypeOptions = computed(() =>
   props.eventTypes.map(type => ({
     value: type.id,
     label: type.name,
-  })),
-);
+  })));
 
 const audienceOptions = computed<FormSegmentOption<boolean>[]>(() => [
   { value: true, label: $t('Visi studentai'), icon: Globe, testId: 'audience-all' },

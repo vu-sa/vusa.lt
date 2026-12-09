@@ -13,8 +13,12 @@ describe('RuledGrid', () => {
     expect(wrapper.element.tagName).toBe('DL');
     expect(wrapper.find('dt').text()).toBe('Name');
     expect(wrapper.classes()).toEqual(expect.arrayContaining([
-      '[&>*]:border-l', '[&>*]:border-b',
-      '[&>*]:basis-full', 'sm:[&>*]:basis-1/2', 'lg:[&>*]:basis-1/3', 'xl:[&>*]:basis-1/5',
+      '[&>*]:border-l',
+      '[&>*]:border-b',
+      '[&>*]:basis-full',
+      'sm:[&>*]:basis-1/2',
+      'lg:[&>*]:basis-1/3',
+      'xl:[&>*]:basis-1/5',
       'lg:max-xl:[&>*:is(:nth-child(3n),:last-child)]:border-r',
       'xl:[&>*:is(:nth-child(5n),:last-child)]:border-r',
     ]));

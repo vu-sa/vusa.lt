@@ -128,8 +128,7 @@ const formOptions = computed(() =>
   props.forms.map(f => ({
     label: f.name,
     value: f.id,
-  })),
-);
+  })));
 
 const handleFormSubmit = () => {
   form.post(route('settings.forms.update'));

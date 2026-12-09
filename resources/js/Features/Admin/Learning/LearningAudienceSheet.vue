@@ -79,9 +79,14 @@ const props = defineProps<LearningAudienceOptions & {
 const open = defineModel<boolean>('open', { required: true });
 const emit = defineEmits<{ save: [audience: LearningAudienceDraft] }>();
 const form = useForm<LearningAudienceDraft>({
-  type: LearningAudienceType.Everyone, source_id: null, tenant_id: null,
-  importance: LearningImportance.Essential, stage: LearningStage.BeforeStart,
-  description: { lt: '', en: '' }, order: 0, label: '',
+  type: LearningAudienceType.Everyone,
+  source_id: null,
+  tenant_id: null,
+  importance: LearningImportance.Essential,
+  stage: LearningStage.BeforeStart,
+  description: { lt: '', en: '' },
+  order: 0,
+  label: '',
 });
 const pickingInstitution = ref(false);
 const targetLabel = ref('');
@@ -137,9 +142,14 @@ function save() {
     : [$t(`learning.audience_types.${form.type}`), form.type === LearningAudienceType.Everyone ? '' : target].filter(Boolean).join(': ') + (unit ? ` · ${unit}` : '');
   emit('save', {
     ...(props.audience?.id ? { id: props.audience.id } : {}),
-    type: form.type, source_id: form.type === LearningAudienceType.Everyone ? null : form.source_id,
-    tenant_id: form.tenant_id, importance: form.importance, stage: hasStage.value ? form.stage : null,
-    description: { ...form.description }, order: form.order, label,
+    type: form.type,
+    source_id: form.type === LearningAudienceType.Everyone ? null : form.source_id,
+    tenant_id: form.tenant_id,
+    importance: form.importance,
+    stage: hasStage.value ? form.stage : null,
+    description: { ...form.description },
+    order: form.order,
+    label,
   });
   form.defaults();
   open.value = false;

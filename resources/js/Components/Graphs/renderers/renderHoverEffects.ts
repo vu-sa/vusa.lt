@@ -76,9 +76,24 @@ export interface HoverEffectsRenderContext {
  */
 export function renderHoverEffects(ctx: HoverEffectsRenderContext): void {
   const {
-    g, container, x, innerHeight, layoutRows, meetings, gaps, colors,
-    rowTop, rowHeightFor, rowCenter, labelFor, fmtDateWithYear, fmtDate,
-    interactive, tooltipManager, onCreateMeeting, canCreateOn = () => true,
+    g,
+    container,
+    x,
+    innerHeight,
+    layoutRows,
+    meetings,
+    gaps,
+    colors,
+    rowTop,
+    rowHeightFor,
+    rowCenter,
+    labelFor,
+    fmtDateWithYear,
+    fmtDate,
+    interactive,
+    tooltipManager,
+    onCreateMeeting,
+    canCreateOn = () => true,
   } = ctx;
 
   // Hover indicator line across the chart (full-height)

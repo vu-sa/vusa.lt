@@ -9,13 +9,30 @@ import ShowMeeting from './ShowMeeting.vue';
 const TITLES = ['Darbotvarkės tvirtinimas', 'Dėl studijų programos pakeitimų', 'Dėl stipendijų tvarkos', 'Kiti klausimai'];
 
 const vote = (decision: string | null, studentVote: string | null, benefit: string | null, overrides: Partial<MeetingVote> = {}): MeetingVote => ({
-  is_main: true, is_consensus: false, student_vote: studentVote, decision, student_benefit: benefit, ...overrides,
+  is_main: true,
+  is_consensus: false,
+  student_vote: studentVote,
+  decision,
+  student_benefit: benefit,
+  ...overrides,
 });
 
 const item = (index: number, overrides: Partial<FullAgendaItem> = {}): FullAgendaItem => ({
-  id: `item-${index + 1}`, order: index + 1, title: TITLES[index] ?? `Klausimas ${index + 1}`, type: AgendaItemType.Informational, is_private: false,
-  brought_by_students: index === 1, start_time: null, end_time: null, votes: [], comments_count: index === 0 ? 2 : 0, has_notes: index === 1,
-  has_description: index === 0 || index === 1, has_student_position: index === 1, can: { update: true, delete: true }, ...overrides,
+  id: `item-${index + 1}`,
+  order: index + 1,
+  title: TITLES[index] ?? `Klausimas ${index + 1}`,
+  type: AgendaItemType.Informational,
+  is_private: false,
+  brought_by_students: index === 1,
+  start_time: null,
+  end_time: null,
+  votes: [],
+  comments_count: index === 0 ? 2 : 0,
+  has_notes: index === 1,
+  has_description: index === 0 || index === 1,
+  has_student_position: index === 1,
+  can: { update: true, delete: true },
+  ...overrides,
 });
 
 const voted = (index: number, ...votes: MeetingVote[]) => item(index, { type: AgendaItemType.Voting, votes });
@@ -25,11 +42,21 @@ const redacted = (index: number): RedactedAgendaItem => ({ id: `item-${index + 1
 const complete = [item(0), voted(1, vote('positive', 'positive', 'positive')), item(2), item(3)];
 
 const institution = (id: number, name: string, overrides: Partial<MeetingInstitution> = {}): MeetingInstitution => ({
-  id: `institution-${id}`, name, is_active: true, tenant_id: 1, tenant: { shortname: 'VU SA' }, ...overrides,
+  id: `institution-${id}`,
+  name,
+  is_active: true,
+  tenant_id: 1,
+  tenant: { shortname: 'VU SA' },
+  ...overrides,
 });
 
 const representatives = (count: number): MeetingRepresentative[] => people(count).map(person => ({
-  ...person, email: null, phone: null, facebook_url: null, pronouns: null, show_pronouns: false,
+  ...person,
+  email: null,
+  phone: null,
+  facebook_url: null,
+  pronouns: null,
+  show_pronouns: false,
 }));
 
 const documents: LinkedMeetingDocument[] = [
@@ -63,8 +90,14 @@ interface Scenario {
 const PUBLIC = { mode: 'public_page', url: 'https://www.vusa.lt' };
 
 const NAVIGATION: MeetingNavigation = {
-  position: 19, total: 24, previousHref: '/previous', nextHref: '/next',
-  previousDate: '2026-10-28T13:00:00Z', nextDate: '2026-12-16T13:00:00Z', previousType: MeetingType.Remote, nextType: MeetingType.Email,
+  position: 19,
+  total: 24,
+  previousHref: '/previous',
+  nextHref: '/next',
+  previousDate: '2026-10-28T13:00:00Z',
+  nextDate: '2026-12-16T13:00:00Z',
+  previousType: MeetingType.Remote,
+  nextType: MeetingType.Email,
 };
 
 const scenarios = {
@@ -83,7 +116,9 @@ const scenarios = {
       voted(2, vote('positive', 'positive', 'positive', { is_consensus: true })),
       voted(3, vote('neutral', 'neutral', 'neutral')),
       voted(4, vote('positive', 'positive', 'positive', { is_main: false }), vote('positive', 'negative', 'negative', { is_main: false })),
-      item(5, { type: AgendaItemType.Deferred }), item(6, { type: AgendaItemType.Break, title: 'Pertrauka' }), item(7, { type: AgendaItemType.Withdrawn }),
+      item(5, { type: AgendaItemType.Deferred }),
+      item(6, { type: AgendaItemType.Break, title: 'Pertrauka' }),
+      item(7, { type: AgendaItemType.Withdrawn }),
     ],
   },
   long_agenda: { label: 'Long agenda', agenda: Array.from({ length: 24 }, (_, index) => item(index)) },
@@ -132,10 +167,21 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       const agenda = scenario.agenda ?? complete;
 
       const meeting: MeetingRecord = {
-        id: STORY_MEETING_ID, title: 'Posėdis', meeting_kind: null, inherited_meeting_kind: MeetingKind.Sitting, title_noun: 'posėdis',
-        type: MeetingType.Remote, type_label: 'Nuotolinis posėdis', description: { lt: '', en: '' },
-        start_time: at(-4), end_time: null, created_at: at(-20), updated_at: at(-4),
-        sharepointPath: '/Posedziai/1', sharepointFolderUrl: null, has_calendar_event: false,
+        id: STORY_MEETING_ID,
+        title: 'Posėdis',
+        meeting_kind: null,
+        inherited_meeting_kind: MeetingKind.Sitting,
+        title_noun: 'posėdis',
+        type: MeetingType.Remote,
+        type_label: 'Nuotolinis posėdis',
+        description: { lt: '', en: '' },
+        start_time: at(-4),
+        end_time: null,
+        created_at: at(-20),
+        updated_at: at(-4),
+        sharepointPath: '/Posedziai/1',
+        sharepointFolderUrl: null,
+        has_calendar_event: false,
         institutions: [institution(1, title('VU Senato Studijų komitetas'))],
         ...scenario.meeting,
         agenda_items: agenda.map(entry => ({ ...entry, can: editor ? entry.can : { update: false, delete: false } })),
@@ -153,7 +199,11 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         recordNavigation: NAVIGATION,
         files: [],
         tasks: args.tab === 'tasks' ? tasksOf(taskable) : [],
-        documents: [], pendingDocuments: [], availableInstitutionsForAttach: [], incompleteTasksCount: 3, readOnly: !editor,
+        documents: [],
+        pendingDocuments: [],
+        availableInstitutionsForAttach: [],
+        incompleteTasksCount: 3,
+        readOnly: !editor,
         ...page,
       };
     },

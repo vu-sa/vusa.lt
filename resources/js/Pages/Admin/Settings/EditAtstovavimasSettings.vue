@@ -137,7 +137,8 @@ const props = withDefaults(defineProps<{
 });
 
 const cadenceOptions = computed(() => props.baseline_cadences.map(cadence => ({
-  value: cadence.id, label: `${cadence.label} · ${formatDate(cadence.start_date)} – ${formatDate(cadence.end_date)}`,
+  value: cadence.id,
+  label: `${cadence.label} · ${formatDate(cadence.start_date)} – ${formatDate(cadence.end_date)}`,
 })));
 
 const form = useForm({

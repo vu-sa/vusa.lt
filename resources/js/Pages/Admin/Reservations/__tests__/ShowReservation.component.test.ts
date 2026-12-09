@@ -251,7 +251,8 @@ describe('ShowReservation.vue', () => {
     const resource = resourceFromTenant('r1', 1, 'VU SA MIF');
     const wrapper = createWrapper({}, [resource]);
     await wrapper.findComponent({ name: 'ReservationResourceList' }).vm.$emit('edit', {
-      id: 'r1', pivot: { ...resource.pivot, start_time: null, end_time: null },
+      id: 'r1',
+      pivot: { ...resource.pivot, start_time: null, end_time: null },
     });
 
     const vm = wrapper.vm as unknown as { reservationResourceForm: { start_time: number; end_time: number } };

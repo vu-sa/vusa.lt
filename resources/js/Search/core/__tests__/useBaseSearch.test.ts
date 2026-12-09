@@ -6,7 +6,11 @@ import { useBaseSearch } from '../composables/useBaseSearch';
 import type { BaseFacet, BaseSearchFilters, ProcessedSearchResult } from '../types';
 
 const response = (id: string): ProcessedSearchResult<BaseFacet> => ({
-  hits: [{ id }], totalHits: 4, totalPages: 2, currentPage: 1, facets: [],
+  hits: [{ id }],
+  totalHits: 4,
+  totalPages: 2,
+  currentPage: 1,
+  facets: [],
 });
 
 function createSearch() {

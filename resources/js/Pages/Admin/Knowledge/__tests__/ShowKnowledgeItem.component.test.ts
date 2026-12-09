@@ -16,17 +16,25 @@ beforeEach(() => {
 });
 
 const hiddenDocument: LearningSource = {
-  type: 'document', url: '/mano/knowledge/items/knowledge-1/open', documentId: 7, documentStatus: null,
-  title: 'Studijų reguliaminas', private: true, thumbnailUrl: '/mano/knowledge/items/knowledge-1/thumbnail?v=abc',
+  type: 'document',
+  url: '/mano/knowledge/items/knowledge-1/open',
+  documentId: 7,
+  documentStatus: null,
+  title: 'Studijų reguliaminas',
+  private: true,
+  thumbnailUrl: '/mano/knowledge/items/knowledge-1/thumbnail?v=abc',
 };
 
 function render(source: LearningSource | null, props: Record<string, unknown> = {}) {
   return mount(ShowKnowledgeItem, {
     props: { item: knowledge({ source }), inPath: true, canTrack: true, coordinators: [], institutionContacts: [], canUpdate: false, ...props },
     global: { stubs: {
-      ...commonStubs, DiscussionPanel: true,
-      Sheet: commonStubs.Dialog, SheetContent: commonStubs.DialogContent,
-      SheetHeader: commonStubs.DialogHeader, SheetTitle: commonStubs.DialogTitle,
+      ...commonStubs,
+      DiscussionPanel: true,
+      Sheet: commonStubs.Dialog,
+      SheetContent: commonStubs.DialogContent,
+      SheetHeader: commonStubs.DialogHeader,
+      SheetTitle: commonStubs.DialogTitle,
     } },
   });
 }

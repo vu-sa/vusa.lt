@@ -54,8 +54,7 @@ const options = computed(() =>
       description: descriptionKey ? $t(descriptionKey) : undefined,
       icon: option.value ? meetingTypeIcons[option.value] : CircleDashed,
     };
-  }),
-);
+  }));
 
 const pick = (type: MeetingTypeValue) => {
   const wasDateOnly = isDateOnlyMeetingType(draft.meeting.type ?? null);

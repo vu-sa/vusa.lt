@@ -233,8 +233,7 @@ const filteredTypes = computed(() => {
     types = types.filter(t =>
       $t(t.label).toLowerCase().includes(query)
       || (t.description ? $t(t.description).toLowerCase().includes(query) : false)
-      || (t.inlineEditable && ('ekranas'.includes(query) || 'fullscreen'.includes(query))),
-    );
+      || (t.inlineEditable && ('ekranas'.includes(query) || 'fullscreen'.includes(query))));
   }
   return types;
 });

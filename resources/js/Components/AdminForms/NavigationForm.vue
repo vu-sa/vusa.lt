@@ -332,8 +332,7 @@ const isCreate = computed(() => !form.id);
 const fieldIds = ['name', 'url', 'parent_id', 'is_active'];
 
 const barTitle = computed(() =>
-  isCreate.value ? $t('navigation.form.new_link') : (props.navigation.name?.trim() || props.navigation.url?.trim() || $t('navigation.form.edit_link')),
-);
+  isCreate.value ? $t('navigation.form.new_link') : (props.navigation.name?.trim() || props.navigation.url?.trim() || $t('navigation.form.edit_link')));
 
 // Footer links only ever take two fixed shapes — see NavigationRequest, which is the
 // authoritative source for this. Forced here too so the rest of the form (icons, type

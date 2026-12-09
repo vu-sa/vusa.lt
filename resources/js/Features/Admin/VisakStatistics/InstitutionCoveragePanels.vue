@@ -65,7 +65,9 @@
 import { Grid3x3 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, reactive, ref } from 'vue';
+
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
+
 import InstitutionUnitChart, { type UnitChartRow } from './InstitutionUnitChart.vue';
 import StatisticsModeSwitch from './StatisticsModeSwitch.vue';
 import StatisticsPanel from './StatisticsPanel.vue';

@@ -358,8 +358,7 @@ const pathTouched = ref<Record<Locale, boolean>>({
 
 const pathChangedOnExistingForm = computed(() =>
   (originalPath.lt !== '' && form.path.lt !== originalPath.lt)
-  || (originalPath.en !== '' && form.path.en !== originalPath.en),
-);
+  || (originalPath.en !== '' && form.path.en !== originalPath.en));
 
 const registrationBaseUrl = (locale: Locale) =>
   `${usePage().props.app.url}/${locale}/${localizedSlug('registrationString', locale)}`;

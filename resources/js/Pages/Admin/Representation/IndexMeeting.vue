@@ -182,6 +182,5 @@ function toggleQuickFilter(id: string): void {
 
 // A pinned change would contradict an active search or filter, so it only shows on the plain list.
 const pinnedMeetings = computed(() =>
-  !isTrash && source.query.value.trim() === '' && source.activeFilterCount.value === 0 ? props.recentlyChanged : [],
-);
+  !isTrash && source.query.value.trim() === '' && source.activeFilterCount.value === 0 ? props.recentlyChanged : []);
 </script>

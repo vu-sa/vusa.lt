@@ -33,7 +33,7 @@
           :x="unit.x"
           :y="unit.y"
           :size="SQUARE"
-          :color-mode="colorMode"
+          :color-mode
           :active="hoveredUnitId === unit.institution.id"
           @hover="onUnitHover($event, row.key, unit.institution, unit.square)"
           @move="onUnitMove($event)"
@@ -62,7 +62,7 @@
       :title="popover.title"
       :subtitle="popover.subtitle"
       :institutions="popover.institutions"
-      :color-mode="colorMode"
+      :color-mode
       @close="popover.open = false"
     />
 

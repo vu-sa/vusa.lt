@@ -253,7 +253,10 @@ describe('representative indicators', () => {
     await nextTick();
     const primary = wrapper.get('[data-slot="atstovavimas-tenant-primary-section"]');
     expect(primary.get('[data-slot="representative-activity"]').findAll('[data-legend]').map(legend => [legend.attributes('data-legend'), legend.get('span').text()])).toEqual([
-      ['week', '2'], ['month', '3'], ['stale', '2'], ['never', '1'],
+      ['week', '2'],
+      ['month', '3'],
+      ['stale', '2'],
+      ['never', '1'],
     ]);
     expect(wrapper.find('[data-testid="counted-scopes-note"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="atstovavimas-statistics-link"]').exists()).toBe(false);

@@ -41,6 +41,7 @@
 <script setup lang="ts">
 import { Scale } from '@lucide/vue';
 import { toRef } from 'vue';
+
 import SegmentedBarChart from './SegmentedBarChart.vue';
 import StatisticsModeSwitch from './StatisticsModeSwitch.vue';
 import StatisticsPanel from './StatisticsPanel.vue';

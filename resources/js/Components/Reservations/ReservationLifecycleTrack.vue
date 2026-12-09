@@ -105,8 +105,7 @@ const activeIndex = computed(() => {
 
 const currentStatus = computed(() =>
   reservationResourceStatuses[(props.state ?? 'created') as ReservationResourceStatus]
-  ?? reservationResourceStatuses.created,
-);
+  ?? reservationResourceStatuses.created);
 
 function stepStatus(index: number): 'done' | 'current' | 'upcoming' {
   if (index < activeIndex.value) {

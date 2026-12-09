@@ -75,8 +75,13 @@ describe('PartnersBanner.vue', () => {
 
     const grid = wrapper.find('[data-slot="ruled-grid"]');
     expect(grid.classes()).toEqual(expect.arrayContaining([
-      'flex', 'flex-wrap', 'justify-center', 'border-t',
-      '[&>*]:basis-1/2', 'sm:[&>*]:basis-1/3', 'lg:[&>*]:basis-1/5',
+      'flex',
+      'flex-wrap',
+      'justify-center',
+      'border-t',
+      '[&>*]:basis-1/2',
+      'sm:[&>*]:basis-1/3',
+      'lg:[&>*]:basis-1/5',
     ]));
   });
 

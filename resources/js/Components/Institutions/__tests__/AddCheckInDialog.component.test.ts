@@ -35,7 +35,8 @@ describe('AddCheckInDialog calendar dates', () => {
     expect((pickers[1]!.props('modelValue') as Date).toISOString()).toBe('2026-03-29T12:00:00.000Z');
     await submit(wrapper);
     expect(router.post).toHaveBeenLastCalledWith(expect.any(String), expect.objectContaining({
-      start_date: '2026-03-15', end_date: '2026-03-29',
+      start_date: '2026-03-15',
+      end_date: '2026-03-29',
     }), expect.any(Object));
     wrapper.unmount();
   });
@@ -49,7 +50,8 @@ describe('AddCheckInDialog calendar dates', () => {
     await submit(wrapper);
 
     expect(router.post).toHaveBeenLastCalledWith(expect.any(String), expect.objectContaining({
-      start_date: '2026-03-29', end_date: '2026-04-02',
+      start_date: '2026-03-29',
+      end_date: '2026-04-02',
     }), expect.any(Object));
     wrapper.unmount();
   });
@@ -62,7 +64,8 @@ describe('AddCheckInDialog calendar dates', () => {
     expect((wrapper.findComponent(DatePicker).props('modelValue') as Date).toISOString()).toBe('2026-03-29T12:00:00.000Z');
     await submit(wrapper);
     expect(router.post).toHaveBeenLastCalledWith(expect.any(String), expect.objectContaining({
-      start_date: '2026-03-29', end_date: '2026-04-12',
+      start_date: '2026-03-29',
+      end_date: '2026-04-12',
     }), expect.any(Object));
     wrapper.unmount();
   });
@@ -74,7 +77,8 @@ describe('AddCheckInDialog calendar dates', () => {
     expect((wrapper.findComponent(DatePicker).props('modelValue') as Date).toISOString()).toBe('2026-11-08T12:00:00.000Z');
     await submit(wrapper);
     expect(router.post).toHaveBeenLastCalledWith(expect.any(String), expect.objectContaining({
-      start_date: '2026-11-08', end_date: '2026-11-09',
+      start_date: '2026-11-08',
+      end_date: '2026-11-09',
     }), expect.any(Object));
     wrapper.unmount();
   });

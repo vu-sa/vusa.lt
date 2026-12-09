@@ -12,25 +12,41 @@ import ExOfficioReviewSheet from '../ExOfficioReviewSheet.vue';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const makeItem = (id: string, extra = {}) => ({
-  id, kind: 'link', holder_id: 'person', holder_name: 'Vardas', duty_name: 'Pareigybė',
+  id,
+  kind: 'link',
+  holder_id: 'person',
+  holder_name: 'Vardas',
+  duty_name: 'Pareigybė',
   before: { start_date: '2024-01-01', end_date: null },
   after: { start_date: '2024-01-01', end_date: '2024-12-31' },
-  selected: true, orphan: false, historical: false, access_change: false, quota_change: false,
-  tenant_before: null, tenant_after: null, remainders: [], survivors: [], requires: [], ...extra,
+  selected: true,
+  orphan: false,
+  historical: false,
+  access_change: false,
+  quota_change: false,
+  tenant_before: null,
+  tenant_after: null,
+  remainders: [],
+  survivors: [],
+  requires: [],
+  ...extra,
 });
 const plan = { fingerprint: 'fingerprint', items: [
-  makeItem('safe'), makeItem('orphan', { orphan: true, selected: false, access_change: true }),
+  makeItem('safe'),
+  makeItem('orphan', { orphan: true, selected: false, access_change: true }),
   makeItem('duplicate', { kind: 'remove_duplicate', selected: false }),
 ], blocked: [] };
 
 const stubs = {
   ...commonStubs,
   SheetForm: {
-    props: ['open', 'disabled'], emits: ['submit'],
+    props: ['open', 'disabled'],
+    emits: ['submit'],
     template: '<form v-if="open" @submit.prevent="$emit(\'submit\')"><slot /><button type="submit" :disabled="disabled">Save</button></form>',
   },
   AccessChangeWarningDialog: {
-    props: ['open'], emits: ['confirm', 'cancel'],
+    props: ['open'],
+    emits: ['confirm', 'cancel'],
     template: '<div v-if="open" data-testid="access-warning"><button @click="$emit(\'confirm\')">Confirm</button></div>',
   },
 };
@@ -44,9 +60,14 @@ describe('ExOfficioReviewSheet', () => {
     vi.mocked(router.post).mockClear();
     vi.mocked(usePage).mockReturnValue(reactive(createMockPage()));
     vi.spyOn(api, 'useApi').mockReturnValue({
-      data: computed(() => plan), response: ref(null), error: computed(() => null),
-      isFetching: ref(false), isFinished: ref(true), isSuccess: computed(() => true),
-      execute: vi.fn().mockResolvedValue(undefined), abort: vi.fn(),
+      data: computed(() => plan),
+      response: ref(null),
+      error: computed(() => null),
+      isFetching: ref(false),
+      isFinished: ref(true),
+      isSuccess: computed(() => true),
+      execute: vi.fn().mockResolvedValue(undefined),
+      abort: vi.fn(),
     });
   });
   afterEach(() => { vi.restoreAllMocks(); });
@@ -57,7 +78,10 @@ describe('ExOfficioReviewSheet', () => {
     expect(wrapper.findAll('[role="checkbox"]').map(box => box.attributes('aria-checked'))).toEqual(['true', 'false', 'false']);
     await wrapper.get('form').trigger('submit');
     expect(router.post).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
-      item_ids: ['safe'], fingerprint: 'fingerprint', remainder_choices: {}, acknowledge_access_change: false,
+      item_ids: ['safe'],
+      fingerprint: 'fingerprint',
+      remainder_choices: {},
+      acknowledge_access_change: false,
     }), expect.anything());
     wrapper.unmount();
   });
@@ -70,7 +94,8 @@ describe('ExOfficioReviewSheet', () => {
     await wrapper.findAll('[role="radio"]')[1].trigger('click');
     await wrapper.get('form').trigger('submit');
     expect(router.post).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
-      item_ids: ['safe', 'orphan'], remainder_choices: { orphan: 'keep' },
+      item_ids: ['safe', 'orphan'],
+      remainder_choices: { orphan: 'keep' },
     }), expect.anything());
     wrapper.unmount();
   });
@@ -91,9 +116,13 @@ describe('ExOfficioReviewSheet', () => {
   it('warns on a suggested historical term and leaves it unticked', async () => {
     vi.spyOn(api, 'useApi').mockReturnValue({
       data: computed(() => ({ ...plan, items: [makeItem('old', { kind: 'create', before: null, selected: false, historical: true })] })),
-      response: ref(null), error: computed(() => null),
-      isFetching: ref(false), isFinished: ref(true), isSuccess: computed(() => true),
-      execute: vi.fn().mockResolvedValue(undefined), abort: vi.fn(),
+      response: ref(null),
+      error: computed(() => null),
+      isFetching: ref(false),
+      isFinished: ref(true),
+      isSuccess: computed(() => true),
+      execute: vi.fn().mockResolvedValue(undefined),
+      abort: vi.fn(),
     });
     const wrapper = mountSheet();
     await flushPromises();
@@ -104,9 +133,14 @@ describe('ExOfficioReviewSheet', () => {
 
   it('shows an empty state and prevents submitting an empty selection', async () => {
     vi.spyOn(api, 'useApi').mockReturnValue({
-      data: computed(() => ({ ...plan, items: [] })), response: ref(null), error: computed(() => null),
-      isFetching: ref(false), isFinished: ref(true), isSuccess: computed(() => true),
-      execute: vi.fn().mockResolvedValue(undefined), abort: vi.fn(),
+      data: computed(() => ({ ...plan, items: [] })),
+      response: ref(null),
+      error: computed(() => null),
+      isFetching: ref(false),
+      isFinished: ref(true),
+      isSuccess: computed(() => true),
+      execute: vi.fn().mockResolvedValue(undefined),
+      abort: vi.fn(),
     });
     const wrapper = mountSheet();
     await flushPromises();

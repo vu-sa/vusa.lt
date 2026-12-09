@@ -9,8 +9,17 @@ import WikiMaterialList from '../WikiMaterialList.vue';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const material = (id: string, overrides: Partial<WikiMaterial> = {}): WikiMaterial => ({
-  id, kind: KnowledgeItemKind.Material, title: `${id} nuostatai`, abbreviation: '', summary: '', summaryHtml: '',
-  url: `/mano/knowledge/items/${id}`, thumbnailUrl: null, tenant: id, mine: false, ...overrides,
+  id,
+  kind: KnowledgeItemKind.Material,
+  title: `${id} nuostatai`,
+  abbreviation: '',
+  summary: '',
+  summaryHtml: '',
+  url: `/mano/knowledge/items/${id}`,
+  thumbnailUrl: null,
+  tenant: id,
+  mine: false,
+  ...overrides,
 });
 
 it('shows material as one sideways row of thumbnails, with a placeholder where there is no preview', () => {

@@ -235,7 +235,11 @@ function groupOutcomes(requests: ActivityRequestHistoryItem[], linkedClosures: M
     const key = request.status === 'answered' || request.answer_url
       ? request.id
       : JSON.stringify([
-          request.status, request.note, request.resolution_source, request.resolved_at, request.resolved_by,
+          request.status,
+          request.note,
+          request.resolution_source,
+          request.resolved_at,
+          request.resolved_by,
           requestDeadline(request) ? request.expires_at : null,
           request.meetings.map(meeting => meeting.id).sort(),
           request.check_ins.map(checkIn => checkIn.id).sort(),

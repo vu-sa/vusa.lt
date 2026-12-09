@@ -184,13 +184,13 @@ const fieldIds = {
   'slug': 'slug',
 };
 
-type Translations = { lt: string; en: string };
-type TypeExtraAttributes = {
+interface Translations { lt: string; en: string }
+interface TypeExtraAttributes {
   governance_scope?: string | null;
   meeting_kind?: string | null;
   meeting_periodicity_days?: number | undefined;
-};
-type TypeFormData = {
+}
+interface TypeFormData {
   id: number | null;
   parent_id: number | null;
   title: Translations;
@@ -198,7 +198,7 @@ type TypeFormData = {
   description: Translations;
   slug: string;
   extra_attributes: TypeExtraAttributes;
-};
+}
 
 /** `description` may be null or missing a locale; the editor binds `.lt` / `.en` directly. */
 const asTranslations = (value: unknown): Translations => ({

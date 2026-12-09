@@ -119,7 +119,10 @@ describe('tooltip text', () => {
 
   it('renders meeting, institution and agenda titles as text', () => {
     expectText(buildMeetingTooltipContent({
-      id: 1, institution_id: 1, date, title: value,
+      id: 1,
+      institution_id: 1,
+      date,
+      title: value,
       agenda_items: [{ id: '1', title: value }],
     }, () => value, fmt), 3);
   });

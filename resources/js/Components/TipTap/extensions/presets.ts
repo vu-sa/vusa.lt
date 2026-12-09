@@ -66,20 +66,40 @@ function createStarterKit(enableHeading: boolean = false, disableLinks: boolean 
  */
 const ALLOWED_MIME_TYPES = [
   // Images
-  'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml',
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+  'image/svg+xml',
   // Documents
   'application/pdf',
-  'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   // Text files
-  'text/plain', 'text/csv',
+  'text/plain',
+  'text/csv',
   // Archives
-  'application/zip', 'application/x-rar-compressed',
+  'application/zip',
+  'application/x-rar-compressed',
   // Web files
-  'text/html', 'text/css', 'text/javascript', 'application/javascript', 'application/json', 'text/xml', 'application/xml',
+  'text/html',
+  'text/css',
+  'text/javascript',
+  'application/javascript',
+  'application/json',
+  'text/xml',
+  'application/xml',
   // Audio/Video
-  'audio/mpeg', 'video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/webm',
+  'audio/mpeg',
+  'video/mp4',
+  'video/x-msvideo',
+  'video/quicktime',
+  'video/webm',
 ];
 
 /**

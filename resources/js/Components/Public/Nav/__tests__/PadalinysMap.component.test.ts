@@ -79,7 +79,10 @@ describe('PadalinysMap.vue', () => {
       await vi.dynamicImportSettled();
       await flushPromises();
       expect(Leaflet.map).toHaveBeenLastCalledWith('padalinys-leaflet-map', expect.objectContaining({
-        zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, inertia: false,
+        zoomAnimation: false,
+        fadeAnimation: false,
+        markerZoomAnimation: false,
+        inertia: false,
       }));
       expect(MarkerClusterGroup).toHaveBeenLastCalledWith(expect.objectContaining({ animate: false }));
     }

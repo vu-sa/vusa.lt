@@ -26,7 +26,8 @@ describe('LearningSourceField PDF hint', () => {
   it('uses the selected locale when deciding whether to show the hint', async () => {
     const wrapper = mount(LearningSourceField, {
       props: {
-        locale: 'lt', errors: {},
+        locale: 'lt',
+        errors: {},
         modelValue: { lt: { document_id: null, url: 'https://x.test/page' }, en: { document_id: null, url: 'https://x.test/file.pdf' } },
       },
       global: { stubs: commonStubs },

@@ -8,9 +8,15 @@ describe('PublicAgendaItemRow', () => {
     const wrapper = mount(PublicAgendaItemRow, {
       props: {
         item: {
-          id: 'private', order: 3, title: 'Working item', is_private: true,
-          description: 'Internal content', type: 'voting', brought_by_students: true,
-          start_time: '14:00:00', end_time: '14:30:00',
+          id: 'private',
+          order: 3,
+          title: 'Working item',
+          is_private: true,
+          description: 'Internal content',
+          type: 'voting',
+          brought_by_students: true,
+          start_time: '14:00:00',
+          end_time: '14:30:00',
           votes: [{ is_main: true, decision: 'positive', student_vote: 'negative', student_benefit: 'neutral' }],
         } as unknown as App.Entities.AgendaItem,
       },
@@ -47,7 +53,11 @@ describe('PublicAgendaItemRow', () => {
     const wrapper = mount(PublicAgendaItemRow, {
       props: {
         item: {
-          id: 'item', order: 1, title: 'Studijų programos', is_private: false, type: 'voting',
+          id: 'item',
+          order: 1,
+          title: 'Studijų programos',
+          is_private: false,
+          type: 'voting',
           votes: [
             { id: 'a', is_main: false, title: 'Pirmas balsavimas', decision: 'positive', student_vote: 'positive', student_benefit: 'positive' },
             { id: 'b', is_main: false, title: 'Antras balsavimas', decision: 'negative', student_vote: 'positive', student_benefit: 'negative' },

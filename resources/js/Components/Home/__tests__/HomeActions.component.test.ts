@@ -116,7 +116,8 @@ describe('home actions', () => {
 
     expect(wrapper.find('[data-shortcut-group="meeting-activity"]').exists()).toBe(false);
     expect(wrapper.findAll('[data-shortcut]').map(row => row.attributes('data-shortcut'))).toEqual([
-      'create-new_meeting', 'create-new_problem',
+      'create-new_meeting',
+      'create-new_problem',
     ]);
   });
 
@@ -143,7 +144,11 @@ describe('home actions', () => {
 
     expect(listItems).toHaveLength(4);
     expect(rows.map(row => row.attributes('data-shortcut'))).toEqual([
-      'finish-reservation', 'create-new_meeting', 'create-no_meeting', 'create-new_problem', 'create-new_support_request',
+      'finish-reservation',
+      'create-new_meeting',
+      'create-no_meeting',
+      'create-new_problem',
+      'create-new_support_request',
     ]);
     expect(rows[0]!.text()).toContain('reservations.cart.finish');
     expect(rows[0]!.text()).toContain('Mokymai');
@@ -166,7 +171,10 @@ describe('home actions', () => {
     ]);
 
     expect(mount(CreateShortcuts).findAll('[data-shortcut]').map(item => item.text())).toEqual([
-      'home.shortcuts.new_problem', 'home.shortcuts.new_reservation', 'shell.actions.duty_update.title', 'shell.actions.duty_periods.title',
+      'home.shortcuts.new_problem',
+      'home.shortcuts.new_reservation',
+      'shell.actions.duty_update.title',
+      'shell.actions.duty_periods.title',
     ]);
   });
 

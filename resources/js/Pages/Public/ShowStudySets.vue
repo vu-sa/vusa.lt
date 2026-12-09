@@ -337,8 +337,7 @@ const tenantOptions = computed(() =>
   props.tenants.map(t => ({
     value: String(t.id),
     label: formatVuFacultyShortname(t),
-  })),
-);
+  })));
 
 const getInitialTenantId = (): string => {
   // Landing here via a subdomain switch (see PadalinysSelector) carries the previous
@@ -404,8 +403,7 @@ const tenantStudySets = computed(() => {
 
 const allStudySets = computed((): StudySetData[] => {
   return Object.entries(props.studySetsByTenant).flatMap(([tenantId, sets]) =>
-    sets.map(set => ({ ...set, _tenantLabel: tenantLabelMap.value[tenantId] })),
-  );
+    sets.map(set => ({ ...set, _tenantLabel: tenantLabelMap.value[tenantId] })));
 });
 
 const searchPool = computed(() => {

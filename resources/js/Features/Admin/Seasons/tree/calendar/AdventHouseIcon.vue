@@ -38,8 +38,14 @@ defineProps<{ today: number | null }>();
 const PAINTS = ['var(--season-hat)', 'var(--season-fir-mid)', 'var(--season-straw)', 'var(--season-fir-frost)'];
 
 const DOORS = [
-  { x: 17, y: 46, w: 20 }, { x: 40, y: 46, w: 20 }, { x: 63, y: 46, w: 20 },
-  { x: 17, y: 65, w: 20 }, { x: 40, y: 65, w: 20 }, { x: 63, y: 65, w: 20 },
-  { x: 17, y: 84, w: 20 }, { x: 40, y: 84, w: 20 }, { x: 63, y: 84, w: 20 },
+  { x: 17, y: 46, w: 20 },
+  { x: 40, y: 46, w: 20 },
+  { x: 63, y: 46, w: 20 },
+  { x: 17, y: 65, w: 20 },
+  { x: 40, y: 65, w: 20 },
+  { x: 63, y: 65, w: 20 },
+  { x: 17, y: 84, w: 20 },
+  { x: 40, y: 84, w: 20 },
+  { x: 63, y: 84, w: 20 },
 ];
 </script>

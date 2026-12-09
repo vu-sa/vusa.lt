@@ -96,10 +96,7 @@ describe('IndexQuickLink.vue', () => {
 
   describe('scope', () => {
     it('shows all languages and tenants together with standard filters and a table by default', () => {
-      wrapper = createWrapper({ quickLinks: [...links,
-        { ...links[0], id: 4, text: 'English', lang: 'en' },
-        { ...links[0], id: 5, text: 'MIF', tenant_id: 11 },
-      ] });
+      wrapper = createWrapper({ quickLinks: [...links, { ...links[0], id: 4, text: 'English', lang: 'en' }, { ...links[0], id: 5, text: 'MIF', tenant_id: 11 }] });
       const collection = wrapper.findComponent({ name: 'CollectionPage' });
       expect(collection.props('defaultView')).toBe('table');
       expect(wrapper.findAll('[data-testid="row"]')).toHaveLength(5);
@@ -117,10 +114,7 @@ describe('IndexQuickLink.vue', () => {
     });
 
     it('combines tenant and language filters and keeps them across the trash toggle', async () => {
-      wrapper = createWrapper({ quickLinks: [...links,
-        { ...links[0], id: 4, text: 'English', lang: 'en' },
-        { ...links[0], id: 5, text: 'MIF English', tenant_id: 11, lang: 'en' },
-      ] });
+      wrapper = createWrapper({ quickLinks: [...links, { ...links[0], id: 4, text: 'English', lang: 'en' }, { ...links[0], id: 5, text: 'MIF English', tenant_id: 11, lang: 'en' }] });
       const collection = wrapper.findComponent({ name: 'CollectionPage' });
       collection.props('source').setFilter('tenant_id', ['11']);
       collection.props('source').setFilter('language', ['en']);
@@ -233,7 +227,9 @@ describe('IndexQuickLink.vue', () => {
       await wrapper.findAll('[data-testid="move-up"]')[1].trigger('click');
       await wrapper.find('[data-testid="save-order"]').trigger('click');
       expect(router.post).toHaveBeenCalledWith('/mocked-route/quickLinks.update-order', {
-        orderList: [{ id: 5, order: 1 }, { id: 4, order: 2 }], tenant_id: 11, lang: 'en',
+        orderList: [{ id: 5, order: 1 }, { id: 4, order: 2 }],
+        tenant_id: 11,
+        lang: 'en',
       }, expect.any(Object));
     });
 

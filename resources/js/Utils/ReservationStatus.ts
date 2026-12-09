@@ -13,13 +13,13 @@
 
 import { parseDate } from '@/Utils/dateTime';
 
-export type ReservationResourceState
-  = | 'created'
-    | 'reserved'
-    | 'lent'
-    | 'returned'
-    | 'rejected'
-    | 'cancelled';
+export type ReservationResourceState =
+  | 'created'
+  | 'reserved'
+  | 'lent'
+  | 'returned'
+  | 'rejected'
+  | 'cancelled';
 
 /** A status you can filter or colour by — always a real stored state, never a derived one. */
 export type ReservationRowStatus = ReservationResourceState;
@@ -81,9 +81,9 @@ interface ReservationAvailabilityPeriod {
 }
 
 /** The viewer may only see the period and quantity of another reservation. */
-export type ReservationAvailabilityRow
-  = | (ReservationAvailabilityPeriod & { id: string; name: string })
-    | (ReservationAvailabilityPeriod & { id: null; name: null });
+export type ReservationAvailabilityRow =
+  | (ReservationAvailabilityPeriod & { id: string; name: string })
+  | (ReservationAvailabilityPeriod & { id: null; name: null });
 
 export interface ReservationResource {
   id: string;
@@ -261,8 +261,7 @@ export function getBacktrackAction(
 ): { state: ReservationResourceState; pivotIds: string[] } | null {
   const pivots = scopedPivots(reservation, { approvableOnly: true });
   const state = BACKTRACKABLE_STATES.find(candidate =>
-    pivots.some(pivot => pivot.backtrackable && pivot.state === candidate),
-  );
+    pivots.some(pivot => pivot.backtrackable && pivot.state === candidate));
 
   if (state === undefined) {
     return null;
@@ -416,8 +415,7 @@ export function computeReservationStats(
       const at = new Date(pivot.returned_at ?? pivot.updated_at);
 
       return at >= returnedCutoff;
-    }),
-  );
+    }));
 
   const lentQuantity = lent.reduce(
     (total, reservation) => total + scopedPivots(reservation, options)

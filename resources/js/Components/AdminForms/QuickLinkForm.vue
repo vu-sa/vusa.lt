@@ -171,8 +171,7 @@ const form = props.rememberKey
 const fieldIds = ['text', 'icon', 'link', 'lang', 'tenant_id', 'is_important'];
 
 const barTitle = computed(() =>
-  isCreate.value ? $t('Nauja greitoji nuoroda') : (props.quickLink.text?.trim() || $t('Greitoji nuoroda')),
-);
+  isCreate.value ? $t('Nauja greitoji nuoroda') : (props.quickLink.text?.trim() || $t('Greitoji nuoroda')));
 
 const importantStatus: StatusPresentation = {
   label: $t('Svarbi'),

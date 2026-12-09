@@ -144,9 +144,7 @@ class AtstovavimasSettings extends Settings
             return $this->studentRepTypeIdsFrom($types);
         }
 
-        return Cache::remember('atstovavimas:student_rep_type_ids', self::CACHE_TTL, function (): Collection {
-            return $this->student_rep_root_type_id === null ? collect() : $this->studentRepTypeIdsFrom(InstitutionType::all());
-        });
+        return Cache::remember('atstovavimas:student_rep_type_ids', self::CACHE_TTL, fn (): Collection => $this->student_rep_root_type_id === null ? collect() : $this->studentRepTypeIdsFrom(InstitutionType::all()));
     }
 
     /**

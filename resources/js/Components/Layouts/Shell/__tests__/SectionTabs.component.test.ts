@@ -60,7 +60,9 @@ describe('SectionTabs', () => {
       const links = mountLearning().get('[data-testid="dropdown-menu-content"]').findAll('a');
 
       expect(links.map(link => link.attributes('href'))).toEqual([
-        '/mocked-route/learningPath.show', '/mocked-route/learningPath.reps', '/mocked-route/learningSteps.index',
+        '/mocked-route/learningPath.show',
+        '/mocked-route/learningPath.reps',
+        '/mocked-route/learningSteps.index',
       ]);
       expect(links.map(link => link.attributes('aria-current'))).toEqual([undefined, 'page', undefined]);
     });

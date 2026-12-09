@@ -105,10 +105,24 @@ describe('MeetingDocumentsPanel', () => {
 
   describe('pending SharePoint files', () => {
     const pending = {
-      id: 42, title: 'Tarybos protokolas', name: 'protokolas.pdf', status: 'pending', content_type: null, language: null,
-      document_date: '2026-09-14', institution: null, sharepoint_institution_label: null, sharepoint_path: 'VU SA/Protokolai',
-      sharepoint_web_url: null, sharepoint_modified_at: null, removed_from_sharepoint_at: null, problems: [],
-      sync_status: 'success', sync_error_message: null, public_url: null, can: { update: true },
+      id: 42,
+      title: 'Tarybos protokolas',
+      name: 'protokolas.pdf',
+      status: 'pending',
+      content_type: null,
+      language: null,
+      document_date: '2026-09-14',
+      institution: null,
+      sharepoint_institution_label: null,
+      sharepoint_path: 'VU SA/Protokolai',
+      sharepoint_web_url: null,
+      sharepoint_modified_at: null,
+      removed_from_sharepoint_at: null,
+      problems: [],
+      sync_status: 'success',
+      sync_error_message: null,
+      public_url: null,
+      can: { update: true },
     };
 
     const pendingDialog = (wrapper: ReturnType<typeof mount>) => wrapper.findComponent({ name: 'MeetingPendingDocumentsDialog' });

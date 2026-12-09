@@ -136,17 +136,14 @@ export function useLocalCollectionSource<T>(options: LocalCollectionSourceOption
           }))
           .sort((left, right) => collator.compare(left.label, right.label)),
       };
-    }),
-  );
+    }));
 
   const chips = computed<CollectionChip[]>(() =>
     facetDefinitions.flatMap(facet =>
       selectedValues(facet.field).map(value => ({
         id: `${facet.field}:${value}`,
         label: `${facet.label}: ${facet.valueLabel?.(value) ?? value}`,
-      })),
-    ),
-  );
+      }))));
 
   function syncUrl(): void {
     const url = new URL(window.location.href);

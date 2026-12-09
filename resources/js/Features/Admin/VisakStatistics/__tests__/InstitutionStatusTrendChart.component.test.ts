@@ -153,7 +153,11 @@ describe('InstitutionStatusTrendChart', () => {
     expect(wrapper.find('[data-slot="trend-reconstruction-legend"]').exists()).toBe(true);
     expect(wrapper.find('mask').exists()).toBe(false);
     expect(wrapper.findAll('path[class^=fill-]').map(path => path.attributes('class'))).toEqual([
-      'success', 'info', 'attention', 'danger', 'neutral',
+      'success',
+      'info',
+      'attention',
+      'danger',
+      'neutral',
     ].map(color => `fill-[color-mix(in_oklab,var(--status-${color})_28%,var(--status-${color}-surface))]`));
     expect(wrapper.find('[data-testid="trend-count-axis"]').exists()).toBe(true);
     const inspector = wrapper.get('[data-testid="trend-inspector"]');
@@ -188,7 +192,8 @@ describe('InstitutionStatusTrendChart', () => {
   it('starts keyboard inspection on available data and skips missing days', async () => {
     wrapper = mount(InstitutionStatusTrendChart, {
       props: {
-        data: [point('2026-05-01'), point('2026-05-03')], days: 30,
+        data: [point('2026-05-01'), point('2026-05-03')],
+        days: 30,
         missingDates: ['2026-04-30', '2026-05-02'],
       },
     });
@@ -208,7 +213,8 @@ describe('InstitutionStatusTrendChart', () => {
           point('2026-05-03', { left_attention: 3 }),
           point('2026-05-04', { left_attention: 4 }),
           point('2026-05-05', { left_attention: 5 }),
-        ], days: 180,
+        ],
+        days: 180,
       },
     });
     let bars = wrapper.findAll('rect[data-direction="1"]');

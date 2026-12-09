@@ -270,7 +270,7 @@ test('activity mail names the institution and the asker in the subject and leads
 
     expect($rendered['subject'])->toBe('Jonas klausia: Ar vyko „SPK“ posėdis?')
         ->and(strpos($text, 'Jonas Jonaitis rašo:'))->toBeLessThan(strpos($text, 'Atsakyk iki penktadienio.'))
-        ->and(strpos($text, 'Atsakyk iki penktadienio.'))->toBeLessThan(strpos($text, __('activity_requests.email.activity_confirmation')))
+        ->and(strpos($text, 'Atsakyk iki penktadienio.'))->toBeLessThan(strpos($text, (string) __('activity_requests.email.activity_confirmation')))
         ->and(substr_count($text, 'Jonas Jonaitis'))->toBe(1)
         ->and(renderNotificationMail(new InstitutionActivityNotification(new EloquentCollection([$automatic])), $this->recipient)['subject'])
         ->toBe('Ar vyko „SPK“ posėdis?');

@@ -80,7 +80,9 @@ describe('ContactWithPhoto', () => {
 
   it('falls back to the other locale’s pronouns before guessing from the name', () => {
     wrapper = mountCard(makeContact({
-      name: 'Jonas Jonaitis', pronouns: '', duty_pronouns: { lt: '', en: 'she / her' },
+      name: 'Jonas Jonaitis',
+      pronouns: '',
+      duty_pronouns: { lt: '', en: 'she / her' },
     }), [makeDuty()]);
 
     expect(wrapper.text()).toContain('Pirmininkė');
@@ -175,8 +177,7 @@ describe('ContactWithPhoto', () => {
   });
 
   describe('photo', () => {
-    const profileMedia = { id: 1, url: '/uploads/media/1/profile.webp', thumb: '/t.webp', srcset: '/uploads/media/1/profile.webp 1200w',
-      width: 1200, height: 900, focal_point: null, alt: null, author: null };
+    const profileMedia = { id: 1, url: '/uploads/media/1/profile.webp', thumb: '/t.webp', srcset: '/uploads/media/1/profile.webp 1200w', width: 1200, height: 900, focal_point: null, alt: null, author: null };
 
     it('uses assignment media even when its cached URL is missing or stale', () => {
       const assignmentMedia = { ...profileMedia, id: 2, url: '/assignment.webp', srcset: '/assignment.webp 1200w', focal_point: '15% 25%' };

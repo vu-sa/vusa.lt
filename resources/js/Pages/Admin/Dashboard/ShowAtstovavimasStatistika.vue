@@ -118,7 +118,7 @@
         v-else
         :tenant-ids="selectedTenantKeys"
         :type-ids="historyTypeKeys"
-        :can-scope-status-history-by-type="canScopeStatusHistoryByType"
+        :can-scope-status-history-by-type
       />
     </section>
 

@@ -30,9 +30,7 @@ export function imageFromSearch(document: Record<string, unknown>, prefix = 'ima
   if (typeof url !== 'string' || !url) return null;
   const text = (key: string) => typeof document[`${prefix}_${key}`] === 'string' ? document[`${prefix}_${key}`] as string : null;
   const dimension = (key: string) => typeof document[`${prefix}_${key}`] === 'number' ? document[`${prefix}_${key}`] as number : null;
-  return { id: null, url, thumb: typeof document.image === 'string' ? document.image : url,
-    srcset: text('srcset'), width: dimension('width'), height: dimension('height'),
-    focal_point: text('focal_point'), alt: null, author: null };
+  return { id: null, url, thumb: typeof document.image === 'string' ? document.image : url, srcset: text('srcset'), width: dimension('width'), height: dimension('height'), focal_point: text('focal_point'), alt: null, author: null };
 }
 
 /** Server-checked candidates for plain CMS image URLs. */

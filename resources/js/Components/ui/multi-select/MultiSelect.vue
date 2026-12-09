@@ -216,8 +216,7 @@ const filterFunction = (options: T[], searchTerm: string): T[] => {
   if (!searchTerm) return options;
   const term = searchTerm.toLowerCase();
   return options.filter(item =>
-    getItemLabel(item).toLowerCase().includes(term),
-  );
+    getItemLabel(item).toLowerCase().includes(term));
 };
 
 // Remove an item from selection

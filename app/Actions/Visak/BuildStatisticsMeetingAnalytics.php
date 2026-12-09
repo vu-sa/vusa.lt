@@ -145,12 +145,10 @@ class BuildStatisticsMeetingAnalytics
         foreach ($institutions as $institution) {
             $typeId = $institutionColumnIds[$institution->id] ?? null;
             $key = self::typeKey($typeId);
-            if (! isset($present[$key])) {
-                $present[$key] = [
-                    'type_id' => $typeId,
-                    'title' => $typeId === null ? $otherTitle : ($columns[$typeId] ?? $otherTitle),
-                ];
-            }
+            $present[$key] ??= [
+                'type_id' => $typeId,
+                'title' => $typeId === null ? $otherTitle : ($columns[$typeId] ?? $otherTitle),
+            ];
         }
 
         return $present;

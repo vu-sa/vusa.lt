@@ -26,6 +26,5 @@ const delegatedProps = computed(() => {
 });
 
 const { filterState } = useCommand();
-const isRender = computed(() => !!filterState.search && filterState.filtered.count === 0,
-);
+const isRender = computed(() => !!filterState.search && filterState.filtered.count === 0);
 </script>

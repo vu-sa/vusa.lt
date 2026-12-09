@@ -201,8 +201,13 @@ const typeOptions = computed(() => [
 ]);
 
 const blank = (): TenantInput => ({
-  fullname: '', shortname: '', type: TenantType.Padalinys, alias: '', shortname_vu: '',
-  primary_institution_id: null, goals_enabled: false,
+  fullname: '',
+  shortname: '',
+  type: TenantType.Padalinys,
+  alias: '',
+  shortname_vu: '',
+  primary_institution_id: null,
+  goals_enabled: false,
 });
 
 const form = useForm<TenantInput>(blank());
@@ -216,8 +221,11 @@ const initialHits = computed(() => {
   const institution = selectedInstitution.value;
   if (!institution || crossTenantSelection.value) return [];
   return [normalizeHit('institutions', {
-    id: institution.id, name_lt: institution.name, name_en: institution.name,
-    tenant_shortname: institution.tenant?.shortname, is_active: institution.is_active,
+    id: institution.id,
+    name_lt: institution.name,
+    name_en: institution.name,
+    tenant_shortname: institution.tenant?.shortname,
+    is_active: institution.is_active,
   })];
 });
 

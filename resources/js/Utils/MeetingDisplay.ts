@@ -2,11 +2,11 @@ import { LocaleEnum } from '@/Types/enums';
 import { MeetingType } from '@/Types/MeetingType';
 import { formatDateWith, formatTime } from '@/Utils/dateTime';
 
-type MeetingTypeLike
-  = | string
-    | null
-    | undefined
-    | { value?: string | null };
+type MeetingTypeLike =
+  | string
+  | null
+  | undefined
+  | { value?: string | null };
 
 interface MeetingLike {
   start_time: string | Date;

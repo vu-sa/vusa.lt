@@ -176,8 +176,7 @@ const actionWindow = useActionWindow();
 const isAtLeastMd = useMediaQuery('(min-width: 768px)');
 
 const relatedInstitutions = computed<AtstovavimasInstitution[]>(() =>
-  (props.relatedInstitutions ?? []).map(institution => ({ ...institution, id: String(institution.id) })),
-);
+  (props.relatedInstitutions ?? []).map(institution => ({ ...institution, id: String(institution.id) })));
 
 // Getter keeps reactivity when an Inertia partial reload replaces the prop.
 const atstovavimasData = useAtstovavimasData(() => props.user, () => props.userInstitutions);
@@ -190,32 +189,27 @@ const userScopedInstitutions = computed(() => {
   const selectedTenantIds = new Set(timelineFilters.userTenantFilter.value);
 
   return atstovavimasData.institutions.value.filter(institution =>
-    selectedTenantIds.has(String(institution.tenant?.id)),
-  );
+    selectedTenantIds.has(String(institution.tenant?.id)));
 });
 
 const userScopedInstitutionIds = computed(() =>
-  new Set(userScopedInstitutions.value.map(institution => String(institution.id))),
-);
+  new Set(userScopedInstitutions.value.map(institution => String(institution.id))));
 
 // Followed institutions sit outside the tenant selector, which only lists the user's duty tenants.
 const scopedUpcoming = computed<HomeMeeting[]>(() => {
   const selectedTenantIds = new Set(timelineFilters.userTenantFilter.value);
 
   return props.upcomingMeetings.items.filter(meeting =>
-    meeting.is_followed || selectedTenantIds.has(String(meeting.tenant_id)),
-  );
+    meeting.is_followed || selectedTenantIds.has(String(meeting.tenant_id)));
 });
 
 // Only the unfiltered total is known beyond the capped payload.
 const scopedUpcomingTotal = computed(() =>
-  scopedUpcoming.value.length === props.upcomingMeetings.items.length ? props.upcomingMeetings.total : scopedUpcoming.value.length,
-);
+  scopedUpcoming.value.length === props.upcomingMeetings.items.length ? props.upcomingMeetings.total : scopedUpcoming.value.length);
 
 // Related institutions joined only once their filter is on; the store resets when the set changes.
 const shownRelatedInstitutionIds = computed(() =>
-  timelineFilters.showRelatedInstitutionsUser.value ? relatedInstitutions.value.map(institution => institution.id) : [],
-);
+  timelineFilters.showRelatedInstitutionsUser.value ? relatedInstitutions.value.map(institution => institution.id) : []);
 
 const meetingInstitutionIds = computed(() => [
   ...new Set([...atstovavimasData.institutions.value.map(institution => String(institution.id)), ...shownRelatedInstitutionIds.value]),
@@ -237,8 +231,7 @@ const institutionHasActivity = computed(() => Object.fromEntries(
 ));
 
 const userScopedGaps = computed(() =>
-  atstovavimasData.userGaps.value.filter(gap => userScopedInstitutionIds.value.has(String(gap.institution_id))),
-);
+  atstovavimasData.userGaps.value.filter(gap => userScopedInstitutionIds.value.has(String(gap.institution_id))));
 
 // --- User institutions (prioritized, always visible) ------------------------------------------
 
@@ -281,8 +274,7 @@ const myInstitutionsHrefLabel = computed(() => props.ownInstitutionIds.length > 
 const isPrimarySectionEmpty = computed(() =>
   myInstitutions.value.length === 0
   && scopedUpcoming.value.length === 0
-  && props.coordinators?.length === 0,
-);
+  && props.coordinators?.length === 0);
 
 function recordActivityFor(institution: InstitutionActivityInsight): void {
   actionWindow.open({ flow: 'institution.report', institution: { id: institution.id, name: institution.name } });

@@ -58,8 +58,7 @@ const loading = computed(() => isLoading.value);
  * wrong for almost every institution, and a wrong default is worse than none.
  */
 const pattern = computed(() =>
-  institutions.value.find(institution => institution.id === draft.institution?.id)?.meeting_pattern ?? null,
-);
+  institutions.value.find(institution => institution.id === draft.institution?.id)?.meeting_pattern ?? null);
 
 /**
  * An email meeting is a deadline, so the day is the whole answer. The suggested weekday

@@ -47,6 +47,5 @@ const definitions = [
 ] as const;
 
 const availableMarks = computed(() => definitions.filter(mark =>
-  props.marks.includes(mark.name) && Boolean(props.editor.schema.marks[mark.name]) && (mark.name !== 'bold' || props.showBold),
-));
+  props.marks.includes(mark.name) && Boolean(props.editor.schema.marks[mark.name]) && (mark.name !== 'bold' || props.showBold)));
 </script>

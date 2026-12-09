@@ -1,17 +1,17 @@
 /**
  * Collections with dedicated single-collection facet configuration
  */
-export type AdminCollection
-  = | 'meetings'
-    | 'agenda_items'
-    | 'news'
-    | 'pages'
-    | 'calendar'
-    | 'institutions'
-    | 'documents'
-    | 'resources'
-    | 'duties'
-    | 'users';
+export type AdminCollection =
+  | 'meetings'
+  | 'agenda_items'
+  | 'news'
+  | 'pages'
+  | 'calendar'
+  | 'institutions'
+  | 'documents'
+  | 'resources'
+  | 'duties'
+  | 'users';
 
 /**
  * Facet value with count and selection state
@@ -37,11 +37,11 @@ export interface AdminFacet {
 /**
  * Types of facet UI components
  */
-export type FacetType
-  = | 'checkbox' // Standard checkbox list
-    | 'year-pills' // Horizontal year pills
-    | 'radio' // Single selection radio
-    | 'date-range'; // Date range picker
+export type FacetType =
+  | 'checkbox' // Standard checkbox list
+  | 'year-pills' // Horizontal year pills
+  | 'radio' // Single selection radio
+  | 'date-range'; // Date range picker
 
 /**
  * Base filter structure for admin search
@@ -63,12 +63,12 @@ export interface DateRange {
 /**
  * Search status states
  */
-export type AdminSearchStatus
-  = | 'idle'
-    | 'searching'
-    | 'loading-facets'
-    | 'loading-more'
-    | 'error';
+export type AdminSearchStatus =
+  | 'idle'
+  | 'searching'
+  | 'loading-facets'
+  | 'loading-more'
+  | 'error';
 
 /**
  * Search error with user-friendly message

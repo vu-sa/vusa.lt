@@ -117,7 +117,9 @@ const facts = computed<RecordFact[]>(() => {
 });
 
 const primaryAction = computed<AdminRecordAction>(() => ({
-  key: 'write', label: $t('representatives.rep.write'), icon: Mail,
+  key: 'write',
+  label: $t('representatives.rep.write'),
+  icon: Mail,
 }));
 
 // A mailto is not an Inertia visit, so the record action resolves it here.

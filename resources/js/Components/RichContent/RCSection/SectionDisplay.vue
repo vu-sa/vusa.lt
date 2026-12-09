@@ -72,7 +72,9 @@ import { latinizeId } from '@/Utils/String';
 import type { Section } from '@/Types/contentParts';
 
 import {
-  INNER_CLASS, SECTION_HEADING_SIZE_CLASS, type SectionHeadingLevel,
+  INNER_CLASS,
+  SECTION_HEADING_SIZE_CLASS,
+  type SectionHeadingLevel,
 } from '../sectionClasses';
 
 const props = defineProps<{

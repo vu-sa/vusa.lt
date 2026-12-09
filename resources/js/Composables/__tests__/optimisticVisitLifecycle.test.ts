@@ -9,9 +9,13 @@ import { withOptimisticRollback } from '../useOptimisticVisit';
 
 const initialPage = (): Page => ({
   ...createMockPage(),
-  component: 'Test', url: window.location.href, version: null,
-  flash: {}, rememberedState: {},
-  clearHistory: false, encryptHistory: false,
+  component: 'Test',
+  url: window.location.href,
+  version: null,
+  flash: {},
+  rememberedState: {},
+  clearHistory: false,
+  encryptHistory: false,
 });
 
 const pending: { config: HttpRequestConfig; resolve: (response: HttpResponse) => void; reject: (error: Error) => void }[] = [];
@@ -39,7 +43,8 @@ afterEach(async () => {
 
 function respond(index: number, props: Record<string, unknown> = {}) {
   pending[index]!.resolve({
-    status: 200, headers: { 'x-inertia': 'true' },
+    status: 200,
+    headers: { 'x-inertia': 'true' },
     data: JSON.stringify({ ...initialPage(), props: { errors: {}, flash: {}, ...props } }),
   });
 }
@@ -71,7 +76,8 @@ describe('optimistic visit request lifecycle', () => {
     const finish = vi.fn();
     const reconcile = vi.fn();
     router.post('/write', {}, withOptimisticRollback(undo, {
-      onSuccess: success, onFinish: finish,
+      onSuccess: success,
+      onFinish: finish,
       onBeforeUpdate: (page) => { page.props.flash.error = null; },
       onHttpException: () => false,
       onNetworkError: () => false,

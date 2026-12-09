@@ -92,8 +92,7 @@ export function useCollectionTable<T>(options: CollectionTableOptions<T>): {
   });
 
   const rowSelection = computed<RowSelectionState>(() =>
-    Object.fromEntries(options.selection.value.map(key => [key, true])),
-  );
+    Object.fromEntries(options.selection.value.map(key => [key, true])));
 
   const table = useTable<typeof features, T>({
     features,

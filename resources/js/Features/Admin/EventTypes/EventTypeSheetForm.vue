@@ -1,6 +1,7 @@
 <template>
   <SheetForm
     v-model:open="open"
+    v-model:locale="locale"
     required-note
     :created-at="eventType?.created_at"
     :updated-at="eventType?.updated_at"
@@ -8,7 +9,6 @@
     :description="$t('Renginių tipai padeda grupuoti renginius pagal jų pobūdį.')"
     :processing="form.processing"
     :dirty="form.isDirty"
-    v-model:locale="locale"
     :available-locales="['lt', 'en']"
     :missing-locale-counts
     @cancel="reset"
