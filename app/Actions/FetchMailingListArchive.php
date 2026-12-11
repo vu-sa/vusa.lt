@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\MailingList;
 use App\Services\Mailman\HyperkittyClient;
+use App\Services\Mailman\MailmanException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -12,7 +13,16 @@ use Throwable;
 
 class FetchMailingListArchive
 {
+    private const int MAX_DETAIL_ATTEMPTS = 5;
+
+    private const int MAX_PENDING = 100;
+
+    /** Detail failures in one run after which the archive is treated as unavailable until the next run. */
+    private const int MAX_RUN_FAILURES = 20;
+
     private float $deadline;
+
+    private int $runFailures = 0;
 
     public function __construct(private readonly HyperkittyClient $hyperkitty) {}
 
@@ -20,6 +30,7 @@ class FetchMailingListArchive
     {
         return Cache::lock('mailing-list:archive:'.$mailingList->id, 900)->block(2, function () use ($mailingList): int {
             $this->deadline = microtime(true) + 600;
+            $this->runFailures = 0;
             $mailingList->refresh();
             if (! $this->hyperkitty->hasArchive($mailingList->address)) {
                 $this->markSuccessfulFetch($mailingList);
@@ -70,7 +81,7 @@ class FetchMailingListArchive
             $page = $this->hyperkitty->emailPage($list->address, $offset);
             $head ??= $page['results'][0]['message_id_hash'] ?? null;
             foreach ($page['results'] as $email) {
-                if (microtime(true) >= $this->deadline) {
+                if ($this->mustStop($list)) {
                     return $added;
                 }
                 if ($email['message_id_hash'] === $list->archive_head_hash) {
@@ -104,7 +115,7 @@ class FetchMailingListArchive
                 $page = $this->hyperkitty->emailPage($list->address, $offset);
             }
             foreach ($page['results'] as $email) {
-                if (microtime(true) >= $this->deadline) {
+                if ($this->mustStop($list)) {
                     return $added;
                 }
                 $added += $this->store($list, $email);
@@ -144,16 +155,7 @@ class FetchMailingListArchive
         try {
             $detail = $this->hyperkitty->emailDetail($list->address, $hash);
         } catch (Throwable $exception) {
-            if ($pendingIndex !== false) {
-                unset($pending[$pendingIndex]);
-            }
-            $pending[] = Arr::only($email, ['message_id_hash', 'thread', 'subject', 'sender_name', 'sender', 'date']);
-            $list->update(['archive_pending_messages' => array_values($pending)]);
-            Log::warning('Failed to fetch archived mailing list message', [
-                'list' => $list->address,
-                'message_id_hash' => $hash,
-                'error' => $exception->getMessage(),
-            ]);
+            $this->recordDetailFailure($list, $email, $pending, $pendingIndex, $exception);
 
             return 0;
         }
@@ -174,6 +176,45 @@ class FetchMailingListArchive
         }
 
         return 1;
+    }
+
+    /**
+     * Queues the message for a later run, or gives up on it once it is gone or keeps failing.
+     *
+     * @param  array<string, mixed>  $email
+     * @param  list<array<string, mixed>>  $pending
+     */
+    private function recordDetailFailure(MailingList $list, array $email, array $pending, int|false $pendingIndex, Throwable $exception): void
+    {
+        $this->runFailures++;
+        $hash = $email['message_id_hash'];
+        $attempts = ($pendingIndex === false ? 0 : (int) ($pending[$pendingIndex]['attempts'] ?? 1)) + 1;
+        if ($pendingIndex !== false) {
+            unset($pending[$pendingIndex]);
+        }
+        $gone = $exception instanceof MailmanException && in_array($exception->getCode(), [404, 410], true);
+        $giveUp = $gone || $attempts >= self::MAX_DETAIL_ATTEMPTS;
+        if (! $giveUp) {
+            $pending[] = [...Arr::only($email, ['message_id_hash', 'thread', 'subject', 'sender_name', 'sender', 'date']), 'attempts' => $attempts];
+        }
+        $list->update(['archive_pending_messages' => $pending === [] ? null : array_values($pending)]);
+
+        Log::warning($giveUp ? 'Gave up on an archived mailing list message' : 'Failed to fetch archived mailing list message', [
+            'list' => $list->address,
+            'message_id_hash' => $hash,
+            'attempts' => $attempts,
+            'error' => $exception->getMessage(),
+        ]);
+    }
+
+    /**
+     * The run ends early, before any cursor moves past messages it could neither store nor queue for a retry.
+     */
+    private function mustStop(MailingList $list): bool
+    {
+        return microtime(true) >= $this->deadline
+            || $this->runFailures >= self::MAX_RUN_FAILURES
+            || count($list->archive_pending_messages ?? []) >= self::MAX_PENDING;
     }
 
     /** @param list<array<string, mixed>> $pending */

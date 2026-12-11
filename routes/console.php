@@ -133,11 +133,13 @@ Schedule::command('search:sync-public')
     ->createMutexNameUsing('schedule:sync-public-search-index')
     ->withoutOverlapping(5);
 
+// After staging's 04:00 database refresh, in the background so it never holds up the scheduler.
 Schedule::command('search:sync-public --full')
-    ->weeklyOn(0, '04:17')
+    ->weeklyOn(0, '05:17')
     ->name('reconcile-public-search-index')
     ->createMutexNameUsing('schedule:sync-public-search-index')
-    ->withoutOverlapping(120);
+    ->withoutOverlapping(60)
+    ->runInBackground();
 
 // An institution's activity status drifts with the calendar alone, so the admin index is
 // refreshed nightly; meeting and check-in saves update it in between.

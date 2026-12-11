@@ -78,9 +78,44 @@ test('the recovery command clears only confirmed false deletion markers and cont
         ->count(3)->create(['fileable_id' => $institution->id])->sortBy('id')->values()->all();
     fakeFileableGraphLookup(fileableGraphError(503), fileableGraphError(404), new DriveItem);
 
-    $this->artisan('sharepoint:recheck-deleted-files')->assertFailed();
+    config(['filesystems.sharepoint.vusa_drive_id' => 'test-drive']);
+
+    $this->artisan('sharepoint:recheck-deleted-files', ['--since' => today()->subDay()->toDateString()])->assertFailed();
 
     expect($unavailable->fresh()->deleted_externally_at)->not->toBeNull()
         ->and($missing->fresh()->deleted_externally_at)->not->toBeNull()
         ->and($found->fresh()->deleted_externally_at)->toBeNull();
+});
+
+test('the recovery command leaves deletions outside the window alone and changes nothing on a dry run', function (): void {
+    config(['filesystems.sharepoint.vusa_drive_id' => 'test-drive']);
+    $institution = Institution::factory()->for(Tenant::main())->create();
+    $adminDeleted = FileableFile::factory()->create(['fileable_id' => $institution->id, 'deleted_externally_at' => now()->subMonth()]);
+    $hiddenBySync = FileableFile::factory()->create(['fileable_id' => $institution->id, 'deleted_externally_at' => now()->subDay()]);
+    fakeFileableGraphLookup(new DriveItem);
+
+    $this->artisan('sharepoint:recheck-deleted-files', ['--since' => today()->subWeek()->toDateString(), '--dry-run' => true])
+        ->expectsOutputToContain('Would restore 1')
+        ->assertSuccessful();
+
+    expect($hiddenBySync->fresh()->deleted_externally_at)->not->toBeNull()
+        ->and($adminDeleted->fresh()->deleted_externally_at)->not->toBeNull();
+});
+
+test('the recovery command refuses to run without a window or a configured drive', function (): void {
+    config(['filesystems.sharepoint.vusa_drive_id' => null]);
+    $this->artisan('sharepoint:recheck-deleted-files', ['--since' => today()->toDateString()])->assertFailed();
+
+    config(['filesystems.sharepoint.vusa_drive_id' => 'test-drive']);
+    $this->artisan('sharepoint:recheck-deleted-files')->assertFailed();
+});
+
+test('a sync that finds most attachments missing marks none of them', function (): void {
+    $institution = Institution::factory()->for(Tenant::main())->create();
+    $files = FileableFile::factory()->count(21)->create(['fileable_id' => $institution->id]);
+    fakeFileableGraphLookup(...array_fill(0, 21, fileableGraphError(404)));
+
+    (new SyncFileableFilesJob)->handle();
+
+    expect(FileableFile::query()->whereKey($files->modelKeys())->whereNotNull('deleted_externally_at')->count())->toBe(0);
 });

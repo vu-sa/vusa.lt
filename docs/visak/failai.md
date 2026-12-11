@@ -116,6 +116,7 @@ Kas mato ir redaguoja posėdžius bei institucijas, aprašyta puslapiuose
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 - Kartą per savaitę platforma patikrina failus SharePoint: atnaujina pavadinimą, tipą ir dydį, o
-  SharePoint nebesančius failus pašalina iš sąrašo.
+  SharePoint nebesančius failus pašalina iš sąrašo. Failas pašalinamas tik tada, kai SharePoint
+  patvirtina, kad jo nebėra; jei SharePoint laikinai nepasiekiamas, failas paliekamas ir tikrinamas kitą kartą.
 - Jei atveriant failą paaiškėja, kad jo SharePoint nebėra, failas pažymimas ir rodomas
   pranešimas.

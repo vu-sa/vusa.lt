@@ -15,6 +15,9 @@ class CheckKnowledgeSourceUrlJob implements ShouldQueue
 
     public $timeout = 85;
 
+    /** @var list<int> */
+    public array $backoff = [60, 300];
+
     public bool $deleteWhenMissingModels = true;
 
     public function __construct(public KnowledgeItemSource $source) {}

@@ -166,11 +166,14 @@ class MailmanClient
     {
         $this->ensureWritable();
         $listId = $list->mailmanListId();
-        $config = $this->listConfig($listId);
-        $list->update(['pending_delivery_settings' => [
-            'send_welcome_message' => (bool) $config['send_welcome_message'],
-            'send_goodbye_message' => (bool) $config['send_goodbye_message'],
-        ]]);
+        // A restore that failed earlier left the list silenced; snapshotting now would save the silenced values.
+        if ($list->pending_delivery_settings === null) {
+            $config = $this->listConfig($listId);
+            $list->update(['pending_delivery_settings' => [
+                'send_welcome_message' => (bool) $config['send_welcome_message'],
+                'send_goodbye_message' => (bool) $config['send_goodbye_message'],
+            ]]);
+        }
 
         try {
             $this->updateConfig($listId, ['send_welcome_message' => false, 'send_goodbye_message' => false]);
@@ -183,10 +186,18 @@ class MailmanClient
 
     public function restoreDeliverySettings(MailingList $list): void
     {
-        if ($list->pending_delivery_settings !== null) {
-            $this->updateConfig($list->mailmanListId(), $list->pending_delivery_settings);
-            $list->update(['pending_delivery_settings' => null]);
+        if ($list->pending_delivery_settings === null) {
+            return;
         }
+
+        try {
+            $this->updateConfig($list->mailmanListId(), $list->pending_delivery_settings);
+        } catch (MailmanException $exception) {
+            if ($exception->getCode() !== 404) {
+                throw $exception;
+            }
+        }
+        $list->update(['pending_delivery_settings' => null]);
     }
 
     /**
@@ -244,7 +255,7 @@ class MailmanClient
         }
 
         if (! $response->successful()) {
-            throw new MailmanException(sprintf('Mailman %s %s failed with %d: %s', $method, $path, $response->status(), mb_substr($response->body(), 0, 300)));
+            throw new MailmanException(sprintf('Mailman %s %s failed with %d: %s', $method, $path, $response->status(), mb_substr($response->body(), 0, 300)), $response->status());
         }
 
         return $response;

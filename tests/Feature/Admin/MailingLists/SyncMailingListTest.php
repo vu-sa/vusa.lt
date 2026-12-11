@@ -12,6 +12,7 @@ use App\Models\MailingList;
 use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Mailman\MailmanClient;
 use App\Services\Mailman\MailmanException;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -206,6 +207,48 @@ test('a later sync restores delivery settings even when membership already match
         ->and($patches)->toBe([['send_welcome_message' => false, 'send_goodbye_message' => false], $original, $original])
         ->and($this->list->fresh()->pending_delivery_settings)->toBeNull()
         ->and($this->list->fresh()->last_sync_status)->toBe(MailingListSyncStatus::Synced);
+});
+
+test('a failed restore is retried before the next sync silences the list again', function (): void {
+    mailingListEmailSource($this->list, 'new@vusa.lt');
+    $original = ['send_welcome_message' => true, 'send_goodbye_message' => false];
+    $this->list->update(['pending_delivery_settings' => $original]);
+    $remote = ['send_welcome_message' => false, 'send_goodbye_message' => false];
+    $patches = 0;
+
+    Http::fake([
+        MAILMAN.'/lists/centriniai.konf.vusa.lt/roster/member*' => Http::response(['entries' => [], 'total_size' => 0]),
+        MAILMAN.'/lists/centriniai.konf.vusa.lt/config' => function (Request $request) use (&$remote, &$patches) {
+            if ($request->method() === 'GET') {
+                return Http::response($remote);
+            }
+            // The first restore fails again, so the sync silences a list that is already silent.
+            if (++$patches === 1) {
+                return Http::response(null, 503);
+            }
+            $remote = $request->data();
+
+            return Http::response(null, 204);
+        },
+        MAILMAN.'/members' => Http::response(null, 201),
+    ]);
+
+    expect(fn () => app(SyncMailingList::class)->apply($this->list->fresh()))->toThrow(MailmanException::class)
+        ->and($this->list->fresh()->pending_delivery_settings)->toBe($original);
+
+    app(SyncMailingList::class)->apply($this->list->fresh());
+
+    expect($remote)->toBe($original)
+        ->and($this->list->fresh()->pending_delivery_settings)->toBeNull();
+});
+
+test('a pending restore for a list gone from Mailman is dropped', function (): void {
+    $this->list->update(['pending_delivery_settings' => ['send_welcome_message' => true, 'send_goodbye_message' => true]]);
+    Http::fake([MAILMAN.'/lists/centriniai.konf.vusa.lt/config' => Http::response(['title' => 'Not Found'], 404)]);
+
+    app(MailmanClient::class)->restoreDeliverySettings($this->list->fresh());
+
+    expect($this->list->fresh()->pending_delivery_settings)->toBeNull();
 });
 
 test('a failed roster read stops the sync before any change', function (): void {
