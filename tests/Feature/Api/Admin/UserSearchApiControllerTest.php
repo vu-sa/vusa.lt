@@ -162,6 +162,29 @@ describe('search', function (): void {
             ->and($match['email'])->toBe('s***@stud.vu.lt');
     });
 
+    test('duty-member needs the whole address to find someone outside its tenants by email', function (): void {
+        $foreign = makeUser(Tenant::factory()->create(['type' => 'padalinys']));
+        $foreign->update(['name' => 'Kitas Žmogus', 'email' => 'slaptas.adresas@stud.vu.lt']);
+        $search = fn (string $term) => collect(asUser($this->coordinator)
+            ->getJson(route('api.v1.admin.users.search', ['search' => $term, 'purpose' => 'duty-member']))
+            ->assertOk()
+            ->json('data'))->firstWhere('id', $foreign->id);
+
+        expect($search('slaptas.adr'))->toBeNull()
+            ->and($search('slaptas.adresas@stud.vu.lt')['email'])->toBe('s***@stud.vu.lt');
+    });
+
+    test('masks the email of someone with no duty yet', function (): void {
+        $unclaimed = User::factory()->create(['name' => 'Nauja Narė', 'email' => 'nauja.nare@stud.vu.lt']);
+
+        $match = collect(asUser($this->coordinator)
+            ->getJson(route('api.v1.admin.users.search', ['search' => 'Nauja', 'purpose' => 'problem']))
+            ->assertOk()
+            ->json('data'))->firstWhere('id', $unclaimed->id);
+
+        expect($match['email'])->toBe('n***@stud.vu.lt');
+    });
+
     test('duty-member shows full emails in the caller’s duty scope', function (): void {
         $own = makeUser($this->tenant);
         $own->update(['name' => 'Savas Savaitis', 'email' => 'savas@stud.vu.lt']);
