@@ -97,24 +97,22 @@ class SendMemberRegistrationNotification implements ShouldQueue
             )),
         );
 
-        foreach ($mailableDuties as $mailableDuty) {
-            /** @var Duty $mailableDuty */
-            RecordNotificationDelivery::execute("{$registrationKey}:duty:{$mailableDuty->id}", function () use ($event, $nameResponse, $institution, $mailableDuty, $form): void {
-                $notification = new MemberRegistrationNotification($event->registration->id, $nameResponse->getValue(), $institution, $mailableDuty->email, $form->id);
-                $holder = $mailableDuty->current_users()->first();
+        RecordNotificationDelivery::each($mailableDuties->map(fn (Duty $mailableDuty) => fn (): bool => RecordNotificationDelivery::execute("{$registrationKey}:duty:{$mailableDuty->id}", function () use ($event, $nameResponse, $institution, $mailableDuty, $form): void {
+            $notification = new MemberRegistrationNotification($event->registration->id, $nameResponse->getValue(), $institution, $mailableDuty->email, $form->id);
+            // A deactivated holder gets nothing, so the role inbox is mailed as if the duty were vacant.
+            $holder = $mailableDuty->current_users()->where('users.is_active', true)->first();
 
-                if ($holder === null) {
-                    Notification::sendNow(
-                        Notification::route('mail', $mailableDuty->email),
-                        $notification,
-                        ['mail'],
-                    );
+            if ($holder === null) {
+                Notification::sendNow(
+                    Notification::route('mail', $mailableDuty->email),
+                    $notification,
+                    ['mail'],
+                );
 
-                    return;
-                }
+                return;
+            }
 
-                Notification::send($holder, $notification);
-            });
-        }
+            Notification::send($holder, $notification);
+        })));
     }
 }

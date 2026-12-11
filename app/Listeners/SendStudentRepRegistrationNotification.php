@@ -8,6 +8,7 @@ use App\Events\StudentRepRegistrationCreated;
 use App\Helpers\AddressivizeHelper;
 use App\Mail\ConfirmStudentRepRegistration;
 use App\Models\FieldResponse;
+use App\Models\User;
 use App\Notifications\StudentRepRegistrationNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Log;
@@ -87,18 +88,15 @@ class SendStudentRepRegistrationNotification implements ShouldQueue
             )),
         );
 
-        $sent = 0;
-        foreach ($managers as $manager) {
-            $sent += (int) RecordNotificationDelivery::execute(
-                "{$registrationKey}:manager:{$manager->id}",
-                fn () => Notification::send($manager, new StudentRepRegistrationNotification(
-                    (string) $event->registration->id,
-                    $nameResponse->getValue(),
-                    $institution,
-                    $form->id,
-                )),
-            );
-        }
+        $sent = RecordNotificationDelivery::each($managers->map(fn (User $manager) => fn (): bool => RecordNotificationDelivery::execute(
+            "{$registrationKey}:manager:{$manager->id}",
+            fn () => Notification::send($manager, new StudentRepRegistrationNotification(
+                (string) $event->registration->id,
+                $nameResponse->getValue(),
+                $institution,
+                $form->id,
+            )),
+        )));
 
         Log::info('Student rep registration notifications sent', [
             'registration_id' => $event->registration->id,

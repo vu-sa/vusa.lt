@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Notifications\RecordNotificationDelivery;
 use App\Actions\Schedulable\TaskNotifier;
 use App\Jobs\CheckKnowledgeSourceUrlsJob;
 use App\Jobs\DiscoverSharepointDocumentsJob;
@@ -165,6 +166,11 @@ Schedule::command('notifications:prune-digests --older-than=30 --force')
     ->daily()
     ->name('prune-notification-digests')
     ->withoutOverlapping(10);
+
+// Delivery keys only need to outlive the reminder catch-up window and queue retries.
+Schedule::call(fn () => RecordNotificationDelivery::prune(now()->subDays(60)))
+    ->daily()
+    ->name('prune-notification-deliveries');
 
 // =====================================================================
 // BACKUPS & RETENTION

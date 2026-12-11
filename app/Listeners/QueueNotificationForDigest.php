@@ -43,7 +43,7 @@ class QueueNotificationForDigest
             return;
         }
 
-        if ($notifiable->trashed() || $notifiable->isGloballyMuted()
+        if ($notifiable->trashed() || ! ($notifiable->is_active ?? true) || $notifiable->isGloballyMuted()
             || $notifiable->emailDeliveryFor($notification->type()) !== EmailDelivery::Digest
             || $notifiable->notificationEmails() === []) {
             return;

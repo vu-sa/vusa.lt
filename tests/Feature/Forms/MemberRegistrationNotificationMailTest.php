@@ -54,7 +54,7 @@ function informChairMail(): array
 }
 
 describe('coordinator mail recipient', function (): void {
-    test('a retry after a staff mail failure resumes without repeating the confirmation or earlier staff mail', function (): void {
+    test('a failing staff mail does not block the others, and a retry sends only the failed one', function (): void {
         $first = Duty::factory()->for($this->institution)->create(['email' => 'first@vusa.lt', 'order' => 1]);
         $second = Duty::factory()->for($this->institution)->create(['email' => 'second@vusa.lt', 'order' => 2]);
         grantPurpose($first, ResponsibilityPurpose::MemberRegistration, $this->tenant);
@@ -66,7 +66,7 @@ describe('coordinator mail recipient', function (): void {
         $fail = true;
         Event::listen(NotificationSending::class, function (NotificationSending $event) use (&$fail): void {
             if ($fail && $event->channel === 'mail' && $event->notification instanceof MemberRegistrationNotification
-                && $event->notification->email === 'second@vusa.lt') {
+                && $event->notification->email === 'first@vusa.lt') {
                 $fail = false;
                 throw new RuntimeException('Staff mail failed');
             }
@@ -75,11 +75,25 @@ describe('coordinator mail recipient', function (): void {
         $listener = app(SendMemberRegistrationNotification::class);
         $event = new MemberRegistrationCreated($registration);
         expect(fn () => $listener->handle($event))->toThrow(RuntimeException::class, 'Staff mail failed');
-        expect(sentMail()->pluck('recipients')->flatten()->all())->toBe(['naujas.narys@example.com', 'first@vusa.lt']);
+        expect(sentMail()->pluck('recipients')->flatten()->all())->toBe(['naujas.narys@example.com', 'second@vusa.lt']);
 
         $listener->handle($event);
 
-        expect(sentMail()->pluck('recipients')->flatten()->all())->toBe(['naujas.narys@example.com', 'first@vusa.lt', 'second@vusa.lt']);
+        expect(sentMail()->pluck('recipients')->flatten()->all())->toBe(['naujas.narys@example.com', 'second@vusa.lt', 'first@vusa.lt']);
+    });
+
+    test('a deactivated holder does not stop the intake duty inbox from being mailed', function (): void {
+        $holder = User::factory()->create(['email' => 'personal@gmail.com']);
+        $holder->forceFill(['is_active' => false])->save();
+        $duty = Duty::factory()
+            ->for($this->institution)
+            ->hasAttached($holder, ['start_date' => now()->subDay(), 'end_date' => now()->addYear(), 'additional_email' => null])
+            ->create(['email' => 'intake@vusa.lt']);
+        grantPurpose($duty, ResponsibilityPurpose::MemberRegistration, $this->tenant);
+
+        submitMemberRegistration($this->form, $this->tenant);
+
+        expect(informChairMail()['recipients'])->toBe(['intake@vusa.lt']);
     });
 
     test('a vacant intake duty still receives the standard registration email', function (): void {

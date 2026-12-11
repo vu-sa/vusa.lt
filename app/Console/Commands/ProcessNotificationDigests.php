@@ -60,7 +60,7 @@ class ProcessNotificationDigests extends Command
         foreach ($pendingByUser as $userId => $digestItems) {
             $user = $users->get($userId);
 
-            $digestEmails = $user?->notificationEmails() ?? [];
+            $digestEmails = $user !== null && ($user->is_active ?? true) ? $user->notificationEmails() : [];
 
             if ($user === null || $digestEmails === []) {
                 NotificationDigestQueue::whereKey($digestItems->pluck('id'))->delete();

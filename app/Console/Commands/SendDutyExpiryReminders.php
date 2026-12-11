@@ -44,10 +44,10 @@ class SendDutyExpiryReminders extends Command
             }
 
             $endDate = $dutiable->end_date->toDateString();
-            $sent = RecordNotificationDelivery::execute(
+            $sent = RecordNotificationDelivery::each([fn (): bool => RecordNotificationDelivery::execute(
                 "duty-expiry:{$dutiable->id}:{$endDate}:{$user->id}",
                 fn () => $user->notify(new DutyExpiringNotification($duty, $dutiable, self::REMINDER_DAYS)),
-            );
+            )], rethrow: false) > 0;
 
             if ($sent) {
                 $sentCount++;

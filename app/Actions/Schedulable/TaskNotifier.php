@@ -35,12 +35,10 @@ class TaskNotifier
             $deadline = $task->due_date->toDateString();
             $remainingDays = (int) $today->diffInDays($task->due_date->copy()->startOfDay());
 
-            foreach ($recipients as $user) {
-                RecordNotificationDelivery::execute(
-                    "task-reminder:{$task->id}:{$deadline}:{$daysLeft}:{$user->id}",
-                    fn () => $user->notify(new TaskReminderNotification($task, $remainingDays)),
-                );
-            }
+            RecordNotificationDelivery::each($recipients->map(fn (User $user) => fn (): bool => RecordNotificationDelivery::execute(
+                "task-reminder:{$task->id}:{$deadline}:{$daysLeft}:{$user->id}",
+                fn () => $user->notify(new TaskReminderNotification($task, $remainingDays)),
+            )), rethrow: false);
         }
     }
 }

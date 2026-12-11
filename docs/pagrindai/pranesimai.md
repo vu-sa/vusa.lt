@@ -75,6 +75,7 @@ pašto dėžutę. Kad organizacija nepraleistų naujų narių, šių pranešimų
 - **Nutildymas**: jei nori susikaupti, profilio nustatymuose gali laikinai nutildyti pranešimus
   (1 valandai, 4 valandoms arba iki rytojaus). Nutildymo metu nesiunčiami pavieniai el. laiškai, pranešimai į įrenginį ir suvestinės,
   išskyrus privalomus registracijų laiškus. Varpelyje pranešimai kaupiasi įprastai.
+- **Nustatymai tikrinami siuntimo metu**: jei pakeiti pranešimų nustatymus ar nutildai pranešimus, kol laiškas ar suvestinė dar laukia eilėje, taikomi nauji nustatymai. Išjungtoms paskyroms pranešimai nesiunčiami.
 
 ## Kas ir kada gauna pranešimus {#auditorija}
 

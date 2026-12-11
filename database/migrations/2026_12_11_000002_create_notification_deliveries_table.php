@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('notification_deliveries', function (Blueprint $table): void {
             $table->string('delivery_key', 191)->primary();
+            $table->timestamp('created_at')->useCurrent()->index();
         });
     }
 

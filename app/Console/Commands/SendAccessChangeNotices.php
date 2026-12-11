@@ -47,10 +47,10 @@ class SendAccessChangeNotices extends Command
                     continue;
                 }
 
-                $sent += (int) RecordNotificationDelivery::execute(
+                $sent += RecordNotificationDelivery::each([fn (): bool => RecordNotificationDelivery::execute(
                     "{$key}:{$user->id}",
                     fn () => $user->notify(new AccessChangedNotification($changes->all(), $date)),
-                );
+                )], rethrow: false);
             }
         });
 
