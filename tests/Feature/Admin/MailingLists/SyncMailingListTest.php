@@ -170,6 +170,44 @@ test('restores the list settings when a change fails part-way', function (): voi
     expect($this->list->fresh()->last_sync_status)->toBe(MailingListSyncStatus::Failed);
 });
 
+test('a later sync restores delivery settings even when membership already matches', function (): void {
+    mailingListEmailSource($this->list, 'new@vusa.lt');
+    $original = ['send_welcome_message' => true, 'send_goodbye_message' => false];
+    $patches = [];
+    $entries = [];
+
+    Http::fake([
+        MAILMAN.'/lists/centriniai.konf.vusa.lt/roster/member*' => function () use (&$entries) {
+            return Http::response(['entries' => $entries, 'total_size' => count($entries)]);
+        },
+        MAILMAN.'/lists/centriniai.konf.vusa.lt/config' => function (Request $request) use (&$patches, $original) {
+            if ($request->method() === 'GET') {
+                return Http::response($original);
+            }
+
+            $patches[] = $request->data();
+
+            return Http::response(null, count($patches) === 2 ? 503 : 204);
+        },
+        MAILMAN.'/members' => function () use (&$entries) {
+            $entries[] = ['email' => 'new@vusa.lt', 'member_id' => 'new-member'];
+
+            return Http::response(null, 201);
+        },
+    ]);
+
+    expect(fn () => app(SyncMailingList::class)->apply($this->list))->toThrow(MailmanException::class)
+        ->and($this->list->fresh()->pending_delivery_settings)->toBe($original)
+        ->and($this->list->fresh()->last_sync_status)->toBe(MailingListSyncStatus::Failed);
+
+    $diff = app(SyncMailingList::class)->apply($this->list->fresh());
+
+    expect($diff->isEmpty())->toBeTrue()
+        ->and($patches)->toBe([['send_welcome_message' => false, 'send_goodbye_message' => false], $original, $original])
+        ->and($this->list->fresh()->pending_delivery_settings)->toBeNull()
+        ->and($this->list->fresh()->last_sync_status)->toBe(MailingListSyncStatus::Synced);
+});
+
 test('a failed roster read stops the sync before any change', function (): void {
     fakeMailman([], rosterStatus: 503);
     mailingListEmailSource($this->list, 'new@vusa.lt');

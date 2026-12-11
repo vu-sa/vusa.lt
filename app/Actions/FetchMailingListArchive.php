@@ -4,8 +4,11 @@ namespace App\Actions;
 
 use App\Models\MailingList;
 use App\Services\Mailman\HyperkittyClient;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class FetchMailingListArchive
 {
@@ -19,12 +22,13 @@ class FetchMailingListArchive
             $this->deadline = microtime(true) + 600;
             $mailingList->refresh();
             if (! $this->hyperkitty->hasArchive($mailingList->address)) {
-                $mailingList->update(['archive_fetched_at' => now()]);
+                $this->markSuccessfulFetch($mailingList);
 
                 return 0;
             }
 
-            $added = $this->fetchNewMessages($mailingList);
+            $added = $this->retryPendingMessages($mailingList);
+            $added += $this->fetchNewMessages($mailingList);
             if ($mailingList->archive_backfilled_at === null) {
                 $added += $this->backfill($mailingList);
             }
@@ -32,11 +36,29 @@ class FetchMailingListArchive
             $mailingList->update([
                 'last_post_at' => $mailingList->messages()->max('sent_at'),
                 'posts_last_year' => $mailingList->messages()->where('sent_at', '>=', now()->subYear())->count(),
-                'archive_fetched_at' => now(),
             ]);
+            $this->markSuccessfulFetch($mailingList);
 
             return $added;
         });
+    }
+
+    private function markSuccessfulFetch(MailingList $list): void
+    {
+        if ($list->archive_pending_messages === null && microtime(true) < $this->deadline) {
+            $list->update(['archive_fetched_at' => now()]);
+        }
+    }
+
+    private function retryPendingMessages(MailingList $list): int
+    {
+        $added = 0;
+        // Bound retries so unavailable details cannot take the entire budget from new posts.
+        foreach (array_slice($list->archive_pending_messages ?? [], 0, 10) as $email) {
+            $added += $this->store($list, $email, retry: true);
+        }
+
+        return $added;
     }
 
     private function fetchNewMessages(MailingList $list): int
@@ -101,13 +123,41 @@ class FetchMailingListArchive
     }
 
     /** @param array<string, mixed> $email */
-    private function store(MailingList $list, array $email): int
+    private function store(MailingList $list, array $email, bool $retry = false): int
     {
         $hash = $email['message_id_hash'];
-        if ($list->messages()->where('message_id_hash', $hash)->exists()) {
+        $pending = $list->archive_pending_messages ?? [];
+        $pendingIndex = array_search($hash, array_column($pending, 'message_id_hash'), true);
+
+        if (! $retry && $pendingIndex !== false) {
             return 0;
         }
-        $detail = $this->hyperkitty->emailDetail($list->address, $hash);
+
+        if ($list->messages()->where('message_id_hash', $hash)->exists()) {
+            if ($retry) {
+                $this->forgetPendingMessage($list, $pending, $pendingIndex);
+            }
+
+            return 0;
+        }
+
+        try {
+            $detail = $this->hyperkitty->emailDetail($list->address, $hash);
+        } catch (Throwable $exception) {
+            if ($pendingIndex !== false) {
+                unset($pending[$pendingIndex]);
+            }
+            $pending[] = Arr::only($email, ['message_id_hash', 'thread', 'subject', 'sender_name', 'sender', 'date']);
+            $list->update(['archive_pending_messages' => array_values($pending)]);
+            Log::warning('Failed to fetch archived mailing list message', [
+                'list' => $list->address,
+                'message_id_hash' => $hash,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return 0;
+        }
+
         $list->messages()->firstOrCreate(['message_id_hash' => $hash], [
             'thread_id' => HyperkittyClient::threadId($email['thread'] ?? null),
             'subject' => isset($email['subject']) ? mb_substr((string) $email['subject'], 0, 255) : null,
@@ -119,6 +169,19 @@ class FetchMailingListArchive
             'url' => $this->hyperkitty->messageUrl($list->address, $hash),
         ]);
 
+        if ($retry) {
+            $this->forgetPendingMessage($list, $pending, $pendingIndex);
+        }
+
         return 1;
+    }
+
+    /** @param list<array<string, mixed>> $pending */
+    private function forgetPendingMessage(MailingList $list, array $pending, int|false $index): void
+    {
+        if ($index !== false) {
+            unset($pending[$index]);
+            $list->update(['archive_pending_messages' => $pending === [] ? null : array_values($pending)]);
+        }
     }
 }

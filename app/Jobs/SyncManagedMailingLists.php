@@ -10,6 +10,7 @@ use App\Services\Mailman\MailmanClient;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -44,15 +45,13 @@ class SyncManagedMailingLists implements ShouldBeUniqueUntilProcessing, ShouldQu
         }
 
         if ($this->mailingListId === null) {
-            MailingList::query()->where('mode', MailingListMode::Managed)
+            $this->listsNeedingSync()
                 ->each(fn (MailingList $list) => self::dispatch($list->id));
 
             return;
         }
 
-        $list = MailingList::query()
-            ->when(! $this->activate, fn ($query) => $query->where('mode', MailingListMode::Managed))
-            ->find($this->mailingListId);
+        $list = ($this->activate ? MailingList::query() : $this->listsNeedingSync())->find($this->mailingListId);
         if ($list === null) {
             return;
         }
@@ -64,6 +63,13 @@ class SyncManagedMailingLists implements ShouldBeUniqueUntilProcessing, ShouldQu
         } catch (Throwable $exception) {
             Log::warning('Mailing list sync failed', ['list' => $list->address, 'error' => $exception->getMessage()]);
         }
+    }
+
+    /** @return Builder<MailingList> */
+    private function listsNeedingSync(): Builder
+    {
+        return MailingList::query()->where(fn ($query) => $query
+            ->where('mode', MailingListMode::Managed)->orWhereNotNull('pending_delivery_settings'));
     }
 
     public function uniqueId(): string

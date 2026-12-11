@@ -39,19 +39,10 @@ class DocumentPreviewService
         }
     }
 
-    /**
-     * Never throws: a failed fetch leaves the columns untouched, so the next run retries.
-     */
     public function refreshThumbnail(Document $document): void
     {
-        try {
-            $url = (($this->driveItem($document)->getThumbnails() ?? [])[0] ?? null)?->getLarge()?->getUrl();
-            $path = $url === null ? null : $this->storeThumbnail($document, $url);
-        } catch (\Throwable $e) {
-            Log::warning('Failed to refresh document thumbnail', ['document_id' => $document->id, 'error' => $e->getMessage()]);
-
-            return;
-        }
+        $url = (($this->driveItem($document)->getThumbnails() ?? [])[0] ?? null)?->getLarge()?->getUrl();
+        $path = $url === null ? null : $this->storeThumbnail($document, $url);
 
         if ($path === null && $document->thumbnail_path !== null) {
             Storage::delete($document->thumbnail_path);

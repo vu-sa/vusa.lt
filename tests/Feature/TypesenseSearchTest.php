@@ -6,6 +6,7 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\News;
 use App\Models\Page;
+use App\Models\PublicInstitution;
 use App\Models\PublicNews;
 use App\Models\PublicPage;
 use App\Models\Resource;
@@ -79,7 +80,8 @@ test('draft/inactive documents and calendar events are not searchable', function
 
     // Test that draft calendar events are not searchable
     $draftCalendar = Calendar::factory()->create(['is_draft' => true]);
-    expect($draftCalendar->shouldBeSearchable())->toBeFalse();
+    expect($draftCalendar->shouldBeSearchable())->toBeFalse()
+        ->and($draftCalendar->toSearchableArray())->toBe([]);
 });
 
 test('the admin news index includes drafts and scheduled articles', function (): void {
@@ -131,7 +133,13 @@ test('the public pages index excludes inactive pages', function (): void {
     $inactive = Page::factory()->create(['is_active' => false]);
 
     expect(PublicPage::find($active->id)->shouldBeSearchable())->toBeTrue()
-        ->and(PublicPage::find($inactive->id)->shouldBeSearchable())->toBeFalse();
+        ->and(PublicPage::find($inactive->id)->toSearchableArray())->toBe([]);
+});
+
+test('inactive institutions emit no public search payload for an upsert', function (): void {
+    $institution = Institution::factory()->create(['is_active' => false]);
+
+    expect(PublicInstitution::findOrFail($institution->id)->toSearchableArray())->toBe([]);
 });
 
 test('duty search array carries index-aligned member ids for current and previous members', function (): void {

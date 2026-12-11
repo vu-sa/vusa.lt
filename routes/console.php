@@ -126,13 +126,18 @@ Schedule::command('tasks:repopulate institution')
 // SEARCH INDEX SYNC
 // =====================================================================
 
-// Scheduled news/pages enter the public search index once their publish_time
-// passes. The model save hooks only fire on save, so without this nothing
-// else would ever index them — see SyncPublicSearchIndex for details.
+// The frequent sweep catches transitions that don't fire model events.
 Schedule::command('search:sync-public')
     ->everyFiveMinutes()
     ->name('sync-public-search-index')
+    ->createMutexNameUsing('schedule:sync-public-search-index')
     ->withoutOverlapping(5);
+
+Schedule::command('search:sync-public --full')
+    ->weeklyOn(0, '04:17')
+    ->name('reconcile-public-search-index')
+    ->createMutexNameUsing('schedule:sync-public-search-index')
+    ->withoutOverlapping(120);
 
 // An institution's activity status drifts with the calendar alone, so the admin index is
 // refreshed nightly; meeting and check-in saves update it in between.

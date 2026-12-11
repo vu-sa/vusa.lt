@@ -13,7 +13,7 @@ class CheckKnowledgeSourceUrlJob implements ShouldQueue
 
     public $tries = 3;
 
-    public $timeout = 90;
+    public $timeout = 85;
 
     public bool $deleteWhenMissingModels = true;
 

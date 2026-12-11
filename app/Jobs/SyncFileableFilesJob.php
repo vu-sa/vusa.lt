@@ -60,9 +60,7 @@ class SyncFileableFilesJob implements ShouldQueue
      */
     public function handle(): void
     {
-        $sharepointService = new SharepointGraphService(
-            driveId: config('filesystems.sharepoint.vusa_drive_id')
-        );
+        $sharepointService = app(SharepointGraphService::class, ['driveId' => config('filesystems.sharepoint.vusa_drive_id')]);
 
         $query = FileableFile::query()
             ->whereNull('deleted_externally_at');

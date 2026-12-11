@@ -87,6 +87,7 @@ use Spatie\SchemaOrg\Place;
  * @method static Builder<static>|Calendar whereLocale(string $column, string $locale)
  * @method static Builder<static>|Calendar whereLocales(string $column, array $locales)
  * @method static Builder<static>|Calendar whereTranslationLike(array|string $columns, string $search, ?array $locales = null)
+ * @method static Builder<static>|Calendar withSearchableRelations()
  * @method static Builder<static>|Calendar withTrashed(bool $withTrashed = true)
  * @method static Builder<static>|Calendar withoutTrashed()
  *
@@ -375,13 +376,23 @@ class Calendar extends Model implements ImageMediaOwner
         $this->touch();
     }
 
+    #[Scope]
+    protected function withSearchableRelations(Builder $query): void
+    {
+        $query->with(['tenant', 'eventType', 'tags', 'media']);
+    }
+
     protected function makeAllSearchableUsing(Builder $query): Builder
     {
-        return $query->with(['tenant', 'eventType', 'tags', 'media']);
+        return $query->withSearchableRelations();
     }
 
     public function toSearchableArray(): array
     {
+        if (! $this->shouldBeSearchable()) {
+            return [];
+        }
+
         return [
             ...SearchText::forModel($this),
             'id' => (string) $this->id,

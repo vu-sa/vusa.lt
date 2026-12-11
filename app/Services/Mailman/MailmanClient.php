@@ -162,20 +162,30 @@ class MailmanClient
      * @param  callable(): T  $callback
      * @return T
      */
-    public function silently(string $listId, callable $callback): mixed
+    public function silently(MailingList $list, callable $callback): mixed
     {
+        $this->ensureWritable();
+        $listId = $list->mailmanListId();
         $config = $this->listConfig($listId);
-        $original = [
-            'send_welcome_message' => (bool) ($config['send_welcome_message'] ?? false),
-            'send_goodbye_message' => (bool) ($config['send_goodbye_message'] ?? false),
-        ];
+        $list->update(['pending_delivery_settings' => [
+            'send_welcome_message' => (bool) $config['send_welcome_message'],
+            'send_goodbye_message' => (bool) $config['send_goodbye_message'],
+        ]]);
 
         try {
             $this->updateConfig($listId, ['send_welcome_message' => false, 'send_goodbye_message' => false]);
 
             return $callback();
         } finally {
-            $this->updateConfig($listId, $original);
+            $this->restoreDeliverySettings($list);
+        }
+    }
+
+    public function restoreDeliverySettings(MailingList $list): void
+    {
+        if ($list->pending_delivery_settings !== null) {
+            $this->updateConfig($list->mailmanListId(), $list->pending_delivery_settings);
+            $list->update(['pending_delivery_settings' => null]);
         }
     }
 

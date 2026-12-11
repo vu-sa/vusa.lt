@@ -95,6 +95,10 @@ class PublicPage extends Page
     #[\Override]
     public function toSearchableArray(): array
     {
+        if (! $this->shouldBeSearchable()) {
+            return [];
+        }
+
         $array = parent::toSearchableArray();
         unset($array['is_active'], $array['tenant_shortname']);
 

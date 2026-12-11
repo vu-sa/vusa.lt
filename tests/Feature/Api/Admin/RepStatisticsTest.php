@@ -39,7 +39,8 @@ test('an incomplete tenant-day is a gap and queues reconstruction rather than sh
     asUser(makeAdminUser())->getJson(route('api.v1.admin.visak.timeline.history', ['tenant_ids' => [$this->tenant->id, $other->id], 'days' => 30]))
         ->assertOk()->assertJsonCount(1, 'data.points')->assertJsonPath('data.points.0.date', '2026-10-20')
         ->assertJsonPath('data.pending', true)->assertJsonPath('data.missingDates.28', '2026-10-19');
-    Queue::assertPushed(ReconstructInstitutionStatusHistory::class);
+    Queue::assertPushed(ReconstructInstitutionStatusHistory::class, fn (ReconstructInstitutionStatusHistory $job): bool => $job->connection === 'long-running'
+        && $job->timeout < config('queue.connections.long-running.retry_after'));
 });
 
 test('capture writes empty tenants and ordinary retries preserve both observed and reconstructed values', function (): void {

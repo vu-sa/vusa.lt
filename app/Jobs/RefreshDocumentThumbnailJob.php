@@ -20,6 +20,8 @@ class RefreshDocumentThumbnailJob implements ShouldQueue
 
     public $timeout = 60;
 
+    public int $backoff = 60;
+
     public bool $deleteWhenMissingModels = true;
 
     public function __construct(

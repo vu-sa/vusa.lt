@@ -183,6 +183,10 @@ class PublicInstitution extends Institution
     #[\Override]
     public function toSearchableArray(): array
     {
+        if (! $this->shouldBeSearchable()) {
+            return [];
+        }
+
         return [...app(PublicInstitutionSearchIndexBuilder::class)->build($this), ...SearchText::forModel($this)];
     }
 

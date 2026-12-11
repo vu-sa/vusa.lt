@@ -123,19 +123,30 @@ test('history beyond five hundred messages resumes and remains idempotent while 
         ->and($fetch->execute($this->list))->toBe(0);
 });
 
-test('a failed message fetch does not advance the head past missing posts', function (): void {
-    $this->list->update(['archive_head_hash' => 'OLD', 'archive_backfilled_at' => now()]);
+test('a failed detail is retried independently after the head advances past it', function (): void {
+    $this->freezeSecond();
+    $previousFetch = now()->subHour();
+    $this->list->update(['archive_head_hash' => 'OLD', 'archive_backfilled_at' => now(), 'archive_fetched_at' => $previousFetch]);
     $this->list->messages()->create(['message_id_hash' => 'OLD']);
-    $emails = [archivedEmail('NEWEST', '2026-10-16'), archivedEmail('FAILED', '2026-10-15'), archivedEmail('OLD', '2026-10-01')];
+    $emails = [
+        archivedEmail('NEWEST', '2026-10-16'),
+        archivedEmail('FAILED', '2026-10-15'),
+        archivedEmail('LATER_IN_PAGE', '2026-10-14'),
+        archivedEmail('OLD', '2026-10-01'),
+    ];
     fakeArchivePages($emails, 'FAILED');
     $fetch = app(FetchMailingListArchive::class);
-    expect(fn () => $fetch->execute($this->list))->toThrow(MailmanException::class)
-        ->and($this->list->fresh()->archive_head_hash)->toBe('OLD');
+    expect($fetch->execute($this->list))->toBe(2)
+        ->and($this->list->messages()->where('message_id_hash', 'LATER_IN_PAGE')->exists())->toBeTrue()
+        ->and($this->list->fresh()->archive_head_hash)->toBe('NEWEST')
+        ->and(array_column($this->list->fresh()->archive_pending_messages, 'message_id_hash'))->toBe(['FAILED'])
+        ->and($this->list->fresh()->archive_fetched_at->equalTo($previousFetch))->toBeTrue();
 
-    fakeArchivePages($emails);
+    fakeArchivePages([$emails[0]]);
     expect($fetch->execute($this->list))->toBe(1)
-        ->and($this->list->messages()->count())->toBe(3)
-        ->and($this->list->fresh()->archive_head_hash)->toBe('NEWEST');
+        ->and($this->list->messages()->where('message_id_hash', 'FAILED')->sole()->subject)->toBe('Laiškas FAILED')
+        ->and($this->list->fresh()->archive_pending_messages)->toBeNull()
+        ->and($this->list->fresh()->archive_fetched_at->equalTo(now()))->toBeTrue();
 });
 
 test('malformed archive pages do not mark the history complete', function (): void {

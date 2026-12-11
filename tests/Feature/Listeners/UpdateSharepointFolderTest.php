@@ -4,8 +4,12 @@ use App\Events\FileableNameUpdated;
 use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Tenant;
+use App\Services\Sharepoint\SharepointFileService;
+use App\Services\Sharepoint\SharepointGraphService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Microsoft\Graph\Generated\Models\DriveItem;
 
 pest()->use(RefreshDatabase::class);
 
@@ -46,23 +50,55 @@ describe('UpdateSharepointFolder Listener', function (): void {
         Event::assertNotDispatched(FileableNameUpdated::class);
     });
 
-    test('event is dispatched during saving hook before database commit', function (): void {
-        // Create institution first
+    test('the event carries the original name after the database row is written', function (): void {
         $institution = Institution::factory()->for($this->tenant)->create([
             'name' => ['lt' => 'Original Name', 'en' => 'Original Name EN'],
         ]);
 
-        $eventFiredBeforeCommit = false;
+        $originalName = null;
+        $persistedName = null;
 
-        Event::listen(FileableNameUpdated::class, function ($event) use (&$eventFiredBeforeCommit): void {
-            // At this point, the model should be dirty (saving hook fires before commit)
-            $eventFiredBeforeCommit = $event->fileable->isDirty('name');
+        Event::listen(FileableNameUpdated::class, function ($event) use (&$originalName, &$persistedName): void {
+            $originalName = json_decode($event->fileable->getRawOriginal('name'), true)['lt'];
+            $persistedName = $event->fileable->fresh()->getTranslation('name', 'lt');
         });
 
         $institution->name = ['lt' => 'New Name', 'en' => 'New Name EN'];
         $institution->save();
 
-        expect($eventFiredBeforeCommit)->toBeTrue();
+        expect($originalName)->toBe('Original Name')->and($persistedName)->toBe('New Name');
+    });
+
+    test('the SharePoint rename runs only after a committed institution edit', function (): void {
+        $institution = Institution::factory()->for($this->tenant)->create(['name' => ['lt' => 'Original Name', 'en' => 'Original Name']]);
+        $path = SharepointFileService::pathForFileableDriveItem($institution);
+        $graph = Mockery::spy(SharepointGraphService::class);
+        $graph->shouldReceive('getDriveItemObjectByPath')->once()->with($path)->andReturn(new DriveItem);
+        $graph->shouldReceive('updateDriveItemByPath')->once()->with($path, ['name' => 'New Name'])->andReturn(new DriveItem);
+        app()->bind(SharepointGraphService::class, fn () => $graph);
+        app()->instance('env', 'local');
+        $newName = ['lt' => 'New Name', 'en' => 'New Name'];
+
+        try {
+            expect(fn () => DB::transaction(function () use ($institution, $newName): void {
+                $institution->update(['name' => $newName]);
+
+                throw new RuntimeException('Editing failed');
+            }))->toThrow(RuntimeException::class, 'Editing failed');
+            $graph->shouldNotHaveReceived('getDriveItemObjectByPath');
+            $graph->shouldNotHaveReceived('updateDriveItemByPath');
+            expect($institution->refresh()->getTranslation('name', 'lt'))->toBe('Original Name');
+
+            DB::transaction(function () use ($institution, $newName, $graph): void {
+                $institution->update(['name' => $newName]);
+                $graph->shouldNotHaveReceived('getDriveItemObjectByPath');
+                $graph->shouldNotHaveReceived('updateDriveItemByPath');
+            });
+        } finally {
+            app()->instance('env', 'testing');
+        }
+
+        $graph->shouldHaveReceived('updateDriveItemByPath')->once();
     });
 });
 

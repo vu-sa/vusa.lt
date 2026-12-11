@@ -1,11 +1,13 @@
 <?php
 
+use App\Models\Calendar;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\News;
 use App\Models\Pivots\Dutiable;
 use App\Models\PublicInstitution;
 use App\Models\PublicNews;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -119,4 +121,33 @@ test('rebuilding the news index respects rescheduling and drafts', function (): 
 
     expect(publicSyncSearchHitIds($article->title))->not->toContain((string) $article->id)
         ->and(publicSyncSearchHitIds($draft->title))->not->toContain((string) $draft->id);
+});
+
+test('the public sweep removes a draft calendar event and a delayed upsert cannot restore it', function (): void {
+    $calendar = Calendar::factory()->for(Tenant::main())->create(['is_draft' => false]);
+    $hits = fn () => Calendar::search('*')->where('id', (string) $calendar->id)->raw()['found'];
+    expect($hits())->toBe(1);
+
+    Calendar::query()->whereKey($calendar->id)->update(['is_draft' => true]);
+    $this->artisan('search:sync-public')->assertSuccessful();
+    expect($hits())->toBe(0);
+
+    $calendar->fresh()->searchableSync();
+    expect($hits())->toBe(0);
+});
+
+test('the full public reconcile recovers a publication missed during a scheduler outage', function (): void {
+    $this->freezeTime();
+    $news = News::factory()->for(Tenant::main())->create([
+        'title' => 'Scheduled Publication '.Str::uuid()->toString(),
+        'draft' => false,
+        'publish_time' => now()->addHour(),
+    ]);
+
+    $this->travel(3)->days();
+    $this->artisan('search:sync-public')->assertSuccessful();
+    expect(publicSyncSearchHitIds($news->title))->not->toContain((string) $news->id);
+
+    $this->artisan('search:sync-public --full')->assertSuccessful();
+    expect(publicSyncSearchHitIds($news->title))->toContain((string) $news->id);
 });

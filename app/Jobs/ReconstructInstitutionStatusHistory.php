@@ -18,7 +18,10 @@ class ReconstructInstitutionStatusHistory implements ShouldBeUnique, ShouldQueue
 
     public int $tries = 3;
 
-    public function __construct(public string $from, public string $to) {}
+    public function __construct(public string $from, public string $to)
+    {
+        $this->onConnection('long-running');
+    }
 
     public function uniqueId(): string
     {

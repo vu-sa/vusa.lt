@@ -6,6 +6,7 @@ use App\Enums\MailingListMode;
 use App\Enums\MailingListSyncStatus;
 use App\Models\Traits\LogsModelActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -33,7 +34,9 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $last_synced_at
  * @property MailingListSyncStatus|null $last_sync_status
  * @property string|null $last_sync_error
+ * @property array{send_welcome_message: bool, send_goodbye_message: bool}|null $pending_delivery_settings
  * @property Carbon|null $archive_fetched_at
+ * @property list<array<string, mixed>>|null $archive_pending_messages
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string|null $archive_head_hash
@@ -68,12 +71,15 @@ use Spatie\Activitylog\Support\LogOptions;
     'last_synced_at',
     'last_sync_status',
     'last_sync_error',
+    'pending_delivery_settings',
     'archive_fetched_at',
+    'archive_pending_messages',
     'archive_head_hash',
     'archive_backfill_offset',
     'archive_backfill_total',
     'archive_backfilled_at',
 ])]
+#[Hidden(['pending_delivery_settings', 'archive_pending_messages'])]
 class MailingList extends Model
 {
     use HasFactory, HasUlids, LogsModelActivity;
@@ -152,7 +158,9 @@ class MailingList extends Model
             'posts_last_year' => 'integer',
             'last_post_at' => 'datetime',
             'last_synced_at' => 'datetime',
+            'pending_delivery_settings' => 'array',
             'archive_fetched_at' => 'datetime',
+            'archive_pending_messages' => 'array',
             'archive_backfilled_at' => 'datetime',
             'archive_backfill_offset' => 'integer',
             'archive_backfill_total' => 'integer',

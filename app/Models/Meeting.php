@@ -601,11 +601,6 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
     protected static function booted()
     {
         static::saving(function (Meeting $meeting): void {
-            // Dispatch event when start_time is about to change - SharePoint must succeed first
-            if ($meeting->isDirty('start_time')) {
-                FileableNameUpdated::dispatch($meeting);
-            }
-
             if (blank($meeting->title) || ($meeting->exists && $meeting->isDirty(['start_time', 'type', 'meeting_kind']))) {
                 $meeting->title = MeetingTitle::build(
                     $meeting->start_time,
@@ -613,6 +608,12 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
                     'lt',
                     $meeting->meeting_kind ?? ($meeting->exists ? $meeting->meetingKind() : MeetingKind::Sitting),
                 );
+            }
+        });
+
+        static::updated(function (Meeting $meeting): void {
+            if ($meeting->wasChanged('start_time')) {
+                FileableNameUpdated::dispatch($meeting);
             }
         });
 

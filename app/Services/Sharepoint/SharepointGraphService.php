@@ -164,14 +164,13 @@ class SharepointGraphService
 
             $driveItem = $this->graph->drives()->byDriveId($this->driveId)->items()->byDriveItemId($driveItemId)->get($requestConfiguration)->wait();
 
-            return $driveItem;
-        } catch (\Exception $e) {
-            Log::warning('Failed to get drive item by ID', [
-                'driveItemId' => $driveItemId,
-                'error' => $e->getMessage(),
-            ]);
+            return $driveItem ?? throw new \UnexpectedValueException('Graph returned no drive item.');
+        } catch (ApiException $e) {
+            if ($e->getResponseStatusCode() === 404 || ($e instanceof ODataError && $e->getError()?->getCode() === 'itemNotFound')) {
+                return null;
+            }
 
-            return null;
+            throw $e;
         }
     }
 
