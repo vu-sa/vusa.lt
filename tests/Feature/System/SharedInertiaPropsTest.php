@@ -55,6 +55,10 @@ test('public pages leave out admin-only shared data', function (): void {
             ->missing('auth.user.roles')
             ->missing('auth.user.current_duties')
             ->missing('auth.can.manageSettings')
+            ->where('auth.user.email', null)
+            ->missing('auth.user.phone')
+            ->missing('auth.user.facebook_url')
+            ->missing('auth.user.created_at')
         );
 });
 
@@ -66,6 +70,10 @@ test('admin pages share the data the admin shell needs', function (): void {
             ->where('auth.can.index.news', true)
             ->has('auth.user.unreadNotifications', 1)
             ->has('auth.user.tenants', 1)
+            ->where('auth.user.email', $this->user->email)
+            ->whereType('auth.user.profile_photo_path', 'string|null')
+            ->missing('auth.user.phone')
+            ->missing('auth.user.facebook_url')
             ->missing('auth.user.roles')
         );
 });

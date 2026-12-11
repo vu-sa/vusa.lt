@@ -168,9 +168,14 @@ class HandleInertiaRequests extends Middleware
             ...($onAdmin ? ['head' => fn () => []] : []),
             'auth' => is_null($user) ? null : [
                 'can' => fn () => $onAdmin ? $this->getAllPermissionsMap($user) : ['index' => [], 'create' => [], 'forceDelete' => []],
+                // Every page carries this, so it lists only what the shell and menus read.
                 'user' => fn () => [
-                    // Relations loaded on the request user by policies or controllers are not shared.
-                    ...$user->withoutRelations()->toArray(),
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $onAdmin ? $user->email : null,
+                    'profile_photo_path' => $user->profile_photo_path,
+                    'profile_photo_focal_point' => $user->profile_photo_focal_point,
+                    'show_pronouns' => (bool) $user->show_pronouns,
                     'pronouns' => $onAdmin ? $user->getTranslations('pronouns') : $user->pronouns,
                     ...($onAdmin ? $this->getOpenTaskCounts($user) : []),
                     'isSuperAdmin' => $user->isSuperAdmin(),
