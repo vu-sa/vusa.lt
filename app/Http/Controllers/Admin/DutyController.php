@@ -142,7 +142,7 @@ class DutyController extends AdminController
         $user = fn () => once(fn () => request()->user());
 
         return Inertia::render('Admin/People/ShowDuty', [
-            'duty' => fn (): array => DutyPresenter::forShow($loadDuty()),
+            'duty' => fn (): array => DutyPresenter::forShow($loadDuty(), $user()),
             'files' => Inertia::defer(fn () => DutyPanelPresenter::files($duty->availableFiles()->orderByDesc('file_date')->get()), 'files'),
             'can' => fn (): array => DutyPanelPresenter::abilities($duty, $user()),
             'delegatedSeatTenants' => fn () => DutyPanelPresenter::delegatedSeatTenants($loadDuty(), $user()),

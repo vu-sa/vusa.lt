@@ -217,6 +217,40 @@ describe('role-based and public visibility', function (): void {
         asUser($this->user)->get(route('supportRequests.show', $publicRequest->id))->assertStatus(200);
     });
 
+    test('a shared request keeps the reporter contact and browser details for support managers', function (): void {
+        $reporter = makeUser($this->tenant);
+        $publicRequest = SupportRequest::factory()->create([
+            'visibility' => SupportRequestVisibility::Public,
+            'created_by' => $reporter->id,
+            'reporter_email' => 'reporter@example.com',
+            'context' => ['viewport' => '390x844', 'browser' => 'Safari'],
+        ]);
+        $url = route('supportRequests.show', $publicRequest->id);
+
+        asUserWithInertia($this->user)->get($url)
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('supportRequest.reporter_email', null)
+                ->where('supportRequest.context', null)
+                ->has('supportRequest.creator', fn (Assert $creator) => $creator
+                    ->where('id', $reporter->id)
+                    ->whereType('name', 'string')
+                    ->whereType('profile_photo_path', 'string|null')));
+
+        asUserWithInertia($this->admin)->get($url)
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('supportRequest.reporter_email', 'reporter@example.com')
+                ->where('supportRequest.context.browser', 'Safari'));
+
+        asUserWithInertia($this->user)->get(route('mySupportRequests.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('requests.data', fn ($rows) => collect($rows)->every(
+                    fn ($row) => ! array_key_exists('reporter_email', $row) && ! array_key_exists('context', $row)
+                )));
+    });
+
     test('roles-based support request is accessible by user with direct role', function (): void {
         $role = Role::create(['name' => 'IT Coordinator', 'guard_name' => 'web']);
         $roleRequest = SupportRequest::factory()->create([

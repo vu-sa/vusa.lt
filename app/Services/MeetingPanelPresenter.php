@@ -30,19 +30,27 @@ class MeetingPanelPresenter
     }
 
     /**
+     * Contact details only for people in office today: a past meeting lists former representatives too.
+     *
      * @param  Collection<int, User>  $users
-     * @return list<array{id: string, name: string, email: string|null, phone: string|null, facebook_url: string|null, pronouns: string|null, show_pronouns: bool, profile_photo_path: string|null, profile_photo_focal_point: string|null}>
+     * @return list<array{id: string, name: string, email: string|null, phone: string|null, pronouns: string|null, show_pronouns: bool, profile_photo_path: string|null, profile_photo_focal_point: string|null}>
      */
     public static function representatives(Collection $users): array
     {
+        $currentIds = $users->isEmpty() ? collect() : User::query()
+            ->whereKey($users->modelKeys())
+            ->whereHas('current_duties')
+            ->pluck('id')
+            ->flip();
+
         $representatives = [];
         foreach ($users as $user) {
+            $isCurrent = $currentIds->has($user->id);
             $representatives[] = [
                 'id' => $user->id,
                 'name' => $user->name,
-                'email' => $user->email,
-                'phone' => $user->phone,
-                'facebook_url' => $user->facebook_url,
+                'email' => $isCurrent ? $user->email : null,
+                'phone' => $isCurrent ? $user->phone : null,
                 'pronouns' => $user->getRawOriginal('pronouns') === null ? null : (string) $user->pronouns,
                 'show_pronouns' => $user->show_pronouns,
                 'profile_photo_path' => $user->profile_photo_path,

@@ -70,6 +70,9 @@ class Problem extends Model implements Commentable
 {
     use HasComments, HasFactory, HasTranslations, HasUlids, LogsModelActivity, Searchable, SoftDeletes;
 
+    /** Every member may browse problems, so the people on them carry only what the pages show. */
+    public const string PERSON_COLUMNS = 'id,name,profile_photo_path';
+
     public const string STATUS_OPEN = 'open';
 
     public const string STATUS_IN_PROGRESS = 'in_progress';

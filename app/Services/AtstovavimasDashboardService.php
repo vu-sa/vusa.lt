@@ -500,7 +500,7 @@ class AtstovavimasDashboardService
                 'institution_id' => (string) $activeCheckIn->institution_id,
                 'start_date' => $activeCheckIn->start_date->toDateString(),
                 'end_date' => $activeCheckIn->end_date->toDateString(),
-                'note' => $activeCheckIn->note,
+                'note' => $authorized ? $activeCheckIn->note : null,
             ] : null,
             'check_ins' => $institution->checkIns
                 ->map(fn ($checkIn) => [
@@ -508,7 +508,7 @@ class AtstovavimasDashboardService
                     'institution_id' => (string) $checkIn->institution_id,
                     'start_date' => $checkIn->start_date->toDateString(),
                     'end_date' => $checkIn->end_date->toDateString(),
-                    'note' => $checkIn->note,
+                    'note' => $authorized ? $checkIn->note : null,
                 ])
                 ->values()
                 ->all(),

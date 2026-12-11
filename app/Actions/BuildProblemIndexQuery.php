@@ -11,7 +11,7 @@ final class BuildProblemIndexQuery
     /** @return Builder<Problem> */
     public static function execute(IndexProblemRequest $request): Builder
     {
-        $query = Problem::query()->with(['tenant', 'createdBy', 'responsibleUser', 'categories', 'institutions']);
+        $query = Problem::query()->with(['tenant', 'createdBy:'.Problem::PERSON_COLUMNS, 'responsibleUser:'.Problem::PERSON_COLUMNS, 'categories', 'institutions']);
 
         // No permission filter: every member may browse every padalinys' problems (ProblemPolicy::viewAny).
 

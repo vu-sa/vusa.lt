@@ -936,6 +936,43 @@ describe('show page', function (): void {
                     ->whereType('responsibilities.items', 'array'))
             );
     });
+
+    test('readers see former holders by name and dates only, without term notes', function (): void {
+        $readerRole = Role::firstOrCreate(['name' => 'Duty Reader', 'guard_name' => 'web']);
+        $readerRole->givePermissionTo('duties.read.padalinys');
+        $reader = makeUser($this->tenant);
+        $reader->duties()->first()->assignRole($readerRole);
+        [$current, $former] = attachCurrentAndFormerHolders($this->dutyManagerDuty);
+
+        asUserWithInertia($reader)->get(route('duties.show', $this->dutyManagerDuty))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('duty.users', function ($users) use ($current, $former): bool {
+                    $byId = collect($users)->keyBy('id');
+
+                    return $byId[$current->id]['email'] === 'current@example.com'
+                        && $byId[$current->id]['pivot']['study_program_note'] === null
+                        && $byId[$former->id]['email'] === null
+                        && $byId[$former->id]['phone'] === null
+                        && $byId[$former->id]['pivot']['additional_email'] === null
+                        && ! array_key_exists('facebook_url', $byId[$former->id]);
+                }));
+    });
+
+    test('editors keep former holders\' contacts and term notes', function (): void {
+        [$current, $former] = attachCurrentAndFormerHolders($this->dutyManagerDuty);
+
+        asUserWithInertia($this->dutyManager)->get(route('duties.show', $this->dutyManagerDuty))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('duty.users', function ($users) use ($current, $former): bool {
+                    $byId = collect($users)->keyBy('id');
+
+                    return $byId[$current->id]['pivot']['study_program_note'] === 'Vidinė pastaba'
+                        && $byId[$former->id]['email'] === 'former@example.com'
+                        && $byId[$former->id]['pivot']['additional_email'] === 'former-term@example.com';
+                }));
+    });
 });
 
 describe('informational seat count', function (): void {
@@ -1268,3 +1305,14 @@ test('retirement is rolled back if a term appears during the update', function (
 
     expect($duty->fresh()->is_active)->toBeTrue()->and($duty->dutiables()->exists())->toBeFalse();
 });
+
+/** @return array{0: User, 1: User} */
+function attachCurrentAndFormerHolders(Duty $duty): array
+{
+    $current = User::factory()->create(['email' => 'current@example.com', 'phone' => '+37060000004']);
+    $current->duties()->attach($duty, ['start_date' => now()->subYear()->toDateString(), 'end_date' => null, 'study_program_note' => 'Vidinė pastaba']);
+    $former = User::factory()->create(['email' => 'former@example.com', 'phone' => '+37060000005']);
+    $former->duties()->attach($duty, ['start_date' => now()->subYears(2)->toDateString(), 'end_date' => now()->subYear()->subDay()->toDateString(), 'additional_email' => 'former-term@example.com']);
+
+    return [$current, $former];
+}

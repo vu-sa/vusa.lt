@@ -9,6 +9,7 @@ use App\Models\SupportRequest;
 use App\Models\SupportRequestArea;
 use App\Models\SupportRequestType;
 use App\Models\User;
+use App\Services\SupportRequests\SupportRequestPresenter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -47,12 +48,7 @@ class BuildSupportRequestCollection
             ->paginate($request->getPerPage())
             ->withQueryString();
 
-        // toArray() snake-cases the assignedTo relation onto the assigned_to id column.
-        $requests->through(fn (SupportRequest $supportRequest): array => [
-            ...$supportRequest->toArray(),
-            'assigned_to' => $supportRequest->assigned_to,
-            'assignedTo' => $supportRequest->assignedTo,
-        ]);
+        $requests->through(fn (SupportRequest $supportRequest): array => SupportRequestPresenter::row($supportRequest));
 
         $assignees = User::query()
             ->whereIn('id', (clone $allRequests)->whereNotNull('assigned_to')->select('assigned_to'))

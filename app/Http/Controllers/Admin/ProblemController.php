@@ -150,8 +150,8 @@ class ProblemController extends AdminController
             'problem' => [
                 ...$problem->load([
                     'tenant',
-                    'createdBy',
-                    'responsibleUser',
+                    'createdBy:'.Problem::PERSON_COLUMNS,
+                    'responsibleUser:'.Problem::PERSON_COLUMNS,
                     'categories',
                     'institutions',
                 ])->toFullArray(),
@@ -221,7 +221,7 @@ class ProblemController extends AdminController
     #[Authorize('update', 'problem')]
     public function edit(Request $request, Problem $problem)
     {
-        $problemData = $problem->load(['tenant', 'createdBy', 'responsibleUser', 'categories', 'institutions'])->toFullArray();
+        $problemData = $problem->load(['tenant', 'createdBy:'.Problem::PERSON_COLUMNS, 'responsibleUser:'.Problem::PERSON_COLUMNS, 'categories', 'institutions'])->toFullArray();
         $problemData['categories'] = $problem->categories->pluck('id')->toArray();
         $problemData['institutions'] = $problem->institutions->pluck('id')->toArray();
 
