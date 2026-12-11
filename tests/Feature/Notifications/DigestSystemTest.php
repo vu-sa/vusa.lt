@@ -7,6 +7,7 @@ use App\Listeners\QueueNotificationForDigest;
 use App\Mail\NotificationDigest;
 use App\Models\NotificationDigestQueue;
 use App\Models\Task;
+use App\Models\User;
 use App\Notifications\CommentPostedNotification;
 use App\Notifications\InstitutionActivityNotification;
 use App\Notifications\TaskAssignedNotification;
@@ -122,9 +123,65 @@ describe('digest queuing via QueueNotificationForDigest listener', function (): 
             ->and($item->data)->toHaveKeys(['title', 'body', 'excerpt', 'url', 'icon'])
             ->and($item->data['excerpt'])->toBe('Test comment with HTML');
     });
+
+    test('a bell notification still arrives when there is no address for a digest', function (): void {
+        $user = User::factory()->create(['email' => null]);
+        $notification = new CommentPostedNotification(
+            'Test comment',
+            ['modelClass' => 'Task', 'name' => 'Test', 'url' => '/test'],
+            ['modelClass' => 'User', 'name' => 'Commenter'],
+        );
+
+        $user->notifyNow($notification, ['database']);
+
+        expect($user->notifications()->count())->toBe(1)
+            ->and($this->getDigestQueueCountForUser($user))->toBe(0);
+    });
 });
 
 describe('digest processing command', function (): void {
+    test('drops queued task reminders that are no longer eligible for digest', function (bool $mute): void {
+        Mail::fake();
+
+        $user = $this->createUserWithTypePreference(NotificationType::TaskReminder, ['email' => 'digest']);
+        $user->update(['notification_preferences' => [...$user->notification_preferences, 'digest_send_hour' => 12]]);
+        $task = Task::factory()->create(['due_date' => now()->addDay()]);
+        $user->notifyNow(new TaskReminderNotification($task, 1), ['database']);
+        expect($this->getDigestQueueCountForUser($user))->toBe(1);
+
+        if ($mute) {
+            $user->muteNotificationsUntil(now()->addHour());
+        } else {
+            $preferences = $user->notification_preferences;
+            $preferences['types'][NotificationType::TaskReminder->value]['email'] = 'off';
+            $user->update(['notification_preferences' => $preferences]);
+        }
+
+        $this->artisan('notifications:send-digests')->assertSuccessful();
+
+        Mail::assertNothingSent();
+        expect($this->getDigestQueueCountForUser($user))->toBe(0);
+    })->with(['changed email preference' => [false], 'muted' => [true]]);
+
+    test('clears queued digest items if the recipient loses their last email address', function (): void {
+        Mail::fake();
+
+        $user = User::factory()->create(['notification_preferences' => ['digest_send_hour' => 12]]);
+        $notification = new CommentPostedNotification(
+            'Test comment',
+            ['modelClass' => 'Task', 'name' => 'Test', 'url' => '/test'],
+            ['modelClass' => 'User', 'name' => 'Commenter'],
+        );
+        $user->notifyNow($notification, ['database']);
+        expect($this->getDigestQueueCountForUser($user))->toBe(1);
+        $user->update(['email' => null]);
+
+        $this->artisan('notifications:send-digests')->assertSuccessful();
+
+        Mail::assertNothingSent();
+        expect($this->getDigestQueueCountForUser($user))->toBe(0);
+    });
+
     test('command respects user digest frequency setting', function (): void {
         Mail::fake();
 
@@ -395,6 +452,22 @@ describe('triplicate prevention', function (): void {
 
         // Should only have 1 digest queue entry, not 3
         expect($this->getDigestQueueCountForUser($user))->toBe(1);
+    });
+
+    test('a retried bell write queues one digest item for the recipient', function (): void {
+        $user = $this->createUserWithPreferences();
+        $notification = new CommentPostedNotification(
+            'Test comment',
+            ['modelClass' => 'Task', 'name' => 'Test', 'url' => '/test'],
+            ['modelClass' => 'User', 'name' => 'Commenter'],
+        );
+        $notification->id = (string) Str::uuid();
+
+        $user->notifyNow($notification, ['database']);
+        $user->notifyNow($notification, ['database']);
+
+        expect($user->notifications()->whereKey($notification->id)->count())->toBe(1)
+            ->and($this->getDigestQueueCountForUser($user))->toBe(1);
     });
 
     test('non-database channels are skipped by digest listener', function (): void {

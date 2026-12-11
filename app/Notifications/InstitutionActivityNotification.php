@@ -48,8 +48,13 @@ class InstitutionActivityNotification extends BaseNotification implements SendsM
         return $this->campaignBody().$note;
     }
 
+    #[\Override]
     public function shouldSend(object $notifiable, string $channel): bool
     {
+        if (! parent::shouldSend($notifiable, $channel)) {
+            return false;
+        }
+
         $this->requests = InstitutionActivityRequest::query()->open()->whereKey($this->requests->modelKeys())
             ->whereHas('institution')->whereHas('recipient')->with(['institution.meetings', 'institution.checkIns', 'institution.types', 'recipient', 'requestedBy', 'task'])->get();
         $this->requests->where('campaign_type', InstitutionActivityCampaign::MissingMeetings)
@@ -57,7 +62,7 @@ class InstitutionActivityNotification extends BaseNotification implements SendsM
         $eligibility = app(ResolveActivityRequestEligibility::class);
         $this->requests = $this->requests->filter($eligibility->shouldDeliver(...));
 
-        return $this->requests->isNotEmpty() && ($channel !== 'mail' || (! $notifiable->isGloballyMuted() && $notifiable->emailDeliveryFor($this->type())->value === 'immediate'));
+        return $this->requests->isNotEmpty();
     }
 
     /**

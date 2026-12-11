@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\Notifications\RecordNotificationDelivery;
 use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
@@ -11,16 +12,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
-/**
- * Send duty expiration reminders 30 days before end date.
- *
- * This notification is sent once, exactly 30 days before the duty ends,
- * to remind the duty holder to prepare for experience transfer.
- *
- * NOTE: If duties are expiring unexpectedly, this might indicate a
- * misconfiguration in the duty end dates.
- */
-#[Description('Send reminders to users whose duties are expiring in 30 days')]
+#[Description('Send due and recently missed 30-day duty expiry reminders')]
 #[Signature('notifications:duty-expiry-reminders')]
 class SendDutyExpiryReminders extends Command
 {
@@ -31,11 +23,11 @@ class SendDutyExpiryReminders extends Command
 
     public function handle(): int
     {
-        $targetDate = Carbon::now()->addDays(self::REMINDER_DAYS)->toDateString();
+        $targetDate = Carbon::today()->addDays(self::REMINDER_DAYS);
 
         $expiringDutiables = Dutiable::query()
             ->with(['duty', 'dutiable'])
-            ->whereDate('end_date', $targetDate)
+            ->whereBetween('end_date', [$targetDate->copy()->subDays(2)->toDateString(), $targetDate->toDateString()])
             ->whereHasMorph('dutiable', [User::class])
             ->get();
 
@@ -51,10 +43,16 @@ class SendDutyExpiryReminders extends Command
                 continue;
             }
 
-            $user->notify(new DutyExpiringNotification($duty, $dutiable, self::REMINDER_DAYS));
-            $sentCount++;
+            $endDate = $dutiable->end_date->toDateString();
+            $sent = RecordNotificationDelivery::execute(
+                "duty-expiry:{$dutiable->id}:{$endDate}:{$user->id}",
+                fn () => $user->notify(new DutyExpiringNotification($duty, $dutiable, self::REMINDER_DAYS)),
+            );
 
-            $this->info("Sent duty expiry reminder to {$user->email} for duty: {$duty->name}");
+            if ($sent) {
+                $sentCount++;
+                $this->info("Sent duty expiry reminder to {$user->email} for duty: {$duty->name}");
+            }
         }
 
         $this->info("Sent {$sentCount} duty expiry reminder notifications.");

@@ -2,6 +2,7 @@
 
 namespace App\Listeners;
 
+use App\Actions\Notifications\RecordNotificationDelivery;
 use App\Enums\ResponsibilityPurpose;
 use App\Events\MemberRegistrationCreated;
 use App\Helpers\AddressivizeHelper;
@@ -86,29 +87,34 @@ class SendMemberRegistrationNotification implements ShouldQueue
             return;
         }
 
-        Mail::to($emailResponse->getValue())->send(new ConfirmMemberRegistration(
-            AddressivizeHelper::addressivizeEveryWord($nameResponse->getValue()),
-            $institution,
-            $dutyContact
-        ));
+        $registrationKey = "member-registration:{$event->registration->id}";
+        RecordNotificationDelivery::execute(
+            "{$registrationKey}:confirmation",
+            fn () => Mail::to($emailResponse->getValue())->send(new ConfirmMemberRegistration(
+                AddressivizeHelper::addressivizeEveryWord($nameResponse->getValue()),
+                $institution,
+                $dutyContact,
+            )),
+        );
 
         foreach ($mailableDuties as $mailableDuty) {
             /** @var Duty $mailableDuty */
-            $notification = new MemberRegistrationNotification($event->registration->id, $nameResponse->getValue(), $institution, $mailableDuty->email, $form->id);
-            $holder = $mailableDuty->current_users()->first();
+            RecordNotificationDelivery::execute("{$registrationKey}:duty:{$mailableDuty->id}", function () use ($event, $nameResponse, $institution, $mailableDuty, $form): void {
+                $notification = new MemberRegistrationNotification($event->registration->id, $nameResponse->getValue(), $institution, $mailableDuty->email, $form->id);
+                $holder = $mailableDuty->current_users()->first();
 
-            // A vacant duty still has an inbox; only the in-app notice needs a person.
-            if ($holder === null) {
-                Notification::sendNow(
-                    Notification::route('mail', $mailableDuty->email),
-                    $notification,
-                    ['mail'],
-                );
+                if ($holder === null) {
+                    Notification::sendNow(
+                        Notification::route('mail', $mailableDuty->email),
+                        $notification,
+                        ['mail'],
+                    );
 
-                continue;
-            }
+                    return;
+                }
 
-            Notification::send($holder, $notification);
+                Notification::send($holder, $notification);
+            });
         }
     }
 }

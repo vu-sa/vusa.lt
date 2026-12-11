@@ -1,18 +1,24 @@
 <?php
 
 use App\Enums\ResponsibilityPurpose;
+use App\Events\MemberRegistrationCreated;
+use App\Listeners\SendMemberRegistrationNotification;
 use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Form;
 use App\Models\FormField;
 use App\Models\Institution;
+use App\Models\Registration;
 use App\Models\ResponsibilityGrant;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Notifications\MemberRegistrationNotification;
 use App\Settings\FormSettings;
 use Database\Factories\RoleFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Event;
 use Symfony\Component\Mailer\SentMessage;
 
 pest()->use(RefreshDatabase::class);
@@ -48,6 +54,34 @@ function informChairMail(): array
 }
 
 describe('coordinator mail recipient', function (): void {
+    test('a retry after a staff mail failure resumes without repeating the confirmation or earlier staff mail', function (): void {
+        $first = Duty::factory()->for($this->institution)->create(['email' => 'first@vusa.lt', 'order' => 1]);
+        $second = Duty::factory()->for($this->institution)->create(['email' => 'second@vusa.lt', 'order' => 2]);
+        grantPurpose($first, ResponsibilityPurpose::MemberRegistration, $this->tenant);
+        grantPurpose($second, ResponsibilityPurpose::MemberRegistration, $this->tenant);
+
+        Event::fakeFor(fn () => submitMemberRegistration($this->form, $this->tenant), [MemberRegistrationCreated::class]);
+        $registration = Registration::query()->where('form_id', $this->form->id)->sole();
+
+        $fail = true;
+        Event::listen(NotificationSending::class, function (NotificationSending $event) use (&$fail): void {
+            if ($fail && $event->channel === 'mail' && $event->notification instanceof MemberRegistrationNotification
+                && $event->notification->email === 'second@vusa.lt') {
+                $fail = false;
+                throw new RuntimeException('Staff mail failed');
+            }
+        });
+
+        $listener = app(SendMemberRegistrationNotification::class);
+        $event = new MemberRegistrationCreated($registration);
+        expect(fn () => $listener->handle($event))->toThrow(RuntimeException::class, 'Staff mail failed');
+        expect(sentMail()->pluck('recipients')->flatten()->all())->toBe(['naujas.narys@example.com', 'first@vusa.lt']);
+
+        $listener->handle($event);
+
+        expect(sentMail()->pluck('recipients')->flatten()->all())->toBe(['naujas.narys@example.com', 'first@vusa.lt', 'second@vusa.lt']);
+    });
+
     test('a vacant intake duty still receives the standard registration email', function (): void {
         $duty = Duty::factory()->for($this->institution)->create(['email' => 'intake@vusa.lt']);
         grantPurpose($duty, ResponsibilityPurpose::MemberRegistration, $this->tenant);
@@ -60,6 +94,7 @@ describe('coordinator mail recipient', function (): void {
 
     test('notification is delivered to the intake duty inbox', function (): void {
         $user = User::factory()->create(['email' => 'personal@gmail.com']);
+        $user->muteNotificationsUntil(now()->addDay());
         $duty = Duty::factory()
             ->for($this->institution)
             ->hasAttached($user, ['start_date' => now()->subDay(), 'end_date' => now()->addYear(), 'additional_email' => null])

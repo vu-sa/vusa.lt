@@ -16,12 +16,6 @@ use Illuminate\Notifications\Events\NotificationSending;
 class QueueNotificationForDigest
 {
     /**
-     * When true, notifications are not queued for digest.
-     * Used during bulk operations like task repopulation.
-     */
-    public static bool $skipDigest = false;
-
-    /**
      * Handle the event.
      */
     public function handle(NotificationSending $event): void
@@ -36,16 +30,11 @@ class QueueNotificationForDigest
             return;
         }
 
-        // Skip digest queuing during bulk operations
-        if (self::$skipDigest) {
-            return;
-        }
-
         $notification = $event->notification;
         $notifiable = $event->notifiable;
 
         // Only process BaseNotification instances
-        if (! $notification instanceof BaseNotification) {
+        if (! $notification instanceof BaseNotification || $notification->skipDigest) {
             return;
         }
 
@@ -54,17 +43,21 @@ class QueueNotificationForDigest
             return;
         }
 
-        if ($notifiable->isGloballyMuted() || $notifiable->emailDeliveryFor($notification->type()) !== EmailDelivery::Digest) {
+        if ($notifiable->trashed() || $notifiable->isGloballyMuted()
+            || $notifiable->emailDeliveryFor($notification->type()) !== EmailDelivery::Digest
+            || $notifiable->notificationEmails() === []) {
             return;
         }
 
-        // Queue for digest
-        NotificationDigestQueue::create([
+        $item = new NotificationDigestQueue([
             'user_id' => $notifiable->id,
             'notification_id' => $notification->id,
             'notification_class' => $notification::class,
             'category' => $notification->category()->value,
             'data' => $notification->toDigestItem($notifiable),
         ]);
+        $item->updateTimestamps();
+
+        NotificationDigestQueue::query()->insertOrIgnore($item->getAttributes());
     }
 }

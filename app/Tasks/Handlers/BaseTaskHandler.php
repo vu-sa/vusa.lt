@@ -42,13 +42,13 @@ abstract class BaseTaskHandler implements TaskHandler
      * @param  Task  $task
      * @param  User|null  $completedBy  Excluded from completion notifications.
      */
-    public function complete($task, ?string $reason = null, ?User $completedBy = null): void
+    public function complete($task, ?string $reason = null, ?User $completedBy = null, bool $skipDigest = false): void
     {
         $task->completed_at = now();
         $task->save();
 
         if ($reason) {
-            $this->notifyUsersOfCompletion($task, $reason, $completedBy);
+            $this->notifyUsersOfCompletion($task, $reason, $completedBy, $skipDigest);
         }
     }
 
@@ -64,10 +64,13 @@ abstract class BaseTaskHandler implements TaskHandler
     /**
      * @param  User|null  $completedBy  Excluded from completion notifications.
      */
-    protected function notifyUsersOfCompletion(Task $task, string $reason, ?User $completedBy = null): void
+    protected function notifyUsersOfCompletion(Task $task, string $reason, ?User $completedBy = null, bool $skipDigest = false): void
     {
         $recipients = $task->notifiableUsers()->reject(fn (User $user): bool => $user->is($completedBy));
 
-        Notification::send($recipients, new TaskAutoCompletedNotification($task, $reason, $completedBy));
+        $notification = new TaskAutoCompletedNotification($task, $reason, $completedBy);
+        $notification->skipDigest = $skipDigest;
+
+        Notification::send($recipients, $notification);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Listeners;
 
 use App\Actions\GetInstitutionManagers;
+use App\Actions\Notifications\RecordNotificationDelivery;
 use App\Events\StudentRepRegistrationCreated;
 use App\Helpers\AddressivizeHelper;
 use App\Mail\ConfirmStudentRepRegistration;
@@ -76,27 +77,33 @@ class SendStudentRepRegistrationNotification implements ShouldQueue
         // Get the first manager for the confirmation email reply-to
         $primaryManager = $managers->first();
 
-        // Send confirmation email to registrant
-        Mail::to($emailResponse->getValue())->send(new ConfirmStudentRepRegistration(
-            AddressivizeHelper::addressivizeEveryWord($nameResponse->getValue()),
-            $institution,
-            $primaryManager
-        ));
-
-        // Send notifications to all institution managers
-        foreach ($managers as $manager) {
-            Notification::send($manager, new StudentRepRegistrationNotification(
-                (string) $event->registration->id,
-                $nameResponse->getValue(),
+        $registrationKey = "student-rep-registration:{$event->registration->id}";
+        RecordNotificationDelivery::execute(
+            "{$registrationKey}:confirmation",
+            fn () => Mail::to($emailResponse->getValue())->send(new ConfirmStudentRepRegistration(
+                AddressivizeHelper::addressivizeEveryWord($nameResponse->getValue()),
                 $institution,
-                $form->id
-            ));
+                $primaryManager,
+            )),
+        );
+
+        $sent = 0;
+        foreach ($managers as $manager) {
+            $sent += (int) RecordNotificationDelivery::execute(
+                "{$registrationKey}:manager:{$manager->id}",
+                fn () => Notification::send($manager, new StudentRepRegistrationNotification(
+                    (string) $event->registration->id,
+                    $nameResponse->getValue(),
+                    $institution,
+                    $form->id,
+                )),
+            );
         }
 
         Log::info('Student rep registration notifications sent', [
             'registration_id' => $event->registration->id,
             'institution_id' => $institution->id,
-            'managers_notified' => $managers->count(),
+            'managers_notified' => $sent,
         ]);
     }
 }

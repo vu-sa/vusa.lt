@@ -7,7 +7,6 @@ use App\Actions\ActivityRequests\ResolveActivityRequestRecipients;
 use App\Actions\ActivityRequests\SendInstitutionActivityRequests;
 use App\Actions\ResolveTaskAssignees;
 use App\Enums\InstitutionActivityStatus;
-use App\Listeners\QueueNotificationForDigest;
 use App\Models\Institution;
 use App\Models\InstitutionActivityRequest;
 use App\Models\Meeting;
@@ -106,15 +105,7 @@ class RepopulateTasks extends Command
         foreach ($model ? [$model] : array_keys($this->modelHandlers) as $modelType) {
             $this->info("Processing {$modelType} tasks...");
 
-            // A backfill should not fill digests with old news. The institution run is the daily one,
-            // and its questions must reach people who take their email as a digest.
-            QueueNotificationForDigest::$skipDigest = $modelType !== 'institution';
-
-            try {
-                $result = $this->{$this->modelHandlers[$modelType]}($dryRun);
-            } finally {
-                QueueNotificationForDigest::$skipDigest = false;
-            }
+            $result = $this->{$this->modelHandlers[$modelType]}($dryRun);
 
             $totalCreated += $result['created'];
             $totalSkipped += $result['skipped'];
@@ -547,7 +538,7 @@ class RepopulateTasks extends Command
                 if ($existingTask || $hasCancelledAgendaTask) {
                     // Resync so tasks written under older completion rules stop showing a stale percentage.
                     if ($existingTask && ! $dryRun) {
-                        $this->agendaCompletionHandler->updateProgressForMeeting($meeting);
+                        $this->agendaCompletionHandler->updateProgressForMeeting($meeting, skipDigest: true);
                     }
 
                     $skipped++;
@@ -567,6 +558,7 @@ class RepopulateTasks extends Command
                     meeting: $meeting,
                     users: $representatives,
                     dueDate: $meeting->start_time->toDateString(),
+                    skipDigest: true,
                 );
 
                 $this->line("    ✓ Created agenda completion task for meeting #{$meeting->id}");

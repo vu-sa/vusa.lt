@@ -71,7 +71,9 @@ return [
     'task_assigned_body' => 'Atlik ją iki nurodyto termino.',
     'task_assigned_body_with_assigner' => ':assigner prašo ją atlikti iki nurodyto termino.',
     'task_reminder_title' => 'Artėja terminas: :task',
+    'task_reminder_deadline_title' => 'Terminas: :task',
     'task_reminder_body' => 'Iki termino liko :days d.',
+    'task_reminder_deadline' => 'Užduoties terminas – :date.',
     'task_completed_title' => 'Užduotis atlikta',
     'task_completed_body' => ':user atliko užduotį „:task"',
     'task_auto_completed_title' => 'Automatiškai atlikta: :task',
@@ -220,7 +222,7 @@ return [
         ],
         'task_reminder' => [
             'label' => 'Artėja užduoties terminas',
-            'description' => 'Vienas priminimas likus 3 arba 1 dienai iki neatliktos užduoties termino.',
+            'description' => 'Vienas priminimas likus 3 arba 1 dienai iki neatliktos užduoties termino. Jei priminimas vėluoja, jis gali ateiti iki dviejų dienų vėliau.',
         ],
         'task_overdue' => [
             'label' => 'Vėluojančios užduotys',
@@ -280,7 +282,7 @@ return [
         ],
         'duty_expiring' => [
             'label' => 'Baigiasi tavo kadencija',
-            'description' => 'Likus 30 dienų iki tavo pareigų pabaigos.',
+            'description' => 'Likus maždaug 30 dienų iki tavo pareigų pabaigos.',
         ],
         'access_changed' => [
             'label' => 'Pasikeitė tavo prieigos',

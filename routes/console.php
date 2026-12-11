@@ -54,13 +54,13 @@ Schedule::job(new DiscoverSharepointDocumentsJob)
 
 // Check external knowledge sources daily and refresh changed previews.
 Schedule::job(new CheckKnowledgeSourceUrlsJob)
-    ->dailyAt('03:30')
+    ->dailyAt('02:30')
     ->name('check-knowledge-source-urls')
     ->withoutOverlapping(30);
 
 // Weekly sync of FileableFiles to detect externally deleted files
 Schedule::job(new SyncFileableFilesJob)
-    ->weeklyOn(1, '03:00') // Monday at 3 AM
+    ->weeklyOn(1, '02:15')
     ->name('sync-fileable-files')
     ->withoutOverlapping(60);
 
@@ -136,7 +136,7 @@ Schedule::command('search:sync-public')
 // An institution's activity status drifts with the calendar alone, so the admin index is
 // refreshed nightly; meeting and check-in saves update it in between.
 Schedule::command('institutions:refresh-activity-status')
-    ->dailyAt('03:30')
+    ->dailyAt('02:30')
     ->name('refresh-institution-activity-status')
     ->withoutOverlapping(30);
 
@@ -188,7 +188,7 @@ Schedule::command('telescope:prune --hours=168')
 // Retention comes from config/activitylog.php (clean_after_days), which was
 // already set to 365 — the command was simply never scheduled.
 Schedule::command('activitylog:clean')
-    ->weeklyOn(0, '03:30')
+    ->weeklyOn(0, '02:30')
     ->name('clean-activity-log')
     ->withoutOverlapping(60);
 
@@ -221,20 +221,20 @@ Schedule::job(new QueueHeartbeat)
 
 // Unfinished reservation carts expire after config('vusa.reservation_draft_ttl_days') without changes.
 Schedule::command('model:prune', ['--model' => [ReservationDraft::class]])
-    ->dailyAt('03:30')
+    ->dailyAt('02:30')
     ->name('prune-reservation-drafts');
 
 Schedule::command('model:prune', ['--model' => [ContentEditorDraft::class]])
-    ->dailyAt('03:40')
+    ->dailyAt('02:40')
     ->name('prune-content-editor-drafts');
 
 Schedule::command('model:prune', ['--model' => [PendingUpload::class]])
-    ->dailyAt('03:45')
+    ->dailyAt('02:45')
     ->name('prune-pending-uploads');
 
 // Daily rep outcome metrics, so the Sistema page has a real history (incl. active reps, which keep none).
 Schedule::command('metrics:reps:snapshot')
-    ->dailyAt('03:50')
+    ->dailyAt('02:50')
     ->name('rep-metric-snapshot')
     ->withoutOverlapping(10);
 
