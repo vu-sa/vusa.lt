@@ -16,6 +16,7 @@ use App\Models\Meeting;
 use App\Models\Tenant;
 use App\Services\AgendaItemPresenter;
 use App\Services\ContactPresentationService;
+use App\Services\Contacts\PublicContactPresenter;
 use App\Services\PublicAssetService;
 use App\Services\SystemDutyTypes;
 use App\Settings\AtstovavimasSettings;
@@ -159,7 +160,7 @@ class ContactController extends PublicController
 
         $descendants->load(['institutions' => function ($query): void {
             $query
-                ->with('duties.current_users:id,name,email,phone,facebook_url,profile_photo_path,profile_photo_focal_point')
+                ->with('duties.current_users:id,name,email,profile_photo_path,profile_photo_focal_point')
                 ->with('tenant:id,alias')
                 ->where('tenant_id', '=', $this->tenant->id)
                 ->where('is_active', true)
@@ -180,7 +181,7 @@ class ContactController extends PublicController
 
         return Inertia::render('Public/Contacts/ShowStudentReps', [
             'tenantSwitchTarget' => 'same-page',
-            'types' => $descendants,
+            'types' => $this->withPublicRepresentatives($descendants),
         ]);
     }
 
@@ -336,8 +337,8 @@ class ContactController extends PublicController
 
         return Inertia::render('Public/Meetings/ShowMeeting', [
             'meeting' => AgendaItemPresenter::publicMeeting($meeting),
-            'institution' => $primaryInstitution,
-            'representatives' => $representatives,
+            'institution' => PublicContactPresenter::meetingInstitution($primaryInstitution),
+            'representatives' => PublicContactPresenter::meetingRepresentatives($representatives),
             'previousMeeting' => $previousMeeting,
             'nextMeeting' => $nextMeeting,
             'documents' => $documents,
@@ -402,7 +403,7 @@ class ContactController extends PublicController
 
         $descendants->load(['institutions' => function ($query) use ($showAllTenants): void {
             $query
-                ->with('duties.current_users:id,name,email,phone,facebook_url,profile_photo_path,profile_photo_focal_point')
+                ->with('duties.current_users:id,name,email,profile_photo_path,profile_photo_focal_point')
                 ->with('tenant:id,alias,shortname,type')
                 ->where('is_active', true)
                 // Central-office institutions first, then by name.
@@ -428,10 +429,28 @@ class ContactController extends PublicController
 
         return Inertia::render('Public/Contacts/ShowStudentReps', [
             'tenantSwitchTarget' => 'same-page',
-            'types' => $descendants,
+            'types' => $this->withPublicRepresentatives($descendants),
             'categoryType' => $type->only(['id', 'slug', 'title', 'description']),
             'showAllTenants' => $showAllTenants,
         ]);
+    }
+
+    /**
+     * Replaces each institution's duties with the card's representative rows, so holders' other fields never reach the page.
+     *
+     * @param  Collection<int, InstitutionType>  $types
+     * @return Collection<int, InstitutionType>
+     */
+    private function withPublicRepresentatives(Collection $types): Collection
+    {
+        foreach ($types as $type) {
+            foreach ($type->institutions as $institution) {
+                $institution->setAttribute('representatives', PublicContactPresenter::institutionRepresentatives($institution));
+                $institution->unsetRelation('duties');
+            }
+        }
+
+        return $types;
     }
 
     /**
