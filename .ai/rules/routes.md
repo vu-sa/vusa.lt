@@ -3,12 +3,13 @@ paths:
   - 'routes/api.php'
   - 'routes/admin.php'
   - 'routes/web.php'
+  - 'bootstrap/app.php'
 ---
 
 # Routes
 
 ## Route surfaces
-`routes/web.php` serves public pages and mounts the Inertia admin routes from `routes/admin.php` under `/mano`. Admin page names omit an `admin.` prefix, as in `route('studyPrograms.index')`.
+`routes/web.php` serves public pages, and `bootstrap/app.php` mounts `routes/admin.php` under `/mano` with `web` and `auth` middleware. Admin page names omit an `admin.` prefix, as in `route('studyPrograms.index')`.
 `routes/api.php` serves the public API at `/api/v1/*` without login and the admin API at `/api/v1/admin/*` with session authentication.
 
 ## File manager routes carry their own rate limiter

@@ -3,6 +3,8 @@ paths:
   - 'resources/js/Pages/Admin/Representation/**'
   - 'resources/js/Pages/Admin/Dashboard/**'
   - 'resources/js/Components/Home/**'
+  - 'resources/js/Pages/Admin/ShowAdminHome.vue'
+  - 'resources/js/Components/ActionWindow/**'
 ---
 
 # Home
@@ -13,5 +15,5 @@ Student reps (~300, mostly on phones) arrive from an email and must finish the j
 - A meeting can be saved with institution + date only; what's missing shows as a one-tap "Papildyk" list, never a blocker.
 - Agenda items can be pasted from invitation text; an unanswered vote row shows big taps (už / prieš / susilaikė), an answered one collapses to its answer (tap to change or clear). Vote titles, order, main vote and notes live in the "Tvarkyti balsavimus" sheet, not on the cards. One item per screen with ‹ › stepping through every item — no "incomplete only" walk mode.
 - Show impact ("Matoma vusa.lt") and the named koordinatorius with a contact action.
-- Rep home stays small: attention (tasks) → upcoming meetings → my institutions.
+- Rep home stays small; see `.ai/rules/admin-home.md:13` for Pradžia's section order.
 Judge changes by the outcome metrics (`metrics:reps`), not looks.

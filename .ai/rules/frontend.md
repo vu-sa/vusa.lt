@@ -5,9 +5,7 @@ paths:
 
 # Frontend
 
-`npm run typecheck:ratchet` blocks CI on new errors; don't chase unrelated existing findings.
-After fixes, run `npm run typecheck:baseline` to lock them in. Never grow it to pass CI;
-an intentional `--allow-increase` requires justification in the PR.
+For the TypeScript ratchet (`typecheck:ratchet`, `typecheck:baseline`, `--allow-increase`), see `AGENTS.md:79`.
 
 ## One HTTP convention
 Blocking lint (`no-restricted-globals` / `no-restricted-syntax` in `eslint.config.mjs`):

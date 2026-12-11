@@ -1,6 +1,7 @@
 ---
 paths:
-  - 'resources/js/Components/Brand/MediaFrame.vue'
+  - 'resources/js/Components/**/*.vue'
+  - 'resources/js/Pages/**/*.vue'
 ---
 
 # Base

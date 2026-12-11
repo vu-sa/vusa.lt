@@ -8,6 +8,9 @@ paths:
   - 'app/Listeners/BlockExternalNotificationsOnStaging.php'
   - 'app/Support/StagingProtection.php'
   - 'app/Services/StagingMediaStore.php'
+  - 'app/Services/StagingIsolationService.php'
+  - 'config/filesystems.php'
+  - 'config/media-library.php'
 ---
 
 # Staging

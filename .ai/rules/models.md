@@ -8,7 +8,7 @@ paths:
 # Models
 
 ## Serialize translations for the audience
-On model-backed payloads, `toFullArray()` preserves all translations for admin editing and `toArray()` localizes them for public readers. For a paginated admin index that needs all translations, use `$models->getCollection()->map->toFullArray()` for its data. For typed presenter payloads, see `.ai/rules/payloads.md`.
+On model-backed payloads, `toFullArray()` preserves all translations for admin editing and `toArray()` localizes them for public readers. Use typed presenters for new or changed admin page props per `.ai/rules/payloads.md`, with direct `toFullArray()` calls limited to existing holdouts.
 
 ## Keep generated model annotations accurate
 `composer update` invokes `artisan ide-helper:models -WER` via `post-update-cmd`. Regenerate with `vendor/bin/sail artisan ide-helper:models -WER` and commit the generated edits. Keep translatable `@property` types as `array|string|null` for PHPStan level 5.
@@ -89,7 +89,7 @@ ordinary calendar form.
 A model with an image implements `App\Contracts\ImageMediaOwner` and uses `HasImageMedia`; collections are declared with `registerImageCollection()` so they get the shared `thumb`/`medium`/`large` WebP conversions. Never add a column holding an upload URL. Focal point, alt and author are custom properties on the media, not owner columns.
 - Forms post `ImageData` (`{collection}_media`) and controllers apply it with `SyncImageMedia`; serialize with `imageData()`.
 - A column that must stay for readers that cannot eager-load media (avatar lists: `users.profile_photo_path`, `dutiables.additional_photo` + their focal columns) is a server-written cache declared in `imageCacheColumns()` and refreshed by `refreshImageCache()`; never write it from a request.
-- Media writes fire no owner events: reindexing and cache flushes go in `afterImageMediaChanged()` / `afterImageCacheRefreshed()`.
+- Media writes fire no owner events: reindexing and cache flushes go in `afterImageMediaChanged()`.
 
 ## Eloquent config is declared as PHP attributes — search for both forms
 Models declare Eloquent behaviour with attributes (`#[Touches(['meeting'])]`, `#[Table(name: …)]`, `#[Unguarded]`), not properties like `protected $touches`. Before claiming a model lacks some behaviour, grep case-insensitively for both forms (`grep -rniE 'touches' app/Models`) and open the model itself. A case-sensitive `grep "touches"` misses `#[Touches]`, which is how the existing Vote → AgendaItem → Meeting touch chain was once reported as absent.

@@ -3,6 +3,8 @@ paths:
   - 'app/Http/Controllers/Admin/MailQueueController.php'
   - 'app/Console/Commands/PruneNotificationDigests.php'
   - 'resources/js/Pages/Admin/MailQueue.vue'
+  - 'app/Http/Controllers/Api/Admin/MailQueueApiController.php'
+  - 'app/Actions/BuildMailQueuePage.php'
 ---
 
 # Mail queue

@@ -2,6 +2,8 @@
 paths:
   - 'resources/js/Components/Patterns/**'
   - 'resources/js/Constants/**'
+  - 'resources/js/Pages/Admin/**'
+  - 'resources/js/Features/Admin/**'
 ---
 
 # Constants

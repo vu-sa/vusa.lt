@@ -1,6 +1,7 @@
 ---
 paths:
-  - 'resources/js/Pages/Admin/People/Show*.vue'
+  - 'resources/js/Pages/Admin/**'
+  - 'app/Http/Controllers/Admin/**'
   - 'app/Http/Middleware/HandleInertiaRequests.php'
 ---
 
