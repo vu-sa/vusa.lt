@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Actions\AnnounceMeetingInCalendar;
 use App\Actions\Cadences\SyncCadenceDatesFromAnchors;
+use App\Actions\GetInstitutionMembers;
 use App\Contracts\Commentable;
 use App\Contracts\SharepointFileableContract;
 use App\Enums\MeetingKind;
@@ -295,7 +296,6 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
             'institutions.types',
             'institutions.tenant',
             'agendaItems.votes',
-            'users',
         ]);
     }
 
@@ -391,7 +391,8 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
                 ->all(),
             'is_recent' => $this->start_time->isAfter(now()->subMonths(6)),
 
-            'user_names' => $this->users->pluck('name')->filter()->unique()->values()->all(),
+            // Members on the meeting date only: `users` spans every term, so later holders would match old meetings.
+            'user_names' => GetInstitutionMembers::forMeeting($this)->pluck('name')->filter()->unique()->values()->all(),
 
             'created_at' => $this->created_at->timestamp,
             'updated_at' => $this->updated_at->timestamp,

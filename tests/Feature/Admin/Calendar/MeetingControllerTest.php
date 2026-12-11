@@ -681,6 +681,17 @@ describe('meeting search indexing', function (): void {
         expect($searchable)->toHaveKey('user_names')
             ->and($searchable['user_names'])->toContain('Jonas Jonaitis');
     });
+
+    test('an old meeting is not found by the names of later or earlier holders', function (): void {
+        $meeting = Meeting::factory()->create(['start_time' => now()->subYear()]);
+        $meeting->institutions()->attach($this->institution->id);
+        $duty = Duty::factory()->for($this->institution)->create();
+        $duty->users()->attach(User::factory()->create(['name' => 'Tada Buvęs'])->id, ['start_date' => now()->subYears(2), 'end_date' => now()->subYear()->subMonth()]);
+        $duty->users()->attach(User::factory()->create(['name' => 'Tada Esantis'])->id, ['start_date' => now()->subYears(2), 'end_date' => null]);
+        $duty->users()->attach(User::factory()->create(['name' => 'Vėliau Atėjęs'])->id, ['start_date' => now()->subMonth(), 'end_date' => null]);
+
+        expect($meeting->fresh()->toSearchableArray()['user_names'])->toBe(['Tada Esantis']);
+    });
 });
 
 describe('cross-tenant parent scoping', function (): void {
