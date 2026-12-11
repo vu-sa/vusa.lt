@@ -30,7 +30,7 @@ class DutyPanelPresenter
         return $payload;
     }
 
-    /** @return list<array{id: string, name: string|null, institution_id: string, order: int, current_users: list<array{id: string, name: string, profile_photo_path: string|null, pivot: array{duty_id: string, dutiable_id: string, dutiable_type: string, id: string, via_dutiable_id: string|null, tenant_id: int|null, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, additional_email: string|null, use_original_duty_name: bool, description: string|null, study_program_id: string|null, study_program_note: string|null, created_at: string, updated_at: string}}>}> */
+    /** @return list<array{id: string, name: string|null, institution_id: string, order: int, current_users: list<array{id: string, name: string, profile_photo_path: string|null}>}> */
     public static function otherDuties(Duty $duty): array
     {
         $payload = [];
@@ -42,26 +42,6 @@ class DutyPanelPresenter
             $users = [];
             foreach ($sibling->current_users as $user) {
                 $item = UserPresenter::avatar($user);
-                $attributes = $user->pivot->attributesToArray();
-                $item['pivot'] = [
-                    'duty_id' => $attributes['duty_id'],
-                    'dutiable_id' => $attributes['dutiable_id'],
-                    'dutiable_type' => $attributes['dutiable_type'],
-                    'id' => $attributes['id'],
-                    'via_dutiable_id' => $attributes['via_dutiable_id'],
-                    'tenant_id' => $attributes['tenant_id'],
-                    'start_date' => $attributes['start_date'],
-                    'end_date' => $attributes['end_date'],
-                    'additional_photo' => $attributes['additional_photo'],
-                    'additional_photo_focal_point' => $attributes['additional_photo_focal_point'],
-                    'additional_email' => $attributes['additional_email'],
-                    'use_original_duty_name' => $attributes['use_original_duty_name'],
-                    'description' => $attributes['description'] === null ? null : (string) $user->pivot->description,
-                    'study_program_id' => $attributes['study_program_id'],
-                    'study_program_note' => $attributes['study_program_note'] === null ? null : (string) $user->pivot->study_program_note,
-                    'created_at' => $attributes['created_at'],
-                    'updated_at' => $attributes['updated_at'],
-                ];
                 $users[] = $item;
             }
             $payload[] = [

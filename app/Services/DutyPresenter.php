@@ -41,7 +41,9 @@ class DutyPresenter
         $canUpdate = $viewer->can('update', $duty);
         $users = [];
         foreach ($duty->users as $user) {
-            $users[] = self::holder($user, $canUpdate);
+            /** @var Dutiable $term */
+            $term = $user->getRelation('pivot');
+            $users[] = self::holder($user, $canUpdate || $viewer->can('manageDutiable', $term));
         }
         $types = [];
         foreach ($duty->types as $type) {
@@ -86,21 +88,22 @@ class DutyPresenter
     }
 
     /**
-     * Contacts only while the term runs, so a former holder is a name and dates; term notes are for editors.
+     * Contacts only while the term runs, so a former holder is a name and dates; term notes are for
+     * whoever may edit that term, because the term editor is seeded from this payload.
      *
      * @return array{id: string, email: string|null, phone: string|null, name: string, pronouns: string|null, show_pronouns: bool, is_active: int, updated_at: string, created_at: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, deleted_at: string|null, pivot: array{duty_id: string, dutiable_id: string, dutiable_type: string, id: string, via_dutiable_id: string|null, tenant_id: int|null, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, additional_email: string|null, use_original_duty_name: bool, description: string|null, study_program_id: string|null, study_program_note: string|null, created_at: string, updated_at: string, tenant: array{id: int, shortname: string}|null, study_program: array{id: string, name: string}|null}}
      */
-    public static function holder(User $user, bool $canUpdate): array
+    public static function holder(User $user, bool $canEditTerm): array
     {
         $userPayload = UserPresenter::user($user);
         /** @var Dutiable $pivot */
         $pivot = $user->getRelation('pivot');
-        $showContacts = $canUpdate || self::isRunning($pivot);
+        $showContacts = $canEditTerm || self::isRunning($pivot);
         $term = self::term($pivot);
         if (! $showContacts) {
             $term['additional_email'] = null;
         }
-        if (! $canUpdate) {
+        if (! $canEditTerm) {
             $term['description'] = null;
             $term['study_program_note'] = null;
         }

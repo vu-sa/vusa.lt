@@ -320,7 +320,6 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
             'institutions.types',
             'institutions.tenant',
             'agendaItems.votes',
-            'users',
         ]);
 
         $tenantIds = $this->institutions

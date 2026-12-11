@@ -546,7 +546,6 @@ interface DutySibling {
     id: string;
     name: string;
     profile_photo_path: string | null;
-    pivot: Omit<DutyTerm, 'tenant' | 'study_program'>;
   }[];
 }
 

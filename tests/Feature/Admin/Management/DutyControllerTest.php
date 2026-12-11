@@ -1198,8 +1198,8 @@ describe('ShowDuty payload contract', function (): void {
                     ->whereType('otherDuties.0.name', 'string')
                     ->whereType('otherDuties.0.current_users', 'array')
                     ->where('otherDuties', fn ($siblings) => collect($siblings)->contains(fn ($item) => $item['id'] === $successor->id
-                        && is_string($item['current_users'][0]['pivot']['created_at'])
-                        && is_string($item['current_users'][0]['pivot']['updated_at'])))
+                        && is_string($item['current_users'][0]['name'])
+                        && ! array_key_exists('pivot', $item['current_users'][0])))
                     ->where('studyPrograms', fn ($programs) => collect($programs)->contains(fn ($item) => $item['id'] === $program->id && is_string($item['name']) && is_int($item['tenant_id'])))
                     ->whereType('quotaTenants.0.id', 'integer')
                     ->whereType('quotaTenants.0.shortname', 'string')

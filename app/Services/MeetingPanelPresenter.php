@@ -38,7 +38,7 @@ class MeetingPanelPresenter
     public static function representatives(Collection $users): array
     {
         $currentIds = $users->isEmpty() ? collect() : User::query()
-            ->whereKey($users->modelKeys())
+            ->whereKey($users->pluck('id')->all())
             ->whereHas('current_duties')
             ->pluck('id')
             ->flip();
