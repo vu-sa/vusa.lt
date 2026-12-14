@@ -382,6 +382,10 @@ class Calendar extends Model implements ImageMediaOwner
         $query->with(['tenant', 'eventType', 'tags', 'media']);
     }
 
+    /**
+     * @param  Builder<Calendar>  $query
+     * @return Builder<Calendar>
+     */
     protected function makeAllSearchableUsing(Builder $query): Builder
     {
         return $query->withSearchableRelations();

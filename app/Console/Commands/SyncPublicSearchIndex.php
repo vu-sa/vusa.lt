@@ -87,6 +87,7 @@ class SyncPublicSearchIndex extends Command
                 $in->searchable();
                 $out->unsearchable();
             } else {
+                /** @var Collection<int, T> $models */
                 $reconcile($models);
             }
 
