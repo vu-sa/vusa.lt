@@ -210,6 +210,6 @@ describe('metrics:reps:snapshot', function (): void {
             ->first(fn ($event) => str_contains((string) $event->command, 'metrics:reps:snapshot'));
 
         expect($event)->not->toBeNull()
-            ->and($event->expression)->toBe('50 3 * * *');
+            ->and($event->expression)->toBe('50 2 * * *');
     });
 });
