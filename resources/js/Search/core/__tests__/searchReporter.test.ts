@@ -51,6 +51,17 @@ describe('createSearchReporter', () => {
     expect(trackEvent).toHaveBeenCalledTimes(2);
   });
 
+  it('cancels a pending report when reset before settling', async () => {
+    const reporter = createSearchReporter('global');
+
+    reporter.report('studentai', 5);
+    reporter.reset();
+    reporter.flush();
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(trackEvent).not.toHaveBeenCalled();
+  });
+
   it('caps the reported term at 60 characters', async () => {
     const reporter = createSearchReporter('global');
 

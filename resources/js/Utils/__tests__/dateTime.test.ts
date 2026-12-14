@@ -7,6 +7,7 @@ import {
   formatNearDate,
   formatDateWith,
   formatTime,
+  fromNaiveDateTimeString,
   isSameDay,
   parseDate,
   toNaiveDateTimeString,
@@ -94,6 +95,35 @@ describe('dateTime utilities (U9)', () => {
   describe('toNaiveDateTimeString', () => {
     it('keeps the wall-clock time the user picked', () => {
       expect(toNaiveDateTimeString(new Date(2026, 8, 9, 14, 5, 7))).toBe('2026-09-09 14:05:07');
+    });
+  });
+
+  describe('fromNaiveDateTimeString', () => {
+    it.each([
+      '2026-07-10 14:30:00',
+      '2026-03-29 03:30:00',
+    ])('round-trips %s through toNaiveDateTimeString', (value) => {
+      const parsed = fromNaiveDateTimeString(value);
+      expect(parsed).toBeInstanceOf(Date);
+      expect(toNaiveDateTimeString(parsed!)).toBe(value);
+    });
+
+    it('accepts Y-m-d H:i and T separators', () => {
+      expect(toNaiveDateTimeString(fromNaiveDateTimeString('2026-07-10 14:30')!)).toBe('2026-07-10 14:30:00');
+      expect(toNaiveDateTimeString(fromNaiveDateTimeString('2026-07-10T14:30:00')!)).toBe('2026-07-10 14:30:00');
+    });
+
+    it.each([
+      null,
+      undefined,
+      '',
+      'not-a-date',
+      '2026-07-10',
+      '2026-02-29 10:00:00',
+      '2026-07-10 24:00:00',
+      '2026-07-10T14:30:00Z',
+    ])('returns null for empty or invalid input %s', (input) => {
+      expect(fromNaiveDateTimeString(input)).toBeNull();
     });
   });
 

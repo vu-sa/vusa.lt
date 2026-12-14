@@ -232,4 +232,20 @@ describe('useApi', () => {
     expect(toast.error).toHaveBeenCalledOnce();
     expect(vi.mocked(toast.error).mock.calls[0]?.[1]).toMatchObject({ id: 'session-expired' });
   });
+
+  test('shows a generic error toast when an offline retry follows a 419', async () => {
+    mockFetch
+      .mockResolvedValueOnce(jsonResponse({ message: 'CSRF token mismatch.' }, 419))
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    const { execute } = useApi('/api/v1/admin/retry-after-419', { immediate: false });
+
+    await execute();
+    expect(toast.error).toHaveBeenCalledOnce();
+    expect(vi.mocked(toast.error).mock.calls[0]?.[1]).toMatchObject({ id: 'session-expired' });
+
+    await execute();
+    expect(toast.error).toHaveBeenCalledTimes(2);
+    expect(toast.error).toHaveBeenLastCalledWith('Failed to fetch');
+  });
 });

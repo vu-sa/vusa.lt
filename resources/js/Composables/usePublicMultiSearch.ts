@@ -473,6 +473,7 @@ export const usePublicMultiSearch = (options: { perPage?: number; filteredPerPag
   const searchState = computed(() => ({ query: query.value }));
   // Clearing the search box returns to browsing everything rather than an empty page.
   const clearFilters = (): void => {
+    searchReporter.reset();
     search(BROWSE_QUERY, true);
   };
 

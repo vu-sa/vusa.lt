@@ -428,7 +428,7 @@ import {
   type FormFillAction,
   type FormSegmentOption,
 } from '@/Components/Patterns';
-import { getZonedParts, isSameDay, parseDate, toNaiveDateTimeString } from '@/Utils/dateTime';
+import { fromNaiveDateTimeString, getZonedParts, isSameDay, parseDate, toNaiveDateTimeString } from '@/Utils/dateTime';
 import { guessEventTypeSlug } from '@/Utils/eventTypeFromTitle';
 import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
 import { generateSlug } from '@/Utils/String';
@@ -805,7 +805,7 @@ const additionalSummary = computed(() => [
 
 // Date pickers compatibility - convert string to Date
 const startDate = computed({
-  get: () => parseDate(form.date) ?? undefined,
+  get: () => fromNaiveDateTimeString(form.date) ?? undefined,
   set: (val: Date | null | undefined) => {
     if (!val) {
       form.date = null;
@@ -816,7 +816,7 @@ const startDate = computed({
 });
 
 const endDate = computed({
-  get: () => parseDate(form.end_date) ?? undefined,
+  get: () => fromNaiveDateTimeString(form.end_date) ?? undefined,
   set: (val: Date | null | undefined) => {
     if (!val) {
       form.end_date = null;

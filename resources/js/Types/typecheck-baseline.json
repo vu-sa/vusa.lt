@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1911,
+  "total": 1898,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -1013,12 +1013,6 @@
     "resources/js/Types/formTemplates.ts | TS2353 | Object literal may only specify known properties, and 'lt' does not exist in type 'unknown[]'.": 15,
     "resources/js/Utils/Route.ts | TS7006 | Parameter 'calendarEvent' implicitly has an 'any' type.": 1,
     "resources/js/Utils/String.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 2,
-    "resources/js/Utils/dateTime.ts | TS18048 | 'day' is possibly 'undefined'.": 2,
-    "resources/js/Utils/dateTime.ts | TS18048 | 'hour' is possibly 'undefined'.": 2,
-    "resources/js/Utils/dateTime.ts | TS18048 | 'minute' is possibly 'undefined'.": 2,
-    "resources/js/Utils/dateTime.ts | TS18048 | 'month' is possibly 'undefined'.": 3,
-    "resources/js/Utils/dateTime.ts | TS18048 | 'second' is possibly 'undefined'.": 2,
-    "resources/js/Utils/dateTime.ts | TS2769 | No overload matches this call.": 2,
     "resources/js/__tests__/designTokens.test.ts | TS2532 | Object is possibly 'undefined'.": 2,
     "resources/js/mocks/i18n.ts | TS18048 | 'text' is possibly 'undefined'.": 2,
     "resources/js/mocks/i18n.ts | TS2532 | Object is possibly 'undefined'.": 1,

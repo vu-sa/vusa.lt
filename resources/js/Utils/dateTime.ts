@@ -123,17 +123,21 @@ function zoneOffsetMs(date: Date, timeZone: string): number {
 // serialises its Europe/Vilnius wall-clock casts.
 const NAIVE_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?)?$/;
 
+function isValidWallClock(year: number, month: number, day: number, hour: number, minute: number, second: number): boolean {
+  return (
+    month >= 1 && month <= 12
+    && day >= 1 && day <= new Date(Date.UTC(year, month, 0)).getUTCDate()
+    && hour >= 0 && hour <= 23
+    && minute >= 0 && minute <= 59
+    && second >= 0 && second <= 59
+  );
+}
+
 function parseNaiveInZone(match: RegExpExecArray, timeZone: string): Date | null {
-  const [year, month, day, hour, minute, second] = match.slice(1, 7).map(value => Number(value ?? 0));
+  const [year = 0, month = 0, day = 0, hour = 0, minute = 0, second = 0] = match.slice(1, 7).map(value => Number(value ?? 0));
   const fraction = match[7] ?? '0';
 
-  if (
-    month < 1 || month > 12
-    || day < 1 || day > new Date(Date.UTC(year, month, 0)).getUTCDate()
-    || hour < 0 || hour > 23
-    || minute < 0 || minute > 59
-    || second < 0 || second > 59
-  ) {
+  if (!isValidWallClock(year, month, day, hour, minute, second)) {
     return null;
   }
 
@@ -540,4 +544,25 @@ export function toNaiveDateTimeString(date: Date): string {
 
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} `
     + `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+const NAIVE_PICKER_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
+
+/** Picker bridge: reads a stored wall-clock string into local Date fields, inverse of `toNaiveDateTimeString`. */
+export function fromNaiveDateTimeString(value: string | null | undefined): Date | null {
+  if (!value) {
+    return null;
+  }
+
+  const match = NAIVE_PICKER_DATE_TIME.exec(value.trim());
+  if (!match) {
+    return null;
+  }
+
+  const [year = 0, month = 0, day = 0, hour = 0, minute = 0, second = 0] = match.slice(1, 7).map(part => Number(part ?? 0));
+  if (!isValidWallClock(year, month, day, hour, minute, second)) {
+    return null;
+  }
+
+  return new Date(year, month - 1, day, hour, minute, second);
 }

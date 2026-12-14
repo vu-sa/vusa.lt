@@ -32,9 +32,9 @@
  */
 
 import { computed, type Ref, type ComputedRef, unref } from 'vue';
-import { useFetch, type UseFetchOptions } from '@vueuse/core';
+import { useFetch, type UseFetchOptions, type UseFetchReturn } from '@vueuse/core';
 
-import { jsonHeaders, notifySessionExpired } from '@/Composables/apiRequest';
+import { jsonHeaders, notifySessionExpired, SESSION_EXPIRED_STATUS } from '@/Composables/apiRequest';
 import { useToasts } from '@/Composables/useToasts';
 import type { ApiResponse } from '@/Types/api.d';
 
@@ -136,7 +136,7 @@ function useApiFetch<T, B>(
   const toasts = useToasts();
 
   // Use VueUse's useFetch
-  const fetchReturn = useFetch<ApiResponse<T>>(url, {
+  const fetchReturn: UseFetchReturn<ApiResponse<T>> = useFetch<ApiResponse<T>>(url, {
     ...fetchOptions,
     ...(mutation && { immediate: false }),
     beforeFetch({ options }) {
@@ -183,7 +183,8 @@ function useApiFetch<T, B>(
       return ctx;
     },
     onFetchError(ctx) {
-      const isSessionExpired = ctx.response?.status === 419;
+      // VueUse resets statusCode on each execute(), whereas ctx.response keeps the prior attempt's response.
+      const isSessionExpired = fetchReturn.statusCode.value === SESSION_EXPIRED_STATUS;
       if (isSessionExpired) {
         notifySessionExpired();
       }

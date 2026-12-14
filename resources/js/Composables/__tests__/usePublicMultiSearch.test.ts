@@ -435,5 +435,21 @@ describe('usePublicMultiSearch', () => {
 
       expect(trackEvent).not.toHaveBeenCalled();
     });
+
+    it('reports the same term again after clearFilters resets the search', async () => {
+      const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
+      const controller = usePublicMultiSearch();
+
+      controller.search('studentai', true);
+      await flushPromises();
+      expect(trackEvent).toHaveBeenCalledTimes(1);
+
+      controller.clearFilters();
+      await flushPromises();
+
+      controller.search('studentai', true);
+      await flushPromises();
+      expect(trackEvent).toHaveBeenCalledTimes(2);
+    });
   });
 });

@@ -172,4 +172,26 @@ describe('Public/Search.vue', () => {
     const body = JSON.parse(firstCall![1].body);
     expect(body.searches.every((s: { q: string }) => s.q === '*')).toBe(true);
   });
+
+  it('resets search analytics when the query is erased so the same term is reported again', async () => {
+    const track = vi.fn();
+    stubGlobal('umami', { track });
+
+    const wrapper = mountPage();
+    await flushPromises();
+
+    const input = wrapper.find('[data-slot="public-search-input"] input');
+    await input.setValue('studentai');
+    await input.trigger('keydown.enter');
+    await flushPromises();
+    expect(track).toHaveBeenCalledTimes(1);
+
+    await input.setValue('');
+    await flushPromises();
+
+    await input.setValue('studentai');
+    await input.trigger('keydown.enter');
+    await flushPromises();
+    expect(track).toHaveBeenCalledTimes(2);
+  });
 });
