@@ -232,10 +232,15 @@ elif [ "$git_dir" != "$common_dir" ]; then
     printf '%s\n' 'Worktrees run selected Pest test files individually. Run the full impact check in CI or from the main checkout.'
 elif [ "$needs_full_pest" = true ]; then
     run_step Pest run_tool vendor/bin/pest --parallel --compact --no-tia
-elif [ "$needs_pest" = true ] || [ "$needs_rule_references" = true ]; then
+elif [ "$needs_pest" = true ]; then
     run_step Pest run_tool php artisan test --parallel --compact
 else
     skip_step Pest
+fi
+# TIA cannot map rule docs or deleted files to RuleReferencesTest, so run it by path (which bypasses TIA).
+if [ "$run_tests" = true ] && [ "$git_dir" = "$common_dir" ] && [ "$needs_full_pest" = false ] \
+    && [ "$needs_rule_references" = true ] && [ -f "$rule_references_test" ]; then
+    run_step 'Rule references' run_tool php artisan test --compact "$rule_references_test"
 fi
 
 printf '\n%-22s %s\n' Check Result
