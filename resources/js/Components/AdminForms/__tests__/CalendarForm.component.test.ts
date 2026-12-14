@@ -637,4 +637,33 @@ describe('CalendarForm.vue — optional fields', () => {
     ]);
     expect(panels.map(panel => panel.props('summary'))[0]).toBe('VU SA MIF · Tik LT');
   });
+
+  it('parses zone-less backend dates in Europe/Vilnius and writes picker output back as naive strings', () => {
+    // 2026-01-01 00:30 in Europe/Vilnius (UTC+2) is 2025-12-31T22:30:00Z.
+    wrapper = createWrapper({
+      date: '2026-01-01 00:30',
+      end_date: '2026-01-01 02:15',
+    });
+
+    const vm = wrapper.vm as unknown as {
+      eventYear: number;
+      startDate: Date | null | undefined;
+      endDate: Date | null | undefined;
+      form: { date: string | null; end_date: string | null };
+    };
+
+    expect(vm.eventYear).toBe(2026);
+    expect(vm.startDate?.toISOString()).toBe('2025-12-31T22:30:00.000Z');
+    expect(vm.endDate?.toISOString()).toBe('2026-01-01T00:15:00.000Z');
+
+    vm.startDate = new Date(2026, 5, 10, 9, 45, 0);
+    vm.endDate = new Date(2026, 5, 10, 11, 30, 0);
+    expect(vm.form.date).toBe('2026-06-10 09:45:00');
+    expect(vm.form.end_date).toBe('2026-06-10 11:30:00');
+
+    vm.startDate = null;
+    vm.endDate = undefined;
+    expect(vm.form.date).toBeNull();
+    expect(vm.form.end_date).toBeNull();
+  });
 });

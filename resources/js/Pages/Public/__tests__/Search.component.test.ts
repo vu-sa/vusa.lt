@@ -106,7 +106,9 @@ describe('Public/Search.vue', () => {
     await flushPromises();
 
     expect(mockFetch).toHaveBeenCalledTimes(1);
-    const body = JSON.parse(mockFetch.mock.calls[0][1].body);
+    const firstCall = mockFetch.mock.calls[0];
+    expect(firstCall).toBeDefined();
+    const body = JSON.parse(firstCall![1].body);
     expect(body.searches).toHaveLength(6);
     expect(body.searches.every((s: { q: string }) => s.q === '*')).toBe(true);
 
@@ -149,5 +151,25 @@ describe('Public/Search.vue', () => {
     const documentsLinks = wrapper.findAll('a').filter(a => (a.attributes('href') ?? '').includes('/documents'));
     expect(documentsLinks.length).toBeGreaterThanOrEqual(1);
     expect(documentsLinks.every(a => (a.attributes('href') ?? '').includes('q=studentai'))).toBe(true);
+  });
+
+  it('triggers a single browse search when the search input is cleared', async () => {
+    const wrapper = mountPage();
+    await flushPromises();
+
+    const input = wrapper.find('[data-slot="public-search-input"] input');
+    await input.setValue('studentai');
+    await input.trigger('keydown.enter');
+    await flushPromises();
+    mockFetch.mockClear();
+
+    await wrapper.get('[data-slot="public-search-input"] button').trigger('click');
+    await flushPromises();
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const firstCall = mockFetch.mock.calls[0];
+    expect(firstCall).toBeDefined();
+    const body = JSON.parse(firstCall![1].body);
+    expect(body.searches.every((s: { q: string }) => s.q === '*')).toBe(true);
   });
 });

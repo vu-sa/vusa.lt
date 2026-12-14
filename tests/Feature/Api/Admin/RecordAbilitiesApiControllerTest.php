@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Institution;
+use App\Models\News;
+use App\Models\Page;
 use App\Models\Resource;
 use App\Models\Tenant;
 use App\Models\User;
@@ -65,3 +67,31 @@ test('trashed records are omitted from live abilities', function (): void {
         ->getJson(route('api.v1.admin.recordAbilities', ['type' => 'resources', 'ids' => [$resource->id]]))
         ->assertOk()->assertJsonMissingPath("data.{$resource->id}");
 });
+
+test('news and pages record abilities follow policy delete/update permissions rather than create', function (string $type, string $modelClass): void {
+    [$tenant, $otherTenant] = Tenant::query()->take(2)->get();
+    $own = $modelClass::factory()->for($tenant)->create();
+    $other = $modelClass::factory()->for($otherTenant)->create();
+
+    $creatorOnly = makeUser($tenant);
+    $creatorOnly->givePermissionTo(["{$type}.read.padalinys", "{$type}.create.padalinys"]);
+
+    asUser($creatorOnly)->getJson(route('api.v1.admin.recordAbilities', [
+        'type' => $type,
+        'ids' => [$own->id, $other->id],
+    ]))->assertOk()
+        ->assertJsonPath("data.{$own->id}", ['update' => false, 'delete' => false])
+        ->assertJsonMissingPath("data.{$other->id}");
+
+    $deleter = makeUser($tenant);
+    $deleter->givePermissionTo(["{$type}.read.padalinys", "{$type}.delete.padalinys"]);
+
+    asUser($deleter)->getJson(route('api.v1.admin.recordAbilities', [
+        'type' => $type,
+        'ids' => [$own->id],
+    ]))->assertOk()
+        ->assertJsonPath("data.{$own->id}", ['update' => false, 'delete' => true]);
+})->with([
+    'news' => ['news', News::class],
+    'pages' => ['pages', Page::class],
+]);

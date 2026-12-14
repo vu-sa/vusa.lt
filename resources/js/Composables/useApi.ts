@@ -163,10 +163,28 @@ function useApiFetch<T, B>(
           // Keep as-is if not JSON
         }
       }
+
+      if (ctx.data === null || ctx.data === undefined) {
+        if (showErrorToast) {
+          toasts.error(errorMessage || 'No response from server');
+        }
+        return ctx;
+      }
+
+      if (typeof ctx.data === 'object') {
+        if (ctx.data.success === true && showSuccessToast) {
+          toasts.success(successMessage || ctx.data.message || 'Success');
+        }
+        else if (ctx.data.success === false && showErrorToast) {
+          toasts.error(errorMessage || ctx.data.message || 'An error occurred');
+        }
+      }
+
       return ctx;
     },
     onFetchError(ctx) {
-      if (ctx.response?.status === 419) {
+      const isSessionExpired = ctx.response?.status === 419;
+      if (isSessionExpired) {
         notifySessionExpired();
       }
       // Try to parse error response
@@ -190,6 +208,15 @@ function useApiFetch<T, B>(
           code: 'SERVER_ERROR',
         };
       }
+
+      const isAbort = (ctx.error as { name?: string } | null | undefined)?.name === 'AbortError';
+      if (!isSessionExpired && !isAbort && showErrorToast) {
+        const dataMessage = typeof ctx.data === 'object' && ctx.data !== null && 'message' in ctx.data && typeof ctx.data.message === 'string'
+          ? ctx.data.message
+          : undefined;
+        toasts.error(errorMessage || dataMessage || ctx.error?.message || 'An error occurred');
+      }
+
       return ctx;
     },
   }).json<ApiResponse<T>>();
@@ -222,34 +249,8 @@ function useApiFetch<T, B>(
     return rawData !== null && rawData !== undefined && rawData?.success === true;
   });
 
-  // Wrap execute to handle toasts
   const execute = async (): Promise<void> => {
     await fetchReturn.execute();
-
-    // onFetchError already showed the session-expired toast.
-    if (fetchReturn.statusCode.value === 419) {
-      return;
-    }
-
-    const rawData = unref(fetchReturn.data);
-
-    // Safety check for undefined/null response
-    if (rawData === null || rawData === undefined) {
-      if (showErrorToast) {
-        toasts.error(errorMessage || 'No response from server');
-      }
-      return;
-    }
-
-    if (rawData.success === true && showSuccessToast) {
-      const message = successMessage || rawData.message || 'Success';
-      toasts.success(message);
-    }
-
-    if (rawData.success === false && showErrorToast) {
-      const message = errorMessage || rawData.message || 'An error occurred';
-      toasts.error(message);
-    }
   };
 
   return {

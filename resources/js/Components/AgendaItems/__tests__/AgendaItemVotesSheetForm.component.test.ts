@@ -2,8 +2,10 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
 import AgendaItemVotesSheetForm from '@/Components/AgendaItems/AgendaItemVotesSheetForm.vue';
-import { createMockForm } from '@/tests/helpers/createMockForm';
+import type { EditableVote } from '@/Composables/useAgendaItemAutosave';
 import { commonStubs } from '@/tests/stubs';
+
+import { createAgendaItemForm } from './createAgendaItemForm';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -14,7 +16,7 @@ const SheetFormStub = {
   template: '<form @submit.prevent="$emit(\'submit\')"><slot /><button class="save" type="submit" /></form>',
 };
 
-const vote = (id: string, overrides: Record<string, unknown> = {}) => ({
+const vote = (id: string, overrides: Partial<EditableVote> = {}): EditableVote => ({
   id,
   is_main: false,
   is_consensus: false,
@@ -27,7 +29,7 @@ const vote = (id: string, overrides: Record<string, unknown> = {}) => ({
 });
 
 function factory() {
-  const form = createMockForm({
+  const form = createAgendaItemForm({
     votes: [vote('a', { is_main: true }), vote('b', { decision: 'negative' })],
   });
   const saveThen = vi.fn((callback: () => void) => callback());
@@ -46,7 +48,7 @@ describe('AgendaItemVotesSheetForm', () => {
     await wrapper.findAll('[aria-label="Perkelti žemyn"]')[0]!.trigger('click');
     await wrapper.findAll('[data-testid="manage-vote-main"]')[0]!.trigger('click');
     await wrapper.findAll('input')[0]!.setValue('Pirmas');
-    expect(form.votes.map((v: { id: string }) => v.id)).toEqual(['a', 'b']);
+    expect(form.votes.map(v => v.id)).toEqual(['a', 'b']);
 
     await wrapper.find('form').trigger('submit');
 

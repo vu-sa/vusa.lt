@@ -171,12 +171,14 @@ import {
   useTrashCollectionSource,
   useTypesenseCollectionSource,
 } from '@/Composables/useCollectionSource';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import type { PageSearchResult } from '@/Search/core/types';
 import { formatDate, formatRecordDate } from '@/Utils/dateTime';
 
 type PageRow = PageSearchResult & {
   deleted_at?: string | null;
   force_delete_blocked_reason?: string | null;
+  abilities?: { restore: boolean; forceDelete: boolean };
 };
 
 defineProps<{
@@ -187,7 +189,6 @@ defineProps<{
 const page = usePage();
 const isTrash = isTrashView();
 const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.page));
-const canForceDelete = computed(() => Boolean(page.props.auth?.can?.forceDelete?.page));
 const tenantOptions = computed(() => page.props.auth?.user?.tenants ?? []);
 
 const eyebrow = computed(() => $t('shell.workspaces.svetaine.title'));
@@ -197,12 +198,15 @@ const source = useTrashAwareSource<PageRow>(
   () => useTrashCollectionSource<PageRow>('pages'),
 );
 
-const actions = useCollectionRecordActions({
+const rowAbilities = useRowAbilities('pages', () => (isTrash ? [] : source.items.value.map(item => item.id)));
+
+const actions = useCollectionRecordActions<PageRow>({
   source,
   routePrefix: 'pages',
-  canDelete: () => canCreate.value,
-  canRestore: () => canCreate.value,
-  canForceDelete: () => canForceDelete.value,
+  canDelete: item => rowAbilities.can(item.id, 'delete'),
+  canRestore: item => Boolean(item.abilities?.restore),
+  canForceDelete: item => Boolean(item.abilities?.forceDelete),
+  onMutated: id => rowAbilities.invalidate([id]),
 });
 
 const pageKey = (item: PageRow) => String(item.id);

@@ -2,13 +2,14 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
 import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vue';
-import { createMockForm } from '@/tests/helpers/createMockForm';
 import { commonStubs, stubSheetForm } from '@/tests/stubs';
+
+import { createAgendaItemForm } from './createAgendaItemForm';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 function factory(props: Record<string, unknown> = {}) {
-  const form = createMockForm({
+  const form = createAgendaItemForm({
     title: { lt: 'Stipendijos', en: '' },
     is_private: false,
     public_title: { lt: '', en: '' },

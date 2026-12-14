@@ -33,14 +33,30 @@ export type SearchCollectionId =
 
 export interface SectionState {
   /** Raw Typesense documents (consumed directly by the `*Results.vue` wrappers). */
-  hits: any[];
+  hits: Array<Record<string, unknown>>;
   totalHits: number;
   /** 1-based page currently loaded. */
   page: number;
   hasMore: boolean;
   isLoadingMore: boolean;
-  /** Best `text_match` score in this section — used for relevance ordering across sections. */
-  topScore: number;
+  /** Best `text_match` score in this section — kept as bigint so 64-bit Typesense scores don't lose precision. */
+  topScore: bigint;
+}
+
+type MultiSearchHit = HighlightedHit & {
+  text_match?: number;
+  text_match_info?: { score?: string };
+};
+
+function parseMatchScore(hit: MultiSearchHit | undefined): bigint {
+  const rawScore = hit?.text_match_info?.score;
+  if (typeof rawScore === 'string' && /^\d+$/.test(rawScore)) {
+    return BigInt(rawScore);
+  }
+  if (typeof hit?.text_match === 'number' && Number.isFinite(hit.text_match)) {
+    return BigInt(Math.trunc(hit.text_match));
+  }
+  return 0n;
 }
 
 interface CollectionDef {
@@ -164,7 +180,7 @@ const createEmptySection = (): SectionState => ({
   page: 1,
   hasMore: false,
   isLoadingMore: false,
-  topScore: 0,
+  topScore: 0n,
 });
 
 export const usePublicMultiSearch = (options: { perPage?: number; filteredPerPage?: number } = {}) => {
@@ -239,7 +255,7 @@ export const usePublicMultiSearch = (options: { perPage?: number; filteredPerPag
   const runMultiSearch = async (
     searches: Array<Record<string, unknown>>,
     signal?: AbortSignal,
-  ): Promise<{ results?: Array<{ hits?: Array<HighlightedHit & { text_match?: number }>; found?: number; error?: string }> }> => {
+  ): Promise<{ results?: Array<{ hits?: MultiSearchHit[]; found?: number; error?: string }> }> => {
     const cfg = config();
     const node = cfg?.nodes?.[0];
     if (!cfg?.apiKey || !node) {
@@ -270,7 +286,7 @@ export const usePublicMultiSearch = (options: { perPage?: number; filteredPerPag
 
   const applyResult = (
     id: SearchCollectionId,
-    result: { hits?: Array<HighlightedHit & { text_match?: number }>; found?: number; error?: string } | undefined,
+    result: { hits?: MultiSearchHit[]; found?: number; error?: string } | undefined,
     append: boolean,
   ): void => {
     const section = sections[id];
@@ -294,7 +310,7 @@ export const usePublicMultiSearch = (options: { perPage?: number; filteredPerPag
     else {
       section.hits = hits;
       section.page = 1;
-      section.topScore = result.hits?.[0]?.text_match ?? 0;
+      section.topScore = parseMatchScore(result.hits?.[0]);
     }
 
     section.hasMore = section.hits.length < section.totalHits;
@@ -440,9 +456,10 @@ export const usePublicMultiSearch = (options: { perPage?: number; filteredPerPag
       .filter(def => isVisible(def.id) && sections[def.id].totalHits > 0)
       .map(def => def.id)
       .sort((a, b) => {
-        const scoreDiff = sections[b].topScore - sections[a].topScore;
-        if (scoreDiff !== 0) {
-          return scoreDiff;
+        const scoreA = sections[a].topScore;
+        const scoreB = sections[b].topScore;
+        if (scoreB !== scoreA) {
+          return scoreB > scoreA ? 1 : -1;
         }
         return PRIORITY.indexOf(a) - PRIORITY.indexOf(b);
       }));

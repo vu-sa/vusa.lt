@@ -2,11 +2,13 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
-import { createMockForm } from '@/tests/helpers/createMockForm';
+import type { AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import { commonStubs } from '@/tests/stubs';
 
-function makeForm(overrides: Record<string, unknown> = {}) {
-  return createMockForm({
+import { createAgendaItemForm } from './createAgendaItemForm';
+
+function makeForm(overrides: Partial<AgendaItemFormData> = {}) {
+  return createAgendaItemForm({
     title: { lt: 'Test item', en: '' },
     type: 'voting',
     brought_by_students: false,
@@ -21,7 +23,7 @@ function makeForm(overrides: Record<string, unknown> = {}) {
   });
 }
 
-function factory(props: Record<string, unknown> = {}, formOverrides: Record<string, unknown> = {}) {
+function factory(props: { editable?: boolean; requiresStudentPerspective?: boolean } = {}, formOverrides: Partial<AgendaItemFormData> = {}) {
   const form = makeForm(formOverrides);
   const wrapper = mount(AgendaItemBody, {
     props: { form, editable: true, ...props },

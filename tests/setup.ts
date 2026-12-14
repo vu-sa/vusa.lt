@@ -58,28 +58,32 @@ if (typeof ResizeObserver === 'undefined') {
 // file ends rejects with "Vite module runner has been closed" and fails the run.
 afterAll(() => vi.dynamicImportSettled());
 
+const { mockRoute } = vi.hoisted(() => {
+  // Ziggy's no-argument route() returns the router; the shell asks it which page is current.
+  const routeRouter = { current: () => false };
+
+  const mockRoute = (name?: string, params?: unknown) => {
+    if (name === undefined) return routeRouter;
+    const paramEntries = params && typeof params === 'object'
+      ? Object.entries(params).filter(([, v]) => v !== undefined)
+      : [];
+    const queryString = paramEntries.length > 0
+      ? `?${paramEntries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
+      : '';
+    return `/mocked-route/${name}${queryString}`;
+  };
+
+  return { mockRoute };
+});
+
 // Mock route function from Ziggy
 vi.mock('ziggy-js', () => ({
-  default: (name: string, params: unknown) => {
-    return `/mocked-route/${name}`;
-  },
-  route: (name: string, params: unknown) => {
-    return `/mocked-route/${name}`;
-  },
+  default: mockRoute,
+  route: mockRoute,
 }));
 
 // Stub global route() for composable unit tests (not covered by config.global.mocks)
-// Ziggy's no-argument route() returns the router; the shell asks it which page is current.
-const routeRouter = { current: () => false };
-
-vi.stubGlobal('route', (name?: string, params?: unknown) => {
-  if (name === undefined) return routeRouter;
-  const paramEntries = params ? Object.entries(params).filter(([, v]) => v !== undefined) : [];
-  const queryString = paramEntries.length > 0
-    ? `?${paramEntries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
-    : '';
-  return `/mocked-route/${name}${queryString}`;
-});
+vi.stubGlobal('route', mockRoute);
 
 // Mock InertiaJS using centralized mock
 vi.mock('@inertiajs/vue3', async () => {
@@ -118,7 +122,7 @@ config.global.mocks = {
   // Mock $tChoice template global property
   $tChoice: (key: string, count: number, params?: unknown) => key,
   // Add route helper as a global property if used in templates
-  route: (name: string, params: unknown) => `/mocked-route/${name}`,
+  route: mockRoute,
   // Add $page using centralized mock data
   $page: defaultMockPage(),
 };

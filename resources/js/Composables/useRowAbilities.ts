@@ -6,7 +6,7 @@ type RowId = string | number;
 type Ability = 'update' | 'delete';
 type Abilities = Record<Ability, boolean>;
 export type RowAbilityType = 'institutions' | 'meetings' | 'agenda_items' | 'resources' | 'documents'
-  | 'users' | 'responsibilities' | 'mailingLists' | 'supportRequests';
+  | 'users' | 'responsibilities' | 'mailingLists' | 'supportRequests' | 'news' | 'pages';
 
 export function useRowAbilities(type: RowAbilityType, visibleIds: () => RowId[]) {
   const cache = reactive(new Map<string, Abilities>());
@@ -48,7 +48,9 @@ export function useRowAbilities(type: RowAbilityType, visibleIds: () => RowId[])
     }
   }
 
-  watch([() => visibleIds().map(String), revision], () => { void load(); }, { immediate: true });
+  watch([() => visibleIds().map(String), revision], () => {
+    void load();
+  }, { immediate: true });
 
   function invalidate(ids?: RowId[]): void {
     const targets = ids?.map(String) ?? [...new Set([...attempted.keys(), ...cache.keys()])];

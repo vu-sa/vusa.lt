@@ -148,6 +148,7 @@ import {
   useTrashCollectionSource,
   useTypesenseCollectionSource,
 } from '@/Composables/useCollectionSource';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { stripHtml } from '@/Search/admin/Utils/html';
 import type { NewsSearchResult } from '@/Search/core/types';
 import { formatDate, formatDateTime, formatRecordDate } from '@/Utils/dateTime';
@@ -156,6 +157,7 @@ type NewsRow = NewsSearchResult & {
   tenant_shortname?: string;
   deleted_at?: string | null;
   force_delete_blocked_reason?: string | null;
+  abilities?: { restore: boolean; forceDelete: boolean };
 };
 
 defineProps<{
@@ -166,7 +168,6 @@ defineProps<{
 const page = usePage();
 const isTrash = isTrashView();
 const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.news));
-const canForceDelete = computed(() => Boolean(page.props.auth?.can?.forceDelete?.news));
 
 const eyebrow = computed(() => $t('shell.workspaces.svetaine.title'));
 
@@ -175,13 +176,16 @@ const source = useTrashAwareSource<NewsRow>(
   () => useTrashCollectionSource<NewsRow>('news'),
 );
 
-const actions = useCollectionRecordActions({
+const rowAbilities = useRowAbilities('news', () => (isTrash ? [] : source.items.value.map(item => item.id)));
+
+const actions = useCollectionRecordActions<NewsRow>({
   source,
   routePrefix: 'news',
   canDuplicate: () => canCreate.value,
-  canDelete: () => canCreate.value,
-  canRestore: () => canCreate.value,
-  canForceDelete: () => canForceDelete.value,
+  canDelete: item => rowAbilities.can(item.id, 'delete'),
+  canRestore: item => Boolean(item.abilities?.restore),
+  canForceDelete: item => Boolean(item.abilities?.forceDelete),
+  onMutated: id => rowAbilities.invalidate([id]),
 });
 
 // Bulk actions and the status menu share one gate with delete; the server re-checks every record.

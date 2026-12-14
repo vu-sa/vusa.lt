@@ -135,6 +135,45 @@ describe('usePublicMultiSearch', () => {
     expect(controller.totalResultCount.value).toBe(3 + 2 + 5 + 1 + 0 + 4);
   });
 
+  it('orders sections without losing precision on 64-bit Typesense scores above 2^53', async () => {
+    mockFetch.mockImplementationOnce(async (_url: string, init: { body: string }) => {
+      const { searches } = JSON.parse(init.body);
+      const scores: Record<string, { score: string; rounded: number }> = {
+        public_institutions: { score: '578730123365711992', rounded: 578730123365712000 },
+        public_news: { score: '578730123365711993', rounded: 578730123365712000 },
+      };
+      return {
+        ok: true,
+        json: async () => ({
+          results: searches.map((search: { collection: string }) => {
+            const entry = scores[search.collection];
+            return entry
+              ? {
+                  found: 1,
+                  hits: [{
+                    document: { id: `${search.collection}-1` },
+                    text_match: entry.rounded,
+                    text_match_info: { score: entry.score },
+                  }],
+                }
+              : { found: 0, hits: [] };
+          }),
+        }),
+      };
+    });
+
+    const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
+    const controller = usePublicMultiSearch();
+
+    controller.search('studentai', true);
+    await flushPromises();
+
+    expect(controller.sections.news.topScore).toBe(578730123365711993n);
+    expect(controller.sections.institutions.topScore).toBe(578730123365711992n);
+    // News has lower static priority than institutions, so it only comes first when full 64-bit precision is preserved.
+    expect(controller.orderedSections.value).toEqual(['news', 'institutions']);
+  });
+
   it('appends the next page when loading more for a single collection', async () => {
     const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
     const controller = usePublicMultiSearch();

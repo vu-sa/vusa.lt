@@ -2,11 +2,13 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
 import AgendaItemVotes from '@/Components/AgendaItems/AgendaItemVotes.vue';
-import { createMockForm } from '@/tests/helpers/createMockForm';
+import type { EditableVote } from '@/Composables/useAgendaItemAutosave';
 import { commonStubs } from '@/tests/stubs';
 
+import { createAgendaItemForm } from './createAgendaItemForm';
+
 /** Votes carry translatable `title`/`note` — see EditableVote in useAgendaItemAutosave. */
-const recordedVote = (overrides: Record<string, unknown> = {}) => ({
+const recordedVote = (overrides: Partial<EditableVote> = {}): EditableVote => ({
   id: '1',
   is_main: true,
   is_consensus: false,
@@ -19,7 +21,7 @@ const recordedVote = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-const emptyVote = (overrides: Record<string, unknown> = {}) => recordedVote({
+const emptyVote = (overrides: Partial<EditableVote> = {}): EditableVote => recordedVote({
   id: '2',
   is_main: false,
   student_vote: null,
@@ -29,13 +31,14 @@ const emptyVote = (overrides: Record<string, unknown> = {}) => recordedVote({
   ...overrides,
 });
 
-function factory(props: Record<string, unknown> = {}) {
-  const form = createMockForm({
+function factory(props: { editable?: boolean; requiresStudentPerspective?: boolean; votes?: EditableVote[] } = {}) {
+  const { votes, ...componentProps } = props;
+  const form = createAgendaItemForm({
     type: 'voting',
-    votes: (props.votes as unknown[]) ?? [recordedVote()],
+    votes: votes ?? [recordedVote()],
   });
   const wrapper = mount(AgendaItemVotes, {
-    props: { form, editable: true, ...props },
+    props: { form, editable: true, ...componentProps },
     global: { stubs: commonStubs },
   });
   return { wrapper, form };
@@ -50,7 +53,7 @@ describe('AgendaItemVotes', () => {
 
     await wrapper.find('[data-testid="vote-decision-negative"]').trigger('click');
 
-    expect(form.votes[0].decision).toBe('negative');
+    expect(form.votes[0]?.decision).toBe('negative');
   });
 
   it('collapses an answered row to its answer, and reopens it to change it', async () => {
@@ -62,7 +65,7 @@ describe('AgendaItemVotes', () => {
     await wrapper.find('[data-testid="vote-decision-answer"]').trigger('click');
     await wrapper.find('[data-testid="vote-decision-negative"]').trigger('click');
 
-    expect(form.votes[0].decision).toBe('negative');
+    expect(form.votes[0]?.decision).toBe('negative');
     expect(wrapper.find('[data-testid="vote-decision-negative"]').exists()).toBe(false);
   });
 
@@ -72,7 +75,7 @@ describe('AgendaItemVotes', () => {
     await wrapper.find('[data-testid="vote-decision-answer"]').trigger('click');
     await wrapper.find('[data-testid="vote-decision-clear"]').trigger('click');
 
-    expect(form.votes[0].decision).toBeNull();
+    expect(form.votes[0]?.decision).toBeNull();
     expect(wrapper.find('[data-testid="vote-decision-positive"]').exists()).toBe(true);
   });
 
@@ -114,7 +117,7 @@ describe('AgendaItemVotes', () => {
       await buttonWithText(wrapper, 'meetings.item.add_vote')!.trigger('click');
 
       expect(form.votes).toHaveLength(2);
-      expect(form.votes[1].is_main).toBe(false);
+      expect(form.votes[1]?.is_main).toBe(false);
     });
   });
 
@@ -134,7 +137,7 @@ describe('AgendaItemVotes', () => {
       await wrapper.find('[data-testid="vote-decision-answer"]').trigger('click');
       await wrapper.find('[data-testid="vote-decision-neutral"]').trigger('click');
 
-      expect(form.votes[0].is_consensus).toBe(false);
+      expect(form.votes[0]?.is_consensus).toBe(false);
     });
 
     it('survives a change to the student benefit alone', async () => {
@@ -143,7 +146,7 @@ describe('AgendaItemVotes', () => {
       await wrapper.find('[data-testid="vote-student_benefit-answer"]').trigger('click');
       await wrapper.find('[data-testid="vote-student_benefit-neutral"]').trigger('click');
 
-      expect(form.votes[0].is_consensus).toBe(true);
+      expect(form.votes[0]?.is_consensus).toBe(true);
     });
   });
 

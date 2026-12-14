@@ -8,9 +8,9 @@ import { toast } from 'vue-sonner';
  */
 type ToastType = 'success' | 'info' | 'warning' | 'error';
 
-export function useToasts() {
-  const recentToasts = new Set<string>();
+const recentToasts = new Set<string>();
 
+export function useToasts() {
   /**
    * Show toast with deduplication and optional custom duration/description
    */

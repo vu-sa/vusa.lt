@@ -143,7 +143,7 @@ class TrashApiController extends ApiController
             'force_delete_blocked_reason' => $record instanceof GuardsForceDelete ? $record->forceDeleteBlockedReason() : null,
         ];
 
-        if ($record instanceof Meeting) {
+        if ($record instanceof Meeting || $record instanceof News || $record instanceof Page) {
             $row['abilities'] = [
                 'restore' => request()->user()->can('restore', $record),
                 'forceDelete' => request()->user()->can('forceDelete', $record),

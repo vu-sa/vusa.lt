@@ -428,7 +428,7 @@ import {
   type FormFillAction,
   type FormSegmentOption,
 } from '@/Components/Patterns';
-import { isSameDay, toNaiveDateTimeString } from '@/Utils/dateTime';
+import { getZonedParts, isSameDay, parseDate, toNaiveDateTimeString } from '@/Utils/dateTime';
 import { guessEventTypeSlug } from '@/Utils/eventTypeFromTitle';
 import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
 import { generateSlug } from '@/Utils/String';
@@ -712,7 +712,7 @@ const savedTitle = computed(() =>
 const barTitle = computed(() => (isCreate.value ? $t('Naujas renginys') : (savedTitle.value || $t('Renginys'))));
 
 // The year the event's URL is nested under — same value the backend derives from `date`.
-const eventYear = computed(() => (form.date ? new Date(form.date).getFullYear() : new Date().getFullYear()));
+const eventYear = computed(() => getZonedParts(parseDate(form.date) ?? new Date()).year);
 
 const calendarBaseUrl = computed(() => {
   const lang = activeLocale.value;
@@ -805,8 +805,8 @@ const additionalSummary = computed(() => [
 
 // Date pickers compatibility - convert string to Date
 const startDate = computed({
-  get: () => form.date ? new Date(form.date) : undefined,
-  set: (val: Date | undefined) => {
+  get: () => parseDate(form.date) ?? undefined,
+  set: (val: Date | null | undefined) => {
     if (!val) {
       form.date = null;
       return;
@@ -816,8 +816,8 @@ const startDate = computed({
 });
 
 const endDate = computed({
-  get: () => form.end_date ? new Date(form.end_date) : undefined,
-  set: (val: Date | undefined) => {
+  get: () => parseDate(form.end_date) ?? undefined,
+  set: (val: Date | null | undefined) => {
     if (!val) {
       form.end_date = null;
       return;

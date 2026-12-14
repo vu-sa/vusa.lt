@@ -15,7 +15,15 @@ import IndexDomainTypes from '../../ModelMeta/IndexDomainTypes.vue';
 import IndexStudyProgram from '../../People/IndexStudyProgram.vue';
 import IndexStudySet from '../../StudySets/IndexStudySet.vue';
 
+let rowDeleteAllowed = false;
+
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+vi.mock('@/Composables/useRowAbilities', () => ({
+  useRowAbilities: () => ({
+    can: (_id: string | number, ability: string) => ability === 'delete' && rowDeleteAllowed,
+    invalidate: vi.fn(),
+  }),
+}));
 vi.mock('@/Composables/useAdminNavigation', () => ({
   useAdminNavigation: () => ({ hasCollectionAction: () => false }),
 }));
@@ -49,12 +57,13 @@ interface CollectionCase {
   duplicate?: boolean;
   banner?: boolean;
   domainType?: boolean;
+  rowAbilities?: boolean;
 }
 
 const emptyPage = { data: [], meta: { total: 0, current_page: 1, per_page: 50, last_page: 1, from: 0, to: 0 } };
 const cases: CollectionCase[] = [
-  { model: 'news', prefix: 'news', component: IndexNews, props: { deletedCount: 0 }, duplicate: true },
-  { model: 'page', prefix: 'pages', component: IndexPages, props: { deletedCount: 0 } },
+  { model: 'news', prefix: 'news', component: IndexNews, props: { deletedCount: 0 }, duplicate: true, rowAbilities: true },
+  { model: 'page', prefix: 'pages', component: IndexPages, props: { deletedCount: 0 }, rowAbilities: true },
   { model: 'banner', prefix: 'banners', component: IndexBanner, props: { banners: emptyPage }, banner: true },
   { model: 'calendar', prefix: 'calendar', component: IndexCalendarEvents, props: { calendar: emptyPage, eventTypes: [], deletedCount: 0 }, duplicate: true },
   { model: 'studySet', prefix: 'studySets', component: IndexStudySet, props: { studySets: [], deletedCount: 0 } },
@@ -65,6 +74,7 @@ const cases: CollectionCase[] = [
 const item = { id: '1', title: 'Įrašas', name: 'Įrašas' };
 
 function actionsFor(testCase: CollectionCase, allowed: boolean, trash = false, canCreate = allowed): AdminRecordAction[] {
+  rowDeleteAllowed = allowed;
   window.history.replaceState({}, '', `/mano/${testCase.prefix}${trash ? '?showDeleted=true' : ''}`);
   vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: {
     create: { [testCase.model]: canCreate },
@@ -83,8 +93,11 @@ function actionsFor(testCase: CollectionCase, allowed: boolean, trash = false, c
       MergeRecordsDialog: true,
     } },
   });
-  const rowActions = wrapper.findComponent({ name: 'CollectionPage' }).props('rowActions') as (record: typeof item) => AdminRecordAction[];
-  const actions = rowActions(item);
+  const record = testCase.rowAbilities && trash
+    ? { ...item, abilities: { restore: allowed, forceDelete: allowed } }
+    : item;
+  const rowActions = wrapper.findComponent({ name: 'CollectionPage' }).props('rowActions') as (row: typeof record) => AdminRecordAction[];
+  const actions = rowActions(record);
   wrapper.unmount();
   return actions;
 }
@@ -127,6 +140,21 @@ describe.each(cases.filter(testCase => testCase.domainType))('$prefix delete gat
   it('follows the type policy abilities, not creation permission', () => {
     expect(kinds(actionsFor(testCase, false, false, true))).toEqual(['open', 'edit']);
     expect(kinds(actionsFor(testCase, true, false, false))).toEqual(['open', 'edit', 'delete']);
+  });
+});
+
+describe.each(cases.filter(testCase => testCase.rowAbilities))('$prefix row ability gates', (testCase) => {
+  it('gates delete on per-row ability rather than create while keeping duplicate on create', () => {
+    expect(kinds(actionsFor(testCase, false, false, true))).toEqual([
+      'edit',
+      ...(testCase.duplicate ? ['duplicate'] : []),
+    ]);
+    expect(kinds(actionsFor(testCase, true, false, false))).toEqual(['edit', 'delete']);
+  });
+
+  it('gates restore and force-delete on trashed row abilities rather than create', () => {
+    expect(kinds(actionsFor(testCase, false, true, true))).toEqual([]);
+    expect(kinds(actionsFor(testCase, true, true, false))).toEqual(['restore', 'forceDelete']);
   });
 });
 
