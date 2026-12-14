@@ -68,20 +68,6 @@ export type ApiErrorCode =
   | 'INVALID_TYPE'
   | 'SERVER_ERROR';
 
-/**
- * Type guard to check if response is successful
- */
-export function isApiSuccess<T>(response: ApiResponse<T>): response is ApiSuccessResponse<T> {
-  return response.success === true;
-}
-
-/**
- * Type guard to check if response is an error
- */
-export function isApiError<T>(response: ApiResponse<T>): response is ApiErrorResponse {
-  return response.success === false;
-}
-
 /*
 |--------------------------------------------------------------------------
 | Admin API Response Types

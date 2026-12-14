@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { ref, type Component } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -15,7 +15,16 @@ import IndexDomainTypes from '../../ModelMeta/IndexDomainTypes.vue';
 import IndexStudyProgram from '../../People/IndexStudyProgram.vue';
 import IndexStudySet from '../../StudySets/IndexStudySet.vue';
 
+let rowDeleteAllowed = false;
+let rowUpdateAllowed = true;
+
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+vi.mock('@/Composables/useRowAbilities', () => ({
+  useRowAbilities: () => ({
+    can: (_id: string | number, ability: string) => (ability === 'delete' ? rowDeleteAllowed : rowUpdateAllowed),
+    invalidate: vi.fn(),
+  }),
+}));
 vi.mock('@/Composables/useAdminNavigation', () => ({
   useAdminNavigation: () => ({ hasCollectionAction: () => false }),
 }));
@@ -49,12 +58,13 @@ interface CollectionCase {
   duplicate?: boolean;
   banner?: boolean;
   domainType?: boolean;
+  rowAbilities?: boolean;
 }
 
 const emptyPage = { data: [], meta: { total: 0, current_page: 1, per_page: 50, last_page: 1, from: 0, to: 0 } };
 const cases: CollectionCase[] = [
-  { model: 'news', prefix: 'news', component: IndexNews, props: { deletedCount: 0 }, duplicate: true },
-  { model: 'page', prefix: 'pages', component: IndexPages, props: { deletedCount: 0 } },
+  { model: 'news', prefix: 'news', component: IndexNews, props: { deletedCount: 0 }, duplicate: true, rowAbilities: true },
+  { model: 'page', prefix: 'pages', component: IndexPages, props: { deletedCount: 0 }, rowAbilities: true },
   { model: 'banner', prefix: 'banners', component: IndexBanner, props: { banners: emptyPage }, banner: true },
   { model: 'calendar', prefix: 'calendar', component: IndexCalendarEvents, props: { calendar: emptyPage, eventTypes: [], deletedCount: 0 }, duplicate: true },
   { model: 'studySet', prefix: 'studySets', component: IndexStudySet, props: { studySets: [], deletedCount: 0 } },
@@ -65,6 +75,7 @@ const cases: CollectionCase[] = [
 const item = { id: '1', title: 'Įrašas', name: 'Įrašas' };
 
 function actionsFor(testCase: CollectionCase, allowed: boolean, trash = false, canCreate = allowed): AdminRecordAction[] {
+  rowDeleteAllowed = allowed;
   window.history.replaceState({}, '', `/mano/${testCase.prefix}${trash ? '?showDeleted=true' : ''}`);
   vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: {
     create: { [testCase.model]: canCreate },
@@ -83,8 +94,11 @@ function actionsFor(testCase: CollectionCase, allowed: boolean, trash = false, c
       MergeRecordsDialog: true,
     } },
   });
-  const rowActions = wrapper.findComponent({ name: 'CollectionPage' }).props('rowActions') as (record: typeof item) => AdminRecordAction[];
-  const actions = rowActions(item);
+  const record = testCase.rowAbilities && trash
+    ? { ...item, abilities: { restore: allowed, forceDelete: allowed } }
+    : item;
+  const rowActions = wrapper.findComponent({ name: 'CollectionPage' }).props('rowActions') as (row: typeof record) => AdminRecordAction[];
+  const actions = rowActions(record);
   wrapper.unmount();
   return actions;
 }
@@ -130,6 +144,21 @@ describe.each(cases.filter(testCase => testCase.domainType))('$prefix delete gat
   });
 });
 
+describe.each(cases.filter(testCase => testCase.rowAbilities))('$prefix row ability gates', (testCase) => {
+  it('gates delete on per-row ability rather than create while keeping duplicate on create', () => {
+    expect(kinds(actionsFor(testCase, false, false, true))).toEqual([
+      'edit',
+      ...(testCase.duplicate ? ['duplicate'] : []),
+    ]);
+    expect(kinds(actionsFor(testCase, true, false, false))).toEqual(['edit', 'delete']);
+  });
+
+  it('gates restore and force-delete on trashed row abilities rather than create', () => {
+    expect(kinds(actionsFor(testCase, false, true, true))).toEqual([]);
+    expect(kinds(actionsFor(testCase, true, true, false))).toEqual(['restore', 'forceDelete']);
+  });
+});
+
 const publishingCases = cases.filter(testCase => ['news', 'pages', 'calendar', 'banners'].includes(testCase.prefix));
 const publishingItem = {
   id: '1',
@@ -156,6 +185,7 @@ function mountPublishingPage(testCase: CollectionCase, view = 'rows') {
           <section data-testid="row"><slot name="row" :item="item" :view="view" :actions="rowActions(item)" /></section>
           <section data-testid="cell"><slot name="cell" :item="item" :column="statusColumn" /></section>
           <section data-testid="preview"><slot name="preview" :item="item" :actions="rowActions(item)" /></section>
+          <section data-testid="bulk"><slot name="bulk-actions" :selected="[item]" :clear="() => {}" /></section>
         </div>`,
       },
       CollectionRow: { name: 'CollectionRow', props: ['actions'], template: '<article><slot name="lead" /><slot /></article>' },
@@ -167,6 +197,7 @@ function mountPublishingPage(testCase: CollectionCase, view = 'rows') {
       PagePreview: preview,
       CalendarEventPreview: preview,
       CollectionConfirmAction: true,
+      CollectionPublishActions: true,
       ConfirmDialog: true,
     } },
   });
@@ -199,6 +230,28 @@ describe.each(publishingCases)('$prefix publishing placement', (testCase) => {
       wrapper.unmount();
     });
   }
+});
+
+describe.each(publishingCases.filter(testCase => testCase.rowAbilities))('$prefix publishing abilities', (testCase) => {
+  afterEach(() => {
+    rowDeleteAllowed = false;
+    rowUpdateAllowed = true;
+  });
+
+  it('gates the status menu and bulk publishing on update and bulk delete on delete, not create', () => {
+    rowUpdateAllowed = false;
+    rowDeleteAllowed = true;
+    const wrapper = mountPublishingPage(testCase, 'table');
+    expect(wrapper.get('[data-testid="cell"]').findComponent({ name: 'CollectionStatusMenu' }).props('editable')).toBe(false);
+    expect(wrapper.get('[data-testid="bulk"]').findComponent({ name: 'CollectionPublishActions' }).props()).toMatchObject({ canPublish: false, canDraft: false, canDelete: true });
+    wrapper.unmount();
+  });
+
+  it('hides bulk delete when the row cannot be deleted', () => {
+    const wrapper = mountPublishingPage(testCase, 'table');
+    expect(wrapper.get('[data-testid="bulk"]').findComponent({ name: 'CollectionPublishActions' }).props()).toMatchObject({ canPublish: true, canDelete: false });
+    wrapper.unmount();
+  });
 });
 
 it('marks stopped event types before the name and mutes them without a duplicate status column', () => {

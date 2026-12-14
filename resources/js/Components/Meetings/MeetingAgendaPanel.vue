@@ -111,6 +111,7 @@ function previousItemEnd(order: number): string | null {
 
 const deleteDialogOpen = ref(false);
 const pendingDelete = ref<AgendaListItem | null>(null);
+const deletingItem = ref(false);
 
 function requestDelete(item: AgendaListItem): void {
   pendingDelete.value = item;
@@ -126,11 +127,13 @@ function deleteFromEditor(): void {
 
 function confirmDelete(): void {
   const target = pendingDelete.value;
-  if (!target) return;
+  if (!target || deletingItem.value) return;
+  deletingItem.value = true;
   router.delete(route('agendaItems.destroy', target.id), {
     preserveScroll: true,
     except: ['documents', 'pendingDocuments'],
     onFinish: () => {
+      deletingItem.value = false;
       // A second confirmation may have opened meanwhile; leave its target alone.
       if (pendingDelete.value === target) {
         pendingDelete.value = null;

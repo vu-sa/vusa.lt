@@ -28,6 +28,7 @@ use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\AgendaCompletionTaskHandler;
 use App\Tasks\Handlers\AgendaCreationTaskHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use NotificationChannels\WebPush\WebPushChannel;
 use Tests\Feature\Tasks\MeetingTaskTestHelpers;
@@ -37,6 +38,34 @@ pest()->use(RefreshDatabase::class, MeetingTaskTestHelpers::class);
 beforeEach(function (): void {
     Notification::fake();
     config(['queue.default' => 'sync']);
+});
+
+test('repopulating meetings uses one set of agenda and vote queries to refresh task progress', function (): void {
+    $tasks = [];
+    for ($i = 0; $i < 2; $i++) {
+        [$meeting, $task] = $this->createMeetingWithCompletionTask(2);
+        [$complete, $incomplete] = $meeting->agendaItems;
+        $complete->updateQuietly(['type' => AgendaItemType::Informational]);
+        $incomplete->updateQuietly(['type' => AgendaItemType::Voting]);
+        $tasks[] = $task;
+    }
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    try {
+        $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true])->assertSuccessful();
+        $queries = collect(DB::getQueryLog())->pluck('query')->map(fn (string $sql): string => str_replace(['"', '`'], '', strtolower($sql)));
+    } finally {
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+    }
+
+    expect($queries->filter(fn (string $sql): bool => str_contains($sql, 'from agenda_items ')))->toHaveCount(1)
+        ->and($queries->filter(fn (string $sql): bool => str_contains($sql, 'from votes ')))->toHaveCount(1);
+
+    foreach ($tasks as $task) {
+        expect($task->refresh()->getProgress())->toBe(['current' => 1, 'total' => 2, 'percentage' => 50]);
+    }
 });
 
 describe('MeetingTaskSubscriber', function (): void {

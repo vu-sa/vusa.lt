@@ -7,6 +7,7 @@ use App\Http\Requests\Api\Admin\ActivityLogIndexRequest;
 use App\Http\Resources\ActivityResource;
 use App\Models\Activity;
 use App\Models\AgendaItemNote;
+use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Step;
 use App\Models\Vote;
@@ -14,6 +15,7 @@ use App\Services\ActivityChangeFormatter;
 use App\Services\AgendaItemPresenter;
 use App\Support\Auditables;
 use App\Support\MorphMap;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\JsonResponse;
 
@@ -70,19 +72,32 @@ class ActivityLogApiController extends ApiController
         // request's "cursor" query parameter -- no manual decoding needed.
         $activities = $query->cursorPaginate((int) $request->validated('per_page', 25));
 
-        $visible = collect($activities->items())->filter(function (Activity $activity) use ($request): bool {
-            $child = $activity->subject;
-            if ($child === null && in_array($activity->subjectClass(), [AgendaItem::class, AgendaItemNote::class, Vote::class, Step::class], true)) {
-                return $request->user()->isSuperAdmin();
+        $user = $request->user();
+        $entries = collect($activities->items());
+        $items = $entries->map(fn (Activity $activity): ?AgendaItem => match (true) {
+            $activity->subject instanceof AgendaItem => $activity->subject,
+            $activity->subject instanceof Vote, $activity->subject instanceof AgendaItemNote,
+            $activity->subject instanceof Step => $activity->subject->agendaItem,
+            default => null,
+        });
+
+        if (! $user->isSuperAdmin()) {
+            /** @var Collection<int, Meeting> $meetings */
+            $meetings = new Collection($items
+                ->filter(fn (?AgendaItem $item): bool => $item !== null && $item->is_private)
+                ->map(fn (AgendaItem $item): ?Meeting => $item->meeting)
+                ->filter()->values()->all());
+            Meeting::preloadMembershipAtMeetingTime($user, $meetings);
+        }
+
+        $visible = $entries->filter(function (Activity $activity, int $index) use ($items, $user): bool {
+            if ($activity->subject === null && in_array($activity->subjectClass(), [AgendaItem::class, AgendaItemNote::class, Vote::class, Step::class], true)) {
+                return $user->isSuperAdmin();
             }
 
-            $item = match (true) {
-                $child instanceof AgendaItem => $child,
-                $child instanceof Vote, $child instanceof AgendaItemNote, $child instanceof Step => $child->agendaItem,
-                default => null,
-            };
+            $item = $items[$index];
 
-            return $item === null || ! $item->is_private || AgendaItemPresenter::canRead($item, $request->user());
+            return $item === null || ! $item->is_private || AgendaItemPresenter::canRead($item, $user);
         })->values();
 
         $this->formatter->prepare($visible);

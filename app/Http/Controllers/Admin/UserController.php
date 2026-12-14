@@ -164,19 +164,17 @@ class UserController extends AdminController
             return $user;
         });
 
-        $tasks = fn () => once(fn () => $user->tasks()->withListingRelations()->get()->sortByDesc('created_at')->values());
-
-        $taskStats = fn () => once(function () use ($tasks) {
-            $t = $tasks();
+        $taskStats = function () use ($user): array {
+            $tasks = $user->tasks()->get(['tasks.id', 'tasks.completed_at', 'tasks.due_date', 'tasks.action_type']);
 
             return [
-                'total' => $t->count(),
-                'completed' => $t->whereNotNull('completed_at')->count(),
-                'pending' => $t->whereNull('completed_at')->count(),
-                'overdue' => $t->filter(fn ($item) => $item->isOverdue())->count(),
-                'autoCompleting' => $t->filter(fn ($item) => ! $item->canBeManuallyCompleted())->count(),
+                'total' => $tasks->count(),
+                'completed' => $tasks->whereNotNull('completed_at')->count(),
+                'pending' => $tasks->whereNull('completed_at')->count(),
+                'overdue' => $tasks->filter(fn ($item) => $item->isOverdue())->count(),
+                'autoCompleting' => $tasks->filter(fn ($item) => ! $item->canBeManuallyCompleted())->count(),
             ];
-        });
+        };
 
         $actor = fn () => once(fn () => request()->user());
 
@@ -184,8 +182,10 @@ class UserController extends AdminController
             'user' => fn () => $loadUser()->toFullArray(),
             'isSuperAdmin' => $user->isSuperAdmin(...),
             'activityRequests' => Inertia::defer(fn () => $activityRequests->history($user, $actor(), $request->historyPage()), 'activityRequests'),
-            'tasks' => fn () => TaskResource::collection($tasks())->resolve(),
-            'taskStats' => fn () => $taskStats(),
+            'tasks' => Inertia::defer(fn () => TaskResource::collection(
+                $user->tasks()->withListingRelations()->latest('tasks.created_at')->get()
+            )->resolve(), 'tasks'),
+            'taskStats' => $taskStats,
             // Per-record, not from `auth.can`, which carries no flat permission names.
             'can' => fn () => [
                 'viewActivityRequests' => $activityRequests->visible($user, $actor()),

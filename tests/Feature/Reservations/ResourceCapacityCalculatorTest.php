@@ -4,6 +4,7 @@ use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
 use App\Models\Resource;
 use App\Models\Tenant;
+use App\Services\Reservations\ReservationPresenter;
 use App\Services\ResourceCapacityCalculator;
 use App\ValueObjects\TimeRange;
 use Carbon\Carbon;
@@ -213,6 +214,34 @@ test('the resource clamps its timeline to the requested range and takes the mini
         $end->getTimestampMs() => ['before' => 8, 'after' => 7],
     ])
         ->and($resource->lowestCapacityAtDateTimeRange($timeline))->toBe(7);
+});
+
+test('all resources share one overlap query and apply exclusions only to selected resources', function (): void {
+    $excluded = makeCapacityTestResource();
+    $included = makeCapacityTestResource();
+    $reservation = Reservation::factory()->create([
+        'start_time' => '2026-01-15 13:00:00',
+        'end_time' => '2026-01-15 15:00:00',
+    ]);
+    reserveCapacityForTest($excluded, '2026-01-15 13:00:00', '2026-01-15 15:00:00', 3, reservation: $reservation);
+    reserveCapacityForTest($included, '2026-01-15 13:00:00', '2026-01-15 15:00:00', 4, reservation: $reservation);
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    try {
+        $rows = collect(ReservationPresenter::availableResources([
+            'start' => '2026-01-15 12:00:00',
+            'end' => '2026-01-15 16:00:00',
+        ], [$reservation->id], [$excluded->id]))->keyBy('id');
+        $overlapQueries = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'reservation_resource'));
+    } finally {
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+    }
+
+    expect($overlapQueries)->toHaveCount(1)
+        ->and($rows[$excluded->id]['lowestCapacityAtDateTimeRange'])->toBe(10)
+        ->and($rows[$included->id]['lowestCapacityAtDateTimeRange'])->toBe(6);
 });
 
 test('timeline query count stays constant from one reservation to six', function (): void {

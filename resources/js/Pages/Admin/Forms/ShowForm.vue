@@ -12,40 +12,45 @@
     @action="handleRecordAction"
   >
     <template #registracijos>
-      <div class="space-y-4">
-        <SimpleDataTable
-          :data="tableData"
-          :columns="registrationColumns"
-          enable-pagination
-          :page-size="15"
-          enable-filtering
-          :empty-message="$t('forms.registrations.none')"
-          :row-class-name="() => ''"
-        >
-          <template #empty>
-            <EmptyState
-              :icon="Inbox"
-              :title="$t('forms.registrations.none')"
-              :description="$t('forms.registrations.none_hint')"
-              :action-label="publicUrl ? $t('Atidaryti viešą formą') : undefined"
-              @action="publicUrl && openPublicForm()"
-            />
-          </template>
+      <Deferred data="registrationPanel">
+        <template #fallback>
+          <CollectionSkeleton :rows="5" />
+        </template>
+        <div class="space-y-4">
+          <SimpleDataTable
+            :data="tableData"
+            :columns="registrationColumns"
+            enable-pagination
+            :page-size="15"
+            enable-filtering
+            :empty-message="$t('forms.registrations.none')"
+            :row-class-name="() => ''"
+          >
+            <template #empty>
+              <EmptyState
+                :icon="Inbox"
+                :title="$t('forms.registrations.none')"
+                :description="$t('forms.registrations.none_hint')"
+                :action-label="publicUrl ? $t('Atidaryti viešą formą') : undefined"
+                @action="publicUrl && openPublicForm()"
+              />
+            </template>
 
-          <template #filters>
-            <DataTableFilter
-              v-for="field in enumFields"
-              :key="field.id"
-              v-model:value="enumFilters[String(field.id)]"
-              :options="getFieldOptions({ key: String(field.id) })"
-              multiple
-              @update:value="enumFilters[String(field.id)] = $event"
-            >
-              {{ field.label }}
-            </DataTableFilter>
-          </template>
-        </SimpleDataTable>
-      </div>
+            <template #filters>
+              <DataTableFilter
+                v-for="field in enumFields"
+                :key="field.id"
+                v-model:value="enumFilters[String(field.id)]"
+                :options="getFieldOptions({ key: String(field.id) })"
+                multiple
+                @update:value="enumFilters[String(field.id)] = $event"
+              >
+                {{ field.label }}
+              </DataTableFilter>
+            </template>
+          </SimpleDataTable>
+        </div>
+      </Deferred>
     </template>
 
     <template #laukai>
@@ -136,7 +141,7 @@
 </template>
 
 <script setup lang="tsx">
-import { router, usePage } from '@inertiajs/vue3';
+import { Deferred, router, usePage } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Copy, Download, Edit, ExternalLink, Eye, Inbox, Trash2 } from '@lucide/vue';
@@ -144,7 +149,7 @@ import { computed, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
+import { CollectionSkeleton, ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import SimpleDataTable from '@/Components/Tables/SimpleDataTable.vue';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -171,8 +176,10 @@ interface FieldOption {
 
 const props = defineProps<{
   form: App.Entities.Form;
-  registrations: App.Entities.Registration[];
-  institutions?: { id: string; name: string }[];
+  registrationPanel?: {
+    registrations: App.Entities.Registration[];
+    institutions: { id: string; name: string }[];
+  };
   exportUrl: string | null;
   publicUrl: string | null;
   can: {
@@ -199,19 +206,19 @@ const localizedTitle = computed(() => {
 });
 
 const latestRegistrationDate = computed(() => {
-  const latest = props.registrations[0]?.created_at;
+  const latest = props.registrationPanel?.registrations[0]?.created_at;
   return latest ? formatDateTime(latest) : null;
 });
 
 const recordFacts = computed<RecordFact[]>(() => [
-  { key: 'registrations', size: 'short', label: $t('Registracijos'), value: String(props.registrations.length) },
+  { key: 'registrations', size: 'short', label: $t('Registracijos'), value: props.registrationPanel ? String(props.registrationPanel.registrations.length) : '—' },
   { key: 'latest', label: $t('Paskutinė registracija'), value: latestRegistrationDate.value ?? '—' },
   ...(props.form.tenant ? [{ key: 'tenant', size: 'short' as const, label: $tChoice('entities.tenant.model', 1), value: props.form.tenant.shortname }] : []),
   ...(props.publicUrl ? [{ key: 'public', label: $t('Nuoroda'), value: $t('Vieša forma'), href: props.publicUrl, external: true }] : []),
 ]);
 
 const tabs = computed<RecordPageSection[]>(() => [
-  { value: 'registracijos', label: $t('Registracijos'), count: props.registrations.length },
+  { value: 'registracijos', label: $t('Registracijos'), count: props.registrationPanel?.registrations.length },
   { value: 'laukai', label: $t('Formos laukai'), count: props.form.form_fields?.length ?? 0 },
 ]);
 
@@ -321,7 +328,7 @@ const getFieldOptions = (field: { key: string }): FieldOption[] | null => {
   }
 
   if (optionSource === 'institution') {
-    const institutions = props.institutions || [];
+    const institutions = props.registrationPanel?.institutions || [];
     return institutions.map(institution => ({
       value: institution.id,
       label: institution.name,
@@ -355,7 +362,7 @@ watch(enumFields, (fields) => {
 }, { immediate: true });
 
 const tableData = computed(() => {
-  let filteredRegistrations = props.registrations;
+  let filteredRegistrations = props.registrationPanel?.registrations ?? [];
 
   Object.entries(enumFilters.value).forEach(([fieldId, selectedValues]) => {
     if (selectedValues.length > 0) {
@@ -408,7 +415,7 @@ const formatFieldValue = (field: { key?: string; id?: string | number; type?: st
     }
 
     if (optionSource === 'institution') {
-      const institutions = props.institutions || [];
+      const institutions = props.registrationPanel?.institutions || [];
       const institution = institutions.find(i => String(i.id) === String(value) || i.id === value);
       return institution ? institution.name : `ID: ${String(value)}`;
     }
@@ -543,6 +550,7 @@ const displayFields = computed(() => {
 
 const handleDelete = () => {
   router.delete(route('forms.destroy', props.form.id), {
+    except: ['registrationPanel'],
     onSuccess: () => {
       showDeleteDialog.value = false;
     },

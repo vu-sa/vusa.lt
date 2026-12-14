@@ -161,3 +161,27 @@ test('trash pagination eager-loads institution and meeting searchable relations'
         ->and($meetingQueries->filter(fn (string $sql): bool => preg_match('/[`"]votes[`"]/', $sql) === 1))->toHaveCount(1)
         ->and($meetingQueries->filter(fn (string $sql): bool => preg_match('/[`"]agenda_items[`"]/', $sql) === 1))->toHaveCount(1);
 });
+
+test('includes per-row restore and forceDelete abilities for trashed news and pages', function (string $collection, string $modelClass): void {
+    $record = $modelClass::factory()->for($this->tenant)->create();
+    $record->delete();
+
+    $creatorOnly = makeUser($this->tenant);
+    $creatorOnly->givePermissionTo(["{$collection}.read.padalinys", "{$collection}.create.padalinys"]);
+
+    asUser($creatorOnly)
+        ->getJson(route('api.v1.admin.trash.index', ['collection' => $collection]))
+        ->assertOk()
+        ->assertJsonPath('data.items.0.abilities', ['restore' => false, 'forceDelete' => false]);
+
+    $restorer = makeUser($this->tenant);
+    $restorer->givePermissionTo(["{$collection}.read.padalinys", "{$collection}.delete.padalinys"]);
+
+    asUser($restorer)
+        ->getJson(route('api.v1.admin.trash.index', ['collection' => $collection]))
+        ->assertOk()
+        ->assertJsonPath('data.items.0.abilities', ['restore' => true, 'forceDelete' => false]);
+})->with([
+    'news' => ['news', News::class],
+    'pages' => ['pages', Page::class],
+]);

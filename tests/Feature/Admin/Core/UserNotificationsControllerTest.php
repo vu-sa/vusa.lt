@@ -114,27 +114,6 @@ describe('delete single notification', function (): void {
         expect($this->user->notifications()->count())->toBe(1)
             ->and($this->user->notifications()->sole()->id)->toBe($survivor->id);
     });
-
-    test('deleting one notification does not delete others', function (): void {
-        $this->user->notify(new WelcomeNotification);
-        $this->user->notify(new AccessChangedNotification([], now()->toDateString()));
-        $this->user->notify(new WelcomeNotification);
-
-        $notifications = $this->user->notifications()->get();
-        $toDelete = $notifications->first();
-        $otherIds = $notifications->skip(1)->pluck('id')->toArray();
-
-        asUser($this->user)
-            ->delete(route('notifications.destroy', $toDelete->id))
-            ->assertRedirect();
-
-        $this->user->refresh();
-        expect($this->user->notifications()->count())->toBe(2);
-
-        foreach ($otherIds as $id) {
-            expect($this->user->notifications()->where('id', $id)->exists())->toBeTrue();
-        }
-    });
 });
 
 describe('delete read notifications', function (): void {
@@ -190,24 +169,6 @@ describe('delete read notifications', function (): void {
 });
 
 describe('delete all notifications', function (): void {
-    test('user can delete all notifications', function (): void {
-        $this->user->notify(new WelcomeNotification);
-        $this->user->notify(new AccessChangedNotification([], now()->toDateString()));
-        $this->user->notify(new WelcomeNotification);
-
-        // Mark one as read
-        $this->user->notifications()->first()->update(['read_at' => now()]);
-
-        expect($this->user->notifications()->count())->toBe(3);
-
-        asUser($this->user)
-            ->delete(route('notifications.destroy-all'))
-            ->assertRedirect();
-
-        $this->user->refresh();
-        expect($this->user->notifications()->count())->toBe(0);
-    });
-
     test('delete all removes both read and unread notifications', function (): void {
         $this->user->notify(new WelcomeNotification);
         $this->user->notify(new AccessChangedNotification([], now()->toDateString()));

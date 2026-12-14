@@ -6,6 +6,7 @@ use App\Enums\InstitutionActivityCampaign;
 use App\Models\InstitutionActivityRequest;
 use App\Models\Meeting;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 
 class ActivityRequestHistoryMapper
 {
@@ -15,6 +16,22 @@ class ActivityRequestHistoryMapper
         'meeting:id,start_time,type', 'meeting.institutions:id', 'meeting.tenants',
         'resolvedByRequest:id,recipient_id', 'resolvedByRequest.recipient:id,name,profile_photo_path,profile_photo_focal_point',
     ];
+
+    /** @param Collection<int, InstitutionActivityRequest> $requests */
+    public function preloadMeetingMembership(Collection $requests, User $user): void
+    {
+        if (! $user->isSuperAdmin()) {
+            Meeting::preloadMembershipAtMeetingTime($user, new Collection(
+                $requests->flatMap(fn (InstitutionActivityRequest $request) => $this->meetings($request))->all()
+            ));
+        }
+    }
+
+    /** @return Collection<int, Meeting> */
+    private function meetings(InstitutionActivityRequest $request): Collection
+    {
+        return $request->meetings->merge($request->meeting === null ? [] : [$request->meeting])->unique('id');
+    }
 
     public function map(InstitutionActivityRequest $request, User $user): array
     {
@@ -44,7 +61,7 @@ class ActivityRequestHistoryMapper
                 $request->expires_at->isPast() => 'expired',
                 default => 'pending',
             },
-            'meetings' => $request->meetings->merge($request->meeting === null ? [] : [$request->meeting])->unique('id')->map(function (Meeting $meeting) use ($user): array {
+            'meetings' => $this->meetings($request)->map(function (Meeting $meeting) use ($user): array {
                 $canView = $user->can('view', $meeting);
 
                 return [

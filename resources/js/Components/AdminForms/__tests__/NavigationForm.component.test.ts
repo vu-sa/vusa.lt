@@ -8,7 +8,7 @@ import { createMockForm, type MockForm } from '@/tests/helpers/createMockForm';
 import LinkTargetField from '@/Components/AdminForms/LinkTargetField.vue';
 import NavigationForm from '@/Components/AdminForms/NavigationForm.vue';
 
-let capturedForm: MockForm | undefined;
+let capturedForm: (MockForm & { extra_attributes: Record<string, unknown> }) | undefined;
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -95,7 +95,7 @@ describe('NavigationForm.vue', () => {
     vi.clearAllMocks();
     capturedForm = undefined;
     vi.mocked(useForm).mockImplementation((keyOrData?: string | Record<string, unknown>, data?: Record<string, unknown>) => {
-      capturedForm = createMockForm(typeof keyOrData === 'string' ? data : keyOrData);
+      capturedForm = createMockForm(typeof keyOrData === 'string' ? data : keyOrData) as MockForm & { extra_attributes: Record<string, unknown> };
       return capturedForm as unknown as ReturnType<typeof useForm>;
     });
     resolveUrlData.value = null;

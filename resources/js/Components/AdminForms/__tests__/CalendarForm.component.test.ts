@@ -637,4 +637,42 @@ describe('CalendarForm.vue — optional fields', () => {
     ]);
     expect(panels.map(panel => panel.props('summary'))[0]).toBe('VU SA MIF · Tik LT');
   });
+
+  it('round-trips stored wall-clock dates through the picker without shifting the time', () => {
+    // 2026-01-01 00:30 in Europe/Vilnius (UTC+2) is 2025-12-31T22:30:00Z.
+    wrapper = createWrapper({
+      date: '2026-01-01 00:30',
+      end_date: '2026-01-01 02:15:00',
+    });
+
+    const vm = wrapper.vm as unknown as {
+      eventYear: number;
+      startDate: Date | null | undefined;
+      endDate: Date | null | undefined;
+      form: { date: string | null; end_date: string | null };
+    };
+
+    expect(vm.eventYear).toBe(2026);
+    expect(vm.startDate).toBeInstanceOf(Date);
+    expect(vm.endDate).toBeInstanceOf(Date);
+
+    // Mirror DateTimePicker changing only the calendar day while keeping the current hours/minutes.
+    const pickedStart = vm.startDate!;
+    const pickedEnd = vm.endDate!;
+    vm.startDate = new Date(
+      pickedStart.getFullYear(),
+      pickedStart.getMonth(),
+      pickedStart.getDate() + 1,
+      pickedStart.getHours(),
+      pickedStart.getMinutes(),
+    );
+    vm.endDate = pickedEnd;
+    expect(vm.form.date).toBe('2026-01-02 00:30:00');
+    expect(vm.form.end_date).toBe('2026-01-01 02:15:00');
+
+    vm.startDate = null;
+    vm.endDate = undefined;
+    expect(vm.form.date).toBeNull();
+    expect(vm.form.end_date).toBeNull();
+  });
 });

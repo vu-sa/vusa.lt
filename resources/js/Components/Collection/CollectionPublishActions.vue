@@ -7,7 +7,7 @@
     <FilePenLine aria-hidden="true" />
     {{ $t('Į juodraščius') }}
   </Button>
-  <Button :disabled="pending" variant="destructive" size="sm" data-slot="collection-delete" @click="emit('delete')">
+  <Button v-if="canDelete" :disabled="pending" variant="destructive" size="sm" data-slot="collection-delete" @click="emit('delete')">
     <Trash2 aria-hidden="true" />
     {{ $t('Ištrinti') }}
   </Button>
@@ -20,11 +20,12 @@ import { Eye, FilePenLine, Trash2 } from '@lucide/vue';
 import { Button } from '@/Components/ui/button';
 
 /** The selection bar's publishing actions; a status every selected row already has is not offered. */
-defineProps<{
+withDefaults(defineProps<{
   pending?: boolean;
   canPublish: boolean;
   canDraft: boolean;
-}>();
+  canDelete?: boolean;
+}>(), { canDelete: true });
 
 const emit = defineEmits<{
   publish: [];

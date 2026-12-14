@@ -1,9 +1,9 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed, ref, shallowRef } from 'vue';
-// eslint-disable-next-line no-restricted-imports -- builds Y-m-d query params from local dates, not display text
-import { format, subDays, addDays } from 'date-fns';
+import { subDays, addDays } from 'date-fns';
 
 import { apiRequest } from '@/Composables/apiRequest';
+import { formatDate, parseDate, todayIso } from '@/Utils/dateTime';
 import type { NewsItem } from '@/Types/contentParts';
 
 interface CalendarEvent {
@@ -85,8 +85,8 @@ const TIMELINE_DEFAULTS = {
 export function useCalendarFetch(options?: { allTenants?: boolean; skipInitialFetch?: boolean }) {
   const page = usePage();
 
-  // Track the full loaded date range (boundaries of all loaded data)
-  const today = new Date();
+  // Anchor at Vilnius noon so +/- day shifts stay on the same Vilnius date across DST and timezones.
+  const today = parseDate(`${todayIso()} 12:00:00`) ?? new Date();
   const loadedFromDate = ref<Date>(subDays(today, TIMELINE_DEFAULTS.DAYS_PAST));
   const loadedToDate = ref<Date>(addDays(today, TIMELINE_DEFAULTS.DAYS_FUTURE));
 
@@ -112,8 +112,8 @@ export function useCalendarFetch(options?: { allTenants?: boolean; skipInitialFe
   const buildEndpoint = (from: Date, to: Date): string => {
     const queryParams = new URLSearchParams({
       lang: page.props.app.locale as string,
-      date_from: format(from, 'yyyy-MM-dd'),
-      date_to: format(to, 'yyyy-MM-dd'),
+      date_from: formatDate(from),
+      date_to: formatDate(to),
     });
 
     if (options?.allTenants) {

@@ -57,7 +57,7 @@
           :model-value="publishing.statusValue(item)"
           :options="publishing.statusOptions"
           :pending="publishing.isPending([String(item.id)])"
-          :editable="canBulkEdit"
+          :editable="!isTrash && rowAbilities.can(item.id, 'update')"
           @update:model-value="value => publishing.setPublished([String(item.id)], value === 'published')"
         />
       </div>
@@ -79,7 +79,7 @@
             :model-value="publishing.statusValue(item)"
             :options="publishing.statusOptions"
             :pending="publishing.isPending([String(item.id)])"
-            :editable="canBulkEdit"
+            :editable="!isTrash && rowAbilities.can(item.id, 'update')"
             @update:model-value="value => publishing.setPublished([String(item.id)], value === 'published')"
           />
         </template>
@@ -96,8 +96,9 @@
     <template #bulk-actions="{ selected, clear }">
       <CollectionPublishActions
         :pending="publishing.isPending(publishing.idsOf(selected))"
-        :can-publish="publishing.bulkChoices(selected).publish"
-        :can-draft="publishing.bulkChoices(selected).draft"
+        :can-publish="canBulk(selected, 'update') && publishing.bulkChoices(selected).publish"
+        :can-draft="canBulk(selected, 'update') && publishing.bulkChoices(selected).draft"
+        :can-delete="canBulk(selected, 'delete')"
         @publish="publishing.setPublished(publishing.idsOf(selected), true, clear)"
         @draft="publishing.setPublished(publishing.idsOf(selected), false, clear)"
         @delete="publishing.pendingDelete.value = { ids: publishing.idsOf(selected), clear }"
@@ -148,6 +149,7 @@ import {
   useTrashCollectionSource,
   useTypesenseCollectionSource,
 } from '@/Composables/useCollectionSource';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { stripHtml } from '@/Search/admin/Utils/html';
 import type { NewsSearchResult } from '@/Search/core/types';
 import { formatDate, formatDateTime, formatRecordDate } from '@/Utils/dateTime';
@@ -156,6 +158,7 @@ type NewsRow = NewsSearchResult & {
   tenant_shortname?: string;
   deleted_at?: string | null;
   force_delete_blocked_reason?: string | null;
+  abilities?: { restore: boolean; forceDelete: boolean };
 };
 
 defineProps<{
@@ -166,7 +169,6 @@ defineProps<{
 const page = usePage();
 const isTrash = isTrashView();
 const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.news));
-const canForceDelete = computed(() => Boolean(page.props.auth?.can?.forceDelete?.news));
 
 const eyebrow = computed(() => $t('shell.workspaces.svetaine.title'));
 
@@ -175,17 +177,21 @@ const source = useTrashAwareSource<NewsRow>(
   () => useTrashCollectionSource<NewsRow>('news'),
 );
 
-const actions = useCollectionRecordActions({
+const rowAbilities = useRowAbilities('news', () => (isTrash ? [] : source.items.value.map(item => item.id)));
+
+const actions = useCollectionRecordActions<NewsRow>({
   source,
   routePrefix: 'news',
   canDuplicate: () => canCreate.value,
-  canDelete: () => canCreate.value,
-  canRestore: () => canCreate.value,
-  canForceDelete: () => canForceDelete.value,
+  canDelete: item => rowAbilities.can(item.id, 'delete'),
+  canRestore: item => Boolean(item.abilities?.restore),
+  canForceDelete: item => Boolean(item.abilities?.forceDelete),
+  onMutated: id => rowAbilities.invalidate([id]),
 });
 
-// Bulk actions and the status menu share one gate with delete; the server re-checks every record.
-const canBulkEdit = computed(() => canCreate.value && !isTrash);
+// The server re-checks every selected record (BulkContentRequest); these only hide what it would refuse.
+const canBulk = (items: readonly { id: string | number }[], ability: 'update' | 'delete') => items.every(item => rowAbilities.can(item.id, ability));
+const canBulkEdit = computed(() => !isTrash && source.items.value.some(item => rowAbilities.can(item.id, 'update') || rowAbilities.can(item.id, 'delete')));
 
 const publishing = useCollectionPublishing<NewsRow>({
   routePrefix: 'news',

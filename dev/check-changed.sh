@@ -76,9 +76,9 @@ fi
 
 changed_files=$(mktemp)
 trap 'rm -f "$changed_files"' EXIT
-repo_git diff --name-only -z --diff-filter=ACMR "$merge_base" HEAD -- > "$changed_files"
-repo_git diff --cached --name-only -z --diff-filter=ACMR -- >> "$changed_files"
-repo_git diff --name-only -z --diff-filter=ACMR -- >> "$changed_files"
+repo_git diff --name-only -z --no-renames "$merge_base" HEAD -- > "$changed_files"
+repo_git diff --cached --name-only -z --no-renames -- >> "$changed_files"
+repo_git diff --name-only -z --no-renames -- >> "$changed_files"
 repo_git ls-files --others --exclude-standard -z >> "$changed_files"
 LC_ALL=C sort -zu -o "$changed_files" "$changed_files"
 
@@ -88,19 +88,36 @@ js_files=()
 pest_files=()
 needs_types=false
 needs_pest=false
+needs_full_pest=false
+needs_full_vitest=false
 needs_rule_references=false
 rule_references_test=tests/Feature/System/RuleReferencesTest.php
 while IFS= read -r -d '' file; do
-    [ -f "$file" ] || continue
     case $file in
-        vendor/*) continue ;;
-        *.blade.php) needs_pest=true ;;
+        vendor/*|node_modules/*) continue ;;
+    esac
+    exists=false
+    if [ -f "$file" ]; then
+        exists=true
+    else
+        needs_rule_references=true
+    fi
+
+    case $file in
         *.php)
-            php_files+=("$file")
             needs_pest=true
-            case $file in
-                app/*.php) phpmd_files+=("$file") ;;
-            esac
+            if [ "$exists" = false ]; then
+                needs_full_pest=true
+            else
+                case $file in
+                    *.blade.php) ;;
+                    app/*.php)
+                        php_files+=("$file")
+                        phpmd_files+=("$file")
+                        ;;
+                    *) php_files+=("$file") ;;
+                esac
+            fi
             ;;
         composer.json|composer.lock|phpunit.xml|phpunit.xml.dist|lang/*|routes/*) needs_pest=true ;;
     esac
@@ -109,19 +126,29 @@ while IFS= read -r -d '' file; do
             needs_pest=true
             needs_rule_references=true
             ;;
-        "$rule_references_test") needs_rule_references=true ;;
-        tests/*Test.php) pest_files+=("$file") ;;
+        tests/*Test.php)
+            if [ "$exists" = true ] && [ "$file" != "$rule_references_test" ]; then
+                pest_files+=("$file")
+            elif [ "$file" = "$rule_references_test" ]; then
+                needs_rule_references=true
+            fi
+            ;;
     esac
     case $file in
-        app/Models/*|app/Enums/*|app/Http/Controllers/*|tsconfig.json) needs_types=true ;;
-        resources/js/*)
-            case $file in
-                *.js|*.jsx|*.ts|*.tsx|*.vue|*.mjs|*.cjs|*.mts|*.cts) js_files+=("$file") ;;
-            esac
-            case $file in
-                *.ts|*.tsx|*.mts|*.vue) needs_types=true ;;
-            esac
+        app/Models/*|app/Enums/*|app/Http/Controllers/*|tsconfig*.json|*.ts|*.tsx|*.mts|*.cts|*.vue)
+            needs_types=true ;;
+    esac
+    case $file in
+        *.js|*.jsx|*.ts|*.tsx|*.vue|*.mjs|*.cjs|*.mts|*.cts)
+            if [ "$exists" = true ]; then
+                js_files+=("$file")
+            else
+                needs_full_vitest=true
+            fi
             ;;
+    esac
+    case $file in
+        vite.config.*|vitest.config.*|tests/setup.ts|tsconfig*.json) needs_full_vitest=true ;;
     esac
 done < "$changed_files"
 
@@ -166,7 +193,7 @@ else
 fi
 
 if [ "${#js_files[@]}" -gt 0 ]; then
-    run_step ESLint run_tool npx eslint "${js_files[@]}"
+    run_step ESLint run_tool npx eslint -- "${js_files[@]}"
 else
     skip_step ESLint
 fi
@@ -175,7 +202,9 @@ if [ "$needs_types" = true ]; then
 else
     skip_step 'Typecheck ratchet'
 fi
-if [ "$run_tests" = true ] && [ "${#js_files[@]}" -gt 0 ]; then
+if [ "$run_tests" = true ] && [ "$needs_full_vitest" = true ]; then
+    run_step Vitest run_tool npx vitest run --project unit --project component
+elif [ "$run_tests" = true ] && [ "${#js_files[@]}" -gt 0 ]; then
     run_step 'Vitest related' run_tool npx vitest related --run --passWithNoTests --project unit --project component "${js_files[@]}"
 else
     skip_step 'Vitest related'
@@ -192,7 +221,7 @@ run_pest_files() {
 if [ "$run_tests" = false ]; then
     skip_step Pest
 elif [ "$git_dir" != "$common_dir" ]; then
-    if [ "$needs_rule_references" = true ]; then
+    if [ "$needs_rule_references" = true ] && [ -f "$rule_references_test" ]; then
         pest_files+=("$rule_references_test")
     fi
     if [ "${#pest_files[@]}" -gt 0 ]; then
@@ -201,10 +230,17 @@ elif [ "$git_dir" != "$common_dir" ]; then
         skip_step Pest
     fi
     printf '%s\n' 'Worktrees run selected Pest test files individually. Run the full impact check in CI or from the main checkout.'
+elif [ "$needs_full_pest" = true ]; then
+    run_step Pest run_tool vendor/bin/pest --parallel --compact --no-tia
 elif [ "$needs_pest" = true ]; then
     run_step Pest run_tool php artisan test --parallel --compact
 else
     skip_step Pest
+fi
+# TIA cannot map rule docs or deleted files to RuleReferencesTest, so run it by path (which bypasses TIA).
+if [ "$run_tests" = true ] && [ "$git_dir" = "$common_dir" ] && [ "$needs_full_pest" = false ] \
+    && [ "$needs_rule_references" = true ] && [ -f "$rule_references_test" ]; then
+    run_step 'Rule references' run_tool php artisan test --compact "$rule_references_test"
 fi
 
 printf '\n%-22s %s\n' Check Result

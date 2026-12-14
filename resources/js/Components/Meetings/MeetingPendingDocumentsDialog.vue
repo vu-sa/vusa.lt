@@ -79,17 +79,21 @@ const search = ref('');
 const debouncedSearch = refDebounced(search, 300);
 const searching = computed(() => debouncedSearch.value.trim() !== '');
 
-watch(open, (isOpen) => {
-  if (!isOpen) {
-    search.value = '';
-  }
-});
-
 const searchUrl = computed(() => route('api.v1.admin.meetings.pendingDocuments', {
   meeting: props.meetingId,
   search: debouncedSearch.value.trim(),
 }));
-const { data: found, isFetching } = useApi<DocumentFolderRow[]>(searchUrl, { immediate: false, refetch: true });
+const { data: found, isFetching, abort } = useApi<DocumentFolderRow[]>(searchUrl, {
+  immediate: false,
+  refetch: computed(() => open.value && searching.value && search.value.trim() !== ''),
+});
+
+watch(open, (isOpen) => {
+  if (!isOpen) {
+    abort();
+    search.value = '';
+  }
+});
 
 const toHit = (row: DocumentFolderRow): NormalizedSearchHit => ({
   id: `documents-${row.id}`,

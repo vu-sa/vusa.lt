@@ -9,6 +9,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
+    if (! env('DOCS_SCREENSHOTS')) {
+        $this->markTestSkipped('Set DOCS_SCREENSHOTS to capture the user guide.');
+    }
+
     $this->seed(DocsSeeder::class);
     Tenant::query()->update(['goals_enabled' => true]);
 });

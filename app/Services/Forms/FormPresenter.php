@@ -2,9 +2,15 @@
 
 namespace App\Services\Forms;
 
+use App\Enums\FormOptionSource;
 use App\Models\Form;
+use App\Models\FormField;
+use App\Models\Institution;
+use App\Models\Registration;
 use App\Models\User;
 use App\Services\FormRegistrationVisibilityService;
+use App\Settings\FormSettings;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 final class FormPresenter
@@ -55,6 +61,38 @@ final class FormPresenter
         }
 
         return $rows;
+    }
+
+    /**
+     * @param  Builder<Registration>  $registrationQuery
+     * @return array{registrations: Collection<int, Registration>, institutions: Collection<int, Institution>}
+     */
+    public static function registrationPanel(Form $form, Builder $registrationQuery): array
+    {
+        $registrations = $registrationQuery
+            ->with('fieldResponses')
+            ->latest()
+            ->get();
+
+        $institutions = collect();
+        if (app(FormSettings::class)->student_rep_registration_form_id === $form->id) {
+            $institutionField = $form->formFields->first(fn (FormField $field) => $field->resolvedOptionSource() === FormOptionSource::Institution);
+
+            if ($institutionField) {
+                $institutionIds = $registrations->flatMap(function ($registration) use ($institutionField): array {
+                    $institutionId = $registration->fieldResponses->firstWhere('form_field_id', $institutionField->id)?->getValue();
+
+                    return $institutionId ? [$institutionId] : [];
+                })->unique();
+
+                $institutions = Institution::whereIn('id', $institutionIds)->get(['id', 'name']);
+            }
+        }
+
+        return [
+            'registrations' => $registrations,
+            'institutions' => $institutions,
+        ];
     }
 
     /** @return array{lt: string, en: string} */

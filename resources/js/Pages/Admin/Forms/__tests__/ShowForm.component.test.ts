@@ -1,29 +1,16 @@
-import { defineComponent, h } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
 import ShowForm from '@/Pages/Admin/Forms/ShowForm.vue';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
-vi.mock('@inertiajs/vue3', () => ({
-  Head: defineComponent({ render: () => null }),
-  Link: defineComponent({
-    props: { href: { type: String, default: '' } },
-    render() {
-      return h('a', { 'href': this.href, 'data-inertia-link': 'true' }, this.$slots.default?.());
-    },
-  }),
-  router: { delete: vi.fn(), get: vi.fn(), post: vi.fn(), push: vi.fn() },
-  usePage: () => ({
-    props: {
-      app: { locale: 'lt' },
-      tenants: [{ id: 1, shortname: 'VU SA MIF', fullname: 'VU SA Matematikos ir informatikos fakultete' }],
-    },
-  }),
-}));
+vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 describe('ShowForm', () => {
   it('renders the public form fact as a new-tab external link with an external icon', () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale: 'lt' } }));
     const wrapper = mount(ShowForm, {
       props: {
         form: {
@@ -35,7 +22,6 @@ describe('ShowForm', () => {
           tenant: { id: 1, shortname: 'VU SA MIF' },
           form_fields: [],
         } as unknown as App.Entities.Form,
-        registrations: [],
         exportUrl: null,
         publicUrl: 'https://www.vusa.lt/registracija/nariai',
         can: { update: true, export: false },
@@ -51,7 +37,7 @@ describe('ShowForm', () => {
 
     const link = wrapper.get('[data-fact="public"] a');
     expect(link.attributes('href')).toBe('https://www.vusa.lt/registracija/nariai');
-    expect(link.attributes('data-inertia-link')).toBeUndefined();
+    expect(link.attributes('data-testid')).toBeUndefined();
     expect(link.attributes('target')).toBe('_blank');
     expect(link.attributes('rel')).toBe('noopener noreferrer');
     expect(link.find('[data-slot="external-link-icon"]').exists()).toBe(true);

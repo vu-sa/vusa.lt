@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 pest()->use(RefreshDatabase::class);
@@ -232,17 +233,33 @@ describe('authorized access', function (): void {
         ]);
     });
 
-    test('calendar manager can access edit page', function (): void {
+    test('calendar manager can access edit page with both image collections in one query', function (): void {
+        Storage::fake('spatieMediaLibrary');
         $calendar = Calendar::factory()->create(['tenant_id' => $this->tenant->id]);
+        $addImage = app(AddImageMedia::class);
+        $mainImage = $addImage->execute($calendar, UploadedFile::fake()->image('main.jpg'), 'main_image');
+        $galleryImage = $addImage->execute($calendar, UploadedFile::fake()->image('gallery.jpg'), 'images');
 
-        $response = asUser($this->calendarManager)->get(route('calendar.edit', $calendar));
-        $response->assertStatus(200)
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        try {
+            $response = asUser($this->calendarManager)->get(route('calendar.edit', $calendar));
+            $mediaQueries = collect(DB::getQueryLog())->filter(fn (array $query): bool => preg_match('/from ["`]media["`]/i', $query['query']) === 1);
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+
+        $response->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Calendar/EditCalendarEvent')
-                ->has('calendar')
                 ->where('calendar.id', $calendar->id)
+                ->where('calendar.main_image_media.id', $mainImage->id)
+                ->where('calendar.images.0.id', $galleryImage->id)
+                ->missing('calendar.media')
                 ->where('canUpdate', true)
             );
+        expect($mediaQueries)->toHaveCount(1);
     });
 
     test('edit page lists the date address only for events that predate permalinks', function (): void {

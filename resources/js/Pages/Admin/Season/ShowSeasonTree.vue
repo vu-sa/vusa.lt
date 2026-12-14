@@ -75,7 +75,6 @@
         v-model:draft="tree.draft"
         :year
         :locked
-        :locks-at="locksAt ?? null"
         :back-href="route('dashboard')"
         :ornament-count="tree.ornaments.value.length"
         :watchers="tree.members.value"

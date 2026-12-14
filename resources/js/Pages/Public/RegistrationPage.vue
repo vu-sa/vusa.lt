@@ -2,7 +2,7 @@
   <div class="registration-page">
     <PageTitleBand
       :eyebrow="$t('Registracija')"
-      :title="$t(form.name)"
+      :title="form.name"
     >
       <template #breadcrumbs>
         <PublicBreadcrumbs variant="inline" />
@@ -47,7 +47,7 @@ const { form } = defineProps<{
 usePageBreadcrumbs(() => {
   return BreadcrumbHelpers.publicContent([
     BreadcrumbHelpers.createBreadcrumbItem(
-      $t(form.name) || 'Registracija',
+      form.name || $t('Registracija'),
     ),
   ]);
 }, { placement: 'band' });

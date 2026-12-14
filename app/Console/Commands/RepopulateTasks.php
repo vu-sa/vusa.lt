@@ -482,7 +482,13 @@ class RepopulateTasks extends Command
                 /** @var Builder<Task> $tasks */
                 $tasks->cancelledAgenda();
             }])
-            ->with(['institutions.tenant', 'institutions.types', 'agendaItems.votes']);
+            ->with([
+                'institutions.tenant',
+                'institutions.types',
+                'agendaItems.votes',
+                'tasks' => fn ($tasks) => $tasks->whereIn('action_type', Task::AGENDA_ACTION_TYPES)
+                    ->whereNull('completed_at')->with('users'),
+            ]);
 
         if (! $includePast) {
             $query->where('start_time', '>=', now());
@@ -507,7 +513,7 @@ class RepopulateTasks extends Command
 
             // Handle meetings without agenda items - need creation task
             if ($meeting->agendaItems->isEmpty()) {
-                $existingTask = $this->agendaCreationHandler->findExistingTask($meeting);
+                $existingTask = $meeting->tasks->firstWhere('action_type', ActionType::AgendaCreation);
 
                 if ($existingTask || $hasCancelledAgendaTask) {
                     $skipped++;
@@ -533,12 +539,17 @@ class RepopulateTasks extends Command
                 $created++;
             } else {
                 // Has agenda items - check if completion task needed
-                $existingTask = $this->agendaCompletionHandler->findExistingTask($meeting);
+                $existingTask = $meeting->tasks->firstWhere('action_type', ActionType::AgendaCompletion);
 
                 if ($existingTask || $hasCancelledAgendaTask) {
                     // Resync so tasks written under older completion rules stop showing a stale percentage.
                     if ($existingTask && ! $dryRun) {
-                        $this->agendaCompletionHandler->updateProgressForMeeting($meeting, skipDigest: true);
+                        $this->agendaCompletionHandler->updateProgressForMeeting(
+                            $meeting,
+                            skipDigest: true,
+                            agendaItems: $meeting->agendaItems,
+                            task: $existingTask,
+                        );
                     }
 
                     $skipped++;
@@ -559,6 +570,7 @@ class RepopulateTasks extends Command
                     users: $representatives,
                     dueDate: $meeting->start_time->toDateString(),
                     skipDigest: true,
+                    agendaItems: $meeting->agendaItems,
                 );
 
                 $this->line("    ✓ Created agenda completion task for meeting #{$meeting->id}");

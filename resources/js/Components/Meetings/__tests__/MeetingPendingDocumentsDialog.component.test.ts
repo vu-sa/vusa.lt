@@ -1,11 +1,29 @@
-import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { toast } from 'vue-sonner';
+
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 import MeetingPendingDocumentsDialog from '../MeetingPendingDocumentsDialog.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+vi.mock('vue-sonner', () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+  },
+}));
 
-vi.stubGlobal('route', (name?: string) => (name === undefined ? { current: () => false } : `/mocked/${name}`));
+const { stubGlobal, restoreGlobals } = scopedGlobals();
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+afterEach(() => {
+  restoreGlobals();
+});
 
 const searchSelectDialogStub = {
   name: 'SearchSelectDialog',
@@ -54,5 +72,47 @@ describe('MeetingPendingDocumentsDialog', () => {
     wrapper.findComponent({ name: 'SearchSelectDialog' }).vm.$emit('confirm', [{ id: 'documents-42', recordId: '42' }]);
 
     expect(wrapper.emitted('confirm')).toEqual([[[42]]]);
+  });
+
+  it('does not refetch or toast when closing the dialog resets the query', async () => {
+    vi.useFakeTimers();
+    const mockFetch = vi.fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: () => Promise.resolve({ success: true, data: [] }),
+        text: () => Promise.resolve(JSON.stringify({ success: true, data: [] })),
+        clone() { return this; },
+      })
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    stubGlobal('fetch', mockFetch);
+
+    const wrapper = factory();
+    try {
+      const dialog = wrapper.findComponent({ name: 'SearchSelectDialog' });
+
+      dialog.vm.$emit('update:open', true);
+      await wrapper.vm.$nextTick();
+
+      await wrapper.get('[data-slot="meeting-pending-search"]').setValue('protokolas');
+      await vi.advanceTimersByTimeAsync(300);
+      await flushPromises();
+
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(String(mockFetch.mock.calls[0]?.[0])).toContain('search=protokolas');
+
+      dialog.vm.$emit('update:open', false);
+      await wrapper.vm.$nextTick();
+      await vi.advanceTimersByTimeAsync(300);
+      await flushPromises();
+
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(toast.error).not.toHaveBeenCalled();
+    }
+    finally {
+      wrapper.unmount();
+      vi.useRealTimers();
+    }
   });
 });

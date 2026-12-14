@@ -6,6 +6,8 @@ use App\Models\Document;
 use App\Models\Institution;
 use App\Models\MailingList;
 use App\Models\Meeting;
+use App\Models\News;
+use App\Models\Page;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Resource;
 use App\Models\Role;
@@ -29,6 +31,8 @@ class RecordAbilitiesRequest extends FormRequest
         'responsibilities' => Role::class,
         'mailingLists' => MailingList::class,
         'supportRequests' => SupportRequest::class,
+        'news' => News::class,
+        'pages' => Page::class,
     ];
 
     public function authorize(): bool

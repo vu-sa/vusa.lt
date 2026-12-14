@@ -31,11 +31,13 @@ class GetInstitutionActivityRequestHistory
         $batches = $this->query($institution, $user)->select('send_id')->selectRaw('MAX(created_at) AS sent_at')
             ->groupBy('send_id')->orderByDesc('sent_at')->orderByDesc('send_id')->paginate(20, page: max(1, $page));
         $requests = $this->query($institution, $user)->whereIn('send_id', $batches->getCollection()->pluck('send_id'))
-            ->with(ActivityRequestHistoryMapper::RELATIONS)->get()->groupBy('send_id');
+            ->with(ActivityRequestHistoryMapper::RELATIONS)->get();
+        $this->mapper->preloadMeetingMembership($requests, $user);
+        $requestsBySend = $requests->groupBy('send_id');
 
         return ['data' => $batches->getCollection()->map(fn ($batch) => [
             'id' => $batch->send_id,
-            'campaigns' => $requests->get($batch->send_id, collect())->groupBy('campaign_type')->map(fn (Collection $campaignRequests) => $this->campaign($campaignRequests, $user))->all(),
+            'campaigns' => $requestsBySend->get($batch->send_id, collect())->groupBy('campaign_type')->map(fn (Collection $campaignRequests) => $this->campaign($campaignRequests, $user))->all(),
         ])->values()->all(), 'next_page' => $batches->hasMorePages() ? $batches->currentPage() + 1 : null];
     }
 
