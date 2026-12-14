@@ -338,8 +338,8 @@ describe('show', function (): void {
                 ->where('managers.0.id', (string) $this->resourceManager->id)
                 ->whereType('managers.0.name', 'string')
                 ->whereType('managers.0.email', 'string|null')
-                ->whereType('managers.0.phone', 'string|null')
-                ->whereType('managers.0.facebook_url', 'string|null')
+                ->missing('managers.0.phone')
+                ->missing('managers.0.facebook_url')
                 ->whereType('managers.0.profile_photo_path', 'string|null')
             );
     });

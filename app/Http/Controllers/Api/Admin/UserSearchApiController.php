@@ -25,7 +25,7 @@ class UserSearchApiController extends ApiController
 
     /**
      * Problems can pick from authorized tenants and unclaimed users.
-     * Duty assignment can search across tenants with out-of-tenant emails masked.
+     * Duty assignment can search across tenants. Emails outside the actor's tenants are masked.
      * Involvement can search across tenants without returning email addresses.
      */
     public function search(UserSearchRequest $request): JsonResponse
@@ -57,9 +57,18 @@ class UserSearchApiController extends ApiController
             ->withMax('duties as last_term_end', 'dutiables.end_date')
             // Qualify columns because the tenant relation joins several tables with an id.
             ->with('tenants:tenants.id,tenants.shortname')
-            ->where(function (Builder $q) use ($search, $purpose): void {
+            ->where(function (Builder $q) use ($search, $purpose, $isAllScope, $actorTenantIds): void {
                 $q->whereLike('name', "%{$search}%", false)
-                    ->when($purpose->usesEmail(), fn (Builder $email) => $email->orWhereLike('email', "%{$search}%", false));
+                    ->when($purpose->usesEmail(), fn (Builder $email) => $email->orWhere(
+                        // A partial address only matches people whose address the actor may read; anyone
+                        // else needs the whole address, so the search cannot spell out a stranger's email.
+                        fn (Builder $match) => $isAllScope
+                            ? $match->whereLike('email', "%{$search}%", false)
+                            : $match->where(fn (Builder $scoped) => $scoped
+                                ->whereLike('email', "%{$search}%", false)
+                                ->whereHas('duties.institution', fn (Builder $institution) => $institution->whereIn('tenant_id', $actorTenantIds)))
+                                ->orWhere('email', $search)
+                    ));
             })
             ->orderByDesc('is_current')
             ->orderBy('name')
@@ -91,10 +100,8 @@ class UserSearchApiController extends ApiController
             ];
 
             if ($purpose->usesEmail()) {
-                $maskEmail = $purpose === UserSearchPurpose::DutyMember
-                    && ! $isAllScope
-                    && $tenants->isNotEmpty()
-                    && $tenants->pluck('id')->intersect($actorTenantIds)->isEmpty();
+                // Includes people with no duty yet: they belong to no tenant the actor administers.
+                $maskEmail = ! $isAllScope && $tenants->pluck('id')->intersect($actorTenantIds)->isEmpty();
 
                 $result['email'] = $maskEmail ? UserSimilarityFinder::maskEmail($found->email) : $found->email;
             }

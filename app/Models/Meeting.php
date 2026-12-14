@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Actions\AnnounceMeetingInCalendar;
 use App\Actions\Cadences\SyncCadenceDatesFromAnchors;
+use App\Actions\GetInstitutionMembers;
 use App\Contracts\Commentable;
 use App\Contracts\SharepointFileableContract;
 use App\Enums\MeetingKind;
@@ -295,7 +296,7 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
             'institutions.types',
             'institutions.tenant',
             'agendaItems.votes',
-            'users',
+            'institutions.duties.users',
         ]);
     }
 
@@ -320,7 +321,7 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
             'institutions.types',
             'institutions.tenant',
             'agendaItems.votes',
-            'users',
+            'institutions.duties.users',
         ]);
 
         $tenantIds = $this->institutions
@@ -391,7 +392,8 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
                 ->all(),
             'is_recent' => $this->start_time->isAfter(now()->subMonths(6)),
 
-            'user_names' => $this->users->pluck('name')->filter()->unique()->values()->all(),
+            // Members on the meeting date only: `users` spans every term, so later holders would match old meetings.
+            'user_names' => $this->membersOnMeetingDate()->pluck('name')->filter()->unique()->values()->all(),
 
             'created_at' => $this->created_at->timestamp,
             'updated_at' => $this->updated_at->timestamp,
@@ -474,6 +476,29 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
         return $this->hadMemberMemo[$user->getKey().':'.$date] ??= self::dutiesHeldOn($user, $date)
             ->whereIn('duties.institution_id', $this->institutions()->select('institutions.id'))
             ->exists();
+    }
+
+    /**
+     * GetInstitutionMembers::forMeeting() over the eager-loaded duty holders, so a bulk reindex stays one query per relation.
+     *
+     * @return \Illuminate\Support\Collection<int, User>
+     */
+    private function membersOnMeetingDate(): \Illuminate\Support\Collection
+    {
+        $date = $this->start_time->toDateString();
+
+        return $this->institutions
+            ->flatMap(fn (Institution $institution) => $institution->duties)
+            ->flatMap(fn (Duty $duty) => $duty->users)
+            ->filter(function (User $user) use ($date): bool {
+                /** @var Dutiable $term */
+                $term = $user->pivot;
+
+                return $term->start_date->toDateString() <= $date
+                    && ($term->end_date === null || $term->end_date->toDateString() >= $date);
+            })
+            ->unique('id')
+            ->values();
     }
 
     /** @param  Collection<int, self>  $meetings */
@@ -576,11 +601,6 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
     protected static function booted()
     {
         static::saving(function (Meeting $meeting): void {
-            // Dispatch event when start_time is about to change - SharePoint must succeed first
-            if ($meeting->isDirty('start_time')) {
-                FileableNameUpdated::dispatch($meeting);
-            }
-
             if (blank($meeting->title) || ($meeting->exists && $meeting->isDirty(['start_time', 'type', 'meeting_kind']))) {
                 $meeting->title = MeetingTitle::build(
                     $meeting->start_time,
@@ -588,6 +608,12 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
                     'lt',
                     $meeting->meeting_kind ?? ($meeting->exists ? $meeting->meetingKind() : MeetingKind::Sitting),
                 );
+            }
+        });
+
+        static::updated(function (Meeting $meeting): void {
+            if ($meeting->wasChanged('start_time')) {
+                FileableNameUpdated::dispatch($meeting);
             }
         });
 

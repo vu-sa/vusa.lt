@@ -71,7 +71,9 @@ return [
     'task_assigned_body' => 'Complete it by the deadline.',
     'task_assigned_body_with_assigner' => ':assigner asks you to complete it by the deadline.',
     'task_reminder_title' => 'Due soon: :task',
+    'task_reminder_deadline_title' => 'Deadline: :task',
     'task_reminder_body' => ':days days left until the deadline.',
+    'task_reminder_deadline' => 'The task deadline is :date.',
     'task_completed_title' => 'Task Completed',
     'task_completed_body' => ':user completed task ":task"',
     'task_auto_completed_title' => 'Automatically completed: :task',
@@ -220,7 +222,7 @@ return [
         ],
         'task_reminder' => [
             'label' => 'Task deadline is near',
-            'description' => 'One reminder, 3 days or 1 day before an open task is due.',
+            'description' => 'One reminder, 3 days or 1 day before an open task is due. A missed reminder can arrive up to two days later.',
         ],
         'task_overdue' => [
             'label' => 'Overdue tasks',
@@ -280,7 +282,7 @@ return [
         ],
         'duty_expiring' => [
             'label' => 'Your term is ending',
-            'description' => '30 days before your duty ends.',
+            'description' => 'About 30 days before your duty ends.',
         ],
         'access_changed' => [
             'label' => 'Your access changed',

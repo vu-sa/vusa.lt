@@ -17,6 +17,7 @@ use App\Notifications\SupportRequestAssignedNotification;
 use App\Notifications\SupportRequestInvolvedNotification;
 use App\Notifications\SupportRequestStatusChangedNotification;
 use App\Services\ModelAuthorizer as Authorizer;
+use App\Services\SupportRequests\SupportRequestPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\DB;
@@ -76,8 +77,8 @@ class SupportRequestController extends AdminController
     private function showPayload(SupportRequest $supportRequest): array
     {
         $supportRequest->load([
-            'creator:id,name,email,profile_photo_path',
-            'assignedTo:id,name,email,profile_photo_path',
+            'creator:id,name,profile_photo_path',
+            'assignedTo:id,name,profile_photo_path',
             'type',
             'area',
             'service',
@@ -87,35 +88,12 @@ class SupportRequestController extends AdminController
             'media',
         ]);
 
-        $roleUsers = $supportRequest->roleUsers()->map(fn (User $u) => [
-            'id' => $u->id,
-            'name' => $u->name,
-            'profile_photo_path' => $u->profile_photo_path,
-        ]);
-
-        $media = $supportRequest->getMedia('evidence')->map(fn (Media $m) => [
-            'id' => $m->id,
-            'name' => $m->name,
-            'file_name' => $m->file_name,
-            'mime_type' => $m->mime_type,
-            'size' => $m->size,
-            'original_url' => route('supportRequests.evidence', [$supportRequest, $m->id]),
-            'thumb_url' => route('supportRequests.evidence', [$supportRequest, $m->id, 'thumb']),
-            'preview_url' => route('supportRequests.evidence', [$supportRequest, $m->id, 'large']),
-        ]);
-
         $user = auth()->user();
-        $canAssign = $user?->can('assign', $supportRequest) ?? false;
+        abort_unless($user instanceof User, 403);
+        $canAssign = $user->can('assign', $supportRequest);
 
         return [
-            'supportRequest' => [
-                ...$supportRequest->toArray(),
-                // toArray() snake-cases the assignedTo relation onto the assigned_to id column.
-                'assigned_to' => $supportRequest->assigned_to,
-                'assignedTo' => $supportRequest->assignedTo,
-                'media' => $media,
-                'role_users' => $roleUsers,
-            ],
+            'supportRequest' => SupportRequestPresenter::record($supportRequest, $user),
             'availableStatuses' => collect(SupportRequestStatus::cases())->map(fn ($case) => [
                 'value' => $case->value,
                 'label' => $case->label(),
@@ -124,12 +102,12 @@ class SupportRequestController extends AdminController
             // Only support managers may assign, and they already reach every tenant.
             'assignees' => $canAssign ? User::query()->orderBy('name')->get(['id', 'name', 'profile_photo_path']) : [],
             'permissions' => [
-                'can_update' => $user?->can('update', $supportRequest) ?? false,
-                'can_update_status' => $user?->can('updateStatus', $supportRequest) ?? false,
+                'can_update' => $user->can('update', $supportRequest),
+                'can_update_status' => $user->can('updateStatus', $supportRequest),
                 'can_assign' => $canAssign,
-                'can_manage_involved' => $user?->can('assign', $supportRequest) ?? false,
-                'can_delete' => $user?->can('delete', $supportRequest) ?? false,
-                'can_restore' => $user?->can('restore', $supportRequest) ?? false,
+                'can_manage_involved' => $user->can('assign', $supportRequest),
+                'can_delete' => $user->can('delete', $supportRequest),
+                'can_restore' => $user->can('restore', $supportRequest),
             ],
             ...MySupportRequestController::formOptions($user, $supportRequest),
         ];

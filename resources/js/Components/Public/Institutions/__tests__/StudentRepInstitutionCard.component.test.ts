@@ -25,11 +25,13 @@ describe('StudentRepInstitutionCard', () => {
     const firstNames = ['Vardenis', 'Vardenė', 'Jonas', 'Petras', 'Ona', 'Agnė', 'Tomas', 'Lukas'];
     const lastNames = ['Pavardenis', 'Pavardenytė', 'Jonaitis', 'Petraitis', 'Onaitė', 'Agnaitė', 'Tomaitis', 'Lukaitis'];
 
-    const users: App.Entities.User[] = Array.from({ length: usersCount }, (_, i) => ({
+    const representatives = Array.from({ length: usersCount }, (_, i) => ({
       id: `user-${i + 1}`,
       name: `${firstNames[i % firstNames.length]} ${lastNames[i % lastNames.length]}`,
-      profile_photo_path: i === 0 ? '/photos/vardenis.jpg' : null,
-    } as unknown as App.Entities.User));
+      email: null,
+      photo: i === 0 ? '/photos/vardenis.jpg' : null,
+      focal_point: null,
+    }));
 
     return {
       id: 'inst-1',
@@ -40,13 +42,7 @@ describe('StudentRepInstitutionCard', () => {
         shortname: 'VU SA MIF',
         alias: 'mif',
       },
-      duties: [
-        {
-          id: 'duty-1',
-          name: 'Narys',
-          current_users: users,
-        } as unknown as App.Entities.Duty,
-      ],
+      representatives,
     } as unknown as App.Entities.Institution;
   };
 
@@ -123,7 +119,7 @@ describe('StudentRepInstitutionCard', () => {
     const institution = {
       id: 'inst-empty',
       name: 'Tuščia institucija',
-      duties: [],
+      representatives: [],
     } as unknown as App.Entities.Institution;
 
     const wrapper = mount(StudentRepInstitutionCard, {
@@ -178,7 +174,7 @@ describe('StudentRepInstitutionCard', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ tenants: [tenant] }));
 
     const wrapper = mount(StudentRepInstitutionCard, {
-      props: { institution: { id: 'inst-1', name: 'Institucija', tenant, duties: [] } as unknown as App.Entities.Institution },
+      props: { institution: { id: 'inst-1', name: 'Institucija', tenant, representatives: [] } as unknown as App.Entities.Institution },
       global: { stubs },
     });
 

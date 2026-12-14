@@ -556,9 +556,10 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
                     'institution_id' => __('forms.helpers.institution_assignment_closed'),
                 ]);
             }
+        });
 
-            // Dispatch event when name is about to change - SharePoint must succeed first
-            if ($duty->isDirty('name')) {
+        static::updated(function (Duty $duty): void {
+            if ($duty->wasChanged('name')) {
                 FileableNameUpdated::dispatch($duty);
             }
         });

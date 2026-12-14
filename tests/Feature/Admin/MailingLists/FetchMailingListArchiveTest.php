@@ -90,7 +90,7 @@ test('a list nobody has posted to yet has no archive and still backfills full hi
 });
 
 /** @param list<array<string, mixed>> $emails */
-function fakeArchivePages(array $emails, ?string $failHash = null): void
+function fakeArchivePages(array $emails, ?string $failHash = null, int $failStatus = 503): void
 {
     Http::swap(new Factory);
     Http::preventStrayRequests();
@@ -102,8 +102,8 @@ function fakeArchivePages(array $emails, ?string $failHash = null): void
 
             return Http::response(['count' => count($emails), 'results' => $page, 'next' => $offset + count($page) < count($emails) ? 'next' : null]);
         },
-        ARCHIVES.'/api/list/akad.etika@konf.vusa.lt/email/*' => fn (Request $request) => $failHash !== null && str_contains($request->url(), '/'.$failHash.'/')
-            ? Http::response([], 503) : Http::response(['content' => 'Body', 'attachments' => []]),
+        ARCHIVES.'/api/list/akad.etika@konf.vusa.lt/email/*' => fn (Request $request) => $failHash !== null && ($failHash === '*' || str_contains($request->url(), '/'.$failHash.'/'))
+            ? Http::response([], $failStatus) : Http::response(['content' => 'Body', 'attachments' => []]),
     ]);
 }
 
@@ -123,19 +123,61 @@ test('history beyond five hundred messages resumes and remains idempotent while 
         ->and($fetch->execute($this->list))->toBe(0);
 });
 
-test('a failed message fetch does not advance the head past missing posts', function (): void {
-    $this->list->update(['archive_head_hash' => 'OLD', 'archive_backfilled_at' => now()]);
+test('a failed detail is retried independently after the head advances past it', function (): void {
+    $this->freezeSecond();
+    $previousFetch = now()->subHour();
+    $this->list->update(['archive_head_hash' => 'OLD', 'archive_backfilled_at' => now(), 'archive_fetched_at' => $previousFetch]);
     $this->list->messages()->create(['message_id_hash' => 'OLD']);
-    $emails = [archivedEmail('NEWEST', '2026-10-16'), archivedEmail('FAILED', '2026-10-15'), archivedEmail('OLD', '2026-10-01')];
+    $emails = [
+        archivedEmail('NEWEST', '2026-10-16'),
+        archivedEmail('FAILED', '2026-10-15'),
+        archivedEmail('LATER_IN_PAGE', '2026-10-14'),
+        archivedEmail('OLD', '2026-10-01'),
+    ];
     fakeArchivePages($emails, 'FAILED');
     $fetch = app(FetchMailingListArchive::class);
-    expect(fn () => $fetch->execute($this->list))->toThrow(MailmanException::class)
-        ->and($this->list->fresh()->archive_head_hash)->toBe('OLD');
+    expect($fetch->execute($this->list))->toBe(2)
+        ->and($this->list->messages()->where('message_id_hash', 'LATER_IN_PAGE')->exists())->toBeTrue()
+        ->and($this->list->fresh()->archive_head_hash)->toBe('NEWEST')
+        ->and(array_column($this->list->fresh()->archive_pending_messages, 'message_id_hash'))->toBe(['FAILED'])
+        ->and($this->list->fresh()->archive_fetched_at->equalTo($previousFetch))->toBeTrue();
 
-    fakeArchivePages($emails);
+    fakeArchivePages([$emails[0]]);
     expect($fetch->execute($this->list))->toBe(1)
-        ->and($this->list->messages()->count())->toBe(3)
-        ->and($this->list->fresh()->archive_head_hash)->toBe('NEWEST');
+        ->and($this->list->messages()->where('message_id_hash', 'FAILED')->sole()->subject)->toBe('Laiškas FAILED')
+        ->and($this->list->fresh()->archive_pending_messages)->toBeNull()
+        ->and($this->list->fresh()->archive_fetched_at->equalTo(now()))->toBeTrue();
+});
+
+test('a message that keeps failing is given up after five attempts, and one that is gone at once', function (int $status, int $runs): void {
+    $this->list->update(['archive_head_hash' => 'OLD', 'archive_backfilled_at' => now()]);
+    $this->list->messages()->create(['message_id_hash' => 'OLD']);
+    $emails = [archivedEmail('BROKEN', '2026-10-15'), archivedEmail('OLD', '2026-10-01')];
+    $fetch = app(FetchMailingListArchive::class);
+
+    for ($run = 1; $run < $runs; $run++) {
+        fakeArchivePages($emails, 'BROKEN', $status);
+        $fetch->execute($this->list);
+        expect(array_column($this->list->fresh()->archive_pending_messages, 'message_id_hash'))->toBe(['BROKEN']);
+    }
+
+    fakeArchivePages($emails, 'BROKEN', $status);
+    $fetch->execute($this->list);
+
+    expect($this->list->fresh()->archive_pending_messages)->toBeNull()
+        ->and($this->list->fresh()->archive_fetched_at)->not->toBeNull();
+})->with(['unavailable' => [503, 5], 'gone' => [404, 1]]);
+
+test('a run whose message details all fail stops early without moving past them', function (): void {
+    $this->list->update(['archive_head_hash' => 'OLD', 'archive_backfilled_at' => now()]);
+    $this->list->messages()->create(['message_id_hash' => 'OLD']);
+    $emails = [...array_map(fn ($n) => archivedEmail('NEW'.$n, '2026-10-15'), range(1, 60)), archivedEmail('OLD', '2026-10-01')];
+    fakeArchivePages($emails, '*');
+
+    app(FetchMailingListArchive::class)->execute($this->list);
+
+    expect($this->list->fresh()->archive_pending_messages)->toHaveCount(20)
+        ->and($this->list->fresh()->archive_head_hash)->toBe('OLD');
 });
 
 test('malformed archive pages do not mark the history complete', function (): void {

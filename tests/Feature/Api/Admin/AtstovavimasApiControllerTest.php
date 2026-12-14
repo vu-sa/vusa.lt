@@ -1018,7 +1018,7 @@ describe('padaliniai gantt', function (): void {
         $this->rep = makeUser(Tenant::factory()->create(['type' => 'padalinys']));
         $this->ownInstitution = $this->rep->current_duties->first()->institution;
 
-        InstitutionCheckIn::factory()->for($this->publicInstitution)->create();
+        InstitutionCheckIn::factory()->for($this->publicInstitution)->create(['note' => 'Vidinė priežastis']);
         $this->publicInstitution->duties()->save(Duty::factory()->make())->users()->attach(User::factory()->create()->id, ['start_date' => now()->subYear()]);
     });
 
@@ -1037,6 +1037,7 @@ describe('padaliniai gantt', function (): void {
         expect($public['authorized'])->toBeFalse()
             ->and($public['activity_status'])->toBeNull()
             ->and($public['check_ins'])->toHaveCount(1)
+            ->and($public['check_ins'][0]['note'])->toBeNull()
             ->and($public)->not->toHaveKeys(['duties', 'membership_periods', 'member_activity_categories'])
             ->and($own)->not->toHaveKeys(['authorized', 'duties', 'membership_periods', 'member_activity_categories'])
             ->and($own['activity_status'])->not->toBeNull();

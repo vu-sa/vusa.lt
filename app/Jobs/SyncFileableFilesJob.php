@@ -20,6 +20,10 @@ class SyncFileableFilesJob implements ShouldQueue
 {
     use Queueable;
 
+    private const int MAX_MARKED_DELETED = 20;
+
+    private const float MAX_MARKED_DELETED_SHARE = 0.5;
+
     /**
      * The number of times the job may be attempted.
      */
@@ -60,9 +64,7 @@ class SyncFileableFilesJob implements ShouldQueue
      */
     public function handle(): void
     {
-        $sharepointService = new SharepointGraphService(
-            driveId: config('filesystems.sharepoint.vusa_drive_id')
-        );
+        $sharepointService = app(SharepointGraphService::class, ['driveId' => config('filesystems.sharepoint.vusa_drive_id')]);
 
         $query = FileableFile::query()
             ->whereNull('deleted_externally_at');
@@ -72,13 +74,20 @@ class SyncFileableFilesJob implements ShouldQueue
         }
 
         $syncedCount = 0;
-        $deletedCount = 0;
         $errorCount = 0;
+        $checkedCount = 0;
+        /** @var list<FileableFile> $missing */
+        $missing = [];
 
-        $query->chunkById($this->batchSize, function ($files) use ($sharepointService, &$syncedCount, &$deletedCount, &$errorCount): void {
+        $query->chunkById($this->batchSize, function ($files) use ($sharepointService, &$syncedCount, &$errorCount, &$checkedCount, &$missing): void {
             foreach ($files as $file) {
                 try {
-                    $this->syncFile($file, $sharepointService, $syncedCount, $deletedCount);
+                    $checkedCount++;
+                    if ($this->syncFile($file, $sharepointService)) {
+                        $syncedCount++;
+                    } else {
+                        $missing[] = $file;
+                    }
                 } catch (\Exception $e) {
                     $errorCount++;
                     Log::warning('Failed to sync FileableFile', [
@@ -90,6 +99,8 @@ class SyncFileableFilesJob implements ShouldQueue
             }
         });
 
+        $deletedCount = $this->markMissing($missing, $checkedCount);
+
         Log::info('FileableFile sync completed', [
             'synced' => $syncedCount,
             'marked_deleted' => $deletedCount,
@@ -99,28 +110,41 @@ class SyncFileableFilesJob implements ShouldQueue
     }
 
     /**
-     * Sync a single file with SharePoint.
+     * A wrong drive id answers 404 for every file, so a mass disappearance is refused rather than applied.
+     *
+     * @param  list<FileableFile>  $missing
      */
-    protected function syncFile(
-        FileableFile $file,
-        SharepointGraphService $sharepointService,
-        int &$syncedCount,
-        int &$deletedCount
-    ): void {
-        $driveItem = $sharepointService->getDriveItemById($file->sharepoint_id);
+    protected function markMissing(array $missing, int $checkedCount): int
+    {
+        $limit = max(self::MAX_MARKED_DELETED, (int) ceil($checkedCount * self::MAX_MARKED_DELETED_SHARE));
 
-        if (! $driveItem) {
-            // File no longer exists in SharePoint
+        if (count($missing) > $limit) {
+            report(new \RuntimeException('SharePoint attachment sync refused to mark '.count($missing)." files as deleted (limit {$limit})."));
+
+            return 0;
+        }
+
+        foreach ($missing as $file) {
             $file->markAsDeletedExternally();
-            $deletedCount++;
-
             Log::info('FileableFile marked as externally deleted', [
                 'file_id' => $file->id,
                 'name' => $file->name,
                 'sharepoint_id' => $file->sharepoint_id,
             ]);
+        }
 
-            return;
+        return count($missing);
+    }
+
+    /**
+     * Refresh one file's metadata; false when SharePoint no longer has it.
+     */
+    protected function syncFile(FileableFile $file, SharepointGraphService $sharepointService): bool
+    {
+        $driveItem = $sharepointService->getDriveItemById($file->sharepoint_id);
+
+        if ($driveItem === null || $driveItem->getDeleted() !== null) {
+            return false;
         }
 
         // Update metadata from SharePoint
@@ -137,6 +161,6 @@ class SyncFileableFilesJob implements ShouldQueue
             'last_synced_at' => now(),
         ]);
 
-        $syncedCount++;
+        return true;
     }
 }

@@ -68,15 +68,17 @@ final class ResourcePresenter
         ];
     }
 
-    /** @return list<array{id: string, name: string, email: string|null, phone: string|null, facebook_url: string|null, profile_photo_path: string|null}> */
+    /**
+     * Any member may preview a resource, so managers carry only the booking contact the card shows.
+     *
+     * @return list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>
+     */
     public static function managers(Resource $resource): array
     {
         return $resource->managers()->map(fn (User $user): array => [
             'id' => (string) $user->id,
             'name' => $user->name,
             'email' => $user->email,
-            'phone' => $user->phone,
-            'facebook_url' => $user->facebook_url,
             'profile_photo_path' => $user->profile_photo_path,
         ])->values()->all();
     }

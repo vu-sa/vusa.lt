@@ -95,7 +95,7 @@ final class ReservationPresenter
      *     resources: list<array{
      *         id: string, name: string, image_url: string|null, location: string|null, identifier: string|null, capacity: int,
      *         tenant: array{id: int, shortname: string},
-     *         managers: list<array{id: string, name: string, email: string|null, phone: string|null, facebook_url: string|null, profile_photo_path: string|null}>,
+     *         managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
      *         lowestCapacityAtDateTimeRange: int,
      *         can_edit: bool,
      *         pivot: array{
@@ -301,7 +301,7 @@ final class ReservationPresenter
      * @return array{
      *     id: string, name: string, image_url: string|null, location: string|null, identifier: string|null, capacity: int,
      *     tenant: array{id: int, shortname: string},
-     *     managers: list<array{id: string, name: string, email: string|null, phone: string|null, facebook_url: string|null, profile_photo_path: string|null}>,
+     *     managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
      *     lowestCapacityAtDateTimeRange: int,
      *     can_edit: bool,
      *     pivot: array{

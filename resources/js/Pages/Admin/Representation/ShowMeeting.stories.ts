@@ -54,7 +54,6 @@ const representatives = (count: number): MeetingRepresentative[] => people(count
   ...person,
   email: null,
   phone: null,
-  facebook_url: null,
   pronouns: null,
   show_pronouns: false,
 }));

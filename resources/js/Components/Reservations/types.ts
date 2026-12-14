@@ -58,8 +58,6 @@ export interface ResourceManager {
   id: string;
   name: string;
   email: string | null;
-  phone: string | null;
-  facebook_url: string | null;
   profile_photo_path: string | null;
 }
 

@@ -23,7 +23,7 @@ Patterns/            admin building blocks: SectionCard, EmptyState, StatusBadge
   ↑                  domain knowledge; one barrel index.ts per folder
 Layouts/             page shells (OverviewPage, CollectionPage, RecordPage, FormPage) and Shell/
   ↑
-Features/Admin/<X>/  a screen-sized chunk of one admin area; only pages and other features import it
+Features/Admin/<X>/  a screen-sized chunk of one admin area; only pages and other features import it (except Features/Admin/Seasons/index.ts)
   ↑
 Pages/Admin/         compose only: no raw <Card>, no hand-rolled hero or grid markup
 ```
@@ -32,7 +32,8 @@ Pages/Admin/         compose only: no raw <Card>, no hand-rolled hero or grid ma
 - Does the component call `route()` or reference an `App.Entities.*` type? Then it is not generic:
   it goes in an entity folder, not in `Patterns/`. Pass URLs in as a resolved `href`.
 - Will anything outside `Pages/` or `Features/` need it? Then it goes in `Components/`, not
-  `Features/`. A feature that grows a second consumer moves down.
+  `Features/` (the sole exception is `Features/Admin/Seasons/index.ts`, which `Components/` may
+  import so seasonal code stays self-contained). A feature that grows a second consumer moves down.
 - Does it render? Composables, `Search/` and `Utils/` hold logic only. A composable written for one
   component lives next to it (`AdminForms/useDuplicateUserCheck.ts`).
 - `Types/` and `Constants/` may `import type` from a component; the rule cannot exempt type imports,
@@ -76,8 +77,8 @@ Rules for anything added there:
 - **Colour comes from tokens** — `bg-card`, `text-muted-foreground`, `border-border`,
   `text-brand`. A hardcoded `bg-white dark:bg-zinc-900` cannot follow the surface, which is the
   whole point of the tier.
-- **`--brand`, not `--accent`.** `--accent` is shadcn's hover/muted surface (`hover:bg-accent` on
-  ghost buttons, `focus:bg-accent` on dropdown items). The VU SA brand — red on light, amber on
+- **`--brand`, not `--accent`.** `--accent` is shadcn's hover/muted surface (`focus:bg-accent` on
+  dropdown items). The VU SA brand — red on light, amber on
   dark — is `text-brand` / `bg-brand-fill` / `text-brand-foreground`.
 - **No `rounded-*`.** The public surface zeroes the radius scale, but `rounded-full` is a literal
   and would survive it.
@@ -102,11 +103,11 @@ Rules for anything added there:
   `segmentGroupClass` + `segmentVariants({ active })` for view toggles, `searchFieldClass`,
   `controlCountClass`. Don't hand-roll `border-brand bg-brand/5 …` again.
 - `ui/input` and `ui/textarea` are token-driven text controls: `inputVariants({ variant, size })` and `textareaVariants({ variant })`. Default size is `h-11` (44px touch) matching buttons and controls; use `size="sm"` (`h-9`) for compact toolbars. On form edit canvases, pass `variant="surface"` (`bg-secondary/50 border-border focus:border-brand`).
-- `ui/select` and `ui/single-select` share `selectTriggerVariants({ variant, size })`: `h-11` default height, `variant="surface"` for forms, square corners.
-- `ui/card` provides `cardVariants({ variant })` (`default`, `surface`, `interactive`, `ghost`). Hairline border, square corners, no shadows.
+- `ui/select` uses `selectTriggerVariants({ variant, size })` and `ui/single-select` uses its own `singleSelectTriggerVariants({ variant, size })`: `h-11` default height, `variant="surface"` for forms; `ui/select` corners are square on public and softly rounded on admin.
+- `ui/card` provides `cardVariants({ variant })` (`default`, `surface`, `interactive`, `ghost`). Hairline border, square corners on public and softly rounded on admin, no shadows.
 - `ui/badge` defaults to sentence case / literal casing (`voice="sentence"`), with opt-in `voice="brand"` for uppercase.
 - `Brand/TagChip` provides square tag kickers with `tagChipVariants({ variant })` (`solid`, `outline`, `muted`).
-- `StatusBadge` renders sentence case by default, automatically keeping `contentStatuses`, `bannerStatuses` and `operatingStatuses` uppercase (or via explicit `voice="brand"`).
+- `StatusBadge` renders sentence case by default, automatically keeping `contentStatuses`, `bannerStatuses`, `goalStatuses` and `operatingStatuses` uppercase (or via explicit `voice="brand"`).
 - Tables style through `ui/table` (hairline box, shaded uppercase header, roomy rows).
 
 ## What do I reach for?
@@ -197,7 +198,7 @@ field. Esc only blurs the focused field — a page is not a dialog, so Esc never
 `mode="create"` for a new record (the bar never claims "all saved"), `field-ids` when an error key is not the
 field's id (`name.lt` → `duty-name`), and `:available-locales="['lt', 'en']"` + `v-model:locale` only for a form that switches
 fields by language (the switch is hidden by default). Field labels
-and hints come from `FormFieldWrapper` (uppercase micro-label, hint under the field — never a tooltip).
+and hints come from `FormFieldWrapper` (sentence-case `text-sm` label, hint under the field — never a tooltip).
 Relations with their own lifecycle do **not** belong in it.
 
 `SheetForm` is the same idea over a collection or record, with the same `v-model:locale` opt-in when two or more fields translate (one translatable field takes `FormLocaleSwitch compact` in its `#label-end` instead): a right sheet, a bottom sheet below `md`, a

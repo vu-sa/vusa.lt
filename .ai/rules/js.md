@@ -1,6 +1,8 @@
 ---
 paths:
   - 'resources/js/**/*.test.ts'
+  - 'vitest.config.ts'
+  - 'tests/setup.ts'
 ---
 
 # Js

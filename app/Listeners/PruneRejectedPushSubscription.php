@@ -2,6 +2,7 @@
 
 namespace App\Listeners;
 
+use Illuminate\Support\Facades\Log;
 use NotificationChannels\WebPush\Events\NotificationFailed;
 
 /**
@@ -20,6 +21,16 @@ class PruneRejectedPushSubscription
         }
 
         $status = $response->getStatusCode();
+
+        if ($status === 429 || ($status >= 500 && $status < 600)) {
+            Log::warning('Transient Web Push delivery failure', [
+                'subscription_id' => $event->subscription->getKey(),
+                'status' => $status,
+            ]);
+
+            return;
+        }
+
         $keyMismatch = $status === 401 || $status === 403
             || ($status === 400 && str_contains((string) $response->getBody(), 'VapidPkHashMismatch'));
 

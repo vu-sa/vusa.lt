@@ -46,5 +46,8 @@ diskas. Veiksmas nėra imituojamas ir automatiškai nenukreipiamas į kitą disk
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 - Įrašų failai kartą per savaitę sutikrinami su SharePoint: atnaujinami jų duomenys, o
-  SharePoint nebesantys failai pašalinami iš sąrašų.
+  SharePoint nebesantys failai pašalinami iš sąrašų. Failas pašalinamas tik tada, kai SharePoint
+  patvirtina, kad jo nebėra; laikinos klaidos failų nepaslepia. Jei per vieną patikrinimą dingtų
+  daugiau nei pusė failų (ir daugiau nei 20), nepašalinamas nė vienas: dažniausiai tai reiškia
+  neteisingai nurodytą diską, o klaida užregistruojama.
 - Dokumentų archyvo sinchronizavimas aprašytas puslapyje [Dokumentai](/visak/dokumentai).

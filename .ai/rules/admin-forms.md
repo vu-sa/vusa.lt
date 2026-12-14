@@ -1,6 +1,11 @@
 ---
 paths:
   - 'resources/js/Components/AdminForms/**'
+  - 'resources/js/Components/Layouts/FormPage.vue'
+  - 'resources/js/Components/Patterns/SheetForm.vue'
+  - 'resources/js/Components/Patterns/FormPanel.vue'
+  - 'resources/js/Pages/Admin/**'
+  - 'resources/js/Features/Admin/**'
 ---
 
 # Admin Forms

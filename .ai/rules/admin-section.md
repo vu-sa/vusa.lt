@@ -15,8 +15,8 @@ each arrow fails when that step is missed. `QuickLink` is the smallest complete 
 1. **Model, migration, factory** → `MorphMap::MAP` alias (`MorphMapTest`).
 2. **`ModelEnum` case**, and its explicit scopes in `ModelEnum::allowedScopes()` (see `.ai/rules/permissions.md`), with granted-vs-excluded record coverage in `PermissionScopeMatrixTest`.
 3. **Policy**: `class FooPolicy extends ModelPolicy {}` is enough. The permission resource
-   (`foos`) comes from the class name, and the padalinys scope reads the model's `tenants`
-   relation, or `tenant` when it has none. Override methods only for custom rules.
+   (`foos`) comes from the class name, and the padalinys scope uses `owningTenants()` when
+   defined, then falls back to `tenants` or `tenant` in that order. Override methods only for custom rules.
 4. **`PermissionMatrixPresenter::RESOURCE_AREAS`** entry in navigation order (`PermissionCatalogTest`),
    then `vendor/bin/sail artisan permissions:sync`. Default grants for a role go in its seeder
    (`RoleCommunicationCoordinatorSeeder`, …), optional.

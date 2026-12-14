@@ -86,7 +86,7 @@ Mocks live in `resources/js/mocks/` — **not** in `.storybook/mocks/`: <!-- ref
 
 ## Common gotchas
 
-- **Checkbox**: bind via `v-model` / `:model-value`, never `v-model:checked`.
+- **Checkbox**: see `.ai/rules/frontend.md`.
 - **Top-level `await` in components**: stalls the story. Accept data as a prop with a fallback fetch in `onMounted`.
 - **Static indexer fields**: declare `title` and `tags` literally inside `preview.meta({ ... })` rather than hiding them behind a helper return value.
 - **Browser tests not running**: install Playwright browsers inside the Sail container once with `./dev/storybook-setup.sh`.

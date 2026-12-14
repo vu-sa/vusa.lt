@@ -206,3 +206,33 @@ test('public contacts omit internal tenant and source-term ids from duty pivots'
         ->missing('contacts.0.duties.1.pivot.tenant_id')
         ->missing('contacts.0.duties.1.pivot.via_dutiable_id'));
 });
+
+test('student representative listings send only the card fields of current holders', function (): void {
+    $type = InstitutionType::factory()->create(['slug' => 'atstovu-organas']);
+    $institution = Institution::factory()->for(Tenant::main())->create(['is_active' => true]);
+    $institution->types()->attach($type);
+    $duty = Duty::factory()->for($institution)->create(['email' => null]);
+    $holder = User::factory()->create(['email' => 'holder@example.com', 'phone' => '+37060000000', 'facebook_url' => 'https://facebook.com/holder']);
+    Dutiable::factory()->forDuty($duty)->forUser($holder)->create([
+        'start_date' => today()->subMonth()->toDateString(),
+        'end_date' => null,
+        'additional_email' => 'term@example.com',
+        'study_program_note' => 'Vidinė pastaba',
+    ]);
+    $former = User::factory()->create(['name' => 'Former Holder']);
+    Dutiable::factory()->forDuty($duty)->forUser($former)->create([
+        'start_date' => today()->subYears(2)->toDateString(),
+        'end_date' => today()->subYear()->toDateString(),
+    ]);
+
+    $this->get(route('contacts.category', ['subdomain' => 'www', 'lang' => 'lt', 'type' => $type->slug]))
+        ->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Public/Contacts/ShowStudentReps')
+        ->missing('types.0.institutions.0.duties')
+        ->has('types.0.institutions.0.representatives', 1, fn (Assert $person) => $person
+            ->where('id', (string) $holder->id)
+            ->where('name', $holder->name)
+            ->where('email', 'term@example.com')
+            ->whereType('photo', 'string|null')
+            ->whereType('focal_point', 'string|null')));
+});

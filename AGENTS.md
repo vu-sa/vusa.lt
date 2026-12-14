@@ -7,7 +7,7 @@ Other agents must open `.ai/rules/index.md` and the nested `CLAUDE.md` for the p
 ## Project Overview
 
 VU Students' Representation runs a public website and an internal platform for representation work. Keep this student-run project approachable and maintainable.
-Laravel 13+, Vue 3, Inertia v3, Tailwind v4, Shadcn Vue, MySQL, Redis, Typesense search and Laravel Sail.
+Laravel 13+, Vue 3, Inertia v3, Tailwind v4, Shadcn Vue, MariaDB, Redis, Typesense search and Laravel Sail.
 Develop at `https://www.vusa.test` (include `www.`). Test login is `test@test.com` / `password`.
 
 ## Admin UI (Mano VU SA)
@@ -17,8 +17,8 @@ Develop at `https://www.vusa.test` (include `www.`). Test login is `test@test.co
 1. **Permissions shape the product** — workspaces, sections and actions appear on `viewAny`/`create`; hidden, never disabled.
 2. **One catalog** (`AdminNavigationCatalog`) feeds every menu; the palette accelerates but never hides.
 3. **Seven page types** — Overview, Collection, Record, Form, Sheet form, Guided flow, Workbench; one canonical page per record.
-4. **Forms edit attributes; relations live on the record.** One create door: **+ Sukurti** → ActionWindow.
-5. **Budgets** — one brand fill per region; uppercase only for primary creation buttons, section titles, form labels, eyebrows, tabs, headlines, content publishing options (`contentStatuses` / `bannerStatuses`), and one operating status per model (`operatingStatuses`) — every other button, row action, tag, chip (including quick filters and literal resource names) and status badge is sentence case (`voice="sentence"`); status colours are never brand. Pradžia follows the scoped typography exception in `.ai/rules/admin-home.md`.
+4. **Forms edit attributes; relations live on the record.** One create door: **Veiksmai** → ActionWindow.
+5. **Budgets** — one brand fill per region; uppercase only for primary creation buttons, eyebrows, workspace picker labels, `FormPanel` headings, record tabs, content publishing options (`contentStatuses` / `bannerStatuses`), goal statuses (`goalStatuses`), and one operating status per model (`operatingStatuses`) — ordinary headlines, section headings, form labels, section tabs, every other button, row action, tag, chip (including quick filters and literal resource names) and status badge are sentence case (`voice="sentence"`); status colours are never brand. Pradžia follows the scoped typography exception in `.ai/rules/admin-home.md`.
 6. **Phone and tablet are first-class** (390 · 820 · 1180 · 1440, 44px touch, nothing hover-only).
 7. **Speak like a colleague** — *tu*, verbs on buttons, one glossary. The benchmark is a rep finishing an emailed task on a phone in five minutes.
 

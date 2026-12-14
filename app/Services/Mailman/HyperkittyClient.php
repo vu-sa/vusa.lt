@@ -137,7 +137,7 @@ class HyperkittyClient
         $response = $this->request()->get($this->baseUrl().'/'.$path, $query);
 
         if (! $response->successful()) {
-            throw new MailmanException(sprintf('HyperKitty GET %s failed with %d', $path, $response->status()));
+            throw new MailmanException(sprintf('HyperKitty GET %s failed with %d', $path, $response->status()), $response->status());
         }
 
         return $response;

@@ -184,6 +184,22 @@ describe('task reminders', function (): void {
 });
 
 describe('task reminder intervals', function (): void {
+    test('catches a missed one-day reminder and does not repeat it in the next sweep', function (): void {
+        $this->travelTo(now()->setTime(8, 0));
+        $user = User::factory()->create(['notification_preferences' => ['reminder_settings' => ['task_reminder_days' => [1]]]]);
+        $dueToday = Task::factory()->create(['taskable_type' => 'user', 'taskable_id' => $user->id, 'due_date' => today()]);
+        $dueToday->users()->attach($user);
+        $tooOld = Task::factory()->create(['taskable_type' => 'user', 'taskable_id' => $user->id, 'due_date' => today()->subDays(2)]);
+        $tooOld->users()->attach($user);
+
+        TaskNotifier::notifyDaysLeft(1);
+        $this->travel(1)->day();
+        TaskNotifier::notifyDaysLeft(1);
+
+        Notification::assertSentToTimes($user, TaskReminderNotification::class, 1);
+        Notification::assertSentTo($user, TaskReminderNotification::class, fn ($reminder) => $reminder->object()['id'] === $dueToday->id);
+    });
+
     test('a reminder skips users who deselected that interval', function (): void {
         $wantsIt = User::factory()->create();
         $optedOut = User::factory()->create(['notification_preferences' => ['reminder_settings' => ['task_reminder_days' => [1]]]]);

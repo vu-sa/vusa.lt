@@ -57,7 +57,6 @@ const holder = (id: string, name: string, pivot: Partial<DutyHolder['pivot']>): 
   name,
   email: `${id}@vusa.lt`,
   phone: null,
-  facebook_url: null,
   pronouns: null,
   show_pronouns: false,
   is_active: 1,

@@ -192,6 +192,14 @@ test('document sources are never fetched by the URL checker', function (): void 
     expect($source->fresh()->checked_at)->toBeNull();
 });
 
+test('the URL check times out before a worker can reserve it again', function (): void {
+    $job = new CheckKnowledgeSourceUrlJob(KnowledgeItemSource::factory()->make());
+
+    foreach (['database', 'redis'] as $connection) {
+        expect($job->timeout)->toBeLessThan(config("queue.connections.{$connection}.retry_after"));
+    }
+});
+
 test('a failed PDF render cleans up and keeps the old preview', function (): void {
     Storage::fake();
     $source = sourceUrlForCheck(['thumbnail_path' => 'source-thumbnails/old.webp', 'thumbnail_version' => 'old']);

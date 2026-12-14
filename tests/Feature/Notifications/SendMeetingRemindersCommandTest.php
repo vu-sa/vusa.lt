@@ -7,11 +7,41 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\MeetingReminderNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 
 pest()->use(RefreshDatabase::class);
 
 describe('notifications:meeting-reminders', function (): void {
+    test('a failed dispatch is retried and does not stop the other recipients', function (): void {
+        Log::spy();
+
+        $institution = Institution::factory()->for(Tenant::query()->first())->create();
+        $duty = Duty::factory()->for($institution)->create();
+        $participants = User::factory()->count(2)->create();
+        foreach ($participants as $user) {
+            $user->duties()->attach($duty, ['start_date' => today()->subMonth(), 'end_date' => null]);
+        }
+        Meeting::factory()->hasAttached($institution)->create(['start_time' => now()->addHours(24)]);
+
+        $attempts = [];
+        Notification::shouldReceive('send')->times(3)->andReturnUsing(function (User $user, MeetingReminderNotification $notification) use (&$attempts): void {
+            $attempts[] = $user->id;
+
+            if (count($attempts) === 1) {
+                throw new RuntimeException('Queue unavailable');
+            }
+        });
+
+        $this->artisan('notifications:meeting-reminders')->assertSuccessful();
+        expect($attempts)->toEqualCanonicalizing($participants->modelKeys());
+        $this->artisan('notifications:meeting-reminders')->assertSuccessful();
+
+        expect($attempts[2])->toBe($attempts[0]);
+        Log::shouldHaveReceived('error')->withArgs(fn ($message, $context) => $message === 'Failed to dispatch meeting reminder'
+            && $context['user_id'] === $attempts[0])->once();
+    });
+
     test('opting in to one hour sends once when the command repeats in the same window', function (): void {
         Notification::fake();
 

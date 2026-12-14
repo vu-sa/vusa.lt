@@ -80,7 +80,6 @@ const makeRepresentative = (overrides: Partial<Representative> = {}): Representa
   name: 'Jonas Jonaitis',
   email: 'jonas@example.com',
   phone: null,
-  facebook_url: null,
   pronouns: null,
   show_pronouns: false,
   profile_photo_path: null,
@@ -560,7 +559,7 @@ describe('ShowMeeting.vue', () => {
   it('places representatives before the borderless visibility text', () => {
     const wrapper = createWrapper({
       representatives: [
-        { id: 'u1', name: 'Jonas Jonaitis', email: null, phone: null, facebook_url: null, pronouns: null, show_pronouns: false, profile_photo_path: null, profile_photo_focal_point: null },
+        { id: 'u1', name: 'Jonas Jonaitis', email: null, phone: null, pronouns: null, show_pronouns: false, profile_photo_path: null, profile_photo_focal_point: null },
       ],
     });
     const keys = wrapper.findAll('[data-fact]').map(node => node.attributes('data-fact'));

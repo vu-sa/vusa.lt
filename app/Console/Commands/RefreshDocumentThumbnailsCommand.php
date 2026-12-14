@@ -19,10 +19,16 @@ class RefreshDocumentThumbnailsCommand extends Command
 
         $bar = $this->output->createProgressBar($documents->count());
         $bar->start();
+        $failed = 0;
 
         foreach ($documents as $document) {
             if ($this->syncedOnce($document)) {
-                $previews->refreshThumbnail($document);
+                try {
+                    $previews->refreshThumbnail($document);
+                } catch (\Throwable $exception) {
+                    $failed++;
+                    $this->warn("{$document->id}: thumbnail refresh failed – ".$exception->getMessage());
+                }
             }
             $this->line(" {$document->id}: ".($document->thumbnail_path ?? 'no thumbnail'), verbosity: 'v');
             $bar->advance();
@@ -32,9 +38,9 @@ class RefreshDocumentThumbnailsCommand extends Command
         $this->newLine();
 
         $withThumbnail = $documents->filter(fn (Document $document): bool => $document->thumbnail_path !== null)->count();
-        $this->info("Checked {$documents->count()} documents, {$withThumbnail} now have a thumbnail.");
+        $this->info("Checked {$documents->count()} documents, {$withThumbnail} now have a thumbnail. {$failed} refreshes failed.");
 
-        return self::SUCCESS;
+        return $failed === 0 ? self::SUCCESS : self::FAILURE;
     }
 
     /**

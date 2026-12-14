@@ -493,9 +493,8 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
     #[\Override]
     protected static function booted()
     {
-        static::saving(function (Institution $institution): void {
-            // Dispatch event when name is about to change - SharePoint must succeed first
-            if ($institution->isDirty('name')) {
+        static::updated(function (Institution $institution): void {
+            if ($institution->wasChanged('name')) {
                 FileableNameUpdated::dispatch($institution);
             }
         });

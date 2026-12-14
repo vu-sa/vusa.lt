@@ -36,27 +36,15 @@ describe('ShowStudentReps', () => {
         {
           id: 'inst-1',
           name: 'VU SA MIF Taryba',
-          duties: [
-            {
-              id: 'duty-1',
-              name: 'Narys',
-              current_users: [
-                { id: 'user-1', name: 'Vardenis Pavardenis' },
-              ],
-            },
+          representatives: [
+            { id: 'user-1', name: 'Vardenis Pavardenis', email: null, photo: null, focal_point: null },
           ],
         },
         {
           id: 'inst-2',
           name: 'VU SA FF Taryba',
-          duties: [
-            {
-              id: 'duty-2',
-              name: 'Narys',
-              current_users: [
-                { id: 'user-2', name: 'Jonas Jonaitis' },
-              ],
-            },
+          representatives: [
+            { id: 'user-2', name: 'Jonas Jonaitis', email: null, photo: null, focal_point: null },
           ],
         },
       ],
@@ -69,14 +57,8 @@ describe('ShowStudentReps', () => {
         {
           id: 'inst-3',
           name: 'Etikos komisija',
-          duties: [
-            {
-              id: 'duty-3',
-              name: 'Pirmininkas',
-              current_users: [
-                { id: 'user-3', name: 'Petras Petraitis' },
-              ],
-            },
+          representatives: [
+            { id: 'user-3', name: 'Petras Petraitis', email: null, photo: null, focal_point: null },
           ],
         },
       ],

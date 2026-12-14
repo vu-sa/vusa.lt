@@ -1,7 +1,6 @@
 export interface SupportRequestUser {
   id: string;
   name: string;
-  email?: string;
   profile_photo_path?: string | null;
 }
 

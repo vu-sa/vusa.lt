@@ -3,16 +3,15 @@
 /**
  * Dutiable integrity convention tests
  *
- * `BelongsToMany::detach()` writes through `newPivotQuery()->delete()` — a raw
- * query-builder delete that fires no model events, even with a custom pivot
- * class. Dutiable's `DutiableChanged` event is the only thing that resets the
- * permission cache (`HandleDutiableChange`) and cascades ex-officio rows
- * (`Dutiable::booted()`), so any detach on a relation backed by the `dutiables`
- * table silently skips both, leaving stale permissions and orphaned derived
- * rows behind.
- *
- * Delete dutiable rows through the model layer instead
- * (`$user->dutiables()->get()->each->delete()`), like UserController::forceDelete.
+ * Delete dutiable rows through the model layer
+ * (`$user->dutiables()->get()->each->delete()`, see `UserController::forceDelete`).
+ * `detach()` on the `->using(Dutiable::class)` relations does fire model events,
+ * but a relation declared without `->using()` would delete raw rows and skip
+ * `DutiableChanged` and the ex-officio cascade, so this test keeps every
+ * `duties()->detach()` / `users()->detach()` call on the model path (with
+ * `RoleTypeObserver`, `Reservation` and `Task` exempt) and also guards against
+ * `duties()->attach()` and `attachAudited('users' | 'duties')` (with
+ * `ReservationController` exempt).
  *
  * @see https://github.com/JustasKav/vusa.lt/issues/623
  */

@@ -33,7 +33,8 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
         string $name,
         Meeting $meeting,
         \Illuminate\Database\Eloquent\Collection|Collection $users,
-        ?string $dueDate = null
+        ?string $dueDate = null,
+        bool $skipDigest = false,
     ): Task {
         $existingTask = $this->findExistingTask($meeting);
 
@@ -65,7 +66,7 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
             $task->save();
 
             if ($totalItems > 0 && $completedItems >= $totalItems) {
-                $this->complete($task, __('tasks.agenda_completion.all_items_completed'));
+                $this->complete($task, __('tasks.agenda_completion.all_items_completed'), skipDigest: $skipDigest);
             }
         }
 
@@ -99,7 +100,7 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
         return implode(' ', $parts);
     }
 
-    public function updateProgressForMeeting(Meeting $meeting, ?User $completedBy = null): bool
+    public function updateProgressForMeeting(Meeting $meeting, ?User $completedBy = null, bool $skipDigest = false): bool
     {
         $task = $this->findExistingTask($meeting);
 
@@ -117,7 +118,7 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
         $task->save();
 
         if ($totalItems > 0 && $completedItems >= $totalItems) {
-            $this->complete($task, __('tasks.agenda_completion.all_items_completed'), $completedBy);
+            $this->complete($task, __('tasks.agenda_completion.all_items_completed'), $completedBy, $skipDigest);
 
             return true;
         }

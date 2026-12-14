@@ -60,9 +60,10 @@ class ProcessNotificationDigests extends Command
         foreach ($pendingByUser as $userId => $digestItems) {
             $user = $users->get($userId);
 
-            if (! $user) {
-                // Clean up orphaned digest items
-                NotificationDigestQueue::where('user_id', $userId)->delete();
+            $digestEmails = $user !== null && ($user->is_active ?? true) ? $user->notificationEmails() : [];
+
+            if ($user === null || $digestEmails === []) {
+                NotificationDigestQueue::whereKey($digestItems->pluck('id'))->delete();
 
                 continue;
             }
@@ -74,6 +75,7 @@ class ProcessNotificationDigests extends Command
                 continue;
             }
 
+            $digestItems = $this->filterDeliverableItems($digestItems, $user);
             $digestItems = $this->refreshActivityRequests($digestItems, $user, $eligibility);
 
             if ($digestItems->isEmpty()) {
@@ -82,7 +84,6 @@ class ProcessNotificationDigests extends Command
 
             // sendNow surfaces transport failures before removing the queued items.
             try {
-                $digestEmails = $user->notificationEmails();
                 Mail::to($digestEmails)->sendNow($builder->execute($user, $digestItems));
 
                 // Delete processed items
@@ -108,6 +109,27 @@ class ProcessNotificationDigests extends Command
         $this->info("Processed digests: {$sentCount} sent, {$skippedCount} skipped (not time yet), {$failedCount} failed.");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * @param  SupportCollection<int, NotificationDigestQueue>  $items
+     * @return SupportCollection<int, NotificationDigestQueue>
+     */
+    private function filterDeliverableItems(SupportCollection $items, User $user): SupportCollection
+    {
+        $muted = $user->isGloballyMuted();
+        [$deliverable, $discarded] = $items->partition(function (NotificationDigestQueue $item) use ($user, $muted): bool {
+            $type = NotificationType::tryFrom($item->data['type'] ?? '')
+                ?? ($item->notification_class === InstitutionActivityNotification::class ? NotificationType::InstitutionActivity : null);
+
+            return ! $muted && ($type === null || $user->emailDeliveryFor($type) === EmailDelivery::Digest);
+        });
+
+        if ($discarded->isNotEmpty()) {
+            NotificationDigestQueue::whereKey($discarded->pluck('id'))->delete();
+        }
+
+        return $deliverable;
     }
 
     /**
@@ -139,7 +161,7 @@ class ProcessNotificationDigests extends Command
                 return true;
             }
             $requests = $activityRequests->only($item->data['activity_request_ids'])->values()->filter($eligibility->shouldDeliver(...));
-            if ($requests->isEmpty() || $user->isGloballyMuted() || $user->emailDeliveryFor(NotificationType::InstitutionActivity) !== EmailDelivery::Digest) {
+            if ($requests->isEmpty()) {
                 $item->delete();
 
                 return false;

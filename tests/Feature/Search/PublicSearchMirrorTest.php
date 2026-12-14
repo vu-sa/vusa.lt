@@ -6,6 +6,7 @@ use App\Models\Meeting;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\PublicInstitution;
+use App\Models\PublicMeeting;
 use App\Models\Traits\HasPublicSearchMirror;
 use App\Settings\MeetingSettings;
 use App\Support\MorphMap;
@@ -117,4 +118,14 @@ test('a row that is already gone is removed from the public index by key', funct
 
     expect($this->engine->writesTo((new PublicInstitution)->searchableAs()))
         ->toBe([['delete', '01JGONEGONEGONEGONEGONEGONE']]);
+});
+
+test('a full reconcile repairs stale visibility in the public meeting mirror', function (): void {
+    $meeting = Meeting::factory()->create();
+    $this->engine->writes = [];
+
+    $this->artisan('search:sync-public --full')->assertSuccessful();
+
+    expect($this->engine->writesTo((new PublicMeeting)->searchableAs()))
+        ->toContain(['delete', (string) $meeting->id]);
 });

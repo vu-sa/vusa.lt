@@ -273,6 +273,25 @@ describe('meeting show payload', function (): void {
             );
     });
 
+    test('a past meeting shows former representatives without their contact details', function (): void {
+        $meeting = Meeting::factory()->create(['start_time' => now()->subYear()]);
+        $meeting->institutions()->attach($this->institution);
+        $duty = Duty::factory()->for($this->institution)->create();
+        grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+        $current = User::factory()->create(['email' => 'current@example.com', 'phone' => '+37060000002']);
+        $current->duties()->attach($duty, ['start_date' => now()->subYears(2)->toDateString(), 'end_date' => null]);
+        $former = User::factory()->create(['email' => 'former@example.com', 'phone' => '+37060000003']);
+        $former->duties()->attach($duty, ['start_date' => now()->subYears(2)->toDateString(), 'end_date' => now()->subMonth()->toDateString()]);
+
+        asUser($this->admin)->get(route('meetings.show', $meeting))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('representatives', fn ($rows) => collect($rows)->keyBy('id')->pipe(fn ($byId) => $byId[$current->id]['email'] === 'current@example.com'
+                    && $byId[$current->id]['phone'] === '+37060000002'
+                    && $byId[$former->id]['email'] === null
+                    && $byId[$former->id]['phone'] === null
+                    && is_string($byId[$former->id]['name']))));
+    });
+
     test('types file, people and attachable institution payloads', function (): void {
         $meeting = Meeting::factory()->create(['start_time' => now()->addDay()]);
         $meeting->institutions()->attach($this->institution);
@@ -334,7 +353,7 @@ describe('meeting show payload', function (): void {
                     ->whereType('profile_photo_focal_point', 'string|null')
                     ->whereType('email', 'string|null')
                     ->whereType('phone', 'string|null')
-                    ->whereType('facebook_url', 'string|null')
+                    ->missing('facebook_url')
                     ->whereType('pronouns', 'string|null')
                     ->whereType('show_pronouns', 'boolean')
                     ->missing('duties')
@@ -661,6 +680,17 @@ describe('meeting search indexing', function (): void {
 
         expect($searchable)->toHaveKey('user_names')
             ->and($searchable['user_names'])->toContain('Jonas Jonaitis');
+    });
+
+    test('an old meeting is not found by the names of later or earlier holders', function (): void {
+        $meeting = Meeting::factory()->create(['start_time' => now()->subYear()]);
+        $meeting->institutions()->attach($this->institution->id);
+        $duty = Duty::factory()->for($this->institution)->create();
+        $duty->users()->attach(User::factory()->create(['name' => 'Tada Buvęs'])->id, ['start_date' => now()->subYears(2), 'end_date' => now()->subYear()->subMonth()]);
+        $duty->users()->attach(User::factory()->create(['name' => 'Tada Esantis'])->id, ['start_date' => now()->subYears(2), 'end_date' => null]);
+        $duty->users()->attach(User::factory()->create(['name' => 'Vėliau Atėjęs'])->id, ['start_date' => now()->subMonth(), 'end_date' => null]);
+
+        expect($meeting->fresh()->toSearchableArray()['user_names'])->toBe(['Tada Esantis']);
     });
 });
 

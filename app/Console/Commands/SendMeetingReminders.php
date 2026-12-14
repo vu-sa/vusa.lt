@@ -13,7 +13,9 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Send meeting reminder notifications based on user preferences.
@@ -45,20 +47,7 @@ class SendMeetingReminders extends Command
                         continue;
                     }
 
-                    // The 60-minute window (±30 min around the target) is wider than the
-                    // 30-minute schedule cadence on purpose, to tolerate a delayed or
-                    // skipped run — but that means a steady-state run also catches every
-                    // meeting the previous run already caught. Cache::add() is an atomic
-                    // "set if absent", so only the first run to reach a given
-                    // meeting/user/interval within the TTL sends the reminder.
-                    $dedupeKey = "meeting-reminder-sent:{$meeting->id}:{$user->id}:{$hoursAhead}";
-
-                    if (! Cache::add($dedupeKey, true, now()->addHours(2))) {
-                        continue;
-                    }
-
-                    $user->notify(new MeetingReminderNotification($meeting, $hoursAhead));
-                    $sentCount++;
+                    $sentCount += (int) $this->dispatchReminder($meeting, $user, $hoursAhead);
                 }
             }
         }
@@ -66,6 +55,33 @@ class SendMeetingReminders extends Command
         $this->info("Sent {$sentCount} meeting reminder notifications.");
 
         return self::SUCCESS;
+    }
+
+    private function dispatchReminder(Meeting $meeting, User $user, int $hoursAhead): bool
+    {
+        $key = "meeting-reminder-sent:{$meeting->id}:{$user->id}:{$hoursAhead}";
+
+        try {
+            return Cache::lock($key.':lock', 300)->get(function () use ($key, $meeting, $user, $hoursAhead): bool {
+                if (Cache::has($key)) {
+                    return false;
+                }
+
+                DB::transaction(fn () => $user->notify(new MeetingReminderNotification($meeting, $hoursAhead)));
+                Cache::put($key, true, now()->addHours(2));
+
+                return true;
+            });
+        } catch (Throwable $exception) {
+            Log::error('Failed to dispatch meeting reminder', [
+                'meeting_id' => $meeting->id,
+                'user_id' => $user->id,
+                'hours_ahead' => $hoursAhead,
+                'exception' => $exception,
+            ]);
+
+            return false;
+        }
     }
 
     /**

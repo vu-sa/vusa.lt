@@ -106,7 +106,6 @@ export interface MeetingRepresentative {
   name: string;
   email: string | null;
   phone: string | null;
-  facebook_url: string | null;
   pronouns: string | null;
   show_pronouns: boolean;
   profile_photo_path: string | null;

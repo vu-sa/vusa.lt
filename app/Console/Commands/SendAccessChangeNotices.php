@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Actions\GetRecentAccessChanges;
+use App\Actions\Notifications\RecordNotificationDelivery;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Notifications\AccessChangedNotification;
@@ -13,41 +14,44 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
 /**
- * Tell people, the day it happens, that a duty term began or ended (U14).
- *
- * The Pradžia band and the history read the same dutiable dates live; this is only the bell and
- * the digest. A term ends the day after its `end_date`, so "today" means starts dated today and
- * terms whose last day was yesterday.
+ * The Pradžia band and access history read the same effective dates as these notices (U14).
  */
-#[Description('Notify users whose duty terms began today or ended yesterday')]
+#[Description('Notify users of duty starts and ends effective in the last three days')]
 #[Signature('notifications:access-changes')]
 class SendAccessChangeNotices extends Command
 {
     public function handle(): int
     {
         $today = Carbon::today();
+        $lookbackDays = 2;
+        $from = $today->copy()->subDays($lookbackDays);
 
         $userIds = Dutiable::query()
             ->where('dutiable_type', MorphMap::alias(User::class))
-            ->where(function ($query) use ($today): void {
-                $query->whereDate('start_date', $today->toDateString())
-                    ->orWhereDate('end_date', $today->copy()->subDay()->toDateString());
+            ->where(function ($query) use ($from, $today): void {
+                $query->whereBetween('start_date', [$from->toDateString(), $today->toDateString()])
+                    ->orWhereBetween('end_date', [$from->copy()->subDay()->toDateString(), $today->copy()->subDay()->toDateString()]);
             })
             ->distinct()
             ->pluck('dutiable_id');
 
-        $key = AccessChangedNotification::key($today->toDateString());
         $sent = 0;
 
-        User::query()->whereIn('id', $userIds)->each(function (User $user) use ($today, $key, &$sent): void {
-            $changes = GetRecentAccessChanges::execute($user, 0, $today);
+        User::query()->whereIn('id', $userIds)->each(function (User $user) use ($today, $lookbackDays, &$sent): void {
+            $changesByDate = collect(GetRecentAccessChanges::execute($user, $lookbackDays, $today))->groupBy('effectiveOn');
 
-            if ($changes === [] || $user->notifications()->where('data->object->id', $key)->exists()) {
-                return;
+            foreach ($changesByDate as $date => $changes) {
+                $key = AccessChangedNotification::key($date);
+
+                if ($user->notifications()->where('data->object->id', $key)->exists()) {
+                    continue;
+                }
+
+                $sent += RecordNotificationDelivery::each([fn (): bool => RecordNotificationDelivery::execute(
+                    "{$key}:{$user->id}",
+                    fn () => $user->notify(new AccessChangedNotification($changes->all(), $date)),
+                )], rethrow: false);
             }
-
-            $user->notify(new AccessChangedNotification($changes, $today->toDateString()));
-            $sent++;
         });
 
         $this->info("Sent {$sent} access change notifications.");

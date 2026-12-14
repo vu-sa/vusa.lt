@@ -40,6 +40,25 @@ describe('member without a role', function (): void {
     test('cannot create a problem', function (): void {
         asUser($this->user)->get(route('problems.create'))->assertForbidden();
     });
+
+    test('sees the people on a problem by name and photo only', function (): void {
+        $this->problem->update(['responsible_user_id' => $this->admin->id]);
+        $person = fn (Assert $user) => $user->whereType('id', 'string')->whereType('name', 'string')->whereType('profile_photo_path', 'string|null');
+
+        asUserWithInertia($this->user)->get(route('problems.show', $this->problem))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('problem.created_by', $person)
+                ->has('problem.responsible_user', $person));
+
+        asUserWithInertia($this->user)->get(route('problems.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('data', fn ($data) => collect($data)->every(
+                    fn ($row) => collect([$row['created_by'] ?? null, $row['responsible_user'] ?? null])->filter()
+                        ->every(fn ($user) => array_keys($user) === ['id', 'name', 'profile_photo_path'])
+                )));
+    });
 });
 
 describe('authorized access', function (): void {

@@ -238,7 +238,7 @@ class BuildDutiableTimeline
             'start_date' => $row->start_date->toDateString(),
             'end_date' => $row->end_date?->toDateString(),
             'via_dutiable_id' => $row->via_dutiable_id,
-            'extras' => self::extras($row),
+            'extras' => self::extras($row, $editable[$row->id] ?? false),
             'source' => $isDerived && $row->viaDutiable
                 ? ['id' => $row->viaDutiable->id, 'duty_name' => $row->viaDutiable->duty?->name, 'use_original_duty_name' => (bool) $row->viaDutiable->use_original_duty_name]
                 : null,
@@ -277,14 +277,15 @@ class BuildDutiableTimeline
     }
 
     /** @return array<string, mixed>|null */
-    private static function extras(Dutiable $row): ?array
+    private static function extras(Dutiable $row, bool $editable): ?array
     {
+        $running = $row->start_date->lte(today()) && ($row->end_date === null || $row->end_date->gte(today()));
         $extras = array_filter([
-            'email' => $row->additional_email,
+            'email' => $editable || $running ? $row->additional_email : null,
             'study_program' => $row->study_program?->name,
-            'study_program_note' => $row->study_program_note,
+            'study_program_note' => $editable ? $row->study_program_note : null,
             'photo' => $row->additional_photo,
-            'description' => filled($row->description) ? strip_tags((string) $row->description) : null,
+            'description' => $editable && filled($row->description) ? strip_tags((string) $row->description) : null,
             'original_duty_name' => $row->use_original_duty_name ? true : null,
         ], filled(...));
 

@@ -41,7 +41,7 @@ Two rules follow from this:
 Tenant access is derived from not-ended duties only (`loadDuties()`), never from `User::tenants()`, which is a HasManyDeep over every duty the user has ever held. For "the units I am in" outside a permission check, use `User::current_or_upcoming_tenants()`.
 
 ## Institution relationships resolve in one place, from two link tables
-`InstitutionRelationService` is the only code that expands `institution_links` / `institution_type_links` into related institutions; access (HasCommonChecks, InstitutionAccessService, Typesense keys), the Gantt and the graph all read it, so never re-derive pairs elsewhere.
+`InstitutionRelationService` is the only code that expands `institution_links` / `institution_type_links` into related institutions; access (InstitutionAccessService, Typesense keys), the Gantt and the graph all read it, so never re-derive pairs elsewhere.
 - Link S → T: S sees T (authorized); T lists S, authorized only when `mutual`. Kind (`InstitutionRelationKind`) is descriptive, never access.
 - Type link X → Y is bounded by its `scope` (`InstitutionTypeLinkScope`): `same_tenant`; `main_to_units` (X in pagrindinis → Y in padaliniai); `all_tenants` (every tenant). X = Y relates same-type institutions (replaces the old sibling flags, which were `same_tenant` / `main_to_units` only). Institution-level `cross_tenant` in payloads is per pair: the two institutions sit in different tenants.
 - Any change to what feeds it (a link, a type assignment, an institution's tenant or trash state, a tenant's type, a type's trash state) must call `InstitutionRelationService::flush()`; the version stamp is part of the access-cache key and Typesense `visibilityVersion()`, so that one bump retires every derived cache.

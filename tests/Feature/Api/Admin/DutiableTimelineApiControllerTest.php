@@ -406,6 +406,32 @@ describe('per-assignment extras', function (): void {
             ->and($payload['extras']['description'])->toBe('Atstovauja MIF studentams');
     });
 
+    test('a reader who cannot edit a term sees no notes and no alternate email of an ended term', function (): void {
+        $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->first();
+        $duty = Duty::factory()->for(Institution::factory()->create(['tenant_id' => $otherTenant->id]))->create();
+        $row = Dutiable::factory()->create([
+            'duty_id' => $duty->id,
+            'dutiable_id' => User::factory()->create()->id,
+            'start_date' => '2024-07-01',
+            'end_date' => '2025-06-30',
+            'additional_email' => 'buves@vusa.lt',
+            'study_program_note' => ['lt' => '1 grupė', 'en' => 'Group 1'],
+            'description' => '<p>Vidinė pastaba</p>',
+        ]);
+        $reader = makeUser($otherTenant);
+        $reader->givePermissionTo('duties.read.padalinys');
+
+        $payload = collect(asUser($reader)
+            ->getJson(timelineUrl('duty', $duty->id, ['include_ended' => true]))
+            ->assertOk()
+            ->json('data.rows'))->firstWhere('id', $row->id);
+
+        expect($payload['editable'])->toBeFalse()
+            ->and($payload['extras'] ?? [])->not->toHaveKey('email')
+            ->and($payload['extras'] ?? [])->not->toHaveKey('study_program_note')
+            ->and($payload['extras'] ?? [])->not->toHaveKey('description');
+    });
+
     test('the study programme note rides along with the programme', function (): void {
         $row = Dutiable::factory()->create([
             'duty_id' => $this->dutyManagerDuty->id,
