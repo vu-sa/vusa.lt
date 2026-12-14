@@ -57,7 +57,7 @@
           :model-value="publishing.statusValue(item)"
           :options="publishing.statusOptions"
           :pending="publishing.isPending([String(item.id)])"
-          :editable="canBulkEdit"
+          :editable="!isTrash && rowAbilities.can(item.id, 'update')"
           @update:model-value="value => publishing.setPublished([String(item.id)], value === 'published')"
         />
       </div>
@@ -79,7 +79,7 @@
             :model-value="publishing.statusValue(item)"
             :options="publishing.statusOptions"
             :pending="publishing.isPending([String(item.id)])"
-            :editable="canBulkEdit"
+            :editable="!isTrash && rowAbilities.can(item.id, 'update')"
             @update:model-value="value => publishing.setPublished([String(item.id)], value === 'published')"
           />
         </template>
@@ -96,8 +96,9 @@
     <template #bulk-actions="{ selected, clear }">
       <CollectionPublishActions
         :pending="publishing.isPending(publishing.idsOf(selected))"
-        :can-publish="publishing.bulkChoices(selected).publish"
-        :can-draft="publishing.bulkChoices(selected).draft"
+        :can-publish="canBulk(selected, 'update') && publishing.bulkChoices(selected).publish"
+        :can-draft="canBulk(selected, 'update') && publishing.bulkChoices(selected).draft"
+        :can-delete="canBulk(selected, 'delete')"
         @publish="publishing.setPublished(publishing.idsOf(selected), true, clear)"
         @draft="publishing.setPublished(publishing.idsOf(selected), false, clear)"
         @delete="publishing.pendingDelete.value = { ids: publishing.idsOf(selected), clear }"
@@ -188,8 +189,9 @@ const actions = useCollectionRecordActions<NewsRow>({
   onMutated: id => rowAbilities.invalidate([id]),
 });
 
-// Bulk actions and the status menu share one gate with delete; the server re-checks every record.
-const canBulkEdit = computed(() => canCreate.value && !isTrash);
+// The server re-checks every selected record (BulkContentRequest); these only hide what it would refuse.
+const canBulk = (items: readonly { id: string | number }[], ability: 'update' | 'delete') => items.every(item => rowAbilities.can(item.id, ability));
+const canBulkEdit = computed(() => !isTrash && source.items.value.some(item => rowAbilities.can(item.id, 'update') || rowAbilities.can(item.id, 'delete')));
 
 const publishing = useCollectionPublishing<NewsRow>({
   routePrefix: 'news',

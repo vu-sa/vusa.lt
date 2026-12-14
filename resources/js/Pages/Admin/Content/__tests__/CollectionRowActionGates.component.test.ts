@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { ref, type Component } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -16,11 +16,12 @@ import IndexStudyProgram from '../../People/IndexStudyProgram.vue';
 import IndexStudySet from '../../StudySets/IndexStudySet.vue';
 
 let rowDeleteAllowed = false;
+let rowUpdateAllowed = true;
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Composables/useRowAbilities', () => ({
   useRowAbilities: () => ({
-    can: (_id: string | number, ability: string) => ability === 'delete' && rowDeleteAllowed,
+    can: (_id: string | number, ability: string) => (ability === 'delete' ? rowDeleteAllowed : rowUpdateAllowed),
     invalidate: vi.fn(),
   }),
 }));
@@ -184,6 +185,7 @@ function mountPublishingPage(testCase: CollectionCase, view = 'rows') {
           <section data-testid="row"><slot name="row" :item="item" :view="view" :actions="rowActions(item)" /></section>
           <section data-testid="cell"><slot name="cell" :item="item" :column="statusColumn" /></section>
           <section data-testid="preview"><slot name="preview" :item="item" :actions="rowActions(item)" /></section>
+          <section data-testid="bulk"><slot name="bulk-actions" :selected="[item]" :clear="() => {}" /></section>
         </div>`,
       },
       CollectionRow: { name: 'CollectionRow', props: ['actions'], template: '<article><slot name="lead" /><slot /></article>' },
@@ -195,6 +197,7 @@ function mountPublishingPage(testCase: CollectionCase, view = 'rows') {
       PagePreview: preview,
       CalendarEventPreview: preview,
       CollectionConfirmAction: true,
+      CollectionPublishActions: true,
       ConfirmDialog: true,
     } },
   });
@@ -227,6 +230,28 @@ describe.each(publishingCases)('$prefix publishing placement', (testCase) => {
       wrapper.unmount();
     });
   }
+});
+
+describe.each(publishingCases.filter(testCase => testCase.rowAbilities))('$prefix publishing abilities', (testCase) => {
+  afterEach(() => {
+    rowDeleteAllowed = false;
+    rowUpdateAllowed = true;
+  });
+
+  it('gates the status menu and bulk publishing on update and bulk delete on delete, not create', () => {
+    rowUpdateAllowed = false;
+    rowDeleteAllowed = true;
+    const wrapper = mountPublishingPage(testCase, 'table');
+    expect(wrapper.get('[data-testid="cell"]').findComponent({ name: 'CollectionStatusMenu' }).props('editable')).toBe(false);
+    expect(wrapper.get('[data-testid="bulk"]').findComponent({ name: 'CollectionPublishActions' }).props()).toMatchObject({ canPublish: false, canDraft: false, canDelete: true });
+    wrapper.unmount();
+  });
+
+  it('hides bulk delete when the row cannot be deleted', () => {
+    const wrapper = mountPublishingPage(testCase, 'table');
+    expect(wrapper.get('[data-testid="bulk"]').findComponent({ name: 'CollectionPublishActions' }).props()).toMatchObject({ canPublish: true, canDelete: false });
+    wrapper.unmount();
+  });
 });
 
 it('marks stopped event types before the name and mutes them without a duplicate status column', () => {

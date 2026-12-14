@@ -29,13 +29,23 @@ export function useRowAbilities(type: RowAbilityType, visibleIds: () => RowId[])
         const batchVersions = ids.map(id => versions.get(id) ?? 0);
         ids.forEach((id, index) => attempted.set(id, batchVersions[index]));
         url.value = route('api.v1.admin.recordAbilities', { type, ids });
+        let failed = false;
         try {
           await api.execute();
         }
         catch {
-          continue;
+          failed = true;
         }
-        if (disposed || !api.isSuccess.value || !api.data.value) continue;
+        if (disposed) break;
+        if (failed || !api.isSuccess.value || !api.data.value) {
+          // Unmark the batch so the next refresh or visible-row change retries it, without a tight retry loop here.
+          ids.forEach((id, index) => {
+            if (attempted.get(id) === batchVersions[index]) {
+              attempted.delete(id);
+            }
+          });
+          break;
+        }
         ids.forEach((id, index) => {
           if ((versions.get(id) ?? 0) === batchVersions[index]) {
             cache.set(id, api.data.value?.[id] ?? { update: false, delete: false });
