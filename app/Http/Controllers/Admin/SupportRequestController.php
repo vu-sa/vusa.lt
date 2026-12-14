@@ -102,12 +102,12 @@ class SupportRequestController extends AdminController
             // Only support managers may assign, and they already reach every tenant.
             'assignees' => $canAssign ? User::query()->orderBy('name')->get(['id', 'name', 'profile_photo_path']) : [],
             'permissions' => [
-                'can_update' => $user?->can('update', $supportRequest) ?? false,
-                'can_update_status' => $user?->can('updateStatus', $supportRequest) ?? false,
+                'can_update' => $user->can('update', $supportRequest),
+                'can_update_status' => $user->can('updateStatus', $supportRequest),
                 'can_assign' => $canAssign,
-                'can_manage_involved' => $user?->can('assign', $supportRequest) ?? false,
-                'can_delete' => $user?->can('delete', $supportRequest) ?? false,
-                'can_restore' => $user?->can('restore', $supportRequest) ?? false,
+                'can_manage_involved' => $user->can('assign', $supportRequest),
+                'can_delete' => $user->can('delete', $supportRequest),
+                'can_restore' => $user->can('restore', $supportRequest),
             ],
             ...MySupportRequestController::formOptions($user, $supportRequest),
         ];

@@ -296,6 +296,7 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
             'institutions.types',
             'institutions.tenant',
             'agendaItems.votes',
+            'institutions.duties.users',
         ]);
     }
 
@@ -320,6 +321,7 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
             'institutions.types',
             'institutions.tenant',
             'agendaItems.votes',
+            'institutions.duties.users',
         ]);
 
         $tenantIds = $this->institutions
@@ -391,7 +393,7 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
             'is_recent' => $this->start_time->isAfter(now()->subMonths(6)),
 
             // Members on the meeting date only: `users` spans every term, so later holders would match old meetings.
-            'user_names' => GetInstitutionMembers::forMeeting($this)->pluck('name')->filter()->unique()->values()->all(),
+            'user_names' => $this->membersOnMeetingDate()->pluck('name')->filter()->unique()->values()->all(),
 
             'created_at' => $this->created_at->timestamp,
             'updated_at' => $this->updated_at->timestamp,
@@ -474,6 +476,29 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
         return $this->hadMemberMemo[$user->getKey().':'.$date] ??= self::dutiesHeldOn($user, $date)
             ->whereIn('duties.institution_id', $this->institutions()->select('institutions.id'))
             ->exists();
+    }
+
+    /**
+     * GetInstitutionMembers::forMeeting() over the eager-loaded duty holders, so a bulk reindex stays one query per relation.
+     *
+     * @return \Illuminate\Support\Collection<int, User>
+     */
+    private function membersOnMeetingDate(): \Illuminate\Support\Collection
+    {
+        $date = $this->start_time->toDateString();
+
+        return $this->institutions
+            ->flatMap(fn (Institution $institution) => $institution->duties)
+            ->flatMap(fn (Duty $duty) => $duty->users)
+            ->filter(function (User $user) use ($date): bool {
+                /** @var Dutiable $term */
+                $term = $user->pivot;
+
+                return $term->start_date->toDateString() <= $date
+                    && ($term->end_date === null || $term->end_date->toDateString() >= $date);
+            })
+            ->unique('id')
+            ->values();
     }
 
     /** @param  Collection<int, self>  $meetings */

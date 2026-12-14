@@ -46,8 +46,8 @@ class PublicContactPresenter
     public static function institutionRepresentatives(Institution $institution): array
     {
         $representatives = [];
+        /** @var Duty $duty */
         foreach ($institution->duties as $duty) {
-            /** @var Duty $duty */
             foreach ($duty->current_users as $user) {
                 $id = (string) $user->id;
                 if (isset($representatives[$id])) {

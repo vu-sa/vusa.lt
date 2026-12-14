@@ -210,6 +210,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/ContactPresentationService.php' => ["'duties" => 3],
     // Refreshes search documents for past and present holders and their duties.
     'app/Services/ContactSearchIndexSynchronizer.php' => ['->users' => 1, '->duties' => 1],
+    // Institution duty catalog; holders come from current_users.
+    'app/Services/Contacts/PublicContactPresenter.php' => ['->duties' => 1],
     // Duty record, list and search intentionally include duties the actor has held.
     'app/Services/DutyAccessService.php' => ['->tenants' => 1, "'tenants'" => 1, '->users' => 1, "'users'" => 1, '->duties' => 1, "'duties" => 5],
     // Siblings show current holders, and the assignment picker resolves quota eligibility for holders from every selectable period.
