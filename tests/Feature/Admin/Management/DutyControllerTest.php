@@ -181,7 +181,7 @@ describe('authorized access', function (): void {
         $large->assertJsonCount(10, $itemsPath)
             ->assertJsonPath($itemsPath.'.0.can_update', true)
             ->assertJsonPath($itemsPath.'.0.can_delete', true)
-            ->assertJsonPath($itemsPath.'.0.dutiables_count', fn ($count): bool => is_int($count))
+            ->assertJsonMissingPath($itemsPath.'.0.dutiables_count')
             ->assertJsonPath($itemsPath.'.0.current_users_count', fn ($count): bool => is_int($count))
             ->assertJsonPath($itemsPath.'.0.tenants.0.id', $this->tenant->id)
             ->assertJsonPath($itemsPath.'.0.tenants.0.laravel_through_key', $large->json($itemsPath.'.0.institution.id'))
@@ -220,8 +220,7 @@ describe('authorized access', function (): void {
         $items = collect($response->json('data.items'));
         expect($items->first()['id'])->toBe($occupied->id)
             ->and($items->firstWhere('id', $occupied->id)['current_users_count'])->toBe(2)
-            ->and($items->firstWhere('id', $pastOnly->id)['current_users_count'])->toBe(0)
-            ->and($items->firstWhere('id', $pastOnly->id)['dutiables_count'])->toBe(1);
+            ->and($items->firstWhere('id', $pastOnly->id)['current_users_count'])->toBe(0);
     });
 
     test('index rows link an institution only where the viewer may open it', function (): void {

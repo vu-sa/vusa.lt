@@ -28,6 +28,7 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
 
     /**
      * @param  \Illuminate\Database\Eloquent\Collection<int, User>|Collection<int, User>  $users
+     * @param  Collection<int, AgendaItem>|null  $agendaItems
      */
     public function findOrCreate(
         string $name,
@@ -35,15 +36,17 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
         \Illuminate\Database\Eloquent\Collection|Collection $users,
         ?string $dueDate = null,
         bool $skipDigest = false,
+        ?Collection $agendaItems = null,
     ): Task {
         $existingTask = $this->findExistingTask($meeting);
 
         if ($existingTask) {
-            return $this->syncTotalItems($existingTask, $meeting);
+            return $this->syncTotalItems($existingTask, $meeting, $agendaItems);
         }
 
-        $totalItems = $meeting->agendaItems()->count();
-        $completedItems = $this->countCompletedItems($meeting);
+        $agendaItems ??= $meeting->agendaItems()->with('votes')->get();
+        $totalItems = $agendaItems->count();
+        $completedItems = $this->countCompletedItems($meeting, $agendaItems);
 
         $description = $this->generateDescription($meeting, $users);
 
@@ -100,16 +103,23 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
         return implode(' ', $parts);
     }
 
-    public function updateProgressForMeeting(Meeting $meeting, ?User $completedBy = null, bool $skipDigest = false): bool
-    {
-        $task = $this->findExistingTask($meeting);
+    /** @param Collection<int, AgendaItem>|null $agendaItems */
+    public function updateProgressForMeeting(
+        Meeting $meeting,
+        ?User $completedBy = null,
+        bool $skipDigest = false,
+        ?Collection $agendaItems = null,
+        ?Task $task = null,
+    ): bool {
+        $task ??= $this->findExistingTask($meeting);
 
         if (! $task) {
             return false;
         }
 
-        $totalItems = $meeting->agendaItems()->count();
-        $completedItems = $this->countCompletedItems($meeting);
+        $agendaItems ??= $meeting->agendaItems()->with('votes')->get();
+        $totalItems = $agendaItems->count();
+        $completedItems = $this->countCompletedItems($meeting, $agendaItems);
 
         $metadata = $task->metadata ?? ['items_total' => 0, 'items_completed' => 0];
         $metadata['items_total'] = $totalItems;
@@ -137,11 +147,12 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
             ->first();
     }
 
-    protected function countCompletedItems(Meeting $meeting): int
+    /** @param Collection<int, AgendaItem> $agendaItems */
+    protected function countCompletedItems(Meeting $meeting, Collection $agendaItems): int
     {
         $requiresStudentPerspective = $meeting->requiresStudentPerspective();
 
-        return $meeting->agendaItems()->with('votes')->get()
+        return $agendaItems
             ->filter(fn (AgendaItem $item): bool => $this->completionService->itemIsComplete($item, $requiresStudentPerspective))
             ->count();
     }
@@ -168,7 +179,9 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
      */
     public function shouldReopenTask(Meeting $meeting): bool
     {
-        return $this->countCompletedItems($meeting) < $meeting->agendaItems()->count();
+        $agendaItems = $meeting->agendaItems()->with('votes')->get();
+
+        return $this->countCompletedItems($meeting, $agendaItems) < $agendaItems->count();
     }
 
     public function reopenIfNeeded(Meeting $meeting): void
@@ -195,10 +208,12 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
         });
     }
 
-    protected function syncTotalItems(Task $task, Meeting $meeting): Task
+    /** @param Collection<int, AgendaItem>|null $agendaItems */
+    protected function syncTotalItems(Task $task, Meeting $meeting, ?Collection $agendaItems = null): Task
     {
-        $totalItems = $meeting->agendaItems()->count();
-        $completedItems = $this->countCompletedItems($meeting);
+        $agendaItems ??= $meeting->agendaItems()->with('votes')->get();
+        $totalItems = $agendaItems->count();
+        $completedItems = $this->countCompletedItems($meeting, $agendaItems);
 
         $metadata = $task->metadata ?? ['items_total' => 0, 'items_completed' => 0];
         $metadata['items_total'] = $totalItems;

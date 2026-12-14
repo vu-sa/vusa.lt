@@ -122,10 +122,16 @@
     </template>
 
     <template #tasks>
-      <TaskManager
-        :tasks
-        @open-task-detail="openTaskDetail"
-      />
+      <Deferred data="tasks">
+        <template #fallback>
+          <CollectionSkeleton :rows="3" />
+        </template>
+        <TaskManager
+          v-if="tasks"
+          :tasks
+          @open-task-detail="openTaskDetail"
+        />
+      </Deferred>
     </template>
   </RecordPage>
 
@@ -227,7 +233,7 @@ const props = defineProps<{
     previous_duties: UserDuty[];
     has_password: boolean;
   };
-  tasks: Array<{
+  tasks?: Array<{
     id: string;
     name: string;
     description?: string | null;
@@ -451,9 +457,15 @@ const deletePasswordOpen = ref(false);
 
 const deleteUser = () => router.delete(route('users.destroy', props.user.id));
 
-const generatePassword = () => router.post(route('users.generatePassword', props.user.id), {}, { preserveState: true, preserveScroll: true });
+const passwordVisitOptions = {
+  preserveState: true,
+  preserveScroll: true,
+  except: ['tasks', 'activityRequests', 'assignment'],
+};
 
-const deletePassword = () => router.delete(route('users.deletePassword', props.user.id), { preserveState: true, preserveScroll: true });
+const generatePassword = () => router.post(route('users.generatePassword', props.user.id), {}, passwordVisitOptions);
+
+const deletePassword = () => router.delete(route('users.deletePassword', props.user.id), passwordVisitOptions);
 
 // The server flashes the generated password on the redirect back to this page.
 const generatedPassword = computed(() => (usePage().props.flash as { data?: string } | undefined)?.data ?? null);

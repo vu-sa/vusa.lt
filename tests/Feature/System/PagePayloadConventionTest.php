@@ -41,7 +41,6 @@ const PAGE_PAYLOAD_HOLDOUTS = [
     'EventTypeController@index',
     'FormController@create',
     'FormController@edit',
-    'FormController@show',
     'GoalController@create',
     'GoalController@edit',
     'GoalController@index',

@@ -14,6 +14,7 @@ use App\Models\ResourceCategory;
 use App\Models\User;
 use App\Services\ModelAuthorizer;
 use App\Services\ResourceCapacityCalculator;
+use App\ValueObjects\TimeRange;
 use Illuminate\Support\Collection;
 
 final class ReservationPresenter
@@ -165,15 +166,17 @@ final class ReservationPresenter
             ->select(['id', 'name', 'is_reservable', 'capacity', 'tenant_id'])
             ->get();
 
+        $timelines = ResourceCapacityCalculator::timelinesForResources(
+            $resources,
+            new TimeRange($dateTimeRange['start'], $dateTimeRange['end']),
+            $exceptReservations,
+            $exceptResources,
+        );
+
         $rows = [];
 
         foreach ($resources as $resource) {
-            $capacityAtDateTimeRange = $resource->getCapacityAtDateTimeRange(
-                $dateTimeRange['start'],
-                $dateTimeRange['end'],
-                $exceptReservations,
-                $exceptResources,
-            );
+            $capacityAtDateTimeRange = $timelines[$resource->id];
 
             $rows[] = [
                 'id' => (string) $resource->id,

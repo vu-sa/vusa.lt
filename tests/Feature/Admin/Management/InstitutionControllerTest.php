@@ -23,6 +23,7 @@ use App\Settings\MeetingSettings;
 use App\Support\MorphMap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Activitylog\Models\Activity;
 use Typesense\Client;
@@ -753,18 +754,23 @@ describe('authorized access', function (): void {
     });
 
     test('the page and the wizard create the same institution', function (string $routeName, int $status): void {
+        Storage::fake('spatieMediaLibrary');
+        $image = stageImage($this->admin, 'institution.jpg');
+        $logo = stageImage($this->admin, 'logo.png');
         $type = InstitutionType::factory()->create();
 
         asUser($this->admin)->postJson(route($routeName), [
             'name' => ['lt' => 'Bendra institucija', 'en' => 'Shared institution'],
             'tenant_id' => $this->tenant->id,
             'types' => [$type->id],
-            'image_media' => null,
-            'logo_media' => null,
+            'image_media' => ['id' => $image->id],
+            'logo_media' => ['id' => $logo->id],
         ])->assertStatus($status);
 
         $created = Institution::where('name->lt', 'Bendra institucija')->sole();
         expect($created->types()->pluck('institution_types.id')->all())->toBe([$type->id])
+            ->and($created->getFirstMedia('image')?->id)->toBe($image->id)
+            ->and($created->getFirstMedia('logo')?->id)->toBe($logo->id)
             ->and(Activity::query()->whereMorphedTo('subject', $created)->where('event', 'relation_updated')->where('properties->relation', 'types')->exists())->toBeTrue();
     })->with([
         'page' => ['institutions.store', 302],
