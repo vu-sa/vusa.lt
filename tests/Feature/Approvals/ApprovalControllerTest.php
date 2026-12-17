@@ -24,6 +24,8 @@ beforeEach(function (): void {
     $this->resource = Resource::factory()->create([
         'tenant_id' => $this->tenant->id,
         'resource_category_id' => $this->category->id,
+        'capacity' => 1,
+        'is_reservable' => true,
     ]);
 
     $this->reservation = Reservation::factory()->create([
@@ -205,6 +207,8 @@ describe('ApprovalController@bulkStore', function (): void {
         $otherResource = Resource::factory()->create([
             'tenant_id' => $otherTenant->id,
             'resource_category_id' => $this->category->id,
+            'capacity' => 1,
+            'is_reservable' => true,
         ]);
 
         // Same reservation as a managed item, so the manager may view it and only the approval check skips it.
@@ -314,6 +318,45 @@ describe('ApprovalController@backtrack', function (): void {
             ->and($this->reservationResource->approvals()->whereNotNull('reverted_at')->count())->toBe(3)
             ->and($this->reservationResource->approvals()->where('reversion_notes', 'Returned by mistake')->exists())->toBeTrue();
     });
+
+    test('restoring an early return reports lost capacity and still backtracks other items', function (bool $bulk): void {
+        $service = app(ApprovalService::class);
+        $returnApproval = $service->fastForward($this->reservationResource, $this->resourceManager)->last();
+        $returnedAt = $this->reservationResource->returned_at;
+
+        $replacement = Reservation::factory()->create();
+        $replacement->resources()->attach($this->resource->id, [
+            'quantity' => 1, 'state' => 'created',
+            'start_time' => $this->reservation->start_time, 'end_time' => $this->reservation->end_time,
+        ]);
+
+        $ids = [(string) $this->reservationResource->id];
+        if ($bulk) {
+            $other = Resource::factory()->for($this->tenant)->create(['capacity' => 1, 'is_reservable' => true]);
+            $otherItem = $this->reservation->bookingItems()->create([
+                'resource_id' => $other->id, 'quantity' => 1,
+                'start_time' => $this->reservation->start_time, 'end_time' => $this->reservation->end_time,
+            ]);
+            $service->fastForward($otherItem->refresh(), $this->resourceManager);
+            $ids[] = (string) $otherItem->id;
+        }
+
+        $response = asUser($this->resourceManager)->post(route('approvals.backtrack'), [
+            'approvable_type' => 'reservation_resource', 'approvable_ids' => $ids,
+        ])->assertRedirect();
+
+        $error = __('reservations.messages.backtrack_capacity', ['resource' => $this->resource->name]);
+        if ($bulk) {
+            $response->assertSessionHas('success')->assertSessionHas('toast_description', $error);
+            expect($otherItem->fresh()->state->getValue())->toBe('lent');
+        } else {
+            $response->assertSessionHas('error', $error);
+        }
+
+        expect($this->reservationResource->refresh()->state->getValue())->toBe('returned')
+            ->and($this->reservationResource->returned_at)->toEqual($returnedAt)
+            ->and($returnApproval->fresh()->reverted_at)->toBeNull();
+    })->with(['single selection' => false, 'bulk' => true]);
 
     test('user without resource management cannot undo an approval', function (bool $inertia): void {
         asUser($this->resourceManager)->post(route('approvals.store'), [

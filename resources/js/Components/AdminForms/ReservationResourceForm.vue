@@ -13,18 +13,12 @@
       <p v-for="(error, field) in reservationResourceForm.errors" :key="field" role="alert" class="text-sm text-destructive">
         {{ error }}
       </p>
-      <FormFieldWrapper
-        id="reservation-period"
-        :label="capitalize($t('entities.reservation.period'))"
+      <ReservationPeriodFields
+        :model-value="resourceDateTimeRange"
         required
-      >
-        <DateRangePicker
-          id="reservation-period"
-          v-model="dateRange"
-          :number-of-months="2"
-          @change="onDateChange"
-        />
-      </FormFieldWrapper>
+        @update:model-value="onPeriodChange"
+        @update:valid="periodValid = $event"
+      />
       <FormFieldWrapper
         id="resource-select"
         :label="capitalize($tChoice('entities.resource.model', 1))"
@@ -81,15 +75,13 @@
 import { ChevronDown } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { type InertiaForm, router, useForm } from '@inertiajs/vue3';
-import { computed, ref, watch, onMounted } from 'vue';
-import { CalendarDateTime, getLocalTimeZone, today, type DateValue } from '@internationalized/date';
-import type { DateRange } from 'reka-ui';
+import { computed, onMounted, ref } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { Badge } from '@/Components/ui/badge';
 import { Spinner } from '@/Components/ui/spinner';
 import { NumberField } from '@/Components/ui/number-field';
-import { DateRangePicker } from '@/Components/ui/date-picker';
+import ReservationPeriodFields, { type ReservationPeriod } from '@/Components/Reservations/ReservationPeriodFields.vue';
 import { capitalize } from '@/Utils/String';
 import { ResourceIcon } from '@/Components/icons';
 import { ResourceSelectDialog } from '@/Components/Pickers';
@@ -121,28 +113,7 @@ const reservationResourceForm = props.rememberKey
   ? useForm(props.rememberKey, props.reservationResourceForm)
   : useForm(props.reservationResourceForm);
 
-// Helper to convert timestamp to CalendarDateTime
-const timestampToCalendarDateTime = (timestamp: number): CalendarDateTime => {
-  const date = new Date(timestamp);
-  return new CalendarDateTime(
-    date.getFullYear(),
-    date.getMonth() + 1,
-    date.getDate(),
-    date.getHours(),
-    date.getMinutes(),
-  );
-};
-
-// Helper to convert CalendarDateTime to timestamp
-const calendarDateTimeToTimestamp = (dateValue: DateValue): number => {
-  return dateValue.toDate(getLocalTimeZone()).getTime();
-};
-
-// Date range for the picker
-const dateRange = ref<DateRange>({
-  start: timestampToCalendarDateTime(props.reservationResourceForm.start_time),
-  end: timestampToCalendarDateTime(props.reservationResourceForm.end_time),
-});
+const periodValid = ref(false);
 
 // Validation computed properties
 const quantityError = computed(() => {
@@ -158,7 +129,8 @@ const quantityError = computed(() => {
 
 const canSubmit = computed(() => {
   return (
-    reservationResourceForm.resource_id !== null
+    periodValid.value
+    && reservationResourceForm.resource_id !== null
     && reservationResourceForm.quantity >= 1
     && reservationResourceForm.quantity <= capacityMax.value
     && !quantityError.value
@@ -219,8 +191,8 @@ const isReservationResourceSameForUpdate = computed(() => {
 });
 
 const getAllResources = (startTime: number, endTime: number) => {
-  let exceptReservations: number[] = [];
-  let exceptResources: (number | null)[] = [];
+  let exceptReservations: string[] = [];
+  let exceptResources: (string | null)[] = [];
 
   if (isReservationResourceSameForUpdate.value) {
     exceptReservations = [props.reservationResourceForm.reservation_id];
@@ -251,18 +223,13 @@ onMounted(() => {
   );
 });
 
-const onDateChange = (value: DateRange) => {
-  if (!value.start || !value.end) return;
-
+const onPeriodChange = ({ start, end }: ReservationPeriod) => {
   spinning.value = true;
 
-  const startTime = calendarDateTimeToTimestamp(value.start);
-  const endTime = calendarDateTimeToTimestamp(value.end);
+  reservationResourceForm.start_time = start;
+  reservationResourceForm.end_time = end;
 
-  reservationResourceForm.start_time = startTime;
-  reservationResourceForm.end_time = endTime;
-
-  getAllResources(startTime, endTime);
+  getAllResources(start, end);
 
   if (props.reservationResourceFormRouteName === 'reservationResources.store') {
     reservationResourceForm.resource_id = null;

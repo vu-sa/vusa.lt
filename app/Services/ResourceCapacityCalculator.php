@@ -170,15 +170,45 @@ class ResourceCapacityCalculator
         );
     }
 
-    /** @param array<array-key, array{after: int}> $capacityTimeline */
+    /**
+     * @return array<int, int> Lowest capacity keyed by reservation item ID.
+     */
+    public static function lowestCapacitiesForItems(Reservation $reservation): array
+    {
+        $resources = $reservation->resources;
+        if ($resources->isEmpty()) {
+            return [];
+        }
+
+        $ranges = $resources->mapWithKeys(fn (Resource $resource): array => [
+            $resource->pivot->id => $resource->pivot->bookingPeriod($reservation),
+        ]);
+        $bounds = $ranges->map(fn (TimeRange $range): array => self::overlapBounds($range, includeTimelinePoints: true));
+
+        $resources->load(['active_reservations' => fn (BelongsToMany $query) => $query
+            ->wherePivot('start_time', '<=', $bounds->max(fn (array $bound): string => $bound[1]))
+            ->wherePivot('end_time', '>=', $bounds->min(fn (array $bound): string => $bound[0]))]);
+
+        return $resources->mapWithKeys(function (Resource $resource) use ($ranges, $bounds): array {
+            $id = $resource->pivot->id;
+            [$start, $end] = $bounds[$id];
+            $calculator = new self($resource);
+            $bookings = $resource->active_reservations->filter(fn (Reservation $booking): bool => $calculator->pivotOverlapsWindow($booking->pivot, $start, $end));
+
+            return [$id => $calculator->findLowestCapacity($calculator->buildTimeline($ranges[$id], $bookings, null))];
+        })->all();
+    }
+
+    /** @param array<array-key, array{before: int, after: int}> $capacityTimeline */
     public function findLowestCapacity(array $capacityTimeline): int
     {
         $lowestCapacity = $this->resource->capacity;
 
-        foreach ($capacityTimeline as $capacityPoint) {
-            if ($capacityPoint['after'] < $lowestCapacity) {
-                $lowestCapacity = $capacityPoint['after'];
-            }
+        // A booking occupies the range up to, but excluding, its end.
+        $end = count($capacityTimeline) > 1 ? array_key_last($capacityTimeline) : null;
+
+        foreach ($capacityTimeline as $time => $capacityPoint) {
+            $lowestCapacity = min($lowestCapacity, $capacityPoint[$time === $end ? 'before' : 'after']);
         }
 
         return $lowestCapacity;
@@ -222,7 +252,7 @@ class ResourceCapacityCalculator
     {
         $state = (string) $pivot->state;
 
-        if (! in_array($state, ['created', 'reserved', 'lent'], true)) {
+        if (! in_array($state, ReservationResource::CAPACITY_STATES, true)) {
             return false;
         }
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1898,
+  "total": 1892,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -48,7 +48,6 @@
     "resources/js/Components/AdminForms/FormForm.vue | TS2339 | Property 'id' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 6,
     "resources/js/Components/AdminForms/FormForm.vue | TS2339 | Property 'name' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 6,
     "resources/js/Components/AdminForms/FormForm.vue | TS2339 | Property 'publish_time' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 3,
-    "resources/js/Components/AdminForms/FormForm.vue | TS2339 | Property 'registrations_count' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 3,
     "resources/js/Components/AdminForms/FormForm.vue | TS2339 | Property 'tenant_id' does not exist on type 'FormDataErrors<FormDataType<unknown> & ValidateFormData<unknown>>'.": 1,
     "resources/js/Components/AdminForms/FormForm.vue | TS2339 | Property 'tenant_id' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 1,
     "resources/js/Components/AdminForms/FormForm.vue | TS2339 | Property 'updated_at' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 1,
@@ -175,10 +174,7 @@
     "resources/js/Components/AdminForms/QuickLinkForm.vue | TS2769 | No overload matches this call.": 1,
     "resources/js/Components/AdminForms/ReservationForm.vue | TS2339 | Property 'condition' does not exist on type 'FormDataErrors<{ name: string; description: string; start_time: number; end_time: number; resources: { id: string; quantity: number; }[]; }>'.": 2,
     "resources/js/Components/AdminForms/ReservationForm.vue | TS2345 | Argument of type '\"condition\"' is not assignable to parameter of type '\"description\" | \"name\" | \"start_time\" | \"end_time\" | \"resources\" | `resources.${number}` | `resources.${number}.id` | `resources.${number}.quantity`'.": 1,
-    "resources/js/Components/AdminForms/ReservationResourceForm.vue | TS2322 | Type 'string | null' is not assignable to type 'number | null'.": 1,
     "resources/js/Components/AdminForms/ReservationResourceForm.vue | TS2322 | Type 'string | null' is not assignable to type 'string | undefined'.": 1,
-    "resources/js/Components/AdminForms/ReservationResourceForm.vue | TS2322 | Type 'string' is not assignable to type 'number'.": 1,
-    "resources/js/Components/AdminForms/ReservationResourceForm.vue | TS2322 | Type '{ start: { readonly calendar: { identifier: CalendarIdentifier; fromJulianDay: (jd: number) => CalendarDate; toJulianDay: (date: AnyCalendarDate) => number; ... 13 more ...; isInverseEra?: ((date: AnyCalendarDate) => boolean) | undefined; }; ... 11 more ...; compare: (b: AnyCalendarDate) => number; } | { ...; } | { ...' is not assignable to type 'DateRange'.": 1,
     "resources/js/Components/AdminForms/ReservationResourceForm.vue | TS2339 | Property 'end_time' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 2,
     "resources/js/Components/AdminForms/ReservationResourceForm.vue | TS2339 | Property 'id' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 1,
     "resources/js/Components/AdminForms/ReservationResourceForm.vue | TS2339 | Property 'lowestCapacityAtDateTimeRange' does not exist on type 'Resource'.": 2,

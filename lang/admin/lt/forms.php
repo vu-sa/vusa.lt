@@ -344,6 +344,8 @@ return [
         'same_tenant_title' => 'Panašios pareigybės kitose šio padalinio institucijose:',
     ],
     'validation' => [
+        'answered_structure' => 'Ši forma turi registracijų. Išsaugok esamus laukus, jų tipus ir duomenų šaltinius, o neprivalomus laukus palik neprivalomus.',
+        'answered_choices' => 'Palik esamas pasirinkimų reikšmes. Gali keisti jų pavadinimus ir pridėti naujų pasirinkimų.',
         'agenda_item' => [
             'end_time_after' => 'Pabaigos laikas turi būti vėlesnis už pradžios laiką.',
             'titles_required' => 'Bent vienas darbotvarkės klausimas turi būti pridėtas.',

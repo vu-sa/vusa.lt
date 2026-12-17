@@ -65,8 +65,6 @@ class MemberRegistrationFormSeeder extends Seeder
         $tenantField->order = 3;
         $tenantField->use_model_options = true;
         $tenantField->option_source = FormOptionSource::Tenant;
-        $tenantField->options_model = Tenant::class;
-        $tenantField->options_model_field = 'fullname';
 
         $tenantField->form()->associate($form);
         $tenantField->save();

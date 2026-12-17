@@ -186,7 +186,7 @@ class FormController extends AdminController
         $canUpdate = $user->can('update', $form);
 
         return Inertia::render('Admin/Forms/ShowForm', [
-            'form' => $form,
+            'form' => FormPresenter::record($form),
             'registrationPanel' => Inertia::defer(fn () => FormPresenter::registrationPanel($form, $registrationQuery)),
             'exportUrl' => $canUpdate ? route('forms.export', $form->id) : null,
             'publicUrl' => $this->publicFormUrl($form),
@@ -224,7 +224,7 @@ class FormController extends AdminController
                 'form_fields' => $form->formFields()->orderBy('order')->get()
                     ->map(function ($field) {
                         /** @var FormField $field */
-                        return $field->toFullArray();
+                        return [...$field->toFullArray(), 'resolved_option_source' => $field->resolvedOptionSource()];
                     }),
                 'registrations_count' => $form->registrations()->count(),
             ],
@@ -252,11 +252,15 @@ class FormController extends AdminController
 
     private function saveFormAndFields(Form $form, UpdateFormRequest $request): void
     {
-        $submittedFields = collect($request->validated('form_fields', []));
+        $submittedFields = collect($request->validated('form_fields'));
         $submittedIds = $submittedFields->pluck('id')->reject(self::isNewFormFieldId(...))->map(fn (int|string $id): int => (int) $id);
         $existingFields = $form->formFields()->lockForUpdate()->get()->keyBy('id');
 
         abort_if($submittedIds->diff($existingFields->keys())->isNotEmpty(), 403, 'Form field does not belong to this form.');
+
+        if ($form->registrations()->lockForUpdate()->first(['id']) !== null) {
+            $request->validateAnsweredFields($existingFields, $submittedIds->unique()->count());
+        }
 
         $form->fill($request->safe()->only('name', 'description', 'path', 'publish_time'));
         $form->tenant()->associate($request->validated('tenant_id'));

@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\FormOptionSource;
 use App\Models\Form;
+use App\Models\FormField;
 use App\Models\InstitutionType;
 use App\Models\Tenant;
 use App\Settings\FormSettings;
@@ -20,6 +22,12 @@ beforeEach(function (): void {
 test('a settings manager can configure and deactivate both registration forms', function (): void {
     $memberForm = Form::factory()->published()->create(['tenant_id' => $this->tenant->id]);
     $repForm = Form::factory()->published()->create(['tenant_id' => $this->tenant->id]);
+    FormField::factory()->for($memberForm)->create([
+        'type' => 'enum', 'use_model_options' => true, 'option_source' => FormOptionSource::Tenant,
+    ]);
+    FormField::factory()->for($repForm)->create([
+        'type' => 'enum', 'use_model_options' => true, 'option_source' => FormOptionSource::Institution,
+    ]);
     $institutionType = InstitutionType::query()->firstOrFail();
 
     asUser($this->admin)->post(route('settings.forms.update'), [
@@ -47,6 +55,18 @@ test('a settings manager can configure and deactivate both registration forms', 
     expect($settings->member_registration_form_id)->toBeNull()
         ->and($settings->student_rep_registration_form_id)->toBeNull()
         ->and($settings->getStudentRepInstitutionTypeIds()->all())->toBeEmpty();
+});
+
+test('form settings reject forms without their respective scope fields', function (): void {
+    $form = Form::factory()->published()->for($this->tenant)->create();
+    FormField::factory()->for($form)->create([
+        'type' => 'enum', 'use_model_options' => false, 'option_source' => FormOptionSource::Tenant,
+    ]);
+
+    asUser($this->admin)->post(route('settings.forms.update'), [
+        'member_registration_form_id' => $form->id,
+        'student_rep_registration_form_id' => $form->id,
+    ])->assertSessionHasErrors(['member_registration_form_id', 'student_rep_registration_form_id']);
 });
 
 test('form settings reject soft-deleted or unknown forms', function (): void {

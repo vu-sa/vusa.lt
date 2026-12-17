@@ -3,6 +3,7 @@
 namespace App\Listeners;
 
 use App\Actions\Notifications\RecordNotificationDelivery;
+use App\Enums\FormOptionSource;
 use App\Enums\ResponsibilityPurpose;
 use App\Events\MemberRegistrationCreated;
 use App\Helpers\AddressivizeHelper;
@@ -35,8 +36,7 @@ class SendMemberRegistrationNotification implements ShouldQueue
     {
         $form = $event->registration->form;
 
-        // 2. Find if form has field with use_model_options == true and options_model Tenant
-        $tenantField = $form->formFields->first(fn ($field) => $field->use_model_options && $field->options_model === Tenant::class);
+        $tenantField = $form->optionSourceField(FormOptionSource::Tenant);
 
         if (! $tenantField) {
             report('Tenant field not found in member registration form!');

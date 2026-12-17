@@ -119,6 +119,7 @@ final class ReservationPresenter
     {
         $managedTenantIds = self::managedTenantIds($user, $authorizer);
         $participants = $reservation->users;
+        $lowestCapacities = ResourceCapacityCalculator::lowestCapacitiesForItems($reservation);
         $isParticipant = $participants->contains('id', $user->id);
 
         return [
@@ -140,7 +141,7 @@ final class ReservationPresenter
                 ->values()
                 ->all(),
             'resources' => $reservation->resources
-                ->map(fn (Resource $resource): array => self::recordResourceRow($reservation, $resource, $user, $managedTenantIds, $isParticipant))
+                ->map(fn (Resource $resource): array => self::recordResourceRow($resource, $user, $managedTenantIds, $isParticipant, $lowestCapacities[$resource->pivot->id]))
                 ->values()
                 ->all(),
         ];
@@ -323,15 +324,14 @@ final class ReservationPresenter
      * }
      */
     private static function recordResourceRow(
-        Reservation $reservation,
         Resource $resource,
         User $user,
         Collection $managedTenantIds,
         bool $isParticipant,
+        int $lowestCapacity,
     ): array {
         $pivot = $resource->pivot;
         $flags = self::pivotFlags($pivot, $resource, $managedTenantIds, $isParticipant);
-        $capacityAtRange = $resource->getCapacityAtDateTimeRange($reservation->start_time, $reservation->end_time);
 
         return [
             'id' => (string) $resource->id,
@@ -345,7 +345,7 @@ final class ReservationPresenter
                 'shortname' => (string) $resource->tenant->shortname,
             ],
             'managers' => ResourcePresenter::managers($resource),
-            'lowestCapacityAtDateTimeRange' => (int) $resource->lowestCapacityAtDateTimeRange($capacityAtRange),
+            'lowestCapacityAtDateTimeRange' => $lowestCapacity,
             // Per resource: `resources.update.padalinys` is tenant-scoped, so one flag would be wrong.
             'can_edit' => $user->can('update', $resource),
             'pivot' => [

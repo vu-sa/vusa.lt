@@ -77,6 +77,32 @@ test('contacts and requests use the purpose, while decisions still require permi
     expect(reservationReviewTask($this->item)->users->pluck('id')->all())->toContain($purposeOnly->id)->not->toContain($permissionOnly->id);
 });
 
+test('item edits reassign review tasks and deleting an item closes its review task', function (): void {
+    $this->sync->reconcile($this->reservation, false);
+    $task = reservationReviewTask($this->item);
+    expect($task->users->modelKeys())->toBe([$this->handler->id]);
+
+    $tenant = Tenant::factory()->create();
+    $newHandler = makeTenantUserWithRole('Išteklių administratorius', $tenant);
+    grantPurpose($newHandler->current_duties()->first(), ResponsibilityPurpose::ReservationHandling, $tenant);
+    $resource = Resource::factory()->for($tenant)->create(['is_reservable' => true]);
+
+    asUser($this->owner)->put(route('reservationResources.update', $this->item), [
+        'resource_id' => $resource->id,
+        'quantity' => 1,
+        'start_time' => $this->item->start_time->getTimestampMs(),
+        'end_time' => $this->item->end_time->getTimestampMs(),
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    expect($task->refresh()->users->modelKeys())->toBe([$newHandler->id])
+        ->and($task->name)->toContain($resource->name);
+
+    asUser($this->owner)->delete(route('reservationResources.destroy', $this->item))
+        ->assertRedirect()->assertSessionHas('info');
+
+    expect($task->fresh()->completed_at)->not->toBeNull();
+});
+
 test('a handover changes pending work but preserves the historical decision actor and completed task', function (): void {
     $completed = Task::factory()->create([
         'taskable_type' => $this->reservation->getMorphClass(), 'taskable_id' => $this->reservation->id,

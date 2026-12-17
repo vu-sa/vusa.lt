@@ -306,18 +306,11 @@ function fieldTypeLabel(type: string): string {
   return map[type] ?? type;
 }
 
-const resolveOptionSource = (formField: App.Entities.FormField): 'tenant' | 'institution' | null => {
-  if (!formField.use_model_options) return null;
-  if (formField.option_source === 'tenant' || formField.options_model === 'App\\Models\\Tenant') return 'tenant';
-  if (formField.option_source === 'institution' || formField.options_model === 'App\\Models\\Institution') return 'institution';
-  return null;
-};
-
 const getFieldOptions = (field: { key: string }): FieldOption[] | null => {
   const formField = props.form.form_fields.find(f => String(f.id) === field.key);
-  if (!formField || formField.type !== 'enum') return null;
+  if (!formField || !['enum', 'select'].includes(formField.type)) return null;
 
-  const optionSource = resolveOptionSource(formField);
+  const optionSource = formField.option_source;
 
   if (optionSource === 'tenant') {
     const tenants = usePage().props.tenants || [];
@@ -347,7 +340,6 @@ const getFieldOptions = (field: { key: string }): FieldOption[] | null => {
 
 const enumFields = computed(() => {
   return props.form.form_fields.filter((field) => {
-    if (field.type !== 'enum') return false;
     const options = getFieldOptions({ key: String(field.id) });
     return options && Array.isArray(options) && options.length > 0;
   });
@@ -399,14 +391,14 @@ const formatFieldValue = (field: { key?: string; id?: string | number; type?: st
     return value ? $t('Taip') : $t('Ne');
   }
 
-  if (field.type === 'enum') {
+  if (field.type === 'enum' || field.type === 'select') {
     const formField = field.id
       ? props.form.form_fields.find(f => String(f.id) === String(field.id))
       : props.form.form_fields.find(f => String(f.id) === field.key);
 
     if (!formField) return String(value);
 
-    const optionSource = resolveOptionSource(formField);
+    const optionSource = formField.option_source;
 
     if (optionSource === 'tenant') {
       const tenants = usePage().props.tenants || [];

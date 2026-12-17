@@ -29,12 +29,13 @@
         :placeholder="$t('Pasirink subtipą')" :placeholder-value="null" placeholder-selectable />
     </FormFieldWrapper>
 
-    <template v-if="model.type === 'enum'">
+    <template v-if="model.type === 'enum' || model.type === 'select'">
       <FormFieldWrapper v-if="!model.use_model_options" id="options" :label="$t('Reikšmės')">
         <DynamicListInput
           v-model="model.options"
           :create-item="onCreate"
           allow-empty
+          :can-remove="canRemoveChoice"
           :empty-text="$t('Nėra pridėtų reikšmių')"
           :add-first-text="$t('Pridėti pirmą reikšmę')"
           :add-text="$t('Pridėti reikšmę')"
@@ -42,7 +43,7 @@
           <template #item="{ item }">
             <div class="flex flex-row items-center gap-2">
               <FormFieldWrapper id="value" :label="$t('Reikšmė')" required>
-                <Input v-model="item.value" :disabled="hasRegistrations" :class="fieldSurfaceClass" />
+                <Input :model-value="item.value ?? undefined" :disabled="item.locked" @update:model-value="item.value = $event" :class="fieldSurfaceClass" />
               </FormFieldWrapper>
               <FormFieldWrapper id="label" :label="$t('Pavadinimas')" required>
                 <Input v-model="item.label[locale]" :class="fieldSurfaceClass" />
@@ -68,10 +69,11 @@
         <CollapsibleContent>
           <div class="space-y-4 border border-t-0 border-border bg-card p-4">
             <FormFieldWrapper id="use_model_options" :label="$t('Naudoti sistemos modelio reikšmes')">
-              <Checkbox id="use_model_options" :model-value="model.use_model_options" @update:model-value="model.use_model_options = $event === true" />
+              <Checkbox id="use_model_options" :model-value="model.use_model_options" :disabled="hasRegistrations" @update:model-value="model.use_model_options = $event === true" />
             </FormFieldWrapper>
             <FormFieldWrapper id="option_source" :label="$t('Duomenų šaltinis')">
-              <NativeSelect id="option_source" v-model="model.option_source" :options="fieldModels" :disabled="!model.use_model_options"
+              <NativeSelect id="option_source" :model-value="model.option_source ?? legacyOptionSource" :options="fieldModels"
+                :disabled="hasRegistrations || !model.use_model_options" @update:model-value="model.option_source = typeof $event === 'string' ? $event : null"
                 :placeholder="$t('Pasirink modelį')" :placeholder-value="null" placeholder-selectable />
             </FormFieldWrapper>
           </div>
@@ -80,7 +82,7 @@
     </template>
 
     <FormFieldWrapper id="is_required" :label="$t('Privalomas laukas')">
-      <Checkbox id="is_required" :model-value="model.is_required" @update:model-value="model.is_required = $event === true" />
+      <Checkbox id="is_required" :model-value="model.is_required" :disabled="hasRegistrations && !savedField?.is_required" @update:model-value="model.is_required = $event === true" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="default_value" :label="$t('Automatiškai įrašomas atsakymas')">
@@ -113,7 +115,8 @@ import FormFieldWrapper from './FormFieldWrapper.vue';
 
 const props = defineProps<{
   open: boolean;
-  formField: App.Entities.FormField | Record<string, unknown>;
+  formField: (App.Entities.FormField | Record<string, unknown>) & { resolved_option_source?: string | null };
+  savedField?: Record<string, unknown>;
   hasRegistrations?: boolean;
   fieldModels?: { value: string; label: string }[];
 }>();
@@ -124,6 +127,12 @@ const emit = defineEmits<{
 }>();
 
 interface Translation { lt: string; en: string }
+interface ChoiceDraft {
+  value: string | number | null;
+  label: Translation;
+  locked: boolean;
+}
+
 interface FieldDraft {
   type: string | null;
   subtype: string | null;
@@ -131,18 +140,39 @@ interface FieldDraft {
   description: Translation;
   default_value: Translation;
   placeholder: Translation;
-  options: Array<{ value: string; label: Translation }>;
+  options: ChoiceDraft[];
   is_required: boolean;
   use_model_options: boolean;
   option_source: string | null;
 }
 
 const blankTranslation = (): Translation => ({ lt: '', en: '' });
+/** Older fields may store a translation as null or a plain string; the switch needs both keys to bind to. */
 const translation = (value: unknown): Translation => typeof value === 'string'
   ? { lt: value, en: '' }
   : { ...blankTranslation(), ...(value as Partial<Translation> | null ?? {}) };
 
-/** Older fields may store a translation as null or a plain string; the switch needs both keys to bind to. */
+const choices = (field: Record<string, unknown> | undefined) => (
+  (field?.options as Array<string | number | null | { value: string | number | null; label: unknown }> | null) ?? []
+);
+const legacyOptionSource = computed(() => props.formField.resolved_option_source ?? null);
+const canRemoveChoice = (choice: ChoiceDraft) => !choice.locked;
+
+function draftChoices(field: Record<string, unknown>): ChoiceDraft[] {
+  const values = props.hasRegistrations ? choices(props.savedField).map(choice => typeof choice === 'object' ? choice?.value ?? null : choice) : [];
+  return choices(field).map((choice) => {
+    const value = typeof choice === 'object' ? choice?.value ?? null : choice;
+    const savedIndex = values.findIndex(saved => String(saved ?? '') === String(value ?? ''));
+    if (savedIndex !== -1) values.splice(savedIndex, 1);
+
+    return {
+      value,
+      label: translation(typeof choice === 'object' ? choice?.label : String(value)),
+      locked: savedIndex !== -1,
+    };
+  });
+}
+
 const toDraft = (field: Record<string, unknown>): FieldDraft => ({
   type: (field.type as string | null) ?? null,
   subtype: (field.subtype as string | null) ?? null,
@@ -150,7 +180,7 @@ const toDraft = (field: Record<string, unknown>): FieldDraft => ({
   description: translation(field.description),
   default_value: translation(field.default_value),
   placeholder: translation(field.placeholder),
-  options: ((field.options as Array<{ value: string; label: unknown }> | null) ?? []).map(option => ({ value: option.value, label: translation(option.label) })),
+  options: draftChoices(field),
   is_required: Boolean(field.is_required),
   use_model_options: Boolean(field.use_model_options),
   option_source: (field.option_source as string | null) ?? null,
@@ -177,7 +207,7 @@ const missingLocaleCounts = computed(() => missingTranslationCounts([
   model.description,
   model.default_value,
   model.placeholder,
-  ...(model.type === 'enum' ? model.options.map(option => option.label) : []),
+  ...(['enum', 'select'].includes(model.type ?? '') ? model.options.map(option => option.label) : []),
 ]));
 
 const options = [
@@ -202,6 +232,7 @@ const subtypeOptions = computed(() => {
 function onCreate() {
   return {
     value: '',
+    locked: false,
     label: { lt: '', en: '' },
   };
 }
@@ -209,6 +240,15 @@ function onCreate() {
 // The field's own keys (id, order, form_id…) travel back with the edited attributes.
 const handleSubmit = () => {
   model.defaults();
-  emit('submit', { ...source(), ...model.data() });
+  const { options, label, description, default_value, placeholder, ...attributes } = model.data();
+  emit('submit', {
+    ...source(),
+    ...attributes,
+    label: { ...label },
+    description: { ...description },
+    default_value: { ...default_value },
+    placeholder: { ...placeholder },
+    options: options.map(choice => ({ value: choice.value, label: { ...choice.label } })),
+  });
 };
 </script>

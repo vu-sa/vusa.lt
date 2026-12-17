@@ -309,6 +309,22 @@ describe('form creation with fields', function (): void {
             ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     });
 
+    test('shows the resolved source for both editor fields and legacy fields', function (): void {
+        $form = Form::factory()->for($this->tenant)->create();
+        FormField::factory()->for($form)->create([
+            'type' => 'enum', 'order' => 1, 'use_model_options' => true, 'option_source' => 'institution',
+            'options_model' => Tenant::class,
+        ]);
+        FormField::factory()->for($form)->create([
+            'type' => 'enum', 'order' => 2, 'use_model_options' => true, 'options_model' => Tenant::class,
+        ]);
+
+        asUserWithInertia($this->admin)->get(route('forms.show', $form))
+            ->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('form.form_fields.0.option_source', 'institution')
+            ->where('form.form_fields.1.option_source', 'tenant'));
+    });
+
     test('exports tenant full names and institution names instead of raw identifiers', function (): void {
         $form = Form::factory()->for($this->tenant)->create();
         $institution = Institution::factory()->for($this->tenant)->create([
@@ -493,6 +509,7 @@ describe('updating form fields', function (): void {
             'type' => 'string',
             'label' => ['lt' => 'Vardas', 'en' => 'Name'],
             'description' => ['lt' => 'Įrašyk vardą', 'en' => 'Enter your name'],
+            'is_required' => true,
         ]);
 
         $registration = Registration::factory()->for($form)->create();
@@ -524,8 +541,6 @@ describe('updating form fields', function (): void {
     test('rolls back the form save and field deletion when a field write fails', function (): void {
         $form = Form::factory()->for($this->tenant)->create()->refresh();
         $omittedField = FormField::factory()->for($form)->create();
-        $registration = Registration::factory()->for($form)->create();
-        $answer = FieldResponse::factory()->for($registration)->for($omittedField, 'formField')->create();
 
         FormField::creating(fn () => throw new RuntimeException('Field write failed.'));
         $this->withoutExceptionHandling();
@@ -539,8 +554,146 @@ describe('updating form fields', function (): void {
             ],
         ]))->toThrow(RuntimeException::class, 'Field write failed.')
             ->and($form->fresh()->getAttributes())->toEqual($form->getAttributes())
-            ->and($form->formFields()->pluck('id')->all())->toBe([$omittedField->id])
-            ->and($answer->fresh())->not->toBeNull();
+            ->and($form->formFields()->pluck('id')->all())->toBe([$omittedField->id]);
+    });
+
+    test('keeps answered fields and choice values intact', function (string $change, string $error): void {
+        $form = Form::factory()->for($this->tenant)->create();
+        $field = FormField::factory()->for($form)->create([
+            'type' => 'enum', 'is_required' => false, 'use_model_options' => false,
+            'options' => [['value' => 'original', 'label' => ['lt' => 'Pirmas', 'en' => 'First']]],
+        ]);
+        $answer = FieldResponse::factory()->for(Registration::factory()->for($form))
+            ->for($field, 'formField')->create(['response' => ['value' => 'original']]);
+
+        $payload = [
+            'name' => $form->getTranslations('name'),
+            'path' => $form->getTranslations('path'),
+            'tenant_id' => $this->tenant->id,
+            'form_fields' => [$field->toFullArray()],
+        ];
+        match ($change) {
+            'omit' => $payload = collect($payload)->except('form_fields')->all(),
+            'remove' => $payload['form_fields'] = [],
+            'add' => $payload['form_fields'][] = ['id' => 'new-extra', 'type' => 'string', 'label' => ['lt' => 'Naujas', 'en' => 'New']],
+            'type' => $payload['form_fields'][0]['type'] = 'number',
+            'subtype' => $payload['form_fields'][0]['subtype'] = 'email',
+            'model options' => $payload['form_fields'][0]['use_model_options'] = true,
+            'required' => $payload['form_fields'][0]['is_required'] = true,
+            'remove choice' => $payload['form_fields'][0]['options'] = [],
+            'edit value' => $payload['form_fields'][0]['options'][0]['value'] = 'different',
+        };
+
+        asUser($this->admin)->putJson(route('forms.update', $form), $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors($error);
+
+        expect($form->formFields()->pluck('id')->all())->toBe([$field->id])
+            ->and($answer->fresh()?->response)->toBe(['value' => 'original'])
+            ->and($field->fresh()->options)->toBe($field->options);
+    })->with([
+        'omitted fields' => ['omit', 'form_fields'],
+        'removed field' => ['remove', 'form_fields'],
+        'added field' => ['add', 'form_fields'],
+        'type' => ['type', 'form_fields.0.type'],
+        'subtype' => ['subtype', 'form_fields.0.subtype'],
+        'model options' => ['model options', 'form_fields.0.use_model_options'],
+        'required' => ['required', 'form_fields.0.is_required'],
+        'removed choice' => ['remove choice', 'form_fields.0.options'],
+        'changed choice value' => ['edit value', 'form_fields.0.options'],
+    ]);
+
+    test('normalizes answered choice values and still requires a match for each saved choice', function (bool $collapse): void {
+        $form = Form::factory()->for($this->tenant)->create();
+        $field = FormField::factory()->for($form)->create([
+            'type' => 'enum',
+            'subtype' => '',
+            'options' => [
+                ['value' => 1, 'label' => ['lt' => 'Pirmas', 'en' => 'First']],
+                ['value' => '1', 'label' => ['lt' => 'Antras', 'en' => 'Second']],
+                ['value' => '', 'label' => ['lt' => 'Tuščias', 'en' => 'Empty']],
+            ],
+        ]);
+        $answer = FieldResponse::factory()->for(Registration::factory()->for($form))
+            ->for($field, 'formField')->create(['response' => ['value' => 1]]);
+        $choices = $field->options;
+        $choices[0]['value'] = '1';
+        if ($collapse) {
+            array_shift($choices);
+        }
+
+        $response = asUser($this->admin)->putJson(route('forms.update', $form), [
+            'name' => $form->getTranslations('name'),
+            'path' => $form->getTranslations('path'),
+            'tenant_id' => $this->tenant->id,
+            'form_fields' => [array_replace($field->toFullArray(), ['options' => $choices])],
+        ]);
+
+        if ($collapse) {
+            $response->assertUnprocessable()->assertJsonValidationErrors('form_fields.0.options');
+            expect($field->fresh()->options)->toBe($field->options);
+        } else {
+            $response->assertRedirect()->assertSessionHasNoErrors();
+            expect($field->refresh()->subtype)->toBeNull()
+                ->and(array_column($field->options, 'value'))->toBe(['1', '1', null]);
+        }
+        expect($answer->fresh()->response)->toBe(['value' => 1]);
+    })->with(['round trip' => false, 'duplicate removed' => true]);
+
+    test('an answered legacy field can save its equivalent typed option source', function (string $source, bool $allowed): void {
+        $form = Form::factory()->for($this->tenant)->create();
+        $field = FormField::factory()->for($form)->create([
+            'type' => 'enum', 'use_model_options' => true, 'option_source' => null, 'options_model' => Tenant::class,
+        ]);
+        FieldResponse::factory()->for(Registration::factory()->for($form))->for($field, 'formField')
+            ->create(['response' => ['value' => $this->tenant->id]]);
+
+        $response = asUser($this->admin)->putJson(route('forms.update', $form), [
+            'name' => $form->getTranslations('name'),
+            'path' => $form->getTranslations('path'),
+            'tenant_id' => $this->tenant->id,
+            'form_fields' => [array_replace($field->toFullArray(), ['option_source' => $source])],
+        ]);
+
+        if ($allowed) {
+            $response->assertRedirect()->assertSessionHasNoErrors();
+        } else {
+            $response->assertUnprocessable()->assertJsonValidationErrors('form_fields.0.option_source');
+        }
+        expect($field->fresh()->option_source?->value)->toBe($allowed ? 'tenant' : null);
+    })->with(['same source' => ['tenant', true], 'different source' => ['institution', false]]);
+
+    test('accepts new choices, revised copy and a required field becoming optional after a registration', function (): void {
+        $form = Form::factory()->for($this->tenant)->create();
+        $field = FormField::factory()->for($form)->create([
+            'type' => 'enum', 'is_required' => true,
+            'options' => [['value' => 'original', 'label' => ['lt' => 'Pirmas', 'en' => 'First']]],
+        ]);
+        $answer = FieldResponse::factory()->for(Registration::factory()->for($form))
+            ->for($field, 'formField')->create(['response' => ['value' => 'original']]);
+        $choices = [
+            ['value' => 'new', 'label' => ['lt' => 'Naujas', 'en' => 'New']],
+            ['value' => 'original', 'label' => ['lt' => 'Pervadintas', 'en' => 'Renamed']],
+        ];
+
+        asUser($this->admin)->put(route('forms.update', $form), [
+            'name' => $form->getTranslations('name'),
+            'path' => $form->getTranslations('path'),
+            'tenant_id' => $this->tenant->id,
+            'form_fields' => [array_replace($field->toFullArray(), [
+                'options' => $choices,
+                'is_required' => false,
+                'label' => ['lt' => 'Naujas klausimas', 'en' => 'New question'],
+                'placeholder' => ['lt' => 'Pasirink', 'en' => 'Choose'],
+                'order' => 101,
+            ])],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        expect($field->refresh()->options)->toBe($choices)
+            ->and($field->is_required)->toBeFalse()
+            ->and($field->getTranslation('label', 'en'))->toBe('New question')
+            ->and($field->getTranslation('placeholder', 'en'))->toBe('Choose')
+            ->and($field->order)->toBe(101)
+            ->and($answer->fresh()->response)->toBe(['value' => 'original']);
     });
 
     test('reports an invalid form field ID as a validation error', function (): void {

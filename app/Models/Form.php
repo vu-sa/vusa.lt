@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Contracts\Commentable;
 use App\Contracts\GuardsForceDelete;
+use App\Enums\FormOptionSource;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasComments;
 use App\Models\Traits\HasTranslations;
@@ -94,6 +95,14 @@ class Form extends Model implements Commentable, GuardsForceDelete
     public function formFields(): HasMany
     {
         return $this->hasMany(FormField::class);
+    }
+
+    public function optionSourceField(FormOptionSource $source): ?FormField
+    {
+        return $this->loadMissing('formFields')->formFields
+            ->sortBy(['order', 'id'])
+            ->first(fn (FormField $field): bool => in_array($field->type, ['enum', 'select'], true)
+                && $field->resolvedOptionSource() === $source);
     }
 
     /**

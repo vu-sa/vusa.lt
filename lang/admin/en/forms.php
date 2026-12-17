@@ -341,6 +341,8 @@ return [
         'same_tenant_title' => 'Similar duties in other institutions of this unit:',
     ],
     'validation' => [
+        'answered_structure' => 'This form has registrations. Keep the existing fields, their types and option sources, and leave optional fields optional.',
+        'answered_choices' => 'Keep the existing choice values. You can rename choices and add new ones.',
         'agenda_item' => [
             'end_time_after' => 'The end time must be later than the start time.',
             'titles_required' => 'At least one agenda item must be added.',

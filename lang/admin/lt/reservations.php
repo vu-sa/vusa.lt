@@ -183,6 +183,7 @@ return [
         'backtrack_missing_approval' => 'Nerastas aktyvus patvirtinimas, kurį galima atšaukti.',
         'backtrack_failed' => 'Nepavyko atšaukti nė vieno rezervacijos veiksmo.',
         'backtracked' => '{1} Atšauktas :count rezervacijos veiksmas.|[2,9] Atšaukti :count rezervacijos veiksmai.|[10,*] Atšaukta :count rezervacijos veiksmų.',
+        'backtrack_capacity' => 'Nepavyko atšaukti ištekliaus „:resource“ grąžinimo. Šiai rezervacijai laisvo kiekio nebeužtenka.',
         'backtrack_skipped' => '{1} :count išteklius praleistas.|[2,9] :count ištekliai praleisti.|[10,*] :count išteklių praleista.',
     ],
     'show' => [

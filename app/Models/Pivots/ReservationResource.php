@@ -22,6 +22,7 @@ use App\States\ReservationResource\ReservationResourceState;
 use App\States\ReservationResource\Reserved;
 use App\States\ReservationResource\Returned;
 use App\Support\MorphMap;
+use App\ValueObjects\TimeRange;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -66,6 +67,8 @@ class ReservationResource extends Pivot implements Approvable
 {
     use HasApprovals, HasComments;
 
+    public const array CAPACITY_STATES = ['created', 'reserved', 'lent'];
+
     /**
      * Indicates if the IDs are auto-incrementing.
      * Required for Pivot models with custom id column.
@@ -87,6 +90,15 @@ class ReservationResource extends Pivot implements Approvable
             'end_time' => 'datetime',
             'returned_at' => 'datetime',
         ];
+    }
+
+    public function bookingPeriod(Reservation $reservation): TimeRange
+    {
+        if ($this->start_time !== null && $this->end_time !== null && $this->start_time->lt($this->end_time)) {
+            return new TimeRange($this->start_time, $this->end_time);
+        }
+
+        return new TimeRange($reservation->start_time, $reservation->end_time);
     }
 
     public function reservation(): BelongsTo

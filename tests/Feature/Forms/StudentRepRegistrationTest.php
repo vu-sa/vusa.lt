@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\FormOptionSource;
 use App\Events\StudentRepRegistrationCreated;
 use App\Listeners\SendStudentRepRegistrationNotification;
 use App\Mail\ConfirmStudentRepRegistration;
@@ -42,7 +43,7 @@ describe('StudentRepRegistrationCreated event dispatch', function (): void {
         $fields = $form->formFields;
         $nameField = $fields->firstWhere('subtype', 'name');
         $emailField = $fields->firstWhere('subtype', 'email');
-        $institutionField = $fields->first(fn ($f) => $f->use_model_options && $f->options_model === Institution::class);
+        $institutionField = $fields->first(fn ($f) => $f->resolvedOptionSource() === FormOptionSource::Institution);
 
         $response = asUser($this->user)->post(route('registrations.store', $form), [
             'data' => [
@@ -244,7 +245,7 @@ function createStudentRepForm(Tenant $tenant, Institution $institution): Form
         'is_required' => true,
         'order' => 3,
         'use_model_options' => true,
-        'options_model' => Institution::class,
+        'option_source' => FormOptionSource::Institution,
     ]);
 
     return $form->fresh(['formFields']);

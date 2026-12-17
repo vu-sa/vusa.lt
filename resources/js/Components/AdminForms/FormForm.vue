@@ -45,9 +45,9 @@
 
     <FormSection
       :title="$t('forms.sections.form_fields')"
-      :description="$t('forms.helpers.registrations_count', { count: form.registrations_count ?? 0 })"
+      :description="$t('forms.helpers.registrations_count', { count: String(registrationsCount) })"
     >
-      <div v-if="form.registrations_count > 0" class="mb-2">
+      <div v-if="hasRegistrations" class="mb-2">
         <Link :href="route('forms.show', form.id)" class="text-xs font-medium text-primary underline underline-offset-2">
           {{ $t('forms.helpers.view_registrations') }}
         </Link>
@@ -245,6 +245,7 @@
       :field-models="fieldModelOptions"
       :has-registrations
       :form-field="selectedFormField"
+      :saved-field="savedFormField"
       @submit="handleFormFieldSubmitted"
     />
   </FormPage>
@@ -330,10 +331,14 @@ const form = useForm({
   form_fields: (props.form.form_fields ?? []) as FormFieldItem[],
 });
 
+const savedFormField = computed(() => (props.form.form_fields as FormFieldItem[] | undefined)
+  ?.find(field => field.id === selectedFormField.value.id));
+
 const isEditing = computed(() => Boolean(form.id));
 const formTitle = computed(() => form.name?.lt || form.name?.en || '');
 
-const hasRegistrations = computed(() => (Number(form?.registrations_count) || 0) > 0);
+const registrationsCount = computed(() => Number(props.form.registrations_count) || 0);
+const hasRegistrations = computed(() => registrationsCount.value > 0);
 
 const fieldIds = {
   'name.lt': 'form-name',

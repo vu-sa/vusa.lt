@@ -183,6 +183,7 @@ return [
         'backtrack_missing_approval' => 'No active approval was found to undo.',
         'backtrack_failed' => 'No reservation actions could be undone.',
         'backtracked' => '{1} :count reservation action was undone.|[2,*] :count reservation actions were undone.',
+        'backtrack_capacity' => 'Could not undo the return of :resource. There is no longer enough capacity for this booking.',
         'backtrack_skipped' => '{1} :count resource was skipped.|[2,*] :count resources were skipped.',
     ],
     'show' => [
