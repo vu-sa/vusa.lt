@@ -87,6 +87,7 @@ phpmd_files=()
 js_files=()
 pest_files=()
 needs_types=false
+needs_phpstan=false
 needs_pest=false
 needs_full_pest=false
 needs_full_vitest=false
@@ -106,6 +107,7 @@ while IFS= read -r -d '' file; do
     case $file in
         *.php)
             needs_pest=true
+            needs_phpstan=true
             if [ "$exists" = false ]; then
                 needs_full_pest=true
             else
@@ -120,6 +122,9 @@ while IFS= read -r -d '' file; do
             fi
             ;;
         composer.json|composer.lock|phpunit.xml|phpunit.xml.dist|lang/*|routes/*) needs_pest=true ;;
+    esac
+    case $file in
+        phpstan.neon|phpstan.neon.dist|composer.lock) needs_phpstan=true ;;
     esac
     case $file in
         AGENTS.md|GEMINI.md|CLAUDE.md|*/CLAUDE.md|.ai/*|docs/*)
@@ -190,6 +195,12 @@ if [ "${#phpmd_files[@]}" -gt 0 ]; then
     run_step --advisory 'PHPMD (advisory)' run_tool vendor/bin/phpmd analyze --no-progress -- "${phpmd_files[@]}"
 else
     skip_step 'PHPMD (advisory)'
+fi
+# The whole project, as CI runs it: a changed signature breaks callers in files the branch never touched.
+if [ "$needs_phpstan" = true ]; then
+    run_step PHPStan run_tool vendor/bin/phpstan analyse --no-progress --memory-limit=2G
+else
+    skip_step PHPStan
 fi
 
 if [ "${#js_files[@]}" -gt 0 ]; then
