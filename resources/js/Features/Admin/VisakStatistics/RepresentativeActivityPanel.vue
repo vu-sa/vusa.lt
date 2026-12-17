@@ -39,7 +39,7 @@ import { computed, toRef } from 'vue';
 
 import RepresentativeShareBar from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
 
-import StatisticsPanel from './StatisticsPanel.vue';
+import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
 import VerticalColumnChart from './VerticalColumnChart.vue';
 import type { StatisticsOverview } from './types';
 import { usePeopleStatisticsCharts } from './useStatisticsCharts';

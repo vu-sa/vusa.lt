@@ -60,7 +60,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 
 import { chartTones } from './chartTones';
-import type { InstitutionRep, TooltipEntry } from './types';
+import type { ChartPerson, TooltipEntry } from './types';
 
 const MAX_TOOLTIP_REPS = 5;
 
@@ -71,7 +71,7 @@ const props = withDefaults(defineProps<{
   title: string;
   subtitle?: string;
   entries?: TooltipEntry[];
-  representatives?: InstitutionRep[];
+  representatives?: ChartPerson[];
   note?: string;
 }>(), {
   subtitle: undefined,

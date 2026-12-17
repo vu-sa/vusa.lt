@@ -40,8 +40,8 @@ import { Clock } from '@lucide/vue';
 import { toRef } from 'vue';
 
 import LollipopRateChart from './LollipopRateChart.vue';
-import StatisticsModeSwitch from './StatisticsModeSwitch.vue';
-import StatisticsPanel from './StatisticsPanel.vue';
+import StatisticsModeSwitch from '@/Components/Statistics/StatisticsModeSwitch.vue';
+import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
 import VerticalColumnChart from './VerticalColumnChart.vue';
 import type { StatisticsMeetings } from './types';
 import { useMeetingStatisticsCharts, type QualityMode } from './useStatisticsCharts';

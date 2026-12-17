@@ -16,7 +16,7 @@ import InstitutionUnitChart from '@/Features/Admin/VisakStatistics/InstitutionUn
 import LollipopRateChart from '@/Features/Admin/VisakStatistics/LollipopRateChart.vue';
 import SegmentedBarChart from '@/Features/Admin/VisakStatistics/SegmentedBarChart.vue';
 import StatisticsFilterBar from '@/Features/Admin/VisakStatistics/StatisticsFilterBar.vue';
-import StatisticsPanel from '@/Features/Admin/VisakStatistics/StatisticsPanel.vue';
+import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
 import StatisticsLoadState from '@/Features/Admin/VisakStatistics/StatisticsLoadState.vue';
 import TenantTypeGrid from '@/Features/Admin/VisakStatistics/TenantTypeGrid.vue';
 import type { StatisticsCell, StatisticsInstitution, StatisticsCoverage, StatisticsMeetings, StatisticsOverview, StatisticsTenant } from '@/Features/Admin/VisakStatistics/types';

@@ -69,8 +69,8 @@ import { computed, nextTick, reactive, ref } from 'vue';
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
 
 import InstitutionUnitChart, { type UnitChartRow } from './InstitutionUnitChart.vue';
-import StatisticsModeSwitch from './StatisticsModeSwitch.vue';
-import StatisticsPanel from './StatisticsPanel.vue';
+import StatisticsModeSwitch from '@/Components/Statistics/StatisticsModeSwitch.vue';
+import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
 import { institutionsOf, splitColumns, unrepresentedCount, type StatisticsColumn } from './statisticsLayout';
 import TenantTypeGrid from './TenantTypeGrid.vue';
 import type { GridColorMode, GridViewMode, StatisticsCoverage, StatisticsType } from './types';

@@ -41,8 +41,8 @@ import { computed, ref, watch } from 'vue';
 
 import InstitutionStatusTrendChart from './InstitutionStatusTrendChart.vue';
 import StatisticsLoadState from './StatisticsLoadState.vue';
-import StatisticsModeSwitch from './StatisticsModeSwitch.vue';
-import StatisticsPanel from './StatisticsPanel.vue';
+import StatisticsModeSwitch from '@/Components/Statistics/StatisticsModeSwitch.vue';
+import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
 import { useTenantStatusHistory } from './useTenantStatusHistory';
 
 const props = defineProps<{
