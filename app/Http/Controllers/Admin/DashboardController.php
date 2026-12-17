@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\ActivityRequests\GetUserActivityRequests;
 use App\Actions\GetFollowedInstitutions;
+use App\Actions\GetInstitutionIdsUserServes;
 use App\Actions\GetRecentlyEditedRecords;
 use App\Actions\GetUpcomingMeetingsForUser;
 use App\Http\Controllers\AdminController;
@@ -59,10 +60,6 @@ class DashboardController extends AdminController
             ->map(fn (Institution $institution) => $institution->imageData('image'))
             ->first(fn ($image) => $image !== null));
 
-        $currentInstitutionIds = fn () => once(fn () => $user()->relationLoaded('current_duties')
-            ? $user()->current_duties->pluck('institution_id')->filter()->unique()
-            : $user()->current_duties()->pluck('duties.institution_id')->filter()->unique());
-
         $taskStats = fn () => once(function () use ($user) {
             $counts = Task::openTaskCountsFor($user());
 
@@ -82,7 +79,7 @@ class DashboardController extends AdminController
 
         $institutionsNeedingAttention = Inertia::defer(
             fn () => $this->institutionsNeedingAttention(
-                $currentInstitutionIds()
+                collect(GetInstitutionIdsUserServes::execute($user()))
             ),
             $secondary,
         );
@@ -157,6 +154,7 @@ class DashboardController extends AdminController
                 'id' => $task->id,
                 'name' => $task->name,
                 'due_date' => $task->due_date?->toISOString(),
+                'has_timed_deadline' => $task->hasTimedDeadline(),
                 'is_overdue' => $task->isOverdue(),
                 'taskable_type' => $task->taskable_type ?? '',
                 'taskable_id' => $task->taskable_id,
@@ -198,7 +196,7 @@ class DashboardController extends AdminController
     /**
      * Institutions whose meeting cadence needs a nudge.
      *
-     * @param  Collection<int, int|string>  $userInstitutionIds
+     * @param  Collection<int, string>  $userInstitutionIds
      * @return array<int, array<string, mixed>>
      */
     private function institutionsNeedingAttention(Collection $userInstitutionIds): array

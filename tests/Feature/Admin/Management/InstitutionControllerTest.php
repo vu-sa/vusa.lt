@@ -552,7 +552,7 @@ describe('authorized access', function (): void {
                     ->has('duties', 1)
                     ->where('duties.0.id', $duty->id)
                     ->where('duties.0.current_users.0.id', $member->id)
-                    ->has('tasks', 1)
+                    ->has('tasks', 2)
                     ->has('problems', 1)
                     ->where('problems.0.id', $problem->id)
                     ->has('relatedInstitutions', 1)
@@ -562,10 +562,18 @@ describe('authorized access', function (): void {
                     ->where('duties.0.name', $dutyName)
                     ->where('duties.0.description', '')
                     ->whereType('duties.0.current_users.0.pivot.start_date', 'string')
-                    ->where('tasks.0.id', $task->id)
-                    ->where('tasks.0.users.0.profile_photo_path', null)
-                    ->whereType('tasks.0.can_update', 'boolean')
-                    ->whereType('tasks.0.taskable.name', 'string')
+                    ->where('tasks', function ($tasks) use ($task, $meeting): bool {
+                        $contractTask = collect($tasks)->firstWhere('name', 'Contract task');
+
+                        expect(collect($tasks)->firstWhere('taskable_id', $meeting->id))->not->toBeNull()
+                            ->and($contractTask)->not->toBeNull()
+                            ->and($contractTask['id'])->toBe($task->id)
+                            ->and($contractTask['users'][0]['profile_photo_path'])->toBeNull()
+                            ->and($contractTask['can_update'])->toBeBool()
+                            ->and($contractTask['taskable']['name'])->toBeString();
+
+                        return true;
+                    })
                     ->where('problems.0.responsible_user', null)
                     ->whereType('problems.0.status', 'string')
                     ->where('relatedInstitutions.0.kind', 'related')

@@ -32,7 +32,7 @@ import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import { StatusBadge } from '@/Components/Patterns';
-import { meetingAlignmentStatuses, meetingCompletionStatuses, statusFor, statusRoleParts, type StatusPresentation } from '@/Constants/statusIcons';
+import { agendaItemStatuses, meetingAlignmentStatuses, meetingCompletionStatuses, statusFor, statusRoleParts, type StatusPresentation } from '@/Constants/statusIcons';
 import type { MeetingSearchResult } from '@/Search/core/types';
 
 /**
@@ -68,10 +68,14 @@ const completion = computed(() => {
 const completionTone = computed(() => (completion.value?.role === 'success' ? 'text-muted-foreground' : completion.value ? statusRoleParts[completion.value.role].text : ''));
 
 const tag = computed<StatusPresentation | null>(() => {
+  const mixed = Boolean(props.outcome.outcome_mixed);
   if (props.show === 'alignment') {
-    return alignmentStatus.value;
+    return mixed && !compared.value && alignmentStatus.value ? agendaItemStatuses.mixed : alignmentStatus.value;
   }
-  if ((props.show !== 'summary' && props.show !== 'votes') || !alignmentStatus.value) {
+  if (props.show === 'votes' && mixed && !compared.value) {
+    return agendaItemStatuses.mixed;
+  }
+  if ((props.show !== 'summary' && props.show !== 'votes') || !alignmentStatus.value || !compared.value) {
     return null;
   }
 
@@ -81,10 +85,10 @@ const tag = computed<StatusPresentation | null>(() => {
   };
 });
 
-const decisions = computed(() => (props.outcome.outcome_positive ?? 0) + (props.outcome.outcome_negative ?? 0) + (props.outcome.outcome_neutral ?? 0));
+const decisions = computed(() => (props.outcome.outcome_positive ?? 0) + (props.outcome.outcome_negative ?? 0) + (props.outcome.outcome_neutral ?? 0) + (props.outcome.outcome_mixed ?? 0));
 
 // A body with no student position has no tag, so its votes need naming here.
-const votesLead = computed(() => (props.show === 'summary' && decisions.value > 0
+const votesLead = computed(() => (props.show === 'summary' && !tag.value && decisions.value > 0
   ? `${decisions.value} ${$tChoice('meetings.outcome.votes', decisions.value)}`
   : null));
 
@@ -109,6 +113,7 @@ const parts = computed(() => {
     { label: $t('meetings.outcome.positive'), count: outcome.outcome_positive, tone: statusRoleParts.success.text },
     { label: $t('meetings.outcome.negative'), count: outcome.outcome_negative, tone: statusRoleParts.danger.text },
     { label: $t('meetings.outcome.neutral'), count: outcome.outcome_neutral },
+    { label: $t(agendaItemStatuses.mixed.label), count: outcome.outcome_mixed },
     { label: $tChoice('meetings.outcome.discussed', discussed), count: discussed },
     { label: $tChoice('meetings.outcome.deferred', deferred), count: deferred },
     ...(unknownIsSaid ? [] : [{ label: $t('meetings.outcome.unknown'), count: outcome.outcome_unknown }]),

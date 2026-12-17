@@ -24,7 +24,7 @@ class ResolveActivityRequestEligibility
     public function status(Institution $institution, ?CarbonInterface $tenureStart = null, ?CarbonInterface $at = null): InstitutionActivityStatusData
     {
         $moment = CarbonImmutable::instance($at ?? now());
-        $status = $this->statuses->resolve($institution, $moment);
+        $status = $this->statuses->resolve($institution, $at);
         if ($status->status !== InstitutionActivityStatus::NoActivity || $tenureStart === null) {
             return $status;
         }

@@ -92,9 +92,11 @@ final class BuildTaskIndexQuery
             return $query->latest('completed_at');
         }
 
+        [$overdue, $bindings] = Task::overdueCondition(now());
+
         return $query
             ->orderByRaw('completed_at IS NOT NULL')
-            ->orderByRaw('CASE WHEN due_date IS NOT NULL AND due_date < ? THEN 0 ELSE 1 END', [now()])
+            ->orderByRaw("CASE WHEN completed_at IS NULL AND {$overdue} THEN 0 ELSE 1 END", $bindings)
             ->orderByRaw('due_date IS NULL')
             ->orderBy('due_date')
             ->latest('created_at');
@@ -175,7 +177,7 @@ final class BuildTaskIndexQuery
      */
     private static function overdue(Builder $query): Builder
     {
-        return $query->whereNull('completed_at')->whereNotNull('due_date')->where('due_date', '<', now());
+        return $query->overdue();
     }
 
     /**

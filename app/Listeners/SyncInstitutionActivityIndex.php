@@ -3,9 +3,12 @@
 namespace App\Listeners;
 
 use App\Events\MeetingFullyCreated;
+use App\Events\SearchRelationChanged;
+use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\Meeting;
 use Illuminate\Events\Dispatcher;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Re-indexes an institution when a meeting or check-in changes its activity status, so the
@@ -21,6 +24,12 @@ class SyncInstitutionActivityIndex
                 $this->meetingChanged($meeting);
             }
         });
+        $events->listen(SearchRelationChanged::class, function (SearchRelationChanged $event): void {
+            if ($event->model instanceof Meeting && $event->relation === 'institutions') {
+                DB::afterCommit(fn () => Institution::query()->whereKey([...$event->attachedIds, ...$event->detachedIds])
+                    ->withSearchableRelations()->get()->searchable());
+            }
+        });
         $events->listen('eloquent.deleted: '.Meeting::class, fn (Meeting $meeting) => $this->meetingChanged($meeting));
         $events->listen('eloquent.restored: '.Meeting::class, fn (Meeting $meeting) => $this->meetingChanged($meeting));
 
@@ -30,11 +39,12 @@ class SyncInstitutionActivityIndex
 
     private function meetingChanged(Meeting $meeting): void
     {
-        $meeting->institutions()->get()->searchable();
+        DB::afterCommit(fn () => Institution::query()->whereIn('id', $meeting->institutions()->select('institutions.id'))
+            ->withSearchableRelations()->get()->searchable());
     }
 
     private function checkInChanged(InstitutionCheckIn $checkIn): void
     {
-        $checkIn->institution?->searchable();
+        DB::afterCommit(fn () => Institution::find($checkIn->institution_id)?->searchable());
     }
 }

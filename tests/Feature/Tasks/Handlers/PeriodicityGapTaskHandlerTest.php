@@ -9,6 +9,8 @@ use App\Models\Meeting;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Notifications\TaskAutoCompletedNotification;
+use App\Services\CheckInService;
 use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\PeriodicityGapTaskHandler;
@@ -58,6 +60,23 @@ describe('PeriodicityGapTaskHandler', function (): void {
             ->and($task->users)->toHaveCount(1)
             ->and($task->users->first()->id)->toBe($user->id)
             ->and($task->completed_at)->toBeNull();
+    });
+
+    test('completing a gap by checking in tells the other assignee only', function (): void {
+        $institution = Institution::factory()->for(Tenant::query()->firstOrFail())->create();
+        $duty = Duty::factory()->for($institution)->create();
+        grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+        [$actor, $other] = User::factory()->count(2)->create()->all();
+        foreach ([$actor, $other] as $user) {
+            $user->duties()->attach($duty, ['start_date' => today()->subMonth(), 'end_date' => null]);
+        }
+        $task = app(PeriodicityGapTaskHandler::class)->findOrCreate($institution, collect([$actor, $other]), today()->addWeek());
+
+        app(CheckInService::class)->create($actor, $institution, today()->subDay(), today());
+
+        expect($task->fresh()->completed_at)->not->toBeNull();
+        Notification::assertNotSentTo($actor, TaskAutoCompletedNotification::class);
+        Notification::assertSentToTimes($other, TaskAutoCompletedNotification::class, 1);
     });
 
     test('does not create duplicate periodicity gap task', function (): void {

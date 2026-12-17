@@ -7,6 +7,7 @@ use App\Models\Calendar;
 use App\Models\Duty;
 use App\Models\FileableFile;
 use App\Models\Institution;
+use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionLink;
 use App\Models\InstitutionSecretary;
 use App\Models\InstitutionType;
@@ -984,6 +985,28 @@ describe('editing a meeting', function (): void {
             ->assertSessionHasNoErrors();
 
         expect($this->meeting->fresh()->title)->toBe('2026 kovo 05 d. sprendimas el. paštu');
+    });
+
+    test('moving a meeting preserves calendar duration and trims check-ins at both institutions', function (): void {
+        $other = Institution::factory()->for($this->tenant)->create();
+        $this->meeting->attachAudited('institutions', $other->id);
+        $this->meeting->update(['end_time' => $this->meeting->start_time->copy()->addMinutes(75)]);
+        $event = Calendar::factory()->for($this->tenant)->create(['meeting_id' => $this->meeting->id]);
+        $start = now()->addDays(3)->setTime(16, 0);
+        $reports = collect([$this->institution, $other])->map(fn (Institution $institution) => InstitutionCheckIn::factory()->for($institution)->create([
+            'start_date' => $start->copy()->subDay(), 'end_date' => $start->copy()->addDay(),
+        ]));
+
+        asUser($this->admin)->patch(route('meetings.update', $this->meeting), ['start_time' => $start->toDateTimeString()])
+            ->assertSessionHasNoErrors();
+
+        expect($this->meeting->fresh()->end_time->toDateTimeString())->toBe($start->copy()->addMinutes(75)->toDateTimeString())
+            ->and($event->fresh()->date->toDateTimeString())->toBe($start->toDateTimeString())
+            ->and($event->fresh()->end_date->toDateTimeString())->toBe($start->copy()->addMinutes(75)->toDateTimeString());
+
+        foreach ($reports as $report) {
+            expect($report->fresh()->end_date->toDateString())->toBe($start->copy()->subDay()->toDateString());
+        }
     });
 
     test('a member at the time of the meeting edits it and its agenda items without a role', function (): void {

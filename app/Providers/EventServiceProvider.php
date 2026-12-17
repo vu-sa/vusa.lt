@@ -26,6 +26,7 @@ use App\Listeners\RefreshImageCacheAfterConversion;
 use App\Listeners\ReservationResource\HandleReservationResourceCreated;
 use App\Listeners\ReservationResource\HandleReservationResourceStateChanged;
 use App\Listeners\ResolveInstitutionActivityRequests;
+use App\Listeners\ResyncAgendaTasksForDutiable;
 use App\Listeners\SendMemberRegistrationNotification;
 use App\Listeners\SendStudentRepRegistrationNotification;
 use App\Listeners\SyncContactSearchIndexes;
@@ -100,6 +101,7 @@ class EventServiceProvider extends ServiceProvider
             HandleReservationResourceStateChanged::class,
         ],
         DutiableChanged::class => [
+            ResyncAgendaTasksForDutiable::class,
             QueueReservationReviewSync::class,
             HandleDutiableChange::class,
             SyncContactSearchIndexes::class,

@@ -2,9 +2,16 @@
 
 namespace App\Actions;
 
+use App\Actions\Cadences\ResolveCadenceForInstitution;
+use App\Enums\ResponsibilityPurpose;
+use App\Models\Cadence;
 use App\Models\Institution;
+use App\Models\InstitutionSecretary;
 use App\Models\Meeting;
+use App\Models\Pivots\Dutiable;
 use App\Models\User;
+use App\Support\MorphMap;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -24,13 +31,59 @@ class ResolveTaskAssignees
      */
     public static function forMeeting(Meeting $meeting): Collection
     {
-        $secretaries = GetInstitutionSecretaries::forMeeting($meeting);
+        return self::forMeetings(new EloquentCollection([$meeting]))[$meeting->id];
+    }
 
-        if ($secretaries->isNotEmpty()) {
-            return $secretaries;
+    /**
+     * @param  EloquentCollection<int, Meeting>  $meetings
+     * @return Collection<string, Collection<int, User>>
+     */
+    public static function forMeetings(EloquentCollection $meetings): Collection
+    {
+        $meetings->loadMissing('institutions');
+        $institutionIds = $meetings->toBase()
+            ->flatMap(fn (Meeting $meeting) => $meeting->institutions->map(fn (Institution $institution): string => $institution->id))
+            ->unique()->values();
+        $cadences = ResolveCadenceForInstitution::candidatesFor($institutionIds);
+        /** @var Collection<string, Collection<string, Collection<int, InstitutionSecretary>>> $nominations */
+        $nominations = InstitutionSecretary::query()->whereIn('institution_id', $institutionIds)
+            ->with('user')->get()->groupBy(['institution_id', 'cadence_id']);
+
+        /** @var Collection<string, Collection<int, User>> $rosters */
+        $rosters = $meetings->toBase()->mapWithKeys(function (Meeting $meeting) use ($cadences, $nominations): array {
+            $secretaries = $meeting->institutions->toBase()->flatMap(function (Institution $institution) use ($cadences, $nominations, $meeting): Collection {
+                $cadence = $cadences[$institution->id]->first(fn (Cadence $cadence) => $cadence->contains($meeting->start_time));
+
+                $assignments = $cadence === null ? null : $nominations->get($institution->id)?->get($cadence->id);
+
+                return $assignments?->map(fn (InstitutionSecretary $nomination) => $nomination->user) ?? collect();
+            })->whereInstanceOf(User::class);
+
+            return [$meeting->id => $secretaries->unique('id')->values()];
+        });
+
+        $unstaffed = $meetings->filter(fn (Meeting $meeting) => $rosters[$meeting->id]->isEmpty());
+        if ($unstaffed->isEmpty()) {
+            return $rosters;
         }
 
-        return collect($meeting->getRepresentativesActiveAt()->all());
+        $ids = $unstaffed->flatMap(fn (Meeting $meeting) => $meeting->institutions->modelKeys())->unique();
+        /** @var Collection<string, Collection<int, Dutiable>> $terms */
+        $terms = Dutiable::query()->where('dutiable_type', MorphMap::alias(User::class))
+            ->whereHas('duty', fn ($query) => $query->whereIn('institution_id', $ids)
+                ->holdingPurpose(ResponsibilityPurpose::StudentRepresentation))
+            ->overlapping($unstaffed->min('start_time')->toDateString(), $unstaffed->max('start_time')->toDateString())
+            ->with(['user', 'duty'])->get()->groupBy(fn (Dutiable $term) => $term->duty->institution_id);
+
+        foreach ($unstaffed as $meeting) {
+            $day = $meeting->start_time->toDateString();
+            $rosters[$meeting->id] = $meeting->institutions->toBase()->flatMap(fn (Institution $institution) => $terms->get($institution->id, collect())
+                ->filter(fn (Dutiable $term) => $term->start_date->toDateString() <= $day
+                    && ($term->end_date === null || $term->end_date->toDateString() >= $day))
+                ->map(fn (Dutiable $term) => $term->user))->whereInstanceOf(User::class)->unique('id')->values();
+        }
+
+        return $rosters;
     }
 
     /**

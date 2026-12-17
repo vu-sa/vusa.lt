@@ -6,12 +6,17 @@ use App\Models\Cadence;
 use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Task;
+use App\Models\User;
+use App\Services\MeetingCompletionService;
 use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\BaseTaskHandler;
 use App\Tasks\MeetingAgendaTaskRoster;
+use App\Tasks\Subscribers\MeetingTaskSubscriber;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Recompute who carries the still-open tasks of one institution term.
@@ -85,41 +90,82 @@ class ResyncTaskAssigneesForCadence
             + self::resyncPeriodicityGapTask($institution, $cadence);
     }
 
+    /** @param list<array{duty_id: string, start_date: string, end_date: ?string}> $windows */
+    public static function forRepresentativeTerms(Institution $institution, array $windows): void
+    {
+        self::refreshMeetingTasks($institution, function (Builder $query) use ($windows): void {
+            $query->where(function (Builder $periods) use ($windows): void {
+                foreach ($windows as $window) {
+                    $periods->orWhere(fn (Builder $period) => $period
+                        ->where('start_time', '>=', $window['start_date'])
+                        ->when($window['end_date'], fn (Builder $ends, string $end) => $ends->where('start_time', '<', Carbon::parse($end)->addDay())));
+                }
+            });
+        }, createMissingFrom: today()->subDays(90));
+    }
+
     private static function resyncMeetingTasks(Institution $institution, Carbon $from, Carbon $to): int
     {
-        $meetings = $institution->meetings()
-            ->whereBetween('start_time', [
-                $from->copy()->startOfDay(),
-                $to->copy()->endOfDay(),
-            ])
-            ->with('institutions')
-            ->get();
+        return self::refreshMeetingTasks($institution, fn (Builder $query) => $query->whereBetween('start_time', [
+            $from->copy()->startOfDay(),
+            $to->copy()->endOfDay(),
+        ]));
+    }
 
-        if ($meetings->isEmpty()) {
-            return 0;
+    private static function refreshMeetingTasks(Institution $institution, callable $within, ?Carbon $createMissingFrom = null): int
+    {
+        $query = Meeting::query()
+            ->whereHas('institutions', fn (Builder $institutions) => $institutions->whereKey($institution->id))
+            ->with(['institutions', 'tasks' => fn ($tasks) => $tasks->whereIn('action_type', Task::AGENDA_ACTION_TYPES)->with('users')]);
+        $within($query);
+
+        $openAgendaTasks = fn (Builder $tasks) => $tasks->whereIn('action_type', Task::AGENDA_ACTION_TYPES)->whereNull('completed_at');
+        if ($createMissingFrom !== null) {
+            $query->with(['agendaItems.votes', 'institutions.types'])
+                ->withExists(['tasks as has_cancelled_agenda_task' => fn ($tasks) => $tasks->cancelledAgenda()])
+                ->where(fn (Builder $meetings) => $meetings->whereHas('tasks', $openAgendaTasks)->orWhere('start_time', '>=', $createMissingFrom));
+        } else {
+            $query->whereHas('tasks', $openAgendaTasks);
         }
-
-        $tasks = Task::query()
-            ->where('taskable_type', MorphMap::alias(Meeting::class))
-            ->whereIn('taskable_id', $meetings->pluck('id'))
-            ->whereIn('action_type', [ActionType::AgendaCreation, ActionType::AgendaCompletion])
-            ->whereNull('completed_at')
-            ->get();
 
         $count = 0;
+        $query->chunkById(100, function ($meetings) use ($createMissingFrom, &$count): void {
+            $rosters = ResolveTaskAssignees::forMeetings($meetings);
+            foreach ($meetings as $meeting) {
+                $assignees = $rosters[$meeting->id];
+                $openTasks = $meeting->tasks->whereNull('completed_at');
+                foreach ($openTasks as $task) {
+                    MeetingAgendaTaskRoster::refresh($task, $meeting, keepExistingWhenEmpty: false, assignees: $assignees);
+                    $count++;
+                }
 
-        foreach ($tasks as $task) {
-            $meeting = $meetings->firstWhere('id', $task->taskable_id);
-
-            if ($meeting === null) {
-                continue;
+                if ($createMissingFrom !== null && $meeting->start_time->gte($createMissingFrom)
+                    && $openTasks->isEmpty() && $assignees->isNotEmpty() && ! $meeting->getAttribute('has_cancelled_agenda_task')
+                    && app(MeetingCompletionService::class)->calculate($meeting) !== 'complete') {
+                    self::createMissingAgendaTask($meeting, $assignees);
+                }
             }
-
-            MeetingAgendaTaskRoster::refresh($task, $meeting, keepExistingWhenEmpty: false);
-            $count++;
-        }
+        });
 
         return $count;
+    }
+
+    /** @param Collection<int, User> $assignees */
+    private static function createMissingAgendaTask(Meeting $meeting, Collection $assignees): void
+    {
+        DB::transaction(function () use ($meeting, $assignees): void {
+            if (Meeting::query()->whereKey($meeting->id)->lockForUpdate()->first(['id']) === null) {
+                return;
+            }
+
+            $action = $meeting->agendaItems->isEmpty() ? ActionType::AgendaCreation : ActionType::AgendaCompletion;
+            if ($meeting->tasks()->where('action_type', $action)->whereNull('completed_at')->exists()
+                || ($action === ActionType::AgendaCompletion && $meeting->tasks()->where('action_type', $action)->exists())) {
+                return;
+            }
+
+            app(MeetingTaskSubscriber::class)->createAgendaTask($meeting, $assignees);
+        });
     }
 
     /**

@@ -2,12 +2,18 @@
 
 namespace App\Tasks\Handlers;
 
+use App\Actions\ActivityRequests\ResolveActivityRequestEligibility;
+use App\Actions\ActivityRequests\ResolveActivityRequestRecipients;
+use App\Actions\ResolveTaskAssignees;
 use App\Enums\InstitutionActivityCampaign;
+use App\Enums\InstitutionActivityStatus;
 use App\Models\Institution;
 use App\Models\InstitutionActivityRequest;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\AcademicCalendarService;
 use App\Services\InstitutionActivityStatusService;
+use App\Services\RepStatisticsScope;
 use App\Support\MorphMap;
 use App\Tasks\DTOs\CreateTaskData;
 use App\Tasks\Enums\ActionType;
@@ -56,11 +62,67 @@ class PeriodicityGapTaskHandler extends BaseTaskHandler
         return $this->create($data);
     }
 
-    public function completeForInstitution(Institution $institution, ?string $reason = null): bool
+    public function reconcileAfterMeetingChange(Institution $institution, ?User $actor): void
+    {
+        $status = app(InstitutionActivityStatusService::class)->resolve($institution);
+        $task = $this->findExistingTask($institution);
+
+        if (! $status->status->requiresAction()) {
+            if ($task !== null) {
+                $this->completeForActivity($task, __('tasks.periodicity_gap.completed_meeting_created'), $actor);
+            }
+
+            return;
+        }
+
+        if (! RepStatisticsScope::counts($institution)) {
+            return;
+        }
+
+        if ($status->status === InstitutionActivityStatus::NoActivity) {
+            $roles = app(ResolveActivityRequestRecipients::class)->forInstitutions(collect([$institution->id]))[$institution->id];
+            $tenureStart = collect($roles['secretaries'] ?: $roles['representatives'])->min('held_since');
+            $status = app(ResolveActivityRequestEligibility::class)->status($institution, $tenureStart);
+        }
+
+        if (! in_array($status->status, [InstitutionActivityStatus::Overdue, InstitutionActivityStatus::Approaching], true)) {
+            return;
+        }
+
+        $users = ResolveTaskAssignees::forInstitution($institution);
+        if ($users->isEmpty()) {
+            return;
+        }
+
+        if ($task === null) {
+            $this->findOrCreate($institution, $users, $this->dueDateFor($status), $status);
+
+            return;
+        }
+
+        $this->syncUsers($task, $users);
+        $task->update(['metadata' => [
+            ...($task->metadata ?? []),
+            'periodicity_days' => $status->periodicityDays,
+            'activity_status' => $status->status->value,
+            'effective_days_since_activity' => $status->effectiveDaysSinceActivity,
+        ]]);
+    }
+
+    public function dueDateFor(InstitutionActivityStatusData $status): Carbon
+    {
+        $daysUntilOverdue = $status->status === InstitutionActivityStatus::Overdue
+            ? 0
+            : $status->periodicityDays - ($status->effectiveDaysSinceActivity ?? $status->periodicityDays) + 1;
+
+        return Carbon::instance(app(AcademicCalendarService::class)->addEffectiveDays(today(), max(0, $daysUntilOverdue) + 7));
+    }
+
+    public function completeForInstitution(Institution $institution, ?string $reason = null, ?User $completedBy = null): bool
     {
         $institution->unsetRelation('meetings')->unsetRelation('checkIns');
         $status = app(InstitutionActivityStatusService::class)->resolve($institution);
-        if ($status->toArray()['requires_action']) {
+        if ($status->status->requiresAction()) {
             return false;
         }
         $task = $this->findExistingTask($institution);
@@ -69,8 +131,25 @@ class PeriodicityGapTaskHandler extends BaseTaskHandler
             return false;
         }
 
-        $this->complete($task, $reason);
+        $this->completeForActivity($task, $reason, $completedBy);
 
+        return true;
+    }
+
+    private function completeForActivity(Task $task, ?string $reason, ?User $completedBy): void
+    {
+        $task->getConnection()->transaction(function () use ($task, $reason, $completedBy): void {
+            if (Task::query()->whereKey($task->id)->whereNull('completed_at')->lockForUpdate()->first(['id']) === null) {
+                return;
+            }
+
+            $this->complete($task, $reason, $completedBy);
+            $this->resolveCoveredQuestions($task);
+        });
+    }
+
+    private function resolveCoveredQuestions(Task $task): void
+    {
         // Questions stay open while the answer would still add something: an unreported part of the period
         // or, for records, an unfinished agenda or an unreported time after the last meeting.
         $open = InstitutionActivityRequest::query()->open()->where('task_id', $task->id)->with('institution')->get();
@@ -81,8 +160,6 @@ class PeriodicityGapTaskHandler extends BaseTaskHandler
             : $request->uncoveredPeriods() === []);
         InstitutionActivityRequest::query()->whereKey($closable->modelKeys())
             ->update(['resolved_at' => now(), 'resolution_source' => 'task_completed']);
-
-        return true;
     }
 
     /**

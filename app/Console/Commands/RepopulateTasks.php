@@ -14,7 +14,6 @@ use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
 use App\Models\Task;
 use App\Models\User;
-use App\Services\AcademicCalendarService;
 use App\Services\RepStatisticsScope;
 use App\States\ReservationResource\Lent;
 use App\States\ReservationResource\Reserved;
@@ -26,7 +25,6 @@ use App\Tasks\Handlers\PeriodicityGapTaskHandler;
 use App\Tasks\Handlers\PickupTaskHandler;
 use App\Tasks\Handlers\ReturnTaskHandler;
 use App\ValueObjects\InstitutionActivityStatusData;
-use Carbon\Carbon;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -69,7 +67,6 @@ class RepopulateTasks extends Command
         protected ReturnTaskHandler $returnHandler,
         protected AgendaCreationTaskHandler $agendaCreationHandler,
         protected AgendaCompletionTaskHandler $agendaCompletionHandler,
-        protected AcademicCalendarService $academicCalendar,
         protected ResolveActivityRequestEligibility $activityEligibility,
         protected ResolveActivityRequestRecipients $activityRecipients,
         protected SendInstitutionActivityRequests $activityRequests,
@@ -212,18 +209,10 @@ class RepopulateTasks extends Command
             return true;
         }
 
-        $daysUntilThreshold = $isOverdue ? -1 : $activityStatus->periodicityDays - ($activityStatus->effectiveDaysSinceActivity ?? $activityStatus->periodicityDays);
-
-        // Due a week after the institution turns overdue, so the weekly overdue reminder follows the
-        // question instead of arriving with it. Vacation days are skipped.
-        $dueDate = Carbon::instance(
-            $this->academicCalendar->addEffectiveDays(Carbon::today(), max(0, $daysUntilThreshold + 1) + 7)
-        );
-
         $task = $this->periodicityGapHandler->findOrCreate(
             institution: $institution,
             users: $representatives,
-            dueDate: $dueDate,
+            dueDate: $this->periodicityGapHandler->dueDateFor($activityStatus),
             activityStatus: $activityStatus,
         );
 
@@ -403,7 +392,7 @@ class RepopulateTasks extends Command
             name: __('Atsiimti rezervacijos išteklius'),
             model: $reservation,
             users: $reservation->users,
-            dueDate: $dueDate?->toDateString(),
+            dueDate: $dueDate?->toDateTimeString(),
         );
 
         // Update total items to match actual count
@@ -444,7 +433,7 @@ class RepopulateTasks extends Command
             name: __('Grąžinti rezervacijos išteklius'),
             model: $reservation,
             users: $reservation->users,
-            dueDate: $dueDate?->toDateString(),
+            dueDate: $dueDate?->toDateTimeString(),
         );
 
         // Update total items to match actual count
@@ -482,6 +471,8 @@ class RepopulateTasks extends Command
                 /** @var Builder<Task> $tasks */
                 $tasks->cancelledAgenda();
             }])
+            ->withExists(['tasks as has_completed_agenda_task' => fn (Builder $tasks) => $tasks
+                ->where('action_type', ActionType::AgendaCompletion)->whereNotNull('completed_at')])
             ->with([
                 'institutions.tenant',
                 'institutions.types',
@@ -541,9 +532,10 @@ class RepopulateTasks extends Command
                 // Has agenda items - check if completion task needed
                 $existingTask = $meeting->tasks->firstWhere('action_type', ActionType::AgendaCompletion);
 
-                if ($existingTask || $hasCancelledAgendaTask) {
+                if ($existingTask || $hasCancelledAgendaTask || $meeting->getAttribute('has_completed_agenda_task')) {
                     // Resync so tasks written under older completion rules stop showing a stale percentage.
                     if ($existingTask && ! $dryRun) {
+                        $existingTask->update(['due_date' => $meeting->start_time->addDays(7)->toDateString()]);
                         $this->agendaCompletionHandler->updateProgressForMeeting(
                             $meeting,
                             skipDigest: true,
@@ -568,7 +560,7 @@ class RepopulateTasks extends Command
                     name: __('Užpildyti darbotvarkės klausimų informaciją'),
                     meeting: $meeting,
                     users: $representatives,
-                    dueDate: $meeting->start_time->toDateString(),
+                    dueDate: $meeting->start_time->addDays(7)->toDateString(),
                     skipDigest: true,
                     agendaItems: $meeting->agendaItems,
                 );

@@ -526,7 +526,7 @@ class GetTenantMeetingStatistics
             'meetings_by_type' => [],
             'formats_by_tenant' => [],
             'outcomes' => [
-                'totals' => ['aligned' => 0, 'misaligned' => 0, 'unknown' => 0, 'positive' => 0, 'negative' => 0, 'neutral' => 0, 'discussed' => 0, 'deferred' => 0],
+                'totals' => ['aligned' => 0, 'misaligned' => 0, 'mixed' => 0, 'neutral' => 0, 'unknown' => 0, 'discussed' => 0, 'deferred' => 0],
                 'by_tenant' => [],
                 'by_type' => [],
             ],

@@ -14,5 +14,14 @@ class SearchRelationChanged
 {
     use Dispatchable;
 
-    public function __construct(public readonly Model $model, public readonly string $relation) {}
+    /**
+     * @param  list<string>  $attachedIds
+     * @param  list<string>  $detachedIds
+     */
+    public function __construct(
+        public readonly Model $model,
+        public readonly string $relation,
+        public readonly array $attachedIds = [],
+        public readonly array $detachedIds = [],
+    ) {}
 }

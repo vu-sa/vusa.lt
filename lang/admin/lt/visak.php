@@ -291,7 +291,7 @@ return [
             'aligned' => 'Sutampa su studentų pozicija',
             'misaligned' => 'Nesutampa',
             'unknown' => 'Neužpildyti balsavimai',
-            'summary' => 'Iš :voting balsavimo klausimų :aligned sutampa su studentų pozicija, :misaligned nesutampa, :unknown neužpildyti. Dar :discussed informaciniai ir :deferred atidėti.',
+            'summary' => 'Iš :voting balsavimo klausimų :aligned sutampa su studentų pozicija, :misaligned nesutampa, :mixed turi skirtingus rezultatus, :neutral susilaikyta, :unknown neužpildyti. Dar :discussed informaciniai ir :deferred atidėti.',
             'empty' => 'Šiuo laikotarpiu balsavimo klausimų neužfiksuota.',
             'row_note' => 'Informaciniai: :discussed · atidėti: :deferred',
         ],

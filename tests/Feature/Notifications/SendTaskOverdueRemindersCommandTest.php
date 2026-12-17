@@ -33,6 +33,23 @@ describe('notifications:task-overdue-reminders', function (): void {
     });
 });
 
+test('a calendar deadline enters the overdue digest on the following day', function (): void {
+    $this->travelTo('2026-03-16 12:00');
+    Notification::fake();
+    $user = makeUser(Tenant::query()->firstOrFail());
+    $task = Task::factory()->withActionType(ActionType::Manual)->create(['due_date' => today()->toDateString()]);
+    $task->users()->attach($user);
+
+    $this->artisan('notifications:task-overdue-reminders')->assertSuccessful();
+    expect($task->isOverdue())->toBeFalse();
+    Notification::assertNotSentTo($user, TaskOverdueNotification::class);
+
+    $this->travelTo('2026-03-17 00:00');
+    $this->artisan('notifications:task-overdue-reminders')->assertSuccessful();
+    expect($task->isOverdue())->toBeTrue();
+    Notification::assertSentToTimes($user, TaskOverdueNotification::class, 1);
+});
+
 test('overdue summaries skip unchanged lists until four weeks have passed', function (int $daysAgo, bool $sends): void {
     Notification::fake();
     $user = makeUser(Tenant::query()->first());

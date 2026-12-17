@@ -1,9 +1,12 @@
 <?php
 
 use App\Enums\AgendaItemType;
+use App\Enums\InstitutionScope;
 use App\Models\Institution;
+use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
+use App\Models\PublicMeeting;
 use App\Models\Tenant;
 use App\Models\Vote;
 use App\Services\VoteStatisticsCalculator;
@@ -84,6 +87,52 @@ test('without a student perspective it counts decisions and claims no alignment'
     $summary = app(VoteStatisticsCalculator::class)->outcomeSummary(collect([$item->load('votes')]), requiresStudentPerspective: false);
 
     expect($summary)->toMatchArray(['outcome_negative' => 1, 'outcome_aligned' => 0, 'outcome_unknown' => 0, 'vote_alignment_status' => 'neutral']);
+});
+
+test('multiple outcome votes agree with the item badge in an internal body', function (array $decisions, string $bucket): void {
+    $meeting = meetingForOutcome();
+    $meeting->institutions()->sole()->types()->attach(InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create());
+    outcomeItem($meeting, AgendaItemType::Voting, array_map(fn ($decision) => ['decision' => $decision, 'is_main' => false], $decisions));
+
+    expect($meeting->fresh()->outcomeSummary())->toMatchArray(["outcome_{$bucket}" => 1, 'vote_alignment_status' => 'neutral']);
+    if ($bucket === 'mixed') {
+        expect($meeting->fresh()->toSearchableArray())->toMatchArray(['outcome_mixed' => 1, 'vote_alignment_status' => 'neutral'])
+            ->and(PublicMeeting::query()->findOrFail($meeting->id)->toSearchableArray())->toMatchArray([
+                'outcome_mixed' => 1, 'vote_alignment_status' => 'neutral',
+            ]);
+    }
+})->with([
+    'same decision' => [['positive', 'positive'], 'positive'],
+    'mixed decisions' => [['positive', 'negative'], 'mixed'],
+    'missing decision' => [['positive', null], 'unknown'],
+]);
+
+test('an unrecognized stored decision is counted as unknown', function (): void {
+    $meeting = meetingForOutcome();
+    $item = outcomeItem($meeting, AgendaItemType::Voting, [['decision' => 'positive']]);
+    $item->load('votes')->votes->sole()->decision = 'legacy-value';
+
+    foreach ([false, true] as $requiresStudentPerspective) {
+        expect(app(VoteStatisticsCalculator::class)->outcomeSummary(collect([$item]), $requiresStudentPerspective))
+            ->toMatchArray(['outcome_unknown' => 1, 'vote_alignment_status' => 'neutral']);
+    }
+});
+
+test('neutral and partly filled external outcomes do not inflate alignment', function (): void {
+    $meeting = meetingForOutcome();
+    outcomeItem($meeting, AgendaItemType::Voting, [['student_vote' => 'negative', 'decision' => 'neutral']]);
+    outcomeItem($meeting, AgendaItemType::Voting, [
+        ['student_vote' => 'positive', 'decision' => 'positive', 'is_main' => false],
+        ['student_vote' => null, 'decision' => 'positive', 'is_main' => false],
+    ]);
+    outcomeItem($meeting, AgendaItemType::Voting, [
+        ['student_vote' => 'positive', 'decision' => 'positive', 'is_main' => false],
+        ['student_vote' => 'positive', 'decision' => 'negative', 'is_main' => false],
+    ]);
+
+    expect($meeting->fresh()->outcomeSummary())->toMatchArray([
+        'outcome_aligned' => 0, 'outcome_misaligned' => 0, 'outcome_neutral' => 1, 'outcome_unknown' => 1, 'outcome_mixed' => 1,
+    ]);
 });
 
 test('the indexed summary leaves private items out and withholds completion', function (): void {

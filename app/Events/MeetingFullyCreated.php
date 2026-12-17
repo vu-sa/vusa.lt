@@ -3,6 +3,7 @@
 namespace App\Events;
 
 use App\Models\Meeting;
+use App\Models\User;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
@@ -25,6 +26,7 @@ class MeetingFullyCreated
      * Create a new event instance.
      */
     public function __construct(
-        public Meeting $meeting
+        public Meeting $meeting,
+        public ?User $recordedBy = null,
     ) {}
 }
