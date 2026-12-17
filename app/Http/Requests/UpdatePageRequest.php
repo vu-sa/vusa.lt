@@ -11,8 +11,11 @@ use App\Models\Page;
 use App\Rules\SoftDeleteRules;
 use App\Rules\UniqueAmongTrashed;
 use App\Rules\ValidPageParent;
+use App\Rules\ValidTranslationPair;
+use App\Support\LocalizedRouteSlugs;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
@@ -52,6 +55,7 @@ class UpdatePageRequest extends FormRequest
             'permalink' => [
                 'sometimes', 'required', 'string', 'max:255', // matches the `pages.permalink` column width
                 UniqueAmongTrashed::of('pages')->ignore($this->page->id)->where('tenant_id', $this->getTargetTenantId()),
+                fn (string $attribute, mixed $value, Closure $fail) => $this->assertPermalinkNotReserved((string) $value, $fail),
                 fn (string $attribute, mixed $value, Closure $fail) => $this->assertPermalinkNotRetiredByAnother((string) $value, $fail),
             ],
             'parent_id' => [
@@ -64,7 +68,16 @@ class UpdatePageRequest extends FormRequest
             ],
             // `different:id` was inert — the payload has no `id` field — so a page
             // could be paired with itself. Compare against the route model instead.
-            'other_lang_id' => ['nullable', 'integer', SoftDeleteRules::existsLive('pages'), Rule::notIn([$this->page->id])],
+            'other_lang_id' => [
+                'nullable', 'integer', SoftDeleteRules::existsLive('pages'), Rule::notIn([$this->page->id]),
+                new ValidTranslationPair(
+                    modelClass: Page::class,
+                    lang: (string) $this->input('lang', $this->page->lang),
+                    tenantId: $this->page->tenant_id,
+                    excludeId: $this->page->id,
+                    checkTenant: $this->filled('other_lang_id') && (int) $this->input('other_lang_id') !== (int) $this->page->other_lang_id,
+                ),
+            ],
             'is_active' => 'required|boolean',
             'layout' => ['nullable', new Enum(PageLayoutEnum::class)],
             'show_table_of_contents' => ['boolean'],
@@ -73,6 +86,40 @@ class UpdatePageRequest extends FormRequest
             'tags' => 'nullable|array',
             'tags.*' => ['integer', SoftDeleteRules::existsLive('tags')],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($validator->errors()->has('lang') || $validator->errors()->has('other_lang_id')) {
+                return;
+            }
+
+            if ($this->has('other_lang_id') || $this->page->other_lang_id === null) {
+                return;
+            }
+
+            $counterpart = Page::query()->find($this->page->other_lang_id);
+
+            if ($counterpart !== null && $counterpart->lang === (string) $this->input('lang', $this->page->lang)) {
+                $validator->errors()->add('lang', __('editor.opposite_language'));
+            }
+        });
+    }
+
+    /**
+     * Reject typing a permalink that collides with a system route segment, while letting
+     * existing pages save without forcing a rename when their permalink is unchanged.
+     */
+    private function assertPermalinkNotReserved(string $permalink, Closure $fail): void
+    {
+        if (blank($permalink) || $permalink === $this->page->permalink) {
+            return;
+        }
+
+        if (LocalizedRouteSlugs::isReservedPagePermalink($permalink)) {
+            $fail(__('validation.page_permalink_reserved'));
+        }
     }
 
     /**

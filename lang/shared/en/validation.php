@@ -174,6 +174,7 @@ return [
     'page_parent_tenant_mismatch' => 'The parent page must belong to the same padalinys.',
     'page_parent_cycle' => 'That page is a descendant of this one and cannot become its parent.',
     'page_parent_too_deep' => 'Pages can only be nested up to 3 levels deep.',
+    'page_permalink_reserved' => 'This URL segment is reserved by a system route. Choose a different permalink.',
 
     'custom' => [
         'attribute-name' => [

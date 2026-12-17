@@ -6,24 +6,26 @@ use App\Enums\LearningAudienceType;
 use App\Enums\LearningImportance;
 use App\Enums\LearningStage;
 use App\Enums\ResponsibilityPurpose;
+use App\Models\LearningStep;
 
 final class SystemStepRegistry
 {
-    /** @return array<string, array{audience: LearningAudienceType|ResponsibilityPurpose, stage: LearningStage, importance: LearningImportance, skippable: bool, detector: class-string<SystemStepDetector>|null, title: string, description: string, action: string}> */
+    /** @return array<string, array{audience: LearningAudienceType|ResponsibilityPurpose, stage: LearningStage, importance: LearningImportance, skippable: bool, detector: class-string<SystemStepDetector>|null, persist: bool, title: string, description: string, action: string}> */
     public static function definitions(): array
     {
         $definitions = [
-            'install_app' => [LearningAudienceType::Everyone, LearningStage::BeforeStart, LearningImportance::Optional, null],
-            'browser_push' => [LearningAudienceType::Everyone, LearningStage::BeforeStart, LearningImportance::Optional, BrowserPushDetector::class],
-            'meet_coordinator' => [ResponsibilityPurpose::StudentRepresentation, LearningStage::BeforeStart, LearningImportance::Essential, null],
-            'record_first_meeting' => [ResponsibilityPurpose::StudentRepresentation, LearningStage::FirstMonths, LearningImportance::Essential, RecordedMeetingDetector::class],
+            'install_app' => [LearningAudienceType::Everyone, LearningStage::BeforeStart, LearningImportance::Optional, null, false],
+            'browser_push' => [LearningAudienceType::Everyone, LearningStage::BeforeStart, LearningImportance::Optional, BrowserPushDetector::class, false],
+            'meet_coordinator' => [ResponsibilityPurpose::StudentRepresentation, LearningStage::BeforeStart, LearningImportance::Essential, null, false],
+            'record_first_meeting' => [ResponsibilityPurpose::StudentRepresentation, LearningStage::FirstMonths, LearningImportance::Essential, RecordedMeetingDetector::class, true],
         ];
         $result = [];
-        foreach ($definitions as $key => [$audience, $stage, $importance, $detector]) {
+        foreach ($definitions as $key => [$audience, $stage, $importance, $detector, $persist]) {
             $result[$key] = [
                 'audience' => $audience, 'stage' => $stage, 'importance' => $importance,
                 'skippable' => $importance->isSkippable(),
                 'detector' => $detector,
+                'persist' => $persist,
                 'title' => "learning.system_steps.{$key}.title",
                 'description' => "learning.system_steps.{$key}.description",
                 'action' => "learning.system_steps.{$key}.action",
@@ -31,5 +33,23 @@ final class SystemStepRegistry
         }
 
         return $result;
+    }
+
+    public static function hasDetector(LearningStep $step): bool
+    {
+        if (! $step->is_system || $step->key === null) {
+            return false;
+        }
+
+        return (self::definitions()[$step->key]['detector'] ?? null) !== null;
+    }
+
+    public static function persistsDetection(LearningStep $step): bool
+    {
+        if (! $step->is_system || $step->key === null) {
+            return false;
+        }
+
+        return (bool) (self::definitions()[$step->key]['persist'] ?? false);
     }
 }

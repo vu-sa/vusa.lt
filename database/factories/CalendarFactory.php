@@ -25,18 +25,22 @@ class CalendarFactory extends Factory
      */
     public function definition()
     {
-        $date = fake()->dateTimeBetween('-1 years', '+1 years');
-        // end_date is randomly after 0-3 days
-        $end_date = fake()->dateTimeBetween(Carbon::parse($date)->addHour(), Carbon::parse($date)->addDays(3));
-
         return [
             'title' => ['lt' => fake()->sentence, 'en' => fake()->sentence],
             'permalink' => ['lt' => 'event-'.Str::uuid(), 'en' => 'event-'.Str::uuid()],
             'description' => ['lt' => fake()->paragraph, 'en' => fake()->paragraph],
             'location' => ['lt' => fake()->city, 'en' => fake()->city],
             'organizer' => ['lt' => fake()->name, 'en' => fake()->name],
-            'date' => $date,
-            'end_date' => $end_date,
+            'date' => fn () => fake()->dateTimeBetween('-1 years', '+1 years'),
+            'end_date' => function (array $attributes) {
+                if ($attributes['date'] === null) {
+                    return null;
+                }
+
+                $start = Carbon::parse($attributes['date']);
+
+                return fake()->dateTimeBetween($start->copy()->addHour(), $start->copy()->addDays(3));
+            },
             'cto_url' => ['lt' => fake()->url, 'en' => fake()->url],
             'is_international' => fake()->boolean,
             'is_draft' => fake()->boolean,

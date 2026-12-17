@@ -10,6 +10,7 @@ use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\Page;
 use App\Rules\SoftDeleteRules;
 use App\Rules\ValidPageParent;
+use App\Rules\ValidTranslationPair;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
@@ -45,7 +46,14 @@ class StorePageRequest extends FormRequest
                 'nullable', 'integer', SoftDeleteRules::existsLive('pages'),
                 new ValidPageParent(lang: (string) $this->input('lang'), tenantId: $this->filled('tenant_id') ? (int) $this->input('tenant_id') : null),
             ],
-            'other_lang_id' => ['nullable', 'integer', SoftDeleteRules::existsLive('pages')],
+            'other_lang_id' => [
+                'nullable', 'integer', SoftDeleteRules::existsLive('pages'),
+                new ValidTranslationPair(
+                    modelClass: Page::class,
+                    lang: (string) $this->input('lang'),
+                    tenantId: $this->filled('tenant_id') ? (int) $this->input('tenant_id') : null,
+                ),
+            ],
             'is_active' => 'required|boolean',
             'layout' => ['nullable', new Enum(PageLayoutEnum::class)],
             'show_table_of_contents' => ['boolean'],

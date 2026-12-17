@@ -26,7 +26,7 @@ echo '<?xml version="1.0" encoding="UTF-8"?>'.PHP_EOL;
             <item>
                 <title>{!! \Spatie\Feed\Helpers\Cdata::out($item->title) !!}</title>
                 <link>{{ url($item->link) }}</link>
-                <guid isPermaLink="true">{{ url($item->link) }}</guid>
+                <guid isPermaLink="true">{{ url($item->__isset('guid') ? $item->guid : $item->link) }}</guid>
                 <description>{!! \Spatie\Feed\Helpers\Cdata::out($item->summary) !!}</description>
 @if($item->__isset('content'))
                 <content:encoded>{!! \Spatie\Feed\Helpers\Cdata::out($item->content) !!}</content:encoded>

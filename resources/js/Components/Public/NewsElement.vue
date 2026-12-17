@@ -198,7 +198,7 @@ const rest = computed<NewsItem[]>(() => newsItems.value.slice(1, 4));
 
 const longDate = (time: string) => formatDate(time, { format: 'full', locale: page.props.app.locale });
 
-const getNewsRoute = (item: NewsItem) => localizedRoute('news', {
+const getNewsRoute = (item: NewsItem) => item.public_url || localizedRoute('news', {
   news: item.permalink ?? '',
   subdomain: page.props.tenant?.subdomain ?? 'www',
 }, item.lang);

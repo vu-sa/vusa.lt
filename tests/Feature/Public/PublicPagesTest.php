@@ -87,7 +87,7 @@ test('can open news archive', function (): void {
 
 test('can open news', function (): void {
     $mainTenant = Tenant::query()->where('alias', 'vusa')->firstOrFail();
-    $news = News::factory()->for($mainTenant)->create();
+    $news = News::factory()->for($mainTenant)->create(['lang' => 'lt']);
 
     $this->get(route('news', ['subdomain' => 'www', 'lang' => 'lt', 'news' => $news->permalink, 'newsString' => 'naujiena']))
         ->assertInertia(fn (Assert $page) => $page
@@ -105,11 +105,13 @@ test('news route resolves the main tenant article when permalink is shared', fun
     $mainNews = News::factory()->for($mainTenant)->create([
         'permalink' => 'shared-permalink',
         'title' => 'Main tenant article',
+        'lang' => 'lt',
     ]);
 
     News::factory()->for($otherTenant)->create([
         'permalink' => 'shared-permalink',
         'title' => 'Other tenant article',
+        'lang' => 'lt',
     ]);
 
     $this->get(route('news', ['subdomain' => 'www', 'lang' => 'lt', 'news' => 'shared-permalink', 'newsString' => 'naujiena']), ['HTTP_HOST' => 'www.vusa.test'])
@@ -130,11 +132,13 @@ test('news route resolves the padalinys article when permalink is shared', funct
     News::factory()->for($mainTenant)->create([
         'permalink' => 'shared-permalink',
         'title' => 'Main tenant article',
+        'lang' => 'lt',
     ]);
 
     $otherNews = News::factory()->for($otherTenant)->create([
         'permalink' => 'shared-permalink',
         'title' => 'Other tenant article',
+        'lang' => 'lt',
     ]);
 
     $this->get(route('news', ['subdomain' => $otherTenant->alias, 'lang' => 'lt', 'news' => 'shared-permalink', 'newsString' => 'naujiena']), ['HTTP_HOST' => $otherTenant->alias.'.vusa.test'])

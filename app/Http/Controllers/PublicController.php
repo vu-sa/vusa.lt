@@ -10,10 +10,12 @@ use App\Models\QuickLink;
 use App\Models\Tenant;
 use App\Services\PublicAssetService;
 use App\Services\PublicUrlService;
+use App\Support\CanonicalRedirect;
 use App\Support\LocalizedRouteSlugs;
 use App\Support\PublicCacheTags;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
@@ -29,6 +31,7 @@ use Spatie\SchemaOrg\BreadcrumbList;
 use Spatie\SchemaOrg\ListItem;
 use Spatie\SchemaOrg\Organization;
 use Spatie\SchemaOrg\WebSite;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class PublicController extends Controller
 {
@@ -148,6 +151,15 @@ class PublicController extends Controller
     protected function getOtherLang()
     {
         return app()->getLocale() === 'lt' ? 'en' : 'lt';
+    }
+
+    /**
+     * Redirect to a canonical URL while preserving the query string (minus `lang`),
+     * using `Inertia::location()` for Inertia requests to match `SetLocale::redirectTo()`.
+     */
+    protected function redirectToCanonical(string $url): RedirectResponse|SymfonyResponse
+    {
+        return CanonicalRedirect::to(request(), $url);
     }
 
     /**

@@ -125,6 +125,27 @@ test('document calculates in effect status correctly', function (): void {
         ]);
 
         expect($document->calculateIsInEffect())->toBeFalse();
+
+        // Effective from the start of effective_date (even if SharePoint stored a 03:00 timestamp)
+        $startsToday = new Document([
+            'effective_date' => Carbon::parse('2026-06-15 03:00:00', 'Europe/Vilnius'),
+            'expiration_date' => null,
+        ]);
+
+        Carbon::setTestNow(Carbon::parse('2026-06-15 00:00:01', 'Europe/Vilnius'));
+        expect($startsToday->calculateIsInEffect())->toBeTrue();
+
+        // In effect through the entire expiration_date, and expires at midnight the next day
+        $expiresToday = new Document([
+            'effective_date' => Carbon::parse('2026-06-01 03:00:00', 'Europe/Vilnius'),
+            'expiration_date' => Carbon::parse('2026-06-15 00:00:00', 'Europe/Vilnius'),
+        ]);
+
+        Carbon::setTestNow(Carbon::parse('2026-06-15 23:59:59', 'Europe/Vilnius'));
+        expect($expiresToday->calculateIsInEffect())->toBeTrue();
+
+        Carbon::setTestNow(Carbon::parse('2026-06-16 00:00:00', 'Europe/Vilnius'));
+        expect($expiresToday->calculateIsInEffect())->toBeFalse();
     } finally {
         Carbon::setTestNow();
     }

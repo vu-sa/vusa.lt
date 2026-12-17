@@ -62,8 +62,13 @@ final class EventListResolver implements ResolvesContentPart
         }
         // 'all' → no tenant filter.
 
-        [$from, $to] = $this->resolveDateRange($mode, $options);
-        $query->whereBetween('date', [$from, $to]);
+        if ($mode === 'upcoming') {
+            $query->upcoming()
+                ->where('date', '<=', Carbon::now('Europe/Vilnius')->addDays(180));
+        } else {
+            [$from, $to] = $this->resolveDateRange($mode, $options);
+            $query->whereBetween('date', [$from, $to]);
+        }
 
         // Raise cap for grouped results to include full sets across tenants before client rendering.
         $rowCap = $groupByTenant ? self::MAX_ITEMS * 6 : $limit;
@@ -128,8 +133,7 @@ final class EventListResolver implements ResolvesContentPart
             return [$from, $to];
         }
 
-        // upcoming: a rolling window, not "everything from the beginning of time".
-        return [now()->subDay(), now()->addDays(180)];
+        return [Carbon::now('Europe/Vilnius')->startOfDay(), Carbon::now('Europe/Vilnius')->addDays(180)];
     }
 
     private function parseDate(mixed $value): ?Carbon

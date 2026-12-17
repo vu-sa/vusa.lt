@@ -176,6 +176,28 @@ describe('feed rendering', function (): void {
 
         expect($content)->not->toContain('Draft Should Be Hidden');
     });
+
+    it('uses each article publicUrl for <link> while keeping the legacy <guid> and item id stable', function (): void {
+        $unit = Tenant::query()->where('alias', '!=', 'vusa')->firstOrFail();
+
+        $news = News::factory()->create([
+            'tenant_id' => $unit->id,
+            'permalink' => 'unit-feed-article',
+            'title' => 'Padalinio naujiena',
+            'draft' => false,
+            'lang' => 'lt',
+            'publish_time' => now()->subDay(),
+        ]);
+
+        $feedItem = $news->fresh(['tenant', 'tags', 'content.parts', 'other_language_news', 'media'])->toFeedItem();
+        expect($feedItem->id)->toBe((string) $news->id);
+
+        $content = $this->get('/feed')->getContent();
+
+        expect($content)
+            ->toContain('<link>'.$news->publicUrl().'</link>')
+            ->toContain('<guid isPermaLink="true">'.url('naujiena/unit-feed-article').'</guid>');
+    });
 });
 
 describe('FeedHtml absolutization', function (): void {

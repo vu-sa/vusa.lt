@@ -1,8 +1,10 @@
 <?php
 
 use App\Enums\LearningImportance;
+use App\Enums\ResponsibilityPurpose;
 use App\Models\InstitutionType;
 use App\Models\LearningAudience;
+use App\Models\LearningProgress;
 use App\Models\LearningStep;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -51,4 +53,44 @@ test('skipping uses the winning audience importance rather than the first audien
     LearningAudience::factory()->for($step, 'audienceable')->create(['importance' => LearningImportance::Essential]);
     asUser($user)->postJson(route('learningSteps.progress', $step), ['status' => 'skipped'])->assertUnprocessable()->assertJsonValidationErrors('status');
     $this->assertDatabaseMissing('learning_progress', ['progressable_type' => $step->getMorphClass(), 'progressable_id' => $step->id, 'user_id' => $user->id]);
+});
+
+test('detector steps reject manual done submissions', function (): void {
+    $user = makeUser(Tenant::query()->firstOrFail());
+    $duty = $user->current_or_upcoming_duties()->firstOrFail();
+    grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+
+    $push = LearningStep::query()->where('key', 'browser_push')->firstOrFail();
+    $meeting = LearningStep::query()->where('key', 'record_first_meeting')->firstOrFail();
+
+    asUser($user)->postJson(route('learningSteps.progress', $push), ['status' => 'done'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('status');
+    $this->assertDatabaseMissing('learning_progress', [
+        'progressable_type' => $push->getMorphClass(),
+        'progressable_id' => $push->id,
+        'user_id' => $user->id,
+    ]);
+
+    // Optional detector steps can still be skipped and unskipped.
+    asUser($user)->post(route('learningSteps.progress', $push), ['status' => 'skipped'])->assertRedirect();
+    asUser($user)->post(route('learningSteps.progress', $push), ['status' => null])->assertRedirect();
+
+    asUser($user)->postJson(route('learningSteps.progress', $meeting), ['status' => 'done'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('status');
+    $this->assertDatabaseMissing('learning_progress', [
+        'progressable_type' => $meeting->getMorphClass(),
+        'progressable_id' => $meeting->id,
+        'user_id' => $user->id,
+    ]);
+
+    // Persisted detector completion cannot be cleared manually either.
+    LearningProgress::factory()->for($user)->create([
+        'progressable_type' => $meeting->getMorphClass(),
+        'progressable_id' => $meeting->id,
+    ]);
+    asUser($user)->postJson(route('learningSteps.progress', $meeting), ['status' => null])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('status');
 });

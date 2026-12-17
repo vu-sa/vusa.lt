@@ -313,6 +313,7 @@ $settings = [
                 'collection-schema' => [
                     'fields' => [
                         ['name' => 'id', 'type' => 'string'],
+                        ['name' => 'public_url', 'type' => 'string', 'optional' => true, 'index' => false],
                         ['name' => 'title', 'type' => 'string', 'infix' => true],
                         ['name' => 'permalink', 'type' => 'string', 'optional' => true],
                         ['name' => 'meta_description', 'type' => 'string', 'optional' => true, 'infix' => true],

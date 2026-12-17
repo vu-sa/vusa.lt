@@ -22,7 +22,6 @@ use App\Support\LocalizedRouteSlugs;
 use App\Support\PublicCacheTags;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -154,6 +153,11 @@ class PublicPageController extends PublicController
         }
 
         $page = $pageData['page'];
+
+        if ($page->lang !== app()->getLocale() && ($canonical = $page->publicUrl()) !== null) {
+            return $this->redirectToCanonical($canonical);
+        }
+
         $navigation_item = $pageData['navigation_item'];
         $other_lang_page = $pageData['other_lang_page'];
         $ancestors = $pageData['ancestors'];
@@ -162,14 +166,7 @@ class PublicPageController extends PublicController
         // Outside the page cache above — depends on the current user.
         $this->sharePublicEditLink($page);
 
-        Inertia::share('otherLangURL', $other_lang_page ? route(
-            'page',
-            [
-                'subdomain' => $this->subdomain,
-                'lang' => $other_lang_page->lang,
-                'permalink' => $other_lang_page->permalink,
-            ]
-        ) : null);
+        Inertia::share('otherLangURL', $other_lang_page?->publicUrl());
 
         $this->applyPageHead(
             contentTenant: $page->tenant,
@@ -200,7 +197,7 @@ class PublicPageController extends PublicController
                     'id' => $ancestor->id,
                     'title' => $ancestor->title,
                     'permalink' => $ancestor->permalink,
-                    'url' => route('page', [
+                    'url' => $ancestor->publicUrl() ?? route('page', [
                         'subdomain' => $this->subdomain,
                         'lang' => $locale,
                         'permalink' => $ancestor->permalink,
@@ -243,27 +240,48 @@ class PublicPageController extends PublicController
                     return false;
                 }
 
-                $page->load(['tenant', 'content']);
+                $page->load(['tenant', 'content', 'otherLanguagePage.tenant']);
 
-                $navigation_item = Navigation::query()->where('name', $page->title)->first();
-                $other_lang_page = $page->getOtherLanguage();
+                $navigation_item = Navigation::query()
+                    ->where('name', $page->title)
+                    ->where('lang', $page->lang)
+                    ->where('is_active', true)
+                    ->where(function (Builder $query) use ($page): void {
+                        $query->where('padalinys_id', $page->tenant_id);
+                        if ($page->tenant->isMain()) {
+                            $query->orWhereNull('padalinys_id')->orWhere('padalinys_id', 0);
+                        }
+                    })
+                    ->first();
+                $other_lang_page = $page->publicTranslation();
 
                 $children = $page->children()
                     ->where('is_active', true)
                     ->get(['id', 'title', 'permalink', 'lang', 'tenant_id', 'meta_description'])
-                    ->map(fn (Page $child) => [
-                        'title' => $child->title,
-                        'url' => $child->publicUrl(),
-                        'meta_description' => $child->meta_description,
-                    ])
+                    ->map(function (Page $child) use ($page): array {
+                        if ($child->tenant_id === $page->tenant_id) {
+                            $child->setRelation('tenant', $page->tenant);
+                        }
+
+                        return [
+                            'title' => $child->title,
+                            'url' => $child->publicUrl(),
+                            'meta_description' => $child->meta_description,
+                        ];
+                    })
                     ->values()
                     ->all();
+
+                $ancestors = $page->ancestors();
+                foreach ($ancestors as $ancestor) {
+                    $ancestor->setRelation('tenant', $page->tenant);
+                }
 
                 return [
                     'page' => $page,
                     'navigation_item' => $navigation_item,
                     'other_lang_page' => $other_lang_page,
-                    'ancestors' => $page->ancestors(),
+                    'ancestors' => $ancestors,
                     'children' => $children,
                     'seo_description' => ContentHelper::getDescriptionForSeo($page),
                 ];
@@ -286,7 +304,7 @@ class PublicPageController extends PublicController
         foreach ($ancestors as $ancestor) {
             $breadcrumbs[] = [
                 'name' => $ancestor->title,
-                'url' => route('page', [
+                'url' => $ancestor->publicUrl() ?? route('page', [
                     'subdomain' => $ownerSubdomain,
                     'lang' => $locale,
                     'permalink' => $ancestor->permalink,
@@ -375,7 +393,6 @@ class PublicPageController extends PublicController
             $this->tenant->isMain() ? null : $this->subdomain,
         );
 
-        $now = Carbon::now();
         $perPage = 20; // Number of events per page
         $tab = $request->validated('tab', 'upcoming');
 
@@ -394,11 +411,11 @@ class PublicPageController extends PublicController
 
         // Apply tab-specific filters and ordering
         if ($tab === 'past') {
-            $query->where('date', '<', $now->format('Y-m-d'))
+            $query->past()
                 ->orderBy('date', 'desc');
         } else {
             // Default to upcoming
-            $query->where('date', '>=', $now->format('Y-m-d'))
+            $query->upcoming()
                 ->orderBy('date', 'asc');
         }
 
@@ -517,12 +534,15 @@ class PublicPageController extends PublicController
 
     public function calendarEventRedirect($lang, Calendar $calendar)
     {
+        abort_if($calendar->is_draft, 404);
+
         return redirect($calendar->publicUrl($lang) ?? route('calendar.list', ['lang' => $lang]), 301);
     }
 
     public function calendarCanonical(string $lang, string $calendarString, string $year, string $permalink, PublicUrlService $publicUrls)
     {
         $calendar = Calendar::query()
+            ->published()
             ->whereYear('date', $year)
             ->where("permalink->{$lang}", $permalink)
             ->first();
@@ -551,6 +571,7 @@ class PublicPageController extends PublicController
         // Zero-padded: SQLite's whereDate() compares against strftime()'s zero-padded output and
         // silently misses "2026-4-5", even though MySQL tolerates it.
         $calendar = Calendar::query()
+            ->published()
             ->whereDate('date', sprintf('%04d-%02d-%02d', $year, $month, $day))
             ->get()
             ->first(fn (Calendar $event) => Str::slug($event->getTranslation('title', $lang)) === $slug);
@@ -647,18 +668,14 @@ class PublicPageController extends PublicController
      */
     private function otherEventsAround(Calendar $calendar, int $limit = 4): array
     {
-        $now = Carbon::now();
-
         $base = fn () => Calendar::query()
             ->with(['eventType', 'media', 'tenant:id,alias,shortname,fullname'])
             ->forLocale(app()->getLocale())
             ->where('is_draft', false)
             ->whereKeyNot($calendar->id);
 
-        // An event that has started but not ended is still ahead of the reader, so it
-        // ranks with the upcoming ones rather than the archive.
         $upcoming = $base()
-            ->where(fn (Builder $query) => $query->where('date', '>=', $now)->orWhere('end_date', '>=', $now))
+            ->upcoming()
             ->orderBy('date')
             ->take($limit)
             ->get();
@@ -667,8 +684,7 @@ class PublicPageController extends PublicController
             ? $upcoming
             : $upcoming->concat(
                 $base()
-                    ->where('date', '<', $now)
-                    ->where(fn (Builder $query) => $query->whereNull('end_date')->orWhere('end_date', '<', $now))
+                    ->past()
                     ->orderByDesc('date')
                     ->take($limit - $upcoming->count())
                     ->get()
@@ -685,6 +701,8 @@ class PublicPageController extends PublicController
 
     public function calendarEventMain($lang, Calendar $calendar)
     {
+        abort_if($calendar->is_draft, 404);
+
         $this->getBanners();
         $this->getTenantLinks();
         Inertia::share('otherLangURL', $calendar->publicUrl($this->getOtherLang()));

@@ -80,11 +80,21 @@ class ContentEditorService
                 }
             }
             // An untouched pairing must not demand edit rights over the counterpart.
+            $effectiveTenantId = $record !== null ? (int) $record->tenant_id : (int) $data['tenant_id'];
+            $effectiveLang = $record !== null ? (string) ($data['lang'] ?? $record->lang) : (string) $data['lang'];
+            $effectiveOtherLangId = array_key_exists('other_lang_id', $data)
+                ? ($data['other_lang_id'] === null ? null : (int) $data['other_lang_id'])
+                : $record?->other_lang_id;
             $repairs = array_key_exists('other_lang_id', $data) && (int) $data['other_lang_id'] !== (int) $record?->other_lang_id;
             if ($repairs) {
-                $pairing = $this->pairing($kind, $record, $data['other_lang_id'], $data['lang'], $user, true);
+                $pairing = $this->pairing($kind, $record, $effectiveOtherLangId, $effectiveLang, $user, true, $effectiveTenantId);
                 if ($pairing['confirmation_required'] && ($data['pairing_confirmation'] ?? null) !== $pairing['token']) {
                     throw ValidationException::withMessages(['other_lang_id' => __('editor.pairing_changed')]);
+                }
+            } elseif ($effectiveOtherLangId !== null && $record !== null) {
+                $counterpart = $model::query()->find($effectiveOtherLangId);
+                if ($counterpart !== null && $counterpart->lang === $effectiveLang) {
+                    throw ValidationException::withMessages(['lang' => __('editor.opposite_language')]);
                 }
             }
             if ($kind === 'news' && array_key_exists('short', $data) && $data['short'] !== $record?->short) {
@@ -122,7 +132,7 @@ class ContentEditorService
         return $saved->fresh();
     }
 
-    public function pairing(string $kind, Page|News|null $record, ?int $targetId, string $lang, User $user, bool $lock = false): array
+    public function pairing(string $kind, Page|News|null $record, ?int $targetId, string $lang, User $user, bool $lock = false, ?int $tenantId = null): array
     {
         $model = $kind === 'pages' ? Page::class : News::class;
         $ids = array_filter([$record?->id, $record?->other_lang_id, $targetId]);
@@ -133,6 +143,10 @@ class ContentEditorService
         $target = $targetId ? $affected->firstWhere('id', $targetId) : null;
         if ($targetId && ($target === null || $target->trashed() || $target->id === $record?->id || $target->lang === $lang)) {
             throw ValidationException::withMessages(['other_lang_id' => __('editor.opposite_language')]);
+        }
+        $expectedTenantId = $tenantId ?? $record?->tenant_id;
+        if ($target !== null && $expectedTenantId !== null && $target->tenant_id !== $expectedTenantId) {
+            throw ValidationException::withMessages(['other_lang_id' => __('editor.same_tenant_pairing')]);
         }
         foreach ($affected as $item) {
             if ($item->id !== $record?->id) {
