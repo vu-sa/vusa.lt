@@ -1,9 +1,11 @@
 <?php
 
+use App\Actions\LoadReservationResourceApprovals;
 use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
 use App\Models\Resource;
 use App\Models\Tenant;
+use App\Services\ModelAuthorizer;
 use App\Services\Reservations\ReservationPresenter;
 use App\Services\ResourceCapacityCalculator;
 use App\ValueObjects\TimeRange;
@@ -199,7 +201,7 @@ test('the timeline sums overlapping quantities and keeps reservation details in 
     'flexible' => [true, 10, 6],
 ]);
 
-test('the resource clamps its timeline to the requested range and takes the minimum after capacity', function (): void {
+test('the resource clamps its timeline to the requested range and takes the minimum within the requested period', function (): void {
     $resource = makeCapacityTestResource();
     reserveCapacityForTest($resource, '2026-01-15 07:00:00', '2026-01-15 14:00:00', 2);
     reserveCapacityForTest($resource, '2026-01-15 07:30:00', '2026-01-15 08:00:00', 6);
@@ -213,7 +215,39 @@ test('the resource clamps its timeline to the requested range and takes the mini
         $start->getTimestampMs() => ['before' => 2, 'after' => 8],
         $end->getTimestampMs() => ['before' => 8, 'after' => 7],
     ])
-        ->and($resource->lowestCapacityAtDateTimeRange($timeline))->toBe(7);
+        ->and($resource->lowestCapacityAtDateTimeRange($timeline))->toBe(8);
+});
+
+test('the record batches the capacity check and measures each item over its own period', function (): void {
+    $resource = makeCapacityTestResource();
+    $anotherResource = makeCapacityTestResource();
+    $reservation = Reservation::factory()->create([
+        'start_time' => '2026-01-15 13:00:00', 'end_time' => '2026-01-15 14:00:00',
+    ]);
+    $first = reserveCapacityForTest($resource, '2026-01-15 13:00:00', '2026-01-15 14:00:00', 4, reservation: $reservation);
+    $second = reserveCapacityForTest($resource, '2026-01-15 16:00:00', '2026-01-15 17:00:00', 7, reservation: $reservation);
+    $third = reserveCapacityForTest($anotherResource, '2026-01-15 15:00:00', '2026-01-15 16:00:00', 2, reservation: $reservation);
+    reserveCapacityForTest($resource, '2026-01-15 16:30:00', '2026-01-15 17:30:00', 5);
+
+    $user = makeUser($resource->tenant);
+    $reservation->users()->attach($user);
+    $reservation->load('resources.tenant', 'resources.media', 'users');
+    LoadReservationResourceApprovals::execute([$reservation], ['approvals.user', 'approvals.revertedBy']);
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    try {
+        $record = ReservationPresenter::record($reservation, $user, app(ModelAuthorizer::class));
+        $capacityQueries = collect(DB::getQueryLog())->filter(fn (array $query) => str_contains($query['query'], 'pivot_start_time')
+            && str_contains($query['query'], ' <= '));
+        expect($capacityQueries)->toHaveCount(1);
+    } finally {
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+    }
+
+    expect(collect($record['resources'])->pluck('lowestCapacityAtDateTimeRange', 'pivot.id')->all())
+        ->toEqual([$first->id => 6, $second->id => -2, $third->id => 8]);
 });
 
 test('all resources share one overlap query and apply exclusions only to selected resources', function (): void {
@@ -280,6 +314,26 @@ test('timeline query count stays constant from one reservation to six', function
 
     expect($smallCount)->toBe(1)
         ->and($queryCount(14))->toBe($smallCount);
+});
+
+test('timestamp-based availability uses the same Vilnius booking period as checkout', function (): void {
+    $originalTimezone = date_default_timezone_get();
+    date_default_timezone_set('Europe/Vilnius');
+
+    try {
+        $resource = makeCapacityTestResource();
+        reserveCapacityForTest($resource, '2026-07-14 14:00:00', '2026-07-14 16:00:00', 8);
+        $at = fn (string $time): int => Carbon::parse("2026-07-14T{$time}+03:00")->getTimestampMs();
+
+        $calculator = new ResourceCapacityCalculator($resource);
+        $before = $calculator->summarizeAvailability(new TimeRange($at('12:00:00'), $at('14:00:00')));
+        $overlap = $calculator->summarizeAvailability(new TimeRange($at('13:00:00'), $at('15:00:00')));
+        $after = $calculator->summarizeAvailability(new TimeRange($at('16:00:00'), $at('17:00:00')));
+
+        expect([$before['strict'], $overlap['strict'], $after['strict']])->toBe([10, 2, 10]);
+    } finally {
+        date_default_timezone_set($originalTimezone);
+    }
 });
 
 test('a UTC range keeps SQL second precision and counts local pivots at interior points', function (): void {

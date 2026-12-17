@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\FormOptionSource;
 use App\Enums\ResponsibilityPurpose;
 use App\Exports\FormRegistrationsExport;
 use App\Models\FieldResponse;
@@ -35,12 +36,12 @@ beforeEach(function (): void {
     $this->memberTenantField = FormField::factory()->for($this->memberForm)->create([
         'type' => 'enum',
         'use_model_options' => true,
-        'options_model' => Tenant::class,
+        'option_source' => FormOptionSource::Tenant,
     ]);
     $this->studentInstitutionField = FormField::factory()->for($this->studentRepForm)->create([
         'type' => 'enum',
         'use_model_options' => true,
-        'options_model' => Institution::class,
+        'option_source' => FormOptionSource::Institution,
     ]);
 
     $formSettings = app(FormSettings::class);
@@ -206,6 +207,11 @@ describe('student rep registration form access', function (): void {
         $sameTenantInstitution = Institution::factory()->for($this->tenant)->create();
         $otherTenant = Tenant::factory()->create(['type' => 'padalinys']);
         $otherInstitution = Institution::factory()->for($otherTenant)->create();
+
+        $this->studentInstitutionField->update(['order' => 2, 'type' => 'select']);
+        FormField::factory()->for($this->studentRepForm)->create([
+            'order' => 1, 'type' => 'string', 'use_model_options' => true, 'option_source' => FormOptionSource::Institution,
+        ]);
 
         $managedRegistration = createInstitutionRegistration(
             $this->studentRepForm,

@@ -8,6 +8,9 @@ use App\Models\ResourceCategory;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\ApprovalService;
+use App\States\ReservationResource\Lent;
+use App\States\ReservationResource\Reserved;
+use App\Tasks\Enums\ActionType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -54,6 +57,32 @@ beforeEach(function (): void {
 });
 
 describe('auth: simple user', function (): void {
+    test('booking multiple units allows either adjacent period and refuses a genuine overlap', function (int $offset, bool $fits): void {
+        $this->resource->update(['capacity' => 3]);
+        $pivot = makeReservationResource($this->resource, $this->user);
+        $pivot->update(['quantity' => 2]);
+
+        $start = $pivot->start_time->copy()->addMinutes($offset);
+        $response = asUser($this->user)->post(route('reservations.store'), [
+            'name' => 'Equipment booking',
+            'description' => 'Two units for a meeting',
+            'start_time' => $start->toDateTimeString(),
+            'end_time' => $start->copy()->addHour()->toDateTimeString(),
+            'resources' => [['id' => $this->resource->id, 'quantity' => 2]],
+        ]);
+        if ($fits) {
+            $response->assertRedirect()->assertSessionHasNoErrors();
+        } else {
+            $response->assertSessionHasErrors('resources.0.quantity');
+        }
+
+        expect(Reservation::where('name', 'Equipment booking')->exists())->toBe($fits);
+    })->with([
+        'ends at the next booking start' => [-60, true],
+        'starts at the previous booking end' => [60, true],
+        'starts before the previous booking ends' => [30, false],
+    ]);
+
     test('cannot create overlapping reservations', function (): void {
         $this->resource->update(['capacity' => 1]);
 
@@ -257,6 +286,25 @@ describe('reservation resource validation', function (): void {
         $pivot = makeReservationResource($this->resource, $this->resourceManager);
         asUser($this->user)->put(route('reservationResources.update', $pivot), [])->assertForbidden();
     });
+});
+
+test('deleting a lent item updates pickup and return task totals', function (): void {
+    $pivot = makeReservationResource($this->resource, $this->user);
+    $reservation = $pivot->reservation;
+    $pivot->state->transitionTo(Reserved::class);
+    $pivot->refresh()->state->transitionTo(Lent::class);
+
+    $tasks = $reservation->tasks()->whereIn('action_type', [ActionType::Pickup, ActionType::Return])->get();
+    expect($tasks)->toHaveCount(2);
+
+    asUser($this->resourceManager)->delete(route('reservationResources.destroy', $pivot))
+        ->assertRedirect()->assertSessionHas('info');
+
+    expect($pivot->fresh())->toBeNull();
+    foreach ($tasks as $task) {
+        expect($task->refresh()->metadata)->toMatchArray(['items_total' => 0, 'items_completed' => 0])
+            ->and($task->completed_at)->not->toBeNull();
+    }
 });
 
 test('backtracking an approved item permits edits and retains approval history', function (): void {

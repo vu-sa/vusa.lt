@@ -8,6 +8,7 @@ use App\Models\FormField;
 use App\Models\Institution;
 use App\Models\Tenant;
 use App\Settings\FormSettings;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class FormOptionResolver
@@ -58,7 +59,7 @@ class FormOptionResolver
 
         return match ($field->resolvedOptionSource()) {
             FormOptionSource::Tenant => Tenant::query()->whereKey($value)->exists(),
-            FormOptionSource::Institution => Institution::query()->whereKey($value)->exists(),
+            FormOptionSource::Institution => $this->institutionQuery($field->form_id)->whereKey($value)->exists(),
             default => false,
         };
     }
@@ -66,24 +67,35 @@ class FormOptionResolver
     /** @return Collection<int, Institution> */
     private function institutionsFor(Form $form, ?string $preselectedInstitutionId): Collection
     {
-        if ($form->id !== $this->formSettings->student_rep_registration_form_id) {
-            return Institution::query()->orderBy('name')->get(['id', 'name']);
+        $query = $this->institutionQuery($form->id);
+
+        if ($form->id === $this->formSettings->student_rep_registration_form_id) {
+            $query->where(function ($query) use ($preselectedInstitutionId): void {
+                $query->whereDoesntHave('duties.current_users');
+
+                if ($preselectedInstitutionId !== null) {
+                    $query->orWhereKey($preselectedInstitutionId);
+                }
+            });
+        }
+
+        return $query->orderBy('name')->get(['id', 'name']);
+    }
+
+    /** @return Builder<Institution> */
+    private function institutionQuery(string $formId): Builder
+    {
+        $query = Institution::query();
+        if ($formId !== $this->formSettings->student_rep_registration_form_id) {
+            return $query;
         }
 
         $allowedTypeIds = $this->formSettings->getStudentRepInstitutionTypeIds();
-
-        $query = Institution::query()->where(function ($query) use ($preselectedInstitutionId): void {
-            $query->whereDoesntHave('duties.current_users');
-
-            if ($preselectedInstitutionId !== null) {
-                $query->orWhereKey($preselectedInstitutionId);
-            }
-        });
 
         if ($allowedTypeIds->isNotEmpty()) {
             $query->whereHas('types', fn ($typeQuery) => $typeQuery->whereIn('institution_types.id', $allowedTypeIds));
         }
 
-        return $query->orderBy('name')->get(['id', 'name']);
+        return $query;
     }
 }

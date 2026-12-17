@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Enums\FormOptionSource;
 use App\Models\Form;
 use App\Models\FormField;
-use App\Models\Institution;
 use App\Models\Tenant;
 use Illuminate\Database\Seeder;
 
@@ -66,8 +65,6 @@ class StudentRepRegistrationFormSeeder extends Seeder
         $institutionField->order = 3;
         $institutionField->use_model_options = true;
         $institutionField->option_source = FormOptionSource::Institution;
-        $institutionField->options_model = Institution::class;
-        $institutionField->options_model_field = 'name';
 
         $institutionField->form()->associate($form);
         $institutionField->save();

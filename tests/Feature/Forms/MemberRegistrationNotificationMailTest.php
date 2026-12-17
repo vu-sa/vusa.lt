@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\FormOptionSource;
 use App\Enums\ResponsibilityPurpose;
 use App\Events\MemberRegistrationCreated;
 use App\Listeners\SendMemberRegistrationNotification;
@@ -204,7 +205,7 @@ function createMemberRegistrationForm(Tenant $tenant): Form
         'is_required' => true,
         'order' => 3,
         'use_model_options' => true,
-        'options_model' => Tenant::class,
+        'option_source' => FormOptionSource::Tenant,
     ]);
 
     return $form->fresh(['formFields']);
@@ -215,7 +216,7 @@ function submitMemberRegistration(Form $form, Tenant $tenant): void
     $fields = $form->formFields;
     $nameField = $fields->firstWhere('subtype', 'name');
     $emailField = $fields->firstWhere('subtype', 'email');
-    $tenantField = $fields->first(fn ($f) => $f->use_model_options && $f->options_model === Tenant::class);
+    $tenantField = $fields->first(fn ($f) => $f->resolvedOptionSource() === FormOptionSource::Tenant);
 
     test()->post(route('registrations.store', $form), [
         'data' => [

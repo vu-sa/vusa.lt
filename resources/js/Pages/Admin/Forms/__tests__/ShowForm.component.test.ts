@@ -42,4 +42,36 @@ describe('ShowForm', () => {
     expect(link.attributes('rel')).toBe('noopener noreferrer');
     expect(link.find('[data-slot="external-link-icon"]').exists()).toBe(true);
   });
+
+  it('renders the institution name in registration cells for a legacy select field', () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale: 'lt' } }));
+    const formId = '01jh3wwesm90jdnpb293mtg87r';
+    const institutionId = '01jh3wwesm90jdnpb293mtg87s';
+    const wrapper = mount(ShowForm, {
+      props: {
+        form: {
+          id: formId,
+          name: 'Atstovų registracija',
+          form_fields: [{ id: 1, type: 'select', label: 'Institucija', option_source: 'institution' }],
+        } as unknown as App.Entities.Form,
+        registrationPanel: {
+          registrations: [{
+            id: 1,
+            form_id: formId,
+            created_at: '2026-07-14T06:00:00Z',
+            field_responses: [{ form_field_id: 1, response: { value: institutionId } }],
+          }] as unknown as App.Entities.Registration[],
+          institutions: [{ id: institutionId, name: 'VU Senatas' }],
+        },
+        exportUrl: null,
+        publicUrl: null,
+        can: { update: false, export: false },
+      },
+      global: { stubs: { ...commonStubs, RecordActivity: true } },
+    });
+
+    expect(wrapper.get('tbody').text()).toContain('VU Senatas');
+    expect(wrapper.get('tbody').text()).not.toContain(institutionId);
+    wrapper.unmount();
+  });
 });

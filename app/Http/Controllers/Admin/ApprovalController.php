@@ -186,6 +186,8 @@ class ApprovalController extends AdminController
 
         if ($errors !== []) {
             $message .= ' '.trans_choice('reservations.messages.backtrack_skipped', count($errors), ['count' => count($errors)]);
+
+            return back()->with(['success' => $message, 'toast_description' => implode(' ', array_unique($errors))]);
         }
 
         return back()->with('success', $message);

@@ -1,13 +1,19 @@
 <?php
 
+use App\Enums\FormOptionSource;
 use App\Events\MemberRegistrationCreated;
 use App\Events\StudentRepRegistrationCreated;
+use App\Models\Duty;
 use App\Models\FieldResponse;
 use App\Models\Form;
 use App\Models\FormField;
 use App\Models\Institution;
+use App\Models\InstitutionType;
 use App\Models\Registration;
 use App\Models\Tenant;
+use App\Models\User;
+use App\Services\FormOptionResolver;
+use App\Settings\FormSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
@@ -125,7 +131,10 @@ test('validation requests have a separate rate limit from submissions', function
 });
 
 test('model-backed options are checked against their source', function (string $model, bool $valid): void {
-    $this->field->update(['type' => 'enum', 'use_model_options' => true, 'options_model' => $model]);
+    $this->field->update([
+        'type' => 'enum', 'use_model_options' => true,
+        'option_source' => $model === Tenant::class ? FormOptionSource::Tenant : FormOptionSource::Institution,
+    ]);
     $value = $valid ? $model::factory()->create()->getKey() : 'missing-option';
     $response = $this->postJson(route('registrations.store', $this->form), ['data' => [$this->field->id => ['value' => $value]]]);
     if ($valid) {
@@ -139,6 +148,34 @@ test('model-backed options are checked against their source', function (string $
     'institution accepted' => [Institution::class, true],
     'institution rejected' => [Institution::class, false],
 ]);
+
+test('student rep submissions honor institution types and allow a seat filled after the form was opened', function (): void {
+    Event::fake([StudentRepRegistrationCreated::class]);
+    $type = InstitutionType::factory()->create();
+    $allowed = Institution::factory()->hasAttached($type, [], 'types')->create();
+    $other = Institution::factory()->create();
+
+    $settings = app(FormSettings::class);
+    $settings->student_rep_registration_form_id = $this->form->id;
+    $settings->student_rep_institution_type_ids = [$type->id];
+    $settings->save();
+    $this->field->update(['type' => 'enum', 'use_model_options' => true, 'option_source' => FormOptionSource::Institution]);
+    $resolver = app(FormOptionResolver::class);
+    expect($resolver->optionsFor($this->form, $this->field)->pluck('value')->all())->toBe([$allowed->id]);
+
+    $duty = Duty::factory()->for($allowed)->create();
+    $duty->users()->attach(User::factory()->create(), ['start_date' => today()->subDay()]);
+    expect($resolver->optionsFor($this->form, $this->field))->toBeEmpty();
+
+    $fieldId = $this->field->id;
+    $this->postJson(route('registrations.store', $this->form), ['data' => [$fieldId => ['value' => $other->id]]])
+        ->assertUnprocessable()->assertJsonValidationErrors("data.{$fieldId}.value");
+    $this->postJson(route('registrations.store', $this->form), ['data' => [$fieldId => ['value' => $allowed->id]]])
+        ->assertRedirect();
+
+    expect($this->form->registrations()->count())->toBe(1);
+    Event::assertDispatched(StudentRepRegistrationCreated::class, fn ($event) => $event->institution->is($allowed));
+});
 
 test('omitted optional responses do not create field responses', function (): void {
     $optional = FormField::factory()->for($this->form)->create(['type' => 'number', 'is_required' => false]);

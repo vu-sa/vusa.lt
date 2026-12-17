@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\FormOptionSource;
 use App\Events\MemberRegistrationCreated;
 use App\Events\StudentRepRegistrationCreated;
 use App\Http\Requests\StoreRegistrationRequest;
@@ -11,9 +12,12 @@ use App\Models\FormField;
 use App\Models\Institution;
 use App\Models\Registration;
 use App\Settings\FormSettings;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class RegistrationController extends Controller
 {
@@ -24,17 +28,19 @@ class RegistrationController extends Controller
     {
         try {
             return DB::transaction(function () use ($request, $form) {
+                $form = Form::query()->sharedLock()->findOrFail($form->id);
+                $formData = $request->validatedDataForLockedForm($form);
+
                 $registration = new Registration;
                 $registration->form()->associate($form);
 
                 // Never trust the request for this: the endpoint is public and unauthenticated.
                 $registration->user_id = $request->user()?->id;
 
-                $formData = $request->validated()['data'];
                 /** @var Collection<int, FieldResponse> $fieldResponses */
                 $fieldResponses = collect();
 
-                $formFields = $form->formFields()->get()->keyBy(fn (FormField $field) => (string) $field->id);
+                $formFields = $form->formFields->keyBy(fn (FormField $field) => (string) $field->id);
 
                 // Use foreach instead of collect()->each() so return statements work properly
                 foreach ($formData as $key => $fieldData) {
@@ -89,6 +95,8 @@ class RegistrationController extends Controller
                     'toast_duration' => 8000, // 8 seconds for important registration message
                 ]);
             });
+        } catch (ValidationException|HttpExceptionInterface|ModelNotFoundException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('Registration save failed', [
                 'error' => $e->getMessage(),
@@ -113,8 +121,7 @@ class RegistrationController extends Controller
             return;
         }
 
-        // Find the institution field in the form
-        $institutionField = $form->formFields->first(fn ($field) => $field->use_model_options && $field->options_model === Institution::class);
+        $institutionField = $form->optionSourceField(FormOptionSource::Institution);
 
         if (! $institutionField) {
             Log::warning('Student rep registration form missing institution field', [

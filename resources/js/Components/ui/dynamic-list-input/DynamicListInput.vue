@@ -42,7 +42,7 @@
 
           <!-- Compact: delete moves to a hover-revealed top-right icon -->
           <Button
-            v-if="compact"
+            v-if="compact && canRemove(item)"
             type="button"
             variant="ghost"
             size="icon"
@@ -75,6 +75,7 @@
 
             <!-- Delete button -->
             <Button
+              v-if="canRemove(item)"
               type="button"
               variant="ghost"
               size="icon"
@@ -119,6 +120,7 @@ const props = withDefaults(defineProps<{
   max?: number;
   /** Allow removing all items (empty list) */
   allowEmpty?: boolean;
+  canRemove?: (item: T) => boolean;
   /** Text for empty state */
   emptyText?: string;
   /** Text for "Add first" button */
@@ -137,6 +139,7 @@ const props = withDefaults(defineProps<{
   compact?: boolean;
 }>(), {
   allowEmpty: false,
+  canRemove: () => true,
   emptyText: 'No items added yet',
   addFirstText: 'Add first item',
   addText: 'Add item',
@@ -189,7 +192,8 @@ function updateItem(index: number, newItem: T) {
 }
 
 function removeItem(index: number) {
-  if (items.value.length <= 1 && !props.allowEmpty) return;
+  const item = items.value[index];
+  if (item === undefined || !props.canRemove(item) || (items.value.length <= 1 && !props.allowEmpty)) return;
 
   const newItems = [...items.value];
   newItems.splice(index, 1);
