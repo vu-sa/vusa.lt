@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Api\Admin;
 
+use App\Support\Analytics\ContentPublicPaths;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AnalyticsContentRequest extends FormRequest
 {
@@ -13,7 +15,7 @@ class AnalyticsContentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required', 'string', 'in:news,page'],
+            'type' => ['required', 'string', Rule::in(ContentPublicPaths::TYPES)],
             'id' => ['required', 'integer'],
         ];
     }

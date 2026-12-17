@@ -179,6 +179,28 @@ export interface TypesenseConfigData {
   connectionTimeoutSeconds?: number;
 }
 
+export interface AnalyticsTotals {
+  pageviews: number;
+  visitors: number;
+  visits: number;
+  bounces: number;
+  /** Seconds spent across all visits. */
+  totaltime: number;
+}
+
+export interface AnalyticsSeriesPoint {
+  /** Umami's 'YYYY-MM-DD HH:mm:ss', one per day (or per month over long ranges). */
+  date: string;
+  pageviews: number;
+  visitors: number;
+}
+
+/** Umami's channel names: direct, organicSearch, organicSocial, referral, email, llm, paid… */
+export interface AnalyticsSources {
+  channels: Array<{ channel: string; visitors: number }>;
+  referrers: Array<{ domain: string; visitors: number }>;
+}
+
 /**
  * Tenant-scoped page-view statistics from the self-hosted Umami instance.
  * Route: GET /api/v1/admin/analytics/overview
@@ -190,37 +212,37 @@ export interface AnalyticsOverviewData {
   available: boolean;
   period: '7d' | '30d' | '12m';
   hostname: string;
-  totals: {
-    pageviews: number;
-    visitors: number;
-    visits: number;
-    bounces: number;
-  } | null;
-  series: Array<{
-    date: string;
-    pageviews: number;
-    visitors: number;
-  }>;
+  totals: AnalyticsTotals | null;
+  series: AnalyticsSeriesPoint[];
   topPages: Array<{
     path: string;
     views: number;
+    title: string | null;
+    editUrl: string | null;
   }>;
+  sources: AnalyticsSources;
 }
 
 /**
- * Lifetime traffic for a single piece of content, shown on its edit page.
- * Route: GET /api/v1/admin/analytics/content
- *
- * `dataSince` is the date tracking began — totals for content published before it are a
- * floor, not a lifetime figure.
+ * Traffic for a single piece of content since it was published, shown on its edit page.
  */
 export interface ContentAnalyticsData {
   available: boolean;
-  path: string | null;
-  totals: {
-    pageviews: number;
-    visitors: number;
-    visits: number;
-  } | null;
+  paths: string[];
+  totals: AnalyticsTotals | null;
+  /** Views in the week after publishing; null when that week predates tracking. */
+  firstWeek: number | null;
+  series: AnalyticsSeriesPoint[];
+  sources: AnalyticsSources;
+  since: string;
   dataSince: string;
+  /** Published before tracking began, so the totals are a floor. */
+  partial: boolean;
+}
+
+/** 30-day views per record id for a content list; null means unknown, not zero. */
+export interface ContentViewsData {
+  available: boolean;
+  days: number;
+  views: Record<string, number | null>;
 }
