@@ -27,10 +27,15 @@ test('clean integrity check returns zero and caches its report', function (): vo
     expect(Cache::get(CheckExOfficioIntegrity::CACHE_KEY)['count'])->toBe(0);
 });
 
-test('terms on a trashed source duty do not break the check', function (): void {
+test('integrity check reports live seats whose source duty is in the trash', function (): void {
+    $seat = $this->source->derivedDutiables()->sole();
     $this->sourceDuty->delete();
 
-    $this->artisan('duties:check-ex-officio')->assertExitCode(0);
+    expect(CheckExOfficioIntegrity::execute()['findings'])
+        ->toBe([['kind' => 'trashed_source', 'row_id' => $seat->id, 'source_id' => $this->source->id]]);
+
+    $seat->update(['end_date' => today()->subDay()]);
+    expect(CheckExOfficioIntegrity::execute()['findings'])->toBeEmpty();
 });
 
 test('integrity check reports current date drift', function (): void {

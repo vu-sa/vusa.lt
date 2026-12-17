@@ -38,9 +38,12 @@ class CheckExOfficioIntegrity
 
     private static function findingsForSource(Dutiable $source): array
     {
-        // The relation hides trashed duties, whose terms still exist.
+        // The relation hides trashed duties, whose terms still exist and keep their seats alive.
         if ($source->duty === null) {
-            return [];
+            return $source->derivedDutiables
+                ->filter(fn (Dutiable $seat): bool => DutiablePeriods::grantsAccess($seat))
+                ->map(fn (Dutiable $seat): array => ['kind' => 'trashed_source', 'row_id' => $seat->id, 'source_id' => $source->id])
+                ->values()->all();
         }
         $seats = $source->derivedDutiables;
         $findings = [];

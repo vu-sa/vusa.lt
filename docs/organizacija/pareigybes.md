@@ -170,7 +170,7 @@ kvota)“, vieta priklauso pačios pareigybės padaliniui.
   gali viršyti kvotą (pvz., keičiantis atstovams). Kito padalinio administratoriams
   pilna kvota neleidžia pridėti naujo nario ar atnaujinti jo pasibaigusio laikotarpio.
 - Į kvotą kiekvienas žmogus įskaičiuojamas vieną kartą. Vietą užima ir būsimi bei *ex officio*
-  laikotarpiai. Paskutinė pareigų diena dar įskaitoma.
+  laikotarpiai. Paskutinė pareigų diena dar įskaitoma, o ištrinti nariai vietos neužima.
 - Pašalinus padalinį iš pareigybės kvotų, jo pradėti rankiniai laikotarpiai baigiasi vakar, o dar neprasidėję atšaukiami.
 - Kito padalinio administratoriai gali valdyti savo kvotai priskirtą vietą, jei narys turi tame
   padalinyje dabartinių arba būsimų pareigų. Jei tokių pareigų nėra, išsaugant parodomas įspėjimas.
@@ -430,6 +430,7 @@ ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), Superadminis
 ### Šiukšlinė {#trynimas}
 
 - Pareigybės ištrynimas per **⋯ → Ištrinti pareigybę** perkelia ją į šiukšliadėžę.
+- Pareigybės su dabartiniais ar būsimais nariais ištrinti negalima: pirmiau užbaik jų pareigas.
 - Ištrintą pareigybę galima bet kada **atkurti** iš šiukšliadėžės sąrašo.
 - **Galutinis ištrynimas visam laikui yra blokuojamas**, jei pareigybė kada nors
   turėjo bent vieną narį. Taip apsaugomas duomenų vientisumas ir studentų atstovavimo istorija.
@@ -468,7 +469,8 @@ apie prieigos pokytį. Tai apsaugo administratorių nuo netyčinio prieigos prar
 |---|---|---|
 | Sukuriamas nario laikotarpis su pradžios data šiandien | Iškart suteikiamos pareigybės atsakomybių teisės | Paskirtas narys |
 | Baigiasi paskutinė pareigybės laikotarpio diena | Prieiga iš šio laikotarpio nustoja galioti | Buvęs narys |
-| Paskirtas narys būsimai datai (ateityje) | Sukuriamas būsimas laikotarpis; dabartinių narių sąraše jis atsiras pradžios dieną | Būsimas narys |
+| Paskirtas narys būsimai datai (ateityje) | Iškart suteikiamos pareigybės teisės, kad narys galėtų pasiruošti. Dabartinių narių sąraše, kontaktuose ir laiškuose jis atsiras pradžios dieną | Būsimas narys |
+| Iki laikotarpio pabaigos liko 30 dienų ir narys toliau pareigų neina | Išsiunčiamas priminimas apie pareigų pabaigą. Dėl kartu einamų *ex officio* pareigų atskiras priminimas nesiunčiamas | Narys |
 | Pareigybei priskiriamas tipas su atsakomybėmis (pvz., „Studentų atstovai“) | Pareigybei automatiškai suteikiamos tipo atsakomybės | Pareigybės nariai |
 | Pareigybei priskiriama atsakomybė | Asmuo pradedamas laikyti srities koordinatoriumi | Koordinatorius |
 | Sukuriama nauja studentų atstovų registracija | Pranešimą gauna pareigybė, turinti to organo atsakomybę | Koordinatorius |

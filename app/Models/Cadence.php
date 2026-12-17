@@ -214,6 +214,8 @@ class Cadence extends Model
 
     public function contains(Carbon $date): bool
     {
-        return $date->betweenIncluded($this->start_date, $this->end_date);
+        $day = $date->toDateString();
+
+        return $this->start_date->toDateString() <= $day && $day <= $this->end_date->toDateString();
     }
 }

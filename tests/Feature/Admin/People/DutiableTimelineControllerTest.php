@@ -511,6 +511,25 @@ describe('merging stints', function (): void {
         expect($this->earlier->fresh()->end_date)->toBeNull();
     });
 
+    test('bridging a gap that holds an unselected stint is refused and changes nothing', function (array $dates): void {
+        $between = Dutiable::factory()->create([
+            'duty_id' => $this->duty->id,
+            'dutiable_id' => $this->holder->id,
+            ...$dates,
+        ]);
+
+        asUserWithInertia($this->manager)->post(route('dutiables.timeline.merge'), [
+            'row_ids' => [$this->earlier->id, $this->later->id],
+        ])->assertSessionHasErrors('row_ids');
+
+        expect($this->earlier->fresh()->end_date->toDateString())->toBe('2023-06-30')
+            ->and($this->later->fresh())->not->toBeNull()
+            ->and($between->fresh())->not->toBeNull();
+    })->with([
+        'inside the gap' => [['start_date' => '2023-07-10', 'end_date' => '2023-08-10']],
+        'already overlapping a merged stint' => [['start_date' => '2023-06-20', 'end_date' => '2023-07-10']],
+    ]);
+
     test('the survivor inherits details the earlier row was missing', function (): void {
         // Stated, not assumed: the factory fills additional_email 20% of the time, and
         // merge only fills gaps — so the premise has to be set rather than rolled for.
@@ -569,6 +588,7 @@ describe('merging stints', function (): void {
     });
 
     test('each removed row fires its own DutiableChanged event', function (): void {
+        $this->row->delete();
         $third = Dutiable::factory()->for($this->duty)->create([
             'dutiable_id' => $this->holder->id,
             'start_date' => '2025-07-01',

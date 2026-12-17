@@ -22,7 +22,12 @@ class SyncCadenceDatesFromAnchors
     public static function execute(Cadence $cadence): bool
     {
         $start = self::dateOf($cadence->startMeeting);
-        $end = self::dateOf($cadence->endMeeting);
+        $end = $cadence->endMeeting === null ? null : self::endDateFrom($cadence->endMeeting);
+
+        // A meeting moved past the term's other boundary would leave a term no date falls in.
+        if (($start ?? $cadence->start_date)->gte($end ?? $cadence->end_date)) {
+            return false;
+        }
 
         if ($start !== null) {
             $cadence->start_date = $start;
@@ -53,6 +58,12 @@ class SyncCadenceDatesFromAnchors
                     $cadence->save();
                 }
             });
+    }
+
+    /** A term ends the day before the meeting that closes it, because the next term opens on that day. */
+    public static function endDateFrom(Meeting $meeting): ?Carbon
+    {
+        return self::dateOf($meeting)?->subDay();
     }
 
     private static function dateOf(?Meeting $meeting): ?Carbon
