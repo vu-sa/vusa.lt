@@ -386,6 +386,8 @@
           />
         </div>
       </FormPanel>
+
+      <ContentAnalyticsCard v-if="!isCreate && calendar?.id" :id="calendar.id" type="calendar" />
     </template>
 
     <!-- Danger Zone Slot -->
@@ -417,6 +419,7 @@ import {
   WandSparkles,
 } from '@lucide/vue';
 
+import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import {
   FillActionButton,

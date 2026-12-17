@@ -20,68 +20,86 @@
 
     <WorkspaceSectionTiles workspace-key="svetaine" />
 
-    <OverviewSection v-if="tenants.length > 0" :title="$t('svetaine.overview.traffic.title')">
-      <div class="flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <p v-if="analytics?.hostname" class="text-sm text-muted-foreground">
-            {{ $t('analytics.hostname_hint', { hostname: analytics.hostname }) }}
+    <section v-if="tenants.length > 0" id="lankomumas" aria-labelledby="lankomumas-heading" class="flex min-w-0 flex-col gap-6 lg:gap-8">
+      <header class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b border-border pb-2" data-slot="statistics-chapter-heading">
+        <div class="flex min-w-0 flex-col gap-1">
+          <h2 id="lankomumas-heading" class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
+            {{ $t('svetaine.overview.traffic.title') }}
+          </h2>
+          <p class="text-sm text-muted-foreground">
+            <span v-if="analytics?.hostname">{{ $t('analytics.hostname_hint', { hostname: analytics.hostname }) }}. </span>
+            {{ $t('analytics.since_notice') }}
           </p>
-          <OverviewScopeSwitch v-model="period" :options="periodOptions" :label="$t('svetaine.overview.period')" />
         </div>
-
-        <p class="text-sm text-muted-foreground">
-          {{ $t('analytics.since_notice') }}
-        </p>
-
-        <Skeleton v-if="isFetchingAnalytics" class="h-48 w-full" />
-
-        <EmptyState
-          v-else-if="!analytics?.available"
-          :title="$t('analytics.unavailable_title')"
-          :description="$t('analytics.unavailable_description')"
+        <StatisticsModeSwitch
+          :options="periodOptions"
+          :label="$t('svetaine.overview.period')"
+          test-id-prefix="traffic-period"
+          @toggle="id => period = id as AnalyticsOverviewData['period']"
         />
+      </header>
 
-        <EmptyState
-          v-else-if="!analytics.totals?.pageviews"
-          :title="$t('analytics.empty_title')"
-          :description="$t('analytics.empty_description')"
-        />
-
-        <OverviewChart v-else :summary="trafficSummary">
-          <div ref="analyticsWrapper" class="w-full overflow-x-auto border border-border bg-card p-2" />
-        </OverviewChart>
+      <div v-if="isFetchingAnalytics && !analytics" class="flex flex-col gap-6" aria-hidden="true" data-slot="traffic-skeleton">
+        <div class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+          <Skeleton v-for="figure in 5" :key="figure" class="h-14" />
+        </div>
+        <Skeleton class="h-72 w-full" />
       </div>
-    </OverviewSection>
 
-    <OverviewSection
-      v-if="analytics?.available && analytics.topPages.length > 0"
-      :title="$t('svetaine.overview.top_pages')"
-    >
-      <ol class="divide-y divide-border border-y border-border text-sm" data-slot="top-pages">
-        <li v-for="page in analytics.topPages" :key="page.path" class="flex items-center justify-between gap-4 px-1 py-2.5">
-          <span class="truncate">{{ page.path }}</span>
-          <span class="shrink-0 font-semibold tabular-nums">{{ page.views }}</span>
-        </li>
-      </ol>
-    </OverviewSection>
+      <EmptyState
+        v-else-if="!analytics?.available"
+        :icon="ChartArea"
+        :title="$t('analytics.unavailable_title')"
+        :description="$t('analytics.unavailable_description')"
+      />
+
+      <EmptyState
+        v-else-if="!analytics.totals?.pageviews"
+        :icon="ChartArea"
+        :title="$t('analytics.empty_title')"
+        :description="$t('analytics.empty_description')"
+      />
+
+      <template v-else>
+        <TrafficFigures :figures="trafficFigures" />
+
+        <StatisticsPanel :title="isMonthly ? $t('analytics.trend_monthly') : $t('analytics.trend')" :icon="ChartArea">
+          <TrafficTrendChart :series="analytics.series" :summary="trafficSummary" />
+        </StatisticsPanel>
+
+        <div class="grid items-start gap-6 lg:grid-cols-12">
+          <StatisticsPanel v-if="analytics.topPages.length > 0" :title="$t('svetaine.overview.top_pages')" :icon="FileText" class="lg:col-span-7">
+            <TopPagesList :pages="analytics.topPages" />
+          </StatisticsPanel>
+          <StatisticsPanel :title="$t('analytics.sources.title')" :icon="Signpost" class="lg:col-span-5">
+            <TrafficSourcesBreakdown :sources="analytics.sources" />
+          </StatisticsPanel>
+        </div>
+      </template>
+    </section>
   </OverviewPage>
 </template>
 
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { area, axisBottom, axisLeft, max, scaleLinear, scaleTime, select } from 'd3';
-import { computed, nextTick, ref, watch } from 'vue';
+import { ChartArea, FileText, Signpost } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
-import OverviewChart from '@/Components/Overview/OverviewChart.vue';
+import TrafficFigures, { type TrafficFigure } from '@/Components/Analytics/TrafficFigures.vue';
+import TrafficSourcesBreakdown from '@/Components/Analytics/TrafficSourcesBreakdown.vue';
+import TrafficTrendChart from '@/Components/Analytics/TrafficTrendChart.vue';
+import { averageVisitSeconds, formatDuration, oneTimeVisitShare } from '@/Components/Analytics/trafficSources';
 import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
 import WorkspaceSectionTiles from '@/Components/Overview/WorkspaceSectionTiles.vue';
-import OverviewScopeSwitch from '@/Components/Overview/OverviewScopeSwitch.vue';
-import { EmptyState, OverviewSection } from '@/Components/Patterns';
+import { EmptyState } from '@/Components/Patterns';
+import StatisticsModeSwitch from '@/Components/Statistics/StatisticsModeSwitch.vue';
+import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { useApi } from '@/Composables/useApi';
+import TopPagesList from '@/Features/Admin/SiteAnalytics/TopPagesList.vue';
 import type { AnalyticsOverviewData } from '@/Types/api.d';
 
 import { summarizeTrafficTrend } from './Composables/trafficTrend';
@@ -154,11 +172,11 @@ const numbers = computed<OverviewNumberItem[]>(() => {
  */
 const period = ref<AnalyticsOverviewData['period']>('30d');
 
-const periodOptions = computed(() => [
-  { value: '7d', label: $t('analytics.period_7d') },
-  { value: '30d', label: $t('analytics.period_30d') },
-  { value: '12m', label: $t('analytics.period_12m') },
-]);
+const periodOptions = computed(() => (['7d', '30d', '12m'] as const).map(id => ({
+  id,
+  label: $t(`analytics.period_${id}`),
+  active: period.value === id,
+})));
 
 const analyticsUrl = computed(() => route('api.v1.admin.analytics.overview', {
   tenant_id: props.providedTenant?.id,
@@ -175,14 +193,6 @@ const { data: analytics, isFetching: isFetchingAnalytics } = useApi<AnalyticsOve
     showErrorToast: false,
   },
 );
-
-const analyticsWrapper = ref<HTMLElement | null>(null);
-
-// Umami returns 'YYYY-MM-DD HH:mm:ss'; normalise to ISO so Date parsing is not implementation-defined.
-const analyticsSeries = computed(() => analytics.value?.series?.map(point => ({
-  ...point,
-  date: new Date(point.date.replace(' ', 'T')),
-})) ?? []);
 
 // The figure's text twin (O17): the plot alone must never be the only carrier of the message.
 const trafficSummary = computed(() => {
@@ -201,72 +211,25 @@ const trafficSummary = computed(() => {
   })} ${$t(`svetaine.overview.traffic.${trend.direction}`)}`;
 });
 
-const CHART_WIDTH = 720;
-const CHART_HEIGHT = 200;
-const CHART_MARGIN = { top: 20, right: 10, bottom: 30, left: 35 };
+/** 12 months come back per month; the panel title says which. */
+const isMonthly = computed(() => (analytics.value?.series.length ?? 0) > 0 && period.value === '12m');
 
-// The brand token, not a hex: dark mode swaps it (red → amber) without this file knowing.
-const drawAnalyticsChart = (container: HTMLElement) => {
-  const series = analyticsSeries.value;
-  const first = series[0]?.date ?? new Date();
-  const last = series[series.length - 1]?.date ?? first;
+const trafficFigures = computed<TrafficFigure[]>(() => {
+  const totals = analytics.value?.totals;
 
-  const x = scaleTime()
-    .domain([first, last])
-    .range([CHART_MARGIN.left, CHART_WIDTH - CHART_MARGIN.right]);
-  const y = scaleLinear()
-    .domain([0, max(series, point => point.pageviews) ?? 0])
-    .nice(3)
-    .range([CHART_HEIGHT - CHART_MARGIN.bottom, CHART_MARGIN.top]);
-
-  const svg = select(container)
-    .append('svg')
-    .attr('viewBox', `0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`)
-    .attr('class', 'h-auto w-full');
-
-  const yAxis = svg.append('g')
-    .attr('transform', `translate(${CHART_MARGIN.left},0)`)
-    .call(axisLeft(y).ticks(3).tickFormat(value => `${Math.round(Number(value))}`)
-      .tickSize(-(CHART_WIDTH - CHART_MARGIN.left - CHART_MARGIN.right)));
-  yAxis.select('.domain').remove();
-  yAxis.selectAll('.tick line').attr('class', 'stroke-border');
-
-  const xAxis = svg.append('g')
-    .attr('transform', `translate(0,${CHART_HEIGHT - CHART_MARGIN.bottom})`)
-    .call(axisBottom(x).ticks(6));
-  xAxis.select('.domain').attr('class', 'stroke-muted-foreground');
-  xAxis.selectAll('.tick line').attr('class', 'stroke-border');
-
-  svg.selectAll('.tick text').attr('class', 'fill-muted-foreground text-[11px]');
-
-  const pageviewsArea = area<(typeof series)[number]>()
-    .x(point => x(point.date))
-    .y0(y(0))
-    .y1(point => y(point.pageviews));
-
-  svg.append('path')
-    .datum(series)
-    .attr('fill', 'var(--brand-fill)')
-    .attr('fill-opacity', 0.15)
-    .attr('d', pageviewsArea);
-
-  svg.append('path')
-    .datum(series)
-    .attr('fill', 'none')
-    .attr('stroke', 'var(--brand-fill)')
-    .attr('stroke-width', 2)
-    .attr('d', pageviewsArea.lineY1());
-};
-
-// The figure only exists once data has arrived, so wait for the DOM before drawing.
-watch(analyticsSeries, async () => {
-  await nextTick();
-
-  if (!analyticsWrapper.value) {
-    return;
+  if (!totals) {
+    return [];
   }
 
-  analyticsWrapper.value.innerHTML = '';
-  drawAnalyticsChart(analyticsWrapper.value);
+  const averageVisit = averageVisitSeconds(totals);
+  const onePage = oneTimeVisitShare(totals);
+
+  return [
+    { key: 'pageviews', label: $t('analytics.pageviews'), value: totals.pageviews },
+    { key: 'visitors', label: $t('analytics.visitors'), value: totals.visitors },
+    { key: 'visits', label: $t('analytics.visits'), value: totals.visits },
+    { key: 'avg_visit', label: $t('analytics.avg_visit'), value: averageVisit === null ? '–' : formatDuration(averageVisit) },
+    { key: 'one_page', label: $t('analytics.one_page_visits'), value: onePage === null ? '–' : `${onePage}%` },
+  ];
 });
 </script>

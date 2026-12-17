@@ -46,12 +46,19 @@ const availableOverview: AnalyticsOverviewData = {
   available: true,
   period: '30d',
   hostname: 'mif.vusa.lt',
-  totals: { pageviews: 120, visitors: 45, visits: 60, bounces: 12 },
+  totals: { pageviews: 120, visitors: 45, visits: 60, bounces: 12, totaltime: 5400 },
   series: [
     { date: '2026-07-25 00:00:00', pageviews: 30, visitors: 10 },
     { date: '2026-07-26 00:00:00', pageviews: 90, visitors: 35 },
   ],
-  topPages: [{ path: '/lt', views: 80 }],
+  topPages: [
+    { path: '/lt', views: 80, title: null, editUrl: null },
+    { path: '/lt/naujiena/stovykla', views: 40, title: 'Stovykla', editUrl: '/mano/news/7/edit' },
+  ],
+  sources: {
+    channels: [{ channel: 'organicSocial', visitors: 30 }, { channel: 'direct', visitors: 15 }],
+    referrers: [{ domain: 'facebook.com', visitors: 28 }],
+  },
 };
 
 const counts = { newsDrafts: 2, calendarDrafts: 0, news: 14, pages: 9 };
@@ -94,6 +101,28 @@ describe('ShowSvetaine traffic section', () => {
     expect(wrapper.text()).toContain('analytics.hostname_hint');
   });
 
+  it('links a top page to its editor only when the server sent an edit url', () => {
+    mockController.data.value = availableOverview;
+
+    const rows = mountPage().findAll('[data-slot="top-pages"] li');
+
+    expect(rows[0]?.find('a').exists()).toBe(false);
+    expect(rows[1]?.find('a').attributes('href')).toBe('/mano/news/7/edit');
+    expect(rows[1]?.text()).toContain('Stovykla');
+  });
+
+  it('shows the derived visit figures and where visitors came from', () => {
+    mockController.data.value = availableOverview;
+
+    const wrapper = mountPage();
+
+    // 5400 s over 60 visits; 12 of 60 visits ended on their first page.
+    expect(wrapper.find('[data-figure="avg_visit"]').text()).toContain('1 min 30 s');
+    expect(wrapper.find('[data-figure="one_page"]').text()).toContain('20%');
+    expect(wrapper.find('[data-slot="traffic-sources-legend"]').text()).toContain('67%');
+    expect(wrapper.find('[data-slot="traffic-referrers"]').text()).toContain('facebook.com');
+  });
+
   it('always states when data collection started, whatever the fetch state', () => {
     mockController.isFetching.value = true;
 
@@ -124,7 +153,7 @@ describe('ShowSvetaine traffic section', () => {
   it('shows an empty state when the tenant has no page views yet', () => {
     mockController.data.value = {
       ...availableOverview,
-      totals: { pageviews: 0, visitors: 0, visits: 0, bounces: 0 },
+      totals: { pageviews: 0, visitors: 0, visits: 0, bounces: 0, totaltime: 0 },
       series: [],
       topPages: [],
     };
