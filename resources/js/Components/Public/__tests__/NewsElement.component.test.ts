@@ -123,4 +123,25 @@ describe('NewsElement', () => {
     const emitted = wrapper.emitted('update:element');
     expect((emitted!.at(-1)![0] as News).json_content.eyebrow).toBe('Studentams');
   });
+
+  it('uses each article public_url for cross-tenant links in both featured and list rows', () => {
+    const featured = makeItem({
+      id: 1,
+      title: 'MIF naujiena',
+      permalink: 'mif-naujiena',
+      public_url: 'https://mif.vusa.test/lt/naujiena/mif-naujiena',
+    });
+    const second = makeItem({
+      id: 2,
+      title: 'TSPMI naujiena',
+      permalink: 'tspmi-naujiena',
+      public_url: 'https://tspmi.vusa.test/lt/naujiena/tspmi-naujiena',
+    });
+
+    const wrapper = mountWith([featured, second]);
+    const hrefs = wrapper.findAll('a').map(link => link.attributes('href'));
+
+    expect(hrefs).toContain('https://mif.vusa.test/lt/naujiena/mif-naujiena');
+    expect(hrefs).toContain('https://tspmi.vusa.test/lt/naujiena/tspmi-naujiena');
+  });
 });

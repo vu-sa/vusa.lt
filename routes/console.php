@@ -11,6 +11,7 @@ use App\Models\ContentEditorDraft;
 use App\Models\PendingUpload;
 use App\Models\ReservationDraft;
 use App\Models\User;
+use App\Services\Learning\PersistDetectedLearningProgress;
 use App\Services\SystemMonitorService;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use Illuminate\Foundation\Inspiring;
@@ -148,6 +149,13 @@ Schedule::command('institutions:refresh-activity-status')
     ->name('refresh-institution-activity-status')
     ->withoutOverlapping(30);
 
+// Documents flip in-effect status at midnight Vilnius without a SharePoint edit.
+Schedule::command('documents:refresh-effect-status')
+    ->dailyAt('00:10')
+    ->timezone('Europe/Vilnius')
+    ->name('refresh-document-effect-status')
+    ->withoutOverlapping(15);
+
 // Mailing lists: membership follows duties (terms end with no save to react to), and the
 // archive copy and list stats follow Mailman. Both are no-ops until Mailman is configured.
 Schedule::command('mailing-lists:sync')
@@ -199,10 +207,12 @@ Schedule::command('telescope:prune --hours=168')
     ->withoutOverlapping(30);
 
 // Retention comes from config/activitylog.php (clean_after_days), which was
-// already set to 365 — the command was simply never scheduled.
+// already set to 365 — the command was simply never scheduled. Persist detected
+// learning steps first so pruning old meeting-creation logs never reopens them.
 Schedule::command('activitylog:clean')
     ->weeklyOn(0, '02:30')
     ->name('clean-activity-log')
+    ->before(fn () => app(PersistDetectedLearningProgress::class)->execute())
     ->withoutOverlapping(60);
 
 // Staging tracks production's data as well as its code. The command refuses to

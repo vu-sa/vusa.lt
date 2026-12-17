@@ -18,6 +18,7 @@ use App\Models\LearningProgress;
 use App\Models\LearningStep;
 use App\Models\User;
 use App\Services\Learning\LearningPath;
+use App\Services\Learning\PersistDetectedLearningProgress;
 use App\Services\Learning\ResolvedLearningItem;
 use App\Services\Learning\SystemSteps\SystemStepRegistry;
 use App\Support\MorphMap;
@@ -62,9 +63,20 @@ class ResolveLearningPath
         $progress = LearningProgress::query()->whereIn('user_id', $users->pluck('id'))
             ->whereIn('progressable_type', [MorphMap::alias(LearningStep::class), MorphMap::alias(KnowledgeItem::class)])->get()->groupBy('user_id');
         $detections = [];
+        $systemStepsByKey = $steps->where('is_system', true)->keyBy('key');
         foreach (SystemStepRegistry::definitions() as $key => $definition) {
             if ($definition['detector'] !== null) {
-                $detections[$key] = app($definition['detector'])->doneFor($users->pluck('id')->values())->flip();
+                $detectedUserIds = app($definition['detector'])->doneFor($users->pluck('id')->values());
+                $detections[$key] = $detectedUserIds->flip();
+
+                if ($definition['persist'] && $detectedUserIds->isNotEmpty() && $systemStepsByKey->has($key)) {
+                    $systemStep = $systemStepsByKey->get($key);
+                    $persisted = app(PersistDetectedLearningProgress::class)->persistForStep($systemStep, $detectedUserIds);
+                    if ($persisted > 0) {
+                        $progress = LearningProgress::query()->whereIn('user_id', $users->pluck('id'))
+                            ->whereIn('progressable_type', [MorphMap::alias(LearningStep::class), MorphMap::alias(KnowledgeItem::class)])->get()->groupBy('user_id');
+                    }
+                }
             }
         }
         $paths = collect();
@@ -154,8 +166,9 @@ class ResolveLearningPath
         if (self::sourceUpdated($step, $state, $completedAt)) {
             $state = 'updated';
         }
+        $autoCompleted = $state === 'done' && $step instanceof LearningStep && SystemStepRegistry::persistsDetection($step);
 
-        return new ResolvedLearningItem($step, $state, false, $completedAt, $winner->importance, $stage, $winner->label(app()->getLocale()), $notes, $winner->id, $winner->type->value.':'.$winner->source_id.':'.$winner->tenant_id);
+        return new ResolvedLearningItem($step, $state, $autoCompleted, $completedAt, $winner->importance, $stage, $winner->label(app()->getLocale()), $notes, $winner->id, $winner->type->value.':'.$winner->source_id.':'.$winner->tenant_id);
     }
 
     public static function sourceUpdated(LearningStep|KnowledgeItem $step, string $state, ?Carbon $completedAt): bool

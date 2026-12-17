@@ -463,24 +463,24 @@ class Document extends Model
     }
 
     /**
-     * Calculate if document is currently in effect based on effective and expiration dates
+     * Calculate if document is currently in effect based on whole Europe/Vilnius calendar days:
+     * from the start of effective_date through the end of expiration_date.
      */
     public function calculateIsInEffect(): ?bool
     {
-        $now = Carbon::now();
-
         // If both dates are null, document has no defined validity period
         if ($this->effective_date === null && $this->expiration_date === null) {
             return null; // UI will not show Galioja/Negalioja for these
         }
 
-        // Check effective date constraint (if exists)
-        $effectiveCheck = $this->effective_date === null || $now->greaterThanOrEqualTo($this->effective_date);
+        $now = Carbon::now('Europe/Vilnius');
 
-        // Check expiration date constraint (if exists)
-        $expirationCheck = $this->expiration_date === null || $now->lessThanOrEqualTo($this->expiration_date);
+        $effectiveCheck = $this->effective_date === null
+            || $now->greaterThanOrEqualTo($this->effective_date->copy()->timezone('Europe/Vilnius')->startOfDay());
 
-        // Document is in effect if both constraints are satisfied
+        $expirationCheck = $this->expiration_date === null
+            || $now->lessThanOrEqualTo($this->expiration_date->copy()->timezone('Europe/Vilnius')->endOfDay());
+
         return $effectiveCheck && $expirationCheck;
     }
 

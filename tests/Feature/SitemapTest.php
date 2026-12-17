@@ -366,15 +366,49 @@ describe('Model Sitemap Integration', function (): void {
             'tenant_id' => $this->tenant->id,
             'permalink' => 'test-page',
             'title' => 'Test Page',
+            'lang' => 'lt',
             'is_active' => true,
         ]);
 
         $sitemapTag = $page->toSitemapTag();
 
         expect($sitemapTag)->toBeInstanceOf(Url::class)
-            ->and($sitemapTag->url)->toBe('/test-page')
+            ->and($sitemapTag->url)->toBe('https://www.vusa.test/lt/test-page')
             ->and($sitemapTag->priority)->toBe(0.7)
             ->and($sitemapTag->changeFrequency)->toBe('monthly');
+    });
+
+    it('uses publicUrl for EN pages in sitemap and omits inactive alternate links', function (): void {
+        $lt = Page::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'permalink' => 'lt-puslapis',
+            'title' => 'LT puslapis',
+            'lang' => 'lt',
+            'is_active' => true,
+        ]);
+
+        $en = Page::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'permalink' => 'en-page',
+            'title' => 'EN Page',
+            'lang' => 'en',
+            'is_active' => false,
+            'other_lang_id' => $lt->id,
+        ]);
+
+        $lt->update(['other_lang_id' => $en->id]);
+
+        $content = $this->get('/sitemap-pages.xml', ['HTTP_HOST' => 'www.vusa.test'])->assertOk()->getContent();
+        expect($content)
+            ->toContain('<loc>https://www.vusa.test/lt/lt-puslapis</loc>')
+            ->not->toContain('en-page');
+
+        $en->update(['is_active' => true]);
+
+        $contentAfter = $this->get('/sitemap-pages.xml', ['HTTP_HOST' => 'www.vusa.test'])->assertOk()->getContent();
+        expect($contentAfter)
+            ->toContain('<loc>https://www.vusa.test/en/en-page</loc>')
+            ->toContain('hreflang="en" href="https://www.vusa.test/en/en-page"');
     });
 });
 

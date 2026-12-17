@@ -7,7 +7,6 @@ use App\Models\Calendar;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Tag;
-use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 
 class TopicController extends PublicController
@@ -50,7 +49,7 @@ class TopicController extends PublicController
             ->whereHas('tags', fn ($query) => $query->whereKey($tag->id))
             ->published()
             ->forLocale($locale)
-            ->where('date', '>=', Carbon::now()->startOfDay())
+            ->upcoming()
             ->with('tenant:id,alias,shortname')
             ->orderBy('date')
             ->limit(6)

@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\News;
+use App\Rules\SoftDeleteRules;
+use App\Rules\ValidTranslationPair;
 
 class StoreNewsRequest extends NewsRequest
 {
@@ -21,6 +23,14 @@ class StoreNewsRequest extends NewsRequest
         return array_merge(parent::rules(), [
             'short' => 'required|string',
             'tenant_id' => ['required', 'integer', 'exists:tenants,id', $this->tenantIdInAuthorizedScope('news.create.padalinys')],
+            'other_lang_id' => [
+                'nullable', 'integer', SoftDeleteRules::existsLive('news'),
+                new ValidTranslationPair(
+                    modelClass: News::class,
+                    lang: (string) $this->input('lang'),
+                    tenantId: $this->filled('tenant_id') ? (int) $this->input('tenant_id') : null,
+                ),
+            ],
         ]);
     }
 }

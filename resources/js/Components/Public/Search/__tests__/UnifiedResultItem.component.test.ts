@@ -22,3 +22,34 @@ it('renders the readable part of a search summary', () => {
   expect(wrapper.text()).not.toContain('void(0)');
   expect(wrapper.find('img, script, style, strong').exists()).toBe(false);
 });
+
+it('uses doc.public_url for cross-tenant news and page search hits', () => {
+  const newsWrapper = mount(UnifiedResultItem, {
+    props: {
+      collection: 'news',
+      doc: {
+        id: 10,
+        title: 'MIF naujiena',
+        permalink: 'mif-naujiena',
+        public_url: 'https://mif.vusa.test/lt/naujiena/mif-naujiena',
+      },
+      icon: { template: '<span />' },
+    },
+  });
+
+  const pageWrapper = mount(UnifiedResultItem, {
+    props: {
+      collection: 'pages',
+      doc: {
+        id: 20,
+        title: 'MIF puslapis',
+        permalink: 'mif-puslapis',
+        public_url: 'https://mif.vusa.test/lt/mif-puslapis',
+      },
+      icon: { template: '<span />' },
+    },
+  });
+
+  expect(newsWrapper.find('a').attributes('href')).toBe('https://mif.vusa.test/lt/naujiena/mif-naujiena');
+  expect(pageWrapper.find('a').attributes('href')).toBe('https://mif.vusa.test/lt/mif-puslapis');
+});

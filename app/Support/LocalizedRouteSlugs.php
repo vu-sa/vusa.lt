@@ -54,6 +54,53 @@ final class LocalizedRouteSlugs
     ];
 
     /**
+     * First URL segments after `{lang}` registered in the router — anything a root page
+     * permalink (`/{lang}/{permalink}`) would be shadowed by.
+     *
+     * @return list<string>
+     */
+    public static function reservedPageSlugs(): array
+    {
+        $slugs = [];
+
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            $uri = ltrim($route->uri(), '/');
+
+            if (! preg_match('#^\{lang\??\}/([^/]+)#', $uri, $matches)) {
+                continue;
+            }
+
+            $segment = $matches[1];
+
+            if (preg_match('/^\{([^}?]+)\??\}$/', $segment, $paramMatch)) {
+                $param = $paramMatch[1];
+
+                if (isset(self::SLUGS[$param])) {
+                    foreach (self::accepted($param) as $slug) {
+                        $slugs[] = strtolower($slug);
+                    }
+                }
+
+                continue;
+            }
+
+            $slugs[] = strtolower($segment);
+        }
+
+        $slugs = array_values(array_unique($slugs));
+        sort($slugs);
+
+        return $slugs;
+    }
+
+    public static function isReservedPagePermalink(string $permalink): bool
+    {
+        $firstSegment = strtolower(explode('/', ltrim($permalink, '/'))[0]);
+
+        return $firstSegment !== '' && in_array($firstSegment, self::reservedPageSlugs(), true);
+    }
+
+    /**
      * Every slug a parameter accepts, for the route's `whereIn()` constraint.
      *
      * @return array<int, string>

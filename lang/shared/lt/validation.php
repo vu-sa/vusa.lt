@@ -175,6 +175,7 @@ return [
     'page_parent_tenant_mismatch' => 'Tėvinis puslapis turi priklausyti tam pačiam padaliniui.',
     'page_parent_cycle' => 'Šis puslapis yra šio puslapio palikuonis ir negali tapti jo tėviniu.',
     'page_parent_too_deep' => 'Puslapiai gali būti įdėti ne daugiau kaip 3 lygių gylyje.',
+    'page_permalink_reserved' => 'Šis adresas rezervuotas svetainės skiltims. Pasirink kitą nuorodą.',
 
     'custom' => [
         'attribute-name' => [

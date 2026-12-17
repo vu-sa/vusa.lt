@@ -80,13 +80,15 @@ final class LinkListResolver implements ResolvesContentPart
                     continue;
                 }
 
+                $publicUrl = $resolvedNews->publicUrl();
                 $items[] = [
                     'id' => $resolvedNews->id,
                     'title' => $resolvedNews->title,
-                    'href' => LocalizedRouteSlugs::route('news', [
+                    'href' => $publicUrl ?? LocalizedRouteSlugs::route('news', [
                         'subdomain' => $context->subdomain,
                         'news' => $resolvedNews->permalink,
                     ], $resolvedNews->lang),
+                    'public_url' => $publicUrl,
                     'imageUrl' => $resolvedNews->getImageUrl(),
                     'image_media' => $resolvedNews->imageData('image'),
                     'publishedAt' => optional($resolvedNews->publish_time)->toIso8601String(),
@@ -95,21 +97,23 @@ final class LinkListResolver implements ResolvesContentPart
         } elseif ($source === 'pages') {
             $ids = array_slice($this->intIds($options['pageIds'] ?? []), 0, self::MAX_PINNED_IDS);
             foreach (collect($ids)->map(fn ($id) => $pagesById->get($id))->filter()->take($limit) as $page) {
-                $resolvedPage = $this->followLocale($page, $context->locale, fn (Page $p) => Page::query()->where('is_active', true)->find($p->other_lang_id));
+                $resolvedPage = $this->followLocale($page, $context->locale, fn (Page $p) => $p->publicTranslation());
                 if (! $resolvedPage) {
                     $droppedForLocale++;
 
                     continue;
                 }
 
+                $publicUrl = $resolvedPage->publicUrl();
                 $items[] = [
                     'id' => $resolvedPage->id,
                     'title' => $resolvedPage->title,
-                    'href' => route('page', [
+                    'href' => $publicUrl ?? route('page', [
                         'subdomain' => $context->subdomain,
                         'lang' => $resolvedPage->lang,
                         'permalink' => $resolvedPage->permalink,
                     ]),
+                    'public_url' => $publicUrl,
                     'imageUrl' => null,
                     'publishedAt' => null,
                 ];
@@ -168,7 +172,10 @@ final class LinkListResolver implements ResolvesContentPart
         $alias = $options['topicAlias'] ?? null;
         $topicAlias = is_string($alias) && $alias !== '' ? $alias : null;
 
-        return NewsCollection::getPublishedForTenant($tenantId, $context->locale, $limit, $topicAlias);
+        $news = NewsCollection::getPublishedForTenant($tenantId, $context->locale, $limit, $topicAlias);
+        $news->loadMissing(['media', 'tenant']);
+
+        return $news;
     }
 
     /** @return Collection<int, News> */
@@ -181,7 +188,7 @@ final class LinkListResolver implements ResolvesContentPart
         return News::query()
             ->whereIn('id', array_slice($ids, 0, self::MAX_PINNED_IDS * 4))
             ->publiclyVisible()
-            ->with(['media', 'other_language_news.media'])
+            ->with(['media', 'tenant', 'other_language_news.media', 'other_language_news.tenant'])
             ->get(['id', 'title', 'permalink', 'lang', 'other_lang_id', 'tenant_id', 'publish_time'])
             ->keyBy('id');
     }
@@ -196,6 +203,7 @@ final class LinkListResolver implements ResolvesContentPart
         return Page::query()
             ->whereIn('id', array_slice($ids, 0, self::MAX_PINNED_IDS * 4))
             ->where('is_active', true)
+            ->with(['tenant', 'otherLanguagePage.tenant'])
             ->get(['id', 'title', 'permalink', 'lang', 'other_lang_id', 'tenant_id'])
             ->keyBy('id');
     }

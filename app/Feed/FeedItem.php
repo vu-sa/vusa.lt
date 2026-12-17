@@ -13,10 +13,13 @@ use Spatie\Feed\FeedItem as SpatieFeedItem;
  * views only need to guard with __isset('content').
  *
  * @property array<int, array{hreflang: string, href: string}> $alternates
+ * @property string|null $guid
  */
 class FeedItem extends SpatieFeedItem
 {
     protected ?string $content = null;
+
+    protected ?string $guid = null;
 
     /** @var array<int, array{hreflang: string, href: string}> */
     protected array $alternates = [];
@@ -24,6 +27,13 @@ class FeedItem extends SpatieFeedItem
     public function content(string $content): self
     {
         $this->content = $content;
+
+        return $this;
+    }
+
+    public function guid(string $guid): self
+    {
+        $this->guid = $guid;
 
         return $this;
     }

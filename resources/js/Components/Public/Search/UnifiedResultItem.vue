@@ -180,9 +180,9 @@ const href = computed(() => {
         }
         return route('contacts.institution', { ...base, institution: doc.id });
       case 'news':
-        return localizedRoute('news', { subdomain: base.subdomain, news: doc.permalink }, base.lang);
+        return (doc.public_url as string | undefined) || localizedRoute('news', { subdomain: base.subdomain, news: doc.permalink }, (doc.lang as string | undefined) || base.lang);
       case 'pages':
-        return route('page', { ...base, permalink: doc.permalink });
+        return (doc.public_url as string | undefined) || route('page', { ...base, lang: (doc.lang as string | undefined) || base.lang, permalink: doc.permalink });
       case 'calendar':
         return (doc.public_url as string | undefined) || route('calendar.event', { ...base, calendar: doc.id });
       default:

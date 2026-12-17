@@ -78,8 +78,9 @@ class SitemapController extends Controller
 
                 // Add pages using model-based approach
                 $pages = Page::where('tenant_id', $tenant->id)
-                    ->with(['media', 'otherLanguagePage'])
+                    ->with(['media', 'tenant', 'otherLanguagePage.tenant'])
                     ->where('is_active', true)
+                    ->where('permalink', '!=', '')
                     ->get();
 
                 foreach ($pages as $page) {

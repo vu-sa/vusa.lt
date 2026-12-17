@@ -16,6 +16,7 @@ use App\Models\KnowledgeItem;
 use App\Models\LearningAudience;
 use App\Models\LearningProgress;
 use App\Models\LearningStep;
+use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
 use App\Models\User;
@@ -235,4 +236,126 @@ test('responsibility ids and system purposes match the holders of the role', fun
 test('the learning path includes the install app system step', function (): void {
     $user = User::factory()->create();
     expect(ResolveLearningPath::execute($user)->steps->pluck('item.key'))->toContain('install_app');
+});
+
+test('record_first_meeting persists to learning_progress with the first meeting log time and stays done after activity_log is pruned', function (): void {
+    [$user] = learningRep();
+    $step = LearningStep::query()->where('key', 'record_first_meeting')->firstOrFail();
+    $recordedAt = now()->subDays(400)->startOfSecond();
+
+    DB::table('activity_log')->insert([
+        'log_name' => 'default',
+        'description' => 'created',
+        'subject_type' => MorphMap::alias(Meeting::class),
+        'subject_id' => '01JMEETING0000000000000001',
+        'causer_type' => MorphMap::alias(User::class),
+        'causer_id' => $user->id,
+        'event' => 'created',
+        'created_at' => $recordedAt,
+        'updated_at' => $recordedAt,
+    ]);
+
+    $beforePrune = ResolveLearningPath::execute($user);
+    $itemBefore = $beforePrune->steps->firstWhere('item.id', $step->id);
+
+    expect($itemBefore->state)->toBe('done')
+        ->and($itemBefore->autoCompleted)->toBeTrue()
+        ->and($itemBefore->completedAt?->equalTo($recordedAt))->toBeTrue();
+
+    $this->assertDatabaseHas('learning_progress', [
+        'user_id' => $user->id,
+        'progressable_type' => $step->getMorphClass(),
+        'progressable_id' => $step->id,
+        'status' => LearningProgressStatus::Done->value,
+        'completed_at' => $recordedAt->format('Y-m-d H:i:s'),
+    ]);
+
+    // Simulate activitylog:clean pruning rows older than 365 days.
+    DB::table('activity_log')->delete();
+
+    $afterPrune = ResolveLearningPath::execute($user);
+    $itemAfter = $afterPrune->steps->firstWhere('item.id', $step->id);
+
+    expect($itemAfter->state)->toBe('done')
+        ->and($itemAfter->autoCompleted)->toBeTrue()
+        ->and($afterPrune->totals()['essentialDone'])->toBe($beforePrune->totals()['essentialDone'])
+        ->and($afterPrune->totals()['allDone'])->toBe($beforePrune->totals()['allDone']);
+});
+
+test('learning:persist-detected-steps promotes skipped rows, keeps existing done timestamps, and skips inactive steps', function (): void {
+    [$skippedUser] = learningRep();
+    [$alreadyDoneUser] = learningRep();
+    $step = LearningStep::query()->where('key', 'record_first_meeting')->firstOrFail();
+    $firstMeetingAt = now()->subDays(200)->startOfSecond();
+    $originalDoneAt = now()->subDays(300)->startOfSecond();
+
+    LearningProgress::factory()->for($skippedUser)->create([
+        'progressable_type' => $step->getMorphClass(),
+        'progressable_id' => $step->id,
+        'status' => LearningProgressStatus::Skipped,
+        'completed_at' => now()->subDays(10),
+    ]);
+    LearningProgress::factory()->for($alreadyDoneUser)->create([
+        'progressable_type' => $step->getMorphClass(),
+        'progressable_id' => $step->id,
+        'status' => LearningProgressStatus::Done,
+        'completed_at' => $originalDoneAt,
+    ]);
+
+    foreach ([$skippedUser, $alreadyDoneUser] as $idx => $rep) {
+        DB::table('activity_log')->insert([
+            'log_name' => 'default',
+            'description' => 'created',
+            'subject_type' => MorphMap::alias(Meeting::class),
+            'subject_id' => '01JMEETING000000000000001'.$idx,
+            'causer_type' => MorphMap::alias(User::class),
+            'causer_id' => $rep->id,
+            'event' => 'created',
+            'created_at' => $firstMeetingAt,
+            'updated_at' => $firstMeetingAt,
+        ]);
+    }
+
+    // Inactive step does nothing.
+    $step->update(['is_active' => false]);
+    $this->artisan('learning:persist-detected-steps')->assertSuccessful();
+    expect(LearningProgress::query()->where('user_id', $skippedUser->id)->where('progressable_id', $step->id)->value('status'))
+        ->toBe(LearningProgressStatus::Skipped);
+
+    // Active step promotes skipped -> done with first meeting timestamp, and preserves already-done completed_at.
+    $step->update(['is_active' => true]);
+    $this->artisan('learning:persist-detected-steps')->assertSuccessful();
+
+    $promoted = LearningProgress::query()->where('user_id', $skippedUser->id)->where('progressable_id', $step->id)->firstOrFail();
+    $preserved = LearningProgress::query()->where('user_id', $alreadyDoneUser->id)->where('progressable_id', $step->id)->firstOrFail();
+
+    expect($promoted->status)->toBe(LearningProgressStatus::Done)
+        ->and($promoted->completed_at->equalTo($firstMeetingAt))->toBeTrue()
+        ->and($preserved->completed_at->equalTo($originalDoneAt))->toBeTrue();
+});
+
+test('learning:persist-detected-steps persists record_first_meeting for users who never opened the learning path', function (): void {
+    [$user] = learningRep();
+    $step = LearningStep::query()->where('key', 'record_first_meeting')->firstOrFail();
+
+    DB::table('activity_log')->insert([
+        'log_name' => 'default',
+        'description' => 'created',
+        'subject_type' => MorphMap::alias(Meeting::class),
+        'subject_id' => '01JMEETING0000000000000002',
+        'causer_type' => MorphMap::alias(User::class),
+        'causer_id' => $user->id,
+        'event' => 'created',
+        'created_at' => now()->subDays(400),
+        'updated_at' => now()->subDays(400),
+    ]);
+
+    $this->artisan('learning:persist-detected-steps')->assertSuccessful();
+
+    DB::table('activity_log')->delete();
+
+    $item = ResolveLearningPath::execute($user)->steps->firstWhere('item.id', $step->id);
+
+    expect($item->state)->toBe('done')
+        ->and($item->autoCompleted)->toBeTrue();
 });

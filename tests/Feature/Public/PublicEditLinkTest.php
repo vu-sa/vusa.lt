@@ -165,7 +165,10 @@ describe('content pages', function (): void {
 
 describe('news articles', function (): void {
     test('guests get no edit link', function (): void {
-        $news = News::factory()->for($this->tenant)->create(['permalink' => 'edit-link-news']);
+        $news = News::factory()->for($this->tenant)->create([
+            'permalink' => 'edit-link-news',
+            'lang' => 'lt',
+        ]);
 
         $this->get(route('news', ['subdomain' => 'www', 'lang' => 'lt', 'newsString' => 'naujiena', 'news' => $news->permalink]))
             ->assertOk()
@@ -173,7 +176,10 @@ describe('news articles', function (): void {
     });
 
     test('an authorized editor gets the edit link', function (): void {
-        $news = News::factory()->for($this->tenant)->create(['permalink' => 'edit-link-news']);
+        $news = News::factory()->for($this->tenant)->create([
+            'permalink' => 'edit-link-news',
+            'lang' => 'lt',
+        ]);
 
         asUser($this->editor)
             ->get(route('news', ['subdomain' => 'www', 'lang' => 'lt', 'newsString' => 'naujiena', 'news' => $news->permalink]))

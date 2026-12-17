@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\News;
 use App\Models\Page;
 use App\Services\PublicUrlService;
+use App\Support\LocalizedRouteSlugs;
 use Illuminate\Support\Str;
 
 class GenerateUniqueSlug
@@ -62,6 +63,10 @@ class GenerateUniqueSlug
      */
     private static function isTaken(string $modelClass, string $slug, int $tenantId, ?int $excludeId): bool
     {
+        if ($modelClass === Page::class && LocalizedRouteSlugs::isReservedPagePermalink($slug)) {
+            return true;
+        }
+
         $liveCollision = $modelClass::withTrashed()
             ->where('permalink', $slug)
             ->where('tenant_id', $tenantId)

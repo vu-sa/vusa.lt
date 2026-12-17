@@ -101,6 +101,7 @@ class PublicPage extends Page
 
         $array = parent::toSearchableArray();
         unset($array['is_active'], $array['tenant_shortname']);
+        $array['public_url'] = $this->publicUrl();
 
         return $array;
     }

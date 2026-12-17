@@ -7,6 +7,7 @@ return [
     'summary_limit' => 'Įvadiniame tekste gali būti iki 200 matomų simbolių.',
     'pairing_changed' => 'Prieš išsaugodamas peržiūrėk ir patvirtink keičiamus kalbų ryšius. Nuo pasirinkimo jie galėjo pasikeisti.',
     'opposite_language' => 'Pasirink neištrintą įrašą kita kalba.',
+    'same_tenant_pairing' => 'Kalbos versija turi priklausyti tam pačiam padaliniui.',
     'recovery_idle' => 'Pakeitimus išsaugai pats. Atkūrimo kopijos lieka privačios.',
     'recovery_local' => 'Atkūrimo kopija išsaugota šiame įrenginyje.',
     'recovery_syncing' => 'Saugoma privati atkūrimo kopija…',

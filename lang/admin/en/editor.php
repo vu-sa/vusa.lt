@@ -7,6 +7,7 @@ return [
     'summary_limit' => 'The introduction may contain up to 200 visible characters.',
     'pairing_changed' => 'Review and confirm the affected language links before saving. They may have changed since your selection.',
     'opposite_language' => 'Choose a live record in the other language.',
+    'same_tenant_pairing' => 'The translated version must belong to the same unit.',
     'recovery_idle' => 'Changes are saved manually. Recovery copies stay private.',
     'recovery_local' => 'Recovery copy saved on this device.',
     'recovery_syncing' => 'Saving a private recovery copy…',
