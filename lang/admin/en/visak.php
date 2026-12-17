@@ -291,7 +291,7 @@ return [
             'aligned' => 'Matches student position',
             'misaligned' => 'Does not match',
             'unknown' => 'Votes not filled',
-            'summary' => 'Of :voting voting items, :aligned match the student position, :misaligned do not, and :unknown are unfilled. Also :discussed informational and :deferred deferred.',
+            'summary' => 'Of :voting voting items, :aligned match the student position, :misaligned do not, :mixed have mixed outcomes, :neutral have neutral decisions, and :unknown are unfilled. Also :discussed informational and :deferred deferred.',
             'empty' => 'No voting items recorded in this period.',
             'row_note' => 'Informational: :discussed · deferred: :deferred',
         ],

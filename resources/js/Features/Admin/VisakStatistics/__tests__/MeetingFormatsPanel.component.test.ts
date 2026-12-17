@@ -21,7 +21,7 @@ function meetings(total: number): StatisticsMeetings {
     total_meetings: total,
     meetings_by_type: [],
     formats_by_tenant: [{ tenant_id: 1, shortname: 'VU SA IF', in_person: total, remote: 0, email: 0, unset: 0, total }],
-    outcomes: { totals: { aligned: 0, misaligned: 0, unknown: 0, discussed: 0, deferred: 0 }, by_tenant: [], by_type: [] },
+    outcomes: { totals: { aligned: 0, misaligned: 0, mixed: 0, neutral: 0, unknown: 0, discussed: 0, deferred: 0 }, by_tenant: [], by_type: [] },
     timeliness: { totals: { within_week: 0, late: 0, total: 0 }, by_tenant: [] },
     activity_requests: { totals: { answered: 0, resolved: 0, pending: 0, expired: 0, total: 0 }, by_tenant: [] },
     benchmark: { timeliness: null, representatives: null },

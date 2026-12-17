@@ -174,37 +174,45 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
         ];
     }
 
-    /**
-     * A completed task reopens once any agenda item stops counting as complete (e.g. switched to voting).
-     */
-    public function shouldReopenTask(Meeting $meeting): bool
+    /** @param Collection<int, AgendaItem>|null $agendaItems */
+    public function shouldReopenTask(Meeting $meeting, ?Collection $agendaItems = null): bool
     {
-        $agendaItems = $meeting->agendaItems()->with('votes')->get();
+        $agendaItems ??= $meeting->agendaItems()->with('votes')->get();
 
         return $this->countCompletedItems($meeting, $agendaItems) < $agendaItems->count();
     }
 
-    public function reopenIfNeeded(Meeting $meeting): void
+    /** @param Collection<int, AgendaItem>|null $agendaItems */
+    public function reopenIfNeeded(Meeting $meeting, ?Collection $agendaItems = null, bool $keepExistingWhenEmpty = true): ?Task
     {
-        DB::transaction(function () use ($meeting): void {
+        return DB::transaction(function () use ($meeting, $agendaItems, $keepExistingWhenEmpty): ?Task {
             $completedTask = Task::query()
                 ->where('taskable_type', MorphMap::alias(Meeting::class))
                 ->where('taskable_id', $meeting->getKey())
                 ->where('action_type', ActionType::AgendaCompletion)
                 ->whereNotNull('completed_at')
                 ->whereNull('cancelled_at')
+                ->latest('completed_at')
                 ->lockForUpdate()
                 ->first();
 
-            if (! $completedTask || ! $this->shouldReopenTask($meeting)) {
-                return;
+            if ($completedTask === null) {
+                return null;
+            }
+
+            $agendaItems ??= $meeting->agendaItems()->with('votes')->get();
+            if (! $this->shouldReopenTask($meeting, $agendaItems)) {
+                $this->syncTotalItems($completedTask, $meeting, $agendaItems);
+
+                return null;
             }
 
             $completedTask->completed_at = null;
 
-            // Keep a holder on the reopened task when nobody can take it over.
-            MeetingAgendaTaskRoster::refresh($completedTask, $meeting, keepExistingWhenEmpty: true);
-            $this->syncTotalItems($completedTask, $meeting);
+            MeetingAgendaTaskRoster::refresh($completedTask, $meeting, $keepExistingWhenEmpty);
+            $completedTask->due_date = $meeting->start_time->copy()->addDays(7)->startOfDay();
+
+            return $this->syncTotalItems($completedTask, $meeting, $agendaItems);
         });
     }
 

@@ -51,18 +51,10 @@ class VoteStatisticsCalculator
             && ! empty($vote->decision)
             && ! empty($vote->student_benefit))->count();
 
-        $votesWithBoth = $votes->filter(fn ($vote) => ! empty($vote->student_vote) && ! empty($vote->decision));
-
-        $voteMatches = $votesWithBoth->filter(fn ($vote) => $vote->student_vote === $vote->decision)->count();
-
-        $voteMismatches = $votesWithBoth->count() - $voteMatches;
-
-        $incompleteVoteData = $votes->filter(function ($vote) {
-            $hasStudentVote = ! empty($vote->student_vote);
-            $hasDecision = ! empty($vote->decision);
-
-            return $hasStudentVote xor $hasDecision;
-        })->count();
+        $voteBuckets = $votes->map(fn (Vote $vote) => $this->voteBucket($vote, true));
+        $voteMatches = $voteBuckets->filter(fn (string $bucket) => in_array($bucket, ['aligned', 'consensus'], true))->count();
+        $voteMismatches = $voteBuckets->filter(fn (string $bucket) => $bucket === 'misaligned')->count();
+        $incompleteVoteData = $voteBuckets->filter(fn (string $bucket) => $bucket === 'unknown')->count();
 
         $positive = $votes->where('decision', 'positive')->count();
         $negative = $votes->where('decision', 'negative')->count();
@@ -137,27 +129,16 @@ class VoteStatisticsCalculator
             return 'neutral';
         }
 
-        // Prefer main vote status if available
         $mainVote = $votes->firstWhere('is_main', true);
-        if ($mainVote) {
-            return $mainVote->vote_alignment_status;
-        }
 
-        $stats = $this->calculate($votes);
+        $bucket = $this->votesBucket($mainVote ? collect([$mainVote]) : $votes, true);
 
-        if ($stats['vote_matches'] === 0 && $stats['vote_mismatches'] === 0) {
-            return 'incomplete';
-        }
-
-        if ($stats['vote_mismatches'] === 0) {
-            return 'match';
-        }
-
-        if ($stats['vote_matches'] === 0) {
-            return 'mismatch';
-        }
-
-        return 'mixed';
+        return match ($bucket) {
+            'aligned' => 'match',
+            'misaligned' => 'mismatch',
+            'unknown' => 'incomplete',
+            default => $bucket,
+        };
     }
 
     /**
@@ -165,11 +146,11 @@ class VoteStatisticsCalculator
      * Flat keys, because the search index has nested fields off.
      *
      * @param  Collection<int, AgendaItem>  $agendaItems  only the items the audience may read
-     * @return array{outcome_aligned: int, outcome_misaligned: int, outcome_unknown: int, outcome_positive: int, outcome_negative: int, outcome_neutral: int, outcome_discussed: int, outcome_deferred: int, vote_alignment_status: string}
+     * @return array{outcome_aligned: int, outcome_misaligned: int, outcome_mixed: int, outcome_unknown: int, outcome_positive: int, outcome_negative: int, outcome_neutral: int, outcome_discussed: int, outcome_deferred: int, vote_alignment_status: string}
      */
     public function outcomeSummary(Collection $agendaItems, bool $requiresStudentPerspective = true): array
     {
-        $counts = array_fill_keys(['aligned', 'misaligned', 'unknown', 'positive', 'negative', 'neutral', 'discussed', 'deferred'], 0);
+        $counts = array_fill_keys(['aligned', 'misaligned', 'mixed', 'unknown', 'positive', 'negative', 'neutral', 'discussed', 'deferred'], 0);
 
         foreach ($agendaItems as $item) {
             $bucket = $this->outcomeBucket($item, $requiresStudentPerspective);
@@ -181,7 +162,7 @@ class VoteStatisticsCalculator
 
         return [
             ...array_combine(array_map(fn (string $key): string => "outcome_{$key}", array_keys($counts)), $counts),
-            'vote_alignment_status' => $this->alignmentStatusFromCounts($counts['aligned'], $counts['misaligned']),
+            'vote_alignment_status' => $requiresStudentPerspective && $counts['mixed'] > 0 ? 'mixed' : $this->alignmentStatusFromCounts($counts['aligned'], $counts['misaligned']),
         ];
     }
 
@@ -193,27 +174,42 @@ class VoteStatisticsCalculator
             AgendaItemType::Informational => 'discussed',
             AgendaItemType::Deferred => 'deferred',
             AgendaItemType::Break, AgendaItemType::Withdrawn => null,
-            default => $requiresStudentPerspective ? $this->alignmentBucket($item) : $this->decisionBucket($item),
+            null => 'unknown',
+            default => $this->votesBucket($item->outcomeVotes(), $requiresStudentPerspective),
         };
     }
 
-    private function alignmentBucket(AgendaItem $item): string
+    /** @param Collection<int, Vote> $votes */
+    private function votesBucket(Collection $votes, bool $requiresStudentPerspective): string
     {
-        // A consensus has no separate student position to compare: everyone agreed.
-        $compared = $item->outcomeVotes()->filter(fn (Vote $vote) => $vote->is_consensus || (! empty($vote->student_vote) && ! empty($vote->decision)));
+        $buckets = $votes->map(fn (Vote $vote) => $this->voteBucket($vote, $requiresStudentPerspective))->unique();
 
-        if ($compared->isEmpty()) {
+        if ($buckets->isEmpty() || $buckets->contains('unknown')) {
             return 'unknown';
         }
 
-        return $compared->every(fn (Vote $vote) => $vote->is_consensus || $vote->student_vote === $vote->decision) ? 'aligned' : 'misaligned';
+        $bucket = $buckets->count() === 1 ? $buckets->first() : 'mixed';
+
+        return $bucket === 'consensus' ? 'aligned' : $bucket;
     }
 
-    private function decisionBucket(AgendaItem $item): string
+    private function voteBucket(Vote $vote, bool $requiresStudentPerspective): string
     {
-        $decision = $item->outcomeVote()?->decision;
+        if (! in_array($vote->decision, ['positive', 'negative', 'neutral'], true)) {
+            return 'unknown';
+        }
 
-        return in_array($decision, ['positive', 'negative', 'neutral'], true) ? $decision : 'unknown';
+        if (! $requiresStudentPerspective) {
+            return $vote->decision;
+        }
+
+        return match (true) {
+            $vote->is_consensus => 'consensus',
+            $vote->decision === 'neutral' => 'neutral',
+            empty($vote->student_vote) => 'unknown',
+            $vote->student_vote === $vote->decision => 'aligned',
+            default => 'misaligned',
+        };
     }
 
     /**

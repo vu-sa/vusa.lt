@@ -318,9 +318,9 @@ dieną. Dabar juos pildo ir posėdžio metu buvę institucijos nariai.
 | Posėdis įgyja darbotvarkę | Tie patys | Užduotį **„Užpildyti darbotvarkės klausimų informaciją“**, terminas – 7 dienos po posėdžio; darbotvarkės kūrimo užduotis užbaigiama |
 | Pildomi punktai | – | Užduoties eiga (pvz., „1 iš 2“) atnaujinama; užpildžius visus, užduotis užbaigiama. Jei punktas vėl tampa nepilnas – užduotis atveriama |
 | Posėdis perkeliamas į šiukšlinę / atkuriamas | Tie patys | Užduotys pašalinamos; atkūrus vėl sukuriama darbotvarkės kūrimo arba pildymo užduotis (jei darbotvarkė jau užpildyta – nekuriama) |
-| Užregistruojamas posėdis | Koordinatoriai ir institucijos sekėjai | Pranešimą apie naują posėdį |
-| Užpildoma visa darbotvarkė | Koordinatoriai ir sekėjai | Pranešimą, kad darbotvarkė užpildyta |
-| Prieš posėdį | Posėdžio dieną pareigas einantys nariai ir sekretoriai | Priminimą (numatytai **prieš 24 ir 1 valandą**) |
+| Užregistruojamas posėdis | Koordinatoriai, institucijos sekretoriai ir sekėjai, taip pat gavusieji darbotvarkės užduotį | Pranešimą apie naują posėdį |
+| Užpildoma visa darbotvarkė | Koordinatoriai ir sekėjai; turėjusieji užduotį gauna pranešimą, kad ji užbaigta | Pranešimą, kad darbotvarkė užpildyta |
+| Prieš posėdį | Posėdžio dieną pareigas einantys nariai ir sekretoriai | Priminimą (numatytai **prieš 24 valandas**) |
 
 - Užduotys skiriamos atstovams, kurie ėjo pareigas posėdžio dieną, o jei kadencijai paskirti
   [sekretoriai](/visak/institucijos#sekretoriai) – tik jiems. Jei atstovų nėra, užduotys nekuriamos.

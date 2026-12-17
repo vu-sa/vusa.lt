@@ -9,7 +9,6 @@ use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -26,8 +25,7 @@ class SendTaskOverdueReminders extends Command
 
         $overdueTasks = Task::query()
             ->with('users', 'taskable')
-            ->where('due_date', '<', Carbon::now())
-            ->whereNull('completed_at')
+            ->overdue()
             ->get();
 
         $tasksByUser = [];
@@ -49,7 +47,7 @@ class SendTaskOverdueReminders extends Command
         $sentCount = 0;
 
         foreach ($tasksByUser as $userId => $tasks) {
-            $hasNewTask = collect($tasks)->contains(fn (Task $task): bool => $task->due_date->max($task->created_at)->gte($newSince));
+            $hasNewTask = collect($tasks)->contains(fn (Task $task): bool => $task->overdueSince()?->max($task->created_at)->gte($newSince) ?? false);
             $user = $users->get($userId);
 
             if (! $user || (! $hasNewTask && $recentRecipients->has($userId))) {

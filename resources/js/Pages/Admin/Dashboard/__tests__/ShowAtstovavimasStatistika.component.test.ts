@@ -120,9 +120,9 @@ const statistics: StatisticsCoverage & StatisticsMeetings = {
     { tenant_id: 1, shortname: 'VU SA IF', in_person: 3, remote: 2, email: 2, unset: 0, total: 7 },
   ],
   outcomes: {
-    totals: { aligned: 10, misaligned: 1, unknown: 2, discussed: 5, deferred: 1 },
-    by_tenant: [{ tenant_id: 1, shortname: 'VU SA IF', aligned: 10, misaligned: 1, unknown: 2, discussed: 5, deferred: 1 }],
-    by_type: [{ type_id: 11, title: 'Taryba', aligned: 10, misaligned: 1, unknown: 2, discussed: 5, deferred: 1 }],
+    totals: { aligned: 10, misaligned: 1, mixed: 0, neutral: 0, unknown: 2, discussed: 5, deferred: 1 },
+    by_tenant: [{ tenant_id: 1, shortname: 'VU SA IF', aligned: 10, misaligned: 1, mixed: 0, neutral: 0, unknown: 2, discussed: 5, deferred: 1 }],
+    by_type: [{ type_id: 11, title: 'Taryba', aligned: 10, misaligned: 1, mixed: 0, neutral: 0, unknown: 2, discussed: 5, deferred: 1 }],
   },
   timeliness: {
     totals: { within_week: 5, late: 2, total: 7 },

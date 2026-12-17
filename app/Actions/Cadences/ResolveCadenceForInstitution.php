@@ -34,35 +34,28 @@ class ResolveCadenceForInstitution
     {
         $date ??= Carbon::today();
 
+        return self::candidatesFor($institutionIds)
+            ->map(fn (Collection $candidates) => $candidates->first(fn (Cadence $cadence) => $cadence->contains($date)))
+            ->all();
+    }
+
+    /**
+     * @param  Collection<int, string>  $institutionIds
+     * @return Collection<string, Collection<int, Cadence>>
+     */
+    public static function candidatesFor(Collection $institutionIds): Collection
+    {
         $ids = $institutionIds->unique()->values();
-
+        /** @var Collection<string, Collection<int, Cadence>> $cadences */
         $cadences = Cadence::query()
-            ->where(function ($query) use ($ids): void {
-                $query->whereNull('institution_id');
-
-                if ($ids->isNotEmpty()) {
-                    $query->orWhereIn('institution_id', $ids->all());
-                }
-            })
+            ->where(fn ($query) => $query->whereNull('institution_id')->orWhereIn('institution_id', $ids))
             ->orderBy('start_date')
             ->get()
             ->groupBy(fn (Cadence $cadence) => $cadence->institution_id ?? '');
 
-        $global = $cadences->get('', collect());
+        /** @var Collection<int, Cadence> $global */
+        $global = $cadences->get('') ?? collect();
 
-        $resolved = [];
-
-        foreach ($ids as $institutionId) {
-            $candidates = $cadences->get($institutionId, collect());
-
-            if ($candidates->isEmpty()) {
-                $candidates = $global;
-            }
-
-            $resolved[$institutionId] = $candidates
-                ->first(fn (Cadence $cadence) => $cadence->contains($date));
-        }
-
-        return $resolved;
+        return $ids->mapWithKeys(fn (string $id) => [$id => $cadences->get($id) ?? $global]);
     }
 }

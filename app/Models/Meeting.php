@@ -28,6 +28,7 @@ use App\Services\Typesense\MeetingSearchEngine;
 use App\Services\Typesense\SearchText;
 use App\Services\VoteStatisticsCalculator;
 use App\Support\MeetingTitle;
+use App\Tasks\Subscribers\MeetingTaskSubscriber;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -601,6 +602,12 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
     protected static function booted()
     {
         static::saving(function (Meeting $meeting): void {
+            if ($meeting->exists && $meeting->isDirty('start_time')
+                && ! $meeting->isDirty('end_time') && $meeting->end_time !== null) {
+                $duration = $meeting->end_time->timestamp - $meeting->getOriginal('start_time')->timestamp;
+                $meeting->end_time = $meeting->start_time->copy()->addUTCUnit('second', max(0, $duration));
+            }
+
             if (blank($meeting->title) || ($meeting->exists && $meeting->isDirty(['start_time', 'type', 'meeting_kind']))) {
                 $meeting->title = MeetingTitle::build(
                     $meeting->start_time,
@@ -620,6 +627,11 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
         static::saved(function (Meeting $meeting): void {
             $meeting->syncCalendarEventTiming();
             $meeting->syncAnchoredCadences();
+
+            if ($meeting->wasChanged('start_time') && $meeting->isDirty('start_time')) {
+                app(MeetingTaskSubscriber::class)->handleMeetingRescheduled($meeting);
+            }
+
             $meeting->institutions()->pluck('tenant_id')->filter()->unique()->each(
                 fn (int $tenantId) => SeasonRewards::forgetTenant($tenantId),
             );

@@ -1,6 +1,7 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, type Ref } from 'vue';
 
+import { agendaItemStatuses } from '@/Constants/statuses';
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
 import type { ShareSegment } from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
 
@@ -8,6 +9,7 @@ import type {
   ChartTone,
   DonutSegment,
   LollipopItem,
+  OutcomeCounts,
   SegmentedBarRow,
   SegmentedBarSeries,
   StatisticsMeetings,
@@ -20,8 +22,8 @@ export type BreakdownMode = 'tenant' | 'type';
 export type FormatMode = 'summary' | 'type' | 'tenant';
 export type QualityMode = 'timeliness' | 'requests';
 
-const votingTotal = (row: { aligned: number; misaligned: number; unknown: number }) =>
-  row.aligned + row.misaligned + row.unknown;
+const votingTotal = (row: OutcomeCounts) =>
+  row.aligned + row.misaligned + row.mixed + row.neutral + row.unknown;
 
 function rateTone(pct: number): ChartTone {
   if (pct >= 80) {
@@ -117,6 +119,8 @@ export function useMeetingStatisticsCharts(statistics: Ref<StatisticsMeetings | 
   const outcomeSeries = computed<SegmentedBarSeries[]>(() => [
     { key: 'aligned', label: $t('visak.statistics.outcomes.aligned'), tone: 'success' },
     { key: 'misaligned', label: $t('visak.statistics.outcomes.misaligned'), tone: 'danger' },
+    { key: 'mixed', label: $t(agendaItemStatuses.mixed.label), tone: 'info' },
+    { key: 'neutral', label: $t(agendaItemStatuses.neutral_decided.label), tone: 'neutral' },
     { key: 'unknown', label: $t('visak.statistics.outcomes.unknown'), tone: 'attention' },
   ]);
 
@@ -137,7 +141,7 @@ export function useMeetingStatisticsCharts(statistics: Ref<StatisticsMeetings | 
         .map(row => ({
           key: String(row.tenant_id),
           label: unitLabel(row.shortname),
-          values: { aligned: row.aligned, misaligned: row.misaligned, unknown: row.unknown },
+          values: { aligned: row.aligned, misaligned: row.misaligned, mixed: row.mixed, neutral: row.neutral, unknown: row.unknown },
           note: $t('visak.statistics.outcomes.row_note', { discussed: String(row.discussed), deferred: String(row.deferred) }),
         }));
     }
@@ -147,7 +151,7 @@ export function useMeetingStatisticsCharts(statistics: Ref<StatisticsMeetings | 
       .map(row => ({
         key: row.type_id === null ? 'other' : String(row.type_id),
         label: row.title,
-        values: { aligned: row.aligned, misaligned: row.misaligned, unknown: row.unknown },
+        values: { aligned: row.aligned, misaligned: row.misaligned, mixed: row.mixed, neutral: row.neutral, unknown: row.unknown },
         note: $t('visak.statistics.outcomes.row_note', { discussed: String(row.discussed), deferred: String(row.deferred) }),
       }));
   });
@@ -161,7 +165,7 @@ export function useMeetingStatisticsCharts(statistics: Ref<StatisticsMeetings | 
     return {
       key: 'total',
       label: $t('visak.statistics.total'),
-      values: { aligned: totals.aligned, misaligned: totals.misaligned, unknown: totals.unknown },
+      values: { aligned: totals.aligned, misaligned: totals.misaligned, mixed: totals.mixed, neutral: totals.neutral, unknown: totals.unknown },
       note: $t('visak.statistics.outcomes.row_note', { discussed: String(totals.discussed), deferred: String(totals.deferred) }),
     };
   });
@@ -177,6 +181,8 @@ export function useMeetingStatisticsCharts(statistics: Ref<StatisticsMeetings | 
       aligned: String(totals.aligned),
       misaligned: String(totals.misaligned),
       unknown: String(totals.unknown),
+      mixed: String(totals.mixed),
+      neutral: String(totals.neutral),
       discussed: String(totals.discussed),
       deferred: String(totals.deferred),
     });

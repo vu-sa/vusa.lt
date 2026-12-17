@@ -191,6 +191,25 @@ describe('task collection API', function (): void {
             ->assertJsonPath('data.items.0.id', $late->id);
     });
 
+    test('the overdue filter and task counts keep date-only and timed deadlines distinct', function (): void {
+        $this->travelTo('2026-03-16 12:00');
+        $dateOnly = Task::factory()->create(['action_type' => null, 'due_date' => today()->toDateString()]);
+        $midnightPickup = Task::factory()->withActionType(ActionType::Pickup)->create(['due_date' => today()]);
+        $timedApproval = Task::factory()->withActionType(ActionType::Approval)->create(['due_date' => today()->setTime(10, 0)]);
+        foreach ([$dateOnly, $midnightPickup, $timedApproval] as $task) {
+            $task->users()->attach($this->user);
+        }
+
+        expect($dateOnly->isOverdue())->toBeFalse()
+            ->and($midnightPickup->isOverdue())->toBeTrue()
+            ->and($timedApproval->isOverdue())->toBeTrue()
+            ->and(Task::openTaskCountsFor($this->user))->toMatchArray(['overdue_tasks_count' => 2, 'due_soon_tasks_count' => 1]);
+
+        $response = asUser($this->user)->getJson(route('api.v1.admin.tasks.index', ['overdue' => '1']));
+        $response->assertJsonPath('data.total', 2);
+        expect(array_column($response->json('data.items'), 'id'))->toBe([$midnightPickup->id, $timedApproval->id]);
+    });
+
     test('lists completed tasks most recently completed first', function (): void {
         $earlier = Task::factory()->create(['completed_at' => now()->subDays(2)]);
         $later = Task::factory()->create(['completed_at' => now()->subDay()]);

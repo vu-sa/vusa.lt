@@ -30,6 +30,31 @@ beforeEach(function (): void {
     config(['queue.default' => 'sync']);
 });
 
+test('repopulating reservation tasks preserves the pickup and return times', function (): void {
+    $tenant = Tenant::query()->firstOrFail();
+    $reservation = Reservation::factory()->create([
+        'start_time' => today()->addDays(3)->setTime(10, 30),
+        'end_time' => today()->addDays(5)->setTime(16, 45),
+    ]);
+    $reservation->users()->attach(User::factory()->create());
+    foreach ([Reserved::$name, Lent::$name] as $state) {
+        $resource = Resource::factory()->for($tenant)->create();
+        $reservation->resources()->attach($resource, [
+            'quantity' => 1,
+            'start_time' => $reservation->start_time,
+            'end_time' => $reservation->end_time,
+            'state' => $state,
+        ]);
+    }
+
+    $this->artisan('tasks:repopulate', ['model' => 'reservation'])->assertSuccessful();
+
+    expect($reservation->tasks()->where('action_type', ActionType::Pickup)->sole()->due_date->toDateTimeString())
+        ->toBe($reservation->start_time->toDateTimeString())
+        ->and($reservation->tasks()->where('action_type', ActionType::Return)->sole()->due_date->toDateTimeString())
+        ->toBe($reservation->end_time->toDateTimeString());
+});
+
 describe('ReservationTaskSubscriber', function (): void {
     describe('pickup task creation', function (): void {
         test('creates pickup task when resource transitions to Reserved state', function (): void {

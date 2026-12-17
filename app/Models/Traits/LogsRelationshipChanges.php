@@ -100,6 +100,6 @@ trait LogsRelationshipChanges
         };
         $activity->log('relation_updated');
 
-        SearchRelationChanged::dispatch($this, $relation);
+        SearchRelationChanged::dispatch($this, $relation, $attachedIds->map(strval(...))->values()->all(), $detachedIds->map(strval(...))->values()->all());
     }
 }

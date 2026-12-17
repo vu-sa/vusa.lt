@@ -20,6 +20,7 @@ use App\Services\MeetingPanelPresenter;
 use App\Services\MeetingRepresentativeResolver;
 use App\Services\Typesense\MeetingSearchLock;
 use App\Support\Experiments\GoalsExperiment;
+use App\Tasks\Subscribers\MeetingTaskSubscriber;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -228,14 +229,21 @@ class AgendaItemController extends AdminController
     {
         $voteIds = app(MeetingSearchLock::class)->run($agendaItem->meeting_id, fn () => DB::transaction(function () use ($request, $agendaItem): ?array {
             $agendaItem->fill($request->safe()->except('votes'));
-            $agendaItem->save();
 
             if (! $request->has('votes')) {
+                $agendaItem->save();
+
                 return null;
             }
 
-            // validated(), not input(): raw input would carry through anything unvalidated.
-            return $this->syncVotes($agendaItem, $request->validated('votes') ?? []);
+            $ids = [];
+            AgendaItem::withoutTouching(function () use ($request, $agendaItem, &$ids): void {
+                $agendaItem->touch();
+                $ids = $this->syncVotes($agendaItem, $request->validated('votes') ?? []);
+            });
+            app(MeetingTaskSubscriber::class)->refreshAgendaProgress($agendaItem->meeting);
+
+            return $ids;
         }));
 
         $response = back()->with('success', $this->entityMessage('updated', 'agendaItem'));

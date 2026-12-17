@@ -69,7 +69,7 @@ const dueLabel = (task: HomeTask): string | null => {
   }
 
   if (!task.is_overdue) {
-    return formatNearDate(task.due_date, { thresholdDays: 9999 });
+    return formatNearDate(task.due_date, { thresholdDays: 9999, granularity: task.has_timed_deadline === false ? 'day' : 'time' });
   }
 
   const days = Math.floor((Date.now() - new Date(task.due_date).getTime()) / DAY_MS);

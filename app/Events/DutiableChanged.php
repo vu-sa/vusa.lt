@@ -3,6 +3,8 @@
 namespace App\Events;
 
 use App\Models\Pivots\Dutiable;
+use App\Models\User;
+use App\Support\MorphMap;
 use Illuminate\Foundation\Events\Dispatchable;
 
 /**
@@ -32,6 +34,9 @@ class DutiableChanged
 
     public readonly bool $wasDeleted;
 
+    /** @var list<array{duty_id: string, start_date: string, end_date: ?string}> */
+    public readonly array $agendaTermWindows;
+
     /**
      * Note the model-typed parameter: Eloquent's `$dispatchesEvents` always
      * constructs the event with exactly one argument, the model itself. Only
@@ -50,5 +55,32 @@ class DutiableChanged
         // `deleted` event, so this is the delete signal. It has to be captured now:
         // by the time a queued listener runs, the row is gone.
         $this->wasDeleted = ! $dutiable->exists;
+        $this->agendaTermWindows = $this->agendaTermWindows($dutiable);
+    }
+
+    /** @return list<array{duty_id: string, start_date: string, end_date: ?string}> */
+    private function agendaTermWindows(Dutiable $dutiable): array
+    {
+        $windows = [];
+        $userType = MorphMap::alias(User::class);
+        $isEdited = $dutiable->isDirty(['duty_id', 'dutiable_id', 'dutiable_type', 'start_date', 'end_date']);
+
+        if (($this->wasDeleted || $isEdited) && $this->dutiableType === $userType) {
+            $windows[] = [
+                'duty_id' => $this->dutyId,
+                'start_date' => $dutiable->start_date->toDateString(),
+                'end_date' => $dutiable->end_date?->toDateString(),
+            ];
+        }
+
+        if ($isEdited && ! $this->wasDeleted && $dutiable->getOriginal('dutiable_type') === $userType) {
+            $windows[] = [
+                'duty_id' => $dutiable->getOriginal('duty_id'),
+                'start_date' => $dutiable->getOriginal('start_date')->toDateString(),
+                'end_date' => $dutiable->getOriginal('end_date')?->toDateString(),
+            ];
+        }
+
+        return $windows;
     }
 }

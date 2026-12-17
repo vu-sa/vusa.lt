@@ -51,6 +51,8 @@
             :matches="meeting.vote_matches || 0"
             :mismatches="meeting.vote_mismatches || 0"
             :incomplete="meeting.incomplete_vote_data || 0"
+            :mixed="meeting.outcome_mixed ?? 0"
+            :neutral="meeting.outcome_neutral ?? 0"
           />
         </span>
         <IFluentArrowRight20Regular class="hidden size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand sm:block" />
@@ -89,6 +91,8 @@ interface MeetingSearchDocument {
   vote_matches?: number;
   vote_mismatches?: number;
   incomplete_vote_data?: number;
+  outcome_mixed?: number;
+  outcome_neutral?: number;
   vote_alignment_status?: 'all_match' | 'mixed' | 'all_mismatch' | 'neutral';
   is_recent?: boolean;
   [key: string]: unknown;
@@ -121,7 +125,9 @@ const agendaItemsCount = computed(() => {
 const hasOutcomes = computed(() => {
   return (props.meeting.vote_matches ?? 0) > 0
     || (props.meeting.vote_mismatches ?? 0) > 0
-    || (props.meeting.incomplete_vote_data ?? 0) > 0;
+    || (props.meeting.incomplete_vote_data ?? 0) > 0
+    || (props.meeting.outcome_mixed ?? 0) > 0
+    || (props.meeting.outcome_neutral ?? 0) > 0;
 });
 
 // Alignment dot class based on vote_alignment_status

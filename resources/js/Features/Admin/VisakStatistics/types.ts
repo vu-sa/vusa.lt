@@ -99,6 +99,8 @@ export interface TenantFormatRow {
 export interface OutcomeCounts {
   aligned: number;
   misaligned: number;
+  mixed: number;
+  neutral: number;
   unknown: number;
   discussed: number;
   deferred: number;

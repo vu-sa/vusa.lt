@@ -50,6 +50,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @method static Builder<static>|Task newModelQuery()
  * @method static Builder<static>|Task newQuery()
  * @method static Builder<static>|Task notFromPastTermOf(\App\Models\User $user)
+ * @method static Builder<static>|Task overdue()
  * @method static Builder<static>|Task query()
  * @method static Builder<static>|Task withListingRelations()
  *
@@ -82,6 +83,26 @@ class Task extends Model
         ];
     }
 
+    /** Pickup and return can genuinely be scheduled at midnight. */
+    private const array TIMED_AT_MIDNIGHT = [ActionType::Pickup, ActionType::Return];
+
+    /** @return array{0: string, 1: array{Carbon, Carbon, string, string}} */
+    public static function overdueCondition(Carbon $at): array
+    {
+        return [
+            "(due_date < ? and (due_date <> ? or coalesce(action_type, '') in (?, ?)))",
+            [$at, $at->copy()->startOfDay(), ...array_column(self::TIMED_AT_MIDNIGHT, 'value')],
+        ];
+    }
+
+    /** @param Builder<static> $query */
+    #[Scope]
+    protected function overdue(Builder $query): void
+    {
+        [$condition, $bindings] = self::overdueCondition(now());
+        $query->whereNull('completed_at')->whereRaw($condition, $bindings);
+    }
+
     /**
      * Open, overdue, and due soon task counts for a user in a single aggregate query.
      *
@@ -91,14 +112,15 @@ class Task extends Model
     {
         return once(function () use ($user) {
             $now = now();
-            $soon = now()->addDays(7);
+            $soon = $now->copy()->addDays(7);
+            [$overdue, $bindings] = self::overdueCondition($now);
             $counts = $user->tasks()
                 ->whereNull('completed_at')
                 ->notFromPastTermOf($user)
                 ->toBase()
                 ->selectRaw('count(*) as tasks_count')
-                ->selectRaw('sum(case when due_date < ? then 1 else 0 end) as overdue_tasks_count', [$now])
-                ->selectRaw('sum(case when due_date >= ? and due_date <= ? then 1 else 0 end) as due_soon_tasks_count', [$now, $soon])
+                ->selectRaw("sum(case when {$overdue} then 1 else 0 end) as overdue_tasks_count", $bindings)
+                ->selectRaw("sum(case when due_date <= ? and not {$overdue} then 1 else 0 end) as due_soon_tasks_count", [$soon, ...$bindings])
                 ->first();
 
             return [
@@ -310,16 +332,25 @@ class Task extends Model
         return $this->cancelled_at !== null;
     }
 
-    /**
-     * Check if this task is overdue.
-     */
+    public function hasTimedDeadline(): bool
+    {
+        return $this->due_date !== null
+            && (! $this->due_date->isStartOfDay() || in_array($this->action_type, self::TIMED_AT_MIDNIGHT, true));
+    }
+
+    public function overdueSince(): ?Carbon
+    {
+        return $this->hasTimedDeadline() ? $this->due_date : $this->due_date?->copy()->addDay();
+    }
+
     public function isOverdue(): bool
     {
-        if ($this->isCompleted() || $this->due_date === null) {
+        $at = $this->overdueSince();
+        if ($this->isCompleted() || $at === null) {
             return false;
         }
 
-        return $this->due_date->isPast();
+        return $at->eq($this->due_date) ? $at->lt(now()->startOfSecond()) : $at->lte(now());
     }
 
     /**

@@ -82,6 +82,15 @@ describe('AttentionQueue', () => {
     expect(dates[1].classes()).toContain('text-muted-foreground');
   });
 
+  it('labels a date-only deadline as today and keeps hours for a timed deadline', () => {
+    const wrapper = mountQueue([
+      task({ has_timed_deadline: false, due_date: '2026-11-25T22:00:00Z' }),
+      task({ id: '2', has_timed_deadline: true, due_date: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString() }),
+    ], { total: 2 });
+
+    expect(wrapper.findAll('time').map(date => date.text())).toEqual(['šiandien', 'po 2 val.']);
+  });
+
   it('uses the current language for relative dates', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale: 'en' } }) as ReturnType<typeof usePage>);
 
