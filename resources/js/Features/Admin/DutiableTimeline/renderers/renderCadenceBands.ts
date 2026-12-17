@@ -50,7 +50,7 @@ export function renderCadenceBands(ctx: CadenceBandContext): void {
     // Under a filter the alternating tints stop carrying meaning: what matters is which
     // term the chart is about, so the selection takes the ink and the rest gives it up.
     .attr('fill', (d) => {
-      if (!filtering) return timelineColors.cadenceBand[parity.get(d.id) ?? 0];
+      if (!filtering) return timelineColors.cadenceBand[parity.get(d.id) ?? 0] ?? null;
 
       return highlighted.has(d.id) ? timelineColors.cadenceBandHighlight : timelineColors.cadenceBandDim;
     })

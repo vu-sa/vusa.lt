@@ -13,7 +13,7 @@
     :columns
     table-fixed
     actions-width="w-44"
-    :table-min-width="isTrash ? 'min-w-[55rem]' : 'min-w-[48rem]'"
+    table-min-width="min-w-[55rem]"
     :selectable="canBulkEdit"
     :trash="{ count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti pagal pavadinimą ar adresą')"
@@ -105,6 +105,7 @@
         />
       </div>
       <span v-else-if="column.key === 'date'" class="tabular-nums text-muted-foreground">{{ dateOf(item) }}</span>
+      <ContentViewsCell v-else-if="column.key === 'views'" :state="contentViews.stateOf(item.id)" />
       <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
@@ -152,6 +153,8 @@ import CollectionStatusIcon from '@/Components/Collection/CollectionStatusIcon.v
 import CollectionStatusMenu from '@/Components/Collection/CollectionStatusMenu.vue';
 import type { CollectionColumn } from '@/Components/Collection/types';
 import { PageIcon } from '@/Components/icons';
+import ContentViewsCell from '@/Components/Analytics/ContentViewsCell.vue';
+import { useContentViews } from '@/Components/Analytics/useContentViews';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import PagePreview from '@/Components/ContentPages/PagePreview.vue';
 import { pageStatus } from '@/Components/ContentPages/pageStatus';
@@ -249,12 +252,16 @@ function dateOf(item: PageRow): string {
   return formatRecordDate(item.created_at);
 }
 
+// One call per site for the visible rows; trash rows have no public page to count.
+const contentViews = useContentViews('page', () => source.items.value.map(item => item.id), () => !isTrash);
+
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'title', label: $t('Puslapis'), class: 'w-72', sortField: 'title' },
   { key: 'tenant', label: $t('Padalinys'), class: 'w-28' },
   { key: 'lang', label: $t('Kalba'), class: 'w-24' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
   ...(isTrash ? [{ key: 'date', label: $t('Ištrinta'), class: 'w-28', sortField: 'deleted_at' }] : []),
+  ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-28 text-right' }]),
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
