@@ -29,6 +29,13 @@ test('the tracker ignores query strings so search URL updates are not counted as
         ->assertSee('data-exclude-search="true"', false);
 });
 
+test('the tracker drops events from automated browsers', function (): void {
+    $this->get(route('home', ['subdomain' => 'www', 'lang' => 'lt']))
+        ->assertOk()
+        ->assertSee('data-before-send="umamiBeforeSend"', false)
+        ->assertSee('window.umamiBeforeSend = (type, payload) => (navigator.webdriver ? null : payload);', false);
+});
+
 test('the tracker is omitted when no website id is configured', function (): void {
     config()->set('services.umami.website_id', null);
 
