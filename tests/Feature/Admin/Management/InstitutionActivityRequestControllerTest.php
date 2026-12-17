@@ -300,6 +300,8 @@ test('preferences explain delivery and actual immediate queued email count', fun
 });
 
 test('duplicate suppression is scoped to recipient campaign and covered period', function (): void {
+    // Mid-term, so the 40 days below are not shortened by the winter vacation.
+    $this->travelTo('2026-10-01 12:00:00');
     $sender = app(SendInstitutionActivityRequests::class);
     $sender->send([$this->institution], $this->coordinator);
     $result = $sender->send([$this->institution], $this->coordinator);
