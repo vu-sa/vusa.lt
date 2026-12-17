@@ -80,6 +80,14 @@ function pointLabel(at: Date): string {
     : formatDateWith(at, { weekday: 'short', month: 'long', day: 'numeric' });
 }
 
+// d3's time ticks snap to month starts, which leaves a phone-width 30-day chart one label.
+function sampledDates(dates: Date[], wanted: number): Date[] {
+  const count = Math.min(dates.length, Math.max(2, wanted));
+  if (count < 2) return dates;
+
+  return Array.from({ length: count }, (_, index) => dates[Math.round((index * (dates.length - 1)) / (count - 1))] as Date);
+}
+
 function render(): void {
   const svgElement = svgRef.value;
   const container = wrapper.value;
@@ -117,9 +125,12 @@ function render(): void {
 
     const xAxis = svg.append('g')
       .attr('transform', `translate(0,${height - margin.bottom})`)
-      .call(axisBottom(x).ticks(Math.max(2, Math.floor(width / 110))).tickSizeOuter(0).tickFormat(value => pointLabelShort(value as Date)));
+      .call(axisBottom(x).tickValues(sampledDates(data.map(point => point.at), Math.floor(width / 110))).tickSizeOuter(0).tickFormat(value => pointLabelShort(value as Date)));
     xAxis.select('.domain').attr('class', 'stroke-border');
     xAxis.selectAll('.tick line').remove();
+    // The end labels would overhang the plot and get clipped by the viewBox.
+    xAxis.select('.tick:first-of-type text').attr('text-anchor', 'start');
+    xAxis.select('.tick:last-of-type text').attr('text-anchor', 'end');
 
     svg.selectAll('.tick text').attr('class', 'fill-muted-foreground text-[11px] tabular-nums');
   }

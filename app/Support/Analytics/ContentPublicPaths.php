@@ -92,7 +92,7 @@ class ContentPublicPaths
 
     private static function pageUrl(Page $page): ?string
     {
-        if (blank($page->permalink) || $page->tenant === null) {
+        if (blank($page->permalink)) {
             return null;
         }
 
