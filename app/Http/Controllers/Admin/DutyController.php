@@ -8,6 +8,7 @@ use App\Actions\Duties\GetAssignableExOfficioDuties;
 use App\Actions\GetAttachableTypesForDuty;
 use App\Actions\GetTenantsForUpserts;
 use App\Actions\MergeDuties;
+use App\Actions\TrashDuty;
 use App\Actions\UpdateDuty;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\BatchUpdateDutyUsersRequest;
@@ -328,9 +329,11 @@ class DutyController extends AdminController
      * Remove the specified resource from storage.
      */
     #[Authorize('delete', 'duty')]
-    public function destroy(Duty $duty)
+    public function destroy(Duty $duty, TrashDuty $trashDuty): RedirectResponse
     {
-        $duty->delete();
+        if (! $trashDuty->execute($duty)) {
+            return back()->with('error', __('trash.blocked.duty_has_members'));
+        }
 
         return redirect()->route('duties.index')->with('info', $this->entityMessage('deleted', 'duty'));
     }
@@ -499,16 +502,22 @@ class DutyController extends AdminController
                         continue;
                     }
 
-                    if ($existingTerm = $currentTerms->orderBy('start_date')->orderBy('id')->lockForUpdate()->first()) {
+                    // A start date always opens a new term; without one, the change is to the running term.
+                    $existingTerm = $attributes['start_date'] === null
+                        ? $currentTerms->orderBy('start_date')->orderBy('id')->lockForUpdate()->first()
+                        : null;
+                    if ($existingTerm !== null) {
                         $edit = array_intersect_key($attributes, $change);
-                        $edit['start_date'] ??= $existingTerm->start_date->toDateString();
+                        $edit['start_date'] = $existingTerm->start_date->toDateString();
                         $endDate = array_key_exists('end_date', $edit) ? $edit['end_date'] : $existingTerm->end_date?->toDateString();
                         $this->assignments->validateTermEdit($existingTerm, $edit['start_date'], $endDate, $actingTenantId, $dateAttribute);
                         $existingTerm->update($edit);
-                    } else {
-                        $term = $this->assignments->startTerm($duty, $userId, $actingTenantId, $attributes, audit: false, dateAttribute: $dateAttribute);
-                        $allocatedSeat = $allocatedSeat || $term->end_date === null || $term->end_date->gte(today());
+
+                        continue;
                     }
+
+                    $term = $this->assignments->startTerm($duty, $userId, $actingTenantId, $attributes, audit: false, dateAttribute: $dateAttribute);
+                    $allocatedSeat = $allocatedSeat || $term->end_date === null || $term->end_date->gte(today());
                 }
 
                 if ($allocatedSeat) {

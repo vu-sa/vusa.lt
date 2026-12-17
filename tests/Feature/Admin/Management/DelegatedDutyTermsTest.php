@@ -571,3 +571,15 @@ test('a delegate sees the notes of the terms they may edit, so saving a term kee
                     && $pivot['additional_email'] === 'buves@vusa.lt';
             }));
 });
+
+test('a deleted member does not occupy a quota seat', function (): void {
+    $deleted = makeUser($this->tenant);
+    Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($deleted)->active()->create();
+    $add = fn () => asUser($this->delegate)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [['user_id' => $this->member->id, 'action' => 'add']],
+    ]);
+
+    $add()->assertSessionHasErrors('user_changes');
+    $deleted->delete();
+    $add()->assertSessionHasNoErrors();
+});

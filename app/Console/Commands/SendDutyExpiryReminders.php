@@ -27,6 +27,8 @@ class SendDutyExpiryReminders extends Command
 
         $expiringDutiables = Dutiable::query()
             ->with(['duty', 'dutiable'])
+            // An ex officio seat ends with its source, which sends its own reminder.
+            ->whereNull('via_dutiable_id')
             ->whereBetween('end_date', [$targetDate->copy()->subDays(2)->toDateString(), $targetDate->toDateString()])
             ->whereHasMorph('dutiable', [User::class])
             ->get();
@@ -39,7 +41,7 @@ class SendDutyExpiryReminders extends Command
             /** @var Duty|null $duty */
             $duty = $dutiable->duty;
 
-            if ($user === null || $duty === null) {
+            if ($user === null || $duty === null || $this->continues($dutiable)) {
                 continue;
             }
 
@@ -58,5 +60,17 @@ class SendDutyExpiryReminders extends Command
         $this->info("Sent {$sentCount} duty expiry reminder notifications.");
 
         return self::SUCCESS;
+    }
+
+    /** A re-elected holder has nothing to hand over, unless they return only after a longer break. */
+    private function continues(Dutiable $term): bool
+    {
+        return Dutiable::query()
+            ->where('duty_id', $term->duty_id)
+            ->where('dutiable_type', $term->dutiable_type)
+            ->where('dutiable_id', $term->dutiable_id)
+            ->whereDate('start_date', '>', $term->end_date->toDateString())
+            ->whereDate('start_date', '<=', $term->end_date->copy()->addDays(self::REMINDER_DAYS)->toDateString())
+            ->exists();
     }
 }

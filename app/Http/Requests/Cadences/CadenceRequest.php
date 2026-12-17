@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Cadences;
 
+use App\Actions\Cadences\SyncCadenceDatesFromAnchors;
 use App\Models\Cadence;
 use App\Models\Meeting;
 use App\Policies\CadencePolicy;
@@ -54,12 +55,9 @@ abstract class CadenceRequest extends FormRequest
             $meeting = $this->anchorMeeting($side.'_meeting_id');
 
             if ($meeting !== null) {
-                $derived[$dateKey] = $meeting->start_time->toDateString();
-            }
-
-            // For the end date, make it minus one day
-            if ($side === 'end' && $meeting !== null) {
-                $derived[$dateKey] = $meeting->start_time->subDay()->toDateString();
+                $derived[$dateKey] = $side === 'end'
+                    ? SyncCadenceDatesFromAnchors::endDateFrom($meeting)?->toDateString()
+                    : $meeting->start_time->toDateString();
             }
         }
 

@@ -201,7 +201,7 @@ class RepresentativesPresenter
     }
 
     /**
-     * Meetings held in each rep's institutions over the window, and how many of them the rep recorded.
+     * Meetings held in each rep's institutions over the window while their term ran, and how many of them the rep recorded.
      *
      * @param  Collection<int, Dutiable>  $terms
      * @param  Collection<int, mixed>  $institutionIds
@@ -214,10 +214,10 @@ class RepresentativesPresenter
             ->whereNull('meetings.deleted_at')
             ->whereIn('institution_meeting.institution_id', $institutionIds->all())
             ->whereBetween('meetings.start_time', [now()->subDays(self::MEETING_WINDOW_DAYS), now()])
-            ->get(['institution_meeting.institution_id', 'institution_meeting.meeting_id'])
+            ->get(['institution_meeting.institution_id', 'institution_meeting.meeting_id', 'meetings.start_time'])
             ->groupBy(fn (object $row): string => (string) $row->institution_id)
-            ->map(fn (Collection $rows): array => $rows->pluck('meeting_id')->map(fn ($id): string => (string) $id)->all());
-        $meetingIds = $held->flatten()->unique()->values();
+            ->map(fn (Collection $rows): Collection => $rows->mapWithKeys(fn (object $row): array => [(string) $row->meeting_id => substr((string) $row->start_time, 0, 10)]));
+        $meetingIds = $held->flatMap(fn (Collection $days): array => $days->keys()->all())->unique()->values();
         $creators = $meetingIds->isEmpty() ? collect() : Activity::query()
             ->where('subject_type', MorphMap::alias(Meeting::class))->where('event', 'created')
             ->where('causer_type', MorphMap::alias(User::class))
@@ -226,7 +226,10 @@ class RepresentativesPresenter
 
         $counts = [];
         foreach ($terms->groupBy('dutiable_id') as $userId => $own) {
-            $ids = $own->flatMap(fn (Dutiable $term): array => $held->get((string) $term->duty->institution_id, []))->unique();
+            $ids = $own->flatMap(fn (Dutiable $term): array => $held->get((string) $term->duty->institution_id, collect())
+                ->filter(fn (string $day): bool => $day >= $term->start_date->toDateString()
+                    && ($term->end_date === null || $day <= $term->end_date->toDateString()))
+                ->keys()->all())->unique();
             $counts[(string) $userId] = [
                 'recorded' => $ids->filter(fn (string $id): bool => $creators->get($id) === (string) $userId)->count(),
                 'held' => $ids->count(),

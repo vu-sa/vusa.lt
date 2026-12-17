@@ -58,6 +58,10 @@ class DutyAssignmentService
     {
         return DB::transaction(function () use ($duty, $userId, $tenantId, $attributes, $audit, $dateAttribute, $actor): Dutiable {
             $this->lockDuty($duty);
+            // The duty may have been trashed while this write waited for the lock.
+            if (! Duty::query()->whereKey($duty->id)->exists()) {
+                throw ValidationException::withMessages(['duty_id' => __('dutiables.assign.duty_deleted')]);
+            }
             unset($attributes['assignment_origin']);
             $attributes['start_date'] = isset($attributes['start_date'])
                 ? Carbon::parse($attributes['start_date'])->toDateString()
@@ -189,7 +193,8 @@ class DutyAssignmentService
     private static function quotaSeatQuery(): Builder
     {
         return Dutiable::query()->notEnded()
-            ->where('dutiable_type', MorphMap::alias(User::class))->whereNotNull('tenant_id');
+            ->where('dutiable_type', MorphMap::alias(User::class))->whereNotNull('tenant_id')
+            ->whereIn('dutiable_id', User::query()->select('id'));
     }
 
     /** @param list<string> $dutyIds

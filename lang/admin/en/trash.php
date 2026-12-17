@@ -24,6 +24,7 @@ return [
     'blocked' => [
         'generic' => 'This record cannot be deleted permanently — it is referenced by: :blockers. That data has to be preserved, so the record stays deleted.',
         'has_related_records' => 'This record cannot be deleted permanently because other records reference it.',
+        'duty_has_members' => 'A duty with current or upcoming members cannot be deleted. End their terms first, then delete the duty.',
         'duty_has_membership_history' => 'This duty cannot be deleted permanently — :count membership records reference it and must be preserved. The duty stays deleted.',
     ],
 
