@@ -186,7 +186,7 @@ Pažymėk juostą grafike arba varnelę prie vardo (su **Ctrl / ⌘** – kelias
   laikotarpius – **Sujungti** į vieną (nuo ankstyviausios pradžios iki vėliausios pabaigos). Išsaugomas
   ankstesnysis įrašas, perimantis vėlesnių įrašų papildomus duomenis (el. paštą, nuotrauką, programą);
   jei bent vienas laikotarpis neterminuotas, sujungtas įrašas taip pat lieka neterminuotas (*ex officio*
-  laikotarpių sujungti negalima).
+  laikotarpių sujungti negalima). Jei tarp pasirinktų laikotarpių yra dar vienas, kurį sujungimas apimtų, pasirink ir jį.
 
 ### Siūlomi taisymai {#pasiulymai}
 
