@@ -87,7 +87,8 @@ atsakymas. Anketos ar klausimo aprašyme įterpiant paveikslėlį pridėk altern
 Kai forma jau turi bent vieną pateiktą atsakymą:
 
 - **Užrakinamas laukų pridėjimas ir šalinimas**, kad nebūtų pažeistas jau pateiktų atsakymų vientisumas.
-- Redaguoti galima formos pavadinimą, aprašymą, laukų paaiškinimus ir jų rodymo tvarką.
+- **Nekeičiamas lauko tipas, duomenų šaltinis ir esamos pasirinkimų reikšmės**, o neprivalomas laukas negali tapti privalomas.
+- **Redaguoti galima** formos pavadinimą ir aprašymą, laukų bei pasirinkimų pavadinimus, paaiškinimus ir rodymo tvarką. Pasirinkimo laukui galima pridėti naujų pasirinkimų.
 
 ### Specialiosios registracijos {#specialiosios-registracijos}
 
@@ -132,7 +133,7 @@ Atidarius formos redagavimą per **Redaguoti formą** (`/mano/forms/{id}/edit`):
 - **Laukų tvarkos keitimas**: spausk **Keisti tvarką** ir vilk laukus į norimą poziciją.
 - **Laukų atnaujinimas**: paspaudus lauko galima patikslinti jo pavadinimą ar paaiškinimą.
 - Formos duomenys ir laukai išsaugomi kartu. Jei pakeitimų išsaugoti nepavyksta, anksčiau išsaugota forma, jos laukai ir atsakymai išlieka.
-- Jei forma jau turi registracijų, formos viršuje rodomas informacinis pranešimas, kad laukų pridėti ar šalinti nebegalima.
+- Jei forma jau turi registracijų, formos viršuje rodomas informacinis pranešimas, kad laukų pridėti ar šalinti nebegalima. Kas dar ribojama – [Atsakymų vientisumo apsauga](#vientisumas).
 
 ### Registracijų ir atsakymų peržiūra {#registracijos}
 
