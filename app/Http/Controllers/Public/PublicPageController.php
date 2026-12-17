@@ -528,12 +528,15 @@ class PublicPageController extends PublicController
             ->first();
 
         if ($calendar !== null) {
+        abort_if($calendar->is_draft, 404);
+
             return $this->calendarEventMain($lang, $calendar);
         }
 
         // No event currently holds this permalink — it may be one the event has since moved on
         // from, in which case public_urls still has the redirect history.
         $url = route('calendar.show', ['lang' => $lang, 'year' => $year, 'permalink' => $permalink]);
+            ->published()
         $publicUrl = $publicUrls->resolve($url);
         $destination = $publicUrl === null ? null : $publicUrls->destinationFor($publicUrl);
 
@@ -562,6 +565,7 @@ class PublicPageController extends PublicController
         return redirect($calendar->publicUrl($lang) ?? route('calendar.list', ['lang' => $lang]), 301);
     }
 
+            ->published()
     /**
      * The meeting this event announces, shaped for the page: agenda, documents and a link back
      * to the meeting record. Null for an ordinary event, or when the event is still a draft.
@@ -690,6 +694,8 @@ class PublicPageController extends PublicController
         Inertia::share('otherLangURL', $calendar->publicUrl($this->getOtherLang()));
 
         $calendar->load(['tenant:id,alias,fullname,shortname', 'eventType']);
+
+        abort_if($calendar->is_draft, 404);
 
         $this->sharePublicEditLink($calendar);
 
