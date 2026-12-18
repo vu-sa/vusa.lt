@@ -13,7 +13,7 @@
     :columns
     table-fixed
     actions-width="w-44"
-    :table-min-width="isTrash ? 'min-w-[56rem]' : 'min-w-[63rem]'"
+    :table-min-width="isTrash ? 'min-w-[56rem]' : 'min-w-[62rem]'"
     :quick-filters
     :trash="{ count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti renginių')"
@@ -254,7 +254,7 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'date', label: $t('Data'), class: 'w-48', sortField: 'date' },
   { key: 'type', label: $t('Renginio tipas'), class: 'w-44' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
-  ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-28 text-right' }]),
+  ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right' }]),
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);

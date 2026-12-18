@@ -23,7 +23,7 @@ return [
     'first_week' => 'Per pirmą savaitę',
     'since_published' => 'Nuo paskelbimo',
     'content_summary' => ':views peržiūrų nuo :date. Daugiausia per dieną — :peak.',
-    'views_column' => 'Peržiūros (30 d.)',
+    'views_column' => 'Peržiūros',
     'views_unknown' => 'Nežinoma: puslapis nepateko tarp 1000 lankomiausių',
     'sources' => [
         'title' => 'Iš kur ateina lankytojai',

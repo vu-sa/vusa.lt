@@ -23,7 +23,7 @@ return [
     'first_week' => 'In the first week',
     'since_published' => 'Since publishing',
     'content_summary' => ':views page views since :date. Busiest day: :peak.',
-    'views_column' => 'Views (30 d.)',
+    'views_column' => 'Views',
     'views_unknown' => 'Unknown: the page is not among the 1,000 most visited',
     'sources' => [
         'title' => 'Where visitors come from',
