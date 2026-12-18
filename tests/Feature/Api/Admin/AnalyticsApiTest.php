@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Calendar;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Tenant;
@@ -179,7 +180,7 @@ describe('content analytics', function (): void {
         )
             ->assertSuccessful()
             ->assertJsonPath('data.available', true)
-            ->assertJsonPath('data.path', '/lt/naujiena/testine-naujiena')
+            ->assertJsonPath('data.paths.0', '/lt/naujiena/testine-naujiena')
             ->assertJsonPath('data.totals.pageviews', 120)
             ->assertJsonPath('data.dataSince', '2026-07-26');
     });
@@ -196,7 +197,7 @@ describe('content analytics', function (): void {
 
         asUser(makeAdminUser($tenant))->getJson(
             route('api.v1.admin.analytics.content', ['type' => 'news', 'id' => $news->id])
-        )->assertJsonPath('data.path', '/en/news/a-news-item');
+        )->assertJsonPath('data.paths.0', '/en/news/a-news-item');
     });
 
     test('builds the page path without a news segment', function (): void {
@@ -211,7 +212,7 @@ describe('content analytics', function (): void {
 
         asUser(makeAdminUser($tenant))->getJson(
             route('api.v1.admin.analytics.content', ['type' => 'page', 'id' => $page->id])
-        )->assertJsonPath('data.path', '/lt/apie-mus/kontaktai');
+        )->assertJsonPath('data.paths.0', '/lt/apie-mus/kontaktai');
     });
 
     test('scopes the upstream query to that single path', function (): void {
@@ -268,8 +269,170 @@ describe('content analytics', function (): void {
         )
             ->assertSuccessful()
             ->assertJsonPath('data.available', false)
-            ->assertJsonPath('data.path', null);
+            ->assertJsonPath('data.paths', []);
 
         Http::assertNothingSent();
+    });
+});
+
+/**
+ * Metrics answer per `type`, so channel, referrer and path rows can be told apart.
+ *
+ * @param  array<string, list<array{x: string, y: int}>>  $byType
+ */
+function fakeUmamiMetrics(array $byType): void
+{
+    fakeUmami([
+        'http://umami.test/api/websites/*/metrics*' => fn ($request) => Http::response($byType[$request['type']] ?? []),
+    ]);
+}
+
+describe('traffic sources and top pages', function (): void {
+    test('returns channels and referrers for the tenant', function (): void {
+        fakeUmamiMetrics([
+            'channel' => [['x' => 'organicSocial', 'y' => 30], ['x' => 'direct', 'y' => 10]],
+            'referrer' => [['x' => 'facebook.com', 'y' => 25], ['x' => '', 'y' => 9]],
+        ]);
+
+        $tenant = Tenant::query()->first();
+
+        asUser(makeTenantUser('Komunikacijos koordinatorius', $tenant))
+            ->getJson(route('api.v1.admin.analytics.overview', ['tenant_id' => $tenant->id]))
+            ->assertSuccessful()
+            ->assertJsonPath('data.sources.channels.0', ['channel' => 'organicSocial', 'visitors' => 30])
+            // A blank referrer is direct traffic, already counted in channels.
+            ->assertJsonCount(1, 'data.sources.referrers')
+            ->assertJsonPath('data.sources.referrers.0.domain', 'facebook.com');
+    });
+
+    test('links a top page to the record it shows when the user may edit it', function (): void {
+        $tenant = Tenant::query()->first();
+        $news = News::factory()->create(['tenant_id' => $tenant->id, 'lang' => 'lt', 'permalink' => 'populiari']);
+
+        fakeUmamiMetrics(['path' => [['x' => '/lt/naujiena/populiari', 'y' => 50], ['x' => '/lt', 'y' => 20]]]);
+
+        asUser(makeTenantUser('Komunikacijos koordinatorius', $tenant))
+            ->getJson(route('api.v1.admin.analytics.overview', ['tenant_id' => $tenant->id]))
+            ->assertSuccessful()
+            ->assertJsonPath('data.topPages.0.title', $news->title)
+            ->assertJsonPath('data.topPages.0.editUrl', route('news.edit', $news->id))
+            ->assertJsonPath('data.topPages.1.title', null)
+            ->assertJsonPath('data.topPages.1.editUrl', null);
+    });
+});
+
+describe('content analytics over time', function (): void {
+    test('counts both language versions of a calendar event together', function (): void {
+        fakeUmami();
+
+        $event = Calendar::factory()->create([
+            'tenant_id' => Tenant::main()->id,
+            'date' => '2026-12-20 18:00',
+            'permalink' => ['lt' => 'kaledinis-renginys', 'en' => 'christmas-event'],
+        ]);
+
+        asUser(makeAdminUser(Tenant::main()))
+            ->getJson(route('api.v1.admin.analytics.content', ['type' => 'calendar', 'id' => $event->id]))
+            ->assertSuccessful()
+            ->assertJsonPath('data.available', true)
+            ->assertJsonCount(2, 'data.paths');
+
+        // One request for both: Umami reads a comma-separated value as "any of".
+        Http::assertSent(fn ($request) => str_contains($request->url(), '/stats')
+            && substr_count((string) $request['path'], ',') === 1
+            && str_contains((string) $request['path'], 'kaledinis-renginys')
+            && str_contains((string) $request['path'], 'christmas-event'));
+    });
+
+    test('reports the first week for content published since tracking began', function (): void {
+        fakeUmami();
+
+        $tenant = Tenant::query()->first();
+        $news = News::factory()->create([
+            'tenant_id' => $tenant->id, 'lang' => 'lt', 'permalink' => 'nauja', 'publish_time' => now()->subDays(20),
+        ]);
+
+        asUser(makeAdminUser($tenant))
+            ->getJson(route('api.v1.admin.analytics.content', ['type' => 'news', 'id' => $news->id]))
+            ->assertSuccessful()
+            ->assertJsonPath('data.partial', false)
+            ->assertJsonPath('data.firstWeek', 120)
+            ->assertJsonPath('data.since', now()->subDays(20)->toDateString());
+    });
+
+    test('leaves the first week unknown for content older than tracking', function (): void {
+        fakeUmami();
+
+        $tenant = Tenant::query()->first();
+        $news = News::factory()->create([
+            'tenant_id' => $tenant->id, 'lang' => 'lt', 'permalink' => 'sena', 'publish_time' => '2025-01-10 10:00',
+        ]);
+
+        asUser(makeAdminUser($tenant))
+            ->getJson(route('api.v1.admin.analytics.content', ['type' => 'news', 'id' => $news->id]))
+            ->assertSuccessful()
+            ->assertJsonPath('data.partial', true)
+            ->assertJsonPath('data.firstWeek', null)
+            ->assertJsonPath('data.since', '2026-07-26');
+    });
+});
+
+describe('list view counts', function (): void {
+    test('returns 30-day views per record from one call per site', function (): void {
+        $tenant = Tenant::query()->first();
+        $read = News::factory()->create(['tenant_id' => $tenant->id, 'lang' => 'lt', 'permalink' => 'skaitoma']);
+        $unread = News::factory()->create(['tenant_id' => $tenant->id, 'lang' => 'lt', 'permalink' => 'neskaitoma']);
+
+        fakeUmamiMetrics(['path' => [['x' => '/lt/naujiena/skaitoma', 'y' => 42]]]);
+
+        asUser(makeTenantUser('Komunikacijos koordinatorius', $tenant))
+            ->getJson(route('api.v1.admin.analytics.views', ['type' => 'news', 'ids' => [$read->id, $unread->id]]))
+            ->assertSuccessful()
+            ->assertJsonPath('data.available', true)
+            ->assertJsonPath("data.views.{$read->id}", 42)
+            // The site's list was complete, so a missing path really had no views.
+            ->assertJsonPath("data.views.{$unread->id}", 0);
+
+        Http::assertSentCount(2); // login + one metrics call
+    });
+
+    test('leaves out records the user may not edit', function (): void {
+        $ownTenant = Tenant::query()->first();
+        $otherTenant = Tenant::query()->where('id', '!=', $ownTenant->id)->first();
+        $own = News::factory()->create(['tenant_id' => $ownTenant->id, 'lang' => 'lt', 'permalink' => 'sava']);
+        $foreign = News::factory()->create(['tenant_id' => $otherTenant->id, 'lang' => 'lt', 'permalink' => 'svetima']);
+
+        fakeUmamiMetrics(['path' => []]);
+
+        $response = asUser(makeTenantUser('Komunikacijos koordinatorius', $ownTenant))
+            ->getJson(route('api.v1.admin.analytics.views', ['type' => 'news', 'ids' => [$own->id, $foreign->id]]))
+            ->assertSuccessful();
+
+        expect($response->json('data.views'))->toHaveKey((string) $own->id)->not->toHaveKey((string) $foreign->id);
+    });
+
+    test('says unknown, not zero, when the site list was cut off', function (): void {
+        $tenant = Tenant::query()->first();
+        $news = News::factory()->create(['tenant_id' => $tenant->id, 'lang' => 'lt', 'permalink' => 'uz-ribos']);
+
+        $fullList = array_map(fn (int $i): array => ['x' => "/lt/puslapis-{$i}", 'y' => 5], range(1, 1000));
+        fakeUmamiMetrics(['path' => $fullList]);
+
+        asUser(makeTenantUser('Komunikacijos koordinatorius', $tenant))
+            ->getJson(route('api.v1.admin.analytics.views', ['type' => 'news', 'ids' => [$news->id]]))
+            ->assertSuccessful()
+            ->assertJsonPath("data.views.{$news->id}", null);
+    });
+
+    test('requires authentication', function (): void {
+        $this->getJson(route('api.v1.admin.analytics.views', ['type' => 'news', 'ids' => [1]]))->assertStatus(401);
+    });
+
+    test('rejects more ids than one list page', function (): void {
+        $tenant = Tenant::query()->first();
+
+        asUser(makeAdminUser($tenant))
+            ->getJson(route('api.v1.admin.analytics.views', ['type' => 'news', 'ids' => range(1, 101)]))
+            ->assertStatus(422);
     });
 });

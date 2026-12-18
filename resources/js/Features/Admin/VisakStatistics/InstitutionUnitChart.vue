@@ -113,7 +113,7 @@ import { statusRoleParts } from '@/Constants/statuses';
 
 import { activityStateOrder, periodStateOrder, periodStates } from './periodStates';
 import { filledDuties, institutionSquare, isUnstaffed, squarePresentation, type UnitSquareModel } from './statisticsLayout';
-import StatisticsTooltip from './StatisticsTooltip.vue';
+import StatisticsTooltip from '@/Components/Statistics/StatisticsTooltip.vue';
 import type { GridColorMode, InstitutionRep, StatisticsInstitution, TooltipEntry } from './types';
 import UnitSquare from './UnitSquare.vue';
 import UnitSquarePopover from './UnitSquarePopover.vue';

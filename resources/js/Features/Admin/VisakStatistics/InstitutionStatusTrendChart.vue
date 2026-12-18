@@ -127,8 +127,8 @@ import { useDocsHref } from '@/Composables/useDocsHref';
 import { groupStatusFlows, type StatusFlowBucket } from './statusFlow';
 import { summarizeStatusTrend } from './statusTrend';
 import type { InstitutionStatusHistoryPoint, ChartLegendItem, ChartTone } from './types';
-import ChartLegend from './ChartLegend.vue';
-import { chartTones } from './chartTones';
+import ChartLegend from '@/Components/Statistics/ChartLegend.vue';
+import { chartTones } from '@/Components/Statistics/chartTones';
 
 type StatusKey = 'current' | 'recent_check_in' | 'approaching' | 'overdue' | 'no_activity';
 

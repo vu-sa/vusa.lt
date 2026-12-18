@@ -6,7 +6,7 @@ import InstitutionUnitChart from '../InstitutionUnitChart.vue';
 import LollipopRateChart from '../LollipopRateChart.vue';
 import SegmentedBarChart from '../SegmentedBarChart.vue';
 import StatisticsFilterBar from '../StatisticsFilterBar.vue';
-import StatisticsPanel from '../StatisticsPanel.vue';
+import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
 import TenantTypeGrid from '../TenantTypeGrid.vue';
 import { splitColumns } from '../statisticsLayout';
 import type { StatisticsInstitution, StatisticsTenant, StatisticsType } from '../types';

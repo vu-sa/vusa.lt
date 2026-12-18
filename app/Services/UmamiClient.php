@@ -36,6 +36,10 @@ class UmamiClient
 
     private const int TIMEOUT = 5;
 
+    private const int PATH_VIEWS_LIMIT = 1000;
+
+    private const int DAILY_SERIES_MAX_DAYS = 92;
+
     /**
      * Whether the API is configured at all. Staging and CI leave it empty.
      */
@@ -47,9 +51,9 @@ class UmamiClient
     }
 
     /**
-     * Totals, a daily series and the most viewed pages for one tenant's hostname.
+     * Totals, a daily series, the most viewed pages and the traffic sources for one tenant's hostname.
      *
-     * @return array{totals: array<string, int>, series: list<array{date: string, pageviews: int, visitors: int}>, topPages: list<array{path: string, views: int}>}|null
+     * @return array{totals: array{pageviews: int, visitors: int, visits: int, bounces: int, totaltime: int}, series: list<array{date: string, pageviews: int, visitors: int}>, topPages: list<array{path: string, views: int}>, sources: array{channels: list<array{channel: string, visitors: int}>, referrers: list<array{domain: string, visitors: int}>}}|null
      */
     public function overview(string $hostname, CarbonInterface $start, CarbonInterface $end): ?array
     {
@@ -57,19 +61,10 @@ class UmamiClient
             return null;
         }
 
-        $cacheKey = sprintf(
-            'umami.overview.%s.%s.%s',
-            $hostname,
-            $start->toDateString(),
-            $end->toDateString()
-        );
+        $cacheKey = sprintf('umami.overview.%s.%s.%s', $hostname, $start->toDateString(), $end->toDateString());
 
         return Cache::remember($cacheKey, self::RESULT_TTL, function () use ($hostname, $start, $end) {
-            $range = [
-                'startAt' => $start->getTimestampMs(),
-                'endAt' => $end->getTimestampMs(),
-                'hostname' => $hostname,
-            ];
+            $range = $this->range($start, $end, ['hostname' => $hostname]);
 
             $stats = $this->get('stats', $range);
 
@@ -77,63 +72,164 @@ class UmamiClient
                 return null;
             }
 
-            $series = $this->get('pageviews', $range + [
-                'unit' => 'day',
-                'timezone' => config('app.timezone', 'UTC'),
-            ]) ?? [];
-
-            $topPages = $this->get('metrics', $range + [
-                'type' => 'path',
-                'limit' => 10,
-            ]) ?? [];
-
             return [
-                'totals' => [
-                    'pageviews' => (int) ($stats['pageviews'] ?? 0),
-                    'visitors' => (int) ($stats['visitors'] ?? 0),
-                    'visits' => (int) ($stats['visits'] ?? 0),
-                    'bounces' => (int) ($stats['bounces'] ?? 0),
-                ],
-                'series' => $this->normalizeSeries($series),
-                'topPages' => $this->normalizeTopPages($topPages),
+                'totals' => $this->normalizeTotals($stats),
+                'series' => $this->normalizeSeries($this->get('pageviews', $range + $this->seriesUnit($start, $end)) ?? []),
+                'topPages' => $this->normalizeTopPages($this->get('metrics', $range + ['type' => 'path', 'limit' => 10]) ?? []),
+                'sources' => $this->sources($range, referrerLimit: 8),
             ];
         });
     }
 
     /**
-     * Totals for a single public URL, e.g. one news article.
+     * Totals, a series and the traffic sources for one record's public URLs.
      *
-     * The path is always derived server-side from the record being viewed — never accepted
-     * from the client, which would let anyone probe traffic for arbitrary URLs.
+     * Paths are derived server-side from the record, never taken from the client, so nobody can probe
+     * traffic for an arbitrary URL. Several paths (an event's lt and en pages) are counted together:
+     * Umami reads a comma-separated value as "any of".
      *
-     * @return array{pageviews: int, visitors: int, visits: int}|null
+     * @param  list<string>  $paths
+     * @return array{totals: array{pageviews: int, visitors: int, visits: int, bounces: int, totaltime: int}, series: list<array{date: string, pageviews: int, visitors: int}>, sources: array{channels: list<array{channel: string, visitors: int}>, referrers: list<array{domain: string, visitors: int}>}}|null
      */
-    public function pathStats(string $hostname, string $path, CarbonInterface $start, CarbonInterface $end): ?array
+    public function contentStats(string $hostname, array $paths, CarbonInterface $start, CarbonInterface $end): ?array
     {
-        if (! $this->isConfigured()) {
+        if (! $this->isConfigured() || $paths === []) {
             return null;
         }
 
-        $cacheKey = sprintf('umami.path.%s.%s.%s', $hostname, md5($path), $start->toDateString());
+        $cacheKey = sprintf('umami.content.%s.%s.%s', $hostname, md5(implode(',', $paths)), $start->toDateString());
 
-        return Cache::remember($cacheKey, self::RESULT_TTL, function () use ($hostname, $path, $start, $end) {
-            $stats = $this->get('stats', [
-                'startAt' => $start->getTimestampMs(),
-                'endAt' => $end->getTimestampMs(),
-                'hostname' => $hostname,
-                'path' => $path,
-            ]);
+        return Cache::remember($cacheKey, self::RESULT_TTL, function () use ($hostname, $paths, $start, $end) {
+            $range = $this->range($start, $end, ['hostname' => $hostname, 'path' => implode(',', $paths)]);
+
+            $stats = $this->get('stats', $range);
 
             if ($stats === null) {
                 return null;
             }
 
             return [
-                'pageviews' => (int) ($stats['pageviews'] ?? 0),
-                'visitors' => (int) ($stats['visitors'] ?? 0),
-                'visits' => (int) ($stats['visits'] ?? 0),
+                'totals' => $this->normalizeTotals($stats),
+                'series' => $this->normalizeSeries($this->get('pageviews', $range + $this->seriesUnit($start, $end)) ?? []),
+                'sources' => $this->sources($range, referrerLimit: 3),
             ];
         });
+    }
+
+    /**
+     * Totals only, e.g. a record's first week after publishing.
+     *
+     * @param  list<string>  $paths
+     * @return array{pageviews: int, visitors: int, visits: int, bounces: int, totaltime: int}|null
+     */
+    public function totals(string $hostname, array $paths, CarbonInterface $start, CarbonInterface $end): ?array
+    {
+        if (! $this->isConfigured() || $paths === []) {
+            return null;
+        }
+
+        $cacheKey = sprintf('umami.totals.%s.%s.%s.%s', $hostname, md5(implode(',', $paths)), $start->toDateString(), $end->toDateString());
+
+        return Cache::remember($cacheKey, self::RESULT_TTL, function () use ($hostname, $paths, $start, $end) {
+            $stats = $this->get('stats', $this->range($start, $end, ['hostname' => $hostname, 'path' => implode(',', $paths)]));
+
+            return $stats === null ? null : $this->normalizeTotals($stats);
+        });
+    }
+
+    /**
+     * Views per path on one hostname, for the view counts in content lists.
+     *
+     * One call covers a whole list. `complete` is false when the site has more paths than the limit:
+     * a path missing from a truncated list has an unknown count, not zero.
+     *
+     * @return array{views: array<string, int>, complete: bool}|null
+     */
+    public function pathViews(string $hostname, CarbonInterface $start, CarbonInterface $end, int $limit = self::PATH_VIEWS_LIMIT): ?array
+    {
+        if (! $this->isConfigured()) {
+            return null;
+        }
+
+        $cacheKey = sprintf('umami.paths.%s.%s.%s.%d', $hostname, $start->toDateString(), $end->toDateString(), $limit);
+
+        return Cache::remember($cacheKey, self::RESULT_TTL, function () use ($hostname, $start, $end, $limit) {
+            $metrics = $this->get('metrics', $this->range($start, $end, ['hostname' => $hostname, 'type' => 'path', 'limit' => $limit]));
+
+            if ($metrics === null) {
+                return null;
+            }
+
+            $views = [];
+
+            foreach ($this->normalizeTopPages($metrics) as $row) {
+                $views[$row['path']] = $row['views'];
+            }
+
+            return ['views' => $views, 'complete' => count($views) < $limit];
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    private function range(CarbonInterface $start, CarbonInterface $end, array $filters): array
+    {
+        return ['startAt' => $start->getTimestampMs(), 'endAt' => $end->getTimestampMs(), ...$filters];
+    }
+
+    /**
+     * Umami has no week unit, so a long range drops to months rather than plotting hundreds of days.
+     *
+     * @return array{unit: string, timezone: string}
+     */
+    private function seriesUnit(CarbonInterface $start, CarbonInterface $end): array
+    {
+        return [
+            'unit' => $start->diffInDays($end) > self::DAILY_SERIES_MAX_DAYS ? 'month' : 'day',
+            'timezone' => (string) config('app.timezone', 'UTC'),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $range
+     * @return array{channels: list<array{channel: string, visitors: int}>, referrers: list<array{domain: string, visitors: int}>}
+     */
+    private function sources(array $range, int $referrerLimit): array
+    {
+        $channels = [];
+
+        foreach ($this->get('metrics', $range + ['type' => 'channel']) ?? [] as $row) {
+            if (is_array($row) && isset($row['x'])) {
+                $channels[] = ['channel' => (string) $row['x'], 'visitors' => (int) ($row['y'] ?? 0)];
+            }
+        }
+
+        $referrers = [];
+
+        foreach ($this->get('metrics', $range + ['type' => 'referrer', 'limit' => $referrerLimit]) ?? [] as $row) {
+            if (is_array($row) && filled($row['x'] ?? null)) {
+                $referrers[] = ['domain' => (string) $row['x'], 'visitors' => (int) ($row['y'] ?? 0)];
+            }
+        }
+
+        return ['channels' => $channels, 'referrers' => $referrers];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $stats
+     * @return array{pageviews: int, visitors: int, visits: int, bounces: int, totaltime: int}
+     */
+    private function normalizeTotals(array $stats): array
+    {
+        return [
+            'pageviews' => (int) ($stats['pageviews'] ?? 0),
+            'visitors' => (int) ($stats['visitors'] ?? 0),
+            'visits' => (int) ($stats['visits'] ?? 0),
+            'bounces' => (int) ($stats['bounces'] ?? 0),
+            'totaltime' => (int) ($stats['totaltime'] ?? 0),
+        ];
     }
 
     /**

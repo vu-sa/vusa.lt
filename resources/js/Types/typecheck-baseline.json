@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1892,
+  "total": 1891,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -728,7 +728,6 @@
     "resources/js/Features/Admin/DutiableTimeline/composables/useDutiableDiagnostics.ts | TS2532 | Object is possibly 'undefined'.": 2,
     "resources/js/Features/Admin/DutiableTimeline/composables/useDutiableTimelineData.ts | TS18048 | 'month' is possibly 'undefined'.": 1,
     "resources/js/Features/Admin/DutiableTimeline/composables/useDutiableTimelineData.ts | TS2345 | Argument of type 'number | undefined' is not assignable to parameter of type 'number'.": 1,
-    "resources/js/Features/Admin/DutiableTimeline/renderers/renderCadenceBands.ts | TS2345 | Argument of type '(this: SVGRectElement | BaseType, d: ParsedCadence) => string | undefined' is not assignable to parameter of type 'string | number | boolean | readonly (string | number)[] | ValueFn<SVGRectElement | BaseType, ParsedCadence, string | number | boolean | readonly (string | number)[] | null> | null'.": 1,
     "resources/js/Features/Admin/DutiableTimeline/renderers/renderDutiableBars.ts | TS18048 | 'month' is possibly 'undefined'.": 1,
     "resources/js/Features/Admin/DutiableTimeline/renderers/renderDutiableBars.ts | TS2345 | Argument of type 'number | undefined' is not assignable to parameter of type 'number'.": 1,
     "resources/js/Features/Admin/DutiableTimeline/renderers/renderMonthGrid.ts | TS2345 | Argument of type 'Date | undefined' is not assignable to parameter of type 'Date | NumberValue'.": 2,

@@ -6,14 +6,17 @@ use App\Actions\GetTenantsForUpserts;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\AnalyticsContentRequest;
 use App\Http\Requests\Api\Admin\AnalyticsOverviewRequest;
+use App\Http\Requests\Api\Admin\AnalyticsViewsRequest;
+use App\Models\Calendar;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Tenant;
+use App\Models\User;
 use App\Services\ModelAuthorizer;
 use App\Services\UmamiClient;
+use App\Support\Analytics\ContentPublicPaths;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * Tenant-scoped page-view statistics for the Svetainė dashboard.
@@ -24,6 +27,22 @@ use Illuminate\Http\Request;
  */
 class AnalyticsApiController extends ApiController
 {
+    /** @var array<string, class-string<News|Page|Calendar>> */
+    private const array MODELS = [
+        'news' => News::class,
+        'page' => Page::class,
+        'calendar' => Calendar::class,
+    ];
+
+    /** @var array<class-string, string> */
+    private const array EDIT_ROUTES = [
+        News::class => 'news.edit',
+        Page::class => 'pages.edit',
+        Calendar::class => 'calendar.edit',
+    ];
+
+    private const int LIST_VIEWS_DAYS = 30;
+
     /** @var array<string, int> Supported periods, in days back from today. */
     public const array PERIODS = [
         '7d' => 7,
@@ -79,6 +98,7 @@ class AnalyticsApiController extends ApiController
                 'totals' => null,
                 'series' => [],
                 'topPages' => [],
+                'sources' => ['channels' => [], 'referrers' => []],
             ]);
         }
 
@@ -87,13 +107,14 @@ class AnalyticsApiController extends ApiController
             'period' => $period,
             'hostname' => $tenant->publicHostname(),
             ...$overview,
+            'topPages' => $this->withRecords($tenant, $overview['topPages'], $actor),
         ]);
     }
 
     /**
-     * Lifetime traffic for one piece of content, for its edit page.
+     * Traffic for one record since it was published, for its edit page.
      *
-     * Takes a model type and id rather than a path: the URL is derived from the record
+     * Takes a model type and id rather than a path: the URLs are derived from the record
      * here, so nobody can ask for traffic on an arbitrary URL, and authorization is the
      * record's own `update` policy — the same one that gates the edit page.
      */
@@ -103,57 +124,158 @@ class AnalyticsApiController extends ApiController
 
         $validated = $request->validated();
 
-        /** @var News|Page $model */
-        $model = match ($validated['type']) {
-            'news' => News::query()->findOrFail($validated['id']),
-            'page' => Page::query()->findOrFail($validated['id']),
-            default => throw new \InvalidArgumentException('Unsupported content type'),
-        };
+        $model = $this->findContent($validated['type'], (int) $validated['id']);
 
         $this->authorize('update', $model);
 
         $dataSince = Carbon::parse(config('services.umami.data_since'))->startOfDay();
+        $publishedAt = $this->publishedAt($model);
+        $since = $publishedAt->max($dataSince);
+        $target = ContentPublicPaths::for($model);
 
-        $path = $this->publicPathFor($model, $validated['type']);
-        $hostname = $model->tenant->publicHostname();
+        $unavailable = [
+            'available' => false,
+            'paths' => $target['paths'] ?? [],
+            'totals' => null,
+            'firstWeek' => null,
+            'series' => [],
+            'sources' => ['channels' => [], 'referrers' => []],
+            'since' => $since->toDateString(),
+            'dataSince' => $dataSince->toDateString(),
+            'partial' => $publishedAt->lt($dataSince),
+        ];
 
-        if ($path === null) {
-            return $this->jsonSuccess([
-                'available' => false,
-                'path' => null,
-                'totals' => null,
-                'dataSince' => $dataSince->toDateString(),
-            ]);
+        if ($target === null) {
+            return $this->jsonSuccess($unavailable);
         }
 
-        $totals = $this->umami->pathStats($hostname, $path, $dataSince, now()->endOfDay());
+        $stats = $this->umami->contentStats($target['hostname'], $target['paths'], $since, now()->endOfDay());
+
+        if ($stats === null) {
+            return $this->jsonSuccess($unavailable);
+        }
+
+        // The launch week is only known when it falls inside the tracked period.
+        $firstWeek = $publishedAt->gte($dataSince)
+            ? $this->umami->totals($target['hostname'], $target['paths'], $publishedAt, $publishedAt->copy()->addDays(7)->endOfDay())
+            : null;
 
         return $this->jsonSuccess([
-            'available' => $totals !== null,
-            'path' => $path,
-            'totals' => $totals,
-            'dataSince' => $dataSince->toDateString(),
+            ...$unavailable,
+            'available' => true,
+            'totals' => $stats['totals'],
+            'firstWeek' => $firstWeek['pageviews'] ?? null,
+            'series' => $stats['series'],
+            'sources' => $stats['sources'],
         ]);
     }
 
     /**
-     * The public URL path Umami would have recorded for this record.
+     * Views in the last 30 days for a page of content rows, in one call per site.
      *
-     * Public URLs always carry the language prefix — a request without one is redirected
-     * to the canonical form, so only the prefixed path is ever tracked.
+     * Rows the actor may not edit are left out, the same boundary as the edit page's card.
+     * A null count means the record is outside a truncated top-pages list: unknown, not zero.
      */
-    private function publicPathFor(News|Page $model, string $type): ?string
+    public function views(AnalyticsViewsRequest $request): JsonResponse
     {
-        if (blank($model->permalink)) {
-            return null;
+        $actor = $this->requireAuth($request);
+
+        $validated = $request->validated();
+        $modelClass = self::MODELS[$validated['type']];
+
+        $this->authorize('viewAny', $modelClass);
+
+        $start = now()->subDays(self::LIST_VIEWS_DAYS)->startOfDay();
+        $end = now()->endOfDay();
+
+        $targets = $modelClass::query()
+            ->whereIn('id', $validated['ids'])
+            ->get()
+            ->filter(fn (News|Page|Calendar $model): bool => $actor->can('update', $model))
+            ->mapWithKeys(fn (News|Page|Calendar $model): array => [$model->id => ContentPublicPaths::for($model)])
+            ->filter();
+
+        $views = [];
+        $available = $this->umami->isConfigured();
+
+        foreach ($targets->groupBy('hostname', preserveKeys: true) as $hostname => $group) {
+            $site = $this->umami->pathViews((string) $hostname, $start, $end);
+
+            if ($site === null) {
+                $available = false;
+
+                continue;
+            }
+
+            foreach ($group as $id => $target) {
+                $views[$id] = $this->sumViews($target['paths'], $site);
+            }
         }
 
-        if ($type === 'news') {
-            $newsSegment = $model->lang === 'en' ? 'news' : 'naujiena';
+        return $this->jsonSuccess([
+            'available' => $available,
+            'days' => self::LIST_VIEWS_DAYS,
+            'views' => (object) $views,
+        ]);
+    }
 
-            return sprintf('/%s/%s/%s', $model->lang, $newsSegment, $model->permalink);
+    /**
+     * @param  list<string>  $paths
+     * @param  array{views: array<string, int>, complete: bool}  $site
+     */
+    private function sumViews(array $paths, array $site): ?int
+    {
+        $total = 0;
+
+        foreach ($paths as $path) {
+            if (! array_key_exists($path, $site['views']) && ! $site['complete']) {
+                return null;
+            }
+
+            $total += $site['views'][$path] ?? 0;
         }
 
-        return sprintf('/%s/%s', $model->lang, $model->permalink);
+        return $total;
+    }
+
+    /**
+     * @param  list<array{path: string, views: int}>  $topPages
+     * @return list<array{path: string, views: int, title: string|null, editUrl: string|null}>
+     */
+    private function withRecords(Tenant $tenant, array $topPages, User $actor): array
+    {
+        $rows = [];
+
+        foreach ($topPages as $page) {
+            $record = ContentPublicPaths::recordFor($tenant, $page['path']);
+
+            $rows[] = [
+                'path' => $page['path'],
+                'views' => $page['views'],
+                'title' => $record === null ? null : $this->titleOf($record),
+                'editUrl' => $record !== null && $actor->can('update', $record) ? route(self::EDIT_ROUTES[$record::class], $record->id) : null,
+            ];
+        }
+
+        return $rows;
+    }
+
+    private function titleOf(News|Page|Calendar $record): string
+    {
+        return $record instanceof Calendar
+            ? (string) $record->getTranslation('title', app()->getLocale())
+            : (string) $record->title;
+    }
+
+    private function findContent(string $type, int $id): News|Page|Calendar
+    {
+        return self::MODELS[$type]::query()->findOrFail($id);
+    }
+
+    private function publishedAt(News|Page|Calendar $model): Carbon
+    {
+        $date = $model instanceof News ? ($model->publish_time ?? $model->created_at) : $model->created_at;
+
+        return Carbon::parse($date)->startOfDay();
     }
 }

@@ -70,6 +70,7 @@
         :editable="canEdit && !isTrash"
         @update:model-value="value => updateEvent(item, { is_draft: value === 'draft' })"
       />
+      <ContentViewsCell v-else-if="column.key === 'views'" :state="contentViews.stateOf(item.id)" />
       <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
@@ -122,6 +123,8 @@ import CollectionStatusMenu from '@/Components/Collection/CollectionStatusMenu.v
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
 import { CalendarIcon } from '@/Components/icons';
+import ContentViewsCell from '@/Components/Analytics/ContentViewsCell.vue';
+import { useContentViews } from '@/Components/Analytics/useContentViews';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
@@ -243,11 +246,15 @@ function updateType(item: EventRow, value: string): void {
   updateEvent(item, { event_type_id: eventType?.id ?? null, event_type: eventType });
 }
 
+// Loads only for rendered cells (the column starts hidden); trash rows have no public page to count.
+const contentViews = useContentViews('calendar', () => !isTrash);
+
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'title', label: $t('Renginys'), class: 'w-72', sortField: 'title' },
   { key: 'date', label: $t('Data'), class: 'w-48', sortField: 'date' },
   { key: 'type', label: $t('Renginio tipas'), class: 'w-44' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
+  ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);

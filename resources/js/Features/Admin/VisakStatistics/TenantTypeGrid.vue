@@ -256,7 +256,7 @@ import {
   type StatisticsColumn,
   type UnitSquareModel,
 } from './statisticsLayout';
-import StatisticsTooltip from './StatisticsTooltip.vue';
+import StatisticsTooltip from '@/Components/Statistics/StatisticsTooltip.vue';
 import type {
   GridColorMode,
   GridViewMode,
