@@ -123,12 +123,12 @@ import OverviewChart from '@/Components/Overview/OverviewChart.vue';
 import { controlVariants } from '@/Components/ui/control';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { useDocsHref } from '@/Composables/useDocsHref';
+import ChartLegend from '@/Components/Statistics/ChartLegend.vue';
+import { chartTones } from '@/Components/Statistics/chartTones';
 
 import { groupStatusFlows, type StatusFlowBucket } from './statusFlow';
 import { summarizeStatusTrend } from './statusTrend';
 import type { InstitutionStatusHistoryPoint, ChartLegendItem, ChartTone } from './types';
-import ChartLegend from '@/Components/Statistics/ChartLegend.vue';
-import { chartTones } from '@/Components/Statistics/chartTones';
 
 type StatusKey = 'current' | 'recent_check_in' | 'approaching' | 'overdue' | 'no_activity';
 

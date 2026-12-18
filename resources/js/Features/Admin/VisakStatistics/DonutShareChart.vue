@@ -99,6 +99,7 @@ import { computed, reactive, ref } from 'vue';
 
 import { chartTones } from '@/Components/Statistics/chartTones';
 import StatisticsTooltip from '@/Components/Statistics/StatisticsTooltip.vue';
+
 import type { DonutSegment, TooltipEntry } from './types';
 
 interface DonutRow {

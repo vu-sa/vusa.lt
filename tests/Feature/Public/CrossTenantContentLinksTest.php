@@ -13,7 +13,7 @@ use App\Services\ContentResolution\Resolvers\NewsBlockResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->mainTenant = Tenant::main();

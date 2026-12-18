@@ -27,9 +27,8 @@ test('one failing recipient does not stop the others, and only the failure is re
             deliveryAttempt('first', $delivered, fails: true),
             deliveryAttempt('second', $delivered),
         ]);
-    })->toThrow(RuntimeException::class, 'first failed');
-
-    expect($delivered)->toBe(['second']);
+    })->toThrow(RuntimeException::class, 'first failed')
+        ->and($delivered)->toBe(['second']);
 
     RecordNotificationDelivery::each([
         deliveryAttempt('first', $delivered),

@@ -349,10 +349,8 @@ test('the meeting feed batches access checks for private agenda and vote entries
             DB::flushQueryLog();
         }
 
-        expect(collect($response->json('data'))->pluck('id')->all())->toContain(...$expectedIds);
-
-        expect(collect($queries)->filter(fn (array $query): bool => str_contains($query['query'], 'date(meetings.start_time)')))
-            ->toHaveCount(1);
+        expect(collect($response->json('data'))->pluck('id')->all())->toContain(...$expectedIds)
+            ->and(collect($queries)->filter(fn (array $query): bool => str_contains($query['query'], 'date(meetings.start_time)')))->toHaveCount(1);
 
         return count($queries);
     };

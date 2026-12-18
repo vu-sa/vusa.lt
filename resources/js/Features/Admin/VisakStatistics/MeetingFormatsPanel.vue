@@ -46,10 +46,11 @@
 import { Video } from '@lucide/vue';
 import { toRef } from 'vue';
 
-import DonutShareChart from './DonutShareChart.vue';
-import SegmentedBarChart from './SegmentedBarChart.vue';
 import StatisticsModeSwitch from '@/Components/Statistics/StatisticsModeSwitch.vue';
 import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
+
+import DonutShareChart from './DonutShareChart.vue';
+import SegmentedBarChart from './SegmentedBarChart.vue';
 import VerticalColumnChart from './VerticalColumnChart.vue';
 import type { StatisticsMeetings } from './types';
 import { useMeetingStatisticsCharts, type FormatMode } from './useStatisticsCharts';

@@ -75,8 +75,8 @@ describe('coordinator mail recipient', function (): void {
 
         $listener = app(SendMemberRegistrationNotification::class);
         $event = new MemberRegistrationCreated($registration);
-        expect(fn () => $listener->handle($event))->toThrow(RuntimeException::class, 'Staff mail failed');
-        expect(sentMail()->pluck('recipients')->flatten()->all())->toBe(['naujas.narys@example.com', 'second@vusa.lt']);
+        expect(fn () => $listener->handle($event))->toThrow(RuntimeException::class, 'Staff mail failed')
+            ->and(sentMail()->pluck('recipients')->flatten()->all())->toBe(['naujas.narys@example.com', 'second@vusa.lt']);
 
         $listener->handle($event);
 

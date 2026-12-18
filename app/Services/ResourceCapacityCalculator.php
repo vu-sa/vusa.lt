@@ -107,7 +107,7 @@ class ResourceCapacityCalculator
                 $reservations = $reservations->whereNotIn('id', $exceptReservations);
             }
 
-            return [$resource->id => (new self($resource))->buildTimeline($timeRange, $reservations, null)];
+            return [$resource->id => new self($resource)->buildTimeline($timeRange, $reservations, null)];
         })->all();
     }
 

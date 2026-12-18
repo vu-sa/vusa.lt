@@ -243,6 +243,8 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, reactive, ref } from 'vue';
 
+import StatisticsTooltip from '@/Components/Statistics/StatisticsTooltip.vue';
+
 import { activityStateOrder, periodStateOrder } from './periodStates';
 import {
   columnHeading,
@@ -256,7 +258,6 @@ import {
   type StatisticsColumn,
   type UnitSquareModel,
 } from './statisticsLayout';
-import StatisticsTooltip from '@/Components/Statistics/StatisticsTooltip.vue';
 import type {
   GridColorMode,
   GridViewMode,

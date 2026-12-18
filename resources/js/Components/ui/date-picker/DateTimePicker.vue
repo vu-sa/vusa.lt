@@ -154,14 +154,14 @@ const pickerTimeZone = computed(() => props.timeZone ?? getLocalTimeZone());
 const wallClock = computed(() => modelDate.value ? fromDate(modelDate.value, pickerTimeZone.value) : null);
 
 const calendarValue = computed<CalendarDate | undefined>(() => {
-  const value = wallClock.value;
+  const { value } = wallClock;
   return value ? new CalendarDate(value.year, value.month, value.day) : undefined;
 });
 
 const dateValue = computed(() => calendarValue.value);
 
 const timeValue = computed<TimeValue | undefined>(() => {
-  const value = wallClock.value;
+  const { value } = wallClock;
   return value ? { hour: value.hour, minute: value.minute } : undefined;
 });
 

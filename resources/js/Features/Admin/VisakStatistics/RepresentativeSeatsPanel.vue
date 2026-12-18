@@ -20,6 +20,7 @@ import { Briefcase } from '@lucide/vue';
 import { toRef } from 'vue';
 
 import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
+
 import VerticalColumnChart from './VerticalColumnChart.vue';
 import type { StatisticsOverview } from './types';
 import { usePeopleStatisticsCharts } from './useStatisticsCharts';

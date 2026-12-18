@@ -42,9 +42,10 @@
 import { Scale } from '@lucide/vue';
 import { toRef } from 'vue';
 
-import SegmentedBarChart from './SegmentedBarChart.vue';
 import StatisticsModeSwitch from '@/Components/Statistics/StatisticsModeSwitch.vue';
 import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
+
+import SegmentedBarChart from './SegmentedBarChart.vue';
 import VerticalColumnChart from './VerticalColumnChart.vue';
 import type { StatisticsMeetings } from './types';
 import { useMeetingStatisticsCharts, type BreakdownMode } from './useStatisticsCharts';

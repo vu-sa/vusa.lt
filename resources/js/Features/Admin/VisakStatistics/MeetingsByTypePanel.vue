@@ -20,8 +20,9 @@
 import { ChartColumn } from '@lucide/vue';
 import { toRef } from 'vue';
 
-import SegmentedBarChart from './SegmentedBarChart.vue';
 import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
+
+import SegmentedBarChart from './SegmentedBarChart.vue';
 import type { StatisticsMeetings } from './types';
 import { useMeetingStatisticsCharts } from './useStatisticsCharts';
 

@@ -43,7 +43,7 @@
           <template #item="{ item }">
             <div class="flex flex-row items-center gap-2">
               <FormFieldWrapper id="value" :label="$t('Reikšmė')" required>
-                <Input :model-value="item.value ?? undefined" :disabled="item.locked" @update:model-value="item.value = $event" :class="fieldSurfaceClass" />
+                <Input :model-value="item.value ?? undefined" :disabled="item.locked" :class="fieldSurfaceClass" @update:model-value="item.value = $event" />
               </FormFieldWrapper>
               <FormFieldWrapper id="label" :label="$t('Pavadinimas')" required>
                 <Input v-model="item.label[locale]" :class="fieldSurfaceClass" />
@@ -73,8 +73,8 @@
             </FormFieldWrapper>
             <FormFieldWrapper id="option_source" :label="$t('Duomenų šaltinis')">
               <NativeSelect id="option_source" :model-value="model.option_source ?? legacyOptionSource" :options="fieldModels"
-                :disabled="hasRegistrations || !model.use_model_options" @update:model-value="model.option_source = typeof $event === 'string' ? $event : null"
-                :placeholder="$t('Pasirink modelį')" :placeholder-value="null" placeholder-selectable />
+                :disabled="hasRegistrations || !model.use_model_options" :placeholder="$t('Pasirink modelį')"
+                :placeholder-value="null" placeholder-selectable @update:model-value="model.option_source = typeof $event === 'string' ? $event : null" />
             </FormFieldWrapper>
           </div>
         </CollapsibleContent>

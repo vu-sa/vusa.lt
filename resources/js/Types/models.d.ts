@@ -1564,6 +1564,8 @@ declare global {
       archive_backfill_offset: number
       archive_backfill_total: number
       archive_backfilled_at?: string | null
+      pending_delivery_settings?: Array<unknown> | null
+      archive_pending_messages?: Array<unknown> | null
       // relations
       tenant?: Tenant
       sources?: MailingListSource[]

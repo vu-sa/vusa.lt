@@ -190,9 +190,8 @@ test('moving a meeting into a staffed term does not recreate its cancelled agend
     $task->users()->detach();
 
     $meeting->update(['start_time' => now()->addDay()]);
-    expect(ResolveTaskAssignees::forMeeting($meeting)->pluck('id')->all())->toBe([$representative->id]);
-
-    expect($meeting->tasks()->sole()->id)->toBe($task->id)
+    expect(ResolveTaskAssignees::forMeeting($meeting)->pluck('id')->all())->toBe([$representative->id])
+        ->and($meeting->tasks()->sole()->id)->toBe($task->id)
         ->and($task->fresh()->cancelled_at)->not->toBeNull();
 });
 
