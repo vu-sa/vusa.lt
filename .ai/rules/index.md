@@ -14,6 +14,8 @@ Before planning or editing, check every row for a glob matching the file's path 
 | resources/js/Components/**/*.vue, resources/js/Pages/**/*.vue | .ai/rules/base.md |
 | app/Http/**, resources/js/**, routes/** | .ai/rules/boost/http-js-routes.md |
 | app/Http/**, routes/** | .ai/rules/boost/http-routes.md |
+| database/migrations/** | .ai/rules/boost/migrations.md |
+| app/Models/**, database/migrations/** | .ai/rules/boost/models-migrations.md |
 | app/Models/** | .ai/rules/boost/models.md |
 | tests/** | .ai/rules/boost/tests.md |
 | tests/Browser/** | .ai/rules/browser.md |
