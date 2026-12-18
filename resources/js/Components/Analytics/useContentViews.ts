@@ -1,4 +1,4 @@
-import { reactive, ref, watch, type MaybeRefOrGetter, toValue } from 'vue';
+import { reactive, ref, type MaybeRefOrGetter, toValue } from 'vue';
 
 import { apiRequest } from '@/Composables/useApi';
 import type { ContentViewsData } from '@/Types/api.d';
@@ -9,12 +9,16 @@ const BATCH_SIZE = 100;
 export type ContentViewsState = { status: 'loading' } | { status: 'ready'; views: number | null } | { status: 'unavailable' };
 
 /**
- * 30-day views for the rows a collection currently shows, loaded in batches as rows appear
- * (search, filters, "Rodyti daugiau"). Ids already loaded are never asked for again.
+ * 30-day views for the rows whose cell renders, batched per tick. The column starts hidden,
+ * so asking from the cell rather than from the row list keeps a hidden column off Umami.
+ * Ids already asked for are never asked for again.
  */
-export function useContentViews(type: 'news' | 'page' | 'calendar', ids: MaybeRefOrGetter<Array<number | string>>, enabled: MaybeRefOrGetter<boolean> = true) {
+export function useContentViews(type: 'news' | 'page' | 'calendar', enabled: MaybeRefOrGetter<boolean> = true) {
   const states = reactive(new Map<string, ContentViewsState>());
   const unavailable = ref(false);
+  // Plain, not reactive: stateOf runs during render, where writing reactive state would loop.
+  const pending = new Set<string>();
+  let flushScheduled = false;
 
   async function load(missing: string[]): Promise<void> {
     for (let start = 0; start < missing.length; start += BATCH_SIZE) {
@@ -36,26 +40,38 @@ export function useContentViews(type: 'news' | 'page' | 'calendar', ids: MaybeRe
     }
   }
 
-  watch(
-    () => (toValue(enabled) ? toValue(ids).map(String) : []),
-    (current) => {
-      const missing = current.filter(id => !states.has(id));
+  function flush(): void {
+    flushScheduled = false;
+    const missing = [...pending];
+    pending.clear();
 
-      if (missing.length === 0) {
-        return;
-      }
+    if (unavailable.value) {
+      missing.forEach(id => states.set(id, { status: 'unavailable' }));
+      return;
+    }
 
-      missing.forEach(id => states.set(id, unavailable.value ? { status: 'unavailable' } : { status: 'loading' }));
-
-      if (!unavailable.value) {
-        void load(missing);
-      }
-    },
-    { immediate: true },
-  );
+    missing.forEach(id => states.set(id, { status: 'loading' }));
+    void load(missing);
+  }
 
   function stateOf(id: number | string): ContentViewsState {
-    return states.get(String(id)) ?? { status: 'loading' };
+    const key = String(id);
+    const state = states.get(key);
+
+    if (state) {
+      return state;
+    }
+
+    if (toValue(enabled) && !pending.has(key)) {
+      pending.add(key);
+
+      if (!flushScheduled) {
+        flushScheduled = true;
+        queueMicrotask(flush);
+      }
+    }
+
+    return { status: 'loading' };
   }
 
   return { stateOf };

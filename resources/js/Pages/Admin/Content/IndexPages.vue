@@ -252,8 +252,8 @@ function dateOf(item: PageRow): string {
   return formatRecordDate(item.created_at);
 }
 
-// One call per site for the visible rows; trash rows have no public page to count.
-const contentViews = useContentViews('page', () => source.items.value.map(item => item.id), () => !isTrash);
+// Loads only for rendered cells (the column starts hidden); trash rows have no public page to count.
+const contentViews = useContentViews('page', () => !isTrash);
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'title', label: $t('Puslapis'), class: 'w-72', sortField: 'title' },
@@ -261,7 +261,7 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'lang', label: $t('Kalba'), class: 'w-24' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
   ...(isTrash ? [{ key: 'date', label: $t('Ištrinta'), class: 'w-28', sortField: 'deleted_at' }] : []),
-  ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right' }]),
+  ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);

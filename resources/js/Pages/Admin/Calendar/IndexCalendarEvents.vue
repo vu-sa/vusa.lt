@@ -13,7 +13,7 @@
     :columns
     table-fixed
     actions-width="w-44"
-    :table-min-width="isTrash ? 'min-w-[56rem]' : 'min-w-[62rem]'"
+    table-min-width="min-w-[56rem]"
     :quick-filters
     :trash="{ count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti renginių')"
@@ -246,15 +246,15 @@ function updateType(item: EventRow, value: string): void {
   updateEvent(item, { event_type_id: eventType?.id ?? null, event_type: eventType });
 }
 
-// One call per site for the visible rows; trash rows have no public page to count.
-const contentViews = useContentViews('calendar', () => source.items.value.map(item => item.id), () => !isTrash);
+// Loads only for rendered cells (the column starts hidden); trash rows have no public page to count.
+const contentViews = useContentViews('calendar', () => !isTrash);
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'title', label: $t('Renginys'), class: 'w-72', sortField: 'title' },
   { key: 'date', label: $t('Data'), class: 'w-48', sortField: 'date' },
   { key: 'type', label: $t('Renginio tipas'), class: 'w-44' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
-  ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right' }]),
+  ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);

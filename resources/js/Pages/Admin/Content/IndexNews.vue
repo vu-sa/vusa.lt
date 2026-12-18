@@ -13,7 +13,7 @@
     :columns
     table-fixed
     actions-width="w-44"
-    :table-min-width="isTrash ? 'min-w-[56rem]' : 'min-w-[62rem]'"
+    table-min-width="min-w-[56rem]"
     :selectable="canBulkEdit"
     :trash="{ count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti naujienų')"
@@ -216,8 +216,8 @@ function dateOf(item: NewsRow): string {
   return item.publish_time ? formatDateTime(new Date(item.publish_time * 1000)) : '—';
 }
 
-// One call per site for the visible rows; trash rows have no public page to count.
-const contentViews = useContentViews('news', () => source.items.value.map(item => item.id), () => !isTrash);
+// Loads only for rendered cells (the column starts hidden); trash rows have no public page to count.
+const contentViews = useContentViews('news', () => !isTrash);
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'title', label: $t('Naujiena'), class: 'w-72', sortField: 'title' },
@@ -225,7 +225,7 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'lang', label: $t('Kalba'), class: 'w-28' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
   { key: 'date', label: isTrash ? $t('Ištrinta') : $t('Paskelbimo laikas'), class: 'w-32', sortField: isTrash ? 'deleted_at' : 'publish_time' },
-  ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right' }]),
+  ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
