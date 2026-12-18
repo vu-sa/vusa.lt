@@ -163,13 +163,14 @@ class ReservationReviewTaskSynchronizer
         $task = $this->openTasks($item->reservation_id)
             ->where('metadata->reservation_resource_id', $item->id)
             ->where('metadata->approval_step', $step)->first();
+        $name = __('Patvirtinti arba atmesti').': '.$item->getApprovalDisplayName();
         $users = $item->getApproversForStep($step);
         $previous = $task?->users()->pluck('users.id') ?? collect();
 
         if ($task === null) {
             $days = $item->getApprovalFlow()?->getDeadlineDaysForStep($step);
             $task = $this->handler->create(new CreateTaskData(
-                name: __('Patvirtinti arba atmesti').': '.$item->getApprovalDisplayName(),
+                name: $name,
                 taskable: $item->reservation,
                 users: $users,
                 dueDate: $days ? now()->addDays($days)->toDateTimeString() : null,
@@ -177,6 +178,9 @@ class ReservationReviewTaskSynchronizer
                 metadata: ['reservation_resource_id' => $item->id, 'approval_step' => $step],
             ));
         } else {
+            if ($task->name !== $name) {
+                $task->update(['name' => $name]);
+            }
             $task->users()->sync($users->pluck('id'));
         }
 

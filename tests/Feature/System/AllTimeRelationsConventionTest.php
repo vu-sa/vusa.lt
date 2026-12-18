@@ -95,8 +95,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/ResolveTaskAudience.php' => ['->users' => 1, "'users'" => 1],
     // Direct role users and role duties intersected with the actor's current duties.
     'app/Actions/Responsibilities/GrantableResponsibilities.php' => ["'users'" => 1, "'duties" => 3],
-    // Writes date-scoped assignees to task_user.
-    'app/Actions/ResyncTaskAssigneesForCadence.php' => ['->users' => 1],
+    // Loads the saved agenda roster and writes dated gap-task assignees through task_user.
+    'app/Actions/ResyncTaskAssigneesForCadence.php' => ['->users' => 1, "'users'" => 1],
     // Eager-loads explicit task assignees from task_user.
     'app/Actions/Schedulable/TaskNotifier.php' => ["'users'" => 1],
     // Duty and users table qualifiers for the dated Dutiable::activeOn() vacancy count and duties_* / tenants payload keys.
@@ -210,6 +210,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/ContactPresentationService.php' => ["'duties" => 3],
     // Refreshes search documents for past and present holders and their duties.
     'app/Services/ContactSearchIndexSynchronizer.php' => ['->users' => 1, '->duties' => 1],
+    // Institution duty catalog; holders come from current_users.
+    'app/Services/Contacts/PublicContactPresenter.php' => ['->duties' => 1],
     // Duty record, list and search intentionally include duties the actor has held.
     'app/Services/DutyAccessService.php' => ['->tenants' => 1, "'tenants'" => 1, '->users' => 1, "'users'" => 1, '->duties' => 1, "'duties" => 5],
     // Siblings show current holders, and the assignment picker resolves quota eligibility for holders from every selectable period.
@@ -292,8 +294,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Tasks/Handlers/PickupTaskHandler.php' => ["'users'" => 1],
     // Task assignees come from task_user.
     'app/Tasks/Handlers/ReturnTaskHandler.php' => ["'users'" => 1],
-    // Refreshes the saved meeting agenda roster in task_user.
-    'app/Tasks/MeetingAgendaTaskRoster.php' => ['->users' => 1, "'users'" => 1],
+    // Compares the loaded task_user roster before updating it and clearing the cached relation.
+    'app/Tasks/MeetingAgendaTaskRoster.php' => ['->users' => 2, "'users'" => 2],
     // Task assignees come from task_user.
     'app/Tasks/Synchronizers/ReservationReviewTaskSynchronizer.php' => ['->users' => 3, "'users'" => 1],
     // Syncs reservation participants from reservation_user to task assignees in task_user.

@@ -3,6 +3,7 @@
 use App\Enums\AgendaItemType;
 use App\Enums\MeetingKind;
 use App\Enums\MeetingType;
+use App\Enums\ResponsibilityPurpose;
 use App\Http\Resources\InstitutionMeetingResource;
 use App\Http\Resources\StepResource;
 use App\Models\Calendar;
@@ -19,6 +20,7 @@ use App\Models\Vote;
 use App\Notifications\MeetingAgendaCompletedNotification;
 use App\Services\AgendaItemPresenter;
 use App\Services\MeetingCompletionService;
+use App\Settings\AtstovavimasSettings;
 use App\Settings\MeetingSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -364,14 +366,22 @@ test('shared meeting statistics omit private votes for public-only readers', fun
 });
 
 test('a public-only follower receives no private agenda completion metadata', function (): void {
+    $role = $this->coordinator->current_duties()->sole()->roles()->sole();
+    $settings = Mockery::mock(AtstovavimasSettings::class)->makePartial();
+    $settings->shouldReceive('getTenantVisibilityRoleIds')->andReturn(collect([$role->id]));
+    app()->instance(AtstovavimasSettings::class, $settings);
+
+    $duty = Duty::factory()->for($this->institution)->create();
+    grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+    User::factory()->create()->duties()->attach($duty, ['start_date' => today()->subMonth(), 'end_date' => null]);
+
     $this->outsider->followedInstitutions()->attach($this->institution);
     $this->item->update(['type' => null]);
     Notification::fake();
     $this->item->update(['type' => AgendaItemType::Informational]);
 
-    Notification::assertNotSentTo(
-        $this->outsider, MeetingAgendaCompletedNotification::class,
-    );
+    Notification::assertSentTo($this->coordinator, MeetingAgendaCompletedNotification::class);
+    Notification::assertNotSentTo($this->outsider, MeetingAgendaCompletedNotification::class);
 });
 
 test('meeting history cannot bypass a private agenda items own reading permission', function (): void {

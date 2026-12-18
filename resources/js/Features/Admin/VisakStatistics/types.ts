@@ -1,4 +1,7 @@
+import type { ChartTone, TooltipEntry } from '@/Components/Statistics/types';
 import type { StatusRole } from '@/Constants/statuses';
+
+export type { ChartLegendItem, ChartTone, TooltipEntry } from '@/Components/Statistics/types';
 
 /** Mirrors App\Enums\InstitutionPeriodState. */
 export type InstitutionPeriodState = 'met' | 'declared_none' | 'no_info';
@@ -99,6 +102,8 @@ export interface TenantFormatRow {
 export interface OutcomeCounts {
   aligned: number;
   misaligned: number;
+  mixed: number;
+  neutral: number;
   unknown: number;
   discussed: number;
   deferred: number;
@@ -196,24 +201,6 @@ export interface StatisticsMeetings {
     by_tenant: TenantRequestRow[];
   };
   benchmark: StatisticsBenchmark;
-}
-
-export type ChartTone = StatusRole | 'cat-1' | 'cat-2' | 'cat-3' | 'cat-4' | 'cat-6';
-
-export interface ChartLegendItem {
-  key: string;
-  label: string;
-  tone?: ChartTone;
-  swatchClass?: string;
-}
-
-export interface TooltipEntry {
-  key: string;
-  label: string;
-  value: string | number;
-  detail?: string;
-  tone?: ChartTone;
-  swatchClass?: string;
 }
 
 export interface SegmentedBarSeries {

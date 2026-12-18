@@ -1,8 +1,11 @@
 <?php
 
+use App\Enums\FormOptionSource;
 use App\Events\StudentRepRegistrationCreated;
+use App\Listeners\SendStudentRepRegistrationNotification;
 use App\Mail\ConfirmStudentRepRegistration;
 use App\Models\Duty;
+use App\Models\FieldResponse;
 use App\Models\Form;
 use App\Models\FormField;
 use App\Models\Institution;
@@ -40,7 +43,7 @@ describe('StudentRepRegistrationCreated event dispatch', function (): void {
         $fields = $form->formFields;
         $nameField = $fields->firstWhere('subtype', 'name');
         $emailField = $fields->firstWhere('subtype', 'email');
-        $institutionField = $fields->first(fn ($f) => $f->use_model_options && $f->options_model === Institution::class);
+        $institutionField = $fields->first(fn ($f) => $f->resolvedOptionSource() === FormOptionSource::Institution);
 
         $response = asUser($this->user)->post(route('registrations.store', $form), [
             'data' => [
@@ -79,6 +82,39 @@ describe('StudentRepRegistrationCreated event dispatch', function (): void {
 });
 
 describe('SendStudentRepRegistrationNotification listener', function (): void {
+    test('a retry after a manager dispatch failure sends only the pending manager notification', function (): void {
+        Mail::fake();
+
+        $managers = [
+            createInstitutionManager($this->tenant, $this->institution),
+            createInstitutionManager($this->tenant, $this->institution),
+        ];
+        $form = createStudentRepForm($this->tenant, $this->institution);
+        $registration = Registration::factory()->for($form)->create();
+        foreach (['name' => 'Jonas Jonaitis', 'email' => 'jonas@example.com'] as $subtype => $value) {
+            FieldResponse::factory()->for($registration)->for($form->formFields->firstWhere('subtype', $subtype))
+                ->create(['response' => ['value' => $value]]);
+        }
+
+        $delivered = [];
+        $attempts = 0;
+        Notification::shouldReceive('send')->times(3)->andReturnUsing(function (User $manager, StudentRepRegistrationNotification $notification) use (&$attempts, &$delivered): void {
+            if (++$attempts === 2) {
+                throw new RuntimeException('Queue unavailable');
+            }
+
+            $delivered[] = $manager->id;
+        });
+
+        $listener = app(SendStudentRepRegistrationNotification::class);
+        $event = new StudentRepRegistrationCreated($registration, $this->institution);
+        expect(fn () => $listener->handle($event))->toThrow(RuntimeException::class, 'Queue unavailable');
+        $listener->handle($event);
+
+        Mail::assertSentTimes(ConfirmStudentRepRegistration::class, 1);
+        expect($delivered)->toEqualCanonicalizing(array_map(fn (User $manager) => $manager->id, $managers));
+    });
+
     test('confirmation email is sent to registrant', function (): void {
         Mail::fake();
         Notification::fake();
@@ -209,7 +245,7 @@ function createStudentRepForm(Tenant $tenant, Institution $institution): Form
         'is_required' => true,
         'order' => 3,
         'use_model_options' => true,
-        'options_model' => Institution::class,
+        'option_source' => FormOptionSource::Institution,
     ]);
 
     return $form->fresh(['formFields']);

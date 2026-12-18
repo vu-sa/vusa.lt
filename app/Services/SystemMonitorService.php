@@ -369,7 +369,8 @@ class SystemMonitorService
                 ->count(),
             'last_sync' => MailingList::query()->max('last_synced_at'),
             'last_archive_fetch' => MailingList::query()->max('archive_fetched_at'),
-        ], ['managed_lists' => null, 'lists_needing_attention' => 0, 'last_sync' => null, 'last_archive_fetch' => null], report: false);
+            'archive_lists' => $this->mailingListArchiveHealth(),
+        ], ['managed_lists' => null, 'lists_needing_attention' => 0, 'last_sync' => null, 'last_archive_fetch' => null, 'archive_lists' => []], report: false);
 
         if (! $mailman->isConfigured()) {
             return [
@@ -387,6 +388,7 @@ class SystemMonitorService
 
         $warningMessage = match (true) {
             $probe['archive'] !== 'ok' => 'Archive: '.$probe['archive'],
+            collect($lists['archive_lists'])->contains(fn (array $list) => $list['pending_messages'] > 0) => 'Some mailing lists have archive messages awaiting retry.',
             $lists['lists_needing_attention'] > 0 => 'Some managed lists failed to sync or wait for review.',
             default => null,
         };
@@ -401,6 +403,17 @@ class SystemMonitorService
             ...$lists,
             'checked_at' => $probe['checked_at'],
         ];
+    }
+
+    /** @return list<array{address: string, last_successful_fetch: string|null, pending_messages: int}> */
+    private function mailingListArchiveHealth(): array
+    {
+        return MailingList::query()->orderBy('address')->get(['address', 'archive_fetched_at', 'archive_pending_messages'])
+            ->map(fn (MailingList $list) => [
+                'address' => $list->address,
+                'last_successful_fetch' => $list->archive_fetched_at?->toIso8601String(),
+                'pending_messages' => count($list->archive_pending_messages ?? []),
+            ])->all();
     }
 
     private function probe(callable $call): string

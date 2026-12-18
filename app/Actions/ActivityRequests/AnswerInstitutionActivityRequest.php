@@ -41,17 +41,20 @@ class AnswerInstitutionActivityRequest
 
             $this->ensureAnswerFits($request, $answer, $known);
 
+            // Mark this reply answered before recording activity that can resolve open requests.
+            $request->answer = $answer;
+            $request->answered_at = now();
+            $request->resolved_at = null;
+            $request->resolution_source = null;
+            $request->resolved_by_request_id = null;
+            $request->save();
+
             match ($answer) {
                 InstitutionActivityAnswer::Met => $this->recordMeetings($request, $institution, $meetings),
                 InstitutionActivityAnswer::NotMet, InstitutionActivityAnswer::Complete => $this->confirmPeriod($request, $institution, $answer, $until),
                 InstitutionActivityAnswer::NotMine => null,
             };
 
-            $request->answer = $answer;
-            $request->answered_at = now();
-            $request->resolved_at = null;
-            $request->resolution_source = null;
-            $request->resolved_by_request_id = null;
             $request->save();
 
             if ($answer === InstitutionActivityAnswer::NotMine) {
@@ -93,7 +96,7 @@ class AnswerInstitutionActivityRequest
             }
             $meeting = $institution->meetings()->where('start_time', $at)->where('type', $type)->first();
             if ($meeting === null) {
-                $meeting = $this->recordMeeting->execute($institution, $at, $type);
+                $meeting = $this->recordMeeting->execute($institution, $at, $type, $request->recipient);
                 $recorded[] = $meeting->id;
             }
             $request->meetings()->syncWithoutDetaching([$meeting->id]);

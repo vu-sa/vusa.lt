@@ -40,6 +40,8 @@ class GetUserActivityRequests
             ->filter(fn (InstitutionActivityRequest $request): bool => $request->isOpen() && $request->campaign_type === InstitutionActivityCampaign::MissingMeetings)
             ->loadMissing(['institution.meetings.agendaItems.votes', 'institution.meetings.institutions.types']);
 
+        $this->mapper->preloadMeetingMembership($requests->getCollection(), $viewer);
+
         return [
             'data' => $requests->getCollection()->map(fn (InstitutionActivityRequest $request) => $this->mapper->forRecipientHistory($request, $viewer))->all(),
             'page' => $requests->currentPage(),

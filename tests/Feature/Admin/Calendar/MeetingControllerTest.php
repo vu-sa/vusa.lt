@@ -7,6 +7,7 @@ use App\Models\Calendar;
 use App\Models\Duty;
 use App\Models\FileableFile;
 use App\Models\Institution;
+use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionLink;
 use App\Models\InstitutionSecretary;
 use App\Models\InstitutionType;
@@ -273,6 +274,25 @@ describe('meeting show payload', function (): void {
             );
     });
 
+    test('a past meeting shows former representatives without their contact details', function (): void {
+        $meeting = Meeting::factory()->create(['start_time' => now()->subYear()]);
+        $meeting->institutions()->attach($this->institution);
+        $duty = Duty::factory()->for($this->institution)->create();
+        grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+        $current = User::factory()->create(['email' => 'current@example.com', 'phone' => '+37060000002']);
+        $current->duties()->attach($duty, ['start_date' => now()->subYears(2)->toDateString(), 'end_date' => null]);
+        $former = User::factory()->create(['email' => 'former@example.com', 'phone' => '+37060000003']);
+        $former->duties()->attach($duty, ['start_date' => now()->subYears(2)->toDateString(), 'end_date' => now()->subMonth()->toDateString()]);
+
+        asUser($this->admin)->get(route('meetings.show', $meeting))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('representatives', fn ($rows) => collect($rows)->keyBy('id')->pipe(fn ($byId) => $byId[$current->id]['email'] === 'current@example.com'
+                    && $byId[$current->id]['phone'] === '+37060000002'
+                    && $byId[$former->id]['email'] === null
+                    && $byId[$former->id]['phone'] === null
+                    && is_string($byId[$former->id]['name']))));
+    });
+
     test('types file, people and attachable institution payloads', function (): void {
         $meeting = Meeting::factory()->create(['start_time' => now()->addDay()]);
         $meeting->institutions()->attach($this->institution);
@@ -334,7 +354,7 @@ describe('meeting show payload', function (): void {
                     ->whereType('profile_photo_focal_point', 'string|null')
                     ->whereType('email', 'string|null')
                     ->whereType('phone', 'string|null')
-                    ->whereType('facebook_url', 'string|null')
+                    ->missing('facebook_url')
                     ->whereType('pronouns', 'string|null')
                     ->whereType('show_pronouns', 'boolean')
                     ->missing('duties')
@@ -662,6 +682,17 @@ describe('meeting search indexing', function (): void {
         expect($searchable)->toHaveKey('user_names')
             ->and($searchable['user_names'])->toContain('Jonas Jonaitis');
     });
+
+    test('an old meeting is not found by the names of later or earlier holders', function (): void {
+        $meeting = Meeting::factory()->create(['start_time' => now()->subYear()]);
+        $meeting->institutions()->attach($this->institution->id);
+        $duty = Duty::factory()->for($this->institution)->create();
+        $duty->users()->attach(User::factory()->create(['name' => 'Tada Buvęs'])->id, ['start_date' => now()->subYears(2), 'end_date' => now()->subYear()->subMonth()]);
+        $duty->users()->attach(User::factory()->create(['name' => 'Tada Esantis'])->id, ['start_date' => now()->subYears(2), 'end_date' => null]);
+        $duty->users()->attach(User::factory()->create(['name' => 'Vėliau Atėjęs'])->id, ['start_date' => now()->subMonth(), 'end_date' => null]);
+
+        expect($meeting->fresh()->toSearchableArray()['user_names'])->toBe(['Tada Esantis']);
+    });
 });
 
 describe('cross-tenant parent scoping', function (): void {
@@ -954,6 +985,28 @@ describe('editing a meeting', function (): void {
             ->assertSessionHasNoErrors();
 
         expect($this->meeting->fresh()->title)->toBe('2026 kovo 05 d. sprendimas el. paštu');
+    });
+
+    test('moving a meeting preserves calendar duration and trims check-ins at both institutions', function (): void {
+        $other = Institution::factory()->for($this->tenant)->create();
+        $this->meeting->attachAudited('institutions', $other->id);
+        $this->meeting->update(['end_time' => $this->meeting->start_time->copy()->addMinutes(75)]);
+        $event = Calendar::factory()->for($this->tenant)->create(['meeting_id' => $this->meeting->id]);
+        $start = now()->addDays(3)->setTime(16, 0);
+        $reports = collect([$this->institution, $other])->map(fn (Institution $institution) => InstitutionCheckIn::factory()->for($institution)->create([
+            'start_date' => $start->copy()->subDay(), 'end_date' => $start->copy()->addDay(),
+        ]));
+
+        asUser($this->admin)->patch(route('meetings.update', $this->meeting), ['start_time' => $start->toDateTimeString()])
+            ->assertSessionHasNoErrors();
+
+        expect($this->meeting->fresh()->end_time->toDateTimeString())->toBe($start->copy()->addMinutes(75)->toDateTimeString())
+            ->and($event->fresh()->date->toDateTimeString())->toBe($start->toDateTimeString())
+            ->and($event->fresh()->end_date->toDateTimeString())->toBe($start->copy()->addMinutes(75)->toDateTimeString());
+
+        foreach ($reports as $report) {
+            expect($report->fresh()->end_date->toDateString())->toBe($start->copy()->subDay()->toDateString());
+        }
     });
 
     test('a member at the time of the meeting edits it and its agenda items without a role', function (): void {

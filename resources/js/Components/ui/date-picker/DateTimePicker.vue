@@ -97,7 +97,7 @@
 </template>
 
 <script setup lang="ts">
-import { CalendarDate, type DateValue } from '@internationalized/date';
+import { CalendarDate, CalendarDateTime, fromDate, getLocalTimeZone, type DateValue } from '@internationalized/date';
 import { Calendar as CalendarIcon, Clock, X } from '@lucide/vue';
 import { computed, ref, type HTMLAttributes } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
@@ -123,6 +123,7 @@ const props = withDefaults(defineProps<{
   variant?: 'inline' | 'popover';
   hourRange?: [number, number];
   minuteStep?: number;
+  timeZone?: string;
   class?: HTMLAttributes['class'];
 }>(), {
   hourRange: () => [0, 23],
@@ -140,33 +141,28 @@ const emit = defineEmits<{
 const isOpen = ref(false);
 
 const modelDate = computed(() => {
-  if (props.modelValue instanceof Date) {
-    return props.modelValue;
-  }
-
-  if (typeof props.modelValue === 'string') {
-    const value = new Date(props.modelValue);
-    return Number.isNaN(value.getTime()) ? null : value;
-  }
-
-  return null;
+  const value = typeof props.modelValue === 'string' ? new Date(props.modelValue) : props.modelValue;
+  return value && !Number.isNaN(value.getTime()) ? value : null;
 });
 
 const formattedDisplay = computed(() => {
   if (!modelDate.value) return '';
-  return formatDateTime(modelDate.value, { format: 'iso' });
+  return formatDateTime(modelDate.value, { format: 'iso', timeZone: props.timeZone });
 });
 
+const pickerTimeZone = computed(() => props.timeZone ?? getLocalTimeZone());
+const wallClock = computed(() => modelDate.value ? fromDate(modelDate.value, pickerTimeZone.value) : null);
+
 const calendarValue = computed<CalendarDate | undefined>(() => {
-  const { value } = modelDate;
-  return value ? new CalendarDate(value.getFullYear(), value.getMonth() + 1, value.getDate()) : undefined;
+  const { value } = wallClock;
+  return value ? new CalendarDate(value.year, value.month, value.day) : undefined;
 });
 
 const dateValue = computed(() => calendarValue.value);
 
 const timeValue = computed<TimeValue | undefined>(() => {
-  const { value } = modelDate;
-  return value ? { hour: value.getHours(), minute: value.getMinutes() } : undefined;
+  const { value } = wallClock;
+  return value ? { hour: value.hour, minute: value.minute } : undefined;
 });
 
 function emitValue(date: Date | null): void {
@@ -180,9 +176,7 @@ function updateDate(value: Date | undefined): void {
     return;
   }
 
-  const current = modelDate.value;
-  const date = new Date(value.getFullYear(), value.getMonth(), value.getDate(), current?.getHours() ?? 12, current?.getMinutes() ?? 0);
-  emitValue(date);
+  updateFromCalendar(new CalendarDate(value.getFullYear(), value.getMonth() + 1, value.getDate()));
 }
 
 function updateFromCalendar(date: DateValue | undefined): void {
@@ -191,9 +185,8 @@ function updateFromCalendar(date: DateValue | undefined): void {
     return;
   }
 
-  const current = modelDate.value;
-  const jsDate = new Date(date.year, date.month - 1, date.day, current?.getHours() ?? 12, current?.getMinutes() ?? 0);
-  emitValue(jsDate);
+  const current = wallClock.value;
+  emitValue(new CalendarDateTime(date.year, date.month, date.day, current?.hour ?? 12, current?.minute ?? 0).toDate(pickerTimeZone.value));
 }
 
 function updateTime(value: TimeValue | undefined): void {
@@ -202,10 +195,8 @@ function updateTime(value: TimeValue | undefined): void {
     return;
   }
 
-  const current = modelDate.value ?? new Date();
-  const date = new Date(current);
-  date.setHours(value.hour, value.minute, 0, 0);
-  emitValue(date);
+  const current = wallClock.value ?? fromDate(new Date(), pickerTimeZone.value);
+  emitValue(new CalendarDateTime(current.year, current.month, current.day, value.hour, value.minute).toDate(pickerTimeZone.value));
 }
 
 function setNow(): void {

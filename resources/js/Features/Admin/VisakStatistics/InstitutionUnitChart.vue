@@ -110,10 +110,10 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, reactive, ref } from 'vue';
 
 import { statusRoleParts } from '@/Constants/statuses';
+import StatisticsTooltip from '@/Components/Statistics/StatisticsTooltip.vue';
 
 import { activityStateOrder, periodStateOrder, periodStates } from './periodStates';
 import { filledDuties, institutionSquare, isUnstaffed, squarePresentation, type UnitSquareModel } from './statisticsLayout';
-import StatisticsTooltip from './StatisticsTooltip.vue';
 import type { GridColorMode, InstitutionRep, StatisticsInstitution, TooltipEntry } from './types';
 import UnitSquare from './UnitSquare.vue';
 import UnitSquarePopover from './UnitSquarePopover.vue';

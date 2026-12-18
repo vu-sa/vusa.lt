@@ -9,8 +9,7 @@ import type { HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 
-import type { BadgeVariants } from '.';
-import { badgeVariants } from '.';
+import { badgeVariants, type BadgeVariants } from './variants';
 
 const props = defineProps<{
   variant?: BadgeVariants['variant'];

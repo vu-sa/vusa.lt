@@ -24,9 +24,17 @@ vi.mock('@/Composables/useApi', () => ({
 
 const withViews: ContentAnalyticsData = {
   available: true,
-  path: '/lt/naujiena/testine',
-  totals: { pageviews: 340, visitors: 210, visits: 260 },
+  paths: ['/lt/naujiena/testine'],
+  totals: { pageviews: 340, visitors: 210, visits: 260, bounces: 100, totaltime: 9000 },
+  firstWeek: 190,
+  series: [
+    { date: '2026-08-01 00:00:00', pageviews: 150, visitors: 90 },
+    { date: '2026-08-02 00:00:00', pageviews: 190, visitors: 120 },
+  ],
+  sources: { channels: [{ channel: 'organicSocial', visitors: 150 }, { channel: 'direct', visitors: 60 }], referrers: [] },
+  since: '2026-08-01',
   dataSince: '2026-07-26',
+  partial: false,
 };
 
 const mountCard = (props: Record<string, unknown> = {}) => mount(ContentAnalyticsCard, {
@@ -40,38 +48,32 @@ describe('ContentAnalyticsCard', () => {
     mockController.isFetching.value = false;
   });
 
-  it('shows the view and visitor counts', () => {
+  it('shows views, visitors and the first week after publishing', () => {
     mockController.data.value = withViews;
 
-    const wrapper = mountCard({ contentDate: '2026-08-01T10:00:00Z' });
+    const wrapper = mountCard();
 
-    expect(wrapper.text()).toContain('340');
-    expect(wrapper.text()).toContain('210');
+    expect(wrapper.find('[data-figure="pageviews"]').text()).toContain('340');
+    expect(wrapper.find('[data-figure="visitors"]').text()).toContain('210');
+    expect(wrapper.find('[data-figure="first_week"]').text()).toContain('190');
+    expect(wrapper.find('[data-slot="traffic-trend"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="traffic-sources-legend"]').text()).toContain('71%');
   });
 
   it('warns when the content predates the start of tracking', () => {
-    mockController.data.value = withViews;
+    // Published before tracking began: the total is a floor and the first week is unknown.
+    mockController.data.value = { ...withViews, partial: true, firstWeek: null };
 
-    // Published in March, tracking began 26 July — the total is a floor, not a lifetime figure.
-    const wrapper = mountCard({ contentDate: '2026-03-01T10:00:00Z' });
+    const wrapper = mountCard();
 
     expect(wrapper.text()).toContain('analytics.partial_tooltip');
+    expect(wrapper.find('[data-figure="first_week"]').exists()).toBe(false);
   });
 
   it('does not warn for content published after tracking began', () => {
     mockController.data.value = withViews;
 
-    const wrapper = mountCard({ contentDate: '2026-08-01T10:00:00Z' });
-
-    expect(wrapper.text()).not.toContain('analytics.partial_tooltip');
-  });
-
-  it('does not warn when the content has no date', () => {
-    mockController.data.value = withViews;
-
-    const wrapper = mountCard({ contentDate: null });
-
-    expect(wrapper.text()).not.toContain('analytics.partial_tooltip');
+    expect(mountCard().text()).not.toContain('analytics.partial_tooltip');
   });
 
   it('shows a skeleton while loading', () => {
@@ -83,10 +85,8 @@ describe('ContentAnalyticsCard', () => {
   });
 
   it('degrades quietly when umami is unreachable', () => {
-    mockController.data.value = { available: false, path: null, totals: null, dataSince: '2026-07-26' };
+    mockController.data.value = { ...withViews, available: false, totals: null, series: [] };
 
-    const wrapper = mountCard({ contentDate: '2026-08-01T10:00:00Z' });
-
-    expect(wrapper.text()).toContain('analytics.unavailable_title');
+    expect(mountCard().text()).toContain('analytics.unavailable_title');
   });
 });

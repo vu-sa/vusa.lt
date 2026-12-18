@@ -136,9 +136,12 @@
     {{-- the figures cannot be backfilled, so it is collected from the start. --}}
     {{-- data-exclude-search: search pages write their filters into the URL with replaceState, --}}
     {{-- which Umami would otherwise count as a pageview per keystroke. --}}
+    {{-- data-before-send drops events from automated browsers (navigator.webdriver), e.g. headless scrapers. --}}
     @if (config('services.umami.website_id') && str_starts_with($page['component'] ?? '', 'Public/'))
+        <script>window.umamiBeforeSend = (type, payload) => (navigator.webdriver ? null : payload);</script>
         <script defer src="{{ config('services.umami.script_url') }}"
                 data-website-id="{{ config('services.umami.website_id') }}"
+                data-before-send="umamiBeforeSend"
                 data-exclude-search="true"
                 data-performance="true"></script>
     @endif

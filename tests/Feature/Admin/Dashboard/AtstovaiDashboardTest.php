@@ -100,6 +100,17 @@ describe('attention', function (): void {
     });
 });
 
+test('only meetings held during the rep’s own term are counted', function (): void {
+    $this->duty->institution->meetings()->attach([
+        Meeting::factory()->create(['start_time' => today()->subMonths(2)->subDay()->setTime(18, 0)])->id,
+        Meeting::factory()->create(['start_time' => today()->subMonths(2)->setTime(18, 0)])->id,
+        Meeting::factory()->create(['start_time' => today()->subWeek()])->id,
+    ]);
+
+    asUser(repCoordinator($this->tenant))->get(route('representatives.show', $this->rep))
+        ->assertInertia(fn (Assert $page) => $page->where('rep.meetings.held', 2));
+});
+
 describe('tenant isolation', function (): void {
     test('a padalinys manager cannot open another padalinys’s reps', function (): void {
         $manager = padalinysManager($this->tenant);

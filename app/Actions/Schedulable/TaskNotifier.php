@@ -2,12 +2,12 @@
 
 namespace App\Actions\Schedulable;
 
+use App\Actions\Notifications\RecordNotificationDelivery;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\TaskReminderNotification;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
-use Illuminate\Support\Facades\Notification;
 
 class TaskNotifier
 {
@@ -19,7 +19,12 @@ class TaskNotifier
     {
         app(ReservationReviewTaskSynchronizer::class)->reconcileAll();
 
-        $tasks = Task::with('users', 'taskable')->whereDate('due_date', '=', now()->addDays($daysLeft))->where('completed_at', null)
+        $today = today();
+        $latestDueDate = $today->copy()->addDays($daysLeft);
+        $tasks = Task::with('users', 'taskable')
+            ->where('due_date', '>=', $latestDueDate->copy()->subDays(2))
+            ->where('due_date', '<', $latestDueDate->copy()->addDay())
+            ->whereNull('completed_at')
             ->where(fn ($query) => $query->whereNull('action_type')->orWhere('action_type', '!=', ActionType::PeriodicityGap))
             ->get();
 
@@ -27,7 +32,13 @@ class TaskNotifier
             $recipients = $task->notifiableUsers()
                 ->filter(fn (User $user): bool => in_array($daysLeft, $user->getTaskReminderDays(), true));
 
-            Notification::send($recipients, new TaskReminderNotification($task, $daysLeft));
+            $deadline = $task->due_date->toDateString();
+            $remainingDays = (int) $today->diffInDays($task->due_date->copy()->startOfDay());
+
+            RecordNotificationDelivery::each($recipients->map(fn (User $user) => fn (): bool => RecordNotificationDelivery::execute(
+                "task-reminder:{$task->id}:{$deadline}:{$daysLeft}:{$user->id}",
+                fn () => $user->notify(new TaskReminderNotification($task, $remainingDays)),
+            )), rethrow: false);
         }
     }
 }

@@ -12,6 +12,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Vote;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Typesense\Client;
 
 pest()->use(RefreshDatabase::class);
@@ -50,6 +51,28 @@ test('a new member shows in the institution list straight away', function (): vo
 
     expect($document['current_user_names'])->toContain('Fresh Member')
         ->and($document['members_total'])->toBe(1);
+});
+
+test('audited joint meeting edits refresh the institutions activity documents', function (): void {
+    [$meeting] = meetingWithAgendaItem();
+    $institution = Institution::factory()->for(Tenant::query()->where('type', 'padalinys')->firstOrFail())->create(['is_active' => true]);
+    $institution->types()->attach(InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create());
+    $institution->fresh()->searchable();
+    $meeting->update(['start_time' => now()->addWeek()]);
+
+    DB::transaction(function () use ($meeting, $institution): void {
+        $meeting->attachAudited('institutions', $institution->id);
+
+        expect(indexedDocument($institution)['activity_status'])->toBe('no_activity');
+    });
+
+    expect(indexedDocument($institution)['activity_status'])->toBe('covered_by_upcoming_meeting')
+        ->and(indexedDocument($meeting)['institution_ids'])->toContain($institution->id);
+
+    $meeting->detachAudited('institutions', $institution->id);
+
+    expect(indexedDocument($institution)['activity_status'])->toBe('no_activity')
+        ->and(indexedDocument($meeting)['institution_ids'])->not->toContain($institution->id);
 });
 
 test('saving a vote refreshes the meeting and agenda item documents', function (): void {

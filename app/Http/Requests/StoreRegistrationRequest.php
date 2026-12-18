@@ -7,6 +7,7 @@ use App\Models\FormField;
 use App\Services\FormOptionResolver;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 class StoreRegistrationRequest extends FormRequest
@@ -16,6 +17,15 @@ class StoreRegistrationRequest extends FormRequest
         $form = $this->route('form');
 
         return $form instanceof Form && ! $form->publish_time?->isFuture();
+    }
+
+    public function validatedDataForLockedForm(Form $form): array
+    {
+        // The editor can change the fields before the first registration is saved.
+        $this->route()->setParameter('form', $form);
+        abort_unless($this->authorize(), 403);
+
+        return Validator::make($this->validated(), $this->rules(), [], $this->attributes())->validate()['data'];
     }
 
     public function rules(): array

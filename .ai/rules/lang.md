@@ -1,6 +1,8 @@
 ---
 paths:
   - 'lang/**'
+  - 'resources/js/**'
+  - 'app/Http/Controllers/**'
 ---
 
 # Lang

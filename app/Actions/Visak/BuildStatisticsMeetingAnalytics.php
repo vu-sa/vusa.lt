@@ -15,9 +15,9 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  *
  * @phpstan-type TypeMeetingRow array{type_id: int|null, title: string, total: int, complete: int, incomplete: int, no_items: int, unavailable: int, in_person: int, remote: int, email: int, unset: int}
  * @phpstan-type TenantFormatRow array{tenant_id: int, shortname: string, in_person: int, remote: int, email: int, unset: int, total: int}
- * @phpstan-type OutcomeCounts array{aligned: int, misaligned: int, unknown: int, discussed: int, deferred: int}
- * @phpstan-type TenantOutcomeRow array{tenant_id: int, shortname: string, aligned: int, misaligned: int, unknown: int, discussed: int, deferred: int}
- * @phpstan-type TypeOutcomeRow array{type_id: int|null, title: string, aligned: int, misaligned: int, unknown: int, discussed: int, deferred: int}
+ * @phpstan-type OutcomeCounts array{aligned: int, misaligned: int, mixed: int, neutral: int, unknown: int, discussed: int, deferred: int}
+ * @phpstan-type TenantOutcomeRow array{tenant_id: int, shortname: string, aligned: int, misaligned: int, mixed: int, neutral: int, unknown: int, discussed: int, deferred: int}
+ * @phpstan-type TypeOutcomeRow array{type_id: int|null, title: string, aligned: int, misaligned: int, mixed: int, neutral: int, unknown: int, discussed: int, deferred: int}
  * @phpstan-type TimelinessCounts array{within_week: int, late: int, total: int}
  * @phpstan-type TenantTimelinessRow array{tenant_id: int, shortname: string, within_week: int, late: int, total: int}
  * @phpstan-type RequestCounts array{answered: int, resolved: int, pending: int, expired: int, total: int}
@@ -388,7 +388,7 @@ class BuildStatisticsMeetingAnalytics
     /** @return OutcomeCounts */
     private static function emptyOutcome(): array
     {
-        return ['aligned' => 0, 'misaligned' => 0, 'unknown' => 0, 'discussed' => 0, 'deferred' => 0];
+        return ['aligned' => 0, 'misaligned' => 0, 'mixed' => 0, 'neutral' => 0, 'unknown' => 0, 'discussed' => 0, 'deferred' => 0];
     }
 
     /**
@@ -397,7 +397,7 @@ class BuildStatisticsMeetingAnalytics
      */
     private static function addOutcome(array &$target, array $summary): void
     {
-        foreach (['aligned', 'misaligned', 'unknown', 'discussed', 'deferred'] as $key) {
+        foreach (['aligned', 'misaligned', 'mixed', 'neutral', 'unknown', 'discussed', 'deferred'] as $key) {
             $target[$key] += (int) ($summary["outcome_{$key}"] ?? 0);
         }
     }
@@ -437,8 +437,8 @@ class BuildStatisticsMeetingAnalytics
     private static function sortOutcomesByVoting(array $rows): array
     {
         usort($rows, function (array $a, array $b): int {
-            $aTotal = $a['aligned'] + $a['misaligned'] + $a['unknown'];
-            $bTotal = $b['aligned'] + $b['misaligned'] + $b['unknown'];
+            $aTotal = $a['aligned'] + $a['misaligned'] + $a['mixed'] + $a['neutral'] + $a['unknown'];
+            $bTotal = $b['aligned'] + $b['misaligned'] + $b['mixed'] + $b['neutral'] + $b['unknown'];
 
             return $bTotal <=> $aTotal ?: strcmp($a['title'], $b['title']);
         });

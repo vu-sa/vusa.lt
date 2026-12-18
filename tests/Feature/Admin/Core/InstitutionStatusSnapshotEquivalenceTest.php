@@ -175,4 +175,4 @@ test('snapshot benchmarks compare identical backfill nightly rerun and repair wo
         }
     }
     expect($results['optimized'])->toBe($results['legacy']);
-})->skip(fn () => ! getenv('RUN_PERF_BENCHMARKS'), 'Run explicitly with RUN_PERF_BENCHMARKS=1');
+})->group('benchmark')->skip(fn () => ! getenv('RUN_PERF_BENCHMARKS'), 'Run explicitly with RUN_PERF_BENCHMARKS=1');

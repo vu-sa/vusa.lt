@@ -4,10 +4,6 @@ namespace App\Exceptions;
 
 use Exception;
 
-/**
- * Thrown when a SharePoint folder rename operation fails.
- * This prevents the model from being saved with mismatched folder names.
- */
 class SharepointFolderRenameException extends Exception
 {
     public function __construct(

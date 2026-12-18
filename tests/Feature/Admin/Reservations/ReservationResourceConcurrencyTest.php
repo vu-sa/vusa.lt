@@ -88,6 +88,39 @@ test('a competing capacity claim waits for the first booking and then sees its a
         ->and((int) ReservationResource::where('resource_id', $this->resource->id)->sum('quantity'))->toBe(1);
 });
 
+test('undoing a return waits for a concurrent booking and then checks its capacity', function (): void {
+    $item = $this->reservation->bookingItems()->create([
+        'resource_id' => $this->resource->id, 'quantity' => 1,
+        'start_time' => $this->reservation->start_time, 'end_time' => $this->reservation->end_time,
+    ]);
+    $service = app(ApprovalService::class);
+    $approval = $service->fastForward($item, $this->manager)->last();
+    $replacement = Reservation::factory()->create();
+
+    $owner = DB::connection('mysql_lock_owner');
+    $owner->beginTransaction();
+    EnsureReservationCapacity::execute(
+        [['id' => $this->resource->id, 'quantity' => 1]], $item->start_time, $item->end_time,
+    );
+    $replacement->bookingItems()->create([
+        'resource_id' => $this->resource->id, 'quantity' => 1,
+        'start_time' => $item->start_time, 'end_time' => $item->end_time,
+    ]);
+
+    DB::setDefaultConnection('mysql_lock_contender');
+    try {
+        $service->backtrack($item, $this->manager);
+        test()->fail('Backtracking must wait for the resource lock.');
+    } catch (QueryException $exception) {
+        expect($exception->errorInfo[1])->toBe(1205);
+    }
+
+    $owner->commit();
+    expect(fn () => $service->backtrack($item, $this->manager))->toThrow(InvalidArgumentException::class)
+        ->and($item->fresh()->state->getValue())->toBe('returned')
+        ->and($approval->fresh()->reverted_at)->toBeNull();
+});
+
 test('an approval waits for an edit and rechecks the resource manager after it commits', function (): void {
     $pivot = ReservationResource::create([
         'reservation_id' => $this->reservation->id, 'resource_id' => $this->resource->id,

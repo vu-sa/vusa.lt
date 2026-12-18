@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\FormOptionSource;
 use App\Enums\ResponsibilityPurpose;
 use App\Exports\FormRegistrationsExport;
 use App\Models\FieldResponse;
@@ -35,12 +36,12 @@ beforeEach(function (): void {
     $this->memberTenantField = FormField::factory()->for($this->memberForm)->create([
         'type' => 'enum',
         'use_model_options' => true,
-        'options_model' => Tenant::class,
+        'option_source' => FormOptionSource::Tenant,
     ]);
     $this->studentInstitutionField = FormField::factory()->for($this->studentRepForm)->create([
         'type' => 'enum',
         'use_model_options' => true,
-        'options_model' => Institution::class,
+        'option_source' => FormOptionSource::Institution,
     ]);
 
     $formSettings = app(FormSettings::class);
@@ -207,6 +208,11 @@ describe('student rep registration form access', function (): void {
         $otherTenant = Tenant::factory()->create(['type' => 'padalinys']);
         $otherInstitution = Institution::factory()->for($otherTenant)->create();
 
+        $this->studentInstitutionField->update(['order' => 2, 'type' => 'select']);
+        FormField::factory()->for($this->studentRepForm)->create([
+            'order' => 1, 'type' => 'string', 'use_model_options' => true, 'option_source' => FormOptionSource::Institution,
+        ]);
+
         $managedRegistration = createInstitutionRegistration(
             $this->studentRepForm,
             $this->studentInstitutionField,
@@ -227,20 +233,23 @@ describe('student rep registration form access', function (): void {
             ->get(route('forms.show', $this->studentRepForm))
             ->assertSuccessful()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('registrations', function ($registrations) use ($managedRegistration, $sameTenantRegistration) {
-                    $ids = collect($registrations)->pluck('id');
+                ->missing('registrationPanel')
+                ->loadDeferredProps(fn (Assert $deferred) => $deferred
+                    ->where('registrationPanel.registrations', function ($registrations) use ($managedRegistration, $sameTenantRegistration) {
+                        $ids = collect($registrations)->pluck('id');
 
-                    return $ids->contains($managedRegistration->id)
-                        && $ids->contains($sameTenantRegistration->id)
-                        && $ids->count() === 2;
-                })
-                ->where('institutions', function ($institutions) use ($managedInstitution, $sameTenantInstitution) {
-                    $ids = collect($institutions)->pluck('id');
+                        return $ids->contains($managedRegistration->id)
+                            && $ids->contains($sameTenantRegistration->id)
+                            && $ids->count() === 2;
+                    })
+                    ->where('registrationPanel.institutions', function ($institutions) use ($managedInstitution, $sameTenantInstitution) {
+                        $ids = collect($institutions)->pluck('id');
 
-                    return $ids->contains($managedInstitution->id)
-                        && $ids->contains($sameTenantInstitution->id)
-                        && $ids->count() === 2;
-                })
+                        return $ids->contains($managedInstitution->id)
+                            && $ids->contains($sameTenantInstitution->id)
+                            && $ids->count() === 2;
+                    })
+                )
                 ->where('can.update', false)
                 ->where('can.export', false)
                 ->where('exportUrl', null)
@@ -268,8 +277,10 @@ describe('student rep registration form access', function (): void {
         asUserWithInertia($user)
             ->get(route('forms.show', $this->studentRepForm))
             ->assertInertia(fn (Assert $page) => $page
-                ->has('registrations', 1)
-                ->where('registrations.0.id', $visible->id)
+                ->loadDeferredProps(fn (Assert $deferred) => $deferred
+                    ->has('registrationPanel.registrations', 1)
+                    ->where('registrationPanel.registrations.0.id', $visible->id)
+                )
             );
     });
 
@@ -302,7 +313,7 @@ describe('student rep registration form access', function (): void {
             ->get(route('forms.show', $this->studentRepForm))
             ->assertSuccessful()
             ->assertInertia(fn (Assert $page) => $page
-                ->has('registrations', 2)
+                ->loadDeferredProps(fn (Assert $deferred) => $deferred->has('registrationPanel.registrations', 2))
                 ->where('can.update', true)
                 ->where('can.export', true)
             );

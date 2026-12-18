@@ -9,6 +9,8 @@ use App\Http\Requests\UpdateReservationResourceRequest;
 use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
 use App\Models\Resource;
+use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
+use App\Tasks\Synchronizers\ReservationTaskSynchronizer;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -56,9 +58,11 @@ class ReservationResourceController extends AdminController
                 throw new AuthorizationException(__('reservations.messages.edit_requires_created'));
             }
 
+            $reservation = Reservation::query()->lockForUpdate()->findOrFail($locked->reservation_id);
             $this->ensureCapacity($attributes, $locked->id);
-            $this->authorize('update', $locked->reservation);
+            $this->authorize('update', $reservation);
             $locked->update($attributes);
+            $this->reconcileTasks($reservation);
         }, 3);
 
         return back()->with('success', $this->entityMessage('updated', 'reservationResource'));
@@ -87,10 +91,18 @@ class ReservationResourceController extends AdminController
     {
         DB::transaction(function () use ($reservationResource): void {
             $locked = ReservationResource::query()->lockForUpdate()->findOrFail($reservationResource->id);
-            $this->authorize('delete', $locked->reservation);
+            $reservation = Reservation::query()->lockForUpdate()->findOrFail($locked->reservation_id);
+            $this->authorize('delete', $reservation);
             $locked->delete();
+            $this->reconcileTasks($reservation);
         }, attempts: 3);
 
         return back()->with('info', $this->entityMessage('deleted', 'reservationResource'));
+    }
+
+    private function reconcileTasks(Reservation $reservation): void
+    {
+        app(ReservationReviewTaskSynchronizer::class)->reconcile($reservation);
+        app(ReservationTaskSynchronizer::class)->sync($reservation, false);
     }
 }

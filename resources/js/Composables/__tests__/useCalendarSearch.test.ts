@@ -243,4 +243,38 @@ describe('useCalendarSearch', () => {
       { value: '2026', label: '2026', count: 1 },
     ]);
   });
+
+  it('filters upcoming by start of today in Vilnius including ongoing multi-day events via end_date', async () => {
+    const { useCalendarSearch, startOfTodayVilniusUnix } = await import('../useCalendarSearch');
+    const search = useCalendarSearch();
+
+    // 2026-07-10 15:00+03:00 -> start of day in Vilnius is 2026-07-09T21:00:00Z
+    expect(startOfTodayVilniusUnix(new Date('2026-07-10T12:00:00Z')))
+      .toBe(Math.floor(Date.UTC(2026, 6, 9, 21, 0, 0) / 1000));
+    // 2026-12-17 15:00+02:00 -> start of day in Vilnius is 2026-12-16T22:00:00Z
+    expect(startOfTodayVilniusUnix(new Date('2026-12-17T13:00:00Z')))
+      .toBe(Math.floor(Date.UTC(2026, 11, 16, 22, 0, 0) / 1000));
+
+    const expectedStart = startOfTodayVilniusUnix();
+    await search.performSearch(false);
+
+    expect(mockSearch).toHaveBeenLastCalledWith(
+      'calendar',
+      expect.objectContaining({
+        filter_by: `(date:>=${expectedStart} || end_date:>=${expectedStart})`,
+      }),
+      expect.any(AbortSignal),
+    );
+
+    search.setTab('past');
+    await search.performSearch(false);
+
+    expect(mockSearch).toHaveBeenLastCalledWith(
+      'calendar',
+      expect.objectContaining({
+        filter_by: `date:<${expectedStart}`,
+      }),
+      expect.any(AbortSignal),
+    );
+  });
 });

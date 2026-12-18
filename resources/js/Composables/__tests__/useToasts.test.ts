@@ -74,6 +74,24 @@ describe('useToasts', () => {
       vi.advanceTimersByTime(1000);
       showToast('success', 'Duplicate message');
       expect(mockToast.success).toHaveBeenCalledTimes(3);
+      vi.advanceTimersByTime(1000);
+    });
+
+    test('deduplicates identical toasts across separate useToasts callers', () => {
+      vi.useFakeTimers();
+      const firstCaller = useToasts();
+      const secondCaller = useToasts();
+
+      firstCaller.error('Shared failure');
+      secondCaller.error('Shared failure');
+
+      expect(mockToast.error).toHaveBeenCalledOnce();
+      expect(mockToast.error).toHaveBeenCalledWith('Shared failure');
+
+      vi.advanceTimersByTime(1000);
+      secondCaller.error('Shared failure');
+      expect(mockToast.error).toHaveBeenCalledTimes(2);
+      vi.advanceTimersByTime(1000);
     });
   });
 

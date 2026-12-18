@@ -2,11 +2,13 @@ import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import AgendaItemTypeDialog from '@/Components/AgendaItems/AgendaItemTypeDialog.vue';
-import { createMockForm } from '@/tests/helpers/createMockForm';
+import type { AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import { commonStubs } from '@/tests/stubs';
 
-function factory(formOverrides: Record<string, unknown> = {}, meeting?: { start_time?: string | null; type?: string | null }) {
-  const form = createMockForm({ type: 'informational', votes: [], ...formOverrides });
+import { createAgendaItemForm } from './createAgendaItemForm';
+
+function factory(formOverrides: Partial<AgendaItemFormData> = {}, meeting?: { start_time?: string | null; type?: string | null }) {
+  const form = createAgendaItemForm({ type: 'informational', votes: [], ...formOverrides });
   const wrapper = mount(AgendaItemTypeDialog, {
     props: { open: true, form, meeting },
     global: { stubs: { ...commonStubs, VisuallyHidden: { template: '<span><slot /></span>' } } },
@@ -46,7 +48,7 @@ describe('AgendaItemTypeDialog', () => {
     await choice(wrapper, 'voting').trigger('click');
 
     expect(form.votes).toHaveLength(1);
-    expect(form.votes[0].is_main).toBe(false);
+    expect(form.votes[0]?.is_main).toBe(false);
   });
 
   it.each([

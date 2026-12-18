@@ -25,11 +25,12 @@ class InstitutionCheckInTaskSubscriber
 
     public function handleCheckInCreated(InstitutionCheckIn $checkIn): void
     {
-        $checkIn->load('institution');
+        $checkIn->load('institution', 'user');
 
         $this->periodicityGapHandler->completeForInstitution(
             institution: $checkIn->institution,
             reason: __('tasks.periodicity_gap.completed_checkin_created'),
+            completedBy: $checkIn->user,
         );
     }
 }

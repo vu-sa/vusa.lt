@@ -24,6 +24,7 @@ return [
     'blocked' => [
         'generic' => 'Šio įrašo negalima ištrinti negrįžtamai — su juo susieta: :blockers. Šie duomenys turi išlikti, todėl įrašas lieka ištrintas.',
         'has_related_records' => 'Įrašo negalima ištrinti negrįžtamai, nes su juo yra susietų kitų įrašų.',
+        'duty_has_members' => 'Pareigybės ištrinti negalima, kol ji turi dabartinių ar būsimų narių. Pirmiau užbaik jų pareigas, tada ištrink pareigybę.',
         'duty_has_membership_history' => 'Pareigybės negalima ištrinti negrįžtamai — su ja susieta narystės istorija (:count įr.), kurią būtina išsaugoti. Pareigybė lieka ištrinta.',
     ],
 

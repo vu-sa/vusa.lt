@@ -4,8 +4,12 @@ namespace App\Http\Requests;
 
 use App\Actions\GenerateUniqueSlug;
 use App\Models\News;
+use App\Rules\SoftDeleteRules;
 use App\Rules\UniqueAmongTrashed;
+use App\Rules\ValidTranslationPair;
 use Closure;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Validation\Rule;
 
 class UpdateNewsRequest extends NewsRequest
 {
@@ -32,8 +36,37 @@ class UpdateNewsRequest extends NewsRequest
             ],
             'short' => 'nullable|string',
             'lang' => 'required|in:lt,en',
+            'other_lang_id' => [
+                'nullable', 'integer', SoftDeleteRules::existsLive('news'), Rule::notIn([$this->news->id]),
+                new ValidTranslationPair(
+                    modelClass: News::class,
+                    lang: (string) $this->input('lang', $this->news->lang),
+                    tenantId: $this->news->tenant_id,
+                    excludeId: $this->news->id,
+                    checkTenant: $this->filled('other_lang_id') && (int) $this->input('other_lang_id') !== (int) $this->news->other_lang_id,
+                ),
+            ],
             'content_version' => [$this->is('api/*') ? 'required' : 'nullable', 'string', 'size:64'],
         ]);
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($validator->errors()->has('lang') || $validator->errors()->has('other_lang_id')) {
+                return;
+            }
+
+            if ($this->has('other_lang_id') || $this->news->other_lang_id === null) {
+                return;
+            }
+
+            $counterpart = News::query()->find($this->news->other_lang_id);
+
+            if ($counterpart !== null && $counterpart->lang === (string) $this->input('lang', $this->news->lang)) {
+                $validator->errors()->add('lang', __('editor.opposite_language'));
+            }
+        });
     }
 
     /**

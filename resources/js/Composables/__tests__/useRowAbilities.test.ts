@@ -133,6 +133,20 @@ describe('useRowAbilities', () => {
     state.scope.stop();
     expect(mock.abort).toHaveBeenCalledOnce();
   });
+
+  it('retries a failed batch when the same rows are shown again', async () => {
+    success.value = false;
+    const state = setup(['one']);
+    await flushPromises();
+    expect(mock.execute).toHaveBeenCalledTimes(1);
+    success.value = true;
+    state.visible.value = ['one'];
+    await nextTick();
+    await flushPromises();
+    expect(mock.execute).toHaveBeenCalledTimes(2);
+    expect(state.can('one', 'update')).toBe(true);
+    state.scope.stop();
+  });
 });
 
 it('keeps rejected transport requests hidden without an unhandled rejection', async () => {

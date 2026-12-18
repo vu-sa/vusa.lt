@@ -50,13 +50,13 @@ duplicate / restore / permanent delete come from `useCollectionRecordActions` wi
 
 ## SimpleDataTable
 
-Client-side TanStack table for embedded use (< ~100 rows): `:data` + `:columns` (`ColumnDef[]`).
+Client-side TanStack table for embedded use (< ~100 rows): `:data` + `:columns` (`DataTableColumn<TData>[]` from `@/Components/ui/data-table/dataTableFeatures`).
 It composes `ui/data-table/DataTable.vue` directly for local search, sorting and pagination.
 Use `#filters` for facets over the supplied rows and `#empty` for a custom empty state.
 
 ## Gotchas
 
-- `Checkbox` binds with `v-model` / `model-value`, never `v-model:checked`.
+- `Checkbox` binding: see `.ai/rules/frontend.md`.
 - A TanStack column without an accessor cannot sort — `useCollectionTable` adds one for you.
 - Hover-revealed actions need `group` on the row and `focus-visible:opacity-100` (see
   `.ai/rules/data-table.md`); collection row actions are always visible instead.

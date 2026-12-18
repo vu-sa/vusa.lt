@@ -31,7 +31,8 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import ChartLegend from './ChartLegend.vue';
+import ChartLegend from '@/Components/Statistics/ChartLegend.vue';
+
 import { activityStateOrder, activityStates, periodStateOrder, periodStates } from './periodStates';
 import type { ChartLegendItem, GridColorMode } from './types';
 

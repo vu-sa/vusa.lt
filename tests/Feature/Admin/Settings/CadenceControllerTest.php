@@ -269,6 +269,26 @@ describe('meeting anchors', function (): void {
         expect($cadence->refresh()->start_date->toDateString())->toBe('2025-06-02');
     });
 
+    test('a term ends the day before its closing sitting, also after the sitting moves', function (): void {
+        asUser($this->admin)->post(route('settings.cadences.store'), [
+            'institution_id' => $this->institution->id,
+            'start_date' => '2024-05-18',
+            'end_meeting_id' => $this->conference->id,
+        ])->assertSessionHasNoErrors();
+
+        $cadence = Cadence::query()->firstOrFail();
+        expect($cadence->end_date->toDateString())->toBe('2025-05-17');
+
+        $this->conference->update(['start_time' => '2025-05-18 14:00:00']);
+        expect($cadence->refresh()->end_date->toDateString())->toBe('2025-05-17');
+
+        $this->conference->update(['start_time' => '2025-06-02 10:00:00']);
+        expect($cadence->refresh()->end_date->toDateString())->toBe('2025-06-01');
+
+        $this->conference->update(['start_time' => '2024-05-18 10:00:00']);
+        expect($cadence->refresh()->end_date->toDateString())->toBe('2025-06-01');
+    });
+
     test('a term with no anchor is left alone when any meeting moves', function (): void {
         $cadence = Cadence::factory()->create([
             'institution_id' => $this->institution->id,

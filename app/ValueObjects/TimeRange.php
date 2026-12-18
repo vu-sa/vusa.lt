@@ -39,7 +39,7 @@ class TimeRange
         }
 
         if (is_numeric($time)) {
-            return Carbon::createFromTimestampMs($time);
+            return Carbon::createFromTimestampMs($time, date_default_timezone_get());
         }
 
         return Carbon::parse($time);

@@ -7,8 +7,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowForm, {
     props: (args, title) => ({
       form: { id: 'form-1', name: { lt: title('Narių registracija'), en: '' }, form_fields: [], tenant: { id: 1, shortname: 'VU SA' } },
-      registrations: [],
-      institutions: [],
+      registrationPanel: { registrations: [], institutions: [] },
       exportUrl: '/export',
       publicUrl: 'https://www.vusa.lt',
       can: { update: isEditor(args), export: isEditor(args), delete: isEditor(args) },

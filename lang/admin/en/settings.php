@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_form_option_source' => 'Choose a form with a selection field that uses this data source: :source.',
     // Settings index page
     'title' => 'Settings',
     'description' => 'Manage system settings and configurations.',

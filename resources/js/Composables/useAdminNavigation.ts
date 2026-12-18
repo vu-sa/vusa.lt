@@ -20,7 +20,8 @@ export interface ActiveNavigation {
 
 export const SHELL_PREFETCH_CACHE_FOR: [string, string] = ['15s', '1m'];
 
-export const sectionHref = (section: AdminSection): string => route(section.routeName, section.routeParams);
+export const sectionHref = (section: AdminSection): string =>
+  route(section.routeName, Array.isArray(section.routeParams) ? undefined : section.routeParams);
 
 export const sectionChildHref = (child: AdminSectionLink): string => route(child.routeName, {});
 

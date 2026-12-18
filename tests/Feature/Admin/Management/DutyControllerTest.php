@@ -181,7 +181,7 @@ describe('authorized access', function (): void {
         $large->assertJsonCount(10, $itemsPath)
             ->assertJsonPath($itemsPath.'.0.can_update', true)
             ->assertJsonPath($itemsPath.'.0.can_delete', true)
-            ->assertJsonPath($itemsPath.'.0.dutiables_count', fn ($count): bool => is_int($count))
+            ->assertJsonMissingPath($itemsPath.'.0.dutiables_count')
             ->assertJsonPath($itemsPath.'.0.current_users_count', fn ($count): bool => is_int($count))
             ->assertJsonPath($itemsPath.'.0.tenants.0.id', $this->tenant->id)
             ->assertJsonPath($itemsPath.'.0.tenants.0.laravel_through_key', $large->json($itemsPath.'.0.institution.id'))
@@ -220,8 +220,7 @@ describe('authorized access', function (): void {
         $items = collect($response->json('data.items'));
         expect($items->first()['id'])->toBe($occupied->id)
             ->and($items->firstWhere('id', $occupied->id)['current_users_count'])->toBe(2)
-            ->and($items->firstWhere('id', $pastOnly->id)['current_users_count'])->toBe(0)
-            ->and($items->firstWhere('id', $pastOnly->id)['dutiables_count'])->toBe(1);
+            ->and($items->firstWhere('id', $pastOnly->id)['current_users_count'])->toBe(0);
     });
 
     test('index rows link an institution only where the viewer may open it', function (): void {
@@ -936,6 +935,43 @@ describe('show page', function (): void {
                     ->whereType('responsibilities.items', 'array'))
             );
     });
+
+    test('readers see former holders by name and dates only, without term notes', function (): void {
+        $readerRole = Role::firstOrCreate(['name' => 'Duty Reader', 'guard_name' => 'web']);
+        $readerRole->givePermissionTo('duties.read.padalinys');
+        $reader = makeUser($this->tenant);
+        $reader->duties()->first()->assignRole($readerRole);
+        [$current, $former] = attachCurrentAndFormerHolders($this->dutyManagerDuty);
+
+        asUserWithInertia($reader)->get(route('duties.show', $this->dutyManagerDuty))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('duty.users', function ($users) use ($current, $former): bool {
+                    $byId = collect($users)->keyBy('id');
+
+                    return $byId[$current->id]['email'] === 'current@example.com'
+                        && $byId[$current->id]['pivot']['study_program_note'] === null
+                        && $byId[$former->id]['email'] === null
+                        && $byId[$former->id]['phone'] === null
+                        && $byId[$former->id]['pivot']['additional_email'] === null
+                        && ! array_key_exists('facebook_url', $byId[$former->id]);
+                }));
+    });
+
+    test('editors keep former holders\' contacts and term notes', function (): void {
+        [$current, $former] = attachCurrentAndFormerHolders($this->dutyManagerDuty);
+
+        asUserWithInertia($this->dutyManager)->get(route('duties.show', $this->dutyManagerDuty))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('duty.users', function ($users) use ($current, $former): bool {
+                    $byId = collect($users)->keyBy('id');
+
+                    return $byId[$current->id]['pivot']['study_program_note'] === 'Vidinė pastaba'
+                        && $byId[$former->id]['email'] === 'former@example.com'
+                        && $byId[$former->id]['pivot']['additional_email'] === 'former-term@example.com';
+                }));
+    });
 });
 
 describe('informational seat count', function (): void {
@@ -1161,8 +1197,8 @@ describe('ShowDuty payload contract', function (): void {
                     ->whereType('otherDuties.0.name', 'string')
                     ->whereType('otherDuties.0.current_users', 'array')
                     ->where('otherDuties', fn ($siblings) => collect($siblings)->contains(fn ($item) => $item['id'] === $successor->id
-                        && is_string($item['current_users'][0]['pivot']['created_at'])
-                        && is_string($item['current_users'][0]['pivot']['updated_at'])))
+                        && is_string($item['current_users'][0]['name'])
+                        && ! array_key_exists('pivot', $item['current_users'][0])))
                     ->where('studyPrograms', fn ($programs) => collect($programs)->contains(fn ($item) => $item['id'] === $program->id && is_string($item['name']) && is_int($item['tenant_id'])))
                     ->whereType('quotaTenants.0.id', 'integer')
                     ->whereType('quotaTenants.0.shortname', 'string')
@@ -1268,3 +1304,14 @@ test('retirement is rolled back if a term appears during the update', function (
 
     expect($duty->fresh()->is_active)->toBeTrue()->and($duty->dutiables()->exists())->toBeFalse();
 });
+
+/** @return array{0: User, 1: User} */
+function attachCurrentAndFormerHolders(Duty $duty): array
+{
+    $current = User::factory()->create(['email' => 'current@example.com', 'phone' => '+37060000004']);
+    $current->duties()->attach($duty, ['start_date' => now()->subYear()->toDateString(), 'end_date' => null, 'study_program_note' => 'Vidinė pastaba']);
+    $former = User::factory()->create(['email' => 'former@example.com', 'phone' => '+37060000005']);
+    $former->duties()->attach($duty, ['start_date' => now()->subYears(2)->toDateString(), 'end_date' => now()->subYear()->subDay()->toDateString(), 'additional_email' => 'former-term@example.com']);
+
+    return [$current, $former];
+}

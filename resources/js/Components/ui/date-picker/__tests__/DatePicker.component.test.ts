@@ -143,6 +143,14 @@ describe('admin date and time pickers', () => {
     expect(wrapper.find('button').classes()).toContain(buttonSize);
   });
 
+  it.each([new Date(Number.NaN), 'invalid'])('treats an invalid model value (%s) as empty', (modelValue) => {
+    const wrapper = mount(DateTimePicker, { props: { modelValue } });
+
+    expect(wrapper.findAll('input').map(input => input.element.value)).toEqual(['', '']);
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    wrapper.unmount();
+  });
+
   it('renders date and time as separate controls', () => {
     const wrapper = mount(DateTimePicker, { props: { modelValue: new Date(2026, 8, 19, 18) } });
 

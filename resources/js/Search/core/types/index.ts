@@ -214,6 +214,7 @@ export interface MeetingSearchResult {
   vote_alignment_status?: string;
   outcome_aligned?: number;
   outcome_misaligned?: number;
+  outcome_mixed?: number;
   outcome_unknown?: number;
   outcome_positive?: number;
   outcome_negative?: number;

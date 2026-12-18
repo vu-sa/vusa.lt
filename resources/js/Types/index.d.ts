@@ -44,8 +44,9 @@ interface NotificationPreview extends Omit<Notification, 'data'> {
   };
 }
 
-interface User extends Pick<App.Entities.User, 'id' | 'name' | 'email' | 'phone' | 'facebook_url' | 'profile_photo_path' | 'profile_photo_focal_point'
-  | 'show_pronouns' | 'is_active' | 'created_at' | 'updated_at' | 'deleted_at'> {
+interface User extends Pick<App.Entities.User, 'id' | 'name' | 'profile_photo_path' | 'profile_photo_focal_point' | 'show_pronouns'> {
+  /** Sent on admin pages only. */
+  email: string | null;
   pronouns: DutyPronouns;
   /** Units of the user's current and upcoming terms. */
   tenants: UserTenant[];
@@ -164,7 +165,7 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
         key: string;
         label: string;
         routeName: string;
-        routeParams: Record<string, unknown>;
+        routeParams: Record<string, unknown> | [];
         entityType: ModelEnum | null;
         /** One-line description on section tiles; null for overviews. */
         description: string | null;
@@ -184,7 +185,7 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
         key: string;
         label: string;
         routeName: string;
-        routeParams: Record<string, unknown>;
+        routeParams: Record<string, unknown> | [];
       }>;
       createActions: Array<{
         key: string;

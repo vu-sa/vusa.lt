@@ -88,6 +88,29 @@ class ResourceCapacityCalculator
         return $this->buildTimeline($timeRange, $reservations, $ignoreTimeEndedActive ? Carbon::now()->toDateTimeString() : null);
     }
 
+    /**
+     * @param  Collection<int, \App\Models\Resource>  $resources
+     * @param  list<string>  $exceptReservations
+     * @param  list<string>  $exceptResources
+     */
+    public static function timelinesForResources(Collection $resources, TimeRange $timeRange, array $exceptReservations, array $exceptResources): array
+    {
+        [$start, $end] = self::overlapBounds($timeRange, includeTimelinePoints: true);
+
+        $resources->load(['active_reservations' => fn (BelongsToMany $query) => $query
+            ->wherePivot('start_time', '<=', $end)
+            ->wherePivot('end_time', '>=', $start)]);
+
+        return $resources->mapWithKeys(function (Resource $resource) use ($timeRange, $exceptReservations, $exceptResources): array {
+            $reservations = $resource->active_reservations;
+            if ($exceptReservations !== [] && in_array($resource->id, $exceptResources)) {
+                $reservations = $reservations->whereNotIn('id', $exceptReservations);
+            }
+
+            return [$resource->id => new self($resource)->buildTimeline($timeRange, $reservations, null)];
+        })->all();
+    }
+
     /** @return array{strict: int, flexible: int, discrepancies: Collection<int, Reservation>} */
     public function summarizeAvailability(TimeRange $timeRange): array
     {
@@ -147,21 +170,51 @@ class ResourceCapacityCalculator
         );
     }
 
-    /** @param array<array-key, array{after: int}> $capacityTimeline */
+    /**
+     * @return array<int, int> Lowest capacity keyed by reservation item ID.
+     */
+    public static function lowestCapacitiesForItems(Reservation $reservation): array
+    {
+        $resources = $reservation->resources;
+        if ($resources->isEmpty()) {
+            return [];
+        }
+
+        $ranges = $resources->mapWithKeys(fn (Resource $resource): array => [
+            $resource->pivot->id => $resource->pivot->bookingPeriod($reservation),
+        ]);
+        $bounds = $ranges->map(fn (TimeRange $range): array => self::overlapBounds($range, includeTimelinePoints: true));
+
+        $resources->load(['active_reservations' => fn (BelongsToMany $query) => $query
+            ->wherePivot('start_time', '<=', $bounds->max(fn (array $bound): string => $bound[1]))
+            ->wherePivot('end_time', '>=', $bounds->min(fn (array $bound): string => $bound[0]))]);
+
+        return $resources->mapWithKeys(function (Resource $resource) use ($ranges, $bounds): array {
+            $id = $resource->pivot->id;
+            [$start, $end] = $bounds[$id];
+            $calculator = new self($resource);
+            $bookings = $resource->active_reservations->filter(fn (Reservation $booking): bool => $calculator->pivotOverlapsWindow($booking->pivot, $start, $end));
+
+            return [$id => $calculator->findLowestCapacity($calculator->buildTimeline($ranges[$id], $bookings, null))];
+        })->all();
+    }
+
+    /** @param array<array-key, array{before: int, after: int}> $capacityTimeline */
     public function findLowestCapacity(array $capacityTimeline): int
     {
         $lowestCapacity = $this->resource->capacity;
 
-        foreach ($capacityTimeline as $capacityPoint) {
-            if ($capacityPoint['after'] < $lowestCapacity) {
-                $lowestCapacity = $capacityPoint['after'];
-            }
+        // A booking occupies the range up to, but excluding, its end.
+        $end = count($capacityTimeline) > 1 ? array_key_last($capacityTimeline) : null;
+
+        foreach ($capacityTimeline as $time => $capacityPoint) {
+            $lowestCapacity = min($lowestCapacity, $capacityPoint[$time === $end ? 'before' : 'after']);
         }
 
         return $lowestCapacity;
     }
 
-    /** @return BelongsToMany<Reservation, resource, ReservationResource, 'pivot'> */
+    /** @return BelongsToMany<Reservation, \App\Models\Resource, ReservationResource, 'pivot'> */
     private function buildActiveReservationsQuery(Carbon $datetime, string $symbolStart, string $symbolEnd): BelongsToMany
     {
         return $this->resource
@@ -199,7 +252,7 @@ class ResourceCapacityCalculator
     {
         $state = (string) $pivot->state;
 
-        if (! in_array($state, ['created', 'reserved', 'lent'], true)) {
+        if (! in_array($state, ReservationResource::CAPACITY_STATES, true)) {
             return false;
         }
 
@@ -209,7 +262,7 @@ class ResourceCapacityCalculator
     }
 
     /**
-     * @param  BelongsToMany<Reservation, resource, ReservationResource, 'pivot'>  $query
+     * @param  BelongsToMany<Reservation, \App\Models\Resource, ReservationResource, 'pivot'>  $query
      * @param  array<int, string>  $exceptReservations
      * @param  array<int, string>  $exceptResources
      */
@@ -236,14 +289,7 @@ class ResourceCapacityCalculator
         ?int $excludedReservationResourceId = null,
         bool $includeTimelinePoints = false
     ): Collection {
-        $start = $timeRange->start->toDateTimeString();
-        $end = $timeRange->end->toDateTimeString();
-
-        if ($includeTimelinePoints) {
-            // Interior points use the pivot timezone while range endpoints keep their input timezone.
-            $localWindow = self::databaseWindowForInstants($timeRange);
-            [$start, $end] = [min($start, $end, $localWindow['start']), max($start, $end, $localWindow['end'])];
-        }
+        [$start, $end] = self::overlapBounds($timeRange, $includeTimelinePoints);
 
         $query = $this->resource
             ->active_reservations()
@@ -253,6 +299,21 @@ class ResourceCapacityCalculator
         $this->applyExceptions($query, $exceptReservations, $exceptResources, $excludedReservationResourceId);
 
         return $query->get();
+    }
+
+    /** @return array{string, string} */
+    private static function overlapBounds(TimeRange $timeRange, bool $includeTimelinePoints): array
+    {
+        $start = $timeRange->start->toDateTimeString();
+        $end = $timeRange->end->toDateTimeString();
+
+        if ($includeTimelinePoints) {
+            // Interior points use the pivot timezone while range endpoints keep their input timezone.
+            $localWindow = self::databaseWindowForInstants($timeRange);
+            [$start, $end] = [min($start, $end, $localWindow['start']), max($start, $end, $localWindow['end'])];
+        }
+
+        return [$start, $end];
     }
 
     /**

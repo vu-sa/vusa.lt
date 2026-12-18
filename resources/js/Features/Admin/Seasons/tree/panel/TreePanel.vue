@@ -458,7 +458,6 @@ const ornamentText = useOrnamentText();
 const props = defineProps<{
   year: number;
   locked: boolean;
-  locksAt: string | null;
   backHref: string;
   ornamentCount: number;
   watchers: TreeMember[];

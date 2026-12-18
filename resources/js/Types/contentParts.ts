@@ -463,6 +463,7 @@ export interface LinkListResolvedItem {
   id: number | string | null;
   title: string;
   href: string;
+  public_url?: string | null;
   imageUrl: string | null;
   publishedAt: string | null;
 }

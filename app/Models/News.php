@@ -419,6 +419,7 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
         $body = FeedHtml::absolutize($coverHtml.$this->renderBodyHtml());
 
         $linkPrefix = $this->lang === 'lt' ? 'naujiena/' : 'news/';
+        $legacyGuidPath = $linkPrefix.$this->permalink;
 
         // Chained calls would collapse the fluent type back to the parent Spatie\Feed\FeedItem
         // (its methods return `self`, not `static`), hiding App\Feed\FeedItem's own methods
@@ -429,7 +430,8 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
         $item->summary($summary);
         $item->content($body);
         $item->updated(Carbon::parse($this->publish_time));
-        $item->link($linkPrefix.$this->permalink);
+        $item->link($this->publicUrl() ?? $legacyGuidPath);
+        $item->guid($legacyGuidPath);
         $item->authorName($this->tenant->shortname);
         $item->authorEmail($this->getFeedAuthorEmail());
         $item->alternates($this->getFeedAlternateLinks());

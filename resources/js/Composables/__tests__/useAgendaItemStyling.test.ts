@@ -62,6 +62,14 @@ describe('getAgendaItemStatus - several votes', () => {
     expect(getAgendaItemStatus(itemWith(aligned, aligned))).toBe('student_aligned');
   });
 
+  it('counts shared internal decisions even when one vote was by consensus', () => {
+    const item = itemWith(aligned, { ...aligned, is_consensus: true });
+
+    expect(getAgendaItemStatus(item, false)).toBe('decision_positive');
+    expect(getAgendaItemStatus(item)).toBe('mixed');
+    expect(getAgendaItemStatus(itemWith({ decision: 'legacy-value' }), false)).toBe('no_vote');
+  });
+
   it('is mixed when the votes disagree', () => {
     expect(getAgendaItemStatus(itemWith(aligned, misaligned))).toBe('mixed');
     expect(getAgendaItemStatus(itemWith({ decision: 'positive' }, { decision: 'negative' }), false)).toBe('mixed');

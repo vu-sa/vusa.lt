@@ -43,7 +43,7 @@ Paieška randa išsaugotą pavadinimą, aprašymą, žymas ir turinio tekstą. I
 Puslapiai organizuojami medžio principu:
 
 - **Puslapiai ir polapiai:** puslapį gali priskirti kitam puslapiui ir taip sukurti turinio hierarchiją, pvz., puslapiui „Atstovavimas“ priskirti polapius „Studijų programų komitetai“ ir „Ginčų komisija“.
-- **Nuorodų istorija:** puslapis turi viešą adresą. Pakeitus šį adresą, ankstesnė nuoroda nukreipia lankytoją į naująjį puslapio adresą.
+- **Nuorodų istorija:** puslapis turi viešą adresą. Pakeitus šį adresą, ankstesnė nuoroda nukreipia lankytoją į naująjį puslapio adresą. Svetainės skilčių adresų (pvz., `kontaktai`, `naujienos`) puslapiui suteikti negalima; kuriant puslapį tokiu pavadinimu, prie adreso pridedamas skaičius.
 
 ### Puslapio aprašymas paieškoje {#paieskos-aprasymas}
 
@@ -168,12 +168,12 @@ Sąraše pažymėjęs kelis puslapius varnelėmis, viršutinėje veiksmų juosto
 | Redaguoti esamus puslapius | – | ✓ (savo padalinio) | ✓ (savo padalinio) | ✓ (visus) | ✓ |
 | Kurti naujus puslapius | – | – | ✓ (savo padaliniui) | ✓ (visiems) | ✓ |
 | Trinti puslapius į šiukšlinę | – | – | ✓ (savo padalinio) | ✓ (visus) | ✓ |
-| Keisti tėvinį puslapį / struktūrą | – | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
+| Keisti tėvinį puslapį / struktūrą | – | ✓ (savo padalinio) | ✓ (savo padalinio) | ✓ (visų) | ✓ |
 | Atkurti iš šiukšlinės | – | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
 | Ištrinti visam laikui | – | – | – | – | ✓ |
 
 ::: tip Redaktoriaus rolė
-Rolė **Padalinio puslapių redaktorius** skirta komandos nariams ar koordinatoriams, kurie pildo ar atnaujina esamų padalinio puslapių tekstus (pvz., kontaktus ar programų aprašus), tačiau patys nekuria naujų skilčių ir nekeičia svetainės medžio struktūros.
+Rolė **Padalinio puslapių redaktorius** skirta komandos nariams ar koordinatoriams, kurie pildo ar atnaujina esamų padalinio puslapių tekstus (pvz., kontaktus ar programų aprašus), tačiau patys nekuria ir netrina puslapių. Redaguojamam puslapiui jie gali parinkti kitą tėvinį puslapį.
 :::
 
 ## Pranešimai ir automatizavimas {#pranesimai}

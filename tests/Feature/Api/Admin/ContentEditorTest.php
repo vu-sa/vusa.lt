@@ -112,9 +112,24 @@ test('language pairing checks language and counterpart authorization', function 
     $target = Page::factory()->create(['lang' => 'en']);
     $snapshot = app(ContentEditorService::class)->snapshot($this->page);
     $snapshot['other_lang_id'] = $target->id;
-    $this->actingAs($this->admin)->patchJson(route('api.v1.admin.contentEditor.pages.update', $this->page), $snapshot)->assertForbidden();
+    $this->actingAs($this->admin)->patchJson(route('api.v1.admin.contentEditor.pages.update', $this->page), $snapshot)
+        ->assertUnprocessable()->assertJsonValidationErrors('other_lang_id');
     $target->update(['tenant_id' => $this->tenant->id, 'lang' => 'lt']);
-    $this->patchJson(route('api.v1.admin.contentEditor.pages.update', $this->page), $snapshot)->assertUnprocessable()->assertJsonValidationErrors('other_lang_id');
+    $this->patchJson(route('api.v1.admin.contentEditor.pages.update', $this->page), $snapshot)
+        ->assertUnprocessable()->assertJsonValidationErrors('other_lang_id');
+
+    // A user who can create a page in this unit but cannot update existing ones still hits 403 on the counterpart.
+    $target->update(['lang' => 'en']);
+    $creatorOnly = makeUser($this->tenant);
+    $creatorOnly->givePermissionTo('pages.create.padalinys');
+    asUser($creatorOnly)->postJson(route('api.v1.admin.contentEditor.pages.store'), [
+        'title' => 'New LT translation',
+        'lang' => 'lt',
+        'is_active' => false,
+        'tenant_id' => $this->tenant->id,
+        'other_lang_id' => $target->id,
+        'content' => ['parts' => [['type' => 'tiptap', 'json_content' => ['type' => 'doc'], 'order' => 0]]],
+    ])->assertForbidden();
 });
 
 test('an unchanged pairing does not require edit rights over the counterpart', function (): void {

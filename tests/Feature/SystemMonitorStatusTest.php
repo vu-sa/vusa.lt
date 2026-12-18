@@ -2,9 +2,13 @@
 
 use App\Enums\NotificationCategory;
 use App\Jobs\QueueHeartbeat;
+use App\Models\MailingList;
 use App\Models\NotificationDigestQueue;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\TaskAssignedNotification;
+use App\Services\Mailman\HyperkittyClient;
+use App\Services\Mailman\MailmanClient;
 use App\Services\ServiceProbes;
 use App\Services\SystemMonitorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -19,6 +23,30 @@ beforeEach(function (): void {
     NotificationDigestQueue::query()->delete();
 
     $this->monitor = app(SystemMonitorService::class);
+});
+
+test('Mailman health shows the last complete archive fetch for each list', function (): void {
+    $this->freezeSecond();
+    $this->mock(MailmanClient::class)->shouldReceive('isConfigured')->andReturnTrue()->getMock()
+        ->shouldReceive('ping')->andReturn(2);
+    $this->mock(HyperkittyClient::class)->shouldReceive('isConfigured')->andReturnTrue()->getMock()
+        ->shouldReceive('ping')->once();
+    $list = MailingList::factory()->for(Tenant::main())->create([
+        'address' => 'archive-pending@konf.vusa.lt',
+        'archive_fetched_at' => now()->subDay(),
+        'archive_pending_messages' => [['message_id_hash' => 'FAILED']],
+    ]);
+    $healthy = MailingList::factory()->for(Tenant::main())->create([
+        'address' => 'archive-ok@konf.vusa.lt',
+        'archive_fetched_at' => now(),
+    ]);
+
+    $status = $this->monitor->getMailmanStatus();
+    $archives = collect($status['archive_lists'])->keyBy('address');
+
+    expect($status['status'])->toBe('warning')
+        ->and($archives[$list->address])->toMatchArray(['last_successful_fetch' => now()->subDay()->toIso8601String(), 'pending_messages' => 1])
+        ->and($archives[$healthy->address])->toMatchArray(['last_successful_fetch' => now()->toIso8601String(), 'pending_messages' => 0]);
 });
 
 describe('scheduler status', function (): void {

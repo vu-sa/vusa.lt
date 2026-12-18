@@ -6,17 +6,17 @@ import { computed, ref } from 'vue';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionSource } from '@/Composables/useCollectionSource';
 
-interface RecordActionOptions {
+interface RecordActionOptions<T extends { id: string | number } = { id: string | number }> {
   /** Route name prefix: `pages` → `pages.edit`, `pages.destroy`, `pages.restore`, `pages.forceDelete`. */
   routePrefix: string;
   source: Pick<CollectionSource<unknown>, 'refresh'>;
-  canEdit?: () => boolean;
+  canEdit?: (item: T) => boolean;
   /** Offers `<prefix>.duplicate`; off unless given. */
-  canDuplicate?: () => boolean;
-  canDelete?: () => boolean;
-  canRestore?: () => boolean;
+  canDuplicate?: (item: T) => boolean;
+  canDelete?: (item: T) => boolean;
+  canRestore?: (item: T) => boolean;
   restoreOpensRecord?: boolean;
-  canForceDelete?: () => boolean;
+  canForceDelete?: (item: T) => boolean;
   onMutated?: (id: string) => void;
   deletePermanently?: boolean;
   /** Set when the record has its own page: Atidaryti then leads and Redaguoti moves to ⋯. */
@@ -33,27 +33,27 @@ export interface PendingRecordAction {
 }
 
 /** Inertia preserves collection state, so mutations must also refresh the source. */
-export function useCollectionRecordActions(options: RecordActionOptions) {
+export function useCollectionRecordActions<T extends { id: string | number } = { id: string | number }>(options: RecordActionOptions<T>) {
   const pending = ref<PendingRecordAction | null>(null);
-  const allowed = (check?: () => boolean) => check?.() ?? true;
+  const allowed = (check: ((item: T) => boolean) | undefined, item: T) => check?.(item) ?? true;
 
-  function rowActions(item: { id: string | number }, name: string, isTrash: boolean): CollectionRowAction[] {
+  function rowActions(item: T, name: string, isTrash: boolean): CollectionRowAction[] {
     const id = String(item.id);
 
     if (isTrash) {
       return [
-        ...(allowed(options.canRestore) ? [{ key: `restore:${id}`, label: $t('Atkurti'), icon: RotateCcw, primary: !allowed(options.canForceDelete) }] : []),
-        ...(allowed(options.canForceDelete) ? [{ key: `forceDelete:${id}:${name}`, label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
+        ...(allowed(options.canRestore, item) ? [{ key: `restore:${id}`, label: $t('Atkurti'), icon: RotateCcw, primary: !allowed(options.canForceDelete, item) }] : []),
+        ...(allowed(options.canForceDelete, item) ? [{ key: `forceDelete:${id}:${name}`, label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
       ];
     }
 
     return [
       ...(options.openHref ? [{ key: `open:${id}`, label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: options.openHref(id) }] : []),
-      ...(allowed(options.canEdit)
+      ...(allowed(options.canEdit, item)
         ? [{ key: `edit:${id}`, label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: Boolean(options.openHref), href: options.editHref?.(id) ?? route(`${options.routePrefix}.edit`, id) }]
         : []),
-      ...(options.canDuplicate?.() ? [{ key: `duplicate:${id}`, label: $t('Dubliuoti'), icon: Copy }] : []),
-      ...(allowed(options.canDelete) ? [{ key: `delete:${id}:${name}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      ...(options.canDuplicate?.(item) ? [{ key: `duplicate:${id}`, label: $t('Dubliuoti'), icon: Copy }] : []),
+      ...(allowed(options.canDelete, item) ? [{ key: `delete:${id}:${name}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
     ];
   }
 

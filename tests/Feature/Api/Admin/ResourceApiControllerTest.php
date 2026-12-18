@@ -42,7 +42,7 @@ describe('resource preview endpoint', function (): void {
             ->assertUnauthorized();
     });
 
-    test('preview includes manager contact information', function (): void {
+    test('preview includes manager email but not phone or Facebook', function (): void {
         $response = asUser($this->simpleUser)
             ->getJson(route('api.v1.admin.resources.preview', $this->resource));
 
@@ -52,8 +52,9 @@ describe('resource preview endpoint', function (): void {
         expect($managers)->toHaveCount(1);
 
         $manager = $managers[0];
-        expect($manager)->toHaveKeys(['id', 'name', 'email', 'phone', 'facebook_url', 'profile_photo_path'])
-            ->toMatchArray(['email' => $this->manager->email, 'phone' => $this->manager->phone, 'facebook_url' => $this->manager->facebook_url]);
+        expect($manager)->toHaveKeys(['id', 'name', 'email', 'profile_photo_path'])
+            ->not->toHaveKeys(['phone', 'facebook_url'])
+            ->and($manager['email'])->toBe($this->manager->email);
     });
 
     test('preview lists previous terminal reservations', function (): void {

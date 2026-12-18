@@ -680,13 +680,21 @@ const handleRecordAction = (action: string) => {
   }
 };
 
+const deletingMeeting = ref(false);
+
 const handleMeetingDelete = () => {
+  if (deletingMeeting.value) return;
+  deletingMeeting.value = true;
+
   const redirectTo = typeof mainInstitution === 'string'
     ? route('admin.dashboard')
     : route('institutions.show', mainInstitution.id);
 
   router.delete(route('meetings.destroy', props.meeting.id), {
     data: { redirect_to: redirectTo },
+    onFinish: () => {
+      deletingMeeting.value = false;
+    },
   });
 };
 </script>

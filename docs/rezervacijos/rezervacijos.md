@@ -109,7 +109,7 @@ Toje pačioje rezervacijoje gali būti išteklių iš kelių padalinių. Kiekvie
 
 Išteklio kiekis laikomas užimtu, kol jo rezervacija yra būsenos **pateikta**, **rezervuota** arba
 **paskolinta**. Tai reiškia, kad dar nepatvirtinta užklausa jau „laiko“ daiktus. Rodomas laisvas
-kiekis visada skaičiuojamas pasirinktam laikotarpiui. Plačiau – [Ištekliai](/rezervacijos/istekliai#uzimtumas).
+kiekis visada skaičiuojamas pasirinktam laikotarpiui. Viena rezervacija gali prasidėti tą pačią minutę, kai baigiasi kita. Plačiau – [Ištekliai](/rezervacijos/istekliai#uzimtumas).
 
 ### Rezervacijos būsenos {#busenos}
 
@@ -178,7 +178,7 @@ Rezervacijos puslapyje (`/mano/reservations/{id}`) svarbiausia informacija patei
 
 <ChangelogNote date="2026-09-14" title="Klaidingą sprendimą galima grąžinti vienu žingsniu">
 
-**Atšaukti paskutinį veiksmą** grąžina patvirtinimą, išdavimą ar grąžinimą į ankstesnę būseną. Tai skiriasi nuo rezervacijos atšaukimo ar jos ištrynimo; veiksmo priežastis lieka istorijoje.
+**Atšaukti paskutinį veiksmą** grąžina patvirtinimą, išdavimą ar grąžinimą į ankstesnę būseną. Grąžinimo atšaukti nepavyks, jei daiktą tam laikui jau rezervavo kiti ir laisvo kiekio nebeužtenka. Tai skiriasi nuo rezervacijos atšaukimo ar jos ištrynimo; veiksmo priežastis lieka istorijoje.
 
 </ChangelogNote>
 

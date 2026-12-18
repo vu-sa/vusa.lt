@@ -14,14 +14,12 @@ use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Form;
 use App\Models\FormField;
-use App\Models\Institution;
 use App\Services\FormAccessService;
 use App\Services\FormRegistrationVisibilityService;
 use App\Services\Forms\FormPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\TanstackTableService;
-use App\Settings\FormSettings;
 use App\Support\LocalizedRouteSlugs;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -183,36 +181,13 @@ class FormController extends AdminController
     {
         $form->load(['formFields' => fn ($query) => $query->orderBy('order')]);
 
-        $registrations = $this->registrationVisibility
-            ->query($form, $request->user())
-            ->with('fieldResponses')
-            ->latest()
-            ->get();
-
-        // If form is student rep registration form, pass institutions for display
-        $institutions = collect();
-        if (app(FormSettings::class)->student_rep_registration_form_id === $form->id) {
-            // Get all institutions that are referenced in the registrations
-            $fields = $form->formFields->keyBy('id');
-            $institutionField = $fields->first(fn (FormField $field) => $field->resolvedOptionSource() === FormOptionSource::Institution);
-
-            if ($institutionField) {
-                $institutionIds = $registrations->flatMap(function ($registration) use ($fields, $institutionField): array {
-                    $response = $registration->fieldResponses->first(fn ($fieldResponse) => $fields->get($fieldResponse->form_field_id)?->id === $institutionField->id);
-
-                    return $response?->response['value'] ? [$response->response['value']] : [];
-                })->unique();
-
-                $institutions = Institution::whereIn('id', $institutionIds)->get(['id', 'name']);
-            }
-        }
-
-        $canUpdate = $request->user()->can('update', $form);
+        $user = $request->user();
+        $registrationQuery = $this->registrationVisibility->query($form, $user);
+        $canUpdate = $user->can('update', $form);
 
         return Inertia::render('Admin/Forms/ShowForm', [
-            'form' => $form,
-            'registrations' => $registrations->values(),
-            'institutions' => $institutions,
+            'form' => FormPresenter::record($form),
+            'registrationPanel' => Inertia::defer(fn () => FormPresenter::registrationPanel($form, $registrationQuery)),
             'exportUrl' => $canUpdate ? route('forms.export', $form->id) : null,
             'publicUrl' => $this->publicFormUrl($form),
             'can' => [
@@ -249,7 +224,7 @@ class FormController extends AdminController
                 'form_fields' => $form->formFields()->orderBy('order')->get()
                     ->map(function ($field) {
                         /** @var FormField $field */
-                        return $field->toFullArray();
+                        return [...$field->toFullArray(), 'resolved_option_source' => $field->resolvedOptionSource()];
                     }),
                 'registrations_count' => $form->registrations()->count(),
             ],
@@ -277,11 +252,15 @@ class FormController extends AdminController
 
     private function saveFormAndFields(Form $form, UpdateFormRequest $request): void
     {
-        $submittedFields = collect($request->validated('form_fields', []));
+        $submittedFields = collect($request->validated('form_fields'));
         $submittedIds = $submittedFields->pluck('id')->reject(self::isNewFormFieldId(...))->map(fn (int|string $id): int => (int) $id);
         $existingFields = $form->formFields()->lockForUpdate()->get()->keyBy('id');
 
         abort_if($submittedIds->diff($existingFields->keys())->isNotEmpty(), 403, 'Form field does not belong to this form.');
+
+        if ($form->registrations()->lockForUpdate()->first(['id']) !== null) {
+            $request->validateAnsweredFields($existingFields, $submittedIds->unique()->count());
+        }
 
         $form->fill($request->safe()->only('name', 'description', 'path', 'publish_time'));
         $form->tenant()->associate($request->validated('tenant_id'));

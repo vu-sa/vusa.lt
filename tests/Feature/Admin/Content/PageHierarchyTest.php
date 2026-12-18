@@ -130,9 +130,9 @@ describe('Page::descendantIds and ancestors', function (): void {
     });
 
     test('ancestors returns the chain from root to immediate parent', function (): void {
-        $root = Page::factory()->for($this->tenant)->create(['lang' => 'lt', 'title' => 'Root']);
-        $middle = Page::factory()->for($this->tenant)->create(['lang' => 'lt', 'title' => 'Middle', 'parent_id' => $root->id]);
-        $leaf = Page::factory()->for($this->tenant)->create(['lang' => 'lt', 'title' => 'Leaf', 'parent_id' => $middle->id]);
+        $root = Page::factory()->for($this->tenant)->create(['lang' => 'lt', 'title' => 'Root', 'is_active' => true]);
+        $middle = Page::factory()->for($this->tenant)->create(['lang' => 'lt', 'title' => 'Middle', 'parent_id' => $root->id, 'is_active' => true]);
+        $leaf = Page::factory()->for($this->tenant)->create(['lang' => 'lt', 'title' => 'Leaf', 'parent_id' => $middle->id, 'is_active' => true]);
 
         expect(array_map(fn (Page $p) => $p->title, $leaf->ancestors()))->toBe(['Root', 'Middle']);
     });

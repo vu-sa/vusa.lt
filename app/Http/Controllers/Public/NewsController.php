@@ -24,7 +24,7 @@ class NewsController extends PublicController
         $news = News::query()->where([
             ['permalink', '=', $news],
             ['tenant_id', '=', $this->tenant->id],
-        ])->publiclyVisible()->with(['tenant', 'content', 'tags', 'other_language_news'])->first();
+        ])->publiclyVisible()->with(['tenant', 'content', 'tags', 'other_language_news.tenant'])->first();
 
         if ($news === null) {
             $publicUrl = $publicUrls->resolve(request()->url());
@@ -37,6 +37,10 @@ class NewsController extends PublicController
             abort(404);
         }
 
+        if ($news->lang !== app()->getLocale() && ($canonical = $news->publicUrl()) !== null) {
+            return $this->redirectToCanonical($canonical);
+        }
+
         $other_lang_page = $news->publicTranslation();
 
         // A filesystem check per call; the page needs it three times.
@@ -44,14 +48,7 @@ class NewsController extends PublicController
 
         $this->sharePublicEditLink($news);
 
-        Inertia::share('otherLangURL', $other_lang_page ? LocalizedRouteSlugs::route(
-            'news',
-            [
-                'news' => $other_lang_page->permalink,
-                'subdomain' => $this->subdomain,
-            ],
-            $other_lang_page->lang
-        ) : null);
+        Inertia::share('otherLangURL', $other_lang_page?->publicUrl());
 
         $this->applyPageHead(
             contentTenant: $news->tenant,

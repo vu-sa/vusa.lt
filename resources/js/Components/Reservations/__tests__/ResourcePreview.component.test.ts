@@ -35,8 +35,6 @@ interface ResourcePreviewData {
     id: string;
     name: string;
     email: string | null;
-    phone: string | null;
-    facebook_url: string | null;
     profile_photo_path: string | null;
   }>;
 }
@@ -215,7 +213,7 @@ describe('ResourcePreview', () => {
     mockController.data.value = {
       upcoming_reservations: [],
       previous_reservations: [],
-      managers: [{ id: 'u1', name: 'Jonas Jonaitis', email: 'jonas@example.com', phone: '+37060000000', facebook_url: null, profile_photo_path: null }],
+      managers: [{ id: 'u1', name: 'Jonas Jonaitis', email: 'jonas@example.com', profile_photo_path: null }],
     };
 
     const wrapper = mountDetail({ showManagers: true });

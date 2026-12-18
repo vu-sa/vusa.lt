@@ -116,11 +116,11 @@ class CalendarController extends AdminController
     public function edit(Request $request, Calendar $calendar): Response
     {
         $canUpdate = $request->user()->can('update', $calendar);
-        $calendar->loadMissing('tenant:id,type,shortname', 'tags', 'meeting.institutions');
+        $calendar->loadMissing('tenant:id,type,shortname', 'tags', 'meeting.institutions', 'media');
 
         return Inertia::render('Admin/Calendar/EditCalendarEvent', [
             'calendar' => [
-                ...(clone $calendar)->unsetRelation('meeting')->unsetRelation('tags')->toFullArray(),
+                ...(clone $calendar)->unsetRelation('meeting')->unsetRelation('tags')->makeHidden(['media', 'main_image_media'])->toFullArray(),
                 'main_image_media' => $calendar->imageData('main_image'),
                 'images' => $calendar->getMedia('images')->map(
                     fn ($image) => [

@@ -163,9 +163,10 @@ import { useElementSize } from '@vueuse/core';
 import { scaleBand, scaleLinear } from 'd3';
 import { computed, reactive, ref } from 'vue';
 
-import ChartLegend from './ChartLegend.vue';
-import { chartTones } from './chartTones';
-import StatisticsTooltip from './StatisticsTooltip.vue';
+import ChartLegend from '@/Components/Statistics/ChartLegend.vue';
+import { chartTones } from '@/Components/Statistics/chartTones';
+import StatisticsTooltip from '@/Components/Statistics/StatisticsTooltip.vue';
+
 import type { ChartLegendItem, ChartTone, SegmentedBarRow, SegmentedBarSeries, TooltipEntry } from './types';
 
 interface ComputedColumnSegment {

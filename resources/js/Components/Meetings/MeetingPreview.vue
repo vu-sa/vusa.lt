@@ -110,7 +110,7 @@ const showHref = computed(() => route('meetings.show', props.meeting.id));
 const institutionName = computed(() => getSearchTranslation(props.meeting, 'institution_name'));
 // The API answers for this viewer, private items included; the search document never has them.
 const outcome = computed<Partial<MeetingSearchResult>>(() => data.value?.outcome ?? props.meeting);
-const hasVoteComparison = computed(() => (outcome.value.outcome_aligned ?? 0) + (outcome.value.outcome_misaligned ?? 0) > 0);
+const hasVoteComparison = computed(() => (outcome.value.outcome_aligned ?? 0) + (outcome.value.outcome_misaligned ?? 0) + (outcome.value.outcome_mixed ?? 0) > 0);
 const completionStatus = computed(() => statusFor(meetingCompletionStatuses, outcome.value.completion_status));
 
 const NON_VOTING_LABELS: Record<string, string> = { informational: 'Aptarimas', deferred: 'Atidėtas', break: 'Pertrauka', withdrawn: 'Išbrauktas' };

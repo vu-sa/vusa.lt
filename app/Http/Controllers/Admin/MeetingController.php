@@ -364,8 +364,7 @@ class MeetingController extends AdminController
     {
         $validated = $request->validated();
 
-        $meeting->fill($validated);
-        $meeting->save();
+        DB::transaction(fn () => $meeting->update($validated));
 
         return back()->with('success', __('messages.meeting.updated'));
     }
@@ -404,11 +403,10 @@ class MeetingController extends AdminController
     {
         $validated = $request->validated();
 
-        $meeting->attachAudited('institutions', $validated['institution_id']);
+        DB::transaction(fn () => $meeting->attachAudited('institutions', $validated['institution_id']));
 
         $institution = Institution::find($validated['institution_id']);
         if ($institution) {
-            $this->checkInService->adjustForMeeting($institution, $meeting->start_time);
             SeasonRewards::forgetTenant($institution->tenant_id);
         }
 
@@ -426,7 +424,7 @@ class MeetingController extends AdminController
         }
 
         $this->authorize('detachInstitution', [$meeting, $institution]);
-        $meeting->detachAudited('institutions', $institution->id);
+        DB::transaction(fn () => $meeting->detachAudited('institutions', $institution->id));
         SeasonRewards::forgetTenant($institution->tenant_id);
 
         return back()->with('success', __('messages.meeting.institution_detached'));

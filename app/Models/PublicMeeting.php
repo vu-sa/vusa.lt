@@ -159,6 +159,8 @@ class PublicMeeting extends Meeting
         // Aggregate vote statistics from agenda items' votes
         $voteStats = $this->calculateVoteStatistics();
 
+        $outcome = $this->outcomeSummary();
+
         return [
             ...SearchText::forModel($this),
             'id' => $this->id,
@@ -187,7 +189,9 @@ class PublicMeeting extends Meeting
 
             // Vote alignment (whether student position was accepted) - for public display
             ...$this->searchableVoteCounts(),
-            'vote_alignment_status' => $this->outcomeSummary()['vote_alignment_status'],
+            'vote_alignment_status' => $outcome['vote_alignment_status'],
+            'outcome_mixed' => $outcome['outcome_mixed'],
+            'outcome_neutral' => $outcome['outcome_neutral'],
 
             // For filtering
             'is_recent' => $this->start_time->isAfter(now()->subMonths(6)),

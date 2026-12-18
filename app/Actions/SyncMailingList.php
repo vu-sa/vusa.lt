@@ -76,13 +76,15 @@ class SyncMailingList
 
     private function applyLocked(MailingList $mailingList, ?string $previewToken, ?User $causer, bool $activate): MailingListDiff
     {
-        if (! $mailingList->isManaged() && ! $activate) {
-            $this->refreshSnapshot($mailingList);
-
-            return new MailingListDiff([], [], [], $mailingList->member_count);
-        }
-
         try {
+            $this->mailman->restoreDeliverySettings($mailingList);
+
+            if (! $mailingList->isManaged() && ! $activate) {
+                $this->refreshSnapshot($mailingList);
+
+                return new MailingListDiff([], [], [], $mailingList->member_count);
+            }
+
             $diff = $this->preview($mailingList);
 
             if ($activate || $previewToken !== null) {
@@ -188,7 +190,7 @@ class SyncMailingList
 
         // Leave time to restore delivery settings and refresh the snapshot before the worker timeout.
         $deadline = microtime(true) + 480;
-        $this->mailman->silently($listId, function () use ($listId, $diff, $deadline): void {
+        $this->mailman->silently($mailingList, function () use ($listId, $diff, $deadline): void {
             foreach ($diff->toRemove as $member) {
                 $this->ensureWithinDeadline($deadline);
                 $this->mailman->unsubscribe($member['member_id']);

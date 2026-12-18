@@ -4,6 +4,7 @@ paths:
   - 'resources/views/turtle-loader.blade.php'
   - 'resources/js/admin.ts'
   - 'resources/js/public.ts'
+  - 'resources/views/app.blade.php'
 ---
 
 # Page loader

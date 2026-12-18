@@ -1,18 +1,25 @@
 <?php
 
+use App\Enums\FormOptionSource;
 use App\Enums\ResponsibilityPurpose;
+use App\Events\MemberRegistrationCreated;
+use App\Listeners\SendMemberRegistrationNotification;
 use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Form;
 use App\Models\FormField;
 use App\Models\Institution;
+use App\Models\Registration;
 use App\Models\ResponsibilityGrant;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Notifications\MemberRegistrationNotification;
 use App\Settings\FormSettings;
 use Database\Factories\RoleFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Event;
 use Symfony\Component\Mailer\SentMessage;
 
 pest()->use(RefreshDatabase::class);
@@ -48,6 +55,48 @@ function informChairMail(): array
 }
 
 describe('coordinator mail recipient', function (): void {
+    test('a failing staff mail does not block the others, and a retry sends only the failed one', function (): void {
+        $first = Duty::factory()->for($this->institution)->create(['email' => 'first@vusa.lt', 'order' => 1]);
+        $second = Duty::factory()->for($this->institution)->create(['email' => 'second@vusa.lt', 'order' => 2]);
+        grantPurpose($first, ResponsibilityPurpose::MemberRegistration, $this->tenant);
+        grantPurpose($second, ResponsibilityPurpose::MemberRegistration, $this->tenant);
+
+        Event::fakeFor(fn () => submitMemberRegistration($this->form, $this->tenant), [MemberRegistrationCreated::class]);
+        $registration = Registration::query()->where('form_id', $this->form->id)->sole();
+
+        $fail = true;
+        Event::listen(NotificationSending::class, function (NotificationSending $event) use (&$fail): void {
+            if ($fail && $event->channel === 'mail' && $event->notification instanceof MemberRegistrationNotification
+                && $event->notification->email === 'first@vusa.lt') {
+                $fail = false;
+                throw new RuntimeException('Staff mail failed');
+            }
+        });
+
+        $listener = app(SendMemberRegistrationNotification::class);
+        $event = new MemberRegistrationCreated($registration);
+        expect(fn () => $listener->handle($event))->toThrow(RuntimeException::class, 'Staff mail failed')
+            ->and(sentMail()->pluck('recipients')->flatten()->all())->toBe(['naujas.narys@example.com', 'second@vusa.lt']);
+
+        $listener->handle($event);
+
+        expect(sentMail()->pluck('recipients')->flatten()->all())->toBe(['naujas.narys@example.com', 'second@vusa.lt', 'first@vusa.lt']);
+    });
+
+    test('a deactivated holder does not stop the intake duty inbox from being mailed', function (): void {
+        $holder = User::factory()->create(['email' => 'personal@gmail.com']);
+        $holder->forceFill(['is_active' => false])->save();
+        $duty = Duty::factory()
+            ->for($this->institution)
+            ->hasAttached($holder, ['start_date' => now()->subDay(), 'end_date' => now()->addYear(), 'additional_email' => null])
+            ->create(['email' => 'intake@vusa.lt']);
+        grantPurpose($duty, ResponsibilityPurpose::MemberRegistration, $this->tenant);
+
+        submitMemberRegistration($this->form, $this->tenant);
+
+        expect(informChairMail()['recipients'])->toBe(['intake@vusa.lt']);
+    });
+
     test('a vacant intake duty still receives the standard registration email', function (): void {
         $duty = Duty::factory()->for($this->institution)->create(['email' => 'intake@vusa.lt']);
         grantPurpose($duty, ResponsibilityPurpose::MemberRegistration, $this->tenant);
@@ -60,6 +109,7 @@ describe('coordinator mail recipient', function (): void {
 
     test('notification is delivered to the intake duty inbox', function (): void {
         $user = User::factory()->create(['email' => 'personal@gmail.com']);
+        $user->muteNotificationsUntil(now()->addDay());
         $duty = Duty::factory()
             ->for($this->institution)
             ->hasAttached($user, ['start_date' => now()->subDay(), 'end_date' => now()->addYear(), 'additional_email' => null])
@@ -155,7 +205,7 @@ function createMemberRegistrationForm(Tenant $tenant): Form
         'is_required' => true,
         'order' => 3,
         'use_model_options' => true,
-        'options_model' => Tenant::class,
+        'option_source' => FormOptionSource::Tenant,
     ]);
 
     return $form->fresh(['formFields']);
@@ -166,7 +216,7 @@ function submitMemberRegistration(Form $form, Tenant $tenant): void
     $fields = $form->formFields;
     $nameField = $fields->firstWhere('subtype', 'name');
     $emailField = $fields->firstWhere('subtype', 'email');
-    $tenantField = $fields->first(fn ($f) => $f->use_model_options && $f->options_model === Tenant::class);
+    $tenantField = $fields->first(fn ($f) => $f->resolvedOptionSource() === FormOptionSource::Tenant);
 
     test()->post(route('registrations.store', $form), [
         'data' => [

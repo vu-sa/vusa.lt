@@ -302,16 +302,10 @@ const pageEyebrow = computed(() => {
   return tenant?.name ? `${tenant.name} · ${$t('Studentų atstovai')}` : $t('Studentų atstovai');
 });
 
-// Helper to check matching contacts for search
-const getContactsWithDuties = (institution: App.Entities.Institution) => {
-  const result: Array<{ user: App.Entities.User; duty: App.Entities.Duty }> = [];
-  institution.duties?.forEach((duty) => {
-    duty.current_users?.forEach((user) => {
-      result.push({ user, duty });
-    });
-  });
-  return result;
-};
+type InstitutionWithRepresentatives = App.Entities.Institution & { representatives?: Array<{ id: string; name: string }> };
+
+const representativesOf = (institution: App.Entities.Institution) =>
+  (institution as InstitutionWithRepresentatives).representatives ?? [];
 
 // Filter institutions by search query and sort types (multi-institution first)
 const filteredTypesAndInstitutions = computed(() => {
@@ -325,9 +319,8 @@ const filteredTypesAndInstitutions = computed(() => {
       if (institution.name.toLowerCase().includes(query)) return true;
 
       // Search in contact names
-      const hasMatchingContact = institution.duties?.some(duty =>
-        duty.current_users?.some(user =>
-          user.name.toLowerCase().includes(query)));
+      const hasMatchingContact = representativesOf(institution).some(person =>
+        person.name.toLowerCase().includes(query));
 
       return hasMatchingContact;
     }),
@@ -371,7 +364,7 @@ const totalInstitutions = computed(() => {
 const totalContacts = computed(() => {
   return filteredTypesAndInstitutions.value.reduce(
     (sum, type) => sum + type.institutions.reduce(
-      (instSum, inst) => instSum + getContactsWithDuties(inst).length,
+      (instSum, inst) => instSum + representativesOf(inst).length,
       0,
     ),
     0,

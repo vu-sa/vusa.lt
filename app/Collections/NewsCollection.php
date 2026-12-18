@@ -24,13 +24,14 @@ class NewsCollection extends Collection
      *     short: string,
      *     publish_time: Carbon|null,
      *     permalink: string|null,
+     *     public_url: string|null,
      *     image: string|null,
      *     image_media: array<string, mixed>|null
      * }>
      */
     public function toPublicArray(): array
     {
-        $this->loadMissing('media');
+        $this->loadMissing(['media', 'tenant']);
 
         return $this->map(fn (News $item) => [
             'id' => $item->id,
@@ -39,6 +40,7 @@ class NewsCollection extends Collection
             'short' => $item->short,
             'publish_time' => $item->publish_time,
             'permalink' => $item->permalink,
+            'public_url' => $item->publicUrl(),
             'image' => $item->getImageUrl(),
             'image_media' => $item->imageData('image'),
         ])->values()->all();

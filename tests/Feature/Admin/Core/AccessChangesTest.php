@@ -125,6 +125,20 @@ describe('notifications:access-changes', function (): void {
         expect($this->user->notifications()->where('type', AccessChangedNotification::class)->count())->toBe(1);
     });
 
+    test('catches missed starts and ends once per effective date across overlapping sweeps', function (): void {
+        Notification::fake();
+        giveTerm($this->user, $this->tenant, '2026-09-19');
+        giveTerm($this->user, $this->tenant, '2026-01-01', '2026-09-17');
+        giveTerm($this->user, $this->tenant, '2026-09-17');
+
+        $this->artisan('notifications:access-changes')->assertSuccessful();
+        $this->travelTo('2026-09-21 10:00:00');
+        $this->artisan('notifications:access-changes')->assertSuccessful();
+
+        expect(Notification::sent($this->user, AccessChangedNotification::class)->map(fn ($notice) => $notice->object()['id'])->all())
+            ->toBe(['access-change-2026-09-19', 'access-change-2026-09-18']);
+    });
+
     test('it is a digest item, not an email of its own', function (): void {
         $notification = new AccessChangedNotification([], '2026-09-20');
 

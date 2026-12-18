@@ -273,7 +273,6 @@
         v-if="!isCreate && page.id"
         :id="page.id"
         type="page"
-        :content-date="page.created_at"
       />
     </template>
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EmailDelivery;
 use App\Enums\NotificationType;
 use App\Enums\SupportRequestStatus;
 use App\Mail\NotificationDigest;
@@ -524,6 +525,7 @@ test('registration notifications render the standard footer and details in HTML 
 test('support request status mail renders in English when delivery requests that locale', function (bool $withUpdater): void {
     app()->setLocale('lt');
     config(['mail.default' => 'array']);
+    $this->recipient->update(['notification_preferences' => ['types' => [NotificationType::SupportRequestStatusChanged->value => ['email' => EmailDelivery::Immediate->value]]]]);
     $request = SupportRequest::factory()->make(['id' => '01J00000000000000000000000', 'title' => 'Broken projector']);
     $notification = new SupportRequestStatusChangedNotification(
         $request, SupportRequestStatus::New, SupportRequestStatus::InProgress,

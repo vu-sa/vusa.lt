@@ -67,12 +67,17 @@ export function getAgendaItemStatus(item: AgendaItem, requiresStudentPerspective
     return 'no_vote';
   }
 
+  const firstVote = outcomeVotes[0]!;
+  if (!requiresStudentPerspective && statuses.size > 1 && outcomeVotes.every(vote => vote.decision === firstVote.decision)) {
+    return getVoteStatus({ ...firstVote, is_consensus: false }, false);
+  }
+
   return statuses.size === 1 ? [...statuses][0]! : 'mixed';
 }
 
 /** The outcome a single vote records; an item's status combines these (see getAgendaItemStatus). */
 export function getVoteStatus(vote: Vote, requiresStudentPerspective = true): AgendaItemStatus {
-  if (!vote.decision) {
+  if (vote.decision !== 'positive' && vote.decision !== 'negative' && vote.decision !== 'neutral') {
     return 'no_vote';
   }
 

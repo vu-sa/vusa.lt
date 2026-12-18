@@ -6,6 +6,9 @@ paths:
   - 'resources/js/Components/Search/**'
   - 'resources/js/Components/ui/single-select/**'
   - 'resources/js/Pages/Admin/**'
+  - 'resources/js/Components/ui/native-select/**'
+  - 'resources/js/Components/ui/date-picker/**'
+  - 'resources/js/Components/ui/time-picker/**'
 ---
 
 # Pickers
@@ -17,7 +20,7 @@ Pick by option count, plain-text vs rich formatting, and whether records are sea
 
 2. **`NativeSelect`** (`resources/js/Components/ui/native-select/NativeSelect.vue`) or **`TenantSelectField`** (`resources/js/Components/AdminForms/TenantSelectField.vue`): 6–16 plain-text options, or small lookups/FKs (e.g. event type, review course, tenants list, degree type, table row quick-assigns).
    - Renders an accessible, native `<select>` with custom hairline styling, 44px coarse touch target, and Lucide `ChevronDown`.
-   - Binds directly to scalar values (`string | number | null | undefined`) — no object bridging, no `__none__` sentinels for nullable fields (empty string maps directly to `null` when a `placeholder` is provided).
+   - Binds directly to scalar values (`string | number | null | undefined`) — no object bridging, no `__none__` sentinels for nullable fields. A selectable placeholder emits `''` by default, or `null` with `:placeholder-value="null"`.
    - Supports leading resting icons via `:icon` prop (e.g. `NotificationTypeRow.vue`), while keeping native OS selection menus fast and clean.
    - For tenant FK pickers across admin forms, use `<TenantSelectField v-model="form.tenant_id" />`.
 
@@ -29,7 +32,7 @@ Pick by option count, plain-text vs rich formatting, and whether records are sea
 
 5. **`CollectionSelectDialog` / `MultiCollectionSelectDialog`** (`resources/js/Components/Pickers/`): Multi- or single-record selection backed by Typesense/Scout search across full search-indexed collections (news, pages, institutions, calendar events). Import the dialogs, `normalizeHit()` and `NormalizedSearchHit` from `@/Components/Pickers` in entity components. `Components/Search` composes entity previews in its registry.
 
-Small, non-searchable lookup lists (e.g. `EventType`, ~7 rows total, no `tenant_id`) get no dedicated API/search endpoint — they are either shared globally via `HandleInertiaRequests::share()` (e.g. `eventTypes`, mirroring the `tenants` share) and read with `usePage().props.eventTypes`, or passed directly as a prop from whichever controller needs them. `EventType::name` is Spatie-translatable; serialized for inertia, translations resolve to the current-locale **string** server-side when requested in public contexts, or the full translation array in admin interfaces.
+Small, non-searchable lookup lists (e.g. `EventType`, ~7 rows total, no `tenant_id`) are either shared via `HandleInertiaRequests::shareOnce()` on admin routes (e.g. `eventTypes`, returning `[]` outside admin and read with `usePage().props.eventTypes`), or passed directly as page-specific props from whichever controller needs them (such as public calendar filters' `allEventTypes`). `EventType::name` is Spatie-translatable: the shared `eventTypes` catalog and public filter props serialize to current-locale **strings**, whereas the admin event-type management page (and its API endpoint) sends full translation maps via `toFullArray()`.
 
 For multi-tagging and topic assignment, use `TagMultiSelect.vue` with polymorphic `taggables`.
 
@@ -37,7 +40,7 @@ Institution and duty types are a `parent_id` tree, so every type picker uses `Co
 
 ## Pickers: native where the OS is better, one picker per data kind
 Extends the picker rules above.
-- Dates, times and ranges use the shared pickers. They go native (`<input type="date|time">`) on coarse pointers via `useCoarsePointer`; on desktop, typing always works alongside the calendar. A moment (date + time: publish time, reservation start/end) is one `DateTimePicker` with `variant="popover"` — calendar, time and „Dabar“ in one trigger, as in `ContentPublishPanel`; a date alone uses `DatePicker`, a time alone `TimePicker`. Calendars start on Monday (the `ui/calendar` and `ui/range-calendar` default).
+- Dates, times and ranges use the shared pickers. `DatePicker` (and `DateTimePicker` `variant="inline"`) supports desktop typing and native `<input type="date">` on coarse pointers via `useCoarsePointer`; `DateRangePicker` uses native date fields on coarse pointers and a calendar on desktop; popover `DateTimePicker` pairs a calendar-only date selector with the adaptive `TimePicker` (native `<input type="time">` on coarse pointers, typed input on desktop). A moment (date + time: publish time, reservation start/end) is one `DateTimePicker` with `variant="popover"` — calendar, time and „Dabar“ in one trigger, as in `ContentPublishPanel`; a date alone uses `DatePicker`, a time alone `TimePicker`. Calendars start on Monday (the `ui/calendar` and `ui/range-calendar` default).
 - Meeting dates near today offer preset chips first (Šiandien · Vakar · Kita data…), as in the ActionWindow `MeetingWhenScreen`. Reservation periods do not.
 - Several of many → `MultiSelect` chips; tags → `TagMultiSelect`.
 - One picker per data kind, so never a second date picker. The trigger shows readable text plus context, never an id. Optional fields get "Išvalyti". Lithuanian locale: Monday first, 24h.

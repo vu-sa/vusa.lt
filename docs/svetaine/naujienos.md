@@ -142,11 +142,11 @@ Pažymėjęs kelias naujienas varnelėmis, viršutinėje juostoje gali atlikti g
 | Ištrinti visam laikui | – | – | – | ✓ |
 
 ::: info Kalbų versijų redagavimas
-Susiedamas kalbų versijas turi turėti teisę redaguoti abu susiejamus įrašus ir kitus įrašus, kurių ryšys būtų pakeistas.
+Susieti galima tik to paties padalinio įrašus skirtingomis kalbomis. Susiedamas kalbų versijas turi turėti teisę redaguoti abu susiejamus įrašus ir kitus įrašus, kurių ryšys būtų pakeistas.
 :::
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 - **Suplanuotas paskelbimas:** suplanavus naujieną ateities datai, sistema automatiškai pradeda ją rodyti naujienų srautuose nuo nurodytos minutės be jokio papildomo rankinio veiksmo.
-- **Kanoniniai nukreipimai:** pakeitus naujienos pavadinimą ar skelbimo metus, ankstesnė nuoroda lieka galioti ir automatiškai nukreipia į naująjį adresą.
+- **Kanoniniai nukreipimai:** pakeitus naujienos adresą, ankstesnė nuoroda lieka galioti ir automatiškai nukreipia į naująjį. Pakeitus tik pavadinimą, adresas nesikeičia.
 - **Automatinis juodraščio saugojimas:** privačios kopijos serveryje ir naršyklėje padeda tęsti nebaigtą darbą. Jei kopijos išsaugoti nepavyksta, formoje rodomas perspėjimas.

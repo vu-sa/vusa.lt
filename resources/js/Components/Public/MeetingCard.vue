@@ -77,9 +77,9 @@ import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { statusRoleClasses, type StatusRole } from '@/Constants/statuses';
+import { agendaItemStatuses, statusRoleClasses, type StatusRole } from '@/Constants/statuses';
+import type { MeetingSearchResult } from '@/Search/core/types';
 import { formatMeetingDateTime } from '@/Utils/MeetingDisplay';
-import { agendaItemStatuses } from '@/Constants/statuses';
 import { getAgendaItemStatus, getOutcomeVote, showsVoteOutcome, type AgendaItem } from '@/Composables/useAgendaItemStyling';
 
 import AgendaOutcomeIndicators from './AgendaOutcomeIndicators.vue';
@@ -108,8 +108,8 @@ const allAgendaItems = computed(() => {
 });
 
 // The server's reading of the meeting; it is absent on a card built from other data.
-const outcome = computed(() => (props.meeting as App.Entities.Meeting & {
-  outcome_summary?: { vote_alignment_status: string; outcome_positive: number; outcome_negative: number; outcome_neutral: number };
+const outcome = computed(() => (props.meeting as Omit<App.Entities.Meeting, 'outcome_summary'> & {
+  outcome_summary?: Partial<MeetingSearchResult>;
 }).outcome_summary);
 
 const ALIGNMENTS = {

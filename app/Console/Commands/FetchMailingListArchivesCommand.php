@@ -22,16 +22,29 @@ class FetchMailingListArchivesCommand extends Command
             return self::SUCCESS;
         }
 
+        $query = MailingList::query();
+        $bar = $this->output->createProgressBar($query->count());
+        $bar->start();
+        $added = 0;
         $failed = 0;
 
-        MailingList::query()->each(function (MailingList $mailingList) use ($fetch, &$failed): void {
+        foreach ($query->lazyById() as $mailingList) {
             try {
-                $fetch->execute($mailingList);
+                $imported = $fetch->execute($mailingList);
+                $added += $imported;
+                $pending = count($mailingList->archive_pending_messages ?? []);
+                $failed += (int) ($pending > 0);
+                $this->line(" {$mailingList->address}: imported {$imported}, {$pending} pending", verbosity: 'v');
             } catch (Throwable $exception) {
                 $failed++;
                 $this->warn("{$mailingList->address}: {$exception->getMessage()}");
             }
-        });
+            $bar->advance();
+        }
+
+        $bar->finish();
+        $this->newLine();
+        $this->info("Imported {$added} messages. {$failed} lists had incomplete fetches.");
 
         return $failed === 0 ? self::SUCCESS : self::FAILURE;
     }

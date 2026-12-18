@@ -214,7 +214,6 @@
         v-if="!isCreate && news?.id"
         :id="news.id"
         type="news"
-        :content-date="news.publish_time ?? news.created_at"
       />
     </template>
 

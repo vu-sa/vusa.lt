@@ -14,6 +14,7 @@ use App\Services\KnowledgeBasePresenter;
 use App\Services\Sharepoint\DocumentSharepointSyncService;
 use App\Services\Sharepoint\SharepointGraphService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -206,13 +207,20 @@ describe('thumbnail refresh', function (): void {
             ->and($document->fresh()->thumbnail_etag)->toBe('etag-3');
     });
 
-    test('a failed download leaves the document to retry later', function (): void {
-        Http::fake(['thumbnails.test/*' => Http::response('nope', 500)]);
-        $document = Document::factory()->create(['eTag' => 'etag-4']);
+    test('a failed download reaches the thumbnail job and a retry updates the stored version', function (): void {
+        $image = Image::createImage(100, 150)->encodeUsingFileExtension('png')->toString();
+        Http::fake(['thumbnails.test/*' => Http::sequence()->push('unavailable', 503)->push($image, 200, ['Content-Type' => 'image/png'])]);
+        $document = Document::factory()->create(['status' => DocumentStatus::Hidden, 'eTag' => 'etag-4', 'thumbnail_etag' => 'etag-3']);
+        $service = previewServiceWithDriveItem(['https://thumbnails.test/large']);
+        $job = new RefreshDocumentThumbnailJob($document);
 
-        previewServiceWithDriveItem(['https://thumbnails.test/large'])->refreshThumbnail($document);
+        expect(fn () => $job->handle($service))->toThrow(RequestException::class)
+            ->and($document->fresh()->thumbnail_etag)->toBe('etag-3');
 
-        expect($document->fresh()->thumbnail_etag)->toBeNull();
+        $job->handle($service);
+
+        expect($document->fresh()->thumbnail_etag)->toBe('etag-4');
+        Storage::assertExists("document-thumbnails/{$document->id}.webp");
     });
 });
 

@@ -80,13 +80,16 @@ use Spatie\SchemaOrg\Place;
  * @method static Builder<static>|Calendar newQuery()
  * @method static Builder<static>|Calendar ofEventType(?string $slug)
  * @method static Builder<static>|Calendar onlyTrashed()
+ * @method static Builder<static>|Calendar past()
  * @method static Builder<static>|Calendar published()
  * @method static Builder<static>|Calendar query()
+ * @method static Builder<static>|Calendar upcoming()
  * @method static Builder<static>|Calendar whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
  * @method static Builder<static>|Calendar whereJsonContainsLocales(string $column, array $locales, ?mixed $value, string $operand = '=')
  * @method static Builder<static>|Calendar whereLocale(string $column, string $locale)
  * @method static Builder<static>|Calendar whereLocales(string $column, array $locales)
  * @method static Builder<static>|Calendar whereTranslationLike(array|string $columns, string $search, ?array $locales = null)
+ * @method static Builder<static>|Calendar withSearchableRelations()
  * @method static Builder<static>|Calendar withTrashed(bool $withTrashed = true)
  * @method static Builder<static>|Calendar withoutTrashed()
  *
@@ -146,6 +149,24 @@ class Calendar extends Model implements ImageMediaOwner
     protected function published($query)
     {
         return $query->where('is_draft', false);
+    }
+
+    /** Ongoing or future events: COALESCE(end_date, date) >= start of today (Europe/Vilnius). */
+    #[Scope]
+    protected function upcoming(Builder $query): void
+    {
+        $startOfToday = Carbon::now('Europe/Vilnius')->startOfDay()->format('Y-m-d H:i:s');
+
+        $query->whereRaw('COALESCE(end_date, date) >= ?', [$startOfToday]);
+    }
+
+    /** Events that finished before today (Europe/Vilnius): COALESCE(end_date, date) < start of today. */
+    #[Scope]
+    protected function past(Builder $query): void
+    {
+        $startOfToday = Carbon::now('Europe/Vilnius')->startOfDay()->format('Y-m-d H:i:s');
+
+        $query->whereRaw('COALESCE(end_date, date) < ?', [$startOfToday]);
     }
 
     /**
@@ -375,13 +396,27 @@ class Calendar extends Model implements ImageMediaOwner
         $this->touch();
     }
 
+    #[Scope]
+    protected function withSearchableRelations(Builder $query): void
+    {
+        $query->with(['tenant', 'eventType', 'tags', 'media']);
+    }
+
+    /**
+     * @param  Builder<Calendar>  $query
+     * @return Builder<Calendar>
+     */
     protected function makeAllSearchableUsing(Builder $query): Builder
     {
-        return $query->with(['tenant', 'eventType', 'tags', 'media']);
+        return $query->withSearchableRelations();
     }
 
     public function toSearchableArray(): array
     {
+        if (! $this->shouldBeSearchable()) {
+            return [];
+        }
+
         return [
             ...SearchText::forModel($this),
             'id' => (string) $this->id,

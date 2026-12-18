@@ -182,7 +182,19 @@ class Page extends Model implements ImageMediaOwner, Sitemapable
 
     private function flushPublicCaches(): void
     {
-        Cache::tags(PublicCacheTags::pagesOf($this))->flush();
+        $tags = PublicCacheTags::pagesOf($this);
+
+        if ($this->other_lang_id !== null) {
+            $otherTenant = $this->otherLanguagePage()->value('tenant_id');
+            if ($otherTenant !== null && $otherTenant !== $this->tenant_id) {
+                $tags = [
+                    ...$tags,
+                    ...PublicCacheTags::pagesOf((new self)->forceFill(['tenant_id' => $otherTenant])),
+                ];
+            }
+        }
+
+        Cache::tags(array_unique($tags))->flush();
         Cache::tags([ContentPartResolver::CACHE_TAG])->flush();
         SiteSettings::forgetCachedPrivacyPageUrls();
     }
@@ -246,6 +258,15 @@ class Page extends Model implements ImageMediaOwner, Sitemapable
         return $this->otherLanguagePage;
     }
 
+    public function publicTranslation(): ?self
+    {
+        $other = $this->otherLanguagePage;
+
+        return $other !== null && ! $other->trashed() && $other->is_active && filled($other->permalink)
+            ? $other
+            : null;
+    }
+
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Page::class, 'parent_id');
@@ -270,7 +291,9 @@ class Page extends Model implements ImageMediaOwner, Sitemapable
         $node = $this->parent;
 
         while ($node !== null) {
-            $chain[] = $node;
+            if ($node->is_active) {
+                $chain[] = $node;
+            }
             $node = $node->parent;
         }
 
@@ -406,7 +429,7 @@ class Page extends Model implements ImageMediaOwner, Sitemapable
 
     public function toSitemapTag(): Url
     {
-        $sitemapUrl = Url::create('/'.$this->permalink)
+        $sitemapUrl = Url::create($this->publicUrl() ?? '/'.$this->permalink)
             ->setLastModificationDate($this->last_edited_at ?? $this->updated_at)
             ->setPriority(0.7)
             ->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY);
@@ -417,11 +440,9 @@ class Page extends Model implements ImageMediaOwner, Sitemapable
         }
 
         // Add alternate language links if available
-        if ($this->other_lang_id) {
-            $otherLangPage = $this->otherLanguagePage;
-            if ($otherLangPage) {
-                $sitemapUrl->addAlternate(url('/'.$otherLangPage->permalink), $otherLangPage->lang);
-            }
+        $other = $this->publicTranslation();
+        if ($other !== null && ($url = $other->publicUrl()) !== null) {
+            $sitemapUrl->addAlternate($url, $other->lang);
         }
 
         return $sitemapUrl;

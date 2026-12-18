@@ -2,6 +2,7 @@
 
 use App\Actions\GetInstitutionFollowersToNotify;
 use App\Actions\GetMeetingOverseers;
+use App\Actions\ResolveTaskAssignees;
 use App\Enums\AgendaItemType;
 use App\Enums\InstitutionScope;
 use App\Enums\ResponsibilityPurpose;
@@ -9,10 +10,12 @@ use App\Events\MeetingFullyCreated;
 use App\Models\Cadence;
 use App\Models\Duty;
 use App\Models\Institution;
+use App\Models\InstitutionActivityRequest;
 use App\Models\InstitutionSecretary;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Pivots\Dutiable;
 use App\Models\ResponsibilityGrant;
 use App\Models\Task;
 use App\Models\Tenant;
@@ -21,13 +24,17 @@ use App\Models\Vote;
 use App\Notifications\MeetingAgendaCompletedNotification;
 use App\Notifications\MeetingCreatedNotification;
 use App\Notifications\TaskAssignedNotification;
+use App\Notifications\TaskAutoCompletedNotification;
+use App\Services\Duties\DutyAssignmentService;
 use App\Services\InstitutionSubscriptionService;
 use App\Settings\MeetingSettings;
 use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\AgendaCompletionTaskHandler;
 use App\Tasks\Handlers\AgendaCreationTaskHandler;
+use App\Tasks\Handlers\PeriodicityGapTaskHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use NotificationChannels\WebPush\WebPushChannel;
 use Tests\Feature\Tasks\MeetingTaskTestHelpers;
@@ -37,6 +44,238 @@ pest()->use(RefreshDatabase::class, MeetingTaskTestHelpers::class);
 beforeEach(function (): void {
     Notification::fake();
     config(['queue.default' => 'sync']);
+});
+
+test('repopulating meetings uses one set of agenda and vote queries to refresh task progress', function (): void {
+    $tasks = [];
+    for ($i = 0; $i < 2; $i++) {
+        [$meeting, $task] = $this->createMeetingWithCompletionTask(2);
+        [$complete, $incomplete] = $meeting->agendaItems;
+        $complete->updateQuietly(['type' => AgendaItemType::Informational]);
+        $incomplete->updateQuietly(['type' => AgendaItemType::Voting]);
+        $tasks[] = $task;
+    }
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    try {
+        $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true])->assertSuccessful();
+        $queries = collect(DB::getQueryLog())->pluck('query')->map(fn (string $sql): string => str_replace(['"', '`'], '', strtolower($sql)));
+    } finally {
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+    }
+
+    expect($queries->filter(fn (string $sql): bool => str_contains($sql, 'from agenda_items ')))->toHaveCount(1)
+        ->and($queries->filter(fn (string $sql): bool => str_contains($sql, 'from votes ')))->toHaveCount(1);
+
+    foreach ($tasks as $task) {
+        expect($task->refresh()->getProgress())->toBe(['current' => 1, 'total' => 2, 'percentage' => 50]);
+    }
+});
+
+test('removing an empty outcome vote completes the task once', function (): void {
+    [$meeting, $task] = $this->createMeetingWithCompletionTask(1, InstitutionScope::Vusa);
+    $item = $meeting->agendaItems->sole();
+    $item->update(['type' => AgendaItemType::Voting]);
+    $empty = Vote::factory()->additional()->for($item, 'agendaItem')->create();
+    $recorded = Vote::factory()->additional()->for($item, 'agendaItem')->create(['decision' => 'positive']);
+    expect($task->fresh()->completed_at)->toBeNull();
+
+    asUser(makeTenantUserWithRole('Komunikacijos koordinatorius', $meeting->institutions->sole()->tenant))
+        ->patch(route('agendaItems.update', $item), ['votes' => [['id' => $recorded->id, 'decision' => 'positive']]])
+        ->assertSessionHasNoErrors();
+
+    expect($empty->fresh())->toBeNull()
+        ->and($task->fresh()->completed_at)->not->toBeNull();
+
+    $item->touch();
+
+    Notification::assertSentToTimes($task->users->sole(), TaskAutoCompletedNotification::class, 1);
+});
+
+test('removing the only outcome vote reopens the same task', function (): void {
+    [$meeting, $task] = $this->createMeetingWithCompletionTask(1, InstitutionScope::Vusa);
+    $item = $meeting->agendaItems->sole();
+    $item->update(['type' => AgendaItemType::Voting]);
+    $vote = Vote::factory()->for($item, 'agendaItem')->create(['decision' => 'positive']);
+    expect($task->fresh()->completed_at)->not->toBeNull();
+
+    $vote->delete();
+
+    expect($task->fresh()->completed_at)->toBeNull()
+        ->and($task->fresh()->getProgress())->toBe(['current' => 0, 'total' => 1, 'percentage' => 0]);
+});
+
+test('a moved meeting restaffs its open task and moves the deadline', function (): void {
+    [$meeting, $task] = $this->createMeetingWithCompletionTask(1);
+    $oldRep = $task->users->sole();
+    $duty = $oldRep->duties()->firstOrFail();
+    $oldRep->dutiables()->where('duty_id', $duty->id)->sole()->update(['end_date' => today()->toDateString()]);
+    $newRep = User::factory()->create();
+    Dutiable::factory()->forDuty($duty)->forUser($newRep)->create(['start_date' => today()->addDay(), 'end_date' => null]);
+
+    $start = now()->addDays(3);
+    $meeting->update(['start_time' => $start]);
+
+    expect($task->fresh()->users->modelKeys())->toBe([$newRep->id])
+        ->and($task->fresh()->due_date->toDateString())->toBe($start->copy()->addDays(7)->toDateString());
+});
+
+test('audited institution edits reconcile agenda scope and the affected institution activity', function (): void {
+    $this->travelTo('2026-03-16 12:00');
+    [$meeting, $task] = $this->createMeetingWithCompletionTask(1, InstitutionScope::Vusa);
+    $item = $meeting->agendaItems->sole();
+    $item->update(['type' => AgendaItemType::Voting]);
+    Vote::factory()->for($item, 'agendaItem')->create(['decision' => 'positive']);
+    expect($task->fresh()->completed_at)->not->toBeNull();
+
+    $external = Institution::factory()->for(Tenant::query()->where('type', 'padalinys')->firstOrFail())->create([
+        'is_active' => true, 'meeting_periodicity_days' => 14,
+    ]);
+    $external->types()->attach(InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create());
+    $duty = Duty::factory()->for($external)->create();
+    grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+    $rep = User::factory()->create();
+    Dutiable::factory()->forDuty($duty)->forUser($rep)->create(['start_date' => today()->subYear(), 'end_date' => null]);
+    Meeting::factory()->hasAttached($external)->create(['start_time' => now()->subMonths(3)]);
+    $gap = app(PeriodicityGapTaskHandler::class)->findOrCreate($external, collect([$rep]), today()->addWeek());
+    $request = InstitutionActivityRequest::factory()->for($external)->create([
+        'recipient_id' => $rep->id, 'task_id' => $gap->id, 'period_start' => today()->subDays(30), 'period_end' => today(),
+    ]);
+
+    $meeting->attachAudited('institutions', $external->id);
+
+    expect($task->fresh()->completed_at)->toBeNull()
+        ->and($task->fresh()->users->modelKeys())->toContain($rep->id)
+        ->and($gap->fresh()->completed_at)->not->toBeNull()
+        ->and($request->fresh()->meeting_id)->toBe($meeting->id)
+        ->and($request->fresh()->isOpen())->toBeFalse()
+        ->and($meeting->fresh()->toSearchableArray()['institution_ids'])->toContain($external->id);
+
+    $meeting->detachAudited('institutions', $external->id);
+
+    expect($task->fresh()->completed_at)->not->toBeNull()
+        ->and($task->fresh()->users->modelKeys())->not->toContain($rep->id)
+        ->and($request->fresh()->isOpen())->toBeTrue()
+        ->and($external->tasks()->where('action_type', ActionType::PeriodicityGap)->whereNull('completed_at')->exists())->toBeTrue()
+        ->and($meeting->fresh()->toSearchableArray()['institution_ids'])->not->toContain($external->id);
+});
+
+test('a date change resolves the new activity window and releases the old one', function (): void {
+    $institution = Institution::factory()->for(Tenant::query()->firstOrFail())->create();
+    $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => today()->subWeek()->setTime(10, 0)]);
+    $previous = InstitutionActivityRequest::factory()->for($institution)->create([
+        'period_start' => today()->subDays(10), 'period_end' => today()->subDays(5),
+    ]);
+    $next = InstitutionActivityRequest::factory()->for($institution)->create([
+        'period_start' => today()->subDays(3), 'period_end' => today(),
+    ]);
+    event(new MeetingFullyCreated($meeting));
+    expect($previous->fresh()->isOpen())->toBeFalse()
+        ->and($next->fresh()->isOpen())->toBeTrue();
+
+    $meeting->update(['start_time' => today()->subDay()->setTime(10, 0)]);
+
+    expect($previous->fresh()->isOpen())->toBeTrue()
+        ->and($previous->fresh()->meeting_id)->toBeNull()
+        ->and($next->fresh()->isOpen())->toBeFalse()
+        ->and($next->fresh()->meeting_id)->toBe($meeting->id);
+});
+
+test('moving a meeting into a staffed term does not recreate its cancelled agenda task', function (): void {
+    [$meeting, $task] = $this->createMeetingWithCreationTask();
+    $task->update(['completed_at' => now(), 'cancelled_at' => now()]);
+    $representative = $task->users->sole();
+    $task->users()->detach();
+
+    $meeting->update(['start_time' => now()->addDay()]);
+    expect(ResolveTaskAssignees::forMeeting($meeting)->pluck('id')->all())->toBe([$representative->id])
+        ->and($meeting->tasks()->sole()->id)->toBe($task->id)
+        ->and($task->fresh()->cancelled_at)->not->toBeNull();
+});
+
+test('a representative term creates recent missing agenda work and refreshes it when the term ends', function (): void {
+    $institution = Institution::factory()->for(Tenant::query()->firstOrFail())->create();
+    $duty = Duty::factory()->for($institution)->create();
+    grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+    $rep = User::factory()->create();
+    $recent = Meeting::factory()->hasAttached($institution)->create(['start_time' => now()->subDays(10)]);
+    $old = Meeting::factory()->hasAttached($institution)->create(['start_time' => now()->subYear()]);
+    foreach ([$recent, $old] as $meeting) {
+        event(new MeetingFullyCreated($meeting));
+        expect($meeting->tasks()->exists())->toBeFalse();
+    }
+
+    $assignments = app(DutyAssignmentService::class);
+    $term = $assignments->startTerm($duty, $rep->id, null, ['start_date' => today()->subYears(2)]);
+
+    $task = $recent->tasks()->sole();
+    expect($task->users->modelKeys())->toBe([$rep->id])
+        ->and($old->tasks()->exists())->toBeFalse();
+
+    DB::transaction(fn () => $assignments->endTerms(Dutiable::query()->whereKey($term->id), today()->subWeeks(2)));
+    $term->refresh();
+    expect($task->users()->exists())->toBeFalse();
+
+    $term->update(['end_date' => $recent->start_time->toDateString()]);
+    expect($task->fresh()->users->modelKeys())->toBe([$rep->id]);
+});
+
+test('a term entered 110 days late refreshes an existing open agenda task', function (): void {
+    $institution = Institution::factory()->for(Tenant::query()->firstOrFail())->create();
+    $duty = Duty::factory()->for($institution)->create();
+    grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+    $rep = User::factory()->create();
+    $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => now()->subDays(110)]);
+    $task = $meeting->tasks()->save(Task::factory()->make(['action_type' => ActionType::AgendaCreation, 'completed_at' => null]));
+
+    app(DutyAssignmentService::class)->startTerm($duty, $rep->id, null, ['start_date' => today()->subDays(120)]);
+
+    expect($task->fresh()->users->modelKeys())->toBe([$rep->id])
+        ->and($meeting->tasks()->sole()->id)->toBe($task->id);
+});
+
+test('adding a complete item refreshes a finished agenda task silently', function (): void {
+    [$meeting, $task] = $this->createMeetingWithCompletionTask(1);
+    $meeting->agendaItems->sole()->update(['type' => AgendaItemType::Informational]);
+    $completedAt = $task->fresh()->completed_at;
+    expect($completedAt)->not->toBeNull();
+
+    $this->travel(1)->hours();
+    Notification::fake();
+    AgendaItem::factory()->deferred()->for($meeting)->create();
+
+    $task->refresh();
+    expect($task->completed_at->eq($completedAt))->toBeTrue()
+        ->and($task->getProgress())->toBe(['current' => 2, 'total' => 2, 'percentage' => 100])
+        ->and($meeting->tasks()->where('action_type', ActionType::AgendaCompletion)->sole()->id)->toBe($task->id);
+    Notification::assertNothingSent();
+});
+
+test('repopulation keeps a completed agenda task and gives a missing one seven days', function (): void {
+    [$complete, $completedTask] = $this->createMeetingWithCompletionTask(1);
+    $complete->agendaItems->sole()->update(['type' => AgendaItemType::Informational]);
+    expect($completedTask->fresh()->completed_at)->not->toBeNull();
+
+    [$incomplete, $missingTask] = $this->createMeetingWithCompletionTask(1);
+    $missingTask->delete();
+    Notification::fake();
+
+    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true, '--force' => true])->assertSuccessful();
+
+    expect($complete->tasks()->where('action_type', ActionType::AgendaCompletion)->sole()->id)->toBe($completedTask->id)
+        ->and($incomplete->tasks()->where('action_type', ActionType::AgendaCompletion)->sole()->due_date->toDateString())
+        ->toBe($incomplete->start_time->addDays(7)->toDateString());
+    Notification::assertNothingSent();
+});
+
+test('removing the last agenda item replaces open completion work with creation work', function (): void {
+    [$meeting, $task] = $this->createMeetingWithCompletionTask(1);
+    $meeting->agendaItems->sole()->delete();
+
+    expect($task->fresh())->toBeNull()
+        ->and($meeting->tasks()->whereNull('completed_at')->sole()->action_type)->toBe(ActionType::AgendaCreation);
 });
 
 describe('MeetingTaskSubscriber', function (): void {

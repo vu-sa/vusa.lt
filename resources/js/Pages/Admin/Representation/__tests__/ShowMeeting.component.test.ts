@@ -4,6 +4,7 @@ import { router, WhenVisible } from '@inertiajs/vue3';
 import * as i18n from 'laravel-vue-i18n';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
+import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import ShowMeeting from '@/Pages/Admin/Representation/ShowMeeting.vue';
 import { commonStubs } from '@/tests/stubs';
 import { ActionType, AgendaItemType, MeetingKind, MeetingType } from '@/Types/enums';
@@ -80,7 +81,6 @@ const makeRepresentative = (overrides: Partial<Representative> = {}): Representa
   name: 'Jonas Jonaitis',
   email: 'jonas@example.com',
   phone: null,
-  facebook_url: null,
   pronouns: null,
   show_pronouns: false,
   profile_photo_path: null,
@@ -560,7 +560,7 @@ describe('ShowMeeting.vue', () => {
   it('places representatives before the borderless visibility text', () => {
     const wrapper = createWrapper({
       representatives: [
-        { id: 'u1', name: 'Jonas Jonaitis', email: null, phone: null, facebook_url: null, pronouns: null, show_pronouns: false, profile_photo_path: null, profile_photo_focal_point: null },
+        { id: 'u1', name: 'Jonas Jonaitis', email: null, phone: null, pronouns: null, show_pronouns: false, profile_photo_path: null, profile_photo_focal_point: null },
       ],
     });
     const keys = wrapper.findAll('[data-fact]').map(node => node.attributes('data-fact'));
@@ -749,4 +749,25 @@ it.each([true, false])('opens the meeting edit sheet from action=edit only for e
   expect(new URLSearchParams(window.location.search).get('tab')).toBe('agenda');
   wrapper.unmount();
   window.history.replaceState({}, '', '/');
+});
+
+it('ignores duplicate meeting delete confirms while a delete request is in flight', () => {
+  vi.clearAllMocks();
+  const wrapper = createWrapper({
+    abilities: { update: true, delete: true, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false },
+  });
+
+  const dialog = wrapper.findAllComponents(ConfirmDialog).find(component => component.props('title') === 'Šalinti posėdį?');
+  expect(dialog).toBeDefined();
+
+  dialog!.vm.$emit('confirm');
+  dialog!.vm.$emit('confirm');
+  expect(router.delete).toHaveBeenCalledTimes(1);
+
+  const options = vi.mocked(router.delete).mock.calls[0]?.[1] as { onFinish?: () => void } | undefined;
+  options?.onFinish?.();
+
+  dialog!.vm.$emit('confirm');
+  expect(router.delete).toHaveBeenCalledTimes(2);
+  wrapper.unmount();
 });

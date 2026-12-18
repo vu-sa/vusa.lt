@@ -337,7 +337,6 @@ import { useDutyUserWizard, type DutyAssignmentQuota } from '@/Composables/useDu
 import { SHELL_FORM_BAR_ID, useShellFocus } from '@/Composables/useShellFocus';
 import { Button } from '@/Components/ui/button';
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
-
 // Step components
 import Step1InstitutionSelect from '@/Components/DutyUserWizard/Step1InstitutionSelect.vue';
 import Step2DutySelect from '@/Components/DutyUserWizard/Step2DutySelect.vue';

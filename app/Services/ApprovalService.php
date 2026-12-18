@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Actions\EnsureReservationCapacity;
 use App\Contracts\Approvable;
 use App\Enums\ApprovalDecision;
 use App\Events\ApprovalDecisionMade;
@@ -9,11 +10,15 @@ use App\Events\ApprovalFlowCompleted;
 use App\Events\ApprovalRequested;
 use App\Models\Approval;
 use App\Models\Pivots\ReservationResource;
+use App\Models\Reservation;
+use App\Models\Resource;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * @phpstan-type ApprovableModel = \Illuminate\Database\Eloquent\Model&\App\Contracts\Approvable
@@ -51,6 +56,8 @@ class ApprovalService
                 $locked = ReservationResource::query()->lockForUpdate()->findOrFail($approvable->getKey());
                 $approvable->setRawAttributes($locked->getAttributes(), true);
                 $approvable->unsetRelations();
+
+                Reservation::query()->lockForUpdate()->findOrFail($locked->reservation_id);
             }
 
             $step ??= $approvable->currentApprovalStep();
@@ -158,10 +165,7 @@ class ApprovalService
     public function backtrack(ReservationResource $reservationResource, User $user, ?string $notes = null): Approval
     {
         return DB::transaction(function () use ($reservationResource, $user, $notes): Approval {
-            $lockedResource = ReservationResource::query()
-                ->with(['resource.tenant', 'reservation.users'])
-                ->lockForUpdate()
-                ->findOrFail($reservationResource->getKey());
+            $lockedResource = $this->lockBacktrackItems(collect([$reservationResource]))->sole();
 
             if (! $lockedResource->canBeApprovedBy($user, null, ApprovalDecision::Approved)) {
                 throw new AuthorizationException(__('reservations.messages.backtrack_forbidden'));
@@ -172,6 +176,8 @@ class ApprovalService
             if ($targetState === null) {
                 throw new \InvalidArgumentException(__('reservations.messages.backtrack_invalid_state'));
             }
+
+            $this->ensureBacktrackCapacity($lockedResource, $targetState::getMorphClass());
 
             $approval = $lockedResource->approvals()
                 ->approved()
@@ -207,18 +213,12 @@ class ApprovalService
     public function bulkBacktrack(Collection $reservationResources, User $user, ?string $notes = null): array
     {
         return DB::transaction(function () use ($reservationResources, $user, $notes): array {
-            $lockedResources = $reservationResources->map(function (ReservationResource $reservationResource) use ($user): ReservationResource {
-                $lockedResource = ReservationResource::query()
-                    ->with(['resource.tenant', 'reservation.users'])
-                    ->lockForUpdate()
-                    ->findOrFail($reservationResource->getKey());
-
+            $lockedResources = $this->lockBacktrackItems($reservationResources);
+            foreach ($lockedResources as $lockedResource) {
                 if (! $lockedResource->canBeApprovedBy($user, null, ApprovalDecision::Approved)) {
                     throw new AuthorizationException(__('reservations.messages.backtrack_forbidden'));
                 }
-
-                return $lockedResource;
-            });
+            }
 
             $approvals = collect();
             $errors = [];
@@ -233,6 +233,47 @@ class ApprovalService
 
             return ['approvals' => $approvals, 'errors' => $errors];
         });
+    }
+
+    /** @param Collection<int, ReservationResource> $items */
+    private function lockBacktrackItems(Collection $items): Collection
+    {
+        $pivots = ReservationResource::query()->whereKey($items->map->getKey()->all())
+            ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+
+        // Item edits also lock pivots before locking the resource rows.
+        Resource::query()->whereKey($pivots->pluck('resource_id')->all())
+            ->orderBy('id')->lockForUpdate()->get();
+
+        Reservation::query()->whereKey($pivots->pluck('reservation_id')->all())
+            ->orderBy('id')->lockForUpdate()->get();
+
+        $pivots->load(['resource.tenant', 'reservation.users']);
+
+        return $items->map(fn (ReservationResource $item): ReservationResource => $pivots->get($item->id)
+            ?? throw (new ModelNotFoundException)->setModel(ReservationResource::class, [$item->id]));
+    }
+
+    private function ensureBacktrackCapacity(ReservationResource $item, string $targetState): void
+    {
+        if (in_array($item->state->getValue(), ReservationResource::CAPACITY_STATES, true) ||
+            ! in_array($targetState, ReservationResource::CAPACITY_STATES, true)) {
+            return;
+        }
+
+        $period = $item->bookingPeriod($item->reservation);
+        try {
+            EnsureReservationCapacity::execute(
+                [['id' => $item->resource_id, 'quantity' => $item->quantity]],
+                $period->start,
+                $period->end,
+                $item->id,
+            );
+        } catch (ValidationException $exception) {
+            throw new \InvalidArgumentException(__('reservations.messages.backtrack_capacity', [
+                'resource' => $item->resource->name ?? $item->resource_id,
+            ]), previous: $exception);
+        }
     }
 
     /**

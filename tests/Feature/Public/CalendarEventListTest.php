@@ -73,7 +73,7 @@ test('calendar search preserves publication language date tenant type and trash 
     foreach ([
         ['is_draft' => true],
         ['is_international' => false],
-        ['date' => now()->subDay()],
+        ['date' => now()->subDay(), 'end_date' => null],
         ['tenant_id' => Tenant::query()->whereKeyNot($tenant->id)->firstOrFail()->id],
         ['event_type_id' => EventType::factory()->create()->id],
         ['deleted_at' => now()],

@@ -72,8 +72,7 @@ cap actually apply, and it stops every listing re-hardcoding its own default. Ov
 ## A route segment used in a query needs an allowlist
 `roles/{role}/attach/{model}/permissions` took `{model}` straight into a `LIKE`, so `%` matched
 every permission and the sync diff detached the role's entire permission set. Constrain
-free route segments against something real — `SyncRolePermissionGroupRequest` checks the value
-against the resource prefixes that actually exist in the `permissions` table.
+free route segments against something real.
 
 ## Render Inertia pages with `Inertia::render()` at the return
 Wayfinder types a page's props by reading the `Inertia::render()` call statically; a helper that

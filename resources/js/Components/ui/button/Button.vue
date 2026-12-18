@@ -16,8 +16,7 @@ import { Primitive } from 'reka-ui';
 
 import { cn } from '@/Utils/Shadcn/utils';
 
-import type { ButtonVariants } from '.';
-import { buttonVariants } from '.';
+import { buttonVariants, type ButtonVariants } from './variants';
 
 interface Props extends PrimitiveProps {
   variant?: ButtonVariants['variant'];

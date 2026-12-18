@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Visak\GetTenantMeetingStatistics;
 use App\Enums\AgendaItemType;
 use App\Enums\InstitutionScope;
 use App\Enums\MeetingType;
@@ -16,6 +17,7 @@ use App\Models\User;
 use App\Models\Vote;
 use App\Services\AdminNavigation\AdminNavigationCatalog;
 use App\Settings\AtstovavimasSettings;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\Fluent\AssertableJson as JsonAssert;
@@ -74,6 +76,16 @@ function visakStatisticsData(User $actor, string $group, array $query = []): Jso
 
     return JsonAssert::fromArray($response->json('data'));
 }
+
+test('an empty period without visible institutions returns every chart outcome bucket', function (): void {
+    $from = CarbonImmutable::parse('2000-01-01', 'Europe/Vilnius');
+    $result = GetTenantMeetingStatistics::execute(User::factory()->create(), [], $from, $from->addMonth());
+
+    expect($result['totals']['meetings_count'])->toBe(0)
+        ->and($result['outcomes']['totals'])->toBe([
+            'aligned' => 0, 'misaligned' => 0, 'mixed' => 0, 'neutral' => 0, 'unknown' => 0, 'discussed' => 0, 'deferred' => 0,
+        ]);
+});
 
 test('statistics sends filter options without preloading chart data', function (): void {
     $older = Cadence::factory()->forYear(2025)->create();

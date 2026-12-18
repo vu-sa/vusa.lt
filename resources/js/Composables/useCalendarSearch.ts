@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import type { SearchMatchDocument } from '@/Search/core/matches';
 import { FilterUtils, quoteFilterValue } from '@/Search/core/services/FilterUtils';
 import { listingDateSort, useListingSearch, type FacetOption, type ListingSearchSort } from '@/Search/public/composables/useListingSearch';
+import { parseDate, todayIso } from '@/Utils/dateTime';
 
 export type { FacetOption };
 
@@ -40,6 +41,11 @@ export interface UseCalendarSearchOptions {
 export type CalendarSearchTab = 'upcoming' | 'past' | 'all';
 export type CalendarSearchSort = ListingSearchSort;
 
+export function startOfTodayVilniusUnix(now: Date = new Date()): number {
+  const start = parseDate(todayIso(now));
+  return Math.floor((start ? start.getTime() : now.getTime()) / 1000);
+}
+
 export function useCalendarSearch(options: UseCalendarSearchOptions = {}) {
   const perPage = options.perPage ?? 18;
 
@@ -55,14 +61,15 @@ export function useCalendarSearch(options: UseCalendarSearchOptions = {}) {
 
   const buildFilterConditions = (locale: string, excludeField?: string): string[] => {
     const conditions: string[] = [];
-    const now = Math.floor(Date.now() / 1000);
+    const startOfToday = startOfTodayVilniusUnix();
 
     // Tab date condition
     if (tab.value === 'upcoming') {
-      conditions.push(`date:>=${now}`);
+      conditions.push(`(date:>=${startOfToday} || end_date:>=${startOfToday})`);
     }
     else if (tab.value === 'past') {
-      conditions.push(`date:<${now}`);
+      // Typesense cannot express `end_date IS NULL || end_date < T` without a dedicated effective_end_date field.
+      conditions.push(`date:<${startOfToday}`);
     }
 
     // Locale condition for international events

@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
+use App\Enums\FormOptionSource;
 use App\Enums\ResponsibilityPurpose;
 use App\Models\Form;
 use App\Models\FormField;
 use App\Models\Institution;
 use App\Models\Registration;
-use App\Models\Tenant;
 use App\Models\User;
 use App\Settings\FormSettings;
 use Illuminate\Database\Eloquent\Builder;
@@ -66,7 +66,7 @@ class FormRegistrationVisibilityService
 
         abort_if($tenantIds->isEmpty(), 403, 'No member registration tenants to show.');
 
-        $tenantField = $this->modelOptionsField($form, Tenant::class);
+        $tenantField = $this->modelOptionsField($form, FormOptionSource::Tenant);
 
         return $this->scopeByFieldValues($query, $tenantField, $tenantIds);
     }
@@ -87,17 +87,14 @@ class FormRegistrationVisibilityService
 
         abort_if($institutionIds->isEmpty(), 403, 'No student representative registrations to show.');
 
-        $institutionField = $this->modelOptionsField($form, Institution::class);
+        $institutionField = $this->modelOptionsField($form, FormOptionSource::Institution);
 
         return $this->scopeByFieldValues($query, $institutionField, $institutionIds);
     }
 
-    private function modelOptionsField(Form $form, string $modelClass): FormField
+    private function modelOptionsField(Form $form, FormOptionSource $source): FormField
     {
-        $field = $form->formFields()
-            ->where('use_model_options', true)
-            ->where('options_model', $modelClass)
-            ->first();
+        $field = $form->optionSourceField($source);
 
         abort_if($field === null, 403, 'The shared registration form is missing its tenant scope field.');
 

@@ -2,12 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\CanonicalRedirect;
 use App\Support\LocalizedRouteSlugs;
 use Closure;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Uri;
-use Inertia\Inertia;
 
 class SetLocale
 {
@@ -138,10 +136,7 @@ class SetLocale
         $segments = $request->segments();
         array_unshift($segments, app()->getLocale());
 
-        $url = Uri::of($request->getSchemeAndHttpHost().'/'.implode('/', $segments))
-            ->withQuery(Arr::except($request->query(), ['lang']));
-
-        return $this->redirectTo($request, (string) $url);
+        return CanonicalRedirect::to($request, $request->getSchemeAndHttpHost().'/'.implode('/', $segments));
     }
 
     /**
@@ -153,10 +148,6 @@ class SetLocale
      */
     protected function redirectTo($request, string $url)
     {
-        if ($request->header('X-Inertia')) {
-            return Inertia::location($url);
-        }
-
-        return redirect()->to($url, 301);
+        return CanonicalRedirect::respond($request, $url);
     }
 }

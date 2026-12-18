@@ -6,6 +6,7 @@ use App\Enums\MeetingType;
 use App\Events\MeetingFullyCreated;
 use App\Models\Institution;
 use App\Models\Meeting;
+use App\Models\User;
 use App\Services\CheckInService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,7 @@ class RecordMeeting
 {
     public function __construct(private readonly CheckInService $checkIns) {}
 
-    public function execute(Institution $institution, Carbon $startTime, ?MeetingType $type = null): Meeting
+    public function execute(Institution $institution, Carbon $startTime, ?MeetingType $type = null, ?User $recordedBy = null): Meeting
     {
         $meeting = DB::transaction(function () use ($institution, $startTime, $type): Meeting {
             $meeting = Meeting::create([
@@ -32,7 +33,7 @@ class RecordMeeting
             return $meeting;
         });
 
-        event(new MeetingFullyCreated($meeting));
+        event(new MeetingFullyCreated($meeting, $recordedBy));
 
         return $meeting;
     }

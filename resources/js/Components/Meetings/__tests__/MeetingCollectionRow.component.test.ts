@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils';
+import { transChoice } from 'laravel-vue-i18n';
 import { describe, expect, it, vi } from 'vitest';
 
 import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
@@ -6,6 +7,7 @@ import { commonStubs } from '@/tests/stubs';
 import type { MeetingSearchResult } from '@/Search/core/types';
 
 import MeetingCollectionRow from '../MeetingCollectionRow.vue';
+import MeetingOutcome from '../MeetingOutcome.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -99,6 +101,13 @@ describe('MeetingCollectionRow', () => {
     expect(wrapper.find('[data-slot="meeting-outcome"]').exists()).toBe(false);
   });
 
+  it('shows mixed outcome counts using the agenda status label', () => {
+    const wrapper = mountRow({ meeting: meeting({ outcome_mixed: 2, vote_alignment_status: 'mixed' }) });
+
+    expect(wrapper.get('[data-slot="meeting-outcome-counts"]').text()).toContain('2 Skirtingi rezultatai');
+    expect(wrapper.find('[data-slot="status-badge"]').exists()).toBe(false);
+  });
+
   it('folds the vote split into one tag and adds only what the tag cannot say', () => {
     const wrapper = mountRow({ meeting: meeting({ outcome_aligned: 3, outcome_misaligned: 1, outcome_discussed: 2, vote_alignment_status: 'mixed', agenda_items_count: 6 }) });
 
@@ -109,5 +118,35 @@ describe('MeetingCollectionRow', () => {
     const counts = wrapper.get('[data-slot="meeting-outcome-counts"]').text();
     expect(counts).toContain('meetings.outcome.discussed');
     expect(counts).not.toContain('meetings.outcome.aligned');
+  });
+});
+
+describe('MeetingOutcome', () => {
+  it('does not lead with the decision count when the comparison tag is visible', () => {
+    const wrapper = mount(MeetingOutcome, { props: {
+      outcome: { outcome_aligned: 3, outcome_neutral: 1, vote_alignment_status: 'all_match' },
+    } });
+
+    expect(wrapper.find('[data-slot="status-badge"]').exists()).toBe(true);
+    expect(wrapper.findAll('[data-slot="meeting-outcome-counts"] li')).toHaveLength(1);
+  });
+
+  it('includes mixed outcomes in the decision lead', () => {
+    const wrapper = mount(MeetingOutcome, { props: {
+      outcome: { outcome_mixed: 2, outcome_positive: 1, vote_alignment_status: 'neutral' },
+    } });
+
+    expect(wrapper.get('[data-slot="meeting-outcome-counts"] li:first-child').text())
+      .toBe(`3 ${transChoice('meetings.outcome.votes', 3)}`);
+  });
+
+  it('uses the comparison in votes mode when some outcomes were compared', () => {
+    const wrapper = mount(MeetingOutcome, { props: {
+      show: 'votes',
+      outcome: { outcome_aligned: 3, outcome_misaligned: 1, outcome_mixed: 1, vote_alignment_status: 'mixed' },
+    } });
+
+    expect(wrapper.get('[data-slot="status-badge"]').text())
+      .toBe(transChoice('meetings.outcome.matched_of', 4, { matched: '3', total: '4' }));
   });
 });

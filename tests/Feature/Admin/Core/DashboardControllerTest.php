@@ -2,11 +2,13 @@
 
 use App\Actions\Media\AddImageMedia;
 use App\Enums\ResponsibilityPurpose;
+use App\Models\Cadence;
 use App\Models\Calendar;
 use App\Models\Duty;
 use App\Models\Form;
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
+use App\Models\InstitutionSecretary;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\News;
@@ -501,6 +503,17 @@ describe('institutions needing attention', function (): void {
                     })
                 )
             );
+    });
+
+    test('includes a current secretary without a duty in the institution', function (): void {
+        $this->travelTo('2025-11-15');
+        [, $institution] = institutionForUserWithMeeting('2025-10-01 10:00:00');
+        $cadence = Cadence::factory()->for($institution)->create(['start_date' => '2025-09-01', 'end_date' => '2026-06-30']);
+        InstitutionSecretary::create(['institution_id' => $institution->id, 'cadence_id' => $cadence->id, 'user_id' => $this->user->id]);
+
+        asUserWithInertia($this->user)->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page->loadDeferredProps('secondary', fn (Assert $page) => $page
+                ->where('institutionsNeedingAttention', fn ($institutions) => collect($institutions)->contains('id', $institution->id))));
     });
 
     test('does not flag an institution whose gap is made up of vacation days', function (): void {

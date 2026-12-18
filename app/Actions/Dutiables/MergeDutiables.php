@@ -4,7 +4,9 @@ namespace App\Actions\Dutiables;
 
 use App\Actions\CollapseOverlappingDutiables;
 use App\Models\Pivots\Dutiable;
+use App\Services\Duties\DutyAssignmentService;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Folds several stints of one holder on one duty into a single row.
@@ -57,6 +59,7 @@ class MergeDutiables
 
         /** @var Dutiable $survivor */
         $survivor = $sorted->first();
+        self::refuseToSwallowOtherStints($sorted, $survivor);
 
         foreach ($sorted->skip(1) as $loser) {
             CollapseOverlappingDutiables::foldInto($survivor, $loser);
@@ -66,5 +69,34 @@ class MergeDutiables
         }
 
         return $survivor;
+    }
+
+    /**
+     * The merged row also covers the gaps between its stints, so none may hold a stint left out of
+     * the merge. An overlap with a merged row itself is an older conflict this does not make worse.
+     *
+     * @param  Collection<int, Dutiable>  $sorted  by start date
+     */
+    private static function refuseToSwallowOtherStints(Collection $sorted, Dutiable $survivor): void
+    {
+        $coveredUntil = $survivor->end_date;
+
+        foreach ($sorted->skip(1) as $row) {
+            if ($coveredUntil === null) {
+                return;
+            }
+
+            $gapStart = $coveredUntil->copy()->addDay()->toDateString();
+            $gapEnd = $row->start_date->copy()->subDay()->toDateString();
+
+            if ($gapStart <= $gapEnd && app(DutyAssignmentService::class)
+                ->manualTerms($survivor->duty_id, $survivor->dutiable_id, $survivor->tenant_id)
+                ->whereKeyNot($sorted->modelKeys())
+                ->overlapping($gapStart, $gapEnd)->lockForUpdate()->first(['id']) !== null) {
+                throw ValidationException::withMessages(['row_ids' => __('dutiables.timeline.actions.merge_swallows')]);
+            }
+
+            $coveredUntil = $row->end_date === null || $row->end_date->gt($coveredUntil) ? $row->end_date : $coveredUntil;
+        }
     }
 }

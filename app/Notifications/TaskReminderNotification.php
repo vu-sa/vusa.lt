@@ -22,11 +22,17 @@ class TaskReminderNotification extends BaseNotification
 
     public function title(object $notifiable): string
     {
-        return __('notifications.task_reminder_title', ['task' => $this->task->name]);
+        $key = $this->daysLeft < 0 ? 'notifications.task_reminder_deadline_title' : 'notifications.task_reminder_title';
+
+        return __($key, ['task' => $this->task->name]);
     }
 
     public function body(object $notifiable): string
     {
+        if ($this->daysLeft <= 0) {
+            return __('notifications.task_reminder_deadline', ['date' => $this->task->due_date->toDateString()]);
+        }
+
         return __('notifications.task_reminder_body', [
             'days' => $this->daysLeft,
         ]);

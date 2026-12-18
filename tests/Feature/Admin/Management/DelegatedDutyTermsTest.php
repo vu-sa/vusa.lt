@@ -552,3 +552,34 @@ test('one timeline save audits all departing members once on each affected duty'
             ->toEqualCanonicalizing($terms->pluck('dutiable_id')->all());
     }
 });
+
+test('a delegate sees the notes of the terms they may edit, so saving a term keeps them', function (): void {
+    $term = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->ended()->create([
+        'description' => 'Pastaba',
+        'study_program_note' => 'Programa',
+        'additional_email' => 'buves@vusa.lt',
+    ]);
+
+    asUserWithInertia($this->delegate)->get(route('duties.show', $this->duty))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('can.update', false)
+            ->where('duty.users', function ($users) use ($term): bool {
+                $pivot = collect($users)->firstWhere('pivot.id', $term->id)['pivot'];
+
+                return $pivot['description'] === 'Pastaba'
+                    && $pivot['study_program_note'] === 'Programa'
+                    && $pivot['additional_email'] === 'buves@vusa.lt';
+            }));
+});
+
+test('a deleted member does not occupy a quota seat', function (): void {
+    $deleted = makeUser($this->tenant);
+    Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($deleted)->active()->create();
+    $add = fn () => asUser($this->delegate)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [['user_id' => $this->member->id, 'action' => 'add']],
+    ]);
+
+    $add()->assertSessionHasErrors('user_changes');
+    $deleted->delete();
+    $add()->assertSessionHasNoErrors();
+});

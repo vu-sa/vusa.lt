@@ -318,6 +318,20 @@ test('new requests keep the fixed end date across delayed replies', function ():
     expect(InstitutionCheckIn::query()->sole()->end_date->toDateString())->toBe($end);
 });
 
+test('recording a meeting marks the reply answered without keeping an automatic resolution', function (): void {
+    $colleague = InstitutionActivityRequest::factory()->for($this->institution)->create();
+    $this->post($this->activityRequest->submitUrl(), ['answer' => 'met', 'meetings' => [[
+        'date' => today()->subDay()->toDateString(), 'type' => 'remote', 'time' => '09:30',
+    ]]])->assertSessionHasNoErrors();
+
+    $answered = $this->activityRequest->fresh();
+    expect($answered->answered_at)->not->toBeNull()
+        ->and($answered->meeting_id)->toBe(Meeting::query()->sole()->id)
+        ->and($answered->resolved_at)->toBeNull()
+        ->and($answered->resolution_source)->toBeNull()
+        ->and($colleague->fresh()->resolved_by_request_id)->toBe($answered->id);
+});
+
 test('multiple meetings save together and a stale repeated reply creates no duplicates', function (): void {
     $this->activityRequest->update(['campaign_type' => 'missing_meetings', 'period_end' => today()]);
     $payload = ['answer' => 'met', 'meetings' => [

@@ -23,6 +23,7 @@ use App\Settings\MeetingSettings;
 use App\Support\MorphMap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Activitylog\Models\Activity;
 use Typesense\Client;
@@ -551,7 +552,7 @@ describe('authorized access', function (): void {
                     ->has('duties', 1)
                     ->where('duties.0.id', $duty->id)
                     ->where('duties.0.current_users.0.id', $member->id)
-                    ->has('tasks', 1)
+                    ->has('tasks', 2)
                     ->has('problems', 1)
                     ->where('problems.0.id', $problem->id)
                     ->has('relatedInstitutions', 1)
@@ -561,10 +562,18 @@ describe('authorized access', function (): void {
                     ->where('duties.0.name', $dutyName)
                     ->where('duties.0.description', '')
                     ->whereType('duties.0.current_users.0.pivot.start_date', 'string')
-                    ->where('tasks.0.id', $task->id)
-                    ->where('tasks.0.users.0.profile_photo_path', null)
-                    ->whereType('tasks.0.can_update', 'boolean')
-                    ->whereType('tasks.0.taskable.name', 'string')
+                    ->where('tasks', function ($tasks) use ($task, $meeting): bool {
+                        $contractTask = collect($tasks)->firstWhere('name', 'Contract task');
+
+                        expect(collect($tasks)->firstWhere('taskable_id', $meeting->id))->not->toBeNull()
+                            ->and($contractTask)->not->toBeNull()
+                            ->and($contractTask['id'])->toBe($task->id)
+                            ->and($contractTask['users'][0]['profile_photo_path'])->toBeNull()
+                            ->and($contractTask['can_update'])->toBeBool()
+                            ->and($contractTask['taskable']['name'])->toBeString();
+
+                        return true;
+                    })
                     ->where('problems.0.responsible_user', null)
                     ->whereType('problems.0.status', 'string')
                     ->where('relatedInstitutions.0.kind', 'related')
@@ -753,18 +762,23 @@ describe('authorized access', function (): void {
     });
 
     test('the page and the wizard create the same institution', function (string $routeName, int $status): void {
+        Storage::fake('spatieMediaLibrary');
+        $image = stageImage($this->admin, 'institution.jpg');
+        $logo = stageImage($this->admin, 'logo.png');
         $type = InstitutionType::factory()->create();
 
         asUser($this->admin)->postJson(route($routeName), [
             'name' => ['lt' => 'Bendra institucija', 'en' => 'Shared institution'],
             'tenant_id' => $this->tenant->id,
             'types' => [$type->id],
-            'image_media' => null,
-            'logo_media' => null,
+            'image_media' => ['id' => $image->id],
+            'logo_media' => ['id' => $logo->id],
         ])->assertStatus($status);
 
         $created = Institution::where('name->lt', 'Bendra institucija')->sole();
         expect($created->types()->pluck('institution_types.id')->all())->toBe([$type->id])
+            ->and($created->getFirstMedia('image')?->id)->toBe($image->id)
+            ->and($created->getFirstMedia('logo')?->id)->toBe($logo->id)
             ->and(Activity::query()->whereMorphedTo('subject', $created)->where('event', 'relation_updated')->where('properties->relation', 'types')->exists())->toBeTrue();
     })->with([
         'page' => ['institutions.store', 302],

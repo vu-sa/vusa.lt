@@ -16,7 +16,7 @@ import InstitutionUnitChart from '@/Features/Admin/VisakStatistics/InstitutionUn
 import LollipopRateChart from '@/Features/Admin/VisakStatistics/LollipopRateChart.vue';
 import SegmentedBarChart from '@/Features/Admin/VisakStatistics/SegmentedBarChart.vue';
 import StatisticsFilterBar from '@/Features/Admin/VisakStatistics/StatisticsFilterBar.vue';
-import StatisticsPanel from '@/Features/Admin/VisakStatistics/StatisticsPanel.vue';
+import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
 import StatisticsLoadState from '@/Features/Admin/VisakStatistics/StatisticsLoadState.vue';
 import TenantTypeGrid from '@/Features/Admin/VisakStatistics/TenantTypeGrid.vue';
 import type { StatisticsCell, StatisticsInstitution, StatisticsCoverage, StatisticsMeetings, StatisticsOverview, StatisticsTenant } from '@/Features/Admin/VisakStatistics/types';
@@ -120,9 +120,9 @@ const statistics: StatisticsCoverage & StatisticsMeetings = {
     { tenant_id: 1, shortname: 'VU SA IF', in_person: 3, remote: 2, email: 2, unset: 0, total: 7 },
   ],
   outcomes: {
-    totals: { aligned: 10, misaligned: 1, unknown: 2, discussed: 5, deferred: 1 },
-    by_tenant: [{ tenant_id: 1, shortname: 'VU SA IF', aligned: 10, misaligned: 1, unknown: 2, discussed: 5, deferred: 1 }],
-    by_type: [{ type_id: 11, title: 'Taryba', aligned: 10, misaligned: 1, unknown: 2, discussed: 5, deferred: 1 }],
+    totals: { aligned: 10, misaligned: 1, mixed: 0, neutral: 0, unknown: 2, discussed: 5, deferred: 1 },
+    by_tenant: [{ tenant_id: 1, shortname: 'VU SA IF', aligned: 10, misaligned: 1, mixed: 0, neutral: 0, unknown: 2, discussed: 5, deferred: 1 }],
+    by_type: [{ type_id: 11, title: 'Taryba', aligned: 10, misaligned: 1, mixed: 0, neutral: 0, unknown: 2, discussed: 5, deferred: 1 }],
   },
   timeliness: {
     totals: { within_week: 5, late: 2, total: 7 },

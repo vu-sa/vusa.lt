@@ -402,7 +402,7 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
     protected static function booted(): void
     {
         static::saved(function (User $user): void {
-            if ($user->wasChanged(['name', 'profile_photo_path', 'profile_photo_focal_point'])) {
+            if ($user->wasChanged(['name', 'email', 'profile_photo_path', 'profile_photo_focal_point'])) {
                 app(ContactSearchIndexSynchronizer::class)->userChanged($user);
             }
         });

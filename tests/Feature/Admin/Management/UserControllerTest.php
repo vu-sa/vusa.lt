@@ -746,14 +746,20 @@ test('user details batch task permissions for a padalinys coordinator', function
         }
     };
     $fetch = fn () => asUserWithInertia($coordinator)->getJson(route('users.show', $user))->assertOk();
+    $fetchTasks = fn () => asUserWithInertia($coordinator)->getJson(route('users.show', $user), [
+        'X-Inertia-Partial-Component' => 'Admin/People/ShowUser',
+        'X-Inertia-Partial-Data' => 'tasks',
+    ])->assertOk();
 
-    $measure = function (int $expectedTasks) use ($fetch): int {
-        $fetch();
+    $measure = function (int $expectedTasks) use ($fetch, $fetchTasks): int {
+        $fetch()->assertJsonMissingPath('props.tasks')
+            ->assertJsonPath('props.taskStats.total', $expectedTasks);
+        $fetchTasks();
         DB::flushQueryLog();
         DB::enableQueryLog();
 
         try {
-            $response = $fetch();
+            $response = $fetchTasks();
             $queries = count(DB::getQueryLog());
         } finally {
             DB::disableQueryLog();
@@ -761,8 +767,7 @@ test('user details batch task permissions for a padalinys coordinator', function
         }
 
         $response->assertJsonMissingPath('props.user.tasks')
-            ->assertJsonCount($expectedTasks, 'props.tasks')
-            ->assertJsonPath('props.taskStats.total', $expectedTasks);
+            ->assertJsonCount($expectedTasks, 'props.tasks');
 
         expect(collect($response->json('props.tasks'))->pluck('can_update')->unique()->all())->toBe([true]);
 

@@ -200,7 +200,7 @@ class Resource extends Model implements GuardsForceDelete, ImageMediaOwner
      */
     public function active_reservations(): BelongsToMany
     {
-        return $this->reservations()->wherePivotIn('state', ['created', 'reserved', 'lent']);
+        return $this->reservations()->wherePivotIn('state', ReservationResource::CAPACITY_STATES);
     }
 
     public function managers(): Collection
@@ -325,7 +325,7 @@ class Resource extends Model implements GuardsForceDelete, ImageMediaOwner
     /**
      * Find the lowest available capacity within a capacity timeline
      *
-     * @param  array<array-key, array{after: int}>  $capacityTimeline  Timeline from getCapacityAtDateTimeRange()
+     * @param  array<array-key, array{before: int, after: int}>  $capacityTimeline  Timeline from getCapacityAtDateTimeRange()
      * @return int The minimum available capacity across all time points
      */
     public function lowestCapacityAtDateTimeRange(array $capacityTimeline): int

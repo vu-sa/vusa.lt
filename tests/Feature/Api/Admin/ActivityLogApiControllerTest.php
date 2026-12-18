@@ -307,6 +307,13 @@ test('role history returns responsibility changes and authorizes against the rol
 });
 
 test('the meeting feed batches access checks for private agenda and vote entries', function (): void {
+    $this->meeting->update(['start_time' => now()->subMonth()]);
+    $duty = Duty::factory()->for($this->institution)->create();
+    $this->user->duties()->attach($duty, [
+        'start_date' => today()->subMonths(2),
+        'end_date' => $this->meeting->start_time->toDateString(),
+    ]);
+
     $addEntries = function (int $count): array {
         $activityIds = [];
 
@@ -321,7 +328,7 @@ test('the meeting feed batches access checks for private agenda and vote entries
 
         return $activityIds;
     };
-    $fetch = fn () => asUser($this->admin)->getJson(route('api.v1.admin.activityLog.index', [
+    $fetch = fn () => asUser($this->user)->getJson(route('api.v1.admin.activityLog.index', [
         'subjectType' => 'meeting',
         'subjectId' => $this->meeting->id,
         'event' => 'updated',
@@ -336,15 +343,16 @@ test('the meeting feed batches access checks for private agenda and vote entries
 
         try {
             $response = $fetch();
-            $queries = count(DB::getQueryLog());
+            $queries = DB::getQueryLog();
         } finally {
             DB::disableQueryLog();
             DB::flushQueryLog();
         }
 
-        expect(collect($response->json('data'))->pluck('id')->all())->toContain(...$expectedIds);
+        expect(collect($response->json('data'))->pluck('id')->all())->toContain(...$expectedIds)
+            ->and(collect($queries)->filter(fn (array $query): bool => str_contains($query['query'], 'date(meetings.start_time)')))->toHaveCount(1);
 
-        return $queries;
+        return count($queries);
     };
 
     $first = $addEntries(1);

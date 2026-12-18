@@ -123,6 +123,25 @@ test('editing a user or duty refreshes their copied search data', function (): v
         ->and($userDocument['current_duty_names'])->toContain('Naujas vaidmuo');
 });
 
+test('changing only a user email refreshes the fallback address in the public institution index', function (): void {
+    $institution = Institution::factory()->create(['is_active' => true]);
+    $duty = Duty::factory()->for($institution)->create(['email' => null]);
+    $user = User::factory()->create(['email' => 'old-address@example.com']);
+    $assignment = Dutiable::factory()->forDuty($duty)->forUser($user)->create([
+        'start_date' => now()->subMonth(),
+        'end_date' => null,
+        'additional_email' => null,
+    ]);
+    app(SyncContactSearchIndexes::class)->handle(new DutiableChanged($assignment));
+
+    $user->update(['email' => 'new-address@example.com']);
+
+    $encoded = json_encode(indexedContactDocument(PublicInstitution::findOrFail($institution->id)));
+
+    expect($encoded)->toContain('new-address@example.com')
+        ->not->toContain('old-address@example.com');
+});
+
 test('moving a duty refreshes both institution documents', function (): void {
     $oldInstitution = Institution::factory()->create(['is_active' => true]);
     $newInstitution = Institution::factory()->create(['is_active' => true]);

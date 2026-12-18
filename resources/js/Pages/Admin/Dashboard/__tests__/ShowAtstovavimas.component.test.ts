@@ -11,6 +11,15 @@ import { commonStubs } from '@/tests/stubs';
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
 
+function stubTimelineBreakpoint(matches: boolean) {
+  stubGlobal('matchMedia', (query: string) => ({
+    matches: matches && query === '(min-width: 768px)',
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+}
+
 // The page orchestrates several composables and heavy Gantt/dialog children. The data
 // composables are reduced to stable refs and the heavy children are stubbed: this test is about the
 // personal overview's contract — every number is a link, the padalinys view is a link away for those
@@ -145,12 +154,15 @@ describe('the padalinys overview', () => {
 });
 
 describe('layout', () => {
-  it('has no numbers strip: attention and meetings lead, coordinators sit beside them', () => {
+  it('has no numbers strip and places the all-clear list below the timeline note on phones', async () => {
+    stubTimelineBreakpoint(false);
     wrapper = createWrapper(false, { total: 0, items: [] }, [{ id: '1', name: 'Koordinatorė' }]);
+    await nextTick();
 
     const primary = wrapper.get('[data-slot="atstovavimas-primary-section"]');
     expect(wrapper.find('[data-slot="overview-numbers"]').exists()).toBe(false);
     expect(primary.find('[data-testid="attention"]').exists()).toBe(true);
+    expect(primary.find('[data-testid="upcoming"]').exists()).toBe(true);
     expect(primary.get('aside').find('[data-testid="coordinators"]').exists()).toBe(true);
 
     const status = wrapper.get('[data-slot="overview-status-list"]');
@@ -158,13 +170,15 @@ describe('layout', () => {
     expect(timeline.element.compareDocumentPosition(status.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('shows followed institutions below the timeline', () => {
+  it('shows followed institutions below the timeline on wider screens', async () => {
+    stubTimelineBreakpoint(true);
     wrapper = createWrapper(false, {
       total: 1,
       items: [{ id: '5', name: 'VU SA', activity_status: 'healthy' }],
     });
+    await nextTick();
 
-    const timeline = wrapper.get('[data-slot="atstovavimas-timeline-phone-note"]');
+    const timeline = wrapper.get('[data-tour="visak-timeline"]');
     const followed = wrapper.get('[data-slot="followed-institutions"]');
     expect(timeline.element.compareDocumentPosition(followed.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

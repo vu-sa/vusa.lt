@@ -219,6 +219,28 @@ describe('batch update users', function (): void {
             ->and($term->study_program_id)->toBe($program->id);
     });
 
+    test('adding a current holder for the next term keeps the running term', function (): void {
+        $holder = makeUser($this->tenant);
+        $currentEnd = today()->addMonths(2);
+        $this->duty->users()->attach($holder->id, ['start_date' => today()->subYear(), 'end_date' => $currentEnd]);
+        $add = fn (string $start) => asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
+            'user_changes' => [[
+                'user_id' => $holder->id, 'action' => 'add', 'start_date' => $start, 'end_date' => today()->addYears(2)->toDateString(),
+            ]],
+        ]);
+
+        $add($currentEnd->toDateString())->assertSessionHasErrors('user_id');
+        expect($this->duty->dutiables()->where('dutiable_id', $holder->id)->count())->toBe(1);
+
+        $add($currentEnd->copy()->addDay()->toDateString())->assertSessionHasNoErrors();
+
+        $terms = $this->duty->dutiables()->where('dutiable_id', $holder->id)->orderBy('start_date')->get();
+        expect($terms)->toHaveCount(2)
+            ->and($terms[0]->start_date->toDateString())->toBe(today()->subYear()->toDateString())
+            ->and($terms[0]->end_date->toDateString())->toBe($currentEnd->toDateString())
+            ->and($terms[1]->start_date->toDateString())->toBe($currentEnd->copy()->addDay()->toDateString());
+    });
+
     test('can add multiple users in single batch', function (): void {
         $user1 = makeUser($this->tenant);
         $user2 = makeUser($this->tenant);

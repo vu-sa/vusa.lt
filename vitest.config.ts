@@ -51,13 +51,12 @@ const sfcPlugins = () => [
 ];
 
 /**
- * Do not set `isolate: false` here. It is tempting — it takes this suite from ~41s to ~9s locally,
- * because a shared jsdom + module registry replaces ~230 rebuilds of both. But 73 of the 227 test
- * files call `vi.mock()` on a module some other test file also mocks (`@inertiajs/vue3` alone in
- * 43 of them), and a shared registry binds each module to whichever factory reached it first.
- * The result is failures that move around with `--maxWorkers`, so CI and a laptop disagree about
- * which tests pass. Unlocking it means converting those files to one shared factory plus
- * per-test `vi.mocked(usePage).mockReturnValue(...)` — the convention 32 files already follow.
+ * Do not set `isolate: false` here. It is tempting — it avoids per-file jsdom and module-registry
+ * rebuilds — but many test files call `vi.mock()` on a module another test file also mocks
+ * (most often `@inertiajs/vue3`), and a shared registry binds each module to whichever factory
+ * reached it first. The result is failures that move around with `--maxWorkers`, so CI and a
+ * laptop disagree about which tests pass. Unlocking it means converting those files to one shared
+ * factory plus per-test `vi.mocked(usePage).mockReturnValue(...)`.
  */
 const jsdomProject = (name: string, include: string[], exclude?: string[]) => ({
   plugins: sfcPlugins(),

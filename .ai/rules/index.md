@@ -5,15 +5,17 @@ Before planning or editing, check every row for a glob matching the file's path 
 | Applies to | Rule file |
 | --- | --- |
 | resources/js/Components/ActionWindow/** | .ai/rules/action-window.md |
-| resources/js/Components/AdminForms/** | .ai/rules/admin-forms.md |
+| resources/js/Components/AdminForms/**, resources/js/Components/Layouts/FormPage.vue, resources/js/Components/Patterns/SheetForm.vue, resources/js/Components/Patterns/FormPanel.vue, resources/js/Pages/Admin/**, resources/js/Features/Admin/** | .ai/rules/admin-forms.md |
 | resources/js/Pages/Admin/ShowAdminHome.vue, resources/js/Components/Home/** | .ai/rules/admin-home.md |
 | app/Enums/ModelEnum.php, app/Support/MorphMap.php, app/Services/AdminNavigation/AdminNavigationCatalog.php, app/Policies/ModelPolicy.php | .ai/rules/admin-section.md |
 | app/**, tests/Feature/System/DutiableDetachConventionTest.php | .ai/rules/app.md |
 | app/Actions/GetInstitution*.php, app/Actions/{GetMeetingOverseers,ResolveMeetingNotificationAudience,ResolveMailingListMembers,ResolveTaskAssignees,ResolveTaskAudience}.php, app/Services/{MeetingRepresentative,Responsibility,CommentRecipient}Resolver.php, app/Tasks/Subscribers/**, app/Models/InstitutionSecretary.php, app/Services/CommentableMentionResolver.php, app/Console/Commands/SendMeetingReminders.php, app/Notifications/** | .ai/rules/audiences.md |
 | app/Actions/**, app/Services/**, app/Support/**, app/ValueObjects/**, app/Helpers/** | .ai/rules/backend-layout.md |
-| resources/js/Components/Brand/MediaFrame.vue | .ai/rules/base.md |
+| resources/js/Components/**/*.vue, resources/js/Pages/**/*.vue | .ai/rules/base.md |
 | app/Http/**, resources/js/**, routes/** | .ai/rules/boost/http-js-routes.md |
 | app/Http/**, routes/** | .ai/rules/boost/http-routes.md |
+| database/migrations/** | .ai/rules/boost/migrations.md |
+| app/Models/**, database/migrations/** | .ai/rules/boost/models-migrations.md |
 | app/Models/** | .ai/rules/boost/models.md |
 | tests/** | .ai/rules/boost/tests.md |
 | tests/Browser/** | .ai/rules/browser.md |
@@ -21,10 +23,10 @@ Before planning or editing, check every row for a glob matching the file's path 
 | docs/changelog/**, docs/en/changelog/** | .ai/rules/changelog.md |
 | app/Console/Commands/** | .ai/rules/commands.md |
 | config/vusa.php | .ai/rules/config.md |
-| resources/js/Components/Patterns/**, resources/js/Constants/** | .ai/rules/constants.md |
+| resources/js/Components/Patterns/**, resources/js/Constants/**, resources/js/Pages/Admin/**, resources/js/Features/Admin/** | .ai/rules/constants.md |
 | app/Http/Controllers/** | .ai/rules/controllers.md |
-| resources/css/app.css, resources/css/**/*.css | .ai/rules/css.md |
-| resources/js/Components/Tables/**, resources/js/Components/ui/data-table/** | .ai/rules/data-table.md |
+| resources/css/app.css, resources/css/**/*.css, resources/js/**/*.vue | .ai/rules/css.md |
+| resources/js/Components/Tables/**, resources/js/Components/ui/data-table/**, resources/js/Components/Collection/** | .ai/rules/data-table.md |
 | .github/workflows/deploy*.yml, app/Console/Commands/Deployment*.php, app/Console/Commands/StagingRefreshDatabase.php, deployment/** | .ai/rules/deploy.md |
 | resources/js/Components/ui/alert-dialog/**, resources/js/Components/ui/dialog/** | .ai/rules/dialog.md |
 | docs/** | .ai/rules/docs.md |
@@ -32,34 +34,34 @@ Before planning or editing, check every row for a glob matching the file's path 
 | tests/Feature/** | .ai/rules/feature.md |
 | resources/js/** | .ai/rules/frontend.md |
 | CLAUDE.md | .ai/rules/general.md |
-| resources/js/Pages/Admin/Representation/**, resources/js/Pages/Admin/Dashboard/**, resources/js/Components/Home/** | .ai/rules/home.md |
+| resources/js/Pages/Admin/Representation/**, resources/js/Pages/Admin/Dashboard/**, resources/js/Components/Home/**, resources/js/Pages/Admin/ShowAdminHome.vue, resources/js/Components/ActionWindow/** | .ai/rules/home.md |
 | resources/js/Pages/Admin/**, resources/js/Features/Admin/** | .ai/rules/js-pages-admin.md |
-| resources/js/**/*.test.ts | .ai/rules/js.md |
-| lang/** | .ai/rules/lang.md |
-| app/Actions/ResolveLearningPath.php, app/Services/RepresentativesPresenter.php, app/Services/Learning/**, app/Services/Learning*Presenter.php, app/Services/KnowledgeBasePresenter.php, app/Models/Learning*.php, app/Models/Knowledge*.php, app/Policies/Learning*.php, app/Policies/Knowledge*.php, app/Http/Controllers/Admin/Learning*.php, app/Http/Controllers/Admin/Knowledge*.php, app/Actions/SyncKnowledgeLinks.php, resources/js/Features/Admin/Knowledge/**, resources/js/Search/admin/{wikiSearch,useWikiLinkTargets}.ts, resources/js/Features/Admin/Learning/**, resources/js/Pages/Admin/Learning/**, resources/js/Pages/Admin/Knowledge/**, database/seeders/LearningPathPilotSeeder.php | .ai/rules/learning.md |
-| app/Http/Controllers/Admin/MailQueueController.php, app/Console/Commands/PruneNotificationDigests.php, resources/js/Pages/Admin/MailQueue.vue | .ai/rules/mail-queue.md |
+| resources/js/**/*.test.ts, vitest.config.ts, tests/setup.ts | .ai/rules/js.md |
+| lang/**, resources/js/**, app/Http/Controllers/** | .ai/rules/lang.md |
+| app/Actions/ResolveLearningPath.php, app/Services/RepresentativesPresenter.php, app/Services/Learning/**, app/Services/Learning*Presenter.php, app/Services/KnowledgeBasePresenter.php, app/Models/Learning*.php, app/Models/Knowledge*.php, app/Policies/Learning*.php, app/Policies/Knowledge*.php, app/Http/Controllers/Admin/Learning*.php, app/Http/Controllers/Admin/Knowledge*.php, app/Actions/SyncKnowledgeLinks.php, resources/js/Features/Admin/Knowledge/**, resources/js/Search/admin/{wikiSearch,useWikiLinkTargets}.ts, resources/js/Features/Admin/Learning/**, resources/js/Pages/Admin/Learning/**, resources/js/Pages/Admin/Knowledge/**, database/seeders/LearningPathPilotSeeder.php, app/Services/Documents/DocumentPreviewService.php, app/Support/StructureGraphs.php, resources/js/Components/StructureGraph/**, app/Http/Requests/{KnowledgeItem,LearningStep}Request.php | .ai/rules/learning.md |
+| app/Http/Controllers/Admin/MailQueueController.php, app/Console/Commands/PruneNotificationDigests.php, resources/js/Pages/Admin/MailQueue.vue, app/Http/Controllers/Api/Admin/MailQueueApiController.php, app/Actions/BuildMailQueuePage.php | .ai/rules/mail-queue.md |
 | app/Models/Meeting.php, app/Models/Vote.php, app/Models/Pivots/AgendaItem.php, app/Http/Requests/UpdateAgendaItemRequest.php, app/Http/Controllers/Admin/AgendaItemController.php, app/Enums/AgendaItemType.php, app/Services/MeetingCompletionService.php, app/Tasks/Handlers/AgendaCompletionTaskHandler.php, resources/js/Composables/useAgendaItemStyling.ts | .ai/rules/meetings-agenda.md |
-| resources/js/Pages/Admin/People/Show*.vue, app/Http/Middleware/HandleInertiaRequests.php | .ai/rules/middleware.md |
+| resources/js/Pages/Admin/**, app/Http/Controllers/Admin/**, app/Http/Middleware/HandleInertiaRequests.php | .ai/rules/middleware.md |
 | database/migrations/**, tests/Feature/Migrations/** | .ai/rules/migrations.md |
 | app/Models/**, app/Models/Tenant.php, app/Models/Calendar.php | .ai/rules/models.md |
 | app/Services/NavigationService.php, app/Http/Requests/NavigationRequest.php, app/Http/Controllers/Admin/NavigationController.php, app/Models/Navigation.php | .ai/rules/navigation.md |
 | app/Http/Controllers/SitemapController.php, app/Models/News.php | .ai/rules/news-sitemap.md |
 | app/Notifications/**, app/Mail/**, app/Enums/NotificationType.php, app/Services/Notifications/**, app/Listeners/HandleTaskCreated.php, app/Listeners/QueueNotificationForDigest.php, app/Tasks/Subscribers/**, app/Actions/Schedulable/TaskNotifier.php, app/Console/Commands/Send*.php, resources/js/Pages/Admin/ShowNotificationSettings.vue | .ai/rules/notifications.md |
-| resources/css/components/turtle-loader.css, resources/views/turtle-loader.blade.php, resources/js/admin.ts, resources/js/public.ts | .ai/rules/page-loader.md |
+| resources/css/components/turtle-loader.css, resources/views/turtle-loader.blade.php, resources/js/admin.ts, resources/js/public.ts, resources/views/app.blade.php | .ai/rules/page-loader.md |
 | app/Services/**/*Presenter.php, app/Http/Resources/**, app/Http/Controllers/**, resources/js/Pages/** | .ai/rules/payloads.md |
 | app/Support/Permissions/**, app/Services/Permissions/PermissionMatrixPresenter.php, app/Policies/**, app/Enums/ModelEnum.php, app/Actions/Permissions/**, app/Console/Commands/*Permissions.php, database/seeders/ModelPermissionSeeder.php, resources/js/Features/Admin/PermissionMatrix/** | .ai/rules/permissions.md |
-| resources/js/Components/AdminForms/**, resources/js/Components/RichContent/**, resources/js/Components/Pickers/**, resources/js/Components/Search/**, resources/js/Components/ui/single-select/**, resources/js/Pages/Admin/** | .ai/rules/pickers.md |
+| resources/js/Components/AdminForms/**, resources/js/Components/RichContent/**, resources/js/Components/Pickers/**, resources/js/Components/Search/**, resources/js/Components/ui/single-select/**, resources/js/Pages/Admin/**, resources/js/Components/ui/native-select/**, resources/js/Components/ui/date-picker/**, resources/js/Components/ui/time-picker/** | .ai/rules/pickers.md |
 | app/Providers/** | .ai/rules/providers.md |
 | app/Http/Controllers/Public/**, app/Http/Controllers/PublicController.php, app/Providers/AppServiceProvider.php | .ai/rules/public-head.md |
 | resources/js/**/Public/** | .ai/rules/public.md |
 | app/Http/Requests/** | .ai/rules/requests.md |
 | resources/js/Components/RichContent/** | .ai/rules/rich-content.md |
-| routes/api.php, routes/admin.php, routes/web.php | .ai/rules/routes.md |
+| routes/api.php, routes/admin.php, routes/web.php, bootstrap/app.php | .ai/rules/routes.md |
 | app/Http/Controllers/Public/**, app/Http/Controllers/PublicController.php, resources/js/Pages/Public/**, resources/js/Components/Public/**, public/robots.txt, resources/views/app.blade.php | .ai/rules/seo.md |
 | app/Services/** | .ai/rules/services.md |
 | resources/js/Pages/Admin/Settings/**, app/Settings/** | .ai/rules/settings.md |
 | app/Services/AdminNavigation/**, resources/js/Components/Layouts/Shell/** | .ai/rules/shell.md |
-| resources/js/Components/Staging*.vue, resources/js/Components/Shared/StagingWatermark.vue, resources/js/Composables/useStaging.ts, app/Http/Middleware/Staging*.php, app/Services/NotificationRouter.php, app/Listeners/BlockExternalNotificationsOnStaging.php, app/Support/StagingProtection.php, app/Services/StagingMediaStore.php | .ai/rules/staging.md |
+| resources/js/Components/Staging*.vue, resources/js/Components/Shared/StagingWatermark.vue, resources/js/Composables/useStaging.ts, app/Http/Middleware/Staging*.php, app/Services/NotificationRouter.php, app/Listeners/BlockExternalNotificationsOnStaging.php, app/Support/StagingProtection.php, app/Services/StagingMediaStore.php, app/Services/StagingIsolationService.php, config/filesystems.php, config/media-library.php | .ai/rules/staging.md |
 | app/Support/MorphMap.php, app/Support/LocalizedRouteSlugs.php | .ai/rules/support.md |
 | app/Tasks/**, app/Models/Task.php, app/Models/Traits/HasTasks.php, app/Http/Controllers/Admin/TaskController.php, app/Actions/ResolveTaskAssignees.php, app/Actions/ResolveTaskAudience.php, app/Actions/ResyncTaskAssigneesForCadence.php, app/Actions/Schedulable/**, app/Listeners/HandleTaskCreated.php, app/Console/Commands/SendTaskOverdueReminders.php, app/Models/Cadence.php | .ai/rules/tasks.md |
 | tests/**, database/factories/** | .ai/rules/tests.md |

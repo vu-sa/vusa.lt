@@ -620,6 +620,9 @@ describe('atstovavimas related institutions', function (): void {
     test('relatedInstitutions returns incoming relationships with authorized = false when not bidirectional', function (): void {
         // Create incoming relationship (related -> user's institution, NOT bidirectional)
         InstitutionLink::factory()->create(['source_institution_id' => $this->relatedInstitution->id, 'target_institution_id' => $this->userInstitution->id]);
+        InstitutionCheckIn::factory()->for($this->relatedInstitution)->for($this->user)->create([
+            'start_date' => today()->subDay(), 'end_date' => today()->addDay(), 'note' => 'Vidinė pastaba',
+        ]);
 
         // Use reloadOnly to test the lazy-loaded relatedInstitutions prop
         asUserWithInertia($this->user)
@@ -645,7 +648,9 @@ describe('atstovavimas related institutions', function (): void {
                         // Should be marked as incoming with authorized = false
                         return $found['is_related'] === true &&
                                $found['authorized'] === false &&
-                               $found['relationship_direction'] === 'incoming';
+                               $found['relationship_direction'] === 'incoming' &&
+                               $found['active_check_in']['note'] === null &&
+                               collect($found['check_ins'])->pluck('note')->filter()->isEmpty();
                     })
                 )
             );

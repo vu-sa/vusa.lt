@@ -37,7 +37,7 @@ class ReservationTaskSubscriber
         $finalIndex = array_search($finalState, $stateOrder, true);
         $isForward = $initialIndex !== false && $finalIndex !== false && $initialIndex < $finalIndex;
 
-        $this->taskSynchronizer->sync($model->reservation, $isForward);
         app(ReservationReviewTaskSynchronizer::class)->reconcile($model->reservation, $finalState === 'created');
+        $this->taskSynchronizer->sync($model->reservation, $isForward);
     }
 }

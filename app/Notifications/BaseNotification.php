@@ -6,6 +6,7 @@ use App\Enums\EmailDelivery;
 use App\Enums\NotificationCategory;
 use App\Enums\NotificationType;
 use App\Enums\NotificationUrgency;
+use App\Models\Duty;
 use App\Models\User;
 use App\Support\QuietHours;
 use Carbon\CarbonInterface;
@@ -27,6 +28,8 @@ use NotificationChannels\WebPush\WebPushMessage;
 abstract class BaseNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+
+    public bool $skipDigest = false;
 
     abstract public function type(): NotificationType;
 
@@ -195,19 +198,55 @@ abstract class BaseNotification extends Notification implements ShouldQueue
             return $channels;
         }
 
-        $type = $this->type();
-        $muted = $notifiable->isGloballyMuted();
-
-        if (! $muted && $notifiable->wantsPushFor($type)) {
+        if ($this->allowsExternalDelivery($notifiable, WebPushChannel::class)) {
             $channels[] = WebPushChannel::class;
         }
 
-        if ($type->lockedEmail() === EmailDelivery::Immediate
-            || (! $muted && $notifiable->emailDeliveryFor($type) === EmailDelivery::Immediate)) {
+        if ($this->allowsExternalDelivery($notifiable, 'mail')) {
             $channels[] = 'mail';
         }
 
         return $channels;
+    }
+
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        if (in_array($channel, ['database', 'broadcast'], true)) {
+            return true;
+        }
+
+        return match (true) {
+            $notifiable instanceof User => $this->allowsExternalDelivery($notifiable, $channel),
+            $notifiable instanceof Duty => ! $notifiable->trashed() && ($notifiable->is_active ?? true),
+            default => true,
+        };
+    }
+
+    private function allowsExternalDelivery(User $user, string $channel): bool
+    {
+        if ($user->trashed() || ! ($user->is_active ?? true)) {
+            return false;
+        }
+
+        $type = $this->type();
+
+        if ($channel === 'mail' && $type->lockedEmail() === EmailDelivery::Immediate) {
+            return true;
+        }
+
+        if ($channel === WebPushChannel::class && $type === NotificationType::TestPush) {
+            return true;
+        }
+
+        if ($user->isGloballyMuted()) {
+            return false;
+        }
+
+        return match ($channel) {
+            'mail' => $user->emailDeliveryFor($type) === EmailDelivery::Immediate,
+            WebPushChannel::class => $user->wantsPushFor($type),
+            default => true,
+        };
     }
 
     /**

@@ -63,9 +63,8 @@ final class CalendarBlockResolver implements ResolvesContentPart
         $query = Calendar::query()->with(['eventType', 'media'])
             ->published()->forLocale($context->locale)
             ->ofEventType(is_string($slug) && $slug !== '' ? $slug : null)
-            // Same rolling "upcoming" window as EventListResolver's default mode — a
-            // day of grace behind now so an event still in progress isn't dropped.
-            ->where('date', '>=', now()->subDay());
+            // Same "upcoming" definition as EventListResolver and the public calendar list.
+            ->upcoming();
 
         $tenantScope = $options['tenantScope'] ?? 'all';
         if (is_array($tenantScope)) {

@@ -7,6 +7,7 @@ export interface HomeTask {
   id: string;
   name: string;
   due_date: string | null;
+  has_timed_deadline?: boolean;
   is_overdue: boolean;
   taskable_type: string;
   taskable_id: string;

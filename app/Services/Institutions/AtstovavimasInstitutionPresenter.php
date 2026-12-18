@@ -62,8 +62,8 @@ class AtstovavimasInstitutionPresenter
                 'next_meeting_date' => $institution->getAttribute('next_meeting_date'),
                 'last_activity_at' => $institution->getAttribute('last_activity_at'),
                 'activity_status' => $authorized && $tracked ? $activity->resolve($institution)->toArray() : null,
-                'active_check_in' => $activeCheckIn === null ? null : self::checkIn($activeCheckIn),
-                'check_ins' => $institution->checkIns->map(self::checkIn(...))->values()->all(),
+                'active_check_in' => $activeCheckIn === null ? null : self::checkIn($activeCheckIn, $authorized),
+                'check_ins' => $institution->checkIns->map(fn (InstitutionCheckIn $checkIn) => self::checkIn($checkIn, $authorized))->values()->all(),
                 'membership_periods' => self::membershipPeriods($institution),
                 'is_secretary' => $secretary,
                 'is_administered' => $secretary,
@@ -81,14 +81,14 @@ class AtstovavimasInstitutionPresenter
     }
 
     /** @return array{id: string, institution_id: string, start_date: string, end_date: string, note: string|null} */
-    private static function checkIn(InstitutionCheckIn $checkIn): array
+    private static function checkIn(InstitutionCheckIn $checkIn, bool $authorized): array
     {
         return [
             'id' => $checkIn->id,
             'institution_id' => $checkIn->institution_id,
             'start_date' => $checkIn->start_date->toDateString(),
             'end_date' => $checkIn->end_date->toDateString(),
-            'note' => $checkIn->note,
+            'note' => $authorized ? $checkIn->note : null,
         ];
     }
 

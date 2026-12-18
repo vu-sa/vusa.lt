@@ -11,6 +11,10 @@ import { createMockPage } from '@/tests/helpers/createMockPage';
 import CollectionStatusMenu from '@/Components/Collection/CollectionStatusMenu.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+// News and pages gate publishing on per-row update abilities.
+vi.mock('@/Composables/useRowAbilities', () => ({
+  useRowAbilities: () => ({ can: (_id: string | number, ability: string) => ability === 'update', invalidate: vi.fn() }),
+}));
 
 const collection = {
   name: 'CollectionPage',

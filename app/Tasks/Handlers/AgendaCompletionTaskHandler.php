@@ -28,21 +28,25 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
 
     /**
      * @param  \Illuminate\Database\Eloquent\Collection<int, User>|Collection<int, User>  $users
+     * @param  Collection<int, AgendaItem>|null  $agendaItems
      */
     public function findOrCreate(
         string $name,
         Meeting $meeting,
         \Illuminate\Database\Eloquent\Collection|Collection $users,
-        ?string $dueDate = null
+        ?string $dueDate = null,
+        bool $skipDigest = false,
+        ?Collection $agendaItems = null,
     ): Task {
         $existingTask = $this->findExistingTask($meeting);
 
         if ($existingTask) {
-            return $this->syncTotalItems($existingTask, $meeting);
+            return $this->syncTotalItems($existingTask, $meeting, $agendaItems);
         }
 
-        $totalItems = $meeting->agendaItems()->count();
-        $completedItems = $this->countCompletedItems($meeting);
+        $agendaItems ??= $meeting->agendaItems()->with('votes')->get();
+        $totalItems = $agendaItems->count();
+        $completedItems = $this->countCompletedItems($meeting, $agendaItems);
 
         $description = $this->generateDescription($meeting, $users);
 
@@ -65,7 +69,7 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
             $task->save();
 
             if ($totalItems > 0 && $completedItems >= $totalItems) {
-                $this->complete($task, __('tasks.agenda_completion.all_items_completed'));
+                $this->complete($task, __('tasks.agenda_completion.all_items_completed'), skipDigest: $skipDigest);
             }
         }
 
@@ -99,16 +103,23 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
         return implode(' ', $parts);
     }
 
-    public function updateProgressForMeeting(Meeting $meeting, ?User $completedBy = null): bool
-    {
-        $task = $this->findExistingTask($meeting);
+    /** @param Collection<int, AgendaItem>|null $agendaItems */
+    public function updateProgressForMeeting(
+        Meeting $meeting,
+        ?User $completedBy = null,
+        bool $skipDigest = false,
+        ?Collection $agendaItems = null,
+        ?Task $task = null,
+    ): bool {
+        $task ??= $this->findExistingTask($meeting);
 
         if (! $task) {
             return false;
         }
 
-        $totalItems = $meeting->agendaItems()->count();
-        $completedItems = $this->countCompletedItems($meeting);
+        $agendaItems ??= $meeting->agendaItems()->with('votes')->get();
+        $totalItems = $agendaItems->count();
+        $completedItems = $this->countCompletedItems($meeting, $agendaItems);
 
         $metadata = $task->metadata ?? ['items_total' => 0, 'items_completed' => 0];
         $metadata['items_total'] = $totalItems;
@@ -117,7 +128,7 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
         $task->save();
 
         if ($totalItems > 0 && $completedItems >= $totalItems) {
-            $this->complete($task, __('tasks.agenda_completion.all_items_completed'), $completedBy);
+            $this->complete($task, __('tasks.agenda_completion.all_items_completed'), $completedBy, $skipDigest);
 
             return true;
         }
@@ -136,11 +147,12 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
             ->first();
     }
 
-    protected function countCompletedItems(Meeting $meeting): int
+    /** @param Collection<int, AgendaItem> $agendaItems */
+    protected function countCompletedItems(Meeting $meeting, Collection $agendaItems): int
     {
         $requiresStudentPerspective = $meeting->requiresStudentPerspective();
 
-        return $meeting->agendaItems()->with('votes')->get()
+        return $agendaItems
             ->filter(fn (AgendaItem $item): bool => $this->completionService->itemIsComplete($item, $requiresStudentPerspective))
             ->count();
     }
@@ -162,42 +174,54 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
         ];
     }
 
-    /**
-     * A completed task reopens once any agenda item stops counting as complete (e.g. switched to voting).
-     */
-    public function shouldReopenTask(Meeting $meeting): bool
+    /** @param Collection<int, AgendaItem>|null $agendaItems */
+    public function shouldReopenTask(Meeting $meeting, ?Collection $agendaItems = null): bool
     {
-        return $this->countCompletedItems($meeting) < $meeting->agendaItems()->count();
+        $agendaItems ??= $meeting->agendaItems()->with('votes')->get();
+
+        return $this->countCompletedItems($meeting, $agendaItems) < $agendaItems->count();
     }
 
-    public function reopenIfNeeded(Meeting $meeting): void
+    /** @param Collection<int, AgendaItem>|null $agendaItems */
+    public function reopenIfNeeded(Meeting $meeting, ?Collection $agendaItems = null, bool $keepExistingWhenEmpty = true): ?Task
     {
-        DB::transaction(function () use ($meeting): void {
+        return DB::transaction(function () use ($meeting, $agendaItems, $keepExistingWhenEmpty): ?Task {
             $completedTask = Task::query()
                 ->where('taskable_type', MorphMap::alias(Meeting::class))
                 ->where('taskable_id', $meeting->getKey())
                 ->where('action_type', ActionType::AgendaCompletion)
                 ->whereNotNull('completed_at')
                 ->whereNull('cancelled_at')
+                ->latest('completed_at')
                 ->lockForUpdate()
                 ->first();
 
-            if (! $completedTask || ! $this->shouldReopenTask($meeting)) {
-                return;
+            if ($completedTask === null) {
+                return null;
+            }
+
+            $agendaItems ??= $meeting->agendaItems()->with('votes')->get();
+            if (! $this->shouldReopenTask($meeting, $agendaItems)) {
+                $this->syncTotalItems($completedTask, $meeting, $agendaItems);
+
+                return null;
             }
 
             $completedTask->completed_at = null;
 
-            // Keep a holder on the reopened task when nobody can take it over.
-            MeetingAgendaTaskRoster::refresh($completedTask, $meeting, keepExistingWhenEmpty: true);
-            $this->syncTotalItems($completedTask, $meeting);
+            MeetingAgendaTaskRoster::refresh($completedTask, $meeting, $keepExistingWhenEmpty);
+            $completedTask->due_date = $meeting->start_time->copy()->addDays(7)->startOfDay();
+
+            return $this->syncTotalItems($completedTask, $meeting, $agendaItems);
         });
     }
 
-    protected function syncTotalItems(Task $task, Meeting $meeting): Task
+    /** @param Collection<int, AgendaItem>|null $agendaItems */
+    protected function syncTotalItems(Task $task, Meeting $meeting, ?Collection $agendaItems = null): Task
     {
-        $totalItems = $meeting->agendaItems()->count();
-        $completedItems = $this->countCompletedItems($meeting);
+        $agendaItems ??= $meeting->agendaItems()->with('votes')->get();
+        $totalItems = $agendaItems->count();
+        $completedItems = $this->countCompletedItems($meeting, $agendaItems);
 
         $metadata = $task->metadata ?? ['items_total' => 0, 'items_completed' => 0];
         $metadata['items_total'] = $totalItems;

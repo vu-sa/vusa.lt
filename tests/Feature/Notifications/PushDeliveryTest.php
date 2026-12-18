@@ -1,12 +1,21 @@
 <?php
 
 use App\Listeners\PruneRejectedPushSubscription;
+use App\Models\Duty;
 use App\Models\Tenant;
+use App\Notifications\CommentPostedNotification;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\ChannelManager;
+use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Notifications\SendQueuedNotifications;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
 use Minishlink\WebPush\MessageSentReport;
 use NotificationChannels\WebPush\Events\NotificationFailed;
+use NotificationChannels\WebPush\WebPushChannel;
 use NotificationChannels\WebPush\WebPushMessage;
 
 pest()->use(RefreshDatabase::class);
@@ -39,8 +48,62 @@ test('a subscription made under another VAPID key is removed', function (int $st
     'Mozilla key mismatch' => [401, '{"message":"VAPID public key mismatch"}'],
 ]);
 
-test('a transient failure keeps the subscription', function (): void {
-    app(PruneRejectedPushSubscription::class)->handle(pushFailure($this->subscription, 500, 'oops'));
+test('a transient failure keeps the subscription and logs its id', function (int $status): void {
+    Log::spy();
+
+    app(PruneRejectedPushSubscription::class)->handle(pushFailure($this->subscription, $status, 'oops'));
 
     expect($this->user->pushSubscriptions()->count())->toBe(1);
+    Log::shouldHaveReceived('warning')->with('Transient Web Push delivery failure', [
+        'subscription_id' => $this->subscription->getKey(),
+        'status' => $status,
+    ])->once();
+})->with([429, 503]);
+
+test('a queued mention keeps the bell but skips external delivery after a recipient changes', function (string $change): void {
+    $queue = Queue::fake([SendQueuedNotifications::class]);
+    Event::fake([NotificationSent::class]);
+    $this->mock(WebPushChannel::class, fn ($mock) => $mock->shouldNotReceive('send'));
+    $this->travelTo(now()->setTime(23, 0));
+
+    $this->user->notify(new CommentPostedNotification(
+        'A private comment',
+        ['modelClass' => 'Task', 'name' => 'Test task', 'url' => '/test'],
+        ['modelClass' => 'User', 'name' => 'Commenter'],
+        isMention: true,
+    ));
+
+    $jobs = $queue->pushed(SendQueuedNotifications::class, fn ($job) => $job->channels !== ['broadcast']);
+    expect($jobs->flatMap(fn ($job) => $job->channels)->all())->toEqualCanonicalizing(['database', 'mail', WebPushChannel::class]);
+    $payloads = $jobs->map(fn ($job) => serialize($job));
+
+    match ($change) {
+        'trashed' => $this->user->delete(),
+        'muted' => $this->user->muteNotificationsUntil(now()->addDay()),
+        'opted out' => $this->user->update(['notification_preferences' => [
+            'types' => ['comment_mention' => ['email' => 'off', 'push' => false]],
+        ]]),
+    };
+
+    $this->travelTo(now()->addDay()->setTime(7, 0));
+
+    foreach ($payloads as $payload) {
+        unserialize($payload)->handle(app(ChannelManager::class));
+    }
+
+    expect($this->user->notifications()->count())->toBe(1);
+    Event::assertNotDispatched(fn (NotificationSent $event) => $event->channel === 'mail');
+})->with(['trashed', 'muted', 'opted out']);
+
+test('external notification delivery skips an inactive duty inbox', function (): void {
+    Event::fake([NotificationSent::class]);
+    $duty = Duty::factory()->create(['is_active' => false, 'email' => 'inactive@vusa.lt']);
+
+    $duty->notifyNow(new CommentPostedNotification(
+        'Test comment',
+        ['modelClass' => 'Task', 'name' => 'Test task', 'url' => '/test'],
+        ['modelClass' => 'User', 'name' => 'Commenter'],
+    ), ['mail']);
+
+    Event::assertNotDispatched(NotificationSent::class);
 });

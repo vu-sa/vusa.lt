@@ -78,7 +78,7 @@ import InstitutionCardDescription from './InstitutionCardDescription.vue';
 import InstitutionCardHeading from './InstitutionCardHeading.vue';
 import { type InstitutionCardData, useInstitutionCard } from './useInstitutionCard';
 
-/** A search hit flattens every current holder into `contacts`; an entity nests them in duties. */
+/** A search hit flattens every current holder into `contacts`; a page sends `representatives` from PublicContactPresenter. */
 interface ContactHit {
   id: string;
   name: string;
@@ -87,6 +87,14 @@ interface ContactHit {
   profile_photo_focal_point?: string | null;
   additional_photo?: string | null;
   additional_photo_focal_point?: string | null;
+}
+
+interface PublicRepresentative {
+  id: string;
+  name: string;
+  email: string | null;
+  photo: string | null;
+  focal_point: string | null;
 }
 
 interface Representative {
@@ -100,7 +108,7 @@ interface Representative {
 const SHOWN_REPRESENTATIVES = 3;
 
 const props = defineProps<{
-  institution: (InstitutionCardData & { contacts?: ContactHit[]; duties?: App.Entities.Duty[] }) | App.Entities.Institution;
+  institution: (InstitutionCardData & { contacts?: ContactHit[]; representatives?: PublicRepresentative[] }) | App.Entities.Institution;
   href?: string | null;
   /** Types the page already names; left out of the card's label. */
   omitTypeSlugs?: string[];
@@ -113,7 +121,7 @@ const { url, eyebrow, description } = useInstitutionCard(
 );
 
 const representatives = computed<Representative[]>(() => {
-  const { contacts, duties } = props.institution as { contacts?: ContactHit[]; duties?: App.Entities.Duty[] };
+  const { contacts, representatives: pageRepresentatives } = props.institution as { contacts?: ContactHit[]; representatives?: PublicRepresentative[] };
 
   const people: Representative[] = contacts?.length
     ? contacts.map(contact => ({
@@ -123,16 +131,12 @@ const representatives = computed<Representative[]>(() => {
         photo: contact.additional_photo || contact.profile_photo_path || null,
         focalPoint: contact.additional_photo_focal_point || contact.profile_photo_focal_point || '50% 30%',
       }))
-    : (duties ?? []).flatMap(duty => (duty.current_users ?? []).map((user) => {
-        const pivot = user.pivot as { additional_photo?: string | null; additional_photo_focal_point?: string | null; additional_email?: string | null } | undefined;
-
-        return {
-          id: String(user.id),
-          name: user.name,
-          email: duty.email || pivot?.additional_email || user.email || null,
-          photo: pivot?.additional_photo || user.profile_photo_path || null,
-          focalPoint: pivot?.additional_photo_focal_point || user.profile_photo_focal_point || '50% 30%',
-        };
+    : (pageRepresentatives ?? []).map(person => ({
+        id: person.id,
+        name: person.name,
+        email: person.email,
+        photo: person.photo,
+        focalPoint: person.focal_point || '50% 30%',
       }));
 
   // One person can hold several duties in the same institution.

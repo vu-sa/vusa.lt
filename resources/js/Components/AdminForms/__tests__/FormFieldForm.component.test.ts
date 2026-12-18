@@ -28,6 +28,7 @@ function createWrapper(overrides = {}, hasRegistrations = false) {
         ...overrides,
       },
       hasRegistrations,
+      savedField: hasRegistrations ? { is_required: false, ...overrides } : undefined,
       fieldModels: [{ value: 'tenant', label: 'Padaliniai' }, { value: 'institution', label: 'Institucijos' }],
     },
     global: {
@@ -88,6 +89,57 @@ describe('form field native selects', () => {
     const wrapper = createWrapper({}, true);
     expect(wrapper.get('select#type').attributes('disabled')).toBeDefined();
     expect(wrapper.get('select#subtype').attributes('disabled')).toBeDefined();
+  });
+
+  it('keeps saved option values and lets new choices remain editable before saving the form', async () => {
+    const wrapper = createWrapper({
+      type: 'enum',
+      options: [{ value: 'original', label: { lt: 'Pirmas', en: 'First' } }],
+    }, true);
+
+    expect(wrapper.get('#is_required').attributes('disabled')).toBeDefined();
+    expect(wrapper.find('[data-dynamic-list] .group button').exists()).toBe(false);
+    expect(wrapper.get('[data-dynamic-list] input').attributes('disabled')).toBeDefined();
+
+    await wrapper.get('[data-dynamic-list] > button').trigger('click');
+    await wrapper.findAll('[data-dynamic-list] input')[2]!.setValue('new');
+    await wrapper.get('form').trigger('submit');
+    const draft = wrapper.emitted('submit')?.[0]?.[0] as Record<string, unknown>;
+    expect(draft.options).toMatchObject([{ value: 'original' }, { value: 'new' }]);
+
+    await wrapper.setProps({ open: false, formField: draft });
+    await wrapper.setProps({ open: true });
+    const inputs = wrapper.findAll('[data-dynamic-list] input');
+    expect(inputs[0]?.attributes('disabled')).toBeDefined();
+    expect(inputs[2]?.attributes('disabled')).toBeUndefined();
+    expect(wrapper.findAll('[data-dynamic-list] .group button')).toHaveLength(1);
+  });
+
+  it('locks one draft choice per equivalent saved value', async () => {
+    const label = { lt: 'Pasirinkimas', en: 'Choice' };
+    const wrapper = createWrapper({
+      type: 'enum',
+      options: [{ value: '1', label }, { value: '', label }, { value: '1', label }],
+    }, true);
+
+    await wrapper.setProps({
+      open: false,
+      savedField: { options: [{ value: 1, label }, { value: null, label }] },
+    });
+    await wrapper.setProps({ open: true });
+
+    const inputs = wrapper.findAll('[data-dynamic-list] input');
+    expect(inputs[0]?.attributes('disabled')).toBeDefined();
+    expect(inputs[2]?.attributes('disabled')).toBeDefined();
+    expect(inputs[4]?.attributes('disabled')).toBeUndefined();
+  });
+
+  it('locks the model source on an answered field', async () => {
+    const wrapper = createWrapper({ type: 'enum', use_model_options: true, option_source: 'institution' }, true);
+    await wrapper.get('button[aria-expanded]').trigger('click');
+
+    expect(wrapper.get('#use_model_options').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('select#option_source').attributes('disabled')).toBeDefined();
   });
 
   it('edits every translatable text in the language the sheet switch shows', async () => {

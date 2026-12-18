@@ -6,6 +6,7 @@
         <DateTimePicker
           :model-value="start"
           variant="popover"
+          :time-zone="VILNIUS_TIMEZONE"
           :minute-step="15"
           :placeholder="$t('reservations.cart.pick_start')"
           @update:model-value="onStart"
@@ -20,6 +21,7 @@
         <DateTimePicker
           :model-value="end"
           variant="popover"
+          :time-zone="VILNIUS_TIMEZONE"
           :minute-step="15"
           :placeholder="$t('reservations.cart.pick_end')"
           @update:model-value="onEnd"
@@ -38,6 +40,7 @@ import { computed, ref, watch } from 'vue';
 
 import DateTimePicker from '@/Components/ui/date-picker/DateTimePicker.vue';
 import { Label } from '@/Components/ui/label';
+import { VILNIUS_TIMEZONE } from '@/Utils/dateTime';
 
 export interface ReservationPeriod {
   start: number;
@@ -58,6 +61,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: ReservationPeriod];
+  'update:valid': [value: boolean];
 }>();
 
 const toDate = (timestamp: number | undefined) => (timestamp ? new Date(timestamp) : null);
@@ -66,6 +70,9 @@ const start = ref<Date | null>(toDate(props.modelValue?.start));
 const end = ref<Date | null>(toDate(props.modelValue?.end));
 
 const endBeforeStart = computed(() => !!start.value && !!end.value && end.value <= start.value);
+
+const valid = computed(() => !!start.value && !!end.value && !endBeforeStart.value);
+watch(valid, value => emit('update:valid', value), { immediate: true });
 
 // Only a complete, forward period is saved; a half-picked one stays local until it is.
 const commit = () => {

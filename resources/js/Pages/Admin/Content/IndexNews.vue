@@ -57,11 +57,12 @@
           :model-value="publishing.statusValue(item)"
           :options="publishing.statusOptions"
           :pending="publishing.isPending([String(item.id)])"
-          :editable="canBulkEdit"
+          :editable="!isTrash && rowAbilities.can(item.id, 'update')"
           @update:model-value="value => publishing.setPublished([String(item.id)], value === 'published')"
         />
       </div>
       <span v-else-if="column.key === 'date'" class="tabular-nums text-muted-foreground">{{ dateOf(item) }}</span>
+      <ContentViewsCell v-else-if="column.key === 'views'" :state="contentViews.stateOf(item.id)" />
       <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
@@ -79,7 +80,7 @@
             :model-value="publishing.statusValue(item)"
             :options="publishing.statusOptions"
             :pending="publishing.isPending([String(item.id)])"
-            :editable="canBulkEdit"
+            :editable="!isTrash && rowAbilities.can(item.id, 'update')"
             @update:model-value="value => publishing.setPublished([String(item.id)], value === 'published')"
           />
         </template>
@@ -96,8 +97,9 @@
     <template #bulk-actions="{ selected, clear }">
       <CollectionPublishActions
         :pending="publishing.isPending(publishing.idsOf(selected))"
-        :can-publish="publishing.bulkChoices(selected).publish"
-        :can-draft="publishing.bulkChoices(selected).draft"
+        :can-publish="canBulk(selected, 'update') && publishing.bulkChoices(selected).publish"
+        :can-draft="canBulk(selected, 'update') && publishing.bulkChoices(selected).draft"
+        :can-delete="canBulk(selected, 'delete')"
         @publish="publishing.setPublished(publishing.idsOf(selected), true, clear)"
         @draft="publishing.setPublished(publishing.idsOf(selected), false, clear)"
         @delete="publishing.pendingDelete.value = { ids: publishing.idsOf(selected), clear }"
@@ -135,6 +137,8 @@ import CollectionStatusIcon from '@/Components/Collection/CollectionStatusIcon.v
 import CollectionStatusMenu from '@/Components/Collection/CollectionStatusMenu.vue';
 import type { CollectionColumn } from '@/Components/Collection/types';
 import { NewsIcon } from '@/Components/icons';
+import ContentViewsCell from '@/Components/Analytics/ContentViewsCell.vue';
+import { useContentViews } from '@/Components/Analytics/useContentViews';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import NewsPreview from '@/Components/News/NewsPreview.vue';
 import { newsStatus } from '@/Search/admin/Utils/newsStatus';
@@ -148,6 +152,7 @@ import {
   useTrashCollectionSource,
   useTypesenseCollectionSource,
 } from '@/Composables/useCollectionSource';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { stripHtml } from '@/Search/admin/Utils/html';
 import type { NewsSearchResult } from '@/Search/core/types';
 import { formatDate, formatDateTime, formatRecordDate } from '@/Utils/dateTime';
@@ -156,6 +161,7 @@ type NewsRow = NewsSearchResult & {
   tenant_shortname?: string;
   deleted_at?: string | null;
   force_delete_blocked_reason?: string | null;
+  abilities?: { restore: boolean; forceDelete: boolean };
 };
 
 defineProps<{
@@ -166,7 +172,6 @@ defineProps<{
 const page = usePage();
 const isTrash = isTrashView();
 const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.news));
-const canForceDelete = computed(() => Boolean(page.props.auth?.can?.forceDelete?.news));
 
 const eyebrow = computed(() => $t('shell.workspaces.svetaine.title'));
 
@@ -175,17 +180,21 @@ const source = useTrashAwareSource<NewsRow>(
   () => useTrashCollectionSource<NewsRow>('news'),
 );
 
-const actions = useCollectionRecordActions({
+const rowAbilities = useRowAbilities('news', () => (isTrash ? [] : source.items.value.map(item => item.id)));
+
+const actions = useCollectionRecordActions<NewsRow>({
   source,
   routePrefix: 'news',
   canDuplicate: () => canCreate.value,
-  canDelete: () => canCreate.value,
-  canRestore: () => canCreate.value,
-  canForceDelete: () => canForceDelete.value,
+  canDelete: item => rowAbilities.can(item.id, 'delete'),
+  canRestore: item => Boolean(item.abilities?.restore),
+  canForceDelete: item => Boolean(item.abilities?.forceDelete),
+  onMutated: id => rowAbilities.invalidate([id]),
 });
 
-// Bulk actions and the status menu share one gate with delete; the server re-checks every record.
-const canBulkEdit = computed(() => canCreate.value && !isTrash);
+// The server re-checks every selected record (BulkContentRequest); these only hide what it would refuse.
+const canBulk = (items: readonly { id: string | number }[], ability: 'update' | 'delete') => items.every(item => rowAbilities.can(item.id, ability));
+const canBulkEdit = computed(() => !isTrash && source.items.value.some(item => rowAbilities.can(item.id, 'update') || rowAbilities.can(item.id, 'delete')));
 
 const publishing = useCollectionPublishing<NewsRow>({
   routePrefix: 'news',
@@ -207,12 +216,16 @@ function dateOf(item: NewsRow): string {
   return item.publish_time ? formatDateTime(new Date(item.publish_time * 1000)) : '—';
 }
 
+// Loads only for rendered cells (the column starts hidden); trash rows have no public page to count.
+const contentViews = useContentViews('news', () => !isTrash);
+
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'title', label: $t('Naujiena'), class: 'w-72', sortField: 'title' },
   { key: 'tenant', label: $t('Padalinys'), class: 'w-32' },
   { key: 'lang', label: $t('Kalba'), class: 'w-28' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
   { key: 'date', label: isTrash ? $t('Ištrinta') : $t('Paskelbimo laikas'), class: 'w-32', sortField: isTrash ? 'deleted_at' : 'publish_time' },
+  ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);

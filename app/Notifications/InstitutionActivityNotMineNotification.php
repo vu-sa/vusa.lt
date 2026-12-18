@@ -16,9 +16,11 @@ class InstitutionActivityNotMineNotification extends BaseNotification
 
     public function __construct(private readonly InstitutionActivityRequest $request) {}
 
+    #[\Override]
     public function shouldSend(object $notifiable, string $channel): bool
     {
-        return InstitutionActivityRequest::query()->whereKey($this->request->id)->whereHas('institution')->whereHas('recipient')->exists();
+        return parent::shouldSend($notifiable, $channel)
+            && InstitutionActivityRequest::query()->whereKey($this->request->id)->whereHas('institution')->whereHas('recipient')->exists();
     }
 
     public function type(): NotificationType

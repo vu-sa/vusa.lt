@@ -16,7 +16,6 @@
           v-model="searchInput"
           :placeholder="`${$t('search.all_search_placeholder')}...`"
           @submit="handleSearch"
-          @clear="handleClear"
         />
 
         <!-- Content-type toggles -->
@@ -188,15 +187,17 @@ const hasCollectionFilter = computed(() => controller.enabledCollections.value.l
 
 const searchInput = computed<string>({
   get: () => controller.displayQuery.value,
-  set: (value: string) => controller.search(value),
+  set: (value: string) => {
+    if (value === '') {
+      controller.clearFilters();
+      return;
+    }
+    controller.search(value);
+  },
 });
 
 const handleSearch = (query: string): void => {
   controller.search(query, true);
-};
-
-const handleClear = (): void => {
-  controller.clearFilters();
 };
 
 const viewAllUrl = (id: SearchCollectionId): string => {

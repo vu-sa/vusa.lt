@@ -313,6 +313,7 @@ $settings = [
                 'collection-schema' => [
                     'fields' => [
                         ['name' => 'id', 'type' => 'string'],
+                        ['name' => 'public_url', 'type' => 'string', 'optional' => true, 'index' => false],
                         ['name' => 'title', 'type' => 'string', 'infix' => true],
                         ['name' => 'permalink', 'type' => 'string', 'optional' => true],
                         ['name' => 'meta_description', 'type' => 'string', 'optional' => true, 'infix' => true],
@@ -455,6 +456,8 @@ $settings = [
                         ['name' => 'vote_mismatches', 'type' => 'int32'],
                         ['name' => 'incomplete_vote_data', 'type' => 'int32'],
                         ['name' => 'vote_alignment_status', 'type' => 'string', 'facet' => true],
+                        ['name' => 'outcome_mixed', 'type' => 'int32', 'optional' => true, 'index' => false],
+                        ['name' => 'outcome_neutral', 'type' => 'int32', 'optional' => true, 'index' => false],
                         ['name' => 'is_recent', 'type' => 'bool', 'facet' => true],
 
                         ['name' => 'created_at', 'type' => 'int64'],
@@ -634,6 +637,7 @@ $settings = [
                         // How the meeting went, excluding private agenda items; display only
                         ['name' => 'outcome_aligned', 'type' => 'int32', 'optional' => true, 'index' => false],
                         ['name' => 'outcome_misaligned', 'type' => 'int32', 'optional' => true, 'index' => false],
+                        ['name' => 'outcome_mixed', 'type' => 'int32', 'optional' => true, 'index' => false],
                         ['name' => 'outcome_unknown', 'type' => 'int32', 'optional' => true, 'index' => false],
                         ['name' => 'outcome_positive', 'type' => 'int32', 'optional' => true, 'index' => false],
                         ['name' => 'outcome_negative', 'type' => 'int32', 'optional' => true, 'index' => false],

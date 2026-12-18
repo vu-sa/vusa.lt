@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Notifications\RecordNotificationDelivery;
 use App\Actions\Schedulable\TaskNotifier;
 use App\Jobs\CheckKnowledgeSourceUrlsJob;
 use App\Jobs\DiscoverSharepointDocumentsJob;
@@ -10,6 +11,7 @@ use App\Models\ContentEditorDraft;
 use App\Models\PendingUpload;
 use App\Models\ReservationDraft;
 use App\Models\User;
+use App\Services\Learning\PersistDetectedLearningProgress;
 use App\Services\SystemMonitorService;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use Illuminate\Foundation\Inspiring;
@@ -54,13 +56,13 @@ Schedule::job(new DiscoverSharepointDocumentsJob)
 
 // Check external knowledge sources daily and refresh changed previews.
 Schedule::job(new CheckKnowledgeSourceUrlsJob)
-    ->dailyAt('03:30')
+    ->dailyAt('02:30')
     ->name('check-knowledge-source-urls')
     ->withoutOverlapping(30);
 
 // Weekly sync of FileableFiles to detect externally deleted files
 Schedule::job(new SyncFileableFilesJob)
-    ->weeklyOn(1, '03:00') // Monday at 3 AM
+    ->weeklyOn(1, '02:15')
     ->name('sync-fileable-files')
     ->withoutOverlapping(60);
 
@@ -125,20 +127,34 @@ Schedule::command('tasks:repopulate institution')
 // SEARCH INDEX SYNC
 // =====================================================================
 
-// Scheduled news/pages enter the public search index once their publish_time
-// passes. The model save hooks only fire on save, so without this nothing
-// else would ever index them — see SyncPublicSearchIndex for details.
+// The frequent sweep catches transitions that don't fire model events.
 Schedule::command('search:sync-public')
     ->everyFiveMinutes()
     ->name('sync-public-search-index')
+    ->createMutexNameUsing('schedule:sync-public-search-index')
     ->withoutOverlapping(5);
+
+// After staging's 04:00 database refresh, in the background so it never holds up the scheduler.
+Schedule::command('search:sync-public --full')
+    ->weeklyOn(0, '05:17')
+    ->name('reconcile-public-search-index')
+    ->createMutexNameUsing('schedule:sync-public-search-index')
+    ->withoutOverlapping(60)
+    ->runInBackground();
 
 // An institution's activity status drifts with the calendar alone, so the admin index is
 // refreshed nightly; meeting and check-in saves update it in between.
 Schedule::command('institutions:refresh-activity-status')
-    ->dailyAt('03:30')
+    ->dailyAt('02:30')
     ->name('refresh-institution-activity-status')
     ->withoutOverlapping(30);
+
+// Documents flip in-effect status at midnight Vilnius without a SharePoint edit.
+Schedule::command('documents:refresh-effect-status')
+    ->dailyAt('00:10')
+    ->timezone('Europe/Vilnius')
+    ->name('refresh-document-effect-status')
+    ->withoutOverlapping(15);
 
 // Mailing lists: membership follows duties (terms end with no save to react to), and the
 // archive copy and list stats follow Mailman. Both are no-ops until Mailman is configured.
@@ -166,6 +182,11 @@ Schedule::command('notifications:prune-digests --older-than=30 --force')
     ->name('prune-notification-digests')
     ->withoutOverlapping(10);
 
+// Delivery keys only need to outlive the reminder catch-up window and queue retries.
+Schedule::call(fn () => RecordNotificationDelivery::prune(now()->subDays(60)))
+    ->daily()
+    ->name('prune-notification-deliveries');
+
 // =====================================================================
 // BACKUPS & RETENTION
 // =====================================================================
@@ -186,10 +207,12 @@ Schedule::command('telescope:prune --hours=168')
     ->withoutOverlapping(30);
 
 // Retention comes from config/activitylog.php (clean_after_days), which was
-// already set to 365 — the command was simply never scheduled.
+// already set to 365 — the command was simply never scheduled. Persist detected
+// learning steps first so pruning old meeting-creation logs never reopens them.
 Schedule::command('activitylog:clean')
-    ->weeklyOn(0, '03:30')
+    ->weeklyOn(0, '02:30')
     ->name('clean-activity-log')
+    ->before(fn () => app(PersistDetectedLearningProgress::class)->execute())
     ->withoutOverlapping(60);
 
 // Staging tracks production's data as well as its code. The command refuses to
@@ -221,20 +244,20 @@ Schedule::job(new QueueHeartbeat)
 
 // Unfinished reservation carts expire after config('vusa.reservation_draft_ttl_days') without changes.
 Schedule::command('model:prune', ['--model' => [ReservationDraft::class]])
-    ->dailyAt('03:30')
+    ->dailyAt('02:30')
     ->name('prune-reservation-drafts');
 
 Schedule::command('model:prune', ['--model' => [ContentEditorDraft::class]])
-    ->dailyAt('03:40')
+    ->dailyAt('02:40')
     ->name('prune-content-editor-drafts');
 
 Schedule::command('model:prune', ['--model' => [PendingUpload::class]])
-    ->dailyAt('03:45')
+    ->dailyAt('02:45')
     ->name('prune-pending-uploads');
 
 // Daily rep outcome metrics, so the Sistema page has a real history (incl. active reps, which keep none).
 Schedule::command('metrics:reps:snapshot')
-    ->dailyAt('03:50')
+    ->dailyAt('02:50')
     ->name('rep-metric-snapshot')
     ->withoutOverlapping(10);
 

@@ -55,3 +55,13 @@ test('the batch variant answers for several institutions at once', function (): 
     expect($resolved[$this->institution->id]?->id)->toBe($own->id)
         ->and($resolved[$other->id]?->id)->toBe($global->id);
 });
+
+test('a term covers its whole last day but not the day after', function (): void {
+    $cadence = Cadence::factory()->create([
+        'institution_id' => $this->institution->id, 'start_date' => '2025-05-18', 'end_date' => '2026-05-17',
+    ]);
+
+    expect(ResolveCadenceForInstitution::execute($this->institution->id, Carbon::parse('2026-05-17 18:00'))?->id)->toBe($cadence->id)
+        ->and(ResolveCadenceForInstitution::execute($this->institution->id, Carbon::parse('2025-05-18 00:00'))?->id)->toBe($cadence->id)
+        ->and(ResolveCadenceForInstitution::execute($this->institution->id, Carbon::parse('2026-05-18 00:00')))->toBeNull();
+});

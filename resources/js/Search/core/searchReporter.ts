@@ -41,6 +41,7 @@ export const createSearchReporter = (source: SearchReportSource) => {
     flush: (): void => debouncedReport.flush(),
     /** Lets the next search report the same term again, e.g. after the box was cleared. */
     reset: (): void => {
+      debouncedReport.cancel();
       lastReportedTerm = '';
     },
   };
