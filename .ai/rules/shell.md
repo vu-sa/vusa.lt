@@ -18,5 +18,5 @@ paths:
 
 ## Phone and desktop offer the same things, and controls answer alike
 - What the account menu offers (links, language, theme, accessibility, tour) comes from `useShellAccountActions`, which the phone Meniu reads too; Meniu also links to Visi skyriai. Add an item there, not in one menu.
-- Bars are `bg-background/85` with a blur: lighter drops muted text under 4.5:1 over a photo or the winter sky.
+- `AdminShell`'s `shell-chrome` paints the bars, which have no ground of their own: the panel glass (`bg-card/25`) at the top of a page, `bg-background/85` once content scrolls under it, because lighter drops muted text under 4.5:1 over a photo.
 - The open workspace, tab and bottom-bar item are brand-coloured, also on hover, and the current link carries `aria-current`. Every control has a visible focus outline, and a menu opened by keyboard returns focus to its trigger.

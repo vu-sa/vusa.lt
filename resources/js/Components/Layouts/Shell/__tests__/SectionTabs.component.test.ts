@@ -101,15 +101,6 @@ describe('SectionTabs', () => {
     });
   });
 
-  it('uses a translucent surface with an opaque high-contrast override', () => {
-    const wrapper = mount(SectionTabs, { props: { workspace: atstovavimas } });
-    const nav = wrapper.find('nav');
-
-    expect(nav.classes()).toContain('bg-background/85');
-    expect(nav.classes()).not.toContain('backdrop-blur-sm');
-    expect(nav.classes()).toContain('[.a11y-contrast_&]:bg-background');
-  });
-
   it('renders one tab per section of the workspace', () => {
     const wrapper = mount(SectionTabs, { props: { workspace: pradzia, activeSection: pradzia.sections[0] } });
 

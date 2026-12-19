@@ -32,7 +32,13 @@
       <div
         ref="chromeRef"
         data-slot="shell-chrome"
-        class="absolute inset-x-0 top-0 z-40 backdrop-blur-md [view-transition-name:admin-chrome] [.a11y-contrast_&]:backdrop-blur-none"
+        :data-scrolled="scrolled || undefined"
+        :class="[
+          'absolute inset-x-0 top-0 z-40 backdrop-blur-md transition-colors duration-200 [view-transition-name:admin-chrome]',
+          // Panel glass over the bare page; content under the bar needs the denser ground to keep text at 4.5:1.
+          scrolled ? 'bg-background/85' : 'bg-card/25',
+          '[.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none',
+        ]"
       >
         <ShellTopBar
           :workspaces
@@ -70,6 +76,7 @@
               : '[--shell-chrome-height:3.0625rem] md:[--shell-chrome-height:4.0625rem]',
         ]"
         :style="scrollAreaStyle"
+        @scroll.passive="onScroll"
       >
         <main id="main-content" tabindex="-1" class="min-w-0 flex-1 pt-(--shell-chrome-height) outline-none">
           <div class="mx-auto min-h-full min-w-0 w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 md:pt-6 md:pb-32" data-slot="admin-page-measure">
@@ -139,6 +146,10 @@ const stagingDismissed = useLocalStorage(`admin-staging-warning:${page.props.aut
 const chromeRef = ref<HTMLElement | null>(null);
 const { height: chromeHeight } = useElementSize(chromeRef, undefined, { box: 'border-box' });
 const scrollArea = ref<HTMLElement | null>(null);
+const scrolled = ref(false);
+const onScroll = () => {
+  scrolled.value = (scrollArea.value?.scrollTop ?? 0) > 4;
+};
 const { height: scrollAreaHeight } = useElementSize(scrollArea);
 const { workspaces, activeWorkspace, activeSection } = useAdminNavigation();
 const actionWindow = useActionWindow();
