@@ -2,9 +2,9 @@
   <template v-if="season">
     <template v-if="variant === 'icon'">
       <Button
-        variant="ghost"
+        variant="outline"
         size="icon"
-        class="size-8 shrink-0 border border-border text-muted-foreground hover:border-brand hover:text-foreground pointer-coarse:size-11"
+        class="size-8 shrink-0 text-muted-foreground pointer-coarse:size-11"
         data-slot="season-settings-open"
         aria-haspopup="dialog"
         :aria-expanded="open"

@@ -32,10 +32,9 @@
       <div
         ref="chromeRef"
         data-slot="shell-chrome"
-        class="absolute inset-x-0 top-0 z-40 backdrop-blur-sm [view-transition-name:admin-chrome] [.a11y-contrast_&]:backdrop-blur-none"
+        class="absolute inset-x-0 top-0 z-40 backdrop-blur-md [view-transition-name:admin-chrome] [.a11y-contrast_&]:backdrop-blur-none"
       >
         <ShellTopBar
-          :home="homeChrome"
           :workspaces
           :active-workspace
           :active-section
@@ -49,22 +48,12 @@
           </template>
         </ShellTopBar>
         <template v-if="!focused">
-          <MobileContextBar
-            :class="homeChrome && 'bg-linear-to-r from-brand/[0.08] to-transparent'"
-            :active-workspace
-            :active-section
-            @menu="menuOpen = true"
-          >
+          <MobileContextBar :active-workspace :active-section @menu="menuOpen = true">
             <template #staging-warning>
               <StagingBanner v-model:dismissed="stagingDismissed" compact />
             </template>
           </MobileContextBar>
-          <SectionTabs
-            :workspace="activeWorkspace"
-            :active-section
-            class="max-md:hidden"
-            :class="homeChrome && '[&_a[aria-current]]:text-brand! [&_a:not([aria-current]):hover]:border-transparent!'"
-          />
+          <SectionTabs :workspace="activeWorkspace" :active-section class="max-md:hidden" />
         </template>
       </div>
 
@@ -146,7 +135,6 @@ watch(bottomHeight, (height) => {
 });
 
 const page = usePage<PageProps>();
-const homeChrome = computed(() => page.component === 'Admin/ShowAdminHome');
 const stagingDismissed = useLocalStorage(`admin-staging-warning:${page.props.auth?.user?.id ?? 'guest'}`, false, { writeDefaults: false });
 const chromeRef = ref<HTMLElement | null>(null);
 const { height: chromeHeight } = useElementSize(chromeRef, undefined, { box: 'border-box' });

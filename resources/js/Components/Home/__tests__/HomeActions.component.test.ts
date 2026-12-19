@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/vue3';
-import { Bell, Bookmark, CalendarOff, CalendarPlus, LifeBuoy, Plus } from '@lucide/vue';
+import { MessageCircleWarning, Bookmark, CalendarOff, CalendarPlus, LifeBuoy, Plus } from '@lucide/vue';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -52,7 +52,7 @@ beforeEach(() => {
 });
 
 describe('home actions', () => {
-  it('keeps both meeting choices and support in the shortcut grid with their own icons', async () => {
+  it('merges the meeting answers into one split row, keeps proper entity icons instead of Plus, and shows support request as a fourth row', async () => {
     withWorkspaces([
       workspace('pradzia', pradzia.sections, [
         routeAction('new_support_request', 'mySupportRequests.create', null),
@@ -72,10 +72,13 @@ describe('home actions', () => {
     ]);
 
     const wrapper = mount(CreateShortcuts);
+    const listItems = wrapper.findAll('[data-slot="collection-row-list"] > li');
     const shortcuts = wrapper.findAll('[data-shortcut]');
 
     expect(wrapper.find('h2').text()).toBe('home.create_title');
-    expect(shortcuts.slice(0, 2).map(button => [button.attributes('data-shortcut'), button.text(), button.attributes('data-leading')])).toEqual([
+    expect(listItems).toHaveLength(4);
+    expect(listItems[0]!.find('[data-shortcut-group="meeting-activity"]').exists()).toBe(true);
+    expect(listItems[0]!.findAll('button').map(button => [button.attributes('data-shortcut'), button.text(), button.attributes('data-leading')])).toEqual([
       ['create-new_meeting', 'home.shortcuts.new_meeting', 'true'],
       ['create-no_meeting', 'home.shortcuts.no_meeting', undefined],
     ]);
@@ -88,10 +91,10 @@ describe('home actions', () => {
     ]);
     expect(wrapper.find('[data-shortcut="create-new_meeting"]').findComponent(CalendarPlus).exists()).toBe(true);
     expect(wrapper.find('[data-shortcut="create-no_meeting"]').findComponent(CalendarOff).exists()).toBe(true);
-    expect(wrapper.find('[data-shortcut="create-new_problem"]').findComponent(Bell).exists()).toBe(true);
+    expect(wrapper.find('[data-shortcut="create-new_problem"]').findComponent(MessageCircleWarning).exists()).toBe(true);
     expect(wrapper.find('[data-shortcut="create-new_reservation"]').findComponent(Bookmark).exists()).toBe(true);
     expect(wrapper.find('[data-shortcut="create-new_support_request"]').findComponent(LifeBuoy).exists()).toBe(true);
-    expect(wrapper.findComponent(Plus).exists()).toBe(false);
+    expect(wrapper.find('[data-slot="collection-row-list"]').findComponent(Plus).exists()).toBe(false);
     expect(shortcuts.some(item => item.classes().includes('bg-brand-fill'))).toBe(false);
 
     await wrapper.get('[data-shortcut="create-new_meeting"]').trigger('click');
@@ -111,6 +114,7 @@ describe('home actions', () => {
 
     const wrapper = mount(CreateShortcuts);
 
+    expect(wrapper.find('[data-shortcut-group="meeting-activity"]').exists()).toBe(false);
     expect(wrapper.findAll('[data-shortcut]').map(row => row.attributes('data-shortcut'))).toEqual([
       'create-new_meeting',
       'create-new_problem',
@@ -135,8 +139,10 @@ describe('home actions', () => {
     const wrapper = mount(CreateShortcuts, {
       props: { reservationDraft: { name: 'Mokymai', count: 2, start_time: null, end_time: null } },
     });
+    const listItems = wrapper.findAll('[data-slot="collection-row-list"] > li');
     const rows = wrapper.findAll('[data-shortcut]');
 
+    expect(listItems).toHaveLength(4);
     expect(rows.map(row => row.attributes('data-shortcut'))).toEqual([
       'finish-reservation',
       'create-new_meeting',
@@ -146,12 +152,8 @@ describe('home actions', () => {
     ]);
     expect(rows[0]!.text()).toContain('reservations.cart.finish');
     expect(rows[0]!.text()).toContain('Mokymai');
-    expect(rows[0]!.attributes('data-leading')).toBe('true');
-    expect(rows.filter(item => item.attributes('data-leading'))).toHaveLength(1);
+    expect(rows.filter(row => row.attributes('data-leading')).map(row => row.attributes('data-shortcut'))).toEqual(['finish-reservation']);
     expect(rows[0]!.attributes('href')).toBe('/mocked-route/reservations.create');
-
-    const compact = mount(CreateShortcuts, { props: { limit: 1, reservationDraft: wrapper.props('reservationDraft') } });
-    expect(compact.findAll('[data-shortcut]').map(item => item.attributes('data-shortcut'))).toEqual(['finish-reservation']);
   });
 
   it('fills the shortcuts with one action per workspace when the user records no meetings', () => {
@@ -193,7 +195,7 @@ describe('home actions', () => {
     expect(links[0]!.attributes('href')).toBe('/mocked-route/dashboard.atstovavimas');
     expect(links[0]!.text()).toContain('shell.workspaces.atstovavimas.title');
     expect(links[1]!.attributes('href')).toBe('/mocked-route/dashboard.reservations');
-    expect(links[1]!.text()).toContain('home.quick_access.manage_reservations_description');
+    expect(links[1]!.text()).toContain('shell.workspaces.rezervacijos.description');
   });
 
   it('shows each quick access link independently when only that area is available', () => {
@@ -249,7 +251,7 @@ describe('home actions', () => {
       },
     });
 
-    expect(wrapper.find('[data-slot="navigation-tiles"]').classes()).toContain('lg:grid-cols-4');
+    expect(wrapper.find('[data-slot="navigation-tiles"]').classes()).toContain('lg:[&>*]:basis-1/4');
     expect(wrapper.findAll('[data-slot="navigation-tiles"] > li')).toHaveLength(4);
   });
 
@@ -264,6 +266,6 @@ describe('home actions', () => {
       },
     });
 
-    expect(wrapper.find('[data-slot="navigation-tiles"]').classes()).toContain('grid-cols-2');
+    expect(wrapper.find('[data-slot="navigation-tiles"]').classes()).toContain('lg:[&>*]:basis-1/2');
   });
 });

@@ -3,7 +3,7 @@
     v-if="workspace && workspace.sections.length > 1"
     data-slot="section-tabs"
     :aria-label="$t('shell.chrome.sections_nav')"
-    class="relative shrink-0 border-b border-(--border-opaque) bg-secondary/65 [.a11y-contrast_&]:bg-background"
+    class="relative shrink-0 border-b border-(--border-opaque) bg-background/85 [.a11y-contrast_&]:bg-background"
   >
     <SeasonalAnchor name="section-tabs" class="absolute inset-x-0 top-full z-10 mt-px" />
     <div class="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto_auto] px-2 sm:px-4 lg:px-6">
@@ -27,7 +27,7 @@
               :tabindex="overflowIndexes.has(index) ? -1 : undefined"
               :title="trailCrumb(section)?.title ?? resolvedLabel(section)"
               v-bind="ariaCurrent(section.key === activeSection?.key)"
-              class="flex min-w-0 items-center gap-2 pr-1 pl-3 transition-colors hover:text-foreground focus-visible:text-foreground"
+              class="flex min-w-0 items-center gap-2 pr-1 pl-3 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
             >
               <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
               <span class="sr-only">{{ $t(section.label) }}:</span>
@@ -38,16 +38,16 @@
                 data-slot="section-tab-crumb-menu"
                 :tabindex="overflowIndexes.has(index) ? -1 : undefined"
                 :aria-label="$t('shell.trail.open_section', { section: $t(section.label) })"
-                class="flex items-center justify-center pr-2 pl-1 transition-colors hover:text-foreground focus-visible:text-foreground pointer-coarse:min-w-11 pointer-coarse:px-3"
+                class="flex items-center justify-center pr-2 pl-1 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-w-11 pointer-coarse:px-3"
               >
                 <ChevronDown class="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" class="w-60 rounded-none p-1 shadow-none">
+              <DropdownMenuContent align="start" class="w-60 p-1 shadow-none">
                 <DropdownMenuItem
                   v-for="child in section.children"
                   :key="child.key"
                   as-child
-                  class="cursor-pointer gap-3 rounded-none px-3 py-2.5 text-sm font-medium pointer-coarse:min-h-11"
+                  class="cursor-pointer gap-3 px-3 py-2.5 text-sm font-medium pointer-coarse:min-h-11"
                 >
                   <Link :href="sectionChildHref(child)" prefetch :cache-for="SHELL_PREFETCH_CACHE_FOR" v-bind="ariaCurrent(activeSectionChild(section)?.key === child.key)">
                     <span class="flex-1">{{ $t(child.label) }}</span>
@@ -56,7 +56,7 @@
                 <DropdownMenuItem
                   v-if="!section.children?.length"
                   as-child
-                  class="cursor-pointer gap-3 rounded-none px-3 py-2.5 text-sm font-medium pointer-coarse:min-h-11"
+                  class="cursor-pointer gap-3 px-3 py-2.5 text-sm font-medium pointer-coarse:min-h-11"
                 >
                   <Link :href="sectionHref(section)" prefetch :cache-for="SHELL_PREFETCH_CACHE_FOR">
                     <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
@@ -98,12 +98,12 @@
           </template>
           <ChevronDown class="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" class="w-60 rounded-none p-1 shadow-none">
+        <DropdownMenuContent align="end" class="w-60 p-1 shadow-none">
           <template v-for="(section, index) in overflowing" :key="section.key">
             <DropdownMenuSeparator v-if="index > 0 && section.startsGroup" />
             <DropdownMenuItem
               as-child
-              class="cursor-pointer gap-3 rounded-none px-3 py-2.5 text-sm font-medium pointer-coarse:min-h-11"
+              class="cursor-pointer gap-3 px-3 py-2.5 text-sm font-medium pointer-coarse:min-h-11"
             >
               <Link
                 :href="sectionHref(section)"
@@ -120,7 +120,7 @@
               v-for="child in section.children"
               :key="child.key"
               as-child
-              class="cursor-pointer gap-3 rounded-none py-2.5 pr-3 pl-10 text-sm text-muted-foreground pointer-coarse:min-h-11"
+              class="cursor-pointer gap-3 py-2.5 pr-3 pl-10 text-sm text-muted-foreground pointer-coarse:min-h-11"
             >
               <Link
                 :href="sectionChildHref(child)"
@@ -135,7 +135,7 @@
             <DropdownMenuItem
               v-if="trailCrumb(section)"
               as-child
-              class="cursor-pointer gap-3 rounded-none py-2.5 pr-3 pl-10 text-sm text-muted-foreground pointer-coarse:min-h-11"
+              class="cursor-pointer gap-3 py-2.5 pr-3 pl-10 text-sm text-muted-foreground pointer-coarse:min-h-11"
             >
               <Link
                 :href="trailCrumb(section)!.href"
@@ -159,7 +159,8 @@
         :href="route('administration')"
         prefetch
         :cache-for="SHELL_PREFETCH_CACHE_FOR"
-        :class="[tabClass(false), 'col-start-3']"
+        v-bind="ariaCurrent(onAllSections)"
+        :class="[tabClass(onAllSections), 'col-start-3']"
       >
         <LayoutGrid class="size-4 shrink-0" aria-hidden="true" />
         {{ $t('shell.chrome.all_sections') }}
@@ -226,6 +227,17 @@ const resolvedHref = (section: AdminSection) => {
 const overflowing = computed(() => sections.value.filter((_, index) => overflowIndexes.value.has(index)));
 const activeOverflowing = computed(() => overflowing.value.find(section => section.key === props.activeSection?.key));
 
+// Visi skyriai belongs to no section, so the route itself lights it.
+const onAllSections = computed(() => {
+  void page.url;
+  try {
+    return Boolean(route().current('administration'));
+  }
+  catch {
+    return false;
+  }
+});
+
 const hasTaskBadge = (section: AdminSection) => props.workspace?.key === 'pradzia' && section.key === 'uzduotys';
 
 const startsGroup = (section: AdminSection, index: number) => index > 0 && section.startsGroup;
@@ -233,14 +245,15 @@ const startsGroup = (section: AdminSection, index: number) => index > 0 && secti
 const crumbTabClass = (active: boolean) => [
   'flex h-10 items-stretch whitespace-nowrap border-b-2 text-sm font-semibold transition-colors pointer-coarse:h-11',
   active
-    ? 'border-brand-fill text-foreground'
-    : 'border-transparent text-muted-foreground hover:border-brand-fill focus-within:border-brand-fill',
+    ? 'border-brand-fill text-brand'
+    : 'border-transparent text-muted-foreground',
 ];
 
 const tabClass = (active: boolean) => [
   'flex h-10 items-center gap-2 whitespace-nowrap border-b-2 px-3 text-sm font-semibold transition-colors pointer-coarse:h-11',
+  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
   active
-    ? 'border-brand-fill text-foreground'
-    : 'border-transparent text-muted-foreground hover:border-brand-fill hover:text-foreground focus-visible:border-brand-fill',
+    ? 'border-brand-fill text-brand'
+    : 'border-transparent text-muted-foreground hover:text-foreground',
 ];
 </script>

@@ -41,6 +41,14 @@ describe('TaskCountBadge', () => {
     expect(badge.text()).toContain('shell.badges.tasks_overdue');
   });
 
+  it('marks overdue with an icon, not colour alone', () => {
+    setTasks(3);
+    expect(mount(TaskCountBadge).find('svg').exists()).toBe(false);
+
+    setTasks(3, 1);
+    expect(mount(TaskCountBadge).find('svg').exists()).toBe(true);
+  });
+
   it('caps a very long list', () => {
     setTasks(140);
 

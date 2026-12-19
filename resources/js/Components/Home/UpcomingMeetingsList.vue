@@ -2,9 +2,8 @@
   <OverviewSection
     data-tour="meetings-card"
     :title="$t('Artimiausi posėdžiai')"
+    :count="hasMore ? allCount : undefined"
     :icon="CalendarDays"
-    :variant="editorial ? 'editorial' : 'home'"
-    content-ruled
     :empty="meetings.length === 0"
     :empty-text="$t('artimiausiu metu nieko nesuplanuota')"
     :href="hasMore ? undefined : href"
@@ -13,8 +12,8 @@
     <!-- One header action: the dialog when the list is cut, which itself links to every meeting. -->
     <template v-if="hasMore" #actions>
       <SectionHeaderAction
-        :tone="editorial ? 'muted' : 'brand'"
-        :label="$t('Rodyti visus (:count)', { count: String(allCount) })"
+        tone="muted"
+        :label="$t('Rodyti visus')"
         trailing-chevron
         data-slot="upcoming-meetings-more"
         @click="dialogOpen = true"
@@ -23,13 +22,12 @@
 
     <CollectionRowList
       :items="visibleMeetings"
-      :frame="editorial ? 'rules' : 'box'"
+      frame="rules"
       :item-key="meeting => meeting.id"
-      :class="!editorial && 'backdrop-blur-sm'"
       data-slot="upcoming-meetings"
     >
       <template #default="{ item: meeting }">
-        <UpcomingMeetingRow :meeting :editorial />
+        <UpcomingMeetingRow :meeting />
       </template>
     </CollectionRowList>
 
@@ -43,7 +41,7 @@
             </DialogDescription>
           </DialogHeader>
           <div class="min-h-0 flex-1 overflow-y-auto" data-slot="upcoming-meetings-dialog-list">
-            <CollectionRowList :items="meetings" frame="box" :item-key="meeting => meeting.id">
+            <CollectionRowList :items="meetings" frame="rules" :item-key="meeting => meeting.id">
               <template #default="{ item: meeting }">
                 <UpcomingMeetingRow :meeting />
               </template>
@@ -74,7 +72,6 @@ import UpcomingMeetingRow from './UpcomingMeetingRow.vue';
 import type { HomeMeeting } from './types';
 
 const props = withDefaults(defineProps<{
-  editorial?: boolean;
   meetings: HomeMeeting[];
   /** Every upcoming meeting, when the server capped `meetings`. */
   total?: number;

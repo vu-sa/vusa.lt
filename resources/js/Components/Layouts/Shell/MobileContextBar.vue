@@ -2,7 +2,7 @@
   <!-- Phones: one row says where you are and doubles as the section switcher (the tab row would overflow). -->
   <div
     data-slot="mobile-context-bar"
-    class="relative shrink-0 border-b border-(--border-opaque) bg-background/94 md:hidden [.a11y-contrast_&]:bg-background"
+    class="relative shrink-0 border-b border-(--border-opaque) bg-background/85 md:hidden [.a11y-contrast_&]:bg-background"
   >
     <SeasonalAnchor name="context-bar" class="pointer-events-none absolute inset-x-0 top-full z-10 mt-px" />
     <div class="flex h-12 items-stretch">

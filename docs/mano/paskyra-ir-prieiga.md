@@ -110,6 +110,8 @@ pasiekiami paskyros meniu per **Išvaizda → Prieinamumas** ir viešos svetain�
 
 </ChangelogNote>
 
+Telefone tuos pačius nustatymus rasi apatinės juostos **Meniu**.
+
 Galima pakeisti teksto dydį, padidinti kontrastą, pabraukti nuorodas ir pasirinkti **Sumažinti judesį**.
 Pasirinkimai išsaugomi šioje naršyklėje ir galioja Mano VU SA bei viešoje svetainėje tame pačiame
 svetainės domene. Jie neperkeliami į kitą įrenginį. Jei naršyklė neleidžia jų išsaugoti, nustatymai

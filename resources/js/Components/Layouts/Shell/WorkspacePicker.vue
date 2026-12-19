@@ -12,9 +12,11 @@
       >
         <Button
           variant="outline"
-          :class="home && 'border-brand/25! bg-brand/[0.04]! text-brand hover:bg-brand/10!'"
           size="xs"
-          class="gap-2 px-3 text-xs font-semibold uppercase tracking-wide pointer-coarse:h-11"
+          :class="[
+            'gap-2 border-brand/25 bg-brand/[0.04] px-3 text-xs font-semibold uppercase tracking-wide text-brand pointer-coarse:h-11',
+            'hover:border-brand/40 hover:bg-brand/10 hover:text-brand aria-expanded:border-brand/40 aria-expanded:bg-brand/10 aria-expanded:text-brand',
+          ]"
         >
           <component :is="workspaceIcon(activeWorkspace?.key ?? 'pradzia')" class="size-4 text-brand" />
           <span>{{ activeWorkspace ? $t(activeWorkspace.label) : $t('shell.chrome.workspaces') }}</span>
@@ -23,9 +25,7 @@
         </Button>
       </PopoverTrigger>
 
-      <!-- `@close-auto-focus.prevent`: reka returns focus to the trigger on close, and on hover
-           that would only be noise. `@open-auto-focus` is prevented for hover opens alone, so a
-           keyboard open still lands focus in the panel. -->
+      <!-- Auto-focus is skipped for hover opens alone: a keyboard open lands in the panel and Esc returns to the trigger. -->
       <PopoverContent
         align="start"
         class="w-[26rem] max-w-[calc(100vw-2rem)] p-0 shadow-none"
@@ -33,8 +33,8 @@
         @mouseleave="scheduleClose"
         @focusin="openNow"
         @focusout="scheduleClose"
-        @open-auto-focus="onOpenAutoFocus"
-        @close-auto-focus.prevent
+        @open-auto-focus="skipForHover"
+        @close-auto-focus="skipForHover"
       >
         <ul>
           <li v-for="workspace in workspaces" :key="workspace.key">
@@ -121,7 +121,6 @@ import { ariaCurrent } from '@/Utils/ariaCurrent';
 import TaskCountBadge from './TaskCountBadge.vue';
 
 const props = defineProps<{
-  home?: boolean;
   workspaces: AdminWorkspace[];
   activeWorkspace?: AdminWorkspace;
   activeSection?: AdminSection;
@@ -137,7 +136,7 @@ const onPradzia = computed(() => props.activeWorkspace?.key === 'pradzia');
 
 const { open, openedByHover, openNow, cancelClose, close, scheduleClose, onOpenChange } = useHoverPopover();
 
-function onOpenAutoFocus(event: Event): void {
+function skipForHover(event: Event): void {
   if (openedByHover.value) {
     event.preventDefault();
   }

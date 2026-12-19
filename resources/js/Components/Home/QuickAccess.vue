@@ -1,21 +1,18 @@
 <template>
-  <section v-if="links.length > 0" data-slot="home-quick-access">
-    <h2 class="text-lg font-semibold tracking-tight text-foreground">
-      {{ $t('home.quick_access.title') }}
-    </h2>
-
-    <HomeTileGrid :items="links" :columns class="mt-3" />
-  </section>
+  <OverviewSection v-if="links.length > 0" :title="$t('home.quick_access.title')" data-slot="home-quick-access">
+    <NavigationTiles :items="links" :columns="tileColumns" />
+  </OverviewSection>
 </template>
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { Boxes, Landmark, UserPlus, Users } from '@lucide/vue';
+import { UserPlus, Users } from '@lucide/vue';
 import { computed } from 'vue';
 
+import { NavigationTiles, OverviewSection, type NavigationTileItem } from '@/Components/Patterns';
 import { useAdminNavigation, workspaceHref } from '@/Composables/useAdminNavigation';
+import { workspaceIcon } from '@/Constants/adminWorkspaces';
 
-import HomeTileGrid, { type HomeTile } from './HomeTileGrid.vue';
 import type { HomeRegistrationForm } from './types';
 
 const props = withDefaults(defineProps<{
@@ -34,20 +31,24 @@ const registrationLinks = {
 
 const { workspaces } = useAdminNavigation();
 
-const links = computed<HomeTile[]>(() => {
-  const visak = workspaces.value.find(workspace => workspace.key === 'atstovavimas');
-  const visakHref = visak ? workspaceHref(visak) : undefined;
+const links = computed<NavigationTileItem[]>(() => {
+  const destinations = ['atstovavimas', 'rezervacijos'].map((key) => {
+    const workspace = workspaces.value.find(candidate => candidate.key === key);
+    const href = workspace && workspaceHref(workspace);
+
+    return workspace && href
+      ? { key, label: workspace.label, description: workspace.description, href, icon: workspaceIcon(key) }
+      : null;
+  });
 
   return [
-    visak && visakHref
-      ? { key: 'visak', label: visak.label, description: visak.description, href: visakHref, icon: Landmark }
-      : null,
-    workspaces.value.some(workspace => workspace.key === 'rezervacijos')
-      ? { key: 'reservations', label: 'home.quick_access.manage_reservations', description: 'home.quick_access.manage_reservations_description', href: route('dashboard.reservations'), icon: Boxes }
-      : null,
+    ...destinations,
     ...props.registrationForms.map(form => ({ key: `registrations-${form.key}`, href: form.href, ...registrationLinks[form.key] })),
   ]
     .filter(link => link !== null)
-    .map(link => ({ id: link.key, href: link.href, icon: link.icon, label: $t(link.label), detail: $t(link.description) }));
+    .map(link => ({ ...link, label: $t(link.label), description: $t(link.description) }));
 });
+
+// Full width with fewer destinations than columns would leave empty ruled cells; fill the row instead.
+const tileColumns = computed<2 | 3 | 4>(() => Math.min(props.columns, Math.max(2, links.value.length)) as 2 | 3 | 4);
 </script>

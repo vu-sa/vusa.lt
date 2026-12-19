@@ -162,7 +162,7 @@ describe('ShowAdminHome', () => {
       expect(main.querySelector(section)).not.toBeNull();
     }
     expect(sidebar.element.firstElementChild).toBe(sidebar.get('create-shortcuts-stub').element);
-    expect(primary.element.nextElementSibling).toBe(wrapper.get('site-content-lists-stub').element);
+    expect(wrapper.get('[data-slot="home-destinations-section"]').element.nextElementSibling).toBe(wrapper.get('site-content-lists-stub').element);
     expect(wrapper.find('[data-slot="home-reference"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="home-secondary-section"]').exists()).toBe(false);
   });
@@ -173,7 +173,7 @@ describe('ShowAdminHome', () => {
       recentlyEdited: [{ id: 'b' }],
     });
     const reference = wrapper.get('[data-slot="home-reference"]');
-    expect(reference.element.previousElementSibling).toBe(wrapper.get('[data-slot="home-primary-section"]').element);
+    expect(reference.element.previousElementSibling).toBe(wrapper.get('[data-slot="home-destinations-section"]').element);
     expect(reference.find('recently-edited-list-stub').exists()).toBe(true);
     expect(reference.find('followed-institutions-list-stub').exists()).toBe(true);
   });
@@ -200,13 +200,13 @@ describe('ShowAdminHome', () => {
     expect(primary.find('aside').find('create-shortcuts-stub').exists()).toBe(true);
   });
 
-  it('keeps compact destinations with the sidebar actions', () => {
+  it('spans the destination tiles across the full width under the grid', () => {
     const wrapper = mountPage({ reservationDraft: { name: null, count: 2, start_time: null, end_time: null } });
 
-    expect(wrapper.get('[data-slot="home-sidebar"] [data-slot="home-destinations-section"]').element)
+    expect(wrapper.get('[data-slot="home-primary-section"]').element.nextElementSibling)
       .toBe(wrapper.get('[data-slot="home-destinations-section"]').element);
     expect(wrapper.findAll('quick-access-stub')).toHaveLength(1);
-    expect(wrapper.findComponent({ name: 'QuickAccess' }).props('columns')).toBe(2);
+    expect(wrapper.findComponent({ name: 'QuickAccess' }).props('columns')).toBe(4);
   });
 
   it('shows the first three upcoming tasks and counts all remaining open tasks', () => {
@@ -215,7 +215,13 @@ describe('ShowAdminHome', () => {
       .findComponent({ name: 'AttentionQueue' });
 
     expect(queue.props('tasks')).toEqual(upcomingTasks.slice(0, 3));
-    expect(queue.props('remainingCount')).toBe(4);
+    expect(queue.props('stats')).toMatchObject({ total: 7 });
+  });
+
+  it('opens the meetings collection, not the workspace overview, from „Visi posėdžiai“', () => {
+    const wrapper = mountPage({});
+
+    expect(wrapper.findComponent({ name: 'UpcomingMeetingsList' }).props('href')).toContain('meetings.index');
   });
 
   it('hands an unfinished reservation to the quick actions instead of giving it a section', () => {

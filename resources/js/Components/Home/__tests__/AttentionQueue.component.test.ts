@@ -48,14 +48,15 @@ describe('AttentionQueue', () => {
     expect(wrapper.text()).toContain('Visos užduotys');
   });
 
-  it('links to the remaining task count when the home page has more tasks', () => {
+  it('counts every open task beside the heading and links to all of them', () => {
     const wrapper = mount(AttentionQueue, {
-      props: { tasks: [task()], stats: { ...stats, total: 4 }, remainingCount: 3, moreHref: '/mano/tasks' },
+      props: { tasks: [task()], stats: { ...stats, total: 4 }, moreHref: '/mano/tasks' },
     });
 
     const moreLink = wrapper.find('header a');
     expect(moreLink.attributes('href')).toBe('/mano/tasks');
-    expect(moreLink.text()).toBe('ir dar :count');
+    expect(moreLink.text()).toBe('Visos užduotys');
+    expect(wrapper.get('[data-slot="overview-section-count"]').text()).toBe('4');
   });
 
   it('links a task straight to the screen that finishes it, with what it is about', () => {

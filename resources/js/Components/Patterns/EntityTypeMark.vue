@@ -8,13 +8,13 @@
   >
     <span
       :class="[
-        'inline-flex shrink-0 items-center justify-center bg-[var(--entity-category-surface)] text-[var(--entity-category)]',
-        boxClass,
+        'inline-flex shrink-0 items-center justify-center text-[var(--entity-category)]',
+        !plain && ['bg-[var(--entity-category-surface)]', boxClass],
       ]"
       :style="categoryVariables"
       aria-hidden="true"
     >
-      <component :is="definition.icon" :class="iconClass" />
+      <component :is="definition.icon" :class="plain ? 'size-4' : iconClass" />
     </span>
     <span v-if="!iconOnly">{{ $t(label ?? definition.label) }}</span>
   </span>
@@ -36,6 +36,8 @@ const props = withDefaults(defineProps<{
   size?: 'sm' | 'md' | 'lg' | 'xl';
   /** A stand-in for a missing picture next to the record's own name: the label would only repeat the type. */
   iconOnly?: boolean;
+  /** The coloured icon alone, without its tinted box, for rows among plain icons. */
+  plain?: boolean;
   class?: HTMLAttributes['class'];
 }>(), {
   label: undefined,

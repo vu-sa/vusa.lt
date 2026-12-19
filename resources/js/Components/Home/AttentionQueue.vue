@@ -4,17 +4,14 @@
     data-tour="tasks-card"
     :title="$t('home.tasks_title')"
     :count="stats.total"
-    variant="editorial"
-    content-ruled
     :href="moreHref"
-    :href-label="remainingCount > 0 ? $t('ir dar :count', { count: String(remainingCount) }) : $t('Visos užduotys')"
+    :href-label="$t('Visos užduotys')"
     :empty="tasks.length === 0"
     :empty-text="stats.total > 0 ? $t('Artimiausiu metu užduočių nėra') : $t('Šiuo metu nieko nelaukia')"
   >
     <CollectionRowList
       :items="rows"
-      class="overflow-hidden rounded-sm border-x border-border bg-card/25"
-      frame="rules"
+      frame="panel"
       :item-key="task => task.id"
       :row-hover="task => Boolean(task.href)"
     >
@@ -23,11 +20,11 @@
           :is="task.href ? Link : 'div'"
           :href="task.href ?? undefined"
           :prefetch="task.href ? true : undefined"
-          :class="[ROW_LINK_CLASS, 'flex-col gap-1! px-4! py-3! sm:flex-row sm:items-center! sm:gap-4!']"
+          :class="cn(ROW_LINK_CLASS, 'flex-col gap-1 sm:flex-row sm:items-center sm:gap-4')"
         >
           <span class="min-w-0 flex-1">
-            <span class="block text-pretty text-[0.9375rem] font-semibold text-foreground">{{ task.name }}</span>
-            <span v-if="task.context" class="mt-1 block text-[0.8125rem] text-muted-foreground">{{ task.context }}</span>
+            <span :class="[ROW_TITLE_CLASS, 'block font-semibold! text-pretty']">{{ task.name }}</span>
+            <span v-if="task.context" :class="[ROW_SUB_CLASS, 'mt-0.5 block']">{{ task.context }}</span>
           </span>
           <time
             v-if="task.due"
@@ -55,17 +52,17 @@ import { CalendarClock, CircleAlert } from '@lucide/vue';
 import { computed } from 'vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
+import { ROW_LINK_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import { getMeetingAgendaUrl, getTaskableUrl } from '@/Composables/useTaskPresentation';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { cn } from '@/Utils/Shadcn/utils';
 
 import type { HomeTask } from './types';
 
 const props = defineProps<{
   tasks: HomeTask[];
   stats: { total: number; overdue: number; dueSoon: number };
-  remainingCount?: number;
   moreHref: string;
 }>();
 

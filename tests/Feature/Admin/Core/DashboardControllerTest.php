@@ -276,7 +276,7 @@ describe('dashboard calendar and news', function (): void {
                 ->component('Admin/ShowAdminHome')
                 ->loadDeferredProps('secondary', fn (Assert $page) => $page
                     ->has('upcomingCalendarEvents')
-                    ->whereType('upcomingCalendarEvents.0.image', 'string|null')
+                    ->missing('upcomingCalendarEvents.0.image')
                 )
             );
     });
@@ -336,6 +336,23 @@ describe('dashboard calendar and news', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/ShowAdminHome')
                 ->loadDeferredProps('secondary', fn (Assert $page) => $page->has('latestNews'))
+            );
+    });
+
+    test('news and events reach users without content permissions', function (): void {
+        Calendar::query()->delete();
+        News::factory()->for($this->tenant)->create(['lang' => 'lt', 'publish_time' => now()->subHour(), 'draft' => false]);
+        Calendar::factory()->for($this->tenant)->create(['date' => now()->addDays(5), 'is_draft' => false]);
+
+        expect($this->user->can('viewAny', News::class))->toBeFalse();
+
+        asUserWithInertia($this->user)
+            ->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->loadDeferredProps('secondary', fn (Assert $page) => $page
+                    ->has('latestNews', 1)
+                    ->has('upcomingCalendarEvents', 1)
+                )
             );
     });
 
@@ -403,7 +420,7 @@ describe('dashboard calendar and news', function (): void {
             );
     });
 
-    test('news with image returns its thumbnail URL', function (): void {
+    test('news with image returns its image data', function (): void {
         // Delete any existing news first
 
         // Create news with an image
@@ -422,7 +439,7 @@ describe('dashboard calendar and news', function (): void {
                 ->component('Admin/ShowAdminHome')
                 ->loadDeferredProps('secondary', fn (Assert $page) => $page
                     ->has('latestNews', 1)
-                    ->where('latestNews.0.image', $news->fresh()->imageData('image')['thumb'])
+                    ->where('latestNews.0.image', $news->fresh()->imageData('image'))
                 )
             );
     });
@@ -629,23 +646,6 @@ describe('Pradžia secondary panels', function (): void {
                     ->has('recentlyEdited', 2)
                     ->where('recentlyEdited.0.title', 'Vienas posėdis')
                     ->where('recentlyEdited.1.title', 'Senesnis posėdis')
-                )
-            );
-    });
-
-    test('site content is only assembled for users who can see it', function (): void {
-        News::factory()->for($this->tenant)->create([
-            'lang' => 'lt',
-            'publish_time' => now()->subHour(),
-            'draft' => false,
-        ]);
-
-        asUserWithInertia($this->user)
-            ->get(route('dashboard'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->has('latestNews', 0)
-                    ->has('upcomingCalendarEvents', 0)
                 )
             );
     });

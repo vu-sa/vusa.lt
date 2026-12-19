@@ -90,7 +90,7 @@ describe('NotificationsIndicator', () => {
     });
 
     expect(wrapper.text()).toContain('1');
-    expect(wrapper.find('[data-tour="notifications-indicator"]').exists()).toBe(true);
+    expect(wrapper.get('[data-tour="notifications-indicator"]').attributes('aria-label')).toBe('shell.badges.notifications_unread');
   });
 
   it('renders empty state when there are no unread notifications', async () => {
@@ -108,7 +108,7 @@ describe('NotificationsIndicator', () => {
       global: { stubs: popoverStubs },
     });
 
-    expect(wrapper.text()).toContain('Nėra naujų pranešimų');
+    expect(wrapper.text()).toContain('notifications.index.empty_unread_title');
   });
 
   it('renders notification items and scroll container inside popover content', () => {

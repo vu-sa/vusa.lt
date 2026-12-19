@@ -85,12 +85,12 @@ class DashboardController extends AdminController
         );
 
         $upcomingCalendarEvents = Inertia::defer(
-            fn () => $user()->can('viewAny', News::class) ? $this->upcomingCalendarEvents() : [],
+            fn () => $this->upcomingCalendarEvents(),
             $secondary,
         );
 
         $latestNews = Inertia::defer(
-            fn () => $user()->can('viewAny', News::class) ? $this->latestNews() : [],
+            fn () => $this->latestNews(),
             $secondary,
         );
 
@@ -213,6 +213,7 @@ class DashboardController extends AdminController
                 return [
                     'id' => $institution->id,
                     'name' => $institution->name,
+                    'governance_scope' => $institution->governance_scope,
                     'is_active' => (bool) $institution->is_active,
                     ...$activityStatus->toArray(),
                 ];
@@ -262,7 +263,6 @@ class DashboardController extends AdminController
         return Calendar::query()
             ->where('is_draft', false)
             ->where('date', '>=', now())
-            ->with('media')
             ->orderBy('date')
             ->take(3)
             ->get()
@@ -272,7 +272,6 @@ class DashboardController extends AdminController
                 'date' => $event->date->toISOString(),
                 'end_date' => $event->end_date?->toISOString(),
                 'is_all_day' => (bool) $event->is_all_day,
-                'image' => ($event->imageData('main_image') ?? $event->imageData('images'))['thumb'] ?? null,
                 'public_url' => $event->publicUrl(app()->getLocale()),
             ])
             ->all();
@@ -295,7 +294,7 @@ class DashboardController extends AdminController
                 'permalink' => $news->permalink,
                 'lang' => $news->lang,
                 'publish_time' => $news->publish_time,
-                'image' => $news->imageData('image')['thumb'] ?? null,
+                'image' => $news->imageData('image'),
                 'public_url' => $news->publicUrl(),
             ])
             ->all();

@@ -2,11 +2,9 @@
   <OverviewSection
     :title="$t('reservations.cart.unfinished')"
     :icon="ShoppingBasket"
-    :variant
-    content-ruled
     data-slot="reservation-draft-summary"
   >
-    <CollectionRowList :items="[draft]" frame="box">
+    <CollectionRowList :items="[draft]" frame="panel">
       <template #default>
         <ReservationDraftRow :draft />
       </template>
@@ -24,10 +22,7 @@ import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import ReservationDraftRow from './ReservationDraftRow.vue';
 import type { ReservationDraftSummaryData } from './types';
 
-withDefaults(defineProps<{
+defineProps<{
   draft: ReservationDraftSummaryData;
-  variant?: 'default' | 'home';
-}>(), {
-  variant: 'default',
-});
+}>();
 </script>

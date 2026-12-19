@@ -1,22 +1,19 @@
 <template>
   <!-- Nothing edited is not a status worth reporting, so an empty list leaves no trace. -->
-  <OverviewSection v-if="records.length > 0" :title="$t('Neseniai redaguota')" :icon="History" :variant="editorial ? 'editorial' : 'home'" content-ruled>
+  <OverviewSection v-if="records.length > 0" :title="$t('Neseniai redaguota')" :icon="History" show-icon>
     <CollectionRowList
       :items="records"
-      :frame="editorial ? 'rules' : 'box'"
+      frame="rules"
       :item-key="record => `${record.type}:${record.id}`"
-      :class="!editorial && 'backdrop-blur-sm'"
       data-slot="recently-edited"
     >
       <template #default="{ item: record }">
-        <Link :href="record.href" prefetch :class="cn(ROW_LINK_CLASS, 'relative flex-col gap-1', editorial && 'pl-10 sm:pl-10')">
-          <History v-if="editorial" class="absolute top-3 left-3 size-4 text-muted-foreground" aria-hidden="true" />
-          <span :class="['line-clamp-2 text-pretty text-foreground', editorial ? 'text-sm font-medium' : 'font-semibold']">{{ record.title }}</span>
-          <span class="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-            <EntityTypeMark :type="record.type" class="text-xs" />
-            <span aria-hidden="true">·</span>
-            <span>{{ formatNearDate(record.changed_at, { thresholdDays: 365 }) }}</span>
-          </span>
+        <Link :href="record.href" prefetch :class="cn(ROW_LINK_CLASS, 'items-center')">
+          <InstitutionIcon v-if="record.type === ModelEnum.INSTITUTION" :scope="record.governance_scope" />
+          <EntityTypeMark v-else :type="record.type" icon-only plain />
+          <span class="sr-only">{{ $t(getEntityTypeDefinition(record.type)?.label ?? '') }}:</span>
+          <span :class="[ROW_TITLE_CLASS, 'min-w-0 flex-1 truncate']" :title="record.title">{{ record.title }}</span>
+          <time :class="[ROW_SUB_CLASS, 'shrink-0']" :datetime="record.changed_at">{{ formatNearDate(record.changed_at, { thresholdDays: 365 }) }}</time>
         </Link>
       </template>
     </CollectionRowList>
@@ -29,16 +26,18 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { History } from '@lucide/vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
+import { ROW_LINK_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
+import InstitutionIcon from '@/Components/Institutions/InstitutionIcon.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { getEntityTypeDefinition } from '@/Constants/entityTypes';
+import { ModelEnum } from '@/Types/enums';
 import { cn } from '@/Utils/Shadcn/utils';
 
 import type { HomeRecentRecord } from './types';
 
 defineProps<{
-  editorial?: boolean;
   records: HomeRecentRecord[];
 }>();
 

@@ -13,21 +13,21 @@
         :href="requestsHref"
         :href-label="$t('shell.sections.pagalbos_uzklausos')"
       >
-        <ul class="divide-y divide-border border-y border-border" data-slot="new-requests">
-          <li v-for="request in newRequests" :key="request.id">
+        <CollectionRowList :items="newRequests" frame="panel" :item-key="request => request.id" data-slot="new-requests">
+          <template #default="{ item: request }">
             <Link
               :href="route('supportRequests.show', request.id)"
               prefetch
-              class="flex items-center gap-3 px-1 py-3 hover:bg-secondary pointer-coarse:py-4"
+              :class="cn(ROW_LINK_CLASS, 'items-center')"
             >
               <span class="min-w-0 flex-1">
-                <span class="block truncate font-medium">{{ request.title }}</span>
-                <span v-if="request.reporter" class="block truncate text-sm text-muted-foreground">{{ request.reporter }}</span>
+                <span :class="[ROW_TITLE_CLASS, 'block truncate']">{{ request.title }}</span>
+                <span v-if="request.reporter" :class="[ROW_SUB_CLASS, 'mt-0.5 block truncate']">{{ request.reporter }}</span>
               </span>
-              <span v-if="request.created_at" class="shrink-0 text-sm text-muted-foreground">{{ formatNearDate(request.created_at) }}</span>
+              <span v-if="request.created_at" class="shrink-0 text-xs text-muted-foreground">{{ formatNearDate(request.created_at) }}</span>
             </Link>
-          </li>
-        </ul>
+          </template>
+        </CollectionRowList>
       </OverviewSection>
     </template>
 
@@ -44,14 +44,14 @@
         :href="route('systemStatus')"
         :href-label="$t('sistema.overview.status_link')"
       >
-        <p v-if="(problems ?? []).length === 0" class="border-y border-border py-3 text-sm text-muted-foreground" data-slot="system-ok">
+        <p v-if="(problems ?? []).length === 0" :class="[ROW_LIST_CLASS, ROW_PADDING_CLASS, 'text-sm text-muted-foreground']" data-slot="system-ok">
           {{ $t('sistema.overview.status_ok') }}
         </p>
-        <ul v-else class="divide-y divide-border border-y border-border" data-slot="system-problems">
+        <ul v-else :class="ROW_LIST_CLASS" data-slot="system-problems">
           <li
             v-for="problem in problems"
             :key="problem.check"
-            :class="['px-1 py-3 text-sm font-medium', problem.status === 'error' ? 'text-status-danger' : 'text-status-attention']"
+            :class="[ROW_PADDING_CLASS, 'text-sm font-medium', problem.status === 'error' ? 'text-status-danger' : 'text-status-attention']"
           >
             {{ $t('sistema.overview.status_problem', {
               check: $t(`sistema.overview.checks.${problem.check}`),
@@ -72,15 +72,20 @@ import { computed } from 'vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
 import WorkspaceSectionTiles from '@/Components/Overview/WorkspaceSectionTiles.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import { ROW_LINK_CLASS, ROW_LIST_CLASS, ROW_PADDING_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import { OverviewSection } from '@/Components/Patterns';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { cn } from '@/Utils/Shadcn/utils';
 import { Skeleton } from '@/Components/ui/skeleton';
-import { formatNearDate } from '@/Utils/dateTime';
 
 const props = defineProps<{
   counts: { openRequests: number | null; queuedMail: number | null; roles: number | null; users: number | null; futureDutyHolders: number | null };
   newRequests: { id: string; title: string; reporter: string | null; created_at: string | null }[];
   problems?: { check: string; status: string }[];
 }>();
+
+const { formatNearDate } = useDateFormatter();
 
 // `supportRequests.index` only redirects here; link the destination itself.
 const requestsHref = route('mySupportRequests.index', { tab: 'all' });

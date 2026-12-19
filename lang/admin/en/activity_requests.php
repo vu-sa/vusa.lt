@@ -16,7 +16,7 @@ return [
         'record_title' => 'Activity requests',
         'active_title' => 'Waiting for your answer',
         'answer' => 'Answer',
-        'view_all' => 'All activity requests (:count)',
+        'view_all' => 'All activity requests',
         'empty_title' => 'No activity requests',
         'empty_description' => 'Questions you receive about institution activity and their response statuses will appear here.',
         'unavailable_institution' => 'Institution is no longer available',

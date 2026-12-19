@@ -9,7 +9,7 @@ import { commonStubs } from '@/tests/stubs';
 
 import SectionTabs from '../SectionTabs.vue';
 
-import { atstovavimas, kelias, learning, pradzia, rezervacijos, section, workspace } from './fixtures';
+import { atstovavimas, kelias, learning, pradzia, section, workspace } from './fixtures';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -105,7 +105,7 @@ describe('SectionTabs', () => {
     const wrapper = mount(SectionTabs, { props: { workspace: atstovavimas } });
     const nav = wrapper.find('nav');
 
-    expect(nav.classes()).toContain('bg-secondary/65');
+    expect(nav.classes()).toContain('bg-background/85');
     expect(nav.classes()).not.toContain('backdrop-blur-sm');
     expect(nav.classes()).toContain('[.a11y-contrast_&]:bg-background');
   });
@@ -130,6 +130,18 @@ describe('SectionTabs', () => {
     expect(allSections({ workspace: atstovavimas, activeSection: atstovavimas.sections[0] }).exists()).toBe(false);
   });
 
+  it('lights Visi skyriai on its own page', () => {
+    const originalRoute = route;
+    const spy = vi.spyOn(globalThis, 'route').mockImplementation(((name?: string) => name
+      ? originalRoute(name)
+      : { current: (pattern: string) => pattern === 'administration' }) as typeof route);
+    const tab = mount(SectionTabs, { props: { workspace: pradzia } }).get('[data-slot="section-tabs-all-sections"]');
+
+    expect(tab.attributes('aria-current')).toBe('page');
+    expect(tab.classes()).toContain('text-brand');
+    spy.mockRestore();
+  });
+
   it('draws a separator before a section that starts a group, but never before the first tab', () => {
     const grouped = workspace('atstovavimas', [
       section('apzvalga', 'dashboard.atstovavimas', true),
@@ -146,11 +158,10 @@ describe('SectionTabs', () => {
     const [overview, meetings] = wrapper.findAll('a');
 
     expect(meetings.attributes('aria-current')).toBe('page');
-    expect(meetings.classes()).toContain('border-brand-fill');
+    expect(meetings.classes()).toEqual(expect.arrayContaining(['border-brand-fill', 'text-brand']));
     expect(overview.attributes('aria-current')).toBeUndefined();
     expect(overview.classes()).toContain('border-transparent');
-    expect(overview.classes()).toContain('hover:border-brand-fill');
-    expect(overview.classes()).toContain('focus-visible:border-brand-fill');
+    expect(overview.classes()).toContain('focus-visible:outline-ring');
   });
 
   it('prefetches tabs with a short fresh and stale cache window', () => {
@@ -163,7 +174,7 @@ describe('SectionTabs', () => {
   });
 
   it('collapses to nothing when the workspace has a single section', () => {
-    const wrapper = mount(SectionTabs, { props: { workspace: rezervacijos } });
+    const wrapper = mount(SectionTabs, { props: { workspace: workspace('rezervacijos', [section('rezervacijos', 'reservations.index')]) } });
 
     expect(wrapper.find('nav').exists()).toBe(false);
   });

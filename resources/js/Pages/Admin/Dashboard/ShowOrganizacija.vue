@@ -13,23 +13,23 @@
         :href="route('dutiables.timeline')"
         :href-label="$t('shell.sections.pareigybiu_laikotarpiai')"
       >
-        <ul class="divide-y divide-border border-y border-border" data-slot="ending-terms">
-          <li v-for="term in endingTerms" :key="term.id">
+        <CollectionRowList :items="endingTerms" frame="panel" :item-key="term => term.id" data-slot="ending-terms">
+          <template #default="{ item: term }">
             <Link
               :href="route('duties.show', term.duty_id)"
               prefetch
-              class="flex items-center gap-3 px-1 py-3 hover:bg-secondary pointer-coarse:py-4"
+              :class="cn(ROW_LINK_CLASS, 'items-center')"
             >
               <span class="min-w-0 flex-1">
-                <span class="block truncate font-medium"><InflectedDutyName :name="term.duty" :holder="{ name: term.user, pronouns: term.pronouns }" :use-original-duty-name="term.use_original_duty_name" /></span>
-                <span v-if="term.user" class="block truncate text-sm text-muted-foreground">{{ term.user }}</span>
+                <span :class="[ROW_TITLE_CLASS, 'block truncate']"><InflectedDutyName :name="term.duty" :holder="{ name: term.user, pronouns: term.pronouns }" :use-original-duty-name="term.use_original_duty_name" /></span>
+                <span v-if="term.user" :class="[ROW_SUB_CLASS, 'mt-0.5 block truncate']">{{ term.user }}</span>
               </span>
-              <span v-if="term.ends_on" class="shrink-0 text-sm text-status-attention">
+              <span v-if="term.ends_on" class="shrink-0 text-xs text-status-attention">
                 {{ $t('organizacija.overview.ends_on', { date: formatNearDate(term.ends_on) }) }}
               </span>
             </Link>
-          </li>
-        </ul>
+          </template>
+        </CollectionRowList>
       </OverviewSection>
 
       <OverviewSection
@@ -72,8 +72,11 @@ import RecentlyEditedList from '@/Components/Home/RecentlyEditedList.vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
 import WorkspaceSectionTiles from '@/Components/Overview/WorkspaceSectionTiles.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import { ROW_LINK_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import { CollectionSkeleton, OverviewSection } from '@/Components/Patterns';
-import { formatNearDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<{
   counts: { endingSoon: number | null; emptyDuties: number | null; duties: number | null; members: number | null };
@@ -81,6 +84,8 @@ const props = defineProps<{
   coordinatorGaps: { id: number; shortname: string }[];
   recentlyEdited?: HomeRecentRecord[];
 }>();
+
+const { formatNearDate } = useDateFormatter();
 
 const canSeeDuties = computed(() => props.counts.duties !== null);
 

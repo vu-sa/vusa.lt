@@ -2,6 +2,7 @@
 
 namespace App\Services\Institutions;
 
+use App\Enums\InstitutionScope;
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\Meeting;
@@ -18,7 +19,7 @@ class AtstovavimasInstitutionPresenter
      * @param  Collection<int, Institution>  $institutions
      * @return list<array{
      *     id: string, name: string|null, short_name: string|null, tenant: array{id: int, shortname: string}|null,
-     *     types: list<array{id: int, title: string|null, slug: string|null}>, is_internal: bool, tracks_periodicity: bool, has_public_meetings: bool,
+     *     types: list<array{id: int, title: string|null, slug: string|null}>, governance_scope: InstitutionScope, is_internal: bool, tracks_periodicity: bool, has_public_meetings: bool,
      *     meeting_periodicity_days: int, upcoming_meetings_count: int, incomplete_meetings_count: int|null,
      *     last_meeting_date: string|null, next_meeting_date: string|null, last_activity_at: string|null,
      *     activity_status: array{status: string, requires_action: bool, priority: int, periodicity_days: int, effective_days_since_activity: int|null, progress_percentage: int|null, last_activity_type: string|null, last_activity_at: string|null, last_meeting_at: string|null, next_meeting_at: string|null, active_check_in_until: string|null, last_completed_check_in_at: string|null}|null,
@@ -52,6 +53,7 @@ class AtstovavimasInstitutionPresenter
                 'short_name' => $institution->getTranslation('short_name', app()->getLocale()),
                 'tenant' => $tenant === null ? null : ['id' => $tenant->id, 'shortname' => $tenant->shortname],
                 'types' => $types,
+                'governance_scope' => $institution->governance_scope,
                 'is_internal' => $institution->governance_scope->isInternal(),
                 'tracks_periodicity' => $tracked,
                 'has_public_meetings' => $institution->has_public_meetings,

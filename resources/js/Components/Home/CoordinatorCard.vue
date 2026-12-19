@@ -3,7 +3,6 @@
     v-if="coordinators.length > 0"
     :title="coordinators.length > 1 ? $t('Tavo koordinatoriai') : $t('Tavo koordinatorius')"
     :icon="UserRound"
-    variant="home"
     data-slot="coordinator-card"
   >
     <PeopleContactList :people="coordinators" :compact>

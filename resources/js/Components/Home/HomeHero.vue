@@ -16,7 +16,8 @@
       >
       <!-- Phones: faded up from the bottom so the greeting reads over any photo. -->
       <div class="home-hero-scrim-mobile absolute inset-0 sm:hidden" aria-hidden="true" />
-      <div v-if="$slots.aside" class="absolute inset-0 hidden bg-background/70 md:block" aria-hidden="true" />
+      <!-- One dark scrim from the aside's side; its text is light and the white snow shows against it. -->
+      <div v-if="$slots.aside" class="home-hero-aside-wash absolute inset-y-0 right-0 hidden w-[38rem] md:block" aria-hidden="true" />
     </div>
 
     <SeasonalAnchor name="home-hero" class="pointer-events-none absolute inset-0 max-md:hidden" />
@@ -26,7 +27,7 @@
     >
       <!-- The right side of the band, for something the page stands there (the winter tree). -->
       <!-- z-2: above the seasonal snowdrift (z-1), so the tree stands on the snow. -->
-      <div v-if="$slots.aside" class="absolute inset-y-0 right-4 z-2 hidden pt-3 sm:right-6 md:block lg:right-8" data-slot="home-hero-aside">
+      <div v-if="$slots.aside" class="dark absolute inset-y-0 right-4 z-2 hidden pt-3 sm:right-6 md:block lg:right-8" data-slot="home-hero-aside">
         <slot name="aside" />
       </div>
 
@@ -92,6 +93,16 @@ const today = computed(() => new Intl.DateTimeFormat(locale.value, {
    drifting clouds behind the photo without leaving a warm-paper seam against the blue sky. */
 :global([data-slot="admin-shell"]:has([data-slot="winter-sky-backdrop"])) .home-hero-backdrop {
   --home-hero-ground: color-mix(in oklab, var(--season-sky-ambient) 27%, var(--background));
+}
+
+.home-hero-aside-wash {
+  background-image: linear-gradient(
+    to left,
+    color-mix(in oklab, var(--ink) 78%, transparent) 0%,
+    color-mix(in oklab, var(--ink) 76%, transparent) 12rem,
+    color-mix(in oklab, var(--ink) 62%, transparent) 25rem,
+    transparent 100%
+  );
 }
 
 .home-hero-scrim-mobile {

@@ -1,7 +1,6 @@
 // Tree-shakable model icons (Lucide for admin; TypeIcon stays Fluent for public contacts pages).
 
 import {
-  Bell,
   Bookmark,
   Box,
   Calendar,
@@ -15,6 +14,7 @@ import {
   ListChecks,
   Mails,
   Menu,
+  MessageCircleWarning,
   MessageSquare,
   Newspaper,
   NotebookPen,
@@ -53,7 +53,7 @@ export const NavigationIcon = Menu;
 export const NewsIcon = Newspaper;
 export const PageIcon = Files;
 export const PermissionIcon = ShieldCheck;
-export const ProblemIcon = Bell;
+export const ProblemIcon = MessageCircleWarning;
 export const QuickLinkIcon = LayoutGrid;
 export const RelationshipIcon = Workflow;
 export const ReservationIcon = Bookmark;

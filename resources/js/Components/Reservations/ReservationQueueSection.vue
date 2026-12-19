@@ -4,8 +4,6 @@
     :title
     :icon
     :count="count || undefined"
-    variant="home"
-    content-ruled
     :empty="reservations.length === 0"
     :empty-text
     :href
@@ -17,7 +15,8 @@
     <CollectionRowList
       :items="reservations"
       :item-key="item => item.id"
-      frame="box"
+      frame="panel"
+      :row-hover="() => false"
       :data-slot="listSlot"
     >
       <template #default="{ item: reservation }">
@@ -26,7 +25,7 @@
             <Link
               :href="route('reservations.show', reservation.id)"
               prefetch
-              class="block truncate text-sm font-semibold text-foreground hover:text-brand"
+              :class="[ROW_TITLE_CLASS, 'block truncate hover:text-brand']"
             >
               {{ reservation.name }}
             </Link>
@@ -85,6 +84,7 @@ import { Clock, TriangleAlert } from '@lucide/vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import { ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import { OverviewSection, StatusText } from '@/Components/Patterns';
 import { reservationResourceStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import { formatEventDateSpan } from '@/Utils/dateTime';

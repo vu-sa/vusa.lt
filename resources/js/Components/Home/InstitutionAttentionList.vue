@@ -1,20 +1,21 @@
 <template>
   <CollectionRowList
     :items="institutions"
-    :frame
+    frame="panel"
+    :row-hover="() => false"
     :item-key="(institution: InstitutionActivityInsight) => String(institution.id)"
     :row-muted="(institution: InstitutionActivityInsight) => institution.is_active === false"
     data-slot="institutions-needing-attention"
   >
     <template #default="{ item: institution }">
       <!-- Not CollectionRow: it folds a narrow row's action into ⋯, and this row's one job is that action. -->
-      <div :class="['flex items-center gap-3 sm:gap-4', ROW_PADDING_CLASS]" data-slot="institution-attention-row">
-        <Landmark v-if="frame === 'rules'" class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <div :class="['flex items-center gap-3', ROW_PADDING_CLASS]" data-slot="institution-attention-row">
+        <InstitutionIcon :scope="institution.governance_scope" />
         <CollectionPrimaryCell
           :title="institution.name"
           :href="route('institutions.show', institution.id)"
-          :title-lines="frame === 'rules' ? 2 : 1"
-          :class="['flex-1', frame === 'rules' && '[&>a]:text-[0.9375rem] [&>a]:font-medium!']"
+          :title-lines="2"
+          class="flex-1 [&>a]:text-[0.9375rem] [&>a]:font-medium!"
         >
           <template v-if="subParts(institution).length > 0" #sub>
             <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
@@ -45,13 +46,14 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { Landmark, NotebookPen, NotebookText } from '@lucide/vue';
+import { NotebookPen, NotebookText } from '@lucide/vue';
 import { computed } from 'vue';
 
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import { ROW_PADDING_CLASS, type RowListFrame } from '@/Components/Collection/rowList';
+import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import InstitutionIcon from '@/Components/Institutions/InstitutionIcon.vue';
 import { describeInstitutionActivity } from '@/Components/Institutions/institutionActivity';
 import { StatusText } from '@/Components/Patterns';
 import { inactiveInstitutionStatus, institutionActivityStatuses } from '@/Constants/statusIcons';
@@ -61,12 +63,9 @@ import { formatDate } from '@/Utils/dateTime';
 
 import type { InstitutionActivityInsight } from './types';
 
-withDefaults(defineProps<{
+defineProps<{
   institutions: InstitutionActivityInsight[];
-  frame?: RowListFrame;
-}>(), {
-  frame: 'box',
-});
+}>();
 
 const emit = defineEmits<{
   record: [institution: InstitutionActivityInsight];

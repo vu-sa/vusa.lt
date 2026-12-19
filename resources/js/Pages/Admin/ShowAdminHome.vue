@@ -1,15 +1,9 @@
 <template>
   <OverviewPage
-    class="isolate gap-8! lg:gap-10!"
+    class="gap-8! lg:gap-10!"
     :title="$t('Mano VU SA')"
   >
     <template #hero>
-      <div
-        v-if="weatherOn"
-        aria-hidden="true"
-        class="pointer-events-none fixed inset-0 -z-10 mx-auto max-w-7xl bg-background/45 backdrop-blur-md
-          [mask-image:linear-gradient(to_right,transparent,black_2%,black_98%,transparent)]"
-      />
       <HomeHero :greeting :image="heroImage">
         <template v-if="season && weatherOn" #meta>
           <SeasonHeroWeather />
@@ -36,7 +30,6 @@
           <AttentionQueue
             :tasks="visibleTasks"
             :stats="taskStats"
-            :remaining-count="Math.max(0, taskStats.total - visibleTasks.length)"
             :more-href="route('tasks.index')"
           />
 
@@ -48,7 +41,6 @@
             <CollectionSkeleton :rows="3" />
           </template>
           <InstitutionsNeedingAttention
-            editorial
             :institutions="institutionsNeedingAttention ?? []"
             @record="recordActivityFor"
           />
@@ -56,13 +48,12 @@
 
         <UpcomingMeetingsList
           v-if="hasAtstovavimas"
-          editorial
           :meetings="upcomingMeetings"
           :total="upcomingMeetingsTotal"
-          :href="route('dashboard.atstovavimas')"
+          :href="route('meetings.index')"
         />
 
-        <OverviewStatusList editorial />
+        <OverviewStatusList />
       </div>
 
       <aside class="flex min-w-0 flex-col gap-7 lg:gap-8" data-slot="home-sidebar">
@@ -74,9 +65,10 @@
           </template>
           <SeasonTreeCard v-if="seasonTree" :tree="seasonTree" class="md:hidden" />
         </Deferred>
-        <QuickAccess :registration-forms :columns="2" data-slot="home-destinations-section" />
       </aside>
     </div>
+
+    <QuickAccess :registration-forms data-slot="home-destinations-section" />
 
     <Deferred :data="deferredProps">
       <template #fallback>
@@ -85,13 +77,11 @@
       <div
         v-if="followedInstitutions?.total || recentlyEdited?.length"
         class="grid min-w-0 gap-8"
-        :class="followedInstitutions?.total && recentlyEdited?.length
-          ? 'md:grid-cols-2'
-          : 'lg:[&_ul]:grid lg:[&_ul]:grid-cols-3 lg:[&_ul]:divide-x lg:[&_ul]:divide-y-0'"
+        :class="{ 'md:grid-cols-2': followedInstitutions?.total && recentlyEdited?.length }"
         data-slot="home-reference"
       >
-        <FollowedInstitutionsList v-if="followedInstitutions?.total" editorial :followed="followedInstitutions" />
-        <RecentlyEditedList v-if="recentlyEdited?.length" editorial :records="recentlyEdited" />
+        <FollowedInstitutionsList v-if="followedInstitutions?.total" :followed="followedInstitutions" />
+        <RecentlyEditedList v-if="recentlyEdited?.length" :records="recentlyEdited" />
       </div>
       <SiteContentLists :events="upcomingCalendarEvents ?? []" :news="latestNews ?? []" />
     </Deferred>
