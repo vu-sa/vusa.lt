@@ -77,7 +77,6 @@
           >
             <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
             {{ $t(section.label) }}
-            <TaskCountBadge v-if="hasTaskBadge(section)" />
           </Link>
         </li>
       </ul>
@@ -113,7 +112,6 @@
               >
                 <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
                 <span class="flex-1">{{ $t(section.label) }}</span>
-                <TaskCountBadge v-if="hasTaskBadge(section)" />
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -197,8 +195,6 @@ import { sectionIcon } from '@/Constants/adminSections';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
 import { SeasonalAnchor } from '@/Features/Admin/Seasons';
 
-import TaskCountBadge from './TaskCountBadge.vue';
-
 const props = defineProps<{
   workspace?: AdminWorkspace;
   activeSection?: AdminSection;
@@ -237,8 +233,6 @@ const onAllSections = computed(() => {
     return false;
   }
 });
-
-const hasTaskBadge = (section: AdminSection) => props.workspace?.key === 'pradzia' && section.key === 'uzduotys';
 
 const startsGroup = (section: AdminSection, index: number) => index > 0 && section.startsGroup;
 

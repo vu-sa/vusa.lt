@@ -59,30 +59,25 @@ describe('TaskCountBadge', () => {
 describe('where the badge sits', () => {
   beforeEach(() => setTasks(2));
 
-  it('is on the Užduotys tab of Pradžia, and on no other tab', () => {
-    const tabs = mount(SectionTabs, { props: { workspace: pradzia, activeSection: pradzia.sections[0] } }).findAll('li a');
+  it('stays off the section tabs and the workspace picker', () => {
+    const stubs = {
+      Popover: { template: '<div><slot /></div>' },
+      PopoverTrigger: { template: '<div><slot /></div>' },
+      PopoverContent: { template: '<div><slot /></div>' },
+    };
+    const tabs = mount(SectionTabs, { props: { workspace: pradzia, activeSection: pradzia.sections[0] } });
+    const picker = mount(WorkspacePicker, {
+      props: { workspaces: [pradzia, atstovavimas], activeWorkspace: pradzia },
+      global: { stubs },
+    });
 
-    expect(tabs.map(tab => tab.find('[data-slot="task-count-badge"]').exists())).toEqual([false, true, false]);
+    expect(tabs.find('[data-slot="task-count-badge"]').exists()).toBe(false);
+    expect(picker.find('[data-slot="task-count-badge"]').exists()).toBe(false);
   });
 
   it('is on the mobile Užduotys tab', () => {
     const links = mount(MobileBottomBar, { props: { activeWorkspace: pradzia } }).findAll('a');
 
     expect(links.map(link => link.find('[data-slot="task-count-badge"]').exists())).toEqual([false, true, false]);
-  });
-
-  it('is on the workspace picker trigger only while Mano is the current workspace', () => {
-    const stubs = {
-      Popover: { template: '<div><slot /></div>' },
-      PopoverTrigger: { template: '<div data-testid="trigger"><slot /></div>' },
-      PopoverContent: { template: '<div data-testid="panel"><slot /></div>' },
-    };
-    const triggerBadge = (activeWorkspace: typeof pradzia) => mount(WorkspacePicker, {
-      props: { workspaces: [pradzia, atstovavimas], activeWorkspace },
-      global: { stubs },
-    }).find('[data-testid="trigger"] [data-slot="task-count-badge"]').exists();
-
-    expect(triggerBadge(pradzia)).toBe(true);
-    expect(triggerBadge(atstovavimas)).toBe(false);
   });
 });

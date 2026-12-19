@@ -70,7 +70,6 @@
             >
               <component :is="sectionIcon(section)" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span class="flex-1">{{ $t(section.label) }}</span>
-              <TaskCountBadge v-if="activeWorkspace.key === 'pradzia' && section.key === 'uzduotys'" />
             </Link>
             <Link
               v-for="child in section.children"
@@ -114,8 +113,6 @@ import { sectionIcon } from '@/Constants/adminSections';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
 import { SeasonalAnchor } from '@/Features/Admin/Seasons';
-
-import TaskCountBadge from './TaskCountBadge.vue';
 
 const props = defineProps<{
   activeWorkspace?: AdminWorkspace;

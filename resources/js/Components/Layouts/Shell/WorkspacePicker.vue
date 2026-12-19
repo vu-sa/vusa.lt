@@ -13,14 +13,10 @@
         <Button
           variant="outline"
           size="xs"
-          :class="[
-            'gap-2 border-brand/25 bg-brand/[0.04] px-3 text-xs font-semibold uppercase tracking-wide text-brand pointer-coarse:h-11',
-            'hover:border-brand/40 hover:bg-brand/10 hover:text-brand aria-expanded:border-brand/40 aria-expanded:bg-brand/10 aria-expanded:text-brand',
-          ]"
+          class="gap-2 px-3 text-xs font-semibold uppercase tracking-wide pointer-coarse:h-11"
         >
           <component :is="workspaceIcon(activeWorkspace?.key ?? 'pradzia')" class="size-4 text-brand" />
           <span>{{ activeWorkspace ? $t(activeWorkspace.label) : $t('shell.chrome.workspaces') }}</span>
-          <TaskCountBadge v-if="onPradzia" />
           <ChevronDown class="size-4 opacity-50 transition-transform" :class="{ 'rotate-180': open }" />
         </Button>
       </PopoverTrigger>
@@ -57,7 +53,6 @@
                 </span>
                 <span class="block text-sm text-muted-foreground">{{ $t(workspace.description) }}</span>
               </span>
-              <TaskCountBadge v-if="workspace.key === 'pradzia'" class="ml-auto mt-0.5" />
             </Link>
             <Link
               v-for="quick in workspace.quickSections ?? []"
@@ -103,7 +98,6 @@
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowRight, ChevronDown, CornerDownRight } from '@lucide/vue';
-import { computed } from 'vue';
 
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -118,8 +112,6 @@ import {
 import { useHoverPopover } from '@/Composables/useHoverPopover';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
 
-import TaskCountBadge from './TaskCountBadge.vue';
-
 const props = defineProps<{
   workspaces: AdminWorkspace[];
   activeWorkspace?: AdminWorkspace;
@@ -132,7 +124,6 @@ const isQuickActive = (workspace: AdminWorkspace, sectionKey: string): boolean =
   workspace.key === props.activeWorkspace?.key && props.activeSection?.key === sectionKey;
 
 // The count belongs to Mano alone, so the trigger carries it only there.
-const onPradzia = computed(() => props.activeWorkspace?.key === 'pradzia');
 
 const { open, openedByHover, openNow, cancelClose, close, scheduleClose, onOpenChange } = useHoverPopover();
 
