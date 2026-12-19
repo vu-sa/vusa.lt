@@ -2,14 +2,14 @@
   <OverviewSection
     :title="sectionTitle"
     :icon="Landmark"
-    variant="home"
+    :variant="editorial ? 'editorial' : 'home'"
     content-ruled
     :empty="institutions.length === 0"
     :empty-text="emptyText ?? $t('visos institucijos posėdžius fiksuoja laiku')"
     :href
     :href-label
   >
-    <InstitutionAttentionList :institutions="visibleInstitutions" @record="emit('record', $event)" />
+    <InstitutionAttentionList :frame="editorial ? 'rules' : 'box'" :institutions="visibleInstitutions" @record="emit('record', $event)" />
 
     <div v-if="askable" class="-ml-3 flex flex-wrap items-center gap-x-1 gap-y-1" data-slot="institutions-needing-attention-actions">
       <SpotlightPopover
@@ -47,6 +47,7 @@ import type { InstitutionActivityInsight } from './types';
 import InstitutionAttentionList from './InstitutionAttentionList.vue';
 
 const props = defineProps<{
+  editorial?: boolean;
   institutions: InstitutionActivityInsight[];
   title?: string;
   /** Maximum rows shown on the page. Unset shows all. */

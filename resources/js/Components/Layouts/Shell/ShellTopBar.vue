@@ -3,6 +3,7 @@
     data-slot="shell-top-bar"
     :class="[
       'shrink-0 border-b border-(--border-opaque) bg-background/94 [.a11y-contrast_&]:bg-background',
+      home && 'bg-linear-to-r from-brand/[0.08] via-transparent to-transparent',
       // Phones get the context bar instead; a form still needs this bar for its editor controls.
       !focused && 'max-md:hidden',
     ]"
@@ -15,7 +16,14 @@
         :cache-for="SHELL_PREFETCH_CACHE_FOR"
         class="mr-1 flex shrink-0 items-center gap-2 text-foreground transition-colors hover:text-foreground md:mr-3"
       >
-        <img :src="logoSrc" alt="VU SA" width="1200" height="428" class="h-10 w-auto dark:invert">
+        <span
+          v-if="home"
+          role="img"
+          aria-label="VU SA"
+          class="h-12 w-28 bg-brand mask-contain mask-center mask-no-repeat"
+          :style="{ maskImage: `url(${logoSrc})` }"
+        />
+        <img v-else :src="logoSrc" alt="VU SA" width="1200" height="428" class="h-10 w-auto dark:invert">
       </Link>
 
       <!-- A form teleports its editor bar (back, save state, actions, save) in here. Always
@@ -25,6 +33,7 @@
       <template v-if="!focused">
         <WorkspacePicker
           data-tour="workspace-picker"
+          :home
           class="hidden md:block"
           :workspaces
           :active-workspace
@@ -83,6 +92,7 @@ import PaletteField from './PaletteField.vue';
 import type { PageProps } from '@/Types/index';
 
 defineProps<{
+  home?: boolean;
   workspaces: AdminWorkspace[];
   activeWorkspace?: AdminWorkspace;
   activeSection?: AdminSection;

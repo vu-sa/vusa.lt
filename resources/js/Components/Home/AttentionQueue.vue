@@ -3,34 +3,45 @@
     data-slot="attention-queue"
     data-tour="tasks-card"
     :title="$t('home.tasks_title')"
-    :icon="ClipboardList"
-    variant="home"
+    :count="stats.total"
+    variant="editorial"
     content-ruled
     :href="moreHref"
     :href-label="remainingCount > 0 ? $t('ir dar :count', { count: String(remainingCount) }) : $t('Visos užduotys')"
     :empty="tasks.length === 0"
     :empty-text="stats.total > 0 ? $t('Artimiausiu metu užduočių nėra') : $t('Šiuo metu nieko nelaukia')"
   >
-    <CollectionRowList :items="rows" frame="box" :item-key="task => task.id">
+    <CollectionRowList
+      :items="rows"
+      class="overflow-hidden rounded-sm border-x border-border bg-card/25"
+      frame="rules"
+      :item-key="task => task.id"
+      :row-hover="task => Boolean(task.href)"
+    >
       <template #default="{ item: task }">
         <component
           :is="task.href ? Link : 'div'"
           :href="task.href ?? undefined"
           :prefetch="task.href ? true : undefined"
-          :class="ROW_LINK_CLASS"
+          :class="[ROW_LINK_CLASS, 'flex-col gap-1! px-4! py-3! sm:flex-row sm:items-center! sm:gap-4!']"
         >
           <span class="min-w-0 flex-1">
-            <span class="block text-pretty font-semibold text-foreground">{{ task.name }}</span>
-            <span v-if="task.context" class="mt-0.5 block text-xs text-muted-foreground">{{ task.context }}</span>
+            <span class="block text-pretty text-[0.9375rem] font-semibold text-foreground">{{ task.name }}</span>
+            <span v-if="task.context" class="mt-1 block text-[0.8125rem] text-muted-foreground">{{ task.context }}</span>
           </span>
-
           <time
             v-if="task.due"
             :datetime="task.dueAt"
             :title="formatDateTime(task.dueAt)"
             :aria-label="task.isOverdue ? $t('home.overdue_due_date', { date: formatDateTime(task.dueAt) }) : undefined"
-            :class="['shrink-0 text-right text-xs font-semibold', task.isOverdue ? 'text-brand' : 'text-muted-foreground']"
-          >{{ task.due }}</time>
+            :class="[
+              'inline-flex shrink-0 items-center gap-1.5 rounded-sm py-1 text-xs font-medium tabular-nums',
+              task.isOverdue ? 'bg-status-danger-surface px-2 text-status-danger' : 'text-muted-foreground sm:pr-2',
+            ]"
+          >
+            <component :is="task.isOverdue ? CircleAlert : CalendarClock" class="size-3.5" aria-hidden="true" />
+            {{ task.due }}
+          </time>
         </component>
       </template>
     </CollectionRowList>
@@ -40,7 +51,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ClipboardList } from '@lucide/vue';
+import { CalendarClock, CircleAlert } from '@lucide/vue';
 import { computed } from 'vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';

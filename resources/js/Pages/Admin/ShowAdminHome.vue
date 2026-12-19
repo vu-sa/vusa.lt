@@ -1,9 +1,15 @@
 <template>
   <OverviewPage
+    class="isolate gap-8! lg:gap-10!"
     :title="$t('Mano VU SA')"
-    :class="weatherOn && '[&_:is([data-slot=collection-row-list],[data-slot=navigation-tiles-frame],[data-slot=overview-status-list]>ul)]:backdrop-blur-sm'"
   >
     <template #hero>
+      <div
+        v-if="weatherOn"
+        aria-hidden="true"
+        class="pointer-events-none fixed inset-0 -z-10 mx-auto max-w-7xl bg-background/45 backdrop-blur-md
+          [mask-image:linear-gradient(to_right,transparent,black_2%,black_98%,transparent)]"
+      />
       <HomeHero :greeting :image="heroImage">
         <template v-if="season && weatherOn" #meta>
           <SeasonHeroWeather />
@@ -24,22 +30,25 @@
     <SeasonCountdown v-if="!isDesktopHome && seasonCountdown && seasonalDecorations" :starts-at="seasonCountdown.startsAt" variant="row" class="md:hidden" />
 
     <!-- One grid: the sidebar keeps its place whatever the main column holds; phones stack it after. -->
-    <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16" data-slot="home-primary-section">
-      <div class="flex min-w-0 flex-col gap-10 lg:gap-14">
-        <AttentionQueue
-          :tasks="visibleTasks"
-          :stats="taskStats"
-          :remaining-count="Math.max(0, taskStats.total - visibleTasks.length)"
-          :more-href="route('tasks.index')"
-        />
+    <div class="grid gap-8 lg:grid-cols-[1.65fr_1fr]" data-slot="home-primary-section">
+      <div class="flex min-w-0 flex-col gap-7 lg:gap-8">
+        <div class="flex flex-col gap-7 empty:hidden lg:gap-8" data-slot="home-work">
+          <AttentionQueue
+            :tasks="visibleTasks"
+            :stats="taskStats"
+            :remaining-count="Math.max(0, taskStats.total - visibleTasks.length)"
+            :more-href="route('tasks.index')"
+          />
 
-        <MyActivityRequests v-if="activeActivityRequests" :requests="activeActivityRequests" />
+          <MyActivityRequests v-if="activeActivityRequests" :requests="activeActivityRequests" />
+        </div>
 
         <Deferred v-if="hasAtstovavimas" :data="deferredProps">
           <template #fallback>
             <CollectionSkeleton :rows="3" />
           </template>
           <InstitutionsNeedingAttention
+            editorial
             :institutions="institutionsNeedingAttention ?? []"
             @record="recordActivityFor"
           />
@@ -47,22 +56,16 @@
 
         <UpcomingMeetingsList
           v-if="hasAtstovavimas"
+          editorial
           :meetings="upcomingMeetings"
           :total="upcomingMeetingsTotal"
           :href="route('dashboard.atstovavimas')"
         />
 
-        <Deferred :data="deferredProps">
-          <template #fallback>
-            <CollectionSkeleton :rows="3" />
-          </template>
-          <SiteContentLists :events="upcomingCalendarEvents ?? []" :news="latestNews ?? []" />
-        </Deferred>
-
-        <OverviewStatusList />
+        <OverviewStatusList editorial />
       </div>
 
-      <aside class="flex min-w-0 flex-col gap-10 lg:gap-14" data-slot="home-sidebar">
+      <aside class="flex min-w-0 flex-col gap-7 lg:gap-8" data-slot="home-sidebar">
         <CreateShortcuts :reservation-draft />
         <!-- Below md the hero has no room for the tree, so it comes down here as a card. -->
         <Deferred v-if="!isDesktopHome && season && decorationsOn" data="seasonTree">
@@ -71,20 +74,27 @@
           </template>
           <SeasonTreeCard v-if="seasonTree" :tree="seasonTree" class="md:hidden" />
         </Deferred>
-        <Deferred :data="deferredProps">
-          <template #fallback>
-            <CollectionSkeleton :rows="3" />
-          </template>
-          <FollowedInstitutionsList
-            v-if="followedInstitutions?.total"
-            :followed="followedInstitutions"
-          />
-          <RecentlyEditedList :records="recentlyEdited ?? []" />
-        </Deferred>
+        <QuickAccess :registration-forms :columns="2" data-slot="home-destinations-section" />
       </aside>
     </div>
 
-    <QuickAccess :registration-forms data-slot="home-destinations-section" />
+    <Deferred :data="deferredProps">
+      <template #fallback>
+        <CollectionSkeleton :rows="3" />
+      </template>
+      <div
+        v-if="followedInstitutions?.total || recentlyEdited?.length"
+        class="grid min-w-0 gap-8"
+        :class="followedInstitutions?.total && recentlyEdited?.length
+          ? 'md:grid-cols-2'
+          : 'lg:[&_ul]:grid lg:[&_ul]:grid-cols-3 lg:[&_ul]:divide-x lg:[&_ul]:divide-y-0'"
+        data-slot="home-reference"
+      >
+        <FollowedInstitutionsList v-if="followedInstitutions?.total" editorial :followed="followedInstitutions" />
+        <RecentlyEditedList v-if="recentlyEdited?.length" editorial :records="recentlyEdited" />
+      </div>
+      <SiteContentLists :events="upcomingCalendarEvents ?? []" :news="latestNews ?? []" />
+    </Deferred>
   </OverviewPage>
 </template>
 
@@ -171,6 +181,7 @@ watch(() => decorationsOn.value && !savingSeasonalDecorations.value, (ready) => 
 });
 
 const deferredProps = ['institutionsNeedingAttention', 'upcomingCalendarEvents', 'latestNews', 'recentlyEdited', 'followedInstitutions'];
+
 const visibleTasks = computed(() => props.upcomingTasks.slice(0, 3));
 
 const page = usePage<PageProps>();

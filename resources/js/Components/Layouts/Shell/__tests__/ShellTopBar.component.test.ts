@@ -78,6 +78,9 @@ it('opens the action window from the permitted Actions button', async () => {
 
   expect(button.text()).toBe('shell.chrome.actions');
   expect(button.find('svg.lucide-mouse-pointer-click').exists()).toBe(true);
+  await wrapper.setProps({ home: true });
+  expect(wrapper.get('[role="img"]').attributes('aria-label')).toBe('VU SA');
+  expect(button.find('svg.lucide-mouse-pointer-click').exists()).toBe(true);
   await button.trigger('click');
   expect(wrapper.emitted('create')).toHaveLength(1);
   await wrapper.setProps({ canCreate: false });

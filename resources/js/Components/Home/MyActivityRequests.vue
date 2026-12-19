@@ -1,5 +1,12 @@
 <template>
-  <OverviewSection v-if="requests.total > 0" :title="$t('activity_requests.personal.active_title')" :icon="MailQuestion" variant="home" content-ruled data-slot="home-activity-requests">
+  <OverviewSection
+    v-if="requests.total > 0"
+    :title="$t('activity_requests.personal.active_title')"
+    :icon="MailQuestion"
+    variant="editorial"
+    content-ruled
+    data-slot="home-activity-requests"
+  >
     <template #actions>
       <SpotlightPopover
         :title="$t('activity_requests.personal.spotlight_title')"
@@ -8,19 +15,23 @@
         @dismiss="spotlight.dismiss()"
       >
         <SectionHeaderAction
+          tone="muted"
           :href="route('profile.activityRequests')"
-          :label="$t('activity_requests.personal.view_all', { count: String(requests.total) })"
           trailing-chevron
           @click="spotlight.dismiss()"
-        />
+        >
+          <span class="sr-only sm:not-sr-only">{{ $t('activity_requests.personal.view_all', { count: String(requests.total) }) }}</span>
+          <span class="sm:hidden" aria-hidden="true">{{ requests.total }}</span>
+        </SectionHeaderAction>
       </SpotlightPopover>
     </template>
 
-    <CollectionRowList :items="requests.data" frame="box" :item-key="request => request.id">
+    <CollectionRowList :items="requests.data" frame="rules" class="rounded-sm border-x border-border bg-card/25" :item-key="request => request.id">
       <template #default="{ item: request }">
-        <div :class="['flex items-center gap-3 sm:gap-4', ROW_PADDING_CLASS]">
+        <div :class="['flex items-center gap-3 px-4! sm:gap-4', ROW_PADDING_CLASS]">
+          <MailQuestion class="size-5 shrink-0 text-brand" aria-hidden="true" />
           <div class="min-w-0 flex-1">
-            <p class="font-semibold text-foreground">
+            <p class="text-[0.9375rem] font-medium text-foreground">
               {{ request.institution_name }}
             </p>
             <p class="mt-0.5 text-xs text-muted-foreground">

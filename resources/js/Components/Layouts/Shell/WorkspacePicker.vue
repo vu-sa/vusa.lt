@@ -12,6 +12,7 @@
       >
         <Button
           variant="outline"
+          :class="home && 'border-brand/25! bg-brand/[0.04]! text-brand hover:bg-brand/10!'"
           size="xs"
           class="gap-2 px-3 text-xs font-semibold uppercase tracking-wide pointer-coarse:h-11"
         >
@@ -120,6 +121,7 @@ import { ariaCurrent } from '@/Utils/ariaCurrent';
 import TaskCountBadge from './TaskCountBadge.vue';
 
 const props = defineProps<{
+  home?: boolean;
   workspaces: AdminWorkspace[];
   activeWorkspace?: AdminWorkspace;
   activeSection?: AdminSection;

@@ -41,7 +41,8 @@ describe('AttentionQueue', () => {
     const wrapper = mountQueue([task()]);
 
     expect(wrapper.find('.bg-foreground').exists()).toBe(false);
-    expect(wrapper.find('h2').text()).toBe('home.tasks_title');
+    expect(wrapper.find('h2').text()).toContain('home.tasks_title');
+    expect(wrapper.get('[data-slot="overview-section-count"]').text()).toBe('1');
     expect(wrapper.find('.bg-border').exists()).toBe(false);
     expect(wrapper.findAll('ul li')).toHaveLength(1);
     expect(wrapper.text()).toContain('Visos užduotys');
@@ -76,7 +77,7 @@ describe('AttentionQueue', () => {
     expect(wrapper.find('[data-slot="status-badge"]').exists()).toBe(false);
     expect(dates[0].text()).toBe('home.overdue_by');
     expect(dates[0].text()).not.toContain('prieš');
-    expect(dates[0].classes()).toContain('text-brand');
+    expect(dates[0].classes()).toContain('text-status-danger');
     expect(dates[0].attributes('aria-label')).toBe('home.overdue_due_date');
     expect(dates[1].text()).toContain('po 3 d.');
     expect(dates[1].classes()).toContain('text-muted-foreground');

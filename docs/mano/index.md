@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Mano
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-18
 tests:
   - tests/Feature/Season/SeasonTreeOrnamentTest.php
   - tests/Feature/Season/AdventCalendarTest.php
@@ -36,10 +36,15 @@ Sritis rodoma **visiems** naudotojams.
 <DocScreenshot name="admin-home-phone" phone alt="Pradžia telefone: užduotys, institucijos ir apatinė juosta su Mano, Užduotys, Veiksmai, Pranešimai ir Meniu" caption="Telefone skiltys ir Veiksmai pasiekiami apatinėje juostoje." />
 
 Pradžios puslapio turinys priklauso nuo tavo pareigybių: studentų atstovas mato savo institucijų
-posėdžius ir jų užduotis, išteklių valdytojas – tvirtinimo laukiančias rezervacijas. **Naujausios
-naujienos** ir **Artimiausi renginiai** veda į viešą svetainę.
+posėdžius ir jų užduotis, išteklių valdytojas – tvirtinimo laukiančias rezervacijas. Puslapio apačioje **Renginiai** ir **Naujienos** rodomi atskiromis juostomis. Telefone brauk į šoną, kad pamatytum kitus įrašus. Paspaudus įrašą atsidaro vieša svetainė.
 
 ## Pradėti ir grįžti prie darbo {#pradzia}
+
+<ChangelogNote date="2026-12-18" title="Kompaktiškesnė Pradžia">
+
+Užduotys ir atsakymo laukiančios veiklos užklausos rodomos atskirai. Sekamas institucijas ir neseniai redaguotus įrašus rasi po pagrindinėmis skiltimis. Kiekvienas greitas veiksmas turi atskirą mygtuką. Po jais rasi nuorodas **Eiti į**. Jei nebaigei rezervacijos, skiltyje **Greiti veiksmai** pirmiausia paryškiname **Užbaik rezervaciją**.
+
+</ChangelogNote>
 
 Pradžioje rodomos iki trijų neužbaigtų užduočių (vėluojančios ir turinčios terminą per artimiausias
 14 dienų, pirmiausia – skubiausios).

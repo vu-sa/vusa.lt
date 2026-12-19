@@ -3,7 +3,7 @@
     data-tour="meetings-card"
     :title="$t('Artimiausi posėdžiai')"
     :icon="CalendarDays"
-    variant="home"
+    :variant="editorial ? 'editorial' : 'home'"
     content-ruled
     :empty="meetings.length === 0"
     :empty-text="$t('artimiausiu metu nieko nesuplanuota')"
@@ -13,6 +13,7 @@
     <!-- One header action: the dialog when the list is cut, which itself links to every meeting. -->
     <template v-if="hasMore" #actions>
       <SectionHeaderAction
+        :tone="editorial ? 'muted' : 'brand'"
         :label="$t('Rodyti visus (:count)', { count: String(allCount) })"
         trailing-chevron
         data-slot="upcoming-meetings-more"
@@ -20,9 +21,15 @@
       />
     </template>
 
-    <CollectionRowList :items="visibleMeetings" frame="box" :item-key="meeting => meeting.id" class="backdrop-blur-sm" data-slot="upcoming-meetings">
+    <CollectionRowList
+      :items="visibleMeetings"
+      :frame="editorial ? 'rules' : 'box'"
+      :item-key="meeting => meeting.id"
+      :class="!editorial && 'backdrop-blur-sm'"
+      data-slot="upcoming-meetings"
+    >
       <template #default="{ item: meeting }">
-        <UpcomingMeetingRow :meeting />
+        <UpcomingMeetingRow :meeting :editorial />
       </template>
     </CollectionRowList>
 
@@ -67,6 +74,7 @@ import UpcomingMeetingRow from './UpcomingMeetingRow.vue';
 import type { HomeMeeting } from './types';
 
 const props = withDefaults(defineProps<{
+  editorial?: boolean;
   meetings: HomeMeeting[];
   /** Every upcoming meeting, when the server capped `meetings`. */
   total?: number;

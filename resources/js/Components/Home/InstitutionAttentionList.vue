@@ -9,7 +9,13 @@
     <template #default="{ item: institution }">
       <!-- Not CollectionRow: it folds a narrow row's action into ⋯, and this row's one job is that action. -->
       <div :class="['flex items-center gap-3 sm:gap-4', ROW_PADDING_CLASS]" data-slot="institution-attention-row">
-        <CollectionPrimaryCell :title="institution.name" :href="route('institutions.show', institution.id)" class="flex-1">
+        <Landmark v-if="frame === 'rules'" class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <CollectionPrimaryCell
+          :title="institution.name"
+          :href="route('institutions.show', institution.id)"
+          :title-lines="frame === 'rules' ? 2 : 1"
+          :class="['flex-1', frame === 'rules' && '[&>a]:text-[0.9375rem] [&>a]:font-medium!']"
+        >
           <template v-if="subParts(institution).length > 0" #sub>
             <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
               <template v-for="(part, index) in subParts(institution)" :key="part">
@@ -39,7 +45,7 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { NotebookPen, NotebookText } from '@lucide/vue';
+import { Landmark, NotebookPen, NotebookText } from '@lucide/vue';
 import { computed } from 'vue';
 
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';

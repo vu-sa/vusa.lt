@@ -13,10 +13,11 @@ describe('SiteContentLists', () => {
   it.each([
     window.location.origin,
     'https://mif.vusa.test',
-  ])('lists events, then news, in one section with native public links on %s', (origin) => {
+  ])('separates events and news with native public links on %s', (origin) => {
     const wrapper = mount(SiteContentLists, { props: { events: [event(origin)], news: [news(origin)] } });
 
     expect(wrapper.findAll('[data-slot="site-content"]')).toHaveLength(1);
+    expect(wrapper.findAll('h2').map(heading => heading.text())).toEqual(['Renginiai', 'Naujienos']);
     const rows = wrapper.findAll('[data-slot="site-content-event"], [data-slot="site-content-news"]');
     expect(rows.map(row => row.attributes('data-slot'))).toEqual(['site-content-event', 'site-content-news']);
     expect(rows.map(row => row.attributes('href'))).toEqual([`${origin}/lt/renginys`, `${origin}/lt/naujiena`]);
@@ -35,6 +36,14 @@ describe('SiteContentLists', () => {
 
     await thumbs()[0]!.get('img').trigger('error');
     expect(thumbs()[0]!.find('img').exists()).toBe(false);
+  });
+
+  it('omits empty groups and keeps all three articles accessible', () => {
+    const articles = [1, 2, 3].map(id => ({ ...news(window.location.origin), id }));
+    const wrapper = mount(SiteContentLists, { props: { events: [], news: articles } });
+
+    expect(wrapper.findAll('h2').map(heading => heading.text())).toEqual(['Naujienos']);
+    expect(wrapper.findAll('a')).toHaveLength(3);
   });
 
   it('renders nothing when there are neither events nor news', () => {

@@ -3,7 +3,7 @@
        collapses to one line (visual budget 7). -->
   <section v-if="!(empty && statusRegistry)" :class="['flex flex-col', SECTION_BODY_GAP_CLASS]" data-slot="overview-section">
     <p v-if="empty" :class="['flex items-center gap-2 text-sm text-muted-foreground', variant === 'home' ? 'border-b border-border pb-3' : 'border-t border-border pt-3']">
-      <component :is="icon" v-if="icon" class="size-4 shrink-0 text-brand" aria-hidden="true" />
+      <component :is="icon" v-if="icon && variant !== 'editorial'" class="size-4 shrink-0 text-brand" aria-hidden="true" />
       <span>
         <span :class="variant === 'home' ? 'font-semibold uppercase tracking-[0.06em] text-foreground' : 'font-medium text-foreground'">{{ title }}</span>
         <span v-if="emptyText"> — {{ emptyText }}</span>
@@ -12,14 +12,18 @@
 
     <template v-else>
       <header :class="['flex flex-wrap items-center justify-between gap-x-4 gap-y-2', headerRuleClass]">
-        <h2 :class="['flex items-center gap-2 text-foreground', variant === 'home' ? 'text-sm font-semibold uppercase tracking-[0.06em]' : 'text-base font-semibold']">
-          <component :is="icon" v-if="icon" class="size-4 shrink-0 text-brand" aria-hidden="true" />
+        <h2 class="flex items-center gap-2 font-semibold text-foreground" :class="headingClasses[variant]">
+          <component :is="icon" v-if="icon && variant !== 'editorial'" class="size-4 shrink-0 text-brand" aria-hidden="true" />
           {{ title }}
-          <span v-if="count !== undefined && count !== null" class="text-xs font-normal tracking-normal text-muted-foreground" data-slot="overview-section-count">
+          <span
+            v-if="count !== undefined && count !== null"
+            class="text-xs font-normal tracking-normal text-muted-foreground"
+            :class="variant === 'editorial' && 'rounded-sm bg-foreground/[0.07] px-2 py-0.5 tabular-nums'"
+            data-slot="overview-section-count">
             {{ count }}
           </span>
         </h2>
-        <SectionHeaderAction v-if="href && variant === 'home'" :href :label="hrefLabel" />
+        <SectionHeaderAction v-if="href && variant !== 'default'" :tone="variant === 'editorial' ? 'muted' : 'brand'" :href :label="hrefLabel" />
         <Link
           v-else-if="href"
           :href
@@ -47,7 +51,7 @@ import { SECTION_BODY_GAP_CLASS } from './sectionSpacing';
 const props = withDefaults(defineProps<{
   title: string;
   icon?: Component;
-  variant?: 'default' | 'home';
+  variant?: 'default' | 'home' | 'editorial';
   empty?: boolean;
   emptyText?: string;
   /** Offered in the status list in place of `emptyText`, e.g. to fill the section. */
@@ -66,6 +70,12 @@ const props = withDefaults(defineProps<{
   hrefLabel: undefined,
   count: undefined,
 });
+
+const headingClasses = {
+  default: 'text-base',
+  home: 'text-sm uppercase tracking-[0.06em]',
+  editorial: 'text-lg tracking-tight',
+};
 
 const headerRuleClass = computed(() => {
   if (props.contentRuled) {

@@ -6,13 +6,14 @@
   >
     <time
       :datetime="meeting.start_time"
-      class="flex size-12 shrink-0 flex-col items-center justify-center rounded-md border border-border bg-card text-center"
+      class="flex shrink-0 flex-col items-center justify-center text-center"
+      :class="editorial ? 'w-10 border-r border-border pr-3' : 'size-12 rounded-md border border-border bg-card'"
     >
       <span class="mb-0.5 text-[11px] leading-none font-semibold uppercase text-brand">{{ formatMonthAbbr(meeting.start_time) }}</span>
       <span class="text-lg leading-none font-semibold tabular-nums">{{ day(meeting.start_time) }}</span>
     </time>
     <span class="min-w-0 flex-1">
-      <span class="block truncate font-semibold">{{ meeting.title }}</span>
+      <span :class="editorial ? 'line-clamp-2 text-[0.9375rem] font-medium' : 'block truncate font-semibold'">{{ meeting.title }}</span>
       <span class="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
         <span v-if="meeting.is_followed" class="inline-flex shrink-0 items-center gap-1 text-foreground" data-slot="upcoming-meeting-followed">
           <Eye class="size-3.5" aria-hidden="true" />
@@ -42,6 +43,7 @@ import type { HomeMeeting } from './types';
 
 defineProps<{
   meeting: HomeMeeting;
+  editorial?: boolean;
 }>();
 
 const { formatDateWith, formatMonthAbbr, formatNearDate } = useDateFormatter();
