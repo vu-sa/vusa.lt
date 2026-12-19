@@ -2,7 +2,6 @@
   <OverviewSection
     :title="$t('representatives.attention.title')"
     :icon="UserRoundSearch"
-    variant="home"
     :empty="reps.length === 0"
     :empty-text="$t('representatives.attention.empty')"
     data-slot="representative-attention"

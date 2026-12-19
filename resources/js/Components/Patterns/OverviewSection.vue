@@ -2,8 +2,8 @@
   <!-- Inside an OverviewPage an empty section moves to the page's status list; elsewhere it
        collapses to one line (visual budget 7). -->
   <section v-if="!(empty && statusRegistry)" :class="['flex flex-col', SECTION_BODY_GAP_CLASS]" data-slot="overview-section">
-    <p v-if="empty" :class="['flex items-center gap-2 text-sm text-muted-foreground', variant === 'home' ? 'border-b border-border pb-3' : 'border-t border-border pt-3']">
-      <component :is="icon" v-if="icon" class="size-4 shrink-0 text-brand" aria-hidden="true" />
+    <p v-if="empty" :class="['flex items-center gap-2 text-sm text-muted-foreground', variant === 'home' && 'border-b border-border pb-3']">
+      <component :is="icon" v-if="icon && variant === 'home'" class="size-4 shrink-0 text-brand" aria-hidden="true" />
       <span>
         <span :class="variant === 'home' ? 'font-semibold uppercase tracking-[0.06em] text-foreground' : 'font-medium text-foreground'">{{ title }}</span>
         <span v-if="emptyText"> — {{ emptyText }}</span>
@@ -12,21 +12,18 @@
 
     <template v-else>
       <header :class="['flex flex-wrap items-center justify-between gap-x-4 gap-y-2', headerRuleClass]">
-        <h2 :class="['flex items-center gap-2 text-foreground', variant === 'home' ? 'text-sm font-semibold uppercase tracking-[0.06em]' : 'text-base font-semibold']">
-          <component :is="icon" v-if="icon" class="size-4 shrink-0 text-brand" aria-hidden="true" />
+        <h2 class="flex items-center gap-2 font-semibold text-foreground" :class="headingClasses[variant]">
+          <component :is="icon" v-if="icon && (variant === 'home' || showIcon)" class="size-4 shrink-0 text-brand" aria-hidden="true" />
           {{ title }}
-          <span v-if="count !== undefined && count !== null" class="text-xs font-normal tracking-normal text-muted-foreground" data-slot="overview-section-count">
+          <span
+            v-if="count !== undefined && count !== null"
+            class="text-xs font-normal tracking-normal text-muted-foreground"
+            :class="variant !== 'home' && 'rounded-sm bg-foreground/[0.07] px-2 py-0.5 tabular-nums'"
+            data-slot="overview-section-count">
             {{ count }}
           </span>
         </h2>
-        <SectionHeaderAction v-if="href && variant === 'home'" :href :label="hrefLabel" />
-        <Link
-          v-else-if="href"
-          :href
-          class="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-        >
-          {{ hrefLabel }}
-        </Link>
+        <SectionHeaderAction v-if="href" :tone="variant === 'home' ? 'brand' : 'muted'" :href :label="hrefLabel" :trailing-chevron="variant !== 'home'" />
         <div v-else-if="$slots.actions" class="flex max-w-full flex-wrap items-center gap-x-4 gap-y-2 sm:justify-end">
           <slot name="actions" />
         </div>
@@ -37,7 +34,6 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { computed, inject, onBeforeUnmount, useId, watchEffect, type Component } from 'vue';
 
 import { OVERVIEW_STATUS_KEY, type OverviewStatusEntry } from './overviewStatus';
@@ -47,7 +43,10 @@ import { SECTION_BODY_GAP_CLASS } from './sectionSpacing';
 const props = withDefaults(defineProps<{
   title: string;
   icon?: Component;
+  /** `home` is the uppercase, ruled heading of record pages; overview pages use the default. */
   variant?: 'default' | 'home';
+  /** Keep the icon in a default heading, which otherwise goes without. It still names the section in the status list. */
+  showIcon?: boolean;
   empty?: boolean;
   emptyText?: string;
   /** Offered in the status list in place of `emptyText`, e.g. to fill the section. */
@@ -55,7 +54,7 @@ const props = withDefaults(defineProps<{
   href?: string;
   hrefLabel?: string;
   count?: number | null;
-  /** The content draws its own rules (a bordered list, tiles), so the heading drops its hairline. */
+  /** The content draws its own rules (a bordered list, tiles), so a `home` heading drops its hairline. */
   contentRuled?: boolean;
 }>(), {
   icon: undefined,
@@ -67,13 +66,12 @@ const props = withDefaults(defineProps<{
   count: undefined,
 });
 
-const headerRuleClass = computed(() => {
-  if (props.contentRuled) {
-    return '';
-  }
+const headingClasses = {
+  default: 'text-lg tracking-tight',
+  home: 'text-sm uppercase tracking-[0.06em]',
+};
 
-  return props.variant === 'home' ? 'border-b border-border pb-3' : 'border-t border-border pt-3';
-});
+const headerRuleClass = computed(() => (props.variant === 'home' && !props.contentRuled ? 'border-b border-border pb-3' : ''));
 
 const statusRegistry = inject(OVERVIEW_STATUS_KEY, null);
 const statusId = useId();

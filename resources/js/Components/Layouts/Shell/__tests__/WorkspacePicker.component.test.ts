@@ -111,6 +111,20 @@ describe('WorkspacePicker', () => {
     expect(quickLink.attributes('aria-current')).toBe('page');
   });
 
+  it('moves focus for a keyboard open but leaves it alone on hover', async () => {
+    const wrapper = mountPicker();
+    const prevented = async () => {
+      const event = new Event('closeAutoFocus', { cancelable: true });
+      wrapper.findComponent(stubs.PopoverContent).vm.$emit('close-auto-focus', event);
+      await wrapper.vm.$nextTick();
+
+      return event.defaultPrevented;
+    };
+
+    wrapper.findComponent(stubs.Popover).vm.$emit('update:open', true);
+    expect(await prevented()).toBe(false);
+  });
+
   it('opens on hover, and closes only after the grace period', async () => {
     vi.useFakeTimers();
     const wrapper = mountPicker();

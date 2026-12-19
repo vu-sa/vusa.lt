@@ -3,11 +3,9 @@
 return [
     'quick_access' => [
         'title' => 'Go to',
-        'manage_reservations' => 'Manage reservations',
         'member_registrations' => 'Member registrations',
         'rep_registrations' => 'Representative registrations',
         'administration_description' => 'Every section you can open',
-        'manage_reservations_description' => 'Approve and track resource reservations',
         'member_registrations_description' => 'New member applications',
         'rep_registrations_description' => 'New student rep applications',
     ],

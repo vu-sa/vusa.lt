@@ -1,5 +1,6 @@
 <template>
   <OverviewPage
+    :eyebrow="$t('shell.workspaces.rezervacijos.title')"
     :title="$t('reservations.overview.title')"
     :head-title="`${$t('shell.workspaces.rezervacijos.title')} · ${$t('shell.sections.apzvalga')}`"
     :lead="managesResources ? $t('reservations.overview.lead') : $t('reservations.overview.lead_requester')"
@@ -111,7 +112,7 @@
       </div>
 
       <aside class="flex min-w-0 flex-col gap-10 lg:gap-12" data-slot="admin-sidebar">
-        <ReservationDraftSummary v-if="startedDraft" :draft="startedDraft" variant="home" />
+        <ReservationDraftSummary v-if="startedDraft" :draft="startedDraft" />
 
         <Deferred data="myUpcoming">
           <template #fallback>
@@ -121,8 +122,6 @@
             :title="$t('reservations.overview.mine')"
             :icon="CalendarClock"
             :count="counts.mine || undefined"
-            variant="home"
-            content-ruled
             :empty="(myUpcoming ?? []).length === 0"
             :empty-text="$t('reservations.overview.mine_empty')"
             :href="route('reservations.index', { scope: 'mine' })"
@@ -131,7 +130,7 @@
             <CollectionRowList
               :items="myUpcoming ?? []"
               :item-key="item => item.id"
-              frame="box"
+              frame="panel"
               data-slot="my-reservations"
             >
               <template #default="{ item: reservation }">
@@ -141,7 +140,7 @@
                   :class="ROW_LINK_CLASS"
                 >
                   <span class="min-w-0 flex-1 space-y-0.5">
-                    <span class="block truncate text-sm font-semibold text-foreground">{{ reservation.name }}</span>
+                    <span :class="[ROW_TITLE_CLASS, 'block truncate']">{{ reservation.name }}</span>
                     <span class="block truncate text-xs text-muted-foreground">
                       {{ ownResourceSummary(reservation) }}
                     </span>
@@ -163,18 +162,16 @@
         <OverviewSection
           :title="$t('reservations.overview.quick_links')"
           :icon="Compass"
-          variant="home"
-          content-ruled
           data-slot="admin-quick-links"
         >
-          <CollectionRowList :items="quickLinks" :item-key="item => item.key" frame="box">
+          <CollectionRowList :items="quickLinks" :item-key="item => item.key" frame="panel">
             <template #default="{ item }">
-              <Link :href="item.href" prefetch :class="[ROW_LINK_CLASS, 'items-center justify-between']">
+              <Link :href="item.href" prefetch :class="cn(ROW_LINK_CLASS, 'items-center justify-between')">
                 <span class="flex min-w-0 items-center gap-2.5">
                   <component :is="item.icon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  <span class="truncate text-sm font-medium text-foreground">{{ item.label }}</span>
+                  <span :class="[ROW_TITLE_CLASS, 'truncate']">{{ item.label }}</span>
                 </span>
-                <ArrowRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               </Link>
             </template>
           </CollectionRowList>
@@ -189,7 +186,7 @@
       data-slot="reservations-overview-columns"
     >
       <div class="flex min-w-0 flex-col gap-10 lg:gap-12">
-        <ReservationDraftSummary v-if="startedDraft" :draft="startedDraft" variant="home" />
+        <ReservationDraftSummary v-if="startedDraft" :draft="startedDraft" />
 
         <Deferred data="myUpcoming">
           <template #fallback>
@@ -200,15 +197,13 @@
             :title="$t('reservations.overview.mine')"
             :icon="CalendarClock"
             :count="counts.mine"
-            variant="home"
-            content-ruled
             :href="route('reservations.index', { scope: 'mine' })"
             :href-label="$t('reservations.overview.mine_link')"
           >
             <CollectionRowList
               :items="myUpcoming ?? []"
               :item-key="item => item.id"
-              frame="box"
+              frame="panel"
               data-slot="my-reservations"
             >
               <template #default="{ item: reservation }">
@@ -218,7 +213,7 @@
                   :class="ROW_LINK_CLASS"
                 >
                   <span class="min-w-0 flex-1 space-y-0.5">
-                    <span class="block truncate text-sm font-semibold text-foreground">{{ reservation.name }}</span>
+                    <span :class="[ROW_TITLE_CLASS, 'block truncate']">{{ reservation.name }}</span>
                     <span class="block truncate text-xs text-muted-foreground">
                       {{ ownResourceSummary(reservation) }}
                     </span>
@@ -252,17 +247,15 @@
         <OverviewSection
           :title="$t('reservations.overview.how_it_works.title')"
           :icon="BookOpen"
-          variant="home"
-          content-ruled
         >
-          <div class="divide-y divide-border/60 rounded-md border border-border">
+          <div :class="[PANEL_CLASS, 'divide-y divide-border/60']">
             <ol class="divide-y divide-border/60">
               <li v-for="(step, index) in howItWorksSteps" :key="step.key" class="flex items-start gap-3 px-4 py-3.5">
                 <span class="flex size-6 shrink-0 items-center justify-center border border-border bg-secondary text-xs font-semibold tabular-nums text-foreground">
                   {{ index + 1 }}
                 </span>
                 <div class="min-w-0">
-                  <p class="text-sm font-medium text-foreground">
+                  <p :class="ROW_TITLE_CLASS">
                     {{ step.title }}
                   </p>
                   <p class="mt-0.5 text-xs text-muted-foreground">
@@ -310,6 +303,7 @@ import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import {
   Archive,
   ArrowRight,
+  ChevronRight,
   BookOpen,
   CalendarClock,
   Compass,
@@ -324,10 +318,11 @@ import {
 import { computed, ref } from 'vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
+import { ROW_LINK_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
 import { CollectionSkeleton, EmptyState, OverviewSection, StatusText } from '@/Components/Patterns';
+import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import ReservationBrowseCategories from '@/Components/Reservations/ReservationBrowseCategories.vue';
 import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';
 import ReservationDraftSummary from '@/Components/Reservations/ReservationDraftSummary.vue';
@@ -348,6 +343,7 @@ import {
   reservationDaysUnresolved,
   type DashboardReservation,
 } from '@/Utils/ReservationStatus';
+import { cn } from '@/Utils/Shadcn/utils';
 
 const props = withDefaults(defineProps<{
   managesResources: boolean;

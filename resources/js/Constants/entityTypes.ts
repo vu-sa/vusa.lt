@@ -1,5 +1,4 @@
 import {
-  Bell,
   Bookmark,
   BookOpen,
   Box,
@@ -16,6 +15,7 @@ import {
   ListChecks,
   Mails,
   Menu,
+  MessageCircleWarning,
   MessageSquare,
   Newspaper,
   NotebookPen,
@@ -68,7 +68,7 @@ export const entityTypeRegistry: Record<ModelEnum, EntityTypeDefinition> = {
   [ModelEnum.QUICK_LINK]: entry(ModelEnum.QUICK_LINK, 'Greitoji nuoroda', 'Greitosios nuorodos', LayoutGrid, 5),
   [ModelEnum.PAGE]: entry(ModelEnum.PAGE, 'Puslapis', 'Puslapiai', Files, 5),
   [ModelEnum.PERMISSION]: entry(ModelEnum.PERMISSION, 'Leidimas', 'Leidimai', ShieldCheck, 4),
-  [ModelEnum.PROBLEM]: entry(ModelEnum.PROBLEM, 'Problema', 'Problemos', Bell, 6),
+  [ModelEnum.PROBLEM]: entry(ModelEnum.PROBLEM, 'Problema', 'Problemos', MessageCircleWarning, 6),
   [ModelEnum.RELATIONSHIP]: entry(ModelEnum.RELATIONSHIP, 'Ryšys', 'Ryšiai', Workflow, 4),
   [ModelEnum.RESERVATION]: entry(ModelEnum.RESERVATION, 'Rezervacija', 'Rezervacijos', Bookmark, 2),
   [ModelEnum.RESERVATION_RESOURCE]: entry(ModelEnum.RESERVATION_RESOURCE, 'Rezervuojamas išteklius', 'Rezervuojami ištekliai', Box, 2),

@@ -30,8 +30,8 @@
       </div>
     </div>
 
-    <!-- A fir bough from the top-left corner; short strings keep the ornaments above the greeting. -->
-    <div class="season-enter-reach absolute top-0 left-0 -z-5 h-40 w-80" data-slot="hero-branches">
+    <!-- A fir bough from the window's corner, under the chrome: the hero is inset, so reach out past its measure and the page's top padding. -->
+    <div class="season-enter-reach absolute -top-6 left-[calc(50%-50cqw)] -z-5 h-40 w-80" data-slot="hero-branches">
       <svg viewBox="0 0 320 160" class="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
         <g transform="translate(320 0) scale(-1 1)">
           <g class="season-bough">
@@ -42,37 +42,35 @@
       </svg>
     </div>
     <!-- The egg hit target sits above the hero text container so pointers can actually reach the hanging straw garden. -->
-    <div class="pointer-events-none absolute top-0 left-0 z-10 h-40 w-80">
+    <div class="pointer-events-none absolute -top-6 left-[calc(50%-50cqw)] z-10 h-40 w-80">
       <SnowEggButton class="absolute size-11" :style="{ left: `${320 - EGG.x - 22}px`, top: `${EGG.y}px` }" @sparkle="sparkle" />
     </div>
 
-    <!-- A soft snow mound concentrated right around the fir tree on the right edge of the measure. -->
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 z-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- A snow bank along the photo's bottom edge, highest where the fir tree stands. -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 z-1 overflow-hidden rounded-br-sm">
       <svg
         viewBox="0 0 280 40"
         preserveAspectRatio="none"
-        class="season-enter-fade ml-auto -mr-4 h-9 w-72 sm:-mr-6 lg:-mr-8"
+        class="season-enter-fade ml-auto block h-12 w-96"
         aria-hidden="true"
         data-slot="hero-snowdrift"
       >
         <defs>
           <linearGradient :id="`${uid}-drift`" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" style="stop-color: var(--season-snow)" />
-            <stop offset="68%" style="stop-color: var(--season-snow-shade); stop-opacity: 0.72" />
-            <stop offset="100%" style="stop-color: var(--season-snow-shade); stop-opacity: 0" />
+            <stop offset="45%" style="stop-color: var(--season-snow)" />
+            <stop offset="100%" style="stop-color: var(--season-snow-shade)" />
           </linearGradient>
           <linearGradient :id="`${uid}-drift-fade`" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stop-color="white" stop-opacity="0" />
-            <stop offset="28%" stop-color="white" stop-opacity="1" />
-            <stop offset="86%" stop-color="white" stop-opacity="1" />
-            <stop offset="100%" stop-color="white" stop-opacity="0" />
+            <stop offset="35%" stop-color="white" stop-opacity="1" />
           </linearGradient>
           <mask :id="`${uid}-drift-mask`">
             <rect width="280" height="40" :fill="`url(#${uid}-drift-fade)`" />
           </mask>
         </defs>
         <g :mask="`url(#${uid}-drift-mask)`">
-          <path :d="DRIFT" :fill="`url(#${uid}-drift)`" class="opacity-95 dark:opacity-55" />
+          <path :d="DRIFT" :fill="`url(#${uid}-drift)`" class="dark:opacity-80" />
           <path :d="DRIFT_EDGE" fill="none" style="stroke: var(--season-snow-shade)" stroke-width="1" vector-effect="non-scaling-stroke" class="opacity-70" />
         </g>
       </svg>
@@ -111,15 +109,14 @@ const EGG = (() => {
   return { x: egg.x, y: egg.y + egg.thread - 6 };
 })();
 
-/** Soft snow mound clustered beneath the fir tree on the right; feathered at both edges by the mask. */
+/** Highest under the fir tree, then level to the photo's right edge; the mask feathers only the left. */
 const driftTop = (() => {
   const bumps = seededRandom(2412);
   return Array.from({ length: 15 }, (_, i) => {
     const x = i * 20;
-    const primary = 22 * Math.exp(-(((x - 186) / 62) ** 2));
-    const shoulder = 8 * Math.exp(-(((x - 118) / 48) ** 2));
-    const envelope = Math.exp(-(((x - 170) / 105) ** 2));
-    return { x, y: 39 - (primary + shoulder + bumps() * 4 * envelope) };
+    const mound = 13 * Math.exp(-(((x - 209) / 48) ** 2));
+    const bank = 11 / (1 + Math.exp((90 - x) / 22));
+    return { x, y: 39 - (mound + bank + bumps() * 3 * (bank / 11)) };
   });
 })();
 const DRIFT_EDGE = driftTop.reduce((path, point, i) => {

@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Enums\InstitutionScope;
 use App\Models\Activity;
 use App\Models\Duty;
 use App\Models\Institution;
@@ -42,7 +43,7 @@ class GetRecentlyEditedRecords
 
     /**
      * @param  list<string>|null  $types  Restrict to these root types, e.g. a workspace overview's own entities.
-     * @return Collection<int, array{type: string, id: string, title: string, href: string, changed_at: string}>
+     * @return Collection<int, array{type: string, id: string, title: string, href: string, governance_scope: InstitutionScope|null, changed_at: string}>
      */
     public static function execute(User $user, int $limit = 3, ?array $types = null): Collection
     {
@@ -60,11 +61,11 @@ class GetRecentlyEditedRecords
             ->with(['rootSubject' => fn (MorphTo $morphTo) => $morphTo->morphWith([
                 Meeting::class => ['institutions', 'tenants'],
                 Duty::class => ['institution.tenant'],
-                Institution::class => ['tenant'],
+                Institution::class => ['tenant', 'types'],
             ])])
             ->get();
 
-        /** @var Collection<int, array{type: string, id: string, title: string, href: string, changed_at: string}> $records */
+        /** @var Collection<int, array{type: string, id: string, title: string, href: string, governance_scope: InstitutionScope|null, changed_at: string}> $records */
         $records = new Collection;
 
         foreach ($activities as $activity) {
@@ -79,6 +80,7 @@ class GetRecentlyEditedRecords
                 'id' => (string) $root->getKey(),
                 'title' => self::titleOf($root),
                 'href' => route(self::ROUTES[$activity->root_subject_type], $root),
+                'governance_scope' => $root instanceof Institution ? $root->governance_scope : null,
                 'changed_at' => $activity->created_at->toISOString(),
             ]);
 

@@ -1,27 +1,30 @@
 <template>
   <OverviewSection
     :title="$t('Sekamos institucijos')"
+    :count="followed.total"
     :icon="Eye"
-    variant="home"
-    content-ruled
+    show-icon
     :href="route('institutions.index', { followed: 1 })"
-    :href-label="$t('Visos sekamos (:count)', { count: String(followed.total) })"
+    :href-label="$t('Visos sekamos')"
     data-slot="followed-institutions"
   >
     <CollectionRowList
       :items="followed.items"
-      frame="box"
+      frame="panel"
       :item-key="institution => institution.id"
       :row-muted="institution => institution.is_active === false"
     >
       <template #default="{ item: institution }">
-        <Link :href="route('institutions.show', institution.id)" prefetch :class="cn(ROW_LINK_CLASS, 'flex-col gap-0.5')">
-          <span class="truncate font-semibold text-foreground">{{ institution.name }}</span>
-          <StatusText
-            v-if="institution.is_active === false || institution.activity_status"
-            :status="institution.is_active === false ? inactiveInstitutionStatus : institutionActivityStatuses[institution.activity_status as InstitutionActivityStatus]"
-            class="text-xs"
-          />
+        <Link :href="route('institutions.show', institution.id)" prefetch :class="cn(ROW_LINK_CLASS, 'items-center')">
+          <InstitutionIcon :scope="institution.governance_scope" />
+          <span class="min-w-0 flex-1">
+            <span :class="[ROW_TITLE_CLASS, 'line-clamp-2']">{{ institution.name }}</span>
+            <StatusText
+              v-if="institution.is_active === false || institution.activity_status"
+              :status="institution.is_active === false ? inactiveInstitutionStatus : institutionActivityStatuses[institution.activity_status as InstitutionActivityStatus]"
+              class="mt-0.5 flex text-xs"
+            />
+          </span>
         </Link>
       </template>
     </CollectionRowList>
@@ -34,7 +37,8 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Eye } from '@lucide/vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
+import { ROW_LINK_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
+import InstitutionIcon from '@/Components/Institutions/InstitutionIcon.vue';
 import { StatusText } from '@/Components/Patterns';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import { inactiveInstitutionStatus, institutionActivityStatuses } from '@/Constants/statusIcons';

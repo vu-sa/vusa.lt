@@ -115,6 +115,19 @@ describe('RecentlyEditedList', () => {
   });
 });
 
+describe('RecentlyEditedList on Pradžia', () => {
+  it('keeps each record on one line with its type readable to screen readers', () => {
+    const wrapper = mount(RecentlyEditedList, {
+      props: { records: [{ type: 'meeting', id: 'm1', title: 'Senato posėdis', href: '/mano/meetings/m1', changed_at: new Date().toISOString() }] },
+    });
+
+    expect(wrapper.find('h2 svg').exists()).toBe(true);
+    expect(wrapper.get('a [data-slot="entity-type-mark"]').text()).toBe('');
+    expect(wrapper.get('a .sr-only').text()).not.toBe(':');
+    expect(wrapper.get('a .truncate').text()).toBe('Senato posėdis');
+  });
+});
+
 describe('UpcomingMeetingsList', () => {
   it('collapses to one line with nothing scheduled', () => {
     const wrapper = mount(UpcomingMeetingsList, { props: { meetings: [] } });
@@ -158,6 +171,42 @@ describe('UpcomingMeetingsList', () => {
     const wrapper = mount(UpcomingMeetingsList, { props: { meetings: [meeting(1, true), meeting(2)] } });
 
     expect(wrapper.findAll('[data-slot="upcoming-meeting-followed"]')).toHaveLength(1);
+  });
+});
+
+describe('institution icons', () => {
+  it('follow the institution type in every home list, and other records keep a plain entity icon', () => {
+    const followed = mount(FollowedInstitutionsList, {
+      props: {
+        followed: {
+          items: [
+            { id: 'i1', name: 'VU SA Parlamentas', governance_scope: 'vusa', activity_status: null },
+            { id: 'i2', name: 'VU Senatas', governance_scope: 'vu', activity_status: null },
+          ],
+          total: 2,
+        },
+      },
+    });
+    const icons = followed.findAll('li [data-slot="institution-icon"]');
+
+    expect(followed.find('h2 svg').exists()).toBe(true);
+    expect(icons.map(icon => icon.attributes('data-scope'))).toEqual(['vusa', 'vu']);
+    expect(icons[0]!.classes()).toContain('text-brand');
+    expect(icons[1]!.classes()).not.toContain('text-brand');
+
+    const changed_at = new Date().toISOString();
+    const recent = mount(RecentlyEditedList, {
+      props: {
+        records: [
+          { type: 'institution', id: 'i1', title: 'VU SA Parlamentas', href: '/i1', governance_scope: 'vusa', changed_at },
+          { type: 'meeting', id: 'm1', title: 'Posėdis', href: '/m1', governance_scope: null, changed_at },
+        ],
+      },
+    });
+
+    expect(recent.get('[data-slot="institution-icon"]').attributes('data-scope')).toBe('vusa');
+    expect(recent.findAll('[data-slot="entity-type-mark"]')).toHaveLength(1);
+    expect(recent.get('[data-slot="entity-type-mark"]').html()).not.toContain('category-surface)]');
   });
 });
 

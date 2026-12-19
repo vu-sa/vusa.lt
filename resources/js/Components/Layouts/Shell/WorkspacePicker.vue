@@ -17,14 +17,11 @@
         >
           <component :is="workspaceIcon(activeWorkspace?.key ?? 'pradzia')" class="size-4 text-brand" />
           <span>{{ activeWorkspace ? $t(activeWorkspace.label) : $t('shell.chrome.workspaces') }}</span>
-          <TaskCountBadge v-if="onPradzia" />
           <ChevronDown class="size-4 opacity-50 transition-transform" :class="{ 'rotate-180': open }" />
         </Button>
       </PopoverTrigger>
 
-      <!-- `@close-auto-focus.prevent`: reka returns focus to the trigger on close, and on hover
-           that would only be noise. `@open-auto-focus` is prevented for hover opens alone, so a
-           keyboard open still lands focus in the panel. -->
+      <!-- Auto-focus is skipped for hover opens alone: a keyboard open lands in the panel and Esc returns to the trigger. -->
       <PopoverContent
         align="start"
         class="w-[26rem] max-w-[calc(100vw-2rem)] p-0 shadow-none"
@@ -32,8 +29,8 @@
         @mouseleave="scheduleClose"
         @focusin="openNow"
         @focusout="scheduleClose"
-        @open-auto-focus="onOpenAutoFocus"
-        @close-auto-focus.prevent
+        @open-auto-focus="skipForHover"
+        @close-auto-focus="skipForHover"
       >
         <ul>
           <li v-for="workspace in workspaces" :key="workspace.key">
@@ -56,7 +53,6 @@
                 </span>
                 <span class="block text-sm text-muted-foreground">{{ $t(workspace.description) }}</span>
               </span>
-              <TaskCountBadge v-if="workspace.key === 'pradzia'" class="ml-auto mt-0.5" />
             </Link>
             <Link
               v-for="quick in workspace.quickSections ?? []"
@@ -102,7 +98,6 @@
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowRight, ChevronDown, CornerDownRight } from '@lucide/vue';
-import { computed } from 'vue';
 
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -117,8 +112,6 @@ import {
 import { useHoverPopover } from '@/Composables/useHoverPopover';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
 
-import TaskCountBadge from './TaskCountBadge.vue';
-
 const props = defineProps<{
   workspaces: AdminWorkspace[];
   activeWorkspace?: AdminWorkspace;
@@ -131,11 +124,10 @@ const isQuickActive = (workspace: AdminWorkspace, sectionKey: string): boolean =
   workspace.key === props.activeWorkspace?.key && props.activeSection?.key === sectionKey;
 
 // The count belongs to Mano alone, so the trigger carries it only there.
-const onPradzia = computed(() => props.activeWorkspace?.key === 'pradzia');
 
 const { open, openedByHover, openNow, cancelClose, close, scheduleClose, onOpenChange } = useHoverPopover();
 
-function onOpenAutoFocus(event: Event): void {
+function skipForHover(event: Event): void {
   if (openedByHover.value) {
     event.preventDefault();
   }

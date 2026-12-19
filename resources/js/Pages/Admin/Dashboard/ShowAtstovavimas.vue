@@ -29,7 +29,8 @@
           :institutions="myInstitutions"
           :limit="MY_INSTITUTIONS_LIMIT"
           :href="myInstitutionsHref"
-          :href-label="myInstitutionsHrefLabel"
+          :href-label="$t('Visos institucijos')"
+          :count="myInstitutionsCount"
           :empty-text="$t('Neturi priskirtų institucijų')"
           @record="recordActivityFor"
         />
@@ -255,6 +256,7 @@ const myInstitutions = computed<InstitutionActivityInsight[]>(() => {
     .map(institution => ({
       id: String(institution.id),
       name: String(institution.name ?? ''),
+      governance_scope: institution.governance_scope,
       tenant_name: showTenant ? institution.tenant?.shortname ?? null : null,
       tracks_periodicity: institution.tracks_periodicity !== false && institution.activity_status !== null,
       is_secretary: institution.is_secretary === true || institution.is_administered === true,
@@ -266,10 +268,8 @@ const myInstitutions = computed<InstitutionActivityInsight[]>(() => {
 
 const myInstitutionsHref = computed(() => route('institutions.index', { mine: 1 }));
 
-// The link opens every unit's institutions, so it counts them all, not just the selected units.
-const myInstitutionsHrefLabel = computed(() => props.ownInstitutionIds.length > MY_INSTITUTIONS_LIMIT
-  ? $t('Visos institucijos (:count)', { count: String(props.ownInstitutionIds.length) })
-  : $t('Visos institucijos'));
+// The link opens every unit's institutions, so the count covers them all, not just the selected units.
+const myInstitutionsCount = computed(() => (props.ownInstitutionIds.length > MY_INSTITUTIONS_LIMIT ? props.ownInstitutionIds.length : undefined));
 
 const isPrimarySectionEmpty = computed(() =>
   myInstitutions.value.length === 0

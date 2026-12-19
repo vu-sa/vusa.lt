@@ -1,3 +1,4 @@
+import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import { ATTACH_TO_SECTION_RULE_CLASS } from '@/Components/Patterns/sectionSpacing';
 
 /** The hairline list every rows view and record-section list share, so the two read as one vocabulary. */
@@ -6,18 +7,25 @@ export const ROW_LIST_CLASS = 'divide-y divide-border/60 border-y border-border'
 export const ROW_LIST_BOXED_CLASS = `${ATTACH_TO_SECTION_RULE_CLASS} divide-y divide-border/60 border-x border-b border-border`;
 /** A boxed list under a subheading, which draws no rule of its own. */
 export const ROW_LIST_BOX_CLASS = 'divide-y divide-border/60 rounded-md border border-border';
+/** A closed panel on an overview page, holding rows you act on. */
+export const ROW_LIST_PANEL_CLASS = `${PANEL_CLASS} divide-y divide-border/60`;
 export const ROW_ITEM_BASE_CLASS = 'flex items-stretch';
 export const ROW_ITEM_CLASS = `${ROW_ITEM_BASE_CLASS} transition-colors hover:bg-foreground/[0.05]`;
 /** Padding for a `CollectionRow` placed in a row list item. */
 export const ROW_PADDING_CLASS = 'px-3 py-2.5 sm:px-4';
 
-/** How a short list sits in a record section: ruled like a rows view, a box, or a box under its section header's rule. */
-export type RowListFrame = 'rules' | 'box' | 'attached';
+/** An overview row's title and sub-line. */
+export const ROW_TITLE_CLASS = 'text-[0.9375rem] font-medium text-foreground';
+export const ROW_SUB_CLASS = 'text-xs text-muted-foreground';
+
+/** How a short list sits: ruled like a rows view, a box, a box under its section header's rule, or an overview page's glassy panel. */
+export type RowListFrame = 'rules' | 'box' | 'attached' | 'panel';
 
 export const rowListClass = (frame: RowListFrame = 'rules'): string => ({
   rules: ROW_LIST_CLASS,
   box: ROW_LIST_BOX_CLASS,
   attached: ROW_LIST_BOXED_CLASS,
+  panel: ROW_LIST_PANEL_CLASS,
 })[frame];
 
 /** A row that is one link (or button) as a whole: row padding, full width, an inset focus ring. */

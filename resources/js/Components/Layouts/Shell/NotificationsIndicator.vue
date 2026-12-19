@@ -6,28 +6,22 @@
         size="icon"
         class="relative size-8 shrink-0 text-muted-foreground pointer-coarse:size-11"
         data-tour="notifications-indicator"
-        :aria-label="$t('Pranešimai')"
+        :aria-label="unreadNotificationsCount > 0 ? $t('shell.badges.notifications_unread', { count: String(unreadNotificationsCount) }) : $t('Pranešimai')"
       >
         <Bell class="size-4" :class="{ 'animate-bell-swing': hasNewNotification }" />
-        <Transition name="count" mode="out-in">
-          <span :key="`count-${unreadNotificationsCount}`" class="sr-only" aria-live="polite">
-            {{ unreadNotificationsCount }}
-          </span>
-        </Transition>
         <span
           v-if="unreadNotificationsCount > 0"
-          class="absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center bg-brand-fill px-0.5 text-[10px] font-semibold text-brand-foreground"
-          aria-live="polite"
+          class="absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center bg-brand-fill px-0.5 text-[11px] font-semibold tabular-nums text-brand-foreground"
+          aria-hidden="true"
         >
           {{ unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount }}
         </span>
-        <span class="sr-only">{{ $t('Pranešimai') }}</span>
       </Button>
     </PopoverTrigger>
     <PopoverContent
       :class="[
         'flex max-h-[min(36rem,var(--reka-popover-content-available-height))] w-80 max-w-[calc(100vw-2rem)] flex-col overflow-hidden',
-        'rounded-md border border-border bg-popover p-0 shadow-xl sm:w-96',
+        'rounded-md border border-border bg-popover p-0 shadow-none sm:w-96',
       ]"
       align="end"
       :collision-padding="16"
@@ -44,23 +38,23 @@
             variant="ghost"
             size="xs"
             voice="sentence"
-            class="text-xs font-semibold uppercase tracking-wide text-brand hover:text-foreground pointer-coarse:min-h-11"
+            class="text-brand hover:text-foreground pointer-coarse:min-h-11"
             @click="markAllAsRead"
           >
-            {{ $t('Žymėti skaitytais') }}
+            {{ $t('notifications.index.mark_all_read') }}
           </Button>
-          <Link
-            :href="route('profile.notifications')"
+          <Button
+            as-child
+            variant="outline"
+            size="icon-sm"
+            class="size-7 text-muted-foreground"
             :title="$t('shell.account.notifications')"
-            :class="[
-              'flex size-7 items-center justify-center rounded-md border border-(--button-outline-border) bg-(--button-outline-fill) text-muted-foreground',
-              'transition-colors hover:border-(--button-outline-hover-border) hover:bg-(--button-outline-hover-fill) hover:text-foreground pointer-coarse:size-11',
-            ]"
-            @click="isOpen = false"
+            :aria-label="$t('shell.account.notifications')"
           >
-            <Settings class="size-3.5" />
-            <span class="sr-only">{{ $t('shell.account.notifications') }}</span>
-          </Link>
+            <Link :href="route('profile.notifications')" @click="isOpen = false">
+              <Settings class="size-3.5" aria-hidden="true" />
+            </Link>
+          </Button>
         </div>
       </div>
 
@@ -91,7 +85,7 @@
             >
               <!-- Eyebrow: Tag & Unread marker dot -->
               <div class="flex items-center gap-1.5">
-                <span class="text-[10px] font-semibold uppercase tracking-wide text-brand">
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-brand">
                   {{ getNotificationCategoryTag(notification) }}
                 </span>
                 <span
@@ -157,19 +151,17 @@
                   <component :is="getNotificationPrimaryActionIcon(notification)" class="size-3.5" aria-hidden="true" />
                 </NotificationLink>
               </Button>
-              <button
+              <Button
                 v-if="!notification.read_at"
-                type="button"
-                :class="[
-                  'flex size-7 items-center justify-center rounded-md border border-(--button-outline-border) bg-(--button-outline-fill) text-muted-foreground',
-                  'transition-colors hover:border-(--button-outline-hover-border) hover:bg-(--button-outline-hover-fill) hover:text-foreground pointer-coarse:size-11',
-                ]"
+                variant="outline"
+                size="icon-sm"
+                class="size-7 text-muted-foreground"
                 :title="$t('Pažymėti kaip skaitytą')"
                 :aria-label="$t('Pažymėti kaip skaitytą')"
                 @click.stop="markAsRead(notification.id)"
               >
-                <Check class="size-3.5" />
-              </button>
+                <Check class="size-3.5" aria-hidden="true" />
+              </Button>
             </div>
           </div>
         </div>
@@ -183,20 +175,20 @@
             <Bell class="size-5 text-muted-foreground" />
           </div>
           <p class="text-sm font-semibold text-foreground">
-            {{ $t('Nėra naujų pranešimų') }}
+            {{ $t('notifications.index.empty_unread_title') }}
           </p>
           <p class="mt-1 max-w-[200px] text-xs text-muted-foreground">
-            {{ $t('Visi pranešimai perskaityti!') }}
+            {{ $t('notifications.index.empty_unread_body') }}
           </p>
         </div>
       </div>
 
-      <!-- Footer: v0 prototype style prominent link -->
       <Link
         :href="route('notifications.index')"
         :class="[
           'block shrink-0 border-t border-border px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide',
           'text-brand transition-colors hover:bg-foreground/[0.05] pointer-coarse:min-h-11',
+          'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
         ]"
         @click="isOpen = false"
       >
@@ -284,23 +276,5 @@ const markAllAsRead = () => {
 .animate-bell-swing {
   animation: bell-swing 0.8s ease;
   transform-origin: top center;
-}
-
-/* Count badge transition */
-.count-enter-from,
-.count-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
-
-.count-enter-active,
-.count-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.count-enter-to,
-.count-leave-from {
-  opacity: 1;
-  transform: translateY(0);
 }
 </style>

@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/vue3';
-import { Bell, Bookmark, CalendarOff, CalendarPlus, LifeBuoy, Plus } from '@lucide/vue';
+import { MessageCircleWarning, Bookmark, CalendarOff, CalendarPlus, LifeBuoy, Plus } from '@lucide/vue';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -91,7 +91,7 @@ describe('home actions', () => {
     ]);
     expect(wrapper.find('[data-shortcut="create-new_meeting"]').findComponent(CalendarPlus).exists()).toBe(true);
     expect(wrapper.find('[data-shortcut="create-no_meeting"]').findComponent(CalendarOff).exists()).toBe(true);
-    expect(wrapper.find('[data-shortcut="create-new_problem"]').findComponent(Bell).exists()).toBe(true);
+    expect(wrapper.find('[data-shortcut="create-new_problem"]').findComponent(MessageCircleWarning).exists()).toBe(true);
     expect(wrapper.find('[data-shortcut="create-new_reservation"]').findComponent(Bookmark).exists()).toBe(true);
     expect(wrapper.find('[data-shortcut="create-new_support_request"]').findComponent(LifeBuoy).exists()).toBe(true);
     expect(wrapper.find('[data-slot="collection-row-list"]').findComponent(Plus).exists()).toBe(false);
@@ -152,7 +152,7 @@ describe('home actions', () => {
     ]);
     expect(rows[0]!.text()).toContain('reservations.cart.finish');
     expect(rows[0]!.text()).toContain('Mokymai');
-    expect(rows[0]!.attributes('data-leading')).toBe('true');
+    expect(rows.filter(row => row.attributes('data-leading')).map(row => row.attributes('data-shortcut'))).toEqual(['finish-reservation']);
     expect(rows[0]!.attributes('href')).toBe('/mocked-route/reservations.create');
   });
 
@@ -195,7 +195,7 @@ describe('home actions', () => {
     expect(links[0]!.attributes('href')).toBe('/mocked-route/dashboard.atstovavimas');
     expect(links[0]!.text()).toContain('shell.workspaces.atstovavimas.title');
     expect(links[1]!.attributes('href')).toBe('/mocked-route/dashboard.reservations');
-    expect(links[1]!.text()).toContain('home.quick_access.manage_reservations_description');
+    expect(links[1]!.text()).toContain('shell.workspaces.rezervacijos.description');
   });
 
   it('shows each quick access link independently when only that area is available', () => {

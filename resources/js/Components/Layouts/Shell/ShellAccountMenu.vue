@@ -6,12 +6,12 @@
         voice="plain"
         data-slot="account-menu-trigger"
         class="u-touch h-8 gap-2 pl-3 pr-2.5 transition-colors focus-visible:bg-foreground/[0.07]"
-        :aria-label="$t('shell.chrome.account')"
+        :aria-label="user?.name ? `${user.name}, ${$t('shell.chrome.account')}` : $t('shell.chrome.account')"
       >
         <span class="relative inline-flex">
           <Avatar class="size-7">
             <AvatarImage v-if="user?.profile_photo_path" :src="user.profile_photo_path" :alt="user.name" />
-            <AvatarFallback class="bg-brand-fill text-xs font-semibold text-brand-foreground dark:bg-brand-fill dark:text-brand-foreground">
+            <AvatarFallback class="border border-border bg-secondary text-xs font-semibold text-foreground">
               {{ initials(user?.name) }}
             </AvatarFallback>
           </Avatar>
@@ -60,7 +60,7 @@
       <div class="p-1">
         <DropdownMenuItem data-slot="language-settings" class="gap-3 px-3.5 py-2.5 cursor-pointer text-sm font-medium" @select="changeLocale">
           <Languages class="size-4 shrink-0" />
-          <span>{{ $t('shell.account.language', { language: page.props.app?.locale === 'en' ? 'Lietuvių' : 'English' }) }}</span>
+          <span>{{ $t('shell.account.language', { language: otherLanguage }) }}</span>
         </DropdownMenuItem>
 
         <DropdownMenuSub>
@@ -95,7 +95,7 @@
                 <ArrowUpRight class="size-3.5 shrink-0 text-muted-foreground/60" />
               </a>
             </DropdownMenuItem>
-            <DropdownMenuItem :disabled="!hasTour" class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium" @select="startTour">
+            <DropdownMenuItem v-if="hasTour" class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium" @select="startTour">
               <Map class="size-4 shrink-0" />
               <span>{{ $t('shell.account.tour') }}</span>
             </DropdownMenuItem>
@@ -181,9 +181,8 @@
 </template>
 
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3';
-import { loadLanguageAsync, trans as $t } from 'laravel-vue-i18n';
-import { useDark } from '@vueuse/core';
+import { Link, usePage } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
 import {
   ArrowUpRight,
   Bell,
@@ -219,6 +218,7 @@ import {
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
 import { useLogout } from '@/Composables/useLogout';
+import { useShellAccountActions } from '@/Composables/useShellAccountActions';
 import { useStartFm } from '@/Composables/useStartFm';
 import { useTour } from '@/Composables/useTourProvider';
 import { useDocsUpdateIndicator } from '@/Composables/useDocsUpdateIndicator';
@@ -247,26 +247,6 @@ function openAccessibilitySettings(): void {
 const { logout, logoutMicrosoft } = useLogout();
 const { hasTour, startTour } = useTour();
 const startFm = useStartFm();
-const isDark = useDark();
+const { isDark, otherLanguage, reportProblemHref, toggleDarkMode, changeLocale } = useShellAccountActions();
 const { lastUpdateDate, docsBase, changelogHref } = useDocsUpdateIndicator();
-const reportProblemHref = computed(() => {
-  const context = typeof window === 'undefined'
-    ? {}
-    : {
-        url: window.location.href,
-        viewport: `${window.innerWidth}×${window.innerHeight}`,
-        browser: navigator.userAgent,
-      };
-
-  return `${route('mySupportRequests.create')}?context=${encodeURIComponent(JSON.stringify(context))}`;
-});
-
-function toggleDarkMode(): void {
-  isDark.value = !isDark.value;
-}
-
-function changeLocale(): void {
-  const locale = page.props.app?.locale === 'en' ? 'lt' : 'en';
-  router.reload({ data: { lang: locale }, onSuccess: () => loadLanguageAsync(locale) });
-}
 </script>

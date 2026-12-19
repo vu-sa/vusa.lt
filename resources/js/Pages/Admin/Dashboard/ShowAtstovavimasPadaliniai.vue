@@ -37,7 +37,8 @@
           :title="$t('visak.institution_summary.needs_attention')"
           :limit="ATTENTION_LIMIT"
           :href="attentionHref"
-          :href-label="$t('Rodyti visas (:count)', { count: String(attention.length) })"
+          :href-label="$t('Rodyti visas')"
+          :count="attention.length"
           :askable="canAskAboutActivity"
           @record="recordActivityFor"
           @ask="askAboutActivity"
@@ -46,7 +47,6 @@
       <OverviewSection
         :title="$t('visak.tenant_overview.representatives')"
         :icon="Activity"
-        variant="home"
         class="min-w-0"
         data-slot="representative-activity"
         :aria-busy="!loadedStats && !tenantTimelineData.error.value"
@@ -104,7 +104,7 @@
     </p>
 
     <section v-if="hasStats" ref="metricsAnchor" class="min-h-48 min-w-0" data-slot="representative-metrics">
-      <OverviewSection :title="$t('representatives.metrics.title')" :icon="ChartNoAxesCombined" variant="home">
+      <OverviewSection :title="$t('representatives.metrics.title')" :icon="ChartNoAxesCombined">
         <p v-if="repMetrics.error.value && !repMetrics.isFetching.value" class="text-sm text-status-danger" role="alert">
           {{ $t('metrics.history.error') }}
         </p>
@@ -112,7 +112,7 @@
       </OverviewSection>
     </section>
 
-    <WorkspaceSectionTiles v-if="hasStats" workspace-key="atstovavimas" variant="home" />
+    <WorkspaceSectionTiles v-if="hasStats" workspace-key="atstovavimas" />
 
     <AddCheckInDialog
       v-if="actions.showCreateCheckIn.value"
@@ -262,6 +262,7 @@ const attention = computed<InstitutionActivityInsight[]>(() => {
     .map(institution => ({
       id: String(institution.id),
       name: String(institution.name ?? ''),
+      governance_scope: institution.governance_scope,
       tenant_name: showTenant ? tenantNames.value[String(institution.tenant_id ?? institution.tenant?.id)] ?? null : null,
       ...institution.activity_status,
     }));
