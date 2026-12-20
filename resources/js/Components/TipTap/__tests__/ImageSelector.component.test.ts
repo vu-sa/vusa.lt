@@ -13,6 +13,7 @@ const FileSelectorStub = defineComponent({
   template: `
     <button type="button" data-testid="pick" @click="$emit('submit', 'public/files/test.png', 'browse')">pick</button>
     <button type="button" data-testid="upload" @click="$emit('submit', 'public/files/fresh.webp', 'upload')">upload</button>
+    <button type="button" data-testid="insert" @click="$emit('submit', 'public/files/test.png', 'insert')">insert</button>
   `,
 });
 
@@ -53,6 +54,21 @@ describe('ImageSelector file step', () => {
 
     expect(wrapper.text()).toContain('accessibility.selected_image');
     expect(wrapper.find('img').attributes('src')).toBe('/uploads/files/fresh.webp');
+  });
+
+  it('moves on to the details when the already picked file is inserted from its drawer', async () => {
+    const wrapper = mount(ImageSelector, {
+      props: { showModal: true },
+      attachTo: document.body,
+      global: { stubs: { ...commonStubs, FileSelector: FileSelectorStub } },
+    });
+    wrappers.push(wrapper);
+
+    await wrapper.find('[data-testid="pick"]').trigger('click');
+    await wrapper.find('[data-testid="insert"]').trigger('click');
+
+    expect(wrapper.text()).toContain('accessibility.selected_image');
+    expect(wrapper.find('img').attributes('src')).toBe('/uploads/files/test.png');
   });
 
   it('waits for the author to confirm a file they picked from the listing', async () => {

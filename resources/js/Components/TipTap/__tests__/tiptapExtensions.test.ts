@@ -308,6 +308,18 @@ describe('image resize node view', () => {
   // The drag itself needs real layout (getBoundingClientRect is all zeroes in jsdom),
   // so the pointer maths is deliberately not asserted here — only that the handle is
   // mounted and that the width attribute it writes takes effect.
+  it('keeps the selected outline after a setting changes the image', () => {
+    const editor = new Editor({ extensions: createFullExtensions() });
+    editors.push(editor);
+    editor.chain().setImage({ src: '/uploads/test.png' }).setNodeSelection(0).run();
+    const wrapper = editor.view.dom.querySelector('.rc-image-wrapper')!;
+    expect(wrapper.classList.contains('rc-image-selected')).toBe(true);
+
+    editor.commands.updateAttributes('image', { width: '300px' });
+
+    expect(wrapper.classList.contains('rc-image-selected')).toBe(true);
+  });
+
   it('mounts a resize handle next to the image in the editing surface', () => {
     const editor = new Editor({ extensions: createFullExtensions() });
     editors.push(editor);

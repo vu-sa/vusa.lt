@@ -10,7 +10,7 @@
     :editor
     plugin-key="imageBubbleMenu"
     :should-show="shouldShowImageBubbleMenu"
-    :options="{ placement: 'top', offset: 8 }"
+    :options="menuPosition"
     class="flex items-center gap-1 rounded-lg border bg-white p-1 shadow-md dark:border-zinc-700 dark:bg-zinc-900"
   >
     <ButtonGroup>
@@ -105,6 +105,9 @@ const {
   submitAccessibilityChanges,
   IMAGE_SIZE_PRESETS,
 } = useTiptapImageControls(editor);
+
+/** `crossAxis` lets the menu slide over the image itself when its top edge is scrolled out of view. */
+const menuPosition = { placement: 'top', offset: 8, shift: { crossAxis: true, padding: 8 } } as const;
 
 const alignments: { value: ImageAlignment; label: string; icon: unknown }[] = [
   { value: 'left', label: $t('rich-content.align_left'), icon: IFluentTextAlignLeft24Regular },
