@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="page"
     :class="[
       'relative flex h-svh flex-col overflow-hidden bg-background text-foreground',
       '[--tree-panel-width:22.5rem] [--tree-side-space:calc(var(--tree-panel-width)+4.5rem)]',
@@ -60,6 +61,7 @@
         @choose="sky.choose"
       />
       <div class="absolute right-3 bottom-3 z-10 flex max-w-[calc(50%-2.75rem)] flex-col items-end gap-1.5 text-right md:right-[calc(var(--tree-side-space)+0.75rem)] md:max-w-xs">
+        <TreePictureButton v-if="canModerate && !locked && !carrying" :year :page class="hidden md:block" />
         <!-- Only a mouse ever turns the tree, so a phone has nothing to switch. -->
         <label class="hidden cursor-pointer items-center gap-1.5 text-xs text-muted-foreground pointer-fine:inline-flex" data-slot="tree-turn-toggle">
           <Checkbox v-model="turnTree" class="size-3.5" />
@@ -120,6 +122,7 @@ import type { SeasonTreeProps } from '@/Features/Admin/Seasons/tree/live/useSeas
 import { useSeasonTree } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
 import AdventLauncher from '@/Features/Admin/Seasons/tree/calendar/AdventLauncher.vue';
 import { emblemTextsKey, type EmblemTexts } from '@/Features/Admin/Seasons/tree/ornament/ornamentText';
+import TreePictureButton from '@/Features/Admin/Seasons/tree/picture/TreePictureButton.vue';
 import TreePanel from '@/Features/Admin/Seasons/tree/panel/TreePanel.vue';
 import ForestBackdrop from '@/Features/Admin/Seasons/weather/ForestBackdrop.vue';
 import TreeCountdown from '@/Features/Admin/Seasons/tree/TreeCountdown.vue';
@@ -152,6 +155,7 @@ const weather = computed(() => (props.weather === undefined ? sky.weather.value 
 const carrying = ref(false);
 /** Remembered per browser. */
 const turnTree = useLocalStorage('season-tree-turn', true);
+const page = useTemplateRef<HTMLElement>('page');
 const panel = useTemplateRef<InstanceType<typeof TreePanel>>('panel');
 const now = ref(Date.now());
 useIntervalFn(() => {

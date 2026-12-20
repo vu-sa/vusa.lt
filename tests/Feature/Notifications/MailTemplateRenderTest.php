@@ -161,14 +161,14 @@ describe('notification email', function (): void {
         $request = InstitutionActivityRequest::factory()->for($institution)->create();
         $rendered = renderNotificationMail(new InstitutionActivityNotification(new EloquentCollection([$request])), $this->recipient);
 
-        expect($rendered['text'])->toContain(__('notifications.mail.sign_off'))
+        expect($rendered['text'])->toContain('Mano VU SA – '.__('mail.platform_description'))
             ->not->toContain('Ona Koordinatorė', 'koordinatoriai@vusa.lt');
     });
 
     test('every email signs off as Mano VU SA, never the system', function (): void {
         $rendered = renderNotificationMail(new TaskAutoCompletedNotification(Task::factory()->create(), 'Patvirtinta'), $this->recipient);
 
-        expect($rendered['text'])->toContain(__('notifications.mail.sign_off'))
+        expect($rendered['text'])->toContain('Mano VU SA – '.__('mail.platform_description'))
             ->not->toContain('SISTEMA');
     });
 });
@@ -310,8 +310,10 @@ test('activity emails keep the platform description and link in the footer', fun
 
     expect($rendered['html'])->toContain('Labas, Agne!', 'kaip studentų atstovo (-ės)', 'įjungta')
         ->not->toContain('įjungei', 'Posėdžius ir darbotvarkes rasi')
-        ->and($footer->textContent)->toContain(__('mail.platform_description'), __('mail.open_platform'))
+        ->and($footer->textContent)->toContain('Mano VU SA – '.__('mail.platform_description'))
+        ->and($xpath->query('.//a', $footer)->item(0)->textContent)->toBe(__('mail.platform_description'))
         ->and($xpath->query('.//a', $footer)->item(0)->getAttribute('href'))->toBe(route('dashboard'))
+        ->and(substr_count((string) $document->getElementsByTagName('body')->item(0)->textContent, 'Mano VU SA'))->toBe(2)
         ->and($rendered['text'])->toContain('Labas, Agne!', __('mail.platform_description'), route('dashboard'));
 });
 
@@ -517,7 +519,7 @@ test('registration notifications render the standard footer and details in HTML 
 
     foreach (['html', 'text'] as $part) {
         $content = html_entity_decode($rendered[$part]);
-        expect($content)->toContain('Jonas Jonaitis', $institution->name, __('notifications.mail.sign_off'), __('notifications.mail.settings_link'), route('profile.notifications'), $notification->url())
+        expect($content)->toContain('Jonas Jonaitis', $institution->name, 'Mano VU SA – ', __('notifications.mail.settings_link'), route('profile.notifications'), $notification->url())
             ->and(substr_count($content, 'Jonas Jonaitis'))->toBe(1);
     }
 })->with(['lt', 'en'])->with(['member', 'student-rep']);

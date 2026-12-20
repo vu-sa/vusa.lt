@@ -61,6 +61,15 @@ class Season
         return null;
     }
 
+    /** Whether ornaments can still be hung on that year's tree. */
+    public function treeIsOpen(int $year): bool
+    {
+        $now = now();
+        $current = $this->current($now);
+
+        return $current !== null && $current->year === $year && ! $current->treeLocked($now);
+    }
+
     public function lastTreeYear(): ?int
     {
         if ($this->current() !== null) {

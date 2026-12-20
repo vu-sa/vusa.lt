@@ -190,7 +190,6 @@ return [
     'mail' => [
         'why_received' => 'Gavai šį laišką, nes pranešimų nustatymuose įjungta „:category“ laiškų parinktis.',
         'settings_link' => 'Keisti pranešimų nustatymus',
-        'sign_off' => 'Mano VU SA',
     ],
 
     // Context rows (label/value pairs shown under a notification)
@@ -311,6 +310,10 @@ return [
         'support_request_status_changed' => [
             'label' => 'Pagalbos užklausos būsena',
             'description' => 'Kai pasikeičia tavo pateiktos ar su tavimi susijusios pagalbos užklausos būsena.',
+        ],
+        'season_greeting' => [
+            'label' => 'Kalėdinis sveikinimas',
+            'description' => 'Kartą per metus, prieš Kalėdas: sveikinimas su bendros eglutės nuotrauka ir kvietimu ją aplankyti.',
         ],
     ],
 

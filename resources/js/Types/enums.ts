@@ -310,6 +310,7 @@ export enum NotificationType {
     SupportRequestAssigned = 'support_request_assigned',
     SupportRequestInvolved = 'support_request_involved',
     SupportRequestStatusChanged = 'support_request_status_changed',
+    SeasonGreeting = 'season_greeting',
     Welcome = 'welcome',
     TestPush = 'test_push',
 }

@@ -137,7 +137,7 @@ return [
         'duty_types' => [
             'coordinator' => [
                 'label' => 'Koordinatoriai',
-                'drives' => 'Puslapis /kontaktai/koordinatoriai ir koordinatorių vieta padalinio kontaktų sąraše.',
+                'drives' => 'Puslapis /kontaktai/koordinatoriai ir koordinatorių vieta padalinio kontaktų sąraše. Šio tipo ir jo potipių pareigas einantys žmonės gauna ir kalėdinį sveikinimą.',
             ],
             'curator' => [
                 'label' => 'Kuratoriai',

@@ -2,8 +2,7 @@
 
 return [
     'greeting_generic' => 'Labas!',
-    'platform_description' => 'Mano VU SA – vidinė studentų atstovavimo platforma.',
-    'open_platform' => 'Atverti Mano VU SA',
+    'platform_description' => 'vidinė VU SA platforma',
     'public_description' => 'VU SA – Vilniaus universiteto Studentų atstovybė.',
     'open_public_site' => 'Atverti vusa.lt',
     'greeting' => 'Labas, :name!',

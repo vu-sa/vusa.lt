@@ -25,7 +25,7 @@ return [
         'tree' => 'Viena eglutė visiems VU SA žmonėms. Ją puošiame kartu ir gyvai – matai, kas šiuo metu žiūri ir kabina žaisliukus.',
         'tree_locked' => 'Viena eglutė visiems VU SA žmonėms. Šių metų puošimas jau baigėsi, bet gali apžiūrėti žaisliukus ir perskaityti sveikinimus.',
         'ornament_title' => 'Tavo žaisliukas ir palinkėjimas',
-        'ornament' => 'Pakabink vieną žaisliuką, palik jame palinkėjimą kitiems ir padovanok širdelę patikusiems sveikinimams.',
+        'ornament' => 'Pakabink vieną žaisliuką, įrašyk jame palinkėjimą kitiems ir palik širdelę patikusiems sveikinimams.',
         'calendar_title' => 'Advento kalendorius',
         'calendar' => 'Kasdien atsidaro po vienas dureles. Už jų – istorinis VU SA ženkliukas tavo kolekcijai.',
         'always_title' => 'Visada po ranka',
@@ -210,6 +210,14 @@ return [
         'city_vilnius' => 'Vilnius',
         'city_kaunas' => 'Kaunas',
         'city_siauliai' => 'Šiauliai',
+    ],
+    'picture' => [
+        'take' => 'Paveikslėlis laiškui',
+        'title' => 'Eglutės paveikslėlis',
+        'description' => 'Šį paveikslėlį matys kalėdinio sveikinimo laiško gavėjai. Dieną ar naktį rodyti eglutę, lemia tavo įjungta tema.',
+        'preview' => 'Eglutė, kokia ji bus laiške',
+        'save' => 'Išsaugoti',
+        'saved' => 'Paveikslėlis išsaugotas',
     ],
     'settings' => [
         'enabled' => 'Įjungta',

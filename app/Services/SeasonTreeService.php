@@ -172,9 +172,7 @@ class SeasonTreeService
 
     private function ensureOpen(int $year): void
     {
-        $current = $this->season->current();
-
-        if ($current === null || $current->year !== $year || $current->treeLocked(now())) {
+        if (! $this->season->treeIsOpen($year)) {
             throw ValidationException::withMessages(['year' => __('season-tree.closed')]);
         }
     }

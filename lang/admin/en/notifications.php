@@ -190,7 +190,6 @@ return [
     'mail' => [
         'why_received' => 'You are getting this email because “:category” emails are turned on in your notification settings.',
         'settings_link' => 'Change notification settings',
-        'sign_off' => 'Mano VU SA',
     ],
 
     // Context rows (label/value pairs shown under a notification)
@@ -311,6 +310,10 @@ return [
         'support_request_status_changed' => [
             'label' => 'Support request status',
             'description' => 'When the status of a support request you submitted or are involved in changes.',
+        ],
+        'season_greeting' => [
+            'label' => 'Christmas greeting',
+            'description' => 'Once a year, before Christmas: a greeting with a picture of the shared tree and an invitation to visit it.',
         ],
     ],
 
