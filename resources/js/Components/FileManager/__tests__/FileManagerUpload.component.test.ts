@@ -139,6 +139,19 @@ describe('FileManager upload', () => {
     expect(wrapper.emitted('fileSelected')).toEqual([['public/files/plakatas.webp', 'upload']]);
   });
 
+  it('tells an insert from the details drawer apart from the click that opened it', async () => {
+    const wrapper = mountSelector({ files: [{ path: 'public/files/a.png', name: 'a.png', size: 10, modified: 1 }] });
+
+    wrapper.findComponent({ name: 'FileGrid' }).vm.$emit('fileClick', { path: 'public/files/a.png', name: 'a.png' });
+    await flushPromises();
+    wrapper.findComponent({ name: 'FilePropertiesDrawer' }).vm.$emit('insert');
+
+    expect(wrapper.emitted('fileSelected')).toEqual([
+      ['public/files/a.png', 'browse'],
+      ['public/files/a.png', 'insert'],
+    ]);
+  });
+
   it('does not auto-select an upload the picker would refuse on click', async () => {
     // The server can hand back an extension outside the allowlist (a rejected optimisation,
     // an .svg saved as-is); auto-selecting it would smuggle past the click-time guard.

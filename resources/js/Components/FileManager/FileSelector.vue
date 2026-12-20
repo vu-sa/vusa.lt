@@ -28,7 +28,7 @@ import { useDebounceFn } from '@vueuse/core';
 import FileManager from './FileManager.vue';
 import { useFileListing } from './useFileListing';
 
-defineEmits<(e: 'submit', path: string, source: 'browse' | 'upload') => void>();
+defineEmits<(e: 'submit', path: string, source: 'browse' | 'insert' | 'upload') => void>();
 
 const props = defineProps<{
   uploadAccept?: string;
