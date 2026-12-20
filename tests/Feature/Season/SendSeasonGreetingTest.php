@@ -163,6 +163,15 @@ test('the three most loved visible greetings are quoted, and the thanks closes t
         ->toMatch('/Pirmas.*Antras.*Trečias.*rasi dar 2 sveikinimus\..*Pakabinti žaisliuką.*Ačiū, kad šiemet rūpinaisi.*2 more greetings on the tree.*Hang an ornament.*Thank you for helping/su');
 });
 
+test('the bell invites to the tree and ends with the thanks', function (bool $hasOrnament, string $invitation): void {
+    app()->setLocale('lt');
+    $greeting = new SeasonGreetingNotification(2026, CarbonImmutable::parse('2026-12-24'), null, $hasOrnament);
+    $user = User::factory()->create();
+
+    expect($greeting->title($user))->toBe('Gražių švenčių! Aplankyk VU SA eglutę')
+        ->and($greeting->body($user))->toContain($invitation)->toEndWith(__('season-tree.greeting_email.thanks'));
+})->with([[false, 'pakabink jį'], [true, 'palik širdelę']]);
+
 test('a greeting still queued when the tree locks, or for a muted person, is not mailed', function (): void {
     $user = greetingHolder($this->repDuty);
     $greeting = new SeasonGreetingNotification(2026, CarbonImmutable::parse('2026-12-24'), null, false);

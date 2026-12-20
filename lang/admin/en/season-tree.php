@@ -13,7 +13,8 @@ return [
     'door_shut' => 'This door doesn’t open yet.',
     'dates_out_of_order' => 'The dates must follow each other: start, tree lock, end.',
     'greeting_email' => [
-        'title' => 'Gražių švenčių! Happy upcoming holidays!',
+        'title' => 'Happy holidays! Visit the VU SR tree',
+        'subject' => 'Gražių švenčių! Happy upcoming holidays!',
         'thanks' => 'Thank you for helping students be heard this year. We wish you happy holidays, a good rest and your favourite people close by.',
         'picture_alt' => 'The shared VU SR tree',
         'story' => 'Our people decorated this tree together, one ornament at a time: representatives, coordinators and everyone we worked with this year. They left holiday wishes along the way, too.',

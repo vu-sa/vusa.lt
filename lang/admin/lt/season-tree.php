@@ -13,7 +13,8 @@ return [
     'door_shut' => 'Šios durelės dar neatsidaro.',
     'dates_out_of_order' => 'Datos turi eiti iš eilės: pradžia, eglutės užrakinimas, pabaiga.',
     'greeting_email' => [
-        'title' => 'Gražių švenčių! Happy upcoming holidays!',
+        'title' => 'Gražių švenčių! Aplankyk VU SA eglutę',
+        'subject' => 'Gražių švenčių! Happy upcoming holidays!',
         'thanks' => 'Ačiū, kad šiemet rūpinaisi, jog studentų balsas būtų išgirstas. Linkime jaukių švenčių, gero poilsio ir artimų žmonių šalia.',
         'picture_alt' => 'Bendra VU SA eglutė',
         'story' => 'Šią eglutę žaisliukas po žaisliuko papuošė VU SA žmonės: atstovai, koordinatoriai ir visi, su kuriais šiemet dirbome kartu. Prie žaisliukų jie paliko ir šventinių palinkėjimų.',

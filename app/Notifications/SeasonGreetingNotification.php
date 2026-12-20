@@ -66,11 +66,11 @@ class SeasonGreetingNotification extends BaseNotification
         $otherLocale = app()->getLocale() === 'en' ? 'lt' : 'en';
 
         return (new MailMessage)
-            ->subject($this->title($notifiable))
+            ->subject(__('season-tree.greeting_email.subject'))
             ->action($this->primaryAction()['label'], $this->url())
             ->markdown('emails.season-greeting', [
                 'recipientName' => $notifiable->name ?? null,
-                'title' => $this->title($notifiable),
+                'title' => __('season-tree.greeting_email.subject'),
                 'pictureUrl' => $this->pictureUrl,
                 'pictureAlt' => __('season-tree.greeting_email.picture_alt'),
                 'story' => __('season-tree.greeting_email.story'),
