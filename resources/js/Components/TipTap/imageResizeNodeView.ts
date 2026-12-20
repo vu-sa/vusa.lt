@@ -38,7 +38,11 @@ export function createImageResizeNodeView(): NodeViewRenderer {
       const align = (renderedNode.attrs.align as ImageAlign) || 'center';
       const width = toCssWidth(renderedNode.attrs.width);
 
+      // ProseMirror calls `selectNode` only when the selection changes, so a redraw must keep the outline itself.
+      const isSelected = wrapper.classList.contains('rc-image-selected');
+
       wrapper.className = `rc-image-wrapper ${WRAPPER_ALIGN_CLASSES[align] ?? WRAPPER_ALIGN_CLASSES.center}`;
+      wrapper.classList.toggle('rc-image-selected', isSelected);
       wrapper.style.width = width ?? 'fit-content';
 
       image.className = 'tiptap-image';

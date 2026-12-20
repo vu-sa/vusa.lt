@@ -150,6 +150,7 @@ import TiptapListButtons from './TiptapListButtons.vue';
 import TiptapLinkButton from './TiptapLinkButton.vue';
 import TiptapMoreMenu from './TiptapMoreMenu.vue';
 import TiptapToolButton from './TiptapToolButton.vue';
+import { shouldShowImageBubbleMenu } from './bubbleMenuVisibility';
 import { useTiptapCommands } from './composables/useTiptapCommands';
 import { toolsFor } from './toolbarProfiles';
 import TiptapImageButton from './TiptapImageButton.vue';
@@ -171,7 +172,10 @@ const isClosed = ref(false);
 const isActive = ref(Boolean(props.editor?.isFocused));
 const isContainerVisible = ref(true);
 
-const isVisible = computed(() => isActive.value && isContainerVisible.value);
+// This toolbar and the image menu both sit right above the selected block, and this one would cover the other.
+const isImageSelected = ref(false);
+
+const isVisible = computed(() => isActive.value && isContainerVisible.value && !isImageSelected.value);
 
 const commands = useTiptapCommands(() => props.editor);
 // Blockquote sits in the row itself, so the More menu leaves it out.
@@ -194,6 +198,7 @@ function updatePosition(): void {
   if (!props.editor || props.editor.isDestroyed) return;
 
   updateContainerVisibility();
+  isImageSelected.value = shouldShowImageBubbleMenu({ editor: props.editor });
 
   if (!isActive.value) {
     return;
