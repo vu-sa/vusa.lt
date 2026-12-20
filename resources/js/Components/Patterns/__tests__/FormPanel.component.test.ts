@@ -26,11 +26,14 @@ describe('FormPanel.vue', () => {
     expect(trigger.attributes('aria-expanded')).toBe('false');
     expect(wrapper.get('[data-slot="form-panel-summary"]').text()).toBe('VU SA · Tik LT');
     expect(wrapper.find('#organizer').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="action"]').exists()).toBe(false);
 
     await trigger.trigger('click');
 
     expect(trigger.attributes('aria-expanded')).toBe('true');
     expect(wrapper.find('[data-slot="form-panel-summary"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="action"]').exists()).toBe(true);
+    expect(trigger.find('[data-testid="action"]').exists()).toBe(false);
     wrapper.unmount();
   });
 
