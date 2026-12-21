@@ -1,7 +1,7 @@
 <template>
   <OverviewSection
     :title="sectionTitle"
-    :count="count"
+    :count
     :icon="Landmark"
     :empty="institutions.length === 0"
     :empty-text="emptyText ?? $t('visos institucijos posėdžius fiksuoja laiku')"
