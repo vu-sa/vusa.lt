@@ -25,7 +25,7 @@ const FACEBOOK_HOSTS = ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'w
 const INSTAGRAM_HOSTS = ['instagram.com', 'www.instagram.com', 'm.instagram.com', 'instagr.am', 'www.instagr.am'];
 
 function providerUrl(rawUrl: string | null | undefined, hosts: string[]): URL | null {
-  if (typeof rawUrl !== 'string' || /[\\\x00-\x1f\x7f]/.test(rawUrl)) return null;
+  if (typeof rawUrl !== 'string' || /[\\\p{Cc}]/u.test(rawUrl)) return null;
   try {
     const url = new URL(rawUrl.trim());
     return url.protocol === 'https:' && !url.username && !url.password && !url.port && hosts.includes(url.hostname)
