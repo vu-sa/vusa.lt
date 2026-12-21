@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Content;
 use App\Models\ContentPart;
 use App\Models\Institution;
@@ -376,6 +377,13 @@ test('categoryRedirect permanently redirects legacy category URLs on tenant subd
     $this->get(LocalizedRouteSlugs::route('tenant.category', ['subdomain' => 'mif', 'alias' => 'freshmen-camps'], 'lt'))
         ->assertStatus(301)
         ->assertRedirect(LocalizedRouteSlugs::route('page', ['subdomain' => 'www', 'permalink' => 'pirmakursiu-stovyklos'], 'lt'));
+
+    $this->withHeaders([
+        'X-Inertia' => 'true',
+        'X-Inertia-Version' => app(HandleInertiaRequests::class)->version(request()) ?? '',
+    ])->get(LocalizedRouteSlugs::route('tenant.category', ['subdomain' => 'mif', 'alias' => 'freshmen-camps'], 'lt'))
+        ->assertConflict()
+        ->assertHeader('X-Inertia-Location', LocalizedRouteSlugs::route('page', ['subdomain' => 'www', 'permalink' => 'pirmakursiu-stovyklos'], 'lt'));
 });
 
 test('contentPage includes hierarchical ancestors in page prop', function (): void {
