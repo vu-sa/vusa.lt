@@ -126,6 +126,14 @@ return [
     'spotify_url_hint' => 'Įklijuok Spotify grojaraščio, albumo ar takelio, arba Mixcloud įrašo nuorodą',
     'preview' => 'Peržiūra',
     'valid_url' => 'Nuoroda atpažinta',
+    'display_variant' => 'Rodymo būdas',
+    'variant_inline' => 'Įprastas įterpimas',
+    'variant_promo' => 'Reklaminė sekcija',
+    'player_on_right' => 'Grotuvas dešinėje',
+    'panel_image' => 'Fono nuotrauka',
+    'remove_image' => 'Pašalinti nuotrauką',
+    'enter_spotify_url' => 'Įvesk Spotify arba Mixcloud nuorodą',
+    'enter_social_url' => 'Įvesk Facebook arba Instagram įrašo nuorodą',
     // Flow graph
     'flow_graph_preset' => 'Procesų schemos šablonas',
     // Accordion
@@ -163,6 +171,8 @@ return [
     'text_box_closed_label' => 'Nebepriimti atsakymų',
     'text_box_closed_description' => 'Kai įjungta, lankytojai nebegalės pateikti atsakymų.',
     'text_box_closed_message_label' => 'Uždarymo pranešimas',
+    'text_box_closed_default' => 'Šio teksto lauko atsakymai šiuo metu nepriimami.',
+    'enter_placeholder' => 'Įvesk laukelio tekstą...',
     'new_badge' => 'Nauja',
     'text_box_privacy_notice' => 'Svarbu',
     'text_box_privacy_notice_text' => 'Šis laukas skirtas rinkti anoniminius pasiūlymus, idėjas ir atsiliepimus. Neprašyk respondentų pateikti jokių asmens duomenų (vardo, el. pašto, telefono numerio ir pan.).',
@@ -594,4 +604,9 @@ return [
     'link_wiki_search' => 'Ieškoti įrašo…',
     'link_wiki_empty' => 'Įrašų nerasta',
     'link_wiki_text_hint' => 'Palikus tuščią, bus rodomas įrašo pavadinimas.',
+
+    // Timetable
+    'row' => 'Eilutė',
+    'rows' => 'Eilutės',
+    'delete' => 'Ištrinti',
 ];

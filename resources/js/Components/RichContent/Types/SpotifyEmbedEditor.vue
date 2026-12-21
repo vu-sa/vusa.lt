@@ -167,6 +167,7 @@ import { Input } from '@/Components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Switch } from '@/Components/ui/switch';
 
+import { isAudioEmbedUrl } from '../embedUrl';
 import RCPresentationPicker from '../Editor/RCPresentationPicker.vue';
 import RCIconSelect from '../RCIconSelect.vue';
 
@@ -176,13 +177,7 @@ import IFluentDismiss20Regular from '~icons/fluent/dismiss20-regular';
 const modelValue = defineModel<SpotifyEmbed['json_content']>();
 const options = defineModel<SpotifyEmbed['options']>('options');
 
-const isValidSpotifyUrl = computed(() => {
-  const url = modelValue.value?.url;
-  if (!url) return false;
-  const spotify = /^https?:\/\/open\.spotify\.com\/(playlist|album|track|episode|show)\/[\w]+/.test(url);
-  const mixcloud = /^https?:\/\/(www\.)?mixcloud\.com\/[\w-]+\/[\w-]+/.test(url);
-  return spotify || mixcloud;
-});
+const isValidSpotifyUrl = computed(() => isAudioEmbedUrl(modelValue.value?.url));
 
 // The promo-only fields (everything besides `url`) are one object rather than a list, so every
 // field writes a fresh object — mutating `modelValue.value` in place would not trip the editor's

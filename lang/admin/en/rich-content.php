@@ -126,6 +126,14 @@ return [
     'spotify_url_hint' => 'Paste a Spotify playlist, album or track URL, or a Mixcloud link',
     'preview' => 'Preview',
     'valid_url' => 'URL recognized',
+    'display_variant' => 'Display mode',
+    'variant_inline' => 'Standard embed',
+    'variant_promo' => 'Promo section',
+    'player_on_right' => 'Player on the right',
+    'panel_image' => 'Background image',
+    'remove_image' => 'Remove image',
+    'enter_spotify_url' => 'Enter a Spotify or Mixcloud link',
+    'enter_social_url' => 'Enter a Facebook or Instagram post link',
     // Flow graph
     'flow_graph_preset' => 'Flow graph preset',
     // Accordion
@@ -163,6 +171,8 @@ return [
     'text_box_closed_label' => 'Close submissions',
     'text_box_closed_description' => 'When enabled, visitors will no longer be able to submit responses.',
     'text_box_closed_message_label' => 'Closed message',
+    'text_box_closed_default' => 'Submissions for this text box are currently closed.',
+    'enter_placeholder' => 'Enter placeholder text...',
     'new_badge' => 'New',
     'text_box_privacy_notice' => 'Privacy notice',
     'text_box_privacy_notice_text' => 'This field is intended for collecting anonymous suggestions, ideas, and feedback. Do not ask respondents to provide any personal data (name, email, phone number, etc.).',
@@ -594,4 +604,9 @@ return [
     'link_wiki_search' => 'Search entries…',
     'link_wiki_empty' => 'No entries found',
     'link_wiki_text_hint' => 'If left empty, the entry title is shown.',
+
+    // Timetable
+    'row' => 'Row',
+    'rows' => 'Rows',
+    'delete' => 'Delete',
 ];

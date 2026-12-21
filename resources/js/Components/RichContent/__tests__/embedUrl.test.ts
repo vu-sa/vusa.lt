@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   detectSocialPlatform,
+  isAudioEmbedUrl,
   isMixcloudUrl,
   toInstagramEmbedUrl,
   toMixcloudEmbedUrl,
@@ -42,8 +43,22 @@ describe('toMixcloudEmbedUrl', () => {
 
 describe('toSpotifyEmbedUrl', () => {
   it('appends the theme param for a Spotify URL', () => {
-    expect(toSpotifyEmbedUrl('https://open.spotify.com/show/abc', false)).toBe('https://open.spotify.com/show/abc?theme=1');
-    expect(toSpotifyEmbedUrl('https://open.spotify.com/show/abc', true)).toBe('https://open.spotify.com/show/abc?theme=0');
+    expect(toSpotifyEmbedUrl('https://open.spotify.com/show/abc', false)).toBe('https://open.spotify.com/embed/show/abc?theme=1');
+    expect(toSpotifyEmbedUrl('https://open.spotify.com/show/abc', true)).toBe('https://open.spotify.com/embed/show/abc?theme=0');
+  });
+
+  it.each([
+    'https://open.spotify.com/playlist/7c8GDVP6FDFLvcVQGoloBC?si=SkAbc123',
+    'https://open.spotify.com/intl-lt/playlist/7c8GDVP6FDFLvcVQGoloBC',
+    'https://open.spotify.com/embed/playlist/7c8GDVP6FDFLvcVQGoloBC?theme=0',
+    'https://spotify.com/playlist/7c8GDVP6FDFLvcVQGoloBC/',
+  ])('turns %s into the address Spotify allows in a frame', (url) => {
+    expect(toSpotifyEmbedUrl(url, false)).toBe('https://open.spotify.com/embed/playlist/7c8GDVP6FDFLvcVQGoloBC?theme=1');
+  });
+
+  it.each(['https://open.spotify.com/', 'https://open.spotify.com/search/vusa', 'https://open.spotify.com/user/vusa'])('has no player for %s', (url) => {
+    expect(toSpotifyEmbedUrl(url, false)).toBe('');
+    expect(isAudioEmbedUrl(url)).toBe(false);
   });
 
   it('returns no Spotify source for another provider', () => {
