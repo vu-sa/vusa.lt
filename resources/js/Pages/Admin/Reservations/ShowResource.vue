@@ -154,6 +154,7 @@
       :visible="photoIndex !== null"
       :imgs="resource.images"
       :index="photoIndex ?? 0"
+      rotate-disabled
       scroll-disabled
       loop
       @hide="closePhoto"

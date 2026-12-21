@@ -310,6 +310,27 @@ describe('photo-gallery', () => {
 });
 
 describe('image-grid', () => {
+  const lightboxStub = { props: ['index', 'visible', 'imgs'], template: '<div data-testid="lightbox" :data-index="index" :data-visible="visible" :data-count="imgs.length" />' };
+  const element = {
+    json_content: [
+      { colspan: 'col-span-2' as const, image: '/a.webp', alt: 'A' },
+      { colspan: 'col-span-2' as const, image: '', alt: '' },
+      { colspan: 'col-span-2' as const, image: '/b.webp', alt: 'B' },
+    ],
+    options: null,
+  };
+
+  it('opens the clicked photo full screen, skipping empty tiles', async () => {
+    const wrapper = mount(ImageGridDisplay, { props: { element }, global: { stubs: { VueEasyLightbox: lightboxStub } } });
+    expect(wrapper.find('[data-testid="lightbox"]').exists()).toBe(false);
+
+    const buttons = wrapper.findAll('button');
+    expect(buttons).toHaveLength(2);
+    await buttons[1]!.trigger('click');
+
+    expect(wrapper.get('[data-testid="lightbox"]').attributes()).toMatchObject({ 'data-index': '1', 'data-visible': 'true', 'data-count': '2' });
+  });
+
   it('updates an image from its full-screen hotspot', async () => {
     const wrapper = mount(ImageGridDisplay, {
       props: {
