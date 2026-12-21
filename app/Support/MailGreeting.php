@@ -7,12 +7,12 @@ use Illuminate\Support\Str;
 
 class MailGreeting
 {
-    public static function forName(?string $name): string
+    public static function forName(?string $name, ?string $locale = null): string
     {
         $firstName = Str::before(trim($name ?? ''), ' ');
 
         return $firstName === ''
-            ? __('mail.greeting_generic')
-            : __('mail.greeting', ['name' => AddressivizeHelper::addressivize($firstName)]);
+            ? __('mail.greeting_generic', [], $locale)
+            : __('mail.greeting', ['name' => AddressivizeHelper::addressivize($firstName, $locale)], $locale);
     }
 }

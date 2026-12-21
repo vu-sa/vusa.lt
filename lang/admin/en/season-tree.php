@@ -15,11 +15,12 @@ return [
     'greeting_email' => [
         'title' => 'Happy holidays! Visit the VU SR tree',
         'subject' => 'Gražių švenčių! Happy upcoming holidays!',
+        'below' => 'English below',
         'thanks' => 'Thank you for helping students be heard this year. We wish you happy holidays, a good rest and your favourite people close by.',
         'picture_alt' => 'The shared VU SR tree',
         'story' => 'Our people decorated this tree together, one ornament at a time: representatives, coordinators and everyone we worked with this year. They left holiday wishes along the way, too.',
         'other_greetings' => 'You will find :count more greeting on the tree.|You will find :count more greetings on the tree.',
-        'invitation' => 'There is still room for your ornament! Hang it by :date and leave a kind word for the others.',
+        'invitation' => 'There is still room for your ornament! Hang it by :date and leave a wish.',
         'invitation_hung' => 'Your ornament is already on the tree. Thank you for decorating with us! Come and read what others have wished, and give a heart to the greetings you like most.',
         'action' => 'Hang an ornament',
         'action_hung' => 'See the tree',

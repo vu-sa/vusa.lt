@@ -110,6 +110,9 @@ class MailPreviewSamples
                 2026, CarbonImmutable::parse('2026-12-24'), app(SeasonTreePicture::class)->latest(now()->year)['url'] ?? null, false, [
                     $this->text('Jaukių švenčių ir lengvos sesijos!', 'Cosy holidays and an easy exam session!'),
                     $this->text('Šilumos, ramybės ir daug mandarinų.', 'Warmth, peace and plenty of mandarins.'),
+                    $this->text('Tegul kiti metai būna drąsūs!', 'May next year be a brave one!'),
+                    $this->text('Ačiū, kad esate. Gražių švenčių!', 'Thank you for being here. Happy holidays!'),
+                    $this->text('Daug sniego ir dar daugiau poilsio.', 'Lots of snow and even more rest.'),
                 ], 24,
             ),
             NotificationType::Welcome->value => fn () => new Notifications\WelcomeNotification,

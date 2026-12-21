@@ -135,17 +135,19 @@ test('the email shows the picture, the last day and what is left to do', functio
         ->and($render(true))->toContain('Apžiūrėti eglutę')->not->toContain('Pakabinti žaisliuką');
 });
 
-test('the three most loved visible greetings are quoted, and the thanks closes the email', function (): void {
+test('the five most loved visible greetings are quoted, and the thanks closes the email', function (): void {
     $hang = function (?string $greeting, int $hearts, array $attributes = []): TreeOrnament {
         $ornament = TreeOrnament::factory()->create(['year' => 2026, 'greeting' => $greeting, ...$attributes]);
         TreeOrnamentHeart::factory()->count($hearts)->for($ornament)->create();
 
         return $ornament;
     };
-    $hang('Ketvirtas', 1);
-    $hang('Trečias', 2);
-    $hang('Pirmas', 4);
-    $hang('Antras', 3);
+    $hang('Šeštas', 1);
+    $hang('Penktas', 2);
+    $hang('Ketvirtas', 3);
+    $hang('Trečias', 4);
+    $hang('Pirmas', 6);
+    $hang('Antras', 5);
     $hang('Be širdelių', 0);
     $hang('Paslėptas', 6, ['greeting_hidden_at' => now()]);
     $hang(null, 6);
@@ -154,14 +156,25 @@ test('the three most loved visible greetings are quoted, and the thanks closes t
 
     ['greetings' => $greetings, 'others' => $others] = GetMostLovedGreetings::execute(2026);
     $texts = array_column($greetings, 'text');
-    expect($texts)->toBe(['Pirmas', 'Antras', 'Trečias'])->and($others)->toBe(2);
+    expect($texts)->toBe(['Pirmas', 'Antras', 'Trečias', 'Ketvirtas', 'Penktas'])->and($others)->toBe(2);
 
     $mail = new SeasonGreetingNotification(2026, CarbonImmutable::parse('2026-12-24'), null, false, $texts, $others)->toMail(User::factory()->create());
     expect($mail->subject)->toBe('Gražių švenčių! Happy upcoming holidays!')
         ->and($mail->viewData['title'])->toBe($mail->subject)
         ->and((string) $mail->render())->not->toContain($greetings[0]['author'])
-        ->toMatch('/Pirmas.*Antras.*Trečias.*rasi dar 2 sveikinimus\..*Pakabinti žaisliuką.*Ačiū, kad šiemet rūpinaisi.*2 more greetings on the tree.*Hang an ornament.*Thank you for helping/su');
+        ->toMatch('/Pirmas.*Antras.*Trečias.*Ketvirtas.*Penktas.*rasi dar 2 sveikinimus\..*Pakabinti žaisliuką.*Ačiū, kad šiemet rūpinaisi.*2 more greetings on the tree.*Hang an ornament.*Thank you for helping/su');
 });
+
+test('each language points to the other one below and greets the person in it', function (string $locale, array $inOrder): void {
+    app()->setLocale($locale);
+    $user = User::factory()->create(['name' => 'Jonas Jonaitis']);
+    $html = (string) new SeasonGreetingNotification(2026, CarbonImmutable::parse('2026-12-24'), null, false)->toMail($user)->render();
+
+    expect($html)->toMatch('/'.implode('.*', array_map(preg_quote(...), $inOrder)).'/su');
+})->with([
+    'Lithuanian first' => ['lt', ['English below', 'Labas, Jonai!', 'Hello, Jonas!']],
+    'English first' => ['en', ['Lietuviškai žemiau', 'Hello, Jonas!', 'Labas, Jonai!']],
+]);
 
 test('the bell invites to the tree and ends with the thanks', function (bool $hasOrnament, string $invitation): void {
     app()->setLocale('lt');

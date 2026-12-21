@@ -1,6 +1,8 @@
 <x-mail::message>
 # {{ $title }}
 
+*{{ $otherLanguageBelow }}*
+
 {{ \App\Support\MailGreeting::forName($recipientName ?? null) }}
 
 @if ($pictureUrl)

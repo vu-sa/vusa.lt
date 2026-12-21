@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 class GetMostLovedGreetings
 {
     /** @return array{greetings: list<array{text: string, author: string}>, others: int} */
-    public static function execute(int $year, int $limit = 3): array
+    public static function execute(int $year, int $limit = 5): array
     {
         $visible = TreeOrnament::query()
             ->where('year', $year)

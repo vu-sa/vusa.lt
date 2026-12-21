@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Enums\NotificationType;
+use App\Support\MailGreeting;
 use App\Support\Season;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Mail\Mailable;
@@ -79,8 +80,10 @@ class SeasonGreetingNotification extends BaseNotification
                 'invitation' => $this->text('invitation'),
                 'thanks' => __('season-tree.greeting_email.thanks'),
                 'otherLocale' => $otherLocale,
+                'otherLanguageBelow' => __('season-tree.greeting_email.below', [], $otherLocale),
                 'otherLanguage' => [
                     'paragraphs' => array_values(array_filter([
+                        MailGreeting::forName($notifiable->name ?? null, $otherLocale),
                         __('season-tree.greeting_email.story', [], $otherLocale),
                         $this->otherGreetingsLine($otherLocale),
                         $this->text('invitation', $otherLocale),
