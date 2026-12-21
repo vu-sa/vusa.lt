@@ -232,13 +232,12 @@ watch(currentStep, (step) => {
   }
 });
 
-function handleFileSelected(filePath: string, source: 'browse' | 'upload' = 'browse') {
+function handleFileSelected(filePath: string, source: 'browse' | 'insert' | 'upload' = 'browse') {
   // Convert from public/files path to uploads URL
   selectedImageUrl.value = filePath.replace('public/', '/uploads/');
 
-  // A just-uploaded file needs no confirming step in the listing — the author picked it by
-  // uploading it, so skip straight to the details they still have to fill in.
-  if (source === 'upload') {
+  // Uploading a file or pressing Insert in its drawer already confirms it; a click in the listing only highlights it.
+  if (source !== 'browse') {
     currentStep.value = 2;
   }
 }

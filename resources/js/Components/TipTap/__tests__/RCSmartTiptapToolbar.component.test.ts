@@ -106,6 +106,35 @@ describe('RCSmartTiptapToolbar', () => {
     wrapper.unmount();
   });
 
+  it('steps aside while an image is selected so the image menu is not covered', async () => {
+    let imageSelected = false;
+    const on = vi.fn();
+    const editor = makeMockEditor({ on, isActive: vi.fn((name: string) => name === 'image' && imageSelected) });
+    const wrapper = mount(RCSmartTiptapToolbar, {
+      props: { editor },
+      attachTo: document.body,
+      global: {
+        stubs: {
+          TiptapFormattingButtons: true,
+          TiptapLinkButton: true,
+          TiptapImageButton: true,
+        },
+      },
+    });
+    const changeSelection = async (image: boolean) => {
+      imageSelected = image;
+      on.mock.calls.find(([event]) => event === 'selectionUpdate')![1]();
+      await wrapper.vm.$nextTick();
+    };
+
+    await changeSelection(true);
+    expect(wrapper.find('[data-rc-smart-toolbar]').isVisible()).toBe(false);
+
+    await changeSelection(false);
+    expect(wrapper.find('[data-rc-smart-toolbar]').isVisible()).toBe(true);
+    wrapper.unmount();
+  });
+
   it('repositions when a nested fullscreen viewport scrolls', async () => {
     const scrollContainer = document.createElement('div');
     scrollContainer.style.overflowY = 'auto';

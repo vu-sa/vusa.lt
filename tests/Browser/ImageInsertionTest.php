@@ -22,8 +22,6 @@ it('validates image details before inserting through the external submit button'
     $page->click('[data-testid=tiptap-insert-menu]')->click('[data-testid=tiptap-insert-image]');
     $page->click('[data-slot=file-item] button[aria-label="migration.png"]');
     $page->click('[data-slot=file-details] button:has-text("Įterpti")');
-    $page->click('[data-slot=file-details] button:has-text("Uždaryti")');
-    $page->click('[role=dialog] button:has-text("Toliau")');
     $page->assertPresent('#image-alt');
     $page->click('button[form=image-details-form]')->assertPresent('#image-alt-error');
 

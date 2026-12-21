@@ -154,7 +154,7 @@
       :abilities
       @preview="selectedEntry && (previewPath = selectedEntry.path)"
       @toggle-star="selectedEntry && toggleStar(selectedEntry)"
-      @insert="selectedEntry && emit('fileSelected', selectedEntry.path, 'browse')"
+      @insert="selectedEntry && emit('fileSelected', selectedEntry.path, 'insert')"
       @delete="selectedEntry && (pendingDelete = { kind: 'file', paths: [selectedEntry.path] })"
       @rename="selectedEntry && (renameTarget = { path: selectedEntry.path, name: selectedEntry.name, isFolder: false })"
       @move="selectedEntry && (moveTarget = [selectedEntry.path])"
@@ -269,7 +269,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   back: [];
   changeDirectory: [directory: string];
-  fileSelected: [file: string, source: 'browse' | 'upload'];
+  fileSelected: [file: string, source: 'browse' | 'insert' | 'upload'];
   update: [path: string];
   search: [query: string, recursive: boolean];
   stateChange: [state: FileManagerViewState];
