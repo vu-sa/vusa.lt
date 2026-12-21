@@ -42,6 +42,7 @@ class GetFollowedInstitutions
             ->map(fn (Institution $institution): array => [
                 'id' => (string) $institution->id,
                 'name' => $institution->name,
+                'governance_scope' => $institution->governance_scope,
                 'is_active' => (bool) $institution->is_active,
                 'activity_status' => RepStatisticsScope::counts($institution)
                     ? $activityStatusService->resolve($institution)->status->value

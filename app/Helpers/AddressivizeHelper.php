@@ -4,14 +4,13 @@ namespace App\Helpers;
 
 class AddressivizeHelper
 {
-    public static function addressivize($name)
+    public static function addressivize($name, ?string $locale = null)
     {
         if ($name === null) {
             return '';
         }
 
-        // check if app locale is not lithuanian
-        if (app()->getLocale() !== 'lt') {
+        if (($locale ?? app()->getLocale()) !== 'lt') {
             return $name;
         }
 
@@ -31,7 +30,7 @@ class AddressivizeHelper
         }
 
         $words = explode(' ', $name);
-        $addressivizedWords = array_map(self::addressivize(...), $words);
+        $addressivizedWords = array_map(fn (string $word) => self::addressivize($word), $words);
 
         return implode(' ', $addressivizedWords);
     }

@@ -19,12 +19,13 @@ export interface InstagramSDK {
 }
 
 const SPOTIFY_HOSTS = ['spotify.com', 'open.spotify.com'];
+const SPOTIFY_PATH = /^\/(?:intl-[a-z-]+\/)?(?:embed\/)?(playlist|album|track|episode|show|artist)\/(\w+)\/?$/i;
 const MIXCLOUD_HOSTS = ['mixcloud.com', 'www.mixcloud.com', 'player-widget.mixcloud.com'];
 const FACEBOOK_HOSTS = ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'web.facebook.com', 'fb.watch', 'www.fb.watch'];
 const INSTAGRAM_HOSTS = ['instagram.com', 'www.instagram.com', 'm.instagram.com', 'instagr.am', 'www.instagr.am'];
 
 function providerUrl(rawUrl: string | null | undefined, hosts: string[]): URL | null {
-  if (typeof rawUrl !== 'string' || /[\\\x00-\x1f\x7f]/.test(rawUrl)) return null;
+  if (typeof rawUrl !== 'string' || /[\\\p{Cc}]/u.test(rawUrl)) return null;
   try {
     const url = new URL(rawUrl.trim());
     return url.protocol === 'https:' && !url.username && !url.password && !url.port && hosts.includes(url.hostname)
@@ -69,7 +70,18 @@ export function toMixcloudEmbedUrl(url: string, dark: boolean): string {
 
 export function toSpotifyEmbedUrl(url: string, dark: boolean): string {
   const parsed = providerUrl(url, SPOTIFY_HOSTS);
-  if (!parsed) return '';
-  parsed.searchParams.set('theme', dark ? '0' : '1');
-  return parsed.toString();
+  const match = parsed?.pathname.match(SPOTIFY_PATH);
+  if (!parsed || !match) return '';
+
+  // Spotify refuses to be framed anywhere but under /embed/, and people paste share links.
+  const embed = new URL(`https://open.spotify.com/embed/${match[1]}/${match[2]}`);
+  parsed.searchParams.forEach((value, key) => key !== 'si' && embed.searchParams.set(key, value));
+  embed.searchParams.set('theme', dark ? '0' : '1');
+  return embed.toString();
+}
+
+/** Whether the Spotify / Mixcloud block can show a player for this link. */
+export function isAudioEmbedUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  return toSpotifyEmbedUrl(url, false) !== '' || isMixcloudUrl(url);
 }

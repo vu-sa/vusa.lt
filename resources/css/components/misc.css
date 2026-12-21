@@ -33,3 +33,10 @@
   color: var(--brand);
   text-decoration: underline;
 }
+
+/* vue-easy-lightbox injects its own dim 12px caption at runtime, so this needs the extra specificity. */
+.vel-modal .vel-img-title {
+  @apply w-max max-w-[min(90%,42rem)] bg-ink/85 px-4 py-2 text-sm font-medium leading-snug text-white opacity-100;
+  white-space: normal;
+  text-wrap: balance;
+}

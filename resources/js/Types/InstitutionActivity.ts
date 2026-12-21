@@ -1,3 +1,5 @@
+import type { InstitutionScope } from '@/Types/enums';
+
 export type InstitutionActivityStatusName =
   | 'no_activity'
   | 'healthy'
@@ -30,6 +32,8 @@ export interface InstitutionActivityInsight {
   can_record?: boolean;
   id: string;
   name: string;
+  /** Colours the institution's icon. */
+  governance_scope?: `${InstitutionScope}`;
   status?: InstitutionActivityStatusName | null;
   requires_action?: boolean;
   priority?: number;

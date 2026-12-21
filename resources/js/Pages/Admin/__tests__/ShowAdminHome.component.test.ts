@@ -33,6 +33,7 @@ const stubs = {
   QuickAccess: true,
   UpcomingMeetingsList: true,
   InstitutionsNeedingAttention: true,
+  FollowedInstitutionsList: true,
   RecentlyEditedList: true,
   SiteContentLists: true,
 };
@@ -155,20 +156,32 @@ describe('ShowAdminHome', () => {
     const main = primary.element.firstElementChild as HTMLElement;
     const sidebar = primary.get('[data-slot="home-sidebar"]');
 
-    expect(primary.classes()).toContain('lg:grid-cols-[1.4fr_1fr]');
-    expect(main.firstElementChild).toBe(wrapper.get('attention-queue-stub').element);
-    for (const section of ['institutions-needing-attention-stub', 'upcoming-meetings-list-stub', 'site-content-lists-stub']) {
+    expect(primary.classes()).toContain('lg:grid-cols-[1.65fr_1fr]');
+    expect(main.querySelector('[data-slot="home-work"]')?.firstElementChild).toBe(wrapper.get('attention-queue-stub').element);
+    for (const section of ['institutions-needing-attention-stub', 'upcoming-meetings-list-stub']) {
       expect(main.querySelector(section)).not.toBeNull();
     }
     expect(sidebar.element.firstElementChild).toBe(sidebar.get('create-shortcuts-stub').element);
-    expect(sidebar.find('recently-edited-list-stub').exists()).toBe(true);
+    expect(wrapper.get('[data-slot="home-destinations-section"]').element.nextElementSibling).toBe(wrapper.get('site-content-lists-stub').element);
+    expect(wrapper.find('[data-slot="home-reference"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="home-secondary-section"]').exists()).toBe(false);
+  });
+
+  it('groups followed and recent records below the work grid only when present', () => {
+    const wrapper = mountPage({
+      followedInstitutions: { total: 1, items: [{ id: 'a', name: 'Senatas' }] },
+      recentlyEdited: [{ id: 'b' }],
+    });
+    const reference = wrapper.get('[data-slot="home-reference"]');
+    expect(reference.element.previousElementSibling).toBe(wrapper.get('[data-slot="home-destinations-section"]').element);
+    expect(reference.find('recently-edited-list-stub').exists()).toBe(true);
+    expect(reference.find('followed-institutions-list-stub').exists()).toBe(true);
   });
 
   it('lets institutions and quick actions share the full row when tasks collapse', () => {
     const primary = mountPage().find('[data-slot="home-primary-section"]');
 
-    expect(primary.classes()).toContain('lg:grid-cols-[1.4fr_1fr]');
+    expect(primary.classes()).toContain('lg:grid-cols-[1.65fr_1fr]');
     expect(primary.element.firstElementChild?.querySelector('institutions-needing-attention-stub')).not.toBeNull();
     expect(primary.find('aside').find('create-shortcuts-stub').exists()).toBe(true);
   });
@@ -181,7 +194,7 @@ describe('ShowAdminHome', () => {
     const primary = mountPage({ upcomingTasks: [{ id: 'task-1' }], taskStats: { total: 1, overdue: 0, dueSoon: 0 } })
       .find('[data-slot="home-primary-section"]');
 
-    expect(primary.classes()).toContain('lg:grid-cols-[1.4fr_1fr]');
+    expect(primary.classes()).toContain('lg:grid-cols-[1.65fr_1fr]');
     expect(primary.element.firstElementChild?.querySelector('attention-queue-stub')).not.toBeNull();
     expect(primary.find('institutions-needing-attention-stub').exists()).toBe(false);
     expect(primary.find('aside').find('create-shortcuts-stub').exists()).toBe(true);
@@ -202,7 +215,13 @@ describe('ShowAdminHome', () => {
       .findComponent({ name: 'AttentionQueue' });
 
     expect(queue.props('tasks')).toEqual(upcomingTasks.slice(0, 3));
-    expect(queue.props('remainingCount')).toBe(4);
+    expect(queue.props('stats')).toMatchObject({ total: 7 });
+  });
+
+  it('opens the meetings collection, not the workspace overview, from „Visi posėdžiai“', () => {
+    const wrapper = mountPage({});
+
+    expect(wrapper.findComponent({ name: 'UpcomingMeetingsList' }).props('href')).toContain('meetings.index');
   });
 
   it('hands an unfinished reservation to the quick actions instead of giving it a section', () => {

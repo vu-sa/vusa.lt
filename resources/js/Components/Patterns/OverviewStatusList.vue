@@ -1,7 +1,11 @@
 <template>
   <section v-if="rows.length > 0" class="flex flex-col gap-3" data-slot="overview-status-list" :aria-labelledby="headingId">
-    <h2 :id="headingId" class="flex items-center gap-2 border-b border-border pb-3 text-sm font-semibold uppercase tracking-[0.06em] text-foreground">
-      <CircleCheck class="size-4 shrink-0 text-brand" aria-hidden="true" />
+    <h2
+      :id="headingId"
+      class="flex items-center gap-2 border-b border-border pb-3 font-semibold text-foreground"
+      :class="variant === 'home' ? 'text-sm uppercase tracking-[0.06em]' : 'text-lg tracking-tight'"
+    >
+      <CircleCheck v-if="variant === 'home'" class="size-4 shrink-0 text-brand" aria-hidden="true" />
       {{ $t('shell.chrome.all_clear') }}
     </h2>
     <ul class="divide-y divide-border/60">
@@ -24,6 +28,8 @@ import { computed, inject, onBeforeUnmount, useId } from 'vue';
 import { OVERVIEW_STATUS_KEY, type OverviewStatusEntry } from './overviewStatus';
 
 const props = defineProps<{
+  /** `home` matches the uppercase headings of record pages. */
+  variant?: 'default' | 'home';
   /** Omit inside an OverviewPage to place the page's list here instead of at its end. */
   entries?: (OverviewStatusEntry & { id: string })[];
 }>();

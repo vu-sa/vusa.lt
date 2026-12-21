@@ -487,6 +487,7 @@ class AtstovavimasDashboardService
             'meeting_periodicity_days' => $institution->meeting_periodicity_days,
             // One of VU SA's own bodies rather than one it delegates into. Inherited down the
             // type tree, so it covers children the settings' flat exclusion list misses.
+            'governance_scope' => $institution->governance_scope,
             'is_internal' => $this->scopeResolver->forInstitution($institution)->isInternal(),
             'tracks_periodicity' => $tracked = RepStatisticsScope::counts($institution),
             'has_public_meetings' => $institution->has_public_meetings,

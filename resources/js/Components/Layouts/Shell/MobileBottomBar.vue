@@ -16,6 +16,7 @@
       prefetch
       :cache-for="SHELL_PREFETCH_CACHE_FOR"
       :data-active="activeTab === 'pradzia'"
+      v-bind="ariaCurrent(activeTab === 'pradzia')"
       :class="tabClass(activeTab === 'pradzia')"
       @start="press('pradzia')"
       @finish="clearPending('pradzia')"
@@ -32,13 +33,14 @@
       prefetch
       :cache-for="SHELL_PREFETCH_CACHE_FOR"
       :data-active="activeTab === 'uzduotys'"
+      v-bind="ariaCurrent(activeTab === 'uzduotys')"
       :class="tabClass(activeTab === 'uzduotys')"
       @start="press('uzduotys')"
       @finish="clearPending('uzduotys')"
     >
       <span :class="markerClass(activeTab === 'uzduotys')" aria-hidden="true" />
       <span :class="['relative', iconClass]">
-        <ClipboardCheck class="size-5" />
+        <component :is="sectionTaskIcon" class="size-5" />
         <TaskCountBadge compact class="absolute -top-1.5 left-3.5" />
       </span>
       <span>{{ $t('shell.sections.uzduotys') }}</span>
@@ -63,6 +65,7 @@
       prefetch
       :cache-for="SHELL_PREFETCH_CACHE_FOR"
       :data-active="activeTab === 'pranesimai'"
+      v-bind="ariaCurrent(activeTab === 'pranesimai')"
       :class="tabClass(activeTab === 'pranesimai')"
       @start="press('pranesimai')"
       @finish="clearPending('pranesimai')"
@@ -106,13 +109,16 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Bell, ClipboardCheck, Menu, MousePointerClick } from '@lucide/vue';
+import { Bell, Menu, MousePointerClick } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import { SHELL_PREFETCH_CACHE_FOR, type AdminSection, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 import { useUnreadNotificationCount } from '@/Composables/useUnreadNotificationCount';
+import { getEntityTypeDefinition } from '@/Constants/entityTypes';
+import { ModelEnum } from '@/Types/enums';
+import { ariaCurrent } from '@/Utils/ariaCurrent';
 
 import TaskCountBadge from './TaskCountBadge.vue';
 
@@ -126,6 +132,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ create: []; menu: [] }>();
+
+const sectionTaskIcon = getEntityTypeDefinition(ModelEnum.TASK)?.icon;
 
 const unreadCount = useUnreadNotificationCount();
 
@@ -186,7 +194,8 @@ watch(unreadCount, (next, previous) => {
 
 const tabClass = (active: boolean) => [
   'group u-touch relative flex flex-1 flex-col items-center justify-center gap-0.5 text-xs transition-colors active:bg-muted',
-  active ? 'font-semibold text-foreground' : 'text-muted-foreground',
+  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+  active ? 'font-semibold text-brand' : 'text-muted-foreground',
 ];
 
 const markerClass = (active: boolean) => [

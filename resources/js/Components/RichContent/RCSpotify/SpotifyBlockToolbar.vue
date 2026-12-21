@@ -115,6 +115,7 @@ import { Switch } from '@/Components/ui/switch';
 import type { SpotifyEmbed } from '@/Types/contentParts';
 
 import { getContentType, type BlockWidth, type ContentPart } from '../Types';
+import { isAudioEmbedUrl } from '../embedUrl';
 import { withWidth } from '../Editor/blockWidth';
 import RCWidthPicker from '../Editor/RCWidthPicker.vue';
 import RCPresentationPicker from '../Editor/RCPresentationPicker.vue';
@@ -151,12 +152,7 @@ const options = computed<NonNullable<SpotifyEmbed['options']>>(
 const url = computed(() => spotifyContent.value?.url ?? '');
 const variant = computed(() => options.value?.variant ?? 'inline');
 
-const isValidUrl = computed(() => {
-  if (!url.value) return false;
-  const spotify = /^https?:\/\/open\.spotify\.com\/(playlist|album|track|episode|show)\/[\w]+/.test(url.value);
-  const mixcloud = /^https?:\/\/(www\.)?mixcloud\.com\/[\w-]+\/[\w-]+/.test(url.value);
-  return spotify || mixcloud;
-});
+const isValidUrl = computed(() => isAudioEmbedUrl(url.value));
 
 const contentType = computed(() => getContentType('spotify-embed'));
 const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);

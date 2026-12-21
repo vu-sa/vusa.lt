@@ -115,13 +115,13 @@
         </div>
         <Field>
           <FieldLabel class="text-xs">
-            {{ $t('rich-content.control_hint') }}
+            {{ $t('rich-content.hint_text') }}
           </FieldLabel>
           <Input
             :model-value="stackOptions.hintText ?? ''"
             type="text"
             class="h-7 text-xs"
-            :placeholder="$t('rich-content.enter_control_hint')"
+            :placeholder="$t('rich-content.enter_hint_text')"
             @update:model-value="setOption('hintText', $event)"
           />
         </Field>

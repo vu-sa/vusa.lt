@@ -3,11 +3,9 @@
 return [
     'quick_access' => [
         'title' => 'Eiti į',
-        'manage_reservations' => 'Valdyti rezervacijas',
         'member_registrations' => 'Narių registracijos',
         'rep_registrations' => 'Atstovų registracijos',
         'administration_description' => 'Visi tau prieinami skyriai',
-        'manage_reservations_description' => 'Tvirtink ir sek išteklių rezervacijas',
         'member_registrations_description' => 'Naujų narių prašymai',
         'rep_registrations_description' => 'Naujų studentų atstovų prašymai',
     ],

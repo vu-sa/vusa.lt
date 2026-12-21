@@ -1,6 +1,6 @@
 <template>
   <!-- Phones and small tablets only: wider screens stand the tree in the Pradžia hero. -->
-  <OverviewSection :title="$t('season.card.title')" :icon="TreePine" variant="home" data-slot="season-tree-card">
+  <OverviewSection :title="$t('season.card.title')" data-slot="season-tree-card">
     <Link
       :href="route('seasonTree.show', { year: tree.year })"
       :class="[
@@ -27,7 +27,7 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Gift, TreePine } from '@lucide/vue';
+import { Gift } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';

@@ -1,8 +1,7 @@
 <template>
-  <!-- Framed: the cells' outer rules tuck under a rounded border (-m-px), so only the inner rules show. -->
-  <div :class="framed && 'overflow-hidden rounded-lg border border-border'" data-slot="navigation-tiles-frame">
-    <RuledGrid as="ul" :columns="{ base: 2, lg: columns }" top-rule="cells" :class="framed && '-m-px'" data-slot="navigation-tiles">
-      <li v-for="item in items" :key="item.key" class="flex">
+  <div class="overflow-hidden rounded-sm" data-slot="navigation-tiles-frame">
+    <RuledGrid as="ul" :columns="{ base: 2, lg: columns }" top-rule="cells" data-slot="navigation-tiles">
+      <li v-for="item in items" :key="item.key" :class="['flex', PANEL_GROUND_CLASS]">
         <Link
           :href="item.href"
           prefetch
@@ -42,6 +41,8 @@ import type { Component } from 'vue';
 
 import { RuledGrid } from '@/Components/Brand';
 
+import { PANEL_GROUND_CLASS } from './panel';
+
 export interface NavigationTileItem {
   key: string;
   /** Resolved URL — callers pass `route(...)`. */
@@ -55,8 +56,6 @@ withDefaults(defineProps<{
   items: NavigationTileItem[];
   columns?: 2 | 3 | 4;
   arrowIcon?: Component;
-  /** A rounded outer border, for tiles that sit among the boxed lists on Pradžia. */
-  framed?: boolean;
 }>(), {
   columns: 4,
 });

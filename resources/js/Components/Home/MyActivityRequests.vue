@@ -1,5 +1,11 @@
 <template>
-  <OverviewSection v-if="requests.total > 0" :title="$t('activity_requests.personal.active_title')" :icon="MailQuestion" variant="home" content-ruled data-slot="home-activity-requests">
+  <OverviewSection
+    v-if="requests.total > 0"
+    :title="$t('activity_requests.personal.active_title')"
+    :count="requests.total"
+    :icon="MailQuestion"
+    data-slot="home-activity-requests"
+  >
     <template #actions>
       <SpotlightPopover
         :title="$t('activity_requests.personal.spotlight_title')"
@@ -8,22 +14,25 @@
         @dismiss="spotlight.dismiss()"
       >
         <SectionHeaderAction
+          tone="muted"
           :href="route('profile.activityRequests')"
-          :label="$t('activity_requests.personal.view_all', { count: String(requests.total) })"
           trailing-chevron
           @click="spotlight.dismiss()"
-        />
+        >
+          <span class="sr-only sm:not-sr-only">{{ $t('activity_requests.personal.view_all') }}</span>
+          <span class="sm:hidden" aria-hidden="true">{{ $t('Visos') }}</span>
+        </SectionHeaderAction>
       </SpotlightPopover>
     </template>
-
-    <CollectionRowList :items="requests.data" frame="box" :item-key="request => request.id">
+    <CollectionRowList :items="requests.data" frame="panel" :item-key="request => request.id" :row-hover="() => false">
       <template #default="{ item: request }">
-        <div :class="['flex items-center gap-3 sm:gap-4', ROW_PADDING_CLASS]">
+        <div :class="['flex items-center gap-3', ROW_PADDING_CLASS]">
+          <MailQuestion class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <div class="min-w-0 flex-1">
-            <p class="font-semibold text-foreground">
+            <p :class="ROW_TITLE_CLASS">
               {{ request.institution_name }}
             </p>
-            <p class="mt-0.5 text-xs text-muted-foreground">
+            <p :class="[ROW_SUB_CLASS, 'mt-0.5']">
               {{ $t(`activity_requests.campaigns.${request.campaign_type}`) }}
               · {{ formatDate(request.period_start) }} – {{ request.period_end ? formatDate(request.period_end) : $t('activity_requests.legacy_period') }}
               · {{ $t('activity_requests.valid_until') }} {{ formatDate(request.expires_at) }}
@@ -50,7 +59,7 @@ import { MailQuestion, MessageSquareReply } from '@lucide/vue';
 
 import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import { ROW_PADDING_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import { OverviewSection } from '@/Components/Patterns';
 import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';

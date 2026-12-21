@@ -45,8 +45,13 @@
       :key="section.value"
       :title="$t(`notifications.categories.${section.value}`)"
       :icon="section.icon"
+      :open="openSections[section.value] ?? false"
+      :summary="sectionSummary(section.types)"
+      :invalid="sectionInvalid(section.types)"
+      collapsible
       flush
       data-slot="notification-section"
+      @update:open="value => openSections[section.value] = value"
     >
       <template #action>
         <DropdownMenu>
@@ -303,6 +308,31 @@ const sections = computed(() => {
     editableTypes: types.filter(type => type.lockedEmail === null),
   }));
 });
+
+// The first section starts open to show what a section holds.
+const firstSection = props.notificationTypes[0]?.section;
+const openSections = ref<Record<string, boolean>>(firstSection ? { [firstSection]: true } : {});
+
+const sectionSummary = (types: NotificationTypeOption[]) => {
+  const choices = types.flatMap(type => form.types[type.value] ?? []);
+  const counts = {
+    immediate: choices.filter(choice => choice.email === 'immediate').length,
+    digest: choices.filter(choice => choice.email === 'digest').length,
+    off: choices.filter(choice => choice.email === 'off').length,
+    push: pushAvailable.value ? choices.filter(choice => choice.push).length : 0,
+  };
+
+  return Object.entries(counts)
+    .filter(([, count]) => count > 0)
+    .map(([key, count]) => $t(`notifications.preferences.summary_${key}`, { count: String(count) }))
+    .join(' · ');
+};
+
+const sectionInvalid = (types: NotificationTypeOption[]) => Object.keys(form.errors).some(key => types.some(type => (
+  key.startsWith(`types.${type.value}`)
+  || (type.value === 'task_reminder' && key.startsWith('reminder_settings.task'))
+  || (type.value === 'meeting_reminder' && key.startsWith('reminder_settings.meeting'))
+)));
 
 const setSectionEmail = (types: NotificationTypeOption[], option: EmailDeliveryValue) => {
   for (const type of types) {

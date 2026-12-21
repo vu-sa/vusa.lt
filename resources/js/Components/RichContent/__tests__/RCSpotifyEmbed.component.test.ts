@@ -26,7 +26,7 @@ describe('RCSpotifyEmbed', () => {
     const wrapper = mount(RCSpotifyEmbed, { props: { element: makeElement({ url: 'https://open.spotify.com/show/abc' }) } });
     await nextTick();
 
-    expect(wrapper.find('iframe').attributes('src')).toBe('https://open.spotify.com/show/abc?theme=1');
+    expect(wrapper.find('iframe').attributes('src')).toBe('https://open.spotify.com/embed/show/abc?theme=1');
     expect(wrapper.findComponent({ name: 'RCSpotifyPromoDisplay' }).exists()).toBe(false);
   });
 

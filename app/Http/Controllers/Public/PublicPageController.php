@@ -18,6 +18,7 @@ use App\Models\Page;
 use App\Models\Tenant;
 use App\Services\AgendaItemPresenter;
 use App\Services\PublicUrlService;
+use App\Support\CanonicalRedirect;
 use App\Support\LocalizedRouteSlugs;
 use App\Support\PublicCacheTags;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,6 +28,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Laravel\Head\Facades\Head;
+use Symfony\Component\HttpFoundation\Response;
 
 class PublicPageController extends PublicController
 {
@@ -137,7 +139,7 @@ class PublicPageController extends PublicController
             $destination = $publicUrl === null ? null : $publicUrls->destinationFor($publicUrl);
 
             if ($destination !== null) {
-                return redirect($destination, 301);
+                return CanonicalRedirect::respond(request(), $destination);
             }
 
             // An old PKP page whose institution has since been renamed.
@@ -149,7 +151,7 @@ class PublicPageController extends PublicController
 
             abort_if($destination === null, 404);
 
-            return redirect($destination, 301);
+            return CanonicalRedirect::respond(request(), $destination);
         }
 
         $page = $pageData['page'];
@@ -329,7 +331,7 @@ class PublicPageController extends PublicController
      * redesign phase 4). The seven aliases that ever existed are a fixed, known set —
      * this is a permanent redirect table, not a lookup against live data.
      */
-    public function categoryRedirect(): RedirectResponse
+    public function categoryRedirect(): RedirectResponse|Response
     {
         $alias = (string) request()->route('alias');
         $locale = (string) (request()->route('lang') ?: app()->getLocale());
@@ -348,7 +350,7 @@ class PublicPageController extends PublicController
 
         abort_if($destination === null, 404);
 
-        return redirect()->away($destination, 301);
+        return CanonicalRedirect::respond(request(), $destination);
     }
 
     public function individualStudies()

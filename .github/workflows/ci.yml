@@ -249,6 +249,7 @@ jobs:
         php artisan key:generate --force
 
     # --ci keeps Pest's local-only TIA (tests/Pest.php) off: every CI run is a full run.
+    # Not `artisan test`: since Collision 8.10 it adds --runner, which Pest rejects while listing tests for --shard.
     - name: Execute tests with coverage
       env:
         SCOUT_DRIVER: database
@@ -256,7 +257,7 @@ jobs:
         TYPESENSE_PORT: 8108
         TYPESENSE_API_KEY: xyz
         TYPESENSE_PROTOCOL: http
-      run: php artisan test --ci --shard=${{ matrix.shard }}/4 --parallel --coverage --coverage-clover ./coverage.xml --log-junit ./test-results.xml
+      run: php vendor/bin/pest --ci --shard=${{ matrix.shard }}/4 --parallel --coverage --coverage-clover ./coverage.xml --log-junit ./test-results.xml
 
     - name: Upload test results to Codecov
       if: ${{ !cancelled() }}

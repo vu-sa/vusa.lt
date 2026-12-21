@@ -67,7 +67,7 @@ describe('RCSpotifyPromoDisplay', () => {
 
     const iframe = wrapper.find('iframe');
     expect(iframe.exists()).toBe(true);
-    expect(iframe.attributes('src')).toBe('https://open.spotify.com/show/abc?theme=1');
+    expect(iframe.attributes('src')).toBe('https://open.spotify.com/embed/show/abc?theme=1');
     expect(iframe.attributes('title')).toBe('Spotify Embed');
   });
 

@@ -15,12 +15,12 @@ describe('CoordinatorCard compact', () => {
     expect(wrapper.find('a[href="mailto:jonas@vusa.lt"]').exists()).toBe(true);
   });
 
-  it('uses a smaller avatar in compact mode while keeping the home heading', () => {
+  it('uses a smaller avatar in compact mode while keeping the overview heading', () => {
     const compact = mount(CoordinatorCard, { props: { coordinators: [coordinator], compact: true } });
     const full = mount(CoordinatorCard, { props: { coordinators: [coordinator] } });
 
-    expect(compact.get('h2').classes()).toContain('text-sm');
-    expect(full.get('h2').classes()).toContain('text-sm');
+    expect(compact.get('h2').classes()).toContain('text-lg');
+    expect(full.get('h2').classes()).toContain('text-lg');
     expect(compact.findComponent(UserAvatar).props('size')).toBe(32);
     expect(full.findComponent(UserAvatar).props('size')).toBe(40);
   });

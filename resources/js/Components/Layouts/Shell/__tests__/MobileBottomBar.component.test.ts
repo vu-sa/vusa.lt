@@ -54,6 +54,12 @@ describe('MobileBottomBar', () => {
     expect(lit(mountBar({ activeSection: pradzia.sections[2] }))).toEqual([true, false, false, false]);
   });
 
+  it('announces the lit tab as the current page', () => {
+    const links = mountBar({ activeSection: pradzia.sections[1] }).findAll('a');
+
+    expect(links.map(link => link.attributes('aria-current'))).toEqual([undefined, 'page', undefined]);
+  });
+
   it('lights Pranešimai on the notifications page, which has no section tab', () => {
     vi.spyOn(route(), 'current').mockImplementation(((pattern?: string) => pattern === 'notifications.*') as never);
 

@@ -20,7 +20,7 @@
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
     <template #actions>
-      <DropdownMenu v-if="tenantOptions.length > 0 && !isTrash">
+      <DropdownMenu v-if="homepageTenants.length > 0 && !isTrash">
         <DropdownMenuTrigger as-child>
           <Button variant="outline" size="lg">
             <House aria-hidden="true" />
@@ -28,7 +28,7 @@
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem v-for="tenant in tenantOptions" :key="tenant.id" as-child>
+          <DropdownMenuItem v-for="tenant in homepageTenants" :key="tenant.id" as-child>
             <Link :href="route('tenants.editMainPage', { tenant: tenant.id })">
               {{ tenant.shortname }}
             </Link>
@@ -188,12 +188,13 @@ type PageRow = PageSearchResult & {
 defineProps<{
   /** Soft-deleted pages the viewer could restore. */
   deletedCount: number;
+  /** Units whose homepage the viewer may edit. */
+  homepageTenants: { id: number; shortname: string }[];
 }>();
 
 const page = usePage();
 const isTrash = isTrashView();
 const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.page));
-const tenantOptions = computed(() => page.props.auth?.user?.tenants ?? []);
 
 const eyebrow = computed(() => $t('shell.workspaces.svetaine.title'));
 

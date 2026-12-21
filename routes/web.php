@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\SystemDutyType;
 use App\Services\PublicUrlService;
+use App\Support\CanonicalRedirect;
 use App\Support\LocalizedRouteSlugs;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Http\Request;
@@ -157,7 +158,7 @@ Route::group(['prefix' => '{lang?}', 'where' => ['lang' => 'lt|en'], 'middleware
 
                 abort_if($destination === null, 404);
 
-                return Redirect::to($destination, 301);
+                return CanonicalRedirect::respond($request, $destination);
             });
 
         Route::get('{contactsString}', [Public\ContactController::class, 'contacts'])->name('contacts')

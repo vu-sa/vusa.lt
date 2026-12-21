@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\TenantType;
+use App\Models\Duty;
+use App\Models\Institution;
 use App\Models\Page;
 use App\Models\PublicUrl;
 use App\Models\Tenant;
@@ -96,6 +99,22 @@ describe('authorized access', function (): void {
                 ->has('deletedCount')
                 // Live rows come from Typesense; the page never ships them.
                 ->missing('pages')
+            );
+    });
+
+    test('offers only the homepages the viewer may edit, not every unit they hold a duty in', function (): void {
+        $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->where('type', TenantType::Padalinys)->firstOrFail();
+        $this->admin->duties()->attach(
+            Duty::factory()->for(Institution::factory()->for($otherTenant))->create(),
+            ['start_date' => now()->subDay()],
+        );
+
+        asUser($this->admin->fresh())
+            ->get(route('pages.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('auth.user.tenants', fn ($tenants) => collect($tenants)->contains('id', $otherTenant->id))
+                ->has('homepageTenants', 1)
+                ->where('homepageTenants.0.id', $this->tenant->id)
             );
     });
 

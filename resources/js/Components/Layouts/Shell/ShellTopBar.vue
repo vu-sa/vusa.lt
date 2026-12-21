@@ -2,7 +2,7 @@
   <header
     data-slot="shell-top-bar"
     :class="[
-      'shrink-0 border-b border-(--border-opaque) bg-background/94 [.a11y-contrast_&]:bg-background',
+      'shrink-0 border-b border-(--border-opaque)',
       // Phones get the context bar instead; a form still needs this bar for its editor controls.
       !focused && 'max-md:hidden',
     ]"
@@ -13,7 +13,7 @@
         :href="route('dashboard')"
         prefetch
         :cache-for="SHELL_PREFETCH_CACHE_FOR"
-        class="mr-1 flex shrink-0 items-center gap-2 text-foreground transition-colors hover:text-foreground md:mr-3"
+        class="mr-1 flex shrink-0 items-center gap-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:mr-3"
       >
         <img :src="logoSrc" alt="VU SA" width="1200" height="428" class="h-10 w-auto dark:invert">
       </Link>

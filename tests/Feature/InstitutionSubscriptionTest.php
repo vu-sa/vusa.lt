@@ -50,6 +50,7 @@ describe('InstitutionSubscriptionService', function (): void {
         $followed = GetFollowedInstitutions::execute($this->user);
 
         expect($followed['total'])->toBe(1)
+            ->and($followed['items'][0]['governance_scope'])->toBe(InstitutionScope::Vusa)
             ->and($followed['items'][0]['activity_status'])->toBeNull();
     });
 

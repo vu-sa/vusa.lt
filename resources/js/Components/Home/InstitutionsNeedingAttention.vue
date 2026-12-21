@@ -1,9 +1,8 @@
 <template>
   <OverviewSection
     :title="sectionTitle"
+    :count
     :icon="Landmark"
-    variant="home"
-    content-ruled
     :empty="institutions.length === 0"
     :empty-text="emptyText ?? $t('visos institucijos posėdžius fiksuoja laiku')"
     :href
@@ -49,6 +48,8 @@ import InstitutionAttentionList from './InstitutionAttentionList.vue';
 const props = defineProps<{
   institutions: InstitutionActivityInsight[];
   title?: string;
+  /** Everything behind `href`, when that is more than this list holds. */
+  count?: number;
   /** Maximum rows shown on the page. Unset shows all. */
   limit?: number;
   /** Direct link in the section header (e.g. to a filtered Institutions index) instead of a modal. */

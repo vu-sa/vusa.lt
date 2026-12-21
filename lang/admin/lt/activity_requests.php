@@ -16,7 +16,7 @@ return [
         'record_title' => 'Veiklos užklausos',
         'active_title' => 'Laukia tavo atsakymo',
         'answer' => 'Atsakyti',
-        'view_all' => 'Visos veiklos užklausos (:count)',
+        'view_all' => 'Visos veiklos užklausos',
         'empty_title' => 'Veiklos užklausų nėra',
         'empty_description' => 'Čia matysi gautus klausimus apie institucijų veiklą ir jų atsakymų būsenas.',
         'unavailable_institution' => 'Institucija nebepasiekiama',

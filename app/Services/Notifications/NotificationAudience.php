@@ -3,6 +3,7 @@
 namespace App\Services\Notifications;
 
 use App\Actions\Cadences\ResolveCadenceForInstitution;
+use App\Actions\ResolveSeasonGreetingAudience;
 use App\Enums\NotificationType;
 use App\Enums\ResponsibilityPurpose;
 use App\Models\InstitutionCheckIn;
@@ -49,6 +50,7 @@ class NotificationAudience
             NotificationType::ApprovalRequested => $this->isResourceManager($user),
             NotificationType::MemberRegistration => app(ResponsibilityResolver::class)->holdsAnywhere($user, ResponsibilityPurpose::MemberRegistration),
             NotificationType::StudentRepRegistration => $this->coordinates($user),
+            NotificationType::SeasonGreeting => ResolveSeasonGreetingAudience::execute()->whereKey($user->id)->exists(),
             // Whoever may send "Ar vyko posėdis?" hears back when it reached the wrong person.
             NotificationType::InstitutionActivityNotMine => $user->can('viewAny', InstitutionCheckIn::class),
             NotificationType::SupportRequestCreated => $user->can('viewAny', SupportRequest::class),

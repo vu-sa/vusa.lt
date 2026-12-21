@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1891,
+  "total": 1889,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -313,7 +313,6 @@
     "resources/js/Components/Files/__tests__/FileableFilesPanel.component.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Components/Graphs/MeetingsGantt.vue | TS2322 | Type 'Selection<SVGSVGElement | null, unknown, null, undefined>' is not assignable to type 'Selection<SVGSVGElement, unknown, null, undefined>'.": 1,
     "resources/js/Components/Graphs/__tests__/GanttZoomControl.component.test.ts | TS2339 | Property 'value' does not exist on type 'VueNode<Element>'.": 1,
-    "resources/js/Components/Home/AttentionQueue.vue | TS18048 | '__VLS_ctx.remainingCount' is possibly 'undefined'.": 1,
     "resources/js/Components/Home/AttentionQueue.vue | TS2322 | Type 'string | null' is not assignable to type 'string | undefined'.": 1,
     "resources/js/Components/Home/__tests__/AttentionQueue.component.test.ts | TS2532 | Object is possibly 'undefined'.": 6,
     "resources/js/Components/Institutions/AddCheckInDialog.vue | TS2345 | Argument of type '{ only?: string[] | undefined; data?: Record<string, unknown> | undefined; }' is not assignable to parameter of type 'ReloadOptions<RequestPayload>'.": 1,
@@ -335,7 +334,7 @@
     "resources/js/Components/Layouts/Shell/__tests__/SectionTabs.component.test.ts | TS18048 | 'institution' is possibly 'undefined'.": 3,
     "resources/js/Components/Layouts/Shell/__tests__/SectionTabs.component.test.ts | TS18048 | 'meetingTab' is possibly 'undefined'.": 5,
     "resources/js/Components/Layouts/Shell/__tests__/SectionTabs.component.test.ts | TS18048 | 'meetings' is possibly 'undefined'.": 2,
-    "resources/js/Components/Layouts/Shell/__tests__/SectionTabs.component.test.ts | TS18048 | 'overview' is possibly 'undefined'.": 5,
+    "resources/js/Components/Layouts/Shell/__tests__/SectionTabs.component.test.ts | TS18048 | 'overview' is possibly 'undefined'.": 4,
     "resources/js/Components/Layouts/Shell/__tests__/SectionTabs.component.test.ts | TS2532 | Object is possibly 'undefined'.": 2,
     "resources/js/Components/Layouts/__tests__/CollectionPage.component.test.ts | TS2322 | Type '{ source: CollectionSource<Item>; collection: string; eyebrow: string; title: string; defaultView: string; itemKey: (item: Item) => string; columns: { key: string; label: string; }[]; }' is not assignable to type 'undefined'.": 1,
     "resources/js/Components/Layouts/__tests__/CollectionPage.component.test.ts | TS2322 | Type '{ source: CollectionSource<Item>; collection: string; eyebrow: string; title: string; defaultView: string; itemKey: (item: Item) => string; }' is not assignable to type 'undefined'.": 1,

@@ -33,6 +33,12 @@ Use `useFeatureSpotlight('<feature>-v<n>')` from `@/Composables/useFeatureSpotli
 ## Row actions in a rows view
 One action set on rows, tables and the detail card: **Atidaryti** (`role: 'open'`, `primary: true`) + ⋯, with Redaguoti in ⋯ (`menuOnly: true`). A workflow step takes the labelled slot instead when one is due. Detail cards use `layout="preview"` for a single labelled action and overflow. Labelled actions use the same neutral outline styling in every collection view. Narrow rows are content plus a bordered ⋯: the title opens the record and the primary action leads the menu, never a boxed button under the content, which reads as a separate object. A row at least 672px wide shows the labelled action beside ⋯; `Collection/CollectionRow` measures its own width because the same row runs full-width, beside a preview and inside a record section, and a menu in a portal cannot follow a container query.
 
+## Overview sections share one look
+- An `OverviewPage` section uses the default `OverviewSection` heading: sentence case, no icon, the count in a chip beside the title and a muted onward link with a chevron. The link never repeats the count. `variant="home"`, uppercase with an icon, is for record pages only.
+- A panel (`CollectionRowList frame="panel"`, `NavigationTiles`, or `PANEL_CLASS` from `Patterns/panel.ts`) holds things you act on and is the one glassy ground; an open `frame="rules"` list is for reading and has no ground and no blur. Sekamos institucijos is the exception and stays a panel.
+- Rows use `ROW_LINK_CLASS` or `ROW_PADDING_CLASS`, with `ROW_TITLE_CLASS`, `ROW_SUB_CLASS` and a `size-4` muted leading icon. An institution row leads with `Institutions/InstitutionIcon`, coloured by its `governance_scope` as on its own page; other record types use `EntityTypeMark plain`, never a tinted box. Pass `:row-hover="() => false"` when the row is not one link.
+- The large chapter headings on Svetainė and Statistika sit a level above sections and keep their own size.
+
 ## Record sections share one row and header vocabulary
 - A section header's action is `Patterns/SectionHeaderAction` (text-sized, brand; `tone="muted"` beside another), never a `ui/button`: a button makes the header taller than its siblings.
 - An empty section that is a tab of its own drops the section header and hangs from the tabs (`ATTACH_TO_RECORD_TABS_CLASS`, the `tabbed` slot prop); see `MeetingAgendaList.vue`.

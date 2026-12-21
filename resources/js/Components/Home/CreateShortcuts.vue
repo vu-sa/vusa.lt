@@ -2,17 +2,13 @@
   <OverviewSection
     v-if="shortcutRows.length > 0"
     :title="$t('home.create_title')"
-    :icon="Plus"
-    variant="home"
-    content-ruled
     data-slot="create-shortcuts"
     data-tour="quick-actions"
   >
     <!-- Rows, not buttons: the shell's Veiksmai is the one brand fill. Leading rows speak in brand ink. -->
     <CollectionRowList
       :items="shortcutRows"
-      frame="box"
-      class="overflow-hidden"
+      frame="panel"
       :item-key="row => row.id"
       :row-hover="row => row.kind !== 'split'"
     >
@@ -26,7 +22,7 @@
             v-for="shortcut in row.items"
             :key="shortcut.id"
             type="button"
-            :class="cn(ROW_LINK_CLASS, 'group items-center gap-2 px-3 transition-colors hover:bg-foreground/[0.05] sm:px-3.5')"
+            :class="cn(ROW_LINK_CLASS, 'group items-center transition-colors hover:bg-foreground/[0.05]')"
             :data-shortcut="shortcut.id"
             :data-leading="shortcut.leading || undefined"
             @click="shortcut.action?.()"
@@ -36,12 +32,11 @@
               :class="['size-4 shrink-0 transition-colors', shortcut.leading ? 'text-brand' : 'text-muted-foreground group-hover:text-brand']"
               aria-hidden="true"
             />
-            <span :class="['min-w-0 flex-1 text-pretty font-semibold leading-snug', shortcut.leading ? 'text-brand' : 'text-foreground']">
+            <span :class="['min-w-0 flex-1 text-pretty text-[0.9375rem] font-semibold leading-snug', shortcut.leading ? 'text-brand' : 'text-foreground']">
               {{ shortcut.label }}
             </span>
           </button>
         </div>
-
         <component
           :is="row.shortcut.href ? Link : 'button'"
           v-else
@@ -58,7 +53,7 @@
             aria-hidden="true"
           />
           <span class="min-w-0 flex-1">
-            <span :class="['block font-semibold', row.shortcut.leading ? 'text-brand' : 'text-foreground']">{{ row.shortcut.label }}</span>
+            <span :class="['block text-[0.9375rem] font-semibold', row.shortcut.leading ? 'text-brand' : 'text-foreground']">{{ row.shortcut.label }}</span>
             <span v-if="row.shortcut.detail" class="mt-0.5 block text-xs text-muted-foreground tabular-nums">{{ row.shortcut.detail }}</span>
           </span>
           <ChevronRight
@@ -222,7 +217,7 @@ const shortcutRows = computed<ShortcutRow[]>(() => {
       rows.push({
         kind: 'split',
         id: 'meeting-activity',
-        items: [toShortcut(recordMeeting, true), toShortcut(noMeeting, false)],
+        items: [toShortcut(recordMeeting, !finishReservation.value), toShortcut(noMeeting, false)],
       });
       continue;
     }
@@ -230,7 +225,7 @@ const shortcutRows = computed<ShortcutRow[]>(() => {
     rows.push({
       kind: 'single',
       id: entry.id,
-      shortcut: toShortcut(entry, entry.id === RECORD_MEETING),
+      shortcut: toShortcut(entry, !finishReservation.value && entry.id === RECORD_MEETING),
     });
   }
 

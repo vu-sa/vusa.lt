@@ -137,7 +137,7 @@ return [
         'duty_types' => [
             'coordinator' => [
                 'label' => 'Coordinators',
-                'drives' => 'The /kontaktai/koordinatoriai page and where coordinators sit in a padalinys contact list.',
+                'drives' => 'The /kontaktai/koordinatoriai page and where coordinators sit in a padalinys contact list. People holding duties of this type or its subtypes also get the Christmas greeting.',
             ],
             'curator' => [
                 'label' => 'Curators',

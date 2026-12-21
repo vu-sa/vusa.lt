@@ -225,3 +225,23 @@ test('every shell.workspaces translation key referenced in resources/js/ resolve
 
     expect($unresolved)->toBeEmpty();
 })->with(['lt', 'en']);
+
+// The editor loads only the admin bundle, so a key present just in lang/public still renders raw there.
+test('every rich-content translation key referenced in resources/js/ exists in the admin bundle', function (string $locale): void {
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('js')));
+    $keys = [];
+
+    foreach ($files as $file) {
+        if (! in_array($file->getExtension(), ['vue', 'ts'], true) || str_contains($file->getPathname(), '/__tests__/')) {
+            continue;
+        }
+
+        preg_match_all("/['\"]rich-content\.([a-z0-9_-]+)['\"]/", (string) file_get_contents($file->getPathname()), $matches);
+        array_push($keys, ...$matches[1]);
+    }
+
+    $lines = require lang_path("admin/{$locale}/rich-content.php");
+
+    expect($keys)->not->toBeEmpty()
+        ->and(array_values(array_diff(array_unique($keys), array_keys($lines))))->toBeEmpty();
+})->with(['lt', 'en']);

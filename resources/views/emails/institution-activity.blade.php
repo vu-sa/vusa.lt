@@ -21,8 +21,6 @@
 @endforeach
 
 <x-slot:subcopy>
-{{ __('notifications.mail.sign_off') }}
-
 {{ __('notifications.mail.why_received', ['category' => $category]) }} [{{ __('notifications.mail.settings_link') }}]({{ $settingsUrl }})
 </x-slot:subcopy>
 </x-mail::message>

@@ -2,7 +2,7 @@
   <!-- Phones: one row says where you are and doubles as the section switcher (the tab row would overflow). -->
   <div
     data-slot="mobile-context-bar"
-    class="relative shrink-0 border-b border-(--border-opaque) bg-background/94 md:hidden [.a11y-contrast_&]:bg-background"
+    class="relative shrink-0 border-b border-(--border-opaque) md:hidden"
   >
     <SeasonalAnchor name="context-bar" class="pointer-events-none absolute inset-x-0 top-full z-10 mt-px" />
     <div class="flex h-12 items-stretch">
@@ -70,7 +70,6 @@
             >
               <component :is="sectionIcon(section)" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span class="flex-1">{{ $t(section.label) }}</span>
-              <TaskCountBadge v-if="activeWorkspace.key === 'pradzia' && section.key === 'uzduotys'" />
             </Link>
             <Link
               v-for="child in section.children"
@@ -114,8 +113,6 @@ import { sectionIcon } from '@/Constants/adminSections';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
 import { SeasonalAnchor } from '@/Features/Admin/Seasons';
-
-import TaskCountBadge from './TaskCountBadge.vue';
 
 const props = defineProps<{
   activeWorkspace?: AdminWorkspace;

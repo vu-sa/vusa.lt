@@ -12,12 +12,13 @@
         <div
           v-for="(column, columnIndex) in columns"
           :key="columnIndex"
-          :class="['space-y-2 md:space-y-4', columnIndex % 2 === 1 ? 'mt-4 md:mt-8' : '']"
+          :class="['max-md:contents md:space-y-4', columnIndex % 2 === 1 ? 'md:mt-8' : '']"
         >
           <div
             v-for="entry in column"
             :key="entry.index"
-            class="relative group cursor-pointer"
+            :class="['relative group cursor-pointer', isOddLast(entry.index) && 'max-md:col-span-2']"
+            :style="{ order: entry.index }"
             role="button"
             tabindex="0"
             @click="openLightbox(entry.index)"
@@ -31,7 +32,6 @@
               :height-class="entry.image.heightClass || 'h-52'"
               :decorations="entry.image.decorations"
               :object-position="entry.image.objectPosition"
-              hover-scale
               loading="lazy"
             />
             <RCImageHotspot
@@ -75,7 +75,7 @@
             </RCImageHotspot>
             <!-- Lightbox overlay hint -->
             <div
-              v-if="!editable"
+              v-if="lightboxEnabled"
               class="absolute inset-0 flex items-center justify-center rounded-xl bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/20 group-hover:opacity-100"
             >
               <div class="bg-background/90 p-2 transform scale-75 group-hover:scale-100 transition-transform duration-300">
@@ -100,12 +100,13 @@
            would be clipped to the content column instead of covering the viewport. Mounted-only,
            since SSR drops teleported markup and hydrating it would eat <body>'s first node. -->
     <VueEasyLightbox
-      v-if="mounted && element.options?.showLightbox && !editable"
+      v-if="mounted && lightboxEnabled"
       teleport="body"
       class="z-50"
       :visible="lightboxVisible"
       :imgs="lightboxImages"
       :index="lightboxIndex"
+      rotate-disabled
       scroll-disabled
       loop
       @hide="closeLightbox"
@@ -194,6 +195,7 @@ async function addEmptyImage(): Promise<void> {
 
 // Lightbox state
 const mounted = useMounted();
+const lightboxEnabled = computed(() => element.options?.showLightbox !== false && !editable);
 const lightboxVisible = ref(false);
 const lightboxIndex = ref(0);
 
@@ -236,9 +238,12 @@ const columns = computed(() => {
   return cols;
 });
 
+// On phones the columns dissolve into one two-up grid, so an odd last photo takes the whole row.
+const isOddLast = (index: number) => element.json_content.length % 2 === 1 && index === element.json_content.length - 1;
+
 // Lightbox functions
 const openLightbox = (index: number) => {
-  if (element.options?.showLightbox === false || editable) return;
+  if (!lightboxEnabled.value) return;
   lightboxIndex.value = index;
   lightboxVisible.value = true;
 };

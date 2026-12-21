@@ -41,20 +41,22 @@ describe('AttentionQueue', () => {
     const wrapper = mountQueue([task()]);
 
     expect(wrapper.find('.bg-foreground').exists()).toBe(false);
-    expect(wrapper.find('h2').text()).toBe('home.tasks_title');
+    expect(wrapper.find('h2').text()).toContain('home.tasks_title');
+    expect(wrapper.get('[data-slot="overview-section-count"]').text()).toBe('1');
     expect(wrapper.find('.bg-border').exists()).toBe(false);
     expect(wrapper.findAll('ul li')).toHaveLength(1);
     expect(wrapper.text()).toContain('Visos užduotys');
   });
 
-  it('links to the remaining task count when the home page has more tasks', () => {
+  it('counts every open task beside the heading and links to all of them', () => {
     const wrapper = mount(AttentionQueue, {
-      props: { tasks: [task()], stats: { ...stats, total: 4 }, remainingCount: 3, moreHref: '/mano/tasks' },
+      props: { tasks: [task()], stats: { ...stats, total: 4 }, moreHref: '/mano/tasks' },
     });
 
     const moreLink = wrapper.find('header a');
     expect(moreLink.attributes('href')).toBe('/mano/tasks');
-    expect(moreLink.text()).toBe('ir dar :count');
+    expect(moreLink.text()).toBe('Visos užduotys');
+    expect(wrapper.get('[data-slot="overview-section-count"]').text()).toBe('4');
   });
 
   it('links a task straight to the screen that finishes it, with what it is about', () => {
@@ -76,7 +78,7 @@ describe('AttentionQueue', () => {
     expect(wrapper.find('[data-slot="status-badge"]').exists()).toBe(false);
     expect(dates[0].text()).toBe('home.overdue_by');
     expect(dates[0].text()).not.toContain('prieš');
-    expect(dates[0].classes()).toContain('text-brand');
+    expect(dates[0].classes()).toContain('text-status-danger');
     expect(dates[0].attributes('aria-label')).toBe('home.overdue_due_date');
     expect(dates[1].text()).toContain('po 3 d.');
     expect(dates[1].classes()).toContain('text-muted-foreground');

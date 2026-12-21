@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\GetTenantsForUpserts;
+use App\Enums\TenantType;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\Content\BulkDestroyPagesRequest;
 use App\Http\Requests\Content\BulkUpdatePageStatusRequest;
@@ -39,6 +40,10 @@ class PageController extends AdminController
         // from api.v1.admin.trash.index, so the page itself needs no rows.
         return Inertia::render('Admin/Content/IndexPages', [
             'deletedCount' => $this->scopedTrashedCount(Page::query(), 'tenant', 'pages.read.padalinys'),
+            // The permission TenantPolicy::updateMainPage() checks; PKP units have no homepage of their own.
+            'homepageTenants' => GetTenantsForUpserts::execute($request->user(), 'pages.update.padalinys', $this->authorizer)
+                ->filter(fn (array $tenant): bool => in_array($tenant['type'], TenantType::representationalValues(), true))
+                ->values(),
         ]);
     }
 

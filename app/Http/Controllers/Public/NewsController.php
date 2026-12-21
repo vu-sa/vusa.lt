@@ -10,6 +10,7 @@ use App\Models\Tag;
 use App\Models\Tenant;
 use App\Services\NewsArticlePresenter;
 use App\Services\PublicUrlService;
+use App\Support\CanonicalRedirect;
 use App\Support\LocalizedRouteSlugs;
 use Illuminate\Database\Eloquent\Builder;
 use Inertia\Inertia;
@@ -31,7 +32,7 @@ class NewsController extends PublicController
             $destination = $publicUrl === null ? null : $publicUrls->destinationFor($publicUrl);
 
             if ($destination !== null) {
-                return redirect($destination, 301);
+                return CanonicalRedirect::respond(request(), $destination);
             }
 
             abort(404);

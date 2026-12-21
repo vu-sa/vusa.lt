@@ -10,7 +10,7 @@
 
       <DialogClose
         :class="[
-          'absolute top-4 right-4 opacity-70 transition-opacity hover:opacity-100',
+          'absolute top-2.5 right-2.5 flex size-8 items-center justify-center rounded-md opacity-70 pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 transition-opacity hover:opacity-100',
           'focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden',
           'data-[state=open]:bg-accent ring-offset-background disabled:pointer-events-none',
         ]"

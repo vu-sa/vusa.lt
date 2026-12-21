@@ -5,7 +5,7 @@
     data-slot="reservation-draft-row"
   >
     <span class="min-w-0 flex-1">
-      <span class="block text-pretty font-semibold text-foreground">
+      <span :class="[ROW_TITLE_CLASS, 'block text-pretty']">
         {{ $t('reservations.cart.finish_named', { name: draft.name || $t('reservations.cart.untitled') }) }}
       </span>
       <span class="mt-0.5 block text-xs text-muted-foreground tabular-nums">
@@ -29,7 +29,7 @@ import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { AlertTriangle, ArrowRight } from '@lucide/vue';
 import { computed } from 'vue';
 
-import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
+import { ROW_LINK_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 
 import { formatReservationPeriod } from './reservationPeriod';
 import type { ReservationDraftSummaryData } from './types';

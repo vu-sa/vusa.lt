@@ -190,7 +190,6 @@ return [
     'mail' => [
         'why_received' => 'You are getting this email because “:category” emails are turned on in your notification settings.',
         'settings_link' => 'Change notification settings',
-        'sign_off' => 'Mano VU SA',
     ],
 
     // Context rows (label/value pairs shown under a notification)
@@ -312,6 +311,10 @@ return [
             'label' => 'Support request status',
             'description' => 'When the status of a support request you submitted or are involved in changes.',
         ],
+        'season_greeting' => [
+            'label' => 'Christmas greeting',
+            'description' => 'Once a year, before Christmas: a greeting with a picture of the shared tree and an invitation to visit it.',
+        ],
     ],
 
     // Preferences UI
@@ -325,6 +328,10 @@ return [
         'email_digest' => 'In digest',
         'email_off' => 'No email',
         'email_locked' => 'Sent to the duty inbox',
+        'summary_immediate' => ':count right away',
+        'summary_digest' => ':count in the digest',
+        'summary_off' => ':count without email',
+        'summary_push' => ':count with push',
         'section_all' => 'All',
         'push_no_devices' => 'You have no connected devices, so push notifications won\'t arrive. Turn them on in the side panel.',
         'emails_title' => 'Emails',

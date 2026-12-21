@@ -32,7 +32,10 @@ export const atstovavimas = workspace('atstovavimas', [
   section('posedziai', 'meetings.index'),
 ]);
 
-export const rezervacijos = workspace('rezervacijos', [section('rezervacijos', 'reservations.index')]);
+export const rezervacijos = workspace('rezervacijos', [
+  section('apzvalga', 'dashboard.reservations'),
+  section('rezervacijos', 'reservations.index'),
+]);
 
 export const kelias: AdminSection = {
   ...section('kelias', 'learningPath.show'),

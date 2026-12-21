@@ -1,4 +1,6 @@
 import type { InstitutionActivityInsight, InstitutionActivityStatusName } from '@/Types/InstitutionActivity';
+import type { InstitutionScope } from '@/Types/enums';
+import type { ImageData } from '@/Types/media';
 
 export type { InstitutionActivityInsight };
 
@@ -32,6 +34,7 @@ export interface HomeFollowedInstitution {
   is_active?: boolean;
   id: string;
   name: string;
+  governance_scope?: `${InstitutionScope}`;
   activity_status: InstitutionActivityStatusName | null;
 }
 
@@ -45,6 +48,8 @@ export interface HomeRecentRecord {
   id: string;
   title: string;
   href: string;
+  /** Set for institutions only; colours the icon. */
+  governance_scope?: `${InstitutionScope}` | null;
   changed_at: string;
 }
 
@@ -65,7 +70,7 @@ export interface HomeNewsPreview {
   title: string;
   lang: string;
   permalink: string | null;
-  image: string | null;
+  image: ImageData | null;
   publish_time: string;
   public_url: string | null;
 }
@@ -98,6 +103,5 @@ export interface HomeCalendarPreview {
   date: string;
   end_date: string | null;
   is_all_day: boolean;
-  image: string | null;
   public_url: string | null;
 }

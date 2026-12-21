@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 
+import { Dialog } from '@/Components/ui/dialog';
+
 import MobileMenuPanel from '../MobileMenuPanel.vue';
 
 import { atstovavimas, kelias, learning, pradzia, rezervacijos } from './fixtures';
@@ -142,6 +144,33 @@ describe('MobileMenuPanel', () => {
     expect(wrapper.text()).toContain('shell.account.start_fm');
     expect(wrapper.text()).toContain('auth.logout');
     expect(wrapper.text()).toContain('auth.logout_microsoft');
+  });
+
+  it('links to Visi skyriai, as the desktop chrome does', () => {
+    expect(mountPanel().get('[data-slot="mobile-menu-all-sections"]').attributes('href')).toBe('/mocked-route/administration');
+  });
+
+  it('starts on the close button and hands focus back when it closes', async () => {
+    const trigger = document.createElement('button');
+    document.body.append(trigger);
+    trigger.focus();
+    const wrapper = mountPanel();
+    await flushPromises();
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('shell.chrome.close_menu');
+
+    await wrapper.setProps({ open: false });
+    await new Promise(resolve => setTimeout(resolve));
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('closes itself before opening the accessibility settings', async () => {
+    const wrapper = mountPanel();
+
+    await wrapper.get('[data-slot="mobile-menu-accessibility"]').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+    expect(wrapper.findComponent(Dialog).props('open')).toBe(true);
   });
 
   it('offers the page tour only when the page has one', () => {

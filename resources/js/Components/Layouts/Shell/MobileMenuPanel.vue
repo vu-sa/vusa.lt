@@ -8,13 +8,18 @@
       enter-from-class="translate-y-2 opacity-0"
       leave-to-class="translate-y-2 opacity-0"
     >
-      <div
+      <!-- Traps Tab while open and hands focus back to Meniu on close. -->
+      <FocusScope
         v-if="open"
+        as="div"
+        trapped
+        loop
         data-slot="mobile-menu-panel"
         class="fixed inset-0 z-[60] flex flex-col bg-background text-foreground md:hidden"
         role="dialog"
         aria-modal="true"
         :aria-label="$t('shell.chrome.menu')"
+        @mount-auto-focus="focusClose"
       >
         <div class="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
           <span class="flex items-baseline gap-1 text-sm font-semibold uppercase tracking-wide">
@@ -89,6 +94,20 @@
             </li>
           </ul>
 
+          <Link
+            :href="route('administration')"
+            prefetch
+            :cache-for="SHELL_PREFETCH_CACHE_FOR"
+            v-bind="ariaCurrent(onAllSections)"
+            :class="[ROW_CLASS, 'border-b border-border']"
+            data-slot="mobile-menu-all-sections"
+            @click="close"
+          >
+            <LayoutGrid class="size-5 text-muted-foreground" aria-hidden="true" />
+            <span class="flex-1">{{ $t('shell.chrome.all_sections') }}</span>
+            <ArrowRight class="size-4 text-muted-foreground" aria-hidden="true" />
+          </Link>
+
           <div class="border-b border-border py-2">
             <p class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {{ $t('shell.chrome.account') }}
@@ -103,7 +122,7 @@
                   :href="route('profile')"
                   prefetch
                   :cache-for="SHELL_PREFETCH_CACHE_FOR"
-                  class="u-touch flex items-center gap-3 px-4 py-3 text-sm text-foreground"
+                  :class="ROW_CLASS"
                   @click="close"
                 >
                   <UserRound class="size-5 text-muted-foreground" />
@@ -115,7 +134,7 @@
                   :href="route('profile.notifications')"
                   prefetch
                   :cache-for="SHELL_PREFETCH_CACHE_FOR"
-                  class="u-touch flex items-center gap-3 px-4 py-3 text-sm text-foreground"
+                  :class="ROW_CLASS"
                   @click="close"
                 >
                   <Bell class="size-5 text-muted-foreground" />
@@ -131,7 +150,7 @@
             </p>
             <ul>
               <li>
-                <button type="button" class="u-touch flex w-full items-center justify-between px-4 py-3 text-left text-sm" @click="toggleDarkMode">
+                <button type="button" :class="ROW_CLASS" @click="toggleDarkMode">
                   <span class="flex items-center gap-3">
                     <Sun v-if="isDark" class="size-5 text-muted-foreground" />
                     <Moon v-else class="size-5 text-muted-foreground" />
@@ -140,11 +159,17 @@
                 </button>
               </li>
               <li>
-                <button type="button" class="u-touch flex w-full items-center justify-between px-4 py-3 text-left text-sm" @click="changeLocale">
+                <button type="button" :class="ROW_CLASS" @click="changeLocale">
                   <span class="flex items-center gap-3">
                     <Languages class="size-5 text-muted-foreground" />
-                    {{ $t('shell.account.language', { language: page.props.app?.locale === 'en' ? 'Lietuvių' : 'English' }) }}
+                    {{ $t('shell.account.language', { language: otherLanguage }) }}
                   </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" :class="ROW_CLASS" data-slot="mobile-menu-accessibility" @click="openAccessibility">
+                  <IFluentAccessibility24Regular class="size-5 text-muted-foreground" />
+                  {{ $t('accessibility.menu_title') }}
                 </button>
               </li>
               <li v-if="season">
@@ -159,19 +184,19 @@
             </p>
             <ul>
               <li>
-                <a :href="docsBase" target="_blank" rel="noopener noreferrer" class="u-touch flex items-center gap-3 px-4 py-3 text-sm text-foreground" @click="close">
+                <a :href="docsBase" target="_blank" rel="noopener noreferrer" :class="ROW_CLASS" @click="close">
                   <BookOpen class="size-5 text-muted-foreground" />
                   {{ $t('shell.account.docs') }}
                 </a>
               </li>
               <li v-if="hasTour">
-                <button type="button" data-slot="mobile-menu-tour" class="u-touch flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-foreground" @click="replayTour">
+                <button type="button" data-slot="mobile-menu-tour" :class="ROW_CLASS" @click="replayTour">
                   <Map class="size-5 text-muted-foreground" />
                   {{ $t('shell.account.tour') }}
                 </button>
               </li>
               <li>
-                <Link :href="reportProblemHref" prefetch class="u-touch flex items-center gap-3 px-4 py-3 text-sm text-foreground" @click="close">
+                <Link :href="reportProblemHref" prefetch :class="ROW_CLASS" @click="close">
                   <Bug class="size-5 text-muted-foreground" />
                   {{ $t('shell.account.report_problem') }}
                 </Link>
@@ -181,7 +206,7 @@
                   :href="changelogHref"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="u-touch flex items-center gap-3 px-4 py-3 text-sm text-foreground"
+                  :class="ROW_CLASS"
                   @click="close"
                 >
                   <Sparkles class="size-5 text-muted-foreground" />
@@ -194,19 +219,19 @@
           <div class="py-2">
             <ul>
               <li>
-                <button type="button" class="u-touch flex w-full items-center gap-3 px-4 py-3 text-left text-sm" @click="startFm.open(); close();">
+                <button type="button" :class="ROW_CLASS" @click="startFm.open(); close();">
                   <Radio class="size-5 text-muted-foreground" />
                   {{ $t('shell.account.start_fm') }}
                 </button>
               </li>
               <li>
-                <button type="button" class="u-touch flex w-full items-center gap-3 px-4 py-3 text-left text-sm" @click="logout">
+                <button type="button" :class="ROW_CLASS" @click="logout">
                   <LogOut class="size-5 text-muted-foreground" />
                   {{ $t('auth.logout') }}
                 </button>
               </li>
               <li>
-                <button type="button" class="u-touch flex w-full items-center gap-3 px-4 py-3 text-left text-sm" @click="logoutMicrosoft">
+                <button type="button" :class="ROW_CLASS" @click="logoutMicrosoft">
                   <ISimpleIconsMicrosoft class="size-5 text-muted-foreground" />
                   {{ $t('auth.logout_microsoft') }}
                 </button>
@@ -214,20 +239,31 @@
             </ul>
           </div>
         </div>
-      </div>
+      </FocusScope>
     </Transition>
   </Teleport>
+
+  <Dialog v-model:open="accessibilityOpen">
+    <DialogContent class="w-80 gap-0 p-0" data-slot="mobile-accessibility-dialog">
+      <DialogTitle class="sr-only">
+        {{ $t('accessibility.menu_title') }}
+      </DialogTitle>
+      <AccessibilitySettings />
+    </DialogContent>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3';
-import { onKeyStroke, useDark, useScrollLock } from '@vueuse/core';
-import { loadLanguageAsync, trans as $t } from 'laravel-vue-i18n';
+import { Link, usePage } from '@inertiajs/vue3';
+import { onKeyStroke, useScrollLock } from '@vueuse/core';
+import { trans as $t } from 'laravel-vue-i18n';
 import {
+  ArrowRight,
   Bell,
   BookOpen,
   Bug,
   Languages,
+  LayoutGrid,
   LogOut,
   Map,
   Moon,
@@ -238,10 +274,13 @@ import {
   UserRound,
   X,
 } from '@lucide/vue';
+import { FocusScope } from 'reka-ui';
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { Badge } from '@/Components/ui/badge';
+import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
 import { Button } from '@/Components/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/Components/ui/dialog';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import {
   activeSectionChild,
@@ -253,6 +292,7 @@ import {
 } from '@/Composables/useAdminNavigation';
 import { useDocsUpdateIndicator } from '@/Composables/useDocsUpdateIndicator';
 import { useLogout } from '@/Composables/useLogout';
+import { useShellAccountActions } from '@/Composables/useShellAccountActions';
 import { useStartFm } from '@/Composables/useStartFm';
 import { useTour } from '@/Composables/useTourProvider';
 import { SeasonSettingsButton, useSeason } from '@/Features/Admin/Seasons';
@@ -261,6 +301,7 @@ import { ariaCurrent } from '@/Utils/ariaCurrent';
 import TaskCountBadge from './TaskCountBadge.vue';
 
 import type { PageProps } from '@/Types/index';
+import IFluentAccessibility24Regular from '~icons/fluent/accessibility-24-regular';
 import ISimpleIconsMicrosoft from '~icons/simple-icons/microsoft';
 
 const props = defineProps<{
@@ -275,35 +316,30 @@ const expandedWorkspaceKey = ref<string | null>(props.activeWorkspace?.key ?? nu
 const page = usePage<PageProps>();
 const user = computed(() => page.props.auth?.user);
 
+const ROW_CLASS = [
+  'u-touch flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-foreground transition-colors hover:bg-foreground/[0.05]',
+  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+].join(' ');
+
+const onAllSections = computed(() => {
+  void page.url;
+  try {
+    return Boolean(route().current('administration'));
+  }
+  catch {
+    return false;
+  }
+});
+
 const closeRef = ref<{ $el: HTMLElement } | null>(null);
 const scrollLock = useScrollLock(typeof document === 'undefined' ? null : document.body);
 
 const { logout, logoutMicrosoft } = useLogout();
 const startFm = useStartFm();
-const isDark = useDark();
+const { isDark, otherLanguage, reportProblemHref, toggleDarkMode, changeLocale } = useShellAccountActions();
 const { season } = useSeason();
 
 const { docsBase, changelogHref } = useDocsUpdateIndicator();
-const reportProblemHref = computed(() => {
-  const context = typeof window === 'undefined'
-    ? {}
-    : {
-        url: window.location.href,
-        viewport: `${window.innerWidth}×${window.innerHeight}`,
-        browser: navigator.userAgent,
-      };
-
-  return `${route('mySupportRequests.create')}?context=${encodeURIComponent(JSON.stringify(context))}`;
-});
-
-function toggleDarkMode(): void {
-  isDark.value = !isDark.value;
-}
-
-function changeLocale(): void {
-  const locale = page.props.app?.locale === 'en' ? 'lt' : 'en';
-  router.reload({ data: { lang: locale }, onSuccess: () => loadLanguageAsync(locale) });
-}
 
 const isCurrent = (workspace: AdminWorkspace, section: AdminSection) =>
   section.key === props.activeSection?.key && workspace.key === props.activeWorkspace?.key;
@@ -318,10 +354,24 @@ const close = () => {
 
 const { hasTour, startTour } = useTour();
 
+const accessibilityOpen = ref(false);
+
+function openAccessibility(): void {
+  close();
+  nextTick(() => {
+    accessibilityOpen.value = true;
+  });
+}
+
 // The panel covers the page, so it has to be gone before driver.js measures what it highlights.
 function replayTour(): void {
   close();
   nextTick(startTour);
+}
+
+function focusClose(event: Event): void {
+  event.preventDefault();
+  closeRef.value?.$el?.focus();
 }
 
 watch(open, (isOpen) => {
@@ -329,7 +379,6 @@ watch(open, (isOpen) => {
 
   if (isOpen) {
     expandedWorkspaceKey.value = props.activeWorkspace?.key ?? null;
-    nextTick(() => closeRef.value?.$el?.focus());
   }
 });
 

@@ -173,6 +173,18 @@ test('an institution’s old alias redirects to its current address in the visit
     $this->get($institution->publicUrl($locale))->assertOk();
 })->with(['lt', 'en']);
 
+test('an old alias opened from another unit’s menu leaves for the new address with a full page load', function (): void {
+    $institution = Institution::factory()->for(Tenant::main())->create(['alias' => 'senas-adresas', 'is_active' => true]);
+    $institution->update(['alias' => 'naujas-adresas']);
+
+    $url = LocalizedRouteSlugs::route('contacts.alias', ['subdomain' => 'mif', 'institution' => 'senas-adresas'], 'lt');
+
+    // A 301 to another subdomain is blocked by the browser when the visit is a fetch.
+    $this->withHeaders(['X-Inertia' => 'true'])->get($url)
+        ->assertConflict()
+        ->assertHeader('X-Inertia-Location', $institution->publicUrl('lt'));
+});
+
 test('an alias no institution ever held alone is not found', function (): void {
     $url = LocalizedRouteSlugs::route('contacts.alias', ['subdomain' => 'www', 'institution' => 'padalinio-studentu-atstovai-8'], 'lt');
 

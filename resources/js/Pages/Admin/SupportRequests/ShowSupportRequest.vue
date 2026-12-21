@@ -50,15 +50,15 @@
       </div>
     </template>
     <template #evidence>
-      <div class="grid max-w-4xl gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-        <a v-for="file in supportRequest.media ?? []" :key="file.id" :href="file.original_url" target="_blank" rel="noopener noreferrer" class="bg-card p-3 hover:bg-accent">
+      <RuledGrid v-if="supportRequest.media?.length" :columns="{ base: 1, sm: 2, lg: 3 }" top-rule="cells" class="max-w-4xl">
+        <a v-for="file in supportRequest.media" :key="file.id" :href="file.original_url" target="_blank" rel="noopener noreferrer" class="bg-card p-3 hover:bg-accent">
           <img :src="file.thumb_url || file.original_url" :alt="file.name" class="mb-3 h-32 w-full object-cover">
           <p class="truncate text-sm font-medium">{{ file.file_name }}</p>
         </a>
-        <p v-if="!supportRequest.media?.length" class="col-span-full bg-card p-6 text-sm text-muted-foreground">
-          {{ $t('Prisegtų failų nėra.') }}
-        </p>
-      </div>
+      </RuledGrid>
+      <p v-else class="max-w-4xl border border-border bg-card p-6 text-sm text-muted-foreground">
+        {{ $t('Prisegtų failų nėra.') }}
+      </p>
     </template>
     <template #discussion>
       <DiscussionPanel commentable-type="supportRequest" :commentable-id="supportRequest.id" :show-title="false" :mentionables-key />
@@ -82,6 +82,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Edit, Trash2, UserPlus } from '@lucide/vue';
 
+import { RuledGrid } from '@/Components/Brand';
 import DiscussionPanel from '@/Components/Discussions/DiscussionPanel.vue';
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, RecordStatusMenu, SheetForm, type RecordNextAction } from '@/Components/Patterns';

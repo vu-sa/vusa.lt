@@ -8,7 +8,7 @@ import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 import MobileContextBar from '../MobileContextBar.vue';
 
-import { atstovavimas, kelias, learning, pradzia } from './fixtures';
+import { atstovavimas, kelias, learning } from './fixtures';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 
@@ -22,7 +22,6 @@ const mountBar = (props: Record<string, unknown> = {}) => {
   const wrapper = mount(MobileContextBar, {
     props: { activeWorkspace: atstovavimas, activeSection: atstovavimas.sections[1], ...props },
     attachTo: document.body,
-    global: { stubs: { TaskCountBadge: true } },
   });
   mounted.push(wrapper);
   return wrapper;
@@ -128,14 +127,5 @@ describe('MobileContextBar', () => {
     await wrapper.get('[data-tour="section-switcher"]').trigger('click');
 
     expect(wrapper.emitted('menu')).toHaveLength(1);
-  });
-
-  it('shows Pradžia\'s task badge beside Užduotys', async () => {
-    const wrapper = mountBar({ activeWorkspace: pradzia, activeSection: pradzia.sections[0] });
-
-    await wrapper.get('[data-tour="section-switcher"]').trigger('click');
-    await flushPromises();
-
-    expect(switcher()!.querySelectorAll('task-count-badge-stub')).toHaveLength(1);
   });
 });

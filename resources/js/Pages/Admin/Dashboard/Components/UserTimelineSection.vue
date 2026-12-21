@@ -4,7 +4,6 @@
       :class="active && 'h-full'"
       :title="$t('visak.overview.timeline.title')"
       :icon="CalendarRange"
-      variant="home"
       data-tour="timeline-section"
     >
       <template #actions>

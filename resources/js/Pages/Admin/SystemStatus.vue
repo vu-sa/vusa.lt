@@ -8,7 +8,7 @@
     </template>
 
     <template v-if="status">
-      <section class="grid gap-px border border-border bg-border sm:grid-cols-2 xl:grid-cols-3">
+      <RuledGrid :columns="{ base: 1, sm: 2, xl: 3 }" top-rule="cells">
         <article v-for="check in checks" :key="check.key" class="bg-card p-5">
           <div class="flex items-start justify-between gap-3">
             <div>
@@ -32,7 +32,7 @@
             </div>
           </dl>
         </article>
-      </section>
+      </RuledGrid>
       <p class="text-xs text-muted-foreground">
         {{ $t('Paskutinis atnaujinimas') }}: {{ formattedUpdatedAt }}
       </p>
@@ -164,6 +164,7 @@ import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { CircleCheck, CircleDashed, CircleX, Clock, LoaderCircle, Play, RefreshCw, TriangleAlert } from '@lucide/vue';
 
+import { RuledGrid } from '@/Components/Brand';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import { ConfirmDialog, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';

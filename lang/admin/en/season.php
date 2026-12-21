@@ -211,6 +211,14 @@ return [
         'city_kaunas' => 'Kaunas',
         'city_siauliai' => 'Šiauliai',
     ],
+    'picture' => [
+        'take' => 'Picture for the email',
+        'title' => 'Picture of the tree',
+        'description' => 'The Christmas greeting email will show this picture. Your current theme decides whether the tree is shown by day or at night.',
+        'preview' => 'The tree as the email will show it',
+        'save' => 'Save',
+        'saved' => 'Picture saved',
+    ],
     'settings' => [
         'enabled' => 'Enabled',
         'starts_on' => 'Starts (MM-DD)',

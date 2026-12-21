@@ -44,8 +44,7 @@ Pranešimai gali pasiekti tave trimis kanalais:
 3. **Pranešimai į įrenginį („push“)**: siunčiami tiesiai į tavo naršyklę ar telefoną, jei įrenginyje
    suteikei leidimą.
 
-Laiškai pasirašomi **Mano VU SA** vardu; kiekvieno laiško apačioje yra nuoroda į pranešimų
-nustatymus.
+Kiekvieno laiško apačioje yra nuorodos į pranešimų nustatymus ir **Mano VU SA**.
 
 ## Skubumo lygiai ir numatytosios parinktys {#skubumas}
 
@@ -114,6 +113,7 @@ Komentarų laiškuose, suvestinėse ir įrenginio pranešimuose pateikiama trump
 - **Tavo pranešimų nustatymai**: pasiekiami profilio meniu viršuje dešinėje pasirinkus
   **Pranešimų nustatymai** (`/mano/profile/notifications`). Čia galima keisti kiekvienos skilties el. pašto ir
   pranešimų į įrenginį parinktis, suvestinės dažnumą bei valdyti susietus įrenginius.
+  Skiltys išskleidžiamos paspaudus jų pavadinimą, o suskleistoje skiltyje trumpai parašyta, kas joje pasirinkta.
   Sekretoriaus pranešimų apie posėdžius parinktys rodomos pagal institucijoje šiandien taikomą kadenciją.
   Siunčiant pranešimus apie posėdį sekretorius parenkamas pagal posėdžio datą.
 

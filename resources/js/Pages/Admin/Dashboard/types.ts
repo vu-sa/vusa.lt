@@ -1,5 +1,6 @@
 import type { InstitutionStatusSummaryData } from '@/Features/Admin/VisakStatistics/types';
 import type { RepresentativeActivityCategory } from '@/Components/Graphs/types';
+import type { InstitutionScope } from '@/Types/enums';
 
 export type { RepresentativeActivityCategory } from '@/Components/Graphs/types';
 
@@ -56,6 +57,7 @@ export interface AtstovavimasInstitution {
   /** Latest edit to a meeting, agenda item, vote or check-in (ISO) */
   last_activity_at?: string | null;
   has_public_meetings?: boolean;
+  governance_scope?: `${InstitutionScope}`;
   /** One of VU SA's own bodies rather than one it delegates representatives into. */
   is_internal?: boolean;
   /** Reached through a secretary nomination, not a duty — the user is not a member. */

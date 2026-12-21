@@ -109,6 +109,14 @@ describe('ShowSeasonTree', () => {
     vi.useRealTimers();
   });
 
+  it('offers the email picture only to a moderator of an open tree', () => {
+    const offered = (props: Record<string, unknown>) => mountPage(props).find('[data-slot="tree-picture-button"]').exists();
+
+    expect(offered({ canModerate: true })).toBe(true);
+    expect(offered({ canModerate: true, locked: true })).toBe(false);
+    expect(offered({ canModerate: false })).toBe(false);
+  });
+
   it('stands outside the admin shell', () => {
     expect('layout' in ShowSeasonTree).toBe(true);
     expect((ShowSeasonTree as { layout?: unknown }).layout).toBeUndefined();

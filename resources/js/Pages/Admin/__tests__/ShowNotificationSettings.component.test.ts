@@ -85,6 +85,23 @@ describe('ShowNotificationSettings', () => {
       .toEqual(['task_assigned', 'task_reminder', 'member_registration']);
   });
 
+  it('opens only the first section and sums up the closed ones', async () => {
+    const wrapper = mountPage();
+    const sections = wrapper.findAll('[data-slot="notification-section"]');
+    const first = sections[0]!;
+    const second = sections[1]!;
+    const trigger = second.get('[data-slot="form-panel-trigger"]');
+
+    expect(first.get('[data-slot="form-panel-trigger"]').attributes('aria-expanded')).toBe('true');
+    expect(trigger.attributes('aria-expanded')).toBe('false');
+    expect(second.get('[data-slot="form-panel-summary"]').text()).toContain('summary_immediate');
+
+    await trigger.trigger('click');
+
+    expect(trigger.attributes('aria-expanded')).toBe('true');
+    expect(first.get('[data-slot="form-panel-trigger"]').attributes('aria-expanded')).toBe('true');
+  });
+
   it('sets every editable type of a section from the section menu', async () => {
     const wrapper = mountPage();
 

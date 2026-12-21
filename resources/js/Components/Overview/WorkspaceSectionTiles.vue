@@ -2,9 +2,6 @@
   <OverviewSection
     v-if="tiles.length > 0"
     :title="$t('shell.chrome.sections')"
-    :variant
-    :icon="variant === 'home' ? LayoutGrid : undefined"
-    content-ruled
   >
     <NavigationTiles :items="tiles" :columns :data-workspace="workspaceKey" />
   </OverviewSection>
@@ -12,7 +9,6 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { LayoutGrid } from '@lucide/vue';
 import { computed } from 'vue';
 
 import { NavigationTiles, OverviewSection } from '@/Components/Patterns';
@@ -21,12 +17,9 @@ import { sectionTile } from '@/Constants/adminSections';
 
 const props = withDefaults(defineProps<{
   workspaceKey: string;
-  /** `home` matches pages whose other sections use the home heading. */
-  variant?: 'default' | 'home';
   /** Fewer when the tiles sit in a side column. */
   columns?: 2 | 3 | 4;
 }>(), {
-  variant: undefined,
   columns: 4,
 });
 

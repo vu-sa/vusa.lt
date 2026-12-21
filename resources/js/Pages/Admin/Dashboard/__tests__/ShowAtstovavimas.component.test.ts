@@ -90,7 +90,7 @@ const stubs = {
   ...commonStubs,
   InstitutionsNeedingAttention: {
     name: 'InstitutionsNeedingAttention',
-    props: ['institutions', 'limit', 'href', 'hrefLabel', 'emptyText'],
+    props: ['institutions', 'limit', 'href', 'hrefLabel', 'count', 'emptyText'],
     template: '<div data-testid="attention" />',
   },
   UpcomingMeetingsList: marker('upcoming'),
@@ -217,7 +217,8 @@ describe('layout', () => {
     const list = wrapper.findComponent({ name: 'InstitutionsNeedingAttention' });
     expect(list.props('limit')).toBe(3);
     expect(list.props('href')).toBe('/mano/institutions.index?mine=1');
-    expect(list.props('hrefLabel')).toBe('Visos institucijos (:count)');
+    expect(list.props('hrefLabel')).toBe('Visos institucijos');
+    expect(list.props('count')).toBe(4);
     expect((list.props('institutions') as { id: string; status: string | null }[]).map(row => [row.id, row.status])).toEqual([
       ['overdue', 'overdue'],
       ['approaching', 'approaching'],

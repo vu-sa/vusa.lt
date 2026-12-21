@@ -969,6 +969,7 @@ describe('internal bodies', function (): void {
         )->keyBy('id');
 
         expect($rows->get((string) $this->internalInstitution->id)['is_internal'])->toBeTrue()
+            ->and($rows->get((string) $this->internalInstitution->id)['governance_scope'])->toBe('vusa')
             ->and($rows->get((string) $this->institution->id)['is_internal'])->toBeFalse();
     });
 });

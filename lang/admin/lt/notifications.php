@@ -190,7 +190,6 @@ return [
     'mail' => [
         'why_received' => 'Gavai šį laišką, nes pranešimų nustatymuose įjungta „:category“ laiškų parinktis.',
         'settings_link' => 'Keisti pranešimų nustatymus',
-        'sign_off' => 'Mano VU SA',
     ],
 
     // Context rows (label/value pairs shown under a notification)
@@ -312,6 +311,10 @@ return [
             'label' => 'Pagalbos užklausos būsena',
             'description' => 'Kai pasikeičia tavo pateiktos ar su tavimi susijusios pagalbos užklausos būsena.',
         ],
+        'season_greeting' => [
+            'label' => 'Kalėdinis sveikinimas',
+            'description' => 'Kartą per metus, prieš Kalėdas: sveikinimas su bendros eglutės nuotrauka ir kvietimu ją aplankyti.',
+        ],
     ],
 
     // Preferences UI
@@ -325,6 +328,10 @@ return [
         'email_digest' => 'Suvestinėje',
         'email_off' => 'Be laiško',
         'email_locked' => 'Siunčiama pareigybės el. paštu',
+        'summary_immediate' => ':count iškart',
+        'summary_digest' => ':count suvestinėje',
+        'summary_off' => ':count be laiško',
+        'summary_push' => ':count su push',
         'section_all' => 'Visiems',
         'push_no_devices' => 'Neturi prijungtų įrenginių, todėl push pranešimai neateis. Įjunk juos šoninėje skiltyje.',
         'emails_title' => 'El. laiškai',

@@ -42,6 +42,8 @@ enum NotificationType: string
     case SupportRequestInvolved = 'support_request_involved';
     case SupportRequestStatusChanged = 'support_request_status_changed';
 
+    case SeasonGreeting = 'season_greeting';
+
     case Welcome = 'welcome';
     case TestPush = 'test_push';
 
@@ -57,7 +59,7 @@ enum NotificationType: string
             self::DutyExpiring, self::AccessChanged => NotificationCategory::Duty,
             self::MemberRegistration, self::StudentRepRegistration => NotificationCategory::Registration,
             self::SupportRequestCreated, self::SupportRequestAssigned, self::SupportRequestInvolved,
-            self::SupportRequestStatusChanged, self::Welcome, self::TestPush => NotificationCategory::System,
+            self::SupportRequestStatusChanged, self::SeasonGreeting, self::Welcome, self::TestPush => NotificationCategory::System,
         };
     }
 
@@ -86,6 +88,11 @@ enum NotificationType: string
 
     public function defaultEmail(): EmailDelivery
     {
+        // A greeting asks nothing urgent, but in a digest it would lose its picture.
+        if ($this === self::SeasonGreeting) {
+            return EmailDelivery::Immediate;
+        }
+
         return match ($this->urgency()) {
             NotificationUrgency::Act => EmailDelivery::Immediate,
             NotificationUrgency::Know => EmailDelivery::Digest,
