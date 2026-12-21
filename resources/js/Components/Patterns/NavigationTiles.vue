@@ -1,8 +1,7 @@
 <template>
-  <!-- The cells' outer rules tuck under the panel's border (-m-px), so only the inner rules show. -->
-  <div :class="PANEL_CLASS" data-slot="navigation-tiles-frame">
-    <RuledGrid as="ul" :columns="{ base: 2, lg: columns }" top-rule="cells" class="-m-px" data-slot="navigation-tiles">
-      <li v-for="item in items" :key="item.key" class="flex">
+  <div class="overflow-hidden rounded-sm" data-slot="navigation-tiles-frame">
+    <RuledGrid as="ul" :columns="{ base: 2, lg: columns }" top-rule="cells" data-slot="navigation-tiles">
+      <li v-for="item in items" :key="item.key" :class="['flex', PANEL_GROUND_CLASS]">
         <Link
           :href="item.href"
           prefetch
@@ -42,7 +41,7 @@ import type { Component } from 'vue';
 
 import { RuledGrid } from '@/Components/Brand';
 
-import { PANEL_CLASS } from './panel';
+import { PANEL_GROUND_CLASS } from './panel';
 
 export interface NavigationTileItem {
   key: string;
