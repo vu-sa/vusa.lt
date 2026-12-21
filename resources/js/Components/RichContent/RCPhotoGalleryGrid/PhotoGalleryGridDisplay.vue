@@ -12,12 +12,13 @@
         <div
           v-for="(column, columnIndex) in columns"
           :key="columnIndex"
-          :class="['space-y-2 md:space-y-4', columnIndex % 2 === 1 ? 'mt-4 md:mt-8' : '']"
+          :class="['max-md:contents md:space-y-4', columnIndex % 2 === 1 ? 'md:mt-8' : '']"
         >
           <div
             v-for="entry in column"
             :key="entry.index"
-            class="relative group cursor-pointer"
+            :class="['relative group cursor-pointer', isOddLast(entry.index) && 'max-md:col-span-2']"
+            :style="{ order: entry.index }"
             role="button"
             tabindex="0"
             @click="openLightbox(entry.index)"
@@ -236,6 +237,9 @@ const columns = computed(() => {
 
   return cols;
 });
+
+// On phones the columns dissolve into one two-up grid, so an odd last photo takes the whole row.
+const isOddLast = (index: number) => element.json_content.length % 2 === 1 && index === element.json_content.length - 1;
 
 // Lightbox functions
 const openLightbox = (index: number) => {

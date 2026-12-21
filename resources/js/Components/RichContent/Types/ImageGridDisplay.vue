@@ -1,16 +1,16 @@
 <template>
   <div class="relative space-y-4">
     <RCAddPlaceholder v-if="editable && !element.json_content.length" :label="$t('rich-content.add_image')" @click="addEmptyImage" />
-    <div v-else class="grid grid-cols-6 gap-4">
+    <div v-else class="grid grid-cols-6 gap-3 sm:gap-4">
       <div v-for="(image, index) in element.json_content" :key="index"
         :class="[
-          getClassesForImage(image.colspan),
+          tileClass(image.colspan, index),
           editable && !image.image && 'min-h-32',
         ]"
         class="relative overflow-hidden">
         <MediaImage
           :src="image.image"
-          sizes="(min-width: 1024px) 50vw, 100vw"
+          :sizes="`(min-width: 640px) 50vw, ${spansOnPhone[index] === 'half' ? 50 : 100}vw`"
           class="!size-full rounded-md object-cover"
           :alt="image.alt || image.title || `Image ${index + 1}`"
           :title="image.title || image.alt || `Image ${index + 1}`"
@@ -78,6 +78,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import MediaImage from '@/Components/Brand/MediaImage.vue';
 import type { ImageGrid } from '@/Types/contentParts';
 
+import { phoneSpans } from '../imageGridLayout';
 import { ACTIVE_HOTSPOT_KEY } from '../Editor/Fullscreen/useActiveHotspot';
 
 // Lazy-loaded: only ever mounted while `editable` — a static import would bundle the
@@ -115,12 +116,19 @@ function openLightbox(index: number): void {
   lightboxVisible.value = true;
 }
 
-const getClassesForImage = (colspan: string): string => {
-  if (colspan === 'col-span-full') {
-    return `h-48 md:h-60 ${colspan}`;
-  }
-  return `md:h-40 ${colspan}`;
+// Literal classes, so Tailwind's scanner sees every candidate.
+const DESKTOP_CLASS: Record<ImageGrid['json_content'][number]['colspan'], string> = {
+  'col-span-2': 'sm:col-span-2 sm:h-40',
+  'col-span-3': 'sm:col-span-3 sm:h-40',
+  'col-span-4': 'sm:col-span-4 sm:h-40',
+  'col-span-full': 'sm:col-span-6 sm:h-60',
 };
+
+const spansOnPhone = computed(() => phoneSpans(props.element.json_content.map(image => image.colspan)));
+
+function tileClass(colspan: ImageGrid['json_content'][number]['colspan'], index: number): string[] {
+  return ['aspect-3/2 sm:aspect-auto', spansOnPhone.value[index] === 'half' ? 'col-span-3' : 'col-span-6', DESKTOP_CLASS[colspan]];
+}
 
 function updateImage(index: number, patch: Partial<ImageGrid['json_content'][number]>): void {
   const json_content = [...props.element.json_content];
