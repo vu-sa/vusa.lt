@@ -94,7 +94,7 @@ lentose sniegas ir žaisliukai nerodomi.
 ### Bendra eglutė {#eglute}
 
 Eglutėje (`/mano/eglute`) kiekvienas prisijungęs narys iki gruodžio 25 d. gali pakabinti vieną
-žaisliuką su sveikinimu, jį perkabinti ir dovanoti širdeles kitiems (savo žaisliukui – negalima).
+žaisliuką su sveikinimu, jį perkabinti ir palikti širdeles kitiems (savo žaisliukui – negalima).
 Pažymėjus **Apsimesti vėžliuku**, kiti mato vėžliuką vietoj tavo vardo, kol neši žaisliuką;
 pakabintas žaisliukas visada rodo tavo vardą. Superadministratoriai gali paslėpti netinkamą
 sveikinimą (jį mato tik autorius ir superadministratoriai). Po gruodžio 25 d. eglutė uždaroma

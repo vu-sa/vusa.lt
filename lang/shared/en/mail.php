@@ -2,8 +2,7 @@
 
 return [
     'greeting_generic' => 'Hello!',
-    'platform_description' => 'Mano VU SA is the internal platform for student representation.',
-    'open_platform' => 'Open Mano VU SA',
+    'platform_description' => 'internal VU SR platform',
     'public_description' => "VU SR – Vilnius University Students' Representation.",
     'open_public_site' => 'Open vusa.lt',
     'greeting' => 'Hello, :name!',

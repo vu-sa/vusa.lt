@@ -138,6 +138,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::middleware('throttle:seasonTree')->group(function (): void {
             Route::put('season-tree/{year}/ornament', [SeasonTreeApiController::class, 'save'])->whereNumber('year')->name('seasonTree.ornament.save');
             Route::patch('season-tree/{year}/ornament/greeting', [SeasonTreeApiController::class, 'greeting'])->whereNumber('year')->name('seasonTree.ornament.greeting');
+            Route::post('season-tree/{year}/picture', [SeasonTreeApiController::class, 'picture'])->whereNumber('year')->name('seasonTree.picture.save');
             Route::post('season-tree/ornaments/{treeOrnament}/hide-greeting', [SeasonTreeApiController::class, 'hideGreeting'])->name('seasonTree.ornaments.hideGreeting');
         });
         Route::middleware('throttle:seasonTreeInteractive')->group(function (): void {

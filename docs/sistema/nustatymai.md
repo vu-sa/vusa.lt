@@ -5,6 +5,8 @@ last_reviewed: 2026-11-26
 tests:
   - tests/Feature/Season/SeasonTest.php
   - tests/Feature/Season/SeasonCountdownTest.php
+  - tests/Feature/Season/SendSeasonGreetingTest.php
+  - tests/Feature/Season/SeasonTreePictureTest.php
   - tests/Feature/Admin/Core/SeasonSettingsTest.php
   - tests/Feature/Admin/Settings/FormSettingsTest.php
   - tests/Feature/Admin/Settings/SystemPurposesSettingsTest.php
@@ -168,6 +170,30 @@ Puslapių pasirinkimo laukas ne superadministratoriams rodo tik jų pačių pada
 Sezono nustatymuose galima įjungti žiemos papuošimus ir pasirinkti sezono pradžią, eglutės uždarymo bei sezono pabaigos datas. Taip pat nustatomas laikas papuošimui pataisyti ir pertrauka prieš jį perkabinant. Pradžioje savaitę iki sezono pradžios rodomas atgalinis skaičiavimas.
 
 Jei pasirinkta vasario 29 d., nekeliamaisiais metais naudojama vasario 28 d.
+
+#### Kalėdinis sveikinimas {#kaledinis-sveikinimas}
+
+<ChangelogNote date="2026-12-19" title="Kalėdinis sveikinimas su eglute">
+
+Studentų atstovams ir visiems koordinatoriams galima išsiųsti sveikinimą su eglutės paveikslėliu.
+
+</ChangelogNote>
+
+Sveikinimas siunčiamas rankiniu būdu, kol eglutė dar neuždaryta. Jį gauna visi, kas šiuo metu eina
+studentų atstovo ar koordinatoriaus pareigas. Koordinatoriais laikomi visi, kurių pareigybės tipas yra
+„Koordinatorius (-ė)“ arba jo potipis, todėl sveikinimą gauna ir padalinių bei iniciatyvų vadovai ir
+administratoriai. Kas nutildė pranešimus arba atsisakė šio laiško, sveikinimą mato tik varpelyje.
+
+Laiške be autorių vardų cituojami trys daugiausia širdelių surinkę eglutės sveikinimai ir parašoma, kiek dar jų yra. Superadministratoriaus
+paslėpti sveikinimai į laišką nepatenka.
+
+1. Superadministratorius kompiuteryje atveria `/mano/eglute`, spaudžia **Paveikslėlis laiškui**, peržiūri
+   paveikslėlį ir spaudžia **Išsaugoti**. Paveikslėlis tinka vieną parą.
+2. Serverio administratorius išsiunčia bandomąjį laišką sau: `php artisan season:send-greeting --to=vardas@vusa.lt`
+   (nurodomas paskyros el. paštas).
+3. Su `--dry-run` parodoma, kiek žmonių gaus laišką ir kurie sveikinimai bus cituojami, bet niekas nesiunčiama.
+4. `php artisan season:send-greeting` parodo tą pačią suvestinę ir, patvirtinus, išsiunčia sveikinimą.
+   Paleidus dar kartą, jis pasiekia tik tuos, kurie jo dar negavo.
 
 ## Veiksmai
 

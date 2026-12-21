@@ -11,6 +11,8 @@ use App\Enums\SupportRequestVisibility;
 use App\Mail;
 use App\Models;
 use App\Notifications;
+use App\Services\SeasonTreePicture;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -104,6 +106,12 @@ class MailPreviewSamples
             NotificationType::SupportRequestAssigned->value => fn () => new Notifications\SupportRequestAssignedNotification($support(), $user()),
             NotificationType::SupportRequestInvolved->value => fn () => new Notifications\SupportRequestInvolvedNotification($support(), $user()),
             NotificationType::SupportRequestStatusChanged->value => fn () => new Notifications\SupportRequestStatusChangedNotification($support(), SupportRequestStatus::New, SupportRequestStatus::InProgress, $user()),
+            NotificationType::SeasonGreeting->value => fn () => new Notifications\SeasonGreetingNotification(
+                2026, CarbonImmutable::parse('2026-12-24'), app(SeasonTreePicture::class)->latest(now()->year)['url'] ?? null, false, [
+                    $this->text('Jaukių švenčių ir lengvos sesijos!', 'Cosy holidays and an easy exam session!'),
+                    $this->text('Šilumos, ramybės ir daug mandarinų.', 'Warmth, peace and plenty of mandarins.'),
+                ], 24,
+            ),
             NotificationType::Welcome->value => fn () => new Notifications\WelcomeNotification,
         ];
     }
