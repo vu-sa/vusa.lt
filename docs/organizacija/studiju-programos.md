@@ -102,7 +102,7 @@ Sąrašą užtenka atnaujinti kartą per metus, pasibaigus priėmimui. Naudojami
 - **Studijų programų registras** (CSV) – iš jo sužinomi oficialūs pavadinimai, pakopa ir išregistruotos programos.
 
 1. Studijų programų sąrašo viršuje spausk **Atnaujinti sąrašą**.
-2. Atsisiųsk ir įkelk abu šaltinius; nuorodos į juos yra puslapyje. Registro failas kartais atsidaro tik po kelių minučių.
+2. Atsisiųsk ir įkelk abu šaltinius; patikrintų failų nuorodos yra puslapyje. Jei jau paskelbti naujesni, juos rasi ten pat nurodytuose vu.lt puslapiuose. Registro failas kartais atsidaro tik po kelių minučių.
 3. Spausk **Palyginti**. Kol nepatvirtinsi, niekas nepasikeis.
 4. Skiltyje **Reikia tavo sprendimo** nurodyk, kuri tai oficiali programa, arba pasirink jos nebesiūlyti ar palikti kaip yra. Ko nenuspręsi, tas nepasikeis.
 5. Peržiūrėk kitas skiltis ir nuimk varnelę nuo pakeitimų, kurių nereikia.
