@@ -19,7 +19,7 @@
         <div
           v-if="hasContent"
           :class="[
-            'group relative w-full overflow-hidden border border-border bg-secondary/30',
+            'group @container/preview relative w-full overflow-hidden border border-border bg-secondary/30',
             previewAspect === '4/3'
               ? (fullWidth ? 'aspect-[4/3] w-full' : 'aspect-[4/3] max-w-sm')
               : (fullWidth ? 'aspect-video w-full' : 'aspect-video max-w-xs'),
@@ -75,8 +75,8 @@
               class="border border-border bg-background/90 text-foreground backdrop-blur"
               @click="openCropper(localFiles[0] as UploadFile)"
             >
-              <Crop class="mr-1.5 size-4" />
-              {{ $t("Apkirpti") }}
+              <Crop class="size-4" />
+              <span class="sr-only @[18rem]/preview:not-sr-only">{{ $t("Apkirpti") }}</span>
             </Button>
 
             <!-- Replace button -->
@@ -88,8 +88,8 @@
               class="border border-border bg-background/90 text-foreground backdrop-blur"
               @click="openFileDialog"
             >
-              <RefreshCw class="mr-1.5 size-4" />
-              {{ $t("Pakeisti") }}
+              <RefreshCw class="size-4" />
+              <span class="sr-only @[18rem]/preview:not-sr-only">{{ $t("Pakeisti") }}</span>
             </Button>
 
             <!-- Delete button -->
@@ -102,6 +102,7 @@
               @click="removeFile(localFiles[0] as UploadFile)"
             >
               <Trash2 class="size-4" />
+              <span class="sr-only">{{ $t("Ištrinti") }}</span>
             </Button>
           </div>
 
@@ -122,7 +123,7 @@
           :disabled="isBusy || localFiles[0]?.status === 'error'"
           variant="outline"
           size="sm"
-          class="mt-2"
+          class="mt-2 h-auto min-h-8 max-w-full flex-wrap whitespace-normal"
           @click="showFocalPointModal = true"
         >
           <Crosshair class="mr-1.5 size-4" />
@@ -199,7 +200,8 @@
               :disabled="isBusy"
               variant="secondary"
               size="icon-xs"
-              class="absolute left-1 top-1 opacity-0 shadow-xs transition-opacity group-hover:opacity-100"
+              class="absolute left-1 top-1 opacity-0 shadow-xs transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              :aria-label="$t('Apkirpti')"
               @click="openCropper(f)"
             >
               <Crop class="size-3" />
@@ -211,7 +213,8 @@
               :disabled="isBusy"
               variant="destructive"
               size="icon-xs"
-              class="absolute right-1 top-1 opacity-0 shadow-xs transition-opacity group-hover:opacity-100"
+              class="absolute right-1 top-1 opacity-0 shadow-xs transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              :aria-label="$t('Ištrinti')"
               @click="handleRemove(f)"
             >
               <X class="size-3" />

@@ -217,8 +217,12 @@ class InstitutionController extends AdminController
 
         return Inertia::render('Admin/People/EditInstitution', [
             'deactivation' => app(InstitutionDeactivationService::class)->summary($institution),
-            'duties' => $institution->duties()->orderBy('order')->get(['id', 'name', 'order'])
-                ->map(fn (Duty $duty): array => ['id' => $duty->id, 'name' => $duty->name]),
+            'duties' => $institution->duties()->orderBy('order')->get(['id', 'name', 'order', 'institution_id'])
+                ->map(fn (Duty $duty): array => [
+                    'id' => $duty->id,
+                    'name' => $duty->name,
+                    'can_view' => $request->user()->can('view', $duty->setRelation('institution', $institution)),
+                ]),
             'institution' => [
                 ...$institution->toFullArray(),
                 'image_media' => $institution->imageData('image'),

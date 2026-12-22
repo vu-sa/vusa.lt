@@ -180,13 +180,6 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
         startsGroup: boolean;
         children?: Array<{ key: string; label: string; routeName: string }>;
       }>;
-      /** Direct shortcuts shown inside the workspace picker (e.g. ViSAK → Padaliniai). */
-      quickSections?: Array<{
-        key: string;
-        label: string;
-        routeName: string;
-        routeParams: Record<string, unknown> | [];
-      }>;
       createActions: Array<{
         key: string;
         label: string;

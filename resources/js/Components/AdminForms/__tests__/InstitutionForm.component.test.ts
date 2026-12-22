@@ -218,17 +218,19 @@ describe('InstitutionForm.vue', () => {
   });
 
   it.each([
-    [7, 'Keisti tvarką', '+2'],
-    [1, 'Pareigybės', null],
-  ])('lists the duties with a link to the record (%i duties)', (count, label, rest) => {
-    wrapper = mountForm({ duties: Array.from({ length: count }, (_, index) => ({ id: `d${index}`, name: `Pareigybė ${index}` })) });
+    [7, 'Keisti tvarką', true],
+    [1, 'Pareigybės', false],
+  ])('lists the duties with a link to the record (%i duties)', (count, label, hasRest) => {
+    wrapper = mountForm({ duties: Array.from({ length: count }, (_, index) => ({ id: `d${index}`, name: `Pareigybė ${index}`, can_view: index > 0 })) });
 
     const panel = wrapper.get('[data-testid="institution-duties-panel"]');
     const link = panel.get('[data-slot="section-header-action"]');
     expect(panel.findAll('li')).toHaveLength(Math.min(count, 5));
     expect(link.text()).toBe(label);
     expect(link.attributes('target')).toBe('_blank');
-    expect(panel.text().includes('+2')).toBe(rest !== null);
+    expect(panel.find('[data-testid="institution-duties-rest"]').exists()).toBe(hasRest);
+    // The first duty may not be opened by this user, so it stays plain text.
+    expect(panel.findAll('li a')).toHaveLength(Math.min(count, 5) - 1);
   });
 
   it('leaves the duties panel out while creating', () => {

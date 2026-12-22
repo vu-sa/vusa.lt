@@ -182,9 +182,20 @@
             :href="route('institutions.show', { institution: institution.id, tab: 'duties', ...(canReorderDuties && { highlight: 'reorder' }) })"
           />
         </template>
-        <CollectionRowList v-if="duties.length" :items="duties.slice(0, DUTY_PREVIEW_LIMIT)" :item-key="duty => duty.id" :row-hover="() => false" class="border-0">
+        <CollectionRowList v-if="duties.length" :items="duties.slice(0, DUTY_PREVIEW_LIMIT)" :item-key="duty => duty.id" :row-hover="() => false" frame="flush">
           <template #default="{ item: duty }">
-            <p class="truncate px-4 py-2.5 text-sm text-foreground">
+            <!-- A new tab, so unsaved edits in this form survive. -->
+            <a
+              v-if="duty.can_view"
+              :href="route('duties.show', duty.id)"
+              target="_blank"
+              rel="noopener noreferrer"
+              :class="[ROW_LINK_CLASS, 'group text-sm text-foreground hover:bg-foreground/[0.05]']"
+            >
+              <span class="min-w-0 flex-1 self-center truncate">{{ duty.name }}</span>
+              <ExternalLink class="size-3.5 shrink-0 self-center text-muted-foreground opacity-60 group-hover:opacity-100" aria-hidden="true" />
+            </a>
+            <p v-else class="truncate px-4 py-2.5 text-sm text-foreground">
               {{ duty.name }}
             </p>
           </template>
@@ -192,9 +203,16 @@
         <p v-else class="px-4 py-3 text-sm text-muted-foreground">
           {{ $t('Nėra pareigybių') }}
         </p>
-        <p v-if="duties.length > DUTY_PREVIEW_LIMIT" class="border-t border-border/60 px-4 py-2.5 text-xs text-muted-foreground">
-          +{{ duties.length - DUTY_PREVIEW_LIMIT }}
-        </p>
+        <a
+          v-if="duties.length > DUTY_PREVIEW_LIMIT"
+          :href="route('institutions.show', { institution: institution.id, tab: 'duties' })"
+          target="_blank"
+          rel="noopener noreferrer"
+          :class="[ROW_LINK_CLASS, 'border-t border-border/60 text-xs text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground']"
+          data-testid="institution-duties-rest"
+        >
+          {{ $t('forms.helpers.more_duties', { count: String(duties.length - DUTY_PREVIEW_LIMIT) }) }}
+        </a>
       </FormPanel>
     </template>
 
@@ -285,6 +303,7 @@ import PublicUrlHistoryCard from '@/Components/AdminForms/PublicUrlHistoryCard.v
 import TenantSelectField from '@/Components/AdminForms/TenantSelectField.vue';
 import InstitutionScopeBadge from '@/Components/Institutions/InstitutionScopeBadge.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormDangerZone from '@/Components/Patterns/FormDangerZone.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
@@ -314,7 +333,7 @@ export interface InstitutionDeactivationSummary {
   effectiveEndDate: string;
 }
 
-export interface InstitutionDutyName { id: string; name: string }
+export interface InstitutionDutyName { id: string; name: string; can_view?: boolean }
 
 const props = defineProps<{
   institution: App.Entities.Institution;

@@ -57,7 +57,7 @@
         <span v-if="count !== undefined && count !== null" class="shrink-0 text-xs font-normal text-muted-foreground">
           ({{ count }})
         </span>
-        <div v-if="$slots.action" class="ml-auto">
+        <div v-if="$slots.action" class="ml-auto flex items-center">
           <slot name="action" />
         </div>
       </header>

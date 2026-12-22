@@ -16,11 +16,11 @@ return [
         ],
         'pradzia' => [
             'title' => 'Mano',
-            'description' => 'Tavo darbai, užduotys ir pranešimai',
+            'description' => 'Viskas, kas susiję su tavimi ir tavo veikla',
         ],
         'atstovavimas' => [
             'title' => 'ViSAK',
-            'description' => 'Posėdžiai, institucijos, darbotvarkės',
+            'description' => 'VU SA studentų atstovavimas vienoje vietoje',
         ],
         'rezervacijos' => [
             'title' => 'Rezervacijos',

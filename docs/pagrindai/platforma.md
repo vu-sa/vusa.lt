@@ -103,9 +103,16 @@ leidžiamus veiksmus; telefono juostose pasiekiami tie patys pagrindiniai darbai
 
 </ChangelogNote>
 
-Darbo sritį keiti viršutinės juostos meniu, o jos skiltis – skirtukuose. Galintiems matyti
-padalinių atstovavimo rodiklius (pvz., studentų atstovų koordinatoriams), po darbo sritimi
-**ViSAK** rodoma tiesioginė nuoroda į **Padalinius**.
+<ChangelogNote date="2026-12-22" title="Visi puslapiai viename meniu">
+
+Darbo sričių meniu šalia kiekvienos srities rodomi ir jos puslapiai.
+
+</ChangelogNote>
+
+Darbo sritį keiti viršutinės juostos meniu, o jos skiltis – skirtukuose. Meniu užvedus pelę ant darbo
+srities, šalia parodomi jos puslapiai: atverk iš karto reikiamą arba paspausk pačią sritį. Planšetėje
+pirmas palietimas parodo puslapius, antras – atveria sritį. Klaviatūra tarp sričių ir puslapių
+pereinama rodyklėmis.
 
 Klaviatūra: **?** parodo sparčiųjų klavišų sąrašą, **/** perkelia į sąrašo paiešką, o
 **⌘/Ctrl + K** atveria komandų paletę.

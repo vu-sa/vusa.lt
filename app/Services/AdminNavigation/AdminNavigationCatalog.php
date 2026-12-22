@@ -50,7 +50,7 @@ use Illuminate\Support\Facades\Cache;
 class AdminNavigationCatalog
 {
     /** Bump the suffix when the payload shape or a gate changes, so a deploy never serves the old menu from cache. */
-    public const string CACHE_PREFIX = 'admin-navigation-v24-';
+    public const string CACHE_PREFIX = 'admin-navigation-v25-';
 
     /** Canonical workspace order shared by the shell and the permission matrix editor. */
     public const array WORKSPACE_KEYS = ['pradzia', 'atstovavimas', 'rezervacijos', 'svetaine', 'organizacija', 'sistema', 'wiki'];
@@ -157,36 +157,8 @@ class AdminNavigationCatalog
             'description' => $workspace->descriptionKey,
             'experimental' => $workspace->experimental,
             'sections' => $resolvedSections,
-            'quickSections' => $this->quickSections($workspace, $resolvedSections, $user),
             'createActions' => $shortcuts,
         ];
-    }
-
-    /**
-     * Popular sub-destinations surfaced right inside the workspace picker for users who use them
-     * daily (e.g. ViSAK → Padaliniai for users with tenant-wise visibility).
-     *
-     * @param  list<array<string, mixed>>  $sections
-     * @return list<array{key: string, label: string, routeName: string, routeParams: array<string, mixed>}>
-     */
-    private function quickSections(Workspace $workspace, array $sections, User $user): array
-    {
-        if ($workspace->key !== 'atstovavimas' || app(AtstovavimasSettings::class)->getVisibleTenantIds($user)->isEmpty()) {
-            return [];
-        }
-
-        $padaliniai = collect($sections)->firstWhere('key', 'padaliniu_apzvalga');
-
-        if (! is_array($padaliniai)) {
-            return [];
-        }
-
-        return [[
-            'key' => $padaliniai['key'],
-            'label' => $padaliniai['label'],
-            'routeName' => $padaliniai['routeName'],
-            'routeParams' => $padaliniai['routeParams'],
-        ]];
     }
 
     /**
@@ -473,7 +445,6 @@ class AdminNavigationCatalog
             'description' => $workspace->descriptionKey,
             'experimental' => $workspace->experimental,
             'sections' => $this->withOverview($workspace, $sections),
-            'quickSections' => [],
             'createActions' => $shortcuts,
         ];
     }

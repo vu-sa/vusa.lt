@@ -24,7 +24,7 @@
       <!-- Auto-focus is skipped for hover opens alone: a keyboard open lands in the panel and Esc returns to the trigger. -->
       <PopoverContent
         align="start"
-        class="w-[26rem] max-w-[calc(100vw-2rem)] p-0 shadow-none"
+        class="w-[40rem] max-w-[calc(100vw-2rem)] p-0 shadow-none"
         @mouseenter="openNow"
         @mouseleave="scheduleClose"
         @focusin="openNow"
@@ -32,50 +32,88 @@
         @open-auto-focus="skipForHover"
         @close-auto-focus="skipForHover"
       >
-        <ul>
-          <li v-for="workspace in workspaces" :key="workspace.key">
-            <Link
-              :href="workspaceHref(workspace) ?? '#'"
-              prefetch
-              :cache-for="SHELL_PREFETCH_CACHE_FOR"
-              v-bind="ariaCurrent(workspace.key === activeWorkspace?.key, 'true')"
-              :class="[
-                'group flex items-start gap-3 border-l-2 px-4 py-3 transition-colors hover:bg-brand/8 focus-visible:bg-brand/8 focus-visible:outline-none',
-                workspace.key === activeWorkspace?.key ? 'border-brand-fill' : 'border-transparent',
-              ]"
-              @click="close"
-            >
-              <component :is="workspaceIcon(workspace.key)" class="mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand group-focus-visible:text-brand" />
-              <span class="min-w-0">
-                <span class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs font-semibold uppercase tracking-wide transition-colors group-hover:text-brand group-focus-visible:text-brand">{{ $t(workspace.label) }}</span>
-                  <Badge v-if="workspace.experimental" variant="outline" class="text-[11px]" data-testid="workspace-experimental">{{ $t('shell.chrome.experimental') }}</Badge>
+        <div class="flex">
+          <ul class="w-60 shrink-0 border-r border-border py-1">
+            <li v-for="workspace in workspaces" :key="workspace.key">
+              <Link
+                :href="workspaceHref(workspace) ?? '#'"
+                prefetch
+                :cache-for="SHELL_PREFETCH_CACHE_FOR"
+                v-bind="ariaCurrent(workspace.key === activeWorkspace?.key, 'true')"
+                data-slot="workspace-link"
+                :data-workspace="workspace.key"
+                :data-previewed="workspace.key === previewed?.key || undefined"
+                :class="[
+                  'group flex items-start gap-3 border-l-2 py-2.5 pr-3 pl-4 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11',
+                  workspace.key === activeWorkspace?.key ? 'border-brand-fill' : 'border-transparent',
+                  workspace.key === previewed?.key && 'bg-brand/8',
+                ]"
+                @focus="previewOnKeyboardFocus($event, workspace.key)"
+                @keydown="onWorkspaceKeydown"
+                @pointerenter="previewOnHover($event, workspace.key)"
+                @pointerleave="cancelPreview"
+                @pointerdown="pointerType = $event.pointerType"
+                @click.capture="previewOnFirstTap($event, workspace.key)"
+                @click="close"
+              >
+                <component :is="workspaceIcon(workspace.key)" :class="['mt-0.5 size-4 shrink-0 transition-colors', workspace.key === previewed?.key ? 'text-brand' : 'text-muted-foreground']" aria-hidden="true" />
+                <span class="min-w-0 flex-1">
+                  <span class="flex flex-wrap items-center gap-2">
+                    <span :class="['text-xs leading-5 font-semibold uppercase tracking-wide transition-colors', workspace.key === previewed?.key && 'text-brand']">{{ $t(workspace.label) }}</span>
+                    <Badge v-if="workspace.experimental" variant="outline" class="text-[11px]" data-testid="workspace-experimental">{{ $t('shell.chrome.experimental') }}</Badge>
+                  </span>
+                  <span v-if="DESCRIBED_WORKSPACES.includes(workspace.key)" class="mt-0.5 block text-xs text-pretty text-muted-foreground">{{ $t(workspace.description) }}</span>
                 </span>
-                <span class="block text-sm text-muted-foreground">{{ $t(workspace.description) }}</span>
-              </span>
-            </Link>
-            <Link
-              v-for="quick in workspace.quickSections ?? []"
-              :key="quick.key"
-              :href="route(quick.routeName, quick.routeParams)"
-              prefetch
-              :cache-for="SHELL_PREFETCH_CACHE_FOR"
-              v-bind="ariaCurrent(isQuickActive(workspace, quick.key), 'page')"
-              data-slot="workspace-quick-link"
-              :class="[
-                'group flex items-center gap-2 border-l-2 py-2 pr-4 pl-11 text-sm text-muted-foreground transition-colors',
-                'hover:bg-brand/8 hover:text-brand focus-visible:bg-brand/8 focus-visible:text-brand focus-visible:outline-none pointer-coarse:min-h-11',
-                workspace.key === activeWorkspace?.key ? 'border-brand-fill' : 'border-transparent',
-                isQuickActive(workspace, quick.key) && 'font-medium text-foreground',
-              ]"
-              @click="close"
-            >
-              <CornerDownRight class="size-3.5 shrink-0 opacity-60 transition-colors group-hover:text-brand group-focus-visible:text-brand" aria-hidden="true" />
-              <span class="min-w-0 truncate">{{ $t(quick.label) }}</span>
-              <ArrowRight class="ml-auto size-3.5 shrink-0 opacity-60 transition-colors group-hover:text-brand group-focus-visible:text-brand" aria-hidden="true" />
-            </Link>
-          </li>
-        </ul>
+                <ChevronRight :class="['mt-0.5 size-4 shrink-0 text-muted-foreground transition-opacity', workspace.key === previewed?.key ? 'opacity-100' : 'opacity-40']" aria-hidden="true" />
+              </Link>
+            </li>
+          </ul>
+
+          <nav
+            v-if="previewed"
+            ref="pagesEl"
+            class="max-h-[min(34rem,70vh)] min-w-0 flex-1 overflow-y-auto py-1"
+            :aria-label="$t(previewed.label)"
+            data-slot="workspace-pages"
+            @pointerenter="cancelPreview"
+          >
+            <ul>
+              <li
+                v-for="(section, index) in previewed.sections"
+                :key="section.key"
+                :class="index > 0 && section.startsGroup && 'mt-1 border-t border-border pt-1'"
+              >
+                <Link
+                  :href="sectionHref(section)"
+                  prefetch
+                  :cache-for="SHELL_PREFETCH_CACHE_FOR"
+                  v-bind="ariaCurrent(isActive(section))"
+                  :class="[PAGE_CLASS, 'gap-3 px-4 text-foreground', isActive(section) && 'font-semibold text-brand']"
+                  data-slot="workspace-page"
+                  @keydown="onPagesKeydown"
+                  @click="close"
+                >
+                  <component :is="sectionIcon(section)" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <span class="min-w-0 truncate">{{ $t(section.label) }}</span>
+                </Link>
+                <Link
+                  v-for="child in section.children"
+                  :key="child.key"
+                  :href="sectionChildHref(child)"
+                  prefetch
+                  :cache-for="SHELL_PREFETCH_CACHE_FOR"
+                  v-bind="ariaCurrent(isActive(section) && activeSectionChild(section)?.key === child.key)"
+                  :class="[PAGE_CLASS, 'pr-4 pl-11 text-muted-foreground hover:text-foreground']"
+                  data-slot="workspace-page-child"
+                  @keydown="onPagesKeydown"
+                  @click="close"
+                >
+                  <span class="min-w-0 truncate">{{ $t(child.label) }}</span>
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
 
         <div v-if="showAllSections" class="border-t border-border">
           <Link
@@ -97,13 +135,18 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowRight, ChevronDown, CornerDownRight } from '@lucide/vue';
+import { ArrowRight, ChevronDown, ChevronRight } from '@lucide/vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
+import { sectionIcon } from '@/Constants/adminSections';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import {
+  activeSectionChild,
+  sectionChildHref,
+  sectionHref,
   SHELL_PREFETCH_CACHE_FOR,
   workspaceHref,
   type AdminSection,
@@ -120,12 +163,91 @@ const props = defineProps<{
   showAllSections?: boolean;
 }>();
 
-const isQuickActive = (workspace: AdminWorkspace, sectionKey: string): boolean =>
-  workspace.key === props.activeWorkspace?.key && props.activeSection?.key === sectionKey;
+/** The two whose names say nothing to a newcomer; the pages beside them explain the rest. */
+const DESCRIBED_WORKSPACES = ['pradzia', 'atstovavimas'];
+const PAGE_CLASS = 'flex items-center py-2 text-sm transition-colors hover:bg-brand/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11';
 
-// The count belongs to Mano alone, so the trigger carries it only there.
+const isActive = (section: AdminSection): boolean =>
+  previewed.value?.key === props.activeWorkspace?.key && section.key === props.activeSection?.key;
 
 const { open, openedByHover, openNow, cancelClose, close, scheduleClose, onOpenChange } = useHoverPopover();
+
+const previewedKey = ref<string>();
+const previewed = computed(() => props.workspaces.find(workspace => workspace.key === previewedKey.value) ?? props.activeWorkspace ?? props.workspaces[0]);
+
+watch(open, (isOpen) => {
+  cancelPreview();
+  if (isOpen) {
+    previewedKey.value = props.activeWorkspace?.key;
+  }
+});
+
+/** Long enough to cross other workspaces on the way to the pages without switching to them. */
+const PREVIEW_DELAY_MS = 90;
+let previewTimer: ReturnType<typeof setTimeout> | undefined;
+const pointerType = ref('mouse');
+
+function cancelPreview(): void {
+  clearTimeout(previewTimer);
+}
+
+onBeforeUnmount(cancelPreview);
+
+function previewOnHover(event: PointerEvent, key: string): void {
+  if (event.pointerType === 'touch') {
+    return;
+  }
+  cancelPreview();
+  previewTimer = setTimeout(() => {
+    previewedKey.value = key;
+  }, PREVIEW_DELAY_MS);
+}
+
+function previewOnKeyboardFocus(event: FocusEvent, key: string): void {
+  if ((event.target as HTMLElement).matches(':focus-visible')) {
+    previewedKey.value = key;
+  }
+}
+
+/** Touch has no hover, so the first tap shows a workspace's pages and the second opens it. */
+function previewOnFirstTap(event: MouseEvent, key: string): void {
+  if (pointerType.value === 'touch' && previewed.value?.key !== key) {
+    event.preventDefault();
+    // Inertia's own click handler sits on this same link.
+    event.stopImmediatePropagation();
+    previewedKey.value = key;
+  }
+}
+
+const pagesEl = ref<HTMLElement | null>(null);
+
+function moveFocus(event: KeyboardEvent): void {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+  if (!step) {
+    return;
+  }
+  event.preventDefault();
+  const links = [...((event.currentTarget as HTMLElement).closest('ul')?.querySelectorAll<HTMLElement>('a') ?? [])];
+  links[links.indexOf(event.currentTarget as HTMLElement) + step]?.focus();
+}
+
+function onWorkspaceKeydown(event: KeyboardEvent): void {
+  if (event.key === 'ArrowRight') {
+    event.preventDefault();
+    pagesEl.value?.querySelector('a')?.focus();
+    return;
+  }
+  moveFocus(event);
+}
+
+function onPagesKeydown(event: KeyboardEvent): void {
+  if (event.key === 'ArrowLeft') {
+    event.preventDefault();
+    pagesEl.value?.parentElement?.querySelector<HTMLElement>('[data-previewed]')?.focus();
+    return;
+  }
+  moveFocus(event);
+}
 
 function skipForHover(event: Event): void {
   if (openedByHover.value) {
