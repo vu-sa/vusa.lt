@@ -240,6 +240,7 @@ return [
         'already_assigned' => 'This member already holds this duty during that period.',
         'duty_deleted' => 'This duty has been deleted, so members cannot be assigned to it.',
         'finish_terms_before_retiring' => 'End the members’ terms before marking the duty inactive.',
+        'term_not_editable' => 'This term is no longer available to edit here.',
         'no_manual_term' => 'This member has no term to end here. An ex officio seat ends with its source duty.',
         'members_updated' => 'Duty members updated.',
         'quota_exceeded' => 'The tenant quota (:quota) has been exceeded.',

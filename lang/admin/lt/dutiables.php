@@ -240,6 +240,7 @@ return [
         'already_assigned' => 'Šis narys tuo laikotarpiu jau eina šias pareigas.',
         'duty_deleted' => 'Ši pareigybė ištrinta, todėl narių priskirti negalima.',
         'finish_terms_before_retiring' => 'Pirmiau užbaik narių pareigas, tada pažymėk pareigybę nebeveikiančia.',
+        'term_not_editable' => 'Šio paskyrimo čia redaguoti negali.',
         'no_manual_term' => 'Šis narys neturi pareigų, kurias čia galima užbaigti. Ex officio vieta baigiasi kartu su šaltinio pareigybe.',
         'members_updated' => 'Pareigybės nariai sėkmingai atnaujinti!',
         'quota_exceeded' => 'Padalinio kvota (:quota) viršyta.',

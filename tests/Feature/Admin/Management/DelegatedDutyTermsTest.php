@@ -583,3 +583,60 @@ test('a deleted member does not occupy a quota seat', function (): void {
     $deleted->delete();
     $add()->assertSessionHasNoErrors();
 });
+
+test('a full delegated quota permits handover once the outgoing term ends before today', function (bool $addFirst): void {
+    $outgoing = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->active()->create();
+    $incoming = makeUser($this->tenant);
+    $lastDay = today()->subDay()->toDateString();
+    $start = today()->toDateString();
+    $add = ['user_id' => $incoming->id, 'action' => 'add', 'start_date' => $start];
+    $remove = ['user_id' => $this->member->id, 'action' => 'remove', 'end_date' => $lastDay];
+
+    asUser($this->delegate)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'tenant_id' => $this->tenant->id,
+        'user_changes' => $addFirst ? [$add, $remove] : [$remove, $add],
+    ])->assertSessionHasNoErrors();
+
+    expect($outgoing->fresh()->end_date->toDateString())->toBe($lastDay);
+    $term = $incoming->dutiables()->where('duty_id', $this->duty->id)->sole();
+    expect($term->start_date->toDateString())->toBe($start)
+        ->and($term->tenant_id)->toBe($this->tenant->id);
+})->with(['addition first' => true, 'removal first' => false]);
+
+test('a full delegated quota refuses handover while the outgoing seat still counts', function (int $days): void {
+    $outgoing = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->active()->create();
+    $incoming = makeUser($this->tenant);
+
+    asUser($this->delegate)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'tenant_id' => $this->tenant->id,
+        'user_changes' => [
+            ['user_id' => $this->member->id, 'action' => 'remove', 'end_date' => today()->addDays($days)->toDateString()],
+            ['user_id' => $incoming->id, 'action' => 'add', 'start_date' => today()->addDays($days + 1)->toDateString()],
+        ],
+    ])->assertSessionHasErrors(['user_changes' => __('dutiables.assign.quota_exceeded', ['quota' => 1])]);
+
+    expect($outgoing->fresh()->end_date)->toBeNull()
+        ->and($incoming->dutiables()->where('duty_id', $this->duty->id)->exists())->toBeFalse();
+})->with(['ending today' => 0, 'ending tomorrow' => 1]);
+
+test('editing a delegated term works above quota and refuses a term in another quota', function (): void {
+    $own = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->active()->create();
+    Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->active()->create();
+    $other = $this->duty->institution->tenant_id;
+    $this->duty->assignableTenants()->attach($other, ['quota' => 1]);
+    $foreign = Dutiable::factory()->forDuty($this->duty)->forTenant($other)->forUser($this->member)->active()->create([
+        'start_date' => today()->subWeek(),
+        'languages' => ['lt'],
+    ]);
+
+    $edit = fn (Dutiable $term) => asUser($this->delegate)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'tenant_id' => $this->tenant->id,
+        'user_changes' => [['user_id' => $this->member->id, 'action' => 'edit', 'term_id' => $term->id, 'languages' => ['en']]],
+    ]);
+
+    $edit($foreign)->assertSessionHasErrors('user_changes.0.term_id');
+    $edit($own)->assertSessionHasNoErrors();
+
+    expect($own->fresh()->assignedLanguages())->toBe(['en'])
+        ->and($foreign->fresh()->assignedLanguages())->toBe(['lt']);
+});

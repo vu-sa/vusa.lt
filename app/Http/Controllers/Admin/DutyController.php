@@ -7,6 +7,7 @@ use App\Actions\Duties\CreateDuty;
 use App\Actions\Duties\GetAssignableExOfficioDuties;
 use App\Actions\GetAttachableTypesForDuty;
 use App\Actions\GetTenantsForUpserts;
+use App\Actions\Media\SyncImageMedia;
 use App\Actions\MergeDuties;
 use App\Actions\TrashDuty;
 use App\Actions\UpdateDuty;
@@ -42,6 +43,7 @@ use App\Support\MorphMap;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -374,7 +376,7 @@ class DutyController extends AdminController
         $actor = $request->user();
         // Upcoming holders already take a quota seat (notEnded), so the wizard lists them too.
         $currentUsersLoad = ['current_or_upcoming_users' => function ($q): void {
-            $q->select('users.id', 'name', 'email', 'profile_photo_path')
+            $q->select('users.id', 'name', 'email', 'profile_photo_path', 'profile_photo_focal_point')
                 ->withPivot('start_date', 'end_date');
         }];
 
@@ -396,12 +398,12 @@ class DutyController extends AdminController
             // For cross-tenant duties the acting tenant only assigns *into*, show
             // only the reps explicitly assigned for the acting tenant (by tenant_id column).
             $tenantScopedCurrentUsers = ['current_or_upcoming_users' => function ($q) use ($adminReadTenantIds): void {
-                $q->select('users.id', 'name', 'email', 'profile_photo_path')
+                $q->select('users.id', 'name', 'email', 'profile_photo_path', 'profile_photo_focal_point')
                     ->wherePivotIn('tenant_id', $adminReadTenantIds->all())
                     ->withPivot('start_date', 'end_date', 'tenant_id');
             }];
 
-            $crossTenantInstitutions = Institution::select('id', 'name', 'alias', 'tenant_id')
+            $crossTenantInstitutions = Institution::select('id', 'name', 'alias', 'tenant_id', 'is_active')
                 ->whereHas('duties.assignableTenants', fn ($q) => $q->whereIn('tenants.id', $adminReadTenantIds))
                 ->whereNotIn('id', $institutions->pluck('id'))
                 ->with([
@@ -409,8 +411,7 @@ class DutyController extends AdminController
                     'duties' => function ($query) use ($tenantScopedCurrentUsers, $adminReadTenantIds): void {
                         $query->where('is_active', true)
                             ->whereHas('assignableTenants', fn ($q) => $q->whereIn('tenants.id', $adminReadTenantIds))
-                            ->with($tenantScopedCurrentUsers)
-                            ->with(['assignableTenants' => fn ($q) => $q->whereIn('tenants.id', $adminReadTenantIds)]);
+                            ->with($tenantScopedCurrentUsers);
                     },
                 ])
                 ->get();
@@ -423,10 +424,12 @@ class DutyController extends AdminController
         // Get data needed for creating institutions and duties
         $assignableTenants = GetTenantsForUpserts::execute($actor, 'institutions.create.padalinys', $this->authorizer);
         $institutionTypes = InstitutionType::query()->get();
+        $managedDutyIds = DutyUserWizardPresenter::managedDutyIds($institutions, $actor);
 
         return Inertia::render('Admin/People/DutyUserUpdateWizard', [
             // Immediate data for Step 1
-            'institutions' => DutyUserWizardPresenter::institutions($institutions),
+            'institutions' => DutyUserWizardPresenter::institutions($institutions, $managedDutyIds, $adminReadTenantIds->all()),
+            'curatorDutyIds' => DutyUserWizardPresenter::curatorDutyIds($institutions, $managedDutyIds),
             // Data for inline institution creation (small datasets, load immediately)
             'assignableTenants' => $assignableTenants,
             'institutionTypes' => $institutionTypes,
@@ -451,97 +454,127 @@ class DutyController extends AdminController
      * Batch update users for a duty.
      */
     // Authorized in BatchUpdateDutyUsersRequest: the duty and permission to create users.
-    public function batchUpdateUsers(BatchUpdateDutyUsersRequest $request, Duty $duty)
+    public function batchUpdateUsers(BatchUpdateDutyUsersRequest $request, Duty $duty, SyncImageMedia $images): RedirectResponse
     {
         $validated = $request->validated();
-
         $actingTenantId = $request->actingTenantId();
-
         $actor = $request->user();
-        $mutation = fn () => DB::transaction(function () use ($validated, $duty, $actingTenantId, $actor): void {
-            $this->assignments->lockDuty($duty);
-            $createdUsers = [];
-            foreach ($validated['new_users'] ?? [] as $newUserData) {
-                $user = User::create([
-                    'name' => $newUserData['name'],
-                    'email' => $newUserData['email'] ?? null,
-                    'phone' => $newUserData['phone'] ?? null,
-                ]);
-                $createdUsers[$newUserData['temp_id']] = $user;
-            }
+        $mutation = fn () => DB::transaction(fn () => $this->applyWizardChanges($duty, $actingTenantId, $validated, $actor, $images));
 
-            $memberIds = collect($validated['user_changes'])->pluck('user_id')
-                ->map(fn (string $id) => $createdUsers[$id]->id ?? $id)->unique()->all();
-            $members = User::whereKey($memberIds)->get();
-            $this->assignments->auditMemberships(collect([$duty]), $members, function () use ($validated, $duty, $actingTenantId, $actor, $createdUsers): void {
-                $allocatedSeat = false;
-                foreach ($validated['user_changes'] as $index => $change) {
-                    $dateAttribute = "user_changes.$index.end_date";
-                    $userId = $change['user_id'];
-                    $attributes = [
-                        'start_date' => $change['start_date'] ?? null,
-                        'end_date' => $change['end_date'] ?? null,
-                        'study_program_ids' => $change['study_program_ids'] ?? null,
-                        'study_degrees' => $change['study_degrees'] ?? null,
-                        'languages' => data_get($change, 'languages'),
-                    ];
-
-                    if (str_starts_with($userId, 'new-')) {
-                        if ($change['action'] !== 'add' || ! isset($createdUsers[$userId])) {
-                            continue;
-                        }
-
-                        $userId = $createdUsers[$userId]->id;
-                    }
-
-                    $currentTerms = $this->assignments->manualTerms($duty->id, $userId, $actingTenantId)->notEnded();
-
-                    if ($change['action'] === 'remove') {
-                        // An ex officio seat follows its root duty; ending nothing must not report success.
-                        if (! (clone $currentTerms)->exists()) {
-                            throw ValidationException::withMessages(["user_changes.$index.user_id" => __('dutiables.assign.no_manual_term')]);
-                        }
-
-                        $this->assignments->endTerms($currentTerms, $attributes['end_date'], $dateAttribute);
-
-                        continue;
-                    }
-
-                    // A start date always opens a new term; without one, the change is to the running term.
-                    $existingTerm = $attributes['start_date'] === null
-                        ? $currentTerms->orderBy('start_date')->orderBy('id')->lockForUpdate()->first()
-                        : null;
-                    if ($existingTerm !== null) {
-                        $edit = array_intersect_key($attributes, $change);
-                        $edit['start_date'] = $existingTerm->start_date->toDateString();
-                        $endDate = array_key_exists('end_date', $edit) ? $edit['end_date'] : $existingTerm->end_date?->toDateString();
-                        $this->assignments->validateTermEdit($existingTerm, $edit['start_date'], $endDate, $actingTenantId, $dateAttribute);
-                        $existingTerm->update($edit);
-
-                        continue;
-                    }
-
-                    $term = $this->assignments->startTerm($duty, $userId, $actingTenantId, $attributes, audit: false, dateAttribute: $dateAttribute);
-                    $allocatedSeat = $allocatedSeat || $term->end_date === null || $term->end_date->gte(today());
-                }
-
-                if ($allocatedSeat) {
-                    $this->assignments->enforceTenantQuota($duty, $actingTenantId, $actor, 'user_changes');
-                }
-            }, actor: $actor);
-        });
-
-        // Removing themselves from this duty may strip the acting user's own access.
         $couldAffectSelf = ! $actor->isSuperAdmin()
             && collect($validated['user_changes'])
-                ->contains(fn ($change) => (string) $change['user_id'] === (string) $actor->id);
+                ->contains(fn (array $change) => $change['action'] !== 'edit' && $change['user_id'] === $actor->id);
 
         if ($warning = $this->guardSelfLockout($actor, $couldAffectSelf, $request, $mutation)) {
             return $warning;
         }
 
-        return redirect()->route('duties.show', $duty)
-            ->with('success', __('dutiables.assign.members_updated'));
+        $redirect = ($validated['return_to'] ?? null) === 'curators'
+            ? redirect()->route('duties.updateUsersWizard', ['mode' => 'curators', 'tenant' => $duty->institution->tenant_id])
+            : redirect()->route('duties.show', $duty);
+
+        return $redirect->with('success', __('dutiables.assign.members_updated'));
+    }
+
+    /** @param array<string, mixed> $validated */
+    private function applyWizardChanges(Duty $duty, ?int $tenantId, array $validated, User $actor, SyncImageMedia $images): void
+    {
+        $this->assignments->lockDuty($duty);
+
+        $changes = collect($validated['user_changes'])->groupBy('action', preserveKeys: true);
+        foreach ($changes->get('edit', []) as $index => $edit) {
+            $this->assignments->editWizardTerm($duty, $tenantId, $edit, "user_changes.$index");
+        }
+
+        $createdUsers = [];
+        foreach ($validated['new_users'] ?? [] as $data) {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $data['email'] ?? null,
+                'phone' => $data['phone'] ?? null,
+            ]);
+            $images->fromValidated($user, 'profile_photo', $data, 'profile_photo_media', $actor);
+            $createdUsers[$data['temp_id']] = $user->id;
+        }
+
+        $removals = $changes->get('remove', collect());
+        $additions = $changes->get('add', collect());
+        if ($removals->isEmpty() && $additions->isEmpty()) {
+            return;
+        }
+
+        $memberIds = $removals->concat($additions)->pluck('user_id')
+            ->map(fn (string $id) => str_starts_with($id, 'new-') ? ($createdUsers[$id] ?? $id) : $id)->unique()->all();
+        $members = User::whereKey($memberIds)->get();
+
+        $this->assignments->auditMemberships(collect([$duty]), $members, function () use ($duty, $tenantId, $removals, $additions, $actor, $images, $createdUsers): void {
+            foreach ($removals as $index => $change) {
+                $this->removeWizardMember($duty, $tenantId, $change, "user_changes.$index");
+            }
+
+            $allocatedSeat = false;
+            foreach ($additions as $index => $change) {
+                $userId = $change['user_id'];
+                if (str_starts_with($userId, 'new-')) {
+                    $userId = $createdUsers[$userId] ?? null;
+                    if ($userId === null) {
+                        continue;
+                    }
+                }
+
+                [$term, $started] = $this->addWizardTerm($duty, $tenantId, $userId, $change, "user_changes.$index.end_date");
+                $images->fromValidated($term, 'photo', $change, 'photo_media', $actor);
+                $allocatedSeat = $allocatedSeat || ($started && ($term->end_date === null || $term->end_date->gte(today())));
+            }
+
+            if ($allocatedSeat) {
+                $this->assignments->enforceTenantQuota($duty, $tenantId, $actor, 'user_changes');
+            }
+        }, actor: $actor);
+    }
+
+    /** @param array<string, mixed> $change */
+    private function removeWizardMember(Duty $duty, ?int $tenantId, array $change, string $attribute): void
+    {
+        if (str_starts_with($change['user_id'], 'new-')) {
+            return;
+        }
+
+        $terms = $this->assignments->manualTerms($duty->id, $change['user_id'], $tenantId)->notEnded();
+        if (! (clone $terms)->exists()) {
+            throw ValidationException::withMessages(["$attribute.user_id" => __('dutiables.assign.no_manual_term')]);
+        }
+
+        $this->assignments->endTerms($terms, $change['end_date'] ?? null, "$attribute.end_date");
+    }
+
+    /**
+     * @param  array<string, mixed>  $change
+     * @return array{Dutiable, bool}
+     */
+    private function addWizardTerm(Duty $duty, ?int $tenantId, string $userId, array $change, string $attribute): array
+    {
+        $attributes = Arr::only($change, ['start_date', 'end_date', 'study_program_ids', 'study_degrees', 'languages', 'study_program_note']);
+        if (array_key_exists('study_program_note', $attributes)) {
+            $attributes['study_program_note'] ??= [];
+        }
+
+        // Without a start date, older clients update the running term.
+        $existing = isset($attributes['start_date'])
+            ? null
+            : $this->assignments->manualTerms($duty->id, $userId, $tenantId)->notEnded()
+                ->orderBy('start_date')->orderBy('id')->lockForUpdate()->first();
+
+        if ($existing === null) {
+            return [$this->assignments->startTerm($duty, $userId, $tenantId, $attributes, audit: false, dateAttribute: $attribute), true];
+        }
+
+        $attributes['start_date'] = $existing->start_date->toDateString();
+        $endDate = array_key_exists('end_date', $attributes) ? $attributes['end_date'] : $existing->end_date?->toDateString();
+        $this->assignments->validateTermEdit($existing, $attributes['start_date'], $endDate, $tenantId, $attribute);
+        $existing->update($attributes);
+
+        return [$existing, false];
     }
 
     #[Authorize('forceDelete', 'duty')]

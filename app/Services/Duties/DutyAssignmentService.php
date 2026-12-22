@@ -6,6 +6,7 @@ use App\Actions\Responsibilities\AuthorizeDutyAssignment;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
+use App\Models\StudyProgram;
 use App\Models\User;
 use App\Support\Dutiables\DutiablePeriods;
 use App\Support\Dutiables\DutyAssignmentActor;
@@ -13,6 +14,7 @@ use App\Support\MorphMap;
 use Closure;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +42,46 @@ class DutyAssignmentService
     public function manualTerms(string $dutyId, string $userId, ?int $tenantId): Builder
     {
         return $this->manualDutyTerms($dutyId, $tenantId)->where('dutiable_id', $userId);
+    }
+
+    /** @param array<string, mixed> $change */
+    public function editWizardTerm(Duty $duty, ?int $tenantId, array $change, string $attribute): void
+    {
+        $term = $this->manualTerms($duty->id, $change['user_id'], $tenantId)->notEnded()
+            ->lockForUpdate()->find($change['term_id']);
+        if ($term === null) {
+            throw ValidationException::withMessages(["$attribute.term_id" => __('dutiables.assign.term_not_editable')]);
+        }
+
+        $attributes = Arr::only($change, ['study_program_ids', 'study_degrees', 'languages', 'study_program_note']);
+        $this->validateEditedProgrammes($term, $attributes['study_program_ids'] ?? [], $attribute);
+
+        if (array_key_exists('study_program_note', $attributes)) {
+            $term->setTranslations('study_program_note', []);
+            $attributes['study_program_note'] ??= [];
+        }
+
+        if ($attributes !== []) {
+            $term->update($attributes);
+        }
+    }
+
+    /** @param list<string> $ids */
+    private function validateEditedProgrammes(Dutiable $term, array $ids, string $attribute): void
+    {
+        if ($ids === []) {
+            return;
+        }
+
+        $allowed = StudyProgram::query()->whereKey($ids)->pluck('id')
+            ->merge($term->studyPrograms->modelKeys())->map(strtolower(...))->flip();
+
+        foreach ($ids as $index => $id) {
+            if (! $allowed->has(strtolower($id))) {
+                $key = "$attribute.study_program_ids.$index";
+                throw ValidationException::withMessages([$key => __('validation.exists', ['attribute' => $key])]);
+            }
+        }
     }
 
     /** @return Builder<Dutiable> */
