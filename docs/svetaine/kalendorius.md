@@ -77,8 +77,8 @@ Viršuje spausk **Naujas renginys** (arba eik adresu `/mano/calendar/create`):
 4. **Vieta** – pasirink **Vietoje** ir įrašyk adresą arba **Nuotoliniu**. Nuotolinio renginio prisijungimo nuorodą įrašyk kaip renginio nuorodą. Viešame puslapyje prie adreso rodoma nuoroda į „Google Maps“.
 5. **Aprašymas** – pateik programą, registracijos reikalavimus ir kitą svarbią informaciją.
 6. **Papildomi laukai** – formos apačioje atskirais mygtukais pridėk galerijos nuotraukų, renginio (registracijos) nuorodą ar Facebook nuorodą. Užpildyti laukai rodomi iškart.
-7. **Paskelbimas** – pasirink būseną, padalinį ir renginio tipą. Rašant pavadinimą tipas parenkamas pagal raktinius žodžius (pvz., „posėdis“, „mokymai“, „stovykla“), kol pats jo nepakeiti; automatiškai parinktas tipas pažymimas. Patikrink ir, jei reikia, parink kitą tipą arba **Be tipo** (jei reikia naujo tipo, jį sukuria centrinis biuras skiltyje [Renginių tipai](/svetaine/renginiu-tipai)).
-8. **Renginio nustatymai** ir **Papildomi nustatymai** – suskleistose skiltyse keičiamas organizatorius, auditorija, žymos ir renginio vaizdas. Dabartiniai pasirinkimai matomi skilties antraštėje. Jei renginys skirtas ir tarptautiniams studentams, pasirink auditoriją **Visi studentai**.
+7. **Paskelbimas** – pasirink būseną, padalinį, renginio tipą ir auditoriją. Jei renginys skirtas ir tarptautiniams studentams, pasirink **Visi studentai**. Rašant pavadinimą tipas parenkamas pagal raktinius žodžius (pvz., „posėdis“, „mokymai“, „stovykla“), kol pats jo nepakeiti; automatiškai parinktas tipas pažymimas. Patikrink ir, jei reikia, parink kitą tipą arba **Be tipo** (jei reikia naujo tipo, jį sukuria centrinis biuras skiltyje [Renginių tipai](/svetaine/renginiu-tipai)).
+8. **Renginio nustatymai** ir **Papildomi nustatymai** – suskleistose skiltyse keičiamas organizatorius, žymos ir renginio vaizdas. Dabartiniai pasirinkimai matomi skilties antraštėje.
 9. Spausk **Išsaugoti**.
 
 Redaguojant renginį jo nuoroda rodoma viena eilute; spausk **Keisti**, kad ją pakeistum arba matytum ankstesnius viešus adresus.

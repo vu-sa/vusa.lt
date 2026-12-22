@@ -626,16 +626,17 @@ describe('CalendarForm.vue — optional fields', () => {
     expect(vm.form).toMatchObject({ is_remote: true, location: { lt: 'Universiteto g. 3' } });
   });
 
-  it('keeps the type with publishing and collapses the two settings panels', () => {
+  it('keeps the type and audience with publishing and collapses the two settings panels', () => {
     wrapper = createWrapper({ organizer: { lt: 'VU SA MIF', en: '' }, is_international: false });
 
     expect(wrapper.find('[data-testid="publish"] [data-field="event_type"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="publish"] [data-field="audience"]').exists()).toBe(true);
     const panels = wrapper.findAllComponents({ name: 'FormPanel' });
     expect(panels.map(panel => [panel.props('title'), panel.props('collapsible')])).toEqual([
       ['Renginio nustatymai', ''],
       ['Papildomi nustatymai', ''],
     ]);
-    expect(panels.map(panel => panel.props('summary'))[0]).toBe('VU SA MIF · Tik LT');
+    expect(panels.map(panel => panel.props('summary'))[0]).toBe('VU SA MIF');
   });
 
   it('round-trips stored wall-clock dates through the picker without shifting the time', () => {

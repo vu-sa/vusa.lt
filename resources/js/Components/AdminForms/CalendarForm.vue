@@ -322,6 +322,21 @@
             {{ $t('Parinkta automatiškai pagal pavadinimą') }}
           </p>
         </FormFieldWrapper>
+
+        <FormFieldWrapper
+          id="audience"
+          :label="$t('Viešinimo auditorija')"
+          :hint="$t('Ar renginys skirtas tarptautiniams studentams')"
+          :error="form.errors.is_international"
+        >
+          <FormSegmentedControl
+            v-model="form.is_international"
+            :options="audienceOptions"
+            :disabled="readOnly"
+            :label="$t('Viešinimo auditorija')"
+            test-id-prefix="calendar-audience"
+          />
+        </FormFieldWrapper>
       </ContentPublishPanel>
 
       <CalendarRelatedMeetingPanel v-if="meeting" :meeting :is-draft="Boolean(form.is_draft)" />
@@ -331,7 +346,7 @@
         :icon="SlidersHorizontal"
         collapsible
         :summary="settingsSummary"
-        :invalid="hasErrorIn('organizer', 'is_international')"
+        :invalid="hasErrorIn('organizer')"
       >
         <FormFieldWrapper
           id="organizer"
@@ -345,20 +360,6 @@
             :placeholder="defaultOrganizer"
             :class="['h-11', fieldSurfaceClass]"
             :disabled="readOnly"
-          />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper
-          id="audience"
-          :label="$t('Viešinimo auditorija')"
-          :hint="$t('Ar renginys skirtas tarptautiniams studentams')"
-        >
-          <FormSegmentedControl
-            v-model="form.is_international"
-            :options="audienceOptions"
-            :disabled="readOnly"
-            :label="$t('Viešinimo auditorija')"
-            test-id-prefix="calendar-audience"
           />
         </FormFieldWrapper>
       </FormPanel>
@@ -506,6 +507,7 @@ const fieldIds: Record<string, string> = {
   'date': 'date',
   'end_date': 'end_date',
   'event_type_id': 'event_type',
+  'is_international': 'audience',
   'location.lt': 'location',
   'location.en': 'location',
   'organizer.lt': 'organizer',
@@ -796,10 +798,7 @@ const audienceOptions = computed<FormSegmentOption<boolean>[]>(() => [
   { value: false, label: $t('Tik LT'), testId: 'audience-lt' },
 ]);
 
-const settingsSummary = computed(() => [
-  form.organizer?.[activeLocale.value] || defaultOrganizer.value,
-  audienceOptions.value.find(option => option.value === Boolean(form.is_international))?.label,
-].filter(Boolean).join(' · '));
+const settingsSummary = computed(() => form.organizer?.[activeLocale.value] || defaultOrganizer.value);
 
 const additionalSummary = computed(() => [
   form.tags?.length ? `${$t('Žymos')}: ${form.tags.length}` : null,
