@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\GenerateInstitutionAlias;
 use App\Enums\SystemDutyType;
 use App\Services\PublicUrlService;
 use App\Support\CanonicalRedirect;
@@ -139,6 +140,8 @@ Route::group(['prefix' => '{lang?}', 'where' => ['lang' => 'lt|en'], 'middleware
         Route::get('{contactsString}/{studentRepsString}', [Public\ContactController::class, 'studentRepresentatives'])->name('contacts.studentRepresentatives')
             ->whereIn('contactsString', LocalizedRouteSlugs::accepted('contactsString'))
             ->whereIn('studentRepsString', LocalizedRouteSlugs::accepted('studentRepsString'));
+        Route::get('{contactsString}/'.GenerateInstitutionAlias::BOARD_SEGMENT, [Public\ContactController::class, 'boardContacts'])->name('contacts.board')
+            ->whereIn('contactsString', LocalizedRouteSlugs::accepted('contactsString'));
         Route::get('{contactsString}/{type}', [Public\ContactController::class, 'institutionDutyTypeContacts'])
             ->whereIn('contactsString', LocalizedRouteSlugs::accepted('contactsString'))
             ->whereIn('type', SystemDutyType::publicSegments())->name('contacts.dutyType');

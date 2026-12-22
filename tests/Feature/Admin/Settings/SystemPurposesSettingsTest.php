@@ -3,6 +3,7 @@
 use App\Enums\ResponsibilityPurpose;
 use App\Enums\SystemDutyType;
 use App\Models\DutyType;
+use App\Models\InstitutionType;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Services\SystemDutyTypes;
@@ -30,6 +31,7 @@ function purposesPayload(array $purposes = [], array $dutyTypes = []): array
             ...array_fill_keys(array_map(fn (SystemDutyType $part) => $part->value, SystemDutyType::cases()), null),
             ...$dutyTypes,
         ],
+        'board_institution_type_id' => null,
     ];
 }
 
@@ -87,6 +89,20 @@ test('the chosen contacts type cannot be deleted', function (): void {
         ->and(app(SystemDutyTypes::class)->id(SystemDutyType::Coordinator))->toBe($type->id);
 
     asUser(makeAdminUser($this->tenant))->delete(route('dutyTypes.destroy', $type))->assertSessionHas('error');
+
+    $this->assertNotSoftDeleted($type);
+});
+
+test('the chosen board institution type is saved and cannot be deleted', function (): void {
+    $type = InstitutionType::factory()->create();
+
+    asUser($this->admin)
+        ->post(route('settings.purposes.update'), [...purposesPayload(), 'board_institution_type_id' => $type->id])
+        ->assertSessionHasNoErrors();
+
+    expect(app(DutyTypeSettings::class)->board_institution_type_id)->toBe($type->id);
+
+    asUser(makeAdminUser($this->tenant))->delete(route('institutionTypes.destroy', $type))->assertSessionHas('error');
 
     $this->assertNotSoftDeleted($type);
 });

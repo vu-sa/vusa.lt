@@ -149,6 +149,10 @@ return [
             ],
             'delete_blocked' => 'This type cannot be deleted: it is used as :parts (Settings → System purposes).',
         ],
+        'board' => [
+            'label' => 'Board',
+            'drives' => 'The Board tab on a padalinys contact page (/kontaktai/valdyba). It shows the members of the padalinys institution of this type or its subtypes.',
+        ],
         'one_each' => 'A responsibility can fulfil only one purpose.',
         'curator_not_mentor' => 'Choose different types for curators and mentors.',
     ],

@@ -149,6 +149,10 @@ return [
             ],
             'delete_blocked' => 'Šio tipo ištrinti negalima: jis naudojamas kaip :parts (Nustatymai → Sistemos paskirtys).',
         ],
+        'board' => [
+            'label' => 'Valdyba',
+            'drives' => 'Kortelė „Valdyba“ padalinio kontaktų puslapyje (/kontaktai/valdyba). Joje rodomi šio institucijų tipo ir jo potipių institucijos nariai.',
+        ],
         'one_each' => 'Viena atsakomybė gali atlikti tik vieną paskirtį.',
         'curator_not_mentor' => 'Kuratoriams ir mentoriams pasirink skirtingus tipus.',
     ],

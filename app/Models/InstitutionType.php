@@ -14,6 +14,7 @@ use App\Models\Traits\LogsModelActivity;
 use App\Services\InstitutionRelationService;
 use App\Services\InstitutionScopeResolver;
 use App\Services\RepStatisticsCache;
+use App\Settings\DutyTypeSettings;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -154,9 +155,19 @@ class InstitutionType extends Model implements GuardsForceDelete
         return $this->hasMany(InstitutionTypeLink::class, 'target_type_id');
     }
 
+    /**
+     * Why the type must stay: the public Valdyba tab finds boards by it.
+     */
+    public function deleteBlockedReason(): ?string
+    {
+        return app(DutyTypeSettings::class)->board_institution_type_id === (int) $this->id
+            ? (string) __('settings.purposes.duty_types.delete_blocked', ['parts' => __('settings.purposes.board.label')])
+            : null;
+    }
+
     public function forceDeleteBlockedReason(): ?string
     {
-        return $this->forceDeleteReasonFor([
+        return $this->deleteBlockedReason() ?? $this->forceDeleteReasonFor([
             'trash.blockers.type_assignments' => $this->institutions()->withTrashed()->count(),
             'entities.institutionType.model' => $this->descendants()->withTrashed()->count(),
         ]);

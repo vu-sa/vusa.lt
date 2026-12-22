@@ -3,6 +3,9 @@
 namespace App\Settings;
 
 use App\Enums\SystemDutyType;
+use App\Models\Institution;
+use App\Models\InstitutionType;
+use App\Models\Tenant;
 use Spatie\LaravelSettings\Settings;
 
 /**
@@ -16,8 +19,27 @@ class DutyTypeSettings extends Settings
 
     public ?int $mentor_type_id = null;
 
+    /** Institutions of this type or its subtypes get the Valdyba tab on their padalinys's contact page. */
+    public ?int $board_institution_type_id = null;
+
     public static function group(): string
     {
         return 'duty_types';
+    }
+
+    public function boardFor(Tenant $tenant): ?Institution
+    {
+        $type = $this->board_institution_type_id === null ? null : InstitutionType::query()->find($this->board_institution_type_id);
+
+        if ($type === null) {
+            return null;
+        }
+
+        return Institution::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('is_active', true)
+            ->whereHas('types', fn ($query) => $query->whereIn('institution_types.id', $type->getDescendantsAndSelf()->pluck('id')))
+            ->orderBy('alias')
+            ->first();
     }
 }

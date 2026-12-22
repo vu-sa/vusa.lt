@@ -34,7 +34,7 @@ Institucijų ir pareigybių tipai tvarkomi atskirai. Renkantis sąrašą išliek
 
 Skiltyje **Sistema → Tipai ir kategorijos** pasirenkamas vienas iš penkių sąrašų:
 
-- **Institucijų tipai** grupuoja institucijas, nustato valdymo sritį ir institucijų ryšius.
+- **Institucijų tipai** grupuoja institucijas, nustato valdymo sritį ir institucijų ryšius. Kurio tipo institucijos rodomos kaip *Valdyba* padalinio kontaktuose, nustatoma [Sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys).
 - **Pareigybių tipai** grupuoja pareigybes; tipui suteiktas atsakomybes gauna visos to tipo ir jo potipių pareigybės. Kurie tipai rodomi kaip *Koordinatoriai*, *Kuratoriai* ir *Mentoriai* viešuose kontaktuose, nustatoma [Sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys); tokio tipo ištrinti negalima.
 - **Renginių tipai** apibūdina kalendoriaus įvykius. [Plačiau](/svetaine/renginiu-tipai)
 - **Išteklių kategorijos** grupuoja rezervuojamus išteklius. [Plačiau](/rezervacijos/kategorijos)

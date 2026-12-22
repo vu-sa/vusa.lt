@@ -202,6 +202,14 @@ it('serves a complete head for every public page', function (Closure $arrange): 
 
         return [LocalizedRouteSlugs::route('contacts.dutyType', ['subdomain' => 'mif', 'type' => 'koordinatoriai'], 'lt'), 'VU SA MIF'];
     },
+    'board' => function (): array {
+        $type = InstitutionType::factory()->create();
+        app(DutyTypeSettings::class)->fill(['board_institution_type_id' => $type->id])->save();
+        Institution::factory()->create(['tenant_id' => seoTenant('mif')->id, 'alias' => 'mif', 'is_active' => true]);
+        Institution::factory()->create(['tenant_id' => seoTenant('mif')->id, 'is_active' => true])->types()->attach($type);
+
+        return [LocalizedRouteSlugs::route('contacts.board', ['subdomain' => 'mif'], 'lt'), 'VU SA MIF'];
+    },
     'calendar' => fn () => [LocalizedRouteSlugs::route('calendar.list', [], 'lt'), 'VU SA'],
     'calendar event' => function (): array {
         $event = Calendar::factory()->create(['tenant_id' => seoTenant('mif')->id, 'is_draft' => false]);

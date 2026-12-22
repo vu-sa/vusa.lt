@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Nustatymai
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-22
 tests:
   - tests/Feature/Season/SeasonTest.php
   - tests/Feature/Season/SeasonCountdownTest.php
@@ -83,6 +83,16 @@ Adresas: `/mano/settings/purposes`. Puslapis turi dvi dalis:
 - **Viešieji kontaktai**: kurie pareigybių tipai rodomi kaip *Koordinatoriai*, *Kuratoriai* ir
   *Mentoriai* padalinių kontaktų puslapiuose. Nuorodos (`/kontaktai/koordinatoriai` ir kt.)
   nesikeičia. Kol tipas nepasirinktas, naudojamas tipas su ta pačia nuoroda.
+
+Čia pat pasirenkamas **valdybos institucijų tipas**. Padalinio, turinčio aktyvią šio tipo ar jo potipio
+instituciją, kontaktuose atsiranda kortelė *Valdyba* (`/kontaktai/valdyba`) su jos nariais ir nuoroda į
+atskirą valdybos puslapį. Šio institucijų tipo ištrinti negalima.
+
+<ChangelogNote date="2026-12-22" title="Valdyba padalinio kontaktuose">
+
+Valdybos nariai rodomi padalinio kontaktų puslapyje, šalia koordinatorių ir kuratorių.
+
+</ChangelogNote>
 
 Pareigybės tipo lauke pasirinkimų galima ieškoti įvedus tekstą.
 

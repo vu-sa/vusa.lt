@@ -98,6 +98,7 @@
           v-for="tab in dutyTypeTabs"
           :key="tab.slug"
           :href="tab.href"
+          preserve-scroll
           :class="[
             'inline-flex h-8 items-center justify-center px-3.5 text-xs font-bold uppercase tracking-wider transition-colors',
             activeDutyTypeTab === tab.slug
@@ -117,6 +118,14 @@
               {{ $t('Kontaktai') }}
             </h2>
           </div>
+          <SmartLink
+            v-if="board"
+            :href="board.url"
+            class="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-brand transition-colors hover:text-foreground"
+          >
+            {{ $t('Valdybos puslapis') }}
+            <IFluentArrowRight16Regular class="size-4" />
+          </SmartLink>
         </div>
 
         <!-- Empty state -->
@@ -269,6 +278,7 @@ import { RuledGrid, type RuledGridColumns } from '@/Components/Brand';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
 import { safeHref } from '@/Utils/safeHref';
 
+import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
 import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
 import IFluentGlobe24Regular from '~icons/fluent/globe-24-regular';
 import IFluentInfo16Regular from '~icons/fluent/info-16-regular';
@@ -321,6 +331,8 @@ const props = defineProps<{
   studentRepFormInfo?: StudentRepFormInfo | null;
   dutyTypeTabs?: Array<DutyTypeTab>;
   activeDutyTypeTab?: string;
+  /** The board whose people are listed, on the Valdyba tab only. */
+  board?: { name: string; url: string } | null;
 }>();
 
 // Set breadcrumbs
