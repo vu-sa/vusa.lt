@@ -3,6 +3,7 @@
 namespace App\Actions\Duties;
 
 use App\Actions\MergeDuties;
+use App\Actions\Responsibilities\AssignableDutyTypes;
 use App\Models\Duty;
 use App\Models\DutyName;
 use App\Models\DutyType;
@@ -92,12 +93,33 @@ class FoldPredecessorIntoRename
         $before = self::accessKeys($predecessor, $lock);
         $after = self::accessKeys($successor, $lock);
 
-        if (array_diff($before, $after) !== []
+        if (self::addsUnassignableType($predecessor, $successor, $actor, $lock)
+            || self::loosensTenantQuota($predecessor, $successor, $lock)
+            || array_diff($before, $after) !== []
             || (array_diff($after, $before) !== [] && $predecessor->dutiables()->notEnded()->lock($lock)->first(['id']) !== null)) {
             return __('dutiables.fold.access_changed');
         }
 
         return null;
+    }
+
+    /** Reads the pivot, so a trashed type counts too: it moves along and works again once restored. */
+    private static function addsUnassignableType(Duty $predecessor, Duty $successor, User $actor, ?bool $lock): bool
+    {
+        $typeIds = fn (Duty $duty): array => DB::table('duty_duty_type')->where('duty_id', $duty->id)->lock($lock)->pluck('duty_type_id')->all();
+        $current = $typeIds($successor);
+
+        return ! AssignableDutyTypes::allowsChanges($actor, $current, array_values(array_unique([...$current, ...$typeIds($predecessor)])));
+    }
+
+    /** The merge keeps the looser of two quotas; null means unlimited. */
+    private static function loosensTenantQuota(Duty $predecessor, Duty $successor, ?bool $lock): bool
+    {
+        $quotas = fn (Duty $duty) => DB::table('duty_tenant')->where('duty_id', $duty->id)->lock($lock)->pluck('quota', 'tenant_id');
+        $current = $quotas($successor);
+
+        return $quotas($predecessor)->contains(fn (?int $quota, int $tenantId): bool => $current->get($tenantId) !== null
+            && ($quota === null || $quota > $current->get($tenantId)));
     }
 
     /** @return list<string> */

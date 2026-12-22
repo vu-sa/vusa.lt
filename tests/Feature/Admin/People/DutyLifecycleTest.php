@@ -5,6 +5,7 @@ use App\Actions\Duties\FoldPredecessorIntoRename;
 use App\Actions\MergeDuties;
 use App\Models\Duty;
 use App\Models\DutyName;
+use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\Permission;
 use App\Models\Pivots\Dutiable;
@@ -340,6 +341,39 @@ describe('folding a link into a rename', function (): void {
             ->assertSessionHasErrors('succession');
 
         expect($term->fresh()->duty_id)->toBe($this->oldName->id);
+    });
+
+    test('a looser limit for another padalinys on the old duty blocks a coordinator', function (?int $oldQuota, bool $blocked): void {
+        $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+        $this->oldName->assignableTenants()->attach($otherTenant->id, ['quota' => $oldQuota]);
+        $this->duty->assignableTenants()->attach($otherTenant->id, ['quota' => 2]);
+
+        $response = asUser($this->admin)->post(route('duties.predecessors.foldRename', [$this->duty, $this->linkId]));
+
+        $blocked ? $response->assertSessionHasErrors('succession') : $response->assertSessionHasNoErrors();
+        expect($this->duty->assignableTenants()->sole()->pivot->quota)->toBe(2);
+    })->with(['higher' => [5, true], 'unlimited' => [null, true], 'lower' => [1, false]]);
+
+    test('a duty type the coordinator may not attach blocks a fold', function (): void {
+        $type = DutyType::factory()->create();
+        $this->oldName->types()->attach($type);
+
+        asUser($this->admin)->post(route('duties.predecessors.foldRename', [$this->duty, $this->linkId]))
+            ->assertSessionHasErrors('succession');
+
+        expect($this->duty->types()->whereKey($type->id)->exists())->toBeFalse();
+    });
+
+    test('a coordinator can fold when both duties hold the same global role', function (): void {
+        $role = Role::factory()->create();
+        $role->givePermissionTo(Permission::findOrCreate('news.update.*', 'web'));
+        $this->oldName->assignRole($role);
+        $this->duty->assignRole($role);
+
+        asUser($this->admin)->post(route('duties.predecessors.foldRename', [$this->duty, $this->linkId]))
+            ->assertSessionHasNoErrors();
+
+        expect($this->term->fresh()->duty_id)->toBe($this->duty->id);
     });
 
     test('a super admin can fold a predecessor that grants a role', function (): void {
