@@ -119,7 +119,7 @@ suvestinė.
 | Būsena | Reikšmė | Kas toliau |
 |---|---|---|
 | **pateikta** | Užklausa pateikta, laukiama valdytojo sprendimo. | Valdytojas **tvirtina** → rezervuota, arba **atmeta** → atmesta. Teikėjas gali **atšaukti**. |
-| **rezervuota** | Valdytojas patvirtino, daiktas laukia atsiėmimo. | Valdytojas **išduoda** → paskolinta. Teikėjas gali **atšaukti**. |
+| **rezervuota** | Valdytojas patvirtino, daiktas laukia atsiėmimo. | Valdytojas **išduoda** arba teikėjas pažymi, kad pasiėmė → paskolinta. Teikėjas gali **atšaukti**. |
 | **paskolinta** | Daiktas atiduotas teikėjui. | Valdytojas pažymi **grąžinta**. |
 | **grąžinta** | Daiktas grąžintas, užfiksuotas grąžinimo laikas. | Galutinė būsena. |
 | **atmesta** | Valdytojas atmetė užklausą. Priežastis – pastabose arba komentaruose. | Galutinė būsena. |
@@ -176,6 +176,12 @@ Rezervacijos puslapyje (`/mano/reservations/{id}`) svarbiausia informacija patei
 
 ### Valdytojo sprendimai
 
+<ChangelogNote date="2026-12-22" title="Paskolinimą gali pažymėti ir teikėjas">
+
+Pasiėmus patvirtintą išteklių, nebereikia laukti, kol jį paskolintu pažymės valdytojas.
+
+</ChangelogNote>
+
 <ChangelogNote date="2026-09-14" title="Klaidingą sprendimą galima grąžinti vienu žingsniu">
 
 **Atšaukti paskutinį veiksmą** grąžina patvirtinimą, išdavimą ar grąžinimą į ankstesnę būseną. Grąžinimo atšaukti nepavyks, jei daiktą tam laikui jau rezervavo kiti ir laisvo kiekio nebeužtenka. Tai skiriasi nuo rezervacijos atšaukimo ar jos ištrynimo; veiksmo priežastis lieka istorijoje.
@@ -189,6 +195,8 @@ leistiną veiksmą: **Tvirtinti** (pateikta), **Išduoti** (rezervuota) arba **G
 **Atmesti**, atšaukti, redaguoti ir pašalinti galima per meniu **⋯** šalia. Veiksmus galima atlikti
 ir su keliais pasirinktais ištekliais iš karto.
 
+- **Pasiėmei pats.** Rezervacijos dalyviai patvirtintą išteklių gali patys pažymėti mygtuku **Pažymėti kaip
+  paskolintą**. Grąžinimą patvirtina valdytojas; jis gali ir atšaukti klaidingą žymėjimą. Istorijoje matyti, kas pažymėjo.
 - **Kai laikas jau pasibaigė.** Neišduotų išteklių tvirtinti ar išduoti nebesiūloma. Nepatvirtintą
   užklausą galima **Atmesti**, o patvirtintą, bet neatsiimtą išteklių – pažymėti **Neatsiėmė** (jis
   atšaukiamas). Jei išteklius vis dėlto buvo paimtas ir grąžintas, meniu **⋯** pasirink **Grąžinta**.

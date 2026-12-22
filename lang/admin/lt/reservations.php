@@ -131,6 +131,7 @@ return [
     'actions' => [
         'approve' => 'Tvirtinti',
         'hand_over' => 'Išduoti',
+        'mark_lent' => 'Pažymėti kaip paskolintą',
         'mark_returned' => 'Grąžinta',
         'reject' => 'Atmesti',
         'cancel' => 'Atšaukti',
@@ -149,6 +150,8 @@ return [
     'bulk' => [
         'approve_title' => 'Tvirtinti pasirinktus išteklius',
         'hand_over_title' => 'Išduoti išteklius',
+        'lend_title' => 'Pažymėti išteklius paskolintais',
+        'will_lend' => 'Bus pažymėta kaip paskolinta',
         'return_title' => 'Pažymėti išteklius grąžintais',
         'not_collected_title' => 'Pažymėti, kad išteklių neatsiėmė',
         'will_not_collected' => 'Bus atšaukta kaip neatsiimta',

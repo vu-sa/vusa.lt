@@ -63,6 +63,7 @@
           :href="myUnfinishedHref"
           :href-label="$t('Visos')"
           list-slot="my-reservations"
+          @decide="openDecision"
         />
       </Deferred>
     </template>
@@ -90,6 +91,7 @@
             :href="myUnfinishedHref"
             :href-label="$t('Visos')"
             list-slot="my-reservations"
+            @decide="openDecision"
           />
           <OverviewSection v-else-if="!startedDraft" :title="$t('reservations.overview.mine')">
             <EmptyState

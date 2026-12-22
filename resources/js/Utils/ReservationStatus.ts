@@ -68,6 +68,8 @@ export interface ReservationPivot {
   backtrackable: boolean;
   /** The current user is on the reservation and the item can still be called off. */
   cancellable: boolean;
+  /** The current user is on the reservation, does not manage the item, and may mark it as collected. */
+  lendable?: boolean;
 }
 
 interface ReservationAvailabilityPeriod {
@@ -300,6 +302,14 @@ export function getCancellablePivotIds(reservation: DashboardReservation): strin
   return reservation.resources
     .map(resource => resource.pivot)
     .filter(pivot => pivot.cancellable)
+    .map(pivot => String(pivot.id));
+}
+
+/** Approved items the viewer collected and may mark as lent themselves; once the time is over, only a manager closes them. */
+export function getLendablePivotIds(reservation: DashboardReservation, now: Date = new Date()): string[] {
+  return reservation.resources
+    .map(resource => resource.pivot)
+    .filter(pivot => pivot.lendable && pivot.state === 'reserved' && !isPivotUnresolved(pivot, now))
     .map(pivot => String(pivot.id));
 }
 

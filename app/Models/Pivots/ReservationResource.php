@@ -276,31 +276,36 @@ class ReservationResource extends Pivot implements Approvable
     }
 
     // =========================================================================
-    // Override canBeApprovedBy to include cancel permission for owners
+    // Override canBeApprovedBy to include what people on the reservation may do
     // =========================================================================
 
     /**
      * Check if a user can approve this model at the given step with the given decision.
-     * Resource managers can approve/reject, owners can only cancel.
+     * Managers decide everything; people on the reservation may cancel it and mark an approved item as collected.
      *
      * @param  ApprovalDecision|null  $decision  The decision being made (used for owner cancel check)
      */
     public function canBeApprovedBy(User $user, ?int $step = null, $decision = null): bool
     {
-        // Check if user has resource management permission for this tenant (can approve/reject)
-        $authorizer = app(ModelAuthorizer::class);
-
-        if ($authorizer->scope($user, config('permission.resource_managership_indicating_permission'))
-            ->allowsTenant($this->resource->tenant)) {
+        if ($this->isManagedBy($user)) {
             return true;
         }
 
-        // Reservation owners can only cancel their own reservations
         if ($this->reservation->users()->where('users.id', $user->id)->exists()) {
-            // Only allow if decision is cancel (or if decision not specified for compatibility)
-            return $decision === null || $decision === ApprovalDecision::Cancelled;
+            // A missing decision stays allowed for compatibility.
+            return $decision === null
+                || $decision === ApprovalDecision::Cancelled
+                || ($decision === ApprovalDecision::Approved && $this->state->getValue() === 'reserved');
         }
 
         return false;
+    }
+
+    /** Whether the user manages this resource's tenant: the gate for undoing, closing out and changing quantities. */
+    public function isManagedBy(User $user): bool
+    {
+        return app(ModelAuthorizer::class)
+            ->scope($user, config('permission.resource_managership_indicating_permission'))
+            ->allowsTenant($this->resource->tenant);
     }
 }

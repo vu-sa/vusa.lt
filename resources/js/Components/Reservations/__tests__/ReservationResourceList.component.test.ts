@@ -24,7 +24,7 @@ const stubs = {
   },
 };
 
-interface Flags { approvable?: boolean; backtrackable?: boolean; cancellable?: boolean }
+interface Flags { approvable?: boolean; backtrackable?: boolean; cancellable?: boolean; lendable?: boolean }
 
 const futureStart = '2027-09-20T10:00:00Z';
 const futureEnd = '2027-09-21T10:00:00Z';
@@ -248,5 +248,20 @@ describe('ReservationResourceList', () => {
     expect(history.findAll('li')).toHaveLength(2);
     expect(history.text()).toContain('Atsiimk 204 kab.');
     expect(history.find('[data-testid="approval-reverted"]').exists()).toBe(true);
+  });
+
+  it('lets a participant mark approved items as lent, one by one or for the whole unit', async () => {
+    const wrapper = mountList([item('1', 'reserved', { lendable: true }), item('2', 'reserved', { lendable: true }), item('3', 'created')]);
+    const rows = wrapper.findAll('[data-slot="reservation-resource-row"]');
+
+    expect(rows[0]!.find('[data-action="lent"]').exists()).toBe(true);
+    expect(rows[2]!.find('[data-action="lent"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="unit-bulk-action"]').text()).toContain('(2)');
+  });
+
+  it('stops offering it once the reserved time is over', () => {
+    const wrapper = mountList([item('1', 'reserved', { lendable: true }, { end_time: '2020-01-01T10:00:00Z' })]);
+
+    expect(wrapper.find('[data-action="lent"]').exists()).toBe(false);
   });
 });

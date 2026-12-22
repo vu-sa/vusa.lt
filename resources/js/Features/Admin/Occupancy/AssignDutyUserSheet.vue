@@ -267,7 +267,7 @@
               id="study_program_note"
               v-model="form.study_program_note[descriptionLocale]"
               maxlength="100"
-              :placeholder="$t('Pvz., 1 grupė')"
+              :placeholder="$t('Pvz., 1 grupė arba specializacija')"
             />
             <p class="text-xs text-muted-foreground">
               {{ $t('Matoma vusa.lt') }} · {{ $t('Rodoma skliaustuose po pareigybės pavadinimo.') }}

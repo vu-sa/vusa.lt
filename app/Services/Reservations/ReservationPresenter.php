@@ -37,7 +37,7 @@ final class ReservationPresenter
      *             id: int, reservation_id: string, resource_id: string,
      *             start_time: string|null, end_time: string|null, returned_at: string|null, updated_at: string,
      *             quantity: int, state: string, state_properties: array{tagType: string, description: string},
-     *             approvable: bool, backtrackable: bool, cancellable: bool
+     *             approvable: bool, backtrackable: bool, cancellable: bool, lendable: bool
      *         }
      *     }>
      * }>
@@ -104,7 +104,7 @@ final class ReservationPresenter
      *             start_time: string|null, end_time: string|null, returned_at: string|null,
      *             created_at: string, updated_at: string,
      *             quantity: int, state: string,
-     *             approvable: bool, backtrackable: bool, cancellable: bool,
+     *             approvable: bool, backtrackable: bool, cancellable: bool, lendable: bool,
      *             approvals: list<array{
      *                 id: string, decision: string, step: int, notes: string|null,
      *                 created_at: string, reverted_at: string|null, reversion_notes: string|null,
@@ -240,7 +240,7 @@ final class ReservationPresenter
 
     /**
      * @param  Collection<int, int|string>  $managedTenantIds
-     * @return array{approvable: bool, backtrackable: bool, cancellable: bool}
+     * @return array{approvable: bool, backtrackable: bool, cancellable: bool, lendable: bool}
      */
     private static function pivotFlags(ReservationResource $pivot, Resource $resource, Collection $managedTenantIds, bool $isParticipant): array
     {
@@ -256,6 +256,8 @@ final class ReservationPresenter
                         && $approval->reverted_at === null
                 ),
             'cancellable' => $isParticipant && in_array($state, ['created', 'reserved'], true),
+            // A manager has the full hand-over action instead.
+            'lendable' => $isParticipant && ! $managed && $state === 'reserved',
         ];
     }
 
@@ -267,7 +269,7 @@ final class ReservationPresenter
      *         id: int, reservation_id: string, resource_id: string,
      *         start_time: string|null, end_time: string|null, returned_at: string|null, updated_at: string,
      *         quantity: int, state: string, state_properties: array{tagType: string, description: string},
-     *         approvable: bool, backtrackable: bool, cancellable: bool
+     *         approvable: bool, backtrackable: bool, cancellable: bool, lendable: bool
      *     }
      * }
      */
@@ -313,7 +315,7 @@ final class ReservationPresenter
      *         start_time: string|null, end_time: string|null, returned_at: string|null,
      *         created_at: string, updated_at: string,
      *         quantity: int, state: string,
-     *         approvable: bool, backtrackable: bool, cancellable: bool,
+     *         approvable: bool, backtrackable: bool, cancellable: bool, lendable: bool,
      *         approvals: list<array{
      *             id: string, decision: string, step: int, notes: string|null,
      *             created_at: string, reverted_at: string|null, reversion_notes: string|null,
