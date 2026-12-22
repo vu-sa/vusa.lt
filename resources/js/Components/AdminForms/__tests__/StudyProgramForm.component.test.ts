@@ -62,6 +62,12 @@ describe('StudyProgramForm.vue', () => {
     expect(wrapper.text()).toContain('Ištrinti studijų programą');
   });
 
+  it('does not offer deletion while the programme is in use', () => {
+    const wrapper = mountForm({ enableDelete: true, inUse: true, studyProgram: { id: 3, name: { lt: 'Informatika', en: 'Informatics' }, degree: 'BA', tenant_id: 1 } });
+
+    expect(wrapper.text()).not.toContain('Ištrinti studijų programą');
+  });
+
   it('renders in create mode when rememberKey is provided', () => {
     const wrapper = mountForm({ rememberKey: 'CreateStudyProgram' });
 

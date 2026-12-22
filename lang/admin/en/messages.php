@@ -137,7 +137,7 @@ return [
 
     'study_program' => [
         'merged' => 'Study programmes merged successfully.',
-        'in_use' => 'Cannot delete this study programme. It is currently assigned to :count duty assignment(s).',
+        'in_use' => 'Cannot delete this study programme. It is currently assigned to :count duty assignment(s). Its edit page lists where it is used.',
     ],
 
     'task' => [

@@ -74,3 +74,15 @@ export interface ImportPreview {
 export type ImportDecision = { action: 'link'; state_code: string }
   | { action: 'split'; state_codes: string[]; degrees: string[] }
   | { action: 'retire' } | { action: 'leave' };
+
+export interface StudyProgramTerm {
+  id: string;
+  start_date: string;
+  end_date: string | null;
+  person: { id: string | null; name: string; pronouns: string | null };
+  duty: { id: string | null; name: string; institution: string | null };
+  use_original_duty_name: boolean;
+}
+
+/** `hidden_count`: terms on duties the viewer may not open. */
+export interface StudyProgramUsage { terms: StudyProgramTerm[]; hidden_count: number }

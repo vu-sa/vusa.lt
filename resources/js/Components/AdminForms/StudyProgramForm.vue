@@ -37,6 +37,8 @@
       </FormFieldWrapper>
     </FormSection>
 
+    <slot name="usage" />
+
     <template #aside>
       <FormPanel :title="$t('Priskyrimas')" :icon="GraduationCap">
         <FormFieldWrapper
@@ -79,7 +81,7 @@
       </FormPanel>
     </template>
 
-    <template v-if="enableDelete && !isCreate" #danger-zone>
+    <template v-if="enableDelete && !isCreate && !inUse" #danger-zone>
       <div class="flex items-center justify-between gap-4">
         <div>
           <h4 class="text-sm font-semibold text-destructive">
@@ -139,6 +141,8 @@ const props = defineProps<{
   tenants: Array<App.Entities.Tenant>;
   rememberKey?: 'CreateStudyProgram';
   enableDelete?: boolean;
+  /** Assigned to someone, so the server would refuse to delete it. */
+  inUse?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -149,14 +153,14 @@ const emit = defineEmits<{
 const isCreate = computed(() => !props.studyProgram?.id);
 const deleteConfirmOpen = ref(false);
 
-type StudyProgramFormData = {
+interface StudyProgramFormData {
   name: { lt: string; en: string };
   degree: string;
   tenant_id: number | null;
   languages: string[] | null;
   state_code: string | null;
   is_offered: boolean;
-};
+}
 
 const initial: StudyProgramFormData = {
   ...props.studyProgram as unknown as StudyProgramFormData,

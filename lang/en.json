@@ -1777,5 +1777,14 @@
   "Sudėtinės programos": "Joined programmes",
   "Viename įraše buvo kelios programos arba visa pakopa. Narių pareigoms bus priskirta kiekviena atskirai.": "One entry held several programmes or a whole level. Members' duties will get each of them separately.",
   "taip pat: :programs": "also: :programs",
-  "Kiti kuratoriai": "Other mentors"
+  "Kiti kuratoriai": "Other mentors",
+    "Kur naudojama": "Where it is used",
+    "Ištrintas narys": "Deleted member",
+    "ištrintas narys": "deleted member",
+    "ištrinta pareigybė": "deleted duty",
+    "Rodyti visus (:count)": "Show all (:count)",
+    "Dar priskirta pareigose, kurių negali peržiūrėti: :count.": "Also assigned on duties you cannot view: :count.",
+    "Ši programa niekam nepriskirta, todėl ją galima ištrinti.": "This programme is not assigned to anyone, so it can be deleted.",
+    "Kol programa priskirta, jos ištrinti negalima. Pakeisk ją nario pareigose arba sujunk su kita programa.": "While the programme is assigned, it can't be deleted. Change it in the member's duty or merge it into another programme.",
+    "Ištrintų narių pareigybės puslapyje nematyti. Kad programą būtų galima ištrinti, sujunk ją su kita arba atkurk narį.": "Deleted members are not shown on the duty page. To be able to delete the programme, merge it into another one or restore the member."
 }

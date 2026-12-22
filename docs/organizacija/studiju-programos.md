@@ -145,9 +145,15 @@ senoji programa buvo pervadinta:
    - Prijungiamos programos perkeliamos į šiukšlinę.
    - Narių veiklos istorija neprarandama.
 
+### Kur programa naudojama {#kur-naudojama}
+
+Programos redagavimo puslapio skiltyje **Kur naudojama** matyti, kam ir kokiose pareigose ji priskirta, įskaitant
+buvusias. Paspaudus pareigybę, atsidaro jos puslapis, kur programą galima pakeisti. Jei dalies pareigų negali
+peržiūrėti, rodomas tik jų skaičius.
+
 ### Šiukšlinė ir galutinis trynimas {#trynimas}
 
-- Nenaudojamą programą, kuri neturi priskirtų narių, galima ištrinti formos apačioje paspaudus **Ištrinti** (perkeliama į šiukšlinę).
+- Nenaudojamą programą, kuri neturi priskirtų narių, galima ištrinti formos apačioje paspaudus **Ištrinti** (perkeliama į šiukšlinę). Kol programa priskirta, mygtukas nerodomas.
 - Ištrintą programą galima bet kada **atkurti** šiukšlinės rodinyje.
 - **Galutinis trynimas visam laikui yra blokuojamas**, jei programa turi narystės istoriją.
 

@@ -1,8 +1,11 @@
 <?php
 
+use App\Models\Duty;
+use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -477,4 +480,33 @@ test('merging keeps the first target position and preserves the languages of the
     expect($term->refresh()->studyPrograms->modelKeys())->toBe([$target->id, $other->id])
         ->and($term->toArray()['languages'])->toBe(['lt', 'en', 'other'])
         ->and($term->getRawOriginal('updated_at'))->toBe('2024-01-02 03:04:05');
+});
+
+test('the edit page lists where the programme is used and only counts duties the viewer cannot open', function (): void {
+    $term = function (Tenant $tenant, array $attributes): Dutiable {
+        $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
+
+        return Dutiable::factory()->create([
+            'duty_id' => $duty->id, 'dutiable_id' => User::factory()->create()->id,
+            'study_program_ids' => [$this->studyProgram->id], ...$attributes,
+        ]);
+    };
+    $ended = $term($this->tenant, ['start_date' => '2020-01-01', 'end_date' => '2021-01-01']);
+    $current = $term($this->tenant, ['start_date' => '2024-01-01', 'end_date' => null]);
+    $term($this->otherTenant, ['start_date' => '2024-01-01', 'end_date' => null]);
+    $ended->user->delete();
+
+    asUser($this->admin)->get(route('studyPrograms.edit', $this->studyProgram))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('usage.terms', 2)
+            ->where('usage.hidden_count', 1)
+            ->where('usage.terms.0.id', $current->id)
+            ->where('usage.terms.0.duty.id', $current->duty_id)
+            ->where('usage.terms.0.person.id', $current->dutiable_id)
+            ->where('usage.terms.1.id', $ended->id)
+            ->where('usage.terms.1.person.id', null)
+            ->whereType('usage.terms.1.person.name', 'string'));
+
+    asUser($this->superAdmin)->get(route('studyPrograms.edit', $this->studyProgram))
+        ->assertInertia(fn (Assert $page) => $page->has('usage.terms', 3)->where('usage.hidden_count', 0));
 });
