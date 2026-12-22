@@ -219,3 +219,14 @@ it('shows the total and the number of duties outside the preview', () => {
   expect(wrapper.get('[data-slot="overview-section-count"]').text()).toBe('8');
   expect(wrapper.text()).toContain('Visos pareigybės · +5');
 });
+
+it('points out reordering when a link asks for it, until it is used', async () => {
+  const wrapper = mountSection({ highlightReorder: true });
+  expect(button(wrapper, 'Keisti tvarką')!.attributes('data-attention')).toBe('true');
+
+  await button(wrapper, 'Keisti tvarką')!.trigger('click');
+  await button(wrapper, 'Atšaukti')!.trigger('click');
+  expect(button(wrapper, 'Keisti tvarką')!.attributes('data-attention')).toBeUndefined();
+
+  expect(button(mountSection(), 'Keisti tvarką')!.attributes('data-attention')).toBeUndefined();
+});

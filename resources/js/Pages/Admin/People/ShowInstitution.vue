@@ -92,6 +92,7 @@
           :institution-id="institution.id"
           :can-create="can.createDuty"
           :can-manage="can.update"
+          :highlight-reorder
           @assign="openAssignSheet"
           @edit-term="openTermSheet"
         />
@@ -317,6 +318,7 @@ const InstitutionRelationsList = defineAsyncComponent(() => import('@/Components
 
 // --- Sections ---------------------------------------------------------------------------------
 
+const highlightReorder = new URL(usePage().url, 'http://localhost').searchParams.get('highlight') === 'reorder';
 const currentSection = ref(new URL(usePage().url, 'http://localhost').searchParams.get('tab') ?? 'overview');
 
 const entityIcon = (type: ModelEnum) => getEntityTypeDefinition(type)?.icon;

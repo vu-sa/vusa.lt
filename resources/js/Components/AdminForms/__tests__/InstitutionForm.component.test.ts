@@ -216,4 +216,23 @@ describe('InstitutionForm.vue', () => {
       expect(wrapper.findComponent(PermalinkPreviewHint).exists()).toBe(false);
     });
   });
+
+  it.each([
+    [7, 'Keisti tvarką', '+2'],
+    [1, 'Pareigybės', null],
+  ])('lists the duties with a link to the record (%i duties)', (count, label, rest) => {
+    wrapper = mountForm({ duties: Array.from({ length: count }, (_, index) => ({ id: `d${index}`, name: `Pareigybė ${index}` })) });
+
+    const panel = wrapper.get('[data-testid="institution-duties-panel"]');
+    const link = panel.get('[data-slot="section-header-action"]');
+    expect(panel.findAll('li')).toHaveLength(Math.min(count, 5));
+    expect(link.text()).toBe(label);
+    expect(link.attributes('target')).toBe('_blank');
+    expect(panel.text().includes('+2')).toBe(rest !== null);
+  });
+
+  it('leaves the duties panel out while creating', () => {
+    wrapper = mountForm({ rememberKey: 'CreateInstitution', duties: [] });
+    expect(wrapper.find('[data-testid="institution-duties-panel"]').exists()).toBe(false);
+  });
 });

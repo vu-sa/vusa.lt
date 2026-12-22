@@ -171,6 +171,31 @@
           </div>
         </FormFieldWrapper>
       </FormPanel>
+
+      <FormPanel v-if="isEditing && duties" :title="$t('Pareigybės')" :icon="Briefcase" :count="duties.length" flush data-testid="institution-duties-panel">
+        <template #action>
+          <SectionHeaderAction
+            external
+            tone="muted"
+            :icon="ExternalLink"
+            :label="canReorderDuties ? $t('Keisti tvarką') : $t('Pareigybės')"
+            :href="route('institutions.show', { institution: institution.id, tab: 'duties', ...(canReorderDuties && { highlight: 'reorder' }) })"
+          />
+        </template>
+        <CollectionRowList v-if="duties.length" :items="duties.slice(0, DUTY_PREVIEW_LIMIT)" :item-key="duty => duty.id" :row-hover="() => false" class="border-0">
+          <template #default="{ item: duty }">
+            <p class="truncate px-4 py-2.5 text-sm text-foreground">
+              {{ duty.name }}
+            </p>
+          </template>
+        </CollectionRowList>
+        <p v-else class="px-4 py-3 text-sm text-muted-foreground">
+          {{ $t('Nėra pareigybių') }}
+        </p>
+        <p v-if="duties.length > DUTY_PREVIEW_LIMIT" class="border-t border-border/60 px-4 py-2.5 text-xs text-muted-foreground">
+          +{{ duties.length - DUTY_PREVIEW_LIMIT }}
+        </p>
+      </FormPanel>
     </template>
 
     <template #advanced>
@@ -248,7 +273,7 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Building2, Layers } from '@lucide/vue';
+import { Briefcase, Building2, ExternalLink, Layers } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import { operatingStatuses } from '@/Constants/statusIcons';
@@ -259,10 +284,12 @@ import PermalinkPreviewHint from '@/Components/AdminForms/PermalinkPreviewHint.v
 import PublicUrlHistoryCard from '@/Components/AdminForms/PublicUrlHistoryCard.vue';
 import TenantSelectField from '@/Components/AdminForms/TenantSelectField.vue';
 import InstitutionScopeBadge from '@/Components/Institutions/InstitutionScopeBadge.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormDangerZone from '@/Components/Patterns/FormDangerZone.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import FormSection from '@/Components/Patterns/FormSection.vue';
+import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
@@ -287,11 +314,15 @@ export interface InstitutionDeactivationSummary {
   effectiveEndDate: string;
 }
 
+export interface InstitutionDutyName { id: string; name: string }
+
 const props = defineProps<{
   institution: App.Entities.Institution;
   institutionTypes: App.Entities.InstitutionType[];
   assignableTenants: Array<App.Entities.Tenant>;
   deactivation?: InstitutionDeactivationSummary;
+  /** In their display order; reordering itself lives on the record. */
+  duties?: InstitutionDutyName[];
   /** Create mode when set: keeps the draft across a failed submit. */
   rememberKey?: string;
   enableDelete?: boolean;
@@ -303,6 +334,9 @@ const emit = defineEmits<{
 }>();
 
 const isEditing = computed(() => !props.rememberKey);
+
+const DUTY_PREVIEW_LIMIT = 5;
+const canReorderDuties = computed(() => (props.duties?.length ?? 0) > 1);
 const { formatDate } = useDateFormatter();
 const activeLocale = ref<'lt' | 'en'>('lt');
 

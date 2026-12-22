@@ -13,7 +13,7 @@
         <SectionHeaderAction :icon="Save" :label="$t('Išsaugoti tvarką')" :disabled="saving || !changed" @click="saveOrder" />
       </template>
       <template v-else-if="!preview">
-        <SectionHeaderAction v-if="canManage && duties.length > 1" tone="muted" :icon="ArrowDownUp" :label="$t('Keisti tvarką')" @click="startReorder" />
+        <SectionHeaderAction v-if="canManage && duties.length > 1" ref="reorderAction" tone="muted" :icon="ArrowDownUp" :label="$t('Keisti tvarką')" :attention="pointToReorder" @click="startReorder" />
         <SectionHeaderAction v-if="canCreate" :icon="Plus" :label="$t('Nauja pareigybė')" :href="route('duties.create', { institution_id: institutionId })" />
       </template>
     </template>
@@ -82,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref, useTemplateRef } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowDownUp, Briefcase, Pencil, Plus, Save, UserPlus } from '@lucide/vue';
@@ -110,6 +110,8 @@ const props = defineProps<{
   canCreate?: boolean;
   preview?: boolean;
   totalCount?: number;
+  /** The reader came here to reorder: scroll to "Keisti tvarką" and point it out. */
+  highlightReorder?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -183,7 +185,17 @@ const draft = ref<DutyWithUsers[]>([]);
 const changed = computed(() =>
   draft.value.some((duty, index) => String(duty.id) !== String(props.duties[index]?.id)));
 
+const reorderAction = useTemplateRef<{ $el: HTMLElement }>('reorderAction');
+const pointToReorder = ref(props.highlightReorder);
+
+onMounted(() => {
+  if (pointToReorder.value) {
+    reorderAction.value?.$el.scrollIntoView?.({ block: 'center' });
+  }
+});
+
 const startReorder = () => {
+  pointToReorder.value = false;
   draft.value = props.duties.map(duty => ({ ...duty }));
   reordering.value = true;
 };

@@ -814,6 +814,8 @@ describe('authorized access', function (): void {
 
     test('can access institution edit page', function (): void {
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
+        Duty::factory()->for($institution)->create(['name' => ['lt' => 'Sekretorius', 'en' => 'Secretary'], 'order' => 2]);
+        Duty::factory()->for($institution)->create(['name' => ['lt' => 'Pirmininkas', 'en' => 'Chair'], 'order' => 1]);
 
         $response = asUser($this->admin)->get(route('institutions.edit', $institution));
 
@@ -821,6 +823,8 @@ describe('authorized access', function (): void {
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/People/EditInstitution')
                 ->has('institution')
+                ->where('duties.0.name', 'Pirmininkas')
+                ->where('duties.1.name', 'Sekretorius')
             );
     });
 
