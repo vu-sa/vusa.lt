@@ -20,7 +20,7 @@
               <InflectedDutyName :name="linked.name ?? ''" />
               <span v-if="linked.institution_name" class="font-normal text-muted-foreground"> · {{ linked.institution_name }}</span>
             </Link>
-            <span class="flex shrink-0 items-center gap-1">
+            <span class="flex flex-wrap items-center gap-1">
               <StatusBadge v-if="!linked.is_active" :status="operatingStatuses.inactive" />
               <Button
                 v-if="linked.can_fold"
