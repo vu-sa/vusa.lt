@@ -153,6 +153,20 @@ filtro paieškos laukelį. Filtro antraštėje **Žymėti visus** pažymi visas 
 Greitieji veiksmai sąraše (pvz., užduoties pažymėjimas, publikavimas) parodomi iškart; jei
 serveris veiksmo nepatvirtina arba nutrūksta ryšys, grąžinama ankstesnė būsena.
 
+### Veiksmai sąraše {#veiksmai-sarase}
+
+Plačiame ekrane įrašo eilutėje rodomas pagrindinis veiksmas (pvz., **Atidaryti**), pieštuko mygtukas,
+jei įrašą gali redaguoti, ir meniu **⋯**. Telefone visi veiksmai yra šiame meniu, o redagavimas – pirmas.
+
+<ChangelogNote date="2026-12-22" title="Vienoda veiksmų tvarka">
+
+Meniu **⋯** sąrašuose ir įrašų puslapiuose sudarytas vienodai: redagavimas, darbai su įrašu, nuorodos
+ir peržiūra, sekimas, o ištrynimas atskirtas ir visada paskutinis. Iš sąrašo galima nukopijuoti
+rezervacijos, ištekliaus, posėdžio, darbotvarkės klausimo ar formos nuorodą, atverti viešą institucijos,
+tikslo ar formos puslapį ir **Fiksuoti veiklą** institucijoje.
+
+</ChangelogNote>
+
 ### Peržiūra šalia sąrašo {#perziura}
 
 <ChangelogNote date="2026-10-25" title="Vienoda įrašų peržiūra">
