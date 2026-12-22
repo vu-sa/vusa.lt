@@ -60,6 +60,7 @@ use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\TextBoxSubmissionController;
+use App\Http\Middleware\KeepFlashForNextPage;
 use App\Services\Typesense\TypesenseManager;
 use Illuminate\Support\Facades\Route;
 
@@ -132,7 +133,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
     | - Data is loaded on initial page render
     |
     */
-    Route::prefix('admin')->name('admin.')->middleware(['web', 'auth', 'throttle:admin'])->withoutMiddleware('throttle:api')->group(function (): void {
+    Route::prefix('admin')->name('admin.')->middleware(['web', KeepFlashForNextPage::class, 'auth', 'throttle:admin'])->withoutMiddleware('throttle:api')->group(function (): void {
         Route::get('season-tree/weather', [SeasonTreeApiController::class, 'weather'])->name('seasonTree.weather');
         Route::get('season-tree/badges', [SeasonTreeApiController::class, 'badges'])->name('seasonTree.badges');
         Route::middleware('throttle:seasonTree')->group(function (): void {
