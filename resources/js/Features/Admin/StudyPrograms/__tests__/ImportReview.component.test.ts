@@ -94,7 +94,8 @@ describe('ImportReview', () => {
     const { wrapper, state } = render(preview({ undecided: [], new: [item({ languages: null, language_note: 'vykdoma rusų k.' })] }));
     expect(state.payload().languages).toEqual({});
 
-    await wrapper.get('[data-testid="import-item"] select').setValue('lt,en');
+    await wrapper.get('[data-testid="import-item"] [data-language="en"]').trigger('click');
+    await wrapper.get('[data-testid="import-item"] [data-language="lt"]').trigger('click');
 
     expect(state.payload().languages).toEqual({ '6121CX001': ['lt', 'en'] });
   });

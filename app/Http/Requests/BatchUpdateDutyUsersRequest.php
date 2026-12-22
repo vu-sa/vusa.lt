@@ -94,7 +94,7 @@ class BatchUpdateDutyUsersRequest extends FormRequest
             'user_changes.*.start_date' => 'nullable|date',
             'user_changes.*.end_date' => 'nullable|date',
             'user_changes.*.languages' => ['bail', 'nullable', 'array', 'list', $distinct],
-            'user_changes.*.languages.*' => ['required', Rule::enum(StudyLanguage::class)],
+            'user_changes.*.languages.*' => ['required', Rule::enum(StudyLanguage::class)->only(StudyLanguage::mentoring())],
             'user_changes.*.study_program_ids' => ['bail', 'nullable', 'array', 'list', 'max:20', $distinct],
             'user_changes.*.study_program_ids.*' => ['required', 'ulid', SoftDeleteRules::existsLive('study_programs')],
             'user_changes.*.study_degrees' => ['bail', 'nullable', 'array', 'list', $distinct],

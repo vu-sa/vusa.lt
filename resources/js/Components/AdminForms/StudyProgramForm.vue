@@ -61,7 +61,7 @@
           :hint="$t('Pagal ją viešuose kontaktuose atrenkami šios programos kuratoriai.')"
           :error="form.errors.languages"
         >
-          <NativeSelect id="languages" v-model="languageChoice" :options="studyLanguageOptions($t('Nenurodyta'))" />
+          <StudyLanguageTags v-model="form.languages" :options="STUDY_LANGUAGES" :label="$t('Dėstymo kalba')" />
         </FormFieldWrapper>
 
         <TenantSelectField
@@ -130,9 +130,10 @@ import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { getDegreeOptions } from '@/Utils/Degrees';
-import { choiceToLanguages, languagesToChoice, studyLanguageOptions } from '@/Utils/studyLanguages';
+import { STUDY_LANGUAGES, type StudyLanguage } from '@/Utils/studyLanguages';
 import { ModelEnum } from '@/Types/enums';
 
+import StudyLanguageTags from './StudyLanguageTags.vue';
 import TenantSelectField from './TenantSelectField.vue';
 import FormFieldWrapper from './FormFieldWrapper.vue';
 
@@ -157,7 +158,7 @@ interface StudyProgramFormData {
   name: { lt: string; en: string };
   degree: string;
   tenant_id: number | null;
-  languages: string[] | null;
+  languages: StudyLanguage[] | null;
   state_code: string | null;
   is_offered: boolean;
 }
@@ -168,11 +169,6 @@ const initial: StudyProgramFormData = {
   is_offered: !props.studyProgram.retired_at,
 };
 const form = props.rememberKey ? useForm(props.rememberKey, initial) : useForm(initial);
-
-const languageChoice = computed({
-  get: () => languagesToChoice(form.languages),
-  set: (choice: string) => { form.languages = choiceToLanguages(choice); },
-});
 
 const stateCode = computed({
   get: () => form.state_code ?? '',

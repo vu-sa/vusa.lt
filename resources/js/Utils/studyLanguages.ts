@@ -1,13 +1,15 @@
 import { trans as $t } from 'laravel-vue-i18n';
 
+/** Curators mentor in Lithuanian or English; only a programme can be taught in another language. */
+export type MentoringLanguage = 'lt' | 'en';
 /** `other` stands for every language besides Lithuanian and English, e.g. Polish. */
-export type StudyLanguage = 'lt' | 'en' | 'other';
+export type StudyLanguage = MentoringLanguage | 'other';
 
-const LANGUAGES: readonly StudyLanguage[] = ['lt', 'en', 'other'];
-const CHOICES = ['lt', 'en', 'other', 'lt,en', 'lt,other', 'en,other', 'lt,en,other'] as const;
+export const MENTORING_LANGUAGES: readonly MentoringLanguage[] = ['lt', 'en'];
+export const STUDY_LANGUAGES: readonly StudyLanguage[] = [...MENTORING_LANGUAGES, 'other'];
 
-/** One select value per combination, so a mixed programme is a choice of its own: '', 'lt', 'lt,en'… */
-export const languagesToChoice = (languages?: readonly string[] | null): string => LANGUAGES
+/** One value per combination, for filters and the import: '', 'lt', 'lt,en'… */
+export const languagesToChoice = (languages?: readonly string[] | null): string => STUDY_LANGUAGES
   .filter(language => languages?.includes(language))
   .join(',');
 
@@ -27,14 +29,9 @@ export const studyLanguagesLabel = (languages?: readonly string[] | null): strin
   }
 };
 
-export const studyLanguageOptions = (unsetLabel: string) => [
-  { value: '', label: unsetLabel },
-  ...CHOICES.map(choice => ({ value: choice, label: studyLanguagesLabel(choiceToLanguages(choice)) })),
-];
-
 /** What programmes give a term that sets no language of its own; mirrors Dutiable::effectiveLanguages(). */
-export const inheritedLanguages = (programs: readonly { languages?: readonly string[] | null }[]): StudyLanguage[] => {
-  const spoken = LANGUAGES.filter(language => programs.some(program => program.languages?.includes(language)));
+export const inheritedLanguages = (programs: readonly { languages?: readonly string[] | null }[]): MentoringLanguage[] => {
+  const spoken = MENTORING_LANGUAGES.filter(language => programs.some(program => program.languages?.includes(language)));
 
   return spoken.length > 0 ? spoken : ['lt'];
 };

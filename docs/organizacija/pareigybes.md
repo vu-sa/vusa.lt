@@ -368,12 +368,12 @@ Kuratoriai ir mentoriai yra viename sąraše, o kalba nurodoma kiekvieno kurator
 </ChangelogNote>
 
 Kuratoriaus kalba imama iš jo studijų programų [dėstymo kalbos](/organizacija/studiju-programos#destymo-kalba).
-Lauką **Kuravimo kalba** verta keisti tik tada, kai jis kuruoja kita kalba, pvz., lietuviškai dėstomos
-programos studentus kuruoja angliškai. Kai nenurodyta nei programos, nei kuravimo kalba, laikoma, kad
+Lauke **Kuravimo kalba** žymima **Lietuvių**, **Anglų** arba abi. Žymėti verta tik tada, kai kuruojama kita kalba
+nei dėstoma, pvz., lietuviškai dėstomos programos studentai kuruojami angliškai. Kai nenurodyta nei programos, nei kuravimo kalba, laikoma, kad
 kuruojama lietuviškai.
 
 Padalinio kontaktuose, kortelėje *Kuratoriai*, kuratorius galima atsirinkti pagal kalbą. Kuruojantys keliomis
-kalbomis rodomi prie kiekvienos. **Kita kalba** siūloma tik tada, kai kas nors ja kuruoja. Angliškame puslapyje pirmiausia rodomi kuruojantys anglų kalba.
+kalbomis rodomi prie kiekvienos. Angliškame puslapyje pirmiausia rodomi kuruojantys anglų kalba.
 
 Nario profilyje **Pridėti pareigybę** atveria tą patį langą su jau pasirinktu nariu.
 Pareigybės paieškoje galima kartu įrašyti pareigybės ir institucijos ar padalinio žodžius,

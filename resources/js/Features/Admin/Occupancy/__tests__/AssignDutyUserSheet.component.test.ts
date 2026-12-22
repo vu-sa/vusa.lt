@@ -335,11 +335,14 @@ describe('AssignDutyUserSheet.vue', () => {
       await openExtras(wrapper);
 
       expect(plain.find('[data-testid="assign-languages"]').exists()).toBe(false);
-      const select = wrapper.get('[data-testid="assign-languages"] select');
-      expect(select.get('option').text()).toBe('Kaip studijų programos · Anglų ir kita');
+      const field = wrapper.get('[data-testid="assign-languages"]');
+      expect(field.findAll('button').map(button => button.text())).toEqual(['Lietuvių', 'Anglų']);
+      expect(field.text()).toContain('Nepasirinkus nustatoma pagal studijų programas');
 
-      await select.setValue('lt,en');
+      await field.get('[data-language="en"]').trigger('click');
+      await field.get('[data-language="lt"]').trigger('click');
       expect(lastForm().languages).toEqual(['lt', 'en']);
+      expect(field.text()).not.toContain('Nepasirinkus');
     });
   });
 

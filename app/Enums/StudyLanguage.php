@@ -15,6 +15,16 @@ enum StudyLanguage: string
     }
 
     /**
+     * Curators mentor in these; only a programme can be taught in another language.
+     *
+     * @return list<self>
+     */
+    public static function mentoring(): array
+    {
+        return [self::Lithuanian, self::English];
+    }
+
+    /**
      * @param  iterable<string>  $languages
      * @return list<string>
      */

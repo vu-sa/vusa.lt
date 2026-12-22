@@ -464,9 +464,9 @@ test('manual merge transfers a lone code and refuses different codes', function 
 });
 
 test('merging keeps the first target position and preserves the languages of the whole term', function (): void {
-    $source = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['other']]);
+    $source = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['lt', 'other']]);
     $target = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['en']]);
-    $other = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['lt']]);
+    $other = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['en']]);
     $term = Dutiable::factory()->create([
         'study_program_ids' => [$source->id, $other->id, $target->id],
         'updated_at' => '2024-01-02 03:04:05',
@@ -478,7 +478,7 @@ test('merging keeps the first target position and preserves the languages of the
     ])->assertSessionHasNoErrors();
 
     expect($term->refresh()->studyPrograms->modelKeys())->toBe([$target->id, $other->id])
-        ->and($term->toArray()['languages'])->toBe(['lt', 'en', 'other'])
+        ->and($term->toArray()['languages'])->toBe(['lt', 'en'])
         ->and($term->getRawOriginal('updated_at'))->toBe('2024-01-02 03:04:05');
 });
 

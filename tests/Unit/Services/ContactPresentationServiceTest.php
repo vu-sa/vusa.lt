@@ -128,10 +128,10 @@ test('curator sections keep term-specific languages and accept exactly half assi
     $people = [
         'one' => [
             $term([$program('two', 'Žinios 2'), $program('ten', 'Žinios 10'), $program('m', 'Magistras', 'MA')], ['BA', 'MA'], ['en']),
-            $term([$program('two', 'Žinios 2'), $program('c', 'Čia'), $program('i', 'Teisė', 'INTEGRATED_STUDIES')], ['BA', 'INTEGRATED_STUDIES'], ['lt', 'other']),
+            $term([$program('two', 'Žinios 2'), $program('c', 'Čia'), $program('i', 'Teisė', 'INTEGRATED_STUDIES')], ['BA', 'INTEGRATED_STUDIES'], ['lt']),
             $term([], [], ['lt']),
         ],
-        'two' => [$term([], [], ['other'])],
+        'two' => [$term([], [], ['en'])],
     ];
 
     $sections = ContactPresentationService::curatorSections($people, 'lt');
@@ -139,9 +139,9 @@ test('curator sections keep term-specific languages and accept exactly half assi
         'level:BA', 'program:c', 'program:two', 'program:ten', 'level:INTEGRATED_STUDIES',
         'program:i', 'level:MA', 'program:m', 'other',
     ])
-        ->and($sections[2]['people'])->toBe([['contact_id' => 'one', 'languages' => ['lt', 'en', 'other']]])
+        ->and($sections[2]['people'])->toBe([['contact_id' => 'one', 'languages' => ['lt', 'en']]])
         ->and($sections[7]['people'])->toBe([['contact_id' => 'one', 'languages' => ['en']]])
-        ->and($sections[8]['people'])->toBe([['contact_id' => 'two', 'languages' => ['other']]])
+        ->and($sections[8]['people'])->toBe([['contact_id' => 'two', 'languages' => ['en']]])
         ->and(ContactPresentationService::curatorSections($people + ['three' => [$term([], [], ['lt'])]], 'lt'))->toBeNull();
 });
 

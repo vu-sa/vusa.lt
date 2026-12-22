@@ -162,7 +162,7 @@ test('a manual link can take the unique code held by a trashed programme', funct
 
 test('combined rows can be skipped and split targets can be restored or created on demand', function (): void {
     $source = StudyProgram::factory()->for($this->tenant)->create([
-        'name' => ['lt' => 'Medicina / Slauga / Magistrantai'], 'languages' => ['other'],
+        'name' => ['lt' => 'Medicina / Slauga / Magistrantai'], 'languages' => ['lt'],
     ]);
     $nursing = StudyProgram::factory()->for($this->tenant)->withStateCode('6121GX002')->create([
         'name' => ['lt' => 'Slauga'], 'degree' => 'BA',
@@ -192,7 +192,7 @@ test('combined rows can be skipped and split targets can be restored or created 
         ->and($source->fresh()->trashed())->toBeTrue()
         ->and($term->refresh()->studyPrograms->modelKeys())->toBe([$existing->id, $medicine->id, $nursing->id])
         ->and($term->studyDegreeValues())->toBe(['BA', 'MA'])
-        ->and($term->toArray()['languages'])->toBe(['en', 'other'])
+        ->and($term->toArray()['languages'])->toBe(['lt', 'en'])
         ->and($term->getRawOriginal('updated_at'))->toBe('2024-01-02 03:04:05');
 
     expect(array_sum(ApplyStudyProgramChanges::execute($this->actor, $registry, null, $preview()->fingerprint)))->toBe(0);

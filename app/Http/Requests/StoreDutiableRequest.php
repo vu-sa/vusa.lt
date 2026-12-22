@@ -87,7 +87,7 @@ class StoreDutiableRequest extends FormRequest
             'start_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'languages' => ['nullable', 'array', 'list'],
-            'languages.*' => ['required', 'distinct', Rule::enum(StudyLanguage::class)],
+            'languages.*' => ['required', 'distinct', Rule::enum(StudyLanguage::class)->only(StudyLanguage::mentoring())],
             'study_program_ids' => ['nullable', 'array', 'list', 'max:20'],
             'study_program_ids.*' => ['required', 'ulid', 'distinct:ignore_case', SoftDeleteRules::existsLive('study_programs')],
             'study_degrees' => ['nullable', 'array', 'list'],

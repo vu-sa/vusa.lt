@@ -1,15 +1,15 @@
 import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue';
 
 import type { CuratorSection } from '@/Types/contacts';
-import type { StudyLanguage } from '@/Utils/studyLanguages';
+import { MENTORING_LANGUAGES, type MentoringLanguage } from '@/Utils/studyLanguages';
 
-export type ContactLanguage = 'all' | StudyLanguage;
+export type ContactLanguage = 'all' | MentoringLanguage;
 
 interface ContactWithLanguages {
   duties?: Array<{ languages?: readonly string[] | null }>;
 }
 
-const speaks = (contact: ContactWithLanguages, language: StudyLanguage): boolean =>
+const speaks = (contact: ContactWithLanguages, language: MentoringLanguage): boolean =>
   (contact.duties ?? []).some(duty => duty.languages?.includes(language));
 
 /** English pages open on the English-speaking curators; everyone else stays one press away. */
@@ -23,18 +23,13 @@ export function useContactLanguageFilter<T extends ContactWithLanguages>(
 ) {
   const chosen = ref<ContactLanguage | null>(null);
 
-  const separates = (language: StudyLanguage): boolean => {
+  const separates = (language: MentoringLanguage): boolean => {
     const matching = toValue(contacts).filter(contact => speaks(contact, language)).length;
 
     return matching > 0 && matching < toValue(contacts).length;
   };
 
-  const visible = computed(() => toValue(options.enabled) && (separates('lt') || separates('en') || separates('other')));
-  const languages = computed<StudyLanguage[]>(() => [
-    'lt',
-    'en',
-    ...(toValue(contacts).some(contact => speaks(contact, 'other')) ? ['other' as const] : []),
-  ]);
+  const visible = computed(() => toValue(options.enabled) && MENTORING_LANGUAGES.some(separates));
 
   const language = computed<ContactLanguage>({
     get: () => {
@@ -61,5 +56,5 @@ export function useContactLanguageFilter<T extends ContactWithLanguages>(
     }))
     .filter(section => section.people.length > 0));
 
-  return { visible, languages, language, filtered, sections };
+  return { visible, language, filtered, sections };
 }

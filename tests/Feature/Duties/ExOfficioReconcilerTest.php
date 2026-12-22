@@ -546,7 +546,7 @@ test('new ex officio seats carry language details and retain their own later edi
     $source = reconcilerSource(['study_program_ids' => [$other->id, $english->id]]);
     $seat = $source->derivedDutiables()->sole();
 
-    expect($seat->effectiveLanguages())->toBe(['en', 'other'])
+    expect($seat->effectiveLanguages())->toBe(['en'])
         ->and($seat->studyPrograms->modelKeys())->toBe([]);
 
     $seat->update(['languages' => ['lt']]);

@@ -17,6 +17,8 @@ test('a term resolves its languages independently of the current locale', functi
     'inherited' => [null, ['en'], ['en']],
     'mixed' => [['en', 'lt'], null, ['lt', 'en']],
     'nothing stated' => [null, null, ['lt']],
+    'programme in another language' => [null, ['other'], ['lt']],
+    'programme in English and another language' => [null, ['en', 'other'], ['en']],
     'English mentor in a Lithuanian programme' => [['en'], ['lt'], ['en']],
 ]);
 

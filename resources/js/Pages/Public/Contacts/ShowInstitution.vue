@@ -329,7 +329,7 @@ import { RuledGrid, type RuledGridColumns } from '@/Components/Brand';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
 import type { ContactDuty, CuratorSection } from '@/Types/contacts';
 import { safeHref } from '@/Utils/safeHref';
-import type { StudyLanguage } from '@/Utils/studyLanguages';
+import { MENTORING_LANGUAGES, type MentoringLanguage } from '@/Utils/studyLanguages';
 import { studyLevelLabel, wholeLevelLabel } from '@/Utils/studyLevels';
 
 import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
@@ -391,7 +391,7 @@ const props = defineProps<{
   curatorSections?: CuratorSection[] | null;
 }>();
 
-const { visible: showLanguageFilter, languages: contactLanguages, language: contactLanguage, filtered: shownContacts, sections } = useContactLanguageFilter(
+const { visible: showLanguageFilter, language: contactLanguage, filtered: shownContacts, sections } = useContactLanguageFilter(
   () => props.contacts,
   { enabled: () => props.activeDutyTypeTab === 'kuratoriai', locale: () => $page.props.app.locale, sections: () => props.curatorSections },
 );
@@ -415,17 +415,16 @@ const sectionTitle = (section: CuratorSection): string => {
   return section.kind === 'program' ? section.name ?? '' : $t('Kiti kuratoriai');
 };
 
-const languageLabel = (language: StudyLanguage): string => {
+const languageLabel = (language: MentoringLanguage): string => {
   switch (language) {
     case 'lt': return $t('Lietuvių kalba');
     case 'en': return $t('Anglų kalba');
-    case 'other': return $t('Kita kalba');
   }
 };
 
 const languageOptions = computed<Array<{ value: ContactLanguage; label: string }>>(() => [
   { value: 'all', label: $t('Visi') },
-  ...contactLanguages.value.map(value => ({ value, label: languageLabel(value) })),
+  ...MENTORING_LANGUAGES.map(value => ({ value, label: languageLabel(value) })),
 ]);
 
 // Set breadcrumbs

@@ -50,7 +50,7 @@
                 data-testid="contact-duty-languages"
                 class="ml-1 inline-block border border-border px-1 text-[0.6875rem] font-bold uppercase leading-4 text-foreground"
               >
-                <span aria-hidden="true">{{ duty.languages.map(language => language === 'other' ? $t('kita kalba') : language).join(' / ') }}</span>
+                <span aria-hidden="true">{{ duty.languages.join(' / ') }}</span>
                 <span class="sr-only">{{ $t('Kuravimo kalba') }}: {{ studyLanguagesLabel(duty.languages) }}</span>
               </span>
             </span>

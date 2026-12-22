@@ -228,12 +228,12 @@
           </div>
 
           <div v-if="showLanguages" class="space-y-1.5" data-testid="assign-languages">
-            <Label for="languages" class="text-sm font-medium">
+            <p class="text-sm leading-none font-medium">
               {{ $t('Kuravimo kalba') }}
-            </Label>
-            <NativeSelect id="languages" v-model="languageChoice" :options="languageOptions" />
+            </p>
+            <StudyLanguageTags v-model="form.languages" :options="MENTORING_LANGUAGES" :label="$t('Kuravimo kalba')" />
             <p class="text-xs text-muted-foreground">
-              {{ $t('Matoma vusa.lt') }} · {{ $t('Keisk tik tada, kai kuruojama ne programos dėstymo kalba.') }}
+              {{ $t('Matoma vusa.lt') }}<template v-if="!form.languages?.length"> · {{ languageFallback }}</template>
             </p>
             <p v-if="form.errors.languages" class="text-xs text-destructive">
               {{ form.errors.languages }}
@@ -399,6 +399,7 @@ import { Input } from '@/Components/ui/input';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { imageFromCachedUrl } from '@/Types/media';
 import { Label } from '@/Components/ui/label';
+import StudyLanguageTags from '@/Components/AdminForms/StudyLanguageTags.vue';
 import { NativeSelect, type NativeSelectOption } from '@/Components/ui/native-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { useApi } from '@/Composables/useApi';
@@ -406,7 +407,7 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import type { AssignmentDuty, AssignmentTerm, AssignmentUser, ExistingTerm } from '@/Types/DutyAssignment';
 import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
-import { choiceToLanguages, inheritedLanguages, languagesToChoice, studyLanguageOptions, studyLanguagesLabel, type StudyLanguage } from '@/Utils/studyLanguages';
+import { inheritedLanguages, MENTORING_LANGUAGES, studyLanguagesLabel, type StudyLanguage } from '@/Utils/studyLanguages';
 import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
 
 import StudyScopeSelect from '../StudyPrograms/StudyScopeSelect.vue';
@@ -781,15 +782,13 @@ const programOptions = computed(() => availableStudyPrograms.value.map(program =
 const studyScopeError = computed(() => Object.entries(form.errors)
   .find(([field]) => /^study_(program_ids|degrees)/.test(field))?.[1]);
 
-const languageChoice = computed({
-  get: () => languagesToChoice(form.languages),
-  set: (choice: string) => { form.languages = choiceToLanguages(choice); },
-});
-const languageOptions = computed(() => {
+const languageFallback = computed(() => {
   const chosen = availableStudyPrograms.value.filter(program => form.study_program_ids.includes(String(program.id)));
-  const source = chosen.length === 0 ? $t('Nenurodyta') : $t('Kaip studijų programos');
+  const language = studyLanguagesLabel(inheritedLanguages(chosen)).toLowerCase();
 
-  return studyLanguageOptions(`${source} · ${studyLanguagesLabel(inheritedLanguages(chosen))}`);
+  return chosen.length === 0
+    ? $t('Nepasirinkus laikoma, kad kuruojama :language kalba.', { language })
+    : $t('Nepasirinkus nustatoma pagal studijų programas: :language.', { language });
 });
 
 const onExtrasToggle = (event: Event) => {

@@ -347,11 +347,12 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
             return $this->languages->pluck('value')->all();
         }
 
-        $languages = StudyLanguage::ordered($this->studyPrograms
+        $languages = $this->studyPrograms
             ->reject(fn (StudyProgram $program): bool => $program->trashed())
-            ->flatMap(fn (StudyProgram $program) => $program->languages?->pluck('value') ?? [])->all());
+            ->flatMap(fn (StudyProgram $program) => $program->languages?->all() ?? [])
+            ->pipe(fn ($taught) => array_filter(StudyLanguage::mentoring(), fn (StudyLanguage $language): bool => $taught->contains($language)));
 
-        return $languages === [] ? null : $languages;
+        return $languages === [] ? null : array_column($languages, 'value');
     }
 
     /** @return list<string> */

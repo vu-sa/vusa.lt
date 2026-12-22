@@ -34,10 +34,10 @@
       </div>
 
       <div v-if="item.language_note" class="flex max-w-md flex-col gap-1 pt-1">
-        <label :for="`language-${item.key}`" class="text-sm">
+        <p class="text-sm">
           {{ $t('Sąraše parašyta „:note“. Kuria kalba dėstoma?', { note: item.language_note }) }}
-        </label>
-        <NativeSelect :id="`language-${item.key}`" :model-value="language ?? ''" :options="studyLanguageOptions($t('Nenurodyta'))" @update:model-value="value => emit('language', String(value ?? ''))" />
+        </p>
+        <StudyLanguageTags :model-value="choiceToLanguages(language ?? '')" :options="STUDY_LANGUAGES" :label="$t('Dėstymo kalba')" @update:model-value="value => emit('language', languagesToChoice(value))" />
       </div>
     </div>
   </li>
@@ -47,10 +47,11 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
+import StudyLanguageTags from '@/Components/AdminForms/StudyLanguageTags.vue';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { getDegreeOptions } from '@/Utils/Degrees';
-import { choiceToLanguages, studyLanguageOptions, studyLanguagesLabel } from '@/Utils/studyLanguages';
+import { choiceToLanguages, languagesToChoice, STUDY_LANGUAGES, studyLanguagesLabel } from '@/Utils/studyLanguages';
 
 import type { ImportChange, ImportItem } from './types';
 

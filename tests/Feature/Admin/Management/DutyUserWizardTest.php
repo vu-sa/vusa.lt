@@ -545,6 +545,10 @@ test('batch assignments keep language overrides per person', function (): void {
     $this->post(route('duties.batchUpdateUsers', $this->duty), ['user_changes' => $changes])
         ->assertSessionHasErrors('user_changes.0.languages');
 
+    $changes[0]['languages'] = ['other'];
+    $this->post(route('duties.batchUpdateUsers', $this->duty), ['user_changes' => $changes])
+        ->assertSessionHasErrors('user_changes.0.languages.0');
+
     $changes[0]['languages'] = [];
     $this->post(route('duties.batchUpdateUsers', $this->duty), ['user_changes' => $changes])
         ->assertSessionHasNoErrors();

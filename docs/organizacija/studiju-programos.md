@@ -57,10 +57,11 @@ Programai nurodoma, kuria kalba ji dėstoma.
 </ChangelogNote>
 
 Programa gali būti dėstoma **lietuvių**, **anglų**, **kita kalba** arba keliomis iš jų. **Kita kalba** tinka
-visoms likusioms, pvz., lenkų. Pagal tai viešuose
-kontaktuose nustatoma, kuria kalba kuruoja šios programos kuratoriai. Kol kalba nenurodyta, laikoma, kad
-programa dėstoma lietuviškai. Jei kuratorius kuruoja kita kalba, ji nurodoma
-[jo pareigose](/organizacija/pareigybes#kuravimo-kalba).
+visoms likusioms, pvz., lenkų.
+
+Pagal lietuvių ir anglų kalbas viešuose kontaktuose nustatoma, kuria kalba kuruoja šios programos kuratoriai.
+Jei nenurodyta nė viena iš jų, laikoma, kad kuruojama lietuviškai. Kitokia kuravimo kalba nurodoma kuratoriaus
+[pareigose](/organizacija/pareigybes#kuravimo-kalba).
 
 ### Apsauga nuo trynimo {#apsauga}
 
