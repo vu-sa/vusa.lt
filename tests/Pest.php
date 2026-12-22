@@ -54,20 +54,13 @@ pest()->browser()->timeout(15_000);
 |
 | Tia reruns only the tests affected by your changes and replays cached results for the rest.
 | `locally()` enables it for local runs only; ci.yml passes `--ci`, so every CI run is a full,
-| sharded run. tia-baseline.yml records the shared baseline from main for local runs to fetch.
+| sharded run.
 |
 | Escape hatches: `--no-tia` (one full run), `--fresh` (discard the graph and re-record).
 |
 */
 
-$tia = pest()->tia()->locally();
-
-// Baseline fetching shells out to the GitHub CLI. Pest aborts the run (exit 1) when `gh` is
-// missing or unauthenticated (Sail ships without it; cloud sessions have it logged out), so opt
-// in only where it can actually fetch.
-if (shell_exec('gh auth status >/dev/null 2>&1 && echo ok') !== null) {
-    $tia->baselined();
-}
+pest()->tia()->locally();
 
 /*
 |--------------------------------------------------------------------------

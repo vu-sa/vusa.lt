@@ -22,8 +22,7 @@ use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\AgendaCompletionTaskHandler;
 use App\Tasks\Handlers\AgendaCreationTaskHandler;
 use App\Tasks\Handlers\PeriodicityGapTaskHandler;
-use App\Tasks\Handlers\PickupTaskHandler;
-use App\Tasks\Handlers\ReturnTaskHandler;
+use App\Tasks\Handlers\ReservationTaskHandler;
 use App\ValueObjects\InstitutionActivityStatusData;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -63,8 +62,7 @@ class RepopulateTasks extends Command
 
     public function __construct(
         protected PeriodicityGapTaskHandler $periodicityGapHandler,
-        protected PickupTaskHandler $pickupHandler,
-        protected ReturnTaskHandler $returnHandler,
+        protected ReservationTaskHandler $reservationHandler,
         protected AgendaCreationTaskHandler $agendaCreationHandler,
         protected AgendaCompletionTaskHandler $agendaCompletionHandler,
         protected ResolveActivityRequestEligibility $activityEligibility,
@@ -372,8 +370,7 @@ class RepopulateTasks extends Command
      */
     protected function repopulatePickupTask(Reservation $reservation, $resources, bool $dryRun): array
     {
-        // findOrCreate is already idempotent - it returns existing task
-        $existingTask = $this->pickupHandler->findExistingTask($reservation);
+        $existingTask = $this->reservationHandler->findExistingTask($reservation, ActionType::Pickup);
 
         if ($existingTask) {
             return ['created' => 0, 'skipped' => 1];
@@ -388,21 +385,18 @@ class RepopulateTasks extends Command
         // Get earliest start time from resources
         $dueDate = $resources->min('start_time');
 
-        $this->pickupHandler->findOrCreate(
+        $task = $this->reservationHandler->findOrCreate(
+            actionType: ActionType::Pickup,
             name: __('Atsiimti rezervacijos išteklius'),
             model: $reservation,
             users: $reservation->users,
             dueDate: $dueDate?->toDateTimeString(),
         );
 
-        // Update total items to match actual count
-        $task = $this->pickupHandler->findExistingTask($reservation);
-        if ($task) {
-            $metadata = $task->metadata ?? ['items_total' => 0, 'items_completed' => 0];
-            $metadata['items_total'] = $resources->count();
-            $task->metadata = $metadata;
-            $task->save();
-        }
+        $metadata = $task->metadata ?? ['items_total' => 0, 'items_completed' => 0];
+        $metadata['items_total'] = $resources->count();
+        $task->metadata = $metadata;
+        $task->save();
 
         $this->line("    ✓ Created pickup task for reservation #{$reservation->id}");
 
@@ -414,7 +408,7 @@ class RepopulateTasks extends Command
      */
     protected function repopulateReturnTask(Reservation $reservation, $resources, bool $dryRun): array
     {
-        $existingTask = $this->returnHandler->findExistingTask($reservation);
+        $existingTask = $this->reservationHandler->findExistingTask($reservation, ActionType::Return);
 
         if ($existingTask) {
             return ['created' => 0, 'skipped' => 1];
@@ -429,21 +423,18 @@ class RepopulateTasks extends Command
         // Get latest end time from resources
         $dueDate = $resources->max('end_time');
 
-        $this->returnHandler->findOrCreate(
+        $task = $this->reservationHandler->findOrCreate(
+            actionType: ActionType::Return,
             name: __('Grąžinti rezervacijos išteklius'),
             model: $reservation,
             users: $reservation->users,
             dueDate: $dueDate?->toDateTimeString(),
         );
 
-        // Update total items to match actual count
-        $task = $this->returnHandler->findExistingTask($reservation);
-        if ($task) {
-            $metadata = $task->metadata ?? ['items_total' => 0, 'items_completed' => 0];
-            $metadata['items_total'] = $resources->count();
-            $task->metadata = $metadata;
-            $task->save();
-        }
+        $metadata = $task->metadata ?? ['items_total' => 0, 'items_completed' => 0];
+        $metadata['items_total'] = $resources->count();
+        $task->metadata = $metadata;
+        $task->save();
 
         $this->line("    ✓ Created return task for reservation #{$reservation->id}");
 

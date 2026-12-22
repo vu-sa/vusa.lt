@@ -202,7 +202,7 @@ jobs:
     runs-on: ubuntu-latest
     name: PHP Tests (${{ matrix.shard }}/4)
     # Split across four runners: one 4-vCPU runner took 5-12 minutes. Pull requests shard too, because
-    # TIA never paid off here: under --coverage Pest skips it whenever the baseline graph is missing or
+    # TIA never paid off here: under --coverage Pest skips it whenever the graph is missing or
     # drifted, and the one PR run it did narrow (to 440 files) took 712s, longer than a full run.
     strategy:
       fail-fast: false

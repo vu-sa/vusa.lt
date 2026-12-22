@@ -51,6 +51,7 @@ const fakeMultiSearchResponse = (searches: Array<{ collection: string }>) => ({
 });
 
 const mockFetch = vi.fn();
+const SEARCH_OPTIONS = { perPage: 5, filteredPerPage: 12 };
 
 describe('usePublicMultiSearch', () => {
   beforeEach(() => {
@@ -89,7 +90,7 @@ describe('usePublicMultiSearch', () => {
 
   it('searches all six public collections in a single multi_search request', async () => {
     const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-    const controller = usePublicMultiSearch();
+    const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
     controller.search('studentai', true);
     await flushPromises();
@@ -115,7 +116,7 @@ describe('usePublicMultiSearch', () => {
 
   it('distributes results per section and orders sections by relevance', async () => {
     const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-    const controller = usePublicMultiSearch();
+    const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
     controller.search('studentai', true);
     await flushPromises();
@@ -163,7 +164,7 @@ describe('usePublicMultiSearch', () => {
     });
 
     const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-    const controller = usePublicMultiSearch();
+    const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
     controller.search('studentai', true);
     await flushPromises();
@@ -176,7 +177,7 @@ describe('usePublicMultiSearch', () => {
 
   it('appends the next page when loading more for a single collection', async () => {
     const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-    const controller = usePublicMultiSearch();
+    const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
     controller.search('studentai', true);
     await flushPromises();
@@ -203,7 +204,7 @@ describe('usePublicMultiSearch', () => {
 
   it('falls back to browsing everything for queries shorter than the minimum length', async () => {
     const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-    const controller = usePublicMultiSearch();
+    const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
     controller.search('a', true);
     await flushPromises();
@@ -216,7 +217,7 @@ describe('usePublicMultiSearch', () => {
 
   it('runs a wildcard browse search on demand, populating results and counts', async () => {
     const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-    const controller = usePublicMultiSearch();
+    const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
     controller.search(controller.browseQuery, true);
     await flushPromises();
@@ -233,7 +234,7 @@ describe('usePublicMultiSearch', () => {
 
   it('returns to browsing everything when the search box is cleared', async () => {
     const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-    const controller = usePublicMultiSearch();
+    const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
     controller.search('studentai', true);
     await flushPromises();
@@ -249,7 +250,7 @@ describe('usePublicMultiSearch', () => {
 
   it('shows every collection when none are selected (no filter)', async () => {
     const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-    const controller = usePublicMultiSearch();
+    const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
     expect(controller.enabledCollections.value).toEqual([]);
 
@@ -263,7 +264,7 @@ describe('usePublicMultiSearch', () => {
 
   it('narrows results to the selected collections once at least one is checked', async () => {
     const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-    const controller = usePublicMultiSearch();
+    const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
     controller.search('studentai', true);
     await flushPromises();
@@ -291,13 +292,13 @@ describe('usePublicMultiSearch', () => {
 
   it('fetches a larger page for visible collections once filtered, and a minimal one for hidden collections', async () => {
     const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-    const controller = usePublicMultiSearch();
+    const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
     controller.search('studentai', true);
     await flushPromises();
     // No filter yet: every collection uses the browse/preview page size.
     let body = JSON.parse(mockFetch.mock.calls[0][1].body);
-    expect(body.searches.find((s: { collection: string }) => s.collection === 'documents').per_page).toBe(6);
+    expect(body.searches.find((s: { collection: string }) => s.collection === 'documents').per_page).toBe(5);
 
     controller.toggleCollection('documents');
     await flushPromises();
@@ -311,7 +312,7 @@ describe('usePublicMultiSearch', () => {
 
   it('resetCollections clears the filter back to "show everything" and refetches', async () => {
     const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-    const controller = usePublicMultiSearch();
+    const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
     controller.search('studentai', true);
     await flushPromises();
@@ -327,13 +328,61 @@ describe('usePublicMultiSearch', () => {
     expect(controller.totalResultCount.value).toBe(3 + 2 + 5 + 1 + 0 + 4);
   });
 
+  it('matches partial words for documents and shares locale-aware defaults across collections', async () => {
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        app: { locale: 'en' },
+        typesenseConfig: {
+          apiKey: 'search-only-key',
+          nodes: [{ protocol: 'http', host: 'localhost', port: 8108 }],
+          collections: {
+            public_news: 'public_news',
+            public_pages: 'public_pages',
+            calendar: 'calendar',
+            documents: 'documents',
+            public_meetings: 'public_meetings',
+            public_institutions: 'public_institutions',
+          },
+        },
+      }),
+    );
+
+    const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
+    const controller = usePublicMultiSearch(SEARCH_OPTIONS);
+
+    controller.search('stud', true);
+    await flushPromises();
+
+    const body = JSON.parse(mockFetch.mock.lastCall?.[1].body);
+    const byCollection = Object.fromEntries(body.searches.map((s: { collection: string }) => [s.collection, s]));
+
+    expect(byCollection.documents).toMatchObject({
+      query_by: 'title,summary,content_type,document_year,document_date_formatted',
+      query_by_weights: '10,3,2,6,4',
+      filter_by: 'is_active:=true',
+      prefix: true,
+      sort_by: '_text_match:desc,document_date:desc',
+    });
+    expect(byCollection.public_institutions).toMatchObject({
+      query_by: 'name_en,name_lt,short_name_en,short_name_lt,alias,current_user_names',
+      query_by_weights: '10,8,6,4,3,5',
+      sort_by: '_text_match(buckets: 10):desc,display_priority:desc,name_lt:asc',
+      prefix: true,
+    });
+    expect(byCollection.public_meetings).toMatchObject({
+      query_by: 'title,description,institution_name_en',
+      query_by_weights: '10,5,3',
+      sort_by: '_text_match:desc,start_time:desc',
+    });
+  });
+
   describe('search term analytics', () => {
     // The fake response totals 3 + 2 + 5 + 1 + 0 + 4 across the six collections.
     const TOTAL_HITS = 15;
 
     it('reports a submitted search with the term and total result count', async () => {
       const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-      const controller = usePublicMultiSearch();
+      const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
       controller.search('studentai', true);
       await flushPromises();
@@ -348,7 +397,7 @@ describe('usePublicMultiSearch', () => {
 
     it('lowercases and truncates the reported term', async () => {
       const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-      const controller = usePublicMultiSearch();
+      const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
       controller.search(`  STUDENTŲ ${'a'.repeat(80)}  `, true);
       await flushPromises();
@@ -362,7 +411,7 @@ describe('usePublicMultiSearch', () => {
       vi.useFakeTimers();
 
       const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-      const controller = usePublicMultiSearch();
+      const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
       // Type progressively; each keystroke goes through the as-you-type debounce.
       controller.search('vu');
@@ -388,7 +437,7 @@ describe('usePublicMultiSearch', () => {
 
     it('refetches with new page sizes but does not re-report the same term when a collection is toggled', async () => {
       const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-      const controller = usePublicMultiSearch();
+      const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
       controller.search('studentai', true);
       await flushPromises();
@@ -414,7 +463,7 @@ describe('usePublicMultiSearch', () => {
       });
 
       const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-      const controller = usePublicMultiSearch();
+      const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
       controller.search('nerandama', true);
       await flushPromises();
@@ -428,7 +477,7 @@ describe('usePublicMultiSearch', () => {
 
     it('does not report terms below the minimum length', async () => {
       const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-      const controller = usePublicMultiSearch();
+      const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
       controller.search('a', true);
       await flushPromises();
@@ -438,7 +487,7 @@ describe('usePublicMultiSearch', () => {
 
     it('reports the same term again after clearFilters resets the search', async () => {
       const { usePublicMultiSearch } = await import('../usePublicMultiSearch');
-      const controller = usePublicMultiSearch();
+      const controller = usePublicMultiSearch(SEARCH_OPTIONS);
 
       controller.search('studentai', true);
       await flushPromises();

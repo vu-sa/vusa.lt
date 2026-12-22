@@ -6,6 +6,7 @@ use App\Enums\DocumentStatus;
 use App\Models\Document;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
@@ -14,6 +15,10 @@ use Illuminate\Support\Facades\Log;
 class SyncStaleDocumentsJob implements ShouldQueue
 {
     use InteractsWithQueue, Queueable, SerializesModels;
+
+    private const int REFRESH_CYCLE_DAYS = 14;
+
+    private const int STALE_AFTER_DAYS = 7;
 
     /**
      * The number of times the job may be attempted.
@@ -37,87 +42,46 @@ class SyncStaleDocumentsJob implements ShouldQueue
      */
     public function handle(): void
     {
-        Log::info('Starting scheduled rolling document refresh (14-day cycle)');
+        $totalPublished = $this->refreshable()->count();
+        $dailyQuota = $totalPublished > 0 ? (int) ceil($totalPublished / self::REFRESH_CYCLE_DAYS) : 0;
 
-        // Get documents for refresh using rolling strategy
-        $documentsToRefresh = $this->getDocumentsForRefresh();
+        $documentsToRefresh = $dailyQuota > 0
+            ? $this->getDocumentsForRefresh($dailyQuota)
+            : new Collection;
 
-        if ($documentsToRefresh->isEmpty()) {
-            Log::info('No documents selected for refresh cycle');
-
-            return;
-        }
-
-        // Log age distribution for monitoring
-        $ageStats = $this->getDocumentAgeStatistics($documentsToRefresh);
-        Log::info('Selected documents for 14-day rolling refresh', [
-            'count' => $documentsToRefresh->count(),
-            'age_distribution' => $ageStats,
-        ]);
-
-        $successCount = 0;
-
-        foreach ($documentsToRefresh->values() as $document) {
+        foreach ($documentsToRefresh->values() as $index => $document) {
             SyncDocumentFromSharePointJob::dispatch($document)
-                ->delay(now()->addMilliseconds($successCount * $this->spacingMilliseconds));
-            $successCount++;
+                ->delay(now()->addMilliseconds($index * $this->spacingMilliseconds));
         }
 
         Log::info('Completed rolling document refresh dispatch', [
-            'dispatched' => $successCount,
-            'total_selected' => $documentsToRefresh->count(),
-            'refresh_cycle' => '14-day rolling strategy',
+            'total_published' => $totalPublished,
+            'daily_quota' => $dailyQuota,
+            'dispatched' => $documentsToRefresh->count(),
         ]);
     }
 
     /**
-     * Get documents for refresh using rolling 14-day cycle strategy
+     * @return Collection<int, Document>
      */
-    private function getDocumentsForRefresh()
+    private function getDocumentsForRefresh(int $dailyQuota): Collection
     {
-        $dailyQuota = $this->calculateDynamicDailyQuota();
+        $criticalCutoff = now()->subDays(self::REFRESH_CYCLE_DAYS)->toDateTimeString();
+        $staleCutoff = now()->subDays(self::STALE_AFTER_DAYS);
 
-        Log::info('Calculated daily refresh quota', [
-            'daily_quota' => $dailyQuota,
-            'total_documents' => $this->refreshable()->count(),
-        ]);
-
-        // Priority 1: Documents older than 14 days (critical refresh needed)
-        $criticalDocs = $this->eligibleForRefresh()
-            ->where(function ($query): void {
+        return $this->eligibleForRefresh()
+            ->where(function (Builder $query) use ($staleCutoff): void {
                 $query->whereNull('checked_at')
-                    ->orWhere('checked_at', '<', now()->subDays(14));
+                    ->orWhere('checked_at', '<=', $staleCutoff);
             })
-            // Documents that already have a public link come first
-            ->orderByRaw('CASE WHEN anonymous_url IS NOT NULL THEN 1 ELSE 2 END')
-            ->orderBy('checked_at', 'asc') // Oldest first within each priority
+            // Critical band precedes 7-14 day documents so unlinked files still get reached instead of starving.
+            ->orderByRaw('CASE WHEN checked_at IS NULL OR checked_at < ? THEN 0 ELSE 1 END', [$criticalCutoff])
+            ->orderByRaw('CASE WHEN anonymous_url IS NOT NULL THEN 0 ELSE 1 END')
+            ->orderByRaw('CASE WHEN checked_at IS NULL THEN 0 ELSE 1 END')
+            ->orderBy('checked_at', 'asc')
+            ->orderBy('id', 'asc')
             ->limit($dailyQuota)
             ->get();
-
-        $remaining = $dailyQuota - $criticalDocs->count();
-
-        // Priority 2: Fill remaining quota with documents from 7-14 day range (random selection)
-        if ($remaining > 0) {
-            $additionalDocs = $this->eligibleForRefresh()
-                ->whereBetween('checked_at', [now()->subDays(14), now()->subDays(7)])
-                ->inRandomOrder()
-                ->limit($remaining)
-                ->get();
-
-            Log::info('Filled remaining quota with additional documents', [
-                'critical_docs' => $criticalDocs->count(),
-                'additional_docs' => $additionalDocs->count(),
-                'total_selected' => $criticalDocs->count() + $additionalDocs->count(),
-            ]);
-
-            return $criticalDocs->concat($additionalDocs);
-        }
-
-        Log::info('Daily quota filled entirely with critical documents', [
-            'critical_docs' => $criticalDocs->count(),
-        ]);
-
-        return $criticalDocs;
     }
 
     /**
@@ -130,72 +94,6 @@ class SyncStaleDocumentsJob implements ShouldQueue
         return Document::query()
             ->where('status', DocumentStatus::Published)
             ->whereNull('removed_from_sharepoint_at');
-    }
-
-    /**
-     * Calculate dynamic daily quota for 14-day rolling refresh cycle
-     */
-    private function calculateDynamicDailyQuota(): int
-    {
-        $totalDocs = $this->refreshable()->count();
-        $refreshCycleDays = 14; // Could be moved to config in future
-
-        // Calculate base quota (documents per day to refresh all docs in 14 days)
-        $baseQuota = max(1, ceil($totalDocs / $refreshCycleDays));
-
-        // Add randomization to prevent predictable patterns (±10%)
-        $minQuota = max(1, (int) ($baseQuota * 0.9));
-        $maxQuota = (int) ($baseQuota * 1.1);
-
-        $dynamicQuota = random_int($minQuota, $maxQuota);
-
-        Log::debug('Daily quota calculation', [
-            'total_documents' => $totalDocs,
-            'refresh_cycle_days' => $refreshCycleDays,
-            'base_quota' => $baseQuota,
-            'min_quota' => $minQuota,
-            'max_quota' => $maxQuota,
-            'selected_quota' => $dynamicQuota,
-        ]);
-
-        return $dynamicQuota;
-    }
-
-    /**
-     * Get document age distribution statistics for monitoring
-     */
-    private function getDocumentAgeStatistics($documents): array
-    {
-        $now = now();
-        $ageGroups = [
-            'never_checked' => 0,
-            '0_7_days' => 0,
-            '7_14_days' => 0,
-            '14_30_days' => 0,
-            'over_30_days' => 0,
-        ];
-
-        foreach ($documents as $document) {
-            if (! $document->checked_at) {
-                $ageGroups['never_checked']++;
-
-                continue;
-            }
-
-            $daysSinceCheck = $now->diffInDays($document->checked_at);
-
-            if ($daysSinceCheck <= 7) {
-                $ageGroups['0_7_days']++;
-            } elseif ($daysSinceCheck <= 14) {
-                $ageGroups['7_14_days']++;
-            } elseif ($daysSinceCheck <= 30) {
-                $ageGroups['14_30_days']++;
-            } else {
-                $ageGroups['over_30_days']++;
-            }
-        }
-
-        return $ageGroups;
     }
 
     /** @return Builder<Document> */

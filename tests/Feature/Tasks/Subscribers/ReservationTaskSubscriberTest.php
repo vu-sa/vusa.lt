@@ -13,12 +13,14 @@ use App\Models\ResourceCategory;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Notifications\TaskAutoCompletedNotification;
 use App\States\ReservationResource\Created;
 use App\States\ReservationResource\Lent;
 use App\States\ReservationResource\Reserved;
 use App\States\ReservationResource\Returned;
 use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
+use App\Tasks\Handlers\ReservationTaskHandler;
 use App\Tasks\Subscribers\ReservationTaskSubscriber;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -209,6 +211,7 @@ describe('ReservationTaskSubscriber', function (): void {
             $pickupTask->refresh();
 
             expect($pickupTask->completed_at)->not->toBeNull();
+            Notification::assertSentTo($user, TaskAutoCompletedNotification::class);
         });
     });
 
@@ -306,7 +309,61 @@ describe('ReservationTaskSubscriber', function (): void {
             $returnTask->refresh();
 
             expect($returnTask->completed_at)->not->toBeNull();
+            Notification::assertSentTo($user, TaskAutoCompletedNotification::class);
         });
+    });
+
+    test('live sync uses latest pickup start_time while repopulation uses earliest start_time', function (): void {
+        $tenant = Tenant::query()->firstOrFail();
+        $user = User::factory()->create();
+        $earlierStart = today()->addDays(2)->setTime(9, 0);
+        $laterStart = today()->addDays(4)->setTime(14, 0);
+        $earlierEnd = today()->addDays(5)->setTime(12, 0);
+        $laterEnd = today()->addDays(6)->setTime(18, 0);
+
+        $liveReservation = Reservation::factory()->create(['start_time' => $earlierStart, 'end_time' => $laterEnd]);
+        $liveReservation->users()->attach($user);
+        foreach ([[$earlierStart, $earlierEnd], [$laterStart, $laterEnd]] as [$start, $end]) {
+            $resource = Resource::factory()->for($tenant)->create();
+            $liveReservation->resources()->attach($resource, [
+                'quantity' => 1,
+                'start_time' => $start,
+                'end_time' => $end,
+                'state' => Created::$name,
+            ]);
+        }
+
+        foreach (ReservationResource::query()->where('reservation_id', $liveReservation->id)->get() as $pivot) {
+            $pivot->state->transitionTo(Reserved::class);
+        }
+
+        $livePickup = $liveReservation->tasks()->where('action_type', ActionType::Pickup)->sole();
+        expect($livePickup->due_date->toDateTimeString())->toBe($laterStart->toDateTimeString());
+
+        $repopReservation = Reservation::factory()->create(['start_time' => $earlierStart, 'end_time' => $laterEnd]);
+        $repopReservation->users()->attach($user);
+        foreach ([[$earlierStart, $earlierEnd], [$laterStart, $laterEnd]] as [$start, $end]) {
+            $resource = Resource::factory()->for($tenant)->create();
+            $repopReservation->resources()->attach($resource, [
+                'quantity' => 1,
+                'start_time' => $start,
+                'end_time' => $end,
+                'state' => Reserved::$name,
+            ]);
+        }
+
+        $this->artisan('tasks:repopulate', ['model' => 'reservation'])->assertSuccessful();
+
+        $repopPickup = $repopReservation->tasks()->where('action_type', ActionType::Pickup)->sole();
+        expect($repopPickup->due_date->toDateTimeString())->toBe($earlierStart->toDateTimeString())
+            ->and($repopPickup->metadata['items_total'])->toBe(2);
+    });
+
+    test('ReservationTaskHandler rejects non-reservation action types', function (): void {
+        $reservation = Reservation::factory()->create();
+
+        expect(fn () => app(ReservationTaskHandler::class)->findExistingTask($reservation, ActionType::Manual))
+            ->toThrow(InvalidArgumentException::class);
     });
 
     test('reopens and resynchronizes tasks when lifecycle steps move backwards', function (): void {

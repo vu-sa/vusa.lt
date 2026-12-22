@@ -20,6 +20,24 @@ import { documentWithMatch, type HighlightedHit } from '@/Search/core/matches';
 import { buildProfileParams } from '@/Search/core/profiles';
 import { ErrorUtils } from '@/Search/core/services/SearchErrorUtils';
 import { createSearchReporter } from '@/Search/core/searchReporter';
+import {
+  DOCUMENT_ACTIVE_FILTER,
+  DOCUMENT_BROWSE_SORT,
+  DOCUMENT_COLLECTION,
+  DOCUMENT_SEARCH_DEFAULTS,
+} from '@/Search/public/documents';
+import {
+  INSTITUTION_COLLECTION,
+  INSTITUTION_RELEVANCE_SORT,
+  institutionBrowseSort,
+  institutionSearchDefaults,
+} from '@/Search/public/institutions';
+import {
+  MEETING_BROWSE_SORT,
+  MEETING_COLLECTION,
+  MEETING_RELEVANCE_SORT,
+  meetingSearchDefaults,
+} from '@/Search/public/meetings';
 
 import type { PageProps } from '@/Types/index';
 
@@ -70,8 +88,6 @@ interface CollectionDef {
 }
 
 const MIN_QUERY_LENGTH = 2;
-const DEFAULT_PER_PAGE = 6;
-const DEFAULT_FILTERED_PER_PAGE = 12;
 const MAX_RECENT = 8;
 
 /** Typesense wildcard — powers the "browse everything" state on page load and after clearing. */
@@ -92,53 +108,32 @@ const hasRealQuery = (query: string): boolean => Boolean(query) && query.trim() 
 const COLLECTIONS: CollectionDef[] = [
   {
     id: 'institutions',
-    configKey: 'public_institutions',
-    fallbackName: 'public_institutions',
+    configKey: INSTITUTION_COLLECTION,
+    fallbackName: INSTITUTION_COLLECTION,
     buildParams: (query, locale) => ({
-      query_by: locale === 'en'
-        ? 'name_en,name_lt,short_name_en,short_name_lt,alias,current_user_names'
-        : 'name_lt,name_en,short_name_lt,short_name_en,alias,current_user_names',
-      query_by_weights: '10,8,6,4,3,5',
+      ...institutionSearchDefaults(locale),
       sort_by: hasRealQuery(query)
-        ? '_text_match(buckets: 10):desc,display_priority:desc,name_lt:asc'
-        : `display_priority:desc,has_logo:desc,${locale === 'en' ? 'name_en' : 'name_lt'}:asc`,
-      prefix: true,
-      infix: 'fallback',
-      prioritize_exact_match: true,
-      prioritize_token_position: true,
-      typo_tokens_threshold: 2,
-      min_len_1typo: 3,
-      min_len_2typo: 6,
-      drop_tokens_threshold: 5,
+        ? INSTITUTION_RELEVANCE_SORT
+        : institutionBrowseSort(locale),
     }),
   },
   {
     id: 'meetings',
-    configKey: 'public_meetings',
-    fallbackName: 'public_meetings',
+    configKey: MEETING_COLLECTION,
+    fallbackName: MEETING_COLLECTION,
     buildParams: (query, locale) => ({
-      query_by: `title,description,institution_name_${locale}`,
-      query_by_weights: '10,5,3',
-      sort_by: hasRealQuery(query) ? '_text_match:desc,start_time:desc' : 'start_time:desc',
+      ...meetingSearchDefaults(locale),
+      sort_by: hasRealQuery(query) ? MEETING_RELEVANCE_SORT : MEETING_BROWSE_SORT,
     }),
   },
   {
     id: 'documents',
-    configKey: 'documents',
-    fallbackName: 'documents',
+    configKey: DOCUMENT_COLLECTION,
+    fallbackName: DOCUMENT_COLLECTION,
     buildParams: query => ({
-      query_by: 'title,summary,content_type,document_year,document_date_formatted',
-      query_by_weights: '10,3,2,6,4',
-      sort_by: hasRealQuery(query) ? '_text_match:desc,document_date:desc' : 'document_date:desc,created_at:desc',
-      filter_by: 'is_active:=true',
-      prefix: false,
-      infix: 'fallback',
-      prioritize_exact_match: true,
-      prioritize_token_position: true,
-      typo_tokens_threshold: 2,
-      min_len_1typo: 4,
-      min_len_2typo: 7,
-      drop_tokens_threshold: 10,
+      ...DOCUMENT_SEARCH_DEFAULTS,
+      sort_by: hasRealQuery(query) ? '_text_match:desc,document_date:desc' : DOCUMENT_BROWSE_SORT,
+      filter_by: DOCUMENT_ACTIVE_FILTER,
     }),
   },
   {
@@ -183,12 +178,7 @@ const createEmptySection = (): SectionState => ({
   topScore: 0n,
 });
 
-export const usePublicMultiSearch = (options: { perPage?: number; filteredPerPage?: number } = {}) => {
-  // Small preview size when browsing across all six collections at once...
-  const perPage = options.perPage ?? DEFAULT_PER_PAGE;
-  // ...but once the user filters down to specific types, they expect a real result list for
-  // those types rather than the same 3-item preview.
-  const filteredPerPage = options.filteredPerPage ?? DEFAULT_FILTERED_PER_PAGE;
+export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: number; filteredPerPage: number }) => {
   const page = usePage<PageProps>();
 
   const query = ref('');

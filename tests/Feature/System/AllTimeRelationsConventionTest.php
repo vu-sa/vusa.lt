@@ -297,15 +297,13 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Task assignees come from task_user.
     'app/Tasks/Handlers/PeriodicityGapTaskHandler.php' => ['->users' => 1, "'users'" => 1],
     // Task assignees come from task_user.
-    'app/Tasks/Handlers/PickupTaskHandler.php' => ["'users'" => 1],
-    // Task assignees come from task_user.
-    'app/Tasks/Handlers/ReturnTaskHandler.php' => ["'users'" => 1],
+    'app/Tasks/Handlers/ReservationTaskHandler.php' => ["'users'" => 1],
     // Compares the loaded task_user roster before updating it and clearing the cached relation.
     'app/Tasks/MeetingAgendaTaskRoster.php' => ['->users' => 2, "'users'" => 2],
     // Task assignees come from task_user.
     'app/Tasks/Synchronizers/ReservationReviewTaskSynchronizer.php' => ['->users' => 3, "'users'" => 1],
     // Syncs reservation participants from reservation_user to task assignees in task_user.
-    'app/Tasks/Synchronizers/ReservationTaskSynchronizer.php' => ['->users' => 4, "'users'" => 2],
+    'app/Tasks/Synchronizers/ReservationTaskSynchronizer.php' => ['->users' => 3, "'users'" => 2],
 ];
 
 test('default-named term relation references stay within the justified allowance', function (): void {
