@@ -143,6 +143,8 @@ export interface DutyHolderFacts {
   startDate: string | null;
   /** Every row is an ex officio seat; it follows its root duty and has no manual term to end. */
   exOfficioOnly: boolean;
+  /** No term here is this user's to change. */
+  readOnly: boolean;
 }
 
 interface HolderPivot { start_date?: string | null; via_dutiable_id?: string | null; tenant_id?: number | string | null }
@@ -188,12 +190,15 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       facts.set(row.id, {
         startDate: known?.startDate && (!start || known.startDate < start) ? known.startDate : start,
         exOfficioOnly: (known?.exOfficioOnly ?? true) && Boolean(pivot?.via_dutiable_id),
+        readOnly: (known?.readOnly ?? true) && !isManageable(pivot),
       });
     }
 
     return facts;
   });
   const currentUsers = computed(() => holderRows.value.filter((row, index, rows) => rows.findIndex(other => other.id === row.id) === index));
+  /** Without a quota the user acts for the duty's own padalinys, so seats another padalinys filled are not theirs to change. */
+  const isManageable = (pivot?: HolderPivot) => !pivot?.via_dutiable_id && (Boolean(quota.value) || pivot?.tenant_id == null);
   /** The manual term a holder's row describes: the running one, else the next to start. */
   const holderTerm = (userId: string): HolderTerm | undefined => {
     const terms = holderRows.value
@@ -201,7 +206,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       .map(row => (row as unknown as { pivot: HolderTerm }).pivot)
       .sort((a, b) => a.start_date.localeCompare(b.start_date));
 
-    return terms.find(term => !term.via_dutiable_id) ?? terms[0];
+    return terms.find(isManageable) ?? terms.find(term => !term.via_dutiable_id) ?? terms[0];
   };
   const quotaProjection = computed(() => {
     const seats = new Set(quota.value?.occupied_user_ids ?? []);
@@ -484,6 +489,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       clearChanges();
       state.validation.duty = false;
       state.validation.users = false;
+      state.maxCompletedStep = 0;
     }
 
     state.institution = institution;
@@ -495,12 +501,21 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     }
   };
 
+  const clearDuty = () => {
+    state.duty = undefined;
+    clearChanges();
+    state.validation.duty = false;
+    state.validation.users = false;
+    state.maxCompletedStep = Math.min(state.maxCompletedStep, 1);
+  };
+
   const setDuty = (duty: App.Entities.Duty | DeepReadonly<App.Entities.Duty>) => {
     // Reset users if duty changes
     if (state.duty?.id !== duty.id) {
       cadences.value = [];
       clearChanges();
       state.validation.users = false;
+      state.maxCompletedStep = Math.min(state.maxCompletedStep, 1);
     }
 
     // Callers pass duties read from the readonly `state`; store the raw object, not the proxy.
@@ -548,12 +563,30 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     validateUsers();
   };
 
+  /** The day a holder's own terms already run out; null while one is open-ended. */
+  const plannedEnd = (userId: string): string | null => {
+    const ends = holderRows.value
+      .filter(row => row.id === userId)
+      .map(row => (row as { pivot?: HolderPivot & { end_date?: string | null } }).pivot)
+      .filter(isManageable)
+      .map(pivot => pivot?.end_date?.slice(0, 10) ?? null);
+
+    return ends.length && ends.every(end => end !== null) ? ends.sort().at(-1)! : null;
+  };
+
+  /** Ending never prolongs a term, so a later day falls back to the planned one. */
+  const cappedEnd = (userId: string, endDate: string) => {
+    const planned = plannedEnd(userId);
+
+    return planned && planned < endDate ? planned : endDate;
+  };
+
   /** The last day of a holder whose successor starts on `startDate`; undefined when their term already ends by then. */
   const handoverEndDate = (userId: string, startDate: string): string | undefined => {
     const lastDay = addDaysIso(startDate, -1);
-    const plannedEnd = holderTerm(userId)?.end_date?.slice(0, 10);
+    const planned = plannedEnd(userId);
 
-    return plannedEnd && plannedEnd <= lastDay ? undefined : lastDay;
+    return planned && planned <= lastDay ? undefined : lastDay;
   };
 
   /** Keeps the outgoing holder's last day next to the successor's first, until it is changed by hand. */
@@ -645,7 +678,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     if (existingIndex !== -1) {
       const existing = state.userChanges[existingIndex]!;
       existing.action = 'remove';
-      existing.endDate = endDate || todayIso();
+      existing.endDate = cappedEnd(user.id, endDate || todayIso());
       delete existing.details;
       delete existing.termId;
     }
@@ -656,7 +689,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
         userEmail: user.email,
         userPhoto: user.profile_photo_path,
         action: 'remove',
-        endDate: endDate || todayIso(),
+        endDate: cappedEnd(user.id, endDate || todayIso()),
         isNewUser: false,
       });
     }
@@ -691,6 +724,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
         existing.startDateEdited = true;
       }
       Object.assign(existing, updates);
+      if (existing.action === 'remove' && existing.endDate) existing.endDate = cappedEnd(userId, existing.endDate);
       if (existing.action === 'add' && 'startDate' in updates) {
         if (!existing.endDateEdited) existing.endDate = defaultEndDate(existing.startDate);
         syncHandover(existing);
@@ -747,8 +781,9 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     };
 
     // The same page follows a save in the kuratorius flow, so a save must start it afresh and a refusal must not.
+    const flashOf = (page: Page) => (page.props.flash ?? {}) as { access_change_warning?: unknown; error?: unknown };
     const wasSaved = (page: Page) => Object.keys(page.props.errors ?? {}).length === 0
-      && !(page.props.flash as { access_change_warning?: unknown } | undefined)?.access_change_warning;
+      && !flashOf(page).access_change_warning && !flashOf(page).error;
 
     router.post(route('duties.batchUpdateUsers', state.duty.id), payload as never, {
       preserveScroll: true,
@@ -833,6 +868,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     handOver,
     setSharedDates,
     clearChanges,
+    clearDuty,
     addNewUserToCreate,
     removeNewUserToCreate,
     updateNewUserToCreate,

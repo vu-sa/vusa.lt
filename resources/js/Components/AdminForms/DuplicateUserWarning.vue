@@ -21,7 +21,8 @@
           </Badge>
 
           <span class="ml-auto flex flex-wrap items-center gap-1">
-            <Button v-if="showUseAction" size="sm" voice="sentence" variant="secondary" @click="$emit('use', match)">
+            <span v-if="showUseAction && takenIds?.includes(match.id)" class="text-muted-foreground">{{ $t('Jau sąraše') }}</span>
+            <Button v-else-if="showUseAction" size="sm" voice="sentence" variant="secondary" @click="$emit('use', match)">
               {{ $t('users.duplicate_use_profile') }}
             </Button>
             <template v-else>
@@ -78,6 +79,8 @@ defineProps<{
   matches: DuplicateUserMatch[];
   /** Show "use this profile" instead of a link — only where the caller can switch to an existing user. */
   showUseAction?: boolean;
+  /** People already chosen, who cannot be used again. */
+  takenIds?: string[];
   /** Offer merging with an existing record — only on that record's own edit form. */
   showMergeAction?: boolean;
 }>();

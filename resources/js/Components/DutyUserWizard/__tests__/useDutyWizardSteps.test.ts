@@ -126,4 +126,51 @@ describe('useDutyWizardSteps', () => {
   it('ignores the kuratorius mode for someone without such duties', async () => {
     expect((await open(`${BASE}?mode=curators`, [IF], [])).steps.isCuratorMode.value).toBe(false);
   });
+
+  const enter = (wizard: ReturnType<typeof useDutyUserWizard>, id: string) =>
+    wizard.addUserToAdd({ id, name: id, email: `${id}@example.test` } as never);
+
+  it('finds what was entered for a duty again after Back opened another institution', async () => {
+    const first = await open(`${BASE}?duty=mf-kur&institution=MF&step=people`);
+    enter(first.wizard, 'new');
+    await open(`${BASE}?institution=IF`);
+    const { wizard } = await open(`${BASE}?duty=mf-kur&institution=MF&step=people`);
+
+    expect(wizard.state.userChanges.map(change => change.userId)).toEqual(['new']);
+  });
+
+  it('keeps one login’s draft from the next', async () => {
+    const first = await open(`${BASE}?duty=mf-kur&institution=MF&step=people`);
+    enter(first.wizard, 'new');
+    (page as unknown as { props: { auth: { user: { id: string } } } }).props.auth.user.id = 'someone-else';
+    const { wizard } = await open(`${BASE}?duty=mf-kur&institution=MF&step=people`);
+
+    expect(wizard.state.userChanges).toEqual([]);
+  });
+
+  it('leaves the wizard from the first step instead of returning to a later one', async () => {
+    const { wizard, steps } = await open(BASE);
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    wizard.setInstitution(MF);
+    wizard.showStep(2);
+    await nextTick();
+    wizard.showStep(1);
+    await nextTick();
+
+    expect(steps.goBack()).toBe(false);
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it('forgets the open duty when another padalinys is chosen, and remembers it for the same one', async () => {
+    const first = await open(`${BASE}?duty=if-kur&mode=curators&step=people&tenant=1`);
+    enter(first.wizard, 'new');
+    const { wizard, steps } = await open(`${BASE}?mode=curators`);
+    expect(steps.curatorGroup.value?.tenantId).toBe('1');
+    expect(wizard.hasChanges.value).toBe(true);
+
+    steps.chooseTenant(steps.curatorGroups.value.find(group => group.tenantId === '2')!);
+    expect(wizard.state.duty).toBeUndefined();
+    wizard.goToStep(3);
+    expect(wizard.state.currentStep).toBe(2);
+  });
 });

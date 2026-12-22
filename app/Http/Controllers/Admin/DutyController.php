@@ -425,10 +425,11 @@ class DutyController extends AdminController
         $assignableTenants = GetTenantsForUpserts::execute($actor, 'institutions.create.padalinys', $this->authorizer);
         $institutionTypes = InstitutionType::query()->get();
         $managedDutyIds = DutyUserWizardPresenter::managedDutyIds($institutions, $actor);
+        $updatableTenantIds = $this->authorizer->tenants($actor, 'duties.update.padalinys')->modelKeys();
 
         return Inertia::render('Admin/People/DutyUserUpdateWizard', [
             // Immediate data for Step 1
-            'institutions' => DutyUserWizardPresenter::institutions($institutions, $managedDutyIds, $adminReadTenantIds->all()),
+            'institutions' => DutyUserWizardPresenter::institutions($institutions, $managedDutyIds, $adminReadTenantIds->all(), $updatableTenantIds),
             'curatorDutyIds' => DutyUserWizardPresenter::curatorDutyIds($institutions, $managedDutyIds),
             // Data for inline institution creation (small datasets, load immediately)
             'assignableTenants' => $assignableTenants,

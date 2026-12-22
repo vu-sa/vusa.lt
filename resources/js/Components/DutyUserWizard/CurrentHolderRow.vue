@@ -3,7 +3,7 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div class="flex min-w-0 items-start gap-3">
         <Checkbox
-          v-if="selecting && !exOfficio && !removal"
+          v-if="selecting && !readOnly && !removal && !successorName"
           class="mt-2.5"
           :model-value="selected"
           :aria-label="$t('Pažymėti: :name', { name: user.name })"
@@ -16,6 +16,7 @@
             <span v-if="exOfficio" :class="chipClass" :title="$t('forms.fields.ex_officio_period_managed')" data-slot="holder-ex-officio">
               {{ $t('forms.fields.ex_officio_badge') }}
             </span>
+            <span v-else-if="readOnly" :class="chipClass" data-slot="holder-delegated">{{ $t('Skirta kito padalinio') }}</span>
             <span v-if="edit" :class="chipClass">{{ $t('Pakeista') }}</span>
           </p>
           <p v-if="term?.additional_email || user.email" class="break-all">
@@ -50,7 +51,7 @@
         </div>
       </div>
 
-      <div v-if="!exOfficio && !removal && !selecting" class="flex flex-wrap items-center gap-1 sm:shrink-0 sm:justify-end">
+      <div v-if="!readOnly && !removal && !successorName && !selecting" class="flex flex-wrap items-center gap-1 sm:shrink-0 sm:justify-end">
         <Button type="button" variant="outline" size="sm" voice="sentence" class="u-touch" :aria-expanded="panel === 'handover'" @click="toggle('handover')">
           <ArrowRightLeft class="size-4" />
           {{ $t('Perduoti') }}
@@ -66,11 +67,11 @@
       </div>
     </div>
 
-    <div v-if="removal" class="flex flex-wrap items-end gap-x-4 gap-y-2 rounded-md border border-border bg-secondary/40 p-3" data-testid="holder-ending">
+    <div v-if="removal || successorName" class="flex flex-wrap items-end gap-x-4 gap-y-2 rounded-md border border-border bg-secondary/40 p-3" data-testid="holder-ending">
       <p v-if="successorName" class="w-full text-sm text-foreground">
         {{ $t('Perduoda: :name', { name: successorName }) }}
       </p>
-      <div class="w-44 space-y-1">
+      <div v-if="removal" class="w-44 space-y-1">
         <Label :for="`remove-end-${user.id}`" class="text-xs text-muted-foreground">{{ $t('Paskutinė diena') }}</Label>
         <DatePicker
           :id="`remove-end-${user.id}`"
@@ -80,7 +81,7 @@
           @update:model-value="date => wizard.updateUserChange(user.id, { endDate: date?.toISOString().slice(0, 10) ?? null })"
         />
       </div>
-      <Button type="button" variant="ghost" size="sm" voice="sentence" class="u-touch" @click="wizard.removeUserChange(user.id)">
+      <Button v-if="removal" type="button" variant="ghost" size="sm" voice="sentence" class="u-touch" @click="wizard.removeUserChange(user.id)">
         <Undo2 class="size-4" />
         {{ $t('Palikti pareigose') }}
       </Button>
@@ -156,6 +157,7 @@ const toggle = (name: 'handover' | 'edit') => {
 const term = computed(() => wizard.holderTerm(props.user.id));
 const facts = computed(() => wizard.holderFacts.value.get(props.user.id));
 const exOfficio = computed(() => Boolean(facts.value?.exOfficioOnly));
+const readOnly = computed(() => Boolean(facts.value?.readOnly));
 const isUpcoming = computed(() => Boolean(facts.value?.startDate && facts.value.startDate > todayIso()));
 
 const changes = computed(() => wizard.state.userChanges);

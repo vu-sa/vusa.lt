@@ -18,7 +18,7 @@ class DutyUserWizardPresenter
 {
     /**
      * @param  Collection<int, Institution>  $institutions
-     * @return array<string, true>
+     * @return array<string, bool> Duty id => true when every term is the actor's, false when only their tenants' seats are.
      */
     public static function managedDutyIds(Collection $institutions, User $actor): array
     {
@@ -29,7 +29,7 @@ class DutyUserWizardPresenter
             foreach ($institution->duties as $duty) {
                 $duty->setRelation('institution', $institution);
                 if ($actor->can('managePeople', $duty)) {
-                    $managed[$duty->id] = true;
+                    $managed[$duty->id] = $actor->can('update', $duty);
                 }
                 $duty->unsetRelation('institution');
             }
@@ -40,7 +40,7 @@ class DutyUserWizardPresenter
 
     /**
      * @param  Collection<int, Institution>  $institutions
-     * @param  array<string, true>  $managedDutyIds
+     * @param  array<string, bool>  $managedDutyIds
      * @return list<string>
      */
     public static function curatorDutyIds(Collection $institutions, array $managedDutyIds): array
@@ -66,11 +66,12 @@ class DutyUserWizardPresenter
 
     /**
      * @param  Collection<int, Institution>  $institutions
-     * @param  array<string, true>  $managedDutyIds
+     * @param  array<string, bool>  $managedDutyIds
      * @param  list<int>  $externalTenantIds
+     * @param  list<int>  $updatableTenantIds
      * @return list<array{id: string, name: string|null, alias: string, tenant_id: int|null, is_active: int, is_external: bool, tenant: array{id: int, shortname: string}|null, logo_url: string|null, duties: list<array{id: string, name: string|null, description: string|null, institution_id: string, order: int, email: string|null, contacts_grouping: string, places_to_occupy: int|null, is_active: bool, created_at: string|null, updated_at: string|null, deleted_at: string|null, assignable_tenants: list<array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null, pivot: array{duty_id: string, tenant_id: int, quota: int|null, created_at: string|null, updated_at: string|null}}>, current_or_upcoming_users: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, duty_id: string, dutiable_id: string, dutiable_type: string, start_date: string, end_date: string|null, via_dutiable_id: string|null, tenant_id: int|null, study_programs: list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null}>, study_degrees: list<string>, languages: list<string>|null, study_program_note: array{lt: string, en: string}|null, description: array{lt: string, en: string}|null, additional_email: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, use_original_duty_name: bool, created_at: string|null, updated_at: string|null}}>}>}>
      */
-    public static function institutions(Collection $institutions, array $managedDutyIds, array $externalTenantIds): array
+    public static function institutions(Collection $institutions, array $managedDutyIds, array $externalTenantIds, array $updatableTenantIds): array
     {
         new EloquentCollection($institutions->all())->load('media');
         new EloquentCollection($institutions->pluck('duties')->collapse()
@@ -84,7 +85,10 @@ class DutyUserWizardPresenter
             foreach ($institution->duties as $duty) {
                 $users = [];
                 foreach ($duty->current_or_upcoming_users as $user) {
-                    $users[] = self::holder($user, isset($managedDutyIds[$duty->id]));
+                    $managesAll = $managedDutyIds[$duty->id] ?? null;
+                    $tenantId = $user->getRelation('pivot')->tenant_id;
+                    $users[] = self::holder($user, $managesAll === true
+                        || ($managesAll === false && in_array($tenantId, $updatableTenantIds, true)));
                 }
 
                 $duties[] = [

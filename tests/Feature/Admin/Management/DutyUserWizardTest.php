@@ -862,3 +862,43 @@ test('the wizard returns an empty curator list when no curator type is configure
     asUser($this->dutyManager)->get(route('duties.updateUsersWizard'))
         ->assertInertia(fn (Assert $page) => $page->where('curatorDutyIds', []));
 });
+
+test('ending a member closes an open later term and leaves an earlier planned end alone', function (): void {
+    $member = User::factory()->create();
+    $running = Dutiable::factory()->forDuty($this->duty)->forUser($member)->create([
+        'start_date' => today()->subYear(), 'end_date' => today()->addMonth(),
+    ]);
+    $next = Dutiable::factory()->forDuty($this->duty)->forUser($member)->create([
+        'start_date' => today()->addMonth()->addDay(), 'end_date' => null,
+    ]);
+    $lastDay = today()->addMonths(3)->toDateString();
+
+    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [['user_id' => $member->id, 'action' => 'remove', 'end_date' => $lastDay]],
+    ])->assertSessionHasNoErrors();
+
+    expect($running->refresh()->end_date->toDateString())->toBe(today()->addMonth()->toDateString())
+        ->and($next->refresh()->end_date->toDateString())->toBe($lastDay);
+});
+
+test('a delegate sees private term details only for seats of tenants they may update', function (): void {
+    $other = Tenant::factory()->create();
+    $owner = Tenant::factory()->create();
+    $shared = Duty::factory()->for(Institution::factory()->for($owner))->create();
+    $shared->assignableTenants()->attach([$this->tenant->id => ['quota' => 3], $other->id => ['quota' => 3]]);
+    $readerRole = Role::create(['name' => 'Wizard reader', 'guard_name' => 'web']);
+    $readerRole->syncPermissions(['duties.read.padalinys']);
+    $readerDuty = Duty::factory()->for(Institution::factory()->for($other))->create();
+    $readerDuty->assignRole($readerRole);
+    Dutiable::factory()->active()->forDuty($readerDuty)->forUser($this->dutyManager)->create();
+
+    $own = Dutiable::factory()->active()->forDuty($shared)->create(['tenant_id' => $this->tenant->id, 'additional_email' => 'own@example.com']);
+    $foreign = Dutiable::factory()->active()->forDuty($shared)->create(['tenant_id' => $other->id, 'additional_email' => 'foreign@example.com']);
+
+    $page = asUser($this->dutyManager->fresh())->get(route('duties.updateUsersWizard'))->assertOk()->inertiaPage();
+    $emails = collect($page['props']['institutions'])->pluck('duties')->collapse()->firstWhere('id', $shared->id)['current_or_upcoming_users'];
+
+    expect(collect($emails)->pluck('pivot.additional_email', 'pivot.id')->all())->toEqual([
+        $own->id => 'own@example.com', $foreign->id => null,
+    ]);
+});

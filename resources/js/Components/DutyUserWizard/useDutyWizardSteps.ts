@@ -23,12 +23,22 @@ const STEP = { scope: 1, duty: 2, people: 3, review: 4 } as const;
  * Inertia remounts the page on Back and Forward, so what the user entered waits here.
  * Any full visit discards it: only history navigation may bring a draft back.
  */
-const kept: { state: DutyUserWizardState | null; trail: string[]; created: Institution[] } = { state: null, trail: [], created: [] };
+type EnteredChanges = Pick<DutyUserWizardState, 'userChanges' | 'newUsersToCreate' | 'sharedDates'>;
+interface KeptDraft {
+  userId: unknown;
+  state: DutyUserWizardState | null;
+  trail: string[];
+  created: Institution[];
+  /** Entered for another duty that history navigation moved away from. */
+  aside: Map<string, EnteredChanges>;
+}
+const kept: KeptDraft = { userId: null, state: null, trail: [], created: [], aside: new Map() };
 
 export const dropWizardDraft = () => {
   kept.state = null;
   kept.trail = [];
   kept.created = [];
+  kept.aside = new Map();
 };
 
 let listening = false;
@@ -44,6 +54,10 @@ function discardOnFullVisits() {
 
 export const wizardDraft = () => {
   discardOnFullVisits();
+  // Logging in as someone else, or impersonating, is not a full GET visit.
+  const userId = usePage().props.auth?.user?.id ?? null;
+  if (kept.userId !== userId) dropWizardDraft();
+  kept.userId = userId;
   if (kept.state) {
     Object.assign(kept.state.loading, { submission: false, stepData: false });
   }
@@ -124,8 +138,11 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
     wizard.goToStep(STEP.people);
   };
 
+  const holdsOpenDuty = (group: CuratorGroup) => group.duties.some(({ duty }) => duty.id === state.duty?.id);
+
   const chooseTenant = (group: CuratorGroup) => {
     tenantId.value = group.tenantId;
+    if (state.duty && !holdsOpenDuty(group)) wizard.clearDuty();
     if (group.duties.length === 1) {
       openDuty(group.duties[0]!);
     }
@@ -141,7 +158,8 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
       chooseTenant(only);
     }
     else {
-      tenantId.value = null;
+      tenantId.value = curatorGroups.value.find(holdsOpenDuty)?.tenantId ?? null;
+      if (state.duty && !tenantId.value) wizard.clearDuty();
       wizard.showStep(STEP.scope);
     }
   };
@@ -159,10 +177,22 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
     return undefined;
   };
 
+  /** Back may open another duty, which clears what was entered; Forward should still find it. */
+  const setAside = () => {
+    const { duty, userChanges, newUsersToCreate, sharedDates } = wizard.draftState;
+    if (duty && wizard.hasChanges.value) kept.aside.set(duty.id, { userChanges, newUsersToCreate, sharedDates });
+  };
+  const takeBack = (dutyId: string) => {
+    const entered = kept.aside.get(dutyId);
+    if (entered && !wizard.hasChanges.value) Object.assign(wizard.draftState, entered);
+    kept.aside.delete(dutyId);
+  };
+
   /** Opens whatever the address names; anything unknown falls back to the nearest earlier step. */
   const openFromUrl = () => {
     const query = new URL(page.url || window.location.href, window.location.origin).searchParams;
     const found = findDuty(query.get('duty'));
+    setAside();
     isCuratorMode.value = query.get('mode') === 'curators' && curatorGroups.value.length > 0;
 
     if (isCuratorMode.value) {
@@ -175,6 +205,7 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
 
     if (found) {
       openDuty(found);
+      takeBack(found.duty.id);
       if (query.get('step') === 'review') wizard.goToStep(STEP.review);
       return;
     }
@@ -223,7 +254,9 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
   const goBack = (): boolean => {
     const earlier = kept.trail.at(-2);
     const step = previousVisible.value;
-    if (earlier !== undefined && (step === undefined || urlFor(step) === earlier)) {
+    // From the first step only the general wizard, where "Atnaujinti kuratorius" was chosen, is a step back.
+    const target = step === undefined ? (isCuratorMode.value ? place.value.split('?')[0] : undefined) : urlFor(step);
+    if (earlier !== undefined && earlier === target) {
       window.history.back();
       return true;
     }

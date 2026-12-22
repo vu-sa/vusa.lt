@@ -200,8 +200,8 @@ const shownHolders = computed(() => {
 const selecting = ref(false);
 const selectedIds = ref<string[]>([]);
 const bulkEnd = ref(todayIso());
-const isEndable = (userId: string) => !wizard.holderFacts.value.get(userId)?.exOfficioOnly
-  && !wizard.state.userChanges.some(change => change.userId === userId && change.action === 'remove');
+const isEndable = (userId: string) => !wizard.holderFacts.value.get(userId)?.readOnly
+  && !wizard.state.userChanges.some(change => (change.userId === userId && change.action === 'remove') || change.replacesUserId === userId);
 const endable = computed(() => shownHolders.value.filter(user => isEndable(user.id)));
 const allSelected = computed(() => endable.value.length > 0 && endable.value.every(user => selectedIds.value.includes(user.id)));
 

@@ -292,7 +292,7 @@ describe('useDutyUserWizard', () => {
         });
 
         expect(wizard.currentUsers.value.map(user => user.id)).toEqual(['next']);
-        expect(wizard.holderFacts.value.get('next')).toEqual({ startDate: '2026-09-03', exOfficioOnly: false });
+        expect(wizard.holderFacts.value.get('next')).toEqual({ startDate: '2026-09-03', exOfficioOnly: false, readOnly: false });
         expect(wizard.quotaReached.value).toBe(true);
 
         wizard.addUserToRemove({ id: 'next', name: 'Next', email: '', profile_photo_path: null });
@@ -372,6 +372,26 @@ describe('useDutyUserWizard', () => {
 
         wizard.updateUserChange('new', { startDate: '2027-06-01' });
         expect(changeOf(wizard, 'old')?.endDate).toBe('2027-05-31');
+      });
+
+      it('ends every open term of a holder who has a later one, and never prolongs a planned end', () => {
+        const wizard = wizardWith({ end_date: '2027-07-01' });
+        const holder = wizard.state.duty!.current_or_upcoming_users![0]!;
+        wizard.addUserToRemove(holder as never, '2027-12-31');
+        expect(changeOf(wizard, 'old')?.endDate).toBe('2027-07-01');
+        wizard.removeUserChange('old');
+
+        const later = { ...holder, pivot: { ...(holder as unknown as { pivot: object }).pivot, id: 'term-2', start_date: '2027-07-02', end_date: null } };
+        wizard.setDuty({ ...wizard.state.duty, id: 'two-terms', current_or_upcoming_users: [holder, later] } as never);
+        wizard.setSharedDates({ startDate: '2027-09-01' });
+        wizard.handOver('old', person('new'));
+        expect(changeOf(wizard, 'old')?.endDate).toBe('2027-08-31');
+      });
+
+      it('leaves terms another padalinys filled alone', () => {
+        const wizard = wizardWith({ tenant_id: 5 });
+
+        expect(wizard.holderFacts.value.get('old')?.readOnly).toBe(true);
       });
 
       it('undoes both halves with the successor, and unlinks when the holder stays', () => {

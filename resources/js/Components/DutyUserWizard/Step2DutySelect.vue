@@ -13,7 +13,7 @@
           {{ wizard.state.institution?.name }}
         </p>
       </div>
-      <Button variant="outline" size="sm" @click="wizard.previousStep()">
+      <Button variant="outline" size="sm" @click="context ? context.goBack() : wizard.previousStep()">
         <Edit3 class="size-3.5 mr-1.5" />
         {{ $t('Keisti') }}
       </Button>

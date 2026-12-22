@@ -22,7 +22,7 @@
           {{ $t('Nariai') }}
         </dt>
         <dd class="text-sm font-semibold text-foreground">
-          {{ currentCount }} <ArrowRight class="mx-0.5 inline size-3" aria-hidden="true" /> {{ wizard.projectedUserCount.value }}
+          {{ wizard.currentUserCount.value }} <ArrowRight class="mx-0.5 inline size-3" aria-hidden="true" /> {{ wizard.projectedUserCount.value }}
         </dd>
       </div>
     </dl>
@@ -93,7 +93,6 @@ const wizard = inject<ReturnType<typeof useDutyUserWizard>>('dutyUserWizard')!;
 const context = inject(DUTY_WIZARD_CONTEXT, undefined);
 
 const changes = computed(() => wizard.state.userChanges as UserChange[]);
-const currentCount = computed(() => new Set((wizard.state.duty?.current_or_upcoming_users ?? []).map(user => user.id)).size);
 
 // A handover says both halves in one row, so its outgoing side is not listed again.
 const handedOver = computed(() => new Set(changes.value.map(change => change.replacesUserId).filter(Boolean)));

@@ -46,7 +46,7 @@
           </p>
         </div>
       </div>
-      <DuplicateUserWarning :matches show-use-action @use="useExisting" />
+      <DuplicateUserWarning :matches show-use-action :taken-ids @use="useExisting" />
       <div class="flex flex-wrap gap-2">
         <Button type="submit" variant="default" size="sm" voice="sentence" class="u-touch" :disabled="draft.name.trim().length < 3">
           <Check class="size-4" />
