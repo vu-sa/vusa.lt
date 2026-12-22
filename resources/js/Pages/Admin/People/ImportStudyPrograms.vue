@@ -44,6 +44,7 @@ import { Button } from '@/Components/ui/button';
 import ImportReview from '@/Features/Admin/StudyPrograms/ImportReview.vue';
 import ImportSources from '@/Features/Admin/StudyPrograms/ImportSources.vue';
 import { DOCUMENT_SEPARATOR, readPdfLayoutText } from '@/Features/Admin/StudyPrograms/pdfLayoutText';
+import { registryExcerpt } from '@/Features/Admin/StudyPrograms/registryExcerpt';
 import type { ImportPreview } from '@/Features/Admin/StudyPrograms/types';
 import { useImportDecisions } from '@/Features/Admin/StudyPrograms/useImportDecisions';
 import { ModelEnum } from '@/Types/enums';
@@ -88,7 +89,8 @@ async function compare(): Promise<void> {
     reading.value = false;
   }
 
-  sources.registry = registryFile.value;
+  const registry = registryFile.value;
+  sources.registry = registry ? new File([registryExcerpt(await registry.text())], registry.name, { type: 'text/csv' }) : null;
   sources.post(route('studyPrograms.import.preview'), { forceFormData: true });
 }
 
