@@ -193,6 +193,8 @@ ir su keliais pasirinktais ištekliais iš karto.
   užklausą galima **Atmesti**, o patvirtintą, bet neatsiimtą išteklių – pažymėti **Neatsiėmė** (jis
   atšaukiamas). Jei išteklius vis dėlto buvo paimtas ir grąžintas, meniu **⋯** pasirink **Grąžinta**.
 - **Dalinis patvirtinimas.** Kai rezervacijoje yra keli daiktai arba daiktai iš kelių padalinių, kiekvieno padalinio administratorius sprendžia dėl savų daiktų nepriklausomai nuo kitų (nepatvirtinti daiktai lieka laukti sprendimo, o rezervacijos būsena tampa „Mišri“).
+- **Jau pakeisti daiktai.** Jei kol buvo atvertas puslapis kažkas jau pakeitė daikto būseną, tavo sprendimas tam daiktui
+  nepritaikomas ir parodomas pranešimas. Įkelk puslapį iš naujo ir pasitikrink.
 - **Pastabos.** Prie kiekvieno sprendimo galima parašyti pastabą. Atmetant ji tampa priežastimi,
   kurią mato teikėjas.
 - **Užbaigti.** Iš karto perkelia išteklius į būseną „grąžinta“, praleisdamas likusius žingsnius.
