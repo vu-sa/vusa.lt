@@ -5,5 +5,5 @@ export type RowAbilityType = 'institutions' | 'meetings' | 'agenda_items' | 'res
   | 'quickLinks' | 'banners' | 'studySets' | 'studyPrograms' | 'dutyTypes' | 'institutionTypes' | 'calendar';
 
 export function useRowAbilities(type: RowAbilityType, visibleIds: () => (string | number)[]) {
-  return useBatchedAbilities<'update' | 'delete' | 'recordActivity' | 'isInternal'>(ids => route('api.v1.admin.recordAbilities', { type, ids }), visibleIds);
+  return useBatchedAbilities<'update' | 'delete' | 'recordMeeting' | 'reportActivity' | 'isInternal'>(ids => route('api.v1.admin.recordAbilities', { type, ids }), visibleIds);
 }

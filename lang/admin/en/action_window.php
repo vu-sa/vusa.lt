@@ -53,6 +53,7 @@ return [
         ],
     ],
     'report' => [
+        'none' => 'You cannot record activity for this institution. Ask your coordinator.',
         'title' => 'Report activity',
         'meeting' => [
             'title' => 'Record a meeting',

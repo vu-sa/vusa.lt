@@ -9,7 +9,7 @@ import { localizedRoute } from '@/Utils/LocalizedRoutes';
 
 import IndexInstitution from '../IndexInstitution.vue';
 
-const rowAbilityState = vi.hoisted(() => ({ update: false, delete: false, recordActivity: false, isInternal: false }));
+const rowAbilityState = vi.hoisted(() => ({ update: false, delete: false, reportActivity: false, isInternal: false }));
 vi.mock('@/Composables/useRowAbilities', () => ({
   useRowAbilities: () => ({ can: (_id: string, ability: keyof typeof rowAbilityState) => rowAbilityState[ability], invalidate: vi.fn() }),
 }));
@@ -81,7 +81,7 @@ const baseFilter = () => toValue(typesense.baseFilterBy as MaybeRefOrGetter<stri
 describe('IndexInstitution following', () => {
   beforeEach(() => {
     trash.active = false;
-    rowAbilityState.recordActivity = false;
+    rowAbilityState.reportActivity = false;
     rowAbilityState.isInternal = false;
     openActionWindow.mockClear();
     trash.refresh.mockReset();
@@ -116,7 +116,7 @@ describe('IndexInstitution following', () => {
   });
 
   it.each([true, false])('offers activity recording only when the server allows it (%s)', async (allowed) => {
-    rowAbilityState.recordActivity = allowed;
+    rowAbilityState.reportActivity = allowed;
     rowAbilityState.isInternal = true;
     const wrapper = mountPage([]);
     const row = wrapper.get('[data-testid="row"]');

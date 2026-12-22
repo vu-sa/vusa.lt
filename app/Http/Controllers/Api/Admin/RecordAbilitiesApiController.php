@@ -39,7 +39,8 @@ class RecordAbilitiesApiController extends ApiController
                 $data[(string) $model->getKey()] = [
                     'update' => $abilities['update'],
                     'delete' => $abilities['delete'],
-                    'recordActivity' => $abilities['recordMeeting'] || $abilities['reportActivity'],
+                    'recordMeeting' => $abilities['recordMeeting'],
+                    'reportActivity' => $abilities['reportActivity'],
                     'isInternal' => $model->governance_scope === InstitutionScope::Vusa,
                 ];
 

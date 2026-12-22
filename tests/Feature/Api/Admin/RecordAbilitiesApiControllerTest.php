@@ -112,7 +112,8 @@ test('institution rows expose activity recording only to eligible readers', func
     asUser($reader)->getJson(route('api.v1.admin.recordAbilities', [
         'type' => 'institutions', 'ids' => [$institution->id],
     ]))->assertOk()
-        ->assertJsonPath("data.{$institution->id}.recordActivity", $mayRecord)
+        ->assertJsonPath("data.{$institution->id}.recordMeeting", $mayRecord)
+        ->assertJsonPath("data.{$institution->id}.reportActivity", false)
         ->assertJsonPath("data.{$institution->id}.isInternal", true);
 })->with([true, false]);
 

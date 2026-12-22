@@ -41,7 +41,7 @@
       <template #default="{ item: duty }">
         <CollectionRow :actions="reordering ? [] : rowActions(duty)" :class="ROW_PADDING_CLASS" data-slot="institution-duty-row" @select="key => selectRowAction(key, duty)">
           <div class="flex items-center gap-3">
-            <CollectionPrimaryCell :title="dutyName(duty)" :href="route('duties.show', duty.id)" class="flex-1">
+            <CollectionPrimaryCell :title="dutyName(duty)" title-lines="wrap" :href="route('duties.show', duty.id)" class="flex-1">
               <InflectedDutyName :name="dutyName(duty)" :use-original-duty-name="fixedDutyNames.has(duty.id)" />
               <template #sub>
                 <template v-for="(part, index) in rowFacts(duty)" :key="part.text">

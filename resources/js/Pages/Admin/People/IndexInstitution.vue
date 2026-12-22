@@ -341,6 +341,8 @@ function canFollow(institution: InstitutionRow): boolean {
 
 const actionWindow = useActionWindow();
 const rowAbilities = useRowAbilities('institutions', () => isTrash ? [] : source.items.value.map(item => item.id));
+const canRecordActivity = (institution: InstitutionRow) =>
+  rowAbilities.can(institution.id, 'recordMeeting') || rowAbilities.can(institution.id, 'reportActivity');
 
 const actions = useCollectionRecordActions({
   source,
@@ -362,7 +364,7 @@ const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTra
       { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, href: route('institutions.show', institution.id), role: 'open' as const, primary: true },
       ...(rowAbilities.can(institution.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('institutions.edit', institution.id) }] : []),
       ...(rowAbilities.can(institution.id, 'delete') ? [{ key: `delete:${institution.id}:${nameOf(institution)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
-      ...(rowAbilities.can(institution.id, 'recordActivity')
+      ...(canRecordActivity(institution)
         ? [{ key: 'activity', group: 'work' as const, label: $t('Fiksuoti veiklą'), icon: CalendarIcon }]
         : []),
       ...(isInactive(institution)
@@ -384,7 +386,7 @@ const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTra
     ];
 
 function onRowAction(key: string, institution: InstitutionRow): void {
-  if (key === 'activity' && rowAbilities.can(institution.id, 'recordActivity')) {
+  if (key === 'activity' && canRecordActivity(institution)) {
     actionWindow.open({
       flow: 'institution.report',
       institution: {
