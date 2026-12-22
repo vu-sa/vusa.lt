@@ -233,7 +233,9 @@
             </p>
             <StudyLanguageTags v-model="form.languages" :options="MENTORING_LANGUAGES" :label="$t('Kuravimo kalba')" />
             <p class="text-xs text-muted-foreground">
-              {{ $t('Matoma vusa.lt') }}<template v-if="!form.languages?.length"> · {{ languageFallback }}</template>
+              {{ $t('Matoma vusa.lt') }}<template v-if="!form.languages?.length">
+                · {{ languageFallback }}
+              </template>
             </p>
             <p v-if="form.errors.languages" class="text-xs text-destructive">
               {{ form.errors.languages }}
@@ -400,6 +402,7 @@ import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { imageFromCachedUrl } from '@/Types/media';
 import { Label } from '@/Components/ui/label';
 import StudyLanguageTags from '@/Components/AdminForms/StudyLanguageTags.vue';
+import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import { NativeSelect, type NativeSelectOption } from '@/Components/ui/native-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { useApi } from '@/Composables/useApi';
@@ -409,8 +412,6 @@ import type { AssignmentDuty, AssignmentTerm, AssignmentUser, ExistingTerm } fro
 import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
 import { inheritedLanguages, MENTORING_LANGUAGES, studyLanguagesLabel, type StudyLanguage } from '@/Utils/studyLanguages';
 import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
-
-import StudyScopeSelect from '../StudyPrograms/StudyScopeSelect.vue';
 
 import DutySearchField, { type DutyHit } from './DutySearchField.vue';
 

@@ -1,9 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
+import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
+
 import ImportReview from '../ImportReview.vue';
 import type { ImportItem, ImportPreview } from '../types';
-import StudyScopeSelect from '../StudyScopeSelect.vue';
 import { useImportDecisions } from '../useImportDecisions';
 
 const item = (overrides: Partial<ImportItem> = {}): ImportItem => ({

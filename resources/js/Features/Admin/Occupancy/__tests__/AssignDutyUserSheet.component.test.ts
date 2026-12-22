@@ -3,7 +3,7 @@ import { useForm } from '@inertiajs/vue3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MultiSelect } from '@/Components/ui/multi-select';
-import StudyScopeSelect from '@/Features/Admin/StudyPrograms/StudyScopeSelect.vue';
+import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import AssignDutyUserSheet from '@/Features/Admin/Occupancy/AssignDutyUserSheet.vue';
 import { commonStubs } from '@/tests/stubs';
 

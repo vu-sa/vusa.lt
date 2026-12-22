@@ -192,7 +192,7 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
         label: string;
         description: string | null;
         entityType: ModelEnum | null;
-        target: { kind: 'route'; routeName: string } | { kind: 'screen'; screen: string };
+        target: { kind: 'route'; routeName: string; routeParams?: Record<string, string> } | { kind: 'screen'; screen: string };
       }>;
     }>;
   } | null;

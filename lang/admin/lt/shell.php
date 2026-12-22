@@ -291,6 +291,10 @@ return [
             'title' => 'Pareigybių atnaujinimas',
             'description' => 'Atnaujink narius keliose pareigybėse iš karto',
         ],
+        'curator_update' => [
+            'title' => 'Kuratorių atnaujinimas',
+            'description' => 'Perduok kuratorių pareigas naujiems nariams',
+        ],
         'mailing_list' => [
             'title' => 'Konferencija',
             'description' => 'Nauja Mailman konferencija, kurios gavėjai seka pareigybes',

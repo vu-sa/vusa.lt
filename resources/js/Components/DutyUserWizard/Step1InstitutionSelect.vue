@@ -317,6 +317,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Component
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import type { useDutyUserWizard } from '@/Composables/useDutyUserWizard';
 
+import { DUTY_WIZARD_CONTEXT } from './wizardContext';
+
 const props = defineProps<{
   institutions: App.Entities.Institution[];
 }>();
@@ -428,9 +430,16 @@ const hasResults = computed(() =>
   filteredAttentionInstitutions.value.length > 0
   || filteredOtherInstitutions.value.length > 0);
 
+const context = inject(DUTY_WIZARD_CONTEXT, undefined);
+
 const selectInstitution = (institution: App.Entities.Institution) => {
-  wizard.setInstitution(institution);
-  wizard.nextStep();
+  const proceed = () => {
+    wizard.setInstitution(institution);
+    wizard.nextStep();
+  };
+
+  if (context && wizard.state.institution?.id !== institution.id) context.confirmDiscard(proceed);
+  else proceed();
 };
 
 const clearSearch = () => {

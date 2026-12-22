@@ -318,20 +318,116 @@ describe('useDutyUserWizard', () => {
       expect(wizard.holderFacts.value.get('both')?.exOfficioOnly).toBe(false);
     });
 
-    it('can add study program to user change', () => {
-      const wizard = useDutyUserWizard();
-      const user = {
-        id: 'user1',
-        name: 'Test User',
-        email: 'test@test.com',
-        profile_photo_path: null,
-      } as unknown as App.Entities.User;
+    describe('handing a term over', () => {
+      const person = (id: string, name = id) => ({ id, name, email: null, profile_photo_path: null }) as unknown as App.Entities.User;
+      const holder = (pivot: Record<string, unknown> = {}) => ({
+        ...person('old', 'Senas'),
+        pivot: {
+          id: 'term-1',
+          start_date: '2026-07-21',
+          end_date: null,
+          study_programs: [{ id: 'sp1', name: 'Fizika' }],
+          study_degrees: ['MA'],
+          languages: ['en'],
+          study_program_note: { lt: '1 kursas', en: '' },
+          description: { lt: 'Asmeninis', en: '' },
+          additional_email: 'senas@vusa.lt',
+          ...pivot,
+        },
+      });
+      const wizardWith = (pivot?: Record<string, unknown>) =>
+        useDutyUserWizard({ preSelectedDuty: { id: 'duty1', current_or_upcoming_users: [holder(pivot)] } as unknown as App.Entities.Duty });
+      const changeOf = (wizard: ReturnType<typeof useDutyUserWizard>, id: string) => wizard.state.userChanges.find(change => change.userId === id);
 
-      wizard.addUserToAdd(user, {
-        studyProgramIds: ['sp1', 'sp2'],
+      it('copies what the term covers and ends it the day before the successor starts', () => {
+        const wizard = wizardWith();
+        wizard.setSharedDates({ startDate: '2027-03-01' });
+        wizard.handOver('old', person('new'));
+
+        expect(changeOf(wizard, 'new')).toMatchObject({
+          action: 'add',
+          startDate: '2027-03-01',
+          details: { studyProgramIds: ['sp1'], studyDegrees: ['MA'], languages: ['en'], note: { lt: '1 kursas', en: '' } },
+        });
+        expect(changeOf(wizard, 'old')).toMatchObject({ action: 'remove', endDate: '2027-02-28' });
+
+        wizard.updateUserChange('new', { startDate: '2027-04-01' });
+        expect(changeOf(wizard, 'old')?.endDate).toBe('2027-03-31');
       });
 
-      expect(wizard.state.userChanges[0]?.studyProgramIds).toEqual(['sp1', 'sp2']);
+      it('leaves the last day alone once it was chosen by hand', () => {
+        const wizard = wizardWith();
+        wizard.handOver('old', person('new'));
+        wizard.updateUserChange('old', { endDate: '2027-06-30' });
+        wizard.updateUserChange('new', { startDate: '2027-09-01' });
+
+        expect(changeOf(wizard, 'old')?.endDate).toBe('2027-06-30');
+      });
+
+      it('does not touch a term that already ends before the successor starts', () => {
+        const wizard = wizardWith({ end_date: '2027-07-01' });
+        wizard.setSharedDates({ startDate: '2027-07-02' });
+        wizard.handOver('old', person('new'));
+        expect(changeOf(wizard, 'old')).toBeUndefined();
+
+        wizard.updateUserChange('new', { startDate: '2027-06-01' });
+        expect(changeOf(wizard, 'old')?.endDate).toBe('2027-05-31');
+      });
+
+      it('undoes both halves with the successor, and unlinks when the holder stays', () => {
+        const wizard = wizardWith();
+        wizard.handOver('old', person('new'));
+        wizard.removeUserChange('new');
+        expect(wizard.state.userChanges).toEqual([]);
+
+        wizard.handOver('old', person('new'));
+        wizard.removeUserChange('old');
+        expect(wizard.state.userChanges.map(change => change.userId)).toEqual(['new']);
+        expect(changeOf(wizard, 'new')?.replacesUserId).toBeUndefined();
+      });
+
+      it('hands an unsaved edit on instead of saving it twice', () => {
+        const wizard = wizardWith();
+        wizard.editTerm('old', { studyProgramIds: ['sp2'] });
+        wizard.handOver('old', person('new'));
+
+        expect(changeOf(wizard, 'new')?.details?.studyProgramIds).toEqual(['sp2']);
+        expect(wizard.state.userChanges.filter(change => change.userId === 'old').map(change => change.action)).toEqual(['remove']);
+      });
+
+      it('submits an edit against its term without dates, and a photo where each person keeps it', async () => {
+        const wizard = wizardWith();
+        const photo = { id: 7 } as never;
+        wizard.editTerm('old', { languages: null, note: { lt: ' ', en: '' } });
+        wizard.addNewUserToCreate({ name: 'Nauja', temp_id: 'temp-1' });
+        wizard.addUserToAdd(person('temp-1', 'Nauja'), { isNewUser: true, photo });
+        wizard.addUserToAdd(person('existing'), { photo });
+        await wizard.submitChanges();
+
+        const payload = vi.mocked(router.post).mock.calls.at(-1)![1] as unknown as { user_changes: Record<string, unknown>[]; new_users: Record<string, unknown>[] };
+        expect(payload.user_changes[0]).toEqual({
+          user_id: 'old',
+          action: 'edit',
+          term_id: 'term-1',
+          study_program_ids: ['sp1'],
+          study_degrees: ['MA'],
+          languages: null,
+          study_program_note: null,
+        });
+        expect(payload.user_changes[1]).not.toHaveProperty('photo_media');
+        expect(payload.new_users[0]).toMatchObject({ temp_id: 'temp-1', profile_photo_media: { id: 7 } });
+        expect(payload.user_changes[2]).toMatchObject({ user_id: 'existing', photo_media: { id: 7 } });
+      });
+    });
+
+    it('moves everyone to the shared dates except those given their own', () => {
+      const wizard = useDutyUserWizard({ preSelectedDuty: { id: 'duty1' } as App.Entities.Duty });
+      for (const id of ['a', 'b']) wizard.addUserToAdd({ id, name: id } as App.Entities.User);
+      wizard.updateUserChange('b', { startDate: '2027-01-15' });
+      wizard.setSharedDates({ startDate: '2027-02-01', endDate: '2027-08-31' });
+
+      expect(wizard.state.userChanges.map(change => [change.startDate, change.endDate]))
+        .toEqual([['2027-02-01', '2027-08-31'], ['2027-01-15', '2027-08-31']]);
     });
   });
 

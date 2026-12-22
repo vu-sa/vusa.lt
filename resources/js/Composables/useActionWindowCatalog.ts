@@ -35,7 +35,7 @@ export interface ActionWindowAction {
   icon: LucideIcon;
   requiresPermission: (can: ActionWindowPermissions) => boolean;
   /** Either push a screen inside the window, or leave for a page. */
-  target: { kind: 'screen'; screen: ScreenId } | { kind: 'route'; route: string };
+  target: { kind: 'screen'; screen: ScreenId } | { kind: 'route'; route: string; params?: Record<string, string> };
   /** Not a catalog create action: shown only beside a persona's catalog actions, never alone. */
   companion?: boolean;
 }
@@ -147,6 +147,14 @@ export function buildPersonas(): ActionWindowPersona[] {
           target: { kind: 'route', route: 'duties.updateUsersWizard' },
         },
         {
+          key: 'curator_update',
+          title: $t('shell.actions.curator_update.title'),
+          description: $t('shell.actions.curator_update.description'),
+          icon: GraduationCap,
+          requiresPermission: can => !!can.create.duty,
+          target: { kind: 'route', route: 'duties.updateUsersWizard', params: { mode: 'curators' } },
+        },
+        {
           key: 'duty_periods',
           title: $t('action_window.actions.cadences.title'),
           description: $t('action_window.actions.cadences.description'),
@@ -200,7 +208,7 @@ export function useActionWindowCatalog() {
             title: $t(catalogAction.label),
             description: catalogAction.description ? $t(catalogAction.description) : undefined,
             target: catalogAction.target.kind === 'route'
-              ? { kind: 'route' as const, route: catalogAction.target.routeName }
+              ? { kind: 'route' as const, route: catalogAction.target.routeName, ...(catalogAction.target.routeParams && { params: catalogAction.target.routeParams }) }
               : { kind: 'screen' as const, screen: catalogAction.target.screen as ScreenId },
           }];
         }),

@@ -1,262 +1,123 @@
-import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest';
-import { mount, flushPromises } from '@vue/test-utils';
-import { reactive, nextTick, computed, ref } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
+import { computed, nextTick, ref } from 'vue';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import Step3UserAssignment from '@/Components/DutyUserWizard/Step3UserAssignment.vue';
+import { DUTY_WIZARD_CONTEXT } from '@/Components/DutyUserWizard/wizardContext';
+import { useDutyUserWizard, type DutyAssignmentQuota } from '@/Composables/useDutyUserWizard';
 import { commonStubs } from '@/tests/stubs';
 
-afterEach(() => vi.useRealTimers());
-
-/**
- * This component previously had no test at all, which let two setup-time crashes
- * through a passing build and full suite: a temporal-dead-zone reference (a watch
- * registered above the ref it watched) and a computed still reading a prop that had
- * been removed. Both are invisible to esbuild and to the type checker, and neither
- * is reachable without actually mounting the component — so mount it.
- */
-
-const apiMock = {
-  data: { value: [] as unknown[] },
-  isFetching: { value: false },
-  execute: vi.fn(),
-  /** The url ref useApi was handed, so the query string can be asserted. */
-  lastUrl: '',
-};
-
+vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Composables/useApi', () => ({
   apiRequest: vi.fn(() => Promise.resolve({ data: [] })),
-  useApi: vi.fn((url: { value: string }) => ({
-    data: apiMock.data,
-    isFetching: apiMock.isFetching,
-    execute: vi.fn((...args: unknown[]) => {
-      apiMock.lastUrl = url?.value ?? '';
-      return apiMock.execute(...args);
-    }),
-    error: { value: null },
-    isFinished: { value: false },
-    isSuccess: { value: false },
-    response: { value: null },
-    abort: vi.fn(),
-  })),
-  useApiMutation: vi.fn(() => ({
-    execute: vi.fn(),
-    isFetching: { value: false },
-    isSuccess: { value: false },
-    error: { value: null },
-    isFinished: { value: false },
-    data: { value: null },
-    response: { value: null },
-    abort: vi.fn(),
-  })),
 }));
 
-const makeWizard = (overrides: Record<string, unknown> = {}) => {
-  const state = reactive({
-    currentStep: 3,
-    maxCompletedStep: 2,
-    institution: { id: 'inst-1', name: 'MIF' },
-    duty: {
-      id: 'duty-1',
-      name: 'Studentų atstovas',
-      current_or_upcoming_users: [],
-      places_to_occupy: 3,
-    },
-    userChanges: [],
-    newUsersToCreate: [],
-    loading: { submission: false, institutions: false, duties: false, stepData: false },
-    errors: {},
-    validation: { institution: true, duty: true, users: true, canProceed: true },
-    ...overrides,
-  });
+const PersonPicker = { name: 'PersonPicker', props: ['label', 'takenIds'], emits: ['pick'], template: '<div data-testid="person-picker" />' };
 
-  return {
-    state,
-    hasChanges: ref(false),
-    projectedUserCount: ref(0),
-    currentUsers: computed(() => state.duty.current_or_upcoming_users),
-    holderFacts: ref(new Map<string, { startDate: string | null; exOfficioOnly: boolean }>()),
-    quota: ref<{ limit: number | null }>(),
-    quotaReached: ref(false),
-    quotaExceeded: ref(false),
-    setCadences: vi.fn(),
-    addUserToAdd: vi.fn(),
-    addUserToRemove: vi.fn(),
-    removeUserChange: vi.fn(),
-    updateUserChange: vi.fn(),
-    addNewUserToCreate: vi.fn(),
-    removeNewUserToCreate: vi.fn(),
-  };
-};
+const holder = (id: string, name: string, pivot: Record<string, unknown> = {}) => ({
+  id,
+  name,
+  email: null,
+  profile_photo_path: null,
+  pivot: { id: `term-${id}`, start_date: '2020-09-01', end_date: null, ...pivot },
+});
+const makeDuty = (holders: unknown[] = [], overrides: Record<string, unknown> = {}) => ({
+  id: 'duty-1',
+  name: 'Kuratorius',
+  places_to_occupy: 3,
+  current_or_upcoming_users: holders,
+  ...overrides,
+}) as unknown as App.Entities.Duty;
 
-const mountStep = async (wizard = makeWizard()) => {
+const mountStep = async (duty = makeDuty(), options: { curator?: boolean; quotas?: DutyAssignmentQuota[] } = {}) => {
+  const wizard = useDutyUserWizard({ preSelectedDuty: duty, assignmentQuotas: options.quotas });
   const wrapper = mount(Step3UserAssignment, {
     global: {
-      provide: { dutyUserWizard: wizard },
-      stubs: { ...commonStubs },
+      provide: {
+        dutyUserWizard: wizard,
+        [DUTY_WIZARD_CONTEXT as symbol]: {
+          isCuratorDuty: ref(options.curator ?? false),
+          programs: ref([]),
+          canChangeDuty: computed(() => true),
+          goBack: vi.fn(),
+          confirmDiscard: (proceed: () => void) => proceed(),
+        },
+      },
+      stubs: { ...commonStubs, PersonPicker, ImageUpload: true, StudyScopeSelect: true },
     },
   });
   await flushPromises();
-  return wrapper;
+
+  return { wizard, wrapper };
 };
 
-describe('Step3UserAssignment.vue', () => {
-  it('says when an upcoming holder starts, and offers no removal for an ex officio seat', async () => {
-    const wizard = makeWizard({
-      duty: {
-        id: 'duty-1',
-        name: 'Duty',
-        places_to_occupy: 3,
-        current_or_upcoming_users: [{ id: 'next', name: 'Būsimas Narys' }, { id: 'auto', name: 'Ex Officio Narys' }],
-      },
-    });
-    wizard.holderFacts.value = new Map([
-      ['next', { startDate: '2999-09-01', exOfficioOnly: false }],
-      ['auto', { startDate: '2020-09-01', exOfficioOnly: true }],
-    ]);
-    const wrapper = await mountStep(wizard);
-    const rows = wrapper.findAll('[data-slot="holder-upcoming"], [data-slot="holder-ex-officio"]');
+const button = (wrapper: Awaited<ReturnType<typeof mountStep>>['wrapper'], text: string) =>
+  wrapper.findAll('button').find(candidate => candidate.text().includes(text));
 
-    expect(rows.map(row => row.attributes('data-slot'))).toEqual(['holder-upcoming', 'holder-ex-officio']);
-    expect(wrapper.findAll('button[title="Pašalinti narį"]')).toHaveLength(1);
+describe('Step3UserAssignment.vue', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('says when an upcoming holder starts, and leaves an ex officio seat read-only', async () => {
+    const { wrapper } = await mountStep(makeDuty([
+      holder('next', 'Būsimas Narys', { start_date: '2999-09-01' }),
+      holder('auto', 'Ex Officio Narys', { via_dutiable_id: 'root' }),
+    ]));
+
+    expect(wrapper.get('[data-user="next"]').find('[data-slot="holder-upcoming"]').exists()).toBe(true);
+    expect(wrapper.get('[data-user="auto"]').find('[data-slot="holder-ex-officio"]').exists()).toBe(true);
+    expect(wrapper.get('[data-user="next"]').findAll('button')).not.toHaveLength(0);
+    expect(wrapper.get('[data-user="auto"]').findAll('button')).toHaveLength(0);
   });
 
   it.each([null, undefined])('hides the seat count for an unset reference of %s', async (places) => {
-    const wrapper = await mountStep(makeWizard({ duty: { id: 'duty-1', name: 'Duty', places_to_occupy: places, current_or_upcoming_users: [] } }));
-    expect(wrapper.text()).not.toContain('Vietų skaičius');
+    const { wrapper } = await mountStep(makeDuty([], { places_to_occupy: places }));
+
     expect(wrapper.find('[data-testid="wizard-seat-count"]').exists()).toBe(false);
-    expect(wrapper.text()).toContain('Dabartiniai nariai');
   });
 
-  it('shows the configured seat count independently of members and reacts to duty changes', async () => {
-    const wizard = makeWizard();
-    const wrapper = await mountStep(wizard);
-    expect(wrapper.get('[data-testid="wizard-seat-count"]').text()).toBe('3');
-    wizard.state.duty = { ...wizard.state.duty, places_to_occupy: null };
+  it('shows what a kuratorius covers, marks a missing programme and ignores blank texts', async () => {
+    const { wrapper } = await mountStep(makeDuty([
+      holder('full', 'Pilnas', { study_programs: [{ id: 'sp1', name: 'Fizika' }], study_program_note: { lt: '1 kursas', en: null }, description: { lt: '<p>Rašyk man</p>', en: null } }),
+      holder('bare', 'Tuščias', { study_program_note: { en: null }, description: { en: null } }),
+    ]), { curator: true });
+
+    const full = wrapper.get('[data-user="full"]');
+    expect(full.text()).toContain('Fizika');
+    expect(full.text()).toContain('1 kursas');
+    expect(full.get('[data-testid="holder-description"]').text()).toBe('Rašyk man');
+
+    const bare = wrapper.get('[data-user="bare"]');
+    expect(bare.find('[data-testid="holder-no-programme"]').exists()).toBe(true);
+    expect(bare.find('[data-testid="holder-description"]').exists()).toBe(false);
+  });
+
+  it('hands a term over to the picked person', async () => {
+    const { wizard, wrapper } = await mountStep(makeDuty([holder('old', 'Senas')]));
+    await button(wrapper, 'Perduoti')!.trigger('click');
+    wrapper.get('[data-testid="holder-handover"]').findComponent(PersonPicker).vm.$emit('pick', { user: { id: 'new', name: 'Naujas' } });
     await nextTick();
-    expect(wrapper.text()).not.toContain('Vietų skaičius');
+
+    expect(wizard.state.userChanges.map(change => [change.userId, change.action])).toEqual([['new', 'add'], ['old', 'remove']]);
+    expect(wrapper.get('[data-user="new"]').find('[data-testid="added-replaces"]').exists()).toBe(true);
+    expect(wrapper.get('[data-user="old"]').text()).toContain('Perduoda: ');
   });
 
-  it('keeps an external tenant quota visible without an informational count', async () => {
-    const wizard = makeWizard({
-      duty: { id: 'duty-1', name: 'Duty', places_to_occupy: null, current_or_upcoming_users: [] },
-    });
-    wizard.quota.value = { limit: 2 };
-    const wrapper = await mountStep(wizard);
+  it('ends several people on one date', async () => {
+    const { wizard, wrapper } = await mountStep(makeDuty([holder('a', 'A'), holder('b', 'B'), holder('auto', 'C', { via_dutiable_id: 'root' })]));
+    await button(wrapper, 'Pažymėti kelis')!.trigger('click');
+    await button(wrapper, 'Pažymėti visus')!.trigger('click');
+    await button(wrapper, 'Užbaigti pažymėtus')!.trigger('click');
 
-    expect(wrapper.text()).not.toContain('Vietų skaičius');
-    expect(wrapper.text()).toContain('forms.fields.tenant_quota');
-    expect(wrapper.text()).toContain('2');
+    expect(wizard.state.userChanges.map(change => [change.userId, change.action])).toEqual([['a', 'remove'], ['b', 'remove']]);
   });
 
-  it('hides add controls at quota and keeps pending members editable', async () => {
-    const wizard = makeWizard({
-      userChanges: [{ userId: 'draft', userName: 'Tomas', action: 'add', startDate: '2026-09-01', endDate: '2027-08-31' }],
-    });
-    wizard.quota.value = { limit: 1 };
-    wizard.quotaReached.value = true;
-    const wrapper = await mountStep(wizard);
+  it('stops ordinary additions at the quota but still allows a handover', async () => {
+    const duty = makeDuty([holder('old', 'Senas', { tenant_id: 1 })]);
+    const { wrapper } = await mountStep(duty, { quotas: [{ duty_id: 'duty-1', tenant_id: 1, limit: 1, occupied_user_ids: ['old'], ex_officio_user_ids: [] }] });
 
     expect(wrapper.text()).toContain('Pasiekta padalinio kvota');
-    expect(wrapper.text()).not.toContain('Pridėti narius');
-    expect(wrapper.text()).not.toContain('Datos nustatymai');
-    expect(wrapper.find('input[placeholder*="el. pašt"]').exists()).toBe(false);
-    expect(wrapper.get('#add-end-draft').element).toHaveProperty('value', '2027-08-31');
-
-    wizard.quotaReached.value = false;
-    await nextTick();
-    expect(wrapper.text()).toContain('Pridėti narius');
-    expect(wrapper.find('input[placeholder*="el. pašt"]').exists()).toBe(true);
-  });
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    apiMock.data.value = [];
-    apiMock.isFetching.value = false;
-    apiMock.lastUrl = '';
-  });
-
-  it('renders the assignment UI once step data has loaded', async () => {
-    const wrapper = await mountStep();
-
-    expect(wrapper.find('input[placeholder]').exists()).toBe(true);
-    expect(wrapper.text()).not.toContain('Kraunami duomenys...');
-  });
-
-  it('shows the loading state while lazy step data is in flight', async () => {
-    const wrapper = await mountStep(makeWizard({
-      loading: { submission: false, institutions: false, duties: false, stepData: true },
-    }));
-
-    expect(wrapper.text()).toContain('Kraunami duomenys...');
-  });
-
-  it('does not query the server until the term is long enough', async () => {
-    vi.useFakeTimers();
-    const wrapper = await mountStep();
-
-    const input = wrapper.findAll('input').find(i => i.attributes('placeholder')?.includes('el. pašt'));
-    await input!.setValue('a');
-    vi.advanceTimersByTime(500);
-    await flushPromises();
-
-    expect(apiMock.execute).not.toHaveBeenCalled();
-  });
-
-  it('searches every tenant, not just the admin own', async () => {
-    // Assigning somebody from another unit is how a person joins a new one. Scoping
-    // this picker to the admin's own tenant is what drives them to create a second
-    // account for a person who already exists elsewhere.
-    vi.useFakeTimers();
-    const wrapper = await mountStep();
-
-    const input = wrapper.findAll('input').find(i => i.attributes('placeholder')?.includes('el. pašt'));
-    await input!.setValue('Jonas');
-    vi.advanceTimersByTime(500);
-    await flushPromises();
-
-    expect(apiMock.execute).toHaveBeenCalled();
-    expect(apiMock.lastUrl).toContain('purpose=duty-member');
-  });
-
-  it('labels each result with its unit so identical names can be told apart', async () => {
-    apiMock.data.value = [
-      { id: 'user-3', name: 'Jonas Jonaitis', email: 'j***@stud.vu.lt', duties_count: 2, tenants: ['VU SA MIF'] },
-    ];
-
-    const wrapper = await mountStep();
-    const input = wrapper.findAll('input').find(i => i.attributes('placeholder')?.includes('el. pašt'));
-    await input!.trigger('focus');
-    await input!.setValue('Jonas');
-    await nextTick();
-
-    expect(wrapper.text()).toContain('VU SA MIF');
-  });
-
-  it('excludes members already on the duty from the results', async () => {
-    apiMock.data.value = [
-      { id: 'user-1', name: 'Jau Narys', email: 'jau@stud.vu.lt', duties_count: 1 },
-      { id: 'user-2', name: 'Naujas Zmogus', email: 'naujas@stud.vu.lt', duties_count: 0 },
-    ];
-
-    const wizard = makeWizard({
-      duty: {
-        id: 'duty-1',
-        name: 'Studentų atstovas',
-        current_or_upcoming_users: [{ id: 'user-1', name: 'Jau Narys' }],
-        places_to_occupy: 3,
-      },
-    });
-    const wrapper = await mountStep(wizard);
-
-    const input = wrapper.findAll('input').find(i => i.attributes('placeholder')?.includes('el. pašt'));
-    // The dropdown only opens on focus, and only once the term is long enough.
-    await input!.trigger('focus');
-    await input!.setValue('as');
-    await nextTick();
-
-    const dropdown = wrapper.findAll('button').filter(b => b.text().includes('@stud.vu.lt'));
-
-    expect(dropdown.map(b => b.text()).join(' ')).toContain('Naujas Zmogus');
-    expect(dropdown.map(b => b.text()).join(' ')).not.toContain('Jau Narys');
+    expect(wrapper.findComponent(PersonPicker).exists()).toBe(false);
+    await button(wrapper, 'Perduoti')!.trigger('click');
+    expect(wrapper.findComponent(PersonPicker).exists()).toBe(true);
   });
 });
