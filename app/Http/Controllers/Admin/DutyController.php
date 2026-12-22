@@ -464,7 +464,7 @@ class DutyController extends AdminController
 
         $couldAffectSelf = ! $actor->isSuperAdmin()
             && collect($validated['user_changes'])
-                ->contains(fn (array $change) => $change['action'] !== 'edit' && $change['user_id'] === $actor->id);
+                ->contains(fn (array $change) => $change['user_id'] === $actor->id);
 
         if ($warning = $this->guardSelfLockout($actor, $couldAffectSelf, $request, $mutation)) {
             return $warning;
@@ -483,10 +483,6 @@ class DutyController extends AdminController
         $this->assignments->lockDuty($duty);
 
         $changes = collect($validated['user_changes'])->groupBy('action', preserveKeys: true);
-        foreach ($changes->get('edit', []) as $index => $edit) {
-            $this->assignments->editWizardTerm($duty, $tenantId, $edit, "user_changes.$index");
-        }
-
         $createdUsers = [];
         foreach ($validated['new_users'] ?? [] as $data) {
             $user = User::create([
@@ -500,10 +496,6 @@ class DutyController extends AdminController
 
         $removals = $changes->get('remove', collect());
         $additions = $changes->get('add', collect());
-        if ($removals->isEmpty() && $additions->isEmpty()) {
-            return;
-        }
-
         $memberIds = $removals->concat($additions)->pluck('user_id')
             ->map(fn (string $id) => str_starts_with($id, 'new-') ? ($createdUsers[$id] ?? $id) : $id)->unique()->all();
         $members = User::whereKey($memberIds)->get();

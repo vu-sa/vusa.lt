@@ -29,7 +29,7 @@ const makeDuty = (holders: unknown[] = [], overrides: Record<string, unknown> = 
   ...overrides,
 }) as unknown as App.Entities.Duty;
 
-const mountStep = async (duty = makeDuty(), options: { curator?: boolean; quotas?: DutyAssignmentQuota[] } = {}) => {
+const mountStep = async (duty = makeDuty(), options: { curator?: boolean; programs?: unknown[]; quotas?: DutyAssignmentQuota[] } = {}) => {
   const wizard = useDutyUserWizard({ preSelectedDuty: duty, assignmentQuotas: options.quotas });
   const wrapper = mount(Step3UserAssignment, {
     global: {
@@ -37,7 +37,7 @@ const mountStep = async (duty = makeDuty(), options: { curator?: boolean; quotas
         dutyUserWizard: wizard,
         [DUTY_WIZARD_CONTEXT as symbol]: {
           isCuratorDuty: ref(options.curator ?? false),
-          programs: ref([]),
+          programs: ref(options.programs ?? []),
           canChangeDuty: computed(() => true),
           goBack: vi.fn(),
           confirmDiscard: (proceed: () => void) => proceed(),
@@ -98,8 +98,37 @@ describe('Step3UserAssignment.vue', () => {
     await nextTick();
 
     expect(wizard.state.userChanges.map(change => [change.userId, change.action])).toEqual([['new', 'add'], ['old', 'remove']]);
-    expect(wrapper.get('[data-user="new"]').find('[data-testid="added-replaces"]').exists()).toBe(true);
-    expect(wrapper.get('[data-user="old"]').text()).toContain('Perduoda: ');
+    const successor = wrapper.get('[data-user="old"]').get('[data-testid="holder-successor"]');
+    expect(successor.find('[data-testid="added-replaces"]').exists()).toBe(true);
+    expect(wrapper.findAll('[data-user="new"]')).toHaveLength(1);
+
+    expect(successor.find('[data-testid="added-details"]').exists()).toBe(false);
+    await button(wrapper, 'Patikslinti')!.trigger('click');
+    expect(successor.find('[data-testid="added-details"]').exists()).toBe(true);
+  });
+
+  it('asks for a mentoring language only when the programmes leave it open', async () => {
+    const programs = [
+      { id: 'lt', name: 'Istorija', languages: ['lt'] },
+      { id: 'both', name: 'Fizika', languages: ['lt', 'en'] },
+    ];
+    const { wizard, wrapper } = await mountStep(makeDuty([]), { curator: true, programs });
+    wrapper.findComponent(PersonPicker).vm.$emit('pick', { user: { id: 'new', name: 'Naujas' } });
+    await nextTick();
+    const language = () => wrapper.find('[data-testid="mentoring-language"]');
+    const choose = async (ids: string[]) => {
+      wrapper.findComponent({ name: 'StudyScopeSelect' }).vm.$emit('update:programIds', ids);
+      await nextTick();
+    };
+
+    expect(language().exists()).toBe(false);
+    await choose(['both']);
+    await language().get('[data-language="en"]').trigger('click');
+    expect(wizard.state.userChanges[0]?.details?.languages).toEqual(['en']);
+
+    await choose(['lt']);
+    expect(language().exists()).toBe(false);
+    expect(wizard.state.userChanges[0]?.details?.languages).toBeNull();
   });
 
   it('ends several people on one date', async () => {
@@ -116,7 +145,7 @@ describe('Step3UserAssignment.vue', () => {
     const { wrapper } = await mountStep(duty, { quotas: [{ duty_id: 'duty-1', tenant_id: 1, limit: 1, occupied_user_ids: ['old'], ex_officio_user_ids: [] }] });
 
     expect(wrapper.text()).toContain('Pasiekta padalinio kvota');
-    expect(wrapper.findComponent(PersonPicker).exists()).toBe(false);
+    expect(button(wrapper, 'Pridėti narį')).toBeUndefined();
     await button(wrapper, 'Perduoti')!.trigger('click');
     expect(wrapper.findComponent(PersonPicker).exists()).toBe(true);
   });

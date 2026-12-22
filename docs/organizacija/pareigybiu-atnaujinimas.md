@@ -70,13 +70,16 @@ Jei pareigybės nėra, ją galima sukurti turint kūrimo teisę. Ji išsaugoma t
 Prie kiekvieno dabartinio nario galima rinktis:
 
 - **Perduoti** – parenkamas arba sukuriamas narys, kuris perima pareigas. Jis gauna tas pačias studijų programas, kalbą ir pastabą, o dabartinis narys pareigas baigia dieną prieš jam pradedant. Datą galima pakeisti, o jei dabartinio nario laikotarpis baigiasi anksčiau, jis nekeičiamas. El. paštas, nuotrauka ir papildomas tekstas neperduodami.
-- **Redaguoti** – pakeičiamos studijų programos, kalba ir pastaba, laikotarpio neužbaigiant. Rodoma kuratoriams ir nariams, kurie turi studijų programą.
 - **Užbaigti** – nurodoma paskutinė pareigų diena. Paspaudus **Pažymėti kelis**, viena data užbaigiami keli nariai.
 
-Nauji nariai pridedami po dabartinių sąrašu:
+Perimantis narys rodomas toje pačioje eilutėje, po nariu, kurį keičia. Paspaudus **Patikslinti**, galima pakeisti jo studijų programas, pastabą, datas ir nuotrauką.
+
+Vedlys skirtas naujiems laikotarpiams pradėti ir seniems užbaigti. Dabartinio nario programa, pastaba ar kita informacija keičiama [pareigybės puslapyje](/organizacija/pareigybes).
+
+Narys, kuris nieko nekeičia, pridedamas po sąrašu, paspaudus **Pridėti narį**:
 
 - Narys pridedamas iš paieškos arba sukuriamas naujas nario įrašas.
-- Viršuje nurodytos datos taikomos visiems pridedamiems; prie kiekvieno galima įrašyti kitas.
+- Viršuje rodomos datos taikomos visiems naujiems nariams. Jos keičiamos paspaudus **Keisti datas**, o prie kiekvieno nario galima įrašyti kitas.
 - Galima pridėti nuotrauką. Naujam nariui ji tampa profilio nuotrauka, o esamam rodoma tik prie šių pareigų.
 - Bendroje pareigybėje galima skirti savo padalinio narius pagal jam nustatytą kvotą.
 
@@ -105,7 +108,7 @@ siūloma pabaiga atnaujinama, kol nenurodai arba neišvalai pabaigos datos pats.
 
 ### 4 žingsnis. Peržiūra ir patvirtinimas {#zingsnis-4}
 
-Šiame žingsnyje peržiūrima, kas kam perduoda pareigas, kas pridedamas, keičiamas ar baigia, ir jų datos.
+Šiame žingsnyje peržiūrima, kas kam perduoda pareigas, kas pridedamas ar baigia, ir jų datos.
 Rodomas dabartinis ir po pakeitimų numatomas narių skaičius. Informacinis vietų skaičius čia nekeičiamas.
 Patvirtinus įrašomi pasirinktos pareigybės pakeitimai. Jei išsaugoti nepavyksta,
 rodomos klaidos, kurias reikia ištaisyti.

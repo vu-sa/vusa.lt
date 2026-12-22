@@ -476,7 +476,7 @@ provide(DUTY_WIZARD_CONTEXT, {
   confirmDiscard,
 });
 
-const countOf = (action: 'add' | 'remove' | 'edit') => wizard.state.userChanges.filter(change => change.action === action).length;
+const countOf = (action: 'add' | 'remove') => wizard.state.userChanges.filter(change => change.action === action).length;
 
 const steps = computed(() => [
   {
@@ -496,12 +496,11 @@ const steps = computed(() => [
   {
     id: 3,
     title: isCuratorMode.value ? $t('Kuratoriai') : $t('Nariai'),
-    description: $t('Perduok pareigas, pridėk naujus narius arba užbaik laikotarpius'),
+    description: $t('Perduok pareigas naujiems nariams arba užbaik laikotarpius'),
     icon: Users,
     hint: [
       countOf('add') && `${countOf('add')} ${$t('pridedama')}`,
       countOf('remove') && `${countOf('remove')} ${$t('baigia')}`,
-      countOf('edit') && `${countOf('edit')} ${$t('keičiama')}`,
     ].filter(Boolean).join(', ') || undefined,
   },
   {

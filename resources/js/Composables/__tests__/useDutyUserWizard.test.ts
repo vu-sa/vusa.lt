@@ -406,37 +406,18 @@ describe('useDutyUserWizard', () => {
         expect(changeOf(wizard, 'new')?.replacesUserId).toBeUndefined();
       });
 
-      it('hands an unsaved edit on instead of saving it twice', () => {
-        const wizard = wizardWith();
-        wizard.editTerm('old', { studyProgramIds: ['sp2'] });
-        wizard.handOver('old', person('new'));
-
-        expect(changeOf(wizard, 'new')?.details?.studyProgramIds).toEqual(['sp2']);
-        expect(wizard.state.userChanges.filter(change => change.userId === 'old').map(change => change.action)).toEqual(['remove']);
-      });
-
-      it('submits an edit against its term without dates, and a photo where each person keeps it', async () => {
+      it('submits a photo where each person keeps it, and a blank note as none', async () => {
         const wizard = wizardWith();
         const photo = { id: 7 } as never;
-        wizard.editTerm('old', { languages: null, note: { lt: ' ', en: '' } });
         wizard.addNewUserToCreate({ name: 'Nauja', temp_id: 'temp-1' });
         wizard.addUserToAdd(person('temp-1', 'Nauja'), { isNewUser: true, photo });
-        wizard.addUserToAdd(person('existing'), { photo });
+        wizard.addUserToAdd(person('existing'), { photo, details: { studyProgramIds: ['sp1'], studyDegrees: [], languages: null, note: { lt: ' ', en: '' } } });
         await wizard.submitChanges();
 
         const payload = vi.mocked(router.post).mock.calls.at(-1)![1] as unknown as { user_changes: Record<string, unknown>[]; new_users: Record<string, unknown>[] };
-        expect(payload.user_changes[0]).toEqual({
-          user_id: 'old',
-          action: 'edit',
-          term_id: 'term-1',
-          study_program_ids: ['sp1'],
-          study_degrees: ['MA'],
-          languages: null,
-          study_program_note: null,
-        });
-        expect(payload.user_changes[1]).not.toHaveProperty('photo_media');
+        expect(payload.user_changes[0]).not.toHaveProperty('photo_media');
         expect(payload.new_users[0]).toMatchObject({ temp_id: 'temp-1', profile_photo_media: { id: 7 } });
-        expect(payload.user_changes[2]).toMatchObject({ user_id: 'existing', photo_media: { id: 7 } });
+        expect(payload.user_changes[1]).toMatchObject({ user_id: 'existing', photo_media: { id: 7 }, study_program_ids: ['sp1'], study_program_note: null });
       });
     });
 

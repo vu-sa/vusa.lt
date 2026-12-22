@@ -6,7 +6,7 @@
     </p>
   </div>
 
-  <div v-else class="space-y-8">
+  <div v-else class="space-y-5">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="min-w-0">
         <p class="text-base font-semibold text-foreground">
@@ -28,6 +28,27 @@
       </Button>
     </div>
 
+    <div class="@container rounded-md border border-border px-3 py-2 sm:px-4" data-testid="wizard-shared-dates">
+      <div class="flex flex-wrap items-center justify-between gap-x-3">
+        <p class="text-sm text-foreground">
+          <span class="text-muted-foreground">{{ $t('Nauji nariai eis pareigas') }}:</span>
+          {{ formatDate(wizard.state.sharedDates.startDate) }} – {{ wizard.state.sharedDates.endDate ? formatDate(wizard.state.sharedDates.endDate) : $t('Be pabaigos datos') }}
+        </p>
+        <Button type="button" variant="ghost" size="sm" voice="sentence" class="u-touch" :aria-expanded="editingDates" @click="editingDates = !editingDates">
+          {{ editingDates ? $t('Gerai') : $t('Keisti datas') }}
+        </Button>
+      </div>
+      <WizardDateFields
+        v-if="editingDates"
+        class="pt-1 pb-2"
+        id-prefix="all"
+        :start-date="wizard.state.sharedDates.startDate"
+        :end-date="wizard.state.sharedDates.endDate"
+        @update:start-date="startDate => wizard.setSharedDates({ startDate })"
+        @update:end-date="endDate => wizard.setSharedDates({ endDate })"
+      />
+    </div>
+
     <section class="space-y-3" :aria-labelledby="`${uid}-current`">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h3 :id="`${uid}-current`" class="flex items-center gap-2 text-sm font-semibold text-foreground">
@@ -38,6 +59,13 @@
           {{ selecting ? $t('Baigti žymėjimą') : $t('Pažymėti kelis') }}
         </SectionHeaderAction>
       </div>
+
+      <p v-if="isCuratorDuty && currentUsers.length && !wizard.quota.value && wizard.state.duty" class="text-xs text-muted-foreground">
+        {{ $t('Dabartinių narių programas ir pastabas keisk') }}
+        <Link :href="route('duties.show', wizard.state.duty.id)" class="text-foreground underline underline-offset-2">
+          {{ $t('pareigybės puslapyje') }}
+        </Link>.
+      </p>
 
       <div v-if="selecting" class="flex flex-wrap items-end gap-3 rounded-md border border-border bg-secondary/40 p-3" data-testid="wizard-bulk-end">
         <Button type="button" variant="outline" size="sm" voice="sentence" class="u-touch" @click="toggleAll">
@@ -74,7 +102,7 @@
       </p>
     </section>
 
-    <section class="space-y-3" :aria-labelledby="`${uid}-new`">
+    <section class="space-y-3" :aria-label="$t('Nauji nariai')">
       <p
         v-if="quotaReached"
         role="status"
@@ -87,31 +115,23 @@
         {{ $t('dutiables.assign.quota_exceeded', { quota: String(tenantQuota) }) }}
       </p>
 
-      <h3 v-if="!quotaReached || usersToAdd.length" :id="`${uid}-new`" class="flex items-center gap-2 text-sm font-semibold text-foreground">
-        {{ quotaReached ? $t('Pridedami nariai') : $t('Pridėti narius') }}
-        <span v-if="usersToAdd.length" :class="countClass">{{ usersToAdd.length }}</span>
+      <h3 v-if="addedAlone.length" class="flex items-center gap-2 text-sm font-semibold text-foreground">
+        {{ $t('Nauji nariai') }}
+        <span :class="countClass">{{ addedAlone.length }}</span>
       </h3>
 
-      <div v-if="!quotaReached || usersToAdd.length" class="@container space-y-2 rounded-md border border-border bg-secondary/40 p-3 sm:p-4" data-testid="wizard-shared-dates">
-        <p class="text-xs text-muted-foreground">
-          {{ $t('Šios datos taikomos visiems pridedamiems. Prie kiekvieno gali nurodyti kitas.') }}
-        </p>
-        <WizardDateFields
-          id-prefix="all"
-          :start-date="wizard.state.sharedDates.startDate"
-          :end-date="wizard.state.sharedDates.endDate"
-          @update:start-date="startDate => wizard.setSharedDates({ startDate })"
-          @update:end-date="endDate => wizard.setSharedDates({ endDate })"
-        />
-      </div>
-
-      <CollectionRowList v-if="usersToAdd.length" :items="usersToAdd" :item-key="change => change.userId" :row-hover="() => false" frame="box">
+      <CollectionRowList v-if="addedAlone.length" :items="addedAlone" :item-key="change => change.userId" :row-hover="() => false" frame="box">
         <template #default="{ item: change }">
           <AddedPersonCard :change />
         </template>
       </CollectionRowList>
 
-      <PersonPicker v-if="!quotaReached" :taken-ids @pick="addPerson" />
+      <template v-if="!quotaReached">
+        <div v-if="adding || !currentUsers.length" class="rounded-md border border-border bg-secondary/40 p-3" data-testid="wizard-add-person">
+          <PersonPicker :label="$t('Pridėti narį')" :taken-ids @pick="addPerson" />
+        </div>
+        <FillActionButton v-else :icon="UserPlus" :label="$t('Pridėti narį')" @click="adding = true" />
+      </template>
     </section>
 
     <p v-if="wizard.hasChanges.value" class="text-sm text-muted-foreground" role="status">
@@ -122,13 +142,14 @@
 </template>
 
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { CalendarCheck, ListChecks, Loader2, PenLine, Search, TriangleAlert, X } from '@lucide/vue';
+import { CalendarCheck, ListChecks, Loader2, PenLine, Search, TriangleAlert, UserPlus, X } from '@lucide/vue';
 import { computed, inject, ref, useId, watch } from 'vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
+import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
 import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
@@ -136,7 +157,7 @@ import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { apiRequest } from '@/Composables/useApi';
 import { emptyStudyDetails, type DutyCadenceDates, type useDutyUserWizard, type UserChange } from '@/Composables/useDutyUserWizard';
-import { todayIso } from '@/Utils/dateTime';
+import { formatDate, todayIso } from '@/Utils/dateTime';
 
 import AddedPersonCard from './AddedPersonCard.vue';
 import CurrentHolderRow from './CurrentHolderRow.vue';
@@ -188,6 +209,11 @@ const tenantQuota = computed(() => wizard.quota.value?.limit ?? null);
 const usersToAdd = computed(() => (wizard.state.userChanges as UserChange[]).filter(change => change.action === 'add'));
 const takenIds = computed(() => [...currentUsers.value.map(user => user.id), ...usersToAdd.value.map(change => change.userId)]);
 
+/** A successor is shown with the person they replace. */
+const addedAlone = computed(() => usersToAdd.value.filter(change => !currentUsers.value.some(user => user.id === change.replacesUserId)));
+const adding = ref(false);
+const editingDates = ref(false);
+
 const holderFilter = ref('');
 const shownHolders = computed(() => {
   const query = holderFilter.value.trim().toLocaleLowerCase('lt');
@@ -229,5 +255,6 @@ const addPerson = (person: PickedPerson) => {
     photo: person.photo,
     details: isCuratorDuty.value ? emptyStudyDetails() : undefined,
   });
+  adding.value = false;
 };
 </script>

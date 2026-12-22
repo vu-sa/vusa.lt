@@ -19,7 +19,6 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Fluent;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class BatchUpdateDutyUsersRequest extends FormRequest
@@ -96,20 +95,16 @@ class BatchUpdateDutyUsersRequest extends FormRequest
                     }
                 },
             ],
-            'user_changes.*.action' => 'required|in:add,remove,edit',
-            'user_changes.*.term_id' => 'bail|required_if:user_changes.*.action,edit|missing_unless:user_changes.*.action,edit|ulid',
-            'user_changes.*.start_date' => 'missing_if:user_changes.*.action,edit|nullable|date',
-            'user_changes.*.end_date' => 'missing_if:user_changes.*.action,edit|nullable|date',
+            'user_changes.*.action' => 'required|in:add,remove',
+            'user_changes.*.start_date' => 'nullable|date',
+            'user_changes.*.end_date' => 'nullable|date',
             'user_changes.*.languages' => ['bail', 'nullable', 'array', 'list', $distinct],
             'user_changes.*.languages.*' => ['required', Rule::enum(StudyLanguage::class)->only(StudyLanguage::mentoring())],
             'user_changes.*.study_program_ids' => ['bail', 'nullable', 'array', 'list', 'max:20', $distinct],
             'user_changes.*.study_program_ids.*' => [
                 'bail', 'required', 'ulid',
-                // An edit may keep a deleted programme the term already has; DutyAssignmentService checks those.
-                function (string $attribute, mixed $value, Closure $fail): void {
-                    $changePath = Str::before($attribute, '.study_program_ids.');
-
-                    if ($this->input("$changePath.action") !== 'edit' && StudyProgram::query()->whereKey($value)->doesntExist()) {
+                static function (string $attribute, mixed $value, Closure $fail): void {
+                    if (StudyProgram::query()->whereKey($value)->doesntExist()) {
                         $fail('validation.exists')->translate();
                     }
                 },

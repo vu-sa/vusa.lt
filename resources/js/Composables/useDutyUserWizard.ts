@@ -26,15 +26,13 @@ export interface UserChange {
   userName: string;
   userEmail?: string | null;
   userPhoto?: string | null;
-  action: 'add' | 'remove' | 'edit';
+  action: 'add' | 'remove';
   startDate?: string;
   startDateEdited?: boolean;
   endDate?: string | null;
   endDateEdited?: boolean;
   /** Present once the person has study details to save; absent leaves the term's own alone. */
   details?: StudyDetails;
-  /** The exact term an `edit` changes. */
-  termId?: string;
   isNewUser?: boolean;
   photo?: ImageData | null;
   /** On an addition: the holder this person takes over from. */
@@ -633,43 +631,11 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     };
   };
 
-  /** What a holder's term says now, with any unsaved edit applied. */
-  const holderDetails = (userId: string): StudyDetails =>
-    state.userChanges.find(change => change.userId === userId && change.action === 'edit')?.details ?? termDetails(userId);
-
   const handOver = (outgoingId: string, successor: App.Entities.User, options: { isNewUser?: boolean; photo?: ImageData | null } = {}) => {
-    const source = holderDetails(outgoingId);
-    const details: StudyDetails = JSON.parse(JSON.stringify(source));
-
-    // The successor carries an unsaved edit on; the outgoing term keeps what it had.
-    state.userChanges = state.userChanges.filter(change => change.userId !== outgoingId || change.action !== 'edit');
-    addUserToAdd(successor, { ...options, details, replacesUserId: outgoingId });
+    addUserToAdd(successor, { ...options, details: termDetails(outgoingId), replacesUserId: outgoingId });
     const addition = state.userChanges.find(change => change.userId === successor.id);
     if (addition) syncHandover(addition);
     validateUsers();
-  };
-
-  const editTerm = (userId: string, patch: StudyDetailsPatch) => {
-    const existing = state.userChanges.find(change => change.userId === userId && change.action === 'edit');
-    if (existing) {
-      existing.details = { ...termDetails(userId), ...existing.details, ...patch };
-      return validateUsers();
-    }
-
-    const user = currentUsers.value.find(holder => holder.id === userId);
-    const term = holderTerm(userId);
-    if (!user || !term) return false;
-
-    state.userChanges.push({
-      userId,
-      userName: user.name,
-      userEmail: user.email,
-      userPhoto: user.profile_photo_path,
-      action: 'edit',
-      termId: String(term.id),
-      details: { ...termDetails(userId), ...patch },
-    });
-    return validateUsers();
   };
 
   const addUserToRemove = (user: Pick<App.Entities.User, 'id' | 'name' | 'email' | 'profile_photo_path'>, endDate?: string) => {
@@ -680,7 +646,6 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       existing.action = 'remove';
       existing.endDate = cappedEnd(user.id, endDate || todayIso());
       delete existing.details;
-      delete existing.termId;
     }
     else {
       state.userChanges.push({
@@ -717,7 +682,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     const index = state.userChanges.findIndex(c => c.userId === userId);
     if (index !== -1) {
       const existing = state.userChanges[index]!;
-      if (existing.action !== 'edit' && 'endDate' in updates && (updates.endDate ?? null) !== (existing.endDate ?? null)) {
+      if ('endDate' in updates && (updates.endDate ?? null) !== (existing.endDate ?? null)) {
         existing.endDateEdited = true;
       }
       if (existing.action === 'add' && 'startDate' in updates && updates.startDate !== existing.startDate) {
@@ -762,7 +727,8 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       user_changes: state.userChanges.map(change => ({
         user_id: change.userId,
         action: change.action,
-        ...(change.action === 'edit' ? { term_id: change.termId } : { start_date: change.startDate, end_date: change.endDate }),
+        start_date: change.startDate,
+        end_date: change.endDate,
         ...(change.details && change.action !== 'remove' && {
           study_program_ids: [...change.details.studyProgramIds],
           study_degrees: [...change.details.studyDegrees],
@@ -863,8 +829,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     removeUserChange,
     updateUserChange,
     holderTerm,
-    holderDetails,
-    editTerm,
+    termDetails,
     handOver,
     setSharedDates,
     clearChanges,

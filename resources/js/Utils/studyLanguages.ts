@@ -29,6 +29,10 @@ export const studyLanguagesLabel = (languages?: readonly string[] | null): strin
   }
 };
 
+/** A mentoring language is worth asking about only when the programmes leave more than one open; a whole level always does. */
+export const offersMentoringLanguage = (programs: readonly { languages?: readonly string[] | null }[], degrees?: readonly string[] | null): boolean =>
+  Boolean(degrees?.length) || MENTORING_LANGUAGES.every(language => programs.some(program => program.languages?.includes(language)));
+
 /** What programmes give a term that sets no language of its own; mirrors Dutiable::effectiveLanguages(). */
 export const inheritedLanguages = (programs: readonly { languages?: readonly string[] | null }[]): MentoringLanguage[] => {
   const spoken = MENTORING_LANGUAGES.filter(language => programs.some(program => program.languages?.includes(language)));

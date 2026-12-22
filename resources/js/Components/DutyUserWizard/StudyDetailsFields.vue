@@ -7,12 +7,12 @@
         :program-ids="details.studyProgramIds"
         :degrees="details.studyDegrees"
         :programs="options"
-        @update:program-ids="emit('change', { studyProgramIds: $event })"
-        @update:degrees="emit('change', { studyDegrees: $event })"
+        @update:program-ids="studyProgramIds => changeScope({ studyProgramIds })"
+        @update:degrees="studyDegrees => changeScope({ studyDegrees })"
       />
     </div>
 
-    <div class="space-y-1.5">
+    <div v-if="offersMentoringLanguage(chosenPrograms, details.studyDegrees)" class="space-y-1.5" data-testid="mentoring-language">
       <p class="text-sm leading-none font-medium">
         {{ $t('Kuravimo kalba') }}
       </p>
@@ -53,7 +53,7 @@ import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import type { StudyDetails, StudyDetailsPatch } from '@/Composables/useDutyUserWizard';
-import { inheritedLanguages, MENTORING_LANGUAGES, studyLanguagesLabel } from '@/Utils/studyLanguages';
+import { inheritedLanguages, MENTORING_LANGUAGES, offersMentoringLanguage, studyLanguagesLabel } from '@/Utils/studyLanguages';
 
 import { DUTY_WIZARD_CONTEXT, type WizardProgram } from './wizardContext';
 
@@ -75,5 +75,14 @@ const known = computed(() => {
   return [...programs.value, ...(props.held ?? []).filter(program => !listed.has(program.id))];
 });
 const options = computed(() => known.value.map(program => ({ value: program.id, name: program.name, degree: program.degree })));
-const chosenPrograms = computed(() => known.value.filter(program => props.details.studyProgramIds.includes(program.id)));
+const programsIn = (ids: string[]) => known.value.filter(program => ids.includes(program.id));
+const chosenPrograms = computed(() => programsIn(props.details.studyProgramIds));
+
+/** A language that can no longer be seen or changed must not stay behind. */
+const changeScope = (patch: Pick<StudyDetailsPatch, 'studyProgramIds' | 'studyDegrees'>) => {
+  const { studyProgramIds, studyDegrees } = { ...props.details, ...patch };
+  const offered = offersMentoringLanguage(programsIn(studyProgramIds), studyDegrees);
+
+  emit('change', offered ? patch : { ...patch, languages: null });
+};
 </script>

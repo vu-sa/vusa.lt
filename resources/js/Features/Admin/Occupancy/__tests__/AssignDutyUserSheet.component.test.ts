@@ -324,15 +324,23 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(curator.find('[data-testid="assign-study-program"]').exists()).toBe(true);
     });
 
-    it('asks a curator for the mentoring language and names the one the programme gives', async () => {
+    it('asks for the mentoring language only when the programmes leave it open', async () => {
       const plain = mountSheet({ duty: { ...duty, types: [{ id: 6 }] } });
+      const single = mountSheet({
+        duty: { ...duty, types: [{ id: 8 }] },
+        dutiable: { id: 'term-2', dutiable_id: 'user-1', study_programs: [{ id: 'program-en', name: 'Medicina' }] },
+        studyPrograms: [{ id: 'program-en', name: 'Medicina', languages: ['en'] }],
+      });
       const wrapper = mountSheet({
         duty: { ...duty, types: [{ id: 8 }] },
         dutiable: { id: 'term-1', dutiable_id: 'user-1', study_programs: [{ id: 'program-en', name: 'Medicina' }, { id: 'program-pl', name: 'Polonistika' }] },
-        studyPrograms: [{ id: 'program-en', name: 'Medicina', languages: ['en'] }, { id: 'program-pl', name: 'Polonistika', languages: ['other'] }],
+        studyPrograms: [{ id: 'program-en', name: 'Medicina', languages: ['lt', 'en'] }, { id: 'program-pl', name: 'Polonistika', languages: ['other'] }],
       });
       await openExtras(plain);
+      await openExtras(single);
       await openExtras(wrapper);
+
+      expect(single.find('[data-testid="assign-languages"]').exists()).toBe(false);
 
       expect(plain.find('[data-testid="assign-languages"]').exists()).toBe(false);
       const field = wrapper.get('[data-testid="assign-languages"]');

@@ -368,8 +368,8 @@ Kuratoriai ir mentoriai yra viename sąraše, o kalba nurodoma kiekvieno kurator
 </ChangelogNote>
 
 Kuratoriaus kalba imama iš jo studijų programų [dėstymo kalbos](/organizacija/studiju-programos#destymo-kalba).
-Lauke **Kuravimo kalba** žymima **Lietuvių**, **Anglų** arba abi. Žymėti verta tik tada, kai kuruojama kita kalba
-nei dėstoma, pvz., lietuviškai dėstomos programos studentai kuruojami angliškai. Kai nenurodyta nei programos, nei kuravimo kalba, laikoma, kad
+Laukas **Kuravimo kalba** rodomas tik tada, kai pasirinktos programos dėstomos ir lietuviškai, ir angliškai arba kuruojama
+visa pakopa. Jame žymima **Lietuvių**, **Anglų** arba abi. Kai nenurodyta nei programos, nei kuravimo kalba, laikoma, kad
 kuruojama lietuviškai.
 
 Padalinio kontaktuose, kortelėje *Kuratoriai*, kuratorius galima atsirinkti pagal kalbą. Kuruojantys keliomis

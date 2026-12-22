@@ -19,7 +19,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
-use Spatie\Activitylog\Models\Activity;
 
 pest()->use(RefreshDatabase::class);
 
@@ -614,80 +613,6 @@ test('a handover keeps the dates and submitted study details and leaves personal
         ->and($incomingTerm->additional_photo)->toBeNull();
 });
 
-test('editing one term preserves dates and omitted fields and can retain a binned programme', function (): void {
-    $holder = makeUser($this->tenant);
-    $programme = StudyProgram::factory()->forTenant($this->tenant)->create();
-    $running = Dutiable::factory()->active()->forDuty($this->duty)->forUser($holder)->create(['end_date' => today()->addWeek()]);
-    $term = Dutiable::factory()->forDuty($this->duty)->forUser($holder)->withStudyProgram($programme)->create([
-        'start_date' => today()->addWeeks(2),
-        'end_date' => today()->addYear(),
-        'study_degrees' => ['MA'],
-        'languages' => ['lt'],
-        'study_program_note' => ['lt' => 'Pastaba', 'en' => 'Note'],
-    ]);
-    $programme->delete();
-    $runningBefore = $running->refresh()->getAttributes();
-    $auditCount = Activity::query()->where('event', 'relation_updated')->count();
-
-    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
-        'user_changes' => [[
-            'user_id' => $holder->id,
-            'action' => 'edit',
-            'term_id' => $term->id,
-            'study_program_ids' => [$programme->id],
-            'languages' => ['en'],
-            'study_program_note' => null,
-        ]],
-    ])->assertSessionHasNoErrors()->assertRedirectToRoute('duties.show', $this->duty)
-        ->assertSessionHas('success', __('dutiables.assign.members_updated'));
-
-    $edited = $term->fresh();
-    expect($edited->start_date->toDateString())->toBe($term->start_date->toDateString())
-        ->and($edited->end_date->toDateString())->toBe($term->end_date->toDateString())
-        ->and($edited->studyPrograms->modelKeys())->toBe([$programme->id])
-        ->and($edited->studyDegreeValues())->toBe(['MA'])
-        ->and($edited->assignedLanguages())->toBe(['en'])
-        ->and($edited->getTranslations('study_program_note'))->toBe([]);
-    expect($running->fresh()->getAttributes())->toEqual($runningBefore);
-    expect(Activity::query()->where('event', 'relation_updated')->count())->toBe($auditCount);
-});
-
-test('an edit refuses a term outside the editable assignments and saves none of the batch', function (string $scope): void {
-    $holder = makeUser($this->tenant);
-    $incoming = makeUser($this->tenant);
-    $factory = Dutiable::factory()->active()->forDuty($this->duty)->forUser($holder);
-
-    $term = match ($scope) {
-        'ex officio' => $factory->create(['via_dutiable_id' => $holder->dutiables()->sole()->id]),
-        'another duty' => $factory->forDuty(Duty::factory()->for($this->institution)->create())->create(),
-        'another person' => $factory->forUser($incoming)->create(),
-        'ended' => $factory->ended()->create(),
-        'another tenant' => $factory->forTenant(Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail())->create(),
-    };
-    $termBefore = $term->refresh()->getAttributes();
-
-    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
-        'user_changes' => [
-            ['user_id' => $incoming->id, 'action' => 'add', 'start_date' => today()->toDateString()],
-            ['user_id' => $holder->id, 'action' => 'edit', 'term_id' => $term->id, 'languages' => ['en']],
-        ],
-    ])->assertSessionHasErrors(['user_changes.1.term_id' => __('dutiables.assign.term_not_editable')]);
-
-    expect($term->fresh()->getAttributes())->toEqual($termBefore)
-        ->and($incoming->dutiables()->where('duty_id', $this->duty->id)->whereKeyNot($term->id)->exists())->toBeFalse();
-})->with(['ex officio', 'another duty', 'another person', 'ended', 'another tenant']);
-
-test('an edit refuses dates and a photo even when sent as null', function (string $key): void {
-    $term = Dutiable::factory()->active()->forDuty($this->duty)->create();
-    $termBefore = $term->refresh()->getAttributes();
-
-    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
-        'user_changes' => [['user_id' => $term->dutiable_id, 'action' => 'edit', 'term_id' => $term->id, $key => null]],
-    ])->assertSessionHasErrors("user_changes.0.$key");
-
-    expect($term->fresh()->getAttributes())->toEqual($termBefore);
-})->with(['start_date', 'end_date', 'photo_media']);
-
 test('batch additions attach a new person’s profile photo and an existing person’s term photo', function (): void {
     Storage::fake('spatieMediaLibrary');
     $this->dutyManagerDuty->givePermissionTo('users.create.padalinys');
@@ -814,34 +739,6 @@ test('the wizard returns manageable curator subtypes and full term details with 
     expect($duties[$unmanaged->id]['current_or_upcoming_users'][0]['pivot'])->toMatchArray([
         'id' => $private->id, 'study_program_note' => null, 'description' => null, 'additional_email' => null,
     ]);
-});
-
-test('editing accepts explicit clears and replacement note translations', function (): void {
-    $programme = StudyProgram::factory()->forTenant($this->tenant)->create();
-    $term = Dutiable::factory()->active()->forDuty($this->duty)->withStudyProgram($programme)->create([
-        'study_degrees' => ['BA'],
-        'languages' => ['lt'],
-        'study_program_note' => ['lt' => 'Sena pastaba', 'en' => 'Old note'],
-    ]);
-
-    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
-        'user_changes' => [[
-            'user_id' => $term->dutiable_id,
-            'action' => 'edit',
-            'term_id' => $term->id,
-            'study_program_ids' => [],
-            'study_degrees' => null,
-            'languages' => [],
-            'study_program_note' => ['en' => 'New note', 'lt' => null],
-        ]],
-    ])->assertSessionHasNoErrors();
-
-    $term->refresh();
-    expect($term->studyPrograms)->toBeEmpty()
-        ->and($term->studyDegreeValues())->toBe([])
-        ->and($term->languages)->toBeNull()
-        ->and($term->getTranslation('study_program_note', 'en', false))->toBe('New note')
-        ->and($term->getTranslation('study_program_note', 'lt', false))->toBeEmpty();
 });
 
 test('adding a temporary user refuses a term photo', function (): void {

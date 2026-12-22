@@ -55,18 +55,10 @@
               <p v-else-if="change.action === 'remove'">
                 {{ $t('Paskutinė diena') }}: {{ formatDateForDisplay(change.endDate ?? '') }}
               </p>
-              <template v-if="change.details && change.action !== 'remove'">
-                <p v-if="scopeOf(change)" class="text-foreground">
-                  {{ scopeOf(change) }}
-                </p>
-                <p v-else class="text-status-attention">
-                  {{ $t('Studijų programa nenurodyta') }}
-                </p>
-                <p>{{ $t('Kuravimo kalba') }}: {{ studyLanguagesLabel(change.details.languages ?? inheritedLanguages(programsOf(change))) }}</p>
-                <p v-if="change.details.note.lt || change.details.note.en">
-                  {{ $t('Studijų programos pastaba') }}: {{ [change.details.note.lt, change.details.note.en].filter(Boolean).join(' / ') }}
-                </p>
-              </template>
+              <p v-if="change.details && change.action === 'add'">
+                {{ studyDetailsSummary(change.details, knownPrograms).join(' · ') }}
+                <span v-if="!hasScope(change)" class="block text-status-attention">{{ $t('Studijų programa nenurodyta') }}</span>
+              </p>
             </div>
           </div>
         </template>
@@ -77,16 +69,15 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowRight, ArrowRightLeft, PenLine, UserMinus, UserPlus } from '@lucide/vue';
+import { ArrowRight, ArrowRightLeft, UserMinus, UserPlus } from '@lucide/vue';
 import { computed, inject } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { formatDateForDisplay, type useDutyUserWizard, type UserChange } from '@/Composables/useDutyUserWizard';
-import { inheritedLanguages, studyLanguagesLabel } from '@/Utils/studyLanguages';
-import { studyScopeLabel } from '@/Utils/studyLevels';
 
+import { studyDetailsSummary } from './studyDetailsSummary';
 import { DUTY_WIZARD_CONTEXT } from './wizardContext';
 
 const wizard = inject<ReturnType<typeof useDutyUserWizard>>('dutyUserWizard')!;
@@ -99,7 +90,6 @@ const handedOver = computed(() => new Set(changes.value.map(change => change.rep
 const groups = computed(() => [
   { key: 'handovers', title: $t('Perduodama'), icon: ArrowRightLeft, changes: changes.value.filter(change => change.replacesUserId) },
   { key: 'added', title: $t('Pridedami nariai'), icon: UserPlus, changes: changes.value.filter(change => change.action === 'add' && !change.replacesUserId) },
-  { key: 'edited', title: $t('Pakeista informacija'), icon: PenLine, changes: changes.value.filter(change => change.action === 'edit') },
   { key: 'ended', title: $t('Baigia pareigas'), icon: UserMinus, changes: changes.value.filter(change => change.action === 'remove' && !handedOver.value.has(change.userId)) },
 ].filter(group => group.changes.length > 0));
 
@@ -110,8 +100,5 @@ const knownPrograms = computed(() => [
   ...(context?.programs.value ?? []),
   ...wizard.currentUsers.value.flatMap(user => wizard.holderTerm(user.id)?.study_programs ?? []),
 ]);
-const programsOf = (change: UserChange) => (change.details?.studyProgramIds ?? [])
-  .map(id => knownPrograms.value.find(program => program.id === id))
-  .filter(program => program !== undefined);
-const scopeOf = (change: UserChange) => studyScopeLabel({ study_degrees: change.details?.studyDegrees, study_programs: programsOf(change) });
+const hasScope = (change: UserChange) => Boolean(change.details?.studyProgramIds.length || change.details?.studyDegrees.length);
 </script>
