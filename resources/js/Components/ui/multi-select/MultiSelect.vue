@@ -21,7 +21,7 @@
           <span class="max-w-[150px] truncate">{{ getItemLabel(item) }}</span>
         </slot>
         <button
-          v-if="!disabled"
+          v-if="!disabled && !isLocked(item)"
           type="button"
           class="ml-0.5 rounded-full p-0.5 outline-none hover:bg-muted-foreground/20"
           @click.prevent.stop="removeItem(item)"
@@ -84,6 +84,7 @@
             <ComboboxItem
               :ref="measureRow(virtualizer)"
               :value="option"
+              :disabled="isLocked(option)"
               class="w-full pr-8"
             >
               <slot name="option" :item="option">
@@ -102,6 +103,7 @@
             v-for="item in options"
             :key="getItemValue(item)"
             :value="item"
+            :disabled="isLocked(item)"
             class="w-full pr-8"
           >
             <slot name="option" :item>
@@ -161,6 +163,8 @@ const props = withDefaults(defineProps<{
   estimateSize?: number;
   /** Keep the field one line tall: show this many tags, then "+N" (the list still shows every selection). */
   maxVisibleTags?: number;
+  /** Values of selected items that cannot be taken off. */
+  lockedValues?: (string | number)[];
 }>(), {
   id: undefined,
   ariaLabel: undefined,
@@ -173,6 +177,7 @@ const props = withDefaults(defineProps<{
   virtualizationThreshold: 50,
   estimateSize: 40,
   maxVisibleTags: undefined,
+  lockedValues: () => [],
 });
 
 const emit = defineEmits<(e: 'update:modelValue', value: T[]) => void>();
@@ -218,6 +223,8 @@ const virtualOptions = computed<T[]>(() => {
 const getItemValue = (item: T): string | number => {
   return item[props.valueField] ?? item;
 };
+
+const isLocked = (item: T) => props.lockedValues.includes(getItemValue(item));
 
 // Filter function for combobox search
 const filterFunction = (options: T[], searchTerm: string): T[] => {

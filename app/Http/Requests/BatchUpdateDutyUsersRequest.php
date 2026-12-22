@@ -124,6 +124,16 @@ class BatchUpdateDutyUsersRequest extends FormRequest
         ];
     }
 
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return [
+            'new_users.*.name' => __('Vardas ir pavardė'),
+            'new_users.*.email' => __('El. paštas'),
+            'new_users.*.phone' => __('Telefonas'),
+        ];
+    }
+
     public function actingTenantId(): ?int
     {
         /** @var Duty $duty */

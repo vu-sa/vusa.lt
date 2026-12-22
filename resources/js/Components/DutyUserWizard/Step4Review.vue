@@ -40,14 +40,14 @@
             <div class="min-w-0 space-y-0.5 text-xs text-muted-foreground">
               <p class="text-sm font-semibold break-words text-foreground">
                 <template v-if="group.key === 'handovers'">
-                  {{ nameOf(change.replacesUserId) }}
+                  {{ change.replacesUserIds?.map(nameOf).join(', ') }}
                   <ArrowRight class="mx-0.5 inline size-3.5" aria-hidden="true" />
                 </template>
                 {{ change.userName }}
                 <span v-if="change.isNewUser" class="ml-1 border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{{ $t('Naujas narys') }}</span>
               </p>
-              <p v-if="group.key === 'handovers' && endOf(change.replacesUserId)">
-                {{ $t(':name baigia :date', { name: nameOf(change.replacesUserId), date: formatDateForDisplay(endOf(change.replacesUserId)!) }) }}
+              <p v-for="outgoing in endingWith(change)" :key="outgoing.userId">
+                {{ $t(':name baigia :date', { name: outgoing.userName, date: formatDateForDisplay(outgoing.endDate ?? '') }) }}
               </p>
               <p v-if="change.action === 'add'">
                 {{ formatDateForDisplay(change.startDate ?? '') }} – {{ change.endDate ? formatDateForDisplay(change.endDate) : $t('Be pabaigos datos') }}
@@ -86,15 +86,15 @@ const context = inject(DUTY_WIZARD_CONTEXT, undefined);
 const changes = computed(() => wizard.state.userChanges as UserChange[]);
 
 // A handover says both halves in one row, so its outgoing side is not listed again.
-const handedOver = computed(() => new Set(changes.value.map(change => change.replacesUserId).filter(Boolean)));
+const handedOver = computed(() => new Set(changes.value.flatMap(change => change.replacesUserIds ?? [])));
 const groups = computed(() => [
-  { key: 'handovers', title: $t('Perduodama'), icon: ArrowRightLeft, changes: changes.value.filter(change => change.replacesUserId) },
-  { key: 'added', title: $t('Pridedami nariai'), icon: UserPlus, changes: changes.value.filter(change => change.action === 'add' && !change.replacesUserId) },
+  { key: 'handovers', title: $t('Perduodama'), icon: ArrowRightLeft, changes: changes.value.filter(change => change.replacesUserIds?.length) },
+  { key: 'added', title: $t('Pridedami nariai'), icon: UserPlus, changes: changes.value.filter(change => change.action === 'add' && !change.replacesUserIds?.length) },
   { key: 'ended', title: $t('Baigia pareigas'), icon: UserMinus, changes: changes.value.filter(change => change.action === 'remove' && !handedOver.value.has(change.userId)) },
 ].filter(group => group.changes.length > 0));
 
 const nameOf = (userId?: string) => wizard.currentUsers.value.find(user => user.id === userId)?.name ?? '';
-const endOf = (userId?: string) => changes.value.find(change => change.userId === userId && change.action === 'remove')?.endDate;
+const endingWith = (change: UserChange) => changes.value.filter(other => other.action === 'remove' && change.replacesUserIds?.includes(other.userId));
 
 const knownPrograms = computed(() => [
   ...(context?.programs.value ?? []),

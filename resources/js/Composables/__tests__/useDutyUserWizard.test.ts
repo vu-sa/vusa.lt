@@ -403,7 +403,38 @@ describe('useDutyUserWizard', () => {
         wizard.handOver('old', person('new'));
         wizard.removeUserChange('old');
         expect(wizard.state.userChanges.map(change => change.userId)).toEqual(['new']);
-        expect(changeOf(wizard, 'new')?.replacesUserId).toBeUndefined();
+        expect(changeOf(wizard, 'new')?.replacesUserIds).toEqual([]);
+      });
+
+      it('lets one person take over from several holders with a single term', () => {
+        const wizard = wizardWith();
+        const first = wizard.state.duty!.current_or_upcoming_users![0]! as unknown as { pivot: object };
+        const second = { ...first, id: 'other', name: 'Kitas', pivot: { ...first.pivot, id: 'term-o', study_programs: [{ id: 'sp2', name: 'Chemija' }], study_degrees: [], study_program_note: { lt: '2 grupė', en: '' } } };
+        wizard.setDuty({ ...wizard.state.duty, id: 'pair', current_or_upcoming_users: [first, second] } as never);
+        wizard.setSharedDates({ startDate: '2027-03-01' });
+        wizard.handOver('old', person('new'));
+        wizard.handOver('other', person('new'));
+
+        expect(wizard.state.userChanges.filter(change => change.action === 'add')).toHaveLength(1);
+        expect(changeOf(wizard, 'new')?.details).toMatchObject({ studyProgramIds: ['sp1', 'sp2'], studyDegrees: ['MA'], note: { lt: '1 kursas, 2 grupė', en: '' } });
+        expect(['old', 'other'].map(id => changeOf(wizard, id)?.endDate)).toEqual(['2027-02-28', '2027-02-28']);
+        expect(wizard.takenOver(changeOf(wizard, 'new')! as never)).toEqual({ programIds: ['sp1', 'sp2'], degrees: ['MA'] });
+
+        wizard.undoHandover('old');
+        expect(changeOf(wizard, 'old')).toBeUndefined();
+        expect(changeOf(wizard, 'new')).toMatchObject({ replacesUserIds: ['other'], details: { studyProgramIds: ['sp2'], studyDegrees: [], note: { lt: '2 grupė', en: '' } } });
+
+        wizard.undoHandover('other');
+        expect(wizard.state.userChanges).toEqual([]);
+      });
+
+      it('keeps someone added on their own when a later handover to them is undone', () => {
+        const wizard = wizardWith();
+        wizard.addUserToAdd(person('new'));
+        wizard.handOver('old', person('new'));
+        wizard.undoHandover('old');
+
+        expect(wizard.state.userChanges.map(change => change.userId)).toEqual(['new']);
       });
 
       it('submits a photo where each person keeps it, and a blank note as none', async () => {

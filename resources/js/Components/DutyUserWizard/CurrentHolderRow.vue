@@ -41,34 +41,35 @@
           {{ $t('Užbaigti') }}
         </Button>
       </div>
+
+      <div v-else-if="removal" class="flex flex-wrap items-center gap-x-3 gap-y-1 sm:shrink-0" data-testid="holder-ending">
+        <Label :for="`remove-end-${user.id}`" class="text-xs text-muted-foreground">{{ $t('Paskutinė diena') }}</Label>
+        <div class="flex items-center gap-1">
+          <DatePicker
+            :id="`remove-end-${user.id}`"
+            class="w-40"
+            size="sm"
+            :model-value="removal.endDate"
+            :locale
+            @update:model-value="date => wizard.updateUserChange(user.id, { endDate: date?.toISOString().slice(0, 10) ?? null })"
+          />
+          <Button v-if="!successor" type="button" variant="ghost" size="icon" class="u-touch size-9 shrink-0" :aria-label="$t('Palikti pareigose')" :title="$t('Palikti pareigose')" @click="wizard.removeUserChange(user.id)">
+            <Undo2 class="size-4" />
+          </Button>
+        </div>
+      </div>
     </div>
+
+    <p v-if="withdraws" class="text-xs text-muted-foreground">
+      {{ $t('Laikotarpis dar neprasidėjęs, todėl bus atšauktas.') }}
+    </p>
 
     <div v-if="successor" class="rounded-md border border-border bg-secondary/40" data-testid="holder-successor">
-      <AddedPersonCard :key="successor.userId" :change="successor" />
-    </div>
-
-    <div v-else-if="removal" class="flex flex-wrap items-center gap-x-3 gap-y-2" data-testid="holder-ending">
-      <Label :for="`remove-end-${user.id}`" class="text-xs text-muted-foreground">{{ $t('Paskutinė diena') }}</Label>
-      <div class="w-44">
-        <DatePicker
-          :id="`remove-end-${user.id}`"
-          size="sm"
-          :model-value="removal.endDate"
-          :locale
-          @update:model-value="date => wizard.updateUserChange(user.id, { endDate: date?.toISOString().slice(0, 10) ?? null })"
-        />
-      </div>
-      <Button type="button" variant="ghost" size="sm" voice="sentence" class="u-touch" @click="wizard.removeUserChange(user.id)">
-        <Undo2 class="size-4" />
-        {{ $t('Palikti pareigose') }}
-      </Button>
-      <p v-if="withdraws" class="w-full text-xs text-muted-foreground">
-        {{ $t('Laikotarpis dar neprasidėjęs, todėl bus atšauktas.') }}
-      </p>
+      <AddedPersonCard :key="successor.userId" :change="successor" :outgoing-id="user.id" />
     </div>
 
     <div v-else-if="choosing" class="rounded-md border border-border bg-secondary/40 p-3" data-testid="holder-handover">
-      <PersonPicker :label="$t('Kas perima?')" :taken-ids @pick="handOver" />
+      <PersonPicker :label="$t('Kas perima?')" :taken-ids :added @pick="handOver" />
     </div>
   </div>
 </template>
@@ -117,7 +118,10 @@ const isUpcoming = computed(() => Boolean(facts.value?.startDate && facts.value.
 
 const changes = computed(() => wizard.state.userChanges);
 const removal = computed(() => changes.value.find(change => change.userId === props.user.id && change.action === 'remove'));
-const successor = computed(() => (changes.value as UserChange[]).find(change => change.replacesUserId === props.user.id));
+const successor = computed(() => (changes.value as UserChange[]).find(change => change.replacesUserIds?.includes(props.user.id)));
+const added = computed(() => (changes.value as UserChange[])
+  .filter(change => change.action === 'add')
+  .map(change => ({ id: change.userId, name: change.userName, email: change.userEmail ?? '', profile_photo_path: change.userPhoto ?? null }) as App.Entities.User));
 const withdraws = computed(() => Boolean(removal.value?.endDate && term.value && removal.value.endDate < term.value.start_date.slice(0, 10)));
 
 const period = computed(() => {

@@ -11,6 +11,12 @@
         :taken-label="$t('Jau sąraše')"
         @update:model-value="hit => hit && emit('pick', { user: toUser(hit) })"
       />
+      <div v-if="added?.length" class="flex flex-wrap items-center gap-2" data-testid="picker-added">
+        <span class="text-xs text-muted-foreground">{{ $t('Jau pridėti') }}:</span>
+        <Button v-for="person in added" :key="person.id" type="button" variant="outline" size="sm" voice="sentence" class="u-touch" @click="emit('pick', { user: person })">
+          {{ person.name }}
+        </Button>
+      </div>
       <Button v-if="canCreateUser" type="button" variant="outline" size="sm" voice="sentence" class="u-touch" @click="creating = true">
         <UserPlus class="size-4" />
         {{ $t('Sukurti naują narį') }}
@@ -89,6 +95,8 @@ defineProps<{
   label?: string;
   inputId?: string;
   takenIds: string[];
+  /** People already being added, who can take over from someone else too. */
+  added?: App.Entities.User[];
 }>();
 
 const emit = defineEmits<{ pick: [person: PickedPerson] }>();

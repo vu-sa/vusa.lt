@@ -1844,7 +1844,7 @@
   "Pridėk bent vieną pakeitimą": "Make at least one change",
   "Pridėti nariai ir kiti pakeitimai dings.": "Added members and other changes will be lost.",
   "Pridėti narius": "Add members",
-  "Pvz., 1 kursas": "E.g. 1st year",
+  "Pvz., 1 grupė": "E.g. group 1",
   "Pvz.: VU SA FSF": "E.g. VU SR FSF",
   "Rasti sąraše": "Find in the list",
   "Rodoma vusa.lt prie šių pareigų vietoj profilio nuotraukos.": "Shown on vusa.lt with this duty instead of the profile photo.",
@@ -1879,7 +1879,8 @@
   "Pridėti narį": "Add a member",
   "Nauji nariai": "New members",
   "Perduok pareigas naujiems nariams arba užbaik laikotarpius": "Hand duties over to new members or end terms",
-  ":name paskutinė diena": "Last day for :name",
   "Dabartinių narių programas ir pastabas keisk": "Change current members' programmes and notes on",
-  "pareigybės puslapyje": "the duty page"
+  "pareigybės puslapyje": "the duty page",
+  "Jau pridėti": "Already added",
+  "Perima ir: :names": "Also takes over from: :names"
 }

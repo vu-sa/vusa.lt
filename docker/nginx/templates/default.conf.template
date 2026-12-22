@@ -24,6 +24,9 @@ server {
     ssl_certificate     /etc/nginx/certs/server.pem;
     ssl_certificate_key /etc/nginx/certs/server.key;
 
+    # Matches PHP's upload limit; the 1 MB default refuses ordinary photos.
+    client_max_body_size 100m;
+
     add_header X-Content-Type-Options $uploads_nosniff always;
     add_header Content-Security-Policy $uploads_csp always;
 

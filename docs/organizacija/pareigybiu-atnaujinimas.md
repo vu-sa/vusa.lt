@@ -72,7 +72,10 @@ Prie kiekvieno dabartinio nario galima rinktis:
 - **Perduoti** – parenkamas arba sukuriamas narys, kuris perima pareigas. Jis gauna tas pačias studijų programas, kalbą ir pastabą, o dabartinis narys pareigas baigia dieną prieš jam pradedant. Datą galima pakeisti, o jei dabartinio nario laikotarpis baigiasi anksčiau, jis nekeičiamas. El. paštas, nuotrauka ir papildomas tekstas neperduodami.
 - **Užbaigti** – nurodoma paskutinė pareigų diena. Paspaudus **Pažymėti kelis**, viena data užbaigiami keli nariai.
 
-Perimantis narys rodomas toje pačioje eilutėje, po nariu, kurį keičia. Paspaudus **Patikslinti**, galima pakeisti jo studijų programas, pastabą, datas ir nuotrauką.
+Perimantis narys rodomas toje pačioje eilutėje, po nariu, kurį keičia, o dabartinio nario paskutinė diena – prie jo paties. Paspaudus **Patikslinti**, galima pridėti studijų programų, pakeisti pastabą, datas ir nuotrauką. Perimtos programos lieka pasirinktos.
+
+Tas pats narys gali perimti pareigas iš kelių narių. Prie kito nario paspausk **Perduoti** ir pasirink jį iš **Jau pridėti**.
+Narys gauna vieną bendrą laikotarpį su visų jų studijų programomis.
 
 Vedlys skirtas naujiems laikotarpiams pradėti ir seniems užbaigti. Dabartinio nario programa, pastaba ar kita informacija keičiama [pareigybės puslapyje](/organizacija/pareigybes).
 

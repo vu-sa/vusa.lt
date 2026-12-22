@@ -5,7 +5,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import type { ImageData } from '@/Types/media';
 import { addDaysIso, formatDate, todayIso } from '@/Utils/dateTime';
-import type { StudyLanguage } from '@/Utils/studyLanguages';
+import { inheritedLanguages, languagesToChoice, MENTORING_LANGUAGES, type StudyLanguage } from '@/Utils/studyLanguages';
 
 export interface TermNote { lt: string; en: string }
 
@@ -16,6 +16,9 @@ export interface StudyDetails {
   languages: StudyLanguage[] | null;
   note: TermNote;
 }
+
+/** As the server allows. */
+const NOTE_LENGTH = 100;
 
 export type StudyDetailsPatch = Partial<StudyDetails>;
 
@@ -35,8 +38,10 @@ export interface UserChange {
   details?: StudyDetails;
   isNewUser?: boolean;
   photo?: ImageData | null;
-  /** On an addition: the holder this person takes over from. */
-  replacesUserId?: string;
+  /** On an addition: the holders this person takes over from; they share one term. */
+  replacesUserIds?: string[];
+  /** Added on their own before any handover, so undoing one keeps them. */
+  standsAlone?: boolean;
   /** On a removal: it exists only because of a handover, so undoing the handover undoes it. */
   fromHandover?: boolean;
 }
@@ -527,19 +532,20 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   };
 
   // User change methods
-  const addUserToAdd = (user: App.Entities.User, options: { startDate?: string; endDate?: string | null; details?: StudyDetails; replacesUserId?: string; isNewUser?: boolean; photo?: ImageData | null } = {}) => {
+  const addUserToAdd = (user: App.Entities.User, options: { startDate?: string; endDate?: string | null; details?: StudyDetails; replacesUserIds?: string[]; isNewUser?: boolean; photo?: ImageData | null } = {}) => {
     // A successor takes the seat being freed, so a full quota does not stop a handover.
-    if (quotaReached.value && !options.replacesUserId) return;
+    if (quotaReached.value && !options.replacesUserIds?.length) return;
 
     const startDate = options.startDate || state.sharedDates.startDate;
-    const { details, replacesUserId, isNewUser, photo } = options;
+    const { details, replacesUserIds, isNewUser, photo } = options;
     const dates = {
       startDate,
       startDateEdited: Boolean(options.startDate),
       endDate: options.endDate === undefined ? defaultEndDate(startDate) : options.endDate,
       endDateEdited: options.endDate !== undefined,
       details,
-      replacesUserId,
+      replacesUserIds,
+      standsAlone: !replacesUserIds?.length,
       isNewUser,
       photo,
     };
@@ -589,10 +595,12 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
   /** Keeps the outgoing holder's last day next to the successor's first, until it is changed by hand. */
   function syncHandover(addition: UserChange) {
-    const outgoingId = addition.replacesUserId;
-    if (!outgoingId || !addition.startDate) return;
+    const { startDate } = addition;
+    if (startDate) addition.replacesUserIds?.forEach(outgoingId => syncOutgoing(outgoingId, startDate));
+  }
 
-    const endDate = handoverEndDate(outgoingId, addition.startDate);
+  function syncOutgoing(outgoingId: string, startDate: string) {
+    const endDate = handoverEndDate(outgoingId, startDate);
     const index = state.userChanges.findIndex(change => change.userId === outgoingId);
     const removal = state.userChanges[index];
 
@@ -631,10 +639,75 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     };
   };
 
+  /** What the outgoing holders leave together, which is what their one successor starts with. */
+  const combinedDetails = (parts: StudyDetails[]): StudyDetails => {
+    const known = currentUsers.value.flatMap(user => holderTerm(user.id)?.study_programs ?? []);
+    const programsOf = (ids: string[]) => known.filter(program => ids.includes(program.id));
+    const joined = (locale: keyof TermNote) => [...new Set(parts.map(part => part.note[locale].trim()).filter(Boolean))].join(', ').slice(0, NOTE_LENGTH);
+    const studyProgramIds = [...new Set(parts.flatMap(part => part.studyProgramIds))];
+    const spoken = parts.flatMap(part => part.languages ?? inheritedLanguages(programsOf(part.studyProgramIds)));
+    const languages = MENTORING_LANGUAGES.filter(language => spoken.includes(language));
+    const followsProgrammes = parts.every(part => !part.languages)
+      || languagesToChoice(languages) === languagesToChoice(inheritedLanguages(programsOf(studyProgramIds)));
+
+    return {
+      studyProgramIds,
+      studyDegrees: [...new Set(parts.flatMap(part => part.studyDegrees))],
+      languages: followsProgrammes ? null : languages,
+      note: { lt: joined('lt'), en: joined('en') },
+    };
+  };
+
+  /** Programmes and levels that come with the handover; the successor may only add to them. */
+  const takenOver = (change: Pick<UserChange, 'replacesUserIds'>) => {
+    const details = (change.replacesUserIds ?? []).map(termDetails);
+
+    return {
+      programIds: [...new Set(details.flatMap(part => part.studyProgramIds))],
+      degrees: [...new Set(details.flatMap(part => part.studyDegrees))],
+    };
+  };
+
   const handOver = (outgoingId: string, successor: App.Entities.User, options: { isNewUser?: boolean; photo?: ImageData | null } = {}) => {
-    addUserToAdd(successor, { ...options, details: termDetails(outgoingId), replacesUserId: outgoingId });
-    const addition = state.userChanges.find(change => change.userId === successor.id);
-    if (addition) syncHandover(addition);
+    const known = state.userChanges.find(change => change.userId === successor.id && change.action === 'add');
+    if (known) {
+      const isFirst = !known.replacesUserIds?.length && !known.details;
+      known.details = isFirst ? termDetails(outgoingId) : combinedDetails([known.details ?? emptyStudyDetails(), termDetails(outgoingId)]);
+      known.replacesUserIds = [...(known.replacesUserIds ?? []), outgoingId];
+      syncHandover(known);
+    }
+    else {
+      addUserToAdd(successor, { ...options, details: termDetails(outgoingId), replacesUserIds: [outgoingId] });
+      const addition = state.userChanges.find(change => change.userId === successor.id);
+      if (addition) syncHandover(addition);
+    }
+    validateUsers();
+  };
+
+  /** Keeps one outgoing holder after all; their successor stays while they replace someone else. */
+  const undoHandover = (outgoingId: string) => {
+    const addition = state.userChanges.find(change => change.replacesUserIds?.includes(outgoingId));
+    if (!addition) return;
+
+    const remaining = addition.replacesUserIds!.filter(id => id !== outgoingId);
+    if (!remaining.length && !addition.standsAlone) {
+      removeUserChange(addition.userId);
+      return;
+    }
+
+    const before = combinedDetails(addition.replacesUserIds!.map(termDetails));
+    const kept = takenOver({ replacesUserIds: remaining });
+    const gone = takenOver({ replacesUserIds: [outgoingId] });
+    addition.replacesUserIds = remaining;
+    if (addition.details) {
+      const rest = combinedDetails(remaining.map(termDetails));
+      const { details } = addition;
+      details.studyProgramIds = details.studyProgramIds.filter(id => kept.programIds.includes(id) || !gone.programIds.includes(id));
+      details.studyDegrees = details.studyDegrees.filter(degree => kept.degrees.includes(degree) || !gone.degrees.includes(degree));
+      if (details.note.lt === before.note.lt && details.note.en === before.note.en) details.note = rest.note;
+      if (languagesToChoice(details.languages) === languagesToChoice(before.languages)) details.languages = rest.languages;
+    }
+    state.userChanges = state.userChanges.filter(change => !(change.fromHandover && change.userId === outgoingId));
     validateUsers();
   };
 
@@ -666,12 +739,12 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     const index = state.userChanges.findIndex(c => c.userId === userId);
     if (index !== -1) {
       const [removed] = state.userChanges.splice(index, 1);
-      if (removed?.replacesUserId) {
-        state.userChanges = state.userChanges.filter(change => !(change.fromHandover && change.userId === removed.replacesUserId));
+      if (removed?.replacesUserIds?.length) {
+        state.userChanges = state.userChanges.filter(change => !(change.fromHandover && removed.replacesUserIds!.includes(change.userId)));
       }
       for (const change of state.userChanges) {
         // Keeping the outgoing holder after all leaves the successor as an ordinary addition.
-        if (change.replacesUserId === userId) delete change.replacesUserId;
+        if (change.replacesUserIds) change.replacesUserIds = change.replacesUserIds.filter(id => id !== userId);
       }
       state.newUsersToCreate = state.newUsersToCreate.filter(user => user.temp_id !== userId);
     }
@@ -831,6 +904,8 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     holderTerm,
     termDetails,
     handOver,
+    undoHandover,
+    takenOver,
     setSharedDates,
     clearChanges,
     clearDuty,

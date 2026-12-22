@@ -7,6 +7,7 @@
         :program-ids="details.studyProgramIds"
         :degrees="details.studyDegrees"
         :programs="options"
+        :locked
         @update:program-ids="studyProgramIds => changeScope({ studyProgramIds })"
         @update:degrees="studyDegrees => changeScope({ studyDegrees })"
       />
@@ -36,7 +37,7 @@
         :id="`${uid}-note`"
         :model-value="details.note[noteLocale]"
         maxlength="100"
-        :placeholder="$t('Pvz., 1 kursas')"
+        :placeholder="$t('Pvz., 1 grupė')"
         @update:model-value="emit('change', { note: { ...details.note, [noteLocale]: String($event) } })"
       />
     </div>
@@ -61,6 +62,8 @@ const props = defineProps<{
   details: StudyDetails;
   /** Programmes the term already has, offered even when they are no longer on the list. */
   held?: WizardProgram[];
+  /** What was taken over, so it cannot be taken off. */
+  locked?: { programIds: string[]; degrees: string[] };
 }>();
 
 const emit = defineEmits<{ change: [patch: StudyDetailsPatch] }>();

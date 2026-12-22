@@ -5,6 +5,7 @@
     :model-value="selected"
     :options
     value-field="key"
+    :locked-values="lockedKeys"
     :placeholder="$t('Pasirink programas arba visą pakopą')"
     :empty-text="$t('Nieko nerasta')"
     @update:model-value="select"
@@ -34,6 +35,8 @@ const props = defineProps<{
   id?: string;
   ariaLabel?: string;
   programs: { value: string; name: string; degree?: string | null; detail?: string | null }[];
+  /** Programmes and levels that must stay chosen. */
+  locked?: { programIds: string[]; degrees: string[] };
 }>();
 
 const programIds = defineModel<string[]>('programIds', { required: true });
@@ -48,6 +51,11 @@ const options = computed<ScopeOption[]>(() => [
 
     return { key: `program:${program.value}`, name: program.name, label: [program.name, detail].filter(Boolean).join(' · '), detail, program: program.value };
   }),
+]);
+
+const lockedKeys = computed(() => [
+  ...(props.locked?.degrees ?? []).map(degree => `level:${degree}`),
+  ...(props.locked?.programIds ?? []).map(id => `program:${id}`),
 ]);
 
 const find = (key: string) => options.value.find(option => option.key === key);
