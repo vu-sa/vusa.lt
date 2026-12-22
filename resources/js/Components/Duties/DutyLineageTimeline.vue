@@ -28,6 +28,8 @@
                 variant="ghost"
                 voice="sentence"
                 class="u-touch"
+                :disabled="Boolean(linked.fold_blocked_reason)"
+                :aria-describedby="linked.fold_blocked_reason ? `fold-blocked-${linked.link_id}` : undefined"
                 data-testid="lineage-fold"
                 @click="emit('fold', linked)"
               >
@@ -47,6 +49,14 @@
                 <X class="size-4" aria-hidden="true" />
               </Button>
             </span>
+            <p
+              v-if="linked.can_fold && linked.fold_blocked_reason"
+              :id="`fold-blocked-${linked.link_id}`"
+              class="w-full pb-2 text-xs text-muted-foreground"
+              data-testid="lineage-fold-blocked"
+            >
+              {{ linked.fold_blocked_reason }}
+            </p>
           </li>
         </ul>
       </template>
@@ -73,6 +83,7 @@ export interface LineageLinkedDuty {
   is_active: boolean;
   institution_name: string | null;
   can_fold?: boolean;
+  fold_blocked_reason?: string | null;
 }
 
 export type DutyLineageEvent =

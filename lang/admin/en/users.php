@@ -45,6 +45,7 @@ return [
         'email_selection_changed' => 'The selected period cannot receive this email, or multiple addresses were selected for overlapping periods. Check the selection.',
 
         'login_email_locked' => 'You cannot change this account’s login email. The current address will be kept after merging.',
+        'logins_dropped' => 'The Microsoft login and browser notifications of the merged accounts will not carry over.',
         'name_mismatch' => 'Only records of the same person can be merged, and the name of :name does not match.',
         'direct_roles' => ':name has a directly assigned responsibility. Remove it before merging.',
         'unassignable_duties' => ':name holds a duty you cannot assign to the account you are keeping.',

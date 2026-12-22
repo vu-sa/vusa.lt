@@ -21,6 +21,7 @@ describe('UserMergeDetails', () => {
 
     expect(wrapper.findAll('label').map(label => label.text())).toEqual(['protected@stud.vu.lt']);
     expect(wrapper.text()).toContain('users.merge.login_email_locked');
+    expect(wrapper.find('[data-testid="logins-dropped"]').exists()).toBe(true);
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['protected@stud.vu.lt']);
   });
 
@@ -28,6 +29,7 @@ describe('UserMergeDetails', () => {
     const wrapper = render('other');
 
     expect(wrapper.findAll('label').map(label => label.text())).toEqual(['protected@stud.vu.lt', 'other@stud.vu.lt']);
+    expect(wrapper.find('[data-testid="logins-dropped"]').exists()).toBe(false);
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['other@stud.vu.lt']);
   });
 
