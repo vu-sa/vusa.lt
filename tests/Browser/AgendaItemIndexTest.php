@@ -23,18 +23,25 @@ it('offers a super admin every action on an item of their own institution, on ro
     $page->assertSee('Stipendijų tvarka')->assertSee('Aptarimas');
 
     $openMenu = fn () => $page->page()->locator('[data-slot="collection-row-actions"] button[aria-label="Daugiau veiksmų"]:visible')->first()->click();
-    $seesAllActions = fn () => $page->assertVisible('[data-slot=dropdown-menu-content] [role=menuitem]:has-text("Redaguoti")')
-        ->assertVisible('[data-slot=dropdown-menu-content] [role=menuitem]:has-text("Ištrinti")');
+    $menuItem = fn (string $label): string => '[data-slot=dropdown-menu-content] [role=menuitem]:has-text("'.$label.'")';
 
-    $openMenu();
-    $seesAllActions();
-
-    foreach (['table', 'preview&item='.$item->id] as $view) {
-        navigateTo($page, '/mano/agendaItems?tenant_shortnames='.$tenant->shortname.'&view='.$view);
+    foreach (['rows', 'table', 'preview'] as $view) {
+        navigateTo($page, '/mano/agendaItems?tenant_shortnames='.$tenant->shortname.'&view='.$view.'&item='.$item->id);
         waitForInertiaRender($page, '[data-slot=admin-shell]');
         $page->assertSee('Aptarimas');
+
+        // The preview list is narrow, so its Edit folds into the menu.
+        if ($view !== 'preview') {
+            $page->assertVisible('[data-slot="collection-row-actions"] [aria-label="Redaguoti"]:visible');
+        }
+
         $openMenu();
-        $seesAllActions();
+
+        if ($view === 'preview') {
+            $page->assertVisible($menuItem('Redaguoti'));
+        }
+
+        $page->assertVisible($menuItem('Ištrinti'));
     }
 
     $page->assertNoJavaScriptErrors();

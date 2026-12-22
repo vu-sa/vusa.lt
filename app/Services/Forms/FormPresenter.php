@@ -42,7 +42,7 @@ final class FormPresenter
                 'tenant_id' => $form->tenant_id,
                 'path' => self::translations($form, 'path'),
                 'publish_time' => $attributes['publish_time'],
-                'public_url' => $form->trashed() ? null : self::publicUrl($form),
+                'public_url' => $form->trashed() || $form->publish_time?->isFuture() ? null : self::publicUrl($form),
                 'created_at' => $attributes['created_at'],
                 'updated_at' => $attributes['updated_at'],
                 'deleted_at' => $attributes['deleted_at'],
@@ -65,12 +65,17 @@ final class FormPresenter
     }
 
     /**
-     * Public URL of the registration form in the current locale, when it has a path.
+     * Public URL of the registration form, in Lithuanian when the current locale has no path of its own.
      */
     public static function publicUrl(Form $form): ?string
     {
         $locale = app()->getLocale();
-        $path = $form->getTranslation('path', $locale);
+        $path = $form->getTranslation('path', $locale, false);
+
+        if (blank($path)) {
+            $locale = 'lt';
+            $path = $form->getTranslation('path', $locale, false);
+        }
 
         if (blank($path)) {
             return null;

@@ -24,7 +24,9 @@ vi.mock('@/Composables/useCollectionSource', () => ({
   useTypesenseCollectionSource: () => ({ items: ref([]), query: ref(''), activeFilterCount: ref(0), filters: ref({}), directInstitutionIds: ref([]) }),
   useTrashCollectionSource: () => {
     const items = ref(rows.items);
-    rows.refresh.mockImplementation(() => { items.value = []; });
+    rows.refresh.mockImplementation(() => {
+      items.value = [];
+    });
     return { items, refresh: rows.refresh };
   },
 }));
@@ -79,7 +81,10 @@ describe('meeting trash actions', () => {
   });
 });
 
-beforeEach(() => { rowAbilityState.update = false; rowAbilityState.delete = false; });
+beforeEach(() => {
+  rowAbilityState.update = false;
+  rowAbilityState.delete = false;
+});
 
 it.each([true, false])('offers a deep link to the meeting edit sheet only when allowed (%s)', (allowed) => {
   rows.trash = false;

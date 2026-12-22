@@ -123,7 +123,8 @@ describe('IndexInstitution following', () => {
     const activity = row.find('[data-testid="dropdown-menu-content"] [data-action="activity"]');
     expect(activity.exists()).toBe(allowed);
     expect(row.get('[data-action="public"] a').attributes('href')).toBe(localizedRoute('contacts.institution', {
-      institution: 'i1', subdomain: 'www',
+      institution: 'i1',
+      subdomain: 'www',
     }, 'lt'));
 
     if (allowed) {
@@ -133,6 +134,13 @@ describe('IndexInstitution following', () => {
         institution: { id: 'i1', name: 'Senatas', isInternal: true },
       });
     }
+    wrapper.unmount();
+  });
+
+  it('offers no public page for an inactive institution', () => {
+    typesense.rows = [{ id: 'i1', name_lt: 'Senatas', tenant_id: 1, is_active: false }];
+    const wrapper = mountPage([]);
+    expect(wrapper.find('[data-testid="row"] [data-action="public"]').exists()).toBe(false);
     wrapper.unmount();
   });
 

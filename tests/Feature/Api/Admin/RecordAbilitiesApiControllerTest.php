@@ -115,3 +115,15 @@ test('institution rows expose activity recording only to eligible readers', func
         ->assertJsonPath("data.{$institution->id}.recordActivity", $mayRecord)
         ->assertJsonPath("data.{$institution->id}.isInternal", true);
 })->with([true, false]);
+
+test('an editor without read permission still receives their abilities', function (): void {
+    $tenant = Tenant::query()->first();
+    $news = News::factory()->for($tenant)->create();
+    $editor = makeUser($tenant);
+    $editor->givePermissionTo('news.update.padalinys');
+
+    asUser($editor)->getJson(route('api.v1.admin.recordAbilities', [
+        'type' => 'news', 'ids' => [$news->id],
+    ]))->assertOk()
+        ->assertJsonPath("data.{$news->id}", ['update' => true, 'delete' => false]);
+});

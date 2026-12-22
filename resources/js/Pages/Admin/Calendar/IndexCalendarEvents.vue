@@ -35,7 +35,7 @@
           <CollectionStatusIcon :status="item.is_draft ? contentStatuses.draft : contentStatuses.published" />
         </template>
         <div class="flex items-start justify-between gap-3">
-          <CollectionPrimaryCell :title="titleOf(item)" :clickable="view === 'preview'" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('calendar.edit', item.id)" />
+          <CollectionPrimaryCell :title="titleOf(item)" :clickable="view === 'preview'" :href="isTrash ? undefined : route('calendar.edit', item.id)" />
         </div>
         <p class="mt-0.5 text-xs text-muted-foreground">
           {{ [dateOf(item), item.tenant?.shortname].filter(Boolean).join(' · ') }}
@@ -48,7 +48,7 @@
         v-if="column.key === 'title'"
         title-lines="wrap"
         :title="titleOf(item)"
-        :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('calendar.edit', item.id)"
+        :href="isTrash ? undefined : route('calendar.edit', item.id)"
         :sub="item.tenant?.shortname"
       />
       <span v-else-if="column.key === 'date'" class="tabular-nums text-muted-foreground">{{ dateOf(item) }}</span>

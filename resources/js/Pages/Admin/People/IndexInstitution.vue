@@ -365,17 +365,19 @@ const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTra
       ...(rowAbilities.can(institution.id, 'recordActivity')
         ? [{ key: 'activity', group: 'work' as const, label: $t('Fiksuoti veiklą'), icon: CalendarIcon }]
         : []),
-      {
-        key: 'public',
-        group: 'view',
-        label: $t('Atidaryti vusa.lt'),
-        icon: ExternalLink,
-        external: true,
-        href: localizedRoute('contacts.institution', {
-          institution: institution.id,
-          subdomain: resolveTenantSubdomain(institution.tenant_id),
-        }, page.props.app?.locale || 'lt'),
-      },
+      ...(isInactive(institution)
+        ? []
+        : [{
+            key: 'public',
+            group: 'view' as const,
+            label: $t('Atidaryti vusa.lt'),
+            icon: ExternalLink,
+            external: true,
+            href: localizedRoute('contacts.institution', {
+              institution: institution.id,
+              subdomain: resolveTenantSubdomain(institution.tenant_id),
+            }, page.props.app?.locale || 'lt'),
+          }]),
       ...(isFollowed(institution)
         ? [{ key: 'follow', group: 'personal' as const, label: $t('Nebesekti'), icon: EyeOff }]
         : canFollow(institution) ? [{ key: 'follow', group: 'personal' as const, label: $t('Sekti'), icon: Eye }] : []),

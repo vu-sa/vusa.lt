@@ -22,15 +22,20 @@ class RecordAbilitiesApiController extends ApiController
         $query = $modelClass::query()->whereKey($request->validated('ids'));
         if ($modelClass === Institution::class) {
             $query->with(['tenant', 'types']);
+        } elseif (method_exists($modelClass, 'tenant')) {
+            $query->with('tenant');
         }
 
         foreach ($query->get() as $model) {
-            if (! $user->can('view', $model)) {
-                continue;
-            }
+            $canView = $user->can('view', $model);
 
             if ($model instanceof Institution) {
-                $abilities = InstitutionPresenter::abilities($model, $user, readOnly: false);
+                $abilities = InstitutionPresenter::abilities($model, $user, readOnly: ! $canView);
+
+                if (! $canView && ! $abilities['update'] && ! $abilities['delete']) {
+                    continue;
+                }
+
                 $data[(string) $model->getKey()] = [
                     'update' => $abilities['update'],
                     'delete' => $abilities['delete'],
@@ -41,10 +46,12 @@ class RecordAbilitiesApiController extends ApiController
                 continue;
             }
 
-            $data[(string) $model->getKey()] = [
-                'update' => $user->can('update', $model),
-                'delete' => $user->can('delete', $model),
-            ];
+            $abilities = ['update' => $user->can('update', $model), 'delete' => $user->can('delete', $model)];
+
+            // Updating does not imply reading: some lists show rows the user may only edit.
+            if ($canView || $abilities['update'] || $abilities['delete']) {
+                $data[(string) $model->getKey()] = $abilities;
+            }
         }
 
         return $this->jsonSuccess((object) $data);

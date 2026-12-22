@@ -593,7 +593,10 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   if (!props.readOnly) {
     actions.push({ key: 'timeline', group: 'view', label: $t('dutiables.timeline.open'), icon: CalendarRange });
   }
-  actions.push({ key: 'public', group: 'view', label: $t('Atidaryti vusa.lt'), icon: ExternalLink, href: publicUrl.value, external: true });
+  // The public page of an inactive institution does not exist.
+  if (props.institution.is_active !== false) {
+    actions.push({ key: 'public', group: 'view', label: $t('Atidaryti vusa.lt'), icon: ExternalLink, href: publicUrl.value, external: true });
+  }
 
   // A member hears about the institution through their seat, so following is not offered.
   if (props.subscription && !isDutyBased.value) {

@@ -110,7 +110,9 @@ const kinds = (actions: AdminRecordAction[]) => actions.map(action => action.key
 
 describe.each(cases)('$prefix row actions', (testCase) => {
   beforeEach(() => vi.clearAllMocks());
-  afterEach(() => { rowUpdateAllowed = true; });
+  afterEach(() => {
+    rowUpdateAllowed = true;
+  });
 
   it.each([false, true])('retains labelled editor access and the existing delete/duplicate gates (%s)', (allowed) => {
     const actions = actionsFor(testCase, allowed);

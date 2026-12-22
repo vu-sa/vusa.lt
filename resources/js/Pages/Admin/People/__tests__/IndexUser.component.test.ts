@@ -79,7 +79,10 @@ describe('IndexUser duplicate filter', () => {
   });
 });
 
-beforeEach(() => { rowAbilityState.update = false; rowAbilityState.delete = false; });
+beforeEach(() => {
+  rowAbilityState.update = false;
+  rowAbilityState.delete = false;
+});
 
 it.each([true, false])('uses the full user update policy, independently of identity edits (%s)', (allowed) => {
   state.trash = false;

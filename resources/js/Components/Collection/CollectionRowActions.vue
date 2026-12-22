@@ -65,8 +65,10 @@ const labelledAction = computed(() =>
 const visibleActions = computed(() => {
   if (props.foldPrimary) return [];
 
-  const edit = props.layout === 'preview' ? undefined : props.actions.find(action =>
-    action.role === 'edit' && !action.menuOnly && action !== labelledAction.value);
+  const edit = props.layout === 'preview'
+    ? undefined
+    : props.actions.find(action =>
+        action.role === 'edit' && !action.menuOnly && action !== labelledAction.value);
   return [labelledAction.value, edit].filter((action): action is CollectionRowAction => Boolean(action));
 });
 const overflowActions = computed(() => {

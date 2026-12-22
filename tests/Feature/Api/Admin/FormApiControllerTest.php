@@ -17,6 +17,7 @@ beforeEach(function (): void {
     $this->form = Form::factory()->for($this->tenant)->create([
         'name' => ['lt' => 'Testinė forma', 'en' => 'Test form'],
         'path' => ['lt' => 'testine-forma'],
+        'publish_time' => null,
     ]);
 });
 
