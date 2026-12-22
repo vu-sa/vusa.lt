@@ -6,6 +6,7 @@ use App\Support\StudyPrograms\AdmissionListText;
 use App\Support\StudyPrograms\OfficialStudyProgram;
 use App\Support\StudyPrograms\RegistryCsv;
 use App\Support\StudyPrograms\StudyProgramImportException;
+use App\Support\StudyPrograms\StudyProgramLanguages;
 use App\Support\StudyPrograms\StudyProgramSource;
 
 test('the registry keeps supported university programmes and their source metadata', function (): void {
@@ -60,12 +61,13 @@ test('the admission list preserves wrapped cells and recognises languages and va
         ->and($rows['6211NX017']->name)->toBe('Anglistika')
         ->and($rows['6211NX013']->name)->toBe('Kalbotyra')
         ->and($rows['6211NX021']->name)->toBe('Dalykinė (teisės) kalba')
-        ->and($rows['6211NX021']->languageNote)->toBe('vokiečių k. arba anglų k.')
+        ->and($rows['6211NX021']->languages)->toBe(['en', 'other'])
+        ->and($rows['6211NX021']->languageNote)->toBeNull()
         ->and($rows['6211NX066']->name)->toStartWith('Šiaurės ir Baltijos jūros')
         ->and($rows['6211NX066']->languages)->toBe(['en'])
         ->and($rows['6211NX024']->name)->toBe('Vertimas')
-        ->and($rows['6211NX024']->languages)->toBeNull()
-        ->and($rows['6211NX024']->languageNote)->toContain('meninis vertimas')
+        ->and($rows['6211NX024']->languages)->toBe(['en', 'other'])
+        ->and($rows['6211NX024']->languageNote)->toBeNull()
         ->and($rows['6211MX033']->name)->toBe('Edukologija, specializacijos: Švietimo vadyba; Vaiko teisių apsaugos vadyba')
         ->and($rows['6211MX033']->tenantAlias)->toBe('sa');
 });
@@ -119,10 +121,14 @@ test('bachelor statistics without codes are matched through the registry', funct
         ->and($rows['6121BX006']->tenantAlias)->toBe('mif')
         ->and($rows['6121BX009']->tenantAlias)->toBe('sa')
         ->and($rows['6121NX020']->languages)->toBe(['en'])
-        ->and($rows['6121NX024']->languages)->toBeNull()
-        ->and($rows['6121NX024']->languageNote)->toBe('vykdoma lenkų k.')
+        ->and($rows['6121NX024']->languages)->toBe(['en', 'other'])
+        ->and($rows['6121NX024']->languageNote)->toBeNull()
         ->and($rows['6121MX044']->tenantAlias)->toBe('sa')
         ->and($rows['6011KX002']->languages)->toBe(['lt'])
+        ->and($source->aliases['Skandinavistika (danų / norvegų / suomių / švedų k.)'])->toBe([
+            'state_code' => '6121NX020', 'specialisation' => 'danų / norvegų / suomių / švedų k.',
+        ])
+        ->and(StudyProgramSource::fromArray($source->toArray())->aliases)->toMatchArray($source->aliases)
         ->and($source->unmatched)->toContain('Dalyko pedagogika: istorija', 'Matematikos mokymas ir edukometrija');
 });
 
@@ -140,4 +146,22 @@ test('statistics without a registry and direct admission lists are refused', fun
 })->with([
     ["Fizikos fakultetas 173 0 20 193\nFizika 91 0 9 100", null, 'statistics_need_registry'],
     ["KONKURSINIO BALO SANDARA\nTEISĖS FAKULTETAS\n4. 6011KX002 Teisė", null, 'direct_admission_list'],
+]);
+
+test('language suffixes keep a note only when the bracket yields no language', function (string $printed, ?array $languages, ?string $note): void {
+    expect(StudyProgramLanguages::read($printed))->toBe(['Programa', $languages, $note]);
+})->with([
+    ['Programa (vykdoma lenkų k.)', ['other'], null],
+    ['Programa rusų k.', ['other'], null],
+    ['Programa (vokiečių k. arba anglų k.)', ['en', 'other'], null],
+    ['Programa (vykdoma k.)', null, 'vykdoma k.'],
+]);
+
+test('teaching languages are read only when every part names one', function (string $name, ?array $languages, ?string $note): void {
+    expect(array_slice(StudyProgramLanguages::read($name), 1))->toBe([$languages, $note]);
+})->with([
+    ['Filologija (vykdoma lenkų k.)', ['other'], null],
+    ['Verslas (lietuvių / anglų k.)', ['lt', 'en'], null],
+    ['Verslas (anglų k., Vilniuje)', null, 'anglų k., Vilniuje'],
+    ['Verslas (anglų k., kita: prancūzų ir vokiečių kalbomis)', null, 'anglų k., kita: prancūzų ir vokiečių kalbomis'],
 ]);

@@ -27,12 +27,14 @@ final class AdmissionDocuments
 
         $programs = $coded === [] ? [] : AdmissionListText::parse(implode("\n".AdmissionListText::EMPTY_ROW."\n", $coded))->programs;
         $unmatched = [];
+        $aliases = [];
         foreach ($statistics as $document) {
             $source = AdmissionStatisticsText::parse($document, $registry);
             $programs += $source->programs;
+            $aliases += $source->aliases;
             $unmatched = [...$unmatched, ...$source->unmatched];
         }
 
-        return new StudyProgramSource($programs, unmatched: $unmatched);
+        return new StudyProgramSource($programs, unmatched: $unmatched, aliases: $aliases);
     }
 }

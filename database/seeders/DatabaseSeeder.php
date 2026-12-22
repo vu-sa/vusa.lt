@@ -157,7 +157,7 @@ class DatabaseSeeder extends Seeder
             foreach ($dutiables as $dutiable) {
                 // 60% chance to assign a study program
                 if (fake()->boolean(60)) {
-                    $dutiable->study_program_id = $studyPrograms->random()->id;
+                    $dutiable->study_program_ids = [$studyPrograms->random()->id];
                     $dutiable->save();
                 }
             }

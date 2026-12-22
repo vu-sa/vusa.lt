@@ -541,11 +541,13 @@ test('rule changes audit translated duty labels and dispatch relation changes on
 
 test('new ex officio seats carry language details and retain their own later edits', function (): void {
     SyncExOfficioTargets::execute($this->sourceDuty, [$this->targetDuty->id]);
-    $source = reconcilerSource(['study_program_id' => StudyProgram::factory()->create(['languages' => ['en']])->id]);
+    $english = StudyProgram::factory()->create(['languages' => ['en']]);
+    $other = StudyProgram::factory()->create(['languages' => ['other']]);
+    $source = reconcilerSource(['study_program_ids' => [$other->id, $english->id]]);
     $seat = $source->derivedDutiables()->sole();
 
     expect($seat->effectiveLanguages())->toBe(['en'])
-        ->and($seat->study_program_id)->toBeNull();
+        ->and($seat->studyPrograms->modelKeys())->toBe([]);
 
     $seat->update(['languages' => ['lt']]);
     $source->update(['end_date' => '2026-12-01']);

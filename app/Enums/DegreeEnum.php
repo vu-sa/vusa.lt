@@ -36,7 +36,7 @@ enum DegreeEnum: string
             ['label' => 'Bakalauras (BA)', 'value' => self::BA->value],
             ['label' => 'Magistras (MA)', 'value' => self::MA->value],
             ['label' => 'Daktaras (PhD)', 'value' => self::PHD->value],
-            ['label' => 'Vientisosiosios studijos (Integrated Studies)', 'value' => self::INTEGRATED_STUDIES->value],
+            ['label' => 'Vientisosios studijos (Integrated Studies)', 'value' => self::INTEGRATED_STUDIES->value],
             ['label' => 'Profesinės pedagogikos studijos (Professional Pedagogy)', 'value' => self::PROFESSIONAL_PEDAGOGY->value],
             ['label' => 'Kita (Other)', 'value' => self::OTHER->value],
         ];

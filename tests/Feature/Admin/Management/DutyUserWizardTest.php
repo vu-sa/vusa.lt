@@ -226,14 +226,14 @@ describe('batch update users', function (): void {
         $program = StudyProgram::factory()->create();
 
         asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
-            'user_changes' => [['user_id' => $holder->id, 'action' => 'add', 'study_program_id' => $program->id]],
+            'user_changes' => [['user_id' => $holder->id, 'action' => 'add', 'study_program_ids' => [$program->id]]],
         ])->assertSessionHasNoErrors()->assertRedirect();
 
         $term = $this->duty->dutiables()->where('dutiable_id', $holder->id)->sole();
 
         expect($term->start_date->toDateString())->toBe('2025-09-01')
             ->and($term->end_date->toDateString())->toBe(now()->addYear()->toDateString())
-            ->and($term->study_program_id)->toBe($program->id);
+            ->and($term->studyPrograms->modelKeys())->toBe([$program->id]);
     });
 
     test('adding a current holder for the next term keeps the running term', function (): void {
@@ -282,28 +282,28 @@ describe('batch update users', function (): void {
         expect($this->duty->fresh()->users()->count())->toBe(2);
     });
 
-    test('batch update can include study program', function (): void {
+    test('batch assignment preserves omitted study details and clears submitted empty ones', function (): void {
         $newUser = makeUser($this->tenant);
-        $studyProgram = StudyProgram::factory()->create(['tenant_id' => $this->tenant->id]);
+        $programmes = StudyProgram::factory()->forTenant($this->tenant)->count(2)->create()->modelKeys();
+        $change = ['user_id' => $newUser->id, 'action' => 'add'];
+        $url = route('duties.batchUpdateUsers', $this->duty);
 
-        $response = asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
-            'user_changes' => [
-                [
-                    'user_id' => $newUser->id,
-                    'action' => 'add',
-                    'start_date' => now()->toDateString(),
-                    'study_program_id' => $studyProgram->id,
-                ],
-            ],
-        ]);
+        asUser($this->dutyManager)->post($url, ['user_changes' => [[
+            ...$change, 'start_date' => today()->toDateString(),
+            'study_program_ids' => $programmes, 'study_degrees' => ['BA', 'MA'],
+        ]]])->assertSessionHasNoErrors();
+        asUser($this->dutyManager)->post($url, ['user_changes' => [$change]])->assertSessionHasNoErrors();
 
-        $response->assertRedirect();
+        $term = $newUser->dutiables()->where('duty_id', $this->duty->id)->sole();
+        expect($term->studyPrograms->modelKeys())->toBe($programmes)
+            ->and($term->studyDegreeValues())->toBe(['BA', 'MA']);
 
-        $this->assertDatabaseHas('dutiables', [
-            'duty_id' => $this->duty->id,
-            'dutiable_id' => $newUser->id,
-            'study_program_id' => $studyProgram->id,
-        ]);
+        asUser($this->dutyManager)->post($url, ['user_changes' => [[
+            ...$change, 'study_program_ids' => [], 'study_degrees' => null,
+        ]]])->assertSessionHasNoErrors();
+
+        expect($term->refresh()->studyPrograms->modelKeys())->toBe([])
+            ->and($term->studyDegreeValues())->toBe([]);
     });
 
     test('batch assignment ignores a submitted informational seat count', function (): void {
@@ -530,7 +530,7 @@ test('batch assignments keep language overrides per person', function (): void {
     $changes = $users->map(fn (User $user): array => [
         'user_id' => $user->id,
         'action' => 'add',
-        'study_program_id' => $program->id,
+        'study_program_ids' => [$program->id],
         'languages' => ['en'],
     ])->all();
 
@@ -544,6 +544,10 @@ test('batch assignments keep language overrides per person', function (): void {
     $changes[0]['languages'] = ['en', 'en'];
     $this->post(route('duties.batchUpdateUsers', $this->duty), ['user_changes' => $changes])
         ->assertSessionHasErrors('user_changes.0.languages');
+
+    $changes[0]['languages'] = ['other'];
+    $this->post(route('duties.batchUpdateUsers', $this->duty), ['user_changes' => $changes])
+        ->assertSessionHasErrors('user_changes.0.languages.0');
 
     $changes[0]['languages'] = [];
     $this->post(route('duties.batchUpdateUsers', $this->duty), ['user_changes' => $changes])

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\DegreeEnum;
 use App\Enums\StudyLanguage;
 use App\Http\Requests\Concerns\HasImageValidation;
 use App\Http\Requests\Concerns\ValidatesQuotaTenant;
@@ -86,8 +87,11 @@ class StoreDutiableRequest extends FormRequest
             'start_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'languages' => ['nullable', 'array', 'list'],
-            'languages.*' => ['required', 'distinct', Rule::enum(StudyLanguage::class)],
-            'study_program_id' => ['nullable', 'ulid', SoftDeleteRules::existsLive('study_programs')],
+            'languages.*' => ['required', 'distinct', Rule::enum(StudyLanguage::class)->only(StudyLanguage::mentoring())],
+            'study_program_ids' => ['nullable', 'array', 'list', 'max:20'],
+            'study_program_ids.*' => ['required', 'ulid', 'distinct:ignore_case', SoftDeleteRules::existsLive('study_programs')],
+            'study_degrees' => ['nullable', 'array', 'list'],
+            'study_degrees.*' => ['required', 'distinct', Rule::enum(DegreeEnum::class)->except(DegreeEnum::OTHER)],
             'study_program_note' => ['nullable', 'array'],
             'study_program_note.lt' => ['nullable', 'string', 'max:100'],
             'study_program_note.en' => ['nullable', 'string', 'max:100'],

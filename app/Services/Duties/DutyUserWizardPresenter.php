@@ -2,6 +2,7 @@
 
 namespace App\Services\Duties;
 
+use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\User;
 use App\Services\ModelAuthorizer;
@@ -10,6 +11,31 @@ use Illuminate\Support\Collection;
 
 class DutyUserWizardPresenter
 {
+    /**
+     * @param  Collection<int, Institution>  $institutions
+     * @return list<array<string, mixed>>
+     */
+    public static function institutions(Collection $institutions): array
+    {
+        new EloquentCollection($institutions->all())->load('media');
+        new EloquentCollection($institutions->pluck('duties')->collapse()
+            ->flatMap(fn (Duty $duty) => $duty->current_or_upcoming_users->pluck('pivot'))->all())
+            ->load('studyPrograms');
+
+        $rows = [];
+        foreach ($institutions as $institution) {
+            $logo = $institution->imageData('logo')['thumb'] ?? null;
+            $row = $institution->unsetRelation('media')->toArray();
+            $row['logo_url'] = $logo;
+            $row['duties'] = $institution->duties->map(fn (Duty $duty): array => DutyPresenter::withTermPivots(
+                $duty, ['current_or_upcoming_users'], localized: true,
+            ))->values()->all();
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
     /**
      * @param  Collection<int, Institution>  $institutions
      * @return list<array{duty_id: string, tenant_id: int, limit: int|null, occupied_user_ids: list<string>, ex_officio_user_ids: list<string>}>

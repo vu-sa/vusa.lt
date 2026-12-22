@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Actions\Dutiables\ReconcileExOfficioSeats;
+use App\Enums\DegreeEnum;
 use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
@@ -33,7 +34,7 @@ class CollapseOverlappingDutiables
     {
         $collapsed = 0;
 
-        $rows = Dutiable::query()
+        $rows = Dutiable::query()->with('studyPrograms')
             ->where('duty_id', $kept->id)
             ->orderBy('dutiable_type')
             ->orderBy('dutiable_id')
@@ -117,11 +118,16 @@ class CollapseOverlappingDutiables
 
             self::copyDetails($survivor, $loser);
 
-            foreach ($loser->derivedDutiables()->get() as $derived) {
+            $derivedSeats = $loser->derivedDutiables()->with('studyPrograms')->get();
+            if ($derivedSeats->isEmpty()) {
+                return;
+            }
+
+            $keptSeats = $survivor->derivedDutiables()->with('studyPrograms')
+                ->where('ended_by_institution_deactivation', false)->orderBy('id')->get();
+            foreach ($derivedSeats as $derived) {
                 $oldSourceId = $derived->via_dutiable_id;
-                $keptSeat = $derived->ended_by_institution_deactivation ? null : $survivor->derivedDutiables()
-                    ->where('duty_id', $derived->duty_id)->where('ended_by_institution_deactivation', false)
-                    ->orderBy('id')->first();
+                $keptSeat = $derived->ended_by_institution_deactivation ? null : $keptSeats->firstWhere('duty_id', $derived->duty_id);
                 if ($keptSeat !== null) {
                     self::copyDetails($keptSeat, $derived);
                     activity()->performedOn($keptSeat)->event('source_repointed')
@@ -133,6 +139,9 @@ class CollapseOverlappingDutiables
                     continue;
                 }
                 $derived->update(['via_dutiable_id' => $survivor->id]);
+                if (! $derived->ended_by_institution_deactivation) {
+                    $keptSeats->push($derived);
+                }
                 activity()->performedOn($derived)->event('source_repointed')
                     ->withProperties(['old' => ['via_dutiable_id' => $oldSourceId], 'via_dutiable_id' => $survivor->id])
                     ->log('ex_officio_source_repointed');
@@ -143,7 +152,14 @@ class CollapseOverlappingDutiables
 
     public static function copyDetails(Dutiable $survivor, Dutiable $loser): void
     {
-        foreach (['study_program_id', 'study_program_note', 'languages', 'additional_email', 'description'] as $field) {
+        $programmes = $survivor->studyPrograms->concat($loser->studyPrograms)->unique('id')->values();
+        $survivor->study_program_ids = $programmes->modelKeys();
+        $degrees = array_values(array_unique([...$survivor->studyDegreeValues(), ...$loser->studyDegreeValues()]));
+        if ($degrees !== []) {
+            $survivor->study_degrees = collect($degrees)->map(fn (string $degree): DegreeEnum => DegreeEnum::from($degree));
+        }
+
+        foreach (['study_program_note', 'languages', 'additional_email', 'description'] as $field) {
             if (in_array($field, $loser->getTranslatableAttributes(), true)) {
                 foreach ($loser->getTranslations($field) as $locale => $value) {
                     if (blank($survivor->getTranslation($field, $locale, false))) {
@@ -161,6 +177,7 @@ class CollapseOverlappingDutiables
         }
 
         $survivor->save();
+        $survivor->setRelation('studyPrograms', $programmes);
         self::mergePhotoMedia($survivor, $loser);
     }
 

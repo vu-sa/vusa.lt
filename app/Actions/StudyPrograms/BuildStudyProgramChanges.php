@@ -11,13 +11,16 @@ use App\Support\StudyPrograms\StudyProgramChange;
 use App\Support\StudyPrograms\StudyProgramComparison;
 use App\Support\StudyPrograms\StudyProgramName;
 use App\Support\StudyPrograms\StudyProgramSource;
+use App\Support\StudyPrograms\StudyProgramSplitter;
 
 final class BuildStudyProgramChanges
 {
     public static function execute(?StudyProgramSource $registry, ?StudyProgramSource $admission, StudyProgramCatalogue $catalogue): StudyProgramComparison
     {
         $official = self::official($registry, $admission);
-        [$coded, $matches, $undecided, $deregistered, $notListed] = self::matchCatalogue($official, $admission, $catalogue);
+        $nameIndex = self::nameIndex($official, $admission);
+        [$coded, $matches, $undecided, $deregistered, $notListed] = self::matchCatalogue($official, $nameIndex, $admission, $catalogue);
+        [$combined, $parts] = self::splitUnmatched($undecided, $official, $nameIndex, $admission, $catalogue);
 
         // Without a faculty to compare, namesakes from two units may be different programmes.
         foreach ($matches as $code => $rows) {
@@ -69,15 +72,15 @@ final class BuildStudyProgramChanges
 
         return new StudyProgramComparison(
             self::fingerprint($registry, $admission, $catalogue),
-            $official, $undecided, $new, $changed, $linked, $deregistered, $notListed, $unchanged,
+            $official, $undecided, $new, $changed, $linked, $deregistered, $notListed, $unchanged, $combined, $parts,
         );
     }
 
     /**
      * @param  array<string, OfficialStudyProgram>  $official
-     * @return array{array<string, StudyProgram>, array<string, list<StudyProgram>>, array<string, list<string>>, array<string, StudyProgramChange>, list<string>}
+     * @return array<string, array<string, OfficialStudyProgram>>
      */
-    private static function matchCatalogue(array $official, ?StudyProgramSource $admission, StudyProgramCatalogue $catalogue): array
+    private static function nameIndex(array $official, ?StudyProgramSource $admission): array
     {
         $nameIndex = [];
         foreach ($official as $code => $program) {
@@ -86,6 +89,54 @@ final class BuildStudyProgramChanges
             }
         }
 
+        return $nameIndex;
+    }
+
+    /**
+     * @param  array<string, list<string>>  $undecided
+     * @param  array<string, OfficialStudyProgram>  $official
+     * @param  array<string, array<string, OfficialStudyProgram>>  $nameIndex
+     * @return array{array<string, array{state_codes: list<string>, degrees: list<string>, unrecognised: list<string>, specialisations: array<string, list<string>>}>, array<string, array{state_codes: list<string>, degrees: list<string>, unrecognised: list<string>, specialisations: array<string, list<string>>}>}
+     */
+    private static function splitUnmatched(array &$undecided, array $official, array $nameIndex, ?StudyProgramSource $admission, StudyProgramCatalogue $catalogue): array
+    {
+        $aliases = [];
+        foreach ($admission->aliases ?? [] as $name => $alias) {
+            $aliases[StudyProgramName::normalize($name)] = $alias;
+        }
+        $tenantAliases = $catalogue->tenants->pluck('alias', 'id');
+        $combined = [];
+        $parts = [];
+        foreach ($undecided as $id => $candidates) {
+            if ($candidates !== []) {
+                continue;
+            }
+
+            $program = $catalogue->programs->get($id);
+            $names = $program->getTranslations('name');
+            $split = StudyProgramSplitter::split((string) ($names['lt'] ?? $names['en'] ?? ''), $tenantAliases->get($program->tenant_id), $nameIndex, $aliases, $official);
+            if ($split === null) {
+                continue;
+            }
+
+            if ($split['unrecognised'] === []) {
+                $combined['split:'.$id] = $split;
+                unset($undecided[$id]);
+            } else {
+                $parts[$id] = $split;
+            }
+        }
+
+        return [$combined, $parts];
+    }
+
+    /**
+     * @param  array<string, OfficialStudyProgram>  $official
+     * @param  array<string, array<string, OfficialStudyProgram>>  $nameIndex
+     * @return array{array<string, StudyProgram>, array<string, list<StudyProgram>>, array<string, list<string>>, array<string, StudyProgramChange>, list<string>}
+     */
+    private static function matchCatalogue(array $official, array $nameIndex, ?StudyProgramSource $admission, StudyProgramCatalogue $catalogue): array
+    {
         $tenantAliases = $catalogue->tenants->pluck('alias', 'id');
         $coded = $catalogue->programs->whereNotNull('state_code')->keyBy('state_code')->all();
         $matches = [];
@@ -106,7 +157,8 @@ final class BuildStudyProgramChanges
                 continue;
             }
 
-            [$candidates, $ambiguousLevel] = self::candidates($program, $nameIndex, $tenantAliases->get($program->tenant_id));
+            $tenant = $tenantAliases->get($program->tenant_id);
+            [$candidates, $ambiguousLevel] = self::candidates($program, $nameIndex, $tenant);
             if (count($candidates) !== 1 || $ambiguousLevel) {
                 if ($program->retired_at === null) {
                     $undecided[$program->id] = array_map(fn (OfficialStudyProgram $candidate) => $candidate->stateCode, $candidates);
@@ -185,13 +237,19 @@ final class BuildStudyProgramChanges
         return [$candidates, count($levels) > 1 || $unprovenLevel];
     }
 
-    /** @param array<array-key, string|null> $names @return list<string> */
+    /**
+     * @param  array<array-key, string|null>  $names
+     * @return list<string>
+     */
     private static function names(array $names): array
     {
         return array_values(array_unique(array_filter(array_map(StudyProgramName::normalize(...), array_filter($names)))));
     }
 
-    /** @param list<StudyProgram> $rows @return list<StudyProgram> */
+    /**
+     * @param  list<StudyProgram>  $rows
+     * @return list<StudyProgram>
+     */
     public static function sortMatches(array $rows): array
     {
         usort($rows, fn (StudyProgram $a, StudyProgram $b): int => [
@@ -225,7 +283,7 @@ final class BuildStudyProgramChanges
                 'name_en' => [$translations['en'] ?? null, $entry->nameEn],
                 'degree' => [$target->degree, $entry->degree?->value],
                 'tenant' => [$catalogue->tenants->firstWhere('id', $target->tenant_id)?->shortname, $tenant !== null && $tenant->id !== $target->tenant_id ? $tenant->shortname : null],
-                'languages' => [$oldLanguages, $entry->languages === null ? null : implode(',', $entry->languages)],
+                'languages' => [$oldLanguages, $entry->languages === null ? null : implode(',', StudyLanguage::ordered($entry->languages))],
                 'offered' => [$target->retired_at === null ? 'true' : 'false', isset($admission->programs[$entry->stateCode]) || array_any($rows, fn (StudyProgram $row): bool => $row->retired_at === null) ? 'true' : null],
             ];
 

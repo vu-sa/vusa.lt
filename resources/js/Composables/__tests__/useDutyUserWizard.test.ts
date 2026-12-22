@@ -328,10 +328,10 @@ describe('useDutyUserWizard', () => {
       } as unknown as App.Entities.User;
 
       wizard.addUserToAdd(user, {
-        studyProgramId: 'sp1',
+        studyProgramIds: ['sp1', 'sp2'],
       });
 
-      expect(wizard.state.userChanges[0]?.studyProgramId).toBe('sp1');
+      expect(wizard.state.userChanges[0]?.studyProgramIds).toEqual(['sp1', 'sp2']);
     });
   });
 

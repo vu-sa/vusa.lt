@@ -3,6 +3,7 @@
 namespace App\Support\StudyPrograms;
 
 use App\Enums\DegreeEnum;
+use App\Enums\StudyLanguage;
 
 final class AdmissionListText
 {
@@ -133,7 +134,7 @@ final class AdmissionListText
     private static function addRow(array &$programs, string $code, string $faculty, string $name): void
     {
         $name = trim(preg_replace('/[ ,]+\((?:Vilniuje|Šiauliuose|Kaune)\)(?=\s|$)/u', '', $name) ?? $name);
-        [$name, $languages, $note] = self::readLanguages($name);
+        [$name, $languages, $note] = StudyProgramLanguages::read($name);
         $tenantAlias = $faculty === self::UNKNOWN_FACULTY ? null : $faculty;
         $previous = $programs[$code] ?? null;
         if ($previous !== null) {
@@ -146,7 +147,7 @@ final class AdmissionListText
             $note = $previous->languageNote ?? $note;
             $languages = $previous->languages === null || $languages === null
                 ? null
-                : array_values(array_intersect(['lt', 'en'], [...$previous->languages, ...$languages]));
+                : StudyLanguage::ordered([...$previous->languages, ...$languages]);
         }
 
         $degree = match (substr($code, 0, 3)) {
@@ -157,25 +158,6 @@ final class AdmissionListText
             default => null,
         };
         $programs[$code] = new OfficialStudyProgram($code, $name, null, $degree, $tenantAlias, languages: $languages, languageNote: $note);
-    }
-
-    /** @return array{string, list<'lt'|'en'>|null, string|null} */
-    private static function readLanguages(string $name): array
-    {
-        if (! preg_match('/(\((?:[^()]++|(?1))*\))$/u', $name, $match, PREG_OFFSET_CAPTURE)
-            || ! preg_match('/\bk\./u', $match[1][0])) {
-            return [$name, ['lt'], null];
-        }
-
-        $raw = substr($match[1][0], 1, -1);
-        $languages = match (mb_strtolower(preg_replace('/\s*\/\s*/u', ' / ', $raw) ?? $raw)) {
-            'anglų k.', 'vykdoma anglų k.' => ['en'],
-            'lietuvių k.' => ['lt'],
-            'lietuvių / anglų k.', 'anglų / lietuvių k.' => ['lt', 'en'],
-            default => null,
-        };
-
-        return [rtrim(substr($name, 0, $match[1][1])), $languages, $languages === null ? $raw : null];
     }
 
     private static function commonName(string $first, string $second): string

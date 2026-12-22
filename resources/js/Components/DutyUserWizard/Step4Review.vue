@@ -94,8 +94,8 @@
                 <span>→</span>
                 <span>{{ change.endDate ? formatDateForDisplay(change.endDate) : $t('Be pabaigos datos') }}</span>
               </div>
-              <p v-if="change.studyProgramName" class="text-xs text-muted-foreground mt-0.5">
-                {{ change.studyProgramName }}
+              <p v-if="change.studyProgramNames?.length" class="text-xs text-muted-foreground mt-0.5">
+                {{ change.studyProgramNames.join(', ') }}
               </p>
             </div>
           </div>

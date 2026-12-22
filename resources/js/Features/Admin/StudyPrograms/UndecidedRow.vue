@@ -7,6 +7,9 @@
       <p class="text-xs text-muted-foreground">
         {{ [program.tenant, usage].filter(Boolean).join(' · ') }}
       </p>
+      <p v-if="program.parts.unrecognised.length > 0" class="text-xs text-muted-foreground">
+        {{ $t('Neatpažinta') }}: {{ program.parts.unrecognised.join('; ') }}
+      </p>
     </div>
     <div class="space-y-2">
       <NativeSelect :model-value="choice" :options :aria-label="$t('Ką daryti su :name', { name: program.name })" @update:model-value="value => choose(String(value ?? ''))" />
@@ -20,6 +23,15 @@
         :aria-label="$t('Oficiali programa')"
         @update:model-value="value => value && emit('decide', { action: 'link', state_code: value.state_code })"
       />
+      <StudyScopeSelect
+        v-if="decision?.action === 'split'"
+        :program-ids="decision.state_codes"
+        :degrees="decision.degrees"
+        :programs="scopePrograms"
+        :aria-label="$t('Programos ir pakopos vietoj :name', { name: program.name })"
+        @update:program-ids="codes => split({ state_codes: codes })"
+        @update:degrees="degrees => split({ degrees })"
+      />
     </div>
   </li>
 </template>
@@ -31,6 +43,7 @@ import { computed, ref } from 'vue';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';
 
+import StudyScopeSelect from './StudyScopeSelect.vue';
 import type { ImportDecision, OfficialProgram, UndecidedProgram } from './types';
 
 type OfficialOption = OfficialProgram & { label: string };
@@ -39,6 +52,7 @@ const props = defineProps<{ program: UndecidedProgram; officialOptions: Official
 const emit = defineEmits<{ decide: [decision: ImportDecision | null] }>();
 
 const SEARCH = 'search';
+const SPLIT = 'split';
 const searching = ref(false);
 
 const candidates = computed(() => props.program.candidates
@@ -49,6 +63,7 @@ const options = computed(() => [
   { value: '', label: $t('Pasirink, ką daryti') },
   ...candidates.value.map(option => ({ value: `link:${option.state_code}`, label: $t('Tai :name', { name: option.label }) })),
   { value: SEARCH, label: $t('Ieškoti kitos oficialios programos') },
+  { value: SPLIT, label: $t('Tai kelios programos arba visa pakopa') },
   { value: 'retire', label: $t('Nebesiūlyti priskiriant narius') },
   { value: 'leave', label: $t('Palikti kaip yra') },
 ]);
@@ -59,6 +74,13 @@ const choice = computed(() => {
 
   return props.decision.action === 'link' ? `link:${props.decision.state_code}` : props.decision.action;
 });
+
+const scopePrograms = computed(() => props.officialOptions.map(option => ({
+  value: option.state_code,
+  name: option.name,
+  degree: option.degree,
+  detail: [option.tenant, option.state_code].filter(Boolean).join(' · '),
+})));
 
 const picked = computed(() => {
   const { decision } = props;
@@ -74,10 +96,19 @@ const usage = computed(() => {
     : $t('tik buvusiose pareigose: :total', { total: String(props.program.terms_count) });
 });
 
+// The select reports both halves of one choice in a row, before the new decision comes back as a prop.
+let draft = { state_codes: [] as string[], degrees: [] as string[] };
+
+function split(change: Partial<typeof draft>): void {
+  draft = { ...draft, ...change };
+  emit('decide', { action: 'split', ...draft });
+}
+
 function choose(value: string): void {
   searching.value = value === SEARCH;
 
   if (value.startsWith('link:')) emit('decide', { action: 'link', state_code: value.slice(5) });
+  else if (value === SPLIT) split({ state_codes: [...props.program.parts.state_codes], degrees: [...props.program.parts.degrees] });
   else if (value === 'retire' || value === 'leave') emit('decide', { action: value });
   else emit('decide', null);
 }

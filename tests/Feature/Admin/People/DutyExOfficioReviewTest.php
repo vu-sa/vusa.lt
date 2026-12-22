@@ -8,6 +8,7 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\Role;
+use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\AccessChangedNotification;
@@ -82,13 +83,19 @@ test('links matching history with the resolved tenant and preserves details', fu
     expect(Dutiable::where('via_dutiable_id', $this->source->id)->count())->toBe(1);
 });
 
-test('splits inclusive remainders and leaves the original photo on its row', function (): void {
+test('splits inclusive remainders and preserves their study details', function (): void {
+    $programmes = StudyProgram::factory()->for($this->tenant)->count(2)->create()->modelKeys();
     $row = reviewCandidate(['start_date' => '2023-12-01', 'end_date' => '2025-02-01',
         'additional_email' => 'seat@example.com', 'additional_photo' => '/photo.jpg',
+        'study_program_ids' => $programmes, 'study_degrees' => ['MA'],
         'description' => ['lt' => '<p>Tekstas</p>', 'en' => '<p>Text</p>']]);
     reviewApply(reviewPreview())->assertSessionHasNoErrors();
     $remainders = Dutiable::where('duty_id', $this->targetDuty->id)->where('assignment_origin', 'manual')->orderBy('start_date')->get();
+    $remainders->load('studyPrograms');
     expect($remainders)->toHaveCount(2)
+        ->and($remainders[0]->studyPrograms->modelKeys())->toBe($programmes)
+        ->and($remainders[1]->studyPrograms->modelKeys())->toBe($programmes)
+        ->and($remainders[1]->studyDegreeValues())->toBe(['MA'])
         ->and($remainders[0]->end_date->toDateString())->toBe('2023-12-31')
         ->and($remainders[1]->start_date->toDateString())->toBe('2025-01-01')
         ->and($remainders[1]->additional_email)->toBe('seat@example.com')

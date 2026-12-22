@@ -3,6 +3,7 @@
 namespace App\Actions\StudyPrograms;
 
 use App\Enums\DegreeEnum;
+use App\Enums\StudyLanguage;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\StudyPrograms\StudyProgramQueries;
@@ -21,10 +22,10 @@ final class ApplyStudyProgramChanges
 {
     /**
      * @param  list<string>  $skipped
-     * @param  array<string, array{action: 'link'|'retire'|'leave', state_code?: ?string}>  $decisions
-     * @param  array<string, list<'lt'|'en'>>  $languages
+     * @param  array<string, array{action: 'link'|'retire'|'leave'|'split', state_code?: ?string, state_codes?: list<string>, degrees?: list<string>}>  $decisions
+     * @param  array<string, list<string>>  $languages
      * @param  array<string, int>  $tenants  Chosen for new programmes the list gives no faculty for
-     * @return array{new: int, restored: int, changed: int, linked: int, merged: int, retired: int}
+     * @return array{new: int, restored: int, changed: int, linked: int, merged: int, retired: int, split: int}
      */
     public static function execute(User $actor, ?StudyProgramSource $registry, ?StudyProgramSource $admission, string $fingerprint, array $skipped = [], array $decisions = [], array $languages = [], array $tenants = []): array
     {
@@ -37,14 +38,14 @@ final class ApplyStudyProgramChanges
                 throw new StudyProgramImportException(__('study_program_import.stale'));
             }
 
-            [$manualLinks, $retireIds] = self::resolveDecisions($comparison, $decisions);
+            [$manualLinks, $retireIds, $manualSplits] = self::resolveDecisions($comparison, $decisions);
             self::validateLanguages($comparison, $manualLinks, $languages);
             $skippedKeys = array_fill_keys($skipped, true);
             $autoLinks = self::withoutSkipped($comparison->linked, $skipped);
             $changes = self::withoutSkipped($comparison->changed, $skipped);
             $new = self::withoutSkipped($comparison->new, $skipped);
             $retirements = self::withoutSkipped($comparison->deregistered, $skipped);
-            $counts = ['new' => 0, 'restored' => 0, 'changed' => 0, 'linked' => 0, 'merged' => 0, 'retired' => 0];
+            $counts = ['new' => 0, 'restored' => 0, 'changed' => 0, 'linked' => 0, 'merged' => 0, 'retired' => 0, 'split' => 0];
 
             $links = $autoLinks + $manualLinks;
             foreach (array_keys($links) as $code) {
@@ -69,17 +70,17 @@ final class ApplyStudyProgramChanges
             }
 
             foreach ($new as $code => $item) {
-                $target = $item->restores ? $catalogue->programs->get($item->programIds[0]) : new StudyProgram;
-                if ($item->restores) {
-                    $target->restore();
-                } elseif ($item->official->tenantAlias === null || ! $catalogue->tenants->has($item->official->tenantAlias)) {
-                    if (! isset($tenants[$code])) {
-                        continue;
-                    }
-                    $target->tenant_id = $tenants[$code];
+                $tenantId = $catalogue->tenants->get($item->official->tenantAlias)->id ?? $tenants[$code] ?? null;
+                if ($tenantId !== null || $item->restores) {
+                    $target = $item->restores ? $catalogue->programs->get($item->programIds[0]) : new StudyProgram;
+                    self::createOrRestore($target, $item, $catalogue, $registry, $languages[$code] ?? null, $tenantId);
+                    $counts[$item->restores ? 'restored' : 'new']++;
                 }
-                self::update($target, $item, $catalogue, $languages[$code] ?? null, ! $item->restores || isset($registry->programs[$code]), creating: ! $item->restores);
-                $counts[$item->restores ? 'restored' : 'new']++;
+            }
+
+            $splits = array_diff_key($comparison->combined, $skippedKeys) + $manualSplits;
+            foreach (self::applySplits($splits, $comparison, $catalogue, $registry, $admission, $languages) as $key => $count) {
+                $counts[$key] += $count;
             }
 
             foreach ($retirements as $item) {
@@ -95,8 +96,63 @@ final class ApplyStudyProgramChanges
     }
 
     /**
+     * @param  array<string, array{state_codes: list<string>, degrees: list<string>, specialisations: array<string, list<string>>}>  $splits
+     * @param  array<string, list<string>>  $languages
+     * @return array{new: int, restored: int, split: int}
+     */
+    private static function applySplits(array $splits, StudyProgramComparison $comparison, StudyProgramCatalogue $catalogue, ?StudyProgramSource $registry, ?StudyProgramSource $admission, array $languages): array
+    {
+        $counts = ['new' => 0, 'restored' => 0, 'split' => 0];
+        if ($splits === []) {
+            return $counts;
+        }
+
+        $targets = StudyProgram::withTrashed()->whereIn('state_code', array_unique(array_merge(...array_column($splits, 'state_codes'))))
+            ->get()->keyBy('state_code');
+        foreach ($splits as $key => $split) {
+            $source = $catalogue->programs->get(substr($key, strlen('split:')));
+            $ids = [];
+            $notes = [];
+            foreach ($split['state_codes'] as $code) {
+                $target = $targets->get($code);
+                if ($target === null || $target->trashed()) {
+                    $item = BuildStudyProgramChanges::item(
+                        $comparison->official[$code], $target === null ? [] : [$target], $registry, $admission, $catalogue,
+                        restores: $target !== null,
+                    );
+                    $target ??= new StudyProgram;
+                    self::createOrRestore($target, $item, $catalogue, $registry, $languages[$code] ?? null, $source->tenant_id);
+                    $counts[$item->restores ? 'restored' : 'new']++;
+                    $targets->put($code, $target);
+                }
+                $ids[] = $target->id;
+                array_push($notes, ...($split['specialisations'][$code] ?? []));
+            }
+
+            SplitStudyProgram::execute($source, $ids, $split['degrees'], $notes === [] ? null : implode(', ', array_unique($notes)));
+            $counts['split']++;
+        }
+
+        return $counts;
+    }
+
+    /**
+     * @param  list<string>|null  $languages
+     */
+    private static function createOrRestore(StudyProgram $target, StudyProgramChange $item, StudyProgramCatalogue $catalogue, ?StudyProgramSource $registry, ?array $languages, ?int $tenantId): void
+    {
+        if ($item->restores) {
+            $target->restore();
+        } elseif ($tenantId !== null) {
+            $target->tenant_id = $tenantId;
+        }
+
+        self::update($target, $item, $catalogue, $languages, ! $item->restores || isset($registry->programs[$item->official->stateCode]), creating: ! $item->restores);
+    }
+
+    /**
      * @param  list<string>  $ids
-     * @param  list<'lt'|'en'>|null  $languages
+     * @param  list<string>|null  $languages
      */
     private static function applyLink(OfficialStudyProgram $official, array $ids, ?StudyProgramSource $registry, ?StudyProgramSource $admission, StudyProgramCatalogue $catalogue, ?array $languages, bool $skipped): int
     {
@@ -124,25 +180,43 @@ final class ApplyStudyProgramChanges
         return count($rows) - 1;
     }
 
-    /** @param array<string, StudyProgramChange> $items @param list<string> $skipped @return array<string, StudyProgramChange> */
+    /**
+     * @param  array<string, StudyProgramChange>  $items
+     * @param  list<string>  $skipped
+     * @return array<string, StudyProgramChange>
+     */
     private static function withoutSkipped(array $items, array $skipped): array
     {
         return array_diff_key($items, array_fill_keys($skipped, true));
     }
 
     /**
-     * @param  array<string, array{action: 'link'|'retire'|'leave', state_code?: ?string}>  $decisions
-     * @return array{array<string, list<string>>, list<string>}
+     * @param  array<string, array{action: 'link'|'retire'|'leave'|'split', state_code?: ?string, state_codes?: list<string>, degrees?: list<string>}>  $decisions
+     * @return array{array<string, list<string>>, list<string>, array<string, array{state_codes: list<string>, degrees: list<string>, specialisations: array<string, list<string>>}>}
      */
     private static function resolveDecisions(StudyProgramComparison $comparison, array $decisions): array
     {
         $links = [];
         $retire = [];
+        $splits = [];
         foreach ($decisions as $id => $decision) {
             if (! isset($comparison->undecided[$id])) {
                 throw ValidationException::withMessages(['decisions' => __('study_program_import.invalid_decision')]);
             }
 
+            if ($decision['action'] === 'split') {
+                $codes = $decision['state_codes'] ?? [];
+                $degrees = $decision['degrees'] ?? [];
+                if (($codes === [] && $degrees === []) || count($codes) > 20
+                    || array_any($codes, fn (string $code): bool => ! isset($comparison->official[$code]) || $comparison->official[$code]->deregisteredOn !== null)
+                    || array_diff($degrees, array_diff(DegreeEnum::values(), [DegreeEnum::OTHER->value])) !== []) {
+                    throw ValidationException::withMessages(['decisions' => __('study_program_import.invalid_split')]);
+                }
+                $splits['split:'.$id] = [
+                    'state_codes' => $codes, 'degrees' => $degrees,
+                    'specialisations' => $comparison->parts[$id]['specialisations'] ?? [],
+                ];
+            }
             if ($decision['action'] === 'retire') {
                 $retire[] = $id;
             }
@@ -156,19 +230,19 @@ final class ApplyStudyProgramChanges
             }
         }
 
-        return [$links, $retire];
+        return [$links, $retire, $splits];
     }
 
     /**
      * @param  array<string, list<string>>  $manualLinks
-     * @param  array<string, list<'lt'|'en'>>  $languages
+     * @param  array<string, list<string>>  $languages
      */
     private static function validateLanguages(StudyProgramComparison $comparison, array $manualLinks, array $languages): void
     {
         $items = $comparison->new + $comparison->linked + $comparison->changed + $manualLinks;
         foreach ($languages as $code => $values) {
             if (! isset($items[$code]) || ($comparison->official[$code]->languageNote ?? null) === null || $values === []
-                || array_diff($values, ['lt', 'en']) !== []) {
+                || array_diff($values, StudyLanguage::values()) !== []) {
                 throw ValidationException::withMessages(['languages' => __('study_program_import.invalid_languages')]);
             }
         }
@@ -195,7 +269,7 @@ final class ApplyStudyProgramChanges
         return $notes;
     }
 
-    /** @param list<'lt'|'en'>|null $languages */
+    /** @param list<string>|null $languages */
     private static function update(StudyProgram $target, StudyProgramChange $item, StudyProgramCatalogue $catalogue, ?array $languages, bool $rename, bool $creating = false): void
     {
         $official = $item->official;

@@ -15,28 +15,29 @@ final class StudyProgramImportPresenter
      * @return array{preview: array{
      *     fingerprint: string,
      *     sources: array{registry: array{count: int, latest_change: string|null}|null, admission: array{count: int, unmatched: list<string>}|null},
-     *     undecided: list<array{id: string, name: string, degree: string, tenant: string|null, terms_count: int, current_terms_count: int, candidates: list<string>}>,
+     *     undecided: list<array{id: string, name: string, degree: string, tenant: string|null, terms_count: int, current_terms_count: int, candidates: list<string>, parts: array{state_codes: list<string>, degrees: list<string>, unrecognised: list<string>}}>,
+     *     combined: list<array{key: string, id: string, name: string, tenant: string|null, terms_count: int, current_terms_count: int, state_codes: list<string>, degrees: list<string>}>,
      *     new: list<array{
      *         key: string, state_code: string, name: string, name_en: string|null, degree: string|null, tenant: string|null,
-     *         languages: list<'lt'|'en'>|null, language_note: string|null, restores: bool, deregistered_on: string|null,
+     *         languages: list<string>|null, language_note: string|null, restores: bool, deregistered_on: string|null,
      *         changes: list<array{field: 'state_code'|'name_lt'|'name_en'|'degree'|'tenant'|'languages'|'offered', from: string|null, to: string|null}>,
      *         programs: list<array{id: string, name: string, degree: string, tenant: string|null, terms_count: int, kept: bool}>
      *     }>,
      *     changed: list<array{
      *         key: string, state_code: string, name: string, name_en: string|null, degree: string|null, tenant: string|null,
-     *         languages: list<'lt'|'en'>|null, language_note: string|null, restores: bool, deregistered_on: string|null,
+     *         languages: list<string>|null, language_note: string|null, restores: bool, deregistered_on: string|null,
      *         changes: list<array{field: 'state_code'|'name_lt'|'name_en'|'degree'|'tenant'|'languages'|'offered', from: string|null, to: string|null}>,
      *         programs: list<array{id: string, name: string, degree: string, tenant: string|null, terms_count: int, kept: bool}>
      *     }>,
      *     linked: list<array{
      *         key: string, state_code: string, name: string, name_en: string|null, degree: string|null, tenant: string|null,
-     *         languages: list<'lt'|'en'>|null, language_note: string|null, restores: bool, deregistered_on: string|null,
+     *         languages: list<string>|null, language_note: string|null, restores: bool, deregistered_on: string|null,
      *         changes: list<array{field: 'state_code'|'name_lt'|'name_en'|'degree'|'tenant'|'languages'|'offered', from: string|null, to: string|null}>,
      *         programs: list<array{id: string, name: string, degree: string, tenant: string|null, terms_count: int, kept: bool}>
      *     }>,
      *     deregistered: list<array{
      *         key: string, state_code: string, name: string, name_en: string|null, degree: string|null, tenant: string|null,
-     *         languages: list<'lt'|'en'>|null, language_note: string|null, restores: bool, deregistered_on: string|null,
+     *         languages: list<string>|null, language_note: string|null, restores: bool, deregistered_on: string|null,
      *         changes: list<array{field: 'state_code'|'name_lt'|'name_en'|'degree'|'tenant'|'languages'|'offered', from: string|null, to: string|null}>,
      *         programs: list<array{id: string, name: string, degree: string, tenant: string|null, terms_count: int, kept: bool}>
      *     }>,
@@ -65,11 +66,32 @@ final class StudyProgramImportPresenter
                 'terms_count' => (int) $program->terms_count,
                 'current_terms_count' => (int) $program->current_terms_count,
                 'candidates' => $candidates,
+                'parts' => [
+                    'state_codes' => $comparison->parts[$id]['state_codes'] ?? [],
+                    'degrees' => $comparison->parts[$id]['degrees'] ?? [],
+                    'unrecognised' => $comparison->parts[$id]['unrecognised'] ?? [],
+                ],
             ];
         }
 
         // Whoever is reviewing decides first what affects people in office now.
         usort($undecided, fn (array $a, array $b): int => [$b['current_terms_count'], $b['terms_count'], $a['name']] <=> [$a['current_terms_count'], $a['terms_count'], $b['name']]);
+
+        $combined = [];
+        foreach ($comparison->combined as $key => $parts) {
+            $id = substr($key, strlen('split:'));
+            $program = $catalogue->programs->get($id);
+            $combined[] = [
+                'key' => $key,
+                'id' => $id,
+                'name' => (string) $program->name,
+                'tenant' => self::tenant($catalogue, $program),
+                'terms_count' => (int) $program->terms_count,
+                'current_terms_count' => (int) $program->current_terms_count,
+                'state_codes' => $parts['state_codes'],
+                'degrees' => $parts['degrees'],
+            ];
+        }
 
         $notListed = [];
         foreach ($comparison->notListed as $id) {
@@ -107,6 +129,7 @@ final class StudyProgramImportPresenter
                 'admission' => $admission === null ? null : ['count' => count($admission->programs), 'unmatched' => $admission->unmatched],
             ],
             'undecided' => $undecided,
+            'combined' => $combined,
             'new' => self::items($comparison->new, $catalogue),
             'changed' => self::items($comparison->changed, $catalogue),
             'linked' => self::items($comparison->linked, $catalogue),
@@ -120,7 +143,7 @@ final class StudyProgramImportPresenter
 
     /**
      * @param  array<string, StudyProgramChange>  $items
-     * @return list<array{key: string, state_code: string, name: string, name_en: string|null, degree: string|null, tenant: string|null, languages: list<'lt'|'en'>|null, language_note: string|null, restores: bool, deregistered_on: string|null, changes: list<array{field: 'state_code'|'name_lt'|'name_en'|'degree'|'tenant'|'languages'|'offered', from: string|null, to: string|null}>, programs: list<array{id: string, name: string, degree: string, tenant: string|null, terms_count: int, kept: bool}>}>
+     * @return list<array{key: string, state_code: string, name: string, name_en: string|null, degree: string|null, tenant: string|null, languages: list<string>|null, language_note: string|null, restores: bool, deregistered_on: string|null, changes: list<array{field: 'state_code'|'name_lt'|'name_en'|'degree'|'tenant'|'languages'|'offered', from: string|null, to: string|null}>, programs: list<array{id: string, name: string, degree: string, tenant: string|null, terms_count: int, kept: bool}>}>
      */
     private static function items(array $items, StudyProgramCatalogue $catalogue): array
     {

@@ -2,13 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\DegreeEnum;
 use App\Enums\StudyLanguage;
 use App\Http\Requests\Concerns\HasImageValidation;
 use App\Http\Requests\Concerns\ValidatesQuotaTenant;
 use App\Models\Pivots\Dutiable;
-use App\Rules\SoftDeleteRules;
 use Carbon\Carbon;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -50,6 +51,11 @@ class UpdateDutiableRequest extends FormRequest
         $datesChanged = ($this->input('start_date') ?? $storedStart) !== $storedStart
             || ($this->has('end_date') && $this->input('end_date') !== $storedEnd);
 
+        // A term keeps a programme that was binned after it was assigned.
+        $heldProgramIds = $term?->studyPrograms->modelKeys() ?? [];
+        $studyProgramExists = Rule::exists('study_programs', 'id')->where(fn (Builder $query) => $query
+            ->where(fn (Builder $query) => $query->whereNull('deleted_at')->orWhereIn('id', $heldProgramIds)));
+
         return [
             'start_date' => ['nullable', 'date', Rule::when($datesChanged && $this->missing('end_date') && $storedEnd !== null, 'before_or_equal:'.$storedEnd)],
             'end_date' => ['nullable', 'date', Rule::when($datesChanged && $start !== null, 'after_or_equal:'.$start)],
@@ -57,8 +63,11 @@ class UpdateDutiableRequest extends FormRequest
             'description.lt' => 'nullable|string',
             'description.en' => 'nullable|string',
             'languages' => ['nullable', 'array', 'list'],
-            'languages.*' => ['required', 'distinct', Rule::enum(StudyLanguage::class)],
-            'study_program_id' => ['nullable', 'ulid', SoftDeleteRules::existsLive('study_programs')],
+            'languages.*' => ['required', 'distinct', Rule::enum(StudyLanguage::class)->only(StudyLanguage::mentoring())],
+            'study_program_ids' => ['nullable', 'array', 'list', 'max:20'],
+            'study_program_ids.*' => ['required', 'ulid', 'distinct:ignore_case', $studyProgramExists],
+            'study_degrees' => ['nullable', 'array', 'list'],
+            'study_degrees.*' => ['required', 'distinct', Rule::enum(DegreeEnum::class)->except(DegreeEnum::OTHER)],
             'study_program_note' => 'nullable|array',
             'study_program_note.lt' => 'nullable|string|max:100',
             'study_program_note.en' => 'nullable|string|max:100',

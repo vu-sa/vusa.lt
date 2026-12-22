@@ -1,32 +1,35 @@
 <template>
   <article
     data-slot="public-contact-card"
-    class="group relative flex min-w-0 flex-col bg-white/40 p-5 sm:p-6 transition-colors hover:bg-black/[0.03] dark:bg-black/40 dark:hover:bg-black/55"
+    :class="[
+      'group relative flex min-w-0 bg-white/40 transition-colors hover:bg-black/[0.03] dark:bg-black/40 dark:hover:bg-black/55',
+      compact ? 'gap-4 p-4' : 'flex-col p-5 sm:p-6',
+    ]"
   >
     <!-- Photo section (no avatars, no initials overlay) -->
-    <div v-if="photo.url" class="relative aspect-[4/3] w-full overflow-hidden bg-secondary">
+    <div v-if="photo.url" :class="['relative overflow-hidden bg-secondary', photoFrameClass]">
       <MediaImage
         :image="photo.media"
-        sizes="(min-width: 1280px) 357px, (min-width: 1024px) calc((100vw - 208px) / 3), (min-width: 640px) calc((100vw - 144px) / 2), calc(100vw - 80px)"
+        :sizes="compact ? '80px' : '(min-width: 1280px) 357px, (min-width: 1024px) calc((100vw - 208px) / 3), (min-width: 640px) calc((100vw - 144px) / 2), calc(100vw - 80px)'"
         :src="photo.url"
         :focal-point="photo.focal"
         :alt="contact?.name"
         class="size-full object-cover transition-transform duration-400 group-hover:scale-103" />
     </div>
-    <div v-else class="relative flex aspect-[4/3] w-full items-center justify-center bg-secondary/60 text-muted-foreground/40">
-      <IFluentPerson24Regular class="size-12" />
+    <div v-else :class="['relative flex items-center justify-center bg-secondary/60 text-muted-foreground/40', photoFrameClass]">
+      <IFluentPerson24Regular :class="compact ? 'size-8' : 'size-12'" />
     </div>
 
     <!-- Content section -->
-    <div class="mt-5 flex flex-1 flex-col justify-between">
+    <div :class="['flex min-w-0 flex-1 flex-col justify-between', !compact && 'mt-5']">
       <div>
         <!-- Name -->
-        <h3 class="text-base sm:text-lg font-bold leading-tight text-foreground">
+        <component :is="compact ? 'h4' : 'h3'" :class="['text-base font-bold leading-tight text-foreground', !compact && 'sm:text-lg']">
           {{ contact.name }}
           <span v-if="contact.show_pronouns" class="text-xs font-normal text-muted-foreground">
             ({{ contact.pronouns }})
           </span>
-        </h3>
+        </component>
 
         <div v-if="duties" class="mt-1.5 space-y-1">
           <p
@@ -40,10 +43,10 @@
                 · {{ duty.contact_tenant }}
               </span>
               <span v-if="showAdditionalInfo(duty)" class="text-muted-foreground/70">
-                {{ showAdditionalInfo(duty) }}
+                {{ ` ${showAdditionalInfo(duty)}` }}
               </span>
               <span
-                v-if="duty.languages?.includes('en')"
+                v-if="duty.languages?.some(language => language !== 'lt')"
                 data-testid="contact-duty-languages"
                 class="ml-1 inline-block border border-border px-1 text-[0.6875rem] font-bold uppercase leading-4 text-foreground"
               >
@@ -60,7 +63,7 @@
       </div>
 
       <!-- Main email in a separate line, below a separator, in brand color + action buttons -->
-      <div v-if="primaryEmail || contact.phone || contact.facebook_url" class="mt-5 border-t border-border pt-4 pb-1">
+      <div v-if="primaryEmail || contact.phone || contact.facebook_url" :class="compact ? 'mt-3' : 'mt-5 border-t border-border pt-4 pb-1'">
         <div class="flex items-center justify-between gap-2">
           <div v-if="primaryEmail" class="flex min-w-0 items-center gap-1.5">
             <a
@@ -136,15 +139,17 @@
 
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import type { ContactDuty } from '@/Types/contacts';
+import type { ContactDuty, CuratorSection } from '@/Types/contacts';
 import type { ImageData } from '@/Types/media';
 import MediaImage from '@/Components/Brand/MediaImage.vue';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { changeDutyNameEndings, type DutyPronouns } from '@/Utils/String';
 import { studyLanguagesLabel } from '@/Utils/studyLanguages';
+import { wholeLevelLabel } from '@/Utils/studyLevels';
 import { stripHtml } from '@/Utils/html';
 import { safeHref } from '@/Utils/safeHref';
 
@@ -158,7 +163,13 @@ const props = defineProps<{
   contact: App.Entities.User & { duty_pronouns?: DutyPronouns; profile_photo_media?: ImageData | null };
   /** `contact_tenant` is set for tenant-ordered duties, `languages` for curators only. */
   duties: ContactDuty[];
+  /** A small row for a section with few people. */
+  compact?: boolean;
+  /** The section the card stands in; its heading already names this programme or level. */
+  section?: CuratorSection;
 }>();
+
+const photoFrameClass = computed(() => (props.compact ? 'size-20 shrink-0' : 'aspect-[4/3] w-full'));
 
 const actionButtonClass = [
   'inline-flex size-9 items-center justify-center border border-border',
@@ -208,7 +219,17 @@ const primaryEmail = computed(() => shownContactEmail.value[0] ?? null);
 // The note qualifies the programme rather than replacing it — several curators share one
 // programme and are told apart only by their group.
 const showAdditionalInfo = (duty: ContactDuty) => {
-  const parts = [duty.pivot?.study_program?.name, duty.pivot?.study_program_note].filter(Boolean);
+  const { section } = props;
+  const scope = [
+    ...(duty.pivot?.study_degrees ?? [])
+      .filter(degree => section?.key !== `level:${degree}`)
+      .map(wholeLevelLabel),
+    ...(duty.pivot?.study_programs ?? [])
+      .filter(program => section?.key !== `program:${program.id}`)
+      .map(program => program.name),
+  ];
+  const programs = scope.join(', ');
+  const parts = [section && programs ? $t('taip pat: :programs', { programs }) : programs, duty.pivot?.study_program_note].filter(Boolean);
 
   return parts.length > 0 ? `(${parts.join(', ')})` : null;
 };

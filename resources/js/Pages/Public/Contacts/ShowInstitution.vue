@@ -157,6 +157,33 @@
           :student-rep-form-info
         />
 
+        <div v-else-if="shownSections.length > 0" data-testid="curator-sections">
+          <section
+            v-for="section in shownSections"
+            :key="section.key"
+            class="grid gap-x-10 gap-y-4 border-t border-border py-6 lg:grid-cols-[16rem_minmax(0,1fr)]"
+          >
+            <div>
+              <h3 class="text-lg font-bold leading-tight text-foreground">
+                {{ sectionTitle(section) }}
+              </h3>
+              <p v-if="section.kind === 'program' && studyLevelLabel(section.degree)" class="mt-1 text-sm text-muted-foreground">
+                {{ studyLevelLabel(section.degree) }}
+              </p>
+            </div>
+            <div class="grid content-start gap-3 sm:grid-cols-2">
+              <ContactCard
+                v-for="person in section.people"
+                :key="person.contact.id"
+                :contact="person.contact"
+                :duties="(person.contact.duties ?? []) as ContactDuty[]"
+                :section
+                compact
+              />
+            </div>
+          </section>
+        </div>
+
         <div v-else :class="contactGridClass">
           <ContactCard
             v-for="contact in shownContacts"
@@ -300,8 +327,10 @@ import { useContactLanguageFilter, type ContactLanguage } from '@/Components/Pub
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import { RuledGrid, type RuledGridColumns } from '@/Components/Brand';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
-import type { ContactDuty } from '@/Types/contacts';
+import type { ContactDuty, CuratorSection } from '@/Types/contacts';
 import { safeHref } from '@/Utils/safeHref';
+import { MENTORING_LANGUAGES, type MentoringLanguage } from '@/Utils/studyLanguages';
+import { studyLevelLabel, wholeLevelLabel } from '@/Utils/studyLevels';
 
 import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
 import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
@@ -358,17 +387,44 @@ const props = defineProps<{
   activeDutyTypeTab?: string;
   /** The board whose people are listed, on the Valdyba tab only. */
   board?: { name: string; url: string } | null;
+  /** Curators by study programme, once most of them have one; a person repeats under each of theirs. */
+  curatorSections?: CuratorSection[] | null;
 }>();
 
-const { visible: showLanguageFilter, language: contactLanguage, filtered: shownContacts } = useContactLanguageFilter(
+const { visible: showLanguageFilter, language: contactLanguage, filtered: shownContacts, sections } = useContactLanguageFilter(
   () => props.contacts,
-  { enabled: () => props.activeDutyTypeTab === 'kuratoriai', locale: () => $page.props.app.locale },
+  { enabled: () => props.activeDutyTypeTab === 'kuratoriai', locale: () => $page.props.app.locale, sections: () => props.curatorSections },
 );
+
+const shownSections = computed(() => {
+  const contacts = new Map(props.contacts.map(contact => [contact.id, contact]));
+
+  return sections.value.map(section => ({
+    ...section,
+    people: section.people.flatMap((person) => {
+      const contact = contacts.get(person.contact_id);
+
+      return contact ? [{ ...person, contact }] : [];
+    }),
+  }));
+});
+
+const sectionTitle = (section: CuratorSection): string => {
+  if (section.kind === 'level') return wholeLevelLabel(section.degree ?? '');
+
+  return section.kind === 'program' ? section.name ?? '' : $t('Kiti kuratoriai');
+};
+
+const languageLabel = (language: MentoringLanguage): string => {
+  switch (language) {
+    case 'lt': return $t('Lietuvių kalba');
+    case 'en': return $t('Anglų kalba');
+  }
+};
 
 const languageOptions = computed<Array<{ value: ContactLanguage; label: string }>>(() => [
   { value: 'all', label: $t('Visi') },
-  { value: 'lt', label: $t('Lietuvių kalba') },
-  { value: 'en', label: $t('Anglų kalba') },
+  ...MENTORING_LANGUAGES.map(value => ({ value, label: languageLabel(value) })),
 ]);
 
 // Set breadcrumbs

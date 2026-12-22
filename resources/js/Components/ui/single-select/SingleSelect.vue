@@ -52,12 +52,13 @@
         <!-- Virtualized rendering for large lists -->
         <template v-if="shouldVirtualize">
           <ComboboxVirtualizer
-            v-slot="{ option }"
+            v-slot="{ option, virtualizer }"
             :options="filteredOptions"
             :estimate-size
             :text-content="(opt: T) => getItemLabel(opt)"
           >
             <ComboboxItem
+              :ref="measureRow(virtualizer)"
               :value="option"
               :disabled="(option as any).disabled"
               :class="['w-full', props.itemClass]"
@@ -104,6 +105,7 @@ import {
   ComboboxList,
   ComboboxTrigger,
   ComboboxViewport,
+  measureRow,
 } from '@/Components/ui/combobox';
 
 const singleSelectTriggerVariants = cva(
@@ -148,7 +150,7 @@ const props = withDefaults(defineProps<{
   disabled?: boolean;
   /** Threshold for enabling virtualization (default: 50) */
   virtualizationThreshold?: number;
-  /** Estimated size of each item for virtualization (default: 40) */
+  /** Height assumed until a row is measured (default: 40) */
   estimateSize?: number;
   /** Additional classes for the dropdown content */
   contentClass?: string;

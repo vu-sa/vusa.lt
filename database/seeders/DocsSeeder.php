@@ -575,7 +575,6 @@ class DocsSeeder extends Seeder
             Dutiable::factory()->create([
                 'duty_id' => $duty->id,
                 'dutiable_id' => $people[$name]->id,
-                'study_program_id' => null,
                 'additional_email' => null,
                 'additional_photo' => null,
                 'additional_photo_focal_point' => null,

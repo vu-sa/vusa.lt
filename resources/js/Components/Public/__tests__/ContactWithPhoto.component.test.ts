@@ -50,6 +50,17 @@ const mountCard = (contact: any, duties: any[], options: Record<string, unknown>
 describe('ContactWithPhoto', () => {
   let wrapper: ReturnType<typeof mount>;
 
+  it('lists every programme, and in a section only the ones its heading does not name', () => {
+    const duty = makeDuty({ pivot: { study_programs: [{ id: 'a', name: 'Medicina' }, { id: 'b', name: 'Slauga' }], study_degrees: [], study_program_note: '1 grupė' } });
+    expect(mountCard(makeContact(), [duty]).text()).toContain('(Medicina, Slauga, 1 grupė)');
+
+    const section = { key: 'program:a', kind: 'program', name: 'Medicina', degree: 'BA', people: [] };
+    const text = mountCard(makeContact(), [duty], { section, compact: true }).text();
+    expect(text).toContain('taip pat');
+    expect(text).toContain('1 grupė');
+    expect(text).not.toContain('Medicina');
+  });
+
   it('uses the holder’s pronouns for duty and email labels without animation', () => {
     wrapper = mount(ContactCard, {
       props: {

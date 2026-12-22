@@ -56,10 +56,12 @@ Programai nurodoma, kuria kalba ji dėstoma.
 
 </ChangelogNote>
 
-Programa gali būti dėstoma **lietuvių**, **anglų** arba **lietuvių ir anglų** kalbomis. Pagal tai viešuose
-kontaktuose nustatoma, kuria kalba kuruoja šios programos kuratoriai. Kol kalba nenurodyta, laikoma, kad
-programa dėstoma lietuviškai. Jei kuratorius kuruoja kita kalba, ji nurodoma
-[jo pareigose](/organizacija/pareigybes#kuravimo-kalba).
+Programa gali būti dėstoma **lietuvių**, **anglų**, **kita kalba** arba keliomis iš jų. **Kita kalba** tinka
+visoms likusioms, pvz., lenkų.
+
+Pagal lietuvių ir anglų kalbas viešuose kontaktuose nustatoma, kuria kalba kuruoja šios programos kuratoriai.
+Jei nenurodyta nė viena iš jų, laikoma, kad kuruojama lietuviškai. Kitokia kuravimo kalba nurodoma kuratoriaus
+[pareigose](/organizacija/pareigybes#kuravimo-kalba).
 
 ### Apsauga nuo trynimo {#apsauga}
 
@@ -105,13 +107,14 @@ Sąrašą užtenka atnaujinti kartą per metus, pasibaigus priėmimui. Naudojami
 2. Atsisiųsk ir įkelk abu šaltinius; patikrintų failų nuorodos yra puslapyje. Jei jau paskelbti naujesni, juos rasi ten pat nurodytuose vu.lt puslapiuose. Registro failas kartais atsidaro tik po kelių minučių.
 3. Spausk **Palyginti**. Kol nepatvirtinsi, niekas nepasikeis.
 4. Skiltyje **Reikia tavo sprendimo** nurodyk, kuri tai oficiali programa, arba pasirink jos nebesiūlyti ar palikti kaip yra. Ko nenuspręsi, tas nepasikeis.
-5. Peržiūrėk kitas skiltis ir nuimk varnelę nuo pakeitimų, kurių nereikia.
-6. Skiltyje **Nepavyko susieti su registru** rodomos VU programos, kurių kodo registre nėra arba jis neaiškus. Jei kurios trūksta, [sukurk ją ranka](#kurimas).
-7. Jei prie naujos programos sąraše nenurodytas padalinys, pasirink jį. Kitaip programa nebus pridėta.
-8. Spausk **Atnaujinti sąrašą** ir patvirtink.
+5. Jei viename įraše buvo kelios programos, pvz., *Medicina/Slauga*, arba visa pakopa, pvz., *Magistrantai*, jis rodomas skiltyje **Sudėtinės programos** ir bus išskaidytas. Jei atpažintos ne visos dalys, sprendime pasirink **Tai kelios programos arba visa pakopa** ir papildyk sąrašą.
+6. Peržiūrėk kitas skiltis ir nuimk varnelę nuo pakeitimų, kurių nereikia.
+7. Skiltyje **Nepavyko susieti su registru** rodomos VU programos, kurių kodo registre nėra arba jis neaiškus. Jei kurios trūksta, [sukurk ją ranka](#kurimas).
+8. Jei prie naujos programos sąraše nenurodytas padalinys, pasirink jį. Kitaip programa nebus pridėta.
+9. Spausk **Atnaujinti sąrašą** ir patvirtink.
 
 Atnaujinant nieko neištrinama visam laikui. Tos pačios programos įrašai [sujungiami](#sujungimas), o jų narių
-pareigos perkeliamos. Programos, kurių nėra įkeltuose sąrašuose, lieka nepakeistos, nes jose dar gali būti studentų.
+pareigos perkeliamos. Išskaidžius sudėtinį įrašą, narių pareigoms priskiriama kiekviena jo programa ar pakopa. Programos, kurių nėra įkeltuose sąrašuose, lieka nepakeistos, nes jose dar gali būti studentų.
 Medicinos rezidentūros programos neįtraukiamos, o doktorantūros programų šiuose šaltiniuose nėra.
 
 ### Naujos programos kūrimas {#kurimas}
@@ -143,9 +146,15 @@ senoji programa buvo pervadinta:
    - Prijungiamos programos perkeliamos į šiukšlinę.
    - Narių veiklos istorija neprarandama.
 
+### Kur programa naudojama {#kur-naudojama}
+
+Programos redagavimo puslapio skiltyje **Kur naudojama** matyti, kam ir kokiose pareigose ji priskirta, įskaitant
+buvusias. Paspaudus pareigybę, atsidaro jos puslapis, kur programą galima pakeisti. Jei dalies pareigų negali
+peržiūrėti, rodomas tik jų skaičius.
+
 ### Šiukšlinė ir galutinis trynimas {#trynimas}
 
-- Nenaudojamą programą, kuri neturi priskirtų narių, galima ištrinti formos apačioje paspaudus **Ištrinti** (perkeliama į šiukšlinę).
+- Nenaudojamą programą, kuri neturi priskirtų narių, galima ištrinti formos apačioje paspaudus **Ištrinti** (perkeliama į šiukšlinę). Kol programa priskirta, mygtukas nerodomas.
 - Ištrintą programą galima bet kada **atkurti** šiukšlinės rodinyje.
 - **Galutinis trynimas visam laikui yra blokuojamas**, jei programa turi narystės istoriją.
 

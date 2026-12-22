@@ -139,7 +139,7 @@ return [
 
     'study_program' => [
         'merged' => 'Studijų programos sėkmingai sujungtos.',
-        'in_use' => 'Negalima ištrinti studijų programos. Ji priskirta :count pareigybės laikotarpiui (-iams).',
+        'in_use' => 'Negalima ištrinti studijų programos. Ji priskirta :count pareigybės laikotarpiui (-iams). Kam ji priskirta, matysi programos redagavimo puslapyje.',
     ],
 
     'task' => [

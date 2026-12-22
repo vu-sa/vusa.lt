@@ -98,17 +98,20 @@ describe('merging assignments', function (): void {
     test('collapses overlapping assignments for the same person into one, backfilling missing fields', function (): void {
         $person = User::factory()->create();
 
+        $existingProgram = StudyProgram::factory()->for($this->tenant)->create();
         Dutiable::factory()->forDuty($this->target)->forUser($person)->create([
             'start_date' => '2024-01-01',
             'end_date' => null, // still current
-            'study_program_id' => null,
+            'study_program_ids' => [$existingProgram->id],
+            'study_degrees' => ['BA'],
         ]);
 
         $studyProgram = StudyProgram::factory()->for($this->tenant)->create();
         Dutiable::factory()->forDuty($this->source)->forUser($person)->create([
             'start_date' => '2024-06-01',
             'end_date' => '2024-12-01',
-            'study_program_id' => $studyProgram->id,
+            'study_program_ids' => [$studyProgram->id, $existingProgram->id],
+            'study_degrees' => ['MA'],
         ]);
 
         asUser($this->admin)->post(route('duties.mergeDuties'), [
@@ -124,8 +127,8 @@ describe('merging assignments', function (): void {
             // The target's row was open-ended, which already covers everything after it started —
             // that stays true regardless of what the (now redundant) source row's end date was.
             ->and($survivor->end_date)->toBeNull()
-            // The target's row had no study program; the source's is backfilled onto the survivor.
-            ->and($survivor->study_program_id)->toBe($studyProgram->id);
+            ->and($survivor->studyPrograms->modelKeys())->toBe([$existingProgram->id, $studyProgram->id])
+            ->and($survivor->studyDegreeValues())->toBe(['BA', 'MA']);
     });
 
     test('does not collapse two genuinely separate stints for the same person', function (): void {

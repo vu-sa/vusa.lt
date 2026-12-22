@@ -16,6 +16,22 @@
       </ul>
     </ImportGroup>
 
+    <ImportGroup name="combined" :title="$t('Sudėtinės programos')" :hint="$t('Viename įraše buvo kelios programos arba visa pakopa. Narių pareigoms bus priskirta kiekviena atskirai.')" :count="preview.combined.length">
+      <ul class="divide-y divide-border">
+        <li v-for="item in preview.combined" :key="item.key" class="flex items-start gap-3 py-3" :class="!state.isSplit(item) && 'opacity-60'" data-testid="import-combined">
+          <Checkbox :id="`apply-${item.key}`" class="mt-1" :model-value="state.isSplit(item)" :aria-label="$t('Taikyti: :name', { name: item.name })" @update:model-value="value => state.toggle(item, value === true)" />
+          <div class="min-w-0 flex-1 space-y-1">
+            <label :for="`apply-${item.key}`" class="block cursor-pointer text-sm font-medium break-words">{{ item.name }}</label>
+            <ul class="space-y-0.5 text-sm">
+              <li v-for="part in combinedParts(item)" :key="part" class="break-words">
+                <span class="text-muted-foreground" aria-hidden="true">→</span> {{ part }}
+              </li>
+            </ul>
+          </div>
+        </li>
+      </ul>
+    </ImportGroup>
+
     <ImportGroup v-for="group in groups" :key="group.name" :name="group.name" :title="group.title" :hint="group.hint" :count="group.items.length" :start-open="group.items.some(asksSomething)">
       <ul class="divide-y divide-border">
         <ImportItemRow
@@ -59,12 +75,14 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
+import { Checkbox } from '@/Components/ui/checkbox';
 import { getDegreeOptions } from '@/Utils/Degrees';
+import { wholeLevelLabel } from '@/Utils/studyLevels';
 
 import ImportGroup from './ImportGroup.vue';
 import ImportItemRow from './ImportItemRow.vue';
 import UndecidedRow from './UndecidedRow.vue';
-import type { ImportItem, ImportPreview } from './types';
+import type { CombinedProgram, ImportItem, ImportPreview } from './types';
 import type { useImportDecisions } from './useImportDecisions';
 
 const props = defineProps<{ preview: ImportPreview; state: ReturnType<typeof useImportDecisions> }>();
@@ -89,6 +107,11 @@ const officialOptions = computed(() => {
     label: [program.name, degrees.find(option => option.value === program.degree)?.label, program.tenant, program.state_code].filter(Boolean).join(' · '),
   }));
 });
+
+const combinedParts = (item: CombinedProgram): string[] => [
+  ...item.state_codes.map(code => officialOptions.value.find(option => option.state_code === code)?.label ?? code),
+  ...item.degrees.map(wholeLevelLabel),
+];
 
 const tenantOptions = computed(() => [
   { value: '', label: $t('Pasirink padalinį') },

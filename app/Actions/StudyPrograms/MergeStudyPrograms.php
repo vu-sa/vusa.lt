@@ -29,32 +29,52 @@ final class MergeStudyPrograms
             $target->update(['state_code' => $codes->first()]);
         }
 
-        $targetLanguages = (new Dutiable)->setRelation('study_program', $target)->effectiveLanguages();
+        $sourceIds = $sources->pluck('id')->all();
+        $affected = DB::table('dutiable_study_program')
+            ->whereIn('study_program_id', [...$sourceIds, ...array_keys($notes)])->select('dutiable_id');
 
-        foreach ($notes as $id => $note) {
-            $emptyNotes = DB::table('dutiables')->where('study_program_id', $id)->orderBy('id')->lockForUpdate()
-                ->get(['id', 'study_program_note'])
-                ->filter(fn ($term) => ! array_filter((array) json_decode($term->study_program_note ?? 'null', true, flags: JSON_THROW_ON_ERROR), filled(...)));
+        Dutiable::query()->whereIn('id', $affected)->with('studyPrograms')->lockForUpdate()
+            ->chunkById(200, function ($terms) use ($target, $sourceIds, $notes, $preserveImplicitLanguages): void {
+                foreach ($terms as $term) {
+                    self::moveTerm($term, $target, $sourceIds, $notes, $preserveImplicitLanguages);
+                }
+            });
 
-            DB::table('dutiables')->whereIn('id', $emptyNotes->pluck('id'))->update([
-                'study_program_note' => json_encode($note, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
-                'updated_at' => DB::raw('updated_at'),
-            ]);
+        $sources->each->delete();
+    }
+
+    /**
+     * @param  list<string>  $sourceIds
+     * @param  array<string, array{lt: string, en: string}>  $notes
+     */
+    private static function moveTerm(Dutiable $term, StudyProgram $target, array $sourceIds, array $notes, bool $preserveImplicitLanguages): void
+    {
+        $updates = [];
+        if (! array_filter($term->getTranslations('study_program_note'), filled(...))) {
+            foreach ($notes as $id => $note) {
+                if ($term->studyPrograms->contains($id)) {
+                    $updates['study_program_note'] = json_encode($note, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+                    break;
+                }
+            }
         }
 
-        foreach ($sources as $source) {
-            $terms = DB::table('dutiables')->where('study_program_id', $source->id);
-            $sourceLanguages = (new Dutiable)->setRelation('study_program', $source)->effectiveLanguages();
+        $sources = $term->studyPrograms->whereIn('id', $sourceIds);
+        if ($sources->isNotEmpty()) {
+            $before = $term->effectiveLanguages();
+            $programmes = $term->studyPrograms->map(fn (StudyProgram $program): StudyProgram => $sources->contains($program->id) ? $target : $program)
+                ->unique('id')->values();
+            $term->setStudyPrograms($programmes->modelKeys());
+            $term->setRelation('studyPrograms', $programmes);
 
-            if (($preserveImplicitLanguages || $source->languages !== null) && $sourceLanguages !== $targetLanguages) {
-                (clone $terms)->whereNull('languages')->update([
-                    'languages' => json_encode($sourceLanguages, JSON_THROW_ON_ERROR),
-                    'updated_at' => DB::raw('updated_at'),
-                ]);
+            if ($term->languages === null && $before !== $term->effectiveLanguages()
+                && ($preserveImplicitLanguages || $sources->contains(fn (StudyProgram $program): bool => $program->languages !== null))) {
+                $updates['languages'] = json_encode($before, JSON_THROW_ON_ERROR);
             }
+        }
 
-            $terms->update(['study_program_id' => $target->id, 'updated_at' => DB::raw('updated_at')]);
-            $source->delete();
+        if ($updates !== []) {
+            DB::table('dutiables')->where('id', $term->id)->update([...$updates, 'updated_at' => DB::raw('updated_at')]);
         }
     }
 }

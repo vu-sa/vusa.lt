@@ -36,7 +36,7 @@ beforeEach(function (): void {
         'dutiable_type' => MorphMap::alias(User::class),
         'start_date' => today()->subDay(),
         'end_date' => null,
-        'study_program_id' => null,
+        'study_program_ids' => null,
         'additional_photo' => null,
         'additional_photo_focal_point' => null,
         'additional_email' => null,
@@ -124,30 +124,31 @@ test('updating term dates does not require an additional email', function (): vo
 });
 
 describe('study program', function (): void {
-    test('duty manager can set the study program shown on the assignment', function (): void {
-        $studyProgram = StudyProgram::factory()->forTenant($this->tenant)->create();
+    test('updates ordered programmes and degrees and distinguishes omission from clearing', function (): void {
+        $programmes = StudyProgram::factory()->forTenant($this->tenant)->count(2)->create()->modelKeys();
+        $url = route('dutiables.update', $this->dutiable);
 
-        asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), [
-            'study_program_id' => $studyProgram->id,
-        ])->assertRedirect();
+        asUser($this->dutyManager)->patch($url, [
+            'study_program_ids' => $programmes,
+            'study_degrees' => ['BA', 'MA'],
+        ])->assertSessionHasNoErrors();
+        asUser($this->dutyManager)->patch($url, ['additional_email' => 'metadata@example.com'])
+            ->assertSessionHasNoErrors();
 
-        expect($this->dutiable->refresh()->study_program_id)->toBe($studyProgram->id);
-    });
+        expect($this->dutiable->fresh()->studyPrograms->modelKeys())->toBe($programmes)
+            ->and($this->dutiable->fresh()->studyDegreeValues())->toBe(['BA', 'MA']);
 
-    test('can clear the study program by sending null', function (): void {
-        $this->dutiable->update(['study_program_id' => StudyProgram::factory()->forTenant($this->tenant)->create()->id]);
+        asUser($this->dutyManager)->patch($url, ['study_program_ids' => null, 'study_degrees' => []])
+            ->assertSessionHasNoErrors();
 
-        asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), [
-            'study_program_id' => null,
-        ])->assertRedirect();
-
-        expect($this->dutiable->refresh()->study_program_id)->toBeNull();
+        expect($this->dutiable->fresh()->studyPrograms->modelKeys())->toBe([])
+            ->and($this->dutiable->fresh()->studyDegreeValues())->toBe([]);
     });
 
     test('rejects a study program id that does not exist', function (): void {
         asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), [
-            'study_program_id' => (string) Str::ulid(),
-        ])->assertSessionHasErrors('study_program_id');
+            'study_program_ids' => [(string) Str::ulid()],
+        ])->assertSessionHasErrors('study_program_ids.0');
     });
 
     test('duty manager can note which group inside the programme the seat covers', function (): void {
@@ -170,7 +171,7 @@ describe('study program', function (): void {
         $otherTenant = Tenant::factory()->create(['type' => 'padalinys']);
         $otherTenantProgram = StudyProgram::factory()->forTenant($otherTenant)->create();
 
-        $this->dutiable->update(['study_program_id' => $otherTenantProgram->id]);
+        $this->dutiable->update(['study_program_ids' => [$otherTenantProgram->id]]);
 
         asUserWithInertia($this->dutyManager)->get(route('duties.show', $this->dutiable->duty_id))
             ->assertOk()
@@ -274,11 +275,15 @@ describe('store (Priskirti sheet)', function (): void {
         $this->newMember = makeUser($this->tenant);
     });
 
-    test('duty manager assigns a member with a translatable description', function (): void {
+    test('duty manager assigns a member with programmes, levels and a translatable description', function (): void {
+        $programmes = StudyProgram::factory()->forTenant($this->tenant)->count(2)->create()->modelKeys();
+
         asUser($this->dutyManager)->post(route('dutiables.store'), [
             'duty_id' => $this->dutyManagerDuty->id,
             'user_id' => $this->newMember->id,
             'start_date' => '2026-09-01',
+            'study_program_ids' => $programmes,
+            'study_degrees' => ['MA'],
             'additional_email' => 'seat@example.com',
             'description' => ['lt' => '<p>Pastaba</p>', 'en' => '<p>Note</p>'],
         ])->assertRedirect()->assertSessionHasNoErrors();
@@ -291,6 +296,8 @@ describe('store (Priskirti sheet)', function (): void {
         expect($created->start_date->toDateString())->toBe('2026-09-01')
             ->and($created->end_date)->toBeNull()
             ->and($created->tenant_id)->toBeNull()
+            ->and($created->studyPrograms->modelKeys())->toBe($programmes)
+            ->and($created->studyDegreeValues())->toBe(['MA'])
             ->and($created->additional_email)->toBe('seat@example.com')
             ->and($created->getTranslation('description', 'en'))->toBe('<p>Note</p>');
     });
@@ -452,13 +459,26 @@ describe('ending a term', function (): void {
 
 test('a term can be edited with its retired programme still assigned', function (): void {
     $program = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
-    $this->dutiable->update(['study_program_id' => $program->id]);
+    $this->dutiable->update(['study_program_ids' => [$program->id]]);
 
     asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), [
-        'study_program_id' => $program->id,
+        'study_program_ids' => [$program->id],
         'additional_email' => 'kontaktas@example.com',
     ])->assertSessionHasNoErrors();
 
-    expect($this->dutiable->refresh()->study_program_id)->toBe($program->id)
+    expect($this->dutiable->refresh()->studyPrograms->modelKeys())->toBe([$program->id])
         ->and($this->dutiable->additional_email)->toBe('kontaktas@example.com');
+});
+
+test('a term can be edited with its binned programme still assigned', function (): void {
+    [$held, $other] = StudyProgram::factory()->forTenant($this->tenant)->count(2)->create();
+    $this->dutiable->update(['study_program_ids' => [$held->id]]);
+    $held->delete();
+    $other->delete();
+    $url = route('dutiables.update', $this->dutiable);
+
+    asUser($this->dutyManager)->patch($url, ['study_program_ids' => [$held->id]])->assertSessionHasNoErrors();
+    asUser($this->dutyManager)->patch($url, ['study_program_ids' => [$other->id]])->assertSessionHasErrors('study_program_ids.0');
+
+    expect($this->dutiable->fresh()->studyPrograms->modelKeys())->toBe([$held->id]);
 });

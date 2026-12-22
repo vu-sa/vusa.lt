@@ -62,6 +62,12 @@ describe('StudyProgramForm.vue', () => {
     expect(wrapper.text()).toContain('Ištrinti studijų programą');
   });
 
+  it('does not offer deletion while the programme is in use', () => {
+    const wrapper = mountForm({ enableDelete: true, inUse: true, studyProgram: { id: 3, name: { lt: 'Informatika', en: 'Informatics' }, degree: 'BA', tenant_id: 1 } });
+
+    expect(wrapper.text()).not.toContain('Ištrinti studijų programą');
+  });
+
   it('renders in create mode when rememberKey is provided', () => {
     const wrapper = mountForm({ rememberKey: 'CreateStudyProgram' });
 
@@ -70,14 +76,14 @@ describe('StudyProgramForm.vue', () => {
   });
 
   it.each([
-    [null, 'en', ['en']],
-    [['lt'], 'lt,en', ['lt', 'en']],
-    [['en'], '', null],
-  ])('changes the teaching languages from %j to %j', async (languages, choice, saved) => {
+    [null, 'other', ['other']],
+    [['en'], 'lt', ['lt', 'en']],
+    [['en'], 'en', null],
+  ])('toggles teaching languages: %j, %s → %j', async (languages, toggled, saved) => {
     const wrapper = mountForm({ studyProgram: { name: { lt: 'Medicina', en: '' }, degree: 'BA', tenant_id: 1, languages } });
     const form = vi.mocked(useForm).mock.results.at(-1)!.value as { languages: string[] | null };
 
-    await wrapper.get('select#languages').setValue(choice);
+    await wrapper.get(`[data-language="${toggled}"]`).trigger('click');
 
     expect(form.languages).toEqual(saved);
   });

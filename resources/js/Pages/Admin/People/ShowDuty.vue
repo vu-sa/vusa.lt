@@ -411,12 +411,12 @@ interface DutyTerm {
   additional_email: string | null;
   use_original_duty_name: boolean;
   description: string | null;
-  study_program_id: string | null;
   study_program_note: string | null;
   created_at: string;
   updated_at: string;
   tenant: { id: number; shortname: string } | null;
-  study_program: { id: string; name: string } | null;
+  study_programs: { id: string; name: string; degree: string; languages: string[] | null }[];
+  study_degrees: string[];
 }
 
 interface DutyHolder {

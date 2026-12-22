@@ -1,3 +1,12 @@
+/** One study programme or whole level on the curators tab, with everyone who looks after it. */
+export interface CuratorSection {
+  key: string;
+  kind: 'program' | 'level' | 'other';
+  name: string | null;
+  degree: string | null;
+  people: { contact_id: string; languages: string[] }[];
+}
+
 /** A duty as a public contact card shows it. */
 export type ContactDuty = App.Entities.Duty & {
   description?: string | null;
@@ -7,7 +16,8 @@ export type ContactDuty = App.Entities.Duty & {
     additional_email?: string | null;
     use_original_duty_name?: boolean | null;
     description?: string | null;
-    study_program?: { name?: string | null } | null;
+    study_programs?: { id: string; name: string; degree?: string | null }[];
+    study_degrees?: string[];
     study_program_note?: string | null;
   } | null;
 };

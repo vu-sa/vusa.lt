@@ -205,7 +205,7 @@ describe('authorized access', function (): void {
             );
     });
 
-    test('current duty pivot exposes study_program_id so the admin form can flag a missing one', function (): void {
+    test('current duty pivot exposes study_programs so the admin form can flag a missing one', function (): void {
         $user = makeUser($this->tenant);
 
         $response = asUser($this->admin)->get(route('users.edit', $user));
@@ -213,7 +213,7 @@ describe('authorized access', function (): void {
         $response->assertStatus(200)
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/People/EditUser')
-                ->has('user.current_duties.0.pivot.study_program_id')
+                ->has('user.current_duties.0.pivot.study_programs')
             );
     });
 
@@ -862,7 +862,7 @@ test('the user programme picker includes retired programmes from their term hist
     $person = makeUser($this->tenant);
     $assigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
     $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
-    $person->dutiables()->firstOrFail()->update(['study_program_id' => $assigned->id]);
+    $person->dutiables()->firstOrFail()->update(['study_program_ids' => [$assigned->id]]);
 
     asUserWithInertia($coordinator)->get(route('users.show', $person))->assertOk()
         ->assertInertia(fn ($page) => $page->loadDeferredProps('userPanels', fn ($panels) => $panels

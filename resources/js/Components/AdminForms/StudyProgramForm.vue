@@ -37,6 +37,8 @@
       </FormFieldWrapper>
     </FormSection>
 
+    <slot name="usage" />
+
     <template #aside>
       <FormPanel :title="$t('Priskyrimas')" :icon="GraduationCap">
         <FormFieldWrapper
@@ -59,7 +61,7 @@
           :hint="$t('Pagal ją viešuose kontaktuose atrenkami šios programos kuratoriai.')"
           :error="form.errors.languages"
         >
-          <NativeSelect id="languages" v-model="languageChoice" :options="studyLanguageOptions($t('Nenurodyta'))" />
+          <StudyLanguageTags v-model="form.languages" :options="STUDY_LANGUAGES" :label="$t('Dėstymo kalba')" />
         </FormFieldWrapper>
 
         <TenantSelectField
@@ -79,7 +81,7 @@
       </FormPanel>
     </template>
 
-    <template v-if="enableDelete && !isCreate" #danger-zone>
+    <template v-if="enableDelete && !isCreate && !inUse" #danger-zone>
       <div class="flex items-center justify-between gap-4">
         <div>
           <h4 class="text-sm font-semibold text-destructive">
@@ -128,9 +130,10 @@ import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { getDegreeOptions } from '@/Utils/Degrees';
-import { choiceToLanguages, languagesToChoice, studyLanguageOptions } from '@/Utils/studyLanguages';
+import { STUDY_LANGUAGES, type StudyLanguage } from '@/Utils/studyLanguages';
 import { ModelEnum } from '@/Types/enums';
 
+import StudyLanguageTags from './StudyLanguageTags.vue';
 import TenantSelectField from './TenantSelectField.vue';
 import FormFieldWrapper from './FormFieldWrapper.vue';
 
@@ -139,6 +142,8 @@ const props = defineProps<{
   tenants: Array<App.Entities.Tenant>;
   rememberKey?: 'CreateStudyProgram';
   enableDelete?: boolean;
+  /** Assigned to someone, so the server would refuse to delete it. */
+  inUse?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -149,14 +154,14 @@ const emit = defineEmits<{
 const isCreate = computed(() => !props.studyProgram?.id);
 const deleteConfirmOpen = ref(false);
 
-type StudyProgramFormData = {
+interface StudyProgramFormData {
   name: { lt: string; en: string };
   degree: string;
   tenant_id: number | null;
-  languages: string[] | null;
+  languages: StudyLanguage[] | null;
   state_code: string | null;
   is_offered: boolean;
-};
+}
 
 const initial: StudyProgramFormData = {
   ...props.studyProgram as unknown as StudyProgramFormData,
@@ -164,11 +169,6 @@ const initial: StudyProgramFormData = {
   is_offered: !props.studyProgram.retired_at,
 };
 const form = props.rememberKey ? useForm(props.rememberKey, initial) : useForm(initial);
-
-const languageChoice = computed({
-  get: () => languagesToChoice(form.languages),
-  set: (choice: string) => { form.languages = choiceToLanguages(choice); },
-});
 
 const stateCode = computed({
   get: () => form.state_code ?? '',

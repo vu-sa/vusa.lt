@@ -489,7 +489,6 @@ declare global {
       dutiable_type: string
       start_date: string
       end_date?: string | null
-      study_program_id?: string | null
       study_program_note?: Array<unknown> | null
       languages?: string[] | null
       additional_email?: string | null
@@ -499,6 +498,7 @@ declare global {
       use_original_duty_name: boolean
       created_at: string
       updated_at: string
+      study_degrees?: string[] | null
       ended_by_institution_deactivation?: boolean
       assignment_origin: string
       // mutators
@@ -507,7 +507,7 @@ declare global {
       // relations
       dutiable?: Dutiable
       duty?: Duty
-      study_program?: StudyProgram
+      study_programs?: StudyProgram[]
       user?: User
       tenant?: Tenant
       via_dutiable?: Dutiable
@@ -516,10 +516,11 @@ declare global {
       media?: Media[]
       // counts
       derived_dutiables_count: number
+      study_programs_count: number
       media_count: number
       // exists
       duty_exists: boolean
-      study_program_exists: boolean
+      study_programs_exists: boolean
       user_exists: boolean
       tenant_exists: boolean
       via_dutiable_exists: boolean
