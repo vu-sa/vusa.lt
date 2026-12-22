@@ -47,7 +47,7 @@ function dutyAssignmentLockQueries(Closure $write): array
     }
 }
 
-test('merging users locks their affected institutions and duties before their terms', function (): void {
+test('merging users locks their affected institutions, duties and accounts before their terms', function (): void {
     $kept = User::factory()->create(['profile_photo_path' => null]);
     $source = User::factory()->create(['profile_photo_path' => null]);
     foreach (Duty::factory()->count(2)->create() as $duty) {
@@ -61,7 +61,8 @@ test('merging users locks their affected institutions and duties before their te
 
     expect($locks[0] ?? '')->toContain('from institutions', 'in (?, ?)', 'order by id asc')
         ->and($locks[1] ?? '')->toContain('from duties')
-        ->and($locks[2] ?? '')->toContain('from dutiables');
+        ->and($locks[2] ?? '')->toContain('from users', 'in (?, ?)', 'order by id asc')
+        ->and($locks[3] ?? '')->toContain('from dutiables');
 });
 
 test('ex officio reconciliation locks institutions before target duties and derived terms', function (): void {

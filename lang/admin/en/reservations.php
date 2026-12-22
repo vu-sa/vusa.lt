@@ -180,6 +180,7 @@ return [
         'description' => 'Reservation description',
         'description_notice' => 'Only the description below will appear on the combined reservation.',
         'participants' => 'Participants on the combined reservation',
+        'deleted_participant' => ':name (deleted account)',
         'access' => ':participants will gain access to manage “:reservation” and view its history.',
         'no_match' => 'No eligible reservations found.',
         'search_failed' => 'Search failed. Try again.',

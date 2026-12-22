@@ -27,6 +27,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
 
 pest()->use(RefreshDatabase::class);
@@ -689,4 +690,40 @@ test('merging users publishes assignment changes for the moved rows after commit
     Event::assertDispatched(DutiableChanged::class,
         fn (DutiableChanged $event) => $event->dutiableRowId === $row->id && $event->modelId === $kept->id && ! $event->wasDeleted);
     expect($metric('after'))->toBe('after');
+});
+
+describe('records changed since the merge was opened', function (): void {
+    test('a kept account another merge has just removed is refused', function (): void {
+        $kept = makeNamedUser($this->tenant);
+        $source = makeNamedUser($this->tenant);
+        $term = $source->dutiables()->first();
+        User::query()->findOrFail($kept->id)->forceDelete();
+
+        expect(fn () => MergeUsers::execute($kept, collect([$source]), $kept->email, $this->admin))
+            ->toThrow(ValidationException::class, __('users.merge.stale'));
+
+        expect($term->fresh()->dutiable_id)->toBe($source->id);
+        $this->assertModelExists($source);
+    });
+
+    test('a role given to the merged account in the meantime is refused', function (): void {
+        $kept = makeNamedUser($this->tenant);
+        $source = makeNamedUser($this->tenant);
+        $source->roles;
+        User::query()->findOrFail($source->id)->assignRole(Role::factory()->create());
+
+        expect(fn () => MergeUsers::execute($kept, collect([$source]), $kept->email, $this->admin))
+            ->toThrow(ValidationException::class, __('users.merge.direct_roles', ['name' => $source->name]));
+        $this->assertModelExists($source);
+    });
+
+    test('a merged account renamed in the meantime is refused', function (): void {
+        $kept = makeNamedUser($this->tenant);
+        $source = makeNamedUser($this->tenant);
+        User::query()->whereKey($source->id)->update(['name' => 'Petras Petraitis']);
+
+        expect(fn () => MergeUsers::execute($kept, collect([$source]), $kept->email, $this->admin))
+            ->toThrow(ValidationException::class);
+        $this->assertModelExists($source);
+    });
 });

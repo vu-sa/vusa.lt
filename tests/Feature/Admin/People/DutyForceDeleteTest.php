@@ -1,12 +1,15 @@
 <?php
 
+use App\Actions\ProjectDutyResponsibilities;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
+use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\PermissionRegistrar;
 
 pest()->use(RefreshDatabase::class);
@@ -86,6 +89,29 @@ test('a trashed duty without membership history is permanently deleted', functio
         ->assertSessionHas('success', __('trash.permanently_deleted'));
 
     expect(Duty::withTrashed()->find($duty->id))->toBeNull();
+});
+
+test('permanent deletion takes the responsibilities given to the duty with it', function (): void {
+    $tenant = Tenant::query()->first();
+    [$admin] = makeDutyAdmin($tenant);
+    $duty = makeTrashedDuty($tenant);
+    $grant = ResponsibilityGrant::factory()->forDuty($duty)->create();
+
+    asUser($admin)->delete(route('duties.forceDelete', $duty->id))->assertSessionHas('success');
+    ProjectDutyResponsibilities::all();
+
+    $this->assertModelMissing($grant);
+    $this->assertDatabaseMissing('model_has_roles', ['model_id' => $duty->id]);
+});
+
+test('projection clears the roles of a duty that no longer exists', function (): void {
+    $duty = makeTrashedDuty(Tenant::query()->first());
+    ResponsibilityGrant::factory()->forDuty($duty)->create();
+    DB::table('duties')->where('id', $duty->id)->delete();
+
+    ProjectDutyResponsibilities::all();
+
+    $this->assertDatabaseMissing('model_has_roles', ['model_id' => $duty->id]);
 });
 
 test('a live duty cannot be permanently deleted even without membership history', function (): void {

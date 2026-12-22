@@ -564,6 +564,9 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
             }
         });
 
+        // Trashing keeps direct grants for a restore; no foreign key removes them with the duty.
+        static::forceDeleting(fn (Duty $duty) => $duty->responsibilityGrants()->get()->each->delete());
+
         static::deleted(function (Duty $duty): void {
             $duty->reindexRelatedSearchDocuments();
             ProjectDutyResponsibilities::forDuties([$duty->id]);

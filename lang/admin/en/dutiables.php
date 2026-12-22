@@ -245,6 +245,7 @@ return [
         'duty_deleted' => 'This duty has been deleted, so members cannot be assigned to it.',
         'finish_terms_before_retiring' => 'End the members’ terms before marking the duty inactive.',
         'no_manual_term' => 'This member has no term to end here. An ex officio seat ends with its source duty.',
+        'term_changed' => 'The duty details of :name have just changed, so nothing was saved. Reload the page and hand the duty over again.',
         'members_updated' => 'Duty members updated.',
         'quota_exceeded' => 'The tenant quota (:quota) has been exceeded.',
         'quota_tenant_not_member' => ':name is not part of :tenant, so that unit\'s admins will not be able to edit this seat.',

@@ -85,11 +85,11 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Purges access caches for anyone linked to a removed permission through a duty.
     'app/Actions/Permissions/SyncPermissionCatalog.php' => ["'duties" => 2],
     // Duty table joins and columns for projecting responsibility grants.
-    'app/Actions/ProjectDutyResponsibilities.php' => ["'duties" => 8],
+    'app/Actions/ProjectDutyResponsibilities.php' => ["'duties" => 12],
     // Selects source duties before collecting holders with activeOn().
     'app/Actions/ResolveMailingListMembers.php' => ['->duties' => 1],
     // Merge reads and combines explicit participants from reservation_user.
-    'app/Actions/Reservations/MergeReservations.php' => ['->users' => 2],
+    'app/Actions/Reservations/MergeReservations.php' => ['->users' => 2, "'users'" => 1],
     'app/Actions/Reservations/ReservationMergeSelection.php' => ['->users' => 3, "'users'" => 1],
     // Task assignees come from task_user.
     'app/Actions/ResolveTaskAudience.php' => ['->users' => 1, "'users'" => 1],

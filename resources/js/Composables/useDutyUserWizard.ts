@@ -804,6 +804,11 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     state.loading.submission = true;
     clearAllErrors();
 
+    const usedTerms = new Map(state.userChanges
+      .filter(change => change.action === 'add')
+      .flatMap(sourcesOf)
+      .map(userId => [userId, holderTerm(userId)] as const)
+      .filter((entry): entry is [string, HolderTerm] => isManageable(entry[1])));
     const noteOrNull = (note: TermNote) => (note.lt.trim() || note.en.trim() ? { ...note } : null);
     const payload = {
       ...(quota.value && { tenant_id: quota.value.tenant_id }),
@@ -812,6 +817,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       user_changes: state.userChanges.map(change => ({
         user_id: change.userId,
         action: change.action,
+        ...(change.continues && { term_id: usedTerms.get(change.userId)?.id }),
         ...(!change.continues && { start_date: change.startDate, end_date: change.endDate }),
         ...(change.details && change.action !== 'remove' && {
           study_program_ids: [...change.details.studyProgramIds],
@@ -821,6 +827,12 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
         }),
         ...(change.action === 'add' && !change.isNewUser && change.photo && { photo_media: { ...change.photo } }),
       })),
+      // What each handover was built from, so the server can refuse if someone has edited it since.
+      expected_terms: [...usedTerms].map(([userId, term]) => {
+        const { studyProgramIds, studyDegrees, languages, note } = termDetails(userId);
+
+        return { id: term.id, user_id: userId, study_program_ids: studyProgramIds, study_degrees: studyDegrees, languages, study_program_note: note };
+      }),
       new_users: state.newUsersToCreate.map(({ name, email, phone, temp_id }) => ({
         name,
         email: email || null,
