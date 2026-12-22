@@ -19,6 +19,7 @@ use App\Models\Tenant;
 use App\Models\TreeOrnament;
 use App\Models\TreeOrnamentHeart;
 use App\Models\User;
+use App\Models\UserMicrosoftIdentity;
 use App\Services\ModelAuthorizer;
 use App\Services\RepStatisticsCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -178,26 +179,46 @@ describe('login email', function (): void {
         $this->assertModelExists($source);
     })->with(['shared', 'super admin']);
 
-    test('can merge into a protected account when keeping its login unchanged', function (): void {
+    test('a coordinator can merge into a protected account and drops the source login and push subscription', function (): void {
         $kept = makeNamedUser($this->tenant);
         $kept->assignRole(config('permission.super_admin_role_name'));
         $source = makeNamedUser($this->tenant);
+        $keptIdentity = UserMicrosoftIdentity::factory()->for($kept)->create();
+        $sourceIdentity = UserMicrosoftIdentity::factory()->for($source)->create();
+        $keptSubscription = $kept->updatePushSubscription('https://push.example.com/kept', 'key', 'token', 'aes128gcm');
+        $sourceSubscription = $source->updatePushSubscription('https://push.example.com/source', 'key', 'token', 'aes128gcm');
 
         mergeUsers($this->admin, $kept, $source)->assertSessionHasNoErrors();
 
-        expect($kept->fresh()->email)->toBe($kept->email);
+        $activity = Activity::query()->where('event', 'users_merged')->sole();
+        expect($kept->fresh()->email)->toBe($kept->email)
+            ->and($kept->microsoftIdentities()->sole()->id)->toBe($keptIdentity->id)
+            ->and($kept->pushSubscriptions()->sole()->id)->toBe($keptSubscription->id)
+            ->and($activity->properties['logins'])->toBe('dropped')
+            ->and($activity->properties->toJson())->not->toContain($sourceIdentity->microsoft_object_id, $sourceIdentity->principal_name);
         $this->assertModelMissing($source);
+        $this->assertModelMissing($sourceIdentity);
+        $this->assertModelMissing($sourceSubscription);
     });
 
-    test('a super admin can choose a source login for another super admin', function (): void {
+    test('an actor who may edit the kept identity moves the login and push subscription', function (bool $protected): void {
         $kept = makeNamedUser($this->tenant);
-        $kept->assignRole(config('permission.super_admin_role_name'));
         $source = makeNamedUser($this->tenant);
+        $identity = UserMicrosoftIdentity::factory()->for($source)->create();
+        $subscription = $source->updatePushSubscription('https://push.example.com/source', 'key', 'token', 'aes128gcm');
+        $actor = $this->admin;
+        if ($protected) {
+            $kept->assignRole(config('permission.super_admin_role_name'));
+            $actor = makeAdminUser($this->tenant);
+        }
 
-        mergeUsers(makeAdminUser($this->tenant), $kept, $source, $source->email)->assertSessionHasNoErrors();
+        mergeUsers($actor, $kept, $source, $source->email)->assertSessionHasNoErrors();
 
-        expect($kept->fresh()->email)->toBe($source->email);
-    });
+        expect($kept->fresh()->email)->toBe($source->email)
+            ->and($kept->microsoftIdentities()->sole()->id)->toBe($identity->id)
+            ->and($kept->pushSubscriptions()->sole()->id)->toBe($subscription->id)
+            ->and(Activity::query()->where('event', 'users_merged')->sole()->properties['logins'])->toBe('moved');
+    })->with(['coordinator with an ordinary account' => [false], 'super admin with a protected account' => [true]]);
 
     test('the kept record signs in with the chosen address of a merged record', function (): void {
         $kept = makeNamedUser($this->tenant);

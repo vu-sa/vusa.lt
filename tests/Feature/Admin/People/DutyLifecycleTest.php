@@ -1,16 +1,22 @@
 <?php
 
 use App\Actions\Duties\BuildDutyLineage;
+use App\Actions\Duties\FoldPredecessorIntoRename;
 use App\Actions\MergeDuties;
 use App\Models\Duty;
 use App\Models\DutyName;
 use App\Models\Institution;
+use App\Models\Permission;
 use App\Models\Pivots\Dutiable;
+use App\Models\Pivots\DutySuccession;
+use App\Models\ResponsibilityGrant;
+use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\MorphMap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Activitylog\Models\Activity;
 
@@ -284,7 +290,74 @@ describe('folding a link into a rename', function (): void {
     test('is offered on a one-to-one link', function (): void {
         asUserWithInertia($this->admin)->get(route('duties.show', $this->duty))
             ->assertInertia(fn (Assert $page) => $page->loadDeferredProps('dutyPanels', fn (Assert $reload) => $reload
-                ->where('lineage.events.0.duties.0.can_fold', true)));
+                ->where('lineage.events.0.duties.0.can_fold', true)
+                ->where('lineage.events.0.duties.0.fold_blocked_reason', null)));
+    });
+
+    test('blocks a coordinator when folding would move a role to the successor', function (): void {
+        $role = Role::factory()->create();
+        $role->givePermissionTo(Permission::findOrCreate('roles.update.*', 'web'));
+        $this->oldName->assignRole($role);
+        holdDuty($this->duty, $this->admin, now()->subMonth()->toDateString());
+        $reason = __('dutiables.fold.access_changed');
+
+        asUserWithInertia($this->admin)->get(route('duties.show', $this->duty))
+            ->assertInertia(fn (Assert $page) => $page->loadDeferredProps('dutyPanels', fn (Assert $reload) => $reload
+                ->where('lineage.events.0.kind', 'took_over')
+                ->where('lineage.events.0.duties.0.can_fold', true)
+                ->where('lineage.events.0.duties.0.fold_blocked_reason', $reason)));
+
+        asUser($this->admin)->post(route('duties.predecessors.foldRename', [$this->duty, $this->linkId]))
+            ->assertSessionHasErrors(['succession' => $reason]);
+
+        $link = DutySuccession::query()->findOrFail($this->linkId);
+        expect(fn () => FoldPredecessorIntoRename::execute($link, $this->admin))->toThrow(ValidationException::class, $reason);
+        expect($this->duty->roles()->whereKey($role->id)->exists())->toBeFalse()
+            ->and($this->duty->formerNames()->exists())->toBeFalse()
+            ->and($this->term->fresh()->duty_id)->toBe($this->oldName->id);
+        $this->assertModelExists($link);
+    });
+
+    test('the same role with a different grant scope still blocks a fold', function (): void {
+        $grant = ResponsibilityGrant::factory()->forDuty($this->oldName)->forOwnTenant()->create();
+        $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+        ResponsibilityGrant::factory()->of($grant->role)->forDuty($this->duty)->forTenant($otherTenant)->create();
+
+        asUser($this->admin)->post(route('duties.predecessors.foldRename', [$this->duty, $this->linkId]))
+            ->assertSessionHasErrors('succession');
+
+        expect($grant->fresh()->grantee_id)->toBe($this->oldName->id);
+    });
+
+    test('a scheduled predecessor holder cannot gain a role from the successor', function (): void {
+        $this->oldName->update(['is_active' => true]);
+        $term = holdDuty($this->oldName, User::factory()->create(), now()->addMonth()->toDateString());
+        $role = Role::factory()->create();
+        $role->givePermissionTo(Permission::findOrCreate('news.update.padalinys', 'web'));
+        $this->duty->assignRole($role);
+
+        asUser($this->admin)->post(route('duties.predecessors.foldRename', [$this->duty, $this->linkId]))
+            ->assertSessionHasErrors('succession');
+
+        expect($term->fresh()->duty_id)->toBe($this->oldName->id);
+    });
+
+    test('a super admin can fold a predecessor that grants a role', function (): void {
+        $role = Role::factory()->create();
+        $role->givePermissionTo(Permission::findOrCreate('roles.update.*', 'web'));
+        $this->oldName->assignRole($role);
+        $admin = makeAdminUser($this->tenant);
+
+        asUserWithInertia($admin)->get(route('duties.show', $this->duty))
+            ->assertInertia(fn (Assert $page) => $page->loadDeferredProps('dutyPanels', fn (Assert $reload) => $reload
+                ->where('lineage.events.0.duties.0.can_fold', true)
+                ->where('lineage.events.0.duties.0.fold_blocked_reason', null)));
+
+        asUser($admin)->post(route('duties.predecessors.foldRename', [$this->duty, $this->linkId]))
+            ->assertSessionHasNoErrors();
+
+        expect($this->duty->roles()->whereKey($role->id)->exists())->toBeTrue();
+        $this->assertModelMissing($this->oldName);
     });
 
     test('is refused when the predecessor also went to another duty that day', function (): void {

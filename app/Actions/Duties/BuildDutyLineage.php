@@ -20,7 +20,7 @@ class BuildDutyLineage
     private const int MAX_DEPTH = 6;
 
     /**
-     * @return array{events: list<array{kind: 'rename', date: string, name: string|null}|array{kind: 'took_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null, can_fold: bool}>}|array{kind: 'handed_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null}>}>, predecessorTerms: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null}, duty_name: string|null, via_duty_id: string}>, suggestedLinkDate: string}
+     * @return array{events: list<array{kind: 'rename', date: string, name: string|null}|array{kind: 'took_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null, can_fold: bool, fold_blocked_reason: string|null}>}|array{kind: 'handed_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null}>}>, predecessorTerms: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null}, duty_name: string|null, via_duty_id: string}>, suggestedLinkDate: string}
      */
     public static function execute(Duty $duty, ?User $viewer = null): array
     {
@@ -31,7 +31,7 @@ class BuildDutyLineage
         ];
     }
 
-    /** @return list<array{kind: 'rename', date: string, name: string|null}|array{kind: 'took_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null, can_fold: bool}>}|array{kind: 'handed_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null}>}> newest first */
+    /** @return list<array{kind: 'rename', date: string, name: string|null}|array{kind: 'took_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null, can_fold: bool, fold_blocked_reason: string|null}>}|array{kind: 'handed_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null}>}> newest first */
     private static function events(Duty $duty, ?User $viewer): array
     {
         $relations = ['institution:id,name,short_name'];
@@ -48,12 +48,20 @@ class BuildDutyLineage
             ->map(fn (Collection $group, string $date) => [
                 'kind' => 'took_over',
                 'date' => $date,
-                'duties' => $group->map(fn (Duty $predecessor) => [
-                    ...self::summary($predecessor, self::link($predecessor)),
-                    'can_fold' => $canUpdateDuty
+                'duties' => $group->map(function (Duty $predecessor) use ($duty, $viewer, $canUpdateDuty): array {
+                    $link = self::link($predecessor);
+                    $link->setRelation('predecessor', $predecessor);
+                    $link->setRelation('successor', $duty);
+                    $canFold = $canUpdateDuty
                         && $viewer->can('update', $predecessor)
-                        && FoldPredecessorIntoRename::isEligible(self::link($predecessor)),
-                ])->values()->all(),
+                        && FoldPredecessorIntoRename::isEligible($link);
+
+                    return [
+                        ...self::summary($predecessor, $link),
+                        'can_fold' => $canFold,
+                        'fold_blocked_reason' => $canFold ? FoldPredecessorIntoRename::blockedReason($link, $viewer) : null,
+                    ];
+                })->values()->all(),
             ]);
 
         $handedOver = $duty->successors()->with($relations)->get()
