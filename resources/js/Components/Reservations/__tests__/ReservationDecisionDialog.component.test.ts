@@ -75,7 +75,7 @@ describe('ReservationDecisionDialog', () => {
     confirmButton(wrapper, 'reservations.actions.approve').trigger('click');
 
     expect(lastPost()?.[0]).toBe('/mocked/approvals.bulkStore');
-    expect(lastPost()?.[1]).toMatchObject({ approvable_type: 'reservation_resource', approvable_ids: ['7'], decision: 'approved', step: 1 });
+    expect(lastPost()?.[1]).toMatchObject({ approvable_type: 'reservation_resource', approvable_ids: ['7'], expected_states: { 7: 'created' }, decision: 'approved', step: 1 });
   });
 
   it('fast-forwards through the resolve endpoint without a decision', () => {
@@ -85,6 +85,7 @@ describe('ReservationDecisionDialog', () => {
 
     expect(lastPost()?.[0]).toBe('/mocked/approvals.resolve');
     expect(lastPost()?.[1]).not.toHaveProperty('decision');
+    expect(lastPost()?.[1]).not.toHaveProperty('expected_states');
   });
 
   it('undoes through the backtrack endpoint, only for eligible items', () => {
@@ -94,6 +95,7 @@ describe('ReservationDecisionDialog', () => {
 
     expect(lastPost()?.[0]).toBe('/mocked/approvals.backtrack');
     expect(lastPost()?.[1]).toMatchObject({ approvable_ids: ['1'] });
+    expect((lastPost()?.[1] as { expected_states: unknown }).expected_states).toEqual({ 1: 'lent' });
   });
 
   it('rejects only what is still pending and says the rest is skipped', () => {

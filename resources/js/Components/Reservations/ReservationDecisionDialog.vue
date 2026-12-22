@@ -297,6 +297,14 @@ function submit(): void {
     notes: notes.value || null,
   };
 
+  // The server skips an item that has moved on since this dialog listed it.
+  if (props.decision !== 'resolved') {
+    payload.expected_states = Object.fromEntries(props.targets
+      .flatMap(({ resources }) => resources)
+      .filter(({ pivot }) => pivotIds.value.includes(String(pivot.id)))
+      .map(({ pivot }) => [String(pivot.id), pivot.state]));
+  }
+
   if (props.decision !== 'resolved' && props.decision !== 'backtracked') {
     // Never collected is a cancellation the administrator records.
     payload.decision = props.decision === 'not_collected' ? 'cancelled' : props.decision;
