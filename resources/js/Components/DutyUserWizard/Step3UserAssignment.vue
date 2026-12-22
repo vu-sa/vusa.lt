@@ -90,7 +90,6 @@
         <template #default="{ item: user }">
           <CurrentHolderRow
             :user
-            :taken-ids="holderIds"
             :selecting
             :selected="selectedIds.includes(user.id)"
             @update:selected="value => setSelected(user.id, value)"
@@ -178,7 +177,7 @@ const countClass = 'border border-border bg-secondary px-1.5 py-0.5 text-xs font
 const iso = (date?: Date) => date?.toISOString().slice(0, 10);
 
 const loadingCadences = ref(false);
-const isLoadingStepData = computed(() => wizard.state.loading.stepData || loadingCadences.value);
+const isLoadingStepData = loadingCadences;
 
 watch(() => wizard.state.duty?.id, async (dutyId, _, onCleanup) => {
   if (!dutyId) return;
@@ -207,8 +206,7 @@ watch(() => wizard.state.duty?.id, async (dutyId, _, onCleanup) => {
 
 const tenantQuota = computed(() => wizard.quota.value?.limit ?? null);
 const usersToAdd = computed(() => (wizard.state.userChanges as UserChange[]).filter(change => change.action === 'add'));
-const holderIds = computed(() => currentUsers.value.map(user => user.id));
-const takenIds = computed(() => [...holderIds.value, ...usersToAdd.value.map(change => change.userId)]);
+const takenIds = computed(() => currentUsers.value.map(user => user.id));
 
 /** A successor is shown with the person they replace. */
 const addedAlone = computed(() => usersToAdd.value.filter(change => !change.replacesUserIds?.length));
@@ -228,7 +226,7 @@ const selecting = ref(false);
 const selectedIds = ref<string[]>([]);
 const bulkEnd = ref(todayIso());
 const isEndable = (userId: string) => !wizard.holderFacts.value.get(userId)?.readOnly
-  && !wizard.state.userChanges.some(change => (change.userId === userId && change.action === 'remove') || change.replacesUserIds?.includes(userId));
+  && !wizard.state.userChanges.some(change => change.userId === userId || change.replacesUserIds?.includes(userId));
 const endable = computed(() => shownHolders.value.filter(user => isEndable(user.id)));
 const allSelected = computed(() => endable.value.length > 0 && endable.value.every(user => selectedIds.value.includes(user.id)));
 
@@ -250,6 +248,11 @@ const endSelected = () => {
 };
 
 const addPerson = (person: PickedPerson) => {
+  if (usersToAdd.value.some(change => change.userId === person.user.id)) {
+    adding.value = false;
+    wizard.openPerson(person.user.id);
+    return;
+  }
   if (person.created) wizard.addNewUserToCreate(person.created);
   wizard.addUserToAdd(person.user, {
     isNewUser: Boolean(person.created),

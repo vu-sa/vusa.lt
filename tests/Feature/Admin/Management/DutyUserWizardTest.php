@@ -69,14 +69,14 @@ describe('wizard page access', function (): void {
             ->has('institutions')
             ->has('assignableTenants')
             ->has('institutionTypes')
+            ->has('studyPrograms')
             // Lazy-loaded data (NOT present on initial load, loaded via partial reload)
-            ->missing('studyPrograms')
             ->missing('users')
             ->missing('dutyTypes')
         );
     });
 
-    test('wizard loads study programs and attachable duty types on request', function (): void {
+    test('wizard sends study programs and loads attachable duty types on request', function (): void {
         $program = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['en']]);
         $type = DutyType::factory()->create();
         $this->dutyManager->givePermissionTo('roles.update.*');
@@ -84,10 +84,9 @@ describe('wizard page access', function (): void {
         asUserWithInertia($this->dutyManager)->get(route('duties.updateUsersWizard'))
             ->assertOk()->assertInertia(fn (Assert $page) => $page
             ->missing('users')
-            ->missing('studyPrograms')
             ->missing('dutyTypes')
-            ->reloadOnly(['studyPrograms', 'dutyTypes'], fn (Assert $partial) => $partial
-                ->where('studyPrograms', fn ($rows) => collect($rows)->firstWhere('id', $program->id)['languages'] === ['en'])
+            ->where('studyPrograms', fn ($rows) => collect($rows)->firstWhere('id', $program->id)['languages'] === ['en'])
+            ->reloadOnly('dutyTypes', fn (Assert $partial) => $partial
                 ->where('dutyTypes', fn ($rows) => collect($rows)->pluck('id')->contains($type->id))
                 ->missing('users')));
     });
@@ -100,12 +99,11 @@ describe('wizard page access', function (): void {
 
         asUserWithInertia($this->dutyManager)->get(route('duties.updateUsersWizard'))
             ->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->reloadOnly('studyPrograms', fn (Assert $partial) => $partial
-                ->where('studyPrograms', function ($programs) use ($assigned, $unassigned): bool {
-                    $ids = collect($programs)->pluck('id');
+            ->where('studyPrograms', function ($programs) use ($assigned, $unassigned): bool {
+                $ids = collect($programs)->pluck('id');
 
-                    return $ids->contains($assigned->id) && ! $ids->contains($unassigned->id);
-                })));
+                return $ids->contains($assigned->id) && ! $ids->contains($unassigned->id);
+            }));
     });
 
     test('wizard includes institution types for creation', function (): void {

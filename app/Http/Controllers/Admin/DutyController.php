@@ -435,17 +435,14 @@ class DutyController extends AdminController
             'assignableTenants' => $assignableTenants,
             'institutionTypes' => $institutionTypes,
             'assignmentQuotas' => fn () => DutyUserWizardPresenter::assignmentQuotas($institutions, $actor, $this->authorizer),
-            // Lazy loaded data - only fetched when explicitly requested via router.reload({ only: [...] })
-            // Step 3 searches users through api.v1.admin.users.search rather than
-            // receiving them as a prop — this used to ship every user in the system,
-            // name and email, to any admin who reached that step.
-            'studyPrograms' => Inertia::optional(function () use ($institutions) {
+            // Not optional: a follow-up request that gets lost leaves the picker silently empty.
+            'studyPrograms' => function () use ($institutions) {
                 $termIds = $institutions->pluck('duties')->collapse()
                     ->pluck('current_or_upcoming_users')->collapse()->pluck('pivot.id');
                 $assigned = DB::table('dutiable_study_program')->whereIn('dutiable_id', $termIds)->select('study_program_id');
 
                 return DutyPanelPresenter::studyPrograms(StudyProgram::offered()->orWhereIn('id', $assigned)->get());
-            }),
+            },
             // Step 2: Duty creation (only needed if user wants to create a new duty)
             'dutyTypes' => Inertia::optional(fn () => GetAttachableTypesForDuty::execute()->values()),
         ]);

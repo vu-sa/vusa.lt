@@ -59,7 +59,7 @@ export const wizardDraft = () => {
   if (kept.userId !== userId) dropWizardDraft();
   kept.userId = userId;
   if (kept.state) {
-    Object.assign(kept.state.loading, { submission: false, stepData: false });
+    Object.assign(kept.state.loading, { submission: false });
   }
 
   return kept.state ?? undefined;
@@ -231,24 +231,14 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
 
   onMounted(() => {
     recallPlace(place.value);
-    if (place.value === page.url) {
-      loadStepData();
-    }
-    else {
-      router.replace({ ...visitClient, url: place.value, onFinish: loadStepData });
-    }
+    if (place.value !== page.url) router.replace({ ...visitClient, url: place.value });
   });
 
   watch(place, (url) => {
     if (url === page.url) return;
     kept.trail = [...kept.trail, url];
-    router.push({ ...visitClient, url, onFinish: loadStepData });
+    router.push({ ...visitClient, url });
   });
-
-  /** After the address changes: a reload answers for the address it was sent from. */
-  function loadStepData() {
-    if (state.currentStep >= STEP.people) wizard.loadStudyPrograms();
-  }
 
   /** One step back; false when there is none inside the wizard. */
   const goBack = (): boolean => {

@@ -1,5 +1,5 @@
 <template>
-  <div class="@container px-3 py-2.5 sm:px-4" data-slot="wizard-added" :data-user="change.userId">
+  <div ref="card" class="@container px-3 py-2.5 sm:px-4" data-slot="wizard-added" :data-user="change.userId">
     <div class="flex flex-wrap items-center gap-x-3 @min-[28rem]:flex-nowrap">
       <ArrowRight v-if="outgoingName" class="size-4 shrink-0 text-muted-foreground" :aria-label="$t('Perima iš: :name', { name: outgoingName })" role="img" data-testid="added-replaces" />
       <UserAvatar :user="{ name: change.userName, profile_photo_path: change.photo?.thumb ?? change.userPhoto, profile_photo_focal_point: change.photo?.focal_point }" :size="32" class="shrink-0" />
@@ -40,6 +40,7 @@
         @change="patch => wizard.updateUserChange(change.userId, { details: { ...(change.details ?? emptyStudyDetails()), ...patch } })"
       />
       <WizardDateFields
+        v-if="!change.continues"
         :id-prefix="change.userId"
         :start-date="change.startDate"
         :end-date="change.endDate"
@@ -47,7 +48,7 @@
         @update:start-date="startDate => wizard.updateUserChange(change.userId, { startDate })"
         @update:end-date="endDate => wizard.updateUserChange(change.userId, { endDate })"
       />
-      <div class="max-w-56 space-y-1.5" data-testid="added-photo">
+      <div v-if="!change.continues" class="max-w-56 space-y-1.5" data-testid="added-photo">
         <p class="text-sm leading-none font-medium">
           {{ $t('Nuotrauka') }}
         </p>
@@ -73,7 +74,7 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowRight, ChevronDown, TriangleAlert, X } from '@lucide/vue';
-import { computed, inject, ref, useId } from 'vue';
+import { computed, inject, ref, useId, useTemplateRef, watch } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
@@ -102,18 +103,24 @@ const outgoingName = computed(() => nameOf(props.outgoingId));
 const othersReplaced = computed(() => replaced.value.filter(id => id !== props.outgoingId).map(nameOf).join(', '));
 /** One term is edited in one place: under the first person they replace. */
 const isMain = computed(() => !props.outgoingId || replaced.value[0] === props.outgoingId);
-const heldPrograms = computed(() => replaced.value.flatMap(id => wizard.holderTerm(id)?.study_programs ?? []));
+const heldPrograms = computed(() => [...(props.change.continues ? [props.change.userId] : []), ...replaced.value].flatMap(id => wizard.holderTerm(id)?.study_programs ?? []));
 const undo = () => (props.outgoingId ? wizard.undoHandover(props.outgoingId) : wizard.removeUserChange(props.change.userId));
 const hasScope = computed(() => Boolean(props.change.details?.studyProgramIds.length || props.change.details?.studyDegrees.length));
 const showsStudy = computed(() => isCuratorDuty.value || hasScope.value);
 const missingProgramme = computed(() => isCuratorDuty.value && !hasScope.value);
 const hasDateError = computed(() => Boolean(props.change.startDate && props.change.endDate && props.change.endDate < props.change.startDate));
 
-// A successor inherits everything; someone added on their own still needs a programme.
-const open = ref(isCuratorDuty.value && !props.outgoingId && !hasScope.value);
+// Opens by itself while a programme is still to be chosen.
+const open = ref(missingProgramme.value);
+const card = useTemplateRef<HTMLElement>('card');
+watch(wizard.openedPerson, (opened) => {
+  if (opened?.userId !== props.change.userId || !isMain.value) return;
+  open.value = true;
+  card.value?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+});
 
 const summary = computed(() => [
-  `${formatDate(props.change.startDate ?? '')} – ${props.change.endDate ? formatDate(props.change.endDate) : $t('Be pabaigos datos')}`,
+  props.change.continues ? $t('Papildomas dabartinis laikotarpis') : `${formatDate(props.change.startDate ?? '')} – ${props.change.endDate ? formatDate(props.change.endDate) : $t('Be pabaigos datos')}`,
   ...(props.change.details ? studyDetailsSummary(props.change.details, [...programs.value, ...heldPrograms.value]) : []),
 ].join(' · '));
 </script>

@@ -325,7 +325,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, provide, ref, shallowRef, watch } from 'vue';
+import { computed, onMounted, onUnmounted, provide, ref } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
@@ -364,6 +364,7 @@ const props = defineProps<{
   assignableTenants: App.Entities.Tenant[];
   institutionTypes: App.Entities.InstitutionType[];
   curatorDutyIds?: string[];
+  studyPrograms?: WizardProgram[];
 }>();
 
 // Shell focus mode: swaps shell navigation for the wizard's editor bar
@@ -454,15 +455,9 @@ onUnmounted(() => {
   window.removeEventListener('beforeunload', warnOnUnload);
 });
 
-// A refused save answers without this optional prop, so the list is kept once it has loaded.
-const listedPrograms = shallowRef<WizardProgram[]>([]);
-watch(() => page.props.studyPrograms as WizardProgram[] | undefined, (loaded) => {
-  if (loaded) listedPrograms.value = loaded;
-}, { immediate: true });
-
 // The duty's own padalinys first; joint programmes elsewhere stay selectable.
 const programs = computed(() => {
-  const all = listedPrograms.value;
+  const all = props.studyPrograms ?? [];
   const tenantId = wizard.state.institution?.tenant_id;
   const isOwn = (program: WizardProgram) => program.tenant_id === tenantId;
 

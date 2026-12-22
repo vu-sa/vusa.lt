@@ -75,7 +75,8 @@ Prie kiekvieno dabartinio nario galima rinktis:
 Perimantis narys rodomas toje pačioje eilutėje, po nariu, kurį keičia, o dabartinio nario paskutinė diena – prie jo paties. Paspaudus **Patikslinti**, galima pridėti studijų programų, pakeisti pastabą, datas ir nuotrauką. Perimtos programos lieka pasirinktos.
 
 Tas pats narys gali perimti pareigas iš kelių narių. Prie kito nario paspausk **Perduoti** ir pasirink jį iš **Jau pridėti**.
-Narys gauna vieną bendrą laikotarpį su visų jų studijų programomis.
+Narys gauna vieną bendrą laikotarpį su visų jų studijų programomis. Pareigas gali perimti ir dabartinis narys: jo laikotarpio datos
+nesikeičia, tik prisideda perimtos studijų programos ir pastaba.
 
 Vedlys skirtas naujiems laikotarpiams pradėti ir seniems užbaigti. Dabartinio nario programa, pastaba ar kita informacija keičiama [pareigybės puslapyje](/organizacija/pareigybes).
 

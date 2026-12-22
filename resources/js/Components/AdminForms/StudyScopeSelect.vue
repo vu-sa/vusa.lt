@@ -16,7 +16,9 @@
     <template #option="{ item }">
       <span class="min-w-0">
         <span class="block break-words" :class="item.degree && 'font-medium'">{{ item.name }}</span>
-        <span v-if="item.detail" class="block text-xs text-muted-foreground">{{ item.detail }}</span>
+        <span v-if="item.detail || lockedKeys.includes(item.key)" class="block text-xs text-muted-foreground">
+          {{ [item.detail, lockedKeys.includes(item.key) && $t('Perimta')].filter(Boolean).join(' · ') }}
+        </span>
       </span>
     </template>
   </MultiSelect>

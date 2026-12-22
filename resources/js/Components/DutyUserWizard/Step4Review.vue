@@ -49,7 +49,10 @@
               <p v-for="outgoing in endingWith(change)" :key="outgoing.userId">
                 {{ $t(':name baigia :date', { name: outgoing.userName, date: formatDateForDisplay(outgoing.endDate ?? '') }) }}
               </p>
-              <p v-if="change.action === 'add'">
+              <p v-if="change.continues">
+                {{ $t('Papildomas dabartinis laikotarpis') }}
+              </p>
+              <p v-else-if="change.action === 'add'">
                 {{ formatDateForDisplay(change.startDate ?? '') }} – {{ change.endDate ? formatDateForDisplay(change.endDate) : $t('Be pabaigos datos') }}
               </p>
               <p v-else-if="change.action === 'remove'">

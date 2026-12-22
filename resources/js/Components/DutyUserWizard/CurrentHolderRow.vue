@@ -3,7 +3,7 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div class="flex min-w-0 items-start gap-3">
         <Checkbox
-          v-if="selecting && !readOnly && !removal && !successor"
+          v-if="selecting && !readOnly && !removal && !successor && !takesOver"
           class="mt-2"
           :model-value="selected"
           :aria-label="$t('Pažymėti: :name', { name: user.name })"
@@ -25,13 +25,16 @@
             </template>
             <span v-else-if="isCuratorDuty" data-testid="holder-no-programme"> · {{ $t('Studijų programa nenurodyta') }}</span>
           </p>
+          <p v-if="takesOver" class="text-foreground" data-testid="holder-takes-over">
+            {{ $t('Perima iš: :name', { name: takenFrom }) }}
+          </p>
           <p v-if="description" class="line-clamp-1" data-testid="holder-description">
             {{ description }}
           </p>
         </div>
       </div>
 
-      <div v-if="!readOnly && !removal && !successor && !selecting" class="flex flex-wrap items-center gap-1 sm:shrink-0 sm:justify-end">
+      <div v-if="!readOnly && !removal && !successor && !takesOver && !selecting" class="flex flex-wrap items-center gap-1 sm:shrink-0 sm:justify-end">
         <Button type="button" variant="outline" size="sm" voice="sentence" class="u-touch" :aria-expanded="choosing" @click="choosing = !choosing">
           <ArrowRightLeft class="size-4" />
           {{ $t('Perduoti') }}
@@ -95,7 +98,6 @@ import { DUTY_WIZARD_CONTEXT } from './wizardContext';
 
 const props = defineProps<{
   user: Pick<App.Entities.User, 'id' | 'name' | 'email' | 'profile_photo_path'>;
-  takenIds: string[];
   selecting?: boolean;
   selected?: boolean;
 }>();
@@ -119,6 +121,10 @@ const isUpcoming = computed(() => Boolean(facts.value?.startDate && facts.value.
 const changes = computed(() => wizard.state.userChanges);
 const removal = computed(() => changes.value.find(change => change.userId === props.user.id && change.action === 'remove'));
 const successor = computed(() => (changes.value as UserChange[]).find(change => change.replacesUserIds?.includes(props.user.id)));
+/** Other kuratoriai may take the duties on too, unless they are leaving or not this user's to change. */
+const takenIds = computed(() => wizard.currentUsers.value.map(user => user.id).filter(id => id === props.user.id || !wizard.canContinue(id)));
+const takesOver = computed(() => (changes.value as UserChange[]).find(change => change.userId === props.user.id && change.continues));
+const takenFrom = computed(() => wizard.currentUsers.value.filter(user => takesOver.value?.replacesUserIds?.includes(user.id)).map(user => user.name).join(', '));
 const added = computed(() => (changes.value as UserChange[])
   .filter(change => change.action === 'add')
   .map(change => ({ id: change.userId, name: change.userName, email: change.userEmail ?? '', profile_photo_path: change.userPhoto ?? null }) as App.Entities.User));

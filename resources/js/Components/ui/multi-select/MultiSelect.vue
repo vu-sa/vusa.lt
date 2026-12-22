@@ -15,7 +15,7 @@
         v-for="item in visibleItems"
         :key="getItemValue(item)"
         variant="secondary"
-        :class="['flex items-center gap-1 pr-1', compact ? 'min-w-0 shrink overflow-hidden' : 'shrink-0']"
+        :class="['flex items-center gap-1', isLocked(item) ? 'opacity-60' : 'pr-1', compact ? 'min-w-0 shrink overflow-hidden' : 'shrink-0']"
       >
         <slot name="selected-item" :item>
           <span class="max-w-[150px] truncate">{{ getItemLabel(item) }}</span>

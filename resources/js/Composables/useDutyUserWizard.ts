@@ -40,6 +40,8 @@ export interface UserChange {
   photo?: ImageData | null;
   /** On an addition: the holders this person takes over from; they share one term. */
   replacesUserIds?: string[];
+  /** Already holds this duty: their running term gains what they take over, and its dates stay. */
+  continues?: boolean;
   /** Added on their own before any handover, so undoing one keeps them. */
   standsAlone?: boolean;
   /** On a removal: it exists only because of a handover, so undoing the handover undoes it. */
@@ -92,7 +94,6 @@ export interface DutyUserWizardState {
     institutions: boolean;
     duties: boolean;
     /** Lazily-loaded data for step 3. Members are searched on demand, not preloaded. */
-    stepData: boolean;
   };
   errors: Record<string, string[]>;
 
@@ -169,7 +170,6 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       submission: false,
       institutions: false,
       duties: false,
-      stepData: false,
     },
     errors: {},
     validation: {
@@ -211,6 +211,10 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
     return terms.find(isManageable) ?? terms.find(term => !term.via_dutiable_id) ?? terms[0];
   };
+  const holderIds = computed(() => new Set(currentUsers.value.map(user => user.id)));
+  /** Holders whose running term can take on someone else's programmes. */
+  const canContinue = (userId: string) => !holderFacts.value.get(userId)?.readOnly
+    && !state.userChanges.some(change => (change.userId === userId && change.action === 'remove') || change.replacesUserIds?.includes(userId));
   const quotaProjection = computed(() => {
     const seats = new Set(quota.value?.occupied_user_ids ?? []);
     const exOfficio = new Set(quota.value?.ex_officio_user_ids ?? []);
@@ -226,7 +230,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
     const remaining = seats.size;
     for (const change of state.userChanges) {
-      if (change.action === 'add' && (!change.endDate || change.endDate >= today)) {
+      if (change.action === 'add' && !change.continues && (!change.endDate || change.endDate >= today)) {
         seats.add(change.userId);
       }
     }
@@ -245,7 +249,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       state.sharedDates.endDate = suggestedEndDate(state.sharedDates.startDate) ?? null;
     }
     for (const change of state.userChanges) {
-      if (change.action === 'add' && !change.endDateEdited) {
+      if (change.action === 'add' && !change.continues && !change.endDateEdited) {
         change.endDate = defaultEndDate(change.startDate);
       }
     }
@@ -269,8 +273,8 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     }
     for (const change of state.userChanges) {
       if (change.action !== 'add') continue;
-      if (!change.startDateEdited) change.startDate = shared.startDate;
-      if (!change.endDateEdited) change.endDate = defaultEndDate(change.startDate);
+      if (!change.continues && !change.startDateEdited) change.startDate = shared.startDate;
+      if (!change.continues && !change.endDateEdited) change.endDate = defaultEndDate(change.startDate);
       syncHandover(change);
     }
     validateUsers();
@@ -303,7 +307,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   });
 
   const projectedUserCount = computed(() => {
-    const additions = state.userChanges.filter(c => c.action === 'add').length;
+    const additions = state.userChanges.filter(c => c.action === 'add' && !c.continues).length;
     const removals = state.userChanges.filter(c => c.action === 'remove').length;
     return currentUserCount.value + additions - removals;
   });
@@ -312,23 +316,8 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
   // Track if lazy data has been loaded
   const lazyDataLoaded = ref({
-    step3: false, // studyPrograms
     dutyTypes: false,
   });
-
-  const loadStudyPrograms = () => {
-    if (lazyDataLoaded.value.step3 || state.loading.stepData) return;
-    state.loading.stepData = true;
-    router.reload({
-      only: ['studyPrograms'],
-      onSuccess: () => {
-        lazyDataLoaded.value.step3 = true;
-      },
-      onFinish: () => {
-        state.loading.stepData = false;
-      },
-    });
-  };
 
   // Load duty types for duty creation modal
   const loadDutyTypes = () => {
@@ -413,7 +402,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
     // Check that all additions have start dates
     const missingStartDates = state.userChanges
-      .filter(c => c.action === 'add' && !c.startDate);
+      .filter(c => c.action === 'add' && !c.continues && !c.startDate);
 
     if (missingStartDates.length > 0) {
       setStepError(3, 'start_date', [$t('Visi nauji nariai turi turėti pradžios datą')]);
@@ -595,7 +584,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
   /** Keeps the outgoing holder's last day next to the successor's first, until it is changed by hand. */
   function syncHandover(addition: UserChange) {
-    const { startDate } = addition;
+    const startDate = addition.continues ? state.sharedDates.startDate : addition.startDate;
     if (startDate) addition.replacesUserIds?.forEach(outgoingId => syncOutgoing(outgoingId, startDate));
   }
 
@@ -658,9 +647,18 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     };
   };
 
+  /** The added person to bring into view, e.g. when they are picked a second time. */
+  const openedPerson = ref<{ userId: string } | null>(null);
+  const openPerson = (userId: string) => {
+    openedPerson.value = { userId };
+  };
+
+  /** Whose terms the person's own is made of: their running one, if any, and those they take over. */
+  const sourcesOf = (change: Pick<UserChange, 'userId' | 'replacesUserIds' | 'continues'>) => [...(change.continues ? [change.userId] : []), ...(change.replacesUserIds ?? [])];
+
   /** Programmes and levels that come with the handover; the successor may only add to them. */
-  const takenOver = (change: Pick<UserChange, 'replacesUserIds'>) => {
-    const details = (change.replacesUserIds ?? []).map(termDetails);
+  const takenOver = (change: Pick<UserChange, 'userId' | 'replacesUserIds' | 'continues'>) => {
+    const details = sourcesOf(change).map(termDetails);
 
     return {
       programIds: [...new Set(details.flatMap(part => part.studyProgramIds))],
@@ -675,6 +673,20 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       known.details = isFirst ? termDetails(outgoingId) : combinedDetails([known.details ?? emptyStudyDetails(), termDetails(outgoingId)]);
       known.replacesUserIds = [...(known.replacesUserIds ?? []), outgoingId];
       syncHandover(known);
+    }
+    else if (holderIds.value.has(successor.id)) {
+      const addition: UserChange = {
+        userId: successor.id,
+        userName: successor.name,
+        userEmail: successor.email,
+        userPhoto: successor.profile_photo_path,
+        action: 'add',
+        continues: true,
+        details: combinedDetails([termDetails(successor.id), termDetails(outgoingId)]),
+        replacesUserIds: [outgoingId],
+      };
+      state.userChanges.push(addition);
+      syncHandover(addition);
     }
     else {
       addUserToAdd(successor, { ...options, details: termDetails(outgoingId), replacesUserIds: [outgoingId] });
@@ -695,12 +707,12 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       return;
     }
 
-    const before = combinedDetails(addition.replacesUserIds!.map(termDetails));
-    const kept = takenOver({ replacesUserIds: remaining });
-    const gone = takenOver({ replacesUserIds: [outgoingId] });
+    const before = combinedDetails(sourcesOf(addition).map(termDetails));
+    const kept = takenOver({ ...addition, replacesUserIds: remaining });
+    const gone = takenOver({ userId: addition.userId, replacesUserIds: [outgoingId] });
     addition.replacesUserIds = remaining;
     if (addition.details) {
-      const rest = combinedDetails(remaining.map(termDetails));
+      const rest = combinedDetails(sourcesOf(addition).map(termDetails));
       const { details } = addition;
       details.studyProgramIds = details.studyProgramIds.filter(id => kept.programIds.includes(id) || !gone.programIds.includes(id));
       details.studyDegrees = details.studyDegrees.filter(degree => kept.degrees.includes(degree) || !gone.degrees.includes(degree));
@@ -800,8 +812,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       user_changes: state.userChanges.map(change => ({
         user_id: change.userId,
         action: change.action,
-        start_date: change.startDate,
-        end_date: change.endDate,
+        ...(!change.continues && { start_date: change.startDate, end_date: change.endDate }),
         ...(change.details && change.action !== 'remove' && {
           study_program_ids: [...change.details.studyProgramIds],
           study_degrees: [...change.details.studyDegrees],
@@ -894,7 +905,6 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
     // Lazy loading
     loadDutyTypes,
-    loadStudyPrograms,
 
     // User changes
     addUserToAdd,
@@ -905,6 +915,9 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     termDetails,
     handOver,
     undoHandover,
+    canContinue,
+    openedPerson,
+    openPerson,
     takenOver,
     setSharedDates,
     clearChanges,

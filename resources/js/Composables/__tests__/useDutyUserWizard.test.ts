@@ -428,6 +428,23 @@ describe('useDutyUserWizard', () => {
         expect(wizard.state.userChanges).toEqual([]);
       });
 
+      it('adds to the running term of a holder who takes over, without touching its dates', async () => {
+        const wizard = wizardWith();
+        const first = wizard.state.duty!.current_or_upcoming_users![0]! as unknown as { pivot: object };
+        const second = { ...first, id: 'other', name: 'Kitas', pivot: { ...first.pivot, id: 'term-o', study_programs: [{ id: 'sp2', name: 'Chemija' }], study_degrees: [], study_program_note: null } };
+        wizard.setDuty({ ...wizard.state.duty, id: 'pair', current_or_upcoming_users: [first, second] } as never);
+        wizard.setSharedDates({ startDate: '2027-03-01' });
+        wizard.handOver('old', person('other'));
+
+        expect(wizard.projectedUserCount.value).toBe(1);
+        expect(changeOf(wizard, 'old')?.endDate).toBe('2027-02-28');
+        await wizard.submitChanges();
+        const [change] = (vi.mocked(router.post).mock.calls.at(-1)![1] as unknown as { user_changes: Record<string, unknown>[] }).user_changes;
+        expect(change).toMatchObject({ user_id: 'other', action: 'add', study_program_ids: ['sp2', 'sp1'], study_degrees: ['MA'] });
+        expect(change).not.toHaveProperty('start_date');
+        expect(change).not.toHaveProperty('end_date');
+      });
+
       it('keeps someone added on their own when a later handover to them is undone', () => {
         const wizard = wizardWith();
         wizard.addUserToAdd(person('new'));
