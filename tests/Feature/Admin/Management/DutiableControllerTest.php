@@ -449,3 +449,16 @@ describe('ending a term', function (): void {
         expect($this->dutiable->refresh()->end_date->toDateString())->toBe($today);
     });
 });
+
+test('a term can be edited with its retired programme still assigned', function (): void {
+    $program = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+    $this->dutiable->update(['study_program_id' => $program->id]);
+
+    asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), [
+        'study_program_id' => $program->id,
+        'additional_email' => 'kontaktas@example.com',
+    ])->assertSessionHasNoErrors();
+
+    expect($this->dutiable->refresh()->study_program_id)->toBe($program->id)
+        ->and($this->dutiable->additional_email)->toBe('kontaktas@example.com');
+});

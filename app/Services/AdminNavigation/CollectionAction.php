@@ -17,6 +17,11 @@ final readonly class CollectionAction
         return new self('merge', 'shell.actions.merge.title', 'merge', $visibility);
     }
 
+    public static function import(Visibility $visibility): self
+    {
+        return new self('import', 'shell.actions.import_study_programs.title', 'import', $visibility);
+    }
+
     /** @return array{key: string, label: string, target: string} */
     public function toArray(): array
     {

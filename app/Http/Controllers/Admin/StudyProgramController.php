@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\GetTenantsForUpserts;
+use App\Actions\StudyPrograms\MergeStudyPrograms;
 use App\Enums\DegreeEnum;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\IndexStudyProgramRequest;
@@ -66,7 +67,9 @@ class StudyProgramController extends AdminController
     #[Authorize('create', StudyProgram::class)]
     public function store(StoreStudyProgramRequest $request, PostCreateRedirect $redirect)
     {
-        $studyProgram = StudyProgram::create($request->validated());
+        $studyProgram = StudyProgram::create($request->safe()->except('is_offered') + [
+            'retired_at' => $request->validated('is_offered', true) ? null : now(),
+        ]);
 
         return redirect($redirect->url($request->user(), $studyProgram, 'studyPrograms.edit', 'update', 'studyPrograms.index'))
             ->with('success', $this->entityMessage('created', 'studyProgram'));
@@ -91,7 +94,11 @@ class StudyProgramController extends AdminController
     #[Authorize('update', 'studyProgram')]
     public function update(UpdateStudyProgramRequest $request, StudyProgram $studyProgram)
     {
-        $studyProgram->update($request->validated());
+        $studyProgram->fill($request->safe()->except('is_offered'));
+        if ($request->safe()->has('is_offered')) {
+            $studyProgram->retired_at = $request->validated('is_offered') ? null : ($studyProgram->retired_at ?? now());
+        }
+        $studyProgram->save();
 
         return redirect()->route('studyPrograms.index')
             ->with('success', $this->entityMessage('updated', 'studyProgram'));
@@ -129,26 +136,7 @@ class StudyProgramController extends AdminController
             $programmes = StudyProgram::whereKey([$targetId, ...$sourceIds])->orderBy('id')->lockForUpdate()->get();
             abort_unless($programmes->count() === count($sourceIds) + 1, 404);
 
-            $targetStudyProgram = $programmes->find($targetId);
-            $sourceStudyPrograms = $programmes->except($targetId);
-            $targetLanguages = (new Dutiable)->setRelation('study_program', $targetStudyProgram)->effectiveLanguages();
-
-            foreach ($sourceStudyPrograms as $sourceStudyProgram) {
-                $terms = DB::table('dutiables')->where('study_program_id', $sourceStudyProgram->id);
-                $sourceLanguages = (new Dutiable)->setRelation('study_program', $sourceStudyProgram)->effectiveLanguages();
-
-                if ($sourceLanguages !== $targetLanguages) {
-                    (clone $terms)->whereNull('languages')->update([
-                        'languages' => json_encode($sourceLanguages, JSON_THROW_ON_ERROR),
-                        'updated_at' => DB::raw('updated_at'),
-                    ]);
-                }
-
-                $terms->update(['study_program_id' => $targetId, 'updated_at' => DB::raw('updated_at')]);
-
-                // Delete the source study program
-                $sourceStudyProgram->delete();
-            }
+            MergeStudyPrograms::execute($programmes->findOrFail($targetId), $programmes->except($targetId));
         });
 
         return redirect()->route('studyPrograms.index')

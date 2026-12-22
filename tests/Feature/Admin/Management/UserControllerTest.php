@@ -8,6 +8,7 @@ use App\Models\InstitutionCheckIn;
 use App\Models\Pivots\Dutiable;
 use App\Models\Problem;
 use App\Models\Role;
+use App\Models\StudyProgram;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
@@ -854,4 +855,20 @@ test('the user form places a closed institution assignment error on the duties f
         ->assertSessionDoesntHaveErrors('end_date');
 
     expect($duty->dutiables()->exists())->toBeFalse();
+});
+
+test('the user programme picker includes retired programmes from their term history', function (): void {
+    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $person = makeUser($this->tenant);
+    $assigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+    $person->dutiables()->firstOrFail()->update(['study_program_id' => $assigned->id]);
+
+    asUserWithInertia($coordinator)->get(route('users.show', $person))->assertOk()
+        ->assertInertia(fn ($page) => $page->loadDeferredProps('userPanels', fn ($panels) => $panels
+            ->where('assignment.studyPrograms', function ($programs) use ($assigned, $unassigned): bool {
+                $ids = collect($programs)->pluck('id');
+
+                return $ids->contains($assigned->id) && ! $ids->contains($unassigned->id);
+            })));
 });

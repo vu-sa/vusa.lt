@@ -13,6 +13,7 @@ use App\Models\InstitutionSecretary;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Pivots\Dutiable;
 use App\Models\Problem;
 use App\Models\StudyProgram;
 use App\Models\Task;
@@ -1444,4 +1445,17 @@ test('institution overview batches private agenda access for a padalinys coordin
     $addItems(4);
 
     expect($measure(5))->toBe($small);
+});
+
+test('the institution picker includes retired programmes on current terms from other faculties', function (): void {
+    $institution = Institution::factory()->for($this->tenant)->create();
+    $duty = Duty::factory()->for($institution)->create();
+    $offered = StudyProgram::factory()->forTenant($this->tenant)->create();
+    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+    $assigned = StudyProgram::factory()->retired()->create();
+    Dutiable::factory()->forDuty($duty)->withStudyProgram($assigned)->create(['end_date' => today()]);
+
+    $ids = collect(InstitutionPresenter::management($institution)['studyPrograms'])->pluck('id');
+
+    expect($ids)->toContain($offered->id, $assigned->id)->not->toContain($unassigned->id);
 });

@@ -4,6 +4,7 @@ use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionType;
+use App\Models\Pivots\Dutiable;
 use App\Models\Role;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
@@ -82,6 +83,22 @@ describe('wizard page access', function (): void {
                 ->where('studyPrograms', fn ($rows) => collect($rows)->firstWhere('id', $program->id)['languages'] === ['en'])
                 ->where('dutyTypes', fn ($rows) => collect($rows)->pluck('id')->contains($type->id))
                 ->missing('users')));
+    });
+
+    test('wizard retains the retired programme of a listed duty holder', function (): void {
+        $assigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+        $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+        $this->duty->update(['is_active' => true]);
+        Dutiable::factory()->active()->forDuty($this->duty)->withStudyProgram($assigned)->create();
+
+        asUserWithInertia($this->dutyManager)->get(route('duties.updateUsersWizard'))
+            ->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->reloadOnly('studyPrograms', fn (Assert $partial) => $partial
+                ->where('studyPrograms', function ($programs) use ($assigned, $unassigned): bool {
+                    $ids = collect($programs)->pluck('id');
+
+                    return $ids->contains($assigned->id) && ! $ids->contains($unassigned->id);
+                })));
     });
 
     test('wizard includes institution types for creation', function (): void {

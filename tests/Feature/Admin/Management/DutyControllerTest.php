@@ -1315,3 +1315,22 @@ function attachCurrentAndFormerHolders(Duty $duty): array
 
     return [$current, $former];
 }
+
+test('the duty programme picker keeps the retired programme referenced by a term', function (): void {
+    $institution = Institution::factory()->for($this->tenant)->create();
+    $duty = Duty::factory()->for($institution)->create();
+    $offered = StudyProgram::factory()->forTenant($this->tenant)->create();
+    $assigned = StudyProgram::factory()->retired()->create();
+    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+
+    Dutiable::factory()->active()->forDuty($duty)->withStudyProgram($assigned)->create();
+
+    asUserWithInertia($this->dutyManager)->get(route('duties.show', $duty))->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page->loadDeferredProps('dutyPanels',
+            fn (AssertableInertia $panels) => $panels->where('studyPrograms', function ($programs) use ($offered, $assigned, $unassigned): bool {
+                $ids = collect($programs)->pluck('id');
+
+                return $ids->contains($offered->id) && $ids->contains($assigned->id) && ! $ids->contains($unassigned->id);
+            }),
+        ));
+});

@@ -20,6 +20,7 @@ use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionLink;
 use App\Models\Meeting;
+use App\Models\Pivots\Dutiable;
 use App\Models\Problem;
 use App\Models\StudyProgram;
 use App\Models\Task;
@@ -365,7 +366,15 @@ class InstitutionPresenter
     public static function management(Institution $institution): array
     {
         $programs = [];
-        foreach (StudyProgram::query()->where('tenant_id', $institution->tenant_id)->get(['id', 'name', 'degree', 'tenant_id', 'languages']) as $program) {
+        $assigned = Dutiable::query()->whereIn('duty_id', $institution->duties()->select('duties.id'))
+            ->whereDate('start_date', '<=', today())
+            ->where(fn ($query) => $query->whereNull('end_date')->orWhereDate('end_date', '>=', today()))
+            ->select('study_program_id');
+        $options = StudyProgram::query()
+            ->where(fn ($query) => $query->offered()->where('tenant_id', $institution->tenant_id))
+            ->orWhereIn('id', $assigned);
+
+        foreach ($options->get(['id', 'name', 'degree', 'tenant_id', 'languages']) as $program) {
             $programs[] = ['id' => $program->id, 'name' => $program->name, 'degree' => $program->degree, 'languages' => $program->languages?->values()->all(), 'tenant_id' => $program->tenant_id];
         }
 

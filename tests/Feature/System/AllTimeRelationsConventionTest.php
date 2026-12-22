@@ -119,6 +119,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Http/Requests/Api/Admin/MergeCandidatesRequest.php' => ["'users'" => 1, "'duties" => 1],
     // Resource name in the record abilities model map.
     'app/Http/Requests/Api/Admin/RecordAbilitiesRequest.php' => ["'users'" => 1],
+    // The import's chosen units, validated against the tenants table.
+    'app/Http/Requests/ApplyStudyProgramImportRequest.php' => ["'tenants'" => 2],
     // User table used to validate the impersonation target.
     'app/Http/Requests/Api/Admin/StartImpersonationRequest.php' => ["'users'" => 1],
     // User table used to validate the support request assignee.
@@ -229,7 +231,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Registration options check vacancies through duties.current_users.
     'app/Services/FormOptionResolver.php' => ["'duties" => 1],
     // Institution duty catalog, current-holder displays, and the assignment picker's historical and upcoming periods.
-    'app/Services/Institutions/InstitutionPresenter.php' => ['->duties' => 5, "'duties" => 3, '->users' => 1],
+    'app/Services/Institutions/InstitutionPresenter.php' => ['->duties' => 6, "'duties" => 4, '->users' => 1],
     // Related institutions load term history for the Gantt and join the tenant table for graph edges.
     'app/Services/InstitutionRelationService.php' => ["'tenants'" => 1, "'duties" => 2],
     // Term history feeds Gantt coverage.
@@ -262,6 +264,10 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/RepStatisticsScope.php' => ["'duties" => 3],
     // Duty catalog queries and responsibility lookups with date-scoped holders.
     'app/Services/ResponsibilityResolver.php' => ['->users' => 1, '->duties' => 1, "'duties" => 9],
+    // StudyProgramCatalogue::$tenants is every unit keyed by alias, not a user's or duty's relation.
+    'app/Actions/StudyPrograms/ApplyStudyProgramChanges.php' => ['->tenants' => 2],
+    'app/Actions/StudyPrograms/BuildStudyProgramChanges.php' => ['->tenants' => 4],
+    'app/Services/StudyPrograms/StudyProgramImportPresenter.php' => ['->tenants' => 4, "'tenants'" => 1],
     // The padaliniai progress payload's key, not a relation.
     'app/Services/SeasonRewards.php' => ["'tenants'" => 1],
     // User table updates scrub all staging accounts.
