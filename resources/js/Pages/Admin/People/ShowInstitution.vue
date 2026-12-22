@@ -583,22 +583,23 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
   if (props.can.reportActivity) {
-    actions.push({ key: 'check-in', label: $t('Pridėti pažymą'), icon: Clock });
+    actions.push({ key: 'check-in', group: 'work', label: $t('Pridėti pažymą'), icon: Clock });
   }
 
   if (props.can.askAboutActivity) {
-    actions.push({ key: 'ask-activity', label: $t('shell.actions.ask_activity.title'), icon: MailQuestion });
+    actions.push({ key: 'ask-activity', group: 'work', label: $t('shell.actions.ask_activity.title'), icon: MailQuestion });
   }
 
   if (!props.readOnly) {
-    actions.push({ key: 'timeline', label: $t('dutiables.timeline.open'), icon: CalendarRange });
+    actions.push({ key: 'timeline', group: 'view', label: $t('dutiables.timeline.open'), icon: CalendarRange });
   }
-  actions.push({ key: 'public', label: $t('Atidaryti vusa.lt'), icon: ExternalLink, href: publicUrl.value, external: true });
+  actions.push({ key: 'public', group: 'view', label: $t('Atidaryti vusa.lt'), icon: ExternalLink, href: publicUrl.value, external: true });
 
   // A member hears about the institution through their seat, so following is not offered.
   if (props.subscription && !isDutyBased.value) {
     actions.push({
       key: 'follow',
+      group: 'personal',
       label: isFollowed.value ? $t('Nebesekti') : $t('Sekti'),
       icon: isFollowed.value ? EyeOff : Eye,
     });

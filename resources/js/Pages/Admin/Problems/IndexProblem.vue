@@ -187,7 +187,7 @@ const rowActions = (item: ProblemRow): CollectionRowAction[] => isDeleted.value
     ]
   : [
       { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('problems.show', item.id) },
-      ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, menuOnly: true, label: $t('Redaguoti'), icon: Pencil, href: route('problems.edit', item.id) }] : []),
+      ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('problems.edit', item.id) }] : []),
       ...(item.can_delete ? [{ key: `delete:${item.id}:${localizedTitle(item)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
     ];
 

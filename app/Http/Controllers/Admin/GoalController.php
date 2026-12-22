@@ -42,7 +42,7 @@ class GoalController extends AdminController
 
         $goals = Goal::query()
             ->whereHas('tenant', fn ($query) => $query->where('goals_enabled', true))
-            ->with(['tenant:id,shortname', 'cadence', 'responsibleDuty:id,name'])
+            ->with(['tenant:id,shortname,alias', 'cadence', 'responsibleDuty:id,name'])
             ->withCount(['steps', 'problems'])
             ->latest()
             ->get()
@@ -51,6 +51,7 @@ class GoalController extends AdminController
                 'created_at' => $goal->created_at?->toISOString(),
                 'steps_count' => $goal->steps_count,
                 'problems_count' => $goal->problems_count,
+                'public_url' => $goal->is_public ? $this->publicUrl($goal) : null,
                 'can_update' => $user->can('update', $goal),
                 'can_delete' => $user->can('delete', $goal),
             ]);

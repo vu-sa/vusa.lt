@@ -9,6 +9,7 @@ import { createMockPage } from '@/tests/helpers/createMockPage';
 import IndexBanner from '../IndexBanner.vue';
 import IndexNews from '../IndexNews.vue';
 import IndexPages from '../IndexPages.vue';
+import IndexQuickLink from '../IndexQuickLink.vue';
 import IndexCalendarEvents from '../../Calendar/IndexCalendarEvents.vue';
 import IndexEventType from '../../Calendar/IndexEventType.vue';
 import IndexDomainTypes from '../../ModelMeta/IndexDomainTypes.vue';
@@ -65,6 +66,7 @@ const emptyPage = { data: [], meta: { total: 0, current_page: 1, per_page: 50, l
 const cases: CollectionCase[] = [
   { model: 'news', prefix: 'news', component: IndexNews, props: { deletedCount: 0 }, duplicate: true, rowAbilities: true },
   { model: 'page', prefix: 'pages', component: IndexPages, props: { deletedCount: 0 }, rowAbilities: true },
+  { model: 'quickLink', prefix: 'quickLinks', component: IndexQuickLink, props: { quickLinks: [], tenants: [], reorderTenants: [], currentLang: 'lt', deletedCount: 0 } },
   { model: 'banner', prefix: 'banners', component: IndexBanner, props: { banners: emptyPage }, banner: true },
   { model: 'calendar', prefix: 'calendar', component: IndexCalendarEvents, props: { calendar: emptyPage, eventTypes: [], deletedCount: 0 }, duplicate: true },
   { model: 'studySet', prefix: 'studySets', component: IndexStudySet, props: { studySets: [], deletedCount: 0 } },
@@ -74,8 +76,9 @@ const cases: CollectionCase[] = [
 ];
 const item = { id: '1', title: 'Įrašas', name: 'Įrašas' };
 
-function actionsFor(testCase: CollectionCase, allowed: boolean, trash = false, canCreate = allowed): AdminRecordAction[] {
+function actionsFor(testCase: CollectionCase, allowed: boolean, trash = false, canCreate = allowed, canUpdate = true): AdminRecordAction[] {
   rowDeleteAllowed = allowed;
+  rowUpdateAllowed = canUpdate;
   window.history.replaceState({}, '', `/mano/${testCase.prefix}${trash ? '?showDeleted=true' : ''}`);
   vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: {
     create: { [testCase.model]: canCreate },
@@ -107,12 +110,13 @@ const kinds = (actions: AdminRecordAction[]) => actions.map(action => action.key
 
 describe.each(cases)('$prefix row actions', (testCase) => {
   beforeEach(() => vi.clearAllMocks());
+  afterEach(() => { rowUpdateAllowed = true; });
 
   it.each([false, true])('retains labelled editor access and the existing delete/duplicate gates (%s)', (allowed) => {
     const actions = actionsFor(testCase, allowed);
     if (testCase.domainType) {
       expect(actions[0]).toMatchObject({ role: 'open', primary: true, label: 'Atidaryti', href: route(`${testCase.prefix}.show`, '1') });
-      expect(actions[1]).toMatchObject({ role: 'edit', menuOnly: true, label: 'Redaguoti', href: route(`${testCase.prefix}.edit`, '1') });
+      expect(actions[1]).toMatchObject({ role: 'edit', label: 'Redaguoti', href: route(`${testCase.prefix}.edit`, '1') });
     }
     else {
       expect(actions[0]).toMatchObject({ role: 'edit', label: 'Redaguoti', href: route(`${testCase.prefix}.edit`, '1') });
@@ -121,14 +125,21 @@ describe.each(cases)('$prefix row actions', (testCase) => {
       ...(testCase.domainType ? ['open'] : []),
       'edit',
       ...(testCase.duplicate && allowed ? ['duplicate'] : []),
-      ...(!testCase.banner && allowed ? ['delete'] : []),
+      ...(!testCase.banner && (allowed || testCase.model === 'quickLink') ? ['delete'] : []),
     ]);
+  });
+
+  it.each([true, false])('uses the row update decision for Edit (%s), independently of create and delete', (canUpdate) => {
+    const actions = actionsFor(testCase, !canUpdate, false, !canUpdate, canUpdate);
+    expect(actions.find(action => action.role === 'edit')?.href).toBe(
+      canUpdate ? route(`${testCase.prefix}.edit`, '1') : undefined,
+    );
   });
 
   it.each([false, true])('preserves the original restore and force-delete gates (%s)', (allowed) => {
     const actions = actionsFor(testCase, allowed, true);
     expect(kinds(actions)).toEqual([
-      ...(testCase.banner || allowed ? ['restore'] : []),
+      ...(testCase.banner || testCase.model === 'quickLink' || allowed ? ['restore'] : []),
       ...(allowed ? ['forceDelete'] : []),
     ]);
     if (testCase.banner && !allowed) {

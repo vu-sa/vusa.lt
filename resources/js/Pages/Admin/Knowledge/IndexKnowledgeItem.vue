@@ -198,7 +198,7 @@ const columns = computed<CollectionColumn[]>(() => [
 const rowActions = (step: KnowledgeLibraryItem): CollectionRowAction[] => [
   { key: 'open', role: 'open' as const, primary: true, label: $t('Atidaryti'), icon: ArrowUpRight, href: route('knowledgeItems.show', step.id) },
   ...(step.canUpdate
-    ? [{ key: 'edit', role: 'edit' as const, menuOnly: true, label: $t('Redaguoti'), icon: Pencil, href: route('knowledgeItems.edit', step.id) }]
+    ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('knowledgeItems.edit', step.id) }]
     : []),
 ];
 

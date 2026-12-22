@@ -578,8 +578,8 @@ const primaryAction = computed<RecordAction | undefined>(() => (canUpdate.value
   : undefined));
 
 const overflowActions = computed<RecordAction[]>(() => [
-  { key: 'copy-link', label: $t('Kopijuoti nuorodą'), icon: Copy },
-  ...(props.abilities.delete ? [{ key: 'delete', label: $t('meetings.item.delete'), icon: Trash2, destructive: true }] : []),
+  { key: 'copy-link', group: 'view' as const, label: $t('Kopijuoti nuorodą'), icon: Copy },
+  ...(props.abilities.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('meetings.item.delete'), icon: Trash2, destructive: true }] : []),
 ]);
 
 const toasts = useToasts();

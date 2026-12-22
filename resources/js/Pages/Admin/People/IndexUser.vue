@@ -248,7 +248,7 @@ const actionsFor = (user: UserRow): CollectionRowAction[] => isTrash
   ? actions.rowActions(user, user.name, true)
   : [
       { key: 'open', label: $t('Atidaryti'), role: 'open' as const, primary: true, icon: ArrowUpRight, href: route('users.show', user.id) },
-      ...(rowAbilities.can(user.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: true, href: route('users.edit', user.id) }] : []),
+      ...(rowAbilities.can(user.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('users.edit', user.id) }] : []),
       ...(rowAbilities.can(user.id, 'delete') ? [{ key: `delete:${user.id}:${user.name}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
     ];
 

@@ -49,7 +49,7 @@
         <div class="min-w-0 flex-1">
           <CollectionPrimaryCell
             :title="item.text"
-            :href="isTrash ? undefined : route('quickLinks.edit', item.id)"
+            :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('quickLinks.edit', item.id)"
             :sub="[tenantLabel(item.tenant_id), item.lang?.toUpperCase(), item.link].filter(Boolean).join(' · ')"
             mono
           />
@@ -61,7 +61,7 @@
     <template #cell="{ item, column }">
       <div v-if="column.key === 'text'" class="flex items-center gap-3">
         <QuickLinkIconMark :icon="item.icon" />
-        <CollectionPrimaryCell :title="item.text" :href="isTrash ? undefined : route('quickLinks.edit', item.id)" />
+        <CollectionPrimaryCell :title="item.text" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('quickLinks.edit', item.id)" />
       </div>
       <span v-else-if="column.key === 'link'" class="font-mono text-xs text-muted-foreground">{{ item.link }}</span>
       <span v-else-if="column.key === 'tenant'" class="text-xs">{{ tenantLabel(item.tenant_id) }}</span>
@@ -163,6 +163,7 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState, SheetForm, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import type { StatusPresentation } from '@/Constants/statusIcons';
@@ -230,8 +231,11 @@ const source = useLocalCollectionSource<QuickLinkRow>({
   ],
 });
 
+const rowAbilities = useRowAbilities('quickLinks', () => isTrash ? [] : source.items.value.map(item => item.id));
+
 const actions = useCollectionRecordActions({
   source,
+  canEdit: item => rowAbilities.can(item.id, 'update'),
   routePrefix: 'quickLinks',
   canForceDelete: () => canForceDelete.value,
 });

@@ -70,6 +70,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Plus, RotateCcw, Trash2 } from '@lucide/vue';
 import { computed } from 'vue';
 
+import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
 import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
 import MeetingCollectionCell from '@/Components/Meetings/MeetingCollectionCell.vue';
 import { meetingColumns, meetingKey, meetingValueLabel, useMeetingRowActions } from '@/Components/Meetings/meetingCollection';
@@ -134,7 +135,7 @@ const actionsFor = (meeting: MeetingRow) => isTrash
       ...(meeting.abilities?.restore ? [{ key: `restore:${meeting.id}`, label: $t('Atkurti'), icon: RotateCcw, primary: !meeting.abilities?.forceDelete }] : []),
       ...(meeting.abilities?.forceDelete ? [{ key: `forceDelete:${meeting.id}:${meeting.title}`, label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
     ]
-  : liveActionsFor(meeting);
+  : [...liveActionsFor(meeting), collectionCopyLinkAction(route('meetings.show', meeting.id))];
 
 const columns = computed<CollectionColumn[]>(() => meetingColumns());
 

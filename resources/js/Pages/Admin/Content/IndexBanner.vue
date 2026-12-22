@@ -51,7 +51,7 @@
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <Link
-                v-if="!isDeleted"
+                v-if="!isDeleted && rowAbilities.can(item.id, 'update')"
                 :href="route('banners.edit', item.id)"
                 data-collection-open
                 class="truncate font-semibold hover:text-brand"
@@ -102,7 +102,7 @@
           <ImageIcon class="size-4" />
         </div>
         <Link
-          v-if="!isDeleted"
+          v-if="!isDeleted && rowAbilities.can(item.id, 'update')"
           :href="route('banners.edit', item.id)"
           data-collection-open
           class="block min-w-0 whitespace-normal wrap-anywhere font-semibold hover:text-brand"
@@ -135,7 +135,7 @@
         :status="item.is_active ? bannerStatuses.active : bannerStatuses.inactive"
         :model-value="item.is_active ? 'active' : 'inactive'"
         :options="statusOptions"
-        :editable="canCreate && !isDeleted"
+        :editable="rowAbilities.can(item.id, 'update') && !isDeleted"
         @update:model-value="value => updateStatus(item, value === 'active')"
       />
       <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
@@ -165,6 +165,7 @@
 </template>
 
 <script setup lang="ts">
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ExternalLink, Image as ImageIcon, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
@@ -216,7 +217,9 @@ const rowActions = (item: BannerRow): CollectionRowAction[] => isDeleted.value
       { key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !canForceDelete.value },
       ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
     ]
-  : [{ key: 'edit', role: 'edit', label: $t('Redaguoti'), icon: Pencil, href: route('banners.edit', item.id) }];
+  : rowAbilities.can(item.id, 'update')
+    ? [{ key: 'edit', role: 'edit', label: $t('Redaguoti'), icon: Pencil, href: route('banners.edit', item.id) }]
+    : [];
 
 function selectRowAction(key: string, item: BannerRow): void {
   if (key === 'restore') restoreBanner(item);
@@ -259,6 +262,8 @@ const source = useDatabaseCollectionSource<BannerRow>({
   preserveUrlKeys: ['showDeleted'],
   facets,
 });
+
+const rowAbilities = useRowAbilities('banners', () => isDeleted.value ? [] : source.items.value.map(item => item.id));
 
 const statusOptions = [
   { value: 'active', status: bannerStatuses.active },

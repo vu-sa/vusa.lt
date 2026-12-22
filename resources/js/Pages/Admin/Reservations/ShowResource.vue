@@ -331,15 +331,15 @@ const primaryAction = computed<RecordAction | undefined>(() => {
 
 const overflowActions = computed<RecordAction[]>(() => {
   const actions: RecordAction[] = [
-    { key: 'copy-link', label: $t('reservations.resource.copy_link'), icon: Link2 },
+    { key: 'copy-link', group: 'view' as const, label: $t('reservations.resource.copy_link'), icon: Link2 },
   ];
 
   if (props.can.update) {
-    actions.push({ key: 'edit', label: $t('reservations.resource.edit'), icon: Edit3, href: route('resources.edit', props.resource.id) });
+    actions.push({ key: 'edit', group: 'edit', label: $t('reservations.resource.edit'), icon: Edit3, href: route('resources.edit', props.resource.id) });
   }
 
   if (props.can.delete) {
-    actions.push({ key: 'delete', label: $t('reservations.resource.delete'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('reservations.resource.delete'), icon: Trash2, destructive: true });
   }
 
   return actions;

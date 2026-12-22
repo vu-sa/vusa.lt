@@ -763,16 +763,16 @@ const primaryAction = computed<ActionDescriptor | undefined>(() => {
 
 const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [
-    { key: 'timeline', label: $t('dutiables.timeline.open'), icon: CalendarRange },
+    { key: 'timeline', group: 'view' as const, label: $t('dutiables.timeline.open'), icon: CalendarRange },
   ];
 
   if (canAssignMembers.value && props.can?.reviewExOfficio) {
-    actions.push({ key: 'ex-officio-review', label: $t('dutiables.ex_officio_review.title'), icon: ListChecks });
+    actions.push({ key: 'ex-officio-review', group: 'work', label: $t('dutiables.ex_officio_review.title'), icon: ListChecks });
   }
 
   if (canManageDuty.value) {
-    actions.push({ key: 'edit', label: $t('Redaguoti pareigybę'), icon: Edit3 });
-    actions.push({ key: 'delete', label: $t('Ištrinti pareigybę'), icon: Trash2, destructive: true });
+    actions.push({ key: 'edit', group: 'edit', label: $t('Redaguoti pareigybę'), icon: Edit3 });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Ištrinti pareigybę'), icon: Trash2, destructive: true });
   }
 
   return actions;

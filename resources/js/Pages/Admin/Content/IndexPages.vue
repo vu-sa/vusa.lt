@@ -49,7 +49,7 @@
           <CollectionStatusIcon :status="pageStatus(item)" />
         </template>
         <div class="flex items-start justify-between gap-3">
-          <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches" :title="item.title" :href="isTrash ? undefined : route('pages.edit', item.id)" :clickable="isTrash && view === 'preview'" />
+          <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches" :title="item.title" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('pages.edit', item.id)" :clickable="view === 'preview'" />
         </div>
         <p class="mt-0.5 text-xs text-muted-foreground">
           {{ [dateOf(item), item.tenant_shortname, languageLabel(item.lang)].filter(Boolean).join(' · ') }}
@@ -90,7 +90,7 @@
         :title-matches="item._searchTitleMatches"
         :title="item.title"
         title-lines="wrap"
-        :href="isTrash ? undefined : route('pages.edit', item.id)"
+        :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('pages.edit', item.id)"
       />
       <span v-else-if="column.key === 'tenant'" class="block truncate text-muted-foreground" :title="item.tenant_shortname">{{ item.tenant_shortname ?? '—' }}</span>
       <span v-else-if="column.key === 'lang'" class="text-muted-foreground">{{ languageLabel(item.lang) }}</span>
@@ -207,6 +207,7 @@ const rowAbilities = useRowAbilities('pages', () => (isTrash ? [] : source.items
 
 const actions = useCollectionRecordActions<PageRow>({
   source,
+  canEdit: item => rowAbilities.can(item.id, 'update'),
   routePrefix: 'pages',
   canDelete: item => rowAbilities.can(item.id, 'delete'),
   canRestore: item => Boolean(item.abilities?.restore),
@@ -227,7 +228,7 @@ function actionsFor(item: PageRow): CollectionRowAction[] {
 
   return [
     ...rowActions.filter(action => action.key.startsWith('edit:')),
-    ...(viewUrl ? [{ key: `view:${item.id}`, label: $t('Peržiūrėti'), icon: Eye, href: viewUrl, external: true }] : []),
+    ...(viewUrl ? [{ key: `view:${item.id}`, group: 'view' as const, label: $t('Peržiūrėti'), icon: Eye, href: viewUrl, external: true }] : []),
     ...rowActions.filter(action => !action.key.startsWith('edit:')),
   ];
 }

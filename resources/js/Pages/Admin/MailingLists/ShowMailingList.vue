@@ -211,9 +211,9 @@ const primaryAction = computed<RecordAction | undefined>(() => {
 });
 
 const overflowActions = computed<RecordAction[]>(() => [
-  { key: 'copy', label: $t('mailing_lists.actions.copy_address'), icon: Copy },
-  ...(props.can.update ? [{ key: 'edit', label: $t('mailing_lists.actions.edit'), icon: Pencil }] : []),
-  ...(props.can.update && managed.value ? [{ key: 'disable-managed', label: $t('mailing_lists.actions.disable_managed'), icon: Hand }] : []),
+  { key: 'copy', group: 'view' as const, label: $t('mailing_lists.actions.copy_address'), icon: Copy },
+  ...(props.can.update ? [{ key: 'edit', group: 'edit' as const, label: $t('mailing_lists.actions.edit'), icon: Pencil }] : []),
+  ...(props.can.update && managed.value ? [{ key: 'disable-managed', group: 'work' as const, label: $t('mailing_lists.actions.disable_managed'), icon: Hand }] : []),
 ]);
 
 function finishProcessing(): void {

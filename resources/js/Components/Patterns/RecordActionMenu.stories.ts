@@ -1,0 +1,43 @@
+import { CalendarRange, Eye, Pencil, RotateCcw, Trash2, Unlink } from '@lucide/vue';
+import { userEvent, within } from 'storybook/test';
+
+import preview from '#storybook/preview';
+import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+
+import RecordActionMenu from './RecordActionMenu.vue';
+
+const actions: AdminRecordAction[] = [
+  { key: 'delete', group: 'delete', label: 'Ištrinti', icon: Trash2, destructive: true },
+  { key: 'follow', group: 'personal', label: 'Sekti', icon: Eye },
+  { key: 'restore', group: 'work', label: 'Atkurti', icon: RotateCcw },
+  { key: 'detach', group: 'change', label: 'Atsieti instituciją', icon: Unlink, destructive: true },
+  { key: 'edit', group: 'edit', label: 'Redaguoti', icon: Pencil },
+  { key: 'timeline', group: 'view', label: 'Laiko juosta', icon: CalendarRange },
+];
+
+/** Record and collection overflow actions share their group order in both menu surfaces. */
+const meta = preview.meta({
+  title: 'Admin/Patterns/RecordActionMenu',
+  component: RecordActionMenu,
+  globals: { surface: 'admin' },
+  parameters: { a11y: { test: 'error' } },
+  args: { actions, label: 'Daugiau veiksmų' },
+});
+
+export default meta;
+
+export const Dropdown = meta.story({
+  // An open menu hides the page from assistive technology while its trigger keeps focusability.
+  parameters: { a11y: { config: { rules: [{ id: 'aria-hidden-focus', enabled: false }] } } },
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByTestId('record-overflow-trigger'));
+  },
+});
+
+export const PhoneSheet = meta.story({
+  globals: { viewport: { value: 'phone', isRotated: false } },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByTestId('record-overflow-sheet-trigger'));
+  },
+});

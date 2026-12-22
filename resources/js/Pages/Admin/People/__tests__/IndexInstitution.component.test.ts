@@ -5,12 +5,18 @@ import { router, usePage } from '@inertiajs/vue3';
 
 import { commonStubs } from '@/tests/stubs';
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import { localizedRoute } from '@/Utils/LocalizedRoutes';
 
 import IndexInstitution from '../IndexInstitution.vue';
 
-const rowAbilityState = vi.hoisted(() => ({ update: false, delete: false }));
+const rowAbilityState = vi.hoisted(() => ({ update: false, delete: false, recordActivity: false, isInternal: false }));
 vi.mock('@/Composables/useRowAbilities', () => ({
-  useRowAbilities: () => ({ can: (_id: string, ability: 'update' | 'delete') => rowAbilityState[ability], invalidate: vi.fn() }),
+  useRowAbilities: () => ({ can: (_id: string, ability: keyof typeof rowAbilityState) => rowAbilityState[ability], invalidate: vi.fn() }),
+}));
+
+const openActionWindow = vi.hoisted(() => vi.fn());
+vi.mock('@/Composables/useActionWindow', () => ({
+  useActionWindow: () => ({ open: openActionWindow }),
 }));
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -75,6 +81,9 @@ const baseFilter = () => toValue(typesense.baseFilterBy as MaybeRefOrGetter<stri
 describe('IndexInstitution following', () => {
   beforeEach(() => {
     trash.active = false;
+    rowAbilityState.recordActivity = false;
+    rowAbilityState.isInternal = false;
+    openActionWindow.mockClear();
     trash.refresh.mockReset();
     vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: { forceDelete: { institution: true } } } }));
     typesense.rows = [{ id: 'i1', name_lt: 'Senatas', tenant_id: 1 }, { id: 'i2', name_lt: 'Taryba', tenant_id: 1 }];
@@ -102,6 +111,27 @@ describe('IndexInstitution following', () => {
       expect(wrapper.get(selector).text()).toContain(locale === 'en' ? 'Council' : 'Taryba');
       expect(wrapper.get(selector).text()).toContain(locale === 'en' ? 'Committee' : 'Komitetas');
       expect(wrapper.get(selector).text()).toContain('VU SA MIF');
+    }
+    wrapper.unmount();
+  });
+
+  it.each([true, false])('offers activity recording only when the server allows it (%s)', async (allowed) => {
+    rowAbilityState.recordActivity = allowed;
+    rowAbilityState.isInternal = true;
+    const wrapper = mountPage([]);
+    const row = wrapper.get('[data-testid="row"]');
+    const activity = row.find('[data-testid="dropdown-menu-content"] [data-action="activity"]');
+    expect(activity.exists()).toBe(allowed);
+    expect(row.get('[data-action="public"] a').attributes('href')).toBe(localizedRoute('contacts.institution', {
+      institution: 'i1', subdomain: 'www',
+    }, 'lt'));
+
+    if (allowed) {
+      await activity.trigger('click');
+      expect(openActionWindow).toHaveBeenCalledWith({
+        flow: 'institution.report',
+        institution: { id: 'i1', name: 'Senatas', isInternal: true },
+      });
     }
     wrapper.unmount();
   });

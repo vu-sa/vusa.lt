@@ -385,25 +385,25 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
   if (props.can.update && showDecisionAsPrimary.value) {
-    actions.push({ key: 'add-resource', label: $t('Pridėti išteklių'), icon: Plus });
+    actions.push({ key: 'add-resource', group: 'work', label: $t('Pridėti išteklių'), icon: Plus });
   }
 
   if (canAddUsers.value) {
-    actions.push({ key: 'add-user', label: $t('reservations.record.add_participant'), icon: UserPlus });
+    actions.push({ key: 'add-user', group: 'work', label: $t('reservations.record.add_participant'), icon: UserPlus });
   }
 
   if (rejectablePivotIds.value.length > 1) {
-    actions.push({ key: 'reject-all', label: $t('reservations.actions.reject'), icon: X, destructive: true });
+    actions.push({ key: 'reject-all', group: 'change', label: $t('reservations.actions.reject'), icon: X, destructive: true });
   }
 
   if (cancellablePivotIds.value.length > 0) {
-    actions.push({ key: 'cancel-all', label: $t('reservations.actions.cancel_reservation'), icon: Ban, destructive: true });
+    actions.push({ key: 'cancel-all', group: 'change', label: $t('reservations.actions.cancel_reservation'), icon: Ban, destructive: true });
   }
 
-  actions.push({ key: 'copy-link', label: $t('reservations.resource.copy_link'), icon: Link2 });
+  actions.push({ key: 'copy-link', group: 'view', label: $t('reservations.resource.copy_link'), icon: Link2 });
 
   if (props.can.delete) {
-    actions.push({ key: 'delete', label: $t('Ištrinti rezervaciją'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Ištrinti rezervaciją'), icon: Trash2, destructive: true });
   }
 
   return actions;

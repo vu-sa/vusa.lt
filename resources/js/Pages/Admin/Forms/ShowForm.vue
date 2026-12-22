@@ -184,8 +184,8 @@ const props = defineProps<{
   publicUrl: string | null;
   can: {
     update: boolean;
+    delete: boolean;
     export: boolean;
-    delete?: boolean;
   };
 }>();
 
@@ -241,6 +241,7 @@ const overflowActions = computed<RecordAction[]>(() => {
   if (props.can.update) {
     actions.push({
       key: 'edit',
+      group: 'edit',
       label: $t('Redaguoti formą'),
       icon: Edit,
       href: route('forms.edit', props.form.id),
@@ -250,6 +251,7 @@ const overflowActions = computed<RecordAction[]>(() => {
   if (props.publicUrl) {
     actions.push({
       key: 'view-public',
+      group: 'view',
       label: $t('Atidaryti viešą formą'),
       icon: ExternalLink,
       href: props.publicUrl,
@@ -257,17 +259,22 @@ const overflowActions = computed<RecordAction[]>(() => {
     });
     actions.push({
       key: 'copy-link',
+      group: 'view',
       label: $t('Kopijuoti nuorodą'),
       icon: Copy,
     });
   }
 
-  actions.push({
-    key: 'delete',
-    label: $t('Šalinti formą'),
-    icon: Trash2,
-    destructive: true,
-  });
+  if (props.can.delete) {
+    actions.push({
+      key: 'delete',
+      group: 'delete',
+      role: 'delete',
+      label: $t('Šalinti formą'),
+      icon: Trash2,
+      destructive: true,
+    });
+  }
 
   return actions;
 });

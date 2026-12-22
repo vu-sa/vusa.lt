@@ -6,6 +6,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import { commonStubs } from '@/tests/stubs';
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 
 import IndexMeeting from '../IndexMeeting.vue';
 
@@ -84,8 +85,9 @@ it.each([true, false])('offers a deep link to the meeting edit sheet only when a
   rows.trash = false;
   rowAbilityState.update = allowed;
   const wrapper = mountPage();
-  const actions = wrapper.findComponent(CollectionPageStub).props('rowActions')({ id: 'm1', title: 'Posėdis' });
+  const actions: AdminRecordAction[] = wrapper.findComponent(CollectionPageStub).props('rowActions')({ id: 'm1', title: 'Posėdis' });
   expect(actions.some(action => action.role === 'edit')).toBe(allowed);
   expect(actions.some(action => action.role === 'open')).toBe(true);
+  expect(actions.find(action => action.key === 'copy-link')).toMatchObject({ clipboard: { text: route('meetings.show', 'm1') } });
   wrapper.unmount();
 });

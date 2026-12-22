@@ -167,6 +167,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowRight, Check, CheckCheck, Merge, PackageX, Plus, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
+import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
@@ -204,9 +205,12 @@ const actionsFor = (reservation: DashboardReservation) => {
   const actions = reservationRowActions(reservation);
   const hasDecision = actions.some(action => action.primary);
 
-  return actions.map(action => action.role === 'open'
-    ? { ...action, primary: !hasDecision, menuOnly: hasDecision }
-    : action);
+  return [
+    ...actions.map(action => action.role === 'open'
+      ? { ...action, primary: !hasDecision, menuOnly: hasDecision }
+      : action),
+    collectionCopyLinkAction(route('reservations.show', reservation.id)),
+  ];
 };
 
 const props = defineProps<{

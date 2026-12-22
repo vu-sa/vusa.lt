@@ -515,13 +515,14 @@ const overflowActions = computed<RecordAction[]>(() => {
   const actions: RecordAction[] = [];
 
   if (props.abilities.attachInstitution) {
-    actions.push({ key: 'attach-institution', label: $t('Pridėti instituciją'), icon: Link2 });
+    actions.push({ key: 'attach-institution', group: 'work', label: $t('Pridėti instituciją'), icon: Link2 });
   }
 
   if (props.abilities.update && (props.meeting.institutions?.length ?? 0) > 1) {
     props.meeting.institutions?.forEach((institution) => {
       actions.push({
         key: `detach-institution:${institution.id}`,
+        group: 'change',
         label: `${$t('Pašalinti instituciją')}: ${institution.name}`,
         icon: Link2,
         destructive: true,
@@ -530,16 +531,16 @@ const overflowActions = computed<RecordAction[]>(() => {
   }
 
   if (props.abilities.update && isInternalBody.value && !calendarEvent.value) {
-    actions.push({ key: 'announce', label: $t('Paskelbti kalendoriuje'), icon: CalendarPlus });
+    actions.push({ key: 'announce', group: 'work', label: $t('Paskelbti kalendoriuje'), icon: CalendarPlus });
   }
   else if (props.abilities.update && calendarEvent.value) {
-    actions.push({ key: 'unlink-calendar', label: $t('Atsieti nuo kalendoriaus'), icon: CalendarX });
+    actions.push({ key: 'unlink-calendar', group: 'change', label: $t('Atsieti nuo kalendoriaus'), icon: CalendarX });
   }
 
-  actions.push({ key: 'copy-link', label: $t('Kopijuoti nuorodą'), icon: Copy });
+  actions.push({ key: 'copy-link', group: 'view', label: $t('Kopijuoti nuorodą'), icon: Copy });
 
   if (props.abilities.delete) {
-    actions.push({ key: 'delete', label: $t('Šalinti posėdį'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Šalinti posėdį'), icon: Trash2, destructive: true });
   }
 
   return actions;

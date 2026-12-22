@@ -259,7 +259,7 @@ const sections = computed<RecordPageSection[]>(() => [
     : []),
 ]);
 const primaryAction = computed<RecordAction | undefined>(() => props.can.update ? { key: 'edit', label: $t('Redaguoti'), icon: Edit } : undefined);
-const overflowActions = computed<RecordAction[]>(() => props.can.delete ? [{ key: 'delete', label: $t('Šalinti'), icon: Trash2, destructive: true }] : []);
+const overflowActions = computed<RecordAction[]>(() => props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('Šalinti'), icon: Trash2, destructive: true }] : []);
 function handleAction(action: string): void {
   if (action === 'edit') router.visit(route(`${resource}.edit`, props.contentType.id));
   if (action === 'delete') deleteOpen.value = true;

@@ -1,10 +1,9 @@
 import { usePage } from '@inertiajs/vue3';
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ArrowUpRight } from '@lucide/vue';
+import { ArrowUpRight, Pencil } from '@lucide/vue';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
-import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
 import IndexKnowledgeItem from '@/Pages/Admin/Knowledge/IndexKnowledgeItem.vue';
 import { KnowledgeItemKind } from '@/Types/enums';
 import type { KnowledgeLibraryItem } from '@/Types/learning';
@@ -46,7 +45,7 @@ it('opens sections from the library header', async () => {
   wrapper.unmount();
 });
 
-it.each([true, false])('leads the Wiki table with open and keeps edit in the menu when editable is %s', async (canUpdate) => {
+it.each([true, false])('leads the Wiki table with Open and shows an edit pencil when allowed (%s)', async (canUpdate) => {
   window.history.replaceState({}, '', '/mano/knowledge/library?view=table');
   vi.mocked(usePage).mockReturnValue({ ...createMockPage(), url: '/mano/knowledge/library?view=table' });
   const item: KnowledgeLibraryItem = {
@@ -72,7 +71,13 @@ it.each([true, false])('leads the Wiki table with open and keeps edit in the men
   expect(open.attributes('data-collection-row-action')).toBe('primary');
   expect(open.text()).toBe('Atidaryti');
   expect(open.findComponent(ArrowUpRight).exists()).toBe(true);
-  expect(actions.findComponent(RecordActionMenu).props('actions').map((action: { key: string }) => action.key)).toEqual(canUpdate ? ['edit'] : []);
+  const edit = actions.find('a[data-action="edit"]');
+  expect(edit.exists()).toBe(canUpdate);
+  if (canUpdate) {
+    expect(edit.attributes('aria-label')).toBe('Redaguoti');
+    expect(edit.findComponent(Pencil).exists()).toBe(true);
+    expect(edit.text()).toBe('');
+  }
   wrapper.unmount();
 });
 
