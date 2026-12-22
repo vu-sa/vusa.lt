@@ -7,8 +7,8 @@
     </SheetTrigger>
     <SheetContent
       data-slot="activity-log-sheet"
-      :side="isMobile ? 'bottom' : 'right'"
-      :class="['flex flex-col gap-0 p-0', isMobile ? 'h-[92dvh] max-h-[92dvh]' : 'w-full sm:max-w-xl']"
+      :side
+      :class="['flex flex-col gap-0 p-0', sizeClasses]"
     >
       <SheetHeader class="border-b border-border px-6 py-4">
         <SheetTitle class="text-xl font-semibold tracking-tight text-foreground">
@@ -71,7 +71,7 @@ import { ScrollArea } from '@/Components/ui/scroll-area';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/Components/ui/sheet';
 import { useActivityLog } from '@/Composables/useActivityLog';
-import { useIsMobile } from '@/Composables/useIsMobile';
+import { useSheetSide } from '@/Composables/useSheetSide';
 
 import ActivityLogFeed from './ActivityLogFeed.vue';
 
@@ -84,7 +84,7 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { default: false });
 
-const isMobile = useIsMobile();
+const { side, sizeClasses } = useSheetSide();
 const activityLog = useActivityLog(props.subjectType, props.subjectId);
 
 const scope = computed(() => activityLog.filters.value.scope ?? 'tree');

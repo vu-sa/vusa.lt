@@ -129,10 +129,11 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { Activity, ChartNoAxesCombined } from '@lucide/vue';
-import { useIntersectionObserver, useMediaQuery } from '@vueuse/core';
+import { useIntersectionObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, ref, watch } from 'vue';
 
+import { useAtLeast } from '@/Composables/useAtLeast';
 import { provideGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
 import type { GanttTimelineBounds } from '@/Components/Graphs/types';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
@@ -177,7 +178,7 @@ const props = defineProps<{
 const ATTENTION_LIMIT = 4;
 
 const actionWindow = useActionWindow();
-const isAtLeastMd = useMediaQuery('(min-width: 768px)');
+const isAtLeastMd = useAtLeast('md');
 
 const hasStats = computed(() => props.statsTenants.length > 0);
 

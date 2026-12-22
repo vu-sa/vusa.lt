@@ -33,7 +33,7 @@
            silently vanished and the selector kept its 156px on a phone — pushing the menu button
            clean off the viewport. -->
       <div class="max-lg:hidden [[data-a11y-font-scale=xl]_&]:hidden">
-        <PadalinysSelector :size="smallerThanSm ? 'tiny' : 'small'" />
+        <PadalinysSelector />
       </div>
 
       <!-- `ml-auto` here, not on the utility cluster: the design groups the nav to the right,
@@ -60,7 +60,6 @@
 </template>
 
 <script setup lang="ts">
-import { breakpointsTailwind, useBreakpoints } from '@vueuse/core';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
@@ -81,9 +80,6 @@ defineProps<{
 }>();
 
 const page = usePage();
-
-const breakpoints = useBreakpoints(breakpointsTailwind);
-const smallerThanSm = breakpoints.smaller('sm');
 
 const { hasSecondMenu } = useSecondMenu();
 

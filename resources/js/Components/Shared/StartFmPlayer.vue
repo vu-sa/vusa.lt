@@ -64,10 +64,11 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue';
-import { useElementSize, useMediaQuery } from '@vueuse/core';
+import { useElementSize } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from '@lucide/vue';
 
+import { useAtLeast } from '@/Composables/useAtLeast';
 import { Button } from '@/Components/ui/button';
 import { Spinner } from '@/Components/ui/spinner';
 import { useStartFm } from '@/Composables/useStartFm';
@@ -86,7 +87,7 @@ const audio = useTemplateRef<HTMLAudioElement>('audio');
 const panel = useTemplateRef<HTMLElement>('panel');
 const volumeExpanded = ref(false);
 const volumeId = `start-fm-volume-${useId()}`;
-const desktop = useMediaQuery('(min-width: 768px)');
+const desktop = useAtLeast('md');
 const { height } = useElementSize(panel, undefined, { box: 'border-box' });
 const icons = computed(() => props.surface === 'admin'
   ? { play: Play, pause: Pause, retry: RotateCcw, volume: Volume2, muted: VolumeX, close: X }

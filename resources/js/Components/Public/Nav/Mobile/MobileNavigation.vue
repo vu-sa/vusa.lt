@@ -107,10 +107,11 @@
 <script setup lang="ts">
 import { computed, ref, watch, type HTMLAttributes } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { useMediaQuery, useMounted } from '@vueuse/core';
+import { useMounted } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { DialogContent as MobileDialogContent, DialogOverlay, DialogRoot, DialogTitle as MobileDialogTitle, DialogTrigger } from 'reka-ui';
 
+import { useAtLeast } from '@/Composables/useAtLeast';
 import LocaleButton from '@/Components/Public/Nav/LocaleButton.vue';
 import SearchButton from '@/Components/Public/Nav/SearchButton.vue';
 import { AccessibilityMenu, HeaderWordmark } from '@/Components/Public/Base';
@@ -140,7 +141,7 @@ const page = usePage();
 
 const open = ref(false);
 const mounted = useMounted();
-const desktop = useMediaQuery('(min-width: 64rem)');
+const desktop = useAtLeast('lg');
 const { fontScale } = useAccessibilityPreferences();
 const desktopNavigationVisible = computed(() => desktop.value && fontScale.value !== 'xl');
 const closeButtonRef = ref<{ $el?: HTMLElement } | null>(null);

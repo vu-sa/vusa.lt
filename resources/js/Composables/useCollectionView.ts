@@ -1,6 +1,8 @@
 import { computed, ref, type Ref } from 'vue';
-import { useLocalStorage, useMediaQuery } from '@vueuse/core';
+import { useLocalStorage } from '@vueuse/core';
 import { usePage } from '@inertiajs/vue3';
+
+import { useAtLeast } from '@/Composables/useAtLeast';
 
 export type CollectionViewMode = 'cards' | 'rows' | 'table' | 'preview';
 
@@ -46,8 +48,8 @@ export function useCollectionView(options: UseCollectionViewOptions) {
   const fromUrl = syncToUrl ? new URLSearchParams(window.location.search).get('view') : null;
   const chosen: Ref<CollectionViewMode> = ref(isViewMode(fromUrl) ? fromUrl : remembered.value);
 
-  const isAtLeastMd = useMediaQuery('(min-width: 768px)');
-  const isAtLeastXl = useMediaQuery('(min-width: 1280px)');
+  const isAtLeastMd = useAtLeast('md');
+  const isAtLeastXl = useAtLeast('xl');
 
   const offersCards = options.views?.includes('cards') ?? false;
 

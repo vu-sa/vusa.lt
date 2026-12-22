@@ -41,10 +41,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { ChevronLeft, ClipboardPaste, ListPlus, SkipForward } from '@lucide/vue';
 
-import { useActionWindow } from '@/Composables/useActionWindow';
+import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
 import { Button } from '@/Components/ui/button';
 import type { AgendaItemFormData } from '@/Composables/useMeetingCreation';
 
@@ -56,12 +55,12 @@ import AgendaItemsEditor from '../AgendaItemsEditor.vue';
 
 const { draft, advance, setAgendaItems, updateMeeting } = useActionWindow();
 
-const titles = ref<string[]>(draft.agendaItems.length > 0
+const titles = useScreenState<string[]>('titles', () => draft.agendaItems.length > 0
   ? draft.agendaItems.map(item => item.title)
   : ['']);
 
-const editing = ref(draft.agendaItems.length > 0);
-const privateFlags = ref(draft.agendaItems.map(item => Boolean(item.is_private)));
+const editing = useScreenState('editing', () => draft.agendaItems.length > 0);
+const privateFlags = useScreenState('privateFlags', () => draft.agendaItems.map(item => Boolean(item.is_private)));
 
 const startEditing = () => {
   updateMeeting({ open_bulk_agenda: false });

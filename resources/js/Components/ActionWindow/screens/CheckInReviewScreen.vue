@@ -36,10 +36,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 
-import { useActionWindow, type ScreenId } from '@/Composables/useActionWindow';
+import { useActionWindow, useScreenState, type ScreenId } from '@/Composables/useActionWindow';
 import { invalidateActionWindowData } from '@/Composables/useActionWindowData';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
@@ -52,7 +52,7 @@ import { useWindowDates } from '../useWindowDates';
 const { draft, stack, editFromHere, close, updateCheckIn } = useActionWindow();
 
 const dates = useWindowDates();
-const submitting = ref(false);
+const submitting = useScreenState('submitting', () => false);
 
 const isOnStack = (id: ScreenId) => stack.some(frame => frame.id === id);
 

@@ -210,6 +210,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowDownNarrowWide, ChevronRight, ChevronsDownUp, ChevronsUpDown, Link2 } from '@lucide/vue';
 
+import { useBelow } from '@/Composables/useAtLeast';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { renderTodayLine } from '@/Components/Graphs/renderers/renderTodayLine';
 import { renderBackground } from '@/Components/Graphs/renderers/renderBackground';
@@ -294,7 +295,7 @@ const chartSvg = ref<SVGSVGElement | null>(null);
 const headerSvg = ref<SVGSVGElement | null>(null);
 
 // A phone cannot spare 260px of names, or the chart is left a sliver; the handle still widens it.
-const labelWidth = ref(typeof window !== 'undefined' && window.innerWidth < 640 ? 150 : 260);
+const labelWidth = ref(useBelow('sm').value ? 150 : 260);
 const scrollTop = ref(0);
 const colors = shallowRef(getGanttColors(isDarkModeActive()));
 const timelineColors = shallowRef(getTimelineColors(isDarkModeActive()));

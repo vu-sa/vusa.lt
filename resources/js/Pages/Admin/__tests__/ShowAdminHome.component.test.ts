@@ -101,7 +101,7 @@ describe('ShowAdminHome', () => {
   ])('the countdown before the season on %s', (_, desktop, variant) => {
     const countdownSlots = async (seasonalDecorations: boolean) => {
       stubGlobal('matchMedia', (query: string) => ({
-        matches: desktop && query.includes('min-width'),
+        matches: desktop && query === '(min-width: 48rem)',
         media: query,
         onchange: null,
         addListener: vi.fn(),

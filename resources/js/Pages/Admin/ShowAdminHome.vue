@@ -21,7 +21,7 @@
     </template>
 
     <!-- Below md the countdown sits under the hero. -->
-    <SeasonCountdown v-if="!isDesktopHome && seasonCountdown && seasonalDecorations" :starts-at="seasonCountdown.startsAt" variant="row" class="md:hidden" />
+    <SeasonCountdown v-if="!isDesktopHome && seasonCountdown && seasonalDecorations" :starts-at="seasonCountdown.startsAt" variant="row" />
 
     <!-- One grid: the sidebar keeps its place whatever the main column holds; phones stack it after. -->
     <div class="grid gap-8 lg:grid-cols-[1.65fr_1fr]" data-slot="home-primary-section">
@@ -61,9 +61,9 @@
         <!-- Below md the hero has no room for the tree, so it comes down here as a card. -->
         <Deferred v-if="!isDesktopHome && season && decorationsOn" data="seasonTree">
           <template #fallback>
-            <CollectionSkeleton :rows="1" class="md:hidden" />
+            <CollectionSkeleton :rows="1" />
           </template>
-          <SeasonTreeCard v-if="seasonTree" :tree="seasonTree" class="md:hidden" />
+          <SeasonTreeCard v-if="seasonTree" :tree="seasonTree" />
         </Deferred>
       </aside>
     </div>
@@ -90,11 +90,11 @@
 
 <script setup lang="ts">
 import { Deferred, router, usePage } from '@inertiajs/vue3';
-import { useMediaQuery } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, watch } from 'vue';
 import type { DriveStep } from 'driver.js';
 
+import { useAtLeast } from '@/Composables/useAtLeast';
 import MyActivityRequests, { type ActiveActivityRequests } from '@/Components/Home/MyActivityRequests.vue';
 import AttentionQueue from '@/Components/Home/AttentionQueue.vue';
 import CreateShortcuts from '@/Components/Home/CreateShortcuts.vue';
@@ -122,7 +122,6 @@ import { CollectionSkeleton, OverviewStatusList } from '@/Components/Patterns';
 import { addressivize } from '@/Utils/String';
 import { SeasonCountdown, SeasonHeroWeather, SeasonTreeCard, SeasonTreeHero, useSeason, type SeasonTreeSummary } from '@/Features/Admin/Seasons';
 import { useProductTour } from '@/Composables/useProductTour';
-import { useIsMobile } from '@/Composables/useIsMobile';
 import { provideTour } from '@/Composables/useTourProvider';
 import { useActionWindow, type ActionWindowInstitutionRef } from '@/Composables/useActionWindow';
 import { useUIPreferences } from '@/Composables/useUIPreferences';
@@ -160,7 +159,7 @@ const props = defineProps<{
 }>();
 
 const { season, decorationsOn, weatherOn } = useSeason();
-const isDesktopHome = useMediaQuery('(min-width: 768px)');
+const isDesktopHome = useAtLeast('md');
 // Not `decorationsOn`: it needs an active season, and the countdown only runs before one.
 const { savingSeasonalDecorations, seasonalDecorations } = useUIPreferences();
 
@@ -184,8 +183,6 @@ const hasAtstovavimas = computed(() => Boolean(
 
 const actionWindow = useActionWindow();
 
-const isMobile = useIsMobile();
-
 const tourStep = (key: string, anchor?: string): DriveStep => ({
   element: anchor ? `[data-tour="${anchor}"]` : undefined,
   popover: {
@@ -195,7 +192,7 @@ const tourStep = (key: string, anchor?: string): DriveStep => ({
 });
 
 // Phones and desktops have different chrome, so each gets its own walk through it.
-const tourSteps = computed<DriveStep[]>(() => isMobile.value
+const tourSteps = computed<DriveStep[]>(() => !isDesktopHome.value
   ? [
       tourStep('welcome'),
       tourStep('section_switcher', 'section-switcher'),

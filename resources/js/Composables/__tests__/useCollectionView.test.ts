@@ -11,7 +11,7 @@ vi.mock('@vueuse/core', async (importOriginal) => {
 
   return {
     ...actual,
-    useMediaQuery: (query: string) => computed(() => (query.includes('768') ? media.md : media.xl)),
+    useMediaQuery: (query: string) => computed(() => (query === '(min-width: 48rem)' ? media.md : query === '(min-width: 80rem)' && media.xl)),
   };
 });
 

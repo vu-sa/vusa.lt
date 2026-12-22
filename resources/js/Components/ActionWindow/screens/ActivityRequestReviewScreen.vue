@@ -104,7 +104,7 @@ import { router } from '@inertiajs/vue3';
 import { Send, MailX } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { useActionWindow } from '@/Composables/useActionWindow';
+import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
 import { useApiMutation } from '@/Composables/useApi';
 import StagingNote from '@/Components/StagingNote.vue';
 import { describeInstitutionActivity } from '@/Components/Institutions/institutionActivity';
@@ -124,7 +124,7 @@ interface Row { key: string; institution: { id: string; name: string }; recipien
 
 const { draft, editFromHere, close, updateActivityRequest } = useActionWindow();
 const dates = useWindowDates();
-const submitting = ref(false);
+const submitting = useScreenState('submitting', () => false);
 const byPeople = computed(() => draft.activityRequest.mode === 'people');
 
 const institutionIds = computed(() => byPeople.value

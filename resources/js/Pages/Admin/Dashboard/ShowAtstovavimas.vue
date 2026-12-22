@@ -116,11 +116,12 @@
 
 <script setup lang="ts">
 import { Deferred, Link } from '@inertiajs/vue3';
-import { useIntersectionObserver, useMediaQuery } from '@vueuse/core';
+import { useIntersectionObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Building2, Eye } from '@lucide/vue';
 import { computed, onMounted, ref, watch } from 'vue';
 
+import { useAtLeast } from '@/Composables/useAtLeast';
 import { provideGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
 import type { GanttTimelineBounds } from '@/Components/Graphs/types';
 import { Button } from '@/Components/ui/button';
@@ -134,7 +135,6 @@ import type { HomeCoordinator, HomeFollowedInstitutions, HomeMeeting, Institutio
 import InstitutionsNeedingAttention from '@/Components/Home/InstitutionsNeedingAttention.vue';
 import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
 import { useActionWindow } from '@/Composables/useActionWindow';
-import { useIsMobile } from '@/Composables/useIsMobile';
 import { useProductTour } from '@/Composables/useProductTour';
 import { provideTour } from '@/Composables/useTourProvider';
 
@@ -174,7 +174,7 @@ const props = defineProps<{
 }>();
 
 const actionWindow = useActionWindow();
-const isAtLeastMd = useMediaQuery('(min-width: 768px)');
+const isAtLeastMd = useAtLeast('md');
 
 const relatedInstitutions = computed<AtstovavimasInstitution[]>(() =>
   (props.relatedInstitutions ?? []).map(institution => ({ ...institution, id: String(institution.id) })));
@@ -355,8 +355,6 @@ const checkInInstitutionName = computed(() => {
 
 // --- Tour -------------------------------------------------------------------------------------
 
-const isMobile = useIsMobile();
-
 const { startTour, startTourIfNew } = useProductTour({
   tourId: 'atstovavimas-overview-v1',
   // Steps whose anchor is absent (an empty section, the timeline on a phone) are skipped.
@@ -382,7 +380,7 @@ const { startTour, startTourIfNew } = useProductTour({
       },
     },
     {
-      element: isMobile.value ? '[data-tour="action-create-mobile"]' : '[data-tour="action-create"]',
+      element: isAtLeastMd.value ? '[data-tour="action-create"]' : '[data-tour="action-create-mobile"]',
       popover: {
         title: $t('tutorials.atstovavimas_overview.create_meeting.title'),
         description: $t('tutorials.atstovavimas_overview.create_meeting.description'),

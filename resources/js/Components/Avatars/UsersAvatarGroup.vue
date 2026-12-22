@@ -136,9 +136,9 @@
 <script setup lang="ts" generic="T extends AvatarUser = AvatarUser">
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { breakpointsTailwind, useBreakpoints } from '@vueuse/core';
 import { ChevronDown } from '@lucide/vue';
 
+import { useBelow } from '@/Composables/useAtLeast';
 import { Avatar, AvatarFallback, avatarSizeClasses, mapPixelToSize, avatarTextSizes, type AvatarSize } from '@/Components/ui/avatar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 
@@ -189,9 +189,8 @@ const { onOpenChange, triggerListeners, contentListeners } = useHoverPopover(ope
 
 const { hrefFor } = useUserLink();
 
-const breakpoints = useBreakpoints(breakpointsTailwind);
-const isSmallerThanSm = breakpoints.smaller('sm');
-const isSmallerThanMd = breakpoints.smaller('md');
+const isSmallerThanSm = useBelow('sm');
+const isSmallerThanMd = useBelow('md');
 
 const maxVisibleUsers = computed(() => {
   const defaultMax = props.max ?? 4;

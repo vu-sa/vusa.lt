@@ -137,8 +137,8 @@
 
     <Sheet :open="showReservationResourceCreateModal" @update:open="showReservationResourceCreateModal = $event">
       <SheetContent
-        :side="isMobile ? 'bottom' : 'right'"
-        :class="['flex flex-col p-0', isMobile ? 'h-[92dvh] max-h-[92dvh]' : 'w-full sm:max-w-xl']"
+        :side
+        :class="['flex flex-col p-0', sizeClasses]"
         data-slot="reservation-resource-sheet"
       >
         <SheetHeader class="border-b border-border px-6 py-4">
@@ -227,7 +227,7 @@ import { Button } from '@/Components/ui/button';
 import { controlVariants } from '@/Components/ui/control';
 import { Label } from '@/Components/ui/label';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
-import { useIsMobile } from '@/Composables/useIsMobile';
+import { useSheetSide } from '@/Composables/useSheetSide';
 import { RESERVATION_CARD_MODAL_TITLES } from '@/Constants/I18n/CardModalTitles';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import { ModelEnum } from '@/Types/enums';
@@ -252,7 +252,7 @@ const props = defineProps<{
   allResources?: App.Entities.Resource[];
 }>();
 
-const isMobile = useIsMobile();
+const { side, sizeClasses } = useSheetSide();
 const { copy: copyUrl } = useClipboard({ legacy: true });
 
 const canAddUsers = computed(() => props.can.addUsers ?? props.can.update);

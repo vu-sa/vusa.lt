@@ -320,10 +320,11 @@
 import type { Component } from 'vue';
 import { computed, nextTick, provide, ref, useId, useSlots, watch } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { useMediaQuery, useResizeObserver } from '@vueuse/core';
+import { useResizeObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronLeft, ChevronRight, History } from '@lucide/vue';
 
+import { useAtLeast } from '@/Composables/useAtLeast';
 import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { QUIET_EMPTY_STATE_KEY } from '@/Components/Patterns/emptyState';
@@ -454,7 +455,7 @@ if (props.sectionQueryKey) {
   }
 }
 
-const isDesktop = useMediaQuery('(min-width: 768px)');
+const isDesktop = useAtLeast('md');
 const switcherId = useId();
 // A link to a section other than the first (`?tab=`) opens just that section on a phone too.
 const mobileSection = computed({ get: () => currentSection.value, set: (value) => {

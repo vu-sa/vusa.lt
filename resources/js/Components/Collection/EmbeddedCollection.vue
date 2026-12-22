@@ -85,10 +85,10 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { useMediaQuery } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
+import { useAtLeast } from '@/Composables/useAtLeast';
 import type { CollectionSource } from '@/Composables/useCollectionSource';
 import { useCollectionControls } from '@/Composables/useCollectionControls';
 import { useCollectionView, type CollectionViewMode } from '@/Composables/useCollectionView';
@@ -138,7 +138,7 @@ defineSlots<{
   empty?: () => unknown;
 }>();
 
-const isAtLeastMd = useMediaQuery('(min-width: 768px)');
+const isAtLeastMd = useAtLeast('md');
 
 const { view, availableViews, setView, filtersOpen } = useCollectionView({
   collection: props.collection,
