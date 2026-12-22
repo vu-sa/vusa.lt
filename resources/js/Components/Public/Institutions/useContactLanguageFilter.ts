@@ -1,5 +1,6 @@
 import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue';
 
+import type { CuratorSection } from '@/Types/contacts';
 import type { StudyLanguage } from '@/Utils/studyLanguages';
 
 export type ContactLanguage = 'all' | StudyLanguage;
@@ -14,7 +15,11 @@ const speaks = (contact: ContactWithLanguages, language: StudyLanguage): boolean
 /** English pages open on the English-speaking curators; everyone else stays one press away. */
 export function useContactLanguageFilter<T extends ContactWithLanguages>(
   contacts: MaybeRefOrGetter<T[]>,
-  options: { enabled: MaybeRefOrGetter<boolean>; locale: MaybeRefOrGetter<string> },
+  options: {
+    enabled: MaybeRefOrGetter<boolean>;
+    locale: MaybeRefOrGetter<string>;
+    sections?: MaybeRefOrGetter<CuratorSection[] | null | undefined>;
+  },
 ) {
   const chosen = ref<ContactLanguage | null>(null);
 
@@ -24,7 +29,12 @@ export function useContactLanguageFilter<T extends ContactWithLanguages>(
     return matching > 0 && matching < toValue(contacts).length;
   };
 
-  const visible = computed(() => toValue(options.enabled) && (separates('lt') || separates('en')));
+  const visible = computed(() => toValue(options.enabled) && (separates('lt') || separates('en') || separates('other')));
+  const languages = computed<StudyLanguage[]>(() => [
+    'lt',
+    'en',
+    ...(toValue(contacts).some(contact => speaks(contact, 'other')) ? ['other' as const] : []),
+  ]);
 
   const language = computed<ContactLanguage>({
     get: () => {
@@ -43,5 +53,13 @@ export function useContactLanguageFilter<T extends ContactWithLanguages>(
     return selected === 'all' ? toValue(contacts) : toValue(contacts).filter(contact => speaks(contact, selected));
   });
 
-  return { visible, language, filtered };
+  // Someone may mentor one programme in English and another in Lithuanian, so each section asks for itself.
+  const sections = computed<CuratorSection[]>(() => (toValue(options.sections) ?? [])
+    .map(section => ({
+      ...section,
+      people: section.people.filter(person => language.value === 'all' || person.languages.includes(language.value)),
+    }))
+    .filter(section => section.people.length > 0));
+
+  return { visible, languages, language, filtered, sections };
 }

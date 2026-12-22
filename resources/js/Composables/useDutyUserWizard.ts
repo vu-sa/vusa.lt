@@ -14,8 +14,8 @@ export interface UserChange {
   startDate?: string;
   endDate?: string | null;
   endDateEdited?: boolean;
-  studyProgramId?: string | null;
-  studyProgramName?: string | null;
+  studyProgramIds?: readonly string[];
+  studyProgramNames?: readonly string[];
   isNewUser?: boolean;
 }
 
@@ -421,7 +421,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   };
 
   // User change methods
-  const addUserToAdd = (user: App.Entities.User, options: { startDate?: string; endDate?: string | null; studyProgramId?: string | null } = {}) => {
+  const addUserToAdd = (user: App.Entities.User, options: { startDate?: string; endDate?: string | null; studyProgramIds?: string[] } = {}) => {
     if (quotaReached.value) return;
 
     const startDate = options.startDate || todayIso();
@@ -429,7 +429,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       startDate,
       endDate: options.endDate === undefined ? suggestedEndDate(startDate) : options.endDate,
       endDateEdited: options.endDate !== undefined,
-      studyProgramId: options.studyProgramId,
+      studyProgramIds: options.studyProgramIds,
     };
     const existing = state.userChanges.find(change => change.userId === user.id);
     if (existing) {
@@ -526,7 +526,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
           action: c.action,
           start_date: c.startDate,
           end_date: c.endDate,
-          study_program_id: c.studyProgramId,
+          study_program_ids: c.studyProgramIds && [...c.studyProgramIds],
         })),
         new_users: state.newUsersToCreate,
       };

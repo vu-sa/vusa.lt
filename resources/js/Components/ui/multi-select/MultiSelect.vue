@@ -1,5 +1,5 @@
 <template>
-  <Combobox v-model="selectedItems" multiple :filter-function :open="isOpen" @update:open="isOpen = $event">
+  <Combobox v-model="selectedItems" multiple :by="valueField" :filter-function :open="isOpen" @update:open="isOpen = $event">
     <ComboboxAnchor
       :class="cn(
         'relative flex min-h-11 w-full items-center gap-1.5 border border-border bg-secondary/50 px-3 py-2 text-sm transition-colors',
@@ -43,7 +43,9 @@
       <!-- Search input -->
       <ComboboxInput
         v-if="!disabled"
+        :id
         v-model="searchTerm"
+        :aria-label
         :class="compact ? 'min-w-6' : 'min-w-[80px]'"
         class="flex-1 bg-transparent text-sm placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         :placeholder="selectedItems.length === 0 ? placeholder : ''"
@@ -74,12 +76,13 @@
           </p>
           <ComboboxVirtualizer
             v-else
-            v-slot="{ option }"
+            v-slot="{ option, virtualizer }"
             :options="virtualOptions"
             :estimate-size
             :text-content="(opt: T) => getItemLabel(opt)"
           >
             <ComboboxItem
+              :ref="measureRow(virtualizer)"
               :value="option"
               class="w-full pr-8"
             >
@@ -129,11 +132,14 @@ import {
   ComboboxTrigger,
   ComboboxViewport,
   ComboboxEmpty,
+  measureRow,
 } from '@/Components/ui/combobox';
 import { Badge } from '@/Components/ui/badge';
 import { cn } from '@/Utils/Shadcn/utils';
 
 const props = withDefaults(defineProps<{
+  id?: string;
+  ariaLabel?: string;
   /** The v-model value - array of selected items */
   modelValue: T[];
   /** Available options to select from */
@@ -151,11 +157,13 @@ const props = withDefaults(defineProps<{
   class?: HTMLAttributes['class'];
   /** Threshold for enabling virtualization (default: 50) */
   virtualizationThreshold?: number;
-  /** Estimated size of each item for virtualization (default: 40) */
+  /** Height assumed until a row is measured (default: 40) */
   estimateSize?: number;
   /** Keep the field one line tall: show this many tags, then "+N" (the list still shows every selection). */
   maxVisibleTags?: number;
 }>(), {
+  id: undefined,
+  ariaLabel: undefined,
   labelField: 'label',
   valueField: 'id',
   placeholder: 'Select items...',

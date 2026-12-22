@@ -411,6 +411,7 @@ export enum SupportRequestVisibility {
 export enum StudyLanguage {
     Lithuanian = 'lt',
     English = 'en',
+    Other = 'other',
 }
 export enum SystemDutyType {
     Coordinator = 'coordinator',

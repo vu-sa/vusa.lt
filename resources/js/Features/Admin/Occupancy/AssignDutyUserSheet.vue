@@ -208,26 +208,22 @@
 
           <div v-if="showStudyProgram" class="space-y-1.5" data-testid="assign-study-program">
             <div class="flex items-center justify-between">
-              <Label for="study_program_id" class="text-sm font-medium">
-                {{ $t('Studijų programa') }}
+              <Label for="study_programs" class="text-sm font-medium">
+                {{ $t('Studijų programos') }}
               </Label>
               <span class="text-xs text-muted-foreground">{{ $t('(neprivaloma)') }}</span>
             </div>
-            <Select v-model="studyProgramValue">
-              <SelectTrigger id="study_program_id">
-                <SelectValue :placeholder="$t('Pasirink studijų programą…')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem :value="NO_STUDY_PROGRAM">
-                  {{ $t('Nenurodyta') }}
-                </SelectItem>
-                <SelectItem v-for="program in availableStudyPrograms" :key="program.id" :value="String(program.id)">
-                  {{ getTranslatedValue(program.name) }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <p v-if="form.errors.study_program_id" class="text-xs text-destructive">
-              {{ form.errors.study_program_id }}
+            <StudyScopeSelect
+              id="study_programs"
+              v-model:program-ids="form.study_program_ids"
+              v-model:degrees="form.study_degrees"
+              :programs="programOptions"
+            />
+            <p class="text-xs text-muted-foreground">
+              {{ $t('Galima pasirinkti kelias programas arba visą pakopą.') }}
+            </p>
+            <p v-if="studyScopeError" class="text-xs text-destructive">
+              {{ studyScopeError }}
             </p>
           </div>
 
@@ -404,15 +400,16 @@ import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { imageFromCachedUrl } from '@/Types/media';
 import { Label } from '@/Components/ui/label';
 import { NativeSelect, type NativeSelectOption } from '@/Components/ui/native-select';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { useApi } from '@/Composables/useApi';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import type { AssignmentDuty, AssignmentTerm, AssignmentUser, ExistingTerm } from '@/Types/DutyAssignment';
 import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
-import { choiceToLanguages, languagesToChoice, studyLanguageOptions, studyLanguagesLabel, type StudyLanguage } from '@/Utils/studyLanguages';
+import { choiceToLanguages, inheritedLanguages, languagesToChoice, studyLanguageOptions, studyLanguagesLabel, type StudyLanguage } from '@/Utils/studyLanguages';
 import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
+
+import StudyScopeSelect from '../StudyPrograms/StudyScopeSelect.vue';
 
 import DutySearchField, { type DutyHit } from './DutySearchField.vue';
 
@@ -438,7 +435,6 @@ interface DescriptionText {
 }
 
 const LOCALES = ['lt', 'en'] as const;
-const NO_STUDY_PROGRAM = '__none__';
 const CUSTOM_DATES = 'custom';
 
 const props = withDefaults(defineProps<{
@@ -450,7 +446,7 @@ const props = withDefaults(defineProps<{
   /** Pre-selected member. Without a fixed duty it is the fixed side and the sheet asks for the duty. */
   user?: AssignmentUser | MemberHit | null;
   /** Offered programmes; narrowed to the chosen duty's tenant when the duty is picked in the sheet. */
-  studyPrograms?: { id: string; name: unknown; tenant_id?: number | null; languages?: string[] | null }[];
+  studyPrograms?: { id: string; name: unknown; degree?: string | null; tenant_id?: number | null; languages?: string[] | null }[];
   existingTerms?: ExistingTerm[];
   delegatedSeatTenants?: Record<string, number> | null;
   /** Padaliniai the seat may count toward; the picker shows only with `canAssignQuota`. */
@@ -539,7 +535,8 @@ const mayBeCurator = computed(() => dutyTypeIds.value === null
 const showLanguages = computed(() => mayBeCurator.value || !!props.dutiable?.languages?.length);
 const showStudyProgram = computed(() => availableStudyPrograms.value.length > 0 && (
   mayBeCurator.value
-  || !!props.dutiable?.study_program_id
+  || !!props.dutiable?.study_programs?.length
+  || !!props.dutiable?.study_degrees?.length
   || hasText(asNote(props.dutiable?.study_program_note))
 ));
 
@@ -561,7 +558,8 @@ const initialValues = () => ({
   user_id: String(props.user?.id ?? props.dutiable?.dutiable_id ?? ''),
   start_date: props.dutiable?.start_date ? String(props.dutiable.start_date).slice(0, 10) : todayIso(),
   end_date: props.dutiable?.end_date ? String(props.dutiable.end_date).slice(0, 10) : null as string | null,
-  study_program_id: (props.dutiable?.study_program_id ?? null) as string | null,
+  study_program_ids: (props.dutiable?.study_programs ?? []).map(program => String(program.id)),
+  study_degrees: [...(props.dutiable?.study_degrees ?? [])],
   languages: (props.dutiable?.languages ?? null) as StudyLanguage[] | null,
   additional_email: props.dutiable?.additional_email ?? '',
   photo_media: imageFromCachedUrl(props.dutiable?.additional_photo, props.dutiable?.additional_photo_focal_point ?? null),
@@ -584,7 +582,8 @@ const descriptionLocale = ref<(typeof LOCALES)[number]>('lt');
 const hasExtras = () => hasDescription.value
   || form.additional_email.trim() !== ''
   || !!form.photo_media
-  || !!form.study_program_id
+  || form.study_program_ids.length > 0
+  || form.study_degrees.length > 0
   || !!form.languages?.length
   || hasText(form.study_program_note);
 
@@ -606,7 +605,8 @@ watch(member, (hit) => {
 watch(chosenDuty, (hit) => {
   form.duty_id = hit ? hit.id : '';
   // A programme belongs to one tenant, so a previous choice may no longer be on offer.
-  form.study_program_id = null;
+  form.study_program_ids = [];
+  form.study_degrees = [];
 });
 
 const cadenceDutyId = computed(() => (pickDuty.value ? chosenDuty.value?.id : dutyContext.value?.id) ?? null);
@@ -773,22 +773,23 @@ const endDate = computed({
   },
 });
 
-const studyProgramValue = computed({
-  get: () => form.study_program_id ?? NO_STUDY_PROGRAM,
-  set: (value: string) => {
-    form.study_program_id = value === NO_STUDY_PROGRAM ? null : value;
-  },
-});
+const programOptions = computed(() => availableStudyPrograms.value.map(program => ({
+  value: String(program.id),
+  name: getTranslatedValue(program.name),
+  degree: program.degree,
+})));
+const studyScopeError = computed(() => Object.entries(form.errors)
+  .find(([field]) => /^study_(program_ids|degrees)/.test(field))?.[1]);
 
 const languageChoice = computed({
   get: () => languagesToChoice(form.languages),
   set: (choice: string) => { form.languages = choiceToLanguages(choice); },
 });
 const languageOptions = computed(() => {
-  const program = availableStudyPrograms.value.find(option => String(option.id) === String(form.study_program_id));
-  const inherited = studyLanguagesLabel(program?.languages?.length ? program.languages : ['lt']);
+  const chosen = availableStudyPrograms.value.filter(program => form.study_program_ids.includes(String(program.id)));
+  const source = chosen.length === 0 ? $t('Nenurodyta') : $t('Kaip studijų programos');
 
-  return studyLanguageOptions(`${program ? $t('Kaip studijų programos') : $t('Nenurodyta')} · ${inherited}`);
+  return studyLanguageOptions(`${source} · ${studyLanguagesLabel(inheritedLanguages(chosen))}`);
 });
 
 const onExtrasToggle = (event: Event) => {

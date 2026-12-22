@@ -22,6 +22,9 @@
           <Calendar class="size-3 shrink-0" />
           <span>{{ tenure }}</span>
         </p>
+        <p v-if="studyScope" class="mt-1 text-xs text-muted-foreground" data-testid="member-term-study-scope">
+          {{ studyScope }}
+        </p>
         <p v-if="dutyName" class="text-xs text-muted-foreground" data-testid="member-term-duty-name">
           {{ $t('Kaip') }}: <InflectedDutyName :name="dutyName" />
         </p>
@@ -53,6 +56,7 @@ import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { Button } from '@/Components/ui/button';
 import { formatDateWith } from '@/Utils/dateTime';
 import { termStatus } from '@/Utils/occupancy';
+import { studyScopeLabel } from '@/Utils/studyLevels';
 
 const props = defineProps<{
   user: {
@@ -69,6 +73,8 @@ const props = defineProps<{
       additional_email?: string | null;
       additional_photo?: string | null;
       additional_photo_focal_point?: string | null;
+      study_programs?: { name?: string }[];
+      study_degrees?: string[];
     };
   };
   canManage: boolean;
@@ -93,6 +99,8 @@ const assignmentPhoto = computed(() => {
 });
 
 const chipClass = 'border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
+
+const studyScope = computed(() => studyScopeLabel(props.user.pivot));
 
 const status = computed(() => termStatus(props.user.pivot ?? {}));
 

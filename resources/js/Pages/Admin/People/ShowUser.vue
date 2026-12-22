@@ -206,6 +206,7 @@ import { Briefcase, CalendarClock, CalendarRange, Copy, Edit3, History, KeyRound
 import UserActivityRequestHistory, { type UserActivityRequestHistory as RequestHistory } from '@/Components/Institutions/UserActivityRequestHistory.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
+import type { AssignmentTerm } from '@/Types/DutyAssignment';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import { CollectionSkeleton, ConfirmDialog, EmptyState, FormToggleRow, OverviewSection, RecordAlert } from '@/Components/Patterns';
@@ -483,7 +484,7 @@ const copyPassword = () => {
 
 const assignSheetOpen = ref(false);
 const sheetDuty = ref<(App.Entities.Duty & Record<string, unknown>) | null>(null);
-const sheetDutiable = ref<(App.Entities.Dutiable & Record<string, unknown>) | null>(null);
+const sheetDutiable = ref<AssignmentTerm | null>(null);
 const sheetUser = computed(() => props.user as unknown as App.Entities.User);
 
 const openAssignSheet = () => {
@@ -494,7 +495,7 @@ const openAssignSheet = () => {
 
 const openTermSheet = (duty: UserDuty) => {
   sheetDuty.value = duty as unknown as App.Entities.Duty & Record<string, unknown>;
-  sheetDutiable.value = (duty.pivot ?? null) as (App.Entities.Dutiable & Record<string, unknown>) | null;
+  sheetDutiable.value = (duty.pivot ?? null) as AssignmentTerm | null;
   assignSheetOpen.value = true;
 };
 

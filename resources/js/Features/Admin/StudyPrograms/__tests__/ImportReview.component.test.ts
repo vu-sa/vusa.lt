@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import ImportReview from '../ImportReview.vue';
 import type { ImportItem, ImportPreview } from '../types';
+import StudyScopeSelect from '../StudyScopeSelect.vue';
 import { useImportDecisions } from '../useImportDecisions';
 
 const item = (overrides: Partial<ImportItem> = {}): ImportItem => ({
@@ -24,7 +25,8 @@ const item = (overrides: Partial<ImportItem> = {}): ImportItem => ({
 const preview = (overrides: Partial<ImportPreview> = {}): ImportPreview => ({
   fingerprint: 'abc',
   sources: { registry: { count: 2, latest_change: '2025-08-19' }, admission: { count: 1, unmatched: [] } },
-  undecided: [{ id: 'p1', name: 'Informatika', degree: 'BA', tenant: 'VU SA MIF', terms_count: 3, current_terms_count: 0, candidates: ['6121BX004', '6211BX003'] }],
+  undecided: [{ id: 'p1', name: 'Informatika', degree: 'BA', tenant: 'VU SA MIF', terms_count: 3, current_terms_count: 0, candidates: ['6121BX004', '6211BX003'], parts: { state_codes: [], degrees: [], unrecognised: [] } }],
+  combined: [],
   new: [item()],
   changed: [],
   linked: [],
@@ -105,6 +107,37 @@ describe('ImportReview', () => {
 
     expect(state.appliedCount.value).toBe(1);
     expect(state.payload().tenants).toEqual({ '6121CX001': 7 });
+  });
+
+  it('splits a joined programme unless it is unticked', async () => {
+    const joined = { key: 'split:p2', id: 'p2', name: 'Informatika/Magistrantai', tenant: null, terms_count: 2, current_terms_count: 0, state_codes: ['6121BX004'], degrees: ['MA'] };
+    const { wrapper, state } = render(preview({ new: [], combined: [joined] }));
+    expect(state.appliedCount.value).toBe(1);
+
+    await openGroup(wrapper, 'combined');
+    expect(wrapper.get('[data-testid="import-combined"]').text()).toContain('6121BX004');
+    await wrapper.get('[data-testid="import-combined"] [role="checkbox"]').trigger('click');
+
+    expect(state.payload().skipped).toEqual(['split:p2']);
+    expect(state.appliedCount.value).toBe(0);
+  });
+
+  it('starts a manual split from the recognised parts and counts it once something is chosen', async () => {
+    const program = { ...preview().undecided[0]!, parts: { state_codes: ['6121BX004'], degrees: [], unrecognised: ['Biofizika'] } };
+    const { wrapper, state } = render(preview({ undecided: [program] }));
+    expect(wrapper.get('[data-testid="import-undecided"]').text()).toContain('Biofizika');
+
+    await wrapper.get('[data-testid="import-undecided"] select').setValue('split');
+    expect(state.payload().decisions).toEqual({ p1: { action: 'split', state_codes: ['6121BX004'], degrees: [] } });
+
+    const select = wrapper.getComponent(StudyScopeSelect);
+    select.vm.$emit('update:degrees', ['MA']);
+    select.vm.$emit('update:programIds', []);
+    expect(state.payload().decisions).toEqual({ p1: { action: 'split', state_codes: [], degrees: ['MA'] } });
+
+    select.vm.$emit('update:degrees', []);
+    expect(state.payload().decisions).toEqual({});
+    expect(state.undecidedCount.value).toBe(1);
   });
 
   it('hides groups with nothing in them', () => {

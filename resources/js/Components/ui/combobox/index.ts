@@ -8,5 +8,6 @@ export { default as ComboboxItemIndicator } from './ComboboxItemIndicator.vue';
 export { default as ComboboxList } from './ComboboxList.vue';
 export { default as ComboboxSeparator } from './ComboboxSeparator.vue';
 export { default as ComboboxViewport } from './ComboboxViewport.vue';
+export { measureRow } from './measureRow';
 
 export { ComboboxCancel, ComboboxTrigger } from 'reka-ui';

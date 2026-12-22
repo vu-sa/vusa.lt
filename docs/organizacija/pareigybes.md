@@ -340,8 +340,24 @@ Paspaudus **Priskirti** pareigybės puslapyje:
    parinktis matoma iškart, neatveriant papildomų nustatymų.
 5. **Papildomi nustatymai** (suskleisti): papildomas el. paštas, nuotrauka ir **Papildomas aprašymas**,
    rodomas viešame kontaktų sąraše vietoj pareigybės aprašymo.
-   Kuratorių pareigybėms čia rodoma ir studijų programa, jos pastaba bei
+   Kuratorių pareigybėms čia rodomos ir [studijų programos](#kuratoriaus-programos), jų pastaba bei
    [kuravimo kalba](#kuravimo-kalba).
+
+#### Kuratoriaus studijų programos {#kuratoriaus-programos}
+
+<ChangelogNote date="2026-12-22" title="Kelios studijų programos">
+
+Kuratoriui galima priskirti kelias studijų programas arba visą pakopą.
+
+</ChangelogNote>
+
+Lauke **Studijų programos** pasirink vieną ar kelias programas. Jei kuratorius atsakingas už visą pakopą,
+pasirink ją sąrašo viršuje, pvz., **Visos magistrantūros programos**. Siūlomos tik tos pakopos, kurių programų
+padalinys turi.
+
+Kai studijų programa ar pakopa nurodyta bent pusei padalinio kuratorių, kontaktų kortelė *Kuratoriai*
+suskirstoma pagal programas. Kelių programų kuratorius rodomas prie kiekvienos iš jų, visos pakopos
+kuratoriai turi atskirą skiltį, o likusieji rodomi pabaigoje, skiltyje **Kiti kuratoriai**.
 
 #### Kuravimo kalba {#kuravimo-kalba}
 
@@ -351,13 +367,13 @@ Kuratoriai ir mentoriai yra viename sąraše, o kalba nurodoma kiekvieno kurator
 
 </ChangelogNote>
 
-Kuratoriaus kalba imama iš jo studijų programos [dėstymo kalbos](/organizacija/studiju-programos#destymo-kalba).
+Kuratoriaus kalba imama iš jo studijų programų [dėstymo kalbos](/organizacija/studiju-programos#destymo-kalba).
 Lauką **Kuravimo kalba** verta keisti tik tada, kai jis kuruoja kita kalba, pvz., lietuviškai dėstomos
 programos studentus kuruoja angliškai. Kai nenurodyta nei programos, nei kuravimo kalba, laikoma, kad
 kuruojama lietuviškai.
 
-Padalinio kontaktuose, kortelėje *Kuratoriai*, kuratorius galima atsirinkti pagal kalbą. Kuruojantys abiem
-kalbomis rodomi prie abiejų. Angliškame puslapyje pirmiausia rodomi kuruojantys anglų kalba.
+Padalinio kontaktuose, kortelėje *Kuratoriai*, kuratorius galima atsirinkti pagal kalbą. Kuruojantys keliomis
+kalbomis rodomi prie kiekvienos. **Kita kalba** siūloma tik tada, kai kas nors ja kuruoja. Angliškame puslapyje pirmiausia rodomi kuruojantys anglų kalba.
 
 Nario profilyje **Pridėti pareigybę** atveria tą patį langą su jau pasirinktu nariu.
 Pareigybės paieškoje galima kartu įrašyti pareigybės ir institucijos ar padalinio žodžius,

@@ -21,6 +21,9 @@
         <Calendar class="size-3 shrink-0" aria-hidden="true" />
         {{ tenure }}
       </p>
+      <p v-if="studyScope" class="text-xs text-muted-foreground" data-testid="user-term-study-scope">
+        {{ studyScope }}
+      </p>
       <p v-if="term.additional_email" class="truncate text-xs text-muted-foreground">
         {{ $t('Kontaktinis') }}: <span class="text-foreground">{{ term.additional_email }}</span>
       </p>
@@ -54,6 +57,7 @@ import DutyLabel, { type DutyLabelHolder } from '@/Components/Duties/DutyLabel.v
 import { Button } from '@/Components/ui/button';
 import { formatDateWith } from '@/Utils/dateTime';
 import { dutyNameOn, termStatus, type FormerDutyName } from '@/Utils/occupancy';
+import { studyScopeLabel } from '@/Utils/studyLevels';
 
 interface Term {
   id?: string;
@@ -63,7 +67,8 @@ interface Term {
   use_original_duty_name?: boolean | null;
   via_dutiable_id?: string | null;
   tenant_id?: number | null;
-  study_program_id?: string | null;
+  study_programs?: { id: string; name?: string }[];
+  study_degrees?: string[];
 }
 
 const props = defineProps<{
@@ -99,7 +104,9 @@ const canEnd = computed(() => status.value === 'current' && !term.value.via_duti
 
 // A duty that groups its public contacts by programme has nothing to group this term under.
 const missingStudyProgram = computed(() =>
-  props.duty.contacts_grouping === 'study_program' && !term.value.study_program_id && status.value !== 'ended');
+  props.duty.contacts_grouping === 'study_program' && !term.value.study_programs?.length && !term.value.study_degrees?.length && status.value !== 'ended');
+
+const studyScope = computed(() => studyScopeLabel(term.value));
 
 const tenure = computed(() => {
   const start = term.value.start_date;

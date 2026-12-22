@@ -29,6 +29,20 @@ export interface UndecidedProgram {
   terms_count: number;
   current_terms_count: number;
   candidates: string[];
+  /** What a joined name such as "Medicina/Slauga" was split into; empty for an ordinary one. */
+  parts: { state_codes: string[]; degrees: string[]; unrecognised: string[] };
+}
+
+/** A joined name whose every part was recognised. */
+export interface CombinedProgram {
+  key: string;
+  id: string;
+  name: string;
+  tenant: string | null;
+  terms_count: number;
+  current_terms_count: number;
+  state_codes: string[];
+  degrees: string[];
 }
 
 export interface OfficialProgram {
@@ -45,6 +59,7 @@ export interface ImportPreview {
     admission: { count: number; /** Listed programmes without exactly one state code. */ unmatched: string[] } | null;
   };
   undecided: UndecidedProgram[];
+  combined: CombinedProgram[];
   new: ImportItem[];
   changed: ImportItem[];
   linked: ImportItem[];
@@ -56,4 +71,6 @@ export interface ImportPreview {
   tenants: { id: number; name: string }[];
 }
 
-export type ImportDecision = { action: 'link'; state_code: string } | { action: 'retire' } | { action: 'leave' };
+export type ImportDecision = { action: 'link'; state_code: string }
+  | { action: 'split'; state_codes: string[]; degrees: string[] }
+  | { action: 'retire' } | { action: 'leave' };
