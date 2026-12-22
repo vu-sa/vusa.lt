@@ -11,8 +11,6 @@
  * (`created`, `reserved`, or `lent`) whose reserved time window has already passed.
  */
 
-import { parseDate } from '@/Utils/dateTime';
-
 export type ReservationResourceState =
   | 'created'
   | 'reserved'
@@ -204,17 +202,6 @@ function hasState(
   return scopedPivots(reservation, options).some(pivot => pivot.state === state);
 }
 
-/**
- * The stage the row's single primary button acts on: the earliest one still open
- * (`created`, then `reserved`, then `lent`), so approvals are never left blocking a hand-over.
- */
-function getPrimaryActionableState(
-  reservation: DashboardReservation,
-  options: ScopeOptions = {},
-): ReservationResourceState | null {
-  return ACTIONABLE_STATES.find(state => hasState(reservation, state, options)) ?? null;
-}
-
 /** Whether any scoped pivot is past its reserved window. */
 export function isReservationUnresolved(
   reservation: DashboardReservation,
@@ -234,25 +221,48 @@ export function reservationDaysUnresolved(
     .reduce((worst, pivot) => Math.max(worst, daysUnresolved(pivot, now)), 0);
 }
 
+/** What a step's button does: approving advances an item one stage, the other two close what never happened. */
+export type ReservationStepDecision = 'approved' | 'rejected' | 'not_collected';
+
+export interface ReservationPrimaryAction {
+  kind: ReservationStepKind;
+  decision: ReservationStepDecision;
+  state: ReservationResourceState;
+  pivotIds: string[];
+}
+
 /**
  * The action the row's primary button performs, and the pivots it will submit.
  *
  * A reservation can hold items in several states at once — the badge reports them all, and the
- * button acts on the earliest stage still open, submitting only the items actually in it.
+ * button acts on the earliest stage still open, submitting only the items actually in it. Once the
+ * reserved time has passed, approving or handing over would record something that never happened.
  */
 export function getPrimaryAction(
   reservation: DashboardReservation,
-): { state: ReservationResourceState; pivotIds: string[] } | null {
-  const state = getPrimaryActionableState(reservation, { approvableOnly: true });
+  now: Date = new Date(),
+): ReservationPrimaryAction | null {
+  const step = getNextStep(reservation, { approvableOnly: true }, now);
 
-  if (state === null) {
+  if (step === null) {
     return null;
   }
 
-  const matching = scopedPivots(reservation, { approvableOnly: true })
-    .filter(pivot => pivot.state === state);
+  const expiredDecision = step.state === 'created' ? 'rejected' : 'not_collected';
 
-  return { state, pivotIds: matching.map(pivot => String(pivot.id)) };
+  return {
+    kind: step.kind,
+    decision: step.kind === 'close' ? expiredDecision : 'approved',
+    state: step.state,
+    pivotIds: step.resources.filter(({ pivot }) => pivot.state === step.state).map(({ pivot }) => String(pivot.id)),
+  };
+}
+
+/** Approved items the administrator can record as never collected. */
+export function getUncollectedPivotIds(reservation: DashboardReservation, now: Date = new Date()): string[] {
+  return scopedPivots(reservation, { approvableOnly: true })
+    .filter(pivot => pivot.state === 'reserved' && isPivotUnresolved(pivot, now))
+    .map(pivot => String(pivot.id));
 }
 
 /** The most advanced reversible row action, limited to pivots the server marked eligible. */
@@ -335,29 +345,84 @@ export function matchesStatusFilter(
   return hasState(reservation, filter, options);
 }
 
-const PRIMARY_ACTION_LABEL_KEYS: Record<ReservationResourceState, string> = {
-  created: 'reservations.actions.approve',
-  reserved: 'reservations.actions.hand_over',
-  lent: 'reservations.actions.mark_returned',
-  returned: 'reservations.actions.approve',
-  rejected: 'reservations.actions.approve',
-  cancelled: 'reservations.actions.approve',
-};
-
-/** Translation key for the verb that advances an item from the given state to its next stage. */
-export function getPrimaryActionLabelKey(state: ReservationResourceState): string {
-  return PRIMARY_ACTION_LABEL_KEYS[state] ?? 'reservations.actions.approve';
+/** Translation key for the verb on a primary action's button and its confirmation. */
+export function getPrimaryActionLabelKey({ kind, decision }: Pick<ReservationPrimaryAction, 'kind' | 'decision'>): string {
+  switch (kind) {
+    case 'handOver':
+      return 'reservations.actions.hand_over';
+    case 'takeBack':
+      return 'reservations.actions.mark_returned';
+    case 'close':
+      return decision === 'rejected' ? 'reservations.actions.reject' : 'reservations.actions.not_collected';
+    default:
+      return 'reservations.actions.approve';
+  }
 }
 
-/** Whether a reservation starts within the next `hours` (default 48h) and has not yet started. */
-export function isReservationStartingSoon(
-  reservation: Pick<DashboardReservation, 'start_time'>,
-  hours = 48,
-  now: Date = new Date(),
-): boolean {
-  const start = parseDate(reservation.start_time);
+export type ReservationStepKind = 'approve' | 'handOver' | 'takeBack' | 'close';
 
-  return start !== null && start >= now && start.getTime() <= now.getTime() + hours * 60 * 60 * 1000;
+export interface ReservationStep {
+  kind: ReservationStepKind;
+  /** The state its items are in; `close` covers requests nobody approved and approvals nobody collected. */
+  state: ReservationResourceState;
+  /** When the step is due: the pickup, the return, or for `close` the end of the reserved time. */
+  at: string;
+  /** Past due. Only a lent item can be late to return; a pickup can only be missed. */
+  overdue: boolean;
+  resources: ReservationResource[];
+}
+
+function stepKindOf(pivot: ReservationPivot, now: Date): ReservationStepKind | null {
+  if (pivot.state === 'lent') {
+    return 'takeBack';
+  }
+  if (pivot.state !== 'created' && pivot.state !== 'reserved') {
+    return null;
+  }
+  if (isPivotUnresolved(pivot, now)) {
+    return 'close';
+  }
+
+  return pivot.state === 'created' ? 'approve' : 'handOver';
+}
+
+/** An administrator's order: the earliest open stage first, so approvals never block a hand-over. */
+const MANAGED_STEP_PRIORITY: ReservationStepKind[] = ['approve', 'handOver', 'takeBack', 'close'];
+/** The requester's order: what they already hold, then what they can collect. */
+const OWN_STEP_PRIORITY: ReservationStepKind[] = ['takeBack', 'handOver', 'approve', 'close'];
+
+/**
+ * The one thing a reservation waits for next, dated by the items it concerns rather than by the
+ * reservation, because an item may have a period of its own.
+ */
+export function getNextStep(
+  reservation: DashboardReservation,
+  options: ScopeOptions = {},
+  now: Date = new Date(),
+): ReservationStep | null {
+  const inScope = reservation.resources.filter(resource => !options.approvableOnly || resource.pivot.approvable);
+  const priority = options.approvableOnly ? MANAGED_STEP_PRIORITY : OWN_STEP_PRIORITY;
+  const kind = priority.find(candidate => inScope.some(resource => stepKindOf(resource.pivot, now) === candidate));
+
+  if (kind === undefined) {
+    return null;
+  }
+
+  const resources = inScope.filter(resource => stepKindOf(resource.pivot, now) === kind);
+  const dates = resources
+    .map(({ pivot }) => (kind === 'approve' || kind === 'handOver'
+      ? pivot.start_time ?? reservation.start_time
+      : pivot.end_time ?? reservation.end_time))
+    .sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+  const at = kind === 'close' ? dates.at(-1)! : dates[0]!;
+
+  return {
+    kind,
+    state: resources.some(({ pivot }) => pivot.state === 'created') ? 'created' : resources[0]!.pivot.state,
+    at,
+    overdue: new Date(at) < now,
+    resources,
+  };
 }
 
 /**

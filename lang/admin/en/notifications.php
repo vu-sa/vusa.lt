@@ -261,7 +261,7 @@ return [
         ],
         'reservation_status_changed' => [
             'label' => 'Reservation status changed',
-            'description' => 'When a resource you reserved is picked up, returned or changes status.',
+            'description' => 'When a resource you reserved is picked up, returned or changes status. Reservations that ended more than 14 days ago are left out.',
         ],
         'assigned_to_resource' => [
             'label' => 'Added to a reservation',

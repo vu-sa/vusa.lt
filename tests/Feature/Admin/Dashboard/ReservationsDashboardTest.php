@@ -56,9 +56,9 @@ describe('overview counts', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/Dashboard/ShowReservations')
                 ->where('managesResources', true)
-                ->where('counts.waitingForMe', 1)
-                ->where('counts.lentOut', 0)
-                ->where('counts.overdue', 0)
+                ->where('counts.approve', 1)
+                ->where('counts.takeBack', 0)
+                ->where('counts.lateReturns', 0)
             );
     });
 
@@ -74,8 +74,8 @@ describe('overview counts', function (): void {
 
         asUserWithInertia($this->manager)->get(route('dashboard.reservations'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('counts.lentOut', 2)
-                ->where('counts.overdue', 1)
+                ->where('counts.takeBack', 2)
+                ->where('counts.lateReturns', 1)
             );
     });
 
@@ -94,47 +94,38 @@ describe('overview counts', function (): void {
     });
 
     test('the lists are deferred and load as one group', function (): void {
-        $waiting = Reservation::factory()->create();
-        attachResource($waiting, $this->myResource, 'created');
+        $queued = [
+            'approve' => ['created', now()->addDays(3)],
+            'handOver' => ['reserved', now()->addDays(3)],
+            'takeBack' => ['lent', now()->subDay()],
+            'close' => ['created', now()->subDays(2)],
+        ];
 
-        $ready = Reservation::factory()->create();
-        attachResource($ready, $this->myResource, 'reserved');
-
-        $overdue = Reservation::factory()->create();
-        attachResource($overdue, $this->myResource, 'lent', ['end_time' => now()->subDay()]);
-
-        $stale = Reservation::factory()->create(['start_time' => now()->subDays(25), 'end_time' => now()->subDays(20)]);
-        attachResource($stale, $this->myResource, 'created', ['start_time' => now()->subDays(25), 'end_time' => now()->subDays(20)]);
-
-        $own = Reservation::factory()->hasAttached($this->manager)->create();
-        attachResource($own, $this->myResource, 'created');
+        foreach ($queued as $queue => [$state, $end]) {
+            $queued[$queue] = Reservation::factory()->create();
+            attachResource($queued[$queue], $this->myResource, $state, ['start_time' => $end->copy()->subDays(5), 'end_time' => $end]);
+        }
+        $queued['approve']->users()->attach($this->manager);
 
         asUserWithInertia($this->manager)->get(route('dashboard.reservations'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('counts.readyForPickup', 1)
-                ->where('counts.overdue', 1)
-                ->where('counts.cleanup', 1)
-                ->missing('overdueForMe')
-                ->missing('waitingForMe')
-                ->missing('activeLoansForMe')
-                ->missing('cleanupForMe')
+                ->missing('takeBack')
+                ->missing('approve')
+                ->missing('handOver')
+                ->missing('close')
                 ->missing('myUpcoming')
                 ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred
-                    ->has('overdueForMe', 1)
-                    ->where('overdueForMe.0.id', $overdue->id)
-                    ->has('waitingForMe', 2)
-                    ->has('activeLoansForMe', 1)
-                    ->where('activeLoansForMe.0.id', $ready->id)
-                    ->has('cleanupForMe', 1)
-                    ->where('cleanupForMe.0.id', $stale->id)
-                    ->has('myUpcoming', 1)
-                    ->where('myUpcoming.0.id', $own->id)
+                    ->has('takeBack', 1)->where('takeBack.0.id', $queued['takeBack']->id)
+                    ->has('approve', 1)->where('approve.0.id', $queued['approve']->id)
+                    ->has('handOver', 1)->where('handOver.0.id', $queued['handOver']->id)
+                    ->has('close', 1)->where('close.0.id', $queued['close']->id)
+                    ->has('myUpcoming', 1)->where('myUpcoming.0.id', $queued['approve']->id)
                 )
             );
     });
 
-    test('every number counts the same reservations as the list it links to', function (): void {
-        $windows = ['open' => now()->addDay(), 'late' => now()->subDays(3), 'stale' => now()->subDays(20)];
+    test('every unfinished item is in one queue, whose count matches the list it links to', function (): void {
+        $windows = ['open' => now()->addDay(), 'late' => now()->subDays(3), 'stale' => now()->subDays(200)];
 
         foreach ($windows as $end) {
             foreach (['created', 'reserved', 'lent', 'returned'] as $state) {
@@ -147,43 +138,67 @@ describe('overview counts', function (): void {
             ->getJson(route('api.v1.admin.reservations.index', ['scope' => 'administered', ...$filters]))
             ->assertOk()->json('data.total');
 
+        // Nine unfinished items: the lent ones stay returns however old, the rest close once ended.
         asUserWithInertia($this->manager)->get(route('dashboard.reservations'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('counts.waitingForMe', 1)
-                ->where('counts.readyForPickup', 1)
-                ->where('counts.lentOut', 3)
-                ->where('counts.activeLoans', 2)
-                ->where('counts.overdue', 3)
-                ->where('counts.cleanup', 3)
+                ->where('counts.approve', 1)
+                ->where('counts.handOver', 1)
+                ->where('counts.takeBack', 3)
+                ->where('counts.lateReturns', 2)
+                ->where('counts.close', 4)
             );
 
         expect($total(['state' => ['created'], 'period' => 'open']))->toBe(1)
             ->and($total(['state' => ['reserved'], 'period' => 'open']))->toBe(1)
             ->and($total(['state' => ['lent']]))->toBe(3)
-            ->and($total(['state' => ['reserved', 'lent'], 'period' => 'open']))->toBe(2)
-            ->and($total(['period' => 'late']))->toBe(3)
-            ->and($total(['period' => 'stale']))->toBe(3);
+            ->and($total(['state' => ['created', 'reserved'], 'overdue' => 1]))->toBe(4);
     });
 
     test('a queue row holds only that queue\'s items, so no item is in two queues', function (): void {
         $mixed = Reservation::factory()->create();
-        $late = Resource::factory()->for($this->tenant)->create();
-        $stale = Resource::factory()->for($this->tenant)->create();
+        $expired = Resource::factory()->for($this->tenant)->create();
+        $lent = Resource::factory()->for($this->tenant)->create();
         attachResource($mixed, $this->myResource, 'created');
-        attachResource($mixed, $late, 'created', ['end_time' => now()->subDays(2)]);
-        attachResource($mixed, $stale, 'lent', ['end_time' => now()->subDays(20)]);
+        attachResource($mixed, $expired, 'reserved', ['end_time' => now()->subDays(2)]);
+        attachResource($mixed, $lent, 'lent', ['end_time' => now()->subDays(20)]);
         attachResource($mixed, $this->foreignResource, 'created');
 
         asUserWithInertia($this->manager)->get(route('dashboard.reservations'))
             ->assertInertia(fn (Assert $page) => $page
                 ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred
-                    ->has('waitingForMe.0.resources', 1)
-                    ->where('waitingForMe.0.resources.0.id', $this->myResource->id)
-                    ->has('overdueForMe.0.resources', 1)
-                    ->where('overdueForMe.0.resources.0.id', $late->id)
-                    ->has('cleanupForMe.0.resources', 1)
-                    ->where('cleanupForMe.0.resources.0.id', $stale->id)
-                    ->has('activeLoansForMe', 0)
+                    ->has('approve.0.resources', 1)
+                    ->where('approve.0.resources.0.id', $this->myResource->id)
+                    ->has('close.0.resources', 1)
+                    ->where('close.0.resources.0.id', $expired->id)
+                    ->has('takeBack.0.resources', 1)
+                    ->where('takeBack.0.resources.0.id', $lent->id)
+                    ->has('handOver', 0)
+                )
+            );
+    });
+
+    test('returns are ordered by the item\'s own date, with long-lost loans last', function (): void {
+        $dates = ['lost' => now()->subDays(100), 'next week' => now()->addWeek(), 'late' => now()->subDays(3)];
+
+        foreach ($dates as $name => $end) {
+            attachResource(
+                Reservation::factory()->create(['name' => $name, 'end_time' => now()->addMonth()]),
+                $this->myResource, 'lent', ['start_time' => $end->copy()->subDay(), 'end_time' => $end],
+            );
+        }
+
+        // One item lost long ago does not bury the one that was due yesterday.
+        $mixed = Reservation::factory()->create(['name' => 'mixed']);
+        attachResource($mixed, $this->myResource, 'lent', ['end_time' => now()->subDays(90)]);
+        attachResource($mixed, Resource::factory()->for($this->tenant)->create(), 'lent', ['end_time' => now()->subDay()]);
+
+        asUserWithInertia($this->manager)->get(route('dashboard.reservations'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred
+                    ->where('takeBack.0.name', 'mixed')
+                    ->where('takeBack.1.name', 'late')
+                    ->where('takeBack.2.name', 'next week')
+                    ->where('takeBack.3.name', 'lost')
                 )
             );
     });
@@ -194,8 +209,8 @@ describe('overview counts', function (): void {
         asUserWithInertia($this->admin)->get(route('dashboard.reservations'))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('managesResources', false)
-                ->where('counts.waitingForMe', 0)
-                ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred->has('waitingForMe', 0)->etc())
+                ->where('counts.approve', 0)
+                ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred->has('approve', 0)->etc())
             );
     });
 
@@ -325,7 +340,7 @@ describe('non-manager access', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/Dashboard/ShowReservations')
                 ->where('managesResources', false)
-                ->where('counts.waitingForMe', 0)
+                ->where('counts.approve', 0)
             );
     });
 
@@ -339,7 +354,7 @@ describe('non-manager access', function (): void {
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->where('managesResources', false)
-                ->where('counts.waitingForMe', 0)
+                ->where('counts.approve', 0)
                 ->where('counts.mine', 0)
             );
     });

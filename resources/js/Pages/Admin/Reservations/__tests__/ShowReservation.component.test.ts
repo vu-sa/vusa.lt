@@ -226,7 +226,7 @@ describe('ShowReservation.vue', () => {
     expect(wrapper.get('[data-slot="reservation-details-aside"]').text()).not.toContain('reservations.unresolved_days');
   });
 
-  it('resolves only the overdue items from the alert', async () => {
+  it('closes only the overdue items from the alert, as never collected when nobody took them', async () => {
     const overdue = resourceFromTenant('r1', 1, 'VU SA MIF', 'reserved', { start_time: pastStart, end_time: pastEnd });
     const upcoming = resourceFromTenant('r2', 1, 'VU SA MIF', 'created');
     const wrapper = createWrapper({}, [overdue, upcoming]);
@@ -235,7 +235,7 @@ describe('ShowReservation.vue', () => {
 
     const dialog = wrapper.findComponent({ name: 'ReservationDecisionDialog' });
     const targets = dialog.props('targets') as { resources: { id: string }[] }[];
-    expect(dialog.props('decision')).toBe('resolved');
+    expect(dialog.props('decision')).toBe('not_collected');
     expect(targets.flatMap(target => target.resources.map(resource => resource.id))).toEqual(['r1']);
   });
 

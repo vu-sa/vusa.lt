@@ -2,23 +2,23 @@
   <OverviewPage
     :eyebrow="$t('shell.workspaces.rezervacijos.title')"
     :title="$t('reservations.overview.title')"
-    :head-title="`${$t('shell.workspaces.rezervacijos.title')} · ${$t('shell.sections.apzvalga')}`"
+    :head-title="`${$t('shell.workspaces.rezervacijos.title')} · ${$t('reservations.overview.title')}`"
     :lead="managesResources ? $t('reservations.overview.lead') : $t('reservations.overview.lead_requester')"
   >
     <template #actions>
-      <Button as-child variant="ghost" voice="sentence" class="pointer-coarse:h-11">
+      <Button as-child variant="ghost" voice="sentence" class="min-h-11">
         <a :href="rulesHref" target="_blank" rel="noopener noreferrer">
           <Info aria-hidden="true" />
           {{ $t('reservations.overview.rules') }}
         </a>
       </Button>
-      <Button as-child variant="outline" voice="sentence" class="pointer-coarse:h-11">
+      <Button as-child variant="outline" voice="sentence" class="min-h-11">
         <Link :href="route('resources.index')">
           <PackageSearch aria-hidden="true" />
           {{ $t('reservations.cart.browse') }}
         </Link>
       </Button>
-      <Button as-child variant="brand" class="pointer-coarse:h-11">
+      <Button as-child variant="brand">
         <Link :href="route('reservations.create')">
           <ArrowRight v-if="startedDraft" aria-hidden="true" />
           <Plus v-else aria-hidden="true" />
@@ -27,159 +27,47 @@
       </Button>
     </template>
 
-    <OverviewNumbers v-if="numbers.length > 0" :numbers :two-columns="!managesResources" />
+    <template v-if="managesResources">
+      <ReservationDraftSummary v-if="startedDraft" :draft="startedDraft" />
 
-    <!-- Administrator view: operational queues first in main column, personal bookings in sidebar. -->
-    <div
-      v-if="managesResources"
-      class="grid gap-10 lg:grid-cols-[1.45fr_1fr] lg:gap-14"
-      data-slot="reservations-overview-columns"
-    >
-      <div class="flex min-w-0 flex-col gap-10 lg:gap-12" data-slot="admin-queues-column">
-        <Deferred data="overdueForMe">
-          <template #fallback>
-            <CollectionSkeleton v-if="counts.overdue > 0" :rows="2" />
-          </template>
-          <ReservationQueueSection
-            :title="$t('reservations.overview.overdue_section')"
-            :icon="TriangleAlert"
-            :count="counts.overdue"
-            :reservations="overdueForMe ?? []"
-            hide-when-empty
-            include-resolve
-            show-status
-            list-slot="reservations-overdue"
-            :href="route('reservations.index', { scope: 'administered', period: 'late' })"
-            :href-label="$t('Visos')"
-            @decide="openDecision"
-          />
-        </Deferred>
+      <Deferred v-for="queue in queues" :key="queue.key" :data="queue.key">
+        <template #fallback>
+          <CollectionSkeleton v-if="counts[queue.key] > 0" :rows="2" />
+        </template>
+        <ReservationStepQueue
+          :title="queue.title"
+          :description="queue.description"
+          :icon="queue.icon"
+          :count="counts[queue.key]"
+          :reservations="props[queue.key] ?? []"
+          :empty-text="queue.emptyText"
+          :hide-when-empty="!queue.emptyText"
+          :href="queue.href"
+          :href-label="$t('Visos')"
+          :list-slot="`reservations-${queue.key}`"
+          @decide="openDecision"
+        />
+      </Deferred>
 
-        <Deferred data="waitingForMe">
-          <template #fallback>
-            <CollectionSkeleton v-if="counts.waitingForMe > 0" :rows="2" />
-          </template>
-          <ReservationQueueSection
-            :title="$t('reservations.overview.attention')"
-            :icon="Inbox"
-            :count="counts.waitingForMe"
-            :reservations="waitingForMe ?? []"
-            :empty-text="$t('reservations.overview.attention_empty')"
-            list-slot="reservations-needing-decision"
-            :href="route('reservations.index', { scope: 'administered', state: 'created', period: 'open' })"
-            :href-label="$t('Visos')"
-            @decide="openDecision"
-          />
-        </Deferred>
+      <Deferred data="myUpcoming">
+        <template #fallback>
+          <CollectionSkeleton v-if="counts.mine > 0" :rows="2" />
+        </template>
+        <ReservationStepQueue
+          perspective="mine"
+          :title="$t('reservations.overview.mine')"
+          :icon="CalendarClock"
+          :count="counts.mine"
+          :reservations="myUpcoming ?? []"
+          :empty-text="$t('reservations.overview.mine_empty')"
+          :href="myUnfinishedHref"
+          :href-label="$t('Visos')"
+          list-slot="my-reservations"
+        />
+      </Deferred>
+    </template>
 
-        <Deferred data="activeLoansForMe">
-          <template #fallback>
-            <CollectionSkeleton v-if="counts.activeLoans > 0" :rows="2" />
-          </template>
-          <ReservationQueueSection
-            :title="$t('reservations.overview.active_loans_section')"
-            :icon="PackageOpen"
-            :count="counts.activeLoans"
-            :reservations="activeLoansForMe ?? []"
-            :empty-text="$t('reservations.overview.active_loans_empty')"
-            show-status
-            list-slot="reservations-active-loans"
-            :href="route('reservations.index', { scope: 'administered', state: 'reserved,lent', period: 'open' })"
-            :href-label="$t('Visos')"
-            @decide="openDecision"
-          />
-        </Deferred>
-
-        <Deferred data="cleanupForMe">
-          <template #fallback>
-            <CollectionSkeleton v-if="counts.cleanup > 0" :rows="2" />
-          </template>
-          <ReservationQueueSection
-            :title="$t('reservations.overview.cleanup_section')"
-            :description="$t('reservations.overview.cleanup_description')"
-            :icon="Archive"
-            :count="counts.cleanup"
-            :reservations="cleanupForMe ?? []"
-            hide-when-empty
-            include-resolve
-            show-status
-            list-slot="reservations-cleanup"
-            :href="route('reservations.index', { scope: 'administered', period: 'stale' })"
-            :href-label="$t('Visos')"
-            @decide="openDecision"
-          />
-        </Deferred>
-      </div>
-
-      <aside class="flex min-w-0 flex-col gap-10 lg:gap-12" data-slot="admin-sidebar">
-        <ReservationDraftSummary v-if="startedDraft" :draft="startedDraft" />
-
-        <Deferred data="myUpcoming">
-          <template #fallback>
-            <CollectionSkeleton v-if="counts.mine > 0" :rows="2" />
-          </template>
-          <OverviewSection
-            :title="$t('reservations.overview.mine')"
-            :icon="CalendarClock"
-            :count="counts.mine || undefined"
-            :empty="(myUpcoming ?? []).length === 0"
-            :empty-text="$t('reservations.overview.mine_empty')"
-            :href="route('reservations.index', { scope: 'mine' })"
-            :href-label="$t('reservations.overview.mine_link')"
-          >
-            <CollectionRowList
-              :items="myUpcoming ?? []"
-              :item-key="item => item.id"
-              frame="panel"
-              data-slot="my-reservations"
-            >
-              <template #default="{ item: reservation }">
-                <Link
-                  :href="route('reservations.show', reservation.id)"
-                  prefetch
-                  :class="ROW_LINK_CLASS"
-                >
-                  <span class="min-w-0 flex-1 space-y-0.5">
-                    <span :class="[ROW_TITLE_CLASS, 'block truncate']">{{ reservation.name }}</span>
-                    <span class="block truncate text-xs text-muted-foreground">
-                      {{ ownResourceSummary(reservation) }}
-                    </span>
-                    <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 text-xs">
-                      <span class="text-muted-foreground">{{ ownPeriodSummary(reservation) }}</span>
-                      <StatusText v-if="ownStatusOf(reservation)" :status="ownStatusOf(reservation)!" />
-                      <span v-if="isReservationUnresolved(reservation)" class="inline-flex items-center gap-1 font-medium text-status-danger tabular-nums">
-                        <TriangleAlert class="size-3 shrink-0" aria-hidden="true" />
-                        {{ ownOverdueLabel(reservation) }}
-                      </span>
-                    </span>
-                  </span>
-                </Link>
-              </template>
-            </CollectionRowList>
-          </OverviewSection>
-        </Deferred>
-
-        <OverviewSection
-          :title="$t('reservations.overview.quick_links')"
-          :icon="Compass"
-          data-slot="admin-quick-links"
-        >
-          <CollectionRowList :items="quickLinks" :item-key="item => item.key" frame="panel">
-            <template #default="{ item }">
-              <Link :href="item.href" prefetch :class="cn(ROW_LINK_CLASS, 'items-center justify-between')">
-                <span class="flex min-w-0 items-center gap-2.5">
-                  <component :is="item.icon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  <span :class="[ROW_TITLE_CLASS, 'truncate']">{{ item.label }}</span>
-                </span>
-                <ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              </Link>
-            </template>
-          </CollectionRowList>
-        </OverviewSection>
-      </aside>
-    </div>
-
-    <!-- Requester view: draft & active bookings + category discovery, with a concise 3-step guide. -->
+    <!-- Requester view: their bookings and what they can borrow, with a concise 3-step guide. -->
     <div
       v-else
       class="grid gap-10 lg:grid-cols-[1.45fr_1fr] lg:gap-14"
@@ -192,52 +80,26 @@
           <template #fallback>
             <CollectionSkeleton v-if="counts.mine > 0" :rows="2" />
           </template>
-          <OverviewSection
+          <ReservationStepQueue
             v-if="(myUpcoming ?? []).length > 0"
+            perspective="mine"
             :title="$t('reservations.overview.mine')"
             :icon="CalendarClock"
             :count="counts.mine"
-            :href="route('reservations.index', { scope: 'mine' })"
-            :href-label="$t('reservations.overview.mine_link')"
-          >
-            <CollectionRowList
-              :items="myUpcoming ?? []"
-              :item-key="item => item.id"
-              frame="panel"
-              data-slot="my-reservations"
-            >
-              <template #default="{ item: reservation }">
-                <Link
-                  :href="route('reservations.show', reservation.id)"
-                  prefetch
-                  :class="ROW_LINK_CLASS"
-                >
-                  <span class="min-w-0 flex-1 space-y-0.5">
-                    <span :class="[ROW_TITLE_CLASS, 'block truncate']">{{ reservation.name }}</span>
-                    <span class="block truncate text-xs text-muted-foreground">
-                      {{ ownResourceSummary(reservation) }}
-                    </span>
-                    <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 text-xs">
-                      <span class="text-muted-foreground">{{ ownPeriodSummary(reservation) }}</span>
-                      <StatusText v-if="ownStatusOf(reservation)" :status="ownStatusOf(reservation)!" />
-                      <span v-if="isReservationUnresolved(reservation)" class="inline-flex items-center gap-1 font-medium text-status-danger tabular-nums">
-                        <TriangleAlert class="size-3 shrink-0" aria-hidden="true" />
-                        {{ ownOverdueLabel(reservation) }}
-                      </span>
-                    </span>
-                  </span>
-                </Link>
-              </template>
-            </CollectionRowList>
-          </OverviewSection>
-          <EmptyState
-            v-else-if="!startedDraft"
-            :icon="CalendarClock"
-            :title="$t('reservations.overview.requester_empty_title')"
-            :description="$t('reservations.overview.requester_empty_description')"
-            :action-label="$t('reservations.cart.browse')"
-            @action="router.visit(route('resources.index'))"
+            :reservations="myUpcoming ?? []"
+            :href="myUnfinishedHref"
+            :href-label="$t('Visos')"
+            list-slot="my-reservations"
           />
+          <OverviewSection v-else-if="!startedDraft" :title="$t('reservations.overview.mine')">
+            <EmptyState
+              :icon="CalendarClock"
+              :title="$t('reservations.overview.requester_empty_title')"
+              :description="$t('reservations.overview.requester_empty_description')"
+              :action-label="$t('reservations.cart.browse')"
+              @action="router.visit(route('resources.index'))"
+            />
+          </OverviewSection>
         </Deferred>
 
         <ReservationBrowseCategories :categories="browseCategories" />
@@ -298,35 +160,30 @@
 </template>
 
 <script setup lang="ts">
-import { Deferred, Link, router, usePage } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { Deferred, Link, router } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
 import {
   Archive,
   ArrowRight,
-  ChevronRight,
   BookOpen,
   CalendarClock,
-  Compass,
-  Inbox,
+  ClipboardCheck,
   Info,
-  ListChecks,
+  PackageCheck,
   PackageOpen,
   PackageSearch,
   Plus,
-  TriangleAlert,
 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, type Component } from 'vue';
 
-import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import { ROW_LINK_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
+import { ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
-import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
-import { CollectionSkeleton, EmptyState, OverviewSection, StatusText } from '@/Components/Patterns';
+import { CollectionSkeleton, EmptyState, OverviewSection } from '@/Components/Patterns';
 import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import ReservationBrowseCategories from '@/Components/Reservations/ReservationBrowseCategories.vue';
 import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';
 import ReservationDraftSummary from '@/Components/Reservations/ReservationDraftSummary.vue';
-import ReservationQueueSection from '@/Components/Reservations/ReservationQueueSection.vue';
+import ReservationStepQueue from '@/Components/Reservations/ReservationStepQueue.vue';
 import type {
   BrowseCategoryItem,
   ReservationCart,
@@ -335,41 +192,24 @@ import type {
 } from '@/Components/Reservations/types';
 import { Button } from '@/Components/ui/button';
 import { useDocsHref } from '@/Composables/useDocsHref';
-import { reservationResourceStatuses, type StatusPresentation } from '@/Constants/statusIcons';
-import { formatEventDateSpan } from '@/Utils/dateTime';
-import {
-  getReservationStates,
-  isReservationUnresolved,
-  reservationDaysUnresolved,
-  type DashboardReservation,
-} from '@/Utils/ReservationStatus';
-import { cn } from '@/Utils/Shadcn/utils';
+import type { DashboardReservation, ReservationStepKind } from '@/Utils/ReservationStatus';
 
 const props = withDefaults(defineProps<{
   managesResources: boolean;
   reservationCart: ReservationCart | null;
   browseCategories?: BrowseCategoryItem[];
-  counts: {
-    waitingForMe: number;
-    readyForPickup: number;
-    lentOut: number;
-    activeLoans: number;
-    overdue: number;
-    cleanup: number;
-    mine: number;
-    myOverdue: number;
-  };
-  overdueForMe?: ReservationTableRow[];
-  waitingForMe?: ReservationTableRow[];
-  activeLoansForMe?: ReservationTableRow[];
-  cleanupForMe?: ReservationTableRow[];
+  counts: Record<ReservationStepKind | 'lateReturns' | 'mine', number>;
+  takeBack?: ReservationTableRow[];
+  approve?: ReservationTableRow[];
+  handOver?: ReservationTableRow[];
+  close?: ReservationTableRow[];
   myUpcoming?: ReservationTableRow[];
 }>(), {
   browseCategories: () => [],
-  overdueForMe: undefined,
-  waitingForMe: undefined,
-  activeLoansForMe: undefined,
-  cleanupForMe: undefined,
+  takeBack: undefined,
+  approve: undefined,
+  handOver: undefined,
+  close: undefined,
   myUpcoming: undefined,
 });
 
@@ -378,76 +218,58 @@ const startedDraft = computed(() => (props.reservationCart && (props.reservation
   ? props.reservationCart
   : null));
 
-// Every number lands on the filtered list it counts (O17), so the page agrees with the rows.
-const numbers = computed<OverviewNumberItem[]>(() => {
-  if (!props.managesResources) {
-    if (props.counts.mine === 0 && props.counts.myOverdue === 0) {
-      return [];
-    }
+interface Queue {
+  key: ReservationStepKind;
+  title: string;
+  description?: string;
+  /** A queue without one is left out while empty. */
+  emptyText?: string;
+  icon: Component;
+  href: string;
+}
 
-    return [
-      {
-        key: 'mine',
-        label: $t('reservations.overview.numbers.mine'),
-        value: props.counts.mine,
-        href: route('reservations.index', { scope: 'mine' }),
-      },
-      {
-        key: 'my_overdue',
-        label: $t('reservations.overview.numbers.my_overdue'),
-        value: props.counts.myOverdue,
-        href: route('reservations.index', { scope: 'mine', overdue: 1 }),
-        tone: 'danger',
-      },
-    ];
-  }
+const myUnfinishedHref = computed(() => route('reservations.index', { scope: 'mine', state: 'created,reserved,lent' }));
+
+const administeredHref = (filters: Record<string, string | number>) =>
+  route('reservations.index', { scope: 'administered', ...filters });
+
+// Every link opens the list its count counts (O17). Late returns come first; otherwise requests do.
+const queues = computed<Queue[]>(() => {
+  const takeBack: Queue = {
+    key: 'takeBack',
+    title: $t('reservations.overview.queues.take_back'),
+    emptyText: $t('reservations.overview.queues.take_back_empty'),
+    icon: PackageCheck,
+    href: administeredHref({ state: 'lent' }),
+  };
+  const upcoming: Queue[] = [
+    {
+      key: 'approve',
+      title: $t('reservations.overview.queues.approve'),
+      emptyText: $t('reservations.overview.queues.approve_empty'),
+      icon: ClipboardCheck,
+      href: administeredHref({ state: 'created', period: 'open' }),
+    },
+    {
+      key: 'handOver',
+      title: $t('reservations.overview.queues.hand_over'),
+      emptyText: $t('reservations.overview.queues.hand_over_empty'),
+      icon: PackageOpen,
+      href: administeredHref({ state: 'reserved', period: 'open' }),
+    },
+  ];
 
   return [
+    ...(props.counts.lateReturns > 0 ? [takeBack, ...upcoming] : [...upcoming, takeBack]),
     {
-      key: 'waiting',
-      label: $t('reservations.overview.numbers.waiting'),
-      value: props.counts.waitingForMe,
-      href: route('reservations.index', { scope: 'administered', state: 'created', period: 'open' }),
-      tone: 'attention',
-    },
-    {
-      key: 'ready',
-      label: $t('reservations.overview.numbers.ready'),
-      value: props.counts.readyForPickup,
-      href: route('reservations.index', { scope: 'administered', state: 'reserved', period: 'open' }),
-      tone: 'info',
-    },
-    {
-      key: 'lent',
-      label: $t('reservations.overview.numbers.lent'),
-      value: props.counts.lentOut,
-      href: route('reservations.index', { scope: 'administered', state: 'lent' }),
-      tone: 'progress',
-    },
-    {
-      key: 'overdue',
-      label: $t('reservations.overview.numbers.overdue'),
-      value: props.counts.overdue,
-      href: route('reservations.index', { scope: 'administered', period: 'late' }),
-      tone: 'danger',
+      key: 'close',
+      title: $t('reservations.overview.queues.close'),
+      description: $t('reservations.overview.queues.close_description'),
+      icon: Archive,
+      href: administeredHref({ state: 'created,reserved', overdue: 1 }),
     },
   ];
 });
-
-const quickLinks = computed(() => [
-  {
-    key: 'resources',
-    label: $t('reservations.overview.all_resources'),
-    icon: PackageSearch,
-    href: route('resources.index'),
-  },
-  {
-    key: 'all-reservations',
-    label: $t('reservations.overview.all_reservations'),
-    icon: ListChecks,
-    href: route('reservations.index'),
-  },
-]);
 
 const howItWorksSteps = computed(() => [
   {
@@ -467,40 +289,6 @@ const howItWorksSteps = computed(() => [
   },
 ]);
 
-const page = usePage();
-const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');
-
-function ownPeriodSummary(reservation: DashboardReservation): string {
-  return formatEventDateSpan(reservation.start_time, reservation.end_time, { locale: locale.value }).primary;
-}
-
-function ownResourceSummary(reservation: DashboardReservation): string {
-  const shown = reservation.resources.slice(0, 2).map(resource =>
-    resource.pivot.quantity > 1 ? `${resource.name} ×${resource.pivot.quantity}` : resource.name);
-
-  return reservation.resources.length > 2
-    ? `${shown.join(', ')} +${reservation.resources.length - 2}`
-    : shown.join(', ');
-}
-
-function ownStatusOf(reservation: DashboardReservation): StatusPresentation | null {
-  const states = getReservationStates(reservation);
-
-  if (states.length === 0) {
-    return null;
-  }
-
-  return reservationResourceStatuses[states[0]!.state];
-}
-
-function ownOverdueLabel(reservation: DashboardReservation): string {
-  const days = reservationDaysUnresolved(reservation);
-
-  return days > 0
-    ? $tChoice('reservations.unresolved_days', days, { count: String(days) })
-    : $t('reservations.record.overdue_today');
-}
-
 const rulesHref = useDocsHref('/rezervacijos/rezervacijos#susitarimai');
 
 const decisionOpen = ref(false);
@@ -514,6 +302,6 @@ function openDecision(next: ReservationDecision, target: DashboardReservation): 
 }
 
 function reload(): void {
-  router.reload({ only: ['counts', 'overdueForMe', 'waitingForMe', 'activeLoansForMe', 'cleanupForMe', 'myUpcoming'] });
+  router.reload({ only: ['counts', 'takeBack', 'approve', 'handOver', 'close', 'myUpcoming'] });
 }
 </script>

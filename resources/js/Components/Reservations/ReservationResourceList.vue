@@ -62,7 +62,7 @@
             voice="sentence"
             class="pointer-coarse:h-11"
             data-testid="unit-bulk-action"
-            @click="onDecide('approved', group.unitTarget)"
+            @click="onDecide(group.bulkAction.decision, group.unitTarget)"
           >
             <CheckCheck class="size-3.5" aria-hidden="true" />
             {{ group.bulkAction.label }}
@@ -134,7 +134,7 @@
                         data-testid="item-overdue"
                       >
                         <TriangleAlert class="size-3.5 shrink-0" aria-hidden="true" />
-                        {{ $t('reservations.overview.numbers.overdue') }}
+                        {{ $t(resource.pivot.state === 'lent' ? 'reservations.record.item_late' : 'reservations.record.item_expired') }}
                       </span>
 
                       <span
@@ -327,7 +327,7 @@ interface UnitGroup {
   managers: ResourceManagerContact[];
   hasApprovable: boolean;
   unitTarget: DashboardReservation;
-  bulkAction: { label: string; count: number } | null;
+  bulkAction: { label: string; decision: ReservationDecision } | null;
 }
 
 /**
@@ -362,8 +362,8 @@ const groupedResources = computed<UnitGroup[]>(() => {
     const primary = getPrimaryAction(unitTarget);
     const bulkAction = primary && primary.pivotIds.length > 1
       ? {
-          label: `${$t(getPrimaryActionLabelKey(primary.state))} (${primary.pivotIds.length})`,
-          count: primary.pivotIds.length,
+          label: `${$t(getPrimaryActionLabelKey(primary))} (${primary.pivotIds.length})`,
+          decision: primary.decision,
         }
       : null;
 

@@ -15,7 +15,7 @@ function pivot(id: string, state: ReservationResourceState, overrides: Partial<R
   return {
     id,
     start_time: '2026-07-10T10:00:00Z',
-    end_time: '2026-07-20T10:00:00Z',
+    end_time: '2126-07-20T10:00:00Z',
     returned_at: null,
     updated_at: '2026-07-01T10:00:00Z',
     quantity: 1,
@@ -104,6 +104,37 @@ describe('ReservationDecisionDialog', () => {
     confirmButton(wrapper, 'reservations.actions.reject').trigger('click');
 
     expect(lastPost()?.[1]).toMatchObject({ approvable_ids: ['1'], decision: 'rejected' });
+  });
+
+  it.each([
+    ['reserved', 'reservations.actions.hand_over', 'reservations.bulk.hand_over_title'],
+    ['lent', 'reservations.actions.mark_returned', 'reservations.bulk.return_title'],
+  ] as const)('names the real step when approving a %s item', (state, label, title) => {
+    const wrapper = mountDialog('approved', [reservation([pivot('1', state)])]);
+
+    expect(wrapper.get('h2').text()).toBe(title);
+    expect(confirmButton(wrapper, label).exists()).toBe(true);
+  });
+
+  it('records an uncollected item as a cancellation, leaving every other item alone', () => {
+    const ended = { end_time: '2026-01-02T10:00:00Z' };
+    const wrapper = mountDialog('not_collected', [reservation([
+      pivot('1', 'reserved', ended),
+      pivot('2', 'created', ended),
+      pivot('3', 'reserved'),
+      pivot('4', 'reserved', { ...ended, approvable: false }),
+    ])]);
+
+    confirmButton(wrapper, 'reservations.actions.not_collected').trigger('click');
+
+    expect(lastPost()?.[0]).toBe('/mocked/approvals.bulkStore');
+    expect(lastPost()?.[1]).toMatchObject({ approvable_ids: ['1'], decision: 'cancelled' });
+  });
+
+  it('does not approve a request whose time has passed', () => {
+    const wrapper = mountDialog('approved', [reservation([pivot('1', 'created', { end_time: '2026-01-02T10:00:00Z' })])]);
+
+    expect(confirmButton(wrapper, 'reservations.actions.approve').attributes('disabled')).toBeDefined();
   });
 
   it('cannot submit when there is nothing to change', () => {

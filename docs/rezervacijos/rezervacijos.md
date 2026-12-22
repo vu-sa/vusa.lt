@@ -156,7 +156,7 @@ Rezervacijų sąraše (`/mano/reservations`) pateikiama visų pasiekiamų rezerv
 - **Mano rezervacijos** – rezervacijos, kurių teikėjas esi tu (rodoma, jei turi teisę matyti ir kitų rezervacijas).
 - **Administruoju** – visos rezervacijos, kuriose yra bent vienas tavo padalinio išteklius.
 
-Šoniniuose filtruose galima papildomai filtruoti pagal konkrečią būseną arba pasirinkti **Vėluoja grąžinti**.
+Šoniniuose filtruose galima papildomai filtruoti pagal konkrečią būseną arba pasirinkti **Terminas pasibaigęs** – taip randamos visos neužbaigtos rezervacijos, kurių laikas jau praėjo.
 
 ### Rezervacijos puslapis {#rezervacijos-puslapis}
 
@@ -169,7 +169,7 @@ Aprašymas rodomas tiesiai puslapyje virš išteklių, ištekliai grupuojami pag
 Rezervacijos puslapyje (`/mano/reservations/{id}`) svarbiausia informacija pateikiama viename vaizde:
 
 - **Kam reikia?** – rezervacijos aprašymas matomas iškart virš išteklių sąrašo.
-- **Ištekliai pagal padalinį** – kiekvieno padalinio grupės viršuje vieną kartą rodomi **Atsakingi** su nuotraukomis ir, kai aktualu, bendras padalinio veiksmas (pvz., **Tvirtinti**, **Išduoti**, **Grąžinti**).
+- **Ištekliai pagal padalinį** – kiekvieno padalinio grupės viršuje vieną kartą rodomi **Atsakingi** su nuotraukomis ir, kai aktualu, bendras padalinio veiksmas (pvz., **Tvirtinti**, **Išduoti**, **Grąžinta**).
 - **Kiekvieno ištekliaus eiga** – 4 žingsnių juosta (pateikta → rezervuota → paskolinta → grąžinta). Atskiras laikotarpis rodomas tik tada, kai jis skiriasi nuo visos rezervacijos laikotarpio; sprendimų istorija išskleidžiama prie ištekliaus.
 - **Informacija** – šoniniame skydelyje rodomas bendras laikotarpis, pateikimo data ir **Rezervacijos dalyviai** su el. paštu bei telefono numeriu. Išteklių pridėjimas ar redagavimas ir dalyvių pridėjimas atveriami šoniniame lange.
 - **Įspėjimai** – jei rezervacijos laikas pasibaigęs, o dalis išteklių neuždaryti, puslapio viršuje rodomas vienas bendras vėlavimo pranešimas.
@@ -182,13 +182,16 @@ Rezervacijos puslapyje (`/mano/reservations/{id}`) svarbiausia informacija patei
 
 </ChangelogNote>
 
-<DocScreenshot name="reservation-decisions" alt="Rezervacijos puslapis: kiekvienas išteklius su savo būsena ir kitu veiksmu – Grąžinti, Išduoti, Tvirtinti" caption="Kiekvienas rezervacijos išteklius turi savo būseną ir savo kitą veiksmą." />
+<DocScreenshot name="reservation-decisions" alt="Rezervacijos puslapis: kiekvienas išteklius su savo būsena ir kitu veiksmu – Grąžinta, Išduoti, Tvirtinti" caption="Kiekvienas rezervacijos išteklius turi savo būseną ir savo kitą veiksmą." />
 
 Rezervacijos puslapyje ir apžvalgoje prie kiekvieno išteklio valdytojas mato vieną mygtuką – kitą
-leistiną veiksmą: **Tvirtinti** (pateikta), **Išduoti** (rezervuota) arba **Grąžinti** (paskolinta).
+leistiną veiksmą: **Tvirtinti** (pateikta), **Išduoti** (rezervuota) arba **Grąžinta** (paskolinta).
 **Atmesti**, atšaukti, redaguoti ir pašalinti galima per meniu **⋯** šalia. Veiksmus galima atlikti
 ir su keliais pasirinktais ištekliais iš karto.
 
+- **Kai laikas jau pasibaigė.** Neišduotų išteklių tvirtinti ar išduoti nebesiūloma. Nepatvirtintą
+  užklausą galima **Atmesti**, o patvirtintą, bet neatsiimtą išteklių – pažymėti **Neatsiėmė** (jis
+  atšaukiamas). Jei išteklius vis dėlto buvo paimtas ir grąžintas, meniu **⋯** pasirink **Grąžinta**.
 - **Dalinis patvirtinimas.** Kai rezervacijoje yra keli daiktai arba daiktai iš kelių padalinių, kiekvieno padalinio administratorius sprendžia dėl savų daiktų nepriklausomai nuo kitų (nepatvirtinti daiktai lieka laukti sprendimo, o rezervacijos būsena tampa „Mišri“).
 - **Pastabos.** Prie kiekvieno sprendimo galima parašyti pastabą. Atmetant ji tampa priežastimi,
   kurią mato teikėjas.
@@ -282,7 +285,7 @@ lieka susieta su žmonėmis, kurie tuos sprendimus priėmė.
 | Kada | Kas gauna | Ką |
 |---|---|---|
 | Pateikiama rezervacija arba pridedamas išteklius | Rezervacijų administravimo paskirtį tam padaliniui turintys žmonės | Pranešimą „laukia patvirtinimo“ ir **tvirtinimo užduotį** |
-| Pasikeičia išteklio būsena | Visi teikėjai, išskyrus pakeitusįjį | Pranešimą su nauja būsena |
+| Pasikeičia išteklio būsena | Visi teikėjai, išskyrus pakeitusįjį | Pranešimą su nauja būsena. Jei ištekliaus laikas pasibaigė daugiau nei prieš 14 d., nepranešama |
 | Išteklius tampa „rezervuota“ | Teikėjai | Užduotį **„Atsiimti rezervacijos išteklius“**, kurios terminas yra vėliausias atsiėmimo laikas |
 | Išteklius tampa „paskolinta“ | Teikėjai | Užduotį **„Grąžinti rezervacijos išteklius“**, kurios terminas yra vėliausias grąžinimo laikas |
 | Visi ištekliai atsiimti / grąžinti | Teikėjai | Užduotis pažymima atlikta automatiškai |

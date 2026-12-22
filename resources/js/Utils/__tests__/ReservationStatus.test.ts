@@ -4,6 +4,7 @@ import {
   computeReservationStats,
   daysUnresolved,
   getBacktrackAction,
+  getNextStep,
   getPrimaryAction,
   getRejectablePivotIds,
   getReservationStates,
@@ -172,37 +173,29 @@ describe('isReservationUnresolved', () => {
 });
 
 describe('getPrimaryAction', () => {
-  it('acts on the most urgent group only, so the label matches the submission', () => {
+  const past = '2026-07-11T10:00:00Z';
+
+  it.each([
+    ['created', '2026-07-20T10:00:00Z', 'approve', 'approved'],
+    ['created', past, 'close', 'rejected'],
+    ['reserved', '2026-07-20T10:00:00Z', 'handOver', 'approved'],
+    ['reserved', past, 'close', 'not_collected'],
+    ['lent', '2026-07-20T10:00:00Z', 'takeBack', 'approved'],
+    ['lent', past, 'takeBack', 'approved'],
+  ] as const)('for a %s item ending %s: %s by %s', (state, end_time, kind, decision) => {
+    expect(getPrimaryAction(reservation([pivot({ id: 'p', state, end_time })]), NOW))
+      .toEqual({ kind, decision, state, pivotIds: ['p'] });
+  });
+
+  it('acts on the earliest open stage only, leaving expired items for last', () => {
     const row = reservation([
       pivot({ id: 'p-lent', state: 'lent' }),
+      pivot({ id: 'p-expired', state: 'created', end_time: past }),
+      pivot({ id: 'p-reserved', state: 'reserved' }),
       pivot({ id: 'p-created', state: 'created' }),
     ]);
 
-    expect(getPrimaryAction(row)).toEqual({ state: 'created', pivotIds: ['p-created'] });
-  });
-
-  it('advances reserved items to hand over once nothing is pending', () => {
-    const row = reservation([
-      pivot({ id: 'p-reserved', state: 'reserved' }),
-      pivot({ id: 'p-returned', state: 'returned' }),
-    ]);
-
-    expect(getPrimaryAction(row)).toEqual({ state: 'reserved', pivotIds: ['p-reserved'] });
-  });
-
-  it('acts on the earliest open stage while the badge reports every state', () => {
-    // The badge no longer collapses to one state, so the button is free to unblock the earliest
-    // stage: an uncollected reservation is handed over before a loan that is merely running late.
-    const row = reservation([
-      pivot({ id: 'p-lent', state: 'lent', end_time: '2026-07-01T10:00:00Z' }),
-      pivot({ id: 'p-reserved', state: 'reserved' }),
-    ]);
-
-    expect(getReservationStates(row, { approvableOnly: true })).toEqual([
-      { state: 'reserved', count: 1 },
-      { state: 'lent', count: 1 },
-    ]);
-    expect(getPrimaryAction(row)).toEqual({ state: 'reserved', pivotIds: ['p-reserved'] });
+    expect(getPrimaryAction(row, NOW)).toMatchObject({ kind: 'approve', pivotIds: ['p-created'] });
   });
 
   it('ignores pivots the administrator does not own', () => {
@@ -211,11 +204,36 @@ describe('getPrimaryAction', () => {
       pivot({ id: 'p-mine', state: 'lent', approvable: true }),
     ]);
 
-    expect(getPrimaryAction(row)).toEqual({ state: 'lent', pivotIds: ['p-mine'] });
+    expect(getPrimaryAction(row, NOW)).toMatchObject({ state: 'lent', pivotIds: ['p-mine'] });
   });
 
   it('returns null when there is nothing left to advance', () => {
-    expect(getPrimaryAction(reservation([pivot({ state: 'returned' })]))).toBeNull();
+    expect(getPrimaryAction(reservation([pivot({ state: 'returned' })]), NOW)).toBeNull();
+  });
+});
+
+describe('getNextStep', () => {
+  it('dates a pickup and a return by the items, not the reservation', () => {
+    const pickup = reservation([pivot({ state: 'reserved', start_time: '2026-07-15T10:00:00Z' })]);
+    const giveBack = reservation([pivot({ state: 'lent', end_time: '2026-07-18T10:00:00Z' })]);
+
+    expect(getNextStep(pickup, {}, NOW)).toMatchObject({ kind: 'handOver', at: '2026-07-15T10:00:00Z', overdue: false });
+    expect(getNextStep(giveBack, {}, NOW)).toMatchObject({ kind: 'takeBack', at: '2026-07-18T10:00:00Z', overdue: false });
+  });
+
+  it('puts what a requester already holds before what still waits', () => {
+    const row = reservation([
+      pivot({ state: 'created' }),
+      pivot({ state: 'lent', end_time: '2026-07-11T10:00:00Z', approvable: false }),
+    ]);
+
+    expect(getNextStep(row, {}, NOW)).toMatchObject({ kind: 'takeBack', overdue: true });
+    expect(getNextStep(row, { approvableOnly: true }, NOW)).toMatchObject({ kind: 'approve' });
+  });
+
+  it('falls back to the reservation when an item has no dates, and is null once everything is finished', () => {
+    expect(getNextStep(reservation([pivot({ state: 'lent', end_time: null })]), {}, NOW)?.at).toBe('2026-07-20T10:00:00Z');
+    expect(getNextStep(reservation([pivot({ state: 'returned' })]), {}, NOW)).toBeNull();
   });
 });
 

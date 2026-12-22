@@ -69,7 +69,7 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Ban, Check, CheckCheck, Undo2, X } from '@lucide/vue';
+import { Ban, Check, CheckCheck, PackageX, Undo2, X } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
@@ -87,8 +87,11 @@ import {
   getBacktrackAction,
   getCancellablePivotIds,
   getPrimaryAction,
+  getPrimaryActionLabelKey,
   getRejectablePivotIds,
+  getUncollectedPivotIds,
   type DashboardReservation,
+  type ReservationPrimaryAction,
   type ReservationResourceState,
 } from '@/Utils/ReservationStatus';
 
@@ -115,6 +118,13 @@ watch(() => props.open, (open) => {
   }
 });
 
+/** The step an approval advances; an expired request has none, so a bulk approval skips it. */
+function approvalOf(reservation: DashboardReservation): ReservationPrimaryAction | null {
+  const primary = getPrimaryAction(reservation);
+
+  return primary?.decision === 'approved' ? primary : null;
+}
+
 /**
  * Which pivots the decision submits. Never reservation ids — the approval endpoint operates on
  * reservation_resource rows, and a selected reservation may hold items this user cannot touch.
@@ -122,9 +132,11 @@ watch(() => props.open, (open) => {
 function pivotIdsFor(reservation: DashboardReservation): string[] {
   switch (props.decision) {
     case 'approved':
-      return getPrimaryAction(reservation)?.pivotIds ?? [];
+      return approvalOf(reservation)?.pivotIds ?? [];
     case 'rejected':
       return getRejectablePivotIds(reservation);
+    case 'not_collected':
+      return getUncollectedPivotIds(reservation);
     // Fully resolving takes every item still in flight, whatever step it is on.
     case 'resolved':
       return getActionablePivotIds(reservation);
@@ -139,7 +151,7 @@ const pivotIds = computed(() => props.targets.flatMap(pivotIdsFor));
 
 const hasUnrejectable = computed(() =>
   props.targets.some(reservation =>
-    (getPrimaryAction(reservation)?.pivotIds.length ?? 0) > getRejectablePivotIds(reservation).length));
+    getActionablePivotIds(reservation).length > getRejectablePivotIds(reservation).length));
 
 const TRANSITION_LABELS: Partial<Record<ReservationResourceState, string>> = {
   created: 'reservations.bulk.will_approve',
@@ -157,6 +169,7 @@ const OUTCOME_LABELS: Record<string, string> = {
   rejected: 'reservations.bulk.will_reject',
   cancelled: 'reservations.bulk.will_cancel',
   resolved: 'reservations.bulk.will_resolve',
+  not_collected: 'reservations.bulk.will_not_collected',
 };
 
 /** Group the affected items by the transition they trigger, so the dialog cannot mislead. */
@@ -195,32 +208,63 @@ const groups = computed(() => {
   });
 });
 
-const isDestructive = computed(() => props.decision === 'rejected' || props.decision === 'cancelled');
+const isDestructive = computed(() => ['rejected', 'cancelled', 'not_collected'].includes(props.decision));
 
-const title = computed(() => $t(`reservations.bulk.${{
-  approved: 'approve_title',
-  rejected: 'reject_title',
-  cancelled: 'cancel_title',
-  resolved: 'resolve_title',
-  backtracked: 'backtrack_title',
-}[props.decision]}`));
+/** The one stage every approved item moves to; a mixed bulk selection has none and keeps the general wording. */
+const sharedApproval = computed(() => {
+  const approvals = props.targets.map(approvalOf).filter(approval => approval !== null);
+
+  return approvals.length > 0 && approvals.every(({ kind }) => kind === approvals[0]!.kind) ? approvals[0]! : null;
+});
+
+/** Items past their time are being recorded as returned rather than hurried through the remaining steps. */
+const isClosing = computed(() => props.targets.length > 0
+  && props.targets.every(reservation => getPrimaryAction(reservation)?.kind === 'close'));
+
+const titleKey = computed(() => {
+  if (props.decision === 'approved') {
+    return { handOver: 'hand_over_title', takeBack: 'return_title', approve: 'approve_title', close: 'approve_title' }[sharedApproval.value?.kind ?? 'approve'];
+  }
+  if (props.decision === 'resolved') {
+    return isClosing.value ? 'return_title' : 'resolve_title';
+  }
+
+  return {
+    rejected: 'reject_title',
+    cancelled: 'cancel_title',
+    backtracked: 'backtrack_title',
+    not_collected: 'not_collected_title',
+  }[props.decision];
+});
+
+const title = computed(() => $t(`reservations.bulk.${titleKey.value}`));
 
 const description = computed(() =>
   $tChoice('reservations.bulk.affects', pivotIds.value.length, { count: pivotIds.value.length }));
 
-const confirmLabel = computed(() => $t(`reservations.actions.${{
-  approved: 'approve',
-  rejected: 'reject',
-  cancelled: 'cancel_reservation',
-  resolved: 'resolve',
-  backtracked: 'backtrack',
-}[props.decision]}`));
+const confirmLabel = computed(() => {
+  if (props.decision === 'approved') {
+    return $t(sharedApproval.value ? getPrimaryActionLabelKey(sharedApproval.value) : 'reservations.actions.approve');
+  }
+  if (props.decision === 'resolved' && isClosing.value) {
+    return $t('reservations.actions.mark_returned');
+  }
+
+  return $t(`reservations.actions.${{
+    rejected: 'reject',
+    cancelled: 'cancel_reservation',
+    resolved: 'resolve',
+    backtracked: 'backtrack',
+    not_collected: 'not_collected',
+  }[props.decision]}`);
+});
 
 const notesPlaceholder = computed(() => $t(`reservations.actions.${{
   approved: 'notes_placeholder',
   rejected: 'reject_notes_placeholder',
   cancelled: 'notes_placeholder',
   resolved: 'notes_placeholder',
+  not_collected: 'notes_placeholder',
   backtracked: 'backtrack_notes_placeholder',
 }[props.decision]}`));
 
@@ -230,6 +274,7 @@ const icon = computed(() => ({
   cancelled: Ban,
   backtracked: Undo2,
   rejected: X,
+  not_collected: PackageX,
 }[props.decision]));
 
 function submit(): void {
@@ -253,7 +298,8 @@ function submit(): void {
   };
 
   if (props.decision !== 'resolved' && props.decision !== 'backtracked') {
-    payload.decision = props.decision;
+    // Never collected is a cancellation the administrator records.
+    payload.decision = props.decision === 'not_collected' ? 'cancelled' : props.decision;
     payload.step = 1;
   }
 
