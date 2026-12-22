@@ -16,6 +16,10 @@ vi.mock('@vueuse/integrations/useSortable', () => ({
   useSortable: vi.fn(),
 }));
 
+vi.mock('@/Composables/useBatchedAbilities', () => ({
+  useBatchedAbilities: () => ({ can: (id: string | number) => String(id) !== '23', invalidate: vi.fn() }),
+}));
+
 const mockRoute = (name?: string, params?: Record<string, unknown> | string | number) => {
   if (name === undefined) {
     return {
@@ -137,6 +141,20 @@ describe('IndexNavigation.vue', () => {
     await wrapper.find('[data-testid="confirm-force-delete"]').trigger('click');
 
     expect(router.delete).toHaveBeenCalledWith('/mocked-route/navigation.forceDelete/13', { preserveScroll: true });
+  });
+
+  it('restores every selectable item at once', async () => {
+    wrapper = createWrapper({
+      showDeleted: true,
+      deletedCount: 3,
+      navigation: [21, 22, 23].map(id => ({ id, name: `Item ${id}`, url: '/x', parent_id: 0, order: id, deleted_at: '2026-07-27T00:00:00Z' })),
+    });
+
+    expect(wrapper.findAll('[data-testid="select-item"]')).toHaveLength(2);
+    await wrapper.find('[data-testid="select-all"]').trigger('click');
+    await wrapper.find('[data-slot="collection-trash-restore"]').trigger('click');
+
+    expect(router.patch).toHaveBeenCalledWith('/mocked-route/trash.bulkRestore/navigation', { ids: ['21', '22'] }, expect.objectContaining({ preserveScroll: true }));
   });
 
   it('hides permanent delete when the user lacks force delete permission', () => {

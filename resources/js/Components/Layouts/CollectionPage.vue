@@ -81,8 +81,8 @@
       :error="source.error.value"
       :is-filtered
       :selected-key
-      :selectable
-      :can-select
+      :selectable="rowsSelectable"
+      :can-select="canSelectRow"
       :sort-by="source.sortBy.value"
       :sort-options="source.sortOptions.value"
       :total="source.total.value"
@@ -119,13 +119,27 @@
     </CollectionResults>
 
     <CollectionSelectionBar
-      v-if="selectable && selection.length > 0"
+      v-if="rowsSelectable && selection.length > 0"
       :count="selection.length"
       :count-label="$t('Pažymėta')"
       @clear="selection = []"
     >
-      <slot name="bulk-actions" :selected="selectedItems" :clear="() => { selection = []; }" />
+      <CollectionTrashActions
+        v-if="trash?.active"
+        :selected-count="selection.length"
+        :restore-count="trashActions.restorable.value.length"
+        :delete-count="trashActions.deletable.value.length"
+        :pending="trashActions.isPending.value"
+        @restore="trashActions.restore"
+        @delete="trashActions.askDelete"
+      />
+      <slot v-else name="bulk-actions" :selected="selectedItems" :clear="() => { selection = []; }" />
     </CollectionSelectionBar>
+    <CollectionConfirmAction
+      :dialog="trashActions.dialog.value"
+      @confirm="trashActions.confirmDelete"
+      @cancel="trashActions.pendingDelete.value = null"
+    />
   </div>
 </template>
 
@@ -137,13 +151,16 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
 import { useAtLeast } from '@/Composables/useAtLeast';
 import CollectionActiveChips from '@/Components/Collection/CollectionActiveChips.vue';
+import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionControlRow from '@/Components/Collection/CollectionControlRow.vue';
 import CollectionFilterBar from '@/Components/Collection/CollectionFilterBar.vue';
 import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import CollectionResults from '@/Components/Collection/CollectionResults.vue';
 import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
 import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
+import CollectionTrashActions from '@/Components/Collection/CollectionTrashActions.vue';
 import CollectionViewToggle from '@/Components/Collection/CollectionViewToggle.vue';
+import { useTrashBulkActions } from '@/Components/Collection/useTrashBulkActions';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { CollectionColumn, CollectionQuickFilter, CollectionTrash } from '@/Components/Collection/types';
 import type { CollectionChip, CollectionSource } from '@/Composables/useCollectionSource';
@@ -239,6 +256,16 @@ const selectedItems = computed<T[]>(() => {
 
   return [...(props.pinnedItems ?? []), ...props.source.items.value].filter(item => keys.has(props.itemKey(item)));
 });
+
+// In the trash every collection offers the same bulk actions, whatever it selects rows for elsewhere.
+const trashActions = useTrashBulkActions({
+  resource: () => (props.trash?.active ? props.trash.resource : undefined),
+  visibleIds: () => props.source.items.value.map(props.itemKey),
+  selection,
+  refresh: () => props.source.refresh(),
+});
+const rowsSelectable = computed(() => (props.trash?.active ? trashActions.hasSelectable.value : props.selectable));
+const canSelectRow = (item: T) => (props.trash?.active ? trashActions.canSelect(props.itemKey(item)) : props.canSelect?.(item) ?? true);
 
 // A selection made against one result set must not silently act on a different one.
 watch(

@@ -15,7 +15,7 @@
     actions-width="w-44"
     table-min-width="min-w-[56rem]"
     :quick-filters
-    :trash="{ count: deletedCount, active: isTrash }"
+    :trash="{ resource: 'calendar', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti renginių')"
     @row-action="(item, key) => select(key, item)"
     @quick-filter="id => source.toggleFilter(id, 'true')"

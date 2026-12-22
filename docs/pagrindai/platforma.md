@@ -212,6 +212,10 @@ ištekliai, institucijos, posėdžiai, problemos) ištrynus perkeliami į **šiu
 - Turint trynimo teisę įrašą galima grąžinti mygtuku **Atkurti** (sąrašo meniu **⋯**).
 - **Ištrinti visam laikui** leidžiama tik superadministratoriui ir tik tada, kai nėra tai
   draudžiančių ryšių.
+- Šiukšlinėje galima pažymėti kelis arba visus rodomus įrašus ir juos kartu **Atkurti** arba
+  **Ištrinti visam laikui** – vienu metu iki 100. Jei kurio nors pažymėto įrašo ištrinti negalima, šalia
+  mygtuko rodoma, kiek įrašų bus ištrinta, o kiti lieka šiukšlinėje. Įrašai, kurių negali nei atkurti, nei
+  ištrinti, nepažymimi.
 - **Operaciniai įrašai** (pvz., **rezervacijos**) į šiukšlinę nekeliami – jie ištrinami iš karto
   negrįžtamai.
 

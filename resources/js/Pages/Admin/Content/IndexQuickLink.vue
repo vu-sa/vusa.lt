@@ -16,7 +16,7 @@
     actions-width="w-44"
     table-min-width="min-w-[61rem]"
     :quick-filters="languageFilters"
-    :trash="{ count: deletedCount ?? 0, active: isTrash }"
+    :trash="{ resource: 'quickLinks', count: deletedCount ?? 0, active: isTrash }"
     :keep-params="['tenant_id', 'language']"
     :search-placeholder="$t('Ieškoti nuorodų')"
     @row-action="(item, key) => selectAction(item, key)"

@@ -15,7 +15,7 @@
     table-min-width="min-w-[60rem]"
     :row-muted="isInactive"
     :search-placeholder="$t('Ieškoti institucijų')"
-    :trash="{ count: deletedCount, active: isTrash }"
+    :trash="{ resource: 'institutions', count: deletedCount, active: isTrash }"
     :quick-filters
     :selectable="!isTrash"
     @row-action="(item, key) => onRowAction(key, item)"

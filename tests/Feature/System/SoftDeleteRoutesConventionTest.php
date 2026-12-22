@@ -7,6 +7,7 @@
 
 use App\Http\Controllers\Admin\SupportRequestController;
 use App\Http\Traits\HandlesSoftDeletes;
+use App\Support\TrashCollections;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as RouteFacade;
 use Illuminate\Support\Str;
@@ -79,4 +80,14 @@ test('every soft-delete action has a route that binds trashed models', function 
 
     expect(softDeleteControllerActions())->not->toBeEmpty()
         ->and($problems)->toBeEmpty();
+});
+
+test('every permanently deletable collection supports the bulk trash actions', function (): void {
+    $collections = collect(RouteFacade::getRoutes()->getRoutes())
+        ->map(fn (Route $route): string => $route->getName() ?? '')
+        ->filter(fn (string $name): bool => Str::endsWith($name, '.forceDelete'))
+        ->map(fn (string $name): string => Str::before($name, '.forceDelete'))
+        ->sort()->values()->all();
+
+    expect(array_keys(TrashCollections::MODELS))->toEqualCanonicalizing($collections);
 });

@@ -9,7 +9,7 @@
     default-view="table"
     :available-views="['table', 'rows']"
     :item-key="bannerKey"
-    :trash="{ count: deletedCount ?? 0, active: isDeleted }"
+    :trash="{ resource: 'banners', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     table-fixed
     actions-width="w-44"

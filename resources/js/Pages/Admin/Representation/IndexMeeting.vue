@@ -15,7 +15,7 @@
     table-min-width="min-w-[68rem]"
     :pinned-items="pinnedMeetings"
     :search-placeholder="$t('Ieškoti posėdžių')"
-    :trash="{ count: deletedCount, active: isTrash }"
+    :trash="{ resource: 'meetings', count: deletedCount, active: isTrash }"
     @row-action="(item, key) => actions.select(key)"
     @quick-filter="toggleQuickFilter"
   >

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\UpdateLastAction;
+use App\Support\TrashCollections;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -98,6 +99,12 @@ Route::softDeletes('studyPrograms', StudyProgramController::class);
 Route::softDeletes('studySets', StudySetController::class);
 Route::softDeletes('tags', TagController::class);
 Route::softDeletes('users', UserController::class);
+Route::patch('trash/{collection}', [TrashController::class, 'bulkRestore'])
+    ->whereIn('collection', array_keys(TrashCollections::MODELS))
+    ->name('trash.bulkRestore');
+Route::delete('trash/{collection}', [TrashController::class, 'bulkForceDelete'])
+    ->whereIn('collection', array_keys(TrashCollections::MODELS))
+    ->name('trash.bulkForceDelete');
 
 Route::scopeBindings()->group(function (): void {
     Route::delete('institutions/{institution}/public-urls/{publicUrl}', [InstitutionController::class, 'destroyPublicUrl'])->name('institutions.publicUrls.destroy');

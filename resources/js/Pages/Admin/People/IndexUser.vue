@@ -15,7 +15,7 @@
     actions-width="w-44"
     table-min-width="min-w-[64rem]"
     :selectable="mergeMode"
-    :trash="{ count: deletedCount, active: isTrash }"
+    :trash="{ resource: 'users', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti narių')"
     :quick-filters
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"

@@ -90,7 +90,7 @@ describe('collection controls', () => {
         sheetOpen: false,
         isAtLeastMd: true,
         activeCount: 0,
-        trash: { count: 2, active: false },
+        trash: { resource: 'news', count: 2, active: false },
       },
       global: { stubs: commonStubs },
     });
