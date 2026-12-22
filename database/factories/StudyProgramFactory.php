@@ -96,4 +96,14 @@ class StudyProgramFactory extends Factory
             ];
         });
     }
+
+    public function withStateCode(string $code): static
+    {
+        return $this->state(['state_code' => $code]);
+    }
+
+    public function retired(): static
+    {
+        return $this->state(['retired_at' => now()]);
+    }
 }

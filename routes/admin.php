@@ -269,6 +269,10 @@ Route::resource('dutiables', DutiableController::class)->only(['store', 'edit', 
 /** @deprecated Merge records from the study-program list instead. */
 Route::get('studyPrograms/merge', fn () => to_route('studyPrograms.index')->with('info', __('shell.merge.redirect')))->name('studyPrograms.merge');
 Route::post('studyPrograms/merge', [StudyProgramController::class, 'mergeStudyPrograms'])->name('studyPrograms.mergeStudyPrograms');
+Route::get('studyPrograms/import', [StudyProgramImportController::class, 'show'])->name('studyPrograms.import.show');
+Route::post('studyPrograms/import/preview', [StudyProgramImportController::class, 'preview'])->name('studyPrograms.import.preview');
+Route::post('studyPrograms/import/apply', [StudyProgramImportController::class, 'apply'])->name('studyPrograms.import.apply');
+Route::delete('studyPrograms/import', [StudyProgramImportController::class, 'discard'])->name('studyPrograms.import.discard');
 Route::resource('studyPrograms', StudyProgramController::class)->except(['show']);
 Route::resource('studySets', StudySetController::class)->except(['show']);
 Route::post('institutions/reorderDuties', [InstitutionController::class, 'reorderDuties'])->name('institutions.reorderDuties');

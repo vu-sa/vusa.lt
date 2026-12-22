@@ -1,0 +1,135 @@
+  VILNIAUS UNIVERSITETO ANTROSIOS PAKOPOS IR PROFESINĖS PEDAGOGINĖS
+STUDIJŲ PROGRAMOS, Į KURIAS VYKDOMAS PRIĖMIMAS 2026–2027 STUDIJŲ METAIS
+                 (PAGRINDINIO PRIĖMIMO I–ASIS ETAPAS)
+                                                                                       Studijų
+                                                                                                  Fin. pob.
+Eil.   Valstybinis                                                                     forma1
+                                                   Studijų programa
+nr.      kodas                                                                      (tvarkaraš-
+                                                                                                  VF VNF
+                                                                                     tis2 – D, S)
+                                   ANTROSIOS PAKOPOS STUDIJŲ PROGRAMOS
+CHEMIJOS IR GEOMOKSLŲ FAKULTETAS
+ 1     6211CX003 Chemija                                                              NL (D)     VF   VNF
+ 2     6211FX020 Farmacinė chemija (anglų / lietuvių k.)                              NL (D)     VF   VNF
+ 3     6211JX028 Geografija ir teritorijų planavimas                                  NL (D)     VF   VNF
+ 4     6211CX009 Geologija (lietuvių / anglų k.)                                      NL (D)     VF   VNF
+ 5     6211CX013 Kartografija                                                         NL (D)     VF   VNF
+ 6     6211CX012 Klimato sistemos studijos                                            NL (D)     VF   VNF
+ 7     6211CX004 Nanomedžiagų chemija ir antreprenerystė (anglų / lietuvių k.)        NL (D)     VF   VNF
+EKONOMIKOS IR VERSLO ADMINISTRAVIMO FAKULTETAS
+ 8     6211LX097 Apskaita ir finansų valdymas                                         NL (D)     VF   VNF
+ 9     6211JX013 Ekonominė analitika                                                  NL (D)     VF   VNF
+10     6211JX014 Finansai ir bankininkystė                                            NL (D)     VF   VNF
+11     6211JX014 Finansai ir bankininkystė (anglų k.)                                 NL (D)     VF   VNF
+12     6211LX088 Globalus verslas ir ekonomika (anglų k.)                             NL (D)     VF   VNF
+13     6211LX024 Rinkodara ir integruota komunikacija                                 NL (D)     VF   VNF
+14     6211LX024 Rinkodara ir integruota komunikacija (anglų k.)                      NL (D)     VF   VNF
+15     6211JX016 Strategijos ekonomika (anglų k.)                                     NL (D)     VF   VNF
+16     6211LX017 Strateginis informacinių sistemų valdymas (anglų k.)                 NL (D)     VF   VNF
+17     6211LX015 Verslo procesų valdymas                                               I (S)     VF   VNF
+18     6211LX015 Verslo procesų valdymas (anglų k.)                                   NL (D)     VF   VNF
+19     6215LX007 MBA Verslo vystymas (anglų k.)                                       NL (D)          VNF
+20     6211LX027 Žmogiškųjų išteklių valdymas                                         NL (D)     VF   VNF
+21     6211LX027 Žmogiškųjų išteklių valdymas (anglų k.)                              NL (D)     VF   VNF
+FILOLOGIJOS FAKULTETAS
+22     6211NX017 Anglistika (kalbotyra) (vykdoma anglų k.)                            NL (D)     VF   VNF
+23     6211NX017 Anglistika (kalbotyra) (vykdoma anglų k.)                             I (D)     VF   VNF
+24     6211NX017 Anglistika (literatūra, lingvistika, kultūra) (vykdoma anglų k.)     NL (D)     VF   VNF
+25     6211NX017 Anglistika (literatūra, lingvistika, kultūra) (vykdoma anglų k.)      I (D)     VF   VNF
+26     6211NX017 Anglistika (medijų diskursas) (vykdoma anglų k.)                     NL (D)     VF   VNF
+27     6211NX017 Anglistika (medijų diskursas) (vykdoma anglų k.)                      I (D)     VF   VNF
+28     6211NX021 Dalykinė (teisės) kalba (vokiečių k. arba anglų k.)                  NL (D)     VF   VNF
+29     6211NX013 Kalbotyra: baltų kalbotyra                                           NL (D)     VF   VNF
+30     6211NX013 Kalbotyra: bendroji kalbotyra                                        NL (D)     VF   VNF
+31     6211NX013 Kalbotyra: taikomoji kalbotyra                                       NL (D)     VF   VNF
+32     6211NX018 Klasikinės studijos                                                  NL (D)     VF   VNF
+33     6211NX015 Literatūros antropologija                                            NL (D)     VF   VNF
+                                                                                                           Studijų
+                                                                                                                      Fin. pob.
+Eil.   Valstybinis                                                                                         forma1
+                                                   Studijų programa
+nr.      kodas                                                                                          (tvarkaraš-
+                                                                                                                      VF VNF
+                                                                                                         tis2 – D, S)
+34     6211NX023 Rusistika (literatūra, lingvistika, kultūra) (vykdoma rusų k.)                           NL (D)     VF   VNF
+35     6211NX023 Rusistika (medijų lingvistika) (vykdoma rusų k.)                                         NL (D)     VF   VNF
+36     6211NX020 Semiotika                                                                                NL (D)     VF   VNF
+37     6211NX020 Semiotika                                                                                 I (D)     VF   VNF
+                 Šiaurės ir Baltijos jūros regiono kalbos ir kultūros (skandinavistika (danų /
+38     6211NX066 norvegų / suomių / švedų) / germanistika / latvistika / lituanistika / polonistika /     NL (D)     VF   VNF
+                 rusistika) (vykdoma anglų k.)
+                 Vertimas (vertimas raštu: anglų k. / prancūzų k. / vokiečių k.; vertimas žodžiu:
+39     6211NX024 anglų k. / prancūzų k. / vokiečių k.; meninis vertimas: anglų k. / prancūzų k. /         NL (D)     VF   VNF
+                 vokiečių k.)
+FIZIKOS FAKULTETAS
+53     6211CX005 Cheminė fizika (lietuvių / anglų k.)                                                     NL (D)     VF   VNF
+54     6211EX001 Elektronika ir telekomunikacijų technologijos (anglų k.)                                 NL (D)     VF   VNF
+55     6211FX003 Fotonika ir nanotechnologijos (anglų k.)                                                 NL (D)     VF   VNF
+56     6211CX006 Lazerinė fizika ir optinės technologijos (anglų k.)                                      NL (D)     VF   VNF
+57     6211FX004 Lazerinė technologija (anglų k.)                                                         NL (D)     VF   VNF
+58     6211CX008 Teorinė fizika ir astrofizika (lietuvių / anglų k.)                                      NL (D)     VF   VNF
+GYVYBĖS MOKSLŲ CENTRAS
+ŠIAULIŲ AKADEMIJA
+                     Edukologija, specializacijos: Švietimo vadyba; Vaiko teisių apsaugos vadyba
+113 6211MX033                                                                                             NL (S)     VF   VNF
+                     (Šiauliuose)
+114    6211JX082 Ekonomika                                                                                NL (D)     VF   VNF
+115 6213DX002 Gamtinių sistemų valdymas (lietuvių / anglų k.)                                             NL (D)     VF   VNF
+116 6211BX001 Informacinių technologijų valdymas                                                          NL (D)     VF   VNF
+123 6211LX077 Vadyba                                                                                      NL (D)     VF   VNF
+124 6211LX078 Viešasis valdymas                                                                           NL (D)     VF   VNF
+
+
+125    6211JX018 Politika ir medijos                                                                      NL (D)     VF   VNF
+126    6211JX019 Rytų Europos ir Rusijos studijos (anglų k.)                                              NL (D)     VF   VNF
+127    6211JX023 Šiuolaikinės politikos studijos                                                          NL (D)     VF   VNF
+128    6211JX020 Tarptautiniai santykiai ir diplomatija                                                   NL (D)     VF   VNF
+129    6211JX021 Viešosios politikos analizė                                                              NL (D)     VF   VNF
+TEISĖS FAKULTETAS
+130 6211KX002 Baudžiamoji justicija                                                                       NL (D)     VF   VNF
+131 6211KX019 Tarptautinė ir Europos teisė (anglų k.)                                                     NL (D)     VF   VNF
+VERSLO MOKYKLA
+132 6211LX013 Aukštųjų technologijų verslas (anglų k.)                                                    NL (D)     VF   VNF
+133 6215LX002 MBA Antreprenerystė ir inovacijos (anglų k.)                                                NL (D)          VNF
+134 6211LX026 Skaitmeninė rinkodara (anglų k.)                                                            NL (D)     VF   VNF
+135 6211LX028 Tarptautinė projektų vadyba (anglų k.)                                                      NL (D)     VF   VNF
+136 6211LX021 Tvarūs finansai ir investicijos (anglų k.)                                                  NL (D)     VF   VNF
+                                                                                                           Studijų
+                                                                                                                      Fin. pob.
+Eil.     Valstybinis                                                                                       forma1
+                                                         Studijų programa
+nr.        kodas                                                                                        (tvarkaraš-
+                                                                                                                      VF VNF
+                                                                                                         tis2 – D, S)
+                                     PROFESINĖS PEDAGOGINĖS STUDIJŲ PROGRAMOS
+FILOSOFIJOS FAKULTETAS
+                   Mokyklos pedagogika (kalbų (išskyrus rusų kalbą), istorijos, geografijos,
+    1    6310MX004 matematikos, fizikos, chemijos, biologijos, informatikos dalykų mokytojai)), 1         NL (S)     VF   VNF
+                   metų, 60 studijų kreditų (Vilniuje)
+                        Mokyklos pedagogika (kitų ugdymo dalykų mokytojai), 1 metų, 60 studijų
+    2    6310MX004                                                                                        NL (S)     VF   VNF
+                        kreditų (Vilniuje)
+    3    6310MX004 Mokyklos pedagogika (pagal programą „Renkuosi mokyti!“), (Vilniuje)                    NL (S)     VF
+                   Mokyklos pedagogika (anglų kalbos mokomojo dalyko modulis (60 studijų
+    4    6310MX015 kreditų) ir pedagogikos studijų modulis (60 studijų kreditų)), 2 metų, 120             NL (S)     VF   VNF
+                   studijų kreditų (Vilniuje)
+                   Mokyklos pedagogika (vokiečių kalbos mokomojo dalyko modulis (60 studijų
+    5    6310MX015 kreditų) ir pedagogikos studijų modulis (60 studijų kreditų)), 2 metų, 120             NL (S)     VF   VNF
+                   studijų kreditų (Vilniuje)
+                   Mokyklos pedagogika (prancūzų kalbos mokomojo dalyko modulis (60 studijų
+    6    6310MX015 kreditų) ir pedagogikos studijų modulis (60 studijų kreditų)), 2 metų, 120             NL (S)     VF   VNF
+                   studijų kreditų (Vilniuje)
+                   Mokyklos pedagogika (lietuvių kalbos mokomojo dalyko modulis (60 studijų
+    7    6310MX015 kreditų) ir pedagogikos studijų modulis (60 studijų kreditų)), 2 metų, 120             NL (S)     VF   VNF
+                   studijų kreditų (Vilniuje)
+                   Mokyklos pedagogika (biologijos mokomojo dalyko modulis (60 studijų
+    8    6310MX015 kreditų) ir pedagogikos studijų modulis (60 studijų kreditų)), 2 metų, 120             NL (S)     VF   VNF
+                   studijų kreditų (Vilniuje)
+ŠIAULIŲ AKADEMIJA
+
+                        Pedagogika (kalbų (išskyrus rusų kalbą), istorijos, geografijos, matematikos,
+    9    6310MX008                                                                                         I (S)     VF   VNF
+                        fizikos, chemijos, biologijos, informatikos dalykų mokytojai)) (Šiauliuose)
+
+    10   6310MX008 Pedagogika (kitų ugdymo dalykų mokytojai) (Šiauliuose)                                  I (S)     VF   VNF

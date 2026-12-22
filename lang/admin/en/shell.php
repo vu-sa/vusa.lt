@@ -251,6 +251,7 @@ return [
         'new_knowledge_item' => ['title' => 'New Wiki entry', 'description' => 'A term, document or explanation for reps'],
         'new_institution_type' => ['title' => 'New institution type', 'description' => 'Institution grouping, representation and relationships'],
         'new_duty_type' => ['title' => 'New duty type', 'description' => 'Duty grouping and granted responsibilities'],
+        'import_study_programs' => ['title' => 'Update the list'],
         'merge' => [
             'title' => 'Merge records',
         ],

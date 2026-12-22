@@ -251,6 +251,7 @@ return [
         'new_knowledge_item' => ['title' => 'Naujas Wiki įrašas', 'description' => 'Sąvoka, dokumentas ar paaiškinimas atstovams'],
         'new_institution_type' => ['title' => 'Naujas institucijos tipas', 'description' => 'Institucijų grupavimas, atstovavimas ir ryšiai'],
         'new_duty_type' => ['title' => 'Naujas pareigybės tipas', 'description' => 'Pareigybių grupavimas ir suteikiamos atsakomybės'],
+        'import_study_programs' => ['title' => 'Atnaujinti sąrašą'],
         'merge' => [
             'title' => 'Sujungti įrašus',
         ],

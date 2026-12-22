@@ -1,0 +1,177 @@
+PRIIMTŲJŲ Į VILNIAUS UNIVERSITETO PIRMOSIOS PAKOPOS IR VIENTISĄSIAS STUDIJAS
+STATISTIKA 2026 METAIS
+Priimta iki 2026-08-31
+Programos pavadinimas
+VF   ST   VNF   Iš viso
+Chemijos ir geomokslų fakultetas   178   0   24   202
+Biochemija   50   0   1   51
+Chemija   38   0   3   41
+Geografija   31   0   9   40
+Geologija   6   0   1   7
+Kartografija ir geografinės informacijos sistemos   16   0   1   17
+Klimatologija ir hidrologija   18   0   5   23
+Kosmetinė chemija   19   0   4   23
+Nanomedžiagų chemija   0   0   0   0
+Ekonomikos ir verslo administravimo fakultetas   419   1   197   617
+Apskaita ir auditas   20   0   22   42
+Apskaita ir auditas (anglų k.)   3   0   1   4
+Ekonomika ir finansai   202   0   10   212
+Ekonomika ir finansai (anglų k.)   58   0   13   71
+Globali rinkodara   37   0   55   92
+Globali rinkodara (anglų k.)   9   0   12   21
+Kiekybinė ekonomika (anglų k.)   31   1   0   32
+Vadyba   23   0   43   66
+Vadyba (anglų k.)   3   0   3   6
+Verslas ir teisė   17   0   23   40
+Verslo informacinės sistemos   16   0   15   31
+Filologijos fakultetas   192   0   28   220
+Anglų filologija   41   0   9   50
+Anglų ir kita užsienio (ispanų) kalba (vykdoma anglų k.)   8   0   0   8
+Anglų ir kita užsienio (prancūzų) kalba (vykdoma anglų k.)   4   0   0   4
+Anglų ir kita užsienio (vokiečių) kalba (anglų k.)   7   0   1   8
+Daugiakalbystė ir skaitmeninės technologijos (vykdoma anglų k.)   6   0   0   6
+Germanistika   5   0   0   5
+Ispanų filologija   10   0   5   15
+Ispanų filologija (anglų k.)   4   0   1   5
+Italų filologija   0   0   0   0
+Italų filologija (anglų k.)   0   0   0   0
+Klasikinė (lotynų ir senovės graikų) filologija   10   0   1   11
+Lietuvių filologija   42   0   4   46
+Lietuvių filologija ir estų kalba   0   0   0   0
+Lietuvių filologija ir latvių kalba   0   0   1   1
+Lietuvių filologija (kultūros ir medijų studijos)   20   0   0   20
+Lietuvių filologija: redagavimas   6   0   0   6
+Lithuanian studies/ Lituanistinės studijos   1   0   0   1
+Prancūzų filologija   8   0   4   12
+Skandinavistika (danų / norvegų / suomių / švedų k.) (vykdoma anglų k.)   13   0   0   13
+Vertimas (anglų - lietuvių - anglų ir italų - lietuvių)   1   0   2   3
+Vertimas (anglų - lietuvių - anglų ir prancūzų - lietuvių)   4   0   0   4
+Vidurio ir Rytų Europos kalbos ir kultūros (polonistika) (vykdoma lenkų k.)   1   0   0   1
+Vidurio ir Rytų Europos kalbos ir kultūros (polonistika) (vykdoma anglų k.)   0   0   0   0
+Vidurio ir Rytų Europos kalbos ir kultūros (rusistika) (vykdoma anglų k.)   0   0   0   0
+Vidurio ir Rytų Europos kalbos ir kultūros (rusistika) (vykdoma rusų k.)   1   0   0   1
+Filosofijos fakultetas   393   0   96   489
+Azijos studijos (Artimųjų Rytų studijos)   6   0   1   7
+Azijos studijos (Indijos ir Pietų Azijos studijos)   0   0   0   0
+Azijos studijos (japonologija)   16   0   5   21
+
+Azijos studijos (korėjistika)   7   0   6   13
+Azijos studijos (sinologija)   7   0   1   8
+Filosofija   37   0   4   41
+Kriminologija   63   0   0   63
+Psichologija   111   0   3   114
+Psichologija (turintiems aukštąjį), NL(S)   0   0   50   50
+Socialinė politika   0   0   0   0
+Socialinis darbas   20   0   1   21
+Sociologija   30   0   2   32
+Dalyko pedagogika: anglų kalba ir kita užsienio (prancūzų) kalba   11   0   1   12
+Dalyko pedagogika: anglų kalba ir kita užsienio (vokiečių) kalba   3   0   1   4
+Dalyko pedagogika: filosofija ir etika   1   0   0   1
+Dalyko pedagogika: fizinis ugdymas   0   0   0   0
+Dalyko pedagogika: gamtamokslinis ugdymas (biologija)   10   0   0   10
+Dalyko pedagogika: istorija   15   0   3   18
+Dalyko pedagogika: lenkų kalba ir užsienio (anglų) kalba   2   0   1   3
+Dalyko pedagogika: lietuvių kalba ir užsienio (prancūzų) kalba   4   0   1   5
+Dalyko pedagogika: lietuvių kalba ir užsienio (vokiečių) kalba   7   0   0   7
+Tvarumas ir ateities visuomenės (anglų k.)   8   0   3   11
+Vaikystės pedagogika (Ikimokyklinio ugdymo pedagogika)   16   0   5   21
+Vaikystės pedagogika (Pradinio ugdymo pedagogika)   19   0   8   27
+Fizikos fakultetas   173   0   20   193
+Aukštųjų technologijų fizika ir verslas   16   0   3   19
+Elektronika ir telekomunikacijų technologijos   26   0   8   34
+Fizika   91   0   9   100
+Šviesos technologijos (anglų k.)   40   0   0   40
+Gyvybės mokslų centras   230   0   13   243
+Aplinkotyra ir aplinkosauga   8   0   2   10
+Biologija   44   0   4   48
+Genetika   37   0   0   37
+Mikrobiologija   38   0   4   42
+Molekulinė biologija   39   0   1   40
+Molekulinė biotechnologija   38   0   0   38
+Neurobiofizika   26   0   2   28
+Istorijos fakultetas   120   0   14   134
+Archeologija   21   0   1   22
+Istorija   73   0   9   82
+Kultūros istorija ir antropologija   26   0   4   30
+Kauno fakultetas   118   0   14   132
+Audiovizualinis vertimas (Kaune)   5   0   2   7
+Audiovizualinis vertimas: skaitmeninio turinio prieinamumas (Kaune)   3   0   0   3
+Ekonomika ir vadyba (Kaune)   10   0   1   11
+Ekonomika ir vadyba (anglų k.) Kaune   1   0   4   5
+Finansų analitika (Kaune)   18   0   5   23
+Informacijos sistemos ir kibernetinė sauga (Kaune)   37   0   1   38
+Informacijos sistemos ir kibernetinė sauga (Kaune) anglų k.   10   0   0   10
+Kalba ir dirbtinio intelekto valdymas (anglų k.) Kaune   0   0   0   0
+Lietuvių filologija ir reklama (Kaune)   5   0   0   5
+Lietuvių filologija ir reklama: kūrybos studijos (Kaune)   5   0   0   5
+Lietuvių filologija ir reklama: turinio kūrimas ir rinkodara (Kaune)   3   0   1   4
+Marketingo technologijos (Kaune)   19   0   0   19
+Marketingo technologijos (anglų k.) (Kaune)   2   0   0   2
+Komunikacijos fakultetas   286   0   72   358
+Inovatyvi komunikacija ir antreprenerystė (anglų k.)   51   0   17   68
+Kūrybos komunikacija   100   0   21   121
+Leidyba ir reklama   37   0   14   51
+Verslo informacijos vadyba   39   0   20   59
+Žurnalistika   59   0   0   59
+Matematikos ir informatikos fakultetas   432   0   26   458
+Bioinformatika (anglų k.)   20   0   1   21
+Duomenų mokslas   61   0   3   64
+
+Finansų ir draudimo matematika   36   0   2   38
+Informacinės technologijos   35   0   0   35
+Informacinių sistemų inžinerija   59   0   2   61
+Informatika   34   0   0   34
+Matematika ir matematikos taikymai   56   0   5   61
+Matematikos mokymas ir edukometrija   17   0   7   24
+Programų sistemos   99   0   1   100
+Verslo duomenų analitika (anglų k.)   15   0   5   20
+Medicinos fakultetas   428   0   212   640
+Akušerija   15   0   7   22
+Ergoterapija   12   0   2   14
+Farmacija   32   0   36   68
+Kineziterapija   15   0   80   95
+Medicina   196   0   49   245
+Odontologija   9   0   18   27
+Optometrija   24   0   5   29
+Slauga   106   0   13   119
+Visuomenės sveikata   19   0   2   21
+Šiaulių akademija   167   0   90   257
+Anglų filologija ir viešieji ryšiai (Šiauliuose)   17   0   4   21
+Ekonomika ir investavimas (Šiauliuose)   0   0   0   0
+Ikimokyklinio ugdymo pedagogika ir priešmokyklinis ugdymas (turintiems aukštąjį
+universitetinį ugdymo mokslų, socialinių mokslų, menų, sporto, verslo ir viešosios
+vadybos studijų krypčių grupės, filologijos pagal kalbą, kalbos studijų, visuomenės   0   0   0   0
+sveikatos studijų krypties išsilavinimą arba aukštąjį ugdymo mokslų studijų krypčių
+grupės koleginį išsilavinimą), NL(S) Šiauliuose
+Kūno kultūros ir sporto pedagogika (Šiauliuose)   0   0   0   0
+Muzikos pedagogika (Šiauliuose)   15   0   4   19
+Pradinio ugdymo pedagogika ir ikimokyklinis ugdymas (Šiauliuose)   22   0   4   26
+Pradinio ugdymo pedagogika ir ikimokyklinis ugdymas, NL(S) Šiauliuose   12   0   10   22
+Programų sistemos (Šiauliuose)   11   0   0   11
+Socialinė pedagogika ir ankstyvasis ugdymas, NL(S) Šiauliuose   0   0   0   0
+Specialioji pedagogika ir logopedija (Šiauliuose)   36   0   2   38
+Specialioji pedagogika ir logopedija, NL(S) Šiauliuose   54   0   30   84
+Specialioji pedagogika ir logopedija (turintiems aukštąjį universitetinį arba aukštąjį
+0   0   36   36
+koleginį išsilavinimą), NL(S) Šiauliuose
+Tarptautinių santykių ir politikos mokslų institutas   166   0   14   180
+Globalių iššūkių politika (anglų k.)   40   0   5   45
+Politikos mokslai   126   0   9   135
+Teisės fakultetas   215   0   123   338
+Teisė   192   0   51   243
+Teisė, NL(S)   23   0   55   78
+Teisė (turintiems aukštąjį universitetinį arba aukštąjį koleginį išsilavinimą), NL(S)   0   0   17   17
+Verslo mokykla   102   0   146   248
+Tarptautinis verslas   21   0   52   73
+Tarptautinis verslas (anglų k.)   11   0   19   30
+Tarptautinis verslas, NL(S)   16   0   19   35
+Verslas ir finansai   29   0   35   64
+Verslas ir finansai (anglų k.)   13   0   10   23
+Verslas ir finansai, NL(S)   12   0   11   23
+Iš viso VU   3619   1   1089   4709
+Santrumpų paaiškinimai:
+VF – valstybės finansuojamos studijos;
+ST – valstybės nefinansuojamos studijos su studijų stipendija;
+VNF – valstybės nefinansuojamos studijos;
+NL(S) – nuolatinės studijos, organizuojamų pagal sesijinį tvarkaraštį; kontaktinis darbas vyksta Vilniaus universiteto
+nustatytos darbo dienos metu, per numatytą paskaitų sesijos laikotarpį.

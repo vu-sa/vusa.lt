@@ -2640,6 +2640,8 @@ declare global {
       id: string
       name: Array<unknown>
       degree: string
+      state_code?: string | null
+      retired_at?: string | null
       languages?: string[] | null
       tenant_id: number
       created_at: string

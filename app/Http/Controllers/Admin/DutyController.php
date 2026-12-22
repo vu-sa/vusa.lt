@@ -174,9 +174,9 @@ class DutyController extends AdminController
         $inUse = $duty->users->map(fn (User $user) => $user->pivot?->study_program_id)->filter()->all();
 
         return StudyProgram::query()
-            ->when($tenantId, fn ($query) => $query->where(
-                fn ($query) => $query->where('tenant_id', $tenantId)->orWhereIn('id', $inUse)
-            ))
+            ->where(fn ($query) => $query->offered()
+                ->when($tenantId, fn ($query) => $query->where('tenant_id', $tenantId)))
+            ->orWhereIn('id', $inUse)
             ->get();
     }
 
@@ -438,7 +438,14 @@ class DutyController extends AdminController
             // Step 3 searches users through api.v1.admin.users.search rather than
             // receiving them as a prop — this used to ship every user in the system,
             // name and email, to any admin who reached that step.
-            'studyPrograms' => Inertia::optional(fn () => StudyProgram::select('id', 'name', 'degree', 'tenant_id', 'languages')->get()),
+            'studyPrograms' => Inertia::optional(function () use ($institutions) {
+                $assigned = $institutions->pluck('duties')->collapse()
+                    ->pluck('current_or_upcoming_users')->collapse()
+                    ->pluck('pivot.study_program_id')->filter()->unique()->values();
+
+                return StudyProgram::offered()->orWhereIn('id', $assigned)
+                    ->get(['id', 'name', 'degree', 'tenant_id', 'languages']);
+            }),
             // Step 2: Duty creation (only needed if user wants to create a new duty)
             'dutyTypes' => Inertia::optional(fn () => GetAttachableTypesForDuty::execute()->values()),
         ]);

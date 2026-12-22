@@ -9,6 +9,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasTranslations;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,12 +23,16 @@ use Illuminate\Support\Carbon;
  * @property \Illuminate\Support\Collection<int, StudyLanguage>|null $languages
  * @property string $id
  * @property array|string $name
+ * @property string|null $state_code
+ * @property Carbon|null $retired_at
  * @property string $degree
  * @property int $tenant_id
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
  * @property-read Collection<int, Dutiable> $dutiables
+ * @property-read int|null $terms_count
+ * @property-read int|null $current_terms_count
  * @property-read string|null $force_delete_blocked_reason
  * @property-read array $translatable_columns_from
  * @property-read Tenant $tenant
@@ -36,6 +41,7 @@ use Illuminate\Support\Carbon;
  * @method static \Database\Factories\StudyProgramFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram offered()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
@@ -53,6 +59,8 @@ use Illuminate\Support\Carbon;
     'degree',
     'languages',
     'tenant_id',
+    'state_code',
+    'retired_at',
 ])]
 class StudyProgram extends Model implements GuardsForceDelete
 {
@@ -62,7 +70,13 @@ class StudyProgram extends Model implements GuardsForceDelete
 
     protected function casts(): array
     {
-        return ['languages' => StudyLanguages::class];
+        return ['languages' => StudyLanguages::class, 'state_code' => 'string', 'retired_at' => 'datetime'];
+    }
+
+    /** @param Builder<StudyProgram> $query */
+    public function scopeOffered(Builder $query): void
+    {
+        $query->whereNull('retired_at');
     }
 
     public function tenant(): BelongsTo

@@ -26,6 +26,15 @@
       >
         <MultiLocaleInput v-model:input="form.name" />
       </FormFieldWrapper>
+
+      <FormFieldWrapper
+        id="state_code"
+        :label="$t('Valstybinis kodas')"
+        :hint="$t('Pagal jį programa atpažįstama kasmet atnaujinant sąrašą, pvz., 6121BX004.')"
+        :error="form.errors.state_code"
+      >
+        <Input id="state_code" v-model="stateCode" class="max-w-56" autocomplete="off" />
+      </FormFieldWrapper>
     </FormSection>
 
     <template #aside>
@@ -59,6 +68,13 @@
           :tenants
           required
           :error="form.errors.tenant_id"
+        />
+
+        <FormCheckboxRow
+          id="is_offered"
+          v-model="form.is_offered"
+          :label="$t('Siūloma priskiriant narius')"
+          :hint="$t('Nebesiūloma programa lieka buvusiose pareigose.')"
         />
       </FormPanel>
     </template>
@@ -105,9 +121,10 @@ import { computed, ref } from 'vue';
 
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { ConfirmDialog, FormPanel } from '@/Components/Patterns';
+import { ConfirmDialog, FormCheckboxRow, FormPanel } from '@/Components/Patterns';
 import FormSection from '@/Components/Patterns/FormSection.vue';
 import { Button } from '@/Components/ui/button';
+import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { getDegreeOptions } from '@/Utils/Degrees';
@@ -137,14 +154,25 @@ type StudyProgramFormData = {
   degree: string;
   tenant_id: number | null;
   languages: string[] | null;
+  state_code: string | null;
+  is_offered: boolean;
 };
 
-const initial = props.studyProgram as unknown as StudyProgramFormData;
+const initial: StudyProgramFormData = {
+  ...props.studyProgram as unknown as StudyProgramFormData,
+  state_code: props.studyProgram.state_code ?? null,
+  is_offered: !props.studyProgram.retired_at,
+};
 const form = props.rememberKey ? useForm(props.rememberKey, initial) : useForm(initial);
 
 const languageChoice = computed({
   get: () => languagesToChoice(form.languages),
   set: (choice: string) => { form.languages = choiceToLanguages(choice); },
+});
+
+const stateCode = computed({
+  get: () => form.state_code ?? '',
+  set: (value: string) => { form.state_code = value.trim() === '' ? null : value.trim().toUpperCase(); },
 });
 
 const title = computed(() => getTranslatedValue(form.name));

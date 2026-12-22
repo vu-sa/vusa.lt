@@ -249,16 +249,17 @@ describe('validation', function (): void {
         $this->assertNotSoftDeleted($this->studyProgram);
     });
 
-    test('study program name must be unique within tenant', function (): void {
-        $this->actingAs($this->admin);
-
-        $response = $this->post(route('studyPrograms.store'), [
-            'name' => $this->studyProgram->name, // Duplicate name
-            'degree' => 'MA',
+    test('an uncoded name must be unique within its tenant and degree', function (): void {
+        $payload = [
+            'name' => $this->studyProgram->getTranslations('name'),
+            'degree' => $this->studyProgram->degree,
             'tenant_id' => $this->tenant->id,
-        ]);
-        $response->assertStatus(302);
-        $response->assertSessionHasErrors(['name.lt']);
+        ];
+
+        asUser($this->admin)->post(route('studyPrograms.store'), $payload)->assertSessionHasErrors('name.lt');
+        $this->post(route('studyPrograms.store'), array_replace($payload, ['degree' => 'MA']))->assertSessionHasNoErrors();
+        $this->post(route('studyPrograms.store'), $payload + ['state_code' => '  6121cx004  '])->assertSessionHasNoErrors();
+        expect(StudyProgram::where('state_code', '6121CX004')->exists())->toBeTrue();
     });
 
     test('study program handles special characters in name', function (): void {
@@ -416,3 +417,45 @@ test('merging programmes preserves the effective languages of every term', funct
     'unspecified source, English target' => [null, ['en'], ['lt']],
     'unspecified source, Lithuanian target' => [null, ['lt'], null],
 ]);
+
+test('state codes remain reserved in the bin and updating a retired record preserves its retirement date', function (): void {
+    $reserved = StudyProgram::factory()->withStateCode('6121CX004')->create();
+    $reserved->delete();
+    $payload = [
+        'name' => ['lt' => 'Bandomoji programa'],
+        'degree' => 'BA',
+        'tenant_id' => $this->tenant->id,
+        'state_code' => '6121CX004',
+    ];
+
+    asUser($this->admin)->post(route('studyPrograms.store'), $payload)->assertSessionHasErrors('state_code');
+
+    $retiredAt = now()->subMonth()->startOfSecond();
+    $this->studyProgram->update(['retired_at' => $retiredAt]);
+    $this->put(route('studyPrograms.update', $this->studyProgram),
+        array_replace($payload, ['state_code' => null, 'is_offered' => false]),
+    )->assertSessionHasNoErrors();
+
+    expect($this->studyProgram->refresh()->retired_at->equalTo($retiredAt))->toBeTrue();
+});
+
+test('manual merge transfers a lone code and refuses different codes', function (): void {
+    $target = StudyProgram::factory()->forTenant($this->tenant)->create();
+    $source = StudyProgram::factory()->forTenant($this->tenant)->withStateCode('6121CX004')->create();
+    $other = StudyProgram::factory()->forTenant($this->tenant)->withStateCode('6121CX005')->create();
+
+    asUser($this->admin)->post(route('studyPrograms.merge'), [
+        'target_study_program_id' => $target->id,
+        'source_study_program_ids' => [$source->id],
+    ])->assertSessionHasNoErrors();
+    expect($target->refresh()->state_code)->toBe('6121CX004')
+        ->and($source->refresh()->state_code)->toBeNull();
+    $this->assertSoftDeleted($source);
+
+    $this->post(route('studyPrograms.merge'), [
+        'target_study_program_id' => $target->id,
+        'source_study_program_ids' => [$other->id],
+    ])->assertSessionHasErrors('source_study_program_ids');
+    $this->assertNotSoftDeleted($other);
+    expect($other->refresh()->state_code)->toBe('6121CX005');
+});
