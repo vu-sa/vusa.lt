@@ -55,18 +55,32 @@ export function pageLayoutText(items: PdfTextItem[]): string {
   }).join('\n');
 }
 
+/** Browsers refuse a worker from another origin, which the Vite dev server is; a local blob may still import it. */
+function startWorker(url: string): Worker {
+  const { href, origin } = new URL(url, window.location.href);
+  if (origin === window.location.origin) return new Worker(href, { type: 'module' });
+
+  const blobUrl = URL.createObjectURL(new Blob([`import ${JSON.stringify(href)};`], { type: 'text/javascript' }));
+
+  return new Worker(blobUrl, { type: 'module' });
+}
+
 /** Loaded on demand: the PDF reader is large and only the yearly update needs it. */
 export async function readPdfLayoutText(file: File): Promise<string> {
-  const [pdfjs, { default: PdfWorker }] = await Promise.all([
+  const [pdfjs, { default: workerUrl }] = await Promise.all([
     import('pdfjs-dist'),
     // `?worker` builds a .js file; servers without a type for .mjs would refuse to run the original.
-    import('pdfjs-dist/build/pdf.worker.min.mjs?worker'),
+    import('pdfjs-dist/build/pdf.worker.min.mjs?worker&url'),
   ]);
-  const port = new PdfWorker();
+  const port = startWorker(workerUrl);
+  // pdf.js waits forever for a worker that never started.
+  const failed = new Promise<never>((_, reject) => {
+    port.addEventListener('error', () => reject(new Error('The PDF worker did not start')), { once: true });
+  });
   const worker = pdfjs.PDFWorker.create({ port });
   const task = pdfjs.getDocument({ data: await file.arrayBuffer(), worker });
 
-  try {
+  const readPages = async (): Promise<string> => {
     const pdf = await task.promise;
     const pages: string[] = [];
 
@@ -76,9 +90,14 @@ export async function readPdfLayoutText(file: File): Promise<string> {
     }
 
     return pages.join('\n\n');
+  };
+
+  try {
+    return await Promise.race([readPages(), failed]);
   }
   finally {
-    await task.destroy();
+    // A worker that never started cannot answer the shutdown message either, so it is not awaited.
+    task.destroy().catch(() => {});
     worker.destroy();
     port.terminate();
   }
