@@ -12,8 +12,6 @@
     :trash="{ resource: 'banners', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[56rem]"
     :quick-filters
     :search-placeholder="$t('Ieškoti banerių…')"
     @row-action="(item, key) => selectRowAction(key, item)"

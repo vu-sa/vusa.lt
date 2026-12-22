@@ -12,8 +12,6 @@
     :item-key="pageKey"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[55rem]"
     :selectable="canBulkEdit"
     :trash="{ resource: 'pages', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti pagal pavadinimą ar adresą')"
@@ -52,7 +50,7 @@
           <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches" :title="item.title" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('pages.edit', item.id)" :clickable="view === 'preview'" />
         </div>
         <p class="mt-0.5 text-xs text-muted-foreground">
-          {{ [dateOf(item), item.tenant_shortname, languageLabel(item.lang)].filter(Boolean).join(' · ') }}
+          {{ [isTrash ? null : dateOf(item), item.tenant_shortname, languageLabel(item.lang)].filter(Boolean).join(' · ') }}
         </p>
       </CollectionRow>
     </template>
@@ -104,7 +102,6 @@
           @update:model-value="value => publishing.setPublished([String(item.id)], value === 'published')"
         />
       </div>
-      <span v-else-if="column.key === 'date'" class="tabular-nums text-muted-foreground">{{ dateOf(item) }}</span>
       <ContentViewsCell v-else-if="column.key === 'views'" :state="contentViews.stateOf(item.id)" />
       <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
@@ -262,7 +259,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'tenant', label: $t('Padalinys'), class: 'w-28' },
   { key: 'lang', label: $t('Kalba'), class: 'w-24' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
-  ...(isTrash ? [{ key: 'date', label: $t('Ištrinta'), class: 'w-28', sortField: 'deleted_at' }] : []),
   ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },

@@ -10,8 +10,6 @@
     :item-key="categoryKey"
     :columns
     table-fixed
-    actions-width="w-40"
-    table-min-width="min-w-[52rem]"
     :search-placeholder="$t('Ieškoti kategorijų')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >

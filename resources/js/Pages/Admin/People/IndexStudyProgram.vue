@@ -12,8 +12,6 @@
     :item-key="program => String(program.id)"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[57rem]"
     :selectable="mergeMode"
     :trash="{ resource: 'studyPrograms', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti studijų programų')"

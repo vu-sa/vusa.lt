@@ -491,6 +491,21 @@ describe('CollectionPage', () => {
     expect(wrapper.find('[data-slot="collection-selection-bar"]').exists()).toBe(false);
   });
 
+  it('says when each record was deleted, in rows and as a table column, only in the trash', async () => {
+    const items = ref([{ id: 'a', name: 'Pirmas', deleted_at: '2026-12-20T10:00:00Z' }]);
+    const active = { resource: 'news', count: 1, active: true };
+
+    const rows = mountPage(makeSource({ items }).source, { trash: active });
+    expect(rows.get('[data-slot="collection-deleted-at"]').text()).toContain('2026');
+
+    const table = mountPage(makeSource({ items }).source, { trash: active, defaultView: 'table', collection: 'trash-table' });
+    expect(table.findAll('th').map(header => header.text())).toContain('Ištrinta');
+    expect(table.text()).toContain('2026');
+
+    const live = mountPage(makeSource({ items }).source, { trash: { ...active, active: false } });
+    expect(live.find('[data-slot="collection-deleted-at"]').exists()).toBe(false);
+  });
+
   it('hides the trash control when there is nothing to restore', () => {
     const { source } = makeSource();
     const wrapper = mountPage(source, { trash: { resource: 'news', count: 0, active: false } });

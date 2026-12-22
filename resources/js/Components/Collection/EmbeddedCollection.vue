@@ -62,8 +62,6 @@
       :sort-options="source.sortOptions.value"
       :total="source.total.value"
       :table-fixed
-      :actions-width
-      :table-min-width
       @row-action="(item, key) => emit('rowAction', item, key)"
       @row-navigate="(item, key) => emit('rowNavigate', item, key)"
       @clear="clearAll"
@@ -114,16 +112,12 @@ const props = withDefaults(defineProps<{
   rowActions?: (item: T) => AdminRecordAction[];
   searchPlaceholder?: string;
   tableFixed?: boolean;
-  actionsWidth?: string;
-  tableMinWidth?: string;
 }>(), {
   defaultView: 'rows',
   quickFilters: undefined,
   columns: undefined,
   rowActions: undefined,
   searchPlaceholder: undefined,
-  actionsWidth: undefined,
-  tableMinWidth: undefined,
 });
 
 const emit = defineEmits<{

@@ -12,8 +12,6 @@
     :item-key="type => String(type.id)"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[53rem]"
     :trash="{ resource, count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti tipų')"
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"

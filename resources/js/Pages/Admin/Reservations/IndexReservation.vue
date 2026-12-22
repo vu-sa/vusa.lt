@@ -10,8 +10,6 @@
     :item-key="reservationKey"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[74rem]"
     :selectable="mergeMode || managesResources"
     :can-select
     :quick-filters

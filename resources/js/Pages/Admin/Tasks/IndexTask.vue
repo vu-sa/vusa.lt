@@ -11,8 +11,6 @@
     :item-key="taskKey"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[60rem]"
     :quick-filters
     :search-placeholder="$t('tasks.collection.search')"
     @row-action="(item, key) => runAction(item, key as TaskActionKey)"

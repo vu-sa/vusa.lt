@@ -12,8 +12,6 @@
     :row-muted="isInactive"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[64rem]"
     :selectable="mergeMode"
     :quick-filters
     :search-placeholder="$t('Ieškoti pareigybių')"

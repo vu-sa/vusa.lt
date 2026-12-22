@@ -8,8 +8,6 @@
       :quick-filters
       :columns
       table-fixed
-      actions-width="w-44"
-      table-min-width="min-w-[56rem]"
       :search-placeholder="$t('Ieškoti posėdžių')"
       @row-action="(_item, key) => actions.select(key)"
       @quick-filter="toggleQuickFilter"

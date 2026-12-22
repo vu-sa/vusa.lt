@@ -17,7 +17,7 @@
       </slot>
     </div>
 
-    <section class="min-w-0 max-w-full flex flex-col gap-2 lg:gap-3" :aria-label="$t('Paieška ir filtrai')">
+    <section class="min-w-0 max-w-full flex flex-col gap-2 border-b border-border pb-3 lg:gap-3 lg:pb-4" :aria-label="$t('Paieška ir filtrai')">
       <CollectionControlRow
         :query="source.query.value"
         :placeholder="searchPlaceholder ?? $t('Ieškoti')"
@@ -71,7 +71,7 @@
       :items="source.items.value"
       :pinned="pinnedItems"
       :item-key
-      :columns
+      :columns="shownColumns"
       :row-actions
       :can-show-table-action
       :is-loading="source.isLoading.value"
@@ -87,8 +87,6 @@
       :sort-options="source.sortOptions.value"
       :total="source.total.value"
       :table-fixed
-      :actions-width
-      :table-min-width
       :row-muted
       @row-action="(item, key) => emit('rowAction', item, key)"
       @row-navigate="(item, key) => emit('rowNavigate', item, key)"
@@ -100,12 +98,16 @@
     >
       <template #row="slotProps">
         <slot name="row" v-bind="slotProps" />
+        <p v-if="deletedOn(slotProps.item)" class="-mt-1 px-3 pb-2.5 text-xs text-muted-foreground sm:px-4" data-slot="collection-deleted-at">
+          {{ $t('Ištrinta') }} {{ deletedOn(slotProps.item) }}
+        </p>
       </template>
       <template v-if="$slots.card" #card="slotProps">
         <slot name="card" v-bind="slotProps" />
       </template>
       <template v-if="$slots.cell" #cell="slotProps">
-        <slot name="cell" v-bind="slotProps" />
+        <span v-if="slotProps.column.key === DELETED_AT_COLUMN" class="tabular-nums text-muted-foreground">{{ deletedOn(slotProps.item) ?? '—' }}</span>
+        <slot v-else name="cell" v-bind="slotProps" />
       </template>
       <template v-if="$slots['table-action']" #table-action="slotProps">
         <slot name="table-action" v-bind="slotProps" />
@@ -167,6 +169,7 @@ import type { CollectionChip, CollectionSource } from '@/Composables/useCollecti
 import { useCollectionControls } from '@/Composables/useCollectionControls';
 import { useCollectionView, type CollectionViewMode } from '@/Composables/useCollectionView';
 import { useListDetailSelection } from '@/Composables/useListDetailSelection';
+import { formatRecordDate } from '@/Utils/dateTime';
 
 const props = withDefaults(defineProps<{
   source: CollectionSource<T>;
@@ -197,9 +200,6 @@ const props = withDefaults(defineProps<{
   keepParams?: string[];
   /** Keep table columns within assigned widths when cells contain long text. */
   tableFixed?: boolean;
-  /** Actions column width in a fixed-layout table (default `w-48`). */
-  actionsWidth?: string;
-  tableMinWidth?: string;
   rowMuted?: (item: T) => boolean;
 }>(), {
   eyebrow: undefined,
@@ -235,6 +235,19 @@ const slots = defineSlots<{
   'empty': () => unknown;
   'bulk-actions': (props: { selected: T[]; clear: () => void }) => unknown;
 }>();
+
+// Every trash view says when a record was deleted, so pages do not each add the column.
+const DELETED_AT_COLUMN = 'deleted_at';
+
+const shownColumns = computed<CollectionColumn[] | undefined>(() => (props.trash?.active && props.columns
+  ? [...props.columns, { key: DELETED_AT_COLUMN, label: $t('Ištrinta'), class: 'w-36', sortField: 'deleted_at', pinned: true }]
+  : props.columns));
+
+function deletedOn(item: T): string | null {
+  const deletedAt = (item as { deleted_at?: string | null }).deleted_at;
+
+  return props.trash?.active && deletedAt ? formatRecordDate(deletedAt) : null;
+}
 
 const root = ref<HTMLElement | null>(null);
 const isAtLeastMd = useAtLeast('md');

@@ -12,8 +12,6 @@
     :item-key="set => String(set.id)"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[59rem]"
     :trash="{ resource: 'studySets', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti komplektų')"
     @row-action="(item, key) => actions.select(key)"

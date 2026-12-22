@@ -11,8 +11,6 @@
     :quick-filters
     default-view="table"
     table-fixed
-    actions-width="w-48"
-    table-min-width="min-w-[60rem]"
     :search-placeholder="$t('learning_library.knowledge.search_placeholder')"
     @quick-filter="toggleQuickFilter"
     @row-action="(item, key) => selectRowAction(key, item)"

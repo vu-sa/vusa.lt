@@ -12,8 +12,6 @@
     :columns
     :row-muted="item => !item.is_active"
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[42rem]"
     :search-placeholder="$t('Ieškoti renginių tipų…')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >

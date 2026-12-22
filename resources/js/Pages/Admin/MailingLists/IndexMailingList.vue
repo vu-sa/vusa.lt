@@ -11,8 +11,6 @@
     :item-key="list => list.id"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[89rem]"
     :search-placeholder="$t('mailing_lists.search')"
   >
     <template #actions>

@@ -39,8 +39,6 @@
     :quick-filters
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[72rem]"
     :search-placeholder="$t('Ieškoti dokumentų...')"
     @row-action="(item, key) => selectRowAction(key, item)"
     @quick-filter="toggleQuickFilter"

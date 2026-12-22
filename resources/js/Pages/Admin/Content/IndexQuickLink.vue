@@ -13,8 +13,6 @@
     :item-key="link => String(link.id)"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[61rem]"
     :quick-filters="languageFilters"
     :trash="{ resource: 'quickLinks', count: deletedCount ?? 0, active: isTrash }"
     :keep-params="['tenant_id', 'language']"
