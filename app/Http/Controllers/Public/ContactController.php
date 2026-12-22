@@ -142,11 +142,14 @@ class ContactController extends PublicController
             ->with(['current_users', 'types'])
             ->get();
 
+        $curators = $part === SystemDutyType::Curator ? $this->presentationService->curatorContactsFor($institution, $duties) : null;
+
         return $this->renderInstitutionPage(
             $institution,
-            $this->presentationService->contactsFor($institution, $duties),
+            $curators['contacts'] ?? $this->presentationService->contactsFor($institution, $duties),
             ($part === SystemDutyType::Coordinator ? __('Koordinatoriai') : __('Kuratoriai')).': '.$institution->name,
             activeDutyTypeTab: $part->publicSegment(),
+            curatorSections: $curators['sections'] ?? null,
         );
     }
 
@@ -211,7 +214,8 @@ class ContactController extends PublicController
     }
 
     /**
-     * @param  list<array<string, mixed>>  $contacts  from ContactPresentationService::contactsFor()
+     * @param  list<array<string, mixed>>  $contacts
+     * @param  list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>}>}>|null  $curatorSections
      */
     private function renderInstitutionPage(
         Institution $institution,
@@ -220,6 +224,7 @@ class ContactController extends PublicController
         ?string $activeDutyTypeTab = 'all',
         ?string $canonicalUrl = null,
         ?Institution $board = null,
+        ?array $curatorSections = null,
     ) {
         abort_unless($institution->is_active === 1, 404);
 
@@ -257,6 +262,7 @@ class ContactController extends PublicController
             'dutyTypeTabs' => $this->contactTabs($institution),
             'activeDutyTypeTab' => $activeDutyTypeTab,
             'contacts' => $contacts,
+            'curatorSections' => $curatorSections,
             'board' => $board === null ? null : [
                 'name' => $board->name,
                 'url' => $board->publicUrl(app()->getLocale())

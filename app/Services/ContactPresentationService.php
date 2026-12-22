@@ -2,11 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\DegreeEnum;
+use App\Enums\StudyLanguage;
 use App\Enums\SystemDutyType;
 use App\Enums\TenantType;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
+use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -22,33 +25,151 @@ class ContactPresentationService
      */
     public function contactsFor(Institution $institution, Collection $duties): array
     {
+        return $this->buildContacts($institution, $duties, false)['contacts'];
+    }
+
+    /**
+     * @param  Collection<int, Duty>  $duties
+     * @return array{contacts: list<array<string, mixed>>, sections: list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>}>}>|null}
+     */
+    public function curatorContactsFor(Institution $institution, Collection $duties): array
+    {
+        return $this->buildContacts($institution, $duties, true);
+    }
+
+    /**
+     * @param  Collection<int, Duty>  $duties
+     * @return array{contacts: list<array<string, mixed>>, sections: list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>}>}>|null}
+     */
+    private function buildContacts(Institution $institution, Collection $duties, bool $includeSections): array
+    {
         $institution->loadMissing('tenant');
         new EloquentCollection($duties->all())->loadMissing('types');
         $curatorIds = collect(app(SystemDutyTypes::class)->curatorIds());
         $duties->each(fn (Duty $duty) => $duty->setRelation('institution', $institution));
 
         new EloquentCollection($duties->flatMap(fn (Duty $duty) => $duty->current_users->pluck('pivot'))->all())
-            ->load(['tenant:id,shortname', 'study_program:id,name,languages', 'media']);
+            ->load(['tenant:id,shortname', 'studyPrograms:id,name,degree,languages,deleted_at', 'media']);
 
         new EloquentCollection($duties->flatMap(fn (Duty $duty) => $duty->current_users)->all())->load('media');
 
         $contacts = [];
+        $memberships = [];
 
         foreach ($this->orderDuties($institution, $duties, $curatorIds) as $duty) {
             $isCurator = $duty->types->pluck('id')->intersect($curatorIds)->isNotEmpty();
             foreach ($this->orderHolders($duty) as $user) {
                 $contacts[$user->id] ??= $this->contact($user);
 
-                // A second term in the same duty would repeat the line on the card.
-                if (collect($contacts[$user->id]['duties'])->contains('id', $duty->id)) {
-                    continue;
+                $entry = $this->dutyEntry($duty, $user->pivot, $isCurator);
+                if ($includeSections) {
+                    $memberships[$user->id][] = [
+                        'study_programs' => $entry['pivot']['study_programs'],
+                        'study_degrees' => $entry['pivot']['study_degrees'],
+                        'languages' => $entry['languages'] ?? $user->pivot->effectiveLanguages(),
+                    ];
                 }
 
-                $contacts[$user->id]['duties'][] = $this->dutyEntry($duty, $user->pivot, $isCurator);
+                $entries = &$contacts[$user->id]['duties'];
+                $entries[$duty->id] = isset($entries[$duty->id])
+                    ? $this->mergeDutyEntries($entries[$duty->id], $entry)
+                    : $entry;
+                unset($entries);
             }
         }
 
-        return array_values($contacts);
+        $contacts = array_map(fn (array $contact): array => [
+            ...$contact, 'duties' => array_values($contact['duties']),
+        ], $contacts);
+
+        return [
+            'contacts' => array_values($contacts),
+            'sections' => $includeSections ? self::curatorSections($memberships, app()->getLocale()) : null,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $previous
+     * @param  array<string, mixed>  $entry
+     * @return array<string, mixed>
+     */
+    private function mergeDutyEntries(array $previous, array $entry): array
+    {
+        $previous['pivot']['study_programs'] = collect([
+            ...$previous['pivot']['study_programs'], ...$entry['pivot']['study_programs'],
+        ])->unique('id')->values()->all();
+        $previous['pivot']['study_degrees'] = array_values(array_unique([
+            ...$previous['pivot']['study_degrees'], ...$entry['pivot']['study_degrees'],
+        ]));
+        if ($previous['languages'] !== null) {
+            $previous['languages'] = StudyLanguage::ordered([...$previous['languages'], ...$entry['languages']]);
+        }
+
+        return $previous;
+    }
+
+    /**
+     * @param  array<string, list<array{study_programs: list<array{id: string, name: string, degree: string}>, study_degrees: list<string>, languages: list<string>}>>  $memberships
+     * @return list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>}>}>|null
+     */
+    public static function curatorSections(array $memberships, string $locale): ?array
+    {
+        $sections = [];
+        $other = [];
+        foreach ($memberships as $contactId => $terms) {
+            $assigned = false;
+            $languages = [];
+            foreach ($terms as $term) {
+                $languages = [...$languages, ...$term['languages']];
+                foreach ($term['study_programs'] as $program) {
+                    self::addSectionPerson($sections, 'program:'.$program['id'], 'program', $program['name'], $program['degree'], $contactId, $term['languages']);
+                    $assigned = true;
+                }
+                foreach ($term['study_degrees'] as $degree) {
+                    self::addSectionPerson($sections, 'level:'.$degree, 'level', null, $degree, $contactId, $term['languages']);
+                    $assigned = true;
+                }
+            }
+
+            if (! $assigned) {
+                $other[$contactId] = ['contact_id' => $contactId, 'languages' => StudyLanguage::ordered($languages)];
+            }
+        }
+
+        if ($sections === [] || count($other) * 2 > count($memberships)) {
+            return null;
+        }
+
+        $degrees = array_flip(array_map(fn (DegreeEnum $degree): string => $degree->value, [
+            DegreeEnum::BA, DegreeEnum::INTEGRATED_STUDIES, DegreeEnum::MA,
+            DegreeEnum::PROFESSIONAL_PEDAGOGY, DegreeEnum::PHD, DegreeEnum::OTHER,
+        ]));
+        $collator = new \Collator($locale);
+        $collator->setStrength(\Collator::SECONDARY);
+        $collator->setAttribute(\Collator::NUMERIC_COLLATION, \Collator::ON);
+        usort($sections, fn (array $a, array $b): int => [
+            $degrees[$a['degree']] ?? count($degrees), $a['kind'] !== 'level',
+        ] <=> [
+            $degrees[$b['degree']] ?? count($degrees), $b['kind'] !== 'level',
+        ] ?: ($collator->compare($a['name'] ?? '', $b['name'] ?? '') ?: strcmp($a['key'], $b['key'])));
+
+        if ($other !== []) {
+            $sections[] = ['key' => 'other', 'kind' => 'other', 'name' => null, 'degree' => null, 'people' => $other];
+        }
+
+        return array_map(fn (array $section): array => [...$section, 'people' => array_values($section['people'])], $sections);
+    }
+
+    /**
+     * @param  array<string, array{key: string, kind: 'program'|'level', name: string|null, degree: string, people: array<string, array{contact_id: string, languages: list<string>}>}>  $sections
+     * @param  'program'|'level'  $kind
+     * @param  list<string>  $languages
+     */
+    private static function addSectionPerson(array &$sections, string $key, string $kind, ?string $name, string $degree, string $contactId, array $languages): void
+    {
+        $sections[$key] ??= ['key' => $key, 'kind' => $kind, 'name' => $name, 'degree' => $degree, 'people' => []];
+        $existing = $sections[$key]['people'][$contactId]['languages'] ?? [];
+        $sections[$key]['people'][$contactId] = ['contact_id' => $contactId, 'languages' => StudyLanguage::ordered([...$existing, ...$languages])];
     }
 
     /**
@@ -107,7 +228,7 @@ class ContactPresentationService
     public function sortHolders(Duty $duty, Collection $holders): Collection
     {
         new EloquentCollection($holders->pluck('pivot')->filter()->all())
-            ->loadMissing(['tenant:id,shortname', 'study_program:id,name,languages']);
+            ->loadMissing(['tenant:id,shortname', 'studyPrograms:id,name,degree,languages,deleted_at']);
 
         $fallback = $this->fallbackGroupName();
         $grouping = $duty->contacts_grouping ?? 'none';
@@ -168,7 +289,8 @@ class ContactPresentationService
                 'photo_media' => $dutiable->imageData('photo'),
                 'additional_photo_focal_point' => $dutiable->additional_photo_focal_point,
                 'description' => $dutiable->description,
-                'study_program' => $dutiable->study_program?->only(['id', 'name', 'languages']),
+                'study_programs' => self::liveProgrammes($dutiable),
+                'study_degrees' => $dutiable->studyDegreeValues(),
                 'study_program_note' => $dutiable->study_program_note,
             ],
         ];
@@ -187,9 +309,7 @@ class ContactPresentationService
     public function getGroupKey(Dutiable $dutiable, string $groupingType, ?Duty $duty = null): string
     {
         return match ($groupingType) {
-            'study_program' => $dutiable->study_program
-                ? $dutiable->study_program->name
-                : $this->fallbackGroupName(),
+            'study_program' => $this->programmeGroupKey($dutiable),
             // The padalinys the member represents: the cross-tenant assignment
             // (dutiables.tenant_id), or the duty's own tenant when null.
             'tenant' => $dutiable->tenant?->shortname // @phpstan-ignore nullsafe.neverNull
@@ -197,6 +317,27 @@ class ContactPresentationService
                 ?? $this->fallbackGroupName(),
             default => $this->fallbackGroupName(),
         };
+    }
+
+    /** @return list<array{id: string, name: string, degree: string}> */
+    private static function liveProgrammes(Dutiable $dutiable): array
+    {
+        $programmes = [];
+        foreach ($dutiable->studyPrograms as $program) {
+            if (! $program->trashed()) {
+                $programmes[] = ['id' => $program->id, 'name' => (string) $program->name, 'degree' => $program->degree];
+            }
+        }
+
+        return $programmes;
+    }
+
+    private function programmeGroupKey(Dutiable $dutiable): string
+    {
+        $programme = $dutiable->studyPrograms->first(fn (StudyProgram $program): bool => ! $program->trashed());
+        $degree = $dutiable->studyDegreeValues()[0] ?? null;
+
+        return $programme->name ?? ($degree === null ? $this->fallbackGroupName() : __("study_levels.all.$degree"));
     }
 
     /**

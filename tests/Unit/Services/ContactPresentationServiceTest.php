@@ -7,6 +7,7 @@ use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\ContactPresentationService;
+use Illuminate\Database\Eloquent\Collection;
 
 describe('ContactPresentationService', function (): void {
     beforeEach(function (): void {
@@ -19,14 +20,14 @@ describe('ContactPresentationService', function (): void {
             $studyProgram->name = ['lt' => 'Informatika', 'en' => 'Computer Science'];
 
             $dutiable = new Dutiable;
-            $dutiable->setRelation('study_program', $studyProgram);
+            $dutiable->setRelation('studyPrograms', new Collection([$studyProgram]));
 
             expect($this->service->getGroupKey($dutiable, 'study_program'))->toBe('Informatika');
         });
 
         test('returns translated fallback when study program is missing', function (): void {
             $dutiable = new Dutiable;
-            $dutiable->setRelation('study_program', null);
+            $dutiable->setRelation('studyPrograms', new Collection);
 
             expect($this->service->getGroupKey($dutiable, 'study_program'))->toBe('Kita');
         });
@@ -78,11 +79,11 @@ describe('ContactPresentationService', function (): void {
                 $dutiable->setRelation('tenant', $tenant === null ? null : new Tenant(['shortname' => $tenant]));
 
                 if ($program === null) {
-                    $dutiable->setRelation('study_program', null);
+                    $dutiable->setRelation('studyPrograms', new Collection);
                 } else {
                     $studyProgram = new StudyProgram;
                     $studyProgram->name = ['lt' => $program, 'en' => $program];
-                    $dutiable->setRelation('study_program', $studyProgram);
+                    $dutiable->setRelation('studyPrograms', new Collection([$studyProgram]));
                 }
 
                 return new User(['name' => $name])->setRelation('pivot', $dutiable);
@@ -117,4 +118,29 @@ describe('ContactPresentationService', function (): void {
                 ->toBe(['Ugnė', 'Tomas', 'Aistė']);
         });
     });
+});
+
+test('curator sections keep term-specific languages and accept exactly half assigned', function (): void {
+    $term = fn (array $programmes, array $degrees, array $languages): array => [
+        'study_programs' => $programmes, 'study_degrees' => $degrees, 'languages' => $languages,
+    ];
+    $program = fn (string $id, string $name, string $degree = 'BA'): array => compact('id', 'name', 'degree');
+    $people = [
+        'one' => [
+            $term([$program('two', 'Žinios 2'), $program('ten', 'Žinios 10'), $program('m', 'Magistras', 'MA')], ['BA', 'MA'], ['en']),
+            $term([$program('two', 'Žinios 2'), $program('c', 'Čia'), $program('i', 'Teisė', 'INTEGRATED_STUDIES')], ['BA', 'INTEGRATED_STUDIES'], ['lt', 'other']),
+            $term([], [], ['lt']),
+        ],
+        'two' => [$term([], [], ['other'])],
+    ];
+
+    $sections = ContactPresentationService::curatorSections($people, 'lt');
+    expect(array_column($sections, 'key'))->toBe([
+        'level:BA', 'program:c', 'program:two', 'program:ten', 'level:INTEGRATED_STUDIES',
+        'program:i', 'level:MA', 'program:m', 'other',
+    ])
+        ->and($sections[2]['people'])->toBe([['contact_id' => 'one', 'languages' => ['lt', 'en', 'other']]])
+        ->and($sections[7]['people'])->toBe([['contact_id' => 'one', 'languages' => ['en']]])
+        ->and($sections[8]['people'])->toBe([['contact_id' => 'two', 'languages' => ['other']]])
+        ->and(ContactPresentationService::curatorSections($people + ['three' => [$term([], [], ['lt'])]], 'lt'))->toBeNull();
 });

@@ -102,7 +102,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Duty and users table qualifiers for the dated Dutiable::activeOn() vacancy count and duties_* / tenants payload keys.
     'app/Actions/Visak/GetTenantMeetingStatistics.php' => ["'duties" => 17, "'tenants'" => 2, "'users'" => 1, '->duties' => 2],
     // The wizard loads the institution's active duty catalog and uses permission-scoped assigning tenants.
-    'app/Services/Duties/DutyUserWizardPresenter.php' => ['->duties' => 1, "'duties" => 1, '->tenants' => 1],
+    'app/Services/Duties/DutyUserWizardPresenter.php' => ['->duties' => 2, "'duties" => 3, '->tenants' => 1],
     // Reservation participants and the actor's resource-management tenant scope.
     'app/Services/Reservations/ReservationPresenter.php' => ['->tenants' => 1, '->users' => 3, "'users'" => 2],
     // Eager-loads explicit reservation participants for the view policy.
@@ -209,7 +209,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Reservation participants come from reservation_user.
     'app/Services/CommentableMentionResolver.php' => ['->users' => 1],
     // Contact payload groups duties already loaded with current holders.
-    'app/Services/ContactPresentationService.php' => ["'duties" => 3],
+    'app/Services/ContactPresentationService.php' => ["'duties" => 4],
     // Refreshes search documents for past and present holders and their duties.
     'app/Services/ContactSearchIndexSynchronizer.php' => ['->users' => 1, '->duties' => 1],
     // Institution duty catalog; holders come from current_users.
@@ -219,7 +219,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Siblings show current holders, and the assignment picker resolves quota eligibility for holders from every selectable period.
     'app/Services/DutyPanelPresenter.php' => ['->duties' => 1, '->users' => 1],
     // Duty record shows every term, and duty rows include the home tenant.
-    'app/Services/DutyPresenter.php' => ['->tenants' => 1, "'tenants'" => 3, '->users' => 1, "'users'" => 1],
+    'app/Services/Duties/DutyPresenter.php' => ['->tenants' => 1, "'tenants'" => 3, '->users' => 1, "'users'" => 1],
     // Duty-update permission key and its resolved tenant options.
     'app/Services/DutyResponsibilityPresenter.php' => ["'tenants'" => 1, "'duties" => 1],
     // Reads permission-scoped tenants for file directories.
@@ -266,7 +266,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/ResponsibilityResolver.php' => ['->users' => 1, '->duties' => 1, "'duties" => 9],
     // StudyProgramCatalogue::$tenants is every unit keyed by alias, not a user's or duty's relation.
     'app/Actions/StudyPrograms/ApplyStudyProgramChanges.php' => ['->tenants' => 2],
-    'app/Actions/StudyPrograms/BuildStudyProgramChanges.php' => ['->tenants' => 4],
+    'app/Actions/StudyPrograms/BuildStudyProgramChanges.php' => ['->tenants' => 5],
     'app/Services/StudyPrograms/StudyProgramImportPresenter.php' => ['->tenants' => 4, "'tenants'" => 1],
     // The padaliniai progress payload's key, not a relation.
     'app/Services/SeasonRewards.php' => ["'tenants'" => 1],

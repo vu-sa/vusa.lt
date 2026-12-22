@@ -29,10 +29,10 @@ use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\ContactPresentationService;
 use App\Services\Duties\DutyAssignmentService;
+use App\Services\Duties\DutyPresenter;
 use App\Services\Duties\DutyUserWizardPresenter;
 use App\Services\DutyAccessService;
 use App\Services\DutyPanelPresenter;
-use App\Services\DutyPresenter;
 use App\Services\DutyResponsibilityPresenter;
 use App\Services\Institutions\InstitutionQueries;
 use App\Services\ModelAuthorizer as Authorizer;
@@ -171,7 +171,7 @@ class DutyController extends AdminController
     {
         $tenantId = $duty->institution?->tenant_id;
         // A programme already on an assignment stays selectable even from another tenant.
-        $inUse = $duty->users->map(fn (User $user) => $user->pivot?->study_program_id)->filter()->all();
+        $inUse = DB::table('dutiable_study_program')->whereIn('dutiable_id', Dutiable::where('duty_id', $duty->id)->select('id'))->select('study_program_id');
 
         return StudyProgram::query()
             ->where(fn ($query) => $query->offered()
@@ -235,7 +235,7 @@ class DutyController extends AdminController
 
         return Inertia::render('Admin/People/EditDuty', [
             'duty' => [
-                ...$duty->toFullArray(),
+                ...DutyPresenter::withTermPivots($duty, ['current_users']),
                 // Edited in both languages, so the localized relation serialization will not do.
                 'former_names' => $duty->formerNames
                     ->map(fn (DutyName $former) => ['name' => $former->getTranslations('name'), 'used_until' => $former->used_until->toDateString()])
@@ -426,10 +426,7 @@ class DutyController extends AdminController
 
         return Inertia::render('Admin/People/DutyUserUpdateWizard', [
             // Immediate data for Step 1
-            // The wizard reads logo_url; it comes from the logo's media now.
-            'institutions' => $institutions->load('media')->each(
-                fn (Institution $institution) => $institution->setAttribute('logo_url', $institution->imageData('logo')['thumb'] ?? null)->unsetRelation('media'),
-            ),
+            'institutions' => DutyUserWizardPresenter::institutions($institutions),
             // Data for inline institution creation (small datasets, load immediately)
             'assignableTenants' => $assignableTenants,
             'institutionTypes' => $institutionTypes,
@@ -439,12 +436,11 @@ class DutyController extends AdminController
             // receiving them as a prop — this used to ship every user in the system,
             // name and email, to any admin who reached that step.
             'studyPrograms' => Inertia::optional(function () use ($institutions) {
-                $assigned = $institutions->pluck('duties')->collapse()
-                    ->pluck('current_or_upcoming_users')->collapse()
-                    ->pluck('pivot.study_program_id')->filter()->unique()->values();
+                $termIds = $institutions->pluck('duties')->collapse()
+                    ->pluck('current_or_upcoming_users')->collapse()->pluck('pivot.id');
+                $assigned = DB::table('dutiable_study_program')->whereIn('dutiable_id', $termIds)->select('study_program_id');
 
-                return StudyProgram::offered()->orWhereIn('id', $assigned)
-                    ->get(['id', 'name', 'degree', 'tenant_id', 'languages']);
+                return DutyPanelPresenter::studyPrograms(StudyProgram::offered()->orWhereIn('id', $assigned)->get());
             }),
             // Step 2: Duty creation (only needed if user wants to create a new duty)
             'dutyTypes' => Inertia::optional(fn () => GetAttachableTypesForDuty::execute()->values()),
@@ -485,7 +481,8 @@ class DutyController extends AdminController
                     $attributes = [
                         'start_date' => $change['start_date'] ?? null,
                         'end_date' => $change['end_date'] ?? null,
-                        'study_program_id' => $change['study_program_id'] ?? null,
+                        'study_program_ids' => $change['study_program_ids'] ?? null,
+                        'study_degrees' => $change['study_degrees'] ?? null,
                         'languages' => data_get($change, 'languages'),
                     ];
 

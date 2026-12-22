@@ -309,20 +309,30 @@ test('the curator page lists both mentoring languages in every locale', function
     $settings->save();
     app(SystemDutyTypes::class)->flush();
 
-    $programme = StudyProgram::factory()->for($tenant)->create(['languages' => ['lt']]);
+    $programme = StudyProgram::factory()->for($tenant)->create(['degree' => 'BA', 'languages' => ['lt']]);
     $duty = Duty::factory()->for($institution)->create();
     $duty->types()->attach($child);
     $lithuanian = Dutiable::factory()->forDuty($duty)->active()->withStudyProgram($programme)->create();
     $english = Dutiable::factory()->forDuty($duty)->active()->withStudyProgram($programme)->create(['languages' => ['en']]);
 
+    Dutiable::factory()->forDuty($duty)->forUser($lithuanian->user)->create([
+        'start_date' => today(), 'end_date' => null, 'study_program_ids' => [],
+        'study_degrees' => ['MA'], 'languages' => ['other'],
+    ]);
+
     $parameters = ['subdomain' => 'mif', 'type' => 'kuratoriai'];
     $this->get(LocalizedRouteSlugs::route('contacts.dutyType', $parameters, $locale))
         ->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('otherLangURL', LocalizedRouteSlugs::route('contacts.dutyType', $parameters, $locale === 'lt' ? 'en' : 'lt'))
+        ->has('curatorSections', 2)
+        ->where('curatorSections.0.key', 'program:'.$programme->id)
+        ->where('curatorSections.1.people', [['contact_id' => $lithuanian->dutiable_id, 'languages' => ['other']]])
         ->where('contacts', function ($contacts) use ($lithuanian, $english): bool {
             $byId = collect($contacts)->keyBy('id');
 
-            return data_get($byId, $lithuanian->dutiable_id.'.duties.0.languages') === ['lt']
+            return data_get($byId, $lithuanian->dutiable_id.'.duties.0.languages') === ['lt', 'other']
+                && data_get($byId, $lithuanian->dutiable_id.'.duties.0.pivot.study_degrees') === ['MA']
+                && count(data_get($byId, $lithuanian->dutiable_id.'.duties')) === 1
                 && data_get($byId, $english->dutiable_id.'.duties.0.languages') === ['en'];
         }));
 })->with(['lt', 'en']);

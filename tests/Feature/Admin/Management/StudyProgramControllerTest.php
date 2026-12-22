@@ -242,7 +242,7 @@ describe('validation', function (): void {
     });
 
     test('cannot delete study program when in use by dutiables', function (): void {
-        Dutiable::factory()->create(['study_program_id' => $this->studyProgram->id]);
+        Dutiable::factory()->create(['study_program_ids' => [$this->studyProgram->id]]);
 
         asUser($this->admin)->delete(route('studyPrograms.destroy', $this->studyProgram))
             ->assertRedirect()->assertSessionHas('error');
@@ -305,7 +305,7 @@ describe('merge functionality', function (): void {
 
         // Create dutiable for source program to test migration
         $dutiable = Dutiable::factory()->create([
-            'study_program_id' => $sourceProgram->id,
+            'study_program_ids' => [$sourceProgram->id],
         ]);
 
         $originalSourceId = $sourceProgram->id;
@@ -324,7 +324,7 @@ describe('merge functionality', function (): void {
 
         // Verify dutiable was migrated to target program
         $dutiable->refresh();
-        expect($dutiable->study_program_id)->toBe($targetProgram->id)->not->toBe($originalSourceId);
+        expect($dutiable->studyPrograms->modelKeys())->toBe([$targetProgram->id]);
     });
 
     test('cannot merge study programs with invalid data', function (): void {
@@ -397,8 +397,8 @@ test('programme language lists are validated on both writes', function (mixed $l
 test('merging programmes preserves the effective languages of every term', function (?array $sourceLanguages, ?array $targetLanguages, ?array $override): void {
     $source = StudyProgram::factory()->for($this->tenant)->create(['languages' => $sourceLanguages]);
     $target = StudyProgram::factory()->for($this->tenant)->create(['languages' => $targetLanguages]);
-    $term = Dutiable::factory()->create(['study_program_id' => $source->id]);
-    $explicitTerm = Dutiable::factory()->create(['study_program_id' => $source->id, 'languages' => ['en']]);
+    $term = Dutiable::factory()->create(['study_program_ids' => [$source->id]]);
+    $explicitTerm = Dutiable::factory()->create(['study_program_ids' => [$source->id], 'languages' => ['en']]);
     $updatedAt = $term->getRawOriginal('updated_at');
 
     asUser($this->admin)->post(route('studyPrograms.merge'), [
@@ -406,8 +406,8 @@ test('merging programmes preserves the effective languages of every term', funct
         'source_study_program_ids' => [$source->id],
     ])->assertSessionHasNoErrors();
 
-    $term->refresh()->load('study_program');
-    expect($term->study_program_id)->toBe($target->id)
+    $term->refresh()->load('studyPrograms');
+    expect($term->studyPrograms->modelKeys())->toBe([$target->id])
         ->and($term->getRawOriginal('updated_at'))->toBe($updatedAt)
         ->and($term->toArray()['languages'])->toBe($override)
         ->and($term->effectiveLanguages())->toBe($sourceLanguages ?? ['lt'])
@@ -458,4 +458,23 @@ test('manual merge transfers a lone code and refuses different codes', function 
     ])->assertSessionHasErrors('source_study_program_ids');
     $this->assertNotSoftDeleted($other);
     expect($other->refresh()->state_code)->toBe('6121CX005');
+});
+
+test('merging keeps the first target position and preserves the languages of the whole term', function (): void {
+    $source = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['other']]);
+    $target = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['en']]);
+    $other = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['lt']]);
+    $term = Dutiable::factory()->create([
+        'study_program_ids' => [$source->id, $other->id, $target->id],
+        'updated_at' => '2024-01-02 03:04:05',
+    ]);
+
+    asUser($this->admin)->post(route('studyPrograms.merge'), [
+        'target_study_program_id' => $target->id,
+        'source_study_program_ids' => [$source->id],
+    ])->assertSessionHasNoErrors();
+
+    expect($term->refresh()->studyPrograms->modelKeys())->toBe([$target->id, $other->id])
+        ->and($term->toArray()['languages'])->toBe(['lt', 'en', 'other'])
+        ->and($term->getRawOriginal('updated_at'))->toBe('2024-01-02 03:04:05');
 });

@@ -2,13 +2,14 @@
 
 use App\Models\Pivots\Dutiable;
 use App\Models\StudyProgram;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
 test('a term resolves its languages independently of the current locale', function (?array $own, ?array $programme, array $expected): void {
     $term = new Dutiable(['languages' => $own]);
-    $term->setRelation('study_program', new StudyProgram(['languages' => $programme]));
+    $term->setRelation('studyPrograms', new Collection([new StudyProgram(['languages' => $programme])]));
 
     expect($term->effectiveLanguages())->toBe($expected);
 })->with([

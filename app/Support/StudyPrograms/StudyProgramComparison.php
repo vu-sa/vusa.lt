@@ -12,6 +12,8 @@ final readonly class StudyProgramComparison
      * @param  array<string, StudyProgramChange>  $linked
      * @param  array<string, StudyProgramChange>  $deregistered
      * @param  list<string>  $notListed
+     * @param  array<string, array{state_codes: list<string>, degrees: list<string>, unrecognised: list<string>, specialisations: array<string, list<string>>}>  $combined
+     * @param  array<string, array{state_codes: list<string>, degrees: list<string>, unrecognised: list<string>, specialisations: array<string, list<string>>}>  $parts
      */
     public function __construct(
         public string $fingerprint,
@@ -23,5 +25,7 @@ final readonly class StudyProgramComparison
         public array $deregistered,
         public array $notListed,
         public int $unchangedCount,
+        public array $combined,
+        public array $parts,
     ) {}
 }

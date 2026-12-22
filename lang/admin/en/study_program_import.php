@@ -12,9 +12,10 @@ return [
     'unknown_faculty' => 'Unrecognised faculty heading: :heading.',
     'duplicate_faculty' => 'Programme :code appears under two different faculties.',
     'invalid_decision' => 'You can only make decisions about programmes marked for review.',
+    'invalid_split' => 'Choose at least one valid study programme or level.',
     'invalid_link' => 'Choose an active programme from the official sources.',
     'invalid_languages' => 'Choose Lithuanian, English or both for a programme whose language needs review.',
     'stale' => 'The list changed. Review it again before applying the changes.',
     'expired' => 'Your preview expired. Upload the sources again.',
-    'applied' => 'Study programmes updated. Added: :new. Restored: :restored. Updated: :changed. Linked: :linked. Merged: :merged. Retired: :retired.',
+    'applied' => 'Study programmes updated. Added: :new. Restored: :restored. Updated: :changed. Linked: :linked. Merged: :merged. Retired: :retired. Split: :split.',
 ];

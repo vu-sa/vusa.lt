@@ -27,9 +27,9 @@ describe('dutiable query loading', function (): void {
         $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
         $this->rows = Dutiable::factory()->forUser($user)->forDuty($duty)->count(3)
             ->sequence(
-                ['study_program_id' => $this->program->id],
-                ['study_program_id' => $this->program->id],
-                ['study_program_id' => null],
+                ['study_program_ids' => [$this->program->id]],
+                ['study_program_ids' => [$this->program->id]],
+                ['study_program_ids' => null],
             )
             ->create();
     });
@@ -41,8 +41,8 @@ describe('dutiable query loading', function (): void {
 
         expect($rows)->toHaveCount(3);
         foreach ($rows as $row) {
-            expect($row->relationLoaded('study_program'))->toBeFalse()
-                ->and($row->toArray())->not->toHaveKey('study_program');
+            expect($row->relationLoaded('studyPrograms'))->toBeFalse()
+                ->and($row->toArray())->not->toHaveKey('study_programs');
         }
     });
 
@@ -50,12 +50,12 @@ describe('dutiable query loading', function (): void {
         $this->expectsDatabaseQueryCount(2);
 
         $rows = Dutiable::query()->whereKey($this->rows->modelKeys())
-            ->with('study_program:id,name')->get()->keyBy('id');
+            ->with('studyPrograms:id,name')->get()->keyBy('id');
 
-        expect($rows[$this->rows[0]->id]->study_program->name)->toBe('Informatika')
-            ->and($rows[$this->rows[1]->id]->study_program->name)->toBe('Informatika')
-            ->and($rows[$this->rows[2]->id]->relationLoaded('study_program'))->toBeTrue()
-            ->and($rows[$this->rows[2]->id]->study_program)->toBeNull();
+        expect($rows[$this->rows[0]->id]->studyPrograms->first()->name)->toBe('Informatika')
+            ->and($rows[$this->rows[1]->id]->studyPrograms->first()->name)->toBe('Informatika')
+            ->and($rows[$this->rows[2]->id]->relationLoaded('studyPrograms'))->toBeTrue()
+            ->and($rows[$this->rows[2]->id]->studyPrograms)->toBeEmpty();
     });
 });
 

@@ -13,7 +13,7 @@ use App\Models\Role;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Services\DutyPresenter;
+use App\Services\Duties\DutyPresenter;
 use App\Support\MorphMap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -1040,7 +1040,7 @@ describe('ShowDuty payload contract', function (): void {
         $duty = $isHolder ? $this->dutyManagerDuty : Duty::factory()->for($this->dutyManagerDuty->institution)->create();
         if (! $isHolder) {
             Dutiable::factory()->forDuty($duty)->forUser($this->regularUser)->create([
-                'start_date' => '2025-01-01', 'end_date' => null, 'study_program_id' => null,
+                'start_date' => '2025-01-01', 'end_date' => null, 'study_program_ids' => null,
             ]);
         }
         $duty->update(['name' => ['lt' => 'Koordinatorius', 'en' => 'Coordinator']]);
@@ -1073,7 +1073,7 @@ describe('ShowDuty payload contract', function (): void {
                 ->whereType('duty.users.0.pivot.description', 'string|null')
                 ->whereType('duty.users.0.pivot.study_program_note', 'string|null')
                 ->whereType('duty.users.0.pivot.tenant', 'array|null')
-                ->whereType('duty.users.0.pivot.study_program', 'array|null')
+                ->whereType('duty.users.0.pivot.study_programs', 'array')
                 ->whereType('duty.former_names.0.name', 'string')
                 ->whereType('duty.types.0.title', 'string')
                 ->whereType('can.update', 'boolean')
@@ -1121,7 +1121,7 @@ describe('ShowDuty payload contract', function (): void {
             'address' => null, 'working_hours' => null,
         ]);
         DB::table('dutiables')->where('duty_id', $duty->id)->update([
-            'description' => null, 'study_program_note' => null, 'study_program_id' => null, 'tenant_id' => null,
+            'description' => null, 'study_program_note' => null, 'tenant_id' => null,
         ]);
 
         asUserWithInertia($this->dutyManager)->get(route('duties.show', $duty))->assertOk()
@@ -1139,7 +1139,7 @@ describe('ShowDuty payload contract', function (): void {
                 ->where('duty.users.0.pivot.description', null)
                 ->where('duty.users.0.pivot.study_program_note', null)
                 ->where('duty.users.0.pivot.tenant', null)
-                ->where('duty.users.0.pivot.study_program', null)
+                ->where('duty.users.0.pivot.study_programs', [])
                 ->where('duty.sharepointPath', null)
                 ->where('duty.sharepointFolderUrl', null));
     });
@@ -1177,13 +1177,13 @@ describe('ShowDuty payload contract', function (): void {
         $predecessor = Duty::factory()->for($duty->institution)->create(['name' => ['lt' => 'Ankstesnė', 'en' => 'Previous']]);
         $successor = Duty::factory()->for($duty->institution)->create();
         Dutiable::factory()->forDuty($successor)->forUser($this->regularUser)->create([
-            'start_date' => '2025-01-01', 'end_date' => null, 'study_program_id' => null,
+            'start_date' => '2025-01-01', 'end_date' => null, 'study_program_ids' => null,
         ]);
         $duty->predecessors()->attach($predecessor, ['effective_on' => '2025-01-01']);
         $duty->successors()->attach($successor, ['effective_on' => '2026-01-01']);
         DutyName::factory()->for($duty)->create(['used_until' => '2024-01-01']);
         Dutiable::factory()->forDuty($predecessor)->forUser($this->regularUser)->create([
-            'start_date' => '2023-01-01', 'end_date' => '2024-12-31', 'study_program_id' => null,
+            'start_date' => '2023-01-01', 'end_date' => '2024-12-31', 'study_program_ids' => null,
             'additional_photo' => '/uploads/assignment.jpg', 'additional_photo_focal_point' => '40% 60%',
         ]);
         $program = StudyProgram::factory()->forTenant($this->tenant)->create();

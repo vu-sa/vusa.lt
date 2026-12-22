@@ -31,7 +31,7 @@ test('only signed-in users with all three global grants can access the import', 
 
 test('the preview supplies the typed payload and discard clears the sources', function (): void {
     $unused = StudyProgram::factory()->forTenant($this->faculty)->create(['name' => ['lt' => 'Vietinė programa']]);
-    Dutiable::factory()->create(['study_program_id' => $unused->id, 'end_date' => today()]);
+    Dutiable::factory()->create(['study_program_ids' => [$unused->id], 'end_date' => today()]);
 
     asUser($this->importer)->post(route('studyPrograms.import.preview'), [
         'registry' => UploadedFile::fake()->createWithContent('registry.csv', file_get_contents(base_path('tests/Fixtures/study-programs/registry.csv'))),

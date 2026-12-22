@@ -66,14 +66,14 @@ class ReconcileExOfficioSeats
             return [];
         }
 
-        $source = Dutiable::query()->lockForUpdate()->find($source->id);
+        $source = Dutiable::query()->with('studyPrograms')->lockForUpdate()->find($source->id);
         if ($source === null || ! self::isRootSource($source)) {
             return [];
         }
 
         $targets = $sourceDuty->exOfficioTargetDuties()->with('assignableTenants')->orderBy('duties.id')
             ->when($targetId !== null, fn ($query) => $query->whereKey($targetId))->get();
-        $seats = $source->derivedDutiables()->with('media')->orderBy('id')->lockForUpdate()->get();
+        $seats = $source->derivedDutiables()->with(['media', 'studyPrograms'])->orderBy('id')->lockForUpdate()->get();
         $targets = $targets->filter(fn (Duty $target): bool => (bool) $institutions->get($target->institution_id)?->is_active);
         if ($targets->isEmpty()) {
             return [];
@@ -103,7 +103,7 @@ class ReconcileExOfficioSeats
             Dutiable::create([...$dates, 'duty_id' => $target->id, 'dutiable_id' => $source->dutiable_id,
                 'dutiable_type' => $source->dutiable_type, 'via_dutiable_id' => $source->id,
                 'assignment_origin' => 'ex_officio', 'tenant_id' => $tenantId,
-                'languages' => $source->languages ?? $source->study_program?->languages]);
+                'languages' => $source->assignedLanguages()]);
         }
         $findings = [];
         foreach ($duplicates as $duplicate) {
@@ -119,11 +119,14 @@ class ReconcileExOfficioSeats
 
     private static function canDeleteDuplicate(Dutiable $seat, Dutiable $kept): bool
     {
-        $fields = ['tenant_id', 'study_program_id', 'study_program_note', 'languages', 'additional_email', 'description',
+        $fields = ['tenant_id', 'study_program_note', 'languages', 'additional_email', 'description',
             'additional_photo', 'additional_photo_focal_point', 'use_original_duty_name', 'assignment_origin'];
         $same = collect($fields)->every(fn (string $field) => $seat->getRawOriginal($field) === $kept->getRawOriginal($field));
 
-        return $same && $seat->relationLoaded('media') && $seat->media->isEmpty();
+        return $same
+            && $seat->studyPrograms->modelKeys() === $kept->studyPrograms->modelKeys()
+            && $seat->studyDegreeValues() === $kept->studyDegreeValues()
+            && $seat->relationLoaded('media') && $seat->media->isEmpty();
     }
 
     public static function forDuty(Duty $duty): void

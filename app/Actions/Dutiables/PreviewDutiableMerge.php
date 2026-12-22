@@ -11,8 +11,11 @@ class PreviewDutiableMerge
     public static function execute(Collection $rows): array
     {
         $rows = $rows->sortBy(fn (Dutiable $row) => $row->start_date->toDateString().'|'.$row->id)->values();
-        $seats = Dutiable::query()->with('duty')
+        $rows->loadMissing('studyPrograms');
+        $seats = Dutiable::query()->with(['duty', 'studyPrograms'])
             ->whereIn('via_dutiable_id', $rows->modelKeys())->orderBy('id')->get();
+
+        $snapshot = fn (Dutiable $row): array => [$row->getAttributes(), $row->studyPrograms->modelKeys()];
 
         return [
             'start_date' => $rows->first()->start_date->toDateString(),
@@ -21,7 +24,7 @@ class PreviewDutiableMerge
                 'id' => $seat->id, 'duty_name' => $seat->duty?->name, 'tenant_id' => $seat->tenant_id,
                 'start_date' => $seat->start_date->toDateString(), 'end_date' => $seat->end_date?->toDateString(),
             ])->all(),
-            'fingerprint' => hash('sha256', json_encode([$rows->map->getAttributes()->all(), $seats->map->getAttributes()->all()])),
+            'fingerprint' => hash('sha256', json_encode([$rows->map($snapshot)->all(), $seats->map($snapshot)->all()])),
         ];
     }
 }

@@ -51,7 +51,7 @@ class DutiableFactory extends Factory
                 ['lt' => $this->faker->paragraph(1), 'en' => ''],
                 ['lt' => $this->faker->paragraph(1)],
             ]),
-            'study_program_id' => $studyProgramId,
+            'study_program_ids' => $studyProgramId === null ? [] : [$studyProgramId],
             'use_original_duty_name' => $this->faker->boolean(20), // 20% chance true
         ];
     }
@@ -98,7 +98,7 @@ class DutiableFactory extends Factory
     {
         return $this->state(function (array $attributes) use ($studyProgram) {
             return [
-                'study_program_id' => $studyProgram?->id ?? StudyProgram::inRandomOrder()->value('id') ?? StudyProgram::factory()->create()->id,
+                'study_program_ids' => [$studyProgram?->id ?? StudyProgram::inRandomOrder()->value('id') ?? StudyProgram::factory()->create()->id],
             ];
         });
     }
@@ -109,12 +109,9 @@ class DutiableFactory extends Factory
     public function withRandomStudyProgram()
     {
         return $this->state(function (array $attributes) {
-            return [
-                'study_program_id' => $this->faker->optional(0.6)->randomElement([
-                    StudyProgram::inRandomOrder()->value('id'),
-                    null,
-                ]),
-            ];
+            $id = $this->faker->boolean(60) ? StudyProgram::inRandomOrder()->value('id') : null;
+
+            return ['study_program_ids' => $id === null ? [] : [$id]];
         });
     }
 

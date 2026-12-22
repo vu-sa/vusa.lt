@@ -9,10 +9,11 @@ final readonly class StudyProgramSource
     /**
      * @param  array<string, OfficialStudyProgram>  $programs
      * @param  list<string>  $unmatched  Listed programmes without exactly one state code
+     * @param  array<string, array{state_code: string, specialisation: string}>  $aliases
      */
-    public function __construct(public array $programs, public ?string $latestChange = null, public array $unmatched = []) {}
+    public function __construct(public array $programs, public ?string $latestChange = null, public array $unmatched = [], public array $aliases = []) {}
 
-    /** @return array{programs: array<string, array{stateCode: string, name: string, nameEn: ?string, degree: ?string, tenantAlias: ?string, deregisteredOn: ?string, languages: ?list<'lt'|'en'>, languageNote: ?string}>, latestChange: ?string, unmatched: list<string>} */
+    /** @return array{programs: array<string, array{stateCode: string, name: string, nameEn: ?string, degree: ?string, tenantAlias: ?string, deregisteredOn: ?string, languages: ?list<string>, languageNote: ?string}>, latestChange: ?string, unmatched: list<string>, aliases: array<string, array{state_code: string, specialisation: string}>} */
     public function toArray(): array
     {
         $programs = [];
@@ -21,10 +22,13 @@ final readonly class StudyProgramSource
         }
         ksort($programs);
 
-        return ['programs' => $programs, 'latestChange' => $this->latestChange, 'unmatched' => $this->unmatched];
+        $aliases = $this->aliases;
+        ksort($aliases);
+
+        return ['programs' => $programs, 'latestChange' => $this->latestChange, 'unmatched' => $this->unmatched, 'aliases' => $aliases];
     }
 
-    /** @param array{programs: array<string, array{stateCode: string, name: string, nameEn: ?string, degree: ?string, tenantAlias: ?string, deregisteredOn: ?string, languages: ?list<'lt'|'en'>, languageNote: ?string}>, latestChange: ?string, unmatched: list<string>}|null $source */
+    /** @param array{programs: array<string, array{stateCode: string, name: string, nameEn: ?string, degree: ?string, tenantAlias: ?string, deregisteredOn: ?string, languages: ?list<string>, languageNote: ?string}>, latestChange: ?string, unmatched: list<string>, aliases?: array<string, array{state_code: string, specialisation: string}>}|null $source */
     public static function fromArray(?array $source): ?self
     {
         if ($source === null) {
@@ -37,6 +41,6 @@ final readonly class StudyProgramSource
             $programs[$code] = new OfficialStudyProgram(...$program);
         }
 
-        return new self($programs, $source['latestChange'], $source['unmatched']);
+        return new self($programs, $source['latestChange'], $source['unmatched'], $source['aliases'] ?? []);
     }
 }

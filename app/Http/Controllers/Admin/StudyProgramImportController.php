@@ -91,7 +91,7 @@ class StudyProgramImportController extends AdminController
 
     private function cacheKey(Request $request): string
     {
-        return 'study-program-import:'.$request->user()->id;
+        return 'study-program-import:v2:'.$request->user()->id;
     }
 
     private function parseRegistry(UploadedFile $file): StudyProgramSource

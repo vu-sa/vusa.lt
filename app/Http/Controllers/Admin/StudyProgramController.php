@@ -12,7 +12,6 @@ use App\Http\Requests\StoreStudyProgramRequest;
 use App\Http\Requests\UpdateStudyProgramRequest;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
-use App\Models\Pivots\Dutiable;
 use App\Models\StudyProgram;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
@@ -111,7 +110,7 @@ class StudyProgramController extends AdminController
     public function destroy(StudyProgram $studyProgram)
     {
         // Check if the study program is being used by any dutiables
-        $dutiablesCount = Dutiable::where('study_program_id', $studyProgram->id)->count();
+        $dutiablesCount = $studyProgram->dutiables()->count();
 
         if ($dutiablesCount > 0) {
             return back()->with('error', __('messages.study_program.in_use', ['count' => $dutiablesCount]));

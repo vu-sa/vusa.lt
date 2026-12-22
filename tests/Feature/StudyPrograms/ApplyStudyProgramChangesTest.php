@@ -48,7 +48,7 @@ test('apply preserves explicit source languages, inherits the corrected target l
     expect($counts['merged'])->toBe(2)
         ->and($keptTerm->refresh()->getTranslations('study_program_note'))->toBe(['lt' => '3 grupė', 'en' => 'Group 3'])
         ->and($keptTerm->effectiveLanguages())->toBe(['en'])
-        ->and($implicitTerm->refresh()->study_program_id)->toBe($target->id)
+        ->and($implicitTerm->refresh()->studyPrograms->modelKeys())->toBe([$target->id])
         ->and($implicitTerm->languages)->toBeNull()
         ->and($implicitTerm->effectiveLanguages())->toBe(['en'])
         ->and($implicitTerm->getRawOriginal('updated_at'))->toBe($updatedAt)
@@ -75,14 +75,13 @@ TEXT);
 
     $counts = ApplyStudyProgramChanges::execute($this->actor, null, $admission, $preview->fingerprint,
         decisions: [$legacy->id => ['action' => 'link', 'state_code' => '6211CX003']],
-        languages: ['6211CX003' => ['en']],
     );
 
     expect($counts['new'])->toBe(0)
         ->and($counts['linked'])->toBe(1)
         ->and($counts['restored'])->toBe(1)
         ->and($legacy->refresh()->state_code)->toBe('6211CX003')
-        ->and($legacy->toArray()['languages'])->toBe(['en'])
+        ->and($legacy->toArray()['languages'])->toBe(['en', 'other'])
         ->and($trashed->refresh()->trashed())->toBeFalse()
         ->and($trashed->retired_at)->toBeNull();
 
@@ -159,4 +158,69 @@ test('a manual link can take the unique code held by a trashed programme', funct
     expect($legacy->refresh()->state_code)->toBe('6211CX003')
         ->and($trashed->refresh()->state_code)->toBeNull();
     $this->assertSoftDeleted($trashed);
+});
+
+test('combined rows can be skipped and split targets can be restored or created on demand', function (): void {
+    $source = StudyProgram::factory()->for($this->tenant)->create([
+        'name' => ['lt' => 'Medicina / Slauga / Magistrantai'], 'languages' => ['other'],
+    ]);
+    $nursing = StudyProgram::factory()->for($this->tenant)->withStateCode('6121GX002')->create([
+        'name' => ['lt' => 'Slauga'], 'degree' => 'BA',
+    ]);
+    $nursing->delete();
+    $existing = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['en']]);
+    $term = Dutiable::factory()->create([
+        'study_program_ids' => [$existing->id, $source->id], 'study_degrees' => ['BA'],
+        'updated_at' => '2024-01-02 03:04:05',
+    ]);
+    $registry = new StudyProgramSource([
+        '6011GX001' => new OfficialStudyProgram('6011GX001', 'Medicina', null, DegreeEnum::INTEGRATED_STUDIES, null),
+        '6121GX002' => new OfficialStudyProgram('6121GX002', 'Slauga', null, DegreeEnum::BA, null),
+    ]);
+    $preview = fn () => BuildStudyProgramChanges::execute($registry, null, StudyProgramQueries::load());
+    $key = 'split:'.$source->id;
+
+    expect($preview()->combined[$key]['state_codes'])->toBe(['6011GX001', '6121GX002']);
+    expect(ApplyStudyProgramChanges::execute($this->actor, $registry, null, $preview()->fingerprint, skipped: [$key])['split'])->toBe(0);
+    expect($source->fresh()->trashed())->toBeFalse();
+
+    $counts = ApplyStudyProgramChanges::execute($this->actor, $registry, null, $preview()->fingerprint, skipped: ['6011GX001']);
+    $medicine = StudyProgram::where('state_code', '6011GX001')->sole();
+
+    expect($counts)->toMatchArray(['split' => 1, 'new' => 1, 'restored' => 1])
+        ->and($medicine->tenant_id)->toBe($source->tenant_id)
+        ->and($source->fresh()->trashed())->toBeTrue()
+        ->and($term->refresh()->studyPrograms->modelKeys())->toBe([$existing->id, $medicine->id, $nursing->id])
+        ->and($term->studyDegreeValues())->toBe(['BA', 'MA'])
+        ->and($term->toArray()['languages'])->toBe(['en', 'other'])
+        ->and($term->getRawOriginal('updated_at'))->toBe('2024-01-02 03:04:05');
+
+    expect(array_sum(ApplyStudyProgramChanges::execute($this->actor, $registry, null, $preview()->fingerprint)))->toBe(0);
+});
+
+test('a split decision can use the programme linked in the same import and keep the matched specialisation', function (): void {
+    $source = StudyProgram::factory()->for($this->tenant)->create(['name' => ['lt' => 'Skandinavistika (norvegų), Nežinoma']]);
+    $survivor = StudyProgram::factory()->for($this->tenant)->create(['name' => ['lt' => 'Vietinė programa']]);
+    $term = Dutiable::factory()->withStudyProgram($source)->create();
+    $registry = new StudyProgramSource([
+        '6121NX001' => new OfficialStudyProgram('6121NX001', 'Skandinavistika', null, DegreeEnum::BA, null),
+    ]);
+    $admission = new StudyProgramSource([], aliases: [
+        'Skandinavistika (norvegų)' => ['state_code' => '6121NX001', 'specialisation' => 'norvegų'],
+    ]);
+    $preview = BuildStudyProgramChanges::execute($registry, $admission, StudyProgramQueries::load());
+
+    expect($preview->parts[$source->id]['unrecognised'])->toBe(['Nežinoma']);
+    expect(fn () => ApplyStudyProgramChanges::execute($this->actor, $registry, $admission, $preview->fingerprint,
+        decisions: [$source->id => ['action' => 'split', 'state_codes' => ['6121NX999']]],
+    ))->toThrow(ValidationException::class);
+
+    $counts = ApplyStudyProgramChanges::execute($this->actor, $registry, $admission, $preview->fingerprint, decisions: [
+        $source->id => ['action' => 'split', 'state_codes' => ['6121NX001'], 'degrees' => ['BA']],
+        $survivor->id => ['action' => 'link', 'state_code' => '6121NX001'],
+    ]);
+
+    expect($counts)->toMatchArray(['split' => 1, 'linked' => 1, 'new' => 0])
+        ->and($term->refresh()->studyPrograms->modelKeys())->toBe([$survivor->id])
+        ->and($term->getTranslations('study_program_note'))->toBe(['lt' => 'norvegų']);
 });

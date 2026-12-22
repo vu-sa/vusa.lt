@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -84,14 +84,14 @@ class StudyProgram extends Model implements GuardsForceDelete
         return $this->belongsTo(Tenant::class);
     }
 
-    public function dutiables(): HasMany
+    /** @return BelongsToMany<Dutiable, $this> */
+    public function dutiables(): BelongsToMany
     {
-        return $this->hasMany(Dutiable::class);
+        return $this->belongsToMany(Dutiable::class, 'dutiable_study_program', 'study_program_id', 'dutiable_id');
     }
 
     /**
-     * `dutiables.study_program_id` restricts deletes: the programme a representative
-     * studied is part of their service record and outlives the programme entry.
+     * Keep programmes referenced by a service record.
      */
     public function forceDeleteBlockedReason(): ?string
     {

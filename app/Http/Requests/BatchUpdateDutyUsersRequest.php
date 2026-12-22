@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\DegreeEnum;
 use App\Enums\StudyLanguage;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\Duty;
@@ -53,6 +54,16 @@ class BatchUpdateDutyUsersRequest extends FormRequest
      */
     public function rules(): array
     {
+        $distinct = static function (string $attribute, array $value, \Closure $fail): void {
+            $values = collect($value);
+            if (str_ends_with($attribute, '.study_program_ids')) {
+                $values = $values->map(fn (mixed $id): mixed => is_string($id) ? strtolower($id) : $id);
+            }
+            if ($values->uniqueStrict()->count() !== count($value)) {
+                $fail('validation.distinct')->translate();
+            }
+        };
+
         /** @var Duty $duty */
         $duty = $this->route('duty');
         $tenantRules = ['nullable', 'integer', Rule::in($duty->assignableTenants->modelKeys())];
@@ -82,16 +93,12 @@ class BatchUpdateDutyUsersRequest extends FormRequest
             'user_changes.*.action' => 'required|in:add,remove',
             'user_changes.*.start_date' => 'nullable|date',
             'user_changes.*.end_date' => 'nullable|date',
-            'user_changes.*.languages' => [
-                'bail', 'nullable', 'array', 'list',
-                function (string $attribute, array $value, \Closure $fail): void {
-                    if (collect($value)->uniqueStrict()->count() !== count($value)) {
-                        $fail('validation.distinct')->translate();
-                    }
-                },
-            ],
+            'user_changes.*.languages' => ['bail', 'nullable', 'array', 'list', $distinct],
             'user_changes.*.languages.*' => ['required', Rule::enum(StudyLanguage::class)],
-            'user_changes.*.study_program_id' => ['nullable', 'string', SoftDeleteRules::existsLive('study_programs')],
+            'user_changes.*.study_program_ids' => ['bail', 'nullable', 'array', 'list', 'max:20', $distinct],
+            'user_changes.*.study_program_ids.*' => ['required', 'ulid', SoftDeleteRules::existsLive('study_programs')],
+            'user_changes.*.study_degrees' => ['bail', 'nullable', 'array', 'list', $distinct],
+            'user_changes.*.study_degrees.*' => ['required', Rule::enum(DegreeEnum::class)->except(DegreeEnum::OTHER)],
             'new_users' => 'nullable|array',
             'new_users.*.name' => 'required|string|max:255',
             'new_users.*.email' => ['nullable', 'email', UniqueAmongTrashed::of('users', 'email')],

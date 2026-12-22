@@ -34,7 +34,7 @@ class ApplyExOfficioReview
             $assignments = app(DutyAssignmentService::class);
             $assignments->lockDuties($duties);
             $rows = Dutiable::query()
-                ->with(['duty.institution', 'user'])
+                ->with(['duty.institution', 'user', 'studyPrograms'])
                 ->whereIn('duty_id', $duties->modelKeys())
                 ->orderBy('id')
                 ->lockForUpdate()
@@ -169,9 +169,10 @@ class ApplyExOfficioReview
         $source->fill($item['after']);
         $suppressed = [];
         $details = $row->only([
-            'duty_id', 'dutiable_id', 'dutiable_type', 'tenant_id', 'study_program_id', 'languages',
+            'duty_id', 'dutiable_id', 'dutiable_type', 'tenant_id', 'study_degrees', 'languages',
             'additional_email', 'use_original_duty_name',
         ]);
+        $details['study_program_ids'] = $row->studyPrograms->modelKeys();
         foreach (['description', 'study_program_note'] as $field) {
             $details[$field] = $row->getTranslations($field);
         }

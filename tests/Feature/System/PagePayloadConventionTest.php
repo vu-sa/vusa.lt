@@ -35,7 +35,6 @@ const PAGE_PAYLOAD_HOLDOUTS = [
     'DutiableTimelineController@index',
     'DutyController@edit',
     'DutyController@index',
-    'DutyController@show',
     'DutyTypeController@edit',
     'DutyTypeController@show',
     'EventTypeController@index',
@@ -87,7 +86,6 @@ const PAGE_PAYLOAD_HOLDOUTS = [
     'SupportRequestController@show',
     'TaskController@renderCollection',
     'TenantController@index',
-    'UserController@edit',
     'UserController@index',
     'UserController@show',
 ];
