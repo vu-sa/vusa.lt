@@ -109,5 +109,5 @@ Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujien
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-- **Automatinis ryšių perkėlimas:** sujungus žymas, visi turinio elementai persiejami automatiškai, o jų vieši puslapiai iškart pradeda rodyti atnaujintą informaciją.
+- **Automatinis ryšių perkėlimas:** sujungus žymas, visi turinio elementai, ir esantys šiukšlinėje, persiejami automatiškai, o jų vieši puslapiai iškart pradeda rodyti atnaujintą informaciją.
 - **Temos puslapio atsinaujinimas:** kai paskelbta naujiena ar kalendoriaus renginys pažymimas žyma, jis iškart atsiranda atitinkamos temos puslapyje `/tema/{alias}`.

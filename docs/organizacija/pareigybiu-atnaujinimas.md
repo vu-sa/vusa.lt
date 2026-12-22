@@ -114,6 +114,8 @@ siūloma pabaiga atnaujinama, kol nenurodai arba neišvalai pabaigos datos pats.
 
 Šiame žingsnyje peržiūrima, kas kam perduoda pareigas, kas pridedamas ar baigia, ir jų datos.
 Rodomas dabartinis ir po pakeitimų numatomas narių skaičius. Informacinis vietų skaičius čia nekeičiamas.
+Jei kol pildei, kas nors pakeitė perduodamų pareigų studijų programas, kalbą ar pastabą, vedlys nieko neišsaugo ir parašo, kieno duomenys pasikeitė. Įkelk puslapį iš naujo ir perduok pareigas dar kartą.
+
 Patvirtinus įrašomi pasirinktos pareigybės pakeitimai. Jei išsaugoti nepavyksta,
 rodomos klaidos, kurias reikia ištaisyti.
 

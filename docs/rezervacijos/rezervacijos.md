@@ -142,7 +142,7 @@ Išteklių datos, kiekiai, būsenos, sprendimai ir komentarai perkeliami į pali
 </ChangelogNote>
 
 1. Rezervacijų sąraše spausk **Sujungti rezervacijas** ir pažymėk įrašus. Jei pažymėjai vieną, paliekamos rezervacijos ieškok pagal pavadinimą.
-2. Spausk **Sujungti**, pasirink paliekamą įrašą ir patikrink, kurie teikėjai gaus prieigą prie sujungtos informacijos. Jei reikia, pakeisk aprašymą.
+2. Spausk **Sujungti**, pasirink paliekamą įrašą ir patikrink, kurie teikėjai gaus prieigą prie sujungtos informacijos. Teikėjai, kurių paskyros ištrintos, taip pat išlieka ir pažymėti „paskyra ištrinta“. Jei reikia, pakeisk aprašymą.
 3. Patvirtink sujungimą. Paliekamas pasirinkto įrašo pavadinimas, o kiti pasirinkti įrašai pašalinami.
 
 Sujungti galima, kai gali peržiūrėti visus pasirinktus įrašus, keisti paliekamą rezervaciją ir ištrinti kitas. Rezervacijos teikėjas gali ištrinti savo įrašą, kol visi jo ištekliai dar laukia pirmojo sprendimo.

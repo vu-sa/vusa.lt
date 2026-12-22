@@ -455,6 +455,7 @@ ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), Superadminis
 4. Pasirink, kurią pareigybę **pasilikti kaip pagrindinę**.
 5. Patvirtink sujungimą:
    - Visi narių laikotarpiai iš sujungiamų pareigybių perkeliami į pagrindinę.
+   - Jei pašto konferencijos nariai buvo parenkami pagal sujungiamą pareigybę, toliau jie parenkami pagal pagrindinę.
    - Jei tas pats žmogus abiejose pareigybėse turėjo persidengiančius laikotarpius, jie sujungiami
      į vieną ištisinį laikotarpį. Ex officio laikotarpiai lieka atskiri – jie seka pareigybę, iš kurios kyla.
    - Tipai, atsakomybės, tiesiogiai suteiktos teisės, padalinių kvotos, ankstesni pavadinimai,
