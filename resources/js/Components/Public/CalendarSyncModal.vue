@@ -1,6 +1,6 @@
 <template>
   <Dialog :open="showModal" @update:open="(open) => !open && $emit('close')">
-    <DialogContent class="sm:max-w-3xl max-h-[90vh] overflow-y-auto rounded-none border border-border bg-background p-6 shadow-xl">
+    <DialogContent class="grid-cols-[minmax(0,1fr)] sm:max-w-3xl max-h-[90vh] overflow-y-auto rounded-none border border-border bg-background p-6 shadow-xl">
       <DialogHeader class="border-b border-border pb-4 text-left">
         <div class="flex items-center gap-2">
           <span class="u-eyebrow">{{ $t('calendar.sync.eyebrow') }}</span>
@@ -80,11 +80,11 @@
           </div>
 
           <Tabs default-value="google">
-            <TabsList class="mb-4 grid w-full grid-cols-2 rounded-none border border-border bg-background p-0.5">
+            <TabsList class="mb-4 grid w-full grid-cols-[auto_minmax(0,1fr)] rounded-none border border-border bg-background p-0.5 sm:grid-cols-2">
               <TabsTrigger
                 value="google"
                 :class="[
-                  'gap-2 rounded-none py-2 text-xs font-bold uppercase tracking-wide transition-colors',
+                  'gap-1.5 rounded-none px-1 py-2 text-xs font-bold uppercase tracking-normal transition-colors sm:gap-2 sm:px-3 sm:tracking-wide',
                   'data-[state=active]:bg-brand-fill data-[state=active]:text-brand-foreground',
                 ]"
               >
@@ -94,7 +94,7 @@
               <TabsTrigger
                 value="outlook"
                 :class="[
-                  'gap-2 rounded-none py-2 text-xs font-bold uppercase tracking-wide transition-colors',
+                  'gap-1.5 rounded-none px-1 py-2 text-xs font-bold uppercase tracking-normal transition-colors sm:gap-2 sm:px-3 sm:tracking-wide',
                   'data-[state=active]:bg-brand-fill data-[state=active]:text-brand-foreground',
                 ]"
               >
