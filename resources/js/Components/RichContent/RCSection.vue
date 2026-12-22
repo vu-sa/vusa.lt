@@ -5,7 +5,7 @@
        `band.classes` already carries `relative scroll-mt-32` for an actual band. A
        `plain` block has no ground, but may carry its author-selected vertical padding. -->
   <component :is="band?.isBand === false ? 'div' : 'section'" :class="band?.classes ?? []">
-    <div :class="['container relative z-10 mx-auto px-4', INNER_CLASS[inner]]">
+    <div :class="['@container/rc-block container relative z-10 mx-auto px-4', INNER_CLASS[inner]]">
       <SectionHeader v-if="!editable && title" :id="headingId" :title :subtitle :eyebrow :align :level="headingLevel" :show-separator :inverted="band?.tint === 'emphasis'" />
 
       <!-- Editable: same fields SectionHeader.vue renders, but click-to-edit. Unlike the
@@ -112,7 +112,7 @@ const inverted = computed(() => props.band?.tint === 'emphasis');
 // Mirrors SectionHeader.vue's own rootClass — kept in sync manually since the editable
 // branch can't delegate to that `ui/` primitive (it has no editing concept of its own).
 const headerRootClass = computed(() => [
-  props.showSeparator ? 'mb-10 md:mb-12' : 'mb-6 md:mb-8',
+  props.showSeparator ? 'mb-10 @min-[44rem]/rc-block:mb-12' : 'mb-6 @min-[44rem]/rc-block:mb-8',
   props.align === 'start' ? 'text-left' : 'text-center',
 ]);
 </script>

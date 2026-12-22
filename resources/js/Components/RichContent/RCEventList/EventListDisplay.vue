@@ -71,9 +71,9 @@
       <li v-for="event in items" :key="event.id">
         <SmartLink
           :href="safeHref(event.href)"
-          class="group flex items-center gap-4 border-b border-border py-5 transition-colors hover:bg-background sm:gap-6"
+          class="group flex items-center gap-4 border-b border-border py-5 transition-colors hover:bg-background @xl/rc-block:gap-6"
         >
-          <div class="flex w-14 shrink-0 flex-col items-center justify-center border border-border bg-background py-2 text-foreground transition-colors group-hover:border-brand sm:w-16">
+          <div class="flex w-14 shrink-0 flex-col items-center justify-center border border-border bg-background py-2 text-foreground transition-colors group-hover:border-brand @xl/rc-block:w-16">
             <span class="text-2xl font-bold leading-none tabular-nums">{{ dayOfMonth(event.date) }}</span>
             <span class="mt-1 text-[0.625rem] font-bold uppercase tracking-wide text-muted-foreground">
               {{ formatMonthAbbr(event.date, { locale }) }}
@@ -84,7 +84,7 @@
             <h3 class="text-pretty font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
               {{ event.title }}
             </h3>
-            <div class="mt-1.5 flex flex-col gap-1 text-sm text-muted-foreground sm:flex-row sm:items-center sm:gap-4">
+            <div class="mt-1.5 flex flex-col gap-1 text-sm text-muted-foreground @xl/rc-block:flex-row @xl/rc-block:items-center @xl/rc-block:gap-4">
               <span class="flex items-center gap-1.5">
                 <IFluentCalendarLtr20Regular class="size-3.5 shrink-0" />
                 {{ dateSpan(event).primary }}
@@ -96,7 +96,7 @@
             </div>
           </div>
 
-          <IFluentArrowRight16Regular class="hidden size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-brand sm:block" />
+          <IFluentArrowRight16Regular class="hidden size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-brand @xl/rc-block:block" />
         </SmartLink>
       </li>
     </ul>

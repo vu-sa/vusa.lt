@@ -1,8 +1,8 @@
 <template>
   <!-- Single root: with 4 sibling v-if/else-if/else branches, RichContentParser's
        width/spacing :class had no single element to fall through to. -->
-  <section :class="bandClasses" aria-labelledby="news-section-heading">
-    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+  <section class="@container/rc-block" :class="bandClasses" aria-labelledby="news-section-heading">
+    <div class="mx-auto max-w-7xl px-5 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8">
       <!-- Section head: eyebrow + display heading on the left, the archive link on the right,
            closed by the hairline that every band on this surface is separated by. -->
       <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
@@ -15,7 +15,7 @@
             />
           </EyebrowLabel>
           <!-- eslint-disable-next-line vuejs-accessibility/heading-has-content -- RCInlineText renders the real text at runtime; eslint can't see through the child component. -->
-          <h2 id="news-section-heading" class="u-display mt-2 text-3xl text-foreground sm:text-4xl">
+          <h2 id="news-section-heading" class="u-display mt-2 text-3xl text-foreground @xl/rc-block:text-4xl">
             <RCInlineText
               as="span" :model-value="editable ? (element.json_content.title ?? '') : heading"
               :editable :placeholder="$t('Kas naujo bendruomenėje')"
@@ -33,7 +33,7 @@
         </SmartLink>
       </div>
 
-      <div v-if="loading" class="mt-8 grid gap-8 lg:grid-cols-2 lg:gap-10">
+      <div v-if="loading" class="mt-8 grid gap-8 @min-[52rem]/rc-block:grid-cols-2 @min-[52rem]/rc-block:gap-10">
         <div class="space-y-4">
           <Skeleton class="aspect-[16/9] w-full" />
           <Skeleton class="h-4 w-32" />
@@ -41,8 +41,8 @@
           <Skeleton class="h-20 w-full" />
         </div>
         <div class="flex flex-col">
-          <div v-for="i in 3" :key="i" class="flex gap-4 border-t border-border py-5 first:border-t-0 first:pt-0 sm:gap-5">
-            <Skeleton class="aspect-[16/9] w-32 shrink-0 sm:w-44" />
+          <div v-for="i in 3" :key="i" class="flex gap-4 border-t border-border py-5 first:border-t-0 first:pt-0 @xl/rc-block:gap-5">
+            <Skeleton class="aspect-[16/9] w-32 shrink-0 @xl/rc-block:w-44" />
             <div class="flex-1 space-y-2 py-1">
               <Skeleton class="h-3 w-20" />
               <Skeleton class="h-4 w-full" />
@@ -60,7 +60,7 @@
         {{ $t("Nėra naujienų") }}
       </p>
 
-      <div v-else class="mt-8 grid gap-8 lg:grid-cols-2 lg:gap-10">
+      <div v-else class="mt-8 grid gap-8 @min-[52rem]/rc-block:grid-cols-2 @min-[52rem]/rc-block:gap-10">
         <!-- Featured: the one article that gets a picture at full width. `NewsCard` owns this
              treatment — the article page's related grid and the archive render the same card at
              its smaller size, and keeping one component is what stops the three drifting apart. -->
@@ -74,17 +74,17 @@
             :key="item.id"
             :href="getNewsRoute(item)"
             prefetch
-            class="group flex gap-4 border-t border-border py-5 first:border-t-0 first:pt-0 sm:gap-5 lg:first:border-t lg:first:pt-5"
+            class="group flex gap-4 border-t border-border py-5 first:border-t-0 first:pt-0 @xl/rc-block:gap-5 @min-[52rem]/rc-block:first:border-t @min-[52rem]/rc-block:first:pt-5"
           >
             <MediaFrame
               :image="item.image_media"
               :src="item.image ?? undefined"
-              sizes="(min-width: 640px) 176px, 128px"
+              sizes="176px"
               :alt="item.title"
               ratio="16/9"
               :grayscale="false"
               hover-zoom
-              class="w-32 shrink-0 sm:w-44"
+              class="w-32 shrink-0 @xl/rc-block:w-44"
             >
               <template #fallback>
                 <IFluentImage24Regular class="size-6 text-muted-foreground/50" />

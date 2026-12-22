@@ -7,8 +7,8 @@
     title, a footer CTA row), so `band.classes` is bound directly rather than through that
     component.
   -->
-  <section :class="bandClasses">
-    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+  <section class="@container/rc-block" :class="bandClasses">
+    <div class="mx-auto max-w-7xl px-5 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8">
       <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div>
           <EyebrowLabel>
@@ -19,7 +19,7 @@
             />
           </EyebrowLabel>
           <!-- eslint-disable-next-line vuejs-accessibility/heading-has-content -- RCInlineText renders the real text at runtime; eslint can't see through the child component. -->
-          <h2 class="u-display mt-2 text-3xl text-foreground sm:text-4xl">
+          <h2 class="u-display mt-2 text-3xl text-foreground @xl/rc-block:text-4xl">
             <RCInlineText
               as="span" :model-value="editable ? (element?.json_content?.title ?? '') : heading"
               :editable :placeholder="$t('Artimiausi renginiai')"
@@ -40,8 +40,8 @@
       <CalendarSyncModal v-model:show-modal="showModal" @close="showModal = false" />
 
       <div v-if="loading" class="mt-4">
-        <div v-for="i in 4" :key="i" class="flex items-center gap-4 border-b border-border py-5 sm:gap-6">
-          <Skeleton class="h-14 w-14 shrink-0 sm:w-16" />
+        <div v-for="i in 4" :key="i" class="flex items-center gap-4 border-b border-border py-5 @xl/rc-block:gap-6">
+          <Skeleton class="h-14 w-14 shrink-0 @xl/rc-block:w-16" />
           <div class="flex-1 space-y-2">
             <Skeleton class="h-4 w-2/3" />
             <Skeleton class="h-3 w-1/3" />
@@ -73,13 +73,13 @@
         <li v-for="event in upcomingEvents" :key="event.id">
           <SmartLink
             :href="eventHref(event)"
-            class="group -mx-4 flex items-center gap-4 border-b border-border px-4 py-6 transition-colors hover:bg-background sm:gap-6"
+            class="group -mx-4 flex items-center gap-4 border-b border-border px-4 py-6 transition-colors hover:bg-background @xl/rc-block:gap-6"
           >
             <div
               :class="[
                 'flex w-14 shrink-0 flex-col items-center justify-center',
                 'border border-border bg-background py-2 text-foreground',
-                'transition-colors group-hover:border-brand sm:w-16',
+                'transition-colors group-hover:border-brand @xl/rc-block:w-16',
               ]"
             >
               <span class="text-2xl font-bold leading-none tabular-nums">{{ dayOfMonth(event.date) }}</span>
@@ -95,7 +95,7 @@
               <h3 class="mt-1 text-pretty font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
                 {{ event.title }}
               </h3>
-              <div class="mt-1.5 flex flex-col gap-1 text-sm text-muted-foreground sm:flex-row sm:items-center sm:gap-4">
+              <div class="mt-1.5 flex flex-col gap-1 text-sm text-muted-foreground @xl/rc-block:flex-row @xl/rc-block:items-center @xl/rc-block:gap-4">
                 <span class="flex items-center gap-1.5">
                   <IFluentCalendarLtr20Regular class="size-3.5 shrink-0" />
                   {{ eventDateLabel(event) }}
@@ -107,12 +107,12 @@
               </div>
             </div>
 
-            <IFluentArrowRight16Regular class="hidden size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-brand sm:block" />
+            <IFluentArrowRight16Regular class="hidden size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-brand @xl/rc-block:block" />
           </SmartLink>
         </li>
       </ul>
 
-      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <div class="mt-8 flex flex-col gap-3 @xl/rc-block:flex-row">
         <Button as="a" variant="brand" size="lg" :href="route('calendar.list', { lang: locale })">
           <IFluentCalendarLtr20Regular class="size-4" />
           {{ $t('Visi renginiai') }}

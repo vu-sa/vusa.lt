@@ -28,14 +28,14 @@
               'grid',
               dividers ? 'gap-px bg-border' : (processedOptions.gap || 'gap-4'),
               'grid-cols-12',
-              processedOptions.mobileStacking ? 'max-md:grid-cols-1' : '',
+              processedOptions.mobileStacking && (row.columns.length > 2 ? STACK_BELOW_CLASS.many : STACK_BELOW_CLASS.pair),
               VERTICAL_ALIGN_CLASS[processedOptions.verticalAlign ?? 'stretch'],
             ]">
               <div v-for="(column, colIndex) in row.columns" :key="colIndex" :class="[
                 column.width,
                 'relative',
                 processedOptions.equalHeight ? 'h-full' : '',
-                dividers && 'bg-background p-6 sm:p-8',
+                dividers && 'bg-background p-6 @xl/rc-block:p-8',
               ]">
                 <!-- Render content based on type -->
                 <div v-if="column.content.type === 'tiptap'" class="max-w-none tracking-normal">
@@ -208,6 +208,12 @@ const RCGridRowOptions = defineAsyncComponent(() => import('../RCContentGrid/RCG
 const Field = defineAsyncComponent(() => import('@/Components/ui/field').then(m => m.Field));
 const FieldLabel = defineAsyncComponent(() => import('@/Components/ui/field').then(m => m.FieldLabel));
 const Input = defineAsyncComponent(() => import('@/Components/ui/input').then(m => m.Input));
+
+// `*:col-span-full` cancels the authored spans, which would otherwise create implicit columns.
+const STACK_BELOW_CLASS = {
+  pair: '@max-xl/rc-block:grid-cols-1 @max-xl/rc-block:*:col-span-full',
+  many: '@max-[44rem]/rc-block:grid-cols-1 @max-[44rem]/rc-block:*:col-span-full',
+};
 
 // The user's specific complaint was a short text column stretching to the row's
 // height with its content pinned to the top — `grid` items default to `stretch` with

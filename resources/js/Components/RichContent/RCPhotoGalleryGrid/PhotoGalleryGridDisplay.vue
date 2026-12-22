@@ -12,12 +12,12 @@
         <div
           v-for="(column, columnIndex) in columns"
           :key="columnIndex"
-          :class="['max-md:contents md:space-y-4', columnIndex % 2 === 1 ? 'md:mt-8' : '']"
+          :class="['@max-[44rem]/rc-block:contents @min-[44rem]/rc-block:space-y-4', columnIndex % 2 === 1 ? '@min-[44rem]/rc-block:mt-8' : '']"
         >
           <div
             v-for="entry in column"
             :key="entry.index"
-            :class="['relative group cursor-pointer', isOddLast(entry.index) && 'max-md:col-span-2']"
+            :class="['relative group cursor-pointer', isOddLast(entry.index) && '@max-[44rem]/rc-block:col-span-2']"
             :style="{ order: entry.index }"
             role="button"
             tabindex="0"
@@ -207,16 +207,16 @@ const lightboxImages = computed(() =>
   })));
 
 // Grid/gap classes based on options — static maps so Tailwind's JIT can see every candidate
-// (a template-literal class like `md:grid-cols-${n}` is invisible to the scanner).
+// (a template-literal class like `grid-cols-${n}` is invisible to the scanner).
 const GRID_COLS_CLASS: Record<string, string> = {
   2: '',
-  3: 'md:grid-cols-3',
-  4: 'md:grid-cols-4',
+  3: '@min-[44rem]/rc-block:grid-cols-3',
+  4: '@min-[44rem]/rc-block:grid-cols-4',
 };
 const GAP_CLASS: Record<string, string> = {
-  small: 'gap-1 md:gap-2',
-  medium: 'gap-2 md:gap-4',
-  large: 'gap-4 md:gap-6',
+  small: 'gap-1 @min-[44rem]/rc-block:gap-2',
+  medium: 'gap-2 @min-[44rem]/rc-block:gap-4',
+  large: 'gap-4 @min-[44rem]/rc-block:gap-6',
 };
 
 const gridClass = computed(() => GRID_COLS_CLASS[element.options?.columns || '4'] ?? GRID_COLS_CLASS['4']);

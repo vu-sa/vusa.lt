@@ -3,11 +3,11 @@
 
   <!-- split (default): two-column text + image, the original hero layout. -->
   <section v-if="variant === 'split'" :id="anchorElementId"
-    :class="band?.classes">
+    class="@container/rc-block" :class="band?.classes">
     <div class="max-w-6xl mx-auto px-4 relative z-10">
-      <div class="grid 2xl:grid-cols-2 gap-6 sm:gap-8 md:gap-10 lg:gap-12 xl:gap-14 2xl:gap-16 items-center">
-        <div :class="['space-y-4 sm:space-y-5 md:space-y-6 2xl:space-y-8 2xl:pr-8', element.options?.textLeft ? 'order-first' : 'order-last 2xl:order-first']">
-          <div class="space-y-3 sm:space-y-4 md:space-y-5 2xl:space-y-6">
+      <div class="grid 2xl:@4xl/rc-block:grid-cols-2 gap-6 @xl/rc-block:gap-8 @min-[44rem]/rc-block:gap-10 @min-[52rem]/rc-block:gap-12 @7xl/rc-block:gap-14 2xl:@4xl/rc-block:gap-16 items-center">
+        <div :class="['space-y-4 @xl/rc-block:space-y-5 @min-[44rem]/rc-block:space-y-6 2xl:@4xl/rc-block:space-y-8 2xl:@4xl/rc-block:pr-8', element.options?.textLeft ? 'order-first' : 'order-last 2xl:@4xl/rc-block:order-first']">
+          <div class="space-y-3 @xl/rc-block:space-y-4 @min-[44rem]/rc-block:space-y-5 2xl:@4xl/rc-block:space-y-6">
             <slot name="eyebrow" :eyebrow="element.json_content.eyebrow">
               <EyebrowLabel v-if="element.json_content.eyebrow">
                 <span>{{ element.json_content.eyebrow }}</span>
@@ -32,7 +32,7 @@
           </slot>
         </div>
 
-        <div :class="['relative', element.options?.textLeft ? 'order-last' : 'order-first 2xl:order-last']">
+        <div :class="['relative', element.options?.textLeft ? 'order-last' : 'order-first 2xl:@4xl/rc-block:order-last']">
           <slot name="image">
             <ImageWithDecorations
               :src="element.json_content.imageSrc"
@@ -53,7 +53,7 @@
   </section>
 
   <!-- centered: no image, centred title/description/buttons — the CTA/slogan shape. -->
-  <section v-else-if="variant === 'centered'" :id="anchorElementId" :class="band?.classes ?? []">
+  <section v-else-if="variant === 'centered'" :id="anchorElementId" class="@container/rc-block" :class="band?.classes ?? []">
     <div class="max-w-3xl mx-auto px-4 relative z-10 text-center">
       <slot name="eyebrow" :eyebrow="element.json_content.eyebrow">
         <EyebrowLabel v-if="element.json_content.eyebrow">
@@ -81,8 +81,8 @@
   <!-- banner ("juosta"): compact full-width strip — a single row, title + one button.
        Swaps in the compact padding (py-8, not the standard py-16) — a single-row strip
        flattened to the same rhythm as every other band would look wrong. -->
-  <section v-else-if="variant === 'banner'" :id="anchorElementId" :class="bannerClasses">
-    <div class="max-w-6xl mx-auto px-4 relative z-10 flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
+  <section v-else-if="variant === 'banner'" :id="anchorElementId" class="@container/rc-block" :class="bannerClasses">
+    <div class="max-w-6xl mx-auto px-4 relative z-10 flex flex-col items-center gap-4 text-center @xl/rc-block:flex-row @xl/rc-block:justify-between @xl/rc-block:text-left">
       <slot name="title" :title="element.json_content.title">
         <div role="heading" aria-level="2" :class="[titleClass, titleAlignmentClass]">
           <!-- v-html: sanitized on write (ContentPart::sanitizeJsonContentHtml) -->
@@ -97,9 +97,9 @@
 
   <!-- panel: a ruled panel and a square thumbnail, kept short so page
        content below stays reachable without scrolling. -->
-  <section v-else :id="anchorElementId" class="relative scroll-mt-32">
-    <div class="relative border border-border bg-secondary/40 p-5 sm:p-6">
-      <div class="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+  <section v-else :id="anchorElementId" class="@container/rc-block relative scroll-mt-32">
+    <div class="relative border border-border bg-secondary/40 p-5 @xl/rc-block:p-6">
+      <div class="relative flex flex-col gap-5 @xl/rc-block:flex-row @xl/rc-block:items-center">
         <slot name="image">
           <MediaImage
             v-if="element.json_content.imageSrc"
@@ -107,7 +107,7 @@
             :alt="element.json_content.imageAlt"
             :style="element.json_content.objectPosition ? { objectPosition: element.json_content.objectPosition } : undefined"
             sizes="160px"
-            class="hidden aspect-square w-32 shrink-0 border border-border object-cover sm:block lg:w-40"
+            class="hidden aspect-square w-32 shrink-0 border border-border object-cover @xl/rc-block:block @min-[52rem]/rc-block:w-40"
             loading="lazy" />
         </slot>
 

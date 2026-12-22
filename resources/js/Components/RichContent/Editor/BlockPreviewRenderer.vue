@@ -37,8 +37,8 @@
 <script setup lang="ts">
 /**
  * Renders a content type's live *display* component from unsaved editor state — the one
- * implementation shared by every preview surface (ContentEditorFactory's per-block
- * preview, BlockPickerDialog's live pane, and — via `bandSlot`/`editable` — the
+ * implementation shared by every preview surface (RCSideBySideDialog's
+ * and BlockPickerDialog's live panes, and — via `bandSlot`/`editable` — the
  * full-screen editor's `RCFullscreenBlock`). Several things a naive `<component :is>`
  * gets wrong that this fixes:
  *

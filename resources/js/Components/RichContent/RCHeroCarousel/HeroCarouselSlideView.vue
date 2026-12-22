@@ -138,7 +138,7 @@
 
         <!-- Description -->
         <div v-if="hasDesc || editable" :class="['mt-3 max-w-xl', slideAlign === 'center' && 'mx-auto']">
-          <div v-if="!isDescriptionLive" class="rc-prose rc-prose-invert text-sm leading-relaxed text-white/85 sm:text-base">
+          <div v-if="!isDescriptionLive" class="rc-prose rc-prose-invert text-sm leading-relaxed text-white/85 @xl/rc-block:text-base">
             <button v-if="editable" type="button" class="block w-full cursor-text text-left text-inherit" data-rc-interactive @click="claimDescription">
               <RichContentTiptapHTML v-if="hasTiptapContent(slide.description)" :json_content="slide.description" />
               <!-- v-html: sanitized on write (ContentPart::sanitizeJsonContentHtml) -->
@@ -151,7 +151,7 @@
               <span v-else-if="hasHtmlContent(slide.description)" v-html="slide.description" />
             </template>
           </div>
-          <div v-else class="rc-prose rc-prose-invert text-sm leading-relaxed sm:text-base" data-rc-interactive @focusout="releaseDescription">
+          <div v-else class="rc-prose rc-prose-invert text-sm leading-relaxed @xl/rc-block:text-base" data-rc-interactive @focusout="releaseDescription">
             <TiptapEditor
               :model-value="slide.description"
               preset="marks"
@@ -285,10 +285,10 @@ const hasTitle = computed(() => hasHtmlText(props.slide.title));
 const titleClass = computed(() => {
   const { length } = stripHtmlTags(props.slide.title ?? '').trim();
   const size = length > 60
-    ? 'text-[1.75rem] sm:text-4xl lg:text-5xl'
+    ? 'text-[1.75rem] @xl/rc-block:text-4xl @min-[52rem]/rc-block:text-5xl'
     : length > 35
-      ? 'text-3xl sm:text-5xl lg:text-[3.5rem]'
-      : 'text-3xl sm:text-5xl lg:text-6xl';
+      ? 'text-3xl @xl/rc-block:text-5xl @min-[52rem]/rc-block:text-[3.5rem]'
+      : 'text-3xl @xl/rc-block:text-5xl @min-[52rem]/rc-block:text-6xl';
   return ['rc-hero-title u-display mt-4 text-pretty text-white', size];
 });
 const hasDesc = computed(() => hasTiptapContent(props.slide.description) || hasHtmlContent(props.slide.description));
@@ -297,8 +297,8 @@ const isTitleLive = computed(() => !!props.editable && !!hotspots?.isTextFieldLi
 const isDescriptionLive = computed(() => !!props.editable && !!hotspots?.isTextFieldLive(descriptionHotspotId.value));
 
 function slideContainerClass(align: 'start' | 'center'): string {
-  const base = 'relative z-10 mx-auto flex min-h-[inherit] max-w-7xl flex-col px-5 pt-24 sm:px-6 lg:px-8';
-  const bottomPadding = props.height === 'sm' ? 'pb-16 sm:pb-20' : 'pb-20 sm:pb-24';
+  const base = 'relative z-10 mx-auto flex min-h-[inherit] max-w-7xl flex-col px-5 pt-24 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8';
+  const bottomPadding = props.height === 'sm' ? 'pb-16 @xl/rc-block:pb-20' : 'pb-20 @xl/rc-block:pb-24';
   const map = {
     start: `justify-end items-start ${bottomPadding} text-left`,
     center: 'items-center justify-center pb-16 text-center',
@@ -308,7 +308,7 @@ function slideContainerClass(align: 'start' | 'center'): string {
 
 function slideCopyClass(align: 'start' | 'center'): string {
   const map = {
-    start: 'border-l-2 border-brand-fill pl-5 sm:pl-7',
+    start: 'border-l-2 border-brand-fill pl-5 @xl/rc-block:pl-7',
     center: 'mx-auto',
   } as const;
   return ['max-w-2xl', map[align]].join(' ');

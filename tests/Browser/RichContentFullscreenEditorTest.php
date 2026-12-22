@@ -260,6 +260,33 @@ it('edits paired languages independently in the comparison workspace', function 
     $page->assertNoJavaScriptErrors();
 });
 
+it('keeps a full-width band inside its own translation pane', function (): void {
+    $this->page->content->parts()->delete();
+    $this->page->content->parts()->create([
+        'type' => 'number-stat-section', 'order' => 0,
+        'json_content' => [['endNumber' => 100, 'label' => 'atstovų']], 'options' => ['title' => 'Skaičiai'],
+    ]);
+    $other = Page::factory()->for($this->page->tenant)->create(['lang' => 'en', 'is_active' => false]);
+    PairTranslatedRecord::execute($this->page, $other->id);
+    $page = loginAsAdmin($this->admin, "/mano/pages/{$this->page->id}/edit", 1440, 900);
+    waitForInertiaRender($page, 'button:has-text("Palyginti ir redaguoti")');
+    $page->click('button:has-text("Palyginti ir redaguoti")');
+    waitForInertiaRender($page, '[data-testid=translation-pane-lt] .rc-viewport');
+
+    foreach ([1180, 1440] as $width) {
+        $page->resize($width, 900);
+        expect($page->script(<<<'JS'
+        (() => {
+          const pane = document.querySelector('[data-testid=translation-pane-lt]').getBoundingClientRect();
+          return [...document.querySelectorAll('[data-testid=translation-pane-lt] .rc-viewport')].every((band) => {
+            const box = band.getBoundingClientRect();
+            return box.left >= pane.left - 1 && box.right <= pane.right + 1;
+          });
+        })()
+        JS))->toBeTrue();
+    }
+});
+
 it('creates an unpublished language copy from current edits without losing the source changes', function (): void {
     $page = loginAsAdmin($this->admin, "/mano/pages/{$this->page->id}/edit");
     waitForInertiaRender($page, 'button:has-text("Sukurti versiją kita kalba")');

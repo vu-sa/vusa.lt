@@ -159,11 +159,49 @@
   align-self: start;
 }
 
-/* Lets a rich-content band escape a canvas narrower than the viewport (e.g. inside
-   `.rc-shell` next to the ToC) and run edge to edge. `calc(50% - 50vw)` re-centres on the
-   viewport; the half-scrollbar overhang is absorbed by PublicLayout's `overflow-x: clip`. */
+/* Registered so `100cqw` resolves on the host's canvas, not against a container inside a block. */
+@property --rc-bleed {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+:root {
+  --rc-bleed: 100vw;
+}
+
+/* Editor and preview panes: "edge to edge" means the pane, not the window. */
+.rc-host {
+  container-type: inline-size;
+}
+
+.rc-host>.rc-canvas {
+  --rc-bleed: 100cqw;
+}
+
+/* Lets a band escape a canvas narrower than the viewport and run edge to edge. The
+   half-scrollbar overhang is absorbed by PublicLayout's `overflow-x: clip`. */
 .rc-viewport {
-  width: 100vw;
-  max-width: 100vw;
-  margin-inline: calc(50% - 50vw);
+  width: var(--rc-bleed);
+  max-width: var(--rc-bleed);
+  margin-inline: calc(50% - var(--rc-bleed) / 2);
+}
+
+/* Beside a ToC the canvas sits 11rem left of the window's centre (half of aside + gap + end
+   padding). The ground still spans the window; the padding keeps content off the ToC. */
+@media (width >=1024px) {
+  .rc-shell:has(>.rc-aside) .rc-viewport {
+    --rc-frame: max(0px, (100vw - 80rem) / 2);
+
+    margin-inline: calc(50% - 50vw + 11rem);
+    padding-inline: var(--rc-frame) calc(var(--rc-frame) + 22rem);
+  }
+
+  /* A photo band would run under the ToC and hide it, so this one keeps to the canvas. */
+  .rc-shell:has(>.rc-aside) .rc-viewport[data-slot='hero-carousel'] {
+    width: auto;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
 }
