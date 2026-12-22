@@ -107,12 +107,14 @@ test('the chosen board institution type is saved and cannot be deleted', functio
     $this->assertNotSoftDeleted($type);
 });
 
-test('curators and mentors need different types', function (): void {
+test('a submitted legacy mentor setting is ignored', function (): void {
     $type = DutyType::factory()->create();
 
     asUser($this->admin)
         ->post(route('settings.purposes.update'), purposesPayload([], ['curator' => $type->id, 'mentor' => $type->id]))
-        ->assertSessionHasErrors('duty_types.mentor');
+        ->assertSessionHasNoErrors();
+
+    expect(app(DutyTypeSettings::class)->curator_type_id)->toBe($type->id);
 });
 
 test('viewing settings is its own permission: the pages open without the save controls and nothing can be written', function (): void {

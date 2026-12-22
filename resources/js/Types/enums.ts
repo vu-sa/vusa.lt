@@ -408,10 +408,13 @@ export enum SupportRequestVisibility {
     Roles = 'roles',
     Public = 'public',
 }
+export enum StudyLanguage {
+    Lithuanian = 'lt',
+    English = 'en',
+}
 export enum SystemDutyType {
     Coordinator = 'coordinator',
     Curator = 'curator',
-    Mentor = 'mentor',
 }
 export enum SystemMaintenanceAction {
     RefreshPublicContent = 'refresh-public-content',

@@ -1,7 +1,7 @@
 <template>
   <article
     data-slot="public-contact-card"
-    class="group relative flex flex-col bg-white/40 p-5 sm:p-6 transition-colors hover:bg-black/[0.03] dark:bg-black/40 dark:hover:bg-black/55"
+    class="group relative flex min-w-0 flex-col bg-white/40 p-5 sm:p-6 transition-colors hover:bg-black/[0.03] dark:bg-black/40 dark:hover:bg-black/55"
   >
     <!-- Photo section (no avatars, no initials overlay) -->
     <div v-if="photo.url" class="relative aspect-[4/3] w-full overflow-hidden bg-secondary">
@@ -41,6 +41,14 @@
               </span>
               <span v-if="showAdditionalInfo(duty)" class="text-muted-foreground/70">
                 {{ showAdditionalInfo(duty) }}
+              </span>
+              <span
+                v-if="duty.languages?.includes('en')"
+                data-testid="contact-duty-languages"
+                class="ml-1 inline-block border border-border px-1 text-[0.6875rem] font-bold uppercase leading-4 text-foreground"
+              >
+                <span aria-hidden="true">{{ duty.languages.join(' / ') }}</span>
+                <span class="sr-only">{{ $t('Kuravimo kalba') }}: {{ studyLanguagesLabel(duty.languages) }}</span>
               </span>
             </span>
             <InfoPopover v-if="hasDutyDescription(duty)" compact style="max-width: 400px" trigger="hover" color="gray">
@@ -130,11 +138,13 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
+import type { ContactDuty } from '@/Types/contacts';
 import type { ImageData } from '@/Types/media';
 import MediaImage from '@/Components/Brand/MediaImage.vue';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { changeDutyNameEndings, type DutyPronouns } from '@/Utils/String';
+import { studyLanguagesLabel } from '@/Utils/studyLanguages';
 import { stripHtml } from '@/Utils/html';
 import { safeHref } from '@/Utils/safeHref';
 
@@ -146,8 +156,8 @@ import IFluentPhone20Regular from '~icons/fluent/phone-20-regular';
 
 const props = defineProps<{
   contact: App.Entities.User & { duty_pronouns?: DutyPronouns; profile_photo_media?: ImageData | null };
-  /** `contact_tenant` names the padalinys a member represents, set for tenant-ordered duties. */
-  duties: Array<App.Entities.Duty & { contact_tenant?: string | null }>;
+  /** `contact_tenant` is set for tenant-ordered duties, `languages` for curators only. */
+  duties: ContactDuty[];
 }>();
 
 const actionButtonClass = [
@@ -162,13 +172,13 @@ const dutyHolder = computed(() => ({
 
 // Pivot-level description takes precedence over the duty-level one, matching the
 // data model where a duty assigned to a specific user can override the generic text.
-const dutyDescription = (duty: App.Entities.Duty) => {
+const dutyDescription = (duty: ContactDuty) => {
   return duty.pivot?.description ?? duty.description;
 };
 
 // The popover should only appear when there is visible text content. Empty HTML
 // wrappers such as "<p></p>" or "<p><br></p>" must not trigger it.
-const hasDutyDescription = (duty: App.Entities.Duty): boolean => {
+const hasDutyDescription = (duty: ContactDuty): boolean => {
   const desc = dutyDescription(duty);
   if (!desc) {
     return false;
@@ -177,7 +187,7 @@ const hasDutyDescription = (duty: App.Entities.Duty): boolean => {
   return stripHtml(desc).trim().length > 0;
 };
 
-const inflectedDutyName = (duty: App.Entities.Duty & { pivot?: { use_original_duty_name?: boolean | null } }) =>
+const inflectedDutyName = (duty: ContactDuty) =>
   changeDutyNameEndings(dutyHolder.value, duty.name, usePage().props.app.locale, dutyHolder.value.pronouns, duty.pivot?.use_original_duty_name);
 
 // Some users have multiple duties, so we need to show all of their emails AND duty name
@@ -186,7 +196,7 @@ const shownContactEmail = computed(() => {
   return props.duties.reduce<{ name: string; email: string }[]>((acc, duty) => {
     acc.push({
       name: inflectedDutyName(duty),
-      email: duty.pivot?.additional_email ?? duty.email ?? props.contact.email,
+      email: duty.pivot?.additional_email ?? duty.email ?? props.contact.email ?? '',
     });
     return acc;
   }, []);
@@ -197,7 +207,7 @@ const primaryEmail = computed(() => shownContactEmail.value[0] ?? null);
 
 // The note qualifies the programme rather than replacing it — several curators share one
 // programme and are told apart only by their group.
-const showAdditionalInfo = (duty: App.Entities.Duty) => {
+const showAdditionalInfo = (duty: ContactDuty) => {
   const parts = [duty.pivot?.study_program?.name, duty.pivot?.study_program_note].filter(Boolean);
 
   return parts.length > 0 ? `(${parts.join(', ')})` : null;

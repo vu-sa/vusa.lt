@@ -438,7 +438,7 @@ class DutyController extends AdminController
             // Step 3 searches users through api.v1.admin.users.search rather than
             // receiving them as a prop — this used to ship every user in the system,
             // name and email, to any admin who reached that step.
-            'studyPrograms' => Inertia::optional(fn () => StudyProgram::select('id', 'name', 'degree', 'tenant_id')->get()),
+            'studyPrograms' => Inertia::optional(fn () => StudyProgram::select('id', 'name', 'degree', 'tenant_id', 'languages')->get()),
             // Step 2: Duty creation (only needed if user wants to create a new duty)
             'dutyTypes' => Inertia::optional(fn () => GetAttachableTypesForDuty::execute()->values()),
         ]);
@@ -479,6 +479,7 @@ class DutyController extends AdminController
                         'start_date' => $change['start_date'] ?? null,
                         'end_date' => $change['end_date'] ?? null,
                         'study_program_id' => $change['study_program_id'] ?? null,
+                        'languages' => data_get($change, 'languages'),
                     ];
 
                     if (str_starts_with($userId, 'new-')) {

@@ -56,7 +56,7 @@ class DutiableController extends AdminController
 
             $dutiable = $assignments->startTerm($duty, $userId, $tenantId, [
                 ...$data->only([
-                    'start_date', 'end_date', 'study_program_id', 'study_program_note',
+                    'start_date', 'end_date', 'study_program_id', 'study_program_note', 'languages',
                     'additional_email', 'description',
                 ]),
                 'use_original_duty_name' => $data['use_original_duty_name'] ?? false,

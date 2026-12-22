@@ -169,7 +169,7 @@ class ApplyExOfficioReview
         $source->fill($item['after']);
         $suppressed = [];
         $details = $row->only([
-            'duty_id', 'dutiable_id', 'dutiable_type', 'tenant_id', 'study_program_id',
+            'duty_id', 'dutiable_id', 'dutiable_type', 'tenant_id', 'study_program_id', 'languages',
             'additional_email', 'use_original_duty_name',
         ]);
         foreach (['description', 'study_program_note'] as $field) {

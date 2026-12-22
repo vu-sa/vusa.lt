@@ -17,8 +17,6 @@ class DutyTypeSettings extends Settings
 
     public ?int $curator_type_id = null;
 
-    public ?int $mentor_type_id = null;
-
     /** Institutions of this type or its subtypes get the Valdyba tab on their padalinys's contact page. */
     public ?int $board_institution_type_id = null;
 

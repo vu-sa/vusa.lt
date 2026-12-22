@@ -115,6 +115,7 @@ return [
             'title' => 'Extra details',
             'email' => 'Email',
             'study_program' => 'Study programme',
+            'languages' => 'Mentoring language',
             'study_program_note' => 'Group or note',
             'description' => 'Description',
             'photo' => 'Photo',

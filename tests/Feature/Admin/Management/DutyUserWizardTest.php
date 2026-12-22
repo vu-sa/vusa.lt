@@ -69,7 +69,7 @@ describe('wizard page access', function (): void {
     });
 
     test('wizard loads study programs and attachable duty types on request', function (): void {
-        $program = StudyProgram::factory()->for($this->tenant)->create();
+        $program = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['en']]);
         $type = DutyType::factory()->create();
         $this->dutyManager->givePermissionTo('roles.update.*');
 
@@ -79,7 +79,7 @@ describe('wizard page access', function (): void {
             ->missing('studyPrograms')
             ->missing('dutyTypes')
             ->reloadOnly(['studyPrograms', 'dutyTypes'], fn (Assert $partial) => $partial
-                ->where('studyPrograms', fn ($rows) => collect($rows)->pluck('id')->contains($program->id))
+                ->where('studyPrograms', fn ($rows) => collect($rows)->firstWhere('id', $program->id)['languages'] === ['en'])
                 ->where('dutyTypes', fn ($rows) => collect($rows)->pluck('id')->contains($type->id))
                 ->missing('users')));
     });
@@ -504,4 +504,36 @@ describe('security validations', function (): void {
             ->assertSessionHasErrors('user_changes.0.user_id');
     });
 
+});
+
+test('batch assignments keep language overrides per person', function (): void {
+    $program = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['lt']]);
+    $users = User::factory()->count(2)->create();
+
+    $changes = $users->map(fn (User $user): array => [
+        'user_id' => $user->id,
+        'action' => 'add',
+        'study_program_id' => $program->id,
+        'languages' => ['en'],
+    ])->all();
+
+    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), ['user_changes' => $changes])
+        ->assertSessionHasNoErrors();
+
+    $pivots = $this->duty->users()->get()->pluck('pivot');
+    expect($pivots)->toHaveCount(2)
+        ->and($pivots->map(fn ($term) => $term->toArray()['languages'])->all())->toBe([['en'], ['en']]);
+
+    $changes[0]['languages'] = ['en', 'en'];
+    $this->post(route('duties.batchUpdateUsers', $this->duty), ['user_changes' => $changes])
+        ->assertSessionHasErrors('user_changes.0.languages');
+
+    $changes[0]['languages'] = [];
+    $this->post(route('duties.batchUpdateUsers', $this->duty), ['user_changes' => $changes])
+        ->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('dutiables', [
+        'duty_id' => $this->duty->id,
+        'dutiable_id' => $users[0]->id,
+        'languages' => null,
+    ]);
 });

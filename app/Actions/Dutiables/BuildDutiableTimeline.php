@@ -283,6 +283,7 @@ class BuildDutiableTimeline
         $extras = array_filter([
             'email' => $editable || $running ? $row->additional_email : null,
             'study_program' => $row->study_program?->name,
+            'languages' => $row->languages?->values()->all(),
             'study_program_note' => $editable ? $row->study_program_note : null,
             'photo' => $row->additional_photo,
             'description' => $editable && filled($row->description) ? strip_tags((string) $row->description) : null,

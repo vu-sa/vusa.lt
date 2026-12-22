@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\StudyLanguage;
 use App\Http\Requests\Concerns\HasImageValidation;
 use App\Http\Requests\Concerns\ValidatesQuotaTenant;
 use App\Models\Duty;
@@ -14,6 +15,7 @@ use App\Services\Duties\DutyAssignmentService;
 use Carbon\Carbon;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreDutiableRequest extends FormRequest
@@ -83,6 +85,8 @@ class StoreDutiableRequest extends FormRequest
             'new_user.phone' => ['nullable', 'string', 'max:50'],
             'start_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'languages' => ['nullable', 'array', 'list'],
+            'languages.*' => ['required', 'distinct', Rule::enum(StudyLanguage::class)],
             'study_program_id' => ['nullable', 'ulid', SoftDeleteRules::existsLive('study_programs')],
             'study_program_note' => ['nullable', 'array'],
             'study_program_note.lt' => ['nullable', 'string', 'max:100'],

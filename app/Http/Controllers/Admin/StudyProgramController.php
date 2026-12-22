@@ -126,13 +126,25 @@ class StudyProgramController extends AdminController
         $sourceIds = $request->validated()['source_study_program_ids'];
 
         DB::transaction(function () use ($targetId, $sourceIds): void {
-            $targetStudyProgram = StudyProgram::findOrFail($targetId);
-            $sourceStudyPrograms = StudyProgram::whereIn('id', $sourceIds)->get();
+            $programmes = StudyProgram::whereKey([$targetId, ...$sourceIds])->orderBy('id')->lockForUpdate()->get();
+            abort_unless($programmes->count() === count($sourceIds) + 1, 404);
+
+            $targetStudyProgram = $programmes->find($targetId);
+            $sourceStudyPrograms = $programmes->except($targetId);
+            $targetLanguages = (new Dutiable)->setRelation('study_program', $targetStudyProgram)->effectiveLanguages();
 
             foreach ($sourceStudyPrograms as $sourceStudyProgram) {
-                // Transfer all dutiables from source to target
-                Dutiable::where('study_program_id', $sourceStudyProgram->id)
-                    ->update(['study_program_id' => $targetId]);
+                $terms = DB::table('dutiables')->where('study_program_id', $sourceStudyProgram->id);
+                $sourceLanguages = (new Dutiable)->setRelation('study_program', $sourceStudyProgram)->effectiveLanguages();
+
+                if ($sourceLanguages !== $targetLanguages) {
+                    (clone $terms)->whereNull('languages')->update([
+                        'languages' => json_encode($sourceLanguages, JSON_THROW_ON_ERROR),
+                        'updated_at' => DB::raw('updated_at'),
+                    ]);
+                }
+
+                $terms->update(['study_program_id' => $targetId, 'updated_at' => DB::raw('updated_at')]);
 
                 // Delete the source study program
                 $sourceStudyProgram->delete();

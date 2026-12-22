@@ -126,6 +126,29 @@
             {{ $t('Valdybos puslapis') }}
             <IFluentArrowRight16Regular class="size-4" />
           </SmartLink>
+          <div
+            v-if="showLanguageFilter"
+            role="group"
+            :aria-label="$t('Kuravimo kalba')"
+            data-testid="contact-language-filter"
+            class="flex flex-wrap gap-x-5"
+          >
+            <button
+              v-for="option in languageOptions"
+              :key="option.value"
+              type="button"
+              :aria-pressed="contactLanguage === option.value"
+              :class="[
+                'inline-flex min-h-11 items-center border-b-2 text-sm font-bold transition-colors',
+                contactLanguage === option.value
+                  ? 'border-brand text-foreground'
+                  : 'border-transparent text-muted-foreground hover:text-foreground',
+              ]"
+              @click="contactLanguage = option.value"
+            >
+              {{ option.label }}
+            </button>
+          </div>
         </div>
 
         <!-- Empty state -->
@@ -136,10 +159,10 @@
 
         <div v-else :class="contactGridClass">
           <ContactCard
-            v-for="contact in contacts"
+            v-for="contact in shownContacts"
             :key="contact.id"
             :contact
-            :duties="contact.duties || []"
+            :duties="(contact.duties ?? []) as ContactDuty[]"
           />
         </div>
       </div>
@@ -273,9 +296,11 @@ import MeetingCard from '@/Components/Public/MeetingCard.vue';
 import PublicVotingExplainerModal from '@/Components/Public/PublicVotingExplainerModal.vue';
 import MeetingTimelineItem from '@/Components/Public/MeetingTimelineItem.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
+import { useContactLanguageFilter, type ContactLanguage } from '@/Components/Public/Institutions/useContactLanguageFilter';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import { RuledGrid, type RuledGridColumns } from '@/Components/Brand';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
+import type { ContactDuty } from '@/Types/contacts';
 import { safeHref } from '@/Utils/safeHref';
 
 import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
@@ -323,7 +348,7 @@ interface DutyTypeTab {
 const $page = usePage();
 
 const props = defineProps<{
-  contacts: Array<App.Entities.User & { duties?: Array<App.Entities.Duty & { contact_tenant?: string | null }> }>;
+  contacts: Array<App.Entities.User & { duties?: Array<ContactDuty> }>;
   institution: App.Entities.Institution;
   currentYearMeetings?: AcademicYearGroup;
   previousYearsMeetings?: Array<AcademicYearGroup>;
@@ -334,6 +359,17 @@ const props = defineProps<{
   /** The board whose people are listed, on the Valdyba tab only. */
   board?: { name: string; url: string } | null;
 }>();
+
+const { visible: showLanguageFilter, language: contactLanguage, filtered: shownContacts } = useContactLanguageFilter(
+  () => props.contacts,
+  { enabled: () => props.activeDutyTypeTab === 'kuratoriai', locale: () => $page.props.app.locale },
+);
+
+const languageOptions = computed<Array<{ value: ContactLanguage; label: string }>>(() => [
+  { value: 'all', label: $t('Visi') },
+  { value: 'lt', label: $t('Lietuvių kalba') },
+  { value: 'en', label: $t('Anglų kalba') },
+]);
 
 // Set breadcrumbs
 usePageBreadcrumbs(() => {

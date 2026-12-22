@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\GenerateInstitutionAlias;
 use App\Enums\SystemDutyType;
+use App\Http\Middleware\SetLocale;
 use App\Services\PublicUrlService;
 use App\Support\CanonicalRedirect;
 use App\Support\LocalizedRouteSlugs;
@@ -142,6 +143,18 @@ Route::group(['prefix' => '{lang?}', 'where' => ['lang' => 'lt|en'], 'middleware
             ->whereIn('studentRepsString', LocalizedRouteSlugs::accepted('studentRepsString'));
         Route::get('{contactsString}/'.GenerateInstitutionAlias::BOARD_SEGMENT, [Public\ContactController::class, 'boardContacts'])->name('contacts.board')
             ->whereIn('contactsString', LocalizedRouteSlugs::accepted('contactsString'));
+        Route::get('{contactsString}/mentors', function (Request $request) {
+            $url = LocalizedRouteSlugs::route('contacts.dutyType', [
+                'subdomain' => $request->route('subdomain'),
+                'type' => SystemDutyType::Curator->publicSegment(),
+            ], $request->route('lang') ?? config('app.locale'));
+
+            $query = (string) $request->server('QUERY_STRING');
+
+            return CanonicalRedirect::respond($request, $query === '' ? $url : $url.'?'.$query);
+        })->whereIn('contactsString', LocalizedRouteSlugs::accepted('contactsString'))
+            ->withoutMiddleware(SetLocale::class);
+
         Route::get('{contactsString}/{type}', [Public\ContactController::class, 'institutionDutyTypeContacts'])
             ->whereIn('contactsString', LocalizedRouteSlugs::accepted('contactsString'))
             ->whereIn('type', SystemDutyType::publicSegments())->name('contacts.dutyType');

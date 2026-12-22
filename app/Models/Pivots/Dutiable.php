@@ -4,7 +4,9 @@ namespace App\Models\Pivots;
 
 use App\Actions\Dutiables\ReconcileExOfficioSeats;
 use App\Actions\Responsibilities\AuthorizeDutyAssignment;
+use App\Casts\StudyLanguages;
 use App\Contracts\ImageMediaOwner;
+use App\Enums\StudyLanguage;
 use App\Events\DutiableChanged;
 use App\Models\Duty;
 use App\Models\StudyProgram;
@@ -37,6 +39,7 @@ use Staudenmeir\EloquentHasManyDeep\HasManyDeep;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
 /**
+ * @property \Illuminate\Support\Collection<int, StudyLanguage>|null $languages
  * @property string $id
  * @property string|null $via_dutiable_id
  * @property string $duty_id
@@ -97,6 +100,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
     'end_date',
     'study_program_id',
     'study_program_note',
+    'languages',
     'additional_email',
     'additional_photo',
     'additional_photo_focal_point',
@@ -162,6 +166,7 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
     protected function casts(): array
     {
         return [
+            'languages' => StudyLanguages::class,
             'start_date' => 'date:Y-m-d',
             'end_date' => 'date:Y-m-d',
             'use_original_duty_name' => 'boolean',
@@ -272,6 +277,14 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
     public function study_program(): BelongsTo
     {
         return $this->belongsTo(StudyProgram::class);
+    }
+
+    /** @return list<string> */
+    public function effectiveLanguages(): array
+    {
+        return ($this->languages ?? $this->study_program?->languages)
+            ?->map(fn (StudyLanguage $language): string => $language->value)->values()->all()
+            ?? [StudyLanguage::Lithuanian->value];
     }
 
     /**

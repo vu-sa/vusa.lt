@@ -22,6 +22,7 @@ use App\Services\SystemDutyTypes;
 use App\Settings\AtstovavimasSettings;
 use App\Settings\DutyTypeSettings;
 use App\Settings\FormSettings;
+use App\Support\LocalizedRouteSlugs;
 use App\Support\MeetingTitle;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -120,11 +121,10 @@ class ContactController extends PublicController
 
         $this->getTenantLinks();
 
-        Inertia::share('otherLangURL', route('contacts.dutyType', [
+        Inertia::share('otherLangURL', LocalizedRouteSlugs::route('contacts.dutyType', [
             'subdomain' => $this->subdomain,
-            'lang' => $this->getOtherLang(),
-            'type' => $part->forLocale($this->getOtherLang())->publicSegment(),
-        ]));
+            'type' => $part->publicSegment(),
+        ], $this->getOtherLang()));
 
         $types = $dutyType->getDescendantsAndSelf();
 
@@ -229,60 +229,6 @@ class ContactController extends PublicController
         $meetings = $this->getAllMeetingsForInstitution($institution);
         $groupedMeetings = $this->groupMeetingsByAcademicYear($meetings);
 
-        // Compute duty type tabs for padalinys main institution
-        $dutyTypeTabs = [];
-        $isPadalinys = $institution->tenant?->type === TenantType::Padalinys;
-
-        if ($isPadalinys) {
-            $systemTypes = app(SystemDutyTypes::class);
-            $parts = collect([SystemDutyType::Coordinator, SystemDutyType::Curator->forLocale(app()->getLocale())])
-                ->filter(fn (SystemDutyType $part): bool => DutyType::query()->whereIn('id', $systemTypes->idsWithDescendants($part))
-                    ->whereHas('duties', fn ($q) => $q->where('institution_id', $institution->id))
-                    ->exists())
-                ->values();
-
-            // Only the padalinys's own page: its SPKs and other bodies share the tenant.
-            $hasBoardTab = $institution->alias === $institution->tenant->alias
-                && ($board ?? app(DutyTypeSettings::class)->boardFor($institution->tenant)) !== null;
-
-            if ($parts->isNotEmpty() || $hasBoardTab) {
-                $dutyTypeTabs = [
-                    [
-                        'label' => __('Visi'),
-                        'slug' => 'all',
-                        'href' => route('contacts.alias', [
-                            'subdomain' => $this->subdomain,
-                            'lang' => app()->getLocale(),
-                            'institution' => $institution->alias,
-                        ]),
-                    ],
-                ];
-
-                foreach ($parts as $part) {
-                    $dutyTypeTabs[] = [
-                        'label' => $part === SystemDutyType::Coordinator ? __('Koordinatoriai') : __('Kuratoriai'),
-                        'slug' => $part->publicSegment(),
-                        'href' => route('contacts.dutyType', [
-                            'subdomain' => $this->subdomain,
-                            'lang' => app()->getLocale(),
-                            'type' => $part->publicSegment(),
-                        ]),
-                    ];
-                }
-
-                if ($hasBoardTab) {
-                    $dutyTypeTabs[] = [
-                        'label' => __('Valdyba'),
-                        'slug' => GenerateInstitutionAlias::BOARD_SEGMENT,
-                        'href' => route('contacts.board', [
-                            'subdomain' => $this->subdomain,
-                            'lang' => app()->getLocale(),
-                        ]),
-                    ];
-                }
-            }
-        }
-
         // PKP tenants have no site of their own; their institutions live on www.
         $siteTenant = $institution->tenant?->type === TenantType::Pkp ? Tenant::main() : $institution->tenant;
 
@@ -308,7 +254,7 @@ class ContactController extends PublicController
             'previousYearsMeetings' => $groupedMeetings['previous'] ?? [],
             'hasMeetings' => ! empty($groupedMeetings),
             'studentRepFormInfo' => $this->getStudentRepFormInfo($institution),
-            'dutyTypeTabs' => $dutyTypeTabs,
+            'dutyTypeTabs' => $this->contactTabs($institution),
             'activeDutyTypeTab' => $activeDutyTypeTab,
             'contacts' => $contacts,
             'board' => $board === null ? null : [
@@ -319,6 +265,50 @@ class ContactController extends PublicController
         ];
 
         return Inertia::render('Public/Contacts/ShowInstitution', $data);
+    }
+
+    /**
+     * Visi plus the parts this padalinys institution has; empty when there is nothing to switch between.
+     *
+     * @return list<array{label: string, slug: string, href: string}>
+     */
+    private function contactTabs(Institution $institution): array
+    {
+        if ($institution->tenant?->type !== TenantType::Padalinys) {
+            return [];
+        }
+
+        $url = fn (string $name, array $parameters = []): string => route($name, [
+            'subdomain' => $this->subdomain,
+            'lang' => app()->getLocale(),
+            ...$parameters,
+        ]);
+        $systemTypes = app(SystemDutyTypes::class);
+        $tabs = [];
+
+        foreach ([SystemDutyType::Coordinator, SystemDutyType::Curator] as $part) {
+            $hasDuties = DutyType::query()->whereIn('id', $systemTypes->idsWithDescendants($part))
+                ->whereHas('duties', fn ($query) => $query->where('institution_id', $institution->id))
+                ->exists();
+
+            if ($hasDuties) {
+                $tabs[] = [
+                    'label' => $part === SystemDutyType::Coordinator ? __('Koordinatoriai') : __('Kuratoriai'),
+                    'slug' => $part->publicSegment(),
+                    'href' => $url('contacts.dutyType', ['type' => $part->publicSegment()]),
+                ];
+            }
+        }
+
+        // Only the padalinys's own page: its SPKs and other bodies share the tenant.
+        if ($institution->alias === $institution->tenant->alias && app(DutyTypeSettings::class)->boardFor($institution->tenant) !== null) {
+            $tabs[] = ['label' => __('Valdyba'), 'slug' => GenerateInstitutionAlias::BOARD_SEGMENT, 'href' => $url('contacts.board')];
+        }
+
+        return $tabs === [] ? [] : [
+            ['label' => __('Visi'), 'slug' => 'all', 'href' => $url('contacts.alias', ['institution' => $institution->alias])],
+            ...$tabs,
+        ];
     }
 
     /**

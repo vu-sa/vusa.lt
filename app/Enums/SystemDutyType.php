@@ -10,7 +10,6 @@ enum SystemDutyType: string
 {
     case Coordinator = 'coordinator';
     case Curator = 'curator';
-    case Mentor = 'mentor';
 
     /** The `/kontaktai/{segment}` path, kept stable whatever type is configured. */
     public function publicSegment(): string
@@ -18,7 +17,6 @@ enum SystemDutyType: string
         return match ($this) {
             self::Coordinator => 'koordinatoriai',
             self::Curator => 'kuratoriai',
-            self::Mentor => 'mentors',
         };
     }
 
@@ -39,16 +37,6 @@ enum SystemDutyType: string
         }
 
         return null;
-    }
-
-    /** Lithuanian pages list curators, English pages the mentors of English-taught programmes. */
-    public function forLocale(string $locale): self
-    {
-        return match (true) {
-            $this === self::Curator && $locale === 'en' => self::Mentor,
-            $this === self::Mentor && $locale !== 'en' => self::Curator,
-            default => $this,
-        };
     }
 
     public function settingKey(): string

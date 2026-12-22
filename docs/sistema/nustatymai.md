@@ -80,8 +80,9 @@ Adresas: `/mano/settings/purposes`. Puslapis turi dvi dalis:
   koordinavimu*, *narių registracija* ir *rezervacijų administravimu*. Pagal jas sistema randa žmones – kam siųsti užduotis,
   registracijas ir pranešimus. Viena atsakomybė gali atlikti tik vieną paskirtį. Kaip tai veikia,
   aprašyta [Atsakomybėse](/pagrindai/atsakomybes#paskirtys).
-- **Viešieji kontaktai**: kurie pareigybių tipai rodomi kaip *Koordinatoriai*, *Kuratoriai* ir
-  *Mentoriai* padalinių kontaktų puslapiuose. Nuorodos (`/kontaktai/koordinatoriai` ir kt.)
+- **Viešieji kontaktai**: kurie pareigybių tipai rodomi kaip *Koordinatoriai* ir *Kuratoriai*
+  padalinių kontaktų puslapiuose. Mentoriai yra kuratoriai, kuruojantys
+  [anglų kalba](/organizacija/pareigybes#kuravimo-kalba), todėl atskiro tipo jiems nereikia. Nuorodos (`/kontaktai/koordinatoriai` ir kt.)
   nesikeičia. Kol tipas nepasirinktas, naudojamas tipas su ta pačia nuoroda.
 
 Čia pat pasirenkamas **valdybos institucijų tipas**. Padalinio, turinčio aktyvią šio tipo ar jo potipio

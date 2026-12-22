@@ -48,6 +48,7 @@ export interface TimelineRow {
   extras: {
     email?: string;
     study_program?: string;
+    languages?: string[];
     study_program_note?: string;
     photo?: string;
     description?: string;

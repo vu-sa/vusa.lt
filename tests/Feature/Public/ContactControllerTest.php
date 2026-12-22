@@ -8,6 +8,7 @@ use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionType;
 use App\Models\Pivots\Dutiable;
+use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\SystemDutyTypes;
@@ -292,3 +293,44 @@ describe('board tab', function (): void {
                 ->where('dutyTypeTabs', fn ($tabs) => collect($tabs)->pluck('slug')->doesntContain('valdyba')));
     });
 });
+
+test('the curator page lists both mentoring languages in every locale', function (string $locale): void {
+    $tenant = Tenant::where('alias', 'mif')->firstOrFail();
+    $institution = Institution::firstOrCreate(['alias' => $tenant->alias], [
+        'tenant_id' => $tenant->id,
+        'name' => ['lt' => 'Padalinys', 'en' => 'Unit'],
+        'is_active' => true,
+    ]);
+    $institution->update(['is_active' => true]);
+    $curator = DutyType::factory()->create();
+    $child = DutyType::factory()->create(['parent_id' => $curator->id]);
+    $settings = app(DutyTypeSettings::class);
+    $settings->curator_type_id = $curator->id;
+    $settings->save();
+    app(SystemDutyTypes::class)->flush();
+
+    $programme = StudyProgram::factory()->for($tenant)->create(['languages' => ['lt']]);
+    $duty = Duty::factory()->for($institution)->create();
+    $duty->types()->attach($child);
+    $lithuanian = Dutiable::factory()->forDuty($duty)->active()->withStudyProgram($programme)->create();
+    $english = Dutiable::factory()->forDuty($duty)->active()->withStudyProgram($programme)->create(['languages' => ['en']]);
+
+    $parameters = ['subdomain' => 'mif', 'type' => 'kuratoriai'];
+    $this->get(LocalizedRouteSlugs::route('contacts.dutyType', $parameters, $locale))
+        ->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('otherLangURL', LocalizedRouteSlugs::route('contacts.dutyType', $parameters, $locale === 'lt' ? 'en' : 'lt'))
+        ->where('contacts', function ($contacts) use ($lithuanian, $english): bool {
+            $byId = collect($contacts)->keyBy('id');
+
+            return data_get($byId, $lithuanian->dutiable_id.'.duties.0.languages') === ['lt']
+                && data_get($byId, $english->dutiable_id.'.duties.0.languages') === ['en'];
+        }));
+})->with(['lt', 'en']);
+
+test('legacy mentor contact links permanently redirect to curators', function (string $subdomain, string $locale, string $segment): void {
+    $canonical = LocalizedRouteSlugs::route('contacts.dutyType', ['subdomain' => $subdomain, 'type' => 'kuratoriai'], $locale);
+    $path = '/'.LocalizedRouteSlugs::slug('contactsString', $locale).'/kuratoriai';
+    $legacy = str_replace($path, '/'.$segment.'/mentors', $canonical);
+
+    $this->get($legacy.'?q=test')->assertStatus(301)->assertRedirect($canonical.'?q=test');
+})->with(['www', 'mif'])->with(['lt', 'en'])->with(['kontaktai', 'contacts']);

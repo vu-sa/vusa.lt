@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Casts\StudyLanguages;
 use App\Contracts\GuardsForceDelete;
+use App\Enums\StudyLanguage;
 use App\Models\Pivots\Dutiable;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasTranslations;
@@ -17,6 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
+ * @property \Illuminate\Support\Collection<int, StudyLanguage>|null $languages
  * @property string $id
  * @property array|string $name
  * @property string $degree
@@ -48,6 +51,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'name',
     'degree',
+    'languages',
     'tenant_id',
 ])]
 class StudyProgram extends Model implements GuardsForceDelete
@@ -55,6 +59,11 @@ class StudyProgram extends Model implements GuardsForceDelete
     use GuardsForceDeleteWhenReferenced, HasFactory, HasTranslations, HasUlids, SoftDeletes;
 
     public $translatable = ['name'];
+
+    protected function casts(): array
+    {
+        return ['languages' => StudyLanguages::class];
+    }
 
     public function tenant(): BelongsTo
     {

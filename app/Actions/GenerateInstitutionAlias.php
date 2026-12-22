@@ -94,6 +94,7 @@ class GenerateInstitutionAlias
             ...LocalizedRouteSlugs::accepted('studentRepsString'),
             ...SystemDutyType::publicSegments(),
             self::BOARD_SEGMENT,
+            'mentors',
         ];
     }
 

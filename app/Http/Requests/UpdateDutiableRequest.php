@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\StudyLanguage;
 use App\Http\Requests\Concerns\HasImageValidation;
 use App\Http\Requests\Concerns\ValidatesQuotaTenant;
 use App\Models\Pivots\Dutiable;
@@ -55,6 +56,8 @@ class UpdateDutiableRequest extends FormRequest
             'description' => 'nullable|array',
             'description.lt' => 'nullable|string',
             'description.en' => 'nullable|string',
+            'languages' => ['nullable', 'array', 'list'],
+            'languages.*' => ['required', 'distinct', Rule::enum(StudyLanguage::class)],
             'study_program_id' => ['nullable', 'ulid', SoftDeleteRules::existsLive('study_programs')],
             'study_program_note' => 'nullable|array',
             'study_program_note.lt' => 'nullable|string|max:100',

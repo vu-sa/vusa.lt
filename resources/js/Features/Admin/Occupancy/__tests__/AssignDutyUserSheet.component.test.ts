@@ -323,6 +323,24 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(plain.find('[data-testid="assign-study-program"]').exists()).toBe(false);
       expect(curator.find('[data-testid="assign-study-program"]').exists()).toBe(true);
     });
+
+    it('asks a curator for the mentoring language and names the one the programme gives', async () => {
+      const plain = mountSheet({ duty: { ...duty, types: [{ id: 6 }] } });
+      const wrapper = mountSheet({
+        duty: { ...duty, types: [{ id: 8 }] },
+        dutiable: { id: 'term-1', dutiable_id: 'user-1', study_program_id: 'program-en' },
+        studyPrograms: [{ id: 'program-en', name: 'Medicina', languages: ['en'] }],
+      });
+      await openExtras(plain);
+      await openExtras(wrapper);
+
+      expect(plain.find('[data-testid="assign-languages"]').exists()).toBe(false);
+      const select = wrapper.get('[data-testid="assign-languages"] select');
+      expect(select.get('option').text()).toBe('Kaip studijų programos · Anglų');
+
+      await select.setValue('lt,en');
+      expect(lastForm().languages).toEqual(['lt', 'en']);
+    });
   });
 
   describe('create from a member (duty not fixed)', () => {

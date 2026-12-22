@@ -23,16 +23,19 @@ class ContactPresentationService
     public function contactsFor(Institution $institution, Collection $duties): array
     {
         $institution->loadMissing('tenant');
+        new EloquentCollection($duties->all())->loadMissing('types');
+        $curatorIds = collect(app(SystemDutyTypes::class)->curatorIds());
         $duties->each(fn (Duty $duty) => $duty->setRelation('institution', $institution));
 
         new EloquentCollection($duties->flatMap(fn (Duty $duty) => $duty->current_users->pluck('pivot'))->all())
-            ->load(['tenant:id,shortname', 'study_program:id,name', 'media']);
+            ->load(['tenant:id,shortname', 'study_program:id,name,languages', 'media']);
 
         new EloquentCollection($duties->flatMap(fn (Duty $duty) => $duty->current_users)->all())->load('media');
 
         $contacts = [];
 
-        foreach ($this->orderDuties($institution, $duties) as $duty) {
+        foreach ($this->orderDuties($institution, $duties, $curatorIds) as $duty) {
+            $isCurator = $duty->types->pluck('id')->intersect($curatorIds)->isNotEmpty();
             foreach ($this->orderHolders($duty) as $user) {
                 $contacts[$user->id] ??= $this->contact($user);
 
@@ -41,7 +44,7 @@ class ContactPresentationService
                     continue;
                 }
 
-                $contacts[$user->id]['duties'][] = $this->dutyEntry($duty, $user->pivot);
+                $contacts[$user->id]['duties'][] = $this->dutyEntry($duty, $user->pivot, $isCurator);
             }
         }
 
@@ -52,9 +55,10 @@ class ContactPresentationService
      * On a padalinys, leaders and coordinators come first, then curators, then everyone else.
      *
      * @param  Collection<int, Duty>  $duties
+     * @param  Collection<int, int>  $curatorIds
      * @return Collection<int, Duty>
      */
-    private function orderDuties(Institution $institution, Collection $duties): Collection
+    private function orderDuties(Institution $institution, Collection $duties, Collection $curatorIds): Collection
     {
         if ($institution->tenant?->type !== TenantType::Padalinys) {
             return $duties->sortBy('order')->values();
@@ -63,7 +67,6 @@ class ContactPresentationService
         $systemTypes = app(SystemDutyTypes::class);
         $coordinatorRoot = $systemTypes->type(SystemDutyType::Coordinator);
         $coordinatorIds = collect($systemTypes->idsWithDescendants(SystemDutyType::Coordinator));
-        $curatorIds = collect($systemTypes->idsWithDescendants(SystemDutyType::Curator, SystemDutyType::Mentor));
 
         $rank = function (Duty $duty) use ($coordinatorRoot, $coordinatorIds, $curatorIds): int {
             $typeIds = $duty->types->pluck('id');
@@ -104,7 +107,7 @@ class ContactPresentationService
     public function sortHolders(Duty $duty, Collection $holders): Collection
     {
         new EloquentCollection($holders->pluck('pivot')->filter()->all())
-            ->loadMissing(['tenant:id,shortname', 'study_program:id,name']);
+            ->loadMissing(['tenant:id,shortname', 'study_program:id,name,languages']);
 
         $fallback = $this->fallbackGroupName();
         $grouping = $duty->contacts_grouping ?? 'none';
@@ -149,13 +152,14 @@ class ContactPresentationService
     /**
      * @return array<string, mixed>
      */
-    private function dutyEntry(Duty $duty, Dutiable $dutiable): array
+    private function dutyEntry(Duty $duty, Dutiable $dutiable, bool $isCurator): array
     {
         return [
             'id' => $duty->id,
             'name' => $duty->name,
             'description' => $duty->description,
             'email' => $duty->email,
+            'languages' => $isCurator ? $dutiable->effectiveLanguages() : null,
             'contact_tenant' => $duty->contacts_grouping === 'tenant' ? $this->tenantLabel($dutiable, $duty) : null,
             'pivot' => [
                 'use_original_duty_name' => (bool) $dutiable->use_original_duty_name,
@@ -164,7 +168,7 @@ class ContactPresentationService
                 'photo_media' => $dutiable->imageData('photo'),
                 'additional_photo_focal_point' => $dutiable->additional_photo_focal_point,
                 'description' => $dutiable->description,
-                'study_program' => $dutiable->study_program?->only(['id', 'name']),
+                'study_program' => $dutiable->study_program?->only(['id', 'name', 'languages']),
                 'study_program_note' => $dutiable->study_program_note,
             ],
         ];

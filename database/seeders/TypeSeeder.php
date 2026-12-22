@@ -93,7 +93,6 @@ class TypeSeeder extends Seeder
             ['id' => 8, 'parent_id' => null, 'title' => ['lt' => 'Kuratorius (-ė)', 'en' => 'Kuratorius (-ė)'], 'description' => ['lt' => '<p></p>']],
             ['id' => 9, 'parent_id' => 6, 'title' => ['lt' => 'Vadovas (-ė)', 'en' => 'Manager'], 'description' => ['lt' => '<p></p>']],
             ['id' => 10, 'parent_id' => 7, 'title' => ['lt' => 'Studentų (-čių) atstovas (-ė)', 'en' => null], 'description' => ['lt' => '<p>Studentų (-čių) atstovai (-ės), kurie buvo išsirinkti studentų (-čių) konferencijų metu arba buvo deleguoti į atstovavimo darinius.</p>', 'en' => null]],
-            ['id' => 26, 'parent_id' => null, 'title' => ['lt' => 'Mentorius (-ė)', 'en' => 'Mentor'], 'description' => ['en' => null]],
             ['id' => 27, 'parent_id' => 6, 'title' => ['lt' => 'Žmogiškųjų išteklių koordinatorius (-ė)', 'en' => 'Human Resources Coordinator'], 'description' => ['en' => null]],
             ['id' => 28, 'parent_id' => 6, 'title' => ['lt' => 'Administratorius (-ė)', 'en' => null], 'description' => ['en' => null]],
             ['id' => 29, 'parent_id' => 6, 'title' => ['lt' => 'Studentų (-čių) atstovų (-ių) koordinatorius (-ė)', 'en' => null], 'description' => ['en' => null]],

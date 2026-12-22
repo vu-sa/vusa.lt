@@ -115,6 +115,7 @@ return [
             'title' => 'Papildoma informacija',
             'email' => 'El. paštas',
             'study_program' => 'Studijų programa',
+            'languages' => 'Kuravimo kalba',
             'study_program_note' => 'Grupė ar pastaba',
             'description' => 'Aprašymas',
             'photo' => 'Nuotrauka',

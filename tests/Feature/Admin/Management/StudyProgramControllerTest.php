@@ -202,6 +202,7 @@ describe('validation', function (): void {
 
         $data = [
             'name' => ['lt' => 'Naujas kursas', 'en' => 'New Course'],
+            'languages' => ['en', 'lt'],
             'degree' => 'BA',
             'tenant_id' => $this->tenant->id,
         ];
@@ -216,14 +217,17 @@ describe('validation', function (): void {
 
         $created = StudyProgram::where('name->lt', $data['name']['lt'])->sole();
         $response->assertRedirectToRoute('studyPrograms.edit', $created)->assertSessionHas('success');
+        expect($created->toArray()['languages'])->toBe(['lt', 'en']);
         asUser($this->admin)->get(route('studyPrograms.edit', $created))->assertOk();
     });
 
     test('update modifies study program with valid data', function (): void {
+        $this->studyProgram->update(['languages' => ['en']]);
         $this->actingAs($this->admin);
 
         $data = [
             'name' => ['lt' => 'Atnaujintas kursas', 'en' => 'Updated Course'],
+            'languages' => [],
             'degree' => 'MA',
             'tenant_id' => $this->tenant->id,
         ];
@@ -232,7 +236,8 @@ describe('validation', function (): void {
         $response->assertStatus(302);
 
         $this->studyProgram->refresh();
-        expect($this->studyProgram->degree)->toBe('MA')
+        expect($this->studyProgram->getRawOriginal('languages'))->toBeNull()
+            ->and($this->studyProgram->degree)->toBe('MA')
             ->and($this->studyProgram->getTranslation('name', 'lt'))->toBe('Atnaujintas kursas');
     });
 
@@ -371,3 +376,43 @@ describe('client-side collection', function (): void {
             ->and($programs->every(fn (array $program): bool => $program['deleted_at'] !== null))->toBeTrue();
     });
 });
+
+test('programme language lists are validated on both writes', function (mixed $languages, string $error): void {
+    $payload = [
+        'name' => ['lt' => 'Kalbų programa', 'en' => 'Language programme'],
+        'degree' => 'BA',
+        'tenant_id' => $this->tenant->id,
+        'languages' => $languages,
+    ];
+
+    asUser($this->admin)->post(route('studyPrograms.store'), $payload)->assertSessionHasErrors($error);
+    $this->put(route('studyPrograms.update', $this->studyProgram), $payload)->assertSessionHasErrors($error);
+})->with([
+    'scalar' => ['en', 'languages'],
+    'unknown language' => [['fr'], 'languages.0'],
+    'duplicate' => [['en', 'en'], 'languages.1'],
+]);
+
+test('merging programmes preserves the effective languages of every term', function (?array $sourceLanguages, ?array $targetLanguages, ?array $override): void {
+    $source = StudyProgram::factory()->for($this->tenant)->create(['languages' => $sourceLanguages]);
+    $target = StudyProgram::factory()->for($this->tenant)->create(['languages' => $targetLanguages]);
+    $term = Dutiable::factory()->create(['study_program_id' => $source->id]);
+    $explicitTerm = Dutiable::factory()->create(['study_program_id' => $source->id, 'languages' => ['en']]);
+    $updatedAt = $term->getRawOriginal('updated_at');
+
+    asUser($this->admin)->post(route('studyPrograms.merge'), [
+        'target_study_program_id' => $target->id,
+        'source_study_program_ids' => [$source->id],
+    ])->assertSessionHasNoErrors();
+
+    $term->refresh()->load('study_program');
+    expect($term->study_program_id)->toBe($target->id)
+        ->and($term->getRawOriginal('updated_at'))->toBe($updatedAt)
+        ->and($term->toArray()['languages'])->toBe($override)
+        ->and($term->effectiveLanguages())->toBe($sourceLanguages ?? ['lt'])
+        ->and($explicitTerm->fresh()->toArray()['languages'])->toBe(['en']);
+})->with([
+    'English source, unspecified target' => [['en'], null, ['en']],
+    'unspecified source, English target' => [null, ['en'], ['lt']],
+    'unspecified source, Lithuanian target' => [null, ['lt'], null],
+]);
