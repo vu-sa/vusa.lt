@@ -18,25 +18,26 @@ final class StudyProgramLanguages
         }
 
         if (preg_match('/\s+((?:\pL+(?:\s+k\.)?\s*(?:\/|arba|ir|, )\s*)*\pL+\s+k\.)$/iu', $name, $suffix, PREG_OFFSET_CAPTURE)) {
-            return [rtrim(substr($name, 0, $suffix[0][1])), self::parse($suffix[1][0]), null];
+            return [rtrim(substr($name, 0, $suffix[0][1])), self::parse($suffix[1][0]) ?: null, null];
         }
 
         return [$name, [StudyLanguage::Lithuanian->value], null];
     }
 
-    /** @return list<string> */
+    /** @return list<string> Empty when any part is not a language, so a person decides */
     private static function parse(string $raw): array
     {
         $languages = [];
         foreach (preg_split('/\s*(?:\/|[,;]|\barba\b|\bir\b)\s*/iu', mb_strtolower($raw)) ?: [] as $part) {
             $part = preg_replace('/^.*:\s*/u', '', $part) ?? $part;
-            if (preg_match('/^(?:vykdoma\s+)?(\pL+?)(?:\s+k\.)?$/uD', trim($part), $match) && $match[1] !== 'vykdoma') {
-                $languages[] = match ($match[1]) {
-                    'lietuvių' => StudyLanguage::Lithuanian->value,
-                    'anglų' => StudyLanguage::English->value,
-                    default => StudyLanguage::Other->value,
-                };
+            if (! preg_match('/^(?:vykdoma\s+)?(\pL+ų)(?:\s+k\.)?$/uD', trim($part), $match)) {
+                return [];
             }
+            $languages[] = match ($match[1]) {
+                'lietuvių' => StudyLanguage::Lithuanian->value,
+                'anglų' => StudyLanguage::English->value,
+                default => StudyLanguage::Other->value,
+            };
         }
 
         return StudyLanguage::ordered($languages);

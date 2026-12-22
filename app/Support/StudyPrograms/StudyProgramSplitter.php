@@ -103,8 +103,9 @@ final class StudyProgramSplitter
                 $specialisation = $alias['specialisation'];
             }
         }
-        if ($candidates === [] && preg_match('/^(.*?)\s*\([^()]*\)\s*$/uD', $part, $bracket)) {
+        if ($candidates === [] && preg_match('/^(.*?)\s*\(([^()]*)\)\s*$/uD', $part, $bracket)) {
             $candidates = array_filter($nameIndex[StudyProgramName::normalize($bracket[1])] ?? [], $eligible);
+            $specialisation = trim($bracket[2]) ?: null;
         }
 
         return [self::preferCandidates($candidates, $degree, $language), $specialisation, $degree];

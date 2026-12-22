@@ -10,8 +10,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('dutiable_study_program', function (Blueprint $table): void {
-            $table->foreignUlid('dutiable_id')->constrained('dutiables')->cascadeOnDelete();
-            $table->foreignUlid('study_program_id')->constrained()->restrictOnDelete();
+            $table->foreignUlid('dutiable_id');
+            $table->foreignUlid('study_program_id');
             $table->unsignedSmallInteger('position');
             $table->primary(['dutiable_id', 'study_program_id']);
             $table->index('study_program_id');
@@ -27,12 +27,18 @@ return new class extends Migration
             $table->dropForeign(['study_program_id']);
             $table->dropColumn('study_program_id');
         });
+
+        // Last, because SQLite rebuilds `dutiables` above and a cascade would empty the new table.
+        Schema::table('dutiable_study_program', function (Blueprint $table): void {
+            $table->foreign('dutiable_id')->references('id')->on('dutiables')->cascadeOnDelete();
+            $table->foreign('study_program_id')->references('id')->on('study_programs')->restrictOnDelete();
+        });
     }
 
     public function down(): void
     {
         Schema::table('dutiables', function (Blueprint $table): void {
-            $table->foreignUlid('study_program_id')->nullable()->constrained();
+            $table->foreignUlid('study_program_id')->nullable();
         });
 
         DB::table('dutiables')->update([
@@ -43,6 +49,9 @@ return new class extends Migration
         ]);
 
         Schema::drop('dutiable_study_program');
-        Schema::table('dutiables', fn (Blueprint $table) => $table->dropColumn('study_degrees'));
+        Schema::table('dutiables', function (Blueprint $table): void {
+            $table->dropColumn('study_degrees');
+            $table->foreign('study_program_id')->references('id')->on('study_programs');
+        });
     }
 };

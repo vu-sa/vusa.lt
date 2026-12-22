@@ -73,7 +73,13 @@ final class AdmissionStatisticsText
 
             // Before the first faculty the lines above are the title, not a wrapped name.
             $above = $started ? array_slice($lines, $position, $offset - $position) : [];
-            $below = array_slice($lines, $offset + 1, count($above));
+            $below = [];
+            foreach (array_slice($lines, $offset + 1, count($above)) as $next) {
+                if (preg_match(self::COUNTS, $next)) {
+                    break;
+                }
+                $below[] = $next;
+            }
             $position = $offset + 1 + count($below);
             $name = trim(implode(' ', array_filter([...$above, $match[1], ...$below])));
 

@@ -144,3 +144,13 @@ test('curator sections keep term-specific languages and accept exactly half assi
         ->and($sections[8]['people'])->toBe([['contact_id' => 'two', 'languages' => ['other']]])
         ->and(ContactPresentationService::curatorSections($people + ['three' => [$term([], [], ['lt'])]], 'lt'))->toBeNull();
 });
+
+test('a curator with a second, unassigned term stays findable in that language', function (): void {
+    $sections = ContactPresentationService::curatorSections(['one' => [
+        ['study_programs' => [['id' => 'p', 'name' => 'Biologija', 'degree' => 'BA']], 'study_degrees' => [], 'languages' => ['lt']],
+        ['study_programs' => [], 'study_degrees' => [], 'languages' => ['en']],
+    ]], 'lt');
+
+    expect(array_column($sections, 'key'))->toBe(['program:p', 'other'])
+        ->and($sections[1]['people'])->toBe([['contact_id' => 'one', 'languages' => ['en']]]);
+});

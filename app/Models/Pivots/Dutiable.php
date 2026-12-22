@@ -233,10 +233,8 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
     protected static function booted(): void
     {
         static::saving(function (Dutiable $row): void {
-            if ($row->exists) {
-                if ($row->writePendingStudyPrograms()) {
-                    $row->updateTimestamps();
-                }
+            if ($row->exists && $row->writePendingStudyPrograms() && $row->usesTimestamps()) {
+                $row->updateTimestamps();
             }
         });
         static::created(function (Dutiable $row): void {

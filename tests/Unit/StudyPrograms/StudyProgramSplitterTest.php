@@ -50,6 +50,6 @@ test('accepts a whole level and distinguishes it from a quoted masters programme
 test('combines specialisations with one code and resolves a name without its trailing bracket', function (): void {
     $split = splitStudyProgrammeName('Skandinavistika (vokiečių) | Skandinavistika: norvegų / Medicina (grupė)');
     expect($split['state_codes'])->toBe(['6121NX001', '6011GX001'])
-        ->and($split['specialisations']['6121NX001'])->toBe(['vokiečių', 'norvegų'])
+        ->and($split['specialisations'])->toBe(['6121NX001' => ['vokiečių', 'norvegų'], '6011GX001' => ['grupė']])
         ->and($split['unrecognised'])->toBe([]);
 });

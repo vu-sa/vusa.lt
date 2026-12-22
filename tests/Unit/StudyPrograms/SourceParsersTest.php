@@ -156,3 +156,12 @@ test('language suffixes keep a note only when the bracket yields no language', f
     ['Programa (vokiečių k. arba anglų k.)', ['en', 'other'], null],
     ['Programa (vykdoma k.)', null, 'vykdoma k.'],
 ]);
+
+test('teaching languages are read only when every part names one', function (string $name, ?array $languages, ?string $note): void {
+    expect(array_slice(StudyProgramLanguages::read($name), 1))->toBe([$languages, $note]);
+})->with([
+    ['Filologija (vykdoma lenkų k.)', ['other'], null],
+    ['Verslas (lietuvių / anglų k.)', ['lt', 'en'], null],
+    ['Verslas (anglų k., Vilniuje)', null, 'anglų k., Vilniuje'],
+    ['Verslas (anglų k., kita: prancūzų ir vokiečių kalbomis)', null, 'anglų k., kita: prancūzų ir vokiečių kalbomis'],
+]);

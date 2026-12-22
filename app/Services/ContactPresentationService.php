@@ -116,11 +116,18 @@ class ContactPresentationService
     {
         $sections = [];
         $other = [];
+        $unassignedPeople = 0;
         foreach ($memberships as $contactId => $terms) {
             $assigned = false;
-            $languages = [];
+            $covered = [];
+            $loose = [];
             foreach ($terms as $term) {
-                $languages = [...$languages, ...$term['languages']];
+                if ($term['study_programs'] === [] && $term['study_degrees'] === []) {
+                    $loose = [...$loose, ...$term['languages']];
+
+                    continue;
+                }
+                $covered = [...$covered, ...$term['languages']];
                 foreach ($term['study_programs'] as $program) {
                     self::addSectionPerson($sections, 'program:'.$program['id'], 'program', $program['name'], $program['degree'], $contactId, $term['languages']);
                     $assigned = true;
@@ -131,12 +138,15 @@ class ContactPresentationService
                 }
             }
 
-            if (! $assigned) {
-                $other[$contactId] = ['contact_id' => $contactId, 'languages' => StudyLanguage::ordered($languages)];
+            $unassignedPeople += $assigned ? 0 : 1;
+            // Otherwise the language filter would find this person on the page but in no section.
+            $uncovered = array_diff($loose, $covered);
+            if (! $assigned || $uncovered !== []) {
+                $other[$contactId] = ['contact_id' => $contactId, 'languages' => StudyLanguage::ordered($uncovered)];
             }
         }
 
-        if ($sections === [] || count($other) * 2 > count($memberships)) {
+        if ($sections === [] || $unassignedPeople * 2 > count($memberships)) {
             return null;
         }
 
