@@ -6,9 +6,13 @@ export { default as SheetClose } from './SheetClose.vue';
 export { default as SheetContent } from './SheetContent.vue';
 export { default as SheetDescription } from './SheetDescription.vue';
 export { default as SheetFooter } from './SheetFooter.vue';
+export { default as SheetHandle } from './SheetHandle.vue';
 export { default as SheetHeader } from './SheetHeader.vue';
 export { default as SheetTitle } from './SheetTitle.vue';
 export { default as SheetTrigger } from './SheetTrigger.vue';
+
+/** For a `DialogContent` docked to the bottom below `md`: it leaves downwards, the way it is pulled. */
+export const dockedDialogClass = 'max-md:data-[state=closed]:slide-out-to-bottom max-md:data-[state=closed]:zoom-out-100 max-md:data-[state=open]:slide-in-from-bottom max-md:data-[state=open]:zoom-in-100';
 
 export const sheetVariants = cva(
   'fixed z-50 flex flex-col gap-4 border-border bg-popover text-popover-foreground transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500 data-[state=open]:animate-in data-[state=closed]:animate-out',

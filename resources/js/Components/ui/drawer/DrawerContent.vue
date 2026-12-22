@@ -13,7 +13,7 @@
         props.class,
       )"
     >
-      <div class="bg-zinc-100 mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full group-data-[vaul-drawer-direction=bottom]/drawer-content:block dark:bg-zinc-800" />
+      <SheetHandle class="hidden group-data-[vaul-drawer-direction=bottom]/drawer-content:flex" />
       <slot />
     </DrawerContent>
   </DrawerPortal>
@@ -25,6 +25,7 @@ import type { HtmlHTMLAttributes } from 'vue';
 import { useForwardPropsEmits } from 'reka-ui';
 import { DrawerContent, DrawerPortal } from 'vaul-vue';
 
+import SheetHandle from '@/Components/ui/sheet/SheetHandle.vue';
 import { cn } from '@/Utils/Shadcn/utils';
 
 import DrawerOverlay from './DrawerOverlay.vue';

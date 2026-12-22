@@ -17,6 +17,7 @@ Pick the shell by what the page is for, then build it on that shell:
 - Workbench (canvas: rich editor, Gantt, graph, navigation builder): full-bleed, may have a local side panel.
 One canonical page per record: work objects (meeting, institution, duty, user, problem, reservation, form, support request) → record page; content (news, pages, calendar, banners) → its editor. Lists link only there.
 Dialog vs sheet vs page: confirming → dialog; small create/edit or preview → sheet (bottom sheet below `md`); shareable or longer than one screen → page.
+Every bottom sheet has a `SheetHandle`, and only the handle drags. `SheetContent side="bottom"` and `DrawerContent` add it; a `DialogContent` that docks to the bottom on phones puts one first.
 
 ## Collection and record anatomy
 The v0 `/sistema/puslapiai` prototype is the reference for a shared collection layout with the same search and filter controls across result views.
