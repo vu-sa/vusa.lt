@@ -156,6 +156,10 @@ class InstitutionTypeController extends AdminController
     #[Authorize('delete', 'type')]
     public function destroy(InstitutionType $type): RedirectResponse
     {
+        if ($reason = $type->deleteBlockedReason()) {
+            return back()->with('error', $reason);
+        }
+
         $type->delete();
 
         return redirect()->route('institutionTypes.index')

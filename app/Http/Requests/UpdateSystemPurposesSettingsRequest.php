@@ -29,6 +29,7 @@ class UpdateSystemPurposesSettingsRequest extends FormRequest
         $rules = [
             'purposes' => ['present', 'array', $this->onePurposeEach(...)],
             'duty_types' => ['present', 'array'],
+            'board_institution_type_id' => ['present', 'nullable', 'integer', SoftDeleteRules::existsLive('institution_types')],
         ];
 
         foreach (ResponsibilityPurpose::cases() as $purpose) {

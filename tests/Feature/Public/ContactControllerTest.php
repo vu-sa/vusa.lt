@@ -248,3 +248,47 @@ test('student representative listings send only the card fields of current holde
             ->whereType('photo', 'string|null')
             ->whereType('focal_point', 'string|null')));
 });
+
+describe('board tab', function (): void {
+    beforeEach(function (): void {
+        $this->unit = Tenant::where('alias', 'mif')->firstOrFail();
+        $this->office = Institution::where('alias', 'mif')->first()
+            ?? Institution::factory()->create(['tenant_id' => $this->unit->id, 'alias' => 'mif']);
+        $this->office->update(['is_active' => true]);
+        $this->boardType = InstitutionType::factory()->create();
+        app(DutyTypeSettings::class)->fill(['board_institution_type_id' => $this->boardType->id])->save();
+        $this->boardUrl = route('contacts.board', ['subdomain' => 'mif', 'lang' => 'lt']);
+    });
+
+    test('lists the board on the padalinys page and links to its own page', function (): void {
+        $subtype = InstitutionType::factory()->create(['parent_id' => $this->boardType->id]);
+        $board = Institution::factory()->create(['tenant_id' => $this->unit->id, 'alias' => 'mif-taryba', 'is_active' => true]);
+        $board->types()->attach($subtype);
+        $member = User::factory()->create();
+        Duty::factory()->create(['institution_id' => $board->id])->users()->attach($member, ['start_date' => now()->subDay()]);
+
+        $this->get($this->boardUrl)->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Public/Contacts/ShowInstitution')
+            ->where('institution.id', $this->office->id)
+            ->where('activeDutyTypeTab', 'valdyba')
+            ->where('dutyTypeTabs', fn ($tabs) => collect($tabs)->last()['slug'] === 'valdyba')
+            ->has('contacts', 1)
+            ->where('contacts.0.id', $member->id)
+            ->where('board.url', $board->publicUrl('lt'))
+        );
+
+        $this->get(route('contacts.alias', ['subdomain' => 'mif', 'lang' => 'lt', 'institution' => 'mif-taryba']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('dutyTypeTabs', [])->where('board', null));
+    });
+
+    test('is missing without an active board', function (): void {
+        Institution::factory()->create(['tenant_id' => $this->unit->id, 'is_active' => false])->types()->attach($this->boardType);
+
+        $this->get($this->boardUrl)->assertNotFound();
+        $this->get(route('contacts.alias', ['subdomain' => 'mif', 'lang' => 'lt', 'institution' => 'mif']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('dutyTypeTabs', fn ($tabs) => collect($tabs)->pluck('slug')->doesntContain('valdyba')));
+    });
+});

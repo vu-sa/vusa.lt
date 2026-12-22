@@ -23,6 +23,8 @@ const mountSettings = (canEdit = true, typeCount = 0) => mount(EditSystemPurpose
     purposes: [{ key: 'reservation_handling', label: 'Rezervacijų administravimas', drives: 'Gavėjai', responsibility_id: 'role-1' }],
     responsibilities: [{ id: 'role-1', title: 'Rezervacijų administravimas' }],
     dutyTypes: typeCount ? [{ key: 'coordinator', label: 'Koordinatoriai', drives: 'Viešieji kontaktai', type_id: 1, effective_type_id: 1 }] : [],
+    boardTypeId: null,
+    institutionTypeOptions: [],
     dutyTypeOptions: Array.from({ length: typeCount }, (_, index) => ({ id: index + 1, title: `Tipas ${index + 1}`, parent_id: null })),
   },
   global: {

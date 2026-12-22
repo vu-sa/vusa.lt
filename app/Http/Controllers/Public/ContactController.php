@@ -20,6 +20,7 @@ use App\Services\Contacts\PublicContactPresenter;
 use App\Services\PublicAssetService;
 use App\Services\SystemDutyTypes;
 use App\Settings\AtstovavimasSettings;
+use App\Settings\DutyTypeSettings;
 use App\Settings\FormSettings;
 use App\Support\MeetingTitle;
 use Illuminate\Database\Eloquent\Builder;
@@ -149,6 +150,30 @@ class ContactController extends PublicController
         );
     }
 
+    /** The padalinys's own page with its board's people, so the tab opens in place. */
+    public function boardContacts()
+    {
+        $board = $this->tenant->type === TenantType::Padalinys ? app(DutyTypeSettings::class)->boardFor($this->tenant) : null;
+
+        abort_if($board === null, 404);
+
+        $this->getTenantLinks();
+        $this->shareOtherLangURL('contacts.board', $this->subdomain);
+
+        $institution = Institution::query()->where('alias', $this->tenant->alias)->firstOrFail();
+        $institution->load('types');
+
+        $duties = $board->duties()->with(['current_users', 'types'])->get();
+
+        return $this->renderInstitutionPage(
+            $institution,
+            $this->presentationService->contactsFor($board, $duties),
+            __('Valdyba').': '.$institution->name,
+            activeDutyTypeTab: GenerateInstitutionAlias::BOARD_SEGMENT,
+            board: $board,
+        );
+    }
+
     public function studentRepresentatives()
     {
         $this->getTenantLinks();
@@ -194,6 +219,7 @@ class ContactController extends PublicController
         string $title,
         ?string $activeDutyTypeTab = 'all',
         ?string $canonicalUrl = null,
+        ?Institution $board = null,
     ) {
         abort_unless($institution->is_active === 1, 404);
 
@@ -215,7 +241,11 @@ class ContactController extends PublicController
                     ->exists())
                 ->values();
 
-            if ($parts->isNotEmpty()) {
+            // Only the padalinys's own page: its SPKs and other bodies share the tenant.
+            $hasBoardTab = $institution->alias === $institution->tenant->alias
+                && ($board ?? app(DutyTypeSettings::class)->boardFor($institution->tenant)) !== null;
+
+            if ($parts->isNotEmpty() || $hasBoardTab) {
                 $dutyTypeTabs = [
                     [
                         'label' => __('Visi'),
@@ -236,6 +266,17 @@ class ContactController extends PublicController
                             'subdomain' => $this->subdomain,
                             'lang' => app()->getLocale(),
                             'type' => $part->publicSegment(),
+                        ]),
+                    ];
+                }
+
+                if ($hasBoardTab) {
+                    $dutyTypeTabs[] = [
+                        'label' => __('Valdyba'),
+                        'slug' => GenerateInstitutionAlias::BOARD_SEGMENT,
+                        'href' => route('contacts.board', [
+                            'subdomain' => $this->subdomain,
+                            'lang' => app()->getLocale(),
                         ]),
                     ];
                 }
@@ -270,6 +311,11 @@ class ContactController extends PublicController
             'dutyTypeTabs' => $dutyTypeTabs,
             'activeDutyTypeTab' => $activeDutyTypeTab,
             'contacts' => $contacts,
+            'board' => $board === null ? null : [
+                'name' => $board->name,
+                'url' => $board->publicUrl(app()->getLocale())
+                    ?? route('contacts.institution', ['subdomain' => $this->subdomain, 'lang' => app()->getLocale(), 'institution' => $board->id]),
+            ],
         ];
 
         return Inertia::render('Public/Contacts/ShowInstitution', $data);
