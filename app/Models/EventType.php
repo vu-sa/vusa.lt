@@ -97,7 +97,7 @@ class EventType extends Model implements GuardsForceDelete
     public function forceDeleteBlockedReason(): ?string
     {
         return $this->forceDeleteReasonFor([
-            'entities.calendar.model' => $this->calendarEvents()->withTrashed()->count(),
+            'entities.calendar.model' => $this->countedWithTrashed('calendarEvents'),
         ]);
     }
 }

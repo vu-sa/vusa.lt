@@ -47,7 +47,7 @@ class EventTypeController extends AdminController
         $deletedCount = $this->getTrashedCount($query);
 
         // Trash view only: lets the table say why permanent deletion is refused.
-        $query = $this->withForceDeleteBlockers($query, $request, ['calendarEvents']);
+        $query = $this->withForceDeleteBlockers($query, $request, EventType::countsWithTrashed('calendarEvents'));
 
         $eventTypes = $query->paginate($request->getPerPage())
             ->withQueryString();

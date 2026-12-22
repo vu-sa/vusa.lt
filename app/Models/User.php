@@ -557,7 +557,7 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
         return $this->forceDeleteReasonFor([
             'trash.blockers.comments' => $this->countedRelation('authoredComments'),
             'trash.blockers.check_ins' => $this->countedRelation('institutionCheckIns'),
-            'trash.blockers.reported_problems' => $this->createdProblems()->withTrashed()->count(),
+            'trash.blockers.reported_problems' => $this->countedWithTrashed('createdProblems'),
         ]);
     }
 
