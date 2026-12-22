@@ -20,7 +20,7 @@
         <p class="text-sm text-muted-foreground">
           {{ emptyText ?? $t('rich-content.no_images') }}
         </p>
-        <TiptapImageButton class="mt-3" @submit:object="addImage">
+        <TiptapImageButton class="mt-3" @submit:object="addTile">
           {{ addFirstText ?? $t('rich-content.add_first_image') }}
         </TiptapImageButton>
       </div>
@@ -54,11 +54,11 @@
                 <ScanEye class="mr-2 size-4" />
                 {{ $t('rich-content.set_focal_point') }}
               </DropdownMenuItem>
-              <DropdownMenuItem :disabled="index === 0" @click="moveItem(index, index - 1)">
+              <DropdownMenuItem :disabled="index === 0" @click="moveTile(index, index - 1)">
                 <ArrowUp class="mr-2 size-4" />
                 {{ $t('rich-content.move_up') }}
               </DropdownMenuItem>
-              <DropdownMenuItem :disabled="index === modelValue.length - 1" @click="moveItem(index, index + 1)">
+              <DropdownMenuItem :disabled="index === modelValue.length - 1" @click="moveTile(index, index + 1)">
                 <ArrowDown class="mr-2 size-4" />
                 {{ $t('rich-content.move_down') }}
               </DropdownMenuItem>
@@ -102,7 +102,7 @@
         </div>
       </div>
 
-      <TiptapImageButton as-child @submit:object="addImage">
+      <TiptapImageButton as-child @submit:object="addTile">
         <button type="button"
           class="flex min-h-11 w-full items-center justify-center gap-1.5 border border-dashed border-border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent">
           <Plus class="size-4" />
@@ -143,6 +143,8 @@ import { Button } from '@/Components/ui/button';
 import FocalPointPicker from '@/Components/ui/upload/FocalPointPicker.vue';
 import { useIsMobile } from '@/Composables/useIsMobile';
 
+import { addImage, moveItem, patchItem, removeItem, replaceImage, type PickedImage } from './imageList';
+
 const props = withDefaults(defineProps<{
   /** Which key on each item holds the image URL — `image` (ImageGrid) or `src` (PhotoGalleryGrid). */
   srcKey?: string;
@@ -179,38 +181,23 @@ function resolveSpanClass(item: T, index: number): string {
 }
 
 function updateAt(index: number, patch: Partial<T>) {
-  const next = [...(modelValue.value ?? [])];
-  const current = next[index];
-  if (!current) return;
-  next[index] = { ...current, ...patch };
-  modelValue.value = next;
+  modelValue.value = patchItem(modelValue.value ?? [], index, patch);
 }
 
 function removeAt(index: number) {
-  if ((modelValue.value?.length ?? 0) <= 1) return;
-  const next = [...(modelValue.value ?? [])];
-  next.splice(index, 1);
-  modelValue.value = next;
+  modelValue.value = removeItem(modelValue.value ?? [], index);
 }
 
-function moveItem(from: number, to: number) {
-  const next = [...(modelValue.value ?? [])];
-  const [item] = next.splice(from, 1);
-  if (!item) return;
-  next.splice(to, 0, item);
-  modelValue.value = next;
+function moveTile(from: number, to: number) {
+  modelValue.value = moveItem(modelValue.value ?? [], from, to);
 }
 
-function replaceAt(index: number, imageData: { src: string; alt: string; title: string }) {
-  updateAt(index, { [props.srcKey]: imageData.src, alt: imageData.alt, title: imageData.title } as Partial<T>);
+function replaceAt(index: number, image: PickedImage) {
+  modelValue.value = replaceImage(modelValue.value ?? [], index, props.srcKey, image);
 }
 
-function addImage(imageData: { src: string; alt: string; title: string }) {
-  const base = props.createItem();
-  modelValue.value = [
-    ...(modelValue.value ?? []),
-    { ...base, [props.srcKey]: imageData.src, alt: imageData.alt, title: imageData.title },
-  ];
+function addTile(image: PickedImage) {
+  modelValue.value = addImage(modelValue.value ?? [], props.srcKey, props.createItem, image);
 }
 
 // Focal point dialog

@@ -84,6 +84,58 @@ describe('RCImageListBlockToolbar', () => {
     expect(galleryUpdate?.options?.showLightbox).toBe(false);
   });
 
+  it.each([
+    {
+      type: 'image-grid',
+      item: { colspan: 'col-span-full', image: '/old.webp', alt: 'Old', title: '', objectPosition: '20% 30%' },
+      expected: { colspan: 'col-span-full', image: '/new.webp', alt: 'New', title: 'New title', objectPosition: '20% 30%' },
+    },
+    {
+      type: 'photo-gallery',
+      item: { src: '/old.webp', alt: 'Old', heightClass: 'h-80', decorations: [{ type: 'tape' }] },
+      expected: { src: '/new.webp', alt: 'New', title: 'New title', heightClass: 'h-80', decorations: [{ type: 'tape' }] },
+    },
+  ])('keeps the tile settings when an image in $type is replaced', async ({ type, item, expected }) => {
+    const wrapper = mount(RCImageListBlockToolbar, {
+      props: {
+        content: { type, json_content: [item], options: null } as never,
+        blockKey: 'images-1',
+        canMoveUp: true,
+        canMoveDown: true,
+        canDelete: true,
+      },
+      global: { stubs },
+    });
+
+    await wrapper.get('button[title="rich-content.select_image"]').trigger('click');
+    wrapper.findComponent({ name: 'ImageSelector' }).vm.$emit('submit', { src: '/new.webp', alt: 'New', title: 'New title' });
+
+    const updated = wrapper.emitted('update:content')?.at(-1)?.[0] as { json_content: unknown[] };
+    expect(updated.json_content).toEqual([expected]);
+  });
+
+  it.each([
+    { type: 'image-grid', expected: { colspan: 'col-span-2', image: '/new.webp', alt: 'New', title: '' } },
+    { type: 'photo-gallery', expected: { src: '/new.webp', alt: 'New', title: '', heightClass: 'h-52', decorations: [] } },
+  ])('adds an image to $type with the default tile settings', async ({ type, expected }) => {
+    const wrapper = mount(RCImageListBlockToolbar, {
+      props: {
+        content: { type, json_content: [], options: null } as never,
+        blockKey: 'images-1',
+        canMoveUp: true,
+        canMoveDown: true,
+        canDelete: true,
+      },
+      global: { stubs },
+    });
+
+    await wrapper.findAll('button').find(button => button.text().includes('rich-content.add_image'))!.trigger('click');
+    wrapper.findComponent({ name: 'ImageSelector' }).vm.$emit('submit', { src: '/new.webp', alt: 'New', title: '' });
+
+    const updated = wrapper.emitted('update:content')?.at(-1)?.[0] as { json_content: unknown[] };
+    expect(updated.json_content).toEqual([expected]);
+  });
+
   it('disables deleting an image when only one image is left', async () => {
     const wrapper = mount(RCImageListBlockToolbar, {
       props: {

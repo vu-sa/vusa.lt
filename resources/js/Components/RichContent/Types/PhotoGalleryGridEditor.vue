@@ -80,6 +80,7 @@ import { useIsMobile } from '@/Composables/useIsMobile';
 
 import RCSectionOptions from '../Editor/RCSectionOptions.vue';
 import RCImageTileGrid from '../Editor/RCImageTileGrid.vue';
+import { imageLists } from '../Editor/imageList';
 
 import PhotoGalleryTileSettingsFields from './PhotoGalleryTileSettingsFields.vue';
 
@@ -101,14 +102,7 @@ const gapChoice = computed({
   set: (value: 'small' | 'medium' | 'large') => { options.value!.gap = value; },
 });
 
-function createImage(): PhotoGalleryGrid['json_content'][number] {
-  return {
-    src: '',
-    alt: '',
-    heightClass: 'h-52',
-    decorations: [],
-  };
-}
+const { createItem: createImage } = imageLists['photo-gallery'];
 
 const showTileSettings = ref(false);
 const tileSettingsIndex = ref<number | null>(null);

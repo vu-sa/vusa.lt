@@ -27,10 +27,9 @@ import type { ImageGrid } from '@/Types/contentParts';
 import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/Components/ui/dropdown-menu';
 
 import RCImageTileGrid from '../Editor/RCImageTileGrid.vue';
+import { imageLists, type GridImage } from '../Editor/imageList';
 
 import IFluentCheckmark12Regular from '~icons/fluent/checkmark12-regular';
-
-type GridImage = ImageGrid['json_content'][number];
 
 const modelValue = defineModel<ImageGrid['json_content']>({ default: () => [] });
 
@@ -49,7 +48,5 @@ function tileSpanClass(image: GridImage): string {
   return image.colspan;
 }
 
-function createItem(): GridImage {
-  return { colspan: 'col-span-2', image: '', alt: '', title: '' };
-}
+const { createItem } = imageLists['image-grid'];
 </script>

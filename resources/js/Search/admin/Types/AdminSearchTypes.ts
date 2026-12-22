@@ -66,7 +66,6 @@ export interface DateRange {
 export type AdminSearchStatus =
   | 'idle'
   | 'searching'
-  | 'loading-facets'
   | 'loading-more'
   | 'error';
 

@@ -129,6 +129,7 @@ import type { ImageGrid, PhotoGalleryGrid } from '@/Types/contentParts';
 import RCWidthPicker from '../RCWidthPicker.vue';
 import RCSectionToolbarOptions from '../RCSectionToolbarOptions.vue';
 import { withWidth } from '../blockWidth';
+import { addImage, imageLists, moveItem, removeItem, replaceImage, type PickedImage } from '../imageList';
 import { getContentType, type BlockWidth, type ContentPart } from '../../Types';
 
 import RCBlockToolbarShell from './RCBlockToolbarShell.vue';
@@ -140,7 +141,6 @@ import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
 import IFluentImage24Regular from '~icons/fluent/image24-regular';
 
 type ImageListPart = ContentPart<ImageGrid['json_content'] | PhotoGalleryGrid['json_content']>;
-interface PickerImage { src: string; alt: string; title: string }
 interface ListedImage { src: string; alt: string; title?: string }
 
 const props = defineProps<{
@@ -161,8 +161,8 @@ const emit = defineEmits<{
 }>();
 
 const activeImageIndex = ref<number | null>(null);
-const isImageGrid = computed(() => props.content.type === 'image-grid');
 const isPhotoGallery = computed(() => props.content.type === 'photo-gallery');
+const list = computed(() => imageLists[isPhotoGallery.value ? 'photo-gallery' : 'image-grid']);
 const contentType = computed(() => getContentType(props.content.type));
 const allowedWidths = computed<BlockWidth[]>(() => (
   contentType.value.allowedWidths ?? [contentType.value.defaultWidth]
@@ -174,43 +174,33 @@ const galleryOptions = computed<PhotoGalleryGrid['options']>({
   get: () => (props.content.options ?? { columns: '4', gap: 'medium', showLightbox: true }) as PhotoGalleryGrid['options'],
   set: options => emit('update:content', { ...props.content, options }),
 });
-const images = computed<ListedImage[]>(() => props.content.json_content.map(image => (
-  isImageGrid.value
-    ? { src: (image as ImageGrid['json_content'][number]).image, alt: (image as ImageGrid['json_content'][number]).alt ?? '', title: (image as ImageGrid['json_content'][number]).title }
-    : { src: (image as PhotoGalleryGrid['json_content'][number]).src, alt: (image as PhotoGalleryGrid['json_content'][number]).alt, title: (image as PhotoGalleryGrid['json_content'][number]).title }
-)));
+const images = computed<ListedImage[]>(() => props.content.json_content.map(image => ({
+  src: String((image as Record<string, unknown>)[list.value.srcKey] ?? ''),
+  alt: image.alt ?? '',
+  title: image.title,
+})));
 
-function onImageSubmit(image: PickerImage): void {
+function emitImages(json_content: object[]): void {
+  emit('update:content', { ...props.content, json_content } as ImageListPart);
+}
+
+function onImageSubmit(image: PickedImage): void {
   const index = activeImageIndex.value;
   if (index === null) return;
 
-  const next = [...props.content.json_content];
-  if (isImageGrid.value) {
-    const item: ImageGrid['json_content'][number] = { colspan: 'col-span-2', image: image.src, alt: image.alt, title: image.title };
-    if (index === -1) next.push(item);
-    else next[index] = { ...(next[index] as ImageGrid['json_content'][number]), ...item };
-  }
-  else {
-    const item: PhotoGalleryGrid['json_content'][number] = { src: image.src, alt: image.alt, title: image.title, heightClass: 'h-52', decorations: [] };
-    if (index === -1) next.push(item);
-    else next[index] = { ...(next[index] as PhotoGalleryGrid['json_content'][number]), ...item };
-  }
-
-  emit('update:content', { ...props.content, json_content: next });
+  emitImages(index === -1
+    ? addImage<object>(props.content.json_content, list.value.srcKey, list.value.createItem, image)
+    : replaceImage<object>(props.content.json_content, index, list.value.srcKey, image));
   activeImageIndex.value = null;
 }
 
 function removeImage(index: number): void {
   if (props.content.json_content.length <= 1) return;
-  emit('update:content', { ...props.content, json_content: props.content.json_content.filter((_, currentIndex) => currentIndex !== index) });
+  emitImages(removeItem<object>(props.content.json_content, index));
 }
 
 function moveImage(from: number, to: number): void {
-  const json_content = [...props.content.json_content];
-  const [image] = json_content.splice(from, 1);
-  if (!image) return;
-  json_content.splice(to, 0, image);
-  emit('update:content', { ...props.content, json_content });
+  emitImages(moveItem<object>(props.content.json_content, from, to));
 }
 
 function setWidth(width: BlockWidth): void {

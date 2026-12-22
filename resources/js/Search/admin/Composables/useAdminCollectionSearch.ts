@@ -43,7 +43,7 @@ export interface UseAdminCollectionSearchOptions {
   /** Initial query from URL or default */
   initialQuery?: string;
   rememberKey?: string;
-  /** Whether to load initial facets on mount */
+  /** Whether the first search also asks for every facet value */
   loadFacetsOnMount?: boolean;
   /** Whether to perform initial search on mount */
   searchOnMount?: boolean;
@@ -139,7 +139,6 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
 
   // Computed properties
   const isSearching = computed(() => status.value === 'searching');
-  const isLoadingFacets = computed(() => status.value === 'loading-facets');
   const isLoadingMore = computed(() => status.value === 'loading-more');
   const hasResults = computed(() => results.value.length > 0);
   const hasMoreResults = computed(() => currentPage.value < totalPages.value);
@@ -177,51 +176,6 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
       return false;
     }
     return true;
-  };
-
-  /**
-   * Load initial facets (all available filter options)
-   */
-  const loadInitialFacets = (): Promise<void> => {
-    if (initialFacetsPromise) return initialFacetsPromise;
-    if (initialFacetsLoaded.value) return Promise.resolve();
-    initialFacetsPromise = fetchInitialFacets().finally(() => {
-      initialFacetsPromise = null;
-    });
-    return initialFacetsPromise;
-  };
-
-  const fetchInitialFacets = async () => {
-    if (!validateCollectionAccess()) return;
-
-    status.value = 'loading-facets';
-
-    try {
-      const rawFacets = await adminSearch.loadInitialFacets(collection, facetConfig.facetBy, {
-        queryBy: facetConfig.queryBy,
-        filterBy: baseFilterBy.value,
-      });
-
-      initialFacets.value = parseFacets(rawFacets, facetConfig, filters.value);
-      initialFacetsLoaded.value = true;
-
-      // If no current facets, use initial as default
-      if (facets.value.length === 0) {
-        facets.value = [...initialFacets.value];
-      }
-    }
-    catch (err) {
-      console.error('Failed to load initial facets:', err);
-      error.value = {
-        type: 'server',
-        message: err instanceof Error ? err.message : 'Unknown error',
-        userMessage: 'Nepavyko įkelti filtrų. Bandyk dar kartą.',
-        retryable: true,
-      };
-    }
-    finally {
-      status.value = 'idle';
-    }
   };
 
   /**
@@ -554,7 +508,6 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
     if (syncToUrl) loadFromUrl();
 
     isMounted = true;
-    if (!searchOnMount && loadFacetsOnMount) await loadInitialFacets();
 
     if (searchOnMount) {
       await performSearch(false);
@@ -597,7 +550,6 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
     // Computed
     isReady,
     isSearching,
-    isLoadingFacets,
     isLoadingMore,
     hasResults,
     hasMoreResults,
@@ -614,7 +566,6 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
     setSortBy,
     refresh,
     clearError,
-    loadInitialFacets,
 
     // URL sync
     syncStateToUrl,

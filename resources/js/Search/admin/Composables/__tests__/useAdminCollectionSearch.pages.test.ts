@@ -18,7 +18,6 @@ vi.mock('@/Composables/useAdminSearch', () => ({
     initialize: vi.fn().mockResolvedValue(undefined),
     hasCollectionAccess: () => true,
     getCollectionApiKey: () => 'key',
-    loadInitialFacets: vi.fn().mockResolvedValue([]),
     searchWithFacets: search.searchWithFacets,
   }),
 }));
