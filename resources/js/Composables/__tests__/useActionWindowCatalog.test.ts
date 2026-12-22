@@ -82,6 +82,14 @@ describe('useActionWindowCatalog', () => {
   });
 });
 
+it('opens the kuratorius update in its own mode of the duty wizard', () => {
+  const target = { kind: 'route', routeName: 'duties.updateUsersWizard', routeParams: { mode: 'curators' } };
+  vi.mocked(usePage).mockReturnValue(createMockPage({ adminNavigation: catalog([action('curator_update', target as never)]) }));
+
+  expect(resolveCatalog().findPersona('coordinator')?.actions[0]?.target)
+    .toEqual({ kind: 'route', route: 'duties.updateUsersWizard', params: { mode: 'curators' } });
+});
+
 it('shows the campaign chooser under the coordinator persona only when catalogued', () => {
   vi.mocked(usePage).mockReturnValue(createMockPage({ adminNavigation: catalog([action('ask_activity', { kind: 'screen', screen: 'activity.campaign' })]) }));
   const resolved = resolveCatalog();

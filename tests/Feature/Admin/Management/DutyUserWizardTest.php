@@ -1,5 +1,8 @@
 <?php
 
+use App\Actions\Media\SyncImageMedia;
+use App\Enums\SystemDutyType;
+use App\Enums\TenantType;
 use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Institution;
@@ -9,8 +12,12 @@ use App\Models\Role;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\SystemDutyTypes;
+use App\Settings\DutyTypeSettings;
 use App\Support\MorphMap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
@@ -62,14 +69,14 @@ describe('wizard page access', function (): void {
             ->has('institutions')
             ->has('assignableTenants')
             ->has('institutionTypes')
+            ->has('studyPrograms')
             // Lazy-loaded data (NOT present on initial load, loaded via partial reload)
-            ->missing('studyPrograms')
             ->missing('users')
             ->missing('dutyTypes')
         );
     });
 
-    test('wizard loads study programs and attachable duty types on request', function (): void {
+    test('wizard sends study programs and loads attachable duty types on request', function (): void {
         $program = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['en']]);
         $type = DutyType::factory()->create();
         $this->dutyManager->givePermissionTo('roles.update.*');
@@ -77,10 +84,9 @@ describe('wizard page access', function (): void {
         asUserWithInertia($this->dutyManager)->get(route('duties.updateUsersWizard'))
             ->assertOk()->assertInertia(fn (Assert $page) => $page
             ->missing('users')
-            ->missing('studyPrograms')
             ->missing('dutyTypes')
-            ->reloadOnly(['studyPrograms', 'dutyTypes'], fn (Assert $partial) => $partial
-                ->where('studyPrograms', fn ($rows) => collect($rows)->firstWhere('id', $program->id)['languages'] === ['en'])
+            ->where('studyPrograms', fn ($rows) => collect($rows)->firstWhere('id', $program->id)['languages'] === ['en'])
+            ->reloadOnly('dutyTypes', fn (Assert $partial) => $partial
                 ->where('dutyTypes', fn ($rows) => collect($rows)->pluck('id')->contains($type->id))
                 ->missing('users')));
     });
@@ -93,12 +99,11 @@ describe('wizard page access', function (): void {
 
         asUserWithInertia($this->dutyManager)->get(route('duties.updateUsersWizard'))
             ->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->reloadOnly('studyPrograms', fn (Assert $partial) => $partial
-                ->where('studyPrograms', function ($programs) use ($assigned, $unassigned): bool {
-                    $ids = collect($programs)->pluck('id');
+            ->where('studyPrograms', function ($programs) use ($assigned, $unassigned): bool {
+                $ids = collect($programs)->pluck('id');
 
-                    return $ids->contains($assigned->id) && ! $ids->contains($unassigned->id);
-                })));
+                return $ids->contains($assigned->id) && ! $ids->contains($unassigned->id);
+            }));
     });
 
     test('wizard includes institution types for creation', function (): void {
@@ -556,5 +561,239 @@ test('batch assignments keep language overrides per person', function (): void {
         'duty_id' => $this->duty->id,
         'dutiable_id' => $users[0]->id,
         'languages' => null,
+    ]);
+});
+
+test('a handover keeps the dates and submitted study details and leaves personal overrides on the outgoing term', function (): void {
+    $outgoing = makeUser($this->tenant);
+    $incoming = makeUser($this->tenant);
+    $programme = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+    $note = ['lt' => 'Kitų programų studentai', 'en' => 'Students from other programmes'];
+    $start = today()->addWeek();
+    $lastDay = $start->copy()->subDay()->toDateString();
+    $term = Dutiable::factory()->active()->forDuty($this->duty)->forUser($outgoing)->withStudyProgram($programme)->create([
+        'study_degrees' => ['BA'],
+        'languages' => ['en'],
+        'study_program_note' => $note,
+        'description' => ['lt' => '<p>Aprašymas</p>', 'en' => '<p>Description</p>'],
+        'additional_email' => 'outgoing@example.com',
+        'additional_photo' => '/uploads/outgoing.jpg',
+    ]);
+
+    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'return_to' => 'curators',
+        'user_changes' => [
+            [
+                'user_id' => $incoming->id,
+                'action' => 'add',
+                'start_date' => $start->toDateString(),
+                'study_program_ids' => [$programme->id],
+                'study_degrees' => ['BA'],
+                'languages' => ['en'],
+                'study_program_note' => $note,
+            ],
+            ['user_id' => $outgoing->id, 'action' => 'remove', 'end_date' => $lastDay],
+        ],
+    ])->assertSessionHasNoErrors()
+        ->assertRedirectToRoute('duties.updateUsersWizard', ['mode' => 'curators', 'tenant' => $this->tenant->id])
+        ->assertSessionHas('success', __('dutiables.assign.members_updated'));
+
+    expect($term->fresh()->end_date->toDateString())->toBe($lastDay);
+    $incomingTerm = $incoming->dutiables()->where('duty_id', $this->duty->id)->sole();
+    expect($incomingTerm->start_date->toDateString())->toBe($start->toDateString())
+        ->and($incomingTerm->end_date)->toBeNull()
+        ->and($incomingTerm->studyPrograms->modelKeys())->toBe([$programme->id])
+        ->and($incomingTerm->studyDegreeValues())->toBe(['BA'])
+        ->and($incomingTerm->assignedLanguages())->toBe(['en'])
+        ->and($incomingTerm->getTranslations('study_program_note'))->toBe($note)
+        ->and($incomingTerm->getTranslations('description'))->toBe([])
+        ->and($incomingTerm->additional_email)->toBeNull()
+        ->and($incomingTerm->additional_photo)->toBeNull();
+});
+
+test('batch additions attach a new person’s profile photo and an existing person’s term photo', function (): void {
+    Storage::fake('spatieMediaLibrary');
+    $this->dutyManagerDuty->givePermissionTo('users.create.padalinys');
+    $existing = makeUser($this->tenant);
+    $profile = stageImage($this->dutyManager, 'existing.png');
+    app(SyncImageMedia::class)->execute($existing, 'profile_photo', ['id' => $profile->id], $this->dutyManager);
+    $newProfile = stageImage($this->dutyManager, 'new.png');
+    $termPhoto = stageImage($this->dutyManager, 'term.png');
+
+    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [
+            ['user_id' => $existing->id, 'action' => 'add', 'photo_media' => ['id' => $termPhoto->id, 'focal_point' => '40% 30%']],
+            ['user_id' => 'new-person', 'action' => 'add'],
+        ],
+        'new_users' => [[
+            'name' => 'New Member', 'email' => 'new-profile@example.com', 'temp_id' => 'new-person',
+            'profile_photo_media' => ['id' => $newProfile->id],
+        ]],
+    ])->assertSessionHasNoErrors();
+
+    $new = User::query()->where('email', 'new-profile@example.com')->sole();
+    $newTerm = $new->dutiables()->where('duty_id', $this->duty->id)->sole();
+    $existingTerm = $existing->dutiables()->where('duty_id', $this->duty->id)->sole();
+    expect($new->getFirstMedia('profile_photo')->id)->toBe($newProfile->id)
+        ->and($newTerm->getFirstMedia('photo'))->toBeNull()
+        ->and($existing->fresh()->getFirstMedia('profile_photo')->id)->toBe($profile->id)
+        ->and($existingTerm->getFirstMedia('photo')->id)->toBe($termPhoto->id)
+        ->and($existingTerm->getFirstMedia('photo')->getCustomProperty('focal_point'))->toBe('40% 30%');
+});
+
+test('another person’s upload refuses the whole batch', function (bool $onProfile): void {
+    Storage::fake('spatieMediaLibrary');
+    $this->dutyManagerDuty->givePermissionTo('users.create.padalinys');
+    $term = Dutiable::factory()->active()->forDuty($this->duty)->create();
+    $incoming = makeUser($this->tenant);
+    $upload = stageImage($this->regularUser);
+    $ref = ['id' => $upload->id];
+
+    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [
+            ['user_id' => $term->dutiable_id, 'action' => 'remove'],
+            ['user_id' => 'new-person', 'action' => 'add'],
+            ['user_id' => $incoming->id, 'action' => 'add', ...($onProfile ? [] : ['photo_media' => $ref])],
+        ],
+        'new_users' => [[
+            'temp_id' => 'new-person', 'name' => 'New Member', 'email' => 'refused@example.com',
+            ...($onProfile ? ['profile_photo_media' => $ref] : []),
+        ]],
+    ])->assertSessionHasErrors($onProfile ? 'new_users.0.profile_photo_media.id' : 'user_changes.2.photo_media.id');
+
+    $this->assertDatabaseMissing('users', ['email' => 'refused@example.com']);
+    expect($this->duty->dutiables()->sole()->id)->toBe($term->id)
+        ->and($term->fresh()->end_date)->toBeNull()
+        ->and($upload->fresh()->model_id)->toBe($upload->model_id);
+})->with(['profile photo' => true, 'term photo' => false]);
+
+test('the batch refuses a submitted return URL', function (): void {
+    $holder = makeUser($this->tenant);
+
+    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'return_to' => 'https://example.com/',
+        'user_changes' => [['user_id' => $holder->id, 'action' => 'add']],
+    ])->assertSessionHasErrors('return_to');
+
+    expect($this->duty->dutiables()->exists())->toBeFalse();
+});
+
+test('the wizard returns manageable curator subtypes and full term details with private fields redacted elsewhere', function (): void {
+    $root = DutyType::factory()->create();
+    $subtype = DutyType::factory()->create(['parent_id' => $root->id]);
+    $otherType = DutyType::factory()->create();
+    app(DutyTypeSettings::class)->fill([SystemDutyType::Curator->settingKey() => $root->id])->save();
+    app(SystemDutyTypes::class)->flush();
+
+    $this->dutyManager->givePermissionTo('duties.create.*');
+    $this->duty->types()->attach($subtype);
+    $otherDuty = Duty::factory()->for($this->institution)->create();
+    $otherDuty->types()->attach($otherType);
+    $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->whereIn('type', TenantType::representationalValues())->firstOrFail();
+    $unmanaged = Duty::factory()->for(Institution::factory()->for($otherTenant))->create();
+    $unmanaged->types()->attach($root);
+
+    $programme = StudyProgram::factory()->forTenant($this->tenant)->create();
+    $holder = User::factory()->create(['profile_photo_focal_point' => '35% 45%']);
+    $term = Dutiable::factory()->active()->forDuty($this->duty)->forUser($holder)->withStudyProgram($programme)->create([
+        'languages' => ['lt', 'en'],
+        'study_degrees' => ['BA'],
+        'study_program_note' => ['en' => 'English note'],
+        'description' => ['lt' => '<p>Aprašymas</p>', 'en' => '<p>Description</p>'],
+        'additional_email' => 'curator@example.com',
+        'additional_photo' => '/uploads/curator.jpg',
+    ]);
+    $blank = Dutiable::factory()->active()->forDuty($this->duty)->create(['description' => ['lt' => '<p></p>']]);
+    DB::table('dutiables')->where('id', $blank->id)->update(['study_program_note' => '{"en":null}']);
+    $private = Dutiable::factory()->active()->forDuty($unmanaged)->create([
+        'study_program_note' => ['lt' => 'Privati pastaba'],
+        'description' => ['lt' => '<p>Privatus aprašymas</p>'],
+        'additional_email' => 'private@example.com',
+    ]);
+
+    $response = asUser($this->dutyManager)->get(route('duties.updateUsersWizard'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('curatorDutyIds', [$this->duty->id]));
+    $duties = collect($response->inertiaProps('institutions'))->pluck('duties')->collapse()->keyBy('id');
+    $holders = collect($duties[$this->duty->id]['current_or_upcoming_users'])->keyBy('pivot.id');
+    $pivot = $holders[$term->id]['pivot'];
+
+    expect($holders[$term->id]['profile_photo_focal_point'])->toBe('35% 45%');
+    expect($pivot)->toMatchArray([
+        'id' => $term->id,
+        'start_date' => $term->start_date->toDateString(),
+        'end_date' => null,
+        'via_dutiable_id' => null,
+        'tenant_id' => null,
+        'study_degrees' => ['BA'],
+        'languages' => ['lt', 'en'],
+        'study_program_note' => ['lt' => '', 'en' => 'English note'],
+        'description' => ['lt' => '<p>Aprašymas</p>', 'en' => '<p>Description</p>'],
+        'additional_email' => 'curator@example.com',
+        'additional_photo' => '/uploads/curator.jpg',
+    ]);
+    expect($pivot['study_programs'])->toHaveCount(1)
+        ->and($pivot['study_programs'][0]['id'])->toBe($programme->id);
+    expect($holders[$blank->id]['pivot'])->toMatchArray(['study_program_note' => null, 'description' => null]);
+    expect($duties[$unmanaged->id]['current_or_upcoming_users'][0]['pivot'])->toMatchArray([
+        'id' => $private->id, 'study_program_note' => null, 'description' => null, 'additional_email' => null,
+    ]);
+});
+
+test('adding a temporary user refuses a term photo', function (): void {
+    $this->dutyManagerDuty->givePermissionTo('users.create.padalinys');
+
+    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [['user_id' => 'new-person', 'action' => 'add', 'photo_media' => null]],
+        'new_users' => [['temp_id' => 'new-person', 'name' => 'New Member', 'email' => 'new-person@example.com']],
+    ])->assertSessionHasErrors('user_changes.0.photo_media');
+
+    $this->assertDatabaseMissing('users', ['email' => 'new-person@example.com']);
+});
+
+test('the wizard returns an empty curator list when no curator type is configured', function (): void {
+    app(DutyTypeSettings::class)->fill([SystemDutyType::Curator->settingKey() => null])->save();
+    app(SystemDutyTypes::class)->flush();
+
+    asUser($this->dutyManager)->get(route('duties.updateUsersWizard'))
+        ->assertInertia(fn (Assert $page) => $page->where('curatorDutyIds', []));
+});
+
+test('ending a member closes an open later term and leaves an earlier planned end alone', function (): void {
+    $member = User::factory()->create();
+    $running = Dutiable::factory()->forDuty($this->duty)->forUser($member)->create([
+        'start_date' => today()->subYear(), 'end_date' => today()->addMonth(),
+    ]);
+    $next = Dutiable::factory()->forDuty($this->duty)->forUser($member)->create([
+        'start_date' => today()->addMonth()->addDay(), 'end_date' => null,
+    ]);
+    $lastDay = today()->addMonths(3)->toDateString();
+
+    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [['user_id' => $member->id, 'action' => 'remove', 'end_date' => $lastDay]],
+    ])->assertSessionHasNoErrors();
+
+    expect($running->refresh()->end_date->toDateString())->toBe(today()->addMonth()->toDateString())
+        ->and($next->refresh()->end_date->toDateString())->toBe($lastDay);
+});
+
+test('a delegate sees private term details only for seats of tenants they may update', function (): void {
+    $other = Tenant::factory()->create();
+    $owner = Tenant::factory()->create();
+    $shared = Duty::factory()->for(Institution::factory()->for($owner))->create();
+    $shared->assignableTenants()->attach([$this->tenant->id => ['quota' => 3], $other->id => ['quota' => 3]]);
+    $readerRole = Role::create(['name' => 'Wizard reader', 'guard_name' => 'web']);
+    $readerRole->syncPermissions(['duties.read.padalinys']);
+    $readerDuty = Duty::factory()->for(Institution::factory()->for($other))->create();
+    $readerDuty->assignRole($readerRole);
+    Dutiable::factory()->active()->forDuty($readerDuty)->forUser($this->dutyManager)->create();
+
+    $own = Dutiable::factory()->active()->forDuty($shared)->create(['tenant_id' => $this->tenant->id, 'additional_email' => 'own@example.com']);
+    $foreign = Dutiable::factory()->active()->forDuty($shared)->create(['tenant_id' => $other->id, 'additional_email' => 'foreign@example.com']);
+
+    $page = asUser($this->dutyManager->fresh())->get(route('duties.updateUsersWizard'))->assertOk()->inertiaPage();
+    $emails = collect($page['props']['institutions'])->pluck('duties')->collapse()->firstWhere('id', $shared->id)['current_or_upcoming_users'];
+
+    expect(collect($emails)->pluck('pivot.additional_email', 'pivot.id')->all())->toEqual([
+        $own->id => 'own@example.com', $foreign->id => null,
     ]);
 });

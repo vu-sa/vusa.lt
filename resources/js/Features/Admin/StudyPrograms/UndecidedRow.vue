@@ -42,8 +42,8 @@ import { computed, ref } from 'vue';
 
 import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';
+import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 
-import StudyScopeSelect from './StudyScopeSelect.vue';
 import type { ImportDecision, OfficialProgram, UndecidedProgram } from './types';
 
 type OfficialOption = OfficialProgram & { label: string };

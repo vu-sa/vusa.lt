@@ -291,6 +291,10 @@ return [
             'title' => 'Duty update',
             'description' => 'Update members across several duties at once',
         ],
+        'curator_update' => [
+            'title' => 'Mentor update',
+            'description' => 'Hand mentor duties over to new members',
+        ],
         'mailing_list' => [
             'title' => 'Mailing list',
             'description' => 'A new Mailman list whose recipients follow duties',

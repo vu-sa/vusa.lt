@@ -70,7 +70,7 @@ const filteredTools = computed<NavigationTileItem[]>(() => {
           label: $t(action.label),
           description: action.description ? $t(action.description) : null,
           icon: (action.entityType ? getEntityTypeDefinition(action.entityType)?.icon : undefined) ?? FileStack,
-          href: route(action.target.routeName),
+          href: route(action.target.routeName, action.target.routeParams),
         }]
       : [])
     .filter(matchesQuery);

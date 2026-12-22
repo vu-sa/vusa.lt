@@ -102,7 +102,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Duty and users table qualifiers for the dated Dutiable::activeOn() vacancy count and duties_* / tenants payload keys.
     'app/Actions/Visak/GetTenantMeetingStatistics.php' => ["'duties" => 17, "'tenants'" => 2, "'users'" => 1, '->duties' => 2],
     // The wizard loads the institution's active duty catalog and uses permission-scoped assigning tenants.
-    'app/Services/Duties/DutyUserWizardPresenter.php' => ['->duties' => 2, "'duties" => 3, '->tenants' => 1],
+    'app/Services/Duties/DutyUserWizardPresenter.php' => ['->duties' => 3, "'duties" => 5, '->tenants' => 1],
     // Reservation participants and the actor's resource-management tenant scope.
     'app/Services/Reservations/ReservationPresenter.php' => ['->tenants' => 1, '->users' => 3, "'users'" => 2],
     // Eager-loads explicit reservation participants for the view policy.
@@ -197,7 +197,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Fail-closed historical containment, blocking tenant names, and the actor's ModelAuthorizer scope.
     'app/Policies/UserPolicy.php' => ['->tenants' => 7, "'tenants'" => 1],
     // Duty route names and route patterns for admin navigation.
-    'app/Services/AdminNavigation/AdminNavigationCatalog.php' => ["'duties" => 5],
+    'app/Services/AdminNavigation/AdminNavigationCatalog.php' => ["'duties" => 6],
     // Agenda item tenants are the meeting's institution tenants.
     'app/Services/AgendaItemPresenter.php' => ['->tenants' => 1, "'tenants'" => 2],
     // Gantt shows all terms and reuses the meeting's institution tenants for its agenda.

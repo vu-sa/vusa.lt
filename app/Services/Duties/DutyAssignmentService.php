@@ -272,7 +272,7 @@ class DutyAssignmentService
         foreach ($terms as $term) {
             if ($term->start_date->toDateString() > $lastDay) {
                 DutyAssignmentActor::as($actor, fn () => $term->delete());
-            } elseif ($term->end_date?->toDateString() !== $lastDay) {
+            } elseif ($term->end_date === null || $term->end_date->toDateString() > $lastDay) {
                 $this->validateTermEdit($term, null, $lastDay, $term->tenant_id, $attribute);
                 DutyAssignmentActor::as($actor, fn () => $term->update(['end_date' => $lastDay]));
             }

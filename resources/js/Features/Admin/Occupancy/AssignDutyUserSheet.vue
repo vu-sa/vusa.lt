@@ -233,7 +233,9 @@
             </p>
             <StudyLanguageTags v-model="form.languages" :options="MENTORING_LANGUAGES" :label="$t('Kuravimo kalba')" />
             <p class="text-xs text-muted-foreground">
-              {{ $t('Matoma vusa.lt') }}<template v-if="!form.languages?.length"> · {{ languageFallback }}</template>
+              {{ $t('Matoma vusa.lt') }}<template v-if="!form.languages?.length">
+                · {{ languageFallback }}
+              </template>
             </p>
             <p v-if="form.errors.languages" class="text-xs text-destructive">
               {{ form.errors.languages }}
@@ -265,7 +267,7 @@
               id="study_program_note"
               v-model="form.study_program_note[descriptionLocale]"
               maxlength="100"
-              :placeholder="$t('Pvz., 1 kursas')"
+              :placeholder="$t('Pvz., 1 grupė')"
             />
             <p class="text-xs text-muted-foreground">
               {{ $t('Matoma vusa.lt') }} · {{ $t('Rodoma skliaustuose po pareigybės pavadinimo.') }}
@@ -400,6 +402,7 @@ import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { imageFromCachedUrl } from '@/Types/media';
 import { Label } from '@/Components/ui/label';
 import StudyLanguageTags from '@/Components/AdminForms/StudyLanguageTags.vue';
+import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import { NativeSelect, type NativeSelectOption } from '@/Components/ui/native-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { useApi } from '@/Composables/useApi';
@@ -407,10 +410,8 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import type { AssignmentDuty, AssignmentTerm, AssignmentUser, ExistingTerm } from '@/Types/DutyAssignment';
 import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
-import { inheritedLanguages, MENTORING_LANGUAGES, studyLanguagesLabel, type StudyLanguage } from '@/Utils/studyLanguages';
+import { inheritedLanguages, MENTORING_LANGUAGES, offersMentoringLanguage, studyLanguagesLabel, type StudyLanguage } from '@/Utils/studyLanguages';
 import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
-
-import StudyScopeSelect from '../StudyPrograms/StudyScopeSelect.vue';
 
 import DutySearchField, { type DutyHit } from './DutySearchField.vue';
 
@@ -533,7 +534,10 @@ const saveLabel = computed(() => (isEditing.value ? $t('Išsaugoti') : $t('Prisk
 // A programme only means something on a curator's term; one already set is never hidden.
 const mayBeCurator = computed(() => dutyTypeIds.value === null
   || isCuratorDuty(dutyTypeIds.value, (page.props.curatorDutyTypeIds as number[] | undefined) ?? []));
-const showLanguages = computed(() => mayBeCurator.value || !!props.dutiable?.languages?.length);
+const languagePrograms = computed(() => availableStudyPrograms.value.filter(program => form.study_program_ids.includes(String(program.id))));
+const offersLanguage = computed(() => offersMentoringLanguage(languagePrograms.value, form.study_degrees));
+/** A language saved earlier stays visible, so it can still be removed. */
+const showLanguages = computed(() => !!props.dutiable?.languages?.length || (mayBeCurator.value && offersLanguage.value));
 const showStudyProgram = computed(() => availableStudyPrograms.value.length > 0 && (
   mayBeCurator.value
   || !!props.dutiable?.study_programs?.length
@@ -782,8 +786,11 @@ const programOptions = computed(() => availableStudyPrograms.value.map(program =
 const studyScopeError = computed(() => Object.entries(form.errors)
   .find(([field]) => /^study_(program_ids|degrees)/.test(field))?.[1]);
 
+watch(showLanguages, (shown) => {
+  if (!shown) form.languages = null;
+});
 const languageFallback = computed(() => {
-  const chosen = availableStudyPrograms.value.filter(program => form.study_program_ids.includes(String(program.id)));
+  const chosen = languagePrograms.value;
   const language = studyLanguagesLabel(inheritedLanguages(chosen)).toLowerCase();
 
   return chosen.length === 0

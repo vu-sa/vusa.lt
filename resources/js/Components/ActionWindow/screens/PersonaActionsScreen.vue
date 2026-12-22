@@ -38,6 +38,6 @@ const run = (action: ActionWindowAction) => {
   }
 
   close();
-  router.visit(route(action.target.route));
+  router.visit(route(action.target.route, action.target.params));
 };
 </script>

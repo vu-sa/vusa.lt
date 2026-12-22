@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <!-- Selected institution header -->
-    <div class="flex items-center gap-3 p-3.5 sm:p-4 border border-border bg-muted/40">
+    <div v-if="!curatorGroup" class="flex items-center gap-3 p-3.5 sm:p-4 border border-border bg-muted/40">
       <div class="flex size-9 items-center justify-center border border-border bg-background shrink-0">
         <InstitutionIcon class="size-4 text-foreground" />
       </div>
@@ -13,7 +13,7 @@
           {{ wizard.state.institution?.name }}
         </p>
       </div>
-      <Button variant="outline" size="sm" @click="wizard.previousStep()">
+      <Button variant="outline" size="sm" @click="context ? context.goBack() : wizard.previousStep()">
         <Edit3 class="size-3.5 mr-1.5" />
         {{ $t('Keisti') }}
       </Button>
@@ -178,7 +178,7 @@
 
       <!-- Create duty button -->
       <Button
-        v-if="canCreateDuty"
+        v-if="canCreateDuty && !curatorGroup"
         variant="outline"
         class="w-full border-dashed"
         @click="openCreateForm"
@@ -313,6 +313,15 @@ import DuplicateDutyWarning from '@/Components/AdminForms/DuplicateDutyWarning.v
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { initials } from '@/Utils/String';
 
+import type { CuratorGroup } from './useDutyWizardSteps';
+import { DUTY_WIZARD_CONTEXT } from './wizardContext';
+
+const props = defineProps<{
+  /** Kuratorius mode: offer just these duties of one padalinys. */
+  curatorGroup?: CuratorGroup | null;
+}>();
+
+const context = inject(DUTY_WIZARD_CONTEXT, undefined);
 const wizard = inject<ReturnType<typeof useDutyUserWizard>>('dutyUserWizard')!;
 const dutyTypesRef = inject<ComputedRef<App.Entities.DutyType[]> | App.Entities.DutyType[]>('dutyTypes', []);
 
@@ -395,6 +404,8 @@ const createDuty = () => {
 };
 
 const duties = computed(() => {
+  if (props.curatorGroup) return props.curatorGroup.duties.map(({ duty }) => duty as DeepReadonly<App.Entities.Duty>);
+
   return wizard.state.institution?.duties || [];
 });
 
@@ -412,13 +423,21 @@ const sortedDuties = computed(() => {
   return [...filteredDuties.value].sort((a, b) => {
     const emptyFirst = Number(isEmptyDuty(b)) - Number(isEmptyDuty(a));
 
-    return emptyFirst || (a.name?.toString() || '').localeCompare(b.name?.toString() || '');
+    // Old kuratorius duties without people are leftovers, not vacancies.
+    return (props.curatorGroup ? -emptyFirst : emptyFirst) || (a.name?.toString() || '').localeCompare(b.name?.toString() || '');
   });
 });
 
 const selectDuty = (duty: DeepReadonly<App.Entities.Duty>) => {
-  wizard.setDuty(duty);
-  wizard.nextStep();
+  const proceed = () => {
+    const institution = props.curatorGroup?.duties.find(candidate => candidate.duty.id === duty.id)?.institution;
+    if (institution) wizard.setInstitution(institution);
+    wizard.setDuty(duty);
+    wizard.nextStep();
+  };
+
+  if (context && wizard.state.duty?.id !== duty.id) context.confirmDiscard(proceed);
+  else proceed();
 };
 
 const clearSearch = () => {

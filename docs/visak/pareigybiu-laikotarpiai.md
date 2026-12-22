@@ -72,7 +72,7 @@ pareigybės laikotarpį**. Joje:
 - suskleistuose **Papildomuose nustatymuose**:
   - **Papildomas el. paštas** – rodomas prie šio nario kontaktų;
   - **Papildoma nuotrauka** – rodoma vietoj nario profilio nuotraukos;
-  - **Studijų programa** ir jos pastaba (pvz., „1 kursas“) – rodomos skliaustuose po pareigybės
+  - **Studijų programa** ir jos pastaba (pvz., „1 grupė“ arba specializacija) – rodomos skliaustuose po pareigybės
     pavadinimu (tik kuratorių pareigybėms arba jei jau nurodytos);
   - ar viešai naudoti originalų pareigybės pavadinimą ir **Papildomas aprašymas**, rodomas vietoj
     pareigybės aprašymo;

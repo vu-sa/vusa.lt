@@ -50,7 +50,7 @@ use Illuminate\Support\Facades\Cache;
 class AdminNavigationCatalog
 {
     /** Bump the suffix when the payload shape or a gate changes, so a deploy never serves the old menu from cache. */
-    public const string CACHE_PREFIX = 'admin-navigation-v23-';
+    public const string CACHE_PREFIX = 'admin-navigation-v24-';
 
     /** Canonical workspace order shared by the shell and the permission matrix editor. */
     public const array WORKSPACE_KEYS = ['pradzia', 'atstovavimas', 'rezervacijos', 'svetaine', 'organizacija', 'sistema', 'wiki'];
@@ -397,6 +397,7 @@ class AdminNavigationCatalog
                 CreateAction::route('new_mailing_list', 'shell.actions.new_mailing_list.title', null, 'mailing_list', 'mailingLists.create', Visibility::can('create', MailingList::class), paletteOnly: true),
                 CreateAction::route('new_tenant', 'shell.actions.new_tenant.title', null, 'tenant', 'tenants.index', Visibility::callback(fn (User $user): bool => $user->can('viewAny', Tenant::class) && $user->can('create', Tenant::class)), paletteOnly: true, routeParams: ['create' => '1']),
                 CreateAction::route('duty_update', 'shell.actions.duty_update.title', 'shell.actions.duty_update.description', 'duty', 'duties.updateUsersWizard', Visibility::can('create', Duty::class), createsRecord: false),
+                CreateAction::route('curator_update', 'shell.actions.curator_update.title', 'shell.actions.curator_update.description', 'duty', 'duties.updateUsersWizard', Visibility::can('create', Duty::class), createsRecord: false, routeParams: ['mode' => 'curators']),
                 CreateAction::route('duty_periods', 'shell.actions.duty_periods.title', 'shell.actions.duty_periods.description', 'dutiable', 'dutiables.timeline', Visibility::can('viewAny', Duty::class), createsRecord: false),
                 CreateAction::route('new_learning_step', 'shell.actions.new_learning_step.title', 'shell.actions.new_learning_step.description', 'learning_step', 'learningSteps.create', Visibility::can('create', LearningStep::class)),
             ],
