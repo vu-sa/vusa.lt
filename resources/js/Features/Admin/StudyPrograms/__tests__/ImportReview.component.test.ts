@@ -23,7 +23,7 @@ const item = (overrides: Partial<ImportItem> = {}): ImportItem => ({
 
 const preview = (overrides: Partial<ImportPreview> = {}): ImportPreview => ({
   fingerprint: 'abc',
-  sources: { registry: { count: 2, latest_change: '2025-08-19' }, admission: { count: 1 } },
+  sources: { registry: { count: 2, latest_change: '2025-08-19' }, admission: { count: 1, unmatched: [] } },
   undecided: [{ id: 'p1', name: 'Informatika', degree: 'BA', tenant: 'VU SA MIF', terms_count: 3, current_terms_count: 0, candidates: ['6121BX004', '6211BX003'] }],
   new: [item()],
   changed: [],
@@ -50,6 +50,13 @@ const openGroup = async (wrapper: ReturnType<typeof render>['wrapper'], name: st
 };
 
 describe('ImportReview', () => {
+  it('names the listed programmes that have no clear state code', async () => {
+    const { wrapper } = render(preview({ sources: { registry: null, admission: { count: 1, unmatched: ['Dalyko pedagogika: istorija'] } } }));
+    await openGroup(wrapper, 'unmatched');
+
+    expect(wrapper.get('[data-testid="import-group-unmatched"]').text()).toContain('Dalyko pedagogika: istorija');
+  });
+
   it('leaves an unclear programme undecided until someone links it', async () => {
     const { wrapper, state } = render();
     expect(state.undecidedCount.value).toBe(1);

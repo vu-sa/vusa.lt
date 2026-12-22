@@ -7,6 +7,8 @@ return [
     'registry_empty' => 'CSV faile nerasta tinkamų Vilniaus universiteto programų.',
     'registry_unreadable' => 'Nepavyko atverti registro failo.',
     'admission_empty' => 'Priėmimo sąraše nerasta programų.',
+    'direct_admission_list' => 'Tai tiesioginio priėmimo sąrašas, jame tik kelios programos. Įkelk priėmimo statistiką arba magistro sąrašą.',
+    'statistics_need_registry' => 'Šiame sąraše nėra valstybinių kodų, todėl įkelk ir registro CSV.',
     'unknown_faculty' => 'Neatpažintas padalinys: :heading.',
     'duplicate_faculty' => 'Programa :code nurodyta prie dviejų padalinių.',
     'invalid_decision' => 'Gali pasirinkti veiksmą tik prie programų, kurias reikia peržiūrėti.',

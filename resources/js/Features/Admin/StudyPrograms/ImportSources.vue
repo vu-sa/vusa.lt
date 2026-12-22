@@ -2,8 +2,8 @@
   <div class="space-y-10">
     <FormSection :title="$t('VU priėmimo sąrašai')">
       <p class="max-w-2xl text-sm text-muted-foreground">
-        {{ $t('Iš jų sužinomos naujos programos, jų padalinys ir dėstymo kalba. Įkelk visus šių metų sąrašus: bakalauro ir vientisųjų, magistro, pedagogikos.') }}
-        <a href="https://www.vu.lt/studijos/stojantiesiems" target="_blank" rel="noopener noreferrer" class="font-medium text-brand underline underline-offset-4">{{ $t('Ieškoti vu.lt') }}</a>
+        {{ $t('Iš jų sužinomos naujos programos, jų padalinys ir dėstymo kalba. Įkelk šių metų magistro ir pedagogikos programų sąrašą bei bakalauro ir vientisųjų studijų priėmimo statistiką.') }}
+        <a href="https://www.vu.lt/stojantiesiems/bakalauro-ir-vientisosios-studijos" target="_blank" rel="noopener noreferrer" class="font-medium text-brand underline underline-offset-4">{{ $t('Bakalauro statistika vu.lt') }}</a>
       </p>
       <FileChoice
         id="admission"
@@ -32,7 +32,7 @@
     </FormSection>
 
     <p class="max-w-2xl text-sm text-muted-foreground">
-      {{ $t('Užtenka ir vieno šaltinio, bet geriausia įkelti abu. Kol nepatvirtinsi, niekas nepasikeis.') }}
+      {{ $t('Geriausia įkelti abu šaltinius. Bakalauro statistikoje nėra valstybinių kodų, todėl jai būtinas registras. Kol nepatvirtinsi, niekas nepasikeis.') }}
     </p>
   </div>
 </template>

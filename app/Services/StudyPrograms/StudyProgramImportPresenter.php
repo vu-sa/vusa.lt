@@ -14,7 +14,7 @@ final class StudyProgramImportPresenter
     /**
      * @return array{preview: array{
      *     fingerprint: string,
-     *     sources: array{registry: array{count: int, latest_change: string|null}|null, admission: array{count: int}|null},
+     *     sources: array{registry: array{count: int, latest_change: string|null}|null, admission: array{count: int, unmatched: list<string>}|null},
      *     undecided: list<array{id: string, name: string, degree: string, tenant: string|null, terms_count: int, current_terms_count: int, candidates: list<string>}>,
      *     new: list<array{
      *         key: string, state_code: string, name: string, name_en: string|null, degree: string|null, tenant: string|null,
@@ -104,7 +104,7 @@ final class StudyProgramImportPresenter
             'fingerprint' => $comparison->fingerprint,
             'sources' => [
                 'registry' => $registry === null ? null : ['count' => count($registry->programs), 'latest_change' => $registry->latestChange],
-                'admission' => $admission === null ? null : ['count' => count($admission->programs)],
+                'admission' => $admission === null ? null : ['count' => count($admission->programs), 'unmatched' => $admission->unmatched],
             ],
             'undecided' => $undecided,
             'new' => self::items($comparison->new, $catalogue),

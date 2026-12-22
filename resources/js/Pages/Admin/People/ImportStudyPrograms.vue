@@ -43,7 +43,7 @@ import { ConfirmDialog } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import ImportReview from '@/Features/Admin/StudyPrograms/ImportReview.vue';
 import ImportSources from '@/Features/Admin/StudyPrograms/ImportSources.vue';
-import { EMPTY_ROW_MARK, readPdfLayoutText } from '@/Features/Admin/StudyPrograms/pdfLayoutText';
+import { DOCUMENT_SEPARATOR, readPdfLayoutText } from '@/Features/Admin/StudyPrograms/pdfLayoutText';
 import type { ImportPreview } from '@/Features/Admin/StudyPrograms/types';
 import { useImportDecisions } from '@/Features/Admin/StudyPrograms/useImportDecisions';
 import { ModelEnum } from '@/Types/enums';
@@ -77,7 +77,7 @@ async function compare(): Promise<void> {
     const texts = await Promise.all(admissionFiles.value.map(readPdfLayoutText));
     // A scanned PDF has no text; sent with a registry file it would be dropped without a word.
     if (texts.some(text => text.trim() === '')) throw new Error('No text in the PDF');
-    sources.admission_text = texts.length > 0 ? texts.join(`\n${EMPTY_ROW_MARK}\n`) : null;
+    sources.admission_text = texts.length > 0 ? texts.join(DOCUMENT_SEPARATOR) : null;
   }
   catch {
     admissionError.value = $t('Nepavyko perskaityti PDF. Patikrink, ar tai VU priėmimo sąrašas, ir pabandyk dar kartą.');

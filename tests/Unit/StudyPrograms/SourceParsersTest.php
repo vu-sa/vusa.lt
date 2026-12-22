@@ -1,9 +1,12 @@
 <?php
 
 use App\Enums\DegreeEnum;
+use App\Support\StudyPrograms\AdmissionDocuments;
 use App\Support\StudyPrograms\AdmissionListText;
+use App\Support\StudyPrograms\OfficialStudyProgram;
 use App\Support\StudyPrograms\RegistryCsv;
 use App\Support\StudyPrograms\StudyProgramImportException;
+use App\Support\StudyPrograms\StudyProgramSource;
 
 test('the registry keeps supported university programmes and their source metadata', function (): void {
     $stream = fopen(base_path('tests/Fixtures/study-programs/registry.csv'), 'rb');
@@ -83,4 +86,58 @@ test('the admission list refuses unknown faculties, conflicting faculties and em
     ['NAUJAS FAKULTETAS', 'NAUJAS FAKULTETAS'],
     ["FIZIKOS FAKULTETAS\n1 6211CX003 Chemija\nFILOLOGIJOS FAKULTETAS\n1 6211CX003 Chemija", '6211CX003'],
     ['', ''],
+]);
+
+function statisticsRegistry(): StudyProgramSource
+{
+    $programs = [];
+    foreach ([
+        ['6121LX017', 'Vadyba', 'BA', null],
+        ['6211LX017', 'Vadyba', 'MA', null],
+        ['6121BX006', 'Programų sistemos', 'BA', null],
+        ['6121BX009', 'Programų sistemos', 'BA', 'sa'],
+        ['6121NX020', 'Skandinavistika', 'BA', null],
+        ['6121NX024', 'Vidurio ir Rytų Europos kalbos ir kultūros', 'BA', null],
+        ['6121MX044', 'Ikimokyklinio ugdymo pedagogika ir priešmokyklinis ugdymas', 'BA', 'sa'],
+        ['6121MX066', 'Dalyko pedagogika', 'BA', null],
+        ['6121MX068', 'Dalyko pedagogika', 'BA', null],
+        ['6011KX002', 'Teisė', 'INTEGRATED_STUDIES', null],
+    ] as [$code, $name, $degree, $tenant]) {
+        $programs[$code] = new OfficialStudyProgram($code, $name, null, DegreeEnum::from($degree), $tenant);
+    }
+
+    return new StudyProgramSource($programs);
+}
+
+test('bachelor statistics without codes are matched through the registry', function (): void {
+    $source = AdmissionDocuments::parse(file_get_contents(base_path('tests/Fixtures/study-programs/admission-statistics-browser.txt')), statisticsRegistry());
+    $rows = $source->programs;
+
+    expect($rows)->toHaveCount(7)
+        ->and($rows['6121LX017']->languages)->toBe(['lt', 'en'])
+        ->and($rows['6121LX017']->tenantAlias)->toBe('evaf')
+        ->and($rows['6121BX006']->tenantAlias)->toBe('mif')
+        ->and($rows['6121BX009']->tenantAlias)->toBe('sa')
+        ->and($rows['6121NX020']->languages)->toBe(['en'])
+        ->and($rows['6121NX024']->languages)->toBeNull()
+        ->and($rows['6121NX024']->languageNote)->toBe('vykdoma lenkų k.')
+        ->and($rows['6121MX044']->tenantAlias)->toBe('sa')
+        ->and($rows['6011KX002']->languages)->toBe(['lt'])
+        ->and($source->unmatched)->toContain('Dalyko pedagogika: istorija', 'Matematikos mokymas ir edukometrija');
+});
+
+test('coded lists and statistics can be uploaded together', function (): void {
+    $source = AdmissionDocuments::parse(implode(AdmissionDocuments::SEPARATOR, [
+        file_get_contents(base_path('tests/Fixtures/study-programs/admission-statistics-browser.txt')),
+        "FIZIKOS FAKULTETAS\n1 6211CX003 Chemija",
+    ]), statisticsRegistry());
+
+    expect($source->programs)->toHaveCount(8)->toHaveKeys(['6211CX003', '6121LX017']);
+});
+
+test('statistics without a registry and direct admission lists are refused', function (string $text, ?StudyProgramSource $registry, string $key): void {
+    expect(fn () => AdmissionDocuments::parse($text, $registry))->toThrow(StudyProgramImportException::class, __('study_program_import.'.$key));
+})->with([
+    ["Fizikos fakultetas 173 0 20 193\nFizika 91 0 9 100", null, 'statistics_need_registry'],
+    ["KONKURSINIO BALO SANDARA\nTEISĖS FAKULTETAS\n4. 6011KX002 Teisė", null, 'direct_admission_list'],
 ]);

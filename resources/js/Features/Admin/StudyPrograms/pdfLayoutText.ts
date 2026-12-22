@@ -14,6 +14,8 @@ const COLUMN_GAP = 0.9;
 const EMPTY_ROW = 2.7;
 /** Stands for an empty row: VU's 2026 list left TSPMI's heading blank, so its programmes would pass to the faculty above. */
 export const EMPTY_ROW_MARK = '---';
+/** Between the texts of two PDFs; each kind of list is read differently. */
+export const DOCUMENT_SEPARATOR = '\f';
 
 /**
  * Rebuilds the printed lines of one page from text positions. A PDF stores text in the order it was

@@ -33,6 +33,14 @@
       </ul>
     </ImportGroup>
 
+    <ImportGroup name="unmatched" :title="$t('Nepavyko susieti su registru')" :hint="$t('Šios programos yra VU sąraše, bet registre jų kodas nerastas arba neaiškus. Jei kurios trūksta, sukurk ją ranka.')" :count="unmatched.length">
+      <ul class="divide-y divide-border">
+        <li v-for="name in unmatched" :key="name" class="py-2 text-sm">
+          {{ name }}
+        </li>
+      </ul>
+    </ImportGroup>
+
     <ImportGroup name="not-listed" :title="$t('Nėra įkeltuose sąrašuose')" :hint="$t('Šiemet jos gali nepriimti naujų studentų arba trūksta kurio nors sąrašo. Jos lieka nepakeistos.')" :count="preview.not_listed.length">
       <ul class="divide-y divide-border">
         <li v-for="program in preview.not_listed" :key="program.id" class="py-2 text-sm">
@@ -70,6 +78,8 @@ const groups = computed(() => [
   { name: 'changed', title: $t('Pasikeitusios programos'), hint: $t('Pasikeitė pavadinimas, pakopa, kalba arba padalinys.'), items: questionsFirst(props.preview.changed) },
   { name: 'deregistered', title: $t('Išregistruotos programos'), hint: $t('Nebebus siūlomos priskiriant narius. Istorija liks.'), items: props.preview.deregistered },
 ]);
+
+const unmatched = computed(() => [...new Set(props.preview.sources.admission?.unmatched ?? [])]);
 
 const officialOptions = computed(() => {
   const degrees = getDegreeOptions();

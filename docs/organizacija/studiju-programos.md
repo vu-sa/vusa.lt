@@ -96,7 +96,9 @@ Studijų programų sąrašą galima palyginti su oficialiais VU ir registro duom
 
 Sąrašą užtenka atnaujinti kartą per metus, pasibaigus priėmimui. Naudojami du šaltiniai:
 
-- **VU priėmimo sąrašai** (PDF) – iš jų sužinomos naujos programos, jų padalinys ir dėstymo kalba.
+- **VU priėmimo sąrašai** (PDF) – iš jų sužinomos naujos programos, jų padalinys ir dėstymo kalba. Tinka du
+  dokumentai: magistro ir pedagogikos programų sąrašas bei bakalauro ir vientisųjų studijų priėmimo statistika.
+  Tiesioginio priėmimo sąrašas netinka, nes jame tik kelios programos.
 - **Studijų programų registras** (CSV) – iš jo sužinomi oficialūs pavadinimai, pakopa ir išregistruotos programos.
 
 1. Studijų programų sąrašo viršuje spausk **Atnaujinti sąrašą**.
@@ -104,8 +106,9 @@ Sąrašą užtenka atnaujinti kartą per metus, pasibaigus priėmimui. Naudojami
 3. Spausk **Palyginti**. Kol nepatvirtinsi, niekas nepasikeis.
 4. Skiltyje **Reikia tavo sprendimo** nurodyk, kuri tai oficiali programa, arba pasirink jos nebesiūlyti ar palikti kaip yra. Ko nenuspręsi, tas nepasikeis.
 5. Peržiūrėk kitas skiltis ir nuimk varnelę nuo pakeitimų, kurių nereikia.
-6. Jei prie naujos programos sąraše nenurodytas padalinys, pasirink jį. Kitaip programa nebus pridėta.
-7. Spausk **Atnaujinti sąrašą** ir patvirtink.
+6. Skiltyje **Nepavyko susieti su registru** rodomos VU programos, kurių kodo registre nėra arba jis neaiškus. Jei kurios trūksta, [sukurk ją ranka](#kurimas).
+7. Jei prie naujos programos sąraše nenurodytas padalinys, pasirink jį. Kitaip programa nebus pridėta.
+8. Spausk **Atnaujinti sąrašą** ir patvirtink.
 
 Atnaujinant nieko neištrinama visam laikui. Tos pačios programos įrašai [sujungiami](#sujungimas), o jų narių
 pareigos perkeliamos. Programos, kurių nėra įkeltuose sąrašuose, lieka nepakeistos, nes jose dar gali būti studentų.

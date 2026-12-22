@@ -8,7 +8,7 @@ use App\Http\Requests\ApplyStudyProgramImportRequest;
 use App\Http\Requests\PreviewStudyProgramImportRequest;
 use App\Models\StudyProgram;
 use App\Services\StudyPrograms\StudyProgramImportPresenter;
-use App\Support\StudyPrograms\AdmissionListText;
+use App\Support\StudyPrograms\AdmissionDocuments;
 use App\Support\StudyPrograms\RegistryCsv;
 use App\Support\StudyPrograms\StudyProgramImportException;
 use App\Support\StudyPrograms\StudyProgramSource;
@@ -42,7 +42,7 @@ class StudyProgramImportController extends AdminController
         $registry = $file instanceof UploadedFile ? $this->parseRegistry($file) : null;
 
         try {
-            $admission = $text === null ? null : AdmissionListText::parse($text);
+            $admission = $text === null ? null : AdmissionDocuments::parse($text, $registry);
         } catch (StudyProgramImportException $exception) {
             throw ValidationException::withMessages(['admission_text' => $exception->getMessage()]);
         }

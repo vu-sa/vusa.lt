@@ -6,10 +6,13 @@ use App\Enums\DegreeEnum;
 
 final readonly class StudyProgramSource
 {
-    /** @param array<string, OfficialStudyProgram> $programs */
-    public function __construct(public array $programs, public ?string $latestChange = null) {}
+    /**
+     * @param  array<string, OfficialStudyProgram>  $programs
+     * @param  list<string>  $unmatched  Listed programmes without exactly one state code
+     */
+    public function __construct(public array $programs, public ?string $latestChange = null, public array $unmatched = []) {}
 
-    /** @return array{programs: array<string, array{stateCode: string, name: string, nameEn: ?string, degree: ?string, tenantAlias: ?string, deregisteredOn: ?string, languages: ?list<'lt'|'en'>, languageNote: ?string}>, latestChange: ?string} */
+    /** @return array{programs: array<string, array{stateCode: string, name: string, nameEn: ?string, degree: ?string, tenantAlias: ?string, deregisteredOn: ?string, languages: ?list<'lt'|'en'>, languageNote: ?string}>, latestChange: ?string, unmatched: list<string>} */
     public function toArray(): array
     {
         $programs = [];
@@ -18,10 +21,10 @@ final readonly class StudyProgramSource
         }
         ksort($programs);
 
-        return ['programs' => $programs, 'latestChange' => $this->latestChange];
+        return ['programs' => $programs, 'latestChange' => $this->latestChange, 'unmatched' => $this->unmatched];
     }
 
-    /** @param array{programs: array<string, array{stateCode: string, name: string, nameEn: ?string, degree: ?string, tenantAlias: ?string, deregisteredOn: ?string, languages: ?list<'lt'|'en'>, languageNote: ?string}>, latestChange: ?string}|null $source */
+    /** @param array{programs: array<string, array{stateCode: string, name: string, nameEn: ?string, degree: ?string, tenantAlias: ?string, deregisteredOn: ?string, languages: ?list<'lt'|'en'>, languageNote: ?string}>, latestChange: ?string, unmatched: list<string>}|null $source */
     public static function fromArray(?array $source): ?self
     {
         if ($source === null) {
@@ -34,6 +37,6 @@ final readonly class StudyProgramSource
             $programs[$code] = new OfficialStudyProgram(...$program);
         }
 
-        return new self($programs, $source['latestChange']);
+        return new self($programs, $source['latestChange'], $source['unmatched']);
     }
 }

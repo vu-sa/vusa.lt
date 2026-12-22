@@ -42,7 +42,7 @@ export interface ImportPreview {
   fingerprint: string;
   sources: {
     registry: { count: number; latest_change: string | null } | null;
-    admission: { count: number } | null;
+    admission: { count: number; /** Listed programmes without exactly one state code. */ unmatched: string[] } | null;
   };
   undecided: UndecidedProgram[];
   new: ImportItem[];

@@ -25,7 +25,7 @@ final class AdmissionListText
     ];
 
     /** The browser's PDF reader writes this for a blank row, where VU left a faculty heading empty. */
-    private const string EMPTY_ROW = '---';
+    public const string EMPTY_ROW = '---';
 
     private const string UNKNOWN_FACULTY = '';
 
@@ -46,15 +46,13 @@ final class AdmissionListText
                 continue;
             }
 
-            $heading = mb_strtoupper($line) === $line && preg_match('/\b(?:FAKULTETAS|INSTITUTAS|CENTRAS|AKADEMIJA|MOKYKLA)$/u', $line);
+            $heading = mb_strtoupper($line) === $line && self::isFacultyName($line);
             if ($heading || $line === self::EMPTY_ROW || self::isPageFurniture($line)) {
                 self::readBlock($block, $faculty, $programs);
                 $block = [];
 
                 if ($heading) {
-                    $faculty = self::FACULTIES[$line] ?? throw new StudyProgramImportException(
-                        __('study_program_import.unknown_faculty', ['heading' => $line]),
-                    );
+                    $faculty = self::facultyAlias($line);
                 } elseif ($line === self::EMPTY_ROW && $faculty !== null) {
                     $faculty = self::UNKNOWN_FACULTY;
                 }
@@ -71,6 +69,18 @@ final class AdmissionListText
         }
 
         return new StudyProgramSource($programs);
+    }
+
+    public static function isFacultyName(string $line): bool
+    {
+        return (bool) preg_match('/\b(?:FAKULTETAS|INSTITUTAS|CENTRAS|AKADEMIJA|MOKYKLA)$/u', mb_strtoupper($line));
+    }
+
+    public static function facultyAlias(string $heading): string
+    {
+        return self::FACULTIES[mb_strtoupper($heading)] ?? throw new StudyProgramImportException(
+            __('study_program_import.unknown_faculty', ['heading' => $heading]),
+        );
     }
 
     private static function isPageFurniture(string $line): bool
