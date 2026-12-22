@@ -13,13 +13,19 @@
     :columns
     table-fixed
     actions-width="w-44"
-    table-min-width="min-w-[48rem]"
+    table-min-width="min-w-[57rem]"
     :selectable="mergeMode"
     :trash="{ count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti studijų programų')"
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
     <template #actions>
+      <Button v-if="canImport && !isTrash && !mergeMode" as-child variant="outline" size="lg">
+        <Link :href="route('studyPrograms.import.show')">
+          <RefreshCw aria-hidden="true" />
+          {{ $t('Atnaujinti sąrašą') }}
+        </Link>
+      </Button>
       <Button v-if="canMerge && !isTrash" variant="outline" size="lg" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
         <Merge aria-hidden="true" />
         {{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti programas') }}
@@ -37,7 +43,7 @@
         <div class="min-w-0 flex-1">
           <CollectionPrimaryCell :title="item.name" :href="isTrash ? undefined : route('studyPrograms.edit', item.id)" />
           <p class="mt-2 text-xs text-muted-foreground">
-            {{ [item.tenant?.shortname, degreeLabel(item.degree), item.languages?.length ? studyLanguagesLabel(item.languages) : null].filter(Boolean).join(' · ') }}
+            {{ [item.tenant?.shortname, degreeLabel(item.degree), item.languages?.length ? studyLanguagesLabel(item.languages) : null, item.state_code, item.retired_at ? $t('nebesiūloma') : null].filter(Boolean).join(' · ') }}
           </p>
         </div>
       </CollectionRow>
@@ -45,6 +51,7 @@
 
     <template #cell="{ item, column }">
       <CollectionPrimaryCell v-if="column.key === 'name'" :title="item.name" :href="isTrash ? undefined : route('studyPrograms.edit', item.id)" />
+      <span v-else-if="column.key === 'state_code'" class="text-muted-foreground tabular-nums">{{ item.state_code ?? '—' }}</span>
       <span v-else-if="column.key === 'degree'" class="text-muted-foreground">{{ degreeLabel(item.degree) }}</span>
       <span v-else-if="column.key === 'languages'" class="text-muted-foreground">{{ item.languages?.length ? studyLanguagesLabel(item.languages) : '—' }}</span>
       <span v-else-if="column.key === 'tenant'" class="text-muted-foreground">{{ item.tenant?.shortname ?? '—' }}</span>
@@ -75,7 +82,7 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Merge, Plus } from '@lucide/vue';
+import { Merge, Plus, RefreshCw } from '@lucide/vue';
 import { computed, ref, toRef } from 'vue';
 
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
@@ -107,6 +114,7 @@ const isTrash = isTrashView();
 const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.studyProgram));
 const canForceDelete = computed(() => Boolean(page.props.auth?.can?.forceDelete?.studyProgram));
 const { hasCollectionAction } = useAdminNavigation();
+const canImport = computed(() => hasCollectionAction('studyPrograms.index', 'import'));
 const canMerge = computed(() => hasCollectionAction('studyPrograms.index', 'merge'));
 
 // `?merge=1` is the palette's "Sujungti studijų programas" entry point.
@@ -117,7 +125,7 @@ const degreeLabel = (value: string) => props.degreeOptions.find(option => option
 
 const source = useLocalCollectionSource<StudyProgramRow>({
   items: toRef(props, 'studyPrograms'),
-  searchText: program => [program.name, program.degree, program.tenant?.shortname],
+  searchText: program => [program.name, program.state_code, program.degree, program.tenant?.shortname],
   defaultSort: 'name:asc',
   sortOptions: () => [
     { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)'), by: program => program.name },
@@ -138,6 +146,12 @@ const source = useLocalCollectionSource<StudyProgramRow>({
       label: $t('Dėstymo kalba'),
       get: program => languagesToChoice(program.languages) || 'none',
       valueLabel: value => studyLanguagesLabel(value === 'none' ? null : choiceToLanguages(value)),
+    },
+    {
+      field: 'offered',
+      label: $t('Priskiriant narius'),
+      get: program => (program.retired_at ? 'no' : 'yes'),
+      valueLabel: value => (value === 'no' ? $t('Nebesiūloma') : $t('Siūloma')),
     },
     { field: 'tenant', label: $t('Padalinys'), get: program => program.tenant?.shortname },
   ],
@@ -163,6 +177,7 @@ function merged(): void {
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Studijų programa'), sortField: 'name' },
+  { key: 'state_code', label: $t('Valstybinis kodas'), class: 'w-36' },
   { key: 'degree', label: $t('Laipsnis'), class: 'w-40', sortField: 'degree' },
   { key: 'languages', label: $t('Dėstymo kalba'), class: 'w-40' },
   { key: 'tenant', label: $t('Padalinys'), class: 'w-32', sortField: 'tenant' },
