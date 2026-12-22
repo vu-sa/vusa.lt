@@ -36,6 +36,7 @@ use App\Http\Controllers\Api\Admin\NavigationLinkApiController;
 use App\Http\Controllers\Api\Admin\PendingUploadApiController;
 use App\Http\Controllers\Api\Admin\PermalinkPreviewApiController;
 use App\Http\Controllers\Api\Admin\ProblemApiController;
+use App\Http\Controllers\Api\Admin\ProblemCategoryApiController;
 use App\Http\Controllers\Api\Admin\PushSubscriptionApiController;
 use App\Http\Controllers\Api\Admin\RecordAbilitiesApiController;
 use App\Http\Controllers\Api\Admin\ReservationApiController;
@@ -158,6 +159,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::post('duties', [DutyApiController::class, 'store'])->name('duties.store');
         Route::post('institutions', [InstitutionApiController::class, 'store'])->name('institutions.store');
         Route::get('problems', [ProblemApiController::class, 'index'])->name('problems.index');
+        Route::get('problemCategories/{problemCategory}/problems', [ProblemCategoryApiController::class, 'problems'])->name('problemCategories.problems');
         Route::get('forms', [FormApiController::class, 'index'])->name('forms.index');
         Route::get('banners', [BannerApiController::class, 'index'])->name('banners.index');
         Route::get('eventTypes', [EventTypeApiController::class, 'index'])->name('eventTypes.index');

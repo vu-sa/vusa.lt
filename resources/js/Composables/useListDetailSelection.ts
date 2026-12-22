@@ -61,8 +61,9 @@ export function useListDetailSelection<T>(options: ListDetailSelectionOptions<T>
     if (root && target && target !== document.body && !root.contains(target)) {
       return false;
     }
-    const isRow = Boolean(options.rowSelector && target?.closest(options.rowSelector));
-    const isDetailArrow = event.key !== 'Enter' && Boolean(options.detailSelector && target?.closest(options.detailSelector));
+    const isInDetail = Boolean(options.detailSelector && target?.closest(options.detailSelector));
+    const isRow = !isInDetail && Boolean(options.rowSelector && target?.closest(options.rowSelector));
+    const isDetailArrow = event.key !== 'Enter' && isInDetail;
 
     return isRow || isDetailArrow || !target?.closest(CONTROLS);
   }
