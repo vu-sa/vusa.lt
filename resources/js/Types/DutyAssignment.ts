@@ -27,6 +27,7 @@ export interface AssignmentTerm {
   end_date?: string | null;
   study_program_id?: string | null;
   study_program_note?: unknown;
+  languages?: string[] | null;
   description?: unknown;
   additional_email?: string | null;
   additional_photo?: string | null;

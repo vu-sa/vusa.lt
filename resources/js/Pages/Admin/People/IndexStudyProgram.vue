@@ -37,7 +37,7 @@
         <div class="min-w-0 flex-1">
           <CollectionPrimaryCell :title="item.name" :href="isTrash ? undefined : route('studyPrograms.edit', item.id)" />
           <p class="mt-2 text-xs text-muted-foreground">
-            {{ [item.tenant?.shortname, degreeLabel(item.degree)].filter(Boolean).join(' · ') }}
+            {{ [item.tenant?.shortname, degreeLabel(item.degree), item.languages?.length ? studyLanguagesLabel(item.languages) : null].filter(Boolean).join(' · ') }}
           </p>
         </div>
       </CollectionRow>
@@ -46,6 +46,7 @@
     <template #cell="{ item, column }">
       <CollectionPrimaryCell v-if="column.key === 'name'" :title="item.name" :href="isTrash ? undefined : route('studyPrograms.edit', item.id)" />
       <span v-else-if="column.key === 'degree'" class="text-muted-foreground">{{ degreeLabel(item.degree) }}</span>
+      <span v-else-if="column.key === 'languages'" class="text-muted-foreground">{{ item.languages?.length ? studyLanguagesLabel(item.languages) : '—' }}</span>
       <span v-else-if="column.key === 'tenant'" class="text-muted-foreground">{{ item.tenant?.shortname ?? '—' }}</span>
       <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
@@ -85,6 +86,7 @@ import type { CollectionColumn } from '@/Components/Collection/types';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import MergeRecordsDialog, { type MergeRecord } from '@/Components/Merge/MergeRecordsDialog.vue';
 import { Button } from '@/Components/ui/button';
+import { choiceToLanguages, languagesToChoice, studyLanguagesLabel } from '@/Utils/studyLanguages';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
@@ -131,6 +133,12 @@ const source = useLocalCollectionSource<StudyProgramRow>({
   ],
   facets: [
     { field: 'degree', label: $t('Laipsnis'), get: program => program.degree, valueLabel: degreeLabel },
+    {
+      field: 'languages',
+      label: $t('Dėstymo kalba'),
+      get: program => languagesToChoice(program.languages) || 'none',
+      valueLabel: value => studyLanguagesLabel(value === 'none' ? null : choiceToLanguages(value)),
+    },
     { field: 'tenant', label: $t('Padalinys'), get: program => program.tenant?.shortname },
   ],
 });
@@ -156,6 +164,7 @@ function merged(): void {
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Studijų programa'), sortField: 'name' },
   { key: 'degree', label: $t('Laipsnis'), class: 'w-40', sortField: 'degree' },
+  { key: 'languages', label: $t('Dėstymo kalba'), class: 'w-40' },
   { key: 'tenant', label: $t('Padalinys'), class: 'w-32', sortField: 'tenant' },
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },

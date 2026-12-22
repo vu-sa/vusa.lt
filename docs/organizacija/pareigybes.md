@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Pareigybės
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-22
 tests:
   - tests/Browser/CollectionTrashRefreshTest.php
   - resources/js/Components/AdminForms/__tests__/DutyForm.component.test.ts
@@ -340,7 +340,24 @@ Paspaudus **Priskirti** pareigybės puslapyje:
    parinktis matoma iškart, neatveriant papildomų nustatymų.
 5. **Papildomi nustatymai** (suskleisti): papildomas el. paštas, nuotrauka ir **Papildomas aprašymas**,
    rodomas viešame kontaktų sąraše vietoj pareigybės aprašymo.
-   Kuratorių pareigybėms čia rodoma ir studijų programa bei jos pastaba.
+   Kuratorių pareigybėms čia rodoma ir studijų programa, jos pastaba bei
+   [kuravimo kalba](#kuravimo-kalba).
+
+#### Kuravimo kalba {#kuravimo-kalba}
+
+<ChangelogNote date="2026-12-22" title="Kuravimo kalba">
+
+Kuratoriai ir mentoriai yra viename sąraše, o kalba nurodoma kiekvieno kuratoriaus pareigose.
+
+</ChangelogNote>
+
+Kuratoriaus kalba imama iš jo studijų programos [dėstymo kalbos](/organizacija/studiju-programos#destymo-kalba).
+Lauką **Kuravimo kalba** verta keisti tik tada, kai jis kuruoja kita kalba, pvz., lietuviškai dėstomos
+programos studentus kuruoja angliškai. Kai nenurodyta nei programos, nei kuravimo kalba, laikoma, kad
+kuruojama lietuviškai.
+
+Padalinio kontaktuose, kortelėje *Kuratoriai*, kuratorius galima atsirinkti pagal kalbą. Kuruojantys abiem
+kalbomis rodomi prie abiejų. Angliškame puslapyje pirmiausia rodomi kuruojantys anglų kalba.
 
 Nario profilyje **Pridėti pareigybę** atveria tą patį langą su jau pasirinktu nariu.
 Pareigybės paieškoje galima kartu įrašyti pareigybės ir institucijos ar padalinio žodžius,

@@ -69,6 +69,19 @@ describe('StudyProgramForm.vue', () => {
     expect(wrapper.text()).toContain('Nauja studijų programa');
   });
 
+  it.each([
+    [null, 'en', ['en']],
+    [['lt'], 'lt,en', ['lt', 'en']],
+    [['en'], '', null],
+  ])('changes the teaching languages from %j to %j', async (languages, choice, saved) => {
+    const wrapper = mountForm({ studyProgram: { name: { lt: 'Medicina', en: '' }, degree: 'BA', tenant_id: 1, languages } });
+    const form = vi.mocked(useForm).mock.results.at(-1)!.value as { languages: string[] | null };
+
+    await wrapper.get('select#languages').setValue(choice);
+
+    expect(form.languages).toEqual(saved);
+  });
+
   it('places degree and tenant fields in the aside panel with native selects', () => {
     const wrapper = mountForm();
 

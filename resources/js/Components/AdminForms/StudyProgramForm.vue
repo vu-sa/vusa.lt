@@ -44,6 +44,15 @@
           />
         </FormFieldWrapper>
 
+        <FormFieldWrapper
+          id="languages"
+          :label="$t('Dėstymo kalba')"
+          :hint="$t('Pagal ją viešuose kontaktuose atrenkami šios programos kuratoriai.')"
+          :error="form.errors.languages"
+        >
+          <NativeSelect id="languages" v-model="languageChoice" :options="studyLanguageOptions($t('Nenurodyta'))" />
+        </FormFieldWrapper>
+
         <TenantSelectField
           id="tenant_id"
           v-model="form.tenant_id"
@@ -102,6 +111,7 @@ import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { getDegreeOptions } from '@/Utils/Degrees';
+import { choiceToLanguages, languagesToChoice, studyLanguageOptions } from '@/Utils/studyLanguages';
 import { ModelEnum } from '@/Types/enums';
 
 import TenantSelectField from './TenantSelectField.vue';
@@ -122,7 +132,20 @@ const emit = defineEmits<{
 const isCreate = computed(() => !props.studyProgram?.id);
 const deleteConfirmOpen = ref(false);
 
-const form = props.rememberKey ? useForm(props.rememberKey, props.studyProgram) : useForm(props.studyProgram);
+type StudyProgramFormData = {
+  name: { lt: string; en: string };
+  degree: string;
+  tenant_id: number | null;
+  languages: string[] | null;
+};
+
+const initial = props.studyProgram as unknown as StudyProgramFormData;
+const form = props.rememberKey ? useForm(props.rememberKey, initial) : useForm(initial);
+
+const languageChoice = computed({
+  get: () => languagesToChoice(form.languages),
+  set: (choice: string) => { form.languages = choiceToLanguages(choice); },
+});
 
 const title = computed(() => getTranslatedValue(form.name));
 

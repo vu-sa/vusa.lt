@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Studijų programos
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-22
 tests:
   - tests/Feature/Admin/Management/StudyProgramControllerTest.php
   - resources/js/Components/AdminForms/__tests__/StudyProgramForm.component.test.ts
@@ -36,6 +36,19 @@ arba **Kita**.
 - Pavadinimas turi būti unikalus tame padalinyje: bandant tame pačiame padalinyje sukurti programą
   jau naudojamu pavadinimu, sistema parodo duomenų patikros klaidą.
 
+### Dėstymo kalba {#destymo-kalba}
+
+<ChangelogNote date="2026-12-22" title="Studijų programų dėstymo kalba">
+
+Programai nurodoma, kuria kalba ji dėstoma.
+
+</ChangelogNote>
+
+Programa gali būti dėstoma **lietuvių**, **anglų** arba **lietuvių ir anglų** kalbomis. Pagal tai viešuose
+kontaktuose nustatoma, kuria kalba kuruoja šios programos kuratoriai. Kol kalba nenurodyta, laikoma, kad
+programa dėstoma lietuviškai. Jei kuratorius kuruoja kita kalba, ji nurodoma
+[jo pareigose](/organizacija/pareigybes#kuravimo-kalba).
+
 ### Apsauga nuo trynimo {#apsauga}
 
 Studijų programa yra glaudžiai susijusi su studentų atstovavimo istorija:
@@ -55,6 +68,7 @@ Programų sąraše (`/mano/studyPrograms`) pateikiamos visos pasiekiamos studij�
 - **Paieška**: galima ieškoti pagal programos pavadinimą, laipsnį ar padalinio trumpinį.
 - **Filtrai**:
   - *Laipsnis* – atrenka programas pagal pakopą (Bakalauras, Magistras ir kt.).
+  - *Dėstymo kalba* – atrenka programas pagal kalbą; *Nenurodyta* parodo, kur ją dar reikia įrašyti.
   - *Padalinys* – atrenka konkretaus padalinio programas (aktualu Centrinio biuro koordinatoriams).
 - **Rikiavimas**: pagal pavadinimą nuo A iki Z arba nuo Z iki A.
 - **Šiukšlinė**: viršuje rodo ištrintų programų skaičių ir leidžia peržiūrėti bei atkurti pašalintus įrašus.
@@ -65,8 +79,9 @@ Nauja studijų programa kuriama paspaudus **Nauja studijų programa** sąrašo v
 
 1. **Pavadinimas** – įrašyk programos pavadinimą lietuvių ir anglų kalbomis (pvz., *Programų sistemos* / *Software Engineering*).
 2. **Laipsnis** – dešinėje esančiame bloke *Priskyrimas* pasirink studijų pakopą.
-3. **Padalinys** – pasirink padalinį, kuriam ši programa priklauso.
-4. Spausk **Išsaugoti**.
+3. **Dėstymo kalba** – pasirink, kuria kalba ar kalbomis programa dėstoma.
+4. **Padalinys** – pasirink padalinį, kuriam ši programa priklauso.
+5. Spausk **Išsaugoti**.
 
 ### Programos redagavimas {#redagavimas}
 
@@ -83,6 +98,7 @@ senoji programa buvo pervadinta:
 4. Pasirink, kurią programą **pasilikti kaip pagrindinę**.
 5. Patvirtink sujungimą:
    - Visi narių laikotarpiai, kurie buvo priskirti naikinamoms programoms, automatiškai perkeliami į pagrindinę programą.
+   - Jei prijungiamos programos dėstymo kalba kitokia, jos kuratoriams išsaugoma ankstesnė kalba.
    - Prijungiamos programos perkeliamos į šiukšlinę.
    - Narių veiklos istorija neprarandama.
 

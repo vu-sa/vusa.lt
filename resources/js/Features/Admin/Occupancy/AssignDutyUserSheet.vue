@@ -231,6 +231,19 @@
             </p>
           </div>
 
+          <div v-if="showLanguages" class="space-y-1.5" data-testid="assign-languages">
+            <Label for="languages" class="text-sm font-medium">
+              {{ $t('Kuravimo kalba') }}
+            </Label>
+            <NativeSelect id="languages" v-model="languageChoice" :options="languageOptions" />
+            <p class="text-xs text-muted-foreground">
+              {{ $t('Matoma vusa.lt') }} · {{ $t('Keisk tik tada, kai kuruojama ne programos dėstymo kalba.') }}
+            </p>
+            <p v-if="form.errors.languages" class="text-xs text-destructive">
+              {{ form.errors.languages }}
+            </p>
+          </div>
+
           <div v-if="showStudyProgram" class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <Label for="study_program_note" class="text-sm font-medium">
@@ -398,6 +411,7 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import type { AssignmentDuty, AssignmentTerm, AssignmentUser, ExistingTerm } from '@/Types/DutyAssignment';
 import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
+import { choiceToLanguages, languagesToChoice, studyLanguageOptions, studyLanguagesLabel, type StudyLanguage } from '@/Utils/studyLanguages';
 import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
 
 import DutySearchField, { type DutyHit } from './DutySearchField.vue';
@@ -436,7 +450,7 @@ const props = withDefaults(defineProps<{
   /** Pre-selected member. Without a fixed duty it is the fixed side and the sheet asks for the duty. */
   user?: AssignmentUser | MemberHit | null;
   /** Offered programmes; narrowed to the chosen duty's tenant when the duty is picked in the sheet. */
-  studyPrograms?: { id: string; name: unknown; tenant_id?: number | null }[];
+  studyPrograms?: { id: string; name: unknown; tenant_id?: number | null; languages?: string[] | null }[];
   existingTerms?: ExistingTerm[];
   delegatedSeatTenants?: Record<string, number> | null;
   /** Padaliniai the seat may count toward; the picker shows only with `canAssignQuota`. */
@@ -520,9 +534,11 @@ const quotaTenantOptions = computed<NativeSelectOption[]>(() => props.quotaTenan
 const saveLabel = computed(() => (isEditing.value ? $t('Išsaugoti') : $t('Priskirti')));
 
 // A programme only means something on a curator's term; one already set is never hidden.
+const mayBeCurator = computed(() => dutyTypeIds.value === null
+  || isCuratorDuty(dutyTypeIds.value, (page.props.curatorDutyTypeIds as number[] | undefined) ?? []));
+const showLanguages = computed(() => mayBeCurator.value || !!props.dutiable?.languages?.length);
 const showStudyProgram = computed(() => availableStudyPrograms.value.length > 0 && (
-  dutyTypeIds.value === null
-  || isCuratorDuty(dutyTypeIds.value, (page.props.curatorDutyTypeIds as number[] | undefined) ?? [])
+  mayBeCurator.value
   || !!props.dutiable?.study_program_id
   || hasText(asNote(props.dutiable?.study_program_note))
 ));
@@ -546,6 +562,7 @@ const initialValues = () => ({
   start_date: props.dutiable?.start_date ? String(props.dutiable.start_date).slice(0, 10) : todayIso(),
   end_date: props.dutiable?.end_date ? String(props.dutiable.end_date).slice(0, 10) : null as string | null,
   study_program_id: (props.dutiable?.study_program_id ?? null) as string | null,
+  languages: (props.dutiable?.languages ?? null) as StudyLanguage[] | null,
   additional_email: props.dutiable?.additional_email ?? '',
   photo_media: imageFromCachedUrl(props.dutiable?.additional_photo, props.dutiable?.additional_photo_focal_point ?? null),
   study_program_note: asNote(props.dutiable?.study_program_note),
@@ -568,6 +585,7 @@ const hasExtras = () => hasDescription.value
   || form.additional_email.trim() !== ''
   || !!form.photo_media
   || !!form.study_program_id
+  || !!form.languages?.length
   || hasText(form.study_program_note);
 
 const member = ref<MemberHit | null>(null);
@@ -760,6 +778,17 @@ const studyProgramValue = computed({
   set: (value: string) => {
     form.study_program_id = value === NO_STUDY_PROGRAM ? null : value;
   },
+});
+
+const languageChoice = computed({
+  get: () => languagesToChoice(form.languages),
+  set: (choice: string) => { form.languages = choiceToLanguages(choice); },
+});
+const languageOptions = computed(() => {
+  const program = availableStudyPrograms.value.find(option => String(option.id) === String(form.study_program_id));
+  const inherited = studyLanguagesLabel(program?.languages?.length ? program.languages : ['lt']);
+
+  return studyLanguageOptions(`${program ? $t('Kaip studijų programos') : $t('Nenurodyta')} · ${inherited}`);
 });
 
 const onExtrasToggle = (event: Event) => {
