@@ -17,8 +17,8 @@
       </p>
     </div>
 
-    <div v-if="loading" class="p-4" data-testid="file-grid-skeleton">
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+    <div v-if="loading" class="@container/files p-4" data-testid="file-grid-skeleton">
+      <div class="grid grid-cols-2 gap-3 @xl/files:grid-cols-3 @2xl/files:grid-cols-4 @5xl/files:grid-cols-5 @7xl/files:grid-cols-6">
         <Skeleton v-for="i in 12" :key="i" class="aspect-[4/3] w-full rounded-none" />
       </div>
     </div>
@@ -45,10 +45,10 @@
         @clear="$emit('clearFilters')"
       />
 
-      <div v-else class="flex-1 p-4">
+      <div v-else class="@container/files flex-1 p-4">
         <ul
           v-if="view === 'cards'"
-          class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
+          class="grid grid-cols-2 gap-3 @xl/files:grid-cols-3 @2xl/files:grid-cols-4 @5xl/files:grid-cols-5 @7xl/files:grid-cols-6"
           :aria-label="$t('files.ui.files')"
         >
           <li v-for="file in files" :key="file.path">
@@ -84,10 +84,10 @@
                 <th scope="col" class="px-3 py-2">
                   {{ $t('files.ui.name') }}
                 </th>
-                <th scope="col" class="hidden w-24 px-3 py-2 text-right sm:table-cell">
+                <th scope="col" class="hidden w-24 px-3 py-2 text-right @xl/files:table-cell">
                   {{ $t('files.ui.size') }}
                 </th>
-                <th scope="col" class="hidden w-32 px-3 py-2 text-right md:table-cell">
+                <th scope="col" class="hidden w-32 px-3 py-2 text-right @2xl/files:table-cell">
                   {{ $t('files.ui.modified') }}
                 </th>
                 <th v-if="fileActionsFor" scope="col" class="w-12 px-2 py-2">
@@ -133,16 +133,16 @@
                       </span>
                       <span class="block truncate text-xs text-muted-foreground">
                         <span class="uppercase">{{ getFileExtension(file.name) || '—' }}</span>
-                        <span class="sm:hidden"> · {{ formatBytes(file.size) }}</span>
+                        <span class="@xl/files:hidden"> · {{ formatBytes(file.size) }}</span>
                         <template v-if="file.directory"> · {{ relativeToRoot(file.directory) || $t('files.ui.root') }}</template>
                       </span>
                     </span>
                   </button>
                 </td>
-                <td class="hidden px-3 py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums sm:table-cell">
+                <td class="hidden px-3 py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums @xl/files:table-cell">
                   {{ formatBytes(file.size) }}
                 </td>
-                <td class="hidden px-3 py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums md:table-cell">
+                <td class="hidden px-3 py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums @2xl/files:table-cell">
                   {{ formatDate(file.modified) }}
                 </td>
                 <td v-if="fileActionsFor" class="px-2 py-1.5 text-right" @click.stop>

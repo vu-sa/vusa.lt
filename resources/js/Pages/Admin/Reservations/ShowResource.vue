@@ -94,17 +94,19 @@
           </OverviewSection>
 
           <OverviewSection v-if="resource.images.length > 0" variant="home" :title="$t('reservations.resource.photos')" :icon="ImageIcon">
-            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              <button
-                v-for="(image, index) in resource.images"
-                :key="image"
-                type="button"
-                class="block cursor-zoom-in border border-border hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                :aria-label="$t('reservations.resource.open_photo', { number: String(index + 1) })"
-                @click="openPhoto(index, $event)"
-              >
-                <MediaImage :image="resource.images_media?.[index]" sizes="(min-width: 1024px) 240px, 45vw" :src="image" alt="" loading="lazy" class="aspect-square w-full object-cover" />
-              </button>
+            <div class="@container/photos">
+              <div class="grid grid-cols-2 gap-2 @sm/photos:grid-cols-3">
+                <button
+                  v-for="(image, index) in resource.images"
+                  :key="image"
+                  type="button"
+                  class="block cursor-zoom-in border border-border hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  :aria-label="$t('reservations.resource.open_photo', { number: String(index + 1) })"
+                  @click="openPhoto(index, $event)"
+                >
+                  <MediaImage :image="resource.images_media?.[index]" sizes="(min-width: 1024px) 240px, 45vw" :src="image" alt="" loading="lazy" class="aspect-square w-full object-cover" />
+                </button>
+              </div>
             </div>
           </OverviewSection>
         </div>

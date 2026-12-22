@@ -1,34 +1,37 @@
 <template>
-  <!-- stackOnPhone sizes buttons only below sm; inside the fixed-height frame they would overflow its padding. -->
-  <div
-    :class="cn(
-      'grid w-full rounded-md border border-border bg-secondary/50 p-0.5 transition-colors',
-      stackOnPhone
-        ? 'grid-cols-2 max-sm:[&>button]:min-h-10 max-sm:pointer-coarse:[&>button]:min-h-11 sm:h-11 sm:grid-cols-[repeat(var(--segments),minmax(0,1fr))] sm:pointer-coarse:h-12'
-        : 'h-11 grid-cols-[repeat(var(--segments),minmax(0,1fr))] pointer-coarse:h-12',
-      'focus-within:bg-background focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
-      props.class,
-    )"
-    :style="{ '--segments': options.length }"
-    role="group"
-    :aria-label="label"
-    data-slot="form-segmented-control"
-  >
-    <button
-      v-for="option in options"
-      :key="String(option.value)"
-      type="button"
-      :disabled
-      :class="optionClass(option)"
-      :aria-pressed="model === option.value"
-      :data-testid="testIdPrefix ? `${testIdPrefix}-${option.testId ?? String(option.value)}` : undefined"
-      @click="model = option.value"
+  <!-- Contained only when stacking: a container cannot size to its content. -->
+  <div :class="['w-full', stackWhenNarrow && '@container/segments']">
+    <div
+      v-bind="$attrs"
+      :class="cn(
+        'grid w-full rounded-md border border-border bg-secondary/50 p-0.5 transition-colors',
+        stackWhenNarrow
+          ? ['grid-cols-2', options.length > 3 ? STACK_CLASS.many : STACK_CLASS.few]
+          : 'h-11 grid-cols-[repeat(var(--segments),minmax(0,1fr))] pointer-coarse:h-12',
+        'focus-within:bg-background focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
+        props.class,
+      )"
+      :style="{ '--segments': options.length }"
+      role="group"
+      :aria-label="label"
+      data-slot="form-segmented-control"
     >
-      <slot name="option" :option>
-        <component :is="option.icon" v-if="option.icon" class="size-4 shrink-0" aria-hidden="true" />
-      </slot>
-      <span>{{ option.label }}</span>
-    </button>
+      <button
+        v-for="option in options"
+        :key="String(option.value)"
+        type="button"
+        :disabled
+        :class="optionClass(option)"
+        :aria-pressed="model === option.value"
+        :data-testid="testIdPrefix ? `${testIdPrefix}-${option.testId ?? String(option.value)}` : undefined"
+        @click="model = option.value"
+      >
+        <slot name="option" :option>
+          <component :is="option.icon" v-if="option.icon" class="size-4 shrink-0" aria-hidden="true" />
+        </slot>
+        <span>{{ option.label }}</span>
+      </button>
+    </div>
   </div>
 </template>
 
@@ -48,6 +51,8 @@ export interface FormSegmentOption<V> {
   testId?: string;
 }
 
+defineOptions({ inheritAttrs: false });
+
 /** A 2–5 option choice on a form's canvas: one hairline frame, the chosen segment brand-filled. */
 const props = defineProps<{
   options: FormSegmentOption<T>[];
@@ -56,10 +61,16 @@ const props = defineProps<{
   testIdPrefix?: string;
   disabled?: boolean;
   voice?: 'sentence' | 'brand';
-  /** Four long labels do not fit a phone's width in one row, so they wrap to a 2×2 grid below `sm`. */
-  stackOnPhone?: boolean;
+  /** Long labels wrap to a two-column grid where one row cannot hold them. */
+  stackWhenNarrow?: boolean;
   class?: HTMLAttributes['class'];
 }>();
+
+// Four long labels need about 32rem in one row; three fit a form's sidebar.
+const STACK_CLASS = {
+  few: '@max-xs/segments:[&>button]:min-h-10 @max-xs/segments:pointer-coarse:[&>button]:min-h-11 @xs/segments:h-11 @xs/segments:grid-cols-[repeat(var(--segments),minmax(0,1fr))] @xs/segments:pointer-coarse:h-12',
+  many: '@max-lg/segments:[&>button]:min-h-10 @max-lg/segments:pointer-coarse:[&>button]:min-h-11 @lg/segments:h-11 @lg/segments:grid-cols-[repeat(var(--segments),minmax(0,1fr))] @lg/segments:pointer-coarse:h-12',
+};
 
 const model = defineModel<T>({ required: true });
 

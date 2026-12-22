@@ -1,5 +1,5 @@
 <template>
-  <div id="duty-former-names" class="-mt-2 space-y-1" data-testid="duty-former-names">
+  <div id="duty-former-names" class="@container/names -mt-2 space-y-1" data-testid="duty-former-names">
     <FieldHistoryDisclosure v-model:open="open" :label="$t('Ankstesni pavadinimai')" :count="rows.length">
       <li class="px-3 py-2 text-xs text-muted-foreground">
         {{ $t('Seni laikotarpiai rodomi su tuo metu galiojusiu pavadinimu.') }}
@@ -7,7 +7,7 @@
       <li
         v-for="(former, index) in rows"
         :key="index"
-        class="grid gap-2 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10rem_auto] sm:items-end"
+        class="grid gap-2 p-3 @xl/names:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10rem_auto] @xl/names:items-end"
         data-testid="former-name-row"
       >
         <div class="space-y-1">

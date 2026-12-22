@@ -3,6 +3,7 @@
        The row body highlights (drives the detail pane); the indicator toggles membership. -->
   <div
     v-if="selectable"
+    :data-hit-id="hit.id"
     role="button"
     tabindex="0"
     :aria-disabled="disabled"
@@ -43,6 +44,7 @@
   <!-- Navigation mode -->
   <button
     v-else
+    :data-hit-id="hit.id"
     type="button"
     :class="[
       'group flex min-h-11 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring',

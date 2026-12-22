@@ -95,7 +95,7 @@
           <FormSegmentedControl
             id="problem-status"
             v-model="form.status"
-            stack-on-phone
+            stack-when-narrow
             tabindex="-1"
             :options="statusOptions"
             :label="capitalize($tChoice('entities.problem.status', 1))"
@@ -117,7 +117,7 @@
           />
         </FormFieldWrapper>
 
-        <div class="grid gap-4 lg:grid-cols-2">
+        <div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
           <FormFieldWrapper
             id="problem-occurred-at"
             :label="capitalize($tChoice('entities.problem.occurred_at', 1))"

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex min-w-0 flex-col gap-3" data-slot="segmented-bar-chart">
+  <div class="@container/bars flex min-w-0 flex-col gap-3" data-slot="segmented-bar-chart">
     <ChartLegend v-if="!hideLegend" :items="legendItems" />
 
     <div class="border-t border-border" role="list" :aria-label="label">
@@ -11,7 +11,7 @@
         :data-bar-row="row.key"
         :class="[
           'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-border py-1.5 outline-none transition-colors',
-          'sm:grid-cols-[var(--bar-label-w,11rem)_minmax(0,1fr)_var(--bar-figure-w,4.5rem)] sm:gap-y-0',
+          '@lg/bars:grid-cols-[var(--bar-label-w,11rem)_minmax(0,1fr)_var(--bar-figure-w,4.5rem)] @lg/bars:gap-y-0',
           'focus-visible:bg-secondary/60',
           hoveredKey === row.key ? 'bg-secondary/50' : 'hover:bg-secondary/40',
         ]"
@@ -26,11 +26,11 @@
           {{ row.label }}
         </span>
 
-        <span class="text-right text-[13px] font-semibold text-foreground tabular-nums sm:order-3">
+        <span class="text-right text-[13px] font-semibold text-foreground tabular-nums @lg/bars:order-3">
           {{ row.displayFigure }}
         </span>
 
-        <div :ref="el => setTrackRef(el, rowIndex)" class="col-span-2 min-w-0 sm:order-2 sm:col-span-1">
+        <div :ref="el => setTrackRef(el, rowIndex)" class="col-span-2 min-w-0 @lg/bars:order-2 @lg/bars:col-span-1">
           <svg
             :width="trackWidth"
             :height="BAR_HEIGHT"
@@ -79,7 +79,7 @@
         data-slot="segmented-bar-totals"
         :class="[
           'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t border-foreground/40 border-b border-b-border py-1.5 outline-none transition-colors',
-          'sm:grid-cols-[var(--bar-label-w,11rem)_minmax(0,1fr)_var(--bar-figure-w,4.5rem)] sm:gap-y-0',
+          '@lg/bars:grid-cols-[var(--bar-label-w,11rem)_minmax(0,1fr)_var(--bar-figure-w,4.5rem)] @lg/bars:gap-y-0',
           'focus-visible:bg-secondary/60',
           hoveredKey === totalsRow.key ? 'bg-secondary/50' : 'hover:bg-secondary/40',
         ]"
@@ -93,10 +93,10 @@
         <span class="min-w-0 truncate text-[13px] font-semibold text-foreground">
           {{ totalsRow.label }}
         </span>
-        <span class="text-right text-[13px] font-semibold text-foreground tabular-nums sm:order-3">
+        <span class="text-right text-[13px] font-semibold text-foreground tabular-nums @lg/bars:order-3">
           {{ totalsRow.displayFigure }}
         </span>
-        <div class="col-span-2 min-w-0 sm:order-2 sm:col-span-1">
+        <div class="col-span-2 min-w-0 @lg/bars:order-2 @lg/bars:col-span-1">
           <svg
             :width="trackWidth"
             :height="BAR_HEIGHT"

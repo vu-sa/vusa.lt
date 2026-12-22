@@ -19,7 +19,7 @@
         {{ $t('dutiables.timeline.dock.multi_hint', { editable: editableCount, total: selectedRows.length }) }}
       </p>
 
-      <div class="grid gap-2 sm:grid-cols-2">
+      <div class="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
         <div class="space-y-1">
           <Label for="bulk-start" class="text-xs text-muted-foreground">
             {{ $t('dutiables.timeline.inspector.start_date') }}
@@ -183,7 +183,7 @@
         </section>
       </SpotlightPopover>
 
-      <div class="grid gap-2 sm:grid-cols-2">
+      <div class="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
         <div class="space-y-1">
           <Label for="selection-start" class="text-xs text-muted-foreground">
             {{ $t('dutiables.timeline.inspector.start_date') }}

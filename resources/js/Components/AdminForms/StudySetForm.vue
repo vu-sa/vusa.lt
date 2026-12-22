@@ -73,7 +73,7 @@
             <Input :id="`course-name-${index}`" v-model="course.name[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
           </FormFieldWrapper>
 
-          <div class="grid gap-4 sm:grid-cols-4">
+          <div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]">
             <FormFieldWrapper :id="`course-semester-${index}`" :label="$t('Semestras')">
               <FormSegmentedControl
                 :id="`course-semester-${index}`"

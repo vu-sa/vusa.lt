@@ -24,12 +24,12 @@
       </div>
 
       <CollapsibleContent>
-        <div class="px-4 pt-2 pb-4">
+        <div class="@container/folders px-4 pt-2 pb-4">
           <p v-if="filteredDirectories.length === 0" class="py-2 text-sm text-muted-foreground">
             {{ $t('files.ui.no_folders_match') }}
           </p>
 
-          <ul v-else class="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          <ul v-else class="grid grid-cols-1 gap-2 @md/folders:grid-cols-2 @2xl/folders:grid-cols-3 @5xl/folders:grid-cols-4 @7xl/folders:grid-cols-5">
             <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
             <li
               v-for="directory in filteredDirectories"

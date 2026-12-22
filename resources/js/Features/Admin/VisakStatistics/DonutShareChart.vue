@@ -1,95 +1,97 @@
 <template>
-  <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:gap-6" data-slot="donut-share-chart">
-    <div class="relative flex shrink-0 items-center justify-center self-center">
-      <svg
-        :width="SIZE"
-        :height="SIZE"
-        :viewBox="`0 0 ${SIZE} ${SIZE}`"
-        class="block shrink-0"
-        role="img"
-        :aria-label="label"
-      >
-        <g :transform="`translate(${SIZE / 2}, ${SIZE / 2})`">
-          <path
-            v-for="slice in slices"
-            :key="slice.segment.key"
-            :d="slice.path"
-            :data-donut-slice="slice.segment.key"
-            role="button"
-            tabindex="0"
-            :aria-label="`${slice.segment.label}: ${slice.segment.value} (${slice.pct}%)`"
-            :stroke-width="hoveredKey === slice.segment.key ? 1.75 : 1"
-            :class="[
-              'cursor-pointer outline-none transition-opacity',
-              chartTones[slice.segment.tone].svgTile,
-              hoveredKey && hoveredKey !== slice.segment.key ? 'opacity-45' : 'opacity-100',
-            ]"
-            @pointerenter="onEnter($event, slice)"
-            @pointermove="onMove($event, slice)"
-            @pointerleave="onLeave"
-            @focus="onFocus($event, slice)"
-            @blur="onLeave"
-          />
-          <text
-            x="0"
-            :y="centerLabel ? -5 : 0"
-            dominant-baseline="central"
-            text-anchor="middle"
-            class="fill-foreground text-[22px] font-semibold tabular-nums"
-            data-slot="donut-total"
-          >
-            {{ total }}
-          </text>
-          <text
-            v-if="centerLabel"
-            x="0"
-            y="14"
-            dominant-baseline="central"
-            text-anchor="middle"
-            class="fill-muted-foreground text-[11px]"
-          >
-            {{ centerLabel }}
-          </text>
-        </g>
-      </svg>
+  <div class="@container/donut min-w-0">
+    <div class="flex min-w-0 flex-col gap-4 @md/donut:flex-row @md/donut:items-center @md/donut:gap-6" data-slot="donut-share-chart">
+      <div class="relative flex shrink-0 items-center justify-center self-center">
+        <svg
+          :width="SIZE"
+          :height="SIZE"
+          :viewBox="`0 0 ${SIZE} ${SIZE}`"
+          class="block shrink-0"
+          role="img"
+          :aria-label="label"
+        >
+          <g :transform="`translate(${SIZE / 2}, ${SIZE / 2})`">
+            <path
+              v-for="slice in slices"
+              :key="slice.segment.key"
+              :d="slice.path"
+              :data-donut-slice="slice.segment.key"
+              role="button"
+              tabindex="0"
+              :aria-label="`${slice.segment.label}: ${slice.segment.value} (${slice.pct}%)`"
+              :stroke-width="hoveredKey === slice.segment.key ? 1.75 : 1"
+              :class="[
+                'cursor-pointer outline-none transition-opacity',
+                chartTones[slice.segment.tone].svgTile,
+                hoveredKey && hoveredKey !== slice.segment.key ? 'opacity-45' : 'opacity-100',
+              ]"
+              @pointerenter="onEnter($event, slice)"
+              @pointermove="onMove($event, slice)"
+              @pointerleave="onLeave"
+              @focus="onFocus($event, slice)"
+              @blur="onLeave"
+            />
+            <text
+              x="0"
+              :y="centerLabel ? -5 : 0"
+              dominant-baseline="central"
+              text-anchor="middle"
+              class="fill-foreground text-[22px] font-semibold tabular-nums"
+              data-slot="donut-total"
+            >
+              {{ total }}
+            </text>
+            <text
+              v-if="centerLabel"
+              x="0"
+              y="14"
+              dominant-baseline="central"
+              text-anchor="middle"
+              class="fill-muted-foreground text-[11px]"
+            >
+              {{ centerLabel }}
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      <ul class="min-w-0 flex-1 divide-y divide-border border-y border-border" :aria-label="label">
+        <li
+          v-for="slice in allRows"
+          :key="slice.segment.key"
+          tabindex="0"
+          :data-donut-row="slice.segment.key"
+          :class="[
+            'flex items-center justify-between gap-3 py-2 text-[13px] outline-none transition-colors',
+            'focus-visible:bg-secondary/60',
+            hoveredKey === slice.segment.key ? 'bg-secondary/50' : 'hover:bg-secondary/40',
+          ]"
+          @pointerenter="onEnter($event, slice)"
+          @pointermove="onMove($event, slice)"
+          @pointerleave="onLeave"
+          @focus="onFocus($event, slice)"
+          @blur="onLeave"
+        >
+          <span class="flex min-w-0 items-center gap-2">
+            <span :class="['inline-block size-3 shrink-0 border', chartTones[slice.segment.tone].swatch]" aria-hidden="true" />
+            <span class="truncate text-foreground">{{ slice.segment.label }}</span>
+          </span>
+          <span class="flex shrink-0 items-baseline gap-2 tabular-nums">
+            <span class="font-semibold text-foreground">{{ slice.pct }}%</span>
+            <span class="w-8 text-right text-xs text-muted-foreground">{{ slice.segment.value }}</span>
+          </span>
+        </li>
+      </ul>
+
+      <StatisticsTooltip
+        :visible="tooltip.visible"
+        :x="tooltip.x"
+        :y="tooltip.y"
+        :title="tooltip.title"
+        :subtitle="tooltip.subtitle"
+        :entries="tooltip.entries"
+      />
     </div>
-
-    <ul class="min-w-0 flex-1 divide-y divide-border border-y border-border" :aria-label="label">
-      <li
-        v-for="slice in allRows"
-        :key="slice.segment.key"
-        tabindex="0"
-        :data-donut-row="slice.segment.key"
-        :class="[
-          'flex items-center justify-between gap-3 py-2 text-[13px] outline-none transition-colors',
-          'focus-visible:bg-secondary/60',
-          hoveredKey === slice.segment.key ? 'bg-secondary/50' : 'hover:bg-secondary/40',
-        ]"
-        @pointerenter="onEnter($event, slice)"
-        @pointermove="onMove($event, slice)"
-        @pointerleave="onLeave"
-        @focus="onFocus($event, slice)"
-        @blur="onLeave"
-      >
-        <span class="flex min-w-0 items-center gap-2">
-          <span :class="['inline-block size-3 shrink-0 border', chartTones[slice.segment.tone].swatch]" aria-hidden="true" />
-          <span class="truncate text-foreground">{{ slice.segment.label }}</span>
-        </span>
-        <span class="flex shrink-0 items-baseline gap-2 tabular-nums">
-          <span class="font-semibold text-foreground">{{ slice.pct }}%</span>
-          <span class="w-8 text-right text-xs text-muted-foreground">{{ slice.segment.value }}</span>
-        </span>
-      </li>
-    </ul>
-
-    <StatisticsTooltip
-      :visible="tooltip.visible"
-      :x="tooltip.x"
-      :y="tooltip.y"
-      :title="tooltip.title"
-      :subtitle="tooltip.subtitle"
-      :entries="tooltip.entries"
-    />
   </div>
 </template>
 
