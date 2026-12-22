@@ -162,7 +162,7 @@ test('a manual link can take the unique code held by a trashed programme', funct
 
 test('combined rows can be skipped and split targets can be restored or created on demand', function (): void {
     $source = StudyProgram::factory()->for($this->tenant)->create([
-        'name' => ['lt' => 'Medicina / Slauga / Magistrantai'], 'languages' => ['lt'],
+        'name' => ['lt' => 'Medicina / Slauga / Magistrantai'], 'degree' => 'BA', 'languages' => ['lt'],
     ]);
     $nursing = StudyProgram::factory()->for($this->tenant)->withStateCode('6121GX002')->create([
         'name' => ['lt' => 'Slauga'], 'degree' => 'BA',
@@ -199,7 +199,7 @@ test('combined rows can be skipped and split targets can be restored or created 
 });
 
 test('a split decision can use the programme linked in the same import and keep the matched specialisation', function (): void {
-    $source = StudyProgram::factory()->for($this->tenant)->create(['name' => ['lt' => 'Skandinavistika (norvegų), Nežinoma']]);
+    $source = StudyProgram::factory()->for($this->tenant)->create(['name' => ['lt' => 'Skandinavistika (norvegų), Nežinoma'], 'degree' => 'BA']);
     $survivor = StudyProgram::factory()->for($this->tenant)->create(['name' => ['lt' => 'Vietinė programa']]);
     $term = Dutiable::factory()->withStudyProgram($source)->create();
     $registry = new StudyProgramSource([

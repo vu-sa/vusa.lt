@@ -13,7 +13,7 @@ final class StudyProgramSplitter
      * @param  array<string, OfficialStudyProgram>  $official
      * @return array{state_codes: list<string>, degrees: list<string>, unrecognised: list<string>, specialisations: array<string, list<string>>}|null
      */
-    public static function split(string $name, ?string $tenant, array $nameIndex, array $aliases, array $official): ?array
+    public static function split(string $name, ?string $tenant, array $nameIndex, array $aliases, array $official, ?DegreeEnum $storedDegree = null): ?array
     {
         $parts = array_values(array_filter(array_map(self::trimPart(...), preg_split(
             '/(\((?:[^()]++|(?1))*\)|(?:,,|„|")[^"“”]*["“”]|,,)(*SKIP)(*F)|[;\/|,]/u',
@@ -31,7 +31,7 @@ final class StudyProgramSplitter
                 continue;
             }
 
-            [$candidates, $specialisation, $markedDegree] = self::candidates($part, $tenant, $nameIndex, $aliases, $official);
+            [$candidates, $specialisation, $effectiveDegree] = self::candidates($part, $tenant, $nameIndex, $aliases, $official, $storedDegree);
             if (count($candidates) !== 1) {
                 $unrecognised[] = $part;
 
@@ -43,7 +43,7 @@ final class StudyProgramSplitter
             if ($specialisation !== null) {
                 $specialisations[$program->stateCode][] = $specialisation;
             }
-            if ($markedDegree === null && ! in_array($program->degree, [DegreeEnum::BA, DegreeEnum::INTEGRATED_STUDIES], true)) {
+            if ($effectiveDegree === null && ! in_array($program->degree, [DegreeEnum::BA, DegreeEnum::INTEGRATED_STUDIES], true)) {
                 $unrecognised[] = $part;
             }
         }
@@ -80,14 +80,18 @@ final class StudyProgramSplitter
      * @param  array<string, OfficialStudyProgram>  $official
      * @return array{array<string, OfficialStudyProgram>, string|null, DegreeEnum|null}
      */
-    private static function candidates(string $part, ?string $tenant, array $nameIndex, array $aliases, array $official): array
+    private static function candidates(string $part, ?string $tenant, array $nameIndex, array $aliases, array $official, ?DegreeEnum $storedDegree = null): array
     {
         $markers = self::readMarkers($part);
         if ($markers === null) {
             return [[], null, null];
         }
 
-        [$part, $degree, $language] = $markers;
+        [$part, $markedDegree, $language] = $markers;
+        $knownStoredDegree = $storedDegree !== null && ! in_array($storedDegree, [DegreeEnum::BA, DegreeEnum::OTHER], true)
+            ? $storedDegree
+            : null;
+        $degree = $markedDegree ?? $knownStoredDegree;
         $name = StudyProgramName::normalize($part);
         $eligible = static fn (OfficialStudyProgram $program): bool => $program->deregisteredOn === null
             && ($tenant === null || $program->tenantAlias === null || $program->tenantAlias === $tenant)

@@ -1,10 +1,14 @@
 <?php
 
+use App\Actions\CollapseOverlappingDutiables;
 use App\Actions\Dutiables\BuildDutiableTimeline;
 use App\Events\DutiableChanged;
+use App\Http\Resources\CommentResource;
 use App\Models\Cadence;
+use App\Models\Comment;
 use App\Models\Duty;
 use App\Models\Institution;
+use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -541,6 +545,73 @@ describe('merging stints', function (): void {
         ])->assertRedirect();
 
         expect($this->earlier->fresh()->additional_email)->toBe('pirmininkas@vusa.lt');
+    });
+
+    test('merging terms keeps comment duty attribution on the surviving term', function (): void {
+        $meeting = Meeting::factory()->hasAttached($this->duty->institution)->create();
+        $comment = Comment::factory()->create([
+            'commentable_type' => 'meeting',
+            'commentable_id' => $meeting->id,
+            'user_id' => $this->holder->id,
+            'author_dutiable_id' => $this->later->id,
+        ]);
+
+        asUserWithInertia($this->manager)->post(route('dutiables.timeline.merge'), [
+            'row_ids' => [$this->earlier->id, $this->later->id],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $fresh = $comment->fresh()->load('authorDutiable.duty.institution.tenant');
+        $serialized = (new CommentResource($fresh))->toArray(request());
+
+        expect($fresh->author_dutiable_id)->toBe($this->earlier->id)
+            ->and($serialized['author_duty'])->not->toBeNull()
+            ->and($serialized['author_duty']['dutiable_id'])->toBe($this->earlier->id);
+    });
+
+    test('splitting a term across several survivors assigns each comment to the covering or closest survivor', function (): void {
+        $meeting = Meeting::factory()->hasAttached($this->duty->institution)->create();
+        $loser = Dutiable::factory()->create([
+            'duty_id' => $this->duty->id,
+            'dutiable_id' => $this->holder->id,
+            'start_date' => '2022-07-01',
+            'end_date' => '2024-06-30',
+        ]);
+        $coveredEarly = Comment::factory()->create([
+            'commentable_type' => 'meeting',
+            'commentable_id' => $meeting->id,
+            'user_id' => $this->holder->id,
+            'author_dutiable_id' => $loser->id,
+            'created_at' => '2023-02-15 10:00:00',
+        ]);
+        $coveredLate = Comment::factory()->create([
+            'commentable_type' => 'meeting',
+            'commentable_id' => $meeting->id,
+            'user_id' => $this->holder->id,
+            'author_dutiable_id' => $loser->id,
+            'created_at' => '2024-01-10 10:00:00',
+        ]);
+        $gapCloserToEarly = Comment::factory()->create([
+            'commentable_type' => 'meeting',
+            'commentable_id' => $meeting->id,
+            'user_id' => $this->holder->id,
+            'author_dutiable_id' => $loser->id,
+            'created_at' => '2023-07-10 10:00:00',
+        ]);
+        $gapCloserToLate = Comment::factory()->create([
+            'commentable_type' => 'meeting',
+            'commentable_id' => $meeting->id,
+            'user_id' => $this->holder->id,
+            'author_dutiable_id' => $loser->id,
+            'created_at' => '2023-08-25 10:00:00',
+        ]);
+
+        CollapseOverlappingDutiables::repointComments($loser, collect([$this->earlier, $this->later]));
+        $loser->delete();
+
+        expect($coveredEarly->fresh()->author_dutiable_id)->toBe($this->earlier->id)
+            ->and($coveredLate->fresh()->author_dutiable_id)->toBe($this->later->id)
+            ->and($gapCloserToEarly->fresh()->author_dutiable_id)->toBe($this->earlier->id)
+            ->and($gapCloserToLate->fresh()->author_dutiable_id)->toBe($this->later->id);
     });
 
     test('two different holders cannot be merged', function (): void {

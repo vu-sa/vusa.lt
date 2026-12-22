@@ -16,6 +16,7 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Typesense\MeetingSearchLock;
 use App\Settings\MeetingSettings;
 use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
@@ -1060,6 +1061,38 @@ describe('editing a meeting', function (): void {
             ->assertSessionHas('success', __('messages.meeting.discarded'));
 
         expect(Meeting::withTrashed()->find($meeting->id))->toBeNull();
+    });
+
+    test('a meeting that gains an agenda item before the discard lock is acquired goes to the trash instead', function (): void {
+        $meeting = Meeting::factory()->hasAttached($this->institution)->create();
+        $lockedMeetingId = null;
+
+        app()->instance(MeetingSearchLock::class, new class($meeting, $lockedMeetingId) extends MeetingSearchLock
+        {
+            public function __construct(
+                private Meeting $target,
+                public ?string &$lockedId,
+            ) {}
+
+            public function run(string $meetingId, Closure $callback): mixed
+            {
+                // Saving the item takes the same lock.
+                if ($this->lockedId === null) {
+                    $this->lockedId = $meetingId;
+                    AgendaItem::factory()->for($this->target)->create();
+                }
+
+                return $callback();
+            }
+        });
+
+        asUser($this->admin)->delete(route('meetings.destroy', $meeting))
+            ->assertRedirect()
+            ->assertSessionHas('success', __('messages.meeting.deleted'));
+
+        expect($lockedMeetingId)->toBe($meeting->id)
+            ->and(Meeting::withTrashed()->find($meeting->id)?->trashed())->toBeTrue()
+            ->and(AgendaItem::query()->where('meeting_id', $meeting->id)->count())->toBe(1);
     });
 
     test('a meeting goes to the trash once it holds anything', function (string $content): void {

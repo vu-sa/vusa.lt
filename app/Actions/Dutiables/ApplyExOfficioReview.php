@@ -141,9 +141,14 @@ class ApplyExOfficioReview
     /** @param ReviewItem $item */
     private static function removeDuplicate(array $item, Dutiable $row, Collection $rows): void
     {
-        foreach ($item['survivor_ids'] as $seatId) {
-            CollapseOverlappingDutiables::copyDetails($rows[$seatId], $row);
+        $survivors = collect($item['survivor_ids'])
+            ->map(fn (string $seatId): Dutiable => $rows[$seatId])
+            ->values();
+
+        foreach ($survivors as $survivor) {
+            CollapseOverlappingDutiables::copyDetails($survivor, $row);
         }
+        CollapseOverlappingDutiables::repointComments($row, $survivors);
         $row->delete();
     }
 

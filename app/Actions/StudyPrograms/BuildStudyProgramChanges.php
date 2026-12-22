@@ -114,7 +114,14 @@ final class BuildStudyProgramChanges
 
             $program = $catalogue->programs->get($id);
             $names = $program->getTranslations('name');
-            $split = StudyProgramSplitter::split((string) ($names['lt'] ?? $names['en'] ?? ''), $tenantAliases->get($program->tenant_id), $nameIndex, $aliases, $official);
+            $split = StudyProgramSplitter::split(
+                (string) ($names['lt'] ?? $names['en'] ?? ''),
+                $tenantAliases->get($program->tenant_id),
+                $nameIndex,
+                $aliases,
+                $official,
+                DegreeEnum::tryFrom((string) $program->degree),
+            );
             if ($split === null) {
                 continue;
             }

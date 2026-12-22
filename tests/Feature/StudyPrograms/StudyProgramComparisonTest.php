@@ -1,9 +1,14 @@
 <?php
 
+use App\Actions\StudyPrograms\ApplyStudyProgramChanges;
 use App\Actions\StudyPrograms\BuildStudyProgramChanges;
 use App\Enums\DegreeEnum;
+use App\Models\Duty;
+use App\Models\Institution;
+use App\Models\Pivots\Dutiable;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
+use App\Models\User;
 use App\Services\StudyPrograms\StudyProgramQueries;
 use App\Support\StudyPrograms\AdmissionListText;
 use App\Support\StudyPrograms\OfficialStudyProgram;
@@ -106,4 +111,56 @@ test('a list-only update does not replace the name of a coded programme', functi
     expect($result->changed['6211NX017']->changes)->toBe([
         ['field' => 'languages', 'from' => null, 'to' => 'en'],
     ])->and($result->notListed)->toBe([]);
+});
+
+test('a stored master programme is not split into its bachelor namesake', function (): void {
+    $tenant = Tenant::query()->where('alias', 'evaf')->firstOrFail();
+    $program = StudyProgram::factory()->forTenant($tenant)->create([
+        'name' => ['lt' => 'Vadyba'],
+        'degree' => 'MA',
+    ]);
+    $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
+    $terms = collect(range(1, 3))->map(fn () => Dutiable::factory()->forDuty($duty)->forUser(User::factory()->create())->create([
+        'study_program_ids' => [$program->id],
+    ]));
+
+    $registry = new StudyProgramSource([
+        '6121LX017' => new OfficialStudyProgram('6121LX017', 'Vadyba', null, DegreeEnum::BA, null),
+    ]);
+
+    $result = BuildStudyProgramChanges::execute($registry, null, StudyProgramQueries::load());
+
+    expect($result->combined)->not->toHaveKey('split:'.$program->id)
+        ->and($result->parts)->not->toHaveKey($program->id)
+        ->and($result->undecided)->toHaveKey($program->id, []);
+
+    ApplyStudyProgramChanges::execute(makeAdminUser($tenant), $registry, null, $result->fingerprint);
+
+    expect($program->fresh()->trashed())->toBeFalse();
+    foreach ($terms as $term) {
+        expect($term->fresh()->studyPrograms->modelKeys())->toBe([$program->id]);
+    }
+});
+
+test('real combined entries still split when a stored degree is present', function (): void {
+    $tenant = Tenant::query()->where('alias', 'evaf')->firstOrFail();
+    $baCombined = StudyProgram::factory()->forTenant($tenant)->create([
+        'name' => ['lt' => 'Ekonomika / Vadyba'],
+        'degree' => 'BA',
+    ]);
+    $maCombined = StudyProgram::factory()->forTenant($tenant)->create([
+        'name' => ['lt' => 'Ekonomika / Vadyba'],
+        'degree' => 'MA',
+    ]);
+    $registry = new StudyProgramSource([
+        '6121LX017' => new OfficialStudyProgram('6121LX017', 'Vadyba', null, DegreeEnum::BA, null),
+        '6121LX018' => new OfficialStudyProgram('6121LX018', 'Ekonomika', null, DegreeEnum::BA, null),
+        '6211LX017' => new OfficialStudyProgram('6211LX017', 'Vadyba', null, DegreeEnum::MA, null),
+        '6211LX018' => new OfficialStudyProgram('6211LX018', 'Ekonomika', null, DegreeEnum::MA, null),
+    ]);
+
+    $result = BuildStudyProgramChanges::execute($registry, null, StudyProgramQueries::load());
+
+    expect($result->combined['split:'.$baCombined->id]['state_codes'] ?? null)->toBe(['6121LX018', '6121LX017'])
+        ->and($result->combined['split:'.$maCombined->id]['state_codes'] ?? null)->toBe(['6211LX018', '6211LX017']);
 });
