@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Enums\StudyLanguage;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\MergeCandidatesRequest;
 use App\Models\Duty;
@@ -83,7 +84,7 @@ class MergeCandidateApiController extends ApiController
         };
     }
 
-    /** @return array{id: string|int, label: string, context: string|null} */
+    /** @return array{id: string|int, label: string, context: string|null, languages?: list<StudyLanguage>|null} */
     private function candidate(string $type, Model $candidate): array
     {
         return match ($type) {
@@ -108,6 +109,7 @@ class MergeCandidateApiController extends ApiController
                 'id' => $candidate->getKey(),
                 'label' => $candidate instanceof StudyProgram ? $candidate->name : '',
                 'context' => $candidate instanceof StudyProgram ? $candidate->tenant->shortname : null,
+                'languages' => $candidate instanceof StudyProgram ? $candidate->languages?->values()->all() : null,
             ],
             'tags' => [
                 'id' => $candidate->getKey(),

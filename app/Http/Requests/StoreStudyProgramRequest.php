@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\DegreeEnum;
+use App\Enums\StudyLanguage;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Rules\TranslatableField;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -25,6 +26,8 @@ class StoreStudyProgramRequest extends FormRequest
             'name.lt' => ['required', 'string', 'max:255', Rule::unique('study_programs', 'name->lt')->withoutTrashed()],
             'name.en' => 'nullable|string|max:255',
             'degree' => ['required', 'string', DegreeEnum::getValidationRule()],
+            'languages' => ['nullable', 'array', 'list'],
+            'languages.*' => ['required', 'distinct', Rule::enum(StudyLanguage::class)],
             'tenant_id' => ['required', 'integer', 'exists:tenants,id', $this->tenantIdInAuthorizedScope('studyPrograms.create.padalinys')],
         ];
     }

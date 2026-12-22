@@ -15,6 +15,7 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\Role;
+use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
@@ -536,4 +537,18 @@ test('rule changes audit translated duty labels and dispatch relation changes on
     expect($activity->properties->get('relation'))->toBe('exOfficioTargetDuties')
         ->and($activity->properties->get('attached'))->toBe([['id' => $this->targetDuty->id, 'label' => 'Tikslinės pareigos']]);
     Event::assertDispatchedTimes(SearchRelationChanged::class, 1);
+});
+
+test('new ex officio seats carry language details and retain their own later edits', function (): void {
+    SyncExOfficioTargets::execute($this->sourceDuty, [$this->targetDuty->id]);
+    $source = reconcilerSource(['study_program_id' => StudyProgram::factory()->create(['languages' => ['en']])->id]);
+    $seat = $source->derivedDutiables()->sole();
+
+    expect($seat->effectiveLanguages())->toBe(['en'])
+        ->and($seat->study_program_id)->toBeNull();
+
+    $seat->update(['languages' => ['lt']]);
+    $source->update(['end_date' => '2026-12-01']);
+
+    expect($seat->fresh()->effectiveLanguages())->toBe(['lt']);
 });

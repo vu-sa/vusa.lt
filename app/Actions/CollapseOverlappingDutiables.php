@@ -143,7 +143,7 @@ class CollapseOverlappingDutiables
 
     public static function copyDetails(Dutiable $survivor, Dutiable $loser): void
     {
-        foreach (['study_program_id', 'study_program_note', 'additional_email', 'description'] as $field) {
+        foreach (['study_program_id', 'study_program_note', 'languages', 'additional_email', 'description'] as $field) {
             if (in_array($field, $loser->getTranslatableAttributes(), true)) {
                 foreach ($loser->getTranslations($field) as $locale => $value) {
                     if (blank($survivor->getTranslation($field, $locale, false))) {

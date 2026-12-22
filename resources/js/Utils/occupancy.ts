@@ -45,7 +45,7 @@ export function dutyNameOn(current: string, formerNames: FormerDutyName[] | null
   return inForce?.name || current;
 }
 
-/** Curators (and their English-programme counterpart, mentors) are the duties a study programme belongs to. */
+/** A study programme can be assigned to terms on curator duties. */
 export function isCuratorDuty(typeIds: (number | null | undefined)[] | null | undefined, curatorTypeIds: readonly number[]): boolean {
   return (typeIds ?? []).some(id => id != null && curatorTypeIds.includes(Number(id)));
 }

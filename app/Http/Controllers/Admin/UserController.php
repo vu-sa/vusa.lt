@@ -197,7 +197,7 @@ class UserController extends AdminController
             // The Priskirti sheet's programme picker: only someone who may act on it needs it, and it
             // does not belong on the first paint.
             'assignment' => Inertia::defer(fn () => $actor()->can('update', $user) ? [
-                'studyPrograms' => StudyProgram::query()->get(['id', 'name', 'degree', 'tenant_id']),
+                'studyPrograms' => StudyProgram::query()->get(['id', 'name', 'degree', 'tenant_id', 'languages']),
             ] : null, 'userPanels'),
         ]);
     }

@@ -143,10 +143,6 @@ return [
                 'label' => 'Curators',
                 'drives' => 'The /kontaktai/kuratoriai page and the study programme field when you assign a member to a curator duty.',
             ],
-            'mentor' => [
-                'label' => 'Mentors',
-                'drives' => 'The English /contacts/mentors page and the study programme field when you assign a member to a mentor duty.',
-            ],
             'delete_blocked' => 'This type cannot be deleted: it is used as :parts (Settings → System purposes).',
         ],
         'board' => [
@@ -154,7 +150,6 @@ return [
             'drives' => 'The Board tab on a padalinys contact page (/kontaktai/valdyba). It shows the members of the padalinys institution of this type or its subtypes.',
         ],
         'one_each' => 'A responsibility can fulfil only one purpose.',
-        'curator_not_mentor' => 'Choose different types for curators and mentors.',
     ],
 
     // Messages

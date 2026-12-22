@@ -102,7 +102,8 @@ class ReconcileExOfficioSeats
         } elseif ($dates !== null && ($includeHistory || $dates['end_date'] === null || $dates['end_date'] >= $today)) {
             Dutiable::create([...$dates, 'duty_id' => $target->id, 'dutiable_id' => $source->dutiable_id,
                 'dutiable_type' => $source->dutiable_type, 'via_dutiable_id' => $source->id,
-                'assignment_origin' => 'ex_officio', 'tenant_id' => $tenantId]);
+                'assignment_origin' => 'ex_officio', 'tenant_id' => $tenantId,
+                'languages' => $source->languages ?? $source->study_program?->languages]);
         }
         $findings = [];
         foreach ($duplicates as $duplicate) {
@@ -118,7 +119,7 @@ class ReconcileExOfficioSeats
 
     private static function canDeleteDuplicate(Dutiable $seat, Dutiable $kept): bool
     {
-        $fields = ['tenant_id', 'study_program_id', 'study_program_note', 'additional_email', 'description',
+        $fields = ['tenant_id', 'study_program_id', 'study_program_note', 'languages', 'additional_email', 'description',
             'additional_photo', 'additional_photo_focal_point', 'use_original_duty_name', 'assignment_origin'];
         $same = collect($fields)->every(fn (string $field) => $seat->getRawOriginal($field) === $kept->getRawOriginal($field));
 

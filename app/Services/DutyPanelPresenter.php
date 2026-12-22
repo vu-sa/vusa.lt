@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Actions\Duties\BuildDutyLineage;
+use App\Enums\StudyLanguage;
 use App\Models\Duty;
 use App\Models\FileableFile;
 use App\Models\Pivots\Dutiable;
@@ -58,7 +59,7 @@ class DutyPanelPresenter
 
     /**
      * @param  Collection<int, StudyProgram>  $programs
-     * @return list<array{id: string, name: string, degree: string, tenant_id: int, created_at: string, updated_at: string, deleted_at: string|null}>
+     * @return list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null, tenant_id: int, created_at: string, updated_at: string, deleted_at: string|null}>
      */
     public static function studyPrograms(Collection $programs): array
     {
@@ -69,6 +70,7 @@ class DutyPanelPresenter
                 'id' => $program->id,
                 'name' => (string) $program->name,
                 'degree' => $program->degree,
+                'languages' => $program->languages?->values()->all(),
                 'tenant_id' => $program->tenant_id,
                 'created_at' => $attributes['created_at'],
                 'updated_at' => $attributes['updated_at'],

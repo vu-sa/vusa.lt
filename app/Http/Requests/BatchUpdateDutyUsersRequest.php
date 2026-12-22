@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\StudyLanguage;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\Duty;
 use App\Models\User;
@@ -81,6 +82,15 @@ class BatchUpdateDutyUsersRequest extends FormRequest
             'user_changes.*.action' => 'required|in:add,remove',
             'user_changes.*.start_date' => 'nullable|date',
             'user_changes.*.end_date' => 'nullable|date',
+            'user_changes.*.languages' => [
+                'bail', 'nullable', 'array', 'list',
+                function (string $attribute, array $value, \Closure $fail): void {
+                    if (collect($value)->uniqueStrict()->count() !== count($value)) {
+                        $fail('validation.distinct')->translate();
+                    }
+                },
+            ],
+            'user_changes.*.languages.*' => ['required', Rule::enum(StudyLanguage::class)],
             'user_changes.*.study_program_id' => ['nullable', 'string', SoftDeleteRules::existsLive('study_programs')],
             'new_users' => 'nullable|array',
             'new_users.*.name' => 'required|string|max:255',
