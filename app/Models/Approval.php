@@ -16,12 +16,14 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $approvable_type
  * @property string $approvable_id
- * @property string $user_id
+ * @property string|null $user_id
+ * @property string|null $user_name
  * @property ApprovalDecision $decision
  * @property int $step
  * @property string|null $notes
  * @property Carbon|null $reverted_at
  * @property string|null $reverted_by_id
+ * @property string|null $reverted_by_name
  * @property string|null $reversion_notes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -69,12 +71,12 @@ class Approval extends Model
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     public function revertedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reverted_by_id');
+        return $this->belongsTo(User::class, 'reverted_by_id')->withTrashed();
     }
 
     /**

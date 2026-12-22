@@ -1,16 +1,22 @@
 <?php
 
+use App\Actions\Trash\ForceDeleteRecord;
 use App\Contracts\GuardsForceDelete;
 use App\Models\Calendar;
+use App\Models\Duty;
+use App\Models\DutyType;
 use App\Models\EventType;
 use App\Models\Form;
 use App\Models\Institution;
+use App\Models\InstitutionType;
 use App\Models\Meeting;
+use App\Models\Problem;
 use App\Models\Registration;
 use App\Models\Reservation;
 use App\Models\Resource;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -61,6 +67,71 @@ describe('blocked', function (): void {
             ->and(Form::factory()->create()->forceDeleteBlockedReason())->toBeNull()
             ->and(StudyProgram::factory()->create()->forceDeleteBlockedReason())->toBeNull();
     });
+
+    test('a trashed reference still blocks permanent deletion', function (Closure $create, ?string $liveCount = null): void {
+        [$parent, $reference] = $create();
+        $reason = $parent->forceDeleteBlockedReason();
+        expect($reason)->toBeString();
+
+        $reference->delete();
+        $parent->delete();
+
+        if ($liveCount !== null) {
+            $parent->loadCount($liveCount);
+            expect($parent->calendar_events_count)->toBe(0);
+        }
+
+        expect(ForceDeleteRecord::execute($parent))->toBe($reason)
+            ->and($parent->fresh()?->trashed())->toBeTrue()
+            ->and($reference->fresh()?->trashed())->toBeTrue();
+    })->with([
+        'problem reported by a user' => [function (): array {
+            $user = User::factory()->create();
+
+            return [$user, Problem::factory()->create(['created_by' => $user->id])];
+        }],
+        'institution duty' => [function (): array {
+            $institution = Institution::factory()->create();
+
+            return [$institution, Duty::factory()->for($institution)->create()];
+        }],
+        'institution meeting' => [function (): array {
+            $institution = Institution::factory()->create();
+            $meeting = Meeting::factory()->create();
+            $institution->meetings()->attach($meeting);
+
+            return [$institution, $meeting];
+        }],
+        'calendar event with a preloaded live-only count' => [function (): array {
+            $type = EventType::factory()->create();
+
+            return [$type, Calendar::factory()->create(['event_type_id' => $type->id])];
+        }, 'calendarEvents'],
+        'duty assigned to a duty type' => [function (): array {
+            $type = DutyType::factory()->create();
+            $duty = Duty::factory()->create();
+            $duty->types()->attach($type);
+
+            return [$type, $duty];
+        }],
+        'child duty type' => [function (): array {
+            $type = DutyType::factory()->create();
+
+            return [$type, DutyType::factory()->create(['parent_id' => $type->id])];
+        }],
+        'institution assigned to an institution type' => [function (): array {
+            $type = InstitutionType::factory()->create();
+            $institution = Institution::factory()->create();
+            $institution->types()->attach($type);
+
+            return [$type, $institution];
+        }],
+        'child institution type' => [function (): array {
+            $type = InstitutionType::factory()->create();
+
+            return [$type, InstitutionType::factory()->create(['parent_id' => $type->id])];
+        }],
+    ]);
 
     test('the reason names the referencing records rather than being generic', function (): void {
         $eventType = EventType::factory()->create();

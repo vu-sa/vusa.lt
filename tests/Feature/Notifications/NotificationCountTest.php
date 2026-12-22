@@ -199,6 +199,7 @@ test('one request batches resources per reservation and excludes its actor', fun
     $this->actingAs($actor)->post(route('approvals.bulkStore'), [
         'approvable_type' => 'reservation_resource',
         'approvable_ids' => [(string) $first->id, (string) $second->id],
+        'expected_states' => [$first->id => 'created', $second->id => 'created'],
         'decision' => 'approved',
     ])->assertRedirect()->assertSessionHasNoErrors()->assertSessionHas('success');
 
@@ -263,6 +264,7 @@ test('a change to an item that ended over two weeks ago is not announced', funct
     $this->actingAs($actor)->post(route('approvals.bulkStore'), [
         'approvable_type' => 'reservation_resource',
         'approvable_ids' => [(string) $resource->id],
+        'expected_states' => [$resource->id => 'reserved'],
         'decision' => 'cancelled',
         'step' => 1,
     ])->assertRedirect()->assertSessionHas('success');
@@ -280,16 +282,17 @@ test('returning a long-overdue loan completes its task without telling the borro
     $resource->update(['state' => 'reserved', 'start_time' => now()->subDays($daysAgo + 1), 'end_time' => now()->subDays($daysAgo)]);
     $actor = makeTenantUserWithRole('Išteklių administratorius', $resource->resource->tenant);
     grantPurpose($actor->current_duties()->first(), ResponsibilityPurpose::ReservationHandling);
-    $approve = fn () => $this->actingAs($actor)->post(route('approvals.bulkStore'), [
+    $approve = fn (string $expectedState) => $this->actingAs($actor)->post(route('approvals.bulkStore'), [
         'approvable_type' => 'reservation_resource',
         'approvable_ids' => [(string) $resource->id],
+        'expected_states' => [$resource->id => $expectedState],
         'decision' => 'approved',
         'step' => 1,
     ])->assertSessionHas('success');
 
-    $approve();
+    $approve('reserved');
     Notification::fake();
-    $approve();
+    $approve('lent');
 
     expect($resource->fresh()->state->getValue())->toBe('returned')
         ->and($resource->reservation->tasks()->whereNull('completed_at')->count())->toBe(0);
@@ -307,6 +310,7 @@ test('a manager of another unit cannot record an item as never collected', funct
     $this->actingAs($outsider)->post(route('approvals.bulkStore'), [
         'approvable_type' => 'reservation_resource',
         'approvable_ids' => [(string) $resource->id],
+        'expected_states' => [$resource->id => 'reserved'],
         'decision' => 'cancelled',
         'step' => 1,
     ]);

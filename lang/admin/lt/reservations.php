@@ -191,6 +191,9 @@ return [
     ],
 
     'messages' => [
+        'decision_forbidden' => 'Negali priimti šio sprendimo dėl šio ištekliaus.',
+        'expected_states_missing' => 'Pateik kiekvieno pasirinkto ištekliaus būseną.',
+        'item_already_changed' => 'Kažkas jau pakeitė šį išteklių. Įkelk puslapį iš naujo ir bandyk dar kartą.',
         'edit_requires_created' => 'Išteklių galima redaguoti tik kol jis dar nepatvirtintas. Paprašyk administratoriaus grąžinti jį į pateiktą būseną arba atšauk ir pateik iš naujo.',
         'backtrack_forbidden' => 'Neturi teisės atšaukti šio rezervacijos veiksmo.',
         'backtrack_invalid_state' => 'Šioje būsenoje nėra veiksmo, kurį galima atšaukti.',

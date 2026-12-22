@@ -3,9 +3,13 @@
 namespace App\Http\Requests\Approvals;
 
 use App\Enums\ModelEnum;
+use App\States\ReservationResource\ReservationResourceState;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
+use Illuminate\Validation\Rules\In;
 
 /**
  * The `approvable_type` half shared by every approval endpoint.
@@ -26,6 +30,26 @@ abstract class ApprovableRequest extends FormRequest
     {
         return [
             'approvable_type' => ['required', new Enum(ModelEnum::class)],
+        ];
+    }
+
+    protected function reservationStates(): In
+    {
+        return Rule::in(ReservationResourceState::getStateMapping()->keys()->all());
+    }
+
+    /** @return array<string, array<mixed>> */
+    protected function expectedStatesRules(): array
+    {
+        return [
+            'expected_states' => ['bail', 'required', 'array', function (string $attribute, array $states, Closure $fail): void {
+                $ids = array_filter($this->array('approvable_ids'), is_string(...));
+
+                if (array_diff($ids, array_keys($states)) !== []) {
+                    $fail('reservations.messages.expected_states_missing')->translate();
+                }
+            }],
+            'expected_states.*' => ['required', 'string', $this->reservationStates()],
         ];
     }
 }

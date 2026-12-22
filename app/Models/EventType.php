@@ -83,6 +83,7 @@ class EventType extends Model implements GuardsForceDelete
         });
     }
 
+    /** @return HasMany<Calendar, $this> */
     public function calendarEvents(): HasMany
     {
         return $this->hasMany(Calendar::class);
@@ -96,7 +97,7 @@ class EventType extends Model implements GuardsForceDelete
     public function forceDeleteBlockedReason(): ?string
     {
         return $this->forceDeleteReasonFor([
-            'entities.calendar.model' => $this->countedRelation('calendarEvents'),
+            'entities.calendar.model' => $this->calendarEvents()->withTrashed()->count(),
         ]);
     }
 }

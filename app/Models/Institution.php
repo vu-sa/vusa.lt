@@ -643,8 +643,8 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
     public function forceDeleteBlockedReason(): ?string
     {
         return $this->forceDeleteReasonFor([
-            'entities.meeting.model' => $this->countedRelation('meetings'),
-            'entities.duty.model' => $this->countedRelation('duties'),
+            'entities.meeting.model' => $this->meetings()->withTrashed()->count(),
+            'entities.duty.model' => $this->duties()->withTrashed()->count(),
             'trash.blockers.check_ins' => $this->countedRelation('checkIns'),
             'trash.blockers.primary_institution_of_tenant' => Tenant::query()->where('primary_institution_id', $this->id)->count(),
         ]);
