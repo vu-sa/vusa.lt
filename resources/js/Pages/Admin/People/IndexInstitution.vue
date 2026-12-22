@@ -22,7 +22,7 @@
     @quick-filter="toggleQuickFilter"
   >
     <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('institutions.create')">
           <Plus aria-hidden="true" />
           {{ $t('Nauja institucija') }}

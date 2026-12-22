@@ -16,7 +16,7 @@
     @row-action="(_item, key) => collectionActions.select(key)"
   >
     <template #actions>
-      <Button v-if="canCreate" as-child variant="brand" size="lg">
+      <Button v-if="canCreate" as-child variant="brand">
         <Link :href="route('responsibilities.create')">
           <Plus aria-hidden="true" />
           {{ $t('responsibilities.index.create') }}

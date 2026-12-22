@@ -18,11 +18,11 @@
     @row-action="(item, key) => selectRowAction(key, item)"
   >
     <template #actions>
-      <Button v-if="canMerge && !isDeleted" variant="outline" size="lg" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
+      <Button v-if="canMerge && !isDeleted" variant="outline" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
         <Merge aria-hidden="true" />
         {{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti žymas') }}
       </Button>
-      <Button v-if="canCreate && !isDeleted" variant="brand" size="lg" @click="openSheet()">
+      <Button v-if="canCreate && !isDeleted" variant="brand" @click="openSheet()">
         <Plus aria-hidden="true" />
         {{ $t('Nauja žyma') }}
       </Button>

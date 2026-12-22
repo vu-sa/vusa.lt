@@ -20,7 +20,7 @@
     @quick-filter="id => source.toggleFilter(id, '1')"
   >
     <template #actions>
-      <Button v-if="canCreate && !isDeleted" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isDeleted" as-child variant="brand">
         <Link :href="route('banners.create')">
           <Plus aria-hidden="true" />
           {{ $t('Naujas baneris') }}

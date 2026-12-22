@@ -30,7 +30,7 @@
     </template>
 
     <template #actions>
-      <Button v-if="canCreate && !isDeleted" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isDeleted" as-child variant="brand">
         <Link :href="route('problems.create')">
           <Plus aria-hidden="true" />
           {{ $t('Nauja problema') }}
@@ -266,7 +266,7 @@ const source = useDatabaseCollectionSource<ProblemRow>({
     { value: 'updated_at:asc', label: $t('Seniausios atnaujintos') },
   ],
   preserveUrlKeys: ['showDeleted'],
-  facets: facets.value,
+  facets,
 });
 
 const columns = computed<CollectionColumn[]>(() => [

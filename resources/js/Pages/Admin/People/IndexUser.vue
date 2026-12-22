@@ -22,11 +22,11 @@
     @quick-filter="toggleQuickFilter"
   >
     <template #actions>
-      <Button v-if="canMerge && !isTrash" variant="outline" size="lg" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
+      <Button v-if="canMerge && !isTrash" variant="outline" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
         <Merge aria-hidden="true" />
         {{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti narius') }}
       </Button>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('users.create')">
           <Plus aria-hidden="true" />
           {{ $t('Naujas narys (-ė)') }}

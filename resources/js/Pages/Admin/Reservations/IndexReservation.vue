@@ -20,11 +20,11 @@
     @quick-filter="toggleQuickFilter"
   >
     <template #actions>
-      <Button v-if="canMerge" variant="outline" size="lg" voice="sentence" :aria-pressed="mergeMode" @click="toggleMergeMode">
+      <Button v-if="canMerge" variant="outline" voice="sentence" :aria-pressed="mergeMode" @click="toggleMergeMode">
         <Merge aria-hidden="true" />
         {{ mergeMode ? $t('reservations.merge.cancel') : $t('reservations.merge.start') }}
       </Button>
-      <Button v-if="canCreate" as-child variant="brand" size="lg">
+      <Button v-if="canCreate" as-child variant="brand">
         <Link v-if="cartItems.length > 0" :href="route('reservations.create')">
           <ArrowRight aria-hidden="true" />
           {{ $t('reservations.cart.continue_with_count', { count: String(cartItems.length) }) }}
@@ -276,7 +276,7 @@ const source = useDatabaseCollectionSource<ReservationTableRow>({
     { value: 'updated_at:desc', label: $t('Paskutiniai atnaujinti') },
     { value: 'updated_at:asc', label: $t('Seniausios atnaujintos') },
   ],
-  facets: facets.value,
+  facets,
 });
 
 const columns = computed<CollectionColumn[]>(() => [

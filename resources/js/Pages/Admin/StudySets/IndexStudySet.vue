@@ -19,7 +19,7 @@
     @row-action="(item, key) => actions.select(key)"
   >
     <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('studySets.create')">
           <Plus aria-hidden="true" />
           {{ $t('Naujas komplektas') }}

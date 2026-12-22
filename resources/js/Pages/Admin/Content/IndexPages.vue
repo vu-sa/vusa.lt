@@ -22,7 +22,7 @@
     <template #actions>
       <DropdownMenu v-if="homepageTenants.length > 0 && !isTrash">
         <DropdownMenuTrigger as-child>
-          <Button variant="outline" size="lg">
+          <Button variant="outline">
             <House aria-hidden="true" />
             {{ $t('Pagrindinis puslapis') }}
           </Button>
@@ -35,7 +35,7 @@
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('pages.create')">
           <Plus aria-hidden="true" />
           {{ $t('Naujas puslapis') }}

@@ -20,17 +20,17 @@
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
     <template #actions>
-      <Button v-if="canImport && !isTrash && !mergeMode" as-child variant="outline" size="lg">
+      <Button v-if="canImport && !isTrash && !mergeMode" as-child variant="outline">
         <Link :href="route('studyPrograms.import.show')">
           <RefreshCw aria-hidden="true" />
           {{ $t('Atnaujinti sąrašą') }}
         </Link>
       </Button>
-      <Button v-if="canMerge && !isTrash" variant="outline" size="lg" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
+      <Button v-if="canMerge && !isTrash" variant="outline" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
         <Merge aria-hidden="true" />
         {{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti programas') }}
       </Button>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('studyPrograms.create')">
           <Plus aria-hidden="true" />
           {{ $t('Nauja studijų programa') }}

@@ -21,7 +21,7 @@
     @quick-filter="id => source.toggleFilter(id, 'true')"
   >
     <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('calendar.create')">
           <Plus aria-hidden="true" />
           {{ $t('Naujas renginys') }}

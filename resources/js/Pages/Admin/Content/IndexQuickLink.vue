@@ -26,14 +26,13 @@
       <Button
         v-if="!isTrash && reorderTenants.length > 0 && quickLinks.length > 0"
         variant="outline"
-        size="lg"
         data-testid="reorder-button"
         @click="openReorder()"
       >
         <ArrowUpDown aria-hidden="true" />
         {{ $t('Keisti tvarką') }}
       </Button>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg" data-testid="inline-create-button">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand" data-testid="inline-create-button">
         <Link :href="createHref">
           <Plus aria-hidden="true" />
           {{ $t('Nauja nuoroda') }}

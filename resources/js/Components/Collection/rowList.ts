@@ -10,7 +10,17 @@ export const ROW_LIST_BOX_CLASS = 'divide-y divide-border/60 rounded-md border b
 /** A closed panel on an overview page, holding rows you act on. */
 export const ROW_LIST_PANEL_CLASS = `${PANEL_CLASS} divide-y divide-border/60`;
 export const ROW_ITEM_BASE_CLASS = 'flex items-stretch';
-export const ROW_ITEM_CLASS = `${ROW_ITEM_BASE_CLASS} transition-colors hover:bg-foreground/[0.05]`;
+/** Tint on press and while the record opens; the spinner itself is `u-pending-row`. A table row uses its own ring, see below. */
+export const ROW_PENDING_CLASS = [
+  'has-[[data-collection-open]:active]:bg-foreground/[0.09]',
+  'has-[[data-collection-open][data-loading]]:bg-foreground/[0.09] has-[[data-collection-open][data-loading]]:u-pending-row',
+].join(' ');
+/** A pseudo-element on a `<tr>` becomes an extra column, so the ring stands in the last cell. */
+export const TABLE_ROW_PENDING_CLASS = [
+  'has-[[data-collection-open]:active]:bg-foreground/[0.09]',
+  'has-[[data-collection-open][data-loading]]:bg-foreground/[0.09] has-[[data-collection-open][data-loading]]:[&>td:last-child]:u-pending-cell',
+].join(' ');
+export const ROW_ITEM_CLASS = `${ROW_ITEM_BASE_CLASS} transition-colors hover:bg-foreground/[0.05] ${ROW_PENDING_CLASS}`;
 /** Padding for a `CollectionRow` placed in a row list item. */
 export const ROW_PADDING_CLASS = 'px-3 py-2.5 sm:px-4';
 
@@ -30,7 +40,8 @@ export const rowListClass = (frame: RowListFrame = 'rules'): string => ({
 
 /** A row that is one link (or button) as a whole: row padding, full width, an inset focus ring. */
 export const ROW_LINK_CLASS = [
-  'flex w-full min-w-0 items-start gap-3 text-left',
+  'flex w-full min-w-0 items-start gap-3 text-left transition-colors',
+  'active:bg-foreground/[0.09] data-loading:bg-foreground/[0.09] data-loading:u-pending-row',
   ROW_PADDING_CLASS,
   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11',
 ].join(' ');

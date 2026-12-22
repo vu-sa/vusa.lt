@@ -3,7 +3,7 @@
        facets stack in a bottom sheet (.ai/rules/js-pages-admin.md). -->
   <div
     v-if="(inline || isAtLeastMd) && open && (facets.length > 0 || trash)"
-    class="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3"
+    class="flex flex-wrap items-center gap-2"
     data-slot="collection-filter-bar"
   >
     <FacetPopover

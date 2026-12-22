@@ -18,7 +18,7 @@
     @row-action="(item, key) => selectRowAction(key, item)"
   >
     <template #actions>
-      <Button v-if="can.create && !isDeleted" as-child variant="brand" size="lg">
+      <Button v-if="can.create && !isDeleted" as-child variant="brand">
         <Link :href="route('forms.create')">
           <Plus aria-hidden="true" />
           {{ $t('Nauja forma') }}
@@ -235,7 +235,7 @@ const source = useDatabaseCollectionSource<FormRow>({
     { value: 'registrations_count:asc', label: $t('Mažiausiai registracijų') },
   ],
   preserveUrlKeys: ['showDeleted'],
-  facets: facets.value,
+  facets,
 });
 
 const columns = computed<CollectionColumn[]>(() => [

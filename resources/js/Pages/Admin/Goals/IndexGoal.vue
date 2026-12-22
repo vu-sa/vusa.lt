@@ -20,7 +20,7 @@
       <Badge variant="outline" class="text-xs" :title="$t('goals.experimental_note')">
         {{ $t('goals.experimental') }}
       </Badge>
-      <Button v-if="canCreate" as-child variant="brand" size="lg">
+      <Button v-if="canCreate" as-child variant="brand">
         <Link :href="route('goals.create')">
           <Plus aria-hidden="true" />
           {{ $t('goals.new') }}

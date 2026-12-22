@@ -57,7 +57,7 @@
             <span v-if="row.shortcut.detail" class="mt-0.5 block text-xs text-muted-foreground tabular-nums">{{ row.shortcut.detail }}</span>
           </span>
           <ChevronRight
-            :class="['size-4 shrink-0 transition-transform group-hover:translate-x-0.5', row.shortcut.leading ? 'text-brand' : 'text-muted-foreground']"
+            :class="['size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-data-loading:invisible', row.shortcut.leading ? 'text-brand' : 'text-muted-foreground']"
             aria-hidden="true"
           />
         </component>

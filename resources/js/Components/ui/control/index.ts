@@ -7,7 +7,7 @@ import { cva } from 'class-variance-authority';
  */
 export const controlVariants = cva(
   [
-    'inline-flex shrink-0 items-center justify-center gap-2 border',
+    'inline-flex shrink-0 items-center justify-center gap-2 rounded-md border',
     'text-xs font-(--action-weight) transition-colors',
     'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
     'disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0',
@@ -36,7 +36,7 @@ export const controlVariants = cva(
 );
 
 /** The small count square that rides inside an active control ("Filtrai 3"). */
-export const controlCountClass = 'flex h-4 min-w-4 items-center justify-center bg-brand-fill px-1 font-mono text-[0.625rem] leading-none text-brand-foreground';
+export const controlCountClass = 'flex h-4 min-w-4 items-center justify-center rounded-xs bg-brand-fill px-1 font-mono text-[0.625rem] leading-none text-brand-foreground';
 
 /** A segmented toggle (view modes): one hairline frame, the chosen segment is brand-filled. */
 export const segmentGroupClass = 'inline-flex h-11 shrink-0 rounded-md border border-border bg-background p-0.5 pointer-coarse:h-12';
@@ -62,7 +62,7 @@ export const segmentVariants = cva(
 
 /** The search field that opens a filter band: hairline box, brand border on focus. */
 export const searchFieldClass = [
-  'h-11 w-full border border-border bg-background pl-10 pr-9 text-sm text-foreground',
+  'h-11 w-full rounded-md border border-border bg-background pl-10 pr-9 text-sm text-foreground',
   'placeholder:text-muted-foreground/70 transition-colors focus:border-brand focus:outline-none',
 ].join(' ');
 

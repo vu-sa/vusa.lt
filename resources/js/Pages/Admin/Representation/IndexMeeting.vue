@@ -20,7 +20,7 @@
     @quick-filter="toggleQuickFilter"
   >
     <template #actions>
-      <Button v-if="canCreate && !isTrash" variant="brand" size="lg" @click="actionWindow.open({ flow: 'meeting.create' })">
+      <Button v-if="canCreate && !isTrash" variant="brand" @click="actionWindow.open({ flow: 'meeting.create' })">
         <Plus aria-hidden="true" />
         {{ $t('Fiksuoti posėdį') }}
       </Button>

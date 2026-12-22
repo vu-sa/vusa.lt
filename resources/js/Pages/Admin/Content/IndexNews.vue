@@ -20,7 +20,7 @@
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
     <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('news.create')">
           <Plus aria-hidden="true" />
           {{ $t('Nauja naujiena') }}

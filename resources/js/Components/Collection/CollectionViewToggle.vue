@@ -1,25 +1,13 @@
 <template>
-  <div
+  <SegmentedToggle
     v-if="views.length > 1"
-    role="radiogroup"
-    :aria-label="$t('Rodinys')"
-    :class="segmentGroupClass"
+    :model-value
+    :options
+    :label="$t('Rodinys')"
+    icon-only
     data-slot="collection-view-toggle"
-  >
-    <button
-      v-for="option in options"
-      :key="option.value"
-      type="button"
-      role="radio"
-      :aria-checked="modelValue === option.value"
-      :aria-label="$t(option.label)"
-      :title="$t(option.label)"
-      :class="segmentVariants({ active: modelValue === option.value })"
-      @click="emit('update:modelValue', option.value)"
-    >
-      <component :is="option.icon" aria-hidden="true" />
-    </button>
-  </div>
+    @update:model-value="view => emit('update:modelValue', view)"
+  />
 </template>
 
 <script setup lang="ts">
@@ -27,7 +15,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { LayoutGrid, List, PanelRight, Table } from '@lucide/vue';
 import { computed, type Component } from 'vue';
 
-import { segmentGroupClass, segmentVariants } from '@/Components/ui/control';
+import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 import type { CollectionViewMode } from '@/Composables/useCollectionView';
 
 const props = defineProps<{
@@ -47,5 +35,7 @@ const ALL: { value: CollectionViewMode; label: string; icon: Component }[] = [
   { value: 'preview', label: 'Peržiūra', icon: PanelRight },
 ];
 
-const options = computed(() => ALL.filter(option => props.views.includes(option.value)));
+const options = computed(() => ALL
+  .filter(option => props.views.includes(option.value))
+  .map(option => ({ ...option, label: $t(option.label) })));
 </script>

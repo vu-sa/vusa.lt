@@ -21,7 +21,6 @@
       <Button
         v-if="canUpdate && !isDeleted && reorderableEventTypes.length > 1"
         variant="outline"
-        size="lg"
         voice="sentence"
         data-testid="reorder-event-types"
         @click="reorderOpen = true"
@@ -29,7 +28,7 @@
         <ArrowDownUp aria-hidden="true" />
         {{ $t('Keisti tvarką') }}
       </Button>
-      <Button v-if="canCreate && !isDeleted" variant="brand" size="lg" @click="openSheet()">
+      <Button v-if="canCreate && !isDeleted" variant="brand" @click="openSheet()">
         <Plus aria-hidden="true" />
         {{ $t('Naujas renginio tipas') }}
       </Button>

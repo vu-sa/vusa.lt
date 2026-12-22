@@ -14,7 +14,7 @@
     @quick-filter="changeTab"
   >
     <template #actions>
-      <Button as-child variant="brand" size="lg">
+      <Button as-child variant="brand">
         <Link :href="route('mySupportRequests.create')">
           <Plus aria-hidden="true" />
           {{ $t('Naujas pranešimas') }}

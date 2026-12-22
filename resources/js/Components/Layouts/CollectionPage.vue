@@ -17,7 +17,7 @@
       </slot>
     </div>
 
-    <section class="min-w-0 max-w-full flex flex-col gap-2 border-y border-border py-3 lg:gap-3 lg:py-4" :aria-label="$t('Paieška ir filtrai')">
+    <section class="min-w-0 max-w-full flex flex-col gap-2 lg:gap-3" :aria-label="$t('Paieška ir filtrai')">
       <CollectionControlRow
         :query="source.query.value"
         :placeholder="searchPlaceholder ?? $t('Ieškoti')"

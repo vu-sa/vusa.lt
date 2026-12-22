@@ -27,7 +27,7 @@
         align="end"
         @dismiss="spotlight.dismiss"
       >
-        <Button as-child variant="brand" size="lg">
+        <Button as-child variant="brand">
           <Link :href="route(`${resource}.create`)" @click="spotlight.dismiss">
             <Plus aria-hidden="true" />
             {{ $t(`shell.actions.${createAction}.title`) }}
