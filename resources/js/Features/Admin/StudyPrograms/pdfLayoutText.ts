@@ -55,30 +55,30 @@ export function pageLayoutText(items: PdfTextItem[]): string {
   }).join('\n');
 }
 
-/** Browsers refuse a worker from another origin, which the Vite dev server is; a local blob may still import it. */
-function startWorker(url: string): Worker {
-  const { href, origin } = new URL(url, window.location.href);
-  if (origin === window.location.origin) return new Worker(href, { type: 'module' });
+async function startWorker(): Promise<Worker | null> {
+  if (import.meta.env.DEV) {
+    // Browsers refuse a worker from the Vite server's origin; pdf.js uses this module on the page instead.
+    // @ts-expect-error pdfjs-dist ships no types for its worker file
+    await import('pdfjs-dist/build/pdf.worker.min.mjs');
 
-  const blobUrl = URL.createObjectURL(new Blob([`import ${JSON.stringify(href)};`], { type: 'text/javascript' }));
+    return null;
+  }
 
-  return new Worker(blobUrl, { type: 'module' });
+  // `?worker` builds a .js file; servers without a type for .mjs would refuse to run the original.
+  const { default: PdfWorker } = await import('pdfjs-dist/build/pdf.worker.min.mjs?worker');
+
+  return new PdfWorker();
 }
 
 /** Loaded on demand: the PDF reader is large and only the yearly update needs it. */
 export async function readPdfLayoutText(file: File): Promise<string> {
-  const [pdfjs, { default: workerUrl }] = await Promise.all([
-    import('pdfjs-dist'),
-    // `?worker` builds a .js file; servers without a type for .mjs would refuse to run the original.
-    import('pdfjs-dist/build/pdf.worker.min.mjs?worker&url'),
-  ]);
-  const port = startWorker(workerUrl);
+  const [pdfjs, port, data] = await Promise.all([import('pdfjs-dist'), startWorker(), file.arrayBuffer()]);
   // pdf.js waits forever for a worker that never started.
   const failed = new Promise<never>((_, reject) => {
-    port.addEventListener('error', () => reject(new Error('The PDF worker did not start')), { once: true });
+    port?.addEventListener('error', () => reject(new Error('The PDF worker did not start')), { once: true });
   });
-  const worker = pdfjs.PDFWorker.create({ port });
-  const task = pdfjs.getDocument({ data: await file.arrayBuffer(), worker });
+  const worker = pdfjs.PDFWorker.create(port ? { port } : {});
+  const task = pdfjs.getDocument({ data, worker });
 
   const readPages = async (): Promise<string> => {
     const pdf = await task.promise;
@@ -99,6 +99,6 @@ export async function readPdfLayoutText(file: File): Promise<string> {
     // A worker that never started cannot answer the shutdown message either, so it is not awaited.
     task.destroy().catch(() => {});
     worker.destroy();
-    port.terminate();
+    port?.terminate();
   }
 }
