@@ -235,6 +235,9 @@ pirmtakė perdavė darbą tik šiai pareigybei, o ši perėmė tik iš jos), abi
 gali redaguoti abi. Patvirtinus pirmtakės laikotarpiai perkeliami į šią pareigybę, jos pavadinimas išsaugomas kaip
 ankstesnis (galiojęs iki dienos prieš **Nuo**), o pati pirmtakė ištrinama.
 
+Jei dėl to pasikeistų kieno nors teisės, pvz., pirmtakė turi kitokias atsakomybes, mygtukas neaktyvus, o po juo parašyta
+priežastis. Tokį ryšį pervadinimu gali paversti Superadministratorius.
+
 <ChangelogNote date="2026-10-02" title="Pareigybės istorija">
 
 Pareigybę galima pažymėti nebeveikiančia, išsaugoti ankstesnius jos pavadinimus ir susieti su pareigybe,
