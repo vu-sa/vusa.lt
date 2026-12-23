@@ -13,6 +13,8 @@
     </Button>
     <Input
       :id
+      :aria-label
+      :aria-labelledby="id || ariaLabel ? undefined : fieldLabelId"
       type="number"
       :model-value="displayValue"
       :min
@@ -39,9 +41,12 @@
 import { computed } from 'vue';
 import { MinusIcon, PlusIcon } from '@lucide/vue';
 
+import { useFieldLabel } from '@/Composables/useFieldLabel';
 import { cn } from '@/Utils/Shadcn/utils';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
+
+const fieldLabelId = useFieldLabel();
 
 const props = withDefaults(defineProps<{
   modelValue: number | null | undefined;
@@ -51,6 +56,7 @@ const props = withDefaults(defineProps<{
   disabled?: boolean;
   class?: string;
   id?: string;
+  ariaLabel?: string;
 }>(), {
   min: 0,
   max: Infinity,

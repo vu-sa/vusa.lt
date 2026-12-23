@@ -130,9 +130,9 @@
     <template v-if="enableDelete && !isCreate && !inUse" #danger-zone>
       <div class="flex items-center justify-between gap-4">
         <div>
-          <h4 class="text-sm font-semibold text-destructive">
+          <h2 class="text-sm font-semibold text-destructive">
             {{ $t('Ištrinti studijų programą') }}
-          </h4>
+          </h2>
           <p class="text-xs text-muted-foreground">
             {{ $t('Studijų programa bus perkelta į šiukšliadėžę.') }}
           </p>

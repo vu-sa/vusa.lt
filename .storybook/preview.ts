@@ -144,7 +144,7 @@ export default definePreview({
           'Public',
           ['Base', 'Chrome', 'Blocks', 'News', '*'],
           'Admin',
-          ['Surface', 'Shell', 'Pages', 'Collections', 'Action window', 'Patterns', 'Forms', 'Features', 'Record pages', 'Seasons', '*'],
+          ['Surface', 'Shell', 'Pages', 'Collections', 'Action window', 'Patterns', 'Forms', ['Content', 'People', 'Representation', 'Reservations', 'Learning', 'Other', 'Settings'], 'Features', 'Record pages', 'Seasons', '*'],
         ],
       },
     },

@@ -30,16 +30,17 @@
       <p class="text-xs text-muted-foreground">
         PDF, DOCX, PPTX, XLSX
       </p>
-      <input
-        ref="fileInputRef"
-        type="file"
-        multiple
-        class="hidden"
-        :accept="FILEABLE_FILE_ACCEPT"
-        data-testid="fileable-file-input"
-        @change="onInputChange"
-      >
     </div>
+    <input
+      ref="fileInputRef"
+      type="file"
+      multiple
+      class="hidden"
+      :aria-label="$t('Įkelti failus')"
+      :accept="FILEABLE_FILE_ACCEPT"
+      data-testid="fileable-file-input"
+      @change="onInputChange"
+    >
 
     <ul v-if="rows.length" class="divide-y divide-border border-y border-border" data-slot="fileable-upload-rows">
       <li v-for="(row, index) in rows" :key="row.key" class="space-y-2 py-3">

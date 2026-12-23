@@ -37,7 +37,7 @@
       </InstitutionSelectDialog>
       <template v-else-if="adding === 'knowledge_item'">
         <SingleSelect v-if="termOptions.length > 16" v-model="pickedTerm" :options="termOptions" label-field="title" value-field="id" :placeholder="$t('Pasirinkti')" data-testid="wiki-subject-term" />
-        <NativeSelect v-else id="wiki-subject-term" v-model="termId" :placeholder-value="null" :options="termOptions.map(term => ({ value: term.id, label: term.title }))" :placeholder="$t('Pasirinkti')" data-testid="wiki-subject-term" />
+        <NativeSelect v-else id="wiki-subject-term" v-model="termId" :aria-label="$t('Pasirinkti')" :placeholder-value="null" :options="termOptions.map(term => ({ value: term.id, label: term.title }))" :placeholder="$t('Pasirinkti')" data-testid="wiki-subject-term" />
       </template>
       <TypeTreeSelect v-else id="wiki-subject-target" v-model="typeId" :types="treeTypes" as-string :placeholder="$t('Pasirinkti')" />
     </div>

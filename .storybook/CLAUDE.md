@@ -54,6 +54,13 @@ Rules for Docs and Controls:
 - **Tag seasonal stories `tags: ['seasonal']`.** `.storybook/main.ts` excludes `seasonal` from the default sidebar filter so Advent stories stay tested and one click away without crowding daily work.
 - **Use the project viewports** (`phone`, `tablet`, `laptop`, `desktop` — 390 / 820 / 1180 / 1440px): `globals: { viewport: { value: 'phone', isRotated: false } }`, never the deprecated `parameters.viewport.defaultViewport`. For a phone story spread `...phoneStory` from `@/mocks/phoneStory`: Docs pages ignore the viewport, so it renders there in a phone-wide iframe.
 
+## Dialogs, sheets and forms
+
+- **Overlays stay closed on Docs pages.** Spread `...overlayStory(Component, 'Button label')` from `@/mocks/overlayStory`; it renders a trigger button and a `play` that opens it, and Docs pages never run `play`. For markup without an `open` model, wrap it in `OverlayTrigger` with `play: openOverlay`. Never set `open: true` in `args`.
+- **Every form has a story beside its component**, titled `Admin/Forms/<Content | People | Representation | Reservations | Learning | Other | Settings>/<Name>`, with `Create` and `Edit` where both exist.
+- Spread `...pageForm()` (full page, framed on Docs because two copies share field ids) or `...sheetForm()` from `@/mocks/formStory`. Both add page props, providers and an empty API; pass `{ pageProps, apiData }` to change them.
+- Take units, types, people and tags from `@/mocks/formFixtures`.
+
 ## Accessibility
 
 `.storybook/preview.ts` sets `a11y.test: 'todo'` globally. All `Public/Base/**`, `Shared/**`, and migrated `Admin/**` stories opt up in their meta:
@@ -77,6 +84,7 @@ Mocks live in `resources/js/mocks/` — **not** in `.storybook/mocks/`: <!-- ref
 
 - `inertia.storybook.ts` — `usePage`, `router`, `useForm`, `useHttp` (uses `fn()` from `storybook/test` so it works in both `storybook dev` and `test:storybook`)
 - `withPageProps.ts` — `withPageProps(props)` decorator for per-story `$page.props` overrides across Canvas, Docs, and Vitest
+- `emptyApi.ts` — `stubApi(data?)` answers every `fetch`, with an empty list by default
 - `i18n.ts` — `trans`, `transChoice`, `$t`, `getActiveLanguage`, `loadLanguageAsync`, `i18nVue` (real translations from `lang/*.json`; only the `lt` catalogue, so stories render in Lithuanian). Export anything new a component imports from `laravel-vue-i18n` here, or its story fails to resolve
 - `route.ts` — `route()` returning predictable mock URLs
 

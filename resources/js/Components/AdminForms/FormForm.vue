@@ -217,9 +217,9 @@
     <template v-if="isEditing && enableDelete" #danger-zone>
       <div class="flex items-center justify-between gap-4">
         <div>
-          <h4 class="text-sm font-semibold text-destructive">
+          <h2 class="text-sm font-semibold text-destructive">
             {{ $t('Ištrinti formą') }}
-          </h4>
+          </h2>
           <p class="text-xs text-muted-foreground">
             {{ $t('Forma bus perkelta į šiukšlinę; visi jos atsakymai bus išsaugoti.') }}
           </p>

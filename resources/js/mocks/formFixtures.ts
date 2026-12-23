@@ -1,0 +1,67 @@
+import { defaultPageProps } from './defaultPageProps';
+
+/** Records the form stories share, so the same unit, type or person reads the same everywhere. */
+export const tenants = defaultPageProps().tenants.map(({ id, alias, shortname, fullname, type }) => ({ id, alias, shortname, fullname, type }));
+
+export const timestamps = { created_at: '2026-09-02T09:15:00Z', updated_at: '2026-11-18T14:40:00Z' };
+
+export const text = (lt = '', en = '') => ({ lt, en });
+
+export const institutionTypes = [
+  { id: 1, title: 'Studentų atstovų institucija', slug: 'studentu-atstovu-institucija', parent_id: null },
+  { id: 2, title: 'Fakulteto taryba', slug: 'fakulteto-taryba', parent_id: 1 },
+  { id: 3, title: 'Studijų programos komitetas', slug: 'studiju-programos-komitetas', parent_id: 1 },
+  { id: 4, title: 'Senato komisija', slug: 'senato-komisija', parent_id: 1 },
+  { id: 5, title: 'VU SA padalinys', slug: 'padalinys', parent_id: null },
+];
+
+export const dutyTypes = [
+  { id: 1, title: 'Studentų atstovai', slug: 'studentu-atstovai', parent_id: null },
+  { id: 2, title: 'Tarybos nariai', slug: 'tarybos-nariai', parent_id: 1 },
+  { id: 3, title: 'Koordinatoriai', slug: 'koordinatoriai', parent_id: null },
+  { id: 4, title: 'Pirmininkai', slug: 'pirmininkai', parent_id: null },
+];
+
+export const responsibilities = [
+  { id: 'role-1', title: 'Rezervacijų administravimas' },
+  { id: 'role-2', title: 'Akademinio proceso koordinavimas' },
+  { id: 'role-3', title: 'Komunikacija' },
+];
+
+export const topics = [
+  { id: 1, name: 'Akademinė informacija', alias: 'akademine-informacija' },
+  { id: 2, name: 'Socialinė parama', alias: 'socialine-parama' },
+];
+
+export const tags = [
+  { id: 1, name: 'Akademinė informacija', alias: 'akademine-informacija', is_topic: true },
+  { id: 2, name: 'Renginys', alias: 'renginys', is_topic: false },
+];
+
+export const eventTypes = [
+  { id: 1, name: 'Stovykla', slug: 'stovykla', is_active: true, sort_order: 1 },
+  { id: 2, name: 'Konferencija', slug: 'konferencija', is_active: true, sort_order: 2 },
+  { id: 3, name: 'Mokymai', slug: 'mokymai', is_active: true, sort_order: 3 },
+];
+
+export const people = [
+  { id: 'user-1', name: 'Ieva Petrauskaitė', email: 'ieva.petrauskaite@mif.stud.vu.lt', profile_photo_path: null },
+  { id: 'user-2', name: 'Jonas Kazlauskas', email: 'jonas.kazlauskas@if.stud.vu.lt', profile_photo_path: null },
+];
+
+export const cadences = [
+  { id: 'cadence-1', label: '2026–2027', start_date: '2026-07-01', end_date: '2027-06-30' },
+  { id: 'cadence-2', label: '2025–2026', start_date: '2025-07-01', end_date: '2026-06-30' },
+];
+
+/** A page or news body with one text block. */
+export const content = {
+  id: 1,
+  parts: [{
+    id: 1,
+    type: 'tiptap',
+    order: 0,
+    json_content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Socialinė stipendija skiriama kiekvieną semestrą. Prašymą pateik iki rugsėjo 30 d.' }] }] },
+    options: null,
+  }],
+};

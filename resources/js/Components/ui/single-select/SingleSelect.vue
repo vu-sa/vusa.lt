@@ -23,6 +23,7 @@
         v-if="!disabled"
         :id
         :aria-describedby
+        :aria-labelledby="id ? undefined : fieldLabelId"
         :aria-invalid="ariaInvalid ?? (error ? true : undefined)"
         :display-value="getDisplayValue"
         class="flex-1 min-w-0 bg-transparent placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
@@ -96,6 +97,7 @@ import { cva } from 'class-variance-authority';
 import { ChevronDownIcon } from '@lucide/vue';
 import { ComboboxInput, ComboboxVirtualizer } from 'reka-ui';
 
+import { useFieldLabel } from '@/Composables/useFieldLabel';
 import { cn } from '@/Utils/Shadcn/utils';
 import {
   Combobox,
@@ -128,6 +130,8 @@ const singleSelectTriggerVariants = cva(
     },
   },
 );
+
+const fieldLabelId = useFieldLabel();
 
 const props = withDefaults(defineProps<{
   /** The v-model value - single selected item or null */

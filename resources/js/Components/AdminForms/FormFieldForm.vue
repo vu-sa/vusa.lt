@@ -40,13 +40,13 @@
           :add-first-text="$t('Pridėti pirmą reikšmę')"
           :add-text="$t('Pridėti reikšmę')"
         >
-          <template #item="{ item }">
+          <template #item="{ item, index }">
             <div class="flex flex-row items-center gap-2">
-              <FormFieldWrapper id="value" :label="$t('Reikšmė')" required>
-                <Input :model-value="item.value ?? undefined" :disabled="item.locked" :class="fieldSurfaceClass" @update:model-value="item.value = $event" />
+              <FormFieldWrapper :id="`option-value-${index}`" :label="$t('Reikšmė')" required>
+                <Input :id="`option-value-${index}`" :model-value="item.value ?? undefined" :disabled="item.locked" :class="fieldSurfaceClass" @update:model-value="item.value = $event" />
               </FormFieldWrapper>
-              <FormFieldWrapper id="label" :label="$t('Pavadinimas')" required>
-                <Input v-model="item.label[locale]" :class="fieldSurfaceClass" />
+              <FormFieldWrapper :id="`option-label-${index}`" :label="$t('Pavadinimas')" required>
+                <Input :id="`option-label-${index}`" v-model="item.label[locale]" :class="fieldSurfaceClass" />
               </FormFieldWrapper>
             </div>
           </template>

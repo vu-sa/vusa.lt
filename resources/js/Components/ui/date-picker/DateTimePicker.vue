@@ -12,23 +12,13 @@
             'focus:bg-background focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none',
             disabled && 'cursor-not-allowed opacity-50',
             !modelDate && 'text-muted-foreground',
+            isClearShown && 'pr-10',
           ]"
         >
           <span class="flex items-center gap-2 truncate">
             <CalendarIcon class="size-4 shrink-0 text-brand" />
             <span v-if="formattedDisplay" class="font-medium text-foreground">{{ formattedDisplay }}</span>
             <span v-else>{{ placeholder || $t('Pasirinkti datą ir laiką...') }}</span>
-          </span>
-          <span
-            v-if="clearable && modelDate && !disabled"
-            role="button"
-            tabindex="0"
-            class="ml-2 text-muted-foreground hover:text-foreground p-0.5"
-            :aria-label="$t('Išvalyti')"
-            @click.stop="clear"
-            @keydown.enter.stop="clear"
-          >
-            <X class="size-4" />
           </span>
         </button>
       </PopoverTrigger>
@@ -68,6 +58,15 @@
         </div>
       </PopoverContent>
     </Popover>
+    <button
+      v-if="isClearShown"
+      type="button"
+      class="absolute inset-y-0 right-1 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
+      :aria-label="$t('Išvalyti')"
+      @click="clear"
+    >
+      <X class="size-4" />
+    </button>
   </div>
 
   <!-- Inline 2-column mode (traditional wide form layout) -->
@@ -144,6 +143,8 @@ const modelDate = computed(() => {
   const value = typeof props.modelValue === 'string' ? new Date(props.modelValue) : props.modelValue;
   return value && !Number.isNaN(value.getTime()) ? value : null;
 });
+
+const isClearShown = computed(() => props.clearable && modelDate.value !== null && !props.disabled);
 
 const formattedDisplay = computed(() => {
   if (!modelDate.value) return '';

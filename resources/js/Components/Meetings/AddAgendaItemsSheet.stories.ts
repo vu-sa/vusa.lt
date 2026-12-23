@@ -1,0 +1,27 @@
+import preview from '#storybook/preview';
+import { sheetForm } from '@/mocks/formStory';
+import { overlayStory } from '@/mocks/overlayStory';
+
+import AddAgendaItemsSheet from './AddAgendaItemsSheet.vue';
+
+/** Adds items one by one, from pasted text, or from an earlier meeting. */
+const meta = preview.meta({
+  ...sheetForm(),
+  ...overlayStory(AddAgendaItemsSheet, 'Pridėti klausimų'),
+  title: 'Admin/Forms/Representation/Add agenda items',
+  component: AddAgendaItemsSheet,
+  globals: { surface: 'admin' },
+  args: {
+    open: false,
+    meetingId: 'meeting-1',
+    recentAgendas: [{ id: 'meeting-0', start_time: '2026-09-15T15:00:00Z', institution_name: 'MIF taryba', agenda_items: ['Dėl darbotvarkės tvirtinimo', 'Dėl studijų programų vertinimo', 'Kiti klausimai'] }],
+  },
+});
+
+export default meta;
+
+export const OneByOne = meta.story();
+
+export const Paste = meta.story({ args: { initialMode: 'paste' } });
+
+export const FromPreviousMeeting = meta.story({ args: { initialMode: 'previous' } });

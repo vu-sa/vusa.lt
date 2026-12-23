@@ -278,7 +278,7 @@
           </div>
 
           <div class="space-y-3 border-t border-border pt-4">
-            <p class="text-sm font-medium text-foreground">
+            <p id="term-description-label" class="text-sm font-medium text-foreground">
               {{ $t('Papildomas aprašymas') }}
             </p>
             <div class="space-y-3">
@@ -303,6 +303,7 @@
               <TiptapEditor
                 :key="descriptionLocale"
                 v-model="form.description[descriptionLocale]"
+                labelledby="term-description-label"
                 tools="description"
                 html
               />

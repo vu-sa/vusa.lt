@@ -1,0 +1,42 @@
+import preview from '#storybook/preview';
+import { institutionTypes, timestamps } from '@/mocks/formFixtures';
+import { sheetForm } from '@/mocks/formStory';
+import { overlayStory } from '@/mocks/overlayStory';
+
+import RelationshipLinkSheet from './RelationshipLinkSheet.vue';
+
+/** Relates two institutions, or two institution types. */
+const meta = preview.meta({
+  ...sheetForm(),
+  ...overlayStory(RelationshipLinkSheet, 'Susieti'),
+  title: 'Admin/Forms/People/Relationship link',
+  component: RelationshipLinkSheet,
+  globals: { surface: 'admin' },
+  args: {
+    open: false,
+    subject: 'institution',
+    recordId: 'inst-1',
+    recordName: 'MIF taryba',
+    link: null,
+    kinds: [{ value: 'related', label: 'Susijusi' }, { value: 'reports_to', label: 'Atskaitinga' }],
+  },
+});
+
+export default meta;
+
+export const Institutions = meta.story();
+
+export const EditInstitutions = meta.story({
+  args: {
+    link: { id: 1, other: { id: 'inst-2', name: 'VU Senatas', is_active: true }, direction: 'outgoing', kind: 'related', kind_label: 'Susijusi', mutual: true, ...timestamps },
+  },
+});
+
+export const Types = meta.story({
+  args: {
+    subject: 'type',
+    recordId: '2',
+    recordName: 'Fakulteto taryba',
+    typeOptions: institutionTypes.map(type => ({ id: String(type.id), name: type.title, parent_id: type.parent_id === null ? null : String(type.parent_id) })),
+  },
+});

@@ -121,6 +121,7 @@ import { collectHeadingIds } from '@/Components/RichContent/headingAnchors';
 import { Separator } from '@/Components/ui/separator';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { latinizeId } from '@/Utils/String';
+import { useFieldLabel } from '@/Composables/useFieldLabel';
 
 import { type EditorPreset, getExtensionsForPreset } from './extensions/presets';
 import { KnowledgeLinkAttribute } from './extensions/KnowledgeLinkAttribute';
@@ -139,6 +140,8 @@ import TiptapToolButton from './TiptapToolButton.vue';
 
 import './tiptap-base.css';
 
+const fieldLabelId = useFieldLabel()?.value;
+
 const props = withDefaults(defineProps<{
   /** Extension schema: 'minimal' | 'marks' | 'compact' | 'full' */
   preset?: EditorPreset;
@@ -154,6 +157,8 @@ const props = withDefaults(defineProps<{
   wikiLinksOnly?: boolean;
   maxCharacters?: number;
   placeholder?: string;
+  /** Id of the visible label when the editor is not inside a `FormFieldWrapper`. */
+  labelledby?: string;
   /** Keep controls next to a selection instead of reserving space above the editor. */
   toolbar?: 'inline' | 'bubble';
   /** Hide bold where the surrounding component already enforces a bold display style. */
@@ -235,6 +240,7 @@ const extensions = [
   ...props.extensions,
 ];
 
+const labelId = props.labelledby ?? fieldLabelId;
 const contentError = ref(false);
 const editor = useEditor({
   enableContentCheck: true,
@@ -244,6 +250,7 @@ const editor = useEditor({
   },
   editorProps: {
     attributes: {
+      ...(labelId && { 'aria-labelledby': labelId }),
       class: ['focus:outline-none w-full min-h-[80px]', isFramed.value ? 'px-4 py-3 text-sm leading-relaxed' : 'px-3 py-2', props.proseStyle ? 'rc-prose-editing tracking-normal' : ''].filter(Boolean).join(' '),
     },
   },

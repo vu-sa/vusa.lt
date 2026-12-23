@@ -46,6 +46,7 @@
         :id
         v-model="searchTerm"
         :aria-label
+        :aria-labelledby="id || ariaLabel ? undefined : fieldLabelId"
         :class="compact ? 'min-w-6' : 'min-w-[80px]'"
         class="flex-1 bg-transparent text-sm placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         :placeholder="selectedItems.length === 0 ? placeholder : ''"
@@ -137,7 +138,10 @@ import {
   measureRow,
 } from '@/Components/ui/combobox';
 import { Badge } from '@/Components/ui/badge';
+import { useFieldLabel } from '@/Composables/useFieldLabel';
 import { cn } from '@/Utils/Shadcn/utils';
+
+const fieldLabelId = useFieldLabel();
 
 const props = withDefaults(defineProps<{
   id?: string;

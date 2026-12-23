@@ -24,6 +24,7 @@
       <NativeSelect
         class="w-auto min-w-40"
         size="sm"
+        :aria-label="$t('navigation.form.link_target_topic')"
         :placeholder="$t('navigation.form.link_target_topic')"
         :model-value="topicSelectValue"
         :options="topicSelectOptions"

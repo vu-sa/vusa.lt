@@ -15,9 +15,9 @@
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <h4 class="text-sm font-bold text-foreground">
+            <h2 class="text-sm font-bold text-foreground">
               {{ $t('rich-content.content') }}
-            </h4>
+            </h2>
             <span class="inline-flex items-center border border-border bg-secondary/60 px-2 py-0.5 text-xs font-medium normal-case text-muted-foreground">
               {{ (contents?.length ?? 0) === 0
                 ? $t('rich-content.content_empty')

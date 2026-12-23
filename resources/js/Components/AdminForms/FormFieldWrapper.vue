@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-2" data-slot="form-field">
     <div :class="['flex justify-between gap-2', $slots['label-end'] ? 'items-center' : 'items-baseline']">
-      <Label :for="id" :class="cn('flex items-center gap-1.5 text-sm font-(--action-weight) text-muted-foreground', labelClass)">
+      <Label :id="labelId" :for="id" :class="cn('flex items-center gap-1.5 text-sm font-(--action-weight) text-muted-foreground', labelClass)">
         {{ label }}
         <span v-if="required" class="text-destructive">*</span>
         <!-- Validation status indicators -->
@@ -52,12 +52,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 import { AlertCircle, CheckCircle2 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { Label } from '@/Components/ui/label';
 import Spinner from '@/Components/ui/spinner/Spinner.vue';
+import { provideFieldLabel } from '@/Composables/useFieldLabel';
 import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<{
@@ -75,6 +76,10 @@ const props = defineProps<{
   valid?: boolean;
   invalid?: boolean;
 }>();
+
+const uid = useId();
+const labelId = computed(() => `${uid}-label`);
+provideFieldLabel(labelId);
 
 const hintId = computed(() => `${props.id}-hint`);
 const errorId = computed(() => `${props.id}-error`);

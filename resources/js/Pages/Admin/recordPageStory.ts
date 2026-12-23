@@ -1,9 +1,9 @@
-import { spyOn } from 'storybook/test';
 import { computed, defineComponent, h, onBeforeUnmount, type Component } from 'vue';
 
 import { globalProgress } from '@/Composables/useTutorialProgress';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { ADVENT_ANCHORS } from '@/Features/Admin/Seasons';
+import { stubApi } from '@/mocks/emptyApi';
 import { usePage } from '@/mocks/inertia.storybook';
 
 export interface RecordStoryArgs {
@@ -30,16 +30,6 @@ export const STORY_MEETING_ID = 'meeting-1';
 
 const defaults = usePage();
 
-/** Panels fetch on their own (comments, files); an empty answer keeps a story free of error states. */
-const emptyResponse = () => Promise.resolve(new Response(
-  JSON.stringify({
-    success: true,
-    data: [],
-    meta: { capabilities: { layout: 'comments', topics: false, polls: true, images: false }, me: { duties: [], default_dutiable_id: null } },
-  }),
-  { status: 200, headers: { 'Content-Type': 'application/json' } },
-));
-
 const everySpotlightDismissed = new Proxy<Record<string, string>>({}, { get: () => 'dismissed' });
 
 const Stage = defineComponent({
@@ -53,7 +43,7 @@ const Stage = defineComponent({
 
     const root = document.documentElement;
     root.classList.toggle('a11y-contrast', props.highContrast);
-    const fetchSpy = spyOn(window, 'fetch').mockImplementation(emptyResponse);
+    const fetchSpy = stubApi();
     createUIPreferencesProvider();
     globalProgress.value = props.spotlights ? {} : everySpotlightDismissed;
     localStorage.removeItem('show-meeting-tab');

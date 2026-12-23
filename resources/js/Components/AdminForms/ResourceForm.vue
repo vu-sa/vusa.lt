@@ -167,9 +167,9 @@
     <template v-if="isEditing && enableDelete" #danger-zone>
       <div class="flex items-center justify-between gap-4">
         <div>
-          <h4 class="text-sm font-semibold text-destructive">
+          <h2 class="text-sm font-semibold text-destructive">
             {{ $t('Ištrinti išteklių') }}
-          </h4>
+          </h2>
           <p class="text-xs text-muted-foreground">
             {{ $t('Išteklius bus perkeltas į šiukšlinę; esamos rezervacijos liks istorijoje.') }}
           </p>

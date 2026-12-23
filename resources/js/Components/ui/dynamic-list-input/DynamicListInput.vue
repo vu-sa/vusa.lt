@@ -31,7 +31,7 @@
           <div
             v-if="compact"
             class="absolute inset-y-0 left-0 flex w-6 shrink-0 cursor-grab items-center justify-center border-r border-transparent text-muted-foreground opacity-0 transition-opacity hover:border-border hover:bg-secondary active:cursor-grabbing group-hover:opacity-100"
-            draggable="true"
+            draggable="true" aria-hidden="true"
             @dragstart="handleDragStart(index, $event)"
             @dragend="handleDragEnd"
             @dragover.prevent="handleDragOver(index)"
@@ -46,6 +46,7 @@
             type="button"
             variant="ghost"
             size="icon"
+            :aria-label="$t('Ištrinti')"
             class="absolute right-1.5 top-1.5 size-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
             :class="items.length === 1 && !allowEmpty ? 'text-muted-foreground/40 cursor-not-allowed' : 'text-muted-foreground hover:text-destructive'"
             :disabled="items.length === 1 && !allowEmpty"
@@ -59,7 +60,7 @@
             <!-- Drag handle -->
             <div
               class="flex size-7 shrink-0 cursor-grab items-center justify-center border border-border bg-background text-muted-foreground transition-colors hover:bg-secondary active:cursor-grabbing"
-              draggable="true"
+              draggable="true" aria-hidden="true"
               @dragstart="handleDragStart(index, $event)"
               @dragend="handleDragEnd"
               @dragover.prevent="handleDragOver(index)"
@@ -79,6 +80,7 @@
               type="button"
               variant="ghost"
               size="icon"
+              :aria-label="$t('Ištrinti')"
               class="ml-auto size-7 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
               :class="items.length === 1 && !allowEmpty ? 'text-muted-foreground/40 cursor-not-allowed' : 'text-muted-foreground hover:text-destructive'"
               :disabled="items.length === 1 && !allowEmpty"

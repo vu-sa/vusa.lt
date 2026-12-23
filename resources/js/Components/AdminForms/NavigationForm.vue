@@ -39,7 +39,7 @@
           :hint="isFooterRoot ? $t('navigation.form.footer_category_url_hint') : $t('navigation.form.link_target_manual')">
           <div class="flex gap-1.5">
             <Input id="url" v-model="form.url" type="text" :class="['h-11', fieldSurfaceClass]" />
-            <Button variant="outline" size="icon" as="a" :href="safeHref(form.url)" target="_blank" rel="noopener noreferrer" class="size-11 shrink-0">
+            <Button v-if="openableUrl" variant="outline" size="icon" as="a" :href="openableUrl" target="_blank" rel="noopener noreferrer" :aria-label="$t('Atidaryti')" class="size-11 shrink-0">
               <ExternalLink class="size-4" />
             </Button>
           </div>
@@ -338,6 +338,7 @@ const barTitle = computed(() =>
 // authoritative source for this. Forced here too so the rest of the form (icons, type
 // name in the type picker it never renders, etc.) never observes a stale/mismatched type.
 const isFooter = computed(() => form.extra_attributes.location === 'footer');
+const openableUrl = computed(() => safeHref(form.url));
 const isFooterRoot = computed(() => isFooter.value && (form.parent_id === 0 || form.parent_id == null));
 
 if (isFooter.value) {

@@ -85,14 +85,6 @@
           @dragleave.prevent="isDragging = false"
           @drop.prevent="handleDrop"
         >
-          <input
-            ref="fileInputRef"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            class="hidden"
-            @change="handleFileChange"
-          >
           <div class="flex h-10 w-10 items-center justify-center bg-muted text-muted-foreground mb-2.5 transition-colors">
             <Upload class="h-5 w-5" />
           </div>
@@ -103,6 +95,15 @@
             {{ $t('PNG, JPG arba WebP iki 10 MB') }}
           </p>
         </div>
+        <input
+          ref="fileInputRef"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          class="hidden"
+          :aria-label="$t('Įkelti failus')"
+          @change="handleFileChange"
+        >
 
         <div v-if="existingMedia.length > 0" class="space-y-2 pt-1">
           <span class="text-xs font-medium text-muted-foreground">{{ $t('Prisegti failai:') }}</span>
