@@ -16,6 +16,7 @@ class StoreApprovalRequest extends ApprovableRequest
     {
         return array_merge(parent::rules(), [
             'approvable_id' => 'required|string',
+            'expected_state' => ['required', 'string', $this->reservationStates()],
             'decision' => ['required', new Enum(ApprovalDecision::class)],
             'notes' => 'nullable|string|max:1000',
             'step' => 'nullable|integer|min:1',

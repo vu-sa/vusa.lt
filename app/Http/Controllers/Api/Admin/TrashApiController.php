@@ -39,7 +39,7 @@ class TrashApiController extends ApiController
             'tenantRelation' => 'tenant',
             'permission' => 'institutions.read.padalinys',
             'search' => ['name', 'alias', 'email'],
-            'blockers' => ['meetings', 'duties', 'checkIns'],
+            'blockers' => ['checkIns'],
         ],
         'meetings' => [
             'model' => Meeting::class,
@@ -76,7 +76,7 @@ class TrashApiController extends ApiController
         $this->authorize('viewAny', $config['model']);
 
         return match ($collection) {
-            'institutions' => $this->respond($this->tenantScoped(Institution::onlyTrashed(), $config), $request, $config),
+            'institutions' => $this->respond($this->tenantScoped(Institution::onlyTrashed()->withCount(Institution::countsWithTrashed('meetings', 'duties')), $config), $request, $config),
             'meetings' => $this->respond(app(MeetingAccessService::class)->trashedMeetings(Meeting::onlyTrashed(), $request->user()), $request, $config),
             'news' => $this->respond($this->tenantScoped(News::onlyTrashed(), $config), $request, $config),
             'pages' => $this->respond($this->tenantScoped(Page::onlyTrashed(), $config), $request, $config),

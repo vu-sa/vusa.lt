@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Contracts\Approvable;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Approvals\ApprovalHistoryRequest;
+use App\Models\Approval;
 use App\Models\Traits\HasApprovals;
+use App\Services\Reservations\ReservationPresenter;
 use App\Support\MorphMap;
 use Illuminate\Http\JsonResponse;
 
@@ -34,7 +36,12 @@ class ApprovalApiController extends ApiController
                 'revertedBy:id,name,profile_photo_path',
             ])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->get()
+            ->map(static fn (Approval $approval): array => [
+                ...$approval->toArray(),
+                'user' => ReservationPresenter::approvalActor($approval->user, $approval->user_name),
+                'reverted_by' => ReservationPresenter::approvalActor($approval->revertedBy, $approval->reverted_by_name),
+            ]);
 
         return $this->jsonSuccess($approvals);
     }

@@ -108,8 +108,8 @@ final class ReservationPresenter
      *             approvals: list<array{
      *                 id: string, decision: string, step: int, notes: string|null,
      *                 created_at: string, reverted_at: string|null, reversion_notes: string|null,
-     *                 user: array{id: string, name: string, profile_photo_path: string|null}|null,
-     *                 reverted_by: array{id: string, name: string, profile_photo_path: string|null}|null
+     *                 user: array{id: string|null, name: string, profile_photo_path: string|null}|null,
+     *                 reverted_by: array{id: string|null, name: string, profile_photo_path: string|null}|null
      *             }>
      *         }
      *     }>
@@ -317,8 +317,8 @@ final class ReservationPresenter
      *         approvals: list<array{
      *             id: string, decision: string, step: int, notes: string|null,
      *             created_at: string, reverted_at: string|null, reversion_notes: string|null,
-     *             user: array{id: string, name: string, profile_photo_path: string|null}|null,
-     *             reverted_by: array{id: string, name: string, profile_photo_path: string|null}|null
+     *             user: array{id: string|null, name: string, profile_photo_path: string|null}|null,
+     *             reverted_by: array{id: string|null, name: string, profile_photo_path: string|null}|null
      *         }>
      *     }
      * }
@@ -370,8 +370,8 @@ final class ReservationPresenter
      * @return list<array{
      *     id: string, decision: string, step: int, notes: string|null,
      *     created_at: string, reverted_at: string|null, reversion_notes: string|null,
-     *     user: array{id: string, name: string, profile_photo_path: string|null}|null,
-     *     reverted_by: array{id: string, name: string, profile_photo_path: string|null}|null
+     *     user: array{id: string|null, name: string, profile_photo_path: string|null}|null,
+     *     reverted_by: array{id: string|null, name: string, profile_photo_path: string|null}|null
      * }>
      */
     private static function formatApprovals(Collection $approvals): array
@@ -386,19 +386,23 @@ final class ReservationPresenter
                 'created_at' => $approval->created_at->toJSON(),
                 'reverted_at' => $approval->reverted_at?->toJSON(),
                 'reversion_notes' => $approval->reversion_notes,
-                'user' => $approval->user ? [
-                    'id' => (string) $approval->user->id,
-                    'name' => $approval->user->name,
-                    'profile_photo_path' => $approval->user->profile_photo_path,
-                ] : null,
-                'reverted_by' => $approval->revertedBy ? [
-                    'id' => (string) $approval->revertedBy->id,
-                    'name' => $approval->revertedBy->name,
-                    'profile_photo_path' => $approval->revertedBy->profile_photo_path,
-                ] : null,
+                'user' => self::approvalActor($approval->user, $approval->user_name),
+                'reverted_by' => self::approvalActor($approval->revertedBy, $approval->reverted_by_name),
             ])
             ->values()
             ->all();
+    }
+
+    /** @return array{id: string|null, name: string, profile_photo_path: string|null}|null */
+    public static function approvalActor(?User $user, ?string $savedName): ?array
+    {
+        $name = $user->name ?? $savedName;
+
+        return $name === null ? null : [
+            'id' => $user?->id,
+            'name' => $name,
+            'profile_photo_path' => $user?->profile_photo_path,
+        ];
     }
 
     /**

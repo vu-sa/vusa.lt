@@ -128,7 +128,7 @@ trait HasTanstackTables
      * @template TModel of \Illuminate\Database\Eloquent\Model
      *
      * @param  Builder<TModel>  $query
-     * @param  list<string>  $relations  relations the model's reason builder counts
+     * @param  array<int|string, string|\Closure>  $relations  `withCount()` arguments the model's reason builder counts
      * @return Builder<TModel>
      */
     protected function withForceDeleteBlockers(Builder $query, Request $request, array $relations = []): Builder

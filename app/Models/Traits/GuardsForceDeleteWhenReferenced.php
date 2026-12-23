@@ -3,6 +3,9 @@
 namespace App\Models\Traits;
 
 use App\Contracts\GuardsForceDelete;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 /**
  * Shared reason-building for models implementing {@see GuardsForceDelete}.
@@ -61,5 +64,28 @@ trait GuardsForceDeleteWhenReferenced
         $attribute = str($relation)->snake()->toString().'_count';
 
         return (int) ($this->{$attribute} ?? $this->{$relation}()->count());
+    }
+
+    /** Like {@see countedRelation()}, but trashed rows count too: they would be lost all the same. */
+    protected function countedWithTrashed(string $relation): int
+    {
+        return (int) ($this->{self::withTrashedCountName($relation)} ?? $this->{$relation}()->withTrashed()->count());
+    }
+
+    /**
+     * `withCount()` arguments that preload {@see countedWithTrashed()} for a list.
+     *
+     * @return array<string, Closure>
+     */
+    public static function countsWithTrashed(string ...$relations): array
+    {
+        return collect($relations)->mapWithKeys(fn (string $relation): array => [
+            $relation.' as '.self::withTrashedCountName($relation) => fn (Builder $query) => $query->withoutGlobalScope(SoftDeletingScope::class),
+        ])->all();
+    }
+
+    private static function withTrashedCountName(string $relation): string
+    {
+        return str($relation)->snake()->toString().'_with_trashed_count';
     }
 }

@@ -235,6 +235,7 @@ describe('auth: simple user', function (): void {
         $response = $this->post(route('approvals.store'), [
             'approvable_type' => 'reservation_resource',
             'approvable_id' => (string) $resource->pivot->id,
+            'expected_state' => 'created',
             'decision' => 'cancelled',
         ]);
 
@@ -325,6 +326,7 @@ describe('auth: reservation manager', function (): void {
         $response = $this->post(route('approvals.store'), [
             'approvable_type' => 'reservation_resource',
             'approvable_id' => (string) $resource->pivot->id,
+            'expected_state' => 'created',
             'decision' => 'cancelled',
         ]);
 

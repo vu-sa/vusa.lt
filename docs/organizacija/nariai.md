@@ -262,7 +262,8 @@ Sujungus:
 - Pasirinkus **Ištrinti narį**, profilis perkeliamas į šiukšlinę. Narys nebegali prisijungti prie platformos, tačiau jo buvusi veiklos istorija išlieka.
 - Ištrintą narį galima bet kada **atkurti** šiukšlinės rodinyje paspaudus **Atkurti**.
 - **Trynimas visam laikui yra blokuojamas**, jei narys sistemoje yra palikęs komentarų, pranešimų
-  „Posėdžio nebuvo“ arba problemų.
+  „Posėdžio nebuvo“ arba problemų, net jei tos problemos jau šiukšlinėje.
+- Ištrynus narį visam laikui, jo priimti rezervacijų sprendimai lieka istorijoje su jo vardu ir pavarde.
 
 ### Veiklos užklausos {#veiklos-uzklausos}
 

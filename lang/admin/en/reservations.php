@@ -191,6 +191,9 @@ return [
     ],
 
     'messages' => [
+        'decision_forbidden' => 'You cannot make this decision for this item.',
+        'expected_states_missing' => 'Send the status for each selected item.',
+        'item_already_changed' => 'Someone already changed this item. Reload the page and try again.',
         'edit_requires_created' => 'You can edit an item only before approval. Ask a resource manager to return it to the submitted state, or cancel it and submit it again.',
         'backtrack_forbidden' => 'You cannot undo this reservation action.',
         'backtrack_invalid_state' => 'There is no action to undo in the current state.',

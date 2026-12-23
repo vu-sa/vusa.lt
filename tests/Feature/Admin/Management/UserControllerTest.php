@@ -813,7 +813,7 @@ test('user trash lists blocker reasons without adding queries per row', function
         $response->assertJsonCount($perPage, $itemsPath)
             ->assertJsonMissingPath($itemsPath.'.0.authored_comments_count')
             ->assertJsonMissingPath($itemsPath.'.0.institution_check_ins_count')
-            ->assertJsonMissingPath($itemsPath.'.0.created_problems_count');
+            ->assertJsonMissingPath($itemsPath.'.0.created_problems_with_trashed_count');
         $blockers = collect(['comments', 'check_ins', 'reported_problems'])
             ->map(fn (string $blocker): string => '1 '.trans_choice('trash.blockers.'.$blocker, 1))
             ->implode(', ');

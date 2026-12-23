@@ -22,7 +22,7 @@ class EventTypeApiController extends ApiController
         $query = EventType::query();
 
         if ($request->getShowDeleted()) {
-            $query = $this->withForceDeleteBlockers($query, $request, ['calendarEvents']);
+            $query = $this->withForceDeleteBlockers($query, $request, EventType::countsWithTrashed('calendarEvents'));
         }
 
         $eventTypes = $this->applyTanstackFilters(

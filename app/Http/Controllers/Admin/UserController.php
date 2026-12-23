@@ -73,7 +73,7 @@ class UserController extends AdminController
         $query = $buildQuery();
 
         // Trash view only: lets the table say why permanent deletion is refused.
-        $query = $this->withForceDeleteBlockers($query, $request, ['authoredComments', 'institutionCheckIns', 'createdProblems']);
+        $query = $this->withForceDeleteBlockers($query, $request, ['authoredComments', 'institutionCheckIns', ...User::countsWithTrashed('createdProblems')]);
 
         $users = $query->paginate($request->getPerPage())
             ->withQueryString();
