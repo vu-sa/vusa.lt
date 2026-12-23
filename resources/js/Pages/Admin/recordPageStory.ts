@@ -73,10 +73,28 @@ interface RecordStoryOptions {
  */
 export function recordPageMeta(page: Component, { states, tabs, props }: RecordStoryOptions) {
   const stateKeys = Object.keys(states ?? {});
+  const argTypes = {
+    state: {
+      name: 'Record state',
+      ...(stateKeys.length > 1
+        ? { control: 'select' as const, options: stateKeys, table: { category: 'Record' } }
+        : { table: { disable: true } }),
+    },
+    tab: {
+      name: 'Open tab',
+      ...(tabs
+        ? { control: 'select' as const, options: ['', ...tabs], table: { category: 'Record' } }
+        : { table: { disable: true } }),
+    },
+    access: { control: 'inline-radio' as const, options: ['editor', 'reader'], name: 'Viewer', table: { category: 'Record' } },
+    longTitle: { control: 'boolean' as const, name: 'Long title', table: { category: 'Record' } },
+    spotlights: { control: 'boolean' as const, name: 'New-feature frames', table: { category: 'Appearance' } },
+    highContrast: { control: 'boolean' as const, name: 'High contrast', table: { category: 'Appearance' } },
+  };
 
   return {
     globals: { surface: 'admin' as const },
-    parameters: { layout: 'fullscreen' as const, controls: { expanded: true } },
+    parameters: { layout: 'fullscreen' as const, controls: { expanded: true, include: Object.values(argTypes).map(({ name }) => name) } },
     args: {
       access: 'editor' as const,
       longTitle: false,
@@ -85,18 +103,7 @@ export function recordPageMeta(page: Component, { states, tabs, props }: RecordS
       tab: '',
       spotlights: false,
     },
-    argTypes: {
-      state: stateKeys.length > 1
-        ? { control: 'select' as const, options: stateKeys, name: 'Record state', table: { category: 'Record' } }
-        : { table: { disable: true } },
-      tab: tabs
-        ? { control: 'select' as const, options: ['', ...tabs], name: 'Open tab', table: { category: 'Record' } }
-        : { table: { disable: true } },
-      access: { control: 'inline-radio' as const, options: ['editor', 'reader'], name: 'Viewer', table: { category: 'Record' } },
-      longTitle: { control: 'boolean' as const, name: 'Long title', table: { category: 'Record' } },
-      spotlights: { control: 'boolean' as const, name: 'New-feature frames', table: { category: 'Appearance' } },
-      highContrast: { control: 'boolean' as const, name: 'High contrast', table: { category: 'Appearance' } },
-    },
+    argTypes,
     render: (args: RecordStoryArgs) => ({
       setup() {
         // Remounted per change: pages read several props once, at setup.
@@ -112,3 +119,10 @@ export function recordPageMeta(page: Component, { states, tabs, props }: RecordS
 }
 
 export const isEditor = (args: RecordStoryArgs) => args.access === 'editor';
+
+// Widen the component type so only the harness controls are inferred as story args.
+export type RecordPageStoryMeta = ReturnType<typeof recordPageMeta> & {
+  component: Component;
+  title: string;
+  tags: string[];
+};

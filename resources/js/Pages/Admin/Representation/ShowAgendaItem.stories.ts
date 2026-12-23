@@ -1,6 +1,6 @@
 import preview from '#storybook/preview';
 import { people, problems } from '@/Pages/Admin/recordPageFixtures';
-import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { AgendaItemType, GoalStatus } from '@/Types/enums';
 import type { MeetingRepresentative } from '@/Types/MeetingPage';
 
@@ -147,8 +147,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     },
   }),
   title: 'Admin/Record pages/Agenda item',
+  component: ShowAgendaItem,
   tags: ['record-page', '!autodocs'],
-});
+} as RecordPageStoryMeta);
 
 export default meta;
 

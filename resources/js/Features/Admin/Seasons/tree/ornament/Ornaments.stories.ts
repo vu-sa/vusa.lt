@@ -158,26 +158,22 @@ export const PremiumLooks = meta.story({
   }),
 });
 
-export const CollectionDarkCheck = meta.story({
+export const CollectionDarkCheck = Collection.extend({
   tags: ['dark-check'],
   globals: { surface: 'admin', theme: 'dark' },
-  render: Collection.input.render,
 });
 
-export const LogoCutoutsDarkCheck = meta.story({
+export const LogoCutoutsDarkCheck = LogoCutouts.extend({
   tags: ['dark-check'],
   globals: { surface: 'admin', theme: 'dark' },
-  render: LogoCutouts.input.render,
 });
 
-export const MaterialsDarkCheck = meta.story({
+export const MaterialsDarkCheck = Materials.extend({
   tags: ['dark-check'],
   globals: { surface: 'admin', theme: 'dark' },
-  render: Materials.input.render,
 });
 
-export const PremiumLooksDarkCheck = meta.story({
+export const PremiumLooksDarkCheck = PremiumLooks.extend({
   tags: ['dark-check'],
   globals: { surface: 'admin', theme: 'dark' },
-  render: PremiumLooks.input.render,
 });

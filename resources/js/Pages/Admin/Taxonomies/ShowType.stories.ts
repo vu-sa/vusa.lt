@@ -1,5 +1,5 @@
 import preview from '#storybook/preview';
-import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 
 import ShowType from './ShowType.vue';
 
@@ -20,8 +20,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     }),
   }),
   title: 'Admin/Record pages/Type',
+  component: ShowType,
   tags: ['record-page', '!autodocs'],
-});
+} as RecordPageStoryMeta);
 
 export default meta;
 

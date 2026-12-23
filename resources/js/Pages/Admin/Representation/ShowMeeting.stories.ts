@@ -1,6 +1,6 @@
 import preview from '#storybook/preview';
 import { at, dayAt, filesOf, people, tasksOf } from '@/Pages/Admin/recordPageFixtures';
-import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { AgendaItemType, InstitutionScope, MeetingKind, MeetingType } from '@/Types/enums';
 import type { AgendaListItem, FullAgendaItem, LinkedMeetingDocument, MeetingCompletion, MeetingInstitution, MeetingNavigation, MeetingRecord, MeetingRepresentative, MeetingVote, RedactedAgendaItem } from '@/Types/MeetingPage';
 
@@ -124,7 +124,7 @@ const scenarios = {
   timed: {
     label: 'Timed agenda',
     meeting: { start_time: `${dayAt(-4)}T11:00:00Z` },
-    agenda: complete.map((entry, index) => ({ ...entry, start_time: `1${3 + index}:00`, end_time: `1${3 + index}:45` })),
+    agenda: complete.map((entry, index) => ({ ...entry, start_time: `${13 + index}:00`, end_time: `${13 + index}:45` })),
   },
   redacted: { label: 'Redacted items', agenda: [item(0), redacted(1), item(2, { is_private: true }), redacted(3)], page: { publicVisibility: PUBLIC } },
   no_agenda: { label: 'No agenda', agenda: [], completion: noItems },
@@ -208,8 +208,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     },
   }),
   title: 'Admin/Record pages/Meeting',
+  component: ShowMeeting,
   tags: ['record-page', '!autodocs'],
-});
+} as RecordPageStoryMeta);
 
 export default meta;
 

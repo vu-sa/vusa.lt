@@ -74,7 +74,6 @@ const HangingPlayground = defineComponent({
     const color = ref('#e0a03a');
     const inspected = ref<number | null>(null);
     const pinned = ref<number | null>(null);
-    const hearted = ref(new Set<number>());
     const physics = useHangingPhysics(() => {
       const current = tree.value;
       return current ? othersOrnaments.map((other, i) => ({ id: String(i), anchor: current.project(other), length: other.thread })) : [];
@@ -92,18 +91,6 @@ const HangingPlayground = defineComponent({
     const select = (index: number) => {
       pinned.value = pinned.value === index ? null : index;
       physics.push(String(index), 1);
-    };
-
-    const toggleHeart = (index: number) => {
-      const next = new Set(hearted.value);
-      if (next.has(index)) {
-        next.delete(index);
-      }
-      else {
-        next.add(index);
-        physics.push(String(index), -1);
-      }
-      hearted.value = next;
     };
 
     const onStageClick = (event: MouseEvent) => {
@@ -134,9 +121,6 @@ const HangingPlayground = defineComponent({
         ...other,
         x: screen.x - box.left,
         y: screen.y - box.top - 8,
-        pinned: pinned.value === index,
-        hearts: other.hearts + (hearted.value.has(index) ? 1 : 0),
-        hearted: hearted.value.has(index),
       };
     });
 
@@ -170,7 +154,6 @@ const HangingPlayground = defineComponent({
       physics,
       inspect,
       select,
-      toggleHeart,
       onStageClick,
       visibility,
       card,
@@ -189,7 +172,7 @@ const HangingPlayground = defineComponent({
         <input v-if="kind === 'bulb'" v-model="color" type="color" aria-label="Spalva">
       </div>
       <p class="mb-3 text-sm text-muted-foreground">
-        {{ ornament.carrying.value ? 'Judink pelę ir spustelk ant eglutės, kad pakabintum.' : 'Pakabinta. Paliesk žaisliuką: pamatysi, kas jį pakabino, ir galėsi palikti širdelę.' }}
+        {{ ornament.carrying.value ? 'Judink pelę ir spustelk ant eglutės, kad pakabintum.' : 'Pakabinta. Paliesk žaisliuką ir pamatysi, kas jį pakabino.' }}
         <button v-if="!ornament.carrying.value" type="button" class="ml-2 underline" @click.stop="ornament.pickUp()">Perkabinti</button>
       </p>
       <div ref="stage" class="relative" :class="ornament.carrying.value ? 'cursor-none' : ''" @click="onStageClick" @keydown.esc="pinned = null">
@@ -223,7 +206,7 @@ const HangingPlayground = defineComponent({
             </g>
           </template>
         </SeasonTree>
-        <OrnamentCard v-if="card" v-bind="card" @heart="toggleHeart(shown)" @close="pinned = null" />
+        <OrnamentCard v-if="card" v-bind="card" />
       </div>
     </div>
   `,
@@ -254,8 +237,7 @@ export const FirDarkCheck = meta.story({
   globals: { surface: 'admin', theme: 'dark' },
 });
 
-export const HangOrnamentDarkCheck = meta.story({
+export const HangOrnamentDarkCheck = HangOrnament.extend({
   tags: ['dark-check'],
   globals: { surface: 'admin', theme: 'dark' },
-  render: HangOrnament.input.render,
 });

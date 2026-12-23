@@ -1,5 +1,5 @@
 import preview from '#storybook/preview';
-import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { InstitutionActivityStatus } from '@/Types/enums';
 
 import ShowRepresentative from './ShowRepresentative.vue';
@@ -29,8 +29,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     }),
   }),
   title: 'Admin/Record pages/Representative',
+  component: ShowRepresentative,
   tags: ['record-page', '!autodocs'],
-});
+} as RecordPageStoryMeta);
 
 export default meta;
 
