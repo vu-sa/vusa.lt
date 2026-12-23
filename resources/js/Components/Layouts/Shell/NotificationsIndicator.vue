@@ -69,10 +69,8 @@
           >
             <!-- Square category icon box -->
             <div
-              :class="[
-                'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-border',
-                getNotificationColorClasses(notification).combined,
-              ]"
+              class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-border"
+              :style="familyStyle(getNotificationFamily(notification))"
             >
               <component :is="getNotificationIcon(notification)" class="size-4" />
             </div>
@@ -208,7 +206,7 @@ import { useRealtimeNotifications } from '@/Components/Notifications/useRealtime
 import { useUnreadNotificationCount } from '@/Composables/useUnreadNotificationCount';
 import {
   getNotificationIcon,
-  getNotificationColorClasses,
+  getNotificationFamily,
   getNotificationTitle,
   getNotificationMessage,
   getNotificationUrl,
@@ -226,6 +224,7 @@ import {
 import { Button } from '@/Components/ui/button';
 import NotificationLink from '@/Components/Notifications/NotificationLink.vue';
 import { markNotificationRead } from '@/Composables/markNotificationRead';
+import { familyStyle } from '@/Constants/entityTypes';
 
 const isOpen = ref(false);
 

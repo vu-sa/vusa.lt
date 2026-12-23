@@ -2,10 +2,8 @@
   <div class="flex w-full min-w-[280px] items-start gap-2.5">
     <!-- Icon -->
     <div
-      :class="[
-        'flex size-8 shrink-0 items-center justify-center rounded-md border border-border',
-        colors.combined,
-      ]"
+      class="flex size-8 shrink-0 items-center justify-center rounded-md border border-border"
+      :style="familyStyle(family)"
     >
       <component :is="IconComponent" class="size-4" />
     </div>
@@ -39,13 +37,13 @@ import { ArrowRight, Bell } from '@lucide/vue';
 
 import {
   getNotificationIcon,
-  getNotificationColorClasses,
+  getNotificationFamily,
   getNotificationTitle,
   getNotificationMessage,
   getNotificationUrl,
-  notificationColors,
   type Notification,
 } from '@/Composables/useNotificationFormatting';
+import { familyStyle } from '@/Constants/entityTypes';
 
 import NotificationLink from './NotificationLink.vue';
 
@@ -57,12 +55,7 @@ const hasValidNotification = computed(() => {
   return props.notification && props.notification.data && typeof props.notification.data === 'object';
 });
 
-const colors = computed(() => {
-  if (!hasValidNotification.value) {
-    return notificationColors.neutral;
-  }
-  return getNotificationColorClasses(props.notification!);
-});
+const family = computed(() => hasValidNotification.value ? getNotificationFamily(props.notification!) : undefined);
 
 const IconComponent = computed(() => {
   if (!hasValidNotification.value) {

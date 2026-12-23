@@ -13,17 +13,11 @@
       :empty-text="$t('access.current.empty')"
       data-section="current"
     >
-      <CollectionRowList
-        :items="access.current"
-        frame="attached"
-        :item-key="term => term.id"
-        :row-hover="() => false"
-        data-testid="current-duties"
-      >
-        <template #default="{ item: term }">
+      <ul class="flex flex-col gap-3" data-testid="current-duties">
+        <li v-for="term in access.current" :key="term.id" :class="PANEL_CLASS">
           <MyDutyTermRow :term default-open />
-        </template>
-      </CollectionRowList>
+        </li>
+      </ul>
     </OverviewSection>
 
     <OverviewSection
@@ -34,17 +28,11 @@
       :count="access.upcoming.length"
       data-section="upcoming"
     >
-      <CollectionRowList
-        :items="access.upcoming"
-        frame="attached"
-        :item-key="term => term.id"
-        :row-hover="() => false"
-        data-testid="upcoming-duties"
-      >
-        <template #default="{ item: term }">
+      <ul class="flex flex-col gap-3" data-testid="upcoming-duties">
+        <li v-for="term in access.upcoming" :key="term.id" :class="PANEL_CLASS">
           <MyDutyTermRow :term />
-        </template>
-      </CollectionRowList>
+        </li>
+      </ul>
     </OverviewSection>
 
     <OverviewSection
@@ -123,17 +111,11 @@
       :count="access.ended.length"
       data-section="ended"
     >
-      <CollectionRowList
-        :items="access.ended"
-        frame="attached"
-        :item-key="term => term.id"
-        :row-hover="() => false"
-        data-testid="ended-duties"
-      >
-        <template #default="{ item: term }">
+      <ul class="flex flex-col gap-3" data-testid="ended-duties">
+        <li v-for="term in access.ended" :key="term.id" :class="PANEL_CLASS">
           <MyDutyTermRow :term />
-        </template>
-      </CollectionRowList>
+        </li>
+      </ul>
     </OverviewSection>
 
     <OverviewSection
@@ -183,6 +165,7 @@ import type { MyDutyTerm } from '@/Components/Duties/MyDutyTermRow.vue';
 import type { HomeAccessChange } from '@/Components/Home/types';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import { OverviewSection } from '@/Components/Patterns';
+import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import { sectionHref } from '@/Composables/useAdminNavigation';
 import { changeDutyNameEndings } from '@/Utils/String';
 

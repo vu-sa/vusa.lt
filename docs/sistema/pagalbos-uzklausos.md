@@ -12,7 +12,7 @@ tests:
 
 # Pagalbos užklausos
 
-Skiltis **Pagalbos užklausos** (`/mano/support-requests`) skirta pranešimams apie platformos klaidas, veiklos sutrikimus, patobulinimų idėjoms ir pagalbos prašymams administruoti.
+Skiltis **Sistema → Gautos užklausos** (`/mano/support-requests`) skirta pranešimams apie platformos klaidas, veiklos sutrikimus, patobulinimų idėjoms ir pagalbos prašymams administruoti.
 
 Kiekvienas prisijungęs narys gali užregistruoti problemą, o platformos administratoriai šioje skiltyje peržiūri užklausų eilę, keičia jų būsenas ir paskiria atsakingus asmenis.
 
@@ -61,7 +61,7 @@ Užklausos puslapyje esančioje diskusijoje galima pateikti patikslinimus ir apt
 
 ### Užklausos pateikimas
 
-1. Navigacijoje pasirink **Pagalbos užklausos**, tada **Naujas pranešimas** (arba eik adresu `/mano/my-support-requests/create`).
+1. Srityje **Mano** pasirink **Užklausos → Pagalbos užklausos**, tada **Naujas pranešimas** (arba eik adresu `/mano/my-support-requests/create`).
 2. Įrašyk **Pavadinimą** (trumpą problemos esmę).
 3. Pasirink **Tipą** (pvz., *Klaida*, *Patobulinimas*, *Pagalba*) ir **Sritį** (pvz., *Posėdžiai*, *Rezervacijos*, *Svetainė*).
 4. Pasirink **Matomumą** (*Privatu*, *Pasirinktoms rolėms* arba *Visiems prisijungusiems*) ir, jei reikia, pridėk **Susijusius žmones**.

@@ -21,7 +21,6 @@ const destination: AdminSection = {
   description: 'shell.section_descriptions.instituciju_tipai',
   collectionActions: [],
   matches: ['institutionTypes.*'],
-  startsGroup: false,
 };
 
 describe('type directory', () => {

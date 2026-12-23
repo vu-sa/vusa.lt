@@ -9,7 +9,7 @@
     @select="key => key === 'read' ? emit('markAsRead', notification.id) : emit('delete', notification.id)"
   >
     <template #lead>
-      <div :class="['mt-0.5 flex size-9 shrink-0 items-center justify-center border border-border', colors.combined]">
+      <div class="mt-0.5 flex size-9 shrink-0 items-center justify-center border border-border" :style="familyStyle(getNotificationFamily(notification))">
         <component :is="icon" class="size-4" />
       </div>
     </template>
@@ -63,7 +63,7 @@ import { ContextFact, ContextFacts } from '@/Components/Patterns';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import {
   getNotificationIcon,
-  getNotificationColorClasses,
+  getNotificationFamily,
   getNotificationTitle,
   getNotificationMessage,
   getNotificationUrl,
@@ -74,6 +74,7 @@ import {
 } from '@/Composables/useNotificationFormatting';
 import NotificationLink from '@/Components/Notifications/NotificationLink.vue';
 import { markNotificationRead } from '@/Composables/markNotificationRead';
+import { familyStyle } from '@/Constants/entityTypes';
 
 import { notificationRowActions } from './notificationRowActions';
 
@@ -89,7 +90,6 @@ const emit = defineEmits<{
 }>();
 
 const icon = computed(() => getNotificationIcon(props.notification));
-const colors = computed(() => getNotificationColorClasses(props.notification));
 const categoryTag = computed(() => getNotificationCategoryTag(props.notification));
 const title = computed(() => getNotificationTitle(props.notification));
 const message = computed(() => getNotificationMessage(props.notification));

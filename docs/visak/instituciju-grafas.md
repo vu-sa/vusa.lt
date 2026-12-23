@@ -10,7 +10,7 @@ tests:
 # Institucijų grafas
 
 Grafas padeda suprasti, kaip susijusios institucijos ir jų tipai. Navigacijos nuoroda
-**ViSAK → Institucijų grafas** rodoma turint padalinio institucijų peržiūros prieigą,
+**ViSAK → Institucijos → Institucijų grafas** rodoma turint padalinio institucijų peržiūros prieigą,
 pavyzdžiui, su komunikacijos arba studentų atstovų koordinatoriaus role.
 Adresas – `/mano/institutionGraph`.
 

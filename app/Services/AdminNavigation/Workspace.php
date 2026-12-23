@@ -15,6 +15,9 @@ final readonly class Workspace
      * @param  string  $labelKey  i18n key for the workspace name (the picker trigger, the tab).
      * @param  string  $descriptionKey  i18n key for the one-line description in the picker panel (O25).
      * @param  list<Section>  $sections
+     * @param  list<list<string|MenuItem>>  $menu  Groups of entries, divided by separators. A string is
+     *                                             a section standing on its own; every section belongs
+     *                                             to exactly one entry, and this order is the only one.
      * @param  list<CreateAction>  $createActions
      * @param  Section|null  $overview  The workspace's Apžvalga, for workspaces whose overview is
      *                                  not gated on a model of its own: it is prepended exactly
@@ -28,6 +31,7 @@ final readonly class Workspace
         public string $labelKey,
         public string $descriptionKey,
         public array $sections,
+        public array $menu,
         public array $createActions = [],
         public ?Section $overview = null,
         public bool $experimental = false,

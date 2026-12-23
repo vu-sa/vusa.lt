@@ -50,7 +50,7 @@ use Illuminate\Support\Facades\Cache;
 class AdminNavigationCatalog
 {
     /** Bump the suffix when the payload shape or a gate changes, so a deploy never serves the old menu from cache. */
-    public const string CACHE_PREFIX = 'admin-navigation-v24-';
+    public const string CACHE_PREFIX = 'admin-navigation-v27-';
 
     /** Canonical workspace order shared by the shell and the permission matrix editor. */
     public const array WORKSPACE_KEYS = ['pradzia', 'atstovavimas', 'rezervacijos', 'svetaine', 'organizacija', 'sistema', 'wiki'];
@@ -101,7 +101,7 @@ class AdminNavigationCatalog
             $this->atstovavimasWorkspace(),
             $this->rezervacijosWorkspace(),
             $this->svetaineWorkspace(),
-            $this->organizacijaWorkspace(),
+            $this->organizacijaWorkspace($user),
             $this->sistemaWorkspace(),
             $this->wikiWorkspace(),
         ] as $workspace) {
@@ -125,9 +125,7 @@ class AdminNavigationCatalog
                 }
             }
 
-            $resolved = $workspace->key === 'organizacija'
-                ? $this->resolveOrganizacijaWorkspace($workspace, $user, $shortcuts)
-                : $this->resolveWorkspace($workspace, $user, $shortcuts);
+            $resolved = $this->resolveWorkspace($workspace, $user, $shortcuts);
 
             if ($resolved !== null) {
                 $workspaces[] = $resolved;
@@ -149,7 +147,11 @@ class AdminNavigationCatalog
             return null;
         }
 
-        $resolvedSections = $this->withOverview($workspace, $sections);
+        $order = array_flip($this->menuSectionKeys($workspace));
+        $resolvedSections = collect($this->withOverview($workspace, $sections))
+            ->sortBy(fn (array $section): int => $order[$section['key']] ?? PHP_INT_MAX)
+            ->values()
+            ->all();
 
         return [
             'key' => $workspace->key,
@@ -157,36 +159,56 @@ class AdminNavigationCatalog
             'description' => $workspace->descriptionKey,
             'experimental' => $workspace->experimental,
             'sections' => $resolvedSections,
-            'quickSections' => $this->quickSections($workspace, $resolvedSections, $user),
+            'menu' => $this->menu($workspace, $resolvedSections),
             'createActions' => $shortcuts,
         ];
     }
 
-    /**
-     * Popular sub-destinations surfaced right inside the workspace picker for users who use them
-     * daily (e.g. ViSAK → Padaliniai for users with tenant-wise visibility).
-     *
-     * @param  list<array<string, mixed>>  $sections
-     * @return list<array{key: string, label: string, routeName: string, routeParams: array<string, mixed>}>
-     */
-    private function quickSections(Workspace $workspace, array $sections, User $user): array
+    /** @return list<string> */
+    private function menuSectionKeys(Workspace $workspace): array
     {
-        if ($workspace->key !== 'atstovavimas' || app(AtstovavimasSettings::class)->getVisibleTenantIds($user)->isEmpty()) {
-            return [];
+        return collect($workspace->menu)
+            ->flatten(1)
+            ->flatMap(fn (string|MenuItem $entry): array => $entry instanceof MenuItem ? $entry->sectionKeys : [$entry])
+            ->all();
+    }
+
+    /**
+     * Entries with nothing visible drop out, and one left with a single page is named after that page.
+     *
+     * @param  list<array<string, mixed>>  $sections  the visible ones
+     * @return list<array{key: string, label: string, startsGroup: bool, sections: list<string>}>
+     */
+    private function menu(Workspace $workspace, array $sections): array
+    {
+        $labels = array_column($sections, 'label', 'key');
+        $items = [];
+
+        foreach ($workspace->menu as $group) {
+            $startsGroup = $items !== [];
+
+            foreach ($group as $entry) {
+                $keys = array_values(array_filter(
+                    $entry instanceof MenuItem ? $entry->sectionKeys : [$entry],
+                    fn (string $key): bool => isset($labels[$key]),
+                ));
+
+                if ($keys === []) {
+                    continue;
+                }
+
+                $isPage = ! $entry instanceof MenuItem || count($keys) === 1;
+                $items[] = [
+                    'key' => $isPage ? $keys[0] : $entry->key,
+                    'label' => $isPage ? $labels[$keys[0]] : $entry->labelKey,
+                    'startsGroup' => $startsGroup,
+                    'sections' => $keys,
+                ];
+                $startsGroup = false;
+            }
         }
 
-        $padaliniai = collect($sections)->firstWhere('key', 'padaliniu_apzvalga');
-
-        if (! is_array($padaliniai)) {
-            return [];
-        }
-
-        return [[
-            'key' => $padaliniai['key'],
-            'label' => $padaliniai['label'],
-            'routeName' => $padaliniai['routeName'],
-            'routeParams' => $padaliniai['routeParams'],
-        ]];
+        return $items;
     }
 
     /**
@@ -210,11 +232,6 @@ class AdminNavigationCatalog
             ->filter(fn (Section $section) => $section->visibility->allows($user))
             ->map(function (Section $section) use ($user): array {
                 $data = $section->toArray();
-                $data['children'] = collect($section->children)
-                    ->filter(fn (SectionLink $child) => $child->visibility->allows($user))
-                    ->map(fn (SectionLink $child) => $child->toArray())
-                    ->values()
-                    ->all();
                 $data['collectionActions'] = collect($section->collectionActions)
                     ->filter(fn (CollectionAction $action) => $action->visibility->allows($user))
                     ->map(fn (CollectionAction $action) => $action->toArray())
@@ -233,6 +250,13 @@ class AdminNavigationCatalog
             key: 'pradzia',
             labelKey: 'shell.workspaces.pradzia.title',
             descriptionKey: 'shell.workspaces.pradzia.description',
+            menu: [
+                ['apzvalga', 'uzduotys', 'kelias'],
+                [
+                    'atsakomybes',
+                    new MenuItem('uzklausos', 'shell.menu.uzklausos', ['veiklos_uzklausos', 'mano_uzklausos']),
+                ],
+            ],
             sections: [
                 new Section('apzvalga', 'shell.sections.apzvalga', 'dashboard', [], null, Visibility::always()),
                 new Section('kelias', 'shell.sections.kelias', 'learningPath.show', [], null, Visibility::always(), matches: ['learningPath.*', 'learningSteps.show'], descriptionKey: 'shell.section_descriptions.kelias'),
@@ -254,15 +278,27 @@ class AdminNavigationCatalog
             labelKey: 'shell.workspaces.wiki.title',
             descriptionKey: 'shell.workspaces.wiki.description',
             experimental: true,
+            menu: [
+                [
+                    'wiki',
+                    'wiki_mine',
+                    new MenuItem('rodykle', 'shell.sections.rodykle', ['rodykle', 'wiki_graph']),
+                ],
+                [
+                    new MenuItem('turinio_tvarkymas', 'shell.menu.turinio_tvarkymas', ['wiki_biblioteka', 'kelio_zingsniai']),
+                ],
+            ],
             sections: [
                 new Section('wiki', 'shell.sections.wiki', 'knowledgeBase.show', [], null, Visibility::always(), matches: ['knowledgeBase.show', 'knowledgeSections.show'], descriptionKey: 'shell.section_descriptions.wiki'),
                 new Section('wiki_mine', 'shell.sections.wiki_mine', 'knowledgeBase.mine', [], null, Visibility::can('viewAny', KnowledgeItem::class), matches: ['knowledgeBase.mine'], descriptionKey: 'shell.section_descriptions.wiki_mine'),
                 new Section('rodykle', 'shell.sections.rodykle', 'knowledgeItems.alphabet', [], null, Visibility::always(), matches: ['knowledgeItems.alphabet', 'knowledgeItems.show'], descriptionKey: 'shell.section_descriptions.rodykle'),
                 new Section('wiki_graph', 'shell.sections.wiki_graph', 'knowledgeBase.graph', [], null, Visibility::always(), matches: ['knowledgeBase.graph'], descriptionKey: 'shell.section_descriptions.wiki_graph'),
                 new Section('wiki_biblioteka', 'shell.sections.wiki_biblioteka', 'knowledgeItems.index', [], 'knowledge_item', Visibility::can('manage', KnowledgeItem::class), matches: ['knowledgeItems.index', 'knowledgeItems.create', 'knowledgeItems.edit'], descriptionKey: 'shell.section_descriptions.wiki_biblioteka'),
+                new Section('kelio_zingsniai', 'shell.sections.kelio_zingsniai', 'learningSteps.index', [], 'learning_step', Visibility::can('manage', LearningStep::class), matches: ['learningSteps.index', 'learningSteps.create', 'learningSteps.edit'], descriptionKey: 'shell.section_descriptions.kelio_zingsniai'),
             ],
             createActions: [
                 CreateAction::route('new_knowledge_item', 'shell.actions.new_knowledge_item.title', 'shell.actions.new_knowledge_item.description', 'knowledge_item', 'knowledgeItems.create', Visibility::can('create', KnowledgeItem::class)),
+                CreateAction::route('new_learning_step', 'shell.actions.new_learning_step.title', 'shell.actions.new_learning_step.description', 'learning_step', 'learningSteps.create', Visibility::can('create', LearningStep::class)),
             ],
         );
     }
@@ -273,19 +309,33 @@ class AdminNavigationCatalog
             key: 'atstovavimas',
             labelKey: 'shell.workspaces.atstovavimas.title',
             descriptionKey: 'shell.workspaces.atstovavimas.description',
+            menu: [
+                [
+                    'apzvalga',
+                    new MenuItem('stebesena', 'shell.menu.stebesena', ['padaliniu_apzvalga', 'statistika', 'uzduociu_suvestine']),
+                ],
+                [
+                    new MenuItem('institucijos', 'shell.sections.institucijos', ['institucijos', 'institucijos_grafas']),
+                    new MenuItem('posedziai', 'shell.sections.posedziai', ['posedziai', 'darbotvarkes_klausimai']),
+                    'dokumentai',
+                ],
+                [
+                    new MenuItem('problemos', 'shell.sections.problemos', ['problemos', 'problemu_kategorijos']),
+                    'tikslai',
+                ],
+            ],
             sections: [
                 new Section('apzvalga', 'shell.sections.apzvalga', 'dashboard.atstovavimas', [], null, Visibility::can('viewAny', Meeting::class)),
                 new Section('padaliniu_apzvalga', 'shell.sections.padaliniu_apzvalga', 'dashboard.atstovavimas.padaliniai', [], null, Visibility::can('viewAny', Meeting::class), matches: ['dashboard.atstovavimas.padaliniai', 'representatives.show'], descriptionKey: 'shell.section_descriptions.padaliniu_apzvalga'),
                 new Section('statistika', 'shell.sections.statistika', 'dashboard.atstovavimas.statistika', [], null, Visibility::callback(fn (User $user): bool => app(AtstovavimasSettings::class)->getVisibleTenantIds($user)->isNotEmpty()), descriptionKey: 'shell.section_descriptions.statistika'),
                 new Section('uzduociu_suvestine', 'shell.sections.uzduociu_suvestine', 'tasks.summary', [], 'task', Visibility::can('viewAny', Task::class), descriptionKey: 'shell.section_descriptions.uzduociu_suvestine'),
-                new Section('institucijos', 'shell.sections.institucijos', 'institutions.index', [], 'institution', Visibility::can('viewAny', Institution::class), descriptionKey: 'shell.section_descriptions.institucijos', startsGroup: true),
+                new Section('institucijos', 'shell.sections.institucijos', 'institutions.index', [], 'institution', Visibility::can('viewAny', Institution::class), descriptionKey: 'shell.section_descriptions.institucijos'),
                 new Section('posedziai', 'shell.sections.posedziai', 'meetings.index', [], 'meeting', Visibility::can('viewAny', Meeting::class), descriptionKey: 'shell.section_descriptions.posedziai'),
                 new Section('darbotvarkes_klausimai', 'shell.sections.darbotvarkes_klausimai', 'agendaItems.index', [], 'agenda_item', Visibility::can('viewAny', Meeting::class), matches: ['agendaItems.*'], descriptionKey: 'shell.section_descriptions.darbotvarkes_klausimai'),
                 // Also in Svetainė for its managers; the shell keeps whichever workspace is active.
                 new Section('dokumentai', 'shell.sections.dokumentai', 'documents.index', [], 'document', Visibility::can('viewAny', Document::class), descriptionKey: 'shell.section_descriptions.dokumentai'),
                 new Section('problemos', 'shell.sections.problemos', 'problems.index', [], 'problem', Visibility::can('viewAny', Problem::class), descriptionKey: 'shell.section_descriptions.problemos'),
                 new Section('tikslai', 'shell.sections.tikslai', 'goals.index', [], 'goal', Visibility::can('viewAny', Goal::class), descriptionKey: 'shell.section_descriptions.tikslai'),
-                new Section('pareigybiu_laikotarpiai', 'shell.sections.pareigybiu_laikotarpiai', 'dutiables.timeline', [], 'dutiable', Visibility::can('viewAny', Duty::class), descriptionKey: 'shell.section_descriptions.pareigybiu_laikotarpiai'),
                 // The whole organisation's graph: not widened with the `.own` index (InstitutionPolicy::viewAny).
                 new Section('institucijos_grafas', 'shell.sections.institucijos_grafas', 'institutionGraph', [], 'institution', Visibility::permission('institutions.read.padalinys'), descriptionKey: 'shell.section_descriptions.institucijos_grafas'),
                 // Every member browses problems; only those who edit them everywhere manage the shared taxonomy.
@@ -310,6 +360,13 @@ class AdminNavigationCatalog
             key: 'rezervacijos',
             labelKey: 'shell.workspaces.rezervacijos.title',
             descriptionKey: 'shell.workspaces.rezervacijos.description',
+            menu: [
+                ['apzvalga'],
+                [
+                    'rezervacijos',
+                    new MenuItem('istekliai', 'shell.sections.istekliai', ['istekliai', 'kategorijos']),
+                ],
+            ],
             sections: [
                 new Section('apzvalga', 'shell.sections.apzvalga', 'dashboard.reservations', [], null, Visibility::always()),
                 new Section('rezervacijos', 'shell.sections.rezervacijos', 'reservations.index', [], 'reservation', Visibility::can('viewList', Reservation::class), [CollectionAction::merge(Visibility::can('viewList', Reservation::class))], matches: ['reservations.*', 'reservationResources.*'], descriptionKey: 'shell.section_descriptions.rezervacijos'),
@@ -333,6 +390,19 @@ class AdminNavigationCatalog
             key: 'svetaine',
             labelKey: 'shell.workspaces.svetaine.title',
             descriptionKey: 'shell.workspaces.svetaine.description',
+            menu: [
+                ['apzvalga'],
+                [
+                    'puslapiai',
+                    new MenuItem('naujienos', 'shell.sections.naujienos', ['naujienos', 'zymos']),
+                    new MenuItem('kalendorius', 'shell.sections.kalendorius', ['kalendorius', 'renginiu_tipai']),
+                ],
+                [
+                    new MenuItem('meniu_ir_nuorodos', 'shell.menu.meniu_ir_nuorodos', ['navigacija', 'greitosios_nuorodos', 'baneriai']),
+                    new MenuItem('failai_ir_dokumentai', 'shell.menu.failai_ir_dokumentai', ['failai', 'dokumentai']),
+                    'studiju_rinkiniai',
+                ],
+            ],
             sections: [
                 new Section('apzvalga', 'shell.sections.apzvalga', 'dashboard.svetaine', [], null, Visibility::can('viewAny', Page::class)),
                 new Section('puslapiai', 'shell.sections.puslapiai', 'pages.index', [], 'page', Visibility::can('viewAny', Page::class), descriptionKey: 'shell.section_descriptions.puslapiai'),
@@ -365,16 +435,29 @@ class AdminNavigationCatalog
         );
     }
 
-    private function organizacijaWorkspace(): Workspace
+    private function organizacijaWorkspace(User $user): Workspace
     {
         return new Workspace(
             key: 'organizacija',
             labelKey: 'shell.workspaces.organizacija.title',
             descriptionKey: 'shell.workspaces.organizacija.description',
+            menu: [
+                ['apzvalga'],
+                [
+                    new MenuItem('nariai', 'shell.sections.nariai', ['nariai', 'registracija_nariai', 'registracija_atstovai']),
+                    new MenuItem('pareigybes', 'shell.sections.pareigybes', ['pareigybes', 'pareigybiu_atnaujinimas', 'pareigybiu_laikotarpiai']),
+                    'institucijos',
+                ],
+                ['padaliniai', 'studiju_programos'],
+                ['formos', 'konferencijos'],
+            ],
             sections: [
                 new Section('nariai', 'shell.sections.nariai', 'users.index', [], 'user', Visibility::can('viewAny', User::class), [CollectionAction::merge(Visibility::can('viewAny', User::class))], descriptionKey: 'shell.section_descriptions.nariai'),
                 new Section('pareigybes', 'shell.sections.pareigybes', 'duties.index', [], 'duty', Visibility::can('viewAny', Duty::class), [CollectionAction::merge(Visibility::can('merge', Duty::class))], ['duties.*', 'dutiables.edit'], descriptionKey: 'shell.section_descriptions.pareigybes'),
                 new Section('pareigybiu_atnaujinimas', 'shell.sections.pareigybiu_atnaujinimas', 'duties.updateUsersWizard', [], 'duty', Visibility::can('create', Duty::class), descriptionKey: 'shell.section_descriptions.pareigybiu_atnaujinimas'),
+                new Section('pareigybiu_laikotarpiai', 'shell.sections.pareigybiu_laikotarpiai', 'dutiables.timeline', [], 'dutiable', Visibility::can('viewAny', Duty::class), descriptionKey: 'shell.section_descriptions.pareigybiu_laikotarpiai'),
+                // Also in ViSAK, where everyone browses them; here for those who look after a padalinys' institutions.
+                new Section('institucijos', 'shell.sections.institucijos', 'institutions.index', [], 'institution', Visibility::permission('institutions.read.padalinys'), descriptionKey: 'shell.section_descriptions.institucijos'),
                 new Section('padaliniai', 'shell.sections.padaliniai', 'tenants.index', [], 'tenant', Visibility::can('viewAny', Tenant::class), descriptionKey: 'shell.section_descriptions.padaliniai'),
                 new Section(
                     'studiju_programos', 'shell.sections.studiju_programos', 'studyPrograms.index', [],
@@ -386,7 +469,8 @@ class AdminNavigationCatalog
                     descriptionKey: 'shell.section_descriptions.studiju_programos',
                 ),
                 new Section('konferencijos', 'shell.sections.konferencijos', 'mailingLists.index', [], 'mailing_list', Visibility::can('viewAny', MailingList::class), descriptionKey: 'shell.section_descriptions.konferencijos'),
-                new Section('kelio_zingsniai', 'shell.sections.kelio_zingsniai', 'learningSteps.index', [], 'learning_step', Visibility::can('manage', LearningStep::class), matches: ['learningSteps.index', 'learningSteps.create', 'learningSteps.edit'], descriptionKey: 'shell.section_descriptions.kelio_zingsniai'),
+                new Section('formos', 'shell.sections.formos', 'forms.index', [], 'form', Visibility::can('viewAny', Form::class), descriptionKey: 'shell.section_descriptions.formos'),
+                ...$this->registrationSections($user),
             ],
             overview: new Section('apzvalga', 'shell.sections.apzvalga', 'dashboard.organizacija', [], null, Visibility::always()),
             createActions: [
@@ -399,7 +483,6 @@ class AdminNavigationCatalog
                 CreateAction::route('duty_update', 'shell.actions.duty_update.title', 'shell.actions.duty_update.description', 'duty', 'duties.updateUsersWizard', Visibility::can('create', Duty::class), createsRecord: false),
                 CreateAction::route('curator_update', 'shell.actions.curator_update.title', 'shell.actions.curator_update.description', 'duty', 'duties.updateUsersWizard', Visibility::can('create', Duty::class), createsRecord: false, routeParams: ['mode' => 'curators']),
                 CreateAction::route('duty_periods', 'shell.actions.duty_periods.title', 'shell.actions.duty_periods.description', 'dutiable', 'dutiables.timeline', Visibility::can('viewAny', Duty::class), createsRecord: false),
-                CreateAction::route('new_learning_step', 'shell.actions.new_learning_step.title', 'shell.actions.new_learning_step.description', 'learning_step', 'learningSteps.create', Visibility::can('create', LearningStep::class)),
             ],
         );
     }
@@ -441,43 +524,6 @@ class AdminNavigationCatalog
         return $sections;
     }
 
-    /**
-     * Organizacija is the one workspace whose section list is not fully static: Registracijos
-     * (see `registrationSections()`) sits between Studijų programos and Formos, so this method
-     * resolves the workspace by hand instead of going through `resolveWorkspace()`.
-     *
-     * @return array<string, mixed>|null
-     */
-    private function resolveOrganizacijaWorkspace(Workspace $workspace, User $user, array $shortcuts): ?array
-    {
-
-        $sections = $this->visibleSections($workspace->sections, $user);
-
-        foreach ($this->registrationSections($user) as $section) {
-            $sections[] = $section->toArray();
-        }
-
-        $formos = new Section('formos', 'shell.sections.formos', 'forms.index', [], 'form', Visibility::can('viewAny', Form::class), descriptionKey: 'shell.section_descriptions.formos');
-
-        if ($formos->visibility->allows($user)) {
-            $sections[] = $formos->toArray();
-        }
-
-        if ($sections === []) {
-            return null;
-        }
-
-        return [
-            'key' => $workspace->key,
-            'label' => $workspace->labelKey,
-            'description' => $workspace->descriptionKey,
-            'experimental' => $workspace->experimental,
-            'sections' => $this->withOverview($workspace, $sections),
-            'quickSections' => [],
-            'createActions' => $shortcuts,
-        ];
-    }
-
     /** @return list<array<string, mixed>> */
     public function taxonomyDestinations(User $user): array
     {
@@ -499,6 +545,18 @@ class AdminNavigationCatalog
             key: 'sistema',
             labelKey: 'shell.workspaces.sistema.title',
             descriptionKey: 'shell.workspaces.sistema.description',
+            menu: [
+                ['apzvalga'],
+                [
+                    new MenuItem('atsakomybes_ir_leidimai', 'shell.menu.atsakomybes_ir_leidimai', ['roles', 'leidimai']),
+                    new MenuItem('tipai', 'shell.sections.tipai', ['tipai', 'instituciju_tipai', 'pareigybiu_tipai']),
+                    'nustatymai',
+                ],
+                [
+                    'pagalbos_uzklausos',
+                    new MenuItem('sistemos_busena', 'shell.sections.sistemos_busena', ['sistemos_busena', 'laisku_eile', 'laisku_perziura']),
+                ],
+            ],
             sections: [
                 new Section('roles', 'shell.sections.roles', 'responsibilities.index', [], 'role', Visibility::can('viewAny', Role::class), descriptionKey: 'shell.section_descriptions.roles'),
                 new Section('leidimai', 'shell.sections.leidimai', 'permissions.index', [], 'permission', Visibility::can('viewAny', Permission::class), descriptionKey: 'shell.section_descriptions.leidimai'),

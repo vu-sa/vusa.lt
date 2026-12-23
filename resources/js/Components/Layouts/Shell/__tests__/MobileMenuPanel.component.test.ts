@@ -5,7 +5,7 @@ import { Dialog } from '@/Components/ui/dialog';
 
 import MobileMenuPanel from '../MobileMenuPanel.vue';
 
-import { atstovavimas, kelias, learning, pradzia, rezervacijos } from './fixtures';
+import { atstovavimas, grouped, pradzia, rezervacijos } from './fixtures';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -36,22 +36,18 @@ afterEach(() => {
 });
 
 describe('MobileMenuPanel', () => {
-  it('lists children under their section, marks the active child and closes on navigation', async () => {
-    const originalRoute = route;
-    vi.spyOn(globalThis, 'route').mockImplementation(((name?: string) => name
-      ? originalRoute(name)
-      : { current: (pattern: string) => pattern === 'learningPath.reps' }) as typeof route);
-    const wrapper = mountPanel({ workspaces: [learning], activeWorkspace: learning, activeSection: kelias });
+  it('lists the pages of an entry under it, marks the current one and closes on navigation', async () => {
+    const wrapper = mountPanel({ workspaces: [grouped], activeWorkspace: grouped, activeSection: grouped.sections[4] });
     const links = wrapper.findAll('[data-slot="mobile-menu-section-child"]');
 
     expect(links.map(link => link.text())).toEqual([
-      'shell.section_children.kelias.path',
-      'shell.section_children.kelias.reps',
-      'shell.section_children.kelias.library',
+      'shell.sections.darbotvarkes_klausimai',
+      'shell.sections.padaliniu_apzvalga',
+      'shell.sections.statistika',
     ]);
-    expect(links[1]!.attributes('href')).toBe('/mocked-route/learningPath.reps');
-    expect(links.map(link => link.attributes('aria-current'))).toEqual([undefined, 'page', undefined]);
-    await links[1]!.trigger('click');
+    expect(links[2]!.attributes('href')).toBe('/mocked-route/dashboard.atstovavimas.statistika');
+    expect(links.map(link => link.attributes('aria-current'))).toEqual([undefined, undefined, 'page']);
+    await links[2]!.trigger('click');
 
     expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });

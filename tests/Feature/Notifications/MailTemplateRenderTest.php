@@ -217,7 +217,7 @@ describe('digest email', function (): void {
         $html = (string) $markdown->render('emails.notification-digest', $with);
         $text = (string) $markdown->renderText('emails.notification-digest', $with);
 
-        expect($html)->toContain('Vėluojanti užduotis', 'Terminas: 2026-09-30', 'https://example.test/tasks', '#9c522e', route('profile'))
+        expect($html)->toContain('Vėluojanti užduotis', 'Terminas: 2026-09-30', 'https://example.test/tasks', '#89553c', route('profile'))
             ->and($text)->toContain('Vėluojanti užduotis', 'Terminas: 2026-09-30', 'https://example.test/tasks')
             ->not->toContain('<table');
     });

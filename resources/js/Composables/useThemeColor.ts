@@ -1,5 +1,6 @@
-const DARK_THEME_COLOR = '#252528';
-const LIGHT_THEME_COLOR = '#ffffff';
+/** `--background` of each theme (surface-palette.css) as hex; also inlined in app.blade.php. Any other colour shows as a band above the page. */
+const DARK_THEME_COLOR = '#090807';
+const LIGHT_THEME_COLOR = '#f5f3ef';
 
 function syncThemeColor(isDark = document.documentElement.classList.contains('dark')): void {
   const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');

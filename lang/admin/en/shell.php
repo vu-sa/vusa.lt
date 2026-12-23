@@ -16,11 +16,11 @@ return [
         ],
         'pradzia' => [
             'title' => 'Mano',
-            'description' => 'Your work, tasks and notifications',
+            'description' => 'Everything about you and your work at VU SR',
         ],
         'atstovavimas' => [
             'title' => 'ViSAK',
-            'description' => 'Meetings, institutions, agendas',
+            'description' => 'VU SR representation in one place',
         ],
         'rezervacijos' => [
             'title' => 'Reservations',
@@ -69,6 +69,7 @@ return [
     'trail' => [
         'agenda_item' => 'Item :position',
         'open_section' => 'Open list: :section',
+        'pages_of' => 'Pages in :section',
     ],
 
     'account' => [
@@ -99,11 +100,14 @@ return [
         'results' => 'Results',
     ],
 
-    'section_children' => [
-        'kelias' => [
-            'path' => 'Learning path',
-            'library' => 'Library',
-        ],
+    // Menu entries that hold several pages and are not named after the first one.
+    'menu' => [
+        'uzklausos' => 'Requests',
+        'stebesena' => 'Monitoring',
+        'meniu_ir_nuorodos' => 'Menu and links',
+        'failai_ir_dokumentai' => 'Files and documents',
+        'atsakomybes_ir_leidimai' => 'Responsibilities and permissions',
+        'turinio_tvarkymas' => 'Content management',
     ],
 
     'sections' => [
@@ -114,7 +118,7 @@ return [
         'rodykle' => 'A–Z index',
         'wiki_biblioteka' => 'Library',
         'apzvalga' => 'Overview',
-        'padaliniu_apzvalga' => 'Units',
+        'padaliniu_apzvalga' => 'Units overview',
         'statistika' => 'Statistics',
         'uzduotys' => 'Tasks',
         'pranesimai' => 'Notifications',
@@ -127,7 +131,7 @@ return [
         'problemos' => 'Problems',
         'tikslai' => 'Goals',
         'pareigybiu_laikotarpiai' => 'Period manager',
-        'uzduociu_suvestine' => 'Tasks',
+        'uzduociu_suvestine' => 'Unit tasks',
         'institucijos_grafas' => 'Institution graph',
         'problemu_kategorijos' => 'Problem categories',
         'rezervacijos' => 'Reservations',
@@ -164,7 +168,7 @@ return [
         'laisku_eile' => 'Mail queue',
         'laisku_perziura' => 'Mail previews',
         'rep_metrics' => 'Representative metrics',
-        'pagalbos_uzklausos' => 'Support requests',
+        'pagalbos_uzklausos' => 'Received requests',
     ],
 
     'section_descriptions' => [

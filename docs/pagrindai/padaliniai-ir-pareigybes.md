@@ -85,10 +85,10 @@ gavėju. Tai nustato tik [sistemos paskirtį](/pagrindai/atsakomybes#paskirtys) 
 ## Kur tai tvarkoma {#nuorodos}
 
 - **Padalinių duomenys**: tvarkomi skiltyje [Organizacija → Padaliniai](/organizacija/padaliniai).
-- **Padalinių atstovavimo rodikliai**: pateikiami skiltyje [ViSAK → Padaliniai](/visak/padaliniai).
+- **Padalinių atstovavimo rodikliai**: pateikiami skiltyje [ViSAK → Stebėsena → Padalinių apžvalga](/visak/padaliniai).
 - **Pareigybės**: kuriamos ir redaguojamos skiltyje [Organizacija → Pareigybės](/organizacija/pareigybes).
 - **Metinis narių keitimas**: atliekamas per [Pareigybių atnaujinimo vedlį](/organizacija/pareigybiu-atnaujinimas).
-- **Masinis datų derinimas**: atliekamas per [ViSAK → Laikotarpių tvarkyklę](/visak/pareigybiu-laikotarpiai).
+- **Masinis datų derinimas**: atliekamas per [Organizacija → Pareigybės → Laikotarpių tvarkyklę](/visak/pareigybiu-laikotarpiai).
 - **Teisės ir rolės**: išsamus prieigos modelio paaiškinimas pateiktas skiltyje [Pagrindai → Teisės ir rolės](/pagrindai/teises).
 - **Atsakomybės**: koordinavimo taisyklės aprašytos skiltyje [Pagrindai → Atsakomybės](/pagrindai/atsakomybes).
 - **Kadencijos**: institucijų ciklai tvarkomi skiltyje [Sistema → Nustatymai (Kadencijos)](/sistema/nustatymai#kadencijos).

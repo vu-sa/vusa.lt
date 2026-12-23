@@ -48,7 +48,7 @@ export const Categories = meta.story({
       <div class="grid grid-cols-2 gap-3 bg-background p-6 sm:grid-cols-4">
         <div class="flex items-center gap-2">
           <span class="h-3 w-3 shrink-0 bg-cat-1" aria-hidden="true" />
-          <span class="text-sm font-medium text-cat-1">Posėdis</span>
+          <span class="text-sm font-medium text-cat-1">Forma</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="h-3 w-3 shrink-0 bg-cat-2" aria-hidden="true" />
@@ -56,7 +56,7 @@ export const Categories = meta.story({
         </div>
         <div class="flex items-center gap-2">
           <span class="h-3 w-3 shrink-0 bg-cat-3" aria-hidden="true" />
-          <span class="text-sm font-medium text-cat-3">Narys</span>
+          <span class="text-sm font-medium text-cat-3">Posėdis</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="h-3 w-3 shrink-0 bg-cat-4" aria-hidden="true" />
@@ -68,7 +68,7 @@ export const Categories = meta.story({
         </div>
         <div class="flex items-center gap-2">
           <span class="h-3 w-3 shrink-0 bg-cat-6" aria-hidden="true" />
-          <span class="text-sm font-medium text-cat-6">Renginys</span>
+          <span class="text-sm font-medium text-cat-6">Užduotis</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="h-3 w-3 shrink-0 bg-cat-7" aria-hidden="true" />

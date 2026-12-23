@@ -164,6 +164,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Trash2, Pencil, ArrowUpRight, Eye, EyeOff, Plus, Calendar as CalendarIcon, ExternalLink } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
+import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { getSearchTranslation, getSearchTranslations } from '@/Composables/useTranslatedTitle';
 import CollectionActivityStatus from '@/Components/Collection/CollectionActivityStatus.vue';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
@@ -220,7 +221,8 @@ const isTrash = isTrashView();
 const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.institution));
 const canForceDelete = computed(() => Boolean(page.props.auth?.can?.forceDelete?.institution));
 
-const eyebrow = computed(() => $t('shell.workspaces.atstovavimas.title'));
+const { activeWorkspace } = useAdminNavigation();
+const eyebrow = computed(() => $t(activeWorkspace.value?.label ?? 'shell.workspaces.atstovavimas.title'));
 
 // --- Mano ir sekamos ---------------------------------------------------------------------------
 

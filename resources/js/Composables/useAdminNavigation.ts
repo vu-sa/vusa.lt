@@ -1,17 +1,15 @@
 import { computed, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 
 import type { PageProps } from '@/Types/index';
 
 type Catalog = NonNullable<PageProps['adminNavigation']>;
 export type AdminWorkspace = Catalog['workspaces'][number];
 export type AdminSection = AdminWorkspace['sections'][number];
-export interface AdminSectionLink {
-  key: string;
-  label: string;
-  routeName: string;
-}
+export type AdminMenuItem = Omit<AdminWorkspace['menu'][number], 'sections'> & {
+  /** Never empty; the entry opens the first one. */
+  pages: AdminSection[];
+};
 
 export interface ActiveNavigation {
   workspace: AdminWorkspace | undefined;
@@ -23,13 +21,23 @@ export const SHELL_PREFETCH_CACHE_FOR: [string, string] = ['15s', '1m'];
 export const sectionHref = (section: AdminSection): string =>
   route(section.routeName, Array.isArray(section.routeParams) ? undefined : section.routeParams);
 
-export const sectionChildHref = (child: AdminSectionLink): string => route(child.routeName, {});
+/** What every shell menu lists, so the tabs, the picker and the phone menus cannot disagree. */
+export const menuItems = (workspace: AdminWorkspace): AdminMenuItem[] =>
+  workspace.menu.map(({ sections, ...item }) => ({
+    ...item,
+    pages: workspace.sections
+      .filter(section => sections.includes(section.key))
+      .sort((a, b) => sections.indexOf(a.key) - sections.indexOf(b.key)),
+  }));
 
-export const activeSectionChild = (section: AdminSection): AdminSectionLink | undefined =>
-  section.children?.find((child: AdminSectionLink) => route().current(child.routeName));
+export const menuItemHref = (item: AdminMenuItem): string => sectionHref(item.pages[0]!);
 
-export const sectionLabel = (section: AdminSection, crumb?: { label: string }): string =>
-  crumb?.label ?? $t(activeSectionChild(section)?.label ?? section.label);
+export const holdsSection = (item: AdminMenuItem, section: AdminSection | undefined): boolean =>
+  item.pages.some(page => page.key === section?.key);
+
+/** The pages to list under an entry's own row, which already stands for a first page of the same name. */
+export const innerPages = (item: AdminMenuItem): AdminSection[] =>
+  item.pages[0]?.label === item.label ? item.pages.slice(1) : item.pages;
 
 /** Where a workspace opens: its first section, which is always its overview. */
 export const workspaceHref = (workspace: AdminWorkspace): string | undefined =>

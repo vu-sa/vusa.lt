@@ -19,7 +19,7 @@ paths:
 - Subjects are ≤60 chars and front-load the ask and the object, with no "VU SA sistema:" prefix. Locale follows the recipient.
 - `NotificationUrgency` sets each type's default: act → email now (+ push where set), know → digest, record/onboarding → bell only. The user then chooses per type (email now / digest / none, push on/off); in-app is never gated, not even by mute. Quiet hours 22:00–07:00 delay push and digests.
 - Emails say why they arrived, link to Pranešimų nustatymai, name Mano VU SA only in the header and the linked footer line, with no separate sign-off (never write on behalf of a koordinatorius, even with their duty address), and have a plain-text part. Email is light-only, one column, square, one brand button.
-- `NotificationCategory::color()` maps onto `--cat-*`, never onto status tokens.
+- `NotificationCategory::color()` is the colour family of the category's record type (`NotificationCategoryTest`), never a status token. The app reads it through `getNotificationFamily`, not from the stored `data.color`.
 
 ## Adding a notification: a catalogued type, an audience, one notice per event
 - Every notification extends BaseNotification and returns a `NotificationType` case from `type()`; category, urgency, default email (Immediate/Digest/Off) and default push come from that case, never from overrides of `via()`. A new kind of message = a new case, not a flag on an existing class.

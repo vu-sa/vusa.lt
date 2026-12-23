@@ -5,7 +5,7 @@ import {
   getDueDateUrgencyClasses,
   getMeetingAgendaUrl,
   getSuggestedCheckInRange,
-  getTaskActionBadgeClasses,
+  getTaskActionFamily,
   getTaskActionIcon,
   getTaskActionLabel,
   getTaskableUrl,
@@ -44,8 +44,8 @@ describe('action type presentation', () => {
   });
 
   it('falls back to the neutral palette for an unknown action type', () => {
-    expect(getTaskActionBadgeClasses('something-new')).toBe(getTaskActionBadgeClasses(null));
-    expect(getTaskActionBadgeClasses(null)).toContain('muted-foreground');
+    expect(getTaskActionFamily('something-new')).toBeUndefined();
+    expect(getTaskActionFamily(null)).toBeUndefined();
   });
 
   it('labels only the action types the UI calls automatic', () => {

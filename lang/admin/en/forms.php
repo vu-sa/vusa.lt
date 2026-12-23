@@ -167,6 +167,7 @@ return [
         'field_placeholder' => 'Helper text in the field',
     ],
     'helpers' => [
+        'more_duties' => ':count more',
         'institution_active_hint' => 'Saving the not-operating status hides the institution publicly and ends its members’ current duty assignments.',
         'institution_deactivation_consequence' => 'Saving will end duty assignments (:count). Their last active day will be :date. Access granted by these assignments will end immediately.',
         'institution_deactivation_blocked' => 'First cancel, move or correct duty assignments starting today or later. You can then mark the institution as not operating.',

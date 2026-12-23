@@ -176,16 +176,14 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
         }>;
         /** Route-name patterns (`meetings.*`) living inside this section — see `resolveActive()`. */
         matches: string[];
-        /** Draw a separator before this section. */
-        startsGroup: boolean;
-        children?: Array<{ key: string; label: string; routeName: string }>;
       }>;
-      /** Direct shortcuts shown inside the workspace picker (e.g. ViSAK → Padaliniai). */
-      quickSections?: Array<{
+      /** The sections as menus show them; `sections` holds the keys behind each entry. */
+      menu: Array<{
         key: string;
         label: string;
-        routeName: string;
-        routeParams: Record<string, unknown> | [];
+        /** Draw a separator before this entry. */
+        startsGroup: boolean;
+        sections: string[];
       }>;
       createActions: Array<{
         key: string;

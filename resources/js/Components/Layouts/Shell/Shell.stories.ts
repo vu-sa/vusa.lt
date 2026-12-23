@@ -49,7 +49,10 @@ export const WorkspacePickerOpen = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.hover(within(canvasElement).getByRole('button'));
 
-    await expect(await within(document.body).findByText('Įrangos ir daiktų skolinimas')).toBeVisible();
+    const body = within(document.body);
+    await userEvent.hover(await body.findByRole('link', { name: 'Rezervacijos' }));
+
+    await expect(await body.findByRole('navigation', { name: 'Rezervacijos' })).toBeVisible();
   },
 });
 

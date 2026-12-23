@@ -1,7 +1,7 @@
 <template>
   <CollectionPage
     collection="learningSteps"
-    :eyebrow="$t('shell.workspaces.organizacija.title')"
+    :eyebrow="$t('shell.workspaces.wiki.title')"
     :title="$t('learning.pages.library')"
     :lead="$t('learning_library.library.lead')"
     :source

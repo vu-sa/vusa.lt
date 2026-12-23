@@ -325,7 +325,7 @@ Institucijos narys gali pridėti ir peržiūrėti pranešimus, jei jo pareigų l
 Koordinatorius gali pats paklausti atstovų, ar institucija posėdžiavo – nelaukdamas automatinio
 priminimo. Klausimą galima išsiųsti iš:
 
-- **ViSAK → Padaliniai**, sąrašo **Reikia dėmesio** mygtuko **Paklausti atstovų** (pasirinktos visos
+- **ViSAK → Stebėsena → Padalinių apžvalga**, sąrašo **Reikia dėmesio** mygtuko **Paklausti atstovų** (pasirinktos visos
   sąrašo institucijos, atitinkančios lango filtrus, iki 100);
 - **Veiksmai → Paklausti, ar vyko posėdžiai** (institucijas pasirenki pats);
 - institucijos meniu **⋯ → Paklausti, ar vyko posėdžiai** (klausiama tik apie šią instituciją, kitų pridėti negalima).
@@ -350,7 +350,7 @@ pasirenkama, kaip bus renkami gavėjai:
   padalinių ir valdysenos srities filtrus. Ieškoma pagal vardą arba institucijos pavadinimą.
 
 <ChangelogNote date="2026-10-27" title="Filtrai ir bendras žymėjimas užklausose">
-Iš **ViSAK → Padaliniai** atvertas langas perima rodiklių padalinių filtrą ir pasirenka **VU organas**.
+Iš **ViSAK → Stebėsena → Padalinių apžvalga** atvertas langas perima rodiklių padalinių filtrą ir pasirenka **VU organas**.
 Filtrus galima keisti abiem gavėjų rinkimo būdais. Pakeitus padalinius ar valdysenos sritį,
 jų neatitinkančios institucijos nužymimos; vien teksto paieška pasirinkimo nekeičia.
 </ChangelogNote>

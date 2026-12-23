@@ -28,4 +28,4 @@ nustatymams ir techninei priežiūrai.
 | Sistemos būsena | `/mano/system-status` | Turintys teisę matyti atsakomybes |
 | Laiškų eilė | `/mano/mail-queue` | Turintys teisę matyti atsakomybes |
 | Laiškų peržiūra | `/mano/mail-previews` | Turintys teisę matyti atsakomybes |
-| Pagalbos užklausos | `/mano/support-requests` | Turintys teisę matyti pagalbos užklausas |
+| Gautos užklausos | `/mano/support-requests` | Turintys teisę matyti pagalbos užklausas |

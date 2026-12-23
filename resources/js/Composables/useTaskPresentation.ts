@@ -5,6 +5,7 @@ import { differenceInDays, parseISO } from 'date-fns';
 import type { TaskStatus } from '@/Constants/statuses';
 import { TaskActionType, type TaskProgress } from '@/Types/TaskTypes';
 import { DEFAULT_LOCALE, formatNearDate } from '@/Utils/dateTime';
+import { FAMILY, type EntityCategory } from '@/Constants/entityTypes';
 
 /**
  * Shared presentation rules for a task. TaskRow and the task collection render the
@@ -46,75 +47,27 @@ export interface TaskDisplayData {
 
 type ActionType = TaskActionType | string | null | undefined;
 
-/** Category colour for each action type; urgency uses status roles separately. */
-type ActionPalette = 'blue' | 'amber' | 'emerald' | 'orange' | 'violet' | 'green' | 'zinc';
-
 interface ActionTypePresentation {
   icon: LucideIcon;
-  palette: ActionPalette;
+  /** What the task is about; urgency uses status roles separately. */
+  family?: EntityCategory;
   /** Empty for types that carry no "Auto: …" label. */
   labelKey: string;
 }
 
 const ACTION_TYPE_PRESENTATION: Record<TaskActionType, ActionTypePresentation> = {
-  [TaskActionType.Approval]: { icon: ShieldCheck, palette: 'blue', labelKey: 'Auto: approval' },
-  [TaskActionType.Pickup]: { icon: Package, palette: 'amber', labelKey: 'Auto: pickup' },
-  [TaskActionType.Return]: { icon: PackageCheck, palette: 'emerald', labelKey: 'Auto: return' },
-  [TaskActionType.PeriodicityGap]: { icon: Clock, palette: 'orange', labelKey: 'Auto: periodicity' },
-  [TaskActionType.AgendaCreation]: { icon: FilePlus2, palette: 'violet', labelKey: '' },
-  [TaskActionType.AgendaCompletion]: { icon: FileCheck, palette: 'green', labelKey: '' },
-  [TaskActionType.Manual]: { icon: ClipboardCheck, palette: 'zinc', labelKey: '' },
+  [TaskActionType.Approval]: { icon: ShieldCheck, family: FAMILY.reservations, labelKey: 'Auto: approval' },
+  [TaskActionType.Pickup]: { icon: Package, family: FAMILY.reservations, labelKey: 'Auto: pickup' },
+  [TaskActionType.Return]: { icon: PackageCheck, family: FAMILY.reservations, labelKey: 'Auto: return' },
+  [TaskActionType.PeriodicityGap]: { icon: Clock, family: FAMILY.representation, labelKey: 'Auto: periodicity' },
+  [TaskActionType.AgendaCreation]: { icon: FilePlus2, family: FAMILY.representation, labelKey: '' },
+  [TaskActionType.AgendaCompletion]: { icon: FileCheck, family: FAMILY.representation, labelKey: '' },
+  [TaskActionType.Manual]: { icon: ClipboardCheck, labelKey: '' },
 };
 
 const FALLBACK_PRESENTATION: ActionTypePresentation = {
   icon: ClipboardCheck,
-  palette: 'zinc',
   labelKey: '',
-};
-
-const PALETTE_CLASSES: Record<ActionPalette, { badge: string; background: string; text: string; stroke: string }> = {
-  blue: {
-    badge: 'bg-cat-2-surface text-cat-2',
-    background: 'bg-cat-2-surface',
-    text: 'text-cat-2',
-    stroke: 'text-cat-2',
-  },
-  amber: {
-    badge: 'bg-cat-7-surface text-cat-7',
-    background: 'bg-cat-7-surface',
-    text: 'text-cat-7',
-    stroke: 'text-cat-7',
-  },
-  emerald: {
-    badge: 'bg-cat-8-surface text-cat-8',
-    background: 'bg-cat-8-surface',
-    text: 'text-cat-8',
-    stroke: 'text-cat-8',
-  },
-  orange: {
-    badge: 'bg-cat-6-surface text-cat-6',
-    background: 'bg-cat-6-surface',
-    text: 'text-cat-6',
-    stroke: 'text-cat-6',
-  },
-  violet: {
-    badge: 'bg-cat-4-surface text-cat-4',
-    background: 'bg-cat-4-surface',
-    text: 'text-cat-4',
-    stroke: 'text-cat-4',
-  },
-  green: {
-    badge: 'bg-cat-1-surface text-cat-1',
-    background: 'bg-cat-1-surface',
-    text: 'text-cat-1',
-    stroke: 'text-cat-1',
-  },
-  zinc: {
-    badge: 'bg-secondary text-muted-foreground',
-    background: 'bg-secondary',
-    text: 'text-muted-foreground',
-    stroke: 'text-muted-foreground',
-  },
 };
 
 function presentationFor(actionType: ActionType): ActionTypePresentation {
@@ -129,13 +82,8 @@ export function getTaskActionIcon(actionType: ActionType): LucideIcon {
   return presentationFor(actionType).icon;
 }
 
-/** Icon + background in one class string, for the square action badge. */
-export function getTaskActionBadgeClasses(actionType: ActionType): string {
-  return PALETTE_CLASSES[presentationFor(actionType).palette].badge;
-}
-
-export function getTaskProgressStrokeClass(actionType: ActionType): string {
-  return PALETTE_CLASSES[presentationFor(actionType).palette].stroke;
+export function getTaskActionFamily(actionType: ActionType): EntityCategory | undefined {
+  return presentationFor(actionType).family;
 }
 
 /** Empty string for action types that are not labelled as automatic in the UI. */

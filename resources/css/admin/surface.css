@@ -155,6 +155,11 @@ html:has([data-slot="admin-shell"]) body {
   padding-bottom: 0;
 }
 
+/* iPadOS tints the status bar above the installed app from the root's own background. */
+html:has([data-slot="admin-shell"]) {
+  background-color: var(--background);
+}
+
 /* Navigation progress bar under admin surface: crisp, 2px hairline in brand colour
    with zero shadows, glow or peg blur (.ai/rules/js-pages-admin.md, O16, O3). */
 html[data-surface="admin"] #nprogress .bar {
@@ -211,12 +216,12 @@ html[data-surface="admin"] #nprogress .peg {
   --action-weight: 600;
   --caps-weight: 600;
   --caps-tracking: 0.06em;
-  /* Admin buttons: no fill at rest (blurring a future background), an input-weight edge, an ink
+  /* Admin buttons: the panel glass at rest (`Patterns/panel.ts`), an input-weight edge, an ink
      tint and ink-weight edge on hover, a deeper tint on press, without movement. Fills deepen toward ink (light) or paper (dark). */
   --button-fill-tint: var(--foreground);
   --button-hover-mix: 86%;
   --button-active-mix: 76%;
-  --button-outline-fill: transparent;
+  --button-outline-fill: color-mix(in oklab, var(--card) 25%, transparent);
   --button-outline-border: color-mix(in oklab, var(--foreground) 16%, transparent);
   --button-outline-hover-fill: color-mix(in oklab, var(--foreground) 7%, transparent);
   --button-outline-hover-border: color-mix(in oklab, var(--foreground) 38%, transparent);
