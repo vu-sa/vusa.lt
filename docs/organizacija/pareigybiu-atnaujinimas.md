@@ -89,8 +89,20 @@ Narys, kuris nieko nekeičia, pridedamas po sąrašu, paspaudus **Pridėti narį
 
 Vedlio viršuje **Vietų skaičius** rodomas tik tada, kai jis įrašytas pareigybės formoje.
 Nenustatytas skaičius nerodomas; dabartinių narių skaičius lieka narių skiltyje.
-Padalinio kvota rodoma ir tikrinama atskirai nuo informacinio vietų skaičiaus. Pasiekus kvotą,
-naujo nario paieška ir kūrimas paslepiami, bet pareigas perduoti galima, jei perimantis narys pradeda šiandien ar anksčiau: tada dabartinio nario vieta jau laisva. Jau paruoštų priskyrimų datas vis dar galima keisti.
+Padalinio kvota rodoma ir tikrinama atskirai nuo informacinio vietų skaičiaus. Kvota
+skaičiuojama kiekvienai dienai, todėl kitą narį galima skirti iš anksto, jei jo laikotarpis prasideda
+dabartiniam pasibaigus. Kai pasirinktomis datomis kvota užimta, naujo nario paieška paslepiama ir
+parodoma, kada vieta atsilaisvina: mygtukas **Skirti nuo šios dienos** nustato tą pradžios datą.
+Jei visi laikotarpiai be pabaigos datos, pirmiausia vieną jų užbaik arba perduok pareigas.
+
+Dabartinį narį, kurio laikotarpis turi pabaigos datą, galima pridėti ir kitam laikotarpiui. Jis pažymimas
+**Kitas laikotarpis** ir prasideda dieną po dabartinio pabaigos.
+
+<ChangelogNote date="2026-12-22" title="Kitas narys skiriamas iš anksto">
+
+Anksčiau pilna kvota neleido skirti naujo nario, kol nesibaigė dabartinio laikotarpis, net jei naujasis turėjo pradėti vėliau.
+
+</ChangelogNote>
 
 Narių sąraše matomi ir būsimi nariai, kurių laikotarpis dar neprasidėjo (prie jų – „Pradės …“): jie jau
 užima vietą kvotoje. Užbaigus tokį narį iki jo pradžios, laikotarpis atšaukiamas ir vieta atlaisvinama.

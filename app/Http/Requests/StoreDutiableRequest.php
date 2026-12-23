@@ -13,6 +13,7 @@ use App\Policies\DutyPolicy;
 use App\Rules\SoftDeleteRules;
 use App\Rules\UniqueAmongTrashed;
 use App\Services\Duties\DutyAssignmentService;
+use App\Support\Dutiables\DutiableQuotaPeriods;
 use Carbon\Carbon;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -185,7 +186,9 @@ class StoreDutiableRequest extends FormRequest
         $assignments = app(DutyAssignmentService::class);
         $quota = $assignments->tenantQuota($duty, $tenantId);
 
-        if ($quota !== null && $assignments->exceedsTenantQuota($duty, $tenantId, $quota, [$this->input('user_id') ?? ''])) {
+        $period = DutiableQuotaPeriods::dates($this->input('start_date'), $this->input('end_date'));
+        $seat = ['user_id' => $this->input('user_id') ?? '', ...$period, 'ex_officio' => false];
+        if ($quota !== null && $assignments->exceedsTenantQuota($duty, $tenantId, $quota, [$seat], [$period])) {
             $validator->errors()->add('user_id', __('dutiables.assign.quota_exceeded', ['quota' => $quota]));
         }
     }

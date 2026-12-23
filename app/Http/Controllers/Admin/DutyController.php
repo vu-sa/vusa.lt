@@ -40,6 +40,7 @@ use App\Services\Institutions\InstitutionQueries;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\TanstackTableService;
+use App\Support\Dutiables\DutiablePeriods;
 use App\Support\MorphMap;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -504,7 +505,7 @@ class DutyController extends AdminController
                 $this->removeWizardMember($duty, $tenantId, $change, "user_changes.$index");
             }
 
-            $allocatedSeat = false;
+            $windows = [];
             foreach ($additions as $index => $change) {
                 $userId = $change['user_id'];
                 if (str_starts_with($userId, 'new-')) {
@@ -514,14 +515,12 @@ class DutyController extends AdminController
                     }
                 }
 
-                [$term, $started] = $this->addWizardTerm($duty, $tenantId, $userId, $change, "user_changes.$index.end_date");
+                [$term, $addedDays] = $this->addWizardTerm($duty, $tenantId, $userId, $change, "user_changes.$index.end_date");
                 $images->fromValidated($term, 'photo', $change, 'photo_media', $actor);
-                $allocatedSeat = $allocatedSeat || ($started && ($term->end_date === null || $term->end_date->gte(today())));
+                $windows = [...$windows, ...$addedDays];
             }
 
-            if ($allocatedSeat) {
-                $this->assignments->enforceTenantQuota($duty, $tenantId, $actor, 'user_changes');
-            }
+            $this->assignments->enforceTenantQuota($duty, $tenantId, $actor, 'user_changes', $windows);
         }, actor: $actor);
     }
 
@@ -542,7 +541,7 @@ class DutyController extends AdminController
 
     /**
      * @param  array<string, mixed>  $change
-     * @return array{Dutiable, bool}
+     * @return array{Dutiable, list<array{start_date: string, end_date: string|null}>}
      */
     private function addWizardTerm(Duty $duty, ?int $tenantId, string $userId, array $change, string $attribute): array
     {
@@ -554,20 +553,21 @@ class DutyController extends AdminController
         // Without a start date, older clients update the running term.
         $existing = isset($attributes['start_date'])
             ? null
-            : $this->assignments->manualTerms($duty->id, $userId, $tenantId)->notEnded()
-                ->when(isset($change['term_id']), fn ($terms) => $terms->whereKey($change['term_id']))
-                ->orderBy('start_date')->orderBy('id')->lockForUpdate()->first();
+            : $this->assignments->wizardTermToEdit($duty, $userId, $tenantId, $change['term_id'] ?? null, lock: true);
 
         if ($existing === null) {
-            return [$this->assignments->startTerm($duty, $userId, $tenantId, $attributes, audit: false, dateAttribute: $attribute), true];
+            $term = $this->assignments->startTerm($duty, $userId, $tenantId, $attributes, audit: false, dateAttribute: $attribute);
+
+            return [$term, [DutiablePeriods::dates($term)]];
         }
 
         $attributes['start_date'] = $existing->start_date->toDateString();
         $endDate = array_key_exists('end_date', $attributes) ? $attributes['end_date'] : $existing->end_date?->toDateString();
         $this->assignments->validateTermEdit($existing, $attributes['start_date'], $endDate, $tenantId, $attribute);
+        $windows = $this->assignments->addedSeatPeriods($existing, null, $endDate, $tenantId);
         $existing->update($attributes);
 
-        return [$existing, false];
+        return [$existing, $windows];
     }
 
     #[Authorize('forceDelete', 'duty')]

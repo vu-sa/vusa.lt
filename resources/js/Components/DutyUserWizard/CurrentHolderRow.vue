@@ -3,7 +3,7 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div class="flex min-w-0 items-start gap-3">
         <Checkbox
-          v-if="selecting && !readOnly && !removal && !successor && !takesOver"
+          v-if="selecting && !readOnly && !wizard.hasHolderChange(user.id)"
           class="mt-2"
           :model-value="selected"
           :aria-label="$t('Pažymėti: :name', { name: user.name })"
@@ -34,7 +34,7 @@
         </div>
       </div>
 
-      <div v-if="!readOnly && !removal && !successor && !takesOver && !selecting" class="flex flex-wrap items-center gap-1 sm:shrink-0 sm:justify-end">
+      <div v-if="!readOnly && !wizard.hasHolderChange(user.id) && !selecting" class="flex flex-wrap items-center gap-1 sm:shrink-0 sm:justify-end">
         <Button type="button" variant="outline" size="sm" voice="sentence" class="u-touch" :aria-expanded="choosing" @click="choosing = !choosing">
           <ArrowRightLeft class="size-4" />
           {{ $t('Perduoti') }}
@@ -71,7 +71,7 @@
       <AddedPersonCard :key="successor.userId" :change="successor" :outgoing-id="user.id" />
     </div>
 
-    <div v-else-if="choosing" class="rounded-md border border-border bg-secondary/40 p-3" data-testid="holder-handover">
+    <div v-else-if="choosing && !wizard.hasHolderChange(user.id)" class="rounded-md border border-border bg-secondary/40 p-3" data-testid="holder-handover">
       <PersonPicker :label="$t('Kas perima?')" :taken-ids :added @pick="handOver" />
     </div>
   </div>
@@ -126,7 +126,7 @@ const takenIds = computed(() => wizard.currentUsers.value.map(user => user.id).f
 const takesOver = computed(() => (changes.value as UserChange[]).find(change => change.userId === props.user.id && change.continues));
 const takenFrom = computed(() => wizard.currentUsers.value.filter(user => takesOver.value?.replacesUserIds?.includes(user.id)).map(user => user.name).join(', '));
 const added = computed(() => (changes.value as UserChange[])
-  .filter(change => change.action === 'add')
+  .filter(change => change.action === 'add' && !change.nextTerm)
   .map(change => ({ id: change.userId, name: change.userName, email: change.userEmail ?? '', profile_photo_path: change.userPhoto ?? null }) as App.Entities.User));
 const withdraws = computed(() => Boolean(removal.value?.endDate && term.value && removal.value.endDate < term.value.start_date.slice(0, 10)));
 

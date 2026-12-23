@@ -21,13 +21,13 @@ beforeEach(function (): void {
     $this->member = makeUser($this->tenant);
 });
 
-test('the wizard quota counts upcoming and ex-officio holders once in the assigning tenant', function (): void {
+test('the wizard quota sends dated manual and ex-officio seats in the assigning tenant', function (): void {
     $source = $this->member->dutiables()->sole();
-    Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->active()->create();
+    $manual = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->active()->create();
     $upcoming = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->active()->create([
         'start_date' => today()->addWeek(),
     ]);
-    Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->active()->create([
+    $exOfficio = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->active()->create([
         'via_dutiable_id' => $source->id,
     ]);
     Dutiable::factory()->forDuty($this->duty)->forTenant($this->duty->institution->tenant_id)->active()->create();
@@ -38,9 +38,16 @@ test('the wizard quota counts upcoming and ex-officio holders once in the assign
             ->where('assignmentQuotas.0.duty_id', $this->duty->id)
             ->where('assignmentQuotas.0.tenant_id', $this->tenant->id)
             ->where('assignmentQuotas.0.limit', 1)
-            ->where('assignmentQuotas.0.occupied_user_ids', fn ($ids) => $ids->sort()->values()->all()
-                === collect([$this->member->id, $upcoming->dutiable_id])->sort()->values()->all())
-            ->where('assignmentQuotas.0.ex_officio_user_ids', [$this->member->id]));
+            ->where('assignmentQuotas.0.seats', function ($seats) use ($manual, $upcoming, $exOfficio): bool {
+                $expected = collect([$manual, $upcoming, $exOfficio])->map(fn (Dutiable $row) => [
+                    'user_id' => $row->dutiable_id,
+                    'start_date' => $row->start_date->toDateString(),
+                    'end_date' => $row->end_date?->toDateString(),
+                    'ex_officio' => $row->via_dutiable_id !== null,
+                ]);
+
+                return $seats->sort()->values()->all() === $expected->sort()->values()->all();
+            }));
 
     asUser($this->owner)->get(route('duties.updateUsersWizard'))
         ->assertInertia(fn (Assert $page) => $page->where('assignmentQuotas', []));
@@ -372,11 +379,12 @@ test('the seat quota is rechecked when a place is taken during the write', funct
     });
 
     $client = asUser($this->delegate);
+    $future = today()->addWeek()->toDateString();
     match ($surface) {
         'wizard' => $client->post(route('duties.batchUpdateUsers', $this->duty), [
-            'user_changes' => [['user_id' => $memberId, 'action' => 'add']],
+            'user_changes' => [['user_id' => $memberId, 'action' => 'add', 'start_date' => $future]],
         ])->assertSessionHasErrors('user_changes'),
-        'store' => $client->post(route('dutiables.store'), ['duty_id' => $dutyId, 'user_id' => $memberId])
+        'store' => $client->post(route('dutiables.store'), ['duty_id' => $dutyId, 'user_id' => $memberId, 'start_date' => $future])
             ->assertSessionHasErrors('user_id'),
         'update' => $client->patch(route('dutiables.update', $returning), ['end_date' => null])
             ->assertSessionHasErrors('end_date'),
@@ -584,11 +592,11 @@ test('a deleted member does not occupy a quota seat', function (): void {
     $add()->assertSessionHasNoErrors();
 });
 
-test('a full delegated quota permits handover once the outgoing term ends before today', function (bool $addFirst): void {
+test('a full delegated quota permits handover after the outgoing term ends', function (bool $addFirst): void {
     $outgoing = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->active()->create();
     $incoming = makeUser($this->tenant);
-    $lastDay = today()->subDay()->toDateString();
-    $start = today()->toDateString();
+    $lastDay = today()->addWeek()->toDateString();
+    $start = today()->addWeek()->addDay()->toDateString();
     $add = ['user_id' => $incoming->id, 'action' => 'add', 'start_date' => $start];
     $remove = ['user_id' => $this->member->id, 'action' => 'remove', 'end_date' => $lastDay];
 
@@ -611,10 +619,112 @@ test('a full delegated quota refuses handover while the outgoing seat still coun
         'tenant_id' => $this->tenant->id,
         'user_changes' => [
             ['user_id' => $this->member->id, 'action' => 'remove', 'end_date' => today()->addDays($days)->toDateString()],
-            ['user_id' => $incoming->id, 'action' => 'add', 'start_date' => today()->addDays($days + 1)->toDateString()],
+            ['user_id' => $incoming->id, 'action' => 'add', 'start_date' => today()->addDays($days)->toDateString()],
         ],
     ])->assertSessionHasErrors(['user_changes' => __('dutiables.assign.quota_exceeded', ['quota' => 1])]);
 
     expect($outgoing->fresh()->end_date)->toBeNull()
         ->and($incoming->dutiables()->where('duty_id', $this->duty->id)->exists())->toBeFalse();
 })->with(['ending today' => 0, 'ending tomorrow' => 1]);
+
+test('a dated booking respects the last day of the current seat', function (bool $wizard, ?int $startOffset): void {
+    $lastDay = today()->addWeek();
+    Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->active()->create([
+        'end_date' => $startOffset === null ? null : $lastDay,
+    ]);
+    $start = $lastDay->copy()->addDays($startOffset ?? 1)->toDateString();
+    $change = ['user_id' => $this->member->id, 'start_date' => $start];
+    $response = $wizard
+        ? asUser($this->delegate)->post(route('duties.batchUpdateUsers', $this->duty), [
+            'user_changes' => [['action' => 'add', ...$change]],
+        ])
+        : asUser($this->delegate)->post(route('dutiables.store'), ['duty_id' => $this->duty->id, ...$change]);
+
+    $booked = $this->duty->dutiables()->where('dutiable_id', $this->member->id);
+    if ($startOffset === 1) {
+        $response->assertSessionHasNoErrors();
+        expect($booked->sole()->start_date->toDateString())->toBe($start);
+    } else {
+        $response->assertSessionHasErrors($wizard ? 'user_changes' : 'user_id');
+        expect($booked->exists())->toBeFalse();
+    }
+})->with(['wizard' => true, 'assignment form' => false])
+    ->with(['day after' => [1], 'shared day' => [0], 'open-ended' => [null]]);
+
+test('two successors cannot be booked together for one seat', function (): void {
+    Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->active()->create([
+        'end_date' => today()->addWeek(),
+    ]);
+    $other = makeUser($this->tenant);
+    $start = today()->addWeek()->addDay()->toDateString();
+
+    asUser($this->delegate)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [
+            ['user_id' => $this->member->id, 'action' => 'add', 'start_date' => $start],
+            ['user_id' => $other->id, 'action' => 'add', 'start_date' => $start],
+        ],
+    ])->assertSessionHasErrors('user_changes');
+
+    expect($this->duty->dutiables()->count())->toBe(1);
+});
+
+test('a delegate can book a later term despite an earlier excess', function (): void {
+    Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->active()->count(2)->create([
+        'end_date' => today()->addWeek(),
+    ]);
+    $start = today()->addWeek()->addDay()->toDateString();
+
+    asUser($this->delegate)->post(route('dutiables.store'), [
+        'duty_id' => $this->duty->id,
+        'user_id' => $this->member->id,
+        'start_date' => $start,
+    ])->assertSessionHasNoErrors();
+
+    expect($this->duty->dutiables()->where('dutiable_id', $this->member->id)->sole()->start_date->toDateString())->toBe($start);
+});
+
+test('an extension checks newly occupied days and a shortening can leave existing excess', function (string $surface): void {
+    $term = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->active()->create([
+        'end_date' => today()->addWeek(),
+    ]);
+    $competing = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->active()->create([
+        'start_date' => today()->addWeek()->addDay(),
+    ]);
+    $client = asUser($this->delegate);
+    $save = fn (string $end) => match ($surface) {
+        'wizard' => $client->post(route('duties.batchUpdateUsers', $this->duty), [
+            'user_changes' => [['user_id' => $this->member->id, 'action' => 'add', 'end_date' => $end]],
+        ]),
+        'timeline' => $client->post(route('dutiables.timeline.apply'), [
+            'operations' => [['type' => 'set_dates', 'row_ids' => [$term->id], 'end_date' => $end]],
+        ]),
+        'form' => $client->patch(route('dutiables.update', $term), ['end_date' => $end]),
+    };
+
+    $save($competing->start_date->toDateString())->assertSessionHasErrors(match ($surface) {
+        'wizard' => 'user_changes',
+        'timeline' => 'operations',
+        'form' => 'end_date',
+    });
+    expect($term->fresh()->end_date->toDateString())->toBe(today()->addWeek()->toDateString());
+
+    $competing->update(['start_date' => today()]);
+    $lastDay = today()->addDay()->toDateString();
+    $save($lastDay)->assertSessionHasNoErrors();
+    expect($term->fresh()->end_date->toDateString())->toBe($lastDay);
+})->with(['form', 'wizard', 'timeline']);
+
+test('a holder can book an adjoining term without changing the existing row', function (): void {
+    $end = today()->addWeek();
+    $term = Dutiable::factory()->forDuty($this->duty)->forTenant($this->tenant)->forUser($this->member)->active()->create([
+        'end_date' => $end,
+    ]);
+    $start = $end->copy()->addDay()->toDateString();
+
+    asUser($this->delegate)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [['user_id' => $this->member->id, 'action' => 'add', 'start_date' => $start]],
+    ])->assertSessionHasNoErrors();
+
+    expect($term->fresh()->end_date->toDateString())->toBe($end->toDateString())
+        ->and($this->duty->dutiables()->whereKeyNot($term->id)->sole()->start_date->toDateString())->toBe($start);
+});

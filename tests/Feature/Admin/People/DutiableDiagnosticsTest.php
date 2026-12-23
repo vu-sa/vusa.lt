@@ -60,9 +60,6 @@ test('a clean, cadence-aligned, currently-filled row reports nothing', function 
         'start_date' => $cadence->start_date->toDateString(),
         'end_date' => $cadence->end_date->toDateString(),
     ]);
-
-    // The stale 2024–2025 ladder row would otherwise be the nearest cadence and make this
-    // look like drift; deleting it keeps the fixture about one term only.
     $this->cadence->delete();
 
     expect(codes(analyze()))->toBeEmpty();
@@ -154,14 +151,25 @@ test('a derived row that still mirrors its source is not', function (): void {
     expect(codes(analyze()))->not->toContain('ex_officio_drift');
 });
 
-test('a start a few weeks off the cadence is informational drift', function (): void {
-    makeRow(['start_date' => '2024-06-01', 'end_date' => '2025-06-30']);
+test('a start a few weeks inside a cadence is informational drift', function (): void {
+    makeRow(['start_date' => '2024-07-21', 'end_date' => '2025-06-30']);
 
     $finding = collect(analyze())->firstWhere('code', 'off_cadence');
 
     expect($finding)->not->toBeNull()
         ->and($finding['severity'])->toBe('info')
         ->and($finding['detail']['drift_days'])->toHaveKey('start');
+});
+
+test('a start in the gap between cadences gets no drift suggestion', function (): void {
+    Cadence::factory()->create([
+        'institution_id' => null,
+        'start_date' => '2025-08-01',
+        'end_date' => '2026-06-30',
+    ]);
+    makeRow(['start_date' => '2025-07-20', 'end_date' => '2026-06-30']);
+
+    expect(codes(analyze()))->not->toContain('off_cadence');
 });
 
 test('a start far outside the cadence is deliberate, not drift', function (): void {
@@ -178,7 +186,7 @@ test('an informational seat count does not produce an understaffing finding', fu
 });
 
 test('projected state is analysed instead of stored state, which is what the diff delta needs', function (): void {
-    $row = makeRow(['start_date' => '2024-06-01', 'end_date' => '2025-06-30']);
+    $row = makeRow(['start_date' => '2024-07-21', 'end_date' => '2025-06-30']);
 
     expect(codes(analyze()))->toContain('off_cadence');
 

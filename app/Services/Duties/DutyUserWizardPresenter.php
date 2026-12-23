@@ -10,6 +10,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Services\ModelAuthorizer;
 use App\Services\SystemDutyTypes;
+use App\Support\Dutiables\DutiableQuotaPeriods;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -206,7 +207,7 @@ class DutyUserWizardPresenter
 
     /**
      * @param  Collection<int, Institution>  $institutions
-     * @return list<array{duty_id: string, tenant_id: int, limit: int|null, occupied_user_ids: list<string>, ex_officio_user_ids: list<string>}>
+     * @return list<array{duty_id: string, tenant_id: int, limit: int|null, seats: list<array{user_id: string, start_date: string, end_date: string|null, ex_officio: bool}>}>
      */
     public static function assignmentQuotas(Collection $institutions, User $actor, ModelAuthorizer $authorizer): array
     {
@@ -249,8 +250,7 @@ class DutyUserWizardPresenter
                 'duty_id' => $duty->id,
                 'tenant_id' => $tenantId,
                 'limit' => $limit === null ? null : (int) $limit,
-                'occupied_user_ids' => $rows->pluck('dutiable_id')->unique()->values()->all(),
-                'ex_officio_user_ids' => $rows->whereNotNull('via_dutiable_id')->pluck('dutiable_id')->unique()->values()->all(),
+                'seats' => $rows->map(DutiableQuotaPeriods::seat(...))->values()->all(),
             ];
         }
 

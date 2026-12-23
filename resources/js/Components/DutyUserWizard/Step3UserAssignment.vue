@@ -102,14 +102,25 @@
     </section>
 
     <section class="space-y-3" :aria-label="$t('Nauji nariai')">
-      <p
+      <div
         v-if="quotaReached"
         role="status"
-        class="flex items-center gap-1.5 rounded-md border border-status-attention-border bg-status-attention-surface p-3 text-sm text-status-attention"
+        class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border border-status-attention-border bg-status-attention-surface p-3 text-sm text-status-attention"
       >
-        <TriangleAlert class="size-4 shrink-0" aria-hidden="true" />
-        {{ $t('Pasiekta padalinio kvota') }}
-      </p>
+        <p class="flex min-w-0 items-start gap-1.5">
+          <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>
+            {{ $t('Pasirinktomis datomis padalinio kvota užimta.') }}
+            <template v-if="wizard.seatFreeFrom.value">
+              {{ $t('Vieta atsilaisvina :date.', { date: formatDate(wizard.seatFreeFrom.value) }) }}
+            </template>
+          </span>
+        </p>
+        <Button v-if="wizard.seatFreeFrom.value" type="button" variant="outline" size="sm" voice="sentence" class="u-touch" data-testid="wizard-use-free-date" @click="bookFromFreeDate">
+          <CalendarCheck class="size-4" />
+          {{ $t('Skirti nuo šios dienos') }}
+        </Button>
+      </div>
       <p v-if="wizard.quotaExceeded.value" class="text-sm text-destructive" role="alert">
         {{ $t('dutiables.assign.quota_exceeded', { quota: String(tenantQuota) }) }}
       </p>
@@ -206,12 +217,18 @@ watch(() => wizard.state.duty?.id, async (dutyId, _, onCleanup) => {
 
 const tenantQuota = computed(() => wizard.quota.value?.limit ?? null);
 const usersToAdd = computed(() => (wizard.state.userChanges as UserChange[]).filter(change => change.action === 'add'));
-const takenIds = computed(() => currentUsers.value.map(user => user.id));
+const takenIds = computed(() => currentUsers.value.filter(user => !wizard.canBookNextTerm(user.id)).map(user => user.id));
 
 /** A successor is shown with the person they replace. */
 const addedAlone = computed(() => usersToAdd.value.filter(change => !change.replacesUserIds?.length));
 const adding = ref(false);
 const editingDates = ref(false);
+
+const bookFromFreeDate = () => {
+  if (!wizard.seatFreeFrom.value) return;
+  wizard.setSharedDates({ startDate: wizard.seatFreeFrom.value });
+  adding.value = true;
+};
 
 const holderFilter = ref('');
 const shownHolders = computed(() => {
@@ -226,7 +243,7 @@ const selecting = ref(false);
 const selectedIds = ref<string[]>([]);
 const bulkEnd = ref(todayIso());
 const isEndable = (userId: string) => !wizard.holderFacts.value.get(userId)?.readOnly
-  && !wizard.state.userChanges.some(change => change.userId === userId || change.replacesUserIds?.includes(userId));
+  && !wizard.hasHolderChange(userId);
 const endable = computed(() => shownHolders.value.filter(user => isEndable(user.id)));
 const allSelected = computed(() => endable.value.length > 0 && endable.value.every(user => selectedIds.value.includes(user.id)));
 
