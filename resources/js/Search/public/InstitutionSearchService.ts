@@ -2,6 +2,15 @@ import type { RawFacet } from '@/Search/core/facets';
 import type { TypesenseClient } from '@/Search/core/services/SearchClientFactory';
 import type { InstitutionSearchFilters, InstitutionFacet } from '@/Types/InstitutionSearchTypes';
 
+import {
+  INSTITUTION_COLLECTION,
+  INSTITUTION_FACET_BY,
+  INSTITUTION_RELEVANCE_SORT,
+  institutionBrowseSort,
+  institutionQueryBy,
+  institutionSearchDefaults,
+} from './institutions';
+
 interface SearchParams extends Record<string, unknown> {
   facetFilters?: Record<string, string>;
   q: string;
@@ -85,7 +94,7 @@ export class InstitutionSearchService {
     private getLocale = () => 'lt',
   ) {
     this.typesenseClient = typesenseClient;
-    this.collectionName = collectionName || 'public_institutions';
+    this.collectionName = collectionName || INSTITUTION_COLLECTION;
     this.typeDescendants = typeDescendants;
   }
 
@@ -166,36 +175,18 @@ export class InstitutionSearchService {
   ): SearchParams {
     const query = filters.query.trim();
 
-    // Search in locale-appropriate fields with weights (no descriptions - they can be very long)
-    const queryByFields = locale === 'en'
-      ? 'name_en,name_lt,short_name_en,short_name_lt,alias,current_user_names'
-      : 'name_lt,name_en,short_name_lt,short_name_en,alias,current_user_names';
-
     const searchParams: SearchParams = {
+      ...institutionSearchDefaults(locale),
       q: query || '*',
-      query_by: queryByFields,
-      query_by_weights: '10,8,6,4,3,5',
-      facet_by: [
-        'tenant_shortname',
-        'type_slugs',
-        'has_contacts',
-      ].join(','),
+      facet_by: INSTITUTION_FACET_BY,
       max_facet_values: 50,
       per_page: perPage,
       page: isLoadMore ? currentPage + 1 : 1,
       // Key institutions (display_priority) lead the browse list and win ties between similarly
       // relevant hits; Typesense accepts at most three sort fields.
       sort_by: (query && query !== '*')
-        ? '_text_match(buckets: 10):desc,display_priority:desc,name_lt:asc'
-        : `display_priority:desc,has_logo:desc,${locale === 'en' ? 'name_en' : 'name_lt'}:asc`,
-      prefix: true,
-      infix: 'fallback',
-      prioritize_exact_match: true,
-      prioritize_token_position: true,
-      typo_tokens_threshold: 2,
-      min_len_1typo: 3,
-      min_len_2typo: 6,
-      drop_tokens_threshold: 5,
+        ? INSTITUTION_RELEVANCE_SORT
+        : institutionBrowseSort(locale),
     };
 
     // Build filter conditions
@@ -333,16 +324,12 @@ export class InstitutionSearchService {
     try {
       const searchRequest: SearchParams = {
         q: '*',
-        query_by: 'name_lt,name_en,short_name_lt,short_name_en,alias,current_user_names',
-        facet_by: [
-          'tenant_shortname',
-          'type_slugs',
-          'has_contacts',
-        ].join(','),
+        query_by: institutionQueryBy(),
+        facet_by: INSTITUTION_FACET_BY,
         max_facet_values: 50,
         per_page: 1,
         page: 1,
-        sort_by: 'display_priority:desc,has_logo:desc,name_lt:asc',
+        sort_by: institutionBrowseSort(),
       };
 
       const response = await this.typesenseClient.search(this.collectionName, searchRequest);

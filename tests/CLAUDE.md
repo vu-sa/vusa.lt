@@ -180,17 +180,12 @@ thought to name.
 
 | Context | Behaviour |
 |---|---|
-| Local / Sail | TIA on, against the baseline fetched from `main`. |
+| Local / Sail | TIA on, recording its own local graph. |
 | CI (pull requests and `main`) | **Full run**, `--ci --shard=N/4`. `--ci` switches `locally()` TIA off. |
 
-CI dropped TIA on pull requests: with `--coverage`, Pest skips TIA whenever the downloaded graph is
+CI dropped TIA on pull requests: with `--coverage`, Pest skips TIA whenever the graph is
 missing or its fingerprint drifted (`composer.lock`, `package-lock.json`, `vite.config.*`), which
 was most PRs, and the one run it did narrow (440 files) took 712s against ~300s for a full run.
-
-`.github/workflows/tia-baseline.yml` records the shared baseline on every push to `main` (plus
-nightly) and uploads it as the `pest-tia-baseline` artifact, so a fresh clone does not pay the
-record cost. Baseline fetching shells out to `gh`; without an authenticated `gh` (Sail, cloud
-sessions) TIA records its own graph instead.
 
 | Command | When |
 |---|---|

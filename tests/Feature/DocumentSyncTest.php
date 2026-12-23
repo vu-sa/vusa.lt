@@ -6,6 +6,7 @@ use App\Jobs\SyncStaleDocumentsJob;
 use App\Models\Document;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 
 pest()->use(RefreshDatabase::class);
@@ -153,21 +154,100 @@ describe('Document Sync Jobs', function (): void {
         Queue::assertNothingPushed();
     })->with([15, 10]);
 
-    test('rolling refresh job uses dynamic quota calculation', function (): void {
-        // Create exactly 14 documents (one per day in cycle)
+    test('rolling refresh job uses fixed ceil(total / 14) daily quota', function (): void {
         Document::factory()->count(14)->create([
-            'checked_at' => now()->subDays(15), // All critical
+            'checked_at' => now()->subDays(15),
             'sync_status' => 'success',
         ]);
 
-        $job = new SyncStaleDocumentsJob;
-        $job->handle();
+        (new SyncStaleDocumentsJob)->handle();
 
-        // With 14 documents, quota should be around 14/14 = 1 per day (with randomization ±10%)
-        // So we should get at least 1 job dispatched
-        $pushedCount = collect(Queue::pushed(SyncDocumentFromSharePointJob::class))->count();
-        expect($pushedCount)->toBeGreaterThanOrEqual(1)
-            ->toBeLessThanOrEqual(3); // With randomization, max should be reasonable
+        Queue::assertPushed(SyncDocumentFromSharePointJob::class, 1);
+    });
+
+    test('rolling refresh job dispatches exact batch size and deterministic order without starving unlinked documents', function (): void {
+        $this->freezeTime();
+        Log::spy();
+
+        $staleUnlinked = Document::factory()->create([
+            'checked_at' => now()->subDays(12),
+            'anonymous_url' => null,
+            'sync_status' => 'success',
+        ]);
+        $staleLinked = Document::factory()->create([
+            'checked_at' => now()->subDays(10),
+            'anonymous_url' => 'https://example.com/stale-linked',
+            'sync_status' => 'success',
+        ]);
+        $criticalUnlinked = Document::factory()->create([
+            'checked_at' => now()->subDays(15),
+            'anonymous_url' => null,
+            'sync_status' => 'success',
+        ]);
+        $criticalLinkedTieA = Document::factory()->create([
+            'checked_at' => now()->subDays(16),
+            'anonymous_url' => 'https://example.com/tie-a',
+            'sync_status' => 'success',
+        ]);
+        $criticalLinkedTieB = Document::factory()->create([
+            'checked_at' => now()->subDays(16),
+            'anonymous_url' => 'https://example.com/tie-b',
+            'sync_status' => 'success',
+        ]);
+        $criticalLinkedOld = Document::factory()->create([
+            'checked_at' => now()->subDays(20),
+            'anonymous_url' => 'https://example.com/old',
+            'sync_status' => 'success',
+        ]);
+        $criticalLinkedNever = Document::factory()->create([
+            'checked_at' => null,
+            'anonymous_url' => 'https://example.com/never',
+            'sync_status' => 'pending',
+        ]);
+
+        // 29 published total -> fixed daily quota ceil(29 / 14) = 3.
+        Document::factory()->count(22)->create([
+            'checked_at' => now()->subDays(2),
+            'sync_status' => 'success',
+        ]);
+
+        (new SyncStaleDocumentsJob)->handle();
+
+        $firstBatch = collect(Queue::pushed(SyncDocumentFromSharePointJob::class));
+        expect($firstBatch->pluck('document.id')->all())->toBe([
+            $criticalLinkedNever->id,
+            $criticalLinkedOld->id,
+            $criticalLinkedTieA->id,
+        ])->and($firstBatch->map(fn (SyncDocumentFromSharePointJob $job) => $job->delay->getTimestampMs())->all())->toBe([
+            now()->getTimestampMs(),
+            now()->addMilliseconds(500)->getTimestampMs(),
+            now()->addMilliseconds(1000)->getTimestampMs(),
+        ]);
+        Log::shouldHaveReceived('info')->once();
+
+        Document::query()->whereKey([$criticalLinkedNever->id, $criticalLinkedOld->id, $criticalLinkedTieA->id])
+            ->update(['checked_at' => now()]);
+        Queue::fake();
+
+        (new SyncStaleDocumentsJob)->handle();
+
+        $secondBatch = collect(Queue::pushed(SyncDocumentFromSharePointJob::class));
+        expect($secondBatch->pluck('document.id')->all())->toBe([
+            $criticalLinkedTieB->id,
+            $criticalUnlinked->id,
+            $staleLinked->id,
+        ]);
+
+        Document::query()->whereKey([$criticalLinkedTieB->id, $criticalUnlinked->id, $staleLinked->id])
+            ->update(['checked_at' => now()]);
+        Queue::fake();
+
+        (new SyncStaleDocumentsJob)->handle();
+
+        $thirdBatch = collect(Queue::pushed(SyncDocumentFromSharePointJob::class));
+        expect($thirdBatch->pluck('document.id')->all())->toBe([
+            $staleUnlinked->id,
+        ]);
     });
 
     test('rolling refresh job prioritizes active and public documents', function (): void {

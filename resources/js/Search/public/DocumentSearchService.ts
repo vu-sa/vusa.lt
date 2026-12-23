@@ -4,6 +4,15 @@ import type { TypesenseClient } from '@/Search/core/services/SearchClientFactory
 import { apiRequest } from '@/Composables/apiRequest';
 import type { DocumentSearchFilters, DocumentFacet, SearchError } from '@/Types/DocumentSearchTypes';
 
+import {
+  DOCUMENT_ACTIVE_FILTER,
+  DOCUMENT_BROWSE_SORT,
+  DOCUMENT_COLLECTION,
+  DOCUMENT_FACET_BY,
+  DOCUMENT_QUERY_FIELDS,
+  DOCUMENT_SEARCH_DEFAULTS,
+} from './documents';
+
 interface SearchParams extends Record<string, unknown> {
   pinned_hits?: string;
   filter_curated_hits?: boolean;
@@ -41,7 +50,7 @@ export class DocumentSearchService {
   private collectionName: string;
   private recommendedIds: string[] = [];
 
-  constructor(typesenseClient: SearchClient | null, collectionName: string = 'documents', private curation: DocumentSearchCuration = {}) {
+  constructor(typesenseClient: SearchClient | null, collectionName: string = DOCUMENT_COLLECTION, private curation: DocumentSearchCuration = {}) {
     this.typesenseClient = typesenseClient;
     this.collectionName = collectionName;
   }
@@ -137,28 +146,13 @@ export class DocumentSearchService {
   ): SearchParams {
     const query = filters.query.trim();
     const searchParams: SearchParams = {
+      ...DOCUMENT_SEARCH_DEFAULTS,
       q: query || '*',
-      query_by: 'title,summary,content_type,document_year,document_date_formatted',
-      query_by_weights: '10,3,2,6,4',
-      facet_by: [
-        'content_type',
-        'tenant_shortname',
-        'language',
-        'document_date',
-        'is_in_effect',
-      ].join(','),
+      facet_by: DOCUMENT_FACET_BY,
       max_facet_values: 50,
       per_page: perPage,
       page: isLoadMore ? currentPage + 1 : 1,
       sort_by: this.buildSortExpression(filters, query),
-      prefix: true,
-      infix: 'fallback',
-      prioritize_exact_match: true,
-      prioritize_token_position: true,
-      typo_tokens_threshold: 2,
-      min_len_1typo: 4,
-      min_len_2typo: 7,
-      drop_tokens_threshold: 10,
     };
 
     // Build filter conditions
@@ -185,11 +179,11 @@ export class DocumentSearchService {
       case 'date_asc':
         return 'document_date:asc,created_at:asc';
       case 'date_desc':
-        return 'document_date:desc,created_at:desc';
+        return DOCUMENT_BROWSE_SORT;
       default: {
         const types = this.curation.importantContentTypes ?? [];
         const promotion = types.length ? `_eval(content_type:=[${types.map(quoteFilterValue).join(',')}]):desc,` : '';
-        return (query && query !== '*') ? `_text_match:desc,${promotion}document_date:desc` : 'document_date:desc,created_at:desc';
+        return (query && query !== '*') ? `_text_match:desc,${promotion}document_date:desc` : DOCUMENT_BROWSE_SORT;
       }
     }
   }
@@ -216,7 +210,7 @@ export class DocumentSearchService {
   }
 
   private buildFilterConditions(filters: DocumentSearchFilters): string[] {
-    const filterConditions: string[] = ['is_active:=true'];
+    const filterConditions: string[] = [DOCUMENT_ACTIVE_FILTER];
 
     const effectStatusFilter = this.buildEffectStatusFilter(filters.effectStatuses ?? []);
     if (effectStatusFilter) {
@@ -337,21 +331,14 @@ export class DocumentSearchService {
 
     try {
       const searchRequest: SearchParams = {
+        ...DOCUMENT_QUERY_FIELDS,
         q: '*',
-        query_by: 'title,summary,content_type,document_year,document_date_formatted',
-        query_by_weights: '10,3,2,6,4',
-        facet_by: [
-          'content_type',
-          'tenant_shortname',
-          'language',
-          'document_date',
-          'is_in_effect',
-        ].join(','),
+        facet_by: DOCUMENT_FACET_BY,
         max_facet_values: 50,
         per_page: 1,
         page: 1,
-        sort_by: 'document_date:desc,created_at:desc',
-        filter_by: 'is_active:=true',
+        sort_by: DOCUMENT_BROWSE_SORT,
+        filter_by: DOCUMENT_ACTIVE_FILTER,
       };
 
       const response = await this.typesenseClient.search(this.collectionName, searchRequest);

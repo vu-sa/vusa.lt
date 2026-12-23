@@ -11,18 +11,21 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-class PickupTaskHandler extends BaseTaskHandler
+class ReservationTaskHandler extends BaseTaskHandler
 {
     /**
      * @param  Collection<int, User>  $users
      */
     public function findOrCreate(
+        ActionType $actionType,
         string $name,
         Model $model,
         Collection $users,
-        ?string $dueDate = null
+        ?string $dueDate = null,
     ): Task {
-        $existingTask = $this->findExistingTask($model);
+        $this->assertSupportedActionType($actionType);
+
+        $existingTask = $this->findExistingTask($model, $actionType);
 
         if ($existingTask) {
             return $this->incrementTotalItems($existingTask, $dueDate);
@@ -33,7 +36,7 @@ class PickupTaskHandler extends BaseTaskHandler
             taskable: $model,
             users: $users,
             dueDate: $dueDate,
-            actionType: ActionType::Pickup,
+            actionType: $actionType,
             totalItems: 1,
         );
 
@@ -47,19 +50,18 @@ class PickupTaskHandler extends BaseTaskHandler
         if ($completed) {
             $this->notifyUsersOfCompletion(
                 $task,
-                __('All items have been processed')
+                __('All items have been processed'),
             );
         }
 
         return $completed;
     }
 
-    /**
-     * @param  Model  $reservation
-     */
-    public function incrementProgressForModel($reservation, string $resourceName): bool
+    public function incrementProgressForModel(Model $reservation, ActionType $actionType, string $resourceName): bool
     {
-        $task = $this->findExistingTask($reservation);
+        $this->assertSupportedActionType($actionType);
+
+        $task = $this->findExistingTask($reservation, $actionType);
 
         if (! $task) {
             return false;
@@ -68,13 +70,15 @@ class PickupTaskHandler extends BaseTaskHandler
         return $this->incrementProgress($task, $resourceName);
     }
 
-    public function findExistingTask(Model $model): ?Task
+    public function findExistingTask(Model $model, ActionType $actionType): ?Task
     {
+        $this->assertSupportedActionType($actionType);
+
         return Task::query()
             ->with('users')
             ->where('taskable_type', $model->getMorphClass())
             ->where('taskable_id', $model->getKey())
-            ->where('action_type', ActionType::Pickup)
+            ->where('action_type', $actionType)
             ->whereNull('completed_at')
             ->first();
     }
@@ -100,5 +104,12 @@ class PickupTaskHandler extends BaseTaskHandler
 
             return $task;
         });
+    }
+
+    private function assertSupportedActionType(ActionType $actionType): void
+    {
+        if (! in_array($actionType, [ActionType::Pickup, ActionType::Return], true)) {
+            throw new \InvalidArgumentException("Unsupported reservation task action type: {$actionType->value}");
+        }
     }
 }
