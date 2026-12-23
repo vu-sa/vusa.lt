@@ -10,6 +10,7 @@ use App\Models\MailingListSource;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
+use App\Support\Dutiables\DutiablePeriods;
 use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MergeRepointer;
 use App\Support\MorphMap;
@@ -65,9 +66,11 @@ class MergeDuties
                 DutyAssignmentActor::system(fn () => Dutiable::query()->whereIn('duty_id', $sourceIds)
                     ->each(fn (Dutiable $term) => $term->update(['duty_id' => $kept->id])));
 
+                // Resolve self-seats before overlap collapse can delete or combine their sources.
+                $collapsedSeats = DutyAssignmentActor::system(fn () => self::foldSelfSeats($kept));
                 $summary = [
                     'moved_assignments' => $movedAssignments,
-                    'collapsed_assignments' => CollapseOverlappingDutiables::execute($kept),
+                    'collapsed_assignments' => $collapsedSeats + CollapseOverlappingDutiables::execute($kept),
                     'moved_types' => 0,
                     'moved_roles' => 0,
                     'moved_ex_officio' => self::mergeExOfficioLinks($kept, $sourceIds),
@@ -214,6 +217,58 @@ class MergeDuties
         DB::table('duty_tenant')->whereIn('duty_id', $sourceIds)->delete();
 
         return $moved;
+    }
+
+    private static function foldSelfSeats(Duty $kept): int
+    {
+        $seats = $kept->dutiables()
+            ->where('ended_by_institution_deactivation', false)
+            ->whereHas('viaDutiable', fn ($query) => $query->where('duty_id', $kept->id))
+            ->with(['studyPrograms', 'viaDutiable.studyPrograms'])
+            ->orderBy('id')->lockForUpdate()->get();
+        $collapsed = 0;
+        foreach ($seats as $seat) {
+            $collapsed += (int) self::foldSelfSeat($seat);
+        }
+
+        return $collapsed;
+    }
+
+    private static function foldSelfSeat(Dutiable $seat): bool
+    {
+        $source = $seat->viaDutiable;
+        $covered = $source !== null && ! $source->ended_by_institution_deactivation
+            && $source->tenant_id === $seat->tenant_id
+            && $source->dutiable_id === $seat->dutiable_id && $source->dutiable_type === $seat->dutiable_type
+            && DutiablePeriods::overlapDays($seat, $source) > 0;
+        $survivors = $covered ? collect([$source]) : collect();
+        $past = clone $seat;
+        $yesterday = today()->subDay();
+        $past->end_date = min($seat->end_date ?? $yesterday, $yesterday);
+        $history = $past->start_date->lte($past->end_date)
+            ? DutiablePeriods::remainders($past, $survivors)
+            : [];
+        $manual = ['via_dutiable_id' => null, 'assignment_origin' => 'manual'];
+
+        if (! $covered && $history !== []) {
+            $seat->update([...$history[0], ...$manual]);
+
+            return false;
+        }
+
+        foreach ($history as $period) {
+            $remainder = $seat->replicate()->unsetRelations();
+            $remainder->fill([...$period, ...$manual]);
+            CollapseOverlappingDutiables::copyDetails($remainder, $seat);
+            $survivors->push($remainder);
+        }
+        if ($covered) {
+            CollapseOverlappingDutiables::copyDetails($source, $seat);
+        }
+        CollapseOverlappingDutiables::repointComments($seat, $survivors);
+        $seat->delete();
+
+        return true;
     }
 
     private static function mergeExOfficioLinks(Duty $kept, array $sourceIds): int

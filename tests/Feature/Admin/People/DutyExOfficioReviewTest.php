@@ -288,6 +288,37 @@ test('a resync cannot make a selected duplicate deletion lose historical coverag
     $this->assertModelExists($duplicate);
 });
 
+test('requires a resync when a short linked seat would leave a gap in a legacy term', function (): void {
+    reviewSourceUpdate($this->source, ['start_date' => '2025-01-01', 'end_date' => '2025-02-28']);
+    $second = reviewFixture([
+        'duty_id' => $this->sourceDuty->id, 'dutiable_id' => $this->holder->id,
+        'start_date' => '2025-03-01', 'end_date' => '2025-03-31',
+    ]);
+    $seat = reviewCandidate([
+        'via_dutiable_id' => $second->id, 'assignment_origin' => 'ex_officio',
+        'start_date' => '2025-03-01', 'end_date' => '2025-03-05',
+    ]);
+    $candidate = reviewCandidate(['start_date' => '2025-01-01', 'end_date' => '2025-03-31']);
+    $targetRows = fn () => Dutiable::where('duty_id', $this->targetDuty->id)
+        ->orderBy('id')->get()->map->getAttributes()->all();
+    $before = $targetRows();
+    $plan = reviewPreview();
+    $link = collect($plan['items'])->firstWhere('kind', 'link');
+    $resync = collect($plan['items'])->firstWhere('kind', 'resync');
+
+    reviewApply($plan, [$link['id']])->assertUnprocessable();
+    expect($targetRows())->toBe($before)
+        ->and($link['requires'])->toBe([$resync['id']]);
+
+    reviewApply($plan, [$link['id'], $resync['id']])->assertSessionHasNoErrors();
+    expect($candidate->fresh()->via_dutiable_id)->toBe($this->source->id)
+        ->and($candidate->fresh()->start_date->toDateString())->toBe('2025-01-01')
+        ->and($candidate->fresh()->end_date->toDateString())->toBe('2025-02-28')
+        ->and($seat->fresh()->start_date->toDateString())->toBe('2025-03-01')
+        ->and($seat->fresh()->end_date->toDateString())->toBe('2025-03-31')
+        ->and($targetRows())->toHaveCount(2);
+});
+
 test('a source duty entry reviews all of its targets', function (): void {
     $other = Duty::factory()->create(['institution_id' => $this->targetDuty->institution_id]);
     $this->sourceDuty->exOfficioTargetDuties()->attach($other);
