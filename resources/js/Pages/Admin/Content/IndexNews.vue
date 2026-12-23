@@ -20,7 +20,7 @@
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
     <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('news.create')">
           <Plus aria-hidden="true" />
           {{ $t('Nauja naujiena') }}
@@ -34,7 +34,7 @@
           <CollectionStatusIcon :status="newsStatus(item)" />
         </template>
         <div class="flex items-start justify-between gap-3">
-          <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches" :title="item.title" :href="isTrash ? undefined : route('news.edit', item.id)" :sub="stripHtml(item.short)" />
+          <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches" :title="item.title" :clickable="view === 'preview'" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('news.edit', item.id)" :sub="stripHtml(item.short)" />
         </div>
         <p class="mt-0.5 text-xs text-muted-foreground">
           {{ [dateOf(item), item.tenant_shortname, languageLabel(item.lang)].filter(Boolean).join(' · ') }}
@@ -47,7 +47,7 @@
         :title-matches="item._searchTitleMatches"
         :title="item.title"
         title-lines="wrap"
-        :href="isTrash ? undefined : route('news.edit', item.id)"
+        :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('news.edit', item.id)"
       />
       <span v-else-if="column.key === 'tenant'" class="text-muted-foreground">{{ item.tenant_shortname ?? '—' }}</span>
       <span v-else-if="column.key === 'lang'" class="text-muted-foreground">{{ languageLabel(item.lang) }}</span>
@@ -184,6 +184,7 @@ const rowAbilities = useRowAbilities('news', () => (isTrash ? [] : source.items.
 
 const actions = useCollectionRecordActions<NewsRow>({
   source,
+  canEdit: item => rowAbilities.can(item.id, 'update'),
   routePrefix: 'news',
   canDuplicate: () => canCreate.value,
   canDelete: item => rowAbilities.can(item.id, 'delete'),

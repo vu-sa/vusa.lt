@@ -22,9 +22,10 @@
     </DialogTrigger>
 
     <DialogContent
-      class="top-auto bottom-0 left-0 flex h-[92dvh] w-full max-w-none translate-none flex-col gap-0 overflow-hidden p-0 md:top-1/2 md:bottom-auto md:left-1/2 md:h-[min(85vh,46rem)] md:w-[min(96vw,42rem)] md:-translate-x-1/2 md:-translate-y-1/2 sm:max-w-none"
+      :class="[dockedDialogClass, 'top-auto bottom-0 left-0 flex h-[92dvh] w-full max-w-none translate-none flex-col gap-0 overflow-hidden p-0 md:top-1/2 md:bottom-auto md:left-1/2 md:h-[min(85vh,46rem)] md:w-[min(96vw,42rem)] md:-translate-x-1/2 md:-translate-y-1/2 sm:max-w-none']"
       :show-close-button="false"
     >
+      <SheetHandle class="md:hidden" />
       <!-- Modal header -->
       <div class="border-b border-border px-4 py-4 md:px-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
@@ -237,6 +238,7 @@ import {
   DialogDescription,
   DialogTrigger,
 } from '@/Components/ui/dialog';
+import { dockedDialogClass, SheetHandle } from '@/Components/ui/sheet';
 import {
   AlertDialog,
   AlertDialogAction,

@@ -78,6 +78,9 @@ Atverk **Atsakomybės ir pareigybės** (`/mano/profile/roles`). Čia rasi:
 - datuotą pareigų pradžios ir pabaigos istoriją;
 - žymas apie iš kitos pareigybės kylančias (*ex-officio*) ar kito padalinio atstovavimo pareigas.
 
+Dabartinės pareigybės rodomos pirmos ir iš karto atvertos: matyti kiekvienos atsakomybės ir jų
+aprašymai. Būsimos ir pasibaigusios pareigybės suskleistos; rodyklė eilutės gale jas atveria.
+
 <DocScreenshot name="my-roles" alt="Atsakomybės ir pareigybės: dabartinės pareigybės su datomis ir rolėmis, žemiau – kokias darbo sritis ir skiltis gali atverti" caption="Atstovė mato savo tris pareigybes ir skiltis, kurias jos jai atveria." href="/mano/profile/roles" />
 
 Jei tavo pareigos prasidės ateityje, prieigą gali gauti jau dabar, kad spėtum pasiruošti.

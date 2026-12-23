@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\InstitutionScope;
 use App\Models\Institution;
+use App\Models\InstitutionType;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Resource;
@@ -95,3 +97,34 @@ test('news and pages record abilities follow policy delete/update permissions ra
     'news' => ['news', News::class],
     'pages' => ['pages', Page::class],
 ]);
+
+test('institution rows expose activity recording only to eligible readers', function (bool $mayRecord): void {
+    $tenant = Tenant::query()->first();
+    $institution = Institution::factory()->for($tenant)
+        ->hasAttached(InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa), [], 'types')
+        ->create();
+    $reader = makeUser($tenant);
+    $reader->givePermissionTo('institutions.read.padalinys');
+    if ($mayRecord) {
+        $reader->givePermissionTo('meetings.create.padalinys');
+    }
+
+    asUser($reader)->getJson(route('api.v1.admin.recordAbilities', [
+        'type' => 'institutions', 'ids' => [$institution->id],
+    ]))->assertOk()
+        ->assertJsonPath("data.{$institution->id}.recordMeeting", $mayRecord)
+        ->assertJsonPath("data.{$institution->id}.reportActivity", false)
+        ->assertJsonPath("data.{$institution->id}.isInternal", true);
+})->with([true, false]);
+
+test('an editor without read permission still receives their abilities', function (): void {
+    $tenant = Tenant::query()->first();
+    $news = News::factory()->for($tenant)->create();
+    $editor = makeUser($tenant);
+    $editor->givePermissionTo('news.update.padalinys');
+
+    asUser($editor)->getJson(route('api.v1.admin.recordAbilities', [
+        'type' => 'news', 'ids' => [$news->id],
+    ]))->assertOk()
+        ->assertJsonPath("data.{$news->id}", ['update' => true, 'delete' => false]);
+});

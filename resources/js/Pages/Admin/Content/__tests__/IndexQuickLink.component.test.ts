@@ -8,6 +8,9 @@ import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+vi.mock('@/Composables/useRowAbilities', () => ({
+  useRowAbilities: () => ({ can: () => false, invalidate: vi.fn() }),
+}));
 
 vi.mock('@vueuse/integrations/useSortable', () => ({
   useSortable: vi.fn(() => ({ option: vi.fn(), stop: vi.fn(), start: vi.fn() })),
@@ -125,12 +128,11 @@ describe('IndexQuickLink.vue', () => {
     });
   });
 
-  it('preserves the default edit and delete actions independently of creation ability', () => {
+  it('hides edit while row permission is unknown and keeps delete and reorder', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: { create: { quickLink: false } } } }));
     wrapper = createWrapper();
     const rowActions = wrapper.findComponent({ name: 'CollectionPage' }).props('rowActions');
     expect(rowActions(links[0])).toEqual([
-      expect.objectContaining({ key: 'edit:1', role: 'edit', label: 'Redaguoti' }),
       expect.objectContaining({ key: 'delete:1:Stipendijos', destructive: true }),
       expect.objectContaining({ key: 'reorder', label: 'Keisti tvarką', menuOnly: true }),
     ]);

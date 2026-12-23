@@ -16,7 +16,7 @@
     @row-action="(item, key) => selectRowAction(key, item)"
   >
     <template #actions>
-      <Button v-if="canCreate" variant="brand" size="lg" @click="openSheet()">
+      <Button v-if="canCreate" variant="brand" @click="openSheet()">
         <Plus aria-hidden="true" />
         {{ $t('Naujas padalinys') }}
       </Button>

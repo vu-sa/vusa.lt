@@ -4,6 +4,7 @@
     :class="cn(
       'group flex items-center gap-2.5 rounded-lg border border-border bg-card px-2.5 py-2',
       interactiveCardClass,
+      'active:bg-secondary data-loading:bg-secondary',
       props.class,
     )"
     data-slot="entity-link-card"
@@ -36,7 +37,7 @@
     </div>
 
     <slot name="trailing">
-      <ChevronRight class="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+      <ChevronRight class="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary group-data-loading:u-pending-icon" />
     </slot>
   </Link>
 </template>

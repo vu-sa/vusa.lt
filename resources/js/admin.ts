@@ -15,6 +15,9 @@ import { wantsViewTransition } from './Utils/viewTransition';
 
 initPWA();
 
+// iOS Safari applies :active to touched links only when the page listens for touches.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 // useHttp and router requests bypass apiRequest, so an expired session is caught here too.
 http.onError((error) => {
   if ('response' in error && error.response.status === 419) {

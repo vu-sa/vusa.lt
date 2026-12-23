@@ -51,6 +51,7 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { Trash2, Pencil, ArrowUpRight } from '@lucide/vue';
 
+import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
@@ -92,7 +93,8 @@ const columns: CollectionColumn[] = [
 
 const openActions = (item: AgendaItemSearchResult) => [
   { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, href: route('agendaItems.show', item.id), role: 'open' as const, primary: true },
-  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: true, href: route('agendaItems.edit', { agendaItem: item.id, action: 'edit' }) }] : []),
+  collectionCopyLinkAction(route('agendaItems.show', item.id)),
+  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('agendaItems.edit', { agendaItem: item.id, action: 'edit' }) }] : []),
   ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${item.title}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
 ];
 

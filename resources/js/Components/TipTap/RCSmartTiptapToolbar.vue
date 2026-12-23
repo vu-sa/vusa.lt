@@ -12,7 +12,8 @@
       <!-- Heading Level Selector -->
       <Select :model-value="commands.currentHeadingLevel.value" @update:model-value="commands.setHeadingLevel($event as string)">
         <SelectTrigger size="sm" class="h-8 w-28 text-xs">
-          <SelectValue />
+          <!-- Reka copies the option's text once, possibly before the translations load. -->
+          <SelectValue>{{ headingLevelLabel(commands.currentHeadingLevel.value) }}</SelectValue>
         </SelectTrigger>
         <SelectContent data-rc-smart-toolbar-layer>
           <SelectItem value="paragraph">
@@ -155,6 +156,7 @@ import { useTiptapCommands } from './composables/useTiptapCommands';
 import { toolsFor } from './toolbarProfiles';
 import TiptapImageButton from './TiptapImageButton.vue';
 import { SMART_TIPTAP_TOOLBAR_PORTAL_KEY } from './smartToolbarPortal';
+import { headingLevelLabel } from './toolbarOptions';
 
 const props = withDefaults(defineProps<{
   editor: Editor;

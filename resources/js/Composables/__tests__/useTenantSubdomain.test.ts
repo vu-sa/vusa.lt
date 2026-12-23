@@ -29,6 +29,14 @@ describe('resolveTenantSubdomain', () => {
     expect(resolveTenantSubdomain(1)).toBe('www');
   });
 
+  it('maps PKP tenants, which have no site of their own, to www', () => {
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({ tenants: [{ id: 3, alias: 'klubas', shortname: 'Klubas', type: 'pkp' }] }),
+    );
+
+    expect(resolveTenantSubdomain(3)).toBe('www');
+  });
+
   it('returns the tenant alias for non-main tenants', () => {
     vi.mocked(usePage).mockReturnValue(
       createMockPage({

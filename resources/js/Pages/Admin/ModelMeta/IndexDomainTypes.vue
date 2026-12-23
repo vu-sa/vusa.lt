@@ -27,7 +27,7 @@
         align="end"
         @dismiss="spotlight.dismiss"
       >
-        <Button as-child variant="brand" size="lg">
+        <Button as-child variant="brand">
           <Link :href="route(`${resource}.create`)" @click="spotlight.dismiss">
             <Plus aria-hidden="true" />
             {{ $t(`shell.actions.${createAction}.title`) }}
@@ -77,6 +77,7 @@ import type { CollectionColumn } from '@/Components/Collection/types';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { Button } from '@/Components/ui/button';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
@@ -123,8 +124,11 @@ const source = useLocalCollectionSource<TypeRow>({
   ],
 });
 
+const rowAbilities = useRowAbilities(resource, () => isTrash ? [] : source.items.value.map(item => item.id));
+
 const actions = useCollectionRecordActions({
   source,
+  canEdit: item => rowAbilities.can(item.id, 'update'),
   routePrefix: resource,
   openHref: id => route(`${resource}.show`, id),
   canDelete: () => props.abilities.delete,

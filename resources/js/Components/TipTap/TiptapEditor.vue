@@ -39,7 +39,8 @@
         @update:model-value="commands.setHeadingLevel($event as string)"
       >
         <SelectTrigger size="sm" class="h-8 w-28 shrink-0 border-transparent bg-transparent text-xs shadow-none hover:bg-accent" data-testid="tiptap-heading-select" :aria-label="$t('rich-content.text_style')">
-          <SelectValue />
+          <!-- Reka copies the option's text once, possibly before the translations load. -->
+          <SelectValue>{{ headingLevelLabel(commands.currentHeadingLevel.value) }}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="paragraph">

@@ -85,7 +85,7 @@ describe.each(cases)('$name row abilities', (testCase) => {
     expect(actions.some(action => action.disabled)).toBe(false);
     if (['forms', 'mailing lists', 'responsibilities'].includes(testCase.name)) {
       expect(actions[0]).toMatchObject({ role: 'open', primary: true, label: 'Atidaryti' });
-      if (allowed) expect(actions.find(action => action.role === 'edit')).toMatchObject({ menuOnly: true });
+      if (allowed) expect(actions.find(action => action.role === 'edit')?.menuOnly).toBeUndefined();
     }
   });
 });
@@ -94,4 +94,29 @@ it('keeps protected responsibilities and deletion blockers hidden', () => {
   const responsibility = cases.find(testCase => testCase.name === 'responsibilities')!;
   const actions = actionsFor(responsibility, true, { is_super_admin: true, delete_blocked: true });
   expect(actions.map(action => action.role)).toEqual(['open']);
+});
+
+it.each([
+  ['agenda items', 'agendaItems.show'],
+  ['forms', 'forms.show'],
+] as const)('copies the record link for %s without update permission', (name, routeName) => {
+  const page = cases.find(testCase => testCase.name === name)!;
+  expect(actionsFor(page, false).find(action => action.key === 'copy-link')).toMatchObject({
+    clipboard: { text: route(routeName, 'record-1') },
+  });
+});
+
+it.each(['goals', 'forms'])('shows the public page for %s when its payload includes a URL', (name) => {
+  const page = cases.find(testCase => testCase.name === name)!;
+  const publicUrl = 'https://www.vusa.lt/lt/public-record';
+  expect(actionsFor(page, false).some(action => action.key === 'public')).toBe(false);
+  expect(actionsFor(page, false, { public_url: publicUrl }).find(action => action.key === 'public'))
+    .toMatchObject({ href: publicUrl, external: true });
+});
+
+it('offers the mailing list address to copy without update permission', () => {
+  const page = cases.find(testCase => testCase.name === 'mailing lists')!;
+  expect(actionsFor(page, false, { address: 'members@vusa.lt' }).find(action => action.key === 'copy')).toMatchObject({
+    clipboard: { text: 'members@vusa.lt' },
+  });
 });

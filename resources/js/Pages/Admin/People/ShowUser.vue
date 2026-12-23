@@ -409,20 +409,20 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
   if (canEdit.value) {
-    actions.push({ key: 'edit', label: $t('Redaguoti'), icon: Edit3 });
-    actions.push({ key: 'timeline', label: $t('dutiables.timeline.open'), icon: CalendarRange });
+    actions.push({ key: 'edit', group: 'edit', label: $t('Redaguoti'), icon: Edit3 });
+    actions.push({ key: 'timeline', group: 'view', label: $t('dutiables.timeline.open'), icon: CalendarRange });
   }
 
   if (canManagePasswords.value) {
-    actions.push({ key: 'generate-password', label: $t('Generuoti naują slaptažodį'), icon: KeyRound });
+    actions.push({ key: 'generate-password', group: 'work', label: $t('Generuoti naują slaptažodį'), icon: KeyRound });
 
     if (props.user.has_password) {
-      actions.push({ key: 'delete-password', label: $t('Ištrinti slaptažodį'), icon: Trash2, destructive: true });
+      actions.push({ key: 'delete-password', group: 'change', label: $t('Ištrinti slaptažodį'), icon: Trash2, destructive: true });
     }
   }
 
   if (canDelete.value) {
-    actions.push({ key: 'delete', label: $t('Ištrinti narį'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Ištrinti narį'), icon: Trash2, destructive: true });
   }
 
   return actions;

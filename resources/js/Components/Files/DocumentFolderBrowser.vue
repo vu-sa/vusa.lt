@@ -16,20 +16,13 @@
           :is-dismissed="layoutSpotlight.isDismissed.value"
           @dismiss="layoutSpotlight.dismiss()"
         >
-          <div :class="segmentGroupClass" role="group" :aria-label="$t('Rodinys')" data-slot="document-layout-switch">
-            <button
-              v-for="option in layoutOptions"
-              :key="option.value"
-              type="button"
-              :class="segmentVariants({ active: effectiveLayout === option.value })"
-              :aria-pressed="effectiveLayout === option.value"
-              :disabled="option.value === 'folders' && status === 'removed'"
-              @click="setLayout(option.value)"
-            >
-              <component :is="option.icon" aria-hidden="true" />
-              {{ option.label }}
-            </button>
-          </div>
+          <SegmentedToggle
+            :model-value="effectiveLayout"
+            :options="layoutOptions.map(option => ({ ...option, disabled: option.value === 'folders' && status === 'removed' }))"
+            :label="$t('Rodinys')"
+            data-slot="document-layout-switch"
+            @update:model-value="setLayout"
+          />
         </SpotlightPopover>
 
         <!-- Files gone from SharePoint are listed from the whole archive, so no folder applies. -->
@@ -355,7 +348,8 @@ import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { CollectionSkeleton, ConfirmDialog, EmptyState, TopProgressBar } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { searchFieldClass, segmentGroupClass, segmentVariants } from '@/Components/ui/control';
+import { searchFieldClass } from '@/Components/ui/control';
+import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import { useApiMutation } from '@/Composables/useApi';

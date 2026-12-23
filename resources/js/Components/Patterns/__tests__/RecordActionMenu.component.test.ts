@@ -1,7 +1,8 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { Link } from '@inertiajs/vue3';
 
+import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { commonStubs } from '@/tests/stubs';
 
 import RecordActionMenu from '../RecordActionMenu.vue';
@@ -16,15 +17,38 @@ const render = (extra = {}) => mount(RecordActionMenu, {
     { key: 'public', label: 'Viešai', href: 'https://vusa.lt', external: true },
     { key: 'busy', label: 'Palauk', loading: true },
   ], ...extra },
-  global: { stubs: commonStubs },
+  global: { stubs: {
+    ...commonStubs,
+    Sheet: { template: '<div><slot /></div>' },
+    SheetTrigger: { template: '<div><slot /></div>' },
+    SheetContent: { template: '<div data-testid="sheet-content"><slot /></div>' },
+  } },
 });
 
 describe('RecordActionMenu', () => {
-  it('puts destructive actions last after a separator', () => {
-    const wrapper = render();
-    const menu = wrapper.get('[data-testid="dropdown-menu-content"]');
-    expect(menu.findAll('button').map(button => button.text())).toEqual(['Redaguoti', 'Kopijuoti', 'Viešai', 'Palauk', 'Ištrinti']);
-    expect(menu.get('hr').element.nextElementSibling?.textContent).toContain('Ištrinti');
+  it.each(['dropdown-menu-content', 'sheet-content'])('orders groups and separates only nonempty groups in %s', async (surface) => {
+    const actions: AdminRecordAction[] = [
+      { key: 'drop', label: 'Delete', role: 'delete' },
+      { key: 'detach', label: 'Detach', destructive: true },
+      { key: 'follow', label: 'Follow', group: 'personal' },
+      { key: 'report', label: 'Report' },
+      { key: 'history', label: 'History', group: 'view' },
+      { key: 'open', label: 'Open', role: 'open' },
+      { key: 'restore', label: 'Restore', group: 'work' },
+      { key: 'edit', label: 'Edit', role: 'edit' },
+      { key: 'forceDelete:1', label: 'Purge', destructive: true },
+      { key: 'delete', label: 'Delete by key', destructive: true },
+    ];
+    const wrapper = render({ actions });
+    const readOrder = () => wrapper.get(`[data-testid="${surface}"]`)
+      .findAll('[data-action], hr, [role="separator"]')
+      .map(item => item.attributes('data-action') ?? '|');
+
+    expect(readOrder()).toEqual(['open', 'edit', '|', 'report', 'restore', '|', 'history', '|', 'follow', '|', 'detach', '|', 'drop', 'forceDelete:1', 'delete']);
+
+    await wrapper.setProps({ actions: [actions[0]!, actions[7]!] });
+    expect(readOrder()).toEqual(['edit', '|', 'drop']);
+    wrapper.unmount();
   });
 
   it('renders internal links with Link and external links with a new tab', () => {
@@ -50,6 +74,27 @@ describe('RecordActionMenu', () => {
     expect(link.attributes('tabindex')).toBe('-1');
     await link.trigger('click');
     expect(wrapper.emitted('navigate')).toBeUndefined();
+  });
+
+  it('copies the supplied absolute URL and does not dispatch a row mutation', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const previous = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+
+    try {
+      const url = 'https://www.vusa.lt/mano/posediai/1';
+      const wrapper = render({ actions: [{ key: 'copy', label: 'Kopijuoti', group: 'view', clipboard: { text: url } }] });
+      await wrapper.get('[data-testid="dropdown-menu-content"] [data-action="copy"]').trigger('click');
+      await flushPromises();
+
+      expect(writeText).toHaveBeenCalledWith(url);
+      expect(wrapper.emitted('select')).toBeUndefined();
+      wrapper.unmount();
+    }
+    finally {
+      if (previous) Object.defineProperty(navigator, 'clipboard', previous);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
   });
 
   it('emits command keys and keeps loading commands disabled', async () => {

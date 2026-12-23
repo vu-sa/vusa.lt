@@ -1,9 +1,10 @@
 <template>
   <Dialog :open @update:open="$emit('update:open', $event)">
     <DialogContent
-      class="top-auto bottom-0 left-0 flex h-[92dvh] w-full max-w-none translate-none flex-col gap-0 overflow-hidden border-border p-0 md:top-1/2 md:bottom-auto md:left-1/2 md:h-[min(82vh,46rem)] md:w-[min(96vw,86rem)] md:-translate-x-1/2 md:-translate-y-1/2 sm:max-w-none"
+      :class="[dockedDialogClass, 'top-auto bottom-0 left-0 flex h-[92dvh] w-full max-w-none translate-none flex-col gap-0 overflow-hidden border-border p-0 md:top-1/2 md:bottom-auto md:left-1/2 md:h-[min(82vh,46rem)] md:w-[min(96vw,86rem)] md:-translate-x-1/2 md:-translate-y-1/2 sm:max-w-none']"
       :show-close-button="false"
     >
+      <SheetHandle class="md:hidden" />
       <DialogHeader class="flex flex-row items-center gap-3 border-b border-border px-4 py-3 text-left">
         <Button v-if="mobilePreviewOpen" class="md:hidden" variant="ghost" size="icon" :aria-label="$t('rich-content.back_to_blocks')" @click="mobilePreviewOpen = false">
           <ArrowLeft class="size-4" />
@@ -181,6 +182,7 @@ import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Input } from '@/Components/ui/input';
+import { dockedDialogClass, SheetHandle } from '@/Components/ui/sheet';
 import { useIsMobile } from '@/Composables/useIsMobile';
 
 import { getContentSample, getContentSampleVariants } from './Types/samples';

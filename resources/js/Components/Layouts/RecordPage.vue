@@ -641,17 +641,11 @@ watch(() => props.title, () => {
 });
 
 const menuActions = computed<RecordAction[]>(() => {
-  if (!props.historySubject) {
-    return props.overflowActions;
-  }
-
-  // Before the destructive entries, which conventionally close the menu.
-  const history: RecordAction = { key: '__history', label: $t('activity.title'), icon: History };
-  const firstDestructive = props.overflowActions.findIndex(action => action.destructive);
-
-  return firstDestructive === -1
-    ? [...props.overflowActions, history]
-    : [...props.overflowActions.slice(0, firstDestructive), history, ...props.overflowActions.slice(firstDestructive)];
+  const actions = props.overflowActions.filter(action =>
+    action.key !== props.primaryAction?.key || (action.key !== 'edit' && action.role !== 'edit'));
+  return props.historySubject
+    ? [...actions, { key: '__history', group: 'view', label: $t('activity.title'), icon: History }]
+    : actions;
 });
 
 const allFacts = computed<RecordFact[]>(() => (props.status

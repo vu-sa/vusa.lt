@@ -21,6 +21,111 @@
   }
 }
 
+/* A link that is still opening its page. Inertia sets `data-loading` on it; the ring waits 150 ms so
+   fast visits never flash, also under reduced motion, which zeroes other delays and stops the spin.
+   `u-pending-icon` turns an icon into the ring, `u-pending-row` and `u-pending-cell` add one. */
+@keyframes pending-ring {
+  to {
+    background: conic-gradient(transparent 25%, var(--pending-colour, currentColor));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  }
+}
+
+/* Forced colours drop background gradients, so the ring is a border there. */
+@media (forced-colors: active) {
+  @keyframes pending-ring {
+    to {
+      border: 2px dotted CanvasText;
+    }
+  }
+}
+
+/* `visibility` also takes hidden buttons out of the tab order. */
+@keyframes pending-hide {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes pending-room {
+  to {
+    padding-inline-end: 2.5rem;
+  }
+}
+
+@utility u-pending-icon {
+  border-radius: 50%;
+  animation: pending-ring 1ms both, spin 0.7s linear infinite;
+  animation-delay: 150ms !important;
+
+  & > * {
+    animation: pending-hide 1ms both;
+    animation-delay: 150ms !important;
+  }
+}
+
+@utility u-pending-row {
+  position: relative;
+
+  /* A row that is one link has text at its end, which moves aside instead of disappearing. */
+  &:is(a, button) {
+    animation: pending-room 1ms both;
+    animation-delay: 150ms !important;
+  }
+
+  & [data-slot='collection-row-actions'] {
+    animation: pending-hide 1ms both;
+    animation-delay: 150ms !important;
+  }
+
+  &::after {
+    --pending-colour: var(--brand);
+
+    content: '';
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    inset-block-start: calc(50% - 0.5rem);
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: pending-ring 1ms both, spin 0.7s linear infinite;
+    animation-delay: 150ms !important;
+  }
+}
+
+/* The last cell of a table row. It is already positioned when it holds the sticky actions. */
+@utility u-pending-cell {
+  &:not(.sticky) {
+    position: relative;
+  }
+
+  /* Scrolled columns show through the sticky cell, so it goes opaque under the ring. */
+  &.sticky {
+    background: color-mix(in oklab, var(--foreground) 9%, var(--background));
+  }
+
+  & > * {
+    animation: pending-hide 1ms both;
+    animation-delay: 150ms !important;
+  }
+
+  &::after {
+    --pending-colour: var(--brand);
+
+    content: '';
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    inset-block-start: calc(50% - 0.5rem);
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: pending-ring 1ms both, spin 0.7s linear infinite;
+    animation-delay: 150ms !important;
+  }
+}
+
 /* A thin scrollbar that stays in view: styling the pseudo-elements opts WebKit and Blink out of
    auto-hiding overlay bars. The standard properties would turn that off again, so only Firefox gets them. */
 @utility u-scrollbar-thin {

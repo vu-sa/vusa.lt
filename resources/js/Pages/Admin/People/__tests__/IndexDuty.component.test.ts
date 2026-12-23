@@ -134,7 +134,7 @@ describe('IndexDuty', () => {
     expect(keys).toEqual([['open', 'edit'], ['open']]);
     const actions = wrapper.findAllComponents({ name: 'CollectionRowActions' })[0].props('actions');
     expect(actions.find(action => action.key === 'open')).toMatchObject({ primary: true });
-    expect(actions.find(action => action.key === 'edit')).toMatchObject({ menuOnly: true });
+    expect(actions.find(action => action.key === 'edit')?.menuOnly).toBeUndefined();
     const rows = wrapper.findAll('[data-slot="collection-row-actions"]');
     expect(actions.find(action => action.key === 'edit').href).toBe(route('duties.edit', 'editable'));
     expect(rows[1].find('[data-action="edit"]').exists()).toBe(false);

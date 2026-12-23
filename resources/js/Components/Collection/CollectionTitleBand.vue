@@ -16,7 +16,7 @@
         </div>
       </div>
 
-      <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-2">
+      <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-2 [&_[data-slot=button]]:min-h-11">
         <slot name="actions" />
       </div>
     </div>

@@ -114,7 +114,7 @@
                 v-for="row in table.getRowModel().rows"
                 :key="row.id"
                 :data-state="row.getIsSelected() ? 'selected' : undefined"
-                :class="['group hover:bg-foreground/[0.05] data-[state=selected]:bg-foreground/[0.07]', rowMuted?.(row.original) && 'opacity-60']"
+                :class="[TABLE_ROW_PENDING_CLASS, 'group hover:bg-foreground/[0.05] data-[state=selected]:bg-foreground/[0.07]', rowMuted?.(row.original) && 'opacity-60']"
               >
                 <TableCell
                   v-for="cell in row.getVisibleCells()"
@@ -244,7 +244,7 @@ import type { CollectionColumn } from './types';
 import CollectionLoadMore from './CollectionLoadMore.vue';
 import CollectionRowActions from './CollectionRowActions.vue';
 import CollectionSortSelect from './CollectionSortSelect.vue';
-import { ROW_ITEM_CLASS, ROW_LIST_CLASS } from './rowList';
+import { ROW_ITEM_CLASS, ROW_LIST_CLASS, TABLE_ROW_PENDING_CLASS } from './rowList';
 
 const props = withDefaults(defineProps<{
   collection: string;

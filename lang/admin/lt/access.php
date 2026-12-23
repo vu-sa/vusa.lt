@@ -41,6 +41,8 @@ return [
         'ex_officio' => 'Ex officio',
         'represents' => 'Atstovauji: :tenant',
         'roles' => 'Atsakomybės: :roles',
+        'responsibilities' => 'Atsakomybės',
+        'toggle_responsibilities' => 'Rodyti pareigybės „:duty“ atsakomybes',
     ],
     'duty_period' => 'tavo pareigų laikotarpį',
     'own_institutions' => 'Savo institucijų, visų kadencijų',

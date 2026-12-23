@@ -44,7 +44,7 @@ tests:
   - resources/js/Pages/Admin/People/__tests__/ShowUser.component.test.ts
   - resources/js/Components/Duties/__tests__/DutyHolderCard.component.test.ts
   - resources/js/Components/Duties/__tests__/DutyLabel.component.test.ts
-  - resources/js/Components/Duties/__tests__/DutySummaryCard.component.test.ts
+  - resources/js/Components/Duties/__tests__/MyDutyTermRow.component.test.ts
   - resources/js/Components/Duties/__tests__/InflectedDutyName.component.test.ts
   - resources/js/Components/AdminForms/__tests__/DuplicateDutyWarning.component.test.ts
   - resources/js/Components/AdminForms/__tests__/DutyForm.component.test.ts

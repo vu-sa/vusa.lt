@@ -268,6 +268,8 @@ const overflowActions = computed<RecordAction[]>(() => {
   if (props.canDelete) {
     actions.push({
       key: 'delete',
+      group: 'delete',
+      role: 'delete',
       label: $t('Šalinti problemą'),
       icon: Trash2,
       destructive: true,

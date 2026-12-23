@@ -22,7 +22,7 @@
     @quick-filter="toggleQuickFilter"
   >
     <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('institutions.create')">
           <Plus aria-hidden="true" />
           {{ $t('Nauja institucija') }}
@@ -163,7 +163,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Trash2, Pencil, ArrowUpRight, Eye, EyeOff, Plus } from '@lucide/vue';
+import { Trash2, Pencil, ArrowUpRight, Eye, EyeOff, Plus, Calendar as CalendarIcon, ExternalLink } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import { getSearchTranslation, getSearchTranslations } from '@/Composables/useTranslatedTitle';
@@ -181,6 +181,8 @@ import InstitutionMembersSummary from '@/Components/Institutions/InstitutionMemb
 import InstitutionPreview from '@/Components/Institutions/InstitutionPreview.vue';
 import { Button } from '@/Components/ui/button';
 import { institutionActivityStatuses, operatingStatuses, statusFor } from '@/Constants/statusIcons';
+import { useActionWindow } from '@/Composables/useActionWindow';
+import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { useInstitutionSubscription } from '@/Composables/useInstitutionSubscription';
@@ -193,6 +195,7 @@ import {
 } from '@/Composables/useCollectionSource';
 import type { InstitutionSearchResult } from '@/Search/core/types';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { localizedRoute } from '@/Utils/LocalizedRoutes';
 
 type InstitutionRow = InstitutionSearchResult & { force_delete_blocked_reason?: string | null };
 
@@ -336,7 +339,10 @@ function canFollow(institution: InstitutionRow): boolean {
   ));
 }
 
+const actionWindow = useActionWindow();
 const rowAbilities = useRowAbilities('institutions', () => isTrash ? [] : source.items.value.map(item => item.id));
+const canRecordActivity = (institution: InstitutionRow) =>
+  rowAbilities.can(institution.id, 'recordMeeting') || rowAbilities.can(institution.id, 'reportActivity');
 
 const actions = useCollectionRecordActions({
   source,
@@ -356,14 +362,41 @@ const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTra
       : action)
   : [
       { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, href: route('institutions.show', institution.id), role: 'open' as const, primary: true },
-      ...(rowAbilities.can(institution.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: true, href: route('institutions.edit', institution.id) }] : []),
+      ...(rowAbilities.can(institution.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('institutions.edit', institution.id) }] : []),
       ...(rowAbilities.can(institution.id, 'delete') ? [{ key: `delete:${institution.id}:${nameOf(institution)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      ...(canRecordActivity(institution)
+        ? [{ key: 'activity', group: 'work' as const, label: $t('Fiksuoti veiklą'), icon: CalendarIcon }]
+        : []),
+      ...(isInactive(institution)
+        ? []
+        : [{
+            key: 'public',
+            group: 'view' as const,
+            label: $t('Atidaryti vusa.lt'),
+            icon: ExternalLink,
+            external: true,
+            href: localizedRoute('contacts.institution', {
+              institution: institution.id,
+              subdomain: resolveTenantSubdomain(institution.tenant_id),
+            }, page.props.app?.locale || 'lt'),
+          }]),
       ...(isFollowed(institution)
-        ? [{ key: 'follow', label: $t('Nebesekti'), icon: EyeOff }]
-        : canFollow(institution) ? [{ key: 'follow', label: $t('Sekti'), icon: Eye }] : []),
+        ? [{ key: 'follow', group: 'personal' as const, label: $t('Nebesekti'), icon: EyeOff }]
+        : canFollow(institution) ? [{ key: 'follow', group: 'personal' as const, label: $t('Sekti'), icon: Eye }] : []),
     ];
 
 function onRowAction(key: string, institution: InstitutionRow): void {
+  if (key === 'activity' && canRecordActivity(institution)) {
+    actionWindow.open({
+      flow: 'institution.report',
+      institution: {
+        id: institution.id,
+        name: nameOf(institution),
+        isInternal: rowAbilities.can(institution.id, 'isInternal'),
+      },
+    });
+    return;
+  }
   if (key === 'follow') {
     void toggleFollow(institution);
     return;

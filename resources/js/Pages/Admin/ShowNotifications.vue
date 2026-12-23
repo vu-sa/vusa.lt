@@ -15,7 +15,7 @@
     @quick-filter="toggleUnread"
   >
     <template #actions>
-      <Button as-child variant="outline" size="lg" voice="sentence">
+      <Button as-child variant="outline" voice="sentence">
         <Link :href="route('profile.notifications')">
           <Settings aria-hidden="true" />
           {{ $t('shell.account.notifications') }}
@@ -24,7 +24,7 @@
 
       <DropdownMenu v-if="notifications.length > 0">
         <DropdownMenuTrigger as-child>
-          <Button variant="outline" size="lg" voice="sentence">
+          <Button variant="outline" voice="sentence">
             <MoreHorizontal aria-hidden="true" />
             {{ $t('notifications.index.actions') }}
           </Button>

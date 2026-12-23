@@ -10,6 +10,7 @@
     :class="cn(
       'relative inline-flex shrink-0 items-center gap-1 text-sm leading-5 font-semibold transition-colors',
       tone === 'brand' ? 'text-brand hover:text-foreground' : 'text-muted-foreground hover:text-foreground',
+      'active:text-foreground data-loading:text-foreground data-loading:[&>svg:last-child]:u-pending-icon',
       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
       'disabled:pointer-events-none disabled:opacity-50',
       'pointer-coarse:min-h-11 pointer-coarse:min-w-11',

@@ -19,7 +19,7 @@ interface RecordActionOptions<T extends { id: string | number } = { id: string |
   canForceDelete?: (item: T) => boolean;
   onMutated?: (id: string) => void;
   deletePermanently?: boolean;
-  /** Set when the record has its own page: Atidaryti then leads and Redaguoti moves to ⋯. */
+  /** Set when the record has its own page: Atidaryti then leads. */
   openHref?: (id: string) => string;
   editHref?: (id: string) => string;
 }
@@ -43,17 +43,17 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
     if (isTrash) {
       return [
         ...(allowed(options.canRestore, item) ? [{ key: `restore:${id}`, label: $t('Atkurti'), icon: RotateCcw, primary: !allowed(options.canForceDelete, item) }] : []),
-        ...(allowed(options.canForceDelete, item) ? [{ key: `forceDelete:${id}:${name}`, label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
+        ...(allowed(options.canForceDelete, item) ? [{ key: `forceDelete:${id}:${name}`, label: $t('Ištrinti visam laikui'), icon: Trash2, role: 'delete' as const, destructive: true }] : []),
       ];
     }
 
     return [
       ...(options.openHref ? [{ key: `open:${id}`, label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: options.openHref(id) }] : []),
       ...(allowed(options.canEdit, item)
-        ? [{ key: `edit:${id}`, label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: Boolean(options.openHref), href: options.editHref?.(id) ?? route(`${options.routePrefix}.edit`, id) }]
+        ? [{ key: `edit:${id}`, label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: options.editHref?.(id) ?? route(`${options.routePrefix}.edit`, id) }]
         : []),
       ...(options.canDuplicate?.(item) ? [{ key: `duplicate:${id}`, label: $t('Dubliuoti'), icon: Copy }] : []),
-      ...(allowed(options.canDelete, item) ? [{ key: `delete:${id}:${name}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      ...(allowed(options.canDelete, item) ? [{ key: `delete:${id}:${name}`, label: $t('Ištrinti'), icon: Trash2, role: 'delete' as const, destructive: true }] : []),
     ];
   }
 

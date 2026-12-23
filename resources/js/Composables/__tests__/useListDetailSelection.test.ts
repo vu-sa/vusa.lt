@@ -112,10 +112,10 @@ describe('useListDetailSelection', () => {
   it('keeps walking from the detail\'s controls, but leaves Enter and its fields to them', () => {
     const detail = document.createElement('section');
     detail.dataset.slot = 'detail';
-    detail.innerHTML = '<a href="/x"></a><input>';
+    detail.innerHTML = '<a href="/x" data-row></a><input>';
     document.body.append(detail);
     const link = detail.querySelector('a')!;
-    const list = setup({ detailSelector: '[data-slot="detail"]' });
+    const list = setup({ detailSelector: '[data-slot="detail"]', rowSelector: '[data-row]' });
 
     expect(press('ArrowDown', link).defaultPrevented).toBe(true);
     expect(list.selected.value).toBe('b');

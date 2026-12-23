@@ -21,7 +21,7 @@
     @quick-filter="id => source.toggleFilter(id, 'true')"
   >
     <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('calendar.create')">
           <Plus aria-hidden="true" />
           {{ $t('Naujas renginys') }}
@@ -35,7 +35,7 @@
           <CollectionStatusIcon :status="item.is_draft ? contentStatuses.draft : contentStatuses.published" />
         </template>
         <div class="flex items-start justify-between gap-3">
-          <CollectionPrimaryCell :title="titleOf(item)" :href="isTrash ? undefined : route('calendar.edit', item.id)" />
+          <CollectionPrimaryCell :title="titleOf(item)" :clickable="view === 'preview'" :href="isTrash ? undefined : route('calendar.edit', item.id)" />
         </div>
         <p class="mt-0.5 text-xs text-muted-foreground">
           {{ [dateOf(item), item.tenant?.shortname].filter(Boolean).join(' · ') }}
@@ -53,7 +53,7 @@
       />
       <span v-else-if="column.key === 'date'" class="tabular-nums text-muted-foreground">{{ dateOf(item) }}</span>
       <NativeSelect
-        v-else-if="column.key === 'type' && canEdit && !isTrash"
+        v-else-if="column.key === 'type' && rowAbilities.can(item.id, 'update') && !isTrash"
         size="sm"
         class="w-full text-xs"
         :aria-label="$t('Renginio tipas')"
@@ -67,7 +67,7 @@
         :status="item.is_draft ? contentStatuses.draft : contentStatuses.published"
         :model-value="item.is_draft ? 'draft' : 'published'"
         :options="statusOptions"
-        :editable="canEdit && !isTrash"
+        :editable="rowAbilities.can(item.id, 'update') && !isTrash"
         @update:model-value="value => updateEvent(item, { is_draft: value === 'draft' })"
       />
       <ContentViewsCell v-else-if="column.key === 'views'" :state="contentViews.stateOf(item.id)" />
@@ -81,7 +81,7 @@
             :status="item.is_draft ? contentStatuses.draft : contentStatuses.published"
             :model-value="item.is_draft ? 'draft' : 'published'"
             :options="statusOptions"
-            :editable="canEdit && !isTrash"
+            :editable="rowAbilities.can(item.id, 'update') && !isTrash"
             @update:model-value="value => updateEvent(item, { is_draft: value === 'draft' })"
           />
         </template>
@@ -130,6 +130,7 @@ import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { contentStatuses } from '@/Constants/statusIcons';
 import { NativeSelect } from '@/Components/ui/native-select';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
@@ -150,7 +151,6 @@ const page = usePage();
 const isTrash = isTrashView();
 const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.calendar));
 const canForceDelete = computed(() => Boolean(page.props.auth?.can?.forceDelete?.calendar));
-const canEdit = computed(() => canCreate.value);
 
 const eyebrow = computed(() => $t('shell.workspaces.svetaine.title'));
 
@@ -212,8 +212,11 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => (isTrash
   ? []
   : [{ id: 'untyped', label: quickFilterLabel($t('Be tipo'), source.facets?.value.find(facet => facet.field === 'untyped')?.values.find(option => option.value === 'true')?.count ?? 0), active: source.filters.value.untyped === 'true' }]));
 
+const rowAbilities = useRowAbilities('calendar', () => isTrash ? [] : source.items.value.map(item => item.id));
+
 const actions = useCollectionRecordActions({
   source,
+  canEdit: item => rowAbilities.can(item.id, 'update'),
   routePrefix: 'calendar',
   canDuplicate: () => canCreate.value,
   canDelete: () => canCreate.value,

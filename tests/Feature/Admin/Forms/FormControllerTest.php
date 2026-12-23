@@ -7,6 +7,9 @@ use App\Models\FormField;
 use App\Models\Institution;
 use App\Models\Registration;
 use App\Models\Tenant;
+use App\Services\FormRegistrationVisibilityService;
+use App\Services\Forms\FormPresenter;
+use App\Support\LocalizedRouteSlugs;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -101,19 +104,31 @@ describe('authorized access', function (): void {
     });
 
     test('index rows match the FormPresenter shape', function (): void {
-        Form::factory()->for($this->tenant)->create(['name' => ['lt' => 'Anketa'], 'path' => ['lt' => 'anketa']]);
+        Form::factory()->for($this->tenant)->create(['name' => ['lt' => 'Anketa'], 'path' => ['lt' => 'anketa'], 'publish_time' => null]);
 
         asUserWithInertia($this->admin)
             ->get(route('forms.index'))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('forms.data.0.name', ['lt' => 'Anketa', 'en' => ''])
                 ->where('forms.data.0.path', ['lt' => 'anketa', 'en' => ''])
+                ->where('forms.data.0.public_url', LocalizedRouteSlugs::route('registrationPage', ['registrationForm' => 'anketa'], 'lt'))
                 ->where('forms.data.0.force_delete_blocked_reason', null)
                 ->where('forms.data.0.tenant.id', $this->tenant->id)
                 ->whereType('forms.data.0.registrations_count', 'integer')
                 ->whereType('forms.data.0.created_at', 'string')
                 ->whereType('forms.data.0.can.update', 'boolean')
             );
+    });
+
+    test('index rows link only to public pages that open', function (): void {
+        app()->setLocale('en');
+        $open = Form::factory()->for($this->tenant)->create(['path' => ['lt' => 'anketa'], 'publish_time' => null]);
+        $scheduled = Form::factory()->for($this->tenant)->create(['path' => ['lt' => 'busima'], 'publish_time' => now()->addDay()]);
+
+        $urls = collect(FormPresenter::tableRows(Form::query()->whereKey([$open->id, $scheduled->id])->withCount('registrations')->with('tenant')->get(), $this->admin, app(FormRegistrationVisibilityService::class)))->pluck('public_url', 'id');
+
+        expect($urls[$open->id])->toBe(LocalizedRouteSlugs::route('registrationPage', ['registrationForm' => 'anketa'], 'lt'))
+            ->and($urls[$scheduled->id])->toBeNull();
     });
 
     test('index shows forms from all tenants for super admin', function (): void {
@@ -174,6 +189,18 @@ describe('authorized access', function (): void {
                 ->where('form.id', $form->id)
             );
     });
+
+    test('the record exposes the delete policy decision', function (bool $mayDelete): void {
+        $form = Form::factory()->for($this->tenant)->create();
+        $this->user->givePermissionTo('forms.read.padalinys');
+        if ($mayDelete) {
+            $this->user->givePermissionTo('forms.delete.padalinys');
+        }
+
+        asUserWithInertia($this->user)->get(route('forms.show', $form))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('can.delete', $mayDelete));
+    })->with([true, false]);
 
     test('can view form from different tenant as super admin', function (): void {
         $otherTenant = Tenant::query()->where('id', '!=', $this->tenant->id)->first();

@@ -52,6 +52,12 @@ describe('TiptapEditor field toolbar', () => {
     expect(wrapper.findComponent(TiptapMoreMenu).props('tools')).toMatchObject({ tag: true, headingStyle: true });
   });
 
+  it('names the text style itself, since Reka would keep a label read before the translations loaded', async () => {
+    const wrapper = await mountEditor({ preset: 'full' });
+
+    expect(wrapper.findComponent({ name: 'SelectValue' }).vm.$slots.default).toBeDefined();
+  });
+
   it('trims a record description to text tools while keeping the full schema', async () => {
     const wrapper = await mountEditor({ tools: 'description', html: true, modelValue: '<table><tr><td>Lentelė</td></tr></table>' });
 

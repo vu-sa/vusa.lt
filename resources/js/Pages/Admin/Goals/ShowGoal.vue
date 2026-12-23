@@ -240,9 +240,9 @@ const primaryAction = computed<RecordAction | undefined>(() => (props.can.update
   : undefined));
 
 const overflowActions = computed<RecordAction[]>(() => [
-  ...(props.can.update ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, href: route('goals.edit', props.goal.id) }] : []),
-  ...(props.goal.public_url ? [{ key: 'public', label: $t('goals.public_link'), icon: ExternalLink, href: props.goal.public_url, external: true }] : []),
-  ...(props.can.delete ? [{ key: 'delete', label: $t('goals.delete'), icon: Trash2, destructive: true }] : []),
+  ...(props.can.update ? [{ key: 'edit', group: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('goals.edit', props.goal.id) }] : []),
+  ...(props.goal.public_url ? [{ key: 'public', group: 'view' as const, label: $t('goals.public_link'), icon: ExternalLink, href: props.goal.public_url, external: true }] : []),
+  ...(props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('goals.delete'), icon: Trash2, destructive: true }] : []),
 ]);
 
 function handleAction(key: string): void {

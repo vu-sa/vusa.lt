@@ -16,7 +16,7 @@
     @row-action="(_item, key) => collectionActions.select(key)"
   >
     <template #actions>
-      <Button v-if="canCreate" as-child variant="brand" size="lg">
+      <Button v-if="canCreate" as-child variant="brand">
         <Link :href="route('responsibilities.create')">
           <Plus aria-hidden="true" />
           {{ $t('responsibilities.index.create') }}
@@ -123,7 +123,7 @@ const columns = computed<CollectionColumn[]>(() => [
 ]);
 const rowActions = (item: ResponsibilityRow): AdminRecordAction[] => [
   { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('responsibilities.show', item.id) },
-  ...(rowAbilities.can(item.id, 'update') && !item.is_super_admin ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: true, href: route('responsibilities.edit', item.id) }] : []),
+  ...(rowAbilities.can(item.id, 'update') && !item.is_super_admin ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('responsibilities.edit', item.id) }] : []),
   ...(rowAbilities.can(item.id, 'delete') && !item.delete_blocked ? [{ key: `delete:${item.id}:${item.title}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
 ];
 

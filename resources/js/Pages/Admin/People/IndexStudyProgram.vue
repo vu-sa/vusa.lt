@@ -20,17 +20,17 @@
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
     <template #actions>
-      <Button v-if="canImport && !isTrash && !mergeMode" as-child variant="outline" size="lg">
+      <Button v-if="canImport && !isTrash && !mergeMode" as-child variant="outline">
         <Link :href="route('studyPrograms.import.show')">
           <RefreshCw aria-hidden="true" />
           {{ $t('Atnaujinti sąrašą') }}
         </Link>
       </Button>
-      <Button v-if="canMerge && !isTrash" variant="outline" size="lg" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
+      <Button v-if="canMerge && !isTrash" variant="outline" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
         <Merge aria-hidden="true" />
         {{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti programas') }}
       </Button>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('studyPrograms.create')">
           <Plus aria-hidden="true" />
           {{ $t('Nauja studijų programa') }}
@@ -41,7 +41,7 @@
     <template #row="{ item, actions: recordActions }">
       <CollectionRow :actions="recordActions" :spotlight="item === source.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key, item.force_delete_blocked_reason)">
         <div class="min-w-0 flex-1">
-          <CollectionPrimaryCell :title="item.name" :href="isTrash ? undefined : route('studyPrograms.edit', item.id)" />
+          <CollectionPrimaryCell :title="item.name" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studyPrograms.edit', item.id)" />
           <p class="mt-2 text-xs text-muted-foreground">
             {{ [item.tenant?.shortname, degreeLabel(item.degree), item.languages?.length ? studyLanguagesLabel(item.languages) : null, item.state_code, item.retired_at ? $t('nebesiūloma') : null].filter(Boolean).join(' · ') }}
           </p>
@@ -50,7 +50,7 @@
     </template>
 
     <template #cell="{ item, column }">
-      <CollectionPrimaryCell v-if="column.key === 'name'" :title="item.name" :href="isTrash ? undefined : route('studyPrograms.edit', item.id)" />
+      <CollectionPrimaryCell v-if="column.key === 'name'" :title="item.name" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studyPrograms.edit', item.id)" />
       <span v-else-if="column.key === 'state_code'" class="text-muted-foreground tabular-nums">{{ item.state_code ?? '—' }}</span>
       <span v-else-if="column.key === 'degree'" class="text-muted-foreground">{{ degreeLabel(item.degree) }}</span>
       <span v-else-if="column.key === 'languages'" class="text-muted-foreground">{{ item.languages?.length ? studyLanguagesLabel(item.languages) : '—' }}</span>
@@ -95,6 +95,7 @@ import MergeRecordsDialog, { type MergeRecord } from '@/Components/Merge/MergeRe
 import { Button } from '@/Components/ui/button';
 import { choiceToLanguages, languagesToChoice, studyLanguagesLabel } from '@/Utils/studyLanguages';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
 
@@ -157,8 +158,11 @@ const source = useLocalCollectionSource<StudyProgramRow>({
   ],
 });
 
+const rowAbilities = useRowAbilities('studyPrograms', () => isTrash ? [] : source.items.value.map(item => item.id));
+
 const actions = useCollectionRecordActions({
   source,
+  canEdit: item => rowAbilities.can(item.id, 'update'),
   routePrefix: 'studyPrograms',
   canDelete: () => canCreate.value,
   canRestore: () => canCreate.value,

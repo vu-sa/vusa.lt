@@ -443,3 +443,13 @@ test('goal rows serialize update and delete decisions for editors and read-only 
         ->where('goals.0.can_update', false)
         ->where('goals.0.can_delete', false));
 });
+
+test('goal rows only expose public links for published goals', function (): void {
+    $this->goal->update(['is_public' => false]);
+    asUserWithInertia($this->editor)->get(route('goals.index'))->assertInertia(fn (Assert $page) => $page
+        ->where('goals.0.public_url', null));
+
+    $this->goal->update(['is_public' => true]);
+    asUserWithInertia($this->editor)->get(route('goals.index'))->assertInertia(fn (Assert $page) => $page
+        ->where('goals.0.public_url', fn (string $url) => str_contains($url, '/lt/tikslai/'.$this->goal->id)));
+});

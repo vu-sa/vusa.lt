@@ -20,13 +20,17 @@ class ProblemCategoryController extends AdminController
     {
         return Inertia::render('Admin/Problems/IndexProblemCategory', [
             'problemCategories' => ProblemCategory::query()
-                // Trashed problems count too: restoring one would bring its categories back.
-                ->withCount(['problems' => fn ($query) => $query->withTrashed()])
+                // Trashed problems count too for the delete guard; the visible count excludes them for display and links.
+                ->withCount([
+                    'problems' => fn ($query) => $query->withTrashed(),
+                    'problems as visible_problems_count',
+                ])
                 ->orderBy('slug')
                 ->get()
                 ->map(fn (ProblemCategory $category): array => [
                     ...$category->toFullArray(),
-                    'problems_count' => $category->problems_count,
+                    'problems_count' => (int) $category->problems_count,
+                    'visible_problems_count' => (int) $category->getAttribute('visible_problems_count'),
                 ])
                 ->values(),
             'abilities' => [

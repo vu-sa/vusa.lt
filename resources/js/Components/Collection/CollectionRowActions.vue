@@ -27,7 +27,7 @@
         ]"
         @click="event => activate(action, event)"
       >
-        <component :is="action.icon" v-if="action.icon" :class="[action === labelledAction ? 'size-3' : 'size-4', 'shrink-0', action.loading && 'animate-spin']" aria-hidden="true" />
+        <component :is="action.icon ?? Pencil" v-if="action.icon || action.role === 'edit'" :class="[action === labelledAction ? 'size-3' : 'size-4', 'shrink-0', action.loading && 'animate-spin']" aria-hidden="true" />
         <span v-if="action === labelledAction" class="min-w-0 truncate">{{ fullLabels || stacked ? action.label : (action.shortLabel ?? action.label) }}</span>
       </component>
     </template>
@@ -37,6 +37,7 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { Pencil } from '@lucide/vue';
 import { computed } from 'vue';
 
 import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
@@ -52,30 +53,32 @@ const props = defineProps<{
   fullLabels?: boolean;
   spotlight?: boolean;
   layout?: 'preview';
-  /** For `CollectionRow`: the title opens the record, so only a primary open action stays, and only on a wide row. */
+  /** For `CollectionRow`: its title covers secondary open links on wide rows. */
   stacked?: boolean;
-  /** Moves the primary action to the top of the menu, for a row too narrow to show it. */
+  /** Folds all actions into the menu, with Edit first when available. */
   foldPrimary?: boolean;
 }>();
-const availableActions = computed(() => (props.stacked
-  ? props.actions.filter(action => action.role !== 'open' || (action.primary && !props.foldPrimary))
-  : props.actions));
 const labelledAction = computed(() =>
-  availableActions.value.find(action => action.primary)
-  ?? availableActions.value.find(action => action.role === 'edit' && !action.menuOnly)
-  ?? (props.stacked ? undefined : availableActions.value.find(action => action.role === 'open')));
+  props.actions.find(action => action.primary)
+  ?? props.actions.find(action => action.role === 'edit' && !action.menuOnly)
+  ?? (props.stacked ? undefined : props.actions.find(action => action.role === 'open' && !action.menuOnly)));
 const visibleActions = computed(() => {
-  if (props.stacked || props.layout === 'preview') {
-    return labelledAction.value && !props.foldPrimary ? [labelledAction.value] : [];
+  if (props.foldPrimary) return [];
+
+  const edit = props.layout === 'preview'
+    ? undefined
+    : props.actions.find(action =>
+        action.role === 'edit' && !action.menuOnly && action !== labelledAction.value);
+  return [labelledAction.value, edit].filter((action): action is CollectionRowAction => Boolean(action));
+});
+const overflowActions = computed(() => {
+  const actions = props.actions.filter(action => !visibleActions.value.includes(action));
+  if (props.foldPrimary) {
+    return [...actions.filter(action => action.role === 'edit'), ...actions.filter(action => action.role !== 'edit')];
   }
 
-  const icons = ['open', 'edit'].flatMap(role =>
-    props.actions.filter(action => action !== labelledAction.value && action.role === role && !action.menuOnly));
-
-  return [labelledAction.value, ...icons]
-    .filter((action): action is CollectionRowAction => Boolean(action));
+  return props.stacked ? actions.filter(action => action.role !== 'open' || action.menuOnly) : actions;
 });
-const overflowActions = computed(() => availableActions.value.filter(action => !visibleActions.value.includes(action)));
 
 function activate(action: AdminRecordAction, event: MouseEvent): void {
   if (action.disabled || action.loading) {

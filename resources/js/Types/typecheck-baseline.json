@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1870,
+  "total": 1862,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -258,7 +258,6 @@
     "resources/js/Components/Collection/__tests__/CollectionPrimaryCell.component.test.ts | TS2532 | Object is possibly 'undefined'.": 3,
     "resources/js/Components/Collection/__tests__/CollectionResults.component.test.ts | TS2532 | Object is possibly 'undefined'.": 3,
     "resources/js/Components/Collection/__tests__/CollectionRowActions.component.test.ts | TS2322 | Type 'AdminRecordAction | undefined' is not assignable to type 'AdminRecordAction'.": 2,
-    "resources/js/Components/Collection/__tests__/CollectionRowActions.component.test.ts | TS2322 | Type '{ key?: string | undefined; label?: string | undefined; shortLabel?: string; icon?: Component; href?: string; external?: boolean; plain?: boolean; role?: \"open\" | \"edit\"; ... 4 more ...; loading?: boolean; }' is not assignable to type 'AdminRecordAction'.": 1,
     "resources/js/Components/Collection/__tests__/CollectionRowActions.component.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Components/Collection/__tests__/useCollectionRecordActions.test.ts | TS18048 | 'options' is possibly 'undefined'.": 1,
     "resources/js/Components/Collection/__tests__/useCollectionRecordActions.test.ts | TS2532 | Object is possibly 'undefined'.": 3,
@@ -880,7 +879,6 @@
     "resources/js/Pages/Admin/Representation/__tests__/IndexMeeting.component.test.ts | TS2532 | Object is possibly 'undefined'.": 2,
     "resources/js/Pages/Admin/Representation/__tests__/IndexMeeting.component.test.ts | TS2554 | Expected 1-2 arguments, but got 0.": 1,
     "resources/js/Pages/Admin/Representation/__tests__/IndexMeeting.component.test.ts | TS2722 | Cannot invoke an object which is possibly 'undefined'.": 1,
-    "resources/js/Pages/Admin/Representation/__tests__/IndexMeeting.component.test.ts | TS7006 | Parameter 'action' implicitly has an 'any' type.": 2,
     "resources/js/Pages/Admin/Representation/__tests__/ShowAgendaItem.component.test.ts | TS2322 | Type '{ id: string; meeting_id: string; title: { lt: string; en: string; }; order: number; brought_by_students: boolean; type: string; student_position: { lt: string; en: string; }; description: { lt: string; en: string; }; start_time: null; end_time: null; votes: { ...; }[]; meeting: { ...; }; }' is not assignable to type 'EditableAgendaItem'.": 1,
     "resources/js/Pages/Admin/Representation/__tests__/ShowAgendaItem.component.test.ts | TS2322 | Type '{ id: string; title: string; order: number; brought_by_students: boolean; start_time: null; end_time: null; missing: unknown; }' is not assignable to type 'SiblingAgendaItem'.": 3,
     "resources/js/Pages/Admin/Representation/__tests__/ShowMeeting.component.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
@@ -907,7 +905,6 @@
     "resources/js/Pages/Admin/Tasks/__tests__/IndexTask.component.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Pages/Admin/Tasks/__tests__/IndexTask.component.test.ts | TS7006 | Parameter 'action' implicitly has an 'any' type.": 6,
     "resources/js/Pages/Admin/__tests__/AccessDenied.component.test.ts | TS2322 | Type 'string' is not assignable to type 'null | undefined'.": 4,
-    "resources/js/Pages/Admin/__tests__/ShowMyRoles.component.test.ts | TS2532 | Object is possibly 'undefined'.": 5,
     "resources/js/Pages/Admin/__tests__/ShowNotificationSettings.component.test.ts | TS2322 | Type 'string' is not assignable to type 'null'.": 1,
     "resources/js/Pages/Admin/__tests__/ShowNotificationSettings.component.test.ts | TS2322 | Type '{ notificationTypes: { value: string; section: string; sectionColor: string; sectionModelEnumKey: string; lockedEmail: null; email: string; push: boolean; }[]; notificationPreferences: { digest_frequency_hours: number; digest_send_hour: number; emails: never[]; muted_until: null; reminder_settings: { ...; }; }; avai...' is not assignable to type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & { readonly notificationTypes: NotificationTypeOption[]; readonly notificationPreferences: { ...; }; readonly availableEmails: EmailOption[]; readonly defaultEmail: string; } & AllowedComponentProps & ComponentCustomProps'.": 1,
     "resources/js/Pages/Admin/__tests__/ShowProfile.component.test.ts | TS2532 | Object is possibly 'undefined'.": 2,

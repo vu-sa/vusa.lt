@@ -7,7 +7,7 @@
           prefetch
           :class="[
             'group flex w-full items-start gap-3 p-4 text-left sm:p-5',
-            'transition-colors hover:bg-foreground/[0.05]',
+            'transition-colors hover:bg-foreground/[0.05] active:bg-foreground/[0.09] data-loading:bg-foreground/[0.09]',
             'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
           ]"
           :data-tile="item.key"
@@ -25,6 +25,7 @@
             :class="[
               'mt-0.5 size-4 shrink-0 -translate-x-1 text-muted-foreground opacity-0 transition-all',
               'group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100',
+              'group-data-loading:translate-x-0 group-data-loading:opacity-100 group-data-loading:u-pending-icon',
             ]"
             aria-hidden="true"
           />

@@ -71,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { Pencil, ArrowUpRight, Mail as MailingListIcon, RefreshCw } from '@lucide/vue';
+import { Pencil, ArrowUpRight, Copy, Mail as MailingListIcon, RefreshCw } from '@lucide/vue';
 import { Link, router } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed, ref, toRef } from 'vue';
@@ -160,7 +160,21 @@ function importFromMailman(): void {
 }
 const rowActions = (item: MailingListRow): AdminRecordAction[] => [
   { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('mailingLists.show', item.id) },
-  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: true, href: route('mailingLists.show', { mailingList: item.id, action: 'edit' }) }] : []),
+  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('mailingLists.show', { mailingList: item.id, action: 'edit' }) }] : []),
+  ...(item.address
+    ? [{
+        key: 'copy',
+        group: 'view' as const,
+        label: $t('mailing_lists.actions.copy_address'),
+        icon: Copy,
+        menuOnly: true,
+        clipboard: {
+          text: item.address,
+          success: $t('mailing_lists.actions.address_copied'),
+          error: $t('mailing_lists.actions.copy_failed'),
+        },
+      }]
+    : []),
 ];
 
 const rowAbilities = useRowAbilities('mailingLists', () => source.items.value.map(item => item.id));

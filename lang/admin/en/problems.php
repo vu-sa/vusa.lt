@@ -7,6 +7,10 @@ return [
     ],
     'categories' => [
         'in_use' => '{1} The category is used by :count problem and cannot be deleted.|[2,*] The category is used by :count problems and cannot be deleted.',
+        'preview_empty' => 'No problems are assigned to this category yet.',
+        'preview_trashed' => 'Only deleted problems use this category. It cannot be deleted until they are permanently removed.',
+        'preview_error' => 'Could not load problems for this category.',
+        'preview_show_all' => 'Show all (:count)',
     ],
     'linked' => 'Problem linked.',
     'unlinked' => 'Problem unlinked.',

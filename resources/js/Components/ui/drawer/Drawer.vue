@@ -14,6 +14,8 @@ import { DrawerRoot } from 'vaul-vue';
 
 const props = withDefaults(defineProps<DrawerRootProps>(), {
   shouldScaleBackground: true,
+  // `SheetHandle` does the dragging, so scrolling the content never closes the drawer.
+  handleOnly: true,
 });
 
 const emits = defineEmits<DrawerRootEmits>();
