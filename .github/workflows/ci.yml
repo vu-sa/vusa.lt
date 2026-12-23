@@ -20,6 +20,7 @@ jobs:
     outputs:
       php: ${{ steps.filter.outputs.php }}
       js: ${{ steps.filter.outputs.js }}
+      css: ${{ steps.filter.outputs.css }}
       types: ${{ steps.filter.outputs.types }}
       guidance: ${{ steps.filter.outputs.guidance }}
     steps:
@@ -51,6 +52,9 @@ jobs:
             - 'scripts/*.mjs'
             - 'scripts/__tests__/*.test.mjs'
             - '.github/workflows/ci.yml'
+          css:
+            - 'resources/css/**'
+            - '.storybook/**/*.css'
           types:
             - 'app/Models/**'
             - 'app/Enums/**'
@@ -371,12 +375,8 @@ jobs:
   # it renders. See .storybook/CLAUDE.md.
   storybook-tests:
     needs: changes
-    if: ${{ needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}
+    if: ${{ needs.changes.outputs.js == 'true' || needs.changes.outputs.css == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    # Non-blocking while the public design system is being built out, matching how browser-tests
-    # was introduced. Drop `continue-on-error` once the Public/Base primitives have stories and
-    # 2-3 consecutive runs are green.
-    continue-on-error: true
     name: Storybook Tests
     steps:
     - uses: actions/checkout@v7
@@ -763,8 +763,8 @@ jobs:
             exit 1
           fi
 
-          # Check if any required job failed (js-quality and storybook-tests are non-blocking)
-          if [[ "$GUIDANCE_RESULT" == "failure" ]] || [[ "$STATIC_ANALYSIS_RESULT" == "failure" ]] || [[ "$PHP_TESTS_RESULT" == "failure" ]] || [[ "$JS_TESTS_RESULT" == "failure" ]] || [[ "$BROWSER_TESTS_RESULT" == "failure" ]]; then
+          # Check if any required job failed (js-quality is non-blocking)
+          if [[ "$GUIDANCE_RESULT" == "failure" ]] || [[ "$STATIC_ANALYSIS_RESULT" == "failure" ]] || [[ "$PHP_TESTS_RESULT" == "failure" ]] || [[ "$JS_TESTS_RESULT" == "failure" ]] || [[ "$BROWSER_TESTS_RESULT" == "failure" ]] || [[ "$STORYBOOK_TESTS_RESULT" == "failure" ]]; then
             echo "❌ Some checks failed"
             exit 1
           fi
@@ -772,10 +772,6 @@ jobs:
           # Report non-blocking job status (informational only)
           if [[ "$JS_QUALITY_RESULT" == "failure" ]]; then
             echo "⚠️ ESLint check has issues (non-blocking)"
-          fi
-
-          if [[ "$STORYBOOK_TESTS_RESULT" == "failure" ]]; then
-            echo "⚠️ Storybook tests have issues (non-blocking)"
           fi
 
           # All required jobs either succeeded or were skipped

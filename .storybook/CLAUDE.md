@@ -108,4 +108,4 @@ Mocks live in `resources/js/mocks/` — **not** in `.storybook/mocks/`: <!-- ref
 ./vendor/bin/sail npm run test:storybook -- --run  # Chromium browser + a11y tests
 ```
 
-CI's `storybook-tests` job runs the last command and is non-blocking (`continue-on-error`). `js-tests` excludes the storybook project, so run it locally after changing stories. CI does not run `storybook:build`.
+CI's `storybook-tests` job runs the last command and must pass. `js-tests` excludes the storybook project, so run it locally after changing stories. CI does not run `storybook:build`.
