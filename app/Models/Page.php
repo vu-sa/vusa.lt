@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
@@ -194,9 +195,12 @@ class Page extends Model implements ImageMediaOwner, Sitemapable
             }
         }
 
-        Cache::tags(array_unique($tags))->flush();
-        Cache::tags([ContentPartResolver::CACHE_TAG])->flush();
-        SiteSettings::forgetCachedPrivacyPageUrls();
+        // After commit, so a request during the save cannot refill the cache with the old page.
+        DB::afterCommit(function () use ($tags): void {
+            Cache::tags(array_unique($tags))->flush();
+            Cache::tags([ContentPartResolver::CACHE_TAG])->flush();
+            SiteSettings::forgetCachedPrivacyPageUrls();
+        });
     }
 
     /**
