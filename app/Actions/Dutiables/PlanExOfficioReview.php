@@ -360,7 +360,7 @@ class PlanExOfficioReview
         array $sourceIds,
     ): array {
         $tenant = ResolveExOfficioTenantId::execute($source, $target);
-        $orphan = self::isOrphan($kind, $row, $source);
+        $orphan = self::isOrphan($kind, $row, $source, $remainders);
         $accessChange = self::changesAccess($kind, $row, $source);
         $quotaChange = $row !== null
             ? $row->tenant_id !== $tenant
@@ -385,10 +385,13 @@ class PlanExOfficioReview
         ];
     }
 
-    private static function isOrphan(string $kind, ?Dutiable $row, Dutiable $source): bool
+    /** @param list<Period> $remainders */
+    private static function isOrphan(string $kind, ?Dutiable $row, Dutiable $source, array $remainders): bool
     {
         return $kind === 'link' && $row !== null && DutiablePeriods::current($row)
-            && $source->end_date !== null && $source->end_date->lt(today());
+            && $source->end_date !== null && $source->end_date->lt(today())
+            && collect($remainders)->contains(fn (array $period): bool => $period['end_date'] === null
+                || $period['end_date'] >= today()->toDateString());
     }
 
     private static function changesAccess(string $kind, ?Dutiable $row, Dutiable $source): bool

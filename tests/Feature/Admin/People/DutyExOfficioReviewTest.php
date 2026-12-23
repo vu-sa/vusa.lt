@@ -327,6 +327,30 @@ test('a source duty entry reviews all of its targets', function (): void {
         ->toBe(collect([$this->targetDuty->id, $other->id])->sort()->values()->all());
 });
 
+test('a link preserves past gaps and offers to end only a remainder that still grants access', function (bool $hasCurrentRemainder): void {
+    reviewSourceUpdate($this->source, ['start_date' => '2026-01-01', 'end_date' => '2026-06-30']);
+    reviewFixture([
+        'duty_id' => $this->sourceDuty->id, 'dutiable_id' => $this->holder->id,
+        'start_date' => '2026-07-10', 'end_date' => $hasCurrentRemainder ? '2026-09-30' : null,
+    ]);
+    $candidate = reviewCandidate(['start_date' => '2026-01-01', 'end_date' => '2026-10-30']);
+    $plan = reviewPreview();
+    $link = collect($plan['items'])->firstWhere('kind', 'link');
+
+    expect($link['orphan'])->toBe($hasCurrentRemainder);
+    $choices = $hasCurrentRemainder ? [$link['id'] => 'end'] : [];
+    reviewApply($plan, extra: ['remainder_choices' => $choices])->assertSessionHasNoErrors();
+
+    $pastGap = $this->holder->dutiables()->where('duty_id', $this->targetDuty->id)
+        ->where('assignment_origin', 'manual')->sole();
+    expect($pastGap->start_date->toDateString())->toBe('2026-07-01')
+        ->and($pastGap->end_date->toDateString())->toBe('2026-07-09')
+        ->and($candidate->fresh()->via_dutiable_id)->toBe($this->source->id);
+})->with([
+    'with a current remainder' => true,
+    'with only a past remainder' => false,
+]);
+
 test('source and target institutions must remain active between preview and apply', function (): void {
     $row = reviewCandidate();
     $plan = reviewPreview();

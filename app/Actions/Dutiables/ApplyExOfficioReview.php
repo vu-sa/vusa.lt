@@ -205,7 +205,8 @@ class ApplyExOfficioReview
         }
         foreach ($item['remainders'] as $period) {
             if ($item['orphan'] && $choice === 'end'
-                && $period['start_date'] > $source->end_date->toDateString()) {
+                && $period['start_date'] > $source->end_date->toDateString()
+                && ($period['end_date'] === null || $period['end_date'] >= today()->toDateString())) {
                 continue;
             }
             $remainder = new Dutiable([...$details, ...$period, 'assignment_origin' => 'manual']);

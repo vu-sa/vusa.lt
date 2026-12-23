@@ -394,6 +394,61 @@ describe('merging what the duty owns', function (): void {
         expect(Dutiable::where('duty_id', $this->target->id)->where('dutiable_id', $person->id)->pluck('via_dutiable_id')->all())
             ->toEqualCanonicalizing([null, $sourceSeat->id]);
     });
+
+    test('moves the folded photo to the source and clears the caches on both historical remainders', function (): void {
+        $person = User::factory()->create();
+        $term = Dutiable::factory()->forDuty($this->target)->forUser($person)->create([
+            'start_date' => '2024-02-01', 'end_date' => '2024-02-29',
+            'additional_photo' => null, 'additional_photo_focal_point' => null,
+        ]);
+        $this->target->exOfficioTargetDuties()->attach($this->source);
+        $seat = Dutiable::factory()->forDuty($this->source)->forUser($person)->create([
+            'via_dutiable_id' => $term->id, 'start_date' => '2024-01-01', 'end_date' => '2024-03-31',
+            'additional_photo' => '/uploads/seat.png', 'additional_photo_focal_point' => '40% 60%',
+        ]);
+        $photo = $seat->media()->create([
+            'collection_name' => 'photo', 'name' => 'Seat photo', 'file_name' => 'seat.png', 'mime_type' => 'image/png',
+            'disk' => 'spatieMediaLibrary', 'conversions_disk' => 'spatieMediaLibrary', 'size' => 8,
+            'manipulations' => [], 'custom_properties' => ['focal_point' => '40% 60%'],
+            'generated_conversions' => [], 'responsive_images' => [],
+        ]);
+
+        asUser($this->admin)->post(route('duties.mergeDuties'), [
+            'target_duty_id' => $this->target->id, 'source_duty_ids' => [$this->source->id],
+        ])->assertSessionHasNoErrors();
+
+        $history = $person->dutiables()->whereKeyNot($term->id)->orderBy('start_date')->get();
+        expect($photo->fresh()->model_id)->toBe($term->id)
+            ->and($term->fresh()->additional_photo_focal_point)->toBe('40% 60%')
+            ->and($history)->toHaveCount(2)
+            ->and($history->pluck('additional_photo')->all())->toBe([null, null])
+            ->and($history->pluck('additional_photo_focal_point')->all())->toBe([null, null]);
+    });
+
+    test('copies details and comment attribution when withdrawing a cross-tenant seat with no past days', function (): void {
+        $this->freezeTime();
+        $person = User::factory()->create();
+        $this->source->exOfficioTargetDuties()->attach($this->target);
+        $this->target->assignableTenants()->attach($this->tenant);
+        $term = Dutiable::factory()->forDuty($this->source)->forUser($person)->create([
+            'start_date' => today()->subMonth(), 'end_date' => null, 'additional_email' => null,
+        ]);
+        $seat = $term->derivedDutiables()->sole();
+        $seat->update(['start_date' => today(), 'additional_email' => 'seat@example.com']);
+        $meeting = Meeting::factory()->hasAttached($this->institution)->create();
+        $comment = Comment::factory()->create([
+            'commentable_type' => 'meeting', 'commentable_id' => $meeting->id,
+            'user_id' => $person->id, 'author_dutiable_id' => $seat->id,
+        ]);
+
+        asUser($this->admin)->post(route('duties.mergeDuties'), [
+            'target_duty_id' => $this->target->id, 'source_duty_ids' => [$this->source->id],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertModelMissing($seat);
+        expect($comment->fresh()->author_dutiable_id)->toBe($term->id)
+            ->and($term->fresh()->additional_email)->toBe('seat@example.com');
+    });
 });
 
 describe('after merging', function (): void {

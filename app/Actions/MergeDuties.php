@@ -15,12 +15,15 @@ use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MergeRepointer;
 use App\Support\MorphMap;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /** Moves everything a duplicate duty carries onto the kept one, then deletes the duplicate permanently; DutyMergeCoverageTest keeps the maps complete. */
 class MergeDuties
 {
+    public const string SEAT_FOLDED_EVENT = 'duty_merge_seat_folded';
+
     /** Columns repointed as they are. */
     public const array REPOINT = [
         ['duty_names', 'duty_id'],
@@ -237,11 +240,12 @@ class MergeDuties
     private static function foldSelfSeat(Dutiable $seat): bool
     {
         $source = $seat->viaDutiable;
-        $covered = $source !== null && ! $source->ended_by_institution_deactivation
-            && $source->tenant_id === $seat->tenant_id
+        $overlapsSource = $source !== null && ! $source->ended_by_institution_deactivation
             && $source->dutiable_id === $seat->dutiable_id && $source->dutiable_type === $seat->dutiable_type
             && DutiablePeriods::overlapDays($seat, $source) > 0;
+        $covered = $overlapsSource && $source->tenant_id === $seat->tenant_id;
         $survivors = $covered ? collect([$source]) : collect();
+        $original = DutiablePeriods::dates($seat);
         $past = clone $seat;
         $yesterday = today()->subDay();
         $past->end_date = min($seat->end_date ?? $yesterday, $yesterday);
@@ -252,23 +256,62 @@ class MergeDuties
 
         if (! $covered && $history !== []) {
             $seat->update([...$history[0], ...$manual]);
+            self::suppressFoldBoundaries($seat, $source, $original);
 
             return false;
         }
 
+        $hasPhotoMedia = $history !== [] && $seat->getFirstMedia('photo') !== null;
+        if ($overlapsSource) {
+            CollapseOverlappingDutiables::copyDetails($source, $seat, copyPhoto: blank($source->additional_photo));
+        }
+        if ($hasPhotoMedia) {
+            // Only the row receiving the Media should rebuild its photo cache.
+            $seat->fill(['additional_photo' => null, 'additional_photo_focal_point' => null]);
+        }
         foreach ($history as $period) {
             $remainder = $seat->replicate()->unsetRelations();
             $remainder->fill([...$period, ...$manual]);
             CollapseOverlappingDutiables::copyDetails($remainder, $seat);
+            self::suppressFoldBoundaries($remainder, $source, $original);
             $survivors->push($remainder);
         }
-        if ($covered) {
-            CollapseOverlappingDutiables::copyDetails($source, $seat);
+        if ($survivors->isEmpty() && $source !== null) {
+            $survivors->push($source);
         }
         CollapseOverlappingDutiables::repointComments($seat, $survivors);
         $seat->delete();
 
         return true;
+    }
+
+    /** @param array{start_date: string, end_date: string|null} $original */
+    private static function suppressFoldBoundaries(Dutiable $term, ?Dutiable $source, array $original): void
+    {
+        if ($source === null || $source->dutiable_id !== $term->dutiable_id || $source->dutiable_type !== $term->dutiable_type) {
+            return;
+        }
+
+        $dates = DutiablePeriods::dates($term);
+        $previousDay = $term->start_date->copy()->subDay();
+        $nextDay = $term->end_date?->copy()->addDay();
+        $suppressed = [];
+        if ($dates['start_date'] !== $original['start_date'] && self::sourceCoversDay($source, $previousDay)) {
+            $suppressed['started'] = $dates['start_date'];
+        }
+        if ($dates['end_date'] !== $original['end_date'] && $nextDay !== null && self::sourceCoversDay($source, $nextDay)) {
+            $suppressed['ended'] = $nextDay->toDateString();
+        }
+        if ($suppressed !== []) {
+            activity()->performedOn($term)->event(self::SEAT_FOLDED_EVENT)
+                ->withProperties(['suppressed_access_changes' => $suppressed])
+                ->log(self::SEAT_FOLDED_EVENT);
+        }
+    }
+
+    private static function sourceCoversDay(Dutiable $source, Carbon $day): bool
+    {
+        return $source->start_date->lte($day) && ($source->end_date === null || $source->end_date->gte($day));
     }
 
     private static function mergeExOfficioLinks(Duty $kept, array $sourceIds): int

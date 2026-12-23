@@ -153,7 +153,7 @@ class CollapseOverlappingDutiables
         ReconcileExOfficioSeats::forSource($survivor);
     }
 
-    public static function copyDetails(Dutiable $survivor, Dutiable $loser): void
+    public static function copyDetails(Dutiable $survivor, Dutiable $loser, bool $copyPhoto = true): void
     {
         $programmes = $survivor->studyPrograms->concat($loser->studyPrograms)->unique('id')->values();
         $survivor->study_program_ids = $programmes->modelKeys();
@@ -174,14 +174,16 @@ class CollapseOverlappingDutiables
             }
         }
 
-        if (blank($survivor->additional_photo) && filled($loser->additional_photo)) {
+        if ($copyPhoto && blank($survivor->additional_photo) && filled($loser->additional_photo)) {
             $survivor->additional_photo = $loser->additional_photo;
             $survivor->additional_photo_focal_point = $loser->additional_photo_focal_point;
         }
 
         $survivor->save();
         $survivor->setRelation('studyPrograms', $programmes);
-        self::mergePhotoMedia($survivor, $loser);
+        if ($copyPhoto) {
+            self::mergePhotoMedia($survivor, $loser);
+        }
     }
 
     private static function mergePhotoMedia(Dutiable $survivor, Dutiable $loser): void
