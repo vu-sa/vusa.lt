@@ -45,6 +45,7 @@
                 </template>
                 {{ change.userName }}
                 <span v-if="change.isNewUser" class="ml-1 border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{{ $t('Naujas narys') }}</span>
+                <span v-else-if="change.nextTerm" class="ml-1 border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{{ $t('Kitas laikotarpis') }}</span>
               </p>
               <p v-for="outgoing in endingWith(change)" :key="outgoing.userId">
                 {{ $t(':name baigia :date', { name: outgoing.userName, date: formatDateForDisplay(outgoing.endDate ?? '') }) }}

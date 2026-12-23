@@ -176,9 +176,23 @@ describe('Step3UserAssignment.vue', () => {
     const duty = makeDuty([holder('old', 'Senas', { tenant_id: 1 })]);
     const { wrapper } = await mountStep(duty, { quotas: [{ duty_id: 'duty-1', tenant_id: 1, limit: 1, seats: [{ user_id: 'old', start_date: '2020-09-01', end_date: null, ex_officio: false }] }] });
 
-    expect(wrapper.text()).toContain('Pasiekta padalinio kvota');
+    expect(wrapper.text()).toContain('Pasirinktomis datomis padalinio kvota užimta.');
+    expect(wrapper.find('[data-testid="wizard-use-free-date"]').exists()).toBe(false);
     expect(button(wrapper, 'Pridėti narį')).toBeUndefined();
     await button(wrapper, 'Perduoti')!.trigger('click');
+    expect(wrapper.findComponent(PersonPicker).exists()).toBe(true);
+  });
+
+  it('offers the first day a seat frees up and books from it', async () => {
+    const duty = makeDuty([holder('old', 'Senas', { tenant_id: 1, end_date: '2099-06-30' }), holder('later', 'Vėlesnis', { tenant_id: 1, end_date: '2099-12-31' })]);
+    const seat = (user_id: string, end_date: string) => ({ user_id, start_date: '2020-09-01', end_date, ex_officio: false });
+    const { wrapper, wizard } = await mountStep(duty, { quotas: [{ duty_id: 'duty-1', tenant_id: 1, limit: 2, seats: [seat('later', '2099-12-31'), seat('old', '2099-06-30')] }] });
+
+    expect(wizard.seatFreeFrom.value).toBe('2099-07-01');
+    await wrapper.find('[data-testid="wizard-use-free-date"]').trigger('click');
+
+    expect(wizard.state.sharedDates.startDate).toBe('2099-07-01');
+    expect(wizard.quotaReached.value).toBe(false);
     expect(wrapper.findComponent(PersonPicker).exists()).toBe(true);
   });
 });

@@ -246,7 +246,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     const today = todayIso();
     const removals = new Map(state.userChanges.filter(change => change.action === 'remove')
       .map(change => [change.userId, change.endDate ?? addDaysIso(today, -1)]));
-    const remaining = (quota.value?.seats ?? []).flatMap(seat => {
+    const remaining = (quota.value?.seats ?? []).flatMap((seat) => {
       const lastDay = seat.ex_officio ? undefined : removals.get(seat.user_id);
       if (!lastDay) return [seat];
       if (lastDay < seat.start_date) return [];
@@ -264,6 +264,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     const { startDate, endDate } = state.sharedDates;
     const sharedCoversFuture = endDate === null || (endDate >= today && endDate >= startDate);
     return {
+      seats,
       sharedPeak: sharedCoversFuture ? peakSeats(seats, [{ start_date: startDate, end_date: endDate }], today) : null,
       addedPeak: peakSeats(seats, additions, today),
     };
@@ -271,6 +272,18 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   const quotaReached = computed(() => {
     const peak = quotaProjection.value.sharedPeak;
     return quota.value?.limit != null && peak !== null && peak >= quota.value.limit;
+  });
+  /** The first later start for which the quota has room, if the terms now on file ever leave any. */
+  const seatFreeFrom = computed(() => {
+    const limit = quota.value?.limit;
+    if (limit == null || !quotaReached.value) return null;
+    const { startDate, endDate, endDateEdited } = state.sharedDates;
+    const { seats } = quotaProjection.value;
+    const starts = seats.flatMap(seat => seat.end_date && seat.end_date >= startDate ? [addDaysIso(seat.end_date, 1)] : []).sort();
+    return starts.find((start) => {
+      const end = endDateEdited ? endDate : suggestedEndDate(start) ?? null;
+      return (end === null || end >= start) && peakSeats(seats, [{ start_date: start, end_date: end }], todayIso()) < limit;
+    }) ?? null;
   });
   const quotaExceeded = computed(() => quota.value?.limit != null && quotaProjection.value.addedPeak > quota.value.limit);
 
@@ -984,6 +997,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     undoHandover,
     canContinue,
     canBookNextTerm,
+    seatFreeFrom,
     hasHolderChange,
     openedPerson,
     openPerson,

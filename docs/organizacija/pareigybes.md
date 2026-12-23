@@ -169,8 +169,8 @@ kvota)“, vieta priklauso pačios pareigybės padaliniui.
 - Pareigybę redaguoti galintys administratoriai, taip pat kvotą **Priskirti** lange pasirinkę ranka,
   gali viršyti kvotą (pvz., keičiantis atstovams). Kito padalinio administratoriams
   pilna kvota neleidžia pridėti naujo nario ar atnaujinti jo pasibaigusio laikotarpio.
-- Į kvotą kiekvienas žmogus įskaičiuojamas vieną kartą. Vietą užima ir būsimi bei *ex officio*
-  laikotarpiai. Paskutinė pareigų diena dar įskaitoma, o ištrinti nariai vietos neužima.
+- Kvota skaičiuojama kiekvienai dienai: tuo pačiu metu negali būti daugiau žmonių, nei leidžia kvota.
+  Kiekvienas žmogus įskaičiuojamas vieną kartą, o būsimi ir *ex officio* laikotarpiai vietą užima tik savo dienomis. Paskutinė pareigų diena dar įskaitoma, o ištrinti nariai vietos neužima.
 - Pašalinus padalinį iš pareigybės kvotų, jo pradėti rankiniai laikotarpiai baigiasi vakar, o dar neprasidėję atšaukiami.
 - Kito padalinio administratoriai gali valdyti savo kvotai priskirtą vietą, jei narys turi tame
   padalinyje dabartinių arba būsimų pareigų. Jei tokių pareigų nėra, išsaugant parodomas įspėjimas.

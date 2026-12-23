@@ -102,14 +102,25 @@
     </section>
 
     <section class="space-y-3" :aria-label="$t('Nauji nariai')">
-      <p
+      <div
         v-if="quotaReached"
         role="status"
-        class="flex items-center gap-1.5 rounded-md border border-status-attention-border bg-status-attention-surface p-3 text-sm text-status-attention"
+        class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border border-status-attention-border bg-status-attention-surface p-3 text-sm text-status-attention"
       >
-        <TriangleAlert class="size-4 shrink-0" aria-hidden="true" />
-        {{ $t('Pasiekta padalinio kvota') }}
-      </p>
+        <p class="flex min-w-0 items-start gap-1.5">
+          <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>
+            {{ $t('Pasirinktomis datomis padalinio kvota užimta.') }}
+            <template v-if="wizard.seatFreeFrom.value">
+              {{ $t('Vieta atsilaisvina :date.', { date: formatDate(wizard.seatFreeFrom.value) }) }}
+            </template>
+          </span>
+        </p>
+        <Button v-if="wizard.seatFreeFrom.value" type="button" variant="outline" size="sm" voice="sentence" class="u-touch" data-testid="wizard-use-free-date" @click="bookFromFreeDate">
+          <CalendarCheck class="size-4" />
+          {{ $t('Skirti nuo šios dienos') }}
+        </Button>
+      </div>
       <p v-if="wizard.quotaExceeded.value" class="text-sm text-destructive" role="alert">
         {{ $t('dutiables.assign.quota_exceeded', { quota: String(tenantQuota) }) }}
       </p>
@@ -212,6 +223,12 @@ const takenIds = computed(() => currentUsers.value.filter(user => !wizard.canBoo
 const addedAlone = computed(() => usersToAdd.value.filter(change => !change.replacesUserIds?.length));
 const adding = ref(false);
 const editingDates = ref(false);
+
+const bookFromFreeDate = () => {
+  if (!wizard.seatFreeFrom.value) return;
+  wizard.setSharedDates({ startDate: wizard.seatFreeFrom.value });
+  adding.value = true;
+};
 
 const holderFilter = ref('');
 const shownHolders = computed(() => {

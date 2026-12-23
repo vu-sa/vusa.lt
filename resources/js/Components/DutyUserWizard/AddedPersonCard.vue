@@ -7,6 +7,7 @@
         <p class="flex flex-wrap items-center gap-x-2">
           <span class="text-sm font-semibold break-words text-foreground">{{ change.userName }}</span>
           <span v-if="change.isNewUser">{{ $t('Naujas narys') }}</span>
+          <span v-else-if="change.nextTerm">{{ $t('Kitas laikotarpis') }}</span>
         </p>
         <p v-if="othersReplaced" data-testid="added-also">
           {{ $t('Perima ir: :names', { names: othersReplaced }) }}
