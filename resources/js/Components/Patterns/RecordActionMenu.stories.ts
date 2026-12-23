@@ -2,6 +2,7 @@ import { CalendarRange, Eye, Pencil, RotateCcw, Trash2, Unlink } from '@lucide/v
 import { userEvent, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 
@@ -39,6 +40,8 @@ export const Dropdown = meta.story({
 export const PhoneSheet = meta.story({
   ...phoneStory,
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByTestId('record-overflow-sheet-trigger'));
+    if (!inDocsFrame()) {
+      await userEvent.click(within(canvasElement).getByTestId('record-overflow-sheet-trigger'));
+    }
   },
 });

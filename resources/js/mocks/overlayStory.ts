@@ -20,8 +20,15 @@ export const OverlayTrigger = defineComponent({
   },
 });
 
-/** Docs pages never run `play`, so an overlay stays closed there and opens by itself on the canvas and in tests. */
+/** A framed story on a Docs page runs its `play` there, and opening or focusing something would scroll the whole page. */
+export const inDocsFrame = () => window.frameElement?.id.startsWith('iframe--') ?? false;
+
+/** Opens the overlay on the canvas and in tests. Docs pages skip `play` for inline stories but run it in framed ones. */
 export const openOverlay = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  if (inDocsFrame()) {
+    return;
+  }
+
   await userEvent.click(await within(canvasElement).findByTestId('overlay-trigger'));
   await waitFor(() => expect(screen.queryByRole('dialog') ?? screen.queryByRole('alertdialog')).toBeVisible());
 };

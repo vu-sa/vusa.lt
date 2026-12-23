@@ -61,8 +61,14 @@ const withSurfaceAndTheme: Decorator = (story, context) => {
 
   // Docs pages ignore the viewport, so a phone story shown there in its own frame (`phoneStory`) sets the width itself.
   const frame = typeof window === 'undefined' ? null : window.frameElement as HTMLIFrameElement | null;
-  if (frame?.id.startsWith('iframe--') && context.globals.viewport?.value === 'phone') {
-    frame.style.width = '390px';
+  if (frame?.id.startsWith('iframe--')) {
+    if (context.globals.viewport?.value === 'phone') {
+      frame.style.width = '390px';
+    }
+    else if (context.parameters.desktopFrame) {
+      // Tailwind's `lg`: below it a page's aside drops under its main column.
+      frame.style.minWidth = '1024px';
+    }
   }
 
   // Docs embeds multiple stories down one scrolling page, so hug content there; fill on Canvas.

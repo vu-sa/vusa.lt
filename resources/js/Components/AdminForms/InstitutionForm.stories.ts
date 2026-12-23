@@ -1,5 +1,3 @@
-import { within } from 'storybook/test';
-
 import preview from '#storybook/preview';
 import { institutionTypes, tenants } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
@@ -33,13 +31,8 @@ export const Create = meta.story({
   },
 });
 
-export const WithDuties = meta.story({
-  play: async ({ canvasElement }) => {
-    (await within(canvasElement).findByTestId('institution-duties-panel')).scrollIntoView({ block: 'center' });
-  },
-});
+export const WithDuties = meta.story();
 
 export const Phone = meta.story({
   globals: { viewport: { value: 'phone', isRotated: false } },
-  play: WithDuties.input.play,
 });

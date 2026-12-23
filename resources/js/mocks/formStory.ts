@@ -48,8 +48,10 @@ const pageMargins: Decorator = () => ({
 export const pageForm = (options?: FormStageOptions) => ({
   parameters: {
     layout: 'fullscreen' as const,
+    desktopFrame: true,
     a11y: { test: 'error' as const },
-    docs: { story: { inline: false, height: '720px' } },
+    // `false` frees the contents column, which `{ disable: true }` leaves empty; Storybook's types omit it.
+    docs: { toc: false as unknown as undefined, story: { inline: false, height: '720px' } },
   },
   decorators: [pageMargins, formStage(options)],
 });

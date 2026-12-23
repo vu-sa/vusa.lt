@@ -21,6 +21,11 @@ body:has([data-sb-surface]) {
   padding: 0;
 }
 
+/* Framed stories are whole pages; Storybook's 1000px column would stack their asides. */
+.sbdocs-content:has(iframe[id^="iframe--"]) {
+  max-width: 90rem !important;
+}
+
 /* Make dialogs/modals render inline without overlay/portal behavior */
 .storybook-modal-container {
   /* Container styling. Paints from the token rather than a fixed grey so the container follows
