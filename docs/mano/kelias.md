@@ -98,7 +98,7 @@ laukia žingsnis „Perduok patirtį kitam atstovui“: susitik su įpėdiniu ar
 ### Skiltys {#skirtukai}
 
 - **Mano → Mokymosi kelias** (`/mano/learning`) – tavo žingsniai ir pažanga.
-- **Organizacija → Kelio žingsniai** – žingsnių biblioteka turintiems teisę juos tvarkyti (žr.
+- **Wiki → Turinio tvarkymas → Kelio žingsniai** – žingsnių biblioteka turintiems teisę juos tvarkyti (žr.
   [Kas ką gali](#teises)), su paieška ir filtrais pagal rūšį, auditoriją ir svarbą.
 
 ## Veiksmai
@@ -113,7 +113,7 @@ laukia žingsnis „Perduok patirtį kitam atstovui“: susitik su įpėdiniu ar
 
 ### Pridėti žingsnį
 
-1. Darbo srityje **Organizacija** pasirink **+ Sukurti** → **Naujas kelio žingsnis** (arba skyriuje **Kelio žingsniai** – **Naujas žingsnis**). Dokumentams
+1. Darbo srityje **Wiki** pasirink **+ Sukurti** → **Naujas kelio žingsnis** (arba skyriuje **Kelio žingsniai** – **Naujas žingsnis**). Dokumentams
    ir pristatymams naudok [Wiki įrašus](/wiki/straipsniai#prideti-straipsni).
 2. Pasirink rūšį (**Veiksmas** arba **Pasiruošimas posėdžiui**), įrašyk pavadinimą ir aprašymą. Aprašyme galima formatuoti tekstą, pridėti paveikslėlių ir YouTube vaizdo įrašų.
 3. Skiltyje **Kam skirta** spausk **Pridėti auditoriją**. Pasirink auditorijos tipą ir tikslą,
@@ -130,7 +130,7 @@ laukia žingsnis „Perduok patirtį kitam atstovui“: susitik su įpėdiniu ar
 |---|---|
 | Kiekvienas narys | Matyti savo kelią, žymėti pažangą |
 | Studentų atstovų koordinatorius (atsakingas už institucijas) | Matyti koordinuojamo atstovo pažangą jo atstovo įraše, skirtuke **Mokymosi kelias** |
-| Studentų atstovų koordinatorius | Atverti Organizacija → Kelio žingsniai, kurti ir redaguoti žingsnius, kurių visos auditorijos apribotos savo padaliniu |
+| Studentų atstovų koordinatorius | Atverti Wiki → Turinio tvarkymas → Kelio žingsniai, kurti ir redaguoti žingsnius, kurių visos auditorijos apribotos savo padaliniu |
 | Centrinio biuro studentų atstovų koordinatorius | Kurti ir redaguoti visų auditorijų žingsnius |
 
 Tavo pažangą matantys koordinatoriai nurodomi po kelio antrašte.

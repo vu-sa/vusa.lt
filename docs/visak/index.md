@@ -71,14 +71,13 @@ kitos skiltys – pagal rolę.
 | Skiltis | Adresas | Kas mato |
 |---|---|---|
 | Apžvalga | `/mano/dashboard/atstovavimas` | Visi – savo institucijas |
-| Padaliniai | `/mano/dashboard/atstovavimas/padaliniai` | Visi – laiko juostą; rodiklius – tik savo padalinių |
-| Užduotys | `/mano/tasks/summary` | Centrinio biuro studentų atstovų koordinatorius |
+| Padalinių apžvalga | `/mano/dashboard/atstovavimas/padaliniai` | Visi – laiko juostą; rodiklius – tik savo padalinių |
+| Padalinių užduotys | `/mano/tasks/summary` | Centrinio biuro studentų atstovų koordinatorius |
 | Institucijos | `/mano/institutions` | Visi – aktyvių institucijų viešą pusę; visą – pagal rolę |
 | Posėdžiai | `/mano/meetings` | Visi – viešus ir savo institucijų posėdžius; kitus – pagal rolę |
 | Darbotvarkės klausimai | `/mano/agendaItems` | Kaip posėdžius |
 | Dokumentai | `/mano/documents` | Turintys teisę matyti dokumentus |
 | Problemos | `/mano/problems` | Visi |
-| Laikotarpių tvarkyklė | `/mano/dutiables/timeline` | Komunikacijos ir studentų atstovų koordinatoriai |
 | Institucijų grafas | `/mano/institutionGraph` | Turintys teisę matyti padalinio institucijas |
 | Problemų kategorijos | `/mano/problemCategories` | Centrinio biuro koordinatoriai, redaguojantys visų padalinių problemas |
 | Tikslai *(bandomoji)* | `/mano/goals` | Tik bandomųjų padalinių nariai |

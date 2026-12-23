@@ -5,19 +5,19 @@
  */
 
 export interface GuidePage {
-  text: string
+  text: string;
   /** Site path without the `/docs` base; a trailing `/` means `index.md`. */
-  link: string
+  link: string;
 }
 
 export interface GuideChapter {
-  text: string
-  description?: string
+  text: string;
+  description?: string;
   /** The chapter's own `index.md`, shown before its pages. */
-  index?: string
-  pages: GuidePage[]
+  index?: string;
+  pages: GuidePage[];
   /** Chapters without a divider page in the PDF (the intro). */
-  noPartPage?: boolean
+  noPartPage?: boolean;
 }
 
 export const guide: GuideChapter[] = [
@@ -58,16 +58,15 @@ export const guide: GuideChapter[] = [
     index: '/visak/',
     pages: [
       { text: 'Apžvalga', link: '/visak/apzvalga' },
-      { text: 'Padaliniai', link: '/visak/padaliniai' },
+      { text: 'Padalinių apžvalga', link: '/visak/padaliniai' },
       { text: 'Atstovo puslapis', link: '/visak/atstovai' },
-      { text: 'Užduotys', link: '/visak/uzduociu-suvestine' },
+      { text: 'Padalinių užduotys', link: '/visak/uzduociu-suvestine' },
       { text: 'Posėdžiai', link: '/visak/posedziai' },
       { text: 'Darbotvarkės klausimai', link: '/visak/darbotvarkes-klausimai' },
       { text: 'Institucijos', link: '/visak/institucijos' },
       { text: 'Problemos', link: '/visak/problemos' },
       { text: 'Dokumentai', link: '/visak/dokumentai' },
       { text: 'Įrašų failai', link: '/visak/failai' },
-      { text: 'Laikotarpių tvarkyklė', link: '/visak/pareigybiu-laikotarpiai' },
       { text: 'Institucijų grafas', link: '/visak/instituciju-grafas' },
       { text: 'Komentarai', link: '/visak/komentarai' },
     ],
@@ -107,6 +106,7 @@ export const guide: GuideChapter[] = [
       { text: 'Nariai', link: '/organizacija/nariai' },
       { text: 'Pareigybės', link: '/organizacija/pareigybes' },
       { text: 'Pareigybių atnaujinimas', link: '/organizacija/pareigybiu-atnaujinimas' },
+      { text: 'Laikotarpių tvarkyklė', link: '/visak/pareigybiu-laikotarpiai' },
       { text: 'Padaliniai', link: '/organizacija/padaliniai' },
       { text: 'Studijų programos', link: '/organizacija/studiju-programos' },
       { text: 'Konferencijos', link: '/organizacija/konferencijos' },
@@ -137,7 +137,7 @@ export const guide: GuideChapter[] = [
       { text: 'Tikslai (bandomoji)', link: '/visak/tikslai' },
     ],
   },
-]
+];
 
 /** Developer onboarding: in the web sidebar only, kept out of `guide` so the user-guide PDF skips it. */
 export const developerGuide: GuideChapter = {
@@ -149,13 +149,13 @@ export const developerGuide: GuideChapter = {
     { text: 'Pavyzdys: renginys', link: '/kurejams/pavyzdys-renginys' },
     { text: 'Pirmas pakeitimas', link: '/kurejams/pirmas-pakeitimas' },
   ],
-}
+};
 
-export const pdfFileName = 'vusa-lt-gidas.pdf'
+export const pdfFileName = 'vusa-lt-gidas.pdf';
 
 /** `/rezervacijos/` → `rezervacijos/index.md`, `/ivadas` → `ivadas.md`. */
 export function sourceFile(link: string): string {
-  const path = link.replace(/^\//, '')
+  const path = link.replace(/^\//, '');
 
-  return path === '' || path.endsWith('/') ? `${path}index.md` : `${path}.md`
+  return path === '' || path.endsWith('/') ? `${path}index.md` : `${path}.md`;
 }

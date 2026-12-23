@@ -69,6 +69,7 @@ return [
     'trail' => [
         'agenda_item' => ':position punktas',
         'open_section' => 'Atidaryti sąrašą: :section',
+        'pages_of' => 'Skilties „:section“ puslapiai',
     ],
 
     'account' => [
@@ -99,11 +100,14 @@ return [
         'results' => 'Rezultatai',
     ],
 
-    'section_children' => [
-        'kelias' => [
-            'path' => 'Mokymosi kelias',
-            'library' => 'Biblioteka',
-        ],
+    // Menu entries that hold several pages and are not named after the first one.
+    'menu' => [
+        'uzklausos' => 'Užklausos',
+        'stebesena' => 'Stebėsena',
+        'meniu_ir_nuorodos' => 'Meniu ir nuorodos',
+        'failai_ir_dokumentai' => 'Failai ir dokumentai',
+        'atsakomybes_ir_leidimai' => 'Atsakomybės ir leidimai',
+        'turinio_tvarkymas' => 'Turinio tvarkymas',
     ],
 
     'sections' => [
@@ -114,7 +118,7 @@ return [
         'rodykle' => 'Rodyklė A–Ž',
         'wiki_biblioteka' => 'Biblioteka',
         'apzvalga' => 'Apžvalga',
-        'padaliniu_apzvalga' => 'Padaliniai',
+        'padaliniu_apzvalga' => 'Padalinių apžvalga',
         'statistika' => 'Statistika',
         'uzduotys' => 'Užduotys',
         'pranesimai' => 'Pranešimai',
@@ -127,7 +131,7 @@ return [
         'problemos' => 'Problemos',
         'tikslai' => 'Tikslai',
         'pareigybiu_laikotarpiai' => 'Laikotarpių tvarkyklė',
-        'uzduociu_suvestine' => 'Užduotys',
+        'uzduociu_suvestine' => 'Padalinių užduotys',
         'institucijos_grafas' => 'Institucijų grafas',
         'problemu_kategorijos' => 'Problemų kategorijos',
         'rezervacijos' => 'Rezervacijos',
@@ -164,7 +168,7 @@ return [
         'laisku_eile' => 'Laiškų eilė',
         'laisku_perziura' => 'Laiškų peržiūra',
         'rep_metrics' => 'Atstovų rodikliai',
-        'pagalbos_uzklausos' => 'Pagalbos užklausos',
+        'pagalbos_uzklausos' => 'Gautos užklausos',
     ],
 
     'section_descriptions' => [

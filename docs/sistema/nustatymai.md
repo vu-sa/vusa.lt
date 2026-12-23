@@ -133,7 +133,7 @@ nurodo, pagal kurį institucijų tipą sudaromas viešas puslapis **Studentų at
 Palikus „Nepasirinkta (išjungta)“, puslapis **Studentų atstovai** bus tuščias, o kontaktų paieškoje bus rodomos tik standartinės institucijų kortelės. Atstovavimo rodiklius lemia aukščiau pažymėti organai,
 o ne šis tipas.
 
-**Tipai, rodomi po vieną instituciją** – kuriems šakninio tipo potipiams [**ViSAK → Statistika**](app:/mano/dashboard/atstovavimas/statistika)
+**Tipai, rodomi po vieną instituciją** – kuriems šakninio tipo potipiams [**ViSAK → Stebėsena → Statistika**](app:/mano/dashboard/atstovavimas/statistika)
 skiria atskirą grafiką su kvadratėliu kiekvienai institucijai (pvz., SPK). Kitų tipų institucijos
 sumuojamos: vienas kvadratėlis padalinio ir tipo sankirtoje.
 

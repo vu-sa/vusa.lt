@@ -12,7 +12,7 @@ tests:
 
 # Užduočių suvestinė
 
-**ViSAK → Užduotys** (`/mano/tasks/summary`) yra tas pats užduočių sąrašas kaip
+**ViSAK → Stebėsena → Padalinių užduotys** (`/mano/tasks/summary`) yra tas pats užduočių sąrašas kaip
 [Mano → Užduotys](/mano/uzduotys), tik rodomos ne tavo, o **visų padalinio atstovų** užduotys. Čia
 koordinatorius mato, kas vėluoja ir kam kokia užduotis priskirta.
 

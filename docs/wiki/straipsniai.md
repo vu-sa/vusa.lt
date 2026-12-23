@@ -209,7 +209,7 @@ su paieška, filtrais (**Sąvokos**, **Medžiaga**, **Esminis**, **Rekomenduojam
 neveikia** atsiranda, kai nuoroda neatsidaro tris dienas iš eilės (puslapiai, kuriems reikia
 prisijungimo, laikomi veikiančiais).
 
-Mokymosi kelio žingsnių biblioteka yra atskirai: **Organizacija → Kelio žingsniai**.
+Mokymosi kelio žingsniai tvarkomi greta: **Wiki → Turinio tvarkymas → Kelio žingsniai**.
 
 ## Veiksmai
 

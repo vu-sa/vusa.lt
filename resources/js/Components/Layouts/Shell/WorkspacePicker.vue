@@ -71,7 +71,7 @@
         <nav
           v-if="previewed"
           ref="pagesEl"
-          class="absolute left-full max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-md border border-border bg-popover py-1"
+          class="absolute left-full max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto rounded-md border border-border bg-popover py-2"
           :style="{ top: `${pagesTop}px` }"
           :aria-label="$t(previewed.label)"
           data-slot="workspace-pages"
@@ -79,36 +79,25 @@
         >
           <ul>
             <li
-              v-for="(section, index) in previewed.sections"
-              :key="section.key"
-              :class="index > 0 && section.startsGroup && 'mt-1 border-t border-border pt-1'"
+              v-for="item in previewedItems"
+              :key="item.key"
+              :class="item.startsGroup && 'mt-2 border-t border-border pt-2'"
             >
               <Link
-                :href="sectionHref(section)"
+                :href="menuItemHref(item)"
                 prefetch
                 :cache-for="SHELL_PREFETCH_CACHE_FOR"
-                v-bind="ariaCurrent(isActive(section))"
-                :class="[PAGE_CLASS, 'gap-3 px-4 text-foreground', isActive(section) && 'font-semibold text-brand']"
+                v-bind="ariaCurrent(isActive(item))"
+                :class="[
+                  'flex items-center gap-3 border-l-2 py-2 pr-4 pl-3.5 text-sm font-medium transition-colors hover:bg-brand/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11',
+                  isActive(item) ? 'border-brand-fill text-brand' : 'border-transparent text-foreground',
+                ]"
                 data-slot="workspace-page"
                 @keydown="onPagesKeydown"
                 @click="close"
               >
-                <component :is="sectionIcon(section)" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span class="min-w-0 truncate">{{ $t(section.label) }}</span>
-              </Link>
-              <Link
-                v-for="child in section.children"
-                :key="child.key"
-                :href="sectionChildHref(child)"
-                prefetch
-                :cache-for="SHELL_PREFETCH_CACHE_FOR"
-                v-bind="ariaCurrent(isActive(section) && activeSectionChild(section)?.key === child.key)"
-                :class="[PAGE_CLASS, 'pr-4 pl-11 text-muted-foreground hover:text-foreground']"
-                data-slot="workspace-page-child"
-                @keydown="onPagesKeydown"
-                @click="close"
-              >
-                <span class="min-w-0 truncate">{{ $t(child.label) }}</span>
+                <component :is="menuItemIcon(item)" class="size-4 shrink-0" :style="{ color: isActive(item) ? undefined : menuItemColor(item) }" aria-hidden="true" />
+                <span class="min-w-0 truncate">{{ $t(item.label) }}</span>
               </Link>
             </li>
           </ul>
@@ -140,14 +129,15 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
-import { sectionIcon } from '@/Constants/adminSections';
+import { menuItemColor, menuItemIcon } from '@/Constants/adminSections';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import {
-  activeSectionChild,
-  sectionChildHref,
-  sectionHref,
+  holdsSection,
+  menuItemHref,
+  menuItems,
   SHELL_PREFETCH_CACHE_FOR,
   workspaceHref,
+  type AdminMenuItem,
   type AdminSection,
   type AdminWorkspace,
 } from '@/Composables/useAdminNavigation';
@@ -164,15 +154,15 @@ const props = defineProps<{
 
 /** The two whose names say nothing to a newcomer; the pages beside them explain the rest. */
 const DESCRIBED_WORKSPACES = ['pradzia', 'atstovavimas'];
-const PAGE_CLASS = 'flex items-center py-2 text-sm transition-colors hover:bg-brand/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11';
 
-const isActive = (section: AdminSection): boolean =>
-  previewed.value?.key === props.activeWorkspace?.key && section.key === props.activeSection?.key;
+const isActive = (item: AdminMenuItem): boolean =>
+  previewed.value?.key === props.activeWorkspace?.key && holdsSection(item, props.activeSection);
 
 const { open, openedByHover, openNow, cancelClose, close, scheduleClose, onOpenChange } = useHoverPopover();
 
 const previewedKey = ref<string>();
 const previewed = computed(() => props.workspaces.find(workspace => workspace.key === previewedKey.value));
+const previewedItems = computed(() => previewed.value ? menuItems(previewed.value) : []);
 
 watch(open, (isOpen) => {
   cancelPreview();

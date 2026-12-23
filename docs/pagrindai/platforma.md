@@ -78,8 +78,9 @@ tests:
 
 # Platforma
 
-Mano VU SA sudaro **darbo sritys** (Mano, ViSAK, Rezervacijos, Svetainė, Organizacija, Sistema).
-Kiekviena sritis turi skiltis. Viršutinė juosta leidžia perjungti sritis, o mygtukas **Veiksmai**
+Mano VU SA sudaro **darbo sritys** (Mano, ViSAK, Rezervacijos, Svetainė, Organizacija, Sistema, Wiki).
+Kiekviena sritis turi skiltis. **ViSAK** skirta tam, kas vyksta atstovaujant (posėdžiai, problemos,
+stebėsena), o **Organizacija** – tam, kas yra (nariai, pareigybės, padaliniai). Viršutinė juosta leidžia perjungti sritis, o mygtukas **Veiksmai**
 atveria leidžiamus veiksmus: fiksuoti posėdį, pranešti apie jo nebuvimą ar kurti įrašus.
 
 <DocScreenshot name="admin-home" alt="Mano VU SA pradžios puslapis: viršutinė darbo sričių juosta, paieška, veiksmai ir asmeninė pradžia" caption="Pagrindinis Mano VU SA vaizdas: darbo sritys, paieška, mygtukas „Veiksmai“ ir tavo darbai." href="/mano" />
@@ -105,14 +106,19 @@ leidžiamus veiksmus; telefono juostose pasiekiami tie patys pagrindiniai darbai
 
 <ChangelogNote date="2026-12-22" title="Visi puslapiai viename meniu">
 
-Darbo sričių meniu šalia kiekvienos srities rodomi ir jos puslapiai.
+Darbo sričių meniu šalia kiekvienos srities rodomos ir jos skiltys. Susiję puslapiai sudėti į vieną
+skiltį, todėl sąrašai trumpesni.
 
 </ChangelogNote>
 
 Darbo sritį keiti viršutinės juostos meniu, o jos skiltis – skirtukuose. Meniu užvedus pelę ant darbo
-srities, šalia parodomi jos puslapiai: atverk iš karto reikiamą arba paspausk pačią sritį. Planšetėje
-pirmas palietimas parodo puslapius, antras – atveria sritį. Klaviatūra tarp sričių ir puslapių
+srities, šalia parodomos jos skiltys: atverk iš karto reikiamą arba paspausk pačią sritį. Planšetėje
+pirmas palietimas parodo skiltis, antras – atveria sritį. Klaviatūra tarp sričių ir skilčių
 pereinama rodyklėmis.
+
+Kai skiltis turi kelis puslapius, pvz., **Pareigybės** – ir **Pareigybių atnaujinimą**, skirtuke šalia
+pavadinimo yra rodyklė su jų sąrašu. Telefone šie puslapiai išvardyti po skiltimi. Visi puslapiai iš
+karto matomi lange **Visi skyriai**.
 
 Klaviatūra: **?** parodo sparčiųjų klavišų sąrašą, **/** perkelia į sąrašo paiešką, o
 **⌘/Ctrl + K** atveria komandų paletę.
@@ -266,7 +272,7 @@ savaitė – kaip data (`2026-09-19`).
 
 Pastebėjus klaidą ar problemą platformoje, paskyros meniu per **Pagalba → Pranešti apie vusa.lt
 problemą** galima pateikti pagalbos užklausą (pridedamas dabartinio puslapio adresas). Savo
-užklausas rasi skiltyje **Mano → Pagalbos užklausos**; jų sprendimo eiga aprašyta
+užklausas rasi skiltyje **Mano → Užklausos → Pagalbos užklausos**; jų sprendimo eiga aprašyta
 [Pagalbos užklausose](/sistema/pagalbos-uzklausos).
 
 ## Spalvos, ženklai ir formos {#spalvos-zenklai-ir-formos}

@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 
 import WorkspacePicker from '../WorkspacePicker.vue';
 
-import { atstovavimas, learning, pradzia, rezervacijos } from './fixtures';
+import { atstovavimas, grouped, pradzia, rezervacijos } from './fixtures';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -118,11 +118,15 @@ describe('WorkspacePicker', () => {
       expect(wrapper.get('[data-slot="workspace-page"][aria-current]').text()).toBe('shell.sections.posedziai');
     });
 
-    it('lists the child pages of a section', async () => {
-      const wrapper = mountPicker({ workspaces: [learning], activeWorkspace: learning });
-      await hover(wrapper, learning.key);
+    it('lists one row per menu entry, with separators between groups, and marks the entry holding the page', async () => {
+      const wrapper = mountPicker({ workspaces: [grouped], activeWorkspace: grouped, activeSection: grouped.sections[4] });
+      await hover(wrapper, grouped.key);
+      const items = wrapper.findAll('[data-slot="workspace-pages"] li');
 
-      expect(wrapper.findAll('[data-slot="workspace-page-child"]')).toHaveLength(3);
+      expect(pages(wrapper)).toEqual(['shell.sections.apzvalga', 'shell.sections.posedziai', 'shell.menu.stebesena']);
+      expect(items.map(item => item.classes().includes('border-t'))).toEqual([false, true, true]);
+      expect(wrapper.get('[data-slot="workspace-page"][aria-current]').text()).toBe('shell.menu.stebesena');
+      expect(wrapper.findAll('[data-slot="workspace-page"]')[2]!.attributes('href')).toBe('/mocked-route/dashboard.atstovavimas.padaliniai');
     });
 
     it('switches only after the pointer rests on a workspace', async () => {

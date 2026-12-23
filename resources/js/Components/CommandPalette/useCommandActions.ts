@@ -55,7 +55,17 @@ export function useCommandActions() {
   const startFm = useStartFm();
 
   const actions = computed<CommandAction[]>(() => {
-    const navigation = workspaces.value.flatMap(workspace => workspace.sections.map((section): CommandAction => {
+    // A page listed in two workspaces (Institucijos, Dokumentai) is offered once, from the open one if it is there.
+    const listedIn = new Map<string, string>();
+    for (const workspace of workspaces.value) {
+      for (const section of workspace.sections) {
+        if (!listedIn.has(sectionHref(section)) || workspace.key === activeWorkspace.value?.key) {
+          listedIn.set(sectionHref(section), workspace.key);
+        }
+      }
+    }
+
+    const navigation = workspaces.value.flatMap(workspace => workspace.sections.filter(section => listedIn.get(sectionHref(section)) === workspace.key).map((section): CommandAction => {
       const href = sectionHref(section);
       const label = $t(section.label);
       // Pins are stored by path (that is what visit tracking records), so pin by the relative URL.

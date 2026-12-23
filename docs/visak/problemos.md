@@ -72,7 +72,7 @@ Problemos puslapyje šalia būsenos rodoma, kiek dienų problema atvira arba per
 
 Kategorijos padeda rasti panašias problemas: pagal jas filtruojamas sąrašas. Jos **bendros visiems
 padaliniams**, pvz., „Komunikacija“, „Procesai“, „Administracinės problemos“. Kategorijas tvarko
-centrinio biuro koordinatoriai skiltyje **ViSAK → Problemų kategorijos**
+centrinio biuro koordinatoriai skiltyje **ViSAK → Problemos → Problemų kategorijos**
 (`/mano/problemCategories`):
 
 - Naujai kategorijai reikia lietuviško pavadinimo, aprašymas neprivalomas. Aprašymas rodomas

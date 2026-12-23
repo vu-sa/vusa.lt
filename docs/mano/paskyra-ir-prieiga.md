@@ -100,7 +100,7 @@ Jei skilties trūksta, verta patikrinti pareigų datas bei roles ir kreiptis į 
   (plačiau – [Platforma](/pagrindai/platforma#spalvos-zenklai-ir-formos)).
 - **Pagalba**: čia galima atverti gidą, **Parodyk, kaip veikia** turą arba **Pranešti apie vusa.lt problemą**.
   Problemos pranešimui pridedamas dabartinis puslapio adresas ir naršyklės kontekstas.
-  Savo pagalbos užklausas rasi srities **Mano** skiltyje **Pagalbos užklausos**, o jų matomumas bei sprendimo eiga aprašyti [Pagalbos užklausose](/sistema/pagalbos-uzklausos).
+  Savo pagalbos užklausas rasi srityje **Mano**, skiltyje **Užklausos → Pagalbos užklausos**, o jų matomumas bei sprendimo eiga aprašyti [Pagalbos užklausose](/sistema/pagalbos-uzklausos).
 
 ### Prieinamumo nustatymai {#prieinamumas}
 

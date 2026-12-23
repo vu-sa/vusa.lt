@@ -3,105 +3,63 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { reactive } from 'vue';
 
-import { clearTrail, enterAgendaItem, enterLearningStep } from '@/Composables/useRecordTrail';
+import { clearTrail, enterAgendaItem } from '@/Composables/useRecordTrail';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
 import SectionTabs from '../SectionTabs.vue';
 
-import { atstovavimas, kelias, learning, pradzia, section, workspace } from './fixtures';
+import { atstovavimas, grouped, menuEntry, pradzia, section, workspace } from './fixtures';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 describe('SectionTabs', () => {
-  describe('section children', () => {
-    let currentRoute: string;
+  describe('an entry with several pages', () => {
+    beforeEach(() => clearTrail());
+    afterEach(() => vi.restoreAllMocks());
 
-    beforeEach(() => {
-      currentRoute = 'learningPath.reps';
-      clearTrail();
-      vi.mocked(usePage).mockReturnValue(reactive({ ...createMockPage(), component: 'Admin/Learning/Documents' }) as ReturnType<typeof usePage>);
-      const originalRoute = route;
-      vi.spyOn(globalThis, 'route').mockImplementation(((name?: string, params?: string | number) => name
-        ? originalRoute(name, params)
-        : { current: (pattern: string) => pattern === currentRoute }) as typeof route);
-    });
-
-    afterEach(() => {
-      clearTrail();
-      vi.restoreAllMocks();
-    });
-
-    const mountLearning = () => mount(SectionTabs, {
-      props: { workspace: learning, activeSection: kelias },
+    const mountGrouped = (activeSection = grouped.sections[4]) => mount(SectionTabs, {
+      props: { workspace: grouped, activeSection },
       global: { stubs: commonStubs },
     });
 
-    it('names and links the tab after the active child', () => {
-      const tab = mountLearning().get('[data-slot="section-tab-crumb"]');
+    it('keeps its own name on every page, so the bar matches the workspace menu', () => {
+      const tab = mountGrouped().findAll('[data-slot="section-tab-crumb"]')[1]!;
 
-      expect(tab.get('a .truncate').text()).toBe('shell.section_children.kelias.reps');
-      expect(tab.get('a').attributes('href')).toBe('/mocked-route/learningPath.reps');
+      expect(tab.get('a .truncate').text()).toBe('shell.menu.stebesena');
+      expect(tab.get('a').attributes('href')).toBe('/mocked-route/dashboard.atstovavimas.padaliniai');
+      expect(tab.classes()).toContain('border-brand-fill');
     });
 
-    it('updates the label when navigating between children of the same section', async () => {
-      const page = reactive({ ...createMockPage(), component: 'Admin/Learning/Documents' });
-      vi.mocked(usePage).mockReturnValue(page as ReturnType<typeof usePage>);
-      const wrapper = mountLearning();
+    it('lists its pages behind the chevron and marks the current one', () => {
+      const links = mountGrouped().findAll('[data-testid="dropdown-menu-content"]')[1]!.findAll('a');
 
-      currentRoute = 'learningSteps.index';
-      page.url = '/mano/learning/library';
-      await flushPromises();
-
-      expect(wrapper.get('[data-slot="section-tab-crumb"] a .truncate').text()).toBe('shell.section_children.kelias.library');
+      expect(links.map(link => link.text())).toEqual(['shell.sections.padaliniu_apzvalga', 'shell.sections.statistika']);
+      expect(links.map(link => link.attributes('aria-current'))).toEqual([undefined, 'page']);
     });
 
-    it('lists every child behind the chevron and marks the current one', () => {
-      const links = mountLearning().get('[data-testid="dropdown-menu-content"]').findAll('a');
-
-      expect(links.map(link => link.attributes('href'))).toEqual([
-        '/mocked-route/learningPath.show',
-        '/mocked-route/learningPath.reps',
-        '/mocked-route/learningSteps.index',
-      ]);
-      expect(links.map(link => link.attributes('aria-current'))).toEqual([undefined, 'page', undefined]);
-    });
-
-    it('lets the trail crumb win over the active child', () => {
-      vi.mocked(usePage).mockReturnValue(reactive({ ...createMockPage(), component: 'Admin/Learning/ShowLearningStep' }) as ReturnType<typeof usePage>);
-      enterLearningStep({ id: 42, title: 'Pasiruošk posėdžiui' });
-      const tab = mountLearning().get('[data-slot="section-tab-crumb"]');
-
-      expect(tab.get('a .truncate').text()).toBe('Pasiruošk posėdžiui');
-      expect(tab.get('a').attributes('href')).toBe('/mocked-route/learningSteps.show');
-    });
-
-    it('falls back to the section when no child matches', () => {
-      currentRoute = 'learningSteps.create';
-      const tab = mountLearning().get('[data-slot="section-tab-crumb"]');
-
-      expect(tab.get('a .truncate').text()).toBe('shell.sections.kelias');
-      expect(tab.get('a').attributes('href')).toBe('/mocked-route/learningPath.show');
-    });
-
-    it('lists the children under their section when it overflows', async () => {
+    it('lists its pages under it when it overflows, without repeating a first page of the same name', async () => {
       vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(150);
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
         const index = [...(this.parentElement?.children ?? [])].indexOf(this);
 
         return { left: 0, right: this.tagName === 'LI' ? (index + 1) * 100 : 150 } as DOMRect;
       });
-      const wrapper = mountLearning();
+      const wrapper = mountGrouped();
       await flushPromises();
 
-      expect(wrapper.get('[data-slot="section-tabs-more"]').text()).toContain('shell.section_children.kelias.reps');
+      expect(wrapper.get('[data-slot="section-tabs-more"]').text()).toContain('shell.menu.stebesena');
       const children = wrapper.findAll('[data-slot="section-tabs-more-child"]');
-      expect(children.map(link => link.text())).toEqual(kelias.children!.map((child: { label: string }) => child.label));
-      expect(children[1]!.attributes('aria-current')).toBe('page');
+      expect(children.map(link => link.text())).toEqual([
+        'shell.sections.darbotvarkes_klausimai',
+        'shell.sections.padaliniu_apzvalga',
+        'shell.sections.statistika',
+      ]);
+      expect(children[2]!.attributes('aria-current')).toBe('page');
     });
   });
 
-  it('renders one tab per section of the workspace', () => {
+  it('renders one tab per menu entry of the workspace', () => {
     const wrapper = mount(SectionTabs, { props: { workspace: pradzia, activeSection: pradzia.sections[0] } });
 
     expect(wrapper.findAll('li a').map(link => link.text())).toEqual([
@@ -134,14 +92,9 @@ describe('SectionTabs', () => {
   });
 
   it('draws a separator before a section that starts a group, but never before the first tab', () => {
-    const grouped = workspace('atstovavimas', [
-      section('apzvalga', 'dashboard.atstovavimas', true),
-      section('uzduociu_suvestine', 'tasks.summary'),
-      section('institucijos', 'institutions.index', true),
-    ]);
     const items = mount(SectionTabs, { props: { workspace: grouped } }).findAll('li');
 
-    expect(items.map(item => item.classes().includes('border-l'))).toEqual([false, false, true]);
+    expect(items.map(item => item.classes().includes('border-l'))).toEqual([false, true, true]);
   });
 
   it('marks the active section with aria-current and a brand rule', () => {
@@ -181,6 +134,10 @@ describe('SectionTabs', () => {
       section('institucijos', 'institutions.index'),
       section('posedziai', 'meetings.index'),
       section('darbotvarkes_klausimai', 'agendaItems.index'),
+    ], [], [
+      menuEntry('apzvalga', ['apzvalga']),
+      menuEntry('institucijos', ['institucijos']),
+      menuEntry('posedziai', ['posedziai', 'darbotvarkes_klausimai']),
     ]);
     const meeting = { id: 'm1', start_time: '2026-09-12T10:00:00', institutions: [{ id: 'senatas', name: 'Vilniaus universiteto senatas' }] };
 
@@ -195,51 +152,44 @@ describe('SectionTabs', () => {
       clearTrail();
     });
 
-    it('lets the parent tabs stand in for their records, with the collection behind the chevron', () => {
-      onAgendaItem();
-      const wrapper = mount(SectionTabs, { props: { workspace: visak, activeSection: visak.sections[3] }, global: { stubs: commonStubs } });
-      const [institution, meetingTab] = wrapper.findAll('[data-slot="section-tab-crumb"]');
+    const mountVisak = (activeSection = visak.sections[3]) =>
+      mount(SectionTabs, { props: { workspace: visak, activeSection }, global: { stubs: commonStubs } });
 
-      expect(wrapper.findAll('[data-slot="section-tab-crumb"]')).toHaveLength(3);
-      expect(institution.find('a').attributes('href')).toBe('/mocked-route/institutions.show?institution=senatas');
-      expect(institution.find('a .truncate').text()).toBe('Vilniaus universiteto senatas');
-      expect(institution.find('[data-testid="dropdown-menu-content"] a').attributes('href')).toBe('/mocked-route/institutions.index');
-      expect(meetingTab.find('a').attributes('href')).toBe('/mocked-route/meetings.show?meeting=m1');
-      expect(meetingTab.find('a .truncate').text()).toBe('2026-09-12');
-      expect(meetingTab.find('[data-testid="dropdown-menu-content"] a').attributes('href')).toBe('/mocked-route/meetings.index');
-      expect(meetingTab.classes()).toContain('border-transparent');
-      expect(meetingTab.find('a').attributes('aria-current')).toBeUndefined();
+    it('names the tabs after the institution and the open agenda item', () => {
+      onAgendaItem();
+      const [institution, meetings] = mountVisak().findAll('[data-slot="section-tab-crumb"]');
+
+      expect(institution!.find('a').attributes('href')).toBe('/mocked-route/institutions.show?institution=senatas');
+      expect(institution!.find('a .truncate').text()).toBe('Vilniaus universiteto senatas');
+      expect(institution!.find('[data-testid="dropdown-menu-content"] a').attributes('href')).toBe('/mocked-route/institutions.index');
+      expect(institution!.find('a').attributes('aria-current')).toBeUndefined();
+      expect(meetings!.find('a .truncate').text()).toBe('shell.trail.agenda_item');
+      expect(meetings!.find('a').attributes('aria-current')).toBe('page');
+      expect(meetings!.classes()).toContain('border-brand-fill');
     });
 
-    it('names the active tab after the current record, keeping its active rule', () => {
+    it('keeps the meeting of the open agenda item behind the chevron', () => {
       onAgendaItem();
-      const wrapper = mount(SectionTabs, { props: { workspace: visak, activeSection: visak.sections[3] }, global: { stubs: commonStubs } });
-      const [overview, , , agendaItems] = wrapper.findAll('li');
-      const current = agendaItems.find('[data-slot="section-tab-crumb"]');
+      const records = mountVisak().findAll('[data-slot="section-tab-record"]');
 
-      expect(overview.find('a').attributes('href')).toBe('/mocked-route/dashboard.atstovavimas');
-      expect(current.classes()).toContain('border-brand-fill');
-      expect(current.find('a').attributes('aria-current')).toBe('page');
-      expect(current.find('a .truncate').text()).toBe('shell.trail.agenda_item');
-      expect(current.find('[data-testid="dropdown-menu-content"] a').attributes('href')).toBe('/mocked-route/agendaItems.index');
+      expect(records.map(link => [link.text(), link.attributes('href')])).toEqual([['2026-09-12', '/mocked-route/meetings.show?meeting=m1']]);
     });
 
-    it('offers the remembered child record from its parent page', () => {
+    it('offers the remembered agenda item from its meeting', () => {
       onAgendaItem();
       vi.mocked(usePage).mockReturnValue(reactive({ ...createMockPage(), component: 'Admin/Representation/ShowMeeting' }) as ReturnType<typeof usePage>);
-      const wrapper = mount(SectionTabs, { props: { workspace: visak, activeSection: visak.sections[2] }, global: { stubs: commonStubs } });
-      const agendaItems = wrapper.findAll('li')[3];
+      const wrapper = mountVisak(visak.sections[2]);
 
-      expect(agendaItems.find('a').attributes('href')).toBe('/mocked-route/agendaItems.show?agendaItem=a1');
-      expect(agendaItems.find('a .truncate').text()).toBe('shell.trail.agenda_item');
+      expect(wrapper.findAll('[data-slot="section-tab-crumb"]')[1]!.find('a .truncate').text()).toBe('2026-09-12');
+      expect(wrapper.get('[data-slot="section-tab-record"]').attributes('href')).toBe('/mocked-route/agendaItems.show?agendaItem=a1');
     });
 
     it('shows no crumbs once the user is off the record pages', () => {
       onAgendaItem();
       vi.mocked(usePage).mockReturnValue(reactive({ ...createMockPage(), component: 'Admin/Representation/IndexMeeting' }) as ReturnType<typeof usePage>);
-      const wrapper = mount(SectionTabs, { props: { workspace: visak, activeSection: visak.sections[2] }, global: { stubs: commonStubs } });
+      const tabs = mountVisak(visak.sections[2]).findAll('[data-slot="section-tab-crumb"]');
 
-      expect(wrapper.find('[data-slot="section-tab-crumb"]').exists()).toBe(false);
+      expect(tabs.map(tab => tab.find('a .truncate').text())).toEqual(['shell.sections.posedziai']);
     });
   });
 

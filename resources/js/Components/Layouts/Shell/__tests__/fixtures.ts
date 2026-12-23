@@ -1,6 +1,6 @@
 import type { AdminSection, AdminWorkspace } from '@/Composables/useAdminNavigation';
 
-export const section = (key: string, routeName: string, startsGroup = false): AdminSection => ({
+export const section = (key: string, routeName: string): AdminSection => ({
   key,
   label: `shell.sections.${key}`,
   routeName,
@@ -9,15 +9,30 @@ export const section = (key: string, routeName: string, startsGroup = false): Ad
   description: key === 'apzvalga' ? null : `shell.section_descriptions.${key}`,
   collectionActions: [],
   matches: [routeName],
-  startsGroup,
 });
 
-export const workspace = (key: string, sections: AdminSection[], createActions: AdminWorkspace['createActions'] = []): AdminWorkspace => ({
+type MenuEntry = AdminWorkspace['menu'][number];
+
+export const menuEntry = (key: string, sections: string[], extra: Partial<MenuEntry> = {}): MenuEntry => ({
+  key,
+  label: `shell.sections.${key}`,
+  startsGroup: false,
+  sections,
+  ...extra,
+});
+
+export const workspace = (
+  key: string,
+  sections: AdminSection[],
+  createActions: AdminWorkspace['createActions'] = [],
+  menu: MenuEntry[] = sections.map(item => menuEntry(item.key, [item.key])),
+): AdminWorkspace => ({
   key,
   label: `shell.workspaces.${key}.title`,
   description: `shell.workspaces.${key}.description`,
   experimental: false,
   sections,
+  menu,
   createActions,
 });
 
@@ -37,13 +52,15 @@ export const rezervacijos = workspace('rezervacijos', [
   section('rezervacijos', 'reservations.index'),
 ]);
 
-export const kelias: AdminSection = {
-  ...section('kelias', 'learningPath.show'),
-  children: [
-    { key: 'path', label: 'shell.section_children.kelias.path', routeName: 'learningPath.show' },
-    { key: 'reps', label: 'shell.section_children.kelias.reps', routeName: 'learningPath.reps' },
-    { key: 'library', label: 'shell.section_children.kelias.library', routeName: 'learningSteps.index' },
-  ],
-};
-
-export const learning = workspace('pradzia', [section('apzvalga', 'dashboard'), kelias]);
+/** One entry named after its first page, one named on its own. */
+export const grouped = workspace('atstovavimas', [
+  section('apzvalga', 'dashboard.atstovavimas'),
+  section('posedziai', 'meetings.index'),
+  section('darbotvarkes_klausimai', 'agendaItems.index'),
+  section('padaliniu_apzvalga', 'dashboard.atstovavimas.padaliniai'),
+  section('statistika', 'dashboard.atstovavimas.statistika'),
+], [], [
+  menuEntry('apzvalga', ['apzvalga']),
+  menuEntry('posedziai', ['posedziai', 'darbotvarkes_klausimai'], { startsGroup: true }),
+  menuEntry('stebesena', ['padaliniu_apzvalga', 'statistika'], { label: 'shell.menu.stebesena', startsGroup: true }),
+]);

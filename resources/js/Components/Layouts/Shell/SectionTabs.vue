@@ -11,72 +11,71 @@
            Daugiau menu lists exactly those. -->
       <ul ref="listRef" class="flex min-w-0 overflow-hidden">
         <li
-          v-for="(section, index) in workspace.sections"
-          :key="section.key"
+          v-for="(item, index) in items"
+          :key="item.key"
           :ref="(el) => setItemRef(el, index)"
-          :class="['shrink-0', overflowIndexes.has(index) && 'invisible', startsGroup(section, index) && 'ml-2 border-l border-border pl-2']"
+          :class="['shrink-0', overflowIndexes.has(index) && 'invisible', item.startsGroup && 'ml-2 border-l border-border pl-2']"
           :aria-hidden="overflowIndexes.has(index) || undefined"
         >
-          <!-- On the trail or a child page, the tab stands in for the current page; the chevron
-               keeps the section's other pages one tap away. -->
-          <div v-if="trailCrumb(section) || section.children?.length" data-slot="section-tab-crumb" :class="crumbTabClass(section.key === activeSection?.key)">
+          <!-- On the trail the tab stands in for the current record; the chevron keeps the entry's
+               pages, and the records above this one, one tap away. -->
+          <div v-if="shownCrumb(item) || item.pages.length > 1" data-slot="section-tab-crumb" :class="crumbTabClass(isActive(item))">
             <Link
-              :href="resolvedHref(section)"
+              :href="shownCrumb(item)?.href ?? menuItemHref(item)"
               prefetch
               :cache-for="SHELL_PREFETCH_CACHE_FOR"
               :tabindex="overflowIndexes.has(index) ? -1 : undefined"
-              :title="trailCrumb(section)?.title ?? resolvedLabel(section)"
-              v-bind="ariaCurrent(section.key === activeSection?.key)"
+              :title="shownCrumb(item)?.title"
+              v-bind="ariaCurrent(isActive(item))"
               class="flex min-w-0 items-center gap-2 pr-1 pl-3 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
             >
-              <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
-              <span class="sr-only">{{ $t(section.label) }}:</span>
-              <span class="max-w-40 truncate">{{ resolvedLabel(section) }}</span>
+              <component :is="menuItemIcon(item)" class="size-4 shrink-0" aria-hidden="true" />
+              <span v-if="shownCrumb(item)" class="sr-only">{{ $t(item.label) }}:</span>
+              <span :class="['truncate', shownCrumb(item) && 'max-w-40']">{{ itemLabel(item) }}</span>
             </Link>
             <DropdownMenu :modal="false">
               <DropdownMenuTrigger
                 data-slot="section-tab-crumb-menu"
                 :tabindex="overflowIndexes.has(index) ? -1 : undefined"
-                :aria-label="$t('shell.trail.open_section', { section: $t(section.label) })"
+                :aria-label="$t(item.pages.length > 1 ? 'shell.trail.pages_of' : 'shell.trail.open_section', { section: $t(item.label) })"
                 class="flex items-center justify-center pr-2 pl-1 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-w-11 pointer-coarse:px-3"
               >
                 <ChevronDown class="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" class="w-60 p-1 shadow-none">
-                <DropdownMenuItem
-                  v-for="child in section.children"
-                  :key="child.key"
-                  as-child
-                  class="cursor-pointer gap-3 px-3 py-2.5 text-sm font-medium pointer-coarse:min-h-11"
-                >
-                  <Link :href="sectionChildHref(child)" prefetch :cache-for="SHELL_PREFETCH_CACHE_FOR" v-bind="ariaCurrent(activeSectionChild(section)?.key === child.key)">
-                    <span class="flex-1">{{ $t(child.label) }}</span>
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  v-if="!section.children?.length"
-                  as-child
-                  class="cursor-pointer gap-3 px-3 py-2.5 text-sm font-medium pointer-coarse:min-h-11"
-                >
-                  <Link :href="sectionHref(section)" prefetch :cache-for="SHELL_PREFETCH_CACHE_FOR">
-                    <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
-                    <span class="flex-1">{{ $t(section.label) }}</span>
-                  </Link>
-                </DropdownMenuItem>
+              <DropdownMenuContent align="start" class="w-64 p-1 shadow-none">
+                <template v-for="section in item.pages" :key="section.key">
+                  <DropdownMenuItem as-child :class="[MENU_ROW_CLASS, isCurrentPage(section) && 'text-brand']">
+                    <Link :href="sectionHref(section)" prefetch :cache-for="SHELL_PREFETCH_CACHE_FOR" v-bind="ariaCurrent(isCurrentPage(section))">
+                      <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
+                      <span class="flex-1">{{ $t(section.label) }}</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem v-if="otherCrumb(item, section)" as-child :class="MENU_INNER_ROW_CLASS">
+                    <Link
+                      :href="otherCrumb(item, section)!.href"
+                      prefetch
+                      :cache-for="SHELL_PREFETCH_CACHE_FOR"
+                      :title="otherCrumb(item, section)!.title"
+                      data-slot="section-tab-record"
+                    >
+                      <span class="min-w-0 flex-1 truncate">{{ otherCrumb(item, section)!.label }}</span>
+                    </Link>
+                  </DropdownMenuItem>
+                </template>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
           <Link
             v-else
-            :href="sectionHref(section)"
+            :href="menuItemHref(item)"
             prefetch
             :cache-for="SHELL_PREFETCH_CACHE_FOR"
             :tabindex="overflowIndexes.has(index) ? -1 : undefined"
-            v-bind="ariaCurrent(section.key === activeSection?.key)"
-            :class="tabClass(section.key === activeSection?.key)"
+            v-bind="ariaCurrent(isActive(item))"
+            :class="tabClass(isActive(item))"
           >
-            <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
-            {{ $t(section.label) }}
+            <component :is="menuItemIcon(item)" class="size-4 shrink-0" aria-hidden="true" />
+            {{ $t(item.label) }}
           </Link>
         </li>
       </ul>
@@ -88,8 +87,8 @@
           :class="tabClass(activeOverflowing !== undefined)"
         >
           <template v-if="activeOverflowing">
-            <component :is="sectionIcon(activeOverflowing)" class="size-4 shrink-0" aria-hidden="true" />
-            <span class="max-w-40 truncate">{{ resolvedLabel(activeOverflowing) }}</span>
+            <component :is="menuItemIcon(activeOverflowing)" class="size-4 shrink-0" aria-hidden="true" />
+            <span class="max-w-40 truncate">{{ itemLabel(activeOverflowing) }}</span>
           </template>
           <template v-else>
             <Ellipsis class="size-4 shrink-0" aria-hidden="true" />
@@ -97,52 +96,34 @@
           </template>
           <ChevronDown class="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" class="w-60 p-1 shadow-none">
-          <template v-for="(section, index) in overflowing" :key="section.key">
-            <DropdownMenuSeparator v-if="index > 0 && section.startsGroup" />
-            <DropdownMenuItem
-              as-child
-              class="cursor-pointer gap-3 px-3 py-2.5 text-sm font-medium pointer-coarse:min-h-11"
-            >
+        <DropdownMenuContent align="end" class="w-64 p-1 shadow-none">
+          <template v-for="(item, index) in overflowing" :key="item.key">
+            <DropdownMenuSeparator v-if="index > 0 && item.startsGroup" />
+            <DropdownMenuItem as-child :class="MENU_ROW_CLASS">
+              <Link
+                :href="menuItemHref(item)"
+                prefetch
+                :cache-for="SHELL_PREFETCH_CACHE_FOR"
+                v-bind="ariaCurrent(isCurrentPage(item.pages[0]))"
+              >
+                <component :is="menuItemIcon(item)" class="size-4 shrink-0" aria-hidden="true" />
+                <span class="flex-1">{{ $t(item.label) }}</span>
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem v-for="section in innerPages(item)" :key="section.key" as-child :class="MENU_INNER_ROW_CLASS">
               <Link
                 :href="sectionHref(section)"
                 prefetch
                 :cache-for="SHELL_PREFETCH_CACHE_FOR"
-                v-bind="ariaCurrent(section.key === activeSection?.key)"
-              >
-                <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
-                <span class="flex-1">{{ $t(section.label) }}</span>
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              v-for="child in section.children"
-              :key="child.key"
-              as-child
-              class="cursor-pointer gap-3 py-2.5 pr-3 pl-10 text-sm text-muted-foreground pointer-coarse:min-h-11"
-            >
-              <Link
-                :href="sectionChildHref(child)"
-                prefetch
-                :cache-for="SHELL_PREFETCH_CACHE_FOR"
-                v-bind="ariaCurrent(activeSectionChild(section)?.key === child.key)"
+                v-bind="ariaCurrent(isCurrentPage(section))"
                 data-slot="section-tabs-more-child"
               >
-                <span class="min-w-0 flex-1">{{ $t(child.label) }}</span>
+                <span class="min-w-0 flex-1">{{ $t(section.label) }}</span>
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem
-              v-if="trailCrumb(section)"
-              as-child
-              class="cursor-pointer gap-3 py-2.5 pr-3 pl-10 text-sm text-muted-foreground pointer-coarse:min-h-11"
-            >
-              <Link
-                :href="trailCrumb(section)!.href"
-                prefetch
-                :cache-for="SHELL_PREFETCH_CACHE_FOR"
-                :title="trailCrumb(section)!.title"
-                data-slot="section-tabs-more-crumb"
-              >
-                <span class="min-w-0 flex-1 truncate">{{ trailCrumb(section)!.label }}</span>
+            <DropdownMenuItem v-for="crumb in crumbsOf(item)" :key="crumb.href" as-child :class="MENU_INNER_ROW_CLASS">
+              <Link :href="crumb.href" prefetch :cache-for="SHELL_PREFETCH_CACHE_FOR" :title="crumb.title">
+                <span class="min-w-0 flex-1 truncate">{{ crumb.label }}</span>
               </Link>
             </DropdownMenuItem>
           </template>
@@ -181,17 +162,19 @@ import {
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
 import {
-  activeSectionChild,
-  sectionChildHref,
+  holdsSection,
+  innerPages,
+  menuItemHref,
+  menuItems,
   sectionHref,
-  sectionLabel,
   SHELL_PREFETCH_CACHE_FOR,
+  type AdminMenuItem,
   type AdminSection,
   type AdminWorkspace,
 } from '@/Composables/useAdminNavigation';
 import { useOverflowingItems } from '@/Composables/useOverflowingItems';
-import { useRecordTrail } from '@/Composables/useRecordTrail';
-import { sectionIcon } from '@/Constants/adminSections';
+import { useRecordTrail, type TrailCrumb } from '@/Composables/useRecordTrail';
+import { menuItemIcon, sectionIcon } from '@/Constants/adminSections';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
 import { SeasonalAnchor } from '@/Features/Admin/Seasons';
 
@@ -202,26 +185,34 @@ const props = defineProps<{
 
 const listRef = ref<HTMLElement | null>(null);
 const page = usePage();
-const sections = computed(() => props.workspace?.sections ?? []);
+const items = computed(() => props.workspace ? menuItems(props.workspace) : []);
 const { trail, crumbFor } = useRecordTrail();
-// A record or child page can change the tab width without changing the section.
-const { overflowIndexes, setItemRef } = useOverflowingItems(listRef, () => [sections.value, trail.value, page.url]);
+// A record can change the tab width without changing the section.
+const { overflowIndexes, setItemRef } = useOverflowingItems(listRef, () => [items.value, trail.value, page.url]);
 
-const trailCrumb = (section: AdminSection) => crumbFor(section.key);
-const resolvedLabel = (section: AdminSection) => {
-  // route().current() is not reactive; reading the URL re-renders the label on child pages.
-  void page.url;
+const MENU_ROW_CLASS = 'cursor-pointer gap-3 px-3 py-2.5 text-sm font-medium pointer-coarse:min-h-11';
+const MENU_INNER_ROW_CLASS = 'cursor-pointer gap-3 py-2.5 pr-3 pl-10 text-sm text-muted-foreground pointer-coarse:min-h-11';
 
-  return sectionLabel(section, trailCrumb(section));
+const isActive = (item: AdminMenuItem) => holdsSection(item, props.activeSection);
+const isCurrentPage = (section: AdminSection | undefined) => section !== undefined && section.key === props.activeSection?.key;
+
+const crumbsOf = (item: AdminMenuItem): TrailCrumb[] =>
+  item.pages.map(section => crumbFor(section.key)).filter(crumb => crumb !== undefined);
+
+/** The record the tab is named after: the open one, or else the outermost on the trail. */
+const shownCrumb = (item: AdminMenuItem): TrailCrumb | undefined =>
+  (props.activeSection && isActive(item) ? crumbFor(props.activeSection.key) : undefined) ?? crumbsOf(item)[0];
+
+const otherCrumb = (item: AdminMenuItem, section: AdminSection): TrailCrumb | undefined => {
+  const crumb = crumbFor(section.key);
+
+  return crumb && crumb.href !== shownCrumb(item)?.href ? crumb : undefined;
 };
-const resolvedHref = (section: AdminSection) => {
-  const child = activeSectionChild(section);
 
-  return trailCrumb(section)?.href ?? (child ? sectionChildHref(child) : sectionHref(section));
-};
+const itemLabel = (item: AdminMenuItem) => shownCrumb(item)?.label ?? $t(item.label);
 
-const overflowing = computed(() => sections.value.filter((_, index) => overflowIndexes.value.has(index)));
-const activeOverflowing = computed(() => overflowing.value.find(section => section.key === props.activeSection?.key));
+const overflowing = computed(() => items.value.filter((_, index) => overflowIndexes.value.has(index)));
+const activeOverflowing = computed(() => overflowing.value.find(isActive));
 
 // Visi skyriai belongs to no section, so the route itself lights it.
 const onAllSections = computed(() => {
@@ -233,8 +224,6 @@ const onAllSections = computed(() => {
     return false;
   }
 });
-
-const startsGroup = (section: AdminSection, index: number) => index > 0 && section.startsGroup;
 
 const crumbTabClass = (active: boolean) => [
   'flex h-10 items-stretch whitespace-nowrap border-b-2 text-sm font-semibold transition-colors pointer-coarse:h-11',

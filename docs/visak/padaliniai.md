@@ -35,7 +35,7 @@ tests:
 
 # Padaliniai
 
-**ViSAK → Padaliniai** (`/mano/dashboard/atstovavimas/padaliniai`) rodo institucijas, kurioms reikia dėmesio, atstovų aktyvumą, posėdžių laiko juostą ir atstovavimo rodiklius.
+**ViSAK → Stebėsena → Padalinių apžvalga** (`/mano/dashboard/atstovavimas/padaliniai`) rodo institucijas, kurioms reikia dėmesio, atstovų aktyvumą, posėdžių laiko juostą ir atstovavimo rodiklius.
 
 <DocScreenshot name="visak-padaliniai" alt="Padalinių apžvalga su dėmesio sąrašu, atstovų aktyvumu ir posėdžių laiko juosta" href="/mano/dashboard/atstovavimas/padaliniai" />
 
@@ -114,7 +114,7 @@ nebuvo, o **Paklausti atstovų** atveria užklausos langą su pasirinktais padal
 
 <ChangelogNote date="2026-12-07" title="Statistikos skyriai ir filtrai slenkant">
 
-**ViSAK → Statistika** suskirstyta į skyrius: **Aprėptis**, **Posėdžiai**, **Žmonės** ir
+**ViSAK → Stebėsena → Statistika** suskirstyta į skyrius: **Aprėptis**, **Posėdžiai**, **Žmonės** ir
 **Būklės pokyčiai**. Skyrių juosta lieka ekrano viršuje slenkant, rodo, kuriame skyriuje esi, ir
 leidžia peršokti į kitą; telefone skyrius renkamas iš sąrašo. Nuoroda su skyriaus pavadinimu
 (pvz., `#posedziai`) atveria puslapį tame skyriuje.
@@ -148,7 +148,7 @@ o jo užpildymo būsena grafike žymima **Būsena nerodoma**.
 
 ### Būklės pokyčiai {#busenos-pokyciai}
 
-Skiltyje **ViSAK → Statistika** grafikas rodo, kiek institucijų kiekvieną dieną buvo kiekvienos būsenos per pastarąsias **30, 90
+Skiltyje **ViSAK → Stebėsena → Statistika** grafikas rodo, kiek institucijų kiekvieną dieną buvo kiekvienos būsenos per pastarąsias **30, 90
 arba 180 dienų** (numatytoji – 90).
 
 **Posėdis skaičiuojamas tik nuo jo įvedimo.** Vėliau užregistruotas posėdis nepadengia ankstesnių dienų. Perkėlimai, ištrinti pranešimai apie veiklą ir ankstesni institucijų nustatymai ne visada atkuriami, todėl atkurtos dienos turi paaiškinimą grafiko užuominoje.

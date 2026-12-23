@@ -1,9 +1,9 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import type { Component } from 'vue';
-import { Bell, BookA, BookOpen, BookOpenCheck, ChartNoAxesCombined, ChartNoAxesColumn, FileStack, Folder, LayoutDashboard, ListTree, Mail, MailOpen, MailQuestion, MessagesSquare, Route, Settings2, Shapes, ShieldCheck, Tags, Waypoints } from '@lucide/vue';
+import { Bell, BookA, BookOpen, BookOpenCheck, ChartNoAxesCombined, ChartNoAxesColumn, FileStack, Folder, Inbox, LayoutDashboard, ListTree, Mail, MailOpen, MailQuestion, MessagesSquare, PanelTop, Route, Settings2, Shapes, ShieldCheck, Tags, Waypoints } from '@lucide/vue';
 
 import type { NavigationTileItem } from '@/Components/Patterns/NavigationTiles.vue';
-import { sectionHref, type AdminSection } from '@/Composables/useAdminNavigation';
+import { sectionHref, type AdminMenuItem, type AdminSection } from '@/Composables/useAdminNavigation';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 
 const sectionIcons: Record<string, Component> = {
@@ -31,6 +31,22 @@ const sectionIcons: Record<string, Component> = {
 
 export const sectionIcon = (section: AdminSection): Component =>
   getEntityTypeDefinition(section.entityType ?? '')?.icon ?? sectionIcons[section.key] ?? FileStack;
+
+/** Entries whose first page would misrepresent the rest. */
+const menuIcons: Record<string, Component> = {
+  uzklausos: Inbox,
+  stebesena: ChartNoAxesColumn,
+  meniu_ir_nuorodos: PanelTop,
+};
+
+export const menuItemIcon = (item: AdminMenuItem): Component => menuIcons[item.key] ?? sectionIcon(item.pages[0]!);
+
+/** The colour its records carry elsewhere; entries without a record type stay muted. */
+export const menuItemColor = (item: AdminMenuItem): string => {
+  const category = getEntityTypeDefinition(item.pages[0]?.entityType ?? '')?.category;
+
+  return category ? `var(--cat-${category})` : 'var(--muted-foreground)';
+};
 
 export const sectionTile = (section: AdminSection): NavigationTileItem => ({
   key: section.key,

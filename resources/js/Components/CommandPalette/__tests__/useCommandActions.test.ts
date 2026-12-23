@@ -21,7 +21,6 @@ const section = (key: string, routeName: string, entityType: string | null = nul
   entityType,
   collectionActions: [],
   matches: [routeName.endsWith('.index') ? `${routeName.slice(0, -5)}*` : routeName],
-  startsGroup: false,
 });
 
 const workspace = (key: string, sections: ReturnType<typeof section>[], createActions: unknown[] = []) => ({
@@ -119,6 +118,18 @@ describe('useCommandActions', () => {
     resolve().actions.value.find(action => action.id === 'create-screen_action')?.action();
 
     expect(open).toHaveBeenCalledWith({ flow });
+  });
+
+  it('offers a page listed in two workspaces once', () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({ adminNavigation: {
+      workspaces: [
+        workspace('atstovavimas', [section('institucijos', 'institutions.index')]),
+        workspace('organizacija', [section('pareigybes', 'duties.index'), section('institucijos', 'institutions.index')]),
+      ],
+      commandActions: [],
+    } }));
+
+    expect(resolve().actions.value.map(action => action.id).filter(id => id.endsWith('-institucijos'))).toHaveLength(1);
   });
 
   it('marks catalog sections as pinnable by their relative path', () => {
