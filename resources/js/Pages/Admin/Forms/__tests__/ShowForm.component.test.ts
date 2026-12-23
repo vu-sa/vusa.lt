@@ -30,7 +30,7 @@ describe('ShowForm', () => {
         stubs: {
           ...commonStubs,
           RecordActivity: true,
-          SimpleDataTable: true,
+          RegistrationTable: true,
         },
       },
     });
