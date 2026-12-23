@@ -43,11 +43,7 @@ class SyncStaleDocumentsJob implements ShouldQueue
     public function handle(): void
     {
         $totalPublished = $this->refreshable()->count();
-        $dailyQuota = $totalPublished > 0 ? (int) ceil($totalPublished / self::REFRESH_CYCLE_DAYS) : 0;
-
-        $documentsToRefresh = $dailyQuota > 0
-            ? $this->getDocumentsForRefresh($dailyQuota)
-            : new Collection;
+        $documentsToRefresh = $this->documentsToRefresh();
 
         foreach ($documentsToRefresh->values() as $index => $document) {
             SyncDocumentFromSharePointJob::dispatch($document)
@@ -56,9 +52,26 @@ class SyncStaleDocumentsJob implements ShouldQueue
 
         Log::info('Completed rolling document refresh dispatch', [
             'total_published' => $totalPublished,
-            'daily_quota' => $dailyQuota,
+            'daily_quota' => $this->dailyQuota($totalPublished),
             'dispatched' => $documentsToRefresh->count(),
         ]);
+    }
+
+    /**
+     * Today's share of the cycle; the command's dry run reports the same selection.
+     *
+     * @return Collection<int, Document>
+     */
+    public function documentsToRefresh(): Collection
+    {
+        $dailyQuota = $this->dailyQuota($this->refreshable()->count());
+
+        return $dailyQuota > 0 ? $this->getDocumentsForRefresh($dailyQuota) : new Collection;
+    }
+
+    private function dailyQuota(int $totalPublished): int
+    {
+        return (int) ceil($totalPublished / self::REFRESH_CYCLE_DAYS);
     }
 
     /**
