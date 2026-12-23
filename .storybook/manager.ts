@@ -59,8 +59,8 @@ addGlobalSelect({
   label: 'Background',
   root: 'admin-',
   options: [
-    { value: 'plain', title: 'Background: plain' },
-    { value: 'winter', title: 'Background: winter' },
-    { value: 'snow', title: 'Background: snowing' },
+    { value: 'plain', title: 'Plain' },
+    { value: 'winter', title: 'Winter sky' },
+    { value: 'snow', title: 'Winter sky, snowing' },
   ],
 });
