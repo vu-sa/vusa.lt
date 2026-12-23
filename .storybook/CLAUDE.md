@@ -8,13 +8,13 @@ Storybook is the **catalogue** for both VU SA surfaces (`vusa.lt` public and Man
 
 ## Sidebar taxonomy and surface pinning
 
-Every story lives under one of three top-level roots ordered by `storySort` in `.storybook/preview.ts`:
+Every story lives under one of three top-level roots ordered by `storySorts` in `.storybook/main.ts`:
 
 | Root | Surface pin (`globals`) | What belongs here |
 |---|---|---|
-| `Shared/` | *(none by default)* | Cross-surface tokens (`Colour System`), `Brand/*`, `Shared/*` (`StartFmPlayer`) |
-| `Public/` | `globals: { surface: 'public' }` | `Public/Base/*`, `Public/Chrome`, `Public/Blocks/*`, `Public/News`, public features |
-| `Admin/` | `globals: { surface: 'admin' }` | `Admin/Surface`, `Admin/Shell`, `Admin/Pages/*` (home, overview, login), `Admin/Collections/*`, `Admin/Action window`, `Admin/Patterns/*`, `Admin/Forms/*`, `Admin/Features/*`, `Admin/Record pages/*`, `Admin/Seasons/*` |
+| `Shared/` | *(none by default)* | `Brand/*`, `Shared/*` (`StartFmPlayer`) |
+| `Public/` | `globals: { surface: 'public' }` | `Public/Design tokens`, `Public/Base/*`, `Public/Chrome`, `Public/Blocks/*`, `Public/News`, public features |
+| `Admin/` | `globals: { surface: 'admin' }` | `Admin/Design tokens`, `Admin/Surface`, `Admin/Shell`, `Admin/Pages/*` (home, overview, login), `Admin/Collections/*`, `Admin/Action window`, `Admin/Patterns/*`, `Admin/Forms/*`, `Admin/Features/*`, `Admin/Record pages/*`, `Admin/Seasons/*` |
 
 The Surface select shows on `Shared/` stories only (`.storybook/manager.ts`). Pin the root's surface in every `Public/` and `Admin/` meta so switching surfaces on a `Shared/` story never leaks the wrong `data-surface` into the next story. A single story may override it to show the other surface (`SeasonalOnPublicPages`, RuledGrid's admin story).
 

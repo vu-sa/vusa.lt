@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 /**
  * Guards the colour-system token list (.ai/rules/css.md)
  * so a rename can't silently drop a role or category — the "snapshot test" the rules doc asks
- * for. Contrast itself is checked in Storybook (ColourSystem.stories.ts, a11y: 'error'), not
+ * for. Contrast itself is checked in Storybook (DesignTokens.stories.ts, a11y: 'error'), not
  * here: jsdom has no CSS cascade, so this only asserts the tokens exist and are wired the way
  * the rules require — var()-indirected in the Tailwind mapping, not inlined, so a surface could
  * re-scope them later.

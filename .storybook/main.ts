@@ -46,6 +46,17 @@ export default defineMain({
       hideFromFilterPanel: true,
     },
   },
+  // Storybook 11 reads the sidebar order here; `options.storySort` in preview.ts is ignored.
+  storySorts: [{
+    order: [
+      'Shared',
+      ['Brand', '*'],
+      'Public',
+      ['Design tokens', 'Base', 'Chrome', 'Blocks', 'News', '*'],
+      'Admin',
+      ['Design tokens', 'Surface', 'Shell', 'Pages', 'Collections', 'Action window', 'Patterns', 'Forms', ['Types and categories', 'Content', 'People', 'Representation', 'Reservations', 'Learning', 'Other', 'Settings'], 'Features', 'Record pages', 'Seasons', '*'],
+    ],
+  }],
   typescript: {
     check: false,
   },

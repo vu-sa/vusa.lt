@@ -1,20 +1,37 @@
+import { expect, waitFor } from 'storybook/test';
+
 import preview from '#storybook/preview';
+import DesignTokens from '@/Components/Shared/DesignTokens.vue';
 
 /**
- * The colour system (.ai/rules/css.md) — six status roles + eight entity categories.
- *
- * `a11y: { test: 'error' }` is the validation mechanism itself: every role renders as real text on
- * its real surface, so axe's `color-contrast` rule asserts the 4.5:1 requirement in a real browser.
+ * Every colour, typeface and corner in Mano VU SA, read from `resources/css`. Swatches paint with the
+ * page's own variables, so switch Theme in the toolbar to see the dark values.
  */
 const meta = preview.meta({
-  title: 'Shared/Colour System',
-  parameters: { a11y: { test: 'error' } },
+  title: 'Admin/Design tokens',
+  component: DesignTokens,
+  globals: { surface: 'admin' },
+  parameters: { a11y: { test: 'error' }, controls: { disable: true } },
 });
 
 export default meta;
 
-/** One row per status role: tinted badge + icon + word (never colour alone). */
-export const StatusRoles = meta.story({
+export const Colours = meta.story({
+  args: { show: 'colours' },
+  play: async ({ canvasElement }) => {
+    // A token the sheet cannot paint would leave a see-through swatch.
+    await waitFor(() => expect(canvasElement.querySelectorAll('[data-token]').length).toBeGreaterThan(50));
+    const unpainted = [...canvasElement.querySelectorAll<HTMLElement>('[data-token]')]
+      .filter(swatch => getComputedStyle(swatch).backgroundColor === 'rgba(0, 0, 0, 0)')
+      .map(swatch => swatch.dataset.token);
+    await expect(unpainted).toEqual([]);
+  },
+});
+
+export const TypeAndCorners = meta.story({ args: { show: 'type' } });
+
+/** Tinted badge, icon and word, never colour alone. Real text, so axe holds every role to 4.5:1. */
+export const Statuses = meta.story({
   render: () => ({
     template: `
       <div class="flex flex-col gap-3 bg-background p-6">
@@ -84,15 +101,13 @@ export const Categories = meta.story({
 });
 
 /** Automated dark-mode contrast check for status roles on the admin surface. */
-export const StatusRolesDarkCheck = meta.story({
+export const StatusesDarkCheck = Statuses.extend({
   tags: ['dark-check'],
-  globals: { surface: 'admin', theme: 'dark' },
-  render: StatusRoles.input.render,
+  globals: { theme: 'dark' },
 });
 
 /** Automated dark-mode contrast check for entity categories on the admin surface. */
-export const CategoriesDarkCheck = meta.story({
+export const CategoriesDarkCheck = Categories.extend({
   tags: ['dark-check'],
-  globals: { surface: 'admin', theme: 'dark' },
-  render: Categories.input.render,
+  globals: { theme: 'dark' },
 });

@@ -198,19 +198,6 @@ export default definePreview({
       },
     },
 
-    options: {
-      storySort: {
-        order: [
-          'Shared',
-          ['Colour System', 'Brand', '*'],
-          'Public',
-          ['Base', 'Chrome', 'Blocks', 'News', '*'],
-          'Admin',
-          ['Surface', 'Shell', 'Pages', 'Collections', 'Action window', 'Patterns', 'Forms', ['Types and categories', 'Content', 'People', 'Representation', 'Reservations', 'Learning', 'Other', 'Settings'], 'Features', 'Record pages', 'Seasons', '*'],
-        ],
-      },
-    },
-
     a11y: {
       // 'todo' globally; design-system primitives and migrated surfaces opt up to 'error'.
       test: 'todo',
