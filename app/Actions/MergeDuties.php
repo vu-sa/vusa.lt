@@ -10,16 +10,20 @@ use App\Models\MailingListSource;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
+use App\Support\Dutiables\DutiablePeriods;
 use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MergeRepointer;
 use App\Support\MorphMap;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /** Moves everything a duplicate duty carries onto the kept one, then deletes the duplicate permanently; DutyMergeCoverageTest keeps the maps complete. */
 class MergeDuties
 {
+    public const string SEAT_FOLDED_EVENT = 'duty_merge_seat_folded';
+
     /** Columns repointed as they are. */
     public const array REPOINT = [
         ['duty_names', 'duty_id'],
@@ -65,9 +69,11 @@ class MergeDuties
                 DutyAssignmentActor::system(fn () => Dutiable::query()->whereIn('duty_id', $sourceIds)
                     ->each(fn (Dutiable $term) => $term->update(['duty_id' => $kept->id])));
 
+                // Resolve self-seats before overlap collapse can delete or combine their sources.
+                $collapsedSeats = DutyAssignmentActor::system(fn () => self::foldSelfSeats($kept));
                 $summary = [
                     'moved_assignments' => $movedAssignments,
-                    'collapsed_assignments' => CollapseOverlappingDutiables::execute($kept),
+                    'collapsed_assignments' => $collapsedSeats + CollapseOverlappingDutiables::execute($kept),
                     'moved_types' => 0,
                     'moved_roles' => 0,
                     'moved_ex_officio' => self::mergeExOfficioLinks($kept, $sourceIds),
@@ -214,6 +220,98 @@ class MergeDuties
         DB::table('duty_tenant')->whereIn('duty_id', $sourceIds)->delete();
 
         return $moved;
+    }
+
+    private static function foldSelfSeats(Duty $kept): int
+    {
+        $seats = $kept->dutiables()
+            ->where('ended_by_institution_deactivation', false)
+            ->whereHas('viaDutiable', fn ($query) => $query->where('duty_id', $kept->id))
+            ->with(['studyPrograms', 'viaDutiable.studyPrograms'])
+            ->orderBy('id')->lockForUpdate()->get();
+        $collapsed = 0;
+        foreach ($seats as $seat) {
+            $collapsed += (int) self::foldSelfSeat($seat);
+        }
+
+        return $collapsed;
+    }
+
+    private static function foldSelfSeat(Dutiable $seat): bool
+    {
+        $source = $seat->viaDutiable;
+        $overlapsSource = $source !== null && ! $source->ended_by_institution_deactivation
+            && $source->dutiable_id === $seat->dutiable_id && $source->dutiable_type === $seat->dutiable_type
+            && DutiablePeriods::overlapDays($seat, $source) > 0;
+        $covered = $overlapsSource && $source->tenant_id === $seat->tenant_id;
+        $survivors = $covered ? collect([$source]) : collect();
+        $original = DutiablePeriods::dates($seat);
+        $past = clone $seat;
+        $yesterday = today()->subDay();
+        $past->end_date = min($seat->end_date ?? $yesterday, $yesterday);
+        $history = $past->start_date->lte($past->end_date)
+            ? DutiablePeriods::remainders($past, $survivors)
+            : [];
+        $manual = ['via_dutiable_id' => null, 'assignment_origin' => 'manual'];
+
+        if (! $covered && $history !== []) {
+            $seat->update([...$history[0], ...$manual]);
+            self::suppressFoldBoundaries($seat, $source, $original);
+
+            return false;
+        }
+
+        $hasPhotoMedia = $history !== [] && $seat->getFirstMedia('photo') !== null;
+        if ($overlapsSource) {
+            CollapseOverlappingDutiables::copyDetails($source, $seat, copyPhoto: blank($source->additional_photo));
+        }
+        if ($hasPhotoMedia) {
+            // Only the row receiving the Media should rebuild its photo cache.
+            $seat->fill(['additional_photo' => null, 'additional_photo_focal_point' => null]);
+        }
+        foreach ($history as $period) {
+            $remainder = $seat->replicate()->unsetRelations();
+            $remainder->fill([...$period, ...$manual]);
+            CollapseOverlappingDutiables::copyDetails($remainder, $seat);
+            self::suppressFoldBoundaries($remainder, $source, $original);
+            $survivors->push($remainder);
+        }
+        if ($survivors->isEmpty() && $source !== null) {
+            $survivors->push($source);
+        }
+        CollapseOverlappingDutiables::repointComments($seat, $survivors);
+        $seat->delete();
+
+        return true;
+    }
+
+    /** @param array{start_date: string, end_date: string|null} $original */
+    private static function suppressFoldBoundaries(Dutiable $term, ?Dutiable $source, array $original): void
+    {
+        if ($source === null || $source->dutiable_id !== $term->dutiable_id || $source->dutiable_type !== $term->dutiable_type) {
+            return;
+        }
+
+        $dates = DutiablePeriods::dates($term);
+        $previousDay = $term->start_date->copy()->subDay();
+        $nextDay = $term->end_date?->copy()->addDay();
+        $suppressed = [];
+        if ($dates['start_date'] !== $original['start_date'] && self::sourceCoversDay($source, $previousDay)) {
+            $suppressed['started'] = $dates['start_date'];
+        }
+        if ($dates['end_date'] !== $original['end_date'] && $nextDay !== null && self::sourceCoversDay($source, $nextDay)) {
+            $suppressed['ended'] = $nextDay->toDateString();
+        }
+        if ($suppressed !== []) {
+            activity()->performedOn($term)->event(self::SEAT_FOLDED_EVENT)
+                ->withProperties(['suppressed_access_changes' => $suppressed])
+                ->log(self::SEAT_FOLDED_EVENT);
+        }
+    }
+
+    private static function sourceCoversDay(Dutiable $source, Carbon $day): bool
+    {
+        return $source->start_date->lte($day) && ($source->end_date === null || $source->end_date->gte($day));
     }
 
     private static function mergeExOfficioLinks(Duty $kept, array $sourceIds): int

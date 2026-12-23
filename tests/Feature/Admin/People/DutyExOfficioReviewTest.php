@@ -288,6 +288,37 @@ test('a resync cannot make a selected duplicate deletion lose historical coverag
     $this->assertModelExists($duplicate);
 });
 
+test('requires a resync when a short linked seat would leave a gap in a legacy term', function (): void {
+    reviewSourceUpdate($this->source, ['start_date' => '2025-01-01', 'end_date' => '2025-02-28']);
+    $second = reviewFixture([
+        'duty_id' => $this->sourceDuty->id, 'dutiable_id' => $this->holder->id,
+        'start_date' => '2025-03-01', 'end_date' => '2025-03-31',
+    ]);
+    $seat = reviewCandidate([
+        'via_dutiable_id' => $second->id, 'assignment_origin' => 'ex_officio',
+        'start_date' => '2025-03-01', 'end_date' => '2025-03-05',
+    ]);
+    $candidate = reviewCandidate(['start_date' => '2025-01-01', 'end_date' => '2025-03-31']);
+    $targetRows = fn () => Dutiable::where('duty_id', $this->targetDuty->id)
+        ->orderBy('id')->get()->map->getAttributes()->all();
+    $before = $targetRows();
+    $plan = reviewPreview();
+    $link = collect($plan['items'])->firstWhere('kind', 'link');
+    $resync = collect($plan['items'])->firstWhere('kind', 'resync');
+
+    reviewApply($plan, [$link['id']])->assertUnprocessable();
+    expect($targetRows())->toBe($before)
+        ->and($link['requires'])->toBe([$resync['id']]);
+
+    reviewApply($plan, [$link['id'], $resync['id']])->assertSessionHasNoErrors();
+    expect($candidate->fresh()->via_dutiable_id)->toBe($this->source->id)
+        ->and($candidate->fresh()->start_date->toDateString())->toBe('2025-01-01')
+        ->and($candidate->fresh()->end_date->toDateString())->toBe('2025-02-28')
+        ->and($seat->fresh()->start_date->toDateString())->toBe('2025-03-01')
+        ->and($seat->fresh()->end_date->toDateString())->toBe('2025-03-31')
+        ->and($targetRows())->toHaveCount(2);
+});
+
 test('a source duty entry reviews all of its targets', function (): void {
     $other = Duty::factory()->create(['institution_id' => $this->targetDuty->institution_id]);
     $this->sourceDuty->exOfficioTargetDuties()->attach($other);
@@ -295,6 +326,30 @@ test('a source duty entry reviews all of its targets', function (): void {
     expect(collect($plan['items'])->pluck('target_duty_id')->sort()->values()->all())
         ->toBe(collect([$this->targetDuty->id, $other->id])->sort()->values()->all());
 });
+
+test('a link preserves past gaps and offers to end only a remainder that still grants access', function (bool $hasCurrentRemainder): void {
+    reviewSourceUpdate($this->source, ['start_date' => '2026-01-01', 'end_date' => '2026-06-30']);
+    reviewFixture([
+        'duty_id' => $this->sourceDuty->id, 'dutiable_id' => $this->holder->id,
+        'start_date' => '2026-07-10', 'end_date' => $hasCurrentRemainder ? '2026-09-30' : null,
+    ]);
+    $candidate = reviewCandidate(['start_date' => '2026-01-01', 'end_date' => '2026-10-30']);
+    $plan = reviewPreview();
+    $link = collect($plan['items'])->firstWhere('kind', 'link');
+
+    expect($link['orphan'])->toBe($hasCurrentRemainder);
+    $choices = $hasCurrentRemainder ? [$link['id'] => 'end'] : [];
+    reviewApply($plan, extra: ['remainder_choices' => $choices])->assertSessionHasNoErrors();
+
+    $pastGap = $this->holder->dutiables()->where('duty_id', $this->targetDuty->id)
+        ->where('assignment_origin', 'manual')->sole();
+    expect($pastGap->start_date->toDateString())->toBe('2026-07-01')
+        ->and($pastGap->end_date->toDateString())->toBe('2026-07-09')
+        ->and($candidate->fresh()->via_dutiable_id)->toBe($this->source->id);
+})->with([
+    'with a current remainder' => true,
+    'with only a past remainder' => false,
+]);
 
 test('source and target institutions must remain active between preview and apply', function (): void {
     $row = reviewCandidate();

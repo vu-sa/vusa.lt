@@ -1,10 +1,13 @@
 <?php
 
+use App\Actions\Dutiables\ReconcileExOfficioSeats;
 use App\Actions\GetRecentAccessChanges;
 use App\Actions\GetUserAccessSummary;
+use App\Actions\MergeDuties;
 use App\Enums\EmailDelivery;
 use App\Models\Duty;
 use App\Models\Institution;
+use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\AccessChangedNotification;
@@ -72,6 +75,31 @@ describe('GetRecentAccessChanges', function (): void {
         giveTerm(User::factory()->create(), $this->tenant, '2026-09-20');
 
         expect(GetRecentAccessChanges::execute($this->user, 14))->toBeEmpty();
+    });
+
+    test('a duty merge hides artificial seat boundaries and still reports a real loss of access', function (): void {
+        $institution = Institution::factory()->for($this->tenant)->create();
+        $kept = Duty::factory()->for($institution)->create();
+        $source = Duty::factory()->for($institution)->create();
+        $source->exOfficioTargetDuties()->attach($kept);
+        $kept->assignableTenants()->attach($this->tenant);
+        Dutiable::factory()->forDuty($source)->forUser($this->user)->create([
+            'start_date' => '2026-01-01', 'end_date' => null,
+        ]);
+
+        $departing = User::factory()->create();
+        $term = Dutiable::factory()->forDuty($source)->forUser($departing)->create([
+            'start_date' => '2026-01-01', 'end_date' => null,
+        ]);
+        $term->derivedDutiables()->sole()->update(['tenant_id' => null]);
+        ReconcileExOfficioSeats::paused(fn () => $term->update(['end_date' => '2026-09-15']));
+
+        MergeDuties::execute($kept, collect([$source]));
+
+        expect(GetRecentAccessChanges::execute($this->user, 7))->toBeEmpty()
+            ->and(collect(GetRecentAccessChanges::execute($departing, 7))->map(fn (array $change) => [
+                $change['kind'], $change['effectiveOn'],
+            ])->all())->toBe([['ended', '2026-09-20'], ['ended', '2026-09-16']]);
     });
 });
 
