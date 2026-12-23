@@ -630,6 +630,12 @@ watch(() => working.value.kind, (kind) => {
   }
 });
 
+watch(() => props.locked, (isLocked) => {
+  if (isLocked) {
+    choosing.value = false;
+  }
+});
+
 </script>
 
 <style scoped>

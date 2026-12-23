@@ -14,15 +14,20 @@ const weather = ref<SeasonWeather | null>(null);
 /** Everyone currently showing the weather; one fetch serves them all. */
 const consumers = new Set<() => boolean>();
 let timer: ReturnType<typeof setInterval> | null = null;
+let listening = false;
 let loadedFor: SeasonCity | null = null;
 let loadedAt = 0;
 
 const wanted = () => [...consumers].some(enabled => enabled());
+const isHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
 
 const load = async (force = false) => {
   if (!wanted()) {
     weather.value = null;
     loadedFor = null;
+    return;
+  }
+  if (!force && isHidden()) {
     return;
   }
   // The shell and the tree page both mount: the second asks within the window and gets the cached answer.
@@ -45,6 +50,18 @@ const load = async (force = false) => {
   }
 };
 
+const refresh = () => {
+  if (!isHidden()) {
+    void load(true);
+  }
+};
+
+const onVisibilityChange = () => {
+  if (!isHidden()) {
+    void load();
+  }
+};
+
 watch(city, () => load(true));
 
 /**
@@ -54,15 +71,25 @@ watch(city, () => load(true));
 export function useSeasonWeather(enabled: () => boolean) {
   onMounted(() => {
     consumers.add(enabled);
-    timer ??= setInterval(() => load(true), REFRESH_MS);
+    timer ??= setInterval(refresh, REFRESH_MS);
+    if (!listening && typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      listening = true;
+    }
     load();
   });
 
   onBeforeUnmount(() => {
     consumers.delete(enabled);
-    if (consumers.size === 0 && timer !== null) {
-      clearInterval(timer);
-      timer = null;
+    if (consumers.size === 0) {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (listening && typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        listening = false;
+      }
     }
   });
 

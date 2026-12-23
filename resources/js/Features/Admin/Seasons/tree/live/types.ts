@@ -57,6 +57,10 @@ export interface SeasonTreeMine {
   rehangAt: string | null;
 }
 
+export interface SavedTreeOrnament extends TreeOrnamentData {
+  mine: SeasonTreeMine;
+}
+
 /** Someone else carrying an ornament right now (whispered, never stored). */
 export interface CarriedOrnament extends OrnamentDraft {
   /** `alias`: the carrier chose to play as the turtle; `id` is then a per-visit one. */

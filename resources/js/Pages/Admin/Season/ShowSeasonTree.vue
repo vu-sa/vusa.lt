@@ -115,7 +115,7 @@
 import { Head } from '@inertiajs/vue3';
 import { useIntervalFn, useLocalStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, provide, ref, useTemplateRef } from 'vue';
+import { computed, provide, ref, useTemplateRef, watch } from 'vue';
 
 import { Checkbox } from '@/Components/ui/checkbox';
 import type { SeasonTreeProps } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
@@ -140,7 +140,6 @@ defineOptions({ layout: undefined });
 
 const props = defineProps<SeasonTreeProps & {
   emblems: EmblemTexts;
-  locksAt?: string | null;
   /** 0 at the season's start, 1 at the lock: how much snow has settled. */
   snowCover?: number;
   /** Preview only (Storybook): weather to show instead of fetching the chosen city's. */
@@ -148,6 +147,7 @@ const props = defineProps<SeasonTreeProps & {
 }>();
 
 const tree = useSeasonTree(props);
+const { locked } = tree;
 provide(emblemTextsKey, computed(() => ({ ...props.emblems, ...tree.revealedEmblems })));
 const liveSeason = computed(() => Boolean(tree.advent.value));
 const sky = useSeasonWeather(() => liveSeason.value && props.weather === undefined);
@@ -182,7 +182,7 @@ const focus = ref<string | null>(null);
 const pointedAt = ref<string | null>(null);
 
 const onHang = async (rest: Point) => {
-  if (tree.busy.value) {
+  if (tree.busy.value || locked.value) {
     return;
   }
   const saved = await tree.hang(rest);
@@ -196,6 +196,13 @@ const cancel = () => {
   carrying.value = false;
   tree.dropCarry();
 };
+
+// Sync so a carry in progress drops before the lock disconnects the channel.
+watch(locked, (isLocked) => {
+  if (isLocked && carrying.value) {
+    cancel();
+  }
+}, { flush: 'sync' });
 
 /** "Rasti mano": the ornament swings and lights up for a moment, nothing opens. */
 const found = ref<{ id: string; at: number } | null>(null);
