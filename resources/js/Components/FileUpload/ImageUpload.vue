@@ -529,39 +529,45 @@ async function processFile(rawFile: File): Promise<File> {
   }
 }
 
-// Handle files update from Upload component
-async function handleFilesUpdate(newFiles: UploadFile[]) {
-  if (isBusy.value || disposed) return;
-
-  localFiles.value = [...newFiles];
-  const filesToProcess = localFiles.value.filter(
-    f => f.file && f.status !== 'error' && !f.id.startsWith('processed-') && !f.id.startsWith('existing-'),
-  );
-
-  isBusy.value = filesToProcess.length > 0;
+async function runFilePipeline(
+  items: Array<{ uploadFile: UploadFile; sourceFile: File; compress: boolean; apply: (file: File) => void | Promise<void> }>,
+  updateOnError = false,
+): Promise<void> {
+  isBusy.value = items.length > 0;
+  let hadError = false;
   try {
-    for (const uploadFile of filesToProcess) {
-      if (!uploadFile.file) continue;
+    for (const { uploadFile, sourceFile, compress, apply } of items) {
       if (isMedia.value) uploadFile.status = 'pending';
       try {
-        const processedFile = await processFile(uploadFile.file);
+        const processed = compress ? await processFile(sourceFile) : sourceFile;
         if (disposed) return;
-
-        uploadFile.file = processedFile;
-        uploadFile.id = `processed-${uploadFile.id}`;
+        uploadFile.file = processed;
+        await apply(processed);
+        if (disposed) return;
         if (isMedia.value) await uploadFileToServer(uploadFile);
       }
       catch {
         if (disposed) return;
+        hadError = true;
         uploadFile.status = 'error';
         uploadFile.error = trans('forms.image_upload.failed');
       }
     }
-    if (!disposed) updateModels();
+    if (!disposed && (!hadError || updateOnError)) updateModels();
   }
   finally {
     isBusy.value = false;
   }
+}
+
+// Handle files update from Upload component
+async function handleFilesUpdate(newFiles: UploadFile[]) {
+  if (isBusy.value || disposed) return;
+  localFiles.value = [...newFiles];
+  const items = localFiles.value
+    .filter((f): f is UploadFile & { file: File } => Boolean(f.file) && f.status !== 'error' && !f.id.startsWith('processed-') && !f.id.startsWith('existing-'))
+    .map(uploadFile => ({ uploadFile, sourceFile: uploadFile.file, compress: true, apply: () => { uploadFile.id = `processed-${uploadFile.id}`; } }));
+  await runFilePipeline(items, true);
 }
 
 // Stage the file as a pending upload (media mode)
@@ -688,47 +694,33 @@ function openCropper(uploadFile: UploadFile) {
 async function handleCropFinish(data: { dataUrl: string; blob: Blob }) {
   if (isBusy.value || disposed) return;
   showCropperModal.value = false;
-
-  // Find the file being cropped
-  const fileIndex = localFiles.value.findIndex(f => f.id === cropperFileId.value);
-  if (fileIndex === -1) return;
-
-  const uploadFile = localFiles.value[fileIndex];
+  const uploadFile = localFiles.value.find(f => f.id === cropperFileId.value);
   if (!uploadFile) return;
 
-  // Create File from blob
   const fileType = data.blob.type || 'image/webp';
   const extension = fileType === 'image/png' ? '.png' : fileType === 'image/jpeg' ? '.jpg' : '.webp';
-  const fileName = uploadFile.name.replace(/\.[^.]+$/, extension);
-  const croppedFile = new File([data.blob], fileName, { type: fileType });
+  const croppedFile = new File([data.blob], uploadFile.name.replace(/\.[^.]+$/, extension), { type: fileType });
 
-  isBusy.value = true;
   try {
-    // Default crop output has already been encoded at the target quality.
-    const processedFile = typeof props.compress === 'object' ? await processFile(croppedFile) : croppedFile;
-    if (disposed) return;
-
-    uploadFile.file = processedFile;
-    uploadFile.url = processedFile === croppedFile
-      ? data.dataUrl
-      : await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result));
-          reader.onerror = () => reject(reader.error);
-          reader.readAsDataURL(processedFile);
-        });
-    uploadFile.name = processedFile.name;
-
-    if (isMedia.value) await uploadFileToServer(uploadFile);
-    if (!disposed) updateModels();
-  }
-  catch {
-    if (disposed) return;
-    uploadFile.status = 'error';
-    uploadFile.error = trans('forms.image_upload.failed');
+    await runFilePipeline([{
+      uploadFile,
+      sourceFile: croppedFile,
+      // Default crop output has already been encoded at the target quality.
+      compress: typeof props.compress === 'object',
+      apply: async (processed) => {
+        uploadFile.url = processed === croppedFile
+          ? data.dataUrl
+          : await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result));
+              reader.onerror = () => reject(reader.error);
+              reader.readAsDataURL(processed);
+            });
+        uploadFile.name = processed.name;
+      },
+    }]);
   }
   finally {
-    isBusy.value = false;
     cropperImageUrl.value = null;
     cropperFileId.value = null;
   }

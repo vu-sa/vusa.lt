@@ -1,5 +1,8 @@
 import { buildProfileParams } from '@/Search/core/profiles';
 import type { AdminSearchConfig } from '@/Search/core/types';
+import { CALENDAR_BROWSE_SORT, CALENDAR_SEARCH_DEFAULTS } from '@/Search/public/calendar';
+import { NEWS_BROWSE_SORT, NEWS_SEARCH_DEFAULTS } from '@/Search/public/news';
+import { PAGE_BROWSE_SORT, PAGE_SEARCH_DEFAULTS } from '@/Search/public/pages';
 
 import { buildInfix } from '../Utils/searchParams';
 
@@ -13,9 +16,9 @@ interface CollectionSearchFallback {
 export const ADMIN_SEARCH_FALLBACKS: Record<string, CollectionSearchFallback> = {
   meetings: { queryBy: 'title,description,institution_name_lt,institution_name_en,institution_names,tenant_shortnames', weights: '10,5,4,4,3,2', defaultSort: 'start_time:desc' },
   agenda_items: { queryBy: 'title,description,student_benefit,meeting_title', weights: '10,5,3,4', defaultSort: 'meeting_start_time:desc' },
-  news: { queryBy: 'title,short', weights: '10,5', defaultSort: 'publish_time:desc' },
-  pages: { queryBy: 'title,meta_description', weights: '10,4', defaultSort: 'created_at:desc' },
-  calendar: { queryBy: 'title,title_lt,title_en', weights: '10,8,8', defaultSort: 'date:desc' },
+  news: { queryBy: NEWS_SEARCH_DEFAULTS.query_by, weights: '10,5', defaultSort: NEWS_BROWSE_SORT },
+  pages: { queryBy: `${PAGE_SEARCH_DEFAULTS.query_by},meta_description`, weights: '10,4', defaultSort: PAGE_BROWSE_SORT },
+  calendar: { queryBy: CALENDAR_SEARCH_DEFAULTS.query_by, weights: CALENDAR_SEARCH_DEFAULTS.query_by_weights, defaultSort: CALENDAR_BROWSE_SORT },
   institutions: { queryBy: 'name_lt,name_en,short_name_lt,short_name_en,alias,email', weights: '10,8,6,4,3,2', defaultSort: 'created_at:desc' },
   resources: { queryBy: 'name_lt,name_en,description_lt,description_en,location', weights: '10,8,4,4,3', defaultSort: 'created_at:desc', numTypos: '2,2,2,2,0' },
   duties: { queryBy: 'name_lt,name_en,email,former_names,institution_name_lt,institution_name_en,current_user_names,previous_user_names', weights: '10,8,4,4,4,3,3,2', defaultSort: 'name_lt:asc' },
