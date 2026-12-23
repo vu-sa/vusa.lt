@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { inject } from 'vue';
+
+import { DUTY_WIZARD_CONTEXT, type DutyWizardContext } from '@/Components/DutyUserWizard/wizardContext';
 
 import DutyUserUpdateWizard from '../DutyUserUpdateWizard.vue';
 
@@ -70,5 +73,34 @@ describe('DutyUserUpdateWizard.vue', () => {
     expect(desktopSidebar.exists()).toBe(true);
     expect(desktopSidebar.classes()).toContain('hidden');
     expect(desktopSidebar.classes()).toContain('lg:block');
+  });
+
+  it('offers only the study programmes of the chosen duty\'s padalinys', () => {
+    let context: DutyWizardContext | undefined;
+    let wizard: { setInstitution: (institution: App.Entities.Institution) => void } | undefined;
+
+    mount(DutyUserUpdateWizard, {
+      props: {
+        ...defaultProps,
+        studyPrograms: [{ id: 'own', name: 'Teisė', tenant_id: 1 }, { id: 'other', name: 'Fizika', tenant_id: 2 }] as never,
+      },
+      global: {
+        stubs: {
+          Teleport: true,
+          Head: true,
+          Link: true,
+          Step1InstitutionSelect: {
+            setup() {
+              context = inject(DUTY_WIZARD_CONTEXT);
+              wizard = inject('dutyUserWizard');
+              return () => null;
+            },
+          },
+        },
+      },
+    });
+    wizard!.setInstitution(defaultProps.institutions[0]!);
+
+    expect(context!.programs.value.map(program => program.id)).toEqual(['own']);
   });
 });

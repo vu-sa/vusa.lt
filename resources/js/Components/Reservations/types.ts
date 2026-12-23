@@ -2,8 +2,8 @@ import type { DashboardReservation, ReservationPivot, ReservationResource } from
 
 export type { ReservationAvailabilityRow } from '@/Utils/ReservationStatus';
 
-/** `resolved` is not a server decision — it fast-forwards items to their final approved state. */
-export type ReservationDecision = 'approved' | 'rejected' | 'cancelled' | 'resolved' | 'backtracked' | 'not_collected';
+/** `resolved` is not a server decision — it fast-forwards items to their final approved state. `lent` is a participant's approval of a reserved item. */
+export type ReservationDecision = 'approved' | 'lent' | 'rejected' | 'cancelled' | 'resolved' | 'backtracked' | 'not_collected';
 
 /** Why a cart line cannot be submitted as it stands. */
 export type ReservationCartProblem = 'unavailable' | 'not_reservable' | 'removed';

@@ -69,7 +69,7 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Ban, Check, CheckCheck, PackageX, Undo2, X } from '@lucide/vue';
+import { Ban, Check, CheckCheck, PackageCheck, PackageX, Undo2, X } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
@@ -86,6 +86,7 @@ import {
   getActionablePivotIds,
   getBacktrackAction,
   getCancellablePivotIds,
+  getLendablePivotIds,
   getPrimaryAction,
   getPrimaryActionLabelKey,
   getRejectablePivotIds,
@@ -133,6 +134,8 @@ function pivotIdsFor(reservation: DashboardReservation): string[] {
   switch (props.decision) {
     case 'approved':
       return approvalOf(reservation)?.pivotIds ?? [];
+    case 'lent':
+      return getLendablePivotIds(reservation);
     case 'rejected':
       return getRejectablePivotIds(reservation);
     case 'not_collected':
@@ -166,6 +169,7 @@ const BACKTRACK_LABELS: Partial<Record<ReservationResourceState, string>> = {
 };
 
 const OUTCOME_LABELS: Record<string, string> = {
+  lent: 'reservations.bulk.will_lend',
   rejected: 'reservations.bulk.will_reject',
   cancelled: 'reservations.bulk.will_cancel',
   resolved: 'reservations.bulk.will_resolve',
@@ -230,6 +234,7 @@ const titleKey = computed(() => {
   }
 
   return {
+    lent: 'lend_title',
     rejected: 'reject_title',
     cancelled: 'cancel_title',
     backtracked: 'backtrack_title',
@@ -251,6 +256,7 @@ const confirmLabel = computed(() => {
   }
 
   return $t(`reservations.actions.${{
+    lent: 'mark_lent',
     rejected: 'reject',
     cancelled: 'cancel_reservation',
     resolved: 'resolve',
@@ -261,6 +267,7 @@ const confirmLabel = computed(() => {
 
 const notesPlaceholder = computed(() => $t(`reservations.actions.${{
   approved: 'notes_placeholder',
+  lent: 'notes_placeholder',
   rejected: 'reject_notes_placeholder',
   cancelled: 'notes_placeholder',
   resolved: 'notes_placeholder',
@@ -270,6 +277,7 @@ const notesPlaceholder = computed(() => $t(`reservations.actions.${{
 
 const icon = computed(() => ({
   approved: Check,
+  lent: PackageCheck,
   resolved: CheckCheck,
   cancelled: Ban,
   backtracked: Undo2,
@@ -307,7 +315,7 @@ function submit(): void {
 
   if (props.decision !== 'resolved' && props.decision !== 'backtracked') {
     // Never collected is a cancellation the administrator records.
-    payload.decision = props.decision === 'not_collected' ? 'cancelled' : props.decision;
+    payload.decision = { not_collected: 'cancelled', lent: 'approved' }[props.decision as string] ?? props.decision;
     payload.step = 1;
   }
 

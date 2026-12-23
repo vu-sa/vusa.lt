@@ -76,6 +76,7 @@ class ApprovalService
             }
 
             if ($approvable instanceof ReservationResource && $decision === ApprovalDecision::Approved && $approvedQuantity !== null) {
+                $this->ensureManaged($approvable, $user);
                 $approvable->updateApprovedQuantity($approvedQuantity);
             }
 
@@ -116,6 +117,11 @@ class ApprovalService
         int $maxSteps = 5
     ): Collection {
         $approvals = collect();
+
+        // Checked up front: a participant may take the reserved → lent step alone, never the rest of the chain.
+        if ($approvable instanceof ReservationResource) {
+            $this->ensureManaged($approvable, $user);
+        }
 
         // Bounded: the chain is 3 transitions long, the cap only guards against a future cycle.
         for ($i = 0; $i < $maxSteps; $i++) {
@@ -178,7 +184,7 @@ class ApprovalService
         return DB::transaction(function () use ($reservationResource, $user, $notes, $expectedState): Approval {
             $lockedResource = $this->lockBacktrackItems(collect([$reservationResource]))->sole();
 
-            if (! $lockedResource->canBeApprovedBy($user, null, ApprovalDecision::Approved)) {
+            if (! $lockedResource->isManagedBy($user)) {
                 throw new AuthorizationException(__('reservations.messages.backtrack_forbidden'));
             }
 
@@ -229,7 +235,7 @@ class ApprovalService
         return DB::transaction(function () use ($reservationResources, $user, $notes, $expectedStates): array {
             $lockedResources = $this->lockBacktrackItems($reservationResources);
             foreach ($lockedResources as $lockedResource) {
-                if (! $lockedResource->canBeApprovedBy($user, null, ApprovalDecision::Approved)) {
+                if (! $lockedResource->isManagedBy($user)) {
                     throw new AuthorizationException(__('reservations.messages.backtrack_forbidden'));
                 }
             }
@@ -252,6 +258,13 @@ class ApprovalService
 
             return ['approvals' => $approvals, 'errors' => $errors];
         });
+    }
+
+    private function ensureManaged(ReservationResource $item, User $user): void
+    {
+        if (! $item->isManagedBy($user)) {
+            throw new \InvalidArgumentException(__('reservations.messages.decision_forbidden'));
+        }
     }
 
     private function ensureExpectedState(ReservationResource $item, ?string $expectedState): void

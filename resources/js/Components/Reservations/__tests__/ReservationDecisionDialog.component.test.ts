@@ -69,6 +69,17 @@ describe('ReservationDecisionDialog', () => {
     expect(wrapper.text()).toContain('Resource 2');
   });
 
+  it('sends a participant marking an item as lent as an approval of the reserved item only', () => {
+    const wrapper = mountDialog('lent', [reservation([
+      pivot('7', 'reserved', { approvable: false, lendable: true }),
+      pivot('8', 'created', { approvable: false }),
+    ])]);
+
+    confirmButton(wrapper, 'reservations.actions.mark_lent').trigger('click');
+
+    expect(lastPost()?.[1]).toMatchObject({ approvable_ids: ['7'], decision: 'approved', expected_states: { 7: 'reserved' } });
+  });
+
   it('approves through the bulk endpoint with the pivot ids, never the reservation id', () => {
     const wrapper = mountDialog('approved', [reservation([pivot('7', 'created')])]);
 

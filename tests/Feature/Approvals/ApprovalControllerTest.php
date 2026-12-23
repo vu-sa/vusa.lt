@@ -650,6 +650,74 @@ test('approval history shows both names even when the accounts are in the trash 
         ->and($savedApproval->updated_at)->toEqual($approval->updated_at);
 })->with(['soft deleted' => false, 'permanently deleted' => true]);
 
+describe('a person on the reservation', function (): void {
+    beforeEach(function (): void {
+        $this->decide = fn (User $user, string $from, string $decision = 'approved', array $extra = []) => asUser($user)
+            ->post(route('approvals.store'), [
+                'approvable_type' => 'reservation_resource',
+                'approvable_id' => (string) $this->reservationResource->id,
+                'expected_state' => $from,
+                'decision' => $decision,
+                'step' => 1,
+                ...$extra,
+            ]);
+    });
+
+    test('marks an approved item as lent, and nothing else', function (string $from, string $to): void {
+        $this->reservationResource->update(['state' => $from]);
+
+        ($this->decide)($this->user, $from);
+
+        expect($this->reservationResource->fresh()->state->getValue())->toBe($to);
+        expect($this->reservationResource->approvals()->where('user_id', $this->user->id)->count())->toBe($from === $to ? 0 : 1);
+    })->with([
+        'pending stays pending' => ['created', 'created'],
+        'approved becomes lent' => ['reserved', 'lent'],
+        'lent is not returned' => ['lent', 'lent'],
+    ]);
+
+    test('cannot change the quantity while marking it as lent', function (): void {
+        $this->reservationResource->update(['state' => 'reserved', 'quantity' => 3]);
+
+        ($this->decide)($this->user, 'reserved', extra: ['quantity' => 1])->assertSessionHas('error');
+
+        expect($this->reservationResource->fresh())->quantity->toBe(3)
+            ->and($this->reservationResource->fresh()->state->getValue())->toBe('reserved');
+    });
+
+    test('cannot close out an approved item, not even by one step', function (): void {
+        $this->reservationResource->update(['state' => 'reserved']);
+
+        asUser($this->user)->post(route('approvals.resolve'), [
+            'approvable_type' => 'reservation_resource',
+            'approvable_ids' => [(string) $this->reservationResource->id],
+        ])->assertSessionHas('error');
+
+        expect($this->reservationResource->fresh()->state->getValue())->toBe('reserved')
+            ->and($this->reservationResource->approvals()->count())->toBe(0);
+    });
+
+    test('cannot act on a reservation they are not on', function (): void {
+        $this->reservationResource->update(['state' => 'reserved']);
+
+        ($this->decide)(makeUser($this->tenant), 'reserved');
+
+        expect($this->reservationResource->fresh()->state->getValue())->toBe('reserved');
+    });
+
+    test('is offered the action only for approved items they do not manage', function (string $state, bool $lendable): void {
+        $this->reservationResource->update(['state' => $state]);
+        $this->reservation->users()->attach($this->resourceManager->id);
+        $offered = fn (User $user) => data_get(
+            asUser($user)->get(route('reservations.show', $this->reservation))->viewData('page')['props'],
+            'decisionTarget.resources.0.pivot.lendable',
+        );
+
+        expect($offered($this->user))->toBe($lendable)
+            ->and($offered($this->resourceManager))->toBeFalse();
+    })->with([['created', false], ['reserved', true], ['lent', false]]);
+});
+
 describe('ApprovalController@resolve', function (): void {
     beforeEach(function (): void {
         $this->foreignResource = Resource::factory()->for(Tenant::factory()->create())->create();

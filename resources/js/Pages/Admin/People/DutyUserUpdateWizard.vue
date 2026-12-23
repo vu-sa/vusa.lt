@@ -455,13 +455,12 @@ onUnmounted(() => {
   window.removeEventListener('beforeunload', warnOnUnload);
 });
 
-// The duty's own padalinys first; joint programmes elsewhere stay selectable.
-const programs = computed(() => {
-  const all = props.studyPrograms ?? [];
-  const tenantId = wizard.state.institution?.tenant_id;
-  const isOwn = (program: WizardProgram) => program.tenant_id === tenantId;
+// Only the duty's own padalinys; a programme someone already holds elsewhere stays through StudyDetailsFields' `held`.
+const programs = computed<WizardProgram[]>(() => {
+  const { institution } = wizard.state;
+  const tenantId = institution?.tenant?.id ?? institution?.tenant_id;
 
-  return [...all.filter(isOwn), ...all.filter(program => !isOwn(program))];
+  return (props.studyPrograms ?? []).filter(program => program.tenant_id === tenantId);
 });
 
 provide('dutyUserWizard', wizard);

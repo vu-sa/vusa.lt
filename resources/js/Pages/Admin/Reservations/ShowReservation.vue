@@ -203,6 +203,7 @@ import {
   CheckCheck,
   FileText,
   Link2,
+  PackageCheck,
   Plus,
   Trash2,
   TriangleAlert,
@@ -234,6 +235,7 @@ import { ModelEnum } from '@/Types/enums';
 import { formatEventDateSpan, formatNearDate, parseDate } from '@/Utils/dateTime';
 import {
   getCancellablePivotIds,
+  getLendablePivotIds,
   getPrimaryAction,
   getPrimaryActionLabelKey,
   getRejectablePivotIds,
@@ -351,6 +353,7 @@ const primaryDecision = computed(() => {
   return primary?.kind === 'close' ? null : primary;
 });
 const rejectablePivotIds = computed(() => getRejectablePivotIds(props.decisionTarget));
+const lendablePivotIds = computed(() => getLendablePivotIds(props.decisionTarget));
 const cancellablePivotIds = computed(() => getCancellablePivotIds(props.decisionTarget));
 
 // The overdue alert acts on the overdue items alone, never on the rest of the reservation.
@@ -366,6 +369,10 @@ const showDecisionAsPrimary = computed(() => {
   return count > 1 || (count === 1 && !props.can.update);
 });
 
+/** A manager's step comes first; otherwise several collected items are marked together. */
+const showLendAsPrimary = computed(() => !showDecisionAsPrimary.value
+  && (lendablePivotIds.value.length > 1 || (lendablePivotIds.value.length === 1 && !props.can.update)));
+
 const primaryAction = computed<ActionDescriptor | undefined>(() => {
   if (showDecisionAsPrimary.value && primaryDecision.value) {
     const verb = $t(getPrimaryActionLabelKey(primaryDecision.value));
@@ -378,13 +385,20 @@ const primaryAction = computed<ActionDescriptor | undefined>(() => {
     };
   }
 
+  if (showLendAsPrimary.value) {
+    const count = lendablePivotIds.value.length;
+    const verb = $t('reservations.actions.mark_lent');
+
+    return { key: 'lend-all', label: count > 1 ? `${verb} (${count})` : verb, icon: PackageCheck };
+  }
+
   return props.can.update ? { key: 'add-resource', label: $t('Pridėti išteklių'), icon: Plus } : undefined;
 });
 
 const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
-  if (props.can.update && showDecisionAsPrimary.value) {
+  if (props.can.update && (showDecisionAsPrimary.value || showLendAsPrimary.value)) {
     actions.push({ key: 'add-resource', group: 'work', label: $t('Pridėti išteklių'), icon: Plus });
   }
 
@@ -419,6 +433,9 @@ const handleRecordAction = async (key: string) => {
   switch (key) {
     case 'decide-all':
       openDecision('approved');
+      break;
+    case 'lend-all':
+      openDecision('lent');
       break;
     case 'reject-all':
       openDecision('rejected');

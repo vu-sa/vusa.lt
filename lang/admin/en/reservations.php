@@ -131,6 +131,7 @@ return [
     'actions' => [
         'approve' => 'Approve',
         'hand_over' => 'Hand over',
+        'mark_lent' => 'Mark as lent',
         'mark_returned' => 'Returned',
         'reject' => 'Reject',
         'cancel' => 'Cancel',
@@ -149,6 +150,8 @@ return [
     'bulk' => [
         'approve_title' => 'Approve selected resources',
         'hand_over_title' => 'Hand over resources',
+        'lend_title' => 'Mark resources as lent',
+        'will_lend' => 'Will be marked as lent',
         'return_title' => 'Mark resources as returned',
         'not_collected_title' => 'Mark resources as not collected',
         'will_not_collected' => 'Will be cancelled as not collected',

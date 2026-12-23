@@ -95,7 +95,7 @@
 
               <div class="min-w-0 flex-1 space-y-2">
                 <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                  <div class="min-w-0 flex-1 space-y-0.5">
+                  <div class="min-w-0 grow basis-44 space-y-0.5">
                     <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                       <Link
                         :href="route('resources.show', resource.id)"
@@ -251,6 +251,7 @@ import { ResourceIcon } from '@/Components/icons';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import {
+  getLendablePivotIds,
   getPrimaryAction,
   getPrimaryActionLabelKey,
   isPivotUnresolved,
@@ -360,12 +361,15 @@ const groupedResources = computed<UnitGroup[]>(() => {
     const unitTarget: DashboardReservation = { ...props.target, resources: flaggedItems };
     const hasApprovable = flaggedItems.some(item => item.pivot.approvable);
     const primary = getPrimaryAction(unitTarget);
+    const lendableCount = getLendablePivotIds(unitTarget).length;
     const bulkAction = primary && primary.pivotIds.length > 1
       ? {
           label: `${$t(getPrimaryActionLabelKey(primary))} (${primary.pivotIds.length})`,
           decision: primary.decision,
         }
-      : null;
+      : !primary && lendableCount > 1
+          ? { label: `${$t('reservations.actions.mark_lent')} (${lendableCount})`, decision: 'lent' as const }
+          : null;
 
     return {
       key,
@@ -481,7 +485,7 @@ const remove = () => {
 
 function resourceActions(resource: ListResource): AdminRecordAction[] {
   const itemTarget = rowTarget(resource);
-  const hasWorkflowPrimary = Boolean(getPrimaryAction(itemTarget));
+  const hasWorkflowPrimary = Boolean(getPrimaryAction(itemTarget)) || getLendablePivotIds(itemTarget).length > 0;
 
   return [
     ...reservationRowActions(itemTarget, false, { includeOpen: false, includeResolve: true }),

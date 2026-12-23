@@ -37,7 +37,7 @@
         :id="`${uid}-note`"
         :model-value="details.note[noteLocale]"
         maxlength="100"
-        :placeholder="$t('Pvz., 1 grupė')"
+        :placeholder="$t('Pvz., 1 grupė arba specializacija')"
         @update:model-value="emit('change', { note: { ...details.note, [noteLocale]: String($event) } })"
       />
     </div>

@@ -17,7 +17,7 @@
         <ReservationWorkRow
           :reservation="item"
           :perspective
-          :actions="perspective === 'managed' ? reservationRowActions(item) : []"
+          :actions="perspective === 'managed' ? reservationRowActions(item) : reservationRowActions(item).filter(action => action.key === 'lent')"
           @select="key => emit('decide', key as ReservationDecision, item)"
         />
       </template>
