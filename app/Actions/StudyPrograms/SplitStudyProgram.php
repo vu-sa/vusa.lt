@@ -21,6 +21,7 @@ final class SplitStudyProgram
                 }
             }, 'dutiables.id', 'id');
 
+        SyncProgramCommittees::carryOver([$source->id], $targetIds);
         $source->delete();
     }
 

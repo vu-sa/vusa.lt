@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\GetTenantsForUpserts;
 use App\Actions\StudyPrograms\MergeStudyPrograms;
+use App\Actions\StudyPrograms\SyncProgramCommittees;
 use App\Enums\DegreeEnum;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\IndexStudyProgramRequest;
@@ -15,7 +16,9 @@ use App\Http\Traits\HasTanstackTables;
 use App\Models\StudyProgram;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
+use App\Services\StudyPrograms\ProgramCommitteePresenter;
 use App\Services\StudyPrograms\StudyProgramUsagePresenter;
+use App\Settings\AtstovavimasSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -42,8 +45,11 @@ class StudyProgramController extends AdminController
             ['dutiables'],
         );
 
+        $studyPrograms = $query->get();
+
         return Inertia::render('Admin/People/IndexStudyProgram', [
-            'studyPrograms' => $this->appendForceDeleteBlockedReason($query->get(), $request)->values(),
+            'studyPrograms' => $this->appendForceDeleteBlockedReason($studyPrograms, $request)->values(),
+            'links' => ProgramCommitteePresenter::forIndex($studyPrograms),
             'deletedCount' => StudyProgram::onlyTrashed()->count(),
             'degreeOptions' => DegreeEnum::getFormOptions(),
         ]);
@@ -56,6 +62,7 @@ class StudyProgramController extends AdminController
     public function create(Request $request)
     {
         return Inertia::render('Admin/People/CreateStudyProgram', [
+            ...$this->committeeScope($request),
             'tenants' => GetTenantsForUpserts::execute($request->user(), 'studyPrograms.create.padalinys', $this->authorizer),
             'degreeOptions' => DegreeEnum::getFormOptions(),
         ]);
@@ -67,9 +74,14 @@ class StudyProgramController extends AdminController
     #[Authorize('create', StudyProgram::class)]
     public function store(StoreStudyProgramRequest $request, PostCreateRedirect $redirect)
     {
-        $studyProgram = StudyProgram::create($request->safe()->except('is_offered') + [
-            'retired_at' => $request->validated('is_offered', true) ? null : now(),
-        ]);
+        $studyProgram = DB::transaction(function () use ($request): StudyProgram {
+            $studyProgram = StudyProgram::create($request->safe()->except(['is_offered', 'committee_ids']) + [
+                'retired_at' => $request->validated('is_offered', true) ? null : now(),
+            ]);
+            SyncProgramCommittees::forProgram($studyProgram, $request->validated('committee_ids', []));
+
+            return $studyProgram;
+        });
 
         return redirect($redirect->url($request->user(), $studyProgram, 'studyPrograms.edit', 'update', 'studyPrograms.index'))
             ->with('success', $this->entityMessage('created', 'studyProgram'));
@@ -83,10 +95,25 @@ class StudyProgramController extends AdminController
     {
         return Inertia::render('Admin/People/EditStudyProgram', [
             'studyProgram' => $studyProgram->load('tenant')->toFullArray(),
+            'committees' => ProgramCommitteePresenter::committees($studyProgram),
+            ...$this->committeeScope($request),
             'usage' => StudyProgramUsagePresenter::forEdit($studyProgram, $request->user()),
             'tenants' => GetTenantsForUpserts::execute($request->user(), 'studyPrograms.update.padalinys', $this->authorizer),
             'degreeOptions' => DegreeEnum::getFormOptions(),
         ]);
+    }
+
+    /**
+     * What the committee picker may offer: committee types, and units besides the programme's own.
+     *
+     * @return array{committeeTypeIds: list<int>, committeeTenantIds: list<int>}
+     */
+    private function committeeScope(Request $request): array
+    {
+        return [
+            'committeeTypeIds' => app(AtstovavimasSettings::class)->studyProgramCommitteeTypeIds(),
+            'committeeTenantIds' => $this->authorizer->tenants($request->user(), 'institutions.update.padalinys')->modelKeys(),
+        ];
     }
 
     /**
@@ -95,11 +122,16 @@ class StudyProgramController extends AdminController
     #[Authorize('update', 'studyProgram')]
     public function update(UpdateStudyProgramRequest $request, StudyProgram $studyProgram)
     {
-        $studyProgram->fill($request->safe()->except('is_offered'));
+        $studyProgram->fill($request->safe()->except(['is_offered', 'committee_ids']));
         if ($request->safe()->has('is_offered')) {
             $studyProgram->retired_at = $request->validated('is_offered') ? null : ($studyProgram->retired_at ?? now());
         }
-        $studyProgram->save();
+        DB::transaction(function () use ($request, $studyProgram): void {
+            $studyProgram->save();
+            if ($request->safe()->has('committee_ids')) {
+                SyncProgramCommittees::forProgram($studyProgram, $request->validated('committee_ids'));
+            }
+        });
 
         return redirect()->route('studyPrograms.index')
             ->with('success', $this->entityMessage('updated', 'studyProgram'));

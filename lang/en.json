@@ -1887,5 +1887,22 @@
   "Jau pridėti": "Already added",
   "Perima ir: :names": "Also takes over from: :names",
   "Papildomas dabartinis laikotarpis": "Their current term is extended with these programmes",
-  "Perimta": "Taken over"
+  "Perimta": "Taken over",
+  "Programos, kurias kuruoja šis komitetas.": "Programmes this committee looks after.",
+  "Pasirink studijų programas": "Choose study programmes",
+  "Pirmiausia pasirink padalinį": "Choose a unit first",
+  "Studijų programos komitetai": "Study programme committees",
+  "Komitetai": "Committees",
+  "Jų gali būti keli.": "There can be several.",
+  "Atsieti komitetą: :name": "Unlink committee: :name",
+  "Ieškoti komiteto pagal pavadinimą": "Search committees by name",
+  "Komitetų nerasta": "No committees found",
+  "Keisti komitetus": "Change committees",
+  "Pasirinkti komitetus": "Choose committees",
+  "Komitetas": "Committee",
+  "Be komiteto": "No committee",
+  "Su komitetu": "Has a committee",
+  "Kuratorius": "Curator",
+  "Be kuratoriaus": "No curator",
+  "Su kuratoriumi": "Has a curator"
 }

@@ -107,6 +107,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/Reservations/ReservationPresenter.php' => ['->tenants' => 1, '->users' => 3, "'users'" => 2],
     // Eager-loads explicit reservation participants for the view policy.
     'app/Services/Reservations/ResourcePresenter.php' => ["'users'" => 1],
+    // ModelAuthorizer::tenants() for the units whose programmes the user may link.
+    'app/Services/StudyPrograms/ProgramCommitteePresenter.php' => ['->tenants' => 2],
     // Duty permission keys and ModelAuthorizer::tenants() for the editable assignable tenants.
     'app/Actions/UpdateDuty.php' => ['->tenants' => 1, "'duties" => 3],
     // Tenant catalog and the shared prop backed by current_or_upcoming_tenants().

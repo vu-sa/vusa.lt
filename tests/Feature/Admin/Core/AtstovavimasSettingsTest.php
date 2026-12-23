@@ -139,6 +139,21 @@ describe('institution types shown individually in statistics', function (): void
         expect(app(AtstovavimasSettings::class)->per_body_type_ids)->toBeEmpty();
     });
 
+    test('a settings manager chooses which types look after study programmes', function (): void {
+        $type = InstitutionType::factory()->create();
+        $child = InstitutionType::factory()->create(['parent_id' => $type->id]);
+
+        asUser($this->admin)->post(route('settings.atstovavimas.update'), [
+            'study_program_committee_type_ids' => [(string) $type->id],
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        app()->forgetInstance(AtstovavimasSettings::class);
+        expect(app(AtstovavimasSettings::class)->studyProgramCommitteeTypeIds())->toBe([$type->id, $child->id]);
+
+        asUser($this->admin)->post(route('settings.atstovavimas.update'), ['study_program_committee_type_ids' => [999999]])
+            ->assertSessionHasErrors('study_program_committee_type_ids.0');
+    });
+
     test('an unknown or deleted institution type is rejected', function (): void {
         $deleted = InstitutionType::factory()->create();
         $deleted->delete();

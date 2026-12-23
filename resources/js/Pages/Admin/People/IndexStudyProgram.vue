@@ -53,6 +53,16 @@
       <span v-else-if="column.key === 'degree'" class="text-muted-foreground">{{ degreeLabel(item.degree) }}</span>
       <span v-else-if="column.key === 'languages'" class="text-muted-foreground">{{ item.languages?.length ? studyLanguagesLabel(item.languages) : '—' }}</span>
       <span v-else-if="column.key === 'tenant'" class="text-muted-foreground">{{ item.tenant?.shortname ?? '—' }}</span>
+      <span v-else-if="column.key === 'committees'" class="line-clamp-2 break-words">
+        <template v-for="(committee, index) in linksOf(item).committees" :key="committee.id">
+          <template v-if="index">, </template>
+          <Link :href="route('institutions.show', committee.id)" class="hover:text-brand hover:underline">{{ committee.name }}</Link>
+        </template>
+        <span v-if="!linksOf(item).committees.length" class="text-muted-foreground">—</span>
+      </span>
+      <span v-else-if="column.key === 'curators'" class="line-clamp-2 break-words" :title="linksOf(item).curators.join(', ')">
+        {{ linksOf(item).curators.join(', ') || '—' }}
+      </span>
       <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
@@ -102,8 +112,12 @@ type StudyProgramRow = App.Entities.StudyProgram & {
   force_delete_blocked_reason?: string | null;
 };
 
+interface ProgramLinks { committees: { id: string; name: string }[]; curators: string[] }
+
 const props = defineProps<{
   studyPrograms: StudyProgramRow[];
+  /** Keyed by programme id. */
+  links: Record<string, ProgramLinks>;
   deletedCount: number;
   degreeOptions: { label: string; value: string }[];
 }>();
@@ -122,9 +136,12 @@ const mergeRecords = ref<MergeRecord[]>([]);
 
 const degreeLabel = (value: string) => props.degreeOptions.find(option => option.value === value)?.label ?? value;
 
+const NO_LINKS: ProgramLinks = { committees: [], curators: [] };
+const linksOf = (program: StudyProgramRow) => props.links[program.id] ?? NO_LINKS;
+
 const source = useLocalCollectionSource<StudyProgramRow>({
   items: toRef(props, 'studyPrograms'),
-  searchText: program => [program.name, program.state_code, program.degree, program.tenant?.shortname],
+  searchText: program => [program.name, program.state_code, program.degree, program.tenant?.shortname, ...linksOf(program).committees.map(({ name }) => name), ...linksOf(program).curators],
   defaultSort: 'name:asc',
   sortOptions: () => [
     { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)'), by: program => program.name },
@@ -152,6 +169,18 @@ const source = useLocalCollectionSource<StudyProgramRow>({
       get: program => (program.retired_at ? 'no' : 'yes'),
       valueLabel: value => (value === 'no' ? $t('Nebesiūloma') : $t('Siūloma')),
     },
+    {
+      field: 'committee',
+      label: $t('Komitetas'),
+      get: program => (linksOf(program).committees.length ? 'yes' : 'no'),
+      valueLabel: value => (value === 'no' ? $t('Be komiteto') : $t('Su komitetu')),
+    },
+    {
+      field: 'curator',
+      label: $t('Kuratorius'),
+      get: program => (linksOf(program).curators.length ? 'yes' : 'no'),
+      valueLabel: value => (value === 'no' ? $t('Be kuratoriaus') : $t('Su kuratoriumi')),
+    },
     { field: 'tenant', label: $t('Padalinys'), get: program => program.tenant?.shortname },
   ],
 });
@@ -174,7 +203,7 @@ const toMergeRecords = (programs: StudyProgramRow[]): MergeRecord[] =>
 function merged(): void {
   mergeRecords.value = [];
   mergeMode.value = false;
-  router.reload({ only: ['studyPrograms'] });
+  router.reload({ only: ['studyPrograms', 'links'] });
 }
 
 const columns = computed<CollectionColumn[]>(() => [
@@ -183,6 +212,8 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'degree', label: $t('Laipsnis'), class: 'w-40', sortField: 'degree' },
   { key: 'languages', label: $t('Dėstymo kalba'), class: 'w-40' },
   { key: 'tenant', label: $t('Padalinys'), class: 'w-32', sortField: 'tenant' },
+  { key: 'committees', label: $t('Komitetas'), class: 'w-64', defaultHidden: true },
+  { key: 'curators', label: $t('Kuratorius'), class: 'w-52', defaultHidden: true },
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);

@@ -13,6 +13,7 @@ tests:
   - tests/Feature/InstitutionSubscriptionTest.php
   - resources/js/Components/Institutions/__tests__/InstitutionMeetingsCollection.component.test.ts
   - tests/Feature/Admin/Management/InstitutionControllerTest.php
+  - tests/Feature/StudyPrograms/ProgramCommitteeLinksTest.php
   - resources/js/Composables/__tests__/searchTranslations.test.ts
   - resources/js/Pages/Admin/Dashboard/__tests__/ShowAtstovavimasPadaliniai.component.test.ts
   - tests/Browser/CollectionTrashRefreshTest.php
@@ -177,6 +178,18 @@ Rūšis lemia, ką rodo ir ko reikalauja kiti puslapiai:
   [Darbotvarkės klausimai](/visak/darbotvarkes-klausimai#vusa-isimtis)).
 - [Koordinatorius](/visak/#koordinatorius) priskiriamas tik VU organams. Kaip jis parenkamas,
   aprašyta [Atsakomybėse](/pagrindai/atsakomybes).
+
+### Studijų programos komiteto programos {#studiju-programos}
+
+<ChangelogNote date="2026-12-22" title="Studijų programų komitetai">
+
+Studijų programos komitetui galima nurodyti jo kuruojamas studijų programas.
+
+</ChangelogNote>
+
+Kai pasirenkamas studijų programos komiteto tipas, po juo formoje atsiranda laukas **Studijų programos**.
+Pasirinktos programos rodomos institucijos puslapio apžvalgoje. Tą patį ryšį galima nurodyti ir
+[studijų programos formoje](/organizacija/studiju-programos#komitetai).
 
 ### Veikianti institucija {#aktyvi-institucija}
 

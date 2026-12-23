@@ -255,6 +255,7 @@ export interface InstitutionStudyProgram {
 /** The props of `Pages/Admin/People/ShowInstitution.vue`, as `InstitutionController::show` sends them. */
 export interface ShowInstitutionPageProps {
   overviewDuties?: InstitutionPageDuty[];
+  committeePrograms?: { id: string; name: string; degree: string; can_update: boolean }[];
   upcomingMeeting?: InstitutionPageMeeting | null;
   institution: InstitutionPageData;
   overview: InstitutionOverviewData;

@@ -104,6 +104,7 @@ return [
     'studyProgram' => [
         'model' => '{1} study programme|[2,*] study programmes',
         'gender' => 'f',
+        'institutions' => 'study programme committees',
     ],
     'studySet' => [
         'model' => '{1} individual study set|[2,*] individual study sets',
@@ -118,6 +119,7 @@ return [
         'is_default' => 'default?',
         'is_public' => 'public?',
         'is_visible' => 'visible?',
+        'studyPrograms' => 'study programmes',
     ],
     'meeting' => [
         'model' => '{1} meeting|[2,*] meetings',

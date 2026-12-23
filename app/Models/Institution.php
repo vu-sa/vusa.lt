@@ -105,6 +105,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, InstitutionSecretary> $secretaryAssignments
  * @property-read Collection<int, Task> $tasks
  * @property-read Collection<int, Task> $tasksFromMeetings
+ * @property-read Collection<int, StudyProgram> $studyPrograms
  * @property-read Tenant|null $tenant
  * @property-read Tenant|null $tenants
  * @property-read mixed $translations
@@ -197,6 +198,12 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
     public function responsibilityGrants(): MorphMany
     {
         return $this->morphMany(ResponsibilityGrant::class, 'grantee');
+    }
+
+    /** @return BelongsToMany<StudyProgram, $this> */
+    public function studyPrograms(): BelongsToMany
+    {
+        return $this->belongsToMany(StudyProgram::class);
     }
 
     public function tenant(): BelongsTo

@@ -63,6 +63,7 @@
         :overview
         :upcoming-meeting
         :duties="overviewDuties ?? []"
+        :study-programs="committeePrograms"
         :can-manage="can.update"
         :meetings-tab="tabs.some(tab => tab.value === 'meetings')"
         @navigate-tab="currentSection = $event"

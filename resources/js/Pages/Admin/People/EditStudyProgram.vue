@@ -2,6 +2,9 @@
   <StudyProgramForm
     :study-program
     :tenants
+    :committees
+    :committee-type-ids
+    :committee-tenant-ids
     :in-use="usage.terms.length + usage.hidden_count > 0"
     enable-delete
     @submit:form="submitForm"
@@ -24,6 +27,9 @@ const props = defineProps<{
   studyProgram: App.Entities.StudyProgram;
   tenants: Array<App.Entities.Tenant>;
   usage: StudyProgramUsage;
+  committees: { id: string; name: string }[];
+  committeeTypeIds: number[];
+  committeeTenantIds: number[];
   degreeOptions?: Array<{ label: string; value: string }>;
 }>();
 

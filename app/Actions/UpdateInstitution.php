@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Actions\Dutiables\ReconcileExOfficioSeats;
 use App\Actions\Media\SyncImageMedia;
+use App\Actions\StudyPrograms\SyncProgramCommittees;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\User;
@@ -35,13 +36,16 @@ class UpdateInstitution
             $closing = (bool) $institution->is_active && array_key_exists('is_active', $data) && ! $data['is_active'];
             $closedIds = $closing ? $this->deactivation->closeTerms($institution) : [];
 
-            $institution->fill(Arr::except($data, ['tenant_id', 'types', 'image_media', 'logo_media']));
+            $institution->fill(Arr::except($data, ['tenant_id', 'types', 'study_program_ids', 'image_media', 'logo_media']));
             if ($actor->isSuperAdmin()) {
                 $institution->fill(Arr::only($data, ['tenant_id']));
             }
             $institution->save();
             if (array_key_exists('types', $data)) {
                 $institution->syncAudited('types', $data['types'] ?? []);
+            }
+            if (array_key_exists('study_program_ids', $data)) {
+                SyncProgramCommittees::forInstitution($institution, $data['study_program_ids']);
             }
             $this->syncImage->fromValidated($institution, 'image', $data, 'image_media', $actor);
             $this->syncImage->fromValidated($institution, 'logo', $data, 'logo_media', $actor);

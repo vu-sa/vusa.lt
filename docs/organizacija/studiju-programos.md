@@ -4,6 +4,7 @@ title: Studijų programos
 last_reviewed: 2026-12-22
 tests:
   - tests/Feature/Admin/Management/StudyProgramControllerTest.php
+  - tests/Feature/StudyPrograms/ProgramCommitteeLinksTest.php
   - resources/js/Components/AdminForms/__tests__/StudyProgramForm.component.test.ts
   - resources/js/Features/Admin/StudyPrograms/__tests__/ImportReview.component.test.ts
 ---
@@ -63,6 +64,24 @@ Pagal lietuvių ir anglų kalbas viešuose kontaktuose nustatoma, kuria kalba ku
 Jei nenurodyta nė viena iš jų, laikoma, kad kuruojama lietuviškai. Kitokia kuravimo kalba nurodoma kuratoriaus
 [pareigose](/organizacija/pareigybes#kuravimo-kalba).
 
+### Studijų programos komitetai {#komitetai}
+
+<ChangelogNote date="2026-12-22" title="Studijų programų komitetai">
+
+Studijų programą galima susieti su ją kuruojančiais studijų programos komitetais.
+
+</ChangelogNote>
+
+Programa gali turėti kelis studijų programos komitetus (SPK), o komitetas – kelias programas. Ryšį galima
+nurodyti iš abiejų pusių:
+
+- programos formos skiltyje **Studijų programos komitetai**;
+- [komiteto formoje](/visak/institucijos#studiju-programos), po institucijos tipu.
+
+Siūlomi savo padalinio komitetai, taip pat tų padalinių, kurių institucijas gali redaguoti. Kurių tipų institucijos laikomos
+komitetais, nustatoma [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas). Sujungus ar išskaidžius
+programas, jų komitetai išlieka.
+
 ### Apsauga nuo trynimo {#apsauga}
 
 Studijų programa yra glaudžiai susijusi su studentų atstovavimo istorija:
@@ -84,7 +103,9 @@ Programų sąraše (`/mano/studyPrograms`) pateikiamos visos pasiekiamos studij�
   - *Laipsnis* – atrenka programas pagal pakopą (Bakalauras, Magistras ir kt.).
   - *Dėstymo kalba* – atrenka programas pagal kalbą; *Nenurodyta* parodo, kur ją dar reikia įrašyti.
   - *Priskiriant narius* – atskiria siūlomas programas nuo nebesiūlomų.
+  - *Komitetas* ir *Kuratorius* – parodo, kurios programos dar be komiteto arba be dabartinio kuratoriaus.
   - *Padalinys* – atrenka konkretaus padalinio programas (aktualu Centrinio biuro koordinatoriams).
+- **Stulpeliai**: lentelėje galima įjungti **Komitetas** ir **Kuratorius**. Prie kuratorių rodomi ir tie, kurie kuruoja visą programos pakopą tame padalinyje.
 - **Rikiavimas**: pagal pavadinimą nuo A iki Z arba nuo Z iki A.
 - **Šiukšlinė**: viršuje rodo ištrintų programų skaičių ir leidžia peržiūrėti bei atkurti pašalintus įrašus.
 
@@ -125,7 +146,8 @@ Nauja studijų programa kuriama paspaudus **Nauja studijų programa** sąrašo v
 2. **Laipsnis** – dešinėje esančiame bloke *Priskyrimas* pasirink studijų pakopą.
 3. **Dėstymo kalba** – pasirink, kuria kalba ar kalbomis programa dėstoma.
 4. **Padalinys** – pasirink padalinį, kuriam ši programa priklauso.
-5. Spausk **Išsaugoti**.
+5. **Studijų programos komitetai** – jei reikia, pasirink programą kuruojančius komitetus.
+6. Spausk **Išsaugoti**.
 
 ### Programos redagavimas {#redagavimas}
 

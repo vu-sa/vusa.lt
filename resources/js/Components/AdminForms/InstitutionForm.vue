@@ -170,6 +170,26 @@
             </span>
           </div>
         </FormFieldWrapper>
+
+        <FormFieldWrapper
+          v-if="showsStudyPrograms"
+          id="institution-study-programs"
+          :label="$t('Studijų programos')"
+          :hint="$t('Programos, kurias kuruoja šis komitetas.')"
+          :error="studyProgramsError"
+        >
+          <MultiSelect
+            id="institution-study-programs"
+            v-model="selectedStudyPrograms"
+            :options="studyProgramOptions"
+            :placeholder="$t('Pasirink studijų programas')"
+            :empty-text="form.tenant_id ? $t('Nieko nerasta') : $t('Pirmiausia pasirink padalinį')"
+          >
+            <template #selected-item="{ item }">
+              <span class="max-w-52 truncate" :title="item.label">{{ item.label }}</span>
+            </template>
+          </MultiSelect>
+        </FormFieldWrapper>
       </FormPanel>
 
       <FormPanel v-if="isEditing && duties" :title="$t('Pareigybės')" :icon="Briefcase" :count="duties.length" flush data-testid="institution-duties-panel">
@@ -315,6 +335,7 @@ import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { TypeTreeMultiSelect } from '@/Components/AdminForms/TypeTree';
+import { MultiSelect } from '@/Components/ui/multi-select';
 import { Textarea } from '@/Components/ui/textarea';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import type { ImageData } from '@/Types/media';
@@ -333,6 +354,8 @@ export interface InstitutionDeactivationSummary {
   effectiveEndDate: string;
 }
 
+export interface InstitutionStudyProgram { id: string; name: string; degree: string; tenant_id: number; tenant: string }
+
 export interface InstitutionDutyName { id: string; name: string; can_view?: boolean }
 
 const props = defineProps<{
@@ -342,6 +365,9 @@ const props = defineProps<{
   deactivation?: InstitutionDeactivationSummary;
   /** In their display order; reordering itself lives on the record. */
   duties?: InstitutionDutyName[];
+  /** Types whose institutions look after study programmes, subtypes included (AtstovavimasSettings). */
+  committeeTypeIds?: number[];
+  studyPrograms?: InstitutionStudyProgram[];
   /** Create mode when set: keeps the draft across a failed submit. */
   rememberKey?: string;
   enableDelete?: boolean;
@@ -381,6 +407,7 @@ const initial = () => ({
   tenant_id: (source.tenant_id ?? null) as number | null,
   is_active: source.is_active === undefined ? 1 : (source.is_active ? 1 : 0),
   types: (Array.isArray(source.types) ? source.types : []) as number[],
+  study_program_ids: (Array.isArray(source.study_program_ids) ? source.study_program_ids : []) as string[],
   image_media: (source.image_media ?? null) as ImageData | null,
   logo_media: (source.logo_media ?? null) as ImageData | null,
   email: (source.email ?? '') as string,
@@ -393,6 +420,27 @@ const initial = () => ({
 });
 
 const form = props.rememberKey ? useForm(props.rememberKey, initial()) : useForm(initial());
+
+// Linked programmes stay visible even after the type changes, so they are never kept unnoticed.
+const showsStudyPrograms = computed(() => form.study_program_ids.length > 0
+  || form.types.some(type => props.committeeTypeIds?.includes(type)));
+
+const studyProgramOptions = computed(() => {
+  const all = props.studyPrograms ?? [];
+  const isOwn = (program: InstitutionStudyProgram) => program.tenant_id === form.tenant_id;
+  const others = all.filter(program => !isOwn(program) && (isEditing.value || form.study_program_ids.includes(program.id)));
+
+  return [...all.filter(isOwn), ...others].map(program => ({
+    value: program.id,
+    label: `${program.name} (${program.degree})${isOwn(program) ? '' : ` · ${program.tenant}`}`,
+  }));
+});
+const selectedStudyPrograms = computed({
+  get: () => studyProgramOptions.value.filter(option => form.study_program_ids.includes(option.value)),
+  set: (options) => { form.study_program_ids = options.map(option => option.value); },
+});
+const studyProgramsError = computed(() => Object.entries(form.errors as Record<string, string>)
+  .find(([key]) => key.startsWith('study_program_ids'))?.[1]);
 
 const savedAlias = (source.alias ?? '') as string;
 const savedName = asTranslated(source.name).lt;
@@ -429,6 +477,7 @@ const fieldIds = {
   'description.en': 'institution-description',
   'tenant_id': 'institution-tenant',
   'types': 'institution-types',
+  'study_program_ids': 'institution-study-programs',
   'address.lt': 'institution-address',
   'address.en': 'institution-address',
   'working_hours.lt': 'institution-hours',
