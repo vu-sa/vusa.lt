@@ -24,7 +24,7 @@
       <!-- Auto-focus is skipped for hover opens alone: a keyboard open lands in the panel and Esc returns to the trigger. -->
       <PopoverContent
         align="start"
-        class="w-[40rem] max-w-[calc(100vw-2rem)] p-0 shadow-none"
+        class="w-auto max-w-[calc(100vw-2rem)] p-0 shadow-none"
         @mouseenter="openNow"
         @mouseleave="scheduleClose"
         @focusin="openNow"
@@ -33,7 +33,7 @@
         @close-auto-focus="skipForHover"
       >
         <div class="flex">
-          <ul class="w-60 shrink-0 border-r border-border py-1">
+          <ul :class="['w-60 shrink-0 py-1', previewed && 'border-r border-border']">
             <li v-for="workspace in workspaces" :key="workspace.key">
               <Link
                 :href="workspaceHref(workspace) ?? '#'"
@@ -72,7 +72,7 @@
           <nav
             v-if="previewed"
             ref="pagesEl"
-            class="max-h-[min(34rem,70vh)] min-w-0 flex-1 overflow-y-auto py-1"
+            class="max-h-[min(34rem,70vh)] w-[25rem] min-w-0 overflow-y-auto py-1"
             :aria-label="$t(previewed.label)"
             data-slot="workspace-pages"
             @pointerenter="cancelPreview"
@@ -136,7 +136,7 @@
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowRight, ChevronDown, ChevronRight } from '@lucide/vue';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -173,12 +173,12 @@ const isActive = (section: AdminSection): boolean =>
 const { open, openedByHover, openNow, cancelClose, close, scheduleClose, onOpenChange } = useHoverPopover();
 
 const previewedKey = ref<string>();
-const previewed = computed(() => props.workspaces.find(workspace => workspace.key === previewedKey.value) ?? props.activeWorkspace ?? props.workspaces[0]);
+const previewed = computed(() => props.workspaces.find(workspace => workspace.key === previewedKey.value));
 
 watch(open, (isOpen) => {
   cancelPreview();
   if (isOpen) {
-    previewedKey.value = props.activeWorkspace?.key;
+    previewedKey.value = undefined;
   }
 });
 
@@ -231,9 +231,11 @@ function moveFocus(event: KeyboardEvent): void {
   links[links.indexOf(event.currentTarget as HTMLElement) + step]?.focus();
 }
 
-function onWorkspaceKeydown(event: KeyboardEvent): void {
+async function onWorkspaceKeydown(event: KeyboardEvent): Promise<void> {
   if (event.key === 'ArrowRight') {
     event.preventDefault();
+    previewedKey.value = (event.currentTarget as HTMLElement).dataset.workspace;
+    await nextTick();
     pagesEl.value?.querySelector('a')?.focus();
     return;
   }

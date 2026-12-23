@@ -15,7 +15,8 @@ const stubs = {
   PopoverContent: { emits: ['open-auto-focus', 'close-auto-focus'], template: '<div data-testid="panel"><slot /></div>' },
 };
 
-const mountPicker = (props: Record<string, unknown> = {}) => mount(WorkspacePicker, {
+const mountPicker = (props: Record<string, unknown> = {}, attachTo?: HTMLElement) => mount(WorkspacePicker, {
+  attachTo,
   props: {
     workspaces: [pradzia, atstovavimas, rezervacijos],
     activeWorkspace: atstovavimas,
@@ -92,15 +93,34 @@ describe('WorkspacePicker', () => {
     const pages = (wrapper: ReturnType<typeof mountPicker>) => wrapper.findAll('[data-slot="workspace-page"]').map(link => link.text());
     const row = (wrapper: ReturnType<typeof mountPicker>, key: string) => wrapper.get(`[data-workspace="${key}"]`);
 
-    it('opens on the current workspace and marks the current page', () => {
+    const hover = async (wrapper: ReturnType<typeof mountPicker>, key: string) => {
+      vi.useFakeTimers();
+      await row(wrapper, key).trigger('pointerenter', { pointerType: 'mouse' });
+      await vi.advanceTimersByTimeAsync(200);
+    };
+
+    it('opens with the workspaces alone, and again after a preview', async () => {
+      const wrapper = mountPicker();
+      expect(wrapper.find('[data-slot="workspace-pages"]').exists()).toBe(false);
+
+      await hover(wrapper, 'rezervacijos');
+      expect(wrapper.find('[data-slot="workspace-pages"]').exists()).toBe(true);
+
+      await wrapper.findComponent(stubs.PopoverTrigger).trigger('mouseenter');
+      expect(wrapper.find('[data-slot="workspace-pages"]').exists()).toBe(false);
+    });
+
+    it('marks the current page of the current workspace', async () => {
       const wrapper = mountPicker({ activeSection: atstovavimas.sections[1] });
+      await hover(wrapper, 'atstovavimas');
 
       expect(pages(wrapper)).toEqual(['shell.sections.apzvalga', 'shell.sections.posedziai']);
       expect(wrapper.get('[data-slot="workspace-page"][aria-current]').text()).toBe('shell.sections.posedziai');
     });
 
-    it('lists the child pages of a section', () => {
+    it('lists the child pages of a section', async () => {
       const wrapper = mountPicker({ workspaces: [learning], activeWorkspace: learning });
+      await hover(wrapper, learning.key);
 
       expect(wrapper.findAll('[data-slot="workspace-page-child"]')).toHaveLength(3);
     });
@@ -112,7 +132,7 @@ describe('WorkspacePicker', () => {
       await row(wrapper, 'rezervacijos').trigger('pointerenter', { pointerType: 'mouse' });
       await row(wrapper, 'rezervacijos').trigger('pointerleave');
       await vi.advanceTimersByTimeAsync(200);
-      expect(pages(wrapper)).toContain('shell.sections.posedziai');
+      expect(pages(wrapper)).toEqual([]);
 
       await row(wrapper, 'rezervacijos').trigger('pointerenter', { pointerType: 'mouse' });
       await vi.advanceTimersByTimeAsync(200);
@@ -139,11 +159,12 @@ describe('WorkspacePicker', () => {
     });
 
     it('moves between the two lists with the arrow keys', async () => {
-      const wrapper = mountPicker();
-      document.body.appendChild(wrapper.element);
+      const wrapper = mountPicker({}, document.body);
+      wrapper.findComponent(stubs.Popover).vm.$emit('update:open', true);
+      await wrapper.vm.$nextTick();
 
       await wrapper.get('[data-workspace="atstovavimas"]').trigger('keydown', { key: 'ArrowRight' });
-      expect(document.activeElement?.getAttribute('data-slot')).toBe('workspace-page');
+      await vi.waitFor(() => expect(document.activeElement?.getAttribute('data-slot')).toBe('workspace-page'));
 
       await wrapper.get('[data-slot="workspace-page"]').trigger('keydown', { key: 'ArrowLeft' });
       expect(document.activeElement?.getAttribute('data-workspace')).toBe('atstovavimas');
