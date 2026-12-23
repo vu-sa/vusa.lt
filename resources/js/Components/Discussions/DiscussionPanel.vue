@@ -28,7 +28,7 @@
         v-if="composerOpen"
         ref="rootComposer"
         class="min-w-0 flex-1"
-        autofocus
+        focus-on-mount
         collapsible
         discover-formatting
         :placeholder="composerPlaceholder"

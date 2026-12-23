@@ -71,6 +71,7 @@
         </AlertDialog>
       </div>
 
+      <!-- eslint-disable-next-line admin-redesign/no-legacy-utility -- white type over a photo, in both themes -->
       <span class="absolute inset-x-0 bottom-0 z-10 truncate p-2 font-medium text-white">
         {{ displayName }}
       </span>

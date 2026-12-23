@@ -172,7 +172,7 @@ const props = withDefaults(defineProps<{
   submitLabel?: string;
   submitting?: boolean;
   showCancel?: boolean;
-  autofocus?: boolean;
+  focusOnMount?: boolean;
   content?: string;
   /** Edits never re-send mention notifications, so don't promise one. */
   quietMentions?: boolean;
@@ -187,7 +187,7 @@ const props = withDefaults(defineProps<{
   mentionables: () => [],
   submitting: false,
   showCancel: false,
-  autofocus: false,
+  focusOnMount: false,
   content: '',
   collapsible: false,
   modes: () => ['comment'],
@@ -263,7 +263,7 @@ const notifiedNames = computed(() => (props.quietMentions
 const mentionPluginKey = new PluginKey('commentMention');
 
 const editor = useEditor({
-  autofocus: props.autofocus,
+  autofocus: props.focusOnMount,
   content: props.content,
   extensions: [
     ...createCommentExtensions(),

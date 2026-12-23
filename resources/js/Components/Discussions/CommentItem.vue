@@ -37,7 +37,7 @@
         :submit-label="$t('Išsaugoti')"
         :submitting
         show-cancel
-        autofocus
+        focus-on-mount
         quiet-mentions
         @submit="onEditSubmit"
         @cancel="editing = false"
