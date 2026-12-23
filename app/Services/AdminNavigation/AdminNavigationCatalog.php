@@ -50,7 +50,7 @@ use Illuminate\Support\Facades\Cache;
 class AdminNavigationCatalog
 {
     /** Bump the suffix when the payload shape or a gate changes, so a deploy never serves the old menu from cache. */
-    public const string CACHE_PREFIX = 'admin-navigation-v26-';
+    public const string CACHE_PREFIX = 'admin-navigation-v27-';
 
     /** Canonical workspace order shared by the shell and the permission matrix editor. */
     public const array WORKSPACE_KEYS = ['pradzia', 'atstovavimas', 'rezervacijos', 'svetaine', 'organizacija', 'sistema', 'wiki'];
@@ -310,7 +310,10 @@ class AdminNavigationCatalog
             labelKey: 'shell.workspaces.atstovavimas.title',
             descriptionKey: 'shell.workspaces.atstovavimas.description',
             menu: [
-                ['apzvalga'],
+                [
+                    'apzvalga',
+                    new MenuItem('stebesena', 'shell.menu.stebesena', ['padaliniu_apzvalga', 'statistika', 'uzduociu_suvestine']),
+                ],
                 [
                     new MenuItem('institucijos', 'shell.sections.institucijos', ['institucijos', 'institucijos_grafas']),
                     new MenuItem('posedziai', 'shell.sections.posedziai', ['posedziai', 'darbotvarkes_klausimai']),
@@ -319,9 +322,6 @@ class AdminNavigationCatalog
                 [
                     new MenuItem('problemos', 'shell.sections.problemos', ['problemos', 'problemu_kategorijos']),
                     'tikslai',
-                ],
-                [
-                    new MenuItem('stebesena', 'shell.menu.stebesena', ['padaliniu_apzvalga', 'statistika', 'uzduociu_suvestine']),
                 ],
             ],
             sections: [
@@ -393,9 +393,9 @@ class AdminNavigationCatalog
             menu: [
                 ['apzvalga'],
                 [
+                    'puslapiai',
                     new MenuItem('naujienos', 'shell.sections.naujienos', ['naujienos', 'zymos']),
                     new MenuItem('kalendorius', 'shell.sections.kalendorius', ['kalendorius', 'renginiu_tipai']),
-                    'puslapiai',
                 ],
                 [
                     new MenuItem('meniu_ir_nuorodos', 'shell.menu.meniu_ir_nuorodos', ['navigacija', 'greitosios_nuorodos', 'baneriai']),

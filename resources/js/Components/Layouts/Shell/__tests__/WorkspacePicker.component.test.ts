@@ -129,6 +129,36 @@ describe('WorkspacePicker', () => {
       expect(wrapper.findAll('[data-slot="workspace-page"]')[2]!.attributes('href')).toBe('/mocked-route/dashboard.atstovavimas.padaliniai');
     });
 
+    const hoverPage = async (wrapper: ReturnType<typeof mountPicker>, key: string) => {
+      await wrapper.get(`[data-page="${key}"]`).trigger('pointerenter', { pointerType: 'mouse' });
+      await vi.advanceTimersByTimeAsync(200);
+    };
+    const innerPages = (wrapper: ReturnType<typeof mountPicker>) => wrapper.findAll('[data-slot="workspace-inner-page"]');
+
+    it('opens a third pane for an entry with several pages, and marks the current one', async () => {
+      const wrapper = mountPicker({ workspaces: [grouped], activeWorkspace: grouped, activeSection: grouped.sections[4] });
+      await hover(wrapper, grouped.key);
+      expect(innerPages(wrapper)).toHaveLength(0);
+
+      await hoverPage(wrapper, 'stebesena');
+      expect(innerPages(wrapper).map(link => link.text())).toEqual(['shell.sections.padaliniu_apzvalga', 'shell.sections.statistika']);
+      expect(innerPages(wrapper).map(link => link.attributes('aria-current'))).toEqual([undefined, 'page']);
+
+      await hoverPage(wrapper, 'apzvalga');
+      expect(innerPages(wrapper)).toHaveLength(0);
+    });
+
+    it('opens the pages under their entry when a third pane does not fit', async () => {
+      const width = vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(200);
+      const wrapper = mountPicker({ workspaces: [grouped], activeWorkspace: grouped });
+      await hover(wrapper, grouped.key);
+      await hoverPage(wrapper, 'posedziai');
+
+      expect(wrapper.find('[data-slot="workspace-inner-pages"]').exists()).toBe(false);
+      expect(innerPages(wrapper).map(link => link.text())).toEqual(['shell.sections.darbotvarkes_klausimai']);
+      width.mockRestore();
+    });
+
     it('switches only after the pointer rests on a workspace', async () => {
       vi.useFakeTimers();
       const wrapper = mountPicker();

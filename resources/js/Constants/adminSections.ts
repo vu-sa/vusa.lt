@@ -41,13 +41,6 @@ const menuIcons: Record<string, Component> = {
 
 export const menuItemIcon = (item: AdminMenuItem): Component => menuIcons[item.key] ?? sectionIcon(item.pages[0]!);
 
-/** The colour its records carry elsewhere; entries without a record type stay muted. */
-export const menuItemColor = (item: AdminMenuItem): string => {
-  const category = getEntityTypeDefinition(item.pages[0]?.entityType ?? '')?.category;
-
-  return category ? `var(--cat-${category})` : 'var(--muted-foreground)';
-};
-
 export const sectionTile = (section: AdminSection): NavigationTileItem => ({
   key: section.key,
   href: sectionHref(section),

@@ -179,7 +179,7 @@ describe('per-persona visibility', function (): void {
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
             'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
-            'atstovavimas' => ['apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'padaliniu_apzvalga'],
+            'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
         ]);
 
@@ -240,7 +240,7 @@ describe('per-persona visibility', function (): void {
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
             'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
-            'atstovavimas' => ['apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'padaliniu_apzvalga'],
+            'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
         ]);
     });
@@ -256,9 +256,9 @@ describe('per-persona visibility', function (): void {
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
             'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
-            'atstovavimas' => ['apzvalga', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'padaliniu_apzvalga', 'statistika'],
+            'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
-            'svetaine' => ['apzvalga', 'naujienos', 'kalendorius', 'puslapiai', 'greitosios_nuorodos', 'baneriai', 'failai'],
+            'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'greitosios_nuorodos', 'baneriai', 'failai'],
             'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'pareigybiu_laikotarpiai', 'institucijos', 'studiju_programos', 'formos'],
         ]);
     });
@@ -269,7 +269,7 @@ describe('per-persona visibility', function (): void {
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
             'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
-            'atstovavimas' => ['apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'padaliniu_apzvalga'],
+            'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai', 'kategorijos'],
             'sistema' => ['apzvalga', 'tipai'],
         ]);
@@ -288,9 +288,9 @@ describe('per-persona visibility', function (): void {
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
             'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph', 'wiki_biblioteka', 'kelio_zingsniai'],
-            'atstovavimas' => ['apzvalga', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'problemu_kategorijos', 'padaliniu_apzvalga', 'statistika', 'uzduociu_suvestine'],
+            'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'uzduociu_suvestine', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'problemu_kategorijos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai', 'kategorijos'],
-            'svetaine' => ['apzvalga', 'naujienos', 'zymos', 'kalendorius', 'renginiu_tipai', 'puslapiai', 'navigacija', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai'],
+            'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'zymos', 'kalendorius', 'renginiu_tipai', 'navigacija', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai'],
             'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'pareigybiu_laikotarpiai', 'institucijos', 'padaliniai', 'studiju_programos', 'formos', 'konferencijos'],
             'sistema' => ['apzvalga', 'roles', 'leidimai', 'tipai', 'instituciju_tipai', 'pareigybiu_tipai', 'nustatymai', 'pagalbos_uzklausos', 'sistemos_busena', 'laisku_eile', 'laisku_perziura'],
         ]);
@@ -409,8 +409,8 @@ describe('menu', function (): void {
         $member = catalogMenus($this->catalog, makeUser($this->tenant))['atstovavimas'];
         $admin = catalogMenus($this->catalog, makeAdminUser($this->tenant))['atstovavimas'];
 
-        expect($member->last())->toBe(['key' => 'padaliniu_apzvalga', 'label' => 'shell.sections.padaliniu_apzvalga', 'startsGroup' => true, 'sections' => ['padaliniu_apzvalga']])
-            ->and($admin->last()['label'])->toBe('shell.menu.stebesena');
+        expect($member[1])->toBe(['key' => 'padaliniu_apzvalga', 'label' => 'shell.sections.padaliniu_apzvalga', 'startsGroup' => false, 'sections' => ['padaliniu_apzvalga']])
+            ->and($admin[1]['label'])->toBe('shell.menu.stebesena');
     });
 
     test('Organizacija lists Institucijos only for those who look after a padalinys', function (): void {

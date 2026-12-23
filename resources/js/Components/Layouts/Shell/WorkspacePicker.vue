@@ -76,6 +76,7 @@
           :aria-label="$t(previewed.label)"
           data-slot="workspace-pages"
           @pointerenter="cancelPreview"
+          @scroll="placeInnerPages"
         >
           <ul>
             <li
@@ -89,15 +90,73 @@
                 :cache-for="SHELL_PREFETCH_CACHE_FOR"
                 v-bind="ariaCurrent(isActive(item))"
                 :class="[
-                  'flex items-center gap-3 border-l-2 py-2 pr-4 pl-3.5 text-sm font-medium transition-colors hover:bg-brand/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11',
+                  PAGE_CLASS,
+                  'pl-3.5 font-medium',
                   isActive(item) ? 'border-brand-fill text-brand' : 'border-transparent text-foreground',
+                  item.key === previewedItem?.key && 'bg-brand/8 text-brand',
                 ]"
                 data-slot="workspace-page"
-                @keydown="onPagesKeydown"
+                :data-page="item.key"
+                :data-previewed-item="item.key === previewedItem?.key || undefined"
+                @focus="previewItemOnKeyboardFocus($event, item.key)"
+                @keydown="onPagesKeydown($event, item)"
+                @pointerenter="previewItemOnHover($event, item.key)"
+                @pointerleave="cancelPreview"
+                @pointerdown="pointerType = $event.pointerType"
+                @click.capture="previewItemOnFirstTap($event, item)"
                 @click="close"
               >
-                <component :is="menuItemIcon(item)" class="size-4 shrink-0" :style="{ color: isActive(item) ? undefined : menuItemColor(item) }" aria-hidden="true" />
-                <span class="min-w-0 truncate">{{ $t(item.label) }}</span>
+                <component :is="menuItemIcon(item)" :class="['size-4 shrink-0', isActive(item) || item.key === previewedItem?.key ? 'text-brand' : 'text-muted-foreground']" aria-hidden="true" />
+                <span class="min-w-0 flex-1 truncate">{{ $t(item.label) }}</span>
+                <ChevronRight
+                  v-if="item.pages.length > 1"
+                  :class="['size-4 shrink-0 text-muted-foreground transition', item.key === previewedItem?.key ? 'opacity-100' : 'opacity-40', !fitsThirdPane && 'rotate-90']"
+                  aria-hidden="true"
+                />
+              </Link>
+              <ul v-if="!fitsThirdPane && item.key === previewedItem?.key" data-inner-pages>
+                <li v-for="section in innerPages(item)" :key="section.key">
+                  <Link
+                    :href="sectionHref(section)"
+                    prefetch
+                    :cache-for="SHELL_PREFETCH_CACHE_FOR"
+                    v-bind="ariaCurrent(isCurrentPage(section))"
+                    :class="[PAGE_CLASS, 'border-transparent pl-10.5', isCurrentPage(section) ? 'text-brand' : 'text-muted-foreground']"
+                    data-slot="workspace-inner-page"
+                    @keydown="onInnerPagesKeydown"
+                    @click="close"
+                  >
+                    <span class="min-w-0 truncate">{{ $t(section.label) }}</span>
+                  </Link>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+
+        <nav
+          v-if="fitsThirdPane && previewedItem"
+          ref="innerPagesEl"
+          class="absolute left-[calc(100%+16rem-1px)] max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto rounded-md border border-border bg-popover py-2"
+          :style="{ top: `${innerPagesTop}px` }"
+          :aria-label="$t(previewedItem.label)"
+          data-slot="workspace-inner-pages"
+          data-inner-pages
+          @pointerenter="cancelPreview"
+        >
+          <ul>
+            <li v-for="section in previewedItem.pages" :key="section.key">
+              <Link
+                :href="sectionHref(section)"
+                prefetch
+                :cache-for="SHELL_PREFETCH_CACHE_FOR"
+                v-bind="ariaCurrent(isCurrentPage(section))"
+                :class="[PAGE_CLASS, 'pl-3.5', isCurrentPage(section) ? 'border-brand-fill text-brand' : 'border-transparent text-foreground']"
+                data-slot="workspace-inner-page"
+                @keydown="onInnerPagesKeydown"
+                @click="close"
+              >
+                <span class="min-w-0 truncate">{{ $t(section.label) }}</span>
               </Link>
             </li>
           </ul>
@@ -129,12 +188,14 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
-import { menuItemColor, menuItemIcon } from '@/Constants/adminSections';
+import { menuItemIcon } from '@/Constants/adminSections';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import {
   holdsSection,
+  innerPages,
   menuItemHref,
   menuItems,
+  sectionHref,
   SHELL_PREFETCH_CACHE_FOR,
   workspaceHref,
   type AdminMenuItem,
@@ -154,15 +215,28 @@ const props = defineProps<{
 
 /** The two whose names say nothing to a newcomer; the pages beside them explain the rest. */
 const DESCRIBED_WORKSPACES = ['pradzia', 'atstovavimas'];
+const PAGE_CLASS = 'flex items-center gap-3 border-l-2 py-2 pr-3 text-sm transition-colors hover:bg-brand/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11';
 
 const isActive = (item: AdminMenuItem): boolean =>
   previewed.value?.key === props.activeWorkspace?.key && holdsSection(item, props.activeSection);
+
+const isCurrentPage = (section: AdminSection): boolean =>
+  previewed.value?.key === props.activeWorkspace?.key && section.key === props.activeSection?.key;
 
 const { open, openedByHover, openNow, cancelClose, close, scheduleClose, onOpenChange } = useHoverPopover();
 
 const previewedKey = ref<string>();
 const previewed = computed(() => props.workspaces.find(workspace => workspace.key === previewedKey.value));
 const previewedItems = computed(() => previewed.value ? menuItems(previewed.value) : []);
+const previewedItemKey = ref<string>();
+/** Only an entry that holds more than the page it opens has anything to show. */
+const previewedItem = computed(() => previewedItems.value.find(item => item.key === previewedItemKey.value && item.pages.length > 1));
+/** Beside the pages when there is room; on a narrow tablet the inner pages open under their entry. */
+const fitsThirdPane = ref(true);
+
+watch(previewedKey, () => {
+  previewedItemKey.value = undefined;
+});
 
 watch(open, (isOpen) => {
   cancelPreview();
@@ -182,14 +256,26 @@ function cancelPreview(): void {
 
 onBeforeUnmount(cancelPreview);
 
-function previewOnHover(event: PointerEvent, key: string): void {
+function afterRest(event: PointerEvent, preview: () => void): void {
   if (event.pointerType === 'touch') {
     return;
   }
   cancelPreview();
-  previewTimer = setTimeout(() => {
-    previewedKey.value = key;
-  }, PREVIEW_DELAY_MS);
+  previewTimer = setTimeout(preview, PREVIEW_DELAY_MS);
+}
+
+const previewOnHover = (event: PointerEvent, key: string) => afterRest(event, () => {
+  previewedKey.value = key;
+});
+
+const previewItemOnHover = (event: PointerEvent, key: string) => afterRest(event, () => {
+  previewedItemKey.value = key;
+});
+
+function previewItemOnKeyboardFocus(event: FocusEvent, key: string): void {
+  if ((event.target as HTMLElement).matches(':focus-visible')) {
+    previewedItemKey.value = key;
+  }
 }
 
 function previewOnKeyboardFocus(event: FocusEvent, key: string): void {
@@ -208,8 +294,19 @@ function previewOnFirstTap(event: MouseEvent, key: string): void {
   }
 }
 
+function previewItemOnFirstTap(event: MouseEvent, item: AdminMenuItem): void {
+  if (pointerType.value === 'touch' && item.pages.length > 1 && previewedItem.value?.key !== item.key) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    previewedItemKey.value = item.key;
+  }
+}
+
 const pagesEl = ref<HTMLElement | null>(null);
 const pagesTop = ref(0);
+const innerPagesEl = ref<HTMLElement | null>(null);
+const innerPagesTop = ref(0);
+const THIRD_PANE_PX = 240;
 const VIEWPORT_MARGIN_PX = 12;
 
 /** Offsets, not client rects: the panel is still scaling in when a keyboard open previews its first workspace. */
@@ -217,20 +314,40 @@ function centreOf(element: HTMLElement): number {
   return element.offsetTop + element.offsetHeight / 2;
 }
 
-/** The first page sits beside its workspace; a list too long for that moves up just enough to fit. */
+/** The first link sits level with what opened the pane; a list too long for that moves up just enough to fit. */
+function topFor(pane: HTMLElement, openerCentre: number): number {
+  const firstLink = pane.querySelector<HTMLElement>('a');
+  const panel = pane.parentElement;
+  if (!firstLink || !panel) {
+    return 0;
+  }
+  const beside = openerCentre - pane.clientTop - centreOf(firstLink);
+  const lowest = window.innerHeight - VIEWPORT_MARGIN_PX - panel.getBoundingClientRect().top - pane.offsetHeight;
+
+  return Math.max(0, Math.min(beside, lowest));
+}
+
 watch(previewedKey, () => {
   const pages = pagesEl.value;
   const panel = pages?.parentElement;
   const name = panel?.querySelector<HTMLElement>('[data-previewed] [data-workspace-name]');
-  const firstPage = pages?.querySelector<HTMLElement>('a');
-  if (!pages || !panel || !name || !firstPage) {
+  if (!pages || !panel || !name) {
     return;
   }
   pages.scrollTop = 0;
-  const beside = centreOf(name) - pages.clientTop - centreOf(firstPage);
-  const lowest = window.innerHeight - VIEWPORT_MARGIN_PX - panel.getBoundingClientRect().top - pages.offsetHeight;
-  pagesTop.value = Math.max(0, Math.min(beside, lowest));
+  pagesTop.value = topFor(pages, centreOf(name));
+  fitsThirdPane.value = panel.getBoundingClientRect().left + panel.offsetWidth + pages.offsetWidth + THIRD_PANE_PX + VIEWPORT_MARGIN_PX <= window.innerWidth;
 }, { flush: 'post' });
+
+function placeInnerPages(): void {
+  const pages = pagesEl.value;
+  const opener = pages?.querySelector<HTMLElement>('[data-previewed-item]');
+  if (pages && opener && innerPagesEl.value) {
+    innerPagesTop.value = topFor(innerPagesEl.value, pagesTop.value + pages.clientTop - pages.scrollTop + centreOf(opener));
+  }
+}
+
+watch(previewedItemKey, placeInnerPages, { flush: 'post' });
 
 function moveFocus(event: KeyboardEvent): void {
   const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
@@ -253,10 +370,26 @@ async function onWorkspaceKeydown(event: KeyboardEvent): Promise<void> {
   moveFocus(event);
 }
 
-function onPagesKeydown(event: KeyboardEvent): void {
+async function onPagesKeydown(event: KeyboardEvent, item: AdminMenuItem): Promise<void> {
   if (event.key === 'ArrowLeft') {
     event.preventDefault();
     pagesEl.value?.parentElement?.querySelector<HTMLElement>('[data-previewed]')?.focus();
+    return;
+  }
+  if (event.key === 'ArrowRight' && item.pages.length > 1) {
+    event.preventDefault();
+    previewedItemKey.value = item.key;
+    await nextTick();
+    pagesEl.value?.parentElement?.querySelector<HTMLElement>('[data-inner-pages] a')?.focus();
+    return;
+  }
+  moveFocus(event);
+}
+
+function onInnerPagesKeydown(event: KeyboardEvent): void {
+  if (event.key === 'ArrowLeft') {
+    event.preventDefault();
+    pagesEl.value?.querySelector<HTMLElement>('[data-previewed-item]')?.focus();
     return;
   }
   moveFocus(event);

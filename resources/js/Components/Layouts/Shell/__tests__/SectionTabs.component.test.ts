@@ -38,6 +38,25 @@ describe('SectionTabs', () => {
       expect(links.map(link => link.attributes('aria-current'))).toEqual([undefined, 'page']);
     });
 
+    it('opens its menu once the pointer rests on the tab, but not for a touch', async () => {
+      vi.useFakeTimers();
+      const tab = mountGrouped().findAll('[data-slot="section-tab-crumb"]')[1]!;
+      const menu = () => tab.getComponent({ name: 'DropdownMenuStub' }).vm.$attrs.open;
+
+      await tab.trigger('pointerenter', { pointerType: 'touch' });
+      await vi.advanceTimersByTimeAsync(300);
+      expect(menu()).toBe(false);
+
+      await tab.trigger('pointerenter', { pointerType: 'mouse' });
+      await vi.advanceTimersByTimeAsync(300);
+      expect(menu()).toBe(true);
+
+      await tab.trigger('pointerleave', { pointerType: 'mouse' });
+      await vi.advanceTimersByTimeAsync(300);
+      expect(menu()).toBe(false);
+      vi.useRealTimers();
+    });
+
     it('lists its pages under it when it overflows, without repeating a first page of the same name', async () => {
       vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(150);
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {

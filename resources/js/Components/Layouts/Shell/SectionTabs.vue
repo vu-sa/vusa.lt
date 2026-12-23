@@ -19,52 +19,53 @@
         >
           <!-- On the trail the tab stands in for the current record; the chevron keeps the entry's
                pages, and the records above this one, one tap away. -->
-          <div v-if="shownCrumb(item) || item.pages.length > 1" data-slot="section-tab-crumb" :class="crumbTabClass(isActive(item))">
-            <Link
-              :href="shownCrumb(item)?.href ?? menuItemHref(item)"
-              prefetch
-              :cache-for="SHELL_PREFETCH_CACHE_FOR"
-              :tabindex="overflowIndexes.has(index) ? -1 : undefined"
-              :title="shownCrumb(item)?.title"
-              v-bind="ariaCurrent(isActive(item))"
-              class="flex min-w-0 items-center gap-2 pr-1 pl-3 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-            >
-              <component :is="menuItemIcon(item)" class="size-4 shrink-0" aria-hidden="true" />
-              <span v-if="shownCrumb(item)" class="sr-only">{{ $t(item.label) }}:</span>
-              <span :class="['truncate', shownCrumb(item) && 'max-w-40']">{{ itemLabel(item) }}</span>
-            </Link>
-            <DropdownMenu :modal="false">
-              <DropdownMenuTrigger
-                data-slot="section-tab-crumb-menu"
+          <SectionTabMenu
+            v-if="shownCrumb(item) || item.pages.length > 1"
+            data-slot="section-tab-crumb-menu"
+            :tab-class="crumbTabClass(isActive(item))"
+            :tabindex="overflowIndexes.has(index) ? -1 : undefined"
+            :aria-label="$t(item.pages.length > 1 ? 'shell.trail.pages_of' : 'shell.trail.open_section', { section: $t(item.label) })"
+            class="flex items-center justify-center pr-2 pl-1 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-w-11 pointer-coarse:px-3"
+          >
+            <template #tab="{ close }">
+              <Link
+                :href="shownCrumb(item)?.href ?? menuItemHref(item)"
+                prefetch
+                :cache-for="SHELL_PREFETCH_CACHE_FOR"
                 :tabindex="overflowIndexes.has(index) ? -1 : undefined"
-                :aria-label="$t(item.pages.length > 1 ? 'shell.trail.pages_of' : 'shell.trail.open_section', { section: $t(item.label) })"
-                class="flex items-center justify-center pr-2 pl-1 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-w-11 pointer-coarse:px-3"
+                :title="shownCrumb(item)?.title"
+                @click="close"
+                v-bind="ariaCurrent(isActive(item))"
+                class="flex min-w-0 items-center gap-2 pr-1 pl-3 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
               >
-                <ChevronDown class="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" class="w-64 p-1 shadow-none">
-                <template v-for="section in item.pages" :key="section.key">
-                  <DropdownMenuItem as-child :class="[MENU_ROW_CLASS, isCurrentPage(section) && 'text-brand']">
-                    <Link :href="sectionHref(section)" prefetch :cache-for="SHELL_PREFETCH_CACHE_FOR" v-bind="ariaCurrent(isCurrentPage(section))">
-                      <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
-                      <span class="flex-1">{{ $t(section.label) }}</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem v-if="otherCrumb(item, section)" as-child :class="MENU_INNER_ROW_CLASS">
-                    <Link
-                      :href="otherCrumb(item, section)!.href"
-                      prefetch
-                      :cache-for="SHELL_PREFETCH_CACHE_FOR"
-                      :title="otherCrumb(item, section)!.title"
-                      data-slot="section-tab-record"
-                    >
-                      <span class="min-w-0 flex-1 truncate">{{ otherCrumb(item, section)!.label }}</span>
-                    </Link>
-                  </DropdownMenuItem>
-                </template>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+                <component :is="menuItemIcon(item)" class="size-4 shrink-0" aria-hidden="true" />
+                <span v-if="shownCrumb(item)" class="sr-only">{{ $t(item.label) }}:</span>
+                <span :class="['truncate', shownCrumb(item) && 'max-w-40']">{{ itemLabel(item) }}</span>
+              </Link>
+            </template>
+            <template #trigger>
+              <ChevronDown class="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
+            </template>
+            <template v-for="section in item.pages" :key="section.key">
+              <DropdownMenuItem as-child :class="[MENU_ROW_CLASS, isCurrentPage(section) && 'text-brand']">
+                <Link :href="sectionHref(section)" prefetch :cache-for="SHELL_PREFETCH_CACHE_FOR" v-bind="ariaCurrent(isCurrentPage(section))">
+                  <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
+                  <span class="flex-1">{{ $t(section.label) }}</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem v-if="otherCrumb(item, section)" as-child :class="MENU_INNER_ROW_CLASS">
+                <Link
+                  :href="otherCrumb(item, section)!.href"
+                  prefetch
+                  :cache-for="SHELL_PREFETCH_CACHE_FOR"
+                  :title="otherCrumb(item, section)!.title"
+                  data-slot="section-tab-record"
+                >
+                  <span class="min-w-0 flex-1 truncate">{{ otherCrumb(item, section)!.label }}</span>
+                </Link>
+              </DropdownMenuItem>
+            </template>
+          </SectionTabMenu>
           <Link
             v-else
             :href="menuItemHref(item)"
@@ -80,12 +81,14 @@
         </li>
       </ul>
 
-      <DropdownMenu v-if="overflowing.length > 0" :modal="false">
-        <DropdownMenuTrigger
-          data-slot="section-tabs-more"
-          v-bind="ariaCurrent(activeOverflowing !== undefined)"
-          :class="tabClass(activeOverflowing !== undefined)"
-        >
+      <SectionTabMenu
+        v-if="overflowing.length > 0"
+        align="end"
+        data-slot="section-tabs-more"
+        v-bind="ariaCurrent(activeOverflowing !== undefined)"
+        :class="tabClass(activeOverflowing !== undefined)"
+      >
+        <template #trigger>
           <template v-if="activeOverflowing">
             <component :is="menuItemIcon(activeOverflowing)" class="size-4 shrink-0" aria-hidden="true" />
             <span class="max-w-40 truncate">{{ itemLabel(activeOverflowing) }}</span>
@@ -95,8 +98,7 @@
             {{ $t('shell.chrome.more_sections') }}
           </template>
           <ChevronDown class="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" class="w-64 p-1 shadow-none">
+        </template>
           <template v-for="(item, index) in overflowing" :key="item.key">
             <DropdownMenuSeparator v-if="index > 0 && item.startsGroup" />
             <DropdownMenuItem as-child :class="MENU_ROW_CLASS">
@@ -127,8 +129,7 @@
               </Link>
             </DropdownMenuItem>
           </template>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      </SectionTabMenu>
 
       <!-- Pradžia has no sections of its own to browse, so its row is where the full map lives. -->
       <Link
@@ -154,13 +155,9 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronDown, Ellipsis, LayoutGrid } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/Components/ui/dropdown-menu';
+import SectionTabMenu from './SectionTabMenu.vue';
+
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/Components/ui/dropdown-menu';
 import {
   holdsSection,
   innerPages,

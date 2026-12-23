@@ -116,8 +116,9 @@ srities, šalia parodomos jos skiltys: atverk iš karto reikiamą arba paspausk 
 pirmas palietimas parodo skiltis, antras – atveria sritį. Klaviatūra tarp sričių ir skilčių
 pereinama rodyklėmis.
 
-Kai skiltis turi kelis puslapius, pvz., **Pareigybės** – ir **Pareigybių atnaujinimą**, skirtuke šalia
-pavadinimo yra rodyklė su jų sąrašu. Telefone šie puslapiai išvardyti po skiltimi. Visi puslapiai iš
+Kai skiltis turi kelis puslapius, pvz., **Pareigybės** – ir **Pareigybių atnaujinimą**, šalia jos
+pavadinimo yra rodyklė. Užvedus pelę ant skilties meniu ar skirtukuose, atsiveria jos puslapių sąrašas.
+Planšetėje skirtuko sąrašą atveria rodyklė. Telefone šie puslapiai išvardyti po skiltimi. Visi puslapiai iš
 karto matomi lange **Visi skyriai**.
 
 Klaviatūra: **?** parodo sparčiųjų klavišų sąrašą, **/** perkelia į sąrašo paiešką, o
