@@ -41,46 +41,6 @@ const docsPage = typeof window !== 'undefined' && window.frameElement?.id.starts
 
 const docsPageGlobals = (): ToolbarGlobals => docsPage?.__STORYBOOK_PREVIEW__?.storyStoreValue?.userGlobals.get() ?? {};
 
-const FRAME_TIMEOUT = 10_000;
-
-/** Every framed story boots its own Storybook, so a Docs page starts them one after another, top to bottom. */
-function loadFramesInTurn() {
-  const waiting = new Map<HTMLIFrameElement, string>();
-  let busy = false;
-
-  const next = async () => {
-    const [frame, src] = waiting.entries().next().value ?? [];
-    if (busy || !frame || !src) {
-      return;
-    }
-    waiting.delete(frame);
-    busy = true;
-    // `replace`, so the browser's Back button does not step through the frames.
-    frame.contentWindow?.location.replace(src);
-
-    const giveUpAt = Date.now() + FRAME_TIMEOUT;
-    while (frame.isConnected && Date.now() < giveUpAt && !frame.contentDocument?.querySelector('#storybook-root > *')) {
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    busy = false;
-    void next();
-  };
-
-  new MutationObserver(() => {
-    document.querySelectorAll<HTMLIFrameElement>('iframe[id^="iframe--"]:not([data-queued])').forEach((frame) => {
-      frame.dataset.queued = 'true';
-      waiting.set(frame, frame.src);
-      frame.src = 'about:blank';
-    });
-    waiting.forEach((_, frame) => !frame.isConnected && waiting.delete(frame));
-    void next();
-  }).observe(document.documentElement, { childList: true, subtree: true });
-}
-
-if (typeof window !== 'undefined' && !docsPage) {
-  loadFramesInTurn();
-}
-
 /** Above Tailwind's `lg` (1024px), where a page's aside drops under its main column. */
 const DESKTOP_FRAME_WIDTH = 1152;
 const DESKTOP_FRAME_SCALE = 0.9;
