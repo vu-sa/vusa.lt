@@ -10,6 +10,11 @@ const meta = preview.meta({
   title: 'Admin/Forms/Settings/System purposes',
   component: EditSystemPurposesSettings,
   globals: { surface: 'admin' },
+  argTypes: {
+    purposes: { control: false },
+    dutyTypes: { control: false },
+    boardTypeId: { control: false },
+  },
   args: {
     canEdit: true,
     purposes: [{ key: 'reservation_handling', label: 'Rezervacijų administravimas', drives: 'Gauna pranešimus apie naujas rezervacijas.', responsibility_id: 'role-1' }],

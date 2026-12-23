@@ -29,6 +29,9 @@ const meta = preview.meta({
   title: 'Admin/Forms/Types and categories/Tag list',
   component: IndexTag,
   globals: { surface: 'admin' },
+  argTypes: {
+    tags: { control: false },
+  },
   args: {
     abilities: { update: true, delete: true },
     tags: {

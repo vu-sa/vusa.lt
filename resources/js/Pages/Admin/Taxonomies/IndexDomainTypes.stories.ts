@@ -13,6 +13,10 @@ const meta = preview.meta({
   title: 'Admin/Forms/Types and categories/Type list',
   component: IndexDomainTypes,
   globals: { surface: 'admin' },
+  argTypes: {
+    typeKind: { control: false },
+    types: { control: false },
+  },
   args: {
     typeKind: 'institutionType',
     types: rows(institutionTypes) as never,

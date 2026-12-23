@@ -9,6 +9,9 @@ const meta = preview.meta({
   title: 'Admin/Forms/Settings/Site',
   component: EditSiteSettings,
   globals: { surface: 'admin' },
+  argTypes: {
+    selectedPages: { control: false },
+  },
   args: {
     canEdit: true,
     selectedPages: { lt: { id: '1', title: 'Privatumo politika', lang: 'lt', tenant_shortname: 'VU SA' }, en: null },

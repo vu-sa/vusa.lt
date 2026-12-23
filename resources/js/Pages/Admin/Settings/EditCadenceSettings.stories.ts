@@ -10,6 +10,9 @@ const meta = preview.meta({
   title: 'Admin/Forms/Settings/Cadences',
   component: EditCadenceSettings,
   globals: { surface: 'admin' },
+  argTypes: {
+    settings: { control: false },
+  },
   args: {
     canEdit: true,
     cadences: [

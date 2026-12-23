@@ -9,6 +9,11 @@ const meta = preview.meta({
   title: 'Admin/Forms/Settings/Documents',
   component: EditDocumentSettings,
   globals: { surface: 'admin' },
+  argTypes: {
+    selected_content_types: { control: false },
+    recommendations: { control: false },
+    selected_documents: { control: false },
+  },
   args: {
     canEdit: true,
     selected_content_types: ['Įstatai'],

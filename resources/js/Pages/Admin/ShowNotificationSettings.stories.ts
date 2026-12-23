@@ -20,6 +20,11 @@ const meta = preview.meta({
   title: 'Admin/Forms/Settings/Notifications',
   component: ShowNotificationSettings,
   globals: { surface: 'admin' },
+  argTypes: {
+    notificationTypes: { control: false },
+    notificationPreferences: { control: false },
+    defaultEmail: { control: false },
+  },
   args: {
     notificationTypes: [
       type('task_assigned', 'task', 'TASK'),

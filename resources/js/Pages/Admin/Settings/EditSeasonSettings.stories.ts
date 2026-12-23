@@ -9,6 +9,14 @@ const meta = preview.meta({
   title: 'Admin/Forms/Settings/Season',
   component: EditSeasonSettings,
   globals: { surface: 'admin' },
+  argTypes: {
+    enabled: { control: false },
+    starts_on: { control: false },
+    tree_locks_on: { control: false },
+    ends_on: { control: false },
+    ornament_adjust_minutes: { control: false },
+    ornament_cooldown_hours: { control: false },
+  },
   args: {
     canEdit: true,
     enabled: true,

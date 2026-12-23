@@ -11,6 +11,9 @@ const meta = preview.meta({
   title: 'Admin/Forms/Learning/Learning step',
   component: LearningStepForm,
   globals: { surface: 'admin' },
+  argTypes: {
+    step: { control: false },
+  },
   args: {
     audienceTypes: Object.values(LearningAudienceType),
     canTargetEverywhere: true,

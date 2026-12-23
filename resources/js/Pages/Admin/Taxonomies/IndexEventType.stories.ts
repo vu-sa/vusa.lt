@@ -11,6 +11,9 @@ const meta = preview.meta({
   title: 'Admin/Forms/Types and categories/Event type list',
   component: IndexEventType,
   globals: { surface: 'admin' },
+  argTypes: {
+    eventTypes: { control: false },
+  },
   args: {
     abilities: { update: true, delete: true, restore: true },
     eventTypes: {

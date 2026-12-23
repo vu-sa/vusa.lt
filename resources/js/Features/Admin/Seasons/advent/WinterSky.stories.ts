@@ -1,3 +1,5 @@
+import { defineComponent } from 'vue';
+
 import preview from '#storybook/preview';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { usePage } from '@/mocks/inertia.storybook';
@@ -12,6 +14,20 @@ interface SkyArgs {
 }
 
 const defaults = usePage().props as Record<string, unknown> & { auth: { user: Record<string, unknown> } };
+
+const WeatherPreferences = defineComponent({
+  props: { weatherOn: Boolean },
+  setup({ weatherOn }, { slots }) {
+    const props = {
+      ...defaults,
+      season: { key: 'advent', year: 2026, treeLocked: false },
+      auth: { ...defaults.auth, user: { ...defaults.auth.user, ui_preferences: { seasonal_weather: weatherOn } } },
+    };
+    usePage.mockImplementation(() => ({ props }));
+    createUIPreferencesProvider();
+    return () => slots.default?.();
+  },
+});
 
 const page = `
   <main class="mx-auto max-w-7xl px-8 pt-10">
@@ -41,7 +57,7 @@ const meta = preview.type<{ args: SkyArgs }>().meta({
   tags: ['seasonal'],
   // Draws its own sky.
   globals: { surface: 'admin', background: 'plain' },
-  parameters: { layout: 'fullscreen', controls: { include: ['weatherOn', 'snowfall', 'cloudCover', 'wind'] } },
+  parameters: { layout: 'fullscreen', controls: { include: ['weatherOn', 'snowfall', 'cloudCover', 'wind'] }, docs: { story: { inline: false, height: '420px' } } },
   args: { weatherOn: true, snowfall: 2, cloudCover: 60, wind: 4 },
   argTypes: {
     weatherOn: { control: 'boolean', description: '"Sniegas ir žiemos dangus" switch' },
@@ -49,29 +65,14 @@ const meta = preview.type<{ args: SkyArgs }>().meta({
     cloudCover: { control: { type: 'range', min: 0, max: 100, step: 5 }, description: 'Cloud cover, % of the sky' },
     wind: { control: { type: 'range', min: 0, max: 15, step: 0.5 }, description: 'Wind in m/s' },
   },
-  decorators: [
-    (story, { args }) => {
-      const props = {
-        ...defaults,
-        season: { key: 'advent', year: 2026, treeLocked: false },
-        auth: { ...defaults.auth, user: { ...defaults.auth.user, ui_preferences: { seasonal_weather: args.weatherOn } } },
-      };
-      usePage.mockImplementation(() => ({ props }) as unknown as ReturnType<typeof usePage>);
-      return story();
-    },
-  ],
   render: args => ({
-    components: { WinterSky },
-    setup: () => {
-      createUIPreferencesProvider();
-      return { args };
-    },
+    components: { WeatherPreferences, WinterSky },
+    setup: () => ({ args }),
     template: `
       <div class="isolate min-h-svh bg-background text-foreground">
-        <WinterSky
-          :key="String(args.weatherOn)"
-          :preview="{ city: 'vilnius', snow: Number(args.snowfall), condition: Number(args.snowfall) > 0 ? 'snow' : 'cloudy', cloudCover: args.cloudCover, wind: args.wind, isDay: true, temperature: -4 }"
-        />
+        <WeatherPreferences :key="String(args.weatherOn)" :weather-on="args.weatherOn">
+          <WinterSky :preview="{ city: 'vilnius', snow: Number(args.snowfall), condition: Number(args.snowfall) > 0 ? 'snow' : 'cloudy', cloudCover: args.cloudCover, wind: args.wind, isDay: true, temperature: -4 }" />
+        </WeatherPreferences>
         ${page}
       </div>
     `,

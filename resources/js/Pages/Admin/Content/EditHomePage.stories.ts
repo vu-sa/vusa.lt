@@ -10,6 +10,10 @@ const meta = preview.meta({
   title: 'Admin/Forms/Content/Home page',
   component: EditHomePage,
   globals: { surface: 'admin' },
+  argTypes: {
+    locale: { control: false },
+    content: { control: false },
+  },
   args: {
     tenant: tenants[2] as never,
     content: content as never,

@@ -10,6 +10,13 @@ const meta = preview.meta({
   title: 'Admin/Forms/Settings/Representation',
   component: EditAtstovavimasSettings,
   globals: { surface: 'admin' },
+  argTypes: {
+    baseline_cadence_id: { control: false },
+    student_rep_root_type_id: { control: false },
+    per_body_type_ids: { control: false },
+    study_program_committee_type_ids: { control: false },
+    counted_institution_scopes: { control: false },
+  },
   args: {
     canEdit: true,
     baseline_cadence_id: 'cadence-2',

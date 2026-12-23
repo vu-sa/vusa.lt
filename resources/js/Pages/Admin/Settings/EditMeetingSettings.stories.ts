@@ -10,6 +10,9 @@ const meta = preview.meta({
   title: 'Admin/Forms/Settings/Meetings',
   component: EditMeetingSettings,
   globals: { surface: 'admin' },
+  argTypes: {
+    selected_type_ids: { control: false },
+  },
   args: {
     canEdit: true,
     selected_type_ids: [2],

@@ -10,6 +10,9 @@ const meta = preview.meta({
   title: 'Admin/Forms/Settings/Profile',
   component: ShowProfile,
   globals: { surface: 'admin' },
+  argTypes: {
+    user: { control: false },
+  },
   args: {
     user: { ...people[0], phone: '+370 600 00000', facebook_url: null, pronouns: text('ji / jos', 'she / her'), show_pronouns: true, roles: [], current_duties: [], has_password: true, ...timestamps } as never,
   },

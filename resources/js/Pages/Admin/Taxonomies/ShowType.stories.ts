@@ -9,7 +9,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     props: (args, title) => ({
       typeKind: args.state,
       contentType: { id: 1, title: { lt: title('Taryba'), en: '' }, description: { lt: '', en: '' }, slug: 'taryba', parent_id: null },
-      attachedModels: [{ id: 'institution-1', name: 'VU Senatas' }],
+      attachedModels: args.state === 'dutyType'
+        ? [{ id: 'duty-1', name: 'Studentų atstovas' }]
+        : [{ id: 'institution-1', name: 'VU Senatas' }],
       modelOptions: [],
       responsibilityGrants: [],
       responsibleDuties: [],

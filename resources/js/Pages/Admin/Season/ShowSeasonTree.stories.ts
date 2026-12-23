@@ -1,3 +1,4 @@
+import { trans } from 'laravel-vue-i18n';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview';
@@ -93,6 +94,7 @@ const baseArgs = {
   heartedIds: [],
   mine: { ornament: null, allowedKinds, allowedLooks: personal, adjustUntil: null, rehangAt: null },
   advent,
+  weather: null,
   rewards,
   canModerate: false,
   me: { id: 'me', name: 'Test User' },
@@ -106,6 +108,14 @@ const meta = preview.meta({
   // Draws its own sky.
   globals: { surface: 'admin', background: 'plain' },
   parameters: { layout: 'fullscreen' },
+  argTypes: {
+    year: { control: false },
+    ornaments: { control: false },
+    heartedIds: { control: false },
+    mine: { control: false },
+    advent: { control: false },
+    me: { control: false },
+  },
   args: baseArgs,
 });
 
@@ -122,7 +132,11 @@ export const FindMine = meta.story({
   args: { locked: false, ornaments: withMine, mine: hung },
   play: async ({ canvasElement }) => {
     await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-slot="tree-find-mine"]')!);
-    await waitFor(() => expect(canvasElement.querySelector('[data-slot="ornament-lit"]')).not.toBeNull());
+    await waitFor(() => {
+      const own = [...canvasElement.querySelectorAll('[data-slot="tree-ornament"]')]
+        .find(node => node.getAttribute('aria-label')?.startsWith(`${trans('season.tree.yours')} — `));
+      expect(own?.querySelector('[data-slot="ornament-lit"]')).toBeInTheDocument();
+    });
   },
 });
 
@@ -199,13 +213,15 @@ export const Phone = meta.story({
   globals: { surface: 'admin', viewport: { value: 'phone', isRotated: false } },
 });
 
-export const KeyboardPlacement = meta.story({
+export const KeyboardMovement = meta.story({
   args: { locked: false },
   play: async ({ canvasElement }) => {
     const slot = (name: string) => canvasElement.querySelector<HTMLElement>(`[data-slot="${name}"]`)!;
     await userEvent.click(slot('tree-hang'));
-    await userEvent.keyboard('{ArrowUp}{ArrowUp}{ArrowLeft}');
-    await expect(slot('tree-placement-status').textContent?.trim()).not.toBe('');
+    await userEvent.keyboard('{ArrowUp}');
+    await waitFor(() => expect(slot('tree-placement-status')).toHaveTextContent(trans('season.tree.placement_inside')));
+    await userEvent.keyboard('{Shift>}{ArrowLeft>20/}{/Shift}');
+    await waitFor(() => expect(slot('tree-placement-status')).toHaveTextContent(trans('season.tree.placement_outside')));
   },
 });
 

@@ -24,7 +24,7 @@ const meta = preview.meta({
   render: args => ({
     components: { SeasonTree },
     setup: () => ({ args }),
-    template: '<div class="mx-auto max-w-xl p-6"><SeasonTree v-bind="args" /></div>',
+    template: '<div class="mx-auto max-w-xl p-6"><SeasonTree :key="String(args.spin)" v-bind="args" /></div>',
   }),
 });
 
@@ -65,6 +65,7 @@ const othersOrnaments: HungOrnament[] = [
 
 const HangingPlayground = defineComponent({
   components: { SeasonTree, TreeOrnament, OrnamentCard },
+  props: { label: { type: String, required: true } },
   setup() {
     const stage = ref<HTMLElement | null>(null);
     const tree = ref<{ layer: SVGGElement | null; rotation: number; unproject: (p: Point) => Point; project: (p: Point) => Point & { depth: number } } | null>(null);
@@ -176,7 +177,7 @@ const HangingPlayground = defineComponent({
         <button v-if="!ornament.carrying.value" type="button" class="ml-2 underline" @click.stop="ornament.pickUp()">Perkabinti</button>
       </p>
       <div ref="stage" class="relative" :class="ornament.carrying.value ? 'cursor-none' : ''" @click="onStageClick" @keydown.esc="pinned = null">
-        <SeasonTree ref="tree" label="Eglutė 2026" sway @pointermove="ornament.onPointerMove">
+        <SeasonTree ref="tree" :label sway @pointermove="ornament.onPointerMove">
           <template #default="{ project }">
             <g v-for="(other, i) in othersOrnaments" :key="i" :opacity="visibility(project(other).depth)">
               <TreeOrnament
@@ -214,7 +215,12 @@ const HangingPlayground = defineComponent({
 
 export const HangOrnament = meta.story({
   name: 'Hang an ornament',
-  render: () => ({ components: { HangingPlayground }, template: '<HangingPlayground />' }),
+  parameters: { controls: { include: ['label'] } },
+  render: args => ({
+    components: { HangingPlayground },
+    setup: () => ({ args }),
+    template: '<HangingPlayground :label="args.label" />',
+  }),
 });
 
 export const SnowRotation = meta.type<{ args: { rotation: number; snow: number } }>().story({

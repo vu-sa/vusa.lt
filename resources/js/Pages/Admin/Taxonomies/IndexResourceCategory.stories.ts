@@ -11,6 +11,9 @@ const meta = preview.meta({
   title: 'Admin/Forms/Types and categories/Resource category list',
   component: IndexResourceCategory,
   globals: { surface: 'admin' },
+  argTypes: {
+    resourceCategories: { control: false },
+  },
   args: {
     abilities: { update: true, delete: true },
     resourceCategories: {

@@ -10,6 +10,11 @@ const meta = preview.meta({
   title: 'Admin/Forms/Settings/Forms',
   component: EditFormSettings,
   globals: { surface: 'admin' },
+  argTypes: {
+    member_registration_form_id: { control: false },
+    student_rep_registration_form_id: { control: false },
+    student_rep_institution_type_ids: { control: false },
+  },
   args: {
     canEdit: true,
     member_registration_form_id: 'form-1',
