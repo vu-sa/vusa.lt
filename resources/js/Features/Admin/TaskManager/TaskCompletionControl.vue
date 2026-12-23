@@ -19,7 +19,7 @@
           stroke-width="2"
           stroke-linecap="round"
           :stroke-dasharray="`${(task.progress.percentage / 100) * 62.8} 62.8`"
-          :class="getTaskProgressStrokeClass(task.action_type)"
+          :style="{ color: familyStyle(getTaskActionFamily(task.action_type)).color }"
         />
       </svg>
       <span class="sr-only">{{ task.progress.current }} / {{ task.progress.total }}</span>
@@ -27,7 +27,8 @@
 
     <span
       v-else-if="task.can_be_manually_completed === false"
-      :class="['flex size-6 items-center justify-center border border-border', getTaskActionBadgeClasses(task.action_type)]"
+      class="flex size-6 items-center justify-center border border-border"
+      :style="familyStyle(getTaskActionFamily(task.action_type))"
       :title="$t('tasks.manager.completes_automatically')"
     >
       <component :is="getTaskActionIcon(task.action_type)" class="size-3.5" aria-hidden="true" />
@@ -50,11 +51,11 @@ import { RotateCw } from '@lucide/vue';
 import { Checkbox } from '@/Components/ui/checkbox';
 import {
   canCompleteByHand,
-  getTaskActionBadgeClasses,
+  getTaskActionFamily,
   getTaskActionIcon,
-  getTaskProgressStrokeClass,
   type TaskDisplayData,
 } from '@/Composables/useTaskPresentation';
+import { familyStyle } from '@/Constants/entityTypes';
 
 defineProps<{
   task: TaskDisplayData;

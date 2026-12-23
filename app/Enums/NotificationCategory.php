@@ -39,34 +39,33 @@ enum NotificationCategory: string
     /**
      * The categorical colour token (`cat-1`…`cat-8`, or `neutral`) marking this category.
      *
-     * Small marks only, always beside a label: these are never status colours.
+     * The colour family of the record it is about (`FAMILY` in resources/js/Constants/entityTypes.ts);
+     * small marks only, always beside a label, never status colours.
      */
     public function color(): string
     {
         return match ($this) {
-            self::Comment => 'cat-2',
+            self::Comment, self::Registration => 'cat-1',
+            self::Reservation => 'cat-2',
+            self::Meeting => 'cat-3',
+            self::Duty, self::User => 'cat-4',
             self::Task => 'cat-6',
-            self::Reservation => 'cat-4',
-            self::Meeting => 'cat-8',
-            self::Registration => 'cat-1',
-            self::Duty => 'cat-7',
-            self::User, self::System => 'neutral',
+            self::System => 'neutral',
         };
     }
 
     /**
      * Light-mode hex of color() for email, which cannot read CSS variables. Mirrors
-     * `--cat-*` and `--status-neutral` in resources/css/theme/base-tokens.css.
+     * `familyColor()` in resources/js/Constants/entityTypes.ts and `--status-neutral`.
      */
     public function colorHex(): string
     {
         return match ($this->color()) {
-            'cat-1' => '#007c7c',
-            'cat-2' => '#007598',
-            'cat-4' => '#73599e',
-            'cat-6' => '#9c522e',
-            'cat-7' => '#7d6700',
-            'cat-8' => '#007d5f',
+            'cat-1' => '#207170',
+            'cat-2' => '#2b6d83',
+            'cat-3' => '#4f638e',
+            'cat-4' => '#6b5988',
+            'cat-6' => '#89553c',
             default => '#58554f',
         };
     }

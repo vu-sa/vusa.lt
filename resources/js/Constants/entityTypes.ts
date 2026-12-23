@@ -57,6 +57,11 @@ export const familyColor = (category: EntityCategory): string =>
 export const familySurface = (category: EntityCategory): string =>
   `color-mix(in oklab, ${familyColor(category)} 12%, var(--background))`;
 
+/** A small icon square in its family's colour; grey for what belongs to none. */
+export const familyStyle = (category: EntityCategory | undefined): { color: string; backgroundColor: string } => category
+  ? { color: familyColor(category), backgroundColor: familySurface(category) }
+  : { color: 'var(--status-neutral)', backgroundColor: 'var(--status-neutral-surface)' };
+
 export interface EntityTypeDefinition {
   type: ModelEnum;
   label: string;

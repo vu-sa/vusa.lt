@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CalendarDays, Eye, FileCheck, ListTodo, Megaphone, MessageSquare, ShieldCheck } from '@lucide/vue';
 
 import {
-  getNotificationColorClasses,
-  getNotificationColorKey,
+  getNotificationFamily,
   getNotificationContext,
   getNotificationCategoryTag,
   getNotificationPrimaryAction,
@@ -12,6 +11,7 @@ import {
   type Notification,
   type NotificationData,
 } from '@/Composables/useNotificationFormatting';
+import { FAMILY } from '@/Constants/entityTypes';
 
 const make = (data: NotificationData): Notification => ({
   id: '1',
@@ -68,26 +68,21 @@ describe('notification contract readers', () => {
   });
 });
 
-describe('notification category colour', () => {
-  it('uses the categorical token stored on new rows', () => {
-    const notification = make({ category: 'task', color: 'cat-6' });
-
-    expect(getNotificationColorKey(notification)).toBe('cat-6');
-    expect(getNotificationColorClasses(notification).combined).toBe('bg-cat-6-surface text-cat-6');
+describe('notification colour family', () => {
+  it('is the family of the record the category stands for', () => {
+    expect(getNotificationFamily(make({ category: 'meeting' }))).toBe(FAMILY.representation);
+    expect(getNotificationFamily(make({ category: 'reservation' }))).toBe(FAMILY.reservations);
+    expect(getNotificationFamily(make({ category: 'duty' }))).toBe(FAMILY.people);
   });
 
-  it('maps a hue name stored before the remap onto its token', () => {
-    expect(getNotificationColorKey(make({ category: 'comment', color: 'blue' }))).toBe('cat-2');
-    expect(getNotificationColorKey(make({ category: 'meeting', color: 'green' }))).toBe('cat-8');
+  it('ignores the colour a row was stored with, so old and new rows match', () => {
+    expect(getNotificationFamily(make({ category: 'meeting', color: 'cat-8' }))).toBe(FAMILY.representation);
+    expect(getNotificationFamily(make({ category: 'task', color: 'orange' }))).toBe(FAMILY.tasks);
   });
 
-  it('shows the old System red as neutral, so a category never reads as danger', () => {
-    expect(getNotificationColorKey(make({ category: 'system', color: 'red' }))).toBe('neutral');
-  });
-
-  it('falls back to the category, then to neutral', () => {
-    expect(getNotificationColorKey(make({ category: 'duty' }))).toBe('cat-7');
-    expect(getNotificationColorKey({ ...make({}), type: 'App\\Notifications\\SomethingElse' })).toBe('neutral');
+  it('has none for system notices and unknown types', () => {
+    expect(getNotificationFamily(make({ category: 'system', color: 'red' }))).toBeUndefined();
+    expect(getNotificationFamily({ ...make({}), type: 'App\\Notifications\\SomethingElse' })).toBeUndefined();
   });
 });
 
