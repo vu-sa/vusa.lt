@@ -11,6 +11,7 @@ import { notifySessionExpired } from './Composables/apiRequest';
 import { initPWA } from './Composables/usePWA';
 import { initProgress } from './Composables/useTutorialProgress';
 import { isReducedMotionActive, useAccessibilityPreferences } from './Composables/useAccessibilityPreferences';
+import { createTranslationResolver, type TranslationModule } from './Utils/resolveTranslations';
 import { wantsViewTransition } from './Utils/viewTransition';
 
 initPWA();
@@ -74,30 +75,14 @@ createInertiaApp({
       .use(plugin)
       .use(i18nVue, {
         fallbackLang: 'en',
-        resolve: async (lang: string) => {
-          // Load JSON translations (shared between admin/public)
-          const jsonLangs = import.meta.glob(['../../lang/lt.json', '../../lang/en.json']);
-          // Load admin-specific PHP translations (shared + admin combined)
-          const phpLangs = import.meta.glob('../../lang/php_admin_*.json');
-
-          const jsonPath = `../../lang/${lang}.json`;
-          const phpPath = `../../lang/php_admin_${lang}.json`;
-
-          // Load both translation sources
-          const [jsonModule, phpModule] = await Promise.all([
-            jsonLangs[jsonPath] ? jsonLangs[jsonPath]() : { default: {} },
-            phpLangs[phpPath] ? phpLangs[phpPath]() : { default: {} },
-          ]);
-
-          // Merge translations: JSON base + PHP compiled
-          // Return in { default: {...} } format expected by laravel-vue-i18n
-          return {
-            default: {
-              ...(jsonModule as { default: Record<string, string> }).default,
-              ...(phpModule as { default: Record<string, string> }).default,
-            },
-          };
-        },
+        resolve: createTranslationResolver(
+          import.meta.glob<TranslationModule>([
+            '../../lang/lt.json',
+            '../../lang/en.json',
+            '../../lang/php_admin_*.json',
+          ]),
+          'admin',
+        ),
       })
       .use(ZiggyVue, globalThis.Ziggy);
 
