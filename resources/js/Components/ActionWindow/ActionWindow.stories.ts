@@ -33,7 +33,7 @@ const inWindow = (step: number): Decorator => () => ({
 const meta = preview.meta({
   title: 'Admin/Action window',
   component: ActionWindowScreen,
-  subcomponents: { ActionWindowHeader, ActionChoiceList, ActionChoiceButton, ActionWindowPrimaryButton, ReviewRow },
+  subcomponents: { ActionWindow, ActionWindowHeader, ActionChoiceList, ActionChoiceButton, ActionWindowPrimaryButton, ReviewRow },
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' }, layout: 'centered' },
 });

@@ -4,6 +4,7 @@ import preview from '#storybook/preview';
 import { withPageProps } from '@/mocks/withPageProps';
 
 import BlockPreviewRenderer from './Editor/BlockPreviewRenderer.vue';
+import { resolveBands } from './bandLayout';
 import { contentSamples } from './Types/samples';
 
 const pageProps = {
@@ -35,6 +36,8 @@ function renderBlock(type: string, overrides: Record<string, unknown> = {}) {
   };
 }
 
+type BlockProps = Omit<InstanceType<typeof BlockPreviewRenderer>['$props'], 'element'>;
+
 /**
  * RichContent page blocks rendered through `BlockPreviewRenderer` using the same fixtures as the
  * admin block picker (`Types/samples.ts`). Use `Playground` to inspect any individual block type
@@ -42,14 +45,13 @@ function renderBlock(type: string, overrides: Record<string, unknown> = {}) {
  */
 const meta = preview.type<{ args: { blockType: string } }>().meta({
   title: 'Public/Blocks/Catalog',
-  component: BlockPreviewRenderer,
+  component: BlockPreviewRenderer as new () => { $props: BlockProps },
   globals: { surface: 'public' },
   decorators: [withPageProps(pageProps)],
   argTypes: {
     blockType: { control: 'select', options: blockTypes, description: 'RichContent block type from Types/samples.ts' },
   },
   args: {
-    element: { id: 1, type: 'hero-carousel', json_content: [], options: null } as never,
     blockType: 'hero-carousel',
   },
 });
@@ -83,6 +85,7 @@ export const Playground = meta.story({
 
 /** Single-slide hero carousel drops carousel chrome and renders as a static band. */
 export const HeroCarouselSingleSlide = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => renderBlock('hero-carousel', (() => {
     const sample = contentSamples['hero-carousel']!();
     return {
@@ -94,6 +97,7 @@ export const HeroCarouselSingleSlide = meta.story({
 
 /** Scannable `list` style event rows: ruled date block, title, and metadata on one line. */
 export const EventListRows = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => renderBlock('event-list', (() => {
     const sample = contentSamples['event-list']!();
     const resolved = sample.resolved as { groups: { items: unknown[] }[]; items: unknown[]; meta: Record<string, unknown> };
@@ -106,20 +110,31 @@ export const EventListRows = meta.story({
 });
 
 export const EventListCards = meta.story({
-  render: () => renderBlock('event-list'),
+  parameters: { controls: { disable: true, include: [] } },
+  render: () => renderBlock('event-list', (() => {
+    const sample = contentSamples['event-list']!();
+    const resolved = sample.resolved as { groups: { items: unknown[] }[]; items: unknown[] };
+
+    return {
+      options: { ...sample.options, groupBy: 'none' },
+      resolved: { ...resolved, groups: [], items: resolved.groups.flatMap(group => group.items) },
+    };
+  })()),
 });
 
 /** Panelled `content-grid` with 1px hairline dividers instead of boxed cards. */
 export const ContentGridWithDividers = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => renderBlock('content-grid', (() => {
     const sample = contentSamples['content-grid']!();
 
-    return { options: { ...sample.options, dividers: true, padding: 'none' } };
+    return { options: { ...sample.options, dividers: true } };
   })()),
 });
 
 /** Every RichContent block in one scroll — catches visual drift across neighbours. */
 export const AllBlocks = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { BlockPreviewRenderer },
     setup() {
@@ -134,14 +149,16 @@ export const AllBlocks = meta.story({
         };
       });
 
-      return { blocks };
+      const bands = resolveBands(blocks.map(block => block.element));
+
+      return { blocks, bands };
     },
     template: `
       <div class="flex flex-col gap-16">
         <section v-for="block in blocks" :key="block.key">
           <p class="u-eyebrow mb-3">{{ block.label }}</p>
           <div class="rc-canvas border-t border-border pt-6" style="--rc-measure: 44rem">
-            <BlockPreviewRenderer :element="block.element" :resolved="block.resolved" />
+            <BlockPreviewRenderer :element="block.element" :resolved="block.resolved" :band="bands.get(block.element)" />
           </div>
         </section>
       </div>

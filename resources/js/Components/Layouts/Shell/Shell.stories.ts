@@ -1,6 +1,7 @@
 import { expect, userEvent, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
+import { openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import { defaultPageProps } from '@/mocks/defaultPageProps';
 import { withPageProps } from '@/mocks/withPageProps';
@@ -87,15 +88,20 @@ export const MobileBottomBarStory = meta.story({
 
 export const MobileMenu = meta.story({
   ...phoneStory,
+  play: openOverlay,
   render: () => ({
-    components: { MobileMenuPanel },
+    components: { MobileMenuPanel, OverlayTrigger },
     setup() {
       const activeWorkspace = atstovavimas;
       const activeSection = atstovavimas.sections[1];
 
       return { workspaces, activeWorkspace, activeSection };
     },
-    template: '<MobileMenuPanel :open="true" :workspaces :active-workspace :active-section show-all-sections />',
+    template: `
+      <OverlayTrigger v-slot="{ open, setOpen }" label="Meniu">
+        <MobileMenuPanel :open :workspaces :active-workspace :active-section @update:open="setOpen" />
+      </OverlayTrigger>
+    `,
   }),
 });
 

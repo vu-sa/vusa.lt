@@ -44,6 +44,7 @@ export const MineMixed = meta.story({ args: { reservation: reservations.mixed, p
 
 /** Every variant in one list, for judging how rows read next to each other. */
 export const AllVariants = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { ReservationWorkRow },
     setup() {

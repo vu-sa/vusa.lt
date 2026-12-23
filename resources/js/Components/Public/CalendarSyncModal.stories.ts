@@ -1,7 +1,7 @@
-import { expect, screen } from 'storybook/test';
+import { expect, screen, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview';
-import { openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
+import { inDocsFrame, openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import CalendarSyncModal from './CalendarSyncModal.vue';
@@ -27,12 +27,16 @@ export default meta;
 
 export const Default = meta.story();
 
-export const Phone = meta.story({
+export const Phone = Default.extend({
   ...phoneStory,
   play: async (context) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
     await openOverlay(context);
     const dialog = await screen.findByRole('dialog');
-    await expect(dialog.scrollWidth).toBe(dialog.clientWidth);
+    await waitFor(() => expect(dialog.scrollWidth).toBe(dialog.clientWidth));
     for (const tab of screen.getAllByRole('tab')) {
       await expect(tab.scrollWidth).toBeLessThanOrEqual(tab.clientWidth);
     }

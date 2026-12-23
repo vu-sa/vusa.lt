@@ -1,5 +1,5 @@
 import { CalendarRange, Eye, Pencil, RotateCcw, Trash2, Unlink } from '@lucide/vue';
-import { userEvent, within } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
@@ -34,14 +34,19 @@ export const Dropdown = meta.story({
   globals: { viewport: { value: 'desktop', isRotated: false } },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByTestId('record-overflow-trigger'));
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Redaguoti' })).toBeVisible());
   },
 });
 
 export const PhoneSheet = meta.story({
   ...phoneStory,
   play: async ({ canvasElement }) => {
-    if (!inDocsFrame()) {
-      await userEvent.click(within(canvasElement).getByTestId('record-overflow-sheet-trigger'));
+    if (inDocsFrame()) {
+      return;
     }
+
+    await userEvent.click(within(canvasElement).getByTestId('record-overflow-sheet-trigger'));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Daugiau veiksmų' }));
+    await waitFor(() => expect(sheet.getByText('Redaguoti')).toBeVisible());
   },
 });

@@ -1,6 +1,7 @@
 import preview from '#storybook/preview';
 import SiteFooter from '@/Components/Public/FullWidth/SiteFooter.vue';
 import MainNavigationMenuContent from '@/Components/Public/Nav/MainNavigationMenuContent.vue';
+import type { NavItem, NavLink } from '@/Components/Public/Nav/types';
 import SecondMenu from '@/Components/Public/Nav/SecondMenu.vue';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import { createBreadcrumbState } from '@/Composables/useBreadcrumbsUnified';
@@ -9,15 +10,13 @@ import { withPageProps } from '@/mocks/withPageProps';
 import MainNavigation from './MainNavigation.vue';
 
 /** `NavItem.links` is an array of columns, each an array of links — not a flat list. */
-const navItem = (name: string, columns: unknown[][]) => ({ id: name, name, cols: columns.length, links: columns });
+const navItem = (name: string, columns: NavLink[][]): NavItem => ({ id: name, name, cols: columns.length, links: columns });
 
-const link = (name: string, description?: string, extra: Record<string, unknown> = {}) => ({
-  id: name,
+const link = (name: string, url: string, description: string, extra: Partial<NavLink> = {}): NavLink => ({
   name,
   description,
-  link: '#',
+  url,
   type: 'block-link',
-  column: 1,
   ...extra,
 });
 
@@ -52,18 +51,18 @@ const pageProps = {
   },
   mainNavigation: [
     navItem('VU SA', [
-      [link('Kas yra VU SA?', 'Daugiau nei 30 metų atstovaujame studentams'), link('Struktūra', 'Kaip veikia organizacija')],
-      [link('Ad Astra', 'Integracijos festivalis'), link('Pirmakursių stovyklos', 'Bendruomenės pradžia')],
+      [link('Kas yra VU SA?', '/lt/apie-mus', 'Daugiau nei 30 metų atstovaujame studentams'), link('Struktūra', '/lt/struktura', 'Kaip veikia organizacija')],
+      [link('Ad Astra', '/lt/ad-astra', 'Integracijos festivalis', { image: '/images/placeholders/foto1.jpg' }), link('Pirmakursių stovyklos', '/lt/stovyklos', 'Bendruomenės pradžia')],
     ]),
     navItem('Studijos ir mokslas', [
-      [link('Akademinė informacija', 'Ką verta žinoti apie studijas')],
-      [link('Finansinė parama', 'Stipendijos ir parama')],
+      [link('Akademinė informacija', '/lt/akademine-informacija', 'Ką verta žinoti apie studijas')],
+      [link('Finansinė parama', '/lt/finansine-parama', 'Stipendijos ir parama')],
     ]),
     navItem('Iniciatyvos', [
-      [link('START FM', 'Studentų radijas 94.2')],
-      [link('Savanorystė', 'Prisidėk prie pokyčių')],
+      [link('START FM', 'https://startfm.lt', 'Studentų radijas 94.2')],
+      [link('Savanorystė', '/lt/savanoryste', 'Prisidėk prie pokyčių')],
     ]),
-    navItem('Kontaktai', [[link('Centrinis biuras', 'Universiteto g. 3')]]),
+    navItem('Kontaktai', [[link('Centrinis biuras', '/lt/kontaktai', 'Universiteto g. 3')]]),
   ],
   footerNavigation: [
     {
@@ -111,6 +110,7 @@ export default meta;
 
 /** Fixed header in production; wrapped with reserved height so it never overlaps adjacent docs blocks. */
 export const Header = meta.story({
+  parameters: { docs: { story: { inline: false, height: '360px' } } },
   render: () => ({
     components: { MainNavigation },
     template: '<div class="relative min-h-64"><MainNavigation :is-theme-dark="false" /></div>',
@@ -132,14 +132,14 @@ export const MegaMenuPanel = meta.story({
     setup() {
       const item = navItem('VU SA', [
         [
-          { id: 'h1', name: 'Renginiai', type: 'heading' },
-          link('Ad Astra', 'Integracijos festivalis'),
-          link('Pirmakursių stovyklos', 'Bendruomenės pradžia'),
+          { name: 'Renginiai', type: 'heading' },
+          link('Ad Astra', '/lt/ad-astra', 'Integracijos festivalis', { image: '/images/placeholders/foto1.jpg' }),
+          link('Pirmakursių stovyklos', '/lt/stovyklos', 'Bendruomenės pradžia'),
         ],
         [
-          { id: 'h2', name: 'Projektai', type: 'heading' },
-          link('START FM', 'Studentų radijas 94.2'),
-          link('Savanorystė', 'Prisidėk prie pokyčių'),
+          { name: 'Projektai', type: 'heading' },
+          link('START FM', 'https://startfm.lt', 'Studentų radijas 94.2'),
+          link('Savanorystė', '/lt/savanoryste', 'Prisidėk prie pokyčių'),
         ],
       ]);
 

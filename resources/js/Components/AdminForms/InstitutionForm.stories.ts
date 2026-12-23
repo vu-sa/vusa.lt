@@ -1,4 +1,5 @@
 import preview from '#storybook/preview';
+import { phoneStory } from '@/mocks/phoneStory';
 import { institutionTypes, tenants } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
 
@@ -33,6 +34,4 @@ export const Create = meta.story({
 
 export const WithDuties = meta.story();
 
-export const Phone = meta.story({
-  globals: { viewport: { value: 'phone', isRotated: false } },
-});
+export const Phone = WithDuties.extend({ ...phoneStory });

@@ -58,8 +58,23 @@ export const Create = meta.story({
 export const Edit = meta.story();
 
 /** The public announcement of a meeting: its date follows the meeting. */
-export const MeetingAnnouncement = meta.story({
+export const MeetingAnnouncement = Edit.extend({
   args: {
+    calendar: {
+      ...event,
+      title: text('VU SA parlamento posėdis', 'VU SR Parliament meeting'),
+      description: text(),
+      location: text(),
+      organizer: text(),
+      cto_url: text(),
+      permalink: text('vu-sa-parlamento-posedis', 'vu-sr-parliament-meeting'),
+      date: '2026-10-14 19:00:00',
+      end_date: null,
+      event_type_id: null,
+      tags: [],
+      is_draft: true,
+      hero_style: 'minimal',
+    } as unknown as CalendarEventForm,
     meeting: { id: 'meeting-1', start_time: '2026-10-14T16:00:00Z', title: 'VU SA parlamento posėdis', trashed: false, agenda_items_count: 5, institution_name: 'VU SA parlamentas' },
   },
 });

@@ -14,7 +14,7 @@ const meta = preview.meta({
   args: {
     open: false,
     meetingId: 'meeting-1',
-    recentAgendas: [{ id: 'meeting-0', start_time: '2026-09-15T15:00:00Z', institution_name: 'MIF taryba', agenda_items: ['Dėl darbotvarkės tvirtinimo', 'Dėl studijų programų vertinimo', 'Kiti klausimai'] }],
+    recentAgendas: [{ id: 'meeting-0', start_time: '2026-09-15T15:00:00Z', institution_name: 'MIF taryba', agenda_items: [{ title: 'Dėl darbotvarkės tvirtinimo', is_private: false }, { title: 'Dėl studijų programų vertinimo', is_private: true }, { title: 'Kiti klausimai', is_private: false }] }],
   },
 });
 

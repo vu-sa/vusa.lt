@@ -67,6 +67,7 @@ export const LongTitle = meta.story({
 
 /** Every size at once — verifies that the scale actually steps cleanly at desktop width. */
 export const Sizes = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { DisplayHeading },
     template: `

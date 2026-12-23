@@ -39,7 +39,6 @@ const meta = preview.meta({
     },
     assignableTenants: tenants as never,
     fieldModelOptions: [{ value: 'tenant', label: 'Padaliniai' }],
-    fieldModelFields: [],
     enableDelete: true,
   },
 });

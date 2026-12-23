@@ -172,11 +172,11 @@ export const Media = meta.type<{ args: { ratio: '16/10' | '16/9' | '4/3'; graysc
   parameters: { controls: { include: ['ratio', 'grayscale', 'scrim'] } },
   render: args => ({
     components: { MediaFrame, SectionBand },
-    setup: () => ({ args, PIXEL }),
+    setup: () => ({ args }),
     template: `
       <SectionBand spacing="tight">
         <div class="max-w-md">
-          <MediaFrame :src="PIXEL" alt="Studentai paskaitoje" :ratio="args.ratio" :grayscale="args.grayscale" :scrim="args.scrim" />
+          <MediaFrame src="/images/placeholders/foto1.jpg" alt="Studentai paskaitoje" :ratio="args.ratio" :grayscale="args.grayscale" :scrim="args.scrim" />
         </div>
       </SectionBand>
     `,

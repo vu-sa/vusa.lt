@@ -64,6 +64,7 @@ export const Default = meta.story({
 });
 
 export const AllStatusFamilies = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { StatusBadge },
     setup() {

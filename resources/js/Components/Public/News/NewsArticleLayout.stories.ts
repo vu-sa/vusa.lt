@@ -2,7 +2,7 @@ import { computed } from 'vue';
 
 import preview from '#storybook/preview';
 import { withPageProps } from '@/mocks/withPageProps';
-import type { NewsItem } from '@/Types/contentParts';
+import { imageFromCachedUrl } from '@/Types/media';
 
 import NewsArticleLayout from './NewsArticleLayout.vue';
 import NewsCard from './NewsCard.vue';
@@ -19,9 +19,11 @@ const PLACEHOLDER_IMAGES = [
   '/images/placeholders/foto1.jpg',
   '/images/placeholders/foto2.jpg',
   '/images/placeholders/foto3.jpg',
-];
+] as const;
 
-const related: NewsItem[] = [
+type LayoutProps = InstanceType<typeof NewsArticleLayout>['$props'];
+
+const related: NonNullable<LayoutProps['relatedArticles']> = [
   {
     id: 2,
     title: 'Gyvenimas VU bendrabutyje: ką svarbu žinoti prieš įsikraustant?',
@@ -29,6 +31,8 @@ const related: NewsItem[] = [
     short: '<p>Praktiniai patarimai pirmakursiams (-ėms).</p>',
     publish_time: '2026-08-12T07:33:47.000000Z',
     permalink: 'bendrabutis',
+    url: '/lt/naujiena/bendrabutis',
+    image_media: imageFromCachedUrl(PLACEHOLDER_IMAGES[1]),
     image: PLACEHOLDER_IMAGES[1]!,
   },
   {
@@ -38,6 +42,8 @@ const related: NewsItem[] = [
     short: '<p>Stovyklos prasideda rugpjūčio pabaigoje.</p>',
     publish_time: '2026-08-08T15:04:05.000000Z',
     permalink: 'stovyklos',
+    url: '/lt/naujiena/stovyklos',
+    image_media: imageFromCachedUrl(PLACEHOLDER_IMAGES[2]),
     image: PLACEHOLDER_IMAGES[2]!,
   },
   {
@@ -47,6 +53,8 @@ const related: NewsItem[] = [
     short: '<p>Metinis planavimo susitikimas subūrė visų fakultetų atstovus (-es).</p>',
     publish_time: '2026-08-02T15:04:13.000000Z',
     permalink: 'planavimas',
+    url: '/lt/naujiena/planavimas',
+    image_media: imageFromCachedUrl(PLACEHOLDER_IMAGES[0]),
     image: PLACEHOLDER_IMAGES[0]!,
   },
 ];
@@ -55,10 +63,20 @@ const baseArticle = {
   id: 1,
   title: 'Pradedama kandidatų (-čių) į VU Senato studentų (-čių) atstovus (-es) registracija',
   short: '<p>VU SA skelbia studentų (-čių) atstovų (-ių) rinkimus į Vilniaus universiteto Senatą ir kviečia VU studentus (-es) kelti savo kandidatūras.</p>',
-  lang: 'lt',
   publish_time: '2026-09-01T09:00:00.000000Z',
   image: PLACEHOLDER_IMAGES[0]!,
   image_author: 'Ugniaus Bagdonavičiaus nuotr.',
+  image_media: {
+    id: 1,
+    url: PLACEHOLDER_IMAGES[0],
+    thumb: PLACEHOLDER_IMAGES[0],
+    srcset: `${PLACEHOLDER_IMAGES[0]} 4928w`,
+    width: 4928,
+    height: 3264,
+    focal_point: null,
+    alt: null,
+    author: 'Ugniaus Bagdonavičiaus nuotr.',
+  },
   reading_time: 4,
   tenant: 'VU SA',
   highlights: [
@@ -69,7 +87,7 @@ const baseArticle = {
     { id: 1, name: 'Rinkimai', alias: 'rinkimai' },
     { id: 2, name: 'Senatas', alias: 'senatas' },
   ],
-};
+} satisfies LayoutProps['article'];
 
 const BODY = `
   <div class="rc-prose">
@@ -106,7 +124,7 @@ const meta = preview.type<{ args: ArticleStoryArgs }>().meta({
     showRelated: { control: 'boolean', description: 'Show related articles section at the bottom' },
   },
   args: {
-    article: baseArticle as never,
+    article: baseArticle,
     otherLangURL: '',
     minimal: false,
     showRelated: true,
@@ -116,8 +134,8 @@ const meta = preview.type<{ args: ArticleStoryArgs }>().meta({
     components: { NewsArticleLayout },
     setup() {
       const article = computed(() => (args.minimal
-        ? { ...baseArticle, tags: [], image_author: null, highlights: [] }
-        : baseArticle) as never);
+        ? { ...baseArticle, tags: [], image_author: null, image_media: { ...baseArticle.image_media, author: null }, highlights: [] }
+        : baseArticle));
 
       return { args, article, related, body: BODY };
     },
@@ -150,6 +168,7 @@ export const Minimal = meta.story({
 
 /** `NewsCard` at both sizes: `lg` leads a band; `sm` fills a multi-column grid. */
 export const Cards = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { NewsCard },
     setup: () => ({ related }),

@@ -27,17 +27,17 @@ const meta = preview.meta({
 
 export default meta;
 
-const fields = `
+const fields = (prefix: string) => `
   <FormSection title="Kas tai?" description="Pagrindinė pareigybės informacija.">
     <div class="space-y-1.5">
-      <Label for="story-name">Pavadinimas</Label>
-      <Input id="story-name" model-value="Pirmininkas" />
+      <Label for="${prefix}-name">Pavadinimas</Label>
+      <Input id="${prefix}-name" model-value="Pirmininkas" />
     </div>
   </FormSection>
   <FormSection title="Kur tai rodoma?" badge="Matoma vusa.lt" public-marker>
     <div class="space-y-1.5">
-      <Label for="story-email">El. paštas</Label>
-      <Input id="story-email" model-value="vusa@vusa.lt" />
+      <Label for="${prefix}-email">El. paštas</Label>
+      <Input id="${prefix}-email" model-value="vusa@vusa.lt" />
     </div>
   </FormSection>
 `;
@@ -45,14 +45,14 @@ const fields = `
 export const EditForm = meta.story({
   render: () => ({
     components: { FormPage, FormSection, Input, Label },
-    template: `<FormPage title="Pirmininkas" lead="VU SA MIF" back-href="/mano/duties" back-label="Pareigybės">${fields}</FormPage>`,
+    template: `<FormPage title="Pirmininkas" lead="VU SA MIF" back-href="/mano/duties" back-label="Pareigybės">${fields('edit-story')}</FormPage>`,
   }),
 });
 
 export const CreateFormWithErrors = meta.story({
   render: () => ({
     components: { FormPage, FormSection, Input, Label },
-    template: `<FormPage title="Nauja pareigybė" mode="create" dirty :errors="{ name: 'Pavadinimas yra privalomas' }" :field-ids="{ name: 'story-name' }">${fields}</FormPage>`,
+    template: `<FormPage title="Nauja pareigybė" mode="create" dirty :errors="{ name: 'Pavadinimas yra privalomas' }" :field-ids="{ name: 'create-story-name' }">${fields('create-story')}</FormPage>`,
   }),
 });
 

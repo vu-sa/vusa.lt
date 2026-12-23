@@ -1,3 +1,5 @@
+import { computed } from 'vue';
+
 import preview from '#storybook/preview';
 import ShowReservations from '@/Pages/Admin/Dashboard/ShowReservations.vue';
 import type { DashboardReservation } from '@/Utils/ReservationStatus';
@@ -47,13 +49,14 @@ function pageProps({ manages, approve = [], handOver = [], takeBack = [], close 
 /** The Rezervacijos overview, rendered through its page for each kind of visitor. */
 const meta = preview.type<{ args: PageArgs }>().meta({
   title: 'Admin/Features/Reservations/Overview page',
+  component: ShowReservations as unknown as new () => { $props: PageArgs },
   tags: ['!autodocs'],
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
   args: { manages: true, approve: [], handOver: [], takeBack: [], close: [], mine: [] },
   render: args => ({
     components: { ShowReservations },
-    setup: () => ({ pageProps: pageProps(args) }),
+    setup: () => ({ pageProps: computed(() => pageProps(args)) }),
     template: '<div class="p-4 md:p-8"><ShowReservations v-bind="pageProps" /></div>',
   }),
 });

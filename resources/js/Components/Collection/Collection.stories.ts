@@ -80,6 +80,7 @@ export const TitleBand = meta.story({
 });
 
 export const QuickFiltersAndViews = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionQuickFilters, CollectionViewToggle },
     setup() {
@@ -101,6 +102,7 @@ export const QuickFiltersAndViews = meta.story({
 });
 
 export const FilterBarOpen = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionFilterBar },
     setup() {
@@ -116,6 +118,7 @@ export const FilterBarOpen = meta.story({
 });
 
 export const ActiveChips = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionActiveChips },
     setup() {
@@ -128,6 +131,7 @@ export const ActiveChips = meta.story({
 });
 
 export const MeetingRows = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { MeetingCollectionRow },
     setup: () => ({ meetings }),
@@ -141,6 +145,7 @@ export const MeetingRows = meta.story({
 });
 
 export const Loading = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionSkeleton },
     template: '<div class="max-w-3xl bg-background p-6 text-foreground"><CollectionSkeleton :rows="4" /></div>',
@@ -148,6 +153,7 @@ export const Loading = meta.story({
 });
 
 export const EmptyAndNoResults = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { EmptyState },
     template: `
@@ -159,6 +165,7 @@ export const EmptyAndNoResults = meta.story({
 });
 
 export const RecordActions = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionRowActions },
     setup() {
@@ -176,6 +183,7 @@ export const RecordActions = meta.story({
 
 /** More columns than fit: the table scrolls sideways while the actions stay pinned to the right. */
 export const WideTable = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionResults: CollectionResults as Component },
     setup() {

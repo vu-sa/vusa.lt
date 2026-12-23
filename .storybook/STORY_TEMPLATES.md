@@ -107,6 +107,8 @@ export const Default = meta.story({
 export const DarkCheck = Default.extend({ tags: ['dark-check'], globals: { theme: 'dark' } });
 ```
 
+An extension inherits its parent's play. If the variant needs extra steps, override `play` and call the parent's public `play(context)` before those steps.
+
 ## Quality Checklist
 
 - Uses `#storybook/preview` (`preview.meta` + `meta.story`).

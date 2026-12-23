@@ -34,7 +34,7 @@ export const FullRows = meta.story();
 
 /** Partial last row: rules stop at the last tile instead of running to the grid edge. */
 export const PartialLastRow = meta.story({
-  args: { items: svetaine },
+  args: { items: svetaine.slice(0, 5) },
 });
 
 export const ThreeColumns = meta.story({

@@ -32,6 +32,7 @@ export const CollectionTable = meta.story({
 });
 
 export const RecordPage = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { RecordSkeleton },
     template: '<RecordSkeleton />',

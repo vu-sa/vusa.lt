@@ -18,12 +18,15 @@ const cart = {
   ],
 };
 
+const checkout = pageForm({ pageProps: { reservationCart: cart } });
+
 /** Checkout of the reservation cart; the draft is saved while typing. */
 const meta = preview.meta({
-  ...pageForm({ pageProps: { reservationCart: cart } }),
+  ...checkout,
   title: 'Admin/Forms/Reservations/Reservation',
   component: ReservationForm,
   globals: { surface: 'admin' },
+  parameters: { ...checkout.parameters, controls: { exclude: ['cart', 'defaultPeriod'] } },
   args: {
     cart,
     defaultPeriod: { start: cart.start_time, end: cart.end_time },

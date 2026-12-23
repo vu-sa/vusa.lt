@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import preview from '#storybook/preview';
 
@@ -13,30 +13,33 @@ const units = ['CHGF', 'EVAF', 'FF', 'FilF', 'GMC', 'IF', 'KnF', 'KF', 'MIF', 'M
  */
 const meta = preview.meta({
   title: 'Shared/FacetPopover',
-  parameters: { a11y: { test: 'error' } },
+  component: FacetPopover,
+  subcomponents: { SearchField },
+  args: { label: 'Padaliniai', options: units, selected: ['2'] },
+  parameters: { controls: { include: ['label', 'options'] }, a11y: { test: 'error' } },
 });
 
 export default meta;
 
 export const Default = meta.story({
-  render: (_args, { globals }) => ({
+  render: (args, { globals }) => ({
     components: { FacetPopover, SearchField },
     setup() {
-      const selected = ref<string[]>(['2']);
+      const selected = ref([...args.selected]);
       const cadence = ref('2025');
       const query = ref('');
-      const voice = globals.surface === 'admin' ? 'sentence' : 'brand';
+      const voice = computed(() => globals.surface === 'admin' ? 'sentence' : 'brand');
       const toggle = (value: string) => {
         selected.value = selected.value.includes(value) ? selected.value.filter(item => item !== value) : [...selected.value, value];
       };
 
-      return { units, selected, cadence, query, voice, toggle };
+      return { args, selected, cadence, query, voice, toggle };
     },
     template: `
       <div class="flex max-w-xl flex-col gap-4 p-6">
         <SearchField v-model="query" placeholder="Ieškok dokumentų..." />
         <div class="flex flex-wrap gap-2">
-          <FacetPopover label="Padaliniai" :options="units" :selected :voice clearable @toggle="toggle" @clear="selected = []" />
+          <FacetPopover :label="args.label" :options="args.options" :selected :voice clearable @toggle="toggle" @clear="selected = []" />
           <FacetPopover
             label="Kadencija"
             :options="[{ value: '2025', label: '2025–2026' }, { value: '2024', label: '2024–2025' }]"

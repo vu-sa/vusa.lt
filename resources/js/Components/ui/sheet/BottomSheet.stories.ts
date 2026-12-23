@@ -1,9 +1,9 @@
 import { Pencil, Trash2 } from '@lucide/vue';
-import { expect, screen, userEvent, within } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { ref } from 'vue';
 
 import preview from '#storybook/preview';
-import { openOverlay } from '@/mocks/overlayStory';
+import { inDocsFrame, openOverlay } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
@@ -15,6 +15,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 const meta = preview.meta({
   title: 'Admin/Patterns/Bottom sheet',
   component: SheetContent,
+  subcomponents: { SheetForm, RecordActionMenu },
   globals: { surface: 'admin', ...phoneStory.globals },
   parameters: { ...phoneStory.parameters, a11y: { test: 'error' } },
 });
@@ -22,7 +23,8 @@ const meta = preview.meta({
 export default meta;
 
 const expectHandle = async () => {
-  await expect(await screen.findByRole('dialog')).toBeVisible();
+  const dialog = await screen.findByRole('dialog');
+  await waitFor(() => expect(dialog).toBeVisible());
   await expect(document.querySelector('[data-slot="sheet-handle"]')).toBeInTheDocument();
 };
 
@@ -45,6 +47,10 @@ export const Filters = meta.story({
     `,
   }),
   play: async (context) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
     await openOverlay(context);
     await expectHandle();
   },
@@ -66,8 +72,26 @@ export const Form = meta.story({
     `,
   }),
   play: async (context) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
     await openOverlay(context);
     await expectHandle();
+  },
+});
+
+export const DirtyDiscard = Form.extend({
+  play: async (context) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    await Form.play(context);
+    const sheet = within(await screen.findByRole('dialog', { name: 'Nauja žyma' }));
+    await userEvent.click(sheet.getByRole('button', { name: 'Atšaukti' }));
+    const prompt = await screen.findByRole('alertdialog', { name: 'Uždaryti neišsaugojus?' });
+    await waitFor(() => expect(prompt).toBeVisible());
   },
 });
 
@@ -85,6 +109,10 @@ export const Menu = meta.story({
     template: '<RecordActionMenu :actions label="Daugiau veiksmų" />',
   }),
   play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
     await userEvent.click(within(canvasElement).getByTestId('record-overflow-sheet-trigger'));
     await expectHandle();
   },

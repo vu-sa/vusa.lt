@@ -1,6 +1,7 @@
 import { Folder, List, PanelRight, Table } from '@lucide/vue';
-import { expect, userEvent, within } from 'storybook/test';
-import { ref, type ConcreteComponent } from 'vue';
+import { useArgs } from 'storybook/preview-api';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import type { ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
 
@@ -22,11 +23,22 @@ const meta = preview.meta({
       { value: 'preview', label: 'Peržiūra', icon: PanelRight },
     ],
   },
-  render: args => ({
-    components: { SegmentedToggle },
-    setup: () => ({ args, value: ref(args.modelValue) }),
-    template: '<SegmentedToggle v-bind="args" v-model="value" />',
-  }),
+  render: (args) => {
+    const [, updateArgs] = useArgs();
+
+    return {
+      components: { SegmentedToggle },
+      setup() {
+        function select(modelValue: string): void {
+          args.modelValue = modelValue;
+          updateArgs({ modelValue });
+        }
+
+        return { args, select };
+      },
+      template: '<SegmentedToggle v-bind="args" @update:model-value="select" />',
+    };
+  },
 });
 
 export default meta;
@@ -35,7 +47,7 @@ export const Icons = meta.story({
   play: async ({ canvasElement }) => {
     const table = within(canvasElement).getByRole('radio', { name: 'Lentelė' });
     await userEvent.click(table);
-    await expect(table).toHaveAttribute('aria-checked', 'true');
+    await waitFor(() => expect(table).toHaveAttribute('aria-checked', 'true'));
   },
 });
 

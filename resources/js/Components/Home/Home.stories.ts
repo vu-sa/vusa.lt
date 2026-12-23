@@ -8,7 +8,7 @@ import RecentlyEditedList from './RecentlyEditedList.vue';
 const day = 24 * 60 * 60 * 1000;
 const iso = (offset: number) => new Date(Date.now() + offset * day).toISOString();
 
-const tasks = [
+const tasks = () => [
   { id: '1', name: 'Užpildyti darbotvarkę', due_date: iso(-3), is_overdue: true, taskable_type: 'meeting', taskable_id: 'm1', taskable: { id: 'm1', name: 'Senato posėdis' } },
   { id: '2', name: 'Patvirtinti rezervaciją', due_date: iso(2), is_overdue: false, taskable_type: 'reservation', taskable_id: 'r1', taskable: { id: 'r1', name: 'Projektorius' } },
   { id: '3', name: 'Fiksuoti posėdį', due_date: iso(20), is_overdue: false, taskable_type: 'institution', taskable_id: 'i1', taskable: { id: 'i1', name: 'VU MIF studentų atstovybė' } },
@@ -31,7 +31,7 @@ export const AttentionQueueWithTasks = meta.story({
     setup() {
       const stats = { total: 3, overdue: 1, dueSoon: 1 };
 
-      return { tasks, stats };
+      return { tasks: tasks(), stats };
     },
     template: '<div class="max-w-3xl bg-background p-6 text-foreground"><AttentionQueue :tasks="tasks" :stats="stats" more-href="/mano/tasks" /></div>',
   }),

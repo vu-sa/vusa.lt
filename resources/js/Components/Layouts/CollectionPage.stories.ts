@@ -1,9 +1,10 @@
 import { usePage } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { onUnmounted, ref, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
@@ -132,3 +133,16 @@ export const WideTable = meta.story({ render: inView('table', wideColumns) });
 export const Preview = meta.story({ render: inView('preview') });
 export const TableDark = meta.story({ tags: ['dark-check'], render: inView('table'), globals: { theme: 'dark' } });
 export const Phone = meta.story({ ...phoneStory });
+
+export const KeyboardFilters = Phone.extend({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    within(canvasElement).getByRole('button', { name: 'Filtrai' }).focus();
+    await userEvent.keyboard('{Enter}');
+    const sheet = await screen.findByRole('dialog', { name: 'Filtrai' });
+    await waitFor(() => expect(sheet).toBeVisible());
+  },
+});

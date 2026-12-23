@@ -1,5 +1,5 @@
 import { Calendar, FileText, Users } from '@lucide/vue';
-import type { ConcreteComponent } from 'vue';
+import { onMounted, ref, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
@@ -11,26 +11,42 @@ import CollectionRow from './CollectionRow.vue';
 import CollectionRowList from './CollectionRowList.vue';
 import { ROW_LINK_CLASS, ROW_PADDING_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from './rowList';
 
-/** Links whose page is still loading: the row stays tinted and a ring stands at its end. Press one to see the first step. */
+/** Links whose page is still loading: the row stays tinted and a ring stands at its end. The pending states are preset. */
 const meta = preview.meta({
   title: 'Admin/Collections/Pending links',
   component: CollectionRowList as unknown as ConcreteComponent,
+  subcomponents: { CollectionPrimaryCell, NavigationTiles, EntityLinkCard, SectionHeaderAction },
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' } },
   render: () => ({
     components: { Button, Calendar, CollectionPrimaryCell, CollectionRow, CollectionRowList, EntityLinkCard, NavigationTiles, SectionHeaderAction },
-    setup: () => ({
-      ROW_LINK_CLASS,
-      ROW_PADDING_CLASS,
-      ROW_SUB_CLASS,
-      ROW_TITLE_CLASS,
-      Users,
-      rows: [{ id: 1, title: 'Ramybės būsena' }, { id: 2, title: 'Atidaroma', pending: '' }],
-      actions: [{ key: 'open', label: 'Atidaryti', role: 'open', primary: true }, { key: 'edit', label: 'Redaguoti' }],
-      tiles: [{ key: 'a', href: '#', label: 'Naujienos', icon: FileText }, { key: 'b', href: '#', label: 'Kalendorius', icon: Calendar }],
-    }),
+    setup() {
+      const root = ref<HTMLElement | null>(null);
+      onMounted(() => {
+        // Inertia marks the actual link, which is nested inside these components.
+        for (const selector of ['[data-row="2"] a', '[data-tile="b"]']) {
+          const pendingLink = root.value?.querySelector(selector);
+          if (!pendingLink) {
+            throw new Error(`Missing pending story link: ${selector}`);
+          }
+          pendingLink.setAttribute('data-loading', '');
+        }
+      });
+
+      return {
+        root,
+        ROW_LINK_CLASS,
+        ROW_PADDING_CLASS,
+        ROW_SUB_CLASS,
+        ROW_TITLE_CLASS,
+        Users,
+        rows: [{ id: 1, title: 'Ramybės būsena' }, { id: 2, title: 'Atidaroma', pending: '' }],
+        actions: [{ key: 'open', label: 'Atidaryti', role: 'open', primary: true }, { key: 'edit', label: 'Redaguoti' }],
+        tiles: [{ key: 'a', href: '#', label: 'Naujienos', icon: FileText }, { key: 'b', href: '#', label: 'Kalendorius', icon: Calendar }],
+      };
+    },
     template: `
-      <div class="flex max-w-3xl flex-col gap-8 bg-background p-6 text-foreground">
+      <div ref="root" class="flex max-w-3xl flex-col gap-8 bg-background p-6 text-foreground">
         <CollectionRowList :items="rows" frame="box">
           <template #default="{ item }">
             <a href="#" :class="[ROW_LINK_CLASS, 'items-center']" :data-loading="item.pending">
@@ -55,15 +71,10 @@ const meta = preview.meta({
       </div>
     `,
   }),
-  play: async ({ canvasElement }) => {
-    // Set by Inertia on a real visit; these two components do not pass it through to their link.
-    canvasElement.querySelector('[data-row="2"] a')?.setAttribute('data-loading', '');
-    canvasElement.querySelector('[data-tile="b"]')?.setAttribute('data-loading', '');
-  },
 });
 
 export default meta;
 
 export const Pending = meta.story();
-export const PendingDark = meta.story({ tags: ['dark-check'], globals: { theme: 'dark' } });
-export const Phone = meta.story({ ...phoneStory });
+export const PendingDark = Pending.extend({ tags: ['dark-check'], globals: { theme: 'dark' } });
+export const Phone = Pending.extend({ ...phoneStory });

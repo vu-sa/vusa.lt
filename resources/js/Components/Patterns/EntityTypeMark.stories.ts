@@ -32,6 +32,7 @@ export default meta;
 export const Default = meta.story();
 
 export const Registry = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { EntityTypeMark },
     setup() {

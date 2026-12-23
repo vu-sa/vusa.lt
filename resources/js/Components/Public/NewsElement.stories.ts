@@ -101,9 +101,9 @@ export default meta;
 /** Newest article featured, next three as hairline rows. */
 export const Default = meta.story();
 
-/** Custom authored heading distinct from the eyebrow. */
+/** An authored title matching the default suppresses the eyebrow. */
 export const WithAuthoredTitle = meta.story({
-  args: { title: 'Kas naujo bendruomenėje' },
+  args: { title: 'Naujienos' },
 });
 
 /** Single article with no list beside it. */
