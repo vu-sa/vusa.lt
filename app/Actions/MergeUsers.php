@@ -95,6 +95,9 @@ class MergeUsers
     public static function execute(User $keptUser, Collection $sources, string $loginEmail, ?User $actor = null, array $dutiableEmailIds = []): void
     {
         $merge = fn () => DB::transaction(function () use ($keptUser, $sources, $loginEmail, $actor, $dutiableEmailIds): void {
+            $moveLogins = $actor === null || $actor->can('updateIdentity', $keptUser);
+            abort_unless($moveLogins || $loginEmail === $keptUser->email, 403);
+
             $movedRows = collect();
             $merged = [];
             $preservedEmails = [];
@@ -115,7 +118,7 @@ class MergeUsers
 
             foreach ($sources as $source) {
                 $movedRows = $movedRows->concat(self::moveDutiables($keptUser, $source));
-                self::moveRows($keptUser, $source);
+                self::moveRows($keptUser, $source, $moveLogins);
                 self::fillBlankAttributes($keptUser, $source);
                 self::mergeProfilePhoto($keptUser, $source);
 
@@ -139,7 +142,11 @@ class MergeUsers
                 ->performedOn($keptUser)
                 ->causedBy($actor)
                 ->event('users_merged')
-                ->withProperties(['merged' => $merged, 'preserved_dutiable_emails' => $preservedEmails])
+                ->withProperties([
+                    'merged' => $merged,
+                    'preserved_dutiable_emails' => $preservedEmails,
+                    'logins' => $moveLogins ? 'moved' : 'dropped',
+                ])
                 ->log('users_merged');
 
             DB::afterCommit(function () use ($keptUser, $movedRows, $ornamentYears): void {
@@ -183,9 +190,15 @@ class MergeUsers
         return $rows;
     }
 
-    private static function moveRows(User $keptUser, User $mergedUser): void
+    private static function moveRows(User $keptUser, User $mergedUser, bool $moveLogins): void
     {
         foreach (self::REPOINT as [$table, $column]) {
+            if ($table === 'user_microsoft_identities' && ! $moveLogins) {
+                $mergedUser->microsoftIdentities()->delete();
+
+                continue;
+            }
+
             MergeRepointer::plain($table, $column, $keptUser->id, $mergedUser->id);
         }
 
@@ -198,6 +211,12 @@ class MergeUsers
             ->delete();
 
         foreach (self::REPOINT_MORPH as $table => [$morph, $sharedColumns]) {
+            if ($table === 'push_subscriptions' && ! $moveLogins) {
+                $mergedUser->pushSubscriptions()->delete();
+
+                continue;
+            }
+
             MergeRepointer::morph($table, $morph, $sharedColumns, MorphMap::alias(User::class), $keptUser->id, $mergedUser->id);
         }
 

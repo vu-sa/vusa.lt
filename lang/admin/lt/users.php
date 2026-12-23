@@ -45,6 +45,7 @@ return [
         'email_selection_changed' => 'Pasirinktam laikotarpiui el. pašto pridėti negalima arba pasirinkti keli adresai persidengiantiems laikotarpiams. Patikrink pasirinkimą.',
 
         'login_email_locked' => 'Šios paskyros prisijungimo el. pašto keisti negali. Sujungus liks dabartinis adresas.',
+        'logins_dropped' => 'Prijungiamų paskyrų „Microsoft“ prisijungimas ir naršyklės pranešimai nebus perkelti.',
         'name_mismatch' => 'Sujungti galima tik to paties asmens įrašus, o :name vardas ir pavardė nesutampa.',
         'direct_roles' => ':name atsakomybė priskirta tiesiogiai. Prieš sujungdamas ją pašalink.',
         'unassignable_duties' => ':name eina pareigas, kurių negali priskirti paliekamai paskyrai.',

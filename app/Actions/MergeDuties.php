@@ -56,12 +56,14 @@ class MergeDuties
                 app(DutyAssignmentService::class)->lockDuties($sources->concat($incoming)->push($kept));
 
                 $movedAssignments = Dutiable::query()->whereIn('duty_id', $sourceIds)->count();
-                // Model saves retain assignment events while reconciliation is paused.
-                Dutiable::query()->whereIn('duty_id', $sourceIds)->each(fn (Dutiable $term) => $term->update(['duty_id' => $kept->id]));
+                // Model saves retain assignment events while reconciliation is paused. The callers authorize
+                // the merge as a whole, so a moved term is not checked again as a new assignment.
+                DutyAssignmentActor::system(fn () => Dutiable::query()->whereIn('duty_id', $sourceIds)
+                    ->each(fn (Dutiable $term) => $term->update(['duty_id' => $kept->id])));
 
                 $summary = [
                     'moved_assignments' => $movedAssignments,
-                    'collapsed_assignments' => CollapseOverlappingDutiables::execute($kept, $actor),
+                    'collapsed_assignments' => CollapseOverlappingDutiables::execute($kept),
                     'moved_types' => 0,
                     'moved_roles' => 0,
                     'moved_ex_officio' => self::mergeExOfficioLinks($kept, $sourceIds),

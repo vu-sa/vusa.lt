@@ -18,6 +18,9 @@
       <p class="text-xs text-muted-foreground">
         {{ $t(canUpdateIdentity ? 'users.merge.login_email_hint' : 'users.merge.login_email_locked') }}
       </p>
+      <p v-if="!canUpdateIdentity" class="text-xs text-muted-foreground" data-testid="logins-dropped">
+        {{ $t('users.merge.logins_dropped') }}
+      </p>
     </fieldset>
 
     <UserMergeDutyEmails

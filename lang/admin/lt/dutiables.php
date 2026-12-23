@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'fold' => [
+        'access_changed' => 'Šias pareigybes gali sujungti tik super administratorius, nes pasikeistų narių teisės.',
+    ],
+
     'ex_officio_review' => [
         'requires' => 'Kad neprarastum istorijos, kartu pasirink ir susijusius šio nario laikotarpius.',
         'title' => 'Tikrinti ex officio',

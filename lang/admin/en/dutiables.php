@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'fold' => [
+        'access_changed' => 'Only a super admin can combine these duties because it would change who has access.',
+    ],
+
     'ex_officio_review' => [
         'requires' => 'Select the related terms for this member together to preserve their history.',
         'title' => 'Review ex officio',

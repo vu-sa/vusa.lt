@@ -41,6 +41,11 @@ class FoldDutyRenameRequest extends FormRequest
                 'succession' => __('Pervadinimu galima paversti tik vienos pareigybės ryšį su viena pareigybe toje pačioje institucijoje.'),
             ]);
         }
+
+        $reason = FoldPredecessorIntoRename::blockedReason($this->link(), $this->user());
+        if ($reason !== null) {
+            throw ValidationException::withMessages(['succession' => $reason]);
+        }
     }
 
     private function duty(): Duty

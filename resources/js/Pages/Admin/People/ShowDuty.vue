@@ -592,8 +592,8 @@ interface PredecessorTerm {
 
 type DutyLineageEvent =
   | { kind: 'rename'; date: string; name: string | null }
-  | { kind: 'took_over'; date: string; duties: (LineageLinkedDuty & { can_fold: boolean })[] }
-  | { kind: 'handed_over'; date: string; duties: Omit<LineageLinkedDuty, 'can_fold'>[] };
+  | { kind: 'took_over'; date: string; duties: (LineageLinkedDuty & { can_fold: boolean; fold_blocked_reason: string | null })[] }
+  | { kind: 'handed_over'; date: string; duties: Omit<LineageLinkedDuty, 'can_fold' | 'fold_blocked_reason'>[] };
 
 interface DutyLineage {
   events: DutyLineageEvent[];

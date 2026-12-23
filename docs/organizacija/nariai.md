@@ -253,7 +253,9 @@ Sujungus:
   nuotrauką, ji išlieka ir profilio nuotrauka jos nepakeičia;
 - išsaugomi perkeliamuose turinio juodraščiuose naudojami, dar nepriskirti nuotraukų įkėlimai;
 - prijungti įrašai **ištrinami visam laikui** – į šiukšlinę jie nepatenka ir atkurti jų negalima;
-- prisijungti galima tik pasirinktu el. paštu, kiti sujungtų įrašų adresai prisijungti nebeleidžia.
+- prisijungti galima tik pasirinktu el. paštu, kiti sujungtų įrašų adresai prisijungti nebeleidžia;
+- jei palikto įrašo prisijungimo el. pašto keisti negali, prijungtų įrašų „Microsoft“ prisijungimas ir naršyklės
+  pranešimai neperkeliami.
 
 ### Šiukšlinė ir galutinis trynimas {#trynimas}
 
