@@ -20,9 +20,11 @@ export default defineMain({
     '@storybook/addon-docs',
     '@storybook/addon-vitest',
   ],
-  // Serve the app's public/ as static root so stories can reference real assets by the same
-  // absolute paths production uses (/logos/vusa.lin.hor.svg, /images/...) instead of stubs.
-  staticDirs: ['../public'],
+  // Only what stories use: all of public/ would copy the linked uploads (12 GB locally) into every build.
+  staticDirs: [
+    { from: '../public/images', to: '/images' },
+    { from: '../public/logos', to: '/logos' },
+  ],
   framework: {
     name: '@storybook/vue3-vite',
     options: {},
