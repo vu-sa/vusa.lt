@@ -14,24 +14,15 @@
     @cancel="reset"
     @submit="submit"
   >
-    <div class="space-y-2">
-      <Label for="step-title">{{ capitalize($t('entities.step.title')) }} <span class="text-destructive">*</span></Label>
+    <FormFieldWrapper id="step-title" :label="capitalize($t('entities.step.title'))" required :error="form.errors[`title.${locale}`]">
       <Input id="step-title" v-model="form.title[locale]" :class="fieldSurfaceClass" />
-      <p v-if="form.errors[`title.${locale}`]" class="text-sm text-status-danger">
-        {{ form.errors[`title.${locale}`] }}
-      </p>
-    </div>
+    </FormFieldWrapper>
 
-    <div class="space-y-2">
-      <Label for="step-happened-on">{{ capitalize($t('entities.step.happened_on')) }} <span class="text-destructive">*</span></Label>
+    <FormFieldWrapper id="step-happened-on" :label="capitalize($t('entities.step.happened_on'))" required :error="form.errors.happened_on">
       <DatePicker id="step-happened-on" :model-value="form.happened_on" @update:model-value="setDate" />
-      <p v-if="form.errors.happened_on" class="text-sm text-status-danger">
-        {{ form.errors.happened_on }}
-      </p>
-    </div>
+    </FormFieldWrapper>
 
-    <div class="space-y-2">
-      <Label for="step-performers">{{ $t('goals.steps.done_by') }}</Label>
+    <FormFieldWrapper id="step-performers" :label="$t('goals.steps.done_by')" :hint="$t('goals.steps.done_by_hint')">
       <MultiCollectionSelectDialog
         v-model:open="performersOpen"
         multiple
@@ -42,7 +33,7 @@
         @confirm="hits => (performerHits = hits)"
       >
         <template #trigger>
-          <Button id="step-performers" type="button" variant="outline" voice="sentence" :class="['w-full justify-between font-normal', fieldSurfaceClass]">
+          <Button id="step-performers" type="button" variant="outline" voice="sentence" :class="['h-11 w-full justify-between font-normal', fieldSurfaceClass]">
             <span class="truncate" :class="{ 'text-muted-foreground': !performerHits.length }">
               {{ performerHits.length ? performerHits.map(hit => hit.title).join(', ') : $t('goals.steps.pick_people') }}
             </span>
@@ -50,20 +41,13 @@
           </Button>
         </template>
       </MultiCollectionSelectDialog>
-      <p class="text-xs text-muted-foreground">
-        {{ $t('goals.steps.done_by_hint') }}
-      </p>
-    </div>
+    </FormFieldWrapper>
 
-    <div class="space-y-2">
-      <Label for="step-description">
-        {{ capitalize($t('entities.step.description')) }}
-      </Label>
+    <FormFieldWrapper id="step-description" :label="capitalize($t('entities.step.description'))">
       <Textarea id="step-description" v-model="form.description[locale]" rows="3" :class="fieldSurfaceClass" />
-    </div>
+    </FormFieldWrapper>
 
-    <div class="space-y-2">
-      <Label for="step-reference">{{ $t('goals.steps.reference') }}</Label>
+    <FormFieldWrapper id="step-reference" :label="$t('goals.steps.reference')" :error="form.errors.agenda_item_id || form.errors.document_id">
       <div class="flex gap-2">
         <MultiCollectionSelectDialog
           v-model:open="referenceOpen"
@@ -74,7 +58,7 @@
           @confirm="hits => setReference(hits[0] ?? null)"
         >
           <template #trigger>
-            <Button id="step-reference" type="button" variant="outline" voice="sentence" :class="['min-w-0 flex-1 justify-between font-normal', fieldSurfaceClass]">
+            <Button id="step-reference" type="button" variant="outline" voice="sentence" :class="['h-11 min-w-0 flex-1 justify-between font-normal', fieldSurfaceClass]">
               <span class="truncate" :class="{ 'text-muted-foreground': !referenceLabel }">
                 {{ referenceLabel || $t('goals.steps.pick_reference') }}
               </span>
@@ -86,21 +70,18 @@
           <X class="size-4" />
         </Button>
       </div>
-      <p v-if="form.errors.agenda_item_id || form.errors.document_id" class="text-sm text-status-danger">
-        {{ form.errors.agenda_item_id || form.errors.document_id }}
-      </p>
-    </div>
+    </FormFieldWrapper>
 
-    <div class="space-y-2">
-      <Label for="step-url">{{ $t('goals.steps.url') }}</Label>
+    <FormFieldWrapper id="step-url" :label="$t('goals.steps.url')" :error="form.errors.url">
       <Input id="step-url" v-model="form.url" type="url" inputmode="url" placeholder="https://" :class="fieldSurfaceClass" />
-      <p v-if="form.errors.url" class="text-sm text-status-danger">
-        {{ form.errors.url }}
-      </p>
-    </div>
+    </FormFieldWrapper>
 
-    <div v-if="linkOptions.length" class="space-y-2">
-      <Label for="step-link">{{ parent.type === 'goal' ? $t('goals.steps.also_counts_for_problem') : $t('goals.steps.also_counts_for_goal') }}</Label>
+    <FormFieldWrapper
+      v-if="linkOptions.length"
+      id="step-link"
+      :label="parent.type === 'goal' ? $t('goals.steps.also_counts_for_problem') : $t('goals.steps.also_counts_for_goal')"
+      :error="form.errors[linkField]"
+    >
       <Select v-model="linkIdString">
         <SelectTrigger id="step-link">
           <SelectValue />
@@ -114,10 +95,7 @@
           </SelectItem>
         </SelectContent>
       </Select>
-      <p v-if="form.errors[linkField]" class="text-sm text-status-danger">
-        {{ form.errors[linkField] }}
-      </p>
-    </div>
+    </FormFieldWrapper>
   </SheetForm>
 </template>
 
@@ -127,12 +105,12 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Link2, Users, X } from '@lucide/vue';
 import { capitalize, computed, ref, toRaw, watch } from 'vue';
 
+import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import { Button } from '@/Components/ui/button';
 import { fieldSurfaceClass } from '@/Components/ui/control';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';
-import { Label } from '@/Components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Textarea } from '@/Components/ui/textarea';
 import MultiCollectionSelectDialog from '@/Components/Pickers/MultiCollectionSelectDialog.vue';

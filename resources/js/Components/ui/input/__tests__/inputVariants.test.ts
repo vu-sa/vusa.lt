@@ -16,7 +16,7 @@ describe('inputVariants', () => {
   it('supports the surface variant for form canvases', () => {
     const classes = inputVariants({ variant: 'surface' }).split(' ');
 
-    expect(classes).toContain('bg-secondary/50');
+    expect(classes).toContain('bg-field');
     expect(classes).toContain('border-border');
     expect(classes).toContain('h-11');
   });

@@ -9,6 +9,7 @@
       :save-label
       :processing="form.processing"
       :dirty="form.isDirty"
+      required-note
       @update:open="emit('update:open', $event)"
       @submit="submit"
     >
@@ -78,44 +79,29 @@
         </div>
       </div>
 
-      <div v-if="cadenceOptions.length > 0 && !isExOfficio" class="space-y-1.5" data-testid="assign-cadence">
-        <Label for="assign-cadence" class="text-sm font-medium">
-          {{ $t('Kadencija') }}
-        </Label>
+      <FormFieldWrapper
+        v-if="cadenceOptions.length > 0 && !isExOfficio"
+        id="assign-cadence"
+        :label="$t('Kadencija')"
+        :hint="cadenceHint"
+        data-testid="assign-cadence"
+      >
         <NativeSelect
           id="assign-cadence"
           :model-value="selectedCadence"
           :options="cadenceOptions"
           @update:model-value="selectCadence"
         />
-        <p class="text-xs text-muted-foreground">
-          {{ cadenceHint }}
-        </p>
-      </div>
+      </FormFieldWrapper>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div class="space-y-1.5" role="group" aria-labelledby="assign-start-label">
-          <Label id="assign-start-label" class="text-sm font-medium">
-            {{ $t('Pradžios data') }}
-          </Label>
-          <DatePicker v-model="startDate" :disabled="isExOfficio" />
-          <p v-if="form.errors.start_date" class="text-xs text-destructive">
-            {{ form.errors.start_date }}
-          </p>
-        </div>
+        <FormFieldWrapper id="assign-start-date" :label="$t('Pradžios data')" required :error="form.errors.start_date">
+          <DatePicker id="assign-start-date" v-model="startDate" :disabled="isExOfficio" />
+        </FormFieldWrapper>
 
-        <div class="space-y-1.5" role="group" aria-labelledby="assign-end-label">
-          <div class="flex items-center justify-between">
-            <Label id="assign-end-label" class="text-sm font-medium">
-              {{ $t('Pabaigos data') }}
-            </Label>
-            <span class="text-xs text-muted-foreground">{{ $t('(neprivaloma)') }}</span>
-          </div>
-          <DatePicker v-model="endDate" :disabled="isExOfficio" clearable />
-          <p v-if="form.errors.end_date" class="text-xs text-destructive">
-            {{ form.errors.end_date }}
-          </p>
-        </div>
+        <FormFieldWrapper id="assign-end-date" :label="$t('Pabaigos data')" :error="form.errors.end_date">
+          <DatePicker id="assign-end-date" v-model="endDate" :disabled="isExOfficio" clearable />
+        </FormFieldWrapper>
       </div>
 
       <div class="flex items-start gap-2.5">
@@ -135,10 +121,14 @@
         </div>
       </div>
 
-      <div v-if="showQuotaTenant" class="space-y-1.5" data-testid="assign-quota-tenant">
-        <Label for="assign-quota-tenant" class="text-sm font-medium">
-          {{ $t('Kieno kvotai skaičiuojama') }}
-        </Label>
+      <FormFieldWrapper
+        v-if="showQuotaTenant"
+        id="assign-quota-tenant"
+        :label="$t('Kieno kvotai skaičiuojama')"
+        :hint="$t('Deleguota vieta skaičiuojama pasirinkto padalinio kvotai.')"
+        :error="form.errors.tenant_id"
+        data-testid="assign-quota-tenant"
+      >
         <NativeSelect
           id="assign-quota-tenant"
           v-model="form.tenant_id"
@@ -149,13 +139,7 @@
           :disabled="isExOfficio"
           :error="!!form.errors.tenant_id"
         />
-        <p class="text-xs text-muted-foreground">
-          {{ $t('Deleguota vieta skaičiuojama pasirinkto padalinio kvotai.') }}
-        </p>
-        <p v-if="form.errors.tenant_id" class="text-xs text-destructive">
-          {{ form.errors.tenant_id }}
-        </p>
-      </div>
+      </FormFieldWrapper>
 
       <details :open="extrasOpen" class="group border-t border-border pt-4" data-testid="assign-extras" @toggle="onExtrasToggle">
         <summary class="u-touch flex cursor-pointer select-none items-center justify-between text-sm font-semibold text-foreground">
@@ -163,37 +147,26 @@
           <ChevronDown class="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
         </summary>
         <div v-if="extrasOpen" class="mt-4 space-y-4">
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <Label for="additional_email" class="text-sm font-medium">
-                {{ $t('Papildomas el. paštas') }}
-              </Label>
-              <span class="text-xs text-muted-foreground">{{ $t('(neprivaloma)') }}</span>
-            </div>
+          <FormFieldWrapper
+            id="additional_email"
+            :label="$t('Papildomas el. paštas')"
+            :hint="$t('Rodomas prie šio nario kontaktų.')"
+            :error="form.errors.additional_email"
+          >
             <Input
               id="additional_email"
               v-model="form.additional_email"
               type="email"
               placeholder="vardas.pavarde@vusa.lt"
             />
-            <p class="text-xs text-muted-foreground">
-              {{ $t('Rodomas prie šio nario kontaktų.') }}
-            </p>
-            <p v-if="form.errors.additional_email" class="text-xs text-destructive">
-              {{ form.errors.additional_email }}
-            </p>
-          </div>
+          </FormFieldWrapper>
 
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <Label class="text-sm font-medium">
-                {{ $t('Papildoma nuotrauka') }}
-              </Label>
-              <span class="text-xs text-muted-foreground">{{ $t('(neprivaloma)') }}</span>
-            </div>
-            <p class="text-xs text-muted-foreground">
-              {{ $t('Matoma vusa.lt') }} · {{ $t('Rodoma vietoj nario profilio nuotraukos.') }}
-            </p>
+          <FormFieldWrapper
+            id="photo_media"
+            :label="$t('Papildoma nuotrauka')"
+            :hint="`${$t('Matoma vusa.lt')} · ${$t('Rodoma vietoj nario profilio nuotraukos.')}`"
+            :error="form.errors['photo_media.id']"
+          >
             <ImageUpload
               v-model:image="form.photo_media"
               mode="media"
@@ -201,34 +174,26 @@
               focal-point
               preview-aspect="4/3"
             />
-            <p v-if="form.errors['photo_media.id']" class="text-xs text-destructive">
-              {{ form.errors['photo_media.id'] }}
-            </p>
-          </div>
+          </FormFieldWrapper>
 
-          <div v-if="showStudyProgram" class="space-y-1.5" data-testid="assign-study-program">
-            <div class="flex items-center justify-between">
-              <Label for="study_programs" class="text-sm font-medium">
-                {{ $t('Studijų programos') }}
-              </Label>
-              <span class="text-xs text-muted-foreground">{{ $t('(neprivaloma)') }}</span>
-            </div>
+          <FormFieldWrapper
+            v-if="showStudyProgram"
+            id="study_programs"
+            :label="$t('Studijų programos')"
+            :hint="$t('Galima pasirinkti kelias programas arba visą pakopą.')"
+            :error="studyScopeError"
+            data-testid="assign-study-program"
+          >
             <StudyScopeSelect
               id="study_programs"
               v-model:program-ids="form.study_program_ids"
               v-model:degrees="form.study_degrees"
               :programs="programOptions"
             />
-            <p class="text-xs text-muted-foreground">
-              {{ $t('Galima pasirinkti kelias programas arba visą pakopą.') }}
-            </p>
-            <p v-if="studyScopeError" class="text-xs text-destructive">
-              {{ studyScopeError }}
-            </p>
-          </div>
+          </FormFieldWrapper>
 
           <div v-if="showLanguages" class="space-y-1.5" data-testid="assign-languages">
-            <p class="text-sm leading-none font-medium">
+            <p class="text-sm leading-none font-(--action-weight) text-foreground">
               {{ $t('Kuravimo kalba') }}
             </p>
             <StudyLanguageTags v-model="form.languages" :options="MENTORING_LANGUAGES" :label="$t('Kuravimo kalba')" />
@@ -242,11 +207,14 @@
             </p>
           </div>
 
-          <div v-if="showStudyProgram" class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <Label for="study_program_note" class="text-sm font-medium">
-                {{ $t('Studijų programos pastaba') }}
-              </Label>
+          <FormFieldWrapper
+            v-if="showStudyProgram"
+            id="study_program_note"
+            :label="$t('Studijų programos pastaba')"
+            :hint="`${$t('Matoma vusa.lt')} · ${$t('Rodoma skliaustuose po pareigybės pavadinimo.')}`"
+            :error="form.errors['study_program_note.lt'] || form.errors['study_program_note.en']"
+          >
+            <template #label-end>
               <div class="inline-flex border border-border bg-secondary p-0.5" role="group" :aria-label="$t('Kalba')">
                 <button
                   v-for="loc in LOCALES"
@@ -262,23 +230,17 @@
                   {{ loc }}
                 </button>
               </div>
-            </div>
+            </template>
             <Input
               id="study_program_note"
               v-model="form.study_program_note[descriptionLocale]"
               maxlength="100"
               :placeholder="$t('Pvz., 1 grupė arba specializacija')"
             />
-            <p class="text-xs text-muted-foreground">
-              {{ $t('Matoma vusa.lt') }} · {{ $t('Rodoma skliaustuose po pareigybės pavadinimo.') }}
-            </p>
-            <p v-if="form.errors['study_program_note.lt'] || form.errors['study_program_note.en']" class="text-xs text-destructive">
-              {{ form.errors['study_program_note.lt'] || form.errors['study_program_note.en'] }}
-            </p>
-          </div>
+          </FormFieldWrapper>
 
           <div class="space-y-3 border-t border-border pt-4">
-            <p id="term-description-label" class="text-sm font-medium text-foreground">
+            <p id="term-description-label" class="text-sm font-(--action-weight) text-foreground">
               {{ $t('Papildomas aprašymas') }}
             </p>
             <div class="space-y-3">
@@ -390,6 +352,7 @@ import { Briefcase, CalendarCheck, ChevronDown, Sparkles, Trash2 } from '@lucide
 import { computed, ref, watch } from 'vue';
 
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
+import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';

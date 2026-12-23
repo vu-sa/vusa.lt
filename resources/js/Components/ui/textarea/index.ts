@@ -18,8 +18,8 @@ export const textareaVariants = cva(
           'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
         ],
         surface: [
-          'border-border bg-secondary/50 px-3.5 py-2.5 text-sm',
-          'focus-visible:bg-background focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20',
+          'border-border bg-field px-3.5 py-2.5 text-sm',
+          'focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20',
         ],
       },
     },

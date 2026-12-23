@@ -4,7 +4,7 @@
     :class="[
       `tiptap-editor--${preset}`,
       isFramed && [
-        'tiptap-editor--framed border border-border bg-background transition-colors',
+        'tiptap-editor--framed border border-border bg-field transition-colors',
         'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
       ],
     ]"
@@ -99,7 +99,7 @@
       :class="[
         'tiptap-content',
         isResizable ? 'min-h-48 resize-y overflow-auto [&_.ProseMirror]:min-h-full' : 'overflow-hidden',
-        isFramed ? '' : 'border border-border bg-background',
+        isFramed ? '' : 'border border-border bg-field',
         { 'tiptap-content--prose': proseStyle },
       ]"
     >

@@ -21,9 +21,9 @@
       :aria-label
       :aria-invalid="ariaInvalid ?? !!error"
       :class="cn(
-        'w-full appearance-none border border-border bg-secondary/50 transition-colors',
+        'w-full appearance-none border border-border bg-field transition-colors',
         showingPlaceholder ? 'text-muted-foreground' : 'text-foreground',
-        'focus:border-brand focus:bg-background focus:outline-none focus:ring-2 focus:ring-brand/20',
+        'focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20',
         'disabled:cursor-not-allowed disabled:opacity-50',
         size === 'sm'
           ? ['h-8 text-xs pr-8 pointer-coarse:min-h-11', icon ? 'pl-8' : 'px-2.5']

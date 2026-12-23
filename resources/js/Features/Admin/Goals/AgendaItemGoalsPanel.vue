@@ -32,8 +32,7 @@
     @cancel="form.reset()"
     @submit="submit"
   >
-    <div class="space-y-2">
-      <Label for="agenda-item-goal">{{ $tChoice('entities.goal.model', 1) }}</Label>
+    <FormFieldWrapper id="agenda-item-goal" :label="$tChoice('entities.goal.model', 1)" :error="form.errors.goal_id">
       <SingleSelect
         id="agenda-item-goal"
         v-model="selected"
@@ -43,10 +42,7 @@
         :placeholder="$t('goals.agenda_item.pick')"
         variant="surface"
       />
-      <p v-if="form.errors.goal_id" class="text-sm text-status-danger">
-        {{ form.errors.goal_id }}
-      </p>
-    </div>
+    </FormFieldWrapper>
   </SheetForm>
 </template>
 
@@ -56,11 +52,11 @@ import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Link2, Target } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
+import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import { Badge } from '@/Components/ui/badge';
-import { Label } from '@/Components/ui/label';
 import SingleSelect from '@/Components/ui/single-select/SingleSelect.vue';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { ModelEnum } from '@/Types/enums';

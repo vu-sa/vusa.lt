@@ -116,7 +116,7 @@ const singleSelectTriggerVariants = cva(
     variants: {
       variant: {
         default: 'border-border bg-background focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/40',
-        surface: 'border-border bg-secondary/50 focus-within:bg-background focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
+        surface: 'border-border bg-field focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
       },
       size: {
         default: 'h-11 px-3.5 text-sm',

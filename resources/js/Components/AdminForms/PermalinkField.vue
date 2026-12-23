@@ -51,8 +51,8 @@
     <div
       v-else
       :class="[
-        'flex min-h-11 items-stretch border border-border bg-secondary/50 text-sm transition-colors',
-        'focus-within:bg-background focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
+        'flex min-h-11 items-stretch border border-border bg-field text-sm transition-colors',
+        'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
         inputValidationClass,
       ]"
     >

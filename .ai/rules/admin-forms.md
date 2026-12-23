@@ -32,3 +32,6 @@ A rarely used, optional field group (e.g. DutyForm's former names, "Padaliniai, 
 
 ## One language switch per form, beside the field when only one translates
 A form with two or more translatable fields switches them all with one `FormLocaleSwitch` (`FormPage` / `SheetForm` `v-model:locale`), never one toggle per field. A form with exactly one translatable field puts `FormLocaleSwitch compact` in that field's `#label-end`, so the switch sits by what it changes. Reference: `MeetingForm.vue`.
+
+## Fields share one fill and one label
+Every field is labelled by `FormFieldWrapper`, never a raw `Label` (checkbox and switch rows aside). A field's fill is `bg-field` (`--field`, stepped up in dark sheets), the same in `FormPage` and `SheetForm`; a new picker trigger takes `fieldSurfaceClass`.

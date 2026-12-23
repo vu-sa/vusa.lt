@@ -190,7 +190,7 @@ rows) — `PageForm.vue` and `NewsForm.vue` are the reference. The layout suppli
 end of the aside); in the two-column shape `#danger-zone` closes the aside. Content editors share
 `AdminForms/ContentPublishPanel` (status, publish time, visibility callout), `ContentLanguagePanel` (language +
 other-language link) and `TenantSelectField`; choices of 2–5 options use `Patterns/FormSegmentedControl`, and
-fields on the tinted canvas take `fieldSurfaceClass` from `ui/control`. Without an aside the form stays one
+custom field triggers take `fieldSurfaceClass` from `ui/control`. Without an aside the form stays one
 column (`#advanced` "Papildomi nustatymai", `#danger-zone`). It owns two behaviours callers should not re-implement: **⌘/Ctrl + Enter**
 submits, and on a failed submit the error summary is scrolled into view and focused, each message focusing its
 field. Esc only blurs the focused field — a page is not a dialog, so Esc never navigates away. Pass

@@ -4,11 +4,11 @@
     <div
       v-bind="$attrs"
       :class="cn(
-        'grid w-full rounded-md border border-border bg-secondary/50 p-0.5 transition-colors',
+        'grid w-full rounded-md border border-border bg-field p-0.5 transition-colors',
         stackWhenNarrow
           ? ['grid-cols-2', options.length > 3 ? STACK_CLASS.many : STACK_CLASS.few]
           : 'h-11 grid-cols-[repeat(var(--segments),minmax(0,1fr))] pointer-coarse:h-12',
-        'focus-within:bg-background focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
+        'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
         props.class,
       )"
       :style="{ '--segments': options.length }"

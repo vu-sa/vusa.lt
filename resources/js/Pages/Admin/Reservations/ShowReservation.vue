@@ -168,10 +168,9 @@
       :dirty="selectedUsersList.length > 0"
       @submit="handleSubmitUserForm"
     >
-      <div class="space-y-2">
-        <Label for="reservation-add-users">{{ $t('reservations.show.participants') }}</Label>
+      <FormFieldWrapper id="reservation-add-users" :label="$t('reservations.show.participants')">
         <PeopleSearchField v-model="selectedUsersList" input-id="reservation-add-users" />
-      </div>
+      </FormFieldWrapper>
     </SheetForm>
 
     <ReservationDecisionDialog
@@ -226,7 +225,7 @@ import ReservationStateSummary from '@/Components/Reservations/ReservationStateS
 import type { ReservationDecision, ReservationRecordPayload, ReservationTableRow } from '@/Components/Reservations/types';
 import { Button } from '@/Components/ui/button';
 import { controlVariants } from '@/Components/ui/control';
-import { Label } from '@/Components/ui/label';
+import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { useSheetSide } from '@/Composables/useSheetSide';
 import { RESERVATION_CARD_MODAL_TITLES } from '@/Constants/I18n/CardModalTitles';

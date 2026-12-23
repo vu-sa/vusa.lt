@@ -34,7 +34,6 @@
         v-if="isEmail"
         id="meeting-start-time"
         :model-value="form.start_time"
-        class="[&_input]:bg-secondary/50 [&:is(input)]:bg-secondary/50"
         @update:model-value="form.start_time = $event"
       />
       <DateTimePicker

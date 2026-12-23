@@ -141,8 +141,7 @@
       ref="formEl"
       :class="[
         'mt-8',
-        // Two-column editors are dense; full-contrast labels keep the field names scannable.
-        $slots.aside && 'grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-12 [&_[data-slot=form-field]_label]:text-foreground',
+        $slots.aside && 'grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-12',
       ]"
       @submit.prevent="mode !== 'view' && emit('submit')"
     >

@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-2" data-slot="form-field">
     <div :class="['flex justify-between gap-2', $slots['label-end'] ? 'items-center' : 'items-baseline']">
-      <Label :id="labelId" :for="id" :class="cn('flex items-center gap-1.5 text-sm font-(--action-weight) text-muted-foreground', labelClass)">
+      <Label :id="labelId" :for="id" :class="cn('flex items-center gap-1.5 text-sm font-(--action-weight) text-foreground', labelClass)">
         {{ label }}
         <span v-if="required" class="text-destructive">*</span>
         <!-- Validation status indicators -->
