@@ -3,6 +3,7 @@ import path from 'path';
 
 import { searchForWorkspaceRoot } from 'vite';
 import { defineConfig } from 'vitest/config';
+import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
 import { VueUseComponentsResolver } from 'unplugin-vue-components/resolvers';
@@ -116,6 +117,8 @@ export default defineConfig({
       {
         plugins: [
           ...sfcPlugins(),
+          // Without it stories render unstyled and every contrast check passes on black text.
+          tailwindcss(),
           storybookTest(),
           // Stories can import the app shell, which dynamically imports this PWA virtual module.
           VitePWA({ devOptions: { enabled: false } }),

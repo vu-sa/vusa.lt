@@ -55,7 +55,7 @@ const Stage = defineComponent({
     });
 
     // The shell's page measure. The ground stays see-through for the toolbar's winter background.
-    return () => h('div', { class: 'mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 md:pt-6 lg:px-8' }, slots.default?.());
+    return () => h('main', { class: 'mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 md:pt-6 lg:px-8' }, slots.default?.());
   },
 });
 

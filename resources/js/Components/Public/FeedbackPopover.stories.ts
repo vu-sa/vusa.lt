@@ -1,4 +1,4 @@
-import { expect, screen, userEvent, within } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
 
@@ -58,7 +58,8 @@ export const PopoverOnSelection = meta.story({
   play: async ({ canvasElement }) => {
     await selectAndRelease(canvasElement);
 
-    await expect(await screen.findByRole('button', { name: 'Pranešk apie klaidą!' })).toBeVisible();
+    const button = await screen.findByRole('button', { name: 'Pranešk apie klaidą!' });
+    await waitFor(() => expect(button).toBeVisible());
   },
 });
 
@@ -70,7 +71,7 @@ export const FeedbackDialog = meta.story({
     await userEvent.click(trigger);
 
     const dialog = within(await screen.findByRole('dialog'));
-    await expect(dialog.getByRole('heading', { name: 'Pranešk apie klaidą!' })).toBeVisible();
+    await waitFor(() => expect(dialog.getByRole('heading', { name: 'Pranešk apie klaidą!' })).toBeVisible());
     await expect(dialog.getByText('VU SA atstovauja Vilniaus universiteto studentams', { exact: false })).toBeVisible();
   },
 });

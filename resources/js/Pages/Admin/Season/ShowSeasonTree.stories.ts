@@ -180,7 +180,7 @@ export const AdventCalendar = meta.story({
     });
     await expect(reveal).toHaveTextContent('KnF pelėda');
     await expect(reveal).not.toHaveTextContent('Jau tavo dėžutėje.');
-    await expect(reveal.querySelector('[data-slot="advent-choose"]')).toBeVisible();
+    await waitFor(() => expect(reveal.querySelector('[data-slot="advent-choose"]')).toBeVisible());
   },
 });
 
