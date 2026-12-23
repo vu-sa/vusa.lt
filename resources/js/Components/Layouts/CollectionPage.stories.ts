@@ -1,6 +1,7 @@
+import { usePage } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
-import { expect, userEvent, within } from 'storybook/test';
-import { ref, type ConcreteComponent } from 'vue';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { onUnmounted, ref, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
@@ -46,6 +47,25 @@ const wideColumns: CollectionColumn[] = [
 const inView = (view: CollectionViewMode, shownColumns = columns) => () => ({
   components: { Button, CollectionPage: CollectionPage as unknown as ConcreteComponent, CollectionPrimaryCell, CollectionRow, Plus, PreviewPane },
   setup() {
+    const collection = `story-${view}${shownColumns.length}`;
+    const userId = usePage().props.auth?.user?.id ?? 'guest';
+    const filterKey = `collection-filters:${userId}:${window.location.pathname}`;
+    const resetCollectionState = () => {
+      const url = new URL(window.location.href);
+      for (const key of ['search', 'sort', 'pages', 'tenant', 'kind', 'view', 'item']) {
+        url.searchParams.delete(key);
+      }
+      if (url.href !== window.location.href) {
+        window.history.replaceState(window.history.state, '', url);
+      }
+      localStorage.removeItem(filterKey);
+      localStorage.removeItem(`admin-collection-view:${userId}:${collection}`);
+      localStorage.removeItem(`admin-collection-filters:${userId}:${collection}`);
+    };
+
+    resetCollectionState();
+    onUnmounted(resetCollectionState);
+
     const source = useLocalCollectionSource<Institution>({
       items: institutions,
       searchText: item => [item.name, item.tenant],
@@ -58,13 +78,13 @@ const inView = (view: CollectionViewMode, shownColumns = columns) => () => ({
     });
     const quickFilters = ref([{ id: 'mine', label: 'Mano institucijos', active: false }]);
 
-    return { source, columns: shownColumns, tableFixed: shownColumns === wideColumns, quickFilters, view, ROW_PADDING_CLASS, rowActions: () => actions, itemKey: (item: Institution) => item.id };
+    return { source, columns: shownColumns, tableFixed: shownColumns === wideColumns, quickFilters, collection, view, ROW_PADDING_CLASS, rowActions: () => actions, itemKey: (item: Institution) => item.id };
   },
   template: `
     <div class="min-h-dvh bg-background p-4 text-foreground md:p-8">
       <CollectionPage
         :source :columns :table-fixed :quick-filters :row-actions :item-key
-        :collection="'story-' + view + columns.length" :default-view="view"
+        :collection :default-view="view"
         eyebrow="ViSAK" title="Institucijos" lead="Organai, kuriuose atstovauji studentams."
       >
         <template #actions><Button variant="brand"><Plus />Nauja institucija</Button></template>
@@ -99,7 +119,10 @@ export default meta;
 export const Rows = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const otherInstitution = 'Filologijos fakulteto taryba';
+    await expect(canvas.getByText(otherInstitution)).toBeVisible();
     await userEvent.type(canvas.getByPlaceholderText('Ieškoti'), 'senatas');
+    await waitFor(() => expect(canvas.queryByText(otherInstitution)).not.toBeInTheDocument());
     await expect(await canvas.findByText('VU Senatas')).toBeVisible();
   },
 });

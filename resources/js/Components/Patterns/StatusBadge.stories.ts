@@ -10,16 +10,17 @@ import {
   voteStatuses,
   type StatusPresentation,
 } from '@/Constants/statusIcons';
+import { SupportRequestStatus, VoteValue } from '@/Types/enums';
 
 import StatusBadge from './StatusBadge.vue';
 
 const sampleStatuses: Record<string, StatusPresentation> = {
-  'task:pending': Object.values(taskStatuses)[0]!,
-  'task:completed': Object.values(taskStatuses)[1]!,
-  'reservation:lent': Object.values(reservationResourceStatuses)[0]!,
-  'content:published': Object.values(contentStatuses)[0]!,
-  'vote:positive': Object.values(voteStatuses)[0]!,
-  'support:open': Object.values(supportRequestStatuses)[0]!,
+  'task:pending': taskStatuses.open,
+  'task:completed': taskStatuses.completed,
+  'reservation:lent': reservationResourceStatuses.lent,
+  'content:published': contentStatuses.published,
+  'vote:positive': voteStatuses[VoteValue.Positive],
+  'support:new': supportRequestStatuses[SupportRequestStatus.New],
 };
 
 interface StatusBadgeArgs {
@@ -41,7 +42,7 @@ const meta = preview.type<{ args: StatusBadgeArgs }>().meta({
     voice: { control: 'inline-radio', options: [undefined, 'sentence', 'brand'] },
   },
   args: {
-    status: Object.values(taskStatuses)[0]!,
+    status: taskStatuses.open,
     sample: 'task:pending',
     voice: undefined,
   },
@@ -54,7 +55,7 @@ export const Default = meta.story({
   render: args => ({
     components: { StatusBadge },
     setup() {
-      const status = computed(() => sampleStatuses[args.sample] ?? Object.values(taskStatuses)[0]!);
+      const status = computed(() => sampleStatuses[args.sample] ?? taskStatuses.open);
 
       return { args, status };
     },

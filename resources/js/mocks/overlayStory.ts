@@ -34,14 +34,18 @@ export const openOverlay = async ({ canvasElement }: { canvasElement: HTMLElemen
 };
 
 /** Spread into the meta of a component with an `open` model; the stories then only set `args`. */
-export function overlayStory(component: Component, label: string) {
+export function overlayStory(component: Component, label: string, createProps?: () => object) {
   return {
     argTypes: { open: { table: { disable: true } } },
     render: (args: object) => ({
-      setup: () => () => h(OverlayTrigger, { label }, {
-        default: ({ open, setOpen }: { open: boolean; setOpen: (value: boolean) => void }) =>
-          h(component, { ...args, open, 'onUpdate:open': setOpen }),
-      }),
+      setup() {
+        const props = createProps?.();
+
+        return () => h(OverlayTrigger, { label }, {
+          default: ({ open, setOpen }: { open: boolean; setOpen: (value: boolean) => void }) =>
+            h(component, { ...args, ...props, open, 'onUpdate:open': setOpen }),
+        });
+      },
     }),
     play: openOverlay,
   };

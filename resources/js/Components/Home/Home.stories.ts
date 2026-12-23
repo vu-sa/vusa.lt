@@ -89,8 +89,7 @@ export const CoordinatorAndRecent = meta.story({
   }),
 });
 
-export const AttentionQueueDarkCheck = meta.story({
+export const AttentionQueueDarkCheck = AttentionQueueWithTasks.extend({
   tags: ['dark-check'],
-  globals: { surface: 'admin', theme: 'dark' },
-  render: AttentionQueueWithTasks.input.render,
+  globals: { theme: 'dark' },
 });

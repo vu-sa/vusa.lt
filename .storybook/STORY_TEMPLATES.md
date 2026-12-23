@@ -106,11 +106,7 @@ export const Default = meta.story({
 });
 
 /** Runs in `npm run test:storybook` for dark contrast; hidden from sidebar & Docs. */
-export const DarkCheck = meta.story({
-  tags: ['dark-check'],
-  globals: { surface: 'admin', theme: 'dark' },
-  render: Default.input.render,
-});
+export const DarkCheck = Default.extend({ tags: ['dark-check'], globals: { theme: 'dark' } });
 ```
 
 ## Quality Checklist

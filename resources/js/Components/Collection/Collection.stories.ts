@@ -211,14 +211,12 @@ export const WideTable = meta.story({
   },
 });
 
-export const MeetingRowsDarkCheck = meta.story({
+export const MeetingRowsDarkCheck = MeetingRows.extend({
   tags: ['dark-check'],
-  globals: { surface: 'admin', theme: 'dark' },
-  render: MeetingRows.input.render,
+  globals: { theme: 'dark' },
 });
 
-export const FilterBarOpenDarkCheck = meta.story({
+export const FilterBarOpenDarkCheck = FilterBarOpen.extend({
   tags: ['dark-check'],
-  globals: { surface: 'admin', theme: 'dark' },
-  render: FilterBarOpen.input.render,
+  globals: { theme: 'dark' },
 });

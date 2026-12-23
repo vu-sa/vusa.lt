@@ -1,7 +1,10 @@
+import { expect, screen, userEvent, within } from 'storybook/test';
+
 import preview from '#storybook/preview';
 import { institutionTypes, timestamps } from '@/mocks/formFixtures';
 import { sheetForm } from '@/mocks/formStory';
-import { overlayStory } from '@/mocks/overlayStory';
+import { inDocsFrame, openOverlay, overlayStory } from '@/mocks/overlayStory';
+import { InstitutionRelationKind } from '@/Types/enums';
 
 import RelationshipLinkSheet from './RelationshipLinkSheet.vue';
 
@@ -18,7 +21,7 @@ const meta = preview.meta({
     recordId: 'inst-1',
     recordName: 'MIF taryba',
     link: null,
-    kinds: [{ value: 'related', label: 'Susijusi' }, { value: 'reports_to', label: 'Atskaitinga' }],
+    kinds: [{ value: InstitutionRelationKind.Related, label: 'Susijusi' }, { value: InstitutionRelationKind.Oversees, label: 'Kuruoja' }],
   },
 });
 
@@ -28,7 +31,21 @@ export const Institutions = meta.story();
 
 export const EditInstitutions = meta.story({
   args: {
-    link: { id: 1, other: { id: 'inst-2', name: 'VU Senatas', is_active: true }, direction: 'outgoing', kind: 'related', kind_label: 'Susijusi', mutual: true, ...timestamps },
+    link: { id: 1, other: { id: 'inst-2', name: 'VU Senatas', is_active: true }, direction: 'outgoing', kind: InstitutionRelationKind.Related, kind_label: 'Susijusi', mutual: true, ...timestamps },
+  },
+});
+
+export const DiscardChanges = EditInstitutions.extend({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    await openOverlay({ canvasElement });
+    const sheet = within(await screen.findByRole('dialog', { name: 'Redaguoti ryšį' }));
+    await userEvent.selectOptions(sheet.getByRole('combobox', { name: 'Ryšio pobūdis' }), InstitutionRelationKind.Oversees);
+    await userEvent.click(sheet.getByRole('button', { name: 'Atšaukti' }));
+    await expect(await screen.findByRole('alertdialog', { name: 'Uždaryti neišsaugojus?' })).toBeVisible();
   },
 });
 

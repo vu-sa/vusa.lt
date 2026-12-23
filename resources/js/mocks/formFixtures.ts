@@ -1,3 +1,6 @@
+import type { EditableAgendaItemSource } from '@/Composables/useAgendaItemAutosave';
+import type { ImageData } from '@/Types/media';
+
 import { defaultPageProps } from './defaultPageProps';
 
 /** Records the form stories share, so the same unit, type or person reads the same everywhere. */
@@ -6,6 +9,31 @@ export const tenants = defaultPageProps().tenants.map(({ id, alias, shortname, f
 export const timestamps = { created_at: '2026-09-02T09:15:00Z', updated_at: '2026-11-18T14:40:00Z' };
 
 export const text = (lt = '', en = '') => ({ lt, en });
+
+export const formImage: ImageData = {
+  id: null,
+  url: '/logos/vusa.lin.hor.svg',
+  thumb: '/logos/vusa.lin.hor.svg',
+  srcset: null,
+  width: null,
+  height: null,
+  focal_point: null,
+  alt: null,
+  author: 'VU SA',
+};
+
+export const agendaItem: EditableAgendaItemSource = {
+  title: text('Dėl studijų programų vertinimo', 'On study programme evaluation'),
+  type: 'voting',
+  description: text('Pristatomi vertinimo rezultatai.'),
+  student_position: text('Pritariame, jei bus įtraukti studentai.'),
+  start_time: '15:00:00',
+  end_time: '15:30:00',
+  votes: [
+    { id: 'vote-1', is_main: true, title: text('Dėl programos tvirtinimo'), note: text(), student_vote: 'positive', decision: 'positive', student_benefit: 'positive', order: 0 },
+    { id: 'vote-2', is_main: false, title: text('Dėl komisijos sudėties'), note: text('Balsuota slaptai.'), student_vote: null, decision: null, student_benefit: null, order: 1 },
+  ],
+};
 
 export const institutionTypes = [
   { id: 1, title: 'Studentų atstovų institucija', slug: 'studentu-atstovu-institucija', parent_id: null },

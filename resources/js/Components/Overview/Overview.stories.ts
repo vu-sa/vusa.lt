@@ -50,8 +50,7 @@ export const FullPage = meta.story({
   }),
 });
 
-export const FullPageDarkCheck = meta.story({
+export const FullPageDarkCheck = FullPage.extend({
   tags: ['dark-check'],
-  globals: { surface: 'admin', theme: 'dark' },
-  render: FullPage.input.render,
+  globals: { theme: 'dark' },
 });

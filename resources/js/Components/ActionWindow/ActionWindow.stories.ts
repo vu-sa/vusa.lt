@@ -117,16 +117,9 @@ export const Open = meta.story({
   play: openOverlay,
 });
 
-export const OpenPhone = meta.story({
-  ...phoneStory,
-  decorators: Open.input.decorators,
-  render: Open.input.render,
-  play: Open.input.play,
-});
+export const OpenPhone = Open.extend({ ...phoneStory });
 
-export const ReviewDarkCheck = meta.story({
-  decorators: [inWindow(5)],
+export const ReviewDarkCheck = Review.extend({
   tags: ['dark-check'],
-  globals: { surface: 'admin', theme: 'dark' },
-  render: Review.input.render,
+  globals: { theme: 'dark' },
 });

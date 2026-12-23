@@ -1,5 +1,5 @@
 import preview from '#storybook/preview';
-import { content, tags, tenants, timestamps } from '@/mocks/formFixtures';
+import { content, formImage, tags, tenants, text, timestamps } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
 import { phoneStory } from '@/mocks/phoneStory';
 
@@ -18,19 +18,18 @@ const meta = preview.meta({
       permalink: 'socialiniu-stipendiju-prasymai',
       short: 'Prašymus galima teikti iki rugsėjo 30 d.',
       lang: 'lt',
-      content,
-      image: '/images/icons/logos/vusa.lin.hor.svg',
-      image_author: 'VU SA',
-      draft: 0,
+      content: { parts: content.parts.map(part => ({ ...part, key: 'part-' + part.id })) },
+      image_media: formImage,
+      draft: false,
       publish_time: '2026-09-01T10:00:00Z',
       show_breadcrumbs: true,
       highlights: ['Prašymai iki rugsėjo 30 d.', 'Atsakymas per 10 darbo dienų'],
-      tags: [tags[0]],
+      tags: [tags[0]!.id],
       tenant_id: 1,
-      tenant: tenants[0],
+      tenant: { id: 1, alias: 'vusa', shortname: 'VU SA' },
       ...timestamps,
     } as never,
-    availableTags: tags as never,
+    availableTags: tags.map(tag => ({ ...tag, name: text(tag.name) })) as never,
     submitUrl: '/mano/news/1',
     submitMethod: 'patch',
     enableDelete: true,
@@ -42,7 +41,7 @@ export default meta;
 export const Create = meta.story({
   args: {
     news: undefined,
-    assignableTenants: tenants as never,
+    assignableTenants: tenants.map(({ id, shortname, type }) => ({ id, shortname, type })) as never,
     rememberKey: 'CreateNews',
     submitUrl: '/mano/news',
     submitMethod: 'post',

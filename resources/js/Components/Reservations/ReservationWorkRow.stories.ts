@@ -58,8 +58,7 @@ export const AllVariants = meta.story({
   }),
 });
 
-export const AllVariantsDarkCheck = meta.story({
+export const AllVariantsDarkCheck = AllVariants.extend({
   tags: ['dark-check'],
-  globals: { surface: 'admin', theme: 'dark' },
-  render: AllVariants.input.render,
+  globals: { theme: 'dark' },
 });

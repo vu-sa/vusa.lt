@@ -1,4 +1,5 @@
 import { fn } from 'storybook/test';
+import { computed, shallowRef } from 'vue';
 
 import { createInertiaMock } from './createInertiaMock';
 import { defaultMockPage } from './defaultPageProps';
@@ -27,29 +28,47 @@ export const usePage = fn((): { props: Record<string, unknown>; url?: string; co
 
 type FormData = Record<string, unknown>;
 
+const isPlainRecord = (value: unknown): value is FormData =>
+  value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+
 const copy = <T>(value: T): T => {
   if (Array.isArray(value)) {
     return value.map(copy) as T;
   }
-  return value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype
+  return isPlainRecord(value)
     ? Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, copy(entry)])) as T
     : value;
 };
 
-/** Sheets fill themselves with `defaults(record)` + `reset()` when they open, so here both really work. */
+function sameFormValue(left: unknown, right: unknown): boolean {
+  if (Object.is(left, right)) {
+    return true;
+  }
+  if (left instanceof Date && right instanceof Date) {
+    return Object.is(left.getTime(), right.getTime());
+  }
+  if (Array.isArray(left) && Array.isArray(right)) {
+    return left.length === right.length && Array.from(left).every((entry, index) => sameFormValue(entry, right[index]));
+  }
+  return isPlainRecord(left) && isPlainRecord(right)
+    && Object.keys(left).length === Object.keys(right).length
+    && Object.entries(left).every(([key, entry]) => Object.hasOwn(right, key) && sameFormValue(entry, right[key]));
+}
+
 export const useForm = fn((keyOrData: string | FormData = {}, rememberedData?: FormData) => {
   const data = typeof keyOrData === 'string' ? rememberedData ?? {} : keyOrData;
-  const form = mock.useForm(keyOrData, rememberedData) as unknown as FormData;
-  let defaults = copy(data);
-  const current = () => Object.fromEntries(Object.keys(defaults).map(key => [key, copy(form[key])]));
+  const form = mock.useForm(copy(data)) as unknown as FormData;
+  const defaults = shallowRef(copy(data));
+  const current = () => Object.fromEntries(Object.keys(defaults.value).map(key => [key, copy(form[key])]));
 
   return Object.assign(form, {
     data: current,
+    isDirty: computed(() => !sameFormValue(current(), defaults.value)),
     defaults: fn((values?: string | FormData, value?: unknown) => {
-      defaults = { ...defaults, ...(typeof values === 'string' ? { [values]: value } : copy(values ?? current())) };
+      defaults.value = { ...defaults.value, ...(typeof values === 'string' ? { [values]: copy(value) } : copy(values ?? current())) };
     }),
     reset: fn((...keys: string[]) => {
-      const next = copy(defaults);
+      const next = copy(defaults.value);
       Object.assign(form, keys.length ? Object.fromEntries(keys.map(key => [key, next[key]])) : next);
     }),
     validator: () => ({ validate: fn() }),
