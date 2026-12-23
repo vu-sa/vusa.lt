@@ -426,6 +426,8 @@ class Calendar extends Model implements ImageMediaOwner
             'description' => strip_tags((string) ($this->getTranslation('description', app()->getLocale()) ?: $this->getTranslation('description', 'lt') ?: $this->getTranslation('description', 'en'))),
             'date' => $this->date->timestamp,
             'end_date' => $this->end_date ? $this->end_date->timestamp : null,
+            // Always set, so "past" can leave out ongoing events; Typesense cannot filter on a missing end.
+            'ends_at' => ($this->end_date ?? $this->date)->timestamp,
             'year' => (int) $this->date->format('Y'),
             'lang' => $this->lang ?? app()->getLocale(),
             'tenant_id' => $this->tenant_id,

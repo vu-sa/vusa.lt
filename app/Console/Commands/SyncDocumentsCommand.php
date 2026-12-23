@@ -46,13 +46,7 @@ class SyncDocumentsCommand extends Command
         $this->info('Dispatching stale documents sync job...');
 
         if ($this->option('dry-run')) {
-            $staleCount = $this->linkable()
-                ->where(function ($query): void {
-                    $query->whereNull('checked_at')
-                        ->orWhere('checked_at', '<', now()->subDay());
-                })
-                ->where('sync_status', '!=', Document::SYNC_STATUS_SYNCING)
-                ->count();
+            $staleCount = (new SyncStaleDocumentsJob)->documentsToRefresh()->count();
 
             $this->info("Would sync {$staleCount} stale documents");
 

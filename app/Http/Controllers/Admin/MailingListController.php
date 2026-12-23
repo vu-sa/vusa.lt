@@ -21,6 +21,7 @@ use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionType;
 use App\Models\MailingList;
+use App\Models\MailingListExclusion;
 use App\Models\MailingListMessage;
 use App\Models\MailingListSource;
 use App\Models\Role;
@@ -149,7 +150,7 @@ class MailingListController extends AdminController
         $user = $request->user();
         $canView = $user->can('view', $mailingList);
         $canUpdate = $user->can('update', $mailingList);
-        $mailingList->load($canView ? ['tenant:id,shortname', 'sources', 'exclusions'] : ['tenant:id,shortname']);
+        $mailingList->load($canView ? ['tenant:id,shortname', 'sources', 'exclusions.user:id,name'] : ['tenant:id,shortname']);
 
         return Inertia::render('Admin/MailingLists/ShowMailingList', [
             'mailingList' => [
@@ -161,7 +162,10 @@ class MailingListController extends AdminController
                 'archive_total' => $mailingList->archive_backfill_total,
             ],
             'sources' => $canView ? $this->presentSources($mailingList->sources) : [],
-            'exclusions' => $canView ? $mailingList->exclusions->map->only(['id', 'email', 'note'])->values() : [],
+            'exclusions' => $canView ? $mailingList->exclusions->map(fn (MailingListExclusion $exclusion): array => [
+                ...$exclusion->only(['id', 'email', 'note']),
+                'person_name' => $exclusion->user?->name,
+            ])->values() : [],
             'roster' => Inertia::defer(fn (): Collection => $canView
                 ? $mailingList->members()->get()->map->only(['email', 'display_name', 'reasons'])->values()
                 : collect(), 'roster'),

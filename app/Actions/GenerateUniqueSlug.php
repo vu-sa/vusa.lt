@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Models\Institution;
 use App\Models\News;
 use App\Models\Page;
 use App\Services\PublicUrlService;
@@ -63,7 +64,7 @@ class GenerateUniqueSlug
      */
     private static function isTaken(string $modelClass, string $slug, int $tenantId, ?int $excludeId): bool
     {
-        if ($modelClass === Page::class && LocalizedRouteSlugs::isReservedPagePermalink($slug)) {
+        if ($modelClass === Page::class && self::isReservedForPages($slug)) {
             return true;
         }
 
@@ -74,6 +75,13 @@ class GenerateUniqueSlug
             ->exists();
 
         return $liveCollision || self::isRetiredByAnother($modelClass, $slug, $tenantId, $excludeId);
+    }
+
+    /** Whether a system route or an old PKP alias redirect would answer instead of the page. */
+    public static function isReservedForPages(string $permalink): bool
+    {
+        return LocalizedRouteSlugs::isReservedPagePermalink($permalink)
+            || Institution::query()->pkpAlias($permalink)->exists();
     }
 
     /**

@@ -240,6 +240,18 @@ test('central coordinators can use another tenant source without a stored tenant
     expect($this->list->sources()->sole()->filters['authorized_tenant_ids'])->toBeNull();
 });
 
+test('excluding an address remembers the person behind it', function (): void {
+    $person = makeUser($this->tenant);
+
+    asUser($this->editor)->post(route('mailingLists.exclusions.store', $this->list), ['email' => strtoupper($person->email)])
+        ->assertSessionHasNoErrors();
+
+    expect($this->list->exclusions()->sole()->user_id)->toBe($person->id);
+
+    asUserWithInertia($this->editor)->get(route('mailingLists.show', $this->list))
+        ->assertInertia(fn (Assert $page) => $page->where('exclusions.0.person_name', $person->name));
+});
+
 test('an exclusion cannot be removed through another list', function (): void {
     $foreign = $this->otherList->exclusions()->create(['email' => 'foreign@vusa.lt']);
     asUser($this->editor)->delete(route('mailingLists.exclusions.destroy', [$this->list, $foreign->id]))->assertNotFound();

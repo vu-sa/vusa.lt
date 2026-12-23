@@ -331,9 +331,10 @@ describe('Document Sync Command', function (): void {
             'checked_at' => now()->subHours(12), // Fresh
         ]);
 
+        $selected = (new SyncStaleDocumentsJob)->documentsToRefresh()->count();
+
         $this->artisan('sharepoint:sync-documents --dry-run')
-            ->expectsOutputToContain('Would sync')
-            ->expectsOutputToContain('documents')
+            ->expectsOutputToContain("Would sync {$selected} stale documents")
             ->assertExitCode(0);
 
         Queue::assertNothingPushed();

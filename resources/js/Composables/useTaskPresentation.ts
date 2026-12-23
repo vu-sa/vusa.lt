@@ -1,10 +1,9 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { ShieldCheck, Package, PackageCheck, ClipboardCheck, Clock, FilePlus2, FileCheck, type LucideIcon } from '@lucide/vue';
-import { differenceInDays, parseISO } from 'date-fns';
 
 import type { TaskStatus } from '@/Constants/statuses';
 import { TaskActionType, type TaskProgress } from '@/Types/TaskTypes';
-import { DEFAULT_LOCALE, formatNearDate } from '@/Utils/dateTime';
+import { addDaysIso, DEFAULT_LOCALE, formatDate, formatNearDate, todayIso } from '@/Utils/dateTime';
 import { FAMILY, type EntityCategory } from '@/Constants/entityTypes';
 
 /**
@@ -193,9 +192,10 @@ export function getDueDateUrgencyClasses(task: Pick<TaskDisplayData, 'due_date' 
     return '';
   }
 
-  const daysUntil = differenceInDays(parseISO(task.due_date), new Date());
+  const today = todayIso();
+  const dueDay = formatDate(task.due_date, { format: 'iso' });
 
-  return daysUntil >= 0 && daysUntil <= 3
+  return dueDay >= today && dueDay <= addDaysIso(today, 3)
     ? 'bg-status-attention-surface text-status-attention'
     : '';
 }

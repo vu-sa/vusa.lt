@@ -42,6 +42,7 @@ export interface MailingListSourceItem {
 export interface MailingListExclusionItem {
   id: string;
   email: string;
+  person_name: string | null;
   note: string | null;
 }
 
