@@ -106,7 +106,7 @@
                 @click.capture="previewItemOnFirstTap($event, item)"
                 @click="close"
               >
-                <component :is="menuItemIcon(item)" :class="['size-4 shrink-0', isActive(item) || item.key === previewedItem?.key ? 'text-brand' : 'text-muted-foreground']" aria-hidden="true" />
+                <component :is="menuItemIcon(item)" class="size-4 shrink-0" :style="{ color: menuItemColor(item) }" aria-hidden="true" />
                 <span class="min-w-0 flex-1 truncate">{{ $t(item.label) }}</span>
                 <ChevronRight
                   v-if="item.pages.length > 1"
@@ -121,11 +121,12 @@
                     prefetch
                     :cache-for="SHELL_PREFETCH_CACHE_FOR"
                     v-bind="ariaCurrent(isCurrentPage(section))"
-                    :class="[PAGE_CLASS, 'border-transparent pl-10.5', isCurrentPage(section) ? 'text-brand' : 'text-muted-foreground']"
+                    :class="[PAGE_CLASS, 'border-transparent pl-8 font-medium', isCurrentPage(section) ? 'text-brand' : 'text-foreground']"
                     data-slot="workspace-inner-page"
                     @keydown="onInnerPagesKeydown"
                     @click="close"
                   >
+                    <component :is="sectionIcon(section)" class="size-4 shrink-0" :style="{ color: sectionColor(section) }" aria-hidden="true" />
                     <span class="min-w-0 truncate">{{ $t(section.label) }}</span>
                   </Link>
                 </li>
@@ -151,11 +152,12 @@
                 prefetch
                 :cache-for="SHELL_PREFETCH_CACHE_FOR"
                 v-bind="ariaCurrent(isCurrentPage(section))"
-                :class="[PAGE_CLASS, 'pl-3.5', isCurrentPage(section) ? 'border-brand-fill text-brand' : 'border-transparent text-foreground']"
+                :class="[PAGE_CLASS, 'pl-3.5 font-medium', isCurrentPage(section) ? 'border-brand-fill text-brand' : 'border-transparent text-foreground']"
                 data-slot="workspace-inner-page"
                 @keydown="onInnerPagesKeydown"
                 @click="close"
               >
+                <component :is="sectionIcon(section)" class="size-4 shrink-0" :style="{ color: sectionColor(section) }" aria-hidden="true" />
                 <span class="min-w-0 truncate">{{ $t(section.label) }}</span>
               </Link>
             </li>
@@ -188,7 +190,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
-import { menuItemIcon } from '@/Constants/adminSections';
+import { menuItemColor, menuItemIcon, sectionColor, sectionIcon } from '@/Constants/adminSections';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import {
   holdsSection,

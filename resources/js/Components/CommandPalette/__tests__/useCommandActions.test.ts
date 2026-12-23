@@ -8,6 +8,7 @@ import { createMockPage } from '@/tests/helpers/createMockPage';
 import { useCommandActions } from '@/Components/CommandPalette/useCommandActions';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { useStartFm } from '@/Composables/useStartFm';
+import { FAMILY } from '@/Constants/entityTypes';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Composables/useActionWindow', () => ({ useActionWindow: vi.fn() }));
@@ -70,6 +71,15 @@ describe('useCommandActions', () => {
     expect(resolve().actions.value.map(action => action.id))
       .toEqual(expect.arrayContaining(['nav-organizacija-nariai', 'create-new_duty', 'nav-profile']));
     expect(resolve().filterActions('naujas')).toEqual([expect.objectContaining({ id: 'create-new_duty', icon: Plus })]);
+  });
+
+  it('gives a page its colour family, and leaves overviews without one', () => {
+    const organization = workspace('organizacija', [section('apzvalga', 'dashboard.organizacija'), section('nariai', 'users.index', 'user')]);
+    vi.mocked(usePage).mockReturnValue(createMockPage({ adminNavigation: { workspaces: [organization], commandActions: [] } }));
+
+    const family = (id: string) => resolve().actions.value.find(action => action.id === id)?.family;
+    expect(family('nav-organizacija-nariai')).toBe(FAMILY.people);
+    expect(family('nav-organizacija-apzvalga')).toBeUndefined();
   });
 
   it('keeps only global exclusions when the catalog is empty', () => {

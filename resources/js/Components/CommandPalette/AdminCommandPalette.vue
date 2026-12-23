@@ -18,7 +18,7 @@
         <PaletteRow
           v-for="item in pinnedItems" :key="`pinned-${item.id}`"
           :value="`pinned-${item.id}`"
-          :icon="resolvePageIcon(item.routeName, item.href)"
+          v-bind="pageMark(item)"
           :title="item.title"
           @select="handleRecentSelect(item)"
         >
@@ -44,7 +44,7 @@
         <PaletteRow
           v-for="item in topRecentItems" :key="`recent-${item.type}-${item.id}`"
           :value="`recent-${item.type}-${item.id}`"
-          :icon="resolvePageIcon(item.routeName, item.href)"
+          v-bind="pageMark(item)"
           :entity-type="recentEntityType(item.type)"
           :title="item.title"
           :subtitle="getRecentTypeBadge(item.type)"
@@ -194,7 +194,7 @@ const { isPinned, togglePin, pinnedPages } = useUIPreferences();
 const { multiSearch, initialize: initializeSearch, isRateLimited, getDirectInstitutionIds } = useAdminSearch();
 
 // Command actions
-const { filterActions, activeWorkspace } = useCommandActions();
+const { actions, filterActions, activeWorkspace } = useCommandActions();
 
 // Local state
 interface PersonalRecord {
@@ -214,6 +214,19 @@ const searchInputRef = ref<HTMLInputElement | null>(null);
 const pinnedItems = computed<RecentItem[]>(() => pinnedPages.value);
 const linkPath = (href?: string) => href ? new URL(href, 'https://local.invalid').pathname : undefined;
 const pinnedPaths = computed(() => new Set(pinnedItems.value.map(item => linkPath(item.href))));
+
+/** A menu page keeps its menu icon and colour; a page under it (a form, a record) takes the colour only. */
+const pageMark = (item: RecentItem) => {
+  const path = linkPath(item.href) ?? '';
+  const owner = actions.value
+    .filter(action => action.page && (path === linkPath(action.page.href) || path.startsWith(`${linkPath(action.page.href)}/`)))
+    .sort((a, b) => b.page!.href.length - a.page!.href.length)[0];
+
+  return {
+    icon: owner && path === linkPath(owner.page?.href) ? owner.icon : resolvePageIcon(item.routeName, item.href),
+    family: owner?.family,
+  };
+};
 
 const personalRecords = ref<PersonalRecord[]>([]);
 const personalOrder = { assigned: 0, followed: 1, duty: 2 };

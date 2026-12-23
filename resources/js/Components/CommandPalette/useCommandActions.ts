@@ -3,8 +3,8 @@ import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Bell, Play, Plus, Radio, Settings, ShieldCheck } from '@lucide/vue';
 
-import { getEntityTypeDefinition } from '@/Constants/entityTypes';
-import { workspaceIcon } from '@/Constants/adminWorkspaces';
+import { getEntityTypeDefinition, type EntityCategory } from '@/Constants/entityTypes';
+import { sectionFamily, sectionIcon } from '@/Constants/adminSections';
 import { useActionWindow, type OpenOptions } from '@/Composables/useActionWindow';
 import { sectionHref, useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useStartFm } from '@/Composables/useStartFm';
@@ -30,6 +30,7 @@ export interface CommandAction {
   label: string;
   keywords: string[];
   icon: Component;
+  family?: EntityCategory;
   category: ActionCategory;
   action: () => void;
   shortcut?: string;
@@ -75,7 +76,8 @@ export function useCommandActions() {
         id: `nav-${workspace.key}-${section.key}`,
         label,
         keywords: [section.key, section.routeName],
-        icon: (section.entityType && getEntityTypeDefinition(section.entityType)?.icon) || workspaceIcon(workspace.key),
+        icon: sectionIcon(section),
+        family: sectionFamily(section),
         category: 'navigation',
         action: () => router.visit(href),
         workspaceKey: workspace.key,
@@ -92,6 +94,7 @@ export function useCommandActions() {
         action.target.kind === 'route' ? action.target.routeName : action.target.screen,
       ],
       icon: action.createsRecord ? Plus : (action.entityType && getEntityTypeDefinition(action.entityType)?.icon) || Play,
+      family: getEntityTypeDefinition(action.entityType ?? '')?.category,
       category: action.createsRecord ? 'create' : 'action',
       action: () => {
         if (action.target.kind === 'route') {
