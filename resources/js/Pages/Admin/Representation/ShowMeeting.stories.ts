@@ -302,3 +302,6 @@ export const ReaderIncomplete = meta.story({ args: { access: 'reader' } });
 export const LongTitle = meta.story({ args: { longTitle: true } });
 
 export const LongTitlePhone = meta.story({ args: { longTitle: true }, globals: PHONE });
+
+/** Pinned, so the accessibility check also reads a record over the winter sky. */
+export const WinterBackground = meta.story({ globals: { background: 'snow' } });

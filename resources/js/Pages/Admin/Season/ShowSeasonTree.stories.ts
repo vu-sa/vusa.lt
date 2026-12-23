@@ -103,7 +103,8 @@ const meta = preview.meta({
   title: 'Admin/Seasons/Tree page',
   component: ShowSeasonTree,
   tags: ['seasonal', '!autodocs'],
-  globals: { surface: 'admin' },
+  // Draws its own sky.
+  globals: { surface: 'admin', background: 'plain' },
   parameters: { layout: 'fullscreen' },
   args: baseArgs,
 });

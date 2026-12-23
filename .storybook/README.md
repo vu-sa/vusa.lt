@@ -19,7 +19,7 @@ Overview of Storybook 11 setup, architecture, and workflows in `vusa.lt`.
 |---|---|
 | `.storybook/main.ts` | `defineMain` config: story globs, addons (`a11y`, `docs`, `vitest`), `staticDirs`, custom tag filters (`seasonal`, `dark-check`), and Vite aliases (`@`, `#storybook/preview`, `@inertiajs/vue3`, `laravel-vue-i18n`). |
 | `.storybook/preview.ts` | `definePreview` config: global Vue properties (`$t`, `$tChoice`, `route`, live `$page` getter), Surface/Theme decorator, `initialGlobals`, global `autodocs`, `docs.toc`/`codePanel`, project viewports (`390`/`820`/`1180`/`1440`), and `storySort` (`Shared` → `Public` → `Admin`). |
-| `.storybook/manager.ts` | Sidebar configuration (`showRoots: true`) and the Surface select, shown on `Shared/` stories only. |
+| `.storybook/manager.ts` | Sidebar configuration (`showRoots: true`) and two toolbar selects: Surface on `Shared/` stories, Background (plain or winter sky) on `Admin/` ones. |
 | `.storybook/vitest.setup.ts` | Fallback-only browser shims for Vitest browser mode (does not override real Chromium `matchMedia`). |
 | `.storybook/storybook.css` | Surface wrapper transparency and inline-dialog styles for `.storybook-modal-container`. |
 | `vitest.config.ts` | `storybook` Vitest project running Playwright Chromium with matching `#storybook/preview`, `@inertiajs/vue3`, and `laravel-vue-i18n` aliases. |

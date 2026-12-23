@@ -39,7 +39,8 @@ const meta = preview.type<{ args: SkyArgs }>().meta({
   title: 'Admin/Seasons/Winter sky',
   component: WinterSky,
   tags: ['seasonal'],
-  globals: { surface: 'admin' },
+  // Draws its own sky.
+  globals: { surface: 'admin', background: 'plain' },
   parameters: { layout: 'fullscreen', controls: { include: ['weatherOn', 'snowfall', 'cloudCover', 'wind'] } },
   args: { weatherOn: true, snowfall: 2, cloudCover: 60, wind: 4 },
   argTypes: {

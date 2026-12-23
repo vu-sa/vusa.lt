@@ -3,6 +3,7 @@ import addonDocs from '@storybook/addon-docs';
 import addonVitest from '@storybook/addon-vitest';
 import { definePreview, setup, type Decorator } from '@storybook/vue3-vite';
 import type { addons } from 'storybook/preview-api';
+import { ref } from 'vue';
 
 import '../resources/css/app.css';
 import './storybook.css';
@@ -10,6 +11,7 @@ import './storybook.css';
 import { trans, transChoice } from '../resources/js/mocks/i18n';
 import { usePage } from '../resources/js/mocks/inertia.storybook';
 import { route } from '../resources/js/mocks/route';
+import { WinterBackdrop } from '../resources/js/mocks/WinterBackdrop';
 
 setup((app) => {
   app.config.globalProperties.$t = trans;
@@ -27,7 +29,7 @@ setup((app) => {
   }
 });
 
-interface ToolbarGlobals { surface?: string; theme?: string }
+interface ToolbarGlobals { surface?: string; theme?: string; background?: string }
 
 interface PreviewWindow extends Window {
   __STORYBOOK_ADDONS_CHANNEL__?: ReturnType<typeof addons.getChannel>;
@@ -67,11 +69,16 @@ function fitDesktopFrame(frame: HTMLIFrameElement) {
   }).observe(box);
 }
 
+/** The winter background behind an admin story: `winter` or `snow`. */
+const winter = ref<string>();
+
 /**
  * Mirrors production: `data-surface="public"|"admin"` and `.dark` on `<html>`, plus syncing
  * VueUse's `vueuse-color-scheme` key so components calling `useDark()` stay in step.
  */
-function applyToolbar({ surface, theme }: ToolbarGlobals) {
+function applyToolbar({ surface, theme, background }: ToolbarGlobals) {
+  winter.value = surface === 'admin' && background !== 'plain' ? background : undefined;
+
   const root = document.documentElement;
 
   if (surface === 'public' || surface === 'admin') {
@@ -108,7 +115,8 @@ if (docsPage) {
 
 const withSurfaceAndTheme: Decorator = (story, context) => {
   if (typeof document !== 'undefined') {
-    pinnedGlobals = context.storyGlobals;
+    // Only `Admin/` stories offer the background, so it must not follow the user to other ones.
+    pinnedGlobals = { ...(context.title.startsWith('Admin/') ? {} : { background: 'plain' }), ...context.storyGlobals };
     applyToolbar({ ...context.globals, ...docsPageGlobals(), ...pinnedGlobals });
   }
 
@@ -127,8 +135,14 @@ const withSurfaceAndTheme: Decorator = (story, context) => {
   const frameClass = context.viewMode === 'docs' ? 'p-6' : 'min-h-screen';
 
   return {
-    components: { story },
-    template: `<div data-sb-surface class="bg-background text-foreground ${frameClass}"><story /></div>`,
+    components: { story, WinterBackdrop },
+    setup: () => ({ winter, contained: context.viewMode === 'docs' }),
+    template: `
+      <div data-sb-surface :data-sb-winter="winter" class="bg-background text-foreground ${frameClass}" :class="winter && 'relative isolate'">
+        <WinterBackdrop v-if="winter" :snowing="winter === 'snow'" :contained />
+        <story />
+      </div>
+    `,
   };
 };
 
@@ -137,10 +151,11 @@ export default definePreview({
 
   tags: ['autodocs'],
 
-  // `surface` has no toolbar entry here: `manager.ts` offers it on `Shared/` stories only.
+  // `manager.ts` offers `surface` on `Shared/` stories and `background` on `Admin/` ones.
   initialGlobals: {
     surface: 'public',
     theme: 'light',
+    background: 'plain',
   },
 
   globalTypes: {

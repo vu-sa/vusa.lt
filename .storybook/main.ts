@@ -29,6 +29,8 @@ export default defineMain({
     name: '@storybook/vue3-vite',
     options: {},
   },
+  // Every story paints its own ground, so Storybook's background button would do nothing.
+  features: { backgrounds: false },
   core: {
     disableTelemetry: true,
   },
