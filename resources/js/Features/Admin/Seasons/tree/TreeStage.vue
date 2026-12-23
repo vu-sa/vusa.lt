@@ -364,11 +364,16 @@ let heartKey = 0;
 const knownHearts = new Map(props.ornaments.map(ornament => [ornament.id, ornament.hearts]));
 
 watch(() => props.ornaments.map(ornament => [ornament.id, ornament.hearts] as const), (counts) => {
+  let byId: Map<string, TreeOrnamentData> | null = null;
   for (const [id, hearts] of counts) {
     const before = knownHearts.get(id);
     knownHearts.set(id, hearts);
-    const ornament = props.ornaments.find(candidate => candidate.id === id);
-    if (before === undefined || hearts <= before || !ornament) {
+    if (before === undefined || hearts <= before) {
+      continue;
+    }
+    byId ??= new Map(props.ornaments.map(ornament => [ornament.id, ornament]));
+    const ornament = byId.get(id);
+    if (!ornament) {
       continue;
     }
     const seen = projectOrnament(ornament);

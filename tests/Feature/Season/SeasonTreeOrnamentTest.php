@@ -12,6 +12,7 @@ use App\Services\TreeOrnamentPresenter;
 use App\Settings\SeasonSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -132,8 +133,59 @@ test('hanging an ornament returns the shared payload and broadcasts it to other 
 
     $this->assertDatabaseHas('tree_ornaments', ['id' => $response->json('data.id'), 'year' => 2026, 'user_id' => $user->id]);
     Event::assertDispatched(SeasonTreeBroadcast::class, fn (SeasonTreeBroadcast $event): bool => $event->broadcastAs() === 'ornament.saved' && $event->year === 2026
-        && $event->socket === '123.456' && $event->broadcastWith() === $response->json('data')
+        && $event->socket === '123.456'
+        && ! array_key_exists('mine', $event->broadcastWith())
+        && $event->broadcastWith() === Arr::except($response->json('data'), 'mine')
         && $event->broadcastOn()[0]->name === 'presence-season-tree.2026');
+});
+
+test('saving an ornament returns the same mine payload as the page at adjust and cooldown boundaries without broadcasting it', function (): void {
+    $user = makeUser(Tenant::query()->first());
+    $saveUrl = route('api.v1.admin.seasonTree.ornament.save', 2026);
+    $pageMine = fn (): array => asUser($user)->get(route('seasonTree.show'))->assertOk()->inertiaProps('mine');
+    Event::fake([SeasonTreeBroadcast::class]);
+
+    $first = asUser($user)->putJson($saveUrl, treeOrnamentInput())->assertOk();
+    expect($first->json('data.mine'))->toBe($pageMine())
+        ->and($first->json('data.mine.adjustUntil'))->toBe('2026-12-10T12:05:00+02:00')
+        ->and($first->json('data.mine.rehangAt'))->toBe('2026-12-11T12:00:00+02:00');
+    Event::assertDispatched(SeasonTreeBroadcast::class, fn (SeasonTreeBroadcast $event): bool => ! array_key_exists('mine', $event->broadcastWith()));
+
+    // Inside the adjust window: adjustUntil and rehangAt remain anchored to hung_at.
+    $this->travel(4)->minutes();
+    $adjusted = asUser($user)->putJson($saveUrl, treeOrnamentInput(['x' => 0.51]))->assertOk();
+    expect($adjusted->json('data.mine'))->toBe($pageMine())
+        ->and($adjusted->json('data.mine.adjustUntil'))->toBe('2026-12-10T12:05:00+02:00')
+        ->and($adjusted->json('data.mine.rehangAt'))->toBe('2026-12-11T12:00:00+02:00');
+
+    // Exact adjust boundary (unchanged PUT): adjustUntil drops to null, rehangAt stays.
+    $this->travel(1)->minutes();
+    $atAdjustBoundary = asUser($user)->putJson($saveUrl, treeOrnamentInput(['x' => 0.51]))->assertOk();
+    expect($atAdjustBoundary->json('data.mine'))->toBe($pageMine())
+        ->and($atAdjustBoundary->json('data.mine.adjustUntil'))->toBeNull()
+        ->and($atAdjustBoundary->json('data.mine.rehangAt'))->toBe('2026-12-11T12:00:00+02:00');
+
+    // Exact cooldown boundary (unchanged PUT): both windows drop to null.
+    $this->travelTo(CarbonImmutable::parse('2026-12-11 12:00:00', 'Europe/Vilnius'));
+    $atCooldownBoundary = asUser($user)->putJson($saveUrl, treeOrnamentInput(['x' => 0.51]))->assertOk();
+    expect($atCooldownBoundary->json('data.mine'))->toBe($pageMine())
+        ->and($atCooldownBoundary->json('data.mine.adjustUntil'))->toBeNull()
+        ->and($atCooldownBoundary->json('data.mine.rehangAt'))->toBeNull();
+
+    // Rehanging at the cooldown boundary starts fresh windows and still excludes mine from broadcasts.
+    $rehung = asUser($user)->putJson($saveUrl, treeOrnamentInput(['x' => 0.52]))->assertOk();
+    expect($rehung->json('data.mine'))->toBe($pageMine())
+        ->and($rehung->json('data.mine.adjustUntil'))->toBe('2026-12-11T12:05:00+02:00')
+        ->and($rehung->json('data.mine.rehangAt'))->toBe('2026-12-12T12:00:00+02:00');
+    Event::assertDispatched(SeasonTreeBroadcast::class, fn (SeasonTreeBroadcast $event): bool => $event->broadcastWith()['x'] === 0.52
+        && ! array_key_exists('mine', $event->broadcastWith()));
+
+    // Greeting and moderation responses keep their existing payload without mine.
+    $ornament = TreeOrnament::query()->where('user_id', $user->id)->firstOrFail();
+    asUser($user)->patchJson(route('api.v1.admin.seasonTree.ornament.greeting', 2026), ['greeting' => 'Labas'])
+        ->assertOk()->assertJsonMissingPath('data.mine');
+    asUser(makeAdminUser())->postJson(route('api.v1.admin.seasonTree.ornaments.hideGreeting', $ornament))
+        ->assertOk()->assertJsonMissingPath('data.mine');
 });
 
 test('adjustment before five minutes moves the same ornament without resetting hung_at', function (): void {

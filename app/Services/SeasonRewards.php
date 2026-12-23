@@ -82,6 +82,12 @@ class SeasonRewards
     /** @return list<string> tiers held, after recording any reached now */
     public function tiers(User $user, int $year): array
     {
+        $stored = SeasonUnlock::query()->where('year', $year)->where('user_id', $user->id)->pluck('tier')->all();
+
+        if (in_array(SeasonUnlock::PERSONAL, $stored, true) && in_array(SeasonUnlock::PADALINYS, $stored, true)) {
+            return [SeasonUnlock::PERSONAL, SeasonUnlock::PADALINYS];
+        }
+
         $progress = $this->progress($user, $year, record: true);
 
         return array_keys(array_filter([
