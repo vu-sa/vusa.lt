@@ -121,6 +121,15 @@ describe('due dates', () => {
     expect(getDueDateUrgencyClasses({ due_date: inTenDays, is_overdue: false })).toBe('');
     expect(getDueDateUrgencyClasses({ due_date: inTwoDays, is_overdue: true })).toBe('');
   });
+
+  it('counts the days in Vilnius', () => {
+    // 01:30 on 16 April in Vilnius, still 15 April in UTC.
+    vi.setSystemTime(new Date('2026-04-15T22:30:00.000Z'));
+
+    expect(getDueDateUrgencyClasses({ due_date: '2026-04-19T20:00:00.000Z', is_overdue: false })).toContain('status-attention');
+    expect(getDueDateUrgencyClasses({ due_date: '2026-04-19T21:30:00.000Z', is_overdue: false })).toBe('');
+    expect(getDueDateUrgencyClasses({ due_date: '2026-04-15T12:00:00.000Z', is_overdue: false })).toBe('');
+  });
 });
 
 describe('check-in date suggestion', () => {
