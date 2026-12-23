@@ -68,7 +68,7 @@
               ]"
               @click="switcherOpen = false"
             >
-              <component :is="menuItemIcon(item)" class="size-4 shrink-0" :style="{ color: menuItemColor(item) }" aria-hidden="true" />
+              <component :is="menuItemIcon(item)" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span class="flex-1">{{ $t(item.label) }}</span>
             </Link>
             <Link
@@ -112,7 +112,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { holdsSection, innerPages, menuItemHref, menuItems, sectionHref, SHELL_PREFETCH_CACHE_FOR, type AdminSection, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 import { useCommandPalette } from '@/Composables/useCommandPalette';
 import { useRecordTrail } from '@/Composables/useRecordTrail';
-import { menuItemColor, menuItemIcon } from '@/Constants/adminSections';
+import { menuItemIcon } from '@/Constants/adminSections';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
 import { SeasonalAnchor } from '@/Features/Admin/Seasons';

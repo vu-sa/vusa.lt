@@ -280,7 +280,7 @@ užklausas rasi skiltyje **Mano → Užklausos → Pagalbos užklausos**; jų sp
 
 ### Būsenos {#busenos}
 
-Meniu, paieškoje ir prie įrašų ikonos spalva rodo, kam jis priklauso: mėlynai violetinė – posėdžiams,
+Paieškoje ir prie įrašų ikonos spalva rodo, kam jis priklauso: mėlynai violetinė – posėdžiams,
 problemoms ir tikslams, žalia – institucijoms, padaliniams ir studijų programoms, violetinė – žmonėms ir
 pareigybėms, rožinė – svetainės turiniui, gelsva – dokumentams, mėlyna – rezervacijoms, žalsvai mėlyna –
 formoms ir užklausoms, oranžinė – užduotims ir mokymuisi. Apžvalgos ir nustatymai lieka pilki.

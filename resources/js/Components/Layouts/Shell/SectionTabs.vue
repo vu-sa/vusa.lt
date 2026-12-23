@@ -49,7 +49,7 @@
             <template v-for="section in item.pages" :key="section.key">
               <DropdownMenuItem as-child :class="[MENU_ROW_CLASS, isCurrentPage(section) && 'text-brand']">
                 <Link :href="sectionHref(section)" prefetch :cache-for="SHELL_PREFETCH_CACHE_FOR" v-bind="ariaCurrent(isCurrentPage(section))">
-                  <component :is="sectionIcon(section)" class="size-4 shrink-0" :style="{ color: sectionColor(section) }" aria-hidden="true" />
+                  <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
                   <span class="flex-1">{{ $t(section.label) }}</span>
                 </Link>
               </DropdownMenuItem>
@@ -108,7 +108,7 @@
                 :cache-for="SHELL_PREFETCH_CACHE_FOR"
                 v-bind="ariaCurrent(isCurrentPage(item.pages[0]))"
               >
-                <component :is="menuItemIcon(item)" class="size-4 shrink-0" :style="{ color: menuItemColor(item) }" aria-hidden="true" />
+                <component :is="menuItemIcon(item)" class="size-4 shrink-0" aria-hidden="true" />
                 <span class="flex-1">{{ $t(item.label) }}</span>
               </Link>
             </DropdownMenuItem>
@@ -171,7 +171,7 @@ import {
 } from '@/Composables/useAdminNavigation';
 import { useOverflowingItems } from '@/Composables/useOverflowingItems';
 import { useRecordTrail, type TrailCrumb } from '@/Composables/useRecordTrail';
-import { menuItemColor, menuItemIcon, sectionColor, sectionIcon } from '@/Constants/adminSections';
+import { menuItemIcon, sectionIcon } from '@/Constants/adminSections';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
 import { SeasonalAnchor } from '@/Features/Admin/Seasons';
 

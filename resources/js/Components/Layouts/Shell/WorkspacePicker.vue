@@ -106,7 +106,7 @@
                 @click.capture="previewItemOnFirstTap($event, item)"
                 @click="close"
               >
-                <component :is="menuItemIcon(item)" class="size-4 shrink-0" :style="{ color: menuItemColor(item) }" aria-hidden="true" />
+                <component :is="menuItemIcon(item)" :class="['size-4 shrink-0', isActive(item) || item.key === previewedItem?.key ? 'text-brand' : 'text-muted-foreground']" aria-hidden="true" />
                 <span class="min-w-0 flex-1 truncate">{{ $t(item.label) }}</span>
                 <ChevronRight
                   v-if="item.pages.length > 1"
@@ -126,7 +126,7 @@
                     @keydown="onInnerPagesKeydown"
                     @click="close"
                   >
-                    <component :is="sectionIcon(section)" class="size-4 shrink-0" :style="{ color: sectionColor(section) }" aria-hidden="true" />
+                    <component :is="sectionIcon(section)" :class="['size-4 shrink-0', isCurrentPage(section) ? 'text-brand' : 'text-muted-foreground']" aria-hidden="true" />
                     <span class="min-w-0 truncate">{{ $t(section.label) }}</span>
                   </Link>
                 </li>
@@ -157,7 +157,7 @@
                 @keydown="onInnerPagesKeydown"
                 @click="close"
               >
-                <component :is="sectionIcon(section)" class="size-4 shrink-0" :style="{ color: sectionColor(section) }" aria-hidden="true" />
+                <component :is="sectionIcon(section)" :class="['size-4 shrink-0', isCurrentPage(section) ? 'text-brand' : 'text-muted-foreground']" aria-hidden="true" />
                 <span class="min-w-0 truncate">{{ $t(section.label) }}</span>
               </Link>
             </li>
@@ -190,7 +190,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
-import { menuItemColor, menuItemIcon, sectionColor, sectionIcon } from '@/Constants/adminSections';
+import { menuItemIcon, sectionIcon } from '@/Constants/adminSections';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import {
   holdsSection,

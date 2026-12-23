@@ -4,7 +4,7 @@ import { Bell, BookA, BookOpen, BookOpenCheck, ChartNoAxesCombined, ChartNoAxesC
 
 import type { NavigationTileItem } from '@/Components/Patterns/NavigationTiles.vue';
 import { sectionHref, type AdminMenuItem, type AdminSection } from '@/Composables/useAdminNavigation';
-import { FAMILY, familyColor, getEntityTypeDefinition, type EntityCategory } from '@/Constants/entityTypes';
+import { FAMILY, getEntityTypeDefinition, type EntityCategory } from '@/Constants/entityTypes';
 
 const sectionIcons: Record<string, Component> = {
   apzvalga: LayoutDashboard,
@@ -59,12 +59,6 @@ const sectionFamilies: Record<string, EntityCategory> = {
 export const sectionFamily = (section: AdminSection): EntityCategory | undefined =>
   getEntityTypeDefinition(section.entityType ?? '')?.category ?? sectionFamilies[section.key];
 
-export const sectionColor = (section: AdminSection): string => {
-  const family = sectionFamily(section);
-
-  return family ? familyColor(family) : 'var(--muted-foreground)';
-};
-
 /** Entries whose first page would misrepresent the rest. */
 const menuIcons: Record<string, Component> = {
   uzklausos: Inbox,
@@ -73,8 +67,6 @@ const menuIcons: Record<string, Component> = {
 };
 
 export const menuItemIcon = (item: AdminMenuItem): Component => menuIcons[item.key] ?? sectionIcon(item.pages[0]!);
-
-export const menuItemColor = (item: AdminMenuItem): string => sectionColor(item.pages[0]!);
 
 export const sectionTile = (section: AdminSection): NavigationTileItem => ({
   key: section.key,
