@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Contracts\GuardsForceDelete;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\IndexTrashRequest;
+use App\Http\Requests\Trash\TrashAbilitiesRequest;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Institution;
 use App\Models\Meeting;
@@ -81,6 +82,30 @@ class TrashApiController extends ApiController
             'pages' => $this->respond($this->tenantScoped(Page::onlyTrashed(), $config), $request, $config),
             default => abort(404),
         };
+    }
+
+    /**
+     * What the user may do with each visible row of any trash view; rows they may do nothing with are left out.
+     */
+    // Authorized in TrashAbilitiesRequest: `viewAny` on the collection's model.
+    public function abilities(TrashAbilitiesRequest $request): JsonResponse
+    {
+        $user = $this->requireAuth($request);
+        $data = [];
+
+        foreach ($request->records() as $record) {
+            $abilities = [
+                'restore' => $user->can('restore', $record),
+                'forceDelete' => $user->can('forceDelete', $record)
+                    && ! ($record instanceof GuardsForceDelete && $record->forceDeleteBlockedReason() !== null),
+            ];
+
+            if (in_array(true, $abilities, true)) {
+                $data[(string) $record->getKey()] = $abilities;
+            }
+        }
+
+        return $this->jsonSuccess((object) $data);
     }
 
     /**

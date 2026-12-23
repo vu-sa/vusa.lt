@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from '@inertiajs/vue3';
 
+import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionResults from '@/Components/Collection/CollectionResults.vue';
 import type { CollectionSource } from '@/Composables/useCollectionSource';
 import { commonStubs } from '@/tests/stubs';
@@ -21,6 +22,15 @@ vi.mock('@vueuse/core', async (importOriginal) => {
     useMediaQuery: (query: string) => vueComputed(() => (query === '(min-width: 48rem)' ? media.md : query === '(min-width: 80rem)' && media.xl)),
   };
 });
+
+const trashAbilities = ref<Record<string, { restore: boolean; forceDelete: boolean }>>({});
+
+vi.mock('@/Composables/useBatchedAbilities', () => ({
+  useBatchedAbilities: () => ({
+    can: (id: string, ability: 'restore' | 'forceDelete') => trashAbilities.value[id]?.[ability] === true,
+    invalidate: vi.fn(),
+  }),
+}));
 
 interface Item {
   id: string;
@@ -429,7 +439,7 @@ describe('CollectionPage', () => {
 
   it('offers the trash as a control over the same page and leaves it the same way', async () => {
     const { source } = makeSource();
-    const wrapper = mountPage(source, { trash: { count: 3, active: false } });
+    const wrapper = mountPage(source, { trash: { resource: 'news', count: 3, active: false } });
 
     await wrapper.get('[data-slot="collection-filters-toggle"]').trigger('click');
 
@@ -443,7 +453,7 @@ describe('CollectionPage', () => {
   it('keeps server-scope params, and only those, across the trash toggle', async () => {
     window.history.replaceState({}, '', '/mano/quickLinks?tenant=3&lang=en&search=stip');
     const { source } = makeSource();
-    const wrapper = mountPage(source, { trash: { count: 1, active: false }, keepParams: ['tenant', 'lang'] });
+    const wrapper = mountPage(source, { trash: { resource: 'news', count: 1, active: false }, keepParams: ['tenant', 'lang'] });
 
     wrapper.findComponent({ name: 'CollectionFilterBar' }).vm.$emit('toggleTrash');
     await flushPromises();
@@ -451,9 +461,39 @@ describe('CollectionPage', () => {
     expect(vi.mocked(router.visit)).toHaveBeenLastCalledWith(`${window.location.origin}/mano/quickLinks?tenant=3&lang=en&showDeleted=true`);
   });
 
+  it('offers restore and permanent delete on the trashed rows that allow them', async () => {
+    trashAbilities.value = { a: { restore: true, forceDelete: true }, b: { restore: true, forceDelete: false } };
+    const { source, spies } = makeSource({ items: ref([{ id: 'a', name: 'Pirmas' }, { id: 'b', name: 'Antras' }, { id: 'c', name: 'Svetimas' }]) });
+    const wrapper = mountPage(source, { trash: { resource: 'news', count: 3, active: true } }, {
+      'bulk-actions': '<button class="merge">Sujungti</button>',
+    });
+    await flushPromises();
+
+    const boxes = wrapper.findAll('[data-collection-key] [role="checkbox"]');
+    expect(boxes).toHaveLength(2);
+    for (const box of boxes) await box.trigger('click');
+
+    expect(wrapper.find('.merge').exists()).toBe(false);
+    expect(wrapper.get('[data-slot="collection-trash-restore"]').text()).toBe('Atkurti');
+    expect(wrapper.get('[data-slot="collection-trash-delete"]').text()).toContain('(1)');
+
+    vi.mocked(router.delete).mockClear();
+    await wrapper.get('[data-slot="collection-trash-delete"]').trigger('click');
+    expect(router.delete).not.toHaveBeenCalled();
+    wrapper.findAllComponents(CollectionConfirmAction).forEach(dialog => dialog.vm.$emit('confirm'));
+
+    expect(router.delete).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ data: { ids: ['a'] } }));
+    const visit = vi.mocked(router.delete).mock.calls[0]?.[1] as unknown as { onSuccess: () => void; onFinish: () => void };
+    visit.onSuccess();
+    visit.onFinish();
+    await flushPromises();
+    expect(spies.refresh).toHaveBeenCalledOnce();
+    expect(wrapper.find('[data-slot="collection-selection-bar"]').exists()).toBe(false);
+  });
+
   it('hides the trash control when there is nothing to restore', () => {
     const { source } = makeSource();
-    const wrapper = mountPage(source, { trash: { count: 0, active: false } });
+    const wrapper = mountPage(source, { trash: { resource: 'news', count: 0, active: false } });
 
     expect(wrapper.find('[data-slot="collection-control-row"]').text()).not.toContain('Ištrinti');
   });

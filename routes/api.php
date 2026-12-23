@@ -62,6 +62,7 @@ use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\TextBoxSubmissionController;
 use App\Http\Middleware\KeepFlashForNextPage;
 use App\Services\Typesense\TypesenseManager;
+use App\Support\TrashCollections;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -170,6 +171,9 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('trash/{collection}', [TrashApiController::class, 'index'])
             ->whereIn('collection', array_keys(TrashApiController::COLLECTIONS))
             ->name('trash.index');
+        Route::get('trash/{collection}/abilities', [TrashApiController::class, 'abilities'])
+            ->whereIn('collection', array_keys(TrashCollections::MODELS))
+            ->name('trash.abilities');
 
         // Tasks
         Route::get('tasks', [TaskApiController::class, 'index'])->name('tasks.index');

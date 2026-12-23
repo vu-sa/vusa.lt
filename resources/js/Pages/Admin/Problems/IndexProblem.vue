@@ -9,7 +9,7 @@
     default-view="table"
     :available-views="['preview', 'table', 'rows']"
     :item-key="problemKey"
-    :trash="{ count: deletedCount ?? 0, active: isDeleted }"
+    :trash="{ resource: 'problems', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     table-fixed
     actions-width="w-44"

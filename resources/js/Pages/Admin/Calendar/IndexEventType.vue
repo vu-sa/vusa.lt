@@ -8,7 +8,7 @@
     :lead="isDeleted ? $t('Peržiūrėk ištrintus renginių tipus arba atkurk juos.') : $t('Renginių tipai padeda grupuoti renginius pagal jų pobūdį.')"
     default-view="table"
     :item-key="eventTypeKey"
-    :trash="{ count: deletedCount ?? 0, active: isDeleted }"
+    :trash="{ resource: 'eventTypes', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     :row-muted="item => !item.is_active"
     table-fixed

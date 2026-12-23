@@ -9,7 +9,7 @@
     default-view="table"
     :available-views="['table', 'rows']"
     :item-key="formKey"
-    :trash="{ count: deletedCount ?? 0, active: isDeleted }"
+    :trash="{ resource: 'forms', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     table-fixed
     actions-width="w-44"

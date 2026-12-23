@@ -8,7 +8,7 @@
     :lead="isDeleted ? $t('Peržiūrėk ištrintas pareigybes arba jas atkurk.') : $t('Tvarkyk pareigybes ir greitai pastebėk neužimtas vietas.')"
     default-view="rows"
     :item-key="dutyKey"
-    :trash="{ count: deletedCount ?? 0, active: isDeleted }"
+    :trash="{ resource: 'duties', count: deletedCount ?? 0, active: isDeleted }"
     :row-muted="isInactive"
     :columns
     table-fixed

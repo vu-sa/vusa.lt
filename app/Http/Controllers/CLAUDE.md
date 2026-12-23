@@ -31,7 +31,7 @@ class NewsController extends AdminController
 
 - **Every method that reads input type-hints a Form Request**, never `Illuminate\Http\Request`. A plain `Request` is fine only for `->user()`, `->session()` and headers. `ValidationConventionTest` enforces this.
 - **Index requests extend `BaseIndexRequest`**. Read paging through its helpers: `getPerPage()`, `getShowDeleted()`, `getSorting()`, `getFilters()`.
-- **Soft-deletable models** register their trash routes with `Route::softDeletes()` and delegate to `HandlesSoftDeletes`. `SoftDeleteRoutesConventionTest` checks both.
+- **Soft-deletable models** register their trash routes with `Route::softDeletes()` and delegate to `HandlesSoftDeletes`. `SoftDeleteRoutesConventionTest` checks both, and that the model is in `TrashCollections` for the bulk actions.
 
 ## Where the authorization check lives
 

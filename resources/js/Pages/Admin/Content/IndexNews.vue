@@ -15,7 +15,7 @@
     actions-width="w-44"
     table-min-width="min-w-[56rem]"
     :selectable="canBulkEdit"
-    :trash="{ count: deletedCount, active: isTrash }"
+    :trash="{ resource: 'news', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti naujienų')"
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >

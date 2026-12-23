@@ -8,7 +8,7 @@
     :lead="isDeleted ? $t('Peržiūrėk ištrintas žymas arba atkurk jas.') : $t('Tvarkyk žymas, kurios susieja svetainės turinį.')"
     default-view="table"
     :item-key="tagKey"
-    :trash="{ count: deletedCount ?? 0, active: isDeleted }"
+    :trash="{ resource: 'tags', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     table-fixed
     actions-width="w-44"
