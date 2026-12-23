@@ -8,7 +8,7 @@ import IndexEventType from './IndexEventType.vue';
 /** Kinds of calendar event; a stopped one is muted. */
 const meta = preview.meta({
   ...pageForm({ pageProps: { auth: { ...defaultPageProps().auth, can: { index: {}, create: { eventType: true }, forceDelete: {} } } } }),
-  title: 'Admin/Forms/Types and categories/Event type list',
+  title: 'Admin/Collections/Types and categories/Event types',
   component: IndexEventType,
   globals: { surface: 'admin' },
   argTypes: {

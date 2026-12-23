@@ -7,7 +7,7 @@ import IndexTypes from './IndexTypes.vue';
 /** Directory of every type and category list the user may open. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Types and categories/Directory',
+  title: 'Admin/Collections/Types and categories/Directory',
   component: IndexTypes,
   globals: { surface: 'admin' },
   args: {

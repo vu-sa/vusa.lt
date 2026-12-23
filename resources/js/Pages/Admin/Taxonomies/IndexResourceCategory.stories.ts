@@ -8,7 +8,7 @@ import IndexResourceCategory from './IndexResourceCategory.vue';
 /** Categories that group reservable resources. */
 const meta = preview.meta({
   ...pageForm({ pageProps: { auth: { ...defaultPageProps().auth, can: { index: {}, create: { resource: true }, forceDelete: {} } } } }),
-  title: 'Admin/Forms/Types and categories/Resource category list',
+  title: 'Admin/Collections/Types and categories/Resource categories',
   component: IndexResourceCategory,
   globals: { surface: 'admin' },
   argTypes: {

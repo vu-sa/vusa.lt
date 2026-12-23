@@ -10,7 +10,7 @@ const rows = (types: { title: string }[]) => types.map(type => ({ ...type, title
 /** Institution and duty types share one list page. */
 const meta = preview.meta({
   ...pageForm({ pageProps: { auth: { ...defaultPageProps().auth, can: { index: {}, create: { institutionType: true, dutyType: true }, forceDelete: {} } } } }),
-  title: 'Admin/Forms/Types and categories/Type list',
+  title: 'Admin/Collections/Types and categories/Institution and duty types',
   component: IndexDomainTypes,
   globals: { surface: 'admin' },
   argTypes: {

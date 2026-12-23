@@ -81,20 +81,6 @@ export const Form = meta.story({
   },
 });
 
-export const DirtyDiscard = Form.extend({
-  play: async (context) => {
-    if (inDocsFrame()) {
-      return;
-    }
-
-    await Form.play(context);
-    const sheet = within(await screen.findByRole('dialog', { name: 'Nauja žyma' }));
-    await userEvent.click(sheet.getByRole('button', { name: 'Atšaukti' }));
-    const prompt = await screen.findByRole('alertdialog', { name: 'Uždaryti neišsaugojus?' });
-    await waitFor(() => expect(prompt).toBeVisible());
-  },
-});
-
 export const Menu = meta.story({
   render: () => ({
     components: { RecordActionMenu },

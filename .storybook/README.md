@@ -30,7 +30,7 @@ Stories are grouped into three roots ordered by `storySorts` in `.storybook/main
 
 1. **`Shared/`** — `Brand/*` and shared widgets (`StartFmPlayer`). Only these stories show the Surface select; it is locked where a story pins one surface.
 2. **`Public/`** — `vusa.lt` components (`Design tokens`, `Base`, `Chrome`, `Blocks`, `News`, `FeedbackPopover`), pinned to `globals: { surface: 'public' }`.
-3. **`Admin/`** — Mano VU SA (`Design tokens`, `Surface`, `Patterns`, `Layouts`, `Forms`, `Features`, `Record pages`, `Seasons`), pinned to `globals: { surface: 'admin' }` unless a story shows the public side (Turtle loader).
+3. **`Admin/`** — Mano VU SA (`Design tokens`, `Surface`, `Shell`, `Pages`, `Collections`, `Action window`, `Patterns`, `Forms`, `Features`, `Record pages`, `Seasons`), pinned to `globals: { surface: 'admin' }` unless a story shows the public side (Turtle loader).
 
 Custom tags configured in `.storybook/main.ts`:
 

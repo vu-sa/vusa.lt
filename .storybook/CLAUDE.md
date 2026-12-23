@@ -16,6 +16,8 @@ Every story lives under one of three top-level roots ordered by `storySorts` in 
 | `Public/` | `globals: { surface: 'public' }` | `Public/Design tokens`, `Public/Base/*`, `Public/Chrome`, `Public/Blocks/*`, `Public/News`, public features |
 | `Admin/` | `globals: { surface: 'admin' }` | `Admin/Design tokens`, `Admin/Surface`, `Admin/Shell`, `Admin/Pages/*` (home, overview, login), `Admin/Collections/*`, `Admin/Action window`, `Admin/Patterns/*`, `Admin/Forms/*`, `Admin/Features/*`, `Admin/Record pages/*`, `Admin/Seasons/*` |
 
+Inside `Admin/`, file a story by page type first and subject second: a list page goes in `Collections/<subject>`, a form or sheet in `Forms/<subject>`, a record in `Record pages`. `Forms/Building blocks` holds the parts forms are made of; `Patterns` holds only parts shared across page types.
+
 The Surface select shows on `Shared/` stories only (`.storybook/manager.ts`). Pin the root's surface in every `Public/` and `Admin/` meta so switching surfaces on a `Shared/` story never leaks the wrong `data-surface` into the next story. A single story may override it to show the other surface (`SeasonalOnPublicPages`, RuledGrid's admin story).
 
 The decorator in `.storybook/preview.ts` stamps `data-surface` and `.dark` on the preview iframe's `<html>`, mirroring `app.blade.php` and production CSS. Colours must come from semantic tokens (`bg-card`, `text-muted-foreground`, `border-border`, `text-brand`), never hardcoded hues like `bg-white dark:bg-zinc-900`.
@@ -57,7 +59,7 @@ Rules for Docs and Controls:
 ## Dialogs, sheets and forms
 
 - **Overlays stay closed on Docs pages.** Spread `...overlayStory(Component, 'Button label')` from `@/mocks/overlayStory` for a trigger and an opener. Framed Docs stories (`inline: false`) run their play, so return at the start with `inDocsFrame()` before opening, scrolling, focusing, or asserting overlay state. For markup without an `open` model, wrap it in `OverlayTrigger` with `play: openOverlay`. Never set `open: true` in `args`.
-- **Every form has a story beside its component**, titled `Admin/Forms/<Types and categories | Content | People | Representation | Reservations | Learning | Other | Settings>/<Name>`, with `Create` and `Edit` where both exist.
+- **Every form has a story beside its component**, titled `Admin/Forms/<Building blocks | Types and categories | Content | People | Representation | Reservations | Learning | Other | Settings>/<Name>`, with `Create` and `Edit` where both exist.
 - Spread `...pageForm()` (full page, framed on Docs because two copies share field ids) or `...sheetForm()` from `@/mocks/formStory`. Both add page props, providers and an empty API; pass `{ pageProps, apiData }` to change them.
 - Docs pages with framed stories are widened, and a `pageForm()` frame is laid out at 1152px or more and scaled down to fit (`desktopFrame`), so asides stay beside the form without sideways scrolling.
 - Take units, types, people and tags from `@/mocks/formFixtures`.

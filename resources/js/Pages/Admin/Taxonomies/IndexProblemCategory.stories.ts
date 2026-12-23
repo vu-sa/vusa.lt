@@ -121,7 +121,7 @@ function withPreviewMock(selectedId: number): Decorator {
 
 /** Problem categories collection page with the on-demand preview pane active. */
 const meta = preview.meta({
-  title: 'Admin/Forms/Types and categories/Problem category list',
+  title: 'Admin/Collections/Types and categories/Problem categories',
   component: IndexProblemCategory,
   tags: ['!autodocs'],
   globals: {
