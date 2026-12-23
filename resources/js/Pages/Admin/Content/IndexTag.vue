@@ -93,7 +93,7 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Merge, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
-import { computed, ref, reactive } from 'vue';
+import { computed, ref, reactive, shallowRef } from 'vue';
 import { toast } from 'vue-sonner';
 
 import { useCreateSheetLink, useSheetQueryLink } from '@/Composables/useCreateSheetLink';
@@ -148,17 +148,10 @@ const actionsFor = (item: Tag, actions: CollectionRowAction[]) => actions.map(ac
   ...action,
   loading: pendingIds.has(String(item.id)),
 }));
-function begin(id: string | number): boolean {
-  const key = String(id);
-  if (pendingIds.has(key)) return false;
-  pendingIds.add(key);
-  return true;
-}
 function selectRowAction(key: string, item: Tag): void {
   if (pendingIds.has(String(item.id))) return;
   if (key === 'edit') openSheet(item);
-  if (key === 'delete') remove(item);
-  if (key === 'restore') restoreTag(item);
+  if (key === 'delete' || key === 'restore') mutateTag(item, key);
   if (key === 'forceDelete') targetTagToForceDelete.value = item;
 }
 const createLinked = useCreateSheetLink(canCreate.value && !isDeleted.value);
@@ -173,7 +166,7 @@ const sheetOpen = computed({
 const editingTag = ref<Tag | null>(props.linkedTag ?? null);
 const mergeMode = ref(false);
 const mergeRecords = ref<MergeRecord[]>([]);
-const targetTagToForceDelete = ref<Tag | null>(null);
+const targetTagToForceDelete = shallowRef<Tag | null>(null);
 
 const source = useDatabaseCollectionSource<Tag>({
   endpoint: route('api.v1.admin.tags.index'),
@@ -227,58 +220,51 @@ function merged(): void {
   source.refresh();
 }
 
-function remove(tag: Tag): void {
-  if (!begin(tag.id)) return;
-  const undo = source.hideItems([String(tag.id)]);
-  router.delete(route('tags.destroy', tag.id), withOptimisticRollback(() => {
-    undo();
-    toast.error($t('Nepavyko ištrinti žymos.'));
-  }, {
-    preserveScroll: true,
-    onFinish: () => pendingIds.delete(String(tag.id)),
-    onSuccess: () => {
-      source.refresh();
-      toast.success($t('Žyma ištrinta.'), {
-        action: {
-          label: $t('Atšaukti'),
-          // The hide outlives a successful delete, so the restored row stays hidden until released.
-          onClick: () => restoreTag(tag, undo),
-        },
-      });
-    },
-  }, () => source.refresh()));
-}
+function mutateTag(tag: Tag, action: 'delete' | 'restore' | 'forceDelete', onRestored?: () => void): void {
+  const key = String(tag.id);
+  if (pendingIds.has(key)) return;
+  pendingIds.add(key);
 
-function restoreTag(tag: Tag, restored?: () => void): void {
-  if (!begin(tag.id)) return;
-  router.patch(route('tags.restore', tag.id), {}, withOptimisticRollback(() => {
-    toast.error($t('Nepavyko atkurti žymos.'));
+  const undo = action === 'delete' ? source.hideItems([key]) : undefined;
+  const visitOptions = withOptimisticRollback(() => {
+    undo?.();
+    toast.error(action === 'restore' ? $t('Nepavyko atkurti žymos.') : $t('Nepavyko ištrinti žymos.'));
   }, {
     preserveScroll: true,
-    onFinish: () => pendingIds.delete(String(tag.id)),
+    onFinish: () => pendingIds.delete(key),
     onSuccess: () => {
       source.refresh();
-      restored?.();
-      toast.success($t('Žyma atkurta.'));
+      if (action === 'delete') {
+        toast.success($t('Žyma ištrinta.'), {
+          action: {
+            label: $t('Atšaukti'),
+            // The hide outlives a successful delete, so the restored row stays hidden until released.
+            onClick: () => mutateTag(tag, 'restore', undo),
+          },
+        });
+      }
+      else if (action === 'restore') {
+        onRestored?.();
+        toast.success($t('Žyma atkurta.'));
+      }
+      else {
+        toast.success($t('Žyma ištrinta visam laikui.'));
+      }
     },
-  }, () => source.refresh()));
+  }, () => source.refresh());
+
+  if (action === 'restore') {
+    router.patch(route('tags.restore', tag.id), {}, visitOptions);
+  }
+  else {
+    router.delete(route(action === 'delete' ? 'tags.destroy' : 'tags.forceDelete', tag.id), visitOptions);
+  }
 }
 
 function forceDeleteTag(): void {
   if (!targetTagToForceDelete.value) return;
-  const { id } = targetTagToForceDelete.value;
+  const tag = targetTagToForceDelete.value;
   targetTagToForceDelete.value = null;
-
-  if (!begin(id)) return;
-  router.delete(route('tags.forceDelete', id), withOptimisticRollback(() => {
-    toast.error($t('Nepavyko ištrinti žymos.'));
-  }, {
-    preserveScroll: true,
-    onFinish: () => pendingIds.delete(String(id)),
-    onSuccess: () => {
-      source.refresh();
-      toast.success($t('Žyma ištrinta visam laikui.'));
-    },
-  }, () => source.refresh()));
+  mutateTag(tag, 'forceDelete');
 }
 </script>
