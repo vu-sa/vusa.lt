@@ -72,8 +72,8 @@
       :class="view === 'preview' ? 'grid min-w-0 max-w-full gap-6 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]' : ''"
     >
       <div class="min-w-0">
-        <div v-if="view === 'table'" ref="tableEl" class="min-w-0 max-w-full overflow-x-auto rounded-md border border-border backdrop-blur-sm" data-slot="collection-table">
-          <Table :class="tableFixed ? ['table-fixed', tableMinWidth ?? 'min-w-[52rem]'] : undefined">
+        <TableFrame v-if="view === 'table'" ref="tableFrame" data-slot="collection-table">
+          <Table :class="tableFixed ? 'table-fixed' : undefined" :style="tableFixed ? { minWidth } : undefined">
             <TableHeader>
               <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
                 <TableHead
@@ -81,8 +81,9 @@
                   :key="header.id"
                   :class="[
                     header.id === SELECT_COLUMN_ID ? 'w-12' : columnOf(header.id)?.class,
-                    header.id === ACTIONS_COLUMN_ID ? ['sticky right-0 z-10 whitespace-nowrap text-right', hasHiddenColumns && ['bg-secondary/40', STUCK], actionsColumnWidth] : 'whitespace-nowrap',
+                    header.id === ACTIONS_COLUMN_ID ? [headClass(), !tableFixed && 'w-px'] : 'whitespace-nowrap',
                   ]"
+                  :style="header.id === ACTIONS_COLUMN_ID && tableFixed ? { width: actionsWidth } : undefined"
                   :aria-sort="ariaSort(header.column.getIsSorted())"
                 >
                   <template v-if="header.id === SELECT_COLUMN_ID">
@@ -121,7 +122,7 @@
                   :key="cell.id"
                   :class="[
                     cell.column.id === SELECT_COLUMN_ID ? 'w-12' : columnOf(cell.column.id)?.class,
-                    cell.column.id === ACTIONS_COLUMN_ID ? ['sticky right-0 z-10 whitespace-nowrap text-right transition-colors', hasHiddenColumns && ['bg-background/70 group-hover:bg-secondary/70 group-data-[state=selected]:bg-secondary/70', STUCK], actionsColumnWidth] : '',
+                    cell.column.id === ACTIONS_COLUMN_ID ? cellClass() : '',
                   ]"
                 >
                   <Checkbox
@@ -131,7 +132,7 @@
                     @click.capture="rememberShift"
                     @update:model-value="value => toggleRow(row.id, value === true, { range: shiftHeld })"
                   />
-                  <div v-else-if="cell.column.id === ACTIONS_COLUMN_ID" class="flex items-center justify-end gap-2">
+                  <div v-else-if="cell.column.id === ACTIONS_COLUMN_ID" ref="actionGroups" class="ml-auto flex w-max items-center justify-end gap-2">
                     <slot v-if="canShowTableAction?.(row.original)" name="table-action" :item="row.original" />
                     <CollectionRowActions
                       :actions="rowActions?.(row.original) ?? []"
@@ -152,7 +153,7 @@
               </TableRow>
             </TableBody>
           </Table>
-        </div>
+        </TableFrame>
 
         <ul
           v-else-if="view === 'cards'"
@@ -221,7 +222,7 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { useEventListener, useResizeObserver } from '@vueuse/core';
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3 } from '@lucide/vue';
-import { computed, nextTick, ref, toRef, watch } from 'vue';
+import { computed, nextTick, ref, toRef, watch, useTemplateRef } from 'vue';
 
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { CollectionSkeleton, EmptyState, TopProgressBar } from '@/Components/Patterns';
@@ -245,6 +246,9 @@ import CollectionLoadMore from './CollectionLoadMore.vue';
 import CollectionRowActions from './CollectionRowActions.vue';
 import CollectionSortSelect from './CollectionSortSelect.vue';
 import { ROW_ITEM_CLASS, ROW_LIST_CLASS, TABLE_ROW_PENDING_CLASS } from './rowList';
+import TableFrame from './TableFrame.vue';
+import { tableMinWidth } from './tableWidth';
+import { useActionsColumn } from './useActionsColumn';
 
 const props = withDefaults(defineProps<{
   collection: string;
@@ -270,10 +274,6 @@ const props = withDefaults(defineProps<{
   sortOptions?: CollectionSortOption[];
   total: number;
   tableFixed?: boolean;
-  /** Width of the actions column in a fixed-layout table, where it cannot size itself. */
-  actionsWidth?: string;
-  /** Floor of a fixed-layout table, so wide fixed columns leave the flexible one room to read. */
-  tableMinWidth?: string;
   /** Rows that recede: the record exists but no longer needs attention. */
   rowMuted?: (item: T) => boolean;
 }>(), {
@@ -314,15 +314,14 @@ const pinnedList = computed(() => {
 
 const allItems = computed<readonly T[]>(() => [...pinnedList.value, ...props.items]);
 
-// A fixed layout takes `w-px` literally and squeezes the actions; only auto layout can shrink-wrap them.
-const actionsColumnWidth = computed(() => (props.tableFixed ? props.actionsWidth ?? 'w-48' : 'w-px'));
+const hasRowActions = computed(() => allItems.value.some(item => props.canShowTableAction?.(item) || (props.rowActions?.(item).length ?? 0) > 0));
 
 const { table, hideableColumns, toggleRow } = useCollectionTable<T>({
   collection: props.collection,
   items: allItems,
   itemKey: props.itemKey,
   columns: toRef(props, 'columns'),
-  hasRowActions: computed(() => allItems.value.some(item => props.canShowTableAction?.(item) || (props.rowActions?.(item).length ?? 0) > 0)),
+  hasRowActions,
   actionsLabel: $t('Veiksmai'),
   selectable: toRef(props, 'selectable'),
   canSelect: item => props.canSelect?.(item) ?? true,
@@ -362,22 +361,17 @@ const selectedItem = computed(() => allItems.value.find(item => props.itemKey(it
 const isPinned = (item: T) => pinnedList.value.some(candidate => props.itemKey(candidate) === props.itemKey(item));
 
 const rowsEl = ref<HTMLElement | null>(null);
-const tableEl = ref<HTMLElement | null>(null);
+const tableFrame = useTemplateRef<InstanceType<typeof TableFrame>>('tableFrame');
+const tableEl = computed(() => tableFrame.value?.scroller ?? null);
 
-// The pinned column is a layer only while rows actually slide beneath it: then it frosts what passes
-// under it; otherwise it stays see-through like the rest of the row. The edge is a pseudo element,
-// because `border-collapse` leaves a sticky cell's own border behind when it scrolls.
-const hasHiddenColumns = ref(false);
-const STUCK = 'backdrop-blur-md [.a11y-contrast_&]:bg-background before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border';
+const { actionGroups, actionsWidth, measureScroll, headClass, cellClass } = useActionsColumn(tableEl);
 
-function measureTableScroll(): void {
-  const table = tableEl.value;
-  hasHiddenColumns.value = table !== null && table.scrollLeft + table.clientWidth < table.scrollWidth - 1;
-}
+const minWidth = computed(() => tableMinWidth(
+  props.columns.filter(column => table.getColumn(column.key)?.getIsVisible() ?? true),
+  { selectable: props.selectable, actionsWidth: hasRowActions.value ? actionsWidth.value : undefined },
+));
 
-useEventListener(tableEl, 'scroll', measureTableScroll, { passive: true });
-useResizeObserver(tableEl, measureTableScroll);
-watch(allItems, () => nextTick(measureTableScroll));
+watch(allItems, () => nextTick(measureScroll));
 
 /**
  * In the preview view a row selects on click. Modified title-link clicks keep their browser

@@ -10,8 +10,6 @@
     :item-key="responsibility => responsibility.id"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[86rem]"
     :search-placeholder="$t('responsibilities.index.search')"
     @row-action="(_item, key) => collectionActions.select(key)"
   >

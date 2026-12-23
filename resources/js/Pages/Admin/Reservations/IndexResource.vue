@@ -13,8 +13,6 @@
       :item-key="resourceKey"
       :columns
       table-fixed
-      actions-width="w-44"
-      table-min-width="min-w-[68rem]"
       :search-placeholder="$t('Ieškoti išteklių')"
       @quick-filter="toggleQuickFilter"
       @row-action="(_item, key) => collectionActions.select(key)"

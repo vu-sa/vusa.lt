@@ -12,8 +12,6 @@
     :item-key="eventKey"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[56rem]"
     :quick-filters
     :trash="{ resource: 'calendar', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti renginių')"

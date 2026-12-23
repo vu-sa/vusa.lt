@@ -12,8 +12,6 @@
     :trash="{ resource: 'forms', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[81rem]"
     :search-placeholder="$t('Ieškoti formų…')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >

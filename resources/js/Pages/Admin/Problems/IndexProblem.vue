@@ -12,8 +12,6 @@
     :trash="{ resource: 'problems', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[64rem]"
     :quick-filters
     :search-placeholder="$t('Ieškoti problemų…')"
     @row-action="(item, key) => selectRowAction(key, item)"

@@ -11,8 +11,6 @@
     :item-key="institutionKey"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[60rem]"
     :row-muted="isInactive"
     :search-placeholder="$t('Ieškoti institucijų')"
     :trash="{ resource: 'institutions', count: deletedCount, active: isTrash }"

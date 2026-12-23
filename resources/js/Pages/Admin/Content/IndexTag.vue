@@ -11,8 +11,6 @@
     :trash="{ resource: 'tags', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[49rem]"
     :selectable="mergeMode"
     :search-placeholder="$t('Ieškoti žymų')"
     @row-action="(item, key) => selectRowAction(key, item)"

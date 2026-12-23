@@ -11,8 +11,6 @@
     :item-key="goal => goal.id"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[68rem]"
     :search-placeholder="$t('goals.search')"
     @row-action="(_item, key) => deleteActions.select(key)"
   >

@@ -11,8 +11,6 @@
     :quick-filters
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[68rem]"
     :pinned-items="pinnedMeetings"
     :search-placeholder="$t('Ieškoti posėdžių')"
     :trash="{ resource: 'meetings', count: deletedCount, active: isTrash }"

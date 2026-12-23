@@ -12,8 +12,6 @@
     :item-key="userKey"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[64rem]"
     :selectable="mergeMode"
     :trash="{ resource: 'users', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti narių')"

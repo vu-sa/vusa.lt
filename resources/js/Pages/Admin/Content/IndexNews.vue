@@ -12,8 +12,6 @@
     :item-key="newsKey"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[56rem]"
     :selectable="canBulkEdit"
     :trash="{ resource: 'news', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti naujienų')"
@@ -37,7 +35,7 @@
           <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches" :title="item.title" :clickable="view === 'preview'" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('news.edit', item.id)" :sub="stripHtml(item.short)" />
         </div>
         <p class="mt-0.5 text-xs text-muted-foreground">
-          {{ [dateOf(item), item.tenant_shortname, languageLabel(item.lang)].filter(Boolean).join(' · ') }}
+          {{ [isTrash ? null : dateOf(item), item.tenant_shortname, languageLabel(item.lang)].filter(Boolean).join(' · ') }}
         </p>
       </CollectionRow>
     </template>
@@ -225,7 +223,7 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'tenant', label: $t('Padalinys'), class: 'w-32' },
   { key: 'lang', label: $t('Kalba'), class: 'w-28' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
-  { key: 'date', label: isTrash ? $t('Ištrinta') : $t('Paskelbimo laikas'), class: 'w-32', sortField: isTrash ? 'deleted_at' : 'publish_time' },
+  ...(isTrash ? [] : [{ key: 'date', label: $t('Paskelbimo laikas'), class: 'w-32', sortField: 'publish_time' }]),
   ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },

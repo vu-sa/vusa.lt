@@ -75,12 +75,13 @@
     <CollectionSkeleton v-else-if="!listing" />
 
     <!-- The bar overlays the list, so loading a folder never pushes it down. -->
-    <div v-else class="relative -mt-3 lg:-mt-4">
+    <div v-else :class="['relative', !tableShown && '-mt-3 lg:-mt-4']">
       <TopProgressBar :active="loading" class="absolute inset-x-0 top-0 z-10" />
 
       <template v-if="listing.folders.length > 0 || listing.files.length > 0">
         <!-- Fixed layout: a long title or path wraps or truncates instead of widening the table. -->
-        <Table v-if="showTable" class="table-fixed" data-slot="document-folder-table">
+        <TableFrame v-if="showTable" ref="tableFrame" data-slot="document-folder-table">
+        <Table class="table-fixed" :style="{ minWidth: `calc(${TABLE_COLUMNS_REM}rem + ${actionsWidth})` }">
           <TableHeader>
             <TableRow>
               <TableHead v-if="selectableFiles.length > 0" class="w-10">
@@ -99,7 +100,7 @@
               <TableHead class="w-40">
                 {{ $t('Būsena') }}
               </TableHead>
-              <TableHead class="w-44">
+              <TableHead :class="headClass()" :style="{ width: actionsWidth }">
                 <span class="sr-only">{{ $t('Veiksmai') }}</span>
               </TableHead>
             </TableRow>
@@ -118,7 +119,7 @@
                 {{ folderSummary(folder.counts) }}
               </TableCell>
             </TableRow>
-            <TableRow v-for="file in listing.files" :key="file.id" data-slot="document-file" :class="file.removed_from_sharepoint_at && 'text-muted-foreground [&_a]:text-muted-foreground'">
+            <TableRow v-for="file in listing.files" :key="file.id" data-slot="document-file" class="group" :class="file.removed_from_sharepoint_at && 'text-muted-foreground [&_a]:text-muted-foreground'">
               <TableCell v-if="selectableFiles.length > 0">
                 <Checkbox
                   v-if="isSelectable(file)"
@@ -174,12 +175,15 @@
               <TableCell>
                 <DocumentFileStatus :file :busy="busyIds.has(file.id)" @status="requestStatus" />
               </TableCell>
-              <TableCell>
-                <DocumentFileActions :file @delete="requestDelete([$event])" />
+              <TableCell :class="cellClass()">
+                <div ref="actionGroups" class="ml-auto w-max">
+                  <DocumentFileActions :file @delete="requestDelete([$event])" />
+                </div>
               </TableCell>
             </TableRow>
           </TableBody>
         </Table>
+        </TableFrame>
 
         <ul v-else class="divide-y divide-border border-b border-border" data-slot="document-folder-list">
           <li v-for="folder in listing.folders" :key="folder.path">
@@ -341,6 +345,8 @@ import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
+import TableFrame from '@/Components/Collection/TableFrame.vue';
+import { useActionsColumn } from '@/Components/Collection/useActionsColumn';
 import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
 import { DocumentIcon } from '@/Components/icons';
@@ -416,6 +422,11 @@ const layoutOptions = computed(() => [
 const MIN_TABLE_WIDTH = 992;
 const { width } = useElementSize(useTemplateRef<HTMLElement>('browser'), undefined, { box: 'border-box' });
 const showTable = computed(() => width.value >= MIN_TABLE_WIDTH);
+/** The other columns at their narrowest, with 16rem for the title. */
+const TABLE_COLUMNS_REM = 53.5;
+const tableFrame = useTemplateRef<InstanceType<typeof TableFrame>>('tableFrame');
+const tableShown = computed(() => tableFrame.value !== null);
+const { actionGroups, actionsWidth, headClass, cellClass } = useActionsColumn(computed(() => tableFrame.value?.scroller ?? null));
 const search = ref('');
 const debouncedSearch = refDebounced(search, 300);
 /**

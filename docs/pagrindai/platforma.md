@@ -223,6 +223,7 @@ pridedant susijusį įrašą atvertame puslapyje, liekama tame pačiame veiksme.
 Turinio ir konfigūracijos įrašai (naujienos, puslapiai, baneriai, kalendoriaus renginiai, failai,
 ištekliai, institucijos, posėdžiai, problemos) ištrynus perkeliami į **šiukšlinę**:
 
+- Prie kiekvieno įrašo rodoma, kada jis ištrintas.
 - Turint trynimo teisę įrašą galima grąžinti mygtuku **Atkurti** (sąrašo meniu **⋯**).
 - **Ištrinti visam laikui** leidžiama tik superadministratoriui ir tik tada, kai nėra tai
   draudžiančių ryšių. Skaičiuojami ir šiukšlinėje esantys susiję įrašai.

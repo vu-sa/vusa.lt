@@ -10,8 +10,6 @@
     :item-key="tenant => String(tenant.id)"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[65rem]"
     :search-placeholder="$t('Ieškoti padalinių')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >

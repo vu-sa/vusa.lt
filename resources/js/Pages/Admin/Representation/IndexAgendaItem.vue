@@ -10,8 +10,6 @@
     :item-key="item => String(item.id)"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[72rem]"
     :search-placeholder="$t('Ieškoti darbotvarkės klausimų')"
     @row-action="(_item, key) => collectionActions.select(key)"
   >
