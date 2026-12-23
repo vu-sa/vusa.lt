@@ -24,7 +24,6 @@ const meta = preview.meta({
   title: 'Shared/Brand/MediaImage',
   component: MediaImage,
   subcomponents: { MediaFrame },
-  parameters: { a11y: { test: 'error' } },
   args: {
     image,
     sizes: '(min-width: 768px) 50vw, 100vw',

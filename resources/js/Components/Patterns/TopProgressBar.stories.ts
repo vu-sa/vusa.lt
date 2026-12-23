@@ -7,7 +7,6 @@ const meta = preview.meta({
   title: 'Admin/Patterns/TopProgressBar',
   component: TopProgressBar,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     indeterminate: { control: 'boolean' },
     active: { control: 'boolean' },

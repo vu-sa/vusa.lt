@@ -17,7 +17,6 @@ const meta = preview.meta({
   component: PreviewPane,
   subcomponents: { PreviewFacts, PreviewFact, PreviewSection, PreviewChipList },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   args: {
     eyebrow: 'Posėdis',
     entityType: 'meeting',

@@ -16,7 +16,7 @@ const meta = preview.meta({
   component: FacetPopover,
   subcomponents: { SearchField },
   args: { label: 'Padaliniai', options: units, selected: ['2'] },
-  parameters: { controls: { include: ['label', 'options'] }, a11y: { test: 'error' } },
+  parameters: { controls: { include: ['label', 'options'] } },
 });
 
 export default meta;

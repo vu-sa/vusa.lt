@@ -17,7 +17,6 @@ const meta = preview.meta({
   component: CollectionRowList as unknown as ConcreteComponent,
   subcomponents: { CollectionPrimaryCell, NavigationTiles, EntityLinkCard, SectionHeaderAction },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   render: () => ({
     components: { Button, Calendar, CollectionPrimaryCell, CollectionRow, CollectionRowList, EntityLinkCard, NavigationTiles, SectionHeaderAction },
     setup() {

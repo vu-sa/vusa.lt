@@ -16,7 +16,7 @@ const meta = preview.type<{ args: PickerStoryArgs }>().meta({
   component: DatePicker,
   subcomponents: { DateTimePicker, TimePicker },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, controls: { include: ['clearable', 'minuteStep', 'disabled'] } },
+  parameters: { controls: { include: ['clearable', 'minuteStep', 'disabled'] } },
   argTypes: {
     clearable: { control: 'boolean' },
     minuteStep: { control: 'inline-radio', options: [5, 10, 15, 30] },

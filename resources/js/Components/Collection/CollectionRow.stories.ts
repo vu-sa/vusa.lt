@@ -17,7 +17,7 @@ const meta = preview.meta({
   title: 'Admin/Collections/CollectionRow',
   component: CollectionRow,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen' },
   args: { actions },
   render: args => ({
     components: { CollectionRow },

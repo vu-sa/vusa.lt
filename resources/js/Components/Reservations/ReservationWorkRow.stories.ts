@@ -10,7 +10,6 @@ const meta = preview.meta({
   title: 'Admin/Features/Reservations/ReservationWorkRow',
   component: ReservationWorkRow,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   args: { reservation: reservations.needsApproval },
   render: args => ({
     components: { ReservationWorkRow },

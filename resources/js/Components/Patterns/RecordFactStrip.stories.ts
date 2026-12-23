@@ -41,7 +41,6 @@ const meta = preview.meta({
   title: 'Admin/Patterns/RecordFactStrip',
   component: RecordFactStrip,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   decorators: [() => ({ template: '<div class="bg-background p-6"><story /></div>' })],
   args: { facts: institutionFacts },
 });

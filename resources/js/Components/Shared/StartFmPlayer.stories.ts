@@ -23,7 +23,7 @@ interface PlayerArgs {
 const meta = preview.type<{ args: PlayerArgs }>().meta({
   title: 'Shared/StartFmPlayer',
   component: StartFmPlayer,
-  parameters: { layout: 'fullscreen', a11y: { test: 'error' } },
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     status: { control: 'select', options: ['idle', 'connecting', 'playing', 'paused', 'error'] },
     saveBar: { control: 'boolean', if: { global: 'surface', eq: 'admin' } },

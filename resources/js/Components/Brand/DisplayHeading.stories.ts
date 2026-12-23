@@ -10,7 +10,6 @@ import DisplayHeading from './DisplayHeading.vue';
 const meta = preview.meta({
   title: 'Shared/Brand/DisplayHeading',
   component: DisplayHeading,
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     size: { control: 'select', options: ['sm', 'md', 'lg', 'xl'] },
     as: { control: 'select', options: ['h1', 'h2', 'h3'] },

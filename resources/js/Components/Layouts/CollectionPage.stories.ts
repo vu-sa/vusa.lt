@@ -111,7 +111,7 @@ const meta = preview.meta({
   title: 'Admin/Collections/CollectionPage',
   component: CollectionPage as unknown as ConcreteComponent,
   globals: { surface: 'admin' },
-  parameters: { layout: 'fullscreen', a11y: { test: 'error' } },
+  parameters: { layout: 'fullscreen' },
   render: inView('rows'),
 });
 

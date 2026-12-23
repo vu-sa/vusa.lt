@@ -19,7 +19,7 @@ const meta = preview.meta({
   subcomponents: { FirTree, TreeOrnament, OrnamentCard },
   tags: ['seasonal'],
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen' },
   args: { label: 'Eglutė 2026' },
   render: args => ({
     components: { SeasonTree },

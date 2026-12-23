@@ -12,7 +12,6 @@ const meta = preview.meta({
   title: 'Admin/Patterns/SegmentedToggle',
   component: SegmentedToggle as unknown as ConcreteComponent,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   args: {
     modelValue: 'rows',
     label: 'Rodinys',

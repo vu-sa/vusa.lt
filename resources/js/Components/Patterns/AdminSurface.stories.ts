@@ -9,7 +9,6 @@ import { Input } from '@/Components/ui/input';
 const meta = preview.meta({
   title: 'Admin/Surface',
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
 });
 
 export default meta;

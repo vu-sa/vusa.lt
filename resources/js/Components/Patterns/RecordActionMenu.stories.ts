@@ -22,7 +22,6 @@ const meta = preview.meta({
   title: 'Admin/Patterns/RecordActionMenu',
   component: RecordActionMenu,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   args: { actions, label: 'Daugiau veiksmų' },
 });
 

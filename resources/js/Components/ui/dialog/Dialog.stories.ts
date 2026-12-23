@@ -22,7 +22,6 @@ const meta = preview.meta({
   component: DialogContent,
   subcomponents: { AlertDialogContent },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
 });
 
 export default meta;

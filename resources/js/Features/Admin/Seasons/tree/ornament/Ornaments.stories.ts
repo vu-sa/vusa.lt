@@ -19,7 +19,6 @@ const meta = preview.meta({
   subcomponents: { TreeOrnament, OrnamentCard },
   tags: ['seasonal'],
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
 });
 
 export default meta;

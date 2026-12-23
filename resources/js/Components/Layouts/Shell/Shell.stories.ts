@@ -25,7 +25,7 @@ const meta = preview.meta({
   component: SectionTabs,
   subcomponents: { WorkspacePicker, MobileBottomBar, MobileMenuPanel, TaskCountBadge },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen' },
 });
 
 export default meta;

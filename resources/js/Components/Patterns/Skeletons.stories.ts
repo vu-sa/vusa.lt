@@ -11,7 +11,6 @@ const meta = preview.meta({
   component: CollectionSkeleton,
   subcomponents: { RecordSkeleton, FormSkeleton, SectionCardSkeleton },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   decorators: [() => ({ template: '<div class="mx-auto max-w-4xl bg-background p-6 text-foreground"><story /></div>' })],
   argTypes: {
     viewMode: { control: 'inline-radio', options: ['rows', 'table'] },

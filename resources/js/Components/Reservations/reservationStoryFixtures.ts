@@ -11,7 +11,13 @@ export function at(days: number, hour = 12): string {
   return date.toISOString();
 }
 
-export const inHours = (hours: number): string => new Date(Date.now() + hours * HOUR).toISOString();
+/** In two hours, or just before midnight when that would already be tomorrow. */
+const laterToday = (): string => {
+  const midnight = new Date();
+  midnight.setHours(23, 59, 0, 0);
+
+  return new Date(Math.min(Date.now() + 2 * HOUR, midnight.getTime())).toISOString();
+};
 
 const people = ['Ona Onaitė', 'Jonas Jonaitis', 'Austėja Petraitytė', 'Matas Kazlauskas'];
 
@@ -71,7 +77,7 @@ export const reservations = {
   ready: reservationFixture({ name: 'Rudens narių mokymai', state: 'reserved', start: at(4, 9), end: at(7, 17), items: [['Puodas (27 l)'], ['Medinė mentelė', 3], ['Plastikinis dubuo (16,5 L)', 2]], requester: 2 }),
   pickupMissed: reservationFixture({ name: 'Komunikacijos video filmavimas', state: 'reserved', start: at(-1, 10), end: at(3, 17), items: [['Mikrofonų komplektas']], requester: 3 }),
   onLoan: reservationFixture({ name: 'VU HEMA turnyras', state: 'lent', start: at(-2, 10), end: at(4, 12), items: [['JBL Kolonėlės', 2]] }),
-  dueToday: reservationFixture({ name: 'PoDi Open Mic', state: 'lent', start: at(-1), end: inHours(2), items: [['Trikojis projektoriaus ekranas']], requester: 2 }),
+  dueToday: reservationFixture({ name: 'PoDi Open Mic', state: 'lent', start: at(-1), end: laterToday(), items: [['Trikojis projektoriaus ekranas']], requester: 2 }),
   late: reservationFixture({ name: 'Bendruomenės vakaras', state: 'lent', start: at(-10, 21), end: at(-7, 17), items: [['Fotoaparatas (Canon Eos 350D)']], requester: 1 }),
   longLate: reservationFixture({ name: 'Kuratorių mokymai', state: 'lent', start: at(-171, 9), end: at(-169, 17), items: [['Projektorius']], requester: 3 }),
   expiredRequest: reservationFixture({ name: 'Padalinio Kalėdinis renginys', state: 'created', start: at(-11), end: at(-7), items: [['Boileris/arbatinis (20l)']], requester: 2 }),

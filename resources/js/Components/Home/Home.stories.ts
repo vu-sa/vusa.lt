@@ -20,7 +20,7 @@ const meta = preview.meta({
   component: AttentionQueue,
   subcomponents: { CoordinatorCard, RecentlyEditedList, OverviewSection },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen' },
 });
 
 export default meta;

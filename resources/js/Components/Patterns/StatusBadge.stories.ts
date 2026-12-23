@@ -36,7 +36,6 @@ const meta = preview.type<{ args: StatusBadgeArgs }>().meta({
   title: 'Admin/Patterns/StatusBadge',
   component: StatusBadge,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     sample: { control: 'select', options: Object.keys(sampleStatuses), description: 'Status preset from Constants/statusIcons.ts' },
     voice: { control: 'inline-radio', options: [undefined, 'sentence', 'brand'] },

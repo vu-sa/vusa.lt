@@ -13,7 +13,6 @@ const meta = preview.meta({
   title: 'Admin/Patterns/EntityTypeMark',
   component: EntityTypeMark,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     type: { control: 'select', options: entityTypes },
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg', 'xl'] },

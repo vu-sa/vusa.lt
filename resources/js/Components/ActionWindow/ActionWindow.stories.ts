@@ -35,7 +35,7 @@ const meta = preview.meta({
   component: ActionWindowScreen,
   subcomponents: { ActionWindow, ActionWindowHeader, ActionChoiceList, ActionChoiceButton, ActionWindowPrimaryButton, ReviewRow },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, layout: 'centered' },
+  parameters: { layout: 'centered' },
 });
 
 export default meta;

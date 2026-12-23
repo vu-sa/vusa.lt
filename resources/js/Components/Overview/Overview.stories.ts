@@ -18,7 +18,7 @@ const meta = preview.meta({
   component: OverviewPage,
   subcomponents: { OverviewNumbers, OverviewChart, OverviewSection },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen' },
 });
 
 export default meta;

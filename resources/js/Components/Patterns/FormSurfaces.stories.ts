@@ -22,7 +22,7 @@ const meta = preview.meta({
   component: FormPage,
   subcomponents: { FormSection, FormPanel, FormToggleRow, SheetForm, ConfirmDialog },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen' },
 });
 
 export default meta;

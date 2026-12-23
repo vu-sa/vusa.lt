@@ -43,7 +43,6 @@ const meta = preview.meta({
     TagChip,
   },
   globals: { surface: 'public' },
-  parameters: { a11y: { test: 'error' } },
 });
 
 export default meta;

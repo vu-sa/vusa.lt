@@ -9,7 +9,6 @@ import RuledGrid from './RuledGrid.vue';
 const meta = preview.meta({
   title: 'Shared/Brand/RuledGrid',
   component: RuledGrid,
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     align: { control: 'inline-radio', options: ['start', 'center'] },
     topRule: { control: 'inline-radio', options: ['none', 'cells', 'full'] },

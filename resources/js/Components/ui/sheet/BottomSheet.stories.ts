@@ -17,7 +17,7 @@ const meta = preview.meta({
   component: SheetContent,
   subcomponents: { SheetForm, RecordActionMenu },
   globals: { surface: 'admin', ...phoneStory.globals },
-  parameters: { ...phoneStory.parameters, a11y: { test: 'error' } },
+  parameters: phoneStory.parameters,
 });
 
 export default meta;

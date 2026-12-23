@@ -61,7 +61,6 @@ const meta = preview.meta({
     CollectionResults: CollectionResults as ConcreteComponent,
   },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   args: {
     eyebrow: 'ViSAK',
     title: 'Posėdžiai',

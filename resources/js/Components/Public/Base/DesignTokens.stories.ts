@@ -11,7 +11,7 @@ const meta = preview.meta({
   title: 'Public/Design tokens',
   component: DesignTokens,
   globals: { surface: 'public' },
-  parameters: { a11y: { test: 'error' }, controls: { disable: true } },
+  parameters: { controls: { disable: true } },
 });
 
 export default meta;

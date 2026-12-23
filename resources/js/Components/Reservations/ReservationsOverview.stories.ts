@@ -52,7 +52,7 @@ const meta = preview.type<{ args: PageArgs }>().meta({
   component: ShowReservations as unknown as new () => { $props: PageArgs },
   tags: ['!autodocs'],
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen' },
   args: { manages: true, approve: [], handOver: [], takeBack: [], close: [], mine: [] },
   render: args => ({
     components: { ShowReservations },

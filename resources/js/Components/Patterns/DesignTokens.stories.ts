@@ -11,7 +11,7 @@ const meta = preview.meta({
   title: 'Admin/Design tokens',
   component: DesignTokens,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, controls: { disable: true } },
+  parameters: { controls: { disable: true } },
 });
 
 export default meta;

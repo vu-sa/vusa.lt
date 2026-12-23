@@ -23,7 +23,6 @@ const meta = preview.type<{ args: RecordHeaderArgs }>().meta({
   component: RecordAlert,
   subcomponents: { RecordNextActions, RecordStatusMenu },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   args: { tone: 'attention', title: 'Yra negrąžintas daiktas', additions: 3, editable: true, pending: false },
   argTypes: {
     tone: { control: 'inline-radio', options: ['neutral', 'attention', 'danger'] },

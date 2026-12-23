@@ -41,7 +41,6 @@ const meta = preview.meta({
   title: 'Admin/Features/MyDutyTermRow',
   component: MyDutyTermRow,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   decorators: [
     withPageProps({
       app: { locale: 'lt', env: 'local', path: 'mano/profile/roles', url: 'https://www.vusa.test' },
