@@ -36,7 +36,7 @@
   --accent: oklch(0.925 0.006 85);
   --accent-foreground: oklch(0.2 0.008 70);
   --destructive: oklch(0.55 0.19 27);
-  --border: oklch(0.88 0.007 80);
+  --border: oklch(0.8975 0.0065 80);
   --input: oklch(0.8 0.009 78);
   --ring: oklch(0.48 0.18 25);
 
@@ -68,17 +68,17 @@
   --accent: oklch(0.225 0.006 70);
   --accent-foreground: oklch(0.955 0.004 85);
   --destructive: oklch(0.62 0.2 27);
-  --border: oklch(1 0 0 / 16%);
-  --input: oklch(1 0 0 / 18%);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 16%);
   --ring: oklch(0.82 0.152 72);
 
-  /* An opaque flattening of `--border`'s 16%-white-over-background recipe. `--border` itself is
+  /* An opaque flattening of `--border`'s 14%-white-over-background recipe. `--border` itself is
      translucent so it reads correctly against the many different surfaces it sits on (cards,
      popovers, images) — but that means the *same* `--border` renders as a visibly different RGB
      depending on what's directly behind it. Two elements that must look identically weighted
      regardless of their own local background (e.g. the header's `border-b` and the section
      directly below it, which sit on differently-tinted, differently-transparent backgrounds)
      should use this instead. */
-  --border-opaque: color-mix(in oklab, white 16%, var(--background));
+  --border-opaque: color-mix(in oklab, white 14%, var(--background));
 }
 
