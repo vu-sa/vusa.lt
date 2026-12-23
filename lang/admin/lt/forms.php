@@ -296,7 +296,6 @@ return [
         'name' => 'Pavadinimas',
     ],
     'context' => [
-        'main_info' => 'Pagrindinė informacija',
         'user_duties' => 'Asmens pareigos',
         'additional_info' => 'Papildoma informacija',
         'upload_media' => 'Įkelti nuotraukas',

@@ -20,7 +20,7 @@
     @update:locale="activeLocale = $event"
     @submit="$emit('submit:form', form)"
   >
-    <FormSection :title="$t('forms.context.main_info')">
+    <div class="space-y-4">
       <FormFieldWrapper
         id="title"
         :label="$t('forms.fields.name')"
@@ -56,7 +56,7 @@
       >
         <TiptapEditor v-if="editorReady" :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html />
       </FormFieldWrapper>
-    </FormSection>
+    </div>
 
     <template #aside>
       <FormPanel :title="$t('forms.sections.type_parameters')" :icon="SlidersHorizontal">
@@ -138,7 +138,6 @@ import { computed, onMounted, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
-import FormSection from '@/Components/Patterns/FormSection.vue';
 import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import FormSegmentedControl from '@/Components/Patterns/FormSegmentedControl.vue';

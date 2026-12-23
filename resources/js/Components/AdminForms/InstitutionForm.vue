@@ -26,9 +26,7 @@
       <StatusBadge :status="institutionStatus" />
     </template>
 
-    <FormSection
-      :title="$t('Pagrindinė informacija')"
-    >
+    <div class="space-y-4">
       <FormFieldWrapper
         id="institution-name"
         :label="$t('Pavadinimas')"
@@ -54,7 +52,7 @@
       >
         <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html />
       </FormFieldWrapper>
-    </FormSection>
+    </div>
 
     <FormSection
       v-if="showContactFields"

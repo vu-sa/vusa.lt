@@ -296,7 +296,6 @@ return [
         'name' => 'Name',
     ],
     'context' => [
-        'main_info' => 'Main information',
         'user_duties' => 'Platform user duties',
         'additional_info' => 'Additional info',
         'upload_media' => 'Upload pictures',

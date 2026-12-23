@@ -15,9 +15,7 @@
     :updated-at="studyProgram?.updated_at"
     @submit="emit('submit:form', form)"
   >
-    <FormSection
-      :title="$t('forms.context.main_info')"
-    >
+    <div class="space-y-4">
       <FormFieldWrapper
         id="name"
         :label="$t('forms.fields.title')"
@@ -35,7 +33,7 @@
       >
         <Input id="state_code" v-model="stateCode" class="max-w-56" autocomplete="off" />
       </FormFieldWrapper>
-    </FormSection>
+    </div>
 
     <slot name="usage" />
 
@@ -171,7 +169,6 @@ import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { ConfirmDialog, FormCheckboxRow, FormPanel } from '@/Components/Patterns';
 import { CollectionSelectDialog, normalizeHit } from '@/Components/Pickers';
-import FormSection from '@/Components/Patterns/FormSection.vue';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';

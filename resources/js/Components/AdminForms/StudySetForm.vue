@@ -24,7 +24,7 @@
       <StatusBadge :status="form.is_visible ? bannerStatuses.active : bannerStatuses.inactive" />
     </template>
 
-    <FormSection :title="$t('forms.context.main_info')">
+    <div class="space-y-4">
       <FormFieldWrapper
         id="name"
         :label="$t('forms.fields.title')"
@@ -41,7 +41,7 @@
       >
         <Textarea id="description" v-model="form.description[activeLocale]" :class="fieldSurfaceClass" />
       </FormFieldWrapper>
-    </FormSection>
+    </div>
 
     <FormSection
       :title="$t('Dalykai')"

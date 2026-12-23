@@ -17,7 +17,7 @@
     @update:locale="activeLocale = $event"
     @submit="emit('submit:form', form)"
   >
-    <FormSection :title="$t('Pagrindinė informacija')">
+    <div class="space-y-4">
       <FormFieldWrapper
         id="title"
         :label="$t('forms.fields.title')"
@@ -40,7 +40,7 @@
       <p v-if="responsibility.purpose_label" class="text-xs text-muted-foreground">
         {{ $t('responsibilities.form.purpose_note', { purpose: responsibility.purpose_label }) }}
       </p>
-    </FormSection>
+    </div>
   </FormPage>
 </template>
 
@@ -50,7 +50,6 @@ import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormSection } from '@/Components/Patterns';
 import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';

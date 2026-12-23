@@ -25,9 +25,7 @@
     </template>
 
     <!-- §1 Basics -->
-    <FormSection
-      :title="$t('navigation.form.section_basics')"
-    >
+    <div class="space-y-4">
       <FormFieldWrapper id="name" :label="$t('navigation.form.name')" :required="!isNameless" :error="form.errors.name">
         <Input id="name" v-model="form.name" type="text" :disabled="isNameless" :class="['h-11', fieldSurfaceClass]" />
       </FormFieldWrapper>
@@ -45,7 +43,7 @@
           </div>
         </FormFieldWrapper>
       </template>
-    </FormSection>
+    </div>
 
     <!-- §2 Image (collapsible, auto-open when an image is already set) — not supported on
          footer links, which are text-only by design (see AGENTS.md) -->
