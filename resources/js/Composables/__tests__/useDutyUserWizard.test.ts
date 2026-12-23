@@ -445,6 +445,23 @@ describe('useDutyUserWizard', () => {
         expect(change).not.toHaveProperty('end_date');
       });
 
+      it('sends what each term covered when the page loaded, whatever was entered since', async () => {
+        const wizard = wizardWith();
+        const first = wizard.state.duty!.current_or_upcoming_users![0]! as unknown as { pivot: object };
+        const second = { ...first, id: 'other', name: 'Kitas', pivot: { ...first.pivot, id: 'term-o', study_programs: [{ id: 'sp2', name: 'Chemija' }], study_degrees: [], languages: null, study_program_note: null } };
+        wizard.setDuty({ ...wizard.state.duty, id: 'pair', current_or_upcoming_users: [first, second] } as never);
+        wizard.handOver('old', person('other'));
+        wizard.updateUserChange('other', { details: { studyProgramIds: ['sp9'], studyDegrees: [], languages: null, note: { lt: '', en: '' } } });
+        await wizard.submitChanges();
+
+        const payload = vi.mocked(router.post).mock.calls.at(-1)![1] as unknown as { user_changes: Record<string, unknown>[]; expected_terms: unknown[] };
+        expect(payload.user_changes[0]).toMatchObject({ user_id: 'other', term_id: 'term-o' });
+        expect(payload.expected_terms).toEqual([
+          { id: 'term-o', user_id: 'other', study_program_ids: ['sp2'], study_degrees: [], languages: null, study_program_note: { lt: '', en: '' } },
+          { id: 'term-1', user_id: 'old', study_program_ids: ['sp1'], study_degrees: ['MA'], languages: ['en'], study_program_note: { lt: '1 kursas', en: '' } },
+        ]);
+      });
+
       it('keeps someone added on their own when a later handover to them is undone', () => {
         const wizard = wizardWith();
         wizard.addUserToAdd(person('new'));

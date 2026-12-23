@@ -5,7 +5,7 @@ use App\Support\StudyPrograms\OfficialStudyProgram;
 use App\Support\StudyPrograms\StudyProgramName;
 use App\Support\StudyPrograms\StudyProgramSplitter;
 
-function splitStudyProgrammeName(string $name): ?array
+function splitStudyProgrammeName(string $name, ?DegreeEnum $storedDegree = null): ?array
 {
     $official = [];
     $index = [];
@@ -24,7 +24,7 @@ function splitStudyProgrammeName(string $name): ?array
     return StudyProgramSplitter::split($name, null, $index, [
         'skandinavistika vokiečių' => ['state_code' => '6121NX001', 'specialisation' => 'vokiečių'],
         'skandinavistika norvegų' => ['state_code' => '6121NX001', 'specialisation' => 'norvegų'],
-    ], $official);
+    ], $official, $storedDegree);
 }
 
 test('splits every separator and selects marked masters programmes', function (string $separator): void {
@@ -52,4 +52,17 @@ test('combines specialisations with one code and resolves a name without its tra
     expect($split['state_codes'])->toBe(['6121NX001', '6011GX001'])
         ->and($split['specialisations'])->toBe(['6121NX001' => ['vokiečių', 'norvegų'], '6011GX001' => ['grupė']])
         ->and($split['unrecognised'])->toBe([]);
+});
+
+test('never proposes a programme whose degree differs from the stored degree', function (): void {
+    expect(splitStudyProgrammeName('Skandinavistika', DegreeEnum::MA))->toBeNull();
+    expect(splitStudyProgrammeName('Skandinavistika', DegreeEnum::PHD))->toBeNull();
+
+    $combined = splitStudyProgrammeName('Slauga / Tarptautinio verslo vadyba', DegreeEnum::MA);
+    expect($combined['state_codes'])->toBe(['6211GX003', '6211LX001'])
+        ->and($combined['unrecognised'])->toBe([]);
+
+    $mixed = splitStudyProgrammeName('Skandinavistika / Tarptautinio verslo vadyba', DegreeEnum::MA);
+    expect($mixed['state_codes'])->toBe(['6211LX001'])
+        ->and($mixed['unrecognised'])->toBe(['Skandinavistika']);
 });

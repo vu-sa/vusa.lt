@@ -15,7 +15,7 @@ const records = [target, source];
 const preview = {
   description: 'Original instructions',
   preview_token: 'preview-token',
-  participants: ['Keep Participant', 'Source Participant'],
+  participants: [{ name: 'Keep Participant', deleted: false }, { name: 'Source Participant', deleted: false }, { name: 'Former Participant', deleted: true }],
   records: [{ id: 'target', name: target.label, gains: ['Source Participant'] }],
 };
 
@@ -44,7 +44,7 @@ describe('ReservationMergeDialog', () => {
     await wrapper.get('[data-merge-target="target"]').trigger('click');
     await flushPromises();
 
-    expect(wrapper.text()).toContain('Source Participant');
+    expect(wrapper.text()).toContain('Keep Participant, Source Participant, reservations.merge.deleted_participant');
     expect(wrapper.text()).toContain('reservations.merge.access');
     await wrapper.get('textarea').setValue('Updated instructions');
     await wrapper.get('[data-slot="merge-submit"]').trigger('click');

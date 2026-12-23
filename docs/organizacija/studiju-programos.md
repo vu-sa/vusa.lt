@@ -107,7 +107,7 @@ Sąrašą užtenka atnaujinti kartą per metus, pasibaigus priėmimui. Naudojami
 2. Atsisiųsk ir įkelk abu šaltinius; patikrintų failų nuorodos yra puslapyje. Jei jau paskelbti naujesni, juos rasi ten pat nurodytuose vu.lt puslapiuose. Registro failas kartais atsidaro tik po kelių minučių.
 3. Spausk **Palyginti**. Kol nepatvirtinsi, niekas nepasikeis.
 4. Skiltyje **Reikia tavo sprendimo** nurodyk, kuri tai oficiali programa, arba pasirink jos nebesiūlyti ar palikti kaip yra. Ko nenuspręsi, tas nepasikeis.
-5. Jei viename įraše buvo kelios programos, pvz., *Medicina/Slauga*, arba visa pakopa, pvz., *Magistrantai*, jis rodomas skiltyje **Sudėtinės programos** ir bus išskaidytas. Jei atpažintos ne visos dalys, sprendime pasirink **Tai kelios programos arba visa pakopa** ir papildyk sąrašą.
+5. Jei viename įraše buvo kelios programos, pvz., *Medicina/Slauga*, arba visa pakopa, pvz., *Magistrantai*, jis rodomas skiltyje **Sudėtinės programos** ir bus išskaidytas. Jei atpažintos ne visos dalys, sprendime pasirink **Tai kelios programos arba visa pakopa** ir papildyk sąrašą. Kitos pakopos programa tuo pačiu pavadinimu savaime nesiūloma: jei įrašas yra magistrantūros, o sąraše tokia tik bakalauro, sprendimą priimk pats.
 6. Peržiūrėk kitas skiltis ir nuimk varnelę nuo pakeitimų, kurių nereikia.
 7. Skiltyje **Nepavyko susieti su registru** rodomos VU programos, kurių kodo registre nėra arba jis neaiškus. Jei kurios trūksta, [sukurk ją ranka](#kurimas).
 8. Jei prie naujos programos sąraše nenurodytas padalinys, pasirink jį. Kitaip programa nebus pridėta.

@@ -611,6 +611,60 @@ test('a handover keeps the dates and submitted study details and leaves personal
         ->and($incomingTerm->additional_photo)->toBeNull();
 });
 
+describe('a handover opened before someone else saved', function (): void {
+    beforeEach(function (): void {
+        $this->programmes = StudyProgram::factory()->count(3)->forTenant($this->tenant)->create();
+        $this->people = ['staying' => makeUser($this->tenant), 'outgoing' => makeUser($this->tenant)];
+        $this->terms = collect($this->people)->values()->map(fn (User $user, int $index) => Dutiable::factory()->active()
+            ->forDuty($this->duty)->forUser($user)->withStudyProgram($this->programmes[$index])
+            ->create(['study_degrees' => ['BA'], 'study_program_note' => ['lt' => '1 kursas']]));
+        $this->payload = [
+            'user_changes' => [
+                [
+                    'user_id' => $this->people['staying']->id, 'action' => 'add', 'term_id' => $this->terms[0]->id,
+                    'study_program_ids' => [$this->programmes[1]->id, $this->programmes[0]->id], 'study_degrees' => ['BA'],
+                ],
+                ['user_id' => $this->people['outgoing']->id, 'action' => 'remove', 'end_date' => today()->toDateString()],
+            ],
+            'expected_terms' => $this->terms->map(fn (Dutiable $term, int $index): array => [
+                'id' => $term->id, 'user_id' => $term->dutiable_id,
+                'study_program_ids' => [$this->programmes[$index]->id], 'study_degrees' => ['BA'],
+                'languages' => null, 'study_program_note' => ['lt' => '1 kursas', 'en' => ''],
+            ])->all(),
+        ];
+    });
+
+    test('goes through while the terms are as the page showed them', function (): void {
+        asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), $this->payload)->assertSessionHasNoErrors();
+
+        expect($this->terms[0]->fresh()->studyPrograms->modelKeys())->toBe([$this->programmes[1]->id, $this->programmes[0]->id])
+            ->and($this->terms[1]->fresh()->end_date->toDateString())->toBe(today()->toDateString());
+    });
+
+    test('is refused by name and saves nothing once a term was edited', function (int $index, Closure $edit): void {
+        $edit($this->terms[$index]->fresh(), $this->programmes[2]);
+        $programmes = $this->terms[0]->fresh()->studyPrograms->modelKeys();
+        $end = $this->terms[1]->fresh()->end_date;
+
+        asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), $this->payload)
+            ->assertSessionHasErrors(["expected_terms.$index" => __('dutiables.assign.term_changed', ['name' => $this->terms[$index]->dutiable->name])]);
+
+        expect($this->terms[0]->fresh()->studyPrograms->modelKeys())->toBe($programmes)
+            ->and($this->terms[1]->fresh()->end_date?->toDateString())->toBe($end?->toDateString());
+    })->with([
+        'programme added to the person staying' => [0, fn (Dutiable $term, StudyProgram $programme) => $term->studyPrograms()->attach($programme, ['position' => 1])],
+        'note changed for the person leaving' => [1, fn (Dutiable $term) => $term->update(['study_program_note' => ['lt' => '2 kursas']])],
+        'term of the person staying ended' => [0, fn (Dutiable $term) => $term->update(['end_date' => today()->subDay()->toDateString()])],
+    ]);
+
+    test('a term to extend has to come with what the page showed for it', function (): void {
+        unset($this->payload['expected_terms']);
+
+        asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), $this->payload)
+            ->assertSessionHasErrors('user_changes.0.term_id');
+    });
+});
+
 test('batch additions attach a new person’s profile photo and an existing person’s term photo', function (): void {
     Storage::fake('spatieMediaLibrary');
     $this->dutyManagerDuty->givePermissionTo('users.create.padalinys');

@@ -18,9 +18,11 @@ use App\Services\UserMergeDutyEmails;
 use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MergeRepointer;
 use App\Support\MorphMap;
+use App\Support\UserMergeGuard;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /** Transfers related data before permanently deleting duplicate accounts; UserMergeCoverageTest keeps the maps complete. */
 class MergeUsers
@@ -95,9 +97,6 @@ class MergeUsers
     public static function execute(User $keptUser, Collection $sources, string $loginEmail, ?User $actor = null, array $dutiableEmailIds = []): void
     {
         $merge = fn () => DB::transaction(function () use ($keptUser, $sources, $loginEmail, $actor, $dutiableEmailIds): void {
-            $moveLogins = $actor === null || $actor->can('updateIdentity', $keptUser);
-            abort_unless($moveLogins || $loginEmail === $keptUser->email, 403);
-
             $movedRows = collect();
             $merged = [];
             $preservedEmails = [];
@@ -105,6 +104,10 @@ class MergeUsers
             $dutyIds = Dutiable::query()->where('dutiable_type', MorphMap::alias(User::class))
                 ->whereIn('dutiable_id', $sources->pluck('id')->push($keptUser->id))->select('duty_id');
             app(DutyAssignmentService::class)->lockDuties(Duty::withTrashed()->whereIn('id', $dutyIds)->get());
+            $sources = self::lockUsers($keptUser, $sources, $actor);
+
+            $moveLogins = $actor === null || $actor->can('updateIdentity', $keptUser);
+            abort_unless($moveLogins || $loginEmail === $keptUser->email, 403);
 
             if ($dutiableEmailIds !== []) {
                 abort_unless($actor instanceof User, 403);
@@ -171,6 +174,34 @@ class MergeUsers
         });
 
         $actor === null ? DutyAssignmentActor::system($merge) : DutyAssignmentActor::as($actor, $merge);
+    }
+
+    /**
+     * Another merge or edit may have finished since the request read these accounts, so they are
+     * locked in id order after the duties, reloaded and checked again.
+     *
+     * @param  Collection<int, User>  $sources
+     * @return Collection<int, User>
+     */
+    private static function lockUsers(User $keptUser, Collection $sources, ?User $actor): Collection
+    {
+        $ids = $sources->pluck('id')->push($keptUser->id)->unique();
+        $locked = User::query()->whereKey($ids->all())->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+
+        if ($locked->count() !== $ids->count()) {
+            throw ValidationException::withMessages(['kept_user_id' => __('users.merge.stale')]);
+        }
+
+        $keptUser->setRawAttributes($locked->get($keptUser->id)->getAttributes(), true)->unsetRelations();
+        $sources = $sources->map(fn (User $source): User => $locked->get($source->id))->values();
+
+        foreach ($actor === null ? [] : $sources as $index => $source) {
+            if (($reason = UserMergeGuard::refusalReason($actor, $keptUser, $source)) !== null) {
+                throw ValidationException::withMessages(["source_user_ids.{$index}" => $reason]);
+            }
+        }
+
+        return $sources;
     }
 
     /**

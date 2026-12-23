@@ -44,6 +44,7 @@ return [
         'photos_preserved' => 'Prijungiamų paskyrų nuotraukos automatiškai išsaugomos prie jų pareigų laikotarpių. Esamos laikotarpių nuotraukos išlieka.',
         'email_selection_changed' => 'Pasirinktam laikotarpiui el. pašto pridėti negalima arba pasirinkti keli adresai persidengiantiems laikotarpiams. Patikrink pasirinkimą.',
 
+        'stale' => 'Šie nariai ką tik buvo pakeisti arba sujungti. Įkelk puslapį iš naujo ir bandyk dar kartą.',
         'login_email_locked' => 'Šios paskyros prisijungimo el. pašto keisti negali. Sujungus liks dabartinis adresas.',
         'logins_dropped' => 'Prijungiamų paskyrų „Microsoft“ prisijungimas ir naršyklės pranešimai nebus perkelti.',
         'name_mismatch' => 'Sujungti galima tik to paties asmens įrašus, o :name vardas ir pavardė nesutampa.',

@@ -3,13 +3,17 @@
 namespace App\Actions;
 
 use App\Actions\Dutiables\ReconcileExOfficioSeats;
+use App\Enums\MailingListSourceType;
+use App\Listeners\QueueMailingListSync;
 use App\Models\Duty;
+use App\Models\MailingListSource;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
 use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MergeRepointer;
 use App\Support\MorphMap;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -41,7 +45,7 @@ class MergeDuties
     ];
 
     /** Moved by their own rules below: assignments collapse, quotas keep the looser limit, self-links drop. */
-    public const array CUSTOM = ['dutiables', 'duty_successions', 'duty_tenant', 'ex_officio_duties', 'learning_audiences'];
+    public const array CUSTOM = ['dutiables', 'duty_successions', 'duty_tenant', 'ex_officio_duties', 'learning_audiences', 'mailing_list_sources'];
 
     /**
      * @param  Collection<int, Duty>  $sources
@@ -73,6 +77,8 @@ class MergeDuties
                 ];
                 $merged = [];
 
+                $affectedMailingListIds = self::mergeMailingListSources($kept, $sourceIds);
+
                 foreach ($sources as $source) {
                     $moved = self::moveRows($kept, $source);
                     $summary['moved_types'] += $moved['duty_duty_type'];
@@ -95,9 +101,13 @@ class MergeDuties
                 // Holders already on the kept duty gain the moved roles without any dutiable event.
                 $holderIds = $kept->dutiables()->where('dutiable_type', MorphMap::alias(User::class))->pluck('dutiable_id')->unique();
 
-                DB::afterCommit(function () use ($kept, $holderIds): void {
+                DB::afterCommit(function () use ($kept, $holderIds, $affectedMailingListIds): void {
                     ForgetUserAccess::execute($holderIds);
                     $kept->fresh()?->searchable();
+
+                    if ($affectedMailingListIds !== []) {
+                        QueueMailingListSync::queueSync();
+                    }
                 });
 
                 return $summary;
@@ -241,5 +251,56 @@ class MergeDuties
         DB::table('ex_officio_duties')->whereIn('target_duty_id', $sourceIds)->delete();
 
         return $moved;
+    }
+
+    /**
+     * Rows on one list that differ in address, filters or expiry all stay; exact twins drop.
+     *
+     * @param  list<string>  $sourceIds
+     * @return list<string> the lists whose members may have changed
+     */
+    private static function mergeMailingListSources(Duty $kept, array $sourceIds): array
+    {
+        $sources = MailingListSource::query()
+            ->where('type', MailingListSourceType::Duty)
+            ->whereIn('source_id', $sourceIds)
+            ->orderBy('id')
+            ->get();
+
+        if ($sources->isEmpty()) {
+            return [];
+        }
+
+        $affectedListIds = $sources->pluck('mailing_list_id')->unique()->values()->all();
+
+        $signature = fn (MailingListSource $row): string => json_encode([
+            $row->mailing_list_id,
+            $row->address_mode->value,
+            Arr::sortRecursive($row->filters ?? []),
+            $row->expires_on?->toDateString(),
+        ], JSON_THROW_ON_ERROR);
+
+        $seen = MailingListSource::query()
+            ->where('type', MailingListSourceType::Duty)
+            ->whereIn('mailing_list_id', $affectedListIds)
+            ->where('source_id', $kept->id)
+            ->get()
+            ->mapWithKeys(fn (MailingListSource $row): array => [$signature($row) => true])
+            ->all();
+
+        foreach ($sources as $row) {
+            $key = $signature($row);
+
+            if (isset($seen[$key])) {
+                $row->delete();
+
+                continue;
+            }
+
+            $row->update(['source_id' => $kept->id]);
+            $seen[$key] = true;
+        }
+
+        return $affectedListIds;
     }
 }

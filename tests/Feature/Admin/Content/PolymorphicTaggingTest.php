@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Tag;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 pest()->use(RefreshDatabase::class);
 
@@ -161,4 +162,28 @@ describe('tag merge', function (): void {
 
         $this->assertSoftDeleted('tags', ['id' => $source->id]);
     });
+
+    test('trashed content keeps its tag through a merge', function (bool $alreadyTagged): void {
+        $source = Tag::factory()->create();
+        $target = Tag::factory()->create();
+        $owners = ['news' => News::factory()->create(), 'pages' => Page::factory()->create(), 'calendars' => Calendar::factory()->create()];
+
+        foreach ($owners as $relation => $owner) {
+            $source->{$relation}()->attach($owner);
+            if ($alreadyTagged) {
+                $target->{$relation}()->attach($owner);
+            }
+            $owner->delete();
+        }
+        Cache::put('all-tags-for-inertia', 'stale');
+
+        asUser($this->editor)->post(route('tags.processMerge'), ['target_tag_id' => $target->id, 'source_tag_ids' => [$source->id]])
+            ->assertSessionHas('success');
+
+        foreach ($owners as $relation => $owner) {
+            $owner->restore();
+            expect($target->{$relation}()->pluck($owner->getTable().'.id')->all())->toBe([$owner->id]);
+        }
+        expect(Cache::get('all-tags-for-inertia'))->not->toBe('stale');
+    })->with(['only the merged tag' => false, 'both tags' => true]);
 });

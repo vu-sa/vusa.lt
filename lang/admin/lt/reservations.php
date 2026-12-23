@@ -180,6 +180,7 @@ return [
         'description' => 'Rezervacijos aprašymas',
         'description_notice' => 'Sujungtoje rezervacijoje bus rodomas tik žemiau pateiktas aprašymas.',
         'participants' => 'Sujungtos rezervacijos teikėjai',
+        'deleted_participant' => ':name (paskyra ištrinta)',
         'access' => ':participants galės peržiūrėti ir tvarkyti rezervaciją „:reservation“ bei matyti jos istoriją.',
         'no_match' => 'Tinkamų rezervacijų nerasta.',
         'search_failed' => 'Paieška nepavyko. Bandyk dar kartą.',

@@ -44,6 +44,7 @@ return [
         'photos_preserved' => 'Source account photos are automatically kept with their duty periods. Existing duty-period photos stay unchanged.',
         'email_selection_changed' => 'The selected period cannot receive this email, or multiple addresses were selected for overlapping periods. Check the selection.',
 
+        'stale' => 'These members were just changed or merged. Reload the page and try again.',
         'login_email_locked' => 'You cannot change this account’s login email. The current address will be kept after merging.',
         'logins_dropped' => 'The Microsoft login and browser notifications of the merged accounts will not carry over.',
         'name_mismatch' => 'Only records of the same person can be merged, and the name of :name does not match.',

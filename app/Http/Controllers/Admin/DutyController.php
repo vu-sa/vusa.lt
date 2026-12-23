@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\BuildDutyIndexQuery;
+use App\Actions\Dutiables\EnsureTermsUnchanged;
 use App\Actions\Duties\CreateDuty;
 use App\Actions\Duties\GetAssignableExOfficioDuties;
 use App\Actions\GetAttachableTypesForDuty;
@@ -478,6 +479,7 @@ class DutyController extends AdminController
     private function applyWizardChanges(Duty $duty, ?int $tenantId, array $validated, User $actor, SyncImageMedia $images): void
     {
         $this->assignments->lockDuty($duty);
+        app(EnsureTermsUnchanged::class)->execute($duty, $tenantId, $validated['expected_terms'] ?? []);
 
         $changes = collect($validated['user_changes'])->groupBy('action', preserveKeys: true);
         $createdUsers = [];
@@ -553,6 +555,7 @@ class DutyController extends AdminController
         $existing = isset($attributes['start_date'])
             ? null
             : $this->assignments->manualTerms($duty->id, $userId, $tenantId)->notEnded()
+                ->when(isset($change['term_id']), fn ($terms) => $terms->whereKey($change['term_id']))
                 ->orderBy('start_date')->orderBy('id')->lockForUpdate()->first();
 
         if ($existing === null) {

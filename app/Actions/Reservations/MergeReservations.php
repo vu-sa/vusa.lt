@@ -37,6 +37,8 @@ final class MergeReservations
                 }
             }
 
+            // The selection also loaded deleted accounts, and those must not be given tasks.
+            $target->unsetRelation('users');
             app(ReservationReviewTaskSynchronizer::class)->reconcile($target, false, merged: true);
             app(ReservationTaskSynchronizer::class)->syncAfterMerge($target);
 

@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Resources\CommentResource;
 use App\Models\Comment;
 use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Goal;
+use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
@@ -129,6 +131,38 @@ describe('merging assignments', function (): void {
             ->and($survivor->end_date)->toBeNull()
             ->and($survivor->studyPrograms->modelKeys())->toBe([$existingProgram->id, $studyProgram->id])
             ->and($survivor->studyDegreeValues())->toBe(['BA', 'MA']);
+    });
+
+    test('collapsing overlapping terms during a duty merge preserves comment duty attribution', function (): void {
+        $person = User::factory()->create();
+        $meeting = Meeting::factory()->hasAttached($this->institution)->create();
+
+        $keptTerm = Dutiable::factory()->forDuty($this->target)->forUser($person)->create([
+            'start_date' => '2024-01-01',
+            'end_date' => null,
+        ]);
+        $losingTerm = Dutiable::factory()->forDuty($this->source)->forUser($person)->create([
+            'start_date' => '2024-06-01',
+            'end_date' => '2024-12-01',
+        ]);
+        $comment = Comment::factory()->create([
+            'commentable_type' => 'meeting',
+            'commentable_id' => $meeting->id,
+            'user_id' => $person->id,
+            'author_dutiable_id' => $losingTerm->id,
+        ]);
+
+        asUser($this->admin)->post(route('duties.mergeDuties'), [
+            'target_duty_id' => $this->target->id,
+            'source_duty_ids' => [$this->source->id],
+        ])->assertSessionHasNoErrors();
+
+        $fresh = $comment->fresh()->load('authorDutiable.duty.institution.tenant');
+        $serialized = (new CommentResource($fresh))->toArray(request());
+
+        expect($fresh->author_dutiable_id)->toBe($keptTerm->id)
+            ->and($serialized['author_duty'])->not->toBeNull()
+            ->and($serialized['author_duty']['dutiable_id'])->toBe($keptTerm->id);
     });
 
     test('does not collapse two genuinely separate stints for the same person', function (): void {

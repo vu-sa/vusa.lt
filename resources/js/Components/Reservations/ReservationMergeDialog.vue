@@ -34,7 +34,7 @@
           <p class="font-medium">
             {{ $t('reservations.merge.participants') }}
           </p>
-          <p>{{ preview.participants.join(', ') }}</p>
+          <p>{{ participantNames }}</p>
           <ul v-if="accessChanges.length" class="space-y-1 text-sm text-muted-foreground">
             <li v-for="record in accessChanges" :key="record.id">
               {{ $t('reservations.merge.access', { reservation: record.name, participants: record.gains.join(', ') }) }}
@@ -58,7 +58,7 @@ import { apiRequest } from '@/Composables/apiRequest';
 
 interface Preview {
   description: string | null;
-  participants: string[];
+  participants: { name: string; deleted: boolean }[];
   records: { id: string; name: string; gains: string[] }[];
   preview_token: string;
 }
@@ -72,6 +72,9 @@ const targetId = ref<string | number | null>(null);
 const loading = ref(false);
 const error = ref('');
 const accessChanges = computed(() => preview.value?.records.filter(record => record.gains.length) ?? []);
+const participantNames = computed(() => preview.value?.participants
+  .map(({ name, deleted }) => (deleted ? $t('reservations.merge.deleted_participant', { name }) : name))
+  .join(', '));
 let request: AbortController | undefined;
 onBeforeUnmount(() => request?.abort());
 

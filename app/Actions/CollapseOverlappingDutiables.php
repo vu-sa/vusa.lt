@@ -8,6 +8,7 @@ use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Support\Dutiables\DutyAssignmentActor;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -117,6 +118,7 @@ class CollapseOverlappingDutiables
             }
 
             self::copyDetails($survivor, $loser);
+            self::repointComments($loser, $survivor);
 
             $derivedSeats = $loser->derivedDutiables()->with('studyPrograms')->get();
             if ($derivedSeats->isEmpty()) {
@@ -130,6 +132,7 @@ class CollapseOverlappingDutiables
                 $keptSeat = $derived->ended_by_institution_deactivation ? null : $keptSeats->firstWhere('duty_id', $derived->duty_id);
                 if ($keptSeat !== null) {
                     self::copyDetails($keptSeat, $derived);
+                    self::repointComments($derived, $keptSeat);
                     activity()->performedOn($keptSeat)->event('source_repointed')
                         ->withProperties(['old' => ['via_dutiable_id' => $oldSourceId], 'via_dutiable_id' => $survivor->id,
                             'removed_seat_id' => $derived->id])
@@ -197,5 +200,81 @@ class CollapseOverlappingDutiables
             $survivor->refreshImageCache('photo');
             DB::afterCommit(fn () => $survivor->fresh()?->afterImageMediaChanged('photo'));
         }
+    }
+
+    /**
+     * Moves comment attributions off a term before it is deleted. When several survivors share its
+     * span, each comment moves to the one covering its posting date, else the nearest by date.
+     *
+     * @param  Dutiable|Collection<int, Dutiable>  $survivors
+     */
+    public static function repointComments(Dutiable $loser, Dutiable|Collection $survivors): void
+    {
+        $targets = ($survivors instanceof Collection ? $survivors : collect([$survivors]))
+            ->reject(fn (Dutiable $target): bool => $target->id === $loser->id)
+            ->values();
+
+        if ($targets->isEmpty()) {
+            return;
+        }
+
+        if ($targets->count() === 1) {
+            DB::table('comments')
+                ->where('author_dutiable_id', $loser->id)
+                ->update([
+                    'author_dutiable_id' => $targets->first()->id,
+                    'updated_at' => DB::raw('updated_at'),
+                ]);
+
+            return;
+        }
+
+        $comments = DB::table('comments')
+            ->where('author_dutiable_id', $loser->id)
+            ->get(['id', 'created_at']);
+
+        foreach ($comments as $comment) {
+            $postedAt = $comment->created_at !== null ? Carbon::parse($comment->created_at) : null;
+            $chosen = self::pickCommentSurvivor($targets, $postedAt);
+
+            DB::table('comments')
+                ->where('id', $comment->id)
+                ->update([
+                    'author_dutiable_id' => $chosen->id,
+                    'updated_at' => DB::raw('updated_at'),
+                ]);
+        }
+    }
+
+    /** @param Collection<int, Dutiable> $targets */
+    private static function pickCommentSurvivor(Collection $targets, ?Carbon $postedAt): Dutiable
+    {
+        $day = $postedAt?->copy()->startOfDay();
+
+        /** @var Dutiable $chosen */
+        $chosen = $targets->sort(function (Dutiable $a, Dutiable $b) use ($day): int {
+            $rank = static function (Dutiable $target) use ($day): array {
+                if ($day === null) {
+                    return [0, $target->start_date->toDateString(), $target->id];
+                }
+
+                $start = $target->start_date->copy()->startOfDay();
+                $end = $target->end_date?->copy()->startOfDay();
+
+                if ($day->lt($start)) {
+                    $distance = (int) $day->diffInDays($start);
+                } elseif ($end !== null && $day->gt($end)) {
+                    $distance = (int) $end->diffInDays($day);
+                } else {
+                    $distance = 0;
+                }
+
+                return [$distance, $target->start_date->toDateString(), $target->id];
+            };
+
+            return $rank($a) <=> $rank($b);
+        })->first();
+
+        return $chosen;
     }
 }

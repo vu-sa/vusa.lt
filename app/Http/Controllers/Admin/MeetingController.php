@@ -31,6 +31,7 @@ use App\Services\MeetingPresenter;
 use App\Services\MeetingRepresentativeResolver;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\SeasonRewards;
+use App\Services\Typesense\MeetingSearchLock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Carbon;
@@ -378,15 +379,25 @@ class MeetingController extends AdminController
         $redirect_url = $request->validated('redirect_to') ?? back()->getTargetUrl();
 
         // `delete` suffices for a discardable meeting: it holds nothing but what its creator just typed.
-        if ($meeting->isDiscardable()) {
-            DB::transaction(fn () => $meeting->forceDelete());
+        $discarded = app(MeetingSearchLock::class)->run($meeting->id, fn (): bool => DB::transaction(function () use ($meeting): bool {
+            $fresh = Meeting::query()->lockForUpdate()->find($meeting->id);
 
-            return redirect($redirect_url)->with('success', __('messages.meeting.discarded'));
-        }
+            if ($fresh === null) {
+                return false;
+            }
 
-        $meeting->delete();
+            if ($fresh->isDiscardable()) {
+                $fresh->forceDelete();
 
-        return redirect($redirect_url)->with('success', __('messages.meeting.deleted'));
+                return true;
+            }
+
+            $fresh->delete();
+
+            return false;
+        }));
+
+        return redirect($redirect_url)->with('success', $discarded ? __('messages.meeting.discarded') : __('messages.meeting.deleted'));
     }
 
     #[Authorize('restore', 'meeting')]
