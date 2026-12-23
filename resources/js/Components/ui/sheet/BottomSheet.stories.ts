@@ -3,6 +3,7 @@ import { expect, screen, userEvent, within } from 'storybook/test';
 import { ref } from 'vue';
 
 import preview from '#storybook/preview';
+import { openOverlay } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
@@ -29,12 +30,12 @@ export const Filters = meta.story({
   render: () => ({
     components: { Button, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle },
     setup() {
-      const open = ref(true);
+      const open = ref(false);
 
       return { open };
     },
     template: `
-      <Button variant="outline" @click="open = true">Filtrai</Button>
+      <Button variant="outline" data-testid="overlay-trigger" @click="open = true">Filtrai</Button>
       <Sheet v-model:open="open">
         <SheetContent side="bottom" class="max-h-[85dvh] overflow-y-auto">
           <SheetHeader><SheetTitle>Filtrai</SheetTitle><SheetDescription>Pasirink, ką rodyti.</SheetDescription></SheetHeader>
@@ -43,25 +44,31 @@ export const Filters = meta.story({
       </Sheet>
     `,
   }),
-  play: expectHandle,
+  play: async (context) => {
+    await openOverlay(context);
+    await expectHandle();
+  },
 });
 
 export const Form = meta.story({
   render: () => ({
     components: { Button, SheetForm },
     setup() {
-      const open = ref(true);
+      const open = ref(false);
 
       return { open };
     },
     template: `
-      <Button variant="outline" @click="open = true">Nauja žyma</Button>
+      <Button variant="outline" data-testid="overlay-trigger" @click="open = true">Nauja žyma</Button>
       <SheetForm v-model:open="open" title="Nauja žyma" description="Pakeitimai neišsaugoti, todėl uždarant paklausiama." dirty>
         <div class="px-6 py-4">Formos laukai</div>
       </SheetForm>
     `,
   }),
-  play: expectHandle,
+  play: async (context) => {
+    await openOverlay(context);
+    await expectHandle();
+  },
 });
 
 export const Menu = meta.story({

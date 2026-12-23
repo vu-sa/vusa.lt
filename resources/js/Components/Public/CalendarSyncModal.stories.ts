@@ -1,6 +1,8 @@
 import { expect, screen } from 'storybook/test';
 
 import preview from '#storybook/preview';
+import { openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
+import { phoneStory } from '@/mocks/phoneStory';
 
 import CalendarSyncModal from './CalendarSyncModal.vue';
 
@@ -9,8 +11,16 @@ const meta = preview.meta({
   title: 'Public/CalendarSyncModal',
   component: CalendarSyncModal,
   globals: { surface: 'public' },
-  tags: ['!autodocs'],
-  args: { showModal: true },
+  args: { showModal: false },
+  argTypes: { showModal: { table: { disable: true } } },
+  render: () => ({
+    components: { CalendarSyncModal, OverlayTrigger },
+    template: `
+      <OverlayTrigger v-slot="{ open, setOpen }" label="Sinchronizuoti kalendorių">
+        <CalendarSyncModal :show-modal="open" @close="setOpen(false)" />
+      </OverlayTrigger>`,
+  }),
+  play: openOverlay,
 });
 
 export default meta;
@@ -18,8 +28,9 @@ export default meta;
 export const Default = meta.story();
 
 export const Phone = meta.story({
-  globals: { viewport: { value: 'phone', isRotated: false } },
-  play: async () => {
+  ...phoneStory,
+  play: async (context) => {
+    await openOverlay(context);
     const dialog = await screen.findByRole('dialog');
     await expect(dialog.scrollWidth).toBe(dialog.clientWidth);
     for (const tab of screen.getAllByRole('tab')) {

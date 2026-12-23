@@ -1,6 +1,7 @@
 import { expect, screen } from 'storybook/test';
 
 import preview from '#storybook/preview';
+import { openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,17 +22,16 @@ const meta = preview.meta({
   component: DialogContent,
   subcomponents: { AlertDialogContent },
   globals: { surface: 'admin' },
-  // An open dialog covers the page, so each one gets its own frame on the Docs page.
-  parameters: { a11y: { test: 'error' }, docs: { story: { inline: false, height: '420px' } } },
+  parameters: { a11y: { test: 'error' } },
 });
 
 export default meta;
 
 export const Default = meta.story({
   render: () => ({
-    components: { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle },
+    components: { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, OverlayTrigger },
     template: `
-      <Dialog default-open>
+      <OverlayTrigger v-slot="{ open, setOpen }" label="Dalytis"><Dialog :open @update:open="setOpen">
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Posėdžio nuoroda</DialogTitle>
@@ -39,18 +39,19 @@ export const Default = meta.story({
           </DialogHeader>
           <DialogFooter><Button variant="brand">Kopijuoti nuorodą</Button></DialogFooter>
         </DialogContent>
-      </Dialog>`,
+      </Dialog></OverlayTrigger>`,
   }),
-  play: async () => {
+  play: async (context) => {
+    await openOverlay(context);
     await expect(await screen.findByRole('button', { name: 'Uždaryti' })).toBeVisible();
   },
 });
 
 export const Confirmation = meta.story({
   render: () => ({
-    components: { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle },
+    components: { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, OverlayTrigger },
     template: `
-      <AlertDialog default-open>
+      <OverlayTrigger v-slot="{ open, setOpen }" label="Ištrinti posėdį"><AlertDialog :open @update:open="setOpen">
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Ištrinti posėdį?</AlertDialogTitle>
@@ -61,9 +62,7 @@ export const Confirmation = meta.story({
             <AlertDialogAction>Ištrinti</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
-      </AlertDialog>`,
+      </AlertDialog></OverlayTrigger>`,
   }),
-  play: async () => {
-    await expect(await screen.findByRole('alertdialog')).toBeVisible();
-  },
+  play: openOverlay,
 });

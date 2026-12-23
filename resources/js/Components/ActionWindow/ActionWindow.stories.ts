@@ -1,12 +1,13 @@
 import { CalendarDays, CalendarSearch, History, Landmark } from '@lucide/vue';
 import type { Decorator } from '@storybook/vue3-vite';
-import { screen, expect } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { defaultPageProps } from '@/mocks/defaultPageProps';
+import { openOverlay } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import { withPageProps } from '@/mocks/withPageProps';
 import { createActionWindowProvider } from '@/Composables/useActionWindow';
+import { Button } from '@/Components/ui/button';
 import { ModelEnum } from '@/Types/enums';
 
 import ActionChoiceButton from './ActionChoiceButton.vue';
@@ -106,17 +107,14 @@ export const Open = meta.story({
     ...defaultPageProps(),
     adminNavigation: { workspaces: [{ key: 'atstovavimas', label: '', description: '', sections: [], menu: [], createActions }] },
   })],
-  parameters: { layout: 'fullscreen', docs: { story: { inline: false, height: '640px' } } },
   render: () => ({
-    components: { ActionWindow },
-    setup() {
-      createActionWindowProvider().open();
-    },
-    template: '<ActionWindow />',
+    components: { ActionWindow, Button },
+    setup: () => ({ actionWindow: createActionWindowProvider() }),
+    template: `
+      <Button variant="outline" data-testid="overlay-trigger" @click="actionWindow.open()">Veiksmai</Button>
+      <ActionWindow />`,
   }),
-  play: async () => {
-    await expect(await screen.findByRole('dialog')).toBeVisible();
-  },
+  play: openOverlay,
 });
 
 export const OpenPhone = meta.story({

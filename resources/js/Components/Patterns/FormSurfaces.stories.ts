@@ -2,6 +2,7 @@ import { ListTree, Send } from '@lucide/vue';
 import { ref } from 'vue';
 
 import preview from '#storybook/preview';
+import { openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
@@ -106,10 +107,11 @@ export const CollapsiblePanels = meta.story({
 });
 
 export const Sheet = meta.story({
+  play: openOverlay,
   render: () => ({
-    components: { SheetForm, FormSection, Input, Label },
+    components: { OverlayTrigger, SheetForm, FormSection, Input, Label },
     template: `
-      <SheetForm :open="true" title="Priskirti narį" description="Pasirink narį ir nurodyk, nuo kada jis eina šias pareigas." save-label="Priskirti">
+      <OverlayTrigger v-slot="{ open, setOpen }" label="Atidaryti formą"><SheetForm :open @update:open="setOpen" title="Priskirti narį" description="Pasirink narį ir nurodyk, nuo kada jis eina šias pareigas." save-label="Priskirti">
         <div class="space-y-1.5">
           <Label for="story-member">Narys</Label>
           <Input id="story-member" />
@@ -117,29 +119,31 @@ export const Sheet = meta.story({
         <template #danger-zone>
           <p class="text-sm text-muted-foreground">Pavojingi veiksmai — po laukais, ne apačioje.</p>
         </template>
-      </SheetForm>
+      </SheetForm></OverlayTrigger>
     `,
   }),
 });
 
 export const EditSheet = meta.story({
+  play: openOverlay,
   render: () => ({
-    components: { SheetForm, Input, Label },
+    components: { OverlayTrigger, SheetForm, Input, Label },
     template: `
-      <SheetForm :open="true" title="Redaguoti žymą" description="Žymos duomenys ir išsaugojimo datos." created-at="2026-10-01T10:15:00Z" updated-at="2026-10-27T14:30:00Z">
+      <OverlayTrigger v-slot="{ open, setOpen }" label="Atidaryti formą"><SheetForm :open @update:open="setOpen" title="Redaguoti žymą" description="Žymos duomenys ir išsaugojimo datos." created-at="2026-10-01T10:15:00Z" updated-at="2026-10-27T14:30:00Z">
         <div class="space-y-2">
           <Label for="story-tag">Pavadinimas</Label>
           <Input id="story-tag" model-value="Stipendijos" />
         </div>
-      </SheetForm>
+      </SheetForm></OverlayTrigger>
     `,
   }),
 });
 
 /** Translatable fields follow one LT | EN switch, as on `FormPage`; the dot marks the language with gaps. */
 export const SheetWithLanguages = meta.story({
+  play: openOverlay,
   render: () => ({
-    components: { SheetForm, Input, Label },
+    components: { OverlayTrigger, SheetForm, Input, Label },
     setup() {
       const locale = ref<'lt' | 'en'>('lt');
       const name = ref({ lt: 'Stipendijos', en: '' });
@@ -147,8 +151,9 @@ export const SheetWithLanguages = meta.story({
       return { locale, name };
     },
     template: `
-      <SheetForm
-        :open="true"
+      <OverlayTrigger v-slot="{ open, setOpen }" label="Atidaryti formą"><SheetForm
+        :open
+        @update:open="setOpen"
         title="Redaguoti žymą"
         v-model:locale="locale"
         :available-locales="['lt', 'en']"
@@ -159,14 +164,15 @@ export const SheetWithLanguages = meta.story({
           <Label for="story-tag-name">Pavadinimas</Label>
           <Input id="story-tag-name" v-model="name[locale]" />
         </div>
-      </SheetForm>
+      </SheetForm></OverlayTrigger>
     `,
   }),
 });
 
 export const Confirm = meta.story({
+  play: openOverlay,
   render: () => ({
-    components: { ConfirmDialog },
-    template: `<ConfirmDialog :open="true" title="Ištrinti priskyrimą?" description="Pareigybės laikotarpis bus pašalintas." confirm-label="Ištrinti" destructive />`,
+    components: { ConfirmDialog, OverlayTrigger },
+    template: `<OverlayTrigger v-slot="{ open, setOpen }" label="Ištrinti"><ConfirmDialog :open @update:open="setOpen" title="Ištrinti priskyrimą?" description="Pareigybės laikotarpis bus pašalintas." confirm-label="Ištrinti" destructive /></OverlayTrigger>`,
   }),
 });
