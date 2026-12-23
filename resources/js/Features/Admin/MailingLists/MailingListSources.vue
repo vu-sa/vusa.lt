@@ -49,6 +49,7 @@
         <li v-for="exclusion in exclusions" :key="exclusion.id" class="flex min-h-11 items-center justify-between gap-3 py-2">
           <span class="min-w-0">
             <span class="block truncate text-sm">{{ exclusion.email }}</span>
+            <span v-if="exclusion.person_name" class="block truncate text-xs text-muted-foreground">{{ exclusion.person_name }}</span>
             <span v-if="exclusion.note" class="block text-xs text-muted-foreground">{{ exclusion.note }}</span>
           </span>
           <Button

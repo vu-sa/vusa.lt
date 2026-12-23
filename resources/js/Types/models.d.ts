@@ -1594,6 +1594,7 @@ declare global {
       // columns
       id: string
       mailing_list_id: string
+      user_id?: string | null
       email: string
       note?: string | null
       created_by?: string | null

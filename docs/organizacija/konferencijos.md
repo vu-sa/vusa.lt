@@ -59,7 +59,7 @@ Iš Mailman įkeltos naujos konferencijos platformoje atsiranda kaip rankiniu b�
 
 ### Šaltiniai {#saltiniai}
 
-Automatiškai valdomos konferencijos gavėjai – visų jos šaltinių sąjunga, atėmus išimtis.
+Automatiškai valdomos konferencijos gavėjai – visų jos šaltinių sąjunga, atėmus išimtis. Jei išimties adresas priklauso nariui, po juo rodomas nario vardas, ir narys lieka neįtrauktas net pasikeitus jo adresui.
 Skaičiuojami tik šiandien galiojantys pareigybių laikotarpiai (pabaigos diena dar įskaičiuojama),
 o neaktyvios pareigybės ir institucijos praleidžiamos.
 

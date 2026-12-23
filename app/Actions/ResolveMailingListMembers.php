@@ -60,11 +60,18 @@ class ResolveMailingListMembers
 
         $this->collectSources($mailingList, [...$visitedListIds, strtolower($mailingList->id)]);
 
+        $exclusions = $mailingList->exclusions()->get(['email', 'user_id']);
+        $excludedUsers = $exclusions->pluck('user_id')->filter()->flip();
+
         foreach ($this->holders as $userId => $holder) {
+            if ($excludedUsers->has($userId)) {
+                continue;
+            }
+
             $this->addAddress(new MailingListRecipient($holder['email'], $holder['name'], $userId, $holder['reasons'], $holder['fromAssignment']));
         }
 
-        $excluded = $mailingList->exclusions()->pluck('email')->map(fn (string $email) => strtolower($email))->all();
+        $excluded = $exclusions->pluck('email')->map(fn (string $email) => strtolower($email))->all();
 
         return collect($this->addresses)
             ->reject(fn (MailingListRecipient $recipient) => in_array($recipient->email, $excluded, true))

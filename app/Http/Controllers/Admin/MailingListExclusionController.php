@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Requests\MailingLists\StoreMailingListExclusionRequest;
 use App\Listeners\QueueMailingListSync;
 use App\Models\MailingList;
+use App\Models\MailingListExclusion;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -18,6 +19,7 @@ class MailingListExclusionController extends AdminController
         try {
             $mailingList->withSyncLock(fn () => $mailingList->exclusions()->create([
                 ...$request->safe()->only(['email', 'note']),
+                'user_id' => MailingListExclusion::ownerOf($request->validated('email')),
                 'created_by' => $request->user()->id,
             ]));
         } catch (LockTimeoutException) {

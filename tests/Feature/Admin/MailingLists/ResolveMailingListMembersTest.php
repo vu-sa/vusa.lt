@@ -8,6 +8,7 @@ use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionType;
 use App\Models\MailingList;
+use App\Models\MailingListExclusion;
 use App\Models\MailingListSource;
 use App\Models\Pivots\Dutiable;
 use App\Models\Role;
@@ -222,6 +223,41 @@ describe('addresses', function (): void {
         $this->list->exclusions()->create(['email' => 'EXCLUDED@vusa.lt']);
 
         expect(mailingListEmails($this->list))->toBe(['kept@vusa.lt']);
+    });
+
+    test('an excluded person stays off the list under a new address', function (): void {
+        $institution = Institution::factory()->for($this->main)->create();
+        $user = mailingListSeat($institution, 'old@stud.vu.lt');
+        mailingListSeat($institution, 'colleague@stud.vu.lt');
+        mailingListSource($this->list, MailingListSourceType::Institution, $institution->id);
+        $this->list->exclusions()->create(['email' => 'old@stud.vu.lt', 'user_id' => $user->id]);
+
+        $user->update(['email' => 'new@stud.vu.lt']);
+
+        expect(mailingListEmails($this->list))->toBe(['colleague@stud.vu.lt']);
+    });
+});
+
+describe('the person behind an excluded address', function (): void {
+    beforeEach(function (): void {
+        $this->institution = Institution::factory()->for($this->main)->create();
+    });
+
+    test('is found by account or assignment address', function (): void {
+        $user = mailingListSeat($this->institution, 'person@stud.vu.lt', ['additional_email' => 'person@vusa.lt']);
+
+        expect(MailingListExclusion::ownerOf('Person@stud.vu.lt'))->toBe($user->id)
+            ->and(MailingListExclusion::ownerOf('person@vusa.lt'))->toBe($user->id)
+            ->and(MailingListExclusion::ownerOf('nobody@vusa.lt'))->toBeNull();
+    });
+
+    test('is nobody for a shared address or a duty mailbox', function (): void {
+        mailingListSeat($this->institution, 'a@stud.vu.lt', ['additional_email' => 'shared@vusa.lt']);
+        mailingListSeat($this->institution, 'b@stud.vu.lt', ['additional_email' => 'shared@vusa.lt']);
+        mailingListSeat($this->institution, 'c@stud.vu.lt', ['additional_email' => 'mailbox@vusa.lt'], ['email' => 'mailbox@vusa.lt']);
+
+        expect(MailingListExclusion::ownerOf('shared@vusa.lt'))->toBeNull()
+            ->and(MailingListExclusion::ownerOf('mailbox@vusa.lt'))->toBeNull();
     });
 });
 

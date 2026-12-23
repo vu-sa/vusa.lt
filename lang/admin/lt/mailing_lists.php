@@ -154,7 +154,7 @@ return [
     ],
 
     'exclusions' => [
-        'intro' => 'Šie adresai nebus konferencijoje, net jei atitinka šaltinį.',
+        'intro' => 'Šie adresai nebus konferencijoje, net jei atitinka šaltinį. Jei po adresu matai vardą, žmogus nebus įtrauktas ir pasikeitus jo adresui.',
         'add' => 'Pridėti išimtį',
         'remove' => 'Pašalinti',
         'empty' => 'Išimčių nėra.',

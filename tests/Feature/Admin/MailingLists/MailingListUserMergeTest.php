@@ -26,14 +26,15 @@ test('merging users preserves mailing list identities and authorship', function 
     $list = MailingList::factory()->for(Tenant::main())->create();
     $member = MailingListMember::factory()->for($list)->create(['user_id' => $sourceUser->id]);
     $source = MailingListSource::factory()->for($list)->create(['created_by' => $sourceUser->id]);
-    $exclusion = MailingListExclusion::factory()->for($list)->create(['created_by' => $sourceUser->id]);
+    $exclusion = MailingListExclusion::factory()->for($list)->create(['created_by' => $sourceUser->id, 'user_id' => $sourceUser->id]);
 
     MergeUsers::execute($kept, collect([$sourceUser]), $kept->email);
 
     $this->assertModelMissing($sourceUser);
     expect($member->fresh()->user_id)->toBe($kept->id)
         ->and($source->fresh()->created_by)->toBe($kept->id)
-        ->and($exclusion->fresh()->created_by)->toBe($kept->id);
+        ->and($exclusion->fresh()->created_by)->toBe($kept->id)
+        ->and($exclusion->fresh()->user_id)->toBe($kept->id);
 });
 
 test('merging duties repoints duty mailing list sources, preserves recipients and queues sync after commit', function (): void {
