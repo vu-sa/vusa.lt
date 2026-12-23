@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import type { SearchMatchDocument } from '@/Search/core/matches';
 import { FilterUtils, quoteFilterValue } from '@/Search/core/services/FilterUtils';
 import { listingDateSort, useListingSearch, type FacetOption, type ListingSearchSort } from '@/Search/public/composables/useListingSearch';
+import { NEWS_COLLECTION, NEWS_SEARCH_DEFAULTS } from '@/Search/public/news';
 import type { NewsItem } from '@/Types/contentParts';
 import { imageFromSearch } from '@/Types/media';
 
@@ -97,7 +98,7 @@ export function useNewsSearch(options: UseNewsSearchOptions = {}) {
   };
 
   const { items: news, ...listing } = useListingSearch<NewsDocument, NewsItem>({
-    collection: 'public_news',
+    collection: NEWS_COLLECTION,
     perPage,
     initialItems: options.initialNews?.map(item => ({ ...item })),
     initialTotal: options.initialTotal,
@@ -105,8 +106,9 @@ export function useNewsSearch(options: UseNewsSearchOptions = {}) {
     facets: { tenant_shortname: tenantFacets, year: yearFacets, tag_names: tagFacets },
     buildFilters: buildFilterConditions,
     buildSort: (sort, hasQuery) => listingDateSort('publish_time', sort, hasQuery, 'desc'),
-    queryBy: 'title,short,tenant_name,tenant_shortname,tag_names',
-    queryByWeights: '10,4,2,2,3',
+    // Archive listing also searches unit and tag names beyond the shared defaults.
+    queryBy: `${NEWS_SEARCH_DEFAULTS.query_by},tenant_name,tenant_shortname,tag_names`,
+    queryByWeights: `${NEWS_SEARCH_DEFAULTS.query_by_weights},2,2,3`,
     mapDocument: documentToNewsItem,
   });
 

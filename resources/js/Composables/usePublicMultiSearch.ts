@@ -38,6 +38,9 @@ import {
   MEETING_RELEVANCE_SORT,
   meetingSearchDefaults,
 } from '@/Search/public/meetings';
+import { CALENDAR_BROWSE_SORT, CALENDAR_COLLECTION, CALENDAR_RELEVANCE_SORT, CALENDAR_SEARCH_DEFAULTS } from '@/Search/public/calendar';
+import { NEWS_BROWSE_SORT, NEWS_COLLECTION, NEWS_RELEVANCE_SORT, NEWS_SEARCH_DEFAULTS } from '@/Search/public/news';
+import { PAGE_BROWSE_SORT, PAGE_COLLECTION, PAGE_RELEVANCE_SORT, PAGE_SEARCH_DEFAULTS } from '@/Search/public/pages';
 
 import type { PageProps } from '@/Types/index';
 
@@ -138,31 +141,29 @@ const COLLECTIONS: CollectionDef[] = [
   },
   {
     id: 'news',
-    configKey: 'public_news',
-    fallbackName: 'public_news',
+    configKey: NEWS_COLLECTION,
+    fallbackName: NEWS_COLLECTION,
     buildParams: query => ({
-      query_by: 'title,short',
-      query_by_weights: '10,4',
-      sort_by: hasRealQuery(query) ? '_text_match:desc,publish_time:desc' : 'publish_time:desc',
+      ...NEWS_SEARCH_DEFAULTS,
+      sort_by: hasRealQuery(query) ? NEWS_RELEVANCE_SORT : NEWS_BROWSE_SORT,
     }),
   },
   {
     id: 'pages',
-    configKey: 'public_pages',
-    fallbackName: 'public_pages',
+    configKey: PAGE_COLLECTION,
+    fallbackName: PAGE_COLLECTION,
     buildParams: query => ({
-      query_by: 'title',
-      sort_by: hasRealQuery(query) ? '_text_match:desc,created_at:desc' : 'created_at:desc',
+      ...PAGE_SEARCH_DEFAULTS,
+      sort_by: hasRealQuery(query) ? PAGE_RELEVANCE_SORT : PAGE_BROWSE_SORT,
     }),
   },
   {
     id: 'calendar',
-    configKey: 'calendar',
-    fallbackName: 'calendar',
+    configKey: CALENDAR_COLLECTION,
+    fallbackName: CALENDAR_COLLECTION,
     buildParams: query => ({
-      query_by: 'title,title_lt,title_en',
-      query_by_weights: '10,8,8',
-      sort_by: hasRealQuery(query) ? '_text_match:desc,date:desc' : 'date:desc',
+      ...CALENDAR_SEARCH_DEFAULTS,
+      sort_by: hasRealQuery(query) ? CALENDAR_RELEVANCE_SORT : CALENDAR_BROWSE_SORT,
     }),
   },
 ];
