@@ -10,7 +10,6 @@
     :save-label="view === 'reorder' ? $t('Išsaugoti tvarką') : undefined"
     :available-locales="view === 'edit' ? ['lt', 'en'] : []"
     :missing-locale-counts="{ en: missingEnglish ? 1 : 0 }"
-    :locale-note="editLocale === 'en' ? $t('learning_library.section_manager.editing_english') : undefined"
     @submit="submit"
   >
     <template v-if="view === 'list'" #footer>

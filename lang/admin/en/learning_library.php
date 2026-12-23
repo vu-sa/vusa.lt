@@ -21,7 +21,6 @@ return [
         'name' => 'Name',
         'description_label' => 'Description',
         'description_hint' => 'One sentence under the section name on the wiki home.',
-        'editing_english' => 'Editing the English version',
         'no_english' => 'no English',
         'articles' => '{0} No entries|{1} :count entry|[2,*] :count entries',
         'empty' => 'No sections yet.',

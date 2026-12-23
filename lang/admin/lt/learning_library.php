@@ -21,7 +21,6 @@ return [
         'name' => 'Pavadinimas',
         'description_label' => 'Aprašymas',
         'description_hint' => 'Vienas sakinys po skyriaus pavadinimu wiki pradžioje.',
-        'editing_english' => 'Redaguoji anglišką versiją',
         'no_english' => 'nėra anglų k.',
         'articles' => '{0} Įrašų nėra|{1} :count įrašas|[2,9] :count įrašai|[10,*] :count įrašų',
         'empty' => 'Skyrių dar nėra.',

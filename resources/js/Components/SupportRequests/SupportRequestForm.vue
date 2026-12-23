@@ -19,53 +19,43 @@
       <StatusBadge :status="supportRequestStatuses[supportRequest.status]" />
     </template>
 
-    <FormSection
-      :title="$t('Pranešimo informacija')"
-      :description="$t('Aprašyk problemą ar idėją taip, kad ją būtų galima suprasti ir įvertinti.')"
-    >
-      <FormFieldWrapper id="title" :label="$t('Pavadinimas')" required :error="form.errors.title">
-        <Input
-          id="title"
-          v-model="form.title"
-          :placeholder="$t('Trumpai nusakyk problemą ar idėją...')"
-          :class="['h-11', fieldSurfaceClass]"
-        />
-      </FormFieldWrapper>
+    <FormFieldWrapper id="title" :label="$t('Pavadinimas')" required :error="form.errors.title">
+      <Input
+        id="title"
+        v-model="form.title"
+        :placeholder="$t('Trumpai nusakyk problemą ar idėją...')"
+        :class="['h-11', fieldSurfaceClass]"
+      />
+    </FormFieldWrapper>
 
-      <FormFieldWrapper id="description" :label="$t('Aprašymas')" required :error="form.errors.description">
-        <Textarea
-          id="description"
-          v-model="form.description"
-          rows="5"
-          :placeholder="$t('Išsamiai aprašyk, kas nutiko, kaip atkartoti problemą arba ką siūlai patobulinti...')"
-          :class="fieldSurfaceClass"
-        />
-      </FormFieldWrapper>
+    <FormFieldWrapper id="description" :label="$t('Aprašymas')" required :error="form.errors.description">
+      <Textarea
+        id="description"
+        v-model="form.description"
+        rows="5"
+        :placeholder="$t('Išsamiai aprašyk, kas nutiko, kaip atkartoti problemą arba ką siūlai patobulinti...')"
+        :class="fieldSurfaceClass"
+      />
+    </FormFieldWrapper>
 
-      <div>
-        <FormFieldWrapper id="context_url" :label="$t('Susijęs puslapis (URL)')" :error="form.errors.context_url">
-          <Input
-            id="context_url"
-            v-model="form.context_url"
-            type="url"
-            placeholder="https://vusa.lt/..."
-            :class="['h-11', fieldSurfaceClass]"
-          />
-        </FormFieldWrapper>
-      </div>
-    </FormSection>
+    <FormFieldWrapper id="context_url" :label="$t('Susijęs puslapis (URL)')" :error="form.errors.context_url">
+      <Input
+        id="context_url"
+        v-model="form.context_url"
+        type="url"
+        placeholder="https://vusa.lt/..."
+        :class="['h-11', fieldSurfaceClass]"
+      />
+    </FormFieldWrapper>
 
     <FormSection
       :title="$t('Ekrano nuotraukos ir failai')"
       :description="$t('Pridėk vaizdų, kurie padėtų greičiau suprasti pranešimą.')"
     >
       <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <Label class="text-sm font-medium">{{ $t('Ekrano nuotraukos ir failai') }}</Label>
-          <span class="text-xs text-muted-foreground">
-            {{ $t('Iki 5 failų (JPG, PNG, WebP)') }}
-          </span>
-        </div>
+        <p class="text-xs text-muted-foreground">
+          {{ $t('Iki 5 failų (JPG, PNG, WebP)') }}
+        </p>
 
         <div
           :class="[

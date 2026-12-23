@@ -11,7 +11,6 @@
     :initial-focus="focusField ? FIELD_IDS[focusField] : undefined"
     :available-locales="['lt', 'en']"
     :missing-locale-counts
-    :locale-note="locale === 'en' ? $t('meetings.agenda.editing_english') : undefined"
     @update:open="emit('update:open', $event)"
     @cancel="load"
     @submit="save"
