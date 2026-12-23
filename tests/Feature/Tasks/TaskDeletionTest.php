@@ -2,6 +2,7 @@
 
 use App\Models\Institution;
 use App\Models\Meeting;
+use App\Models\Reservation;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
@@ -38,36 +39,83 @@ describe('deleting a task', function (): void {
 });
 
 describe('deleting the taskable', function (): void {
-    test('soft deleting a meeting deletes its tasks', function (): void {
+    test('soft deleting a meeting deletes open tasks and keeps completed and cancelled ones', function (): void {
         $meeting = Meeting::factory()->hasAttached($this->institution)->create();
-        $task = taskWithAssignee($meeting, ActionType::AgendaCompletion);
+        $open = taskWithAssignee($meeting, ActionType::AgendaCompletion);
+        $completed = taskWithAssignee($meeting, ActionType::Manual);
+        $completed->update(['completed_at' => now()]);
+        $cancelled = taskWithAssignee($meeting, ActionType::AgendaCreation);
+        $cancelled->update(['completed_at' => now(), 'cancelled_at' => now()]);
 
         $meeting->delete();
 
         expect(Meeting::withTrashed()->whereKey($meeting->id)->exists())->toBeTrue()
-            ->and(Task::query()->whereKey($task->id)->exists())->toBeFalse();
+            ->and(Task::query()->whereKey($open->id)->exists())->toBeFalse()
+            ->and(Task::query()->whereKey($completed->id)->exists())->toBeTrue()
+            ->and(Task::query()->whereKey($cancelled->id)->exists())->toBeTrue();
     });
 
-    test('force deleting a meeting deletes its tasks', function (): void {
+    test('force deleting a meeting from the trash removes all tasks and their assignees', function (): void {
         $meeting = Meeting::factory()->hasAttached($this->institution)->create();
-        $task = taskWithAssignee($meeting, ActionType::AgendaCompletion);
+        $open = taskWithAssignee($meeting, ActionType::AgendaCompletion);
+        $completed = taskWithAssignee($meeting, ActionType::Manual);
+        $completed->update(['completed_at' => now()]);
+        $cancelled = taskWithAssignee($meeting, ActionType::AgendaCreation);
+        $cancelled->update(['completed_at' => now(), 'cancelled_at' => now()]);
+
+        $meeting->delete();
+        expect(Task::query()->whereKey([$completed->id, $cancelled->id])->count())->toBe(2);
 
         $meeting->forceDelete();
 
-        expect(Task::query()->whereKey($task->id)->exists())->toBeFalse();
+        expect(Task::query()->whereKey([$open->id, $completed->id, $cancelled->id])->exists())->toBeFalse()
+            ->and(DB::table('task_user')->whereIn('task_id', [$open->id, $completed->id, $cancelled->id])->exists())->toBeFalse();
     });
 
-    test('deleting an institution deletes its tasks', function (): void {
-        $task = Task::factory()->create([
+    test('soft deleting an institution deletes open tasks and keeps completed and cancelled ones', function (): void {
+        $open = Task::factory()->create([
             'taskable_type' => 'institution',
             'taskable_id' => $this->institution->id,
             'action_type' => ActionType::PeriodicityGap,
         ]);
-        $task->users()->attach(User::factory()->create()->id);
+        $open->users()->attach(User::factory()->create()->id);
+
+        $completed = Task::factory()->completed()->create([
+            'taskable_type' => 'institution',
+            'taskable_id' => $this->institution->id,
+            'action_type' => ActionType::PeriodicityGap,
+        ]);
+        $completed->users()->attach(User::factory()->create()->id);
+
+        $cancelled = Task::factory()->completed()->create([
+            'taskable_type' => 'institution',
+            'taskable_id' => $this->institution->id,
+            'action_type' => ActionType::PeriodicityGap,
+            'cancelled_at' => now(),
+        ]);
+        $cancelled->users()->attach(User::factory()->create()->id);
 
         $this->institution->delete();
 
-        expect(Task::query()->whereKey($task->id)->exists())->toBeFalse();
+        expect(Task::query()->whereKey($open->id)->exists())->toBeFalse()
+            ->and(Task::query()->whereKey($completed->id)->exists())->toBeTrue()
+            ->and(Task::query()->whereKey($cancelled->id)->exists())->toBeTrue();
+    });
+
+    test('deleting a reservation removes all tasks and their assignees', function (): void {
+        $reservation = Reservation::factory()->create();
+        $open = Task::factory()->forReservation($reservation)->withActionType(ActionType::Pickup)->create();
+        $completed = Task::factory()->forReservation($reservation)->completed()->withActionType(ActionType::Return)->create();
+        $cancelled = Task::factory()->forReservation($reservation)->completed()->withActionType(ActionType::Approval)->create(['cancelled_at' => now()]);
+
+        foreach ([$open, $completed, $cancelled] as $task) {
+            $task->users()->attach(User::factory()->create()->id);
+        }
+
+        $reservation->delete();
+
+        expect(Task::query()->whereKey([$open->id, $completed->id, $cancelled->id])->exists())->toBeFalse()
+            ->and(DB::table('task_user')->whereIn('task_id', [$open->id, $completed->id, $cancelled->id])->exists())->toBeFalse();
     });
 });
 

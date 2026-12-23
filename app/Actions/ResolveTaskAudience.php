@@ -38,7 +38,15 @@ class ResolveTaskAudience
         /** @var Collection<int, User> $assignees */
         $assignees = collect($task->users->all());
 
-        if ($assignees->isEmpty() || self::isManual($task)) {
+        if ($assignees->isEmpty()) {
+            return $assignees;
+        }
+
+        if ($task->loadMissing('taskable')->taskable === null) {
+            return collect();
+        }
+
+        if (self::isManual($task)) {
             return $assignees;
         }
 

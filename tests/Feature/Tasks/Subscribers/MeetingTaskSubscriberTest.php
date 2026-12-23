@@ -270,6 +270,25 @@ test('repopulation keeps a completed agenda task and gives a missing one seven d
     Notification::assertNothingSent();
 });
 
+test('repopulation skips an already complete meeting without a task in dry-run and live runs', function (): void {
+    [$meeting, $task] = $this->createMeetingWithCompletionTask(1);
+    $meeting->agendaItems->sole()->updateQuietly(['type' => AgendaItemType::Informational]);
+    $task->delete();
+    Notification::fake();
+
+    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true, '--dry-run' => true])
+        ->doesntExpectOutputToContain('Would create agenda completion task')
+        ->expectsOutputToContain('Created: 0, Skipped: 1')
+        ->assertSuccessful();
+
+    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true])
+        ->expectsOutputToContain('Created: 0, Skipped: 1')
+        ->assertSuccessful();
+
+    expect($meeting->tasks()->where('action_type', ActionType::AgendaCompletion)->exists())->toBeFalse();
+    Notification::assertNothingSent();
+});
+
 test('removing the last agenda item replaces open completion work with creation work', function (): void {
     [$meeting, $task] = $this->createMeetingWithCompletionTask(1);
     $meeting->agendaItems->sole()->delete();
@@ -1332,15 +1351,65 @@ describe('restoring a trashed meeting', function (): void {
             ->and($agendaTasks($meeting)->sole()->metadata['items_total'])->toBe(2);
     });
 
-    test('recreates nothing, and mails nobody, for a meeting whose agenda is filled in', function () use ($agendaTasks): void {
-        [$meeting] = $this->createMeetingWithCompletionTask(2);
+    test('keeps the completed task, creates no duplicate, and mails nobody for a meeting whose agenda is filled in', function () use ($agendaTasks): void {
+        [$meeting, $task] = $this->createMeetingWithCompletionTask(2);
         $meeting->agendaItems->each->update(['type' => AgendaItemType::Informational]);
+        $completedAt = $task->fresh()->completed_at;
 
         $meeting->delete();
         Notification::fake();
         $meeting->restore();
 
-        expect($agendaTasks($meeting)->count())->toBe(0);
+        $kept = $agendaTasks($meeting)->sole();
+        expect($kept->id)->toBe($task->id)
+            ->and($kept->completed_at->equalTo($completedAt))->toBeTrue();
         Notification::assertNothingSent();
+    });
+
+    test('does not revive a cancelled agenda task or create a new one', function () use ($agendaTasks): void {
+        [$meeting, $task] = $this->createMeetingWithCreationTask();
+        $cancelledAt = now()->startOfSecond();
+        $task->update(['completed_at' => $cancelledAt, 'cancelled_at' => $cancelledAt]);
+
+        $meeting->delete();
+        Notification::fake();
+        $meeting->restore();
+
+        $kept = $agendaTasks($meeting)->sole();
+        expect($kept->id)->toBe($task->id)
+            ->and($kept->cancelled_at?->equalTo($cancelledAt))->toBeTrue()
+            ->and($kept->completed_at?->equalTo($cancelledAt))->toBeTrue();
+        Notification::assertNothingSent();
+    });
+
+    test('reopens a kept completed task without duplicating it and refreshes its assignees when the agenda is incomplete', function () use ($agendaTasks): void {
+        [$meeting, $task] = $this->createMeetingWithCompletionTask(1, InstitutionScope::Vusa);
+        $item = $meeting->agendaItems->sole();
+        $item->update(['type' => AgendaItemType::Voting]);
+        Vote::factory()->for($item, 'agendaItem')->create(['decision' => 'positive']);
+        expect($task->fresh()->completed_at)->not->toBeNull();
+
+        $meeting->delete();
+
+        $institution = $meeting->institutions->sole();
+        $cadence = Cadence::factory()->for($institution)->create([
+            'start_date' => now()->subMonth()->toDateString(),
+            'end_date' => now()->addMonth()->toDateString(),
+        ]);
+        $secretary = User::factory()->create();
+        InstitutionSecretary::create([
+            'institution_id' => $institution->id,
+            'cadence_id' => $cadence->id,
+            'user_id' => $secretary->id,
+        ]);
+        // Switching to an external body requires student_vote and student_benefit, making the agenda incomplete.
+        $institution->types()->sync([InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create()->id]);
+
+        $meeting->restore();
+
+        $reopened = $agendaTasks($meeting)->sole();
+        expect($reopened->id)->toBe($task->id)
+            ->and($reopened->completed_at)->toBeNull()
+            ->and($reopened->users()->pluck('users.id')->all())->toBe([$secretary->id]);
     });
 });

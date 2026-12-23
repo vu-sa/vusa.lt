@@ -28,7 +28,7 @@ export interface TaskAction extends CollectionRowAction {
 export function getTaskActions(task: TaskDisplayData): TaskAction[] {
   const actions: TaskAction[] = [];
 
-  if (!task.completed_at && isPeriodicityGapTask(task) && isInstitutionTask(task)) {
+  if (!task.completed_at && isPeriodicityGapTask(task) && isInstitutionTask(task) && !isOrphanedTask(task)) {
     // The action window then asks whether a meeting took place or there was none.
     actions.push({
       key: 'report',
