@@ -1,5 +1,6 @@
 import { computed, defineComponent, h, onBeforeUnmount, type Component } from 'vue';
 
+import { createActionWindowProvider } from '@/Composables/useActionWindow';
 import { globalProgress } from '@/Composables/useTutorialProgress';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { ADVENT_ANCHORS } from '@/Features/Admin/Seasons';
@@ -45,6 +46,7 @@ const Stage = defineComponent({
     root.classList.toggle('a11y-contrast', props.highContrast);
     const fetchSpy = stubApi();
     createUIPreferencesProvider();
+    createActionWindowProvider();
     globalProgress.value = props.spotlights ? {} : everySpotlightDismissed;
     localStorage.removeItem('show-meeting-tab');
     // ShowMeeting returns to its agenda on a meeting it has not seen, over the tab the story asks for.

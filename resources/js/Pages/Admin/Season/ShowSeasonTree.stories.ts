@@ -77,10 +77,17 @@ const advent: AdventData = (() => {
 
 const allowedKinds = [...ORNAMENT_CATEGORIES.flatMap(category => category.kinds), ...advent.doors.flatMap(door => door.kind ? [door.kind] : [])];
 
+/** The page locks itself once `locksAt` passes, so a fixed date would break the open stories that day. */
+const midnightIn = (days: number) => {
+  const midnight = new Date();
+  midnight.setHours(24 * days, 0, 0, 0);
+  return midnight.toISOString();
+};
+
 const baseArgs = {
   year: 2026,
   locked: true,
-  locksAt: '2026-12-24T00:00:00+02:00',
+  locksAt: midnightIn(5),
   ornaments,
   emblems: sampleEmblems,
   heartedIds: [],
@@ -104,7 +111,7 @@ const meta = preview.meta({
 export default meta;
 
 export const Open = meta.story({ args: { locked: false } });
-export const Locked = meta.story();
+export const Locked = meta.story({ args: { locksAt: midnightIn(0) } });
 
 const mine = { ...ornaments[2]!, user: { id: 'me', name: 'Test User' } };
 const withMine = [...ornaments.filter(other => other.id !== 'c'), mine];
@@ -121,11 +128,7 @@ export const FindMine = meta.story({
 export const LastDay = meta.story({
   args: {
     locked: false,
-    locksAt: (() => {
-      const midnight = new Date();
-      midnight.setHours(24, 0, 0, 0);
-      return midnight.toISOString();
-    })(),
+    locksAt: midnightIn(1),
   },
 });
 
