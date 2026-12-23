@@ -59,7 +59,7 @@ Rules for Docs and Controls:
 - **Overlays stay closed on Docs pages.** Spread `...overlayStory(Component, 'Button label')` from `@/mocks/overlayStory`; it renders a trigger button and a `play` that opens it, and Docs pages leave it closed. A framed story (`inline: false`) does run its own `play` on a Docs page, so guard anything that opens, scrolls or focuses with `inDocsFrame()`. For markup without an `open` model, wrap it in `OverlayTrigger` with `play: openOverlay`. Never set `open: true` in `args`.
 - **Every form has a story beside its component**, titled `Admin/Forms/<Content | People | Representation | Reservations | Learning | Other | Settings>/<Name>`, with `Create` and `Edit` where both exist.
 - Spread `...pageForm()` (full page, framed on Docs because two copies share field ids) or `...sheetForm()` from `@/mocks/formStory`. Both add page props, providers and an empty API; pass `{ pageProps, apiData }` to change them.
-- Docs pages with framed stories are widened, and a `pageForm()` frame is never narrower than 1024px (`desktopFrame`), so asides stay beside the form.
+- Docs pages with framed stories are widened, and a `pageForm()` frame is laid out at 1152px or more and scaled down to fit (`desktopFrame`), so asides stay beside the form without sideways scrolling.
 - Take units, types, people and tags from `@/mocks/formFixtures`.
 
 ## Accessibility

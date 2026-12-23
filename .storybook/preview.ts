@@ -26,6 +26,32 @@ setup((app) => {
   }
 });
 
+/** Above Tailwind's `lg` (1024px), where a page's aside drops under its main column. */
+const DESKTOP_FRAME_WIDTH = 1152;
+const DESKTOP_FRAME_SCALE = 0.9;
+
+/** Shrinks a Docs frame instead of scrolling it: a wheel over the frame never reaches a scroller around it. */
+function fitDesktopFrame(frame: HTMLIFrameElement) {
+  const box = frame.closest('.docs-story');
+  if (!box || frame.dataset.fitted) {
+    return;
+  }
+  frame.dataset.fitted = 'true';
+  const height = frame.offsetHeight;
+
+  new ResizeObserver(() => {
+    const scale = Math.min(DESKTOP_FRAME_SCALE, box.clientWidth / DESKTOP_FRAME_WIDTH);
+    Object.assign(frame.style, {
+      display: 'block',
+      width: `${box.clientWidth / scale}px`,
+      height: `${height / scale}px`,
+      marginBottom: `${height - height / scale}px`,
+      transform: `scale(${scale})`,
+      transformOrigin: '0 0',
+    });
+  }).observe(box);
+}
+
 /**
  * Mirrors production: `data-surface="public"|"admin"` and `.dark` on `<html>`, plus syncing
  * VueUse's `vueuse-color-scheme` key so components calling `useDark()` stay in step.
@@ -66,8 +92,7 @@ const withSurfaceAndTheme: Decorator = (story, context) => {
       frame.style.width = '390px';
     }
     else if (context.parameters.desktopFrame) {
-      // Tailwind's `lg`: below it a page's aside drops under its main column.
-      frame.style.minWidth = '1024px';
+      fitDesktopFrame(frame);
     }
   }
 
