@@ -5,8 +5,8 @@
     </p>
     <div
       :class="[
-        'relative flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center 2xl:gap-4',
-        center ? 'items-center sm:justify-center' : 'items-start',
+        'relative flex flex-col gap-3 @xl/rc-block:flex-row @xl/rc-block:flex-wrap @xl/rc-block:items-center 2xl:@4xl/rc-block:gap-4',
+        center ? 'items-center @xl/rc-block:justify-center' : 'items-start',
         buttons?.length ? props.class : undefined,
       ]"
     >

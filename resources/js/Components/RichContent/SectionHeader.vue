@@ -69,7 +69,7 @@ const resolvedLevel = computed<SectionHeadingLevel>(() => {
 // hidden the same gap reads as dead space, so tighten it — the section's outer spacing still comes
 // from its `padding` option ("Vidiniai tarpai").
 const rootClass = computed(() => [
-  props.showSeparator ? 'mb-10 md:mb-12' : 'mb-6 md:mb-8',
+  props.showSeparator ? 'mb-10 @min-[44rem]/rc-block:mb-12' : 'mb-6 @min-[44rem]/rc-block:mb-8',
   props.align === 'start' ? 'text-left' : 'text-center',
 ]);
 </script>

@@ -2,8 +2,8 @@
   <div
     v-if="buttons && buttons.length > 0"
     :class="[
-      'flex flex-col gap-3 sm:flex-row sm:items-center 2xl:gap-4',
-      center ? 'items-center sm:justify-center' : 'items-start',
+      'flex flex-col gap-3 @xl/rc-block:flex-row @xl/rc-block:items-center 2xl:@4xl/rc-block:gap-4',
+      center ? 'items-center @xl/rc-block:justify-center' : 'items-start',
       props.class,
     ]"
   >
@@ -15,7 +15,7 @@
           :variant="button.variant === 'outline' ? (resolvedOnDark ? 'brand-outline-on-dark' : 'outline') : 'brand'"
           voice="brand"
           size="lg"
-          class="w-full sm:w-auto"
+          class="w-full @xl/rc-block:w-auto"
         >
           <RCIcon v-if="button.icon" :name="button.icon" class="size-4" />
           {{ button.text }}

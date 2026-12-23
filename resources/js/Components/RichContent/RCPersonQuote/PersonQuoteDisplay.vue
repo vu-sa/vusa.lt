@@ -10,7 +10,7 @@
     <figure ref="figureRef" :class="['flex flex-col gap-5', align === 'center' ? 'items-center text-center' : 'items-start text-left']">
       <span class="text-6xl font-serif leading-none text-brand/20" aria-hidden="true">&ldquo;</span>
 
-      <blockquote class="rc-prose -mt-8 w-full text-xl font-medium leading-relaxed text-foreground md:text-2xl">
+      <blockquote class="rc-prose -mt-8 w-full text-xl font-medium leading-relaxed text-foreground @min-[44rem]/rc-block:text-2xl">
         <TiptapEditor v-if="isQuoteLive"
           :model-value="element.json_content?.quote" preset="minimal" prose-style
           :placeholder="$t('rich-content.person_quote_quote')" data-rc-interactive

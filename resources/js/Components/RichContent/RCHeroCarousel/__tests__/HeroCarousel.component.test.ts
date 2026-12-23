@@ -111,8 +111,8 @@ describe('HeroCarouselDisplay', () => {
       'u-display',
       'text-white',
       'text-3xl',
-      'sm:text-5xl',
-      'lg:text-6xl',
+      '@xl/rc-block:text-5xl',
+      '@min-[52rem]/rc-block:text-6xl',
     ]));
     expect(wrapper.text()).toContain('VU SA kviečia');
     expect(wrapper.text()).toContain('Paantraštė');
@@ -127,8 +127,8 @@ describe('HeroCarouselDisplay', () => {
     const wrapper = mount(HeroCarouselDisplay, { props: { element: makeElement([{ title }]) }, global: { stubs } });
 
     const classes = wrapper.find('h2').classes();
-    expect(classes).toEqual(expect.arrayContaining(['text-[1.75rem]', 'sm:text-4xl', 'lg:text-5xl']));
-    expect(classes).not.toContain('lg:text-6xl');
+    expect(classes).toEqual(expect.arrayContaining(['text-[1.75rem]', '@xl/rc-block:text-4xl', '@min-[52rem]/rc-block:text-5xl']));
+    expect(classes).not.toContain('@min-[52rem]/rc-block:text-6xl');
   });
 
   it('sets the description on a fixed-white rc-prose so it stays readable on the photo scrim in light mode', () => {
@@ -182,7 +182,7 @@ describe('HeroCarouselDisplay', () => {
     });
     const centeredButtonRow = centered.findAll('.carousel-item-stub')[0]!.find('.mt-7');
     expect(centeredButtonRow.classes()).toContain('items-center');
-    expect(centeredButtonRow.classes()).toContain('sm:justify-center');
+    expect(centeredButtonRow.classes()).toContain('@xl/rc-block:justify-center');
 
     const start = mount(HeroCarouselDisplay, {
       props: { element: makeElement() },
@@ -190,7 +190,7 @@ describe('HeroCarouselDisplay', () => {
     });
     const startButtonRow = start.findAll('.carousel-item-stub')[0]!.find('.mt-7');
     expect(startButtonRow.classes()).toContain('items-start');
-    expect(startButtonRow.classes()).not.toContain('sm:justify-center');
+    expect(startButtonRow.classes()).not.toContain('@xl/rc-block:justify-center');
   });
 
   it('centers the narrower subtitle and description boxes too, not just the button row', () => {
@@ -292,8 +292,8 @@ describe('HeroCarouselDisplay', () => {
     const medium = mount(HeroCarouselDisplay, { props: { element: makeElement([], { height: 'md' }) }, global: { stubs } });
 
     // jsdom cannot lay out Tailwind utilities, so assert the responsive padding wiring.
-    expect(small.find('.carousel-item-stub .relative.z-10').classes()).toEqual(expect.arrayContaining(['pb-16', 'sm:pb-20']));
-    expect(medium.find('.carousel-item-stub .relative.z-10').classes()).toEqual(expect.arrayContaining(['pb-20', 'sm:pb-24']));
+    expect(small.find('.carousel-item-stub .relative.z-10').classes()).toEqual(expect.arrayContaining(['pb-16', '@xl/rc-block:pb-20']));
+    expect(medium.find('.carousel-item-stub .relative.z-10').classes()).toEqual(expect.arrayContaining(['pb-20', '@xl/rc-block:pb-24']));
   });
 
   it('renders a static hero without carousel stub when there is only one slide', () => {

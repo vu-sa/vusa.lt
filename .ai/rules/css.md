@@ -50,3 +50,7 @@ Page layout, navigation, the shell, dialogs and sheets follow the window. A comp
 - `@md` is 28rem, `md` is 48rem. Pick a threshold from the content, about 14rem per column.
 - Name the container (`@container/split`) and put it on a parent: an element cannot query itself, and a container collapses inside a shrink-to-fit parent.
 - For plain field grids prefer `grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]`, which needs no container.
+
+## Rich content blocks query `/rc-block`, bands use `--rc-bleed`
+Blocks use `@…/rc-block` variants, never window breakpoints: they also render in news articles, beside a ToC and in editor panes. `RCSection` declares the container; a block without it declares its own on the section root.
+A threshold above the block's own cap never matches (`inner="wide"` leaves 70rem). Editor and preview hosts carry `.rc-host`, so full-width bands stop at the pane.

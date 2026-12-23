@@ -6,7 +6,7 @@
     :show-separator="element.options?.showSeparator" inner="wide"
     :editable @update:header="updateOptions"
   >
-    <div ref="statisticsRef" class="relative flex flex-wrap mx-auto font-bold text-xl leading-tight justify-center gap-6 md:gap-8">
+    <div ref="statisticsRef" class="relative flex flex-wrap mx-auto font-bold text-xl leading-tight justify-center gap-6 @min-[44rem]/rc-block:gap-8">
       <div v-for="(numberStat, index) in element.json_content" :key="index"
         class="group/stat relative cursor-pointer" :data-rc-interactive="editable ? '' : undefined"
         role="button" tabindex="0"

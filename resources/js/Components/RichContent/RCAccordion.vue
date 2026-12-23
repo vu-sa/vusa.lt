@@ -30,20 +30,20 @@
                  to its <AccordionHeader> wrapper instead, one level up. -->
             <AccordionTrigger
               :as="editable ? 'div' : 'button'"
-              class="px-4 py-3 text-left hover:bg-secondary/60 sm:px-6 sm:py-4 [&[data-state=open]]:bg-secondary/60"
+              class="px-4 py-3 text-left hover:bg-secondary/60 @xl/rc-block:px-6 @xl/rc-block:py-4 [&[data-state=open]]:bg-secondary/60"
               :class="editable ? 'cursor-pointer' : undefined"
             >
-              <span v-if="!editable" class="text-sm font-medium text-foreground sm:text-base">{{ item.label }}</span>
+              <span v-if="!editable" class="text-sm font-medium text-foreground @xl/rc-block:text-base">{{ item.label }}</span>
               <RCInlineText v-else
-                as="span" class="text-sm font-medium text-foreground sm:text-base"
+                as="span" class="text-sm font-medium text-foreground @xl/rc-block:text-base"
                 :model-value="item.label" :editable :placeholder="$t('rich-content.enter_accordion_title')"
                 @click.stop
                 @update:model-value="updateItem(index, { ...item, label: $event })"
               />
             </AccordionTrigger>
-            <AccordionContent class="px-4 pb-4 pt-2 sm:px-6 sm:pb-6">
+            <AccordionContent class="px-4 pb-4 pt-2 @xl/rc-block:px-6 @xl/rc-block:pb-6">
               <div
-                class="text-muted-foreground mt-3 leading-relaxed text-sm sm:text-base
+                class="text-muted-foreground mt-3 leading-relaxed text-sm @xl/rc-block:text-base
                   [&_a]:text-brand [&_a]:decoration-brand
                   dark:[&_a]:text-red-400 dark:[&_a]:decoration-red-400
                   [&_a:hover]:text-red-700 dark:[&_a:hover]:text-red-300

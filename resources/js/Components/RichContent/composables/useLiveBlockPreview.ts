@@ -1,9 +1,8 @@
 /**
  * Keeps a single block's server-resolved preview data (link-list, event-list, …) in
  * sync with live edits — one debounced request per keystroke-settle, fetching
- * nothing for types that don't declare `serverResolved` in the registry. Shared by
- * `ContentEditorFactory`'s inline preview and `RCSideBySideDialog`'s live pane so the
- * fetch/debounce logic exists in exactly one place.
+ * nothing for types that don't declare `serverResolved` in the registry. Used by
+ * `RCSideBySideDialog`'s live pane.
  */
 import { ref, watch, type Ref } from 'vue';
 

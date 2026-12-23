@@ -1,14 +1,6 @@
 <template>
   <div>
-    <!-- Preview mode - show the display component inside a canvas so width-aware
-         blocks (hero, accordion, …) render the same as they will on the public page,
-         and at the block's own options.width column rather than always the prose one. -->
-    <div v-if="previewMode" class="rc-canvas" style="--rc-measure: 44rem">
-      <BlockPreviewRenderer v-if="content" :element="content" :resolved="previewResolved" />
-    </div>
-
-    <!-- Edit mode - show the editor component -->
-    <Suspense v-else>
+    <Suspense>
       <div class="flex flex-col gap-5">
         <component
           :is="editorComponent"
@@ -49,8 +41,6 @@
  * A dynamic component factory that selects and loads the appropriate editor
  * component based on the content type. This centralizes editor logic and
  * improves code organization by dynamically importing only the needed editor.
- *
- * Supports preview mode to show the display component instead of editor.
  */
 import { computed, provide, toRef } from 'vue';
 
@@ -58,10 +48,8 @@ import { Skeleton } from '@/Components/ui/skeleton';
 
 import { getContentType } from './Types';
 import type { VerticalSpacing } from './sectionClasses';
-import BlockPreviewRenderer from './Editor/BlockPreviewRenderer.vue';
 import { SECTION_PRESENTATION_DISABLED } from './Editor/sectionPresentation';
 import RCPresentationPicker from './Editor/RCPresentationPicker.vue';
-import { useLiveBlockPreview } from './composables/useLiveBlockPreview';
 
 interface ContentData {
   type: string;
@@ -75,14 +63,8 @@ defineOptions({
 });
 
 const props = defineProps<{
-  /**
-   * Whether to show preview mode (display component) instead of editor
-   */
-  previewMode?: boolean;
   /** A wrapping section owns presentation and vertical spacing for this block. */
   presentationDisabled?: boolean;
-  /** Tenant the page/news article being edited belongs to — needed to resolve server-side (link-list, event-list, …) previews. */
-  tenantId?: number | null;
 }>();
 
 /**
@@ -144,12 +126,6 @@ function setVerticalSpacing(value: VerticalSpacing): void {
 }
 
 // Editor component comes straight from the registry (Types/index.ts) — adding a content
-// type no longer means adding a case here too. Preview mode's display component is
-// resolved inside BlockPreviewRenderer, shared with BlockPickerDialog.
+// type no longer means adding a case here too.
 const editorComponent = computed(() => getContentType(content.value?.type ?? 'tiptap').editor);
-
-// Server-resolved preview data (link-list, event-list, …) for this single block, kept
-// in sync with edits while `previewMode` is on. Fetches nothing for types that don't
-// declare `serverResolved` in the registry.
-const { previewResolved } = useLiveBlockPreview(content, () => props.tenantId, () => !!props.previewMode);
 </script>

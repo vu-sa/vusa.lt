@@ -14,11 +14,11 @@
       <!-- Gated on `open`: this mounts a second, independent editor instance (e.g. a
            second TipTap) bound to the same content — it must not exist while the
            dialog is closed, or it would run alongside the inline block's own editor. -->
-      <div v-if="open" class="grid min-h-0 flex-1 grid-cols-2 divide-x divide-zinc-100 dark:divide-zinc-800">
+      <div v-if="open" class="grid min-h-0 flex-1 grid-rows-2 divide-y divide-zinc-100 md:grid-cols-2 md:grid-rows-1 md:divide-x md:divide-y-0 dark:divide-zinc-800">
         <!-- Editor pane — the exact same editor component the inline block uses, so
              nothing behaves differently here. -->
         <div class="overflow-y-auto p-4">
-          <ContentEditorFactory :content :tenant-id @update:content="$emit('update:content', $event)" />
+          <ContentEditorFactory :content @update:content="$emit('update:content', $event)" />
         </div>
 
         <!-- Preview pane — reactive to every edit on the left. The width picker is
@@ -53,12 +53,15 @@
               </div>
             </div>
             <div class="relative flex-1 overflow-auto p-4">
-              <div class="mx-auto overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700">
+              <div ref="previewFrame" class="mx-auto overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700" :style="{ height: scaledHeight }">
                 <div
-                  class="rc-canvas origin-top-left bg-zinc-50 dark:bg-zinc-900"
-                  :style="{ width: `${PREVIEW_WIDTH}px`, transform: `scale(${PREVIEW_SCALE})`, '--rc-measure': '40rem' }"
+                  ref="previewCanvas"
+                  class="rc-host origin-top-left bg-zinc-50 dark:bg-zinc-900"
+                  :style="{ width: `${PREVIEW_WIDTH}px`, transform: `scale(${previewScale})` }"
                 >
-                  <BlockPreviewRenderer :element="content" :resolved="previewResolved" />
+                  <div class="rc-canvas" style="--rc-measure: 40rem">
+                    <BlockPreviewRenderer :element="content" :resolved="previewResolved" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -70,8 +73,8 @@
 </template>
 
 <script setup lang="ts">
-import { useDark } from '@vueuse/core';
-import { computed, toRef } from 'vue';
+import { useDark, useElementSize } from '@vueuse/core';
+import { computed, toRef, useTemplateRef } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
@@ -91,7 +94,13 @@ import IFluentWeatherSunny24Regular from '~icons/fluent/weather-sunny24-regular'
 // close to their real proportions before being scaled down to fit the pane — same
 // values BlockPickerDialog uses, for the same reason.
 const PREVIEW_WIDTH = 1280;
-const PREVIEW_SCALE = 0.5;
+const FALLBACK_PREVIEW_SCALE = 0.5;
+
+const { width: previewFrameWidth } = useElementSize(useTemplateRef<HTMLElement>('previewFrame'));
+const previewScale = computed(() => (previewFrameWidth.value ? previewFrameWidth.value / PREVIEW_WIDTH : FALLBACK_PREVIEW_SCALE));
+// A transform keeps the unscaled height in the layout, which left blank space under the preview.
+const { height: previewHeight } = useElementSize(useTemplateRef<HTMLElement>('previewCanvas'));
+const scaledHeight = computed(() => (previewHeight.value ? `${previewHeight.value * previewScale.value + 2}px` : undefined));
 
 const props = defineProps<{
   open: boolean;

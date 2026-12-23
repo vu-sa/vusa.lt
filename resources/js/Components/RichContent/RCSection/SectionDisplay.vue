@@ -1,7 +1,7 @@
 <template>
   <component :is="band?.isBand === false ? 'div' : 'section'" :id="anchorId ? `rc-${anchorId}` : undefined"
     :class="band?.classes ?? []">
-    <div :class="['container relative z-10 mx-auto px-4', INNER_CLASS[inner]]">
+    <div :class="['@container/rc-block container relative z-10 mx-auto px-4', INNER_CLASS[inner]]">
       <SectionHeader v-if="!editable && title" :id="headingId" :title :subtitle :eyebrow :align :level="headingLevel" :show-separator :inverted="band?.tint === 'emphasis'" />
 
       <!-- Editable: same fields as SectionHeader.vue, laid out identically, but every
@@ -114,7 +114,7 @@ const headingId = computed(() => (title.value ? latinizeId(title.value) : undefi
 // Mirrors SectionHeader.vue's own rootClass — kept in sync manually since the editable
 // branch can't delegate to that `ui/` primitive (it has no editing concept of its own).
 const headerRootClass = computed(() => [
-  showSeparator.value ? 'mb-10 md:mb-12' : 'mb-6 md:mb-8',
+  showSeparator.value ? 'mb-10 @min-[44rem]/rc-block:mb-12' : 'mb-6 @min-[44rem]/rc-block:mb-8',
   align.value === 'start' ? 'text-left' : 'text-center',
 ]);
 

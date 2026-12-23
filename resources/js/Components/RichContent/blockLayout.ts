@@ -16,7 +16,7 @@ export interface LayoutableElement {
 /**
  * Resolve a block's canvas column + flow classes from its type's registry defaults and
  * `options.width` override. The single implementation behind `RichContentParser`,
- * `ContentEditorFactory`'s per-block preview, `RichContentEditor`'s insert-preview and
+ * `RCSideBySideDialog`'s live pane, `RichContentEditor`'s insert-preview and
  * `BlockPickerDialog` — before this existed, only the parser applied it, so every other
  * preview surface silently clamped `full`/`wide` blocks to the prose column regardless
  * of what the author picked.

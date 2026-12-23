@@ -116,9 +116,11 @@
             <div v-if="previewedContentType" class="h-full overflow-hidden border border-border bg-background">
               <div v-if="previewElement" class="relative h-full overflow-auto">
                 <div
-                  class="rc-canvas pointer-events-none w-[1280px] origin-top-left scale-25 [--rc-measure:40rem]! md:scale-50"
+                  class="rc-host pointer-events-none w-[1280px] origin-top-left scale-25 md:scale-50"
                 >
-                  <BlockPreviewRenderer :element="previewElement" :resolved="previewResolved" />
+                  <div class="rc-canvas" style="--rc-measure: 40rem">
+                    <BlockPreviewRenderer :element="previewElement" :resolved="previewResolved" />
+                  </div>
                 </div>
               </div>
               <div v-else class="flex h-full flex-col items-center justify-center gap-2 p-8 text-center">

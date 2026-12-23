@@ -72,7 +72,7 @@ function resolvedFor(element: models.ContentPart): unknown {
 
 // Resolve a block's canvas column + flow classes. `options.width` lets an author override
 // the type's registry default per-block (e.g. narrow a gallery to `content`). Shared with
-// the editor's preview surfaces (ContentEditorFactory, BlockPickerDialog) via blockLayout.ts
+// the editor's preview surfaces (RCSideBySideDialog, BlockPickerDialog) via blockLayout.ts
 // so a previewed block's width never disagrees with its public rendering.
 const blockClasses = blockLayoutClasses;
 

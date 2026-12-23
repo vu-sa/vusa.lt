@@ -36,7 +36,7 @@
           <!-- Fully opaque (`bg-card`, not a tint) — a translucent fill lets the cards
                stacked underneath show through
                the front card wherever they peek out past its edges. -->
-          <div class="relative flex h-full flex-col p-6 md:p-8 bg-card border border-border hover:border-brand rounded-xl transition-colors duration-300">
+          <div class="relative flex h-full flex-col p-6 @min-[44rem]/rc-block:p-8 bg-card border border-border hover:border-brand rounded-xl transition-colors duration-300">
             <button v-if="editable && index === currentCardIndex && element.json_content.length > 1" type="button"
               :class="[
                 'absolute right-3 top-3 z-10 flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground',
@@ -51,19 +51,19 @@
             >
               <IFluentDelete24Regular class="size-3.5" />
             </button>
-            <div v-if="card.icon" class="mb-4 flex size-12 shrink-0 items-center justify-center border border-border md:mb-6">
+            <div v-if="card.icon" class="mb-4 flex size-12 shrink-0 items-center justify-center border border-border @min-[44rem]/rc-block:mb-6">
               <RCIcon :name="card.icon" class="size-6 text-brand" />
             </div>
             <!-- No icon: the text group fills the remaining height and centers within
                  it instead of sitting bunched at the top of a tall, mostly-empty card. -->
             <div :class="['flex flex-col', !card.icon && 'flex-1 justify-center']">
-              <h3 class="text-xl sm:text-xl font-bold mb-3 md:mb-4 text-foreground">
+              <h3 class="text-xl @xl/rc-block:text-xl font-bold mb-3 @min-[44rem]/rc-block:mb-4 text-foreground">
                 <RCInlineText v-if="editable" as="span" :model-value="card.title" :editable :placeholder="$t('rich-content.enter_title')" @click.stop @update:model-value="updateCard(index, { ...card, title: $event })" />
                 <template v-else>
                   {{ card.title }}
                 </template>
               </h3>
-              <p class="text-[14.5px] sm:text-base text-muted-foreground leading-relaxed">
+              <p class="text-[14.5px] @xl/rc-block:text-base text-muted-foreground leading-relaxed">
                 <RCInlineText v-if="editable" as="span" :model-value="card.description" :editable :placeholder="$t('rich-content.enter_description')" @click.stop @update:model-value="updateCard(index, { ...card, description: $event })" />
                 <template v-else>
                   {{ card.description }}

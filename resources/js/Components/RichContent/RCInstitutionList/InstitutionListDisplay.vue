@@ -1,6 +1,6 @@
 <template>
-  <section :class="bandClasses" :aria-labelledby="headingId">
-    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+  <section class="@container/rc-block" :class="bandClasses" :aria-labelledby="headingId">
+    <div class="mx-auto max-w-7xl px-5 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8">
       <!-- Section head: eyebrow + display heading -->
       <div v-if="editable || showHeader" class="border-b border-border pb-5">
         <EyebrowLabel v-if="editable || showEyebrow">
@@ -16,7 +16,7 @@
         <h2
           v-if="editable || heading"
           :id="headingId"
-          class="u-display mt-2 text-3xl text-foreground sm:text-4xl"
+          class="u-display mt-2 text-3xl text-foreground @xl/rc-block:text-4xl"
         >
           <RCInlineText
             as="span"
@@ -29,7 +29,7 @@
       </div>
 
       <!-- Loading skeleton -->
-      <div v-if="!isResolved" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+      <div v-if="!isResolved" class="mt-8 grid grid-cols-1 @xl/rc-block:grid-cols-2 @min-[52rem]/rc-block:grid-cols-3 gap-4 @min-[52rem]/rc-block:gap-6">
         <div v-for="i in 3" :key="i" class="border border-border bg-card p-4 space-y-4">
           <Skeleton class="aspect-[16/10] w-full" />
           <Skeleton class="h-6 w-3/4" />
@@ -50,7 +50,7 @@
       </div>
 
       <!-- Institution cards grid -->
-      <div v-else class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+      <div v-else class="mt-8 grid grid-cols-1 @xl/rc-block:grid-cols-2 @min-[52rem]/rc-block:grid-cols-3 gap-4 @min-[52rem]/rc-block:gap-6">
         <NewInstitutionCard
           v-for="institution in institutions"
           :key="institution.id"
