@@ -226,18 +226,53 @@ class Task extends Model
         return $this->hasManyDeepFromRelationsWithConstraints($this->users(...), (new User)->current_or_upcoming_tenants(...));
     }
 
-    /** @return Collection<int, Tenant> */
-    public function owningTenants(): Collection
+    /** Live subject if present, otherwise a trashed one (null only when hard-deleted). */
+    public function taskableWithTrashed(): ?Model
     {
         $taskable = $this->loadMissing('taskable')->taskable;
 
-        return match (true) {
-            $taskable instanceof Institution => new Collection(array_filter([$taskable->loadMissing('tenant')->tenant])),
-            $taskable instanceof Meeting => $taskable->loadMissing('tenants')->tenants,
-            $taskable instanceof Reservation => $taskable->owningTenants(),
-            $taskable === null && ! $this->taskable()->withTrashed()->exists() => $this->loadMissing('tenants')->tenants,
-            default => new Collection,
-        };
+        if ($taskable !== null || $this->taskable_type === '') {
+            return $taskable;
+        }
+
+        /** @var Model|null $trashed */
+        $trashed = $this->taskable()->withoutGlobalScope(SoftDeletingScope::class)->first();
+
+        return $trashed;
+    }
+
+    /** @return Collection<int, Tenant> */
+    public static function tenantsOfTaskable(Model $taskable): Collection
+    {
+        if ($taskable instanceof Institution) {
+            return new Collection(array_filter([$taskable->loadMissing('tenant')->tenant]));
+        }
+
+        if ($taskable instanceof Meeting) {
+            if (! $taskable->trashed()) {
+                return $taskable->loadMissing('tenants')->tenants;
+            }
+
+            $tenantIds = $taskable->institutions()->withoutGlobalScope(SoftDeletingScope::class)->pluck('institutions.tenant_id')->filter()->unique()->all();
+
+            return $tenantIds === [] ? new Collection : Tenant::query()->whereKey($tenantIds)->get();
+        }
+
+        if ($taskable instanceof Reservation) {
+            return $taskable->owningTenants();
+        }
+
+        return new Collection;
+    }
+
+    /** @return Collection<int, Tenant> */
+    public function owningTenants(): Collection
+    {
+        $taskable = $this->taskableWithTrashed();
+
+        return $taskable === null
+            ? $this->loadMissing('tenants')->tenants
+            : self::tenantsOfTaskable($taskable);
     }
 
     /** @param  Builder<static>  $query */
@@ -269,8 +304,12 @@ class Task extends Model
 
                 if ($ids !== []) {
                     $tasks->orWhereHasMorph('taskable', $type, fn (Builder $taskable) => match ($type) {
-                        Institution::class => $taskable->whereIn('institutions.tenant_id', $ids),
-                        Meeting::class => $taskable->whereHas('tenants', fn (Builder $tenants) => $tenants->whereIn('tenants.id', $ids)),
+                        Institution::class => $taskable->withoutGlobalScope(SoftDeletingScope::class)
+                            ->whereIn('institutions.tenant_id', $ids),
+                        Meeting::class => $taskable->withoutGlobalScope(SoftDeletingScope::class)
+                            ->whereHas('institutions', fn (Builder $institutions) => $institutions
+                                ->withoutGlobalScope(SoftDeletingScope::class)
+                                ->whereIn('institutions.tenant_id', $ids)),
                         Reservation::class => $taskable->inTenants($ids),
                     });
                 }

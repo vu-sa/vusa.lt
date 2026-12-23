@@ -37,7 +37,7 @@ class TaskPolicy extends ModelPolicy
             return false;
         }
 
-        $taskable = $task->loadMissing('taskable')->taskable;
+        $taskable = $task->taskableWithTrashed();
         if ($taskable === null) {
             return $this->tenantsFor($task, 'tenants')->pluck('id')->intersect($tenantIds)->isNotEmpty();
         }
@@ -49,7 +49,7 @@ class TaskPolicy extends ModelPolicy
 
         $tenantIds = $tenantIds->intersect($this->authorizer->scope($user, $permission)->tenantIds());
 
-        return $tenantIds->isNotEmpty() && $this->tenantsFor($taskable, 'tenants')->pluck('id')->intersect($tenantIds)->isNotEmpty();
+        return $tenantIds->isNotEmpty() && Task::tenantsOfTaskable($taskable)->pluck('id')->intersect($tenantIds)->isNotEmpty();
     }
 
     /**

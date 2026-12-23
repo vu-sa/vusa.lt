@@ -146,6 +146,21 @@ describe('ResolveTaskAudience', function (): void {
 
         expect($task->fresh()->notifiableUsers()->pluck('id')->all())->toBe([$user->id]);
     });
+
+    test('drops every assignee when the task subject is in the trash', function (): void {
+        $member = User::factory()->create();
+        attachDuty($this->institution, $member, now()->subYears(2)->toDateString(), null);
+
+        $automatic = meetingTaskFor($this->institution, [$member]);
+        $automatic->update(['completed_at' => now()]);
+        $manual = Task::factory()->forMeeting($automatic->taskable)->completed()->create(['action_type' => ActionType::Manual]);
+        $manual->users()->sync([$member->id]);
+
+        $automatic->taskable->delete();
+
+        expect($automatic->fresh()->notifiableUsers())->toBeEmpty()
+            ->and($manual->fresh()->notifiableUsers())->toBeEmpty();
+    });
 });
 
 describe('task reminders', function (): void {

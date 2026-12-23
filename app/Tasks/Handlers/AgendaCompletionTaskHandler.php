@@ -185,6 +185,10 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
     /** @param Collection<int, AgendaItem>|null $agendaItems */
     public function reopenIfNeeded(Meeting $meeting, ?Collection $agendaItems = null, bool $keepExistingWhenEmpty = true): ?Task
     {
+        if ($meeting->trashed()) {
+            return null;
+        }
+
         return DB::transaction(function () use ($meeting, $agendaItems, $keepExistingWhenEmpty): ?Task {
             $completedTask = Task::query()
                 ->where('taskable_type', MorphMap::alias(Meeting::class))

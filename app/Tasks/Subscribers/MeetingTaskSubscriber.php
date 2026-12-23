@@ -116,14 +116,18 @@ class MeetingTaskSubscriber
     }
 
     /**
-     * Trashing a meeting deletes its tasks (HasTasks), so restoring it hands back the open one. A filled-in
-     * agenda gets none: recreating its task only to close it would mail everyone a completion notice.
+     * Trashing drops only open tasks (HasTasks), so kept cancelled or completed tasks survive.
+     * Reopen a kept completed task (refreshing its roster) if the agenda is now incomplete; otherwise create one.
      */
     public function handleMeetingRestored(Meeting $meeting): void
     {
-        $meeting->load(['institutions.tenant', 'agendaItems.votes']);
+        $meeting->load(['institutions.tenant', 'institutions.types', 'agendaItems.votes']);
 
-        if ($this->completionService->calculate($meeting) === 'complete') {
+        if ($meeting->tasks()->cancelledAgenda()->exists() || $this->completionService->calculate($meeting) === 'complete') {
+            return;
+        }
+
+        if ($meeting->agendaItems->isNotEmpty() && $this->completionHandler->reopenIfNeeded($meeting, $meeting->agendaItems) !== null) {
             return;
         }
 

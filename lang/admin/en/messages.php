@@ -142,6 +142,7 @@ return [
 
     'task' => [
         'automatic_not_markable' => 'This task completes automatically and cannot be marked manually.',
+        'cannot_reopen_without_subject' => 'Cannot reopen this task because its record has been deleted.',
         'status_updated' => 'Task status updated successfully.',
     ],
 

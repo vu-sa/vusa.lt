@@ -144,6 +144,7 @@ return [
 
     'task' => [
         'automatic_not_markable' => 'Ši užduotis užsibaigia automatiškai ir negali būti pažymėta rankiniu būdu.',
+        'cannot_reopen_without_subject' => 'Negalima grąžinti užduoties į neatliktas, nes jos įrašas ištrintas.',
         'status_updated' => 'Užduoties būsena sėkmingai atnaujinta.',
     ],
 

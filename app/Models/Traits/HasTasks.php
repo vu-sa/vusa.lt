@@ -9,23 +9,22 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 trait HasTasks
 {
     /**
-     * A task exists to get something done about this record, so it goes when the record does —
-     * including on a soft delete, where an orphaned task would otherwise keep nagging assignees
-     * about something they can no longer open. A restored meeting gets its open agenda task back
-     * (MeetingTaskSubscriber); for other records `tasks:repopulate` recreates the automatic ones.
+     * Soft delete drops only open tasks so completed and cancelled history survives.
+     * Permanent delete (including from the trash) and non-soft-deletable models drop all tasks.
      */
     protected static function bootHasTasks(): void
     {
         static::deleting(function (Model $model): void {
-            // Queried rather than read off the relation so the closure stays typed to Model,
-            // and iterated rather than mass-deleted: Task detaches its assignees in its own
-            // `deleting` hook, and task_user.task_id is a RESTRICT foreign key.
-            Task::query()
+            $query = Task::query()
                 ->where('taskable_type', $model->getMorphClass())
-                ->where('taskable_id', $model->getKey())
-                ->get()
-                ->each
-                ->delete();
+                ->where('taskable_id', $model->getKey());
+
+            if (method_exists($model, 'isForceDeleting') && ! $model->isForceDeleting()) {
+                $query->whereNull('completed_at')->whereNull('cancelled_at');
+            }
+
+            // Deleted per model: Task detaches assignees in `deleting`, and task_user.task_id is RESTRICT.
+            $query->get()->each->delete();
         });
     }
 

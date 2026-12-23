@@ -346,3 +346,72 @@ describe('tasks.summary completion offer', function (): void {
             ->and($assigneeView[0]['can_update'])->toBeTrue();
     });
 });
+
+describe('finished tasks of a trashed meeting', function (): void {
+    test('renders in the completed task index with its name, no subject link, and not counted as open', function (): void {
+        $assignee = makeUser($this->tenant);
+        $task = summaryMeetingTaskFor($assignee, $this->institution, ActionType::Manual);
+        $task->update(['name' => 'Patikrinti protokolą', 'completed_at' => now()]);
+        $task->taskable->delete();
+
+        $pendingView = asUser($assignee)->get(route('tasks.index'))->assertOk()->viewData('page')['props'];
+        expect($pendingView['data'])->toBeEmpty()
+            ->and($pendingView['taskCounts']['pending'])->toBe(0)
+            ->and($pendingView['taskCounts']['completed'])->toBe(1);
+
+        $completedView = asUser($assignee)->get(route('tasks.index', ['completion' => 'completed']))->assertOk()->viewData('page')['props'];
+        expect($completedView['data'])->toHaveCount(1)
+            ->and($completedView['data'][0]['id'])->toBe($task->id)
+            ->and($completedView['data'][0]['name'])->toBe('Patikrinti protokolą')
+            ->and($completedView['data'][0]['taskable'])->toBeNull()
+            ->and($completedView['data'][0]['can_update'])->toBeFalse();
+    });
+
+    test('stays visible in tasks.summary only to readers who could see the meeting before it was trashed', function (): void {
+        Role::create(['name' => 'Task reader', 'guard_name' => 'web'])->givePermissionTo('tasks.read.padalinys');
+        Role::create(['name' => 'Meeting task reader', 'guard_name' => 'web'])->givePermissionTo(['tasks.read.padalinys', 'meetings.read.padalinys']);
+        $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+
+        $assignee = makeUser($this->tenant);
+        $otherDuty = Duty::factory()->for(Institution::factory()->for($otherTenant))->create();
+        $assignee->duties()->attach($otherDuty, ['start_date' => today()->subMonth(), 'end_date' => null]);
+
+        $task = summaryMeetingTaskFor($assignee, $this->institution, ActionType::AgendaCompletion);
+        $task->update(['completed_at' => now()]);
+        $task->taskable->delete();
+
+        $authorized = makeTenantUserWithRole('Meeting task reader', $this->tenant);
+        $noMeetingAccess = makeTenantUserWithRole('Task reader', $this->tenant);
+        $wrongTenant = makeTenantUserWithRole('Meeting task reader', $otherTenant);
+
+        expect(Gate::forUser($authorized)->allows('view', $task))->toBeTrue()
+            ->and(Gate::forUser($noMeetingAccess)->allows('view', $task))->toBeFalse()
+            ->and(Gate::forUser($wrongTenant)->allows('view', $task))->toBeFalse();
+
+        $authorizedView = asUser($authorized)->get(route('tasks.summary', ['completion' => 'completed']))->assertOk()->viewData('page')['props'];
+        expect(array_column($authorizedView['data'], 'id'))->toBe([$task->id])
+            ->and($authorizedView['data'][0]['taskable'])->toBeNull();
+
+        foreach ([$noMeetingAccess, $wrongTenant] as $unauthorized) {
+            $view = asUser($unauthorized)->get(route('tasks.summary', ['completion' => 'completed']))->assertOk()->viewData('page')['props'];
+            expect($view['data'])->toBeEmpty();
+        }
+    });
+
+    test('cannot be reopened while its meeting is in the trash', function (): void {
+        $assignee = makeUser($this->tenant);
+        $superAdmin = makeAdminUser($this->tenant);
+        $task = summaryMeetingTaskFor($assignee, $this->institution, ActionType::Manual);
+        $completedAt = now()->startOfSecond();
+        $task->update(['completed_at' => $completedAt]);
+        $task->taskable->delete();
+
+        foreach ([$assignee, $superAdmin] as $actor) {
+            asUser($actor)->post(route('tasks.updateCompletionStatus', $task), ['completed' => false])
+                ->assertRedirect()
+                ->assertSessionHas('error');
+
+            expect($task->fresh()->completed_at?->equalTo($completedAt))->toBeTrue();
+        }
+    });
+});
