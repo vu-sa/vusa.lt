@@ -34,7 +34,11 @@ export const Default = meta.story();
 export const Registry = meta.story({
   render: () => ({
     components: { EntityTypeMark },
-    setup: () => ({ definitions: Object.values(entityTypeRegistry) }),
+    setup() {
+      const definitions = Object.values(entityTypeRegistry);
+
+      return { definitions };
+    },
     template: `
       <div class="grid gap-x-8 gap-y-3 bg-background p-6 text-foreground sm:grid-cols-2 lg:grid-cols-3">
         <EntityTypeMark

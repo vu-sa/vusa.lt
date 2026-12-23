@@ -295,15 +295,17 @@ export const ListingControls = meta.story({
   },
   render: () => ({
     components: { PublicEmptyState, PublicSearchInput, PublicSortMenu, SectionBand, Button },
-    setup: () => ({
-      query: ref('Studentų atstovai'),
-      sort: ref('relevance'),
-      sortOptions: [
+    setup() {
+      const query = ref('Studentų atstovai');
+      const sort = ref('relevance');
+      const sortOptions = [
         { value: 'relevance', label: 'Pagal aktualumą' },
         { value: 'newest', label: 'Naujausi viršuje' },
         { value: 'oldest', label: 'Seniausi viršuje' },
-      ],
-    }),
+      ];
+
+      return { query, sort, sortOptions };
+    },
     template: `
       <SectionBand spacing="tight">
         <div class="flex flex-col gap-6">

@@ -2,6 +2,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import { computed, onMounted, ref, watch } from 'vue';
 
 import preview from '#storybook/preview';
+import { phoneStory } from '@/mocks/phoneStory';
 import { createStartFmProvider, type StartFmStatus } from '@/Composables/useStartFm';
 
 import MobileBottomBar from '../Layouts/Shell/MobileBottomBar.vue';
@@ -83,7 +84,8 @@ export const Admin = meta.story({
 });
 
 export const AdminWithSaveBar = meta.story({
-  globals: { surface: 'admin', viewport: { value: 'phone', isRotated: false } },
+  globals: { surface: 'admin', ...phoneStory.globals },
+  parameters: phoneStory.parameters,
   args: { saveBar: true },
 });
 

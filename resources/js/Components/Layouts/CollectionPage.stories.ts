@@ -3,6 +3,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import { ref, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
+import { phoneStory } from '@/mocks/phoneStory';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
@@ -14,13 +15,13 @@ import type { CollectionViewMode } from '@/Composables/useCollectionView';
 
 import CollectionPage from './CollectionPage.vue';
 
-interface Institution { id: string; name: string; tenant: string; kind: string }
+interface Institution { id: string; name: string; tenant: string; kind: string; members: number; last_meeting: string; next_meeting: string; coordinator: string }
 
 const institutions: Institution[] = [
-  { id: '1', name: 'VU Senatas', tenant: 'VU SA', kind: 'Valdymo organas' },
-  { id: '2', name: 'Matematikos ir informatikos fakulteto taryba', tenant: 'VU SA MIF', kind: 'Taryba' },
-  { id: '3', name: 'Informatikos studijų programų komitetas', tenant: 'VU SA MIF', kind: 'Komitetas' },
-  { id: '4', name: 'Filologijos fakulteto taryba', tenant: 'VU SA FilF', kind: 'Taryba' },
+  { id: '1', name: 'VU Senatas', tenant: 'VU SA', kind: 'Valdymo organas', members: 26, last_meeting: '2026-12-15', next_meeting: '2027-01-19', coordinator: 'Ona Onaitė' },
+  { id: '2', name: 'Matematikos ir informatikos fakulteto taryba', tenant: 'VU SA MIF', kind: 'Taryba', members: 21, last_meeting: '2026-12-02', next_meeting: '2027-01-13', coordinator: 'Jonas Jonaitis' },
+  { id: '3', name: 'Informatikos studijų programų komitetas', tenant: 'VU SA MIF', kind: 'Komitetas', members: 9, last_meeting: '2026-11-24', next_meeting: '2027-01-20', coordinator: 'Jonas Jonaitis' },
+  { id: '4', name: 'Filologijos fakulteto taryba', tenant: 'VU SA FilF', kind: 'Taryba', members: 19, last_meeting: '2026-12-09', next_meeting: '2027-01-27', coordinator: 'Rūta Rutkauskė' },
 ];
 const columns: CollectionColumn[] = [
   { key: 'name', label: 'Institucija', sortField: 'name' },
@@ -32,7 +33,17 @@ const actions = [
   { key: 'edit', label: 'Redaguoti', href: '#' },
 ];
 
-const inView = (view: CollectionViewMode) => () => ({
+const wideColumns: CollectionColumn[] = [
+  { ...columns[0]!, class: 'w-96' },
+  { ...columns[1]!, class: 'w-48' },
+  { ...columns[2]!, class: 'w-48' },
+  { key: 'members', label: 'Nariai', class: 'w-32' },
+  { key: 'last_meeting', label: 'Paskutinis posėdis', class: 'w-56' },
+  { key: 'next_meeting', label: 'Kitas posėdis', class: 'w-56' },
+  { key: 'coordinator', label: 'Koordinuoja', class: 'w-64' },
+];
+
+const inView = (view: CollectionViewMode, shownColumns = columns) => () => ({
   components: { Button, CollectionPage: CollectionPage as unknown as ConcreteComponent, CollectionPrimaryCell, CollectionRow, Plus, PreviewPane },
   setup() {
     const source = useLocalCollectionSource<Institution>({
@@ -47,13 +58,13 @@ const inView = (view: CollectionViewMode) => () => ({
     });
     const quickFilters = ref([{ id: 'mine', label: 'Mano institucijos', active: false }]);
 
-    return { source, columns, quickFilters, view, ROW_PADDING_CLASS, rowActions: () => actions, itemKey: (item: Institution) => item.id };
+    return { source, columns: shownColumns, tableFixed: shownColumns === wideColumns, quickFilters, view, ROW_PADDING_CLASS, rowActions: () => actions, itemKey: (item: Institution) => item.id };
   },
   template: `
     <div class="min-h-dvh bg-background p-4 text-foreground md:p-8">
       <CollectionPage
-        :source :columns :quick-filters :row-actions :item-key
-        :collection="'story-' + view" :default-view="view"
+        :source :columns :table-fixed :quick-filters :row-actions :item-key
+        :collection="'story-' + view + columns.length" :default-view="view"
         eyebrow="ViSAK" title="Institucijos" lead="Organai, kuriuose atstovauji studentams."
       >
         <template #actions><Button variant="brand"><Plus />Nauja institucija</Button></template>
@@ -76,7 +87,7 @@ const inView = (view: CollectionViewMode) => () => ({
 
 /** The whole index page: title and actions, quick filters, one row of controls, then the results. */
 const meta = preview.meta({
-  title: 'Admin/Layouts/CollectionPage',
+  title: 'Admin/Collections/CollectionPage',
   component: CollectionPage as unknown as ConcreteComponent,
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen', a11y: { test: 'error' } },
@@ -93,6 +104,8 @@ export const Rows = meta.story({
   },
 });
 export const Table = meta.story({ render: inView('table') });
+/** More columns than fit: the table scrolls sideways and the actions stay pinned. */
+export const WideTable = meta.story({ render: inView('table', wideColumns) });
 export const Preview = meta.story({ render: inView('preview') });
 export const TableDark = meta.story({ tags: ['dark-check'], render: inView('table'), globals: { theme: 'dark' } });
-export const Phone = meta.story({ globals: { viewport: { value: 'phone', isRotated: false } } });
+export const Phone = meta.story({ ...phoneStory });

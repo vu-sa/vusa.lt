@@ -32,7 +32,11 @@ export default meta;
 export const Record = meta.story({
   render: args => ({
     components: { Button, PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge },
-    setup: () => ({ args, institutions, status: Object.values(meetingCompletionStatuses)[0] }),
+    setup() {
+      const status = Object.values(meetingCompletionStatuses)[0];
+
+      return { args, institutions, status };
+    },
     template: `
       <div class="max-w-xl border border-border bg-background text-foreground">
         <PreviewPane v-bind="args">

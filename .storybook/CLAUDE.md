@@ -14,7 +14,7 @@ Every story lives under one of three top-level roots ordered by `storySort` in `
 |---|---|---|
 | `Shared/` | *(none by default)* | Cross-surface tokens (`Colour System`), `Brand/*`, `Shared/*` (`StartFmPlayer`) |
 | `Public/` | `globals: { surface: 'public' }` | `Public/Base/*`, `Public/Chrome`, `Public/Blocks/*`, `Public/News`, public features |
-| `Admin/` | `globals: { surface: 'admin' }` | `Admin/Surface`, `Admin/Patterns/*`, `Admin/Layouts/*`, `Admin/Forms/*`, `Admin/Features/*`, `Admin/Record pages/*`, `Admin/Seasons/*` |
+| `Admin/` | `globals: { surface: 'admin' }` | `Admin/Surface`, `Admin/Shell`, `Admin/Pages/*` (home, overview, login), `Admin/Collections/*`, `Admin/Action window`, `Admin/Patterns/*`, `Admin/Forms/*`, `Admin/Features/*`, `Admin/Record pages/*`, `Admin/Seasons/*` |
 
 Pin the root's surface in every `Public/` and `Admin/` meta so switching surfaces on a `Shared/` story never leaks the wrong `data-surface` into the next story. A single story may override it to show the other surface (`SeasonalOnPublicPages`, RuledGrid's admin story).
 
@@ -52,11 +52,11 @@ Rules for Docs and Controls:
 - **Bind `args` instead of hardcoding `render: () => ...`.** Prefer default rendering (no `render` needed) or `render: args => ({ ... })` with layout wrappers in `decorators` so Controls update the story live.
 - **Don't duplicate stories just for dark mode.** Humans switch dark mode via the Theme toolbar. If a story needs an automated dark-mode axe contrast check in `npm run test:storybook`, tag it `tags: ['dark-check']` (hidden from sidebar and Docs, still executed by Vitest).
 - **Tag seasonal stories `tags: ['seasonal']`.** `.storybook/main.ts` excludes `seasonal` from the default sidebar filter so Advent stories stay tested and one click away without crowding daily work.
-- **Use the project viewports** (`phone`, `tablet`, `laptop`, `desktop` — 390 / 820 / 1180 / 1440px): `globals: { viewport: { value: 'phone', isRotated: false } }`, never the deprecated `parameters.viewport.defaultViewport`.
+- **Use the project viewports** (`phone`, `tablet`, `laptop`, `desktop` — 390 / 820 / 1180 / 1440px): `globals: { viewport: { value: 'phone', isRotated: false } }`, never the deprecated `parameters.viewport.defaultViewport`. For a phone story spread `...phoneStory` from `@/mocks/phoneStory`: Docs pages ignore the viewport, so it renders there in a phone-wide iframe.
 
 ## Accessibility
 
-`.storybook/preview.ts` sets `a11y.test: 'todo'` globally. All `Public/Base/**`, `Shared/**`, and migrated `Admin/Patterns/**` + `Admin/Layouts/**` stories opt up in their meta:
+`.storybook/preview.ts` sets `a11y.test: 'todo'` globally. All `Public/Base/**`, `Shared/**`, and migrated `Admin/**` stories opt up in their meta:
 
 ```typescript
 parameters: { a11y: { test: 'error' } },

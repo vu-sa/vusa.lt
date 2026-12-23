@@ -1,4 +1,5 @@
 import { ArrowUpRight, Pencil, Trash2 } from '@lucide/vue';
+import { expect } from 'storybook/test';
 import { ref, type Component, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
@@ -49,7 +50,7 @@ const meetings = [
  * rows, table sticky actions, loading, and empty states.
  */
 const meta = preview.meta({
-  title: 'Admin/Layouts/Collection',
+  title: 'Admin/Collections/Parts',
   component: CollectionTitleBand,
   subcomponents: {
     CollectionQuickFilters,
@@ -81,18 +82,20 @@ export const TitleBand = meta.story({
 export const QuickFiltersAndViews = meta.story({
   render: () => ({
     components: { CollectionQuickFilters, CollectionViewToggle },
-    setup: () => ({
-      view: ref('rows'),
-      quick: [
+    setup() {
+      const view = ref('rows');
+      const quick = [
         { id: 'mine', label: 'Mano institucijos', active: true },
         { id: 'no_votes', label: 'Be balsavimų', active: false },
         { id: 'this_year', label: 'Šie metai', active: false },
-      ],
-    }),
+      ];
+
+      return { view, quick };
+    },
     template: `
       <div class="flex flex-col gap-4 bg-background p-6 text-foreground">
         <CollectionQuickFilters :filters="quick" />
-        <CollectionViewToggle v-model="view" :views="['rows', 'table', 'preview']" />
+        <CollectionViewToggle v-model="view" class="self-start" :views="['rows', 'table', 'preview']" />
       </div>`,
   }),
 });
@@ -100,7 +103,11 @@ export const QuickFiltersAndViews = meta.story({
 export const FilterBarOpen = meta.story({
   render: () => ({
     components: { CollectionFilterBar },
-    setup: () => ({ facets, sheetOpen: ref(false) }),
+    setup() {
+      const sheetOpen = ref(false);
+
+      return { facets, sheetOpen };
+    },
     template: `
       <div class="w-[880px] bg-background p-6 text-foreground">
         <CollectionFilterBar v-model:sheet-open="sheetOpen" :facets="facets" open :is-at-least-md="true" :active-count="2" />
@@ -111,7 +118,11 @@ export const FilterBarOpen = meta.story({
 export const ActiveChips = meta.story({
   render: () => ({
     components: { CollectionActiveChips },
-    setup: () => ({ chips: [{ id: 'year:2026', label: 'Metai: 2026' }, { id: 'completion_status:incomplete', label: 'Būsena: Neužpildyta' }] }),
+    setup() {
+      const chips = [{ id: 'year:2026', label: 'Metai: 2026' }, { id: 'completion_status:incomplete', label: 'Būsena: Neužpildyta' }];
+
+      return { chips };
+    },
     template: '<div class="max-w-3xl bg-background p-6 text-foreground"><CollectionActiveChips :chips="chips" :total="9" /></div>',
   }),
 });
@@ -150,36 +161,54 @@ export const EmptyAndNoResults = meta.story({
 export const RecordActions = meta.story({
   render: () => ({
     components: { CollectionRowActions },
-    setup: () => ({
-      actions: [
+    setup() {
+      const actions = [
         { key: 'open', label: 'Atidaryti', role: 'open' as const, icon: ArrowUpRight, href: '/mano/items/1' },
         { key: 'edit', label: 'Redaguoti', role: 'edit' as const, icon: Pencil, href: '/mano/items/1/edit' },
         { key: 'delete', label: 'Ištrinti', icon: Trash2, destructive: true },
-      ],
-    }),
+      ];
+
+      return { actions };
+    },
     template: '<div class="max-w-lg bg-background p-4 text-foreground"><CollectionRowActions :actions /></div>',
   }),
 });
 
-export const StickyActions = meta.story({
+/** More columns than fit: the table scrolls sideways while the actions stay pinned to the right. */
+export const WideTable = meta.story({
   render: () => ({
     components: { CollectionResults: CollectionResults as Component },
-    setup: () => ({
-      items: meetings,
-      columns: [
-        { key: 'title', label: 'Posėdis', pinned: true, class: 'min-w-80' },
-        { key: 'institution_name_lt', label: 'Institucija', class: 'min-w-96' },
-        { key: 'tenant_shortname', label: 'Padalinys', class: 'min-w-48' },
-      ],
-      rowActions: (item: { id: string }) => [{ key: 'open', label: 'Atidaryti', role: 'open' as const, icon: ArrowUpRight, href: `/mano/meetings/${item.id}` }],
-    }),
-    template: `<div class="min-w-0 max-w-2xl bg-background p-4 text-foreground">
-      <CollectionResults collection="story-sticky" view="table" :items :columns :row-actions :item-key="item => item.id"
+    setup() {
+      const items = meetings.map(meeting => ({
+        ...meeting,
+        date: new Date(meeting.start_time * 1000).toLocaleDateString('lt-LT'),
+        type_label: { 'in-person': 'Gyvas', 'email': 'El. paštu', 'remote': 'Nuotolinis' }[meeting.type],
+        status: { incomplete: 'Neužpildyta', complete: 'Užpildyta', no_items: 'Nėra darbotvarkės' }[meeting.completion_status],
+      }));
+      const columns = [
+        { key: 'title', label: 'Posėdis', pinned: true, class: 'w-72' },
+        { key: 'institution_name_lt', label: 'Institucija', class: 'w-72' },
+        { key: 'tenant_shortname', label: 'Padalinys', class: 'w-32' },
+        { key: 'date', label: 'Data', class: 'w-32' },
+        { key: 'type_label', label: 'Tipas', class: 'w-32' },
+        { key: 'agenda_items_count', label: 'Klausimai', class: 'w-32' },
+        { key: 'status', label: 'Būsena', class: 'w-48' },
+      ];
+      const rowActions = (item: { id: string }) => [{ key: 'open', label: 'Atidaryti', role: 'open' as const, icon: ArrowUpRight, href: `/mano/meetings/${item.id}` }];
+
+      return { items, columns, rowActions };
+    },
+    template: `<div class="min-w-0 max-w-4xl bg-background p-4 text-foreground">
+      <CollectionResults collection="story-wide" view="table" table-fixed :items :columns :row-actions :item-key="item => item.id"
         :is-loading="false" :is-loading-more="false" has-searched :has-more="false" :error="null" :is-filtered="false" :selected-key="null" :total="items.length">
         <template #cell="{ item, column }">{{ item[column.key] }}</template>
       </CollectionResults>
     </div>`,
   }),
+  play: async ({ canvasElement }) => {
+    const scroller = canvasElement.querySelector<HTMLElement>('[data-slot="collection-table"]')!;
+    await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+  },
 });
 
 export const MeetingRowsDarkCheck = meta.story({

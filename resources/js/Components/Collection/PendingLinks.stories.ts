@@ -2,6 +2,7 @@ import { Calendar, FileText, Users } from '@lucide/vue';
 import type { ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
+import { phoneStory } from '@/mocks/phoneStory';
 import { EntityLinkCard, NavigationTiles, SectionHeaderAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 
@@ -12,7 +13,7 @@ import { ROW_LINK_CLASS, ROW_PADDING_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } fro
 
 /** Links whose page is still loading: the row stays tinted and a ring stands at its end. Press one to see the first step. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/Pending links',
+  title: 'Admin/Collections/Pending links',
   component: CollectionRowList as unknown as ConcreteComponent,
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' } },
@@ -65,4 +66,4 @@ export default meta;
 
 export const Pending = meta.story();
 export const PendingDark = meta.story({ tags: ['dark-check'], globals: { theme: 'dark' } });
-export const Phone = meta.story({ globals: { viewport: { value: 'phone', isRotated: false } } });
+export const Phone = meta.story({ ...phoneStory });

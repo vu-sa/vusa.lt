@@ -47,15 +47,16 @@ export const Actions = meta.story({
   parameters: { controls: { include: ['additions'] } },
   render: args => ({
     components: { RecordNextActions },
-    setup: () => ({
-      args,
-      actions: [{ key: 'upload', label: 'Įkelti protokolą', icon: Upload, run: fn() }],
-      fill: [
+    setup() {
+      const actions = [{ key: 'upload', label: 'Įkelti protokolą', icon: Upload, run: fn() }];
+      const fill = [
         { key: 'time', label: 'Pridėti laiką', icon: Clock, run: fn() },
         { key: 'description', label: 'Pridėti aprašymą', icon: FileText, run: fn() },
         { key: 'position', label: 'Įrašyti studentų poziciją', run: fn() },
-      ],
-    }),
+      ];
+
+      return { args, actions, fill };
+    },
     template: '<div class="flex flex-wrap gap-2 bg-background p-6"><RecordNextActions :actions :fill="fill.slice(0, args.additions)" /></div>',
   }),
 });
@@ -65,15 +66,16 @@ export const ActionStrip = meta.story({
   parameters: { controls: { include: ['additions'] } },
   render: args => ({
     components: { RecordNextActions },
-    setup: () => ({
-      args,
-      actions: [{ key: 'type', label: 'Pasirinkti tipą', icon: Shapes, attention: true, run: fn() }],
-      fill: [
+    setup() {
+      const actions = [{ key: 'type', label: 'Pasirinkti tipą', icon: Shapes, attention: true, run: fn() }];
+      const fill = [
         { key: 'time', label: 'Pridėti laiką', icon: Clock, run: fn() },
         { key: 'description', label: 'Pridėti aprašymą', icon: FileText, run: fn() },
         { key: 'position', label: 'Įrašyti studentų poziciją', run: fn() },
-      ],
-    }),
+      ];
+
+      return { args, actions, fill };
+    },
     template: '<div class="bg-background p-6"><RecordNextActions layout="strip" :actions :fill="fill.slice(0, args.additions)" /></div>',
   }),
 });
@@ -82,11 +84,12 @@ export const StatusMenu = meta.story({
   parameters: { controls: { include: ['editable', 'pending'] } },
   render: args => ({
     components: { RecordStatusMenu },
-    setup: () => ({
-      args,
-      value: ref('open'),
-      options: (['open', 'in_progress', 'resolved'] as const).map(value => ({ value, status: problemStatuses[value] })),
-    }),
+    setup() {
+      const value = ref('open');
+      const options = (['open', 'in_progress', 'resolved'] as const).map(value => ({ value, status: problemStatuses[value] }));
+
+      return { args, value, options };
+    },
     template: '<div class="min-h-64 bg-background p-6"><RecordStatusMenu label="Būsena" :value :options :editable="args.editable" :pending="args.pending" @change="value = $event" /></div>',
   }),
 });

@@ -59,7 +59,12 @@ export const CreateFormWithErrors = meta.story({
 export const FormWithAside = meta.story({
   render: () => ({
     components: { FormPage, FormFieldWrapper, FormPanel, FormToggleRow, Input },
-    setup: () => ({ Send, ListTree, breadcrumbs: ref(true), toc: ref(false) }),
+    setup() {
+      const breadcrumbs = ref(true);
+      const toc = ref(false);
+
+      return { Send, ListTree, breadcrumbs, toc };
+    },
     template: `
       <FormPage title="Socialinės stipendijos" entity-type="page" :available-locales="[]" back-href="/mano/pages" back-label="Puslapiai"
         lead="Atnaujink turinį, struktūrą ir paskelbimo būseną.">

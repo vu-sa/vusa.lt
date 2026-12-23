@@ -59,6 +59,12 @@ const withSurfaceAndTheme: Decorator = (story, context) => {
     root.classList.toggle('dark', theme === 'dark');
   }
 
+  // Docs pages ignore the viewport, so a phone story shown there in its own frame (`phoneStory`) sets the width itself.
+  const frame = typeof window === 'undefined' ? null : window.frameElement as HTMLIFrameElement | null;
+  if (frame?.id.startsWith('iframe--') && context.globals.viewport?.value === 'phone') {
+    frame.style.width = '390px';
+  }
+
   // Docs embeds multiple stories down one scrolling page, so hug content there; fill on Canvas.
   const frameClass = context.viewMode === 'docs' ? 'p-6' : 'min-h-screen';
 
@@ -133,9 +139,12 @@ export default definePreview({
     options: {
       storySort: {
         order: [
-          'Shared', ['Colour System', 'Brand', '*'],
-          'Public', ['Base', 'Chrome', 'Blocks', 'News', '*'],
-          'Admin', ['Surface', 'Patterns', 'Layouts', 'Forms', 'Features', 'Record pages', 'Seasons', '*'],
+          'Shared',
+          ['Colour System', 'Brand', '*'],
+          'Public',
+          ['Base', 'Chrome', 'Blocks', 'News', '*'],
+          'Admin',
+          ['Surface', 'Shell', 'Pages', 'Collections', 'Action window', 'Patterns', 'Forms', 'Features', 'Record pages', 'Seasons', '*'],
         ],
       },
     },

@@ -21,10 +21,12 @@ function renderBlock(type: string, overrides: Record<string, unknown> = {}) {
 
   return {
     components: { BlockPreviewRenderer },
-    setup: () => ({
-      element: { id: 1, type, json_content: sample.json_content, options: sample.options ?? null },
-      resolved: sample.resolved,
-    }),
+    setup() {
+      const element = { id: 1, type, json_content: sample.json_content, options: sample.options ?? null };
+      const { resolved } = sample;
+
+      return { element, resolved };
+    },
     template: `
       <div class="rc-canvas" style="--rc-measure: 44rem">
         <BlockPreviewRenderer :element="element" :resolved="resolved" />
@@ -120,8 +122,8 @@ export const ContentGridWithDividers = meta.story({
 export const AllBlocks = meta.story({
   render: () => ({
     components: { BlockPreviewRenderer },
-    setup: () => ({
-      blocks: blockTypes.map((type, index) => {
+    setup() {
+      const blocks = blockTypes.map((type, index) => {
         const sample = contentSamples[type]!();
 
         return {
@@ -130,8 +132,10 @@ export const AllBlocks = meta.story({
           element: { id: index + 1, type, json_content: sample.json_content, options: sample.options ?? null },
           resolved: sample.resolved,
         };
-      }),
-    }),
+      });
+
+      return { blocks };
+    },
     template: `
       <div class="flex flex-col gap-16">
         <section v-for="block in blocks" :key="block.key">

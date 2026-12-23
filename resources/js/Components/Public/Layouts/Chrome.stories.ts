@@ -129,8 +129,8 @@ export const SecondaryBar = meta.story({
 export const MegaMenuPanel = meta.story({
   render: () => ({
     components: { MainNavigationMenuContent },
-    setup: () => ({
-      item: navItem('VU SA', [
+    setup() {
+      const item = navItem('VU SA', [
         [
           { id: 'h1', name: 'Renginiai', type: 'heading' },
           link('Ad Astra', 'Integracijos festivalis'),
@@ -141,8 +141,10 @@ export const MegaMenuPanel = meta.story({
           link('START FM', 'Studentų radijas 94.2'),
           link('Savanorystė', 'Prisidėk prie pokyčių'),
         ],
-      ]),
-    }),
+      ]);
+
+      return { item };
+    },
     template: '<div class="max-w-4xl border border-border"><MainNavigationMenuContent :item="item" is-used-without-root /></div>',
   }),
 });

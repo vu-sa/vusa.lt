@@ -16,7 +16,11 @@ const meta = preview.meta({
   },
   render: args => ({
     components: { ResourceCategorySheetForm },
-    setup: () => ({ args, open: ref(args.open) }),
+    setup() {
+      const open = ref(args.open);
+
+      return { args, open };
+    },
     template: '<ResourceCategorySheetForm v-model:open="open" :category="args.category" />',
   }),
 });

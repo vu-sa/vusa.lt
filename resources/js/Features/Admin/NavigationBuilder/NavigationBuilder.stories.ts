@@ -1,4 +1,5 @@
 import preview from '#storybook/preview';
+import { phoneStory } from '@/mocks/phoneStory';
 import { TooltipProvider } from '@/Components/ui/tooltip';
 
 import NavigationBuilder from './NavigationBuilder.vue';
@@ -72,7 +73,7 @@ export const EditMode = meta.story();
 
 /** Phone width: columns, root header, and full-height card must stay inside the admin content area. */
 export const EditModeMobile = meta.story({
-  globals: { viewport: { value: 'phone', isRotated: false } },
+  ...phoneStory,
 });
 
 export const WithInactiveRoot = meta.story({

@@ -65,16 +65,18 @@ export const Default = meta.story({
 export const AllStatusFamilies = meta.story({
   render: () => ({
     components: { StatusBadge },
-    setup: () => ({
-      groups: [
+    setup() {
+      const groups = [
         ['Rezervacijos', reservationResourceStatuses],
         ['Balsai', voteStatuses],
         ['Nauda studentams', studentBenefitStatuses],
         ['Užduotys', taskStatuses],
         ['Turinys', contentStatuses],
         ['Pagalba', supportRequestStatuses],
-      ],
-    }),
+      ];
+
+      return { groups };
+    },
     template: `
       <div class="flex flex-col gap-6 bg-background p-6 text-foreground">
         <section v-for="([title, statuses]) in groups" :key="title" class="flex flex-col gap-2">

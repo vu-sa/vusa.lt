@@ -3,6 +3,7 @@ import { expect, screen, userEvent, within } from 'storybook/test';
 import { ref } from 'vue';
 
 import preview from '#storybook/preview';
+import { phoneStory } from '@/mocks/phoneStory';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
 import { Button } from '@/Components/ui/button';
@@ -13,8 +14,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 const meta = preview.meta({
   title: 'Admin/Patterns/Bottom sheet',
   component: SheetContent,
-  globals: { surface: 'admin', viewport: { value: 'phone', isRotated: false } },
-  parameters: { a11y: { test: 'error' } },
+  globals: { surface: 'admin', ...phoneStory.globals },
+  parameters: { ...phoneStory.parameters, a11y: { test: 'error' } },
 });
 
 export default meta;
@@ -27,7 +28,11 @@ const expectHandle = async () => {
 export const Filters = meta.story({
   render: () => ({
     components: { Button, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle },
-    setup: () => ({ open: ref(true) }),
+    setup() {
+      const open = ref(true);
+
+      return { open };
+    },
     template: `
       <Button variant="outline" @click="open = true">Filtrai</Button>
       <Sheet v-model:open="open">
@@ -44,7 +49,11 @@ export const Filters = meta.story({
 export const Form = meta.story({
   render: () => ({
     components: { Button, SheetForm },
-    setup: () => ({ open: ref(true) }),
+    setup() {
+      const open = ref(true);
+
+      return { open };
+    },
     template: `
       <Button variant="outline" @click="open = true">Nauja žyma</Button>
       <SheetForm v-model:open="open" title="Nauja žyma" description="Pakeitimai neišsaugoti, todėl uždarant paklausiama." dirty>
@@ -58,12 +67,14 @@ export const Form = meta.story({
 export const Menu = meta.story({
   render: () => ({
     components: { RecordActionMenu },
-    setup: () => ({
-      actions: [
+    setup() {
+      const actions = [
         { key: 'edit', label: 'Redaguoti', icon: Pencil },
         { key: 'delete', label: 'Ištrinti', icon: Trash2, destructive: true },
-      ],
-    }),
+      ];
+
+      return { actions };
+    },
     template: '<RecordActionMenu :actions label="Daugiau veiksmų" />',
   }),
   play: async ({ canvasElement }) => {

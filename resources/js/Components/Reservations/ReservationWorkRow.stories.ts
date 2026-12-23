@@ -14,7 +14,11 @@ const meta = preview.meta({
   args: { reservation: reservations.needsApproval },
   render: args => ({
     components: { ReservationWorkRow },
-    setup: () => ({ args, panel: ROW_LIST_PANEL_CLASS, reservationRowActions }),
+    setup() {
+      const panel = ROW_LIST_PANEL_CLASS;
+
+      return { args, panel, reservationRowActions };
+    },
     template: `<div class="mx-auto max-w-5xl p-4"><div :class="panel">
       <ReservationWorkRow v-bind="args" :actions="args.perspective === 'mine' ? [] : reservationRowActions(args.reservation)" />
     </div></div>`,
@@ -42,7 +46,12 @@ export const MineMixed = meta.story({ args: { reservation: reservations.mixed, p
 export const AllVariants = meta.story({
   render: () => ({
     components: { ReservationWorkRow },
-    setup: () => ({ panel: ROW_LIST_PANEL_CLASS, rows: Object.values(reservations).filter(row => row !== reservations.mixed), reservationRowActions }),
+    setup() {
+      const panel = ROW_LIST_PANEL_CLASS;
+      const rows = Object.values(reservations).filter(row => row !== reservations.mixed);
+
+      return { panel, rows, reservationRowActions };
+    },
     template: `<div class="mx-auto max-w-5xl p-4"><div :class="panel">
       <ReservationWorkRow v-for="row in rows" :key="row.id" :reservation="row" :actions="reservationRowActions(row)" />
     </div></div>`,

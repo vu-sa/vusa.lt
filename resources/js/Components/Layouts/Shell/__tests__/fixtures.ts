@@ -52,6 +52,11 @@ export const rezervacijos = workspace('rezervacijos', [
   section('rezervacijos', 'reservations.index'),
 ]);
 
+export const svetaine = workspace('svetaine', ['puslapiai', 'naujienos', 'kalendorius', 'baneriai', 'dokumentai', 'darbotvarkes_klausimai']
+  .map(key => section(key, `${key}.index`)));
+
+export const workspaces = [pradzia, atstovavimas, rezervacijos, svetaine];
+
 /** One entry named after its first page, one named on its own. */
 export const grouped = workspace('atstovavimas', [
   section('apzvalga', 'dashboard.atstovavimas'),

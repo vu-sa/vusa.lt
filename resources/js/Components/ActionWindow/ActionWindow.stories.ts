@@ -1,46 +1,51 @@
 import { CalendarDays, CalendarSearch, History, Landmark } from '@lucide/vue';
+import type { Decorator } from '@storybook/vue3-vite';
+import { screen, expect } from 'storybook/test';
 
 import preview from '#storybook/preview';
-import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
+import { defaultPageProps } from '@/mocks/defaultPageProps';
+import { phoneStory } from '@/mocks/phoneStory';
+import { withPageProps } from '@/mocks/withPageProps';
+import { createActionWindowProvider } from '@/Composables/useActionWindow';
+import { ModelEnum } from '@/Types/enums';
 
 import ActionChoiceButton from './ActionChoiceButton.vue';
 import ActionChoiceList from './ActionChoiceList.vue';
+import ActionWindow from './ActionWindow.vue';
+import ActionWindowHeader from './ActionWindowHeader.vue';
 import ActionWindowPrimaryButton from './ActionWindowPrimaryButton.vue';
 import ActionWindowScreen from './ActionWindowScreen.vue';
 import ReviewRow from './ReviewRow.vue';
 
+/** The dialog's own frame around a screen, so several fit on one Docs page. `Open` shows the real window. */
+const inWindow = (step: number): Decorator => () => ({
+  components: { ActionWindowHeader },
+  setup: () => ({ step, identity: { entity: ModelEnum.MEETING, label: 'action_window.flows.new_meeting' } }),
+  template: `
+    <div class="flex h-[560px] w-[560px] max-w-full flex-col overflow-hidden rounded-md border border-border bg-popover text-popover-foreground">
+      <ActionWindowHeader :identity :progress="{ step, total: 5 }" :can-go-back="step > 1" />
+      <story />
+    </div>`,
+});
+
 /** Guided creation flow (`+ Sukurti` → ActionWindow) screens, choice lists, and review step. */
 const meta = preview.meta({
-  title: 'Admin/Layouts/ActionWindow',
+  title: 'Admin/Action window',
   component: ActionWindowScreen,
-  subcomponents: { ActionChoiceList, ActionChoiceButton, ActionWindowPrimaryButton, ReviewRow },
+  subcomponents: { ActionWindowHeader, ActionChoiceList, ActionChoiceButton, ActionWindowPrimaryButton, ReviewRow },
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' }, layout: 'centered' },
 });
 
 export default meta;
 
-/** The window's frame at dialog width; below `md` it renders as a 92dvh bottom sheet. */
-const frame = (body: string) => `
-  <div class="flex h-[560px] w-[560px] flex-col border border-border bg-popover text-popover-foreground">
-    <div class="flex items-center justify-center px-4 py-2">
-      <EntityTypeMark type="meeting" label="Naujas posėdis" class="text-xs font-semibold uppercase tracking-wider" />
-      <span class="ml-3 text-xs tabular-nums text-muted-foreground">3 / 5</span>
-    </div>
-    <div class="flex gap-1 px-4" aria-hidden="true">
-      <span class="h-0.5 flex-1 bg-foreground/40" /><span class="h-0.5 flex-1 bg-foreground/40" /><span class="h-0.5 flex-1 bg-brand-fill" /><span class="h-0.5 flex-1 bg-border" /><span class="h-0.5 flex-1 bg-border" />
-    </div>
-    ${body}
-  </div>`;
-
-const components = { ActionChoiceButton, ActionChoiceList, ActionWindowPrimaryButton, ActionWindowScreen, EntityTypeMark, ReviewRow };
-
 /** Today and yesterday lead, followed by the institution's usual slot and a custom date picker. */
 export const WhenPresets = meta.story({
+  decorators: [inWindow(3)],
   render: () => ({
-    components: { ...components },
+    components: { ActionChoiceButton, ActionChoiceList, ActionWindowScreen },
     setup: () => ({ CalendarDays, CalendarSearch, History }),
-    template: frame(`
+    template: `
       <ActionWindowScreen title="Kada vyko ar vyks posėdis?" subtitle="Šiandien, vakar arba pagal tai, kada ši institucija posėdžiaudavo iki šiol.">
         <ActionChoiceList>
           <ActionChoiceButton title="Šiandien" description="šeštadienis, rugsėjo 19" :icon="CalendarDays" />
@@ -48,30 +53,32 @@ export const WhenPresets = meta.story({
           <ActionChoiceButton title="antradienis, rugsėjo 22, 18:30" description="Artimiausias įprastas laikas" :icon="CalendarDays" />
           <ActionChoiceButton title="Pasirinkti kitą datą…" :icon="CalendarSearch" />
         </ActionChoiceList>
-      </ActionWindowScreen>`),
+      </ActionWindowScreen>`,
   }),
 });
 
 /** Status roles colour the icon tile; the ordinary state stays plain. */
 export const InstitutionPicker = meta.story({
+  decorators: [inWindow(1)],
   render: () => ({
-    components: { ...components },
+    components: { ActionChoiceButton, ActionChoiceList, ActionWindowScreen },
     setup: () => ({ Landmark }),
-    template: frame(`
+    template: `
       <ActionWindowScreen title="Kuriai institucijai?" subtitle="Rodomos institucijos, kuriose eini pareigas.">
         <ActionChoiceList>
           <ActionChoiceButton title="VU MIF studentų atstovybė" description="Paskutinis posėdis 2026 m. gegužės 4 d." :icon="Landmark" tone="danger" />
           <ActionChoiceButton title="VU TSPMI studentų atstovybė" description="Posėdis rugsėjo 24 d." :icon="Landmark" tone="info" />
           <ActionChoiceButton title="VU FLF studentų atstovybė" description="Paskutinis posėdis 2026 m. rugsėjo 2 d." :icon="Landmark" />
         </ActionChoiceList>
-      </ActionWindowScreen>`),
+      </ActionWindowScreen>`,
   }),
 });
 
 export const Review = meta.story({
+  decorators: [inWindow(5)],
   render: () => ({
-    components: { ...components },
-    template: frame(`
+    components: { ActionWindowPrimaryButton, ActionWindowScreen, ReviewRow },
+    template: `
       <ActionWindowScreen title="Ar viskas gerai?" subtitle="Paspausk ant eilutės, jei nori ką nors pakeisti.">
         <dl class="divide-y divide-border border-y border-border">
           <ReviewRow label="Institucija" value="VU MIF studentų atstovybė" />
@@ -82,11 +89,45 @@ export const Review = meta.story({
         <template #footer>
           <ActionWindowPrimaryButton>Fiksuoti posėdį</ActionWindowPrimaryButton>
         </template>
-      </ActionWindowScreen>`),
+      </ActionWindowScreen>`,
   }),
 });
 
+const createActions = [
+  { key: 'new_meeting', label: 'action_window.actions.new_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'meeting.institution' } },
+  { key: 'no_meeting', label: 'action_window.actions.no_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'checkin.institution' } },
+  { key: 'new_problem', label: 'action_window.actions.new_problem.title', description: null, entityType: null, target: { kind: 'route', routeName: 'problems.create' } },
+  { key: 'new_reservation', label: 'action_window.actions.new_reservation.title', description: null, entityType: null, target: { kind: 'route', routeName: 'reservations.create' } },
+];
+
+/** The real window: a dialog on desktop, a bottom sheet on a phone. */
+export const Open = meta.story({
+  decorators: [withPageProps({
+    ...defaultPageProps(),
+    adminNavigation: { workspaces: [{ key: 'atstovavimas', label: '', description: '', sections: [], menu: [], createActions }] },
+  })],
+  parameters: { layout: 'fullscreen', docs: { story: { inline: false, height: '640px' } } },
+  render: () => ({
+    components: { ActionWindow },
+    setup() {
+      createActionWindowProvider().open();
+    },
+    template: '<ActionWindow />',
+  }),
+  play: async () => {
+    await expect(await screen.findByRole('dialog')).toBeVisible();
+  },
+});
+
+export const OpenPhone = meta.story({
+  ...phoneStory,
+  decorators: Open.input.decorators,
+  render: Open.input.render,
+  play: Open.input.play,
+});
+
 export const ReviewDarkCheck = meta.story({
+  decorators: [inWindow(5)],
   tags: ['dark-check'],
   globals: { surface: 'admin', theme: 'dark' },
   render: Review.input.render,

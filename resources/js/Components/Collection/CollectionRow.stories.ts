@@ -1,6 +1,7 @@
 import { ArrowUpRight, Eye, Pencil } from '@lucide/vue';
 
 import preview from '#storybook/preview';
+import { phoneStory } from '@/mocks/phoneStory';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 
 import CollectionRow from './CollectionRow.vue';
@@ -13,7 +14,7 @@ const actions: AdminRecordAction[] = [
 
 /** The same institution row shows labelled actions or a folded menu according to its width. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/CollectionRow',
+  title: 'Admin/Collections/CollectionRow',
   component: CollectionRow,
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
@@ -32,5 +33,5 @@ export const Wide = meta.story({
 });
 
 export const Narrow = meta.story({
-  globals: { viewport: { value: 'phone', isRotated: false } },
+  ...phoneStory,
 });
