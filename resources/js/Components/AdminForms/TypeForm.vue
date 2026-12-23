@@ -86,7 +86,7 @@
             id="governance_scope"
             v-model="governanceScope"
             tabindex="-1"
-            stack-on-phone
+            stack-when-narrow
             :label="$t('forms.fields.governance_scope')"
             :options="governanceScopeOptions"
           />
@@ -101,7 +101,7 @@
             id="meeting_kind"
             v-model="meetingKind"
             tabindex="-1"
-            stack-on-phone
+            stack-when-narrow
             :label="$t('forms.fields.meeting_kind')"
             :options="meetingKindOptions()"
           />

@@ -44,3 +44,9 @@ Gates: `designTokens.test.ts` guards the token list (both themes, cat hues ≥25
 
 ## Width checks in JS only for what CSS cannot do
 Use `useIsMobile()`, `useAtLeast()` or `useBelow()` when a different component mounts, data loads, or ARIA or portal content changes. The `viewport/shared-width-query` lint blocks raw width queries. Close a sheet when its breakpoint unmounts it, and keep typed action-window input in `useScreenState()`.
+
+## Breakpoints for pages, container queries for reusable components
+Page layout, navigation, the shell, dialogs and sheets follow the window. A component that also renders in asides, sheets or panes follows its own width throughout, without mixing `sm:` and `@xl:`.
+- `@md` is 28rem, `md` is 48rem. Pick a threshold from the content, about 14rem per column.
+- Name the container (`@container/split`) and put it on a parent: an element cannot query itself, and a container collapses inside a shrink-to-fit parent.
+- For plain field grids prefer `grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]`, which needs no container.

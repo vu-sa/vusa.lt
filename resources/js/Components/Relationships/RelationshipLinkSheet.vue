@@ -102,7 +102,7 @@
           :options="scopeOptions"
           :label="$t('Aprėptis')"
           test-id-prefix="relationship-scope"
-          stack-on-phone
+          stack-when-narrow
         />
       </FormFieldWrapper>
     </template>

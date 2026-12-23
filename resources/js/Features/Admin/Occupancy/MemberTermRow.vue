@@ -1,45 +1,47 @@
 <template>
-  <div class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between" data-slot="member-term-row">
-    <div class="flex min-w-0 items-start gap-3">
-      <UserPopover :user :photo-override="assignmentPhoto" :size="40" class="shrink-0" />
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <component
-            :is="href ? Link : 'span'"
-            :href
-            class="truncate text-sm font-semibold text-foreground"
-            :class="href && 'hover:underline'"
-          >
-            {{ user.name }}
-          </component>
-          <span v-if="user.pivot?.via_dutiable_id" :class="chipClass">{{ $t('Ex-officio') }}</span>
-          <span v-if="user.pivot?.tenant_id" :class="chipClass">{{ quotaTenantName ? `${$t('Deleguota')} · ${quotaTenantName}` : $t('Deleguota') }}</span>
+  <div class="@container/term">
+    <div class="flex flex-col gap-3 py-4 @lg/term:flex-row @lg/term:items-center @lg/term:justify-between" data-slot="member-term-row">
+      <div class="flex min-w-0 items-start gap-3">
+        <UserPopover :user :photo-override="assignmentPhoto" :size="40" class="shrink-0" />
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <component
+              :is="href ? Link : 'span'"
+              :href
+              class="truncate text-sm font-semibold text-foreground"
+              :class="href && 'hover:underline'"
+            >
+              {{ user.name }}
+            </component>
+            <span v-if="user.pivot?.via_dutiable_id" :class="chipClass">{{ $t('Ex-officio') }}</span>
+            <span v-if="user.pivot?.tenant_id" :class="chipClass">{{ quotaTenantName ? `${$t('Deleguota')} · ${quotaTenantName}` : $t('Deleguota') }}</span>
+          </div>
+          <p v-if="user.pivot?.additional_email || user.email" class="truncate text-xs text-muted-foreground">
+            {{ user.pivot?.additional_email || user.email }}
+          </p>
+          <p class="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+            <Calendar class="size-3 shrink-0" />
+            <span>{{ tenure }}</span>
+          </p>
+          <p v-if="studyScope" class="mt-1 text-xs text-muted-foreground" data-testid="member-term-study-scope">
+            {{ studyScope }}
+          </p>
+          <p v-if="dutyName" class="text-xs text-muted-foreground" data-testid="member-term-duty-name">
+            {{ $t('Kaip') }}: <InflectedDutyName :name="dutyName" />
+          </p>
         </div>
-        <p v-if="user.pivot?.additional_email || user.email" class="truncate text-xs text-muted-foreground">
-          {{ user.pivot?.additional_email || user.email }}
-        </p>
-        <p class="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-          <Calendar class="size-3 shrink-0" />
-          <span>{{ tenure }}</span>
-        </p>
-        <p v-if="studyScope" class="mt-1 text-xs text-muted-foreground" data-testid="member-term-study-scope">
-          {{ studyScope }}
-        </p>
-        <p v-if="dutyName" class="text-xs text-muted-foreground" data-testid="member-term-duty-name">
-          {{ $t('Kaip') }}: <InflectedDutyName :name="dutyName" />
-        </p>
       </div>
-    </div>
 
-    <div v-if="canManage" class="flex shrink-0 items-center gap-2">
-      <Button variant="ghost" size="sm" class="u-touch" data-testid="member-term-edit" @click="emit('edit')">
-        <Edit3 class="size-3.5" />
-        {{ $t('Redaguoti') }}
-      </Button>
-      <Button v-if="canEnd" variant="ghost" size="sm" class="u-touch" @click="emit('end')">
-        <CalendarCheck class="size-3.5" />
-        {{ $t('Užbaigti pareigas') }}
-      </Button>
+      <div v-if="canManage" class="flex shrink-0 items-center gap-2">
+        <Button variant="ghost" size="sm" class="u-touch" data-testid="member-term-edit" @click="emit('edit')">
+          <Edit3 class="size-3.5" />
+          {{ $t('Redaguoti') }}
+        </Button>
+        <Button v-if="canEnd" variant="ghost" size="sm" class="u-touch" @click="emit('end')">
+          <CalendarCheck class="size-3.5" />
+          {{ $t('Užbaigti pareigas') }}
+        </Button>
+      </div>
     </div>
   </div>
 </template>

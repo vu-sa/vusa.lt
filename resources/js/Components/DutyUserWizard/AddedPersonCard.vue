@@ -1,5 +1,5 @@
 <template>
-  <div ref="card" class="@container px-3 py-2.5 sm:px-4" data-slot="wizard-added" :data-user="change.userId">
+  <div ref="card" class="@container/dates px-3 py-2.5 sm:px-4" data-slot="wizard-added" :data-user="change.userId">
     <div class="flex flex-wrap items-center gap-x-3 @min-[28rem]:flex-nowrap">
       <ArrowRight v-if="outgoingName" class="size-4 shrink-0 text-muted-foreground" :aria-label="$t('Perima iš: :name', { name: outgoingName })" role="img" data-testid="added-replaces" />
       <UserAvatar :user="{ name: change.userName, profile_photo_path: change.photo?.thumb ?? change.userPhoto, profile_photo_focal_point: change.photo?.focal_point }" :size="32" class="shrink-0" />

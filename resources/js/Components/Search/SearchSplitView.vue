@@ -1,5 +1,5 @@
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div class="@container/split flex min-h-0 flex-1 flex-col">
     <!-- Toolbar (count, pills, filters, sort) — fixed reserved height keeps the
          result list from shifting when a panel supplies a taller toolbar. -->
     <div v-if="$slots.toolbar" class="mb-3 flex min-h-9 shrink-0 flex-col justify-center">
@@ -10,10 +10,11 @@
     <div class="flex min-h-0 flex-1 gap-4">
       <!-- List -->
       <div
+        ref="listPane"
         :class="[
           'min-h-0 border border-border bg-card',
-          'w-full lg:w-2/5 lg:max-w-md',
-          mobileShowsDetail ? 'hidden lg:block' : 'block',
+          'w-full @3xl/split:w-2/5 @3xl/split:max-w-md',
+          singlePaneShowsDetail ? 'hidden @3xl/split:block' : 'block',
         ]"
       >
         <SearchResultList
@@ -38,27 +39,29 @@
       <!-- Detail -->
       <div
         :class="[
-          'min-h-0 flex-1 border border-border bg-card',
-          mobileShowsDetail ? 'block' : 'hidden lg:block',
+          'min-h-0 min-w-0 flex-1 flex-col border border-border bg-card',
+          singlePaneShowsDetail ? 'flex' : 'hidden @3xl/split:flex',
         ]"
       >
-        <!-- Mobile back button -->
-        <div class="border-b border-border p-2 lg:hidden">
-          <Button type="button" variant="ghost" size="sm" voice="sentence" @click="mobileShowsDetail = false">
+        <!-- Where only one pane fits -->
+        <div ref="backBar" class="shrink-0 border-b border-border p-2 @3xl/split:hidden">
+          <Button type="button" variant="ghost" size="sm" voice="sentence" data-testid="search-split-back" @click="backToList">
             <ChevronLeft aria-hidden="true" />
             {{ $t('Atgal į sąrašą') }}
           </Button>
         </div>
-        <slot name="detail" :hit="selectedHit">
-          <SearchDetailPane :hit="selectedHit" />
-        </slot>
+        <div class="min-h-0 flex-1">
+          <slot name="detail" :hit="selectedHit">
+            <SearchDetailPane :hit="selectedHit" />
+          </slot>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronLeft } from '@lucide/vue';
@@ -103,12 +106,33 @@ const emit = defineEmits<{
   'loadMore': [];
 }>();
 
-const mobileShowsDetail = ref(false);
+const singlePaneShowsDetail = ref(false);
+const openedId = ref<string | null>(null);
+const listPane = useTemplateRef<HTMLElement>('listPane');
+const backBar = useTemplateRef<HTMLElement>('backBar');
 
-const onSelect = (hit: NormalizedSearchHit) => {
+const onSelect = async (hit: NormalizedSearchHit) => {
+  openedId.value = hit.id;
   emit('update:selectedHit', hit);
-  mobileShowsDetail.value = true;
+  singlePaneShowsDetail.value = true;
+  await nextTick();
+  // Side by side the back bar is hidden, so this does nothing and focus stays on the row.
+  backBar.value?.querySelector('button')?.focus();
 };
+
+const backToList = async () => {
+  singlePaneShowsDetail.value = false;
+  await nextTick();
+  const row = listPane.value?.querySelector<HTMLElement>(`[data-hit-id="${CSS.escape(openedId.value ?? '')}"]`);
+  (row ?? listPane.value?.querySelector<HTMLElement>('[data-hit-id]'))?.focus();
+};
+
+// A new search or a changed selection would otherwise swap the preview while the list stays hidden.
+watch([() => props.isLoading, () => props.selectedHit?.id], ([loading, id]) => {
+  if (loading || id !== openedId.value) {
+    singlePaneShowsDetail.value = false;
+  }
+});
 
 useListDetailSelection({
   items: () => props.hits,

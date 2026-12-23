@@ -177,7 +177,7 @@
             <Textarea id="description" v-model="form.extra_attributes.description" :class="fieldSurfaceClass" />
           </FormFieldWrapper>
 
-          <div class="grid gap-3 lg:grid-cols-2">
+          <div class="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
             <FormFieldWrapper id="small_text" :label="$t('navigation.form.small_text')">
               <Input id="small_text" v-model="form.extra_attributes.small_text" type="text" :class="['h-11', fieldSurfaceClass]" />
             </FormFieldWrapper>
@@ -225,7 +225,7 @@
 
             <!-- Column/col-span pick a header link's spot inside its dropdown; a footer column
                  IS a root, so neither concept applies there (see FooterNavigationManager.vue). -->
-            <div v-if="!isFooter" class="grid gap-3 lg:grid-cols-2">
+            <div v-if="!isFooter" class="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
               <FormFieldWrapper id="column" :label="$t('navigation.form.column')">
                 <FormSegmentedControl
                   :model-value="form.extra_attributes.column ?? 1"

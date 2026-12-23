@@ -1,6 +1,6 @@
 <template>
   <!-- Two columns only where both full dates fit beside their buttons. -->
-  <div class="grid gap-3 @min-[30rem]:grid-cols-2">
+  <div class="grid gap-3 @min-[30rem]/dates:grid-cols-2">
     <div class="min-w-0 space-y-1">
       <Label :for="`add-start-${idPrefix}`" class="text-xs text-muted-foreground">{{ $t('forms.fields.duty_start_date') }}</Label>
       <DatePicker

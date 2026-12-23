@@ -112,7 +112,7 @@
 
     <!-- Expanded dialog -->
     <Dialog v-model:open="expanded">
-      <DialogContent class="max-w-3xl" @interact-outside="onDialogInteractOutside">
+      <DialogContent class="sm:max-w-3xl" @interact-outside="onDialogInteractOutside">
         <DialogHeader>
           <DialogTitle class="flex flex-wrap items-center gap-2">
             <Users class="h-4 w-4" />

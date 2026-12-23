@@ -28,7 +28,7 @@
       </Button>
     </div>
 
-    <div class="@container rounded-md border border-border px-3 py-2 sm:px-4" data-testid="wizard-shared-dates">
+    <div class="@container/dates rounded-md border border-border px-3 py-2 sm:px-4" data-testid="wizard-shared-dates">
       <div class="flex flex-wrap items-center justify-between gap-x-3">
         <p class="text-sm text-foreground">
           <span class="text-muted-foreground">{{ $t('Nauji nariai eis pareigas') }}:</span>

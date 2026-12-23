@@ -18,7 +18,7 @@
         :options="typeOptions"
         :label="$tChoice('forms.fields.type', 0)"
         test-id-prefix="meeting-type"
-        stack-on-phone
+        stack-when-narrow
         class="[&>button]:px-1.5"
       />
     </FormFieldWrapper>
