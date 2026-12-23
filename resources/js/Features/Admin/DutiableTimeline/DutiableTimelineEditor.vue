@@ -27,7 +27,7 @@
           size="xs"
           variant="outline"
           class="mr-auto pointer-coarse:min-h-11 lg:hidden"
-          @click="panelOpen = true"
+          @click="openPanel"
         >
           <PanelRight class="size-3.5" />
           {{ $t('dutiables.timeline.dock.open_panel') }}
@@ -168,6 +168,7 @@ import { useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { PanelRight } from '@lucide/vue';
 
+import { useBelow } from '@/Composables/useAtLeast';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { Button } from '@/Components/ui/button';
 import { Skeleton } from '@/Components/ui/skeleton';
@@ -235,6 +236,15 @@ const activeId = ref<string | null>(null);
 const processing = ref(false);
 /** The phone sheet only; the desktop panel is always open. */
 const panelOpen = ref(false);
+const isCompact = useBelow('lg');
+
+function openPanel() {
+  if (isCompact.value) panelOpen.value = true;
+}
+
+watch(isCompact, (compact) => {
+  if (!compact) panelOpen.value = false;
+});
 const cadenceFilter = ref<string[]>([]);
 const tenantFilter = ref<string[]>([]);
 
@@ -454,7 +464,7 @@ function toggleGroupSelection(key: string): void {
 
 // On a phone the panel is a closed sheet, so picking a bar has to bring it up.
 watch(activeId, (id) => {
-  if (id !== null) panelOpen.value = true;
+  if (id !== null) openPanel();
 });
 
 function selectRow(rowId: string): void {

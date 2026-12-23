@@ -1,8 +1,7 @@
 <template>
   <Dialog :open @update:open="$emit('update:open', $event)">
     <DialogContent
-      class="top-auto bottom-0 left-0 flex h-[92dvh] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden border-border p-0 md:top-1/2 md:bottom-auto md:left-1/2 md:h-[min(82vh,46rem)] md:w-[min(96vw,86rem)] md:-translate-x-1/2 md:-translate-y-1/2 sm:max-w-none"
-      :style="isMobile ? { top: 'auto', bottom: '0', left: '0', translate: 'none' } : undefined"
+      class="top-auto bottom-0 left-0 flex h-[92dvh] w-full max-w-none translate-none flex-col gap-0 overflow-hidden border-border p-0 md:top-1/2 md:bottom-auto md:left-1/2 md:h-[min(82vh,46rem)] md:w-[min(96vw,86rem)] md:-translate-x-1/2 md:-translate-y-1/2 sm:max-w-none"
       :show-close-button="false"
     >
       <DialogHeader class="flex flex-row items-center gap-3 border-b border-border px-4 py-3 text-left">
@@ -117,8 +116,7 @@
             <div v-if="previewedContentType" class="h-full overflow-hidden border border-border bg-background">
               <div v-if="previewElement" class="relative h-full overflow-auto">
                 <div
-                  class="rc-canvas pointer-events-none origin-top-left"
-                  :style="{ width: `${PREVIEW_WIDTH}px`, transform: `scale(${isMobile ? MOBILE_PREVIEW_SCALE : PREVIEW_SCALE})`, '--rc-measure': '40rem' }"
+                  class="rc-canvas pointer-events-none w-[1280px] origin-top-left scale-25 [--rc-measure:40rem]! md:scale-50"
                 >
                   <BlockPreviewRenderer :element="previewElement" :resolved="previewResolved" />
                 </div>
@@ -186,12 +184,6 @@ import { useIsMobile } from '@/Composables/useIsMobile';
 import { getContentSample, getContentSampleVariants } from './Types/samples';
 import { getAllContentTypes, getContentType, type BlockCategory, type ContentType } from './Types';
 import BlockPreviewRenderer from './Editor/BlockPreviewRenderer.vue';
-
-// Wide enough that section-chrome blocks (hero, card-stack, …) render at something
-// close to their real proportions before being scaled down to fit the pane.
-const PREVIEW_WIDTH = 1280;
-const PREVIEW_SCALE = 0.5;
-const MOBILE_PREVIEW_SCALE = 0.25;
 
 const CATEGORY_ORDER: BlockCategory[] = ['text', 'media', 'section', 'embed', 'special'];
 

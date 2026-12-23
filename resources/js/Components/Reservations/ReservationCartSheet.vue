@@ -3,8 +3,8 @@
     <Sheet v-model:open="sheetOpen">
       <SheetContent
         data-slot="reservation-cart-sheet"
-        :side="isMobile ? 'bottom' : 'right'"
-        :class="['flex flex-col p-0', isMobile ? 'h-[92dvh] max-h-[92dvh]' : 'w-full sm:max-w-xl']"
+        :side
+        :class="['flex flex-col p-0', sizeClasses]"
       >
         <SheetHeader class="border-b border-border px-6 py-4">
           <SheetTitle class="text-xl font-semibold tracking-tight text-foreground">
@@ -108,7 +108,7 @@ import { computed, ref } from 'vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import { Button } from '@/Components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
-import { useIsMobile } from '@/Composables/useIsMobile';
+import { useSheetSide } from '@/Composables/useSheetSide';
 
 import { useReservationCart } from './useReservationCart';
 import ReservationPeriodFields from './ReservationPeriodFields.vue';
@@ -116,7 +116,7 @@ import ReservationCartItemRow from './ReservationCartItemRow.vue';
 
 const { cart, items, period, sheetOpen, setPeriod, clear } = useReservationCart();
 
-const isMobile = useIsMobile();
+const { side, sizeClasses } = useSheetSide();
 const clearOpen = ref(false);
 
 const errors = computed(() => (usePage().props.errors ?? {}) as Record<string, string>);

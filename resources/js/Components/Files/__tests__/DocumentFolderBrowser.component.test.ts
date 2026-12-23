@@ -103,6 +103,24 @@ const segment = (wrapper: ReturnType<typeof mount>, group: string, label: string
   wrapper.get(`[data-slot="${group}"]`).findAll('button').find(button => button.text().startsWith(label))!;
 
 describe('DocumentFolderBrowser', () => {
+  it.each([
+    [991, 'document-folder-list', 'document-folder-table'],
+    [992, 'document-folder-table', 'document-folder-list'],
+  ])('chooses the listing layout at a container width of %i px', async (width, visible, hidden) => {
+    const measure = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.dataset.slot === 'document-folder-browser' ? width : 0;
+    });
+
+    try {
+      const wrapper = await mountBrowser();
+      expect(wrapper.get(`[data-slot="${visible}"]`).text()).toContain('Nuostatai 2024');
+      expect(wrapper.find(`[data-slot="${hidden}"]`).exists()).toBe(false);
+    }
+    finally {
+      measure.mockRestore();
+    }
+  });
+
   it('opens as one list of every file below the folder the server picks', async () => {
     await mountBrowser();
 

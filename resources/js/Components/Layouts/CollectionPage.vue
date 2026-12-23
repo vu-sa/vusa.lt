@@ -132,10 +132,10 @@
 <script setup lang="ts" generic="T">
 import { Head, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { useMediaQuery } from '@vueuse/core';
 import { Trash2 } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
+import { useAtLeast } from '@/Composables/useAtLeast';
 import CollectionActiveChips from '@/Components/Collection/CollectionActiveChips.vue';
 import CollectionControlRow from '@/Components/Collection/CollectionControlRow.vue';
 import CollectionFilterBar from '@/Components/Collection/CollectionFilterBar.vue';
@@ -220,7 +220,7 @@ const slots = defineSlots<{
 }>();
 
 const root = ref<HTMLElement | null>(null);
-const isAtLeastMd = useMediaQuery('(min-width: 768px)');
+const isAtLeastMd = useAtLeast('md');
 
 const { view, availableViews, setView, filtersOpen } = useCollectionView({
   collection: props.collection,

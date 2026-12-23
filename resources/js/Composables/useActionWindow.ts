@@ -17,7 +17,7 @@
  * open({ flow: 'meeting.create', institution })
  */
 
-import { computed, inject, provide, reactive, readonly, ref, type InjectionKey, type Ref } from 'vue';
+import { computed, inject, provide, reactive, readonly, ref, shallowRef, watch, type InjectionKey, type Ref } from 'vue';
 
 import { invalidateActionWindowData } from '@/Composables/useActionWindowData';
 import { toLocalDateTime, type AgendaItemFormData, type MeetingFormData } from '@/Composables/useMeetingCreation';
@@ -127,6 +127,8 @@ export interface ActionWindowContext {
   stack: ScreenFrame[];
   draft: ActionWindowDraft;
   current: Readonly<Ref<ScreenFrame>>;
+  screenKey: Readonly<Ref<symbol>>;
+  useScreenState: <T>(name: string, initial: () => T) => Ref<T>;
   canGoBack: Readonly<Ref<boolean>>;
   /** Screens this run will never reach, so the progress dots don't count them. */
   skippedScreens: Readonly<Ref<ScreenId[]>>;
@@ -167,6 +169,15 @@ const emptyDraft = (): ActionWindowDraft => ({
   activityRequest: { filters: { tenantIds: [], governanceScope: null }, selectionLimited: false, institutionsLocked: false, mode: 'institutions', institutions: [], pinned: [], people: [], unchecked: [], campaignType: null, note: '' },
 });
 
+function initialScreenState<T>(initial: () => T): Ref<T> {
+  return ref(initial()) as Ref<T>;
+}
+
+export function useScreenState<T>(name: string, initial: () => T): Ref<T> {
+  const context = inject(ACTION_WINDOW_INJECTION_KEY, null);
+  return context?.useScreenState?.(name, initial) ?? initialScreenState(initial);
+}
+
 const ROOT_FRAME: ScreenFrame = { id: 'persona' };
 
 /**
@@ -198,6 +209,23 @@ export function createActionWindowProvider(): ActionWindowContext {
   const draft = reactive<ActionWindowDraft>(emptyDraft());
 
   const current = computed<ScreenFrame>(() => stack[stack.length - 1] ?? { ...ROOT_FRAME });
+  const screenKey = shallowRef(Symbol());
+  const screenState = new Map<string, Ref<unknown>>();
+  const getScreenState = <T>(name: string, initial: () => T): Ref<T> => {
+    const existing = screenState.get(name);
+    if (existing) return existing as Ref<T>;
+
+    const state = initialScreenState(initial);
+    screenState.set(name, state);
+    return state;
+  };
+
+  watch(current, () => {
+    // Drop the cache while leaving the outgoing screen's refs intact through its transition.
+    screenState.clear();
+    screenKey.value = Symbol();
+  }, { flush: 'sync' });
+
   const canGoBack = computed(() => stack.length > 1);
   const isDateLocked = computed(() => draft.calendarEvent !== undefined);
   const skippedScreens = computed<ScreenId[]>(() => [
@@ -253,6 +281,7 @@ export function createActionWindowProvider(): ActionWindowContext {
   };
 
   const close = () => {
+    screenState.clear();
     isOpen.value = false;
   };
 
@@ -335,6 +364,8 @@ export function createActionWindowProvider(): ActionWindowContext {
     stack,
     draft,
     current: readonly(current) as Readonly<Ref<ScreenFrame>>,
+    screenKey: readonly(screenKey),
+    useScreenState: getScreenState,
     canGoBack: readonly(canGoBack) as Readonly<Ref<boolean>>,
     skippedScreens: readonly(skippedScreens) as Readonly<Ref<ScreenId[]>>,
     isDateLocked: readonly(isDateLocked) as Readonly<Ref<boolean>>,
@@ -380,6 +411,8 @@ export function useActionWindow(): ActionWindowContext {
     stack: reactive<ScreenFrame[]>([{ ...ROOT_FRAME }]),
     draft: reactive<ActionWindowDraft>(emptyDraft()),
     current: computed(() => ({ ...ROOT_FRAME })),
+    screenKey: shallowRef(Symbol()),
+    useScreenState: (_, initial) => initialScreenState(initial),
     canGoBack: computed(() => false),
     skippedScreens: computed(() => []),
     isDateLocked: computed(() => false),

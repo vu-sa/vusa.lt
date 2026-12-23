@@ -204,7 +204,7 @@
     </template>
 
     <template v-if="canUpdate && isDesktop" #aside>
-      <AgendaItemNotesSidebar :agenda-item-id="agendaItem.id" />
+      <div ref="desktopNotesTarget" />
     </template>
 
     <template v-if="showActivity" #activity>
@@ -252,11 +252,15 @@
         <SheetHeader class="border-b border-border px-6 py-4">
           <SheetTitle>{{ $t('meetings.item.notes') }}</SheetTitle>
         </SheetHeader>
-        <div class="px-4 py-4">
-          <AgendaItemNotesSidebar :agenda-item-id="agendaItem.id" />
-        </div>
+        <div ref="mobileNotesTarget" class="px-4 py-4" />
       </SheetContent>
     </Sheet>
+
+    <div v-if="canUpdate && notesMounted" hidden>
+      <Teleport :to="notesTarget ?? 'body'" :disabled="!notesTarget">
+        <AgendaItemNotesSidebar :key="agendaItem.id" :agenda-item-id="agendaItem.id" />
+      </Teleport>
+    </div>
 
     <ConfirmDialog
       v-model:open="deleteOpen"
@@ -270,12 +274,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provide, ref, watch, type Component } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provide, ref, useTemplateRef, watch, type Component } from 'vue';
 import { Deferred, Link, router, useForm } from '@inertiajs/vue3';
-import { useClipboard, useMediaQuery } from '@vueuse/core';
+import { useClipboard } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { Check, CircleHelp, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2, Users } from '@lucide/vue';
 
+import { useAtLeast } from '@/Composables/useAtLeast';
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
 import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
@@ -378,7 +383,7 @@ const NOTES_BUTTON = {
 } as const;
 const FACT_ICON_BUTTON_CLASS = 'relative flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground before:absolute before:-inset-2.5 hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
-const isDesktop = useMediaQuery('(min-width: 1024px)');
+const isDesktop = useAtLeast('lg');
 const canUpdate = computed(() => props.abilities.update);
 const privacySpotlight = useFeatureSpotlight('agenda-item-privacy-v1');
 
@@ -394,6 +399,17 @@ const sections = computed(() => [{ value: 'item', label: $t('Punktas') }]);
 const sheetOpen = ref(false);
 const votesSheetOpen = ref(false);
 const notesOpen = ref(false);
+const desktopNotesTarget = useTemplateRef<HTMLElement>('desktopNotesTarget');
+const mobileNotesTarget = useTemplateRef<HTMLElement>('mobileNotesTarget');
+const notesTarget = computed(() => isDesktop.value ? desktopNotesTarget.value : mobileNotesTarget.value);
+const notesMounted = ref(false);
+// Keep the Yjs document alive when the notes move between the sheet and sidebar.
+watch(notesTarget, (target) => {
+  if (target) notesMounted.value = true;
+});
+watch(isDesktop, (desktop) => {
+  if (desktop) notesOpen.value = false;
+});
 const deleteOpen = ref(false);
 const problemSheetOpen = ref(false);
 const sheetFocusField = ref<'description' | 'student_position' | 'time' | 'privacy' | null>(null);

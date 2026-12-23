@@ -196,7 +196,7 @@ import IFluentCheckmark24Regular from '~icons/fluent/checkmark-24-regular';
 
 interface Props {
   /** Button size variant - affects padding and height */
-  size: 'tiny' | 'small' | 'medium';
+  size?: 'small' | 'medium';
   /** Additional options to prepend to the dropdown list */
   prependOptions?: Array<TenantOption>;
   /** Override default label when on main tenant (instead of "Padaliniai") */

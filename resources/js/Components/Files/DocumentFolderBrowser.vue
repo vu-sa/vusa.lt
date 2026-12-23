@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-3 lg:gap-4" data-slot="document-folder-browser">
+  <div ref="browser" class="flex min-w-0 flex-col gap-3 lg:gap-4" data-slot="document-folder-browser">
     <Head :title />
 
     <CollectionTitleBand :eyebrow :title :lead>
@@ -87,7 +87,7 @@
 
       <template v-if="listing.folders.length > 0 || listing.files.length > 0">
         <!-- Fixed layout: a long title or path wraps or truncates instead of widening the table. -->
-        <Table v-if="isAtLeastMd" class="table-fixed" data-slot="document-folder-table">
+        <Table v-if="showTable" class="table-fixed" data-slot="document-folder-table">
           <TableHeader>
             <TableRow>
               <TableHead v-if="selectableFiles.length > 0" class="w-10">
@@ -188,7 +188,6 @@
           </TableBody>
         </Table>
 
-        <!-- The table needs width; on a phone the rows are the view. -->
         <ul v-else class="divide-y divide-border border-b border-border" data-slot="document-folder-list">
           <li v-for="folder in listing.folders" :key="folder.path">
             <button
@@ -339,10 +338,10 @@
 
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { refDebounced, useMediaQuery, useStorage } from '@vueuse/core';
+import { refDebounced, useElementSize, useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { CircleX, ChevronRight, Eye, EyeOff, Folder, FolderTree, List, Search, Trash2, TriangleAlert } from '@lucide/vue';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { apiRequest } from '@/Composables/apiRequest';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
@@ -420,7 +419,9 @@ const layoutOptions = computed(() => [
   { value: 'folders' as const, label: $t('Aplankai'), icon: FolderTree },
 ]);
 
-const isAtLeastMd = useMediaQuery('(min-width: 768px)');
+const MIN_TABLE_WIDTH = 992;
+const { width } = useElementSize(useTemplateRef<HTMLElement>('browser'), undefined, { box: 'border-box' });
+const showTable = computed(() => width.value >= MIN_TABLE_WIDTH);
 const search = ref('');
 const debouncedSearch = refDebounced(search, 300);
 /**

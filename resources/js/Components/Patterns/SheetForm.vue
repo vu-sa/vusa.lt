@@ -3,10 +3,10 @@
     <Sheet :open @update:open="requestOpenChange">
       <SheetContent
         data-slot="sheet-form"
-        :side="isMobile ? 'bottom' : 'right'"
+        :side
         :class="[
           'flex flex-col p-0',
-          isMobile ? 'h-[92dvh] max-h-[92dvh]' : 'w-full sm:max-w-xl',
+          sizeClasses,
         ]"
         @open-auto-focus="focusInitialField"
       >
@@ -102,7 +102,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/Components/ui/sheet';
-import { useIsMobile } from '@/Composables/useIsMobile';
+import { useSheetSide } from '@/Composables/useSheetSide';
 
 const props = withDefaults(defineProps<{
   open: boolean;
@@ -145,7 +145,7 @@ const emit = defineEmits<{
 
 const locale = defineModel<'lt' | 'en'>('locale', { default: 'lt' });
 
-const isMobile = useIsMobile();
+const { side, sizeClasses } = useSheetSide();
 const discardOpen = ref(false);
 
 const focusInitialField = (event: Event) => {

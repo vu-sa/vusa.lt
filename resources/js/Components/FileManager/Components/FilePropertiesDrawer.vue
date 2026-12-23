@@ -1,10 +1,10 @@
 <template>
   <Sheet :open="file !== null" @update:open="(open) => !open && $emit('close')">
     <SheetContent
-      :side="isMobile ? 'bottom' : 'right'"
+      :side
       :class="[
         'flex flex-col gap-0 p-0',
-        isMobile ? 'max-h-[92dvh]' : 'w-full sm:max-w-sm',
+        sizeClasses,
       ]"
       data-slot="file-details"
     >
@@ -170,7 +170,7 @@ import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import { Button } from '@/Components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { Spinner } from '@/Components/ui/spinner';
-import { useIsMobile } from '@/Composables/useIsMobile';
+import { useSheetSide } from '@/Composables/useSheetSide';
 import { getFileExtension } from '@/Utils/fileIcons';
 
 import { formatBytes, formatDate, isPreviewableImage, previewKind, publicUrl, relativeToRoot } from '../utils';
@@ -200,7 +200,7 @@ defineEmits<{
   copyLink: [];
 }>();
 
-const isMobile = useIsMobile();
+const { side, sizeClasses } = useSheetSide('narrow');
 const usage = useFileUsageScan();
 
 const compressing = ref(false);

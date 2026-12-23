@@ -41,3 +41,6 @@ Token values live in `theme/base-tokens.css`, and Tailwind utility aliases live 
 - A small mark is a category (`--cat-1…8` + `-surface`): entity types, event types, units, chart series. Never used for status, except a record's own icon tinted by `StatusMark` in a detail card, where it replaces a badge.
 Picking a status role: healthy default → no badge, unless a column or fact exists to state that status; draft, cancelled or archived → neutral; submitted or upcoming → info; in progress → progress; needs action or missing info → attention; done or approved → success; overdue, rejected or failed → danger. Never colour alone. No large coloured surfaces except the neutral ink band.
 Gates: `designTokens.test.ts` guards the token list (both themes, cat hues ≥25° apart); `Patterns/ColourSystem.stories.ts` (a11y `error`) guards 4.5:1 contrast via `npm run test:storybook`.
+
+## Width checks in JS only for what CSS cannot do
+Use `useIsMobile()`, `useAtLeast()` or `useBelow()` when a different component mounts, data loads, or ARIA or portal content changes. The `viewport/shared-width-query` lint blocks raw width queries. Close a sheet when its breakpoint unmounts it, and keep typed action-window input in `useScreenState()`.

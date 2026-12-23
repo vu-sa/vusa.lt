@@ -88,7 +88,7 @@
          is resolved, or `h-full` on it collapses to its content. -->
     <div class="flex min-h-0 flex-1 flex-col">
       <FadeTransition mode="out-in">
-        <component :is="screen" :key="current.id" :params="current.params" />
+        <component :is="screen" :key="screenKey" :params="current.params" />
       </FadeTransition>
     </div>
   </div>
@@ -106,7 +106,7 @@ import FadeTransition from '@/Components/Shared/FadeTransition.vue';
 
 import { ACTION_WINDOW_SCREENS, flowIdentity, flowProgress } from './screenRegistry';
 
-const { stack, current, canGoBack, back, close, skippedScreens } = useActionWindow();
+const { stack, current, screenKey, canGoBack, back, close, skippedScreens } = useActionWindow();
 
 const screen = computed(() => ACTION_WINDOW_SCREENS[current.value.id]);
 

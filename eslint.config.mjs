@@ -527,6 +527,32 @@ export default tseslint.config(
     },
   },
 
+  {
+    files: ['resources/js/**/*.{vue,ts,tsx,js,jsx}'],
+    ignores: ['resources/js/Composables/useAtLeast.ts', 'resources/js/Composables/useIsMobile.ts'],
+    plugins: {
+      viewport: {
+        rules: {
+          'shared-width-query': {
+            meta: { schema: [], messages: { shared: 'Use useAtLeast, useBelow, or useIsMobile for viewport width.' } },
+            create(context) {
+              return {
+                'CallExpression[callee.name="useMediaQuery"], CallExpression[callee.property.name="useMediaQuery"]'(node) {
+                  const query = node.arguments[0];
+                  const hasWidth = query?.type === 'Literal' && typeof query.value === 'string' && query.value.includes('width');
+                  const hasWidthInTemplate = query?.type === 'TemplateLiteral'
+                    && query.quasis.some(part => part.value.cooked?.includes('width'));
+                  if (hasWidth || hasWidthInTemplate) context.report({ node, messageId: 'shared' });
+                },
+              };
+            },
+          },
+        },
+      },
+    },
+    rules: { 'viewport/shared-width-query': 'error' },
+  },
+
   // One HTTP convention (AGENTS.md "Routes & API"); blocking via eslint.boundaries.config.mjs.
   {
     files: ['resources/js/**/*.{vue,ts,tsx,js,jsx}'],

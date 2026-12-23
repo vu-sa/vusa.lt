@@ -79,7 +79,7 @@ import { computed, onMounted } from 'vue';
 import { trans as $t, transChoice as $tChoice, getActiveLanguage } from 'laravel-vue-i18n';
 import { CalendarPlus, TriangleAlert } from '@lucide/vue';
 
-import { useActionWindow, type ScreenId } from '@/Composables/useActionWindow';
+import { useActionWindow, useScreenState, type ScreenId } from '@/Composables/useActionWindow';
 import { useMeetingCreation } from '@/Composables/useMeetingCreation';
 import { invalidateActionWindowData, useActionWindowData } from '@/Composables/useActionWindowData';
 import { Checkbox } from '@/Components/ui/checkbox';
@@ -95,7 +95,7 @@ const { draft, stack, editFromHere, close, isDateLocked, updateMeeting } = useAc
 // A screen the flow skipped (a caller-supplied institution) is not on the stack,
 // so offering "change" on it would be a dead button.
 const isOnStack = (id: ScreenId) => stack.some(frame => frame.id === id);
-const { submitting, errors, submitMeeting } = useMeetingCreation();
+const { submitting, errors, submitMeeting } = useMeetingCreation(useScreenState('submitting', () => false));
 
 const { institutions, load } = useActionWindowData();
 const dates = useWindowDates();

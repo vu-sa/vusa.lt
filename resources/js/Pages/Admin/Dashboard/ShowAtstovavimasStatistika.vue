@@ -40,7 +40,7 @@
               voice="sentence"
               :aria-expanded="isAtLeastMd ? filtersOpen : sheetOpen"
               data-testid="statistics-filters-reopen"
-              @click="isAtLeastMd ? filtersOpen = !filtersOpen : sheetOpen = true"
+              @click="toggleFilters"
             >
               <SlidersHorizontal class="size-4" aria-hidden="true" />
               <span class="max-md:sr-only">{{ filtersOpen && isAtLeastMd ? $t('visak.statistics.filters_hide') : $t('visak.statistics.filters_change') }}</span>
@@ -141,10 +141,12 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
 import { ChartColumn, Download, SlidersHorizontal } from '@lucide/vue';
-import { useIntersectionObserver, useMediaQuery } from '@vueuse/core';
+import { useIntersectionObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, ref, watch, type Ref } from 'vue';
 
+import { useAtLeast } from '@/Composables/useAtLeast';
+import { useCollectionControls } from '@/Composables/useCollectionControls';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
@@ -309,10 +311,10 @@ const filterBar = computed(() => ({
   onClear: () => visit({}),
 }));
 
-const isAtLeastMd = useMediaQuery('(min-width: 768px)');
+const isAtLeastMd = useAtLeast('md');
 /** The filters reopened inside the stuck band (from md) or in a bottom sheet (phones). */
 const filtersOpen = ref(false);
-const sheetOpen = ref(false);
+const { sheetOpen, toggleFilters } = useCollectionControls(isAtLeastMd, filtersOpen);
 
 const activeFilterCount = computed(() => filteredTenantIds.value.length + props.selectedTypeIds.length);
 

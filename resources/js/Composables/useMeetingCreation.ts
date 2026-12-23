@@ -66,8 +66,7 @@ export function toLocalDateTime(date: Date): string {
     + `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 }
 
-export function useMeetingCreation() {
-  const submitting = ref(false);
+export function useMeetingCreation(submitting = ref(false)) {
   const errors = ref<Record<string, string>>({});
 
   /**

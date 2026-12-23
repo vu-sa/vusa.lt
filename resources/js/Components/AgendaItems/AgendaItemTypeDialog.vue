@@ -1,6 +1,6 @@
 <template>
   <!-- The action window's presentation without its flows: a bottom drawer on phones, a bounded dialog elsewhere. -->
-  <component :is="isMobile ? Drawer : Dialog" :open @update:open="emit('update:open', $event)">
+  <component :is="isMobile ? Drawer : Dialog" :open @update:open="onOpenChange">
     <component
       :is="isMobile ? DrawerContent : DialogContent"
       :class="isMobile
@@ -35,6 +35,7 @@
 import type { InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { VisuallyHidden } from 'reka-ui';
+import { computed } from 'vue';
 
 import ActionChoiceButton from '@/Components/ActionWindow/ActionChoiceButton.vue';
 import ActionChoiceList from '@/Components/ActionWindow/ActionChoiceList.vue';
@@ -66,6 +67,12 @@ const emit = defineEmits<{
 
 const isMobile = useIsMobile();
 const options = agendaItemTypeOptions();
+const onOpenChange = computed(() => {
+  const fromMobile = isMobile.value;
+  return (open: boolean) => {
+    if (isMobile.value === fromMobile) emit('update:open', open);
+  };
+});
 
 function choose(value: AgendaItemType): void {
   applyAgendaItemType(props.form, value);

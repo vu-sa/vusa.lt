@@ -17,9 +17,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue';
+import { computed, useId } from 'vue';
 
-import { useActionWindow } from '@/Composables/useActionWindow';
+import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
 import { toLocalDateTime } from '@/Composables/useMeetingCreation';
@@ -35,9 +35,8 @@ const fieldId = useId();
 
 const existing = draft.meeting.start_time ? new Date(draft.meeting.start_time) : null;
 
-const picked = ref<Date | undefined>(
-  toPickerDate(existing && !Number.isNaN(existing.getTime()) ? existing : new Date()),
-);
+const picked = useScreenState<Date | undefined>('picked', () =>
+  toPickerDate(existing && !Number.isNaN(existing.getTime()) ? existing : new Date()));
 
 // An email meeting is a deadline: the day is the whole answer, so there is no clock step.
 const isDateOnly = computed(() => isDateOnlyMeetingType(draft.meeting.type ?? null));

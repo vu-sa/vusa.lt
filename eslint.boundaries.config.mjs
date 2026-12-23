@@ -7,6 +7,7 @@ const BLOCKING_RULES = new Set([
   'html-source/require-comment',
   'no-restricted-globals',
   'no-restricted-syntax',
+  'viewport/shared-width-query',
 ]);
 
 export default config.map(block => (block.rules
