@@ -71,7 +71,7 @@
         </AlertDialog>
       </div>
 
-      <span class="absolute inset-x-0 bottom-0 z-10 truncate p-2 font-medium text-primary-foreground">
+      <span class="absolute inset-x-0 bottom-0 z-10 truncate p-2 font-medium text-white">
         {{ displayName }}
       </span>
     </template>
