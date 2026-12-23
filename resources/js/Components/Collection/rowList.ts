@@ -46,3 +46,6 @@ export const ROW_LINK_CLASS = [
   ROW_PADDING_CLASS,
   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11',
 ].join(' ');
+
+/** Inactive rows go grey rather than transparent: opacity would drag their already muted text below 4.5:1. */
+export const ROW_MUTED_CLASS = 'text-muted-foreground [&_.text-foreground:not(:hover)]:text-muted-foreground';

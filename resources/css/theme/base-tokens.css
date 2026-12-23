@@ -74,7 +74,7 @@
   --status-progress: oklch(0.5 0.16 300);
   --status-progress-surface: oklch(0.95 0.035 300);
   --status-progress-border: color-mix(in oklab, var(--status-progress) 35%, transparent);
-  --status-attention: oklch(0.55 0.16 55);
+  --status-attention: oklch(0.535 0.16 55);
   --status-attention-surface: oklch(0.96 0.04 60);
   --status-attention-border: color-mix(in oklab, var(--status-attention) 35%, transparent);
   --status-success: oklch(0.5 0.13 150);

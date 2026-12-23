@@ -210,7 +210,7 @@
     </template>
 
     <template v-if="!readOnly" #comments>
-      <RecordActivity commentable-type="institution" :commentable-id="institution.id" />
+      <RecordActivity commentable-type="institution" :commentable-id="institution.id" :landmark="false" />
     </template>
   </RecordPage>
 

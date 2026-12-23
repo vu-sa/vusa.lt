@@ -39,12 +39,12 @@
                 v-else-if="tile.ready && tile.opensAt"
                 type="button"
                 class="relative flex aspect-square cursor-pointer flex-col items-center justify-center border border-brand/60 bg-brand/5 p-1 text-center text-foreground transition-colors hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                :aria-label="`${formatDate(tile.opensAt, { format: 'short', locale: getActiveLanguage() })} — ${$t('season.calendar.open')}`"
                 data-slot="ornament-ready-door"
                 @click="emit('open-calendar')"
               >
+                <span class="sr-only">{{ formatDate(tile.opensAt, { format: 'short', locale: getActiveLanguage() }) }} — {{ $t('season.calendar.open') }}</span>
                 <Gift class="absolute top-1 right-1 size-3 text-brand" aria-hidden="true" />
-                <time :datetime="tile.opensAt" class="flex flex-col items-center leading-none">
+                <time :datetime="tile.opensAt" class="flex flex-col items-center leading-none" aria-hidden="true">
                   <span class="text-lg font-bold tabular-nums">{{ Number(formatDateWith(tile.opensAt, { day: 'numeric' }, { locale: getActiveLanguage() })) }}</span>
                   <span class="mt-0.5 text-[11px] text-muted-foreground">{{ formatDateWith(tile.opensAt, { month: 'long' }, { locale: getActiveLanguage() }) }}</span>
                 </time>

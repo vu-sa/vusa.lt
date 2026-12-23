@@ -118,7 +118,7 @@
                       {{ $t('calendar.sync.google_calendar') }}
                       <IFluentOpen16Regular class="size-3 ml-0.5" />
                     </a>
-                    <span class="text-muted-foreground/80"> {{ $t('calendar.sync.desktop_browser_hint') }}</span>
+                    <span class="text-muted-foreground"> {{ $t('calendar.sync.desktop_browser_hint') }}</span>
                   </span>
                 </li>
                 <li class="flex items-start gap-3">

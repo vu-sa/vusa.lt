@@ -1,6 +1,6 @@
 <template>
   <div
-    :class="['flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between', status === 'ended' && 'opacity-70', nested && 'ml-3 border-l border-border pl-3 sm:ml-6 sm:pl-4']"
+    :class="['flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between', status === 'ended' && ROW_MUTED_CLASS, nested && 'ml-3 border-l border-border pl-3 sm:ml-6 sm:pl-4']"
     data-slot="user-term-row"
     :data-nested="nested || undefined"
   >
@@ -53,6 +53,7 @@ import { Calendar, CalendarCheck, Edit3, TriangleAlert } from '@lucide/vue';
 import { computed } from 'vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import { ROW_MUTED_CLASS } from '@/Components/Collection/rowList';
 import DutyLabel, { type DutyLabelHolder } from '@/Components/Duties/DutyLabel.vue';
 import { Button } from '@/Components/ui/button';
 import { formatDateWith } from '@/Utils/dateTime';

@@ -6,7 +6,6 @@
       'group flex w-36 flex-col items-center gap-2 text-center',
       'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring',
     ]"
-    :aria-label="$t('season.calendar.open')"
     :data-waiting="waiting > 0 || undefined"
     data-slot="advent-launcher"
     @click="emit('open')"

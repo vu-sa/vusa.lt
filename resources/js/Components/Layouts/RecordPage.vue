@@ -272,7 +272,7 @@
                 :id="`record-section-${recordId}-${section.value}`"
                 :class="[
                   'mb-4 flex items-center gap-2 text-xl font-semibold text-foreground',
-                  sectionLayout !== 'stacked' && 'md:hidden',
+                  sectionLayout !== 'stacked' && 'md:sr-only',
                   hasTabs && 'max-md:sr-only',
                 ]"
               >

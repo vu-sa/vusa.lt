@@ -293,7 +293,7 @@ const registrationColumns = computed<RegistrationColumn[]>(() => {
   const columns: RegistrationColumn[] = [
     {
       id: 'actions',
-      header: () => '',
+      header: () => <span class="sr-only">{$t('Veiksmai')}</span>,
       cell: ({ row }) => (
         <div class="flex justify-center">
           <Button

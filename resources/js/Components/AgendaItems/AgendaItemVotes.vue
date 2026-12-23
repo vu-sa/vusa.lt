@@ -57,17 +57,17 @@
                 v-if="!isOpen(vote, row.key)"
                 type="button"
                 :class="[
-                  'flex min-h-11 min-w-0 items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-medium transition-colors pointer-coarse:min-h-12',
+                  'relative flex min-h-11 min-w-0 items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-medium transition-colors pointer-coarse:min-h-12',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
                   statusRoleClasses[chosen(row, vote[row.key])!.role],
                 ]"
-                :aria-label="`${row.label}: ${chosen(row, vote[row.key])!.label}. ${$t('meetings.item.change_answer')}`"
                 :data-testid="`vote-${row.key}-answer`"
                 @click="open(vote, row.key)"
               >
+                <span class="sr-only">{{ row.label }}:</span>
                 <component :is="chosen(row, vote[row.key])!.icon" class="size-4 shrink-0" aria-hidden="true" />
                 <span class="min-w-0 flex-1 truncate">{{ chosen(row, vote[row.key])!.label }}</span>
-                <span class="flex shrink-0 items-center gap-1 text-xs font-normal opacity-70">
+                <span class="flex shrink-0 items-center gap-1 text-xs font-normal">
                   {{ $t('meetings.item.change_answer') }}
                   <ChevronDown class="size-3.5" aria-hidden="true" />
                 </span>

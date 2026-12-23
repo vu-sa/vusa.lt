@@ -1,10 +1,10 @@
 <template>
   <div class="border bg-background">
     <div class="flex items-center gap-2 border-b p-3">
-      <button type="button" class="nav-root-handle cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing">
+      <button type="button" class="nav-root-handle cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing" :aria-label="`${$t('Tempti')}: ${rootName}`">
         <GripVertical class="size-4" />
       </button>
-      <span class="text-base font-semibold" :class="[!root.is_active && 'opacity-60']">{{ root.name || `#${root.id}` }}</span>
+      <span class="text-base font-semibold" :class="[!root.is_active && 'text-muted-foreground']">{{ rootName }}</span>
       <Badge v-if="!root.is_active" variant="secondary" size="tiny">
         {{ $t('navigation.builder.inactive') }}
       </Badge>
@@ -18,6 +18,7 @@
                  own `data-state` (checked/unchecked) and blank out its color classes. -->
             <span class="inline-flex">
               <Switch
+                :aria-label="`${$t('navigation.builder.active')}: ${rootName}`"
                 :disabled="pending"
                 :model-value="root.is_active"
                 @update:model-value="val => $emit('toggle-active', root, val)"
@@ -28,14 +29,12 @@
             {{ root.is_active ? $t('navigation.builder.active') : $t('navigation.builder.inactive') }}
           </TooltipContent>
         </Tooltip>
-        <Link :href="route('navigation.edit', { navigation: root.id })">
-          <Button size="icon-xs" variant="ghost">
-            <Pencil class="size-3.5" />
-          </Button>
-        </Link>
+        <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: root.id })" :aria-label="`${$t('Redaguoti')}: ${rootName}`">
+          <Pencil class="size-3.5" aria-hidden="true" />
+        </Button>
         <AlertDialog>
           <AlertDialogTrigger as-child>
-            <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive">
+            <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('navigation.builder.delete')}: ${rootName}`">
               <Trash2 class="size-3.5" />
             </Button>
           </AlertDialogTrigger>
@@ -55,7 +54,7 @@
       </div>
     </div>
 
-    <div class="grid gap-3 p-3 lg:grid-cols-3" :class="[!root.is_active && 'opacity-60']">
+    <div class="grid gap-3 p-3 lg:grid-cols-3" :class="[!root.is_active && 'text-muted-foreground']">
       <NavigationColumn
         v-for="(column, index) in root.links"
         :key="index"
@@ -78,7 +77,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, shallowRef, unref } from 'vue';
+import { computed, nextTick, shallowRef, unref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import { insertNodeAt, removeNode } from '@vueuse/integrations/useSortable';
@@ -108,6 +107,8 @@ const props = defineProps<{
   pending?: boolean;
   root: AdminNavigationRoot;
 }>();
+
+const rootName = computed(() => props.root.name || `#${props.root.id}`);
 
 defineEmits<{
   (event: 'toggle-link-active', link: AdminNavigationLink, value: boolean): void;

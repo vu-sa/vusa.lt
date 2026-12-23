@@ -24,7 +24,7 @@
         {{ isDraft ? $t('meetings.announce.form_alert_draft') : $t('meetings.announce.form_alert_published') }}
       </p>
 
-      <p class="italic text-muted-foreground/80">
+      <p class="italic text-muted-foreground">
         {{ $t('meetings.announce.timing_locked') }}
       </p>
     </div>

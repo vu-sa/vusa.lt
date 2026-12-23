@@ -1,5 +1,5 @@
 <template>
-  <section class="flex flex-col gap-5" data-slot="discussion-panel" :data-layout="layout" :aria-labelledby="showTitle ? titleId : undefined">
+  <section class="flex flex-col gap-5" data-slot="discussion-panel" :data-layout="layout" :aria-labelledby="showTitle && landmark ? titleId : undefined">
     <header v-if="showTitle || otherViewers.length" class="flex min-h-6 flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <h2 v-if="showTitle" :id="titleId" class="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.06em] text-foreground">
         <MessagesSquare class="size-4 shrink-0 text-brand" aria-hidden="true" />
@@ -157,6 +157,8 @@ const props = withDefaults(defineProps<{
   title?: string;
   /** Off where a surrounding tab already names the discussion. */
   showTitle?: boolean;
+  /** Off where the surrounding section already carries the same name. */
+  landmark?: boolean;
   /** Changes when the parent's people change, so the @mention list is refetched without a reload. */
   mentionablesKey?: string;
   /** Comments the page already counted, so the loading state takes the space the thread will. */
@@ -164,6 +166,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   title: undefined,
   showTitle: true,
+  landmark: true,
   mentionablesKey: undefined,
   initialCount: undefined,
 });

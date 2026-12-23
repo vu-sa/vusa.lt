@@ -115,7 +115,7 @@
                 v-for="row in table.getRowModel().rows"
                 :key="row.id"
                 :data-state="row.getIsSelected() ? 'selected' : undefined"
-                :class="[TABLE_ROW_PENDING_CLASS, 'group hover:bg-foreground/[0.05] data-[state=selected]:bg-foreground/[0.07]', rowMuted?.(row.original) && 'opacity-60']"
+                :class="[TABLE_ROW_PENDING_CLASS, 'group hover:bg-foreground/[0.05] data-[state=selected]:bg-foreground/[0.07]', rowMuted?.(row.original) && ROW_MUTED_CLASS]"
               >
                 <TableCell
                   v-for="cell in row.getVisibleCells()"
@@ -179,7 +179,7 @@
               ROW_ITEM_CLASS,
               view === 'preview' && 'cursor-pointer',
               (view === 'preview' && selectedKey === row.id) || row.getIsSelected() ? 'bg-secondary' : '',
-              rowMuted?.(row.original) && 'opacity-60',
+              rowMuted?.(row.original) && ROW_MUTED_CLASS,
             ]"
           >
             <div v-if="selectable" class="flex w-10 shrink-0 items-center pl-3 sm:w-12 sm:pl-4">
@@ -245,7 +245,7 @@ import type { CollectionColumn } from './types';
 import CollectionLoadMore from './CollectionLoadMore.vue';
 import CollectionRowActions from './CollectionRowActions.vue';
 import CollectionSortSelect from './CollectionSortSelect.vue';
-import { ROW_ITEM_CLASS, ROW_LIST_CLASS, TABLE_ROW_PENDING_CLASS } from './rowList';
+import { ROW_ITEM_CLASS, ROW_LIST_CLASS, ROW_MUTED_CLASS, TABLE_ROW_PENDING_CLASS } from './rowList';
 import TableFrame from './TableFrame.vue';
 import { tableMinWidth } from './tableWidth';
 import { useActionsColumn } from './useActionsColumn';

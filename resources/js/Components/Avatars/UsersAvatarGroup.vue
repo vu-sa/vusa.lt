@@ -5,32 +5,35 @@
         type="button"
         :data-slot="triggerSlot"
         :class="[
-          'inline-flex min-w-0 shrink-0 items-center gap-2 rounded-md text-left text-sm text-muted-foreground transition-colors',
+          'relative inline-flex min-w-0 shrink-0 items-center gap-2 rounded-md text-left text-sm text-muted-foreground transition-colors',
           'hover:bg-foreground/[0.07] hover:text-foreground data-[state=open]:bg-foreground/[0.07] data-[state=open]:text-foreground',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-          compact ? 'relative -mx-1 -my-0.5 px-1 py-0.5 before:absolute before:-inset-y-3 before:inset-x-0' : 'px-1.5 py-1 pointer-coarse:min-h-11',
+          compact ? '-mx-1 -my-0.5 px-1 py-0.5 before:absolute before:-inset-y-3 before:inset-x-0' : 'px-1.5 py-1 pointer-coarse:min-h-11',
         ]"
-        :aria-label="triggerLabel ?? $t('Rodyti visus')"
         v-on="triggerListeners"
       >
-        <slot name="trigger-prefix" />
-        <span v-if="users.length" :class="['items-center', hideAvatarsOnMobile ? 'hidden sm:flex' : 'flex']">
-          <UserAvatar
-            v-for="(user, index) in visibleUsers"
-            :key="user.id || index"
-            :user
-            :size="avatarSize"
-            :class="index > 0 ? '-ml-2 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background' : undefined"
-          />
-          <Avatar v-if="hasMoreUsers" :size="avatarSize" class="-ml-2 ring-2 ring-background">
-            <AvatarFallback :class="textSizeClass">
-              +{{ remainingCount }}
-            </AvatarFallback>
-          </Avatar>
+        <!-- Text, not an aria-label: a label must repeat all visible text, and avatar initials are visible text. -->
+        <span class="sr-only">{{ triggerLabel ?? $t('Rodyti visus') }}</span>
+        <span class="contents" aria-hidden="true">
+          <slot name="trigger-prefix" />
+          <span v-if="users.length" :class="['items-center', hideAvatarsOnMobile ? 'hidden sm:flex' : 'flex']">
+            <UserAvatar
+              v-for="(user, index) in visibleUsers"
+              :key="user.id || index"
+              :user
+              :size="avatarSize"
+              :class="index > 0 ? '-ml-2 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background' : undefined"
+            />
+            <Avatar v-if="hasMoreUsers" :size="avatarSize" class="-ml-2 ring-2 ring-background">
+              <AvatarFallback :class="textSizeClass">
+                +{{ remainingCount }}
+              </AvatarFallback>
+            </Avatar>
+          </span>
+          <slot v-else name="trigger-empty" />
+          <slot name="trigger-suffix" />
+          <ChevronDown class="size-3.5 shrink-0" />
         </span>
-        <slot v-else name="trigger-empty" />
-        <slot name="trigger-suffix" />
-        <ChevronDown class="size-3.5 shrink-0" aria-hidden="true" />
       </button>
     </PopoverTrigger>
     <PopoverContent class="w-[min(24rem,calc(100vw-2rem))] p-0" align="end" :data-slot="popoverSlot" v-on="contentListeners">

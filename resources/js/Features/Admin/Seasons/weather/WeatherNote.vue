@@ -9,7 +9,7 @@
           // A 44px touch target that reaches past the text instead of making the line itself taller.
           'pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5',
         ]"
-        :aria-label="$t('season.tree.weather_city')"
+        :aria-label="`${$t(`season.tree.city_${city}`)}. ${$t('season.tree.weather_city')}`"
         data-slot="weather-city"
       >
         {{ $t(`season.tree.city_${city}`) }}

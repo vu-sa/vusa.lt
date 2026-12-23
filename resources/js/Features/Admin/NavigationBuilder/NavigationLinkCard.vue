@@ -3,7 +3,7 @@
   <div
     class="nav-link-card group text-sm transition-colors"
     :class="isFullHeight
-      ? ['relative isolate block min-h-24 grow overflow-hidden border', !link.is_active && 'opacity-60']
+      ? ['relative isolate block min-h-24 grow overflow-hidden border', !link.is_active && 'grayscale']
       : ['flex items-center gap-2 border bg-background p-2 hover:bg-muted/50']"
     :data-link-id="link.id"
     :data-link-type="linkType"
@@ -24,7 +24,7 @@
 
       <button
         type="button"
-        class="nav-link-handle absolute left-1.5 top-1.5 z-20 cursor-grab touch-none bg-background/80 p-1 text-foreground hover:text-foreground active:cursor-grabbing"
+        class="nav-link-handle absolute left-1.5 top-1.5 z-20 cursor-grab touch-none bg-background/80 p-1 text-foreground hover:text-foreground active:cursor-grabbing" :aria-label="`${$t('Tempti')}: ${displayName}`"
       >
         <GripVertical class="size-3.5" />
       </button>
@@ -34,6 +34,7 @@
           <TooltipTrigger as-child>
             <span class="inline-flex">
               <Switch
+                :aria-label="`${$t('navigation.builder.active')}: ${displayName}`"
                 :disabled="pending"
                 :model-value="link.is_active"
                 @update:model-value="val => $emit('toggle-active', val)"
@@ -45,15 +46,13 @@
           </TooltipContent>
         </Tooltip>
 
-        <Link :href="route('navigation.edit', { navigation: link.id })">
-          <Button size="icon-xs" variant="ghost">
-            <Pencil class="size-3.5" />
-          </Button>
-        </Link>
+        <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: link.id })" :aria-label="`${$t('Redaguoti')}: ${displayName}`">
+          <Pencil class="size-3.5" aria-hidden="true" />
+        </Button>
 
         <AlertDialog>
           <AlertDialogTrigger as-child>
-            <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive">
+            <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('navigation.builder.delete')}: ${displayName}`">
               <Trash2 class="size-3.5" />
             </Button>
           </AlertDialogTrigger>
@@ -78,15 +77,15 @@
     </template>
 
     <template v-else>
-      <button type="button" class="nav-link-handle cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing">
+      <button type="button" class="nav-link-handle cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing" :aria-label="`${$t('Tempti')}: ${displayName}`">
         <GripVertical class="size-4" />
       </button>
 
       <component :is="typeIcon" class="size-3.5 shrink-0 text-muted-foreground" :class="[!link.is_active && 'opacity-50']" />
 
-      <!-- Only the descriptive content dims when inactive — the switch and action
+      <!-- Only the descriptive content goes grey when inactive — the switch and action
            buttons must stay at full contrast so they're still usable and legible. -->
-      <div class="min-w-0 flex-1" :class="[!link.is_active && 'opacity-50']">
+      <div class="min-w-0 flex-1" :class="[!link.is_active && 'text-muted-foreground']">
         <div class="flex items-center gap-1.5">
           <span class="truncate" :class="[isStructural && 'italic text-muted-foreground']">
             {{ displayName }}
@@ -112,6 +111,7 @@
                every `data-[state=...]` Tailwind class the Switch relies on for color. -->
           <span class="inline-flex">
             <Switch
+              :aria-label="`${$t('navigation.builder.active')}: ${displayName}`"
               :disabled="pending"
               :model-value="link.is_active"
               @update:model-value="val => $emit('toggle-active', val)"
@@ -123,15 +123,13 @@
         </TooltipContent>
       </Tooltip>
 
-      <Link :href="route('navigation.edit', { navigation: link.id })">
-        <Button size="icon-xs" variant="ghost">
-          <Pencil class="size-3.5" />
-        </Button>
-      </Link>
+      <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: link.id })" :aria-label="`${$t('Redaguoti')}: ${displayName}`">
+        <Pencil class="size-3.5" aria-hidden="true" />
+      </Button>
 
       <AlertDialog>
         <AlertDialogTrigger as-child>
-          <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive">
+          <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('navigation.builder.delete')}: ${displayName}`">
             <Trash2 class="size-3.5" />
           </Button>
         </AlertDialogTrigger>

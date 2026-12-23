@@ -83,7 +83,7 @@ describe('OrnamentDialog', () => {
 
     expect(loadHearts).toHaveBeenCalledWith('o1');
     const trigger = wrapper.get('[data-slot="ornament-heart-givers"]');
-    expect(trigger.attributes('aria-label')).toBe('season.tree.hearts_show_who');
+    expect(trigger.get('.sr-only').text()).toBe('season.tree.hearts_show_who');
     expect(trigger.findAllComponents({ name: 'UserAvatar' })).toHaveLength(3);
 
     loadHearts.mockResolvedValue(givers.slice(0, 2));
