@@ -193,7 +193,7 @@
       :title="$t('Šalinti posėdį?')"
       :description="abilities?.discard
         ? $t('Posėdis tuščias ir ką tik sukurtas, todėl bus ištrintas visam laikui.')
-        : $t('Posėdis bus perkeltas į šiukšlinę, o jo užduotys pašalintos. Atkūrus posėdį, neužbaigta užduotis grįš.')"
+        : $t('Posėdis bus perkeltas į šiukšlinę, o jo neužbaigtos užduotys pašalintos. Atkūrus posėdį, neužbaigta darbotvarkės užduotis grįš.')"
       :confirm-label="$t('Šalinti posėdį')"
       destructive
       @confirm="handleMeetingDelete"

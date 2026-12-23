@@ -193,7 +193,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Reservation participants come from reservation_user.
     'app/Policies/ReservationPolicy.php' => ['->users' => 4],
     // Task assignees come from task_user; tenantsFor() reads the task's or its subject's owning units.
-    'app/Policies/TaskPolicy.php' => ['->tenants' => 2, "'tenants'" => 2, '->users' => 2],
+    'app/Policies/TaskPolicy.php' => ['->tenants' => 1, "'tenants'" => 1, '->users' => 2],
     // PermissionScope and record tenant reads; a User record keeps all-time tenants on purpose (alumni management).
     'app/Policies/Traits/HasCommonChecks.php' => ['->tenants' => 2, "'tenants'" => 2, '->duties' => 1],
     // Fail-closed historical containment, blocking tenant names, and the actor's ModelAuthorizer scope.
