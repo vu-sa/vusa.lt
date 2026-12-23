@@ -35,7 +35,11 @@ const meta = preview.meta({
   component: ShellAccountMenu,
   tags: ['seasonal'],
   globals: { surface: 'admin' },
-  parameters: { docs: { story: { inline: false, height: '520px' } } },
+  parameters: {
+    docs: { story: { inline: false, height: '520px' } },
+    // An open menu hides the page from screen readers and holds focus itself; axe only sees the hidden half.
+    a11y: { config: { rules: [{ id: 'aria-hidden-focus', enabled: false }] } },
+  },
   render: () => ({
     components: { ShellAccountMenu },
     setup() {

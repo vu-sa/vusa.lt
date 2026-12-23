@@ -1,4 +1,4 @@
-import { expect, screen, userEvent, within } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { institutionTypes, timestamps } from '@/mocks/formFixtures';
@@ -45,7 +45,8 @@ export const DiscardChanges = EditInstitutions.extend({
     const sheet = within(await screen.findByRole('dialog', { name: 'Redaguoti ryšį' }));
     await userEvent.selectOptions(sheet.getByRole('combobox', { name: 'Ryšio pobūdis' }), InstitutionRelationKind.Oversees);
     await userEvent.click(sheet.getByRole('button', { name: 'Atšaukti' }));
-    await expect(await screen.findByRole('alertdialog', { name: 'Uždaryti neišsaugojus?' })).toBeVisible();
+    const prompt = await screen.findByRole('alertdialog', { name: 'Uždaryti neišsaugojus?' });
+    await waitFor(() => expect(prompt).toBeVisible());
   },
 });
 
