@@ -20,7 +20,7 @@ return [
         ],
         'atstovavimas' => [
             'title' => 'ViSAK',
-            'description' => 'VU SR student representation in one place',
+            'description' => 'VU SR representation in one place',
         ],
         'rezervacijos' => [
             'title' => 'Reservations',

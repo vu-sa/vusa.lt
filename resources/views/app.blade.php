@@ -64,7 +64,7 @@
     @endif
 
 
-    <meta id="theme-color" name="theme-color" content="#ffffff" />
+    <meta id="theme-color" name="theme-color" content="#f5f3ef" />
 
     @include('meta-icons')
 
@@ -85,7 +85,7 @@
                 document.documentElement.classList.add('dark');
             }
 
-            document.getElementById('theme-color').content = isDark ? '#252528' : '#ffffff';
+            document.getElementById('theme-color').content = isDark ? '#090807' : '#f5f3ef';
         })();
     </script>
 

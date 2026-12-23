@@ -155,6 +155,11 @@ html:has([data-slot="admin-shell"]) body {
   padding-bottom: 0;
 }
 
+/* iPadOS tints the status bar above the installed app from the root's own background. */
+html:has([data-slot="admin-shell"]) {
+  background-color: var(--background);
+}
+
 /* Navigation progress bar under admin surface: crisp, 2px hairline in brand colour
    with zero shadows, glow or peg blur (.ai/rules/js-pages-admin.md, O16, O3). */
 html[data-surface="admin"] #nprogress .bar {
