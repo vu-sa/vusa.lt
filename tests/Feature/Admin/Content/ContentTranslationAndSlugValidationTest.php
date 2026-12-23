@@ -1,6 +1,8 @@
 <?php
 
 use App\Actions\GenerateUniqueSlug;
+use App\Models\Institution;
+use App\Models\InstitutionType;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Tenant;
@@ -131,6 +133,18 @@ describe('reserved system route slugs for page permalinks (R5-11)', function ():
 
         expect($page->fresh()->permalink)->toBe('normalus-puslapis');
     })->with(['kontaktai', 'documents', 'paieska', 'admin', 'ind-komplektai', 'nariu-registracija', 'kontaktai/skyrius']);
+
+    test('a page cannot take the address of an old PKP redirect', function (): void {
+        $type = InstitutionType::query()->where('slug', 'pkp')->first() ?? InstitutionType::factory()->create(['slug' => 'pkp']);
+        Institution::factory()->for($this->tenant)->create(['alias' => 'kendo-klubas'])->types()->attach($type);
+        $page = Page::factory()->for($this->tenant)->create(['permalink' => 'normalus-puslapis', 'lang' => 'lt', 'is_active' => true]);
+
+        asUser($this->superAdmin)
+            ->patch(route('pages.update', $page), [...getControllerTestData('Page')['valid'], 'permalink' => 'kendo-klubas'])
+            ->assertSessionHasErrors('permalink');
+
+        expect(GenerateUniqueSlug::execute(Page::class, 'Kendo klubas', $this->tenant->id))->toBe('kendo-klubas-2');
+    });
 
     test('non-clashing segments such as second-level or unprefixed routes remain allowed', function (string $allowedSlug): void {
         $page = Page::factory()->for($this->tenant)->create(['permalink' => 'pradinis-puslapis', 'lang' => 'lt', 'is_active' => true]);

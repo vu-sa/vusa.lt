@@ -180,6 +180,13 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
         $query->where('institutions.is_active', true);
     }
 
+    /** `/{lang}/{alias}` of these institutions redirects to their contacts page. */
+    #[Scope]
+    protected function pkpAlias(Builder $query, string $alias): void
+    {
+        $query->where('alias', $alias)->whereHas('types', fn (Builder $types) => $types->where('slug', 'pkp'));
+    }
+
     public function scopeHasActiveDuties($query)
     {
         return $query->whereHas('duties.current_users');

@@ -12,7 +12,6 @@ use App\Rules\SoftDeleteRules;
 use App\Rules\UniqueAmongTrashed;
 use App\Rules\ValidPageParent;
 use App\Rules\ValidTranslationPair;
-use App\Support\LocalizedRouteSlugs;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
@@ -108,7 +107,7 @@ class UpdatePageRequest extends FormRequest
     }
 
     /**
-     * Reject typing a permalink that collides with a system route segment, while letting
+     * Reject typing a permalink that collides with a system route segment or an old PKP alias, while letting
      * existing pages save without forcing a rename when their permalink is unchanged.
      */
     private function assertPermalinkNotReserved(string $permalink, Closure $fail): void
@@ -117,7 +116,7 @@ class UpdatePageRequest extends FormRequest
             return;
         }
 
-        if (LocalizedRouteSlugs::isReservedPagePermalink($permalink)) {
+        if (GenerateUniqueSlug::isReservedForPages($permalink)) {
             $fail(__('validation.page_permalink_reserved'));
         }
     }
