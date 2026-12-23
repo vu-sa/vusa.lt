@@ -31,6 +31,7 @@ use App\Services\Institutions\InstitutionDeactivationService;
 use App\Services\Institutions\InstitutionPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
+use App\Services\StudyPrograms\ProgramCommitteePresenter;
 use App\Settings\AtstovavimasSettings;
 use App\Settings\MeetingSettings;
 use Illuminate\Database\Eloquent\Collection;
@@ -105,6 +106,8 @@ class InstitutionController extends AdminController
         return Inertia::render('Admin/People/CreateInstitution', [
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'institutions.create.padalinys', $this->authorizer),
             'institutionTypes' => InstitutionType::query()->get(),
+            'committeeTypeIds' => app(AtstovavimasSettings::class)->studyProgramCommitteeTypeIds(),
+            'studyPrograms' => ProgramCommitteePresenter::programOptions($request->user()),
         ]);
     }
 
@@ -185,6 +188,7 @@ class InstitutionController extends AdminController
             'readOnly' => fn (): bool => $readOnly(),
             'overview' => fn () => InstitutionPresenter::overview($loadInstitution(), $showsMeetings(), $activityStatus(), $overviewMeetings()),
             'files' => Inertia::optional(fn () => $readOnly() ? [] : InstitutionPresenter::files($institution)),
+            'committeePrograms' => fn () => ProgramCommitteePresenter::forInstitution($institution, $request->user()),
             'overviewDuties' => fn () => InstitutionPresenter::duties($loadInstitution(), 3),
             'upcomingMeeting' => fn () => $showsMeetings() ? InstitutionPresenter::meetings($loadMeetings($meetingQuery()->where('start_time', '>', now())->reorder('start_time')->limit(1)))[0] ?? null : null,
             'duties' => Inertia::optional(fn () => InstitutionPresenter::duties($institution)),
@@ -228,11 +232,14 @@ class InstitutionController extends AdminController
                 'image_media' => $institution->imageData('image'),
                 'logo_media' => $institution->imageData('logo'),
                 'types' => $institution->types->pluck('id'),
+                'study_program_ids' => $institution->studyPrograms()->pluck('study_programs.id'),
                 'public_url' => $institution->publicUrl('lt'),
                 'alias_pinned' => GenerateInstitutionAlias::isPinned($institution),
                 'public_urls' => $institution->publicUrls()->get(['id', 'url', 'locale', 'created_at']),
             ],
             'institutionTypes' => InstitutionType::query()->get(),
+            'committeeTypeIds' => app(AtstovavimasSettings::class)->studyProgramCommitteeTypeIds(),
+            'studyPrograms' => ProgramCommitteePresenter::programOptions($request->user(), $institution),
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'institutions.update.padalinys', $this->authorizer),
         ]);
     }

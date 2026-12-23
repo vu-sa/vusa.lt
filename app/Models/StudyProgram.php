@@ -8,6 +8,7 @@ use App\Enums\StudyLanguage;
 use App\Models\Pivots\Dutiable;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasTranslations;
+use App\Models\Traits\LogsRelationshipChanges;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -31,6 +32,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
  * @property-read Collection<int, Dutiable> $dutiables
+ * @property-read Collection<int, Institution> $institutions
  * @property-read int|null $terms_count
  * @property-read int|null $current_terms_count
  * @property-read string|null $force_delete_blocked_reason
@@ -64,7 +66,7 @@ use Illuminate\Support\Carbon;
 ])]
 class StudyProgram extends Model implements GuardsForceDelete
 {
-    use GuardsForceDeleteWhenReferenced, HasFactory, HasTranslations, HasUlids, SoftDeletes;
+    use GuardsForceDeleteWhenReferenced, HasFactory, HasTranslations, HasUlids, LogsRelationshipChanges, SoftDeletes;
 
     public $translatable = ['name'];
 
@@ -88,6 +90,16 @@ class StudyProgram extends Model implements GuardsForceDelete
     public function dutiables(): BelongsToMany
     {
         return $this->belongsToMany(Dutiable::class, 'dutiable_study_program', 'study_program_id', 'dutiable_id');
+    }
+
+    /**
+     * Committees that look after the programme.
+     *
+     * @return BelongsToMany<Institution, $this>
+     */
+    public function institutions(): BelongsToMany
+    {
+        return $this->belongsToMany(Institution::class);
     }
 
     /**

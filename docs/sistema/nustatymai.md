@@ -137,6 +137,9 @@ o ne šis tipas.
 skiria atskirą grafiką su kvadratėliu kiekvienai institucijai (pvz., SPK). Kitų tipų institucijos
 sumuojamos: vienas kvadratėlis padalinio ir tipo sankirtoje.
 
+**Tipai, kuruojantys studijų programas** – kurių tipų ir jų potipių institucijoms (pvz., SPK) galima nurodyti
+[studijų programas](/organizacija/studiju-programos#komitetai).
+
 ### Dokumentų nustatymai {#dokumentai}
 
 Adresas: `/mano/settings/documents`. Čia pažymimi **svarbūs dokumentų turinio tipai**. Šie tipai tiesiogiai veikia dviejose vietose:

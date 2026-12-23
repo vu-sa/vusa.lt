@@ -40,6 +40,7 @@ final class MergeStudyPrograms
                 }
             });
 
+        SyncProgramCommittees::carryOver($sourceIds, [$target->id]);
         $sources->each->delete();
     }
 

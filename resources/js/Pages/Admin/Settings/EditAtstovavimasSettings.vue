@@ -82,11 +82,26 @@
         id="per_body_type_ids"
         :label="$t('settings.atstovavimas_settings.per_body_types_label')"
         :hint="$t('settings.atstovavimas_settings.per_body_types_hint')"
-        :error="perBodyTypesError"
+        :error="listError('per_body_type_ids')"
       >
         <TypeTreeMultiSelect
           id="per_body_type_ids"
           v-model="form.per_body_type_ids"
+          :types="institution_types"
+          :disabled="!canEdit"
+          :placeholder="$t('settings.form_settings.student_rep_types_placeholder')"
+          :empty-text="$t('settings.form_settings.no_types_found')"
+        />
+      </FormFieldWrapper>
+      <FormFieldWrapper
+        id="study_program_committee_type_ids"
+        :label="$t('settings.atstovavimas_settings.program_committee_types_label')"
+        :hint="$t('settings.atstovavimas_settings.program_committee_types_hint')"
+        :error="listError('study_program_committee_type_ids')"
+      >
+        <TypeTreeMultiSelect
+          id="study_program_committee_type_ids"
+          v-model="form.study_program_committee_type_ids"
           :types="institution_types"
           :disabled="!canEdit"
           :placeholder="$t('settings.form_settings.student_rep_types_placeholder')"
@@ -123,6 +138,7 @@ const props = withDefaults(defineProps<{
   baseline_cadences?: { id: string; label: string; start_date: string; end_date: string }[];
   student_rep_root_type_id?: number | null;
   per_body_type_ids?: number[];
+  study_program_committee_type_ids?: number[];
   institution_types?: InstitutionType[];
   counted_institution_scopes?: string[];
   institution_scopes?: { value: string; label: string }[];
@@ -131,6 +147,7 @@ const props = withDefaults(defineProps<{
   baseline_cadences: () => [],
   student_rep_root_type_id: null,
   per_body_type_ids: () => [],
+  study_program_committee_type_ids: () => [],
   institution_types: () => [],
   counted_institution_scopes: () => ['vu'],
   institution_scopes: () => [],
@@ -145,11 +162,12 @@ const form = useForm({
   baseline_cadence_id: props.baseline_cadence_id,
   student_rep_root_type_id: props.student_rep_root_type_id,
   per_body_type_ids: [...props.per_body_type_ids],
+  study_program_committee_type_ids: [...props.study_program_committee_type_ids],
   counted_institution_scopes: [...props.counted_institution_scopes],
 });
 
-const perBodyTypesError = computed(() => form.errors.per_body_type_ids
-  ?? Object.entries(form.errors).find(([key]) => key.startsWith('per_body_type_ids.'))?.[1]);
+const listError = (field: 'per_body_type_ids' | 'study_program_committee_type_ids') => form.errors[field]
+  ?? Object.entries(form.errors).find(([key]) => key.startsWith(`${field}.`))?.[1];
 
 function toggleScope(scope: string, checked: boolean): void {
   const rest = form.counted_institution_scopes.filter(value => value !== scope);

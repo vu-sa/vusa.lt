@@ -23,6 +23,7 @@ const stubs = {
   FormFieldWrapper: { props: ['id'], template: '<div :data-field="id"><slot /></div>' },
   MultiLocaleInput: { name: 'MultiLocaleInput', template: '<div />' },
   ConfirmDialog: true,
+  CollectionSelectDialog: { name: 'CollectionSelectDialog', props: ['baseFilterBy', 'initialHits'], emits: ['confirm'], template: '<div><slot name="trigger" /></div>' },
 };
 
 const mountForm = (props: Record<string, unknown> = {}) => mount(StudyProgramForm, {
@@ -53,6 +54,30 @@ describe('StudyProgramForm.vue', () => {
     expect(wrapper.findComponent({ name: 'FormPage' }).props('barTitle')).toBe(barTitle);
     expect(barTitle).not.toBe('Fizika');
     wrapper.unmount();
+  });
+
+  it('limits the committee picker to committee types in reachable units and submits the chosen ids', async () => {
+    const actual = await vi.importActual<typeof Inertia>('@inertiajs/vue3');
+    const form = { current: undefined as unknown as ReturnType<typeof actual.useForm> };
+    vi.mocked(useForm).mockImplementationOnce(((...args: Parameters<typeof actual.useForm>) => {
+      form.current = actual.useForm(...args);
+      return form.current;
+    }) as typeof useForm);
+    const wrapper = mountForm({ committees: [{ id: 'c1', name: 'Fizikos SPK' }], committeeTypeIds: [13, 14], committeeTenantIds: [1, 5] });
+    const picker = wrapper.findComponent({ name: 'CollectionSelectDialog' });
+
+    expect(picker.props('baseFilterBy')).toBe('type_ids:[13,14] && tenant_ids:[1,5]');
+    expect(picker.props('initialHits')[0]).toMatchObject({ recordId: 'c1', title: 'Fizikos SPK' });
+
+    picker.vm.$emit('confirm', [{ recordId: 'c2', title: 'Chemijos SPK' }]);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get('[data-title="Studijų programos komitetai"]').text()).toContain('Chemijos SPK');
+    expect(form.current.data()).toMatchObject({ committees: [{ id: 'c2', name: 'Chemijos SPK' }] });
+    wrapper.unmount();
+  });
+
+  it('offers no committee picker when no type is set up', () => {
+    expect(mountForm().find('[data-title="Studijų programos komitetai"]').exists()).toBe(false);
   });
 
   it('renders in edit mode and shows danger zone when enabled', () => {

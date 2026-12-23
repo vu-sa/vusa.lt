@@ -90,6 +90,8 @@ return [
         'student_rep_type_note' => 'Without a selected type, the “Student representatives” page will be empty and contacts search will only show standard institution cards. Representation metrics do not depend on this selection.',
         'per_body_types_label' => 'Types shown one body at a time',
         'per_body_types_hint' => 'Statistics shows one square per institution of these types in a separate chart for each type (e.g. study committees). Other types are grouped by unit. Choose a direct subtype of the root type to use this view.',
+        'program_committee_types_label' => 'Types that look after study programmes',
+        'program_committee_types_hint' => 'Institutions of these types and their subtypes (e.g. study programme committees) can list their study programmes in the edit form. The study programme form offers the same institutions.',
         'counted_scopes_title' => 'Which bodies the metrics count',
         'counted_scopes_description' => 'Unit statistics (representatives, meeting registration, institution status) only count institutions of the ticked bodies. The meetings chart still shows every institution.',
         'counted_scopes_label' => 'Counted bodies',

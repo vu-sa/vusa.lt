@@ -3,6 +3,7 @@
 namespace App\Actions\Institutions;
 
 use App\Actions\Media\SyncImageMedia;
+use App\Actions\StudyPrograms\SyncProgramCommittees;
 use App\Models\Institution;
 use App\Models\User;
 use Illuminate\Support\Arr;
@@ -20,8 +21,9 @@ class CreateInstitution
     {
         $institution = DB::transaction(function () use ($data, $actor): Institution {
             $institution = new Institution;
-            $institution->fill(Arr::except($data, ['types', 'image_media', 'logo_media']))->save();
+            $institution->fill(Arr::except($data, ['types', 'study_program_ids', 'image_media', 'logo_media']))->save();
             $institution->syncAudited('types', $data['types'] ?? []);
+            SyncProgramCommittees::forInstitution($institution, $data['study_program_ids'] ?? []);
 
             $this->syncImage->fromValidated($institution, 'image', $data, 'image_media', $actor);
             $this->syncImage->fromValidated($institution, 'logo', $data, 'logo_media', $actor);

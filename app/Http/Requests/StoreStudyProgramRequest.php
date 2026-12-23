@@ -4,9 +4,12 @@ namespace App\Http\Requests;
 
 use App\Enums\DegreeEnum;
 use App\Enums\StudyLanguage;
+use App\Http\Requests\Concerns\ValidatesProgramCommitteeLinks;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
+use App\Models\Institution;
 use App\Models\StudyProgram;
 use App\Rules\TranslatableField;
+use App\Settings\AtstovavimasSettings;
 use App\Support\StudyPrograms\OfficialStudyProgram;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,6 +17,7 @@ use Illuminate\Validation\Rule;
 
 class StoreStudyProgramRequest extends FormRequest
 {
+    use ValidatesProgramCommitteeLinks;
     use ValidatesTenantScope;
 
     /**
@@ -52,6 +56,14 @@ class StoreStudyProgramRequest extends FormRequest
             'degree' => ['required', 'string', DegreeEnum::getValidationRule()],
             'languages' => ['nullable', 'array', 'list'],
             'languages.*' => ['required', 'distinct', Rule::enum(StudyLanguage::class)],
+            'committee_ids' => ['sometimes', 'array'],
+            'committee_ids.*' => ['string', 'distinct', $this->linkableIds(
+                'committee_ids',
+                Institution::query()->whereHas('types', fn ($types) => $types->whereKey(app(AtstovavimasSettings::class)->studyProgramCommitteeTypeIds())),
+                $program instanceof StudyProgram ? $program->institutions()->pluck('institutions.id')->all() : [],
+                is_scalar($tenant) ? (int) $tenant : null,
+                'institutions.update.padalinys',
+            )],
             'tenant_id' => [
                 'required', 'integer', 'exists:tenants,id',
                 $this->tenantIdInAuthorizedScope($program instanceof StudyProgram ? 'studyPrograms.update.padalinys' : 'studyPrograms.create.padalinys'),

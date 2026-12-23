@@ -108,6 +108,7 @@ return [
     'studyProgram' => [
         'model' => '{1} studijų programa|[2,9] studijų programos|[10,*] studijų programų',
         'gender' => 'f',
+        'institutions' => 'studijų programos komitetai',
     ],
     'studySet' => [
         'model' => '{1} individualių studijų komplektas|[2,9] individualių studijų komplektai|[10,*] individualių studijų komplektų',
@@ -122,6 +123,7 @@ return [
         'is_default' => 'numatytoji?',
         'is_public' => 'vieša?',
         'is_visible' => 'matoma?',
+        'studyPrograms' => 'studijų programos',
     ],
     'meeting' => [
         'model' => '{1} susitikimas|[2,9] susitikimai|[10,*] susitikimų',

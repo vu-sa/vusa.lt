@@ -7,6 +7,7 @@ use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Reservation;
 use App\Models\Role;
+use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
@@ -46,6 +47,10 @@ class AuditedRelations
         ],
         Institution::class => [
             'types' => ['display' => 'title'],
+            'studyPrograms' => ['display' => 'name'],
+        ],
+        StudyProgram::class => [
+            'institutions' => ['display' => 'name'],
         ],
         Reservation::class => [
             'users' => ['display' => 'name'],

@@ -114,6 +114,27 @@ describe('InstitutionForm.vue', () => {
     expect(barTitle).not.toBe('VU SA MIF');
   });
 
+  it('asks a committee for its study programmes, its own unit first, and only then', () => {
+    const studyPrograms = [
+      { id: 'p1', name: 'Fizika', degree: 'BA', tenant_id: 9, tenant: 'VU SA MIF' },
+      { id: 'p2', name: 'Chemija', degree: 'MA', tenant_id: 2, tenant: 'VU SA FF' },
+    ];
+    wrapper = mountForm({ committeeTypeIds: [2], studyPrograms });
+    expect(wrapper.find('#institution-study-programs').exists()).toBe(false);
+    wrapper.unmount();
+
+    wrapper = mountForm({ institution: { ...institution, types: [2] }, committeeTypeIds: [2], studyPrograms });
+    expect(wrapper.findComponent({ name: 'MultiSelect' }).props('options')).toEqual([
+      { value: 'p2', label: 'Chemija (MA)' },
+      { value: 'p1', label: 'Fizika (BA) · VU SA MIF' },
+    ]);
+    wrapper.unmount();
+
+    // A linked programme stays visible after the type changes.
+    wrapper = mountForm({ institution: { ...institution, study_program_ids: ['p2'] }, committeeTypeIds: [2], studyPrograms });
+    expect(wrapper.findComponent({ name: 'MultiSelect' }).props('modelValue')).toEqual([{ value: 'p2', label: 'Chemija (MA)' }]);
+  });
+
   it('edits in edit mode and creates in create mode', () => {
     wrapper = mountForm();
     expect(wrapper.find('[data-testid="form-page"]').attributes('data-mode')).toBe('edit');
