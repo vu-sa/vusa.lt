@@ -15,7 +15,7 @@
       aria-hidden="true"
       data-slot="segmented-toggle-thumb"
     />
-    <div class="grid auto-cols-fr grid-flow-col">
+    <div class="grid w-full auto-cols-fr grid-flow-col">
       <RadioGroupItem
         v-for="option in options"
         :key="option.value"
