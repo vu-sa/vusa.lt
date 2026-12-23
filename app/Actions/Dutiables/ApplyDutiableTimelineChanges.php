@@ -36,8 +36,11 @@ class ApplyDutiableTimelineChanges
         $quotaRows = [];
         foreach ($changes as $change) {
             $row = $plan->rows->get($change->rowId);
-            if ($assignments->allocatesSeat($row, $change->after['end_date'], $row->tenant_id)) {
-                $quotaRows[$row->duty_id][$row->tenant_id] = $row;
+            $windows = $assignments->addedSeatPeriods($row, $change->after['start_date'], $change->after['end_date'], $row->tenant_id);
+            if ($windows !== []) {
+                $key = $row->duty_id.':'.$row->tenant_id;
+                $quotaRows[$key]['row'] = $row;
+                $quotaRows[$key]['windows'] = [...($quotaRows[$key]['windows'] ?? []), ...$windows];
             }
 
             $row->fill($change->after)->save();
@@ -48,10 +51,8 @@ class ApplyDutiableTimelineChanges
         foreach ($changedRows as $row) {
             $assignments->validateTermEdit($row, null, $row->end_date?->toDateString(), $row->tenant_id, 'operations');
         }
-        foreach ($quotaRows as $tenants) {
-            foreach ($tenants as $row) {
-                $assignments->enforceTenantQuota($row->duty, $row->tenant_id, $actor, 'operations');
-            }
+        foreach ($quotaRows as ['row' => $row, 'windows' => $windows]) {
+            $assignments->enforceTenantQuota($row->duty, $row->tenant_id, $actor, 'operations', $windows);
         }
     }
 }

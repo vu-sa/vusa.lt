@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/vue3';
 import { flushPromises, mount } from '@vue/test-utils';
 import { computed, nextTick, ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -140,9 +141,40 @@ describe('Step3UserAssignment.vue', () => {
     expect(wizard.state.userChanges.map(change => [change.userId, change.action])).toEqual([['a', 'remove'], ['b', 'remove']]);
   });
 
+  it('books a finite holder into the next cadence and counts them once', async () => {
+    const { wizard, wrapper } = await mountStep(makeDuty([
+      holder('returning', 'Grįžta', { end_date: '2099-06-30' }),
+      holder('open', 'Lieka'),
+    ]));
+    wizard.setSharedDates({ startDate: '2099-06-01', endDate: '2099-06-30' });
+    wizard.setCadences([{ start_date: '2099-07-01', end_date: '2100-06-30' }]);
+
+    await button(wrapper, 'Pridėti narį')!.trigger('click');
+    const picker = wrapper.findComponent(PersonPicker);
+    expect(picker.props('takenIds')).toEqual(['open']);
+    picker.vm.$emit('pick', { user: { id: 'returning', name: 'Grįžta' } });
+    await nextTick();
+
+    expect(wizard.state.userChanges).toMatchObject([
+      { userId: 'returning', action: 'add', startDate: '2099-07-01', endDate: '2100-06-30' },
+    ]);
+    expect(wizard.projectedUserCount.value).toBe(2);
+    expect(wizard.canContinue('returning')).toBe(false);
+    expect(wrapper.find('[data-testid="holder-successor"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="holder-takes-over"]').exists()).toBe(false);
+
+    wizard.submitChanges();
+    const payload = vi.mocked(router.post).mock.calls.at(-1)?.[1];
+    expect(payload).toMatchObject({
+      user_changes: [{ user_id: 'returning', action: 'add', start_date: '2099-07-01', end_date: '2100-06-30' }],
+      expected_terms: [],
+    });
+    expect(payload).not.toHaveProperty('user_changes.0.term_id');
+  });
+
   it('stops ordinary additions at the quota but still allows a handover', async () => {
     const duty = makeDuty([holder('old', 'Senas', { tenant_id: 1 })]);
-    const { wrapper } = await mountStep(duty, { quotas: [{ duty_id: 'duty-1', tenant_id: 1, limit: 1, occupied_user_ids: ['old'], ex_officio_user_ids: [] }] });
+    const { wrapper } = await mountStep(duty, { quotas: [{ duty_id: 'duty-1', tenant_id: 1, limit: 1, seats: [{ user_id: 'old', start_date: '2020-09-01', end_date: null, ex_officio: false }] }] });
 
     expect(wrapper.text()).toContain('Pasiekta padalinio kvota');
     expect(button(wrapper, 'Pridėti narį')).toBeUndefined();

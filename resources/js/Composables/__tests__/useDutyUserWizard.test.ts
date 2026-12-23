@@ -254,7 +254,10 @@ describe('useDutyUserWizard', () => {
         const duty = { id: 'duty1' } as App.Entities.Duty;
         const wizard = useDutyUserWizard({
           preSelectedDuty: duty,
-          assignmentQuotas: [{ duty_id: duty.id, tenant_id: 1, limit: 2, occupied_user_ids: ['manual', 'ex-officio'], ex_officio_user_ids: ['ex-officio'] }],
+          assignmentQuotas: [{ duty_id: duty.id, tenant_id: 1, limit: 2, seats: [
+            { user_id: 'manual', start_date: '2026-01-01', end_date: null, ex_officio: false },
+            { user_id: 'ex-officio', start_date: '2026-01-01', end_date: null, ex_officio: true },
+          ] }],
         });
         expect(wizard.quotaReached.value).toBe(true);
         wizard.addUserToRemove({ id: 'manual', name: 'Manual', email: '', profile_photo_path: null }, '2026-09-02');
@@ -288,7 +291,10 @@ describe('useDutyUserWizard', () => {
         } as unknown as App.Entities.Duty;
         const wizard = useDutyUserWizard({
           preSelectedDuty: duty,
-          assignmentQuotas: [{ duty_id: duty.id, tenant_id: 1, limit: 1, occupied_user_ids: ['next'], ex_officio_user_ids: [] }],
+          assignmentQuotas: [{ duty_id: duty.id, tenant_id: 1, limit: 1, seats: [
+            { user_id: 'next', start_date: '2026-09-03', end_date: null, ex_officio: false },
+            { user_id: 'next', start_date: '2027-09-01', end_date: null, ex_officio: false },
+          ] }],
         });
 
         expect(wizard.currentUsers.value.map(user => user.id)).toEqual(['next']);
@@ -297,6 +303,35 @@ describe('useDutyUserWizard', () => {
 
         wizard.addUserToRemove({ id: 'next', name: 'Next', email: '', profile_photo_path: null });
         expect(wizard.quotaReached.value).toBe(false);
+      }
+      finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('opens the shared dates after a full seat ends and checks every planned addition', () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-09-02T12:00:00Z'));
+      try {
+        const duty = { id: 'duty1' } as App.Entities.Duty;
+        const wizard = useDutyUserWizard({
+          preSelectedDuty: duty,
+          assignmentQuotas: [{ duty_id: duty.id, tenant_id: 1, limit: 1, seats: [
+            { user_id: 'old', start_date: '2026-01-01', end_date: '2026-09-10', ex_officio: false },
+          ] }],
+        });
+        wizard.setSharedDates({ startDate: '2026-09-10' });
+        expect(wizard.quotaReached.value).toBe(true);
+        wizard.setSharedDates({ startDate: '2026-09-11', endDate: '2026-09-20' });
+        expect(wizard.quotaReached.value).toBe(false);
+
+        wizard.addUserToAdd({ id: 'first', name: 'First' } as App.Entities.User, { startDate: '2026-09-11', endDate: '2026-09-15' });
+        wizard.setSharedDates({ startDate: '2026-09-16' });
+        wizard.addUserToAdd({ id: 'second', name: 'Second' } as App.Entities.User);
+        expect(wizard.quotaExceeded.value).toBe(false);
+
+        wizard.updateUserChange('second', { startDate: '2026-09-15' });
+        expect(wizard.quotaExceeded.value).toBe(true);
       }
       finally {
         vi.useRealTimers();

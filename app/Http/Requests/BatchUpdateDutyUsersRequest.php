@@ -13,11 +13,11 @@ use App\Models\User;
 use App\Rules\UniqueAmongTrashed;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\ModelAuthorizer;
+use App\Support\Dutiables\DutiableQuotaPeriods;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Fluent;
 use Illuminate\Validation\Rule;
 
@@ -217,17 +217,35 @@ class BatchUpdateDutyUsersRequest extends FormRequest
             return;
         }
 
-        $changes = collect($v->validated()['user_changes']);
-        $today = today()->toDateString();
-        $endsBeforeToday = fn (array $change): bool => isset($change['end_date']) && Carbon::parse($change['end_date'])->toDateString() < $today;
-        $added = $changes->where('action', 'add')->reject($endsBeforeToday)->pluck('user_id')->all();
-        $freed = $changes->where('action', 'remove')
-            ->filter(fn (array $change) => ! isset($change['end_date']) || $endsBeforeToday($change)
-                || ! $assignments->manualTerms($duty->id, $change['user_id'], $tenantId)->notEnded()
-                    ->whereDate('start_date', '<=', Carbon::parse($change['end_date'])->toDateString())->exists())
-            ->pluck('user_id')->all();
+        $added = [];
+        $windows = [];
+        $removalLastDays = [];
+        $editedRowIds = [];
+        foreach ($v->validated()['user_changes'] as $change) {
+            $userId = $change['user_id'];
+            if ($change['action'] === 'remove') {
+                $removalLastDays[strtolower($userId)] = DutiableQuotaPeriods::removalLastDay($change['end_date'] ?? null);
 
-        if ($added !== [] && $assignments->exceedsTenantQuota($duty, $tenantId, $quota, $added, $freed)) {
+                continue;
+            }
+
+            $existing = ! isset($change['start_date'])
+                ? $assignments->wizardTermToEdit($duty, $userId, $tenantId, $change['term_id'] ?? null)
+                : null;
+            $end = array_key_exists('end_date', $change) ? $change['end_date'] : $existing?->end_date?->toDateString();
+            $start = $change['start_date'] ?? $existing?->start_date->toDateString()
+                ?? $assignments->newTermStartDate($duty, $userId, $tenantId);
+            $period = DutiableQuotaPeriods::dates($start, $end);
+            $added[] = ['user_id' => $userId, ...$period, 'ex_officio' => false];
+            if ($existing !== null) {
+                $editedRowIds[] = $existing->id;
+                $windows = [...$windows, ...$assignments->addedSeatPeriods($existing, null, $end, $tenantId)];
+            } else {
+                $windows[] = $period;
+            }
+        }
+
+        if ($windows !== [] && $assignments->exceedsTenantQuota($duty, $tenantId, $quota, $added, $windows, $removalLastDays, $editedRowIds)) {
             $v->errors()->add('user_changes', __('dutiables.assign.quota_exceeded', ['quota' => $quota]));
         }
     }

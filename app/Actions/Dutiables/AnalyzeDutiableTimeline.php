@@ -255,8 +255,7 @@ class AnalyzeDutiableTimeline
                     continue;
                 }
 
-                $cadence = self::cadenceContaining($cadences, $row, $value)
-                    ?? self::nearestCadence($cadences, $row, $value);
+                $cadence = self::cadenceContaining($cadences, $row, $value);
 
                 if ($cadence === null) {
                     continue;
@@ -382,17 +381,5 @@ class AnalyzeDutiableTimeline
     {
         return self::applicable($cadences, $row)
             ->first(fn (Cadence $cadence) => $cadence->contains(Carbon::parse($date)));
-    }
-
-    /**
-     * @param  Collection<int, Cadence>  $cadences
-     */
-    private static function nearestCadence(Collection $cadences, Dutiable $row, string $date): ?Cadence
-    {
-        $reference = Carbon::parse($date);
-
-        return self::applicable($cadences, $row)
-            ->sortBy(fn (Cadence $cadence) => $cadence->start_date->diffInDays($reference, absolute: true))
-            ->first();
     }
 }

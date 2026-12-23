@@ -206,7 +206,7 @@ watch(() => wizard.state.duty?.id, async (dutyId, _, onCleanup) => {
 
 const tenantQuota = computed(() => wizard.quota.value?.limit ?? null);
 const usersToAdd = computed(() => (wizard.state.userChanges as UserChange[]).filter(change => change.action === 'add'));
-const takenIds = computed(() => currentUsers.value.map(user => user.id));
+const takenIds = computed(() => currentUsers.value.filter(user => !wizard.canBookNextTerm(user.id)).map(user => user.id));
 
 /** A successor is shown with the person they replace. */
 const addedAlone = computed(() => usersToAdd.value.filter(change => !change.replacesUserIds?.length));
@@ -226,7 +226,7 @@ const selecting = ref(false);
 const selectedIds = ref<string[]>([]);
 const bulkEnd = ref(todayIso());
 const isEndable = (userId: string) => !wizard.holderFacts.value.get(userId)?.readOnly
-  && !wizard.state.userChanges.some(change => change.userId === userId || change.replacesUserIds?.includes(userId));
+  && !wizard.hasHolderChange(userId);
 const endable = computed(() => shownHolders.value.filter(user => isEndable(user.id)));
 const allSelected = computed(() => endable.value.length > 0 && endable.value.every(user => selectedIds.value.includes(user.id)));
 
