@@ -19,7 +19,7 @@ Overview of Storybook 11 setup, architecture, and workflows in `vusa.lt`.
 |---|---|
 | `.storybook/main.ts` | `defineMain` config: story globs, addons (`a11y`, `docs`, `vitest`), `staticDirs`, custom tag filters (`seasonal`, `dark-check`), and Vite aliases (`@`, `#storybook/preview`, `@inertiajs/vue3`, `laravel-vue-i18n`). |
 | `.storybook/preview.ts` | `definePreview` config: global Vue properties (`$t`, `$tChoice`, `route`, live `$page` getter), Surface/Theme decorator, `initialGlobals`, global `autodocs`, `docs.toc`/`codePanel`, project viewports (`390`/`820`/`1180`/`1440`), and `storySort` (`Shared` → `Public` → `Admin`). |
-| `.storybook/manager.ts` | Sidebar configuration (`showRoots: true`). |
+| `.storybook/manager.ts` | Sidebar configuration (`showRoots: true`) and the Surface select, shown on `Shared/` stories only. |
 | `.storybook/vitest.setup.ts` | Fallback-only browser shims for Vitest browser mode (does not override real Chromium `matchMedia`). |
 | `.storybook/storybook.css` | Surface wrapper transparency and inline-dialog styles for `.storybook-modal-container`. |
 | `vitest.config.ts` | `storybook` Vitest project running Playwright Chromium with matching `#storybook/preview`, `@inertiajs/vue3`, and `laravel-vue-i18n` aliases. |
@@ -28,7 +28,7 @@ Overview of Storybook 11 setup, architecture, and workflows in `vusa.lt`.
 
 Stories are grouped into three roots ordered by `storySort`:
 
-1. **`Shared/`** — Design tokens (`Colour System`), `Brand/*`, and shared widgets (`StartFmPlayer`). The Surface toolbar stays unlocked except on stories that pin one surface.
+1. **`Shared/`** — Design tokens (`Colour System`), `Brand/*`, and shared widgets (`StartFmPlayer`). Only these stories show the Surface select; it is locked where a story pins one surface.
 2. **`Public/`** — `vusa.lt` components (`Base`, `Chrome`, `Blocks`, `News`, `FeedbackPopover`), pinned to `globals: { surface: 'public' }`.
 3. **`Admin/`** — Mano VU SA (`Surface`, `Patterns`, `Layouts`, `Forms`, `Features`, `Record pages`, `Seasons`), pinned to `globals: { surface: 'admin' }` unless a story shows the public side (Turtle loader).
 

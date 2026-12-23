@@ -2,6 +2,7 @@ import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
 import addonVitest from '@storybook/addon-vitest';
 import { definePreview, setup, type Decorator } from '@storybook/vue3-vite';
+import type { addons } from 'storybook/preview-api';
 
 import '../resources/css/app.css';
 import './storybook.css';
@@ -25,6 +26,20 @@ setup((app) => {
     (window as unknown as { route: typeof route }).route = route;
   }
 });
+
+interface ToolbarGlobals { surface?: string; theme?: string }
+
+interface PreviewWindow extends Window {
+  __STORYBOOK_ADDONS_CHANNEL__?: ReturnType<typeof addons.getChannel>;
+  __STORYBOOK_PREVIEW__?: { storyStoreValue?: { userGlobals: { get: () => ToolbarGlobals } } };
+}
+
+/** The Docs page around a framed story; Storybook never tells the frame about that page's toolbar. */
+const docsPage = typeof window !== 'undefined' && window.frameElement?.id.startsWith('iframe--')
+  ? window.parent as PreviewWindow
+  : null;
+
+const docsPageGlobals = (): ToolbarGlobals => docsPage?.__STORYBOOK_PREVIEW__?.storyStoreValue?.userGlobals.get() ?? {};
 
 /** Above Tailwind's `lg` (1024px), where a page's aside drops under its main column. */
 const DESKTOP_FRAME_WIDTH = 1152;
@@ -56,33 +71,45 @@ function fitDesktopFrame(frame: HTMLIFrameElement) {
  * Mirrors production: `data-surface="public"|"admin"` and `.dark` on `<html>`, plus syncing
  * VueUse's `vueuse-color-scheme` key so components calling `useDark()` stay in step.
  */
+function applyToolbar({ surface, theme }: ToolbarGlobals) {
+  const root = document.documentElement;
+
+  if (surface === 'public' || surface === 'admin') {
+    root.setAttribute('data-surface', surface);
+  }
+  else {
+    root.removeAttribute('data-surface');
+  }
+
+  try {
+    const key = 'vueuse-color-scheme';
+    localStorage.setItem(key, theme ?? 'light');
+    window.dispatchEvent(new StorageEvent('storage', {
+      key,
+      newValue: theme ?? 'light',
+      storageArea: localStorage,
+    }));
+  }
+  catch {
+    // Storage unavailable: the class toggle below still gets the story mostly right.
+  }
+
+  root.classList.toggle('dark', theme === 'dark');
+}
+
+let pinnedGlobals: ToolbarGlobals = {};
+
+if (docsPage) {
+  // Read only: a frame that emitted its own change would set the page and every other frame off again.
+  const follow = () => applyToolbar({ ...docsPageGlobals(), ...pinnedGlobals });
+  docsPage.__STORYBOOK_ADDONS_CHANNEL__?.on('globalsUpdated', follow);
+  window.addEventListener('pagehide', () => docsPage.__STORYBOOK_ADDONS_CHANNEL__?.off('globalsUpdated', follow));
+}
+
 const withSurfaceAndTheme: Decorator = (story, context) => {
-  const { surface, theme } = context.globals;
-
   if (typeof document !== 'undefined') {
-    const root = document.documentElement;
-
-    if (surface === 'public' || surface === 'admin') {
-      root.setAttribute('data-surface', surface);
-    }
-    else {
-      root.removeAttribute('data-surface');
-    }
-
-    try {
-      const key = 'vueuse-color-scheme';
-      localStorage.setItem(key, theme as string);
-      window.dispatchEvent(new StorageEvent('storage', {
-        key,
-        newValue: theme as string,
-        storageArea: localStorage,
-      }));
-    }
-    catch {
-      // Storage unavailable: the class toggle below still gets the story mostly right.
-    }
-
-    root.classList.toggle('dark', theme === 'dark');
+    pinnedGlobals = context.storyGlobals;
+    applyToolbar({ ...context.globals, ...docsPageGlobals(), ...pinnedGlobals });
   }
 
   // Docs pages ignore the viewport, so a phone story shown there in its own frame (`phoneStory`) sets the width itself.
@@ -110,24 +137,13 @@ export default definePreview({
 
   tags: ['autodocs'],
 
+  // `surface` has no toolbar entry here: `manager.ts` offers it on `Shared/` stories only.
   initialGlobals: {
     surface: 'public',
     theme: 'light',
   },
 
   globalTypes: {
-    surface: {
-      description: 'Surface-specific rules — public (square, Fluent) vs admin (soft corners, Lucide)',
-      toolbar: {
-        title: 'Surface',
-        icon: 'globe',
-        items: [
-          { value: 'public', title: 'Public' },
-          { value: 'admin', title: 'Admin' },
-        ],
-        dynamicTitle: true,
-      },
-    },
     theme: {
       description: 'Colour scheme',
       toolbar: {

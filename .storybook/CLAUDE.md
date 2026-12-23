@@ -16,7 +16,7 @@ Every story lives under one of three top-level roots ordered by `storySort` in `
 | `Public/` | `globals: { surface: 'public' }` | `Public/Base/*`, `Public/Chrome`, `Public/Blocks/*`, `Public/News`, public features |
 | `Admin/` | `globals: { surface: 'admin' }` | `Admin/Surface`, `Admin/Shell`, `Admin/Pages/*` (home, overview, login), `Admin/Collections/*`, `Admin/Action window`, `Admin/Patterns/*`, `Admin/Forms/*`, `Admin/Features/*`, `Admin/Record pages/*`, `Admin/Seasons/*` |
 
-Pin the root's surface in every `Public/` and `Admin/` meta so switching surfaces on a `Shared/` story never leaks the wrong `data-surface` into the next story. A single story may override it to show the other surface (`SeasonalOnPublicPages`, RuledGrid's admin story).
+The Surface select shows on `Shared/` stories only (`.storybook/manager.ts`). Pin the root's surface in every `Public/` and `Admin/` meta so switching surfaces on a `Shared/` story never leaks the wrong `data-surface` into the next story. A single story may override it to show the other surface (`SeasonalOnPublicPages`, RuledGrid's admin story).
 
 The decorator in `.storybook/preview.ts` stamps `data-surface` and `.dark` on the preview iframe's `<html>`, mirroring `app.blade.php` and production CSS. Colours must come from semantic tokens (`bg-card`, `text-muted-foreground`, `border-border`, `text-brand`), never hardcoded hues like `bg-white dark:bg-zinc-900`.
 
