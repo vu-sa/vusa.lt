@@ -31,6 +31,15 @@ test('typesense manager detects proper configuration', function (): void {
     expect(TypesenseManager::isConfigured())->toBeFalse();
 });
 
+test('a calendar event is indexed with the moment it ends', function (): void {
+    $start = now()->subDay()->startOfSecond();
+    $ongoing = Calendar::factory()->create(['is_draft' => false, 'date' => $start, 'end_date' => $start->copy()->addDays(3)]);
+    $single = Calendar::factory()->create(['is_draft' => false, 'date' => $start, 'end_date' => null]);
+
+    expect($ongoing->toSearchableArray()['ends_at'])->toBe($start->copy()->addDays(3)->timestamp)
+        ->and($single->toSearchableArray()['ends_at'])->toBe($start->timestamp);
+});
+
 test('active documents and published calendar events are searchable', function (): void {
     // Test News model searchability logic
     $news = News::factory()->create([

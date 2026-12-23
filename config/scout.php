@@ -348,6 +348,7 @@ $settings = [
                         ['name' => 'description', 'type' => 'string', 'optional' => true, 'infix' => true],
                         ['name' => 'date', 'type' => 'int64', 'sort' => true],
                         ['name' => 'end_date', 'type' => 'int64', 'optional' => true],
+                        ['name' => 'ends_at', 'type' => 'int64'],
                         ['name' => 'year', 'type' => 'int32', 'facet' => true, 'optional' => true],
                         ['name' => 'lang', 'type' => 'string', 'facet' => true],
                         ['name' => 'tenant_id', 'type' => 'int32', 'facet' => true],

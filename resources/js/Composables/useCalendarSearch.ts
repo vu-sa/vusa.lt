@@ -65,11 +65,10 @@ export function useCalendarSearch(options: UseCalendarSearchOptions = {}) {
 
     // Tab date condition
     if (tab.value === 'upcoming') {
-      conditions.push(`(date:>=${startOfToday} || end_date:>=${startOfToday})`);
+      conditions.push(`ends_at:>=${startOfToday}`);
     }
     else if (tab.value === 'past') {
-      // Typesense cannot express `end_date IS NULL || end_date < T` without a dedicated effective_end_date field.
-      conditions.push(`date:<${startOfToday}`);
+      conditions.push(`ends_at:<${startOfToday}`);
     }
 
     // Locale condition for international events
