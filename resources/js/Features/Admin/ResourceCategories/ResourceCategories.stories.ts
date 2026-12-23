@@ -8,7 +8,7 @@ import ResourceCategorySheetForm from './ResourceCategorySheetForm.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(ResourceCategorySheetForm, 'Atidaryti formą'),
-  title: 'Admin/Forms/Reservations/Resource category',
+  title: 'Admin/Forms/Types and categories/Resource category',
   component: ResourceCategorySheetForm,
   globals: { surface: 'admin' },
   args: {

@@ -9,7 +9,7 @@ import EventTypeReorderSheet from './EventTypeReorderSheet.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(EventTypeReorderSheet, 'Keisti tvarką'),
-  title: 'Admin/Forms/Content/Event type order',
+  title: 'Admin/Forms/Types and categories/Event type order',
   component: EventTypeReorderSheet,
   globals: { surface: 'admin' },
   args: {

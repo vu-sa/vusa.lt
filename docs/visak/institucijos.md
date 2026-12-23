@@ -3,7 +3,7 @@ doc_status: reviewed
 title: Institucijos
 last_reviewed: 2026-12-02
 tests:
-  - tests/Feature/Admin/ModelMeta/TypeControllerTest.php
+  - tests/Feature/Admin/Taxonomies/TypeControllerTest.php
   - tests/Feature/Meetings/MeetingKindTest.php
   - tests/Feature/Search/ListFreshnessTest.php
   - tests/Feature/Api/Admin/InstitutionApiControllerTest.php

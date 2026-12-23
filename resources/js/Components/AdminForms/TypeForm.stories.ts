@@ -7,7 +7,7 @@ import TypeForm from './TypeForm.vue';
 /** Institution and duty types share one form. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/People/Type',
+  title: 'Admin/Forms/Types and categories/Type',
   component: TypeForm,
   globals: { surface: 'admin' },
   args: {

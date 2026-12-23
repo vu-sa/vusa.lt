@@ -31,7 +31,7 @@ test('directory hides every dictionary the user cannot read', function (): void 
     $this->user->givePermissionTo('institutionTypes.read.*');
     app(ModelAuthorizer::class)->resetCache($this->user);
     asUserWithInertia($this->user)->get(route('types.index'))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Admin/ModelMeta/IndexTypes')
+        ->assertInertia(fn (Assert $page) => $page->component('Admin/Taxonomies/IndexTypes')
             ->has('destinations', 1)->where('destinations.0.key', 'instituciju_tipai'));
 });
 
@@ -149,7 +149,7 @@ test('record exposes assigned owners', function (): void {
     $institution = Institution::factory()->create();
     $type->institutions()->attach($institution);
     asUserWithInertia($this->admin)->get(route('institutionTypes.show', $type))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Admin/ModelMeta/ShowType')
+        ->assertInertia(fn (Assert $page) => $page->component('Admin/Taxonomies/ShowType')
             ->where('attachedModels.0.id', $institution->id));
 });
 

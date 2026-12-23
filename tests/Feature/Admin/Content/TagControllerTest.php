@@ -85,7 +85,7 @@ describe('auth: admin user with permissions', function (): void {
             ->get(route('tags.index'))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Admin/Content/IndexTag')
+                ->component('Admin/Taxonomies/IndexTag')
                 ->where('abilities.update', true)
                 ->where('abilities.delete', true)
                 ->has('tags.data')

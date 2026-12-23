@@ -3,7 +3,7 @@ doc_status: reviewed
 title: Žymos
 last_reviewed: 2026-12-03
 tests:
-  - resources/js/Pages/Admin/Content/__tests__/IndexTag.component.test.ts
+  - resources/js/Pages/Admin/Taxonomies/__tests__/IndexTag.component.test.ts
   - tests/Browser/AdminCollectionPagesTest.php
   - resources/js/Features/Admin/Tags/__tests__/TagSheetForm.component.test.ts
   - tests/Feature/Admin/Content/TagControllerTest.php

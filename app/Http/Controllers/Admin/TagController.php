@@ -57,7 +57,7 @@ class TagController extends AdminController
         // Get the sorting state
         $sorting = $request->getSorting();
 
-        return Inertia::render('Admin/Content/IndexTag', [
+        return Inertia::render('Admin/Taxonomies/IndexTag', [
             'abilities' => [
                 'update' => $request->user()->can('update', new Tag),
                 'delete' => $request->user()->can('delete', new Tag),

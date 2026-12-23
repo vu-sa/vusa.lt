@@ -36,7 +36,7 @@ test('a central coordinator lists categories with both total and visible problem
     asUserWithInertia($this->central)->get(route('problemCategories.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Problems/IndexProblemCategory')
+            ->component('Admin/Taxonomies/IndexProblemCategory')
             ->where('problemCategories.0.problems_count', 2)
             ->where('problemCategories.0.visible_problems_count', 1)
             ->where('abilities.delete', true));

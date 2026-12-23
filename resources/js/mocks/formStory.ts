@@ -44,7 +44,7 @@ const pageMargins: Decorator = () => ({
   template: '<div class="mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8"><story /></div>',
 });
 
-/** Spread into the meta of a full-page form. Two copies on one Docs page would share field ids, so each gets a frame. */
+/** Spread into the meta of a full-page form, or of a list page filed next to its form. Two copies on one Docs page would share field ids, so each gets a frame. */
 export const pageForm = (options?: FormStageOptions) => ({
   parameters: {
     layout: 'fullscreen' as const,

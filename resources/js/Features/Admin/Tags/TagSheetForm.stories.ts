@@ -10,7 +10,7 @@ import TagSheetForm from './TagSheetForm.vue';
 const meta = preview.meta({
   ...sheetForm({ apiData: { news: 12, pages: 4, calendar: 3 } }),
   ...overlayStory(TagSheetForm, 'Atidaryti formą'),
-  title: 'Admin/Forms/Content/Tag',
+  title: 'Admin/Forms/Types and categories/Tag',
   component: TagSheetForm,
   globals: { surface: 'admin' },
   args: {

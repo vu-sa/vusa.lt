@@ -11,8 +11,8 @@ import IndexNews from '../IndexNews.vue';
 import IndexPages from '../IndexPages.vue';
 import IndexQuickLink from '../IndexQuickLink.vue';
 import IndexCalendarEvents from '../../Calendar/IndexCalendarEvents.vue';
-import IndexEventType from '../../Calendar/IndexEventType.vue';
-import IndexDomainTypes from '../../ModelMeta/IndexDomainTypes.vue';
+import IndexEventType from '../../Taxonomies/IndexEventType.vue';
+import IndexDomainTypes from '../../Taxonomies/IndexDomainTypes.vue';
 import IndexStudyProgram from '../../People/IndexStudyProgram.vue';
 import IndexStudySet from '../../StudySets/IndexStudySet.vue';
 
