@@ -10,7 +10,7 @@ Overview of Storybook 11 setup, architecture, and workflows in `vusa.lt`.
 - **Server-side Vue Docgen (`vue-component-meta`)**: extracts TypeScript `defineProps`, `defineEmits`, `defineSlots`, and JSDoc automatically when `component:` (and `subcomponents:`) is set.
 - **Global Autodocs** with Table of Contents (`docs.toc`) and Canvas Code panel (`docs.codePanel`).
 - **Real-browser testing (`@storybook/addon-vitest` + Playwright Chromium)** via Vitest 5 (`npm run test:storybook`).
-- **Accessibility checks (`@storybook/addon-a11y`)** with strict `test: 'error'` on design-system primitives, colour tokens, and migrated admin patterns/layouts.
+- **Accessibility checks (`@storybook/addon-a11y`)** fail every story that has a violation (`test: 'error'` in `preview.ts`).
 - **ESLint integration** via `eslint-plugin-storybook` (`flat/recommended`) in `eslint.config.mjs`.
 
 ## Configuration Files

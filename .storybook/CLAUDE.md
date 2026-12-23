@@ -36,7 +36,6 @@ const meta = preview.meta({
   title: 'Admin/Patterns/ComponentName', // <!-- ref-ignore -->
   component: ComponentName,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   args: { title: 'Example' },
 });
 
@@ -65,11 +64,11 @@ Rules for Docs and Controls:
 
 ## Accessibility
 
-`.storybook/preview.ts` sets `a11y.test: 'todo'` globally. All `Public/Base/**`, `Shared/**`, and migrated `Admin/**` stories opt up in their meta:
+`.storybook/preview.ts` sets `a11y.test: 'error'`, so an accessibility violation fails any story. Fix the component; never set `'todo'` or `'off'` on a story.
 
-```typescript
-parameters: { a11y: { test: 'error' } },
-```
+- Where axe is wrong, switch off that one rule on that story and say why, as `RecordActionMenu.stories.ts` does for an open menu.
+- Dim inactive content with colour (`ROW_MUTED_CLASS`), not `opacity`, which takes muted text below 4.5:1.
+- A button whose visible content is not its name (avatars, a count) takes an `sr-only` span, not an `aria-label`, which must repeat all visible text.
 
 ## When to use Storybook
 

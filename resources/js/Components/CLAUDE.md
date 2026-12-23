@@ -83,8 +83,7 @@ Rules for anything added there:
 - **No `rounded-*`.** The public surface zeroes the radius scale, but `rounded-full` is a literal
   and would survive it.
 - **Domain-free**, same as `Patterns/`: no `route()`, no `App.Entities.*`. Pass a resolved `href`.
-- **Every primitive ships a story** covering its variants, with `parameters: { a11y: { test:
-  'error' } }`. Storybook is the only place the rendered result can be checked in both themes —
+- **Every primitive ships a story** covering its variants; accessibility violations fail it. Storybook is the only place the rendered result can be checked in both themes —
   jsdom cannot resolve Tailwind's `dark:` variant.
 
 ## Buttons and controls (both surfaces)

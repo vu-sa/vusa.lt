@@ -14,7 +14,6 @@ const meta = preview.meta({
   title: 'Admin/Patterns/MyComponent', // <!-- ref-ignore -->
   component: MyComponent,
   globals: { surface: 'admin' }, // use 'public' for Public/*, omit for Shared/*
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     variant: { control: 'inline-radio', options: ['default', 'outline'] },
   },
@@ -88,7 +87,6 @@ const meta = preview.type<{ args: GroupArgs }>().meta({
   component: MainPart,
   subcomponents: { SubPart },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     tone: { control: 'inline-radio', options: ['neutral', 'attention', 'danger'] },
   },

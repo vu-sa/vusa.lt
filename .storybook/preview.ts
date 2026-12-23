@@ -199,8 +199,7 @@ export default definePreview({
     },
 
     a11y: {
-      // 'todo' globally; design-system primitives and migrated surfaces opt up to 'error'.
-      test: 'todo',
+      test: 'error',
     },
   },
 });
