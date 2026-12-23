@@ -6,10 +6,12 @@ use App\Models\Comment;
 use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
 use App\Models\Resource;
+use App\Models\Tenant;
 use App\Notifications\CommentPostedNotification;
 use App\Notifications\ReservationStatusChangeBatch;
 use App\Notifications\ReservationStatusChangedNotification;
 use App\Notifications\TaskAssignedNotification;
+use App\Notifications\TaskAutoCompletedNotification;
 use App\States\ReservationResource\Reserved;
 use App\Support\MorphMap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -249,6 +251,67 @@ test('multiple transitions of one resource in a request keep only its final stat
 
         return true;
     });
+});
+
+test('a change to an item that ended over two weeks ago is not announced', function (int $daysAgo, int $sent): void {
+    $recipient = $this->createUserWithPreferences();
+    ['reservationResource' => $resource] = $this->createReservationWithResource($recipient);
+    $resource->update(['state' => 'reserved', 'start_time' => now()->subDays($daysAgo + 1), 'end_time' => now()->subDays($daysAgo)]);
+    $actor = makeTenantUserWithRole('Išteklių administratorius', $resource->resource->tenant);
+    grantPurpose($actor->current_duties()->first(), ResponsibilityPurpose::ReservationHandling);
+
+    $this->actingAs($actor)->post(route('approvals.bulkStore'), [
+        'approvable_type' => 'reservation_resource',
+        'approvable_ids' => [(string) $resource->id],
+        'decision' => 'cancelled',
+        'step' => 1,
+    ])->assertRedirect()->assertSessionHas('success');
+
+    expect($resource->fresh()->state->getValue())->toBe('cancelled');
+    Notification::assertSentToTimes($recipient, ReservationStatusChangedNotification::class, $sent);
+})->with([
+    'ended 13 days ago' => [13, 1],
+    'ended 15 days ago' => [15, 0],
+]);
+
+test('returning a long-overdue loan completes its task without telling the borrower', function (int $daysAgo, int $sent): void {
+    $recipient = $this->createUserWithPreferences();
+    ['reservationResource' => $resource] = $this->createReservationWithResource($recipient);
+    $resource->update(['state' => 'reserved', 'start_time' => now()->subDays($daysAgo + 1), 'end_time' => now()->subDays($daysAgo)]);
+    $actor = makeTenantUserWithRole('Išteklių administratorius', $resource->resource->tenant);
+    grantPurpose($actor->current_duties()->first(), ResponsibilityPurpose::ReservationHandling);
+    $approve = fn () => $this->actingAs($actor)->post(route('approvals.bulkStore'), [
+        'approvable_type' => 'reservation_resource',
+        'approvable_ids' => [(string) $resource->id],
+        'decision' => 'approved',
+        'step' => 1,
+    ])->assertSessionHas('success');
+
+    $approve();
+    Notification::fake();
+    $approve();
+
+    expect($resource->fresh()->state->getValue())->toBe('returned')
+        ->and($resource->reservation->tasks()->whereNull('completed_at')->count())->toBe(0);
+    Notification::assertSentToTimes($recipient, TaskAutoCompletedNotification::class, $sent);
+})->with([
+    'ended 13 days ago' => [13, 1],
+    'ended 15 days ago' => [15, 0],
+]);
+
+test('a manager of another unit cannot record an item as never collected', function (): void {
+    ['reservationResource' => $resource] = $this->createReservationWithResource($this->createUserWithPreferences());
+    $resource->update(['state' => 'reserved', 'start_time' => now()->subDays(3), 'end_time' => now()->subDay()]);
+    $outsider = makeTenantUserWithRole('Išteklių administratorius', Tenant::factory()->create());
+
+    $this->actingAs($outsider)->post(route('approvals.bulkStore'), [
+        'approvable_type' => 'reservation_resource',
+        'approvable_ids' => [(string) $resource->id],
+        'decision' => 'cancelled',
+        'step' => 1,
+    ]);
+
+    expect($resource->fresh()->state->getValue())->toBe('reserved');
 });
 
 test('mixed resource statuses name each resource and add each needed task hint once', function (): void {

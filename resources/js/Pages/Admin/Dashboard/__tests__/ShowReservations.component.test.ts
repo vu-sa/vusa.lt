@@ -19,13 +19,13 @@ beforeEach(() => {
   });
 });
 
-const counts = { waitingForMe: 3, readyForPickup: 2, lentOut: 5, activeLoans: 4, overdue: 1, cleanup: 12, mine: 2, myOverdue: 0 };
+const counts = { takeBack: 5, lateReturns: 0, approve: 3, handOver: 2, close: 12, mine: 2 };
 
 function pivot(id: string, state: ReservationResourceState): ReservationPivot {
   return {
     id,
     start_time: '2026-07-10T10:00:00Z',
-    end_time: '2026-07-20T10:00:00Z',
+    end_time: '2126-07-20T10:00:00Z',
     returned_at: null,
     updated_at: '2026-07-01T10:00:00Z',
     quantity: 1,
@@ -42,7 +42,7 @@ function reservation(id: string, name: string, state: ReservationResourceState =
     name,
     description: null,
     start_time: '2026-07-10T10:00:00Z',
-    end_time: '2026-07-20T10:00:00Z',
+    end_time: '2126-07-20T10:00:00Z',
     created_at: '2026-07-01T10:00:00Z',
     users: [{ id: 'u1', name: 'Jonas Jonaitis', email: 'jonas@vusa.lt', profile_photo_path: null }],
     resources: [{ id: `r-${id}`, name: 'Projektorius', tenant: { id: 't', shortname: 'MIF' }, pivot: pivot(id, state) }],
@@ -60,88 +60,72 @@ const mountPage = (props: Record<string, unknown>) => mount(ShowReservations, {
     reservationCart: null,
     browseCategories,
     counts,
-    overdueForMe: [],
-    waitingForMe: [],
-    activeLoansForMe: [],
+    takeBack: [],
+    approve: [],
+    handOver: [],
+    close: [],
     myUpcoming: [],
     ...props,
   },
   global: { stubs: { ...commonStubs } },
 });
 
-const hrefs = (wrapper: ReturnType<typeof mount>) =>
-  Object.fromEntries(wrapper.findAll('[data-number]').map(link => [link.attributes('data-number'), link.attributes('href')]));
+const filled = {
+  takeBack: [reservation('0', 'Paskolinta', 'lent')],
+  approve: [reservation('1', 'Pateikta', 'created')],
+  handOver: [reservation('2', 'Patvirtinta', 'reserved')],
+  close: [reservation('3', 'Sena', 'created')],
+};
+
+const queueProps = (wrapper: ReturnType<typeof mount>, prop: string) =>
+  wrapper.findAllComponents({ name: 'ReservationStepQueue' }).map(queue => queue.props(prop));
 
 describe('ShowReservations overview', () => {
-  it('links every admin pipeline number to the filtered list it counts', () => {
-    expect(hrefs(mountPage({}))).toEqual({
-      waiting: '/mocked/reservations.index?scope=administered&state=created&period=open',
-      ready: '/mocked/reservations.index?scope=administered&state=reserved&period=open',
-      lent: '/mocked/reservations.index?scope=administered&state=lent',
-      overdue: '/mocked/reservations.index?scope=administered&period=late',
-    });
+  it('links every queue to the filtered list it counts, not the rows that were loaded', () => {
+    const wrapper = mountPage(filled);
+
+    expect(queueProps(wrapper, 'count')).toEqual([3, 2, 5, 12, 2]);
+    expect(queueProps(wrapper, 'href').slice(0, 4)).toEqual([
+      '/mocked/reservations.index?scope=administered&state=created&period=open',
+      '/mocked/reservations.index?scope=administered&state=reserved&period=open',
+      '/mocked/reservations.index?scope=administered&state=lent',
+      '/mocked/reservations.index?scope=administered&state=created,reserved&overdue=1',
+    ]);
   });
 
-  it('shows a requester their two numbers only when they have active or overdue bookings', () => {
-    expect(Object.keys(hrefs(mountPage({ managesResources: false })))).toEqual(['mine', 'my_overdue']);
-    expect(Object.keys(hrefs(mountPage({ managesResources: false, counts: { ...counts, mine: 0, myOverdue: 0 } })))).toEqual([]);
+  it('moves returns to the top only when something is late', () => {
+    const slots = (wrapper: ReturnType<typeof mount>) => queueProps(wrapper, 'listSlot').slice(0, 3);
+
+    expect(slots(mountPage(filled))).toEqual(['reservations-approve', 'reservations-handOver', 'reservations-takeBack']);
+    expect(slots(mountPage({ ...filled, counts: { ...counts, lateReturns: 1 } })))
+      .toEqual(['reservations-takeBack', 'reservations-approve', 'reservations-handOver']);
   });
 
-  it('puts operational admin queues first in the main column and personal bookings in the sidebar', () => {
-    const wrapper = mountPage({
-      overdueForMe: [reservation('0', 'Vėluojanti įranga', 'lent')],
-      waitingForMe: [reservation('1', 'Kalėdų šventė', 'created')],
-      activeLoansForMe: [reservation('3', 'Konferencija', 'reserved')],
-      cleanupForMe: [reservation('4', 'Sena rezervacija', 'created')],
-      myUpcoming: [reservation('2', 'Stovykla', 'reserved')],
-      reservationCart: { name: 'Stovykla', count: 1, start_time: null, end_time: null, problemCount: 0, description: null, expiresAt: null, ttlDays: 14, items: [] },
-    });
-
-    const main = wrapper.get('[data-slot="admin-queues-column"]');
-    const sidebar = wrapper.get('[data-slot="admin-sidebar"]');
-
-    const mainHtml = main.html();
-    expect(mainHtml.indexOf('Vėluojanti įranga')).toBeLessThan(mainHtml.indexOf('Kalėdų šventė'));
-    expect(mainHtml.indexOf('Kalėdų šventė')).toBeLessThan(mainHtml.indexOf('Konferencija'));
-    expect(mainHtml.indexOf('Konferencija')).toBeLessThan(mainHtml.indexOf('Sena rezervacija'));
-    expect(main.text()).toContain('Jonas Jonaitis');
-
-    expect(sidebar.find('[data-slot="reservation-draft-summary"]').exists()).toBe(true);
-    expect(sidebar.find('[data-slot="my-reservations"]').text()).toContain('Stovykla');
-    expect(sidebar.find('[data-slot="my-reservations"]').text()).toContain('Projektorius');
-  });
-
-  it('counts the whole queue, not the rows that were loaded', () => {
-    const wrapper = mountPage({ cleanupForMe: [reservation('4', 'Sena rezervacija', 'created')] });
-
-    expect(wrapper.findAllComponents({ name: 'ReservationQueueSection' })
-      .map(section => section.props('count'))).toEqual([1, 3, 4, 12]);
-  });
-
-  it('moves empty waiting and active queues to the status list while hiding empty overdue', async () => {
+  it('moves empty queues to the status list and leaves out old records when there are none', async () => {
     const wrapper = mountPage({});
     await nextTick();
 
-    expect(wrapper.find('[data-slot="reservations-overdue"]').exists()).toBe(false);
-    expect(wrapper.find('[data-slot="reservations-needing-decision"]').exists()).toBe(false);
-    expect(wrapper.get('[data-slot="overview-status-list"]').text()).toContain('reservations.overview.attention_empty');
+    const status = wrapper.get('[data-slot="overview-status-list"]').text();
+    expect(status).toContain('reservations.overview.queues.approve_empty');
+    expect(status).not.toContain('reservations.overview.queues.close');
   });
 
-  it('lists what waits for a decision, each row with its action', () => {
-    const wrapper = mountPage({ waitingForMe: [reservation('1', 'Kalėdų šventė')] });
+  it('leads each row with its items and offers the step\'s action', () => {
+    const row = mountPage({ approve: filled.approve }).get('[data-slot="reservations-approve"]');
 
-    expect(wrapper.find('[data-slot="reservations-needing-decision"]').text()).toContain('Kalėdų šventė');
-    expect(wrapper.find('[data-slot="reservation-row-actions"]').text()).toContain('reservations.actions.approve');
+    expect(row.get('a').text()).toContain('Projektorius');
+    expect(row.text()).toContain('Jonas Jonaitis · Pateikta');
+    expect(row.get('[data-slot="collection-row-actions"]').text()).toContain('reservations.actions.approve');
   });
 
   it('gives requesters category browsing and the 3-step guide without admin queues', () => {
     const wrapper = mountPage({
       managesResources: false,
-      counts: { ...counts, mine: 0, myOverdue: 0 },
+      counts: { ...counts, mine: 0 },
       myUpcoming: [],
     });
 
-    expect(wrapper.text()).not.toContain('reservations.overview.attention');
+    expect(wrapper.text()).not.toContain('reservations.overview.queues.');
     expect(wrapper.find('[data-slot="reservation-browse-categories"]').text()).toContain('Garso technika');
     expect(wrapper.find('[data-slot="requester-guide-sidebar"]').text()).toContain('reservations.overview.how_it_works.title');
     expect(wrapper.text()).toContain('reservations.overview.requester_empty_title');

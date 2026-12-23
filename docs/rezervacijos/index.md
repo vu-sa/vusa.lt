@@ -60,7 +60,7 @@ kuriam padaliniui, bet nėra užverčiamas visos organizacijos užklausomis.
 | Kuria ir redaguoja išteklius | Savo padalinio | Visų padalinių |
 | Tvirtina, išduoda, pažymi grąžintus | Savo padalinio daiktus | Bet kurio padalinio daiktus |
 | Gauna peržiūrą ir pranešimą | Pagal rezervacijų administravimo paskirties apimtį | Pagal paskirties apimtį, įprastai apie CB daiktus |
-| Mato apžvalgoje „Laukia tavo sprendimo“ | Savo padalinio daiktus | Visų padalinių daiktus |
+| Mato apžvalgoje „Patvirtink“ | Savo padalinio daiktus | Visų padalinių daiktus |
 
 ::: tip Kada kreiptis į CB
 Jei padalinio administratorius ilgai nesprendžia užklausos (pvz., atostogauja), CB išteklių
@@ -80,26 +80,31 @@ prie jos pridėtas narys. Jis gali keisti ir atšaukti savo rezervaciją.
 
 ## Apžvalga {#apzvalga}
 
-<ChangelogNote date="2026-12-01" title="Atnaujinta rezervacijų apžvalga">
+<ChangelogNote date="2026-12-22" title="Aiškesnė rezervacijų apžvalga">
 
-Išteklių administratoriams apžvalgoje rodomos darbų eilės pagal skubumą (artėjančios ir nesenos rezervacijos viršuje, senesnės nei 14 d. – atskirtoje skiltyje **Reikia sutvarkyti**). Nariams rodomas pradėtas juodraštis, aktyvios rezervacijos, išteklių kategorijos ir trumpa rezervacijos eiga.
+Rezervacijos sugrupuotos pagal tai, ką reikia padaryti: patvirtinti, išduoti, susigrąžinti ar užbaigti. Eilutėje pirmiausia matyti data ir ištekliai, o vėluojančiomis vadinamos tik tos rezervacijos, kurių ištekliai iš tiesų išduoti.
 
 </ChangelogNote>
 
-<DocScreenshot name="reservations-overview" alt="Rezervacijų apžvalga: skaičiai, tavo rezervacijos ir laukiančios tavo sprendimo" caption="Išteklių administratoriaus apžvalga – laukiančias užklausas galima patvirtinti iš karto." href="/mano/dashboard/reservations" />
+<DocScreenshot name="reservations-overview" alt="Rezervacijų apžvalga: skiltys Patvirtink, Išduok ir Susigrąžink, eilutėse – data, ištekliai ir veiksmo mygtukas" caption="Išteklių administratoriaus apžvalga – kiekvienoje eilutėje matyti, ką ir kada reikia padaryti." href="/mano/dashboard/reservations" />
 
-Apžvalgos puslapis (`/mano/dashboard/reservations`) prisitaiko pagal tavo rolę:
+Apžvalgos puslapis (`/mano/dashboard/reservations`) prisitaiko pagal tavo rolę.
 
-- **Išteklių administratoriams** viršuje rodomi suvestinės skaičiai (**Laukia sprendimo**, **Paruošta išdavimui**, **Šiuo metu išduota**, **Vėluoja grąžinti**) ir suskirstytos darbo eilės su greitaisiais veiksmais:
-  - **Vėluoja grąžinti** – per pastarąsias 14 dienų pasibaigusios, bet dar neuždarytos rezervacijos;
-  - **Laukia tavo sprendimo** – pateiktos užklausos, kurių terminas dar nepasibaigė (prasidedančios per 48 val. pažymėtos „Prasideda greitai“);
-  - **Išdavimas ir paskolinta įranga** – paruošti atsiėmimui ir šiuo metu išduoti daiktai;
-  - **Reikia sutvarkyti** – rezervacijos, pasibaigusios daugiau nei prieš 14 dienų, kad seni neuždaryti įrašai neužgožtų aktualių darbų; jas galima užbaigti vienu paspaudimu (**Užbaigti**).
-  Kiekvienas daiktas rodomas tik vienoje eilėje, o eilės veiksmai taikomi tik joje rodomiems daiktams. Skaičius ir nuoroda **Visos** atveria tą patį sąrašą, kurį galima filtruoti pagal **Neužbaigtos pagal terminą**.
-- **Nariams** rodomas pradėtas rezervacijos juodraštis (jei yra), aktyvios **Mano rezervacijos**, skyrius **Ką gali pasiskolinti?** su išteklių kategorijomis ir trijų žingsnių atmintinė **Kaip veikia rezervacija?**.
+**Išteklių administratoriai** mato savo padalinio išteklius, suskirstytus pagal kitą veiksmą:
 
-Vėluojanti rezervacija yra ta, kurios numatytas pabaigos laikas praėjo, o bent vienas išteklius vis
-dar yra būsenos „pateikta“, „rezervuota“ arba „paskolinta“.
+| Skiltis | Kas joje | Data eilutėje |
+|---|---|---|
+| **Patvirtink** | Pateiktos užklausos, kurių laikas dar nepasibaigė | Atsiėmimas |
+| **Išduok** | Patvirtinti, bet dar neatsiimti ištekliai | Atsiėmimas |
+| **Susigrąžink** | Visi išduoti ištekliai, taip pat ir seniai vėluojantys | Grąžinimas |
+| **Užbaik senas** | Rezervacijos, kurių laikas pasibaigė, bet ištekliai nebuvo išduoti | Pabaiga |
+
+- Kai bent vienas išteklius vėluoja, **Susigrąžink** rodoma pirma.
+- Raudonai pažymėtas vėluojantis grąžinimas, oranžine spalva – atsiėmimas per artimiausias 48 val. arba jau praėjęs.
+- Kiekvienas išteklius rodomas tik vienoje skiltyje, o mygtukas taikomas tik eilutėje rodomiems ištekliams. Telefone veiksmai yra meniu **⋯**.
+- **Visos** atveria tos pačios skilties rezervacijas sąraše.
+
+**Nariai** mato pradėtą juodraštį (jei yra), aktyvias **Mano rezervacijas** su artimiausiu žingsniu (laukia patvirtinimo, atsiimk ar grąžink), išteklių kategorijas ir trijų žingsnių atmintinę **Kaip veikia rezervacija?**.
 
 ## Skyriaus puslapiai
 

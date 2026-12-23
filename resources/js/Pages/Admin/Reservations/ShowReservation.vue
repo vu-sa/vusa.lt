@@ -29,18 +29,18 @@
             :title="overdueAlertTitle"
             data-testid="reservation-overdue-alert"
           >
-            {{ canResolveOverdue ? $t('reservations.record.overdue_hint_admin') : $t('reservations.record.overdue_hint_requester') }}
-            <template v-if="canResolveOverdue" #actions>
+            {{ overdueAction ? $t('reservations.record.overdue_hint_admin') : $t('reservations.record.overdue_hint_requester') }}
+            <template v-if="overdueAction" #actions>
               <Button
                 variant="outline"
                 size="sm"
                 voice="sentence"
                 class="pointer-coarse:h-11"
                 data-testid="overdue-resolve-action"
-                @click="openDecision(overdueActionDecision, overdueTarget)"
+                @click="openDecision(overdueAction.decision, overdueTarget)"
               >
                 <CheckCheck class="size-4" aria-hidden="true" />
-                {{ overdueActionLabel }}
+                {{ $t(getPrimaryActionLabelKey(overdueAction)) }}
               </Button>
             </template>
           </RecordAlert>
@@ -233,7 +233,6 @@ import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordA
 import { ModelEnum } from '@/Types/enums';
 import { formatEventDateSpan, formatNearDate, parseDate } from '@/Utils/dateTime';
 import {
-  getActionablePivotIds,
   getCancellablePivotIds,
   getPrimaryAction,
   getPrimaryActionLabelKey,
@@ -345,7 +344,12 @@ const decideAllOpen = ref(false);
 const decisionKind = ref<ReservationDecision>('approved');
 const decisionScope = ref<ReservationTableRow>(props.decisionTarget);
 
-const primaryDecision = computed(() => getPrimaryAction(props.decisionTarget));
+// Items past their time are closed from the overdue alert, not from the record's one brand button.
+const primaryDecision = computed(() => {
+  const primary = getPrimaryAction(props.decisionTarget);
+
+  return primary?.kind === 'close' ? null : primary;
+});
 const rejectablePivotIds = computed(() => getRejectablePivotIds(props.decisionTarget));
 const cancellablePivotIds = computed(() => getCancellablePivotIds(props.decisionTarget));
 
@@ -354,14 +358,7 @@ const overdueTarget = computed<ReservationTableRow>(() => ({
   ...props.decisionTarget,
   resources: props.decisionTarget.resources.filter(resource => isPivotUnresolved(resource.pivot)),
 }));
-const canResolveOverdue = computed(() => getActionablePivotIds(overdueTarget.value).length > 0);
-
-const overdueActionDecision = computed<ReservationDecision>(() =>
-  getPrimaryAction(overdueTarget.value)?.state === 'lent' ? 'approved' : 'resolved');
-
-const overdueActionLabel = computed(() => (overdueActionDecision.value === 'approved'
-  ? $t('reservations.actions.mark_returned')
-  : $t('reservations.actions.resolve')));
+const overdueAction = computed(() => getPrimaryAction(overdueTarget.value));
 
 const showDecisionAsPrimary = computed(() => {
   const count = primaryDecision.value?.pivotIds.length ?? 0;
@@ -371,7 +368,7 @@ const showDecisionAsPrimary = computed(() => {
 
 const primaryAction = computed<ActionDescriptor | undefined>(() => {
   if (showDecisionAsPrimary.value && primaryDecision.value) {
-    const verb = $t(getPrimaryActionLabelKey(primaryDecision.value.state));
+    const verb = $t(getPrimaryActionLabelKey(primaryDecision.value));
     const count = primaryDecision.value.pivotIds.length;
 
     return {

@@ -108,7 +108,13 @@
         {{ $t('Sujungti') }}
       </Button>
       <template v-else>
-        <Button variant="brand" size="sm" voice="sentence" @click="openDecision('approved', selectedReservations)">
+        <Button
+          v-if="selectedDecisions.has('approved')"
+          variant="brand"
+          size="sm"
+          voice="sentence"
+          @click="openDecision('approved', selectedReservations)"
+        >
           <Check aria-hidden="true" />
           {{ $t('reservations.actions.approve') }}
         </Button>
@@ -121,6 +127,16 @@
         >
           <X aria-hidden="true" />
           {{ $t('reservations.actions.reject') }}
+        </Button>
+        <Button
+          v-if="selectedReservations.some(reservation => getUncollectedPivotIds(reservation).length > 0)"
+          variant="outline"
+          size="sm"
+          voice="sentence"
+          @click="openDecision('not_collected', selectedReservations)"
+        >
+          <PackageX aria-hidden="true" />
+          {{ $t('reservations.actions.not_collected') }}
         </Button>
         <Button variant="outline" size="sm" voice="sentence" @click="openDecision('resolved', selectedReservations)">
           <CheckCheck aria-hidden="true" />
@@ -148,7 +164,7 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowRight, Check, CheckCheck, Merge, Plus, X } from '@lucide/vue';
+import { ArrowRight, Check, CheckCheck, Merge, PackageX, Plus, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
@@ -175,8 +191,10 @@ import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Com
 import { formatRecordDate, formatDate } from '@/Utils/dateTime';
 import { capitalize } from '@/Utils/String';
 import {
+  getPrimaryAction,
   getReservationStates,
   getRejectablePivotIds,
+  getUncollectedPivotIds,
   isReservationSelectable,
   isReservationUnresolved,
   type DashboardReservation,
@@ -225,7 +243,7 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
     label: $t('Būsena'),
     values: STATES.map(state => ({ value: state, label: capitalize($t(`state.status.${state}`)) })),
   },
-  { field: 'overdue', label: $t('Terminas'), single: true, values: [{ value: '1', label: $t('Vėluoja grąžinti') }] },
+  { field: 'overdue', label: $t('Terminas'), single: true, values: [{ value: '1', label: $t('reservations.period_filter.ended') }] },
   {
     field: 'period',
     label: $t('reservations.period_filter.label'),
@@ -360,6 +378,7 @@ function onMerged(): void {
 
 const decisionOpen = ref(false);
 const decision = ref<ReservationDecision>('approved');
+const selectedDecisions = computed(() => new Set(selectedReservations.value.map(row => getPrimaryAction(row)?.decision)));
 const decisionTargets = ref<DashboardReservation[]>([]);
 
 function openDecision(next: ReservationDecision, target: DashboardReservation | DashboardReservation[]): void {

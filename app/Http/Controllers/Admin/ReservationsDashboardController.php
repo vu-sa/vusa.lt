@@ -37,27 +37,17 @@ class ReservationsDashboardController extends AdminController
             'reservationCart' => ReservationPresenter::cart($user),
             'browseCategories' => ReservationPresenter::browseCategories(),
             'counts' => [
-                'waitingForMe' => $this->administered($managedTenantIds, ['created'], ReservationItemPeriod::Open)->count(),
-                'readyForPickup' => $this->administered($managedTenantIds, ['reserved'], ReservationItemPeriod::Open)->count(),
-                'lentOut' => $this->administered($managedTenantIds, ['lent'])->count(),
-                'activeLoans' => $this->administered($managedTenantIds, ['reserved', 'lent'], ReservationItemPeriod::Open)->count(),
-                'overdue' => $this->administered($managedTenantIds, ReservationItemPeriod::IN_FLIGHT, ReservationItemPeriod::Late)->count(),
-                'cleanup' => $this->administered($managedTenantIds, ReservationItemPeriod::IN_FLIGHT, ReservationItemPeriod::Stale)->count(),
+                'takeBack' => $this->administered($managedTenantIds, 'takeBack')->count(),
+                'lateReturns' => $this->lateReturns($managedTenantIds)->count(),
+                'approve' => $this->administered($managedTenantIds, 'approve')->count(),
+                'handOver' => $this->administered($managedTenantIds, 'handOver')->count(),
+                'close' => $this->administered($managedTenantIds, 'close')->count(),
                 'mine' => $this->mine($user)->count(),
-                'myOverdue' => $this->mine($user, overdue: true)->count(),
             ],
-            'overdueForMe' => Inertia::defer(fn () => $this->queue(
-                $managedTenantIds, ReservationItemPeriod::IN_FLIGHT, ReservationItemPeriod::Late, $user,
-            ), 'secondary'),
-            'waitingForMe' => Inertia::defer(fn () => $this->queue(
-                $managedTenantIds, ['created'], ReservationItemPeriod::Open, $user,
-            ), 'secondary'),
-            'activeLoansForMe' => Inertia::defer(fn () => $this->queue(
-                $managedTenantIds, ['reserved', 'lent'], ReservationItemPeriod::Open, $user,
-            ), 'secondary'),
-            'cleanupForMe' => Inertia::defer(fn () => $this->queue(
-                $managedTenantIds, ReservationItemPeriod::IN_FLIGHT, ReservationItemPeriod::Stale, $user,
-            ), 'secondary'),
+            'takeBack' => Inertia::defer(fn () => $this->queue($managedTenantIds, 'takeBack', $user), 'secondary'),
+            'approve' => Inertia::defer(fn () => $this->queue($managedTenantIds, 'approve', $user), 'secondary'),
+            'handOver' => Inertia::defer(fn () => $this->queue($managedTenantIds, 'handOver', $user), 'secondary'),
+            'close' => Inertia::defer(fn () => $this->queue($managedTenantIds, 'close', $user), 'secondary'),
             'myUpcoming' => Inertia::defer(fn () => ReservationPresenter::tableRows(
                 $this->mine($user)
                     ->orderByRaw('CASE WHEN end_time >= ? THEN 0 ELSE 1 END', [now()->subDays(ReservationItemPeriod::STALE_AFTER_DAYS)])
@@ -73,62 +63,87 @@ class ReservationsDashboardController extends AdminController
 
     /**
      * A queue's first rows. Each row holds only the queue's own items, so a bulk decision on it
-     * cannot reach items the queue does not show.
+     * cannot reach items the queue does not show, and is ordered by those items' dates.
      *
      * @param  Collection<int, int|string>  $managedTenantIds
-     * @param  list<string>  $states
+     * @param  'takeBack'|'approve'|'handOver'|'close'  $queue
      * @return list<array<string, mixed>>
      */
-    private function queue(Collection $managedTenantIds, array $states, ReservationItemPeriod $period, User $user): array
+    private function queue(Collection $managedTenantIds, string $queue, User $user): array
     {
-        return ReservationPresenter::tableRows(
-            $this->administered($managedTenantIds, $states, $period)
-                ->with(['resources' => $this->administeredItems($managedTenantIds, $states, $period), ...ReservationPresenter::EAGER_LOADS])
-                ->orderBy($period === ReservationItemPeriod::Open ? 'start_time' : 'end_time', $period === ReservationItemPeriod::Open ? 'asc' : 'desc')
-                ->take(self::LIST_SIZE)
-                ->get(),
-            $user,
-            $this->authorizer,
-        );
+        $items = $this->administeredItems($managedTenantIds, $queue);
+        $query = $this->administered($managedTenantIds, $queue)
+            ->with(['resources' => $items, ...ReservationPresenter::EAGER_LOADS]);
+
+        match ($queue) {
+            'approve', 'handOver' => $query
+                ->withMin(['resources as step_at' => $items], 'reservation_resource.start_time')
+                ->orderBy('step_at'),
+            // Long-lost loans stay listed, but below the ones someone can still act on this week.
+            'takeBack' => $query
+                ->withMin(['resources as step_at' => $items], 'reservation_resource.end_time')
+                ->withMax(['resources as last_step_at' => $items], 'reservation_resource.end_time')
+                ->orderByRaw('CASE WHEN last_step_at < ? THEN 1 ELSE 0 END', [now()->subDays(ReservationItemPeriod::STALE_AFTER_DAYS)])
+                ->orderBy('step_at'),
+            'close' => $query
+                ->withMax(['resources as step_at' => $items], 'reservation_resource.end_time')
+                ->orderByDesc('step_at'),
+        };
+
+        return ReservationPresenter::tableRows($query->take(self::LIST_SIZE)->get(), $user, $this->authorizer);
     }
 
     /**
-     * Reservations holding an item, in one of the states, that belongs to a tenant the user manages.
+     * Reservations holding an item in the queue that belongs to a tenant the user manages.
      *
      * @param  Collection<int, int|string>  $managedTenantIds
-     * @param  list<string>  $states
+     * @param  'takeBack'|'approve'|'handOver'|'close'  $queue
      * @return Builder<Reservation>
      */
-    private function administered(Collection $managedTenantIds, array $states, ?ReservationItemPeriod $period = null): Builder
+    private function administered(Collection $managedTenantIds, string $queue): Builder
     {
-        return Reservation::query()->whereHas('resources', $this->administeredItems($managedTenantIds, $states, $period));
+        return Reservation::query()->whereHas('resources', $this->administeredItems($managedTenantIds, $queue));
     }
 
     /**
+     * Every unfinished item is in exactly one queue. Only a lent item can be late to return; one
+     * whose time passed without being handed out needs closing instead.
+     *
      * @param  Collection<int, int|string>  $managedTenantIds
-     * @param  list<string>  $states
+     * @param  'takeBack'|'approve'|'handOver'|'close'  $queue
      */
-    private function administeredItems(Collection $managedTenantIds, array $states, ?ReservationItemPeriod $period): Closure
+    private function administeredItems(Collection $managedTenantIds, string $queue): Closure
     {
-        return function ($items) use ($managedTenantIds, $states, $period): void {
-            $items->whereIn('resources.tenant_id', $managedTenantIds)
-                ->whereIn('reservation_resource.state', $states);
+        return function ($items) use ($managedTenantIds, $queue): void {
+            $items->whereIn('resources.tenant_id', $managedTenantIds);
 
-            $period?->constrain($items);
+            match ($queue) {
+                'takeBack' => $items->where('reservation_resource.state', 'lent'),
+                'approve' => ReservationItemPeriod::Open->constrain($items->where('reservation_resource.state', 'created')),
+                'handOver' => ReservationItemPeriod::Open->constrain($items->where('reservation_resource.state', 'reserved')),
+                'close' => $items->whereIn('reservation_resource.state', ['created', 'reserved'])
+                    ->where('reservation_resource.end_time', '<', now()),
+            };
         };
     }
 
+    /**
+     * @param  Collection<int, int|string>  $managedTenantIds
+     * @return Builder<Reservation>
+     */
+    private function lateReturns(Collection $managedTenantIds): Builder
+    {
+        return Reservation::query()->whereHas('resources', function ($items) use ($managedTenantIds): void {
+            $this->administeredItems($managedTenantIds, 'takeBack')($items);
+            $items->where('reservation_resource.end_time', '<', now());
+        });
+    }
+
     /** @return Builder<Reservation> */
-    private function mine(User $user, bool $overdue = false): Builder
+    private function mine(User $user): Builder
     {
         return Reservation::query()
             ->whereHas('users', fn ($users) => $users->where('users.id', $user->id))
-            ->whereHas('resources', function ($resources) use ($overdue): void {
-                $resources->whereIn('reservation_resource.state', ReservationItemPeriod::IN_FLIGHT);
-
-                if ($overdue) {
-                    $resources->where('reservation_resource.end_time', '<', now());
-                }
-            });
+            ->whereHas('resources', fn ($resources) => $resources->whereIn('reservation_resource.state', ReservationItemPeriod::IN_FLIGHT));
     }
 }

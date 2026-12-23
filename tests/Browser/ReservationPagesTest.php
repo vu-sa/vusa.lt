@@ -34,12 +34,12 @@ function expectReservationPageFits($page, string $slot): void
 
 it('shows a resource manager the requests waiting for them on the overview', function (): void {
     $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::RESOURCE_MANAGER_EMAIL), '/mano/dashboard/reservations');
-    waitForInertiaRender($page, '[data-slot=reservations-overview-columns]');
+    waitForInertiaRender($page, '[data-slot=reservations-approve]');
 
     $page->assertSee(DocsSeeder::PRIMARY_RESERVATION_NAME);
     expectNoRawReservationKeys($page);
 
-    expectReservationPageFits($page, 'reservations-overview-columns');
+    expectReservationPageFits($page, 'reservations-approve');
 
     $page->resize(1440, 900);
     docsScreenshot($page, 'reservations-overview');
@@ -76,7 +76,7 @@ it('offers the manager the next step for each item on the reservation page', fun
     // Waiting → approve, reserved → hand over, lent → mark returned.
     $page->assertSee('Tvirtinti')
         ->assertSee('Išduoti')
-        ->assertSee('Grąžinti');
+        ->assertSee('Grąžinta');
     expectNoRawReservationKeys($page);
 
     $page->resize(1440, 1200);

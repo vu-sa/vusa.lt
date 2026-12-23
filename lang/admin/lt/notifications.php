@@ -261,7 +261,7 @@ return [
         ],
         'reservation_status_changed' => [
             'label' => 'Pasikeitė rezervacijos būsena',
-            'description' => 'Kai tavo rezervuotas išteklius paimamas, grąžinamas ar pasikeičia kita jo būsena.',
+            'description' => 'Kai tavo rezervuotas išteklius paimamas, grąžinamas ar pasikeičia kita jo būsena. Apie rezervacijas, pasibaigusias daugiau nei prieš 14 d., nepranešama.',
         ],
         'assigned_to_resource' => [
             'label' => 'Tave pridėjo prie rezervacijos',

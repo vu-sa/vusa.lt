@@ -6,6 +6,7 @@ use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Notifications\ReservationStatusChangeBatch;
+use App\Support\Reservations\ReservationItemPeriod;
 use Spatie\ModelStates\Events\StateChanged;
 
 use function Illuminate\Support\defer;
@@ -28,6 +29,10 @@ class HandleReservationResourceStateChanged
         $newState = class_basename($event->finalState);
 
         if (strtolower($oldState) === 'created' && strtolower($newState) === 'created') {
+            return;
+        }
+
+        if (ReservationItemPeriod::isStale($model->end_time)) {
             return;
         }
 
