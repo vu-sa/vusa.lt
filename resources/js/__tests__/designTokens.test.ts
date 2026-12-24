@@ -86,9 +86,11 @@ const sources = readdirSync(jsRoot, { recursive: true, encoding: 'utf-8' })
 describe('every token has a use', () => {
   // Built from a number (`var(--cat-${category})`) or from the mark's name, so no source spells them out.
   const COMPOSED = /^(cat-\d|season-)/;
+  // Read by vue-sonner's own stylesheet.
+  const TOAST = /^(success|info|warning|error)-(bg|border|text)$/;
   const everything = `${sources.map(({ code }) => code).join('\n')}\n${css.replace(/^\s*--color-([\w-]+):\s*var\(--\1\);$/gm, '')}`;
   const declared = [...new Set([...css.matchAll(/^\s*--([\w-]+):/gm)].map(match => match[1]!))]
-    .filter(name => !COMPOSED.test(name) && !/^(color|normal|error|border-radius|pending|default)/.test(name));
+    .filter(name => !COMPOSED.test(name) && !TOAST.test(name) && !/^(color|normal|border-radius|pending|default)/.test(name));
 
   // Tailwind's own scale: a surface sets every step, used or not, so none falls back to a rounded default.
   const SCALES = /^(radius|text)-/;
