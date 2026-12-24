@@ -204,7 +204,7 @@ export const TextBoxFailed = meta.story({
     const canvas = within(canvasElement);
     await userEvent.type(await canvas.findByPlaceholderText('Įrašyk savo pasiūlymą...'), 'Siūlau pratęsti skaityklos darbo laiką per sesiją.');
     await userEvent.click(await canvas.findByRole('button', { name: 'Pateikti' }));
-    await expect(await canvas.findByText('An error occurred. Please try again.')).toBeVisible();
+    await expect(await canvas.findByText('Atsakymo pateikti nepavyko. Bandyk dar kartą.')).toBeVisible();
   },
 });
 

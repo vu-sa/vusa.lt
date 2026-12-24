@@ -14,7 +14,6 @@ const meta = preview.meta({
   globals: { surface: 'public' },
   decorators: [
     publicStage({
-      consentUndecided: true,
       pageProps: {
         organization: { ...baseOrganization, privacyPageUrl: '/lt/privatumo-politika' },
       },
@@ -22,6 +21,7 @@ const meta = preview.meta({
   ],
   parameters: {
     layout: 'fullscreen',
+    consentUndecided: true,
     controls: { disable: true, include: [] },
     docs: { story: { inline: false, height: '240px' } },
   },

@@ -1,5 +1,5 @@
 import { expect, within } from 'storybook/test';
-import { computed } from 'vue';
+import { computed, type Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
@@ -21,7 +21,7 @@ interface CalendarBlockArgs {
  */
 const meta = preview.type<{ args: CalendarBlockArgs }>().meta({
   title: 'Public/Blocks/Calendar',
-  component: EventCalendarElement,
+  component: EventCalendarElement as Component,
   globals: { surface: 'public' },
   decorators: [publicStage()],
   argTypes: {

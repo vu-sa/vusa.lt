@@ -38,12 +38,12 @@ const meta = preview.meta({
           const next = args.selected.includes(value)
             ? args.selected.filter(item => item !== value)
             : [...args.selected, value];
-          args.selected = next;
+          Object.assign(args, { selected: next });
           updateArgs({ selected: next });
         }
 
         function clear(): void {
-          args.selected = [];
+          Object.assign(args, { selected: [] });
           updateArgs({ selected: [] });
         }
 
@@ -84,7 +84,8 @@ export const WithSelection = meta.story({
     await userEvent.click(await within(canvasElement).findByRole('button', { name: /Padalinys/ }));
     const body = within(document.body);
     await userEvent.click(await body.findByRole('checkbox', { name: /VU SA IF/ }));
-    await expect(await body.findByText('(3)')).toBeVisible();
+    const count = await body.findByText('(3)');
+    await waitFor(() => expect(count).toBeVisible());
     await userEvent.click(await body.findByRole('button', { name: 'Išvalyti' }));
     await waitFor(() => expect(body.queryByRole('button', { name: 'Išvalyti' })).not.toBeInTheDocument());
   },
