@@ -28,7 +28,9 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Default = meta.story({
+export const List = meta.story();
+
+export const FormOpen = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByTestId('responsibility-add'));
     await expect(await screen.findByRole('dialog')).toBeVisible();

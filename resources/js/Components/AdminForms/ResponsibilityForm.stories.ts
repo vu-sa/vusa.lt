@@ -22,4 +22,11 @@ export const Create = meta.story({ args: { responsibility: {}, rememberKey: 'Cre
 
 export const Edit = meta.story();
 
+/** The system relies on this one, so the form says what for. */
+export const WithPurpose = meta.story({
+  args: {
+    responsibility: { id: 'role-2', title: text('Išteklių administravimas', 'Resource administration'), description: text('Prižiūri išteklius ir patvirtina jų rezervacijas.', 'Looks after resources and approves their reservations.'), purpose_label: 'Išteklių administravimas' },
+  },
+});
+
 export const Phone = meta.story({ ...phoneStory });

@@ -37,3 +37,22 @@ export const PossibleDuplicate = meta.story({
     existingDuplicates: [{ id: 'user-9', name: 'Ieva Petrauskaitė', reason: 'name', tenants: ['VU SA MIF'], duties_count: 2, email_masked: 'i***@vusa.lt', can_manage: true, email: 'ieva@vusa.lt', keepable_ids: ['user-1', 'user-9'] }],
   },
 });
+
+/** Only a super administrator changes the name and sign-in address of someone from another unit. */
+export const LockedIdentity = meta.story({ args: { canUpdateIdentity: false } });
+
+/** A @vusa.lt address usually belongs to a duty; the ones that also sign in are listed. */
+export const DutyEmail = meta.story({
+  args: {
+    user: {
+      ...people[0],
+      email: 'ieva@vusa.lt',
+      phone: null,
+      facebook_url: 'https://www.facebook.com/ieva',
+      pronouns: text(),
+      show_pronouns: false,
+      current_duties: [{ id: 'duty-2', name: 'Pirmininkas', email: 'mif@vusa.lt' }],
+      ...timestamps,
+    } as never,
+  },
+});

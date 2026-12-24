@@ -83,6 +83,15 @@ export const cadences = [
   { id: 'cadence-2', label: '2025–2026', start_date: '2025-07-01', end_date: '2026-06-30' },
 ];
 
+/** Institution types that say who runs a body, as `institutionTypes` do on the real pages. */
+export const scopedInstitutionTypes = institutionTypes.map(type => ({ ...type, extra_attributes: { governance_scope: type.id === 5 ? 'vusa' : 'external' } }));
+
+export const studyPrograms = [
+  { id: 'program-1', name: 'Informatika', degree: 'BA', tenant_id: 3, languages: ['lt', 'en'] },
+  { id: 'program-2', name: 'Programų sistemos', degree: 'BA', tenant_id: 3, languages: ['lt'] },
+  { id: 'program-3', name: 'Duomenų mokslas', degree: 'MA', tenant_id: 3, languages: ['en'] },
+];
+
 /** A page or news body with one text block. */
 export const content = {
   id: 1,

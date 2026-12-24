@@ -72,8 +72,8 @@
             <Input :id="`course-name-${index}`" v-model="course.name[activeLocale]" :placeholder="FIELD_EXAMPLES.course[activeLocale]" />
           </FormFieldWrapper>
 
-          <div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]">
-            <FormFieldWrapper :id="`course-semester-${index}`" :label="$t('Semestras')">
+          <div class="grid grid-cols-2 gap-4 sm:grid-cols-[minmax(0,1fr)_6.5rem_6.5rem]">
+            <FormFieldWrapper :id="`course-semester-${index}`" class="col-span-2 sm:col-span-1" :label="$t('Semestras')">
               <FormSegmentedControl
                 :id="`course-semester-${index}`"
                 v-model="course.semester"
@@ -89,13 +89,13 @@
             <FormFieldWrapper :id="`course-order-${index}`" :label="$t('Eilės nr.')">
               <Input :id="`course-order-${index}`" v-model="course.order" type="number" min="0" />
             </FormFieldWrapper>
-
-            <FormFieldWrapper :id="`course-visible-${index}`" :label="$t('Matomas')">
-              <div class="flex items-center gap-2 pt-2">
-                <Checkbox :id="`course-visible-${index}`" :model-value="course.is_visible" @update:model-value="course.is_visible = $event === true" />
-              </div>
-            </FormFieldWrapper>
           </div>
+
+          <FormCheckboxRow
+            v-model="course.is_visible"
+            class="w-fit border-0 p-0 hover:bg-transparent pointer-coarse:py-3"
+            :label="$t('Matomas')"
+          />
         </li>
       </ol>
 
@@ -125,7 +125,7 @@
             </Button>
           </div>
 
-          <FormFieldWrapper :id="`review-course-${index}`" :label="$t('Dalykas')" required>
+          <FormFieldWrapper :id="`review-course-${index}`" :label="$t('Dalykas')" required :error="form.errors[`reviews.${index}.study_set_course_id`]">
             <NativeSelect
               :id="`review-course-${index}`"
               v-model="review.study_set_course_id"
@@ -138,6 +138,7 @@
             :id="`review-lecturer-${index}`"
             :label="$t('Dėstytojas')"
             required
+            :error="form.errors[`reviews.${index}.lecturer.${activeLocale}`]"
           >
             <Input :id="`review-lecturer-${index}`" v-model="review.lecturer[activeLocale]" />
           </FormFieldWrapper>
@@ -146,11 +147,11 @@
             <Textarea :id="`review-comment-${index}`" v-model="review.comment[activeLocale]" />
           </FormFieldWrapper>
 
-          <FormFieldWrapper :id="`review-visible-${index}`" :label="$t('Matomas')">
-            <div class="flex items-center gap-2 pt-2">
-              <Checkbox :id="`review-visible-${index}`" :model-value="review.is_visible" @update:model-value="review.is_visible = $event === true" />
-            </div>
-          </FormFieldWrapper>
+          <FormCheckboxRow
+            v-model="review.is_visible"
+            class="w-fit border-0 p-0 hover:bg-transparent pointer-coarse:py-3"
+            :label="$t('Matomas')"
+          />
         </li>
       </ol>
 
@@ -169,6 +170,7 @@
       <FormPanel :title="$t('Nustatymai')" :icon="SlidersHorizontal">
         <FormCheckboxRow
           v-model="form.is_visible"
+          class="-mx-4 -mt-4"
           :label="$t('Matomas')"
           :hint="$t('Ar šis komplektas rodomas viešai studentams.')"
         />
@@ -214,7 +216,6 @@ import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
-import { Checkbox } from '@/Components/ui/checkbox';
 import { Textarea } from '@/Components/ui/textarea';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { bannerStatuses } from '@/Constants/statusIcons';
@@ -271,14 +272,19 @@ defineEmits<{
 const isCreate = computed(() => props.rememberKey === 'CreateStudySet' || !props.studySet.id);
 const activeLocale = ref<'lt' | 'en'>('lt');
 
-const fieldIds = {
+const fieldIds = computed(() => ({
   'name.lt': 'name',
   'name.en': 'name',
   'description.lt': 'description',
   'description.en': 'description',
   'tenant_id': 'tenant_id',
   'order': 'order',
-};
+  ...Object.fromEntries((['lt', 'en'] as const).flatMap(locale => [
+    ...form.courses.map((_, index) => [`courses.${index}.name.${locale}`, `course-name-${index}`]),
+    ...form.reviews.map((_, index) => [`reviews.${index}.lecturer.${locale}`, `review-lecturer-${index}`]),
+  ])),
+  ...Object.fromEntries(form.reviews.map((_, index) => [`reviews.${index}.study_set_course_id`, `review-course-${index}`])),
+}));
 
 let keyCounter = 0;
 const generateKey = () => `item-${++keyCounter}`;

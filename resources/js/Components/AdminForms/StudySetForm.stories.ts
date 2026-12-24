@@ -1,6 +1,6 @@
 import preview from '#storybook/preview';
 import { tenants, text, timestamps } from '@/mocks/formFixtures';
-import { pageForm } from '@/mocks/formStory';
+import { pageForm, submitForm } from '@/mocks/formStory';
 
 import StudySetForm from './StudySetForm.vue';
 
@@ -41,3 +41,14 @@ export const Create = meta.story({
 });
 
 export const Edit = meta.story();
+
+/** The list of errors leads to a field of a particular course or review. */
+export const ValidationErrors = meta.story({
+  args: {
+    'onSubmit:form': (form: unknown) => (form as { setError: (errors: Record<string, string>) => void }).setError({
+      'courses.1.name.lt': 'Dalyko pavadinimas privalomas.',
+      'reviews.0.lecturer.lt': 'Dėstytojas privalomas.',
+    }),
+  },
+  play: submitForm,
+});

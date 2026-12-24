@@ -147,6 +147,10 @@
           <ChevronDown class="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
         </summary>
         <div v-if="extrasOpen" class="mt-4 space-y-4">
+          <p class="text-xs text-muted-foreground">
+            {{ $t('Matoma vusa.lt') }}
+          </p>
+
           <FormFieldWrapper
             id="additional_email"
             :label="$t('Papildomas el. paštas')"
@@ -164,7 +168,7 @@
           <FormFieldWrapper
             id="photo_media"
             :label="$t('Papildoma nuotrauka')"
-            :hint="`${$t('Matoma vusa.lt')} · ${$t('Rodoma vietoj nario profilio nuotraukos.')}`"
+            :hint="$t('Rodoma vietoj nario profilio nuotraukos.')"
             :error="form.errors['photo_media.id']"
           >
             <ImageUpload
@@ -192,44 +196,26 @@
             />
           </FormFieldWrapper>
 
-          <div v-if="showLanguages" class="space-y-1.5" data-testid="assign-languages">
-            <p class="text-sm leading-none font-(--action-weight) text-foreground">
-              {{ $t('Kuravimo kalba') }}
-            </p>
+          <FormFieldWrapper
+            v-if="showLanguages"
+            id="assign-languages"
+            :label="$t('Kuravimo kalba')"
+            :hint="form.languages?.length ? undefined : languageFallback"
+            :error="form.errors.languages"
+            data-testid="assign-languages"
+          >
             <StudyLanguageTags v-model="form.languages" :options="MENTORING_LANGUAGES" :label="$t('Kuravimo kalba')" />
-            <p class="text-xs text-muted-foreground">
-              {{ $t('Matoma vusa.lt') }}<template v-if="!form.languages?.length">
-                · {{ languageFallback }}
-              </template>
-            </p>
-            <p v-if="form.errors.languages" class="text-xs text-destructive">
-              {{ form.errors.languages }}
-            </p>
-          </div>
+          </FormFieldWrapper>
 
           <FormFieldWrapper
             v-if="showStudyProgram"
             id="study_program_note"
             :label="$t('Studijų programos pastaba')"
-            :hint="`${$t('Matoma vusa.lt')} · ${$t('Rodoma skliaustuose po pareigybės pavadinimo.')}`"
+            :hint="$t('Rodoma skliaustuose po pareigybės pavadinimo.')"
             :error="form.errors['study_program_note.lt'] || form.errors['study_program_note.en']"
           >
             <template #label-end>
-              <div class="inline-flex border border-border bg-secondary p-0.5" role="group" :aria-label="$t('Kalba')">
-                <button
-                  v-for="loc in LOCALES"
-                  :key="loc"
-                  type="button"
-                  :class="[
-                    'u-touch px-2 py-0.5 text-xs font-semibold uppercase tracking-wider transition-colors',
-                    descriptionLocale === loc ? 'bg-card text-foreground' : 'text-muted-foreground hover:text-foreground',
-                  ]"
-                  :aria-pressed="descriptionLocale === loc"
-                  @click="descriptionLocale = loc"
-                >
-                  {{ loc }}
-                </button>
-              </div>
+              <FormLocaleSwitch v-model:locale="descriptionLocale" compact />
             </template>
             <Input
               id="study_program_note"
@@ -239,41 +225,22 @@
             />
           </FormFieldWrapper>
 
-          <div class="space-y-3 border-t border-border pt-4">
-            <p id="term-description-label" class="text-sm font-(--action-weight) text-foreground">
-              {{ $t('Papildomas aprašymas') }}
-            </p>
-            <div class="space-y-3">
-              <p class="text-xs text-muted-foreground">
-                {{ $t('Matoma vusa.lt') }} · {{ $t('Rodomas viešame kontaktų sąraše vietoj pareigybės aprašymo.') }}
-              </p>
-              <div class="inline-flex border border-border bg-secondary p-0.5" role="group" :aria-label="$t('Kalba')">
-                <button
-                  v-for="loc in LOCALES"
-                  :key="loc"
-                  type="button"
-                  :class="[
-                    'u-touch px-2.5 py-1 text-xs font-semibold uppercase tracking-wider transition-colors',
-                    descriptionLocale === loc ? 'bg-card text-foreground' : 'text-muted-foreground hover:text-foreground',
-                  ]"
-                  :aria-pressed="descriptionLocale === loc"
-                  @click="descriptionLocale = loc"
-                >
-                  {{ loc }}
-                </button>
-              </div>
-              <TiptapEditor
-                :key="descriptionLocale"
-                v-model="form.description[descriptionLocale]"
-                labelledby="term-description-label"
-                tools="description"
-                html
-              />
-              <p v-if="form.errors.description" class="text-xs text-destructive">
-                {{ form.errors.description }}
-              </p>
-            </div>
-          </div>
+          <FormFieldWrapper
+            id="term-description"
+            :label="$t('Papildomas aprašymas')"
+            :hint="$t('Rodomas viešame kontaktų sąraše vietoj pareigybės aprašymo.')"
+            :error="form.errors.description"
+          >
+            <template #label-end>
+              <FormLocaleSwitch v-model:locale="descriptionLocale" compact />
+            </template>
+            <TiptapEditor
+              :key="descriptionLocale"
+              v-model="form.description[descriptionLocale]"
+              tools="description"
+              html
+            />
+          </FormFieldWrapper>
         </div>
       </details>
 
@@ -356,6 +323,7 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
+import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
@@ -400,7 +368,6 @@ interface DescriptionText {
   en: string;
 }
 
-const LOCALES = ['lt', 'en'] as const;
 const CUSTOM_DATES = 'custom';
 
 const props = withDefaults(defineProps<{
@@ -546,7 +513,7 @@ const hasText = (text: DescriptionText) => text.lt.trim() !== '' || text.en.trim
 const hasDescription = computed(() => hasText(form.description));
 
 const extrasOpen = ref(false);
-const descriptionLocale = ref<(typeof LOCALES)[number]>('lt');
+const descriptionLocale = ref<'lt' | 'en'>('lt');
 
 const hasExtras = () => hasDescription.value
   || form.additional_email.trim() !== ''

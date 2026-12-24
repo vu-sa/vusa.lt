@@ -44,3 +44,23 @@ const meta = preview.meta({
 export default meta;
 
 export const Default = meta.story();
+
+export const NothingToChange = meta.story({
+  parameters: { apiRoutes: { exOfficioReview: { data: { ...plan, items: [] } } } },
+});
+
+/** Its source term is gone, so someone decides whether it ends or stays. */
+export const OrphanedTerm = meta.story({
+  parameters: {
+    apiRoutes: {
+      exOfficioReview: {
+        data: {
+          ...plan,
+          items: [{ ...change, id: 'item-3', kind: 'resync', orphan: true, historical: true, holder_id: 'user-2', holder_name: 'Jonas Kazlauskas', duty_name: 'Parlamento narys', before: { start_date: '2024-07-01', end_date: null }, after: { start_date: '2024-07-01', end_date: '2025-06-30' }, remainders: [{ start_date: '2025-07-01', end_date: null }] }],
+        },
+      },
+    },
+  },
+});
+
+export const Failed = meta.story({ parameters: { apiRoutes: { exOfficioReview: 'failed' } } });

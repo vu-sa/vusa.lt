@@ -45,14 +45,35 @@
       </FormFieldWrapper>
 
       <FormFieldWrapper
+        v-if="isCreating"
+        id="user-duties"
+        :label="$t('Pareigybės')"
+        required
+        :hint="$t('Profilis be pareigybės niekam nematomas. Pareigybių sąrašą ir datas vėliau tvarkysi asmens puslapyje.')"
+        :error="form.errors.current_duties"
+      >
+        <MultiSelect
+          id="user-duties"
+          v-model="selectedDuties"
+          :options="dutyOptions"
+          label-field="label"
+          value-field="value"
+          :placeholder="$t('Pasirink pareigybes…')"
+        />
+      </FormFieldWrapper>
+    </div>
+
+    <FormPanel :title="$t('Kontaktai')" :description="$t('users.form.contacts_hint')" :icon="Contact">
+      <FormFieldWrapper
         id="user-email"
         :label="$t('El. paštas')"
         :required="isCreating"
         :error="form.errors.email"
       >
-        <Input
+        <InputWithIcon
           id="user-email"
           v-model="form.email"
+          :icon="Mail"
           :disabled="!canUpdateIdentity"
           placeholder="vardas.pavarde@stud.vu.lt"
         />
@@ -83,16 +104,14 @@
           </ul>
         </div>
       </FormFieldWrapper>
-    </div>
 
-    <div class="space-y-4">
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
         <FormFieldWrapper
           id="user-phone"
           :label="$t('forms.fields.phone')"
           :error="form.errors.phone"
         >
-          <Input id="user-phone" v-model="form.phone" placeholder="+370 612 34 567" />
+          <InputWithIcon id="user-phone" v-model="form.phone" :icon="Phone" type="tel" placeholder="+370 612 34 567" />
         </FormFieldWrapper>
 
         <FormFieldWrapper
@@ -100,14 +119,13 @@
           :label="$t('forms.fields.facebook_url')"
           :error="form.errors.facebook_url"
         >
-          <Input id="user-facebook" v-model="form.facebook_url" placeholder="https://www.facebook.com/..." />
+          <InputWithIcon id="user-facebook" v-model="form.facebook_url" :icon="ISimpleIconsFacebook" icon-class="text-[#1877F2]" type="url" placeholder="https://www.facebook.com/..." />
         </FormFieldWrapper>
       </div>
 
       <FormFieldWrapper
         id="user-picture"
         :label="$t('forms.fields.picture')"
-        :hint="$t('users.form.contacts_hint')"
       >
         <ImageUpload
           v-model:image="form.profile_photo_media"
@@ -117,32 +135,9 @@
           preview-aspect="4/3"
         />
       </FormFieldWrapper>
-    </div>
+    </FormPanel>
 
     <template #aside>
-      <FormPanel
-        v-if="isCreating"
-        :title="$t('Pareigybės ir atsakomybės')"
-        :icon="Briefcase"
-      >
-        <FormFieldWrapper
-          id="user-duties"
-          :label="$t('Pareigybės')"
-          required
-          :hint="$t('Profilis be pareigybės niekam nematomas. Pareigybių sąrašą ir datas vėliau tvarkysi asmens puslapyje.')"
-          :error="form.errors.current_duties"
-        >
-          <MultiSelect
-            id="user-duties"
-            v-model="selectedDuties"
-            :options="dutyOptions"
-            label-field="label"
-            value-field="value"
-            :placeholder="$t('Pasirink pareigybes…')"
-          />
-        </FormFieldWrapper>
-      </FormPanel>
-
       <FormPanel
         :title="$t('Kreipinys ir įvardžiai')"
         :icon="UserCheck"
@@ -160,23 +155,13 @@
           />
         </FormFieldWrapper>
 
-        <div class="flex items-start gap-2.5 pt-1">
-          <Checkbox
-            id="user-show-pronouns"
-            class="mt-0.5"
-            :model-value="Boolean(form.show_pronouns)"
-            :disabled="!hasPronouns"
-            @update:model-value="form.show_pronouns = $event === true"
-          />
-          <div class="space-y-0.5">
-            <Label for="user-show-pronouns" class="cursor-pointer text-sm font-normal">
-              {{ $t('forms.fields.show_pronouns') }}
-            </Label>
-            <p class="text-xs text-muted-foreground">
-              {{ $t('Matoma vusa.lt') }} · {{ $t('Įvardžiai rodomi prie asmens vardo ir pavardės.') }}
-            </p>
-          </div>
-        </div>
+        <FormCheckboxRow
+          v-model="form.show_pronouns"
+          class="-mx-4 -mb-4 border-t"
+          :disabled="!hasPronouns"
+          :label="$t('forms.fields.show_pronouns')"
+          :hint="`${$t('Matoma vusa.lt')} · ${$t('Įvardžiai rodomi prie asmens vardo ir pavardės.')}`"
+        />
       </FormPanel>
     </template>
   </FormPage>
@@ -186,20 +171,20 @@
 import { computed } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Briefcase, Lock, UserCheck } from '@lucide/vue';
+import { Contact, Lock, Mail, Phone, UserCheck } from '@lucide/vue';
 
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormPanel } from '@/Components/Patterns';
-import { Checkbox } from '@/Components/ui/checkbox';
-import { Input } from '@/Components/ui/input';
-import { Label } from '@/Components/ui/label';
+import { FormCheckboxRow, FormPanel } from '@/Components/Patterns';
+import { Input, InputWithIcon } from '@/Components/ui/input';
 import { MultiSelect } from '@/Components/ui/multi-select';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import type { ImageData } from '@/Types/media';
 import { useDuplicateUserCheck } from '@/Components/AdminForms/useDuplicateUserCheck';
 import { ModelEnum } from '@/Types/enums';
+
+import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 import DuplicateUserWarning, { type DuplicateUserMatch } from './DuplicateUserWarning.vue';

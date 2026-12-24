@@ -33,3 +33,10 @@ export const Create = meta.story({
 export const Edit = meta.story();
 
 export const InUse = meta.story({ args: { inUse: true } });
+
+export const NoCommittees = meta.story({ args: { committees: [] } });
+
+/** One programme can belong to several committees. */
+export const SeveralCommittees = meta.story({
+  args: { committees: [{ id: 'inst-3', name: 'Informatikos SPK' }, { id: 'inst-4', name: 'Programų sistemų SPK' }] },
+});

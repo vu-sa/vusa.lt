@@ -80,14 +80,12 @@
         <NativeSelect id="relationship-kind" v-model="form.kind" :options="kinds" />
       </FormFieldWrapper>
 
-      <div class="flex items-start gap-3">
-        <Switch id="relationship-mutual" v-model="form.mutual" class="mt-0.5" />
-        <div>
-          <Label for="relationship-mutual" class="cursor-pointer font-medium">{{ $t('Abipusis ryšys') }}</Label>
-          <p class="text-xs text-muted-foreground">
-            {{ $t('Abiejų pusių nariai matys vieni kitų posėdžius ir darbotvarkes.') }}
-          </p>
-        </div>
+      <div class="u-panel overflow-hidden">
+        <FormCheckboxRow
+          v-model="form.mutual"
+          :label="$t('Abipusis ryšys')"
+          :hint="$t('Abiejų pusių nariai matys vieni kitų posėdžius ir darbotvarkes.')"
+        />
       </div>
 
       <FormFieldWrapper
@@ -116,13 +114,11 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowLeft, ChevronDown } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import { SheetForm } from '@/Components/Patterns';
+import { FormCheckboxRow, SheetForm } from '@/Components/Patterns';
 import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
 import { Button } from '@/Components/ui/button';
-import { Label } from '@/Components/ui/label';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
-import { Switch } from '@/Components/ui/switch';
 import { InstitutionTypeLinkScope } from '@/Types/enums';
 import { InlineCollectionSelect } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';

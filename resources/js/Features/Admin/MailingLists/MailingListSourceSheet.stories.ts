@@ -1,7 +1,9 @@
+import { screen, userEvent } from 'storybook/test';
+
 import preview from '#storybook/preview';
 import { dutyTypes, institutionTypes, responsibilities, tenants } from '@/mocks/formFixtures';
 import { sheetForm } from '@/mocks/formStory';
-import { overlayStory } from '@/mocks/overlayStory';
+import { inDocsFrame, openOverlay, overlayStory } from '@/mocks/overlayStory';
 
 import MailingListSourceSheet from './MailingListSourceSheet.vue';
 
@@ -32,3 +34,18 @@ export default meta;
 export const Default = meta.story();
 
 export const Loading = meta.story({ args: { options: null } });
+
+export const LoadingFailed = meta.story({ args: { options: null, loadFailed: true } });
+
+const openWithType = (type: string) => async (context: { canvasElement: HTMLElement }) => {
+  await openOverlay(context);
+  if (!inDocsFrame()) {
+    await userEvent.selectOptions(await screen.findByTestId('source-type'), type);
+  }
+};
+
+/** Whoever holds the duty at the time gets the mail. */
+export const ByDuty = meta.story({ play: openWithType('duty') });
+
+/** Someone outside the platform, until a date. */
+export const ByEmail = meta.story({ play: openWithType('email') });

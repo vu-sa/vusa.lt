@@ -15,7 +15,7 @@
         value-field="id"
         :placeholder="$t('forms.placeholders.select_tenants')"
       />
-      <div v-if="visibleRows.length > 0" class="divide-y divide-border border border-border">
+      <div v-if="visibleRows.length > 0" class="divide-y divide-border rounded-md border border-border">
         <div v-for="row in visibleRows" :key="row.tenant_id" class="flex items-center justify-between p-3">
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-foreground">{{ shortnameOf(row) }}</span>
@@ -38,7 +38,7 @@
                 @update:model-value="(value) => row.quota = value === '' ? null : Number(value)"
               />
             </div>
-            <Button type="button" variant="ghost" size="sm" class="u-touch text-destructive" @click="removeRow(row.tenant_id)">
+            <Button type="button" variant="ghost" size="sm" class="u-touch text-destructive" :aria-label="`${$t('forms.fields.remove_assignable_tenant')}: ${shortnameOf(row)}`" @click="removeRow(row.tenant_id)">
               <Trash2 class="size-3.5" />
             </Button>
           </div>
