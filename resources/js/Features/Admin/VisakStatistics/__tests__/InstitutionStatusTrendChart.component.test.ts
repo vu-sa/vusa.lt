@@ -180,4 +180,13 @@ describe('InstitutionStatusTrendChart', () => {
     expect(new Set(bars.map(bar => bar.attributes('data-count')))).toEqual(new Set(['2']));
     expect(new Set(bars.map(bar => bar.attributes('width')))).toEqual(new Set(['4']));
   });
+
+  it('keeps the last bar apart when its group of days is cut short', () => {
+    const start = new Date('2026-01-01T12:00:00Z');
+    const data = Array.from({ length: 181 }, (_, day) => point(new Date(start.getTime() + day * 86_400_000).toISOString().slice(0, 10), { left_attention: 1 }));
+    wrapper = mount(InstitutionStatusTrendChart, { props: { data } });
+
+    const edges = wrapper.findAll('rect[data-direction="1"]').map(bar => Number(bar.attributes('x')));
+    expect(edges.every((x, index) => index === 0 || x - edges[index - 1]! > 4)).toBe(true);
+  });
 });

@@ -106,18 +106,13 @@ it('shows the padalinys overview and its statistics trend to a coordinator', fun
     waitForInertiaRender($page, '[data-slot=institution-trend-plot][aria-busy=false]');
     expectNoRawVisakKeys($page);
 
-    foreach ([30, 90, 180] as $range) {
-        $page->click("[data-testid=trend-range-{$range}]");
-        waitForInertiaRender($page, '[data-slot=institution-trend-plot][aria-busy=false]');
-        $page->resize(390, 900);
-        $page->script('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
-        expect($page->script("(() => {
-            const bars = [...document.querySelectorAll('[data-testid=trend-chart-svg] rect[data-direction]')].filter(bar => bar.dataset.direction === '1').map(bar => bar.getBoundingClientRect());
+    $page->resize(390, 900);
+    $page->assertScript(<<<'JS'
+        (() => {
+            const bars = [...document.querySelectorAll('[data-testid=trend-chart-svg] rect[data-direction="1"]')].map(bar => bar.getBoundingClientRect());
             return bars.length > 1 && bars.every((bar, index) => index === 0 || bars[index - 1].right < bar.left);
-        })()"))->toBeTrue();
-    }
-    $page->click('[data-testid=trend-range-90]');
-    waitForInertiaRender($page, '[data-slot=institution-trend-plot][aria-busy=false]');
+        })()
+        JS);
     $page->resize(1440, 1200);
     // A pending resize redraw replaces the inspector and dismisses its tooltip; retry both together.
     $page->assertScript(<<<'JS'
@@ -211,24 +206,27 @@ it('renders the ViSAK statistics charts consistently across viewports and themes
         })()
         JS);
 
-    // A chapter link lands its chapter just under the chapter band, which stays stuck under the chrome.
+    // Each tab shows its own charts under the filters, which stay stuck under the chrome with the tabs.
     $page->resize(1440, 900);
     $page->script("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))");
-    $page->click('[data-chapter-link=posedziai]');
+    $page->click('[data-tab=posedziai]');
+    waitForInertiaRender($page, '[data-testid=votes-panel]');
+    $page->assertQueryStringHas('view', 'posedziai');
+    // Short enough for the seeded page to scroll.
+    $page->resize(1440, 500);
     $page->assertScript(<<<'JS'
-        (() => {
+        (async () => {
             const area = document.querySelector('[data-slot=admin-scroll-area]');
+            area.scrollTop = area.scrollHeight;
+            await new Promise(resolve => setTimeout(resolve, 300));
             const chrome = area.getBoundingClientRect().top + parseFloat(getComputedStyle(area).getPropertyValue('--shell-chrome-height'));
-            const band = document.querySelector('[data-slot=overview-chapter-nav]').getBoundingClientRect();
-            const chapter = document.getElementById('posedziai').getBoundingClientRect();
-            return Math.abs(band.top - chrome) <= 1 && chapter.top >= band.bottom && chapter.top - band.bottom < 48
-                && document.querySelector('[data-chapter-link=posedziai]').getAttribute('aria-current') === 'location'
-                && Boolean(document.querySelector('[data-testid=statistics-filters-reopen]'));
+            return Math.abs(document.querySelector('[data-slot=page-tabs] [role=tablist]').parentElement.getBoundingClientRect().top - chrome) <= 1;
         })()
         JS);
 
-    // „Kadencijos eiga“: the picture stays under the chrome while its steps change, on a phone and a desktop.
-    $page->click('[data-testid=statistics-view-term]');
+    // „Kadencijos eiga“: the picture stays under the tabs while its steps change, on a phone and a desktop.
+    $page->resize(1440, 900);
+    $page->click('[data-tab=eiga]');
     waitForInertiaRender($page, '[data-testid=term-story] nav button');
     expectNoRawVisakKeys($page);
     foreach ([390, 1440] as $width) {
@@ -246,7 +244,7 @@ it('renders the ViSAK statistics charts consistently across viewports and themes
                     step.scrollIntoView({ block: 'start' });
                     await settle();
                     if (Math.abs(picture.getBoundingClientRect().top - chrome) > 2) return false;
-                    seen.add(story.querySelector('nav [aria-current=step]').getAttribute('aria-label'));
+                    seen.add(story.querySelector('nav [aria-current=step]').textContent.trim());
                 }
                 return seen.size === story.querySelectorAll('[data-step]').length && area.scrollWidth <= area.clientWidth;
             })()

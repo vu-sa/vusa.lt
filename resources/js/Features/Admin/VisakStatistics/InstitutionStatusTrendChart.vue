@@ -97,7 +97,7 @@ import { formatDateWith } from '@/Utils/dateTime';
 import ChartLegend from '@/Components/Statistics/ChartLegend.vue';
 import { chartTones } from '@/Components/Statistics/chartTones';
 
-import { groupStatusFlows, type StatusFlowBucket } from './statusFlow';
+import { groupStatusFlows, statusFlowInterval, type StatusFlowBucket } from './statusFlow';
 import type { InstitutionStatusHistoryPoint, ChartLegendItem, ChartTone } from './types';
 
 type StatusKey = 'current' | 'recent_check_in' | 'approaching' | 'overdue' | 'no_activity';
@@ -271,7 +271,8 @@ function render(): void {
     .attr('class', 'stroke-card')
     .attr('d', series => topLineGenerator(series as unknown as StackedPoint[]) ?? '');
 
-  const flowPoints = groupStatusFlows(props.data, firstPoint.date, lastPoint.date, timeDay.count(parseDate(firstPoint.date), parseDate(lastPoint.date)) + 1, width - margin.left - margin.right);
+  const days = timeDay.count(parseDate(firstPoint.date), parseDate(lastPoint.date)) + 1;
+  const flowPoints = groupStatusFlows(props.data, firstPoint.date, lastPoint.date, days, width - margin.left - margin.right);
   if (hasFlow.value) {
     const midline = height - margin.bottom - stripHeight / 2;
     const flowMax = Math.max(1, d3max(flowPoints, d => Math.max(d.left_attention ?? 0, d.entered_attention ?? 0)) ?? 1);
@@ -289,8 +290,10 @@ function render(): void {
       .attr('data-from', d => d.from)
       .attr('data-until', d => d.until)
       .attr('x', (d) => {
-        const center = (xScale(parseDate(d.from)) + xScale(parseDate(d.until))) / 2;
-        return Math.max(margin.left, Math.min(width - margin.right - barWidth, center - barWidth / 2));
+        // By the whole group's middle: the last group is often cut short, and its own middle would touch the bar before it.
+        const from = parseDate(d.from);
+        const interval = statusFlowInterval(days, width - margin.left - margin.right);
+        return (xScale(from) + xScale(timeDay.offset(from, interval - 1))) / 2 - barWidth / 2;
       })
       .attr('width', barWidth)
       .attr('height', d => (value(d) / flowMax) * half)

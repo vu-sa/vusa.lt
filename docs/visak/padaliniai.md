@@ -116,26 +116,18 @@ nebuvo, o **Paklausti atstovų** atveria užklausos langą su pasirinktais padal
 
 ### Statistikos puslapis {#statistika}
 
-<ChangelogNote date="2026-12-07" title="Statistikos skyriai ir filtrai slenkant">
+**ViSAK → Stebėsena → Statistika** turi keturias korteles: **Apžvalga**, **Posėdžiai**, **Atstovai** ir
+**Kadencijos eiga**. Kortelė įrašoma į puslapio adresą, todėl nuoroda atveria būtent ją.
 
-**ViSAK → Stebėsena → Statistika** suskirstyta į skyrius: **Aprėptis**, **Posėdžiai**, **Žmonės** ir
-**Būklės pokyčiai**. Skyrių juosta lieka ekrano viršuje slenkant, rodo, kuriame skyriuje esi, ir
-leidžia peršokti į kitą; telefone skyrius renkamas iš sąrašo. Nuoroda su skyriaus pavadinimu
-(pvz., `#posedziai`) atveria puslapį tame skyriuje.
+Filtrai yra virš kortelių ir galioja visoms: kadencija su semestru, padaliniai ir institucijų tipai.
+Slenkant jie lieka ekrano viršuje, telefone juos atveria vienas mygtukas. Padalinius ir tipus gali
+sužymėti ramiai: rezultatai pasikeičia vieną kartą, kai sąrašą uždarai.
 
-Nuslinkus žemiau filtrų juostoje matyti, kokia kadencija, semestras, padaliniai ir tipai rodomi.
-**Keisti filtrus** vėl atveria filtrus (telefone – apatiniame lange); pakeitus filtrą puslapis lieka
-toje pačioje vietoje. Kai filtras nesiaurina, pažymėti visi padaliniai ir tipai: nuėmus varnelę
-rezultatai susiaurinami, o **Žymėti visus** grąžina visus.
+- **Tik šis** palieka vieną padalinį ar tipą.
+- **Išvalyti** nuima visas varneles, tada pažymėk, ko reikia.
+- Nieko nepažymėjus rodoma viskas.
 
-</ChangelogNote>
-
-<ChangelogNote date="2026-12-07" title="Statistikos skyrių įkėlimas">
-
-Suvestinė įkeliama atvėrus puslapį. **Aprėpties**, **Posėdžių** ir **Būklės pokyčių**
-grafikai įkeliami priartėjus prie skyriaus. Jei skyriaus duomenų nepavyksta įkelti, spausk **Bandyti dar kartą**.
-
-</ChangelogNote>
+Jei duomenų nepavyksta įkelti, spausk **Bandyti dar kartą**.
 
 <ChangelogNote date="2026-12-24" title="Nauja statistika vienam ir keliems padaliniams">
 
@@ -146,12 +138,17 @@ tuos pačius skaičius lentele arba atsisiųsti paveikslą (PNG) ar duomenis (CS
 
 Rodinys priklauso nuo to, kiek padalinių pasirinkta:
 
-| Skiltis | Keli padaliniai | Vienas padalinys |
+| Kortelė | Keli padaliniai | Vienas padalinys |
 |---|---|---|
-| Pradžia | Bendri skaičiai | Keturi rodikliai šalia visų padalinių vidurkio ir praėjusios kadencijos |
-| Aprėptis | **Institucijos pagal padalinį** | Institucijos pagal tipą |
-| Posėdžiai | Kada ir kaip posėdžiaujama, kuriuose padaliniuose balsavimai sutampa su studentų pozicija | Tas pats pagal institucijas |
-| Žmonės | Pareigybės pagal padalinį | Atstovai ir neužimtos pareigybės kiekvienoje institucijoje |
+| Apžvalga | Keturi skaičiai ir jų pokytis, **Institucijos pagal padalinį**, institucijų būklė | Keturi rodikliai šalia visų padalinių vidurkio ir praėjusios kadencijos, institucijos pagal tipą, institucijų būklė |
+| Posėdžiai | Kuriuose padaliniuose balsavimai sutampa su studentų pozicija, ar posėdžiaujama reguliariai | Tas pats pagal institucijas |
+| Atstovai | Pareigybės pagal padalinį | Atstovai ir neužimtos pareigybės kiekvienoje institucijoje |
+
+**Apžvalgos skaičiai** lyginami su praėjusia kadencija iki tos pačios dienos: posėdžių skaičius – procentais,
+kiti rodikliai – procentiniais punktais (p.). Jei ankstesnės kadencijos duomenų nėra, pokytis nerodomas.
+
+Grafike **Ar posėdžiaujama reguliariai?** taško spalva rodo posėdžio formą, o eilutės gale parašyta
+ilgiausia pertrauka tarp posėdžių, įskaitant laiką po paskutinio.
 
 Balsavimų grafike padalinį galima paspausti: filtras susiaurinamas iki jo.
 
@@ -172,13 +169,22 @@ Tie patys duomenys pasakojami po žingsnį slenkant puslapį.
 
 </ChangelogNote>
 
-Puslapio viršuje pasirink **Kadencijos eiga**. Slenkant paeiliui rodoma, kas atstovauja studentams, apie
-kurias institucijas turima žinių, kada vyko posėdžiai, kiek jų užpildyta iki galo ir kaip baigėsi
-balsavimai. Paspaudus padalinio ar institucijos pavadinimą, jis lieka paryškintas ir prie daugumos
-žingsnių parašoma, kaip sekėsi būtent jam. Galioja tie patys filtrai.
+Atverk kortelę **Kadencijos eiga** ir slink žemyn arba spausk **Toliau**. Taškas visada reiškia vieną posėdį,
+eilutė – padalinį arba instituciją:
 
-Jei daug posėdžių neužpildyta, pabaigoje parašoma, kad palyginti dar anksti. Mygtukas **Rodyti
-neužpildytus** atveria jų sąrašą. Kai institucijų daug, rodomos aktyviausios, o kitų nurodomas skaičius.
+1. **Pradžia** – posėdžiai atsiranda vienas po kito.
+2. **Visa kadencija** – kiek jų iš viso ir kiek tai daugiau ar mažiau nei praėjusioje kadencijoje iki tos pačios dienos.
+3. **Ko negirdėjome** – institucijos, apie kurias šiuo laikotarpiu nėra jokių žinių.
+4. **Kuo baigėsi** – taško spalva rodo, ar sprendimai sutapo su studentų pozicija. Tuščiaviduriams dar trūksta
+   darbotvarkės arba rezultatų. Paspaudus tašką, šalia atsiveria to posėdžio darbotvarkė.
+5. **Palyginimas** – kuo skiriasi padaliniai, o pasirinkus vieną – kaip jis atrodo šalia kitų.
+6. **Ką daryti** – nuorodos į tai, ką verta užpildyti pirmiausia.
+
+Sąraše **Sekti** (arba paspaudus pavadinimą) pasirinktas padalinys ar institucija lieka paryškinta, o prie
+daugumos žingsnių parašoma, kaip sekėsi būtent jai. Pakeitus filtrą liekama tame pačiame žingsnyje.
+
+Jei daug posėdžių neužpildyta, prie palyginimo parašoma, kad palyginti dar anksti. Kai institucijų daug,
+rodomos aktyviausios, o likusias atveria mygtukas **Rodyti dar**.
 
 Balsų suvestinė ir „Excel“ eksportas neapima privačių darbotvarkės klausimų.
 Jei posėdžio darbotvarkėje yra privatus klausimas, posėdis įtraukiamas į bendrą skaičių,
@@ -186,8 +192,9 @@ o jo užpildymo būsena nerodoma.
 
 ### Būklės pokyčiai {#busenos-pokyciai}
 
-Skiltyje **ViSAK → Stebėsena → Statistika** grafikas rodo, kiek institucijų kiekvieną dieną buvo kiekvienos būsenos per pastarąsias **30, 90
-arba 180 dienų** (numatytoji – 90).
+Kortelėje **Apžvalga** grafikas **Institucijų būklė** rodo, kiek institucijų kiekvieną pasirinkto laikotarpio dieną buvo kiekvienos
+būsenos. Vaizdas **Tada ir dabar** palygina pirmą ir paskutinę laikotarpio dieną. Dienos iki 2026-04-25 atkurtos iš posėdžių įrašų.
+Kai laikotarpis ilgesnis nei 180 dienų ir pasirinkti tipai, rodoma viena diena per savaitę.
 
 **Posėdis skaičiuojamas tik nuo jo įvedimo.** Vėliau užregistruotas posėdis nepadengia ankstesnių dienų. Perkėlimai, ištrinti pranešimai apie veiklą ir ankstesni institucijų nustatymai ne visada atkuriami, todėl atkurtos dienos turi paaiškinimą grafiko užuominoje.
 

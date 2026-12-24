@@ -54,3 +54,18 @@ export const Default = meta.story({
     `,
   }),
 });
+
+/** Ticks are collected and applied once, on closing; „Tik šis“ picks a single row. Used by the ViSAK statistics filters. */
+export const Draft = meta.story({
+  args: { selected: units.map(unit => unit.value) },
+  render: args => ({
+    components: { FacetPopover },
+    setup: () => ({ args, applied: ref([...args.selected]) }),
+    template: `
+      <div class="flex max-w-xl flex-col gap-4 p-6">
+        <div><FacetPopover :label="args.label" :options="args.options" :selected="applied" voice="sentence" clearable draft @apply="applied = $event" /></div>
+        <p class="text-sm text-muted-foreground">{{ applied.length }} / {{ args.options.length }}</p>
+      </div>
+    `,
+  }),
+});
