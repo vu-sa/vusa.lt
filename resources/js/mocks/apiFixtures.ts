@@ -29,6 +29,13 @@ export const contentAnalytics: ContentAnalyticsData = {
 /** The statistics card of a saved news item, page or event. */
 export const analyticsRoutes: ApiRoutes = { 'analytics.content': { data: contentAnalytics } };
 
+/** News and page drafts: none waiting to be recovered, and every autosave is accepted. */
+export const editorDraftRoutes: ApiRoutes = {
+  'contentEditor.drafts': ({ snapshot, revision = 0 }: { snapshot?: Record<string, unknown>; revision?: number }) => ({
+    data: snapshot ? { snapshot, revision: revision + 1, updated_at: new Date().toISOString() } : null,
+  }),
+};
+
 /** A working admin search over `documents`: it matches the typed text against each title and institution. */
 export function searchRoutes(collection: string, documents: Array<Record<string, unknown>>): ApiRoutes {
   const config: AdminSearchConfig = {

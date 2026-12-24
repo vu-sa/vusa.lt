@@ -9,7 +9,7 @@ import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { clearAdminSearchSession } from '@/Search/admin/searchSession';
 
 import { defaultHistory } from './activityFixtures';
-import { analyticsRoutes } from './apiFixtures';
+import { analyticsRoutes, editorDraftRoutes } from './apiFixtures';
 import { defaultPageProps } from './defaultPageProps';
 import { type ApiRoutes, stubApi } from './emptyApi';
 import { usePage } from './inertia.storybook';
@@ -45,7 +45,7 @@ export const formStage = ({ pageProps = {}, apiData, apiRoutes }: FormStageOptio
   const FormStage = defineComponent({
     setup(_, { slots }) {
       usePage.mockImplementation(() => ({ url: parameters.pageUrl ?? '/mano', props: { ...defaultPageProps(), ...pageProps } }));
-      const fetchSpy = stubApi(apiData, mergeRoutes(parameters.apiRoutes, apiRoutes, analyticsRoutes, defaultHistory));
+      const fetchSpy = stubApi(apiData, mergeRoutes(parameters.apiRoutes, apiRoutes, analyticsRoutes, editorDraftRoutes, defaultHistory));
       // The search setup outlives a story, so one without search would leave the next without access.
       clearAdminSearchSession();
       createUIPreferencesProvider();
