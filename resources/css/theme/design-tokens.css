@@ -85,6 +85,22 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-plot-good: var(--plot-good);
+  --color-plot-good-ink: var(--plot-good-ink);
+  --color-plot-mid: var(--plot-mid);
+  --color-plot-mid-ink: var(--plot-mid-ink);
+  --color-plot-bad: var(--plot-bad);
+  --color-plot-bad-ink: var(--plot-bad-ink);
+  --color-plot-a: var(--plot-a);
+  --color-plot-a-ink: var(--plot-a-ink);
+  --color-plot-b: var(--plot-b);
+  --color-plot-b-ink: var(--plot-b-ink);
+  --color-plot-c: var(--plot-c);
+  --color-plot-c-ink: var(--plot-c-ink);
+  --color-plot-d: var(--plot-d);
+  --color-plot-d-ink: var(--plot-d-ink);
+  --color-plot-e: var(--plot-e);
+  --color-plot-e-ink: var(--plot-e-ink);
 
   /* Border radius lives in the plain `@theme` block in base-tokens.css, NOT here: `@theme inline`
      inlines the value into every utility, so a scoped override of `--radius-*` would do nothing. */

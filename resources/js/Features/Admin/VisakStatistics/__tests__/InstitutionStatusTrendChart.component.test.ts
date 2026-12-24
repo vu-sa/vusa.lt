@@ -152,13 +152,13 @@ describe('InstitutionStatusTrendChart', () => {
     expect(wrapper.get('rect[data-direction="-1"]').attributes('data-count')).toBe('3');
     expect(wrapper.find('[data-slot="trend-reconstruction-legend"]').exists()).toBe(true);
     expect(wrapper.find('mask').exists()).toBe(false);
-    expect(wrapper.findAll('path[class^=fill-]').map(path => path.attributes('class'))).toEqual([
-      'success',
-      'info',
-      'attention',
-      'danger',
-      'neutral',
-    ].map(color => `fill-[color-mix(in_oklab,var(--status-${color})_28%,var(--status-${color}-surface))]`));
+    expect(wrapper.findAll('path[class^=fill-]').map(path => path.attributes('class')?.split(' ')[0])).toEqual([
+      'fill-plot-good',
+      'fill-plot-b',
+      'fill-plot-mid',
+      'fill-plot-bad',
+      'fill-secondary',
+    ]);
     expect(wrapper.find('[data-testid="trend-count-axis"]').exists()).toBe(true);
     const inspector = wrapper.get('[data-testid="trend-inspector"]');
     await inspector.trigger('focus');

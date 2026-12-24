@@ -15,9 +15,9 @@
       {{ $t('visak.statistics.vacancy.unstaffed') }}
     </li>
     <li class="inline-flex items-center gap-1.5">
-      <span class="relative size-3 border border-muted-foreground" aria-hidden="true">
-        <span class="absolute -top-px -right-px size-1.5 bg-status-danger" />
-      </span>
+      <svg class="size-3.5" viewBox="0 0 14 14" aria-hidden="true">
+        <path d="M3 1H8L13 6V11a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Z" class="fill-muted-foreground" />
+      </svg>
       {{ $t('visak.statistics.vacancy.some_vacant') }}
     </li>
     <li class="inline-flex items-center gap-1.5">

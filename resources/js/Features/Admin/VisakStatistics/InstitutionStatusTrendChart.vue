@@ -22,7 +22,16 @@
       </div>
     </div>
 
-    <ChartLegend :items="legendItems" />
+    <ChartLegend :items="legendItems">
+      <li v-if="hasFlow" class="inline-flex items-center gap-1.5" data-slot="trend-flow-key">
+        <ArrowUp class="size-3 text-foreground" aria-hidden="true" />
+        {{ $t('visak.institution_summary.trend_flow_left') }}
+      </li>
+      <li v-if="hasFlow" class="inline-flex items-center gap-1.5">
+        <ArrowDown class="size-3" aria-hidden="true" />
+        {{ $t('visak.institution_summary.trend_flow_entered') }}
+      </li>
+    </ChartLegend>
 
     <div v-if="loading && data.length === 0" class="flex h-64 flex-col justify-between border-y border-border py-4" data-slot="institution-trend-skeleton" aria-hidden="true">
       <div class="flex flex-1 items-end border-b border-border pb-3">
@@ -99,6 +108,7 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowDown, ArrowUp } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import {
   area,
@@ -117,12 +127,13 @@ import {
   stack,
   timeFormat,
 } from 'd3';
-import { trans as $t } from 'laravel-vue-i18n';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 
 import OverviewChart from '@/Components/Overview/OverviewChart.vue';
 import { controlVariants } from '@/Components/ui/control';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { useDocsHref } from '@/Composables/useDocsHref';
+import { formatDateWith } from '@/Utils/dateTime';
 import ChartLegend from '@/Components/Statistics/ChartLegend.vue';
 import { chartTones } from '@/Components/Statistics/chartTones';
 
@@ -158,47 +169,31 @@ const rangeOptions = [30, 90, 180] as const;
 const skeletonAreaClipPath = 'polygon(0 55%, 12% 48%, 24% 58%, 36% 35%, 48% 42%, 60% 28%, 72% 40%, 84% 20%, 100% 32%, 100% 100%, 0 100%)';
 
 // Bottom-to-top: healthy baseline first, escalating severity stacked above it.
-// Soft surface-mixed tints + crisp border strokes match UnitSquare and SegmentedBarChart.
-const seriesConfig: Array<{ key: StatusKey; labelKey: string; tone: ChartTone; fillClass: string; strokeClass: string; swatchClass: string }> = [
+const seriesConfig: Array<{ key: StatusKey; labelKey: string; tone: ChartTone }> = [
   {
     key: 'current',
     labelKey: 'visak.institution_summary.current',
     tone: 'success',
-    fillClass: 'fill-[color-mix(in_oklab,var(--status-success)_28%,var(--status-success-surface))]',
-    strokeClass: 'stroke-status-success-border',
-    swatchClass: chartTones.success.swatch,
   },
   {
     key: 'recent_check_in',
     labelKey: 'activity_requests.recent_check_in',
     tone: 'info',
-    fillClass: 'fill-[color-mix(in_oklab,var(--status-info)_28%,var(--status-info-surface))]',
-    strokeClass: 'stroke-status-info-border',
-    swatchClass: chartTones.info.swatch,
   },
   {
     key: 'approaching',
     labelKey: 'visak.institution_summary.approaching',
     tone: 'attention',
-    fillClass: 'fill-[color-mix(in_oklab,var(--status-attention)_28%,var(--status-attention-surface))]',
-    strokeClass: 'stroke-status-attention-border',
-    swatchClass: chartTones.attention.swatch,
   },
   {
     key: 'overdue',
     labelKey: 'visak.institution_summary.overdue',
     tone: 'danger',
-    fillClass: 'fill-[color-mix(in_oklab,var(--status-danger)_28%,var(--status-danger-surface))]',
-    strokeClass: 'stroke-status-danger-border',
-    swatchClass: chartTones.danger.swatch,
   },
   {
     key: 'no_activity',
     labelKey: 'visak.institution_summary.no_activity',
     tone: 'neutral',
-    fillClass: 'fill-[color-mix(in_oklab,var(--status-neutral)_28%,var(--status-neutral-surface))]',
-    strokeClass: 'stroke-status-neutral-border',
-    swatchClass: chartTones.neutral.swatch,
   },
 ];
 
@@ -329,7 +324,7 @@ function render(): void {
     .selectAll('path')
     .data(stackedSeries)
     .join('path')
-    .attr('class', (_, index) => seriesConfig[index]?.fillClass ?? '')
+    .attr('class', (_, index) => `${chartTones[seriesConfig[index]!.tone].svgTile} stroke-none`)
     .attr('d', series => areaGenerator(series as unknown as StackedPoint[]) ?? '');
 
   svg
@@ -338,8 +333,8 @@ function render(): void {
     .data(stackedSeries)
     .join('path')
     .attr('fill', 'none')
-    .attr('stroke-width', 1)
-    .attr('class', (_, index) => seriesConfig[index]?.strokeClass ?? '')
+    .attr('stroke-width', 2)
+    .attr('class', 'stroke-card')
     .attr('d', series => topLineGenerator(series as unknown as StackedPoint[]) ?? '');
 
   const flowPoints = groupStatusFlows(props.data, firstPoint.date, lastPoint.date, props.days, width - margin.left - margin.right);
@@ -367,8 +362,8 @@ function render(): void {
       .attr('height', d => (value(d) / flowMax) * half)
       .attr('y', d => (direction === 1 ? midline - (value(d) / flowMax) * half : midline));
 
-    bar('fill-status-success', d => d.left_attention ?? 0, 1);
-    bar('fill-status-danger', d => d.entered_attention ?? 0, -1);
+    bar('fill-foreground/75', d => d.left_attention ?? 0, 1);
+    bar('fill-foreground/35', d => d.entered_attention ?? 0, -1);
 
     svg
       .append('line')
@@ -410,7 +405,7 @@ function render(): void {
   const xAxis: Selection<SVGGElement, unknown, null, undefined> = svg
     .append('g')
     .attr('transform', `translate(0,${height - margin.bottom})`)
-    .call(axisBottom(xScale).ticks(Math.min(6, points.length)).tickFormat(timeFormat('%b %d') as (domainValue: Date | number | { valueOf(): number }) => string));
+    .call(axisBottom(xScale).ticks(Math.min(6, points.length)).tickFormat(tick => formatDateWith(tick as Date, { month: 'short', day: 'numeric' }, { locale: getActiveLanguage() === 'lt' ? 'lt-LT' : 'en-GB' })));
 
   xAxis.select('.domain').attr('class', 'stroke-border');
   xAxis.selectAll('.tick line').attr('class', 'stroke-border');
@@ -439,7 +434,7 @@ function render(): void {
     const px = xScale(parseDate(point.date));
     crosshair.attr('x1', px).attr('x2', px).style('display', null);
     tooltip.date = formatTooltipDate(point.date);
-    tooltip.entries = seriesConfig.map(series => ({ key: series.key, labelKey: series.labelKey, swatchClass: series.swatchClass, value: point[series.key] }));
+    tooltip.entries = seriesConfig.map(series => ({ key: series.key, labelKey: series.labelKey, swatchClass: chartTones[series.tone].swatch, value: point[series.key] }));
     tooltip.total = point.all;
     const flow = flowPoints.find(bucket => bucket.from <= point.date && bucket.until >= point.date);
     tooltip.flow = flow ? flowEntries(flow) : [];

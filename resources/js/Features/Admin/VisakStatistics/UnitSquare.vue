@@ -26,7 +26,7 @@
       :height="size"
       :rx="radius"
       stroke-width="1"
-      :class="[presentation.squareClass, 'opacity-70']"
+      :class="[tone.svgTile, 'opacity-45']"
       data-stacked
     />
     <rect
@@ -35,13 +35,14 @@
       :rx="radius"
       :stroke-width="active ? 1.75 : (unstaffed ? 1.5 : 1)"
       :stroke-dasharray="unstaffed ? dashPattern : undefined"
-      :class="active || unstaffed ? presentation.unstaffedClass : presentation.squareClass"
+      :class="tone.svgTile"
+      :style="{ fill: unstaffed ? 'var(--card)' : undefined, stroke: active ? 'var(--foreground)' : undefined }"
       :data-unstaffed="unstaffed || undefined"
     />
     <path
       v-if="!unstaffed && (square.unrepresented > 0 || square.vacantSeats)"
-      :d="`M ${size - cornerSize} 0 H ${size - radius} Q ${size} 0 ${size} ${radius} V ${cornerSize} Z`"
-      class="fill-status-danger"
+      :d="`M ${size - cornerSize} -1 H ${size + 1} V ${cornerSize} Z`"
+      class="fill-card"
       data-vacancy-mark
     />
     <text
@@ -50,7 +51,7 @@
       :y="size / 2"
       dominant-baseline="central"
       text-anchor="middle"
-      :class="[size >= 30 ? 'text-[12px]' : 'text-[11px]', 'font-semibold tabular-nums', presentation.inkClass]"
+      :class="[size >= 30 ? 'text-[12px]' : 'text-[11px]', 'font-semibold tabular-nums', unstaffed ? 'fill-foreground' : tone.svgInk]"
     >
       {{ figure }}
     </text>
@@ -59,6 +60,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+
+import { chartTones } from '@/Components/Statistics/chartTones';
 
 import { squareFigure, squarePresentation, type UnitSquareModel } from './statisticsLayout';
 import type { GridColorMode } from './types';
@@ -86,7 +89,7 @@ const emit = defineEmits<{
 const unstaffed = computed(() => props.square.unrepresented === props.square.bodies);
 const figure = computed(() => squareFigure(props.square));
 const showFigure = computed(() => props.size >= 20);
-const presentation = computed(() => squarePresentation(props.square, props.colorMode));
+const tone = computed(() => chartTones[squarePresentation(props.square, props.colorMode).role]);
 const radius = computed(() => (props.size >= 20 ? 3 : 2));
 const stackOffset = computed(() => (props.size >= 30 ? 3 : 2.5));
 const cornerSize = computed(() => (props.size >= 30 ? 8 : (props.size >= 20 ? 7 : 4.5)));

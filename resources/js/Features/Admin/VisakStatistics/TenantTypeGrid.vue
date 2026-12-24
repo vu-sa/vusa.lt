@@ -1,6 +1,6 @@
 <template>
   <!-- Drawn at native pixels and scrolled only when narrower than its columns: scaled down, figures stop being readable. -->
-  <div class="overflow-x-auto" data-slot="tenant-type-grid" :data-view-mode="viewMode" :data-color-mode="colorMode">
+  <div ref="container" class="overflow-x-auto" data-slot="tenant-type-grid" :data-view-mode="viewMode" :data-color-mode="colorMode">
     <svg
       ref="svgRef"
       :width="layout.width"
@@ -141,8 +141,7 @@
               :width="METER_WIDTH"
               :height="METER_HEIGHT"
               rx="1.5"
-              class="fill-secondary stroke-border"
-              stroke-width="0.5"
+              class="fill-secondary"
             />
             <rect
               v-if="metric.ratio > 0"
@@ -151,7 +150,7 @@
               :width="Math.max(3, Math.round(metric.ratio * METER_WIDTH))"
               :height="METER_HEIGHT"
               rx="1.5"
-              :class="meterFillClass(metric.ratio)"
+              class="fill-foreground/70"
             />
           </g>
         </g>
@@ -195,8 +194,7 @@
               :width="METER_WIDTH"
               :height="METER_HEIGHT"
               rx="1.5"
-              class="fill-secondary stroke-border"
-              stroke-width="0.5"
+              class="fill-secondary"
             />
             <rect
               v-if="metric.ratio > 0"
@@ -205,7 +203,7 @@
               :width="Math.max(3, Math.round(metric.ratio * METER_WIDTH))"
               :height="METER_HEIGHT"
               rx="1.5"
-              :class="meterFillClass(metric.ratio)"
+              class="fill-foreground/70"
             />
           </g>
         </g>
@@ -242,6 +240,7 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, reactive, ref } from 'vue';
+import { useElementSize } from '@vueuse/core';
 
 import StatisticsTooltip from '@/Components/Statistics/StatisticsTooltip.vue';
 
@@ -327,6 +326,7 @@ const SQUARE = 24;
 const SUB_SQUARE = 11;
 const SUB_GAP = 2;
 const MULTI_GAP = 14;
+const MAX_SLACK = 56;
 const METER_WIDTH = 64;
 const METER_HEIGHT = 3.5;
 const FIGURE_WIDTHS = [72, 92, 102] as const;
@@ -336,7 +336,10 @@ const firstMultiIndex = computed(() => {
   return index > 0 ? index : -1;
 });
 
-const columnLayouts = computed<ColumnLayout[]>(() => {
+const container = ref<HTMLElement | null>(null);
+const { width: containerWidth } = useElementSize(container);
+
+function placeColumns(slack: number): ColumnLayout[] {
   let cursor = LABEL;
   return props.columns.map((column, index) => {
     if (firstMultiIndex.value > 0 && index === firstMultiIndex.value) {
@@ -347,13 +350,28 @@ const columnLayouts = computed<ColumnLayout[]>(() => {
     const hasShortName = Boolean(column.shortName);
     const labelWidth = hasShortName ? Math.ceil(columnHeading(column).length * 7.2) + 10 : CELL;
     const expandedWidth = isExpandedMulti ? Math.ceil(maxBodies / 2) * (SUB_SQUARE + SUB_GAP) - SUB_GAP + 8 : CELL;
-    const width = Math.max(CELL, labelWidth, expandedWidth);
+    const width = Math.max(CELL, labelWidth, expandedWidth) + slack;
     const placed: ColumnLayout = { column, x: cursor, width, maxBodies, isExpandedMulti, hasShortName };
     cursor += width;
 
     return placed;
   });
+}
+
+const endOf = (columns: ColumnLayout[]) => {
+  const last = columns[columns.length - 1];
+  return last ? last.x + last.width + 10 : LABEL + 10;
+};
+
+/** Spare panel width is shared by every column, up to a point where a row stays easy to follow. */
+const slack = computed(() => {
+  const natural = endOf(placeColumns(0)) + FIGURE_WIDTHS.reduce((sum, width) => sum + width, 0);
+  const share = Math.floor((containerWidth.value - natural) / (props.columns.length + FIGURE_WIDTHS.length));
+
+  return Math.max(0, Math.min(MAX_SLACK, share));
 });
+
+const columnLayouts = computed(() => placeColumns(slack.value));
 
 const multiSeparatorX = computed(() => {
   if (firstMultiIndex.value <= 0) {
@@ -363,12 +381,9 @@ const multiSeparatorX = computed(() => {
   return target ? target.x - MULTI_GAP / 2 : null;
 });
 
-const columnsEndX = computed(() => {
-  const last = columnLayouts.value[columnLayouts.value.length - 1];
-  return last ? last.x + last.width + 10 : LABEL + 10;
-});
+const columnsEndX = computed(() => endOf(columnLayouts.value));
 
-const figureWidth = (index: number) => FIGURE_WIDTHS[index] ?? 96;
+const figureWidth = (index: number) => (FIGURE_WIDTHS[index] ?? 96) + slack.value;
 const figureX = (index: number) => {
   let x = columnsEndX.value;
   for (let i = 0; i < index; i++) {
@@ -410,17 +425,6 @@ function sortSubInstitutions(institutions: StatisticsInstitution[]): StatisticsI
       : periodStateOrder.indexOf(b.state);
     return Number(isUnstaffed(a)) - Number(isUnstaffed(b)) || aRank - bRank || b.meetings_count - a.meetings_count;
   });
-}
-
-function meterFillClass(ratio: number): string {
-  if (ratio >= 0.8) {
-    return 'fill-status-success';
-  }
-  if (ratio >= 0.5) {
-    return 'fill-status-attention';
-  }
-
-  return 'fill-status-danger';
 }
 
 const ratioOf = (part: number, whole: number) => (whole > 0 ? Math.min(1, Math.max(0, part / whole)) : 0);

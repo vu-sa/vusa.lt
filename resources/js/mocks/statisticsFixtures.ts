@@ -211,11 +211,23 @@ function buildUnit(unit: typeof unitSeeds[number], quality: number): FixtureInst
   ];
 }
 
+/** The central unit: it sits on VU-wide bodies rather than on study programme committees. */
+export const centralUnitId = 1;
+const centralBodies = ['Senatas', 'VU taryba', 'Rektoratas', 'Studijų kolegija', 'Akademinės etikos komisija', 'Stipendijų taryba', 'Bendrabučių taryba'];
+const buildCentral = (seed: number, quality: number) => centralBodies.map((name, index) => ({
+  ...buildInstitution({ id: seed, shortname: 'VU SA', programmes: 0, quality, previous: quality }, index % 2 === 0 ? 2 : 3, index, quality),
+  id: `institution-${seed}-${index}`,
+  name,
+  tenantId: centralUnitId,
+}));
+
 const institutionsByUnit = new Map(unitSeeds.map(unit => [unit.id, buildUnit(unit, unit.quality)]));
+institutionsByUnit.set(centralUnitId, buildCentral(1, 0.82));
 const previousByUnit = new Map(unitSeeds.map(unit => [unit.id, buildUnit({ ...unit, id: unit.id + 100 }, unit.previous)]));
+previousByUnit.set(centralUnitId, buildCentral(101, 0.7));
 
 export const unitInstitutions = (tenantId: number): FixtureInstitution[] => institutionsByUnit.get(tenantId) ?? [];
-export const unitShortname = (tenantId: number): string => unitSeeds.find(unit => unit.id === tenantId)?.shortname ?? '';
+export const unitShortname = (tenantId: number): string => (tenantId === centralUnitId ? 'VU SA' : unitSeeds.find(unit => unit.id === tenantId)?.shortname ?? '');
 
 export const tenantOptions = unitSeeds.map(unit => ({ id: unit.id, shortname: unit.shortname, type: 'padalinys' }));
 
