@@ -9,7 +9,7 @@ const meta = preview.meta({
   title: 'Admin/Text editors/Full-screen text block',
   component: TiptapEditable,
   globals: { surface: 'admin' },
-  decorators: [formStage(), () => ({ template: '<div class="max-w-2xl p-6"><story /></div>' })],
+  decorators: [formStage(), () => ({ template: '<div data-surface="public" class="max-w-2xl bg-background p-6 pt-20 text-foreground"><story /></div>' })],
   args: { element: { id: 1, type: 'tiptap', json_content: pageDoc }, blockKey: 'story' },
 });
 

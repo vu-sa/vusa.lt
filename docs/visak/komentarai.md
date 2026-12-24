@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Komentarai
-last_reviewed: 2026-11-11
+last_reviewed: 2026-12-24
 tests:
   - tests/Feature/Admin/Discussions/CommentAuthorizationTest.php
   - tests/Feature/Api/Admin/CommentApiControllerTest.php
@@ -81,7 +81,7 @@ pareigos prie vardo ir nuotraukos, o apklausa kuriama tiesiai laukelyje. Žymėj
 
 ### Teksto formatavimas {#formatavimas}
 
-Apatinėje laukelio juostoje paspaudus **Formatavimas** galima paryškinti tekstą, rašyti kursyvu,
+Paspaudus laukelį, virš teksto atsiranda įrankių juosta: ja galima paryškinti tekstą, rašyti kursyvu,
 pabraukti, perbraukti, pridėti nuorodą (**Ctrl/Cmd + K**) ir kurti sąrašus (`- ` arba `1. `).
 **Shift + Enter** įterpia eilutės lūžį. Lentelės, antraštės ir failų priedai komentaruose nesiūlomi.
 

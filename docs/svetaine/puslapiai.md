@@ -81,6 +81,9 @@ pereiti prie konkretaus bloko ar antraštės.
 Formoje turinio blokai surašyti sąrašu: matyti kiekvieno rūšis, teksto pradžia ir antraštės. Mygtukas
 **Redaguoti** prie bloko atveria redaktorių ties juo, o **Redaguoti turinį** – nuo pradžios.
 
+Pridedant bloką, kairėje pasirenkama jo rūšis, o dešinėje matyti, kaip jis atrodys. Sąrašą galima
+siaurinti paieška arba pagal grupę, o klaviatūra – judėti rodyklėmis ir pridėti su **Enter**.
+
 Nuotraukų tinklelyje ir galerijoje paveikslėlį pakeiti paspaudęs jo peržiūrą; meniu leidžia pakeisti
 tvarką, fokusavimo tašką ar pašalinti nuotrauką. Tvarkaraščio eilutes galima įrašyti ranka arba
 importuoti iš posėdžio (importas nukopijuoja dabartinę darbotvarkę; vėlesni posėdžio pakeitimai
