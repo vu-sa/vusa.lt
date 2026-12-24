@@ -101,8 +101,10 @@ Rules for anything added there:
   `controlVariants({ size, active, voice })` (`voice="brand"` uppercase default for public/standard controls; `voice="sentence"` for admin quick filters, facet pills, and toolbar buttons),
   `segmentGroupClass` + `segmentVariants({ active })` for view toggles, `searchFieldClass`,
   `controlCountClass`. Don't hand-roll `border-brand bg-brand/5 …` again.
-- `ui/input` and `ui/textarea` are token-driven text controls: `inputVariants({ variant, size })` and `textareaVariants({ variant })`. Default size is `h-11` (44px touch) matching buttons and controls; use `size="sm"` (`h-9`) for compact toolbars. On form edit canvases, pass `variant="surface"` (`bg-secondary/50 border-border focus:border-brand`).
-- `ui/select` uses `selectTriggerVariants({ variant, size })` and `ui/single-select` uses its own `singleSelectTriggerVariants({ variant, size })`: `h-11` default height, `variant="surface"` for forms; `ui/select` corners are square on public and softly rounded on admin.
+- A list's own controls are shared too, with icons passed as slots: `Shared/SearchField`, `Shared/FilterToggle` (Filtrai with a count), `Shared/ActiveFilterChips`, `Shared/LoadMoreButton`, `ui/control/SegmentedToggle`.
+- Backgrounds come from the named surfaces (`bg-field`, `u-control`, `u-panel`, `u-inset`), see `.ai/rules/css.md` and the `Admin/Surfaces` story.
+- `ui/input` and `ui/textarea` are token-driven text controls: `inputVariants({ variant, size })` and `textareaVariants({ variant })`. Default size is `h-11` (44px touch) matching buttons and controls; use `size="sm"` (`h-9`) for compact toolbars. Both fill with `bg-field` wherever they stand; never pass a fill.
+- `ui/select` uses `selectTriggerVariants({ variant, size })` and `ui/single-select` uses its own `singleSelectTriggerVariants({ variant, size })`: `h-11` default height, the same `bg-field`; `ui/select` corners are square on public and softly rounded on admin.
 - `ui/card` provides `cardVariants({ variant })` (`default`, `surface`, `interactive`, `ghost`). Hairline border, square corners on public and softly rounded on admin, no shadows.
 - `ui/badge` defaults to sentence case / literal casing (`voice="sentence"`), with opt-in `voice="brand"` for uppercase.
 - `Brand/TagChip` provides square tag kickers with `tagChipVariants({ variant })` (`solid`, `outline`, `muted`).
