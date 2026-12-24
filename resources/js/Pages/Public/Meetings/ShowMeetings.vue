@@ -20,29 +20,19 @@
           <PublicSearchInput v-model="searchInput" :placeholder="$t('search.search_meetings_placeholder')" />
 
           <!-- Filter Button (opens filter popovers row) -->
-          <button
-            type="button"
-            :class="[
-              'inline-flex h-11 items-center justify-center gap-2 border px-5 text-xs font-bold uppercase tracking-wide transition-colors shrink-0',
-              showFilterBar || activeFilterCount > 0
-                ? 'border-brand text-brand bg-brand/5 hover:bg-brand/10'
-                : 'border-border bg-background text-foreground hover:border-brand hover:text-brand',
-            ]"
-            @click="showFilterBar = !showFilterBar"
+          <FilterToggle
+            :open="showFilterBar"
+            :active="showFilterBar || activeFilterCount > 0"
+            :count="activeFilterCount"
+            @toggle="showFilterBar = !showFilterBar"
           >
-            <IFluentFilter20Regular class="size-4" />
-            <span>{{ $t('Filtrai') }}</span>
-            <span
-              v-if="activeFilterCount > 0"
-              class="flex size-4 items-center justify-center bg-brand-fill text-brand-foreground text-[0.625rem] font-mono leading-none"
-            >
-              {{ activeFilterCount }}
-            </span>
-            <IFluentChevronDown16Regular
-              class="size-3.5 transition-transform duration-200"
-              :class="{ 'rotate-180': showFilterBar }"
-            />
-          </button>
+            <template #icon>
+              <IFluentFilter20Regular class="size-4" />
+            </template>
+            <template #trailing>
+              <IFluentChevronDown16Regular :class="['size-3.5 transition-transform duration-200', showFilterBar && 'rotate-180']" />
+            </template>
+          </FilterToggle>
 
           <PublicSortMenu v-model="meetingSort" :options="sortOptions" default-value="relevance" />
         </div>
@@ -104,61 +94,17 @@
           v-if="hasActiveFilters"
           class="flex flex-wrap items-center gap-1.5 pt-1"
         >
-          <span class="text-xs font-bold uppercase tracking-wider text-muted-foreground mr-1">
-            {{ $t('search.active_filters') }}:
-          </span>
-
-          <!-- Search query tag -->
-          <TagChip
-            v-if="hasActiveQuery"
-            variant="muted"
-            removable
-            class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-            :label="`&quot;${filters.query.trim()}&quot;`"
-            @remove="searchInput = ''"
-          />
-
-          <!-- Year tags -->
-          <TagChip
-            v-for="year in filters.years"
-            :key="`year-${year}`"
-            variant="muted"
-            removable
-            class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-            :label="String(year)"
-            @remove="toggleYear(String(year))"
-          />
-
-          <!-- Tenant tags -->
-          <TagChip
-            v-for="tenant in filters.tenants"
-            :key="`tenant-${tenant}`"
-            variant="muted"
-            removable
-            class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-            :label="tenant"
-            @remove="searchController.toggleTenant(tenant)"
-          />
-
-          <!-- Institution type tags -->
-          <TagChip
-            v-for="type in filters.institutionTypes"
-            :key="`inst-type-${type}`"
-            variant="muted"
-            removable
-            class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-            :label="type"
-            @remove="searchController.toggleInstitutionType(type)"
-          />
-
-          <!-- Clear all -->
-          <button
-            type="button"
-            class="text-xs font-semibold text-brand hover:underline ml-1"
-            @click="clearAllFilters"
+          <ActiveFilterChips
+            class="flex-wrap"
+            :chips="activeChips"
+            :label="$t('search.active_filters')"
+            @remove="id => activeChips.find(chip => chip.id === id)?.remove()"
+            @clear="clearAllFilters"
           >
-            {{ $t('search.clear_all') }}
-          </button>
+            <template #remove-icon>
+              <IFluentDismiss16Regular aria-hidden="true" />
+            </template>
+          </ActiveFilterChips>
         </div>
       </div>
 
@@ -190,31 +136,16 @@
         </HairlineList>
 
         <!-- Empty State -->
-        <div
-          v-else-if="!hasResults && !isSearching"
-          class="border border-border bg-card p-12 text-center"
-        >
-          <div class="mx-auto max-w-md space-y-3">
-            <h3 class="text-base font-bold text-foreground">
-              {{ $t('search.no_meetings_found') }}
-            </h3>
-            <p class="text-sm text-muted-foreground">
-              {{ $t('search.no_results_criteria') }}
-            </p>
-            <div v-if="hasActiveFilters" class="pt-2">
-              <button
-                type="button"
-                :class="[
-                  'inline-flex h-9 items-center justify-center border border-border bg-background px-4',
-                  'text-xs font-bold uppercase tracking-wider text-foreground hover:border-brand hover:text-brand transition-colors',
-                ]"
-                @click="clearAllFilters"
-              >
-                {{ $t('search.reset_filters') }}
-              </button>
-            </div>
-          </div>
-        </div>
+        <PublicEmptyState v-else-if="!hasResults && !isSearching" :title="$t('search.no_meetings_found')" :description="$t('search.no_results_criteria')">
+          <template #icon>
+            <IFluentCalendarLtr24Regular aria-hidden="true" />
+          </template>
+          <template v-if="hasActiveFilters" #default>
+            <Button voice="brand" variant="outline" size="sm" @click="clearAllFilters">
+              {{ $t('Išvalyti filtrus') }}
+            </Button>
+          </template>
+        </PublicEmptyState>
 
         <!-- Results List -->
         <HairlineList v-else as="ul">
@@ -234,21 +165,18 @@
         </HairlineList>
 
         <!-- Load More Button -->
-        <div
-          v-if="hasMoreResults && !isLoadingMore"
-          class="mt-8 text-center"
+        <LoadMoreButton
+          class="mt-8"
+          voice="brand"
+          :has-more="hasMoreResults"
+          :loading="isLoadingMore"
+          :label="isLoadingMore ? $t('Kraunama...') : $t('search.load_more_results')"
+          @load="searchController.loadMore"
         >
-          <button
-            type="button"
-            :class="[
-              'inline-flex h-11 items-center justify-center border border-border bg-card px-8',
-              'text-xs font-bold uppercase tracking-wider text-foreground hover:border-brand hover:text-brand transition-colors',
-            ]"
-            @click="searchController.loadMore"
-          >
-            <span>{{ $t('search.load_more_results') }}</span>
-          </button>
-        </div>
+          <template #spinner>
+            <IFluentArrowSync20Regular class="size-4 animate-spin" />
+          </template>
+        </LoadMoreButton>
       </div>
     </section>
   </div>
@@ -261,11 +189,14 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { useDebounceFn, useStorage } from '@vueuse/core';
 
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
-import { PageTitleBand, PublicSearchInput, PublicSortMenu, type PublicSortOption } from '@/Components/Public/Base';
+import { PageTitleBand, PublicEmptyState, PublicSearchInput, PublicSortMenu, type PublicSortOption } from '@/Components/Public/Base';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
-import TagChip from '@/Components/Brand/TagChip.vue';
+import ActiveFilterChips from '@/Components/Shared/ActiveFilterChips.vue';
+import FilterToggle from '@/Components/Shared/FilterToggle.vue';
+import LoadMoreButton from '@/Components/Shared/LoadMoreButton.vue';
 import HairlineList from '@/Components/Public/Base/HairlineList.vue';
 import PublicFilterPopover, { type FilterOption } from '@/Components/Public/Base/PublicFilterPopover.vue';
+import { Button } from '@/Components/ui/button';
 import MeetingCompactListItem from '@/Components/Public/Search/MeetingCompactListItem.vue';
 import MeetingResultsSkeleton from '@/Components/Public/Search/MeetingResultsSkeleton.vue';
 import { useMeetingSearch } from '@/Composables/useMeetingSearch';
@@ -277,6 +208,7 @@ import IFluentArrowSortDownLines24Regular from '~icons/fluent/arrow-sort-down-li
 import IFluentArrowSortUpLines24Regular from '~icons/fluent/arrow-sort-up-lines-24-regular';
 import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
 import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
+import IFluentArrowSync20Regular from '~icons/fluent/arrow-sync-20-regular';
 import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
 import IFluentCalendarLtr24Regular from '~icons/fluent/calendar-ltr-24-regular';
 
@@ -528,4 +460,10 @@ onMounted(async () => {
     searchController.search('*', true);
   }
 });
+const activeChips = computed<{ id: string; label: string; remove: () => void }[]>(() => [
+  ...(hasActiveQuery.value ? [{ id: 'query', label: `"${filters.value.query.trim()}"`, remove: () => { searchInput.value = ''; } }] : []),
+  ...(filters.value.years ?? []).map((value: number) => ({ id: `0-${value}`, label: String(value), remove: () => toggleYear(String(value)) })),
+  ...(filters.value.tenants ?? []).map((value: string) => ({ id: `1-${value}`, label: value, remove: () => searchController.toggleTenant(value) })),
+  ...(filters.value.institutionTypes ?? []).map((value: string) => ({ id: `2-${value}`, label: value, remove: () => searchController.toggleInstitutionType(value) })),
+]);
 </script>

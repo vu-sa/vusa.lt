@@ -24,29 +24,19 @@
           />
 
           <!-- Filter Button (opens filter popovers row) -->
-          <button
-            type="button"
-            :class="[
-              'inline-flex h-11 items-center justify-center gap-2 border px-5 text-xs font-bold uppercase tracking-wide transition-colors shrink-0',
-              showFilterBar || activeFilterCount > 0
-                ? 'border-brand text-brand bg-brand/5 hover:bg-brand/10'
-                : 'border-border bg-background text-foreground hover:border-brand hover:text-brand',
-            ]"
-            @click="showFilterBar = !showFilterBar"
+          <FilterToggle
+            :open="showFilterBar"
+            :active="showFilterBar || activeFilterCount > 0"
+            :count="activeFilterCount"
+            @toggle="showFilterBar = !showFilterBar"
           >
-            <IFluentFilter20Regular class="size-4" />
-            <span>{{ $t('Filtrai') }}</span>
-            <span
-              v-if="activeFilterCount > 0"
-              class="flex size-4 items-center justify-center bg-brand-fill text-brand-foreground text-[0.625rem] font-mono leading-none"
-            >
-              {{ activeFilterCount }}
-            </span>
-            <IFluentChevronDown16Regular
-              class="size-3.5 transition-transform duration-200"
-              :class="{ 'rotate-180': showFilterBar }"
-            />
-          </button>
+            <template #icon>
+              <IFluentFilter20Regular class="size-4" />
+            </template>
+            <template #trailing>
+              <IFluentChevronDown16Regular :class="['size-3.5 transition-transform duration-200', showFilterBar && 'rotate-180']" />
+            </template>
+          </FilterToggle>
 
           <PublicSortMenu v-model="sortBy" :options="sortOptions" default-value="relevance" />
         </div>
@@ -99,62 +89,17 @@
           <!-- Active Filter Chips or reserved empty spacer -->
           <div class="flex min-h-7 flex-wrap items-center gap-2">
             <template v-if="hasActiveFilters">
-              <span class="text-xs font-bold uppercase tracking-wider text-muted-foreground mr-1">
-                {{ $t('news.archive.active_filters') }}:
-              </span>
-
-              <!-- Search term chip -->
-              <TagChip
-                v-if="query.trim()"
-                variant="muted"
-                removable
-                class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-                :label="`&quot;${query.trim()}&quot;`"
-                @remove="query = ''"
-              />
-
-              <!-- Tenant chips -->
-              <TagChip
-                v-for="t in selectedTenants"
-                :key="`tenant-${t}`"
-                variant="muted"
-                removable
-                class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-                :label="t"
-                @remove="toggleTenant(t)"
-              />
-
-              <!-- Year chips -->
-              <TagChip
-                v-for="yr in selectedYears"
-                :key="`year-${yr}`"
-                variant="muted"
-                removable
-                class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-                :label="String(yr)"
-                @remove="toggleYear(yr)"
-              />
-
-              <!-- Tag chips -->
-              <TagChip
-                v-for="tg in selectedTags"
-                :key="`tag-${tg}`"
-                variant="muted"
-                removable
-                class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-                :label="tg"
-                @remove="toggleTag(tg)"
-              />
-
-              <!-- Clear all button -->
-              <button
-                type="button"
-                class="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:text-brand ml-1"
-                @click="clearFilters"
+              <ActiveFilterChips
+                class="flex-wrap"
+                :chips="activeChips"
+                :label="$t('news.archive.active_filters')"
+                @remove="id => activeChips.find(chip => chip.id === id)?.remove()"
+                @clear="clearFilters"
               >
-                <IFluentDelete20Regular class="size-3.5" />
-                <span>{{ $t('Išvalyti visus') }}</span>
-              </button>
+                <template #remove-icon>
+                  <IFluentDismiss16Regular aria-hidden="true" />
+                </template>
+              </ActiveFilterChips>
             </template>
             <div v-else class="h-7" />
           </div>
@@ -234,25 +179,18 @@
           </div>
 
           <!-- Load More Button -->
-          <div
-            v-if="hasMore"
-            class="mt-12 flex justify-center"
+          <LoadMoreButton
+            class="mt-12"
+            voice="brand"
+            :has-more="hasMore"
+            :loading="isLoadingMore"
+            :label="isLoadingMore ? $t('Kraunama...') : $t('Rodyti daugiau naujienų')"
+            @load="loadMore"
           >
-            <Button
-              voice="brand"
-              variant="outline"
-              size="lg"
-              :disabled="isLoadingMore"
-              @click="loadMore"
-            >
-              <IFluentArrowSync20Regular
-                v-if="isLoadingMore"
-                class="size-4 animate-spin"
-              />
-              <span v-if="isLoadingMore">{{ $t('Kraunama...') }}</span>
-              <span v-else>{{ $t('Rodyti daugiau naujienų') }}</span>
-            </Button>
-          </div>
+            <template #spinner>
+              <IFluentArrowSync20Regular class="size-4 animate-spin" />
+            </template>
+          </LoadMoreButton>
         </div>
       </div>
     </section>
@@ -269,7 +207,9 @@ import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcru
 import { useNewsSearch, type NewsSearchSort, type FacetOption } from '@/Composables/useNewsSearch';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import { PageTitleBand, PublicEmptyState, PublicSearchInput, PublicSortMenu, type PublicSortOption } from '@/Components/Public/Base';
-import TagChip from '@/Components/Brand/TagChip.vue';
+import ActiveFilterChips from '@/Components/Shared/ActiveFilterChips.vue';
+import FilterToggle from '@/Components/Shared/FilterToggle.vue';
+import LoadMoreButton from '@/Components/Shared/LoadMoreButton.vue';
 import PublicFilterPopover, { type FilterOption } from '@/Components/Public/Base/PublicFilterPopover.vue';
 import NewsCard from '@/Components/Public/News/NewsCard.vue';
 import { Button } from '@/Components/ui/button';
@@ -278,8 +218,8 @@ import type { NewsItem } from '@/Types/contentParts';
 import IFluentNews24Regular from '~icons/fluent/news-24-regular';
 import IFluentArrowSync20Regular from '~icons/fluent/arrow-sync-20-regular';
 import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
+import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
 import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
-import IFluentDelete20Regular from '~icons/fluent/delete-20-regular';
 import IFluentArrowSort24Regular from '~icons/fluent/arrow-sort-24-regular';
 import IFluentArrowSortDownLines24Regular from '~icons/fluent/arrow-sort-down-lines-24-regular';
 import IFluentArrowSortUpLines24Regular from '~icons/fluent/arrow-sort-up-lines-24-regular';
@@ -415,4 +355,10 @@ const featuredArticle = computed<NewsItem | undefined>(() => {
 const gridArticles = computed<NewsItem[]>(() => {
   return news.value.slice(1);
 });
+const activeChips = computed<{ id: string; label: string; remove: () => void }[]>(() => [
+  ...(query.value.trim() ? [{ id: 'query', label: `"${query.value.trim()}"`, remove: () => { query.value = ''; } }] : []),
+  ...(selectedTenants.value ?? []).map(value => ({ id: `0-${value}`, label: value, remove: () => toggleTenant(value) })),
+  ...(selectedYears.value ?? []).map(value => ({ id: `1-${value}`, label: String(value), remove: () => toggleYear(value) })),
+  ...(selectedTags.value ?? []).map(value => ({ id: `2-${value}`, label: value, remove: () => toggleTag(value) })),
+]);
 </script>

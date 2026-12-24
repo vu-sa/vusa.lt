@@ -45,24 +45,20 @@
 
           <div class="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2.5 lg:flex lg:items-center">
             <!-- Filter Button (opens filter popovers row) -->
-            <button
-              type="button"
-              :class="controlVariants({ active: showFilterBar || activeFilterCount > 0 })"
-              @click="showFilterBar = !showFilterBar"
+            <FilterToggle
+              :open="showFilterBar"
+              :active="showFilterBar || activeFilterCount > 0"
+              :count="activeFilterCount"
+              label-class="max-[359px]:hidden"
+              @toggle="showFilterBar = !showFilterBar"
             >
-              <IFluentFilter20Regular class="size-4" />
-              <span class="max-[359px]:hidden">{{ $t('Filtrai') }}</span>
-              <span
-                v-if="activeFilterCount > 0"
-                :class="controlCountClass"
-              >
-                {{ activeFilterCount }}
-              </span>
-              <IFluentChevronDown16Regular
-                class="size-3.5 transition-transform duration-200"
-                :class="{ 'rotate-180': showFilterBar }"
-              />
-            </button>
+              <template #icon>
+                <IFluentFilter20Regular class="size-4" />
+              </template>
+              <template #trailing>
+                <IFluentChevronDown16Regular :class="['size-3.5 transition-transform duration-200', showFilterBar && 'rotate-180']" />
+              </template>
+            </FilterToggle>
 
             <PublicSortMenu
               v-model="documentSort"
@@ -72,26 +68,13 @@
             />
 
             <!-- View Mode Toggle -->
-            <div :class="segmentGroupClass">
-              <button
-                type="button"
-                :class="segmentVariants({ active: viewMode === 'list' })"
-                :title="$t('search.view_mode_list')"
-                @click="searchController.setViewMode('list')"
-              >
-                <IFluentList20Regular class="size-4" />
-                <span class="hidden lg:inline">{{ $t('search.view_mode_list') }}</span>
-              </button>
-              <button
-                type="button"
-                :class="segmentVariants({ active: viewMode === 'compact' })"
-                :title="$t('search.view_mode_compact')"
-                @click="searchController.setViewMode('compact')"
-              >
-                <IFluentRowChild20Regular class="size-4" />
-                <span class="hidden lg:inline">{{ $t('search.view_mode_compact') }}</span>
-              </button>
-            </div>
+            <SegmentedToggle
+              :model-value="viewMode"
+              :options="viewOptions"
+              :label="$t('Rodinys')"
+              :icon-only="!isWide"
+              @update:model-value="searchController.setViewMode"
+            />
           </div>
         </div>
 
@@ -171,62 +154,17 @@
           <!-- Active Filter Chips -->
           <div class="flex min-h-7 flex-wrap items-center gap-2">
             <template v-if="hasActiveFilters">
-              <span class="text-xs font-bold uppercase tracking-wider text-muted-foreground mr-1">
-                {{ $t('Aktyvūs filtrai') }}:
-              </span>
-
-              <!-- Search query chip -->
-              <TagChip
-                v-if="hasActiveQuery"
-                variant="muted"
-                removable
-                class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-                :label="`&quot;${filters.query.trim()}&quot;`"
-                @remove="searchInput = ''"
-              />
-
-              <!-- Content Type chips -->
-              <TagChip
-                v-for="ct in filters.contentTypes || []"
-                :key="`ct-${ct}`"
-                variant="muted"
-                removable
-                class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-                :label="ct"
-                @remove="searchController.toggleContentType(ct)"
-              />
-
-              <!-- Tenant chips -->
-              <TagChip
-                v-for="t in filters.tenants || []"
-                :key="`t-${t}`"
-                variant="muted"
-                removable
-                class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-                :label="t"
-                @remove="searchController.toggleTenant(t)"
-              />
-
-              <!-- Language chips -->
-              <TagChip
-                v-for="l in filters.languages || []"
-                :key="`lang-${l}`"
-                variant="muted"
-                removable
-                class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-                :label="getLanguageLabel(l)"
-                @remove="searchController.toggleLanguage(l)"
-              />
-
-              <!-- Clear all button -->
-              <button
-                type="button"
-                class="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:text-brand ml-1"
-                @click="clearAllFilters"
+              <ActiveFilterChips
+                class="flex-wrap"
+                :chips="activeChips"
+                :label="$t('Aktyvūs filtrai')"
+                @remove="id => activeChips.find(chip => chip.id === id)?.remove()"
+                @clear="clearAllFilters"
               >
-                <IFluentDelete20Regular class="size-3.5" />
-                <span>{{ $t('Išvalyti visus') }}</span>
-              </button>
+                <template #remove-icon>
+                  <IFluentDismiss16Regular aria-hidden="true" />
+                </template>
+              </ActiveFilterChips>
             </template>
             <div v-else class="h-7" />
           </div>
@@ -303,25 +241,18 @@
           </HairlineList>
 
           <!-- Load More Button -->
-          <div
-            v-if="hasMoreResults"
-            class="mt-12 flex justify-center"
+          <LoadMoreButton
+            class="mt-12"
+            voice="brand"
+            :has-more="hasMoreResults"
+            :loading="isLoadingMore"
+            :label="isLoadingMore ? $t('Kraunama...') : $t('Rodyti daugiau dokumentų')"
+            @load="searchController.loadMore"
           >
-            <Button
-              voice="brand"
-              variant="outline"
-              size="lg"
-              :disabled="isLoadingMore"
-              @click="searchController.loadMore"
-            >
-              <IFluentArrowSync20Regular
-                v-if="isLoadingMore"
-                class="size-4 animate-spin"
-              />
-              <span v-if="isLoadingMore">{{ $t('Kraunama...') }}</span>
-              <span v-else>{{ $t('Rodyti daugiau dokumentų') }}</span>
-            </Button>
-          </div>
+            <template #spinner>
+              <IFluentArrowSync20Regular class="size-4 animate-spin" />
+            </template>
+          </LoadMoreButton>
         </div>
       </div>
     </section>
@@ -335,17 +266,21 @@ import { useStorage, useDebounceFn } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
+import { useAtLeast } from '@/Composables/useAtLeast';
 import { useDocumentSearch } from '@/Composables/useDocumentSearch';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import { PageTitleBand, PublicEmptyState, PublicSearchInput, PublicSortMenu, type PublicSortOption } from '@/Components/Public/Base';
-import TagChip from '@/Components/Brand/TagChip.vue';
+import ActiveFilterChips from '@/Components/Shared/ActiveFilterChips.vue';
+import FilterToggle from '@/Components/Shared/FilterToggle.vue';
+import LoadMoreButton from '@/Components/Shared/LoadMoreButton.vue';
+import { controlVariants } from '@/Components/ui/control';
+import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 import HairlineList from '@/Components/Public/Base/HairlineList.vue';
 import PublicFilterPopover, { type FilterOption } from '@/Components/Public/Base/PublicFilterPopover.vue';
 import DocumentListItem from '@/Components/Public/Search/DocumentListItem.vue';
 import DocumentCompactListItem from '@/Components/Public/Search/DocumentCompactListItem.vue';
 import DocumentResultsSkeleton from '@/Components/Public/Search/DocumentResultsSkeleton.vue';
 import { Button } from '@/Components/ui/button';
-import { controlCountClass, controlVariants, segmentGroupClass, segmentVariants } from '@/Components/ui/control';
 import type { DocumentFacet, DocumentSearchSort } from '@/Types/DocumentSearchTypes';
 import { TenantType } from '@/Types/enums';
 
@@ -354,10 +289,10 @@ import IFluentArrowSortDownLines24Regular from '~icons/fluent/arrow-sort-down-li
 import IFluentArrowSortUpLines24Regular from '~icons/fluent/arrow-sort-up-lines-24-regular';
 import IFluentArrowSync20Regular from '~icons/fluent/arrow-sync-20-regular';
 import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
-import IFluentDelete20Regular from '~icons/fluent/delete-20-regular';
 import IFluentDocument16Regular from '~icons/fluent/document-16-regular';
 import IFluentDocumentMultiple24Regular from '~icons/fluent/document-multiple-24-regular';
 import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
+import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
 import IFluentList20Regular from '~icons/fluent/text-bullet-list-square-20-regular';
 import IFluentRowChild20Regular from '~icons/fluent/row-child-20-regular';
 import IFluentPin24Regular from '~icons/fluent/pin24-regular';
@@ -612,4 +547,16 @@ onMounted(async () => {
     searchController.search('*', true);
   }
 });
+const isWide = useAtLeast('lg');
+const viewOptions = computed(() => [
+  { value: 'list' as const, label: $t('search.view_mode_list'), icon: IFluentList20Regular },
+  { value: 'compact' as const, label: $t('search.view_mode_compact'), icon: IFluentRowChild20Regular },
+]);
+
+const activeChips = computed<{ id: string; label: string; remove: () => void }[]>(() => [
+  ...(hasActiveQuery.value ? [{ id: 'query', label: `"${filters.value.query.trim()}"`, remove: () => { searchInput.value = ''; } }] : []),
+  ...(filters.value.contentTypes ?? []).map((value: string) => ({ id: `0-${value}`, label: value, remove: () => searchController.toggleContentType(value) })),
+  ...(filters.value.tenants ?? []).map((value: string) => ({ id: `1-${value}`, label: value, remove: () => searchController.toggleTenant(value) })),
+  ...(filters.value.languages ?? []).map((value: string) => ({ id: `2-${value}`, label: getLanguageLabel(value), remove: () => searchController.toggleLanguage(value) })),
+]);
 </script>

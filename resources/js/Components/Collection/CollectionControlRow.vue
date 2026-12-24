@@ -17,20 +17,21 @@
     <div class="flex shrink-0 items-center gap-2">
       <!-- Filled only while the filters are showing; set filters are told by the count alone. -->
       <SpotlightPopover v-if="hasFilters" :is-dismissed="!spotlight || isDismissed" :title="$t('search.filters_spotlight_title')" :description="$t('search.filters_spotlight_description')" @dismiss="dismiss">
-        <button
-          type="button"
+        <FilterToggle
+          :open="filtersOpen"
+          :active="filtersOpen"
+          :count="activeFilterCount"
+          voice="sentence"
+          class="max-md:px-3"
+          label-class="sr-only md:not-sr-only"
           :aria-label="$t('Filtrai')"
-          :aria-expanded="filtersOpen"
-          :class="[controlVariants({ active: filtersOpen, voice: 'sentence' }), 'max-md:px-3']"
           data-slot="collection-filters-toggle"
-          @click="spotlight && dismiss(); emit('toggleFilters')"
+          @toggle="spotlight && dismiss(); emit('toggleFilters')"
         >
-          <SlidersHorizontal class="size-4" aria-hidden="true" />
-          <span class="sr-only md:not-sr-only">{{ $t('Filtrai') }}</span>
-          <span v-if="activeFilterCount > 0" :class="controlCountClass">
-            {{ activeFilterCount }}
-          </span>
-        </button>
+          <template #icon>
+            <SlidersHorizontal class="size-4" aria-hidden="true" />
+          </template>
+        </FilterToggle>
       </SpotlightPopover>
 
       <slot name="view-toggle" />
@@ -46,8 +47,8 @@ import { ref, watch } from 'vue';
 
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
+import FilterToggle from '@/Components/Shared/FilterToggle.vue';
 import SearchField from '@/Components/Shared/SearchField.vue';
-import { controlCountClass, controlVariants } from '@/Components/ui/control';
 
 const props = withDefaults(defineProps<{
   /** The committed query; the input follows it when it changes from outside (URL, "Išvalyti visus"). */
