@@ -25,7 +25,7 @@
             </span>
           </button>
         </DialogTrigger>
-        <DialogContent class="max-w-3xl p-2">
+        <DialogContent close-at="corner" class="max-w-3xl p-2">
           <DialogTitle class="sr-only">
             {{ name }}
           </DialogTitle>

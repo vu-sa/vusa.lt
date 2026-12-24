@@ -34,19 +34,21 @@
           :class="['flex items-center gap-3', ROW_PADDING_CLASS]"
           data-testid="content-overview-block"
         >
-          <component :is="block.icon" class="size-4 shrink-0 self-start text-muted-foreground mt-1" aria-hidden="true" />
-          <div class="min-w-0 flex-1">
-            <p class="text-sm font-medium text-foreground">
-              {{ block.label }}
-            </p>
-            <p v-if="block.summary" class="truncate text-xs text-muted-foreground">
-              {{ block.summary }}
-            </p>
-            <ul v-if="block.headings.length" class="mt-1.5 space-y-0.5 border-l border-border pl-3">
-              <li v-for="(heading, index) in block.headings" :key="index" class="truncate text-xs text-muted-foreground">
-                {{ heading }}
-              </li>
-            </ul>
+          <div class="flex min-w-0 flex-1 items-start gap-3">
+            <component :is="block.icon" class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-foreground">
+                {{ block.label }}
+              </p>
+              <p v-if="block.summary" class="truncate text-xs text-muted-foreground">
+                {{ block.summary }}
+              </p>
+              <ul v-if="block.headings.length" class="mt-1.5 space-y-0.5 border-l border-border pl-3">
+                <li v-for="(heading, index) in block.headings" :key="index" class="truncate text-xs text-muted-foreground">
+                  {{ heading }}
+                </li>
+              </ul>
+            </div>
           </div>
           <Button
             type="button"

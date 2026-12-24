@@ -1,23 +1,12 @@
 <template>
   <div class="space-y-3">
-    <div class="flex items-center justify-between">
-      <Label class="text-sm font-medium text-muted-foreground">
-        {{ $t('Fokuso taškas') }}
-      </Label>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        class="h-7 text-xs"
-        @click="resetToDefault"
-      >
-        {{ $t('Atstatyti') }}
-      </Button>
-    </div>
+    <Label v-if="!titled" class="text-sm font-medium text-muted-foreground">
+      {{ $t('Fokuso taškas') }}
+    </Label>
 
     <div
       ref="containerRef"
-      class="relative cursor-crosshair overflow-hidden rounded-lg border-2 border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800"
+      class="relative cursor-crosshair overflow-hidden rounded-md border border-border bg-muted"
       @mousedown="handleMouseDown"
       @mousemove="handleMouseMove"
       @mouseup="handleMouseUp"
@@ -41,10 +30,15 @@
       />
     </div>
 
-    <p class="text-xs text-muted-foreground">
-      {{ $t('Spustelėk arba vilk paveikslėlį, kad nustatytum fokuso tašką.') }}
-      <span class="font-mono text-foreground">{{ displayValue }}</span>
-    </p>
+    <div class="flex items-center justify-between gap-4">
+      <p class="text-xs text-muted-foreground">
+        {{ $t('Spustelėk arba vilk paveikslėlį, kad nustatytum fokuso tašką.') }}
+        <span class="font-mono whitespace-nowrap text-foreground">{{ displayValue }}</span>
+      </p>
+      <Button type="button" variant="outline" size="sm" voice="sentence" class="shrink-0 pointer-coarse:h-11" @click="resetToDefault">
+        {{ $t('Atstatyti') }}
+      </Button>
+    </div>
   </div>
 </template>
 
@@ -57,6 +51,8 @@ import { Label } from '@/Components/ui/label';
 const props = defineProps<{
   imageUrl: string;
   modelValue?: string | null;
+  /** The surrounding dialog already names it. */
+  titled?: boolean;
 }>();
 
 const emit = defineEmits<(e: 'update:modelValue', value: string) => void>();

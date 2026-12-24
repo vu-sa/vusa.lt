@@ -8,7 +8,7 @@
         </Button>
       </slot>
     </DialogTrigger>
-    <DialogContent class="sm:max-w-[95vw] w-[1400px] h-[85vh] p-0 gap-0 overflow-hidden" :show-close-button="true">
+    <DialogContent close-at="corner" class="sm:max-w-[95vw] w-[1400px] h-[85vh] p-0 gap-0 overflow-hidden" :show-close-button="true">
       <DialogTitle class="sr-only">
         {{ options.title }}
       </DialogTitle>

@@ -277,7 +277,11 @@
   <!-- Focal Point Modal -->
   <Dialog v-model:open="showFocalPointModal">
     <DialogContent class="max-w-xl">
+      <DialogHeader>
+        <DialogTitle>{{ $t('Fokuso taškas') }}</DialogTitle>
+      </DialogHeader>
       <FocalPointPicker
+        titled
         v-if="showFocalPointModal && previewUrl"
         :image-url="previewUrl"
         :model-value="currentFocalPoint"
@@ -305,7 +309,7 @@ import { useImageCompression, type CompressionOptions, type CompressionResult } 
 import { PARTNER_LOGO_CLASS } from '@/Constants/partnerLogo';
 import { cn } from '@/Utils/Shadcn/utils';
 import { Button } from '@/Components/ui/button';
-import { Dialog, DialogContent } from '@/Components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import type { ImageData } from '@/Types/media';
 
 export interface ImageUploadProps {

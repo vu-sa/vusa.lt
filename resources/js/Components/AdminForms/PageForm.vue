@@ -138,6 +138,12 @@
         />
       </ContentPublishPanel>
 
+      <ContentAnalyticsCard
+        v-if="!isCreate && page.id"
+        :id="page.id"
+        type="page"
+      />
+
       <FormPanel :title="$t('Struktūra')" :icon="ListTree">
         <FormFieldWrapper
           id="parent_page"
@@ -240,12 +246,6 @@
           </Alert>
         </div>
       </FormPanel>
-
-      <ContentAnalyticsCard
-        v-if="!isCreate && page.id"
-        :id="page.id"
-        type="page"
-      />
     </template>
 
     <template v-if="!isCreate && enableDelete" #danger-zone>

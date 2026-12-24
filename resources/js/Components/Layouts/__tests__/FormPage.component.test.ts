@@ -309,6 +309,23 @@ describe('FormPage.vue', () => {
       target.remove();
     });
 
+    it('finds a control without an id through its label, past the buttons around it', async () => {
+      const field = document.createElement('div');
+      field.dataset.slot = 'form-field';
+      field.innerHTML = '<label for="publish_time">Laikas</label><button>Kalendorius</button><input>';
+      field.scrollIntoView = vi.fn();
+      document.body.appendChild(field);
+      const wrapper = mount(FormPage, {
+        props: { title: 'Forma', errors: { publish_time: 'Nurodyk paskelbimo laiką.' } },
+        global: { stubs },
+      });
+
+      await wrapper.find('[data-testid="form-page-errors"] button').trigger('click');
+
+      expect(document.activeElement).toBe(field.querySelector('input'));
+      field.remove();
+    });
+
     it('switches to the language of the field a message is about', async () => {
       const wrapper = mount(FormPage, {
         props: { title: 'Forma', locale: 'lt', availableLocales: ['lt', 'en'], errors: { 'title.en': 'Įrašyk pavadinimą anglų kalba' } },

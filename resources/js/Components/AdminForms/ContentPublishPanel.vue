@@ -20,6 +20,7 @@
       :error="publishTimeError"
     >
       <DateTimePicker
+        id="publish_time"
         v-model="publishTimeDate"
         :clearable
         :disabled

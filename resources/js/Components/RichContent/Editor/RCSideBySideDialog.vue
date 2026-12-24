@@ -1,9 +1,9 @@
 <template>
   <Dialog :open @update:open="$emit('update:open', $event)">
-    <DialogContent class="flex h-[min(90vh,50rem)] w-[min(96vw,90rem)] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-w-none">
-      <DialogHeader class="border-b border-zinc-100 px-4 py-3 dark:border-zinc-800">
+    <DialogContent close-at="corner" class="flex h-[min(90vh,50rem)] w-[min(96vw,90rem)] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-w-none">
+      <DialogHeader class="min-h-13 justify-center border-b border-border px-4 pr-12">
         <DialogTitle class="flex items-center gap-2 text-base">
-          <component :is="contentType.icon" class="h-4 w-4 text-zinc-500" />
+          <component :is="contentType.icon" class="h-4 w-4 text-muted-foreground" />
           {{ $t(contentType.label) }}
         </DialogTitle>
         <DialogDescription class="sr-only">

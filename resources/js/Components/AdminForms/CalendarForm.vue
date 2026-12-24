@@ -322,6 +322,8 @@
         </FormFieldWrapper>
       </ContentPublishPanel>
 
+      <ContentAnalyticsCard v-if="!isCreate && calendar?.id" :id="calendar.id" type="calendar" />
+
       <CalendarMeetingPicker
         v-if="showMeetingPicker"
         v-model="pickedMeeting"
@@ -376,8 +378,6 @@
           />
         </div>
       </FormPanel>
-
-      <ContentAnalyticsCard v-if="!isCreate && calendar?.id" :id="calendar.id" type="calendar" />
     </template>
 
     <!-- Danger Zone Slot -->

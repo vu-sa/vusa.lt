@@ -283,6 +283,7 @@
           <DialogTitle>{{ $t('rich-content.image_focus_point') }}</DialogTitle>
         </DialogHeader>
         <FocalPointPicker
+          titled
           v-if="activeFocalSlide?.imageSrc"
           :image-url="activeFocalSlide.imageSrc"
           :model-value="activeFocalSlide.objectPosition ?? null"

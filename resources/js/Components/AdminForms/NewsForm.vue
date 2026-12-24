@@ -154,6 +154,12 @@
         />
       </ContentPublishPanel>
 
+      <ContentAnalyticsCard
+        v-if="!isCreate && news?.id"
+        :id="news.id"
+        type="news"
+      />
+
       <FormPanel :title="$t('Temos')" :icon="Tags">
         <TagMultiSelect v-model="form.tags" :available-tags="props.availableTags" :hint="$t('Temos, pagal kurias naujieną galima rasti.')" />
       </FormPanel>
@@ -182,12 +188,6 @@
           data-testid="toggle-breadcrumbs"
         />
       </FormPanel>
-
-      <ContentAnalyticsCard
-        v-if="!isCreate && news?.id"
-        :id="news.id"
-        type="news"
-      />
     </template>
 
     <template v-if="!isCreate && enableDelete" #danger-zone>

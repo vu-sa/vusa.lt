@@ -123,11 +123,11 @@
       <p class="text-sm font-semibold">
         {{ $t('Formoje yra klaidų:') }}
       </p>
-      <ul class="mt-2 space-y-1 text-xs">
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-sm marker:text-status-danger/60">
         <li v-for="(error, key) in errors" :key>
           <button
             type="button"
-            class="u-touch text-left underline underline-offset-2"
+            class="text-left underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current focus-visible:decoration-current pointer-coarse:py-2.5"
             @click="focusField(String(key))"
           >
             {{ error }}
@@ -389,6 +389,9 @@ const hasErrors = computed(() => {
 const formId = `form-page-${useId()}`;
 const summary = ref<HTMLElement | null>(null);
 
+/** In this order, so a toolbar button never wins over the field it belongs to. */
+const CONTROLS = ['[contenteditable="true"]', 'input:not([type="hidden"]), select, textarea', 'button, [tabindex="0"]'];
+
 const focusField = async (key: string) => {
   // `title.en` has a field only while the form shows English.
   const keyLocale = props.availableLocales.find(locale => key.endsWith(`.${locale}`));
@@ -399,12 +402,17 @@ const focusField = async (key: string) => {
   }
 
   const id = props.fieldIds[key] ?? key;
-  const field = document.getElementById(id) ?? document.querySelector<HTMLElement>(`[name="${CSS.escape(key)}"]`);
+  const field = document.getElementById(id)
+    ?? document.querySelector<HTMLElement>(`[name="${CSS.escape(key)}"]`)
+    // A picker may not carry the id itself; its label still names the field.
+    ?? document.querySelector(`label[for="${CSS.escape(id)}"]`)?.closest<HTMLElement>('[data-slot="form-field"]');
 
   if (field) {
     field.scrollIntoView({ block: 'center' });
-    // A rich text editor is a box around the element that takes the focus.
-    (field.querySelector<HTMLElement>('[contenteditable="true"]') ?? field).focus({ preventScroll: true });
+    const inside = field.matches(CONTROLS.join(', '))
+      ? undefined
+      : CONTROLS.map(selector => field.querySelector<HTMLElement>(selector)).find(Boolean);
+    (inside ?? field).focus({ preventScroll: true });
   }
 };
 

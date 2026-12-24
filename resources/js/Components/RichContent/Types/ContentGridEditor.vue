@@ -291,6 +291,7 @@
           <DialogTitle>{{ $t('rich-content.image_focus_point') }}</DialogTitle>
         </DialogHeader>
         <FocalPointPicker
+          titled
           v-if="focalPointColumn?.content?.value"
           :image-url="focalPointColumn.content.value"
           :model-value="focalPointColumn.content.objectPosition ?? null"

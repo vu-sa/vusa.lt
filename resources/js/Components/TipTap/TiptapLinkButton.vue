@@ -7,7 +7,7 @@
 
   <Dialog :open="showModal" @update:open="showModal = $event">
     <DialogContent class="sm:max-w-4xl max-h-[90vh] !p-0 flex flex-col">
-      <div class="px-8 pt-8">
+      <div class="px-6 pt-6">
         <DialogHeader>
           <DialogTitle>{{ $t('rich-content.link_dialog_title') }}</DialogTitle>
           <DialogDescription>
@@ -16,7 +16,7 @@
         </DialogHeader>
       </div>
 
-      <Tabs v-model="tab" class="mt-4 px-8">
+      <Tabs v-model="tab" class="mt-4 px-6">
         <TabsList v-if="!onlyWiki" :class="['grid h-auto w-full [&>button]:min-h-11 [&>button]:min-w-0 [&>button]:whitespace-normal', targets ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3']">
           <TabsTrigger v-if="targets" value="wiki" data-testid="link-tab-wiki">
             {{ $t('rich-content.link_tab_wiki') }}
@@ -125,7 +125,7 @@
         </TabsContent>
       </Tabs>
 
-      <DialogFooter class="px-8 pb-6">
+      <DialogFooter class="px-6 pb-6">
         <Button type="button" variant="outline" @click="showModal = false">
           {{ $t('Atšaukti') }}
         </Button>

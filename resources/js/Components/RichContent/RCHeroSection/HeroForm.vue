@@ -208,6 +208,7 @@
       <DialogContent class="max-w-xl">
         <DialogHeader><DialogTitle>{{ $t('rich-content.image_focus_point') }}</DialogTitle></DialogHeader>
         <FocalPointPicker
+          titled
           v-if="json_content.imageSrc"
           :image-url="json_content.imageSrc"
           :model-value="json_content.objectPosition ?? null"

@@ -1,7 +1,7 @@
 <template>
   <Dialog :open="showModal" @update:open="showModal = $event">
     <DialogContent class="sm:max-w-4xl max-h-[90vh] !p-0 flex flex-col">
-      <div class="px-8 pt-8">
+      <div class="px-6 pt-6">
         <DialogHeader>
           <DialogTitle>{{ $t('accessibility.select_image') || 'Pasirinkti paveikslėlį' }}</DialogTitle>
           <DialogDescription>
@@ -39,7 +39,7 @@
         </div>
       </div>
 
-      <div class="space-y-4 overflow-y-auto px-8 pb-6 flex-1">
+      <div class="space-y-4 overflow-y-auto px-6 pb-6 flex-1">
         <!-- Step 1: File selection -->
         <div v-if="currentStep === 1">
           <FileSelector
@@ -142,7 +142,7 @@
           </form>
         </div>
       </div>
-      <DialogFooter class="px-8 pb-6">
+      <DialogFooter class="px-6 pb-6">
         <Button variant="outline" @click="resetForm">
           {{ $t('common.cancel') }}
         </Button>
