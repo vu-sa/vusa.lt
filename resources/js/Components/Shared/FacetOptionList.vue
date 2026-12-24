@@ -51,8 +51,8 @@
             <span
               v-if="mode === 'checkbox'"
               :class="[
-                'flex size-5 shrink-0 items-center justify-center border-2 transition-colors',
-                isSelected(option.value) ? 'border-brand-fill bg-brand-fill text-brand-foreground' : 'border-border',
+                'flex size-5 shrink-0 items-center justify-center border-2 text-brand-foreground transition-colors',
+                isSelected(option.value) ? 'border-brand-fill bg-brand-fill' : 'border-border',
               ]"
               aria-hidden="true"
             >

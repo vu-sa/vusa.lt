@@ -63,7 +63,7 @@ const props = defineProps<{
 }>();
 
 const displayComponent = computed(() => getDisplayType(props.element.type).display);
-const blockClasses = computed(() => blockLayoutClasses(props.element));
+const blockClasses = computed(() => blockLayoutClasses(props.element, props.band));
 const skeleton = computed(() => getSkeletonForType(props.element.type));
 const skeletonComponent = computed(() => getSkeletonComponent(props.element.type));
 

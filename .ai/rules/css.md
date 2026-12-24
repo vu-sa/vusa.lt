@@ -27,6 +27,9 @@ Utilities in `theme/surface-palette.css`, values per site in `admin/surface.css`
 - Red or amber means on or primary. Admin hover is neutral; the public site hovers in brand through `--button-outline-hover-*`.
 - Blur puts an element on its own layer: an icon placed before a field needs `z-1`, and a `position: fixed` child is trapped inside.
 
+## Rich content canvas: who makes the gap
+`blockLayout.ts` decides it per block: `rc-flush` only for a full-width band (its own `py-*` is the gap), plus `rc-ground` when it has a tint or photo (64px from ordinary content). A bordered panel is neither, so a block component never sets its own `my-*`. `blockLayout.test.ts` covers the cases.
+
 ## app.css split into partials — find content by area, not by grepping app.css
 `resources/css/app.css` is now a thin entry that only `@import`s partials (still a single Tailwind build — no bundle-size split between admin/public, see below). Content lives in:
 - `theme/base-tokens.css` — @custom-variant, radius @theme, brand @theme inline, brand/status/category/chart tokens

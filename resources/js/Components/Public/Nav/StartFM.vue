@@ -7,7 +7,7 @@
     :aria-label="$t('radio.listen')"
     @click="player.open"
   >
-    <IFluentMusicNote24Regular class="size-4" aria-hidden="true" />
+    <IFluentMusicNote24Filled :class="iconOnly ? 'size-5' : 'size-4'" aria-hidden="true" />
     <slot v-if="!iconOnly" />
   </Button>
 </template>
@@ -20,7 +20,7 @@ import { useStartFm } from '@/Composables/useStartFm';
 
 import { socialIconButtonClass } from './socialIconButtonClass';
 
-import IFluentMusicNote24Regular from '~icons/fluent/music-note-24-regular';
+import IFluentMusicNote24Filled from '~icons/fluent/music-note-2-24-filled';
 
 defineProps<{ size?: 'sm' | 'default' | 'lg' | 'icon' | null; iconOnly?: boolean }>();
 const player = useStartFm();

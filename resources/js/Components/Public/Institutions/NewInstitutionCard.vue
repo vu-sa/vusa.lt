@@ -11,7 +11,6 @@
       :src="card.image_url ?? undefined"
       :alt="String(institution.name || '')"
       :focal-point="card.image_focal_point"
-      :grayscale="false"
       hover-zoom
       class="aspect-[2/1] shrink-0 border-0 border-b border-border"
     >

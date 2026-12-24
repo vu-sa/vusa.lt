@@ -64,10 +64,10 @@ component for the same idea, that is deliberate too: `Patterns/DateBadge` is a m
 | The band a listing/detail page opens with | `PageTitleBand` |
 | A brand-coloured kicker on its own | `EyebrowLabel` |
 | A list of things (instead of cards) | `HairlineList` + `HairlineRow` |
-| A day/month plate over an event image | `Brand/DatePlate` |
-| A fixed-ratio, grayscale image | `MediaFrame` |
+| A public event's or meeting's day/month plate | `Brand/DatePlate` |
+| A fixed-ratio image | `MediaFrame` |
+| One event in a public list | `Public/Calendar/EventRow` in a `HairlineList` |
 | A category marker | `TagChip` |
-| One figure in a stats strip | `StatCell` |
 | Reader preferences (text size, contrast, underlines) | `AccessibilityMenu` (its panel is `Shared/AccessibilitySettings`) |
 | The site mark | `HeaderWordmark` |
 | A primary call to action | `ui/button` with `variant="brand" size="lg"` |

@@ -38,7 +38,7 @@ export const InFrame = meta.story({
   render: args => ({
     components: { MediaFrame },
     setup: () => ({ args }),
-    template: '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="4/3" :grayscale="false" /></div>',
+    template: '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="4/3" /></div>',
   }),
 });
 
@@ -49,6 +49,6 @@ export const FocalPointAtTop = meta.story({
   render: args => ({
     components: { MediaFrame },
     setup: () => ({ args }),
-    template: '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="16/9" :grayscale="false" /></div>',
+    template: '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="16/9" /></div>',
   }),
 });

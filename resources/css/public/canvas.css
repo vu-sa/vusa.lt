@@ -27,7 +27,9 @@
   font stack (Atkinson Hyperlegible).
 */
 .rc-canvas {
-  --rc-gutter: 1rem;
+  /* The side padding every public band shares (`px-5 sm:px-6 lg:px-8`); RCSection reads it. */
+  --rc-inset: 1.25rem;
+  --rc-gutter: var(--rc-inset);
   --rc-wide-step: 0rem;
   --rc-content-step: 0rem;
   --rc-measure: 44rem;
@@ -50,10 +52,18 @@
     [content-end] minmax(0, var(--rc-wide-step))
     [wide-end] minmax(var(--rc-gutter), 1fr) [full-end];
 
+  @media (width >=640px) {
+    --rc-inset: 1.5rem;
+  }
+
+  /* Wide blocks end where the masthead's text does: `max-w-7xl` less its padding. */
   @media (width >=768px) {
-    --rc-gutter: 2rem;
-    --rc-wide-step: 8rem;
     --rc-content-step: 6rem;
+    --rc-wide-step: calc((76rem - var(--rc-measure)) / 2 - var(--rc-content-step));
+  }
+
+  @media (width >=1024px) {
+    --rc-inset: 2rem;
   }
 }
 
@@ -67,18 +77,19 @@
    `.rc-canvas` rule above — same specificity, so source order decides the winner. */
 .rc-canvas-nested {
   --rc-measure: inherit;
+  /* The section around it already has the side padding. */
+  --rc-gutter: 0rem;
 }
 
-/* Left-aligned measure — ContentPage's `default` layout whenever a ToC sidebar is present.
-   The prose hugs the canvas gutter so it lines up with the masthead text; content/wide
-   blocks grow rightward only, towards the sidebar.
+/* Left-aligned measure — ContentPage beside a ToC, and its `wide` layout. Every width starts at
+   the masthead text's left edge; content/wide blocks grow rightward only.
 
    Gated to ≥1024px, the breakpoint where `.rc-shell` goes two-column and `.rc-aside`
    appears; below it the default centered template applies. */
 @media (width >=1024px) {
   .rc-canvas[data-align='start'] {
     grid-template-columns:
-      [full-start] var(--rc-gutter)
+      [full-start] max(var(--rc-gutter), (100% - 76rem) / 2)
       [wide-start content-start prose-start] min(var(--rc-measure), 100% - var(--rc-gutter) * 2) [prose-end]
       minmax(0, calc(var(--rc-content-step) * 2)) [content-end]
       minmax(0, calc(var(--rc-wide-step) * 2)) [wide-end]
@@ -106,10 +117,9 @@
   grid-column: full;
 }
 
-/* Vertical rhythm — replaces the old per-type getSpacingClass() lookup table.
-   Blocks that render their own full-bleed section (hero, accordion, galleries, …)
-   carry `.rc-flush` so the canvas doesn't add a second margin on top of their
-   internal `py-*`. */
+/* Vertical rhythm. `.rc-flush` marks a block whose own `py-*` already makes the gap, and
+   `.rc-ground` one whose tint or photo would otherwise start right under the text beside it
+   (blockLayout.ts decides both). A bordered panel is neither, so it takes the ordinary flow. */
 .rc-canvas>*+* {
   margin-block-start: var(--rc-flow);
 }
@@ -117,6 +127,27 @@
 .rc-canvas>.rc-flush,
 .rc-canvas>.rc-flush+* {
   margin-block-start: 0;
+}
+
+.rc-canvas>:not(.rc-flush, .sr-only)+.rc-ground,
+.rc-canvas>.rc-ground+:not(.rc-flush) {
+  margin-block-start: 4rem;
+}
+
+/* The home page's hidden h1 takes no room, so nothing needs a gap after it. */
+.rc-canvas>.sr-only+* {
+  margin-block-start: 0;
+}
+
+/* The page's own padding is already the gap above an opening heading. */
+.rc-canvas>:first-child>.rc-prose>:first-child {
+  margin-block-start: 0;
+}
+
+/* A page that opens on a band starts at its edge. */
+.rc-canvas:has(>.rc-band.rc-flush:first-child, >.rc-flush:first-child>.rc-band, >.rc-ground:first-child),
+.rc-shell:not(:has(>.rc-aside)):has(>.rc-canvas>.rc-band.rc-flush:first-child, >.rc-canvas>.rc-flush:first-child>.rc-band, >.rc-canvas>.rc-ground:first-child) {
+  padding-block-start: 0;
 }
 
 /* Two "band" blocks back to back (event calendar, CTA band, the spotify-embed promo variant —
@@ -195,6 +226,11 @@
 
     margin-inline: calc(50% - 50vw + 11rem);
     padding-inline: var(--rc-frame) calc(var(--rc-frame) + 22rem);
+  }
+
+  /* A band narrower than the canvas still starts where the text does. */
+  .rc-shell:has(>.rc-aside) .rc-viewport>.mx-auto {
+    margin-inline-start: 0;
   }
 
   /* A photo band would run under the ToC and hide it, so this one keeps to the canvas. */

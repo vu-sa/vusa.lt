@@ -1,7 +1,7 @@
 <template>
   <component :is="band?.isBand === false ? 'div' : 'section'" :id="anchorId ? `rc-${anchorId}` : undefined"
     :class="band?.classes ?? []">
-    <div :class="['@container/rc-block container relative z-10 mx-auto px-4', INNER_CLASS[inner]]">
+    <div :class="['@container/rc-block relative z-10 mx-auto w-full px-(--rc-inset,1rem)', INNER_CLASS[inner]]">
       <SectionHeader v-if="!editable && title" :id="headingId" :title :subtitle :eyebrow :align :level="headingLevel" :show-separator :inverted="band?.tint === 'emphasis'" />
 
       <!-- Editable: same fields as SectionHeader.vue, laid out identically, but every

@@ -18,18 +18,16 @@ const meta = preview.meta({
     title: { control: 'text' },
     lead: { control: 'text' },
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg', 'xl'] },
-    spacing: { control: 'inline-radio', options: ['none', 'tight', 'default', 'loose'] },
   },
   args: {
     eyebrow: 'Atstovavimas',
     title: 'Studentų atstovai fakultetuose',
     lead: 'Rask savo fakulteto studentų atstovus, posėdžių darbotvarkes ir būdus prisidėti prie sprendimų.',
     size: 'lg',
-    spacing: 'default',
   },
   parameters: {
     layout: 'fullscreen',
-    controls: { include: ['eyebrow', 'title', 'lead', 'size', 'spacing'] },
+    controls: { include: ['eyebrow', 'title', 'lead', 'size'] },
   },
 });
 

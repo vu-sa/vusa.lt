@@ -1,6 +1,5 @@
 <template>
   <div class="study-sets-page">
-    <!-- Page Title Band per v0 redesign -->
     <PageTitleBand
       :eyebrow="$t('Studijos')"
       :title="$t('studySets.page_title')"
@@ -9,256 +8,160 @@
       <template #breadcrumbs>
         <PublicBreadcrumbs variant="inline" />
       </template>
-
-      <!-- Faculty selector in title band actions -->
-      <template v-if="tenantOptions.length > 0" #actions>
-        <Select v-model="selectedTenantId">
-          <SelectTrigger
-            :aria-label="$t('Padalinys')"
-            :class="[
-              'h-10 min-w-48 border border-border bg-background px-4 text-sm font-medium',
-              'text-foreground transition-colors hover:border-brand hover:text-brand',
-            ]"
-          >
-            <IFluentHatGraduation24Regular class="size-4 text-brand" />
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent align="end" class="min-w-48">
-            <SelectItem
-              v-for="option in tenantOptions"
-              :key="option.value"
-              :value="option.value"
-            >
-              {{ option.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </template>
     </PageTitleBand>
 
-    <section class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8 space-y-6">
-      <!-- Search and filters -->
-      <div v-if="selectedTenantId" class="flex flex-wrap items-center gap-3">
-        <div class="relative flex-grow min-w-64">
-          <input
-            v-model="searchQuery"
-            type="text"
-            :placeholder="$t('studySets.search_placeholder')"
-            :aria-label="$t('studySets.search_placeholder')"
-            :class="[
-              'h-10 w-full border border-input bg-background pl-9 pr-3 text-sm text-foreground',
-              'placeholder:text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
-            ]"
-          >
-          <IFluentSearch24Regular class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-        </div>
+    <section class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <PublicEmptyState
+        v-if="allSets.length === 0"
+        :title="$t('studySets.no_sets')"
+        :description="$t('studySets.no_sets_description')"
+      >
+        <template #icon>
+          <IFluentDocumentDismiss24Regular />
+        </template>
+      </PublicEmptyState>
 
-        <CheckControl
-          v-model="searchAllFaculties"
-          size="sm"
-          class="h-10 w-auto border border-input bg-background px-3 py-0 text-sm gap-2"
-          :label="$t('studySets.search_all_faculties')"
-        />
-
-        <Select v-model="selectedSemester">
-          <SelectTrigger class="h-10 w-auto min-w-36 shrink-0" :aria-label="$t('studySets.filter_semester')">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__all__">
-              {{ $t('studySets.all_semesters') }}
-            </SelectItem>
-            <SelectItem value="autumn">
-              {{ $t('studySets.autumn') }}
-            </SelectItem>
-            <SelectItem value="spring">
-              {{ $t('studySets.spring') }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-
-        <Button
-          v-if="hasActiveFilters"
-          voice="brand"
-          variant="ghost"
-          size="sm"
-          class="shrink-0"
-          @click="resetFilters"
-        >
-          <IFluentDismiss16Regular class="size-4 mr-1" />
-          {{ $t('studySets.reset_filters') }}
-        </Button>
-      </div>
-
-      <!-- Study sets for selected faculty -->
-      <template v-if="selectedTenantId">
-        <!-- No sets exist for this faculty and not searching all -->
-        <div
-          v-if="!searchAllFaculties && tenantStudySets.length === 0"
-          class="border border-border bg-card p-12 text-center"
-        >
-          <div class="mx-auto flex size-12 items-center justify-center border border-border bg-muted/40 text-muted-foreground mb-4">
-            <IFluentDocumentDismiss24Regular class="size-6" />
-          </div>
-          <p class="text-base font-medium text-foreground">
-            {{ $t('studySets.no_sets') }}
-          </p>
-          <p class="mt-1 text-sm text-muted-foreground">
-            {{ $t('studySets.no_sets_description') }}
-          </p>
-        </div>
-
-        <!-- Filters returned no results -->
-        <div
-          v-else-if="filteredStudySets.length === 0"
-          class="border border-border bg-card p-12 text-center"
-        >
-          <div class="mx-auto flex size-12 items-center justify-center border border-border bg-muted/40 text-muted-foreground mb-4">
-            <IFluentSearch24Regular class="size-6" />
-          </div>
-          <p class="text-base font-medium text-foreground">
-            {{ $t('studySets.no_results') }}
-          </p>
-          <p class="mt-1 text-sm text-muted-foreground">
-            {{ $t('studySets.no_results_description') }}
-          </p>
-        </div>
-
-        <div v-else class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div
-            v-for="set in filteredStudySets"
-            :key="set.id"
-            class="border border-border bg-card transition-colors hover:border-brand/40"
-          >
-            <!-- Set header -->
-            <div class="flex items-start justify-between gap-4 p-5 sm:p-6">
-              <div class="min-w-0">
-                <h2 class="text-lg font-semibold text-card-foreground leading-snug">
-                  {{ set.name }}
-                </h2>
-                <p v-if="set.description" class="mt-1.5 text-sm text-muted-foreground">
-                  {{ set.description }}
-                </p>
-                <Badge v-if="searchAllFaculties && set._tenantLabel" variant="outline" class="mt-2 text-brand border-brand/30">
-                  <IFluentHatGraduation16Regular class="size-3 mr-1" />
-                  {{ set._tenantLabel }}
-                </Badge>
-              </div>
-              <div class="flex shrink-0 items-center gap-2">
-                <Badge variant="outline" class="tabular-nums text-muted-foreground">
-                  {{ $tChoice('studySets.course_count', set.courses.length, { count: String(set.courses.length) }) }}
-                </Badge>
-                <Badge variant="secondary" class="tabular-nums">
-                  {{ set.total_credits }} {{ $tChoice('studySets.credits', set.total_credits) }}
-                </Badge>
-              </div>
+      <template v-else>
+        <div class="space-y-4" data-nosnippet>
+          <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <PublicSearchInput v-model="searchQuery" :placeholder="$t('studySets.search_placeholder')" />
+            <div class="flex flex-wrap items-center gap-2.5">
+              <PublicFilterPopover
+                :label="$t('Padalinys')"
+                :options="tenantOptions"
+                :selected="selectedTenants"
+                trigger-class="h-11 px-3"
+                @toggle="selectedTenants = toggled(selectedTenants, $event)"
+                @clear="selectedTenants = []"
+              />
+              <PublicFilterPopover
+                :label="$t('studySets.semester')"
+                :options="semesterOptions"
+                :selected="selectedSemesters"
+                trigger-class="h-11 px-3"
+                @toggle="selectedSemesters = toggled(selectedSemesters, $event)"
+                @clear="selectedSemesters = []"
+              />
             </div>
+          </div>
 
-            <!-- Courses table -->
-            <div v-if="getVisibleCourses(set).length > 0" class="px-5 sm:px-6 pb-2">
-              <table class="w-full text-sm">
-                <thead>
-                  <tr class="border-t border-border">
-                    <th class="py-2.5 pr-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      {{ $t('studySets.course_name') }}
-                    </th>
-                    <th class="py-2.5 pr-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      {{ $t('studySets.semester') }}
-                    </th>
-                    <th class="py-2.5 text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      {{ $t('studySets.credits_short') }}
-                    </th>
-                    <th class="py-2.5 pl-3 text-right">
-                      <span class="sr-only">{{ $t('studySets.reviews') }}</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-border">
-                  <template
-                    v-for="course in getVisibleCourses(set)"
-                    :key="course.id"
+          <div class="flex min-h-9 flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-2.5">
+            <ActiveFilterChips
+              class="flex-wrap"
+              :chips="activeChips"
+              :label="$t('Aktyvūs filtrai')"
+              @remove="id => activeChips.find(chip => chip.id === id)?.remove()"
+              @clear="clearFilters"
+            >
+              <template #remove-icon>
+                <IFluentDismiss16Regular aria-hidden="true" />
+              </template>
+            </ActiveFilterChips>
+            <p class="shrink-0 text-xs uppercase tracking-wider text-muted-foreground" role="status">
+              {{ $t('studySets.found', { count: String(filteredSets.length) }) }}
+            </p>
+          </div>
+        </div>
+
+        <PublicEmptyState
+          v-if="filteredSets.length === 0"
+          class="mt-8"
+          :title="$t('studySets.no_results')"
+          :description="$t('studySets.no_results_description')"
+        >
+          <template #icon>
+            <IFluentSearch24Regular />
+          </template>
+          <Button voice="brand" variant="outline" size="sm" @click="clearAll">
+            {{ $t('Išvalyti visus') }}
+          </Button>
+        </PublicEmptyState>
+
+        <div v-else class="mt-8 space-y-12">
+          <section v-for="group in groups" :key="group.id" :aria-labelledby="`study-sets-${group.id}`">
+            <EyebrowLabel :id="`study-sets-${group.id}`" as="h2" class="mb-3">
+              {{ group.label }}
+            </EyebrowLabel>
+
+            <HairlineList as="ul">
+              <li v-for="set in group.sets" :key="set.id" data-slot="study-set">
+                <h3>
+                  <button
+                    type="button"
+                    class="group -mx-4 flex w-[calc(100%+2rem)] items-center gap-4 px-4 py-5 text-left transition-colors hover:bg-foreground/[0.05] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                    :aria-expanded="isOpen(set)"
+                    :aria-controls="`study-set-${set.id}`"
+                    @click="openSets[set.id] = !isOpen(set)"
                   >
-                    <tr class="transition-colors hover:bg-muted/30">
-                      <td class="py-3 pr-4">
-                        <span class="font-medium text-card-foreground">{{ course.name }}</span>
-                      </td>
-                      <td class="py-3 pr-4">
-                        <Badge
-                          variant="outline"
-                        >
-                          {{ course.semester === 'autumn' ? $t('studySets.autumn') : $t('studySets.spring') }}
-                        </Badge>
-                      </td>
-                      <td class="py-3 text-right tabular-nums text-muted-foreground font-medium">
-                        {{ course.credits }}
-                      </td>
-                      <td class="py-3 pl-3 text-right">
+                    <span class="min-w-0 flex-1">
+                      <span :class="['block text-pretty font-bold leading-snug transition-colors group-hover:text-brand', isOpen(set) ? 'text-brand' : 'text-foreground']">
+                        {{ set.name }}
+                      </span>
+                      <span class="mt-1 block text-sm font-normal tabular-nums text-muted-foreground">
+                        {{ courseCount(set) }} · {{ credits(set.total_credits) }}
+                      </span>
+                    </span>
+                    <IFluentChevronDown20Regular
+                      :class="['size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:text-brand', isOpen(set) && 'rotate-180']"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </h3>
+
+                <div v-if="isOpen(set)" :id="`study-set-${set.id}`" class="border-l-2 border-brand pb-1 pl-4 sm:pl-6 mb-6">
+                  <p v-if="set.description" class="max-w-2xl pb-3 text-sm leading-relaxed text-muted-foreground">
+                    {{ set.description }}
+                  </p>
+
+                  <ul class="divide-y divide-border">
+                    <li v-for="course in visibleCourses(set)" :key="course.id" class="py-3" data-slot="study-set-course">
+                      <div class="flex items-center justify-between gap-4">
+                        <div class="min-w-0">
+                          <p class="text-pretty font-medium text-foreground">
+                            {{ course.name }}
+                          </p>
+                          <p class="mt-0.5 text-sm tabular-nums text-muted-foreground">
+                            {{ semesterLabel(course.semester) }} · {{ credits(course.credits) }}
+                          </p>
+                        </div>
                         <Button
                           v-if="course.reviews.length > 0"
-                          voice="brand"
-                          type="button"
-                          variant="ghost"
+                          voice="sentence"
+                          variant="outline"
                           size="sm"
-                          class="-my-1 h-7 px-2 text-muted-foreground hover:text-foreground"
-                          :aria-expanded="isCourseReviewsExpanded(set, course)"
-                          :aria-controls="getCourseReviewPanelId(set, course)"
-                          @click="toggleCourseReviews(set, course)"
+                          class="shrink-0 pointer-coarse:min-h-11"
+                          :aria-expanded="!!openReviews[course.id]"
+                          :aria-controls="`course-${course.id}-reviews`"
+                          @click="openReviews[course.id] = !openReviews[course.id]"
                         >
-                          <IFluentComment24Regular class="size-3.5" />
-                          <span class="sr-only">{{ $t('studySets.reviews') }}</span>
-                          <span class="tabular-nums text-xs ml-1">{{ course.reviews.length }}</span>
+                          <IFluentComment20Regular class="size-4" aria-hidden="true" />
+                          <span class="max-sm:sr-only">{{ $t('studySets.reviews') }}</span>
+                          <span class="tabular-nums">{{ course.reviews.length }}</span>
                         </Button>
-                      </td>
-                    </tr>
+                      </div>
 
-                    <tr
-                      v-if="isCourseReviewsExpanded(set, course)"
-                      :id="getCourseReviewPanelId(set, course)"
-                      class="bg-muted/20"
-                    >
-                      <td colspan="4" class="py-0">
-                        <div class="flex flex-col gap-3 p-4">
-                          <div
-                            v-for="review in course.reviews"
-                            :key="review.id"
-                            class="border border-border bg-background p-4"
-                          >
-                            <p class="text-xs font-semibold text-foreground">
-                              {{ review.lecturer }}
-                            </p>
-                            <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
-                              {{ review.comment }}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  </template>
-                </tbody>
-              </table>
-            </div>
+                      <ul v-if="openReviews[course.id]" :id="`course-${course.id}-reviews`" class="mt-3 space-y-2.5">
+                        <li v-for="review in course.reviews" :key="review.id" class="bg-secondary/50 p-4">
+                          <p class="text-sm font-bold text-foreground">
+                            {{ review.lecturer }}
+                          </p>
+                          <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+                            {{ review.comment }}
+                          </p>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
 
-            <!-- Footer with updated date -->
-            <div class="flex items-center justify-end px-5 sm:px-6 pb-4 pt-1">
-              <span class="text-xs text-muted-foreground">
-                {{ $t('studySets.updated', { date: set.updated_at }) }}
-              </span>
-            </div>
-          </div>
+                  <p class="pt-2 text-xs text-muted-foreground">
+                    {{ $t('studySets.updated', { date: set.updated_at }) }}
+                  </p>
+                </div>
+              </li>
+            </HairlineList>
+          </section>
         </div>
       </template>
-
-      <div v-else class="border border-border bg-card p-12 text-center">
-        <div class="mx-auto flex size-12 items-center justify-center border border-border bg-muted/40 text-muted-foreground mb-4">
-          <IFluentDocumentDismiss24Regular class="size-6" />
-        </div>
-        <p class="text-base font-medium text-foreground">
-          {{ $t('studySets.no_sets') }}
-        </p>
-        <p class="mt-1 text-sm text-muted-foreground">
-          {{ $t('studySets.no_sets_description') }}
-        </p>
-      </div>
     </section>
   </div>
 </template>
@@ -268,23 +171,28 @@ import { computed, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 
-import PageTitleBand from '@/Components/Public/Base/PageTitleBand.vue';
+import {
+  EyebrowLabel,
+  HairlineList,
+  PageTitleBand,
+  PublicEmptyState,
+  PublicFilterPopover,
+  PublicSearchInput,
+  type FilterOption,
+} from '@/Components/Public/Base';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
-import CheckControl from '@/Components/Shared/CheckControl.vue';
-import { usePageBreadcrumbs, BreadcrumbHelpers, createBreadcrumbItem } from '@/Composables/useBreadcrumbsUnified';
+import ActiveFilterChips from '@/Components/Shared/ActiveFilterChips.vue';
 import { Button } from '@/Components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { Badge } from '@/Components/ui/badge';
-import { formatVuFacultyShortname } from '@/Utils/Tenant';
+import { usePageBreadcrumbs, BreadcrumbHelpers, createBreadcrumbItem } from '@/Composables/useBreadcrumbsUnified';
 import { TenantType } from '@/Types/enums';
+import { formatVuFacultyShortname } from '@/Utils/Tenant';
 
-import IFluentDocumentDismiss24Regular from '~icons/fluent/document-dismiss-24-regular';
-import IFluentHatGraduation24Regular from '~icons/fluent/hat-graduation-24-regular';
-import IFluentHatGraduation16Regular from '~icons/fluent/hat-graduation-16-regular';
-import IFluentComment24Regular from '~icons/fluent/comment-24-regular';
-import IFluentSearch24Regular from '~icons/fluent/search-24-regular';
+import IFluentChevronDown20Regular from '~icons/fluent/chevron-down-20-regular';
+import IFluentComment20Regular from '~icons/fluent/comment-20-regular';
 import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
 import IFluentDocument16Regular from '~icons/fluent/document-16-regular';
+import IFluentDocumentDismiss24Regular from '~icons/fluent/document-dismiss-24-regular';
+import IFluentSearch24Regular from '~icons/fluent/search-24-regular';
 
 interface ReviewData {
   id: string;
@@ -307,7 +215,6 @@ interface StudySetData {
   total_credits: number;
   updated_at: string;
   courses: CourseData[];
-  _tenantLabel?: string;
 }
 
 interface TenantData {
@@ -334,120 +241,107 @@ usePageBreadcrumbs(() => {
 
 const page = usePage();
 
-const tenantOptions = computed(() =>
-  props.tenants.map(t => ({
-    value: String(t.id),
-    label: formatVuFacultyShortname(t),
+/** The unit's own subdomain wins over a `?faculty=` carried along by the unit switcher. */
+function initialTenants(): string[] {
+  const { tenant } = page.props;
+  const current = tenant?.type === TenantType.Padalinys
+    ? props.tenants.find(({ alias }) => alias === tenant.alias)
+    : undefined;
+  if (current) return [String(current.id)];
+
+  const requested = new URLSearchParams(window.location.search).get('faculty')?.split(',') ?? [];
+  return requested.filter(id => props.tenants.some(({ id: tenantId }) => String(tenantId) === id));
+}
+
+const searchQuery = ref('');
+const selectedTenants = ref(initialTenants());
+const selectedSemesters = ref<string[]>([]);
+const openSets = ref<Record<string, boolean>>({});
+const openReviews = ref<Record<string, boolean>>({});
+
+const query = computed(() => searchQuery.value.toLowerCase().trim());
+
+const toggled = (values: string[], value: string): string[] =>
+  values.includes(value) ? values.filter(item => item !== value) : [...values, value];
+
+const setsOf = (tenantId: number | string): StudySetData[] => props.studySetsByTenant[String(tenantId)] ?? [];
+const allSets = computed(() => Object.values(props.studySetsByTenant).flat());
+
+const tenantOptions = computed<FilterOption[]>(() => props.tenants
+  .filter(({ id }) => setsOf(id).length > 0 || selectedTenants.value.includes(String(id)))
+  .map(tenant => ({
+    value: String(tenant.id),
+    label: formatVuFacultyShortname(tenant),
+    count: setsOf(tenant.id).length,
   })));
 
-const getInitialTenantId = (): string => {
-  // Landing here via a subdomain switch (see PadalinysSelector) carries the previous
-  // tenant's `?faculty=` along with it — the current subdomain wins over that.
-  const currentTenant = page.props.tenant;
-  if (currentTenant?.type === TenantType.Padalinys) {
-    const match = props.tenants.find(t => t.alias === currentTenant.alias);
-    if (match) {
-      return String(match.id);
-    }
-  }
+const semesterLabel = (semester: string): string => (semester === 'autumn' ? $t('studySets.autumn') : $t('studySets.spring'));
 
-  const params = new URLSearchParams(window.location.search);
-  const facultyParam = params.get('faculty');
+const semesterOptions = computed<FilterOption[]>(() => ['autumn', 'spring'].map(semester => ({
+  value: semester,
+  label: semesterLabel(semester),
+  count: allSets.value.filter(set => set.courses.some(course => course.semester === semester)).length,
+})));
 
-  if (facultyParam && props.tenants.some(t => String(t.id) === facultyParam)) {
-    return facultyParam;
-  }
+const visibleCourses = (set: StudySetData): CourseData[] => (selectedSemesters.value.length === 0
+  ? set.courses
+  : set.courses.filter(course => selectedSemesters.value.includes(course.semester)));
 
-  return props.tenants.length > 0 ? String(props.tenants[0].id) : '';
-};
+function matches(set: StudySetData): boolean {
+  if (selectedSemesters.value.length > 0 && visibleCourses(set).length === 0) return false;
 
-const selectedTenantId = ref(getInitialTenantId());
-const searchQuery = ref('');
-const selectedSemester = ref('__all__');
-const searchAllFaculties = ref(false);
-const expandedCourseBySet = ref<Record<string, string | null>>({});
+  return !query.value
+    || [set.name, set.description ?? '', ...set.courses.map(course => course.name)]
+      .some(text => text.toLowerCase().includes(query.value));
+}
 
-const hasActiveFilters = computed(() => searchQuery.value !== '' || selectedSemester.value !== '__all__' || searchAllFaculties.value);
+const groups = computed(() => props.tenants
+  .filter(({ id }) => selectedTenants.value.length === 0 || selectedTenants.value.includes(String(id)))
+  .map(tenant => ({ id: tenant.id, label: formatVuFacultyShortname(tenant), sets: setsOf(tenant.id).filter(matches) }))
+  .filter(({ sets }) => sets.length > 0));
 
-const resetFilters = () => {
+const filteredSets = computed(() => groups.value.flatMap(({ sets }) => sets));
+
+/** A search or a semester is about courses, so the matching sets open until the reader closes them. */
+const isOpen = (set: StudySetData): boolean =>
+  openSets.value[set.id] ?? (query.value !== '' || selectedSemesters.value.length > 0);
+
+const credits = (count: number): string => `${count} ${$tChoice('studySets.credits', count)}`;
+const courseCount = (set: StudySetData): string =>
+  $tChoice('studySets.course_count', set.courses.length, { count: String(set.courses.length) });
+
+const activeChips = computed(() => [
+  ...tenantOptions.value.filter(({ value }) => selectedTenants.value.includes(value)).map(({ value, label }) => ({
+    id: `tenant-${value}`,
+    label,
+    remove: () => { selectedTenants.value = toggled(selectedTenants.value, value); },
+  })),
+  ...selectedSemesters.value.map(semester => ({
+    id: `semester-${semester}`,
+    label: semesterLabel(semester),
+    remove: () => { selectedSemesters.value = toggled(selectedSemesters.value, semester); },
+  })),
+]);
+
+function clearFilters(): void {
+  selectedTenants.value = [];
+  selectedSemesters.value = [];
+}
+
+function clearAll(): void {
   searchQuery.value = '';
-  selectedSemester.value = '__all__';
-  searchAllFaculties.value = false;
-};
+  clearFilters();
+}
 
-watch(selectedTenantId, (newId) => {
+watch([query, selectedSemesters], () => {
+  openSets.value = {};
+});
+
+watch(selectedTenants, (ids) => {
   const url = new URL(window.location.href);
-
-  if (newId && props.tenants.length > 0 && newId !== String(props.tenants[0].id)) {
-    url.searchParams.set('faculty', newId);
-  }
-  else {
-    url.searchParams.delete('faculty');
-  }
+  if (ids.length > 0) url.searchParams.set('faculty', ids.join(','));
+  else url.searchParams.delete('faculty');
 
   window.history.replaceState(window.history.state, '', url.toString());
-
-  resetFilters();
 });
-
-const tenantLabelMap = computed(() => {
-  const map: Record<string, string> = {};
-  for (const t of props.tenants) {
-    map[String(t.id)] = formatVuFacultyShortname(t);
-  }
-  return map;
-});
-
-const tenantStudySets = computed(() => {
-  return props.studySetsByTenant[selectedTenantId.value] || [];
-});
-
-const allStudySets = computed((): StudySetData[] => {
-  return Object.entries(props.studySetsByTenant).flatMap(([tenantId, sets]) =>
-    sets.map(set => ({ ...set, _tenantLabel: tenantLabelMap.value[tenantId] })));
-});
-
-const searchPool = computed(() => {
-  return searchAllFaculties.value ? allStudySets.value : tenantStudySets.value;
-});
-
-const filteredStudySets = computed(() => {
-  const query = searchQuery.value.toLowerCase().trim();
-  const semester = selectedSemester.value;
-
-  return searchPool.value.filter((set) => {
-    // Semester filter: set must have at least one course matching the semester
-    if (semester !== '__all__') {
-      const hasMatchingSemester = set.courses.some(c => c.semester === semester);
-      if (!hasMatchingSemester) return false;
-    }
-
-    // Search filter: match against set name, description, or any course name
-    if (query) {
-      const nameMatch = set.name.toLowerCase().includes(query);
-      const descMatch = set.description?.toLowerCase().includes(query) ?? false;
-      const courseMatch = set.courses.some(c => c.name.toLowerCase().includes(query));
-      if (!nameMatch && !descMatch && !courseMatch) return false;
-    }
-
-    return true;
-  });
-});
-
-const getVisibleCourses = (set: StudySetData): CourseData[] => {
-  if (selectedSemester.value === '__all__') return set.courses;
-  return set.courses.filter(c => c.semester === selectedSemester.value);
-};
-
-const getCourseReviewPanelId = (set: StudySetData, course: CourseData): string => {
-  return `study-set-${set.id}-course-${course.id}-reviews`;
-};
-
-const isCourseReviewsExpanded = (set: StudySetData, course: CourseData): boolean => {
-  return expandedCourseBySet.value[set.id] === course.id;
-};
-
-const toggleCourseReviews = (set: StudySetData, course: CourseData): void => {
-  expandedCourseBySet.value[set.id] = isCourseReviewsExpanded(set, course) ? null : course.id;
-};
 </script>

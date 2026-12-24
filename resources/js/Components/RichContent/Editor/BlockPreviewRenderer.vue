@@ -88,7 +88,7 @@ const emit = defineEmits<{
 
 type BlockPreviewRendererProps = typeof props;
 
-const layoutClasses = computed(() => blockLayoutClasses(props.element));
+const layoutClasses = computed(() => blockLayoutClasses(props.element, props.band));
 const type = computed(() => getContentType(props.element.type));
 // Full-screen editor only: is this block actually being edited right now (not merely
 // `inlineEditable`-capable, and not the "preview" mode that shows the published look

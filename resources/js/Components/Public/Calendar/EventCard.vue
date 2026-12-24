@@ -3,22 +3,8 @@
     class="group flex flex-col transition-colors"
     data-slot="event-card"
   >
-    <component
-      :is="useInertia ? Link : 'a'"
-      v-if="variant === 'compact'"
-      :href="eventHref"
-      class="flex items-center gap-4 border-b border-border py-4 hover:bg-secondary/40 pointer-coarse:min-h-11"
-    >
-      <DatePlate :date="eventDateObj" class="w-14 border border-border bg-secondary/40" />
-      <span class="min-w-0 flex-1">
-        <span class="block text-sm font-bold text-foreground transition-colors group-hover:text-brand"><SearchMatch v-if="titleMatch" :match="titleMatch" /><template v-else>{{ eventTitle }}</template></span>
-        <span class="mt-1 block text-xs text-muted-foreground">{{ formattedDateTime }}</span>
-      </span>
-      <IFluentArrowUpRight20Regular class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-    </component>
     <!-- 16:10 fixed-ratio image frame per v0 design -->
     <component :is="useInertia ? Link : 'a'"
-      v-else
       :href="eventHref"
       class="relative aspect-[16/9] overflow-hidden border border-border bg-secondary"
     >
@@ -75,7 +61,7 @@
     </component>
 
     <!-- Content -->
-    <div v-if="variant !== 'compact'" class="flex flex-1 flex-col pt-4">
+    <div class="flex flex-1 flex-col pt-4">
       <!-- Title -->
       <h2 class="text-pretty text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
         <component :is="useInertia ? Link : 'a'" :href="eventHref">
@@ -158,7 +144,7 @@ const page = usePage();
 
 const props = withDefaults(defineProps<{
   event: CalendarEventLike | App.Entities.Calendar;
-  variant?: 'upcoming' | 'past' | 'compact';
+  variant?: 'upcoming' | 'past';
   showBadges?: boolean;
   inertia?: boolean;
 }>(), {

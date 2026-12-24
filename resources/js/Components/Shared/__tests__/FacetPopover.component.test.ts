@@ -30,6 +30,13 @@ describe('FacetOptionList', () => {
     expect(wrapper.emitted('toggle')?.[0]).toEqual(['2']);
   });
 
+  // A tick that inherits the row's dark text flashes dark while the box fades in.
+  it('gives the checkbox its tick colour before it is ticked', () => {
+    const wrapper = mount(FacetOptionList, { props: { options: options(1), selected: [] } });
+
+    expect(wrapper.get('button[role="checkbox"] [aria-hidden="true"]').classes()).toContain('text-brand-foreground');
+  });
+
   it('renders single-choice rows in radio mode', () => {
     const wrapper = mount(FacetOptionList, { props: { options: options(2), selected: ['0'], mode: 'radio', label: 'Kadencija' } });
 

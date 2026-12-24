@@ -5,7 +5,6 @@
     :rel="isExternal ? 'noopener' : undefined"
     :title
     :meta="metaText"
-    class="px-4"
   >
     <template #leading>
       <div class="flex size-9 items-center justify-center overflow-hidden bg-secondary">
