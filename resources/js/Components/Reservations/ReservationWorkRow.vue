@@ -7,7 +7,7 @@
       </p>
 
       <!-- As wide as three photos, so the names line up from row to row; a phone shows one, beside the text. -->
-      <ResourceThumbStack :resources="items" class="col-start-1 row-span-2 row-start-1 mt-0.5 shrink-0 sm:mt-0 sm:w-19" />
+      <ResourceThumbStack :resources="items" class="col-start-1 row-span-2 row-start-1 mt-0.5 shrink-0 sm:mt-0 sm:w-22" />
 
       <div class="col-start-2 min-w-0 flex-1">
         <Link

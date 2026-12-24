@@ -4,7 +4,6 @@
       v-for="(url, index) in photos.length > 0 ? photos : [null]"
       :key="index"
       :url
-      size="sm"
       :class="['bg-background ring-2 ring-background', index > 0 && '-ml-4 max-sm:hidden']"
     />
   </span>
