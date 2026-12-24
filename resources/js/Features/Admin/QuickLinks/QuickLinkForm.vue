@@ -35,7 +35,7 @@
           id="text"
           v-model="form.text"
           type="text"
-          :placeholder="$t('Įrašyti tekstą...')"
+          :placeholder="$t('navigation.placeholders.quick_link')"
         />
       </FormFieldWrapper>
 

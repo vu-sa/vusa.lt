@@ -11,7 +11,7 @@
     @submit="submit"
   >
     <FormFieldWrapper id="navigation-root-name" :label="$t('navigation.form.name')" required :error="form.errors.name">
-      <Input id="navigation-root-name" v-model="form.name" />
+      <Input id="navigation-root-name" v-model="form.name" :placeholder="$t('navigation.placeholders.name_root')" />
     </FormFieldWrapper>
 
     <div class="u-panel overflow-hidden">

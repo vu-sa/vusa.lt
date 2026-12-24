@@ -46,20 +46,20 @@
         </div>
 
         <FormFieldWrapper id="name" :label="$t('navigation.form.name')" required :error="form.errors.name">
-          <Input id="name" v-model="form.name" type="text" />
+          <Input id="name" v-model="form.name" type="text" :placeholder="$t(`navigation.placeholders.name_${linkType}`)" />
         </FormFieldWrapper>
 
         <div v-if="shows('cta')" :class="PAIR_CLASS">
           <FormFieldWrapper id="eyebrow" :label="$t('navigation.form.eyebrow')" :hint="$t('navigation.form.eyebrow_hint')">
-            <Input id="eyebrow" v-model="form.extra_attributes.eyebrow" type="text" />
+            <Input id="eyebrow" v-model="form.extra_attributes.eyebrow" type="text" :placeholder="$t('navigation.placeholders.eyebrow')" />
           </FormFieldWrapper>
           <FormFieldWrapper id="cta" :label="$t('navigation.form.cta')" :hint="$t('navigation.form.cta_hint')">
-            <Input id="cta" v-model="form.extra_attributes.cta" type="text" />
+            <Input id="cta" v-model="form.extra_attributes.cta" type="text" :placeholder="$t('navigation.placeholders.cta')" />
           </FormFieldWrapper>
         </div>
 
         <FormFieldWrapper v-if="shows('description')" id="description" :label="$t('navigation.form.description')" :error="fieldError('extra_attributes.description')">
-          <Textarea id="description" v-model="form.extra_attributes.description" rows="2" />
+          <Textarea id="description" v-model="form.extra_attributes.description" rows="2" :placeholder="$t('navigation.placeholders.description')" />
         </FormFieldWrapper>
 
         <FormFieldWrapper v-if="shows('icon')" id="icon" :label="$t('navigation.form.icon')">
@@ -102,7 +102,7 @@
       <FormPanel v-if="shows('small_text')" :title="$t('navigation.form.section_emphasis')" :icon="Sparkles" flush>
         <div class="space-y-5 p-4">
           <FormFieldWrapper id="small_text" :label="$t('navigation.form.small_text')">
-            <Input id="small_text" v-model="form.extra_attributes.small_text" type="text" />
+            <Input id="small_text" v-model="form.extra_attributes.small_text" type="text" :placeholder="$t('navigation.placeholders.small_text')" />
           </FormFieldWrapper>
 
           <FormFieldWrapper v-if="form.extra_attributes.small_text" id="badge_variant" :label="$t('navigation.form.badge_variant')" :error="fieldError('extra_attributes.badge_variant')">
