@@ -124,7 +124,7 @@
           </p>
         </div>
 
-        <div v-else class="grid gap-6 lg:grid-cols-2">
+        <div v-else class="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div
             v-for="set in filteredStudySets"
             :key="set.id"

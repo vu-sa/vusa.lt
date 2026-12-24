@@ -159,6 +159,7 @@ return [
     'text_box_answer_plural' => 'atsakymų',
     'text_box_submit' => 'Pateikti',
     'text_box_success' => 'Tavo atsakymas buvo pateiktas. Ačiū!',
+    'text_box_label' => 'Tavo atsakymas',
     'text_box_error' => 'Atsakymo pateikti nepavyko. Bandyk dar kartą.',
     'text_box_export_excel' => 'Eksportuoti į Excel',
     'text_box_delete' => 'Ištrinti',

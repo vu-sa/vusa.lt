@@ -159,6 +159,7 @@ return [
     'text_box_answer_plural' => 'responses',
     'text_box_submit' => 'Submit',
     'text_box_success' => 'Your response has been submitted. Thank you!',
+    'text_box_label' => 'Your answer',
     'text_box_error' => 'Your answer could not be submitted. Please try again.',
     'text_box_export_excel' => 'Export to Excel',
     'text_box_delete' => 'Delete',
