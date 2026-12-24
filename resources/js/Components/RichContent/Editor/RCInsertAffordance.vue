@@ -4,7 +4,7 @@
       <div class="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-transparent transition-colors group-hover/insert:bg-zinc-300 dark:group-hover/insert:bg-zinc-600" />
       <DropdownMenu>
         <DropdownMenuTrigger as-child>
-          <button :class="['relative z-10 flex items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-500 shadow-sm transition-opacity hover:border-zinc-400 hover:text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800 dark:hover:border-zinc-500', alwaysVisible ? 'opacity-100' : 'opacity-0 group-hover/insert:opacity-100', compact ? 'h-4 w-4' : 'h-5 w-5']">
+          <button type="button" :aria-label="$t('rich-content.insert_content_block')" :class="['relative z-10 flex items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-500 shadow-sm transition-opacity hover:border-zinc-400 hover:text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800 dark:hover:border-zinc-500', alwaysVisible ? 'opacity-100' : 'opacity-0 group-hover/insert:opacity-100 focus-visible:opacity-100', compact ? 'h-4 w-4' : 'h-5 w-5']">
             <IFluentAdd24Regular :class="compact ? 'h-2.5 w-2.5' : 'h-3 w-3'" />
           </button>
         </DropdownMenuTrigger>

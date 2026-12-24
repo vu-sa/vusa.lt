@@ -124,19 +124,21 @@ export default defineConfig({
           VitePWA({ devOptions: { enabled: false } }),
         ],
         resolve: {
-          alias: {
-            // Before `@`, as in .storybook/main.ts: a story must not open the real websocket.
-            '@/echo': path.resolve(__dirname, 'resources/js/mocks/echo.ts'),
-            ...alias,
-            '#storybook/preview': path.resolve(__dirname, '.storybook/preview.ts'),
-            '@/mocks/inertia': path.resolve(__dirname, 'resources/js/mocks/inertia.mock.ts'),
-            '@/mocks/i18n': path.resolve(__dirname, 'resources/js/mocks/i18n.ts'),
-            '@/mocks/route': path.resolve(__dirname, 'resources/js/mocks/route.ts'),
-            // Must match .storybook/main.ts so `storybook dev` and `test:storybook` resolve
-            // identical mocks for Inertia and i18n.
-            '@inertiajs/vue3': path.resolve(__dirname, 'resources/js/mocks/inertia.storybook.ts'),
-            'laravel-vue-i18n': path.resolve(__dirname, 'resources/js/mocks/i18n.ts'),
-          },
+          alias: [
+            // An array keeps this before `@`, which would match it first: a story must not open the real websocket.
+            { find: '@/echo', replacement: path.resolve(__dirname, 'resources/js/mocks/echo.ts') },
+            ...Object.entries({
+              ...alias,
+              '#storybook/preview': path.resolve(__dirname, '.storybook/preview.ts'),
+              '@/mocks/inertia': path.resolve(__dirname, 'resources/js/mocks/inertia.mock.ts'),
+              '@/mocks/i18n': path.resolve(__dirname, 'resources/js/mocks/i18n.ts'),
+              '@/mocks/route': path.resolve(__dirname, 'resources/js/mocks/route.ts'),
+              // Must match .storybook/main.ts so `storybook dev` and `test:storybook` resolve
+              // identical mocks for Inertia and i18n.
+              '@inertiajs/vue3': path.resolve(__dirname, 'resources/js/mocks/inertia.storybook.ts'),
+              'laravel-vue-i18n': path.resolve(__dirname, 'resources/js/mocks/i18n.ts'),
+            }).map(([find, replacement]) => ({ find, replacement })),
+          ],
         },
         // Storybook's renderer and Reka UI must share the same Vue runtime.
         optimizeDeps: { include: ['vue', '@vue/runtime-core'] },

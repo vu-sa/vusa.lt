@@ -40,7 +40,7 @@
     </div>
 
     <!-- Title -->
-    <component :is="headingTag" class="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+    <component :is="headingTag ?? defaultHeadingTag" class="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
       <slot name="title">
         {{ displayTitle }}
       </slot>
@@ -132,7 +132,7 @@ import TurtleMascot from '@/Components/Patterns/TurtleMascot.vue';
 import { Button } from '@/Components/ui/button';
 import { cn } from '@/Utils/Shadcn/utils';
 
-import { QUIET_EMPTY_STATE_KEY } from './emptyState';
+import { EMPTY_STATE_HEADING_KEY, QUIET_EMPTY_STATE_KEY } from './emptyState';
 
 interface Props {
   /**
@@ -163,9 +163,11 @@ const props = withDefaults(defineProps<Props>(), {
   docsLabel: undefined,
   docsHref: undefined,
   clearLabel: undefined,
-  headingTag: 'h3',
+  headingTag: undefined,
   class: undefined,
 });
+
+const defaultHeadingTag = inject(EMPTY_STATE_HEADING_KEY, 'h3');
 
 const emit = defineEmits<{
   (e: 'action'): void;

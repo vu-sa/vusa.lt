@@ -1,6 +1,7 @@
 import { computed, defineComponent, h, type Component } from 'vue';
 
 import { type ApiRoutes, stubApi } from './emptyApi';
+import { trackPageAddress } from './pageAddress';
 
 interface RenderPageOptions<Args> {
   props: (args: Args) => Record<string, unknown>;
@@ -15,8 +16,10 @@ interface RenderPageOptions<Args> {
 export const renderPage = <Args extends object>(page: Component, { props, apiRoutes }: RenderPageOptions<Args>) => (args: Args) => ({
   setup() {
     const key = computed(() => JSON.stringify(args));
+    const clearAddress = trackPageAddress();
     const Page = defineComponent({
       setup() {
+        clearAddress();
         if (apiRoutes) stubApi(undefined, apiRoutes(args));
 
         return () => h(page, props(args));
