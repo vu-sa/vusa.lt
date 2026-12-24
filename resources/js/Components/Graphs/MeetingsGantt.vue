@@ -23,7 +23,7 @@
           }"
         >
           <!-- header spacer (align with axis height + its bottom border) -->
-          <div class="sticky top-0 z-20 border-b border-border bg-(--inset)" />
+          <div class="sticky top-0 z-20 border-b border-border bg-muted" />
           <template v-for="(row, idx) in layoutRows" :key="row.key">
             <div v-if="row.type === 'group'"
               class="sticky top-[23px] z-[30] truncate border-b border-border bg-muted px-3 py-1 text-xs font-semibold text-foreground">

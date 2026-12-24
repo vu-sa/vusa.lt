@@ -1,7 +1,8 @@
 <template>
   <div
     :class="[
-      'z-20 rounded-tr-lg border-b border-border bg-background',
+      'z-20 border-b border-border bg-background',
+      besideSidebar ? 'lg:rounded-tr-lg' : 'rounded-t-lg',
       sticky && 'sticky top-[var(--shell-chrome-height,0px)]',
     ]"
     data-slot="file-manager-toolbar"
@@ -127,6 +128,8 @@ import PathBreadcrumb from './PathBreadcrumb.vue';
 
 const props = withDefaults(defineProps<{
   path: string;
+  /** Which corners of the panel the toolbar meets. */
+  besideSidebar?: boolean;
   search: string;
   searchEverywhere?: boolean;
   searching?: boolean;

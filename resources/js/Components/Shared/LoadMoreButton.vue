@@ -14,7 +14,7 @@ import { Button, type ButtonVariants } from '@/Components/ui/button';
 
 defineProps<{
   hasMore: boolean;
-  loading: boolean;
+  loading?: boolean;
   label?: string;
   voice?: ButtonVariants['voice'];
 }>();

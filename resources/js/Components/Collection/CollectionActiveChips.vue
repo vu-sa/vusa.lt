@@ -1,6 +1,6 @@
 <template>
   <div class="flex min-h-9 min-w-0 items-center gap-2 overflow-x-auto lg:flex-wrap lg:overflow-visible" data-slot="collection-active-chips">
-    <ActiveFilterChips :chips="labelled" class="min-w-0" @remove="id => emit('remove', id)" @clear="emit('clear')">
+    <ActiveFilterChips :chips="labelled" voice="sentence" class="min-w-0" @remove="id => emit('remove', id)" @clear="emit('clear')">
       <template #remove-icon>
         <X aria-hidden="true" />
       </template>

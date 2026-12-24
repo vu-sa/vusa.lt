@@ -1,11 +1,11 @@
 <template>
   <div class="flex flex-nowrap items-center gap-2 lg:flex-wrap" data-slot="active-filter-chips">
     <template v-if="chips.length > 0">
-      <span v-if="label" class="mr-1 shrink-0 text-xs font-semibold text-muted-foreground">{{ label }}:</span>
+      <span v-if="label" :class="['mr-1 shrink-0 text-xs text-muted-foreground', voice === 'brand' ? 'font-bold uppercase tracking-wider' : 'font-semibold']">{{ label }}:</span>
       <span
         v-for="chip in chips"
         :key="chip.id"
-        class="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border u-control-ground pl-2.5 text-xs font-medium text-foreground pointer-coarse:min-h-11"
+        class="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border u-control-ground pl-2.5 [--button-outline-fill:var(--control-fill)] text-xs font-medium text-foreground pointer-coarse:min-h-11"
       >
         {{ chip.label }}
         <button
@@ -19,7 +19,10 @@
       </span>
       <button
         type="button"
-        class="inline-flex h-8 shrink-0 items-center gap-1.5 px-1 text-xs font-semibold text-brand hover:text-foreground pointer-coarse:min-h-11 [&_svg]:size-3.5"
+        :class="[
+          'inline-flex h-8 shrink-0 items-center gap-1.5 px-1 text-xs pointer-coarse:min-h-11 [&_svg]:size-3.5',
+          voice === 'brand' ? 'font-bold uppercase tracking-wider text-muted-foreground hover:text-brand' : 'font-semibold text-brand hover:text-foreground',
+        ]"
         data-slot="active-filter-chips-clear"
         @click="emit('clear')"
       >
@@ -34,11 +37,15 @@
 import { trans as $t } from 'laravel-vue-i18n';
 
 /** What a list is narrowed by, one removable chip each. */
-defineProps<{
+withDefaults(defineProps<{
   chips: { id: string; label: string }[];
   /** Said before the chips, e.g. „Aktyvūs filtrai“. */
   label?: string;
-}>();
+  voice?: 'brand' | 'sentence';
+}>(), {
+  label: undefined,
+  voice: 'brand',
+});
 
 const emit = defineEmits<{
   remove: [id: string];

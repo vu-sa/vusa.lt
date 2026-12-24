@@ -4,7 +4,6 @@
     <SearchField
       v-model="text"
       class="flex-1"
-      input-class="text-base md:text-sm"
       :loading
       :placeholder
       :clear-label="$t('Išvalyti paiešką')"

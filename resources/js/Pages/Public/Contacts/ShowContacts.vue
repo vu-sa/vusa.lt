@@ -160,7 +160,7 @@
         </div>
 
         <!-- Empty State -->
-        <PublicEmptyState v-else-if="!hasResults && !isSearching" :title="$t('search.no_institutions_found')" :description="$t('search.no_institutions_criteria')">
+        <PublicEmptyState v-else-if="!hasResults && !isSearching" heading-tag="h3" :title="$t('search.no_institutions_found')" :description="$t('search.no_institutions_criteria')">
           <template #icon>
             <IFluentBuilding20Regular aria-hidden="true" />
           </template>
@@ -200,15 +200,10 @@
         <LoadMoreButton
           class="mt-8"
           voice="brand"
-          :has-more="hasMoreResults"
-          :loading="isLoadingMore"
-          :label="isLoadingMore ? $t('Kraunama...') : $t('search.load_more_results')"
+          :has-more="hasMoreResults && !isLoadingMore"
+          :label="$t('search.load_more_results')"
           @load="searchController.loadMore"
-        >
-          <template #spinner>
-            <IFluentArrowSync20Regular class="size-4 animate-spin" />
-          </template>
-        </LoadMoreButton>
+        />
       </div>
     </section>
   </div>
@@ -238,7 +233,6 @@ import { TenantType } from '@/Types/enums';
 
 import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
 import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
-import IFluentArrowSync20Regular from '~icons/fluent/arrow-sync-20-regular';
 import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
 import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
 import IFluentPeople16Regular from '~icons/fluent/people-16-regular';

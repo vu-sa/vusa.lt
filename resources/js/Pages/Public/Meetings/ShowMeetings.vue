@@ -157,15 +157,10 @@
         <LoadMoreButton
           class="mt-8"
           voice="brand"
-          :has-more="hasMoreResults"
-          :loading="isLoadingMore"
-          :label="isLoadingMore ? $t('Kraunama...') : $t('search.load_more_results')"
+          :has-more="hasMoreResults && !isLoadingMore"
+          :label="$t('search.load_more_results')"
           @load="searchController.loadMore"
-        >
-          <template #spinner>
-            <IFluentArrowSync20Regular class="size-4 animate-spin" />
-          </template>
-        </LoadMoreButton>
+        />
       </div>
     </section>
   </div>
@@ -197,7 +192,6 @@ import IFluentArrowSortDownLines24Regular from '~icons/fluent/arrow-sort-down-li
 import IFluentArrowSortUpLines24Regular from '~icons/fluent/arrow-sort-up-lines-24-regular';
 import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
 import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
-import IFluentArrowSync20Regular from '~icons/fluent/arrow-sync-20-regular';
 import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
 import IFluentCalendarLtr24Regular from '~icons/fluent/calendar-ltr-24-regular';
 

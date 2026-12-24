@@ -13,7 +13,7 @@
       v-bind="$attrs"
       type="search"
       :placeholder
-      :aria-label="ariaLabel ?? placeholder"
+      :aria-label="ariaLabel ?? ($attrs.id ? undefined : placeholder)"
       autocomplete="off"
       :class="cn(
         searchFieldClass,

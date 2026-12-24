@@ -119,7 +119,7 @@
       <!-- Desktop Sidebar (lg+) -->
       <aside class="hidden lg:block lg:col-span-4 xl:col-span-3">
         <div class="lg:sticky lg:top-24 space-y-4">
-          <section class="u-panel">
+          <section class="u-panel overflow-hidden">
             <h2 class="border-b border-border px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {{ $t('Žingsniai') }}
             </h2>
@@ -173,7 +173,7 @@
 
       <!-- Main Step Content -->
       <main class="lg:col-span-8 xl:col-span-9 space-y-4">
-        <section class="u-panel">
+        <section class="u-panel overflow-hidden">
           <div class="border-b border-border px-4 py-2.5 sm:px-6 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
               <div class="flex size-7 shrink-0 items-center justify-center rounded-md border border-brand-fill bg-brand-fill text-brand-foreground">

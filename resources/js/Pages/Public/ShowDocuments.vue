@@ -152,7 +152,7 @@
         <!-- Active Filter Chips & Hit Count -->
         <div class="min-h-9 flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-2.5">
           <!-- Active Filter Chips -->
-          <div class="flex min-h-7 flex-wrap items-center gap-2">
+          <div class="flex min-h-8 flex-wrap pointer-coarse:min-h-11 items-center gap-2">
             <template v-if="hasActiveFilters">
               <ActiveFilterChips
                 class="flex-wrap"
@@ -166,7 +166,7 @@
                 </template>
               </ActiveFilterChips>
             </template>
-            <div v-else class="h-7" />
+            <div v-else class="h-8 pointer-coarse:h-11" />
           </div>
 
           <!-- Total count indicator -->

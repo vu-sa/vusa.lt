@@ -1,6 +1,6 @@
 <template>
   <article
-    class="u-panel"
+    class="u-panel overflow-hidden"
     data-slot="discussion-topic"
     :data-topic-id="topic.id"
     :data-closed="closed || undefined"

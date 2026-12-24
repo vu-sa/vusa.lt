@@ -404,6 +404,8 @@ type BadgeVariantOption = (typeof badgeVariantOptions)[number];
 const badgeVariantSegmentOptions: FormSegmentOption<BadgeVariantOption>[] = badgeVariantOptions.map(variant => ({
   value: variant,
   label: '',
+  // Neutral, so each badge stays readable on the chosen tile.
+  activeClass: 'border-foreground/25 bg-foreground/[0.12] text-foreground',
 }));
 
 const badgeVariant = computed<BadgeVariantOption>({

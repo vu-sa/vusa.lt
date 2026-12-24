@@ -35,6 +35,7 @@
         <FileManagerHeader
           ref="headerRef"
           :path="props.path"
+          :beside-sidebar="hasSidebar"
           :search
           :search-everywhere
           :searching="props.searching"
