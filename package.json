@@ -30,6 +30,7 @@
     "docs:screenshots": "DOCS_SCREENSHOTS=1 vendor/bin/pest tests/Browser --parallel --compact; mkdir -p docs/public/screenshots && cp -r tests/Browser/Screenshots/docs/. docs/public/screenshots/",
     "storybook": "STORYBOOK=true storybook dev -p 6006 --host 0.0.0.0",
     "storybook:build": "STORYBOOK=true storybook build",
+    "storybook:preview": "STORYBOOK=true vite preview --outDir storybook-static --port 6006 --strictPort --host 0.0.0.0",
     "typecheck": "vue-tsc --noEmit",
     "typecheck:ratchet": "node scripts/typecheck-ratchet.mjs",
     "typecheck:baseline": "node scripts/typecheck-ratchet.mjs --update",
