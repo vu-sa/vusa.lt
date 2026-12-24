@@ -1,3 +1,4 @@
+import { expect, screen, userEvent, within } from 'storybook/test';
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
@@ -8,6 +9,7 @@ import {
   quickLinkTrash,
   tenant,
 } from '@/mocks/adminCollectionFixtures';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import IndexQuickLink from './IndexQuickLink.vue';
@@ -15,6 +17,7 @@ import IndexQuickLink from './IndexQuickLink.vue';
 const states = {
   results: collectionStates.results,
   empty: collectionStates.empty,
+  noMatch: collectionStates.noMatch,
   reader: collectionStates.reader,
   trash: collectionStates.trash,
 };
@@ -30,6 +33,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     entity: 'quickLink',
     states,
     initial: 'results',
+    trashRows: quickLinkTrash,
     props: state => ({
       quickLinks: rows(state),
       tenant,
@@ -48,7 +52,19 @@ const meta = preview.type<{ args: { state: State } }>().meta({
 export default meta;
 
 export const Default = meta.story();
-export const NoMatch = meta.story({ args: { state: 'empty' } });
+export const Empty = meta.story({ args: { state: 'empty' } });
+export const NoMatch = meta.story({ args: { state: 'noMatch' } });
 export const Trash = meta.story({ args: { state: 'trash' } });
 export const Reader = meta.story({ args: { state: 'reader' } });
 export const Phone = meta.story({ ...phoneStory });
+
+export const Reorder = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('reorder-button'));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Keisti tvarką' }));
+    await expect(await dialog.findByText(quickLinkRows[0]!.text)).toBeVisible();
+  },
+});

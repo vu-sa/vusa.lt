@@ -17,6 +17,7 @@ const states = {
   results: collectionStates.results,
   loading: 'Atnaujinama',
   empty: collectionStates.empty,
+  noMatch: collectionStates.noMatch,
   reader: collectionStates.reader,
   trash: collectionStates.trash,
 };
@@ -32,9 +33,10 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     entity: 'banner',
     states,
     initial: 'results',
+    trashRows: bannerTrash,
     rememberedSort: 'title:asc',
-    props: state => ({ banners: paginated(rows(state)), showDeleted: state === 'trash', deletedCount: bannerTrash.length }),
-    routes: state => databaseCollection('banners', state === 'loading' ? 'pending' : state === 'trash' ? bannerTrash : bannerRows, row => ({ is_active: String(row.is_active) })),
+    props: state => ({ banners: paginated(state === 'noMatch' ? [] : rows(state)), showDeleted: state === 'trash', deletedCount: bannerTrash.length }),
+    routes: state => databaseCollection('banners', state === 'loading' ? 'pending' : rows(state), row => ({ is_active: String(row.is_active) })),
   }),
   title: 'Admin/Collections/Content/Banners',
   component: IndexBanner as Component,
@@ -45,7 +47,8 @@ export default meta;
 
 export const Default = meta.story();
 export const Refreshing = meta.story({ args: { state: 'loading' } });
-export const NoMatch = meta.story({ args: { state: 'empty' } });
+export const Empty = meta.story({ args: { state: 'empty' } });
+export const NoMatch = meta.story({ args: { state: 'noMatch' } });
 export const Trash = meta.story({ args: { state: 'trash' } });
 export const Reader = meta.story({ args: { state: 'reader' } });
 export const Phone = meta.story({ ...phoneStory });

@@ -18,6 +18,7 @@ const states = {
   results: collectionStates.results,
   loading: 'Atnaujinama',
   empty: collectionStates.empty,
+  noMatch: collectionStates.noMatch,
   reader: collectionStates.reader,
   trash: collectionStates.trash,
 };
@@ -33,9 +34,11 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     entity: 'calendar',
     states,
     initial: 'results',
+    trashRows: eventTrash,
     rememberedSort: 'date:asc',
-    props: state => ({ calendar: paginated(rows(state)), eventTypes, deletedCount: eventTrash.length }),
-    routes: state => databaseCollection('calendar', state === 'loading' ? 'pending' : state === 'trash' ? eventTrash : eventRows, row => ({
+    sharedProps: () => ({ eventTypes }),
+    props: state => ({ calendar: paginated(state === 'noMatch' ? [] : rows(state)), eventTypes, deletedCount: eventTrash.length }),
+    routes: state => databaseCollection('calendar', state === 'loading' ? 'pending' : rows(state), row => ({
       event_type_id: row.event_type_id !== null ? String(row.event_type_id) : '',
       is_draft: row.is_draft ? '1' : '0',
       untyped: row.event_type_id === null ? 'true' : 'false',
@@ -50,7 +53,8 @@ export default meta;
 
 export const Default = meta.story();
 export const Refreshing = meta.story({ args: { state: 'loading' } });
-export const NoMatch = meta.story({ args: { state: 'empty' } });
+export const Empty = meta.story({ args: { state: 'empty' } });
+export const NoMatch = meta.story({ args: { state: 'noMatch' } });
 export const Trash = meta.story({ args: { state: 'trash' } });
 export const Reader = meta.story({ args: { state: 'reader' } });
 export const Phone = meta.story({ ...phoneStory });

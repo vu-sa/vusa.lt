@@ -1,11 +1,13 @@
+import { trans } from 'laravel-vue-i18n';
 import { expect, screen, userEvent, within } from 'storybook/test';
 import { defineComponent, h, ref, type Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
-import { fileRoutes, fileRows, localFileThumbnails, resetCollectionState } from '@/mocks/adminCollectionFixtures';
+import { fileFolders, fileRoutes, fileRows, localFileThumbnails, resetCollectionState } from '@/mocks/adminCollectionFixtures';
 import { formStage } from '@/mocks/formStory';
 import { inDocsFrame, openOverlay, overlayStory } from '@/mocks/overlayStory';
+import { phoneStory } from '@/mocks/phoneStory';
 
 import FileSelector from './FileSelector.vue';
 
@@ -70,3 +72,21 @@ export const ImagesOnly = meta.story({
   args: { uploadAccept: '.jpg', uploadExtensions: ['jpg'] },
   play: openOverlay,
 });
+
+export const Loading = meta.story({
+  parameters: { apiRoutes: { '/mock/api.v1.admin.files.index': 'pending' } },
+  play: openOverlay,
+});
+
+export const EmptyFolder = meta.story({
+  play: async (context) => {
+    if (inDocsFrame()) return;
+
+    await openOverlay(context);
+    const dialog = within(await screen.findByRole('dialog'));
+    await userEvent.click(await dialog.findByRole('button', { name: new RegExp(`^${fileFolders[1]!.name}`) }));
+    await expect(await dialog.findByText(trans('files.ui.empty_folder'))).toBeVisible();
+  },
+});
+
+export const Phone = meta.story({ ...phoneStory, play: openOverlay });

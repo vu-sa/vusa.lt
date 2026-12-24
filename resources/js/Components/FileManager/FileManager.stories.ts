@@ -1,9 +1,9 @@
 import { trans } from 'laravel-vue-i18n';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
-import { defineComponent, h, ref, type Component } from 'vue';
+import { defineComponent, h, onBeforeUnmount, ref, type Component } from 'vue';
 
 import preview from '#storybook/preview';
-import { Button } from '@/Components/ui/button';
+import FilesIndex from '@/Pages/Admin/Files/Index.vue';
 import {
   collectionStory,
   emptyFileFolder,
@@ -15,74 +15,85 @@ import {
   filesIn,
   uploadError,
 } from '@/mocks/adminCollectionFixtures';
+import { router } from '@/mocks/inertia.storybook';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 
-import FileManager from './FileManager.vue';
-import { useFileSearch } from './useFileSearch';
-import { parentPath } from './utils';
-
-const FileManagerListing = defineComponent({
-  props: { folder: { type: String, required: true }, reader: Boolean },
+const FilesPage = defineComponent({
+  props: { folder: { type: String, required: true }, reader: Boolean, pending: Boolean, table: Boolean },
   setup(props) {
     const path = ref(props.folder);
-    const manager = ref<InstanceType<typeof FileManager> | null>(null);
-    const { results, searching, search, clear } = useFileSearch();
+    const originalGet = router.get;
+    if (props.table) localStorage.setItem('fileManager-view', 'table');
 
-    function openFolder(folder: string) {
-      clear();
-      path.value = folder;
-    }
+    router.get = async (url, data, options) => {
+      if (!url.includes('/mock/files.index')) return originalGet(url, data, options);
+      if (props.pending) return;
 
-    return () => h('div', [
-      h('div', { class: 'mb-4 flex flex-wrap items-center justify-between gap-3' }, [
-        h('h1', { class: 'u-display text-2xl' }, 'Failai'),
-        props.reader
-          ? null
-          : h(Button, {
-              variant: 'brand',
-              onClick: () => manager.value?.openUpload(),
-            }, () => trans('files.ui.upload')),
-      ]),
-      h(FileManager, {
-        ref: manager,
-        path: path.value,
-        files: filesIn(path.value),
-        directories: path.value === fileRoot ? fileFolders : [],
-        abilities: fileAbilities(!props.reader),
-        initialState: { view: 'cards' },
-        searchResults: results.value,
-        searching: searching.value,
-        onChangeDirectory: openFolder,
-        onBack: () => openFolder(parentPath(path.value)),
-        onSearch: (query: string, recursive: boolean) => recursive ? void search(query, path.value) : clear(),
-      }),
-    ]);
+      const next = data as { path: string };
+      const visit = options as { onFinish: () => void };
+      path.value = next.path;
+      visit.onFinish();
+    };
+
+    onBeforeUnmount(() => {
+      router.get = originalGet;
+    });
+
+    return () => h(FilesIndex, {
+      path: path.value,
+      files: filesIn(path.value),
+      directories: path.value === fileRoot ? fileFolders : [],
+      abilities: fileAbilities(!props.reader),
+    });
   },
 });
 
-const states = { results: 'Tinklelis', empty: 'Tuščias aplankas', reader: 'Skaitytojas' };
+const states = {
+  results: 'Tinklelis',
+  table: 'Lentelė',
+  loading: 'Įkeliamas aplankas',
+  empty: 'Tuščias aplankas',
+  reader: 'Skaitytojas',
+};
 type State = keyof typeof states;
 
 const meta = preview.type<{ args: { state: State } }>().meta({
-  ...collectionStory(FileManagerListing, {
+  ...collectionStory(FilesPage, {
     routeName: 'files.index',
     collection: 'files',
     entity: 'file',
     states,
     initial: 'results',
     query: () => ({}),
-    props: state => ({ folder: state === 'empty' ? emptyFileFolder : fileRoot, reader: state === 'reader' }),
+    props: state => ({
+      folder: state === 'empty' ? emptyFileFolder : fileRoot,
+      reader: state === 'reader',
+      pending: state === 'loading',
+      table: state === 'table',
+    }),
     routes: () => fileRoutes,
   }),
   title: 'Admin/Features/Files/File manager',
-  component: FileManager as Component,
+  component: FilesIndex as Component,
   globals: { surface: 'admin' },
 });
 
 export default meta;
 
 export const Grid = meta.story();
+export const Table = meta.story({ args: { state: 'table' } });
+export const Loading = meta.story({
+  args: { state: 'loading' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const files = within(await canvas.findByRole('region', { name: trans('files.ui.files') }));
+    await userEvent.click(await files.findByRole('button', { name: /^Susitikimai\b/ }));
+    await expect(await canvas.findByTestId('file-grid-skeleton')).toBeVisible();
+  },
+});
 export const EmptyFolder = meta.story({ args: { state: 'empty' } });
 export const Reader = meta.story({ args: { state: 'reader' } });
 export const Phone = meta.story({ ...phoneStory });

@@ -16,6 +16,7 @@ import IndexPages from './IndexPages.vue';
 const states = {
   results: collectionStates.results,
   empty: collectionStates.empty,
+  noMatch: collectionStates.noMatch,
   reader: collectionStates.reader,
   loading: collectionStates.loading,
   trash: collectionStates.trash,
@@ -30,6 +31,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     entity: 'page',
     states,
     initial: 'results',
+    trashRows: pageTrash,
     props: state => ({ deletedCount: pageTrash.length, homepageTenants: state === 'reader' ? [] : [tenant] }),
     routes: state => searchCollection('pages', pageRows, state, pageTrash),
   }),
@@ -42,7 +44,8 @@ export default meta;
 
 export const Default = meta.story();
 export const Loading = meta.story({ args: { state: 'loading' } });
-export const NoMatch = meta.story({ args: { state: 'empty' } });
+export const Empty = meta.story({ args: { state: 'empty' } });
+export const NoMatch = meta.story({ args: { state: 'noMatch' } });
 export const Trash = meta.story({ args: { state: 'trash' } });
 export const Reader = meta.story({ args: { state: 'reader' } });
 export const Phone = meta.story({ ...phoneStory });

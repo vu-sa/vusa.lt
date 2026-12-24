@@ -8,6 +8,7 @@ import {
   collectionStory,
   documentFolderRoutes,
   documentRows,
+  noMatchQuery,
   searchCollection,
   tenantScope,
 } from '@/mocks/adminCollectionFixtures';
@@ -21,13 +22,16 @@ const states = {
   results: 'Paskelbtas archyvas',
   preview: 'Dokumento peržiūra',
   folders: 'Aplankai',
+  folderLoading: 'Įkeliami aplankai',
+  removed: 'Pašalinti iš SharePoint',
   loading: collectionStates.loading,
   empty: collectionStates.empty,
+  noMatch: collectionStates.noMatch,
   unavailable: 'SharePoint parinkiklis nepasiekiamas',
 };
 
 type State = keyof typeof states;
-const isManager = (state: State) => state === 'folders' || state === 'unavailable';
+const isManager = (state: State) => ['folders', 'folderLoading', 'removed', 'unavailable'].includes(state);
 
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexDocument, {
@@ -40,22 +44,25 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     props: (state) => {
       const managesArchive = isManager(state);
       return {
-        ...tenantScope,
+        defaultTenantShortnames: state === 'empty' ? [] : tenantScope.defaultTenantShortnames,
         importantContentTypes: ['Protokolas', 'Atmintinė'],
         abilities: { create: managesArchive, update: managesArchive, updateTenantShortnames: managesArchive ? null : [], updateInstitutionIds: [] },
-        discovery: managesArchive ? { lastRunAt: state === 'folders' ? at(-2) : null, counts: { pending: 1, removed: 0 } } : null,
+        discovery: managesArchive
+          ? { lastRunAt: state === 'unavailable' ? null : at(-2), counts: { pending: 1, removed: state === 'removed' ? 1 : 0 } }
+          : null,
       };
     },
     query: (state) => {
-      if (state === 'folders') return { layout: 'folders' };
+      if (state === 'folders' || state === 'folderLoading') return { layout: 'folders' };
+      if (state === 'removed') return { status: 'removed' };
       if (state === 'unavailable') return { layout: 'list' };
       if (state === 'preview') return { view: 'preview', item: documentRows[0]!.id };
-      return state === 'empty' ? { q: 'žvaigždėlapis' } : {};
+      return state === 'noMatch' ? noMatchQuery : {};
     },
-    sharedProps: () => ({ app: { ...defaultPageProps().app, url: 'http://www.vusa.test' } }),
+    sharedProps: state => state === 'unavailable' ? { app: { ...defaultPageProps().app, url: 'http://www.vusa.test' } } : {},
     routes: state => ({
       ...searchCollection('documents', documentRows, state),
-      ...documentFolderRoutes,
+      ...documentFolderRoutes(state === 'folderLoading' ? 'pending' : state === 'removed' ? 'removed' : 'ready'),
     }),
   }),
   title: 'Admin/Collections/Documents',
@@ -80,7 +87,10 @@ export const Folders = meta.story({
     await expect(await canvas.findByText('Ankstesnė skaityklų darbo tvarka')).toBeVisible();
   },
 });
+export const FolderLoading = meta.story({ args: { state: 'folderLoading' } });
+export const RemovedFromSharePoint = meta.story({ args: { state: 'removed' } });
 export const Loading = meta.story({ args: { state: 'loading' } });
-export const NoMatch = meta.story({ args: { state: 'empty' } });
+export const Empty = meta.story({ args: { state: 'empty' } });
+export const NoMatch = meta.story({ args: { state: 'noMatch' } });
 export const PickerUnavailable = meta.story({ args: { state: 'unavailable' } });
 export const Phone = meta.story({ ...phoneStory });

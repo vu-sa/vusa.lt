@@ -6,6 +6,7 @@ import preview from '#storybook/preview';
 import { reservationRows } from '@/mocks/adminCollectionFixtures';
 import { formStage } from '@/mocks/formStory';
 import { inDocsFrame, openOverlay, overlayStory } from '@/mocks/overlayStory';
+import { phoneStory } from '@/mocks/phoneStory';
 
 import ReservationDecisionDialog from './ReservationDecisionDialog.vue';
 
@@ -20,7 +21,7 @@ const meta = preview.meta({
   parameters: { controls: { include: ['decision'] } },
   args: { decision: 'approved', targets },
   argTypes: {
-    decision: { control: 'inline-radio', options: ['approved', 'rejected', 'resolved'] },
+    decision: { control: 'select', options: ['approved', 'rejected', 'resolved', 'backtracked', 'not_collected', 'cancelled', 'lent'] },
   },
 });
 
@@ -40,3 +41,5 @@ export const RejectPendingOnly = meta.story({
     await expect(dialog.queryByText('· Garso įranga užrašų mainams')).not.toBeInTheDocument();
   },
 });
+
+export const Phone = meta.story({ ...phoneStory, play: openOverlay });

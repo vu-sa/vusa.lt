@@ -57,7 +57,7 @@ const meetings = [
  */
 const meta = preview.meta({
   title: 'Admin/Collections/Parts',
-  component: CollectionTitleBand,
+  component: CollectionTitleBand as Component,
   subcomponents: {
     CollectionQuickFilters,
     CollectionViewToggle,
@@ -268,7 +268,7 @@ const collectionResults = (state: ResultsState) => () => ({
           { id: 'draft-3', title: 'Sesijos konsultacijų tvarka' },
         ];
     const items = ref(state === 'error' ? [] : rows);
-    const selection = ref(isTrash ? rows.map(item => item.id) : []);
+    const selection = ref(isTrash ? rows.map(item => item.id) : state === 'selection' ? rows.slice(0, 1).map(item => item.id) : []);
     const countLabel = 'Pažymėti įrašai';
     const clear = () => {
       selection.value = [];
@@ -359,6 +359,8 @@ export const BulkSelection = meta.story({
     await expect(await bar.findByRole('button', { name: trans('Paskelbti') })).toBeVisible();
     await userEvent.click(await bar.findByRole('button', { name: trans('Atšaukti žymėjimą') }));
     await waitFor(() => expect(all).not.toBeChecked());
+    await userEvent.click(all);
+    await expect(all).toBeChecked();
   },
 });
 
