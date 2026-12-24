@@ -69,7 +69,8 @@
                   :maxlength="140"
                   :disabled="saving"
                   rows="3"
-                  class="min-h-20 resize-none text-sm"
+                  :resizable="false"
+                  class="min-h-20"
                   :placeholder="$t('season.tree.greeting_placeholder')"
                   :aria-describedby="`${uid}-greeting-hint`"
                 />

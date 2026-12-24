@@ -32,7 +32,7 @@
           @confirm="onResourceConfirm"
         >
           <template #trigger>
-            <Button id="resource-select" type="button" variant="outline" class="w-full justify-between font-normal">
+            <Button id="resource-select" type="button" variant="field" class="w-full">
               <span class="inline-flex items-center gap-2 truncate" :class="{ 'text-muted-foreground': !selectedResource }">
                 <component :is="ResourceIcon" class="size-4" />
                 {{ selectedResource?.name ?? `${$t('Pasirink')}...` }}

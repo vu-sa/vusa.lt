@@ -40,14 +40,14 @@
           v-else-if="subject === 'institution'"
           id="relationship-other"
           type="button"
-          variant="outline"
-          class="u-touch w-full justify-between font-normal"
+          variant="field"
+          class="w-full"
           @click="picking = true"
         >
           <span class="truncate" :class="{ 'text-muted-foreground': !otherName }">
             {{ otherName || $t('Pasirinkti instituciją…') }}
           </span>
-          <ChevronsUpDown class="size-4 opacity-50" aria-hidden="true" />
+          <ChevronDown class="size-4 opacity-50" aria-hidden="true" />
         </Button>
         <TypeTreeSelect
           v-else
@@ -113,7 +113,7 @@
 import { computed, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowLeft, ChevronsUpDown } from '@lucide/vue';
+import { ArrowLeft, ChevronDown } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { SheetForm } from '@/Components/Patterns';

@@ -74,7 +74,7 @@
             :confirm-label="$t('rich-content.confirm_selection')"
             @confirm="onPersonConfirm">
             <template #trigger>
-              <Button type="button" variant="outline" class="w-full justify-between font-normal">
+              <Button type="button" variant="field" class="w-full">
                 <span class="truncate" :class="{ 'text-muted-foreground': !snapshot?.name }">
                   {{ snapshot?.name || $t('rich-content.select_person') }}
                 </span>

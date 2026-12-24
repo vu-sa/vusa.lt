@@ -10,7 +10,7 @@ import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { clearAdminSearchSession } from '@/Search/admin/searchSession';
 
 import { defaultHistory } from './activityFixtures';
-import { analyticsRoutes, editorRoutes } from './apiFixtures';
+import { analyticsRoutes, editorRoutes, peopleRoutes } from './apiFixtures';
 import { defaultPageProps } from './defaultPageProps';
 import { type ApiRoutes, stubApi } from './emptyApi';
 import { inDocsFrame } from './overlayStory';
@@ -47,7 +47,7 @@ export const formStage = ({ pageProps = {}, apiData, apiRoutes }: FormStageOptio
   const FormStage = defineComponent({
     setup(_, { slots }) {
       usePage.mockImplementation(() => ({ url: parameters.pageUrl ?? '/mano', props: { ...defaultPageProps(), ...pageProps } }));
-      const fetchSpy = stubApi(apiData, mergeRoutes(parameters.apiRoutes, apiRoutes, analyticsRoutes, editorRoutes, defaultHistory));
+      const fetchSpy = stubApi(apiData, mergeRoutes(parameters.apiRoutes, apiRoutes, analyticsRoutes, editorRoutes, defaultHistory, peopleRoutes));
       // The search setup outlives a story, so one without search would leave the next without access.
       clearAdminSearchSession();
       // Text typed into a story would otherwise come back as unsaved changes on the next visit.

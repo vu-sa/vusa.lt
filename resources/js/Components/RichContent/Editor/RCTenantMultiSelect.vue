@@ -1,7 +1,7 @@
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button type="button" variant="outline" class="w-full justify-between font-normal">
+      <Button type="button" variant="field" class="w-full">
         <span class="truncate" :class="{ 'text-muted-foreground': isNoneSelected }">{{ triggerLabel }}</span>
         <IFluentChevronDown24Regular class="size-4 shrink-0 opacity-50" />
       </Button>

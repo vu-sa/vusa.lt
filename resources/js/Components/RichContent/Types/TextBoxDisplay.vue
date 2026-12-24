@@ -53,7 +53,7 @@
           :placeholder
           :disabled="editable || http.processing"
           :maxlength="MAX_LENGTH"
-          class="min-h-28 resize-y"
+          class="min-h-28"
           required
         />
         <span

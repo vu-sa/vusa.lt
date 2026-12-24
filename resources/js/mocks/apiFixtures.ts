@@ -4,7 +4,7 @@ import type { AdminSearchConfig, ScopedCollectionConfig } from '@/Search/core/ty
 import type { ContentAnalyticsData } from '@/Types/api.d';
 
 import type { ApiRoutes } from './emptyApi';
-import { topics } from './formFixtures';
+import { cadences, people, topics } from './formFixtures';
 
 const dailyViews = [64, 118, 87, 52, 41, 36, 29, 33, 58, 47, 31, 26, 22, 19];
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
@@ -75,6 +75,23 @@ function searchableText(document: Record<string, unknown>): string {
   ].filter(Boolean).join(' ').toLocaleLowerCase('lt');
 }
 
+/** Fields a story's `filter_by` narrows by; the rest (facets, relevance) are ignored. */
+const FILTERED_FIELDS = new Set(['id', 'type_ids', 'tenant_ids', 'home_tenant_id', 'is_active', 'governance_scope']);
+
+/** Applies `field:[1,2]`, `field:=value` and `field:!=value`; a document without the field passes. */
+function matchesFilter(document: Record<string, unknown>, filterBy: string): boolean {
+  return filterBy.split('&&').every((clause) => {
+    const [, field = '', operator = '', list = ''] = /^\W*(\w+):(!?=?)\s*(.*)$/.exec(clause.trim()) ?? [];
+    const value = document[field];
+    if (!FILTERED_FIELDS.has(field) || value === undefined) return true;
+
+    const wanted = list.replace(/[[\]()`]/g, '').split(',').map(item => item.trim());
+    const found = (Array.isArray(value) ? value : [value]).some(item => wanted.includes(String(item)));
+
+    return operator.startsWith('!') ? !found : found;
+  });
+}
+
 /** A working multi-collection admin search: each `multi_search` query answers from its own collection. */
 export function multiSearchRoutes(collections: Record<string, Array<Record<string, unknown>>>): ApiRoutes {
   const names = Object.keys(collections);
@@ -96,7 +113,8 @@ export function multiSearchRoutes(collections: Record<string, Array<Record<strin
 
   const answer = ({ collection = '', q = '*', per_page, filter_by = '' }: { collection?: string; q?: string; per_page?: number; filter_by?: string }) => {
     const lang = /\blang:=\W*(\w+)/.exec(filter_by)?.[1];
-    const documents = (collections[collection] ?? []).filter(document => !lang || document.lang === lang);
+    const documents = (collections[collection] ?? [])
+      .filter(document => (!lang || document.lang === lang) && matchesFilter(document, filter_by));
     const needle = q.trim().toLocaleLowerCase('lt');
     const hits = needle === '' || needle === '*'
       ? documents
@@ -410,4 +428,71 @@ export const meetingRoutes: ApiRoutes = {
       representatives: [],
     },
   },
+};
+
+const units = {
+  vusa: { tenant_ids: [1], tenant_shortname: 'VU SA' },
+  if: { tenant_ids: [2], tenant_shortname: 'VU SA IF' },
+  mif: { tenant_ids: [3], tenant_shortname: 'VU SA MIF' },
+};
+type Unit = keyof typeof units;
+
+/** `type_ids` follow `institutionTypes` in formFixtures; 3 is a study programme committee. */
+const searchableInstitution = (id: string, name_lt: string, unit: Unit, typeId: number, typeTitle: string, is_active = true) => ({
+  id,
+  name_lt,
+  ...units[unit],
+  tenant_id: units[unit].tenant_ids[0],
+  type_ids: [typeId],
+  type_titles_lt: [typeTitle],
+  is_active,
+  created_at: unix('2025-09-01T08:00:00Z'),
+});
+
+const searchableDuty = (id: string, name_lt: string, institution_name_lt: string, unit: Unit, typeId: number, holders: string[] = []) => ({
+  id,
+  name_lt,
+  institution_name_lt,
+  institution_is_active: true,
+  ...units[unit],
+  home_tenant_id: units[unit].tenant_ids[0],
+  type_ids: [typeId],
+  current_user_names: holders,
+  is_active: true,
+  created_at: unix('2025-09-01T08:00:00Z'),
+});
+
+export const searchableInstitutions = [
+  searchableInstitution('inst-1', 'MIF taryba', 'mif', 2, 'Fakulteto taryba'),
+  searchableInstitution('inst-2', 'VU Senatas', 'vusa', 1, 'Studentų atstovų institucija'),
+  searchableInstitution('inst-3', 'Informatikos SPK', 'mif', 3, 'Studijų programos komitetas'),
+  searchableInstitution('inst-4', 'Programų sistemų SPK', 'mif', 3, 'Studijų programos komitetas'),
+  searchableInstitution('inst-5', 'Duomenų mokslo SPK', 'mif', 3, 'Studijų programos komitetas'),
+  searchableInstitution('inst-6', 'Istorijos SPK', 'if', 3, 'Studijų programos komitetas'),
+  searchableInstitution('inst-7', 'IF taryba', 'if', 2, 'Fakulteto taryba'),
+  searchableInstitution('inst-8', 'VU SA MIF', 'mif', 5, 'VU SA padalinys'),
+  searchableInstitution('inst-9', 'Senato studijų komisija', 'vusa', 4, 'Senato komisija', false),
+];
+
+/** What every picker in a form story searches, unless the story brings its own `multi_search`. */
+export const peopleRoutes: ApiRoutes = {
+  ...multiSearchRoutes({
+    institutions: searchableInstitutions,
+    duties: [
+      searchableDuty('duty-1', 'Studentų atstovas', 'MIF taryba', 'mif', 2, ['Ieva Petrauskaitė', 'Jonas Kazlauskas']),
+      searchableDuty('duty-2', 'Pirmininkas', 'VU SA MIF', 'mif', 4, ['Ieva Petrauskaitė']),
+      searchableDuty('duty-3', 'Parlamento narys', 'VU SA parlamentas', 'vusa', 1, ['Jonas Kazlauskas']),
+      searchableDuty('duty-4', 'Akademinio proceso koordinatorius', 'VU SA MIF', 'mif', 3),
+      searchableDuty('duty-5', 'Studentų atstovas', 'IF taryba', 'if', 2),
+    ],
+    meetings: [
+      meeting('meeting-1', 'MIF taryba', '2026-06-12 18:00', 'Rinkiminis posėdis', { institution_id: 'inst-1' }),
+      meeting('meeting-2', 'MIF taryba', '2027-06-11 17:00', 'Ataskaitinis posėdis', { institution_id: 'inst-1' }),
+      meeting('meeting-3', 'VU SA konferencija', '2026-05-16 10:00', 'Ataskaitinė-rinkiminė konferencija', { institution_id: 'inst-conference' }),
+    ],
+  }),
+  'users.search': (_request: unknown, url: URL) => ({
+    data: people.filter(({ name }) => name.toLocaleLowerCase('lt').includes((url.searchParams.get('search') ?? '').toLocaleLowerCase('lt'))),
+  }),
+  'duties.cadences': { data: cadences.map((cadence, index) => ({ ...cadence, is_current: index === 0 })) },
 };

@@ -191,7 +191,7 @@
           :confirm-label="$t('rich-content.confirm_selection')"
           @confirm="onConfirm">
           <template #trigger>
-            <Button type="button" variant="outline" class="w-full justify-between font-normal">
+            <Button type="button" variant="field" class="w-full">
               <span class="truncate" :class="{ 'text-muted-foreground': pinnedSnapshot.length === 0 }">
                 {{ pinnedSummary }}
               </span>

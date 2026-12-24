@@ -112,21 +112,7 @@
       <EditorContent :editor class="flex shrink-0 grow flex-col" />
     </div>
 
-    <!-- A strip of its own: the writing area would cover the browser's corner grip, which also ignores touch. -->
-    <div
-      v-if="isResizable"
-      class="flex h-4 shrink-0 cursor-ns-resize touch-none items-center justify-center rounded-b-md transition-colors hover:bg-foreground/5"
-      aria-hidden="true"
-      :title="$t('rich-content.resize')"
-      data-testid="tiptap-resize"
-      @mousedown.prevent
-      @pointerdown="startResize"
-      @pointermove="resize"
-      @pointerup="resizeStart = null"
-      @pointercancel="resizeStart = null"
-    >
-      <span class="h-0.5 w-8 rounded-sm bg-foreground/25" />
-    </div>
+    <FieldResizeHandle v-if="isResizable" v-model:height="draggedHeight" :target="contentBox" data-testid="tiptap-resize" />
   </div>
 </template>
 
@@ -140,6 +126,7 @@ import { Link, Undo2, Redo2 } from '@lucide/vue';
 import './accessible-image-commands.d.ts';
 
 import { collectHeadingIds } from '@/Components/RichContent/headingAnchors';
+import { FieldResizeHandle } from '@/Components/ui/field-resize';
 import { Separator } from '@/Components/ui/separator';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { latinizeId } from '@/Utils/String';
@@ -232,18 +219,7 @@ const isMultiLine = computed(() => isFramed.value && (props.preset === 'compact'
 
 const contentBox = useTemplateRef<HTMLElement>('contentBox');
 const draggedHeight = ref<number | null>(null);
-const resizeStart = ref<{ y: number; height: number } | null>(null);
 
-function startResize(event: PointerEvent): void {
-  (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-  resizeStart.value = { y: event.clientY, height: contentBox.value?.offsetHeight ?? 0 };
-}
-
-function resize(event: PointerEvent): void {
-  if (resizeStart.value) {
-    draggedHeight.value = Math.max(80, resizeStart.value.height + event.clientY - resizeStart.value.y);
-  }
-}
 const tools = computed(() => toolsFor(props.tools ?? profileForPreset(props.preset), { disableTables: props.disableTables }));
 const hasMoreMenu = computed(() => {
   const t = tools.value;

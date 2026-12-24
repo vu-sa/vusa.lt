@@ -35,7 +35,7 @@
           @confirm="hits => onConfirm(locale, hits)"
         >
           <template #trigger>
-            <Button :id="`privacy_page_id_${locale}`" type="button" variant="outline" class="w-full justify-between font-normal">
+            <Button :id="`privacy_page_id_${locale}`" type="button" variant="field" class="w-full">
               <span class="truncate" :class="{ 'text-muted-foreground': !selected[locale] }">
                 {{ triggerLabel(selected[locale]) }}
               </span>
