@@ -1,4 +1,4 @@
-import { Filter, Info, Search } from '@lucide/vue';
+import { Filter, Search } from '@lucide/vue';
 import { expect } from 'storybook/test';
 
 import preview from '#storybook/preview';
@@ -16,12 +16,12 @@ import { Input } from '@/Components/ui/input';
  */
 const meta = preview.meta({
   title: 'Admin/Surface',
-  globals: { surface: 'admin' },
+  // Pinned, so the toolbar's sky does not decide what a plain or a winter ground shows.
+  globals: { surface: 'admin', background: 'plain' },
   parameters: { controls: { disable: true } },
   render: () => ({
-    components: { Alert, AlertDescription, AlertTitle, Button, Filter, Info, Input, RecordAlert, Search, SegmentedToggle },
+    components: { Alert, AlertDescription, AlertTitle, Button, Filter, Input, RecordAlert, Search, SegmentedToggle },
     setup: () => ({
-      Info,
       controlVariants,
       views: [{ value: 'rows', label: 'Eilutės' }, { value: 'table', label: 'Lentelė' }],
     }),
@@ -53,12 +53,13 @@ const meta = preview.meta({
 
         <section class="space-y-3 md:col-span-2">
           <h2 class="text-sm font-semibold">Pranešimai</h2>
-          <RecordAlert :icon="Info" title="Trūksta sprendimo">Papildyk darbotvarkės klausimą.</RecordAlert>
+          <RecordAlert title="Trūksta sprendimo">Papildyk darbotvarkės klausimą.</RecordAlert>
           <div class="grid gap-3 md:grid-cols-2">
-            <Alert><Info /><AlertTitle>Neutralus</AlertTitle><AlertDescription>Paaiškinimas.</AlertDescription></Alert>
-            <Alert variant="info"><Info /><AlertTitle>Informacija</AlertTitle><AlertDescription>Paaiškinimas.</AlertDescription></Alert>
-            <Alert variant="success"><Info /><AlertTitle>Atlikta</AlertTitle><AlertDescription>Paaiškinimas.</AlertDescription></Alert>
-            <Alert variant="destructive"><Info /><AlertTitle>Klaida</AlertTitle><AlertDescription>Paaiškinimas.</AlertDescription></Alert>
+            <Alert><AlertTitle>Neutralus</AlertTitle><AlertDescription>Paaiškinimas.</AlertDescription></Alert>
+            <Alert variant="info"><AlertTitle>Informacija</AlertTitle><AlertDescription>Paaiškinimas.</AlertDescription></Alert>
+            <Alert variant="success"><AlertTitle>Atlikta</AlertTitle><AlertDescription>Paaiškinimas.</AlertDescription></Alert>
+            <Alert variant="attention"><AlertTitle>Įspėjimas</AlertTitle><AlertDescription>Paaiškinimas.</AlertDescription></Alert>
+            <Alert variant="destructive"><AlertTitle>Klaida</AlertTitle><AlertDescription>Paaiškinimas.</AlertDescription></Alert>
           </div>
         </section>
       </div>

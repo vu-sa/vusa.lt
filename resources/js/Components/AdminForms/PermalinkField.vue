@@ -61,7 +61,7 @@
       {{ explanation }}
     </p>
 
-    <Alert v-if="changed && keepOldUrlLabel" variant="attention" class="py-0">
+    <Alert v-if="changed && keepOldUrlLabel" variant="attention" :icon="false" class="py-0">
       <Label class="col-span-full flex min-h-11 items-center gap-2.5 leading-snug font-normal">
         <Checkbox v-model="keepOldUrl" data-testid="keep-old-url" />
         {{ keepOldUrlLabel }}

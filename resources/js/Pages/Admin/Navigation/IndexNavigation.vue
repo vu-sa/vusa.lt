@@ -20,6 +20,7 @@
     <Alert
       v-if="showDeleted"
       variant="attention"
+      :icon="false"
       class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
     >
       <div class="flex items-start gap-2.5">

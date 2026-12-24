@@ -1,4 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority';
+import { CircleCheck, CircleX, Info, TriangleAlert } from '@lucide/vue';
+import type { Component } from 'vue';
 
 export { default as Alert } from './Alert.vue';
 export { default as AlertDescription } from './AlertDescription.vue';
@@ -12,6 +14,14 @@ export const noticeToneClass = {
   success: 'border-status-success-border bg-status-success-surface/75 [backdrop-filter:var(--surface-blur)] [.a11y-contrast_&]:bg-status-success-surface',
   danger: 'border-status-danger-border bg-status-danger-surface/75 [backdrop-filter:var(--surface-blur)] [.a11y-contrast_&]:bg-status-danger-surface',
 } as const;
+
+/** The icon of a message by tone. A neutral one has none. */
+export const noticeToneIcon: Partial<Record<keyof typeof noticeToneClass, Component>> = {
+  info: Info,
+  attention: TriangleAlert,
+  success: CircleCheck,
+  danger: CircleX,
+};
 
 export const alertVariants = cva(
   [

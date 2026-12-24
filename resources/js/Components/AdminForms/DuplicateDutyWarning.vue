@@ -1,7 +1,6 @@
 <template>
   <div v-if="matches.same_institution.length || sameTenant.length" class="space-y-2" data-slot="duplicate-duty-warning">
     <Alert v-if="matches.same_institution.length" variant="attention">
-      <TriangleAlert class="size-4 shrink-0" aria-hidden="true" />
       <AlertTitle>{{ $t('forms.duty_duplicate.warning_title') }}</AlertTitle>
 
       <AlertDescription class="text-foreground">
@@ -90,7 +89,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { TriangleAlert } from '@lucide/vue';
 
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';

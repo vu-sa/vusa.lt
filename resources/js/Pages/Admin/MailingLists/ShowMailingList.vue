@@ -20,7 +20,7 @@
     </template>
 
     <template v-if="canView && (!mailmanConfigured || mailingList.last_sync_status === 'needs_review' || mailingList.last_sync_status === 'failed')" #alert>
-      <RecordAlert :icon="TriangleAlert">
+      <RecordAlert>
         {{ !mailmanConfigured ? $t('mailing_lists.not_configured') : mailingList.last_sync_status === 'failed'
           ? (mailingList.last_sync_error ?? $t('mailing_lists.messages.sync_failed'))
           : $t('mailing_lists.diff.needs_review') }}
@@ -95,7 +95,7 @@
 import { onMounted, computed, ref, watch } from 'vue';
 import { Deferred, InfiniteScroll, router } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Archive, CalendarDays, Copy, Hand, Landmark, Layers, Pencil, RefreshCw, TriangleAlert } from '@lucide/vue';
+import { Archive, CalendarDays, Copy, Hand, Landmark, Layers, Pencil, RefreshCw } from '@lucide/vue';
 import { toast } from 'vue-sonner';
 
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';

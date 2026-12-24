@@ -229,7 +229,6 @@
 
         <div v-if="showTocOverlapWarning" class="border-t border-border p-4">
           <Alert variant="attention">
-            <AlertTriangle class="size-4" />
             <AlertTitle>{{ $t('Turinio lentelė gali persidengti su turiniu') }}</AlertTitle>
             <AlertDescription>
               <p>{{ $t('Šiame puslapyje yra platus arba per visą pločio blokas, kuris bus suspaustas iki turinio stulpelio pločio, kol rodoma turinio lentelė.') }}</p>
@@ -263,7 +262,7 @@
 import { provide, computed, ref, h, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { AlertTriangle, ChevronsUpDown, LayoutTemplate, ListTree } from '@lucide/vue';
+import { ChevronsUpDown, LayoutTemplate, ListTree } from '@lucide/vue';
 
 import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
 import { useContentEditor } from '@/Composables/useContentEditor';

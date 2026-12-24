@@ -1,4 +1,4 @@
-import { Clock, FileText, Shapes, TriangleAlert, Upload } from '@lucide/vue';
+import { Clock, FileText, Shapes, Upload } from '@lucide/vue';
 import { fn } from 'storybook/test';
 import { ref } from 'vue';
 
@@ -36,8 +36,8 @@ export const Alert = meta.story({
   parameters: { controls: { include: ['tone', 'title'] } },
   render: args => ({
     components: { RecordAlert },
-    setup: () => ({ args, TriangleAlert }),
-    template: '<div class="bg-background p-6"><RecordAlert :tone="args.tone" :title="args.title" :icon="TriangleAlert">Rezervuoti tai netrukdo.</RecordAlert></div>',
+    setup: () => ({ args }),
+    template: '<div class="bg-background p-6"><RecordAlert :tone="args.tone" :title="args.title">Rezervuoti tai netrukdo.</RecordAlert></div>',
   }),
 });
 

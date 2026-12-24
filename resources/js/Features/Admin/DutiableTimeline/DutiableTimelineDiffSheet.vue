@@ -35,7 +35,6 @@
         </p>
 
         <Alert v-if="plan.self_affecting" variant="destructive" class="mx-4 mt-3">
-          <TriangleAlert class="size-4" />
           <AlertDescription class="text-xs">
             {{ $t('dutiables.timeline.diff.self_affecting') }}
           </AlertDescription>
@@ -95,7 +94,7 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import { ArrowRight, TriangleAlert } from '@lucide/vue';
+import { ArrowRight } from '@lucide/vue';
 
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';

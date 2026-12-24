@@ -32,7 +32,7 @@
             {{ $t('responsibilities.page.purpose_settings') }}
           </Link>
         </RecordAlert>
-        <RecordAlert v-if="gapCount" :icon="TriangleAlert" data-testid="responsibility-gaps">
+        <RecordAlert v-if="gapCount" data-testid="responsibility-gaps">
           {{ $tChoice('responsibilities.page.gaps', gapCount, { count: gapCount }) }}
         </RecordAlert>
       </div>
@@ -133,7 +133,7 @@
 import { computed, ref } from 'vue';
 import { Deferred, Link, router } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Briefcase, Compass, Edit, Tags, Trash2, TriangleAlert } from '@lucide/vue';
+import { Briefcase, Compass, Edit, Tags, Trash2 } from '@lucide/vue';
 
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, RecordAlert } from '@/Components/Patterns';

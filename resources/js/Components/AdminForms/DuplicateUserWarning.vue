@@ -1,6 +1,5 @@
 <template>
   <Alert v-if="matches.length" variant="attention">
-    <TriangleAlert class="size-4 shrink-0" aria-hidden="true" />
     <AlertTitle>
       {{ $t('users.duplicate_warning_title') }}
     </AlertTitle>
@@ -51,7 +50,7 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { Merge, TriangleAlert } from '@lucide/vue';
+import { Merge } from '@lucide/vue';
 
 import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';
