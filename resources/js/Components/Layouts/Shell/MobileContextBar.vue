@@ -40,7 +40,7 @@
 
     <Sheet v-if="activeWorkspace" v-model:open="switcherOpen">
       <SheetContent side="bottom" class="max-h-[85svh] gap-0 rounded-none pb-[env(safe-area-inset-bottom,0px)]" data-slot="mobile-section-switcher">
-        <SheetHeader class="border-b border-border px-4 py-3">
+        <SheetHeader class="border-b border-border">
           <SheetTitle class="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide">
             <component :is="workspaceIcon(activeWorkspace.key)" class="size-4 shrink-0 text-brand" aria-hidden="true" />
             {{ $t(activeWorkspace.label) }}
