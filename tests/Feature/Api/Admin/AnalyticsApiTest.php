@@ -309,13 +309,16 @@ describe('traffic sources and top pages', function (): void {
         $tenant = Tenant::query()->first();
         $news = News::factory()->create(['tenant_id' => $tenant->id, 'lang' => 'lt', 'permalink' => 'populiari']);
 
-        fakeUmamiMetrics(['path' => [['x' => '/lt/naujiena/populiari', 'y' => 50], ['x' => '/lt', 'y' => 20]]]);
+        fakeUmamiMetrics(['path' => [['x' => '/lt/naujiena/populiari', 'y' => 50], ['x' => '/lt', 'y' => 20], ['x' => '/lt/dokumentai', 'y' => 5]]]);
 
         asUser(makeTenantUser('Komunikacijos koordinatorius', $tenant))
             ->getJson(route('api.v1.admin.analytics.overview', ['tenant_id' => $tenant->id]))
             ->assertSuccessful()
             ->assertJsonPath('data.topPages.0.title', $news->title)
             ->assertJsonPath('data.topPages.0.editUrl', route('news.edit', $news->id))
+            ->assertJsonPath('data.topPages.0.kind', 'news')
+            ->assertJsonPath('data.topPages.1.kind', 'home')
+            ->assertJsonPath('data.topPages.2.kind', 'other')
             ->assertJsonPath('data.topPages.1.title', null)
             ->assertJsonPath('data.topPages.1.editUrl', null);
     });
@@ -344,7 +347,7 @@ describe('content analytics over time', function (): void {
             && str_contains((string) $request['path'], 'christmas-event'));
     });
 
-    test('reports the first week for content published since tracking began', function (): void {
+    test('counts content published since tracking began in full', function (): void {
         fakeUmami();
 
         $tenant = Tenant::query()->first();
@@ -356,11 +359,10 @@ describe('content analytics over time', function (): void {
             ->getJson(route('api.v1.admin.analytics.content', ['type' => 'news', 'id' => $news->id]))
             ->assertSuccessful()
             ->assertJsonPath('data.partial', false)
-            ->assertJsonPath('data.firstWeek', 120)
             ->assertJsonPath('data.since', now()->subDays(20)->toDateString());
     });
 
-    test('leaves the first week unknown for content older than tracking', function (): void {
+    test('marks the total of content older than tracking as partial', function (): void {
         fakeUmami();
 
         $tenant = Tenant::query()->first();
@@ -372,7 +374,6 @@ describe('content analytics over time', function (): void {
             ->getJson(route('api.v1.admin.analytics.content', ['type' => 'news', 'id' => $news->id]))
             ->assertSuccessful()
             ->assertJsonPath('data.partial', true)
-            ->assertJsonPath('data.firstWeek', null)
             ->assertJsonPath('data.since', '2026-07-26');
     });
 });

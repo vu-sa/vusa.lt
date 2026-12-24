@@ -1,4 +1,4 @@
-import type { ChartTone } from '@/Components/Statistics/types';
+import type { PlotTone } from '@/Components/Statistics/charts/plotTones';
 import type { AnalyticsSources, AnalyticsTotals } from '@/Types/api.d';
 
 export type TrafficChannelGroup = 'direct' | 'social' | 'search' | 'referral' | 'email' | 'other';
@@ -6,21 +6,22 @@ export type TrafficChannelGroup = 'direct' | 'social' | 'search' | 'referral' | 
 export interface TrafficChannelShare {
   group: TrafficChannelGroup;
   visitors: number;
-  /** 0..100, rounded for display; the bar itself uses `visitors`. */
+  /** 0..100, rounded for display. */
   share: number;
-  tone: ChartTone;
+  tone: PlotTone;
 }
 
-/** Fixed order so the bar and legend read the same on every site and every record. */
+/** Fixed order so a source reads the same on every site and every record. */
 const GROUP_ORDER: TrafficChannelGroup[] = ['social', 'search', 'direct', 'referral', 'email', 'other'];
 
-const GROUP_TONES: Record<TrafficChannelGroup, ChartTone> = {
-  social: 'cat-1',
-  search: 'cat-2',
-  direct: 'cat-3',
-  referral: 'cat-4',
-  email: 'cat-6',
-  other: 'neutral',
+const GROUP_TONES: Record<TrafficChannelGroup, PlotTone> = {
+  social: 'a',
+  search: 'b',
+  direct: 'c',
+  referral: 'd',
+  // Both are slivers in practice, and every tile carries its name.
+  email: 'e',
+  other: 'e',
 };
 
 /**

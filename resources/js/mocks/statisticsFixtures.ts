@@ -542,12 +542,12 @@ export const siteAnalytics: AnalyticsOverviewData = {
   totals: { pageviews: sum(siteViews.map(point => point.pageviews)), visitors: 3126, visits: 4210, bounces: 1642, totaltime: 398400 },
   series: siteViews.map(point => ({ ...point, visitors: Math.round(point.pageviews * 0.58) })),
   topPages: [
-    { path: '/lt', views: 1842, title: null, editUrl: null },
-    { path: '/lt/naujiena/stipendiju-konkurso-rezultatai', views: 1204, title: 'Stipendijų konkurso rezultatai', editUrl: '/mano/news/1/edit' },
-    { path: '/lt/kontaktai', views: 731, title: 'Kontaktai', editUrl: '/mano/pages/2/edit' },
-    { path: '/lt/kalendorius/2026/mifo-dienos', views: 512, title: 'MIF’o dienos', editUrl: '/mano/calendar/3/edit' },
-    { path: '/lt/bendrabuciai', views: 388, title: 'Bendrabučiai', editUrl: '/mano/pages/4/edit' },
-    { path: '/lt/naujiena/kaip-pasiruosti-sesijai', views: 274, title: 'Kaip pasiruošti sesijai', editUrl: '/mano/news/5/edit' },
+    { path: '/lt', kind: 'home', views: 1842, title: null, editUrl: null },
+    { path: '/lt/naujiena/stipendiju-konkurso-rezultatai', kind: 'news', views: 1204, title: 'Stipendijų konkurso rezultatai', editUrl: '/mano/news/1/edit' },
+    { path: '/lt/kontaktai', kind: 'page', views: 731, title: 'Kontaktai', editUrl: '/mano/pages/2/edit' },
+    { path: '/lt/kalendorius/2026/mifo-dienos', kind: 'event', views: 512, title: 'MIF’o dienos', editUrl: '/mano/calendar/3/edit' },
+    { path: '/lt/bendrabuciai', kind: 'page', views: 388, title: 'Bendrabučiai', editUrl: '/mano/pages/4/edit' },
+    { path: '/lt/naujiena/kaip-pasiruosti-sesijai', kind: 'news', views: 274, title: 'Kaip pasiruošti sesijai', editUrl: '/mano/news/5/edit' },
   ],
   sources: {
     channels: [

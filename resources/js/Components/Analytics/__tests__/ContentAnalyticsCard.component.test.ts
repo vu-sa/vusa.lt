@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { ref } from 'vue';
 
+import ViewsLine from '@/Components/Statistics/charts/ViewsLine.vue';
 import { commonStubs } from '@/tests/stubs';
 import type { ContentAnalyticsData } from '@/Types/api.d';
 
@@ -26,7 +27,6 @@ const withViews: ContentAnalyticsData = {
   available: true,
   paths: ['/lt/naujiena/testine'],
   totals: { pageviews: 340, visitors: 210, visits: 260, bounces: 100, totaltime: 9000 },
-  firstWeek: 190,
   series: [
     { date: '2026-08-01 00:00:00', pageviews: 150, visitors: 90 },
     { date: '2026-08-02 00:00:00', pageviews: 190, visitors: 120 },
@@ -48,26 +48,37 @@ describe('ContentAnalyticsCard', () => {
     mockController.isFetching.value = false;
   });
 
-  it('shows views, visitors and the first week after publishing', () => {
+  it('says one number, draws its line and names the leading source', () => {
     mockController.data.value = withViews;
 
     const wrapper = mountCard();
 
-    expect(wrapper.find('[data-figure="pageviews"]').text()).toContain('340');
-    expect(wrapper.find('[data-figure="visitors"]').text()).toContain('210');
-    expect(wrapper.find('[data-figure="first_week"]').text()).toContain('190');
-    expect(wrapper.find('[data-slot="traffic-trend"]').exists()).toBe(true);
-    expect(wrapper.find('[data-slot="traffic-sources-legend"]').text()).toContain('71%');
+    expect(wrapper.findAll('[data-figure]')).toHaveLength(1);
+    expect(wrapper.get('[data-figure="pageviews"]').text()).toContain('340');
+    expect(wrapper.getComponent(ViewsLine).props('series')).toHaveLength(2);
+    expect(wrapper.get('[data-testid="sources-summary"]').text()).toContain('analytics.sources.leading');
+  });
+
+  it('leaves out the line and the source when nobody has looked yet', () => {
+    mockController.data.value = {
+      ...withViews,
+      totals: { pageviews: 0, visitors: 0, visits: 0, bounces: 0, totaltime: 0 },
+      sources: { channels: [], referrers: [] },
+    };
+
+    const wrapper = mountCard();
+
+    expect(wrapper.get('[data-figure="pageviews"]').text()).toContain('0');
+    expect(wrapper.findComponent(ViewsLine).exists()).toBe(false);
+    expect(wrapper.find('[data-testid="sources-summary"]').exists()).toBe(false);
   });
 
   it('warns when the content predates the start of tracking', () => {
-    // Published before tracking began: the total is a floor and the first week is unknown.
-    mockController.data.value = { ...withViews, partial: true, firstWeek: null };
+    mockController.data.value = { ...withViews, partial: true };
 
     const wrapper = mountCard();
 
     expect(wrapper.text()).toContain('analytics.partial_tooltip');
-    expect(wrapper.find('[data-figure="first_week"]').exists()).toBe(false);
   });
 
   it('does not warn for content published after tracking began', () => {

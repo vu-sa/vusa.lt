@@ -16,10 +16,7 @@
     </template>
 
     <div v-if="isFetching && !data" class="flex flex-col gap-3 p-4" aria-hidden="true">
-      <div class="grid grid-cols-2 gap-4">
-        <Skeleton class="h-10" />
-        <Skeleton class="h-10" />
-      </div>
+      <Skeleton class="h-7 w-2/3" />
       <Skeleton class="h-16 w-full" />
     </div>
 
@@ -27,40 +24,33 @@
       {{ $t('analytics.unavailable_title') }}
     </div>
 
-    <div v-else class="flex flex-col divide-y divide-border" data-slot="content-analytics">
-      <div class="flex flex-col gap-3 p-4">
-        <TrafficFigures :figures compact />
-        <TrafficTrendChart v-if="data.series.length > 1" :series="data.series" :summary compact />
-        <p class="text-xs text-muted-foreground">
-          {{ $t('analytics.since_published') }}: {{ formatRecordDate(data.since) }}
-        </p>
-      </div>
-
-      <div v-if="data.totals.pageviews > 0" class="flex flex-col gap-2 p-4">
-        <h3 class="text-xs font-medium text-muted-foreground">
-          {{ $t('analytics.sources.title') }}
-        </h3>
-        <TrafficSourcesBreakdown :sources="data.sources" compact :referrer-limit="3" />
-      </div>
+    <div v-else class="flex flex-col gap-3 p-4" data-slot="content-analytics">
+      <p class="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground" data-figure="pageviews">
+        <span class="text-2xl leading-none font-semibold text-foreground tabular-nums">{{ data.totals.pageviews }}</span>
+        {{ $tChoice('analytics.views_since', data.totals.pageviews, { date: formatRecordDate(data.since) }) }}
+      </p>
+      <ViewsLine v-if="data.series.length > 1 && data.totals.pageviews > 0" :series="data.series" compact :label="summary" />
+      <p v-if="leader" class="text-xs text-muted-foreground" data-testid="sources-summary">
+        {{ $t('analytics.sources.leading', { group: $t(`analytics.sources.groups.${leader.group}`), share: String(leader.share) }) }}
+      </p>
     </div>
   </FormPanel>
 </template>
 
 <script setup lang="ts">
 import { Eye, Info } from '@lucide/vue';
-import { trans as $t } from 'laravel-vue-i18n';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import { FormPanel } from '@/Components/Patterns';
+import ViewsLine from '@/Components/Statistics/charts/ViewsLine.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { useApi } from '@/Composables/useApi';
 import type { ContentAnalyticsData } from '@/Types/api.d';
 import { formatRecordDate } from '@/Utils/dateTime';
 
-import TrafficFigures, { type TrafficFigure } from './TrafficFigures.vue';
-import TrafficSourcesBreakdown from './TrafficSourcesBreakdown.vue';
-import TrafficTrendChart from './TrafficTrendChart.vue';
+import { groupChannels, leadingChannel } from './trafficSources';
 
 const props = defineProps<{
   type: 'news' | 'page' | 'calendar';
@@ -74,21 +64,9 @@ const { data, isFetching } = useApi<ContentAnalyticsData>(
   { showErrorToast: false },
 );
 
-const figures = computed<TrafficFigure[]>(() => {
-  const totals = data.value?.totals;
+const leader = computed(() => leadingChannel(groupChannels(data.value?.sources.channels ?? [])));
 
-  if (!totals) {
-    return [];
-  }
-
-  return [
-    { key: 'pageviews', label: $t('analytics.pageviews'), value: totals.pageviews },
-    { key: 'visitors', label: $t('analytics.visitors'), value: totals.visitors },
-    ...(data.value?.firstWeek == null ? [] : [{ key: 'first_week', label: $t('analytics.first_week'), value: data.value.firstWeek }]),
-  ];
-});
-
-// The sparkline's text twin (O17).
+// The line's text twin (O17).
 const summary = computed(() => {
   const series = data.value?.series ?? [];
   const peak = series.reduce((best, point) => Math.max(best, point.pageviews), 0);

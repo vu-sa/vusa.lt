@@ -10,7 +10,6 @@ export const contentAnalytics: ContentAnalyticsData = {
   available: true,
   paths: ['/lt/kalendorius/2026/pirmakursiu-stovykla'],
   totals: { pageviews: sum(dailyViews), visitors: 412, visits: 498, bounces: 173, totaltime: 21400 },
-  firstWeek: sum(dailyViews.slice(0, 7)),
   series: dailyViews.map((pageviews, day) => ({
     date: `2026-09-${String(day + 2).padStart(2, '0')} 00:00:00`,
     pageviews,

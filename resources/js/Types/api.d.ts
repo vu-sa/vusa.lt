@@ -217,6 +217,7 @@ export interface AnalyticsOverviewData {
   topPages: Array<{
     path: string;
     views: number;
+    kind: 'home' | 'news' | 'page' | 'event' | 'other';
     title: string | null;
     editUrl: string | null;
   }>;
@@ -230,8 +231,6 @@ export interface ContentAnalyticsData {
   available: boolean;
   paths: string[];
   totals: AnalyticsTotals | null;
-  /** Views in the week after publishing; null when that week predates tracking. */
-  firstWeek: number | null;
   series: AnalyticsSeriesPoint[];
   sources: AnalyticsSources;
   since: string;

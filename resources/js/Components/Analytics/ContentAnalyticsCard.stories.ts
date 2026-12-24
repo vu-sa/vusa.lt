@@ -33,16 +33,15 @@ export const NewsItem = meta.story({
   }),
 });
 
-/** Published before tracking began: the first week is unknown and the totals are a floor. */
+/** Published before tracking began: the total is a floor. */
 export const PublishedBeforeTracking = meta.story({
   args: { type: 'page' },
-  parameters: answer({ partial: true, firstWeek: null, since: '2026-07-26' }),
+  parameters: answer({ partial: true, since: '2026-07-26' }),
 });
 
 export const NoViewsYet = meta.story({
   parameters: answer({
     totals: { pageviews: 0, visitors: 0, visits: 0, bounces: 0, totaltime: 0 },
-    firstWeek: 0,
     series: [],
     sources: { channels: [], referrers: [] },
   }),

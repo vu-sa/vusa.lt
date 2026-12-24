@@ -14,7 +14,7 @@
           :aria-label="$t('charts.table_of', { title })"
           :title="$t('charts.table')"
           data-testid="chart-table-toggle"
-          @click="current = current === 'table' ? lastView : 'table'"
+          @click="tableOpen = !tableOpen"
         >
           <Table2 class="size-4" aria-hidden="true" />
         </Button>
@@ -67,7 +67,7 @@
 <script setup lang="ts">
 import { Download, Image as ImageIcon, Table2 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, watch, type Component, type ComponentPublicInstance } from 'vue';
+import { computed, ref, type Component, type ComponentPublicInstance } from 'vue';
 import { toast } from 'vue-sonner';
 
 import { Button } from '@/Components/ui/button';
@@ -89,24 +89,17 @@ const props = defineProps<{
 }>();
 
 const panel = ref<ComponentPublicInstance>();
-const current = ref(props.views[0]?.id ?? 'table');
-const lastView = ref(current.value);
+const chosen = ref<string>();
+const tableOpen = ref(false);
+/** Follows the first view until the reader picks one, since the views can change after mounting. */
+const chart = computed(() => (props.views.find(view => view.id === chosen.value) ?? props.views[0])?.id ?? 'table');
+const current = computed(() => (tableOpen.value ? 'table' : chart.value));
 const options = computed(() => props.views.map(view => ({ ...view, active: view.id === current.value })));
 
 function show(id: string): void {
-  current.value = id;
-  lastView.value = id;
+  chosen.value = id;
+  tableOpen.value = false;
 }
-
-watch(() => props.views, (views) => {
-  if (views.some(view => view.id === lastView.value)) {
-    return;
-  }
-  lastView.value = views[0]?.id ?? 'table';
-  if (current.value !== 'table') {
-    current.value = lastView.value;
-  }
-});
 
 async function savePicture(): Promise<void> {
   try {

@@ -4,7 +4,7 @@
       <li v-for="rate in rates" :key="rate.key" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 sm:gap-y-2 sm:py-3 sm:grid-cols-[13rem_minmax(0,1fr)_9.5rem]" v-on="mark(rate.label, percent(rate.value), details(rate))">
         <span class="flex items-center gap-3">
           <span class="flex size-8 shrink-0 sm:size-9 items-center justify-center rounded-md bg-secondary"><component :is="rate.icon" class="size-4.5" aria-hidden="true" /></span>
-          <span class="min-w-0"><span class="block text-sm font-semibold">{{ rate.label }}</span><span class="hidden text-xs text-muted-foreground sm:block">{{ rate.hint }}</span></span>
+          <span class="min-w-0"><span class="block text-sm font-semibold">{{ rate.label }}</span><span v-if="rate.hint" class="hidden text-xs text-muted-foreground sm:block">{{ rate.hint }}</span></span>
         </span>
         <span class="text-right sm:order-3">
           <span class="text-xl leading-none font-semibold">{{ percent(rate.value) }}</span>
@@ -23,10 +23,10 @@
       <li class="flex items-center gap-1.5">
         <span class="size-3 rounded-full border-2" style="background: var(--foreground); border-color: var(--foreground)" /> {{ $t('charts.this_term') }}
       </li>
-      <li class="flex items-center gap-1.5">
-        <span class="size-2.5 rounded-full border-2 bg-card" style="border-color: var(--foreground)" /> {{ $t('charts.last_term') }}
+      <li v-if="rates.some(rate => rate.before !== null)" class="flex items-center gap-1.5">
+        <span class="size-2.5 rounded-full border-2 bg-card" style="border-color: var(--foreground)" /> {{ beforeLabel ?? $t('charts.last_term') }}
       </li>
-      <li class="flex items-center gap-1.5">
+      <li v-if="rates.some(rate => rate.average !== null)" class="flex items-center gap-1.5">
         <span class="h-3.5 w-0.5 bg-muted-foreground" /> {{ $t('charts.unit_average') }}
       </li>
     </ul>
@@ -42,10 +42,10 @@ import StatisticsTooltip from '../StatisticsTooltip.vue';
 
 import { useMarkTooltip } from './useMarkTooltip';
 
-export interface Rate { key: string; label: string; hint: string; icon: Component; value: number | null; before: number | null; average: number | null; /** Stands in for the distance when a percentage would mislead. */ note?: string }
+export interface Rate { key: string; label: string; hint?: string; icon: Component; value: number | null; before: number | null; average: number | null; /** Stands in for the distance when a percentage would mislead. */ note?: string }
 
 /** One unit's whole term in one view: where it is, where it was, and where units usually are. */
-defineProps<{ rates: Rate[] }>();
+const props = defineProps<{ rates: Rate[]; beforeLabel?: string }>();
 
 const { tooltip, mark } = useMarkTooltip();
 const percent = (value: number | null) => (value === null ? '–' : `${value}%`);
@@ -61,6 +61,6 @@ function distance({ value, average, note }: Rate): string {
 
 const details = (rate: Rate) => [
   ...(rate.average === null ? [] : [{ key: 'average', label: $t('charts.unit_average'), value: percent(rate.average) }]),
-  ...(rate.before === null ? [] : [{ key: 'before', label: $t('charts.last_term'), value: percent(rate.before) }]),
+  ...(rate.before === null ? [] : [{ key: 'before', label: props.beforeLabel ?? $t('charts.last_term'), value: percent(rate.before) }]),
 ];
 </script>

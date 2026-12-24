@@ -7,9 +7,8 @@
         <Link v-if="page.editUrl" :href="page.editUrl" class="truncate text-sm font-medium text-foreground underline-offset-4 hover:underline">
           {{ page.title ?? page.path }}
         </Link>
-        <span v-else class="truncate text-sm text-foreground">{{ page.title ?? page.path }}</span>
-        <span v-if="page.title" class="truncate text-xs text-muted-foreground">{{ page.path }}</span>
-        <span class="h-1 bg-brand-fill/25" :style="{ width: `${(page.views / topViews) * 100}%` }" aria-hidden="true" />
+        <span v-else class="truncate text-sm text-foreground">{{ nameOf(page) ?? page.path }}</span>
+        <span v-if="nameOf(page)" class="truncate text-xs text-muted-foreground">{{ page.path }}</span>
       </div>
 
       <span class="text-sm font-semibold tabular-nums">{{ page.views }}</span>
@@ -19,13 +18,13 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import type { AnalyticsOverviewData } from '@/Types/api.d';
 
-const props = defineProps<{
+defineProps<{
   pages: AnalyticsOverviewData['topPages'];
 }>();
 
-const topViews = computed(() => Math.max(1, ...props.pages.map(page => page.views)));
+const nameOf = (page: AnalyticsOverviewData['topPages'][number]) => page.title ?? (page.kind === 'home' ? $t('analytics.kinds.home') : null);
 </script>

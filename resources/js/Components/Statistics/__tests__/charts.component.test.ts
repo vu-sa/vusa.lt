@@ -33,6 +33,16 @@ describe('ChartPanel', () => {
     expect(wrapper.get('[data-testid="view"]').text()).toBe('votes');
   });
 
+  it('follows a first view that arrives later until the reader chooses', async () => {
+    const wrapper = mountPanel();
+    await wrapper.setProps({ views: [{ id: 'areas', label: 'Plotai' }, ...views] });
+    expect(wrapper.get('[data-testid="view"]').text()).toBe('areas');
+
+    await wrapper.findAll('[data-export="hide"] button')[1]!.trigger('click');
+    await wrapper.setProps({ views: [{ id: 'other', label: 'Kita' }, ...views] });
+    expect(wrapper.get('[data-testid="view"]').text()).toBe('line');
+  });
+
   it('falls back to the first view when the chosen one is no longer offered', async () => {
     const wrapper = mountPanel();
     await wrapper.findAll('[data-export="hide"] button')[0]!.trigger('click');
