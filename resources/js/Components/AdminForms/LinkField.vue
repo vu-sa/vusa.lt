@@ -25,33 +25,23 @@
             </template>
           </div>
 
-          <div v-if="showPickers" class="@container/pickers" data-testid="link-pickers">
-            <div class="grid gap-2 @sm/pickers:grid-cols-2">
-              <MultiCollectionSelectDialog
-                v-model:open="pickerOpen"
-                :collections
-                :title="$t('navigation.form.link_pick')"
-                :confirm-label="$t('Pasirinkti')"
-                :search-placeholder="$t('navigation.form.link_target_search')"
-                @confirm="onHitConfirm"
-              >
-                <template #trigger>
-                  <Button type="button" variant="field" class="w-full">
-                    <span class="truncate text-muted-foreground">{{ $t('navigation.form.link_pick') }}</span>
-                    <Search class="size-4 opacity-50" />
-                  </Button>
-                </template>
-              </MultiCollectionSelectDialog>
-
-              <NativeSelect
-                v-if="topicOptions.length > 0"
-                :aria-label="$t('navigation.form.link_topic')"
-                :placeholder="$t('navigation.form.link_topic')"
-                :model-value="undefined"
-                :options="topicSelectOptions"
-                @update:model-value="onTopicSelected"
-              />
-            </div>
+          <div v-if="showPickers" data-testid="link-pickers">
+            <MultiCollectionSelectDialog
+              v-model:open="pickerOpen"
+              :collections
+              :local-hits="topicHits"
+              :title="$t('navigation.form.link_pick')"
+              :confirm-label="$t('Pasirinkti')"
+              :search-placeholder="$t('navigation.form.link_target_search')"
+              @confirm="onHitConfirm"
+            >
+              <template #trigger>
+                <Button type="button" variant="field" class="w-full">
+                  <span class="truncate text-muted-foreground">{{ $t('navigation.form.link_pick') }}</span>
+                  <Search class="size-4 opacity-50" />
+                </Button>
+              </template>
+            </MultiCollectionSelectDialog>
           </div>
         </div>
       </div>
@@ -67,10 +57,9 @@ import { computed, ref, watch, type Component } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { MultiCollectionSelectDialog } from '@/Components/Pickers';
-import type { AdminSearchCollectionId, NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { normalizeHit, type AdminSearchCollectionId, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
-import { NativeSelect } from '@/Components/ui/native-select';
 import { apiRequest } from '@/Composables/useApi';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { safeHref } from '@/Utils/safeHref';
@@ -233,11 +222,5 @@ function onHitConfirm([hit]: NormalizedSearchHit[]): void {
   }
 }
 
-const topicSelectOptions = computed(() => props.topicOptions.map(topic => ({ value: topic.id, label: topic.name })));
-
-function onTopicSelected(value: string | number | null | undefined): void {
-  if (value) {
-    void pickRecord('topics', Number(value));
-  }
-}
+const topicHits = computed(() => props.topicOptions.map(topic => normalizeHit('topics', topic)));
 </script>

@@ -2,13 +2,13 @@
 <template>
   <div
     class="nav-link-card group text-sm transition-colors"
-    :class="isFullHeight
+    :class="isCard
       ? ['relative isolate block min-h-24 grow overflow-hidden border', !link.is_active && 'grayscale']
       : ['flex items-center gap-2 border bg-background p-2 hover:bg-muted/50']"
     :data-link-id="link.id"
     :data-link-type="linkType"
   >
-    <template v-if="isFullHeight">
+    <template v-if="isCard">
       <img
         v-if="imageUrl"
         class="absolute inset-0 size-full object-cover"
@@ -94,7 +94,6 @@
           <Badge v-if="link.extra_attributes?.small_text" :variant="link.extra_attributes.badge_variant ?? 'rose'" size="tiny">
             {{ link.extra_attributes.small_text }}
           </Badge>
-          <ImageIcon v-if="link.extra_attributes?.image" class="size-3 shrink-0 text-muted-foreground" />
           <Star v-if="link.extra_attributes?.featured" class="size-3 shrink-0 fill-status-warning text-status-warning" />
         </div>
         <p v-if="link.url && link.url !== '#'" class="truncate text-xs text-muted-foreground">
@@ -153,7 +152,7 @@
 
 <script setup lang="ts">
 /**
- * One draggable card in the navigation builder. A `full-height-background-link` fills
+ * One draggable card in the navigation builder. A `card` fills
  * its whole column on the public site, so this card previews that treatment
  * (background image, gradient, name overlaid at the bottom, `grow` so it stretches to
  * the column's height) instead of the compact row every other type uses. The two
@@ -172,7 +171,7 @@
 import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Link } from '@inertiajs/vue3';
-import { GripVertical, Image as ImageIcon, Link as LinkIcon, Minus, Pencil, Square, Star, Trash2, Type } from '@lucide/vue';
+import { GripVertical, Image as ImageIcon, Link as LinkIcon, Minus, Pencil, Star, Trash2, Type } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
 import { Badge } from '@/Components/ui/badge';
@@ -206,7 +205,7 @@ defineEmits<{
 const linkType = computed(() => props.link.extra_attributes?.type ?? 'link');
 
 const isStructural = computed(() => linkType.value === 'divider' || linkType.value === 'heading');
-const isFullHeight = computed(() => linkType.value === 'full-height-background-link');
+const isCard = computed(() => linkType.value === 'card');
 
 const imageUrl = computed(() => props.link.extra_attributes?.image ?? null);
 const imageOverlayClass = computed(() => overlayClass[props.link.extra_attributes?.image_overlay ?? 'medium']);
@@ -230,8 +229,6 @@ const typeIcon = computed(() => {
   switch (linkType.value) {
     case 'divider': return Minus;
     case 'heading': return Type;
-    case 'full-height-background-link':
-    case 'category-link': return Square;
     default: return LinkIcon;
   }
 });

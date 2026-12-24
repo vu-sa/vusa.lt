@@ -1,5 +1,6 @@
 import type { NavItem, NavLink } from '@/Components/Public/Nav/types';
 
+import { shownAttributes } from './itemTypes';
 import type { AdminNavigationLink, AdminNavigationRoot } from './types';
 
 /**
@@ -9,7 +10,7 @@ import type { AdminNavigationLink, AdminNavigationRoot } from './types';
  * fed from the live (possibly unsaved) builder state instead of a server round-trip.
  */
 export function toPreviewLink(link: AdminNavigationLink): NavLink {
-  const extra = link.extra_attributes ?? {};
+  const extra = shownAttributes(link.extra_attributes ?? {});
 
   return {
     id: link.id,

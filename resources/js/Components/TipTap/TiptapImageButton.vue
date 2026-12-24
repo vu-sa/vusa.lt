@@ -6,11 +6,12 @@
     <IFluentImage24Regular class="h-4 w-4" />
     <slot>{{ $t('rich-content.select_image') }}</slot>
   </Button>
+  <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- the slotted button is the control -->
   <div v-else @click="handleModalOpen">
     <slot />
   </div>
   <!-- Emits both legacy string URL and full object -->
-  <ImageSelector v-model:show-modal="showModal" :selection-type @submit="onImageSubmit" />
+  <ImageSelector v-model:show-modal="showModal" :selection-type :url-only @submit="onImageSubmit" />
 </template>
 
 <script setup lang="ts">
@@ -29,6 +30,8 @@ withDefaults(defineProps<{
   variant?: ButtonVariants['variant'];
   size?: ButtonVariants['size'];
   selectionType?: 'image' | 'video';
+  /** Skip the alt text step, for images shown as decoration. */
+  urlOnly?: boolean;
 }>(), {
   asChild: false,
   variant: 'outline',

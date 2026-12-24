@@ -20,6 +20,7 @@
         :selected-ids
         :disabled-ids
         :pinned-hits
+        :local-hits
         :empty-message="emptyMessage ?? $t('Rezultatų nerasta')"
         :search-placeholder="searchPlaceholder ?? $t('Ieškoti...')"
         @toggle="toggle"
@@ -48,6 +49,8 @@ withDefaults(defineProps<{
   allowEmpty?: boolean;
   emptyMessage?: string;
   searchPlaceholder?: string;
+  /** Records already on the page, searched beside the collections. */
+  localHits?: NormalizedSearchHit[];
 }>(), {
   multiple: false,
 });

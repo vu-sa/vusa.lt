@@ -27,7 +27,7 @@ const item = (id: number, name: string, parent_id: number, extra_attributes: Adm
 });
 
 const roots = [item(1, 'Studentams', 0), item(2, 'Apie mus', 0)];
-const footerRoots = [item(3, 'Informacija', 0, { location: 'footer', type: 'category-link' }, '#')];
+const footerRoots = [item(3, 'Informacija', 0, { location: 'footer', type: 'heading' }, '#')];
 
 const menuItems = [
   ...roots,
@@ -68,7 +68,7 @@ export const Edit = meta.story();
 export const ImageCard = meta.story({
   args: {
     navigation: item(11, 'Tapk savanoriu', 1, {
-      type: 'full-height-background-link',
+      type: 'card',
       column: 3,
       image,
       eyebrow: 'Prisijunk',

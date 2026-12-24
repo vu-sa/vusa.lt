@@ -14,8 +14,8 @@ vi.mock('@/Composables/useApi', () => ({ apiRequest: vi.fn(async () => ({ ok: fa
 
 const stubs = {
   FormPage: { emits: ['submit'], template: '<form @submit.prevent="$emit(\'submit\')"><slot /><slot name="aside" /></form>' },
-  TiptapImageButton: { template: '<div><slot /></div>' },
-  FocalPointPicker: { props: ['modelValue'], template: '<div data-testid="focal">{{ modelValue }}</div>' },
+  TiptapImageButton: { emits: ['submit'], template: '<button type="button" data-testid="from-files" @click="$emit(\'submit\', \'/uploads/b.jpg\')" />' },
+  ImageUpload: { props: ['url', 'focalPointValue'], template: '<div data-testid="upload">{{ url }} {{ focalPointValue }}<slot name="actions" /></div>' },
   MultiCollectionSelectDialog: { template: '<div><slot name="trigger" /></div>' },
   Icon: { template: '<i />' },
   MediaImage: { template: '<img>' },
@@ -79,30 +79,24 @@ describe('NavigationForm.vue', () => {
     expect(wrapper.find('#name').exists()).toBe(false);
     expect(wrapper.find('#url').exists()).toBe(false);
 
-    await pickType('block_link');
+    await pickType('link');
     expect((wrapper.get('#name').element as HTMLInputElement).value).toBe('Stipendijos');
     expect((wrapper.get('#url').element as HTMLInputElement).value).toBe('/lt/stipendijos');
     expect(form.extra_attributes.icon).toBe('book-20-regular');
   });
 
-  it('lets a heading be named but not linked', async () => {
-    wrapper = createWrapper({ extra_attributes: { type: 'heading' } });
-
-    expect(wrapper.get('#name').attributes('disabled')).toBeUndefined();
-    expect(wrapper.find('#url').exists()).toBe(false);
-
-    // A hidden address must not come back as an error nobody can see.
-    form.url = 'x'.repeat(600);
+  it('never sends the hidden address of a divider', async () => {
+    wrapper = createWrapper({ url: 'x'.repeat(600), extra_attributes: { type: 'divider' } });
     await wrapper.trigger('submit');
     expect(form.url).toBe('#');
   });
 
-  it('saves a blank address of a category as leading nowhere, but not of a link', async () => {
+  it('saves a blank address of a heading as leading nowhere, but not of a link', async () => {
     wrapper = createWrapper({ url: '', extra_attributes: { type: 'link' } });
     await wrapper.trigger('submit');
     expect(form.url).toBe('');
 
-    await pickType('category_link');
+    await pickType('heading');
     await wrapper.trigger('submit');
     expect(form.url).toBe('#');
   });
@@ -119,18 +113,36 @@ describe('NavigationForm.vue', () => {
     expect(form.extra_attributes.badge_variant).toBe('sky');
   });
 
-  it('shows the card settings only for an image drawn as a card, and passes the saved focal point on', async () => {
-    wrapper = createWrapper({ extra_attributes: { image: '/a.jpg', image_focal: '20% 80%', image_render: 'thumbnail' } });
-    expect(wrapper.get('[data-testid="focal"]').text()).toBe('20% 80%');
-    expect(wrapper.find('#cta').exists()).toBe(false);
+  it('offers and previews only what the type can show', async () => {
+    const extra = { type: 'card', image: '/a.jpg', image_focal: '20% 80%', description: 'Paaiškinimas', cta: 'Registruokis', featured: true };
+    wrapper = createWrapper({ extra_attributes: extra });
 
-    form.extra_attributes.image_render = 'card';
-    await wrapper.vm.$nextTick();
-    expect(wrapper.find('#cta').exists()).toBe(true);
+    expect(wrapper.get('[data-testid="upload"]').text()).toContain('/a.jpg 20% 80%');
+    expect(wrapper.text()).not.toContain('navigation.form.featured');
+    expect(preview()).toContain('Registruokis');
 
+    await pickType('link');
+    expect(wrapper.find('[data-testid="upload"]').exists()).toBe(false);
+    expect(wrapper.text()).toContain('navigation.form.featured');
+    expect(preview()).not.toContain('Registruokis');
+    expect(preview()).toContain('Paaiškinimas');
+
+    await pickType('heading');
+    expect(wrapper.find('#description').exists()).toBe(false);
+    expect(preview()).not.toContain('Paaiškinimas');
+
+    await pickType('card');
+    expect(preview()).toContain('Registruokis');
+  });
+
+  it('styles a card on its own photo, which can also come from the file manager', async () => {
+    wrapper = createWrapper({ extra_attributes: { type: 'card' } });
+    expect(wrapper.find('[data-testid="image-blur"]').exists()).toBe(false);
+
+    await wrapper.get('[data-testid="from-files"]').trigger('click');
     await wrapper.get('[data-testid="image_gradient-full"]').trigger('click');
     await wrapper.get('[data-testid="image-blur"] [role="slider"]').trigger('keydown', { key: 'End' });
-    expect(form.extra_attributes).toMatchObject({ image_gradient: 'full', image_blur: 8 });
+    expect(form.extra_attributes).toMatchObject({ image: '/uploads/b.jpg', image_gradient: 'full', image_blur: 8 });
   });
 
   it('previews the item among the links of its column, following name, column and parent', async () => {
@@ -153,8 +165,8 @@ describe('NavigationForm.vue', () => {
   it('gives a footer column no type, image or parent, and an optional address', () => {
     wrapper = createWrapper({ parent_id: 0, extra_attributes: { location: 'footer' } });
 
-    expect(form.extra_attributes.type).toBe('category-link');
-    expect(wrapper.find('#image').exists()).toBe(false);
+    expect(form.extra_attributes.type).toBe('heading');
+    expect(wrapper.find('[data-testid="upload"]').exists()).toBe(false);
     expect(wrapper.find('#parent_id').exists()).toBe(false);
     expect(wrapper.text()).toContain('navigation.form.footer_category_url_hint');
   });

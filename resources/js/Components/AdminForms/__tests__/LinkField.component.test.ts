@@ -1,5 +1,6 @@
-import { flushPromises, mount } from '@vue/test-utils';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ComponentPublicInstance } from 'vue';
 
 import LinkField from '@/Components/AdminForms/LinkField.vue';
 
@@ -14,8 +15,9 @@ vi.mock('@/Composables/useApi', () => ({
 
 const stubs = {
   MultiCollectionSelectDialog: {
+    props: ['localHits'],
     emits: ['confirm'],
-    template: '<div><slot name="trigger" /><button type="button" data-testid="confirm-hit" @click="$emit(\'confirm\', [{ collection: \'pages\', recordId: \'42\', title: \'Parama\' }])" /></div>',
+    template: '<div data-testid="picker"><slot name="trigger" /><button type="button" data-testid="confirm-hit" @click="$emit(\'confirm\', [{ collection: \'pages\', recordId: \'42\', title: \'Parama\' }])" /></div>',
   },
 };
 
@@ -68,9 +70,10 @@ describe('LinkField.vue', () => {
     expect(wrapper.get('input').element.value).toBe('/lt/parama');
 
     await wrapper.setProps({ modelValue: '' });
-    await wrapper.get('select').setValue(5);
+    const picker = wrapper.getComponent('[data-testid="picker"]') as VueWrapper<ComponentPublicInstance<{ localHits: unknown[] }>>;
+    picker.vm.$emit('confirm', picker.props('localHits'));
     await flushPromises();
-    expect(resolveUrl).toHaveBeenLastCalledWith({ collection: 'topics', id: 5 });
+    expect(resolveUrl).toHaveBeenLastCalledWith({ collection: 'topics', id: '5' });
     wrapper.unmount();
   });
 

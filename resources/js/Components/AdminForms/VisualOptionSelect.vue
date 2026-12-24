@@ -30,7 +30,7 @@
           <component :is="option.icon" :class="iconClass" />
         </div>
         <div class="text-center">
-          <span class="text-xs font-semibold">{{ option.label }}</span>
+          <span class="block text-xs leading-snug font-semibold">{{ option.label }}</span>
           <p v-if="option.description" class="mt-0.5 text-xs text-muted-foreground">
             {{ option.description }}
           </p>

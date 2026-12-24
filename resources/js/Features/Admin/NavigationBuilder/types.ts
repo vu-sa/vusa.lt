@@ -7,7 +7,7 @@ import type { NavBadgeVariant, NavLink } from '@/Components/Public/Nav/types';
  * so the builder always has exactly 3 drop targets per root.
  */
 export interface AdminNavigationExtraAttributes {
-  type?: 'link' | 'block-link' | 'category-link' | 'full-height-background-link' | 'divider' | 'heading';
+  type?: 'link' | 'card' | 'heading' | 'divider';
   /** Which menu a root (and, tagged the same way, its children) belongs to. Absent means 'header'. */
   location?: 'header' | 'footer';
   column?: 1 | 2 | 3;
@@ -24,7 +24,6 @@ export interface AdminNavigationExtraAttributes {
   eyebrow?: string;
   cta?: string;
   image_height?: NavLink['image_height'];
-  image_render?: 'card' | 'thumbnail';
   image_overlay?: 'none' | 'light' | 'medium' | 'heavy';
   image_blur?: 0 | 2 | 4 | 8;
   image_focal?: string;

@@ -118,23 +118,6 @@
           </div>
         </div>
 
-        <!-- Focal point button -->
-        <Button
-          v-if="focalPoint && hasContent && previewUrl"
-          type="button"
-          :disabled="isBusy || localFiles[0]?.status === 'error'"
-          variant="outline"
-          size="sm"
-          class="mt-2 h-auto min-h-8 max-w-full flex-wrap whitespace-normal"
-          @click="showFocalPointModal = true"
-        >
-          <Crosshair class="mr-1.5 size-4" />
-          {{ $t("Nustatyti fokuso tašką") }}
-          <span v-if="currentFocalPoint" class="ml-1.5 font-mono text-[10px] text-muted-foreground">
-            {{ currentFocalPoint }}
-          </span>
-        </Button>
-
         <!-- Empty state / Drop zone -->
         <UploadDropzone
           v-if="!hasContent"
@@ -169,6 +152,25 @@
             </div>
           </template>
         </UploadDropzone>
+
+        <div class="mt-2 flex flex-wrap gap-2 empty:hidden">
+          <Button
+            v-if="focalPoint && hasContent && previewUrl"
+            type="button"
+            :disabled="isBusy || localFiles[0]?.status === 'error'"
+            variant="outline"
+            size="sm"
+            class="h-auto min-h-8 max-w-full flex-wrap whitespace-normal"
+            @click="showFocalPointModal = true"
+          >
+            <Crosshair class="mr-1.5 size-4" />
+            {{ $t("Nustatyti fokuso tašką") }}
+            <span v-if="currentFocalPoint" class="ml-1.5 font-mono text-[10px] text-muted-foreground">
+              {{ currentFocalPoint }}
+            </span>
+          </Button>
+          <slot name="actions" />
+        </div>
       </template>
 
       <!-- Multiple Images Mode -->
@@ -253,7 +255,7 @@
         role="alert"
       >
         <span>{{ failed.error }}</span>
-        <Button v-if="isMedia && failed.file" type="button" variant="outline" :disabled="isBusy" @click="retryUpload(failed)">
+        <Button v-if="uploadsAtOnce && failed.file" type="button" variant="outline" :disabled="isBusy" @click="retryUpload(failed)">
           {{ $t('forms.image_upload.retry') }}
         </Button>
       </div>
@@ -295,6 +297,7 @@ const FocalPointPicker = defineAsyncComponent(() => import('@/Components/ui/uplo
 const ImageCropper = defineAsyncComponent(() => import('@/Components/ui/upload/ImageCropper.vue'));
 
 import { apiRequest, SessionExpiredError } from '@/Composables/apiRequest';
+import { uploadFiles } from '@/Composables/useFileUpload';
 import Upload from '@/Components/ui/upload/Upload.vue';
 import UploadDropzone from '@/Components/ui/upload/UploadDropzone.vue';
 import type { UploadFile } from '@/Components/ui/upload/variants';
@@ -308,8 +311,8 @@ import type { ImageData } from '@/Types/media';
 export interface ImageUploadProps {
   /** Maximum number of files allowed. Use 1 for single file upload (default: 1) */
   max?: number;
-  /** 'deferred' stores files for form submit, 'media' stages them as ImageData */
-  mode?: 'deferred' | 'media';
+  /** 'deferred' keeps files for form submit, 'media' stages them as ImageData, 'file' stores them in the file manager and models their `url` */
+  mode?: 'deferred' | 'media' | 'file';
   /** Enable cropping functionality */
   cropper?: boolean;
   /** Browser-side compression (true for defaults, or custom options). Defaults to on, except in
@@ -410,6 +413,7 @@ const previewFrameClass = computed(() => {
   return props.fullWidth ? 'aspect-video w-full' : 'aspect-video max-w-xs';
 });
 const isMedia = computed(() => props.mode === 'media');
+const uploadsAtOnce = computed(() => props.mode !== 'deferred');
 const currentFocalPoint = computed(() => (isMedia.value ? image.value?.focal_point : props.focalPointValue) ?? null);
 
 function setFocalPoint(value: string | null) {
@@ -519,7 +523,9 @@ watch(
 watch(
   () => (isMedia.value ? image.value?.url : url.value),
   (newUrl) => {
-    if (isSingle.value && newUrl && localFiles.value.length === 0) {
+    // In file mode the url can also be picked elsewhere, replacing the shown image.
+    const replaced = props.mode === 'file' && newUrl !== localFiles.value[0]?.url;
+    if (isSingle.value && newUrl && (localFiles.value.length === 0 || replaced)) {
       initializeFromExistingUrls();
     }
   },
@@ -552,14 +558,14 @@ async function runFilePipeline(
   let hadError = false;
   try {
     for (const { uploadFile, sourceFile, compress, apply } of items) {
-      if (isMedia.value) uploadFile.status = 'pending';
+      if (uploadsAtOnce.value) uploadFile.status = 'pending';
       try {
         const processed = compress ? await processFile(sourceFile) : sourceFile;
         if (disposed) return;
         uploadFile.file = processed;
         await apply(processed);
         if (disposed) return;
-        if (isMedia.value) await uploadFileToServer(uploadFile);
+        if (uploadsAtOnce.value) await uploadFileToServer(uploadFile);
       }
       catch {
         if (disposed) return;
@@ -585,7 +591,21 @@ async function handleFilesUpdate(newFiles: UploadFile[]) {
   await runFilePipeline(items, true);
 }
 
-// Stage the file as a pending upload (media mode)
+/** The TipTap marker: the server picks the folder this editor may write to. */
+const FILE_DIRECTORY = 'content/images';
+
+async function storeInFileManager(uploadFile: UploadFile & { file: File }) {
+  const { uploaded, failed } = await uploadFiles([uploadFile.file], FILE_DIRECTORY);
+  if (disposed) return;
+  if (!uploaded[0]) throw new Error(failed[0]?.reason);
+
+  uploadFile.url = uploaded[0].url;
+  uploadFile.status = 'success';
+  uploadFile.progress = 100;
+  updateModels();
+}
+
+// Upload at once: stage as pending media, or store in the file manager
 async function uploadFileToServer(uploadFile: UploadFile) {
   if (!uploadFile.file || disposed) return;
 
@@ -596,10 +616,15 @@ async function uploadFileToServer(uploadFile: UploadFile) {
   uploadFile.error = undefined;
   let failureMessage = trans('forms.image_upload.failed');
 
-  const formData = new FormData();
-  formData.append('image', uploadFile.file);
-
   try {
+    if (!isMedia.value) {
+      await storeInFileManager(uploadFile as UploadFile & { file: File });
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('image', uploadFile.file);
+
     const result = await apiRequest<ImageData>(route('api.v1.admin.pendingUploads.store'), {
       method: 'POST',
       signal: controller.signal,
@@ -647,13 +672,16 @@ async function retryUpload(uploadFile: UploadFile) {
 // Update v-model values
 function updateModels() {
   if (isSingle.value) {
-    if (isMedia.value && localFiles.value[0] && localFiles.value[0].status !== 'success') return;
+    if (uploadsAtOnce.value && localFiles.value[0] && localFiles.value[0].status !== 'success') return;
     // Single file mode
     const currentFile = localFiles.value.find(f => f.file);
     file.value = currentFile?.file ?? null;
     emit('update:file', file.value);
 
-    if (isMedia.value) {
+    if (props.mode === 'file') {
+      url.value = localFiles.value[0]?.url ?? null;
+    }
+    else if (isMedia.value) {
       const current = localFiles.value[0];
 
       if (!current) {

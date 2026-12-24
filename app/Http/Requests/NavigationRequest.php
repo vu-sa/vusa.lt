@@ -9,6 +9,7 @@ use App\Services\NavigationService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
@@ -21,6 +22,20 @@ use Illuminate\Validation\Rules\Enum;
  */
 abstract class NavigationRequest extends FormRequest
 {
+    /** Where an item sits, whatever its type. */
+    private const array SHARED_ATTRIBUTES = ['type', 'location', 'column', 'col_span', 'cols'];
+
+    /** What each type can show; the rest is dropped on save. `itemTypes.ts` mirrors this for the form and its preview. */
+    private const array TYPE_ATTRIBUTES = [
+        'link' => ['new_tab', 'description', 'icon', 'small_text', 'badge_variant', 'featured'],
+        'card' => [
+            'new_tab', 'description', 'eyebrow', 'cta', 'small_text', 'badge_variant',
+            'image', 'image_focal', 'image_height', 'image_overlay', 'image_blur', 'image_gradient',
+        ],
+        'heading' => ['new_tab', 'icon'],
+        'divider' => [],
+    ];
+
     /**
      * Prepare the data for validation.
      */
@@ -32,20 +47,25 @@ abstract class NavigationRequest extends FormRequest
         $location = ($extraAttributes['location'] ?? null) === 'footer' ? 'footer' : 'header';
 
         // Footer items only ever take two fixed shapes: a root is the column heading
-        // (`category-link`), everything nested under it is a plain `link` — the client
+        // (`heading`), everything nested under it is a plain `link` — the client
         // hides the type picker for both, but the server is the one that actually
         // enforces it, regardless of what a crafted payload sends.
         if ($location === 'footer') {
-            $extraAttributes['type'] = $parentId === 0 ? 'category-link' : 'link';
+            $extraAttributes['type'] = $parentId === 0 ? 'heading' : 'link';
         }
 
         $extraAttributes['location'] = $location;
 
         $type = $extraAttributes['type'] ?? null;
         $isNameless = $type === 'divider';
-        $isOptionalUrlCategory = $location === 'footer' && $parentId === 0 && $type === 'category-link';
+        $isFooterColumn = $location === 'footer' && $parentId === 0;
         $name = $this->input('name');
         $url = $this->input('url');
+
+        // An unknown type keeps its attributes and fails validation instead.
+        if ($type === null || (is_string($type) && isset(self::TYPE_ATTRIBUTES[$type]))) {
+            $extraAttributes = Arr::only($extraAttributes, [...self::SHARED_ATTRIBUTES, ...self::TYPE_ATTRIBUTES[$type ?? 'link']]);
+        }
 
         $this->merge([
             'parent_id' => $parentId,
@@ -54,7 +74,7 @@ abstract class NavigationRequest extends FormRequest
             // `url` is NOT NULL in the database, and the global ConvertEmptyStringsToNull
             // middleware has already turned an intentionally-blank field into `null` by
             // this point — coerce it back to '' so a text-only footer heading can save.
-            'url' => $isOptionalUrlCategory && $url === null ? '' : $url,
+            'url' => $isFooterColumn && $url === null ? '' : $url,
         ]);
     }
 
@@ -70,14 +90,14 @@ abstract class NavigationRequest extends FormRequest
         $parentId = (int) $this->input('parent_id', 0);
         $isNameless = $type === 'divider';
 
-        // A footer column heading (`category-link` at the root) is the one place a URL
+        // A footer column heading is the one place a URL
         // is optional — leaving it empty is how an editor makes it render as plain text
         // instead of a link (see SiteFooter.vue).
-        $isOptionalUrlCategory = $location === 'footer' && $parentId === 0 && $type === 'category-link';
+        $isFooterColumn = $location === 'footer' && $parentId === 0;
 
         return [
             'name' => $isNameless ? 'nullable|string|max:100' : 'required|string|max:100',
-            'url' => [$isOptionalUrlCategory ? 'nullable' : 'required', 'string', 'max:500', new SafeUrl],
+            'url' => [$isFooterColumn ? 'nullable' : 'required', 'string', 'max:500', new SafeUrl],
             'parent_id' => 'required|integer|min:0',
             'lang' => ['nullable', new Enum(LocaleEnum::class)],
             'padalinys_id' => 'nullable|integer|exists:tenants,id',
@@ -88,8 +108,8 @@ abstract class NavigationRequest extends FormRequest
                 'nullable',
                 'string',
                 $location === 'footer'
-                    ? Rule::in([$parentId === 0 ? 'category-link' : 'link'])
-                    : Rule::in(['link', 'block-link', 'category-link', 'full-height-background-link', 'divider', 'heading']),
+                    ? Rule::in([$parentId === 0 ? 'heading' : 'link'])
+                    : Rule::in(array_keys(self::TYPE_ATTRIBUTES)),
             ],
             'extra_attributes.column' => 'nullable|integer|between:1,3',
             'extra_attributes.col_span' => 'nullable|integer|between:1,3',
@@ -101,13 +121,12 @@ abstract class NavigationRequest extends FormRequest
             'extra_attributes.featured' => 'nullable|boolean',
             'extra_attributes.new_tab' => 'nullable|boolean',
             // Only when shown, so an older item without an image can still be hidden.
-            'extra_attributes.image' => [Rule::requiredIf($type === 'full-height-background-link' && $this->boolean('is_active', true)), 'nullable', 'string', 'max:500'],
+            'extra_attributes.image' => [Rule::requiredIf($type === 'card' && $this->boolean('is_active', true)), 'nullable', 'string', 'max:500'],
             // Image-card copy: an eyebrow above the headline and a call-to-action label below it,
             // both part of the design's featured card and meaningless without an image.
             'extra_attributes.eyebrow' => 'nullable|string|max:100',
             'extra_attributes.cta' => 'nullable|string|max:100',
             'extra_attributes.image_height' => 'nullable|string|in:short,tall',
-            'extra_attributes.image_render' => 'nullable|string|in:card,thumbnail',
             'extra_attributes.image_overlay' => 'nullable|string|in:none,light,medium,heavy',
             'extra_attributes.image_blur' => 'nullable|integer|in:0,2,4,8',
             'extra_attributes.image_focal' => ['nullable', 'string', 'max:20', 'regex:/^\d{1,3}% \d{1,3}%$/'],
@@ -127,9 +146,8 @@ abstract class NavigationRequest extends FormRequest
         $validator->after(function (Validator $validator): void {
             $location = $this->input('extra_attributes.location', 'header');
             $parentId = (int) $this->input('parent_id', 0);
-            $type = $this->input('extra_attributes.type');
 
-            if ($location !== 'footer' || $parentId !== 0 || $type !== 'category-link') {
+            if ($location !== 'footer' || $parentId !== 0) {
                 return;
             }
 

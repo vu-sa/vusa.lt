@@ -44,7 +44,7 @@ Before planning or editing, check every row for a glob matching the file's path 
 | resources/js/Pages/Admin/**, app/Http/Controllers/Admin/**, app/Http/Middleware/HandleInertiaRequests.php | .ai/rules/middleware.md |
 | database/migrations/**, tests/Feature/Migrations/** | .ai/rules/migrations.md |
 | app/Models/**, app/Models/Tenant.php, app/Models/Calendar.php | .ai/rules/models.md |
-| app/Services/NavigationService.php, app/Http/Requests/NavigationRequest.php, app/Http/Controllers/Admin/NavigationController.php, app/Models/Navigation.php | .ai/rules/navigation.md |
+| app/Services/NavigationService.php, app/Http/Requests/NavigationRequest.php, app/Http/Controllers/Admin/NavigationController.php, app/Models/Navigation.php, resources/js/Features/Admin/NavigationBuilder/** | .ai/rules/navigation.md |
 | app/Http/Controllers/SitemapController.php, app/Models/News.php | .ai/rules/news-sitemap.md |
 | app/Notifications/**, app/Mail/**, app/Enums/NotificationType.php, app/Services/Notifications/**, app/Listeners/HandleTaskCreated.php, app/Listeners/QueueNotificationForDigest.php, app/Tasks/Subscribers/**, app/Actions/Schedulable/TaskNotifier.php, app/Console/Commands/Send*.php, resources/js/Pages/Admin/ShowNotificationSettings.vue | .ai/rules/notifications.md |
 | resources/css/components/turtle-loader.css, resources/views/turtle-loader.blade.php, resources/js/admin.ts, resources/js/public.ts, resources/views/app.blade.php | .ai/rules/page-loader.md |

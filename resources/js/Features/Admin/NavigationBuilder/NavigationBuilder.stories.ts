@@ -30,7 +30,7 @@ const studentamsRoot: AdminNavigationRoot = {
   extra_attributes: { cols: 3 },
   cols: 3,
   links: [
-    [link(10, 'Tapk savanoriu', { extra_attributes: { type: 'full-height-background-link', image: heroImage, column: 1 } })],
+    [link(10, 'Tapk savanoriu', { extra_attributes: { type: 'card', image: heroImage, column: 1 } })],
     [
       link(20, 'Studijų kokybė', { extra_attributes: { column: 2, description: 'Kaip pranešti apie problemą' } }),
       link(21, 'Socialinės stipendijos', { extra_attributes: { column: 2 } }),

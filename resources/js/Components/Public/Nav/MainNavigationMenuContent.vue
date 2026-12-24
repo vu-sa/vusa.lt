@@ -16,12 +16,13 @@
             <slot v-if="showEditIcons" :index :link :links name="editIconsDivider" />
           </div>
 
-          <div v-else-if="link.type === 'heading'" :class="['u-eyebrow mb-3 mt-6 border-b border-border/50 pb-3 first:mt-0', dimClass(link)]">
+          <div v-else-if="link.type === 'heading' && !isLinked(link)" :class="['u-eyebrow flex items-center gap-1.5 mb-3 mt-6 border-b border-border/50 pb-3 first:mt-0', dimClass(link)]">
+            <Icon v-if="link.icon" :icon="`fluent:${link.icon}`" class="size-3.5 shrink-0" />
             {{ link.name }}
           </div>
 
           <component :is="isUsedWithoutRoot ? linkComponent : NavigationMenuLink"
-            v-else-if="link.image && link.image_render !== 'thumbnail'"
+            v-else-if="link.type === 'card'"
             :as="isUsedWithoutRoot ? undefined : linkComponent"
             prefetch
             :href="safeHref(link.url)"
@@ -36,12 +37,11 @@
               'group relative flex overflow-hidden bg-ink transition-all duration-300',
               mediaCardSizeClass(links, link),
               'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-              linkClasses(link),
               dimClass(link),
-              link.featured && 'ring-2 ring-brand/60',
             ]"
             @click="handleCloseMenu">
             <MediaImage
+              v-if="link.image"
               :class="[
                 'absolute left-0 top-0 size-full object-cover contrast-110 transition-transform duration-400',
                 'group-hover:scale-103',
@@ -90,20 +90,15 @@
             ]"
             @click="handleCloseMenu">
             <div class="flex w-full items-center justify-between gap-2">
-              <MediaImage
-                v-if="link.image && link.image_render === 'thumbnail'"
-                class="mr-3 size-10 shrink-0 object-cover"
-                sizes="40px"
-                :style="{ objectPosition: link.image_focal ?? '50% 50%' }" :src="link.image" alt="" />
               <div class="h-fit">
                 <div class="inline-flex items-center gap-1.5" :class="textClasses(link)">
-                  <Icon v-if="link.icon && !(link.image && link.image_render === 'thumbnail')" :icon="`fluent:${link.icon}`" :class="['shrink-0', link.type === 'category-link' ? 'size-3.5' : 'mr-0.5 size-5 text-brand']" />
+                  <Icon v-if="link.icon" :icon="`fluent:${link.icon}`" :class="['shrink-0', link.type === 'heading' ? 'size-3.5' : 'mr-0.5 size-5 text-brand']" />
                   <span class="[.a11y-underline_&]:underline [.a11y-underline_&]:underline-offset-2">{{ link.name }}</span>
                   <IFluentOpen16Regular v-if="link.new_tab" class="size-3.5 opacity-60" aria-hidden="true" />
                   <!-- Slides in on hover instead of sitting there permanently: with one per row it
                        would read as a column of arrows rather than a pointer to the hovered link. -->
                   <IFluentArrowRight16Regular
-                    v-if="link.type !== 'category-link'"
+                    v-if="link.type !== 'heading'"
                     class="size-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100"
                     aria-hidden="true"
                   />
@@ -112,7 +107,7 @@
                   </Badge>
                 </div>
                 <p
-                  v-if="link.description && link.type !== 'link'"
+                  v-if="link.description && link.type !== 'heading'"
                   class="mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground"
                 >
                   {{ link.description }}
@@ -141,7 +136,7 @@ import { safeHref } from '@/Utils/safeHref';
 
 import SmartLink from '../SmartLink.vue';
 
-import type { NavItem, NavLink, NavLinkType } from './types';
+import type { NavItem, NavLink } from './types';
 import { resolveCols, resolveImageBlur, resolveImageGradient, resolveImageOverlay } from './navLinkStyles';
 
 import IFluentOpen16Regular from '~icons/fluent/open-16-regular';
@@ -157,39 +152,20 @@ const { isUsedWithoutRoot, areLinksDisabled, item, focusedLinkId } = defineProps
 
 const emit = defineEmits<{ closeMenu: [] }>();
 
-/**
- * `textClass` styles the label, `blockClass` the row around it.
- *
- * None of them fill on hover. The design marks the hovered link by colouring it and sliding an
- * arrow in — a background swatch per row turned the panel into a grid of buttons, which is the
- * look this migration is replacing.
- */
-const linkTypes = {
-  // Two link treatments, and the difference is *content*, not decoration: `link` is a bare
-  // headline and packs tightly; `block-link` carries an explanation under it and needs the room
-  // for it. They used to differ only in weight/padding with nothing to justify it, which is why
-  // every existing block-link (none of which had a description) was migrated down to `link` by
-  // 2026_09_03_104936_collapse_block_link_navigation_type.
-  'link': {
-    textClass: 'text-sm font-bold text-foreground transition-colors group-hover:text-brand',
-    blockClass: 'py-1.5 focus-visible:text-brand',
-  },
-  'block-link': {
-    textClass: 'text-sm font-bold text-foreground transition-colors group-hover:text-brand',
-    blockClass: 'py-2.5 focus-visible:text-brand',
-  },
-  // A category heads a group of links; it is not one of them. Same eyebrow-and-rule treatment as
-  // a `heading`, so a column reads as "category, then its links" either way — the difference is
-  // only that this one is clickable.
-  'category-link': {
-    textClass: 'u-eyebrow transition-colors group-hover:text-foreground',
-    blockClass: 'mb-3 mt-6 border-b border-border/50 pb-3 first:mt-0',
-  },
-  'full-height-background-link': {
-    textClass: 'text-sm font-bold text-foreground transition-colors group-hover:text-brand',
-    blockClass: 'h-full py-2.5 focus-visible:text-brand',
-  },
+/** Hovering colours a link and slides an arrow in; a filled swatch per row would turn the panel into a grid of buttons. */
+const textClasses = (link: NavLink) => (link.type === 'heading'
+  ? 'u-eyebrow transition-colors group-hover:text-foreground'
+  : 'text-sm font-bold text-foreground transition-colors group-hover:text-brand');
+
+/** A linked heading keeps the rule of a plain one; a link with a description gets more room. */
+const linkClasses = (link: NavLink) => {
+  if (link.type === 'heading') {
+    return 'mb-3 mt-6 border-b border-border/50 pb-3 first:mt-0';
+  }
+  return [link.description ? 'py-2.5' : 'py-1.5', 'focus-visible:text-brand'];
 };
+
+const isLinked = (link: NavLink) => Boolean(link.url) && link.url !== '#';
 
 const rootElement = computed(() => isUsedWithoutRoot ? 'div' : NavigationMenuContent);
 
@@ -209,15 +185,11 @@ function renderableLinks(links: NavLink[]): NavLink[] {
   return links.filter(link => link.type !== 'divider' && link.type !== 'heading');
 }
 
-/**
- * A column whose every actual link is a full-bleed image card. Those fill their cell edge to
- * edge, so the column must not add padding around them.
- */
+/** A column of nothing but cards: they fill the cell edge to edge, so it adds no padding. */
 function isMediaColumn(links: NavLink[]): boolean {
-  const renderable = renderableLinks(links);
+  const visible = links.filter(link => link.type !== 'divider');
 
-  return renderable.length > 0
-    && renderable.every(link => Boolean(link.image) && link.image_render !== 'thumbnail');
+  return visible.length > 0 && visible.every(link => link.type === 'card');
 }
 
 /**
@@ -244,16 +216,6 @@ function mediaCardSizeClass(links: NavLink[], link: NavLink): string {
 }
 
 const dimClass = (link: NavLink) => (focusedLinkId !== undefined && link.id !== focusedLinkId ? 'opacity-45' : undefined);
-
-const linkClasses = (link: NavLink) => {
-  const linkType = (link?.type && link.type !== 'divider' && link.type !== 'heading' ? link.type : 'link') as NavLinkType;
-  return linkTypes[linkType]?.blockClass;
-};
-
-const textClasses = (link: NavLink) => {
-  const linkType = (link?.type && link.type !== 'divider' && link.type !== 'heading' ? link.type : 'link') as NavLinkType;
-  return linkTypes[linkType]?.textClass;
-};
 
 const handleCloseMenu = () => {
   emit('closeMenu');

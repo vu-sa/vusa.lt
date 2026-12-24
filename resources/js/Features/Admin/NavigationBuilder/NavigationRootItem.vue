@@ -165,8 +165,8 @@ interface SortMoveEvent {
   to: HTMLElement;
 }
 
-function isFullHeightLink(link: AdminNavigationLink | undefined): boolean {
-  return link?.extra_attributes?.type === 'full-height-background-link';
+function isCard(link: AdminNavigationLink | undefined): boolean {
+  return link?.extra_attributes?.type === 'card';
 }
 
 function findLinkById(id: number): AdminNavigationLink | undefined {
@@ -179,11 +179,7 @@ function findLinkById(id: number): AdminNavigationLink | undefined {
   return undefined;
 }
 
-// A full-height-background-link fills its whole column on the public site (see
-// NavigationLinkCard.vue), so it may only ever be the sole occupant of one: dropping
-// it is allowed into an empty column, or back into its own (a same-column reorder is
-// a no-op there since it's already alone). Conversely, no other link may join a
-// column that already holds one — that column is reserved for it.
+// Cards fill their column edge to edge on the public site, so a column holds either cards or other items.
 function handleSortMove(evt: SortMoveEvent): boolean {
   if (evt.to === evt.from) {
     return true;
@@ -197,11 +193,11 @@ function handleSortMove(evt: SortMoveEvent): boolean {
   const targetColumn = props.root.links[toIndex];
   const draggedLink = findLinkById(Number(evt.dragged.dataset.linkId));
 
-  if (isFullHeightLink(draggedLink)) {
-    return targetColumn.length === 0;
+  if (isCard(draggedLink)) {
+    return targetColumn.every(isCard);
   }
 
-  return !targetColumn.some(isFullHeightLink);
+  return !targetColumn.some(isCard);
 }
 
 function handleSortEnd(evt: SortEndEvent) {

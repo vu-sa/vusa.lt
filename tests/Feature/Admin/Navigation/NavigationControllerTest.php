@@ -427,14 +427,12 @@ describe('authorized access', function (): void {
     test('can update navigation extra_attributes presentation fields', function (): void {
         $updateData = getControllerTestData('Navigation')['valid'];
         $updateData['extra_attributes'] = [
-            'type' => 'full-height-background-link',
+            'type' => 'card',
             'image' => 'https://example.com/hero.jpg',
-            'image_render' => 'card',
             'image_overlay' => 'heavy',
             'image_blur' => 4,
             'image_focal' => '30% 70%',
             'image_gradient' => 'full',
-            'featured' => true,
             'new_tab' => true,
             'badge_variant' => 'emerald',
             'col_span' => 2,
@@ -448,11 +446,10 @@ describe('authorized access', function (): void {
         $this->navigation->refresh();
         expect($this->navigation->extra_attributes)
             ->toMatchArray([
-                'type' => 'full-height-background-link',
+                'type' => 'card',
                 'image_overlay' => 'heavy',
                 'image_blur' => 4,
                 'image_focal' => '30% 70%',
-                'featured' => true,
                 'new_tab' => true,
                 'badge_variant' => 'emerald',
                 'col_span' => 2,
@@ -461,7 +458,7 @@ describe('authorized access', function (): void {
 
     test('rejects an invalid image_focal format', function (): void {
         $updateData = getControllerTestData('Navigation')['valid'];
-        $updateData['extra_attributes'] = ['image_focal' => 'centered'];
+        $updateData['extra_attributes'] = ['type' => 'card', 'image' => '/a.jpg', 'image_focal' => 'centered'];
 
         asUser($this->admin)
             ->patch(route('navigation.update', $this->navigation), $updateData)
@@ -489,9 +486,9 @@ describe('authorized access', function (): void {
             ->assertSessionHasErrors(['name']);
     });
 
-    test('a full-height background link requires an image', function (): void {
+    test('a card requires an image', function (): void {
         $data = getControllerTestData('Navigation')['valid'];
-        $data['extra_attributes'] = ['type' => 'full-height-background-link'];
+        $data['extra_attributes'] = ['type' => 'card'];
 
         asUser($this->admin)
             ->post(route('navigation.store'), $data)
@@ -502,6 +499,26 @@ describe('authorized access', function (): void {
             ->patch(route('navigation.update', $this->navigation), ['is_active' => false] + $data)
             ->assertSessionHasNoErrors();
     });
+
+    test('drops what the chosen type cannot show', function (string $type, array $kept): void {
+        $data = getControllerTestData('Navigation')['valid'];
+        $data['extra_attributes'] = [
+            'type' => $type, 'column' => 2, 'description' => 'Aprašymas', 'icon' => 'book-20-regular',
+            'featured' => true, 'small_text' => 'Nauja', 'image' => '/a.jpg', 'cta' => 'Registruokis',
+        ];
+
+        asUser($this->admin)
+            ->patch(route('navigation.update', $this->navigation), $data)
+            ->assertSessionHasNoErrors();
+
+        expect(array_keys($this->navigation->refresh()->extra_attributes))
+            ->toEqualCanonicalizing(['type', 'location', 'column', ...$kept]);
+    })->with([
+        'link' => ['link', ['description', 'icon', 'featured', 'small_text']],
+        'card' => ['card', ['description', 'small_text', 'image', 'cta']],
+        'heading' => ['heading', ['icon']],
+        'divider' => ['divider', []],
+    ]);
 
     test('saves each badge colour', function (string $colour): void {
         $data = getControllerTestData('Navigation')['valid'];
@@ -624,7 +641,7 @@ describe('footer navigation', function (): void {
             'url' => '#',
             'parent_id' => 0,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         $response = asUser($this->admin)->get(route('navigation.index'));
@@ -638,7 +655,7 @@ describe('footer navigation', function (): void {
             ->and($headerIds)->not->toContain($footerRoot->id);
     });
 
-    test('creating a footer column stores its location and forces the category-link type', function (): void {
+    test('creating a footer column stores its location and forces the heading type', function (): void {
         asUser($this->admin)
             ->post(route('navigation.store'), [
                 'name' => 'Footer column',
@@ -655,7 +672,7 @@ describe('footer navigation', function (): void {
 
         expect($column->extra_attributes)->toMatchArray([
             'location' => 'footer',
-            'type' => 'category-link',
+            'type' => 'heading',
         ]);
     });
 
@@ -678,7 +695,7 @@ describe('footer navigation', function (): void {
         $footerRoot = Navigation::factory()->create([
             'parent_id' => 0,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         asUser($this->admin)
@@ -688,7 +705,7 @@ describe('footer navigation', function (): void {
                 'parent_id' => $footerRoot->id,
                 'lang' => 'lt',
                 'is_active' => true,
-                'extra_attributes' => ['location' => 'footer', 'type' => 'full-height-background-link'],
+                'extra_attributes' => ['location' => 'footer', 'type' => 'card'],
             ])
             ->assertStatus(302)
             ->assertSessionHas('success');
@@ -701,7 +718,7 @@ describe('footer navigation', function (): void {
         $footerRoot = Navigation::factory()->create([
             'parent_id' => 0,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         asUser($this->admin)
@@ -720,7 +737,7 @@ describe('footer navigation', function (): void {
         Navigation::factory()->count(4)->create([
             'parent_id' => 0,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         asUser($this->admin)
@@ -738,7 +755,7 @@ describe('footer navigation', function (): void {
         $columns = Navigation::factory()->count(4)->create([
             'parent_id' => 0,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         asUser($this->admin)
@@ -760,7 +777,7 @@ describe('footer navigation', function (): void {
         $footerRoot = Navigation::factory()->create([
             'parent_id' => 0,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         $response = asUserWithInertia($this->admin)
@@ -775,7 +792,7 @@ describe('footer navigation', function (): void {
     });
 
     test('edit page scopes parentElements to the item\'s own menu location', function (): void {
-        $footerRoot = Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt', 'extra_attributes' => ['location' => 'footer', 'type' => 'category-link']]);
+        $footerRoot = Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt', 'extra_attributes' => ['location' => 'footer', 'type' => 'heading']]);
         $footerLink = Navigation::factory()->create(['parent_id' => $footerRoot->id, 'lang' => 'lt', 'extra_attributes' => ['location' => 'footer', 'type' => 'link']]);
 
         $response = asUser($this->admin)

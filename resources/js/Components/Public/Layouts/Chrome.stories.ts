@@ -16,7 +16,7 @@ const link = (name: string, url: string, description: string, extra: Partial<Nav
   name,
   description,
   url,
-  type: 'block-link',
+  type: 'link',
   ...extra,
 });
 
@@ -52,7 +52,7 @@ const pageProps = {
   mainNavigation: [
     navItem('VU SA', [
       [link('Kas yra VU SA?', '/lt/apie-mus', 'Daugiau nei 30 metų atstovaujame studentams'), link('Struktūra', '/lt/struktura', 'Kaip veikia organizacija')],
-      [link('Ad Astra', '/lt/ad-astra', 'Integracijos festivalis', { image: '/images/placeholders/foto1.jpg' }), link('Pirmakursių stovyklos', '/lt/stovyklos', 'Bendruomenės pradžia')],
+      [link('Ad Astra', '/lt/ad-astra', 'Integracijos festivalis', { type: 'card', image: '/images/placeholders/foto1.jpg' }), link('Pirmakursių stovyklos', '/lt/stovyklos', 'Bendruomenės pradžia')],
     ]),
     navItem('Studijos ir mokslas', [
       [link('Akademinė informacija', '/lt/akademine-informacija', 'Ką verta žinoti apie studijas')],
@@ -133,7 +133,7 @@ export const MegaMenuPanel = meta.story({
       const item = navItem('VU SA', [
         [
           { name: 'Renginiai', type: 'heading' },
-          link('Ad Astra', '/lt/ad-astra', 'Integracijos festivalis', { image: '/images/placeholders/foto1.jpg' }),
+          link('Ad Astra', '/lt/ad-astra', 'Integracijos festivalis', { type: 'card', image: '/images/placeholders/foto1.jpg' }),
           link('Pirmakursių stovyklos', '/lt/stovyklos', 'Bendruomenės pradžia'),
         ],
         [

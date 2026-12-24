@@ -25,11 +25,11 @@
       <NavigationItemPreview v-if="!isWide" :item="form" :menu-items :footer="isFooter" />
 
       <FormFieldWrapper v-if="!isFooter" id="type" :label="$t('navigation.form.type')" required :error="fieldError('extra_attributes.type')">
-        <VisualOptionSelect v-model="linkType" :options="linkStyleOptions" :columns="3" icon-class="h-8 w-14" />
+        <VisualOptionSelect v-model="linkType" :options="linkStyleOptions" :columns="4" icon-class="h-8 w-14" />
       </FormFieldWrapper>
 
       <div v-if="!isDivider" class="space-y-6">
-        <div v-if="!isHeading" class="space-y-3">
+        <div class="space-y-3">
           <LinkField
             id="url"
             v-model="form.url"
@@ -49,65 +49,58 @@
           <Input id="name" v-model="form.name" type="text" />
         </FormFieldWrapper>
 
-        <FormFieldWrapper v-if="!isHeading && showsDescription" id="description" :label="$t('navigation.form.description')" :error="fieldError('extra_attributes.description')">
+        <div v-if="shows('cta')" :class="PAIR_CLASS">
+          <FormFieldWrapper id="eyebrow" :label="$t('navigation.form.eyebrow')" :hint="$t('navigation.form.eyebrow_hint')">
+            <Input id="eyebrow" v-model="form.extra_attributes.eyebrow" type="text" />
+          </FormFieldWrapper>
+          <FormFieldWrapper id="cta" :label="$t('navigation.form.cta')" :hint="$t('navigation.form.cta_hint')">
+            <Input id="cta" v-model="form.extra_attributes.cta" type="text" />
+          </FormFieldWrapper>
+        </div>
+
+        <FormFieldWrapper v-if="shows('description')" id="description" :label="$t('navigation.form.description')" :error="fieldError('extra_attributes.description')">
           <Textarea id="description" v-model="form.extra_attributes.description" rows="2" />
+        </FormFieldWrapper>
+
+        <FormFieldWrapper v-if="shows('icon')" id="icon" :label="$t('navigation.form.icon')">
+          <IconPicker id="icon" :icon="form.extra_attributes.icon ?? null" @update:icon="value => form.extra_attributes.icon = value" />
         </FormFieldWrapper>
       </div>
 
-      <template v-if="!isDivider && !isHeading && !isFooter">
-        <div class="space-y-6">
-          <FormFieldWrapper id="image" :label="$t('navigation.form.image')" :required="isFullHeight" :error="fieldError('extra_attributes.image')">
-            <div class="flex flex-wrap items-center gap-3">
-              <img v-if="form.extra_attributes.image" class="h-16 w-24 shrink-0 rounded-md object-cover" :style="{ objectPosition: form.extra_attributes.image_focal ?? '50% 50%' }" :src="form.extra_attributes.image" alt="">
-              <TiptapImageButton as-child @submit="form.extra_attributes.image = $event">
-                <Button id="image" variant="outline" type="button">
-                  <ImagePlus v-if="!form.extra_attributes.image" />
-                  {{ form.extra_attributes.image ? $t('Pakeisti') : $t('navigation.form.image_upload') }}
-                </Button>
-              </TiptapImageButton>
-              <Button v-if="form.extra_attributes.image" variant="ghost" type="button" @click="form.extra_attributes.image = null">
-                {{ $t('navigation.form.image_remove') }}
-              </Button>
-            </div>
-          </FormFieldWrapper>
+      <FormPanel v-if="shows('image')" :title="$t('navigation.form.image')" :icon="ImageIcon">
+        <FormFieldWrapper id="image" :label="$t('navigation.form.image_file')" required :error="fieldError('extra_attributes.image')">
+          <div id="image">
+            <ImageUpload
+              v-model:url="image"
+              mode="file"
+              cropper
+              focal-point
+              :focal-point-value="form.extra_attributes.image_focal"
+              @update:focal-point-value="value => form.extra_attributes.image_focal = value ?? undefined"
+            >
+              <template #actions>
+                <TiptapImageButton url-only @submit="value => image = value">
+                  {{ $t('navigation.form.image_from_files') }}
+                </TiptapImageButton>
+              </template>
+            </ImageUpload>
+          </div>
+        </FormFieldWrapper>
 
-          <template v-if="form.extra_attributes.image">
-            <FocalPointPicker v-model="form.extra_attributes.image_focal" class="max-w-xs" :image-url="form.extra_attributes.image" />
+        <NavigationImageStyle
+          v-if="image"
+          v-model:overlay="imageOverlay"
+          v-model:blur="imageBlur"
+          v-model:gradient="imageGradient"
+          v-model:height="imageHeight"
+          class="@container/style"
+          :image
+          :focal="form.extra_attributes.image_focal"
+        />
+      </FormPanel>
 
-            <FormFieldWrapper v-if="!isFullHeight" id="image_render" :label="$t('navigation.form.image_render')">
-              <FormSegmentedControl v-model="imageRender" :options="imageRenderOptions" :label="$t('navigation.form.image_render')" />
-            </FormFieldWrapper>
-
-            <!-- A thumbnail has no room for copy and nothing over the photo to darken. -->
-            <template v-if="isImageCard">
-              <div :class="PAIR_CLASS">
-                <FormFieldWrapper id="eyebrow" :label="$t('navigation.form.eyebrow')" :hint="$t('navigation.form.eyebrow_hint')">
-                  <Input id="eyebrow" v-model="form.extra_attributes.eyebrow" type="text" />
-                </FormFieldWrapper>
-                <FormFieldWrapper id="cta" :label="$t('navigation.form.cta')" :hint="$t('navigation.form.cta_hint')">
-                  <Input id="cta" v-model="form.extra_attributes.cta" type="text" />
-                </FormFieldWrapper>
-              </div>
-
-              <NavigationImageStyle
-                v-model:overlay="imageOverlay"
-                v-model:blur="imageBlur"
-                v-model:gradient="imageGradient"
-                v-model:height="imageHeight"
-                class="@container/style"
-                :image="form.extra_attributes.image"
-                :focal="form.extra_attributes.image_focal"
-              />
-            </template>
-          </template>
-        </div>
-
-        <FormSection :title="$t('navigation.form.section_appearance')" :icon="Palette">
-          <!-- The menu draws the image in the icon's place. -->
-          <FormFieldWrapper v-if="!form.extra_attributes.image" id="icon" :label="$t('navigation.form.icon')">
-            <IconPicker id="icon" :icon="form.extra_attributes.icon ?? null" @update:icon="value => form.extra_attributes.icon = value" />
-          </FormFieldWrapper>
-
+      <FormPanel v-if="shows('small_text')" :title="$t('navigation.form.section_emphasis')" :icon="Sparkles" flush>
+        <div class="space-y-5 p-4">
           <FormFieldWrapper id="small_text" :label="$t('navigation.form.small_text')">
             <Input id="small_text" v-model="form.extra_attributes.small_text" type="text" />
           </FormFieldWrapper>
@@ -135,12 +128,9 @@
               </button>
             </div>
           </FormFieldWrapper>
-
-          <div class="u-panel overflow-hidden">
-            <FormCheckboxRow v-model="form.extra_attributes.featured" class="py-2 pointer-coarse:min-h-11" :label="$t('navigation.form.featured')" />
-          </div>
-        </FormSection>
-      </template>
+        </div>
+        <FormCheckboxRow v-if="shows('featured')" v-model="form.extra_attributes.featured" class="border-t border-border" :label="$t('navigation.form.featured')" />
+      </FormPanel>
     </div>
 
     <template #aside>
@@ -177,32 +167,31 @@
 import { computed, h } from 'vue';
 import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ImagePlus, LayoutPanelTop, Palette } from '@lucide/vue';
+import { Image as ImageIcon, LayoutPanelTop, Sparkles } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import IconPicker from '@/Components/AdminForms/IconPicker.vue';
 import LinkField, { type LinkTopicOption } from '@/Components/AdminForms/LinkField.vue';
 import VisualOptionSelect from '@/Components/AdminForms/VisualOptionSelect.vue';
+import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormDangerZone } from '@/Components/Patterns';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
-import FormSection from '@/Components/Patterns/FormSection.vue';
 import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
 import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
 import type { NavBadgeVariant } from '@/Components/Public/Nav/types';
 import TiptapImageButton from '@/Components/TipTap/TiptapImageButton.vue';
 import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';
-import FocalPointPicker from '@/Components/ui/upload/FocalPointPicker.vue';
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { useTitleFromLink } from '@/Composables/useTitleFromLink';
 import { bannerStatuses } from '@/Constants/statusIcons';
 
+import { typeShows, type NavigationItemType } from './itemTypes';
 import NavigationImageStyle from './NavigationImageStyle.vue';
 import NavigationItemPreview from './NavigationItemPreview.vue';
 import type { AdminNavigationExtraAttributes, AdminNavigationLink, NavigationDraft } from './types';
@@ -267,7 +256,7 @@ const isFooter = computed(() => form.extra_attributes.location === 'footer');
 const isFooterRoot = computed(() => isFooter.value && (form.parent_id === 0 || form.parent_id == null));
 
 if (isFooter.value) {
-  form.extra_attributes.type = isFooterRoot.value ? 'category-link' : 'link';
+  form.extra_attributes.type = isFooterRoot.value ? 'heading' : 'link';
 }
 
 // Type preview icons — a small skeleton of each element style, mirroring the
@@ -277,21 +266,7 @@ const LinkTypeIcon = () => h('svg', { viewBox: '0 0 80 48', fill: 'none', stroke
   h('rect', { x: 10, y: 30, width: 36, height: 2, rx: 1 }),
 ]);
 
-const BlockLinkTypeIcon = () => h('svg', { viewBox: '0 0 80 48', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, [
-  h('rect', { x: 6, y: 6, width: 68, height: 36, rx: 3 }),
-  h('rect', { x: 14, y: 16, width: 40, height: 4, rx: 1 }),
-  h('rect', { x: 14, y: 26, width: 52, height: 2, rx: 1 }),
-  h('rect', { x: 14, y: 32, width: 30, height: 2, rx: 1 }),
-]);
-
-const CategoryLinkTypeIcon = () => h('svg', { viewBox: '0 0 80 48', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, [
-  h('rect', { x: 6, y: 6, width: 68, height: 36, rx: 3 }),
-  h('rect', { x: 16, y: 16, width: 12, height: 12, rx: 2 }),
-  h('rect', { x: 34, y: 18, width: 30, height: 3, rx: 1 }),
-  h('rect', { x: 34, y: 26, width: 22, height: 2, rx: 1 }),
-]);
-
-const FullHeightBackgroundLinkTypeIcon = () => h('svg', { viewBox: '0 0 80 48', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, [
+const CardTypeIcon = () => h('svg', { viewBox: '0 0 80 48', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, [
   h('rect', { x: 6, y: 6, width: 68, height: 36, rx: 3, fill: 'currentColor', opacity: 0.15 }),
   h('rect', { x: 14, y: 30, width: 40, height: 4, rx: 1 }),
 ]);
@@ -307,45 +282,32 @@ const DividerTypeIcon = () => h('svg', { viewBox: '0 0 80 48', fill: 'none', str
 
 const linkStyleOptions = computed(() => [
   { value: 'link', label: $t('navigation.form.type_link'), icon: LinkTypeIcon },
-  {
-    value: 'block-link',
-    label: $t('navigation.form.type_block_link'),
-    description: $t('navigation.form.type_block_link_hint'),
-    icon: BlockLinkTypeIcon,
-  },
-  { value: 'category-link', label: $t('navigation.form.type_category_link'), icon: CategoryLinkTypeIcon },
-  { value: 'full-height-background-link', label: $t('navigation.form.type_full_height_background_link'), icon: FullHeightBackgroundLinkTypeIcon },
+  { value: 'card', label: $t('navigation.form.type_card'), icon: CardTypeIcon },
   { value: 'heading', label: $t('navigation.form.type_heading'), icon: HeadingTypeIcon },
   { value: 'divider', label: $t('navigation.form.type_divider'), icon: DividerTypeIcon },
 ]);
 
 type Attributes = AdminNavigationExtraAttributes;
 
-const linkType = computed<NonNullable<Attributes['type']>>({
+const linkType = computed<NavigationItemType>({
   get: () => form.extra_attributes.type ?? 'link',
-  set: (val) => {
-    form.extra_attributes.type = val;
-    if (val === 'full-height-background-link') {
-      form.extra_attributes.image_render = 'card';
-    }
-  },
+  set: (val) => { form.extra_attributes.type = val; },
 });
 
 const isDivider = computed(() => linkType.value === 'divider');
-const isHeading = computed(() => linkType.value === 'heading');
-const isFullHeight = computed(() => linkType.value === 'full-height-background-link');
-const isImageCard = computed(() => Boolean(form.extra_attributes.image) && imageRender.value === 'card');
-const savedDescription = form.extra_attributes.description;
-// A plain link's description shows only on phones; one already written stays editable.
-const showsDescription = computed(() => !isFooter.value
-  && (linkType.value !== 'link' || isImageCard.value || Boolean(savedDescription)));
+const shows = (attribute: string) => !isFooter.value && typeShows(linkType.value, attribute);
 
-/** Nothing to click on, or a category that may only head its links. */
-const isUrlOptional = computed(() => isFooterRoot.value || isDivider.value || isHeading.value || linkType.value === 'category-link');
+/** A heading may only name the links under it. */
+const isUrlOptional = computed(() => isFooterRoot.value || linkType.value === 'heading');
+
+const image = computed<string | null>({
+  get: () => form.extra_attributes.image ?? null,
+  set: (val) => { form.extra_attributes.image = val; },
+});
 
 function submit(): void {
   // The column is NOT NULL; `#` is what the menu reads as "leads nowhere".
-  if (isDivider.value || isHeading.value || (!form.url?.trim() && isUrlOptional.value && !isFooterRoot.value)) {
+  if (isDivider.value || (!form.url?.trim() && isUrlOptional.value && !isFooterRoot.value)) {
     form.url = '#';
   }
   emit('submit:form', form);
@@ -370,16 +332,6 @@ const badgeVariantOptions = computed<FormSegmentOption<NavBadgeVariant>[]>(() =>
 const badgeVariant = computed<NavBadgeVariant>({
   get: () => form.extra_attributes.badge_variant ?? 'rose',
   set: (val) => { form.extra_attributes.badge_variant = val; },
-});
-
-const imageRenderOptions = computed<FormSegmentOption<NonNullable<Attributes['image_render']>>[]>(() => [
-  { value: 'card', label: $t('navigation.form.image_render_card') },
-  { value: 'thumbnail', label: $t('navigation.form.image_render_thumbnail') },
-]);
-
-const imageRender = computed<NonNullable<Attributes['image_render']>>({
-  get: () => form.extra_attributes.image_render ?? 'card',
-  set: (val) => { form.extra_attributes.image_render = val; },
 });
 
 const imageHeight = computed<NonNullable<Attributes['image_height']>>({

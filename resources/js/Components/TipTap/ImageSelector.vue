@@ -10,7 +10,7 @@
         </DialogHeader>
 
         <!-- Horizontal Stepper -->
-        <div class="mt-4">
+        <div v-if="!urlOnly" class="mt-4">
           <Stepper v-model="currentStep" class="w-full items-center justify-center">
             <StepperItem :step="1">
               <StepperTrigger>
@@ -152,7 +152,7 @@
             :disabled="!selectedImageUrl"
             @click="goToDetails"
           >
-            {{ $t('common.next') || 'Toliau' }}
+            {{ urlOnly ? $t('Pasirinkti') : $t('common.next') || 'Toliau' }}
           </Button>
         </template>
         <template v-else>
@@ -194,8 +194,9 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import FileSelector from '@/Components/FileManager/FileSelector.vue';
 
-defineProps<{
+const props = defineProps<{
   selectionType?: 'image' | 'video';
+  urlOnly?: boolean;
 }>();
 
 const showModal = defineModel<boolean>('showModal', { default: false });
@@ -238,12 +239,18 @@ function handleFileSelected(filePath: string, source: 'browse' | 'insert' | 'upl
 
   // Uploading a file or pressing Insert in its drawer already confirms it; a click in the listing only highlights it.
   if (source !== 'browse') {
-    currentStep.value = 2;
+    goToDetails();
   }
 }
 
 function goToDetails() {
-  if (selectedImageUrl.value) currentStep.value = 2;
+  if (!selectedImageUrl.value) return;
+  if (props.urlOnly) {
+    emit('submit', { src: selectedImageUrl.value, alt: '', title: '' });
+    showModal.value = false;
+    return;
+  }
+  currentStep.value = 2;
 }
 
 function goBackToSelection() {

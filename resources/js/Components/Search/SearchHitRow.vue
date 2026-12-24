@@ -115,8 +115,9 @@ const props = withDefaults(defineProps<{
 
 const { matches, titleMatch, metaMatch, contextMatch } = useSearchHitMatches(() => props.hit);
 const typeLabel = computed(() => {
-  const definition = getEntityTypeDefinition(adminSearchCollections[props.hit.collection].entityType);
-  return definition ? $t(definition.label) : undefined;
+  const { entityType, labels } = adminSearchCollections[props.hit.collection];
+  const label = labels?.one ?? getEntityTypeDefinition(entityType)?.label;
+  return label ? $t(label) : undefined;
 });
 
 defineEmits<{
