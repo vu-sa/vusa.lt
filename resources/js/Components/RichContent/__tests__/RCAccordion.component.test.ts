@@ -18,7 +18,7 @@ function makeElement(items: Partial<ShadcnAccordion['json_content'][number]>[] =
 }
 
 const TiptapEditorStub = {
-  props: ['modelValue', 'preset', 'proseStyle', 'placeholder'],
+  props: ['modelValue', 'preset', 'placeholder'],
   emits: ['update:modelValue'],
   template: '<div class="tiptap-editor-stub" />',
 };

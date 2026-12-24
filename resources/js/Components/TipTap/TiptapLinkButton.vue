@@ -125,7 +125,11 @@
         </TabsContent>
       </Tabs>
 
-      <DialogFooter class="px-6 pb-6">
+      <DialogFooter class="items-center px-6 pb-6">
+        <label v-if="buttonLinks && tab !== 'wiki'" class="flex min-h-11 items-center gap-2 text-sm sm:mr-auto">
+          <Checkbox v-model="asButton" data-testid="link-as-button" />
+          {{ $t('rich-content.link_as_button') }}
+        </label>
         <Button type="button" variant="outline" @click="showModal = false">
           {{ $t('Atšaukti') }}
         </Button>
@@ -144,6 +148,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
+import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
@@ -153,6 +158,7 @@ import { InlineCollectionSelect } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Spinner } from '@/Components/ui/spinner';
 
+import { BUTTON_LINK_CLASS } from './composables/useTiptapCommands';
 import { linkTargetProvider, type LinkTarget } from './linkTargets';
 import { isValidTiptapLink } from './linkUrl';
 import TiptapLinkForm from './TiptapLinkForm.vue';
@@ -161,11 +167,13 @@ const props = defineProps<{
   editor?: Editor | null;
   /** Offer only the Wiki tab (a field whose sanitizer keeps wiki links alone). */
   wikiOnly?: boolean;
+  /** Offer showing the link as a button. */
+  buttonLinks?: boolean;
 }>();
 
 export interface LinkSubmitOptions {
   /** The mark attributes beyond `href`: a wiki link's article id, or `null` to drop it. */
-  attrs: { knowledgeId: string | null };
+  attrs: { knowledgeId: string | null; class?: string };
   /** True when the text differs from the link's current text, so the dialog may rename it. */
   replaceSelectionText: boolean;
 }
@@ -179,6 +187,7 @@ const showModal = ref(false);
 const urlRef = ref<string>('');
 const linkTextRef = ref<string>('');
 const originalText = ref('');
+const asButton = ref(false);
 const tab = ref<string>('url');
 
 const targets = computed(() => linkTargetProvider(props.editor));
@@ -189,7 +198,7 @@ const loadedTargets = shallowRef<LinkTarget[]>([]);
 const wikiOptions = computed(() => (wikiQuery.value.trim() ? targets.value?.search(wikiQuery.value) ?? [] : loadedTargets.value).slice(0, 30));
 
 const submitOptions = (knowledgeId: string | null): LinkSubmitOptions => ({
-  attrs: { knowledgeId },
+  attrs: { knowledgeId, ...(asButton.value && knowledgeId === null && { class: BUTTON_LINK_CLASS }) },
   replaceSelectionText: linkTextRef.value.trim() !== '' && linkTextRef.value !== originalText.value,
 });
 
@@ -202,6 +211,7 @@ const hasSelectedText = computed(() => {
 function open() {
   const linkAttrs = props.editor?.getAttributes?.('link');
   urlRef.value = linkAttrs?.href ?? '';
+  asButton.value = String(linkAttrs?.class ?? '').split(' ').includes(BUTTON_LINK_CLASS);
 
   const { from, to } = props.editor?.state.selection || { from: 0, to: 0 };
   if (from !== to) {

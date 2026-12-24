@@ -55,7 +55,7 @@ function makeElement(overrides: Record<string, unknown> = {}) {
 
 const editableStubs = {
   TiptapEditor: {
-    props: ['modelValue', 'preset', 'proseStyle', 'placeholder'],
+    props: ['modelValue', 'preset', 'placeholder'],
     emits: ['update:modelValue'],
     template: '<div class="tiptap-editor-stub" :data-preset="preset"><input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)"></div>',
   },

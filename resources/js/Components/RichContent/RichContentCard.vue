@@ -12,7 +12,7 @@
         <template v-if="editable">
           <TiptapEditor
             v-if="isBodyActive"
-            :model-value="element.json_content" preset="full" prose-style
+            :model-value="element.json_content" preset="full"
             :placeholder="$t('rich-content.content')"
             @update:model-value="$emit('update:element', { ...element, json_content: $event })"
           />

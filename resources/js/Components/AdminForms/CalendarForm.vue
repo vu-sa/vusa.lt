@@ -219,6 +219,7 @@
         id="description"
         :key="activeLocale"
         v-model="form.description[activeLocale]"
+        :lang="activeLocale"
         tools="description"
         html
         :disabled="readOnly"

@@ -42,7 +42,7 @@
       :label="$t('Aprašymas')"
       :error="form.errors[`description.${locale}`] ?? form.errors.description"
     >
-      <TiptapEditor :key="locale" v-model="form.description[locale]" tools="description" html />
+      <TiptapEditor :key="locale" v-model="form.description[locale]" :lang="locale" tools="description" html />
     </FormFieldWrapper>
 
     <div class="flex items-center gap-2 border-y border-border py-3">

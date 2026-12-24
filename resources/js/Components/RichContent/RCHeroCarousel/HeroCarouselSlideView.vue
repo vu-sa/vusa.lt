@@ -154,7 +154,7 @@
           <div v-else class="rc-prose rc-prose-invert text-sm leading-relaxed @xl/rc-block:text-base" data-rc-interactive @focusout="releaseDescription">
             <TiptapEditor
               :model-value="slide.description"
-              preset="marks"
+              preset="full"
               toolbar="bubble"
               class="rc-hero-description-editor"
               :placeholder="$t('rich-content.description')"

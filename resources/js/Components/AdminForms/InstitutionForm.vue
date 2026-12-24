@@ -50,7 +50,7 @@
         :label="$t('Aprašymas')"
         :error="form.errors[`description.${activeLocale}`]"
       >
-        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html />
+        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html />
       </FormFieldWrapper>
 
       <FormPanel
@@ -357,10 +357,10 @@ import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { InstitutionScope, ModelEnum } from '@/Types/enums';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
+import ActivityStatusField from './ActivityStatusField.vue';
+
 import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 import ISimpleIconsInstagram from '~icons/simple-icons/instagram';
-
-import ActivityStatusField from './ActivityStatusField.vue';
 
 interface Translated { lt: string; en: string }
 

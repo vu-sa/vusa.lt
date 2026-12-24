@@ -43,7 +43,7 @@
       <IFluentAccessibility24Regular class="h-4 w-4" />
       <!-- Missing alt is the one thing worth nagging about inline; everything else is
            discoverable from the icons. -->
-      <span v-if="!hasAltText" class="text-xs font-medium text-vusa-red">
+      <span v-if="!hasAltText" class="text-xs font-medium text-status-attention">
         {{ $t('rich-content.image_alt_missing') }}
       </span>
     </Button>

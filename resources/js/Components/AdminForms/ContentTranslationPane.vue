@@ -43,7 +43,7 @@
         <span v-if="context.form.isDirty && recovery?.copyKept.value" class="shrink-0 text-xs text-muted-foreground">{{ $t('Neišsaugota') }} · {{ $t('editor.copy_kept') }}</span>
       </div>
       <div v-show="detailsOpen" :id="detailsId" class="max-h-56 space-y-3 overflow-y-auto px-3 pb-3">
-        <FormFieldWrapper v-if="kind === 'news'" :id="`short-${context.form.lang}`" :label="$t('Įvadinis tekstas')" :error="context.form.errors.short" :max-length="200">
+        <FormFieldWrapper v-if="kind === 'news'" :id="`short-${context.form.lang}`" :label="$t('Įvadinis tekstas')" :error="context.form.errors.short" :char-count="stripHtmlTags(context.form.short ?? '').trim().length" :max-length="200">
           <TiptapEditor v-model="context.form.short" preset="marks" disable-links :max-characters="200" html framed :placeholder="$t('pvz. Registracija vyksta iki rugsėjo 14 d., vietų skaičius ribotas.')" />
         </FormFieldWrapper>
         <FormFieldWrapper v-else :id="`description-${context.form.lang}`" :label="$t('Meta aprašymas')" :error="context.form.errors.meta_description">
@@ -69,6 +69,7 @@ import { cloneTranslation, TRANSLATION_TEXT_FIELDS, useContentEditor, type Conte
 import { contentStatuses } from '@/Constants/statusIcons';
 import { newsStatus } from '@/Search/admin/Utils/newsStatus';
 import { formatDateTime } from '@/Utils/dateTime';
+import { stripHtmlTags } from '@/Utils/String';
 import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
 import type { ContentPart } from '@/Components/RichContent/Types';
 import RCFullscreenEditor from '@/Components/RichContent/Editor/Fullscreen/RCFullscreenEditor.vue';

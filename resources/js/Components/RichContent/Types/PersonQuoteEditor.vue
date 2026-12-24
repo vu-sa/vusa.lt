@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col gap-5">
-    <RCSectionOptions v-model="options" />
+    <RCSectionOptions v-model="options" fixed-align />
 
     <Field>
       <FieldLabel>{{ $t('rich-content.person_quote_person') }}</FieldLabel>
@@ -47,7 +47,7 @@
 
     <Field>
       <FieldLabel>{{ $t('rich-content.person_quote_quote') }}</FieldLabel>
-      <TiptapEditor v-model="quote" preset="minimal" prose-style framed />
+      <TiptapEditor v-model="quote" preset="minimal" />
     </Field>
 
     <label class="flex items-center gap-2 text-sm">

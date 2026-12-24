@@ -131,7 +131,6 @@
               <TiptapEditor
                 :model-value="item.description"
                 preset="full"
-                prose-style
                 @update:model-value="update({ ...item, description: $event })"
               />
             </Field>
@@ -283,8 +282,8 @@
           <DialogTitle>{{ $t('rich-content.image_focus_point') }}</DialogTitle>
         </DialogHeader>
         <FocalPointPicker
-          titled
           v-if="activeFocalSlide?.imageSrc"
+          titled
           :image-url="activeFocalSlide.imageSrc"
           :model-value="activeFocalSlide.objectPosition ?? null"
           @update:model-value="(val: string) => updateFocalPoint(val)"

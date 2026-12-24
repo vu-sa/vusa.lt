@@ -27,7 +27,7 @@
     </CollapsibleTrigger>
     <CollapsibleContent>
       <div class="border-t border-zinc-200 p-3 dark:border-zinc-700/60">
-        <RCSectionOptionsFields v-model="options" />
+        <RCSectionOptionsFields v-model="options" :fixed-align />
       </div>
     </CollapsibleContent>
   </Collapsible>
@@ -62,7 +62,7 @@ import RCSectionOptionsFields from './RCSectionOptionsFields.vue';
 // and only SectionEditor opts out via `:collapsible="false"`. Vue coerces an absent
 // boolean prop to false, so the default must be explicit — hence the lint exception.
 // eslint-disable-next-line vue/no-boolean-default
-withDefaults(defineProps<{ collapsible?: boolean }>(), { collapsible: true });
+withDefaults(defineProps<{ collapsible?: boolean; fixedAlign?: boolean }>(), { collapsible: true });
 
 const options = defineModel<SectionOptions>({ required: true });
 

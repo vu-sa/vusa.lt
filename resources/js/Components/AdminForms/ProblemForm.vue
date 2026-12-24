@@ -52,7 +52,7 @@
       :required="!form.description[otherLocale].trim()"
       :error="form.errors[`description.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html data-testid="problem-description-editor" />
+      <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html data-testid="problem-description-editor" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -61,7 +61,7 @@
       :hint="$t('problems.hints.steps_taken')"
       :error="form.errors[`steps_taken.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.steps_taken[activeLocale]" tools="description" html />
+      <TiptapEditor :key="activeLocale" v-model="form.steps_taken[activeLocale]" :lang="activeLocale" tools="description" html />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -70,7 +70,7 @@
       :hint="$t('problems.hints.solution')"
       :error="form.errors[`solution.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.solution[activeLocale]" tools="description" html />
+      <TiptapEditor :key="activeLocale" v-model="form.solution[activeLocale]" :lang="activeLocale" tools="description" html />
     </FormFieldWrapper>
 
     <template #aside>

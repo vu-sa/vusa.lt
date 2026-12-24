@@ -1,10 +1,7 @@
 <template>
   <div ref="root" class="comment-composer" data-slot="comment-composer" :data-expanded="expanded || undefined">
     <div
-      :class="[
-        'rounded-md border bg-field transition-colors',
-        expanded ? 'border-foreground/25 focus-within:border-foreground/45' : 'border-border hover:border-foreground/25',
-      ]"
+      :class="textareaVariants()"
     >
       <!-- What is being written, and as whom -->
       <div v-if="expanded && (modes.length > 1 || duties.length)" class="flex flex-wrap items-stretch border-b border-border/70 px-1.5" data-slot="composer-header">
@@ -76,7 +73,7 @@
       </ul>
 
       <!-- Footer -->
-      <div v-if="expanded" class="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-border/70 px-1.5 py-1.5" data-slot="composer-footer">
+      <div v-if="expanded" class="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-border bg-(--inset) px-1.5 py-1.5" data-slot="composer-footer">
         <div class="flex shrink-0 items-center">
           <SpotlightPopover
             :is-dismissed="!discoverFormatting || spotlight.isDismissed.value"
@@ -162,6 +159,7 @@ import TiptapToolButton from '@/Components/TipTap/TiptapToolButton.vue';
 import { createSuggestionRenderer } from '@/Components/TipTap/composables/createSuggestionRenderer';
 import { createCommentExtensions } from '@/Components/TipTap/extensions/presets';
 import { Button } from '@/Components/ui/button';
+import { textareaVariants } from '@/Components/ui/textarea';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import type { CommentAuthorDuty, CommentDraft, ComposerMode, MentionableUser } from '@/Types/discussions';
 import './comment-content.css';

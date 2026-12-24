@@ -41,6 +41,7 @@ return [
     // Technical
     'add_content_block' => 'Pridėti turinio bloką',
     'text_placeholder' => 'Įrašyk čia…',
+    'text_placeholder_blocks' => 'Įrašyk čia arba paspausk „/“ blokams įterpti',
     'restore_content_block_order' => 'Atkurti turinio blokų tvarką',
     'max_blocks_reached' => 'Pasiektas maksimalus blokų skaičius',
     'select_content_block' => 'Pasirink turinio bloką',
@@ -593,6 +594,8 @@ return [
     'link_tab_document' => 'Archyvo dokumentas',
     'link_text' => 'Nuorodos tekstas',
     'link_text_editing' => 'Pakeitus tekstą, jis pakeis pažymėtą.',
+    'link_as_button' => 'Rodyti kaip mygtuką',
+    'heading_with_level' => 'Antraštė :level',
     'link_text_fallback_url' => 'Palikus tuščią, bus rodomas adresas.',
     'link_text_fallback_file' => 'Palikus tuščią, bus rodomas failo pavadinimas.',
     'link_text_fallback_document' => 'Palikus tuščią, bus rodomas dokumento pavadinimas.',

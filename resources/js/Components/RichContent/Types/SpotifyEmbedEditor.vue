@@ -58,7 +58,7 @@
 
       <Field>
         <FieldLabel>{{ $t('Tekstas') }}</FieldLabel>
-        <TiptapEditor :model-value="modelValue.body ?? {}" preset="compact"
+        <TiptapEditor :model-value="modelValue.body ?? {}" preset="full"
           @update:model-value="patch({ body: $event })" />
       </Field>
 

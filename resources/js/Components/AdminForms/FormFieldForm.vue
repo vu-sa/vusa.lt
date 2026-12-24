@@ -17,7 +17,7 @@
     </FormFieldWrapper>
 
     <FormFieldWrapper id="form-field-description" :label="$t('Trumpas paaiškinimas')">
-      <TiptapEditor :key="locale" v-model="model.description[locale]" tools="description" html />
+      <TiptapEditor :key="locale" v-model="model.description[locale]" :lang="locale" tools="description" html />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="type" :label="$t('Tipas')" required>

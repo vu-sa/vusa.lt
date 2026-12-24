@@ -10,6 +10,9 @@ export type HeadingLevelValue = 'paragraph' | '2' | '3' | '4';
 /** Archive documents get their own link class so the public site can badge them. */
 export const DOCUMENT_LINK_CLASS = 'archive-document-link plain';
 
+/** A link shown as a button; the look is `.rc-button` in typography.css. */
+export const BUTTON_LINK_CLASS = 'rc-button';
+
 /**
  * Every toolbar (form field, canvas smart toolbar, overflow menu) goes through these,
  * so a fix to how a link or heading is applied lands everywhere at once.

@@ -1,5 +1,5 @@
 import preview from '#storybook/preview';
-import { richDoc } from '@/mocks/editorFixtures';
+import { pageDoc } from '@/mocks/editorFixtures';
 import { formStage } from '@/mocks/formStory';
 
 import TiptapEditable from './TiptapEditable.vue';
@@ -10,7 +10,7 @@ const meta = preview.meta({
   component: TiptapEditable,
   globals: { surface: 'admin' },
   decorators: [formStage(), () => ({ template: '<div class="max-w-2xl p-6"><story /></div>' })],
-  args: { element: { id: 1, type: 'tiptap', json_content: richDoc }, blockKey: 'story' },
+  args: { element: { id: 1, type: 'tiptap', json_content: pageDoc }, blockKey: 'story' },
 });
 
 export default meta;

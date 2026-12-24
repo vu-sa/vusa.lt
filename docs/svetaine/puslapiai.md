@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-last_reviewed: 2026-11-01
+last_reviewed: 2026-12-24
 tests:
   - resources/js/Pages/Admin/__tests__/ContentCollectionPublishing.component.test.ts
   - resources/js/Components/Collection/__tests__/CollectionStatusIcon.component.test.ts
@@ -13,6 +13,8 @@ tests:
   - tests/Browser/RichContentFullscreenEditorTest.php
   - tests/Browser/ContentEditorImageSaveTest.php
   - tests/Feature/Admin/Content/PageControllerTest.php
+  - resources/js/Components/TipTap/__tests__/slashMenu.test.ts
+  - resources/js/Components/TipTap/__tests__/typographyRules.test.ts
 title: Puslapiai
 ---
 
@@ -84,6 +86,23 @@ tvarką, fokusavimo tašką ar pašalinti nuotrauką. Tvarkaraščio eilutes gal
 importuoti iš posėdžio (importas nukopijuoja dabartinę darbotvarkę; vėlesni posėdžio pakeitimai
 tvarkaraščio nekeičia). Teksto laukelio bloke atsakymus galima peržiūrėti, eksportuoti arba
 ištrinti.
+
+### Teksto rašymas {#teksto-rasymas}
+
+<ChangelogNote date="2026-12-24" title="Blokai įterpiami įrašius „/“">
+
+Naujoje eilutėje įrašius **/**, atsiveria antraščių, sąrašų, paveikslėlių, lentelių ir kitų blokų meniu.
+
+</ChangelogNote>
+
+Naujoje eilutėje įrašius **/**, atsiveria meniu su tais pačiais blokais kaip ir mygtuke **Įterpti**.
+Rašant toliau sąrašas trumpėja (pvz., **/sar** palieka sąrašus), o **Enter** įterpia pažymėtą bloką.
+
+Nuorodą galima parodyti kaip mygtuką: nuorodos lange pažymima **Rodyti kaip mygtuką**. Tai tinka
+vienam svarbiausiam veiksmui, pvz., registracijai.
+
+Kabutės ir brūkšniai pataisomi rašant: `"tekstas"` virsta „tekstas“, o ` -- ` – ilguoju brūkšniu.
+**Ctrl + Z** grąžina tai, kas buvo įrašyta. Angliškame tekste dedamos angliškos kabutės.
 
 ### Svarbiausi punktai {#svarbiausi-punktai}
 

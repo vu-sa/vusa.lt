@@ -78,7 +78,6 @@ describe('TiptapDisplay', () => {
    * and EditorContent mounts the root two levels below any wrapper — on a wrapper
    * the published flow/heading scale never reaches the content and the editor
    * falls back to tiptap-base.css's compact chrome (the edit ≠ preview drift).
-   * Same pattern as TiptapEditor.vue's `prose-style`.
    */
   it('mounts the prose editing surface on the ProseMirror root, not a wrapper', async () => {
     const wrapper = mount(TiptapEditable, {

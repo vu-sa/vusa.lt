@@ -43,10 +43,12 @@
       id="article-summary"
       :label="$t('learning_library.fields.summary')"
       :hint="$t('learning_library.fields.summary_hint')"
+      :char-count="stripHtmlTags(form.summary[activeLocale] ?? '').trim().length"
+      :max-length="SUMMARY_MAX"
       :error="form.errors[`summary.${activeLocale}`] || form.errors.summary"
       :required="activeLocale === 'lt'"
     >
-      <TiptapEditor :key="`summary-${activeLocale}`" v-model="form.summary[activeLocale]" preset="marks" wiki-links-only :extensions="[wikiLinks()]" :max-characters="SUMMARY_MAX" html framed data-testid="article-summary" />
+      <TiptapEditor :key="`summary-${activeLocale}`" v-model="form.summary[activeLocale]" :lang="activeLocale" preset="marks" wiki-links-only :extensions="[wikiLinks()]" :max-characters="SUMMARY_MAX" html framed data-testid="article-summary" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -67,7 +69,7 @@
             {{ $t('learning.wiki.link_button') }}
           </p>
         </SpotlightPopover>
-        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html :extensions="[wikiLinks()]" data-testid="step-description" />
+        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html :extensions="[wikiLinks()]" data-testid="step-description" />
       </div>
     </FormFieldWrapper>
 
@@ -151,6 +153,7 @@ import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';
 import { KnowledgeItemKind, KnowledgeSectionKind, LearningAudienceType } from '@/Types/enums';
 import type { KnowledgeItemEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
+import { stripHtmlTags } from '@/Utils/String';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import LearningAudienceList from './LearningAudienceList.vue';

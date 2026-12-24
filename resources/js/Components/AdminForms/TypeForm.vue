@@ -52,7 +52,7 @@
         :label="$t('forms.fields.description')"
         :error="form.errors[`description.${activeLocale}`]"
       >
-        <TiptapEditor v-if="editorReady" :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html />
+        <TiptapEditor v-if="editorReady" :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html />
       </FormFieldWrapper>
     </div>
 

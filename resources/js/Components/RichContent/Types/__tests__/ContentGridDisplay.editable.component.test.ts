@@ -7,7 +7,7 @@ import type { ContentGrid } from '@/Types/contentParts';
 import ContentGridDisplay from '../ContentGridDisplay.vue';
 
 const TiptapEditorStub = {
-  props: ['modelValue', 'preset', 'proseStyle', 'placeholder'],
+  props: ['modelValue', 'preset', 'placeholder'],
   emits: ['update:modelValue'],
   template: '<div class="tiptap-editor-stub" />',
 };

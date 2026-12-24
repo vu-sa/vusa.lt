@@ -1,4 +1,5 @@
 import preview from '#storybook/preview';
+import { commentHtml } from '@/mocks/editorFixtures';
 import { people } from '@/mocks/formFixtures';
 import { formStage } from '@/mocks/formStory';
 
@@ -21,5 +22,5 @@ export const Default = meta.story();
 export const Resting = meta.story({ args: { collapsible: true, modes: ['comment', 'topic', 'poll'], images: true } });
 
 export const Editing = meta.story({
-  args: { content: '<p>Siūlau klausimą <strong>atidėti</strong> iki kito posėdžio.</p>', showCancel: true, quietMentions: true, submitLabel: 'Išsaugoti' },
+  args: { content: commentHtml, showCancel: true, quietMentions: true, submitLabel: 'Išsaugoti' },
 });

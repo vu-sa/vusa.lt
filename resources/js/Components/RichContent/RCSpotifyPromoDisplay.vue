@@ -40,7 +40,7 @@
               <TiptapEditor
                 v-if="isBodyActive"
                 :model-value="content.body ?? {}"
-                preset="marks"
+                preset="full"
                 toolbar="bubble"
                 :placeholder="$t('rich-content.content')"
                 @update:model-value="updateField('body', $event)"

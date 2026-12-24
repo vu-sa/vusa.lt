@@ -1,7 +1,7 @@
 import { Awareness } from 'y-protocols/awareness';
-import * as Y from 'yjs';
 
 import preview from '#storybook/preview';
+import { notesDoc } from '@/mocks/editorFixtures';
 import { people } from '@/mocks/formFixtures';
 import { formStage } from '@/mocks/formStory';
 
@@ -16,7 +16,7 @@ const meta = preview.meta({
   render: args => ({
     components: { AgendaItemNotesEditor },
     setup() {
-      const doc = new Y.Doc();
+      const doc = notesDoc(true);
       return { args, doc, awareness: new Awareness(doc) };
     },
     template: '<AgendaItemNotesEditor v-bind="args" :doc :awareness />',

@@ -52,7 +52,7 @@
       :label="capitalize($t('entities.goal.description'))"
       :error="form.errors[`description.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html />
+      <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -62,7 +62,7 @@
       :hint="$t('goals.form.evaluation_intro')"
       :error="form.errors[`evaluation.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.evaluation[activeLocale]" tools="description" html />
+      <TiptapEditor :key="activeLocale" v-model="form.evaluation[activeLocale]" :lang="activeLocale" tools="description" html />
     </FormFieldWrapper>
 
     <template #aside>

@@ -3,20 +3,21 @@
     :id="anchorId ? `rc-${anchorId}` : undefined" :title="element.options?.title" :subtitle="element.options?.subtitle"
     :eyebrow="element.options?.eyebrow"
     :band inner="content"
-    :align :heading-level="element.options?.headingLevel"
+    align="start" :heading-level="element.options?.headingLevel"
     :show-separator="element.options?.showSeparator"
     :editable @update:header="updateOptions"
   >
-    <figure ref="figureRef" :class="['flex flex-col gap-5', align === 'center' ? 'items-center text-center' : 'items-start text-left']">
-      <span class="text-6xl font-serif leading-none text-brand/20" aria-hidden="true">&ldquo;</span>
+    <!-- The mark hangs in its own column, so the quote, the name and the role share one left edge. -->
+    <figure ref="figureRef" class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 @min-[44rem]/rc-block:gap-x-6">
+      <span class="h-10 font-heading text-7xl leading-[0.95] font-bold text-brand select-none @min-[44rem]/rc-block:text-8xl" aria-hidden="true">&ldquo;</span>
 
-      <blockquote class="rc-prose -mt-8 w-full text-xl font-medium leading-relaxed text-foreground @min-[44rem]/rc-block:text-2xl">
+      <blockquote class="rc-prose w-full max-w-3xl pt-1 text-xl font-medium text-foreground @min-[44rem]/rc-block:text-2xl [--prose-foreground:var(--foreground)] [&_p]:leading-snug! [&_p]:text-balance">
         <TiptapEditor v-if="isQuoteLive"
-          :model-value="element.json_content?.quote" preset="minimal" prose-style
+          :model-value="element.json_content?.quote" preset="minimal" toolbar="bubble"
           :placeholder="$t('rich-content.person_quote_quote')" data-rc-interactive
           @focusout="releaseQuote" @update:model-value="updateQuote"
         />
-        <button v-else-if="editable" type="button" class="block w-full cursor-text text-inherit" :class="align === 'center' ? 'text-center' : 'text-left'" data-rc-interactive @click="claimQuote">
+        <button v-else-if="editable" type="button" class="block w-full cursor-text text-left text-inherit" data-rc-interactive @click="claimQuote">
           <RichContentTiptapHTML v-if="hasQuote" :json_content="element.json_content?.quote" />
           <span v-else class="text-muted-foreground/50">{{ $t('rich-content.person_quote_quote') }}</span>
         </button>
@@ -27,7 +28,7 @@
         </template>
       </blockquote>
 
-      <figcaption v-if="showAvatar && (snapshot?.name || editable)" class="flex items-center gap-3">
+      <figcaption v-if="showAvatar && (snapshot?.name || editable)" class="col-start-2 mt-6 flex items-center gap-3">
         <button v-if="editable" type="button" class="shrink-0 cursor-pointer rounded-full" data-rc-interactive :aria-label="$t('rich-content.person_quote_person')" @click="hotspots?.openPopover(personHotspotId)">
           <Avatar class="size-12 border border-border">
             <AvatarImage v-if="snapshot?.photoUrl" :src="snapshot.photoUrl" :alt="snapshot?.name" class="object-cover" />
@@ -42,7 +43,7 @@
             {{ initials(snapshot?.name) }}
           </AvatarFallback>
         </Avatar>
-        <div :class="align === 'center' ? 'text-left' : ''">
+        <div>
           <button v-if="editable" type="button" class="block cursor-pointer text-left font-bold text-foreground" data-rc-interactive @click="hotspots?.openPopover(personHotspotId)">
             <span v-if="snapshot?.name">{{ snapshot.name }}</span>
             <span v-else class="text-muted-foreground/50">{{ $t('rich-content.select_person') }}</span>
@@ -234,12 +235,6 @@ function updateOptions(patch: { title?: string; subtitle?: string; eyebrow?: str
   emit('update:element', { ...props.element, options: { ...props.element.options, ...patch } });
 }
 
-// `options.align` is authored once, via the shared RCSectionOptions header control
-// (PersonQuoteEditor has no align control of its own) — it drives both the section
-// header's alignment above and this figure's own alignment below, which is coherent
-// (a centered header sits over a centered quote) but worth flagging as one key doing
-// two jobs.
-const align = computed<'start' | 'center'>(() => (props.element.options?.align === 'start' ? 'start' : 'center'));
 const showAvatar = computed(() => props.element.options?.showAvatar !== false);
 const snapshot = computed(() => props.element.json_content?.snapshot as { userId?: number; name?: string; photoUrl?: string; attribution?: string } | undefined);
 </script>

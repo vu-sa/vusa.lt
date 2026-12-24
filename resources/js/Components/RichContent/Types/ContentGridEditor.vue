@@ -140,7 +140,7 @@
               <!-- Content editor based on content type -->
               <div class="mt-2 w-full">
                 <div v-if="column.content.type === 'tiptap'" class="w-full">
-                  <TiptapEditor v-model="column.content.value" preset="compact" />
+                  <TiptapEditor v-model="column.content.value" preset="full" />
                 </div>
                 <div v-else-if="column.content.type === 'image'" class="flex flex-col gap-3">
                   <FormFieldWrapper :id="`image-${rowIndex}-${colIndex}`" :label="$t('rich-content.image')">
@@ -291,8 +291,8 @@
           <DialogTitle>{{ $t('rich-content.image_focus_point') }}</DialogTitle>
         </DialogHeader>
         <FocalPointPicker
-          titled
           v-if="focalPointColumn?.content?.value"
+          titled
           :image-url="focalPointColumn.content.value"
           :model-value="focalPointColumn.content.objectPosition ?? null"
           @update:model-value="(val: string) => { if (focalPointColumn) focalPointColumn.content.objectPosition = val; }"

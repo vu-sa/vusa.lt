@@ -26,7 +26,6 @@
             <TiptapEditor
               :model-value="item.content"
               preset="full"
-              prose-style
               @update:model-value="update({ ...item, content: $event })"
             />
           </Field>

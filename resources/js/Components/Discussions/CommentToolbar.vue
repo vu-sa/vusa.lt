@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex flex-wrap items-center gap-0.5 border-t border-border/70 px-1.5 py-1"
+    class="flex flex-wrap items-center gap-0.5 border-t border-border bg-(--inset) px-1.5 py-1"
     role="toolbar"
     :aria-label="$t('rich-content.toolbar')"
     data-testid="comment-toolbar"

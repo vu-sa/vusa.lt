@@ -50,7 +50,7 @@
         :hint="$t('learning_library.fields.description_hint')"
         :error="form.errors[`description.${activeLocale}`] || form.errors.description"
       >
-        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html :extensions="[createWikiLinkExtension()]" data-testid="step-description" />
+        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html :extensions="[createWikiLinkExtension()]" data-testid="step-description" />
       </FormFieldWrapper>
 
       <FormFieldWrapper

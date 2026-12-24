@@ -1,8 +1,8 @@
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import { richDoc, richHtml, shortHtml, wikiTargets } from '@/mocks/editorFixtures';
+import { descriptionHtml, marksHtml, marksLinkHtml, marksWikiHtml, pageHtml, quoteHtml, wikiTargets } from '@/mocks/editorFixtures';
 import { formStage } from '@/mocks/formStory';
 
 import TiptapEditor from './TiptapEditor.vue';
@@ -19,7 +19,7 @@ const meta = preview.meta({
       template: '<div class="max-w-2xl p-6"><FormFieldWrapper id="story-editor" label="Tekstas"><story /></FormFieldWrapper></div>',
     }),
   ],
-  args: { modelValue: richHtml, html: true },
+  args: { modelValue: descriptionHtml, html: true },
 });
 
 export default meta;
@@ -43,12 +43,12 @@ export const DescriptionEmpty = Description.extend({
 
 /** News summary: one paragraph, no links, 200 characters. */
 export const ShortText = meta.story({
-  args: { modelValue: shortHtml, preset: 'marks', disableLinks: true, maxCharacters: 200, framed: true },
+  args: { modelValue: marksHtml, preset: 'marks', disableLinks: true, maxCharacters: 200 },
 });
 
 /** Wiki article summary: links may point only at other articles. */
 export const WikiSummary = meta.story({
-  args: { modelValue: shortHtml, preset: 'marks', wikiLinksOnly: true, maxCharacters: 200 },
+  args: { modelValue: marksWikiHtml, preset: 'marks', wikiLinksOnly: true, maxCharacters: 200 },
   render: args => ({
     components: { TiptapEditor },
     // The extension is created per editor, as KnowledgeItemForm does.
@@ -57,22 +57,23 @@ export const WikiSummary = meta.story({
   }),
 });
 
-/** Text, card and accordion blocks of pages and news. */
-export const PageContent = meta.story({
-  args: { modelValue: richDoc, html: false, preset: 'full', proseStyle: true },
+/** Person quote: short-text tools over a schema that keeps older quotes' lists. */
+export const Quote = meta.story({ args: { modelValue: quoteHtml, preset: 'minimal' } });
+
+/** Text, card, accordion, grid and Spotify blocks of pages and news. */
+export const PageContent = meta.story({ args: { modelValue: pageHtml, preset: 'full' } });
+
+/** "/" on an empty line opens the blocks the toolbar offers. */
+export const SlashMenu = PageContent.extend({
+  args: { modelValue: '' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('textbox'));
+    await userEvent.keyboard('/');
+    await waitFor(() => expect(document.querySelector('[data-slot="slash-menu"]')).toBeVisible());
+  },
 });
 
-/** A column of the content grid and the text beside a Spotify player. */
-export const GridColumn = meta.story({
-  args: { modelValue: richDoc, html: false, preset: 'compact' },
-});
-
-/** Person quote block: no toolbar. */
-export const Quote = meta.story({
-  args: { modelValue: shortHtml, preset: 'minimal', proseStyle: true, framed: true },
-});
-
-/** Hero, carousel and process step text, edited on the page itself: tools appear beside a selection. */
+/** Text edited on the page itself: tools appear beside a selection, below it on the first line. */
 export const OnTheCanvas = meta.story({
-  args: { modelValue: shortHtml, preset: 'marks', toolbar: 'bubble' },
+  args: { modelValue: marksLinkHtml, preset: 'marks', toolbar: 'bubble' },
 });

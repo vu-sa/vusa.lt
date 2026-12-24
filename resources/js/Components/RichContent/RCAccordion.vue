@@ -51,7 +51,7 @@
               >
                 <div v-if="editable && activeInlineField === contentFieldId(index)" data-rc-interactive data-rc-accordion-live-content>
                   <TiptapEditor
-                    :model-value="item.content" preset="full" prose-style
+                    :model-value="item.content" preset="full"
                     :placeholder="$t('rich-content.content')"
                     @update:model-value="updateItem(index, { ...item, content: $event })"
                   />

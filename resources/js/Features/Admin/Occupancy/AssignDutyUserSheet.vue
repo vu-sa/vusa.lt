@@ -237,6 +237,7 @@
             <TiptapEditor
               :key="descriptionLocale"
               v-model="form.description[descriptionLocale]"
+              :lang="descriptionLocale"
               tools="description"
               html
             />

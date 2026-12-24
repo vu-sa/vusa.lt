@@ -12,10 +12,10 @@
                   class="group relative overflow-visible rounded-lg border-2 p-3 text-left transition-all duration-200"
                   :class="[
                     (options.variant ?? 'split') === variantOption.value
-                      ? 'border-vusa-red bg-red-50/50 ring-2 ring-vusa-red/20 dark:bg-red-950/20'
+                      ? 'border-brand bg-brand/5 ring-2 ring-brand/20'
                       : 'border-border hover:border-zinc-300 dark:hover:border-zinc-600'
                   ]" @click="options.variant = variantOption.value">
-                  <div class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-vusa-red text-white shadow-md transition-all"
+                  <div class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-fill text-brand-foreground shadow-md transition-all"
                     :class="(options.variant ?? 'split') === variantOption.value ? 'scale-100 opacity-100' : 'scale-75 opacity-0'">
                     <IFluentCheckmark12Regular class="h-2.5 w-2.5" />
                   </div>
@@ -44,11 +44,11 @@
             </Field>
             <Field>
               <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
-              <TiptapEditor v-model="json_content.title" preset="marks" toolbar="bubble" framed :show-bold="false" html />
+              <TiptapEditor v-model="json_content.title" preset="marks" :show-bold="false" html />
             </Field>
             <Field v-if="options.variant !== 'banner'">
               <FieldLabel>{{ $t('rich-content.description') }}</FieldLabel>
-              <TiptapEditor v-model="json_content.description" preset="marks" toolbar="bubble" framed html :placeholder="$t('rich-content.example_description')" />
+              <TiptapEditor v-model="json_content.description" preset="marks" html :placeholder="$t('rich-content.example_description')" />
             </Field>
             <div v-if="options.variant === 'split' || !options.variant" class="flex items-center gap-3">
               <Switch v-model="options.textLeft" />
@@ -208,8 +208,8 @@
       <DialogContent class="max-w-xl">
         <DialogHeader><DialogTitle>{{ $t('rich-content.image_focus_point') }}</DialogTitle></DialogHeader>
         <FocalPointPicker
-          titled
           v-if="json_content.imageSrc"
+          titled
           :image-url="json_content.imageSrc"
           :model-value="json_content.objectPosition ?? null"
           @update:model-value="(val: string) => (json_content.objectPosition = val)"

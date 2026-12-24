@@ -35,7 +35,7 @@
           </SelectContent>
         </Select>
       </Field>
-      <Field>
+      <Field v-if="!fixedAlign">
         <FieldLabel>{{ $t('rich-content.section_align') }}</FieldLabel>
         <Select :model-value="options.align" @update:model-value="patchOptions({ align: $event as SectionOptions['align'] })">
           <SelectTrigger>
@@ -80,7 +80,11 @@ import type { SectionOptions } from '@/Types/contentParts';
 
 import RCPresentationPicker from './RCPresentationPicker.vue';
 
-defineProps<{ presentationDisabled?: boolean }>();
+defineProps<{
+  presentationDisabled?: boolean;
+  /** The block always aligns to the left, so there is nothing to choose. */
+  fixedAlign?: boolean;
+}>();
 
 const options = defineModel<SectionOptions>({ required: true });
 

@@ -86,9 +86,6 @@
               <TiptapEditor
                 :model-value="item.description"
                 preset="marks"
-                toolbar="bubble"
-                framed
-                prose-style
                 @update:model-value="update({ ...item, description: $event })"
               />
             </Field>

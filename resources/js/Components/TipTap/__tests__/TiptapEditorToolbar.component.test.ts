@@ -91,6 +91,8 @@ describe('TiptapEditor field toolbar', () => {
     expect(wrapper.findComponent(TiptapMoreMenu).props('tools')).toMatchObject({ tag: false, headingStyle: false, alignment: false });
     // The preset still defaults to `full`, so stored tables survive a load-and-save.
     expect(wrapper.find('.tiptap-content table').exists()).toBe(true);
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(wrapper.get('.ProseMirror').attributes('contenteditable')).toBe('true');
   });
 
   // "Hidden, never disabled": remove-link lives in the link bubble, table tools in the table bubble.
@@ -101,7 +103,9 @@ describe('TiptapEditor field toolbar', () => {
     expect(toolbar.find('[data-testid="tiptap-link-remove"]').exists()).toBe(false);
     expect(toolbar.text()).not.toContain('rich-content.table_delete_row');
     const bubbleKeys = wrapper.findAllComponents({ name: 'BubbleMenu' }).map(menu => menu.props('pluginKey'));
-    expect(bubbleKeys).toEqual(expect.arrayContaining(['textBubbleMenu', 'linkBubbleMenu', 'tableBubbleMenu', 'imageBubbleMenu']));
+    // The row above already has the marks, so a second set beside the selection would only cover text.
+    expect(bubbleKeys).not.toContain('textBubbleMenu');
+    expect(bubbleKeys).toEqual(expect.arrayContaining(['linkBubbleMenu', 'tableBubbleMenu', 'imageBubbleMenu']));
   });
 
   it('labels every toolbar button for screen readers', async () => {
@@ -131,25 +135,28 @@ describe('TiptapEditor field toolbar', () => {
 
 describe('TiptapEditor bubble toolbar', () => {
   it('keeps the toolbar in the selection bubble and stays unframed', async () => {
-    const wrapper = await mountEditor({ preset: 'compact', toolbar: 'bubble' });
+    const wrapper = await mountEditor({ preset: 'full', toolbar: 'bubble' });
 
     expect(wrapper.find('.tiptap-toolbar').exists()).toBe(false);
     expect(wrapper.classes()).not.toContain('tiptap-editor--framed');
   });
 
-  it('renders the link dialog for marks, compact, and full presets', async () => {
-    for (const preset of ['marks', 'compact', 'full'] as const) {
+  it('renders the link dialog for every preset', async () => {
+    for (const preset of ['marks', 'minimal', 'full'] as const) {
       const wrapper = await mountEditor({ preset, toolbar: 'bubble' });
 
       expect(wrapper.findComponent(TiptapLinkButton).exists(), `link dialog for preset ${preset}`).toBe(true);
     }
   });
 
-  it('has no menus or link dialog for the minimal preset', async () => {
-    const wrapper = await mountEditor({ preset: 'minimal', toolbar: 'bubble' });
+  it('gives the person quote short-text tools in a form and the bubble on the page', async () => {
+    const inForm = await mountEditor({ preset: 'minimal' });
+    const onPage = await mountEditor({ preset: 'minimal', toolbar: 'bubble' });
+    const bubbles = (wrapper: typeof onPage) => wrapper.findAllComponents({ name: 'BubbleMenu' }).map(menu => menu.props('pluginKey'));
 
-    expect(wrapper.findComponent(TiptapLinkButton).exists()).toBe(false);
-    expect(wrapper.findComponent({ name: 'BubbleMenu' }).exists()).toBe(false);
+    expect(inForm.findAll('.tiptap-toolbar [data-slot="tiptap-tool"]')).toHaveLength(4);
+    expect(bubbles(inForm)).not.toContain('textBubbleMenu');
+    expect(bubbles(onPage)).toContain('textBubbleMenu');
   });
 
   it('offers wiki-only link controls when wikiLinksOnly is set and the editor has wiki targets', async () => {

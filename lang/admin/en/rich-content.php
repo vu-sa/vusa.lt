@@ -41,6 +41,7 @@ return [
     // Technical
     'add_content_block' => 'Add Content Block',
     'text_placeholder' => 'Type here…',
+    'text_placeholder_blocks' => 'Type here, or press “/” to insert blocks',
     'restore_content_block_order' => 'Restore Content Block Order',
     'max_blocks_reached' => 'Maximum number of blocks reached',
     'select_content_block' => 'Select Content Block',
@@ -593,6 +594,8 @@ return [
     'link_tab_document' => 'Archive document',
     'link_text' => 'Link text',
     'link_text_editing' => 'Changing the text replaces the selected text.',
+    'link_as_button' => 'Show as a button',
+    'heading_with_level' => 'Heading :level',
     'link_text_fallback_url' => 'Leave empty to show the address.',
     'link_text_fallback_file' => 'Leave empty to show the file name.',
     'link_text_fallback_document' => 'Leave empty to show the document title.',

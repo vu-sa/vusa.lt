@@ -461,7 +461,6 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     category: 'text',
     defaultContent: () => ({ quote: {}, snapshot: { name: '' } }),
     defaultOptions: () => ({
-      align: 'center',
       showAvatar: true,
     }),
     inlineEditable: true,

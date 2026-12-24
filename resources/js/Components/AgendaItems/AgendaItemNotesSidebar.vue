@@ -93,16 +93,16 @@
         </p>
       </div>
 
-      <div v-else class="max-h-72 overflow-y-auto rounded-md border border-border bg-background">
-        <AgendaItemNotesEditor
-          :doc="notes.doc"
-          :awareness="notes.awareness"
-          :user-name="currentUser.name"
-          :user-color="notes.currentUserColor"
-          :representatives="notes.representatives.value"
-          @html-change="notes.setHtml"
-        />
-      </div>
+      <AgendaItemNotesEditor
+        v-else
+        content-class="max-h-72"
+        :doc="notes.doc"
+        :awareness="notes.awareness"
+        :user-name="currentUser.name"
+        :user-color="notes.currentUserColor"
+        :representatives="notes.representatives.value"
+        @html-change="notes.setHtml"
+      />
 
       <p v-if="!notes.isHydrating.value && !notes.loadFailed.value && !notes.recoveredDraft.value && !expanded" class="px-2 pt-2 text-xs leading-relaxed text-muted-foreground">
         <span class="font-semibold">{{ $t('Eksperimentinė funkcija') }}.</span>
@@ -140,17 +140,16 @@
           <SaveStatusChip :status="notes.saveStatus.value" />
         </div>
 
-        <div class="max-h-[60vh] min-h-64 overflow-y-auto rounded-md border border-border bg-background">
-          <AgendaItemNotesEditor
-            v-if="expanded"
-            :doc="notes.doc"
-            :awareness="notes.awareness"
-            :user-name="currentUser.name"
-            :user-color="notes.currentUserColor"
-            :representatives="notes.representatives.value"
-            @html-change="notes.setHtml"
-          />
-        </div>
+        <AgendaItemNotesEditor
+          v-if="expanded"
+          content-class="max-h-[60vh] min-h-64"
+          :doc="notes.doc"
+          :awareness="notes.awareness"
+          :user-name="currentUser.name"
+          :user-color="notes.currentUserColor"
+          :representatives="notes.representatives.value"
+          @html-change="notes.setHtml"
+        />
 
         <p class="text-xs leading-relaxed text-muted-foreground">
           <span class="font-semibold">{{ $t('Eksperimentinė funkcija') }}.</span>

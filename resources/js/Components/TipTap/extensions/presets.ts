@@ -2,7 +2,7 @@
  * TipTap Extension Presets
  *
  * Centralized extension configurations for different editor use cases.
- * Presets: minimal, compact, full
+ * Presets: marks (one short line), minimal (person quote), full (everything else)
  */
 import type { AnyExtension, Editor } from '@tiptap/core';
 import { StarterKit } from '@tiptap/starter-kit';
@@ -12,8 +12,6 @@ import { TableKit } from '@tiptap/extension-table';
 import { Youtube } from '@tiptap/extension-youtube';
 import { Subscript } from '@tiptap/extension-subscript';
 import { Superscript } from '@tiptap/extension-superscript';
-import { Image } from '@tiptap/extension-image';
-import { BubbleMenu } from '@tiptap/vue-3/menus';
 
 import { AccessibleImage } from '../AccessibleImage';
 import { CustomHeading } from '../CustomHeading';
@@ -22,7 +20,9 @@ import { RCTag } from '../RCTag';
 import { Video } from '../Video';
 import { isValidTiptapLink } from '../linkUrl';
 
-export type EditorPreset = 'minimal' | 'compact' | 'full' | 'marks';
+import { StoredHtmlWrappers } from './StoredHtmlWrappers';
+
+export type EditorPreset = 'minimal' | 'full' | 'marks';
 
 export interface PresetOptions {
   placeholder?: string;
@@ -41,7 +41,7 @@ function getStarterKitLinkConfig(disableLinks: boolean) {
   return {
     openOnClick: false,
     HTMLAttributes: {
-      // `text-brand`, not the old `text-vusa-red`: it resolves per theme (red on
+      // `text-brand` resolves per theme (red on
       // light, amber on dark) via the token system. Rich-content surfaces let
       // `.rc-prose a` own the final colour anyway — this is for editors and
       // stored HTML outside a prose wrapper (comments).
@@ -103,7 +103,7 @@ const ALLOWED_MIME_TYPES = [
 ];
 
 /**
- * Minimal preset - for comments and simple text input
+ * Minimal preset - the person quote; stored quotes may hold lists, so the schema keeps them
  * Features: bold, italic, underline, strike, lists, links
  */
 export function createMinimalExtensions(options: PresetOptions = {}): AnyExtension[] {
@@ -171,46 +171,8 @@ export function createMarksExtensions(options: PresetOptions = {}): AnyExtension
 }
 
 /**
- * Compact preset - for grid/content blocks with basic media
- * Features: minimal + headings (h2), images, youtube
- */
-export function createCompactExtensions(options: PresetOptions = {}): AnyExtension[] {
-  const extensions: AnyExtension[] = [
-    createStarterKit(false, options.disableLinks),
-    CustomHeading.configure({
-      levels: [2],
-    }),
-    // Compact fields may contain full-schema tags/alignment; preserve them on edits.
-    TextAlign,
-    RCTag,
-    BubbleMenu,
-    Image.configure({
-      HTMLAttributes: {
-        class: 'w-full',
-      },
-    }),
-    Youtube.configure({
-      nocookie: true,
-      HTMLAttributes: {
-        class: 'rc-embed',
-      },
-    }),
-  ];
-
-  if (options.placeholder) {
-    extensions.push(
-      Placeholder.configure({
-        placeholder: options.placeholder,
-      }),
-    );
-  }
-
-  return extensions;
-}
-
-/**
  * Full preset - for main content editing
- * Features: compact + tables, videos, file uploads, accessible images, subscript/superscript
+ * Features: headings, lists, tables, images, videos, file uploads, subscript/superscript
  */
 export function createFullExtensions(options: PresetOptions = {}): AnyExtension[] {
   const extensions: AnyExtension[] = [
@@ -230,12 +192,14 @@ export function createFullExtensions(options: PresetOptions = {}): AnyExtension[
       allowBase64: true,
     }),
     Video,
+    StoredHtmlWrappers,
     // Only the `rc-embed` hook, as in `createRenderExtensions` and App\Tiptap\TiptapEditor;
     // the frame itself lives in typography.css so editor and published page match.
     Youtube.configure({
       nocookie: true,
       HTMLAttributes: {
         class: 'rc-embed',
+        title: 'YouTube',
       },
     }),
   ];
@@ -301,8 +265,6 @@ export function getExtensionsForPreset(preset: EditorPreset, options: PresetOpti
       return createMinimalExtensions(options);
     case 'marks':
       return createMarksExtensions(options);
-    case 'compact':
-      return createCompactExtensions(options);
     case 'full':
       return createFullExtensions(options);
     default:

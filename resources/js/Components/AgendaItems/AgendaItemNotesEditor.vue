@@ -1,26 +1,27 @@
 <template>
-  <div class="agenda-notes-editor text-sm">
-    <!-- Selection bubble: inline marks. Only while the editor is focused. -->
+  <div :class="['agenda-notes-editor tiptap-editor relative text-base sm:text-sm', textareaVariants()]">
     <BubbleMenu
       v-if="editor"
       :editor
       plugin-key="notesBubble"
       :should-show="bubbleShouldShow"
-      :options="menuOptions"
+      :options="{ placement: 'top', offset: textBubbleOffset(editor) }"
+      :append-to="() => bubbleMenuParent(editor!)"
+      :class="textBubbleClass"
+      data-agenda-notes-menu
     >
-      <div data-agenda-notes-menu class="notes-menu">
-        <TiptapFormattingButtons :editor :marks="['bold', 'italic', 'strike']" />
-        <TiptapLinkPopover v-model:open="linkOpen" :editor />
-      </div>
+      <TiptapFormattingButtons :editor :marks="['bold', 'italic', 'strike']" />
+      <TiptapLinkPopover v-model:open="linkOpen" :editor />
     </BubbleMenu>
 
-    <EditorContent :editor />
+    <div :class="['overflow-y-auto', contentClass]">
+      <EditorContent :editor />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue';
-import { Extension } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import { BubbleMenu } from '@tiptap/vue-3/menus';
 import Collaboration from '@tiptap/extension-collaboration';
@@ -29,7 +30,6 @@ import { TaskItem, TaskList } from '@tiptap/extension-list';
 import Mention from '@tiptap/extension-mention';
 import { Placeholder } from '@tiptap/extensions';
 import { StarterKit } from '@tiptap/starter-kit';
-import { Suggestion } from '@tiptap/suggestion';
 import { trans as $t } from 'laravel-vue-i18n';
 import { PluginKey } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/core';
@@ -38,11 +38,12 @@ import type { Awareness } from 'y-protocols/awareness';
 import type * as Y from 'yjs';
 
 import TiptapFormattingButtons from '@/Components/TipTap/TiptapFormattingButtons.vue';
+import { bubbleMenuParent, textBubbleClass, textBubbleOffset } from '@/Components/TipTap/bubbleMenuVisibility';
 import TiptapLinkPopover from '@/Components/TipTap/TiptapLinkPopover.vue';
 import { createSuggestionRenderer } from '@/Components/TipTap/composables/createSuggestionRenderer';
 import AgendaItemNotesMentionList from '@/Components/AgendaItems/AgendaItemNotesMentionList.vue';
-import AgendaItemNotesSlashMenu from '@/Components/AgendaItems/AgendaItemNotesSlashMenu.vue';
-import { buildSlashCommandItems, type SlashCommandItem } from '@/Components/AgendaItems/notesSlashCommands';
+import { notesSlashItems, SlashMenu } from '@/Components/TipTap/slashMenu';
+import { textareaVariants } from '@/Components/ui/textarea';
 import type { NotesMentionUser } from '@/Composables/useAgendaItemNotes';
 
 const props = withDefaults(defineProps<{
@@ -53,19 +54,19 @@ const props = withDefaults(defineProps<{
   representatives?: NotesMentionUser[];
   editable?: boolean;
   placeholder?: string;
+  /** Height limits of the text area; it scrolls inside the frame. */
+  contentClass?: string;
 }>(), {
   representatives: () => [],
   editable: true,
   placeholder: '',
+  contentClass: undefined,
 });
 
 const emit = defineEmits<{ htmlChange: [html: string] }>();
 
-const menuOptions = { strategy: 'fixed' as const };
-
 const linkOpen = ref(false);
 const mentionPluginKey = new PluginKey('agendaMention');
-const slashPluginKey = new PluginKey('agendaSlash');
 
 /** "@" → mention the meeting's student representatives. */
 const mentionSuggestion = {
@@ -79,29 +80,6 @@ const mentionSuggestion = {
   },
   render: createSuggestionRenderer<NotesMentionUser, { id: string; label: string }>(AgendaItemNotesMentionList, mentionPluginKey),
 };
-
-/** "/" → insert a block (heading / lists / checklist). */
-const SlashCommands = Extension.create({
-  name: 'notesSlashCommands',
-  addProseMirrorPlugins() {
-    return [
-      Suggestion<SlashCommandItem, SlashCommandItem>({
-        pluginKey: slashPluginKey,
-        editor: this.editor,
-        char: '/',
-        startOfLine: false,
-        items: ({ query }: { query: string }) => {
-          const q = query.toLowerCase();
-          return buildSlashCommandItems().filter(item => item.title.toLowerCase().includes(q));
-        },
-        command: ({ editor: instance, range, props: item }) => {
-          item.command({ editor: instance, range });
-        },
-        render: createSuggestionRenderer<SlashCommandItem, SlashCommandItem>(AgendaItemNotesSlashMenu, slashPluginKey),
-      }),
-    ];
-  },
-});
 
 const editor = useEditor({
   editable: props.editable,
@@ -122,7 +100,7 @@ const editor = useEditor({
     }),
     TaskList,
     TaskItem.configure({ nested: true }),
-    SlashCommands,
+    SlashMenu.configure({ items: notesSlashItems, startOfLine: false }),
     Mention.configure({
       HTMLAttributes: { class: 'notes-mention' },
       suggestion: mentionSuggestion,
@@ -139,7 +117,7 @@ const editor = useEditor({
   editorProps: {
     attributes: {
       'aria-label': $t('Pastabos'),
-      'class': 'focus:outline-none px-3 py-2 min-h-24 leading-relaxed',
+      'class': 'focus:outline-none px-4 py-3 min-h-24 leading-relaxed',
     },
   },
   onCreate: ({ editor: instance }) => {
@@ -163,15 +141,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.notes-menu {
-  display: flex;
-  align-items: center;
-  gap: 0.125rem;
-  border: 1px solid var(--border);
-  background: var(--popover);
-  padding: 0.2rem;
-}
-
 /* Tailwind's reset strips list markers and there is no typography plugin, so the
  * editor styles its own content. */
 .agenda-notes-editor :deep(.ProseMirror) > * + * {
@@ -179,10 +148,16 @@ onBeforeUnmount(() => {
 }
 
 .agenda-notes-editor :deep(.ProseMirror h2) {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.3em;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
   margin-top: 0.75rem;
   margin-bottom: 0.25rem;
+}
+
+.agenda-notes-editor :deep(.ProseMirror > h2:first-child) {
+  margin-top: 0;
 }
 
 .agenda-notes-editor :deep(.ProseMirror ul),
@@ -203,7 +178,8 @@ onBeforeUnmount(() => {
   margin: 0.1rem 0;
 }
 
-.agenda-notes-editor :deep(.ProseMirror li > p) {
+.agenda-notes-editor :deep(.ProseMirror li > p),
+.agenda-notes-editor :deep(.ProseMirror ul[data-type='taskList'] li > div > p) {
   margin: 0;
 }
 
@@ -231,6 +207,7 @@ onBeforeUnmount(() => {
 
 .agenda-notes-editor :deep(.ProseMirror ul[data-type='taskList'] input[type='checkbox']) {
   cursor: pointer;
+  accent-color: var(--brand-fill);
 }
 
 /* @mention chip */

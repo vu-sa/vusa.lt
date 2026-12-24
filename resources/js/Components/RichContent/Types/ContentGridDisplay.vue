@@ -42,7 +42,7 @@
                   <template v-if="editable">
                     <TiptapEditor
                       v-if="isCellLive(rowIndex, colIndex)"
-                      :model-value="tiptapValue(column)" preset="compact" prose-style
+                      :model-value="tiptapValue(column)" preset="full"
                       :placeholder="$t('rich-content.content')"
                       @update:model-value="updateColumnContent(rowIndex, colIndex, { value: $event })"
                     />

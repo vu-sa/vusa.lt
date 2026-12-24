@@ -29,6 +29,7 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-fixed: var(--brand-fixed);
   --color-brand-fixed-foreground: var(--brand-fixed-foreground);
+  --color-brand-amber: var(--brand-amber);
   --color-ink: var(--ink);
 }
 
@@ -51,6 +52,8 @@
      not become amber when the surrounding surface switches to dark mode. */
   --brand-fixed: oklch(0.42 0.145 25);
   --brand-fixed-foreground: oklch(0.98 0.003 85);
+  /* The brand's amber in both themes, for marks and fills; never text on paper. */
+  --brand-amber: oklch(0.82 0.152 72);
   /* Fixed-dark ground for surfaces that lay white type over a photograph — the hero, the
      mega menu's featured card, the podcast panel. Deliberately NOT theme-swapped: the scrim
      is what keeps the copy legible, so it has to stay dark in light mode too. */

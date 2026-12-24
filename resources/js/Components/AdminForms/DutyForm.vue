@@ -129,7 +129,7 @@
         :hint="$t('Aprašymas rodomas viešame puslapyje prie pareigybės.')"
         :error="form.errors[`description.${activeLocale}`]"
       >
-        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html />
+        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html />
       </FormFieldWrapper>
     </template>
 

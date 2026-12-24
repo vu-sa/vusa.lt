@@ -13,11 +13,10 @@
   overflow-wrap: break-word;
 }
 
-/* Paragraph and block spacing */
+/* `marks` fields and the meeting notes only: longer text is `.rc-prose-editing`, styled with the published page. */
 .tiptap:not(.rc-prose-editing):not(.comment-content) p,
 .tiptap:not(.rc-prose-editing):not(.comment-content) ul,
-.tiptap:not(.rc-prose-editing):not(.comment-content) ol,
-.tiptap:not(.rc-prose-editing):not(.comment-content) blockquote {
+.tiptap:not(.rc-prose-editing):not(.comment-content) ol {
   margin: 0.4rem 0;
 }
 
@@ -46,44 +45,11 @@
   margin: 0.25rem 0;
 }
 
-/* Links — `var(--brand)` so they follow the theme (red light / amber dark) instead
-   of the old hardcoded #bd2835, which was unreadable on dark admin chrome. */
+/* Links follow the theme: red on light, amber on dark. */
 .tiptap:not(.rc-prose-editing):not(.comment-content) a {
   color: var(--brand);
   text-decoration: underline;
   font-weight: 500;
-}
-
-/* Blockquotes */
-.tiptap:not(.rc-prose-editing):not(.comment-content) blockquote {
-  padding-left: 1rem;
-  border-left: 4px solid #e2e8f0;
-  font-style: italic;
-  margin: 1rem 0;
-}
-
-.dark .tiptap:not(.rc-prose-editing):not(.comment-content) blockquote {
-  border-left-color: #52525b;
-}
-
-/* Headings */
-.tiptap:not(.rc-prose-editing):not(.comment-content) h2,
-.tiptap:not(.rc-prose-editing):not(.comment-content) h3,
-.tiptap:not(.rc-prose-editing):not(.comment-content) h4,
-.tiptap:not(.rc-prose-editing):not(.comment-content) h5,
-.tiptap:not(.rc-prose-editing):not(.comment-content) h6 {
-  margin-bottom: 1rem;
-  font-weight: 600;
-}
-
-.tiptap:not(.rc-prose-editing):not(.comment-content) h2 {
-  font-size: 1.5rem;
-  line-height: 2rem;
-}
-
-.tiptap:not(.rc-prose-editing):not(.comment-content) h3 {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
 }
 
 /* Images */
@@ -93,19 +59,13 @@
   border-radius: 0.375rem;
 }
 
-/* On the prose surface the image's spacing comes from the shared flow (`> * + *`),
-   matching the published output; elsewhere keep the compact margin. */
-.tiptap:not(.rc-prose-editing):not(.comment-content) img {
-  margin: 0.5rem 0;
-}
-
 .tiptap-image {
   cursor: pointer;
   transition: outline 0.2s;
 }
 
 .tiptap-image:hover {
-  outline: 2px solid rgba(59, 130, 246, 0.1);
+  outline: 2px solid color-mix(in oklab, var(--brand) 25%, transparent);
   outline-offset: 2px;
 }
 
@@ -122,7 +82,7 @@
 }
 
 .tiptap .rc-image-selected > img {
-  outline: 2px solid #bd2835;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 
@@ -132,9 +92,9 @@
   bottom: 1rem;
   width: 0.875rem;
   height: 0.875rem;
-  border: 2px solid #fff;
+  border: 2px solid var(--background);
   border-radius: 9999px;
-  background-color: #bd2835;
+  background-color: var(--brand);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   cursor: ew-resize;
   opacity: 0;
@@ -157,7 +117,7 @@
   bottom: 0.5rem;
   padding: 0.125rem 0.375rem;
   border-radius: 0.25rem;
-  background-color: rgba(24, 24, 27, 0.8);
+  background-color: color-mix(in oklab, var(--ink) 80%, transparent);
   color: #fff;
   font-size: 0.6875rem;
   line-height: 1rem;
@@ -175,10 +135,6 @@
    div so it scrolls horizontally instead of overflowing the page. */
 .tableWrapper {
   overflow-x: auto;
-}
-
-.tiptap:not(.rc-prose-editing):not(.comment-content) table {
-  margin: 1rem 0;
 }
 
 .tiptap table .selectedCell::after {
@@ -218,18 +174,6 @@
   opacity: 0.7;
   pointer-events: none;
   height: 0;
-}
-
-/* Horizontal rule — published rules are preflight's 1px hairline with the base
-   layer's border colour, so the prose surface opts out of the thicker editor one. */
-.tiptap:not(.rc-prose-editing):not(.comment-content) hr {
-  border: none;
-  border-top: 2px solid #e4e4e7;
-  margin: 1.5rem 0;
-}
-
-.dark .tiptap:not(.rc-prose-editing):not(.comment-content) hr {
-  border-top-color: #3f3f46;
 }
 
 /* YouTube/Video embeds — the frame itself is in typography.css, shared with the published page. */
