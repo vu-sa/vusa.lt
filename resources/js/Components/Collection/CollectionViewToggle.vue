@@ -4,6 +4,7 @@
     v-if="views.length > 1"
     :model-value
     :options
+    :size
     :label="$t('Rodinys')"
     icon-only
     data-slot="collection-view-toggle"
@@ -23,6 +24,7 @@ const props = defineProps<{
   modelValue: CollectionViewMode;
   /** Views this viewport can show; a single one hides the control. */
   views: CollectionViewMode[];
+  size?: 'default' | 'md';
 }>();
 
 const emit = defineEmits<{

@@ -711,6 +711,10 @@ export const fileFolders: DirectoryEntry[] = [
   { path: `${fileRoot}/Susitikimai`, name: 'Susitikimai', type: 'directory', items: 1 },
   { path: emptyFileFolder, name: 'Nauja medžiaga', type: 'directory', items: 0 },
 ];
+export const manyFileFolders: DirectoryEntry[] = Array.from({ length: 48 }, (_, index) => {
+  const name = `padalinys-${String(index + 1).padStart(2, '0')}`;
+  return { path: `${fileRoot}/${name}`, name, type: 'directory', items: index % 9 };
+});
 export const fileRows: FileEntry[] = [
   { path: `${fileRoot}/skaitykla.jpg`, name: 'skaitykla.jpg', type: 'file', size: 184_492, modified: indexed.updated_at, mimeType: 'image/jpeg', url: image(4) },
   { path: `${fileRoot}/dirbtuves.jpg`, name: 'dirbtuves.jpg', type: 'file', size: 396_132, modified: indexed.updated_at, mimeType: 'image/jpeg', url: image(5) },

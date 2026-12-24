@@ -8,14 +8,15 @@ import { cva } from 'class-variance-authority';
 export const controlVariants = cva(
   [
     'inline-flex shrink-0 items-center justify-center gap-2 rounded-md border',
-    'text-xs font-(--label-weight) transition-colors',
+    'font-(--label-weight) transition-colors',
     'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
     'disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0',
   ],
   {
     variants: {
       size: {
-        sm: 'h-8 px-3 pointer-coarse:min-h-11',
+        sm: 'h-8 px-3 text-xs pointer-coarse:min-h-11',
+        md: 'h-9 px-3 text-sm pointer-coarse:min-h-11',
         default: 'h-11 px-3 sm:px-4',
       },
       voice: {
@@ -30,6 +31,7 @@ export const controlVariants = cva(
     compoundVariants: [
       // As large as the search field it stands beside.
       { size: 'default', voice: 'sentence', class: 'text-sm' },
+      { size: 'default', voice: 'brand', class: 'text-xs' },
     ],
     defaultVariants: {
       size: 'default',
@@ -41,6 +43,9 @@ export const controlVariants = cva(
 
 /** The small count square that rides inside an active control ("Filtrai 3"). */
 export const controlCountClass = 'flex h-4 min-w-4 items-center justify-center rounded-xs bg-brand-fill px-1 tabular-nums text-2xs leading-none text-brand-foreground';
+
+/** The toggle's height beside `md` controls and a `sm` search field. */
+export const segmentGroupCompactClass = 'h-9 pointer-coarse:h-11';
 
 /** A segmented toggle (view modes): one hairline frame, the chosen segment is brand-filled. */
 export const segmentGroupClass = 'inline-flex h-11 shrink-0 rounded-md border u-control-ground p-0.5 [--button-outline-fill:var(--control-fill)] pointer-coarse:h-12';

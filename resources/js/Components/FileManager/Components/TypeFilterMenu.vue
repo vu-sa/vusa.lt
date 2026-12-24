@@ -3,7 +3,7 @@
     <DropdownMenuTrigger as-child>
       <button
         type="button"
-        :class="controlVariants({ voice: 'sentence', active: modelValue !== 'all' })"
+        :class="controlVariants({ size: 'md', voice: 'sentence', active: modelValue !== 'all' })"
         data-slot="type-filter-trigger"
       >
         <component :is="activeOption.icon" class="size-4" aria-hidden="true" />
@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Check, ChevronDown, Files, Folder } from '@lucide/vue';
+import { Check, ChevronDown, Files } from '@lucide/vue';
 
 import { controlVariants } from '@/Components/ui/control';
 import {
@@ -69,7 +69,6 @@ const props = defineProps<{
   modelValue: TypeFilter;
   /** Files of each kind in the current listing. */
   counts: Partial<Record<TypeFilter, number>>;
-  folderCount: number;
   totalCount: number;
 }>();
 
@@ -81,7 +80,6 @@ const SHOWN_EXTENSIONS = 6;
 
 const options = computed<TypeOption[]>(() => [
   { id: 'all', label: $t('files.kinds.all'), icon: Files, count: props.totalCount },
-  { id: 'folder', label: $t('files.kinds.folder'), icon: Folder, count: props.folderCount },
   ...TYPE_FILTER_KINDS.map((kind) => {
     const extensions = extensionsForKind(kind).map(ext => ext.toUpperCase());
     return {

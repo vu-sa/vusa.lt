@@ -13,6 +13,7 @@ import {
   fileRows,
   fileRoutes,
   filesIn,
+  manyFileFolders,
   uploadError,
 } from '@/mocks/adminCollectionFixtures';
 import { router } from '@/mocks/inertia.storybook';
@@ -20,7 +21,7 @@ import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 
 const FilesPage = defineComponent({
-  props: { folder: { type: String, required: true }, reader: Boolean, pending: Boolean, table: Boolean },
+  props: { folder: { type: String, required: true }, reader: Boolean, pending: Boolean, table: Boolean, manyFolders: Boolean },
   setup(props) {
     const path = ref(props.folder);
     const originalGet = router.get;
@@ -43,7 +44,7 @@ const FilesPage = defineComponent({
     return () => h(FilesIndex, {
       path: path.value,
       files: filesIn(path.value),
-      directories: path.value === fileRoot ? fileFolders : [],
+      directories: path.value === fileRoot ? (props.manyFolders ? manyFileFolders : fileFolders) : [],
       abilities: fileAbilities(!props.reader),
     });
   },
@@ -55,6 +56,7 @@ const states = {
   loading: 'Įkeliamas aplankas',
   empty: 'Tuščias aplankas',
   reader: 'Skaitytojas',
+  manyFolders: 'Daug aplankų',
 };
 type State = keyof typeof states;
 
@@ -71,6 +73,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       reader: state === 'reader',
       pending: state === 'loading',
       table: state === 'table',
+      manyFolders: state === 'manyFolders',
     }),
     routes: () => fileRoutes,
   }),
@@ -96,6 +99,8 @@ export const Loading = meta.story({
 });
 export const EmptyFolder = meta.story({ args: { state: 'empty' } });
 export const Reader = meta.story({ args: { state: 'reader' } });
+/** The shared root holds a folder per unit: a scrolling tree on wide screens, the first six on a phone. */
+export const ManyFolders = meta.story({ args: { state: 'manyFolders' } });
 export const Phone = meta.story({ ...phoneStory });
 
 export const Selection = meta.story({

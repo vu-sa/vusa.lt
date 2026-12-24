@@ -49,7 +49,6 @@ export function imageSrc(path: string, width: 160 | 320 | 640 | 1600 | 2400): st
 
 export function matchesTypeFilter(file: FileEntry, filter: TypeFilter): boolean {
   if (filter === 'all') return true;
-  if (filter === 'folder') return false;
   return getFileKind(file.name) === filter;
 }
 
@@ -64,15 +63,10 @@ export const TYPE_FILTER_KINDS = [
   'archive',
   'code',
   'other',
-] as const satisfies readonly Exclude<TypeFilter, 'all' | 'folder'>[];
+] as const satisfies readonly Exclude<TypeFilter, 'all'>[];
 
-export function extensionsForKind(kind: Exclude<TypeFilter, 'all' | 'folder'>): string[] {
+export function extensionsForKind(kind: Exclude<TypeFilter, 'all'>): string[] {
   return kind === 'other' ? [] : EXTENSIONS_BY_KIND[kind];
-}
-
-export function parentPath(path: string): string {
-  const parent = path.split('/').slice(0, -1).join('/');
-  return parent.length < ROOT_PATH.length ? ROOT_PATH : parent;
 }
 
 /** Path below the root, for display ("" at the root). */

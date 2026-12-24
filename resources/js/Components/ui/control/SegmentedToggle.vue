@@ -3,7 +3,7 @@
     :model-value
     :aria-label="label"
     orientation="horizontal"
-    :class="[segmentGroupClass, 'relative']"
+    :class="cn(segmentGroupClass, 'relative', size === 'md' && segmentGroupCompactClass)"
     data-slot="segmented-toggle"
     @update:model-value="value => emit('update:modelValue', value as T)"
   >
@@ -46,7 +46,7 @@ import { computed, type Component } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 
-import { segmentGroupClass, segmentVariants } from './index';
+import { segmentGroupClass, segmentGroupCompactClass, segmentVariants } from './index';
 
 /** Switches how the same content is shown. Segments are equally wide, so the fill can slide between them. */
 const props = defineProps<{
@@ -56,6 +56,8 @@ const props = defineProps<{
   iconOnly?: boolean;
   /** `sentence` in admin, uppercase on the public site. */
   voice?: 'brand' | 'sentence';
+  /** `md` stands beside 36px controls in a dense toolbar. */
+  size?: 'default' | 'md';
 }>();
 
 const emit = defineEmits<{

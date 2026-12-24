@@ -91,10 +91,6 @@
               <Download class="size-4" aria-hidden="true" />
               {{ $t('files.ui.download') }}
             </Button>
-            <Button variant="outline" voice="sentence" @click="$emit('toggleStar')">
-              <Star :class="['size-4', isStarred && 'fill-status-attention text-status-attention']" aria-hidden="true" />
-              {{ isStarred ? $t('files.ui.unstar') : $t('files.ui.star') }}
-            </Button>
             <template v-if="!selectionMode">
               <Button v-if="abilities.update" variant="outline" voice="sentence" @click="$emit('rename')">
                 <PencilLine class="size-4" aria-hidden="true" />
@@ -162,7 +158,6 @@ import {
   Link2,
   PencilLine,
   SearchCheck,
-  Star,
   Trash2,
 } from '@lucide/vue';
 
@@ -183,7 +178,6 @@ import FileThumb from './FileThumb.vue';
 const props = withDefaults(defineProps<{
   file: FileEntry | null;
   selectionMode?: boolean;
-  isStarred?: boolean;
   abilities?: Pick<FileManagerAbilities, 'update' | 'delete'>;
 }>(), {
   abilities: () => ({ update: true, delete: true }),
@@ -193,7 +187,6 @@ defineEmits<{
   close: [];
   delete: [];
   preview: [];
-  toggleStar: [];
   insert: [];
   rename: [];
   move: [];

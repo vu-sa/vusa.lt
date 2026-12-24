@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Failai
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-25
 tests:
   - tests/Browser/ContentEditorImageSaveTest.php
   - resources/js/Components/FileUpload/__tests__/ImageUploadMedia.component.test.ts
@@ -90,16 +90,21 @@ Aplankų medis lieka matomas slenkant, failų tipų filtras rodo plėtinius, o l
 
 </ChangelogNote>
 
+<ChangelogNote date="2026-12-24" title="Paprastesnė failų tvarkyklė">
+
+Aplankai rodomi vienoje vietoje, o įrankių juosta telpa ir telefone, ir failo pasirinkimo lange.
+
+</ChangelogNote>
+
 Failų tvarkyklėje (`/mano/files`) patogu naršyti tiek kompiuteryje, tiek telefone:
 
-- **Aplankai:** rodomas aplankų medis ir atverto aplanko poaplankiai su elementų skaičiumi.
+- **Aplankai:** kompiuteryje rodomi medyje kairėje. Telefone ir failo pasirinkimo lange aplankai surašyti virš failų; jei jų daugiau nei šeši, visi matomi paspaudus **Rodyti visus aplankus**.
 - **Rodiniai:** **kortelės** patogios nuotraukoms, **lentelė** – dokumentams su ilgais pavadinimais.
 - **Failo tipas:** filtras rodo kiekvieno tipo plėtinius (pvz., *JPG, PNG, WEBP*) ir kiek tokių failų yra aplanke.
-- **Rikiavimas:** pagal pavadinimą, įkėlimo datą ar dydį, abiem kryptimis.
-- **Paieška:** ieškoma dabartiniame aplanke; **Visuose aplankuose** ieško ir poaplankiuose. Klavišas `/` perkelia į paieškos lauką.
+- **Rikiavimas:** pagal pavadinimą, įkėlimo datą ar dydį, abiem kryptimis. Naujausi failai matomi surikiavus pagal datą.
+- **Paieška:** ieškoma dabartiniame aplanke. Pradėjus rašyti atsiranda mygtukas **Visuose aplankuose**, kuris ieško ir poaplankiuose. Klavišas `/` perkelia į paieškos lauką.
 - **Rodoma po 50 failų**, daugiau – paspaudus **Rodyti daugiau**.
 - **Nuoroda į vaizdą:** adrese išsaugomas aplankas, paieška, tipas, rikiavimas, rodinys ir atvertas failas, todėl nuorodą galima nusiųsti kolegai, o mygtukas **Atgal** grąžina į tą patį vaizdą.
-- **Pažymėti žvaigždute** failai saugomi tavo naršyklėje ir rodomi skiltyje **Pažymėti žvaigždute**, net jei jie skirtinguose aplankuose.
 
 ### Failų įkėlimas ir aplankų kūrimas
 
@@ -109,7 +114,7 @@ Failų tvarkyklėje (`/mano/files`) patogu naršyti tiek kompiuteryje, tiek tele
 ### Failų žymėjimas ir grupiniai veiksmai {#zymejimas}
 
 - Failą pažymėti galima jo varnele, o kelis iš eilės – laikant **Shift**. **Ctrl** (**⌘**) + paspaudimas prideda failą prie pažymėtų, **Ctrl** + **A** pažymi visus rodomus.
-- Kai kas nors pažymėta, apačioje rodoma juosta: **Žymėti žvaigždute**, **Atsisiųsti**, **Perkelti** ir **Ištrinti**.
+- Kai kas nors pažymėta, apačioje rodoma juosta: **Atsisiųsti**, **Perkelti** ir **Ištrinti**.
 
 ### Failo informacija, peržiūra ir nuoroda {#failo-informacija}
 

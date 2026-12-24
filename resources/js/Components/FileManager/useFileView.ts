@@ -1,22 +1,21 @@
-import { computed, ref, watch, type Ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useFuse } from '@vueuse/integrations/useFuse';
 
 import { getFileKind } from '@/Utils/fileIcons';
 
-import type { ActiveView, DirectoryEntry, FileEntry, FileManagerViewState, SortDir, SortKey, TypeFilter } from './types';
+import type { DirectoryEntry, FileEntry, FileManagerViewState, SortDir, SortKey, TypeFilter } from './types';
 import { matchesTypeFilter, TYPE_FILTER_KINDS } from './utils';
 
 export const FILE_PAGE_SIZE = 50;
 
 /**
- * What the file manager shows of a folder: fuzzy search, the type filter, sort, the starred and
- * recent views, recursive search results and "show more" paging.
+ * What the file manager shows of a folder: fuzzy search, the type filter, sort,
+ * recursive search results and "show more" paging.
  */
 export function useFileView(options: {
   files: () => FileEntry[];
   directories: () => DirectoryEntry[];
   searchResults: () => FileEntry[] | null | undefined;
-  starredEntries: Ref<FileEntry[]>;
   initialState: Partial<FileManagerViewState>;
 }) {
   const [initialSortKey, initialSortDir] = (options.initialState.sort ?? 'name:asc').split(':') as [SortKey, SortDir];
@@ -26,11 +25,10 @@ export function useFileView(options: {
   const typeFilter = ref<TypeFilter>(options.initialState.type ?? 'all');
   const sortKey = ref<SortKey>(initialSortKey);
   const sortDir = ref<SortDir>(initialSortDir);
-  const activeView = ref<ActiveView>('browse');
   const visibleCount = ref(FILE_PAGE_SIZE);
 
   // A stale `?type=` from an old link falls back to all; the caller syncs the URL.
-  const initialTypeWasReset = typeFilter.value !== 'all' && typeFilter.value !== 'folder' && !(TYPE_FILTER_KINDS as readonly string[]).includes(typeFilter.value);
+  const initialTypeWasReset = typeFilter.value !== 'all' && !(TYPE_FILTER_KINDS as readonly string[]).includes(typeFilter.value);
   if (initialTypeWasReset) {
     typeFilter.value = 'all';
   }
@@ -41,19 +39,16 @@ export function useFileView(options: {
 
   const isRecursiveSearch = computed(() => searchEverywhere.value && search.value.trim().length >= 2);
 
-  const shownDirectories = computed<DirectoryEntry[]>(() => {
-    if (isRecursiveSearch.value || activeView.value !== 'browse') return [];
-    return search.value === '' ? options.directories() : directorySearchResults.value.map(result => result.item);
-  });
+  /** The sidebar tree: a type filter or a search across folders says nothing about it, so it stays. */
+  const treeDirectories = computed<DirectoryEntry[]>(() => (search.value === '' || isRecursiveSearch.value
+    ? options.directories()
+    : directorySearchResults.value.map(result => result.item)));
 
-  const displayedDirectories = computed(() => (typeFilter.value === 'all' || typeFilter.value === 'folder' ? shownDirectories.value : []));
+  /** Folders listed above the files, where there is no tree. */
+  const displayedDirectories = computed(() => (typeFilter.value === 'all' && !isRecursiveSearch.value ? treeDirectories.value : []));
 
   /** Files before the type filter, which the filter menu counts. */
   const baseFiles = computed<FileEntry[]>(() => {
-    if (activeView.value === 'starred') {
-      const needle = search.value.trim().toLowerCase();
-      return options.starredEntries.value.filter(entry => !needle || entry.name.toLowerCase().includes(needle));
-    }
     if (isRecursiveSearch.value) return options.searchResults() ?? [];
     return search.value === '' ? options.files() : fileSearchResults.value.map(result => result.item);
   });
@@ -68,11 +63,9 @@ export function useFileView(options: {
   });
 
   const displayedFiles = computed<FileEntry[]>(() => {
-    if (typeFilter.value === 'folder') return [];
-
     const list = baseFiles.value.filter(file => matchesTypeFilter(file, typeFilter.value));
-    const key = activeView.value === 'recent' ? 'modified' : sortKey.value;
-    const dir = activeView.value === 'recent' ? -1 : sortDir.value === 'asc' ? 1 : -1;
+    const key = sortKey.value;
+    const dir = sortDir.value === 'asc' ? 1 : -1;
 
     return [...list].sort((a, b) => {
       if (key === 'name') return a.name.localeCompare(b.name, 'lt', { numeric: true }) * dir;
@@ -84,7 +77,7 @@ export function useFileView(options: {
   const visibleFiles = computed(() => displayedFiles.value.slice(0, visibleCount.value));
   const isFiltered = computed(() => search.value.trim() !== '' || typeFilter.value !== 'all');
 
-  watch([search, searchEverywhere, typeFilter, sortKey, sortDir, activeView], () => {
+  watch([search, searchEverywhere, typeFilter, sortKey, sortDir], () => {
     visibleCount.value = FILE_PAGE_SIZE;
   });
 
@@ -105,10 +98,9 @@ export function useFileView(options: {
     typeFilter,
     sortKey,
     sortDir,
-    activeView,
     visibleCount,
     isRecursiveSearch,
-    shownDirectories,
+    treeDirectories,
     displayedDirectories,
     baseFiles,
     typeCounts,

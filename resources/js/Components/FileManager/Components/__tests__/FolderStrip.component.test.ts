@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 
 import { commonStubs } from '@/tests/stubs';
@@ -6,10 +6,6 @@ import { commonStubs } from '@/tests/stubs';
 import FolderStrip from '../FolderStrip.vue';
 
 const wrappers: ReturnType<typeof mount>[] = [];
-
-beforeEach(() => {
-  localStorage.clear();
-});
 
 afterEach(() => {
   wrappers.splice(0).forEach(wrapper => wrapper.unmount());
@@ -32,74 +28,47 @@ function mountStrip(count: number) {
   return wrapper;
 }
 
+const folderNames = (wrapper: ReturnType<typeof mountStrip>) => wrapper.findAll('li').map(item => item.text());
+
+const showAll = (wrapper: ReturnType<typeof mountStrip>) =>
+  wrapper.findAll('button').find(button => button.text().includes('files.ui.show_all_folders'));
+
 describe('FolderStrip', () => {
-  it('collapses a long folder list so it cannot bury the files below it', () => {
+  it('shows a few of a long folder list, so it cannot bury the files below it', async () => {
     const wrapper = mountStrip(49);
+    expect(folderNames(wrapper)).toHaveLength(6);
 
-    expect(wrapper.text()).toContain('49');
-    // The names are what would push the file grid off screen; the count stays visible.
-    expect(wrapper.findAll('button[type="button"]').some(b => b.text().includes('folder-0'))).toBe(false);
+    await showAll(wrapper)!.trigger('click');
+
+    expect(folderNames(wrapper)).toHaveLength(49);
+    expect(showAll(wrapper)).toBeUndefined();
   });
 
-  it('stays open when there are few enough folders to be worth showing', () => {
-    const wrapper = mountStrip(5);
+  it('shows a short list whole', () => {
+    const wrapper = mountStrip(6);
 
-    expect(wrapper.findAll('button[type="button"]').some(b => b.text().includes('folder-0'))).toBe(true);
+    expect(folderNames(wrapper)).toHaveLength(6);
+    expect(showAll(wrapper)).toBeUndefined();
   });
 
-  it('narrows the list as you filter', async () => {
-    const wrapper = mountStrip(5);
+  it('starts short again in the next folder', async () => {
+    const wrapper = mountStrip(49);
+    await showAll(wrapper)!.trigger('click');
 
-    await wrapper.find('input').setValue('folder-3');
+    await wrapper.setProps({ directories: makeDirectories(30) });
 
-    const names = wrapper.findAll('button[type="button"]').map(b => b.text()).filter(t => t.includes('folder-'));
-    expect(names).toHaveLength(1);
-    expect(names[0]).toContain('folder-3');
-  });
-
-  it('reports when nothing matches the filter', async () => {
-    const wrapper = mountStrip(5);
-
-    await wrapper.find('input').setValue('nothing-like-this');
-
-    expect(wrapper.text()).toContain('files.ui.no_folders_match');
+    expect(folderNames(wrapper)).toHaveLength(6);
   });
 
   it('opens a folder on a single click', async () => {
     const wrapper = mountStrip(5);
 
-    const folderButton = wrapper.findAll('button[type="button"]').find(b => b.text().includes('folder-2'));
-    await folderButton!.trigger('click');
+    await wrapper.findAll('li button').find(button => button.text().includes('folder-2'))!.trigger('click');
 
     expect(wrapper.emitted('open')?.[0]?.[0]).toMatchObject({ name: 'folder-2' });
   });
 
-  it('keeps a short list visible even after a long one was collapsed', async () => {
-    // The reported bug: collapsing the ~50-folder root also hid the two subfolders of every
-    // directory opened afterwards, so "delete folder" failed with nothing on screen to explain
-    // why. The stored preference now governs long lists only.
-    const long = mountStrip(49);
-    const trigger = long.findAll('button').find(b => b.text().includes('files.ui.folders'));
-    await trigger!.trigger('click');
-    expect(localStorage.getItem('fileManager-foldersCollapsed')).toContain('false');
-    await trigger!.trigger('click');
-
-    const short = mountStrip(2);
-    expect(short.findAll('button[type="button"]').some(b => b.text().includes('folder-0'))).toBe(true);
-  });
-
-  it('remembers an expanded long list across directories', async () => {
-    const first = mountStrip(49);
-    const trigger = first.findAll('button').find(b => b.text().includes('files.ui.folders'));
-    await trigger!.trigger('click');
-
-    const second = mountStrip(30);
-    expect(second.findAll('button[type="button"]').some(b => b.text().includes('folder-0'))).toBe(true);
-  });
-
   it('renders nothing at all when the directory holds no folders', () => {
-    const wrapper = mountStrip(0);
-
-    expect(wrapper.find('[data-slot="folder-strip"]').exists()).toBe(false);
+    expect(mountStrip(0).find('[data-slot="folder-strip"]').exists()).toBe(false);
   });
 });

@@ -1,7 +1,6 @@
 <template>
   <div class="relative w-full">
     <FileManager
-      small
       selection-mode
       class="w-full"
       :files="filesRaw"
@@ -14,7 +13,6 @@
       :upload-accept="props.uploadAccept"
       :upload-extensions="props.uploadExtensions"
       @update="handleUpdate"
-      @back="handleBack"
       @change-directory="handleChangeDirectory"
       @search="handleSearch"
       @file-selected="(path, source) => $emit('submit', path, source)"
@@ -45,7 +43,6 @@ const {
   fetch,
   search,
   clearSearch,
-  back,
 } = useFileListing('public/files', props.uploadExtensions);
 
 // The overlay spinner is gone: FileGrid already renders a skeleton from `list-loading`, and
@@ -58,11 +55,6 @@ function handleSearch(query: string, recursive: boolean) {
     return;
   }
   debouncedSearch(query);
-}
-
-async function handleBack() {
-  clearSearch();
-  await back();
 }
 
 async function handleChangeDirectory(nextPath: string) {
