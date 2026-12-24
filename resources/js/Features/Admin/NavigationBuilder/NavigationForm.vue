@@ -29,30 +29,29 @@
       </FormFieldWrapper>
 
       <div v-if="!isDivider" class="space-y-6">
+        <div v-if="!isHeading" class="space-y-3">
+          <LinkField
+            id="url"
+            v-model="form.url"
+            :required="!isUrlOptional"
+            :error="form.errors.url"
+            :hint="isFooterRoot ? $t('navigation.form.footer_category_url_hint') : undefined"
+            :topic-options
+            @linked="fillTitle"
+          />
+          <label v-if="!isFooterRoot" class="ml-4 flex w-fit cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11">
+            <Checkbox :model-value="Boolean(form.extra_attributes.new_tab)" @update:model-value="value => form.extra_attributes.new_tab = value === true" />
+            {{ $t('navigation.form.new_tab') }}
+          </label>
+        </div>
+
         <FormFieldWrapper id="name" :label="$t('navigation.form.name')" required :error="form.errors.name">
           <Input id="name" v-model="form.name" type="text" />
         </FormFieldWrapper>
 
-        <template v-if="!isHeading">
-          <div class="space-y-3">
-            <LinkField
-              id="url"
-              v-model="form.url"
-              :required="!isUrlOptional"
-              :error="form.errors.url"
-              :hint="isFooterRoot ? $t('navigation.form.footer_category_url_hint') : undefined"
-              :topic-options
-            />
-            <label v-if="!isFooterRoot" class="ml-4 flex w-fit cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11">
-              <Checkbox :model-value="Boolean(form.extra_attributes.new_tab)" @update:model-value="value => form.extra_attributes.new_tab = value === true" />
-              {{ $t('navigation.form.new_tab') }}
-            </label>
-          </div>
-
-          <FormFieldWrapper v-if="showsDescription" id="description" :label="$t('navigation.form.description')" :error="fieldError('extra_attributes.description')">
-            <Textarea id="description" v-model="form.extra_attributes.description" rows="2" />
-          </FormFieldWrapper>
-        </template>
+        <FormFieldWrapper v-if="!isHeading && showsDescription" id="description" :label="$t('navigation.form.description')" :error="fieldError('extra_attributes.description')">
+          <Textarea id="description" v-model="form.extra_attributes.description" rows="2" />
+        </FormFieldWrapper>
       </div>
 
       <template v-if="!isDivider && !isHeading && !isFooter">
@@ -90,27 +89,20 @@
                 </FormFieldWrapper>
               </div>
 
-              <FormFieldWrapper id="image_height" :label="$t('navigation.form.image_height')" :hint="$t('navigation.form.image_height_hint')">
-                <FormSegmentedControl v-model="imageHeight" :options="imageHeightOptions" :label="$t('navigation.form.image_height')" />
-              </FormFieldWrapper>
-
-              <FormFieldWrapper id="image_overlay" :label="$t('navigation.form.image_overlay')">
-                <FormSegmentedControl v-model="imageOverlay" :options="imageOverlayOptions" :label="$t('navigation.form.image_overlay')" stack-when-narrow />
-              </FormFieldWrapper>
-
-              <div :class="PAIR_CLASS">
-                <FormFieldWrapper id="image_gradient" :label="$t('navigation.form.image_gradient')">
-                  <FormSegmentedControl v-model="imageGradient" :options="imageGradientOptions" :label="$t('navigation.form.image_gradient')" stack-when-narrow />
-                </FormFieldWrapper>
-                <FormFieldWrapper id="image_blur" :label="$t('navigation.form.image_blur')">
-                  <FormSegmentedControl v-model="imageBlur" :options="imageBlurOptions" :label="$t('navigation.form.image_blur')" />
-                </FormFieldWrapper>
-              </div>
+              <NavigationImageStyle
+                v-model:overlay="imageOverlay"
+                v-model:blur="imageBlur"
+                v-model:gradient="imageGradient"
+                v-model:height="imageHeight"
+                class="@container/style"
+                :image="form.extra_attributes.image"
+                :focal="form.extra_attributes.image_focal"
+              />
             </template>
           </template>
         </div>
 
-        <FormSection :title="$t('navigation.form.section_appearance')">
+        <FormSection :title="$t('navigation.form.section_appearance')" :icon="Palette">
           <!-- The menu draws the image in the icon's place. -->
           <FormFieldWrapper v-if="!form.extra_attributes.image" id="icon" :label="$t('navigation.form.icon')">
             <IconPicker id="icon" :icon="form.extra_attributes.icon ?? null" @update:icon="value => form.extra_attributes.icon = value" />
@@ -121,15 +113,31 @@
           </FormFieldWrapper>
 
           <FormFieldWrapper v-if="form.extra_attributes.small_text" id="badge_variant" :label="$t('navigation.form.badge_variant')" :error="fieldError('extra_attributes.badge_variant')">
-            <FormSegmentedControl v-model="badgeVariant" :options="badgeVariantOptions" :label="$t('navigation.form.badge_variant')" stack-when-narrow test-id-prefix="badge">
-              <template #option="{ option }">
-                <span :class="['size-2.5 shrink-0 rounded-xs ring-1 ring-background', BADGE_SWATCHES[option.value]]" aria-hidden="true" />
-              </template>
-            </FormSegmentedControl>
+            <div role="group" :aria-label="$t('navigation.form.badge_variant')" class="flex flex-wrap gap-2">
+              <button
+                v-for="option in badgeVariantOptions"
+                :key="option.value"
+                type="button"
+                :class="[
+                  'inline-flex min-h-9 cursor-pointer items-center rounded-md border bg-field px-2.5 transition-colors pointer-coarse:min-h-11',
+                  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
+                  badgeVariant === option.value ? 'border-brand ring-1 ring-brand' : 'border-border hover:border-foreground/30',
+                ]"
+                :title="option.label"
+                :aria-label="`${form.extra_attributes.small_text}: ${option.label}`"
+                :aria-pressed="badgeVariant === option.value"
+                :data-testid="`badge-${option.value}`"
+                @click="badgeVariant = option.value"
+              >
+                <Badge :variant="option.value" class="max-w-40 px-2 py-0 text-[0.625rem]">
+                  <span class="truncate">{{ form.extra_attributes.small_text }}</span>
+                </Badge>
+              </button>
+            </div>
           </FormFieldWrapper>
 
           <div class="u-panel overflow-hidden">
-            <FormCheckboxRow v-model="form.extra_attributes.featured" :label="$t('navigation.form.featured')" />
+            <FormCheckboxRow v-model="form.extra_attributes.featured" class="py-2 pointer-coarse:min-h-11" :label="$t('navigation.form.featured')" />
           </div>
         </FormSection>
       </template>
@@ -145,7 +153,7 @@
             <NativeSelect id="parent_id" v-model="form.parent_id" :options="parentOptions" />
           </FormFieldWrapper>
 
-          <FormFieldWrapper v-if="!isFooter" id="column" :label="$t('navigation.form.column')">
+          <FormFieldWrapper v-if="!isFooter" id="column" :label="$t('navigation.form.column')" :hint="$t('navigation.form.order_hint')">
             <FormSegmentedControl v-model="column" :options="columnOptions" :label="$t('navigation.form.column')" test-id-prefix="navigation-column" />
           </FormFieldWrapper>
         </div>
@@ -169,7 +177,7 @@
 import { computed, h } from 'vue';
 import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ImagePlus, LayoutPanelTop } from '@lucide/vue';
+import { ImagePlus, LayoutPanelTop, Palette } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import IconPicker from '@/Components/AdminForms/IconPicker.vue';
@@ -184,6 +192,7 @@ import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
 import type { NavBadgeVariant } from '@/Components/Public/Nav/types';
 import TiptapImageButton from '@/Components/TipTap/TiptapImageButton.vue';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
@@ -191,8 +200,10 @@ import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';
 import FocalPointPicker from '@/Components/ui/upload/FocalPointPicker.vue';
 import { useAtLeast } from '@/Composables/useAtLeast';
+import { useTitleFromLink } from '@/Composables/useTitleFromLink';
 import { bannerStatuses } from '@/Constants/statusIcons';
 
+import NavigationImageStyle from './NavigationImageStyle.vue';
 import NavigationItemPreview from './NavigationItemPreview.vue';
 import type { AdminNavigationExtraAttributes, AdminNavigationLink, NavigationDraft } from './types';
 
@@ -228,6 +239,9 @@ if (!form.extra_attributes) {
 const isCreate = computed(() => !form.id);
 
 const isWide = useAtLeast('lg');
+const fillTitle = useTitleFromLink(() => form.name, (title) => {
+  form.name = title;
+});
 
 /** Two short fields side by side where the column has room. */
 const PAIR_CLASS = 'grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]';
@@ -345,14 +359,6 @@ const column = computed<Column>({
   set: (val) => { form.extra_attributes.column = val; },
 });
 
-const BADGE_SWATCHES: Record<NavBadgeVariant, string> = {
-  rose: 'bg-status-danger',
-  emerald: 'bg-cat-8',
-  amber: 'bg-cat-7',
-  sky: 'bg-cat-2',
-  zinc: 'bg-muted-foreground',
-};
-
 const badgeVariantOptions = computed<FormSegmentOption<NavBadgeVariant>[]>(() => [
   { value: 'rose', label: $t('navigation.form.badge_rose') },
   { value: 'emerald', label: $t('navigation.form.badge_emerald') },
@@ -366,34 +372,9 @@ const badgeVariant = computed<NavBadgeVariant>({
   set: (val) => { form.extra_attributes.badge_variant = val; },
 });
 
-const imageHeightOptions = computed<FormSegmentOption<NonNullable<Attributes['image_height']>>[]>(() => [
-  { value: 'short', label: $t('navigation.form.image_height_short') },
-  { value: 'tall', label: $t('navigation.form.image_height_tall') },
-]);
-
 const imageRenderOptions = computed<FormSegmentOption<NonNullable<Attributes['image_render']>>[]>(() => [
   { value: 'card', label: $t('navigation.form.image_render_card') },
   { value: 'thumbnail', label: $t('navigation.form.image_render_thumbnail') },
-]);
-
-const imageOverlayOptions = computed<FormSegmentOption<NonNullable<Attributes['image_overlay']>>[]>(() => [
-  { value: 'none', label: $t('navigation.form.image_overlay_none') },
-  { value: 'light', label: $t('navigation.form.image_overlay_light') },
-  { value: 'medium', label: $t('navigation.form.image_overlay_medium') },
-  { value: 'heavy', label: $t('navigation.form.image_overlay_heavy') },
-]);
-
-const imageBlurOptions: FormSegmentOption<NonNullable<Attributes['image_blur']>>[] = [
-  { value: 0, label: '0px' },
-  { value: 2, label: '2px' },
-  { value: 4, label: '4px' },
-  { value: 8, label: '8px' },
-];
-
-const imageGradientOptions = computed<FormSegmentOption<NonNullable<Attributes['image_gradient']>>[]>(() => [
-  { value: 'none', label: $t('navigation.form.image_gradient_none') },
-  { value: 'bottom', label: $t('navigation.form.image_gradient_bottom') },
-  { value: 'full', label: $t('navigation.form.image_gradient_full') },
 ]);
 
 const imageRender = computed<NonNullable<Attributes['image_render']>>({

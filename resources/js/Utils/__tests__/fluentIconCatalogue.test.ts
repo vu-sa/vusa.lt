@@ -25,8 +25,8 @@ describe('fluentIconCatalogue', () => {
     expect(searchIcons(icons, 'pradzia').map(icon => icon.base)).toEqual(['home']);
   });
 
-  it('puts the exact name first and offers the common ones for a blank search', () => {
+  it('puts the exact name first and lists every icon for a blank search, common ones first', () => {
     expect(searchIcons(icons, 'calendar').map(icon => icon.base)).toEqual(['calendar', 'calendar-clock']);
-    expect(searchIcons(icons, '').map(icon => icon.base)).toEqual(['home', 'calendar']);
+    expect(searchIcons(icons, '').map(icon => icon.base)).toEqual(['home', 'calendar', 'calendar-clock']);
   });
 });

@@ -1,7 +1,8 @@
 <template>
   <label
     :class="cn(
-      'flex cursor-pointer items-start gap-3 border-b border-border px-4 py-3 transition-colors last:border-b-0 hover:bg-foreground/[0.05]',
+      'flex cursor-pointer gap-3 border-b border-border px-4 py-3 transition-colors last:border-b-0 hover:bg-foreground/[0.05]',
+      hint ? 'items-start' : 'items-center',
       disabled && 'cursor-not-allowed opacity-60',
       props.class,
     )"
@@ -10,11 +11,11 @@
     <Checkbox
       :model-value="Boolean(model)"
       :disabled
-      class="mt-0.5 shrink-0"
+      :class="['shrink-0', hint && 'mt-0.5']"
       @update:model-value="model = $event === true"
     />
     <span class="flex flex-col gap-0.5">
-      <span class="text-sm font-semibold text-foreground">{{ label }}</span>
+      <span class="text-sm leading-5 font-semibold text-foreground">{{ label }}</span>
       <span v-if="hint" class="max-w-prose text-xs leading-snug text-pretty text-muted-foreground">{{ hint }}</span>
     </span>
   </label>

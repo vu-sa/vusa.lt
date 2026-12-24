@@ -23,6 +23,8 @@
     <div class="space-y-6">
       <QuickLinkPreview v-if="!isWide" :quick-link="form" :tenant-name />
 
+      <LinkField id="link" v-model="form.link" :label="$t('Nuoroda')" required :error="form.errors.link" :topic-options @linked="fillTitle" />
+
       <FormFieldWrapper
         id="text"
         :label="$t('Mygtuko tekstas')"
@@ -36,8 +38,6 @@
           :placeholder="$t('Įrašyti tekstą...')"
         />
       </FormFieldWrapper>
-
-      <LinkField id="link" v-model="form.link" :label="$t('Nuoroda')" required :error="form.errors.link" :topic-options />
 
       <FormFieldWrapper id="icon" :label="$t('Ikona')" :error="form.errors.icon">
         <IconPicker id="icon" :icon="form.icon || null" @update:icon="value => form.icon = value" />
@@ -99,6 +99,7 @@ import { FormCheckboxRow, FormDangerZone, FormPanel, FormSegmentedControl, Statu
 import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { Input } from '@/Components/ui/input';
 import { useAtLeast } from '@/Composables/useAtLeast';
+import { useTitleFromLink } from '@/Composables/useTitleFromLink';
 import type { StatusPresentation } from '@/Constants/statusIcons';
 
 import QuickLinkPreview from './QuickLinkPreview.vue';
@@ -143,6 +144,9 @@ const langOptions: FormSegmentOption<'lt' | 'en'>[] = [
 const tenantList = computed(() => props.tenantOptions as unknown as App.Entities.Tenant[]);
 const tenantName = computed(() => $t(tenantList.value.find(tenant => tenant.id === form.tenant_id)?.shortname ?? 'VU SA'));
 const isWide = useAtLeast('lg');
+const fillTitle = useTitleFromLink(() => form.text, (title) => {
+  form.text = title;
+});
 
 defineExpose({
   form,

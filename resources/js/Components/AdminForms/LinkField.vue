@@ -121,6 +121,9 @@ const props = withDefaults(defineProps<{
 
 const url = defineModel<string | null>({ default: '' });
 
+/** The title of a record the editor has just linked to; silent for the address the form opened with. */
+const emit = defineEmits<{ linked: [title: string] }>();
+
 const pickerOpen = ref(false);
 const changing = ref(false);
 const target = ref<LinkTarget | null>(null);
@@ -158,7 +161,7 @@ const targetView = computed<{ icon: Component; kind: string; title?: string; att
   return { icon: Link2, kind: $t('navigation.form.link_internal') };
 });
 
-async function describe(address: string): Promise<void> {
+async function describe(address: string, opening = false): Promise<void> {
   const lookup = ++latestLookup;
   describing.value = true;
 
@@ -167,6 +170,9 @@ async function describe(address: string): Promise<void> {
   if (lookup === latestLookup) {
     target.value = result.ok ? result.data ?? null : null;
     describing.value = false;
+    if (!opening && target.value?.title) {
+      emit('linked', target.value.title);
+    }
   }
 }
 
@@ -189,7 +195,7 @@ watch(url, (value, previous) => {
     return;
   }
   if (previous === undefined) {
-    void describe(address);
+    void describe(address, true);
   }
   else {
     void describeSoon(address);

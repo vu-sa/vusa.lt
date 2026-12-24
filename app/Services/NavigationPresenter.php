@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Navigation;
+use Illuminate\Support\Carbon;
 
 /**
  * @phpstan-type MenuItem array{id: int, name: string, url: string, parent_id: int, lang: string, order: int, is_active: bool, extra_attributes: array<array-key, mixed>|null}
@@ -19,12 +20,17 @@ class NavigationPresenter
             ->all();
     }
 
-    /** @return MenuItem&array{created_at: string|null, updated_at: string|null} */
+    /** @return array{id: int, name: string, url: string, parent_id: int, lang: string, order: int, is_active: bool, extra_attributes: array<array-key, mixed>|null, created_at: string|null, updated_at: string|null} */
     public static function linkedRoot(Navigation $item): array
     {
+        /** @var Carbon|null $createdAt */
+        $createdAt = $item->getAttribute('created_at');
+        /** @var Carbon|null $updatedAt */
+        $updatedAt = $item->getAttribute('updated_at');
+
         return self::item($item) + [
-            'created_at' => $item->created_at?->toJSON(),
-            'updated_at' => $item->updated_at?->toJSON(),
+            'created_at' => $createdAt?->toJSON(),
+            'updated_at' => $updatedAt?->toJSON(),
         ];
     }
 

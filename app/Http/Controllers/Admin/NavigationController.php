@@ -74,7 +74,7 @@ class NavigationController extends AdminController
     {
         $parent_id = (int) ($request->validated('parent_id') ?? 0);
         $parent = $parent_id === 0 ? null : Navigation::withTrashed()->find($parent_id);
-        $lang = $this->resolveLang($parent?->lang ?? $request->validated('lang'));
+        $lang = $this->resolveLang($parent->lang ?? $request->validated('lang'));
         $location = NavigationPresenter::location($parent_id === 0
             ? $request->validated('location')
             : ($parent?->extra_attributes['location'] ?? null));

@@ -72,10 +72,10 @@ Po adresu matyti, kokį įrašą jis atveria, o peržiūra rodo nuorodą tarp ki
 </ChangelogNote>
 
 1. **Elemento tipas** – paprasta nuoroda, nuoroda su kontekstu, kategorijos nuoroda, fonas per visą aukštį, antraštė ar skirtukas. Tipą gali pakeisti bet kada: kitų laukų reikšmės lieka, kol neišsaugai. Antraštei reikia tik pavadinimo, o skirtukui – nieko.
-2. **Nuoroda** – įrašyk adresą arba spausk **Pasirinkti iš svetainės** ir surask puslapį, naujieną, renginį, instituciją ar dokumentą; temą rinkis iš sąrašo šalia. Po adresu matyti, ką jis atveria, pvz., „Puslapis · Stipendijos“, taip pat ar įrašas nepaskelbtas arba neberandamas. **Pakeisti** leidžia pasirinkti kitą.
-3. **Paveikslėlis** – įkėlus paveikslėlį, atsiranda jo išvaizdos nustatymai. Fonui per visą aukštį paveikslėlis būtinas.
+2. **Nuoroda** – įrašyk adresą arba spausk **Pasirinkti iš svetainės** ir surask puslapį, naujieną, renginį, instituciją ar dokumentą; temą rinkis iš sąrašo šalia. Po adresu matyti, ką jis atveria, pvz., „Puslapis · Stipendijos“, taip pat ar įrašas nepaskelbtas arba neberandamas. **Pakeisti** leidžia pasirinkti kitą. Jei pavadinimas dar tuščias, įrašomas susieto įrašo pavadinimas.
+3. **Paveikslėlis** – įkėlus paveikslėlį, atsiranda jo išvaizdos nustatymai: patamsinimą ir suliejimą keisk slankikliais, o gradientą ir aukštį rinkis iš savo paveikslėlio pavyzdžių. Fonui per visą aukštį paveikslėlis būtinas.
 4. **Išvaizda** – ikona, ženkliuko tekstas ir spalva, išskyrimas. Ikonų gali ieškoti ir lietuviškai, pvz., „kalendorius“.
-5. **Vieta ir rodymas** – kurioje skiltyje ir stulpelyje nuoroda rodoma ir ar ji matoma viešai.
+5. **Vieta ir rodymas** – kurioje skiltyje ir stulpelyje nuoroda rodoma ir ar ji matoma viešai. Eiliškumas keičiamas meniu puslapyje, kai nuoroda jau išsaugota.
 
 **Peržiūra** rodo nuorodą tarp kitų to paties stulpelio nuorodų dar prieš išsaugant, kompiuteryje arba telefone.
 

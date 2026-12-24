@@ -25,7 +25,7 @@ export function iconLabel(name: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** Lithuanian search words for the icons a menu usually needs; these are also shown before any search. */
+/** Lithuanian search words for the icons a menu usually needs; these also come first before any search. */
 const COMMON_ICONS: Record<string, string> = {
   'home': 'pradžia namai',
   'info': 'informacija apie',
@@ -104,7 +104,9 @@ export function searchIcons(entries: IconEntry[], query: string): IconEntry[] {
   if (!term) {
     const byBase = new Map(entries.map(entry => [entry.base, entry]));
 
-    return Object.keys(COMMON_ICONS).flatMap(base => byBase.get(base) ?? []);
+    const common = Object.keys(COMMON_ICONS).flatMap(base => byBase.get(base) ?? []);
+
+    return [...common, ...entries.filter(entry => !(entry.base in COMMON_ICONS))];
   }
 
   const rank = (entry: IconEntry) => {

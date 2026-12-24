@@ -56,8 +56,8 @@ Sąrašo puslapyje (`/mano/quickLinks`):
 
 Puslapio viršuje spausk **Nauja nuoroda** (arba eik adresu `/mano/quickLinks/create`). Forma atsiveria su tuo padaliniu ir kalba, kuriuos buvai pasirinkęs sąraše – pvz., iš EN sąrašo kuriama angliška nuoroda.
 
-1. **Mygtuko tekstas** – įrašyk trumpą pavadinimą (pvz., „Kuratoriai“, „DUK“, „Stipendijos“).
-2. **Nuoroda** – įrašyk adresą arba spausk **Pasirinkti iš svetainės**. Laukas veikia taip pat, kaip [navigacijos nuorodos formoje](/svetaine/navigacija#nuorodos-forma): po adresu matyti, ką jis atveria.
+1. **Nuoroda** – įrašyk adresą arba spausk **Pasirinkti iš svetainės**. Laukas veikia taip pat, kaip [navigacijos nuorodos formoje](/svetaine/navigacija#nuorodos-forma): po adresu matyti, ką jis atveria.
+2. **Mygtuko tekstas** – įrašyk trumpą pavadinimą (pvz., „Kuratoriai“, „DUK“, „Stipendijos“). Jei laukas tuščias, įrašomas susieto įrašo pavadinimas.
 3. **Ikona** – parink labiausiai tinkančią. Ieškoti gali ir lietuviškai.
 4. **Padalinys** – kurio padalinio puslapyje rodyti nuorodą; gali rinktis tik tuos, kuriuose turi teisę kurti.
 5. **Kalba** – pasirink, kuriai kalbos versijai (lietuvių ar anglų) skirta ši nuoroda.

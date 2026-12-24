@@ -127,6 +127,10 @@ describe('NavigationForm.vue', () => {
     form.extra_attributes.image_render = 'card';
     await wrapper.vm.$nextTick();
     expect(wrapper.find('#cta').exists()).toBe(true);
+
+    await wrapper.get('[data-testid="image_gradient-full"]').trigger('click');
+    await wrapper.get('[data-testid="image-blur"] [role="slider"]').trigger('keydown', { key: 'End' });
+    expect(form.extra_attributes).toMatchObject({ image_gradient: 'full', image_blur: 8 });
   });
 
   it('previews the item among the links of its column, following name, column and parent', async () => {

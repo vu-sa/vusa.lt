@@ -23,7 +23,7 @@
         />
         <SegmentedToggle v-model="style" voice="sentence" :options="styleOptions" :label="$t('Ikonos stilius')" />
 
-        <div class="h-64 overflow-y-auto overscroll-contain" data-testid="icon-picker-grid">
+        <div class="h-64 overflow-y-auto overscroll-contain" data-testid="icon-picker-grid" @scroll.passive="showMore">
           <div v-if="loading" class="flex h-full items-center justify-center">
             <Spinner class="size-5 text-muted-foreground" />
           </div>
@@ -88,7 +88,7 @@ const props = defineProps<{
 const emit = defineEmits<(e: 'update:icon', value: string | null) => void>();
 
 /** Each icon is its own request, so the grid stops where nobody scrolls. */
-const MAX_SHOWN = 96;
+const PAGE = 96;
 
 const open = ref(false);
 const loading = ref(false);
@@ -102,7 +102,21 @@ const styleOptions = computed(() => [
 ]);
 
 const currentBase = computed(() => (props.icon ? parseIconName(props.icon)?.base : undefined));
-const shown = computed(() => searchIcons(entries.value, query.value).slice(0, MAX_SHOWN));
+const found = computed(() => searchIcons(entries.value, query.value));
+const limit = ref(PAGE);
+const shown = computed(() => found.value.slice(0, limit.value));
+
+watch([query, open], () => {
+  limit.value = PAGE;
+});
+
+/** Thousands of icons, drawn a page at a time as the grid is scrolled. */
+function showMore(event: Event): void {
+  const grid = event.target as HTMLElement;
+  if (limit.value < found.value.length && grid.scrollTop + grid.clientHeight > grid.scrollHeight - 200) {
+    limit.value += PAGE;
+  }
+}
 
 const nameOf = (entry: IconEntry) => entry.names[style.value] ?? entry.names.regular ?? entry.names.filled!;
 

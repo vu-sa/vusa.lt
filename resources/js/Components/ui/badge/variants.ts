@@ -12,12 +12,12 @@ export const badgeVariants = cva(
         outline: 'border-border text-foreground',
         success: 'border-status-success-border bg-status-success-surface text-status-success',
         warning: 'border-status-attention-border bg-status-attention-surface text-status-attention',
-        rose: 'border-status-danger-border bg-status-danger-surface text-status-danger',
-        // Content-authored colours (navigation link badges); not statuses.
-        emerald: 'border-border bg-secondary text-foreground before:size-1.5 before:bg-cat-8 before:content-[\'\']',
-        amber: 'border-border bg-secondary text-foreground before:size-1.5 before:bg-cat-7 before:content-[\'\']',
-        sky: 'border-border bg-secondary text-foreground before:size-1.5 before:bg-cat-2 before:content-[\'\']',
-        zinc: 'border-transparent bg-secondary text-muted-foreground',
+        // Content-authored colours (navigation link badges); solid, since a tint means a status.
+        rose: 'border-transparent bg-status-danger text-background',
+        emerald: 'border-transparent bg-cat-8 text-background',
+        amber: 'border-transparent bg-cat-7 text-background',
+        sky: 'border-transparent bg-cat-2 text-background',
+        zinc: 'border-transparent bg-muted-foreground text-background',
       },
       size: {
         default: 'px-2 py-0.5 text-[11px]',

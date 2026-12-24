@@ -92,6 +92,18 @@ describe('LinkField.vue', () => {
     wrapper.unmount();
   });
 
+  it('reports the title of a newly linked record, not of the one it opened with', async () => {
+    const wrapper = mountField('/lt/stipendijos');
+    await flushPromises();
+    expect(wrapper.emitted('linked')).toBeUndefined();
+
+    await wrapper.get('input').setValue('/lt/parama');
+    await vi.advanceTimersByTimeAsync(500);
+    await flushPromises();
+    expect(wrapper.emitted('linked')).toEqual([['Stipendijos']]);
+    wrapper.unmount();
+  });
+
   it('keeps typed text when a record picked earlier answers late', async () => {
     let answerPick: (value: { ok: boolean; data: unknown }) => void = () => {};
     resolveUrl.mockImplementationOnce(() => new Promise((resolve) => {
