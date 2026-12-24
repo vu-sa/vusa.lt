@@ -1,6 +1,6 @@
 <template>
   <div
-    class="fixed inset-x-4 bottom-4 z-40 flex flex-wrap items-center justify-between gap-3 border border-foreground/80 bg-popover p-3 text-popover-foreground sm:left-auto sm:right-6"
+    class="fixed inset-x-4 bottom-4 z-40 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-foreground/80 bg-popover p-3 text-popover-foreground sm:left-auto sm:right-6"
     role="region"
     :aria-label="countLabel"
     data-slot="collection-selection-bar"

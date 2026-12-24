@@ -87,7 +87,7 @@
 }
 
 /* Overlays are lighter than the dark page, so the fields on them step up too. */
-.dark :is(
+.dark:not(.a11y-contrast) :is(
   [data-slot='sheet-form'],
   [data-slot='sheet-content'],
   [data-slot='dialog-content'],
@@ -97,13 +97,76 @@
   --field: oklch(0.21 0.005 70 / 65%);
 }
 
-/* A field's glass in one utility, so no field can take the fill without the blur. */
+/* Named surfaces: pick one by what the element is, never a one-off `bg-card/60`. Each site sets the
+   values (`admin/surface.css`); high contrast turns them solid here, so components need no fallback. */
+:root {
+  --panel: var(--card);
+  --inset: color-mix(in oklab, var(--foreground) 4%, transparent);
+  --surface-blur: none;
+}
+
+html.a11y-contrast {
+  --field: var(--card);
+}
+
+/* What you type or pick in. */
 @utility bg-field {
   background-color: var(--field);
   backdrop-filter: blur(8px);
 
   .a11y-contrast & {
-    background-color: var(--card);
     backdrop-filter: none;
   }
+}
+
+/* The ground of a control group that does not itself react, such as a toggle's frame. */
+@utility u-control-ground {
+  border-color: var(--button-outline-border);
+  background-color: var(--button-outline-fill);
+  backdrop-filter: var(--surface-blur);
+}
+
+/* A bordered control: outline button, filter, sort, chip, row action. */
+@utility u-control {
+  border-color: var(--button-outline-border);
+  background-color: var(--button-outline-fill);
+  backdrop-filter: var(--surface-blur);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--button-outline-hover-border);
+      background-color: var(--button-outline-hover-fill);
+      color: var(--button-outline-hover-text);
+    }
+  }
+
+  &[aria-expanded='true'] {
+    border-color: var(--button-outline-hover-border);
+    background-color: var(--button-outline-hover-fill);
+    color: var(--button-outline-hover-text);
+  }
+
+  &:active {
+    background-color: var(--button-outline-active-fill);
+  }
+}
+
+/* The panel's glass alone, for a layer behind a table or a grid of cells. */
+@utility u-panel-ground {
+  background-color: var(--panel);
+  backdrop-filter: var(--surface-blur);
+}
+
+/* A box standing on the page. */
+@utility u-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--panel);
+  backdrop-filter: var(--surface-blur);
+}
+
+/* A quiet area inside a panel or an overlay. */
+@utility u-inset {
+  border-radius: var(--radius-md);
+  background-color: var(--inset);
 }

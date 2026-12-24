@@ -57,7 +57,7 @@
 
     <p
       v-if="trash?.active"
-      class="flex items-center gap-2 border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-sm text-status-attention"
+      :class="['flex items-center gap-2 rounded-lg border px-4 py-3 text-sm text-status-attention', noticeToneClass.attention]"
       role="status"
     >
       <Trash2 class="size-4 shrink-0" aria-hidden="true" />
@@ -151,6 +151,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Trash2 } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
+import { noticeToneClass } from '@/Components/ui/alert';
 import { useAtLeast } from '@/Composables/useAtLeast';
 import CollectionActiveChips from '@/Components/Collection/CollectionActiveChips.vue';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';

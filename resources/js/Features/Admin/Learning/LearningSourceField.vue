@@ -40,7 +40,7 @@
 
         <div v-else class="relative">
           <div class="relative flex items-center">
-            <Search class="pointer-events-none absolute left-3 size-4 text-muted-foreground" aria-hidden="true" />
+            <Search class="pointer-events-none absolute z-1 left-3 size-4 text-muted-foreground" aria-hidden="true" />
             <Input
               :id="`source-doc-search-${locale}`"
               v-model="queries[locale]"

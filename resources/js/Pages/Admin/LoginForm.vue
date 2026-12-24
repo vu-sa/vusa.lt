@@ -149,7 +149,7 @@
               {{ $t('forms.fields.email') }}
             </label>
             <div class="relative">
-              <Mail class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Mail class="pointer-events-none absolute z-1 left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 id="email"
                 v-model="form.email"
@@ -176,7 +176,7 @@
               </label>
             </div>
             <div class="relative">
-              <Lock class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Lock class="pointer-events-none absolute z-1 left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 id="password"
                 v-model="form.password"

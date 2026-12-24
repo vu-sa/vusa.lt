@@ -5,7 +5,7 @@
         :is="icon"
         v-if="icon"
         :class="cn(
-          'pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground',
+          'pointer-events-none absolute z-1 top-1/2 -translate-y-1/2 text-muted-foreground',
           size === 'sm' ? 'left-2.5 size-3.5' : 'left-3 size-4'
         )"
         aria-hidden="true"
@@ -52,7 +52,7 @@
 
     <ChevronDown
       :class="cn(
-        'pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground',
+        'pointer-events-none absolute z-1 top-1/2 -translate-y-1/2 text-muted-foreground',
         size === 'sm' ? 'right-2.5 size-3.5' : 'right-3 size-4'
       )"
       aria-hidden="true"

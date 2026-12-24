@@ -23,10 +23,14 @@ export const controlVariants = cva(
         sentence: 'normal-case tracking-normal',
       },
       active: {
-        true: 'border-brand bg-brand/5 text-brand hover:bg-brand/10',
-        false: 'border-border bg-background text-foreground hover:border-brand hover:text-brand',
+        true: 'border-brand bg-brand/5 text-brand backdrop-blur-sm hover:bg-brand/10',
+        false: 'u-control text-foreground',
       },
     },
+    compoundVariants: [
+      // As large as the search field it stands beside.
+      { size: 'default', voice: 'sentence', class: 'text-sm' },
+    ],
     defaultVariants: {
       size: 'default',
       voice: 'brand',
@@ -39,7 +43,7 @@ export const controlVariants = cva(
 export const controlCountClass = 'flex h-4 min-w-4 items-center justify-center rounded-xs bg-brand-fill px-1 font-mono text-[0.625rem] leading-none text-brand-foreground';
 
 /** A segmented toggle (view modes): one hairline frame, the chosen segment is brand-filled. */
-export const segmentGroupClass = 'inline-flex h-11 shrink-0 rounded-md border border-border bg-background p-0.5 pointer-coarse:h-12';
+export const segmentGroupClass = 'inline-flex h-11 shrink-0 rounded-md border u-control-ground p-0.5 pointer-coarse:h-12';
 
 export const segmentVariants = cva(
   [
@@ -60,10 +64,10 @@ export const segmentVariants = cva(
   },
 );
 
-/** The search field that opens a filter band: hairline box, brand border on focus. */
+/** The search field that opens a filter band; the same field as `ui/input`. */
 export const searchFieldClass = [
-  'h-11 w-full rounded-md border border-border bg-background pl-10 pr-9 text-sm text-foreground',
-  'placeholder:text-muted-foreground/70 transition-colors focus:border-brand focus:outline-none',
+  'h-11 w-full rounded-md border border-border bg-field pl-10 pr-9 text-sm text-foreground',
+  'placeholder:text-muted-foreground transition-colors outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20',
 ].join(' ');
 
 export type ControlVariants = VariantProps<typeof controlVariants>;

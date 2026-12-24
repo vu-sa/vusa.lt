@@ -91,7 +91,7 @@ describe('CollectionResults', () => {
     expect(cells[0].classes()).not.toContain('sticky');
     expect(wrapper.get('[data-slot="collection-table"]').classes()).toContain('overflow-x-auto');
     // The glass is a sibling: a filter around the scroller would break the blur of the pinned column.
-    expect(wrapper.get('[data-slot="table-ground"]').classes()).toContain('backdrop-blur-sm');
+    expect(wrapper.get('[data-slot="table-ground"]').classes()).toContain('u-panel-ground');
     expect(wrapper.find('[data-slot="table-ground"] [data-slot="collection-table"]').exists()).toBe(false);
   });
 

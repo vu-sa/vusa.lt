@@ -82,7 +82,7 @@
       </div>
 
       <div v-if="currentUsers.length > FILTER_FROM" class="relative">
-        <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <Search class="pointer-events-none absolute z-1 top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <Input v-model="holderFilter" class="pl-9" :placeholder="$t('Rasti sąraše')" :aria-label="$t('Rasti sąraše')" data-testid="wizard-holder-filter" />
       </div>
 

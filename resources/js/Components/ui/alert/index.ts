@@ -4,14 +4,28 @@ export { default as Alert } from './Alert.vue';
 export { default as AlertDescription } from './AlertDescription.vue';
 export { default as AlertTitle } from './AlertTitle.vue';
 
+/** The box of a message by tone, shared with `Patterns/RecordAlert`. */
+export const noticeToneClass = {
+  neutral: 'u-panel',
+  info: 'border-status-info-border bg-status-info-surface/75 backdrop-blur-sm [.a11y-contrast_&]:bg-status-info-surface',
+  attention: 'border-status-attention-border bg-status-attention-surface/75 backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface',
+  success: 'border-status-success-border bg-status-success-surface/75 backdrop-blur-sm [.a11y-contrast_&]:bg-status-success-surface',
+  danger: 'border-status-danger-border bg-status-danger-surface/75 backdrop-blur-sm [.a11y-contrast_&]:bg-status-danger-surface',
+} as const;
+
 export const alertVariants = cva(
-  'relative w-full rounded-lg border border-zinc-200 px-4 py-3 text-sm grid has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] grid-cols-[0_1fr] has-[>svg]:gap-x-3 gap-y-0.5 items-start [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current dark:border-zinc-800',
+  [
+    'relative w-full rounded-lg border px-4 py-3 text-sm text-foreground grid items-start gap-y-0.5',
+    'grid-cols-[0_1fr] has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5',
+  ],
   {
     variants: {
       variant: {
-        default: 'bg-white text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50',
-        destructive:
-          'text-red-500 bg-white [&>svg]:text-current *:data-[slot=alert-description]:text-red-500/90 dark:text-red-900 dark:bg-zinc-950 dark:*:data-[slot=alert-description]:text-red-900/90',
+        default: noticeToneClass.neutral,
+        info: [noticeToneClass.info, '[&>svg]:text-status-info'],
+        attention: [noticeToneClass.attention, '[&>svg]:text-status-attention'],
+        success: [noticeToneClass.success, '[&>svg]:text-status-success'],
+        destructive: [noticeToneClass.danger, '[&>svg]:text-status-danger *:data-[slot=alert-title]:text-status-danger'],
       },
     },
     defaultVariants: {

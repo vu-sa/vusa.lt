@@ -25,7 +25,7 @@
       <LearningStepAction :step />
       <DropdownMenu v-if="canSkip">
         <DropdownMenuTrigger as-child>
-          <button type="button" :class="[rowActionIconClass, rowActionHoverClass]" :disabled="saving" :aria-label="$t('learning.path.actions')">
+          <button type="button" :class="rowActionIconClass" :disabled="saving" :aria-label="$t('learning.path.actions')">
             <MoreHorizontal class="size-4" aria-hidden="true" />
           </button>
         </DropdownMenuTrigger>
@@ -46,7 +46,7 @@ import { Link } from '@inertiajs/vue3';
 import { computed, toRef } from 'vue';
 import { FileText, MoreHorizontal } from '@lucide/vue';
 
-import { rowActionIconClass, rowActionHoverClass } from '@/Components/Collection/rowActionClasses';
+import { rowActionIconClass } from '@/Components/Collection/rowActionClasses';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
 import type { LearningCoordinator, LearningInstitutionContacts, LearningStepData, KnowledgeItemData, SelfLearnedItemData } from '@/Types/learning';
 

@@ -8,7 +8,7 @@
         <p v-if="hasSearched && !error" class="text-xs text-muted-foreground" aria-live="polite">
           {{ $t('Rasta') }} <span class="font-semibold tabular-nums text-foreground">{{ total }}</span>
         </p>
-        <label v-if="selectable && view !== 'table' && allItems.length > 0" class="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <label v-if="selectable && view !== 'table' && allItems.length > 0" class="inline-flex items-center gap-3 text-xs font-medium text-muted-foreground">
           <Checkbox
             :model-value="allSelectedState"
             :aria-label="$t('Pažymėti visus rodomus')"

@@ -38,7 +38,7 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <div class="relative min-w-0 flex-1 basis-64">
-          <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search class="pointer-events-none absolute z-1 top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
             v-model="search"
             type="search"

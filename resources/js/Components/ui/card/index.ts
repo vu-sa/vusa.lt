@@ -14,9 +14,9 @@ export const cardVariants = cva(
   {
     variants: {
       variant: {
-        default: 'border-border bg-card text-card-foreground',
-        surface: 'border-border bg-secondary/50 text-foreground',
-        interactive: 'border-border bg-card text-card-foreground hover:border-brand/40 hover:bg-secondary/40',
+        default: 'u-panel text-card-foreground',
+        surface: 'border-border u-inset text-foreground',
+        interactive: 'u-panel text-card-foreground hover:border-(--button-outline-hover-border)',
         ghost: 'border-transparent bg-transparent',
       },
     },

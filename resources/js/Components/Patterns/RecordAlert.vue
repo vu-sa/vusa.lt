@@ -1,7 +1,7 @@
 <template>
   <div
     :class="cn(
-      'flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-lg border px-4 py-3 text-sm text-foreground backdrop-blur-sm [.a11y-contrast_&]:backdrop-blur-none',
+      'flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-lg border px-4 py-3 text-sm text-foreground',
       TONES[tone].box,
       props.class,
     )"
@@ -26,6 +26,7 @@
 <script setup lang="ts">
 import type { Component, HTMLAttributes } from 'vue';
 
+import { noticeToneClass } from '@/Components/ui/alert';
 import { cn } from '@/Utils/Shadcn/utils';
 
 const props = withDefaults(defineProps<{
@@ -40,13 +41,13 @@ const props = withDefaults(defineProps<{
 });
 
 const TONES = {
-  neutral: { box: 'border-border/80 bg-card/60 [.a11y-contrast_&]:bg-card', icon: 'text-muted-foreground' },
+  neutral: { box: noticeToneClass.neutral, icon: 'text-muted-foreground' },
   attention: {
-    box: 'border-status-attention-border bg-status-attention-surface/75 [.a11y-contrast_&]:bg-status-attention-surface',
+    box: noticeToneClass.attention,
     icon: 'text-status-attention',
   },
   danger: {
-    box: 'border-status-danger-border bg-status-danger-surface/75 [.a11y-contrast_&]:bg-status-danger-surface',
+    box: noticeToneClass.danger,
     icon: 'text-status-danger',
   },
 } as const;

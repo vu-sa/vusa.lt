@@ -1,6 +1,6 @@
 <template>
   <div class="relative" data-slot="wiki-search">
-    <Search class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+    <Search class="pointer-events-none absolute z-1 top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
     <input
       v-model="query"
       type="search"

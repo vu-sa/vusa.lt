@@ -16,6 +16,13 @@ paths:
 ## Surfaces: one palette, `data-surface` only for real differences
 `data-surface="public|admin"` on `<html>` does not scope the palette — palette, toasts, a11y and reduced motion are global. Scope a rule to it only when the surfaces genuinely differ: public prose colour (`public/typography.css`, kept off the admin Tiptap editor, so rich-content previews stamp `data-surface="public"`), Vue Flow borders, admin table numerals, the progress bar, and the admin radius scale and weight variables (`--action-weight`, `--caps-weight`, `--caps-tracking`) — each reset under a nested `[data-surface="public"]` preview. Don't stamp it on popovers or wrappers to "get the public palette" — they already have it.
 
+## Named surfaces: pick by what the element is
+Utilities in `theme/surface-palette.css`, values per site in `admin/surface.css`; blur and the solid high-contrast version are built in. Never a one-off fill such as `bg-card/60` or `bg-secondary/40`. All of them side by side: the `Admin/Surfaces` story.
+- `bg-field`: typed or picked in. `u-control`: pressed (outline button, filter, sort, chip, row action); `u-control-ground` for a toggle's frame. `u-panel`: a box on the page (`PANEL_CLASS` clips it, `u-panel-ground` is its glass alone). `u-inset`: a quiet area inside a box or overlay. Messages: `Alert` variants or `RecordAlert`, both on `noticeToneClass`. Menus, sheets and the selection bar stay solid `bg-popover`.
+- Corners in admin: boxes `rounded-lg`, controls `rounded-md`, tags `rounded-sm`.
+- Red or amber means on or primary. Admin hover is neutral; the public site hovers in brand through `--button-outline-hover-*`.
+- Blur puts an element on its own layer: an icon placed before a field needs `z-1`, and a `position: fixed` child is trapped inside.
+
 ## app.css split into partials — find content by area, not by grepping app.css
 `resources/css/app.css` is now a thin entry that only `@import`s partials (still a single Tailwind build — no bundle-size split between admin/public, see below). Content lives in:
 - `theme/base-tokens.css` — @custom-variant, radius @theme, brand @theme inline, brand/status/category/chart tokens

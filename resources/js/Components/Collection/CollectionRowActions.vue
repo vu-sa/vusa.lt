@@ -22,7 +22,7 @@
         :class="[
           action === labelledAction ? rowActionLabelledClass : rowActionIconClass,
           (action.disabled || action.loading) && 'pointer-events-none opacity-50',
-          actionHoverClass(action),
+          action.destructive && 'hover:border-destructive hover:text-destructive',
           stacked && 'max-w-64',
         ]"
         @click="event => activate(action, event)"
@@ -44,7 +44,7 @@ import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { safeHref } from '@/Utils/safeHref';
 
-import { rowActionIconClass, rowActionLabelledClass, rowActionHoverClass } from './rowActionClasses';
+import { rowActionIconClass, rowActionLabelledClass } from './rowActionClasses';
 
 export type CollectionRowAction = AdminRecordAction;
 
@@ -97,13 +97,4 @@ const emit = defineEmits<{
   select: [key: string];
   navigate: [key: string];
 }>();
-
-function actionHoverClass(action: CollectionRowAction): string {
-  const labelled = action === labelledAction.value;
-
-  return [
-    labelled && 'border-(--button-outline-border) bg-(--button-outline-fill) text-foreground active:bg-(--button-outline-active-fill)',
-    action.destructive ? 'hover:border-destructive hover:text-destructive' : rowActionHoverClass,
-  ].filter(Boolean).join(' ');
-}
 </script>

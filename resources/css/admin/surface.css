@@ -213,10 +213,20 @@ html[data-surface="admin"] #nprogress .peg {
   --button-outline-hover-border: color-mix(in oklab, var(--foreground) 38%, transparent);
   --button-outline-hover-text: var(--foreground);
   --button-outline-active-fill: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --panel: color-mix(in oklab, var(--card) 30%, transparent);
+  --surface-blur: blur(8px);
+}
+
+html.a11y-contrast[data-surface="admin"] {
+  --button-outline-fill: var(--background);
+  --panel: var(--card);
+  --surface-blur: none;
 }
 
 /* Rich-content previews inside admin stamp the public surface and keep its voice. */
 [data-surface="admin"] [data-surface="public"] {
+  --panel: var(--card);
+  --surface-blur: none;
   --action-weight: 700;
   --caps-weight: 700;
   --caps-tracking: 0.18em;

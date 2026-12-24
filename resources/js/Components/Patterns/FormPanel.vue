@@ -1,7 +1,7 @@
 <template>
   <section
     :aria-labelledby="headingId"
-    :class="cn('rounded-lg border border-border bg-background/60 backdrop-blur-sm [.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none', props.class)"
+    :class="cn('u-panel', props.class)"
     data-slot="form-panel"
   >
     <Collapsible v-if="collapsible" v-slot="{ open: isOpen }" v-model:open="open" :unmount-on-hide="false">

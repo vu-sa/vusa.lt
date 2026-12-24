@@ -139,7 +139,7 @@
       <div v-else class="space-y-5">
         <!-- Search input -->
         <div class="relative">
-          <Search class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+          <Search class="absolute z-1 left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
           <Input
             v-model="searchQuery"
             :placeholder="$t('Ieškoti institucijos...')"

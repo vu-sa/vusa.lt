@@ -14,7 +14,7 @@
 
     <slot v-else name="body">
       <div class="relative">
-        <Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search class="pointer-events-none absolute z-1 left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           :id="inputId"
           v-model="query"
