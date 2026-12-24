@@ -36,7 +36,6 @@ return [
         'collections' => 'Rinkiniai',
     ],
     'library' => [
-        'lead' => 'Visi atstovų kelio žingsniai pagal auditoriją, rūšį ir svarbą.',
         'new_step' => 'Naujas žingsnis',
         'search_placeholder' => 'Ieškoti žingsnių',
         'inactive' => 'Neaktyvus',
@@ -77,7 +76,6 @@ return [
         ],
     ],
     'knowledge' => [
-        'lead' => 'Visi wiki įrašai pagal auditoriją, skyrių ir svarbą.',
         'new_item' => 'Naujas įrašas',
         'search_placeholder' => 'Ieškoti įrašų',
         'empty_title' => 'Wiki dar tuščias',

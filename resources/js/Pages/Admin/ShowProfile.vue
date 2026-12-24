@@ -3,7 +3,6 @@
     :title="userTitle"
     :bar-title="userTitle"
     :head-title="userHeadTitle"
-    :lead="$t('Tvarkyk savo asmeninę informaciją, kontaktus ir paskyros nustatymus.')"
     :entity-type="ModelEnum.USER"
     :required-note="true"
     :back-href="route('dashboard')"
@@ -90,7 +89,6 @@
     <FormSection
       v-if="user.has_password"
       :title="$t('Slaptažodžio keitimas')"
-      :description="$t('Pakeisk savo prisijungimo slaptažodį. Įvesk dabartinį ir naują slaptažodį.')"
     >
       <FormFieldWrapper
         id="current-password"

@@ -5,9 +5,7 @@
     collection="pages"
     :eyebrow
     :title="$t('Puslapiai')"
-    :lead="isTrash
-      ? $t('Ištrinti svetainės puslapiai. Atkurk tai, ko dar reikia.')
-      : $t('Visi svetainės puslapiai vienoje vietoje. Filtruok pagal padalinį ar kalbą ir redaguok turinį.')"
+    :lead="isTrash ? $t('Ištrinti svetainės puslapiai. Atkurk tai, ko dar reikia.') : undefined"
     default-view="table"
     :item-key="pageKey"
     :columns

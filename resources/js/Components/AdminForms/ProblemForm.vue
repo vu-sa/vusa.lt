@@ -3,7 +3,6 @@
     :title="problemTitle || (isEditing ? $t('Problema') : $t('Nauja problema'))"
     :bar-title
     :head-title="barTitle"
-    :lead="isEditing ? undefined : $t('Užregistruok problemą, su kuria susidūrė studentai.')"
     :entity-type="ModelEnum.PROBLEM"
     required-note
     :back-href="isEditing && form.id ? route('problems.show', form.id) : route('problems.index')"

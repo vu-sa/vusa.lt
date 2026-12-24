@@ -4,7 +4,6 @@ return [
     'missing_form_option_source' => 'Pasirink formą su pasirinkimo lauku, kuris naudoja šį duomenų šaltinį: :source.',
     // Settings index page
     'title' => 'Nustatymai',
-    'description' => 'Valdyk sistemos nustatymus ir konfigūracijas.',
 
     // Settings categories
     'categories' => [

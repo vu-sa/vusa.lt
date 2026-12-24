@@ -3,8 +3,6 @@
 return [
     'collection' => [
         'title' => 'Tasks',
-        'lead_mine' => 'Work assigned to you: what is overdue, what is due soon and what the system will close itself.',
-        'lead_tenant' => 'Every representative\'s tasks in your units, in one place.',
         'all_tasks' => 'All tasks',
         'search' => 'Search tasks…',
         'sort_due' => 'By due date',

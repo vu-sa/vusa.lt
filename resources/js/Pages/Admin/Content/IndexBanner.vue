@@ -5,7 +5,7 @@
     collection="banners"
     :eyebrow="isDeleted ? $t('Ištrinti baneriai') : $t('shell.workspaces.svetaine.title')"
     :title="isDeleted ? $t('Ištrinti baneriai') : $t('Baneriai')"
-    :lead="isDeleted ? $t('Peržiūrėk ištrintus banerius arba atkurk juos.') : $t('Tvarkyk reklaminius skydelius ir partnerių banerius.')"
+    :lead="isDeleted ? $t('Peržiūrėk ištrintus banerius arba atkurk juos.') : undefined"
     default-view="table"
     :available-views="['table', 'rows']"
     :item-key="bannerKey"
@@ -163,13 +163,13 @@
 </template>
 
 <script setup lang="ts">
-import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ExternalLink, Image as ImageIcon, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
 
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';

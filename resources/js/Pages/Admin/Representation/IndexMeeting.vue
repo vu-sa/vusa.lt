@@ -5,7 +5,6 @@
     collection="meetings"
     :eyebrow
     :title="$t('Posėdžiai')"
-    :lead="$t('Fiksuok posėdžius, jų darbotvarkę ir balsavimus vienoje vietoje.')"
     default-view="rows"
     :item-key="meetingKey"
     :quick-filters

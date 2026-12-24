@@ -56,8 +56,6 @@ return [
     ],
     'overview' => [
         'title' => 'Overview',
-        'lead' => 'Review requests, hand over equipment, and track returns.',
-        'lead_requester' => 'Borrow VU SA equipment for events and track your reservations.',
         'rules' => 'Rules',
         'step' => [
             'pickup' => 'pickup',

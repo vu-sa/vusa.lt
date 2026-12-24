@@ -3,7 +3,7 @@
     :title="dutyTitle"
     :bar-title
     :head-title="barTitle"
-    :lead="isEditing ? (duty?.institution?.short_name ?? duty?.institution?.name) : $t('Sukurk naują pareigybę institucijoje')"
+    :lead="isEditing ? (duty?.institution?.short_name ?? duty?.institution?.name) : undefined"
     :entity-type="ModelEnum.DUTY"
     :required-note="true"
     :activity-subject="duty?.id ? { type: 'duty', id: duty.id } : undefined"

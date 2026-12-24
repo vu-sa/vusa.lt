@@ -56,8 +56,6 @@ return [
     ],
     'overview' => [
         'title' => 'Apžvalga',
-        'lead' => 'Peržiūrėk prašymus, išduok įrangą ir sek grąžinimus.',
-        'lead_requester' => 'Pasiskolink VU SA įrangą renginiams ir sek savo rezervacijų eigą.',
         'rules' => 'Taisyklės',
         'step' => [
             'pickup' => 'atsiėmimas',

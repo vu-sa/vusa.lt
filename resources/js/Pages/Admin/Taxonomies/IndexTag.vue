@@ -5,7 +5,7 @@
     collection="tags"
     :eyebrow="$t('shell.workspaces.svetaine.title')"
     :title="$t('Žymos')"
-    :lead="isDeleted ? $t('Peržiūrėk ištrintas žymas arba atkurk jas.') : $t('Tvarkyk žymas, kurios susieja svetainės turinį.')"
+    :lead="isDeleted ? $t('Peržiūrėk ištrintas žymas arba atkurk jas.') : undefined"
     default-view="table"
     :item-key="tagKey"
     :trash="{ resource: 'tags', count: deletedCount ?? 0, active: isDeleted }"

@@ -36,7 +36,6 @@ return [
         'collections' => 'Collections',
     ],
     'library' => [
-        'lead' => 'Every step on the representatives’ path by audience, kind and importance.',
         'new_step' => 'New step',
         'search_placeholder' => 'Search steps',
         'inactive' => 'Inactive',
@@ -77,7 +76,6 @@ return [
         ],
     ],
     'knowledge' => [
-        'lead' => 'Every wiki entry by audience, section and importance.',
         'new_item' => 'New entry',
         'search_placeholder' => 'Search entries',
         'empty_title' => 'The wiki is empty',

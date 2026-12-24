@@ -5,7 +5,6 @@
     :source
     collection="reservations"
     :title="$t('Rezervacijos')"
-    :lead="$t('Stebėk prašymus, patvirtink išdavimą ir pažymėk grąžinimą.')"
     default-view="table"
     :item-key="reservationKey"
     :columns

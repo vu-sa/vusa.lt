@@ -45,7 +45,6 @@
 
     <FormSection
       :title="$t('Dalykai')"
-      :description="$t('Pridėk dalykus, kurie sudaro šį individualų studijų komplektą.')"
       :badge="String(form.courses.length)"
     >
       <ol v-if="form.courses.length" class="divide-y divide-border border-y border-border">
@@ -108,7 +107,6 @@
 
     <FormSection
       :title="$t('Dėstytojų atsiliepimai')"
-      :description="$t('Pridėk dėstytojų atsiliepimus apie kursus.')"
       :badge="String(form.reviews.length)"
     >
       <ol v-if="form.reviews.length" class="divide-y divide-border border-y border-border">

@@ -5,9 +5,7 @@
     collection="users"
     :eyebrow="$t('shell.workspaces.organizacija.title')"
     :title="$t('Nariai')"
-    :lead="isTrash
-      ? $t('Ištrinti nariai. Atkurk paskyrą, jei jos dar reikia.')
-      : $t('users.index.lead')"
+    :lead="isTrash ? $t('Ištrinti nariai. Atkurk paskyrą, jei jos dar reikia.') : undefined"
     default-view="table"
     :item-key="userKey"
     :columns

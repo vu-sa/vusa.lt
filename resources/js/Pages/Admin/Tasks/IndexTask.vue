@@ -5,7 +5,6 @@
     :collection="`tasks-${scope}`"
     :eyebrow
     :title="$t('tasks.collection.title')"
-    :lead="scope === 'tenant' ? $t('tasks.collection.lead_tenant') : $t('tasks.collection.lead_mine')"
     default-view="preview"
     :available-views="['preview', 'table', 'rows']"
     :item-key="taskKey"

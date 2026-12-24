@@ -5,7 +5,7 @@
     collection="eventTypes"
     :eyebrow="isDeleted ? $t('Ištrinti renginių tipai') : $t('shell.workspaces.svetaine.title')"
     :title="isDeleted ? $t('Ištrinti renginių tipai') : $t('Renginių tipai')"
-    :lead="isDeleted ? $t('Peržiūrėk ištrintus renginių tipus arba atkurk juos.') : $t('Renginių tipai padeda grupuoti renginius pagal jų pobūdį.')"
+    :lead="isDeleted ? $t('Peržiūrėk ištrintus renginių tipus arba atkurk juos.') : undefined"
     default-view="table"
     :item-key="eventTypeKey"
     :trash="{ resource: 'eventTypes', count: deletedCount ?? 0, active: isDeleted }"

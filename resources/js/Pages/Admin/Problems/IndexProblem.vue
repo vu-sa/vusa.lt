@@ -5,7 +5,6 @@
     collection="problems"
     :eyebrow="$t('shell.workspaces.atstovavimas.title')"
     :title="$t('Problemos')"
-    :lead="$t('Registruok studentų problemas, sek sprendimo eigą ir koordinuok veiksmus su institucijomis.')"
     default-view="table"
     :available-views="['preview', 'table', 'rows']"
     :item-key="problemKey"

@@ -4,7 +4,6 @@
     :source
     collection="resourceCategories"
     :title="$t('Išteklių kategorijos')"
-    :lead="$t('Kategorijos sugrupuoja išteklius, kad juos būtų lengviau rasti.')"
     default-view="table"
     :item-key="categoryKey"
     :columns

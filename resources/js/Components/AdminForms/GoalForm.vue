@@ -2,7 +2,6 @@
   <FormPage
     :title="goalTitle || $t('goals.new')"
     :bar-title
-    :lead="isEditing ? undefined : $t('goals.lead')"
     :entity-type="ModelEnum.GOAL"
     required-note
     :back-href="isEditing && form.id ? route('goals.show', form.id) : route('goals.index')"
