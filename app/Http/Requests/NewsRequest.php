@@ -48,7 +48,7 @@ class NewsRequest extends FormRequest
             'publish_time' => 'required_unless:draft,true|nullable|date',
             'show_breadcrumbs' => ['boolean'],
             'highlights' => 'nullable|array|max:3',
-            'highlights.*' => 'nullable|string|max:500',
+            'highlights.*' => 'nullable|string|max:2000',
             'content' => 'required|array',
             'tags' => 'nullable|array',
             'tags.*' => ['integer', SoftDeleteRules::existsLive('tags')],

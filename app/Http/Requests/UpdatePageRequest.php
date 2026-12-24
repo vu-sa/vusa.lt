@@ -6,6 +6,7 @@ use App\Actions\GenerateUniqueSlug;
 use App\Enums\LocaleEnum;
 use App\Enums\PageLayoutEnum;
 use App\Http\Requests\Concerns\HasImageValidation;
+use App\Http\Requests\Concerns\NormalizesLegacyPageLayout;
 use App\Http\Requests\Concerns\ValidatesContentParts;
 use App\Models\Page;
 use App\Rules\SoftDeleteRules;
@@ -22,6 +23,7 @@ use Illuminate\Validation\Rules\Enum;
 class UpdatePageRequest extends FormRequest
 {
     use HasImageValidation;
+    use NormalizesLegacyPageLayout;
     use ValidatesContentParts;
 
     /**
@@ -47,7 +49,7 @@ class UpdatePageRequest extends FormRequest
             'pairing_confirmation' => ['nullable', 'string', 'size:64'],
             'content.parts.*.key' => ['nullable', 'string', 'max:100'],
             'highlights' => ['nullable', 'array', 'max:3'],
-            'highlights.*' => ['nullable', 'string', 'max:500'],
+            'highlights.*' => ['nullable', 'string', 'max:2000'],
             'meta_description' => ['nullable', 'string', 'max:500'],
             'title' => 'required|string|max:200',
             'lang' => ['required', new Enum(LocaleEnum::class)],

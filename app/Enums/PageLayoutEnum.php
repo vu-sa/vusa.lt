@@ -16,7 +16,6 @@ enum PageLayoutEnum: string
 
     case DEFAULT = 'default';
     case WIDE = 'wide';
-    case FOCUSED = 'focused';
 
     public static function default(): self
     {

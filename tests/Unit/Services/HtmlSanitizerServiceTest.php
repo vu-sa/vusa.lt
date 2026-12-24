@@ -140,6 +140,28 @@ describe('comment profile is unchanged', function (): void {
     });
 });
 
+describe('inline marks with links', function (): void {
+    test('unwraps paragraphs and keeps only safe inline HTML', function (): void {
+        $html = '<p><strong onclick="bad()">Svarbu</strong> <b>B</b> <em>E</em> <i>I</i> <u>U</u>'
+            .' <a href="javascript:bad()">Bad link</a><script>bad()</script><img src="/image.png"></p>';
+
+        expect($this->sanitizer->sanitizeInlineMarksWithLinks($html))
+            ->toBe('<strong>Svarbu</strong> <b>B</b> <em>E</em> <i>I</i> <u>U</u> Bad link');
+    });
+
+    test('keeps safe links and replaces user supplied rel', function (string $url): void {
+        $html = '<a href="'.$url.'" rel="opener" target="_blank" data-knowledge-id="12">Link</a>';
+
+        $clean = $this->sanitizer->sanitizeInlineMarksWithLinks($html);
+
+        expect(html_entity_decode($clean, ENT_QUOTES | ENT_HTML5, 'UTF-8'))->toContain('href="'.$url.'"');
+        expect($clean)
+            ->toContain(' rel="noopener noreferrer nofollow">Link</a>')
+            ->not->toContain('target=')
+            ->not->toContain('data-knowledge-id=');
+    })->with(['https://vusa.lt', 'http://vusa.lt', 'mailto:info@vusa.lt', '/apie']);
+});
+
 describe('comment formatting round trip', function (): void {
     test('preserves the supported comment HTML', function (string $html, string $expected): void {
         expect($this->sanitizer->sanitizeCommentBody($html))->toContain($expected);
