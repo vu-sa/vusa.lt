@@ -21,6 +21,7 @@ Develop at `https://www.vusa.test` (include `www.`). Test login is `test@test.co
 5. **Budgets** — one brand fill per region; uppercase only for primary creation buttons, eyebrows, workspace picker labels, record tabs, content publishing options (`contentStatuses` / `bannerStatuses`), goal statuses (`goalStatuses`), and one operating status per model (`operatingStatuses`) — ordinary headlines, section and `FormPanel` headings, form labels, section tabs, every other button, row action, tag, chip (including quick filters and literal resource names) and status badge are sentence case (`voice="sentence"`); status colours are never brand.
 6. **Phone and tablet are first-class** (390 · 820 · 1180 · 1440, 44px touch, nothing hover-only).
 7. **Speak like a colleague** — *tu*, verbs on buttons, one glossary. The benchmark is a rep finishing an emailed task on a phone in five minutes.
+8. **Let visuals speak** — no sentences in charts, number tiles or legends: arrows and numbers instead of words, explanations behind `InfoHint`, leads only when they add a fact. See `.ai/rules/visual-text.md`.
 
 Admin rules in `.ai/rules/` include `js-pages-admin.md`, `admin-forms.md`, `pickers.md`, `css.md`, `constants.md`, `shell.md`, `lang.md`, `notifications.md` and `home.md`.
 Decision IDs (D1–D13, O1–O26, U1–U26, R-a…R-h) and redesign PR numbers refer to `decisions.md`, `reps.md` and `plan.md` in the history of `.ai/redesign/admin`.

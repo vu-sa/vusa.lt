@@ -46,7 +46,7 @@ A switch between views of the same content is `ui/control/SegmentedToggle` (equa
 - A panel (`CollectionRowList frame="panel"`, `NavigationTiles`, or `PANEL_CLASS` from `Patterns/panel.ts`) holds things you act on and is the one glassy ground; an open `frame="rules"` list is for reading and has no ground and no blur. Sekamos institucijos is the exception and stays a panel.
 - Rows use `ROW_LINK_CLASS` or `ROW_PADDING_CLASS`, with `ROW_TITLE_CLASS`, `ROW_SUB_CLASS` and a `size-4` muted leading icon. An institution row leads with `Institutions/InstitutionIcon`, coloured by its `governance_scope` as on its own page; other record types use `EntityTypeMark plain`, never a tinted box. Pass `:row-hover="() => false"` when the row is not one link.
 - The large chapter headings on Svetainė sit a level above sections and keep their own size.
-- An overview whose parts answer different questions splits them with `Patterns/PageTabs` (tab in the URL, shared filters in `#above`), see `ShowAtstovavimasStatistika.vue`.
+- An overview whose parts answer different questions splits them with `Patterns/PageTabs` (tab in the URL, shared filters in `#filters`), see `ShowAtstovavimasStatistika.vue`.
 
 ## Record sections share one row and header vocabulary
 - A section header's action is `Patterns/SectionHeaderAction` (text-sized, brand; `tone="muted"` beside another), never a `ui/button`: a button makes the header taller than its siblings.

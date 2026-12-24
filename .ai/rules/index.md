@@ -66,4 +66,5 @@ Before planning or editing, check every row for a glob matching the file's path 
 | app/Tasks/**, app/Models/Task.php, app/Models/Traits/HasTasks.php, app/Http/Controllers/Admin/TaskController.php, app/Actions/ResolveTaskAssignees.php, app/Actions/ResolveTaskAudience.php, app/Actions/ResyncTaskAssigneesForCadence.php, app/Actions/Schedulable/**, app/Listeners/HandleTaskCreated.php, app/Console/Commands/SendTaskOverdueReminders.php, app/Models/Cadence.php | .ai/rules/tasks.md |
 | tests/**, database/factories/** | .ai/rules/tests.md |
 | app/Services/Typesense/**, app/Console/Commands/GenerateTypesenseSearchKey.php, app/Models/**, config/scout.php, resources/js/Search/** | .ai/rules/typesense.md |
+| resources/js/Components/Statistics/**, resources/js/Components/Overview/**, resources/js/Components/Analytics/**, resources/js/Features/Admin/**, resources/js/Pages/Admin/** | .ai/rules/visual-text.md |
 | app/Http/Controllers/Admin/UserController.php, app/Policies/UserPolicy.php, app/Http/Requests/UpdateUserRequest.php, app/Models/User.php, app/Http/Middleware/UpdateLastAction.php, app/Http/Resources/UserRowResource.php | .ai/rules/users.md |

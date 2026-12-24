@@ -119,7 +119,7 @@ nebuvo, o **Paklausti atstovų** atveria užklausos langą su pasirinktais padal
 **ViSAK → Stebėsena → Statistika** turi keturias korteles: **Apžvalga**, **Posėdžiai**, **Atstovai** ir
 **Kadencijos eiga**. Kortelė įrašoma į puslapio adresą, todėl nuoroda atveria būtent ją.
 
-Filtrai yra virš kortelių ir galioja visoms: kadencija su semestru, padaliniai ir institucijų tipai.
+Filtrai yra toje pačioje juostoje kaip ir kortelės ir galioja visoms: kadencija su semestru, padaliniai ir institucijų tipai.
 Slenkant jie lieka ekrano viršuje, telefone juos atveria vienas mygtukas. Padalinius ir tipus gali
 sužymėti ramiai: rezultatai pasikeičia vieną kartą, kai sąrašą uždarai.
 
@@ -144,8 +144,11 @@ Rodinys priklauso nuo to, kiek padalinių pasirinkta:
 | Posėdžiai | Kuriuose padaliniuose balsavimai sutampa su studentų pozicija, ar posėdžiaujama reguliariai | Tas pats pagal institucijas |
 | Atstovai | Pareigybės pagal padalinį | Atstovai ir neužimtos pareigybės kiekvienoje institucijoje |
 
-**Apžvalgos skaičiai** lyginami su praėjusia kadencija iki tos pačios dienos: posėdžių skaičius – procentais,
-kiti rodikliai – procentiniais punktais (p.). Jei ankstesnės kadencijos duomenų nėra, pokytis nerodomas.
+**Apžvalgos skaičiai** lyginami su praėjusia kadencija iki tos pačios dienos. Pokytį rodo rodyklė ir skaičius
+šalia: posėdžių skaičiaus – procentais, kitų rodiklių – procentiniais punktais. Jei niekas nepasikeitė arba
+ankstesnės kadencijos duomenų nėra, rodyklės nėra.
+
+Ko grafikas nepasako pats, paaiškina ⓘ šalia jo pavadinimo.
 
 Grafike **Ar posėdžiaujama reguliariai?** taško spalva rodo posėdžio formą, o eilutės gale parašyta
 ilgiausia pertrauka tarp posėdžių, įskaitant laiką po paskutinio.
@@ -174,9 +177,9 @@ eilutė – padalinį arba instituciją:
 
 1. **Pradžia** – posėdžiai atsiranda vienas po kito.
 2. **Visa kadencija** – kiek jų iš viso ir kiek tai daugiau ar mažiau nei praėjusioje kadencijoje iki tos pačios dienos.
-3. **Ko negirdėjome** – institucijos, apie kurias šiuo laikotarpiu nėra jokių žinių.
+3. **Nesupildyta** – institucijos, apie kurias šiuo laikotarpiu nėra jokių žinių.
 4. **Kuo baigėsi** – taško spalva rodo, ar sprendimai sutapo su studentų pozicija. Tuščiaviduriams dar trūksta
-   darbotvarkės arba rezultatų. Paspaudus tašką, šalia atsiveria to posėdžio darbotvarkė.
+   darbotvarkės arba rezultatų. Paspaudus tašką, prie jo atsiveria to posėdžio darbotvarkė.
 5. **Palyginimas** – kuo skiriasi padaliniai, o pasirinkus vieną – kaip jis atrodo šalia kitų.
 6. **Ką daryti** – nuorodos į tai, ką verta užpildyti pirmiausia.
 

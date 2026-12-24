@@ -116,7 +116,9 @@ Rules for anything added there:
 | I need… | Use | From |
 |---|---|---|
 | A workspace **overview** | `OverviewPage` | `@/Components/Layouts/OverviewPage.vue` |
-| Tabs that split an overview, with shared filters stuck above them | `PageTabs` | `@/Components/Patterns/PageTabs.vue` |
+| Tabs that split an overview, in one sticky bar with their shared filters | `PageTabs` | `@/Components/Patterns/PageTabs.vue` |
+| An explanation for a chart or number (ⓘ) | `InfoHint` | `@/Components/Patterns` |
+| How much a figure changed (↑7) | `ChangeMark` | `@/Components/Patterns` |
 | An admin **collection** (rows / table / preview) | `CollectionPage` + a Typesense, database or local source | `@/Components/Layouts/CollectionPage.vue`, `@/Composables/useCollectionSource` ([Tables/CLAUDE.md](Tables/CLAUDE.md)) |
 | An admin **record** page | `RecordPage` | `@/Components/Layouts/RecordPage.vue` |
 | A message on a record | `RecordAlert` | `@/Components/Patterns` |
