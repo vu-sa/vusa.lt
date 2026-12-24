@@ -36,7 +36,7 @@
 
           <!-- Actions overlay -->
           <div
-            class="absolute inset-0 flex items-center justify-center gap-2 bg-black/0 opacity-0 transition-all group-hover:bg-black/40 group-hover:opacity-100"
+            class="absolute inset-0 flex items-center justify-center gap-2 bg-black/0 opacity-0 transition-all group-hover:bg-black/40 focus-within:opacity-100 pointer-coarse:opacity-100 group-hover:opacity-100"
           >
             <Button
               type="button"
@@ -51,6 +51,7 @@
               type="button"
               variant="destructive"
               size="sm"
+              :aria-label="$t('Pašalinti')"
               @click="removeFile(localFiles[0])"
             >
               <IFluentDelete16Regular class="h-4 w-4" />
@@ -125,7 +126,8 @@
               type="button"
               variant="destructive"
               size="icon-xs"
-              class="absolute right-1 top-1 opacity-0 shadow-md transition-opacity group-hover:opacity-100"
+              :aria-label="$t('Pašalinti')"
+              class="absolute right-1 top-1 opacity-0 shadow-md transition-opacity focus-visible:opacity-100 pointer-coarse:opacity-100 group-hover:opacity-100"
               @click="removeFile(f)"
             >
               <IFluentDismiss12Regular class="h-3 w-3" />

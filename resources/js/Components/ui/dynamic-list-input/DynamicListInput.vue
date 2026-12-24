@@ -47,7 +47,7 @@
             variant="ghost"
             size="icon"
             :aria-label="$t('Ištrinti')"
-            class="absolute right-1.5 top-1.5 size-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+            class="absolute right-1.5 top-1.5 size-6 shrink-0 opacity-0 transition-opacity focus-visible:opacity-100 pointer-coarse:opacity-100 group-hover:opacity-100"
             :class="items.length === 1 && !allowEmpty ? 'text-muted-foreground/40 cursor-not-allowed' : 'text-muted-foreground hover:text-destructive'"
             :disabled="items.length === 1 && !allowEmpty"
             @click="removeItem(index)"

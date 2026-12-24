@@ -63,7 +63,7 @@
     </ComboboxAnchor>
 
     <!-- Dropdown list using ComboboxList which wraps Portal + Content -->
-    <ComboboxList class="min-w-[var(--reka-popper-anchor-width)] w-full">
+    <ComboboxList :aria-labelledby="fieldLabelId" :aria-label="fieldLabelId ? undefined : (ariaLabel ?? placeholder)" class="min-w-[var(--reka-popper-anchor-width)] w-full">
       <ComboboxViewport class="max-h-60 overflow-y-auto p-1 w-full">
         <ComboboxEmpty class="flex flex-col items-center justify-center py-6 text-center text-sm text-muted-foreground">
           <p>{{ emptyText }}</p>

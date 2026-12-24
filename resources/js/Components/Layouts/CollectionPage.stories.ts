@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
-import { onUnmounted, ref, type ConcreteComponent } from 'vue';
+import { onUnmounted, ref, watch, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
@@ -145,4 +145,99 @@ export const KeyboardFilters = Phone.extend({
     const sheet = await screen.findByRole('dialog', { name: 'Filtrai' });
     await waitFor(() => expect(sheet).toBeVisible());
   },
+});
+
+/** Live controls for page title, lead, search placeholder and default view. */
+export const Playground = meta.type<{
+  args: { title: string; lead: string; searchPlaceholder: string; defaultView: CollectionViewMode };
+}>().story({
+  argTypes: {
+    title: { control: 'text' },
+    lead: { control: 'text' },
+    searchPlaceholder: { control: 'text' },
+    defaultView: { control: 'inline-radio', options: ['rows', 'table', 'preview'] },
+  },
+  args: {
+    title: 'Institucijos',
+    lead: 'Organai, kuriuose atstovauji studentams.',
+    searchPlaceholder: 'Ieškoti institucijų…',
+    defaultView: 'rows',
+  },
+  parameters: { controls: { include: ['title', 'lead', 'searchPlaceholder', 'defaultView'] } },
+  render: args => ({
+    components: { Button, CollectionPage: CollectionPage as unknown as ConcreteComponent, CollectionPrimaryCell, CollectionRow, Plus, PreviewPane },
+    setup() {
+      const userId = usePage().props.auth?.user?.id ?? 'guest';
+      const modes: CollectionViewMode[] = ['rows', 'table', 'preview'];
+      const resetPlaygroundState = () => {
+        const url = new URL(window.location.href);
+        for (const key of ['search', 'sort', 'pages', 'tenant', 'kind', 'view', 'item']) {
+          url.searchParams.delete(key);
+        }
+        if (url.href !== window.location.href) {
+          window.history.replaceState(window.history.state, '', url);
+        }
+        localStorage.removeItem(`collection-filters:${userId}:${window.location.pathname}`);
+        for (const mode of modes) {
+          localStorage.removeItem(`admin-collection-view:${userId}:story-playground-${mode}`);
+          localStorage.removeItem(`admin-collection-filters:${userId}:story-playground-${mode}`);
+        }
+      };
+
+      resetPlaygroundState();
+      // Remounting clears the remembered view that `useCollectionView` reads only at setup.
+      watch(() => args.defaultView, resetPlaygroundState, { flush: 'sync' });
+      onUnmounted(resetPlaygroundState);
+
+      const source = useLocalCollectionSource<Institution>({
+        items: institutions,
+        searchText: item => [item.name, item.tenant],
+        sortOptions: [{ value: 'name:asc', label: 'Pagal pavadinimą (A–Z)', by: item => item.name }],
+        defaultSort: 'name:asc',
+        facets: [
+          { field: 'tenant', label: 'Padalinys', get: item => item.tenant },
+          { field: 'kind', label: 'Tipas', get: item => item.kind },
+        ],
+      });
+      const quickFilters = ref([{ id: 'mine', label: 'Mano institucijos', active: false }]);
+
+      return {
+        args,
+        source,
+        columns,
+        quickFilters,
+        ROW_PADDING_CLASS,
+        rowActions: () => actions,
+        itemKey: (item: Institution) => item.id,
+      };
+    },
+    template: `
+      <div class="min-h-dvh bg-background p-4 text-foreground md:p-8">
+        <CollectionPage
+          :key="args.defaultView"
+          :source :columns :quick-filters :row-actions :item-key
+          :collection="'story-playground-' + args.defaultView"
+          :default-view="args.defaultView"
+          eyebrow="ViSAK"
+          :title="args.title"
+          :lead="args.lead || undefined"
+          :search-placeholder="args.searchPlaceholder || undefined"
+        >
+          <template #actions><Button variant="brand"><Plus />Nauja institucija</Button></template>
+          <template #row="{ item, actions }">
+            <CollectionRow :actions :class="ROW_PADDING_CLASS">
+              <CollectionPrimaryCell :title="item.name" href="#" :sub="item.tenant + ' · ' + item.kind" />
+            </CollectionRow>
+          </template>
+          <template #cell="{ item, column }">
+            <CollectionPrimaryCell v-if="column.key === 'name'" :title="item.name" href="#" />
+            <template v-else>{{ item[column.key] }}</template>
+          </template>
+          <template #preview="{ item }">
+            <PreviewPane eyebrow="Institucija" :title="item.name" :subtitle="item.tenant">{{ item.kind }}</PreviewPane>
+          </template>
+        </CollectionPage>
+      </div>
+    `,
+  }),
 });

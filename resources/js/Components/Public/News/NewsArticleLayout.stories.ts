@@ -184,3 +184,22 @@ export const Cards = meta.story({
     `,
   }),
 });
+
+/** Interactive single `NewsCard` playground for size and excerpt controls. */
+export const Playground = meta.type<{ args: { size: 'sm' | 'lg' | 'featured' | 'compact'; showExcerpt: boolean } }>().story({
+  argTypes: {
+    size: { control: 'select', options: ['sm', 'lg', 'featured', 'compact'] },
+    showExcerpt: { control: 'boolean' },
+  },
+  args: { size: 'lg', showExcerpt: true },
+  parameters: { controls: { include: ['size', 'showExcerpt'] } },
+  render: args => ({
+    components: { NewsCard },
+    setup: () => ({ args, item: related[0] }),
+    template: `
+      <div class="mx-auto px-5 py-8 sm:px-6" :class="args.size === 'featured' || args.size === 'lg' ? 'max-w-4xl' : 'max-w-md'">
+        <NewsCard :news="item" :size="args.size" :show-excerpt="args.showExcerpt" />
+      </div>
+    `,
+  }),
+});

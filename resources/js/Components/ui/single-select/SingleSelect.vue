@@ -32,6 +32,12 @@
       />
       <span
         v-else
+        :id
+        role="textbox"
+        aria-disabled="true"
+        aria-readonly="true"
+        :aria-labelledby="fieldLabelId"
+        :aria-label="fieldLabelId ? undefined : placeholder"
         class="flex-1 truncate text-muted-foreground"
       >
         {{ selectedItem ? getItemLabel(selectedItem) : placeholder }}
@@ -44,7 +50,7 @@
       </ComboboxTrigger>
     </ComboboxAnchor>
 
-    <ComboboxList :class="['min-w-[var(--reka-popper-anchor-width)] w-full', props.contentClass]">
+    <ComboboxList :aria-labelledby="fieldLabelId" :aria-label="fieldLabelId ? undefined : placeholder" :class="['min-w-[var(--reka-popper-anchor-width)] w-full', props.contentClass]">
       <ComboboxViewport class="max-h-60 overflow-y-auto p-1 w-full">
         <ComboboxEmpty class="flex flex-col items-center justify-center py-6 text-center text-sm text-muted-foreground">
           <p>{{ emptyText }}</p>

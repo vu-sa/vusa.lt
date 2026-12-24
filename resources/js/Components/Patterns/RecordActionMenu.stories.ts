@@ -49,3 +49,18 @@ export const PhoneSheet = meta.story({
     await waitFor(() => expect(sheet.getByText('Redaguoti')).toBeVisible());
   },
 });
+
+/** Interactive trigger size and accessible label controls. */
+export const Playground = meta.story({
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  argTypes: {
+    label: { control: 'text' },
+    triggerSize: { control: 'inline-radio', options: ['compact', 'default', 'row'] },
+  },
+  args: {
+    actions,
+    label: 'Daugiau veiksmų',
+    triggerSize: 'default',
+  },
+  parameters: { controls: { include: ['label', 'triggerSize'] } },
+});

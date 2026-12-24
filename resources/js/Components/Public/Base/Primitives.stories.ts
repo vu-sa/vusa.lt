@@ -1,3 +1,4 @@
+import { useArgs } from 'storybook/preview-api';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ref } from 'vue';
 
@@ -6,7 +7,7 @@ import { TagChip } from '@/Components/Brand';
 import DatePlate from '@/Components/Brand/DatePlate.vue';
 import MediaFrame from '@/Components/Brand/MediaFrame.vue';
 import CheckControl from '@/Components/Shared/CheckControl.vue';
-import { Button } from '@/Components/ui/button';
+import { Button, type ButtonVariants } from '@/Components/ui/button';
 
 import AccessibilityMenu from './AccessibilityMenu.vue';
 import HairlineList from './HairlineList.vue';
@@ -319,4 +320,167 @@ export const ListingControls = meta.story({
       </SectionBand>
     `,
   }),
+});
+
+export const ButtonPlayground = meta.type<{
+  args: {
+    variant: NonNullable<ButtonVariants['variant']>;
+    voice: NonNullable<ButtonVariants['voice']>;
+    size: 'xs' | 'sm' | 'default' | 'lg';
+    disabled: boolean;
+  };
+}>().story({
+  argTypes: {
+    variant: { control: 'select', options: ['brand', 'outline', 'default', 'secondary', 'ghost', 'destructive', 'destructive-outline', 'link', 'success', 'warning'] },
+    voice: { control: 'inline-radio', options: ['brand', 'sentence', 'plain'] },
+    size: { control: 'inline-radio', options: ['xs', 'sm', 'default', 'lg'] },
+    disabled: { control: 'boolean' },
+  },
+  args: { variant: 'brand', voice: 'brand', size: 'default', disabled: false },
+  parameters: { controls: { include: ['variant', 'voice', 'size', 'disabled'] } },
+  render: args => ({
+    components: { Button, SectionBand },
+    setup: () => ({ args }),
+    template: `
+      <SectionBand spacing="tight">
+        <Button :variant="args.variant" :voice="args.voice" :size="args.size" :disabled="args.disabled">
+          Sužinok daugiau
+        </Button>
+      </SectionBand>
+    `,
+  }),
+});
+
+export const RowPlayground = meta.type<{
+  args: { title: string; eyebrow: string; meta: string };
+}>().story({
+  argTypes: {
+    title: { control: 'text' },
+    eyebrow: { control: 'text' },
+    meta: { control: 'text' },
+  },
+  args: {
+    eyebrow: 'Renginiai',
+    title: '„AD ASTRA“ kviečia atrasti daugiau nei studijas',
+    meta: 'Penktadienį, 4 rugsėjo · 12:00 · VU Didysis Kiemas',
+  },
+  parameters: { controls: { include: ['title', 'eyebrow', 'meta'] } },
+  render: args => ({
+    components: { DatePlate, HairlineList, HairlineRow, SectionBand },
+    setup: () => ({ args }),
+    template: `
+      <SectionBand spacing="tight">
+        <HairlineList>
+          <HairlineRow
+            :eyebrow="args.eyebrow || undefined"
+            :title="args.title"
+            :meta="args.meta || undefined"
+            href="#"
+          >
+            <template #leading><DatePlate :date="new Date(2026, 8, 4)" /></template>
+          </HairlineRow>
+        </HairlineList>
+      </SectionBand>
+    `,
+  }),
+});
+
+export const StatPlayground = meta.type<{
+  args: { value: number; label: string };
+}>().story({
+  argTypes: {
+    value: { control: 'number' },
+    label: { control: 'text' },
+  },
+  args: { value: 16, label: 'Padalinių' },
+  parameters: { controls: { include: ['value', 'label'] } },
+  render: args => ({
+    components: { SectionBand, StatCell },
+    setup: () => ({ args }),
+    template: `
+      <SectionBand spacing="tight">
+        <div class="max-w-xs border-y border-border">
+          <StatCell :value="args.value" :label="args.label" />
+        </div>
+      </SectionBand>
+    `,
+  }),
+});
+
+export const WordmarkPlayground = meta.type<{
+  args: { variant: 'official' | 'wordmark'; primaryLine: string; secondaryLine: string };
+}>().story({
+  argTypes: {
+    variant: { control: 'inline-radio', options: ['official', 'wordmark'] },
+    primaryLine: { control: 'text' },
+    secondaryLine: { control: 'text' },
+  },
+  args: {
+    variant: 'wordmark',
+    primaryLine: 'Vilniaus universiteto',
+    secondaryLine: 'Studentų atstovybė',
+  },
+  parameters: { controls: { include: ['variant', 'primaryLine', 'secondaryLine'] } },
+  render: args => ({
+    components: { HeaderWordmark, SectionBand },
+    setup: () => ({ args }),
+    template: `
+      <SectionBand spacing="tight">
+        <HeaderWordmark
+          :variant="args.variant"
+          :primary-line="args.primaryLine"
+          :secondary-line="args.secondaryLine"
+        />
+      </SectionBand>
+    `,
+  }),
+});
+
+export const ListingControlsPlayground = meta.type<{
+  args: { placeholder: string; query: string; sort: 'relevance' | 'newest' | 'oldest' };
+}>().story({
+  argTypes: {
+    placeholder: { control: 'text' },
+    query: { control: 'text' },
+    sort: { control: 'inline-radio', options: ['relevance', 'newest', 'oldest'] },
+  },
+  args: {
+    placeholder: 'Ieškoti naujienų...',
+    query: 'Studentų atstovai',
+    sort: 'relevance',
+  },
+  parameters: { controls: { include: ['placeholder', 'query', 'sort'] } },
+  render: (args) => {
+    const [, updateArgs] = useArgs();
+    const sortOptions = [
+      { value: 'relevance' as const, label: 'Pagal aktualumą' },
+      { value: 'newest' as const, label: 'Naujausi viršuje' },
+      { value: 'oldest' as const, label: 'Seniausi viršuje' },
+    ];
+
+    return {
+      components: { PublicSearchInput, PublicSortMenu, SectionBand },
+      setup() {
+        function updateQuery(query: string): void {
+          args.query = query;
+          updateArgs({ query });
+        }
+
+        function updateSort(sort: 'relevance' | 'newest' | 'oldest'): void {
+          args.sort = sort;
+          updateArgs({ sort });
+        }
+
+        return { args, sortOptions, updateQuery, updateSort };
+      },
+      template: `
+        <SectionBand spacing="tight">
+          <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <PublicSearchInput :model-value="args.query" :placeholder="args.placeholder" @update:model-value="updateQuery" />
+            <PublicSortMenu :model-value="args.sort" :options="sortOptions" default-value="relevance" @update:model-value="updateSort" />
+          </div>
+        </SectionBand>
+      `,
+    };
+  },
 });
