@@ -2,7 +2,6 @@ import type { Decorator } from '@storybook/vue3-vite';
 import { defineComponent, onBeforeUnmount } from 'vue';
 
 import ShellTopBar from '@/Components/Layouts/Shell/ShellTopBar.vue';
-import { SHELL_CHROME_GROUND } from '@/Components/Layouts/Shell/shellChrome';
 import { createActionWindowProvider } from '@/Composables/useActionWindow';
 import { createShellFocusProvider, SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID } from '@/Composables/useShellFocus';
 import { globalProgress } from '@/Composables/useTutorialProgress';
@@ -49,12 +48,12 @@ const FormShell = defineComponent({
   setup() {
     const { isFocused } = createShellFocusProvider();
 
-    return { isFocused, ground: SHELL_CHROME_GROUND, SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID };
+    return { isFocused, SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID };
   },
   // The bars are always rendered, since a form teleports into them; a page without a form hides them.
   template: `
     <div class="flex min-h-screen flex-col">
-      <div v-show="isFocused" :class="['sticky top-0 z-40', ground]"><ShellTopBar :workspaces="[]" focused /></div>
+      <div v-show="isFocused" class="u-shell-chrome sticky top-0 z-40"><ShellTopBar :workspaces="[]" focused /></div>
       <main class="mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 sm:px-6 md:pt-6 lg:px-8"><slot /></main>
       <div v-show="isFocused" class="sticky bottom-0 z-40">
         <div :id="SHELL_BOTTOM_ACTIONS_ID" />

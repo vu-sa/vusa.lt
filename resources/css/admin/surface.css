@@ -126,6 +126,20 @@
   }
 }
 
+/* The ground under the admin's top bars: exactly the page colour, because a translucent bar over the same
+   colour rounds to a visibly different shade. Over the winter sky it is glass, denser than a panel's:
+   at 75% ink and brand keep 4.5:1 over pure black or white, and muted text is strengthened to. */
+@utility u-shell-chrome {
+  background-color: var(--background);
+
+  html:has([data-slot="winter-sky-backdrop"]):not(.a11y-contrast) & {
+    --muted-foreground: color-mix(in oklab, var(--foreground) 78%, var(--background));
+
+    background-color: color-mix(in oklab, var(--background) 75%, transparent);
+    backdrop-filter: blur(24px) saturate(1.5);
+  }
+}
+
 /* A thin scrollbar that stays in view: styling the pseudo-elements opts WebKit and Blink out of
    auto-hiding overlay bars. The standard properties would turn that off again, so only Firefox gets them. */
 @utility u-scrollbar-thin {

@@ -21,5 +21,5 @@ paths:
 ## Phone and desktop offer the same things, and controls answer alike
 - The task count shows on the phone bottom bar and Meniu only; the workspace picker and section tabs stay without it, since Pradžia lists the tasks.
 - What the account menu offers (links, language, theme, accessibility, tour) comes from `useShellAccountActions`, which the phone Meniu reads too; Meniu also links to Visi skyriai. Add an item there, not in one menu.
-- `AdminShell`'s `shell-chrome` paints the bars, which have no ground of their own: `bg-background/85` at every scroll position (`shellChrome.ts`), because lighter drops muted text under 4.5:1 over a photo and a ground that changes on scroll reads as flicker.
+- `AdminShell`'s `shell-chrome` paints the bars, which have no ground of their own: `u-shell-chrome` (`admin/surface.css`): the page's own solid colour, and glass only over the winter sky. Panel glass drops text far under 4.5:1 there, so it is denser. The ground never changes on scroll, which reads as flicker.
 - The open workspace, tab and bottom-bar item are brand-coloured, also on hover (the workspace picker in its icon only, on a neutral button), and the current link carries `aria-current`. Every control has a visible focus outline, and a menu opened by keyboard returns focus to its trigger.

@@ -29,6 +29,7 @@ export const selectTriggerVariants = cva(
         default: [
           'border-border bg-field text-foreground',
           'focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20',
+          'data-[state=open]:border-brand data-[state=open]:ring-2 data-[state=open]:ring-brand/20',
         ],
       },
       size: {

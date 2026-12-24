@@ -14,7 +14,7 @@ export const WinterBackdrop = defineComponent({
     const place = () => (props.contained ? 'absolute overflow-hidden' : 'fixed');
 
     return () => h('div', { 'aria-hidden': 'true', 'data-slot': 'story-winter' }, [
-      h('div', { class: ['pointer-events-none inset-0 -z-10', place()] }, [
+      h('div', { 'data-slot': 'winter-sky-backdrop', 'class': ['pointer-events-none inset-0 -z-10', place()] }, [
         h(ForestBackdrop, { strength: 'ambient', class: 'absolute inset-0 h-full w-full' }),
         h(SkyClouds, { strength: 'ambient', cover: 60, class: 'absolute inset-x-0 top-12 h-[55vh] w-full md:top-20' }),
       ]),

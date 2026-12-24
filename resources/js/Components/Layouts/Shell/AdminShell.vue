@@ -32,7 +32,7 @@
       <div
         ref="chromeRef"
         data-slot="shell-chrome"
-        :class="['absolute inset-x-0 top-0 z-40 [view-transition-name:admin-chrome]', SHELL_CHROME_GROUND]"
+        class="u-shell-chrome absolute inset-x-0 top-0 z-40 [view-transition-name:admin-chrome]"
       >
         <ShellTopBar
           :workspaces
@@ -120,7 +120,6 @@ import { SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID, useShellFocus } from 
 
 import ShellTopBar from './ShellTopBar.vue';
 import SectionTabs from './SectionTabs.vue';
-import { SHELL_CHROME_GROUND } from './shellChrome';
 import MobileMenuPanel from './MobileMenuPanel.vue';
 import MobileContextBar from './MobileContextBar.vue';
 import MobileBottomBar from './MobileBottomBar.vue';

@@ -10,6 +10,8 @@
           :class="[
             'flex min-h-11 w-full items-center justify-between rounded-md border border-border bg-field px-3 text-sm text-left transition-[color,background-color,border-color,box-shadow]',
             'focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none',
+            // The open calendar takes the focus, so the field keeps its ring by state.
+            'data-[state=open]:border-brand data-[state=open]:ring-2 data-[state=open]:ring-brand/20',
             disabled && 'cursor-not-allowed opacity-50',
             !modelDate && 'text-muted-foreground',
             isClearShown && 'pr-10',
