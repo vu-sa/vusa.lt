@@ -6,8 +6,7 @@
       class="[--tw-enter-translate-x:0]! [--tw-enter-translate-y:0]! [--tw-exit-translate-x:0]! [--tw-exit-translate-y:0]!"
     >
       <AlertDialogHeader>
-        <AlertDialogTitle class="flex items-center gap-2">
-          <TriangleAlert class="h-5 w-5 text-status-attention" />
+        <AlertDialogTitle destructive>
           {{ $t('access_change.title') }}
         </AlertDialogTitle>
         <AlertDialogDescription as-child>
@@ -29,10 +28,7 @@
         <AlertDialogCancel @click="$emit('cancel')">
           {{ $t('access_change.cancel') }}
         </AlertDialogCancel>
-        <AlertDialogAction
-          class="bg-destructive text-white hover:bg-destructive/90"
-          @click="$emit('confirm')"
-        >
+        <AlertDialogAction variant="destructive" @click="$emit('confirm')">
           {{ $t('access_change.proceed') }}
         </AlertDialogAction>
       </AlertDialogFooter>

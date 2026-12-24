@@ -2,7 +2,7 @@
   <AlertDialog :open @update:open="emit('update:open', $event)">
     <AlertDialogContent @open-auto-focus="focusTypedConfirmation">
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ title }}</AlertDialogTitle>
+        <AlertDialogTitle :destructive>{{ title }}</AlertDialogTitle>
         <AlertDialogDescription v-if="description">
           {{ description }}
         </AlertDialogDescription>
@@ -31,11 +31,7 @@
           type="button"
           :disabled="confirmDisabled || !typedConfirmationMatches"
           data-slot="confirm-dialog-action"
-          :class="cn(buttonVariants({ voice: 'brand' }), [
-            'u-touch',
-            // The default variant carries `dark:` twins, which beat unprefixed overrides.
-            destructive && 'bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive dark:text-white dark:hover:bg-destructive/90',
-          ])"
+          :class="cn(buttonVariants({ variant: destructive ? 'destructive' : 'brand', voice: 'brand' }), 'u-touch')"
           @click="confirm"
         >
           {{ confirmLabel }}

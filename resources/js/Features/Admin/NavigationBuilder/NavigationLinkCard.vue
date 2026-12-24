@@ -58,12 +58,12 @@
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
+              <AlertDialogTitle destructive>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
               <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
-              <AlertDialogAction :disabled="pending" @click="$emit('delete')">
+              <AlertDialogAction variant="destructive" :disabled="pending" @click="$emit('delete')">
                 {{ $t('forms.delete') }}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -135,12 +135,12 @@
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
+            <AlertDialogTitle destructive>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
             <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
-            <AlertDialogAction :disabled="pending" @click="$emit('delete')">
+            <AlertDialogAction variant="destructive" :disabled="pending" @click="$emit('delete')">
               {{ $t('forms.delete') }}
             </AlertDialogAction>
           </AlertDialogFooter>

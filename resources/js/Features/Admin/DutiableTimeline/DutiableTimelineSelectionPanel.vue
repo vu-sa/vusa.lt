@@ -137,12 +137,12 @@
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>{{ $t('dutiables.timeline.review.detach') }}</AlertDialogTitle>
+                <AlertDialogTitle destructive>{{ $t('dutiables.timeline.review.detach') }}</AlertDialogTitle>
                 <AlertDialogDescription>{{ $t('dutiables.timeline.review.detach_description') }}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>{{ $t('dutiables.timeline.actions.remove_cancel') }}</AlertDialogCancel>
-                <AlertDialogAction @click="reviewAssignment('detach')">
+                <AlertDialogAction variant="destructive" @click="reviewAssignment('detach')">
                   {{ $t('dutiables.timeline.review.confirm') }}
                 </AlertDialogAction>
               </AlertDialogFooter>
@@ -318,7 +318,7 @@
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>{{ $t('dutiables.timeline.actions.remove_title') }}</AlertDialogTitle>
+              <AlertDialogTitle destructive>{{ $t('dutiables.timeline.actions.remove_title') }}</AlertDialogTitle>
               <AlertDialogDescription>
                 {{ $t('dutiables.timeline.actions.remove_description', {
                   holder: row.holder_name ?? '—',
@@ -329,7 +329,7 @@
             <AlertDialogFooter>
               <AlertDialogCancel>{{ $t('dutiables.timeline.actions.remove_cancel') }}</AlertDialogCancel>
               <AlertDialogAction
-                :class="buttonVariants({ variant: 'destructive', voice: 'brand' })"
+                variant="destructive"
                 @click="emit('remove', row.id)"
               >
                 {{ $t('dutiables.timeline.actions.remove_confirm') }}
@@ -365,7 +365,7 @@ import {
 } from '@/Components/ui/alert-dialog';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';
-import { Button, buttonVariants } from '@/Components/ui/button';
+import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';

@@ -34,14 +34,14 @@
     <AlertDialog v-model:open="deleteDialogOpen">
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{{ $t('tasks.delete_confirm_title') }}</AlertDialogTitle>
+          <AlertDialogTitle destructive>{{ $t('tasks.delete_confirm_title') }}</AlertDialogTitle>
           <AlertDialogDescription>
             {{ $t('tasks.delete_confirm_description', { name: taskPendingDeletion?.name ?? '' }) }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
-          <AlertDialogAction :class="buttonVariants({ variant: 'destructive', voice: 'brand' })" @click="handleDelete">
+          <AlertDialogAction variant="destructive" @click="handleDelete">
             {{ $t('forms.delete') }}
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -72,7 +72,6 @@ import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilte
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import { ROW_ITEM_CLASS, ROW_LIST_BOX_CLASS } from '@/Components/Collection/rowList';
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
-import { buttonVariants } from '@/Components/ui/button';
 import {
   AlertDialog,
   AlertDialogAction,

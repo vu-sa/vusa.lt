@@ -29,12 +29,12 @@
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
+                  <AlertDialogTitle destructive>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
                   <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
-                  <AlertDialogAction @click="$emit('delete-column', column)">
+                  <AlertDialogAction variant="destructive" @click="$emit('delete-column', column)">
                     {{ $t('forms.delete') }}
                   </AlertDialogAction>
                 </AlertDialogFooter>

@@ -50,15 +50,36 @@ export const Confirmation = meta.story({
   render: () => ({
     components: { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, OverlayTrigger },
     template: `
+      <OverlayTrigger v-slot="{ open, setOpen }" label="Paskelbti naujieną"><AlertDialog :open @update:open="setOpen">
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Paskelbti naujieną?</AlertDialogTitle>
+            <AlertDialogDescription>Ją iš karto matys visi svetainės lankytojai.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Atšaukti</AlertDialogCancel>
+            <AlertDialogAction>Paskelbti</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog></OverlayTrigger>`,
+  }),
+  play: openOverlay,
+});
+
+/** What deletes, removes or takes access away: the danger colour, and an icon beside the title. */
+export const DangerousConfirmation = meta.story({
+  render: () => ({
+    components: { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, OverlayTrigger },
+    template: `
       <OverlayTrigger v-slot="{ open, setOpen }" label="Ištrinti posėdį"><AlertDialog :open @update:open="setOpen">
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Ištrinti posėdį?</AlertDialogTitle>
+            <AlertDialogTitle destructive>Ištrinti posėdį?</AlertDialogTitle>
             <AlertDialogDescription>Posėdis bus perkeltas į ištrintus, iš ten jį galėsi atkurti.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Atšaukti</AlertDialogCancel>
-            <AlertDialogAction>Ištrinti</AlertDialogAction>
+            <AlertDialogAction variant="destructive">Ištrinti</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog></OverlayTrigger>`,

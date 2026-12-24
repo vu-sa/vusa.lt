@@ -44,12 +44,12 @@
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
+              <AlertDialogTitle destructive>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
               <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
-              <AlertDialogAction :disabled="pending" @click="$emit('delete', root)">
+              <AlertDialogAction variant="destructive" :disabled="pending" @click="$emit('delete', root)">
                 {{ $t('forms.delete') }}
               </AlertDialogAction>
             </AlertDialogFooter>
