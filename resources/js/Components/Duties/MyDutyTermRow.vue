@@ -29,12 +29,9 @@
 
             <InactiveInstitutionBadge :active="term.institutionIsActive ?? undefined" />
 
-            <span
-              v-if="term.isExOfficio"
-              class="rounded-xs border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
-            >
+            <Badge v-if="term.isExOfficio" variant="outline">
               {{ $t('access.term.ex_officio') }}
-            </span>
+            </Badge>
           </div>
 
           <p v-if="hasSubline" class="mt-0.5 text-xs text-muted-foreground">
@@ -77,7 +74,7 @@
     </div>
 
     <CollapsibleContent v-if="hasRoles">
-      <div class="px-3 pt-1 pb-4 sm:px-4" data-slot="my-duty-term-responsibilities">
+      <div class="px-3 pt-3 pb-4 sm:px-4" data-slot="my-duty-term-responsibilities">
         <p class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
           {{ $t('access.term.responsibilities') }}
         </p>
@@ -108,6 +105,7 @@ import { computed, ref, watch } from 'vue';
 
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import { Badge } from '@/Components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import { changeDutyNameEndings } from '@/Utils/String';
 
