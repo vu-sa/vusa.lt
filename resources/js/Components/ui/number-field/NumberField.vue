@@ -4,7 +4,7 @@
       type="button"
       variant="outline"
       size="icon"
-      :class="['shrink-0', size === 'sm' ? 'size-8 u-touch' : 'size-9']"
+      :class="['shrink-0', size === 'sm' ? 'size-8 u-touch' : 'size-11']"
       :disabled="!canDecrement"
       @click="decrement"
     >
@@ -31,7 +31,7 @@
       type="button"
       variant="outline"
       size="icon"
-      :class="['shrink-0', size === 'sm' ? 'size-8 u-touch' : 'size-9']"
+      :class="['shrink-0', size === 'sm' ? 'size-8 u-touch' : 'size-11']"
       :disabled="!canIncrement"
       @click="increment"
     >

@@ -28,7 +28,8 @@
           v-model="quantity"
           :min="1"
           :max="maxQuantity"
-          class="w-32"
+          size="sm"
+          class="w-28 pointer-coarse:w-36"
           :aria-label="$t('reservations.cart.quantity')"
         />
         <Button
