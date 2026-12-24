@@ -202,6 +202,8 @@ return [
     ],
 
     'errors' => [
+        'archive_too_large' => 'The selected files add up to more than :size. Download them in parts.',
+        'archive_failed' => 'Could not prepare the file archive.',
         'cannot_rename_root' => 'The root files folder cannot be renamed.',
         'no_rename_permission' => 'You cannot rename files in this folder.',
         'name_taken' => 'This folder already has an item with that name.',

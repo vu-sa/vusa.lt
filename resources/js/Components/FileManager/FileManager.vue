@@ -116,8 +116,9 @@
       :count-label="$t('files.ui.checked')"
       @clear="clearChecked"
     >
-      <Button variant="outline" voice="sentence" size="sm" @click="downloadChecked">
-        <Download class="size-4" aria-hidden="true" />
+      <Button variant="outline" voice="sentence" size="sm" :disabled="downloading" @click="downloadChecked">
+        <Spinner v-if="downloading" class="size-4" />
+        <Download v-else class="size-4" aria-hidden="true" />
         <span class="max-sm:sr-only">{{ $t('files.ui.download') }}</span>
       </Button>
       <Button v-if="abilities.update" variant="outline" voice="sentence" size="sm" @click="moveTarget = [...checked]">
@@ -204,6 +205,7 @@ import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import { EMPTY_STATE_HEADING_KEY } from '@/Components/Patterns/emptyState';
 import TopProgressBar from '@/Components/Patterns/TopProgressBar.vue';
 import { Button } from '@/Components/ui/button';
+import { Spinner } from '@/Components/ui/spinner';
 import { SessionExpiredError } from '@/Composables/apiRequest';
 import { uploadFiles, type UploadedFileResult } from '@/Composables/useFileUpload';
 import { useToasts } from '@/Composables/useToasts';
@@ -472,7 +474,7 @@ function handleFileAction(key: string, file: FileEntry) {
       window.open(publicUrl(file.path), '_blank', 'noopener');
       break;
     case 'download':
-      downloadPaths([file.path]);
+      void downloadPaths([file.path]);
       break;
     case 'rename':
       renameTarget.value = { path: file.path, name: file.name, isFolder: false };
@@ -501,8 +503,19 @@ function copyLink(file: FileEntry) {
   });
 }
 
-function downloadChecked() {
-  downloadPaths([...checked.value]);
+const downloading = ref(false);
+
+async function downloadChecked() {
+  downloading.value = true;
+  try {
+    await downloadPaths([...checked.value]);
+  }
+  catch (error) {
+    if (!(error instanceof SessionExpiredError)) toasts.error(error instanceof Error ? error.message : $t('files.errors.archive_failed'));
+  }
+  finally {
+    downloading.value = false;
+  }
 }
 
 /* --- Rename, move, delete ---------------------------------------------- */

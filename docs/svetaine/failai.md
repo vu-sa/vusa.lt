@@ -114,7 +114,7 @@ Failų tvarkyklėje (`/mano/files`) patogu naršyti tiek kompiuteryje, tiek tele
 ### Failų žymėjimas ir grupiniai veiksmai {#zymejimas}
 
 - Failą pažymėti galima jo varnele, o kelis iš eilės – laikant **Shift**. **Ctrl** (**⌘**) + paspaudimas prideda failą prie pažymėtų, **Ctrl** + **A** pažymi visus rodomus.
-- Kai kas nors pažymėta, apačioje rodoma juosta: **Atsisiųsti**, **Perkelti** ir **Ištrinti**.
+- Kai kas nors pažymėta, apačioje rodoma juosta: **Atsisiųsti**, **Perkelti** ir **Ištrinti**. Keli failai atsisiunčiami vienu ZIP archyvu, kurio pavadinime yra data ir laikas (iki 200 failų ir 300 MB vienu kartu).
 
 ### Failo informacija, peržiūra ir nuoroda {#failo-informacija}
 

@@ -282,6 +282,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::post('files', [FileApiController::class, 'store'])->name('files.store');
             Route::get('files/search', [FileApiController::class, 'search'])->name('files.search');
             Route::get('files/allowed-types', [FileApiController::class, 'allowedTypes'])->name('files.allowedTypes');
+            Route::post('files/archive', [FileApiController::class, 'archive'])->middleware('throttle:20,1')->name('files.archive');
             Route::get('files/thumbnail', [FileApiController::class, 'thumbnail'])->name('files.thumbnail');
         });
 

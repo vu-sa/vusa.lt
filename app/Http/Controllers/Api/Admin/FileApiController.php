@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Actions\Files\BuildFileArchive;
 use App\Http\Controllers\Api\ApiController;
+use App\Http\Requests\Files\ArchiveFilesRequest;
 use App\Http\Requests\Files\IndexFilesRequest;
 use App\Http\Requests\Files\SearchFilesRequest;
 use App\Http\Requests\Files\ThumbnailFileRequest;
@@ -127,6 +129,41 @@ class FileApiController extends ApiController
             ->file($thumbnail, ['Content-Type' => 'image/webp'])
             ->setMaxAge(31536000)
             ->setPrivate();
+    }
+
+    /** The archive is built before it is sent, so its size stays bounded. */
+    private const int ARCHIVE_MAX_BYTES = 300 * 1024 * 1024;
+
+    public function archive(ArchiveFilesRequest $request): Response
+    {
+        $user = $this->requireAuth($request);
+        $paths = [];
+
+        foreach ($request->validated('paths') as $requestedPath) {
+            try {
+                $path = $this->fileStorage->normalizeFilePath($requestedPath);
+            } catch (\InvalidArgumentException) {
+                return $this->jsonError('Invalid path format', 400, code: 'INVALID_PATH');
+            }
+
+            if (! $user->can('viewDirectory', [File::class, dirname($path)])) {
+                return $this->jsonError(__('files.errors.no_directory_access'), 403, code: 'INSUFFICIENT_PERMISSIONS');
+            }
+
+            if (! Storage::fileExists($path)) {
+                return $this->jsonError(__('files.errors.bulk_file_not_found', ['name' => basename($path)]), 404, code: 'FILE_NOT_FOUND');
+            }
+
+            $paths[] = $path;
+        }
+
+        if (array_sum(array_map(Storage::size(...), $paths)) > self::ARCHIVE_MAX_BYTES) {
+            return $this->jsonError(__('files.errors.archive_too_large', ['size' => '300 MB']), 422, code: 'ARCHIVE_TOO_LARGE');
+        }
+
+        return response()
+            ->download(BuildFileArchive::execute($paths), 'failai-'.now()->format('Y-m-d-Hi').'.zip', ['Content-Type' => 'application/zip'])
+            ->deleteFileAfterSend();
     }
 
     // A single batch avoids competing uploads interrupting each other in Inertia's visit stream.

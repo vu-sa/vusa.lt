@@ -14,6 +14,7 @@ import {
   fileRoutes,
   filesIn,
   manyFileFolders,
+  manyFileRows,
   uploadError,
 } from '@/mocks/adminCollectionFixtures';
 import { router } from '@/mocks/inertia.storybook';
@@ -21,7 +22,7 @@ import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 
 const FilesPage = defineComponent({
-  props: { folder: { type: String, required: true }, reader: Boolean, pending: Boolean, table: Boolean, manyFolders: Boolean },
+  props: { folder: { type: String, required: true }, reader: Boolean, pending: Boolean, table: Boolean, manyFolders: Boolean, manyFiles: Boolean },
   setup(props) {
     const path = ref(props.folder);
     const originalGet = router.get;
@@ -43,7 +44,7 @@ const FilesPage = defineComponent({
 
     return () => h(FilesIndex, {
       path: path.value,
-      files: filesIn(path.value),
+      files: props.manyFiles && path.value === fileRoot ? manyFileRows : filesIn(path.value),
       directories: path.value === fileRoot ? (props.manyFolders ? manyFileFolders : fileFolders) : [],
       abilities: fileAbilities(!props.reader),
     });
@@ -57,6 +58,7 @@ const states = {
   empty: 'Tuščias aplankas',
   reader: 'Skaitytojas',
   manyFolders: 'Daug aplankų',
+  manyFiles: 'Daug failų',
 };
 type State = keyof typeof states;
 
@@ -74,6 +76,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       pending: state === 'loading',
       table: state === 'table',
       manyFolders: state === 'manyFolders',
+      manyFiles: state === 'manyFiles',
     }),
     routes: () => fileRoutes,
   }),
@@ -100,6 +103,8 @@ export const EmptyFolder = meta.story({ args: { state: 'empty' } });
 export const Reader = meta.story({ args: { state: 'reader' } });
 /** The shared root holds a folder per unit: a scrolling tree on wide screens, the first six on a phone. */
 export const ManyFolders = meta.story({ args: { state: 'manyFolders' } });
+/** Mixed types, past the first page of 50. */
+export const ManyFiles = meta.story({ args: { state: 'manyFiles' } });
 export const Phone = meta.story({ ...phoneStory });
 
 export const Selection = meta.story({

@@ -203,6 +203,8 @@ return [
     ],
 
     'errors' => [
+        'archive_too_large' => 'Pažymėti failai kartu užima daugiau nei :size. Atsisiųsk juos dalimis.',
+        'archive_failed' => 'Nepavyko paruošti failų archyvo.',
         'cannot_rename_root' => 'Šakninio failų aplanko pervadinti negalima.',
         'no_rename_permission' => 'Neturi teisių pervadinti failų šiame aplanke.',
         'name_taken' => 'Šiame aplanke jau yra toks pavadinimas.',

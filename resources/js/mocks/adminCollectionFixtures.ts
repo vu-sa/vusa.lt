@@ -688,13 +688,14 @@ export const mergeRecords = reservationRows(true).slice(0, 2).map(row => ({
   id: row.id,
   label: row.name,
   context: row.resources.map(resource => resource.name).join(' · '),
+  photos: row.resources.map((_, index) => image(4 + index)),
 }));
 
 export const mergePreviewRoutes: ApiRoutes = {
   '/mock/api.v1.admin.reservations.mergePreview': {
     data: {
       description: 'Projektorių ir garso įrangą atsiimsime kartu.',
-      participants: [{ name: participant.name, deleted: false }, { name: secondParticipant.name, deleted: false }],
+      participants: [participant, secondParticipant].map(({ id, name }) => ({ id, name, profile_photo_path: null, deleted: false })),
       records: mergeRecords.map((record, index) => ({
         id: record.id,
         name: record.label,
@@ -720,6 +721,14 @@ export const fileRows: FileEntry[] = [
   { path: `${fileRoot}/dirbtuves.jpg`, name: 'dirbtuves.jpg', type: 'file', size: 396_132, modified: indexed.updated_at, mimeType: 'image/jpeg', url: image(5) },
   { path: `${fileRoot}/skaityklos-tvarka.pdf`, name: 'skaityklos-tvarka.pdf', type: 'file', size: 88_492, modified: indexed.updated_at, mimeType: 'application/pdf', url: '/mock/files/skaityklos-tvarka.pdf' },
 ];
+
+const manyFileKinds = [['jpg', 'image/jpeg'], ['pdf', 'application/pdf'], ['docx', 'application/msword'], ['jpg', 'image/jpeg'], ['xlsx', 'application/vnd.ms-excel']] as const;
+/** More than one page of the list, in mixed types. */
+export const manyFileRows: FileEntry[] = Array.from({ length: 64 }, (_, index) => {
+  const [extension, mimeType] = manyFileKinds[index % manyFileKinds.length]!;
+  const name = `${['susitikimas', 'protokolas', 'kvietimas', 'renginys'][index % 4]}-${String(index + 1).padStart(2, '0')}.${extension}`;
+  return { path: `${fileRoot}/${name}`, name, type: 'file', size: 48_000 + index * 37_123, modified: indexed.updated_at, mimeType, url: image(index % 6) };
+});
 
 export const fileAbilities = (edit: boolean) => ({ upload: edit, createDirectory: edit, deleteDirectory: edit, update: edit, delete: edit });
 
