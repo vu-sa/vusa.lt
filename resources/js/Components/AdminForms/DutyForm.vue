@@ -23,7 +23,7 @@
     @submit="emit('submit:form', form)"
   >
     <template v-if="isEditing" #title-status>
-      <StatusBadge :status="operatingStatuses[form.is_active ? 'active' : 'inactive']" />
+      <StatusBadge :status="operatingStatuses[(duty.is_active ?? true) ? 'active' : 'inactive']" />
     </template>
 
     <template #title>

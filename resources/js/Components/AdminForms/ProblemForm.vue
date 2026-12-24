@@ -22,7 +22,7 @@
     @submit="emit('submit:form', form)"
   >
     <template v-if="isEditing" #title-status>
-      <StatusBadge :status="problemStatuses[form.status as keyof typeof problemStatuses]" />
+      <StatusBadge :status="problemStatuses[saved.status as keyof typeof problemStatuses]" />
     </template>
 
     <div class="space-y-4">
@@ -267,7 +267,8 @@ function formatDateForPicker(dateValue: string | null | undefined): string | nul
   return formatDate(dateValue) || null;
 }
 
-const source = (props.problem ?? props.form ?? {}) as Record<string, unknown>;
+const saved = computed(() => (props.problem ?? props.form ?? {}) as Record<string, unknown>);
+const source = saved.value;
 
 const initial = () => ({
   id: (source.id ?? undefined) as string | undefined,
@@ -289,7 +290,7 @@ const form = props.rememberKey ? useForm(props.rememberKey, initial()) : useForm
 const isEditing = computed(() => Boolean(form.id));
 
 const problemTitle = computed(() => form.title.lt || form.title.en || '');
-const barTitle = computed(() => (isEditing.value ? (getTranslatedValue(source.title) || $t('Problema')) : $t('Nauja problema')));
+const barTitle = computed(() => (isEditing.value ? (getTranslatedValue(saved.value.title) || $t('Problema')) : $t('Nauja problema')));
 
 const fieldIds = {
   'title.lt': 'problem-title',

@@ -19,7 +19,7 @@
     @submit="emit('submit:form', form)"
   >
     <template #title-status>
-      <StatusBadge :status="goalStatuses[form.status as GoalStatus]" />
+      <StatusBadge v-if="isEditing" :status="goalStatuses[goal?.status as GoalStatus]" />
       <Badge variant="outline" class="text-xs">
         {{ $t('goals.experimental') }}
       </Badge>
@@ -199,7 +199,7 @@ const form = useForm({
 
 const isEditing = computed(() => Boolean(form.id));
 const goalTitle = computed(() => form.title.lt || form.title.en);
-const barTitle = computed(() => (isEditing.value ? getTranslatedValue(source.title) || $t('goals.new') : $t('goals.new')));
+const barTitle = computed(() => (isEditing.value ? getTranslatedValue(props.goal?.title) || $t('goals.new') : $t('goals.new')));
 
 const fieldIds = {
   'title.lt': 'goal-title',

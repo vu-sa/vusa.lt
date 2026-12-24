@@ -504,7 +504,7 @@ const isActive = computed({
   },
 });
 
-const institutionStatus = computed(() => operatingStatuses[isActive.value ? 'active' : 'inactive']);
+const institutionStatus = computed(() => operatingStatuses[props.institution.is_active ? 'active' : 'inactive']);
 
 /**
  * Mirrors InstitutionScopeResolver: the nearest type in the parent chain that declares a

@@ -16,7 +16,7 @@
     :updated-at="isCreate ? undefined : quickLink?.updated_at"
     @submit="emit('submit:form', form)"
   >
-    <template v-if="!isCreate && form.is_important" #title-status>
+    <template v-if="!isCreate && quickLink.is_important" #title-status>
       <StatusBadge :status="importantStatus" />
     </template>
 

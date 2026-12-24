@@ -36,6 +36,9 @@ A form with two or more translatable fields switches them all with one `FormLoca
 ## Fields share one fill and one label
 Every field is labelled by `FormFieldWrapper`, never a raw `Label` (checkbox and switch rows aside). `Input`, `Textarea`, `SelectTrigger` and the pickers fill with `bg-field` by default (`--field`, translucent with a built-in blur for patterned grounds, solid in high contrast), wherever they stand; never pass a fill or height to them from a form. Boxes and quiet areas in a form use the named surfaces in `css.md`. A picker's trigger is `Button variant="field"`. Settings saved with the form are `FormCheckboxRow`; `FormToggleRow` applies at once.
 
+## The form bar states what is saved
+The bar title and `#title-status` read the saved record (props, or `editor.savedRecord`), never `form.*`; the page heading and preview follow the edit. Saves return `back()`, which refreshes props but keeps the component, so read props in a template or `computed`, not in a copy made at setup.
+
 ## Placeholders are examples; the form must make sense without them
 A placeholder disappears on typing, and some screen readers and translators skip it (WCAG 3.3.2). Every field has a connected label, and required formats, limits and consequences go in the `hint`.
 - **Text fields**: a realistic example, `pvz. Stipendijos` / `e.g. Scholarships` — never an instruction ("Įvesk pavadinimą") or the label again. No trailing ellipsis.

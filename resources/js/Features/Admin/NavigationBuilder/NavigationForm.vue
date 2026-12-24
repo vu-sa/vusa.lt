@@ -18,7 +18,7 @@
     @submit="submit"
   >
     <template v-if="!isCreate" #title-status>
-      <StatusBadge :status="form.is_active ? bannerStatuses.active : bannerStatuses.inactive" />
+      <StatusBadge :status="navigation.is_active ? bannerStatuses.active : bannerStatuses.inactive" />
     </template>
 
     <div class="flex flex-col gap-8">

@@ -21,7 +21,7 @@
     @submit="$emit('submit:form', form)"
   >
     <template v-if="!isCreate" #title-status>
-      <StatusBadge :status="form.is_visible ? bannerStatuses.active : bannerStatuses.inactive" />
+      <StatusBadge :status="studySet.is_visible ? bannerStatuses.active : bannerStatuses.inactive" />
     </template>
 
     <div class="space-y-4">

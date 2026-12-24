@@ -142,7 +142,7 @@ const barTitle = computed(() =>
   isCreate.value ? $t('Naujas baneris') : (props.banner.title?.trim() || $t('Baneris')));
 
 const currentStatusPresentation = computed<StatusPresentation>(() =>
-  form.is_active ? contentStatuses.published : contentStatuses.draft);
+  props.banner.is_active ? contentStatuses.published : contentStatuses.draft);
 
 const statusCallout = computed(() =>
   form.is_active

@@ -13,7 +13,7 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Composables/useApi', () => ({ apiRequest: vi.fn(async () => ({ ok: false, data: null })) }));
 
 const stubs = {
-  FormPage: { emits: ['submit'], template: '<form @submit.prevent="$emit(\'submit\')"><slot /><slot name="aside" /></form>' },
+  FormPage: { props: ['barTitle'], emits: ['submit'], template: '<form @submit.prevent="$emit(\'submit\')"><header>{{ barTitle }} <slot name="title-status" /></header><slot /><slot name="aside" /></form>' },
   TiptapImageButton: { emits: ['submit'], template: '<button type="button" data-testid="from-files" @click="$emit(\'submit\', \'/uploads/b.jpg\')" />' },
   ImageUpload: { props: ['url', 'focalPointValue'], template: '<div data-testid="upload">{{ url }} {{ focalPointValue }}<slot name="actions" /></div>' },
   MultiCollectionSelectDialog: { template: '<div><slot name="trigger" /></div>' },
@@ -177,5 +177,20 @@ describe('NavigationForm.vue', () => {
     expect(form.extra_attributes.type).toBe('link');
     expect(wrapper.find('#parent_id').exists()).toBe(true);
     expect(wrapper.find('[data-testid="navigation-column-2"]').exists()).toBe(false);
+  });
+
+  it('shows the saved status and name in the bar until a save changes them', async () => {
+    wrapper = createWrapper();
+    const bar = () => wrapper.get('header').text();
+    const saved = bar();
+
+    form.is_active = false;
+    form.name = 'Paramos';
+    await wrapper.vm.$nextTick();
+    expect(bar()).toBe(saved);
+
+    await wrapper.setProps({ navigation: item({ is_active: false, name: 'Paramos' }) as never });
+    expect(bar()).toContain('Paramos');
+    expect(bar()).not.toBe(saved.replace('Stipendijos', 'Paramos'));
   });
 });
