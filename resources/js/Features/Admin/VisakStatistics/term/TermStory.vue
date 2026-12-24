@@ -1,6 +1,6 @@
 <template>
   <section ref="root" class="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-10" :aria-label="$t('visak.statistics.term.tab')" :style="{ '--view': `${view}px` }" data-testid="term-story">
-    <div class="sticky top-[var(--shell-chrome-height,0px)] z-10 -mx-4 h-[calc(var(--view)*0.6)] bg-background px-2 pt-2 sm:-mx-6 lg:order-2 lg:mx-0 lg:h-(--view) lg:px-0 lg:py-6">
+    <div ref="picture" class="sticky top-[var(--shell-chrome-height,0px)] z-10 -mx-4 h-[calc(var(--view)*0.6)] bg-background px-2 pt-2 sm:-mx-6 lg:order-2 lg:mx-0 lg:h-(--view) lg:px-0 lg:py-6">
       <div class="flex h-full flex-col u-panel p-3 sm:p-5">
         <div ref="stage" class="relative min-h-0 flex-1" :data-active="scene">
           <template v-if="width > 0">
@@ -129,6 +129,7 @@ const emit = defineEmits<{ close: [] }>();
 
 const FADE = 'transition-opacity duration-500 motion-reduce:transition-none';
 const root = ref<HTMLElement>();
+const picture = ref<HTMLElement>();
 const stage = ref<HTMLElement>();
 const cards = ref<HTMLElement[]>([]);
 const active = ref(0);
@@ -177,10 +178,11 @@ const scroller = ref<HTMLElement>();
 
 function measure(): void {
   const area = scroller.value;
-  if (!area) {
+  if (!area || !picture.value) {
     return;
   }
-  chrome.value = Number.parseFloat(getComputedStyle(area).getPropertyValue('--shell-chrome-height')) * (Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) || 0;
+  // Read where the picture sticks: the shell gives its chrome height in px or rem.
+  chrome.value = Number.parseFloat(getComputedStyle(picture.value).top) || 0;
   view.value = Math.max(420, area.clientHeight - chrome.value);
   void nextTick(read);
 }

@@ -45,7 +45,7 @@ export const OneUnitOnPhone = meta.story({
 
 /** The admin shell scrolls inside itself under its chrome, which the sticky picture depends on. */
 const insideShell = () => ({
-  template: '<div data-slot="admin-scroll-area" tabindex="0" class="fixed inset-0 overflow-auto bg-background px-4 [--shell-chrome-height:4rem] sm:px-6"><div class="fixed inset-x-0 top-0 z-40 h-16 border-b border-border bg-background" /><div class="pt-16"><story /></div></div>',
+  template: '<div data-slot="admin-scroll-area" tabindex="0" class="fixed inset-0 overflow-auto bg-background px-4 [--shell-chrome-height:64px] sm:px-6"><div class="fixed inset-x-0 top-0 z-40 h-16 border-b border-border bg-background" /><div class="pt-16"><story /></div></div>',
 });
 
 const story = { pageUrl: '/mano/dashboard/atstovavimas/statistika?view=eiga' };

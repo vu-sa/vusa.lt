@@ -227,20 +227,31 @@ it('renders the ViSAK statistics charts consistently across viewports and themes
         })()
         JS);
 
-    // The new dashboard charts render across panels and support interactive tooltips without overflow.
-    $page->assertPresent('[data-slot=donut-share-chart]');
-    $page->assertPresent('[data-slot=lollipop-rate-chart]');
-    $page->assertPresent('[data-slot=vertical-column-chart]');
-    $page->assertScript(<<<'JS'
-        (async () => {
-            const dot = document.querySelector('[data-slot=lollipop-rate-chart] [data-lollipop]');
-            if (!dot) return false;
-            dot.focus({ preventScroll: true });
-            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-            const tip = document.querySelector('[data-slot=statistics-tooltip]')?.getBoundingClientRect();
-            return !!tip && tip.left >= 0 && tip.top >= 0 && tip.right <= innerWidth && tip.bottom <= innerHeight;
-        })()
-        JS);
+    // „Kadencijos eiga“: the picture stays under the chrome while its steps change, on a phone and a desktop.
+    $page->click('[data-testid=statistics-view-term]');
+    waitForInertiaRender($page, '[data-testid=term-story] nav button');
+    expectNoRawVisakKeys($page);
+    foreach ([390, 1440] as $width) {
+        $page->resize($width, 900);
+        $page->assertScript(<<<'JS'
+            (async () => {
+                const settle = () => new Promise(resolve => setTimeout(resolve, 300));
+                const area = document.querySelector('[data-slot=admin-scroll-area]');
+                const story = document.querySelector('[data-testid=term-story]');
+                const picture = story.firstElementChild;
+                const seen = new Set();
+                await settle();
+                const chrome = area.getBoundingClientRect().top + parseFloat(getComputedStyle(picture).top);
+                for (const step of story.querySelectorAll('[data-step]')) {
+                    step.scrollIntoView({ block: 'start' });
+                    await settle();
+                    if (Math.abs(picture.getBoundingClientRect().top - chrome) > 2) return false;
+                    seen.add(story.querySelector('nav [aria-current=step]').getAttribute('aria-label'));
+                }
+                return seen.size === story.querySelectorAll('[data-step]').length && area.scrollWidth <= area.clientWidth;
+            })()
+            JS);
+    }
 
     $page->assertNoJavaScriptErrors();
 });

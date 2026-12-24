@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Padaliniai
-last_reviewed: 2026-11-21
+last_reviewed: 2026-12-24
 tests:
   - tests/Feature/Api/Admin/RecordActivityStatusTest.php
   - tests/Feature/Admin/Dashboard/AtstovavimasDashboardTest.php
@@ -18,6 +18,10 @@ tests:
   - resources/js/Pages/Admin/Dashboard/Components/__tests__/GanttFilterDropdown.component.test.ts
   - resources/js/Features/Admin/VisakStatistics/__tests__/InstitutionStatusTrendChart.component.test.ts
   - resources/js/Features/Admin/VisakStatistics/__tests__/statusFlow.test.ts
+  - resources/js/Features/Admin/VisakStatistics/__tests__/statisticsViews.test.ts
+  - resources/js/Features/Admin/VisakStatistics/__tests__/termStory.test.ts
+  - resources/js/Pages/Admin/Dashboard/__tests__/ShowAtstovavimasStatistika.component.test.ts
+  - tests/Feature/Admin/Dashboard/VisakStatisticsTest.php
   - resources/js/Pages/Admin/Dashboard/Composables/__tests__/useTimelineFilters.test.ts
   - resources/js/Pages/Admin/Dashboard/Composables/__tests__/useTenantMeetings.test.ts
   - resources/js/Components/Graphs/composables/__tests__/useGanttSettings.test.ts
@@ -133,18 +137,52 @@ grafikai įkeliami priartėjus prie skyriaus. Jei skyriaus duomenų nepavyksta �
 
 </ChangelogNote>
 
-<ChangelogNote date="2026-12-07" title="Aiškesni statistikos grafikai">
+<ChangelogNote date="2026-12-24" title="Nauja statistika vienam ir keliems padaliniams">
 
-Grafiko vaizdas renkamas jungikliu jo antraštėje, pvz., **Suvestinė · Pagal tipą · Pagal padalinį**.
-Punktyrinė linija **Fiksavimo savalaikiškumo** ir **Atstovų aktyvumo** grafikuose rodo visų tau
-matomų padalinių vidurkį, net kai filtre pasirinkti tik keli, o didelis skaičius antraštėje – pasirinktų
-padalinių rodiklį.
+Kiekviena skiltis atsako į vieną klausimą, o jos antraštėje galima pasirinkti kitą vaizdą, atverti
+tuos pačius skaičius lentele arba atsisiųsti paveikslą (PNG) ar duomenis (CSV).
 
 </ChangelogNote>
 
+Rodinys priklauso nuo to, kiek padalinių pasirinkta:
+
+| Skiltis | Keli padaliniai | Vienas padalinys |
+|---|---|---|
+| Pradžia | Bendri skaičiai | Keturi rodikliai šalia visų padalinių vidurkio ir praėjusios kadencijos |
+| Aprėptis | **Institucijos pagal padalinį** | Institucijos pagal tipą |
+| Posėdžiai | Kada ir kaip posėdžiaujama, kuriuose padaliniuose balsavimai sutampa su studentų pozicija | Tas pats pagal institucijas |
+| Žmonės | Pareigybės pagal padalinį | Atstovai ir neužimtos pareigybės kiekvienoje institucijoje |
+
+Balsavimų grafike padalinį galima paspausti: filtras susiaurinamas iki jo.
+
+**Vidurkis** skaičiuojamas iš visų padalinių, todėl jį mato ir tie, kurie turi prieigą tik prie savo
+padalinio. Kitų padalinių pavadinimai ir skaičiai jiems nerodomi. Vidurkio nėra, kai duomenų turi
+mažiau nei penki padaliniai, kai vienas padalinys sudaro daugiau nei pusę duomenų arba kai pasirinkti
+keli, bet ne visi institucijų tipai. **Praėjusi kadencija** lyginama iki tos pačios dienos, o ne visa.
+
+**Neužpildyti balsavimai** įskaičiuojami į visų balsavimų skaičių. Todėl mažas procentas dažnai reiškia
+trūkstamus duomenis, o ne nesėkmingus balsavimus. Šalia parašyta, kiek balsavimų neužpildyta, ir pateikta
+nuoroda į neužpildytus posėdžius. Kai balsavimų mažiau nei dešimt, vietoj procento rodomas jų skaičius.
+
+#### Kadencijos eiga {#kadencijos-eiga}
+
+<ChangelogNote date="2026-12-24" title="Kadencijos eiga">
+
+Tie patys duomenys pasakojami po žingsnį slenkant puslapį.
+
+</ChangelogNote>
+
+Puslapio viršuje pasirink **Kadencijos eiga**. Slenkant paeiliui rodoma, kas atstovauja studentams, apie
+kurias institucijas turima žinių, kada vyko posėdžiai, kiek jų užpildyta iki galo ir kaip baigėsi
+balsavimai. Paspaudus padalinio ar institucijos pavadinimą, jis lieka paryškintas ir prie daugumos
+žingsnių parašoma, kaip sekėsi būtent jam. Galioja tie patys filtrai.
+
+Jei daug posėdžių neužpildyta, pabaigoje parašoma, kad palyginti dar anksti. Mygtukas **Rodyti
+neužpildytus** atveria jų sąrašą. Kai institucijų daug, rodomos aktyviausios, o kitų nurodomas skaičius.
+
 Balsų suvestinė ir „Excel“ eksportas neapima privačių darbotvarkės klausimų.
 Jei posėdžio darbotvarkėje yra privatus klausimas, posėdis įtraukiamas į bendrą skaičių,
-o jo užpildymo būsena grafike žymima **Būsena nerodoma**.
+o jo užpildymo būsena nerodoma.
 
 ### Būklės pokyčiai {#busenos-pokyciai}
 
@@ -224,7 +262,7 @@ Rodomi trys pasirinktų padalinių rodikliai:
 | Užpildyti darbotvarkės klausimai | Nurodytas klausimo tipas; balsavimo klausimui užpildytas pagrindinis balsavimas, o jei jo nėra – visi balsavimai. VU valdymo organuose taip pat būtinas studentų atstovo balsas ir naudos studentams įvertinimas. Nebalsuojamiems klausimams balsų nereikia. |
 | Įvykdytos užduotys | Laikotarpiu sukurtų institucijos ar posėdžio užduočių dalis, kurios dabar įvykdytos. Asmeninės ir rezervacijų užduotys neįtraukiamos. |
 
-**Dabartinė kadencija** matuojama nuo bendros organizacijos kadencijos pradžios iki šiandien. **Palyginimo kadencija** matuojama visa, nuo pradžios iki pabaigos imtinai. Lentelės antraštėse pateikiami trumpi kadencijų metai (pvz., „2026–27“), o tikslios datos ir skaičiavimo taisyklės – išskleidus **Kaip skaičiuojama**. Prie procentų pateikiami skaitiklis ir vardiklis. Bendri kelių padalinių procentai skaičiuojami iš unikalių įrašų, ne vidurkinant padalinių procentus.
+**Dabartinė kadencija** matuojama nuo bendros organizacijos kadencijos pradžios iki šiandien. **Palyginimo kadencija** matuojama visa, nuo pradžios iki pabaigos imtinai. Kiekvieno rodiklio eilutėje didelis taškas rodo dabartinę kadenciją, o mažas – palyginimo. Tikslios datos ir skaičiavimo taisyklės pateikiamos išskleidus **Kaip skaičiuojama**. Prie procentų pateikiami skaitiklis ir vardiklis. Bendri kelių padalinių procentai skaičiuojami iš unikalių įrašų, ne vidurkinant padalinių procentus.
 
 Numatytoji palyginimo kadencija – ankstesnė baigta bendra kadencija. Sistemos nustatymus tvarkantis administratorius ją gali pakeisti [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas). Institucijų kadencijų išimtys šio bendro palyginimo nekeičia. Jei kadencijos nėra arba pasirinkta kadencija pašalinta, palyginimas neparenkamas tyliai; rodoma trūkstamo laikotarpio žinutė. Kai nėra ką skaičiuoti, procento vietoje rodoma „—“.
 

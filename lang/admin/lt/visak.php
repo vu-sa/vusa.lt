@@ -443,7 +443,7 @@ return [
                 'early' => 'Palyginti dar anksti',
                 'early_text' => 'Iki galo užpildyta posėdžių: :filled iš :total. Užpildžius daugiau, šie skaičiai dar gali smarkiai pasikeisti.',
                 'text' => 'Nuo :low% (:low_unit) iki :high% (:high_unit). Ryškiu fonu pažymėti padaliniai siekia arba viršija vidurkį.',
-                'text_one' => 'Didelis taškas – šis laikotarpis, mažas – praėjusi kadencija, brūkšnys – visų padalinių vidurkis.',
+                'text_one' => 'Šio laikotarpio rodikliai šalia praėjusios kadencijos ir visų padalinių vidurkio, kai juos galima apskaičiuoti.',
             ],
         ],
         'meetings_short' => ':count pos.',

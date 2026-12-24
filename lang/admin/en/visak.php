@@ -443,7 +443,7 @@ return [
                 'early' => 'Too early to compare',
                 'early_text' => 'Meetings fully filled in: :filled of :total. These numbers can still change a lot as more are filled in.',
                 'text' => 'From :low% (:low_unit) to :high% (:high_unit). Units on a solid background are at or above the average.',
-                'text_one' => 'The large dot is this period, the small one the last term, the line the average of all units.',
+                'text_one' => 'This period’s rates beside the last term and the average of all units, where they can be calculated.',
             ],
         ],
         'meetings_short' => ':count mtg.',
