@@ -24,6 +24,7 @@ export default defineMain({
   staticDirs: [
     { from: '../public/images', to: '/images' },
     { from: '../public/logos', to: '/logos' },
+    { from: '../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files', to: '/atkinson' },
   ],
   framework: {
     name: '@storybook/vue3-vite',

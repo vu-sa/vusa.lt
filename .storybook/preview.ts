@@ -151,6 +151,12 @@ export default definePreview({
 
   tags: ['autodocs'],
 
+  // Stories measure text, so they wait for the font (`ž` pulls in the Lithuanian letters). A failed load only warns.
+  beforeAll: async () => {
+    await document.fonts.load('400 16px "Atkinson Hyperlegible Next"', 'ažĖ')
+      .catch((error: unknown) => console.warn('Atkinson did not load; stories use the fallback font.', error));
+  },
+
   // `manager.ts` offers `surface` on `Shared/` stories and `background` on `Admin/` ones.
   initialGlobals: {
     surface: 'public',
