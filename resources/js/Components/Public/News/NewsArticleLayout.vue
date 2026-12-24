@@ -33,7 +33,7 @@
           <Link
             v-if="otherLangURL"
             :href="otherLangURL"
-            class="inline-flex items-center gap-2 border border-border px-2.5 py-1 transition-colors hover:border-brand hover:text-brand"
+            class="inline-flex items-center gap-2 border border-border px-2.5 py-1 transition-colors hover:border-brand hover:text-brand sm:-my-[5px]"
           >
             <LocaleFlag :locale="otherLocale" />
             <span>{{ $t('news.read_in_other_language') }}</span>
