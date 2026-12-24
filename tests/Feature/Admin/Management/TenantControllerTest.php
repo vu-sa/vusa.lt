@@ -23,6 +23,11 @@ describe('unauthorized access', function (): void {
         asUser($this->user)->get(route('tenants.index'))->assertStatus(403);
     });
 
+    test('cannot open the create and edit pages', function (): void {
+        asUser($this->user)->get(route('tenants.create'))->assertStatus(403);
+        asUser($this->user)->get(route('tenants.edit', $this->tenant))->assertStatus(403);
+    });
+
     test('cannot store tenant', function (): void {
         asUser($this->user)->post(route('tenants.store'), [
             'fullname' => 'Test Tenant Full Name',
@@ -67,11 +72,33 @@ describe('authorized access', function (): void {
                 ->where('tenants.0.can.delete', true)
                 ->has('tenants.0.created_at')
                 ->has('tenants.0.updated_at')
-                ->has('tenants.0.shortname_vu')
-                ->has('tenants.0.primary_institution_id')
+                ->has('tenants.0.primary_institution')
                 ->has('tenants')
             );
     });
+
+    test('can open the create page', function (): void {
+        asUser($this->admin)->get(route('tenants.create'))
+            ->assertOk()->assertInertia(fn (AssertableInertia $page) => $page->component('Admin/People/CreateTenant'));
+    });
+
+    test('the edit page carries the tenant and allows deleting only a PKP', function (TenantType $type, bool $canDelete): void {
+        $institution = Institution::factory()->for($this->tenant)->create(['name' => ['lt' => 'Padalinio institucija', 'en' => 'Unit institution']]);
+        $this->tenant->update(['type' => $type, 'primary_institution_id' => $institution->id]);
+
+        asUser($this->admin)->get(route('tenants.edit', $this->tenant))
+            ->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Admin/People/EditTenant')
+            ->where('canDelete', $canDelete)
+            ->whereType('tenant.id', 'integer')
+            ->whereType('tenant.goals_enabled', 'boolean')
+            ->whereType('tenant.shortname_vu', ['string', 'null'])
+            ->where('tenant.type', $type->value)
+            ->where('tenant.primary_institution_id', $institution->id)
+            ->where('tenant.primary_institution.name', 'Padalinio institucija')
+            ->where('tenant.primary_institution.tenant.id', $this->tenant->id)
+            );
+    })->with([[TenantType::Padalinys, false], [TenantType::Pkp, true]]);
 
     test('can store tenant', function (): void {
         $tenantData = [
@@ -83,7 +110,7 @@ describe('authorized access', function (): void {
 
         $response = asUser($this->admin)->post(route('tenants.store'), $tenantData);
 
-        $response->assertRedirect();
+        $response->assertRedirect(route('tenants.edit', Tenant::query()->firstWhere('alias', 'test-tenant')));
 
         $this->assertDatabaseHas('tenants', [
             'alias' => 'test-tenant',
@@ -101,9 +128,9 @@ describe('authorized access', function (): void {
             'alias' => 'updated-tenant',
         ];
 
-        $response = asUser($this->admin)->put(route('tenants.update', $tenant), $updateData);
+        $response = asUser($this->admin)->from(route('tenants.edit', $tenant))->put(route('tenants.update', $tenant), $updateData);
 
-        $response->assertRedirect();
+        $response->assertRedirect(route('tenants.edit', $tenant));
 
         $this->assertDatabaseHas('tenants', [
             'id' => $tenant->id,

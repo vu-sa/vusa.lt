@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\LocaleEnum;
+use App\Enums\TenantType;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\EditTenantMainPageRequest;
 use App\Http\Requests\IndexTenantRequest;
@@ -12,6 +13,8 @@ use App\Http\Requests\UpdateTenantRequest;
 use App\Models\Content;
 use App\Models\Tenant;
 use App\Services\ContentService;
+use App\Services\TenantPresenter;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -28,23 +31,14 @@ class TenantController extends AdminController
     {
         // A short list sent whole: the collection searches, sorts and filters it in the browser.
         return Inertia::render('Admin/People/IndexTenant', [
-            'tenants' => Tenant::query()->orderBy('fullname')
-                ->with(['primary_institution:id,name,tenant_id,is_active', 'primary_institution.tenant:id,shortname'])
-                ->get(['id', 'fullname', 'shortname', 'alias', 'type', 'shortname_vu', 'primary_institution_id', 'goals_enabled', 'created_at', 'updated_at'])
-                ->map(fn (Tenant $tenant) => [
-                    ...$tenant->toArray(),
-                    'primary_institution' => $tenant->primary_institution ? [
-                        'id' => $tenant->primary_institution->id,
-                        'name' => $tenant->primary_institution->name,
-                        'is_active' => $tenant->primary_institution->is_active,
-                        'tenant' => $tenant->primary_institution->tenant?->only(['id', 'shortname']),
-                    ] : null,
-                    'can' => [
-                        'update' => $request->user()->can('update', $tenant),
-                        'delete' => $request->user()->can('delete', $tenant),
-                    ],
-                ]),
+            'tenants' => TenantPresenter::rows($request->user()),
         ]);
+    }
+
+    #[Authorize('create', Tenant::class)]
+    public function create(): Response
+    {
+        return Inertia::render('Admin/People/CreateTenant');
     }
 
     /**
@@ -59,7 +53,18 @@ class TenantController extends AdminController
 
         $tenant->save();
 
-        return redirect()->route('tenants.index')->with('success', $this->entityMessage('created', 'tenant'));
+        // Its institution can only be picked once the tenant exists, so the form carries on there.
+        return redirect()->route('tenants.edit', $tenant)->with('success', $this->entityMessage('created', 'tenant'));
+    }
+
+    #[Authorize('update', 'tenant')]
+    public function edit(Request $request, Tenant $tenant): Response
+    {
+        return Inertia::render('Admin/People/EditTenant', [
+            'tenant' => TenantPresenter::forEdit($tenant),
+            // Super admins skip TenantPolicy, which allows deleting only a PKP.
+            'canDelete' => $tenant->type === TenantType::Pkp && $request->user()->can('delete', $tenant),
+        ]);
     }
 
     /**
@@ -72,7 +77,7 @@ class TenantController extends AdminController
 
         $tenant->save();
 
-        return redirect()->route('tenants.index')->with('success', $this->entityMessage('updated', 'tenant'));
+        return back()->with('success', $this->entityMessage('updated', 'tenant'));
     }
 
     /**

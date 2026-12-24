@@ -85,7 +85,6 @@ const PAGE_PAYLOAD_HOLDOUTS = [
     'SupportRequestController@edit',
     'SupportRequestController@show',
     'TaskController@renderCollection',
-    'TenantController@index',
     'UserController@index',
     'UserController@show',
 ];

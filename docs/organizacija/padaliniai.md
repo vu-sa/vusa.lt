@@ -1,11 +1,11 @@
 ---
 doc_status: reviewed
 title: Padaliniai
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-24
 tests:
   - tests/Unit/Models/TenantTimestampTest.php
   - tests/Feature/Admin/Management/TenantControllerTest.php
-  - resources/js/Features/Admin/Tenants/__tests__/TenantSheetForm.component.test.ts
+  - resources/js/Components/AdminForms/__tests__/TenantForm.component.test.ts
   - resources/js/Pages/Admin/People/__tests__/IndexTenant.component.test.ts
   - tests/Browser/TenantPrimaryInstitutionTest.php
   - tests/Feature/CrossTenantDutyTest.php
@@ -57,7 +57,7 @@ Padaliniui galima priskirti **pagrindinę instituciją**:
 Padalinio koordinatorių ir kuratorių kontaktų puslapis instituciją randa pagal sutampančius padalinio ir institucijos trumpinius, o ne šį pasirinkimą.
 
 <ChangelogNote date="2026-10-27" title="Pagrindinės institucijos pasirinkimas">
-Instituciją gali rasti paieškoje redagavimo lange. Pasirinkta institucija taip pat rodoma padalinių sąraše.
+Instituciją gali rasti paieškoje redaguodamas padalinį. Pasirinkta institucija taip pat rodoma padalinių sąraše.
 </ChangelogNote>
 
 ## Veiksmai
@@ -74,7 +74,7 @@ Padalinių sąraše (`/mano/tenants`) pateikiami visi sistemos padaliniai:
 ### Kūrimas ir redagavimas {#kurimas}
 
 Naujas padalinys kuriamas paspaudus **Naujas padalinys**, o esamas redaguojamas paspaudus jo
-pavadinimą arba **⋯ → Redaguoti**:
+pavadinimą arba **Redaguoti**. Forma atsiveria atskirame puslapyje:
 
 | Laukas | Kur naudojamas |
 |---|---|
@@ -86,12 +86,16 @@ pavadinimą arba **⋯ → Redaguoti**:
 | **Pagrindinė institucija** | Viešam padalinio pasirinkimui, pradžios nuotraukai, kontaktų paieškai ir narių registracijos laiškams; žr. [paskirtį](#pagrindine-institucija). |
 | **Įjungti tikslus** | Įjungia tikslus padalinio nariams ir viešą padalinio tikslų puslapį. |
 
-Pagrindinės institucijos laukas atveria paiešką tame pačiame lange. **Pasirinkti** patvirtina pasirinkimą,
-**Išvalyti** paruošia tuščią pasirinkimą, o **Grįžti** atšaukia paieškoje padarytus pakeitimus.
+Pagrindinės institucijos laukas atveria paieškos langą. **Pasirinkti** patvirtina pasirinkimą,
+**Išvalyti** jį pašalina, o **Atšaukti** uždaro paiešką nieko nepakeitus.
 Padalinio duomenys išsaugomi tik paspaudus **Išsaugoti**.
 
-Naują padalinį pirmiausia išsaugok, tada sukurk jam instituciją ir priskirk ją kaip pagrindinę.
+Išsaugojus naują padalinį, atsiveria jo redagavimo puslapis. Tada sukurk jam instituciją ir priskirk ją kaip pagrindinę.
 Jei anksčiau priskirta institucija priklauso kitam padaliniui, prieš išsaugant ją reikia pakeisti arba išvalyti.
+
+<ChangelogNote date="2026-12-24" title="Padalinio forma visame puslapyje">
+Padalinys kuriamas ir redaguojamas atskirame puslapyje, o ne šoniniame lange.
+</ChangelogNote>
 
 ### Padalinio pagrindinio puslapio redagavimas {#pagrindinis-puslapis}
 

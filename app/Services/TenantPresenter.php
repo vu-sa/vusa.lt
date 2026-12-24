@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\TenantType;
+use App\Models\Tenant;
+use App\Models\User;
+
+class TenantPresenter
+{
+    /**
+     * @return list<array{id: int, fullname: string, shortname: string, alias: string, type: TenantType|null, created_at: string|null, updated_at: string|null, primary_institution: array{id: string, name: string, is_active: bool, tenant: array{id: int, shortname: string}|null}|null, can: array{update: bool, delete: bool}}>
+     */
+    public static function rows(User $actor): array
+    {
+        $tenants = Tenant::query()->orderBy('fullname')
+            ->with(['primary_institution:id,name,tenant_id,is_active', 'primary_institution.tenant:id,shortname'])
+            ->get(['id', 'fullname', 'shortname', 'alias', 'type', 'primary_institution_id', 'created_at', 'updated_at']);
+
+        $rows = [];
+        foreach ($tenants as $tenant) {
+            $rows[] = [
+                'id' => $tenant->id,
+                'fullname' => $tenant->fullname,
+                'shortname' => $tenant->shortname,
+                'alias' => $tenant->alias,
+                'type' => $tenant->type,
+                'created_at' => $tenant->created_at?->toJSON(),
+                'updated_at' => $tenant->updated_at?->toJSON(),
+                'primary_institution' => self::primaryInstitution($tenant),
+                'can' => ['update' => $actor->can('update', $tenant), 'delete' => $actor->can('delete', $tenant)],
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return array{id: int, fullname: string, shortname: string, alias: string, type: TenantType|null, shortname_vu: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null, primary_institution_id: string|null, primary_institution: array{id: string, name: string, is_active: bool, tenant: array{id: int, shortname: string}|null}|null}
+     */
+    public static function forEdit(Tenant $tenant): array
+    {
+        return [
+            'id' => $tenant->id,
+            'fullname' => $tenant->fullname,
+            'shortname' => $tenant->shortname,
+            'alias' => $tenant->alias,
+            'type' => $tenant->type,
+            'shortname_vu' => $tenant->shortname_vu,
+            'goals_enabled' => (bool) $tenant->goals_enabled,
+            'created_at' => $tenant->created_at?->toJSON(),
+            'updated_at' => $tenant->updated_at?->toJSON(),
+            'primary_institution_id' => $tenant->primary_institution_id,
+            'primary_institution' => self::primaryInstitution($tenant),
+        ];
+    }
+
+    /** @return array{id: string, name: string, is_active: bool, tenant: array{id: int, shortname: string}|null}|null */
+    private static function primaryInstitution(Tenant $tenant): ?array
+    {
+        $institution = $tenant->primary_institution;
+        if ($institution === null) {
+            return null;
+        }
+
+        return [
+            'id' => $institution->id,
+            'name' => $institution->name,
+            'is_active' => $institution->is_active,
+            'tenant' => $institution->tenant === null ? null : [
+                'id' => $institution->tenant->id,
+                'shortname' => $institution->tenant->shortname,
+            ],
+        ];
+    }
+}

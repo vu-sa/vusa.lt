@@ -3,7 +3,6 @@
 return [
     'tenants' => [
         'alias' => 'Alias',
-        'picker_spotlight_title' => 'Institution search',
         'primary_institution' => 'Primary institution',
         'pick_institution' => 'Select an institution',
         'picker_description' => 'Search this tenant’s institutions and select one.',

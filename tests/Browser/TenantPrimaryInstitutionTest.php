@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
-it('selects a tenant institution in the same sheet and preserves it after a browser save', function (): void {
+it('selects a tenant institution on the edit page and preserves it after a browser save', function (): void {
     usesTypesenseInBrowser();
     $tenant = Tenant::factory()->create([
         'fullname' => 'Picker test tenant', 'shortname' => 'Picker tenant', 'type' => TenantType::Padalinys,
@@ -23,17 +23,16 @@ it('selects a tenant institution in the same sheet and preserves it after a brow
 
     $page->click('#tenant-primary-institution');
     $page->assertSee('Picker test institution');
-    $searchInput = '[data-slot=sheet-form] [data-slot=collection-control-row] input[type=search]';
+    $searchInput = '[role=dialog] [data-slot=collection-control-row] input[type=search]';
     $page->fill($searchInput, 'zzzz-no-institution-matches');
     $page->assertSee('Šio padalinio institucijų nerasta.');
     $page->fill($searchInput, 'Picker test institution');
     $page->assertSee('Picker test institution');
     $page->click('button[aria-label="Picker test institution"]');
-    $page->click('[data-testid=tenant-picker-confirm]');
+    $page->click('[role=dialog] button:has-text("Pasirinkti")');
     $page->assertSeeIn('#tenant-primary-institution', 'Picker test institution');
-    $page->click('[data-slot=sheet-form] button[type=submit]');
-    $page->assertNotPresent('[data-slot=sheet-form]');
-    $page->assertSee('Picker test institution');
+    $page->click('[data-testid=form-page-mobile-save] button[type=submit]');
+    $page->assertSee('Visi pakeitimai išsaugoti');
     expect($tenant->fresh()->primary_institution_id)->toBe($institution->id);
     $page->assertNoJavaScriptErrors();
 });

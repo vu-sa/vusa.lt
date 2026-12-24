@@ -3,7 +3,6 @@
 return [
     'tenants' => [
         'alias' => 'Techninė žymė',
-        'picker_spotlight_title' => 'Institucijos paieška',
         'primary_institution' => 'Pagrindinė institucija',
         'pick_institution' => 'Pasirinkti instituciją',
         'picker_description' => 'Ieškok šio padalinio institucijų ir pasirink vieną.',
