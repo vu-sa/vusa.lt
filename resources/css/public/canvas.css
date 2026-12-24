@@ -79,6 +79,12 @@
   --rc-measure: inherit;
   /* The section around it already has the side padding. */
   --rc-gutter: 0rem;
+  --rc-inset: 0rem;
+}
+
+/* A plain block has no border or ground to pad from, so its edge is the text's edge. */
+.rc-canvas>:not(.rc-full, .rc-band, :has(>.rc-band)) {
+  --rc-inset: 0rem;
 }
 
 /* Left-aligned measure — ContentPage beside a ToC, and its `wide` layout. Every width starts at
