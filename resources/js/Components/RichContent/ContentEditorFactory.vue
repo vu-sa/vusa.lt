@@ -42,20 +42,14 @@
  * component based on the content type. This centralizes editor logic and
  * improves code organization by dynamically importing only the needed editor.
  */
-import { computed, provide, toRef } from 'vue';
+import { computed, provide, toRef, watch } from 'vue';
 
 import { Skeleton } from '@/Components/ui/skeleton';
 
-import { getContentType } from './Types';
+import { getContentType, type ContentPart } from './Types';
 import type { VerticalSpacing } from './sectionClasses';
 import { SECTION_PRESENTATION_DISABLED } from './Editor/sectionPresentation';
 import RCPresentationPicker from './Editor/RCPresentationPicker.vue';
-
-interface ContentData {
-  type: string;
-  json_content: any;
-  options?: Record<string, any>;
-}
 
 // Prevent Vue warning about attribute inheritance
 defineOptions({
@@ -72,7 +66,7 @@ const props = defineProps<{
  * This ensures changes from child editors (HeroForm, CardEditor, etc.)
  * properly propagate up to the parent RichContentEditor
  */
-const content = defineModel<ContentData>('content', { required: true });
+const content = defineModel<ContentPart>('content', { required: true });
 
 provide(SECTION_PRESENTATION_DISABLED, toRef(props, 'presentationDisabled'));
 
@@ -92,23 +86,20 @@ const jsonContent = computed({
   },
 });
 
+// Content saved without options gets its type's defaults, so child editors can bind to them.
+watch(content, (block) => {
+  if (block && !block.options) {
+    block.options = getContentType(block.type).defaultOptions?.() ?? {};
+  }
+}, { immediate: true, flush: 'sync' });
+
 /**
  * Writable computed for options - enables proper two-way binding
  * When child editors emit options updates, this triggers the content model update.
  * We mutate in place to avoid creating new object references.
- *
- * If options is null/undefined, initialize it with the content type's default options
- * or an empty object to ensure child components can bind to it.
  */
 const contentOptions = computed({
-  get: () => {
-    if (content.value && !content.value.options) {
-      // Initialize options if null - needed for existing content that was saved without options
-      const contentType = getContentType(content.value.type);
-      content.value.options = contentType.defaultOptions ? contentType.defaultOptions() : {};
-    }
-    return content.value?.options;
-  },
+  get: () => content.value?.options,
   set: (value) => {
     if (content.value) {
       // Mutate in place to preserve object identity and avoid re-renders

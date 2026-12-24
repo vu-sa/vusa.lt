@@ -16,7 +16,6 @@ tests:
   - tests/Feature/Tasks/Subscribers/ReservationTaskSubscriberTest.php
   - resources/js/Components/Reservations/__tests__/ReservationCart.component.test.ts
   - resources/js/Components/Reservations/__tests__/ReservationDecisionDialog.component.test.ts
-  - resources/js/Components/Reservations/__tests__/ReservationLifecycleTrack.component.test.ts
   - resources/js/Components/Reservations/__tests__/ReservationResourceList.component.test.ts
   - resources/js/Components/Reservations/__tests__/ReservationStateSummary.component.test.ts
   - resources/js/Pages/Admin/Dashboard/__tests__/ShowReservations.component.test.ts
