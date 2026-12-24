@@ -6,10 +6,11 @@
           :href="route('meetings.show', { meeting: meeting.id })"
           target="_blank"
           rel="noopener noreferrer"
-          class="group inline-flex items-center gap-1 font-semibold text-foreground hover:text-brand hover:underline"
+          class="group font-semibold text-foreground hover:text-brand hover:underline"
         >
-          <span>{{ meeting.institution_name ?? $t('Posėdis') }}</span>
-          <ArrowUpRight class="size-3.5 text-muted-foreground group-hover:text-brand" aria-hidden="true" />
+          {{ titleWords.slice(0, -1).join(' ') }}
+          <!-- Keeps the arrow from wrapping onto a line of its own. -->
+          <span class="whitespace-nowrap">{{ titleWords.at(-1) }}<ArrowUpRight class="ml-1 inline size-3.5 text-muted-foreground group-hover:text-brand" aria-hidden="true" /></span>
         </a>
         <span v-if="meeting.trashed" class="border border-destructive/30 bg-destructive/10 px-1.5 py-0.5 text-xs font-semibold text-destructive">
           {{ $t('meetings.announce.form_alert_trashed') }}
@@ -17,38 +18,49 @@
       </div>
 
       <p class="text-muted-foreground">
+        <template v-if="meeting.is_joint">
+          {{ meeting.institution_name }} ·
+        </template>
         {{ meeting.agenda_items_count }} {{ $t('darbotvarkės klausimai') }}
       </p>
 
-      <p class="border-t border-border pt-2 leading-relaxed text-muted-foreground">
+      <FormCallout>
         {{ isDraft ? $t('meetings.announce.form_alert_draft') : $t('meetings.announce.form_alert_published') }}
-      </p>
-
-      <p class="text-muted-foreground">
-        {{ $t('meetings.announce.timing_locked') }}
-      </p>
+      </FormCallout>
     </div>
   </FormPanel>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowUpRight, CalendarClock } from '@lucide/vue';
 
-import { FormPanel } from '@/Components/Patterns';
+import { meetingRecordTitle } from '@/Components/Meetings/meetingRecordTitle';
+import { FormCallout, FormPanel } from '@/Components/Patterns';
 
 export interface CalendarRelatedMeeting {
   id: string;
   start_time: string;
-  title: string;
+  type: string | null;
+  /** "posėdis", "jungtinis posėdis" … */
+  title_noun: string;
+  is_joint: boolean;
   trashed: boolean;
   agenda_items_count: number;
+  /** Every institution of a joint meeting, comma-separated. */
   institution_name: string | null;
 }
 
 /** The meeting this event publicly announces; its date follows the meeting. */
-defineProps<{
+const { meeting } = defineProps<{
   meeting: CalendarRelatedMeeting;
   isDraft: boolean;
 }>();
+
+const titleWords = computed(() => meetingRecordTitle({
+  ...meeting,
+  noun: meeting.title_noun,
+  institution: meeting.is_joint ? null : meeting.institution_name,
+}).split(' '));
 </script>

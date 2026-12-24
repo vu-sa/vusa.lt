@@ -490,6 +490,22 @@ describe('validation', function (): void {
         expect($event->fresh()->getTranslation('permalink', 'en'))->toBe('freshers-camp-2');
     });
 
+    test('accepts only a Facebook address as the Facebook link', function (): void {
+        $payload = [
+            'title' => ['lt' => 'Test renginys', 'en' => ''],
+            'date' => '2026-06-01',
+            'tenant_id' => $this->tenant->id,
+        ];
+
+        asUser($this->calendarManager)
+            ->post(route('calendar.store'), [...$payload, 'facebook_url' => 'https://www.instagram.com/vusa.lt'])
+            ->assertSessionHasErrors('facebook_url');
+
+        asUser($this->calendarManager)
+            ->post(route('calendar.store'), [...$payload, 'facebook_url' => 'https://www.facebook.com/events/123'])
+            ->assertSessionHasNoErrors();
+    });
+
     test('automatically disambiguates a permalink already used in the same year', function (): void {
         Calendar::factory()->create([
             'permalink' => ['lt' => 'metinis-renginys', 'en' => ''],

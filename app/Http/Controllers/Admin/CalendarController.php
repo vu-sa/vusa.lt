@@ -22,6 +22,7 @@ use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\TanstackTableService;
 use App\Support\LocalizedRouteSlugs;
+use App\Support\MeetingTitle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -191,10 +192,12 @@ class CalendarController extends AdminController
         return [
             'id' => $meeting->id,
             'start_time' => $meeting->start_time,
-            'title' => $meeting->title,
+            'type' => $meeting->type,
+            'title_noun' => MeetingTitle::noun($meeting->type, app()->getLocale(), $meeting->meetingKind(), joint: $meeting->is_joint),
+            'is_joint' => $meeting->is_joint,
             'trashed' => $meeting->trashed(),
             'agenda_items_count' => $meeting->agendaItems()->count(),
-            'institution_name' => $meeting->institutions->first()?->name,
+            'institution_name' => $meeting->institutions->pluck('name')->filter()->implode(', ') ?: null,
         ];
     }
 

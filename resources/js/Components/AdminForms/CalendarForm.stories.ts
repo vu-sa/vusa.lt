@@ -126,7 +126,7 @@ export const MeetingAnnouncement = Edit.extend({
       is_draft: true,
       hero_style: 'minimal',
     } as unknown as CalendarEventForm,
-    meeting: { id: 'meeting-1', start_time: '2026-10-14T16:00:00Z', title: 'VU SA parlamento posėdis', trashed: false, agenda_items_count: 5, institution_name: 'VU SA parlamentas' },
+    meeting: { id: 'meeting-1', start_time: '2026-10-14T16:00:00Z', type: 'in-person', title_noun: 'posėdis', is_joint: false, trashed: false, agenda_items_count: 5, institution_name: 'VU SA parlamentas' },
   },
 });
 

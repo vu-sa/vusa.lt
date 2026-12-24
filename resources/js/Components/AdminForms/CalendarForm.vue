@@ -201,9 +201,10 @@
       :hint="$t('Nuoroda į pagrindinį renginio puslapį arba registracijos formą')"
       :error="form.errors[`cto_url.${activeLocale}`]"
     >
-      <Input
+      <InputWithIcon
         id="cto_url"
         v-model="form.cto_url[activeLocale]"
+        :icon="ExternalLink"
         type="url"
         placeholder="https://..."
         :disabled="readOnly"
@@ -246,17 +247,16 @@
       :valid="form.valid('facebook_url')"
       :invalid="form.invalid('facebook_url')"
     >
-      <div class="flex items-center gap-2">
-        <ISimpleIconsFacebook class="h-4 w-4 shrink-0 text-[#1877F2]" />
-        <Input
-          id="facebook_url"
-          v-model="form.facebook_url"
-          type="url"
-          :disabled="readOnly"
-          placeholder="https://www.facebook.com/events/..."
-          @change="form.validate('facebook_url')"
-        />
-      </div>
+      <InputWithIcon
+        id="facebook_url"
+        v-model="form.facebook_url"
+        :icon="ISimpleIconsFacebook"
+        icon-class="text-[#1877F2]"
+        type="url"
+        :disabled="readOnly"
+        placeholder="https://www.facebook.com/events/..."
+        @change="form.validate('facebook_url')"
+      />
     </FormFieldWrapper>
 
     <FormFillActions :actions="fillActions" />
@@ -403,6 +403,7 @@ import { addHours } from 'date-fns';
 import {
   ArrowUpRight,
   CalendarClock,
+  ExternalLink,
   Globe,
   Images,
   LayoutTemplate,
@@ -430,7 +431,7 @@ import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
 import { generateSlug } from '@/Utils/String';
 import { Button } from '@/Components/ui/button';
 import { DateTimePicker } from '@/Components/ui/date-picker';
-import { Input } from '@/Components/ui/input';
+import { Input, InputWithIcon } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Checkbox } from '@/Components/ui/checkbox';

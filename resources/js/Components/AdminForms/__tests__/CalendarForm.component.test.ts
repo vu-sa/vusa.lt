@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
 
+import type { CalendarRelatedMeeting } from '@/Components/AdminForms/Calendar/CalendarRelatedMeetingPanel.vue';
 import CalendarForm from '@/Components/AdminForms/CalendarForm.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -111,19 +112,10 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
     wrapper?.unmount();
   });
 
-  interface MeetingProp {
-    id: string;
-    start_time: string;
-    title: string;
-    trashed: boolean;
-    agenda_items_count: number;
-    institution_name: string | null;
-  }
-
   function createEditWrapper(
     calendar: Partial<CalendarEventForm> & { id: number },
     readOnly = false,
-    meeting: MeetingProp | null = null,
+    meeting: CalendarRelatedMeeting | null = null,
   ) {
     return mount(CalendarForm, {
       shallow: true,
@@ -300,7 +292,9 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
       title: { lt: 'Renginys', en: 'Event' },
     }, false, {
       id: 'meeting-123',
-      title: 'Valdybos posėdis',
+      type: 'in-person',
+      title_noun: 'posėdis',
+      is_joint: false,
       institution_name: 'VU SA Valdyba',
       start_time: '2026-05-01 10:00:00',
       trashed: false,
@@ -319,7 +313,9 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
       title: { lt: 'Renginys', en: 'Event' },
     }, false, {
       id: 'meeting-123',
-      title: 'Valdybos posėdis',
+      type: 'in-person',
+      title_noun: 'posėdis',
+      is_joint: false,
       institution_name: 'VU SA Valdyba',
       start_time: '2026-05-01 10:00:00',
       trashed: false,

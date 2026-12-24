@@ -52,6 +52,7 @@ return [
     'ends_with' => ':attribute turi baigtis viena iš šių reikšmių: :values.',
     'enum' => 'Pasirinkta :attribute reikšmė yra netinkama.',
     'exists' => 'Pasirinkta :attribute reikšmė yra netinkama.',
+    'facebook_url' => 'Įklijuok visą „Facebook“ nuorodą, pvz., https://www.facebook.com/events/123.',
     'file' => ':attribute turi būti failas.',
     'filled' => ':attribute laukelis yra privalomas.',
     'gt' => [

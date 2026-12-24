@@ -7,6 +7,7 @@ use App\Enums\CalendarHeroStyleEnum;
 use App\Http\Requests\Concerns\HasImageValidation;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\Calendar;
+use App\Rules\FacebookUrl;
 use App\Rules\SafeUrl;
 use App\Rules\SoftDeleteRules;
 use Closure;
@@ -54,7 +55,7 @@ class CalendarRequest extends FormRequest
             'organizer.en' => 'nullable|string',
             'cto_url.lt' => ['nullable', 'string', new SafeUrl],
             'cto_url.en' => ['nullable', 'string', new SafeUrl],
-            'facebook_url' => ['nullable', 'string', new SafeUrl],
+            'facebook_url' => ['nullable', 'string', new SafeUrl, new FacebookUrl],
             'is_draft' => 'boolean',
             'is_all_day' => 'boolean',
             'is_international' => 'boolean',
