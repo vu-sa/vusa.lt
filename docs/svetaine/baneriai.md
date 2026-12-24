@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Baneriai
-last_reviewed: 2026-11-01
+last_reviewed: 2026-12-24
 tests:
   - resources/js/Pages/Admin/__tests__/ContentCollectionPublishing.component.test.ts
   - resources/js/Components/Collection/__tests__/CollectionStatusIcon.component.test.ts
@@ -14,7 +14,7 @@ tests:
 
 # Baneriai
 
-Baneriai – grafiniai skydeliai su nuorodomis, viešos svetainės apačioje rodomi karuselėje. Jie skirti partneriams, rėmėjams, VU SA programoms, klubams ir projektams (PKP) bei specialioms akcijoms viešinti.
+Baneriai – grafiniai skydeliai su nuorodomis, rodomi viešos svetainės apačioje. Jie skirti partneriams, rėmėjams, VU SA programoms, klubams ir projektams (PKP) bei specialioms akcijoms viešinti.
 
 Skiltis pasiekiama adresu `/mano/banners`.
 
@@ -34,10 +34,10 @@ Sukūrus banerį, atveriama jo redagavimo forma.
 
 ### Rodymas svetainėje ir prioritetas
 
-Viešos svetainės puslapiuose baneriai pateikiami apačioje, virš poraštės. Karuselė slenka automatiškai; ją galima paslinkti ir rankiniu būdu:
+Viešos svetainės puslapiuose baneriai pateikiami apačioje, virš poraštės. Visi aktyvūs baneriai matomi iš karto, išdėstyti tinkleliu:
 
 - **Padalinio baneriai rodomi pirmiausia.** Jei tavo padalinys (pvz., VU SA MIF) turi aktyvių banerių, lankytojui MIF polapyje pirmiausia bus rodomi šie baneriai.
-- **Bendri VU SA baneriai rodomi visada.** Po padalinio banerių karuselėje rodomi bendri centrinio biuro paskelbti baneriai. Jei padalinys savų banerių neturi, rodomi tik bendri baneriai.
+- **Bendri VU SA baneriai rodomi visada.** Po padalinio banerių rodomi bendri centrinio biuro paskelbti baneriai. Jei padalinys savų banerių neturi, rodomi tik bendri baneriai.
 - Paspaudus banerio, lankytojas naujame naršyklės skirtuke nukreipiamas į nurodytą partnerio ar projekto svetainę.
 
 ### Būsenos
@@ -46,7 +46,7 @@ Kiekvienas baneris turi vieną iš dviejų būsenų:
 
 | Būsena | Reikšmė | Matomumas |
 |---|---|---|
-| **Aktyvus** | Baneris įtrauktas į viešą karuselę. | Matomas viešoje svetainėje. |
+| **Aktyvus** | Baneris rodomas svetainės apačioje. | Matomas viešoje svetainėje. |
 | **Neaktyvus** | Baneris išsaugotas sistemoje, bet nerodomas lankytojams. | Matomas tik administravimo sąraše. |
 
 ## Veiksmai
@@ -57,13 +57,13 @@ Banerių sąraše (`/mano/banners`) pateikiami visi pasiekiami baneriai, pirmiau
 galima keisti tiesiai lentelėje arba banerio formoje, o sąrašą filtruoti pagal būseną ar ieškoti
 pagal pavadinimą. Eilutėje pateikta nuoroda leidžia patikrinti, ar adresas veikia.
 
-### Naujo banerio kūrimas
+### Naujo banerio kūrimas {#naujo-banerio-kurimas}
 
 Puslapio viršuje spausk **Naujas baneris** (arba eik adresu `/mano/banners/create`):
 
 1. **Pavadinimas** – įrašyk partnerio arba akcijos pavadinimą (privalomas laukas). Jis padeda atpažinti banerį sąraše ir naudojamas kaip alternatyvusis paveikslėlio tekstas.
 2. **Nuoroda** – įklijuok visą adresą (su `https://`), į kurį lankytojas pateks paspaudęs banerį. Šalia esantis mygtukas leidžia atidaryti ir patikrinti įvestą adresą naujame lange.
-3. **Paveikslėlis** – įkelk skydelio failą. Įkėlimo lange veikia vaizdo apkarpymo įrankis, leidžiantis suderinti tinkamas proporcijas.
+3. **Paveikslėlis** – įkelk skydelio failą. Formoje logotipas rodomas tokio dydžio, kokį matys lankytojai. Jei aplink logotipą yra daug tuščios vietos, apkirpk ją, kad jis nebūtų rodomas per mažas.
 4. **Būsena** – dešiniajame skydelyje nustatyk, ar baneris iškart taps aktyvus, ar bus neaktyvus.
 5. Spausk **Išsaugoti**.
 

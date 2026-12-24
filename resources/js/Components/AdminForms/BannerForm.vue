@@ -73,7 +73,7 @@
           v-model:image="form.image_media"
           mode="media"
           cropper
-          full-width
+          preview-aspect="logo"
         />
       </FormFieldWrapper>
     </div>

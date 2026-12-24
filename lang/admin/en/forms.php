@@ -110,7 +110,7 @@ return [
         'is_active' => 'Is active?',
         'image' => 'Image',
         'banner_logo' => 'Logo',
-        'banner_logo_help' => 'Without a logo, the public page shows the banner\'s title as a text mark instead.',
+        'banner_logo_help' => 'The logo is shown here at the size visitors see. Without one, the website shows the banner\'s title.',
         'banner_link_url' => 'Link the banner points to',
         'technical_slug' => 'Technical tag',
         'alias' => 'Alias',

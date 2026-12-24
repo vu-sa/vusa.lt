@@ -110,7 +110,7 @@ return [
         'is_active' => 'Ar aktyvus?',
         'image' => 'Paveikslėlis',
         'banner_logo' => 'Logotipas',
-        'banner_logo_help' => 'Jei logotipas neįkeltas, viešame puslapyje bus rodomas baneriui suteiktas pavadinimas.',
+        'banner_logo_help' => 'Čia logotipas rodomas tokio dydžio, kokį matys lankytojai. Jo neįkėlus, svetainėje rodomas banerio pavadinimas.',
         'banner_link_url' => 'Nuoroda, į kurią nukreipia baneris',
         'technical_slug' => 'Techninė žymė',
         'alias' => 'Alias',

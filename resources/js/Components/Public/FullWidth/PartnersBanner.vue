@@ -9,7 +9,7 @@
         :href="safeHref(banner.link_url || null)"
         :aria-label="`${$t('accessibility.visit')} ${banner.title}`"
         :class="[
-          'flex items-center justify-center px-4 py-8 text-center',
+          'flex items-center justify-center px-4 py-6 text-center',
           banner.link_url && 'group transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
         ]"
       >
@@ -21,7 +21,8 @@
           :alt="banner.title"
           loading="lazy"
           :class="[
-            'max-h-10 w-auto object-contain transition-[filter] duration-300',
+            PARTNER_LOGO_CLASS,
+            'transition-[filter] duration-300',
             'grayscale group-hover:grayscale-0',
             // Dark logos need inverting to read against the near-black canvas — but only at
             // rest. Reversing the invert on hover would recolour the mark in dark mode too,
@@ -48,6 +49,7 @@ import MediaImage from '@/Components/Brand/MediaImage.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
 import { EyebrowLabel, SectionBand } from '@/Components/Public/Base';
 import { RuledGrid } from '@/Components/Brand';
+import { PARTNER_LOGO_CLASS } from '@/Constants/partnerLogo';
 import { safeHref } from '@/Utils/safeHref';
 
 defineProps<{

@@ -20,18 +20,18 @@
           v-if="hasContent"
           :class="[
             'group @container/preview relative w-full overflow-hidden rounded-md border border-border bg-(--inset)',
-            previewAspect === '4/3'
-              ? (fullWidth ? 'aspect-[4/3] w-full' : 'aspect-[4/3] max-w-sm')
-              : (fullWidth ? 'aspect-video w-full' : 'aspect-video max-w-xs'),
+            previewFrameClass,
           ]"
         >
-          <img
-            v-if="previewUrl"
-            :src="previewUrl"
-            alt="Preview"
-            class="h-full w-full object-cover"
-            :style="focalPoint ? { objectPosition: previewObjectPosition } : undefined"
-          >
+          <div :class="isLogo ? 'flex h-28 items-center justify-center px-4' : 'contents'">
+            <img
+              v-if="previewUrl"
+              :src="previewUrl"
+              alt="Preview"
+              :class="isLogo ? [PARTNER_LOGO_CLASS, 'dark:grayscale dark:invert'] : 'h-full w-full object-cover'"
+              :style="focalPoint ? { objectPosition: previewObjectPosition } : undefined"
+            >
+          </div>
 
           <div
             v-if="isBusy"
@@ -51,15 +51,16 @@
           <!-- New file indicator -->
           <div
             v-if="isNewFile && !isBusy && localFiles[0]?.status === 'success'"
-            class="absolute bottom-2 left-2 flex items-center gap-1 border border-border bg-background px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-foreground shadow-xs"
+            class="absolute left-2 flex items-center gap-1 border border-border bg-background px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-foreground shadow-xs"
+            :class="isLogo ? 'top-2' : 'bottom-2'"
           >
             <UploadIcon class="size-3" />
             {{ $t("Naujas") }}
           </div>
 
-          <!-- Actions overlay -->
+          <!-- Actions: over a photo, but under a logo, which is too small to share its box -->
           <div
-            :class="[
+            :class="isLogo ? 'flex items-center justify-center gap-2 border-t border-border p-2' : [
               'absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-ink/70 p-2',
               'opacity-100 transition-opacity sm:inset-0 sm:bg-ink/40 sm:opacity-0',
               'sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 pointer-coarse:opacity-100',
@@ -109,7 +110,8 @@
           <!-- Success indicator -->
           <div
             v-if="isNewFile && !isBusy && localFiles[0]?.status === 'success'"
-            class="absolute bottom-2 right-2 flex size-6 items-center justify-center border border-border bg-background text-status-success shadow-xs"
+            class="absolute right-2 flex size-6 items-center justify-center border border-border bg-background text-status-success shadow-xs"
+            :class="isLogo ? 'top-2' : 'bottom-2'"
             data-slot="image-upload-success"
           >
             <Check class="size-3.5" />
@@ -297,6 +299,7 @@ import Upload from '@/Components/ui/upload/Upload.vue';
 import UploadDropzone from '@/Components/ui/upload/UploadDropzone.vue';
 import type { UploadFile } from '@/Components/ui/upload/variants';
 import { useImageCompression, type CompressionOptions, type CompressionResult } from '@/Composables/useImageCompression';
+import { PARTNER_LOGO_CLASS } from '@/Constants/partnerLogo';
 import { cn } from '@/Utils/Shadcn/utils';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent } from '@/Components/ui/dialog';
@@ -326,8 +329,8 @@ export interface ImageUploadProps {
   focalPoint?: boolean;
   /** Current focal point value (e.g. "50% 30%") */
   focalPointValue?: string | null;
-  /** Preview aspect ratio: 'video' (16:9) or '4/3' */
-  previewAspect?: 'video' | '4/3';
+  /** Preview aspect ratio: 'video' (16:9), '4/3', or 'logo' (uncropped, the size of a public partner cell) */
+  previewAspect?: 'video' | '4/3' | 'logo';
   /** Expand preview and dropzone to full width of container */
   fullWidth?: boolean;
 }
@@ -394,6 +397,18 @@ const { compressImage } = useImageCompression();
 
 // Computed
 const isSingle = computed(() => props.max === 1);
+const isLogo = computed(() => props.previewAspect === 'logo');
+const previewFrameClass = computed(() => {
+  if (isLogo.value) {
+    return 'max-w-60';
+  }
+
+  if (props.previewAspect === '4/3') {
+    return props.fullWidth ? 'aspect-[4/3] w-full' : 'aspect-[4/3] max-w-sm';
+  }
+
+  return props.fullWidth ? 'aspect-video w-full' : 'aspect-video max-w-xs';
+});
 const isMedia = computed(() => props.mode === 'media');
 const currentFocalPoint = computed(() => (isMedia.value ? image.value?.focal_point : props.focalPointValue) ?? null);
 
