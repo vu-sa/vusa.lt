@@ -73,7 +73,7 @@
       <Deferred data="grants">
         <template #fallback>
           <div class="space-y-3" data-testid="grants-skeleton">
-            <div v-for="n in 4" :key="n" class="h-12 animate-pulse bg-secondary/60" />
+            <Skeleton v-for="n in 4" :key="n" class="h-12" />
           </div>
         </template>
         <ResponsibilityGrants
@@ -94,7 +94,7 @@
       <Deferred data="people">
         <template #fallback>
           <div class="space-y-3" data-testid="people-skeleton">
-            <div v-for="n in 5" :key="n" class="h-12 animate-pulse bg-secondary/60" />
+            <Skeleton v-for="n in 5" :key="n" class="h-12" />
           </div>
         </template>
         <ResponsibilityPeople :people="people ?? []" />
@@ -139,6 +139,7 @@ import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection 
 import { ConfirmDialog, OverviewSection, RecordAlert } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { TypeTreeChecklist } from '@/Components/AdminForms/TypeTree';
+import { Skeleton } from '@/Components/ui/skeleton';
 import type { StatusPresentation } from '@/Constants/statusIcons';
 import PermissionMatrix from '@/Features/Admin/PermissionMatrix/PermissionMatrix.vue';
 import type { PermissionCatalog } from '@/Features/Admin/PermissionMatrix/types';

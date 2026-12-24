@@ -46,9 +46,9 @@
     <!-- Body -->
     <div class="px-2 pb-3">
       <div v-if="notes.isHydrating.value" class="space-y-2 px-2 py-3">
-        <div class="h-3 w-3/4 animate-pulse bg-muted" />
-        <div class="h-3 w-full animate-pulse bg-muted" />
-        <div class="h-3 w-2/3 animate-pulse bg-muted" />
+        <Skeleton class="h-3 w-3/4" />
+        <Skeleton class="h-3 w-full" />
+        <Skeleton class="h-3 w-2/3" />
       </div>
 
       <div v-else-if="notes.loadFailed.value" role="alert" class="flex flex-wrap items-center justify-between gap-2 px-2 py-3">
@@ -172,6 +172,7 @@ import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { Skeleton } from '@/Components/ui/skeleton';
 import { useAgendaItemNotes } from '@/Composables/useAgendaItemNotes';
 
 const AgendaItemNotesEditor = defineAsyncComponent(() => import('@/Components/AgendaItems/AgendaItemNotesEditor.vue'));

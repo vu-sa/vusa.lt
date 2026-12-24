@@ -162,8 +162,8 @@
         <Deferred data="otherDuties">
           <template #fallback>
             <div class="space-y-2" data-testid="other-duties-skeleton">
-              <div class="h-5 w-56 animate-pulse bg-secondary" />
-              <div v-for="n in 2" :key="n" class="h-12 animate-pulse bg-secondary/60" />
+              <Skeleton class="h-5 w-56" />
+              <Skeleton v-for="n in 2" :key="n" class="h-12" />
             </div>
           </template>
 
@@ -196,7 +196,7 @@
 
         <Deferred data="lineage">
           <template #fallback>
-            <div class="h-12 animate-pulse bg-secondary/60" data-testid="lineage-skeleton" />
+            <Skeleton class="h-12" data-testid="lineage-skeleton" />
           </template>
 
           <OverviewSection
@@ -232,8 +232,8 @@
       <Deferred data="responsibilities">
         <template #fallback>
           <div class="max-w-4xl space-y-2" data-testid="responsibilities-skeleton">
-            <div class="h-5 w-40 animate-pulse bg-secondary" />
-            <div v-for="n in 3" :key="n" class="h-12 animate-pulse bg-secondary/60" />
+            <Skeleton class="h-5 w-40" />
+            <Skeleton v-for="n in 3" :key="n" class="h-12" />
           </div>
         </template>
 
@@ -393,6 +393,7 @@ import { DutiableTimelineDialog } from '@/Features/Admin/DutiableTimeline';
 import { AssignDutyUserSheet, DutySearchField, MemberTermRow, dutyNameOn, termStatus, type DutyHit, type QuotaTenant } from '@/Features/Admin/Occupancy';
 import DutyResponsibilitiesSection from '@/Features/Admin/Responsibilities/DutyResponsibilitiesSection.vue';
 import { FileableFilesPanel } from '@/Components/Files';
+import { Skeleton } from '@/Components/ui/skeleton';
 import type { TenantType, ResponsibilityPurpose, ResponsibilityScope } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
 import { formatDate, todayIso } from '@/Utils/dateTime';

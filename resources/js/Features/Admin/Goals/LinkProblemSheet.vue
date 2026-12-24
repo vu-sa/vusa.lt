@@ -9,7 +9,7 @@
     @submit="submit"
   >
     <FormFieldWrapper id="goal-problem" :label="$t('goals.problems.pick')" :error="form.errors.problem_id">
-      <div v-if="options === undefined" class="h-11 animate-pulse bg-muted" />
+      <Skeleton v-if="options === undefined" class="h-11" />
       <SingleSelect
         v-else
         id="goal-problem"
@@ -31,6 +31,7 @@ import { computed, watch } from 'vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import SingleSelect from '@/Components/ui/single-select/SingleSelect.vue';
+import { Skeleton } from '@/Components/ui/skeleton';
 
 const props = defineProps<{
   open: boolean;

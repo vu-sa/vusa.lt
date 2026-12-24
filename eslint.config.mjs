@@ -132,7 +132,7 @@ function legacyUtility(value) {
 const oneOffFillPattern = /^bg-(?:card|background|secondary|muted)\/[1-7]\d$/;
 
 function oneOffFill(value) {
-  return value.includes('animate-pulse') ? undefined : value.split(/\s+/).find(token => oneOffFillPattern.test(token));
+  return value.split(/\s+/).find(token => oneOffFillPattern.test(token));
 }
 
 /** White and black stay allowed: over a photo they are the photo's contrast, not the theme's. */

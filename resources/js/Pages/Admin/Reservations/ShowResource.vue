@@ -116,7 +116,7 @@
         <Deferred data="history">
           <template #fallback>
             <div class="max-w-3xl space-y-2" data-testid="resource-history-skeleton">
-              <div v-for="n in 3" :key="n" class="h-14 animate-pulse border-b border-border bg-secondary/60" />
+              <Skeleton v-for="n in 3" :key="n" class="h-14" />
             </div>
           </template>
 
@@ -187,6 +187,7 @@ import ResourceBookingRow, { type ResourceBooking } from '@/Components/Reservati
 import PhotoLightbox from '@/Components/Shared/PhotoLightbox.vue';
 import type { ReservationCart, ResourceManager } from '@/Components/Reservations/types';
 import { useReservationCart } from '@/Components/Reservations/useReservationCart';
+import { Skeleton } from '@/Components/ui/skeleton';
 import type { StatusPresentation } from '@/Constants/statusIcons';
 import { useResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import { ModelEnum } from '@/Types/enums';

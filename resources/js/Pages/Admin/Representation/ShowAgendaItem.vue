@@ -193,7 +193,7 @@
         <!-- Goals pilot: absent outside it. -->
         <Deferred v-if="goalsExperiment" data="goalLinks">
           <template #fallback>
-            <div class="h-11 animate-pulse rounded-md bg-muted" />
+            <Skeleton class="h-11" />
           </template>
           <AgendaItemGoalsPanel v-if="goalLinks" :agenda-item-id="agendaItem.id" :goal-links />
         </Deferred>
@@ -310,6 +310,7 @@ import { getAgendaItemStatus } from '@/Composables/useAgendaItemStyling';
 import { enterAgendaItem } from '@/Composables/useRecordTrail';
 import { agendaItemFormData, useAgendaItemAutosave, type AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
+import { Skeleton } from '@/Components/ui/skeleton';
 import { ModelEnum } from '@/Types/enums';
 import type { MeetingRepresentative } from '@/Types/MeetingPage';
 import { formatDate, formatTime } from '@/Utils/dateTime';

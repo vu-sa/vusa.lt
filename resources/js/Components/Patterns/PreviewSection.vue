@@ -6,7 +6,7 @@
     </h3>
 
     <div v-if="loading" class="flex flex-col gap-2" data-slot="preview-section-skeleton">
-      <div v-for="i in 3" :key="i" class="h-9 animate-pulse bg-muted/50" />
+      <Skeleton v-for="i in 3" :key="i" class="h-9" />
     </div>
     <p v-else-if="empty" class="text-sm text-muted-foreground">
       {{ emptyMessage }}
@@ -16,6 +16,7 @@
 </template>
 
 <script setup lang="ts">
+import { Skeleton } from '@/Components/ui/skeleton';
 withDefaults(defineProps<{
   title: string;
   count?: number;
