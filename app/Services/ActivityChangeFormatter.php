@@ -5,9 +5,11 @@ namespace App\Services;
 use App\Enums\ModelEnum;
 use App\Models\Activity;
 use App\Models\ContentPart;
+use App\Models\Meeting;
 use App\Models\Role;
 use App\Support\ActivityFields;
 use App\Support\Auditables;
+use App\Support\MeetingTitle;
 use Illuminate\Database\Eloquent\Casts\AsArrayObject;
 use Illuminate\Database\Eloquent\Casts\AsCollection;
 use Illuminate\Database\Eloquent\Model;
@@ -179,6 +181,15 @@ class ActivityChangeFormatter
 
         foreach ($lookups as $targetClass => $ids) {
             if (! class_exists($targetClass) || ! is_a($targetClass, Model::class, true)) {
+                continue;
+            }
+
+            // A meeting's own title does not say whose it is.
+            if ($targetClass === Meeting::class) {
+                $resolved[$targetClass] = Meeting::withTrashed()->with('institutions')->findMany($ids)
+                    ->mapWithKeys(fn (Meeting $meeting) => [$meeting->id => MeetingTitle::withInstitutions($meeting, app()->getLocale())])
+                    ->all();
+
                 continue;
             }
 
@@ -503,14 +514,14 @@ class ActivityChangeFormatter
         if ($alias !== null) {
             foreach ($candidates as $candidate) {
                 if (Lang::has("entities.{$alias}.{$candidate}")) {
-                    return __("entities.{$alias}.{$candidate}");
+                    return Str::ucfirst(__("entities.{$alias}.{$candidate}"));
                 }
             }
         }
 
         foreach ($candidates as $candidate) {
             if (Lang::has("entities.common.{$candidate}")) {
-                return __("entities.common.{$candidate}");
+                return Str::ucfirst(__("entities.common.{$candidate}"));
             }
         }
 

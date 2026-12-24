@@ -139,6 +139,7 @@ return [
     'meeting' => [
         'model' => '{1} meeting|[2,*] meetings',
         'gender' => 'm',
+        'calendar_event' => 'calendar event',
     ],
     'agendaItem' => [
         'model' => '{1} agenda item|[2,*] agenda items',

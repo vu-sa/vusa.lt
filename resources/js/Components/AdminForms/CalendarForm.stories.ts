@@ -115,7 +115,7 @@ export const Edit = meta.story();
 export const EditHistory = Edit.extend({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole('button', { name: 'Pakeitimų istorija' }));
-    await expect(await screen.findByText('renginio vaizdas')).toBeInTheDocument();
+    await expect(await screen.findByText('Aprašymas (LT)')).toBeInTheDocument();
   },
 });
 

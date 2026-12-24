@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\MeetingKind;
 use App\Enums\MeetingType;
+use App\Models\Institution;
 use App\Models\Meeting;
 use Illuminate\Support\Carbon;
 
@@ -13,6 +14,14 @@ class MeetingTitle
     public static function for(Meeting $meeting, string $locale): string
     {
         return self::build($meeting->start_time, $meeting->type, $locale, $meeting->meetingKind());
+    }
+
+    /** For lists that mix the meetings of several bodies, such as the change history. */
+    public static function withInstitutions(Meeting $meeting, string $locale): string
+    {
+        $names = $meeting->institutions->map(fn (Institution $institution) => $institution->getTranslation('name', $locale))->filter()->implode(', ');
+
+        return self::for($meeting, $locale).($names === '' ? '' : " ({$names})");
     }
 
     public static function build(mixed $startTime, mixed $type, string $locale, MeetingKind $kind = MeetingKind::Sitting): string

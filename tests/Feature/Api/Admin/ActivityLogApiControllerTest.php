@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Models\Vote;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tiptap\Editor;
 
 pest()->use(RefreshDatabase::class);
@@ -272,7 +273,7 @@ test('a relation_updated activity carries the attached/detached members and roll
         ->and($entry['subject']['type'])->toBe('duty')
         ->and($entry['subject']['is_root'])->toBeFalse()
         ->and($entry['relation_change']['relation'])->toBe($relation)
-        ->and($entry['relation_change']['label'])->toBe(__('entities.common.'.$relation))
+        ->and($entry['relation_change']['label'])->toBe(Str::ucfirst(__('entities.common.'.$relation)))
         ->and($entry['relation_change']['attached'][0]['label'])->toBe('Jonas Jonaitis')
         ->and($entry['relation_change']['detached'])->toBe([]);
 })->with([

@@ -9,6 +9,7 @@ use App\Models\Document;
 use App\Models\Duty;
 use App\Models\EventType;
 use App\Models\Institution;
+use App\Models\Meeting;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Problem;
@@ -48,6 +49,7 @@ class ActivityFields
             // "Content updated" placeholder until it has its own test pass.
             'notes_html' => 'rich',
         ],
+        Calendar::class => ['description' => 'diff'],
         ContentPart::class => [
             // Excerpt, not the raw json_content it's derived from -- see
             // ContentPart::getContentSummaryAttribute(). Plain text already
@@ -69,6 +71,7 @@ class ActivityFields
      */
     public const DIFF_HTML_SOURCED = [
         Problem::class => ['description', 'solution', 'steps_taken'],
+        Calendar::class => ['description'],
     ];
 
     /**
@@ -96,6 +99,7 @@ class ActivityFields
         ],
         Calendar::class => [
             'event_type_id' => [EventType::class, 'name'],
+            'meeting_id' => [Meeting::class, 'title'],
         ],
     ];
 

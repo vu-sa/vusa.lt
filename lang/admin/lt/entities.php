@@ -143,6 +143,7 @@ return [
     'meeting' => [
         'model' => '{1} susitikimas|[2,9] susitikimai|[10,*] susitikimų',
         'gender' => 'm',
+        'calendar_event' => 'renginys kalendoriuje',
     ],
     'agendaItem' => [
         'model' => '{1} darbotvarkės punktas|[2,9] darbotvarkės punktai|[10,*] darbotvarkės punktų',
