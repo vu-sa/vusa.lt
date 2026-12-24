@@ -18,6 +18,7 @@
 
     <EmptyState
       v-if="!canViewStatistics"
+      heading-tag="h2"
       :icon="ChartColumn"
       :title="$t('visak.statistics.no_access_title')"
       :description="$t('visak.statistics.no_access_description')"

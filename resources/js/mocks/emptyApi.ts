@@ -9,13 +9,19 @@ export const EMPTY_API_BODY = {
 
 type ApiAnswer = Record<string, unknown>;
 
-/** Part of a URL → the body it answers with, or a function that builds it from the request's JSON. */
-export type ApiRoutes = Record<string, ApiAnswer | ((request: never) => ApiAnswer)>;
+/** Part of a URL → the body it answers with, a function that builds it from the request's JSON, or a request that hangs or fails. */
+export type ApiRoutes = Record<string, ApiAnswer | ((request: never) => ApiAnswer) | 'pending' | 'failed'>;
 
 /** Answers every request with `data`, or with the matching entry of `routes`; call `mockRestore()` on the result when the story unmounts. */
 export const stubApi = (data: unknown = EMPTY_API_BODY.data, routes: ApiRoutes = {}) => spyOn(window, 'fetch').mockImplementation((input, init) => {
   const url = input instanceof Request ? input.url : String(input);
   const answer = Object.entries(routes).find(([part]) => url.includes(part))?.[1];
+  if (answer === 'pending') {
+    return new Promise<Response>(() => {});
+  }
+  if (answer === 'failed') {
+    return Promise.resolve(new Response(JSON.stringify({ success: false, message: 'Server error' }), { status: 500, headers: { 'Content-Type': 'application/json' } }));
+  }
   const body = typeof answer === 'function' ? answer(JSON.parse(String(init?.body ?? '{}')) as never) : answer;
 
   return Promise.resolve(new Response(

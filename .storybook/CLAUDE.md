@@ -14,9 +14,9 @@ Every story lives under one of three top-level roots ordered by `storySorts` in 
 |---|---|---|
 | `Shared/` | *(none by default)* | `Brand/*`, `Shared/*` (`StartFmPlayer`) |
 | `Public/` | `globals: { surface: 'public' }` | `Public/Design tokens`, `Public/Base/*`, `Public/Chrome`, `Public/Blocks/*`, `Public/News`, public features |
-| `Admin/` | `globals: { surface: 'admin' }` | `Admin/Design tokens`, `Admin/Surface`, `Admin/Shell`, `Admin/Pages/*` (home, overview, login), `Admin/Collections/*`, `Admin/Action window`, `Admin/Patterns/*`, `Admin/Forms/*`, `Admin/Text editors/*`, `Admin/Features/*`, `Admin/Record pages/*`, `Admin/Seasons/*` |
+| `Admin/` | `globals: { surface: 'admin' }` | `Admin/Design tokens`, `Admin/Surface`, `Admin/Shell`, `Admin/Pages/*` (home, overview, login), `Admin/Collections/*`, `Admin/Action window`, `Admin/Patterns/*`, `Admin/Forms/*`, `Admin/Text editors/*`, `Admin/Statistics/*`, `Admin/Features/*`, `Admin/Record pages/*`, `Admin/Seasons/*` |
 
-Inside `Admin/`, file a story by page type first and subject second: a list page goes in `Collections/<subject>`, a form or sheet in `Forms/<subject>`, a record in `Record pages`. `Forms/Building blocks` holds the parts forms are made of; `Text editors` holds every rich text editor, so they can be compared; `Patterns` holds only parts shared across page types.
+Inside `Admin/`, file a story by page type first and subject second: a list page goes in `Collections/<subject>`, a form or sheet in `Forms/<subject>`, a record in `Record pages`. `Forms/Building blocks` holds the parts forms are made of; `Text editors` holds every rich text editor, so they can be compared; `Statistics` holds every chart, statistics page and embedded statistics card, on `@/mocks/statisticsFixtures`; `Patterns` holds only parts shared across page types.
 
 The Surface select shows on `Shared/` stories only (`.storybook/manager.ts`). Pin the root's surface in every `Public/` and `Admin/` meta so switching surfaces on a `Shared/` story never leaks the wrong `data-surface` into the next story. A single story may override it to show the other surface (`SeasonalOnPublicPages`, RuledGrid's admin story).
 

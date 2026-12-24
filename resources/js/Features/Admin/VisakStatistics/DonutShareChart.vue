@@ -7,7 +7,7 @@
           :height="SIZE"
           :viewBox="`0 0 ${SIZE} ${SIZE}`"
           class="block shrink-0"
-          role="img"
+          role="group"
           :aria-label="label"
         >
           <g :transform="`translate(${SIZE / 2}, ${SIZE / 2})`">

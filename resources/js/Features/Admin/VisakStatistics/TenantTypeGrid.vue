@@ -7,7 +7,7 @@
       :height="layout.height"
       :viewBox="`0 0 ${layout.width} ${layout.height}`"
       class="block max-w-none"
-      role="img"
+      role="group"
       :aria-label="label"
     >
       <!-- Crosshair column highlight behind rows -->

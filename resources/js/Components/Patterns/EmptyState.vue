@@ -40,11 +40,11 @@
     </div>
 
     <!-- Title -->
-    <h3 class="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+    <component :is="headingTag" class="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
       <slot name="title">
         {{ displayTitle }}
       </slot>
-    </h3>
+    </component>
 
     <!-- Description / guidance -->
     <p
@@ -148,6 +148,8 @@ interface Props {
   docsLabel?: string;
   docsHref?: string;
   clearLabel?: string;
+  /** `h2` where the empty state is the page's whole content, right under its h1. */
+  headingTag?: 'h2' | 'h3';
   class?: HTMLAttributes['class'];
 }
 
@@ -161,6 +163,7 @@ const props = withDefaults(defineProps<Props>(), {
   docsLabel: undefined,
   docsHref: undefined,
   clearLabel: undefined,
+  headingTag: 'h3',
   class: undefined,
 });
 

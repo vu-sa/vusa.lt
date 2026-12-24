@@ -6,7 +6,7 @@ import type { ApiRoutes } from './emptyApi';
 const dailyViews = [64, 118, 87, 52, 41, 36, 29, 33, 58, 47, 31, 26, 22, 19];
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-const contentAnalytics: ContentAnalyticsData = {
+export const contentAnalytics: ContentAnalyticsData = {
   available: true,
   paths: ['/lt/kalendorius/2026/pirmakursiu-stovykla'],
   totals: { pageviews: sum(dailyViews), visitors: 412, visits: 498, bounces: 173, totaltime: 21400 },
