@@ -74,7 +74,7 @@ const FormShell = defineComponent({
   },
   // The bars are always rendered, since a form teleports into them; a page without a form hides them.
   template: `
-    <div class="flex min-h-screen flex-col">
+    <div :class="['flex min-h-screen flex-col', isFocused && '[--shell-chrome-height:3.5625rem] md:[--shell-chrome-height:4.0625rem]']">
       <div v-show="isFocused" class="u-shell-chrome sticky top-0 z-40"><ShellTopBar :workspaces="[]" focused /></div>
       <main class="mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 sm:px-6 md:pt-6 lg:px-8"><slot /></main>
       <div v-show="isFocused" class="sticky bottom-0 z-40">

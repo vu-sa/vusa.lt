@@ -174,7 +174,8 @@
         v-if="$slots.aside"
         :class="[
           'flex min-w-0 flex-col gap-6',
-          stickyAside && 'lg:sticky lg:top-[calc(var(--shell-chrome-height,0px)+1.5rem)] lg:self-start',
+          // The negative margin lets it use the page's bottom padding, or the end of the page pushes it under the top bar.
+          stickyAside && 'lg:sticky lg:top-[calc(var(--shell-chrome-height,0px)+1.5rem)] lg:-mb-36 lg:self-start',
         ]"
         data-testid="form-page-aside"
       >
