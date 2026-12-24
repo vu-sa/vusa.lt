@@ -40,7 +40,7 @@
           <div class="flex flex-col gap-5">
             <Field v-if="options.variant !== 'banner'">
               <FieldLabel>{{ $t('rich-content.eyebrow') }}</FieldLabel>
-              <Input v-model="json_content.eyebrow" type="text" :placeholder="$t('rich-content.enter_eyebrow')" />
+              <Input v-model="json_content.eyebrow" type="text" :placeholder="$t('rich-content.example_eyebrow')" />
             </Field>
             <Field>
               <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
@@ -48,7 +48,7 @@
             </Field>
             <Field v-if="options.variant !== 'banner'">
               <FieldLabel>{{ $t('rich-content.description') }}</FieldLabel>
-              <TiptapEditor v-model="json_content.description" preset="marks" toolbar="bubble" framed html :placeholder="$t('rich-content.enter_description')" />
+              <TiptapEditor v-model="json_content.description" preset="marks" toolbar="bubble" framed html :placeholder="$t('rich-content.example_description')" />
             </Field>
             <div v-if="options.variant === 'split' || !options.variant" class="flex items-center gap-3">
               <Switch v-model="options.textLeft" />
@@ -87,7 +87,7 @@
 
             <Field>
               <FieldLabel>{{ $t('rich-content.image_alt_text') }}</FieldLabel>
-              <Input v-model="json_content.imageAlt" type="text" :placeholder="$t('rich-content.enter_image_alt_text')" />
+              <Input v-model="json_content.imageAlt" type="text" :placeholder="$t('rich-content.example_image_alt_text')" />
             </Field>
 
             <Field v-if="options.variant === 'split' || !options.variant">
@@ -95,11 +95,11 @@
               <div class="space-y-3">
                 <Field>
                   <FieldLabel>{{ $t('rich-content.overlay_title') }}</FieldLabel>
-                  <Input v-model="json_content.overlayContent.title" type="text" :placeholder="$t('rich-content.enter_overlay_title')" />
+                  <Input v-model="json_content.overlayContent.title" type="text" :placeholder="$t('rich-content.example_overlay_title')" />
                 </Field>
                 <Field>
                   <FieldLabel>{{ $t('rich-content.overlay_subtitle') }}</FieldLabel>
-                  <Input v-model="json_content.overlayContent.subtitle" type="text" :placeholder="$t('rich-content.enter_overlay_subtitle')" />
+                  <Input v-model="json_content.overlayContent.subtitle" type="text" :placeholder="$t('rich-content.example_overlay_subtitle')" />
                 </Field>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <Field>
@@ -170,7 +170,7 @@
                 <div class="flex flex-col gap-3">
                   <Field>
                     <FieldLabel>{{ $t('rich-content.button_text') }}</FieldLabel>
-                    <Input :model-value="item.text" type="text" :placeholder="$t('rich-content.enter_button_text')" @update:model-value="update({ ...item, text: $event })" />
+                    <Input :model-value="item.text" type="text" :placeholder="$t('rich-content.example_button_text')" @update:model-value="update({ ...item, text: $event })" />
                   </Field>
                   <Field>
                     <FieldLabel>{{ $t('rich-content.button_link') }}</FieldLabel>

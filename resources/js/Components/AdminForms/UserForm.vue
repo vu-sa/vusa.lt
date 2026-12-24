@@ -40,7 +40,7 @@
           v-model="form.name"
           :disabled="(user.name !== '' && !isSuperAdmin) || !canUpdateIdentity"
           type="text"
-          placeholder="Vardas Pavardė"
+          :placeholder="$t('pvz. Vardenis Pavardenis')"
         />
       </FormFieldWrapper>
 

@@ -232,7 +232,7 @@ return [
         'meeting_kind_conference' => 'Conference (konferencija)',
     ],
     'placeholders' => [
-        'enter_title' => 'Enter a title',
+        'banner_title' => 'e.g. Autumn camp',
         'short_relationship_name' => 'Short relationship name...',
         'slug_example' => 'e.g. simple-advisory',
         'short_description' => 'Short description...',

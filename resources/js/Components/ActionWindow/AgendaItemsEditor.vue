@@ -9,6 +9,7 @@
       <Input
         :ref="(el: unknown) => setInputRef(el, index)"
         :model-value="item"
+        :aria-label="$t('action_window.meeting.agenda.item_label', { n: String(index + 1) })"
         :placeholder="$t('action_window.meeting.agenda.placeholder')"
         class="h-11 min-w-0 flex-1"
         @update:model-value="(value: string | number) => update(index, String(value))"

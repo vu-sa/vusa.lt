@@ -31,7 +31,7 @@
         required
         :error="form.errors[`name.${activeLocale}`]"
       >
-        <Input id="name" v-model="form.name[activeLocale]" />
+        <Input id="name" v-model="form.name[activeLocale]" :placeholder="FIELD_EXAMPLES.studySet[activeLocale]" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -69,7 +69,7 @@
             required
             :error="form.errors[`courses.${index}.name.${activeLocale}`]"
           >
-            <Input :id="`course-name-${index}`" v-model="course.name[activeLocale]" />
+            <Input :id="`course-name-${index}`" v-model="course.name[activeLocale]" :placeholder="FIELD_EXAMPLES.course[activeLocale]" />
           </FormFieldWrapper>
 
           <div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]">
@@ -219,6 +219,7 @@ import { Textarea } from '@/Components/ui/textarea';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { bannerStatuses } from '@/Constants/statusIcons';
 import { ModelEnum } from '@/Types/enums';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import TenantSelectField from './TenantSelectField.vue';
 import FormFieldWrapper from './FormFieldWrapper.vue';

@@ -83,12 +83,12 @@
           <div class="flex flex-col gap-5">
             <Field>
               <FieldLabel>{{ $t('rich-content.section_eyebrow') }}</FieldLabel>
-              <Input v-model="options.eyebrow" type="text" :placeholder="$t('rich-content.enter_section_eyebrow')" />
+              <Input v-model="options.eyebrow" type="text" :placeholder="$t('rich-content.example_section_eyebrow')" />
             </Field>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
               <Field>
                 <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
-                <Input v-model="options.title" type="text" :placeholder="$t('rich-content.enter_section_title')" />
+                <Input v-model="options.title" type="text" :placeholder="$t('rich-content.example_section_title')" />
               </Field>
               <Field>
                 <FieldLabel>{{ $t('rich-content.section_heading_level') }}</FieldLabel>
@@ -112,7 +112,7 @@
             </div>
             <Field>
               <FieldLabel>{{ $t('rich-content.subtitle') }}</FieldLabel>
-              <Input v-model="options.subtitle" type="text" :placeholder="$t('rich-content.enter_section_subtitle')" />
+              <Input v-model="options.subtitle" type="text" :placeholder="$t('rich-content.example_section_subtitle')" />
             </Field>
           </div>
         </AccordionContent>

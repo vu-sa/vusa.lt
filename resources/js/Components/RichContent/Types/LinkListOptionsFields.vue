@@ -132,7 +132,7 @@
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field>
             <FieldLabel>{{ $t('rich-content.link_title') }}</FieldLabel>
-            <Input :model-value="item.title" type="text" :placeholder="$t('rich-content.enter_link_title')"
+            <Input :model-value="item.title" type="text" :placeholder="$t('rich-content.example_link_title')"
               @update:model-value="update({ ...item, title: $event })" />
           </Field>
           <Field>
@@ -228,7 +228,7 @@
             <Input
               :model-value="manualLinks[editingLinkIndex].title"
               type="text"
-              :placeholder="$t('rich-content.enter_link_title')"
+              :placeholder="$t('rich-content.example_link_title')"
               @update:model-value="updateEditingLink({ title: $event })"
             />
           </Field>

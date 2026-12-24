@@ -81,7 +81,7 @@
       <Textarea
         id="meta_description"
         v-model="form.meta_description"
-        :placeholder="$t('Vienas ar du sakiniai apie puslapio turinį…')"
+        :placeholder="$t('pvz. Kas gali gauti socialinę stipendiją ir kaip pateikti prašymą.')"
         rows="2"
       />
       <details class="group">
@@ -115,7 +115,7 @@
         v-model="form.highlights"
         :max="3"
         input-type="textarea"
-        :placeholder="$t('Įvesk svarbų punktą...')"
+        :placeholder="$t('pvz. Registruotis galima iki spalio 1 d.')"
         :empty-text="$t('Dar nepridėta jokių punktų')"
         :add-first-text="$t('Pridėti pirmą punktą')"
         :add-text="$t('Pridėti punktą')"

@@ -36,7 +36,7 @@
               <span v-if="!editable" class="text-sm font-medium text-foreground @xl/rc-block:text-base">{{ item.label }}</span>
               <RCInlineText v-else
                 as="span" class="text-sm font-medium text-foreground @xl/rc-block:text-base"
-                :model-value="item.label" :editable :placeholder="$t('rich-content.enter_accordion_title')"
+                :model-value="item.label" :editable :placeholder="$t('rich-content.title')"
                 @click.stop
                 @update:model-value="updateItem(index, { ...item, label: $event })"
               />
@@ -56,6 +56,7 @@
                     @update:model-value="updateItem(index, { ...item, content: $event })"
                   />
                 </div>
+                <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- a click swaps in the live editor -->
                 <div v-else-if="editable" data-rc-interactive data-rc-accordion-content @click="$emit('claim-inline-field', contentFieldId(index))">
                   <p v-if="!hasContent(item.content)" class="italic text-muted-foreground/60">
                     {{ $t('rich-content.content') }}

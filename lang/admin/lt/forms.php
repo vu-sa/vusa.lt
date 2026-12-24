@@ -232,7 +232,7 @@ return [
         'meeting_kind_conference' => 'Konferencija',
     ],
     'placeholders' => [
-        'enter_title' => 'Įrašyti pavadinimą',
+        'banner_title' => 'pvz. Rudens stovykla',
         'short_relationship_name' => 'Trumpas ryšio pavadinimas...',
         'slug_example' => 'pvz.: simple-advisory',
         'short_description' => 'Trumpas apibūdinimas...',

@@ -13,8 +13,9 @@
 </template>
 
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue';
+import { computed, type HTMLAttributes, useId } from 'vue';
 
+import { provideFieldLabel } from '@/Composables/useFieldLabel';
 import { cn } from '@/Utils/Shadcn/utils';
 
 import type { FieldVariants } from '.';
@@ -24,4 +25,7 @@ const props = defineProps<{
   class?: HTMLAttributes['class'];
   orientation?: FieldVariants['orientation'];
 }>();
+
+const uid = useId();
+provideFieldLabel(computed(() => `${uid}-label`));
 </script>

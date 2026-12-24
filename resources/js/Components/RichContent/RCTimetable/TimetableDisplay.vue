@@ -82,7 +82,7 @@
             class="block truncate text-sm font-medium text-foreground"
             :model-value="row.title"
             :editable
-            :placeholder="$t('rich-content.enter_title')"
+            :placeholder="$t('rich-content.title')"
             @click.stop
             @update:model-value="updateRowTitle(index, $event)"
           />

@@ -141,9 +141,9 @@ return [
         'clear' => 'Clear',
         'notes' => 'Notes',
         'notes_optional' => 'optional',
-        'notes_placeholder' => 'Enter notes...',
-        'reject_notes_placeholder' => 'Enter the reason for rejection...',
-        'backtrack_notes_placeholder' => 'Enter the reason for undoing this action...',
+        'notes_placeholder' => 'e.g. Collect the keys from the front desk',
+        'reject_notes_placeholder' => 'e.g. The item is already promised to another event',
+        'backtrack_notes_placeholder' => 'e.g. Approved by mistake',
     ],
     'bulk' => [
         'approve_title' => 'Approve selected resources',

@@ -51,7 +51,7 @@
         </Field>
         <Field>
           <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
-          <Input :model-value="modelValue.title" type="text" :placeholder="$t('rich-content.enter_title')"
+          <Input :model-value="modelValue.title" type="text" :placeholder="$t('rich-content.example_title')"
             @update:model-value="patch({ title: String($event) })" />
         </Field>
       </div>
@@ -98,7 +98,7 @@
             <div class="flex flex-col gap-3">
               <Field>
                 <FieldLabel>{{ $t('rich-content.button_text') }}</FieldLabel>
-                <Input :model-value="item.text" type="text" :placeholder="$t('rich-content.enter_button_text')"
+                <Input :model-value="item.text" type="text" :placeholder="$t('rich-content.example_button_text')"
                   @update:model-value="update({ ...item, text: $event })" />
               </Field>
               <Field>

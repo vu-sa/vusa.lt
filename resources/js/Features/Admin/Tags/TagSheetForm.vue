@@ -20,7 +20,7 @@
       required
       :error="form.errors[`name.${locale}`] ?? form.errors.name"
     >
-      <Input id="tag-name" v-model="form.name[locale]" />
+      <Input id="tag-name" v-model="form.name[locale]" :placeholder="FIELD_EXAMPLES.tag[locale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -32,7 +32,7 @@
       <Input
         id="tag-alias"
         :model-value="form.alias ?? ''"
-        :placeholder="$t('Pvz: stipendijos')"
+        placeholder="stipendijos"
         @update:model-value="value => form.alias = String(value) || null"
       />
     </FormFieldWrapper>
@@ -128,6 +128,7 @@ import { Input } from '@/Components/ui/input';
 import { useApi } from '@/Composables/useApi';
 import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 interface TagInput {
   created_at?: string | null;

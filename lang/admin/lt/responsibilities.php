@@ -58,7 +58,7 @@ return [
         'what' => 'Kas tai?',
         'what_description' => 'Pavadink darbą, o ne žmogų: pvz., „Komunikacija“, „Organizacijos valdymas“.',
         'title_hint' => 'Rodomas sąrašuose ir pareigybės puslapyje.',
-        'title_example' => 'pvz., Komunikacija',
+        'title_example' => 'pvz. Komunikacija',
         'description_hint' => 'Šis tekstas rodomas žmonėms, turintiems šią atsakomybę.',
         'purpose_note' => 'Ši atsakomybė atlieka sistemos paskirtį „:purpose“. Ją keisti gali nustatymuose „Sistemos paskirtys“.',
     ],

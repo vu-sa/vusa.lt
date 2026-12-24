@@ -50,7 +50,7 @@
         <Input
           id="duty-name"
           v-model="form.name[activeLocale]"
-          :placeholder="activeLocale === 'lt' ? $t('Pirmininkas, Koordinatorius…') : 'Chair, Coordinator…'"
+          :placeholder="FIELD_EXAMPLES.duty[activeLocale]"
         />
       </FormFieldWrapper>
 
@@ -344,6 +344,7 @@ import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/admi
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import ActivityStatusField from './ActivityStatusField.vue';
 import DutyAssignableTenantsSection from './Duty/DutyAssignableTenantsSection.vue';

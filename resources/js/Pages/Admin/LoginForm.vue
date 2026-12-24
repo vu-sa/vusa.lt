@@ -182,7 +182,6 @@
                 v-model="form.password"
                 :type="showPassword ? 'text' : 'password'"
                 required
-                placeholder="••••••••"
                 autocomplete="current-password"
                 :class="[
                   'w-full border border-input bg-card py-2.5 pl-9 pr-11 text-sm text-foreground',

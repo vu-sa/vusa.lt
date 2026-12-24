@@ -41,14 +41,14 @@
       >
         <div class="space-y-1.5">
           <Label :for="`${inputId}-new-name`" class="text-xs font-medium">{{ $t('Vardas ir pavardė') }}</Label>
-          <Input :id="`${inputId}-new-name`" v-model="draft.name" autocomplete="off" />
+          <Input :id="`${inputId}-new-name`" v-model="draft.name" :placeholder="$t('pvz. Vardenis Pavardenis')" autocomplete="off" />
         </div>
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <Label :for="`${inputId}-new-email`" class="text-xs font-medium">{{ $t('El. paštas') }}</Label>
             <span class="text-xs text-muted-foreground">{{ $t('(neprivaloma)') }}</span>
           </div>
-          <Input :id="`${inputId}-new-email`" v-model="draft.email" type="email" autocomplete="off" />
+          <Input :id="`${inputId}-new-email`" v-model="draft.email" type="email" placeholder="vardas.pavarde@stud.vu.lt" autocomplete="off" />
           <p class="text-xs text-muted-foreground">
             {{ $t('Buvusiems nariams el. pašto galima nenurodyti — jie tiesiog negaus laiškų.') }}
           </p>

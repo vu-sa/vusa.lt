@@ -66,7 +66,7 @@
         id="title"
         v-model="form.title[activeLocale]"
         type="text"
-        :placeholder="$t('Įrašyti renginio pavadinimą...')"
+        :placeholder="FIELD_EXAMPLES.event[activeLocale]"
         :disabled="readOnly"
         @change="form.validate(`title.${activeLocale}`)"
       />
@@ -443,6 +443,7 @@ import type { ImageData } from '@/Types/media';
 import { contentStatuses } from '@/Constants/statusIcons';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { resolveTenantPublicHost } from '@/Composables/useTenantSubdomain';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
 import TagMultiSelect from './TagMultiSelect.vue';

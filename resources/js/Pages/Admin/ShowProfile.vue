@@ -101,7 +101,6 @@
           v-model="passwordForm.current_password"
           type="password"
           autocomplete="current-password"
-          placeholder="Įvesk dabartinį slaptažodį"
           @keydown.enter.prevent="handlePasswordUpdate"
         />
       </FormFieldWrapper>
@@ -118,7 +117,6 @@
             v-model="passwordForm.password"
             type="password"
             autocomplete="new-password"
-            placeholder="Įvesk naują slaptažodį"
             @keydown.enter.prevent="handlePasswordUpdate"
           />
         </FormFieldWrapper>
@@ -134,7 +132,6 @@
             v-model="passwordForm.password_confirmation"
             type="password"
             autocomplete="new-password"
-            placeholder="Pakartok naują slaptažodį"
             @keydown.enter.prevent="handlePasswordUpdate"
           />
         </FormFieldWrapper>

@@ -33,7 +33,7 @@
         required
         :error="form.errors[`name.${activeLocale}`]"
       >
-        <Input id="institution-name" v-model="form.name[activeLocale]" />
+        <Input id="institution-name" v-model="form.name[activeLocale]" :placeholder="FIELD_EXAMPLES.institution[activeLocale]" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -42,7 +42,7 @@
         :hint="$t('Trumpas pavadinimas rodomas, kai vietos mažai.')"
         :error="form.errors[`short_name.${activeLocale}`]"
       >
-        <Input id="institution-short-name" v-model="form.short_name[activeLocale]" />
+        <Input id="institution-short-name" v-model="form.short_name[activeLocale]" :placeholder="FIELD_EXAMPLES.institutionShort[activeLocale]" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -75,7 +75,7 @@
           :label="$t('Adresas')"
           :hint="$t('Matoma vusa.lt')"
         >
-          <Input id="institution-address" v-model="form.address[activeLocale]" />
+          <Input id="institution-address" v-model="form.address[activeLocale]" :placeholder="FIELD_EXAMPLES.address[activeLocale]" />
         </FormFieldWrapper>
 
         <FormFieldWrapper
@@ -83,7 +83,7 @@
           :label="$t('Darbo laikas')"
           :hint="$t('Matoma vusa.lt')"
         >
-          <Textarea id="institution-hours" v-model="form.working_hours[activeLocale]" rows="3" />
+          <Textarea id="institution-hours" v-model="form.working_hours[activeLocale]" :placeholder="FIELD_EXAMPLES.workingHours[activeLocale]" rows="3" />
         </FormFieldWrapper>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -337,6 +337,7 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { InstitutionScope, ModelEnum } from '@/Types/enums';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import ActivityStatusField from './ActivityStatusField.vue';
 

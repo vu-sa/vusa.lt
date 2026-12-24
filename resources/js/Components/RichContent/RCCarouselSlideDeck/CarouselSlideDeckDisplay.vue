@@ -63,7 +63,7 @@
                       as="span"
                       :model-value="slide.badge ?? ''"
                       :editable
-                      :placeholder="$t('rich-content.enter_badge')"
+                      :placeholder="$t('rich-content.badge')"
                       @click.stop
                       @update:model-value="updateSlide(index, { ...slide, badge: $event })"
                     />
@@ -79,7 +79,7 @@
                       as="span"
                       :model-value="slide.title ?? ''"
                       :editable
-                      :placeholder="$t('rich-content.enter_title')"
+                      :placeholder="$t('rich-content.title')"
                       @click.stop
                       @update:model-value="updateSlide(index, { ...slide, title: $event })"
                     />

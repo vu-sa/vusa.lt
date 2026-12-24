@@ -112,6 +112,7 @@
       <FormFieldWrapper
         id="default_start_month_day"
         :label="$t('cadences.defaults.start_month_day')"
+        :hint="$t('Mėnuo ir diena, pvz., 07-01.')"
         :error="defaultsForm.errors.default_start_month_day"
       >
         <Input id="default_start_month_day" v-model="defaultsForm.default_start_month_day" placeholder="07-01" />
@@ -120,6 +121,7 @@
       <FormFieldWrapper
         id="default_end_month_day"
         :label="$t('cadences.defaults.end_month_day')"
+        :hint="$t('Mėnuo ir diena, pvz., 07-01.')"
         :error="defaultsForm.errors.default_end_month_day"
       >
         <Input id="default_end_month_day" v-model="defaultsForm.default_end_month_day" placeholder="06-30" />

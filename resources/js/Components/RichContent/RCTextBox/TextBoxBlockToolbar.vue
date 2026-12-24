@@ -46,7 +46,7 @@
         <Input
           :model-value="placeholderText"
           type="text"
-          :placeholder="$t('rich-content.enter_placeholder')"
+          :placeholder="$t('rich-content.example_placeholder')"
           @update:model-value="updatePlaceholder(String($event))"
         />
       </Field>

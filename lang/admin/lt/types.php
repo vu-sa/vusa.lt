@@ -18,14 +18,14 @@ return [
         'singular' => 'Institucijos tipas',
         'title' => 'Institucijų tipai',
         'create' => 'Naujas institucijos tipas',
-        'example' => 'Studentų atstovų organas',
+        'example' => 'pvz. Studentų atstovų organas',
         'lead' => 'Tipai grupuoja institucijas ir nustato jų atstovavimo, ryšių bei posėdžių taisykles.',
     ],
     'dutyType' => [
         'singular' => 'Pareigybės tipas',
         'title' => 'Pareigybių tipai',
         'create' => 'Naujas pareigybės tipas',
-        'example' => 'Studentų atstovas',
+        'example' => 'pvz. Studentų atstovas',
         'lead' => 'Tipai grupuoja pareigybes. Tipui suteiktą atsakomybę gauna visos to tipo pareigybės.',
     ],
 ];

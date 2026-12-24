@@ -15,7 +15,7 @@
     @submit="submit"
   >
     <FormFieldWrapper id="step-title" :label="capitalize($t('entities.step.title'))" required :error="form.errors[`title.${locale}`]">
-      <Input id="step-title" v-model="form.title[locale]" />
+      <Input id="step-title" v-model="form.title[locale]" :placeholder="FIELD_EXAMPLES.goalStep[locale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="step-happened-on" :label="capitalize($t('entities.step.happened_on'))" required :error="form.errors.happened_on">
@@ -116,6 +116,7 @@ import MultiCollectionSelectDialog from '@/Components/Pickers/MultiCollectionSel
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import { localeOfErrors, missingTranslationCounts, type FormLocale } from '@/Utils/formLocale';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import type { GoalStep, LinkOption, StepParent, Translated } from './types';
 

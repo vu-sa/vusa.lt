@@ -51,7 +51,7 @@
             {{ snapshot?.name }}
           </p>
 
-          <RCInlineText v-if="editable && snapshot?.name" as="p" class="text-sm text-muted-foreground" :model-value="snapshot?.attribution ?? ''" :editable :placeholder="$t('rich-content.enter_attribution')" @click.stop @update:model-value="updateAttribution" />
+          <RCInlineText v-if="editable && snapshot?.name" as="p" class="text-sm text-muted-foreground" :model-value="snapshot?.attribution ?? ''" :editable :placeholder="$t('rich-content.person_quote_attribution')" @click.stop @update:model-value="updateAttribution" />
           <p v-else-if="snapshot?.attribution" class="text-sm text-muted-foreground">
             {{ snapshot.attribution }}
           </p>

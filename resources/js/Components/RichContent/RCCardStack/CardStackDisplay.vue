@@ -58,13 +58,13 @@
                  it instead of sitting bunched at the top of a tall, mostly-empty card. -->
             <div :class="['flex flex-col', !card.icon && 'flex-1 justify-center']">
               <h3 class="text-xl @xl/rc-block:text-xl font-bold mb-3 @min-[44rem]/rc-block:mb-4 text-foreground">
-                <RCInlineText v-if="editable" as="span" :model-value="card.title" :editable :placeholder="$t('rich-content.enter_title')" @click.stop @update:model-value="updateCard(index, { ...card, title: $event })" />
+                <RCInlineText v-if="editable" as="span" :model-value="card.title" :editable :placeholder="$t('rich-content.title')" @click.stop @update:model-value="updateCard(index, { ...card, title: $event })" />
                 <template v-else>
                   {{ card.title }}
                 </template>
               </h3>
               <p class="text-[14.5px] @xl/rc-block:text-base text-muted-foreground leading-relaxed">
-                <RCInlineText v-if="editable" as="span" :model-value="card.description" :editable :placeholder="$t('rich-content.enter_description')" @click.stop @update:model-value="updateCard(index, { ...card, description: $event })" />
+                <RCInlineText v-if="editable" as="span" :model-value="card.description" :editable :placeholder="$t('rich-content.description')" @click.stop @update:model-value="updateCard(index, { ...card, description: $event })" />
                 <template v-else>
                   {{ card.description }}
                 </template>

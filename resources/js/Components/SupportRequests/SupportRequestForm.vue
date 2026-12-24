@@ -23,16 +23,15 @@
       <Input
         id="title"
         v-model="form.title"
-        :placeholder="$t('Trumpai nusakyk problemą ar idėją...')"
+        :placeholder="$t('pvz. Nepavyksta įkelti protokolo')"
       />
     </FormFieldWrapper>
 
-    <FormFieldWrapper id="description" :label="$t('Aprašymas')" required :error="form.errors.description">
+    <FormFieldWrapper id="description" :label="$t('Aprašymas')" :hint="$t('Kas nutiko, kaip tai pakartoti arba ką siūlai patobulinti.')" required :error="form.errors.description">
       <Textarea
         id="description"
         v-model="form.description"
         rows="5"
-        :placeholder="$t('Išsamiai aprašyk, kas nutiko, kaip atkartoti problemą arba ką siūlai patobulinti...')"
       />
     </FormFieldWrapper>
 

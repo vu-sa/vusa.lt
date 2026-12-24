@@ -84,7 +84,7 @@ describe('HeroButtonHotspot', () => {
     const { wrapper, hotspots } = mountHotspot();
     hotspots.openPopover('hero-1:buttons:0');
     await wrapper.vm.$nextTick();
-    const textInput = wrapper.find('input[placeholder="rich-content.enter_button_text"]');
+    const textInput = wrapper.find('input[placeholder="rich-content.example_button_text"]');
     await textInput.setValue('Nauja tekstas');
     const emitted = wrapper.emitted('update:button');
     expect(emitted).toBeTruthy();

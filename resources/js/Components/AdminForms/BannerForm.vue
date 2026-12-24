@@ -32,7 +32,7 @@
           id="title"
           v-model="form.title"
           type="text"
-          :placeholder="$t('forms.placeholders.enter_title')"
+          :placeholder="$t('forms.placeholders.banner_title')"
         />
       </FormFieldWrapper>
 

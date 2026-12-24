@@ -44,8 +44,8 @@
         </div>
 
         <div class="space-y-2">
-          <Label>{{ $t('Pastaba (neprivaloma)') }}</Label>
-          <Textarea v-model="note" :placeholder="$t('Pvz., atostogų laikotarpis, neveiklus semestro laikas...')"
+          <Label :for="`${uid}-note`">{{ $t('Pastaba (neprivaloma)') }}</Label>
+          <Textarea :id="`${uid}-note`" v-model="note" :placeholder="$t('pvz. Vasaros atostogos, posėdžių nebus')"
             rows="3" />
         </div>
 
@@ -68,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch, useId } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { CalendarOff as CalendarOffIcon, Info as InfoIcon, Building as BuildingIcon } from '@lucide/vue';
 
@@ -80,6 +80,7 @@ import { Textarea } from '@/Components/ui/textarea';
 import { toPickerDate } from '@/Components/ActionWindow/useWindowDates';
 import { todayIso, toNaiveDateTimeString } from '@/Utils/dateTime';
 
+const uid = useId();
 const props = defineProps<{
   institutionId: string;
   open: boolean;

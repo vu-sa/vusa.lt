@@ -21,7 +21,7 @@
         v-model="draft.title[locale]"
         rows="2"
         class="text-base"
-        :placeholder="locale === 'en' ? $t('meetings.agenda.title_placeholder_en') : $t('Darbotvarkės klausimo pavadinimas')"
+        :placeholder="FIELD_EXAMPLES.agendaItem[locale]"
       />
     </FormFieldWrapper>
 
@@ -158,6 +158,7 @@ import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
 import { TimePicker, type TimeValue } from '@/Components/ui/time-picker';
 import type { AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 const props = withDefaults(defineProps<{
   open: boolean;

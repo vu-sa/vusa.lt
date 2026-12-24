@@ -122,7 +122,7 @@
         :hint="$t('forms.helpers.technical_slug_hint')"
         :error="form.errors.slug"
       >
-        <Input id="slug" v-model="form.slug" type="text" placeholder="pvz.: turinio-tipas" />
+        <Input id="slug" v-model="form.slug" type="text" placeholder="turinio-tipas" />
       </FormFieldWrapper>
     </template>
   </FormPage>

@@ -90,7 +90,6 @@ return [
         'previous_items' => 'Items: :count',
         'submit' => 'Add items',
         'english_added_later' => 'An English translation is added later — open the item and turn on editing.',
-        'title_placeholder_en' => 'Agenda item title',
     ],
     'announce' => [
         'already_announced' => 'This meeting already has a calendar entry.',

@@ -90,7 +90,6 @@ return [
         'previous_items' => 'Punktų: :count',
         'submit' => 'Pridėti punktus',
         'english_added_later' => 'Angliškas vertimas pridedamas vėliau — atidaryk punktą ir įjunk redagavimą.',
-        'title_placeholder_en' => 'Agenda item title',
     ],
     'announce' => [
         'already_announced' => 'Šis posėdis jau turi kalendoriaus įrašą.',

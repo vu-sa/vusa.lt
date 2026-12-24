@@ -51,7 +51,7 @@
       </Field>
       <Field>
         <FieldLabel>{{ $t('rich-content.empty_message') }}</FieldLabel>
-        <Input :model-value="options.emptyMessage" type="text" placeholder="No events found..."
+        <Input :model-value="options.emptyMessage" type="text" :placeholder="$t('rich-content.event_list_empty')"
           @update:model-value="(v) => patchOptions({ emptyMessage: String(v) })" />
       </Field>
     </div>

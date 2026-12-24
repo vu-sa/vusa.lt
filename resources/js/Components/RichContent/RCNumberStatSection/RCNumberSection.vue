@@ -17,7 +17,7 @@
         <NumberStatistic :end-number="numberStat.endNumber" :show-plus="numberStat.showPlus">
           <RCInlineText v-if="editable"
             as="span" :model-value="numberStat.label" :editable
-            :placeholder="$t('rich-content.enter_stat_label')"
+            :placeholder="$t('rich-content.stat_label')"
             @click.stop
             @update:model-value="updateStatistic(index, { ...numberStat, label: $event })"
           />

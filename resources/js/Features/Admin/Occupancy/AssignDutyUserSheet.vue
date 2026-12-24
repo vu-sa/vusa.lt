@@ -235,7 +235,7 @@
               id="study_program_note"
               v-model="form.study_program_note[descriptionLocale]"
               maxlength="100"
-              :placeholder="$t('Pvz., 1 grupė arba specializacija')"
+              :placeholder="$t('pvz. 1 grupė')"
             />
           </FormFieldWrapper>
 

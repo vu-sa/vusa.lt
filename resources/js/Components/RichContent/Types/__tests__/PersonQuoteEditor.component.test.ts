@@ -76,7 +76,7 @@ describe('PersonQuoteEditor', () => {
 
     // Editing the attribution input afterwards must not be clobbered by a re-fetch.
     // (RCSectionOptions also renders text inputs — target this one specifically.)
-    const attributionInput = wrapper.find('input[placeholder="rich-content.enter_attribution"]');
+    const attributionInput = wrapper.find('input[placeholder="rich-content.example_attribution"]');
     await attributionInput.setValue('Pirmininkė');
     expect(item.json_content.snapshot.attribution).toBe('Pirmininkė');
   });

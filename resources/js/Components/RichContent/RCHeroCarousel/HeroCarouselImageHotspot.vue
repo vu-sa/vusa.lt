@@ -50,7 +50,7 @@
               <Input
                 :model-value="slide.imageAlt ?? ''"
                 type="text"
-                :placeholder="$t('rich-content.enter_image_alt_text')"
+                :placeholder="$t('rich-content.example_image_alt_text')"
                 @update:model-value="patchSlide({ imageAlt: $event as string })"
               />
             </Field>

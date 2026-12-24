@@ -41,7 +41,7 @@
         <Input
           id="problem-title"
           v-model="form.title[activeLocale]"
-          :placeholder="capitalize($tChoice('entities.problem.title', 1))"
+          :placeholder="FIELD_EXAMPLES.problem[activeLocale]"
         />
       </FormFieldWrapper>
     </div>
@@ -226,6 +226,7 @@ import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/admi
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { ModelEnum } from '@/Types/enums';
 import { formatDate, todayIso } from '@/Utils/dateTime';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 interface Translated {
   lt: string;

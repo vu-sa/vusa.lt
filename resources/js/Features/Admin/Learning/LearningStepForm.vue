@@ -39,7 +39,7 @@
       >
         <Input
           id="step-title"
-          v-model="form.title[activeLocale]"
+          v-model="form.title[activeLocale]" :placeholder="FIELD_EXAMPLES.learningStep[activeLocale]"
           data-testid="step-title"
         />
       </FormFieldWrapper>
@@ -81,7 +81,7 @@
             v-model="form.action_label[activeLocale]"
             maxlength="60"
             :aria-label="$t('learning_library.fields.action_label')"
-            :placeholder="$t('learning_library.fields.action_label')"
+            :placeholder="FIELD_EXAMPLES.action[activeLocale]"
             data-testid="step-action-label"
           />
           <Input
@@ -89,7 +89,7 @@
             v-model="form.action_url[activeLocale]"
             inputmode="url"
             :aria-label="$t('learning_library.fields.action_url')"
-            :placeholder="$t('learning_library.fields.action_url_hint')"
+            placeholder="/mano/…"
             data-testid="step-action-url"
           />
         </div>
@@ -187,6 +187,7 @@ import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { LearningAudienceType, LearningStage, LearningStepKind, ModelEnum } from '@/Types/enums';
 import type { LearningStepEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import LearningAudienceList from './LearningAudienceList.vue';
 import type { LearningAudienceDraft } from './types';

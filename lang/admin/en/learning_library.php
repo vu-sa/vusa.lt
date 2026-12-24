@@ -98,10 +98,9 @@ return [
     ],
     'fields' => [
         'action' => 'Button',
-        'action_hint' => 'Optional: takes the rep to where the step is done. Reps tick the step themselves.',
+        'action_hint' => 'Optional: takes the rep to where the step is done. Use a platform page (/mano/…) or a full address (https://…). Reps tick the step themselves.',
         'action_label' => 'Button text',
         'action_url' => 'Link',
-        'action_url_hint' => 'A platform page (/mano/…) or a full address (https://…)',
         'section' => 'Section',
         'kind' => 'Kind',
         'kind_hint' => 'Action – to do during the term; preparation – repeated before every meeting',

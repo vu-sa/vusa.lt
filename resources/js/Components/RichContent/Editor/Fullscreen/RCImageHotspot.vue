@@ -40,7 +40,7 @@
         <template v-if="imageUrl">
           <Field class="border-t border-border pt-4">
             <FieldLabel>{{ $t('rich-content.image_alt_text') }}</FieldLabel>
-            <Input :model-value="alt" type="text" :placeholder="$t('rich-content.enter_image_alt_text')"
+            <Input :model-value="alt" type="text" :placeholder="$t('rich-content.example_image_alt_text')"
               @update:model-value="$emit('update:alt', $event as string)" />
           </Field>
           <div class="border-t border-border pt-4">

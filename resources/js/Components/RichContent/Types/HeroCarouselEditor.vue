@@ -101,7 +101,7 @@
               <Input
                 :model-value="item.eyebrow"
                 type="text"
-                :placeholder="$t('rich-content.enter_eyebrow')"
+                :placeholder="$t('rich-content.example_eyebrow')"
                 @update:model-value="update({ ...item, eyebrow: $event })"
               />
             </Field>
@@ -111,7 +111,7 @@
               <Input
                 :model-value="item.title"
                 type="text"
-                :placeholder="$t('rich-content.enter_title')"
+                :placeholder="$t('rich-content.example_title')"
                 @update:model-value="update({ ...item, title: $event })"
               />
             </Field>
@@ -121,7 +121,7 @@
               <Input
                 :model-value="item.subtitle"
                 type="text"
-                :placeholder="$t('rich-content.enter_subtitle')"
+                :placeholder="$t('rich-content.example_subtitle')"
                 @update:model-value="update({ ...item, subtitle: $event })"
               />
             </Field>
@@ -165,7 +165,7 @@
               <Input
                 :model-value="item.imageAlt"
                 type="text"
-                :placeholder="$t('rich-content.enter_image_alt_text')"
+                :placeholder="$t('rich-content.example_image_alt_text')"
                 @update:model-value="update({ ...item, imageAlt: $event })"
               />
             </Field>
@@ -230,7 +230,7 @@
                       <Input
                         :model-value="buttonItem.text"
                         type="text"
-                        :placeholder="$t('rich-content.enter_button_text')"
+                        :placeholder="$t('rich-content.example_button_text')"
                         @update:model-value="updateButton({ ...buttonItem, text: $event })"
                       />
                     </Field>

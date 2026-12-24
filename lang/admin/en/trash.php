@@ -83,5 +83,4 @@ return [
 
     'type_to_confirm' => 'Type this text to confirm:',
     'confirmation_label' => 'Confirmation text',
-    'confirmation_placeholder' => 'Type the required text',
 ];

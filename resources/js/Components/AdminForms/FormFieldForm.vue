@@ -13,7 +13,7 @@
     @submit="handleSubmit"
   >
     <FormFieldWrapper id="form-field-label" :label="$t('forms.fields.name')" required>
-      <Input id="form-field-label" v-model="model.label[locale]" data-testid="form-field-label" />
+      <Input id="form-field-label" v-model="model.label[locale]" :placeholder="FIELD_EXAMPLES.formField[locale]" data-testid="form-field-label" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="form-field-description" :label="$t('Trumpas paaiškinimas')">
@@ -109,6 +109,7 @@ import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { missingTranslationCounts, type FormLocale } from '@/Utils/formLocale';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 

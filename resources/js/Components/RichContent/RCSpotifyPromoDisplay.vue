@@ -26,7 +26,7 @@
               as="span"
               :model-value="content.title ?? ''"
               :editable
-              :placeholder="$t('rich-content.enter_title')"
+              :placeholder="$t('rich-content.title')"
               @click.stop
               @update:model-value="updateField('title', $event)"
             />

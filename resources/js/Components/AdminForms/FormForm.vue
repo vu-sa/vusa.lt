@@ -30,7 +30,7 @@
       <Input
         id="form-name"
         v-model="form.name[activeLocale]"
-        :placeholder="$t('forms.fields.name')"
+        :placeholder="FIELD_EXAMPLES.form[activeLocale]"
       />
     </FormFieldWrapper>
 
@@ -286,6 +286,7 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { ModelEnum } from '@/Types/enums';
 import { localizedSlug } from '@/Utils/LocalizedRoutes';
 import { generateSlug } from '@/Utils/String';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import TenantSelectField from './TenantSelectField.vue';
 import PermalinkField from './PermalinkField.vue';

@@ -141,9 +141,9 @@ return [
         'clear' => 'Išvalyti',
         'notes' => 'Pastabos',
         'notes_optional' => 'neprivaloma',
-        'notes_placeholder' => 'Įvesk pastabas...',
-        'reject_notes_placeholder' => 'Įvesk atmetimo priežastį...',
-        'backtrack_notes_placeholder' => 'Įvesk atšaukimo priežastį...',
+        'notes_placeholder' => 'pvz. Raktus pasiimk pas budėtoją',
+        'reject_notes_placeholder' => 'pvz. Tuo metu išteklius jau pažadėtas kitam renginiui',
+        'backtrack_notes_placeholder' => 'pvz. Patvirtinta per klaidą',
     ],
     'bulk' => [
         'approve_title' => 'Tvirtinti pasirinktus išteklius',

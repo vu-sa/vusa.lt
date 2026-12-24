@@ -38,7 +38,7 @@
             data-testid="hero-button-text"
             :model-value="button.text"
             type="text"
-            :placeholder="$t('rich-content.enter_button_text')"
+            :placeholder="$t('rich-content.example_button_text')"
             @update:model-value="$emit('update:button', { ...button, text: $event as string })"
           />
         </Field>

@@ -35,7 +35,7 @@
         <Input
           v-model="options.title"
           type="text"
-          :placeholder="$t('rich-content.timetable_heading_placeholder')"
+          :placeholder="$t('rich-content.example_timetable_heading')"
         />
       </Field>
 
@@ -81,7 +81,7 @@
               <Input
                 :model-value="item.title"
                 type="text"
-                :placeholder="$t('rich-content.enter_title')"
+                :placeholder="$t('rich-content.example_title')"
                 @update:model-value="update({ ...item, title: $event })"
               />
             </Field>

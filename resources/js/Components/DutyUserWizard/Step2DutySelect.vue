@@ -33,10 +33,11 @@
 
         <!-- Duty Name -->
         <div class="space-y-1.5">
-          <Label class="text-xs font-semibold">{{ $t('Pavadinimas') }} *</Label>
+          <Label :for="`${uid}-name`" class="text-xs font-semibold">{{ $t('Pavadinimas') }} *</Label>
           <Input
+            :id="`${uid}-name`"
             v-model="http.name.lt"
-            :placeholder="$t('Pareigybės pavadinimas lietuvių kalba')"
+            :placeholder="$t('pvz. Koordinatorius')"
             :class="{ 'border-destructive': createErrors['name.lt'] }"
           />
           <p v-if="createErrors['name.lt']" class="text-xs text-destructive">
@@ -109,20 +110,22 @@
           <CollapsibleContent class="p-3 pt-0 space-y-4 border-t border-border mt-1">
             <!-- English Name -->
             <div class="space-y-1.5 pt-2">
-              <Label class="text-xs font-semibold">{{ $t('Pavadinimas anglų kalba') }}</Label>
+              <Label :for="`${uid}-name-en`" class="text-xs font-semibold">{{ $t('Pavadinimas anglų kalba') }}</Label>
               <Input
+                :id="`${uid}-name-en`"
                 v-model="http.name.en"
-                :placeholder="$t('Duty name in English')"
+                placeholder="e.g. Coordinator"
               />
             </div>
 
             <!-- Email -->
             <div class="space-y-1.5">
-              <Label class="text-xs font-semibold">{{ $t('El. paštas') }}</Label>
+              <Label :for="`${uid}-email`" class="text-xs font-semibold">{{ $t('El. paštas') }}</Label>
               <Input
+                :id="`${uid}-email`"
                 v-model="http.email"
                 type="email"
-                :placeholder="$t('pareigybe@vusa.lt')"
+                placeholder="pareigybe@vusa.lt"
                 :class="{ 'border-destructive': createErrors['email'] }"
               />
               <p v-if="createErrors['email']" class="text-xs text-destructive">
@@ -132,10 +135,11 @@
 
             <!-- Description -->
             <div class="space-y-1.5">
-              <Label class="text-xs font-semibold">{{ $t('Aprašymas') }}</Label>
+              <Label :for="`${uid}-description`" class="text-xs font-semibold">{{ $t('Aprašymas') }}</Label>
               <Input
+                :id="`${uid}-description`"
                 v-model="http.description.lt"
-                :placeholder="$t('Pareigybės aprašymas')"
+                :placeholder="$t('pvz. Rūpinasi komunikacija ir renginiais')"
               />
             </div>
           </CollapsibleContent>
@@ -271,7 +275,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, inject, type ComputedRef, type DeepReadonly } from 'vue';
+import { ref, computed, inject, type ComputedRef, type DeepReadonly, useId } from 'vue';
 import { usePage, useHttp } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
 import { trans as $t } from 'laravel-vue-i18n';
@@ -302,6 +306,7 @@ import { initials } from '@/Utils/String';
 import type { CuratorGroup } from './useDutyWizardSteps';
 import { DUTY_WIZARD_CONTEXT } from './wizardContext';
 
+const uid = useId();
 const props = defineProps<{
   /** Kuratorius mode: offer just these duties of one padalinys. */
   curatorGroup?: CuratorGroup | null;

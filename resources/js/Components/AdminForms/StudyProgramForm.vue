@@ -22,7 +22,7 @@
         required
         :error="form.errors.name || form.errors['name.lt'] || form.errors['name.en']"
       >
-        <MultiLocaleInput v-model:input="form.name" />
+        <MultiLocaleInput v-model:input="form.name" :placeholder="FIELD_EXAMPLES.studyProgram" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -31,7 +31,7 @@
         :hint="$t('Pagal jį programa atpažįstama kasmet atnaujinant sąrašą, pvz., 6121BX004.')"
         :error="form.errors.state_code"
       >
-        <Input id="state_code" v-model="stateCode" class="max-w-56" autocomplete="off" />
+        <Input id="state_code" v-model="stateCode" placeholder="6121BX004" class="max-w-56" autocomplete="off" />
       </FormFieldWrapper>
     </div>
 
@@ -176,6 +176,7 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { getDegreeOptions } from '@/Utils/Degrees';
 import { STUDY_LANGUAGES, type StudyLanguage } from '@/Utils/studyLanguages';
 import { ModelEnum } from '@/Types/enums';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import StudyLanguageTags from './StudyLanguageTags.vue';
 import TenantSelectField from './TenantSelectField.vue';

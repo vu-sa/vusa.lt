@@ -43,6 +43,7 @@
             v-model="searchQuery"
             type="text"
             :placeholder="$t('studySets.search_placeholder')"
+            :aria-label="$t('studySets.search_placeholder')"
             :class="[
               'h-10 w-full border border-input bg-background pl-9 pr-3 text-sm text-foreground',
               'placeholder:text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',

@@ -150,7 +150,7 @@
                         {{ $t('rich-content.select_image') }}
                       </TiptapImageButton>
                       <div v-else class="relative">
-                        <img :src="column.content.value" class="aspect-video w-full rounded-lg object-cover"
+                        <img :src="column.content.value" :alt="column.content.alt ?? ''" class="aspect-video w-full rounded-lg object-cover"
                           :style="column.content.objectPosition ? { objectPosition: column.content.objectPosition } : undefined">
                         <div class="absolute top-1 right-1 flex gap-1">
                           <Button size="icon-sm" variant="ghost" class="rounded-full bg-white/80 dark:bg-zinc-900/80"
@@ -166,15 +166,15 @@
                     </div>
                   </FormFieldWrapper>
                   <FormFieldWrapper :id="`image-alt-${rowIndex}-${colIndex}`" :label="$t('rich-content.image_alt_text')">
-                    <Input v-model="column.content.alt" type="text" :placeholder="$t('rich-content.image_alt_placeholder')" />
+                    <Input v-model="column.content.alt" type="text" :placeholder="$t('rich-content.example_image_alt_text')" />
                   </FormFieldWrapper>
                   <FormFieldWrapper :id="`image-overlay-${rowIndex}-${colIndex}`" :label="$t('rich-content.overlay_content')">
                     <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <Input :model-value="column.content.overlayContent?.title"
-                        type="text" :placeholder="$t('rich-content.enter_overlay_title')"
+                        type="text" :aria-label="$t('rich-content.overlay_title')" :placeholder="$t('rich-content.example_overlay_title')"
                         @update:model-value="setOverlayField(column, 'title', $event as string)" />
                       <Input :model-value="column.content.overlayContent?.subtitle"
-                        type="text" :placeholder="$t('rich-content.enter_overlay_subtitle')"
+                        type="text" :aria-label="$t('rich-content.overlay_subtitle')" :placeholder="$t('rich-content.example_overlay_subtitle')"
                         @update:model-value="setOverlayField(column, 'subtitle', $event as string)" />
                     </div>
                     <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -231,7 +231,7 @@
                         {{ $t('rich-content.select_image') }}
                       </TiptapImageButton>
                       <div v-else class="relative">
-                        <img :src="cardValue(column).image" class="aspect-video w-full rounded-lg object-cover">
+                        <img :src="cardValue(column).image" alt="" class="aspect-video w-full rounded-lg object-cover">
                         <Button class="absolute top-1 right-1 rounded-full" size="icon-sm" variant="ghost"
                           @click="cardValue(column).image = ''">
                           <IFluentDismiss20Regular />

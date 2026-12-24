@@ -16,7 +16,6 @@
         <Input
           :id="typedConfirmationId"
           v-model="typedConfirmation"
-          :placeholder="$t('trash.confirmation_placeholder')"
           autocomplete="off"
           @keydown.enter.prevent="confirm"
         />

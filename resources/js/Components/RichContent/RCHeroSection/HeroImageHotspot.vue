@@ -93,7 +93,7 @@
                 <Input
                   :model-value="jsonContent.overlayContent?.title ?? ''"
                   type="text"
-                  :placeholder="$t('rich-content.enter_overlay_title')"
+                  :placeholder="$t('rich-content.example_overlay_title')"
                   @update:model-value="patchOverlayContent({ title: $event as string })"
                 />
               </Field>
@@ -102,7 +102,7 @@
                 <Input
                   :model-value="jsonContent.overlayContent?.subtitle ?? ''"
                   type="text"
-                  :placeholder="$t('rich-content.enter_overlay_subtitle')"
+                  :placeholder="$t('rich-content.example_overlay_subtitle')"
                   @update:model-value="patchOverlayContent({ subtitle: $event as string })"
                 />
               </Field>
@@ -214,7 +214,7 @@
             <Input
               :model-value="jsonContent.imageAlt"
               type="text"
-              :placeholder="$t('rich-content.enter_image_alt_text')"
+              :placeholder="$t('rich-content.example_image_alt_text')"
               @update:model-value="patchJson({ imageAlt: $event as string })"
             />
           </Field>

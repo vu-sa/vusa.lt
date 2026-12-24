@@ -20,7 +20,7 @@
       required
       :error="form.errors[`name.${locale}`] ?? form.errors.name"
     >
-      <Input id="event-type-name" v-model="form.name[locale]" />
+      <Input id="event-type-name" v-model="form.name[locale]" :placeholder="FIELD_EXAMPLES.eventType[locale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -29,7 +29,7 @@
       required
       :error="form.errors.slug"
     >
-      <Input id="event-type-slug" v-model="form.slug" placeholder="Pvz: mokymai" />
+      <Input id="event-type-slug" v-model="form.slug" placeholder="mokymai" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -66,6 +66,7 @@ import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
 import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 interface EventTypeInput {
   created_at?: string | null;

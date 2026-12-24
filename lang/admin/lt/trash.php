@@ -83,5 +83,4 @@ return [
 
     'type_to_confirm' => 'Patvirtinimui įvesk šį tekstą:',
     'confirmation_label' => 'Patvirtinimo tekstas',
-    'confirmation_placeholder' => 'Įvesk nurodytą tekstą',
 ];

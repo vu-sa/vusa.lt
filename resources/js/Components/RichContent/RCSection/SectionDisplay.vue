@@ -19,13 +19,13 @@
             </EyebrowLabel>
             <RCInlineText
               :as="`h${resolvedLevel}`"
-              :model-value="title ?? ''" editable :placeholder="$t('rich-content.enter_section_title')"
+              :model-value="title ?? ''" editable :placeholder="$t('rich-content.title')"
               :class="['u-display scroll-mt-32 text-balance text-foreground', SECTION_HEADING_SIZE_CLASS[resolvedLevel]]"
               @update:model-value="updateOptions({ title: $event })"
             />
             <p v-if="subtitle || editable" :class="['mt-4 max-w-2xl leading-relaxed text-muted-foreground', align === 'start' ? '' : 'mx-auto']">
               <RCInlineText as="span" :model-value="subtitle ?? ''" editable
-                :placeholder="$t('rich-content.enter_section_subtitle')" @update:model-value="updateOptions({ subtitle: $event })" />
+                :placeholder="$t('rich-content.subtitle')" @update:model-value="updateOptions({ subtitle: $event })" />
             </p>
           </div>
         </div>

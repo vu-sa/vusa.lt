@@ -66,7 +66,7 @@
               <Input
                 :model-value="item.badge"
                 type="text"
-                :placeholder="$t('rich-content.enter_badge')"
+                :placeholder="$t('rich-content.example_badge')"
                 @update:model-value="update({ ...item, badge: $event })"
               />
             </Field>
@@ -76,7 +76,7 @@
               <Input
                 :model-value="item.title"
                 type="text"
-                :placeholder="$t('rich-content.enter_title')"
+                :placeholder="$t('rich-content.example_title')"
                 @update:model-value="update({ ...item, title: $event })"
               />
             </Field>
@@ -113,7 +113,7 @@
               <Input
                 :model-value="item.imageAlt"
                 type="text"
-                :placeholder="$t('rich-content.enter_image_alt_text')"
+                :placeholder="$t('rich-content.example_image_alt_text')"
                 @update:model-value="update({ ...item, imageAlt: $event })"
               />
             </Field>

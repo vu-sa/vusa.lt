@@ -32,7 +32,7 @@
 
     <Field>
       <FieldLabel>{{ $t('rich-content.person_quote_attribution') }}</FieldLabel>
-      <Input v-model="content.snapshot.attribution" type="text" :placeholder="$t('rich-content.enter_attribution')" />
+      <Input v-model="content.snapshot.attribution" type="text" :placeholder="$t('rich-content.example_attribution')" />
       <div v-if="attributionSuggestions.length > 0" class="mt-1.5 flex flex-wrap gap-1.5">
         <button
           v-for="suggestion in attributionSuggestions"

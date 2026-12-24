@@ -135,7 +135,7 @@
               toolbar="bubble"
               framed
               html
-              :placeholder="$t('rich-content.enter_step_title')"
+              :placeholder="$t('rich-content.example_step_title')"
               @update:model-value="updateEditingStep({ title: String($event ?? '') })"
             />
           </Field>
@@ -147,7 +147,7 @@
               toolbar="bubble"
               framed
               html
-              :placeholder="$t('rich-content.enter_step_text')"
+              :placeholder="$t('rich-content.example_step_text')"
               @update:model-value="updateEditingStep({ text: String($event ?? '') })"
             />
           </Field>

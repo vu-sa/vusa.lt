@@ -40,7 +40,7 @@
         id="title"
         v-model="form.title"
         type="text"
-        :placeholder="$t('Įrašyti pavadinimą...')"
+        :placeholder="$t('pvz. Prasideda registracija į stovyklą')"
         @change="form.validate('title')"
       />
       <PermalinkPreviewHint
@@ -120,7 +120,7 @@
         v-model="form.highlights"
         :max="3"
         input-type="textarea"
-        :placeholder="$t('Įvesk svarbų punktą...')"
+        :placeholder="$t('pvz. Registruotis galima iki spalio 1 d.')"
         :empty-text="$t('Dar nepridėta jokių punktų')"
         :add-first-text="$t('Pridėti pirmą punktą')"
         :add-text="$t('Pridėti punktą')"
@@ -153,7 +153,7 @@
         id="image_author"
         v-model="imageAuthor"
         type="text"
-        :placeholder="$t('Žmogus arba organizacija...')"
+        :placeholder="$t('pvz. Vardenis Pavardenis')"
       />
     </FormFieldWrapper>
 

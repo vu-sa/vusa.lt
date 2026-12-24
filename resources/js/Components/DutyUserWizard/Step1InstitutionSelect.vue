@@ -20,12 +20,13 @@
         <div class="space-y-4">
           <!-- Name (required) -->
           <div class="space-y-1.5">
-            <Label :class="{ 'text-destructive': createErrors['name.lt'] }">
+            <Label :for="`${uid}-name`" :class="{ 'text-destructive': createErrors['name.lt'] }">
               {{ $t('Pavadinimas') }} *
             </Label>
             <Input
+              :id="`${uid}-name`"
               v-model="http.name.lt"
-              :placeholder="$t('Institucijos pavadinimas')"
+              :placeholder="$t('pvz. Komunikacijos komitetas')"
               :class="{ 'border-destructive focus-visible:ring-destructive': createErrors['name.lt'] }"
             />
             <p v-if="createErrors['name.lt']" class="text-xs text-destructive">
@@ -90,17 +91,19 @@
             <CollapsibleContent class="p-3 pt-0 space-y-4 border-t border-border mt-1">
               <!-- Short name -->
               <div class="space-y-1.5 pt-2">
-                <Label>{{ $t('Trumpinys') }}</Label>
+                <Label :for="`${uid}-short-name`">{{ $t('Trumpinys') }}</Label>
                 <Input
+                  :id="`${uid}-short-name`"
                   v-model="http.short_name.lt"
-                  :placeholder="$t('Pvz.: VU SA FSF')"
+                  :placeholder="$t('pvz. VU SA FSF')"
                 />
               </div>
 
               <!-- Email -->
               <div class="space-y-1.5">
-                <Label :class="{ 'text-destructive': createErrors['email'] }">{{ $t('El. paštas') }}</Label>
+                <Label :for="`${uid}-email`" :class="{ 'text-destructive': createErrors['email'] }">{{ $t('El. paštas') }}</Label>
                 <Input
+                  :id="`${uid}-email`"
                   v-model="http.email"
                   type="email"
                   placeholder="institucija@vusa.lt"
@@ -113,8 +116,9 @@
 
               <!-- Phone -->
               <div class="space-y-1.5">
-                <Label>{{ $t('Telefonas') }}</Label>
+                <Label :for="`${uid}-phone`">{{ $t('Telefonas') }}</Label>
                 <Input
+                  :id="`${uid}-phone`"
                   v-model="http.phone"
                   placeholder="+370 600 00000"
                 />
@@ -277,7 +281,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, inject } from 'vue';
+import { ref, computed, inject, useId } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { usePage, useHttp } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
@@ -305,6 +309,7 @@ import type { useDutyUserWizard } from '@/Composables/useDutyUserWizard';
 
 import { DUTY_WIZARD_CONTEXT } from './wizardContext';
 
+const uid = useId();
 const props = defineProps<{
   institutions: App.Entities.Institution[];
 }>();

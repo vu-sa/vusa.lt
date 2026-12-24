@@ -17,7 +17,7 @@
             <Input
               :model-value="item.label"
               type="text"
-              :placeholder="$t('rich-content.enter_stat_label')"
+              :placeholder="$t('rich-content.example_stat_label')"
               @update:model-value="update({ ...item, label: $event })"
             />
           </Field>

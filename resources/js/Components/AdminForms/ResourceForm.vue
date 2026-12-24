@@ -137,7 +137,7 @@
           required
           :error="form.errors.location"
         >
-          <Input id="resource-location" v-model="form.location" placeholder="Naugarduko g. X (VU P), 010 kab." />
+          <Input id="resource-location" v-model="form.location" :placeholder="$t('pvz. Naugarduko g. 24, 010 kab.')" />
         </FormFieldWrapper>
 
         <div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">

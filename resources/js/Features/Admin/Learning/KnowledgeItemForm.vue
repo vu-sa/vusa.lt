@@ -27,7 +27,7 @@
       :error="form.errors[`title.${activeLocale}`] || form.errors.title"
       :required="activeLocale === 'lt'"
     >
-      <Input id="step-title" v-model="form.title[activeLocale]" data-testid="step-title" />
+      <Input id="step-title" v-model="form.title[activeLocale]" :placeholder="FIELD_EXAMPLES.knowledgeItem[activeLocale]" data-testid="step-title" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -36,7 +36,7 @@
       :hint="$t('learning_library.fields.abbreviation_hint')"
       :error="form.errors[`abbreviation.${activeLocale}`]"
     >
-      <Input id="article-abbreviation" v-model="form.abbreviation[activeLocale]" maxlength="32" class="max-w-48" data-testid="article-abbreviation" />
+      <Input id="article-abbreviation" v-model="form.abbreviation[activeLocale]" :placeholder="FIELD_EXAMPLES.abbreviation[activeLocale]" maxlength="32" class="max-w-48" data-testid="article-abbreviation" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -151,6 +151,7 @@ import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';
 import { KnowledgeItemKind, KnowledgeSectionKind, LearningAudienceType } from '@/Types/enums';
 import type { KnowledgeItemEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import LearningAudienceList from './LearningAudienceList.vue';
 import LearningSourceField, { type LearningSourceDraft } from './LearningSourceField.vue';

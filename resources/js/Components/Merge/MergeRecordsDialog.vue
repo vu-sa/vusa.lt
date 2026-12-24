@@ -34,7 +34,7 @@
         <template v-else>
           <label class="space-y-2">
             <span class="text-sm font-medium">{{ $t('Sujungti su…') }}</span>
-            <Input v-model="query" :placeholder="$t('Pradėk rašyti pavadinimą')" />
+            <Input v-model="query" :placeholder="$t('Ieškoti pagal pavadinimą')" />
           </label>
           <div v-if="isSearching" class="text-sm text-muted-foreground">
             {{ $t('Ieškoma…') }}

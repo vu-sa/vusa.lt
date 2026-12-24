@@ -98,10 +98,9 @@ return [
     ],
     'fields' => [
         'action' => 'Mygtukas',
-        'action_hint' => 'Neprivaloma: nuveda atstovą ten, kur žingsnį atlikti. Žingsnį atstovas pažymi pats.',
+        'action_hint' => 'Neprivaloma: nuveda atstovą ten, kur žingsnį atlikti. Tinka platformos puslapis (/mano/…) arba pilnas adresas (https://…). Žingsnį atstovas pažymi pats.',
         'action_label' => 'Mygtuko tekstas',
         'action_url' => 'Nuoroda',
-        'action_url_hint' => 'Platformos puslapis (/mano/…) arba pilnas adresas (https://…)',
         'section' => 'Skyrius',
         'kind' => 'Rūšis',
         'kind_hint' => 'Veiksmas – padaryti per kadenciją; pasiruošimas – kartojamas prieš kiekvieną posėdį',

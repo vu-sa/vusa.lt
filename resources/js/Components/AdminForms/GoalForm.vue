@@ -35,7 +35,7 @@
       :required="!form.title[otherLocale].trim()"
       :error="form.errors[`title.${activeLocale}`]"
     >
-      <Input id="goal-title" v-model="form.title[activeLocale]" />
+      <Input id="goal-title" v-model="form.title[activeLocale]" :placeholder="FIELD_EXAMPLES.goal[activeLocale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -44,7 +44,7 @@
       :hint="$t('goals.form.expected_result_hint')"
       :error="form.errors[`expected_result.${activeLocale}`]"
     >
-      <Textarea id="goal-expected-result" v-model="form.expected_result[activeLocale]" rows="2" />
+      <Textarea id="goal-expected-result" v-model="form.expected_result[activeLocale]" :placeholder="FIELD_EXAMPLES.goalResult[activeLocale]" rows="2" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -155,6 +155,7 @@ import { Textarea } from '@/Components/ui/textarea';
 import { goalStatuses, statusRoleClasses } from '@/Constants/statusIcons';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { GoalStatus, ModelEnum } from '@/Types/enums';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 interface Translated { lt: string; en: string }
 interface DutyOption { id: string; name: string; institution: string | null; tenant_id: number | null }

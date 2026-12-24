@@ -17,7 +17,7 @@
             <Input
               :model-value="item.label"
               type="text"
-              :placeholder="$t('rich-content.enter_accordion_title')"
+              :placeholder="$t('rich-content.example_accordion_title')"
               @update:model-value="update({ ...item, label: $event })"
             />
           </Field>

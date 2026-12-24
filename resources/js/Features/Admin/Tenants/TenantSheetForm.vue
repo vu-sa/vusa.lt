@@ -44,7 +44,7 @@
       :hint="$t('forms.tenants.fullname_hint')"
       :error="form.errors.fullname"
     >
-      <Input id="tenant-fullname" v-model="form.fullname" />
+      <Input id="tenant-fullname" v-model="form.fullname" :placeholder="$t('pvz. Matematikos ir informatikos fakultetas')" />
     </FormFieldWrapper>
     <FormFieldWrapper
       id="tenant-shortname"
@@ -53,7 +53,7 @@
       :hint="$t('forms.tenants.shortname_hint')"
       :error="form.errors.shortname"
     >
-      <Input id="tenant-shortname" v-model="form.shortname" />
+      <Input id="tenant-shortname" v-model="form.shortname" :placeholder="$t('pvz. VU SA MIF')" />
     </FormFieldWrapper>
     <FormFieldWrapper
       id="tenant-type"
@@ -71,7 +71,7 @@
       :hint="form.type === TenantType.Pkp ? $t('forms.tenants.alias_hint_pkp') : $t('forms.tenants.alias_hint')"
       :error="form.errors.alias"
     >
-      <Input id="tenant-alias" v-model="form.alias" />
+      <Input id="tenant-alias" v-model="form.alias" placeholder="mif" />
     </FormFieldWrapper>
     <FormFieldWrapper
       id="tenant-shortname-vu"
@@ -79,7 +79,7 @@
       :hint="$t('forms.tenants.shortname_vu_hint')"
       :error="form.errors.shortname_vu"
     >
-      <Input id="tenant-shortname-vu" v-model="form.shortname_vu" />
+      <Input id="tenant-shortname-vu" v-model="form.shortname_vu" :placeholder="$t('pvz. MIF')" />
     </FormFieldWrapper>
     <FormFieldWrapper
       id="tenant-primary-institution"

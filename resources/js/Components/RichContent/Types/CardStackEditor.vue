@@ -32,7 +32,7 @@
           <Input
             v-model="options.hintText"
             type="text"
-            :placeholder="$t('rich-content.enter_hint_text')"
+            :placeholder="$t('rich-content.example_hint_text')"
           />
         </Field>
       </div>
@@ -61,7 +61,7 @@
               <Input
                 :model-value="item.title"
                 type="text"
-                :placeholder="$t('rich-content.enter_title')"
+                :placeholder="$t('rich-content.example_title')"
                 @update:model-value="update({ ...item, title: $event })"
               />
             </Field>
@@ -71,7 +71,7 @@
               <Input
                 :model-value="item.description"
                 type="text"
-                :placeholder="$t('rich-content.enter_description')"
+                :placeholder="$t('rich-content.example_description')"
                 @update:model-value="update({ ...item, description: $event })"
               />
             </Field>
