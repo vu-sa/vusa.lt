@@ -4,8 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { ref } from 'vue';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
-import LinkTargetField from '@/Components/AdminForms/LinkTargetField.vue';
-import QuickLinkForm from '@/Components/AdminForms/QuickLinkForm.vue';
+import QuickLinkForm from '@/Features/Admin/QuickLinks/QuickLinkForm.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -45,8 +44,7 @@ const formStubs = {
   },
   Input: { props: ['modelValue'], template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">' },
   SingleSelect: { template: '<div />' },
-  Suspense: { template: '<div><slot /></div>' },
-  FluentIconSelect: { template: '<div />' },
+  IconPicker: { template: '<div />' },
   LocaleFlag: { template: '<span />' },
   StatusBadge: { template: '<span />' },
   ConfirmDialog: {
@@ -106,30 +104,15 @@ describe('QuickLinkForm.vue', () => {
     expect((linkInput.element as HTMLInputElement).disabled).toBeFalsy();
   });
 
-  it('fills the link after confirming a picked target', async () => {
-    wrapper = createWrapper();
+  it('fills a blank link from a picked record', async () => {
+    wrapper = createWrapper({ quickLink: { text: '', link: '', lang: 'lt', icon: '', is_important: false } });
     resolveUrlData.value = { url: '/lt/naujiena/nauja-stipendija' };
 
-    expect(wrapper.findComponent(LinkTargetField).exists()).toBe(true);
     await wrapper.find('[data-testid="confirm-picker"]').trigger('click');
     await flushPromises();
 
     expect(executeResolveUrl).toHaveBeenCalled();
-    const linkInput = wrapper.find('#link');
-    expect((linkInput.element as HTMLInputElement).value).toBe('/lt/naujiena/nauja-stipendija');
-  });
-
-  it('fills the link after picking a topic', async () => {
-    wrapper = createWrapper();
-    resolveUrlData.value = { url: '/lt/tema/parama' };
-
-    const topicSelect = wrapper.findAll('select').find(s => s.findAll('option').some(o => o.text() === 'Parama'));
-    await topicSelect?.setValue('3');
-    await flushPromises();
-
-    expect(executeResolveUrl).toHaveBeenCalled();
-    const linkInput = wrapper.find('#link');
-    expect((linkInput.element as HTMLInputElement).value).toBe('/lt/tema/parama');
+    expect((wrapper.find('#link').element as HTMLInputElement).value).toBe('/lt/naujiena/nauja-stipendija');
   });
 
   it('updates lang and toggle important in aside', async () => {

@@ -3,13 +3,13 @@
     :title="form.text || (isCreate ? $t('Nauja greitoji nuoroda') : $t('Greitoji nuoroda'))"
     :bar-title
     entity-type="quick_link"
-    :required-note="true"
+    required-note
+    sticky-aside
     :back-href="route('quickLinks.index')"
     :back-label="$t('Greitosios nuorodos')"
     :processing="form.processing"
     :dirty="form.isDirty"
     :errors="form.errors"
-    :field-ids
     :mode="isCreate ? 'create' : 'edit'"
     :activity-subject="quickLink?.id ? { type: 'quick_link', id: quickLink.id } : undefined"
     :created-at="isCreate ? undefined : quickLink?.created_at"
@@ -21,6 +21,8 @@
     </template>
 
     <div class="space-y-6">
+      <QuickLinkPreview v-if="!isWide" :quick-link="form" :tenant-name />
+
       <FormFieldWrapper
         id="text"
         :label="$t('Mygtuko tekstas')"
@@ -35,74 +37,31 @@
         />
       </FormFieldWrapper>
 
-      <FormFieldWrapper id="icon" :label="$t('Ikona')" :hint="$t('Piktograma, rodoma šalia nuorodos teksto.')">
-        <Suspense>
-          <FluentIconSelect :icon="form.icon" @update:icon="(value) => form.icon = value" />
-        </Suspense>
-      </FormFieldWrapper>
+      <LinkField id="link" v-model="form.link" :label="$t('Nuoroda')" required :error="form.errors.link" :topic-options />
 
-      <LinkTargetField
-        :topic-options
-        :dialog-title="$t('Pasirink objektą')"
-        @select="url => form.link = url"
-      />
-
-      <FormFieldWrapper
-        id="link"
-        :label="$t('Nuoroda')"
-        required
-        :error="form.errors.link"
-        :hint="$t('navigation.form.link_target_manual')"
-      >
-        <div class="flex gap-1.5">
-          <Input
-            id="link"
-            v-model="form.link"
-            type="text"
-            :placeholder="$t('Nuoroda...')"
-          />
-          <Button
-            v-if="form.link"
-            variant="outline"
-            size="icon"
-            as-child
-            class="size-11 shrink-0"
-          >
-            <a :href="safeHref(form.link)" target="_blank" rel="noopener noreferrer" :aria-label="$t('Atidaryti nuorodą')">
-              <ExternalLink class="size-4" />
-            </a>
-          </Button>
-        </div>
+      <FormFieldWrapper id="icon" :label="$t('Ikona')" :error="form.errors.icon">
+        <IconPicker id="icon" :icon="form.icon || null" @update:icon="value => form.icon = value" />
       </FormFieldWrapper>
     </div>
 
     <template #aside>
-      <FormPanel :title="$t('Kalba')" :icon="Languages">
-        <FormFieldWrapper
-          id="lang"
-          :label="$t('Kalba')"
-          required
-          :error="form.errors.lang"
-        >
-          <FormSegmentedControl
-            v-model="form.lang"
-            :options="langOptions"
-            :label="$t('Kalba')"
-          >
-            <template #option="{ option }">
-              <LocaleFlag :locale="option.value" />
-            </template>
-          </FormSegmentedControl>
-        </FormFieldWrapper>
-      </FormPanel>
+      <QuickLinkPreview v-if="isWide" :quick-link="form" :tenant-name />
 
-      <FormPanel :title="$t('Rodymo nustatymai')" :icon="LayoutGrid" flush>
-        <div class="p-4">
+      <FormPanel :title="$t('Rodymas')" :icon="LayoutGrid" flush>
+        <div class="space-y-5 border-b border-border p-4">
           <TenantSelectField
             v-model="form.tenant_id"
             :tenants="tenantList"
             :error="form.errors.tenant_id"
           />
+
+          <FormFieldWrapper id="lang" :label="$t('Kalba')" required :error="form.errors.lang">
+            <FormSegmentedControl v-model="form.lang" :options="langOptions" :label="$t('Kalba')">
+              <template #option="{ option }">
+                <LocaleFlag :locale="option.value" />
+              </template>
+            </FormSegmentedControl>
+          </FormFieldWrapper>
         </div>
 
         <FormCheckboxRow
@@ -126,27 +85,28 @@
 </template>
 
 <script setup lang="ts">
-import { useForm } from '@inertiajs/vue3';
+import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
-import { ExternalLink, Languages, LayoutGrid, Star } from '@lucide/vue';
+import { LayoutGrid, Star } from '@lucide/vue';
 
-import FluentIconSelect from '@/Components/AdminForms/FluentIconSelect.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import LinkTargetField, { type LinkTargetTopicOption } from '@/Components/AdminForms/LinkTargetField.vue';
+import IconPicker from '@/Components/AdminForms/IconPicker.vue';
+import LinkField, { type LinkTopicOption } from '@/Components/AdminForms/LinkField.vue';
 import TenantSelectField from '@/Components/AdminForms/TenantSelectField.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormCheckboxRow, FormDangerZone, FormPanel, FormSegmentedControl, StatusBadge, type FormSegmentOption } from '@/Components/Patterns';
 import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
-import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
+import { useAtLeast } from '@/Composables/useAtLeast';
 import type { StatusPresentation } from '@/Constants/statusIcons';
-import { safeHref } from '@/Utils/safeHref';
+
+import QuickLinkPreview from './QuickLinkPreview.vue';
 
 const props = withDefaults(defineProps<{
   quickLink: App.Entities.QuickLink;
   tenantOptions: Record<string, unknown>[];
-  topicOptions?: LinkTargetTopicOption[];
+  topicOptions?: LinkTopicOption[];
   rememberKey?: string;
   enableDelete?: boolean;
 }>(), {
@@ -161,11 +121,10 @@ const emit = defineEmits<{
 
 const isCreate = computed(() => !props.quickLink?.id || props.rememberKey === 'CreateQuickLink');
 
-const form = props.rememberKey
-  ? useForm(props.rememberKey, props.quickLink)
-  : useForm(props.quickLink);
+type QuickLinkFormData = Pick<App.Entities.QuickLink, 'icon' | 'is_important' | 'tenant_id'> & { text: string; link: string; lang: string };
 
-const fieldIds = ['text', 'icon', 'link', 'lang', 'tenant_id', 'is_important'];
+const createForm = useForm as unknown as (...args: unknown[]) => InertiaForm<QuickLinkFormData>;
+const form = props.rememberKey ? createForm(props.rememberKey, props.quickLink) : createForm(props.quickLink);
 
 const barTitle = computed(() =>
   isCreate.value ? $t('Nauja greitoji nuoroda') : (props.quickLink.text?.trim() || $t('Greitoji nuoroda')));
@@ -182,6 +141,8 @@ const langOptions: FormSegmentOption<'lt' | 'en'>[] = [
 ];
 
 const tenantList = computed(() => props.tenantOptions as unknown as App.Entities.Tenant[]);
+const tenantName = computed(() => $t(tenantList.value.find(tenant => tenant.id === form.tenant_id)?.shortname ?? 'VU SA'));
+const isWide = useAtLeast('lg');
 
 defineExpose({
   form,

@@ -11,18 +11,13 @@
 <script setup lang="ts">
 import type { InertiaForm } from '@inertiajs/vue3';
 
-import QuickLinkForm from '@/Components/AdminForms/QuickLinkForm.vue';
+import type { LinkTopicOption } from '@/Components/AdminForms/LinkField.vue';
+import QuickLinkForm from '@/Features/Admin/QuickLinks/QuickLinkForm.vue';
 import { pickDefaultTenantId } from '@/Components/AdminForms/TenantSelectField.vue';
-
-interface TopicOption {
-  id: number;
-  name: string;
-  alias: string | null;
-}
 
 const props = defineProps<{
   tenantOptions: Record<string, unknown>[];
-  topicOptions: TopicOption[];
+  topicOptions: LinkTopicOption[];
   defaultTenantId?: number | null;
   defaultLang?: 'lt' | 'en' | null;
 }>();

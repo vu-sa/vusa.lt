@@ -36,9 +36,7 @@
       :label="$t('Ikona')"
       :error="form.errors.icon"
     >
-      <Suspense>
-        <FluentIconSelect :icon="form.icon" @update:icon="value => form.icon = value" />
-      </Suspense>
+      <IconPicker id="category-icon" :icon="form.icon" @update:icon="value => form.icon = value" />
     </FormFieldWrapper>
   </SheetForm>
 </template>
@@ -46,8 +44,8 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 
-import FluentIconSelect from '@/Components/AdminForms/FluentIconSelect.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import IconPicker from '@/Components/AdminForms/IconPicker.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';

@@ -143,11 +143,14 @@ describe('MainNavigationMenuContent.vue', () => {
     expect(img.attributes('style')).toContain('object-position: 20% 80%');
   });
 
-  it('spans multiple columns via col_span', () => {
-    const wrapper = mountItem(makeItem([[{ name: 'Wide', url: '/w', type: 'block-link', col_span: 2 }]]));
+  it('dims every link but the one being edited', () => {
+    const wrapper = mount(MainNavigationMenuContent, {
+      props: { item: makeItem([[{ id: 1, name: 'Kita', url: '/k' }, { id: 2, name: 'Mano', url: '/m' }]]), isUsedWithoutRoot: true, focusedLinkId: 2 },
+    });
 
-    const link = wrapper.find('a');
-    expect(link.classes()).toContain('lg:col-span-2');
+    const [other, edited] = wrapper.findAll('a');
+    expect(other!.classes()).toContain('opacity-45');
+    expect(edited!.classes()).not.toContain('opacity-45');
   });
 
   it('sets target and rel when new_tab is true', () => {

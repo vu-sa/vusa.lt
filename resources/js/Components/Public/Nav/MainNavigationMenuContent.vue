@@ -12,11 +12,11 @@
           : 'p-6 border-b border-border/50 last:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0'"
       >
         <template v-for="(link, index) in links" :key="link.id ?? link.name">
-          <div v-if="link.type === 'divider'" class="my-4 border-t border-border/50">
+          <div v-if="link.type === 'divider'" :class="['my-4 border-t border-border/50', dimClass(link)]">
             <slot v-if="showEditIcons" :index :link :links name="editIconsDivider" />
           </div>
 
-          <div v-else-if="link.type === 'heading'" class="u-eyebrow mb-3 mt-6 border-b border-border/50 pb-3 first:mt-0">
+          <div v-else-if="link.type === 'heading'" :class="['u-eyebrow mb-3 mt-6 border-b border-border/50 pb-3 first:mt-0', dimClass(link)]">
             {{ link.name }}
           </div>
 
@@ -37,7 +37,7 @@
               mediaCardSizeClass(links, link),
               'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
               linkClasses(link),
-              resolveColSpan(link),
+              dimClass(link),
               link.featured && 'ring-2 ring-brand/60',
             ]"
             @click="handleCloseMenu">
@@ -85,7 +85,7 @@
               'group flex h-fit items-center text-left transition-colors',
               'focus:outline-2 focus:-outline-offset-2 focus:outline-ring',
               linkClasses(link),
-              resolveColSpan(link),
+              dimClass(link),
               link.featured && 'border-l-2 border-brand pl-3',
             ]"
             @click="handleCloseMenu">
@@ -142,15 +142,17 @@ import { safeHref } from '@/Utils/safeHref';
 import SmartLink from '../SmartLink.vue';
 
 import type { NavItem, NavLink, NavLinkType } from './types';
-import { resolveColSpan, resolveCols, resolveImageBlur, resolveImageGradient, resolveImageOverlay } from './navLinkStyles';
+import { resolveCols, resolveImageBlur, resolveImageGradient, resolveImageOverlay } from './navLinkStyles';
 
 import IFluentOpen16Regular from '~icons/fluent/open-16-regular';
 
-const { isUsedWithoutRoot, areLinksDisabled, item } = defineProps<{
+const { isUsedWithoutRoot, areLinksDisabled, item, focusedLinkId } = defineProps<{
   isUsedWithoutRoot?: boolean;
   areLinksDisabled?: boolean;
   item: NavItem;
   showEditIcons?: boolean;
+  /** An editor's preview: the link being edited, with the ones around it dimmed. */
+  focusedLinkId?: number;
 }>();
 
 const emit = defineEmits<{ closeMenu: [] }>();
@@ -240,6 +242,8 @@ function mediaCardSizeClass(links: NavLink[], link: NavLink): string {
 
   return isCompactCard(links) ? 'min-h-[5.5rem]' : 'min-h-[9rem] flex-1';
 }
+
+const dimClass = (link: NavLink) => (focusedLinkId !== undefined && link.id !== focusedLinkId ? 'opacity-45' : undefined);
 
 const linkClasses = (link: NavLink) => {
   const linkType = (link?.type && link.type !== 'divider' && link.type !== 'heading' ? link.type : 'link') as NavLinkType;

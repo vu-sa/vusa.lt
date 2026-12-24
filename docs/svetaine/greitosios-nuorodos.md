@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Greitosios nuorodos
-last_reviewed: 2026-11-01
+last_reviewed: 2026-12-24
 tests:
   - tests/Browser/QuickLinkOrderingTest.php
   - tests/Feature/Admin/Content/QuickLinkControllerTest.php
@@ -10,7 +10,7 @@ tests:
   - resources/js/Components/Public/Nav/__tests__/QuickLink.component.test.ts
   - resources/js/Utils/__tests__/mountTranslatedApp.test.ts
   - resources/js/Pages/Admin/Content/__tests__/IndexQuickLink.component.test.ts
-  - resources/js/Components/AdminForms/__tests__/QuickLinkForm.component.test.ts
+  - resources/js/Features/Admin/QuickLinks/__tests__/QuickLinkForm.component.test.ts
 ---
 
 # Greitosios nuorodos
@@ -56,12 +56,12 @@ Sąrašo puslapyje (`/mano/quickLinks`):
 
 Puslapio viršuje spausk **Nauja nuoroda** (arba eik adresu `/mano/quickLinks/create`). Forma atsiveria su tuo padaliniu ir kalba, kuriuos buvai pasirinkęs sąraše – pvz., iš EN sąrašo kuriama angliška nuoroda.
 
-1. **Tekstas** – įrašyk trumpą mygtuko pavadinimą (pvz., „Kuratoriai“, „DUK“, „Stipendijos“).
-2. **Nuoroda** – įvesk vidinio puslapio kelią (pvz., `/lt/kuratoriai`) arba visą išorinį adresą (pvz., `https://vilnius.lt`).
-3. **Kalba** – pasirink, kuriai kalbos versijai (lietuvių ar anglų) skirta ši nuoroda.
-4. **Piktograma** – išskleidžiamajame piktogramų sąraše parink labiausiai tinkančią piktogramą.
-5. **Padalinys** – kurio padalinio puslapyje rodyti nuorodą; gali rinktis tik tuos, kuriuose turi teisę kurti.
-6. **Svarbi nuoroda** – pažymėk varnelę, jei nori pabrėžti šią nuorodą.
+1. **Mygtuko tekstas** – įrašyk trumpą pavadinimą (pvz., „Kuratoriai“, „DUK“, „Stipendijos“).
+2. **Nuoroda** – įrašyk adresą arba spausk **Pasirinkti iš svetainės**. Laukas veikia taip pat, kaip [navigacijos nuorodos formoje](/svetaine/navigacija#nuorodos-forma): po adresu matyti, ką jis atveria.
+3. **Ikona** – parink labiausiai tinkančią. Ieškoti gali ir lietuviškai.
+4. **Padalinys** – kurio padalinio puslapyje rodyti nuorodą; gali rinktis tik tuos, kuriuose turi teisę kurti.
+5. **Kalba** – pasirink, kuriai kalbos versijai (lietuvių ar anglų) skirta ši nuoroda.
+6. **Svarbi nuoroda** – pažymėk varnelę, jei nori pabrėžti šią nuorodą. **Peržiūra** iš karto parodo, kaip nuoroda atrodys.
 7. Spausk **Išsaugoti**.
 
 ### Redagavimas

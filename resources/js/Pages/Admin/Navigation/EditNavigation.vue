@@ -1,48 +1,27 @@
 <template>
-  <Suspense v-if="navigationElement.parent_id !== 0 || navigationElement.extra_attributes?.location === 'footer'">
-    <NavigationForm
-      enable-delete
-      :navigation="navigationElement"
-      :parent-elements
-      :topic-options
-      @submit:form="submitForm"
-      @delete="deleteElement"
-    >
-      <template #aside-header>
-        <ActivityLogSheet subject-type="navigation" :subject-id="String(navigationElement.id)" />
-      </template>
-    </NavigationForm>
-  </Suspense>
-  <NavigationParentForm
-    v-else
+  <NavigationForm
     enable-delete
     :navigation="navigationElement"
+    :parent-elements
+    :menu-items
+    :topic-options
     @submit:form="submitForm"
     @delete="deleteElement"
-  >
-    <template #aside-header>
-      <ActivityLogSheet subject-type="navigation" :subject-id="String(navigationElement.id)" />
-    </template>
-  </NavigationParentForm>
+  />
 </template>
 
 <script setup lang="ts">
 import { router, type InertiaForm } from '@inertiajs/vue3';
 
-import NavigationForm from '@/Components/AdminForms/NavigationForm.vue';
-import NavigationParentForm from '@/Components/AdminForms/NavigationParentForm.vue';
-import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
-
-interface TopicOption {
-  id: number;
-  name: string;
-  alias: string | null;
-}
+import type { LinkTopicOption } from '@/Components/AdminForms/LinkField.vue';
+import NavigationForm from '@/Features/Admin/NavigationBuilder/NavigationForm.vue';
+import type { AdminNavigationLink } from '@/Features/Admin/NavigationBuilder/types';
 
 const props = defineProps<{
   navigationElement: App.Entities.Navigation;
   parentElements?: App.Entities.Navigation[];
-  topicOptions?: TopicOption[];
+  menuItems?: AdminNavigationLink[];
+  topicOptions?: LinkTopicOption[];
 }>();
 
 const navigationElement = {

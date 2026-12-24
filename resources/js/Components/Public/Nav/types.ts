@@ -20,7 +20,6 @@ export interface NavLink {
   badge_variant?: NavBadgeVariant;
   featured?: boolean;
   new_tab?: boolean;
-  col_span?: 1 | 2 | 3;
   /** Brand eyebrow above an image card's headline. */
   eyebrow?: string;
   /** Call-to-action label under an image card's copy, e.g. "Registruokis". */

@@ -472,7 +472,7 @@ export default tseslint.config(
             // lists preview the public site on purpose.
             target: [
               'resources/js/Pages/Admin',
-              'resources/js/Features/Admin/!(NavigationBuilder)/**',
+              'resources/js/Features/Admin/!(NavigationBuilder|QuickLinks)/**',
               'resources/js/Components/!(Public|ui|Brand|Shared|RichContent|Home)/**',
               'resources/js/Components/Home/!(SiteContentLists).vue',
               'resources/js/Components/*.{vue,ts}',
@@ -591,7 +591,7 @@ export default tseslint.config(
       'resources/js/Composables/useAdminSearch.ts',
       'resources/js/Composables/usePublicMultiSearch.ts',
       'resources/js/Search/core/services/SearchClientFactory.ts',
-      'resources/js/Components/AdminForms/FluentIconSelect.vue',
+      'resources/js/Utils/fluentIconCatalogue.ts',
       'resources/js/Composables/useDocsUpdateIndicator.ts',
       'resources/js/Components/ui/upload/Upload.vue',
     ],

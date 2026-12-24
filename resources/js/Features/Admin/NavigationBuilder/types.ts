@@ -1,4 +1,4 @@
-import type { NavBadgeVariant } from '@/Components/Public/Nav/types';
+import type { NavBadgeVariant, NavLink } from '@/Components/Public/Nav/types';
 
 /**
  * The raw shape returned by `NavigationService::getTreeForAdmin()` — unlike the public
@@ -14,13 +14,16 @@ export interface AdminNavigationExtraAttributes {
   col_span?: 1 | 2 | 3;
   cols?: 1 | 2 | 3;
   /** Root items only — dropdown width, independent of column count. Defaults to `wide`. */
-  icon?: string;
+  icon?: string | null;
   description?: string;
   small_text?: string;
   badge_variant?: NavBadgeVariant;
   featured?: boolean;
   new_tab?: boolean;
-  image?: string;
+  image?: string | null;
+  eyebrow?: string;
+  cta?: string;
+  image_height?: NavLink['image_height'];
   image_render?: 'card' | 'thumbnail';
   image_overlay?: 'none' | 'light' | 'medium' | 'heavy';
   image_blur?: 0 | 2 | 4 | 8;
@@ -40,6 +43,18 @@ export interface AdminNavigationLink {
   extra_attributes: AdminNavigationExtraAttributes | null;
   deleted_at?: string | null;
   [key: string]: unknown;
+}
+
+/** What the item form edits; a new item has no id or order yet. */
+export interface NavigationDraft {
+  id?: number | null;
+  name: string | null;
+  url: string;
+  parent_id: number;
+  lang: string;
+  is_active: boolean;
+  order?: number;
+  extra_attributes: AdminNavigationExtraAttributes;
 }
 
 export interface AdminNavigationRoot extends AdminNavigationLink {

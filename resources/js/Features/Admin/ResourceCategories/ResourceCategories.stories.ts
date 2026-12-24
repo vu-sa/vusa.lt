@@ -1,12 +1,13 @@
 import preview from '#storybook/preview';
 import { sheetForm } from '@/mocks/formStory';
+import { iconRoutes } from '@/mocks/iconFixtures';
 import { overlayStory } from '@/mocks/overlayStory';
 
 import ResourceCategorySheetForm from './ResourceCategorySheetForm.vue';
 
 /** Slide-over sheet form for creating and editing reservation resource categories. */
 const meta = preview.meta({
-  ...sheetForm(),
+  ...sheetForm({ apiRoutes: iconRoutes }),
   ...overlayStory(ResourceCategorySheetForm, 'Atidaryti formą'),
   title: 'Admin/Forms/Types and categories/Resource category',
   component: ResourceCategorySheetForm,

@@ -8,7 +8,7 @@ import type { AdminNavigationLink, AdminNavigationRoot } from './types';
  * can render the exact same `MainNavigationMenuContent` component the public site uses,
  * fed from the live (possibly unsaved) builder state instead of a server round-trip.
  */
-function toPreviewLink(link: AdminNavigationLink): NavLink {
+export function toPreviewLink(link: AdminNavigationLink): NavLink {
   const extra = link.extra_attributes ?? {};
 
   return {
@@ -16,6 +16,8 @@ function toPreviewLink(link: AdminNavigationLink): NavLink {
     name: link.name ?? '',
     url: link.url,
     ...extra,
+    icon: extra.icon ?? undefined,
+    image: extra.image ?? undefined,
   };
 }
 
@@ -29,7 +31,7 @@ export function toPreviewItem(root: AdminNavigationRoot): NavItem {
   return {
     id: String(root.id),
     name: root.name ?? '',
-    icon: root.extra_attributes?.icon,
+    icon: root.extra_attributes?.icon ?? undefined,
     cols: nonEmptyColumns.length,
     links: nonEmptyColumns,
   };

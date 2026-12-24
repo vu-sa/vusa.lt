@@ -20,8 +20,8 @@
         </span>
 
         <SegmentedToggle
-          voice="sentence"
           v-model="mode"
+          voice="sentence"
           :options="modeOptions"
           :label="$t('Rodinys')"
         />
@@ -50,27 +50,31 @@
           @toggle-active="handleToggleRootActive"
           @delete-link="handleDeleteLink"
           @delete="handleDeleteRoot"
+          @edit="openRootSheet"
         />
       </TransitionGroup>
 
       <div class="mt-4">
-        <Button :as="Link" variant="outline" class="gap-1.5" :href="route('navigation.create', { parent_id: 0, lang })">
+        <Button variant="outline" class="gap-1.5" data-testid="add-root" @click="openRootSheet(null)">
           <Plus class="size-4" />
           {{ $t('navigation.builder.add_root') }}
         </Button>
       </div>
     </template>
+
+    <NavigationRootSheetForm v-model:open="rootSheetOpen" :root="editedRoot" :lang @saved="adoptServerRoots" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, h, ref, watch, toRaw, reactive, onBeforeUnmount } from 'vue';
+import { computed, h, nextTick, ref, watch, toRaw, reactive, onBeforeUnmount } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Link, router } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import { Eye, Pencil, Plus } from '@lucide/vue';
 
 import { withOptimisticRollback } from '@/Composables/useOptimisticVisit';
+import { useCreateSheetLink, useSheetQueryLink } from '@/Composables/useCreateSheetLink';
 import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
 import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { Button } from '@/Components/ui/button';
@@ -81,14 +85,33 @@ import { Alert, AlertDescription } from '@/Components/ui/alert';
 import type { AdminNavigationLink, AdminNavigationRoot, TranslationSummary } from './types';
 import NavigationPreview from './NavigationPreview.vue';
 import NavigationRootItem from './NavigationRootItem.vue';
+import NavigationRootSheetForm, { type NavigationRootRecord } from './NavigationRootSheetForm.vue';
 
 const props = defineProps<{
   roots: AdminNavigationRoot[];
   lang: 'lt' | 'en';
   translationSummary?: TranslationSummary;
+  /** The menu a link into this page asked to edit (`?edit=<id>`). */
+  linkedRoot?: NavigationRootRecord | null;
 }>();
 
 defineEmits<(event: 'update:lang', lang: 'lt' | 'en') => void>();
+
+const createLinked = useCreateSheetLink(true);
+const editLinked = useSheetQueryLink('edit', Boolean(props.linkedRoot));
+const rootSheetOpen = computed({
+  get: () => createLinked.value || editLinked.value,
+  set: (value: boolean) => {
+    createLinked.value = value;
+    editLinked.value = value;
+  },
+});
+const editedRoot = ref<NavigationRootRecord | null>(props.linkedRoot ?? null);
+
+function openRootSheet(root: NavigationRootRecord | null): void {
+  editedRoot.value = root;
+  rootSheetOpen.value = true;
+}
 
 const mode = ref<'edit' | 'preview'>('edit');
 
@@ -114,6 +137,25 @@ const contents = ref<AdminNavigationRoot[]>(structuredClone(toRaw(props.roots)))
 watch(() => props.lang, () => {
   contents.value = structuredClone(toRaw(props.roots));
 });
+
+/** The buffer ignores later props, so a menu saved in the sheet is taken over by hand; an unsaved order stays. */
+async function adoptServerRoots(): Promise<void> {
+  await nextTick();
+  const known = new Map(contents.value.map(root => [root.id, root]));
+
+  for (const root of props.roots) {
+    const local = known.get(root.id);
+    if (!local) {
+      suppressNextOrderSave = true;
+      contents.value.push(structuredClone(toRaw(root)));
+    }
+    else if (local.name !== root.name || local.is_active !== root.is_active) {
+      suppressNextOrderSave = true;
+      local.name = root.name;
+      local.is_active = root.is_active;
+    }
+  }
+}
 
 // Preview remounts the roots list; without rebinding, root drag silently stops working.
 useMotionAwareSortable(rootsEl, contents, {

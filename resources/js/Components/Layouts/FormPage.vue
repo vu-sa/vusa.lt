@@ -170,7 +170,14 @@
         </div>
       </div>
 
-      <aside v-if="$slots.aside" class="flex min-w-0 flex-col gap-6" data-testid="form-page-aside">
+      <aside
+        v-if="$slots.aside"
+        :class="[
+          'flex min-w-0 flex-col gap-6',
+          stickyAside && 'lg:sticky lg:top-[calc(var(--shell-chrome-height,0px)+1.5rem)] lg:self-start',
+        ]"
+        data-testid="form-page-aside"
+      >
         <slot name="aside" />
 
         <ModelTimestamps :created-at :updated-at data-testid="form-page-meta" />
@@ -259,6 +266,8 @@ const props = withDefaults(defineProps<{
   createdAt?: string | null;
   updatedAt?: string | null;
   requiredNote?: boolean | string;
+  /** Keeps the `#aside` in view beside a longer main column, e.g. for a live preview. */
+  stickyAside?: boolean;
 }>(), {
   barTitle: undefined,
   headTitle: undefined,

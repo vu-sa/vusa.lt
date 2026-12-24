@@ -1,12 +1,15 @@
 import preview from '#storybook/preview';
+import { quickLinkHistory } from '@/mocks/activityFixtures';
+import { linkRoutes } from '@/mocks/apiFixtures';
 import { tenants, timestamps, topics } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
+import { iconRoutes } from '@/mocks/iconFixtures';
 
 import QuickLinkForm from './QuickLinkForm.vue';
 
 /** Shortcut button on a unit’s home page. */
 const meta = preview.meta({
-  ...pageForm(),
+  ...pageForm({ apiRoutes: { ...linkRoutes, ...iconRoutes, ...quickLinkHistory } }),
   title: 'Admin/Forms/Content/Quick link',
   component: QuickLinkForm,
   globals: { surface: 'admin' },

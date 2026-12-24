@@ -29,7 +29,11 @@
             {{ root.is_active ? $t('navigation.builder.active') : $t('navigation.builder.inactive') }}
           </TooltipContent>
         </Tooltip>
-        <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: root.id })" :aria-label="`${$t('Redaguoti')}: ${rootName}`">
+        <ActivityLogSheet v-model:open="historyOpen" subject-type="navigation" :subject-id="String(root.id)" hide-trigger />
+        <Button size="icon-xs" variant="ghost" :title="$t('activity.title')" :aria-label="`${$t('activity.title')}: ${rootName}`" @click="historyOpen = true">
+          <History class="size-3.5" aria-hidden="true" />
+        </Button>
+        <Button size="icon-xs" variant="ghost" data-testid="edit-root" :aria-label="`${$t('Redaguoti')}: ${rootName}`" @click="$emit('edit', root)">
           <Pencil class="size-3.5" aria-hidden="true" />
         </Button>
         <AlertDialog>
@@ -68,7 +72,7 @@
     </div>
 
     <div class="border-t p-2">
-      <Button :as="Link" variant="ghost" size="sm" class="gap-1.5" :href="route('navigation.create', { parent_id: root.id })">
+      <Button :as="Link" variant="ghost" size="sm" class="gap-1.5" :href="route('navigation.create', { parent_id: root.id, lang: root.lang })">
         <Plus class="size-3.5" />
         {{ $t('navigation.builder.add_link') }}
       </Button>
@@ -77,12 +81,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, shallowRef, unref } from 'vue';
+import { computed, nextTick, ref, shallowRef, unref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import { insertNodeAt, removeNode } from '@vueuse/integrations/useSortable';
-import { GripVertical, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { GripVertical, History, Pencil, Plus, Trash2 } from '@lucide/vue';
 
+import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
 import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
 import { Button } from '@/Components/ui/button';
 import { Badge } from '@/Components/ui/badge';
@@ -108,6 +113,7 @@ const props = defineProps<{
   root: AdminNavigationRoot;
 }>();
 
+const historyOpen = ref(false);
 const rootName = computed(() => props.root.name || `#${props.root.id}`);
 
 defineEmits<{
@@ -115,6 +121,7 @@ defineEmits<{
   (event: 'delete-link', link: AdminNavigationLink): void;
   (event: 'toggle-active', root: AdminNavigationRoot, value: boolean): void;
   (event: 'delete', root: AdminNavigationRoot): void;
+  (event: 'edit', root: AdminNavigationRoot): void;
 }>();
 
 // `@vueuse/integrations`' useSortable only wires SortableJS's `onUpdate` (same-list

@@ -118,6 +118,7 @@
           :roots="(contents as AdminNavigationRoot[])"
           :lang="lang ?? 'lt'"
           :translation-summary
+          :linked-root
           @update:lang="handleLangChange"
         />
       </TabsContent>
@@ -182,6 +183,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import TrashViewToggle from '@/Components/Tables/TrashViewToggle.vue';
 import FooterNavigationManager from '@/Features/Admin/NavigationBuilder/FooterNavigationManager.vue';
 import NavigationBuilder from '@/Features/Admin/NavigationBuilder/NavigationBuilder.vue';
+import type { NavigationRootRecord } from '@/Features/Admin/NavigationBuilder/NavigationRootSheetForm.vue';
 import type { AdminFooterColumn, AdminNavigationLink, AdminNavigationRoot, TranslationSummary } from '@/Features/Admin/NavigationBuilder/types';
 
 // Kept in sync with NavigationService::FOOTER_MAX_COLUMNS — purely a UI cap (hides the
@@ -205,6 +207,7 @@ const props = defineProps<{
   showDeleted?: boolean;
   deletedCount?: number;
   translationSummary?: TranslationSummary;
+  linkedRoot?: NavigationRootRecord | null;
 }>();
 
 const itemPendingForceDelete = ref<TrashedNavigationItem | null>(null);
