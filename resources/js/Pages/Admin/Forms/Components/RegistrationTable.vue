@@ -19,8 +19,9 @@
       </DataTableFilter>
     </div>
 
-    <div class="flex flex-col border border-border" data-slot="data-table">
-      <div ref="tableScrollRef" class="w-full overflow-auto max-h-[50vh] md:max-h-[calc(100vh-360px)]">
+    <div class="relative flex flex-col overflow-hidden rounded-lg border border-border" data-slot="data-table">
+      <div :class="['pointer-events-none absolute inset-0', PANEL_GROUND_CLASS]" aria-hidden="true" />
+      <div ref="tableScrollRef" class="relative w-full overflow-auto max-h-[50vh] md:max-h-[calc(100vh-360px)]">
         <Table class="w-full table-fixed isolate">
           <TableHeader>
             <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
@@ -89,7 +90,7 @@
         </Table>
       </div>
 
-      <div v-if="table.getPageCount() > 1" class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-(--inset) px-4 py-2.5">
+      <div v-if="table.getPageCount() > 1" class="relative flex flex-wrap items-center justify-between gap-3 border-t border-border bg-(--inset) px-4 py-2.5">
         <div class="text-xs text-muted-foreground shrink-0 tabular-nums">
           {{ pagination.pageIndex * pagination.pageSize + 1 }}
           –
@@ -183,6 +184,7 @@ import {
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, ref, watch, type Ref } from 'vue';
 
+import { PANEL_GROUND_CLASS } from '@/Components/Patterns/panel';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { DateCell, TruncatedText } from '@/Components/ui/data-table/cells';

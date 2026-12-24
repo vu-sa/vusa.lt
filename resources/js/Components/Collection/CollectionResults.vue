@@ -203,7 +203,7 @@
       <aside
         v-if="view === 'preview'"
         :class="[
-          'hidden min-w-0 xl:sticky xl:block xl:self-start xl:overflow-y-auto xl:border xl:border-border',
+          'hidden min-w-0 xl:sticky xl:block xl:self-start xl:overflow-y-auto xl:u-panel',
           'xl:top-[calc(var(--shell-chrome-height,0px)+1rem)]',
           'xl:max-h-[calc(var(--shell-scroll-height,100svh)-var(--shell-chrome-height,0px)-2rem)]',
         ]"

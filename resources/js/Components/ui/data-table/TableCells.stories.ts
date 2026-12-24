@@ -2,6 +2,7 @@ import preview from '#storybook/preview';
 import { defaultPageProps } from '@/mocks/defaultPageProps';
 import { withPageProps } from '@/mocks/withPageProps';
 import type { BadgeVariants } from '@/Components/ui/badge';
+import TableFrame from '@/Components/Collection/TableFrame.vue';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 
 import {
@@ -83,6 +84,7 @@ export const Playground = meta.story({
       Table,
       TableBody,
       TableCell,
+      TableFrame,
       TableHead,
       TableHeader,
       TableRow,
@@ -93,7 +95,7 @@ export const Playground = meta.story({
     },
     setup: () => ({ args, sampleTags, recentDate: daysAgo(2) }),
     template: `
-      <div class="max-w-4xl border border-border">
+      <div class="max-w-4xl"><TableFrame>
         <Table>
           <TableHeader>
             <TableRow>
@@ -124,7 +126,7 @@ export const Playground = meta.story({
             </TableRow>
           </TableBody>
         </Table>
-      </div>
+      </TableFrame></div>
     `,
   }),
 });
@@ -138,6 +140,7 @@ export const CellGallery = meta.story({
       Table,
       TableBody,
       TableCell,
+      TableFrame,
       TableHead,
       TableHeader,
       TableRow,
@@ -152,7 +155,7 @@ export const CellGallery = meta.story({
       fixedDate: '2026-09-14T09:30:00Z',
     }),
     template: `
-      <div class="max-w-4xl border border-border">
+      <div class="max-w-4xl"><TableFrame>
         <Table>
           <TableHeader>
             <TableRow>
@@ -194,7 +197,7 @@ export const CellGallery = meta.story({
             </TableRow>
           </TableBody>
         </Table>
-      </div>
+      </TableFrame></div>
     `,
   }),
 });

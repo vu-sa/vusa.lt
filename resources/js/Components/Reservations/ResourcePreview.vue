@@ -82,7 +82,7 @@
       v-if="showAvailabilityBox && availability?.reservations.length"
       :title="$t('Rezervacijos pasirinktu laiku')"
     >
-      <ul class="divide-y divide-border border-y border-border">
+      <ul class="divide-y divide-border">
         <li v-for="reservation in availability.reservations" :key="reservation.key" class="flex items-center justify-between gap-3 py-2 text-sm">
           <span class="flex min-w-0 items-center gap-2">
             <AlertTriangle v-if="isTimeEndedActive(reservation)" class="size-3.5 shrink-0 text-status-attention" aria-hidden="true" />
@@ -108,7 +108,7 @@
       :empty="!list.items.length"
       :empty-message="list.emptyMessage"
     >
-      <ol class="divide-y divide-border border-y border-border">
+      <ol class="divide-y divide-border">
         <li v-for="reservation in list.items" :key="reservation.key" class="flex flex-col gap-1.5 py-2 text-sm">
           <div class="flex items-center justify-between gap-3">
             <Link v-if="reservation.id" :href="route('reservations.show', reservation.id)" class="min-w-0 flex-1 truncate font-medium hover:text-brand">
