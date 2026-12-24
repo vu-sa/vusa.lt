@@ -10,8 +10,9 @@
   >
     <!-- Image Card Preview -->
     <template v-if="isImageCard">
-      <div
-        class="relative h-full w-full cursor-pointer overflow-hidden rounded-lg border bg-zinc-100 dark:bg-zinc-800"
+      <button
+        type="button"
+        class="relative block h-full w-full cursor-pointer overflow-hidden rounded-lg border bg-zinc-100 dark:bg-zinc-800"
         :class="statusClasses"
         @click="handlePreview"
       >
@@ -21,6 +22,7 @@
           :alt="file.name"
           class="h-full w-full object-cover transition-transform group-hover:scale-105"
         >
+        <span v-else class="sr-only">{{ file.name }}</span>
 
         <!-- Loading overlay -->
         <div
@@ -46,14 +48,15 @@
           <IFluentDismiss12Regular class="mb-1 h-4 w-4" />
           <span class="line-clamp-2 text-[10px]">{{ file.error || 'Įvyko klaida' }}</span>
         </div>
-      </div>
+      </button>
 
       <!-- Remove button -->
       <Button
         v-if="showRemove"
         variant="destructive"
         size="icon-xs"
-        class="absolute -right-1.5 -top-1.5 opacity-0 shadow-md transition-opacity group-hover:opacity-100"
+        :aria-label="$t('Pašalinti')"
+        class="absolute -right-1.5 -top-1.5 opacity-0 shadow-md transition-opacity focus-visible:opacity-100 pointer-coarse:opacity-100 group-hover:opacity-100"
         @click.stop="handleRemove"
       >
         <IFluentDismiss12Regular class="h-3 w-3" />
@@ -112,7 +115,8 @@
         v-if="showRemove"
         variant="ghost"
         size="icon-sm"
-        class="shrink-0 text-zinc-400 hover:text-red-500"
+        :aria-label="$t('Pašalinti')"
+        class="shrink-0 text-muted-foreground hover:text-destructive"
         @click="handleRemove"
       >
         <IFluentDismiss16Regular class="h-4 w-4" />
