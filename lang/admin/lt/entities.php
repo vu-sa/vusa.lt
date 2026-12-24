@@ -215,10 +215,46 @@ return [
     'agendaItem' => [
         'model' => '{1} darbotvarkės punktas|[2,9] darbotvarkės punktai|[10,*] darbotvarkės punktų',
         'gender' => 'm',
+        'type' => 'tipas',
+        'student_position' => 'studentų pozicija',
+        'brought_by_students' => 'atstovų iškeltas klausimas?',
+        'is_private' => 'rodomas tik ViSAK?',
+        'public_title' => 'viešas pavadinimas',
+        'type_options' => [
+            'voting' => 'Klausimas su balsavimu',
+            'informational' => 'Aptarimas',
+            'deferred' => 'Atidėtas',
+            'break' => 'Pertrauka',
+            'withdrawn' => 'Išbrauktas',
+        ],
+    ],
+    'agendaItemNote' => [
+        'model' => '{1} klausimo pastabos|[2,*] klausimų pastabos',
+        'gender' => 'f',
     ],
     'vote' => [
         'model' => '{1} balsavimas|[2,9] balsavimai|[10,*] balsavimų',
         'gender' => 'm',
+        'is_main' => 'pagrindinis?',
+        'is_consensus' => 'bendru sutarimu?',
+        'student_vote' => 'kaip balsavo studentai',
+        'decision' => 'sprendimas',
+        'student_benefit' => 'ar sprendimas palankus studentams',
+        'student_vote_options' => [
+            'positive' => 'Pritarė',
+            'negative' => 'Nepritarė',
+            'neutral' => 'Susilaikė',
+        ],
+        'decision_options' => [
+            'positive' => 'Priimtas',
+            'negative' => 'Nepriimtas',
+            'neutral' => 'Susilaikyta',
+        ],
+        'student_benefit_options' => [
+            'positive' => 'Palanku',
+            'negative' => 'Nepalanku',
+            'neutral' => 'Neutralu',
+        ],
     ],
     'tenant' => [
         'model' => '{1} padalinys|[2,9] padaliniai|[10,*] padalinių',

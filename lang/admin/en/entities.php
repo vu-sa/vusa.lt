@@ -211,10 +211,46 @@ return [
     'agendaItem' => [
         'model' => '{1} agenda item|[2,*] agenda items',
         'gender' => 'm',
+        'type' => 'type',
+        'student_position' => 'student position',
+        'brought_by_students' => 'raised by student representatives?',
+        'is_private' => 'only shown in ViSAK?',
+        'public_title' => 'public title',
+        'type_options' => [
+            'voting' => 'Voting item',
+            'informational' => 'Discussion',
+            'deferred' => 'Deferred',
+            'break' => 'Break',
+            'withdrawn' => 'Withdrawn',
+        ],
+    ],
+    'agendaItemNote' => [
+        'model' => '{1} item notes|[2,*] item notes',
+        'gender' => 'f',
     ],
     'vote' => [
         'model' => '{1} vote|[2,*] votes',
         'gender' => 'm',
+        'is_main' => 'main?',
+        'is_consensus' => 'by consensus?',
+        'student_vote' => 'how students voted',
+        'decision' => 'decision',
+        'student_benefit' => 'is the decision favorable to students',
+        'student_vote_options' => [
+            'positive' => 'Approved',
+            'negative' => 'Rejected',
+            'neutral' => 'Abstained',
+        ],
+        'decision_options' => [
+            'positive' => 'Adopted',
+            'negative' => 'Not adopted',
+            'neutral' => 'Abstained',
+        ],
+        'student_benefit_options' => [
+            'positive' => 'Favorable',
+            'negative' => 'Unfavorable',
+            'neutral' => 'Neutral',
+        ],
     ],
     'tenant' => [
         'model' => '{1} unit|[2,*] units',

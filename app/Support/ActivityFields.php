@@ -24,6 +24,7 @@ use App\Models\StudySet;
 use App\Models\StudySetCourse;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Models\Vote;
 
 /**
  * Extra typing hints for App\Services\ActivityChangeFormatter, for the cases
@@ -65,6 +66,7 @@ class ActivityFields
             'content_summary' => 'diff',
             'options' => 'json',
         ],
+        Vote::class => ['student_vote' => 'enum', 'decision' => 'enum', 'student_benefit' => 'enum'],
         Resource::class => ['description' => 'diff'],
         StudyProgram::class => ['degree' => 'enum', 'languages' => 'enum'],
         StudySet::class => ['description' => 'diff'],
@@ -147,5 +149,5 @@ class ActivityFields
      *
      * @var list<string>
      */
-    public const HIDDEN_KEYS = ['id', 'tenant_id'];
+    public const HIDDEN_KEYS = ['id', 'tenant_id', 'updated_by'];
 }

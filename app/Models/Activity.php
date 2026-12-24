@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Pivots\AgendaItem;
 use App\Services\ActivityRootResolver;
 use App\Support\MorphMap;
 use Illuminate\Database\Eloquent\Builder;
@@ -66,6 +67,25 @@ class Activity extends \Spatie\Activitylog\Models\Activity
     public function scopeForRoot(Builder $query, string $type, string $id): Builder
     {
         return $query->where('root_subject_type', $type)->where('root_subject_id', $id);
+    }
+
+    /**
+     * Changes to whatever belongs to the record, without the record's own.
+     *
+     * @param  Builder<Activity>  $query
+     */
+    public function scopeBeneath(Builder $query, Model $record): Builder
+    {
+        return $query->whereNotMorphedTo('subject', $record)->where(function (Builder $query) use ($record): void {
+            $query->forRoot($record->getMorphClass(), (string) $record->getKey());
+
+            // An agenda item has a history of its own, though its votes and notes are rooted at the meeting.
+            foreach ($record instanceof AgendaItem ? [$record->votes(), $record->note()] : [] as $children) {
+                $query->orWhere(fn (Builder $query) => $query
+                    ->where('subject_type', $children->getRelated()->getMorphClass())
+                    ->whereIn('subject_id', $children->pluck($children->getRelated()->getQualifiedKeyName())));
+            }
+        });
     }
 
     /**
