@@ -12,7 +12,7 @@
       <DialogTitle class="sr-only">
         {{ options.title }}
       </DialogTitle>
-      <iframe ref="iframeRef" :name="iframeName" class="w-full h-full border-0" />
+      <iframe ref="iframeRef" :name="iframeName" :title="options.title" class="w-full h-full border-0" />
     </DialogContent>
   </Dialog>
 </template>
@@ -130,7 +130,6 @@ function ensureMsal(): Promise<unknown> {
 }
 
 async function getToken(command): Promise<string> {
-  let accessToken = '';
   const authParams = { scopes: [`${combine(command.resource, '.default')}`] };
 
   await ensureMsal();
@@ -138,28 +137,24 @@ async function getToken(command): Promise<string> {
 
   try {
     const resp = await app.acquireTokenSilent(authParams!);
-    accessToken = resp.accessToken;
+    return resp.accessToken;
   }
-  catch (e) {
+  catch {
     try {
       const resp = await app.loginPopup(authParams!);
       app.setActiveAccount(resp.account);
 
       if (resp.idToken) {
         const resp2 = await app.acquireTokenSilent(authParams!);
-        accessToken = resp2.accessToken;
+        return resp2.accessToken;
       }
-      else {
-        throw new Error('Authentication failed: No ID token received');
-      }
+      throw new Error('Authentication failed: No ID token received');
     }
     catch (authError) {
       console.error('SharePoint authentication failed:', authError);
-      throw new Error(`Authentication failed: ${authError.message || 'Please try again'}`);
+      throw new Error(`Authentication failed: ${authError.message || 'Please try again'}`, { cause: authError });
     }
   }
-
-  return accessToken;
 }
 
 let port: MessagePort | null = null;

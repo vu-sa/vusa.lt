@@ -6,18 +6,23 @@
 
     <div
       ref="containerRef"
-      class="relative cursor-crosshair overflow-hidden rounded-md border border-border bg-muted"
-      @mousedown="handleMouseDown"
-      @mousemove="handleMouseMove"
-      @mouseup="handleMouseUp"
-      @mouseleave="handleMouseUp"
+      role="slider"
+      tabindex="0"
+      :aria-label="$t('Fokuso taškas')"
+      :aria-valuenow="Math.round(currentX)"
+      :aria-valuetext="displayValue"
+      class="relative cursor-crosshair touch-none overflow-hidden rounded-md border border-border bg-muted outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+      @pointerdown="startDrag"
+      @pointermove="drag"
+      @pointerup="isDragging = false"
+      @pointercancel="isDragging = false"
+      @keydown="nudge"
     >
       <img
         :src="imageUrl"
-        alt="Focal point preview"
+        alt=""
         class="block h-auto w-full select-none"
         draggable="false"
-        @load="handleImageLoad"
       >
 
       <!-- Simple circle indicator -->
@@ -60,7 +65,6 @@ const emit = defineEmits<(e: 'update:modelValue', value: string) => void>();
 const DEFAULT_VALUE = '50% 30%';
 
 const containerRef = ref<HTMLDivElement | null>(null);
-const imageLoaded = ref(false);
 const isDragging = ref(false);
 
 function parseValue(value?: string | null): { x: number; y: number } {
@@ -90,11 +94,7 @@ const displayValue = computed(() => {
   return `${Math.round(x)}% ${Math.round(y)}%`;
 });
 
-function handleImageLoad() {
-  imageLoaded.value = true;
-}
-
-function updatePositionFromEvent(event: MouseEvent) {
+function updatePositionFromEvent(event: PointerEvent) {
   const container = containerRef.value;
   if (!container) return;
 
@@ -108,18 +108,28 @@ function updatePositionFromEvent(event: MouseEvent) {
   emit('update:modelValue', `${Math.round(clampedX)}% ${Math.round(clampedY)}%`);
 }
 
-function handleMouseDown(event: MouseEvent) {
+function startDrag(event: PointerEvent) {
   isDragging.value = true;
+  // Keeps the drag going when the pointer leaves the image.
+  containerRef.value?.setPointerCapture?.(event.pointerId);
   updatePositionFromEvent(event);
 }
 
-function handleMouseMove(event: MouseEvent) {
+function drag(event: PointerEvent) {
   if (!isDragging.value) return;
   updatePositionFromEvent(event);
 }
 
-function handleMouseUp() {
-  isDragging.value = false;
+const STEPS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+function nudge(event: KeyboardEvent) {
+  const step = STEPS[event.key];
+  if (!step) return;
+
+  event.preventDefault();
+  const size = event.shiftKey ? 10 : 2;
+  const move = (value: number, by: number) => Math.round(Math.max(0, Math.min(100, value + by * size)));
+  emit('update:modelValue', `${move(currentX.value, step[0])}% ${move(currentY.value, step[1])}%`);
 }
 
 function resetToDefault() {
